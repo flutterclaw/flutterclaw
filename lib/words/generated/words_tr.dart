@@ -2190,6 +2190,36 @@ class WordsTr extends Words {
   String get agentsSkillsPopular => 'Popüler';
 
   @override
+  String get agentsHub => 'Your ClawHub account';
+
+  @override
+  String get agentsHubText =>
+      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+
+  @override
+  String get agentsHubGet => 'Get a token';
+
+  @override
+  String get agentsHubToken => 'Token';
+
+  @override
+  String get agentsHubTokenText =>
+      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+
+  @override
+  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+
+  @override
+  String get agentsHubUnknown =>
+      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+
+  @override
+  String get agentsHubSignedIn => 'Signed in';
+
+  @override
+  String get agentsHubSignOut => 'Sign out of ClawHub';
+
+  @override
   String agentsSkillsFindMore(String name) {
     return 'Bunları başkaları hazırladı. $name kullanmadan önce her biri denetlenir.';
   }
@@ -2643,6 +2673,13 @@ class WordsTr extends Words {
   String get appsRemove => 'Kaldır';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => 'Siz başında değilken';
 
   @override
@@ -2659,43 +2696,6 @@ class WordsTr extends Words {
   @override
   String get appsWakeLock =>
       'PIN, desen veya parmak iziyle korunan telefon kilitli kalır ve siz kilidi açana kadar ajanlar diğer uygulamaları kullanamaz. Kaydırarak açılan kilit engel değildir.';
-
-  @override
-  String get appsStoreTitle => 'Bu sürümde yok';
-
-  @override
-  String get appsStoreText =>
-      'Google Play, bunun gibi uygulamaların diğer uygulamalarda dokunmasına ve okumasına izin vermiyor. GitHub’daki sürüm bunu yapabilir.';
-
-  @override
-  String get appsStoreGet => 'GitHub’daki sürüme bak';
-
-  @override
-  String get appsStoreMove =>
-      'Bu uygulamanın yerini alır ve verilerini korur. Telefon yüklemeyi reddederse önce bu uygulamayı kaldırın. Bu, verilerini siler; bu yüzden önce “Depolama ve yedek” bölümünden yedek alın.';
-
-  @override
-  String get appsStoreCan => 'Burada çalışanlar';
-
-  @override
-  String get appsStoreOpen => 'Uygulama ve bağlantı açmak';
-
-  @override
-  String get appsStoreOpenMore =>
-      'Ajanınız bir uygulamayı, bir sayfayı veya haritada bir yeri ekrana getirir.';
-
-  @override
-  String get appsStoreShare => 'Hazırlayıp size bırakmak';
-
-  @override
-  String get appsStoreShareMore =>
-      'Kendinizin gönderdiği bir mesaj, e-posta veya dosya';
-
-  @override
-  String get appsStoreClock => 'Alarmlar, zamanlayıcılar, takvim ve müzik';
-
-  @override
-  String get appsStoreClockMore => 'Diğer uygulamayı açmadan';
 
   @override
   String get askAllowed => 'İzin verdiniz';
@@ -3559,6 +3559,10 @@ class WordsTr extends Words {
 
   @override
   String get channelsGroupsText => 'Bu gruplardaki herkes ajanınıza yazabilir.';
+
+  @override
+  String get channelsGroupsOther =>
+      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
   String get channelsOnlyMentioned => 'Biri ondan bahsettiğinde yanıtlar';
@@ -5667,6 +5671,39 @@ class WordsTr extends Words {
   @override
   String deedChangeAgentsAsk(String agent) {
     return '$agent ajanlarınızı değiştirmek istiyor';
+  }
+
+  @override
+  String get deedReadServicesNow => 'Looking at the services';
+
+  @override
+  String get deedReadServicesDone => 'Looked at the services';
+
+  @override
+  String deedReadServicesAsk(String agent) {
+    return '$agent wants to see your services';
+  }
+
+  @override
+  String get deedAddServiceNow => 'Connecting a service';
+
+  @override
+  String get deedAddServiceDone => 'Connected a service';
+
+  @override
+  String deedAddServiceAsk(String agent) {
+    return '$agent wants to connect a service';
+  }
+
+  @override
+  String get deedRemoveServiceNow => 'Removing a service';
+
+  @override
+  String get deedRemoveServiceDone => 'Removed a service';
+
+  @override
+  String deedRemoveServiceAsk(String agent) {
+    return '$agent wants to remove a service';
   }
 
   @override
@@ -8731,13 +8768,6 @@ class WordsTr extends Words {
   @override
   String get phoneLinuxCannotWhy =>
       'Bu telefon onu çalıştıramıyor. Ajanlarınız o olmadan da dosyalarla, web ile ve diğer her şeyle çalışır.';
-
-  @override
-  String get phoneLinuxLeftOut => 'Google Play’deki uygulamada yok';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Play, bir uygulamanın kendisiyle gelmeyen programları çalıştırmasına izin vermez. FlutterClaw’un tam sürümü bunu yapabilir. O sürüm mağazada değil, projenin GitHub’daki sayfasındadır.';
 
   @override
   String get phoneSound => 'What agents play';
@@ -12278,13 +12308,6 @@ class WordsTr extends Words {
       'Sohbet model için fazla uzamadan önce ajan eski kısmı özetler.';
 
   @override
-  String get settingsSetRemember => 'Save memory before shortening';
-
-  @override
-  String get settingsSetRememberText =>
-      'Before the older part of a chat is summarized, the agent writes down what it should still know in other chats.';
-
-  @override
   String get settingsSetHelper => 'Küçük işler için model';
 
   @override
@@ -12337,10 +12360,6 @@ class WordsTr extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      'Telefon şarj olurken uyanık kalır. Pildeyken mümkün olduğunda uyur ve bağlantılarına birkaç dakikada bir bakar.';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       'Telefon şarj olurken, pildeyken de WhatsApp, Discord, Slack veya Signal bağlı olduğu sürece uyanık kalır. Aksi hâlde bağlantılarına birkaç dakikada bir bakar.';
 
   @override
@@ -12570,6 +12589,13 @@ class WordsTr extends Words {
 
   @override
   String get toolsetAgentsMore => 'Ajan oluşturma, değiştirme ve silme';
+
+  @override
+  String get toolsetServices => 'Services';
+
+  @override
+  String get toolsetServicesMore =>
+      'Connect services that bring more tools, and remove them';
 
   @override
   String get toolsetMessaging => 'Mesajlar';
@@ -13373,6 +13399,13 @@ class WordsTr extends Words {
       '“Sunucu” sayfasında, “Uygulamalar ve bilgisayarlar” altından izin verin.';
 
   @override
+  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+
+  @override
+  String get welcomeNoteGatewayKeyAbout =>
+      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+
+  @override
   String get welcomeNoteSearch =>
       'Ajanlarınız web’de başka bir hizmetle arama yapıyor';
 
@@ -13412,33 +13445,11 @@ class WordsTr extends Words {
       'Ajanlarınızın tarayıcısındaki açık oturumlar taşınmadı.';
 
   @override
-  String get welcomeNoteClawHub => 'ClawHub oturumunuz kapalı';
-
-  @override
-  String get welcomeNoteClawHubAbout =>
-      'Ajanlarınız orada yalnızca herkese açık olanları kullanabilir.';
-
-  @override
-  String get welcomeNoteWebhook =>
-      'Görev gönderen programların yeni bir adrese ihtiyacı var';
-
-  @override
-  String get welcomeNoteWebhookAbout =>
-      'Adres :8642/v1/tasks ile biter. Açmak için “Bu telefon” altından diğer ajanların bağlanmasına izin verin. Anahtar aynı kalır.';
-
-  @override
   String get welcomeNoteSignal => 'Yeni Signal mesajları yeni sohbet başlatır';
 
   @override
   String get welcomeNoteSignalAbout =>
       'Eski sohbetler okunmak üzere hâlâ duruyor.';
-
-  @override
-  String get welcomeNotePlay => 'Bazı şeyler bu sürümde yok';
-
-  @override
-  String get welcomeNotePlayAbout =>
-      'Diğer uygulamaları kontrol edemez, yerleri fark edemez ve Linux komutları çalıştıramaz.';
 
   @override
   String get welcomeNoteApple => 'Bu sürümde Linux yok';

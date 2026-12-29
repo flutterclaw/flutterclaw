@@ -3556,6 +3556,60 @@ abstract class Words {
   /// **'Popular'**
   String get agentsSkillsPopular;
 
+  /// Button and title of a sheet. ClawHub is a website with skills that others have made
+  ///
+  /// In en, this message translates to:
+  /// **'Your ClawHub account'**
+  String get agentsHub;
+
+  /// Why somebody may want to sign in. ClawHub limits how often one internet address may ask
+  ///
+  /// In en, this message translates to:
+  /// **'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.'**
+  String get agentsHubText;
+
+  /// Row that opens the page of ClawHub where one makes a token
+  ///
+  /// In en, this message translates to:
+  /// **'Get a token'**
+  String get agentsHubGet;
+
+  /// Label of a field: what ClawHub gives somebody who is signed in there, for use in programs
+  ///
+  /// In en, this message translates to:
+  /// **'Token'**
+  String get agentsHubToken;
+
+  /// No description provided for @agentsHubTokenText.
+  ///
+  /// In en, this message translates to:
+  /// **'It stays in this phone’s secure storage and is only sent to ClawHub.'**
+  String get agentsHubTokenText;
+
+  /// No description provided for @agentsHubNotToken.
+  ///
+  /// In en, this message translates to:
+  /// **'A token has no spaces. Copy it again.'**
+  String get agentsHubNotToken;
+
+  /// No description provided for @agentsHubUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'ClawHub doesn’t know this token. Copy it again, or make a new one.'**
+  String get agentsHubUnknown;
+
+  /// State: the phone has a token for ClawHub
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in'**
+  String get agentsHubSignedIn;
+
+  /// No description provided for @agentsHubSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of ClawHub'**
+  String get agentsHubSignOut;
+
   /// name is an agent.
   ///
   /// In en, this message translates to:
@@ -4294,6 +4348,18 @@ abstract class Words {
   /// **'Remove'**
   String get appsRemove;
 
+  /// Row with a switch of Android behind it. Agents can open an app, a page or the map although the user has another app in front of them
+  ///
+  /// In en, this message translates to:
+  /// **'Open apps at any time'**
+  String get appsAbove;
+
+  /// Below appsAbove. The quoted words are the name of the page in the settings of Android, in the language of the user
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.'**
+  String get appsAboveMore;
+
   /// No description provided for @appsAway.
   ///
   /// In en, this message translates to:
@@ -4323,72 +4389,6 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'A phone with a PIN, a pattern or a fingerprint stays locked, and agents can’t use other apps until you unlock it. A lock that opens with a swipe is no obstacle.'**
   String get appsWakeLock;
-
-  /// No description provided for @appsStoreTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Not in this edition'**
-  String get appsStoreTitle;
-
-  /// No description provided for @appsStoreText.
-  ///
-  /// In en, this message translates to:
-  /// **'Google Play doesn’t allow apps like this one to tap and read in other apps. The edition from GitHub can do it.'**
-  String get appsStoreText;
-
-  /// Opens a web page with the downloads
-  ///
-  /// In en, this message translates to:
-  /// **'See the edition on GitHub'**
-  String get appsStoreGet;
-
-  /// No description provided for @appsStoreMove.
-  ///
-  /// In en, this message translates to:
-  /// **'It takes the place of this app and keeps its data. If the phone refuses to install it, remove this app first. That deletes its data, so make a backup under Storage before.'**
-  String get appsStoreMove;
-
-  /// No description provided for @appsStoreCan.
-  ///
-  /// In en, this message translates to:
-  /// **'What works here'**
-  String get appsStoreCan;
-
-  /// No description provided for @appsStoreOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Open apps and links'**
-  String get appsStoreOpen;
-
-  /// No description provided for @appsStoreOpenMore.
-  ///
-  /// In en, this message translates to:
-  /// **'Your agent brings an app, a page or a place on the map to the screen.'**
-  String get appsStoreOpenMore;
-
-  /// No description provided for @appsStoreShare.
-  ///
-  /// In en, this message translates to:
-  /// **'Prepare and hand over'**
-  String get appsStoreShare;
-
-  /// No description provided for @appsStoreShareMore.
-  ///
-  /// In en, this message translates to:
-  /// **'A message, a mail or a file, which you send yourself'**
-  String get appsStoreShareMore;
-
-  /// No description provided for @appsStoreClock.
-  ///
-  /// In en, this message translates to:
-  /// **'Alarms, timers, calendar and music'**
-  String get appsStoreClock;
-
-  /// No description provided for @appsStoreClockMore.
-  ///
-  /// In en, this message translates to:
-  /// **'Without opening the other app'**
-  String get appsStoreClockMore;
 
   /// No description provided for @askAllowed.
   ///
@@ -5847,6 +5847,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Everybody in these groups can write to your agent.'**
   String get channelsGroupsText;
+
+  /// Below the list of groups in which the agent answers. any other group: one that is not on the list
+  ///
+  /// In en, this message translates to:
+  /// **'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.'**
+  String get channelsGroupsOther;
 
   /// No description provided for @channelsOnlyMentioned.
   ///
@@ -9171,6 +9177,60 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'{agent} wants to change your agents'**
   String deedChangeAgentsAsk(String agent);
+
+  /// No description provided for @deedReadServicesNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking at the services'**
+  String get deedReadServicesNow;
+
+  /// No description provided for @deedReadServicesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Looked at the services'**
+  String get deedReadServicesDone;
+
+  /// No description provided for @deedReadServicesAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to see your services'**
+  String deedReadServicesAsk(String agent);
+
+  /// No description provided for @deedAddServiceNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting a service'**
+  String get deedAddServiceNow;
+
+  /// No description provided for @deedAddServiceDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected a service'**
+  String get deedAddServiceDone;
+
+  /// No description provided for @deedAddServiceAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to connect a service'**
+  String deedAddServiceAsk(String agent);
+
+  /// No description provided for @deedRemoveServiceNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing a service'**
+  String get deedRemoveServiceNow;
+
+  /// No description provided for @deedRemoveServiceDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed a service'**
+  String get deedRemoveServiceDone;
+
+  /// No description provided for @deedRemoveServiceAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to remove a service'**
+  String deedRemoveServiceAsk(String agent);
 
   /// No description provided for @deedSendMessageNow.
   ///
@@ -14050,18 +14110,6 @@ abstract class Words {
   /// **'This phone can’t run it. Your agents work with files, the web and everything else without it.'**
   String get phoneLinuxCannotWhy;
 
-  /// The app from Google Play comes without Linux, although the phone could run it
-  ///
-  /// In en, this message translates to:
-  /// **'Not in the app from Google Play'**
-  String get phoneLinuxLeftOut;
-
-  /// No description provided for @phoneLinuxLeftOutWhy.
-  ///
-  /// In en, this message translates to:
-  /// **'Google Play doesn’t let an app run programs that don’t come with it. The full edition of FlutterClaw can. It is on the page of the project on GitHub, not in the store.'**
-  String get phoneLinuxLeftOutWhy;
-
   /// Kind of notification in the settings of Android: the controls for music or a podcast that an agent plays
   ///
   /// In en, this message translates to:
@@ -16387,7 +16435,7 @@ abstract class Words {
   /// No description provided for @searchWordsApps.
   ///
   /// In en, this message translates to:
-  /// **'accessibility, screen, tap, type, operate, control, automation, Google Play, wake, WhatsApp'**
+  /// **'accessibility, screen, tap, type, operate, control, automation, wake, WhatsApp'**
   String get searchWordsApps;
 
   /// No description provided for @searchWordsLendingHistory.
@@ -19648,18 +19696,6 @@ abstract class Words {
   /// **'The agent summarizes the older part before a chat gets too long for the model.'**
   String get settingsSetShortenText;
 
-  /// Setting that is on or off, below “Shorten long chats”
-  ///
-  /// In en, this message translates to:
-  /// **'Save memory before shortening'**
-  String get settingsSetRemember;
-
-  /// No description provided for @settingsSetRememberText.
-  ///
-  /// In en, this message translates to:
-  /// **'Before the older part of a chat is summarized, the agent writes down what it should still know in other chats.'**
-  String get settingsSetRememberText;
-
   /// No description provided for @settingsSetHelper.
   ///
   /// In en, this message translates to:
@@ -19750,17 +19786,11 @@ abstract class Words {
   /// **'This is about the time while the screen is off. It changes nothing if agents can be reached only while the app is open.'**
   String get settingsSetReliabilityText;
 
-  /// What happens without a choice, in the edition from Google Play
-  ///
-  /// In en, this message translates to:
-  /// **'The phone stays awake while it charges. On battery it sleeps where it can and looks at its connections every few minutes.'**
-  String get settingsSetReliabilityAuto;
-
-  /// The same as settingsSetReliabilityAuto, in the edition from GitHub
+  /// What happens without a choice
   ///
   /// In en, this message translates to:
   /// **'The phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes.'**
-  String get settingsSetReliabilityAutoFull;
+  String get settingsSetReliabilityAuto;
 
   /// No description provided for @settingsSetReliabilityMaximum.
   ///
@@ -20127,6 +20157,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Make, change and delete agents'**
   String get toolsetAgentsMore;
+
+  /// Services such as notes or a home server, whose tools the agent can use
+  ///
+  /// In en, this message translates to:
+  /// **'Services'**
+  String get toolsetServices;
+
+  /// No description provided for @toolsetServicesMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect services that bring more tools, and remove them'**
+  String get toolsetServicesMore;
 
   /// No description provided for @toolsetMessaging.
   ///
@@ -21061,7 +21103,7 @@ abstract class Words {
   /// Why one or several routines are paused
   ///
   /// In en, this message translates to:
-  /// **'{reason, select, schedule{The schedule could not be read.} dayAndWeekday{The schedule would now mean other days.} dormant{The agent was not in use, so they did not run before either.} missed{The date has passed.} task{The task was empty or too long.} tooMany{There are more than this version runs.} other{Check them before you turn them on.}}'**
+  /// **'{reason, select, schedule{The schedule could not be read.} dayAndWeekday{The schedule would now mean other days.} dormant{The agent was not in use, so they did not run before either.} missed{The old version stopped while it was running, so it may be done already.} task{The task was empty or too long.} tooMany{There are more than this version runs.} other{Check them before you turn them on.}}'**
   String welcomeNoteRoutinesAbout(String reason);
 
   /// Why one or several routines are paused
@@ -21106,10 +21148,10 @@ abstract class Words {
   /// **'Open the routine and allow the location, also while the app is closed.'**
   String get welcomeNotePlaceAbout;
 
-  /// Below welcomeNotePlace, in the app from the Play Store. “It” is the routine
+  /// Below welcomeNotePlace, on a phone without a location. “It” is the routine
   ///
   /// In en, this message translates to:
-  /// **'This edition can’t notice places, so it does not run. The edition from GitHub can.'**
+  /// **'This phone can’t notice places, so it does not run.'**
   String get welcomeNotePlaceMissing;
 
   /// Title of a note. {name} is something the old version did by itself when something happened
@@ -21151,13 +21193,13 @@ abstract class Words {
   /// No description provided for @welcomeNoteGroups.
   ///
   /// In en, this message translates to:
-  /// **'Groups on {channel} are off'**
+  /// **'Groups on {channel} go on'**
   String welcomeNoteGroups(String channel);
 
   /// No description provided for @welcomeNoteGroupsAbout.
   ///
   /// In en, this message translates to:
-  /// **'Allow each group in which your agent may answer.'**
+  /// **'Your agent answers where it did before. In a group it now only talks, searches the web and reads pages. You can turn off each group on the page of the messenger.'**
   String get welcomeNoteGroupsAbout;
 
   /// No description provided for @welcomeNoteChannel.
@@ -21235,14 +21277,26 @@ abstract class Words {
   /// No description provided for @welcomeNoteReach.
   ///
   /// In en, this message translates to:
-  /// **'Other devices can’t reach your agents for now'**
+  /// **'Your network can still reach this phone'**
   String get welcomeNoteReach;
 
   /// Quotes appServer and serverConnections
   ///
   /// In en, this message translates to:
-  /// **'Allow it on the page “Server”, under “Apps and computers”.'**
+  /// **'It was open to other devices before, and still is for who has a key. You can change that on the page “Server”, under “Apps and computers”.'**
   String get welcomeNoteReachAbout;
+
+  /// The key that other programs used to reach the agents on this phone is not accepted any more
+  ///
+  /// In en, this message translates to:
+  /// **'Programs need a new key for this phone'**
+  String get welcomeNoteGatewayKey;
+
+  /// Quotes appServer and serverConnections
+  ///
+  /// In en, this message translates to:
+  /// **'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.'**
+  String get welcomeNoteGatewayKeyAbout;
 
   /// No description provided for @welcomeNoteSearch.
   ///
@@ -21292,30 +21346,6 @@ abstract class Words {
   /// **'What the browser of your agents was signed in to was not moved.'**
   String get welcomeNoteBrowserAbout;
 
-  /// No description provided for @welcomeNoteClawHub.
-  ///
-  /// In en, this message translates to:
-  /// **'You are signed out of ClawHub'**
-  String get welcomeNoteClawHub;
-
-  /// No description provided for @welcomeNoteClawHubAbout.
-  ///
-  /// In en, this message translates to:
-  /// **'Your agents can only use what is public there.'**
-  String get welcomeNoteClawHubAbout;
-
-  /// No description provided for @welcomeNoteWebhook.
-  ///
-  /// In en, this message translates to:
-  /// **'Programs that send tasks need a new address'**
-  String get welcomeNoteWebhook;
-
-  /// Below welcomeNoteWebhook: other programs start an agent by calling an address (a webhook). Its beginning is the address of the phone, as before. Keep “:8642/v1/tasks”
-  ///
-  /// In en, this message translates to:
-  /// **'It ends with :8642/v1/tasks. Let other agents connect under “This phone” to turn it on. The key stays the same.'**
-  String get welcomeNoteWebhookAbout;
-
   /// No description provided for @welcomeNoteSignal.
   ///
   /// In en, this message translates to:
@@ -21327,18 +21357,6 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'The old chats are still there to read.'**
   String get welcomeNoteSignalAbout;
-
-  /// No description provided for @welcomeNotePlay.
-  ///
-  /// In en, this message translates to:
-  /// **'Some things are not in this version'**
-  String get welcomeNotePlay;
-
-  /// No description provided for @welcomeNotePlayAbout.
-  ///
-  /// In en, this message translates to:
-  /// **'It can’t control other apps, notice places or run Linux commands.'**
-  String get welcomeNotePlayAbout;
 
   /// No description provided for @welcomeNoteApple.
   ///

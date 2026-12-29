@@ -41,12 +41,12 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
           restore-keys: gradle-${{ runner.os }}-
-      - run: scripts/ci/android-devices.sh build full lib/main.dart
+      - run: scripts/ci/android-devices.sh build lib/main.dart
         env:
           MODE: release
           ORG_GRADLE_PROJECT_allowDebugSigning: "true"
       - run: scripts/ci/android-devices.sh start 36
-      - run: scripts/ci/android-quiet.sh full
+      - run: scripts/ci/android-quiet.sh
       - uses: actions/upload-artifact@v7
         if: always()
         with:

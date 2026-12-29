@@ -2171,6 +2171,36 @@ class WordsEn extends Words {
   String get agentsSkillsPopular => 'Popular';
 
   @override
+  String get agentsHub => 'Your ClawHub account';
+
+  @override
+  String get agentsHubText =>
+      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+
+  @override
+  String get agentsHubGet => 'Get a token';
+
+  @override
+  String get agentsHubToken => 'Token';
+
+  @override
+  String get agentsHubTokenText =>
+      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+
+  @override
+  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+
+  @override
+  String get agentsHubUnknown =>
+      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+
+  @override
+  String get agentsHubSignedIn => 'Signed in';
+
+  @override
+  String get agentsHubSignOut => 'Sign out of ClawHub';
+
+  @override
   String agentsSkillsFindMore(String name) {
     return 'Made by other people. Each one is checked before $name uses it.';
   }
@@ -2622,6 +2652,13 @@ class WordsEn extends Words {
   String get appsRemove => 'Remove';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => 'When you are not there';
 
   @override
@@ -2638,43 +2675,6 @@ class WordsEn extends Words {
   @override
   String get appsWakeLock =>
       'A phone with a PIN, a pattern or a fingerprint stays locked, and agents can’t use other apps until you unlock it. A lock that opens with a swipe is no obstacle.';
-
-  @override
-  String get appsStoreTitle => 'Not in this edition';
-
-  @override
-  String get appsStoreText =>
-      'Google Play doesn’t allow apps like this one to tap and read in other apps. The edition from GitHub can do it.';
-
-  @override
-  String get appsStoreGet => 'See the edition on GitHub';
-
-  @override
-  String get appsStoreMove =>
-      'It takes the place of this app and keeps its data. If the phone refuses to install it, remove this app first. That deletes its data, so make a backup under Storage before.';
-
-  @override
-  String get appsStoreCan => 'What works here';
-
-  @override
-  String get appsStoreOpen => 'Open apps and links';
-
-  @override
-  String get appsStoreOpenMore =>
-      'Your agent brings an app, a page or a place on the map to the screen.';
-
-  @override
-  String get appsStoreShare => 'Prepare and hand over';
-
-  @override
-  String get appsStoreShareMore =>
-      'A message, a mail or a file, which you send yourself';
-
-  @override
-  String get appsStoreClock => 'Alarms, timers, calendar and music';
-
-  @override
-  String get appsStoreClockMore => 'Without opening the other app';
 
   @override
   String get askAllowed => 'You allowed it';
@@ -3535,6 +3535,10 @@ class WordsEn extends Words {
   @override
   String get channelsGroupsText =>
       'Everybody in these groups can write to your agent.';
+
+  @override
+  String get channelsGroupsOther =>
+      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
   String get channelsOnlyMentioned => 'Answers when somebody mentions it';
@@ -5644,6 +5648,39 @@ class WordsEn extends Words {
   @override
   String deedChangeAgentsAsk(String agent) {
     return '$agent wants to change your agents';
+  }
+
+  @override
+  String get deedReadServicesNow => 'Looking at the services';
+
+  @override
+  String get deedReadServicesDone => 'Looked at the services';
+
+  @override
+  String deedReadServicesAsk(String agent) {
+    return '$agent wants to see your services';
+  }
+
+  @override
+  String get deedAddServiceNow => 'Connecting a service';
+
+  @override
+  String get deedAddServiceDone => 'Connected a service';
+
+  @override
+  String deedAddServiceAsk(String agent) {
+    return '$agent wants to connect a service';
+  }
+
+  @override
+  String get deedRemoveServiceNow => 'Removing a service';
+
+  @override
+  String get deedRemoveServiceDone => 'Removed a service';
+
+  @override
+  String deedRemoveServiceAsk(String agent) {
+    return '$agent wants to remove a service';
   }
 
   @override
@@ -8700,13 +8737,6 @@ class WordsEn extends Words {
       'This phone can’t run it. Your agents work with files, the web and everything else without it.';
 
   @override
-  String get phoneLinuxLeftOut => 'Not in the app from Google Play';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Play doesn’t let an app run programs that don’t come with it. The full edition of FlutterClaw can. It is on the page of the project on GitHub, not in the store.';
-
-  @override
   String get phoneSound => 'What agents play';
 
   @override
@@ -10247,7 +10277,7 @@ class WordsEn extends Words {
 
   @override
   String get searchWordsApps =>
-      'accessibility, screen, tap, type, operate, control, automation, Google Play, wake, WhatsApp';
+      'accessibility, screen, tap, type, operate, control, automation, wake, WhatsApp';
 
   @override
   String get searchWordsLendingHistory =>
@@ -12239,13 +12269,6 @@ class WordsEn extends Words {
       'The agent summarizes the older part before a chat gets too long for the model.';
 
   @override
-  String get settingsSetRemember => 'Save memory before shortening';
-
-  @override
-  String get settingsSetRememberText =>
-      'Before the older part of a chat is summarized, the agent writes down what it should still know in other chats.';
-
-  @override
   String get settingsSetHelper => 'Model for small tasks';
 
   @override
@@ -12298,10 +12321,6 @@ class WordsEn extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      'The phone stays awake while it charges. On battery it sleeps where it can and looks at its connections every few minutes.';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       'The phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes.';
 
   @override
@@ -12524,6 +12543,13 @@ class WordsEn extends Words {
 
   @override
   String get toolsetAgentsMore => 'Make, change and delete agents';
+
+  @override
+  String get toolsetServices => 'Services';
+
+  @override
+  String get toolsetServicesMore =>
+      'Connect services that bring more tools, and remove them';
 
   @override
   String get toolsetMessaging => 'Messages';
@@ -13187,7 +13213,7 @@ class WordsEn extends Words {
       'schedule': 'The schedule could not be read.',
       'dayAndWeekday': 'The schedule would now mean other days.',
       'dormant': 'The agent was not in use, so they did not run before either.',
-      'missed': 'The date has passed.',
+      'missed': 'The old version stopped while it was running, so it may be done already.',
       'task': 'The task was empty or too long.',
       'tooMany': 'There are more than this version runs.',
       'other': 'Check them before you turn them on.',
@@ -13224,7 +13250,7 @@ class WordsEn extends Words {
 
   @override
   String get welcomeNotePlaceMissing =>
-      'This edition can’t notice places, so it does not run. The edition from GitHub can.';
+      'This phone can’t notice places, so it does not run.';
 
   @override
   String welcomeNoteLeftOut(String name) {
@@ -13261,12 +13287,12 @@ class WordsEn extends Words {
 
   @override
   String welcomeNoteGroups(String channel) {
-    return 'Groups on $channel are off';
+    return 'Groups on $channel go on';
   }
 
   @override
   String get welcomeNoteGroupsAbout =>
-      'Allow each group in which your agent may answer.';
+      'Your agent answers where it did before. In a group it now only talks, searches the web and reads pages. You can turn off each group on the page of the messenger.';
 
   @override
   String welcomeNoteChannel(String channel) {
@@ -13320,12 +13346,18 @@ class WordsEn extends Words {
       'The one from before is not available any more.';
 
   @override
-  String get welcomeNoteReach =>
-      'Other devices can’t reach your agents for now';
+  String get welcomeNoteReach => 'Your network can still reach this phone';
 
   @override
   String get welcomeNoteReachAbout =>
-      'Allow it on the page “Server”, under “Apps and computers”.';
+      'It was open to other devices before, and still is for who has a key. You can change that on the page “Server”, under “Apps and computers”.';
+
+  @override
+  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+
+  @override
+  String get welcomeNoteGatewayKeyAbout =>
+      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
 
   @override
   String get welcomeNoteSearch =>
@@ -13364,32 +13396,10 @@ class WordsEn extends Words {
       'What the browser of your agents was signed in to was not moved.';
 
   @override
-  String get welcomeNoteClawHub => 'You are signed out of ClawHub';
-
-  @override
-  String get welcomeNoteClawHubAbout =>
-      'Your agents can only use what is public there.';
-
-  @override
-  String get welcomeNoteWebhook =>
-      'Programs that send tasks need a new address';
-
-  @override
-  String get welcomeNoteWebhookAbout =>
-      'It ends with :8642/v1/tasks. Let other agents connect under “This phone” to turn it on. The key stays the same.';
-
-  @override
   String get welcomeNoteSignal => 'New Signal messages start new chats';
 
   @override
   String get welcomeNoteSignalAbout => 'The old chats are still there to read.';
-
-  @override
-  String get welcomeNotePlay => 'Some things are not in this version';
-
-  @override
-  String get welcomeNotePlayAbout =>
-      'It can’t control other apps, notice places or run Linux commands.';
 
   @override
   String get welcomeNoteApple => 'Linux is not in this version';

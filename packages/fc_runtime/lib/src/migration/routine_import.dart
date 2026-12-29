@@ -2,7 +2,9 @@ import 'package:fc_core/fc_core.dart';
 import 'package:path/path.dart' as p;
 
 import '../api/cron.dart';
+import '../api/prompt.dart';
 import '../api/refusal.dart';
+import '../services/cron/cron_expression.dart';
 import '../services/cron/heartbeat_routine.dart';
 import '../services/cron/schedule_times.dart';
 import '../services/shared/atomic_file.dart';
@@ -16,8 +18,10 @@ import 'migration_report.dart';
 import 'new_home.dart';
 import 'routine_writer.dart';
 
-/// Brings over the routines. None of them runs for a time that passed while the
-/// app was being updated.
+/// Brings over the routines. One that repeats does not run for a time that
+/// passed while the app was being updated. One with a single date that is over
+/// runs at the first start, as version 1 did it, however late: a reminder the
+/// user waits for must not get lost.
 final class RoutineImport {
   RoutineImport(this._files, this._home, this._journal, this._now);
 
@@ -35,11 +39,13 @@ final class RoutineImport {
   int get count => _writer.count;
 
   /// [agents] begins with the active one, whose routines were the only ones that
-  /// ran. [sessionOfJob] has the conversation of a routine by its old id.
+  /// ran. [sessionOfJob] has the conversation of a routine by its old id. Results
+  /// go to [deliver].
   Future<void> run(
     List<PlannedAgent> agents, {
     required JsonMap heartbeat,
     required Map<String, String> sessionOfJob,
+    DeliveryTarget? deliver,
   }) async {
     for (final (index, agent) in agents.indexed) {
       final path = '${agent.legacy.workspace}/cron/jobs.json';
@@ -51,7 +57,13 @@ final class RoutineImport {
       };
       for (final json in objectsIn(jobs)) {
         await _journal.guard(path, () {
-          _job(json, agent, isDormant: index > 0, sessionOfJob: sessionOfJob);
+          _job(
+            json,
+            agent,
+            isDormant: index > 0,
+            sessionOfJob: sessionOfJob,
+            deliver: deliver,
+          );
         });
       }
     }
@@ -76,6 +88,7 @@ final class RoutineImport {
     PlannedAgent agent, {
     required bool isDormant,
     required Map<String, String> sessionOfJob,
+    required DeliveryTarget? deliver,
   }) {
     final legacyId = json.text('id');
     // A workspace could be a copy of another one, routines included.
@@ -107,6 +120,7 @@ final class RoutineImport {
       prompt: RoutineWriter.promptOf(prompt),
       schedule: schedule,
       isActive: isActive,
+      deliver: deliver,
       createdAt: legacyTime(json['created_at']),
       runCount: (json.integer('run_count') ?? 0).clamp(0, 1 << 31),
       lastRunAt: lastRun,
@@ -133,8 +147,7 @@ final class RoutineImport {
   static bool _wasDailyBefore(CronSchedule schedule) {
     if (schedule is! RunOnCron) return false;
     final fields = schedule.expression.split(' ');
-    return fields.length == 5 &&
-        [fields[2], fields[4]].any((field) => field != '*' && field != '?');
+    return fields.length == 5 && (fields[2] == '*') != (fields[4] == '*');
   }
 
   (CronSchedule, RoutineIssue?) _scheduleOf(
@@ -146,15 +159,39 @@ final class RoutineImport {
     if (!repeats) {
       final at = legacyTime(json['next_run_at']);
       if (at != null) {
-        return (RunOnce(at), at.isAfter(_now) ? null : RoutineIssue.missed);
+        // Version 1 removed it once it was done, so what is still there was not.
+        final mayBeDone = json.str('last_status') == 'running';
+        return (RunOnce(at), mayBeDone ? RoutineIssue.missed : null);
       }
       return (_scheduleFrom(expression, seconds) ?? _anySchedule, .schedule);
     }
     final schedule = _scheduleFrom(expression, seconds);
     if (schedule == null) return (_anySchedule, .schedule);
-    final hasBoth =
-        schedule is RunOnCron && _needsBothDays(schedule.expression);
-    return (schedule, hasBoth ? RoutineIssue.dayAndWeekday : null);
+    if (schedule is! RunOnCron || !_needsBothDays(schedule.expression)) {
+      return (schedule, null);
+    }
+    return switch (_withBothDays(schedule.expression)) {
+      final expression? => (RunOnCron(expression), null),
+      null => (schedule, RoutineIssue.dayAndWeekday),
+    };
+  }
+
+  /// The same days in the way cron says that both have to match, which is a
+  /// field that begins with `*`: `1-7 * 1`, the first Monday of the month, is
+  /// `*/31,1-7 * 1`. Null when it cannot say it: such a field always has the
+  /// first of the month, or Sunday.
+  static String? _withBothDays(String expression) {
+    final cron = CronExpression.parse(expression);
+    final fields = [...cron.fields];
+    if (cron.days.first == 1) {
+      fields[CronField.day.index] = '*/31,${fields[CronField.day.index]}';
+    } else if (cron.weekdays.contains(0)) {
+      final field = CronField.weekday.index;
+      fields[field] = '*/7,${fields[field]}';
+    } else {
+      return null;
+    }
+    return fields.join(' ');
   }
 
   /// Null when version 2 could not run it.

@@ -255,7 +255,7 @@ final class DeviceCalendars implements Calendars {
         ),
         DeviceCalendarError.permissionsNotDeclared => const PhoneUnavailable(
           Obstacle.unsupported,
-          'This edition of the app cannot use the calendar.',
+          'The app cannot use the calendar of this phone.',
         ),
         DeviceCalendarError.notFound => const PhoneFailed(_gone),
         DeviceCalendarError.readOnly => const PhoneFailed(_readOnly),

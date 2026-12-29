@@ -26,7 +26,6 @@ class NativeInfo {
     required this.appVersion,
     required this.buildNumber,
     required this.packageName,
-    required this.flavor,
     required this.hasSandbox,
     required this.hasScreenControl,
     required this.hasLiveRuns,
@@ -50,13 +49,10 @@ class NativeInfo {
   String buildNumber;
   String packageName;
 
-  /// `play` or `full` on Android, `ios` on iOS.
-  String flavor;
-
-  /// Whether this build can have a Linux sandbox, installed or not.
+  /// Whether there can be a Linux sandbox, installed or not.
   bool hasSandbox;
 
-  /// Whether this build can operate other apps, allowed or not.
+  /// Whether other apps can be operated, allowed or not.
   bool hasScreenControl;
 
   /// Whether a running task can be shown as a Live Activity or Live Update.
@@ -335,6 +331,10 @@ enum NativeSettingsPage {
 
   /// Where a screen lock is set up.
   screenLock,
+
+  /// Whether the app may show itself above others, and so open something while
+  /// another one is in front.
+  aboveOthers,
 }
 
 enum NativeLaunchKind { link, share, ask, talk, chat, inbox, routine }

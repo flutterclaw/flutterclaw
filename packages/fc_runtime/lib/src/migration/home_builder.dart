@@ -151,12 +151,6 @@ final class HomeBuilder {
     media.close();
     await _pace.breathe();
 
-    final routines = RoutineImport(_files, _home, _journal, _now);
-    await routines.run(
-      agents,
-      heartbeat: config.section('heartbeat'),
-      sessionOfJob: chats.sessionOfJob,
-    );
     final channels = ChannelImport(
       config,
       _files,
@@ -165,14 +159,20 @@ final class HomeBuilder {
       _home,
       whatsAppLink: _whatsAppLink,
     );
-    await channels.run(groups: chats.channelsWithGroups);
+    await channels.run(groups: chats.groups);
+    final routines = RoutineImport(_files, _home, _journal, _now);
+    await routines.run(
+      agents,
+      heartbeat: config.section('heartbeat'),
+      sessionOfJob: chats.sessionOfJob,
+      deliver: channels.onlyChat(chats.directChats),
+    );
     await _pace.breathe();
     providers.store(_home);
     _writeConfig(config, providers, settings, channels);
     await LeftoverImport(
       files: _files,
       home: _home,
-      secrets: _secrets,
       journal: _journal,
     ).run(agents, chatSources: chats.sources);
 

@@ -85,11 +85,6 @@ final class SettingLook {
       title: words.settingsSetShorten,
       description: words.settingsSetShortenText,
     ),
-    'compression.save_memory' => SettingLook(
-      place: SettingPlace.agents,
-      title: words.settingsSetRemember,
-      description: words.settingsSetRememberText,
-    ),
     'auxiliary.model' => SettingLook(
       place: SettingPlace.agents,
       title: words.settingsSetHelper,
@@ -133,7 +128,7 @@ final class SettingLook {
       place: SettingPlace.phone,
       title: words.settingsSetReliability,
       description: words.settingsSetReliabilityText,
-      options: Reliability.choices(words, facts),
+      options: Reliability.choices(words),
     ),
     // Both belong to a page that also has the keys of the services.
     'web.search_backend' => SettingLook(

@@ -467,7 +467,7 @@ enum NativePlaceAccess: Int, CaseIterable {
   case denied = 1
   /// The system still has a question to ask.
   case notDetermined = 2
-  /// This edition cannot watch places.
+  /// This phone cannot watch places.
   case unsupported = 3
 }
 

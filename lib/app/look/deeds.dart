@@ -35,6 +35,9 @@ enum Deed {
   getHelp(FcIcon.helper),
   readAgents(FcIcon.agents, onlyLooks: true),
   changeAgents(FcIcon.agents),
+  readServices(FcIcon.cloud, onlyLooks: true),
+  addService(FcIcon.cloud, saysAll: true),
+  removeService(FcIcon.cloud, saysAll: true),
   sendMessage(FcIcon.message, saysAll: true),
   changeMessage(FcIcon.message),
   prepareMessage(FcIcon.message, saysAll: true),
@@ -234,6 +237,11 @@ Deed? _deedOf(String tool, Map<String, Object?> arguments) {
       _ => Deed.sendMessage,
     },
     'agent_manage' => onlyReads ? Deed.readAgents : Deed.changeAgents,
+    'mcp_manage' => switch (action) {
+      'add' => Deed.addService,
+      'remove' => Deed.removeService,
+      _ => Deed.readServices,
+    },
     'compose' => action == 'call' ? Deed.callSomebody : Deed.prepareMessage,
     'cronjob_manage' ||
     'cronjob' ||
@@ -319,6 +327,8 @@ String? _targetOf(Deed? deed, Map<String, Object?> arguments) {
     Deed.changeMessage: ['to', 'target', 'channel'],
     Deed.getHelp: ['goal', 'task', 'message'],
     Deed.changeAgents: ['name', 'agent'],
+    Deed.addService: ['name', 'url'],
+    Deed.removeService: ['name'],
     Deed.callService: ['url'],
     Deed.downloadFile: ['url'],
     Deed.readSkill: ['name'],

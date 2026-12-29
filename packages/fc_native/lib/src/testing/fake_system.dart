@@ -16,7 +16,6 @@ final class FakeSystem implements NativeSystem {
     appVersion: '2.0.0',
     buildNumber: '1',
     packageName: 'ai.flutterclaw.flutterclaw',
-    flavor: 'full',
     hasSandbox: true,
     hasScreenControl: true,
     hasLiveRuns: true,

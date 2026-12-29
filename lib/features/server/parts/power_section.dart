@@ -93,7 +93,7 @@ class _ServerPowerState extends ConsumerState<ServerPower>
             iconTone: FcTone.neutral,
             title: words.serverReliability,
             subtitle: [
-              for (final choice in Reliability.choices(words, facts))
+              for (final choice in Reliability.choices(words))
                 if (choice.value == chosen) choice.title,
             ].firstOrNull,
             busy: isBusy(),

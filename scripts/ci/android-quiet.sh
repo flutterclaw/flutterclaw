@@ -2,25 +2,24 @@
 # Measures on an emulator what the app costs while nobody uses it, and how fast it starts. See
 # docs/device-tests.md.
 #
-#   MODE=release scripts/ci/android-devices.sh build <play|full> lib/main.dart
+#   MODE=release scripts/ci/android-devices.sh build lib/main.dart
 #   scripts/ci/android-devices.sh start <version of the API>
-#   scripts/ci/android-quiet.sh <play|full>
+#   scripts/ci/android-quiet.sh
 #
 # The table is in build/devices/quiet/quiet.md.
 set -euo pipefail
 # Its functions, without doing anything yet.
 . "$(dirname "$0")/android-devices.sh" true
 
-if [ "${2:-}" != once ]; then
-  scripts/ci/android-quiet.sh "$1" once && exit
+if [ "${1:-}" != once ]; then
+  scripts/ci/android-quiet.sh once && exit
   # The emulator crashes now and then while an app draws.
   adb get-state > /dev/null 2>&1 && exit 1
   boot
-  exec scripts/ci/android-quiet.sh "$1" once
+  exec scripts/ci/android-quiet.sh once
 fi
 
 export MODE=release
-edition=$1
 results=$out/quiet
 rm -rf "$results"
 mkdir -p "$results"
@@ -33,14 +32,14 @@ trap 'kill $companion' EXIT
 adb root
 adb wait-for-device
 adb uninstall "$app" > /dev/null 2>&1 || true
-prepare "$edition" light
+prepare light
 adb forward tcp:9120 tcp:9120
 # The statistics of the battery count nothing while a cable charges the phone.
 adb shell dumpsys battery unplug
 
 # steps <journey> <chapters>
 steps() {
-  COMPANION=http://10.0.2.2:8812/ walk "$1" "$results" "android,phone,$edition" "$2"
+  COMPANION=http://10.0.2.2:8812/ walk "$1" "$results" "android,phone" "$2"
 }
 
 # watch <seconds until all is calm> <seconds> <name>

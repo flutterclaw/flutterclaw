@@ -35,9 +35,8 @@ class ChannelOptions extends StatelessWidget {
         FcSwitchRow(
           title: words.channelsVoiceReplies,
           subtitle: words.channelsVoiceRepliesText,
-          value: isOn(settings['voice_replies']),
-          onChanged: (value) =>
-              onChange((_) => {'voice_replies': value ? true : null}),
+          value: settings['voice_replies'] != false,
+          onChanged: (value) => onChange((_) => {'voice_replies': value}),
         ),
         for (final key in fields)
           if (switch (key) {

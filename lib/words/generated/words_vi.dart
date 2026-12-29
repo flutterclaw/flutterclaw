@@ -2173,6 +2173,36 @@ class WordsVi extends Words {
   String get agentsSkillsPopular => 'Phổ biến';
 
   @override
+  String get agentsHub => 'Your ClawHub account';
+
+  @override
+  String get agentsHubText =>
+      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+
+  @override
+  String get agentsHubGet => 'Get a token';
+
+  @override
+  String get agentsHubToken => 'Token';
+
+  @override
+  String get agentsHubTokenText =>
+      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+
+  @override
+  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+
+  @override
+  String get agentsHubUnknown =>
+      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+
+  @override
+  String get agentsHubSignedIn => 'Signed in';
+
+  @override
+  String get agentsHubSignOut => 'Sign out of ClawHub';
+
+  @override
   String agentsSkillsFindMore(String name) {
     return 'Do người khác tạo. Mỗi kỹ năng được kiểm tra trước khi $name dùng.';
   }
@@ -2622,6 +2652,13 @@ class WordsVi extends Words {
   String get appsRemove => 'Gỡ';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => 'Khi bạn không ở đó';
 
   @override
@@ -2638,43 +2675,6 @@ class WordsVi extends Words {
   @override
   String get appsWakeLock =>
       'Điện thoại có mã PIN, hình mở khóa hoặc vân tay vẫn bị khóa, và trợ lý không dùng được ứng dụng khác cho đến khi bạn mở khóa. Khóa mở bằng cách vuốt thì không cản trở.';
-
-  @override
-  String get appsStoreTitle => 'Không có trong bản này';
-
-  @override
-  String get appsStoreText =>
-      'Google Play không cho phép ứng dụng loại này chạm và đọc trong ứng dụng khác. Bản từ GitHub làm được.';
-
-  @override
-  String get appsStoreGet => 'Xem bản trên GitHub';
-
-  @override
-  String get appsStoreMove =>
-      'Bản đó thay thế ứng dụng này và giữ nguyên dữ liệu. Nếu điện thoại không chịu cài, hãy gỡ ứng dụng này trước. Gỡ ứng dụng sẽ xóa dữ liệu của nó, nên hãy sao lưu trong mục “Lưu trữ” trước.';
-
-  @override
-  String get appsStoreCan => 'Những gì dùng được ở đây';
-
-  @override
-  String get appsStoreOpen => 'Mở ứng dụng và liên kết';
-
-  @override
-  String get appsStoreOpenMore =>
-      'Trợ lý của bạn đưa một ứng dụng, một trang hoặc một địa điểm trên bản đồ lên màn hình.';
-
-  @override
-  String get appsStoreShare => 'Soạn sẵn và chuyển cho bạn';
-
-  @override
-  String get appsStoreShareMore =>
-      'Một tin nhắn, thư hoặc tệp, do chính bạn gửi đi';
-
-  @override
-  String get appsStoreClock => 'Báo thức, hẹn giờ, lịch và nhạc';
-
-  @override
-  String get appsStoreClockMore => 'Không cần mở ứng dụng kia';
 
   @override
   String get askAllowed => 'Bạn đã cho phép';
@@ -3533,6 +3533,10 @@ class WordsVi extends Words {
   @override
   String get channelsGroupsText =>
       'Mọi người trong các nhóm này đều nhắn được cho trợ lý của bạn.';
+
+  @override
+  String get channelsGroupsOther =>
+      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
   String get channelsOnlyMentioned => 'Trả lời khi có người nhắc đến';
@@ -5628,6 +5632,39 @@ class WordsVi extends Words {
   @override
   String deedChangeAgentsAsk(String agent) {
     return '$agent muốn thay đổi các trợ lý của bạn';
+  }
+
+  @override
+  String get deedReadServicesNow => 'Looking at the services';
+
+  @override
+  String get deedReadServicesDone => 'Looked at the services';
+
+  @override
+  String deedReadServicesAsk(String agent) {
+    return '$agent wants to see your services';
+  }
+
+  @override
+  String get deedAddServiceNow => 'Connecting a service';
+
+  @override
+  String get deedAddServiceDone => 'Connected a service';
+
+  @override
+  String deedAddServiceAsk(String agent) {
+    return '$agent wants to connect a service';
+  }
+
+  @override
+  String get deedRemoveServiceNow => 'Removing a service';
+
+  @override
+  String get deedRemoveServiceDone => 'Removed a service';
+
+  @override
+  String deedRemoveServiceAsk(String agent) {
+    return '$agent wants to remove a service';
   }
 
   @override
@@ -8682,13 +8719,6 @@ class WordsVi extends Words {
   @override
   String get phoneLinuxCannotWhy =>
       'Điện thoại này không chạy được Linux. Các trợ lý vẫn làm việc với tệp, web và mọi thứ khác mà không cần nó.';
-
-  @override
-  String get phoneLinuxLeftOut => 'Không có trong ứng dụng từ Google Play';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Play không cho ứng dụng chạy chương trình không đi kèm ứng dụng. Bản đầy đủ của FlutterClaw thì được. Bản đó nằm trên trang của dự án trên GitHub, không có trong cửa hàng.';
 
   @override
   String get phoneSound => 'What agents play';
@@ -12195,13 +12225,6 @@ class WordsVi extends Words {
       'Trợ lý tóm tắt phần cũ trước khi đoạn chat quá dài đối với mô hình.';
 
   @override
-  String get settingsSetRemember => 'Save memory before shortening';
-
-  @override
-  String get settingsSetRememberText =>
-      'Before the older part of a chat is summarized, the agent writes down what it should still know in other chats.';
-
-  @override
   String get settingsSetHelper => 'Mô hình cho việc nhỏ';
 
   @override
@@ -12254,10 +12277,6 @@ class WordsVi extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      'Điện thoại thức khi đang sạc. Khi dùng pin, máy ngủ lúc có thể và kiểm tra các kết nối vài phút một lần.';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       'Điện thoại thức khi đang sạc, và khi dùng pin thì thức trong lúc đang kết nối WhatsApp, Discord, Slack hoặc Signal. Nếu không, máy kiểm tra các kết nối vài phút một lần.';
 
   @override
@@ -12479,6 +12498,13 @@ class WordsVi extends Words {
 
   @override
   String get toolsetAgentsMore => 'Tạo, thay đổi và xóa trợ lý';
+
+  @override
+  String get toolsetServices => 'Services';
+
+  @override
+  String get toolsetServicesMore =>
+      'Connect services that bring more tools, and remove them';
 
   @override
   String get toolsetMessaging => 'Tin nhắn';
@@ -13267,6 +13293,13 @@ class WordsVi extends Words {
       'Cho phép ở trang “Máy chủ”, mục “Ứng dụng và máy tính”.';
 
   @override
+  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+
+  @override
+  String get welcomeNoteGatewayKeyAbout =>
+      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+
+  @override
   String get welcomeNoteSearch => 'Trợ lý tìm trên web bằng dịch vụ khác';
 
   @override
@@ -13301,31 +13334,10 @@ class WordsVi extends Words {
       'Những phiên đăng nhập trong trình duyệt của trợ lý không được chuyển sang.';
 
   @override
-  String get welcomeNoteClawHub => 'Bạn đã đăng xuất khỏi ClawHub';
-
-  @override
-  String get welcomeNoteClawHubAbout =>
-      'Trợ lý chỉ dùng được những gì công khai ở đó.';
-
-  @override
-  String get welcomeNoteWebhook => 'Chương trình gửi tác vụ cần địa chỉ mới';
-
-  @override
-  String get welcomeNoteWebhookAbout =>
-      'Địa chỉ kết thúc bằng :8642/v1/tasks. Cho phép trợ lý khác kết nối trong “Điện thoại này” để bật lên. Khóa vẫn như cũ.';
-
-  @override
   String get welcomeNoteSignal => 'Tin nhắn Signal mới sẽ mở đoạn chat mới';
 
   @override
   String get welcomeNoteSignalAbout => 'Các đoạn chat cũ vẫn còn để đọc.';
-
-  @override
-  String get welcomeNotePlay => 'Một số thứ không có trong phiên bản này';
-
-  @override
-  String get welcomeNotePlayAbout =>
-      'Phiên bản này không điều khiển được ứng dụng khác, không nhận ra địa điểm và không chạy được lệnh Linux.';
 
   @override
   String get welcomeNoteApple => 'Phiên bản này không có Linux';

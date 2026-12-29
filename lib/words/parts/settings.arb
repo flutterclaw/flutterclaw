@@ -775,11 +775,6 @@
   "settingsSetProfileText": "Every new chat begins with what the agent has learned about you.",
   "settingsSetShorten": "Shorten long chats",
   "settingsSetShortenText": "The agent summarizes the older part before a chat gets too long for the model.",
-  "settingsSetRemember": "Save memory before shortening",
-  "@settingsSetRemember": {
-    "description": "Setting that is on or off, below “Shorten long chats”"
-  },
-  "settingsSetRememberText": "Before the older part of a chat is summarized, the agent writes down what it should still know in other chats.",
   "settingsSetHelper": "Model for small tasks",
   "settingsSetHelperText": "Writes titles and summaries. A cheap one is good enough. Without one, the model of the agent does this.",
   "settingsSetRoutines": "Run routines",
@@ -807,13 +802,9 @@
     "description": "Row and title. Whether the phone stays awake to answer at once, or saves battery"
   },
   "settingsSetReliabilityText": "This is about the time while the screen is off. It changes nothing if agents can be reached only while the app is open.",
-  "settingsSetReliabilityAuto": "The phone stays awake while it charges. On battery it sleeps where it can and looks at its connections every few minutes.",
+  "settingsSetReliabilityAuto": "The phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes.",
   "@settingsSetReliabilityAuto": {
-    "description": "What happens without a choice, in the edition from Google Play"
-  },
-  "settingsSetReliabilityAutoFull": "The phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes.",
-  "@settingsSetReliabilityAutoFull": {
-    "description": "The same as settingsSetReliabilityAuto, in the edition from GitHub"
+    "description": "What happens without a choice"
   },
   "settingsSetReliabilityMaximum": "Always at once",
   "settingsSetReliabilityMaximumMore": "The phone never sleeps. Best on a charger: it needs much more battery.",

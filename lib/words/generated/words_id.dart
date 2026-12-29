@@ -2182,6 +2182,36 @@ class WordsId extends Words {
   String get agentsSkillsPopular => 'Populer';
 
   @override
+  String get agentsHub => 'Your ClawHub account';
+
+  @override
+  String get agentsHubText =>
+      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+
+  @override
+  String get agentsHubGet => 'Get a token';
+
+  @override
+  String get agentsHubToken => 'Token';
+
+  @override
+  String get agentsHubTokenText =>
+      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+
+  @override
+  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+
+  @override
+  String get agentsHubUnknown =>
+      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+
+  @override
+  String get agentsHubSignedIn => 'Signed in';
+
+  @override
+  String get agentsHubSignOut => 'Sign out of ClawHub';
+
+  @override
   String agentsSkillsFindMore(String name) {
     return 'Dibuat oleh orang lain. Masing-masing diperiksa sebelum $name memakainya.';
   }
@@ -2630,6 +2660,13 @@ class WordsId extends Words {
   String get appsRemove => 'Hapus';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => 'Saat Anda tidak ada';
 
   @override
@@ -2646,43 +2683,6 @@ class WordsId extends Words {
   @override
   String get appsWakeLock =>
       'Ponsel dengan PIN, pola, atau sidik jari tetap terkunci, dan agen tidak bisa memakai aplikasi lain sampai Anda membuka kuncinya. Kunci yang terbuka dengan geser bukan halangan.';
-
-  @override
-  String get appsStoreTitle => 'Tidak ada di edisi ini';
-
-  @override
-  String get appsStoreText =>
-      'Google Play tidak mengizinkan aplikasi seperti ini mengetuk dan membaca di aplikasi lain. Edisi dari GitHub bisa.';
-
-  @override
-  String get appsStoreGet => 'Lihat edisi di GitHub';
-
-  @override
-  String get appsStoreMove =>
-      'Edisi itu menggantikan aplikasi ini dan menyimpan datanya. Jika ponsel menolak memasangnya, hapus dulu aplikasi ini. Menghapusnya akan menghapus datanya, jadi buat cadangan di “Penyimpanan” sebelumnya.';
-
-  @override
-  String get appsStoreCan => 'Yang berfungsi di sini';
-
-  @override
-  String get appsStoreOpen => 'Membuka aplikasi dan link';
-
-  @override
-  String get appsStoreOpenMore =>
-      'Agen Anda menampilkan aplikasi, halaman, atau tempat di peta ke layar.';
-
-  @override
-  String get appsStoreShare => 'Menyiapkan lalu menyerahkan';
-
-  @override
-  String get appsStoreShareMore =>
-      'Pesan, email, atau file, yang Anda kirim sendiri';
-
-  @override
-  String get appsStoreClock => 'Alarm, timer, kalender, dan musik';
-
-  @override
-  String get appsStoreClockMore => 'Tanpa membuka aplikasi lain itu';
 
   @override
   String get askAllowed => 'Anda mengizinkannya';
@@ -3546,6 +3546,10 @@ class WordsId extends Words {
   @override
   String get channelsGroupsText =>
       'Semua orang di grup ini bisa mengirim pesan ke agen Anda.';
+
+  @override
+  String get channelsGroupsOther =>
+      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
   String get channelsOnlyMentioned => 'Menjawab saat disebut';
@@ -5646,6 +5650,39 @@ class WordsId extends Words {
   @override
   String deedChangeAgentsAsk(String agent) {
     return '$agent ingin mengubah agen Anda';
+  }
+
+  @override
+  String get deedReadServicesNow => 'Looking at the services';
+
+  @override
+  String get deedReadServicesDone => 'Looked at the services';
+
+  @override
+  String deedReadServicesAsk(String agent) {
+    return '$agent wants to see your services';
+  }
+
+  @override
+  String get deedAddServiceNow => 'Connecting a service';
+
+  @override
+  String get deedAddServiceDone => 'Connected a service';
+
+  @override
+  String deedAddServiceAsk(String agent) {
+    return '$agent wants to connect a service';
+  }
+
+  @override
+  String get deedRemoveServiceNow => 'Removing a service';
+
+  @override
+  String get deedRemoveServiceDone => 'Removed a service';
+
+  @override
+  String deedRemoveServiceAsk(String agent) {
+    return '$agent wants to remove a service';
   }
 
   @override
@@ -8703,13 +8740,6 @@ class WordsId extends Words {
   @override
   String get phoneLinuxCannotWhy =>
       'Ponsel ini tidak bisa menjalankannya. Agen Anda tetap bisa bekerja dengan file, web, dan semua hal lain tanpanya.';
-
-  @override
-  String get phoneLinuxLeftOut => 'Tidak ada di aplikasi dari Google Play';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Play tidak mengizinkan aplikasi menjalankan program yang bukan bawaannya. Edisi lengkap FlutterClaw bisa. Edisi itu ada di halaman proyek di GitHub, bukan di toko aplikasi.';
 
   @override
   String get phoneSound => 'What agents play';
@@ -12228,13 +12258,6 @@ class WordsId extends Words {
       'Agen meringkas bagian lama sebelum chat terlalu panjang untuk model.';
 
   @override
-  String get settingsSetRemember => 'Save memory before shortening';
-
-  @override
-  String get settingsSetRememberText =>
-      'Before the older part of a chat is summarized, the agent writes down what it should still know in other chats.';
-
-  @override
   String get settingsSetHelper => 'Model untuk tugas kecil';
 
   @override
@@ -12287,10 +12310,6 @@ class WordsId extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      'Ponsel tetap terjaga selagi diisi daya. Saat memakai baterai, ponsel tidur bila bisa dan memeriksa koneksinya setiap beberapa menit.';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       'Ponsel tetap terjaga selagi diisi daya, dan saat memakai baterai selagi WhatsApp, Discord, Slack, atau Signal terhubung. Selain itu, ponsel memeriksa koneksinya setiap beberapa menit.';
 
   @override
@@ -12519,6 +12538,13 @@ class WordsId extends Words {
 
   @override
   String get toolsetAgentsMore => 'Membuat, mengubah, dan menghapus agen';
+
+  @override
+  String get toolsetServices => 'Services';
+
+  @override
+  String get toolsetServicesMore =>
+      'Connect services that bring more tools, and remove them';
 
   @override
   String get toolsetMessaging => 'Pesan';
@@ -13308,6 +13334,13 @@ class WordsId extends Words {
       'Izinkan di halaman “Server”, di bagian “Aplikasi dan komputer”.';
 
   @override
+  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+
+  @override
+  String get welcomeNoteGatewayKeyAbout =>
+      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+
+  @override
   String get welcomeNoteSearch =>
       'Agen Anda mencari di web dengan layanan lain';
 
@@ -13344,32 +13377,10 @@ class WordsId extends Words {
       'Sesi masuk di browser agen Anda tidak dipindahkan.';
 
   @override
-  String get welcomeNoteClawHub => 'Anda sudah keluar dari ClawHub';
-
-  @override
-  String get welcomeNoteClawHubAbout =>
-      'Agen Anda hanya bisa memakai yang publik di sana.';
-
-  @override
-  String get welcomeNoteWebhook =>
-      'Program yang mengirim tugas perlu alamat baru';
-
-  @override
-  String get welcomeNoteWebhookAbout =>
-      'Alamatnya berakhiran :8642/v1/tasks. Izinkan agen lain terhubung di “Ponsel ini” untuk mengaktifkannya. Kuncinya tetap sama.';
-
-  @override
   String get welcomeNoteSignal => 'Pesan Signal baru memulai chat baru';
 
   @override
   String get welcomeNoteSignalAbout => 'Chat lama masih ada untuk dibaca.';
-
-  @override
-  String get welcomeNotePlay => 'Beberapa hal tidak ada di versi ini';
-
-  @override
-  String get welcomeNotePlayAbout =>
-      'Versi ini tidak bisa mengendalikan aplikasi lain, mengenali tempat, atau menjalankan perintah Linux.';
 
   @override
   String get welcomeNoteApple => 'Linux tidak ada di versi ini';

@@ -4,8 +4,7 @@ import 'package:logging/logging.dart';
 
 final _log = Logger('phone.abilities');
 
-/// What this phone and this edition of the app can do, from facts that cannot
-/// change while the app runs.
+/// What this phone can do, from facts that cannot change while the app runs.
 Set<PhoneAbility> abilitiesOf(NativeInfo info, {required bool isAndroid}) => {
   PhoneAbility.calendar,
   if (!isAndroid) PhoneAbility.reminders,
@@ -19,7 +18,7 @@ Set<PhoneAbility> abilitiesOf(NativeInfo info, {required bool isAndroid}) => {
   PhoneAbility.camera,
   // AlarmKit of fc_native needs iOS 26.1.
   if (isAndroid || _isAtLeast(info.osVersion, 26, 1)) PhoneAbility.alarms,
-  if (isAndroid && info.flavor == 'full') PhoneAbility.notifications,
+  if (isAndroid) PhoneAbility.notifications,
   PhoneAbility.notices,
   PhoneAbility.messages,
   PhoneAbility.clipboard,

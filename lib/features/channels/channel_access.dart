@@ -156,7 +156,7 @@ class ChannelAccess extends ConsumerWidget {
       SliverToBoxAdapter(
         child: FcSection(
           header: words.channelsGroups,
-          footer: access.groups.isEmpty ? null : _groupsText(words, access),
+          footer: _groupsText(words, access),
           children: [
             for (final MapEntry(key: id, value: rules) in access.groups.entries)
               _group(context, id, rules),
@@ -217,8 +217,10 @@ class ChannelAccess extends ConsumerWidget {
 
   /// Telegram itself keeps messages without a mention from a bot at first.
   String _groupsText(Words words, Access access) => [
-    if (access.groups.values.every((rules) => rules['allow_from'] == null))
+    if (access.groups.isNotEmpty &&
+        access.groups.values.every((rules) => rules['allow_from'] == null))
       words.channelsGroupsText,
+    words.channelsGroupsOther,
     if (channel.id == 'telegram' &&
         access.groups.values.any((rules) => rules['require_mention'] == false))
       words.channelsTelegramPrivacy,

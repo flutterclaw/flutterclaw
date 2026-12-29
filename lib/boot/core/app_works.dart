@@ -5,7 +5,6 @@ import 'package:fc_client/fc_client.dart'
     show ChatRef, LiveValue, phoneMachineId;
 import 'package:fc_design/fc_design.dart' show showFcAlert;
 import 'package:fc_native/fc_native.dart';
-import 'package:fc_phone/fc_phone.dart' show PhoneAbility;
 import 'package:flutter/painting.dart' show PaintingBinding;
 import 'package:logging/logging.dart';
 
@@ -98,7 +97,6 @@ final class AppWorks {
     now: _around.now,
     words: () => _core.host.words,
     language: _core.preferences.language,
-    isFullEdition: _core.parts.phone.abilities.contains(PhoneAbility.screen),
     setAvailability: (availability) => _core.host.availability = availability,
     setUpkeep: (upkeep) => _core.host.upkeep = upkeep,
     setText: (text) => _core.host.reachableText = text,

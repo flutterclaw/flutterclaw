@@ -2193,6 +2193,36 @@ class WordsCs extends Words {
   String get agentsSkillsPopular => 'Oblíbené';
 
   @override
+  String get agentsHub => 'Your ClawHub account';
+
+  @override
+  String get agentsHubText =>
+      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+
+  @override
+  String get agentsHubGet => 'Get a token';
+
+  @override
+  String get agentsHubToken => 'Token';
+
+  @override
+  String get agentsHubTokenText =>
+      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+
+  @override
+  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+
+  @override
+  String get agentsHubUnknown =>
+      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+
+  @override
+  String get agentsHubSignedIn => 'Signed in';
+
+  @override
+  String get agentsHubSignOut => 'Sign out of ClawHub';
+
+  @override
   String agentsSkillsFindMore(String name) {
     return 'Vytvořili je jiní lidé. Než ji $name použije, každá se zkontroluje.';
   }
@@ -2650,6 +2680,13 @@ class WordsCs extends Words {
   String get appsRemove => 'Odebrat';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => 'Když u toho nejste';
 
   @override
@@ -2666,43 +2703,6 @@ class WordsCs extends Words {
   @override
   String get appsWakeLock =>
       'Telefon s kódem PIN, gestem nebo otiskem prstu zůstane zamčený a agenti nemohou používat jiné aplikace, dokud ho neodemknete. Zámek, který se otevírá přejetím, nevadí.';
-
-  @override
-  String get appsStoreTitle => 'V této edici není';
-
-  @override
-  String get appsStoreText =>
-      'Google Play nedovoluje, aby aplikace jako tato klepaly a četly v jiných aplikacích. Edice z GitHub to umí.';
-
-  @override
-  String get appsStoreGet => 'Zobrazit edici na GitHub';
-
-  @override
-  String get appsStoreMove =>
-      'Nahradí tuto aplikaci a zachová její data. Pokud ji telefon odmítne nainstalovat, nejdřív tuto aplikaci odeberte. Tím se smažou její data, takže si předtím vytvořte zálohu v části „Úložiště a záloha“.';
-
-  @override
-  String get appsStoreCan => 'Co funguje zde';
-
-  @override
-  String get appsStoreOpen => 'Otevírat aplikace a odkazy';
-
-  @override
-  String get appsStoreOpenMore =>
-      'Váš agent zobrazí na obrazovce aplikaci, stránku nebo místo na mapě.';
-
-  @override
-  String get appsStoreShare => 'Připravit a předat';
-
-  @override
-  String get appsStoreShareMore =>
-      'Zprávu, e-mail nebo soubor, které odešlete sami';
-
-  @override
-  String get appsStoreClock => 'Budíky, minutky, kalendář a hudba';
-
-  @override
-  String get appsStoreClockMore => 'Bez otevření jiné aplikace';
 
   @override
   String get askAllowed => 'Povoleno';
@@ -3570,6 +3570,10 @@ class WordsCs extends Words {
   @override
   String get channelsGroupsText =>
       'Všichni v těchto skupinách mohou psát vašemu agentovi.';
+
+  @override
+  String get channelsGroupsOther =>
+      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
   String get channelsOnlyMentioned => 'Odpovídá, když ho někdo zmíní';
@@ -5700,6 +5704,39 @@ class WordsCs extends Words {
   @override
   String deedChangeAgentsAsk(String agent) {
     return '$agent chce změnit vaše agenty';
+  }
+
+  @override
+  String get deedReadServicesNow => 'Looking at the services';
+
+  @override
+  String get deedReadServicesDone => 'Looked at the services';
+
+  @override
+  String deedReadServicesAsk(String agent) {
+    return '$agent wants to see your services';
+  }
+
+  @override
+  String get deedAddServiceNow => 'Connecting a service';
+
+  @override
+  String get deedAddServiceDone => 'Connected a service';
+
+  @override
+  String deedAddServiceAsk(String agent) {
+    return '$agent wants to connect a service';
+  }
+
+  @override
+  String get deedRemoveServiceNow => 'Removing a service';
+
+  @override
+  String get deedRemoveServiceDone => 'Removed a service';
+
+  @override
+  String deedRemoveServiceAsk(String agent) {
+    return '$agent wants to remove a service';
   }
 
   @override
@@ -8777,13 +8814,6 @@ class WordsCs extends Words {
   @override
   String get phoneLinuxCannotWhy =>
       'Tento telefon ho nezvládne spustit. Vaši agenti pracují se soubory, webem a vším ostatním i bez něj.';
-
-  @override
-  String get phoneLinuxLeftOut => 'V aplikaci z Google Play není';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Play nedovoluje aplikacím spouštět programy, které nejsou jejich součástí. Plná edice FlutterClaw to umí. Je na stránce projektu na GitHub, ne v obchodě.';
 
   @override
   String get phoneSound => 'What agents play';
@@ -12372,13 +12402,6 @@ class WordsCs extends Words {
       'Než bude chat pro model příliš dlouhý, agent jeho starší část shrne.';
 
   @override
-  String get settingsSetRemember => 'Save memory before shortening';
-
-  @override
-  String get settingsSetRememberText =>
-      'Before the older part of a chat is summarized, the agent writes down what it should still know in other chats.';
-
-  @override
   String get settingsSetHelper => 'Model na drobné úkoly';
 
   @override
@@ -12431,10 +12454,6 @@ class WordsCs extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      'Telefon zůstává vzhůru, když se nabíjí. Na baterii spí, kde může, a každých pár minut kontroluje svá spojení.';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       'Telefon zůstává vzhůru, když se nabíjí, a na baterii tehdy, když je připojený WhatsApp, Discord, Slack nebo Signal. Jinak každých pár minut kontroluje svá spojení.';
 
   @override
@@ -12667,6 +12686,13 @@ class WordsCs extends Words {
 
   @override
   String get toolsetAgentsMore => 'Vytvářet, měnit a mazat agenty';
+
+  @override
+  String get toolsetServices => 'Services';
+
+  @override
+  String get toolsetServicesMore =>
+      'Connect services that bring more tools, and remove them';
 
   @override
   String get toolsetMessaging => 'Zprávy';
@@ -13493,6 +13519,13 @@ class WordsCs extends Words {
       'Povolte to na stránce „Server“ v části „Aplikace a počítače“.';
 
   @override
+  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+
+  @override
+  String get welcomeNoteGatewayKeyAbout =>
+      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+
+  @override
   String get welcomeNoteSearch =>
       'Vaši agenti teď hledají na webu jinou službou';
 
@@ -13531,32 +13564,10 @@ class WordsCs extends Words {
       'Přihlášení z prohlížeče vašich agentů se nepřenesla.';
 
   @override
-  String get welcomeNoteClawHub => 'Jste odhlášeni z ClawHub';
-
-  @override
-  String get welcomeNoteClawHubAbout =>
-      'Vaši agenti tam mohou používat jen to, co je veřejné.';
-
-  @override
-  String get welcomeNoteWebhook =>
-      'Programy, které posílají úkoly, potřebují novou adresu';
-
-  @override
-  String get welcomeNoteWebhookAbout =>
-      'Končí na :8642/v1/tasks. Zapnete ji tím, že v části „Tento telefon“ povolíte připojení jiných agentů. Klíč zůstává stejný.';
-
-  @override
   String get welcomeNoteSignal => 'Nové zprávy ze Signal začínají nové chaty';
 
   @override
   String get welcomeNoteSignalAbout => 'Staré chaty si stále můžete přečíst.';
-
-  @override
-  String get welcomeNotePlay => 'Některé věci v této verzi nejsou';
-
-  @override
-  String get welcomeNotePlayAbout =>
-      'Neumí ovládat jiné aplikace, všímat si míst ani spouštět příkazy Linuxu.';
 
   @override
   String get welcomeNoteApple => 'Linux v této verzi není';

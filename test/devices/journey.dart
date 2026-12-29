@@ -2,9 +2,8 @@
 /// runs in a test on this computer, on an iPhone and on an Android phone.
 ///
 /// Empty lines and lines that begin with `#` are left out. A step may begin with
-/// what it is for: `ios:`, `android:`, `phone:`, `tablet:`, `full:` for the
-/// edition with Linux and `play:` for the one of Google Play. All of them have to fit. The verbs are described in
-/// docs/device-tests.md.
+/// what it is for: `ios:`, `android:`, `phone:` or `tablet:`. All of them have to
+/// fit. The verbs are described in docs/device-tests.md.
 ///
 /// `JourneyUITests.swift` and `Journey.kt` read the same format.
 library;
@@ -28,7 +27,7 @@ final class JourneyChapter {
   final List<JourneyStep> steps = [];
 }
 
-final _only = RegExp(r'^(ios|android|phone|tablet|full|play):\s*');
+final _only = RegExp(r'^(ios|android|phone|tablet):\s*');
 
 /// Reads the chapters for a device with these [traits], such as `ios` and
 /// `phone`.

@@ -2115,6 +2115,36 @@ class WordsJa extends Words {
   String get agentsSkillsPopular => '人気';
 
   @override
+  String get agentsHub => 'Your ClawHub account';
+
+  @override
+  String get agentsHubText =>
+      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+
+  @override
+  String get agentsHubGet => 'Get a token';
+
+  @override
+  String get agentsHubToken => 'Token';
+
+  @override
+  String get agentsHubTokenText =>
+      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+
+  @override
+  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+
+  @override
+  String get agentsHubUnknown =>
+      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+
+  @override
+  String get agentsHubSignedIn => 'Signed in';
+
+  @override
+  String get agentsHubSignOut => 'Sign out of ClawHub';
+
+  @override
   String agentsSkillsFindMore(String name) {
     return 'ほかの人が作ったものです。$nameが使う前に、それぞれチェックします。';
   }
@@ -2554,6 +2584,13 @@ class WordsJa extends Words {
   String get appsRemove => '削除';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => 'あなたがいないとき';
 
   @override
@@ -2569,41 +2606,6 @@ class WordsJa extends Words {
   @override
   String get appsWakeLock =>
       'PIN、パターン、指紋でロックするスマートフォンはロックされたままで、ロックを解除するまでエージェントはほかのアプリを使えません。スワイプで開くロックなら問題ありません。';
-
-  @override
-  String get appsStoreTitle => 'このエディションにはありません';
-
-  @override
-  String get appsStoreText =>
-      'Google Playでは、このようなアプリがほかのアプリを読んだりタップしたりすることは認められていません。GitHubのエディションではできます。';
-
-  @override
-  String get appsStoreGet => 'GitHubのエディションを見る';
-
-  @override
-  String get appsStoreMove =>
-      'このアプリと置き換わり、データは引き継がれます。スマートフォンがインストールを拒否する場合は、先にこのアプリを削除してください。削除するとデータも消えるため、その前に「ストレージとバックアップ」でバックアップを作成してください。';
-
-  @override
-  String get appsStoreCan => 'このエディションでできること';
-
-  @override
-  String get appsStoreOpen => 'アプリやリンクを開く';
-
-  @override
-  String get appsStoreOpenMore => 'エージェントがアプリ、ページ、地図上の場所を画面に表示します。';
-
-  @override
-  String get appsStoreShare => '下書きして渡す';
-
-  @override
-  String get appsStoreShareMore => 'メッセージ、メール、ファイルを用意します。送るのはあなたです';
-
-  @override
-  String get appsStoreClock => 'アラーム、タイマー、カレンダー、音楽';
-
-  @override
-  String get appsStoreClockMore => 'ほかのアプリを開かずに';
 
   @override
   String get askAllowed => '許可しました';
@@ -3443,6 +3445,10 @@ class WordsJa extends Words {
 
   @override
   String get channelsGroupsText => 'これらのグループの全員がエージェントにメッセージを送れます。';
+
+  @override
+  String get channelsGroupsOther =>
+      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
   String get channelsOnlyMentioned => 'メンションされたときに返答';
@@ -5497,6 +5503,39 @@ class WordsJa extends Words {
   @override
   String deedChangeAgentsAsk(String agent) {
     return '$agentがあなたのエージェントを変更しようとしています';
+  }
+
+  @override
+  String get deedReadServicesNow => 'Looking at the services';
+
+  @override
+  String get deedReadServicesDone => 'Looked at the services';
+
+  @override
+  String deedReadServicesAsk(String agent) {
+    return '$agent wants to see your services';
+  }
+
+  @override
+  String get deedAddServiceNow => 'Connecting a service';
+
+  @override
+  String get deedAddServiceDone => 'Connected a service';
+
+  @override
+  String deedAddServiceAsk(String agent) {
+    return '$agent wants to connect a service';
+  }
+
+  @override
+  String get deedRemoveServiceNow => 'Removing a service';
+
+  @override
+  String get deedRemoveServiceDone => 'Removed a service';
+
+  @override
+  String deedRemoveServiceAsk(String agent) {
+    return '$agent wants to remove a service';
   }
 
   @override
@@ -8484,13 +8523,6 @@ class WordsJa extends Words {
   @override
   String get phoneLinuxCannotWhy =>
       'このスマートフォンでは実行できません。エージェントは、それがなくてもファイル、ウェブ、そのほかすべてを扱えます。';
-
-  @override
-  String get phoneLinuxLeftOut => 'Google Playのアプリには含まれていません';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Playでは、アプリに付属していないプログラムをアプリが実行することは認められていません。FlutterClawのフルエディションなら実行できます。ストアではなく、GitHubのプロジェクトページにあります。';
 
   @override
   String get phoneSound => 'What agents play';
@@ -11890,13 +11922,6 @@ class WordsJa extends Words {
       'チャットがモデルにとって長くなりすぎる前に、エージェントが古い部分を要約します。';
 
   @override
-  String get settingsSetRemember => 'Save memory before shortening';
-
-  @override
-  String get settingsSetRememberText =>
-      'Before the older part of a chat is summarized, the agent writes down what it should still know in other chats.';
-
-  @override
   String get settingsSetHelper => '小さなタスク用のモデル';
 
   @override
@@ -11947,10 +11972,6 @@ class WordsJa extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      '充電中はスマートフォンが起きたままになります。バッテリー使用中は、可能なときはスリープし、数分ごとに接続を確認します。';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       '充電中と、WhatsApp、Discord、Slack、Signalのいずれかが接続されている間のバッテリー使用中は、スマートフォンが起きたままになります。それ以外は数分ごとに接続を確認します。';
 
   @override
@@ -12165,6 +12186,13 @@ class WordsJa extends Words {
 
   @override
   String get toolsetAgentsMore => 'エージェントの作成、変更、削除';
+
+  @override
+  String get toolsetServices => 'Services';
+
+  @override
+  String get toolsetServicesMore =>
+      'Connect services that bring more tools, and remove them';
 
   @override
   String get toolsetMessaging => 'メッセージ';
@@ -12923,6 +12951,13 @@ class WordsJa extends Words {
   String get welcomeNoteReachAbout => '「サーバー」ページの「アプリとコンピュータ」で許可してください。';
 
   @override
+  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+
+  @override
+  String get welcomeNoteGatewayKeyAbout =>
+      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+
+  @override
   String get welcomeNoteSearch => 'エージェントは別のサービスでウェブを検索します';
 
   @override
@@ -12957,29 +12992,10 @@ class WordsJa extends Words {
   String get welcomeNoteBrowserAbout => 'エージェントのブラウザでサインインしていた状態は引き継がれませんでした。';
 
   @override
-  String get welcomeNoteClawHub => 'ClawHubからサインアウトされました';
-
-  @override
-  String get welcomeNoteClawHubAbout => 'エージェントが使えるのは、そこで公開されているものだけです。';
-
-  @override
-  String get welcomeNoteWebhook => 'タスクを送るプログラムには新しいアドレスが必要です';
-
-  @override
-  String get welcomeNoteWebhookAbout =>
-      '末尾は :8642/v1/tasks です。オンにするには、「このスマートフォン」でほかのエージェントからの接続を許可してください。キーは以前と同じです。';
-
-  @override
   String get welcomeNoteSignal => 'Signalの新しいメッセージは新しいチャットになります';
 
   @override
   String get welcomeNoteSignalAbout => '以前のチャットは引き続き読むことができます。';
-
-  @override
-  String get welcomeNotePlay => 'このバージョンにはない機能があります';
-
-  @override
-  String get welcomeNotePlayAbout => 'ほかのアプリの操作、場所の検知、Linuxコマンドの実行はできません。';
 
   @override
   String get welcomeNoteApple => 'このバージョンにはLinuxがありません';

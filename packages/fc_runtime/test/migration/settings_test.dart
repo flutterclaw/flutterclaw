@@ -375,11 +375,87 @@ void main() {
         },
       })
       ..transcript('discord:77').user('Hi');
-    final report = await phone.migrate();
+    final runtime = await phone.update();
     expect(
-      noticesOf(report!, MigrationNoticeKind.channelGroupsOff).single.values,
+      noticesOf(
+        readMigrationReport(phone.home)!,
+        MigrationNoticeKind.channelGroupsGoOn,
+      ).single.values,
       {'channel': 'discord'},
     );
+    // The first message there tells whether it is a group.
+    expect(runtime.config.value('channels.discord.groups'), isNull);
+    expect(runtime.storage.read('channels.discord.old_groups'), '["77"]');
+  });
+
+  test('a list of people counts in the groups of Slack too', () async {
+    final phone = UpdatedPhone();
+    phone.legacy
+      ..config({
+        'channels': {
+          'slack': {
+            'enabled': true,
+            'bot_token': 'abc',
+            'app_token': 'def',
+            'allow_from': ['U1'],
+          },
+        },
+      })
+      ..transcript('slack:C7').user('Hi');
+    final runtime = await phone.update();
+    expect(runtime.config.value('channels.slack.groups'), {
+      'C7': {
+        'enabled': true,
+        'require_mention': false,
+        'allow_from': ['U1'],
+      },
+    });
+  });
+
+  group('the gateway', () {
+    Future<(LocalRuntime, Set<MigrationNoticeKind>)> update(
+      JsonMap gateway,
+    ) async {
+      final phone = UpdatedPhone();
+      phone.legacy.config({'gateway': gateway});
+      final runtime = await phone.update();
+      final report = readMigrationReport(phone.home)!;
+      return (runtime, {for (final notice in report.notices) notice.kind});
+    }
+
+    const token = 'a-token-of-version-1';
+
+    test('stays open to the network where it was', () async {
+      final (runtime, notices) = await update({
+        'host': '0.0.0.0',
+        'port': 18789,
+        'token': token,
+      });
+      expect(runtime.config.value('gateway.lan'), isTrue);
+      expect(runtime.config.value('gateway.openclaw_port'), 18789);
+      expect(notices, contains(MigrationNoticeKind.gatewayStaysOpen));
+    });
+
+    test('was never open to it without a key', () async {
+      final (runtime, notices) = await update({'host': '0.0.0.0'});
+      expect(runtime.config.value('gateway.lan'), isFalse);
+      expect(notices, isNot(contains(MigrationNoticeKind.gatewayStaysOpen)));
+    });
+
+    test('takes tasks unless somebody turned that off', () async {
+      final (usual, _) = await update({'token': token});
+      expect(usual.config.value('gateway.peer_api'), isTrue);
+      expect(usual.config.value('gateway.lan'), isFalse);
+      final (off, _) = await update({'token': token, 'webhook_enabled': false});
+      expect(off.config.value('gateway.peer_api'), isFalse);
+    });
+
+    test('says that a key is too short to go on with', () async {
+      final (_, short) = await update({'token': 'fifteen-letters'});
+      expect(short, contains(MigrationNoticeKind.gatewayKeyTooShort));
+      final (_, long) = await update({'token': 'sixteen-letters.'});
+      expect(long, isNot(contains(MigrationNoticeKind.gatewayKeyTooShort)));
+    });
   });
 
   test('people who were let in keep the names they had', () async {
@@ -450,6 +526,7 @@ void main() {
       'schedule_reminder': ['cronjob_manage', 'reminders', 'alarm'],
       'pdf': ['pdf'],
       'mcp_a__b_read.all': ['mcp_a_b_read_all'],
+      'mcp_server_add': ['mcp_manage'],
     };
     for (final MapEntry(key: old, value: names) in successors.entries) {
       final phone = UpdatedPhone()

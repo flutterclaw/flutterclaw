@@ -196,7 +196,10 @@ final class ScreenTool extends PhoneTool implements OperatesScreen {
       '${request.context.turnId ?? request.context.callId}';
 
   Future<ToolResult> _apps(ToolRequest request) async {
-    final apps = await ScreenOpening.listed(request);
+    final apps = await ScreenOpening.listed(
+      request,
+      isAll: request.arguments.flag('all') ?? false,
+    );
     return ToolResult(
       text: [
         for (final app in apps)

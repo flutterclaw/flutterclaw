@@ -188,6 +188,18 @@ final class ToolPolicy {
     );
   }
 
+  /// Whether what a call sends can go out before anybody has answered: nothing in
+  /// it can be there because a stranger wanted it.
+  bool mayLookAt(Tool tool, JsonMap arguments, ToolContext context) =>
+      _ownRequests
+          .of(
+            tool,
+            arguments,
+            context,
+            origin: originOf(_kernel, context.principal, context.sessionId),
+          )
+          .isEmpty;
+
   PolicyDecision _decide(
     Tool tool,
     JsonMap arguments,

@@ -182,6 +182,13 @@ abstract interface class SkillService {
 
   /// Downloads, checks and installs a skill from a hub or a GitHub repository.
   Future<SkillInfo> install(String agentId, String reference);
+
+  /// Whether there is a token for ClawHub. Nothing needs one.
+  Future<bool> isSignedInToHub();
+
+  /// Keeps [token] if ClawHub knows it, and tells whether it does.
+  Future<bool> signInToHub(String token);
+  Future<void> signOutOfHub();
 }
 
 abstract interface class MemoryService {
@@ -256,6 +263,12 @@ abstract interface class McpService {
   /// stored token stays, unless the server moves to another address: a token
   /// belongs to the server it was given for. An empty one removes it.
   Future<McpServer> save(McpServer server, {String? credential});
+
+  /// The names of the tools the server at [url] offers to anybody. Keeps nothing
+  /// and sends no token, and asks no server in the home network, which nobody has
+  /// agreed to reach yet. Refused with the field `credential` when the server
+  /// wants a login, and with `url` when it cannot be asked.
+  Future<List<String>> peek(Uri url, {CancelToken? cancel});
 
   /// Deletes the stored token and connects without it.
   Future<McpServer> removeCredential(String name);

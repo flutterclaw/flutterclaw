@@ -37,16 +37,5 @@
   "appsWake": "Bildschirm aufwecken",
   "appsWakeMore": "Für Routinen und Nachrichten von dir, während das Telefon irgendwo liegt. Agenten nutzen dann andere Apps, als hättest du es entsperrt.",
   "appsWakeOffMore": "Das kann nur ein Telefon, das immer antwortet. Das aktivierst du unter „Server“.",
-  "appsWakeLock": "Ein Telefon mit PIN, Muster oder Fingerabdruck bleibt gesperrt, und Agenten können andere Apps erst nutzen, wenn du es entsperrst. Eine Sperre, die sich mit Wischen öffnet, ist kein Hindernis.",
-  "appsStoreTitle": "Nicht in dieser Ausgabe",
-  "appsStoreText": "Google Play erlaubt Apps wie dieser nicht, in anderen Apps zu tippen und zu lesen. Die Ausgabe von GitHub kann das.",
-  "appsStoreGet": "Ausgabe auf GitHub ansehen",
-  "appsStoreMove": "Sie tritt an die Stelle dieser App und behält ihre Daten. Wenn das Telefon die Installation ablehnt, entferne zuerst diese App. Dabei werden ihre Daten gelöscht, also erstelle vorher unter „Speicher und Backup“ ein Backup.",
-  "appsStoreCan": "Was hier funktioniert",
-  "appsStoreOpen": "Apps und Links öffnen",
-  "appsStoreOpenMore": "Dein Agent bringt eine App, eine Seite oder einen Ort auf der Karte auf den Bildschirm.",
-  "appsStoreShare": "Vorbereiten und übergeben",
-  "appsStoreShareMore": "Eine Nachricht, eine E-Mail oder eine Datei, die du selbst sendest",
-  "appsStoreClock": "Wecker, Timer, Kalender und Musik",
-  "appsStoreClockMore": "Ohne die andere App zu öffnen"
+  "appsWakeLock": "Ein Telefon mit PIN, Muster oder Fingerabdruck bleibt gesperrt, und Agenten können andere Apps erst nutzen, wenn du es entsperrst. Eine Sperre, die sich mit Wischen öffnet, ist kein Hindernis."
 }

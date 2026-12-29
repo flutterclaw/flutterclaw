@@ -2115,6 +2115,36 @@ class WordsKo extends Words {
   String get agentsSkillsPopular => '인기';
 
   @override
+  String get agentsHub => 'Your ClawHub account';
+
+  @override
+  String get agentsHubText =>
+      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+
+  @override
+  String get agentsHubGet => 'Get a token';
+
+  @override
+  String get agentsHubToken => 'Token';
+
+  @override
+  String get agentsHubTokenText =>
+      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+
+  @override
+  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+
+  @override
+  String get agentsHubUnknown =>
+      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+
+  @override
+  String get agentsHubSignedIn => 'Signed in';
+
+  @override
+  String get agentsHubSignOut => 'Sign out of ClawHub';
+
+  @override
   String agentsSkillsFindMore(String name) {
     return '다른 사람들이 만든 스킬이에요. $name 에이전트가 사용하기 전에 하나씩 검사해요.';
   }
@@ -2552,6 +2582,13 @@ class WordsKo extends Words {
   String get appsRemove => '제거';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => '내가 자리에 없을 때';
 
   @override
@@ -2567,41 +2604,6 @@ class WordsKo extends Words {
   @override
   String get appsWakeLock =>
       'PIN, 패턴, 지문으로 잠그는 휴대폰은 잠긴 상태로 남고, 잠금을 해제하기 전까지 에이전트는 다른 앱을 사용할 수 없어요. 밀어서 여는 잠금은 문제없어요.';
-
-  @override
-  String get appsStoreTitle => '이 에디션에는 없어요';
-
-  @override
-  String get appsStoreText =>
-      'Google Play는 이런 앱이 다른 앱에서 탭하고 읽는 것을 허용하지 않아요. GitHub 에디션은 할 수 있어요.';
-
-  @override
-  String get appsStoreGet => 'GitHub의 에디션 보기';
-
-  @override
-  String get appsStoreMove =>
-      '이 앱을 대신하며 데이터는 유지돼요. 휴대폰이 설치를 거부하면 먼저 이 앱을 삭제하세요. 삭제하면 데이터도 지워지니, 그 전에 “저장 공간 및 백업”에서 백업을 만드세요.';
-
-  @override
-  String get appsStoreCan => '여기서 되는 것';
-
-  @override
-  String get appsStoreOpen => '앱과 링크 열기';
-
-  @override
-  String get appsStoreOpenMore => '에이전트가 앱, 페이지, 지도 위 장소를 화면에 띄워 줘요.';
-
-  @override
-  String get appsStoreShare => '준비해서 건네기';
-
-  @override
-  String get appsStoreShareMore => '메시지, 메일, 파일을 준비하면 내가 직접 보내요';
-
-  @override
-  String get appsStoreClock => '알람, 타이머, 캘린더, 음악';
-
-  @override
-  String get appsStoreClockMore => '다른 앱을 열지 않고';
 
   @override
   String get askAllowed => '허용함';
@@ -3441,6 +3443,10 @@ class WordsKo extends Words {
 
   @override
   String get channelsGroupsText => '이 그룹의 모든 사람이 에이전트에게 메시지를 보낼 수 있어요.';
+
+  @override
+  String get channelsGroupsOther =>
+      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
   String get channelsOnlyMentioned => '누군가 멘션하면 답함';
@@ -5496,6 +5502,39 @@ class WordsKo extends Words {
   @override
   String deedChangeAgentsAsk(String agent) {
     return '$agent의 요청: 내 에이전트 변경';
+  }
+
+  @override
+  String get deedReadServicesNow => 'Looking at the services';
+
+  @override
+  String get deedReadServicesDone => 'Looked at the services';
+
+  @override
+  String deedReadServicesAsk(String agent) {
+    return '$agent wants to see your services';
+  }
+
+  @override
+  String get deedAddServiceNow => 'Connecting a service';
+
+  @override
+  String get deedAddServiceDone => 'Connected a service';
+
+  @override
+  String deedAddServiceAsk(String agent) {
+    return '$agent wants to connect a service';
+  }
+
+  @override
+  String get deedRemoveServiceNow => 'Removing a service';
+
+  @override
+  String get deedRemoveServiceDone => 'Removed a service';
+
+  @override
+  String deedRemoveServiceAsk(String agent) {
+    return '$agent wants to remove a service';
   }
 
   @override
@@ -8484,13 +8523,6 @@ class WordsKo extends Words {
   @override
   String get phoneLinuxCannotWhy =>
       '이 휴대폰에서는 실행할 수 없어요. 에이전트는 이것 없이도 파일, 웹 등 모든 것을 다뤄요.';
-
-  @override
-  String get phoneLinuxLeftOut => 'Google Play에서 받은 앱에는 없음';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Play는 앱에 포함되지 않은 프로그램을 앱이 실행하는 것을 허용하지 않아요. FlutterClaw 전체 에디션은 할 수 있어요. 스토어가 아니라 GitHub의 프로젝트 페이지에 있어요.';
 
   @override
   String get phoneSound => 'What agents play';
@@ -11896,13 +11928,6 @@ class WordsKo extends Words {
       '채팅이 모델이 감당하기에 너무 길어지기 전에 에이전트가 이전 부분을 요약해요.';
 
   @override
-  String get settingsSetRemember => 'Save memory before shortening';
-
-  @override
-  String get settingsSetRememberText =>
-      'Before the older part of a chat is summarized, the agent writes down what it should still know in other chats.';
-
-  @override
   String get settingsSetHelper => '간단한 작업용 모델';
 
   @override
@@ -11952,10 +11977,6 @@ class WordsKo extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      '충전 중에는 휴대폰이 깨어 있어요. 배터리로 사용할 때는 가능하면 절전하고 몇 분마다 연결을 확인해요.';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       '충전 중에는 휴대폰이 깨어 있고, 배터리로 사용할 때는 WhatsApp, Discord, Slack 또는 Signal이 연결되어 있는 동안 깨어 있어요. 그 밖에는 몇 분마다 연결을 확인해요.';
 
   @override
@@ -12171,6 +12192,13 @@ class WordsKo extends Words {
 
   @override
   String get toolsetAgentsMore => '에이전트 만들기, 변경, 삭제';
+
+  @override
+  String get toolsetServices => 'Services';
+
+  @override
+  String get toolsetServicesMore =>
+      'Connect services that bring more tools, and remove them';
 
   @override
   String get toolsetMessaging => '메시지';
@@ -12930,6 +12958,13 @@ class WordsKo extends Words {
   String get welcomeNoteReachAbout => '“서버” 페이지의 “앱과 컴퓨터”에서 허용하세요.';
 
   @override
+  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+
+  @override
+  String get welcomeNoteGatewayKeyAbout =>
+      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+
+  @override
   String get welcomeNoteSearch => '에이전트가 다른 서비스로 웹을 검색해요';
 
   @override
@@ -12964,30 +12999,10 @@ class WordsKo extends Words {
   String get welcomeNoteBrowserAbout => '에이전트의 브라우저에서 로그인해 둔 상태는 옮겨지지 않았어요.';
 
   @override
-  String get welcomeNoteClawHub => 'ClawHub에서 로그아웃됐어요';
-
-  @override
-  String get welcomeNoteClawHubAbout => '에이전트는 그곳에 공개된 것만 사용할 수 있어요.';
-
-  @override
-  String get welcomeNoteWebhook => '작업을 보내는 프로그램에는 새 주소가 필요해요';
-
-  @override
-  String get welcomeNoteWebhookAbout =>
-      '주소는 :8642/v1/tasks로 끝나요. 켜려면 “이 휴대폰”에서 다른 에이전트의 연결을 허용하세요. 키는 그대로예요.';
-
-  @override
   String get welcomeNoteSignal => '새 Signal 메시지는 새 채팅으로 시작돼요';
 
   @override
   String get welcomeNoteSignalAbout => '이전 채팅은 계속 읽을 수 있어요.';
-
-  @override
-  String get welcomeNotePlay => '이 버전에 없는 기능이 있어요';
-
-  @override
-  String get welcomeNotePlayAbout =>
-      '다른 앱 제어, 장소 알아차리기, Linux 명령어 실행은 할 수 없어요.';
 
   @override
   String get welcomeNoteApple => '이 버전에는 Linux가 없어요';

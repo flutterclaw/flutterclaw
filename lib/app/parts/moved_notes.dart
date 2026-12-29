@@ -83,7 +83,8 @@ Object? _groupOf(MigrationNotice notice) => switch (notice.kind) {
   MigrationNoticeKind.chatDamaged ||
   MigrationNoticeKind.chatsMissing ||
   MigrationNoticeKind.attachmentsDamaged ||
-  MigrationNoticeKind.gatewayNowLocal => null,
+  MigrationNoticeKind.gatewayStaysOpen ||
+  MigrationNoticeKind.gatewayKeyTooShort => null,
   MigrationNoticeKind.heartbeatIsRoutine => notice.values['isOn'] == true,
   MigrationNoticeKind.memoryOverLimit ||
   MigrationNoticeKind.documentCut => notice.values['agent'],
@@ -192,7 +193,7 @@ MovedNote? _noteOf(
       words.welcomeNoteAsksAbout,
       settings: [ChannelSpot(text('channel'))],
     ),
-    MigrationNoticeKind.channelGroupsOff => MovedNote(
+    MigrationNoticeKind.channelGroupsGoOn => MovedNote(
       FcIcon.message,
       words.welcomeNoteGroups(channel()),
       words.welcomeNoteGroupsAbout,
@@ -249,10 +250,16 @@ MovedNote? _noteOf(
           : words.welcomeNoteModelAll,
       words.welcomeNoteModelAbout,
     ),
-    MigrationNoticeKind.gatewayNowLocal => MovedNote(
+    MigrationNoticeKind.gatewayStaysOpen => MovedNote(
       FcIcon.connection,
       words.welcomeNoteReach,
       words.welcomeNoteReachAbout,
+      settings: const [ThisPhoneSpot()],
+    ),
+    MigrationNoticeKind.gatewayKeyTooShort => MovedNote(
+      FcIcon.key,
+      words.welcomeNoteGatewayKey,
+      words.welcomeNoteGatewayKeyAbout,
       settings: const [ThisPhoneSpot()],
     ),
     MigrationNoticeKind.searchServiceUnsupported => MovedNote(
@@ -277,16 +284,6 @@ MovedNote? _noteOf(
       words.welcomeNoteBrowser,
       words.welcomeNoteBrowserAbout,
     ),
-    MigrationNoticeKind.clawHubSignInLeftOut => MovedNote(
-      FcIcon.key,
-      words.welcomeNoteClawHub,
-      words.welcomeNoteClawHubAbout,
-    ),
-    MigrationNoticeKind.webhookLeftOut => MovedNote(
-      FcIcon.connection,
-      words.welcomeNoteWebhook,
-      words.welcomeNoteWebhookAbout,
-    ),
     MigrationNoticeKind.signalStartsAnew => MovedNote(
       FcIcon.message,
       words.welcomeNoteSignal,
@@ -295,23 +292,11 @@ MovedNote? _noteOf(
   };
 }
 
-/// What the app on this device cannot do, although version 1 could. The version
-/// from the Play Store and the one for iPhones have neither Linux nor the
-/// control of other apps.
-MovedNote? editionNote(
-  Words words, {
-  required bool isAndroid,
-  required bool canControlScreen,
-}) => switch ((isAndroid, canControlScreen)) {
-  (true, true) => null,
-  (true, false) => MovedNote(
-    FcIcon.phone,
-    words.welcomeNotePlay,
-    words.welcomeNotePlayAbout,
-  ),
-  (false, _) => MovedNote(
-    FcIcon.phone,
-    words.welcomeNoteApple,
-    words.welcomeNoteAppleAbout,
-  ),
-};
+/// On an iPhone, where version 1 could run commands and this one cannot.
+MovedNote? linuxNote(Words words, {required bool isAndroid}) => isAndroid
+    ? null
+    : MovedNote(
+        FcIcon.phone,
+        words.welcomeNoteApple,
+        words.welcomeNoteAppleAbout,
+      );

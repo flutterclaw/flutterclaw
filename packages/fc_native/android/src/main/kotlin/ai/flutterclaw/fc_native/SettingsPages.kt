@@ -19,13 +19,14 @@ internal class SettingsPages(private val context: Context, private val mayAskFor
             // The local network is one of the permissions listed there.
             NativeSettingsPage.APP, NativeSettingsPage.LOCAL_NETWORK -> details
             NativeSettingsPage.NOTIFICATIONS -> notifications(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-            // The list, not the direct question, which only some kinds of apps may ask.
+            // The list, where the user can also take the exemption back.
             NativeSettingsPage.BATTERY -> Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
             NativeSettingsPage.WIFI -> Intent(Settings.ACTION_WIFI_SETTINGS)
             NativeSettingsPage.BLUETOOTH -> Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
             NativeSettingsPage.LOCATION -> Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
             NativeSettingsPage.DISPLAY -> Intent(Settings.ACTION_DISPLAY_SETTINGS)
             NativeSettingsPage.SOUND -> Intent(Settings.ACTION_SOUND_SETTINGS)
+            NativeSettingsPage.ABOVE_OTHERS -> Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, app)
             NativeSettingsPage.SCREEN_LOCK -> Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD)
             NativeSettingsPage.LIVE_UPDATES ->
                 if (Build.VERSION.SDK_INT >= 36) {
@@ -40,8 +41,8 @@ internal class SettingsPages(private val context: Context, private val mayAskFor
     }
 
     /**
-     * Whoever may ask directly does. Google Play allows that to few kinds of apps, so its edition
-     * leads to the switch: that of the app where the system has such a page, or the list of all.
+     * Asks directly, for which the manifest has a permission. Phones without that question lead to
+     * the switch: that of the app where the system has such a page, or the list of all.
      */
     @SuppressLint("BatteryLife")
     fun askForExemption() = openFirst(

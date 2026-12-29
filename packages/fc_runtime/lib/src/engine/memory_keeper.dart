@@ -12,6 +12,7 @@ import '../kernel/kernel.dart';
 import '../kernel/ports.dart';
 import '../store/message_store.dart';
 import '../tools/policy/session_state.dart' show showsUntrustedText;
+import '../tools/pipeline/untrusted.dart' show untrustedOpening;
 import '../tools/policy/surface_resolver.dart';
 import 'accounting.dart';
 import 'compaction_plan.dart';
@@ -69,9 +70,9 @@ final class MemoryKeeper {
     List<ModelRef> models,
     CancelToken token,
   ) async {
-    if (!_kernel.setting<bool>('compression.save_memory', true)) {
-      return const [];
-    }
+    final minimum = _kernel.setting<int>('memory.flush_min_turns', 6);
+    final said = replaced.where((row) => row.message.role == 'user').length;
+    if (minimum <= 0 || said < minimum) return const [];
     final agent = _kernel.agents.find(session.agentId);
     final by = _speakerOf(session);
     if (agent == null || by == null) return const [];
@@ -192,10 +193,14 @@ final class MemoryKeeper {
         if (!isMachinery(row) &&
             row.message.displayKind != DisplayKind.compaction &&
             !DisplayKind.notForModel.contains(row.message.displayKind) &&
-            (!hasStrangers || row.message.role == 'user'))
+            (!hasStrangers || _isOwnWords(row)))
           row,
     ];
   }
+
+  /// Files that the user sent stand in the same row, and others wrote those.
+  static bool _isOwnWords(HistoryRow row) =>
+      row.message.role == 'user' && !row.modelText.contains(untrustedOpening);
 
   /// The rows that show people what was remembered. Models do not get them: they
   /// read the memory itself.

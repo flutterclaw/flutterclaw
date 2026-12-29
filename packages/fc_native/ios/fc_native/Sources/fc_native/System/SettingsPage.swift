@@ -7,7 +7,7 @@ enum SettingsPage {
   static func open(_ page: NativeSettingsPage) throws {
     let address: String
     switch page {
-    case .wifi, .bluetooth, .location, .display, .sound, .screenLock:
+    case .wifi, .bluetooth, .location, .display, .sound, .screenLock, .aboveOthers:
       throw NativeError(
         code: "unsupported", message: "iOS opens only the page of the app", details: nil)
     case .app, .notifications, .battery, .liveUpdates, .localNetwork: break
