@@ -71,14 +71,16 @@ final class LivedHome {
       };
 
   /// The settings of [agent], or null when it is gone. Another one can have its
-  /// id, but not the time when it was made.
+  /// id by now, but was made after those of version 1.
+  ///
+  /// The time that version 1 wrote for it says less: it depends on the time zone
+  /// in which it is read.
   JsonMap? settingsOf(PlannedAgent agent) {
     final json = tryDecodeJsonObject(
       readRegularText(p.join(path, agentFile(agent.id))),
     );
     final made = json?.number('created_at') ?? 0;
-    final expected = (agent.legacy.createdAt ?? madeAt).epochSeconds;
-    return (made - expected).abs() < 0.001 ? json : null;
+    return made < madeAt.epochSeconds + 0.001 ? json : null;
   }
 
   /// Whether the account at [provider] is there and turned on.

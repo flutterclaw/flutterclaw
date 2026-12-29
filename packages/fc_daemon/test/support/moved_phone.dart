@@ -42,6 +42,9 @@ final class MovedPhone {
   /// As somebody could have done it with 2.0.0.
   void change(JsonMap patch) => _patch('$home/config.json', patch);
 
+  void changeAgent(String agent, JsonMap patch) =>
+      _patch('$home/agents/$agent/agent.json', patch);
+
   /// Has it in version 1 from the beginning.
   void changeOld(JsonMap patch) => _patch('${old.path}/config.json', patch);
 
@@ -149,7 +152,9 @@ Future<Contents> _contentsOf(String home, FakeSecrets secrets) async {
       if (file is File && !file.path.contains(RegExp(r'/\.trash/|\.tmp$')))
         file.path.substring(home.length + 1): file.path.endsWith('.json')
             ? ({...readJson(file.path)}..removeWhere(
-                (key, value) => key == 'revision' || '$value' == '[]',
+                (key, value) =>
+                    const {'revision', 'created_at'}.contains(key) ||
+                    '$value' == '[]',
               ))
             : file.readAsStringSync(),
   };
