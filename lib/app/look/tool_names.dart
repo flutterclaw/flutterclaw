@@ -53,6 +53,7 @@ extension ToolNames on Words {
       Deed.searchChats => toolsetDoSearchChats,
       Deed.readSkill => toolsetDoReadSkills,
       Deed.changeSkill => toolsetDoChangeSkills,
+      Deed.findSkills || Deed.installSkill => toolset('skills'),
       Deed.plan => toolset('planning'),
       Deed.askUser => toolsetDoAsk,
       Deed.getHelp => toolsetDoGetHelp,

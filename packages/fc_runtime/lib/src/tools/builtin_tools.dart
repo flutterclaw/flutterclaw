@@ -10,6 +10,7 @@ import 'agent/image_generate_tool.dart';
 import 'agent/memory_tool.dart';
 import 'agent/send_message_tool.dart';
 import 'agent/session_search_tool.dart';
+import 'agent/skill_hub_tool.dart';
 import 'agent/skill_tools.dart';
 import 'agent/todo_list_tool.dart';
 import 'agent/vision_tool.dart';
@@ -52,6 +53,7 @@ List<Tool> builtInTools(
     SkillViewTool(kernel, states),
     SkillsListTool(kernel),
     SkillManageTool(kernel, states),
+    SkillHubTool(kernel),
     ClarifyTool(kernel),
     TodoListTool(kernel),
     DelegateTaskTool(kernel, http),

@@ -313,8 +313,13 @@ final class ToolPolicy {
         table == PolicyAnswer.ask ||
         rule == RuleEffect.ask ||
         findings.isNotEmpty;
+    final needsConsent =
+        tool is NeedsConsent && (tool as NeedsConsent).needsConsent(arguments);
     final mayUseMode =
-        origin.isOwner && risk != ToolRisk.spend && rule != RuleEffect.ask;
+        origin.isOwner &&
+        risk != ToolRisk.spend &&
+        rule != RuleEffect.ask &&
+        !needsConsent;
     final neverAsks = mayUseMode && agent.approvalMode == ApprovalMode.off;
     // The card names every other site it could be sent on to.
     final keepsToSite =
@@ -329,7 +334,7 @@ final class ToolPolicy {
                 hasStoredAnswer ||
                 // It names the tool, not a dangerous command.
                 (isAllowedInRoutine && findings.isEmpty) ||
-                (isUserRule && rule != RuleEffect.ask)) ||
+                (isUserRule && rule != RuleEffect.ask && !needsConsent)) ||
         neverAsks) {
       return CallAllowed(
         risk,

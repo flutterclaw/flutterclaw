@@ -7984,6 +7984,42 @@ abstract class Words {
   /// **'{agent} wants to change a skill'**
   String deedChangeSkillAsk(String agent);
 
+  /// No description provided for @deedFindSkillsNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for skills'**
+  String get deedFindSkillsNow;
+
+  /// No description provided for @deedFindSkillsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Looked for skills'**
+  String get deedFindSkillsDone;
+
+  /// No description provided for @deedFindSkillsAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to look for skills'**
+  String deedFindSkillsAsk(String agent);
+
+  /// Instructions for a kind of task that somebody else has published
+  ///
+  /// In en, this message translates to:
+  /// **'Installing a skill'**
+  String get deedInstallSkillNow;
+
+  /// No description provided for @deedInstallSkillDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed a skill'**
+  String get deedInstallSkillDone;
+
+  /// No description provided for @deedInstallSkillAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to install a skill'**
+  String deedInstallSkillAsk(String agent);
+
   /// Works on its to-do list
   ///
   /// In en, this message translates to:

@@ -280,7 +280,7 @@ schemas however many tools there are.
 | `files` | `read_file`, `write_file`, `patch`, `search_files` |
 | `web` | `web_search`, `web_extract`, `http_request`, `web_download` |
 | `memory` | `memory`, `session_search` |
-| `skills` | `skill_view`, `skills_list`, `skill_manage` |
+| `skills` | `skill_view`, `skills_list`, `skill_manage`, `skill_hub` |
 | `planning` | `todo_list`, `clarify`, `delegate_task` |
 | `terminal` | `terminal`, `process` |
 | `automation` | `cronjob_manage` |

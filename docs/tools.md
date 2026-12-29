@@ -10,7 +10,7 @@ spends money asks you.
 
 - **Allow** once, **Allow for this chat**, or **Always allow**. What you allowed for good is listed on the page of
   the agent under **When it asks**, where you can take it back.
-- A purchase always asks, and there is no **Always** for it.
+- A purchase always asks, and there is no **Always** for it. The same holds for installing a skill.
 - After an agent has read text from strangers, such as a web page or a message, actions that reach the outside ask
   again, even if you allowed them before.
 - After that, it also asks before it opens a web address that it has put together itself. A page could have told it to
@@ -38,7 +38,7 @@ Open an agent, **What it can use**, and switch a group off. The headings below a
 For all agents at once, open **When it asks**, **Rules for all agents**, and choose for each group:
 
 - **No rule**: what is set for each agent counts.
-- **Allow**: it runs without a question, also in routines. A purchase still asks. For **Terminal** that means
+- **Allow**: it runs without a question, also in routines. A purchase and installing a skill still ask. For **Terminal** that means
   dangerous commands too.
 - **Ask**: it asks every time, whatever you have allowed before.
 - **Never**: no agent uses it.
@@ -177,6 +177,7 @@ descriptions are the ones the agent reads.
 
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
+| `skill_hub` | Find skills that others have published, and install one for yourself. | runs / asks | never |  |
 | `skill_manage` | Create, change or delete skills: how to do a kind of task that comes again. | runs | runs |  |
 | `skill_view` | Read a skill: instructions for a kind of task. | runs | runs |  |
 | `skills_list` | List the installed skills with their descriptions. | runs | runs |  |

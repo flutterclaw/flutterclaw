@@ -33,6 +33,7 @@ const _otherCalls = {
   'http_request': [ToolRisk.read],
   'nodes': [ToolRisk.read, ToolRisk.outbound],
   'send_message': [ToolRisk.read],
+  'skill_hub': [ToolRisk.read, ToolRisk.control],
 };
 
 Future<void> main(List<String> arguments) async {

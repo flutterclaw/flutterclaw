@@ -4929,6 +4929,28 @@ class WordsId extends Words {
   }
 
   @override
+  String get deedFindSkillsNow => 'Looking for skills';
+
+  @override
+  String get deedFindSkillsDone => 'Looked for skills';
+
+  @override
+  String deedFindSkillsAsk(String agent) {
+    return '$agent wants to look for skills';
+  }
+
+  @override
+  String get deedInstallSkillNow => 'Installing a skill';
+
+  @override
+  String get deedInstallSkillDone => 'Installed a skill';
+
+  @override
+  String deedInstallSkillAsk(String agent) {
+    return '$agent wants to install a skill';
+  }
+
+  @override
   String get deedPlanNow => 'Menyusun rencana';
 
   @override
