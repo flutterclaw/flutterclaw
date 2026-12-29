@@ -10045,7 +10045,7 @@ class WordsEn extends Words {
 
   @override
   String get routinesLateAndroid =>
-      'It can start up to 10 minutes late, and up to an hour late while nobody uses the phone.';
+      'It starts on time, also while nobody uses the phone. If the phone is off or has no network then, it starts afterwards.';
 
   @override
   String get routinesLateElsewhere =>
