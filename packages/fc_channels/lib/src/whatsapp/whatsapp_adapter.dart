@@ -81,7 +81,8 @@ final class WhatsAppAdapter
   Future<void> checkConnection() =>
       _connected?.checkConnection() ?? Future.value();
 
-  String _why(SendTrouble trouble) => trouble.words(_phrases());
+  String _why(SendTrouble trouble, [String details = '']) =>
+      trouble.words(_phrases(), details: details);
 
   /// The client, if it is linked with the account of the settings.
   Future<(WhatsAppClient, OwnIds)> _linked() async {
