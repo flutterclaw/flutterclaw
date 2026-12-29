@@ -87,6 +87,23 @@ void main() {
     expect(scene.chat.sent, isEmpty, reason: 'the agent writes it down');
   });
 
+  testWidgets('a tone says that it begins, and one that it ends', (
+    tester,
+  ) async {
+    final scene = _Scene();
+    await scene.pump(tester);
+    expect(scene.line.tones, [CallTone.begun]);
+    await scene.emit(tester, const [
+      CallStep(CallPhase.reconnecting),
+      CallStep(CallPhase.talking),
+    ]);
+    expect(scene.line.tones, [CallTone.begun]);
+    await tester.tap(find.bySemanticsLabel('End'));
+    await _pass(tester);
+    expect(scene.line.tones, CallTone.values);
+    expect(scene.app.speech.tones, isEmpty);
+  });
+
   testWidgets('a tap takes the word from the agent', (tester) async {
     final scene = _Scene();
     await scene.pump(tester, look: AppLooks.material);

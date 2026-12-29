@@ -24,6 +24,7 @@ import '../../device/outside/phone_outside.dart';
 import '../../device/outside/picture_note.dart';
 import '../../device/outside/share_sheet.dart';
 import '../../device/phone_on_device.dart';
+import '../../device/speech/call_tones.dart';
 import '../../device/speech/phone_line.dart';
 import '../../device/speech/phone_recordings.dart';
 import '../../device/speech/phone_speech.dart';
@@ -130,6 +131,10 @@ PhoneMaker realPhone({
     voiceId: voice.voiceId.value,
     speed: voice.speed,
   );
+  final files = TemporaryFiles(
+    base: () async => Directory(paths.temporary),
+    clock: clock,
+  );
   final speech = PhoneSpeech(
     voice: SystemVoice(
       native.voice,
@@ -141,6 +146,7 @@ PhoneMaker realPhone({
     languages: () async => (await native.hearing.languages()).all,
     offline: () async => (await native.hearing.languages()).offline,
     keepAwake: ({required isOn}) => native.system.setKeepAwake(isOn),
+    play: TonePlayer(files: files).play,
     clock: clock,
   );
   final line = PhoneLine(
@@ -148,10 +154,6 @@ PhoneMaker realPhone({
     sound: sound,
     silence: speech.silence,
     keepAwake: ({required isOn}) => native.system.setKeepAwake(isOn),
-    clock: clock,
-  );
-  final files = TemporaryFiles(
-    base: () async => Directory(paths.temporary),
     clock: clock,
   );
   final recordings = PhoneRecordings(

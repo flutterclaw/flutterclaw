@@ -6,6 +6,7 @@ import 'package:fc_native/fc_native.dart';
 import 'package:fc_native/testing.dart' show FakeLine;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/speech.dart';
+import 'package:flutterclaw/device/speech/call_tones.dart';
 import 'package:flutterclaw/device/speech/phone_line.dart';
 import 'package:flutterclaw/device/speech/sound.dart';
 import 'package:flutterclaw/device/speech/sound_level.dart';
@@ -34,6 +35,7 @@ void main() {
       silence: speech.silence,
       keepAwake: ({required isOn}) async => awake.add(isOn),
       clock: timers.clock,
+      timers: timers.call,
       repeat: timers.periodic,
     );
     addTearDown(phone.close);
@@ -74,6 +76,50 @@ void main() {
       ..hush();
     expect(line.isPlaying.value, isFalse);
     expect(native.hushes, 1);
+  });
+
+  test('a tone is heard, and does not reach the agent', () async {
+    final line = await phone.open();
+    final heard = <int>[];
+    line.heard.listen(heard.addAll);
+    line.ring(CallTone.begun);
+    await pumpEventQueue();
+    expect(native.played.length, samplesOf(CallTone.begun).length);
+    expect(line.isPlaying.value, isFalse, reason: 'the agent says nothing');
+    native.hear(Uint8List.fromList([1, 2]));
+    await timers.elapse(const Duration(seconds: 1));
+    native.hear(Uint8List.fromList([3, 4]));
+    expect(heard, [3, 4]);
+  });
+
+  test('the last tone is heard before the call goes', () async {
+    final line = await phone.open();
+    line.ring(CallTone.ended);
+    unawaited(line.close());
+    unawaited(speech.say('It broke.'));
+    await pumpEventQueue();
+    expect(native.isOn, isTrue);
+    expect(voice.given, isEmpty);
+    // Whoever wants the next call has to wait for it.
+    final next = phone.open();
+    await timers.elapse(const Duration(seconds: 1));
+    await next;
+    expect((native.starts, native.isOn), (2, true));
+  });
+
+  test('no tone when media are silent, or when the sound is gone', () async {
+    session.isQuiet = true;
+    var line = await phone.open();
+    line.ring(CallTone.begun);
+    await pumpEventQueue();
+    expect(native.played.length, 0);
+    await line.close();
+    session.isQuiet = false;
+    line = await phone.open();
+    session.controller.add(SoundEvent.lost);
+    line.ring(CallTone.ended);
+    await pumpEventQueue();
+    expect((native.played.length, native.isOn), (0, false));
   });
 
   test('is no talk before the user has allowed the microphone', () async {

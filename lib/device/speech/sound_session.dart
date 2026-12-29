@@ -78,6 +78,13 @@ final class PluginSoundSession implements SoundSession {
         mode == AndroidAudioHardwareMode.inCall ||
         mode == AndroidAudioHardwareMode.inCommunication;
   }
+
+  /// An iPhone plays everything as loud as media. A call of Android has a volume
+  /// of its own, which cannot be turned off.
+  @override
+  Future<bool> isSilent() async =>
+      _isAndroid &&
+      await AndroidAudioManager().getStreamVolume(AndroidStreamType.music) == 0;
 }
 
 AudioSessionConfiguration configurationFor(SoundUse use) => switch (use) {

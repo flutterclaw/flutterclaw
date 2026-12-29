@@ -32,6 +32,7 @@ final class FakeOpenLine implements OpenLine {
   );
   final Completer<SpeechBreak> _broken = Completer();
   final BytesBuilder played = BytesBuilder();
+  final List<CallTone> tones = [];
   int hushes = 0;
   bool isOpen = true;
 
@@ -69,6 +70,9 @@ final class FakeOpenLine implements OpenLine {
     played.add(pcm);
     isPlaying.value = true;
   }
+
+  @override
+  void ring(CallTone tone) => tones.add(tone);
 
   @override
   void hush() {

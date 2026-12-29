@@ -83,6 +83,7 @@ final class FakeSession implements SoundSession {
   final List<String> calls = [];
   bool allows = true;
   bool hasCall = false;
+  bool isQuiet = false;
 
   @override
   Stream<SoundEvent> get events => controller.stream;
@@ -98,4 +99,7 @@ final class FakeSession implements SoundSession {
 
   @override
   Future<bool> isInCall() async => hasCall;
+
+  @override
+  Future<bool> isSilent() async => isQuiet;
 }

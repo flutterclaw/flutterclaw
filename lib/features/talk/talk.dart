@@ -200,6 +200,7 @@ final class Talk implements Talking {
     _reader.skip();
     unawaited(_voice.clear());
     unawaited(_speech.hush());
+    if (_hearer.hasBegun && _isHeld) unawaited(_speech.closeCall());
     _speech.isInTalk = false;
     for (final subscription in _subscriptions) {
       unawaited(subscription.cancel());
@@ -213,6 +214,14 @@ final class Talk implements Talking {
     if (!_isSending) _chat.close();
     _state.close();
   }
+
+  /// Whether nothing else has the sound.
+  bool get _isHeld => switch (_phase) {
+    _ when _isAway => false,
+    Blocked() ||
+    Resting(reason: TalkRest.interrupted || TalkRest.headphonesGone) => false,
+    _ => true,
+  };
 
   // The user speaks.
 

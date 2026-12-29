@@ -7,10 +7,14 @@ export 'package:fc_client/fc_client.dart' show Live;
 /// system.
 abstract interface class Speech {
   /// Starts to listen, after asking for the microphone if that never happened.
-  /// Ends by itself after a pause when [endsAfterPause] is given.
+  /// Ends by itself after a pause when [endsAfterPause] is given. When it
+  /// [opensCall], [CallTone.begun] is heard before the microphone is on.
   ///
   /// Throws a [SpeechUnavailable].
-  Future<Listening> listen({Duration? endsAfterPause});
+  Future<Listening> listen({Duration? endsAfterPause, bool opensCall = false});
+
+  /// Stops to listen and to read, and plays [CallTone.ended].
+  Future<void> closeCall();
 
   /// Reads [text] aloud, after what is already being read. Completes when it was
   /// said or stopped. Markdown is not read as such.
@@ -39,6 +43,10 @@ abstract interface class Speech {
   /// into text, without a network. Null when it does not say.
   Future<bool?> writesDown();
 }
+
+/// Tells somebody who has the phone at the ear what happens. Not heard while the
+/// sound of media is off.
+enum CallTone { begun, ended }
 
 /// The microphone is on.
 abstract interface class Listening {

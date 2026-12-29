@@ -58,6 +58,10 @@ abstract interface class SoundSession {
 
   /// Whether there is a call, as far as that can be known.
   Future<bool> isInCall();
+
+  /// Whether the user has turned the sound of media off, as far as that can be
+  /// known.
+  Future<bool> isSilent();
 }
 
 /// Knows what the app needs sound for, so that one part does not take it away
@@ -83,6 +87,10 @@ final class SoundDesk {
   StreamSubscription<SoundEvent>? _subscription;
 
   bool _isCalling = false;
+
+  /// The end of a call that plays its last tone. Whoever needs the sound next
+  /// waits for it.
+  Future<void>? endingCall;
 
   /// What the system has been told last.
   SoundUse? _current;
@@ -122,11 +130,21 @@ final class SoundDesk {
   }
 
   Future<bool> isInCall() async {
+    await endingCall;
     if (_uses.contains(SoundUse.call)) return true;
     try {
       return await (await _opened()).isInCall();
     } on Exception catch (error) {
       _log.warning('looking for a call: ${kindOf(error)}');
+      return false;
+    }
+  }
+
+  Future<bool> isSilent() async {
+    try {
+      return await (await _opened()).isSilent();
+    } on Exception catch (error) {
+      _log.warning('looking for the volume: ${kindOf(error)}');
       return false;
     }
   }

@@ -99,6 +99,28 @@ Matcher _rests(TalkRest reason) =>
     isA<Resting>().having((phase) => phase.reason, 'reason', reason);
 
 void main() {
+  test('a tone says that it begins, and one that it ends', () async {
+    final world = _World();
+    await world.start();
+    expect(world.speech.tones, [CallTone.begun]);
+    await world.say('Hello');
+    world.talk
+      ..away()
+      ..back();
+    await world.settle();
+    expect(world.speech.tones, [CallTone.begun]);
+    world.talk.close();
+    expect(world.speech.tones, CallTone.values);
+  });
+
+  test('no tone for a talk without a microphone', () async {
+    final world = _World();
+    world.speech.obstacle = SpeechObstacle.notAllowed;
+    await world.start();
+    world.talk.close();
+    expect(world.speech.tones, isEmpty);
+  });
+
   group('hears, sends, answers', () {
     test('and hears again', () async {
       final world = _World();

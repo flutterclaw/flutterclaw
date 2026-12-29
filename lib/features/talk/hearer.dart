@@ -50,6 +50,10 @@ final class Hearer {
   bool get isOn => _isOn;
   bool _isOn = false;
 
+  /// Whether the microphone was on at least once, and the talk has begun.
+  bool get hasBegun => _hasBegun;
+  bool _hasBegun = false;
+
   /// Everything since [onSaid].
   String get text => [_kept, _heard].where((part) => part.isNotEmpty).join(' ');
 
@@ -62,12 +66,16 @@ final class Hearer {
     for (var restarts = 0; restarts <= _mostRestarts; restarts++) {
       final Listening listening;
       try {
-        listening = await _speech.listen(endsAfterPause: pause);
+        listening = await _speech.listen(
+          endsAfterPause: pause,
+          opensCall: !_hasBegun,
+        );
       } on SpeechUnavailable catch (error) {
         if (run != _run) return;
         stop();
         return onObstacle(error.obstacle);
       }
+      _hasBegun = true;
       if (run != _run) return listening.cancel();
       _listening = listening;
       _changes = listening.text.changes.listen(_onText);
