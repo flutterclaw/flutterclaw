@@ -64,15 +64,16 @@ final class McpAddresses {
     return shown;
   }
 
-  /// All of the address that is [shown] for the server [name].
-  Future<String?> _wholeAddressOf(String name, Uri shown) async {
-    final entry = await _kernel.host.secrets.read(
-      McpSettings.addressSecretOf(name),
-    );
-    return heldFor(entry, '$shown', aboutOf: _aboutAddress) ??
-        // Shown when fewer keys were recognized.
-        heldFor(entry, '${shownAddress(shown)}', aboutOf: _aboutAddress);
-  }
+  Future<String?> _wholeAddressOf(String name, Uri shown) async => wholeIn(
+    await _kernel.host.secrets.read(McpSettings.addressSecretOf(name)),
+    shown,
+  );
+
+  /// All of the address that is [shown], if the [entry] of the keychain has it.
+  static String? wholeIn(String? entry, Uri shown) =>
+      heldFor(entry, '$shown', aboutOf: _aboutAddress) ??
+      // Shown when fewer keys were recognized.
+      heldFor(entry, '${shownAddress(shown)}', aboutOf: _aboutAddress);
 
   static String _aboutAddress(String whole) =>
       '${shownAddress(Uri.parse(whole))}';

@@ -36,6 +36,9 @@ final class SettingsImport {
   final JsonMap settings = {};
   int mcpServers = 0;
 
+  /// The servers of version 1, by the name that each has now.
+  final Map<String, JsonMap> oldServers = {};
+
   /// What the tools of a server began with in version 1, and its name now.
   final List<({String prefix, String server})> _toolPrefixes = [];
 
@@ -125,7 +128,7 @@ final class SettingsImport {
         });
         continue;
       }
-      final name = _nameOf(given, servers);
+      final name = _nameOf(server, given);
       final url = address.replace(userInfo: '');
       final shown = shownAddress(url);
       final headers = server.object('headers') ?? const {};
@@ -177,11 +180,12 @@ final class SettingsImport {
     if (servers.isNotEmpty) settings['mcp_servers'] = servers;
   }
 
-  String _nameOf(String given, Map<String, Object?> taken) {
+  String _nameOf(JsonMap server, String given) {
     final name = uniqueId(
       idFromName(given, fallback: 'server'),
-      taken.containsKey,
+      oldServers.containsKey,
     );
+    oldServers[name] = server;
     _toolPrefixes.add((
       prefix:
           'mcp_${given.toLowerCase().replaceAll(RegExp('[^a-z0-9]'), '_')}_',
@@ -197,7 +201,7 @@ final class SettingsImport {
     // One without a command never was anything.
     if (command == null) return;
     final given = server.text('name') ?? command.split('/').last;
-    final name = _nameOf(given, servers);
+    final name = _nameOf(server, given);
     final (:arguments, :values) = withoutSecrets(
       [for (final argument in server.list('args')) '$argument'],
       {

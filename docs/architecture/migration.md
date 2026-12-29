@@ -241,7 +241,9 @@ The importers run once more, into a home beside the real one, and only these pie
 | Conversations on WhatsApp under the number of the person | version 1 knew it |
 | Results of a routine to a messenger | nobody has changed the routine, and still only the user can write there. For WhatsApp, which 2.0.0 did not have, they wait (`migration.results` in `state.db`) until it is set up, with the old link or a new one, and somebody can write there. Then the same holds |
 | Services that are programs | no service has their name. They wait for consent |
-| Services with headers or without encryption | their address is the same, whatever stood behind its question mark. One that 2.0.0 had turned off becomes what the migration above makes of it, with everything that belongs to its name. A token that the user has entered since stays |
+| Services that 2.0.0 had turned off: with headers, with a key in the address, without encryption | it had said so, and they are still off and at the same address, whatever stood behind its question mark. They become what the migration above makes of them, with everything that belongs to their name. A token that the user has entered since stays |
+| Services that 2.0.0 had left out because of an `@` in the address | it had said so, no service has their name, and none that has ever answered is at the same address |
+| The rest of the address, a sign-in in it and the headers of a service that the user has turned on since | they have not changed the address, and it does not work with a token of theirs |
 | Groups without a mention | it is the same bot or number, and the user has not said yes or no to the group. Of the people who may write there, those who still are let in |
 | Rules for tools that were off | everything that 2.0.0 wrote for the old tool is still there, and the user has no rule for the same tool. The finer rules take the place of the wide ones |
 | The opening to the network | the gateway is on or off as 2.0.0 left it, and nobody has said how far it reaches |
@@ -276,7 +278,9 @@ The app can end at any point:
 4. One transaction stores the routines in `state.db`, with a note (`migration.rest`) of what is left to do in the files. After an
    interruption before this it begins again. After a later one the next start goes on from the note, also without the old data
    and after the third attempt.
-5. Each value in `config.json` and `agent.json` is changed only if it is still the one that was expected there.
+5. Each value in `config.json` and `agent.json` is changed only if it is still the one that was expected there. The note has only a
+   digest of that one, and `config.json.bak` becomes the same as `config.json`: 2.0.0 had left keys readable in the addresses of
+   services.
 6. `migration.json` gets its `version`, and under `later` what has come, if there is anything to tell.
 
 A locked keychain or a full phone postpones it to the next start and does not count as an attempt. The agents start in any case.

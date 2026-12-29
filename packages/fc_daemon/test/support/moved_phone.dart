@@ -111,6 +111,13 @@ final class MovedPhone {
     clock: ManualClock(_today),
   );
 
+  /// Somebody uses this version before it could look for the rest, for example
+  /// because the storage was full then.
+  Future<void> useBeforeTheRest() async {
+    final runtime = await _open(home, host);
+    await runtime.close(grace: Duration.zero);
+  }
+
   Future<Contents> contents() => _contentsOf(home, host.secrets);
 
   /// What would be there if 2.0.0 had not been in between.
@@ -205,6 +212,16 @@ final class Contents {
   List<Object> get all => [settings, agents, routines, secrets];
 }
 
+Future<LocalRuntime> _open(String home, FakeHost host) => LocalRuntime.open(
+  home: home,
+  host: host,
+  llm: ({required providers, required credentials, required environment}) =>
+      ScriptedModel(),
+  version: '2.1.0',
+  httpClient: MockClient((_) async => http.Response('', 503)),
+  clock: ManualClock(_today),
+);
+
 Future<Contents> _contentsOf(String home, FakeSecrets secrets) async {
   final settings = readJson('$home/config.json');
   final agents = <String, Object?>{
@@ -219,15 +236,7 @@ Future<Contents> _contentsOf(String home, FakeSecrets secrets) async {
             : file.readAsStringSync(),
   };
   final all = {...secrets.values};
-  final runtime = await LocalRuntime.open(
-    home: home,
-    host: FakeHost()..secrets.values.addAll(all),
-    llm: ({required providers, required credentials, required environment}) =>
-        ScriptedModel(),
-    version: '2.1.0',
-    httpClient: MockClient((_) async => http.Response('', 503)),
-    clock: ManualClock(_today),
-  );
+  final runtime = await _open(home, FakeHost()..secrets.values.addAll(all));
   final routines = {
     for (final job in runtime.cron.jobs())
       job.id: [

@@ -98,17 +98,30 @@ void main() {
         'router': true,
         // It was off in version 1 as well.
         'resting': false,
-        'fine': true,
+        'asleep': false,
+        for (final name in const [
+          'fine',
+          'search',
+          'typed',
+          'signed',
+          'smith',
+          'pathway',
+          'long',
+          'loud',
+        ])
+          name: true,
       },
     );
     expect(services['rented']!.headers, {'x-team'});
     expect(services['rented']!.hasCredential, isTrue);
     expect(services['router']!.hasCredential, isTrue);
+    expect(services['typed']!.hasCredential, isTrue);
+    expect(services['signed']!.headers, {'authorization'});
 
     final later = phone.report.later!;
     expect(later.counts.toJson()..removeWhere((_, count) => count == 0), {
       'providers': 4,
-      'mcp_servers': 3,
+      'mcp_servers': 9,
     });
     expect(
       later.notices.map((notice) => '$notice'),
@@ -116,6 +129,7 @@ void main() {
         'MigrationNotice(addressNotEncrypted, {kind: provider, name: 8-8-8-8})',
         'MigrationNotice(addressNotEncrypted, {kind: mcp, name: rented})',
         'MigrationNotice(addressNotEncrypted, {kind: mcp, name: open})',
+        'MigrationNotice(addressNotEncrypted, {kind: mcp, name: loud})',
       ]),
     );
     expect(
@@ -125,7 +139,9 @@ void main() {
   });
 
   test('what the user has turned off or removed stays so', () async {
+    phone.changeOld({'mcp_servers': null});
     phone.change({
+      'mcp_servers': null,
       'model': {'default': 'groq/other-1'},
       'providers': {
         '8-8-8-8': null,
@@ -133,11 +149,6 @@ void main() {
         // These two worked, so nobody but the user turned them off.
         'groq': {'enabled': false},
         'a-example-com': {'enabled': false},
-      },
-      'mcp_servers': {
-        'rented': {'url': 'https://mcp.example.com/mcp'},
-        'open': null,
-        'fine': {'enabled': false},
       },
     });
     phone.changeAgent('chef', {'model': 'groq/other-1'});
@@ -148,14 +159,10 @@ void main() {
       'providers.nas-fritz-box.enabled': true,
       // Nothing was in this region but a mistake.
       'providers.bedrock-runtime-eu-west-1-amazonaws-com': null,
-      'mcp_servers.router.enabled': true,
     });
     expect(phone.settingsOf('chef')['model'], 'groq/other-1');
     expect(phone.settingsOf('otto')['model'], isNull);
-    expect(
-      phone.host.secrets.values.keys,
-      isNot(anyOf(contains('provider.openai'), contains('mcp_headers_rented'))),
-    );
+    expect(phone.host.secrets.values, isNot(contains('provider.openai')));
     // The one at home, and the one that has the key of its account now.
     expect(phone.report.later!.counts.providers, 2);
   });
