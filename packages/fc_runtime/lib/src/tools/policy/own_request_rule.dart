@@ -4,6 +4,7 @@ import '../../api/principal.dart';
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../addresses/command_requests.dart';
+import '../addresses/earlier_sites.dart';
 import '../addresses/given_addresses.dart';
 import '../addresses/own_requests.dart';
 import '../addresses/web_address.dart';
@@ -18,7 +19,8 @@ import 'surface_resolver.dart';
 /// So as long as such text is in anything the model still sees, the agent opens
 /// only what somebody has given to it, and asks about everything it has put
 /// together itself. What the person it talks to writes does not start that: they
-/// can ask for what the agent knows.
+/// can ask for what the agent knows. What earlier runs of a routine have told
+/// starts it only for the sites that stand there ([EarlierSites]).
 final class OwnRequestRule {
   const OwnRequestRule(
     this._kernel,
@@ -44,9 +46,14 @@ final class OwnRequestRule {
   }) {
     final sessionId = context.sessionId;
     if (sessionId == null) return const [];
-    final requests = requestsIn(tool, arguments);
-    if (requests.isEmpty || !_strangers.wasRead(context, origin)) {
-      return const [];
+    var requests = requestsIn(tool, arguments);
+    if (requests.isEmpty) return const [];
+    if (!_strangers.wasRead(context, origin)) {
+      if (!_strangers.isSecondHand(context, origin)) return const [];
+      requests = EarlierSites(
+        _kernel,
+        _given,
+      ).among(requests, {sessionId, ?origin.sessionId});
     }
     return ownRequests(
       requests,

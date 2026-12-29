@@ -18,8 +18,8 @@ String wrapUntrusted(String text, {required String source}) =>
 
 /// Begins what earlier runs of a routine have told, when one of them had read text
 /// of strangers. Their words can be in it, so whatever sends or stays is judged
-/// as after such text. An address in it counts as given by nobody, but those that
-/// the agent finds elsewhere are open as before.
+/// as after such text. An address in it counts as given by nobody, and so does one
+/// that the agent makes for a site in it. Those of other sites are open as before.
 const String secondHandOpening = '<earlier_runs after="text of others">';
 
 /// The same when they had read nothing of the kind.

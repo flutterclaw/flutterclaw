@@ -631,8 +631,11 @@ Everything else is refused as before, and so is [sending email](mail.md#the-tool
 recipient into the task. What is sent can still have the words of the stranger in it: the user has chosen that by allowing it.
 
 **What earlier runs told** is in the next run (`EarlierRuns`), as data. When one of them had read text of others, their words
-can be in it, so that sending, and changing what stays, are judged as after such text. Opening addresses is not: the run could
-not open those in its own files any more. An address or a person that stands only there was given by nobody.
+can be in it, so that sending, and changing what stays, are judged as after such text. For addresses that counts only on the
+sites that stand there, with every name below and beside theirs (`EarlierSites`): a page can have told one run what the next one
+should open, with a place for something the agent knows. There a routine opens what it was given in this run or an earlier one,
+and what stands in a file of the agent that nothing in this run can have written. All other addresses of its own stay open until it
+reads text of others itself. An address or a person that stands only there was given by nobody.
 
 What the agent [writes down before a summary](runtime.md#before-a-summary) is saved without a question. Where
 text of strangers is in the conversation, the model that decides about it therefore gets only the messages of the

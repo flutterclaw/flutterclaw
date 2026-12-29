@@ -153,6 +153,16 @@ ORDER BY $_place LIMIT ?5''',
       ) !=
       null;
 
+  /// What the model read of the messages in [sessionId] that have [marker] in it.
+  List<String> readWith(String marker, String sessionId) => [
+    for (final row in _db.select(
+      'SELECT api_content FROM messages WHERE session_id = ? '
+      "AND role = 'user' AND instr(COALESCE(api_content, ''), ?) > 0",
+      [sessionId, marker],
+    ))
+      ?row.strOrNull('api_content'),
+  ];
+
   /// What somebody has written in [sessionId], as in [isSaid].
   List<String> allSaid(String sessionId) => [
     for (final row in _db.select(

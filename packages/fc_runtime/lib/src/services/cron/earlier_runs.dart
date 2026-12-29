@@ -73,6 +73,17 @@ final class EarlierRuns {
   /// Whether text of strangers can be in it.
   final bool hasReadOthers;
 
+  /// The conversations of the runs before the one in [sessionId], the last ones.
+  static Set<String> chatsBefore(Kernel kernel, String sessionId) {
+    final jobId = kernel.store.cron.jobOf(sessionId);
+    if (jobId == null) return const {};
+    return {
+      for (final run in kernel.store.cron.runs(jobId, limit: _mostRuns + 1))
+        ?run.sessionId,
+      ?kernel.store.meta.read(keyOf(jobId)),
+    }..remove(sessionId);
+  }
+
   /// The conversation that was there before the first run.
   static String? _chatBefore(
     Kernel kernel,
