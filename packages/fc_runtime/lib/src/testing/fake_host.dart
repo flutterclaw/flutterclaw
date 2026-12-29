@@ -42,6 +42,9 @@ final class FakeHost implements HostServices {
   final FakeWakes wakes = FakeWakes();
 
   @override
+  final FakePlaces places = FakePlaces();
+
+  @override
   final FakeNotifier notifier = FakeNotifier();
 
   DeviceStatus _status;
@@ -84,7 +87,8 @@ final class FakeHost implements HostServices {
   bool get hasListeners =>
       _changes.hasListener ||
       tools._changes.hasListener ||
-      wakes._wakes.hasListener;
+      wakes._wakes.hasListener ||
+      places._crossings.hasListener;
 }
 
 final class FakeSecrets implements SecretStore {
@@ -251,4 +255,27 @@ final class FakeNotifier implements HostNotifier {
 
   @override
   void dismiss(String id) => visible.remove(id);
+}
+
+final class FakePlaces implements PlaceWatcher {
+  /// What is watched now.
+  List<WatchedPlace> watched = const [];
+
+  /// Crossings somebody has stored.
+  final List<String> confirmed = [];
+  final StreamController<PlaceCrossing> _crossings = StreamController.broadcast(
+    sync: true,
+  );
+
+  @override
+  Future<void> watch(List<WatchedPlace> places) async => watched = places;
+
+  @override
+  Stream<PlaceCrossing> get crossings => _crossings.stream;
+
+  @override
+  Future<void> confirm(String id) async => confirmed.add(id);
+
+  /// The phone comes to a place or leaves it.
+  void cross(PlaceCrossing crossing) => _crossings.add(crossing);
 }

@@ -73,11 +73,23 @@ Future<FetchedPage> fetchPage(
     url,
     cancel: cancel,
     keepsToSite: keepsToSite,
-    headers: const {
-      'Accept': 'text/markdown, text/html;q=0.9, text/plain;q=0.8, */*;q=0.5',
-      'Accept-Language': 'en-US,en;q=0.8',
-    },
+    headers: pageHeaders,
   );
+  return pageOf(response, cancel: cancel, maxBytes: maxBytes);
+}
+
+/// What a request for a page asks for.
+const Map<String, String> pageHeaders = {
+  'Accept': 'text/markdown, text/html;q=0.9, text/plain;q=0.8, */*;q=0.5',
+  'Accept-Language': 'en-US,en;q=0.8',
+};
+
+/// The readable text of [response].
+Future<FetchedPage> pageOf(
+  SafeHttpResponse response, {
+  required CancelToken cancel,
+  int maxBytes = 5 * 1024 * 1024,
+}) async {
   final type = response.mimeType;
   if (!_isReadable(type)) {
     response.discard();

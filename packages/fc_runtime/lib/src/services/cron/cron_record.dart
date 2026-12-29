@@ -8,6 +8,24 @@ import 'cron_notices.dart';
 import 'cron_outcome.dart';
 import 'cron_run_watch.dart';
 
+/// How long to wait for more after something happened: a file is written in
+/// several steps, and people send several messages for one thought.
+const Duration cronGathering = Duration(seconds: 30);
+
+/// [job] with a time to take up what happened and waits, if there is anything.
+CronJob planWaiting(Kernel kernel, CronJob job) {
+  if (job.schedule is! RunWhen ||
+      job.state != CronJobState.active ||
+      kernel.store.cronEvents.waitingCount(job.id) == 0) {
+    return job;
+  }
+  final at = kernel.now.add(cronGathering);
+  final planned = job.nextRunAt;
+  return planned != null && planned.isBefore(at)
+      ? job
+      : job.copyWith(nextRunAt: at);
+}
+
 /// Stores the end of [run] and what follows from it for [job]: failures in a
 /// row, a pause, and whether there is something to read. `tell` informs the
 /// user, once the change is announced.
@@ -42,7 +60,10 @@ import 'cron_run_watch.dart';
         isUnread: result.isFailure || isForApp,
       )
       ..setFailureStreak(job.id, settled.streak);
-    return cron.save(settled.job);
+    if (settled.isRetry) kernel.store.cronEvents.giveBack(run.id);
+    return cron.save(
+      settled.isRetry ? settled.job : planWaiting(kernel, settled.job),
+    );
   });
   return (
     saved: saved,

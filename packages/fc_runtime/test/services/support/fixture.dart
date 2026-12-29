@@ -79,6 +79,14 @@ final class Fixture {
   LocalSkills get skills => kernel.skills as LocalSkills;
   LocalPromptSources get sources => kernel.promptSources as LocalPromptSources;
 
+  /// Reaches the servers a test starts, by any name that ends with `.test`.
+  static final SafeHttp _localHttp = SafeHttp(
+    resolve: (host) async => host.endsWith('.test')
+        ? [InternetAddress.loopbackIPv4]
+        : throw SocketException('Failed host lookup: $host'),
+    isPublic: (address) => address.isLoopback,
+  );
+
   void _build(int epoch) {
     final kernel = this.kernel = Kernel(
       identity: RuntimeIdentity(
@@ -103,7 +111,7 @@ final class Fixture {
       ..memory = LocalMemory(kernel)
       ..skills = LocalSkills(kernel)
       ..promptSources = LocalPromptSources(kernel)
-      ..cron = LocalCron(kernel)
+      ..cron = LocalCron(kernel, givenHttp: _localHttp)
       ..deliveries = LocalDeliveries(kernel)
       ..commands = LocalCommands(kernel)
       ..media = LocalMedia(kernel)

@@ -12,13 +12,17 @@ import '../../api/runtime.dart';
 import '../../api/session.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
+import '../../tools/net/safe_http.dart';
 import 'cron_alarm.dart';
 import 'cron_clock.dart';
 import 'cron_edit.dart';
 import 'cron_notices.dart';
+import 'cron_past.dart';
 import 'cron_run_watch.dart';
 import 'cron_runs.dart';
+import 'cron_trigger_host.dart';
 import 'cron_zone.dart';
+import 'local_cron_triggers.dart';
 import 'schedule_times.dart';
 
 final Logger _log = Logger('fc.cron');
@@ -28,8 +32,8 @@ final Logger _log = Logger('fc.cron');
 /// The next time of a job is stored before a run starts, so a crash can lose a
 /// run but never repeats one. Between runs there is one timer for the whole
 /// service, and one request to the OS for when the process sleeps.
-final class LocalCron implements CronService {
-  LocalCron(this._kernel);
+final class LocalCron implements CronService, CronTriggerHost {
+  LocalCron(this._kernel, {this._givenHttp});
 
   static const int maxJobs = 100;
 
@@ -41,12 +45,20 @@ final class LocalCron implements CronService {
   static const Duration _lookAgain = Duration(hours: 1);
 
   final Kernel _kernel;
+  final SafeHttp? _givenHttp;
+
+  @override
+  late final LocalCronTriggers triggers = LocalCronTriggers(
+    _kernel,
+    this,
+    http: _givenHttp,
+  );
   late final CronAlarm _alarm = CronAlarm(_kernel, _tick);
 
   late final CronRuns _runs = CronRuns(
     _kernel,
     onRecorded: (job) {
-      _changed(job);
+      changed(job);
       _arm();
     },
   );
@@ -55,11 +67,12 @@ final class LocalCron implements CronService {
 
   /// Jobs that are due and wait until the phone has recovered.
   Set<String> _waiting = const {};
-  DateTime? _nextLook;
+  DateTime? _nextTime;
 
   String? get _zone => _kernel.host.status.timeZone;
   ScheduleTimes get _times => ScheduleTimes(phoneZone: _zone);
-  bool get _isEnabled => _kernel.setting('cron.enabled', true);
+  @override
+  bool get isEnabled => _kernel.setting('cron.enabled', true);
 
   /// Takes up runs of the previous process and begins to watch the time. Call
   /// it after the prompt service has recovered its own.
@@ -73,6 +86,7 @@ final class LocalCron implements CronService {
       ..add(
         _kernel.host.statusChanges.listen((_) {
           _followZone();
+          triggers.statusChanged();
           _tick();
         }),
       )
@@ -82,7 +96,10 @@ final class LocalCron implements CronService {
         }),
       );
     _runs.start();
-    if (_kernel.store.isCopy) _skipPast();
+    if (_kernel.store.isCopy) {
+      skipPast(_kernel, this, onEvent: triggers.skipPast);
+    }
+    triggers.start();
     _followZone();
     _tick();
   }
@@ -93,6 +110,7 @@ final class LocalCron implements CronService {
     _isStarted = false;
     _alarm.cancel();
     _runs.leave();
+    await triggers.stop();
     await Future.wait([
       for (final subscription in _subscriptions) subscription.cancel(),
     ]);
@@ -116,6 +134,7 @@ final class LocalCron implements CronService {
     if (jobs().length >= maxJobs) {
       throw invalid('schedule', 'There are already $maxJobs jobs.');
     }
+    triggers.check(draft.schedule, agentId: agent.id);
     final job = _kernel.store.cron.save(
       jobOfDraft(
         draft,
@@ -126,7 +145,8 @@ final class LocalCron implements CronService {
         by: by,
       ),
     );
-    _changed(job);
+    triggers.edited(job, startsOver: true);
+    changed(job);
     _arm();
     return job;
   }
@@ -140,11 +160,15 @@ final class LocalCron implements CronService {
       times: _times,
       by: by,
     );
+    if (edit.startsOver) {
+      triggers.check(job.schedule, agentId: edit.job.agentId, jobId: job.id);
+    }
     final saved = _kernel.store.transaction(() {
       if (edit.startsOver) _kernel.store.cron.setFailureStreak(job.id, 0);
       return _kernel.store.cron.save(edit.job);
     });
-    _changed(saved);
+    triggers.edited(saved, startsOver: edit.startsOver);
+    changed(saved);
     _arm();
     return saved;
   }
@@ -153,7 +177,8 @@ final class LocalCron implements CronService {
   Future<void> delete(String id) async {
     final job = _require(id);
     _kernel.store.cron.delete(id);
-    _changed(job);
+    triggers.edited(job, startsOver: true);
+    changed(job);
     _arm();
     await _runs.drop(id);
   }
@@ -182,7 +207,7 @@ final class LocalCron implements CronService {
         by: Principal.system,
       );
     }
-    if (_kernel.store.cron.markRead(id)) _changed(job);
+    if (_kernel.store.cron.markRead(id)) changed(job);
     _kernel.host.notifier.dismiss(cronNoticeId(id));
   }
 
@@ -213,7 +238,7 @@ final class LocalCron implements CronService {
       now: now,
       isManual: true,
     )!;
-    _changed(job);
+    changed(job);
     _runs.launch(job, run, extraPrompt: extraPrompt);
     return run;
   }
@@ -224,7 +249,7 @@ final class LocalCron implements CronService {
     if (due == null ||
         job.state != CronJobState.active ||
         due.isAfter(_kernel.now) ||
-        !_isEnabled ||
+        !isEnabled ||
         _runs.isRunning(job.id)) {
       return null;
     }
@@ -248,19 +273,17 @@ final class LocalCron implements CronService {
   void _tick() {
     if (!_isStarted || _runs.isEnding) return;
     try {
-      correctForClock(_kernel).forEach(_changed);
-      final due = _isEnabled
-          ? _kernel.store.cron.due(_kernel.now)
-          : <CronJob>[];
+      correctForClock(_kernel).forEach(changed);
+      final due = isEnabled ? _kernel.store.cron.due(_kernel.now) : <CronJob>[];
       final mayStart = _kernel.energy.state.limits.runsUnattended;
       _noteWaiting(mayStart ? const [] : due);
       if (mayStart) {
         for (final job in due) {
           try {
-            _startDue(job);
+            job.schedule is RunWhen ? triggers.due(job) : _startDue(job);
           } on FormatException catch (error) {
             _log.warning('A schedule cannot be read: ${error.message}');
-            _pause(job, _kernel.say('The schedule is not valid.'));
+            pause(job, _kernel.say('The schedule is not valid.'));
           }
         }
       }
@@ -278,7 +301,7 @@ final class LocalCron implements CronService {
     final before = _waiting;
     _waiting = {for (final job in jobs) job.id};
     for (final job in jobs) {
-      if (!before.contains(job.id)) _changed(job);
+      if (!before.contains(job.id)) changed(job);
     }
   }
 
@@ -294,7 +317,7 @@ final class LocalCron implements CronService {
       );
       return;
     }
-    final comesSoon = next != null && _comesSoon(job, due, now, next);
+    final isDoubled = next != null && comesSoon(_times, job, due, now, next);
     final cron = _kernel.store.cron;
     final run = _kernel.store.durable(() {
       cron.save(job.copyWith(nextRunAt: next));
@@ -305,7 +328,7 @@ final class LocalCron implements CronService {
         scheduledFor: due,
         now: now,
       );
-      if (run != null && (isBusy || comesSoon)) {
+      if (run != null && (isBusy || isDoubled)) {
         cron.endRun(
           run.id,
           status: CronResult.missed,
@@ -321,56 +344,12 @@ final class LocalCron implements CronService {
       }
       return run;
     });
-    _changed(job);
+    changed(job);
     if (run != null) _runs.launch(job, run);
   }
 
-  /// What was due in a copy may have run where the copy was made.
-  void _skipPast() {
-    final now = _kernel.now;
-    final reason = _kernel.say(
-      'It was due before the backup was restored, and may have run already.',
-    );
-    final cron = _kernel.store.cron;
-    for (final job in cron.due(now)) {
-      DateTime? next;
-      try {
-        next = _next(job, after: now);
-      } on FormatException {
-        // It is paused with the reason below.
-      }
-      if (next == null) {
-        _pause(job, reason);
-        continue;
-      }
-      _kernel.store.transaction(() {
-        cron.save(job.copyWith(nextRunAt: next));
-        final due = job.nextRunAt!;
-        final run = cron.beginRun(
-          id: randomHex(8),
-          jobId: job.id,
-          requestId: 'at:${due.millisecondsSinceEpoch}',
-          scheduledFor: due,
-          now: now,
-        );
-        if (run == null) return;
-        cron.endRun(run.id, status: CronResult.missed, now: now, error: reason);
-      });
-    }
-  }
-
-  /// Whether catching up would only double the run that is about to come: a
-  /// phone that is turned on at 8:55 should not send the 9:00 report twice.
-  bool _comesSoon(CronJob job, DateTime due, DateTime now, DateTime next) {
-    final wait = next.difference(now);
-    if (wait > const Duration(minutes: 15) || now.difference(due) <= wait) {
-      return false;
-    }
-    final following = _next(job, after: next);
-    return following != null && wait * 4 <= following.difference(next);
-  }
-
-  void _pause(CronJob job, String reason) {
+  @override
+  void pause(CronJob job, String reason) {
     final saved = _kernel.store.cron.save(
       job.copyWith(
         state: CronJobState.paused,
@@ -379,7 +358,8 @@ final class LocalCron implements CronService {
         lastError: reason,
       ),
     );
-    _changed(saved);
+    changed(saved);
+    triggers.edited(saved, startsOver: false);
     tellCronFailure(_kernel, saved, reason);
   }
 
@@ -392,22 +372,34 @@ final class LocalCron implements CronService {
   void _arm() {
     if (!_isStarted) return;
     final cron = _kernel.store.cron;
-    if (!_isEnabled) return _alarm.set(null);
+    if (!isEnabled) return _alarm.set(null);
     if (_kernel.energy.state.limits.runsUnattended) {
-      _nextLook = null;
+      _nextTime = null;
       return _alarm.set(cron.nextRunAt());
     }
     // A timer for a job that waits would fire at once, again and again.
     final now = _kernel.now;
     final next = cron.nextRunAt(after: now);
     if (cron.due(now).isEmpty) return _alarm.set(next);
-    final known = _nextLook;
+    final known = _nextTime;
     final look = known != null && known.isAfter(now)
         ? known
-        : _nextLook = now.add(_lookAgain);
+        : _nextTime = now.add(_lookAgain);
     _alarm.set(next, wakeBy: look);
   }
 
-  void _changed(CronJob job) =>
-      _kernel.changed(Catalog.cron, agentId: job.agentId);
+  @override
+  bool isRunning(String jobId) => _runs.isRunning(jobId);
+
+  @override
+  DateTime? nextTime(CronJob job) => _next(job, after: _kernel.now);
+
+  @override
+  void launch(CronJob job, CronRun run) => _runs.launch(job, run);
+
+  @override
+  void changed(CronJob job, {bool isDue = false}) {
+    _kernel.changed(Catalog.cron, agentId: job.agentId);
+    if (isDue) _tick();
+  }
 }

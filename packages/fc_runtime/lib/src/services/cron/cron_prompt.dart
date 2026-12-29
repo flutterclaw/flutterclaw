@@ -1,4 +1,6 @@
 import '../../kernel/zones.dart';
+import '../../store/cron_event_store.dart';
+import '../../tools/pipeline/untrusted.dart';
 
 /// Facts for the model that go with the prompt of a run.
 String cronContext({
@@ -8,13 +10,15 @@ String cronContext({
   required bool isDelivered,
   required bool isManual,
   required List<String> missingSkills,
+  List<CronEvent> events = const [],
+  bool waitsForEvents = false,
   String? timeZone,
 }) {
   final zone = zoneOrUtc(timeZone);
   String shown(DateTime at) =>
       '${wallClock(at, zone).toIso8601String().substring(0, 16).replaceFirst('T', ' ')} ${zone.name}';
   final isLate = now.difference(scheduledFor) > const Duration(minutes: 30);
-  return [
+  final facts = [
     '[This is a run of the scheduled job "$jobName". Nobody is watching, so do '
         'not ask questions: decide and say what you assumed.',
     if (isDelivered)
@@ -32,8 +36,42 @@ String cronContext({
       'It was due at ${shown(scheduledFor)} and is late, because the phone was '
           'off, asleep or almost empty. Runs in between were left out. Take care that the '
           'answer makes sense now.',
+    if (events.isNotEmpty)
+      'It started because of what is told below.'
+    else if (waitsForEvents)
+      'It normally starts when something happens. This time somebody started it '
+          'by hand, so there may be nothing new.',
     if (missingSkills.isNotEmpty)
       'These skills of the job do not exist any more: '
           '${missingSkills.join(', ')}. Mention it in one line.',
-  ].join('\n').replaceFirst(RegExp(r'$'), ']');
+  ].join('\n');
+  return [
+    '$facts]',
+    if (events.isNotEmpty) _eventText(events, shown),
+  ].join('\n\n');
+}
+
+/// How much of what happened a model gets to read in one run.
+const int _maxEventText = 24000;
+
+String _eventText(List<CronEvent> events, String Function(DateTime at) shown) {
+  final parts = <String>[];
+  var room = _maxEventText;
+  for (final (index, event) in events.indexed) {
+    final content = event.content.length > room
+        ? '${event.content.substring(0, room)}…'
+        : event.content;
+    room -= content.length;
+    parts.add(
+      [
+        '${shown(event.at)}: ${event.headline}',
+        if (content.isNotEmpty) wrapUntrusted(content, source: event.source),
+      ].join('\n'),
+    );
+    if (room <= 0 && index < events.length - 1) {
+      parts.add('${events.length - index - 1} more are not shown here.');
+      break;
+    }
+  }
+  return parts.join('\n\n');
 }

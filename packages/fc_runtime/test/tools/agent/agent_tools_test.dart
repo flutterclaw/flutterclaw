@@ -502,6 +502,54 @@ void main() {
       expect(job.toolsets, isNot(contains('web')));
     });
 
+    test('creates a routine for when something happens', () async {
+      final created = await cron({
+        'action': 'create',
+        'when': {'event': 'message', 'channel': 'telegram', 'text': 'milk'},
+        'prompt': 'Add it to the list.',
+      });
+      expect(created.isError, isFalse, reason: created.text);
+      final id = created.data.requireStr('job_id');
+      final job = fixture.kernel.cron.find(id)!;
+      expect(job.schedule.toJson(), {
+        'kind': 'when',
+        'event': 'message',
+        'channel': 'telegram',
+        'text': 'milk',
+      });
+      await cron({
+        'action': 'update',
+        'job_id': id,
+        'when': {'event': 'webhook'},
+      });
+      final changed = fixture.kernel.cron.find(id)!;
+      expect(changed.schedule.toJson()['event'], 'webhook');
+      expect((await cron({'action': 'list'})).text, contains('webhook'));
+    });
+
+    test('says what is wrong with something to wait for', () async {
+      for (final when in [
+        {'event': 'page'},
+        {'event': 'eclipse'},
+        {'event': 'page', 'url': 'https://example.com', 'minutes': 1},
+      ]) {
+        final result = await cron({
+          'action': 'create',
+          'when': when,
+          'prompt': 'x',
+        });
+        expect(result.isError, isTrue, reason: '$when');
+      }
+      final both = await cron({
+        'action': 'create',
+        'schedule': '1h',
+        'when': {'event': 'charger'},
+        'prompt': 'x',
+      });
+      expect(both.text, contains('not both'));
+      expect(fixture.kernel.cron.jobs(), isEmpty);
+    });
+
     test('explains a schedule it cannot read', () async {
       final result = await cron({
         'action': 'create',
@@ -548,6 +596,17 @@ void main() {
         expect(request.action.action, contains('without asking: messaging'));
         expect(request.choices, isNot(contains(ApprovalChoice.always)));
       }
+    });
+
+    test('asks again when strangers may write a part of the task', () async {
+      fixture.gate.answer(ApprovalChoice.deny);
+      await call('cronjob_manage', {
+        'action': 'update',
+        'job_id': job.id,
+        'when': {'event': 'webhook'},
+      });
+      expect(fixture.gate.requests.single.risk, ToolRisk.control);
+      expect(fixture.kernel.cron.find(job.id)!.schedule, isA<RunOnCron>());
     });
 
     test('can be renamed and started as it is without asking', () async {

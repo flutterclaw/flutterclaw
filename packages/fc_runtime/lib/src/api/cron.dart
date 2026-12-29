@@ -2,7 +2,10 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:meta/meta.dart';
 
+import 'cron_trigger.dart';
 import 'prompt.dart';
+
+export 'cron_trigger.dart';
 
 /// When a job runs.
 @immutable
@@ -24,6 +27,10 @@ sealed class CronSchedule {
       null => null,
     },
     'manual' => const RunByHand(),
+    'when' => switch (CronTrigger.tryParse(json)) {
+      final trigger? => RunWhen(trigger),
+      null => null,
+    },
     _ => null,
   };
 
@@ -72,6 +79,16 @@ final class RunByHand extends CronSchedule {
   JsonMap toJson() => const {'kind': 'manual'};
 }
 
+/// Whenever something happens.
+final class RunWhen extends CronSchedule {
+  const RunWhen(this.trigger);
+
+  final CronTrigger trigger;
+
+  @override
+  JsonMap toJson() => {'kind': 'when', ...trigger.toJson()};
+}
+
 /// Who set up or changed a routine last.
 @immutable
 final class CronChange {
@@ -93,7 +110,8 @@ final class CronChange {
 
 enum CronJobState { active, paused, completed }
 
-/// Work the agent does by itself at certain times. The UI calls it a routine.
+/// Work the agent does by itself, at certain times or when something happens.
+/// The UI calls it a routine.
 @immutable
 final class CronJob {
   const CronJob({
@@ -146,7 +164,9 @@ final class CronJob {
   final int? repeatLimit;
   final int runCount;
 
-  /// Null when it is paused or over, and for [RunByHand].
+  /// Null when it is paused or over, and for [RunByHand]. For [RunWhen] it is
+  /// when the phone looks again, or when it takes up what happened; null while
+  /// it only waits.
   final DateTime? nextRunAt;
   final DateTime? lastRunAt;
 

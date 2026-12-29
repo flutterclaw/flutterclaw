@@ -20,6 +20,7 @@ abstract interface class HostServices {
   ShellExecutor? get shell;
   WorkLeases get leases;
   WakeScheduler get wakes;
+  PlaceWatcher get places;
   HostNotifier get notifier;
 
   /// Latest known state of the phone. Reading it costs nothing.
@@ -281,6 +282,77 @@ abstract interface class WakeScheduler {
   Stream<void> get wakes;
 }
 
+/// Tells when the phone comes to a place or leaves it, also while the app is
+/// closed. The system watches; the app does not follow where the phone is.
+abstract interface class PlaceWatcher {
+  /// Watches exactly these [places] from now on.
+  Future<void> watch(List<WatchedPlace> places);
+
+  /// What happened. It is told again, also to the next process, until it is
+  /// confirmed. Being at a place already when it is first watched is no
+  /// crossing.
+  Stream<PlaceCrossing> get crossings;
+
+  /// The crossing [id] is on disk and need not be told again.
+  Future<void> confirm(String id);
+}
+
+@immutable
+final class WatchedPlace {
+  const WatchedPlace({
+    required this.id,
+    required this.latitude,
+    required this.longitude,
+    required this.radius,
+  });
+
+  final String id;
+  final double latitude;
+  final double longitude;
+
+  /// In meters.
+  final double radius;
+
+  @override
+  bool operator ==(Object other) =>
+      other is WatchedPlace &&
+      other.id == id &&
+      other.latitude == latitude &&
+      other.longitude == longitude &&
+      other.radius == radius;
+
+  @override
+  int get hashCode => Object.hash(id, latitude, longitude, radius);
+}
+
+@immutable
+final class PlaceCrossing {
+  const PlaceCrossing({
+    required this.id,
+    required this.placeId,
+    required this.isInside,
+    required this.at,
+  });
+
+  final String id;
+  final String placeId;
+
+  /// Whether the phone came. False when it left.
+  final bool isInside;
+  final DateTime at;
+}
+
+/// Whether places can be watched.
+enum PlaceAccess {
+  granted,
+
+  /// The user has not allowed the location at all times.
+  denied,
+
+  /// This phone or this edition of the app cannot do it.
+  unsupported,
+}
+
 enum NoticeKind {
   approval,
   question,
@@ -345,6 +417,7 @@ final class DeviceStatus {
     this.isOnline = true,
     this.isMetered = false,
     this.isForeground = true,
+    this.placeAccess = PlaceAccess.unsupported,
   });
 
   final String deviceName;
@@ -369,4 +442,7 @@ final class DeviceStatus {
 
   /// Whether the app is on screen.
   final bool isForeground;
+
+  /// Whether [HostServices.places] can tell anything.
+  final PlaceAccess placeAccess;
 }
