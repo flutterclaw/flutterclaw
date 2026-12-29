@@ -148,7 +148,8 @@ curl "$PHONE/v1/tasks" -H "Authorization: Bearer $KEY" -H "Content-Type: applica
   -d '{"message":"Order 4711 was paid"}'
 ```
 
-For something new, use `/v1/runs` or a routine.
+For something new, use `/v1/runs` or a routine. The old key counts as a program of yours. If strangers write what is sent,
+such as a web form, make a key for an agent instead, or a routine that waits for a program.
 
 ## Another agent than the default
 
