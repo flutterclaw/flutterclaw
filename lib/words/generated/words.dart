@@ -14446,6 +14446,402 @@ abstract class Words {
   /// **'After a number of runs…'**
   String get routinesEndsNumber;
 
+  /// A way to say when a routine runs, in a menu with “Every day” and “Once”
+  ///
+  /// In en, this message translates to:
+  /// **'When something happens'**
+  String get routinesKindEvent;
+
+  /// Label and header. The thing a routine waits for stands next to it, such as “A web page changes”
+  ///
+  /// In en, this message translates to:
+  /// **'Waits for'**
+  String get routinesWaitsFor;
+
+  /// Something a routine can wait for
+  ///
+  /// In en, this message translates to:
+  /// **'A web page changes'**
+  String get routinesKindPage;
+
+  /// Something a routine can wait for. The file is one of the agent
+  ///
+  /// In en, this message translates to:
+  /// **'A file changes'**
+  String get routinesKindFile;
+
+  /// Something a routine can wait for, in Telegram or another messenger
+  ///
+  /// In en, this message translates to:
+  /// **'A message comes'**
+  String get routinesKindMessage;
+
+  /// Something a routine can wait for
+  ///
+  /// In en, this message translates to:
+  /// **'You arrive somewhere'**
+  String get routinesKindArrive;
+
+  /// Something a routine can wait for
+  ///
+  /// In en, this message translates to:
+  /// **'You leave a place'**
+  String get routinesKindLeave;
+
+  /// Something a routine can wait for: a program sends something over the network
+  ///
+  /// In en, this message translates to:
+  /// **'A program calls'**
+  String get routinesKindWebhook;
+
+  /// Label of the address of a web page
+  ///
+  /// In en, this message translates to:
+  /// **'Page'**
+  String get routinesPage;
+
+  /// No description provided for @routinesPageMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the address of a page, such as example.com/news.'**
+  String get routinesPageMissing;
+
+  /// Label of the path of a file in the workspace of the agent
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get routinesFile;
+
+  /// No description provided for @routinesFileMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Type which file of the agent, such as notes/shopping.md.'**
+  String get routinesFileMissing;
+
+  /// Label of a text that has to be in what is new. The text stands next to it
+  ///
+  /// In en, this message translates to:
+  /// **'Only with'**
+  String get routinesOnlyWith;
+
+  /// Shown in the empty field “Only with”: everything counts
+  ///
+  /// In en, this message translates to:
+  /// **'Any text'**
+  String get routinesOnlyWithHint;
+
+  /// Label. How often the phone looks at a page or a file stands next to it, such as “Every hour”
+  ///
+  /// In en, this message translates to:
+  /// **'Looks'**
+  String get routinesLooks;
+
+  /// Label. “Any” or the name of one, such as Telegram, stands next to it
+  ///
+  /// In en, this message translates to:
+  /// **'Messenger'**
+  String get routinesMessenger;
+
+  /// Any messenger
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get routinesAnyMessenger;
+
+  /// Label. The number of a chat in a messenger stands next to it
+  ///
+  /// In en, this message translates to:
+  /// **'Only this chat'**
+  String get routinesOnlyChat;
+
+  /// Button for a screen reader: messages of all chats count again
+  ///
+  /// In en, this message translates to:
+  /// **'Any chat'**
+  String get routinesAnyChat;
+
+  /// Label of a field
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the place'**
+  String get routinesPlaceName;
+
+  /// Example for the name of a place, in an empty field
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get routinesPlaceNameHint;
+
+  /// Label of a field with two numbers, as map apps copy them
+  ///
+  /// In en, this message translates to:
+  /// **'Latitude, longitude'**
+  String get routinesWhere;
+
+  /// No description provided for @routinesWhereMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the two numbers from a map app, or use where the phone is now.'**
+  String get routinesWhereMissing;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Use where the phone is now'**
+  String get routinesWhereNow;
+
+  /// No description provided for @routinesWhereNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'FlutterClaw may not see where the phone is. Allow the location in the settings of the phone.'**
+  String get routinesWhereNotAllowed;
+
+  /// No description provided for @routinesWhereUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone doesn’t know where it is. Try again near a window or outside.'**
+  String get routinesWhereUnknown;
+
+  /// Label. A distance around a place stands next to it, such as “200 m”
+  ///
+  /// In en, this message translates to:
+  /// **'Within'**
+  String get routinesWithin;
+
+  /// A distance in meters
+  ///
+  /// In en, this message translates to:
+  /// **'{count} m'**
+  String routinesMeters(String count);
+
+  /// A distance in kilometers
+  ///
+  /// In en, this message translates to:
+  /// **'{count} km'**
+  String routinesKilometers(String count);
+
+  /// No description provided for @routinesCostLooks.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone looks by itself and asks the agent only when something new is there. Each look uses a little battery and data. While the app is closed, looks can come later.'**
+  String get routinesCostLooks;
+
+  /// No description provided for @routinesCostMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages from people who may write to your agents count. The agent is asked each time one fits, so be precise in a busy chat.'**
+  String get routinesCostMessage;
+
+  /// No description provided for @routinesCostPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone itself notices the place, so this uses little battery, but it can take some minutes. It works only if FlutterClaw may always use the exact location. The phone asks when you save.'**
+  String get routinesCostPlace;
+
+  /// No description provided for @routinesCostCharger.
+  ///
+  /// In en, this message translates to:
+  /// **'This uses no battery. While the app is closed, it is noticed when FlutterClaw runs again.'**
+  String get routinesCostCharger;
+
+  /// No description provided for @routinesCostWebhook.
+  ///
+  /// In en, this message translates to:
+  /// **'You find the address and the key on the page of the routine after you save it. This uses no battery, but others reach the phone only while it is available.'**
+  String get routinesCostWebhook;
+
+  /// When a routine runs. {what} is a web site or a file, such as example.com
+  ///
+  /// In en, this message translates to:
+  /// **'When {what} changes'**
+  String routinesOnChange(String what);
+
+  /// When a routine runs. {what} is a web site or a file, such as example.com
+  ///
+  /// In en, this message translates to:
+  /// **'When “{text}” appears in {what}'**
+  String routinesOnText(String text, String what);
+
+  /// When a routine runs
+  ///
+  /// In en, this message translates to:
+  /// **'When a message comes'**
+  String get routinesOnMessage;
+
+  /// When a routine runs
+  ///
+  /// In en, this message translates to:
+  /// **'When a message with “{text}” comes'**
+  String routinesOnMessageWith(String text);
+
+  /// When a routine runs. {messenger} is a name such as Telegram
+  ///
+  /// In en, this message translates to:
+  /// **'When a message comes in {messenger}'**
+  String routinesOnMessageIn(String messenger);
+
+  /// When a routine runs. {messenger} is a name such as Telegram
+  ///
+  /// In en, this message translates to:
+  /// **'When a message with “{text}” comes in {messenger}'**
+  String routinesOnMessageInWith(String messenger, String text);
+
+  /// When a routine runs. {place} is a name the user gave, such as “Home”
+  ///
+  /// In en, this message translates to:
+  /// **'When you arrive: {place}'**
+  String routinesOnArrive(String place);
+
+  /// When a routine runs
+  ///
+  /// In en, this message translates to:
+  /// **'When you arrive at a place'**
+  String get routinesOnArriveSomewhere;
+
+  /// When a routine runs. {place} is a name the user gave, such as “Home”
+  ///
+  /// In en, this message translates to:
+  /// **'When you leave: {place}'**
+  String routinesOnLeave(String place);
+
+  /// When a routine runs
+  ///
+  /// In en, this message translates to:
+  /// **'When you leave a place'**
+  String get routinesOnLeaveSomewhere;
+
+  /// When a routine runs
+  ///
+  /// In en, this message translates to:
+  /// **'When the phone starts charging'**
+  String get routinesOnCharger;
+
+  /// When a routine runs: a program sends something to its address
+  ///
+  /// In en, this message translates to:
+  /// **'When a program calls it'**
+  String get routinesOnWebhook;
+
+  /// State of a routine that waits for something
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for it to happen'**
+  String get routinesWatches;
+
+  /// State of a routine that waits for something. Its page says why
+  ///
+  /// In en, this message translates to:
+  /// **'Can’t notice it right now'**
+  String get routinesNoticesNothing;
+
+  /// Label. A time stands next to it
+  ///
+  /// In en, this message translates to:
+  /// **'Last look'**
+  String get routinesLookedAt;
+
+  /// Label. A time stands next to it
+  ///
+  /// In en, this message translates to:
+  /// **'Last happened'**
+  String get routinesHappenedAt;
+
+  /// No description provided for @routinesPlaceDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'FlutterClaw may not always use the exact location, so it can’t notice this place.'**
+  String get routinesPlaceDenied;
+
+  /// Button: lets the app use the location
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get routinesPlaceAllow;
+
+  /// Header above the address and the key that a program needs
+  ///
+  /// In en, this message translates to:
+  /// **'For the program'**
+  String get routinesHookHeader;
+
+  /// Switch
+  ///
+  /// In en, this message translates to:
+  /// **'Let programs reach your agents'**
+  String get routinesHookSwitch;
+
+  /// Label of a web address
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get routinesHookAddress;
+
+  /// Row that opens a page
+  ///
+  /// In en, this message translates to:
+  /// **'Choose who can reach this phone'**
+  String get routinesHookOpen;
+
+  /// No description provided for @routinesHookClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Programs can’t reach this phone yet. Turn this on, and let devices in your network connect.'**
+  String get routinesHookClosed;
+
+  /// No description provided for @routinesHookHow.
+  ///
+  /// In en, this message translates to:
+  /// **'The program sends a POST to this address, with the key in the header “Authorization”. What it sends is shown to the agent as text from outside.'**
+  String get routinesHookHow;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Make a key'**
+  String get routinesKeyMake;
+
+  /// Button and title
+  ///
+  /// In en, this message translates to:
+  /// **'New key'**
+  String get routinesKeyNew;
+
+  /// No description provided for @routinesKeyAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new key?'**
+  String get routinesKeyAsk;
+
+  /// No description provided for @routinesKeyWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'The key from before stops working. Give the new one to the program.'**
+  String get routinesKeyWhy;
+
+  /// Label of a header line that contains the key
+  ///
+  /// In en, this message translates to:
+  /// **'Line for the program'**
+  String get routinesKeyLine;
+
+  /// Name of an example
+  ///
+  /// In en, this message translates to:
+  /// **'Look around every 30 minutes'**
+  String get routinesExampleLook;
+
+  /// Instruction for an agent. Keep “HEARTBEAT.md” and “[SILENT]”
+  ///
+  /// In en, this message translates to:
+  /// **'Read HEARTBEAT.md in the workspace and do what it says, as far as it is time for it. If there is nothing to do or nothing I should know, reply with [SILENT].'**
+  String get routinesExampleLookPrompt;
+
+  /// No description provided for @routinesExampleLookCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking around every 30 minutes asks the AI provider 48 times a day or more, also when there is nothing to do. A routine that waits for something asks only when it happens.'**
+  String get routinesExampleLookCost;
+
   /// In the empty search field: what can be found
   ///
   /// In en, this message translates to:
@@ -18214,6 +18610,18 @@ abstract class Words {
   /// **'{reason, select, schedule{The schedule could not be read.} dayAndWeekday{The schedule would now mean other days.} dormant{The agent was not in use, so they did not run before either.} missed{The date has passed.} task{The task was empty or too long.} tooMany{There are more than this version runs.} other{Check them before you turn them on.}}'**
   String welcomeNoteRoutinesAbout(String reason);
 
+  /// Why one or several routines are paused
+  ///
+  /// In en, this message translates to:
+  /// **'The old version only noted that something happened. Say what the agent should do then.'**
+  String get welcomeNoteRoutinesNoTask;
+
+  /// Why one or several routines are paused
+  ///
+  /// In en, this message translates to:
+  /// **'They waited for something that the old version never noticed.'**
+  String get welcomeNoteRoutinesNeverRan;
+
   /// The old version had a function called Heartbeat, with which the agent did something every now and then
   ///
   /// In en, this message translates to:
@@ -18225,6 +18633,36 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'It is paused until you turn it on.'**
   String get welcomeNoteHeartbeatAbout;
+
+  /// Quotes the name of the page with the routines
+  ///
+  /// In en, this message translates to:
+  /// **'It goes on as before. You find it under “Routines”, where you can change how often it looks.'**
+  String get welcomeNoteHeartbeatOn;
+
+  /// Title of a note. The routine called {routine} waits until the user arrives at a place
+  ///
+  /// In en, this message translates to:
+  /// **'{routine} needs to know where you are'**
+  String welcomeNotePlace(String routine);
+
+  /// No description provided for @welcomeNotePlaceAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the routine and allow the location, also while the app is closed.'**
+  String get welcomeNotePlaceAbout;
+
+  /// Title of a note. {name} is something the old version did by itself when something happened
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is not among your routines'**
+  String welcomeNoteLeftOut(String name);
+
+  /// Below welcomeNoteLeftOut
+  ///
+  /// In en, this message translates to:
+  /// **'{reason, select, address{Its page has no address that this version may open.} outside{Its file is not one of the agent’s.} other{This version can’t do it the same way. You can make a routine for it.}}'**
+  String welcomeNoteLeftOutAbout(String reason);
 
   /// Title of a note. The old version ran this routine every day, although its schedule says on which days. The routine is called {routine}
   ///

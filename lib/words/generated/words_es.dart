@@ -9090,6 +9090,238 @@ class WordsEs extends Words {
   String get routinesEndsNumber => 'Después de cierto número de ejecuciones…';
 
   @override
+  String get routinesKindEvent => 'When something happens';
+
+  @override
+  String get routinesWaitsFor => 'Waits for';
+
+  @override
+  String get routinesKindPage => 'A web page changes';
+
+  @override
+  String get routinesKindFile => 'A file changes';
+
+  @override
+  String get routinesKindMessage => 'A message comes';
+
+  @override
+  String get routinesKindArrive => 'You arrive somewhere';
+
+  @override
+  String get routinesKindLeave => 'You leave a place';
+
+  @override
+  String get routinesKindWebhook => 'A program calls';
+
+  @override
+  String get routinesPage => 'Page';
+
+  @override
+  String get routinesPageMissing =>
+      'Type the address of a page, such as example.com/news.';
+
+  @override
+  String get routinesFile => 'File';
+
+  @override
+  String get routinesFileMissing =>
+      'Type which file of the agent, such as notes/shopping.md.';
+
+  @override
+  String get routinesOnlyWith => 'Only with';
+
+  @override
+  String get routinesOnlyWithHint => 'Any text';
+
+  @override
+  String get routinesLooks => 'Looks';
+
+  @override
+  String get routinesMessenger => 'Messenger';
+
+  @override
+  String get routinesAnyMessenger => 'Any';
+
+  @override
+  String get routinesOnlyChat => 'Only this chat';
+
+  @override
+  String get routinesAnyChat => 'Any chat';
+
+  @override
+  String get routinesPlaceName => 'Name of the place';
+
+  @override
+  String get routinesPlaceNameHint => 'Home';
+
+  @override
+  String get routinesWhere => 'Latitude, longitude';
+
+  @override
+  String get routinesWhereMissing =>
+      'Copy the two numbers from a map app, or use where the phone is now.';
+
+  @override
+  String get routinesWhereNow => 'Use where the phone is now';
+
+  @override
+  String get routinesWhereNotAllowed =>
+      'FlutterClaw may not see where the phone is. Allow the location in the settings of the phone.';
+
+  @override
+  String get routinesWhereUnknown =>
+      'The phone doesn’t know where it is. Try again near a window or outside.';
+
+  @override
+  String get routinesWithin => 'Within';
+
+  @override
+  String routinesMeters(String count) {
+    return '$count m';
+  }
+
+  @override
+  String routinesKilometers(String count) {
+    return '$count km';
+  }
+
+  @override
+  String get routinesCostLooks =>
+      'The phone looks by itself and asks the agent only when something new is there. Each look uses a little battery and data. While the app is closed, looks can come later.';
+
+  @override
+  String get routinesCostMessage =>
+      'Messages from people who may write to your agents count. The agent is asked each time one fits, so be precise in a busy chat.';
+
+  @override
+  String get routinesCostPlace =>
+      'The phone itself notices the place, so this uses little battery, but it can take some minutes. It works only if FlutterClaw may always use the exact location. The phone asks when you save.';
+
+  @override
+  String get routinesCostCharger =>
+      'This uses no battery. While the app is closed, it is noticed when FlutterClaw runs again.';
+
+  @override
+  String get routinesCostWebhook =>
+      'You find the address and the key on the page of the routine after you save it. This uses no battery, but others reach the phone only while it is available.';
+
+  @override
+  String routinesOnChange(String what) {
+    return 'When $what changes';
+  }
+
+  @override
+  String routinesOnText(String text, String what) {
+    return 'When “$text” appears in $what';
+  }
+
+  @override
+  String get routinesOnMessage => 'When a message comes';
+
+  @override
+  String routinesOnMessageWith(String text) {
+    return 'When a message with “$text” comes';
+  }
+
+  @override
+  String routinesOnMessageIn(String messenger) {
+    return 'When a message comes in $messenger';
+  }
+
+  @override
+  String routinesOnMessageInWith(String messenger, String text) {
+    return 'When a message with “$text” comes in $messenger';
+  }
+
+  @override
+  String routinesOnArrive(String place) {
+    return 'When you arrive: $place';
+  }
+
+  @override
+  String get routinesOnArriveSomewhere => 'When you arrive at a place';
+
+  @override
+  String routinesOnLeave(String place) {
+    return 'When you leave: $place';
+  }
+
+  @override
+  String get routinesOnLeaveSomewhere => 'When you leave a place';
+
+  @override
+  String get routinesOnCharger => 'When the phone starts charging';
+
+  @override
+  String get routinesOnWebhook => 'When a program calls it';
+
+  @override
+  String get routinesWatches => 'Waiting for it to happen';
+
+  @override
+  String get routinesNoticesNothing => 'Can’t notice it right now';
+
+  @override
+  String get routinesLookedAt => 'Last look';
+
+  @override
+  String get routinesHappenedAt => 'Last happened';
+
+  @override
+  String get routinesPlaceDenied =>
+      'FlutterClaw may not always use the exact location, so it can’t notice this place.';
+
+  @override
+  String get routinesPlaceAllow => 'Allow';
+
+  @override
+  String get routinesHookHeader => 'For the program';
+
+  @override
+  String get routinesHookSwitch => 'Let programs reach your agents';
+
+  @override
+  String get routinesHookAddress => 'Address';
+
+  @override
+  String get routinesHookOpen => 'Choose who can reach this phone';
+
+  @override
+  String get routinesHookClosed =>
+      'Programs can’t reach this phone yet. Turn this on, and let devices in your network connect.';
+
+  @override
+  String get routinesHookHow =>
+      'The program sends a POST to this address, with the key in the header “Authorization”. What it sends is shown to the agent as text from outside.';
+
+  @override
+  String get routinesKeyMake => 'Make a key';
+
+  @override
+  String get routinesKeyNew => 'New key';
+
+  @override
+  String get routinesKeyAsk => 'Make a new key?';
+
+  @override
+  String get routinesKeyWhy =>
+      'The key from before stops working. Give the new one to the program.';
+
+  @override
+  String get routinesKeyLine => 'Line for the program';
+
+  @override
+  String get routinesExampleLook => 'Look around every 30 minutes';
+
+  @override
+  String get routinesExampleLookPrompt =>
+      'Read HEARTBEAT.md in the workspace and do what it says, as far as it is time for it. If there is nothing to do or nothing I should know, reply with [SILENT].';
+
+  @override
+  String get routinesExampleLookCost =>
+      'Looking around every 30 minutes asks the AI provider 48 times a day or more, also when there is nothing to do. A routine that waits for something asks only when it happens.';
+
+  @override
   String get searchHint => 'Chats, agentes, configuración';
 
   @override
@@ -11503,10 +11735,46 @@ class WordsEs extends Words {
   }
 
   @override
+  String get welcomeNoteRoutinesNoTask =>
+      'The old version only noted that something happened. Say what the agent should do then.';
+
+  @override
+  String get welcomeNoteRoutinesNeverRan =>
+      'They waited for something that the old version never noticed.';
+
+  @override
   String get welcomeNoteHeartbeat => 'Heartbeat es ahora una rutina';
 
   @override
   String get welcomeNoteHeartbeatAbout => 'Está en pausa hasta que la actives.';
+
+  @override
+  String get welcomeNoteHeartbeatOn =>
+      'It goes on as before. You find it under “Routines”, where you can change how often it looks.';
+
+  @override
+  String welcomeNotePlace(String routine) {
+    return '$routine needs to know where you are';
+  }
+
+  @override
+  String get welcomeNotePlaceAbout =>
+      'Open the routine and allow the location, also while the app is closed.';
+
+  @override
+  String welcomeNoteLeftOut(String name) {
+    return '“$name” is not among your routines';
+  }
+
+  @override
+  String welcomeNoteLeftOutAbout(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'address': 'Its page has no address that this version may open.',
+      'outside': 'Its file is not one of the agent’s.',
+      'other': 'This version can’t do it the same way. You can make a routine for it.',
+    });
+    return '$_temp0';
+  }
 
   @override
   String welcomeNoteDays(String routine) {

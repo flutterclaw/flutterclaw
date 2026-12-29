@@ -5,10 +5,23 @@ import 'package:flutter/foundation.dart';
 
 import 'draft_reader.dart';
 import 'next_runs.dart';
+import 'trigger_draft.dart';
 import 'zones.dart';
 
 /// The ways to say when, as the editor offers them.
-enum RepeatKind { once, daily, days, monthly, yearly, interval, byHand, cron }
+enum RepeatKind {
+  once,
+  daily,
+  days,
+  monthly,
+  yearly,
+  interval,
+
+  /// Something has to happen, see [ScheduleDraft.trigger].
+  event,
+  byHand,
+  cron,
+}
 
 enum IntervalUnit {
   minutes(Duration(minutes: 1)),
@@ -51,6 +64,9 @@ enum ScheduleProblem {
 
   /// It names a day that no year has.
   never,
+
+  /// The page, the file or the place is missing or cannot be read.
+  trigger,
 }
 
 /// The hours of a day in which something repeats: 9 and 18.
@@ -91,6 +107,7 @@ final class ScheduleDraft {
     this.isOnTheClock = false,
     this.expression = '',
     this.timeZone,
+    this.trigger = const TriggerDraft(),
   });
 
   /// A new one: every day at 9:00.
@@ -143,6 +160,9 @@ final class ScheduleDraft {
   /// The IANA name the routine was made with. Null for that of its machine.
   final String? timeZone;
 
+  /// What the routine waits for, with [RepeatKind.event].
+  final TriggerDraft trigger;
+
   FcTime get time => times.first;
 
   /// The one time. It is that of this phone, because it names an instant.
@@ -165,7 +185,7 @@ final class ScheduleDraft {
 
   /// Whether the machine reads it with a clock, so that the time zone matters.
   bool get usesClock => switch (kind) {
-    RepeatKind.once || RepeatKind.byHand => false,
+    RepeatKind.once || RepeatKind.byHand || RepeatKind.event => false,
     RepeatKind.interval => isLimited,
     _ => true,
   };
@@ -187,6 +207,7 @@ final class ScheduleDraft {
       RepeatKind.yearly => cron('$minutes $hours ${date.day} ${date.month} *'),
       RepeatKind.interval when !isLimited => RunEvery(unit.length * count),
       RepeatKind.interval => cron(_interval),
+      RepeatKind.event => RunOnEvent(trigger.trigger),
       RepeatKind.byHand => const RunByHand(),
       RepeatKind.cron => cron(
         expression.trim().replaceAll(RegExp(r'\s+'), ' '),
@@ -222,6 +243,8 @@ final class ScheduleDraft {
         return ScheduleProblem.noMonths;
       case RepeatKind.interval:
         return _intervalProblem;
+      case RepeatKind.event:
+        return trigger.isComplete ? null : ScheduleProblem.trigger;
       case RepeatKind.byHand:
         return null;
       case RepeatKind.cron when CronExpression.tryParse(expression) == null:
@@ -274,7 +297,8 @@ final class ScheduleDraft {
       other.minute == minute &&
       other.isOnTheClock == isOnTheClock &&
       other.expression == expression &&
-      other.timeZone == timeZone;
+      other.timeZone == timeZone &&
+      other.trigger == trigger;
 
   @override
   int get hashCode => Object.hash(
@@ -292,6 +316,7 @@ final class ScheduleDraft {
     isOnTheClock,
     expression,
     timeZone,
+    trigger,
   );
 
   ScheduleDraft copyWith({
@@ -309,6 +334,7 @@ final class ScheduleDraft {
     bool? isOnTheClock,
     String? expression,
     String? timeZone,
+    TriggerDraft? trigger,
   }) => ScheduleDraft(
     kind: kind ?? this.kind,
     date: date ?? this.date,
@@ -326,6 +352,7 @@ final class ScheduleDraft {
     isOnTheClock: isOnTheClock ?? this.isOnTheClock,
     expression: expression ?? this.expression,
     timeZone: timeZone ?? this.timeZone,
+    trigger: trigger ?? this.trigger,
   );
 }
 

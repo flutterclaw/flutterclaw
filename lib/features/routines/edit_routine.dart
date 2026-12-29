@@ -10,6 +10,7 @@ import '../../app/parts/attempt.dart';
 import '../../app/services/app_services.dart';
 import '../../app/start_chat.dart';
 import '../../app/state/live_watch.dart';
+import '../../local/this_phone.dart' show PlaceAccess;
 import '../../words/words.dart';
 import 'clock_place.dart';
 import 'edit_more.dart';
@@ -155,16 +156,23 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
     final words = context.words;
     final navigator = AppNavigator.of(context);
     final book = machine!.routines!;
-    final phoneAgents = ref.read(thisPhoneProvider).agents;
+    final phone = ref.read(thisPhoneProvider);
+    final places = phone.triggers.places;
     Routine? saved;
     final done = await act(
       () async {
         final original = form.original;
+        if (form.schedule
+            case ScheduleDraft(kind: RepeatKind.event, :final trigger)
+            when trigger.kind.isPlace && machine.kind == MachineKind.phone) {
+          // The page of the routine says what is missing after a refusal.
+          if (places.access.value != PlaceAccess.granted) await places.ask();
+        }
         final routine = saved = original == null
             ? await book.create(form.draft)
             : await book.save(original, form.draft);
         if (machine.kind == MachineKind.phone) {
-          await allowOnly(phoneAgents, routine.id, form.may);
+          await allowOnly(phone.agents, routine.id, form.may);
         }
       },
       say: (trouble) => saved == null

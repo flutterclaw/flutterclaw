@@ -123,7 +123,7 @@ final class RoutineForm {
 
   /// Whether the routine runs again and again, so that it can have an end.
   bool get canEnd => switch (timing) {
-    RunEvery() || RunByCron() => true,
+    RunEvery() || RunByCron() || RunOnEvent() => true,
     RunOnce() || RunByHand() || RunOtherwise() => false,
   };
 
@@ -181,8 +181,10 @@ final class RoutineForm {
   /// and a permission to the agent.
   RoutineForm of(String machineId, String agentId) {
     final isSameMachine = machineId == this.machineId;
+    // Other machines know nothing but times.
+    final waits = schedule?.kind == RepeatKind.event && !isSameMachine;
     return RoutineForm(
-      schedule: schedule,
+      schedule: waits ? schedule!.copyWith(kind: RepeatKind.daily) : schedule,
       original: original,
       asOpened: asOpened,
       machineId: machineId,

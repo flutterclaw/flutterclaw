@@ -9234,6 +9234,273 @@
     "description": "Label. The name of a device, a person or an agent stands next to it or below"
   },
   "routinesEndsNumber": "After a number of runs…",
+  "routinesKindEvent": "When something happens",
+  "@routinesKindEvent": {
+    "description": "A way to say when a routine runs, in a menu with “Every day” and “Once”"
+  },
+  "routinesWaitsFor": "Waits for",
+  "@routinesWaitsFor": {
+    "description": "Label and header. The thing a routine waits for stands next to it, such as “A web page changes”"
+  },
+  "routinesKindPage": "A web page changes",
+  "@routinesKindPage": {
+    "description": "Something a routine can wait for"
+  },
+  "routinesKindFile": "A file changes",
+  "@routinesKindFile": {
+    "description": "Something a routine can wait for. The file is one of the agent"
+  },
+  "routinesKindMessage": "A message comes",
+  "@routinesKindMessage": {
+    "description": "Something a routine can wait for, in Telegram or another messenger"
+  },
+  "routinesKindArrive": "You arrive somewhere",
+  "@routinesKindArrive": {
+    "description": "Something a routine can wait for"
+  },
+  "routinesKindLeave": "You leave a place",
+  "@routinesKindLeave": {
+    "description": "Something a routine can wait for"
+  },
+  "routinesKindWebhook": "A program calls",
+  "@routinesKindWebhook": {
+    "description": "Something a routine can wait for: a program sends something over the network"
+  },
+  "routinesPage": "Page",
+  "@routinesPage": {
+    "description": "Label of the address of a web page"
+  },
+  "routinesPageMissing": "Type the address of a page, such as example.com/news.",
+  "routinesFile": "File",
+  "@routinesFile": {
+    "description": "Label of the path of a file in the workspace of the agent"
+  },
+  "routinesFileMissing": "Type which file of the agent, such as notes/shopping.md.",
+  "routinesOnlyWith": "Only with",
+  "@routinesOnlyWith": {
+    "description": "Label of a text that has to be in what is new. The text stands next to it"
+  },
+  "routinesOnlyWithHint": "Any text",
+  "@routinesOnlyWithHint": {
+    "description": "Shown in the empty field “Only with”: everything counts"
+  },
+  "routinesLooks": "Looks",
+  "@routinesLooks": {
+    "description": "Label. How often the phone looks at a page or a file stands next to it, such as “Every hour”"
+  },
+  "routinesMessenger": "Messenger",
+  "@routinesMessenger": {
+    "description": "Label. “Any” or the name of one, such as Telegram, stands next to it"
+  },
+  "routinesAnyMessenger": "Any",
+  "@routinesAnyMessenger": {
+    "description": "Any messenger"
+  },
+  "routinesOnlyChat": "Only this chat",
+  "@routinesOnlyChat": {
+    "description": "Label. The number of a chat in a messenger stands next to it"
+  },
+  "routinesAnyChat": "Any chat",
+  "@routinesAnyChat": {
+    "description": "Button for a screen reader: messages of all chats count again"
+  },
+  "routinesPlaceName": "Name of the place",
+  "@routinesPlaceName": {
+    "description": "Label of a field"
+  },
+  "routinesPlaceNameHint": "Home",
+  "@routinesPlaceNameHint": {
+    "description": "Example for the name of a place, in an empty field"
+  },
+  "routinesWhere": "Latitude, longitude",
+  "@routinesWhere": {
+    "description": "Label of a field with two numbers, as map apps copy them"
+  },
+  "routinesWhereMissing": "Copy the two numbers from a map app, or use where the phone is now.",
+  "routinesWhereNow": "Use where the phone is now",
+  "@routinesWhereNow": {
+    "description": "Button"
+  },
+  "routinesWhereNotAllowed": "FlutterClaw may not see where the phone is. Allow the location in the settings of the phone.",
+  "routinesWhereUnknown": "The phone doesn’t know where it is. Try again near a window or outside.",
+  "routinesWithin": "Within",
+  "@routinesWithin": {
+    "description": "Label. A distance around a place stands next to it, such as “200 m”"
+  },
+  "routinesMeters": "{count} m",
+  "@routinesMeters": {
+    "description": "A distance in meters",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesKilometers": "{count} km",
+  "@routinesKilometers": {
+    "description": "A distance in kilometers",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesCostLooks": "The phone looks by itself and asks the agent only when something new is there. Each look uses a little battery and data. While the app is closed, looks can come later.",
+  "routinesCostMessage": "Messages from people who may write to your agents count. The agent is asked each time one fits, so be precise in a busy chat.",
+  "routinesCostPlace": "The phone itself notices the place, so this uses little battery, but it can take some minutes. It works only if FlutterClaw may always use the exact location. The phone asks when you save.",
+  "routinesCostCharger": "This uses no battery. While the app is closed, it is noticed when FlutterClaw runs again.",
+  "routinesCostWebhook": "You find the address and the key on the page of the routine after you save it. This uses no battery, but others reach the phone only while it is available.",
+  "routinesOnChange": "When {what} changes",
+  "@routinesOnChange": {
+    "description": "When a routine runs. {what} is a web site or a file, such as example.com",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesOnText": "When “{text}” appears in {what}",
+  "@routinesOnText": {
+    "description": "When a routine runs. {what} is a web site or a file, such as example.com",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesOnMessage": "When a message comes",
+  "@routinesOnMessage": {
+    "description": "When a routine runs"
+  },
+  "routinesOnMessageWith": "When a message with “{text}” comes",
+  "@routinesOnMessageWith": {
+    "description": "When a routine runs",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesOnMessageIn": "When a message comes in {messenger}",
+  "@routinesOnMessageIn": {
+    "description": "When a routine runs. {messenger} is a name such as Telegram",
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesOnMessageInWith": "When a message with “{text}” comes in {messenger}",
+  "@routinesOnMessageInWith": {
+    "description": "When a routine runs. {messenger} is a name such as Telegram",
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesOnArrive": "When you arrive: {place}",
+  "@routinesOnArrive": {
+    "description": "When a routine runs. {place} is a name the user gave, such as “Home”",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesOnArriveSomewhere": "When you arrive at a place",
+  "@routinesOnArriveSomewhere": {
+    "description": "When a routine runs"
+  },
+  "routinesOnLeave": "When you leave: {place}",
+  "@routinesOnLeave": {
+    "description": "When a routine runs. {place} is a name the user gave, such as “Home”",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesOnLeaveSomewhere": "When you leave a place",
+  "@routinesOnLeaveSomewhere": {
+    "description": "When a routine runs"
+  },
+  "routinesOnCharger": "When the phone starts charging",
+  "@routinesOnCharger": {
+    "description": "When a routine runs"
+  },
+  "routinesOnWebhook": "When a program calls it",
+  "@routinesOnWebhook": {
+    "description": "When a routine runs: a program sends something to its address"
+  },
+  "routinesWatches": "Waiting for it to happen",
+  "@routinesWatches": {
+    "description": "State of a routine that waits for something"
+  },
+  "routinesNoticesNothing": "Can’t notice it right now",
+  "@routinesNoticesNothing": {
+    "description": "State of a routine that waits for something. Its page says why"
+  },
+  "routinesLookedAt": "Last look",
+  "@routinesLookedAt": {
+    "description": "Label. A time stands next to it"
+  },
+  "routinesHappenedAt": "Last happened",
+  "@routinesHappenedAt": {
+    "description": "Label. A time stands next to it"
+  },
+  "routinesPlaceDenied": "FlutterClaw may not always use the exact location, so it can’t notice this place.",
+  "routinesPlaceAllow": "Allow",
+  "@routinesPlaceAllow": {
+    "description": "Button: lets the app use the location"
+  },
+  "routinesHookHeader": "For the program",
+  "@routinesHookHeader": {
+    "description": "Header above the address and the key that a program needs"
+  },
+  "routinesHookSwitch": "Let programs reach your agents",
+  "@routinesHookSwitch": {
+    "description": "Switch"
+  },
+  "routinesHookAddress": "Address",
+  "@routinesHookAddress": {
+    "description": "Label of a web address"
+  },
+  "routinesHookOpen": "Choose who can reach this phone",
+  "@routinesHookOpen": {
+    "description": "Row that opens a page"
+  },
+  "routinesHookClosed": "Programs can’t reach this phone yet. Turn this on, and let devices in your network connect.",
+  "routinesHookHow": "The program sends a POST to this address, with the key in the header “Authorization”. What it sends is shown to the agent as text from outside.",
+  "routinesKeyMake": "Make a key",
+  "@routinesKeyMake": {
+    "description": "Button"
+  },
+  "routinesKeyNew": "New key",
+  "@routinesKeyNew": {
+    "description": "Button and title"
+  },
+  "routinesKeyAsk": "Make a new key?",
+  "routinesKeyWhy": "The key from before stops working. Give the new one to the program.",
+  "routinesKeyLine": "Line for the program",
+  "@routinesKeyLine": {
+    "description": "Label of a header line that contains the key"
+  },
+  "routinesExampleLook": "Look around every 30 minutes",
+  "@routinesExampleLook": {
+    "description": "Name of an example"
+  },
+  "routinesExampleLookPrompt": "Read HEARTBEAT.md in the workspace and do what it says, as far as it is time for it. If there is nothing to do or nothing I should know, reply with [SILENT].",
+  "@routinesExampleLookPrompt": {
+    "description": "Instruction for an agent. Keep “HEARTBEAT.md” and “[SILENT]”"
+  },
+  "routinesExampleLookCost": "Looking around every 30 minutes asks the AI provider 48 times a day or more, also when there is nothing to do. A routine that waits for something asks only when it happens.",
   "searchHint": "Chats, agents, settings",
   "@searchHint": {
     "description": "In the empty search field: what can be found"
@@ -11063,11 +11330,51 @@
       }
     }
   },
+  "welcomeNoteRoutinesNoTask": "The old version only noted that something happened. Say what the agent should do then.",
+  "@welcomeNoteRoutinesNoTask": {
+    "description": "Why one or several routines are paused"
+  },
+  "welcomeNoteRoutinesNeverRan": "They waited for something that the old version never noticed.",
+  "@welcomeNoteRoutinesNeverRan": {
+    "description": "Why one or several routines are paused"
+  },
   "welcomeNoteHeartbeat": "The heartbeat is a routine now",
   "@welcomeNoteHeartbeat": {
     "description": "The old version had a function called Heartbeat, with which the agent did something every now and then"
   },
   "welcomeNoteHeartbeatAbout": "It is paused until you turn it on.",
+  "welcomeNoteHeartbeatOn": "It goes on as before. You find it under “Routines”, where you can change how often it looks.",
+  "@welcomeNoteHeartbeatOn": {
+    "description": "Quotes the name of the page with the routines"
+  },
+  "welcomeNotePlace": "{routine} needs to know where you are",
+  "@welcomeNotePlace": {
+    "description": "Title of a note. The routine called {routine} waits until the user arrives at a place",
+    "placeholders": {
+      "routine": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeNotePlaceAbout": "Open the routine and allow the location, also while the app is closed.",
+  "welcomeNoteLeftOut": "“{name}” is not among your routines",
+  "@welcomeNoteLeftOut": {
+    "description": "Title of a note. {name} is something the old version did by itself when something happened",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeNoteLeftOutAbout": "{reason, select, address{Its page has no address that this version may open.} outside{Its file is not one of the agent’s.} other{This version can’t do it the same way. You can make a routine for it.}}",
+  "@welcomeNoteLeftOutAbout": {
+    "description": "Below welcomeNoteLeftOut",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "welcomeNoteDays": "{routine} runs only on its days now",
   "@welcomeNoteDays": {
     "description": "Title of a note. The old version ran this routine every day, although its schedule says on which days. The routine is called {routine}",

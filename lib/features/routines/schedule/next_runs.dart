@@ -61,7 +61,7 @@ List<NextRun> nextRuns(
     case RunByCron(:final expression):
       final cron = CronExpression.tryParse(expression);
       return cron == null ? const [] : _byCron(cron, after, zone, count);
-    case RunByHand() || RunOtherwise():
+    case RunByHand() || RunOnEvent() || RunOtherwise():
       return const [];
   }
 }
