@@ -10,7 +10,7 @@ What to enter in the Play Console and in App Store Connect. It has to stay true:
 | Name (both) | 30 | FlutterClaw: AI agents |
 | Subtitle (App Store) | 30 | They live on your phone |
 | Short description (Play) | 80 | AI agents that live on your phone, use its tools and ask before they act. |
-| Keywords (App Store) | 100 | assistant,chat,automation,routines,telegram,hermes,openclaw,ollama,gpt,claude,gemini,self-hosted |
+| Keywords (App Store) | 100 | whatsapp,telegram,assistant,chat,automation,routines,hermes,openclaw,ollama,gpt,claude,gemini |
 
 Description, for both stores:
 
@@ -35,6 +35,9 @@ Connect your Hermes Agent and OpenClaw servers and see their chats beside those 
 MESSENGERS
 Talk to your agents from WhatsApp, Telegram, Signal, Discord or Slack. Somebody new has to be let in by you.
 
+YOUR PHONE AS A SERVER
+An old phone on a charger is enough. One page shows since when it runs, what stopped it last and whether the messengers are connected, and tests it.
+
 PRIVATE
 No account with us, no server of ours, no ads and no analytics. Your chats stay on the phone and go to the AI provider you choose. You can lock the app.
 
@@ -46,15 +49,17 @@ What’s new in 2.0.0 (Play takes 500 characters):
 ```text
 FlutterClaw is new from the ground up. Your agents, chats, accounts and routines move in by themselves.
 
-• A new design, made for iPhone and for Android
-• All your Hermes and OpenClaw servers in one app
+• WhatsApp, Telegram, Signal, Discord and Slack, also while the app is closed
+• A page that shows how your phone does as a server
 • Cards that say exactly what an agent is about to do
-• Memory and skills you can read and change
-• Signal, voice, widgets, Siri and shortcuts
+• All your Hermes and OpenClaw servers in one app
+• Live calls, widgets and shortcuts
+• Routines that wait for a page, a message or a place
 • Backups, a lock for the app, and no analytics
 ```
 
-Leave out Signal, Siri or Android where a store does not want the name of the other platform. The description of the App Store must not
+For Google Play leave out the place, which the edition `play` cannot wait for. For the App Store leave out “also while the app is
+closed”, which iOS does not allow. The description of the App Store must not
 name Android.
 
 - **Category:** Productivity.

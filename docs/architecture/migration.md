@@ -126,8 +126,11 @@ stays as it is; version 1 never sent one.
 
 ## What is not brought over
 
-Whoever had something of this is told after the update, by name where there is one
-(`leftover_import.dart`). What only the edition lacks, Linux and the control of other apps in the
+What a user made or set up and will miss is told after the update, by name where there is one
+(`leftover_import.dart`): rules, watchers and places without a successor, the action center, plugins,
+browser sign-ins, the sign-in for ClawHub, the web address for tasks, old Signal chats and the search
+service. Whoever had a messenger on an iPhone or iPad reads there that it is answered only while the app
+is open. The rest is only listed here. What only the edition lacks, Linux and the control of other apps in the
 one from Google Play and on iOS, the app says there itself.
 
 - OAuth connections and e-mail accounts of version 1: they could not be created in
@@ -152,7 +155,8 @@ one from Google Play and on iOS, the app says there itself.
 - Small things agents could do: react to messages in a messenger as they like (version 2 only
   marks the ones it takes on) or change sent ones, start other
   apps of Android with any action and extras, open several tabs in the browser, and pretend
-  to be another browser.
+  to be another browser. In a page they could also run scripts, read cookies, hover, go forward, ask for
+  the desktop version and wait for a text.
 - The sign-in for ClawHub. Version 2 only uses what is public there.
 - Provider cookies and browser profiles.
 - Everything the iOS virtual machine contained. It was removed with version 2; see the

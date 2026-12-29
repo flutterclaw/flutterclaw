@@ -97,8 +97,8 @@ the activity attaches to it later. The daemon is never started twice.
 
 When the isolate of the agent ends by itself, everything that waits for it gets an error,
 its leases end, and it is started again once. If it ends again within ten minutes, or
-could not start, the service on Android ends, a notification says so, and the next look
-at the app tries again.
+could not start, the service on Android stays and says that the agents are paused, and the
+app tries again after 1, 5 and 15 minutes and then every hour. See [energy.md](energy.md).
 
 *Delete everything* leaves a mark next to the data first. From then on there is no way
 back: the start that follows deletes what the agents and the app know, whoever ended the
@@ -113,7 +113,9 @@ app in between, and removes the mark last.
    delivery are stored in one transaction.
 3. **Never repeat an effect.** Whatever may have had an effect when the process
    died is reported as unknown, and a person decides.
-4. **No idle work.** Nothing polls. There is one alarm for the next thing to do.
+4. **No idle work.** No timer runs while nothing is due. One alarm waits for the next thing
+   to do, and while an Android phone is a server a second one looks at the connections
+   every 10 to 30 minutes.
 5. **Refuse honestly.** What a phone cannot do is answered with the error the
    protocol defines for it, never with an invented success.
 6. **Nothing leaves the phone unasked.** No analytics, no telemetry, no server of

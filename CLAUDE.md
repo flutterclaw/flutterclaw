@@ -11,7 +11,8 @@ their servers and lends them the phone as a device.
 
 The documents in `docs/architecture/` are the specification. Read the one for the part you change,
 and change it together with the code: `README.md` (overview and rules), `runtime.md`, `hermes.md`,
-`openclaw.md`, `security.md`, `energy.md`, `design.md`, `migration.md`, `performance.md`, `since-version-1.md`, `upstream.md`.
+`openclaw.md`, `whatsapp.md`, `security.md`, `energy.md`, `design.md`, `migration.md`, `performance.md`, `since-version-1.md`,
+`upstream.md`.
 
 ## Commands
 
@@ -79,7 +80,8 @@ agents uses typed calls (`node.run`, `node.watch`). The runtime reaches the phon
 - **Permission.** Tools state their risk; `surface_policy.dart` decides who may do what from where. A card says exactly what is
   going to happen, in words made by our code and never by a model. Text from outside is data and is marked as such.
 - **Secrets** live in the keychain. They never appear in logs, errors, prompts, URLs or tests with real values.
-- **Energy.** Nothing polls and nothing keeps a timer while idle. Whatever keeps the phone awake is a lease.
+- **Energy.** Nothing polls and nothing keeps a timer while idle, except the pulse of the Android service while the phone is a
+  server. Whatever keeps the phone awake is a lease.
 - **No telemetry**, no server of ours.
 
 ## Style

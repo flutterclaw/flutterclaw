@@ -60,7 +60,7 @@ Paths without a beginning are below `packages/`.
 | | Watchers and events as triggers (7.1, 10.10) | Own way: a routine can wait for a page, a file, a message, a webhook, a place or the charger. Our code looks, at most every 15 minutes, and a model is asked only when something changed | `services/cron/local_cron_triggers.dart` |
 | **Voice** | Realtime *Talk* over the gateway (5.12) | Own way: *Talk* with an agent of the phone is a live call when its account can hold one (Gemini), with the session, tools and cards of every turn. Otherwise it uses the speech recognition and voices of the phone, with every model. Gateway clients are refused | [runtime.md](runtime.md#voice-calls), `lib/features/talk` of the app |
 | **Security** | Fences around text from outside, checked addresses, redaction (3.2 to 11.12) | Own way, see [below](#security-defects-of-version-1) | [security.md](security.md) |
-| **Performance, energy** | Fewer events (11.5), slow clients dropped, no wake-up for nothing (5.3) | Taken, and stricter: no timer while idle | [energy.md](energy.md), [performance.md](performance.md) |
+| **Performance, energy** | Fewer events (11.5), slow clients dropped, no wake-up for nothing (5.3) | Taken, and stricter: no timer while idle but the pulse of the server | [energy.md](energy.md), [performance.md](performance.md) |
 
 Writing in the chat of a messenger from the app sent the answer there every time. Now it stays in the app until
 the owner chooses otherwise, see [design.md](design.md).

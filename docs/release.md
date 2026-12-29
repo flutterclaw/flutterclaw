@@ -126,7 +126,8 @@ files `debug-signed`.
 Both have the id `ai.flutterclaw.flutterclaw` and need Android 8 or later.
 
 - `play` follows the rules of Google Play.
-- `full` adds the Linux sandbox, operating other apps, reading notifications of other apps and access to photos.
+- `full` adds the Linux sandbox, operating other apps, reading notifications of other apps, access to photos, watching places while the
+  app is closed, and asking directly for the exception from battery optimization.
 
 A phone can change from one to the other only if both carry the same signature. With Play App Signing, that means
 giving Google your own app signing key. The Play Console shows the certificate it uses under **App signing**: compare it with the one
@@ -190,6 +191,8 @@ and age are in [store-listing.md](store-listing.md).
 - **App Store:** upload the `.ipa` with [Transporter](https://apps.apple.com/app/transporter/id1450874784). After some minutes it is
   in App Store Connect under **TestFlight**. Install it from there over version 1, then choose the build in the version you submit,
   with a phased release.
+  China asks for a permit of its own for services with an AI, and the app offers providers that have none there. Unless you have one, leave
+  out mainland China under **Pricing and Availability**.
 
 The icons are drawn by `python3 scripts/make-icons.py` from `assets/logo.png`: a light, a dark and a tinted one for iOS, two layers
 for Android. On a Mac with Xcode 26 or later you can go one step further and make a layered icon in Icon Composer from the same

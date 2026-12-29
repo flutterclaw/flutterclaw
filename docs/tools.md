@@ -10,7 +10,8 @@ spends money asks you.
 
 - **Allow** once, **Allow for this chat**, or **Always allow**. What you allowed for good is listed on the page of
   the agent under **When it asks**, where you can take it back.
-- A purchase always asks, and there is no **Always** for it. The same holds for installing a skill.
+- A purchase always asks, and there is no **Always** for it. The same holds for installing a skill. From a messenger an agent
+  cannot buy on a web page at all: do that in the app.
 - After an agent has read text from strangers, such as a web page or a message, actions that reach the outside ask
   again, even if you allowed them before.
 - After that, it also asks before it opens a web address that it has put together itself. A page could have told it to
@@ -26,8 +27,8 @@ ask) or **Never**. With **Never**, a text on the internet could mislead your age
 A picture your agent makes costs a few cents and does not ask. It can make eight for one message at most. If you do not
 want that, choose **Never** for **Making pictures** under **Settings**, **Models and accounts**.
 
-[Routines](routines.md#what-a-routine-may-do) have nobody to ask and may do less. Other people in a group can use
-almost nothing: web search, reading web pages and questions. Another agent that writes to yours can read what is not
+[Routines](routines.md#what-a-routine-may-do) have nobody to ask and may do less. In a group an agent can use
+almost nothing, also when you write there: web search, reading web pages and questions. Another agent that writes to yours can read what is not
 private, needs your yes to write, and can do nothing else.
 
 ## Take tools away

@@ -23,6 +23,7 @@ your screen lock, and leaves out pictures and recordings.
   config.json                 settings, never keys
   state.db                    chats, routines, deliveries and usage
   gateway.db                  who got in, and the access keys
+  whatsapp/                   the link to WhatsApp, which no backup holds
   media/                      pictures and files of messages, each stored once
   agents/<id>/                one folder for each agent
     agent.json                name, color, model and limits
@@ -46,6 +47,7 @@ move to a new phone, so sign in there again.
 
 - **Settings**, **Storage and backup**, **Back up** makes one file with chats, agents, settings and files. Without
   a password it holds no keys. With one, everything is encrypted, and nobody can open it without the password.
+  The link to WhatsApp stays out of it in any case: a second phone with the same keys would break both. Link again there.
 - **Settings**, **Privacy**, **Delete everything** removes all of it from this phone.
 
 ## Settings

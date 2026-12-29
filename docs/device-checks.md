@@ -167,8 +167,8 @@ Repeat 28 and 29 with the oldest iPhone there is.
 50. Let an agent run `pkill -9 -f flutterclaw` in Linux. It may end other commands, and the app goes on.
 51. Install the app anew and set it up with an agent and an account. When no page covers the app any more it asks whether the
     agents may stay on. *Continue* shows the question of the system in the edition `full`, and the page about the battery of the
-    app in the edition `play`. Repeat it with *Not now*: it does not ask again after the next start, and *Battery use* on *This
-    phone* still leads to the same question.
+    app in the edition `play`. Repeat it with *Not now*: it does not ask again after the next start, and *Battery use* on
+    *Server* still leads to the same question.
 52. Turn the phone off for an hour, then on, and unlock it. A notice says from when to when the agents were off, because the phone
     was off, and *Server* says it too. Restart it right after that: there is no other notice.
 53. Take the key of the Telegram bot back in Telegram while the app is not on the screen. A notice says that Telegram doesn’t work,
