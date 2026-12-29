@@ -40,6 +40,7 @@ void main() {
                 hearing: phone.hearing,
                 voice: phone.voice,
                 line: phone.line,
+                playing: phone.playing,
                 speechFile: phone.speechFile,
                 sandbox: phone.sandbox,
                 screen: phone.screen,
