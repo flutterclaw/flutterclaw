@@ -61,11 +61,11 @@ internal class Posted(private val context: Context, private val main: Handler) :
     override fun access(): PostedAccess {
         if (!isIncluded) return PostedAccess.UNSUPPORTED
         val allowed = Settings.Secure.getString(context.contentResolver, ALLOWED_LISTENERS).orEmpty()
-        return when {
-            allowed.split(':').any { ComponentName.unflattenFromString(it) == component } -> PostedAccess.ON
-            RestrictedSettings.areLocked(context) -> PostedAccess.RESTRICTED
-            else -> PostedAccess.OFF
+        if (allowed.split(':').any { ComponentName.unflattenFromString(it) == component }) {
+            RestrictedSettings.rememberOpened(context)
+            return PostedAccess.ON
         }
+        return if (RestrictedSettings.areLocked(context)) PostedAccess.RESTRICTED else PostedAccess.OFF
     }
 
     override fun openAccessSettings() {
