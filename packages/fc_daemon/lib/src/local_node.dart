@@ -10,6 +10,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
 import 'package:meta/meta.dart';
 
+import 'whatsapp_opener.dart';
+
 /// Where a node keeps its data and what it calls itself.
 @immutable
 final class NodeOptions {
@@ -42,19 +44,16 @@ final class LocalNode {
   /// Opens the data in [NodeOptions.home] and starts to work.
   ///
   /// [configure] is merged into the configuration before the gateway opens its
-  /// ports. [llm], [clock] and [channelKinds] are for tests.
+  /// ports. [whatsApp] makes the client of WhatsApp, without which the phone
+  /// does not offer it. [llm], [clock] and [channelKinds] are for tests.
   static Future<LocalNode> start(
     NodeOptions options, {
     required HostServices host,
     JsonMap configure = const {},
     LlmBackendFactory? llm,
     Clock clock = const SystemClock(),
-    List<ChannelKind> channelKinds = const [
-      TelegramChannel(),
-      SignalChannel(),
-      DiscordChannel(),
-      SlackChannel(),
-    ],
+    WhatsAppFactory? whatsApp = linkedWhatsApp,
+    List<ChannelKind>? channelKinds,
   }) async {
     final client = IOClient(
       HttpClient()
@@ -100,7 +99,23 @@ final class LocalNode {
       );
       channels = LocalChannelHub(
         runtime,
-        kinds: channelKinds,
+        kinds:
+            channelKinds ??
+            [
+              if (whatsApp != null)
+                WhatsAppChannel(
+                  whatsAppOpener(
+                    whatsApp,
+                    home: options.home,
+                    host: host,
+                    clock: clock,
+                  ),
+                ),
+              const TelegramChannel(),
+              const SignalChannel(),
+              const DiscordChannel(),
+              const SlackChannel(),
+            ],
         http: services,
         clock: clock,
       );

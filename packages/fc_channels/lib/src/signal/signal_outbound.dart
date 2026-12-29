@@ -10,6 +10,7 @@ import '../shared/markdown.dart';
 import '../shared/rich_text.dart';
 import '../shared/send_trouble.dart';
 import '../shared/split.dart';
+import '../shared/written_out.dart';
 import 'signal_api.dart';
 import 'signal_memory.dart';
 import 'signal_styles.dart';

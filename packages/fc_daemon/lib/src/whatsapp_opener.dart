@@ -1,0 +1,115 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:fc_channels/fc_channels.dart';
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+import 'package:fc_whatsapp/fc_whatsapp.dart';
+import 'package:logging/logging.dart';
+import 'package:meta/meta.dart';
+
+final Logger _log = Logger('fc.daemon.whatsapp');
+
+/// What a client of WhatsApp needs from the phone.
+@immutable
+final class WhatsAppPlace {
+  const WhatsAppPlace({
+    required this.database,
+    required this.key,
+    required this.clock,
+    required this.stayAwake,
+  });
+
+  /// The path of `whatsapp.db`, which nobody else opens.
+  final String database;
+
+  /// 32 bytes from the keychain, for what is encrypted in it.
+  final Uint8List key;
+  final Clock clock;
+
+  /// Keeps the phone awake while messages are being decrypted.
+  final WaStayAwake stayAwake;
+}
+
+/// Makes the client of one linked account.
+typedef WhatsAppFactory = Future<WhatsAppClient> Function(WhatsAppPlace place);
+
+/// The client that every node uses, or null while there is none: the phone then
+/// does not offer WhatsApp.
+const WhatsAppFactory? linkedWhatsApp = null;
+
+/// Opens WhatsApp with what [host] keeps for it, under [home].
+WhatsAppOpener whatsAppOpener(
+  WhatsAppFactory create, {
+  required String home,
+  required HostServices host,
+  required Clock clock,
+}) =>
+    () async => create(
+      WhatsAppPlace(
+        database: '$home/whatsapp.db',
+        key: await _storeKey(host.secrets),
+        clock: clock,
+        stayAwake: (atMost) => _stayAwake(host.leases, atMost),
+      ),
+    );
+
+const _keyName = 'channel_whatsapp_store_key';
+
+/// The key of the database. A new one is made when there is none: without the
+/// old one nobody can read what is stored, and the phone has to be linked again.
+Future<Uint8List> _storeKey(SecretStore secrets) async {
+  try {
+    if (await secrets.read(_keyName) case final stored?) {
+      final key = _decoded(stored);
+      if (key != null) return key;
+      _log.warning('The key of the database is damaged');
+    }
+    final random = Random.secure();
+    final key = Uint8List.fromList([
+      for (var i = 0; i < 32; i++) random.nextInt(256),
+    ]);
+    await secrets.write(_keyName, base64.encode(key));
+    return key;
+  } on Exception catch (error) {
+    _log.warning('The keychain is closed: ${error.runtimeType}');
+    throw const ChannelProblem.needsOwner(
+      'Unlock the phone so that WhatsApp can sign in.',
+      fault: ChannelFault.phoneLocked,
+    );
+  }
+}
+
+Uint8List? _decoded(String stored) {
+  try {
+    final key = base64.decode(stored);
+    return key.length == 32 ? key : null;
+  } on FormatException {
+    return null;
+  }
+}
+
+/// Without a lease everything works as well, only slower while the screen is
+/// off.
+Future<void Function()> _stayAwake(WorkLeases leases, Duration atMost) async {
+  final WorkLease lease;
+  try {
+    lease = await leases.acquire(WorkKind.transfer);
+  } on Exception catch (error) {
+    _log.info('No lease for WhatsApp: ${error.runtimeType}');
+    return () {};
+  }
+  var isOver = false;
+  late final Timer limit;
+  void release() {
+    if (isOver) return;
+    isOver = true;
+    limit.cancel();
+    lease.release().ignore();
+  }
+
+  limit = Timer(atMost, release);
+  return release;
+}

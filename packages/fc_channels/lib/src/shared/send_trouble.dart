@@ -18,6 +18,14 @@ enum SendTrouble {
   permissionMissing,
   notOnSignal,
   safetyNumberChanged,
+  notOnWhatsApp,
+
+  /// WhatsApp lets a new number write only to people who wrote to it.
+  mustWriteFirst,
+
+  /// The number of the owner is linked, and the agent writes to nobody else.
+  onlyToOwner,
+  uploadFailed,
 
   /// The service says why itself, in English.
   refused,
@@ -50,6 +58,18 @@ enum SendTrouble {
       'The safety number of the recipient has changed. Trust it in '
       'signal-cli.',
     ),
+    notOnWhatsApp => say(
+      'The recipient does not use WhatsApp, or the group does not exist any '
+      'more.',
+    ),
+    mustWriteFirst => say(
+      'WhatsApp does not let this number write to somebody new. The other '
+      'person has to write first.',
+    ),
+    onlyToOwner => say(
+      'With your own number, the agent writes only to you on WhatsApp.',
+    ),
+    uploadFailed => say('A file could not be uploaded.'),
     refused when details.isEmpty => say('The messenger refused the message.'),
     refused => say('The messenger refused the message. Details: {details}', {
       'details': details,

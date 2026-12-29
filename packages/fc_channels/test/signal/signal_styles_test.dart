@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:fc_channels/src/shared/markdown.dart';
 import 'package:fc_channels/src/shared/rich_text.dart';
 import 'package:fc_channels/src/shared/split.dart';
+import 'package:fc_channels/src/shared/written_out.dart';
 import 'package:fc_channels/src/signal/signal_styles.dart';
 import 'package:test/test.dart';
 

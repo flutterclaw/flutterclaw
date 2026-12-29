@@ -9,3 +9,4 @@ library;
 export 'src/isolate/node_isolate.dart' show NodeIsolate;
 export 'src/isolate/remote.dart' show Remote, RemoteGone, RemoteServer;
 export 'src/local_node.dart' show LocalNode, NodeOptions, following;
+export 'src/whatsapp_opener.dart' show WhatsAppFactory, WhatsAppPlace;
