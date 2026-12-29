@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_mail/fc_mail.dart';
 
@@ -31,14 +33,19 @@ Future<LookResult> lookForMail(
   Kernel kernel,
   MailCame trigger,
   JsonMap? marks,
-  CancelToken cancel,
-) async {
+  CancelToken cancel, {
+  Duration longest = const Duration(minutes: 3),
+}) async {
   final account = mailAccountFor(kernel, trigger.account);
   if (account == null) {
     return NotSeen(kernel.say('This email account is not there any more.'));
   }
+  // A server that says a little now and then would hold the phone awake, and the
+  // routine would never look again.
+  final limited = cancel.child();
+  final limit = Timer(longest, limited.cancel);
   try {
-    return await kernel.mail.read(account, cancel, (session) async {
+    return await kernel.mail.read(account, limited, (session) async {
       final inbox = (await session.folders())
           .where((folder) => folder.role == FolderRole.inbox)
           .firstOrNull;
@@ -90,6 +97,14 @@ Future<LookResult> lookForMail(
     });
   } on MailFailure catch (failure) {
     return NotSeen(_reasonOf(failure, account, kernel.say));
+  } on CancelledException {
+    if (cancel.isCancelled) rethrow;
+    return NotSeen(
+      _reasonOf(MailFailure(MailProblem.noAnswer), account, kernel.say),
+    );
+  } finally {
+    limit.cancel();
+    limited.dispose();
   }
 }
 

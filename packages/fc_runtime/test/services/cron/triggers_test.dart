@@ -2,10 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_mail/testing.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/src/services/cron/cron_chain.dart';
+import 'package:fc_runtime/src/services/cron/cron_look.dart';
+import 'package:fc_runtime/src/services/cron/mail_look.dart';
 import 'package:test/test.dart';
 
 import '../support/fixture.dart';
@@ -573,6 +576,21 @@ void main() {
       await look(job);
       expect(f.prompts.submitted.single.context, contains('The contract'));
       expect(f.prompts.submitted.single.context, isNot(contains('News')));
+    });
+
+    test('is not waited for without end', () async {
+      await connect();
+      server.neverEndsAt = 'LIST';
+      final cancel = CancelToken();
+      final result = await lookForMail(
+        f.kernel,
+        const MailCame(),
+        null,
+        cancel,
+        longest: const Duration(milliseconds: 50),
+      );
+      expect(result, isA<NotSeen>());
+      expect(cancel.isCancelled, isFalse);
     });
 
     test('does not count again when the folder is numbered anew', () async {

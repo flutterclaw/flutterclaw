@@ -31,6 +31,13 @@ final class FakeImap {
           : utf8.decode(pieces.first).substring(tag.length + 1);
       _mail.commands.add(shown);
       if (_mail.hangsUpAt != null && shown.startsWith(_mail.hangsUpAt!)) return;
+      if (_mail.neverEndsAt case final slow? when shown.startsWith(slow)) {
+        while (_peer.isOpen) {
+          _peer.say('* OK Still working');
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+        }
+        return;
+      }
       if (verb == 'STARTTLS') {
         _peer.say('$tag OK Begin');
         await _peer.encrypt();
