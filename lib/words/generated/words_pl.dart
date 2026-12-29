@@ -491,12 +491,22 @@ class WordsPl extends Words {
   String get accountsOrKey => 'Albo użyj klucza';
 
   @override
+  String get accountsRegionLabel => 'Region';
+
+  @override
+  String get accountsRegionWrong => 'A region looks like eu-central-1';
+
+  @override
   String get accountsKeyLabel => 'Klucz API';
 
   @override
   String accountsKeyStays(String company) {
     return 'Pozostaje w bezpiecznym magazynie tego telefonu i jest wysyłany tylko do dostawcy $company.';
   }
+
+  @override
+  String get accountsRegionText =>
+      'Choose the region where your AWS account has the models.';
 
   @override
   String get accountsKeyAws =>

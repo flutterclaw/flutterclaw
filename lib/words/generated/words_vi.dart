@@ -482,12 +482,22 @@ class WordsVi extends Words {
   String get accountsOrKey => 'Hoặc dùng khóa';
 
   @override
+  String get accountsRegionLabel => 'Region';
+
+  @override
+  String get accountsRegionWrong => 'A region looks like eu-central-1';
+
+  @override
   String get accountsKeyLabel => 'Khóa API';
 
   @override
   String accountsKeyStays(String company) {
     return 'Khóa nằm trong bộ lưu trữ an toàn của điện thoại này và chỉ được gửi đến $company.';
   }
+
+  @override
+  String get accountsRegionText =>
+      'Choose the region where your AWS account has the models.';
 
   @override
   String get accountsKeyAws =>

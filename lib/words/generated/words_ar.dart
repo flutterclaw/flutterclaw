@@ -477,12 +477,22 @@ class WordsAr extends Words {
   String get accountsOrKey => 'أو استخدم مفتاحًا';
 
   @override
+  String get accountsRegionLabel => 'Region';
+
+  @override
+  String get accountsRegionWrong => 'A region looks like eu-central-1';
+
+  @override
   String get accountsKeyLabel => 'مفتاح API';
 
   @override
   String accountsKeyStays(String company) {
     return 'يبقى في التخزين الآمن لهذا الهاتف ولا يُرسل إلا إلى $company.';
   }
+
+  @override
+  String get accountsRegionText =>
+      'Choose the region where your AWS account has the models.';
 
   @override
   String get accountsKeyAws =>

@@ -486,12 +486,22 @@ class WordsCs extends Words {
   String get accountsOrKey => 'Nebo použijte klíč';
 
   @override
+  String get accountsRegionLabel => 'Region';
+
+  @override
+  String get accountsRegionWrong => 'A region looks like eu-central-1';
+
+  @override
   String get accountsKeyLabel => 'Klíč API';
 
   @override
   String accountsKeyStays(String company) {
     return 'Zůstává v zabezpečeném úložišti tohoto telefonu a posílá se jen poskytovateli $company.';
   }
+
+  @override
+  String get accountsRegionText =>
+      'Choose the region where your AWS account has the models.';
 
   @override
   String get accountsKeyAws =>

@@ -397,6 +397,14 @@
   },
   "accountsSignInText": "Opens your browser. There is no key to copy.",
   "accountsOrKey": "Or use a key",
+  "accountsRegionLabel": "Region",
+  "@accountsRegionLabel": {
+    "description": "Label of the field for the region of Amazon Web Services, such as eu-central-1"
+  },
+  "accountsRegionWrong": "A region looks like eu-central-1",
+  "@accountsRegionWrong": {
+    "description": "Under the field of the AWS region when the text is not one. Keep eu-central-1"
+  },
   "accountsKeyLabel": "API key",
   "accountsKeyStays": "It stays in this phone’s secure storage and is sent only to {company}.",
   "@accountsKeyStays": {
@@ -406,6 +414,10 @@
         "type": "String"
       }
     }
+  },
+  "accountsRegionText": "Choose the region where your AWS account has the models.",
+  "@accountsRegionText": {
+    "description": "Above the key, about the field of the AWS region"
   },
   "accountsKeyAws": "A Bedrock API key, or an access key ID and secret written as ID:secret.",
   "accountsCompanySays": "{company} says: “{message}”",

@@ -487,12 +487,22 @@ class WordsId extends Words {
   String get accountsOrKey => 'Atau pakai kunci';
 
   @override
+  String get accountsRegionLabel => 'Region';
+
+  @override
+  String get accountsRegionWrong => 'A region looks like eu-central-1';
+
+  @override
   String get accountsKeyLabel => 'Kunci API';
 
   @override
   String accountsKeyStays(String company) {
     return 'Disimpan di penyimpanan aman ponsel ini dan hanya dikirim ke $company.';
   }
+
+  @override
+  String get accountsRegionText =>
+      'Choose the region where your AWS account has the models.';
 
   @override
   String get accountsKeyAws =>

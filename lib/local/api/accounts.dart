@@ -27,10 +27,14 @@ abstract interface class Accounts {
   /// The [key] takes the place of every other one, so that one that leaked is
   /// out of use. As a [reserve] it joins them instead, and is used while they
   /// are refused, at their limit or out of credit.
+  ///
+  /// [region] is the region of AWS for Amazon Bedrock, such as `eu-central-1`.
+  /// Null keeps the one the account has.
   Future<ProviderView> connect(
     String providerId, {
     String? key,
     bool reserve = false,
+    String? region,
   });
 
   /// Deletes one of `ProviderView.keys`, but not the last one an account needs:

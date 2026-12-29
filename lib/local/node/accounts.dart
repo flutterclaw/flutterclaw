@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fc_core/fc_core.dart' show Mutex;
 import 'package:fc_daemon/fc_daemon.dart';
+import 'package:fc_llm/fc_llm.dart' show bedrockEndpoint;
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:logging/logging.dart';
 
@@ -102,16 +103,24 @@ final class NodeAccounts implements Accounts {
     String providerId, {
     String? key,
     bool reserve = false,
+    String? region,
   }) => _link.change(
-    _keyed(providerId, key, reserve ? KeyPlace.reserve : KeyPlace.only),
+    _keyed(providerId, key, reserve ? KeyPlace.reserve : KeyPlace.only, region),
   );
 
   static Future<ProviderView> Function(LocalNode node) _keyed(
     String providerId,
     String? key,
     KeyPlace place,
+    String? region,
   ) =>
-      (node) => connectWithKey(node.runtime, providerId, key, place);
+      (node) => connectWithKey(
+        node.runtime,
+        providerId,
+        key,
+        place,
+        address: region == null ? null : bedrockEndpoint(region),
+      );
 
   @override
   Future<ProviderView> removeKey(String providerId, String keyId) =>

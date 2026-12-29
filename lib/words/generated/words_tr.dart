@@ -488,12 +488,22 @@ class WordsTr extends Words {
   String get accountsOrKey => 'Veya bir anahtar kullanın';
 
   @override
+  String get accountsRegionLabel => 'Region';
+
+  @override
+  String get accountsRegionWrong => 'A region looks like eu-central-1';
+
+  @override
   String get accountsKeyLabel => 'API anahtarı';
 
   @override
   String accountsKeyStays(String company) {
     return 'Bu telefonun güvenli depolamasında kalır ve yalnızca şuraya gönderilir: $company.';
   }
+
+  @override
+  String get accountsRegionText =>
+      'Choose the region where your AWS account has the models.';
 
   @override
   String get accountsKeyAws =>

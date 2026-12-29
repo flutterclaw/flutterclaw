@@ -460,12 +460,22 @@ class WordsZh extends Words {
   String get accountsOrKey => '或使用密钥';
 
   @override
+  String get accountsRegionLabel => 'Region';
+
+  @override
+  String get accountsRegionWrong => 'A region looks like eu-central-1';
+
+  @override
   String get accountsKeyLabel => 'API 密钥';
 
   @override
   String accountsKeyStays(String company) {
     return '它保存在本机的安全存储中，且只发送给 $company。';
   }
+
+  @override
+  String get accountsRegionText =>
+      'Choose the region where your AWS account has the models.';
 
   @override
   String get accountsKeyAws =>

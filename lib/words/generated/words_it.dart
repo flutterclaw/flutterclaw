@@ -486,12 +486,22 @@ class WordsIt extends Words {
   String get accountsOrKey => 'Oppure usa una chiave';
 
   @override
+  String get accountsRegionLabel => 'Region';
+
+  @override
+  String get accountsRegionWrong => 'A region looks like eu-central-1';
+
+  @override
   String get accountsKeyLabel => 'Chiave API';
 
   @override
   String accountsKeyStays(String company) {
     return 'Resta nell’archivio sicuro di questo telefono e viene inviata solo a $company.';
   }
+
+  @override
+  String get accountsRegionText =>
+      'Choose the region where your AWS account has the models.';
 
   @override
   String get accountsKeyAws =>

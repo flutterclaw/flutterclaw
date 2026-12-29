@@ -440,7 +440,7 @@ advice to give what must be on time to an agent on a machine that is always on.
 | `model.default` | none | `provider/model` for agents without their own |
 | `model.fallbacks` | `[]` | Tried in order; empty means never switch |
 | `auxiliary.model` | none | Titles, summaries and reviews; none uses the agent's model |
-| `providers.<id>` | | `base_url`, `name`, `wire`, `context_window`, `region`, `enabled` |
+| `providers.<id>` | | `base_url`, `name`, `wire`, `context_window`, `region`, `enabled`. The `region` of Bedrock decides the address when there is no `base_url`; an AWS address decides the region a request is signed for |
 | `agent.default` | `default` | Default agent. Ids are permanent; the first agent is called `default` |
 | `agent.max_turns` | 60 | Model calls per turn |
 | `agent.unattended_max_turns` | 30 | The same for jobs and subagents |

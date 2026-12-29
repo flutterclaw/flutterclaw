@@ -764,8 +764,12 @@ final class FakeAccounts implements Accounts {
     String providerId, {
     String? key,
     bool reserve = false,
+    String? region,
   }) async {
-    await _calls.check('connect $providerId${reserve ? ' in reserve' : ''}');
+    await _calls.check(
+      'connect $providerId${reserve ? ' in reserve' : ''}'
+      '${region == null ? '' : ' in $region'}',
+    );
     final old = _of(providerId);
     if (key == null) return _withKeys(old, old.keys);
     final added = keyNamed(

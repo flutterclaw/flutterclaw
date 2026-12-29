@@ -473,12 +473,22 @@ class WordsTh extends Words {
   String get accountsOrKey => 'หรือใช้คีย์';
 
   @override
+  String get accountsRegionLabel => 'Region';
+
+  @override
+  String get accountsRegionWrong => 'A region looks like eu-central-1';
+
+  @override
   String get accountsKeyLabel => 'คีย์ API';
 
   @override
   String accountsKeyStays(String company) {
     return 'คีย์จะอยู่ในที่เก็บข้อมูลที่ปลอดภัยของโทรศัพท์เครื่องนี้ และส่งให้ $company เท่านั้น';
   }
+
+  @override
+  String get accountsRegionText =>
+      'Choose the region where your AWS account has the models.';
 
   @override
   String get accountsKeyAws =>

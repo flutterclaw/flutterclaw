@@ -486,12 +486,22 @@ class WordsNl extends Words {
   String get accountsOrKey => 'Of gebruik een sleutel';
 
   @override
+  String get accountsRegionLabel => 'Region';
+
+  @override
+  String get accountsRegionWrong => 'A region looks like eu-central-1';
+
+  @override
   String get accountsKeyLabel => 'API-sleutel';
 
   @override
   String accountsKeyStays(String company) {
     return 'De sleutel blijft in de beveiligde opslag van deze telefoon en wordt alleen naar $company gestuurd.';
   }
+
+  @override
+  String get accountsRegionText =>
+      'Choose the region where your AWS account has the models.';
 
   @override
   String get accountsKeyAws =>

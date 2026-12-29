@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_llm/fc_llm.dart' show bedrockRegionOf;
 import 'package:flutter/widgets.dart';
 
 import '../../app/parts/attempt.dart';
@@ -39,6 +40,7 @@ class CompanyPage extends ConsumerStatefulWidget {
 
 class _CompanyPageState extends ConsumerState<CompanyPage> with Acting {
   final _key = TextEditingController();
+  final _region = TextEditingController();
   final _signIn = BrowserSignIn();
 
   /// Why the company did not take [_refused].
@@ -51,12 +53,14 @@ class _CompanyPageState extends ConsumerState<CompanyPage> with Acting {
   void initState() {
     super.initState();
     _key.addListener(_onTyped);
+    _region.addListener(_onTyped);
     _signIn.addListener(_onSignIn);
   }
 
   @override
   void dispose() {
     _key.dispose();
+    _region.dispose();
     _signIn.dispose();
     super.dispose();
   }
@@ -85,14 +89,24 @@ class _CompanyPageState extends ConsumerState<CompanyPage> with Acting {
       .where((view) => view.id == widget.providerId)
       .firstOrNull;
 
+  /// Not for an address of the user's own, which the choice would replace.
+  bool _asksRegion(ProviderView company) =>
+      companyOf(company.id).isAws && bedrockRegionOf(company.baseUrl) != null;
+
   Future<void> _connect() async {
     final text = _key.text.trim();
     final company = _company;
     if (isBusy() || company == null || !mayBeKey(company, text)) return;
+    final asks = _asksRegion(company);
+    if (asks && !isGoodRegion(_region)) return;
     setState(() => _trouble = null);
     await act(() async {
       try {
-        await _accounts.connect(widget.providerId, key: text);
+        await _accounts.connect(
+          widget.providerId,
+          key: text,
+          region: asks ? typedRegion(_region) : null,
+        );
       } on Trouble catch (trouble) {
         // Said below the field, where it can be put right.
         if (!mounted) return;
@@ -164,7 +178,9 @@ class _CompanyPageState extends ConsumerState<CompanyPage> with Acting {
                 size: FcButtonSize.large,
                 expand: true,
                 busy: isBusy(),
-                onPressed: mayBeKey(company, _key.text)
+                onPressed:
+                    mayBeKey(company, _key.text) &&
+                        (!_asksRegion(company) || isGoodRegion(_region))
                     ? () => unawaited(_connect())
                     : null,
               ),
@@ -225,6 +241,7 @@ class _CompanyPageState extends ConsumerState<CompanyPage> with Acting {
                 ),
                 refusal: refusal?.isAboutKey ?? false ? refusal : null,
                 onSubmitted: () => unawaited(_connect()),
+                region: _asksRegion(company) ? _region : null,
               ),
             ),
           const SliverToBoxAdapter(child: SizedBox(height: FcSpace.x6)),

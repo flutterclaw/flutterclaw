@@ -482,12 +482,22 @@ class WordsHi extends Words {
   String get accountsOrKey => 'या कुंजी इस्तेमाल करें';
 
   @override
+  String get accountsRegionLabel => 'Region';
+
+  @override
+  String get accountsRegionWrong => 'A region looks like eu-central-1';
+
+  @override
   String get accountsKeyLabel => 'API कुंजी';
 
   @override
   String accountsKeyStays(String company) {
     return 'यह इस फ़ोन के सुरक्षित स्टोरेज में रहती है और सिर्फ़ $company को भेजी जाती है।';
   }
+
+  @override
+  String get accountsRegionText =>
+      'Choose the region where your AWS account has the models.';
 
   @override
   String get accountsKeyAws =>

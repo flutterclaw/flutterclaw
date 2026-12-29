@@ -940,6 +940,18 @@ abstract class Words {
   /// **'Or use a key'**
   String get accountsOrKey;
 
+  /// Label of the field for the region of Amazon Web Services, such as eu-central-1
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get accountsRegionLabel;
+
+  /// Under the field of the AWS region when the text is not one. Keep eu-central-1
+  ///
+  /// In en, this message translates to:
+  /// **'A region looks like eu-central-1'**
+  String get accountsRegionWrong;
+
   /// No description provided for @accountsKeyLabel.
   ///
   /// In en, this message translates to:
@@ -951,6 +963,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'It stays in this phone’s secure storage and is sent only to {company}.'**
   String accountsKeyStays(String company);
+
+  /// Above the key, about the field of the AWS region
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the region where your AWS account has the models.'**
+  String get accountsRegionText;
 
   /// No description provided for @accountsKeyAws.
   ///

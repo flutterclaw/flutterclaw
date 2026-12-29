@@ -465,12 +465,22 @@ class WordsKo extends Words {
   String get accountsOrKey => '또는 키 사용';
 
   @override
+  String get accountsRegionLabel => 'Region';
+
+  @override
+  String get accountsRegionWrong => 'A region looks like eu-central-1';
+
+  @override
   String get accountsKeyLabel => 'API 키';
 
   @override
   String accountsKeyStays(String company) {
     return '이 휴대폰의 보안 저장소에 보관되며 $company에만 전송돼요.';
   }
+
+  @override
+  String get accountsRegionText =>
+      'Choose the region where your AWS account has the models.';
 
   @override
   String get accountsKeyAws => 'Bedrock API 키, 또는 ID:secret 형식의 액세스 키 ID와 시크릿.';

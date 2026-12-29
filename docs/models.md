@@ -16,6 +16,9 @@ Open **Settings**, **Models and accounts**, **Connect an account**.
 **Get a key from …** opens the right page of the company. The key you paste stays in the secure storage of the phone
 and is sent only to that company.
 
+For Amazon Bedrock, **Region** says where the models of your AWS account are, such as `eu-central-1`. Left empty it
+stays as it is, and a new account uses `us-east-1`. To change it, enter the key again with the new region.
+
 Where a company also has a model that costs nothing, as OpenRouter does, the page that says that you are connected
 offers **Use a free model**. It allows fewer messages a day, and whoever runs it may use what you write.
 

@@ -465,12 +465,22 @@ class WordsJa extends Words {
   String get accountsOrKey => 'またはキーを使う';
 
   @override
+  String get accountsRegionLabel => 'Region';
+
+  @override
+  String get accountsRegionWrong => 'A region looks like eu-central-1';
+
+  @override
   String get accountsKeyLabel => 'APIキー';
 
   @override
   String accountsKeyStays(String company) {
     return 'キーはこのスマートフォンの安全な保管領域に保存され、$companyにのみ送信されます。';
   }
+
+  @override
+  String get accountsRegionText =>
+      'Choose the region where your AWS account has the models.';
 
   @override
   String get accountsKeyAws =>
