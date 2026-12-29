@@ -121,6 +121,14 @@ The files are in `build/release/`.
 Without `android/key.properties` the script stops. `--debug-signing` builds anyway, for tests only, and marks the
 files `debug-signed`.
 
+To try a release beside the app that is installed, without touching its data:
+
+```bash
+ORG_GRADLE_PROJECT_allowDebugSigning=true ORG_GRADLE_PROJECT_beside=true flutter build apk --release --target-platform android-arm64
+```
+
+It is called "FlutterClaw Test" and has an id of its own. Link WhatsApp in only one of the two: both would answer.
+
 ### The app for Android
 
 Google Play and GitHub get the same app, with the id `ai.flutterclaw.flutterclaw`. It needs Android 8 or later.

@@ -15,6 +15,10 @@ val key = Properties().apply { if (keyFile.exists()) keyFile.inputStream().use(:
 // -PallowDebugSigning=true or ORG_GRADLE_PROJECT_allowDebugSigning=true
 val allowsDebugSigning = providers.gradleProperty("allowDebugSigning").orNull == "true"
 
+// For a release that is only tried out: it has another id and another name, so it is installed beside
+// the app of the user and does not touch its data. -Pbeside=true or ORG_GRADLE_PROJECT_beside=true
+val standsBeside = providers.gradleProperty("beside").orNull == "true"
+
 android {
     namespace = "ai.flutterclaw.flutterclaw"
     compileSdk = 37
@@ -61,8 +65,11 @@ android {
         release {
             signingConfig = signingConfigs.findByName("release")
                 ?: signingConfigs.getByName("debug").takeIf { allowsDebugSigning }
+            if (standsBeside) applicationIdSuffix = ".beside"
         }
     }
+
+    if (standsBeside) sourceSets.getByName("release").res.srcDir("src/beside/res")
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
