@@ -5,6 +5,7 @@ import '../../phone/screen_control.dart';
 import '../web/page_judge.dart' show asRead, isAboutMoney, namesSum;
 import 'screen_change.dart';
 import 'screen_picture.dart';
+import 'screen_shade.dart';
 
 /// Which button is asked about before it is pressed.
 enum ScreenDealKind {
@@ -48,21 +49,33 @@ final class ScreenDeal {
         if (!it.isSecret) it,
     ];
     final app = view.appOf(element);
-    final person = page.where(_isPerson).map((it) => it.name).nonNulls;
+    // It shows messages of many people, and nothing at its top says of whom.
+    final isShade = app.id == screenShade.id;
+    final person = isShade
+        ? null
+        : page.where(_isPerson).map((it) => it.name).nonNulls.firstOrNull;
+    // WhatsApp marks the name of every chat, so without one this is a page where
+    // people are chosen, which looks the same for all of them.
+    final isForAnybody =
+        isShade || person == null && app.id.startsWith('com.whatsapp');
     return ScreenDeal._(
       kind: kind,
       appId: app.id,
       app: app.name,
       button: element.name ?? element.resource ?? '',
-      person: person.firstOrNull,
+      person: person,
       heading: [
         for (final it in page)
-          if (it.top < view.height ~/ 6 && !it.isEditable) ?it.name,
+          if (!isShade && it.top < view.height ~/ 6 && !it.isEditable) ?it.name,
       ].take(3).toList(),
-      place: _isLetter(page) ? '' : _placeOf(view, page),
+      place: isForAnybody || _isLetter(page) ? '' : _placeOf(view, page),
       text: kind == ScreenDealKind.send ? _written(page) : null,
       sums: kind == ScreenDealKind.pay ? _sums(page) : const [],
-      words: kind == ScreenDealKind.confirm ? _wordsOf(view, page) : const [],
+      words: kind == ScreenDealKind.confirm
+          ? _wordsOf(view, page)
+          : kind == ScreenDealKind.send && isForAnybody
+          ? _near(page, element)
+          : const [],
       isOn: element.isChecked ?? switchIn(element, view)?.isChecked,
     );
   }
@@ -91,7 +104,8 @@ final class ScreenDeal {
   /// What the page says about money.
   final List<String> sums;
 
-  /// The texts of the page, for the user to see what they say yes to.
+  /// The texts of the page, for the user to see what they say yes to. When
+  /// something is sent from a page that is for anybody, those near the button.
   final List<String> words;
 
   /// For a switch: whether it is on before it is pressed.
@@ -161,6 +175,15 @@ final class ScreenDeal {
       if (!it.isUsable && it.top >= view.height ~/ 6 || view.isDialog)
         if (!it.isEditable) ?it.name,
   }.take(8).toList();
+
+  /// What stands beside [element] and right above it, the nearest last.
+  static List<String> _near(List<ScreenElement> page, ScreenElement element) {
+    final names = {
+      for (final it in page)
+        if (!it.isEditable && !it.isButton && it.top < element.y) ?it.name,
+    }.toList();
+    return names.skip(names.length > 4 ? names.length - 4 : 0).toList();
+  }
 
   static bool _hasSum(String words) =>
       isAboutMoney(words) && RegExp(r'\d').hasMatch(words);

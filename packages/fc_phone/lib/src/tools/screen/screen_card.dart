@@ -122,11 +122,14 @@ ToolActionSummary dealCard(
     for (final it in deal.heading) quoted(it, max: 80),
   ]);
   final button = say('Button: {name}', {'name': quoted(deal.button, max: 80)});
+  final words = [
+    for (final words in [...deal.sums, ...deal.words])
+      say('On the page: {words}', {'words': quoted(words, max: 120)}),
+  ];
   final onPage = [
     if (heading.isNotEmpty)
       say('At the top of the page: {words}', {'words': heading}),
-    for (final words in [...deal.sums, ...deal.words])
-      say('On the page: {words}', {'words': quoted(words, max: 120)}),
+    ...words,
   ];
   switch (deal.kind) {
     case ScreenDealKind.send:
@@ -150,6 +153,7 @@ ToolActionSummary dealCard(
                 ? say('The page does not say to whom.')
                 : say('At the top of the page: {words}', {'words': heading}),
           button,
+          ...words,
         ],
         body: deal.text,
         // Only where the app itself marks the name as that of the chat.

@@ -173,7 +173,8 @@ name that nobody sees do not hide it. A button that only says yes, such as "Conf
 that pays when the page names a sum. "Always" for sending is kept for this person in this app, and
 only where the app itself marks the name as that of the chat. With `people` in `open_app` the agent
 asks for the app and the people on one card. A letter, which has a field for whom it is for, is
-asked about each time. Paying is asked every time, and no rule, answer or mode replaces that: a
+asked about each time. So is everything sent from the notifications, and from a page of WhatsApp on
+which people are chosen: the card shows what stands near the button. Paying is asked every time, and no rule, answer or mode replaces that: a
 button about money is not pressed with `send` either.
 
 **Routines and subagents.** A routine uses only the apps, and writes only to the people, that the user
