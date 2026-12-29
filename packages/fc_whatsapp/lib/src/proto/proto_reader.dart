@@ -41,6 +41,9 @@ final class ProtoReader {
   int _field = 0;
   int _type = -1;
 
+  /// The whole message that this reads. It shares its memory with what it lies in.
+  Uint8List get source => _bytes;
+
   /// The number of the present field.
   int get field => _field;
 
@@ -181,5 +184,13 @@ final class ProtoReader {
       if (byte < 0x80) return (value, start + i + 1);
     }
     throw const FormatException('Protobuf: number too long');
+  }
+}
+
+extension CappedList<T> on List<T> {
+  /// Adds [value] unless there are [most] already. A repeated field from outside
+  /// must not fill the memory with small objects.
+  void addCapped(T value, int most) {
+    if (length < most) add(value);
   }
 }

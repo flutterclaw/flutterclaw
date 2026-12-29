@@ -58,12 +58,20 @@ final class ProtoWriter {
     }
   }
 
-  /// Numbers of a repeated field, one by one: a packed field is only written by
-  /// messages that say so.
+  /// The numbers of a repeated field, one by one.
   void integers(int field, Iterable<int> values) {
     for (final value in values) {
       integer(field, value);
     }
+  }
+
+  /// The numbers of a repeated field all together, for the fields whose
+  /// definition says that they are packed.
+  void packed(int field, Iterable<int> values) {
+    if (values.isEmpty) return;
+    final numbers = ProtoWriter();
+    values.forEach(numbers._varint);
+    bytes(field, numbers.toBytes());
   }
 
   /// A field that `ProtoReader.raw` gave, or several in a row.

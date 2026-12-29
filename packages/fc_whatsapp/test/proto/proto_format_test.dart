@@ -90,6 +90,13 @@ void main() {
   });
 
   test('reads repeated numbers alone and packed', () {
+    final packed =
+        (ProtoWriter()
+              ..packed(1, [])
+              ..packed(4, [3, 270, 86942]))
+            .toBytes();
+    expect(packed, [0x22, 0x06, 0x03, 0x8e, 0x02, 0x9e, 0xa7, 0x05]);
+    expect(_first(packed).integers(), [3, 270, 86942]);
     expect(_first([0x08, 0x05]).integers(), [5]);
     expect(_first([0x0a, 0x03, 0x05, 0xac, 0x02]).integers(), [5, 300]);
     expect(
