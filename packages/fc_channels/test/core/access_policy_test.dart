@@ -1,6 +1,7 @@
 import 'package:fc_channels/src/adapter/channel_adapter.dart';
 import 'package:fc_channels/src/adapter/channel_event.dart';
 import 'package:fc_channels/src/core/access_policy.dart';
+import 'package:fc_channels/src/core/called_by_name.dart';
 import 'package:fc_channels/src/core/channel_rules.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:test/test.dart';
@@ -14,6 +15,7 @@ MessageReceived _message({
   bool isBot = false,
   Set<String> aliases = const {},
   Duration age = Duration.zero,
+  String text = 'hi',
 }) => MessageReceived(
   id: '1',
   chat: ChatRef(
@@ -22,7 +24,7 @@ MessageReceived _message({
   ),
   sender: SenderRef(id: from, aliases: aliases, isBot: isBot),
   at: _now.subtract(age),
-  text: 'hi',
+  text: text,
   isForUs: isForUs,
 );
 
@@ -230,6 +232,53 @@ void main() {
       'owners': ['me'],
       'groups': {'g': rules},
     };
+
+    test('the name of the agent addresses it where it was added', () {
+      Access decide(String text, JsonMap settings, {String from = 'ana'}) =>
+          decideAccess(
+            _message(group: 'g', from: from, isForUs: false, text: text),
+            ChannelRules.of({'enabled': true, ...settings}),
+            ownId: 'bot',
+            now: _now,
+            agentName: 'Molty',
+          );
+      final added = group({'enabled': true});
+      expect(decide('Molty, when is dinner?', added), Access.run);
+      expect(decide('When is dinner?', added), Access.contextOnly);
+      expect(decide('Molty, when is dinner?', const {}), Access.drop);
+      expect(decide('Molty?', group({'enabled': false})), Access.drop);
+      final closed = group({
+        'enabled': true,
+        'allow_from': ['ben'],
+      });
+      expect(decide('Molty?', closed), Access.drop);
+      expect(decide('Molty?', closed, from: 'me'), Access.run);
+    });
+
+    test('a name counts as a word of its own, in any script', () {
+      for (final (text, name) in [
+        ('molty, are you there', 'Molty'),
+        ('And what do you say, @Molty?', 'Molty'),
+        ('MOLTY!', 'Molty 🦞'),
+        ('ask  casa   bot for it', 'Casa Bot'),
+        ('Molty’ye sor', 'Molty'),
+        ('Ёжик, привет', 'ёжик'),
+        ('小龙你好', '小龙'),
+        ('몰티야 안녕', '몰티'),
+      ]) {
+        expect(callsByName(text, name), isTrue, reason: '$name: $text');
+      }
+      for (final (text, name) in [
+        ('that is anatomy', 'Ana'),
+        ('Moltys are cute', 'Molty'),
+        ('a b c', 'A'),
+        ('anything', '🦞'),
+        ('casa', 'Casa Bot'),
+        ('molty_2 joined', 'Molty'),
+      ]) {
+        expect(callsByName(text, name), isFalse, reason: '$name: $text');
+      }
+    });
 
     test('one that is not listed asks the owner only when addressed', () {
       expect(_decide(_message(group: 'g'), {}), Access.askOwner);

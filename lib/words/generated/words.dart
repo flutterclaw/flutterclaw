@@ -6103,7 +6103,7 @@ abstract class Words {
   /// No description provided for @channelsOnlyMentioned.
   ///
   /// In en, this message translates to:
-  /// **'Answers when somebody mentions it'**
+  /// **'Answers when somebody mentions it or says its name'**
   String get channelsOnlyMentioned;
 
   /// Switch: whether the chat shows what the agent is doing. it is the agent
@@ -6517,7 +6517,7 @@ abstract class Words {
   /// Below channelsGroupMention. it: the agent
   ///
   /// In en, this message translates to:
-  /// **'Otherwise it answers every message.'**
+  /// **'With a mention, a reply or its name. Otherwise it answers every message.'**
   String get channelsGroupMentionText;
 
   /// Below the name of the agent that answers in the group

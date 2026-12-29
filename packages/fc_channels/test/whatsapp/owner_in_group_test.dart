@@ -123,6 +123,23 @@ void main() {
     },
   );
 
+  test('nobody can mention the agent, so its name is enough', () async {
+    await add({});
+    final name = phone.runtime.agents.defaultAgent.name;
+    await client.receive('Dinner at eight', from: anaNumber, group: _family);
+    phone.model.says('At eight.');
+    await client.receive(
+      'Hey $name, when is dinner?',
+      from: anaNumber,
+      group: _family,
+    );
+    await phone.until(() => textsTo(familyId).contains('At eight.'));
+    phone.model.says('Still at eight.');
+    await client.ownerWrites('And now, $name?', to: _family);
+    await phone.until(() => textsTo(familyId).contains('Still at eight.'));
+    expect(phone.model.requests, hasLength(2));
+  });
+
   test('in a group that was not added the owner writes for people', () async {
     await client.ownerWrites('/help', to: _family);
     phone.model.says('Here I am.');

@@ -3875,7 +3875,7 @@
   "@channelsGroupsOther": {
     "description": "Below the list of groups in which the agent answers. any other group: one that is not on the list"
   },
-  "channelsOnlyMentioned": "Answers when somebody mentions it",
+  "channelsOnlyMentioned": "Answers when somebody mentions it or says its name",
   "channelsProgress": "Show what it is doing",
   "@channelsProgress": {
     "description": "Switch: whether the chat shows what the agent is doing. it is the agent"
@@ -4121,7 +4121,7 @@
   "@channelsGroupMention": {
     "description": "Switch: the agent answers in the group only when somebody mentions it or replies to it"
   },
-  "channelsGroupMentionText": "Otherwise it answers every message.",
+  "channelsGroupMentionText": "With a mention, a reply or its name. Otherwise it answers every message.",
   "@channelsGroupMentionText": {
     "description": "Below channelsGroupMention. it: the agent"
   },

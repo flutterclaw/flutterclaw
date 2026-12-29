@@ -3699,7 +3699,8 @@ class WordsEn extends Words {
       'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
-  String get channelsOnlyMentioned => 'Answers when somebody mentions it';
+  String get channelsOnlyMentioned =>
+      'Answers when somebody mentions it or says its name';
 
   @override
   String get channelsProgress => 'Show what it is doing';
@@ -3959,7 +3960,8 @@ class WordsEn extends Words {
   String get channelsGroupMention => 'Only when mentioned';
 
   @override
-  String get channelsGroupMentionText => 'Otherwise it answers every message.';
+  String get channelsGroupMentionText =>
+      'With a mention, a reply or its name. Otherwise it answers every message.';
 
   @override
   String get channelsGroupSameAgent =>

@@ -39,7 +39,7 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   `POST /v1/tasks` takes tasks as before, at the same port and with the same key.
 - **Rules for messengers.** The same for WhatsApp, Telegram, Signal, Discord and Slack: somebody new has to be let in by you,
   unless you choose that everybody gets an answer. A stranger can then only chat and have things looked up on the web.
-  In a group people who are let in get an answer when they mention the agent, and what you write there yourself has all the tools of your
+  In a group people who are let in get an answer when they mention the agent or say its name, and what you write there yourself has all the tools of your
   direct chat. A voice note is answered aloud as well, a message gets an 👀
   when the agent has taken it on, several short messages get one answer, and what an agent writes on the way stays in the chat.
   An agent can react to a message with an emoji, and correct and delete what it sent.

@@ -123,8 +123,8 @@ anything, and their messages start no routine. What you write in the personality
 them too, so keep private things out of there.
 
 After 60 messages from one person within an hour, which is more than a person writes, the agent is silent in that chat for
-6 hours, and a notification tells you. Otherwise two agents could answer each other for ever. This holds for people you have
-added as well, and never for you.
+6 hours, and a notification tells you. In a group it is 120 messages from one person, and only that person gets no answer.
+Otherwise two agents could answer each other for ever. This holds for people you have added as well, and never for you.
 
 **Who answers** chooses the agent. Whoever may write can give it tasks, so accept only people you trust with it.
 
@@ -149,9 +149,10 @@ group. Everybody in the group reads its answers, so ask for private things in yo
 
 Add the bot to a group and mention it. You and the people who may write to your agent get an answer. When somebody else
 mentions it, you are asked: in **Inbox**, choose **Let the group write**, or use **Add a group** on the page
-of the messenger. Everybody in the group may then write, and the agent answers when somebody mentions it. With your own
-WhatsApp number only **Add a group** counts, because a mention of you is usually meant for you. You ask your agent there with a
-reply to one of its messages, or with any message once you turn **Only when mentioned** off for this group.
+of the messenger. Everybody in the group may then write, and the agent answers when somebody mentions it, replies to it or says its
+name: "Molty, when is dinner?" With your own WhatsApp number only **Add a group** counts, because a mention of you is usually
+meant for you. Nobody can mention your agent there, so you and the others call it by its name. It answers every message once
+you turn **Only when mentioned** off for this group.
 
 Tap the group on the page of the messenger to change that: turn it off and on, let it answer every message, choose
 another agent for this group, or let only some people write.

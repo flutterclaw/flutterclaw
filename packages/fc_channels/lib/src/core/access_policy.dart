@@ -1,5 +1,6 @@
 import '../adapter/channel_adapter.dart';
 import '../adapter/channel_event.dart';
+import 'called_by_name.dart';
 import 'channel_rules.dart';
 
 /// What may happen with something that arrived.
@@ -51,11 +52,13 @@ const Duration oldestGroupMessage = Duration(hours: 1);
 /// there.
 ///
 /// [ownId] is the account of the bot, which on some channels hears itself.
+/// [agentName] is what people call the agent that answers in this chat.
 Access decideAccess(
   ChannelEvent event,
   ChannelRules rules, {
   required String? ownId,
   required DateTime now,
+  String? agentName,
 }) {
   final ChannelEvent(:chat, :sender) = event;
   if (!rules.isEnabled || sender.isBot || sender.id == ownId) {
@@ -65,7 +68,7 @@ Access decideAccess(
   final limit = isGroup ? oldestGroupMessage : oldestDirectMessage;
   if (now.difference(event.at) > limit) return Access.drop;
   return isGroup
-      ? _inGroup(event, rules, rules.groups[chat.id])
+      ? _inGroup(event, rules, rules.groups[chat.id], agentName)
       : _inDirectChat(event, rules);
 }
 
@@ -76,7 +79,12 @@ Access _inDirectChat(ChannelEvent event, ChannelRules rules) =>
       Standing.asked || Standing.ignored => Access.drop,
     };
 
-Access _inGroup(ChannelEvent event, ChannelRules rules, GroupRules? group) {
+Access _inGroup(
+  ChannelEvent event,
+  ChannelRules rules,
+  GroupRules? group,
+  String? agentName,
+) {
   final isForUs = event is! MessageReceived || event.isForUs;
   if (group == null) {
     if (rules.isOwnersAccount || !isForUs) return Access.drop;
@@ -88,5 +96,8 @@ Access _inGroup(ChannelEvent event, ChannelRules rules, GroupRules? group) {
   if (!rules.isOwner(event.sender) && !group.mayWrite(event.sender)) {
     return Access.drop;
   }
-  return isForUs || !group.needsMention ? Access.run : Access.contextOnly;
+  if (isForUs || !group.needsMention) return Access.run;
+  return agentName != null && callsByName(event.text, agentName)
+      ? Access.run
+      : Access.contextOnly;
 }

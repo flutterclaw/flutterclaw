@@ -321,7 +321,8 @@ own kind that no answer to an agent is mixed up with. Nothing they write
 reaches the model until the owner accepts them. In a group that is not in the
 settings only the people who may write are answered, and only when they address the bot;
 if somebody else does, the owner is asked about the group. A group that is turned on is
-read, and by default answered only when the bot is addressed. What an agent can do for others in a group is the
+read, and by default answered only when the bot is addressed: with a mention, a reply, a command or, in a group that was
+added, the name of the agent (`callsByName`), because with the owner's own number a mention means the owner. What an agent can do for others in a group is the
 same little in both cases. The check is in one place, used by every channel, and an unknown
 setting counts as closed.
 
@@ -333,8 +334,8 @@ group, so nothing private belongs in them. All that a stranger writes is marked 
 routine. When the owner adds the person, a new conversation begins with the rights of a contact.
 
 Another machine can be the one who writes, also in the name of somebody whom the owner let in. `StrangerBrake` takes at most 60
-messages in an hour from one person who is not the owner. Then that chat gets nothing for six hours, and the owner is told, once
-in 30 days for each chat.
+messages in an hour from one person who is not the owner, and 120 from one person in a group. Then that chat gets nothing for
+six hours, in a group only that person, and the owner is told, once in 30 days for each of them.
 
 Letting somebody write is a big permission. They talk to the same agent as the owner: its
 memory and what it knows about the owner are in its prompt, and it can read and change
