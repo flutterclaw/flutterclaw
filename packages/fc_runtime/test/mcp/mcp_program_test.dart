@@ -399,7 +399,7 @@ void main() {
       expect(text, isNot(contains('value-of-the-token')));
     }
     // Other values stay when only one is given.
-    await add(values: const {});
+    await add(program: server().program!, values: const {});
     expect(
       shell.runs.last.command.environment['GITHUB_TOKEN'],
       'value-of-the-token',

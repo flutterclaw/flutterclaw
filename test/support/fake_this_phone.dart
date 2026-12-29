@@ -1112,16 +1112,16 @@ final class FakeServices implements Services {
     Map<String, String> headers = const {},
   }) async {
     await _calls.check('save ${service.name}');
+    final old = all.value
+        .where((other) => other.name == service.name)
+        .firstOrNull;
+    // What is stored belongs to one host.
+    final stays = old?.url?.origin == service.url?.origin ? old : null;
     return _put(
       service.copyWith(
-        hasCredential: credential != null || service.hasCredential,
-        headers: {
-          ...?all.value
-              .where((other) => other.name == service.name)
-              .firstOrNull
-              ?.headers,
-          ...headers.keys,
-        }..removeWhere((name) => headers[name] == ''),
+        hasCredential: credential != null || (stays?.hasCredential ?? false),
+        headers: {...?stays?.headers, ...headers.keys}
+          ..removeWhere((name) => headers[name] == ''),
         state: service.isEnabled
             ? McpConnectionState.ready
             : McpConnectionState.off,

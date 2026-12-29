@@ -26,32 +26,26 @@ class VariableField extends StatelessWidget {
   final VoidCallback? onRemove;
 
   @override
-  Widget build(BuildContext context) {
-    final field = FcFieldRow(
-      label: name,
-      controller: controller,
-      hint: isSaved
-          ? context.words.servicesKeySaved
-          : context.words.servicesVariableMissing,
-      secret: true,
-      pasteButton: true,
-      autocorrect: false,
-      textInputAction: TextInputAction.next,
-      onChanged: switch (onChanged) {
-        final changed? => (_) => changed(),
-        null => null,
-      },
-    );
-    if (onRemove == null) return field;
-    return Row(
-      children: [
-        Expanded(child: field),
-        FcIconButton(
-          icon: FcIcon.delete,
-          label: context.words.servicesValueRemove(name),
-          onPressed: onRemove,
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => FcFieldRow(
+    label: name,
+    controller: controller,
+    hint: isSaved
+        ? context.words.servicesKeySaved
+        : context.words.servicesVariableMissing,
+    secret: true,
+    pasteButton: true,
+    autocorrect: false,
+    textInputAction: TextInputAction.next,
+    onChanged: switch (onChanged) {
+      final changed? => (_) => changed(),
+      null => null,
+    },
+    trailing: onRemove == null
+        ? null
+        : FcIconButton(
+            icon: FcIcon.delete,
+            label: context.words.servicesValueRemove(name),
+            onPressed: onRemove,
+          ),
+  );
 }

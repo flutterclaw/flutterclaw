@@ -38,8 +38,12 @@ Future<void> _type(WidgetTester tester, String text, int field) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _openAdd(WidgetTester tester, TestApp app) async {
-  await app.pump(tester, at: _list, look: AppLooks.material);
+Future<void> _openAdd(
+  WidgetTester tester,
+  TestApp app, {
+  FcLook look = AppLooks.material,
+}) async {
+  await app.pump(tester, at: _list, look: look);
   await _tap(tester, find.bySemanticsLabel(words.servicesAdd));
 }
 
@@ -126,7 +130,7 @@ void main() {
 
   testWidgets('a command says what will run before it does', (tester) async {
     final app = _app();
-    await _openAdd(tester, app);
+    await _openAdd(tester, app, look: tall);
     await _type(tester, 'npx -y @a/server-github --token=abc', 0);
     expect(find.text(words.servicesRunFrom('npm')), findsOneWidget);
     expect(find.text(words.servicesRunNeeds('nodejs, npm')), findsOneWidget);
@@ -145,7 +149,7 @@ void main() {
 
   testWidgets('the configuration of a page can have several', (tester) async {
     final app = _app();
-    await _openAdd(tester, app);
+    await _openAdd(tester, app, look: tall);
     await _type(tester, '{"mcpServers": {"a": ', 0);
     expect(find.text(words.servicesUnreadable), findsOneWidget);
     await _type(tester, '''
