@@ -103,10 +103,7 @@ JsonMap cronJobView(ClawRuntime runtime, CronJob job) {
     'schedule': _schedule(job.schedule),
     'schedule_display': scheduleDisplay(job.schedule),
     // Ours: what the job waits for, and what is known about it.
-    if (job.schedule case RunWhen(:final trigger)) ...{
-      'trigger': trigger.toJson(),
-      'trigger_state': _triggerState(runtime.cron.triggers.stateOf(job.id)),
-    },
+    ...triggerView(runtime, job),
     'repeat': {'times': job.repeatLimit, 'completed': job.runCount},
     'enabled': job.state == CronJobState.active,
     'state': cronState(job.state),
@@ -144,12 +141,22 @@ JsonMap cronJobView(ClawRuntime runtime, CronJob job) {
   };
 }
 
-JsonMap _triggerState(TriggerState state) => {
-  'looked_at': isoTime(state.lookedAt),
-  'changed_at': isoTime(state.changedAt),
-  'problem': state.problem,
-  'has_key': state.hasHookKey,
-};
+/// What a job waits for and what is known about it. Nothing for one with a time.
+JsonMap triggerView(ClawRuntime runtime, CronJob job) {
+  if (job.schedule case RunWhen(:final trigger)) {
+    final state = runtime.cron.triggers.stateOf(job.id);
+    return {
+      'trigger': trigger.toJson(),
+      'trigger_state': {
+        'looked_at': isoTime(state.lookedAt),
+        'changed_at': isoTime(state.changedAt),
+        'problem': state.problem,
+        'has_key': state.hasHookKey,
+      },
+    };
+  }
+  return const {};
+}
 
 /// A run as a row of the execution ledger of Hermes.
 JsonMap _execution(CronRun run) => {

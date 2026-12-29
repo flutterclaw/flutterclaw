@@ -8,7 +8,16 @@ import '../routines/by_hand.dart';
 /// A job of the gateway as the app shows it.
 Routine routineOf(CronJob job, String machineId, String defaultAgent) {
   final payload = job.payload;
-  final timing = timingOf(job.schedule);
+  final timing = switch (job) {
+    // A phone with this app says so of a routine that waits for something.
+    CronJob(
+      schedule: CronExpression(expression: byHandExpression),
+      isEnabled: true,
+      :final description?,
+    ) =>
+      RunOtherwise(description),
+    _ => timingOf(job.schedule),
+  };
   final isByHand = timing is RunByHand;
   return Routine(
     machineId: machineId,
@@ -70,6 +79,8 @@ CronSchedule scheduleOf(RoutineTiming timing) => switch (timing) {
   ),
   RunByHand() => const CronExpression(byHandExpression),
   RunOtherwise(:final text) => CronOther(text, const {}),
+  // Nothing OpenClaw has. The editor does not offer it there.
+  RunOnEvent() => const CronOther('event', {}),
 };
 
 /// Whether the gateway is told to run it by itself.
@@ -86,6 +97,7 @@ bool isSameTiming(RoutineTiming a, RoutineTiming b) => switch ((a, b)) {
   (final RunByCron a, final RunByCron b) =>
     a.expression == b.expression && a.timeZone == b.timeZone,
   (RunByHand(), RunByHand()) => true,
+  (final RunOnEvent a, final RunOnEvent b) => a.trigger == b.trigger,
   (final RunOtherwise a, final RunOtherwise b) => a.text == b.text,
   _ => false,
 };

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:fc_client/src/api/routine_triggers.dart';
 import 'package:fc_client/src/api/routines.dart';
 import 'package:fc_client/src/hermes/books/routine_codec.dart';
 import 'package:fc_core/fc_core.dart';
@@ -208,6 +209,74 @@ void main() {
     expect(timingOf(worded('every 3h')), isA<RunEvery>());
     expect(timingOf(worded('*/5 * * * *')), isA<RunByCron>());
     expect(timingOf(worded('when the moon is full')), isA<RunOtherwise>());
+  });
+
+  test('what a routine waits for goes there and back', () {
+    for (final trigger in const [
+      PageChanges(
+        'https://example.com/',
+        every: Duration(hours: 2),
+        text: 'sale',
+      ),
+      FileChanges('list.txt', every: Duration(minutes: 15)),
+      WebhookCalls(),
+      MessageComes(channel: 'telegram', chat: '7', text: 'help'),
+      MessageComes(),
+      PlaceCrosses(
+        name: 'Home',
+        latitude: 1.5,
+        longitude: 2,
+        radius: 200,
+        isLeaving: true,
+      ),
+      ChargingBegins(),
+    ]) {
+      final fields = newJobFields(
+        RoutineDraft(
+          agentId: 'default',
+          name: 'Wait',
+          prompt: 'Look',
+          timing: RunOnEvent(trigger),
+          repeatLimit: 3,
+        ),
+      );
+      expect(fields.containsKey('schedule'), isFalse);
+      expect(fields['repeat'], 3);
+      final read = routineOf(
+        HermesCronJob.fromJson({
+          ...job(schedule: {'kind': 'event'}),
+          'trigger': fields['trigger'],
+          'trigger_state': {
+            'looked_at': '2026-05-01T09:00:00Z',
+            'has_key': true,
+          },
+        }),
+        machineId: 'm',
+        agentId: 'default',
+      );
+      expect((read.timing as RunOnEvent).trigger, trigger);
+      expect(read.triggerNews!.hasKey, isTrue);
+      expect(read.triggerNews!.lookedAt, DateTime.utc(2026, 5, 1, 9));
+      RoutineDraft draft(RoutineTiming timing) => RoutineDraft(
+        agentId: read.agentId,
+        name: read.name,
+        prompt: read.prompt,
+        timing: timing,
+        model: read.model,
+        deliverTo: read.deliverTo,
+        repeatLimit: read.repeatLimit,
+      );
+      expect(changedFields(read, draft(read.timing)), isEmpty);
+      expect(changedFields(read, draft(const RunEvery(Duration(hours: 1)))), {
+        'schedule': 'every 60m',
+      });
+    }
+    final newer = HermesCronJob.fromJson({
+      ...job(schedule: {'kind': 'event'}),
+      'schedule_display': 'When it rains',
+      'trigger': {'event': 'rain'},
+    });
+    expect((timingOf(newer) as RunOtherwise).text, 'When it rains');
   });
 
   test('why a routine that is due has not started', () {
