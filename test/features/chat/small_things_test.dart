@@ -84,22 +84,21 @@ void main() {
   });
 
   group('the ring at the composer', () {
-    final long = find.bySemanticsLabel('This chat is getting long');
-    final soon = find.bySemanticsLabel(
-      'Older messages will be summarized soon',
-    );
+    Finder long() => find.bySemanticsLabel('This chat is getting long');
+    Finder soon() =>
+        find.bySemanticsLabel('Older messages will be summarized soon');
 
     testWidgets('is there when the next summary comes near', (tester) async {
       chat.update(contextUsed: 59000, contextSummaryAt: 100000);
       await open(tester);
-      expect(long, findsNothing);
+      expect(long(), findsNothing);
       chat.update(contextUsed: 60000);
       await tester.pumpAndSettle();
-      expect(long, findsOneWidget);
+      expect(long(), findsOneWidget);
       chat.update(contextUsed: 80000);
       await tester.pumpAndSettle();
-      expect(soon, findsOneWidget);
-      await tester.tap(soon);
+      expect(soon(), findsOneWidget);
+      await tester.tap(soon());
       await tester.pumpAndSettle();
       expect(find.textContaining('80K of 200K'), findsOneWidget);
       await tester.tap(find.text('Summarize now'));

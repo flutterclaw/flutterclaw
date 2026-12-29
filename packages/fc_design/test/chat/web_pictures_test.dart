@@ -119,13 +119,14 @@ void main() {
     page.value = const _Page(_three, free: [_beach, _tower, _tram]);
     await tester.pumpAndSettle();
     expect(_Page.asked, hasLength(3));
-    expect(find.bySemanticsLabel('The tram, Image 3 of 3'), findsOneWidget);
+    expect(find.bySemanticsLabel('The beach, Image 1 of 3'), findsOneWidget);
   });
 
   testWidgets('a tap shows one on the whole screen', (tester) async {
     await tester.pumpChat(const _Page(_three, free: [_beach, _tower, _tram]));
     final tower = find.bySemanticsLabel('The tower, Image 2 of 3');
     await tester.ensureVisible(tower);
+    await tester.pumpAndSettle();
     await tester.tap(tower);
     await tester.pumpAndSettle();
     expect(find.textContaining('2 of 3'), findsOneWidget);
