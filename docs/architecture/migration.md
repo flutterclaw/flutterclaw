@@ -76,7 +76,7 @@ copied. No more than one line of a transcript is in memory at a time.
 | `memory/YYYY-MM-DD.md` | `memories/daily/` |
 | `AGENTS.md`, `TOOLS.md` | `workspace/AGENTS.md`, with the tools as a section |
 | Other files of the agent's workspace | `workspace/`, without the records version 1 kept there (`automation/rules.json` and the like, which become routines) and the copies of transcripts in `sessions/` |
-| `automation/rules.json`, `watcher/watchers.json`, `geofence/fences.json` | Routines that start [because something happened](runtime.md#what-starts-because-something-happened). A rule and the watcher or place that set it off become one, with the tasks of the rules it led to. What only noted that something happened is paused, because nobody said what to do then, and so is what waited for something that version 1 never told it |
+| `automation/rules.json`, `watcher/watchers.json`, `geofence/fences.json` | Routines that start [because something happened](runtime.md#what-starts-because-something-happened). A rule and the watcher or place that set it off become one, with the tasks of the rules it led to. What only noted that something happened is paused, because nobody said what to do then, and so is what waited for something that version 1 never told it. A watcher that looked more often than every 15 minutes looks every 15 minutes |
 | `skills/<name>/` | `skills/<name>/`, unless a bundled skill replaces it |
 | `cron/jobs.json` | Routines, which never run for times that have passed. A weekday or a day of the month now counts: version 1 ran `0 9 * * 1` every day, because it took the other field for a match. The user is told about each. They are paused if their schedule cannot be read or means something else now (a day of the month together with a weekday), if they belong to an agent that was not active, or if their only time was missed |
 
@@ -98,7 +98,8 @@ one from Google Play and on iOS, the app says there itself.
   dismissed is written to `action-center.md` in the workspace of the agent, or to
   `action-center-version-1.md` if a file of that name is there.
 - Plugins of a workspace. Their files are copied with the workspace and nothing runs them.
-- The web address that started a task (webhook). Its conversations stay readable.
+- The port of the web address that started a task (webhook). `POST /v1/tasks` is on the API server now, which is off until
+  the user turns it on; the key stays the same. Who used it is told in "What moved in". Its conversations stay readable.
 - A limit of 20 or 40 steps for each answer. Version 1 set these by itself, so the agent
   gets the limit of version 2.
 - The tool that wrote spreadsheets (CSV files, which `write_file` writes), and voice calls

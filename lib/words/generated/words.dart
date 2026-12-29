@@ -19099,13 +19099,13 @@ abstract class Words {
   /// No description provided for @welcomeNoteWebhook.
   ///
   /// In en, this message translates to:
-  /// **'The web address for tasks is gone'**
+  /// **'Programs that send tasks need a new address'**
   String get welcomeNoteWebhook;
 
-  /// Below welcomeNoteWebhook: other programs used to start an agent by calling an address (a webhook)
+  /// Below welcomeNoteWebhook: other programs start an agent by calling an address (a webhook). Its beginning is the address of the phone, as before. Keep “:8642/v1/tasks”
   ///
   /// In en, this message translates to:
-  /// **'Whatever sent tasks to your phone that way can’t any more.'**
+  /// **'It ends with :8642/v1/tasks. Let other agents connect under “This phone” to turn it on. The key stays the same.'**
   String get welcomeNoteWebhookAbout;
 
   /// No description provided for @welcomeNoteSignal.

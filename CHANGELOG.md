@@ -26,7 +26,7 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **Routines** with a history of their runs, a pause after repeated failures, and delivery to a chat or a messenger.
 - **Routines that wait for something:** a page or a file that changes, a message, a place, the charger, or a program that calls.
   The model is asked only when it happened. Rules, watchers, places and the heartbeat of version 1 become routines, and
-  `POST /v1/tasks` works as before.
+  `POST /v1/tasks` is there again, with the old key and at another port.
 - **Signal** beside Telegram, Discord and Slack. Somebody new has to be let in by you.
 - **Memory and skills** that can be read, changed and turned off one by one. Skills from ClawHub and GitHub are checked before
   they are installed. Deleted agents, skills and files stay in the trash for 30 days.

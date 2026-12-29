@@ -107,7 +107,8 @@ enum MigrationNoticeKind {
   /// The sign-in for ClawHub was not brought over.
   clawHubSignInLeftOut,
 
-  /// Something sent tasks to the web address of version 1, which is gone.
+  /// Something sent tasks to the web address of version 1. The address has
+  /// another port now and is off until the user turns it on.
   webhookLeftOut,
 
   /// New messages on Signal do not continue the old conversations.

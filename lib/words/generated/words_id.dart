@@ -11988,11 +11988,12 @@ class WordsId extends Words {
       'Your agents can only use what is public there.';
 
   @override
-  String get welcomeNoteWebhook => 'The web address for tasks is gone';
+  String get welcomeNoteWebhook =>
+      'Programs that send tasks need a new address';
 
   @override
   String get welcomeNoteWebhookAbout =>
-      'Whatever sent tasks to your phone that way can’t any more.';
+      'It ends with :8642/v1/tasks. Let other agents connect under “This phone” to turn it on. The key stays the same.';
 
   @override
   String get welcomeNoteSignal => 'New Signal messages start new chats';

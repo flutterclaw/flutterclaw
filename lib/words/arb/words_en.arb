@@ -11637,10 +11637,10 @@
   "welcomeNoteBrowserAbout": "What the browser of your agents was signed in to was not moved.",
   "welcomeNoteClawHub": "You are signed out of ClawHub",
   "welcomeNoteClawHubAbout": "Your agents can only use what is public there.",
-  "welcomeNoteWebhook": "The web address for tasks is gone",
-  "welcomeNoteWebhookAbout": "Whatever sent tasks to your phone that way can’t any more.",
+  "welcomeNoteWebhook": "Programs that send tasks need a new address",
+  "welcomeNoteWebhookAbout": "It ends with :8642/v1/tasks. Let other agents connect under “This phone” to turn it on. The key stays the same.",
   "@welcomeNoteWebhookAbout": {
-    "description": "Below welcomeNoteWebhook: other programs used to start an agent by calling an address (a webhook)"
+    "description": "Below welcomeNoteWebhook: other programs start an agent by calling an address (a webhook). Its beginning is the address of the phone, as before. Keep “:8642/v1/tasks”"
   },
   "welcomeNoteSignal": "New Signal messages start new chats",
   "welcomeNoteSignalAbout": "The old chats are still there to read.",
