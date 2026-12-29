@@ -13,7 +13,9 @@ import '../../kernel/refuse.dart';
 import '../../store/cron_event_store.dart';
 import '../../tools/files/workspace_path.dart';
 import '../../tools/net/safe_http.dart';
+import '../../tools/text_window.dart';
 import 'cron_notices.dart';
+import 'cron_prompt.dart' show maxEventText;
 import 'cron_record.dart';
 import 'cron_run_watch.dart';
 import 'cron_trigger_host.dart';
@@ -39,7 +41,8 @@ final class LocalCronTriggers implements CronTriggers {
   /// What may wait for one routine.
   static const int maxWaiting = 100;
 
-  /// A phone near the border of a place seems to come and go. Within this time
+  /// A phone near the border of a place seems to come and go, and one that does
+  /// not lie well on its charger is connected again and again. Within this time
   /// it counts once.
   static const Duration wobble = Duration(minutes: 10);
 
@@ -53,6 +56,7 @@ final class LocalCronTriggers implements CronTriggers {
     _kernel,
     onCharger: _chargerConnected,
     onCrossing: _crossed,
+    isEnabled: () => _host.isEnabled,
   );
 
   CronEventStore get _events => _kernel.store.cronEvents;
@@ -70,6 +74,9 @@ final class LocalCronTriggers implements CronTriggers {
   }
 
   void statusChanged() => _watch.statusChanged();
+
+  /// Routines may have been turned on or off.
+  void configChanged() => _watch.placesChanged();
 
   /// Refuses a schedule that this phone or [agentId] cannot have.
   void check(CronSchedule schedule, {required String agentId, String? jobId}) {
@@ -227,10 +234,12 @@ final class LocalCronTriggers implements CronTriggers {
   void _chargerConnected() {
     if (!_host.isEnabled) return;
     for (final job in _kernel.store.cron.jobs()) {
-      if (job case CronJob(
-        schedule: RunWhen(trigger: ChargerConnected()),
-        state: CronJobState.active,
-      )) {
+      if (job
+          case CronJob(
+            schedule: RunWhen(trigger: ChargerConnected()),
+            state: CronJobState.active,
+          )
+          when !_wobbles(job.id, _kernel.now)) {
         _happened(
           job,
           CronEvent(
@@ -278,7 +287,7 @@ final class LocalCronTriggers implements CronTriggers {
       return false;
     }
     final isNew = _kernel.store.durable(() {
-      if (!_events.add(job.id, event)) return false;
+      if (!_events.add(job.id, _readable(job, event))) return false;
       _events.noteChange(job.id, event.at);
       if (job.nextRunAt == null) {
         _kernel.store.cron.save(planWaiting(_kernel, job));
@@ -287,6 +296,16 @@ final class LocalCronTriggers implements CronTriggers {
     });
     if (isNew) _host.changed(job, isDue: true);
     return true;
+  }
+
+  /// [event] with as much of its text as the next run can still show. Whoever
+  /// sends it must not fill the phone with more.
+  CronEvent _readable(CronJob job, CronEvent event) {
+    final room = maxEventText - _events.waitingLength(job.id);
+    if (event.content.length <= room) return event;
+    return event.withContent(
+      room <= 1 ? '' : '${safeHead(event.content, room - 1)}…',
+    );
   }
 
   // What is due.

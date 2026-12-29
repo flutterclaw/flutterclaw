@@ -18,7 +18,7 @@ import 'idempotency.dart';
 final class HookRoutes {
   HookRoutes(this._context);
 
-  /// An agent reads less than this of one event anyway.
+  /// The runtime keeps only the beginning, as much as an agent reads.
   static const int maxBody = 256 * 1024;
 
   final GatewayContext _context;

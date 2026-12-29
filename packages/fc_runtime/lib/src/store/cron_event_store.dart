@@ -33,6 +33,15 @@ final class CronEvent {
 
   /// How many routines set each other off before this.
   final int depth;
+
+  CronEvent withContent(String content) => CronEvent(
+    key: key,
+    at: at,
+    source: source,
+    headline: headline,
+    content: content,
+    depth: depth,
+  );
 }
 
 /// What is known about the thing a routine watches.
@@ -125,6 +134,15 @@ VALUES (?, ?, ?, ?, ?, ?, ?)''',
         [jobId],
       )!
       .integer('count');
+
+  /// How long the texts together are that wait for [jobId].
+  int waitingLength(String jobId) => _db
+      .selectOne(
+        'SELECT COALESCE(SUM(LENGTH(content)), 0) AS length FROM cron_events '
+        'WHERE job_id = ? AND run_id IS NULL',
+        [jobId],
+      )!
+      .integer('length');
 
   /// Oldest first.
   List<CronEvent> waiting(String jobId) => _read(

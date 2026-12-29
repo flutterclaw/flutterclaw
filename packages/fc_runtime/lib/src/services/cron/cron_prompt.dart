@@ -52,11 +52,11 @@ String cronContext({
 }
 
 /// How much of what happened a model gets to read in one run.
-const int _maxEventText = 24000;
+const int maxEventText = 24000;
 
 String _eventText(List<CronEvent> events, String Function(DateTime at) shown) {
   final parts = <String>[];
-  var room = _maxEventText;
+  var room = maxEventText;
   for (final (index, event) in events.indexed) {
     final content = event.content.length > room
         ? '${event.content.substring(0, room)}…'

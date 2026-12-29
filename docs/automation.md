@@ -94,7 +94,8 @@ curl "$PHONE/v1/hooks/<id of the routine>" \
   -d '{"order":4711,"paid":true}'
 ```
 
-The body can be any text up to 256 KB. The agent reads the start of it as text from outside, not as something you said.
+The body can be any text up to 256 KB. The agent reads up to 24,000 characters of what comes together, as
+text from outside, not as something you said.
 The answer `202` means that it is stored. What comes within half a minute makes one run together.
 
 | Answer | Meaning |

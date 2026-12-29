@@ -424,6 +424,31 @@ void main() {
       );
     });
 
+    test('keeps no more than an agent reads', () async {
+      f.cron.start();
+      final job = await create(const WebhookCame());
+      final key = await f.cron.triggers.renewHookKey(job.id);
+      for (var i = 0; i < 5; i++) {
+        final answer = f.cron.triggers.receiveHook(
+          job.id,
+          key: key,
+          body: '$i' * 20000,
+        );
+        expect(answer, HookAnswer.accepted);
+      }
+      final kept = f.kernel.store.cronEvents.waiting(job.id);
+      expect(kept, hasLength(5));
+      expect(
+        kept.fold<int>(0, (sum, event) => sum + event.content.length),
+        lessThanOrEqualTo(24000),
+      );
+      await pass(const Duration(seconds: 30));
+      final context = f.prompts.submitted.single.context!;
+      expect(context, contains('${'1' * 100}…'));
+      expect(context, contains('3 more are not shown here.'));
+      await finish();
+    });
+
     test('ends after as many runs as it should', () async {
       f.cron.start();
       final job = await create(const WebhookCame(), repeatLimit: 1);
@@ -472,13 +497,26 @@ void main() {
     expect(f.prompts.submitted, hasLength(1));
     await finish();
     charge(isCharging: false);
-    await pass(const Duration(minutes: 1));
+    await pass(const Duration(minutes: 11));
     await f.restart();
     // Plugged in while the app was closed.
     charge(isCharging: true);
     f.cron.start();
     await pass(const Duration(seconds: 1));
     expect(statuses(job), ['running', 'ok']);
+  });
+
+  test('a charger that loses the phone again and again counts once', () async {
+    f.cron.start();
+    await create(const ChargerConnected());
+    for (var minute = 0; minute < 5; minute++) {
+      f.host.status = const DeviceStatus(isCharging: false);
+      f.host.status = const DeviceStatus(isCharging: true);
+      await f.settle();
+      if (minute == 0) await finish();
+      await pass(const Duration(minutes: 1));
+    }
+    expect(f.prompts.submitted, hasLength(1));
   });
 
   group('a place', () {
@@ -528,6 +566,22 @@ void main() {
       await f.settle();
       expect(f.prompts.submitted, hasLength(2));
       await finish();
+    });
+
+    test('is not watched while routines are turned off', () async {
+      f.host.status = const DeviceStatus(placeAccess: PlaceAccess.granted);
+      f.cron.start();
+      final job = await create(home);
+      await f.settle();
+      Future<void> turn({required bool isOn}) => f.config.patch({
+        'cron': {'enabled': isOn},
+      });
+      await turn(isOn: false);
+      await f.settle();
+      expect(f.host.places.watched, isEmpty);
+      await turn(isOn: true);
+      await f.settle();
+      expect(f.host.places.watched.single.id, job.id);
     });
 
     test('is refused where the phone cannot watch it', () async {

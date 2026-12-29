@@ -15,6 +15,7 @@ final class TriggerWatch {
     this._kernel, {
     required this._onCharger,
     required this._onCrossing,
+    required this._isEnabled,
   });
 
   static const String _chargingKey = 'cron.charging';
@@ -22,6 +23,10 @@ final class TriggerWatch {
   final Kernel _kernel;
   final void Function() _onCharger;
   final void Function(PlaceCrossing crossing) _onCrossing;
+
+  /// Whether routines are turned on. While they are not, watching places would
+  /// use the battery for nothing.
+  final bool Function() _isEnabled;
   StreamSubscription<void>? _crossings;
   List<WatchedPlace>? _places;
 
@@ -72,7 +77,7 @@ final class TriggerWatch {
   /// Tells the system which places count now, if they are not the same.
   void placesChanged() {
     final places = [
-      for (final job in placeJobs)
+      for (final job in _isEnabled() ? placeJobs : const <CronJob>[])
         if (job.schedule case RunWhen(trigger: final PlaceCrossed place))
           WatchedPlace(
             id: job.id,

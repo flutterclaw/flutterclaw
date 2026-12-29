@@ -92,7 +92,10 @@ final class LocalCron implements CronService, CronTriggerHost {
       )
       ..add(
         _kernel.events.stream.listen((event) {
-          if (event case CatalogChanged(catalog: Catalog.config)) _tick();
+          if (event case CatalogChanged(catalog: Catalog.config)) {
+            triggers.configChanged();
+            _tick();
+          }
         }),
       );
     _runs.start();

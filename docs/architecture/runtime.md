@@ -456,7 +456,10 @@ about such a job is special: runs, limits, permissions, delivery and `[SILENT]` 
 - **Routines cannot start each other for ever.** An event has the depth of the run that caused it, plus one. A file that a
   job changed itself does not wake it, and after five in a row the next one is left out and says so. 50 runs a day
   (`cron.event_runs_per_day`) are the end for each job; what happens then waits, at most 100 things.
-- **At the border of a place** a phone seems to come and go. What repeats within ten minutes counts once.
+- **At the border of a place** a phone seems to come and go, and on a wireless charger it can lose the current again and
+  again. What repeats within ten minutes counts once.
+- **No more is kept than is read.** What waits for one run has 24,000 characters together, whatever was sent. The rest is
+  cut off, and the agent is told so.
 
 The tool `cronjob_manage` has one parameter for all of them, `when`, next to `schedule`.
 
