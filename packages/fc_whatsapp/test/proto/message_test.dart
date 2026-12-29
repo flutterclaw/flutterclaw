@@ -391,7 +391,7 @@ void main() {
   test(
     'does not take a protocol message without a kind for one that revokes',
     () {
-      final message = Message(protocol: const ProtocolPart(key: _key))
+      final message = const Message(protocol: ProtocolPart(key: _key))
           .toBytes();
       expect(Message.fromBytes(message).protocol?.kind, isNull);
     },
