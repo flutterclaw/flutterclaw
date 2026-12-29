@@ -20,6 +20,7 @@ final class CommandCall {
     required this.kernel,
     required this.session,
     required this.agent,
+    required this.name,
     required this.arguments,
     required this.by,
   });
@@ -29,6 +30,9 @@ final class CommandCall {
   /// The live session, not an older part of the conversation.
   final SessionRecord session;
   final AgentProfile agent;
+
+  /// What was typed, which can be one of the aliases.
+  final String name;
 
   /// Everything after the name, trimmed.
   final String arguments;

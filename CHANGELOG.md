@@ -145,13 +145,12 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   so that they answer at once. You can change that under **Server**. [energy.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/energy.md) has the details.
 - What you dictate is sent after three seconds of silence, as before. Turn off **Settings**, **Voice**, **Send what I dictate**, and
   it waits in the message field, where you can correct it.
+- Tables (CSV) are written with the same tool as all other files, which can also add lines to one.
+- `/unsafe on` and `/unsafe off` are now other names for `/yolo`: they turn off the questions of one agent. A card has taken the place
+  of `/unsafe` for a single action.
 - No analytics and no crash reports are sent anywhere. Firebase is gone.
 - In mainland China, companies without a license there are still not offered. Now the country of the App Store account
   counts as well as the region of the phone.
-
-### Removed
-
-- The tool that wrote spreadsheets. With Linux an agent can use Python for it.
 
 ### Coming from version 1
 

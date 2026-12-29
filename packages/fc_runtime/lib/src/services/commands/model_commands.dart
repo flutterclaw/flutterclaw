@@ -45,6 +45,7 @@ List<SlashCommand> modelCommands(Phrases say) => [
       description: say('Turn the questions before risky actions off or on'),
       arguments: '[on | off]',
       category: 'Configuration',
+      aliases: const ['unsafe'],
       needsOwner: true,
     ),
     _yolo,
@@ -258,7 +259,8 @@ Future<CommandOutcome> _yolo(CommandCall call) {
   final wanted = switch (call.arguments.trim().toLowerCase()) {
     'on' => true,
     'off' => false,
-    '' => !isOn,
+    // By itself, this one of version 1 allowed a single call, as a card does now.
+    '' when call.name != 'unsafe' => !isOn,
     _ => null,
   };
   // Nothing else may turn the questions off.

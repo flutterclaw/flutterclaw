@@ -144,6 +144,7 @@ final class LocalCommands implements CommandService {
       kernel: _kernel,
       session: session,
       agent: requireAgent(_kernel, session.agentId),
+      name: parsed.name,
       arguments: parsed.arguments,
       by: by,
     );

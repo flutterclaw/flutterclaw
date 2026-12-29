@@ -209,6 +209,17 @@ void main() {
     await error('/approvals never');
   });
 
+  test('/unsafe of version 1 needs a clear word', () async {
+    for (final line in ['/unsafe', '/unsafe status']) {
+      expect(await reply(line), contains('asks you'), reason: line);
+      expect(f.agents.defaultAgent.approvalMode, ApprovalMode.manual);
+    }
+    await reply('/unsafe on');
+    expect(f.agents.defaultAgent.approvalMode, ApprovalMode.off);
+    await reply('/unsafe off');
+    expect(f.agents.defaultAgent.approvalMode, ApprovalMode.manual);
+  });
+
   test('/yolo off never turns the questions off', () async {
     for (final line in ['/yolo off', '/yolo status']) {
       await reply(line);

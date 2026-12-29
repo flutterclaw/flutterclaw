@@ -165,8 +165,8 @@ settings must not change, because Android keeps the switch by the name.
 - A limit of 20 or 40 steps for each answer. Version 1 set these by itself, so the agent
   gets the limit of version 2, which is 120. Any other limit counts three times, because version 1
   went on by itself twice.
-- The tool that wrote spreadsheets (CSV files, which `write_file` writes, and adds lines to with `append`).
-- The command `/unsafe`. `/sh`, `/doctor`, `/export` and `/agent` are for the owner now, and `/btw`
+- `/unsafe` without a word, which allowed the next call that was refused: a card asks about each one now. `/unsafe on` and `off`
+  are other names for `/yolo`, and some commands never run. `/sh`, `/doctor`, `/export` and `/agent` are for the owner now, and `/btw`
   and `/rewind` work as before.
 - Provider cookies, and the browser profiles of version 1: every agent has one of its own now, and the user signs in
   there once more.
