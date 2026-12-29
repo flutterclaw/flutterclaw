@@ -125,6 +125,7 @@ internal class StatusMonitor(
             thermal = if (Build.VERSION.SDK_INT >= 29) thermal() else NativeThermal.NOMINAL,
             transport = net.transport,
             isOnline = net.isOnline,
+            isProven = net.isProven,
             isMetered = net.isMetered,
             isConstrained = net.isConstrained,
             hasVpn = net.hasVpn,

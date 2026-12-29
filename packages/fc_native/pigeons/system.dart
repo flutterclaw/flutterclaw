@@ -76,6 +76,7 @@ class NativeStatus {
     required this.thermal,
     required this.transport,
     required this.isOnline,
+    required this.isProven,
     required this.isMetered,
     required this.isConstrained,
     required this.hasVpn,
@@ -93,8 +94,14 @@ class NativeStatus {
   /// Of the default network, below a VPN if there is one.
   NativeTransport transport;
 
-  /// Whether the system believes that the internet can be reached.
+  /// Whether there is a network that should lead to the internet. A page to sign
+  /// in, as hotels have it, does not. Whether it works is only known by trying.
   bool isOnline;
+
+  /// Whether the system itself got through by this network. Once it does, what
+  /// waits may try again. That it does not says nothing: many networks work and
+  /// let its question not pass.
+  bool isProven;
   bool isMetered;
 
   /// Data Saver or Low Data Mode is on.

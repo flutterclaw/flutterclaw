@@ -190,11 +190,13 @@ void main() {
     NativeStatus next({
       int battery = 80,
       bool isOnline = true,
+      bool isProven = true,
       List<String> addresses = const ['192.168.1.20'],
       NativeTransport transport = NativeTransport.wifi,
     }) => FakeSystem().state
       ..batteryPercent = battery
       ..isOnline = isOnline
+      ..isProven = isProven
       ..transport = transport
       ..localAddresses = addresses;
     Future<void> say(NativeStatus value) async {
@@ -218,6 +220,13 @@ void main() {
     await say(next(addresses: const ['10.0.0.7']));
     await say(next(addresses: const ['10.0.0.7'], battery: 77));
     expect(told, ['on', 'off', 'network', 'on', 'network']);
+    // The router lost its line. The Wi-Fi stays, and everything is tried less
+    // and less often until the line is back.
+    told.clear();
+    await say(next(addresses: const ['10.0.0.7'], isProven: false));
+    expect(told, isEmpty);
+    await say(next(addresses: const ['10.0.0.7']));
+    expect(told, ['on', 'network']);
     await watch.close();
   });
 }

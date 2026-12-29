@@ -156,7 +156,7 @@ ask openclaw/connect/$answer
 see Kitchen tablet
 shot guest
 ask openclaw/say
-back
+tap Done
 
 chapter link
 link flutterclaw://routines

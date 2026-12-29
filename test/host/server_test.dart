@@ -31,6 +31,7 @@ NativeStatus _status({
   thermal: thermal,
   transport: NativeTransport.wifi,
   isOnline: isOnline,
+  isProven: isOnline,
   isMetered: false,
   isConstrained: false,
   hasVpn: false,

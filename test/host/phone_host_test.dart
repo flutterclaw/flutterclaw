@@ -66,6 +66,7 @@ void main() {
           thermal: last.thermal,
           transport: last.transport,
           isOnline: last.isOnline,
+          isProven: last.isProven,
           isMetered: last.isMetered,
           isConstrained: true,
           hasVpn: last.hasVpn,

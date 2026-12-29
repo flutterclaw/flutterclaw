@@ -507,6 +507,7 @@ class NativeStatus {
     required this.thermal,
     required this.transport,
     required this.isOnline,
+    required this.isProven,
     required this.isMetered,
     required this.isConstrained,
     required this.hasVpn,
@@ -527,8 +528,14 @@ class NativeStatus {
   /// Of the default network, below a VPN if there is one.
   NativeTransport transport;
 
-  /// Whether the system believes that the internet can be reached.
+  /// Whether there is a network that should lead to the internet. A page to sign
+  /// in, as hotels have it, does not. Whether it works is only known by trying.
   bool isOnline;
+
+  /// Whether the system itself got through by this network. Once it does, what
+  /// waits may try again. That it does not says nothing: many networks work and
+  /// let its question not pass.
+  bool isProven;
 
   bool isMetered;
 
@@ -557,6 +564,7 @@ class NativeStatus {
       thermal,
       transport,
       isOnline,
+      isProven,
       isMetered,
       isConstrained,
       hasVpn,
@@ -580,13 +588,14 @@ class NativeStatus {
       thermal: result[3]! as NativeThermal,
       transport: result[4]! as NativeTransport,
       isOnline: result[5]! as bool,
-      isMetered: result[6]! as bool,
-      isConstrained: result[7]! as bool,
-      hasVpn: result[8]! as bool,
-      localAddresses: (result[9]! as List<Object?>).cast<String>(),
-      timeZone: result[10]! as String,
-      locale: result[11]! as String,
-      isForeground: result[12]! as bool,
+      isProven: result[6]! as bool,
+      isMetered: result[7]! as bool,
+      isConstrained: result[8]! as bool,
+      hasVpn: result[9]! as bool,
+      localAddresses: (result[10]! as List<Object?>).cast<String>(),
+      timeZone: result[11]! as String,
+      locale: result[12]! as String,
+      isForeground: result[13]! as bool,
     );
   }
 
@@ -605,6 +614,7 @@ class NativeStatus {
         _deepEquals(thermal, other.thermal) &&
         _deepEquals(transport, other.transport) &&
         _deepEquals(isOnline, other.isOnline) &&
+        _deepEquals(isProven, other.isProven) &&
         _deepEquals(isMetered, other.isMetered) &&
         _deepEquals(isConstrained, other.isConstrained) &&
         _deepEquals(hasVpn, other.hasVpn) &&
@@ -620,7 +630,7 @@ class NativeStatus {
 
   @override
   String toString() {
-    return 'NativeStatus(batteryPercent: $batteryPercent, isCharging: $isCharging, isLowPowerMode: $isLowPowerMode, thermal: $thermal, transport: $transport, isOnline: $isOnline, isMetered: $isMetered, isConstrained: $isConstrained, hasVpn: $hasVpn, localAddresses: $localAddresses, timeZone: $timeZone, locale: $locale, isForeground: $isForeground)';
+    return 'NativeStatus(batteryPercent: $batteryPercent, isCharging: $isCharging, isLowPowerMode: $isLowPowerMode, thermal: $thermal, transport: $transport, isOnline: $isOnline, isProven: $isProven, isMetered: $isMetered, isConstrained: $isConstrained, hasVpn: $hasVpn, localAddresses: $localAddresses, timeZone: $timeZone, locale: $locale, isForeground: $isForeground)';
   }
 }
 
