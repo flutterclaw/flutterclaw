@@ -256,6 +256,7 @@ abstract interface class Machine {
 
   Future<void> delete(ChatRef chat);
 
-  /// The chat as a text file.
-  Future<ChatExport> export(ChatRef chat);
+  /// The chat as a text file: what was said, and [withWork] also which tools the
+  /// agent used, the beginning of what they answered, and the model.
+  Future<ChatExport> export(ChatRef chat, {bool withWork = false});
 }

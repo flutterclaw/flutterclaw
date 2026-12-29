@@ -31,6 +31,7 @@ class FcReply extends StatefulWidget {
     this.onNoteAction,
     this.footer,
     this.onLink,
+    this.pictures = const {},
     super.key,
   }) : stream = null;
 
@@ -48,7 +49,8 @@ class FcReply extends StatefulWidget {
        note = null,
        noteAction = null,
        onNoteAction = null,
-       footer = null;
+       footer = null,
+       pictures = const {};
 
   /// Markdown.
   final String? text;
@@ -80,6 +82,10 @@ class FcReply extends StatefulWidget {
 
   /// See [FcMarkdown].
   final ValueChanged<Uri>? onLink;
+
+  /// See [FcMarkdown].
+  final Set<Uri> pictures;
+
   @override
   State<FcReply> createState() => _FcReplyState();
 }
@@ -144,7 +150,11 @@ class _FcReplyState extends State<FcReply> {
     final done = stream == null || stream.done;
     final content = stream != null
         ? FcMarkdown.live(stream: stream, onLink: widget.onLink)
-        : FcMarkdown(text: widget.text!, onLink: widget.onLink);
+        : FcMarkdown(
+            text: widget.text!,
+            onLink: widget.onLink,
+            pictures: widget.pictures,
+          );
     return Stack(
       children: [
         MessageFrame(

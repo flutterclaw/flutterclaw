@@ -279,6 +279,11 @@ final class Inbox {
     required AgentProfile agent,
     required Principal by,
   }) async {
+    if (ChatCommands.nameIn(message.text) == 'stop' &&
+        _commands.stopOwnCommand(message, agent: agent, by: by)) {
+      _desk.markHandled(message);
+      return;
+    }
     final hasEffects = _commands.hasEffects(message, agent: agent, by: by);
     if (hasEffects) {
       _desk.markHandled(message);

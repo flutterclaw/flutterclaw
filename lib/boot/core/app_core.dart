@@ -33,6 +33,7 @@ import '../../app/state/screen_waking.dart';
 import '../../device/error_kind.dart';
 import '../../device/speech/speech_synthesis.dart';
 import '../../device/speech/voice_engine.dart';
+import '../../device/web/picture_store.dart';
 import '../../features/settings/voice_preferences.dart';
 import '../../host/notices/agent_faces.dart';
 import '../../host/notices/notice_center.dart' show NoticeCenter;
@@ -126,6 +127,7 @@ final class AppCore {
   late final ProviderContainer container;
   late final Live<List<Need>> needs;
   late final AppWorks works;
+  late final PictureStore _pictures = PictureStore(_around.paths.webPictures);
   late final KeptShare shared = KeptShare(_around.paths.shared);
 
   late final LendingStore _store;
@@ -353,6 +355,7 @@ final class AppCore {
       speech: parts.speech,
       line: parts.line,
       recordings: parts.recordings,
+      webPictures: _pictures,
       outside: parts.outside,
       server: _server,
       log: _log,
@@ -405,6 +408,7 @@ final class AppCore {
       'temporary files': parts.files.clear,
       'borrowed files': _deleteBorrowed,
       'shared files': shared.clear,
+      'pictures from the web': _pictures.clear,
     };
     for (final MapEntry(key: name, value: forget) in steps.entries) {
       try {

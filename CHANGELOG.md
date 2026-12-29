@@ -78,6 +78,12 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   pictures, write what they say into a sound file, create other agents, find skills, connect services (MCP), hand a task to another agent or model, and
   send forms and files to a web address. The commands `/sh`, `/doctor`, `/agent`, `/export` and `/rewind` are there again, and
   so are the temperature and the longest answer of each agent.
+- **Pictures from the web** in an answer appear by themselves, side by side when there are several. One whose address could give away
+  something private asks first, and a setting makes all of them ask.
+- **How full a chat is.** A small ring at the message field appears when a summary comes near, `/context` shows what fills the chat, and
+  the notice of a summary opens it.
+- **Commands with more in them.** `/sh` gives installs 10 minutes, can be stopped, shows a long output on request and offers to set up Linux.
+  `/export full`, or *Share with all steps*, adds what the tools did.
 - **An agent that introduces itself.** After the setup the agent has the first word: it says hello in its own character, tells
   you what it can do on your phone, and asks what to call you. It remembers what you tell it and becomes who you want it to
   be. With a Google Gemini account this can be a call. Further agents do the same if you did not describe them, and what you ask for

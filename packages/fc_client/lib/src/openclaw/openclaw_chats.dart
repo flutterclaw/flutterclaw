@@ -1,6 +1,7 @@
 import 'package:fc_openclaw/fc_openclaw.dart';
 
 import '../api/chat.dart';
+import '../api/chat_document.dart';
 import '../api/trouble.dart';
 import '../ports/outbox.dart';
 import '../store/row_patch.dart';
@@ -83,8 +84,8 @@ final class OpenClawChats {
     _core.context.memory.forgetChat(chat);
   }
 
-  /// The conversation as Markdown.
-  Future<ChatExport> export(ChatRef chat) async {
+  /// The conversation as Markdown, [withWork] with the tools of the agent.
+  Future<ChatExport> export(ChatRef chat, {bool withWork = false}) async {
     final row = await _sessions.describe(chat.chatId);
     final pages = <List<ChatMessage>>[];
     int? offset = 0;
@@ -106,32 +107,37 @@ final class OpenClawChats {
       await Future<void>.delayed(Duration.zero);
     }
     final title = row?.label ?? row?.title ?? 'Chat';
-    final out = StringBuffer('# $title\n');
-    if (offset != null) out.write('\n_Older messages are not included._\n');
-    for (final page in pages.reversed) {
-      for (final message in page) {
-        final text = message.text.trim();
-        if (text.isEmpty) continue;
-        final who = switch (message.role) {
-          ChatRole.user => 'You',
-          ChatRole.assistant => 'Agent',
-          _ => null,
-        };
-        if (who != null) out.write('\n## $who\n\n$text\n');
+    final document = ChatDocument(
+      title,
+      withWork: withWork,
+      model: pages.reversed
+          .expand((page) => page)
+          .map((m) => m.model)
+          .nonNulls
+          .lastOrNull,
+    );
+    if (offset != null) document.remark('Older messages are not included.');
+    for (final message in pages.reversed.expand((page) => page)) {
+      switch (message.role) {
+        case ChatRole.user:
+          document.said('You', message.text);
+        case ChatRole.assistant:
+          document.said('Agent', message.text);
+          for (final part in message.parts) {
+            if (part case ToolCallPart(:final name, :final arguments)) {
+              document.used(name, arguments);
+            }
+          }
+        case ChatRole.toolResult:
+          document.answered(message.toolName, message.text);
+        case ChatRole.system:
       }
     }
-    final name = title
-        .replaceAll(RegExp(r'[^\w\- ]'), '')
-        .trim()
-        .replaceAll(' ', '-');
     return ChatExport(
-      fileName: '${name.isEmpty ? 'chat' : _cut(name)}.md',
-      content: out.toString(),
+      fileName: ChatExport.nameFor(title),
+      content: document.toString(),
     );
   }
 
   static const _maxExported = 5000;
-
-  static String _cut(String name) =>
-      name.length > 60 ? name.substring(0, 60) : name;
 }

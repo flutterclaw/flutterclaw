@@ -48,6 +48,7 @@ final class StepText {
     this.model,
     this.footer,
     this.delivery,
+    this.pictures = const [],
     this.end = ReplyEnd.complete,
     this.isInterim = false,
   });
@@ -64,6 +65,9 @@ final class StepText {
 
   /// See [AgentReply.delivery].
   final Undelivered? delivery;
+
+  /// See [AgentReply.pictures].
+  final List<String> pictures;
   final ReplyEnd end;
 
   /// The machine said that the turn goes on after it.
@@ -77,6 +81,7 @@ final class StepText {
     int? rowId,
     String? model,
     String? footer,
+    List<String>? pictures,
     ReplyEnd? end,
     bool? isInterim,
   }) => StepText(
@@ -88,6 +93,7 @@ final class StepText {
     model: model ?? this.model,
     footer: footer ?? this.footer,
     delivery: delivery,
+    pictures: pictures ?? this.pictures,
     end: end ?? this.end,
     isInterim: isInterim ?? this.isInterim,
   );

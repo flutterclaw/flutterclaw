@@ -4539,6 +4539,19 @@
   "@chatLoadImage": {
     "description": "Button on a picture from the internet, which is only loaded when the user wants it"
   },
+  "chatLoadImages": "Load all",
+  "@chatLoadImages": {
+    "description": "Button: loads all pictures from the internet that an answer shows, not only the next one"
+  },
+  "chatImagesFrom": "{count, plural, one{1 picture} other{{count} pictures}}",
+  "@chatImagesFrom": {
+    "description": "Title of a card for pictures from the internet that are not loaded yet. Their sites stand below it",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "chatMissingImage": "This picture can’t be shown",
   "chatFormula": "Formula",
   "@chatFormula": {
@@ -4739,6 +4752,11 @@
   "chatOlderFailed": "Older messages could not be loaded.",
   "chatNoApp": "No app can open this.",
   "chatCompacted": "Older messages were summarized",
+  "chatSummary": "Summary",
+  "@chatSummary": {
+    "description": "Title of a sheet with what the agent keeps of the older messages of a chat"
+  },
+  "chatSummaryWhat": "This is what the agent remembers of the older messages. You can still read them above.",
   "chatRewound": "You went back to an earlier message",
   "@chatRewound": {
     "description": "Mark in the chat: what came after that message is gone"
@@ -4985,6 +5003,10 @@
   },
   "chatAboutChat": "Chat details",
   "chatShare": "Share chat",
+  "chatShareWork": "Share with all steps",
+  "@chatShareWork": {
+    "description": "Button below “Share chat”: the file also has the tools the agent used, the beginning of their results, and the model"
+  },
   "chatFindOther": "Find another chat",
   "chatSwitchOther": "All agents…",
   "chatReadOnly": "You can read this chat here. To answer, use {origin}.",
@@ -5368,6 +5390,18 @@
       }
     }
   },
+  "chatMemoryUntil": "{percent} used. Older messages are summarized at {tokens}.",
+  "@chatMemoryUntil": {
+    "description": "tokens is a number with its unit, such as “100K tokens”",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "tokens": {
+        "type": "String"
+      }
+    }
+  },
   "chatMemoryHigh": "{percent} used. Older messages will be summarized soon.",
   "@chatMemoryHigh": {
     "placeholders": {
@@ -5375,6 +5409,14 @@
         "type": "String"
       }
     }
+  },
+  "chatRoomLong": "This chat is getting long",
+  "@chatRoomLong": {
+    "description": "What a screen reader says for a ring at the message field that fills up. A tap shows how full the chat is"
+  },
+  "chatRoomSoon": "Older messages will be summarized soon",
+  "@chatRoomSoon": {
+    "description": "The same ring, when it is nearly full"
   },
   "chatSummarizeNow": "Summarize now",
   "chatSummarized": "Older messages were summarized.",
@@ -5460,6 +5502,21 @@
   "@chatCommandStop": {
     "description": "Button below a command that the agent runs: ends this command only, the answer goes on"
   },
+  "chatCommandRuns": "Running {command}",
+  "@chatCommandRuns": {
+    "description": "Line above the message field while a command runs that the user wrote after /sh. Next to it stands “Stop command”",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "chatLinuxTitle": "Linux isn’t ready",
+  "chatLinuxText": "Commands run in a small Linux system inside this app. Set it up once, then send the command again.",
+  "@chatLinuxText": {
+    "description": "Shown when the user writes a command after /sh and Linux is not installed"
+  },
+  "chatLinuxSetUp": "Set up Linux",
   "chatCommandAnswer": "Your answer",
   "@chatCommandAnswer": {
     "description": "Label of the field into which the user types what a running command asks for"
@@ -11707,6 +11764,15 @@
   },
   "settingsPrivacyHideAndroid": "Hide in recent apps",
   "settingsPrivacyHideNote": "Others can’t read your chats from the list of open apps.",
+  "settingsPrivacyPictures": "Load pictures from the web",
+  "@settingsPrivacyPictures": {
+    "description": "Label of a setting about pictures in the answers of agents. Its values are the next two"
+  },
+  "settingsPrivacyPicturesAlways": "Always",
+  "settingsPrivacyPicturesAsk": "Ask",
+  "settingsPrivacyPicturesAlwaysText": "You are only asked when an address could give away something private.",
+  "settingsPrivacyPicturesAskText": "One tap loads all pictures of an answer.",
+  "settingsPrivacyPicturesNote": "Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.",
   "settingsLockFace": "Ask for Face ID",
   "@settingsLockFace": {
     "description": "Switch: the app asks for it before it opens. The next ones are of this kind"

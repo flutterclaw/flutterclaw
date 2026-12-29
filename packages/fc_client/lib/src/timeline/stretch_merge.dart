@@ -147,6 +147,7 @@ void _mergeStep(Stretch into, Step stored, Step shown) {
       footer: text.footer ?? shown.text?.footer,
       // It can also be taken back.
       delivery: text.delivery,
+      pictures: text.pictures,
       end: text.end,
     );
   }

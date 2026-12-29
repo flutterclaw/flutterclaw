@@ -160,6 +160,7 @@ final class AgentReply extends TimelineItem {
     this.model,
     this.footer,
     this.delivery,
+    this.pictures = const [],
     this.rowId,
   });
 
@@ -182,6 +183,10 @@ final class AgentReply extends TimelineItem {
 
   /// Set when it was for a messenger too and is not there.
   final Undelivered? delivery;
+
+  /// The addresses of pictures from the web in [text] that can be loaded without
+  /// asking. The others could carry something private to their site.
+  final List<String> pictures;
   final int? rowId;
 
   bool get isLive => live != null;
@@ -578,6 +583,7 @@ final class ChatNotice extends TimelineItem {
 
   final NoticeKind kind;
 
-  /// Markdown, for those kinds that have a text.
+  /// Markdown, for those kinds that have a text. Of [NoticeKind.compacted] it is
+  /// the summary, or empty when the machine keeps that to itself.
   final String text;
 }

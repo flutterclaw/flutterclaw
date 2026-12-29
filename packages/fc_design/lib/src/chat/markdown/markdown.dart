@@ -2,11 +2,12 @@ import 'package:flutter/widgets.dart';
 
 import '../../foundation/theme.dart';
 import '../reply_stream.dart';
+import '../transcript/transcript.dart';
 import 'parser.dart';
 import 'scope.dart';
 import 'view.dart';
 
-export 'scope.dart' show FcLinks;
+export 'scope.dart' show FcLinks, FcWebPictures;
 
 /// Shows Markdown as a page of text: CommonMark with the tables, task lists,
 /// strikethrough and plain links of GitHub, and formulas in TeX.
@@ -19,6 +20,7 @@ class FcMarkdown extends StatefulWidget {
     required String this.text,
     this.streaming = false,
     this.onLink,
+    this.pictures = const {},
     this.style,
     super.key,
   }) : stream = null;
@@ -30,6 +32,7 @@ class FcMarkdown extends StatefulWidget {
     this.style,
     super.key,
   }) : text = null,
+       pictures = const {},
        streaming = true;
 
   final String? text;
@@ -40,6 +43,10 @@ class FcMarkdown extends StatefulWidget {
 
   /// A tap on a link. Defaults to what the [FcLinks] around it do.
   final ValueChanged<Uri>? onLink;
+
+  /// The pictures from the web that are loaded without asking. For the others
+  /// the user is asked once.
+  final Set<Uri> pictures;
 
   /// Merged into the style of running text.
   final TextStyle? style;
@@ -94,7 +101,7 @@ class _FcMarkdownState extends State<FcMarkdown> {
   void _read() {
     final stream = widget.stream;
     _document.update(
-      stream?.text ?? widget.text!,
+      _text,
       streaming: stream != null ? !stream.done : widget.streaming,
     );
     final closed = _document.closed;
@@ -112,6 +119,17 @@ class _FcMarkdownState extends State<FcMarkdown> {
         );
       }
     }
+  }
+
+  /// The user wants to see all pictures of this text.
+  late var _isAgreed = FcTranscript.memoryOf(context)?[_agreement] == true;
+
+  Object get _agreement => ('pictures', _text);
+  String get _text => widget.stream?.text ?? widget.text!;
+
+  void _agree() {
+    FcTranscript.memoryOf(context)?[_agreement] = true;
+    setState(() => _isAgreed = true);
   }
 
   static Widget _group(int index, List<Widget> blocks) => RepaintBoundary(
@@ -144,17 +162,24 @@ class _FcMarkdownState extends State<FcMarkdown> {
     return MarkdownScope(
       style: style,
       onLink: widget.onLink ?? FcLinks.read(context),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ..._groups,
-          for (var i = 0; i * _groupSize < open.length; i++)
-            _group(
-              _groups.length + i,
-              open.skip(i * _groupSize).take(_groupSize).toList(),
-            ),
-        ],
+      child: PictureScope(
+        free: widget.pictures,
+        waiting: _document.webPictures.difference(widget.pictures).length,
+        isAgreed: _isAgreed,
+        isWritten: _document.isFinished,
+        onAgree: _agree,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ..._groups,
+            for (var i = 0; i * _groupSize < open.length; i++)
+              _group(
+                _groups.length + i,
+                open.skip(i * _groupSize).take(_groupSize).toList(),
+              ),
+          ],
+        ),
       ),
     );
   }

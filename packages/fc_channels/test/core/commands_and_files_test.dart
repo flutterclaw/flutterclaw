@@ -4,6 +4,7 @@ import 'package:fc_channels/fc_channels.dart';
 import 'package:fc_channels/testing.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
+import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
 
 import 'support/bench.dart';
@@ -104,6 +105,25 @@ void main() {
         expect(bench.texts, ['Second.']);
       },
     );
+
+    test('/stop ends what the owner runs with /sh', () async {
+      final started = Completer<void>();
+      final bench = await Bench.open(
+        host: FakeHost(
+          shell: FakeShell((_, cancel) async {
+            started.complete();
+            await cancel.whenCancelled;
+            return const ShellResult(output: [], exitCode: 130);
+          }),
+        ),
+      );
+      final running = bench.channel.receive('/sh apk add git', from: 'me');
+      await started.future;
+      await bench.channel.receive('/stop', from: 'me');
+      await running;
+      await bench.sent(1);
+      expect(bench.texts.single, contains('Stopped.'));
+    });
 
     test('/stop does not wait for a download', () async {
       final bench = await Bench.open();
