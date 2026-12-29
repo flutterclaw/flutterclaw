@@ -79,6 +79,9 @@ final class FakeDoors implements Doors {
   final List<({String? text, List<String> paths, List<String> contents})>
   shared = [];
   final List<({String askedBy, String title, String body})> notices = [];
+
+  /// What each of [notices] is about.
+  final List<NoticeSubject?> subjects = [];
   int vibrations = 0;
   bool isTorchOn = false;
 
@@ -124,9 +127,12 @@ final class FakeDoors implements Doors {
     required String title,
     required String body,
     bool isSilent = false,
+    NoticeSubject? about,
+    bool isFromRoutine = false,
   }) async {
     await _control.enter('doors.notify', of: PhoneAbility.notices);
     notices.add((askedBy: askedBy, title: title, body: body));
+    subjects.add(about);
   }
 
   @override

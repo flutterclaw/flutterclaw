@@ -185,6 +185,7 @@ descriptions are the ones the agent reads.
 | `files_from_user` | Let the user choose files on the phone; they are copied into the workspace. | runs | runs |  |
 | `media` | Sound on this phone. | runs / asks | runs / if allowed |  |
 | `notifications` | Notifications of other apps, such as new messages. | runs / asks | runs / if allowed / never | Android `full` |
+| `notify` | Show a notification on the phone of the user, when they should hear of something now: a result they wait for, or something they must not miss. | runs | runs |  |
 | `open` | Show something to the user on the phone: url opens a web address or an app link, app an app by name, settings a page of the settings, map an address or place in the map. | runs / asks | runs / if allowed |  |
 | `phone_status` | Battery, network, free storage and memory, model, system, language and local time of this phone. | runs | runs |  |
 | `run_shortcut` | Run a shortcut of the user in Apple's Shortcuts app by its exact name, and get what it returns. | asks | if allowed | iOS |

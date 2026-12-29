@@ -78,6 +78,9 @@ abstract interface class Player {
 
 enum MediaKey { play, pause, playPause, next, previous, stop }
 
+/// The conversation a notification is about.
+typedef NoticeSubject = ({String agentId, String sessionId});
+
 /// Things that open or show something.
 abstract interface class Doors {
   /// Opens a web page, or an app through its address.
@@ -94,12 +97,15 @@ abstract interface class Doors {
   /// Lets the user choose files. Empty when they closed it.
   Future<List<PhoneFile>> pickFiles({bool many = true});
 
-  /// Shows a notification that [askedBy] wants to be shown.
+  /// Shows a notification that [askedBy] wants to be shown. A tap opens the
+  /// conversation [about] which it is, or the app.
   Future<void> notify({
     required String askedBy,
     required String title,
     required String body,
     bool isSilent = false,
+    NoticeSubject? about,
+    bool isFromRoutine = false,
   });
 
   Future<void> vibrate();

@@ -16,6 +16,7 @@ import 'package:flutterclaw/device/everyday/posted_notices.dart';
 import 'package:flutterclaw/device/everyday/readings.dart';
 import 'package:flutterclaw/device/outside/file_picking.dart';
 import 'package:flutterclaw/device/outside/share_sheet.dart';
+import 'package:flutterclaw/host/notices/notice_load.dart';
 
 Matcher throwsObstacle(Obstacle obstacle) => throwsA(
   isA<PhoneUnavailable>().having((e) => e.obstacle, 'obstacle', obstacle),
@@ -307,6 +308,22 @@ void main() {
         door.notify(askedBy: 'Kay', title: 'x', body: ''),
         throwsObstacle(Obstacle.notAllowed),
       );
+    });
+
+    test('a tap on a notice opens what it is about', () async {
+      final door = doors();
+      await door.notify(
+        askedBy: 'Kay',
+        title: 'Done',
+        body: '',
+        about: (agentId: 'k', sessionId: 's7'),
+        isFromRoutine: true,
+      );
+      final notice = fake.notices.shown.values.single;
+      final load = NoticeLoad.decode(notice.payload);
+      expect(load.chat?.chatId, 's7');
+      expect(load.chat?.agentId, 'k');
+      expect(notice.topic, NoticeTopic.routines);
     });
 
     test('settings, light and vibration', () async {
