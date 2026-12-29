@@ -3184,6 +3184,12 @@ abstract class Words {
   /// **'Never'**
   String get agentsRuleNever;
 
+  /// What a rule is about that counts for one thing a tool does, such as “Camera, only “video””. part is an English word for it, such as video, create or type
+  ///
+  /// In en, this message translates to:
+  /// **'{what}, only “{part}”'**
+  String agentsRulePart(String what, String part);
+
   /// what is the name of a group of tools, such as Files or Calendar and personal data
   ///
   /// In en, this message translates to:
