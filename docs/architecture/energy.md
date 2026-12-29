@@ -230,7 +230,7 @@ on a desk.
    over end, a heartbeat that is late is sent or the connection renewed, a request
    that is overdue is asked again, and a quiet socket gets one ping
    (`ChecksConnection`). For WhatsApp this ping has 6 seconds. The look holds the phone awake
-   for 15 seconds at most, and a connection that is dead is replaced within them.
+   until a dead connection is replaced, for 15 seconds at most.
 4. **Offline costs nothing.** Attempts are not spent and nothing is polled until the
    system reports a network.
 5. **Streaming is batched.** The gateway sends text every 60 to 100 ms. The screen shows
