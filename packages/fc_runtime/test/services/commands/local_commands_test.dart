@@ -123,6 +123,22 @@ void main() {
       expect(await error('/new', by: _group), contains('does not work here'));
       expect(await run('/daily-brief', by: _group), isA<CommandUnknown>());
     });
+
+    test('the owner in a group runs what everybody there may read', () async {
+      const owner = Principal(
+        id: 'telegram:7',
+        surface: Surface.group,
+        isOwnerInGroup: true,
+      );
+      expect(
+        {for (final info in f.commands.commandsFor(owner)) info.name},
+        {'new', 'compress', 'stop', 'help'},
+      );
+      for (final name in ['status', 'sh', 'memory', 'export', 'approve']) {
+        expect(await error('/$name', by: owner), contains('does not work'));
+      }
+      expect(await run('/daily-brief', by: owner), isA<CommandPrompt>());
+    });
   });
 
   group('/model', () {

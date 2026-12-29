@@ -54,6 +54,7 @@ final class LocalCommands implements CommandService {
         arguments: say('[command]'),
         category: 'Info',
         aliases: const ['commands'],
+        isForOwnerInGroup: true,
       ),
       _help,
     ),
@@ -74,7 +75,8 @@ final class LocalCommands implements CommandService {
   ];
 
   bool _isAllowed(CommandInfo info, Principal by) =>
-      info.surfaces.contains(by.surface) &&
+      (info.surfaces.contains(by.surface) ||
+          by.isOwnerInGroup && info.isForOwnerInGroup) &&
       (!info.needsOwner ||
           mayChangePhone(
             _kernel,
@@ -190,12 +192,13 @@ final class LocalCommands implements CommandService {
         .where((skill) => normalizeCommandName(skill.name) == name)
         .firstOrNull;
     if (skill == null) return const CommandUnknown();
-    // Whoever writes in a group decides about the task, not about the skill.
+    // Whoever writes in a group decides about the task, not about the skill,
+    // unless it is the owner.
     if (!const {
       Surface.app,
       Surface.client,
       Surface.directMessage,
-    }.contains(call.by.surface)) {
+    }.contains(call.by.rulesOf)) {
       return const CommandUnknown();
     }
     if (!skill.isEnabled) {

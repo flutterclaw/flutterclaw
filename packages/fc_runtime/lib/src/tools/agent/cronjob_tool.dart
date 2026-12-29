@@ -411,7 +411,7 @@ final class CronjobTool extends Tool
   /// it works for.
   Principal _agentOf(ToolContext context) => Principal(
     id: CronChange.agent(context.agentId),
-    surface: context.principal.surface,
+    surface: context.principal.rulesOf,
     label: _kernel.agents.find(context.agentId)?.name ?? '',
   );
 

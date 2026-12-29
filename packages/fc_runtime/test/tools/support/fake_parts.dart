@@ -110,7 +110,8 @@ final class FakeInteractions implements InteractionService {
 
   @override
   bool canAsk(Principal by) => switch (by.surface) {
-    Surface.group || Surface.scheduled => false,
+    Surface.group => by.isOwnerInGroup,
+    Surface.scheduled => false,
     Surface.subagent => switch (_kernel.store.subagents
         .ofSession(by.id.replaceFirst('subagent:', ''))
         ?.parentPrincipal) {

@@ -14,6 +14,7 @@ List<SlashCommand> sessionCommands(Phrases say) => [
       description: say('Start a new chat'),
       arguments: say('[title]'),
       aliases: ['reset'],
+      isForOwnerInGroup: true,
     ),
     _new,
   ),
@@ -49,11 +50,16 @@ List<SlashCommand> sessionCommands(Phrases say) => [
       ),
       arguments: say('[what to keep in mind | --preview]'),
       aliases: ['compact'],
+      isForOwnerInGroup: true,
     ),
     _compress,
   ),
   SlashCommand(
-    CommandInfo(name: 'stop', description: say('Stop the answer')),
+    CommandInfo(
+      name: 'stop',
+      description: say('Stop the answer'),
+      isForOwnerInGroup: true,
+    ),
     _stop,
   ),
   SlashCommand(

@@ -30,9 +30,7 @@ Future<void> readFiles(Turn turn) async {
   if (rows.isEmpty) return;
   turn.feed.status('files', kernel.say('Reading the attached files'));
   final session = turn.session;
-  // A group never gets to see files of the workspace, and what strangers send
-  // there does not belong into it.
-  final hasPlaces = turn.by.surface != Surface.group && !isGroupChat(session);
+  final isGroup = turn.by.surface == Surface.group || isGroupChat(session);
   final workspace = session.workspace ?? turn.agent.workspace;
   final model = turn.models.firstOrNull;
   final window = model == null
@@ -43,6 +41,10 @@ Future<void> readFiles(Turn turn) async {
   );
   for (final row in rows) {
     final id = row.message.id;
+    // A group never gets to see files of the workspace, and what strangers send
+    // there does not belong into it. What its owner sends does.
+    final hasPlaces =
+        !isGroup || turn.by.isOwnerInGroup && row.turnId == turn.turnId;
     final sound = TurnSound(turn);
     final files = await sound.read(
       row.message.media,
@@ -80,7 +82,7 @@ Future<void> readFiles(Turn turn) async {
             hint == null ? section : '$section\n$hint',
           ),
           // Whoever writes in a group is no more trusted than what they say.
-          hasPlaces ? spoken : neutralizeMarkers(defangMarkers(spoken)),
+          !isGroup ? spoken : neutralizeMarkers(defangMarkers(spoken)),
         ),
       );
       if (spoken.isNotEmpty) messages.addSpoken(id, spoken);

@@ -16,8 +16,9 @@ final Logger _log = Logger('fc.channels.questions');
 /// Asks in a chat what the agent wants to know from the person who writes
 /// there.
 ///
-/// An approval is shown to nobody but the owner, in a direct chat. Everybody
-/// else waits while the owner is asked on the phone.
+/// An approval is shown to nobody but the owner, in a direct chat, also when they
+/// asked for something in a group. Everybody else waits while the owner is asked
+/// on the phone.
 final class Questions {
   Questions(
     this._runtime, {
@@ -69,11 +70,28 @@ final class Questions {
 
   void _opened(OpenPrompt prompt) {
     if (_runtime.sessions.find(prompt.sessionId) == null) return;
-    final origin = _origins.ofRunning(prompt.sessionId);
+    var origin = _origins.ofRunning(prompt.sessionId);
+    if (origin != null && prompt is ApprovalPrompt) origin = _inPrivate(origin);
     if (origin == null) return;
-    if (prompt is ApprovalPrompt && !_principalOf(origin).canApprove) return;
     final asked = _open[prompt.id] = AskedPrompt(prompt, origin);
     unawaited(_ask(asked));
+  }
+
+  /// Where whoever is behind [origin] can be asked for a permission: the direct
+  /// chat with the owner. Null for everybody else, and for an owner who has only
+  /// written in groups.
+  ChatOrigin? _inPrivate(ChatOrigin origin) {
+    final by = _principalOf(origin);
+    if (by.canApprove) return origin;
+    if (!by.isOwnerInGroup) return null;
+    final sender = origin.sender;
+    final chat = _runtime.deliveries.ownersChat(
+      origin.channel,
+      among: {sender.id, ...sender.aliases},
+    );
+    return chat == null
+        ? null
+        : ChatOrigin(target: chat, kind: ChatKind.direct, sender: sender);
   }
 
   Future<void> _ask(AskedPrompt asked) async {

@@ -55,7 +55,8 @@ final class LocalInteractions implements InteractionService, PromptGate {
     Surface.directMessage ||
     Surface.peer => true,
     // Anyone can write in a group, so its requests do not reach the owner.
-    Surface.group || Surface.scheduled => false,
+    Surface.group => by.isOwnerInGroup,
+    Surface.scheduled => false,
     Surface.subagent => switch (_parentOf(by)) {
       final parent? => canAsk(parent),
       null => false,
@@ -187,9 +188,9 @@ final class LocalInteractions implements InteractionService, PromptGate {
   /// app itself is out of its reach.
   static bool _isWithin(ScreenReach reach, Principal by) => switch (reach) {
     ScreenReach.nobody => false,
-    ScreenReach.chats => by.surface == Surface.directMessage,
+    ScreenReach.chats => by.rulesOf == Surface.directMessage,
     ScreenReach.programs =>
-      by.surface == Surface.directMessage || by.isOnThisPhone,
+      by.rulesOf == Surface.directMessage || by.isOnThisPhone,
   };
 
   Future<_Outcome> _ask(

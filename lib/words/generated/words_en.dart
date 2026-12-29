@@ -4001,7 +4001,7 @@ class WordsEn extends Words {
 
   @override
   String get channelsGroupsOwn =>
-      'In a group you add, your agent answers when somebody mentions you. In all others it does nothing.';
+      'In a group you add, your agent answers when somebody mentions you or replies to it. In all others it does nothing.';
 
   @override
   String channelsNoGroups(String messenger) {
@@ -14156,7 +14156,7 @@ class WordsEn extends Words {
 
   @override
   String get welcomeNoteGroupsAbout =>
-      'Your agent answers where it did before. In a group it now only talks, searches the web and reads pages. You can turn off each group on the page of the messenger.';
+      'Your agent answers where it did before. For others in a group it now only talks, searches the web and reads pages. You can turn off each group on the page of the messenger.';
 
   @override
   String welcomeNoteChannel(String channel) {
