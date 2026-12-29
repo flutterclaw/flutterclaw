@@ -93,7 +93,7 @@ bool _isRunning(HermesCronJob job) {
 }
 
 /// Only the gateway of this app says so: [reason] in the language of its phone,
-/// and [kind] as the token of an `EnergyReason`, which phones did not send at
+/// and [kind] as the token of a `CronHold`, which phones did not send at
 /// first. Hermes itself runs on machines without such limits.
 RoutineWait? _waitOf(String? reason, String? kind) => reason == null
     ? null
@@ -106,6 +106,7 @@ RoutineWait? _waitOf(String? reason, String? kind) => reason == null
           RoutineWaitKind.overheated,
           text: reason,
         ),
+        'offline' => RoutineWait(RoutineWaitKind.offline, text: reason),
         _ => RoutineWait(RoutineWaitKind.other, text: reason),
       };
 

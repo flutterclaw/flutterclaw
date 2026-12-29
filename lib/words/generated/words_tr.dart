@@ -9428,6 +9428,13 @@ class WordsTr extends Words {
       'Telefon çok sıcak. Soğuyunca rutin kendiliğinden başlar.';
 
   @override
+  String get routinesWaitNetwork => 'Waits for the network';
+
+  @override
+  String get routinesWaitNetworkMore =>
+      'This phone has no network. The routine starts by itself when it has one again.';
+
+  @override
   String get routinesWaitBusy => 'Ajanın boşalmasını bekliyor';
 
   @override

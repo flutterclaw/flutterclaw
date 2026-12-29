@@ -1,3 +1,5 @@
+import 'dart:math' show min;
+
 import 'package:fc_core/fc_core.dart';
 
 import '../../api/cron.dart';
@@ -75,12 +77,18 @@ const List<Duration> cronRetryDelays = [
     );
   }
 
-  final count = streak + 1;
+  // A network without the internet looks like one. However long that lasts, the
+  // job is right.
+  final count = result.isConnection
+      ? min(streak + 1, maxCronFailures - 1)
+      : streak + 1;
   if (job.state != CronJobState.active) {
     return (job: summary, streak: count, pauseReason: null, isRetry: false);
   }
-  final retryAt = result.canRetry && count <= cronRetryDelays.length
-      ? now.add(cronRetryDelays[count - 1])
+  final isOnlyDate = result.isConnection && !goesOn;
+  final retryAt =
+      result.canRetry && (count <= cronRetryDelays.length || isOnlyDate)
+      ? now.add(cronRetryDelays[min(count, cronRetryDelays.length) - 1])
       : null;
   final pauseReason = count >= maxCronFailures
       ? say('Paused, because it failed {count} times in a row.', {

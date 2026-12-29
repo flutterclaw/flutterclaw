@@ -9195,6 +9195,13 @@ class WordsKo extends Words {
   String get routinesWaitHeatMore => '휴대폰이 너무 뜨거워요. 식으면 루틴이 자동으로 시작돼요.';
 
   @override
+  String get routinesWaitNetwork => 'Waits for the network';
+
+  @override
+  String get routinesWaitNetworkMore =>
+      'This phone has no network. The routine starts by itself when it has one again.';
+
+  @override
   String get routinesWaitBusy => '에이전트가 시간이 날 때까지 대기';
 
   @override

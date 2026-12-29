@@ -6,7 +6,7 @@ import 'package:fc_client/src/api/routines.dart';
 import 'package:fc_client/src/hermes/books/routine_codec.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_hermes/fc_hermes.dart';
-import 'package:fc_runtime/fc_runtime.dart' show EnergyReason;
+import 'package:fc_runtime/fc_runtime.dart' show CronHold;
 import 'package:test/test.dart';
 
 import 'support/fake_hermes.dart';
@@ -296,7 +296,7 @@ void main() {
         HermesCronJob.fromJson({
           ...job(),
           'waiting_reason': 'Der Akku ist fast leer',
-          'waiting_kind': EnergyReason.emptyBattery.token,
+          'waiting_kind': CronHold.emptyBattery.token,
         }),
         machineId: 'm1',
         agentId: 'default',
@@ -308,12 +308,21 @@ void main() {
     );
     // The texts that the gateway of the phone sends.
     expect(
-      waiting(EnergyReason.emptyBattery.text)?.kind,
+      waiting(CronHold.emptyBattery.text)?.kind,
       RoutineWaitKind.emptyBattery,
     );
+    expect(waiting(CronHold.overheated.text)?.kind, RoutineWaitKind.overheated);
     expect(
-      waiting(EnergyReason.overheated.text)?.kind,
-      RoutineWaitKind.overheated,
+      routineOf(
+        HermesCronJob.fromJson({
+          ...job(),
+          'waiting_reason': CronHold.offline.text,
+          'waiting_kind': CronHold.offline.token,
+        }),
+        machineId: 'm1',
+        agentId: 'default',
+      ).waitingFor?.kind,
+      RoutineWaitKind.offline,
     );
     expect(
       waiting('The disk is full'),

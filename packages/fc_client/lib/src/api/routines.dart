@@ -87,6 +87,9 @@ enum RoutineWaitKind {
   /// The phone is too hot.
   overheated,
 
+  /// The phone has no network.
+  offline,
+
   /// The agent works on something else.
   busy,
 

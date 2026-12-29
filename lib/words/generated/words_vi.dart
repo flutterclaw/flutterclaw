@@ -9371,6 +9371,13 @@ class WordsVi extends Words {
       'Điện thoại quá nóng. Việc tự động sẽ tự chạy khi điện thoại đã nguội.';
 
   @override
+  String get routinesWaitNetwork => 'Waits for the network';
+
+  @override
+  String get routinesWaitNetworkMore =>
+      'This phone has no network. The routine starts by itself when it has one again.';
+
+  @override
   String get routinesWaitBusy => 'Đang chờ trợ lý rảnh';
 
   @override

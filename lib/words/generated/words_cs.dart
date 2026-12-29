@@ -9499,6 +9499,13 @@ class WordsCs extends Words {
       'Telefon je příliš horký. Rutina se spustí sama, až vychladne.';
 
   @override
+  String get routinesWaitNetwork => 'Waits for the network';
+
+  @override
+  String get routinesWaitNetworkMore =>
+      'This phone has no network. The routine starts by itself when it has one again.';
+
+  @override
   String get routinesWaitBusy => 'Čeká, až bude mít agent čas';
 
   @override

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:fc_core/fc_core.dart';
-import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_llm/fc_llm.dart' show LlmFailure;
 import 'package:meta/meta.dart';
 
 import '../../api/event.dart';
@@ -19,6 +19,7 @@ final class CronResult {
     this.text = '',
     this.error,
     this.canRetry = false,
+    this.isConnection = false,
   });
 
   CronResult.stopped(Phrases say)
@@ -42,7 +43,8 @@ final class CronResult {
             final failure? => modelTrouble(failure, say),
             null => say('The run failed.'),
           },
-          canRetry: !_needsUser.contains(turn.failure?.failure),
+          canRetry: !needsUser(turn.failure?.failure),
+          isConnection: _ofConnection.contains(turn.failure?.failure),
         ),
       };
 
@@ -55,24 +57,20 @@ final class CronResult {
   /// Hermes' sign that a run which produced an answer still failed.
   static const String failureToken = '[CRON_FAILURE]';
 
-  /// Failures that trying again a minute later cannot fix.
-  static const Set<LlmFailure?> _needsUser = {
-    LlmFailure.auth,
-    LlmFailure.authPermanent,
-    LlmFailure.billing,
-    LlmFailure.regionBlocked,
-    LlmFailure.modelNotFound,
-    LlmFailure.modelEntitlement,
-    LlmFailure.dataPolicy,
-    LlmFailure.contentPolicy,
-    LlmFailure.notConfigured,
-  };
-
   /// `ok`, `silent`, `error`, `interrupted` or `missed`.
   final String status;
   final String text;
   final String? error;
   final bool canRetry;
+
+  /// Nothing was reached, which says something about the network and nothing
+  /// about the job.
+  final bool isConnection;
+
+  static const Set<LlmFailure?> _ofConnection = {
+    LlmFailure.network,
+    LlmFailure.tls,
+  };
 
   bool get isFailure => status == failed;
   bool get isSuccess => status == ok || status == silent;

@@ -9312,6 +9312,13 @@ class WordsTh extends Words {
       'โทรศัพท์ร้อนเกินไป กิจวัตรจะเริ่มเองเมื่อเย็นลงแล้ว';
 
   @override
+  String get routinesWaitNetwork => 'Waits for the network';
+
+  @override
+  String get routinesWaitNetworkMore =>
+      'This phone has no network. The routine starts by itself when it has one again.';
+
+  @override
   String get routinesWaitBusy => 'รอจนกว่าเอเจนต์จะว่าง';
 
   @override

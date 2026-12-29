@@ -9477,6 +9477,13 @@ class WordsPt extends Words {
       'O celular está quente demais. A rotina começa sozinha quando ele esfriar.';
 
   @override
+  String get routinesWaitNetwork => 'Waits for the network';
+
+  @override
+  String get routinesWaitNetworkMore =>
+      'This phone has no network. The routine starts by itself when it has one again.';
+
+  @override
   String get routinesWaitBusy => 'Esperando o agente ter tempo';
 
   @override

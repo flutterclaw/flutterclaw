@@ -7,7 +7,6 @@ import 'agent.dart';
 import 'catalog.dart';
 import 'channel.dart';
 import 'cron.dart';
-import 'energy.dart';
 import 'principal.dart';
 import 'prompt.dart';
 import 'tool.dart';
@@ -117,10 +116,10 @@ abstract interface class CronService {
   /// Every result of the job counts as read. Takes its notification away.
   Future<void> markRead(String id);
 
-  /// Why [job], which is due, has not started: the phone is too empty or too
-  /// hot. It starts by itself when that is over. Null when nothing holds it
+  /// Why [job], which is due, has not started: the phone is too empty, too hot
+  /// or without a network. It starts by itself when that is over. Null when nothing holds it
   /// back. `Catalog.cron` is announced when this changes.
-  EnergyReason? waitingFor(CronJob job);
+  CronHold? waitingFor(CronJob job);
 
   /// Newest first.
   List<CronRun> runs(String jobId, {int limit = 20});

@@ -569,7 +569,7 @@ void main() {
       expect(f.cron.runs(job.id), isEmpty);
       // It is still due, and whoever looks can see why it did not run.
       expect(reload(job).nextRunAt, DateTime.utc(2027, 1, 4, 10));
-      expect(f.cron.waitingFor(reload(job)), EnergyReason.emptyBattery);
+      expect(f.cron.waitingFor(reload(job)), CronHold.emptyBattery);
       expect(announced, [Catalog.cron]);
 
       battery(5, isCharging: true);
@@ -642,6 +642,69 @@ void main() {
       });
       expect(f.cron.waitingFor(reload(job)), isNull);
       expect(f.host.wakes.at, isNull);
+    });
+  });
+
+  group('a phone without a network', () {
+    void network({required bool isOnline}) => f.host.status = DeviceStatus(
+      timeZone: 'UTC',
+      batteryPercent: 80,
+      isOnline: isOnline,
+    );
+
+    test('lets a job wait, and runs it once when it is back', () async {
+      await f.config.patch({
+        'model': {'default': 'openai/gpt-5.2'},
+      });
+      f.cron.start();
+      final job = await create(hourly);
+      network(isOnline: false);
+      await pass(const Duration(hours: 1));
+      await pass(const Duration(hours: 8));
+      expect(f.prompts.submitted, isEmpty);
+      expect(f.cron.waitingFor(reload(job)), CronHold.offline);
+      expect(reload(job).state, CronJobState.active);
+
+      network(isOnline: true);
+      await f.settle();
+      expect(f.prompts.submitted, hasLength(1));
+      expect(f.cron.waitingFor(reload(job)), isNull);
+      expect(reload(job).nextRunAt, DateTime.utc(2027, 1, 4, 19));
+    });
+
+    test('does not hold back a job whose model is near', () async {
+      f.cron.start();
+      await f.config.patch({
+        'providers': {
+          'home': {'base_url': 'http://192.168.1.20:11434/v1'},
+        },
+        'model': {'default': 'home/llama3.2'},
+      });
+      await create(hourly);
+      network(isOnline: false);
+      await pass(const Duration(hours: 1));
+      expect(f.prompts.submitted, hasLength(1));
+    });
+
+    test('is never the reason to pause a job', () async {
+      f.cron.start();
+      final job = await create(hourly);
+      final once = await create(RunOnce(DateTime.utc(2027, 1, 4, 9, 30)));
+      // Behind a sign-in page of a hotel the phone counts as online.
+      for (var hour = 0; hour < 9; hour++) {
+        await pass(const Duration(hours: 1));
+        for (final prompt in f.prompts.submitted) {
+          f.prompts.finish(
+            prompt.submissionId,
+            text: '',
+            status: TurnStatus.error,
+            failure: LlmFailure.network,
+          );
+        }
+        await f.settle();
+      }
+      expect(reload(job).state, CronJobState.active);
+      expect(reload(once).state, CronJobState.active);
     });
   });
 

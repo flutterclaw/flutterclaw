@@ -177,6 +177,7 @@ void main() {
       for (final (kind, said) in [
         (RoutineWaitKind.emptyBattery, 'Waits for the battery'),
         (RoutineWaitKind.overheated, 'Waits for the phone to cool down'),
+        (RoutineWaitKind.offline, 'Waits for the network'),
         (RoutineWaitKind.busy, 'Waits until the agent has time'),
         (RoutineWaitKind.offHours, 'Waits for the working hours'),
         (RoutineWaitKind.other, 'Waits: maintenance'),

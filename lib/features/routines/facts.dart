@@ -47,6 +47,7 @@ extension WaitWords on Words {
   String waiting(RoutineWait wait) => switch (wait.kind) {
     RoutineWaitKind.emptyBattery => routinesWaitBattery,
     RoutineWaitKind.overheated => routinesWaitHeat,
+    RoutineWaitKind.offline => routinesWaitNetwork,
     RoutineWaitKind.busy => routinesWaitBusy,
     RoutineWaitKind.offHours => routinesWaitHours,
     RoutineWaitKind.other => routinesWaitOther(wait.text),
@@ -56,6 +57,7 @@ extension WaitWords on Words {
   String waitingMore(RoutineWait wait) => switch (wait.kind) {
     RoutineWaitKind.emptyBattery => routinesWaitBatteryMore,
     RoutineWaitKind.overheated => routinesWaitHeatMore,
+    RoutineWaitKind.offline => routinesWaitNetworkMore,
     _ => '${waiting(wait)}.',
   };
 }

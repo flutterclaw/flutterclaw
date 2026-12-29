@@ -3,6 +3,7 @@ import 'package:fc_llm/fc_llm.dart';
 import 'package:meta/meta.dart';
 
 import 'cron_trigger.dart';
+import 'energy.dart';
 import 'prompt.dart';
 
 export 'cron_trigger.dart';
@@ -112,6 +113,32 @@ enum CronJobState { active, paused, completed }
 
 /// Work the agent does by itself, at certain times or when something happens.
 /// The UI calls it a routine.
+/// What keeps a job that is due from starting.
+enum CronHold {
+  emptyBattery,
+  overheated,
+
+  /// There is no network, and its model is not on this phone or in its network.
+  offline;
+
+  /// For people. No final period.
+  String words(Phrases say) => switch (this) {
+    emptyBattery => EnergyReason.emptyBattery.words(say),
+    overheated => EnergyReason.overheated.words(say),
+    offline => say('The phone has no network'),
+  };
+
+  /// In English, for programs that know it.
+  String get text => words(const Phrases());
+
+  /// The name on the wire.
+  String get token => switch (this) {
+    emptyBattery => EnergyReason.emptyBattery.token,
+    overheated => EnergyReason.overheated.token,
+    offline => 'offline',
+  };
+}
+
 @immutable
 final class CronJob {
   const CronJob({

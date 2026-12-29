@@ -9190,6 +9190,13 @@ class WordsJa extends Words {
   String get routinesWaitHeatMore => 'スマートフォンが熱くなりすぎています。冷えると、ルーティンは自動的に始まります。';
 
   @override
+  String get routinesWaitNetwork => 'Waits for the network';
+
+  @override
+  String get routinesWaitNetworkMore =>
+      'This phone has no network. The routine starts by itself when it has one again.';
+
+  @override
   String get routinesWaitBusy => 'エージェントの手が空くのを待機中';
 
   @override

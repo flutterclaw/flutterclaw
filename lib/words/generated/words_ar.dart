@@ -9540,6 +9540,13 @@ class WordsAr extends Words {
       'الهاتف ساخن جدًا. يبدأ الروتين من تلقاء نفسه عندما يبرد.';
 
   @override
+  String get routinesWaitNetwork => 'Waits for the network';
+
+  @override
+  String get routinesWaitNetworkMore =>
+      'This phone has no network. The routine starts by itself when it has one again.';
+
+  @override
   String get routinesWaitBusy => 'ينتظر حتى يتفرغ الوكيل';
 
   @override

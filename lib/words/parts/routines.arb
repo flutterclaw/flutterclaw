@@ -848,6 +848,8 @@
   "routinesWaitBatteryMore": "The battery is almost empty. The routine starts by itself when the phone is charging.",
   "routinesWaitHeat": "Waits for the phone to cool down",
   "routinesWaitHeatMore": "The phone is too hot. The routine starts by itself when it has cooled down.",
+  "routinesWaitNetwork": "Waits for the network",
+  "routinesWaitNetworkMore": "This phone has no network. The routine starts by itself when it has one again.",
   "routinesWaitBusy": "Waits until the agent has time",
   "routinesWaitHours": "Waits for the working hours of the agent",
   "routinesWaitOther": "Waits: {reason}",

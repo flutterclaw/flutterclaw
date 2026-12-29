@@ -129,6 +129,11 @@ for, and clients are told when that begins. Nothing keeps the process busy
 meanwhile: the charger or the battery starts it, and the alarm of the system looks
 once an hour, for a process that has ended.
 
+A routine that is due also waits while the phone has no network, unless its model runs on the
+phone or in the network at home. A run that could not reach anything all the same, such as behind
+the sign-in page of a hotel, is tried again and never pauses the routine: the failure says nothing
+about it. Five other failures in a row do.
+
 Channels stay connected. A message to the phone is a person who asks.
 
 WhatsApp decrypts before the runtime hears of a message, and must not fall asleep between that

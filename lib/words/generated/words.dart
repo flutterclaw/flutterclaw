@@ -15046,6 +15046,18 @@ abstract class Words {
   /// **'The phone is too hot. The routine starts by itself when it has cooled down.'**
   String get routinesWaitHeatMore;
 
+  /// No description provided for @routinesWaitNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Waits for the network'**
+  String get routinesWaitNetwork;
+
+  /// No description provided for @routinesWaitNetworkMore.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no network. The routine starts by itself when it has one again.'**
+  String get routinesWaitNetworkMore;
+
   /// No description provided for @routinesWaitBusy.
   ///
   /// In en, this message translates to:

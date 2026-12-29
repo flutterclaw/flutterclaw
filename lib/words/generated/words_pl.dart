@@ -9526,6 +9526,13 @@ class WordsPl extends Words {
       'Telefon jest zbyt gorący. Rutyna uruchomi się sama, gdy ostygnie.';
 
   @override
+  String get routinesWaitNetwork => 'Waits for the network';
+
+  @override
+  String get routinesWaitNetworkMore =>
+      'This phone has no network. The routine starts by itself when it has one again.';
+
+  @override
   String get routinesWaitBusy => 'Czeka, aż agent będzie miał czas';
 
   @override

@@ -9424,6 +9424,13 @@ class WordsEs extends Words {
       'El teléfono está demasiado caliente. La rutina se iniciará sola cuando se enfríe.';
 
   @override
+  String get routinesWaitNetwork => 'Waits for the network';
+
+  @override
+  String get routinesWaitNetworkMore =>
+      'This phone has no network. The routine starts by itself when it has one again.';
+
+  @override
   String get routinesWaitBusy => 'Espera a que el agente tenga tiempo';
 
   @override

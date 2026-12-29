@@ -9438,6 +9438,13 @@ class WordsIt extends Words {
       'Il telefono è troppo caldo. La routine parte da sola quando si è raffreddato.';
 
   @override
+  String get routinesWaitNetwork => 'Waits for the network';
+
+  @override
+  String get routinesWaitNetworkMore =>
+      'This phone has no network. The routine starts by itself when it has one again.';
+
+  @override
   String get routinesWaitBusy => 'Aspetta che l’agente abbia tempo';
 
   @override

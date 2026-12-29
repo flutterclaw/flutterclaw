@@ -9524,6 +9524,13 @@ class WordsUk extends Words {
       'Телефон перегрівся. Сценарій запуститься сам, коли він охолоне.';
 
   @override
+  String get routinesWaitNetwork => 'Waits for the network';
+
+  @override
+  String get routinesWaitNetworkMore =>
+      'This phone has no network. The routine starts by itself when it has one again.';
+
+  @override
   String get routinesWaitBusy => 'Чекає, поки агент звільниться';
 
   @override

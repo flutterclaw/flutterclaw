@@ -9410,6 +9410,13 @@ class WordsHi extends Words {
       'फ़ोन बहुत गर्म है। ठंडा होने पर रूटीन अपने आप शुरू होगा।';
 
   @override
+  String get routinesWaitNetwork => 'Waits for the network';
+
+  @override
+  String get routinesWaitNetworkMore =>
+      'This phone has no network. The routine starts by itself when it has one again.';
+
+  @override
   String get routinesWaitBusy => 'एजेंट के खाली होने का इंतज़ार';
 
   @override

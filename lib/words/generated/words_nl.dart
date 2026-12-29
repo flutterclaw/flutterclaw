@@ -9435,6 +9435,13 @@ class WordsNl extends Words {
       'De telefoon is te heet. De routine start vanzelf als die is afgekoeld.';
 
   @override
+  String get routinesWaitNetwork => 'Waits for the network';
+
+  @override
+  String get routinesWaitNetworkMore =>
+      'This phone has no network. The routine starts by itself when it has one again.';
+
+  @override
   String get routinesWaitBusy => 'Wacht tot de agent tijd heeft';
 
   @override

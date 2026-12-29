@@ -9396,6 +9396,13 @@ class WordsId extends Words {
       'Ponsel terlalu panas. Rutinitas mulai sendiri setelah dingin.';
 
   @override
+  String get routinesWaitNetwork => 'Waits for the network';
+
+  @override
+  String get routinesWaitNetworkMore =>
+      'This phone has no network. The routine starts by itself when it has one again.';
+
+  @override
   String get routinesWaitBusy => 'Menunggu sampai agen sempat';
 
   @override

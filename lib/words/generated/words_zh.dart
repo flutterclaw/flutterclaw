@@ -9077,6 +9077,13 @@ class WordsZh extends Words {
   String get routinesWaitHeatMore => '手机过热。降温后定时任务会自动开始。';
 
   @override
+  String get routinesWaitNetwork => 'Waits for the network';
+
+  @override
+  String get routinesWaitNetworkMore =>
+      'This phone has no network. The routine starts by itself when it has one again.';
+
+  @override
   String get routinesWaitBusy => '等待智能体空闲';
 
   @override
