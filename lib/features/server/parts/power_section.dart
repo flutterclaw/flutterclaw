@@ -11,8 +11,8 @@ import '../../../app/services/app_services.dart';
 import '../../../app/services/outside.dart';
 import '../../../app/state/live_watch.dart';
 import '../../../words/words.dart';
-import '../../settings/choice_sheet.dart';
 import '../background.dart';
+import '../reliability.dart';
 import 'plugged_in.dart';
 
 /// Where the power comes from, how much of it the agents may use, and why they
@@ -28,36 +28,11 @@ class ServerPower extends ConsumerStatefulWidget {
 
 class _ServerPowerState extends ConsumerState<ServerPower>
     with Acting<ServerPower> {
-  static const String _path = 'energy.reliability';
-
-  List<Choice<String>> _choices(Words words) => [
-    (
-      value: 'auto',
-      title: words.settingsSystemDefault,
-      subtitle: words.settingsSetReliabilityAuto,
-    ),
-    (
-      value: 'maximum',
-      title: words.settingsSetReliabilityMaximum,
-      subtitle: words.settingsSetReliabilityMaximumMore,
-    ),
-    (
-      value: 'saving',
-      title: words.settingsSetReliabilitySaving,
-      subtitle: words.settingsSetReliabilitySavingMore,
-    ),
-  ];
-
   Future<void> _choose(String chosen) async {
-    final next = await showChoiceSheet(
-      context,
-      title: context.words.settingsSetReliability,
-      choices: _choices(context.words),
-      chosen: chosen,
-    );
-    if (next == null || next.value == chosen || !mounted) return;
+    final next = await Reliability.choose(context, ref, chosen: chosen);
+    if (next == null || !mounted) return;
     final settings = ref.read(thisPhoneProvider).settings;
-    await act(() => settings.set(_path, next.value));
+    await act(() => settings.set(Reliability.path, next));
   }
 
   static ({String title, String? subtitle}) _battery(
@@ -94,8 +69,9 @@ class _ServerPowerState extends ConsumerState<ServerPower>
     final Background(:readings, :isFree, :run, :stop) = widget.background;
     final settings = ref.watch(thisPhoneProvider).settings;
     settings.all.watch(context);
-    final chosen = '${settings[_path] ?? 'auto'}';
-    final isAndroid = ref.watch(factsProvider).isAndroid;
+    final chosen = Reliability.of(settings);
+    final facts = ref.watch(factsProvider);
+    final isAndroid = facts.isAndroid;
     final battery = readings?.battery == null
         ? null
         : _battery(readings!, words);
@@ -117,7 +93,7 @@ class _ServerPowerState extends ConsumerState<ServerPower>
             iconTone: FcTone.neutral,
             title: words.serverReliability,
             subtitle: [
-              for (final choice in _choices(words))
+              for (final choice in Reliability.choices(words, facts))
                 if (choice.value == chosen) choice.title,
             ].firstOrNull,
             busy: isBusy(),

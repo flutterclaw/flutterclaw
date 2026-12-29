@@ -3030,6 +3030,10 @@ class WordsPl extends Words {
       'Wiadomości przychodzą, gdy FlutterClaw może działać w tle.';
 
   @override
+  String get channelsBackgroundLate =>
+      'On battery, answers can be some minutes late while the screen is off.';
+
+  @override
   String get channelsBackgroundSetUp => 'Sprawdź ten telefon';
 
   @override
@@ -12295,6 +12299,10 @@ class WordsPl extends Words {
       'The phone stays awake while it charges. On battery it sleeps where it can and looks at its connections every few minutes.';
 
   @override
+  String get settingsSetReliabilityAutoFull =>
+      'The phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes.';
+
+  @override
   String get settingsSetReliabilityMaximum => 'Always at once';
 
   @override
@@ -12876,7 +12884,7 @@ class WordsPl extends Words {
 
   @override
   String get welcomeServerAbout =>
-      'Your agent lives here and answers at any time, also while the app is closed. Keep the phone online, and on a charger if you can.';
+      'Your agent lives here and answers also while the app is closed. Keep the phone online, and on a charger if you can: on battery, answers can be some minutes late.';
 
   @override
   String get welcomeServerAboutApple =>

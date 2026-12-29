@@ -61,12 +61,12 @@ class _AdvancedPageState extends ConsumerState<AdvancedPage> {
     final own = <SettingPlace, List<SettingField>>{};
     final groups = <String, List<SettingField>>{};
     final looks = <SettingField, SettingLook>{};
-    final isAndroid = ref.watch(factsProvider).isAndroid;
+    final facts = ref.watch(factsProvider);
     for (final field in settingFieldsFor(
-      isAndroid: isAndroid,
+      isAndroid: facts.isAndroid,
       fields: _fields,
     )) {
-      final look = SettingLook.of(field, words, agents: agents);
+      final look = SettingLook.of(field, words, agents: agents, facts: facts);
       if (!field.matches(terms, '${look.title} ${look.description}')) continue;
       looks[field] = look;
       final group = switch (look.place) {

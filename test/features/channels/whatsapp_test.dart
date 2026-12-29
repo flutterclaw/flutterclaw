@@ -169,6 +169,21 @@ void main() {
       expect(find.text(words.channelsBackgroundAndroid), findsOneWidget);
     });
 
+    testWidgets('says on the edition of the store that answers can be late, '
+        'and offers more', (tester) async {
+      final app = channelsApp(isAndroid: true, isFromStore: true);
+      app.outside.isFree = true;
+      await _open(tester, app);
+      final words = shownWords;
+      expect(find.text(words.channelsBackgroundLate), findsOneWidget);
+      await _tap(tester, words.serverReliability);
+      expect(find.text(words.settingsSetReliabilityAuto), findsOneWidget);
+      await tester.tap(find.text(words.settingsSetReliabilityMaximum));
+      await tester.pumpAndSettle();
+      expect(app.thisPhone.settings['energy.reliability'], 'maximum');
+      expect(find.text(words.channelsBackgroundLate), findsNothing);
+    });
+
     testWidgets('says when WhatsApp cannot be opened', (tester) async {
       final app = channelsApp();
       app.outside.canOpen = false;

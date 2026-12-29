@@ -45,7 +45,7 @@
   "@welcomeNext": {"description": "Button that leads to the next page of the first start"},
   "welcomeServer": "Your phone is now a server",
   "@welcomeServer": {"description": "Title of a page of the first start, after the agent got its name"},
-  "welcomeServerAbout": "Your agent lives here and answers at any time, also while the app is closed. Keep the phone online, and on a charger if you can.",
+  "welcomeServerAbout": "Your agent lives here and answers also while the app is closed. Keep the phone online, and on a charger if you can: on battery, answers can be some minutes late.",
   "@welcomeServerAbout": {"description": "Below welcomeServer, on Android"},
   "welcomeServerAboutApple": "Your agent lives here and answers while the app is open. Server mode keeps it open, on a phone that stays on a charger.",
   "@welcomeServerAboutApple": {"description": "Below welcomeServer, on an iPhone. Quotes serverMode"},

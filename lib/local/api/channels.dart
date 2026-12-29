@@ -18,6 +18,20 @@ export 'package:fc_runtime/fc_runtime.dart'
         ShowLinkCode,
         ShowLinkQr;
 
+/// Messengers that send only to a connection that is open. The others keep what
+/// arrives until somebody asks for it.
+const Set<String> messengersOnSockets = {
+  'discord',
+  'slack',
+  'signal',
+  'whatsapp',
+};
+
+extension BrokenChannel on ChannelView {
+  /// It was set up, and nobody gets an answer until the owner does something.
+  bool get isBroken => isConfigured && needsOwner;
+}
+
 /// The messengers through which people reach the agents of this phone.
 abstract interface class Channels {
   /// All that this version supports, connected or not.

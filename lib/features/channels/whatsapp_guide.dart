@@ -192,7 +192,7 @@ class _WhatsAppGuideState extends ConsumerState<WhatsAppGuide> {
             ],
           ),
         ),
-        const SliverToBoxAdapter(child: BackgroundNote()),
+        const SliverToBoxAdapter(child: BackgroundNote(channelId: 'whatsapp')),
         SliverPadding(
           padding: EdgeInsets.only(bottom: FcWidth.of(context).margin),
         ),

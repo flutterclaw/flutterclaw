@@ -4894,6 +4894,12 @@ abstract class Words {
   /// **'Messages come in while FlutterClaw can run in the background.'**
   String get channelsBackgroundAndroid;
 
+  /// On the page of a messenger. The button next to it leads to the choice serverReliability
+  ///
+  /// In en, this message translates to:
+  /// **'On battery, answers can be some minutes late while the screen is off.'**
+  String get channelsBackgroundLate;
+
   /// No description provided for @channelsBackgroundSetUp.
   ///
   /// In en, this message translates to:
@@ -19474,11 +19480,17 @@ abstract class Words {
   /// **'This is about the time while the screen is off. It changes nothing if agents can be reached only while the app is open.'**
   String get settingsSetReliabilityText;
 
-  /// No description provided for @settingsSetReliabilityAuto.
+  /// What happens without a choice, in the edition from Google Play
   ///
   /// In en, this message translates to:
   /// **'The phone stays awake while it charges. On battery it sleeps where it can and looks at its connections every few minutes.'**
   String get settingsSetReliabilityAuto;
+
+  /// The same as settingsSetReliabilityAuto, in the edition from GitHub
+  ///
+  /// In en, this message translates to:
+  /// **'The phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes.'**
+  String get settingsSetReliabilityAutoFull;
 
   /// No description provided for @settingsSetReliabilityMaximum.
   ///
@@ -20461,7 +20473,7 @@ abstract class Words {
   /// Below welcomeServer, on Android
   ///
   /// In en, this message translates to:
-  /// **'Your agent lives here and answers at any time, also while the app is closed. Keep the phone online, and on a charger if you can.'**
+  /// **'Your agent lives here and answers also while the app is closed. Keep the phone online, and on a charger if you can: on battery, answers can be some minutes late.'**
   String get welcomeServerAbout;
 
   /// Below welcomeServer, on an iPhone. Quotes serverMode

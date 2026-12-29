@@ -24,10 +24,6 @@ Availability availabilityOf({
   _ => Availability.whenOpen,
 };
 
-/// Messengers that send only to a connection that is open. The others keep what
-/// arrives until somebody asks for it.
-const Set<String> _livingOnSockets = {'discord', 'slack', 'signal', 'whatsapp'};
-
 /// How the service keeps its connections alive, by `energy.reliability`.
 ///
 /// Awake costs battery, so without a choice the phone stays awake only while it
@@ -126,7 +122,7 @@ final class Reachability {
         // One that waits for the user has no connection to be awake for.
         hasSocket: inUse.any(
           (channel) =>
-              _livingOnSockets.contains(channel.id) &&
+              messengersOnSockets.contains(channel.id) &&
               channel.state != 'needs_attention',
         ),
         isSaving: _phone.energy.value.isSaving,

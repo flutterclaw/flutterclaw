@@ -252,6 +252,11 @@ void main() {
     await show(tester);
     await tester.tap(await to(tester, shownWords.serverReliability));
     await tester.pumpAndSettle();
+    // What the edition from GitHub does without a choice.
+    expect(
+      find.text(shownWords.settingsSetReliabilityAutoFull),
+      findsOneWidget,
+    );
     await tester.tap(find.text(shownWords.settingsSetReliabilityMaximum).last);
     await tester.pumpAndSettle();
     expect(app.thisPhone.settings['energy.reliability'], 'maximum');

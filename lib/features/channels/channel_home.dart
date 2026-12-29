@@ -156,7 +156,8 @@ class _ChannelHomeState extends ConsumerState<ChannelHome>
               ),
             ),
           ),
-        if (widget.isNew) const SliverToBoxAdapter(child: BackgroundNote()),
+        if (widget.isNew)
+          SliverToBoxAdapter(child: BackgroundNote(channelId: channel.id)),
         if (invite != null)
           SliverToBoxAdapter(
             child: FcSection(
@@ -230,7 +231,8 @@ class _ChannelHomeState extends ConsumerState<ChannelHome>
             ],
           ),
         ),
-        if (!widget.isNew) const SliverToBoxAdapter(child: BackgroundNote()),
+        if (!widget.isNew)
+          SliverToBoxAdapter(child: BackgroundNote(channelId: channel.id)),
         SliverPadding(
           padding: EdgeInsets.only(bottom: FcWidth.of(context).margin),
         ),

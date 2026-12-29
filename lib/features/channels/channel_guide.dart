@@ -288,7 +288,7 @@ class _ChannelGuideState extends ConsumerState<ChannelGuide> with Acting {
           ),
         ),
         ...steps,
-        const SliverToBoxAdapter(child: BackgroundNote()),
+        SliverToBoxAdapter(child: BackgroundNote(channelId: _id)),
         SliverPadding(padding: EdgeInsets.only(bottom: margin)),
       ],
     );

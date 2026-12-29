@@ -1,6 +1,8 @@
 import '../../app/navigation/spot.dart';
+import '../../app/services/app_services.dart' show AppFacts;
 import '../../local/this_phone.dart' show AgentProfile, SearchService;
 import '../../words/words.dart';
+import '../server/reliability.dart';
 import '../services/web_search_words.dart';
 import 'advanced_fields.dart';
 
@@ -29,6 +31,7 @@ final class SettingLook {
     SettingField field,
     Words words, {
     required List<AgentProfile> agents,
+    required AppFacts facts,
   }) => switch (field.path) {
     'agent.default' => SettingLook(
       place: SettingPlace.agents,
@@ -116,27 +119,11 @@ final class SettingLook {
         ),
       ],
     ),
-    'energy.reliability' => SettingLook(
+    Reliability.path => SettingLook(
       place: SettingPlace.phone,
       title: words.settingsSetReliability,
       description: words.settingsSetReliabilityText,
-      options: [
-        (
-          value: 'auto',
-          title: words.settingsSystemDefault,
-          subtitle: words.settingsSetReliabilityAuto,
-        ),
-        (
-          value: 'maximum',
-          title: words.settingsSetReliabilityMaximum,
-          subtitle: words.settingsSetReliabilityMaximumMore,
-        ),
-        (
-          value: 'saving',
-          title: words.settingsSetReliabilitySaving,
-          subtitle: words.settingsSetReliabilitySavingMore,
-        ),
-      ],
+      options: Reliability.choices(words, facts),
     ),
     // Both belong to a page that also has the keys of the services.
     'web.search_backend' => SettingLook(

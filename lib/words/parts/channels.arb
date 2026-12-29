@@ -4,6 +4,10 @@
   "channelsText": "Write to your agents from the messengers you already use.",
   "channelsBackgroundIos": "iPhones don’t keep apps connected in the background. Messages get an answer while FlutterClaw is open.",
   "channelsBackgroundAndroid": "Messages come in while FlutterClaw can run in the background.",
+  "channelsBackgroundLate": "On battery, answers can be some minutes late while the screen is off.",
+  "@channelsBackgroundLate": {
+    "description": "On the page of a messenger. The button next to it leads to the choice serverReliability"
+  },
   "channelsBackgroundSetUp": "Check this phone",
   "channelsBackgroundAllow": "Allow",
   "@channelsBackgroundAllow": {

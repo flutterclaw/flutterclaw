@@ -3104,6 +3104,10 @@
   "channelsText": "Write to your agents from the messengers you already use.",
   "channelsBackgroundIos": "iPhones don’t keep apps connected in the background. Messages get an answer while FlutterClaw is open.",
   "channelsBackgroundAndroid": "Messages come in while FlutterClaw can run in the background.",
+  "channelsBackgroundLate": "On battery, answers can be some minutes late while the screen is off.",
+  "@channelsBackgroundLate": {
+    "description": "On the page of a messenger. The button next to it leads to the choice serverReliability"
+  },
   "channelsBackgroundSetUp": "Check this phone",
   "channelsBackgroundAllow": "Allow",
   "@channelsBackgroundAllow": {
@@ -12023,6 +12027,13 @@
   },
   "settingsSetReliabilityText": "This is about the time while the screen is off. It changes nothing if agents can be reached only while the app is open.",
   "settingsSetReliabilityAuto": "The phone stays awake while it charges. On battery it sleeps where it can and looks at its connections every few minutes.",
+  "@settingsSetReliabilityAuto": {
+    "description": "What happens without a choice, in the edition from Google Play"
+  },
+  "settingsSetReliabilityAutoFull": "The phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes.",
+  "@settingsSetReliabilityAutoFull": {
+    "description": "The same as settingsSetReliabilityAuto, in the edition from GitHub"
+  },
   "settingsSetReliabilityMaximum": "Always at once",
   "settingsSetReliabilityMaximumMore": "The phone never sleeps. Best on a charger: it needs much more battery.",
   "settingsSetReliabilitySaving": "Save battery",
@@ -12469,7 +12480,7 @@
   "@welcomeServer": {
     "description": "Title of a page of the first start, after the agent got its name"
   },
-  "welcomeServerAbout": "Your agent lives here and answers at any time, also while the app is closed. Keep the phone online, and on a charger if you can.",
+  "welcomeServerAbout": "Your agent lives here and answers also while the app is closed. Keep the phone online, and on a charger if you can: on battery, answers can be some minutes late.",
   "@welcomeServerAbout": {
     "description": "Below welcomeServer, on Android"
   },
