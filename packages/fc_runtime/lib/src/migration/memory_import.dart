@@ -66,7 +66,8 @@ final class MemoryImport {
     final entries = <String>{
       for (final source in sources)
         if (_files.readText(source) case final text?)
-          if (!isUntouchedTemplate(text)) ...memoryEntriesOf(text),
+          if (!isUntouchedTemplate(text))
+            ...memoryEntriesOf(withoutPlaceholder(text)),
     }.toList();
     if (entries.isEmpty) return;
     _entries += entries.length;

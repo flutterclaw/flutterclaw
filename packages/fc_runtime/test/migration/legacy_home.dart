@@ -75,10 +75,14 @@ final class LegacyHome {
     for (final entry in entries) entry['key']! as String: entry,
   });
 
+  /// [channel] and [chatId] are what version 1 wrote beside the [key] when it did
+  /// not take them from there, such as `webhook` and `default` for a program.
   LegacyTranscript transcript(
     String key, {
     String? id,
     DateTime? at,
+    String? channel,
+    String? chatId,
     bool hasHeader = true,
   }) {
     final transcript = LegacyTranscript._(
@@ -87,17 +91,24 @@ final class LegacyHome {
       at ?? DateTime.utc(2026, 5, 1, 10),
     );
     if (hasHeader) {
-      final colon = key.indexOf(':');
+      final place = _placeOf(key);
       transcript.line({
         'type': 'session',
         'id': transcript.id,
         'timestamp': transcript._now,
-        'channelType': colon < 0 ? key : key.substring(0, colon),
-        'chatId': colon < 0 ? 'default' : key.substring(colon + 1),
+        'channelType': channel ?? place.channel,
+        'chatId': chatId ?? place.chatId,
         'sessionKey': key,
       });
     }
     return transcript;
+  }
+
+  static ({String channel, String chatId}) _placeOf(String key) {
+    final colon = key.indexOf(':');
+    return colon < 0
+        ? (channel: key, chatId: 'default')
+        : (channel: key.substring(0, colon), chatId: key.substring(colon + 1));
   }
 
   int _transcripts = 0;
@@ -203,16 +214,21 @@ final class LegacyTranscript {
     String? model,
     String? thinking,
     DateTime? lastActivity,
-  }) {
-    final colon = key.indexOf(':');
-    return {
-      'key': key,
-      'sessionId': id,
-      'channelType': colon < 0 ? key : key.substring(0, colon),
-      'chatId': colon < 0 ? 'default' : key.substring(colon + 1),
+    String? channel,
+    String? chatId,
+    JsonMap usage = const {
       'totalTokens': 1200,
       'inputTokens': 1000,
       'outputTokens': 200,
+    },
+  }) {
+    final place = LegacyHome._placeOf(key);
+    return {
+      'key': key,
+      'sessionId': id,
+      'channelType': channel ?? place.channel,
+      'chatId': chatId ?? place.chatId,
+      ...usage,
       'lastActivity': _iso(lastActivity ?? _at),
       'modelOverride': ?model,
       'messageCount': _entries,

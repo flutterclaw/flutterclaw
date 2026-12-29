@@ -140,10 +140,7 @@ final class AgentImport {
         maxTurns: agent.legacy.maxTurns,
         temperature: agent.legacy.temperature,
         maxOutputTokens: agent.legacy.maxOutputTokens,
-        // In version 1 the agent emptied it after the first conversation.
-        isNew:
-            _files.readText('$workspace/BOOTSTRAP.md')?.trim().isNotEmpty ??
-            false,
+        isNew: isUnfinished(_files.readText('$workspace/BOOTSTRAP.md')),
       ).toJson(),
     );
   }
@@ -173,7 +170,9 @@ final class AgentImport {
   /// What the user or the agent wrote in [path].
   String? _own(String path) {
     final text = _files.readText(path);
-    return text == null || isUntouchedTemplate(text) ? null : text.trim();
+    return text == null || isUntouchedTemplate(text)
+        ? null
+        : withoutPlaceholder(text).trim();
   }
 
   void _document(
