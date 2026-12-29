@@ -186,7 +186,7 @@ private object IntentsPigeonUtils {
 
 /** Generated class from Pigeon that represents data sent in messages. */
 data class PageIntent (
-  /** `VIEW` when it is null. */
+  /** `VIEW` when it is null and there is something to show, or else none. */
   val action: String? = null,
   val address: String? = null,
   val type: String? = null,

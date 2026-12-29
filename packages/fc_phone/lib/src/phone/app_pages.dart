@@ -26,7 +26,8 @@ final class AppIntent {
     this.extras = const {},
   });
 
-  /// Such as `android.intent.action.DIAL`. Null shows [address].
+  /// Such as `android.intent.action.DIAL`. Null shows [address], or
+  /// opens [page] when there is none.
   final String? action;
   final Uri? address;
   final String? type;

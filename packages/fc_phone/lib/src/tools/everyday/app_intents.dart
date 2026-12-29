@@ -4,6 +4,7 @@ import 'package:crypto/crypto.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
+import '../../phone/ability.dart';
 import '../../phone/app_pages.dart';
 import '../../phone/everyday.dart';
 import '../phone_tool.dart';
@@ -46,10 +47,14 @@ final class AppIntents {
 
   Future<ToolActionSummary> describe() async {
     final say = _request.say;
-    final (:intent, :target) = await _wanted();
+    final found = await _request.find(PhoneAbility.apps, _wanted);
+    final intent = found?.intent ?? _intentFor(_request.arguments.text('app'));
+    // Null when the phone does not say which app that would be.
+    final target = found?.target;
+    final isChoice = target?.isChoice ?? false;
     return card(
       say,
-      target.isChoice
+      isChoice
           ? say('Start an app that you choose')
           : say('Start another app with data'),
       operation: 'intent',
@@ -58,10 +63,9 @@ final class AppIntents {
         'it does with that is up to the app.',
       ),
       lines: [
-        if (!target.isChoice) ...[
-          quoted(target.name),
-          say('App {name}', {'name': oneLineOf(target.id, 200)}),
-        ],
+        if (target != null && !isChoice) quoted(target.name),
+        if (isChoice ? null : target?.id ?? intent.appId case final id?)
+          say('App {name}', {'name': oneLineOf(id, 200)}),
         if (intent.page case final page?)
           say('Page {name}', {'name': quoted(page)}),
         say('What to do: {text}', {'text': _deed(say, intent)}),
@@ -87,7 +91,7 @@ final class AppIntents {
       ],
       canBeUndone: false,
       // Another word in the data is another question.
-      always: target.isChoice
+      always: target == null || isChoice
           ? null
           : (
               scope: 'intent ${_mark(intent, target)}',
@@ -114,6 +118,7 @@ final class AppIntents {
       .toString();
 
   Future<ToolResult> start() async {
+    await _request.need(PhoneAbility.apps);
     final (:intent, :target) = await _wanted();
     await _request.wait(_pages.start(intent, target: target));
     return answer({
@@ -125,6 +130,7 @@ final class AppIntents {
 
   /// What [name] offers.
   Future<ToolResult> list(String name) async {
+    await _request.need(PhoneAbility.apps);
     final id = await _appIn(name);
     final pages = await _request.wait(_pages.of(id));
     if (pages == null) throw PhoneToolError('There is no app $id.');
@@ -154,29 +160,10 @@ final class AppIntents {
       : [for (final value in values.take(20)) oneLineOf(value, 200)];
 
   Future<({AppIntent intent, AppTarget target})> _wanted() async {
-    final args = _request.arguments;
-    final address = args.text('target', max: _most);
-    final action = _plain('intent', args.text('intent', max: 200));
-    final page = _plain('page', args.text('page', max: 300));
-    final app = args.text('app', max: 200);
-    if (address == null && action == null && page == null) {
-      throw const PhoneToolError(
-        'Say what to do with "intent" or "target". To just open an app, use '
-        'the action app.',
-      );
-    }
-    if (page != null && app == null) {
-      throw const PhoneToolError('"page" needs "app".');
-    }
-    final intent = AppIntent(
-      // A page alone is started like by its icon.
-      action: action ?? (address == null ? 'android.intent.action.MAIN' : null),
-      address: address == null ? null : intentAddress(address),
-      type: _plain('type', args.text('type', max: 200)),
-      appId: app == null ? null : await _appIn(app),
-      page: page,
-      extras: _extrasIn(args.values['extras']),
-    );
+    final app = _request.arguments.text('app', max: 200);
+    // What is wrong with the rest is said before the phone is asked.
+    _intentFor(app);
+    final intent = _intentFor(app == null ? null : await _appIn(app));
     final target = await _request.wait(_pages.targetOf(intent));
     if (target == null) {
       throw const PhoneToolError(
@@ -186,6 +173,30 @@ final class AppIntents {
     }
     _check(target.id, target.name);
     return (intent: intent, target: target);
+  }
+
+  AppIntent _intentFor(String? app) {
+    final args = _request.arguments;
+    final address = args.text('target', max: _most);
+    final action = _plain('intent', args.text('intent', max: 200));
+    final page = _plain('page', args.text('page', max: 300));
+    if (address == null && action == null && page == null) {
+      throw const PhoneToolError(
+        'Say what to do with "intent" or "target". To just open an app, use '
+        'the action app.',
+      );
+    }
+    if (page != null && app == null) {
+      throw const PhoneToolError('"page" needs "app".');
+    }
+    return AppIntent(
+      action: action,
+      address: address == null ? null : intentAddress(address),
+      type: _plain('type', args.text('type', max: 200)),
+      appId: app,
+      page: page,
+      extras: _extrasIn(args.values['extras']),
+    );
   }
 
   Future<String> _appIn(String name) async {
@@ -264,6 +275,9 @@ final class AppIntents {
 
   /// The usual ones in words of ours, and the name of any other.
   static String _deed(Phrases say, AppIntent intent) => switch (intent.action) {
+    null when intent.address == null && intent.type == null => say(
+      'Open the app',
+    ),
     null || 'android.intent.action.VIEW' => say('Show this'),
     'android.intent.action.MAIN' => say('Open the app'),
     'android.intent.action.DIAL' => say('Show this number to be called'),

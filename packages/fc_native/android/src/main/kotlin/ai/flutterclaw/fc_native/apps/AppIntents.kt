@@ -85,7 +85,9 @@ class AppIntents(
 
     private fun intentOf(wanted: PageIntent): Intent {
         val address = wanted.address?.let { Uri.parse(it).normalizeScheme() }
-        return Intent(wanted.action ?: Intent.ACTION_VIEW).apply {
+        // A page takes an intent without an action, and not one that it does not name.
+        val hasData = address != null || wanted.type != null
+        return Intent(wanted.action ?: if (hasData) Intent.ACTION_VIEW else null).apply {
             // Each of the setters for one of them clears the other.
             setDataAndType(address, wanted.type)
             putExtras(bundleOf(wanted.extras))

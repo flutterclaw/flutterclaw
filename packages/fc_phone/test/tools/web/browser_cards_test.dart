@@ -139,7 +139,7 @@ void main() {
       'Name: “id”',
       'Value: 7',
       'For all pages below “shop.test”',
-      'For 3 days',
+      'Days until it ends: 3',
     ]);
     expect(deleting.facts.content, 'Name: “cart”');
     expect({reading.scope, setting.scope}, hasLength(2));

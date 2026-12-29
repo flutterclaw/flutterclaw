@@ -9,8 +9,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ActivityInfo
 import android.content.pm.ApplicationInfo
-import android.content.pm.PackageInfo
-import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.net.Uri
 import android.util.Xml
@@ -45,22 +43,12 @@ class AppIntentsTest : PhoneTest() {
     /** A page that shows `geo:` addresses. */
     private fun install(app: String, isExported: Boolean = true): ComponentName {
         val page = ComponentName(app, "$app.Map")
-        packages.installPackage(
-            PackageInfo().apply {
+        packages.addOrUpdateActivity(
+            ActivityInfo().apply {
                 packageName = app
-                applicationInfo = ApplicationInfo().apply {
-                    packageName = app
-                    name = app
-                }
-                activities = arrayOf(
-                    ActivityInfo().apply {
-                        packageName = app
-                        name = page.className
-                        exported = isExported
-                        applicationInfo = this@AppIntentsTest.application.applicationInfo.let { ApplicationInfo(it) }
-                            .apply { packageName = app }
-                    },
-                )
+                name = page.className
+                exported = isExported
+                applicationInfo = ApplicationInfo().apply { packageName = app }
             },
         )
         packages.addIntentFilterForActivity(
@@ -98,7 +86,7 @@ class AppIntentsTest : PhoneTest() {
     @Test
     fun `starts a page by its name`() = runBlocking {
         val page = install("com.trails")
-        val intent = wanted(action = Intent.ACTION_MAIN, address = null, app = "com.trails", page = ".Map")
+        val intent = wanted(address = null, app = "com.trails", page = ".Map")
         assertEquals("com.trails", intents.resolve(intent).packageName)
         intents.start(intent, "com.trails")
         assertEquals(page, shadowOf(application).nextStartedActivity.component)

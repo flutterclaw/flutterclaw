@@ -97,6 +97,7 @@ void main() {
     expect(isSettled, isFalse);
     page().listener.onWindow(_shop);
     await settling;
+    await pumpEventQueue();
     expect(heard.single.address, _shop);
 
     // One that never says it holds up nobody for good.

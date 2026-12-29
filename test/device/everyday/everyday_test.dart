@@ -264,10 +264,8 @@ void main() {
         ),
       ];
       final page = (await pages.of('com.example.maps'))!.single;
-      expect(
-        (page.name, page.addresses),
-        ('com.example.maps.Search', ['geo:']),
-      );
+      expect(page.name, 'com.example.maps.Search');
+      expect(page.addresses, ['geo:']);
       expect(await pages.of('com.gone'), isNull);
     });
   });

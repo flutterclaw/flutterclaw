@@ -45,6 +45,7 @@ void main() {
   group('Answers', () {
     late HeardPage heard;
     late List<Uri> loaded;
+    late InAppWebViewController controller;
     Future<Uri?> Function(int windowId)? follow;
 
     PageAnswers answers() => PageAnswers(
@@ -55,13 +56,15 @@ void main() {
       load: (address) async => loaded.add(address),
       whereTo: (id) => follow!(id),
     );
-    final controller = InAppWebViewController.fromPlatformCreationParams(
-      params: PlatformInAppWebViewControllerCreationParams(
-        id: 0,
-        webviewParams: PlatformInAppWebViewWidgetCreationParams(),
-      ),
-    );
-    setUp(() => loaded = []);
+    setUp(() {
+      loaded = [];
+      controller = InAppWebViewController.fromPlatformCreationParams(
+        params: PlatformInAppWebViewControllerCreationParams(
+          id: 0,
+          webviewParams: PlatformInAppWebViewWidgetCreationParams(),
+        ),
+      );
+    });
 
     test('leaves out what is blocked, without a word', () async {
       final it = answers();

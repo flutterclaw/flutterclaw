@@ -205,7 +205,7 @@ void main() {
             'type': 'text/plain',
             'app': 'Maps',
             'page': 'com.example.maps.Search',
-            'extras': {'subject': 'Ωμέγα'},
+            'extras': {'_1': 'Ωμέγα'},
           },
         ),
       (

@@ -76,13 +76,13 @@ final class OpenTool extends PhoneTool {
   Future<ToolResult> run(ToolRequest request) async {
     final args = request.arguments;
     final action = args.choice('action', _actions(request.phone));
-    if (action == 'intent') return (await _intents(request)).start();
+    if (action == 'intent') return _intents(request).start();
     // As long as the card can show it, with nothing left out.
     final target = args.require('target', max: 2000);
     final doors = request.phone.doors;
     switch (action) {
       case 'pages':
-        return (await _intents(request)).list(target);
+        return _intents(request).list(target);
       case 'url':
         final address = webAddress(target);
         await request.wait(doors.open(address));
@@ -111,17 +111,14 @@ final class OpenTool extends PhoneTool {
     }
   }
 
-  Future<AppIntents> _intents(ToolRequest request) async {
-    await request.need(PhoneAbility.apps);
-    return AppIntents(
-      request,
-      request.phone.apps.pages!,
-      (apps, name) => switch (_matching(apps, name)) {
-        [final app] => app,
-        _ => null,
-      },
-    );
-  }
+  AppIntents _intents(ToolRequest request) => AppIntents(
+    request,
+    request.phone.apps.pages!,
+    (apps, name) => switch (_matching(apps, name)) {
+      [final app] => app,
+      _ => null,
+    },
+  );
 
   Future<ToolResult> _app(ToolRequest request, String target) async {
     await request.need(PhoneAbility.apps);
@@ -156,7 +153,7 @@ final class OpenTool extends PhoneTool {
   Future<ToolActionSummary> describe(ToolRequest request) async {
     final args = request.arguments;
     final action = args.choice('action', _actions(request.phone));
-    if (action == 'intent') return (await _intents(request)).describe();
+    if (action == 'intent') return _intents(request).describe();
     final target = args.require('target', max: 2000);
     final say = request.say;
     switch (action) {

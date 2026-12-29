@@ -107,7 +107,7 @@ class PageIntent {
     required this.extras,
   });
 
-  /// `VIEW` when it is null.
+  /// `VIEW` when it is null and there is something to show, or else none.
   String? action;
 
   String? address;
