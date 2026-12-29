@@ -144,6 +144,8 @@ one from Google Play and on iOS, the app says there itself.
 - The action center, a list in which an agent put things aside for the user. What was not
   dismissed is written to `action-center.md` in the workspace of the agent, or to
   `action-center-version-1.md` if a file of that name is there.
+- Another default conversation for `POST /v1/tasks` (`webhook_default_session_key`), which only the file could set. A task
+  without a `session_key` goes to `webhook:default`.
 - Plugins of a workspace. Their files are copied with the workspace and nothing runs them.
 - A limit of 20 or 40 steps for each answer. Version 1 set these by itself, so the agent
   gets the limit of version 2.
