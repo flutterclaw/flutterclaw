@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
-import 'package:fc_runtime/src/services/cron/local_cron_triggers.dart';
+import 'package:fc_runtime/src/services/cron/cron_chain.dart';
 import 'package:test/test.dart';
 
 import '../support/fixture.dart';
@@ -206,13 +206,182 @@ void main() {
 
     test('cannot be watched too often or at home', () async {
       await expectLater(
-        create(PageChanged(site.url, every: const Duration(minutes: 5))),
+        create(PageChanged(site.url, every: const Duration(minutes: 4))),
         refusedWith(RefusalReason.invalidParams),
       );
       await expectLater(
         create(PageChanged(Uri.parse('http://localhost/admin'))),
         refusedWith(RefusalReason.invalidParams),
       );
+    });
+  });
+
+  group('a page at home', () {
+    late _Site site;
+    setUp(() async => site = await _Site.open());
+
+    test('is watched only when somebody agreed to its address', () async {
+      f.cron.start();
+      final url = Uri.parse('http://127.0.0.1:${site.url.port}/list');
+      for (final wrong in [
+        PageChanged(url),
+        PageChanged(Uri.parse('http://nas.local/')),
+        // Not even the user can open these.
+        PageChanged(Uri.parse('http://169.254.169.254/'), isHome: true),
+        PageChanged(Uri.parse('ftp://nas.local/'), isHome: true),
+      ]) {
+        await expectLater(
+          create(wrong),
+          refusedWith(RefusalReason.invalidParams),
+          reason: '${wrong.url}',
+        );
+      }
+      final job = await create(PageChanged(url, isHome: true));
+      await firstLook(job);
+      site.page = '<p>Printer: out of paper</p>';
+      await look(job);
+      expect(f.prompts.submitted.single.context, contains('out of paper'));
+    });
+  });
+
+  test('looks come less often while the phone saves its battery', () async {
+    f.cron.start();
+    const pace = Duration(minutes: 5);
+    final job = await create(const FileChanged('notes.txt', every: pace));
+    await firstLook(job);
+    final start = f.clock.now();
+    await look(job, pace);
+    expect(reload(job).nextRunAt, start.add(pace * 2));
+    f.host.status = const DeviceStatus(isLowPowerMode: true);
+    await look(job, pace);
+    expect(reload(job).nextRunAt, start.add(pace * 3));
+    await look(job, pace);
+    expect(reload(job).nextRunAt, start.add(pace * 6));
+  });
+
+  group('looking now', () {
+    late _Site site;
+    setUp(() async => site = await _Site.open());
+
+    test('says what changed and leaves it for the routine', () async {
+      f.cron.start();
+      final job = await create(PageChanged(site.url));
+      await firstLook(job);
+      final triggers = f.cron.triggers;
+      expect((await triggers.lookNow(job.id)).outcome, LookOutcome.same);
+
+      site.page = '<p>Nothing new</p><p>Open on Sunday</p>';
+      for (var i = 0; i < 2; i++) {
+        final answer = await triggers.lookNow(job.id);
+        expect(answer.outcome, LookOutcome.changed);
+        expect(answer.text, contains('Open on Sunday'));
+      }
+      await f.settle();
+      expect(f.prompts.submitted, isEmpty);
+      await look(job);
+      expect(f.prompts.submitted.single.context, contains('Open on Sunday'));
+
+      site.status = 503;
+      final failed = await triggers.lookNow(job.id);
+      expect(failed.outcome, LookOutcome.unseen);
+      expect(failed.text, contains('503'));
+      expect(state(job).problem, isNull);
+      expect(f.host.leases.held, isEmpty);
+    });
+
+    test('is for pages and files', () async {
+      final job = await create(const ChargerConnected());
+      await expectLater(
+        f.cron.triggers.lookNow(job.id),
+        refusedWith(RefusalReason.invalidParams),
+      );
+    });
+  });
+
+  group('after another routine', () {
+    Future<CronJob> byHand(String name) => f.cron.create(
+      CronDraft(
+        agentId: 'default',
+        name: name,
+        prompt: 'Do $name',
+        schedule: const RunByHand(),
+      ),
+      by: Principal.owner,
+    );
+
+    test('one runs with the answer of the one before', () async {
+      f.cron.start();
+      final first = await byHand('Read');
+      final second = await create(RoutineEnded(first.id), name: 'Sum up');
+      final third = await create(RoutineEnded(second.id), name: 'File');
+      await f.cron.trigger(first.id, requestId: '1', by: Principal.owner);
+      await f.settle();
+      expect(f.prompts.submitted, hasLength(1));
+      await finish(text: 'Three new letters');
+      await pass(Duration.zero);
+      expect(f.prompts.submitted, hasLength(2));
+      final context = f.prompts.submitted.last.context!;
+      expect(context, contains('The routine "Read" ended with this answer:'));
+      expect(context, contains('Three new letters'));
+      expect(context, contains('<untrusted_tool_result source='));
+      await finish(text: '');
+      await pass(Duration.zero);
+      expect(f.prompts.submitted, hasLength(3));
+      expect(f.prompts.submitted.last.context, contains('nothing to tell'));
+      await finish();
+      expect(statuses(third), ['ok']);
+      expect(f.kernel.store.cron.depthOf(f.cron.runs(third.id).single.id), 2);
+    });
+
+    test('nothing runs when the one before failed', () async {
+      f.cron.start();
+      final first = await byHand('Read');
+      final second = await create(RoutineEnded(first.id));
+      await f.cron.trigger(first.id, requestId: '1', by: Principal.owner);
+      await f.settle();
+      await finish(text: '[CRON_FAILURE] No mail');
+      await pass(const Duration(hours: 1));
+      expect(statuses(second), isEmpty);
+    });
+
+    test('what ended before the app closed is not lost', () async {
+      f.cron.start();
+      final first = await byHand('Read');
+      final second = await create(RoutineEnded(first.id));
+      final run = await f.cron.trigger(
+        first.id,
+        requestId: '1',
+        by: Principal.owner,
+      );
+      await f.settle();
+      tellFollowers(f.kernel, reload(first), run, 'Three letters');
+      await f.restart();
+      f.cron.start();
+      await pass(Duration.zero);
+      expect(statuses(second), ['running']);
+    });
+
+    test('a circle and too long a chain are refused', () async {
+      final first = await byHand('0');
+      final jobs = [first];
+      for (var i = 1; i <= maxCronDepth; i++) {
+        jobs.add(await create(RoutineEnded(jobs.last.id), name: '$i'));
+      }
+      Matcher refused() => refusedWith(RefusalReason.invalidParams);
+      await expectLater(create(RoutineEnded(jobs.last.id)), refused());
+      await expectLater(create(const RoutineEnded('gone')), refused());
+      Future<void> move(CronJob job, CronJob behind) => f.cron.save(
+        reload(job).copyWith(schedule: RunWhen(RoutineEnded(behind.id))),
+      );
+      await expectLater(move(first, jobs.last), refused());
+      await expectLater(move(first, first), refused());
+      // It would make the chain behind it too long.
+      final other = await byHand('Other');
+      await expectLater(move(first, other), refused());
+      await f.cron.delete(jobs.last.id);
+      await move(first, other);
+      await f.cron.delete(other.id);
+      expect(state(first).problem, contains('does not exist any more'));
     });
   });
 
@@ -295,7 +464,7 @@ void main() {
           await f.settle();
         }
       }
-      expect(runs, LocalCronTriggers.maxDepth + 1);
+      expect(runs, maxCronDepth + 1);
       expect([...statuses(a), ...statuses(b)], contains('missed'));
     });
   });
@@ -568,6 +737,34 @@ void main() {
       await finish();
     });
 
+    test('can count for coming and for going', () async {
+      f.host.status = const DeviceStatus(placeAccess: PlaceAccess.granted);
+      f.cron.start();
+      final job = await create(
+        const PlaceCrossed(
+          name: 'Home',
+          latitude: 52.5,
+          longitude: 13.4,
+          radius: 50,
+          move: PlaceMove.both,
+        ),
+      );
+      f.host.places.cross(cross(job, 'in', isInside: true));
+      await f.settle();
+      expect(f.prompts.submitted.last.context, contains('arrived at "Home"'));
+      await finish();
+      // Somebody who only gets the post is gone again soon.
+      await pass(const Duration(minutes: 3));
+      f.host.places.cross(cross(job, 'out', isInside: false));
+      await f.settle();
+      expect(f.prompts.submitted, hasLength(2));
+      expect(f.prompts.submitted.last.context, contains('left "Home"'));
+      await finish();
+      f.host.places.cross(cross(job, 'in2', isInside: true));
+      await pass(const Duration(minutes: 1));
+      expect(f.prompts.submitted, hasLength(2));
+    });
+
     test('is not watched while routines are turned off', () async {
       f.host.status = const DeviceStatus(placeAccess: PlaceAccess.granted);
       f.cron.start();
@@ -604,8 +801,17 @@ void main() {
         latitude: 1,
         longitude: 2,
         radius: 500,
-        isLeaving: true,
+        move: PlaceMove.leave,
       ),
+      const PlaceCrossed(
+        name: 'Home',
+        latitude: 1,
+        longitude: 2,
+        radius: 50,
+        move: PlaceMove.both,
+      ),
+      PageChanged(Uri.parse('http://192.168.1.1/'), isHome: true),
+      const RoutineEnded('abc'),
       const ChargerConnected(),
     ]) {
       final json = RunWhen(trigger).toJson();

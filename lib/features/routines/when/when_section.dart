@@ -28,6 +28,7 @@ class ScheduleSection extends StatefulWidget {
     required this.place,
     required this.original,
     required this.showsProblem,
+    this.others = const [],
     super.key,
   });
 
@@ -43,6 +44,9 @@ class ScheduleSection extends StatefulWidget {
 
   /// The user has tried to save.
   final bool showsProblem;
+
+  /// The routines this one can run after.
+  final List<Routine> others;
 
   @override
   State<ScheduleSection> createState() => _ScheduleSectionState();
@@ -133,6 +137,7 @@ class _ScheduleSectionState extends State<ScheduleSection> {
           TriggerFields(
             draft: _draft.trigger,
             showsProblem: widget.showsProblem,
+            others: widget.others,
             onChanged: (trigger) =>
                 widget.onChanged(_draft.copyWith(trigger: trigger)),
           ),

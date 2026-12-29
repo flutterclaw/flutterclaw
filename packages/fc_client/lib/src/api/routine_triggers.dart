@@ -28,12 +28,20 @@ sealed class LookingTrigger extends RoutineTrigger {
 }
 
 final class PageChanges extends LookingTrigger {
-  const PageChanges(this.url, {required super.every, super.text});
+  const PageChanges(
+    this.url, {
+    required super.every,
+    super.text,
+    this.isHome = false,
+  });
 
   final String url;
 
+  /// Whether the user agreed to [url] although it is in their own network.
+  final bool isHome;
+
   @override
-  Object get _identity => ('page', url, every, text);
+  Object get _identity => ('page', url, every, text, isHome);
 }
 
 final class FileChanges extends LookingTrigger {
@@ -70,13 +78,16 @@ final class MessageComes extends RoutineTrigger {
   Object get _identity => ('message', channel, chat, text);
 }
 
+/// Which way over the border of a place counts.
+enum PlaceWay { arrive, leave, both }
+
 final class PlaceCrosses extends RoutineTrigger {
   const PlaceCrosses({
     required this.name,
     required this.latitude,
     required this.longitude,
     required this.radius,
-    this.isLeaving = false,
+    this.way = PlaceWay.arrive,
   });
 
   /// May be empty.
@@ -86,11 +97,10 @@ final class PlaceCrosses extends RoutineTrigger {
 
   /// In meters.
   final double radius;
-  final bool isLeaving;
+  final PlaceWay way;
 
   @override
-  Object get _identity =>
-      ('place', name, latitude, longitude, radius, isLeaving);
+  Object get _identity => ('place', name, latitude, longitude, radius, way);
 }
 
 final class ChargingBegins extends RoutineTrigger {
@@ -98,6 +108,19 @@ final class ChargingBegins extends RoutineTrigger {
 
   @override
   Object get _identity => 'charger';
+}
+
+/// Another routine of the same agent ended well.
+final class RoutineEnds extends RoutineTrigger {
+  const RoutineEnds(this.routineId, {this.name});
+
+  final String routineId;
+
+  /// What the other routine is called now, when it is known.
+  final String? name;
+
+  @override
+  Object get _identity => ('after', routineId);
 }
 
 /// What a machine knows about the trigger of a routine.

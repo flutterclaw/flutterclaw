@@ -29,8 +29,8 @@ final class ToolSearchTool extends Tool {
     description:
         'Find more tools. Only the most common ones are in your list; many '
         'others are loaded on demand: running shell commands in a Linux '
-        'sandbox, HTTP requests, past conversations, routines and reminders, '
-        'subagents, todo lists, sending messages, looking at images, managing '
+        'sandbox, HTTP requests, past conversations, routines, subagents, '
+        'todo lists, sending messages, looking at images, managing '
         'skills, the functions of this phone such as calendar, contacts, '
         'location, camera and notifications, operating other apps on its '
         'screen where that is possible, and servers the user connected. '

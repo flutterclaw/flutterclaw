@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:fc_client/fc_client.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_llm/testing.dart' show FakeLlm;
+import 'package:fc_phone/fc_phone.dart' show NoticePlan;
 import 'package:fc_runtime/testing.dart' show ScriptedModel;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/navigation/place.dart';
@@ -65,6 +66,14 @@ void main() {
     File('${phone.paths.borrowed}/report.txt')
       ..createSync(recursive: true)
       ..writeAsStringSync('of an agent on another machine');
+    await phone.phone.plannedNotices.add(
+      NoticePlan(
+        askedBy: 'Agent',
+        title: 'Call Ana',
+        body: '',
+        at: DateTime.utc(2100),
+      ),
+    );
     final picture = await core.parts.files.reserve('picture.jpg');
     File(picture).writeAsStringSync('a picture');
     await core.preferences.flush();
@@ -72,6 +81,7 @@ void main() {
 
   void expectNothingOf(AppPhone phone, String agent) {
     expect(phone.phone.webViews!.forgotten, contains(agent));
+    expect(phone.phone.plannedNotices.kept, isEmpty);
     expect(phone.native.sandbox.forgotten, contains('agent:$agent'));
     expect(File('${phone.paths.borrowed}/report.txt').existsSync(), isFalse);
     expect(Directory('${phone.paths.temporary}/phone').listSync(), isEmpty);

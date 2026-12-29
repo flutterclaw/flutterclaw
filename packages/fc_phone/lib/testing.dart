@@ -12,6 +12,7 @@ export 'src/testing/fake_papers.dart';
 export 'src/testing/fake_personal.dart';
 export 'src/testing/fake_phone.dart';
 export 'src/testing/fake_pictures.dart';
+export 'src/testing/fake_planned_notices.dart';
 export 'src/testing/fake_screen.dart';
 export 'src/testing/fake_web.dart';
 export 'src/testing/rule_zone.dart';

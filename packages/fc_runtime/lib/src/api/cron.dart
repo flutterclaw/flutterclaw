@@ -7,6 +7,7 @@ import 'energy.dart';
 import 'prompt.dart';
 
 export 'cron_trigger.dart';
+export 'cron_triggers.dart';
 
 /// When a job runs.
 @immutable

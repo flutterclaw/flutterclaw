@@ -8833,6 +8833,29 @@ class WordsHi extends Words {
   String get routinesRunning => 'अभी चल रहा है';
 
   @override
+  String get routinesReminders => 'Reminders';
+
+  @override
+  String get routinesRemindersWhy =>
+      'The phone shows these by itself, without an agent or a network. To get one, ask an agent, such as “Remind me at 9 to call Ana”.';
+
+  @override
+  String get routinesRemindersLate => 'They may come late';
+
+  @override
+  String get routinesRemindersLateText =>
+      'Allow “Alarms & reminders” for FlutterClaw, and they come to the minute';
+
+  @override
+  String routinesReminderDelete(String title) {
+    return 'Delete “$title”?';
+  }
+
+  @override
+  String get routinesReminderDeleteText =>
+      'This reminder will not come any more.';
+
+  @override
   String routinesFacts(String first, String second) {
     return '$first · $second';
   }
@@ -9839,6 +9862,12 @@ class WordsHi extends Words {
   String get routinesKindLeave => 'आप किसी जगह से निकलें';
 
   @override
+  String get routinesKindBoth => 'You arrive or leave';
+
+  @override
+  String get routinesKindAfter => 'Another routine is done';
+
+  @override
   String get routinesKindWebhook => 'कोई प्रोग्राम कॉल करे';
 
   @override
@@ -9847,6 +9876,30 @@ class WordsHi extends Words {
   @override
   String get routinesPageMissing =>
       'किसी पेज का पता टाइप करें, जैसे example.com/news।';
+
+  @override
+  String get routinesHomeSwitch => 'May open this address';
+
+  @override
+  String get routinesHomeWhy =>
+      'It is in your own network. This routine then opens it again and again, and no other address there.';
+
+  @override
+  String get routinesHomeMissing =>
+      'This address is in your own network. Turn this on, or type another address.';
+
+  @override
+  String get routinesAfterWhich => 'Runs after';
+
+  @override
+  String get routinesAfterChoose => 'Choose one';
+
+  @override
+  String get routinesAfterMissing =>
+      'Choose the routine that runs before this one.';
+
+  @override
+  String get routinesAfterNone => 'This agent has no other routine yet.';
 
   @override
   String get routinesFile => 'फ़ाइल';
@@ -9926,6 +9979,14 @@ class WordsHi extends Words {
       'जगह को फ़ोन खुद पहचानता है, इसलिए इसमें कम बैटरी लगती है, पर कुछ मिनट लग सकते हैं। यह तभी काम करता है जब FlutterClaw को हमेशा सटीक जगह इस्तेमाल करने की अनुमति हो। सेव करते समय फ़ोन पूछेगा।';
 
   @override
+  String get routinesCostSmallPlace =>
+      'Within 50 m, the phone often notices it late.';
+
+  @override
+  String get routinesCostAfter =>
+      'It runs when the other one ends well, and gets its answer. Up to 5 routines can follow one another.';
+
+  @override
   String get routinesCostCharger =>
       'इसमें बैटरी नहीं लगती। ऐप बंद होने पर, इसका पता FlutterClaw के दोबारा चलने पर लगता है।';
 
@@ -9976,6 +10037,23 @@ class WordsHi extends Words {
 
   @override
   String get routinesOnLeaveSomewhere => 'जब आप किसी जगह से निकलें';
+
+  @override
+  String routinesOnBoth(String place) {
+    return 'When you arrive or leave: $place';
+  }
+
+  @override
+  String get routinesOnBothSomewhere =>
+      'When you arrive at a place or leave it';
+
+  @override
+  String routinesOnAfter(String routine) {
+    return 'After “$routine”';
+  }
+
+  @override
+  String get routinesOnAfterAnother => 'After another routine';
 
   @override
   String get routinesOnCharger => 'जब फ़ोन चार्ज होना शुरू हो';
@@ -11293,6 +11371,12 @@ class WordsHi extends Words {
 
   @override
   String get settingsNotifyRoutinesText => 'रूटीन का नतीजा';
+
+  @override
+  String get settingsNotifyReminders => 'Reminders';
+
+  @override
+  String get settingsNotifyRemindersText => 'What you wanted to be reminded of';
 
   @override
   String get settingsNotifyProblems => 'समस्याएँ';
@@ -13112,6 +13196,10 @@ class WordsHi extends Words {
   @override
   String get welcomeNoteRoutinesNeverRan =>
       'वे ऐसी चीज़ का इंतज़ार कर रहे थे जिसका पता पुराने संस्करण को कभी नहीं चला।';
+
+  @override
+  String get welcomeNoteRoutinesHomePage =>
+      'They look at a device in your own network. Turn them on if they may open its address.';
 
   @override
   String get welcomeNoteHeartbeat => 'हार्टबीट अब एक रूटीन है';

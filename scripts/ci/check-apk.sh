@@ -83,10 +83,7 @@ else
   has 'extractNativeLibs.*=true' || fail "the libraries would not be unpacked"
 fi
 
-# Neither edition wakes the phone to the second.
-for word in SCHEDULE_EXACT_ALARM USE_EXACT_ALARM; do
-  if has "$word"; then fail "the manifest has $word"; fi
-done
+has USE_EXACT_ALARM || fail "reminders would not come to the minute"
 
 if has 'debuggable.*=true'; then budget=$debug; else budget=$release; fi
 budget=${FC_APK_BUDGET_MB:-$budget}

@@ -584,6 +584,11 @@ one of another site. Then the card names that site too. In a routine and in a gr
 can answer. The agent is told to search or to follow a link instead, and the page of the
 routine names the site.
 
+**A page in the home network that a routine watches** (`home` in `when`), such as that of a router, is no public address, and
+all other private addresses stay closed to routines. The owner agrees to exactly that address for that routine: with a switch
+below it in the app, or on a card when an agent makes, changes or resumes the routine. Nobody else can, and no other routine
+gets it. A redirect to another private address is not followed, and the addresses where clouds keep secrets are refused all the same.
+
 This is what gets through:
 
 - One number of up to three digits and the choice between given links, for each request.

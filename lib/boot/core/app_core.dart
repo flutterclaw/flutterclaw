@@ -402,6 +402,7 @@ final class AppCore {
       'chats': fleet.forgetPhone,
       'lending': _store.history.clear,
       'notifications': () async => host.notifier.clear(),
+      'reminders': _cancelReminders,
       'temporary files': parts.files.clear,
       'borrowed files': _deleteBorrowed,
       'shared files': shared.clear,
@@ -417,6 +418,13 @@ final class AppCore {
     // Last, so that whoever comes back in the middle of it begins with Welcome.
     preferences.reset();
     await preferences.flush();
+  }
+
+  Future<void> _cancelReminders() async {
+    final planned = parts.phone.plannedNotices;
+    for (final reminder in await planned.all()) {
+      await planned.cancel(reminder.id);
+    }
   }
 
   Future<void> _deleteBorrowed() async {

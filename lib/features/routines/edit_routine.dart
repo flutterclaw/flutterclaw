@@ -125,7 +125,20 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
     return null;
   }
 
-  void _change(RoutineForm form) => setState(() => _form = form);
+  void _change(RoutineForm form) {
+    final schedule = form.schedule;
+    // A routine follows only those of its own agent.
+    final isMoved = form.agentId != _form?.agentId && schedule != null;
+    setState(
+      () => _form = isMoved
+          ? form.copyWith(
+              schedule: schedule.copyWith(
+                trigger: schedule.trigger.copyWith(before: () => null),
+              ),
+            )
+          : form,
+    );
+  }
 
   bool get _isDirty => _form?.differsFrom(_asOpened) ?? false;
 
@@ -332,6 +345,11 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
             ),
             original: form.original,
             showsProblem: _triedToSave,
+            others: possiblyBefore(
+              machine.routines!.all.watch(context),
+              agentId: form.agentId,
+              routineId: form.original?.id,
+            ),
             onChanged: (next) => _change(_form!.copyWith(schedule: next)),
           ),
         if (machine.kind == MachineKind.phone)

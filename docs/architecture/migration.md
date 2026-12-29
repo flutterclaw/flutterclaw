@@ -113,7 +113,8 @@ copied. No more than one line of a transcript is in memory at a time.
 | `memory/YYYY-MM-DD.md` | `memories/daily/` |
 | `AGENTS.md`, `TOOLS.md` | `workspace/AGENTS.md`, with the tools as a section |
 | Other files of the agent's workspace | `workspace/`, without the records version 1 kept there (`automation/rules.json` and the like, which become routines) and the copies of transcripts in `sessions/` |
-| `automation/rules.json`, `watcher/watchers.json`, `geofence/fences.json` | Routines that start [because something happened](runtime.md#what-starts-because-something-happened). A rule and the watcher or place that set it off become one, with the tasks of the rules it led to. What only noted that something happened is paused, because nobody said what to do then, and so is what waited for something that version 1 never told it. A watcher that looked more often than every 15 minutes looks every 15 minutes, and of more than 20 places the rest are paused |
+| `automation/rules.json`, `watcher/watchers.json`, `geofence/fences.json` | Routines that start [because something happened](runtime.md#what-starts-because-something-happened). A rule and the watcher or place that set it off become one, with the tasks of the rules it led to. What only noted that something happened is paused, because nobody said what to do then, and so is what waited for something that version 1 never told it. A watcher that looked more often than every 5 minutes looks every 5 minutes, one of a page in the home network is paused until the user agrees to its address, and of more than 20 places the rest are paused |
+| Reminders that were planned (`schedule_reminder`) | [Reminders](runtime.md#reminders). On Android fc_native reads the list of the plugin that kept them, once; on iOS the system still has them |
 | `skills/<name>/` | `skills/<name>/`, unless a bundled skill replaces it |
 | `cron/jobs.json` | Routines, which never run for times that have passed. A weekday or a day of the month now counts: version 1 ran `0 9 * * 1` every day, because it took the other field for a match. The user is told about each. They are paused if their schedule cannot be read or means something else now (a day of the month together with a weekday), if they belong to an agent that was not active, or if their only time was missed |
 
@@ -148,7 +149,7 @@ one from Google Play and on iOS, the app says there itself.
   the user turns it on; the key stays the same. Who used it is told in "What moved in". Its conversations stay readable.
 - A limit of 20 or 40 steps for each answer. Version 1 set these by itself, so the agent
   gets the limit of version 2.
-- The tool that wrote spreadsheets (CSV files, which `write_file` writes).
+- The tool that wrote spreadsheets (CSV files, which `write_file` writes, and adds lines to with `append`).
 - The model that was chosen for voice calls. The best one the account has is taken now.
 - The command `/unsafe`. `/sh`, `/doctor`, `/export` and `/agent` are for the owner now, and `/btw`
   and `/rewind` work as before.

@@ -8929,6 +8929,29 @@ class WordsUk extends Words {
   String get routinesRunning => 'Виконується';
 
   @override
+  String get routinesReminders => 'Reminders';
+
+  @override
+  String get routinesRemindersWhy =>
+      'The phone shows these by itself, without an agent or a network. To get one, ask an agent, such as “Remind me at 9 to call Ana”.';
+
+  @override
+  String get routinesRemindersLate => 'They may come late';
+
+  @override
+  String get routinesRemindersLateText =>
+      'Allow “Alarms & reminders” for FlutterClaw, and they come to the minute';
+
+  @override
+  String routinesReminderDelete(String title) {
+    return 'Delete “$title”?';
+  }
+
+  @override
+  String get routinesReminderDeleteText =>
+      'This reminder will not come any more.';
+
+  @override
   String routinesFacts(String first, String second) {
     return '$first · $second';
   }
@@ -9963,6 +9986,12 @@ class WordsUk extends Words {
   String get routinesKindLeave => 'Ваш вихід із місця';
 
   @override
+  String get routinesKindBoth => 'You arrive or leave';
+
+  @override
+  String get routinesKindAfter => 'Another routine is done';
+
+  @override
   String get routinesKindWebhook => 'Виклик від програми';
 
   @override
@@ -9971,6 +10000,30 @@ class WordsUk extends Words {
   @override
   String get routinesPageMissing =>
       'Введіть адресу сторінки, наприклад example.com/news.';
+
+  @override
+  String get routinesHomeSwitch => 'May open this address';
+
+  @override
+  String get routinesHomeWhy =>
+      'It is in your own network. This routine then opens it again and again, and no other address there.';
+
+  @override
+  String get routinesHomeMissing =>
+      'This address is in your own network. Turn this on, or type another address.';
+
+  @override
+  String get routinesAfterWhich => 'Runs after';
+
+  @override
+  String get routinesAfterChoose => 'Choose one';
+
+  @override
+  String get routinesAfterMissing =>
+      'Choose the routine that runs before this one.';
+
+  @override
+  String get routinesAfterNone => 'This agent has no other routine yet.';
 
   @override
   String get routinesFile => 'Файл';
@@ -10050,6 +10103,14 @@ class WordsUk extends Words {
       'Місце помічає сам телефон, тому заряду витрачається мало, але це може тривати кілька хвилин. Це працює, лише якщо FlutterClaw завжди може використовувати точну геопозицію. Телефон запитає про це під час збереження.';
 
   @override
+  String get routinesCostSmallPlace =>
+      'Within 50 m, the phone often notices it late.';
+
+  @override
+  String get routinesCostAfter =>
+      'It runs when the other one ends well, and gets its answer. Up to 5 routines can follow one another.';
+
+  @override
   String get routinesCostCharger =>
       'Заряд на це не витрачається. Поки застосунок закритий, це буде помічено, коли FlutterClaw знову запрацює.';
 
@@ -10100,6 +10161,23 @@ class WordsUk extends Words {
 
   @override
   String get routinesOnLeaveSomewhere => 'Коли ви виходите з якогось місця';
+
+  @override
+  String routinesOnBoth(String place) {
+    return 'When you arrive or leave: $place';
+  }
+
+  @override
+  String get routinesOnBothSomewhere =>
+      'When you arrive at a place or leave it';
+
+  @override
+  String routinesOnAfter(String routine) {
+    return 'After “$routine”';
+  }
+
+  @override
+  String get routinesOnAfterAnother => 'After another routine';
 
   @override
   String get routinesOnCharger => 'Коли телефон починає заряджатися';
@@ -11441,6 +11519,12 @@ class WordsUk extends Words {
 
   @override
   String get settingsNotifyRoutinesText => 'Результат сценарію';
+
+  @override
+  String get settingsNotifyReminders => 'Reminders';
+
+  @override
+  String get settingsNotifyRemindersText => 'What you wanted to be reminded of';
 
   @override
   String get settingsNotifyProblems => 'Проблеми';
@@ -13309,6 +13393,10 @@ class WordsUk extends Words {
   @override
   String get welcomeNoteRoutinesNeverRan =>
       'Вони чекали на те, чого стара версія ніколи не помічала.';
+
+  @override
+  String get welcomeNoteRoutinesHomePage =>
+      'They look at a device in your own network. Turn them on if they may open its address.';
 
   @override
   String get welcomeNoteHeartbeat => 'Heartbeat тепер є сценарієм';

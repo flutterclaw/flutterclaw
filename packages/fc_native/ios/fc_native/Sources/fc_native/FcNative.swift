@@ -54,6 +54,7 @@ public final class FcNative {
   let places = Places(
     journal: EventJournal(folder: FcNative.folder.appendingPathComponent("places")))
   let noticeCenter: NoticeCenter
+  let timedNotices: TimedNotices
   let runs: (any RunDisplay)?
 
   private var observers: [any NSObjectProtocol] = []
@@ -71,7 +72,9 @@ public final class FcNative {
     launches = Launches(events: events)
     requests = Requests { events.send(Requested(request: $0)) }
     let notices = noticeEvents
-    noticeCenter = NoticeCenter(events: notices)
+    let center = NoticeCenter(events: notices)
+    noticeCenter = center
+    timedNotices = TimedNotices(permission: { await center.permission() })
     if #available(iOS 17.0, *) {
       runs = Runs { id in notices.send(NoticeRecord(kind: .hidden, id: id)) }
     } else {

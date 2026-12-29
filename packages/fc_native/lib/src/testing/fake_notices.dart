@@ -23,6 +23,13 @@ final class FakeNotices implements NativeNotices {
   final Map<String, RunSpec> endedRuns = {};
   List<NoticeTopicText> topics = const [];
   int badge = 0;
+
+  /// What the phone keeps for later, by id. It never shows it by itself.
+  final Map<String, ReminderSpec> kept = {};
+
+  /// What version 1 left.
+  final List<KeptReminder> left = [];
+  bool isExact = true;
   int _presses = 0;
 
   /// The presses that nobody has dealt with yet, by receipt.
@@ -96,6 +103,39 @@ final class FakeNotices implements NativeNotices {
 
   @override
   Future<void> setBadge(int count) async => badge = count;
+
+  @override
+  Future<void> remind(ReminderSpec reminder) async {
+    if (allowed != NoticePermission.granted) {
+      throw const NativeException(NativeErrorCode.permission, 'Off');
+    }
+    kept[reminder.notice.id] = reminder;
+  }
+
+  @override
+  Future<List<KeptReminder>> reminders() async => [
+    ...left,
+    for (final MapEntry(key: id, value: it) in kept.entries)
+      KeptReminder(
+        id: id,
+        title: it.notice.title,
+        body: it.notice.body,
+        atMillis: it.atMillis,
+        hour: it.hour,
+        minute: it.minute,
+        weekdays: it.weekdays,
+        details: it.details,
+      ),
+  ];
+
+  @override
+  Future<void> forgetReminder(String id) async {
+    kept.remove(id);
+    left.removeWhere((it) => it.id == id);
+  }
+
+  @override
+  Future<bool> areRemindersExact() async => isExact;
 
   @override
   Future<bool> showRun(RunSpec run) async {

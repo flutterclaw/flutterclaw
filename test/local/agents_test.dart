@@ -165,7 +165,10 @@ void main() {
         'hi',
       );
       expect(await phone.there(_chatsOf(back.id)), before);
-      expect(await phone.there(_routineNames(back.id)), ['Water: active']);
+      expect(
+        await phone.there(_routineNames(back.id)),
+        unorderedEquals(['Water: active', 'Note: active, after Water']),
+      );
     });
 
     test('an agent that comes back goes on in its messengers', () async {
@@ -736,20 +739,35 @@ Map<String, Object?> Function(LocalNode node) _messengerState(String agentId) =>
     };
 
 Future<void> Function(LocalNode node) _routines(String agentId) =>
-    (node) => node.runtime.cron.create(
-      CronDraft(
-        agentId: agentId,
-        name: 'Water',
-        prompt: 'Water the plants',
-        schedule: const RunOnCron('0 9 * * *'),
-      ),
-      by: Principal.owner,
-    );
+    (node) async {
+      final water = await node.runtime.cron.create(
+        CronDraft(
+          agentId: agentId,
+          name: 'Water',
+          prompt: 'Water the plants',
+          schedule: const RunOnCron('0 9 * * *'),
+        ),
+        by: Principal.owner,
+      );
+      await node.runtime.cron.create(
+        CronDraft(
+          agentId: agentId,
+          name: 'Note',
+          prompt: 'Write it down',
+          schedule: RunWhen(RoutineEnded(water.id)),
+        ),
+        by: Principal.owner,
+      );
+    };
 
 List<String> Function(LocalNode node) _routineNames(String agentId) =>
     (node) => [
       for (final job in node.runtime.cron.jobs(agentId: agentId))
-        '${job.name}: ${job.state.name}',
+        [
+          '${job.name}: ${job.state.name}',
+          if (job.schedule case RunWhen(trigger: RoutineEnded(:final jobId)))
+            'after ${node.runtime.cron.find(jobId)?.name}',
+        ].join(', '),
     ];
 
 /// Everything the user sees of the chats, latest first.

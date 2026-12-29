@@ -212,9 +212,10 @@ Everything here is under **Policy and programs → App content**, except the lis
 | Microphone, camera, calendar, contacts, activity | The data safety form. What the agent reads goes to the provider of the model that the user chose, so it is **collected** and **shared** |
 | Contacts, for finding and saving people | A declaration, once the app is built for Android 17 (`targetSdk` 37). The reason: an agent is a personal assistant that finds people by name while it works, which a picker cannot do. Exact location gets one too |
 | Answers written by a model | The declaration about AI-generated content, and a way to report an answer: **Report this answer** in its menu |
+| Exact alarms (`USE_EXACT_ALARM`) | A declaration that alarms or a calendar are a core function of the app: the user asks an agent to remind them at a time, and the phone does |
 | Notifications | Nothing. The user is asked on the phone |
 
-The app asks for none of the permissions with a declaration of their own beyond these: no exact alarms, no location in
+The app asks for none of the permissions with a declaration of their own beyond these: no location in
 the background, no photo access (the picker of the system needs none), no list of installed apps, no accessibility
 service, no access to notifications, no direct question about battery optimization. `check-apk.sh` fails if one slips into `play`.
 

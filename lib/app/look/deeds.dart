@@ -289,7 +289,13 @@ Deed? _deedOf(String tool, Map<String, Object?> arguments) {
     'media' => action == 'speak' ? Deed.speakAloud : Deed.controlMedia,
     'phone_status' || 'host_status' => Deed.checkPhone,
     'signal' => Deed.getAttention,
-    'notify' => Deed.showNotice,
+    'notify' => switch (action) {
+      'list' => Deed.readReminders,
+      'cancel' => Deed.deleteReminder,
+      _ when arguments['at'] != null || arguments['time'] != null =>
+        Deed.addReminder,
+      _ => Deed.showNotice,
+    },
     'open' => switch (action) {
       'url' => Deed.openPage,
       'app' => Deed.openApp,

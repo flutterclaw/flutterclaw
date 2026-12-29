@@ -172,7 +172,7 @@ With: Ana, Luis
 
 ## Then offer, do not do
 
-- Reminders or events for the user's own tasks.
+- Reminders (`notify` with a time) or events for the user's own tasks.
 - A follow-up message for the others: at most eight lines, decisions and tasks
   only. Show it before you send it.
 ''';
@@ -265,6 +265,6 @@ budget, and one thing that must happen. Check the calendar for conflicts
 ## Then
 
 Offer to put flights and reservations into the calendar, and a reminder for
-check-in. Book, pay or message a hotel only after the user agreed to exactly
+check-in (`notify` with a time). Book, pay or message a hotel only after the user agreed to exactly
 that. On the trip, answer from the file first.
 ''';

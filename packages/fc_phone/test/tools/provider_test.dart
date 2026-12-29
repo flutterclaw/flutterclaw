@@ -50,22 +50,6 @@ void main() {
     expect(_actions(iphone, 'open'), isNot(contains('app')));
   });
 
-  test('without reminders, descriptions say that routines remind', () {
-    final android = Harness();
-    final iphone = Harness(isAndroid: false);
-
-    for (final name in ['calendar', 'alarm']) {
-      expect(
-        android.tool(name)!.descriptor.description,
-        contains('cronjob_manage'),
-      );
-      expect(
-        iphone.tool(name)!.descriptor.description,
-        isNot(contains('cronjob_manage')),
-      );
-    }
-  });
-
   test('descriptors are valid and stay small', () {
     for (final h in [Harness(), Harness(isAndroid: false)]) {
       var eager = 0;

@@ -244,7 +244,12 @@ String _describe(CommandCall call, CronJob job) {
   final next = job.nextRunAt;
   return [
     '${job.id}  ${job.name}',
-    describeSchedule(job.schedule, say, phoneZone: zone),
+    describeSchedule(
+      job.schedule,
+      say,
+      phoneZone: zone,
+      nameOf: (id) => call.kernel.cron.find(id)?.name,
+    ),
     ?switch (job.state) {
       CronJobState.active => null,
       CronJobState.paused => say('Paused'),

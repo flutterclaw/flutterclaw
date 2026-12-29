@@ -9089,6 +9089,29 @@
   "@routinesRunning": {
     "description": "State of a routine"
   },
+  "routinesReminders": "Reminders",
+  "@routinesReminders": {
+    "description": "Header of the list of reminders that agents set and the phone shows by itself"
+  },
+  "routinesRemindersWhy": "The phone shows these by itself, without an agent or a network. To get one, ask an agent, such as “Remind me at 9 to call Ana”.",
+  "routinesRemindersLate": "They may come late",
+  "@routinesRemindersLate": {
+    "description": "They are the reminders. Row that opens the settings of the phone"
+  },
+  "routinesRemindersLateText": "Allow “Alarms & reminders” for FlutterClaw, and they come to the minute",
+  "@routinesRemindersLateText": {
+    "description": "“Alarms & reminders” is the name of a switch in the settings of Android"
+  },
+  "routinesReminderDelete": "Delete “{title}”?",
+  "@routinesReminderDelete": {
+    "description": "Question about a reminder",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesReminderDeleteText": "This reminder will not come any more.",
   "routinesFacts": "{first} · {second}",
   "@routinesFacts": {
     "description": "Two facts about a routine next to each other",
@@ -10128,6 +10151,14 @@
   "@routinesKindLeave": {
     "description": "Something a routine can wait for"
   },
+  "routinesKindBoth": "You arrive or leave",
+  "@routinesKindBoth": {
+    "description": "Choice of what a routine waits for: coming to a place and going from it, both count"
+  },
+  "routinesKindAfter": "Another routine is done",
+  "@routinesKindAfter": {
+    "description": "Choice of what a routine waits for"
+  },
   "routinesKindWebhook": "A program calls",
   "@routinesKindWebhook": {
     "description": "Something a routine can wait for: a program sends something over the network"
@@ -10137,6 +10168,22 @@
     "description": "Label of the address of a web page"
   },
   "routinesPageMissing": "Type the address of a page, such as example.com/news.",
+  "routinesHomeSwitch": "May open this address",
+  "@routinesHomeSwitch": {
+    "description": "Switch below an address in the user's own network, such as that of a router"
+  },
+  "routinesHomeWhy": "It is in your own network. This routine then opens it again and again, and no other address there.",
+  "routinesHomeMissing": "This address is in your own network. Turn this on, or type another address.",
+  "routinesAfterWhich": "Runs after",
+  "@routinesAfterWhich": {
+    "description": "Row with the routine that has to end before this one runs"
+  },
+  "routinesAfterChoose": "Choose one",
+  "@routinesAfterChoose": {
+    "description": "Value of the row “Runs after” before a routine is chosen"
+  },
+  "routinesAfterMissing": "Choose the routine that runs before this one.",
+  "routinesAfterNone": "This agent has no other routine yet.",
   "routinesFile": "File",
   "@routinesFile": {
     "description": "Label of the path of a file in the workspace of the agent"
@@ -10214,6 +10261,8 @@
   "routinesCostLooks": "The phone looks by itself and asks the agent only when something new is there. Each look uses a little battery and data. While the app is closed, looks can come later.",
   "routinesCostMessage": "Messages from people who may write to your agents count. The agent is asked each time one fits, so be precise in a busy chat.",
   "routinesCostPlace": "The phone itself notices the place, so this uses little battery, but it can take some minutes. It works only if FlutterClaw may always use the exact location. The phone asks when you save.",
+  "routinesCostSmallPlace": "Within 50 m, the phone often notices it late.",
+  "routinesCostAfter": "It runs when the other one ends well, and gets its answer. Up to 5 routines can follow one another.",
   "routinesCostCharger": "This uses no battery. While the app is closed, it is noticed when FlutterClaw runs again.",
   "routinesCostWebhook": "You find the address and the key on the page of the routine after you save it. This uses no battery, but others reach the phone only while it is available.",
   "routinesOnChange": "When {what} changes",
@@ -10297,6 +10346,25 @@
   "@routinesOnLeaveSomewhere": {
     "description": "When a routine runs"
   },
+  "routinesOnBoth": "When you arrive or leave: {place}",
+  "@routinesOnBoth": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesOnBothSomewhere": "When you arrive at a place or leave it",
+  "routinesOnAfter": "After “{routine}”",
+  "@routinesOnAfter": {
+    "description": "When a routine runs: when the other routine is done",
+    "placeholders": {
+      "routine": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesOnAfterAnother": "After another routine",
   "routinesOnCharger": "When the phone starts charging",
   "@routinesOnCharger": {
     "description": "When a routine runs"
@@ -11410,6 +11478,11 @@
     "description": "Kind of notification"
   },
   "settingsNotifyRoutinesText": "The result of a routine",
+  "settingsNotifyReminders": "Reminders",
+  "@settingsNotifyReminders": {
+    "description": "Kind of notification, only in the settings of Android"
+  },
+  "settingsNotifyRemindersText": "What you wanted to be reminded of",
   "settingsNotifyProblems": "Problems",
   "@settingsNotifyProblems": {
     "description": "Kind of notification"
@@ -12792,6 +12865,10 @@
   },
   "welcomeNoteRoutinesNeverRan": "They waited for something that the old version never noticed.",
   "@welcomeNoteRoutinesNeverRan": {
+    "description": "Why one or several routines are paused"
+  },
+  "welcomeNoteRoutinesHomePage": "They look at a device in your own network. Turn them on if they may open its address.",
+  "@welcomeNoteRoutinesHomePage": {
     "description": "Why one or several routines are paused"
   },
   "welcomeNoteHeartbeat": "The heartbeat is a routine now",

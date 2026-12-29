@@ -23,6 +23,13 @@
          charges, or if the user chose so, also for the connections of the service. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Reminders of the user come at their time and not somewhere in the hour after it. Android 13
+         and later give the first one with the installation, Android 12 the second. Routines do not
+         use them. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
     <!-- Shows a running task in the status bar of Android 16 and later. -->
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.INTERNET" />
@@ -115,6 +122,10 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
 
+        <receiver
+            android:name=".notices.ReminderReceiver"
+            android:exported="false" />
+
         <!-- Reasons to run without a window. -->
         <receiver
             android:name=".background.WakeReceiver"
@@ -136,6 +147,7 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
         <service
