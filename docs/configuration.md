@@ -106,7 +106,7 @@ reachable once a messenger is connected or it is open to your network. `always` 
 | `channels.<id>.groups.<chat id>.require_mention` |  | The agent answers only messages that mention it or reply to it. On unless you turn it off. |
 | `channels.<id>.groups.<chat id>.allow_from` |  | Ids of people in this group. Without this setting everybody in the group may write, with an empty list only you. |
 | `channels.<id>.groups.<chat id>.agent` |  | Id of the agent for this group. Without one, the agent of the messenger answers. |
-| `channels.<id>.show_progress` |  | Says in the chat what the agent is doing. On unless you turn it off. |
+| `channels.<id>.show_progress` |  | Shows in the chat what the agent writes while it works, and keeps it there. On unless you turn it off. |
 | `gateway.enabled` | `true` | Lets Hermes and OpenClaw clients use this phone. |
 | `gateway.lan` | `false` | Lets devices in the same network connect, which have to sign in first. What they send and read is not encrypted there. |
 | `gateway.port` | `9120` | Where Hermes clients connect. 1024 to 65535. |

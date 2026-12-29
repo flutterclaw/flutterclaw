@@ -170,7 +170,7 @@
   "channelsOnlyMentioned": "Answers when somebody mentions it",
   "channelsProgress": "Show what it is doing",
   "@channelsProgress": {"description": "Switch: whether the chat shows what the agent is doing. it is the agent"},
-  "channelsProgressText": "While the agent works, a line in the chat says what it is doing",
+  "channelsProgressText": "What the agent writes while it works shows in the chat and stays there",
   "channelsDetails": "Details: {message}",
   "@channelsDetails": {"description": "message is technical and in English", "placeholders": {"message": {"type": "String"}}},
   "channelsCantReach": "{messenger} can’t be reached. Check the connection of this phone, then try again.",

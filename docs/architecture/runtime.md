@@ -480,7 +480,7 @@ own:
 | `allow_from` | nobody | Ids of senders who may write |
 | `owners` | nobody | Ids of senders that are the user; only they approve from a chat |
 | `groups.<chat id>` | ignored | `enabled`, `require_mention` (true), `allow_from` (everybody), `agent` |
-| `show_progress` | | Tell the chat what the agent is doing |
+| `show_progress` | on | Show in the chat what the agent writes while it works. What it says before it uses a tool stays as a message without sound |
 
 The schema has no defaults for entries with free names, so whoever reads these
 applies the middle column.

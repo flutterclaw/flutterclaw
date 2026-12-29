@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:fc_channels/fc_channels.dart';
 import 'package:fc_channels/testing.dart';
+import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_llm/testing.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:test/test.dart';
 
@@ -52,29 +54,64 @@ void main() {
     expect(bench.channel.sentPreviews, [null]);
   });
 
-  test(
-    'after a round of tools there is a new preview, and the old one goes',
-    () async {
-      final bench = await Bench.open(channel: _channel());
-      bench.phone.model
-        ..calls('todo_list', {}, 'Let me look.')
-        ..says(
-          'Here it is, all of it.',
-          chunk: 10,
-          pause: const Duration(milliseconds: 25),
-        );
-      await bench.channel.receive('Look');
-      await bench.sent(1);
-      final log = bench.channel.log;
-      expect(log.take(3), [
-        'preview p1: Let me look.',
-        'drop p1',
-        'preview p2: Here it is',
-      ]);
-      expect(log.last, 'send ana: Here it is, all of it.');
-      expect(bench.channel.sentPreviews, ['p2']);
-    },
-  );
+  test('what is said before a tool stays as a message of its own', () async {
+    final bench = await Bench.open(channel: _channel());
+    final round = FakeLlm.callTools([
+      const ToolCallPart(
+        id: 'c1',
+        name: 'read_file',
+        argumentsJson: '{"path":"notes.md"}',
+      ),
+    ], text: 'Let me look.');
+    bench.phone.model
+      // The tool is called only when the chat shows the words before it.
+      ..answers((request) async* {
+        await for (final event in round(request)) {
+          yield event;
+          if (event is TextDelta) {
+            await bench.until(() => bench.channel.previews.isNotEmpty);
+          }
+        }
+      })
+      ..says('Here it is.');
+    await bench.channel.receive('Look');
+    await bench.sent(2);
+    expect(bench.texts, ['Let me look.', 'Here it is.']);
+    expect(bench.channel.sentPreviews.first, 'p1');
+    expect(bench.channel.sent.first.isSilent, isTrue);
+    expect(bench.channel.log, isNot(contains(startsWith('drop'))));
+  });
+
+  test('a channel without previews gets it as a message too', () async {
+    final bench = await Bench.open(
+      channel: _channel(direct: PreviewSupport.none),
+    );
+    bench.phone.model
+      ..calls('read_file', {'path': 'notes.md'}, 'Opening the file.')
+      ..says('Done.');
+    await bench.channel.receive('Look');
+    await bench.sent(2);
+    expect(bench.texts, ['Opening the file.', 'Done.']);
+  });
+
+  test('before housekeeping it waits, and is sent once', () async {
+    final bench = await Bench.open(channel: _channel());
+    bench.phone.model
+      ..calls('todo_list', {}, 'Noted, I will do it.')
+      ..says('');
+    await bench.channel.receive('Remember');
+    await bench.phone.next<TurnCompleted>();
+    await bench.sent(1);
+    await pumpEventQueue();
+    expect(bench.texts, ['Noted, I will do it.']);
+
+    bench.phone.model
+      ..calls('todo_list', {}, 'Let me note that.')
+      ..says('Noted.');
+    await bench.channel.receive('And this');
+    await bench.sent(3);
+    expect(bench.texts.sublist(1), ['Let me note that.', 'Noted.']);
+  });
 
   test('a preview without an answer is removed', () async {
     final bench = await Bench.open(channel: _channel());

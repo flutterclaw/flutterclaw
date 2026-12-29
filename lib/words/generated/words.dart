@@ -5203,7 +5203,7 @@ abstract class Words {
   /// No description provided for @channelsProgressText.
   ///
   /// In en, this message translates to:
-  /// **'While the agent works, a line in the chat says what it is doing'**
+  /// **'What the agent writes while it works shows in the chat and stays there'**
   String get channelsProgressText;
 
   /// message is technical and in English

@@ -76,7 +76,7 @@ final class ModelStep {
   bool _isLastCall = false;
 
   /// Tools an agent uses after it has said what it had to say.
-  static const Set<String> _chores = {
+  static const Set<String> chores = {
     'memory',
     'todo_list',
     'skill_manage',
@@ -413,7 +413,7 @@ final class ModelStep {
       if (message.role == 'tool') continue;
       final calls = message.toolCalls;
       final isChore =
-          calls.isNotEmpty && calls.every((c) => _chores.contains(c.name));
+          calls.isNotEmpty && calls.every((c) => chores.contains(c.name));
       if (!isChore) return null;
       if (message.text.trim().isNotEmpty) return message;
     }

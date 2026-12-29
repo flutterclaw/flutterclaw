@@ -3157,7 +3157,7 @@ class WordsEn extends Words {
 
   @override
   String get channelsProgressText =>
-      'While the agent works, a line in the chat says what it is doing';
+      'What the agent writes while it works shows in the chat and stays there';
 
   @override
   String channelsDetails(String message) {
