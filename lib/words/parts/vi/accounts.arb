@@ -17,6 +17,7 @@
   "accountsDefaultFailing": "Lần gần nhất, {company} trả về lỗi. Mô hình mặc định của bạn ở đó.",
   "accountsFix": "Khắc phục",
   "accountsFallbacks": "Khi mô hình không trả lời",
+  "accountsFallbacksSaved": "Đã lưu cho mọi trợ lý",
   "accountsFallbackAdd": "Thêm mô hình dự phòng",
   "accountsFallbackThere": "Mô hình đó đã được dùng ở đây.",
   "accountsFallbackRemoved": "Đã gỡ mô hình dự phòng",
@@ -84,6 +85,7 @@
   "accountsAtHome": "Trên máy tính của bạn",
   "accountsOwnServer": "Máy chủ của riêng bạn",
   "accountsOwnServerText": "LM Studio, hoặc máy chủ bất kỳ hoạt động như OpenAI hay Anthropic",
+  "accountsOwnServerTextInChina": "LM Studio, hoặc bất kỳ máy chủ chạy mô hình nào khác của riêng bạn",
   "accountsConnectedState": "Đã kết nối",
   "accountsFreeToTry": "{summary} · Dùng thử miễn phí",
   "accountsConnectOwnServer": "Kết nối máy chủ của riêng bạn",
@@ -140,6 +142,7 @@
   "accountsDisconnectNext": "Mô hình mặc định là một mô hình của tài khoản này. Một mô hình của tài khoản khác sẽ thay thế.",
   "accountsConnectedWith": "{count, plural, =0{Đã kết nối} other{Đã kết nối · {count} mô hình}}",
   "accountsNoneFound": "Không có nhà cung cấp AI nào tên như vậy. Nếu máy chủ hoạt động như OpenAI hay Anthropic, hãy kết nối bằng mục “Máy chủ của riêng bạn”.",
+  "accountsNoneFoundInChina": "Không có nhà cung cấp AI nào tên như vậy. Nếu bạn có máy chủ riêng, hãy kết nối bằng mục “Máy chủ của riêng bạn”.",
   "accountsGetKey": "Lấy khóa từ {company}",
   "accountsGetKeyText": "Đăng nhập ở đó hoặc tạo tài khoản. Bấm nút tạo khóa, rồi sao chép khóa. Đa số nhà cung cấp AI chỉ hiện khóa một lần.",
   "accountsPasteKey": "Dán khóa vào đây",
@@ -236,5 +239,7 @@
   "accountsMediaNeeds": "Cần tài khoản khác",
   "accountsMediaGone": "{company} không làm được việc này.",
   "accountsVoiceWho": "Dùng được với OpenAI nếu bạn dùng khóa, và với Groq, Mistral, Google và OpenRouter.",
-  "accountsPicturesWho": "Dùng được với OpenAI và xAI nếu bạn dùng khóa, và với Google và OpenRouter."
+  "accountsPicturesWho": "Dùng được với OpenAI và xAI nếu bạn dùng khóa, và với Google và OpenRouter.",
+  "accountsVoiceWhoInChina": "Dùng được với Groq, Mistral và OpenRouter.",
+  "accountsPicturesWhoInChina": "Dùng được với OpenRouter."
 }

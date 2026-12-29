@@ -33,6 +33,8 @@
   "appsWrite": "Écrire à {person} dans {app}",
   "appsWriteAnybody": "Écrire dans {app}",
   "appsRemove": "Retirer",
+  "appsAbove": "Ouvrir des apps à tout moment",
+  "appsAboveMore": "Vos agents peuvent alors ouvrir une app, une page ou la carte même pendant que vous utilisez autre chose. Android appelle cela « Superposer aux autres applis ».",
   "appsAway": "Quand vous n’êtes pas là",
   "appsWake": "Allumer l’écran",
   "appsWakeMore": "Pour les routines et vos messages pendant que le téléphone traîne quelque part. Les agents utilisent alors d’autres apps comme si vous l’aviez déverrouillé.",

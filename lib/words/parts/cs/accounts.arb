@@ -17,6 +17,7 @@
   "accountsDefaultFailing": "Poslední odpověď poskytovatele {company}, u kterého je váš výchozí model, skončila chybou.",
   "accountsFix": "Opravit",
   "accountsFallbacks": "Když neodpovídá",
+  "accountsFallbacksSaved": "Uloženo pro všechny agenty",
   "accountsFallbackAdd": "Přidat náhradní model",
   "accountsFallbackThere": "Tento model se tu už používá.",
   "accountsFallbackRemoved": "Náhradní model odebrán",
@@ -84,6 +85,7 @@
   "accountsAtHome": "Na vlastním počítači",
   "accountsOwnServer": "Váš vlastní server",
   "accountsOwnServerText": "LM Studio nebo jakýkoli server fungující jako OpenAI či Anthropic",
+  "accountsOwnServerTextInChina": "LM Studio nebo jakýkoli jiný váš vlastní server, na kterém běží modely",
   "accountsConnectedState": "Připojeno",
   "accountsFreeToTry": "{summary} · Lze vyzkoušet zdarma",
   "accountsConnectOwnServer": "Připojit vlastní server",
@@ -140,6 +142,7 @@
   "accountsDisconnectNext": "Váš výchozí model je jedním z jeho modelů. Nahradí ho model z jiného účtu.",
   "accountsConnectedWith": "{count, plural, =0{Připojeno} one{Připojeno · {count} model} few{Připojeno · {count} modely} many{Připojeno · {count} modelu} other{Připojeno · {count} modelů}}",
   "accountsNoneFound": "Žádný poskytovatel AI s tímto názvem. Pokud jeho server funguje jako OpenAI nebo Anthropic, připojte ho jako „Váš vlastní server“.",
+  "accountsNoneFoundInChina": "Žádný poskytovatel AI s tímto názvem. Pokud provozujete vlastní server, připojte ho jako „Váš vlastní server“.",
   "accountsGetKey": "Získejte klíč od poskytovatele {company}",
   "accountsGetKeyText": "Přihlaste se tam, nebo si vytvořte účet. Stiskněte tlačítko, které vytvoří klíč, a pak klíč zkopírujte. Většina poskytovatelů AI ho zobrazí jen jednou.",
   "accountsPasteKey": "Vložte ho sem",
@@ -236,5 +239,7 @@
   "accountsMediaNeeds": "Vyžaduje jiný účet",
   "accountsMediaGone": "{company} tohle neumí.",
   "accountsVoiceWho": "Funguje s OpenAI, pokud používáte klíč, a s Groq, Mistral, Google a OpenRouter.",
-  "accountsPicturesWho": "Funguje s OpenAI a xAI, pokud používáte klíč, a s Google a OpenRouter."
+  "accountsPicturesWho": "Funguje s OpenAI a xAI, pokud používáte klíč, a s Google a OpenRouter.",
+  "accountsVoiceWhoInChina": "Funguje s Groq, Mistral a OpenRouter.",
+  "accountsPicturesWhoInChina": "Funguje s OpenRouter."
 }

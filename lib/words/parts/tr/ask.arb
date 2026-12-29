@@ -31,6 +31,7 @@
   "askScreenPaused": "Siz telefonu kullanırken duraklatıldı",
   "askScreenWaits": "Yanıtınız bekleniyor",
   "askScreenOpen": "FlutterClaw’u aç",
+  "askScreenAnswer": "Yanıtınız",
   "askNeedsYou": "{agent} için bir web sayfasında yardımınız gerekiyor",
   "askOpenPage": "Sayfayı aç"
 }

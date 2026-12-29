@@ -30,7 +30,7 @@
   "phoneReachNetworkWhy": "Andere apparaten kunnen om toegang vragen. Je accepteert ze een voor een, of geeft ze een sleutel.",
   "phoneChanging": "Wijzigen…",
   "phoneReachNote": "In een wifinetwerk is de verbinding niet versleuteld. Gebruik dit alleen waar je iedereen vertrouwt, of gebruik een VPN zoals Tailscale. Zolang apps verbonden zijn, gebruikt deze telefoon iets meer batterij.",
-  "phoneReachNoteIos": "In een wifinetwerk is de verbinding niet versleuteld. Gebruik dit alleen waar je iedereen vertrouwt, of gebruik een VPN zoals Tailscale. iOS sluit de verbinding als je de app verlaat.",
+  "phoneReachNoteIos": "In een wifinetwerk is de verbinding niet versleuteld. Gebruik dit alleen waar je iedereen vertrouwt, of gebruik een VPN zoals Tailscale. Verbindingen lopen door achter andere apps terwijl je agents altijd antwoorden.",
   "phoneAddress": "Adres van deze telefoon",
   "phoneAddressWifi": "Werkt in je wifinetwerk.",
   "phoneAddressVpn": "Werkt in je privénetwerk, versleuteld.",
@@ -204,5 +204,8 @@
   "phoneLinuxRemoveWhy": "Agents kunnen geen programma’s meer draaien. Wat ze hebben geïnstalleerd en wat ze alleen in Linux bewaren, wordt verwijderd. De bestanden op hun pagina’s blijven.",
   "phoneLinuxFilesStay": "De bestanden op de pagina’s van je agents horen er niet bij.",
   "phoneLinuxCannot": "Niet op deze telefoon",
-  "phoneLinuxCannotWhy": "Deze telefoon kan het niet draaien. Je agents werken ook zonder met bestanden, het web en al het andere."
+  "phoneLinuxCannotWhy": "Deze telefoon kan het niet draaien. Je agents werken ook zonder met bestanden, het web en al het andere.",
+  "phoneSound": "Wat agents afspelen",
+  "phoneSoundBack": "15 seconden terug",
+  "phoneSoundForward": "30 seconden vooruit"
 }

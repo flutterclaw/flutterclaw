@@ -30,7 +30,7 @@
   "phoneReachNetworkWhy": "D’autres appareils peuvent demander l’accès. Vous acceptez chacun, ou lui donnez une clé.",
   "phoneChanging": "Modification…",
   "phoneReachNote": "Sur un réseau Wi-Fi, la connexion n’est pas chiffrée. Utilisez-le seulement si vous faites confiance à tout le monde, ou passez par un VPN comme Tailscale. Tant que des apps sont connectées, ce téléphone consomme un peu plus de batterie.",
-  "phoneReachNoteIos": "Sur un réseau Wi-Fi, la connexion n’est pas chiffrée. Utilisez-le seulement si vous faites confiance à tout le monde, ou passez par un VPN comme Tailscale. iOS coupe la connexion quand vous quittez l’app.",
+  "phoneReachNoteIos": "Sur un réseau Wi-Fi, la connexion n’est pas chiffrée. Utilisez-le seulement si vous faites confiance à tout le monde, ou passez par un VPN comme Tailscale. Les connexions continuent derrière d’autres apps pendant que vos agents répondent tout le temps.",
   "phoneAddress": "Adresse de ce téléphone",
   "phoneAddressWifi": "Fonctionne sur votre réseau Wi-Fi.",
   "phoneAddressVpn": "Fonctionne sur votre réseau privé, chiffrée.",
@@ -204,5 +204,8 @@
   "phoneLinuxRemoveWhy": "Les agents ne pourront plus exécuter de programmes. Ce qu’ils ont installé et ce qu’ils gardent seulement dans Linux sera supprimé. Les fichiers de leurs pages restent.",
   "phoneLinuxFilesStay": "Les fichiers des pages de vos agents n’en font pas partie.",
   "phoneLinuxCannot": "Pas sur ce téléphone",
-  "phoneLinuxCannotWhy": "Ce téléphone ne peut pas l’exécuter. Vos agents travaillent avec des fichiers, le web et tout le reste sans lui."
+  "phoneLinuxCannotWhy": "Ce téléphone ne peut pas l’exécuter. Vos agents travaillent avec des fichiers, le web et tout le reste sans lui.",
+  "phoneSound": "Ce que les agents diffusent",
+  "phoneSoundBack": "Reculer de 15 secondes",
+  "phoneSoundForward": "Avancer de 30 secondes"
 }

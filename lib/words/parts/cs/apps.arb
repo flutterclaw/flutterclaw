@@ -33,6 +33,8 @@
   "appsWrite": "Psát do chatu {person} v aplikaci {app}",
   "appsWriteAnybody": "Psát v aplikaci {app}",
   "appsRemove": "Odebrat",
+  "appsAbove": "Otevírat aplikace kdykoli",
+  "appsAboveMore": "Vaši agenti pak mohou otevřít aplikaci, stránku nebo mapu, i když zrovna používáte něco jiného. Android tomu říká „Zobrazování přes ostatní aplikace“.",
   "appsAway": "Když u toho nejste",
   "appsWake": "Probouzet obrazovku",
   "appsWakeMore": "Pro rutiny a zprávy od vás, když telefon jen tak leží. Agenti pak používají jiné aplikace, jako byste ho měli odemčený.",

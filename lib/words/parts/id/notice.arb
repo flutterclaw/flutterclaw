@@ -18,6 +18,9 @@
   "noticeServiceLinks": "Terhubung: {names}",
   "noticeServiceClients": "{count, plural, other{{count} perangkat lain}}",
   "noticeServiceNoLinks": "Tidak ada yang terhubung sekarang.",
+  "noticeServiceAddress": "Di jaringan Anda: {address}",
+  "noticePillHide": "Sembunyikan untuk tugas ini",
+  "noticePillMove": "Pindahkan ke sisi lain",
   "noticeServicePaused": "Agen Anda dijeda",
   "noticeServicePausedText": "Ada masalah. FlutterClaw akan mencoba lagi sendiri.",
   "noticeServiceWorking": "Ada agen yang masih bekerja",
@@ -37,5 +40,6 @@
   "noticeMessenger": "{name} tidak berfungsi",
   "noticeMessengerText": "Tidak ada yang mendapat jawaban di sana sampai Anda memeriksanya. Buka FlutterClaw untuk melihat apa yang salah.",
   "noticeUnreachable": "Agen Anda tidak bisa dihubungi",
-  "noticeUnreachableText": "Saat ini Android tidak mengizinkan FlutterClaw berjalan sendiri. Aplikasi akan mencoba lagi nanti. Jika Anda membuka aplikasi sekali, agen Anda bisa langsung dihubungi."
+  "noticeUnreachableText": "Saat ini Android tidak mengizinkan FlutterClaw berjalan sendiri. Aplikasi akan mencoba lagi nanti. Jika Anda membuka aplikasi sekali, agen Anda bisa langsung dihubungi.",
+  "noticeUnreachableApple": "Saat ini iOS tidak mengizinkan FlutterClaw bekerja di latar belakang. Buka aplikasi sekali, dan agen Anda menjawab lagi."
 }

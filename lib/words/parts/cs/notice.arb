@@ -18,6 +18,9 @@
   "noticeServiceLinks": "Připojeno: {names}",
   "noticeServiceClients": "{count, plural, one{{count} další zařízení} few{{count} další zařízení} many{{count} dalšího zařízení} other{{count} dalších zařízení}}",
   "noticeServiceNoLinks": "Teď není nic připojeno.",
+  "noticeServiceAddress": "Ve vaší síti: {address}",
+  "noticePillHide": "Skrýt pro tento úkol",
+  "noticePillMove": "Přesunout na druhou stranu",
   "noticeServicePaused": "Vaši agenti jsou pozastavení",
   "noticeServicePausedText": "Něco se pokazilo. FlutterClaw to zkusí znovu sám.",
   "noticeServiceWorking": "Agent ještě pracuje",
@@ -37,5 +40,6 @@
   "noticeMessenger": "{name} nefunguje",
   "noticeMessengerText": "Nikdo tam nedostane odpověď, dokud se na to nepodíváte. Otevřete FlutterClaw a zjistěte, co je špatně.",
   "noticeUnreachable": "Vaši agenti nejsou dostupní",
-  "noticeUnreachableText": "Android teď FlutterClaw nedovolí spustit se samotný. Zkusí to později. Když aplikaci jednou otevřete, agenti budou hned dostupní."
+  "noticeUnreachableText": "Android teď FlutterClaw nedovolí spustit se samotný. Zkusí to později. Když aplikaci jednou otevřete, agenti budou hned dostupní.",
+  "noticeUnreachableApple": "iOS teď nedovolí aplikaci FlutterClaw pracovat na pozadí. Jednou aplikaci otevřete a vaši agenti budou zase odpovídat."
 }

@@ -30,7 +30,7 @@
   "phoneReachNetworkWhy": "ほかのデバイスがアクセスをリクエストできます。1台ずつ受け入れるか、キーを渡します。",
   "phoneChanging": "変更中…",
   "phoneReachNote": "Wi-Fiネットワークでは接続が暗号化されません。全員を信頼できる場所でのみ使うか、TailscaleなどのVPNを使ってください。アプリの接続中は、バッテリーの消費が少し増えます。",
-  "phoneReachNoteIos": "Wi-Fiネットワークでは接続が暗号化されません。全員を信頼できる場所でのみ使うか、TailscaleなどのVPNを使ってください。アプリを離れると、iOSは接続を切断します。",
+  "phoneReachNoteIos": "Wi-Fiネットワークでは接続が暗号化されません。全員を信頼できる場所でのみ使うか、TailscaleなどのVPNを使ってください。エージェントが常に応答する設定の間は、ほかのアプリを使っていても接続は続きます。",
   "phoneAddress": "このスマートフォンのアドレス",
   "phoneAddressWifi": "お使いのWi-Fiネットワーク内で使えます。",
   "phoneAddressVpn": "プライベートネットワーク内で暗号化して使えます。",
@@ -204,5 +204,8 @@
   "phoneLinuxRemoveWhy": "エージェントはプログラムを実行できなくなります。インストールしたものと、Linux内だけに保存されているものは削除されます。エージェントのページにあるファイルは残ります。",
   "phoneLinuxFilesStay": "エージェントのページにあるファイルは含まれません。",
   "phoneLinuxCannot": "このスマートフォンでは利用不可",
-  "phoneLinuxCannotWhy": "このスマートフォンでは実行できません。エージェントは、それがなくてもファイル、ウェブ、そのほかすべてを扱えます。"
+  "phoneLinuxCannotWhy": "このスマートフォンでは実行できません。エージェントは、それがなくてもファイル、ウェブ、そのほかすべてを扱えます。",
+  "phoneSound": "エージェントが再生するもの",
+  "phoneSoundBack": "15秒戻る",
+  "phoneSoundForward": "30秒進む"
 }

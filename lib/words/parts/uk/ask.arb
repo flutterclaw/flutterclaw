@@ -31,6 +31,7 @@
   "askScreenPaused": "Призупинено, поки ви користуєтеся телефоном",
   "askScreenWaits": "Чекає на вашу відповідь",
   "askScreenOpen": "Відкрити FlutterClaw",
+  "askScreenAnswer": "Ваша відповідь",
   "askNeedsYou": "{agent} чекає на вас на вебсторінці",
   "askOpenPage": "Відкрити сторінку"
 }

@@ -3,6 +3,7 @@
   "talkTable": "{count, plural, =0{Hay una tabla en el chat.} one{Hay una tabla con una fila en el chat.} other{Hay una tabla con {count} filas en el chat.}}",
   "talkNeedsYou": "Necesito que respondas en la pantalla.",
   "talkWaits": "Te necesita",
+  "talkOngoing": "Hablando con {agent}",
   "talkFiles": "{count, plural, one{El archivo está en el chat.} other{Los {count} archivos están en el chat.}}",
   "talkPictures": "{count, plural, one{Se envía con una imagen} other{Se envía con {count} imágenes}}",
   "talkAddPicture": "Tomar una foto",

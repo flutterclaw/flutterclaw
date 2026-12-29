@@ -30,7 +30,7 @@
   "phoneReachNetworkWhy": "Thiết bị khác có thể xin quyền truy cập. Bạn chấp nhận từng thiết bị, hoặc cấp khóa cho thiết bị đó.",
   "phoneChanging": "Đang thay đổi…",
   "phoneReachNote": "Trong mạng Wi-Fi, kết nối không được mã hóa. Chỉ dùng ở nơi bạn tin tất cả mọi người, hoặc dùng VPN như Tailscale. Khi có ứng dụng kết nối, điện thoại tốn pin hơn một chút.",
-  "phoneReachNoteIos": "Trong mạng Wi-Fi, kết nối không được mã hóa. Chỉ dùng ở nơi bạn tin tất cả mọi người, hoặc dùng VPN như Tailscale. iOS đóng kết nối khi bạn rời ứng dụng.",
+  "phoneReachNoteIos": "Trong mạng Wi-Fi, kết nối không được mã hóa. Chỉ dùng ở nơi bạn tin tất cả mọi người, hoặc dùng VPN như Tailscale. Kết nối vẫn tiếp tục khi bạn dùng ứng dụng khác, trong lúc các trợ lý trả lời mọi lúc.",
   "phoneAddress": "Địa chỉ của điện thoại này",
   "phoneAddressWifi": "Dùng được trong mạng Wi-Fi của bạn.",
   "phoneAddressVpn": "Dùng được trong mạng riêng của bạn, có mã hóa.",
@@ -204,5 +204,8 @@
   "phoneLinuxRemoveWhy": "Trợ lý không chạy được chương trình nữa. Những gì trợ lý đã cài và những gì chỉ lưu trong Linux sẽ bị xóa. Các tệp trên trang của trợ lý vẫn còn.",
   "phoneLinuxFilesStay": "Các tệp trên trang của trợ lý không nằm trong đó.",
   "phoneLinuxCannot": "Không có trên điện thoại này",
-  "phoneLinuxCannotWhy": "Điện thoại này không chạy được Linux. Các trợ lý vẫn làm việc với tệp, web và mọi thứ khác mà không cần nó."
+  "phoneLinuxCannotWhy": "Điện thoại này không chạy được Linux. Các trợ lý vẫn làm việc với tệp, web và mọi thứ khác mà không cần nó.",
+  "phoneSound": "Nội dung trợ lý phát",
+  "phoneSoundBack": "Lùi 15 giây",
+  "phoneSoundForward": "Tới 30 giây"
 }

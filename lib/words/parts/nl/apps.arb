@@ -33,6 +33,8 @@
   "appsWrite": "Aan {person} schrijven in {app}",
   "appsWriteAnybody": "Schrijven in {app}",
   "appsRemove": "Verwijderen",
+  "appsAbove": "Altijd apps openen",
+  "appsAboveMore": "Je agents kunnen dan ook een app, een pagina of de kaart openen terwijl je iets anders gebruikt. Android noemt dit ‘Weergeven vóór andere apps’.",
   "appsAway": "Als je er niet bent",
   "appsWake": "Het scherm wekken",
   "appsWakeMore": "Voor routines en berichten van jou terwijl de telefoon ergens ligt. Agents gebruiken andere apps dan alsof je de telefoon had ontgrendeld.",

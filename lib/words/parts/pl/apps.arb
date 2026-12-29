@@ -33,6 +33,8 @@
   "appsWrite": "Pisanie do: {person} w aplikacji {app}",
   "appsWriteAnybody": "Pisanie w aplikacji {app}",
   "appsRemove": "Usuń",
+  "appsAbove": "Otwieranie aplikacji w każdej chwili",
+  "appsAboveMore": "Twoi agenci mogą wtedy otworzyć aplikację, stronę lub mapę także wtedy, gdy używasz czegoś innego. Android nazywa to „Wyświetlanie nad innymi aplikacjami”.",
   "appsAway": "Gdy Cię przy tym nie ma",
   "appsWake": "Wybudzaj ekran",
   "appsWakeMore": "Dla rutyn i wiadomości od Ciebie, gdy telefon leży odłożony. Agenci używają wtedy innych aplikacji tak, jakby telefon był przez Ciebie odblokowany.",

@@ -30,7 +30,7 @@
   "phoneReachNetworkWhy": "Inne urządzenia mogą prosić o dostęp. Akceptujesz każde z nich albo dajesz mu klucz.",
   "phoneChanging": "Zmienianie…",
   "phoneReachNote": "W sieci Wi-Fi połączenie nie jest szyfrowane. Korzystaj z niego tylko tam, gdzie ufasz wszystkim, albo użyj VPN, na przykład Tailscale. Gdy aplikacje są połączone, ten telefon zużywa trochę więcej baterii.",
-  "phoneReachNoteIos": "W sieci Wi-Fi połączenie nie jest szyfrowane. Korzystaj z niego tylko tam, gdzie ufasz wszystkim, albo użyj VPN, na przykład Tailscale. iOS zamyka połączenie, gdy wychodzisz z aplikacji.",
+  "phoneReachNoteIos": "W sieci Wi-Fi połączenie nie jest szyfrowane. Korzystaj z niego tylko tam, gdzie ufasz wszystkim, albo użyj VPN, na przykład Tailscale. Połączenia działają nadal za innymi aplikacjami, dopóki agenci odpowiadają cały czas.",
   "phoneAddress": "Adres tego telefonu",
   "phoneAddressWifi": "Działa w Twojej sieci Wi-Fi.",
   "phoneAddressVpn": "Działa w Twojej sieci prywatnej, szyfrowany.",
@@ -204,5 +204,8 @@
   "phoneLinuxRemoveWhy": "Agenci nie będą już mogli uruchamiać programów. To, co zainstalowali i co przechowują tylko w Linuksie, zostanie usunięte. Pliki na ich stronach zostaną.",
   "phoneLinuxFilesStay": "Pliki na stronach Twoich agentów nie są jego częścią.",
   "phoneLinuxCannot": "Niedostępny na tym telefonie",
-  "phoneLinuxCannotWhy": "Ten telefon nie może go uruchomić. Twoi agenci pracują z plikami, internetem i wszystkim innym bez niego."
+  "phoneLinuxCannotWhy": "Ten telefon nie może go uruchomić. Twoi agenci pracują z plikami, internetem i wszystkim innym bez niego.",
+  "phoneSound": "To, co odtwarzają agenci",
+  "phoneSoundBack": "Wstecz o 15 sekund",
+  "phoneSoundForward": "Do przodu o 30 sekund"
 }

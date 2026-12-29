@@ -30,7 +30,7 @@
   "phoneReachNetworkWhy": "Diğer cihazlar erişim isteyebilir. Her birini siz kabul eder veya ona bir anahtar verirsiniz.",
   "phoneChanging": "Değiştiriliyor…",
   "phoneReachNote": "Wi-Fi ağında bağlantı şifrelenmez. Yalnızca herkese güvendiğiniz yerlerde kullanın veya Tailscale gibi bir VPN kullanın. Uygulamalar bağlıyken bu telefon biraz daha fazla pil harcar.",
-  "phoneReachNoteIos": "Wi-Fi ağında bağlantı şifrelenmez. Yalnızca herkese güvendiğiniz yerlerde kullanın veya Tailscale gibi bir VPN kullanın. Uygulamadan ayrıldığınızda iOS bağlantıyı kapatır.",
+  "phoneReachNoteIos": "Wi-Fi ağında bağlantı şifrelenmez. Yalnızca herkese güvendiğiniz yerlerde kullanın veya Tailscale gibi bir VPN kullanın. Ajanlarınız her zaman yanıt verdiği sürece bağlantılar diğer uygulamaların arkasında da sürer.",
   "phoneAddress": "Bu telefonun adresi",
   "phoneAddressWifi": "Wi-Fi ağınızda çalışır.",
   "phoneAddressVpn": "Özel ağınızda, şifreli olarak çalışır.",
@@ -204,5 +204,8 @@
   "phoneLinuxRemoveWhy": "Ajanlar artık program çalıştıramaz. Kurdukları ve yalnızca Linux’ta tuttukları silinir. Sayfalarındaki dosyalar kalır.",
   "phoneLinuxFilesStay": "Ajanlarınızın sayfalarındaki dosyalar bunun parçası değil.",
   "phoneLinuxCannot": "Bu telefonda yok",
-  "phoneLinuxCannotWhy": "Bu telefon onu çalıştıramıyor. Ajanlarınız o olmadan da dosyalarla, web ile ve diğer her şeyle çalışır."
+  "phoneLinuxCannotWhy": "Bu telefon onu çalıştıramıyor. Ajanlarınız o olmadan da dosyalarla, web ile ve diğer her şeyle çalışır.",
+  "phoneSound": "Ajanların çaldıkları",
+  "phoneSoundBack": "15 saniye geri",
+  "phoneSoundForward": "30 saniye ileri"
 }

@@ -30,7 +30,7 @@
   "phoneReachNetworkWhy": "다른 기기가 접근을 요청할 수 있어요. 하나씩 수락하거나 키를 주세요.",
   "phoneChanging": "변경 중…",
   "phoneReachNote": "Wi-Fi 네트워크에서는 연결이 암호화되지 않아요. 모든 사람을 신뢰할 수 있는 곳에서만 사용하거나 Tailscale 같은 VPN을 사용하세요. 앱이 연결되어 있는 동안에는 이 휴대폰의 배터리를 조금 더 써요.",
-  "phoneReachNoteIos": "Wi-Fi 네트워크에서는 연결이 암호화되지 않아요. 모든 사람을 신뢰할 수 있는 곳에서만 사용하거나 Tailscale 같은 VPN을 사용하세요. 앱을 나가면 iOS가 연결을 끊어요.",
+  "phoneReachNoteIos": "Wi-Fi 네트워크에서는 연결이 암호화되지 않아요. 모든 사람을 신뢰할 수 있는 곳에서만 사용하거나 Tailscale 같은 VPN을 사용하세요. 에이전트가 항상 답하는 동안에는 다른 앱 뒤에서도 연결이 계속돼요.",
   "phoneAddress": "이 휴대폰의 주소",
   "phoneAddressWifi": "내 Wi-Fi 네트워크에서 사용할 수 있어요.",
   "phoneAddressVpn": "내 사설 네트워크에서 사용할 수 있고, 암호화돼요.",
@@ -204,5 +204,8 @@
   "phoneLinuxRemoveWhy": "에이전트가 더 이상 프로그램을 실행할 수 없어요. 에이전트가 설치한 것과 Linux에만 보관한 것은 삭제돼요. 에이전트 페이지에 있는 파일은 그대로 남아요.",
   "phoneLinuxFilesStay": "에이전트 페이지에 있는 파일은 여기에 포함되지 않아요.",
   "phoneLinuxCannot": "이 휴대폰에서는 사용할 수 없음",
-  "phoneLinuxCannotWhy": "이 휴대폰에서는 실행할 수 없어요. 에이전트는 이것 없이도 파일, 웹 등 모든 것을 다뤄요."
+  "phoneLinuxCannotWhy": "이 휴대폰에서는 실행할 수 없어요. 에이전트는 이것 없이도 파일, 웹 등 모든 것을 다뤄요.",
+  "phoneSound": "에이전트가 재생하는 항목",
+  "phoneSoundBack": "15초 뒤로",
+  "phoneSoundForward": "30초 앞으로"
 }

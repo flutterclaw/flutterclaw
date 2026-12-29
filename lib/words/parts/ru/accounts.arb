@@ -17,6 +17,7 @@
   "accountsDefaultFailing": "{company}: последним ответом была ошибка. Это провайдер вашей модели по умолчанию.",
   "accountsFix": "Исправить",
   "accountsFallbacks": "Если она не отвечает",
+  "accountsFallbacksSaved": "Сохранено для всех агентов",
   "accountsFallbackAdd": "Добавить запасную модель",
   "accountsFallbackThere": "Эта модель здесь уже используется.",
   "accountsFallbackRemoved": "Запасная модель убрана",
@@ -84,6 +85,7 @@
   "accountsAtHome": "На своём компьютере",
   "accountsOwnServer": "Свой сервер",
   "accountsOwnServerText": "LM Studio или любой сервер, работающий как OpenAI или Anthropic",
+  "accountsOwnServerTextInChina": "LM Studio или любой другой ваш собственный сервер, на котором работают модели",
   "accountsConnectedState": "Подключён",
   "accountsFreeToTry": "{summary} · Можно попробовать бесплатно",
   "accountsConnectOwnServer": "Подключить свой сервер",
@@ -140,6 +142,7 @@
   "accountsDisconnectNext": "Ваша модель по умолчанию — из этого аккаунта. Её заменит модель из другого аккаунта.",
   "accountsConnectedWith": "{count, plural, =0{Подключён} one{Подключён · {count} модель} few{Подключён · {count} модели} many{Подключён · {count} моделей} other{Подключён · {count} модели}}",
   "accountsNoneFound": "Провайдера ИИ с таким названием нет. Если его сервер работает как OpenAI или Anthropic, подключите его как «Свой сервер».",
+  "accountsNoneFoundInChina": "Провайдера ИИ с таким названием нет. Если у вас есть сервер с моделями, подключите его как «Свой сервер».",
   "accountsGetKey": "Получить ключ {company}",
   "accountsGetKeyText": "Войдите там или создайте аккаунт. Нажмите кнопку создания ключа и скопируйте ключ. Большинство провайдеров ИИ показывают его только один раз.",
   "accountsPasteKey": "Вставьте его сюда",
@@ -236,5 +239,7 @@
   "accountsMediaNeeds": "Нужен другой аккаунт",
   "accountsMediaGone": "{company} этого не умеет.",
   "accountsVoiceWho": "Возможно с OpenAI по ключу, а также с Groq, Mistral, Google и OpenRouter.",
-  "accountsPicturesWho": "Возможно с OpenAI и xAI по ключу, а также с Google и OpenRouter."
+  "accountsPicturesWho": "Возможно с OpenAI и xAI по ключу, а также с Google и OpenRouter.",
+  "accountsVoiceWhoInChina": "Возможно с Groq, Mistral и OpenRouter.",
+  "accountsPicturesWhoInChina": "Возможно с OpenRouter."
 }

@@ -3,6 +3,7 @@
   "talkTable": "{count, plural, =0{Há uma tabela na conversa.} one{Há uma tabela com {count} linha na conversa.} many{Há uma tabela com {count} de linhas na conversa.} other{Há uma tabela com {count} linhas na conversa.}}",
   "talkNeedsYou": "Preciso da sua resposta na tela.",
   "talkWaits": "Precisa de você",
+  "talkOngoing": "Falando com {agent}",
   "talkFiles": "{count, plural, one{O arquivo está na conversa.} many{Os {count} de arquivos estão na conversa.} other{Os {count} arquivos estão na conversa.}}",
   "talkPictures": "{count, plural, one{Vai com {count} imagem} many{Vai com {count} de imagens} other{Vai com {count} imagens}}",
   "talkAddPicture": "Tirar uma foto",

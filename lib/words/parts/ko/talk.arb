@@ -3,6 +3,7 @@
   "talkTable": "{count, plural, =0{채팅에 표가 있어요.} =1{채팅에 행이 하나인 표가 있어요.} other{채팅에 행이 {count}개인 표가 있어요.}}",
   "talkNeedsYou": "화면에서 답해 주셔야 해요.",
   "talkWaits": "확인 필요",
+  "talkOngoing": "{agent} 에이전트와 통화 중",
   "talkFiles": "{count, plural, =1{파일은 채팅에 있어요.} other{파일 {count}개는 채팅에 있어요.}}",
   "talkPictures": "{count, plural, =1{이미지 1장과 함께 전송} other{이미지 {count}장과 함께 전송}}",
   "talkAddPicture": "사진 촬영",

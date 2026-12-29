@@ -3,6 +3,7 @@
   "talkTable": "{count, plural, zero{يوجد جدول في المحادثة.} one{يوجد في المحادثة جدول من صف واحد.} two{يوجد في المحادثة جدول من صفين.} few{يوجد في المحادثة جدول من {count} صفوف.} many{يوجد في المحادثة جدول من {count} صفًا.} other{يوجد في المحادثة جدول من {count} صف.}}",
   "talkNeedsYou": "أحتاج إلى ردك على الشاشة.",
   "talkWaits": "بحاجة إليك",
+  "talkOngoing": "حديث جارٍ مع {agent}",
   "talkFiles": "{count, plural, zero{لا ملفات في المحادثة.} one{الملف في المحادثة.} two{الملفان في المحادثة.} few{الملفات الـ{count} في المحادثة.} many{الملفات الـ{count} في المحادثة.} other{الملفات الـ{count} في المحادثة.}}",
   "talkPictures": "{count, plural, zero{دون صور} one{مع صورة واحدة} two{مع صورتين} few{مع {count} صور} many{مع {count} صورة} other{مع {count} صورة}}",
   "talkAddPicture": "التقاط صورة",

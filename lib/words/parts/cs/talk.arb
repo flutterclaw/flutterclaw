@@ -3,6 +3,7 @@
   "talkTable": "{count, plural, =0{V chatu je tabulka.} one{V chatu je tabulka s {count} řádkem.} few{V chatu je tabulka se {count} řádky.} many{V chatu je tabulka s {count} řádku.} other{V chatu je tabulka s {count} řádky.}}",
   "talkNeedsYou": "Potřebuju vaši odpověď na obrazovce.",
   "talkWaits": "Potřebuje vás",
+  "talkOngoing": "Hovor s agentem {agent}",
   "talkFiles": "{count, plural, one{Soubor je v chatu.} few{{count} soubory jsou v chatu.} many{{count} souboru je v chatu.} other{{count} souborů je v chatu.}}",
   "talkPictures": "{count, plural, one{Přiloží se {count} obrázek} few{Přiloží se {count} obrázky} many{Přiloží se {count} obrázku} other{Přiloží se {count} obrázků}}",
   "talkAddPicture": "Vyfotit",

@@ -30,7 +30,7 @@
   "phoneReachNetworkWhy": "Outros dispositivos podem pedir acesso. Você aceita cada um ou dá uma chave a ele.",
   "phoneChanging": "Alterando…",
   "phoneReachNote": "Em uma rede Wi-Fi, a conexão não é criptografada. Use só onde você confia em todo mundo ou use uma VPN como o Tailscale. Com apps conectados, este celular gasta um pouco mais de bateria.",
-  "phoneReachNoteIos": "Em uma rede Wi-Fi, a conexão não é criptografada. Use só onde você confia em todo mundo ou use uma VPN como o Tailscale. O iOS fecha a conexão quando você sai do app.",
+  "phoneReachNoteIos": "Em uma rede Wi-Fi, a conexão não é criptografada. Use só onde você confia em todo mundo ou use uma VPN como o Tailscale. As conexões continuam atrás de outros apps enquanto seus agentes respondem o tempo todo.",
   "phoneAddress": "Endereço deste celular",
   "phoneAddressWifi": "Funciona na sua rede Wi-Fi.",
   "phoneAddressVpn": "Funciona na sua rede privada, com criptografia.",
@@ -204,5 +204,8 @@
   "phoneLinuxRemoveWhy": "Os agentes não podem mais executar programas. O que eles instalaram e o que guardam só no Linux é excluído. Os arquivos nas páginas deles ficam.",
   "phoneLinuxFilesStay": "Os arquivos nas páginas dos seus agentes não fazem parte dele.",
   "phoneLinuxCannot": "Não disponível neste celular",
-  "phoneLinuxCannotWhy": "Este celular não consegue executá-lo. Seus agentes trabalham sem ele com arquivos, a web e todo o resto."
+  "phoneLinuxCannotWhy": "Este celular não consegue executá-lo. Seus agentes trabalham sem ele com arquivos, a web e todo o resto.",
+  "phoneSound": "O que os agentes reproduzem",
+  "phoneSoundBack": "Voltar 15 segundos",
+  "phoneSoundForward": "Avançar 30 segundos"
 }

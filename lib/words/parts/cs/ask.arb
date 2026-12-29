@@ -31,6 +31,7 @@
   "askScreenPaused": "Pozastaveno, dokud telefon používáte",
   "askScreenWaits": "Čeká na vaši odpověď",
   "askScreenOpen": "Otevřít FlutterClaw",
+  "askScreenAnswer": "Vaše odpověď",
   "askNeedsYou": "{agent} vás potřebuje na webové stránce",
   "askOpenPage": "Otevřít stránku"
 }

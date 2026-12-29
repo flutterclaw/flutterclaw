@@ -54,6 +54,7 @@
   "chatsArchiveEmptyText": "Archiva un chat para apartarlo de la lista sin perderlo.",
   "chatsNewsTitle": "Tu teléfono ahora es un servidor",
   "chatsNewsAlways": "Tus agentes responden en WhatsApp y otras apps de mensajería, también con la app cerrada.",
+  "chatsNewsAlwaysApple": "Tus agentes responden en WhatsApp y otras apps de mensajería, también mientras usas otras apps o el teléfono está bloqueado.",
   "chatsNewsOpen": "Tus agentes responden en WhatsApp y otras apps de mensajería mientras la app está abierta.",
   "chatsNewsApps": "También pueden usar las otras apps de tu teléfono, si lo permites.",
   "chatsNewsServer": "Abrir Servidor",

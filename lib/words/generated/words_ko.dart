@@ -196,7 +196,7 @@ class WordsKo extends Words {
   String get accountsFallbacks => '모델이 답하지 않을 때';
 
   @override
-  String get accountsFallbacksSaved => 'Saved for all agents';
+  String get accountsFallbacksSaved => '모든 에이전트에 적용하도록 저장했어요';
 
   @override
   String get accountsFallbackAdd => '대체 모델 추가';
@@ -434,8 +434,7 @@ class WordsKo extends Words {
       'LM Studio 또는 OpenAI나 Anthropic처럼 작동하는 서버';
 
   @override
-  String get accountsOwnServerTextInChina =>
-      'LM Studio, or any other server of your own that runs models';
+  String get accountsOwnServerTextInChina => 'LM Studio처럼 모델을 실행하는 내 서버';
 
   @override
   String get accountsConnectedState => '연결됨';
@@ -650,7 +649,7 @@ class WordsKo extends Words {
 
   @override
   String get accountsNoneFoundInChina =>
-      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
+      '그 이름의 AI 제공업체가 없어요. 직접 서버를 운영한다면 “내 서버”로 연결하세요.';
 
   @override
   String accountsGetKey(String company) {
@@ -1080,11 +1079,10 @@ class WordsKo extends Words {
       '키를 사용하는 OpenAI와 xAI, 그리고 Google, OpenRouter에서 가능해요.';
 
   @override
-  String get accountsVoiceWhoInChina =>
-      'Possible with Groq, Mistral and OpenRouter.';
+  String get accountsVoiceWhoInChina => 'Groq, Mistral, OpenRouter로 할 수 있어요.';
 
   @override
-  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
+  String get accountsPicturesWhoInChina => 'OpenRouter로 할 수 있어요.';
 
   @override
   String get agentsNew => '새 에이전트';
@@ -1531,10 +1529,10 @@ class WordsKo extends Words {
   String get agentsFallbacks => '모델이 답하지 않을 때';
 
   @override
-  String get agentsFallbacksShared => 'As for all agents';
+  String get agentsFallbacksShared => '모든 에이전트와 동일';
 
   @override
-  String get agentsFallbacksSharedNever => 'No other model takes over';
+  String get agentsFallbacksSharedNever => '다른 모델로 넘기지 않음';
 
   @override
   String get agentsFallbackAdd => '모델 추가';
@@ -1947,7 +1945,7 @@ class WordsKo extends Words {
   String get agentsLacksLinuxBroken => 'Linux를 시작할 수 없어요. 이유를 확인하세요.';
 
   @override
-  String get agentsLacksMail => 'No email account is connected. Connect one.';
+  String get agentsLacksMail => '연결된 이메일 계정이 없어요. 하나 연결하세요.';
 
   @override
   String get agentsLacksMessenger => '연결된 메신저가 없어요. 메신저를 연결하세요.';
@@ -2207,34 +2205,32 @@ class WordsKo extends Words {
   String get agentsSkillsPopular => '인기';
 
   @override
-  String get agentsHub => 'Your ClawHub account';
+  String get agentsHub => '내 ClawHub 계정';
 
   @override
   String get agentsHubText =>
-      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+      '스킬 검색과 설치는 계정 없이도 할 수 있어요. 계정이 있으면 여러 사람이 같은 연결을 쓸 때 ClawHub에서 덜 기다려도 돼요.';
 
   @override
-  String get agentsHubGet => 'Get a token';
+  String get agentsHubGet => '토큰 받기';
 
   @override
-  String get agentsHubToken => 'Token';
+  String get agentsHubToken => '토큰';
 
   @override
-  String get agentsHubTokenText =>
-      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+  String get agentsHubTokenText => '이 휴대폰의 보안 저장소에 보관되며 ClawHub에만 전송돼요.';
 
   @override
-  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+  String get agentsHubNotToken => '토큰에는 공백이 없어요. 다시 복사하세요.';
 
   @override
-  String get agentsHubUnknown =>
-      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+  String get agentsHubUnknown => 'ClawHub가 이 토큰을 알 수 없어요. 다시 복사하거나 새로 만드세요.';
 
   @override
-  String get agentsHubSignedIn => 'Signed in';
+  String get agentsHubSignedIn => '로그인됨';
 
   @override
-  String get agentsHubSignOut => 'Sign out of ClawHub';
+  String get agentsHubSignOut => 'ClawHub에서 로그아웃';
 
   @override
   String agentsSkillsFindMore(String name) {
@@ -2674,11 +2670,11 @@ class WordsKo extends Words {
   String get appsRemove => '제거';
 
   @override
-  String get appsAbove => 'Open apps at any time';
+  String get appsAbove => '언제든지 앱 열기';
 
   @override
   String get appsAboveMore =>
-      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+      '그러면 다른 것을 사용하는 중에도 에이전트가 앱, 페이지, 지도를 열 수 있어요. Android에서는 이를 “다른 앱 위에 표시”라고 해요.';
 
   @override
   String appsCareTitle(String app) {
@@ -2851,7 +2847,7 @@ class WordsKo extends Words {
   String get askScreenOpen => 'FlutterClaw 열기';
 
   @override
-  String get askScreenAnswer => 'Your answer';
+  String get askScreenAnswer => '내 답';
 
   @override
   String askNeedsYou(String agent) {
@@ -3047,7 +3043,7 @@ class WordsKo extends Words {
 
   @override
   String get channelsBackgroundIos =>
-      'iPhone에서는 앱이 백그라운드에서 연결을 유지할 수 없어요. FlutterClaw가 열려 있는 동안에만 메시지에 답해요.';
+      '다른 앱을 사용하거나 휴대폰이 잠겨 있어도 메시지에 답해요. iOS가 앱을 종료했다면 앱을 한 번 열어 주세요.';
 
   @override
   String get channelsBackgroundAndroid =>
@@ -3194,7 +3190,7 @@ class WordsKo extends Words {
 
   @override
   String get channelsWhatsappSelfText =>
-      '나와의 채팅에서 에이전트에게 메시지를 써요. 에이전트는 다른 채팅을 보지 않고, 다른 누구도 답을 받지 않아요.';
+      '나와의 채팅에서 에이전트에게 메시지를 써요. 다른 사람은 추가하기 전까지 답을 받지 않고 아무것도 알 수 없으며, 에이전트는 다른 채팅을 보지 않아요.';
 
   @override
   String get channelsWhatsappOther => '에이전트용 번호';
@@ -3208,7 +3204,7 @@ class WordsKo extends Words {
 
   @override
   String get channelsWhatsappRiskText =>
-      'WhatsApp은 이런 비공식 프로그램을 허용하지 않으며, 이를 사용하는 번호를 차단할 수 있어요. 없으면 안 되는 번호는 연결하지 마세요.';
+      'WhatsApp은 이런 비공식 프로그램을 허용하지 않으며, 이를 사용하는 번호를 차단할 수 있어요. 특히 모르는 사람에게 메시지를 많이 보내는 번호가 그래요. 없으면 안 되는 번호는 연결하지 마세요.';
 
   @override
   String get channelsWhatsappPhone => '번호';
@@ -3529,7 +3525,7 @@ class WordsKo extends Words {
 
   @override
   String get channelsAnswersText =>
-      '여기에 메시지를 보낼 수 있는 사람은 모두 이 에이전트와 대화하며, 에이전트의 메모리와 도구도 함께 쓰여요.';
+      '내가 받아들인 사람은 모두 이 에이전트와 대화하며, 에이전트의 메모리와 도구도 함께 쓰여요.';
 
   @override
   String get channelsNoAgent => '에이전트 선택';
@@ -3549,7 +3545,7 @@ class WordsKo extends Words {
 
   @override
   String get channelsPolicyAskOwn =>
-      'Everybody who writes to you for the first time is told that you have to accept them, also friends and family';
+      '처음 메시지를 보내는 사람은 친구와 가족을 포함해 모두 내가 승인해야 한다는 안내를 받아요';
 
   @override
   String get channelsPolicyList => '목록에 있는 사람만';
@@ -3559,25 +3555,24 @@ class WordsKo extends Words {
 
   @override
   String get channelsPolicyListOwn =>
-      'Nobody else gets an answer or notices anything, and your agent doesn’t see what they write';
+      '다른 사람은 답을 받지 않고 아무것도 알 수 없으며, 에이전트는 그들이 쓴 내용을 보지 않아요';
 
   @override
-  String get channelsPolicyOpen => 'Everybody';
+  String get channelsPolicyOpen => '모두';
 
   @override
-  String get channelsPolicyOpenText =>
-      'Whoever writes gets an answer, also people you don’t know';
+  String get channelsPolicyOpenText => '모르는 사람을 포함해 메시지를 보내는 누구나 답을 받아요';
 
   @override
-  String get channelsPolicyOpenTitle => 'Answer everybody?';
+  String get channelsPolicyOpenTitle => '모두에게 답할까요?';
 
   @override
   String channelsPolicyOpenWarning(int count, int hours) {
-    return 'Every answer costs you what your AI provider charges, whoever wrote. People who are not on your list can chat with your agent and have it look things up on the web. They don’t get its memory, your files or anything else of this phone. After $count messages from one of them within an hour, your agent is silent in that chat for $hours hours.';
+    return '누가 보냈든 답변마다 AI 제공업체가 청구하는 비용을 내가 내요. 목록에 없는 사람도 에이전트와 채팅하고 웹에서 찾아보게 할 수 있어요. 그들은 에이전트의 메모리, 내 파일, 이 휴대폰의 다른 어떤 것도 얻지 못해요. 한 사람이 한 시간 안에 메시지를 $count개 보내면, 에이전트는 그 채팅에서 $hours시간 동안 답하지 않아요.';
   }
 
   @override
-  String get channelsPolicyOpenNow => 'Answer everybody';
+  String get channelsPolicyOpenNow => '모두에게 답하기';
 
   @override
   String get channelsPolicyOff => '다이렉트 메시지 끄기';
@@ -3587,8 +3582,7 @@ class WordsKo extends Words {
       '나를 포함해 누구도 다이렉트 메시지에 답을 받지 못해요. 그룹에서는 계속 답해요';
 
   @override
-  String get channelsPolicyOffOwn =>
-      'Your agent answers only in your chat with yourself and in the groups below';
+  String get channelsPolicyOffOwn => '에이전트는 나와의 채팅과 아래 그룹에서만 답해요';
 
   @override
   String get channelsOwners => '소유자';
@@ -3604,7 +3598,7 @@ class WordsKo extends Words {
 
   @override
   String get channelsGroupsOther =>
-      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
+      '그 밖의 그룹에서는 에이전트에게 메시지를 보낼 수 있는 사람이 에이전트를 언급하면 답해요. 그 외의 사람은 나에게 물어봐요.';
 
   @override
   String get channelsOnlyMentioned => '누군가 멘션하면 답함';
@@ -3619,13 +3613,14 @@ class WordsKo extends Words {
   String get channelsReadReceipts => '읽은 것 표시';
 
   @override
-  String get channelsReadReceiptsText => '에이전트가 답하는 메시지에서 상대방에게 보여요';
+  String get channelsReadReceiptsText =>
+      '에이전트가 답하는 메시지에서 상대방에게 파란색 확인 표시와 입력 중 표시가 보여요';
 
   @override
   String get channelsSigned => '답변 위에 이름 표시';
 
   @override
-  String get channelsSignedText => '끄면 답변이 내가 직접 쓴 것처럼 보여요';
+  String get channelsSignedText => '끄면 다른 사람에게도 답변이 내가 직접 쓴 것처럼 보여요';
 
   @override
   String get channelsVoiceReplies => '음성 메시지에는 음성으로 답하기';
@@ -3731,7 +3726,7 @@ class WordsKo extends Words {
 
   @override
   String get channelsFirstSelfText =>
-      'WhatsApp에서 나와의 채팅을 열고 거기에 쓰세요. 에이전트가 그 채팅에서 답해요.';
+      'WhatsApp에서 나와의 채팅을 열고 거기에 쓰세요. 에이전트가 그 채팅에서 답해요. 다른 사람에게도 답하게 하려면 아래에서 추가하세요.';
 
   @override
   String get channelsFirstSelfOpen => '나와의 채팅 열기';
@@ -3751,8 +3746,7 @@ class WordsKo extends Words {
       '목록이 비어 있어 아무도 답을 받지 못해요. 직접 봇에게 메시지를 보낼 때까지는 “새로운 사람은 나에게 물어보기”를 선택하세요.';
 
   @override
-  String get channelsNobodyOwn =>
-      'The list is empty, so your agent answers only in your chat with yourself.';
+  String get channelsNobodyOwn => '목록이 비어 있어서 에이전트는 나와의 채팅에서만 답해요.';
 
   @override
   String get channelsAddOwner => '본인 추가';
@@ -3895,15 +3889,15 @@ class WordsKo extends Words {
 
   @override
   String get channelsPeopleOwn =>
-      'When one of them writes to you, your agent answers in your chat with them. They can ask it for anything it is able to do. What needs your permission still waits for you, and only you can give it.';
+      '이들 중 누군가 나에게 메시지를 보내면, 에이전트가 그 사람과의 채팅에서 답해요. 그들은 에이전트가 할 수 있는 무엇이든 요청할 수 있어요. 내 허락이 필요한 일은 여전히 나를 기다리며, 허락은 나만 할 수 있어요.';
 
   @override
   String get channelsGroupsOwn =>
-      'In a group you add, your agent answers when somebody mentions you. In all others it does nothing.';
+      '추가한 그룹에서는 누군가 나를 언급하면 에이전트가 답해요. 그 밖의 그룹에서는 아무것도 하지 않아요.';
 
   @override
   String channelsNoGroups(String messenger) {
-    return 'This account is in no other group on $messenger.';
+    return '이 계정은 $messenger의 다른 그룹에 속해 있지 않아요.';
   }
 
   @override
@@ -3911,14 +3905,13 @@ class WordsKo extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count members',
-      one: '1 member',
+      other: '멤버 $count명',
     );
     return '$_temp0';
   }
 
   @override
-  String get channelsSaveForLater => 'Save and connect later';
+  String get channelsSaveForLater => '저장하고 나중에 연결';
 
   @override
   String get channelsPeopleText =>
@@ -4362,7 +4355,7 @@ class WordsKo extends Words {
   String get chatKeyboard => '키보드';
 
   @override
-  String get chatMinimize => 'Minimize';
+  String get chatMinimize => '최소화';
 
   @override
   String get chatEnd => '종료';
@@ -4385,15 +4378,14 @@ class WordsKo extends Words {
   String get chatLoadImage => '불러오기';
 
   @override
-  String get chatLoadImages => 'Load all';
+  String get chatLoadImages => '모두 불러오기';
 
   @override
   String chatImagesFrom(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count pictures',
-      one: '1 picture',
+      other: '이미지 $count개',
     );
     return '$_temp0';
   }
@@ -4549,16 +4541,14 @@ class WordsKo extends Words {
   }
 
   @override
-  String get chatAnsweredBattery =>
-      'Cheaper, because the battery is almost empty';
+  String get chatAnsweredBattery => '배터리가 거의 없어서 더 저렴한 모델 사용';
 
   @override
-  String get chatAnsweredOffline =>
-      'From your own network, because there is no internet';
+  String get chatAnsweredOffline => '인터넷이 없어서 내 네트워크에서 답변';
 
   @override
   String chatAnsweredThinking(String effort) {
-    return 'Thinking: $effort';
+    return '생각: $effort';
   }
 
   @override
@@ -4580,11 +4570,11 @@ class WordsKo extends Words {
   String get chatCompacted => '이전 메시지를 요약했어요';
 
   @override
-  String get chatSummary => 'Summary';
+  String get chatSummary => '요약';
 
   @override
   String get chatSummaryWhat =>
-      'This is what the agent remembers of the older messages. You can still read them above.';
+      '에이전트가 이전 메시지에 대해 기억하는 내용이에요. 메시지는 위에서 계속 읽을 수 있어요.';
 
   @override
   String get chatRewound => '이전 메시지로 돌아갔어요';
@@ -4809,7 +4799,7 @@ class WordsKo extends Words {
   String get chatShare => '채팅 공유';
 
   @override
-  String get chatShareWork => 'Share with all steps';
+  String get chatShareWork => '모든 단계 포함해 공유';
 
   @override
   String get chatFindOther => '다른 채팅 찾기';
@@ -5007,26 +4997,26 @@ class WordsKo extends Words {
   }
 
   @override
-  String get chatFirstAsk => 'How would you like to begin?';
+  String get chatFirstAsk => '어떻게 시작할까요?';
 
   @override
   String chatFirstAskMore(String agent) {
-    return '$agent wants to get to know you';
+    return '$agent: 나를 알아 가고 싶어 해요';
   }
 
   @override
-  String get chatFirstWrite => 'Write';
+  String get chatFirstWrite => '글쓰기';
 
   @override
   String chatFirstWriteMore(String agent) {
-    return '$agent says hello here in the chat';
+    return '$agent: 여기 채팅에서 인사해요';
   }
 
   @override
-  String get chatFirstTalk => 'Talk';
+  String get chatFirstTalk => '대화하기';
 
   @override
-  String get chatFirstTalkMore => 'Like a short call';
+  String get chatFirstTalkMore => '짧은 통화처럼';
 
   @override
   String get chatIdeaMeet => '나를 알아가기';
@@ -5131,7 +5121,7 @@ class WordsKo extends Words {
 
   @override
   String chatMemoryUntil(String percent, String tokens) {
-    return '$percent used. Older messages are summarized at $tokens.';
+    return '$percent 사용. $tokens에 이르면 이전 메시지를 요약해요.';
   }
 
   @override
@@ -5140,10 +5130,10 @@ class WordsKo extends Words {
   }
 
   @override
-  String get chatRoomLong => 'This chat is getting long';
+  String get chatRoomLong => '이 채팅이 길어지고 있어요';
 
   @override
-  String get chatRoomSoon => 'Older messages will be summarized soon';
+  String get chatRoomSoon => '곧 이전 메시지를 요약해요';
 
   @override
   String get chatSummarizeNow => '지금 요약';
@@ -5219,18 +5209,18 @@ class WordsKo extends Words {
 
   @override
   String chatCommandRuns(String command) {
-    return 'Running $command';
+    return '$command 실행 중';
   }
 
   @override
-  String get chatLinuxTitle => 'Linux isn’t ready';
+  String get chatLinuxTitle => 'Linux가 준비되지 않았어요';
 
   @override
   String get chatLinuxText =>
-      'Commands run in a small Linux system inside this app. Set it up once, then send the command again.';
+      '명령어는 이 앱 안의 작은 Linux 시스템에서 실행돼요. 한 번 설정한 다음 명령어를 다시 보내세요.';
 
   @override
-  String get chatLinuxSetUp => 'Set up Linux';
+  String get chatLinuxSetUp => 'Linux 설정하기';
 
   @override
   String get chatCommandAnswer => '내 답';
@@ -5428,7 +5418,7 @@ class WordsKo extends Words {
 
   @override
   String get chatsNewsAlwaysApple =>
-      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
+      '다른 앱을 사용하거나 휴대폰이 잠겨 있어도 에이전트가 WhatsApp과 다른 메신저에서 답해요.';
 
   @override
   String get chatsNewsOpen => '앱이 열려 있는 동안 에이전트가 WhatsApp과 다른 메신저에서 답해요.';
@@ -5740,69 +5730,69 @@ class WordsKo extends Words {
   }
 
   @override
-  String get deedReadServicesNow => 'Looking at the services';
+  String get deedReadServicesNow => '서비스 확인 중';
 
   @override
-  String get deedReadServicesDone => 'Looked at the services';
+  String get deedReadServicesDone => '서비스를 확인함';
 
   @override
   String deedReadServicesAsk(String agent) {
-    return '$agent wants to see your services';
+    return '$agent의 요청: 내 서비스 보기';
   }
 
   @override
-  String get deedAddServiceNow => 'Connecting a service';
+  String get deedAddServiceNow => '서비스 연결 중';
 
   @override
-  String get deedAddServiceDone => 'Connected a service';
+  String get deedAddServiceDone => '서비스를 연결함';
 
   @override
   String deedAddServiceAsk(String agent) {
-    return '$agent wants to connect a service';
+    return '$agent의 요청: 서비스 연결';
   }
 
   @override
-  String get deedRemoveServiceNow => 'Removing a service';
+  String get deedRemoveServiceNow => '서비스 제거 중';
 
   @override
-  String get deedRemoveServiceDone => 'Removed a service';
+  String get deedRemoveServiceDone => '서비스를 제거함';
 
   @override
   String deedRemoveServiceAsk(String agent) {
-    return '$agent wants to remove a service';
+    return '$agent의 요청: 서비스 제거';
   }
 
   @override
-  String get deedReadMailNow => 'Reading your email';
+  String get deedReadMailNow => '내 이메일 읽는 중';
 
   @override
-  String get deedReadMailDone => 'Read your email';
+  String get deedReadMailDone => '내 이메일을 읽음';
 
   @override
   String deedReadMailAsk(String agent) {
-    return '$agent wants to read your email';
+    return '$agent의 요청: 내 이메일 읽기';
   }
 
   @override
-  String get deedSendMailNow => 'Sending an email';
+  String get deedSendMailNow => '이메일 보내는 중';
 
   @override
-  String get deedSendMailDone => 'Sent an email';
+  String get deedSendMailDone => '이메일을 보냄';
 
   @override
   String deedSendMailAsk(String agent) {
-    return '$agent wants to send an email';
+    return '$agent의 요청: 이메일 보내기';
   }
 
   @override
-  String get deedSortMailNow => 'Sorting your email';
+  String get deedSortMailNow => '내 이메일 정리 중';
 
   @override
-  String get deedSortMailDone => 'Sorted your email';
+  String get deedSortMailDone => '내 이메일을 정리함';
 
   @override
   String deedSortMailAsk(String agent) {
-    return '$agent wants to sort your email';
+    return '$agent의 요청: 내 이메일 정리';
   }
 
   @override
@@ -5817,14 +5807,14 @@ class WordsKo extends Words {
   }
 
   @override
-  String get deedChangeMessageNow => 'Changing something in a messenger';
+  String get deedChangeMessageNow => '메신저에서 변경 중';
 
   @override
-  String get deedChangeMessageDone => 'Changed something in a messenger';
+  String get deedChangeMessageDone => '메신저에서 변경함';
 
   @override
   String deedChangeMessageAsk(String agent) {
-    return '$agent wants to change something in a messenger';
+    return '$agent의 요청: 메신저에서 무언가 변경';
   }
 
   @override
@@ -6497,214 +6487,212 @@ class WordsKo extends Words {
   }
 
   @override
-  String get emailTitle => 'Email';
+  String get emailTitle => '이메일';
 
   @override
-  String get emailNone => 'No account';
+  String get emailNone => '계정 없음';
 
   @override
   String emailCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count accounts',
-      one: '1 account',
+      other: '계정 $count개',
     );
     return '$_temp0';
   }
 
   @override
-  String get emailEmpty => 'Let your agents help with email';
+  String get emailEmpty => '에이전트가 이메일을 돕게 하기';
 
   @override
   String get emailEmptyText =>
-      'They can read it, sort it and write answers. Nothing is sent before you have seen it, unless you allow it.';
+      '에이전트가 이메일을 읽고, 정리하고, 답장을 작성할 수 있어요. 허용하지 않는 한, 내가 보기 전에는 아무것도 보내지 않아요.';
 
   @override
-  String get emailAdd => 'Add an email account';
+  String get emailAdd => '이메일 계정 추가';
 
   @override
   String get emailText =>
-      'The first account is used when you do not name one. Your password stays in the secure storage of this phone.';
+      '계정을 지정하지 않으면 첫 번째 계정을 사용해요. 비밀번호는 이 휴대폰의 보안 저장소에 보관돼요.';
 
   @override
-  String get emailReady => 'Connected';
+  String get emailReady => '연결됨';
 
   @override
-  String get emailNeedsPassword => 'Needs your password';
+  String get emailNeedsPassword => '비밀번호 필요';
 
   @override
-  String get emailFailed => 'Can’t sign in';
+  String get emailFailed => '로그인할 수 없음';
 
   @override
-  String get emailAccount => 'Account';
+  String get emailAccount => '계정';
 
   @override
-  String get emailAddress => 'Email address';
+  String get emailAddress => '이메일 주소';
 
   @override
-  String get emailPassword => 'Password';
+  String get emailPassword => '비밀번호';
 
   @override
-  String get emailAppPassword => 'Password for apps';
+  String get emailAppPassword => '앱 비밀번호';
 
   @override
   String emailAppPasswordTitle(String service) {
-    return '$service wants a password for apps';
+    return '$service 서비스는 앱 비밀번호가 필요해요';
   }
 
   @override
   String emailAppPasswordText(String service) {
-    return 'Your usual password does not work here. Make a password for apps on the page of $service, then paste it below. The page may ask you to turn on sign-in in two steps first.';
+    return '평소 쓰는 비밀번호는 여기서 사용할 수 없어요. $service 페이지에서 앱 비밀번호를 만든 다음 아래에 붙여넣으세요. 페이지에서 먼저 2단계 인증을 켜라고 할 수도 있어요.';
   }
 
   @override
-  String get emailAppPasswordOpen => 'Make a password for apps';
+  String get emailAppPasswordOpen => '앱 비밀번호 만들기';
 
   @override
-  String get emailAllowTitle => 'Allow access first';
+  String get emailAllowTitle => '먼저 접근을 허용하세요';
 
   @override
   String emailAllowText(String service) {
-    return '$service lets apps in only after you have turned on IMAP in its settings.';
+    return '$service 서비스는 설정에서 IMAP을 켠 뒤에만 앱의 접속을 허용해요.';
   }
 
   @override
   String emailAllowOpen(String service) {
-    return 'Open $service';
+    return '$service 열기';
   }
 
   @override
   String get emailMicrosoft =>
-      'Microsoft does not accept passwords from email apps any more, only a sign-in of its own that FlutterClaw does not have. This account can’t be added. You can have its email forwarded to an account elsewhere.';
+      'Microsoft는 더 이상 이메일 앱의 비밀번호를 받지 않고 자체 로그인만 허용하는데, FlutterClaw에는 그 기능이 없어요. 이 계정은 추가할 수 없어요. 이 계정의 이메일을 다른 곳의 계정으로 전달할 수는 있어요.';
 
   @override
   String emailClosed(String service) {
-    return '$service gives your email only to its own apps, so this account can’t be added.';
+    return '$service 서비스는 자체 앱에만 이메일을 제공해서 이 계정은 추가할 수 없어요.';
   }
 
   @override
-  String get emailName => 'Your name';
+  String get emailName => '내 이름';
 
   @override
-  String get emailNameHint => 'Optional';
+  String get emailNameHint => '선택 사항';
 
   @override
-  String get emailNameText => 'Others see it as the sender.';
+  String get emailNameText => '받는 사람에게 보낸 사람으로 표시돼요.';
 
   @override
-  String get emailByHand => 'Enter the servers yourself';
+  String get emailByHand => '서버 직접 입력';
 
   @override
   String get emailByHandText =>
-      'FlutterClaw knows the servers of the big services and looks for the others.';
+      'FlutterClaw는 주요 서비스의 서버를 알고 있고, 그 밖의 서비스는 직접 찾아요.';
 
   @override
   String get emailServersText =>
-      'Your mail service or your company tells you these. Add another port behind the address, such as :143 or :587. The connection is always encrypted.';
+      '이 정보는 메일 서비스나 회사에서 알려 줘요. 다른 포트는 :143이나 :587처럼 주소 뒤에 붙이세요. 연결은 항상 암호화돼요.';
 
   @override
-  String get emailIncoming => 'Incoming mail (IMAP)';
+  String get emailIncoming => '받는 메일 (IMAP)';
 
   @override
-  String get emailOutgoing => 'Outgoing mail (SMTP)';
+  String get emailOutgoing => '보내는 메일 (SMTP)';
 
   @override
-  String get emailServerWrong => 'This is not the address of a server.';
+  String get emailServerWrong => '서버 주소가 아니에요.';
 
   @override
-  String get emailUser => 'User name';
+  String get emailUser => '사용자 이름';
 
   @override
-  String get emailUserHint => 'Same as the address';
+  String get emailUserHint => '이메일 주소와 동일';
 
   @override
-  String get emailConnect => 'Connect';
+  String get emailConnect => '연결';
 
   @override
-  String get emailCheck => 'Check the connection';
+  String get emailCheck => '연결 확인';
 
   @override
-  String get emailWorks => 'Reading and sending work';
+  String get emailWorks => '받기와 보내기가 잘 작동해요';
 
   @override
-  String get emailNewPassword => 'Enter a new password';
+  String get emailNewPassword => '새 비밀번호 입력';
 
   @override
-  String get emailPasswordStored => 'Password saved';
+  String get emailPasswordStored => '비밀번호 저장됨';
 
   @override
-  String get emailGone => 'This account is not here any more';
+  String get emailGone => '이 계정은 더 이상 없어요';
 
   @override
-  String get emailRemove => 'Remove account';
+  String get emailRemove => '계정 제거';
 
   @override
   String emailRemoveTitle(String address) {
-    return 'Remove $address?';
+    return '$address 계정을 제거할까요?';
   }
 
   @override
   String get emailRemoveText =>
-      'Its password is deleted from this phone, and your agents can’t use it any more. Your email stays where it is.';
+      '비밀번호가 이 휴대폰에서 삭제되고, 에이전트는 더 이상 이 계정을 사용할 수 없어요. 이메일은 원래 있던 곳에 그대로 남아요.';
 
   @override
   String emailFaultUnreachable(String server) {
-    return '$server can’t be reached. Check the connection of this phone, or whether the server is right.';
+    return '$server에 연결할 수 없어요. 이 휴대폰의 연결 상태나 서버가 맞는지 확인하세요.';
   }
 
   @override
   String emailFaultNoAnswer(String server) {
-    return '$server does not answer. Try again in a moment.';
+    return '$server에서 응답이 없어요. 잠시 후 다시 시도하세요.';
   }
 
   @override
   String emailFaultCertificate(String server) {
-    return '$server can’t prove who it is. FlutterClaw has not sent your password. Check the address of the server.';
+    return '$server의 신원을 확인할 수 없어요. FlutterClaw는 비밀번호를 보내지 않았어요. 서버 주소를 확인하세요.';
   }
 
   @override
   String emailFaultPlain(String server) {
-    return '$server offers no encryption. FlutterClaw has not sent your password. Try another port: 993 for incoming and 465 for outgoing mail.';
+    return '$server에서 암호화를 제공하지 않아요. FlutterClaw는 비밀번호를 보내지 않았어요. 다른 포트를 시도하세요. 받는 메일은 993, 보내는 메일은 465예요.';
   }
 
   @override
   String emailFaultPassword(String server) {
-    return '$server does not accept the address or the password. Check both.';
+    return '$server에서 주소나 비밀번호를 받아들이지 않아요. 둘 다 확인하세요.';
   }
 
   @override
   String get emailFaultAppPassword =>
-      'The service wants a password for apps instead of your usual one. Make one in the settings of your account there, under security.';
+      '이 서비스는 평소 비밀번호 대신 앱 비밀번호가 필요해요. 해당 서비스 계정 설정의 보안 항목에서 만드세요.';
 
   @override
   String get emailFaultAccess =>
-      'The service does not let apps in yet. Turn on IMAP in its settings, then try again.';
+      '이 서비스는 아직 앱의 접속을 허용하지 않아요. 서비스 설정에서 IMAP을 켠 다음 다시 시도하세요.';
 
   @override
-  String get emailFaultLater =>
-      'The service has had too many tries. Wait a few minutes, then try again.';
+  String get emailFaultLater => '이 서비스에 시도가 너무 많았어요. 몇 분 기다린 후 다시 시도하세요.';
 
   @override
   String get emailFaultServers =>
-      'FlutterClaw did not find the servers of this address. Enter them yourself. Your mail service tells you which they are.';
+      'FlutterClaw가 이 주소의 서버를 찾지 못했어요. 직접 입력하세요. 어떤 서버인지는 메일 서비스에서 알려 줘요.';
 
   @override
   String emailFaultRefused(String server) {
-    return '$server did not take it.';
+    return '$server에서 받아들이지 않았어요.';
   }
 
   @override
   String emailFaultStrange(String server) {
-    return '$server answered something that is not email. Check the address and the port of the server.';
+    return '$server에서 이메일이 아닌 응답을 보냈어요. 서버의 주소와 포트를 확인하세요.';
   }
 
   @override
-  String get emailFaultSending => 'Reading works, but sending does not.';
+  String get emailFaultSending => '받기는 되지만 보내기는 안 돼요.';
 
   @override
   String emailSays(String text) {
-    return 'It says: $text';
+    return '서버 응답: $text';
   }
 
   @override
@@ -8212,14 +8200,14 @@ class WordsKo extends Words {
 
   @override
   String noticeServiceAddress(String address) {
-    return 'In your network: $address';
+    return '내 네트워크: $address';
   }
 
   @override
-  String get noticePillHide => 'Hide for this task';
+  String get noticePillHide => '이 작업 동안 가리기';
 
   @override
-  String get noticePillMove => 'Move to the other side';
+  String get noticePillMove => '반대쪽으로 옮기기';
 
   @override
   String get noticeServicePaused => '에이전트가 일시 정지됐어요';
@@ -8300,7 +8288,7 @@ class WordsKo extends Words {
 
   @override
   String get noticeUnreachableApple =>
-      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+      '지금은 iOS가 FlutterClaw의 백그라운드 작동을 허용하지 않아요. 앱을 한 번 열면 에이전트가 다시 답해요.';
 
   @override
   String get phoneReady => '준비됨';
@@ -8421,7 +8409,7 @@ class WordsKo extends Words {
 
   @override
   String get phoneReachNoteIos =>
-      'Wi-Fi 네트워크에서는 연결이 암호화되지 않아요. 모든 사람을 신뢰할 수 있는 곳에서만 사용하거나 Tailscale 같은 VPN을 사용하세요. 앱을 나가면 iOS가 연결을 끊어요.';
+      'Wi-Fi 네트워크에서는 연결이 암호화되지 않아요. 모든 사람을 신뢰할 수 있는 곳에서만 사용하거나 Tailscale 같은 VPN을 사용하세요. 에이전트가 항상 답하는 동안에는 다른 앱 뒤에서도 연결이 계속돼요.';
 
   @override
   String get phoneAddress => '이 휴대폰의 주소';
@@ -9008,13 +8996,13 @@ class WordsKo extends Words {
       '이 휴대폰에서는 실행할 수 없어요. 에이전트는 이것 없이도 파일, 웹 등 모든 것을 다뤄요.';
 
   @override
-  String get phoneSound => 'What agents play';
+  String get phoneSound => '에이전트가 재생하는 항목';
 
   @override
-  String get phoneSoundBack => 'Back 15 seconds';
+  String get phoneSoundBack => '15초 뒤로';
 
   @override
-  String get phoneSoundForward => 'Forward 30 seconds';
+  String get phoneSoundForward => '30초 앞으로';
 
   @override
   String get pickModel => '모델';
@@ -9029,12 +9017,12 @@ class WordsKo extends Words {
 
   @override
   String pickModelTyped(String model, String company) {
-    return 'Use $model with $company';
+    return '$company에서 $model 사용';
   }
 
   @override
   String pickModelTypedMore(String company) {
-    return '$company does not list it. With a mistake in the name, it can’t answer.';
+    return '$company 목록에 없어요. 이름이 틀리면 답할 수 없어요.';
   }
 
   @override
@@ -9055,27 +9043,26 @@ class WordsKo extends Words {
   String get pickModelNoImages => '이미지를 볼 수 없음';
 
   @override
-  String get pickStandInAuto => 'Automatic';
+  String get pickStandInAuto => '자동';
 
   @override
-  String get pickStandInAutoMore =>
-      'Your other accounts take over, the most similar model first';
+  String get pickStandInAutoMore => '가장 비슷한 모델부터 다른 계정이 대신해요';
 
   @override
-  String get pickStandInNever => 'Never';
+  String get pickStandInNever => '사용 안 함';
 
   @override
-  String get pickStandInNeverMore => 'The agent stops and tells you';
+  String get pickStandInNeverMore => '에이전트가 멈추고 나에게 알려 줘요';
 
   @override
-  String get pickStandInList => 'Models you choose';
+  String get pickStandInList => '내가 고른 모델';
 
   @override
-  String get pickStandInListHint => 'Tap to add the first one';
+  String get pickStandInListHint => '탭해 첫 번째 모델 추가';
 
   @override
   String get pickStandInListMore =>
-      'They are tried in this order. They may cost more or less than the first one.';
+      '이 순서대로 시도해요. 첫 번째 모델보다 비용이 더 들 수도, 덜 들 수도 있어요.';
 
   @override
   String get pickEffort => '생각 수준';
@@ -9202,27 +9189,26 @@ class WordsKo extends Words {
   String get routinesRunning => '지금 실행 중';
 
   @override
-  String get routinesReminders => 'Reminders';
+  String get routinesReminders => '미리 알림';
 
   @override
   String get routinesRemindersWhy =>
-      'The phone shows these by itself, without an agent or a network. To get one, ask an agent, such as “Remind me at 9 to call Ana”.';
+      '휴대폰이 에이전트나 네트워크 없이 직접 표시해요. 설정하려면 “9시에 Ana에게 전화하라고 알려 줘”처럼 에이전트에게 부탁하세요.';
 
   @override
-  String get routinesRemindersLate => 'They may come late';
+  String get routinesRemindersLate => '늦게 올 수 있어요';
 
   @override
   String get routinesRemindersLateText =>
-      'Allow “Alarms & reminders” for FlutterClaw, and they come to the minute';
+      'FlutterClaw에 “알람 및 리마인더”를 허용하면 정확한 시각에 와요';
 
   @override
   String routinesReminderDelete(String title) {
-    return 'Delete “$title”?';
+    return '“$title” 알림을 삭제할까요?';
   }
 
   @override
-  String get routinesReminderDeleteText =>
-      'This reminder will not come any more.';
+  String get routinesReminderDeleteText => '이 알림은 더 이상 오지 않아요.';
 
   @override
   String routinesFacts(String first, String second) {
@@ -9815,7 +9801,7 @@ class WordsKo extends Words {
 
   @override
   String get routinesLateIos =>
-      'FlutterClaw가 닫혀 있으면 루틴 실행 시점은 iOS가 정해요. 몇 시간 늦거나 아예 실행되지 않을 수 있어요.';
+      'FlutterClaw가 열려 있거나 항상 답하는 동안에는 루틴이 제시간에 실행돼요. iOS가 앱을 닫으면 몇 시간 늦게 시작되거나 아예 실행되지 않을 수 있어요.';
 
   @override
   String get routinesLateAndroid =>
@@ -9981,7 +9967,7 @@ class WordsKo extends Words {
 
   @override
   String get routinesMayMail =>
-      'It reads and sorts your email without asking you, and can send some. Once it has read email from others, it sends nothing in that run.';
+      '나에게 묻지 않고 이메일을 읽고 정리하며, 일부를 보낼 수도 있어요. 다른 사람이 보낸 이메일을 읽은 뒤에는 그 실행에서 아무것도 보내지 않아요.';
 
   @override
   String get routinesMayMessages =>
@@ -10023,8 +10009,7 @@ class WordsKo extends Words {
       '이 휴대폰에서 FlutterClaw가 이 일을 하도록 허용되어 있지 않아요. 휴대폰 설정에서 허용하세요.';
 
   @override
-  String get routinesMayNoMail =>
-      'No email account is connected yet. Connect one on the page “Server”.';
+  String get routinesMayNoMail => '아직 연결된 이메일 계정이 없어요. “서버” 페이지에서 하나 연결하세요.';
 
   @override
   String get routinesMayNoMessenger => '아직 연결된 메신저가 없어요. “서버” 페이지에서 연결하세요.';
@@ -10194,7 +10179,7 @@ class WordsKo extends Words {
   String get routinesKindFile => '파일이 바뀜';
 
   @override
-  String get routinesKindMail => 'An email comes';
+  String get routinesKindMail => '이메일이 올 때';
 
   @override
   String get routinesKindMessage => '메시지가 옴';
@@ -10206,10 +10191,10 @@ class WordsKo extends Words {
   String get routinesKindLeave => '장소를 떠남';
 
   @override
-  String get routinesKindBoth => 'You arrive or leave';
+  String get routinesKindBoth => '도착하거나 떠날 때';
 
   @override
-  String get routinesKindAfter => 'Another routine is done';
+  String get routinesKindAfter => '다른 루틴이 끝났을 때';
 
   @override
   String get routinesKindWebhook => '프로그램이 호출함';
@@ -10221,28 +10206,27 @@ class WordsKo extends Words {
   String get routinesPageMissing => 'example.com/news처럼 페이지 주소를 입력하세요.';
 
   @override
-  String get routinesHomeSwitch => 'May open this address';
+  String get routinesHomeSwitch => '이 주소 열기 허용';
 
   @override
   String get routinesHomeWhy =>
-      'It is in your own network. This routine then opens it again and again, and no other address there.';
+      '내 네트워크에 있는 주소예요. 앞으로 이 루틴이 이 주소를 반복해서 열며, 거기의 다른 주소는 열지 않아요.';
 
   @override
   String get routinesHomeMissing =>
-      'This address is in your own network. Turn this on, or type another address.';
+      '이 주소는 내 네트워크에 있어요. 이 항목을 켜거나 다른 주소를 입력하세요.';
 
   @override
-  String get routinesAfterWhich => 'Runs after';
+  String get routinesAfterWhich => '다음 루틴 뒤에 실행';
 
   @override
-  String get routinesAfterChoose => 'Choose one';
+  String get routinesAfterChoose => '선택하세요';
 
   @override
-  String get routinesAfterMissing =>
-      'Choose the routine that runs before this one.';
+  String get routinesAfterMissing => '이 루틴보다 먼저 실행할 루틴을 선택하세요.';
 
   @override
-  String get routinesAfterNone => 'This agent has no other routine yet.';
+  String get routinesAfterNone => '이 에이전트에는 아직 다른 루틴이 없어요.';
 
   @override
   String get routinesFile => '파일';
@@ -10251,17 +10235,16 @@ class WordsKo extends Words {
   String get routinesFileMissing => 'notes/shopping.md처럼 에이전트의 어느 파일인지 입력하세요.';
 
   @override
-  String get routinesMailMissing =>
-      'The routine needs an account it can look at.';
+  String get routinesMailMissing => '루틴이 확인할 수 있는 계정이 필요해요.';
 
   @override
-  String get routinesMailFrom => 'From';
+  String get routinesMailFrom => '보낸 사람';
 
   @override
-  String get routinesMailFromHint => 'Anyone';
+  String get routinesMailFromHint => '누구나';
 
   @override
-  String get routinesMailSubject => 'In the subject';
+  String get routinesMailSubject => '제목에 포함';
 
   @override
   String get routinesOnlyWith => '포함할 때만';
@@ -10332,12 +10315,11 @@ class WordsKo extends Words {
       '장소는 휴대폰이 직접 알아차려서 배터리를 거의 쓰지 않지만, 몇 분 걸릴 수 있어요. FlutterClaw가 정확한 위치를 항상 사용할 수 있어야만 작동해요. 저장할 때 휴대폰이 물어봐요.';
 
   @override
-  String get routinesCostSmallPlace =>
-      'Within 50 m, the phone often notices it late.';
+  String get routinesCostSmallPlace => '50 m 이내에서는 휴대폰이 늦게 알아차리는 경우가 많아요.';
 
   @override
   String get routinesCostAfter =>
-      'It runs when the other one ends well, and gets its answer. Up to 5 routines can follow one another.';
+      '앞의 루틴이 잘 끝나면 실행되고 그 답변을 받아요. 루틴은 최대 5개까지 이어서 실행할 수 있어요.';
 
   @override
   String get routinesCostCharger =>
@@ -10358,21 +10340,21 @@ class WordsKo extends Words {
   }
 
   @override
-  String get routinesOnMail => 'When an email comes';
+  String get routinesOnMail => '이메일이 올 때';
 
   @override
   String routinesOnMailWith(String text) {
-    return 'When an email about “$text” comes';
+    return '“$text”에 관한 이메일이 올 때';
   }
 
   @override
   String routinesOnMailFrom(String name) {
-    return 'When $name sends an email';
+    return '$name의 이메일이 올 때';
   }
 
   @override
   String routinesOnMailFromWith(String name, String text) {
-    return 'When $name sends an email about “$text”';
+    return '$name의 “$text” 관련 이메일이 올 때';
   }
 
   @override
@@ -10411,20 +10393,19 @@ class WordsKo extends Words {
 
   @override
   String routinesOnBoth(String place) {
-    return 'When you arrive or leave: $place';
+    return '도착하거나 떠날 때: $place';
   }
 
   @override
-  String get routinesOnBothSomewhere =>
-      'When you arrive at a place or leave it';
+  String get routinesOnBothSomewhere => '어떤 장소에 도착하거나 떠날 때';
 
   @override
   String routinesOnAfter(String routine) {
-    return 'After “$routine”';
+    return '“$routine” 다음에';
   }
 
   @override
-  String get routinesOnAfterAnother => 'After another routine';
+  String get routinesOnAfterAnother => '다른 루틴 다음에';
 
   @override
   String get routinesOnCharger => '휴대폰 충전을 시작할 때';
@@ -10604,7 +10585,7 @@ class WordsKo extends Words {
 
   @override
   String get searchWordsEmail =>
-      'mail, Gmail, iCloud, Yahoo, GMX, Outlook, IMAP, SMTP, inbox, account, password';
+      '메일, 이메일, mail, Gmail, iCloud, Yahoo, GMX, Outlook, IMAP, SMTP, 받은편지함, 계정, 비밀번호';
 
   @override
   String get searchWordsServices => 'MCP, 도구, 플러그인, 커넥터, 확장 프로그램, 서버';
@@ -10621,8 +10602,7 @@ class WordsKo extends Words {
       '권한, 개인정보 보호, 캘린더, 미리 알림, 연락처, 위치, 건강, 사진, 카메라, 알람, 알림, 화면, 클립보드';
 
   @override
-  String get searchWordsApps =>
-      '접근성, 화면, 탭, 입력, 조작, 제어, 자동화, Google Play, 화면 켜기, WhatsApp';
+  String get searchWordsApps => '접근성, 화면, 탭, 입력, 조작, 제어, 자동화, 화면 켜기, WhatsApp';
 
   @override
   String get searchWordsLendingHistory =>
@@ -10675,7 +10655,7 @@ class WordsKo extends Words {
 
   @override
   String get serverStartWhy =>
-      '내가 중지했거나 Android가 중지했어요. 시작하기 전까지 에이전트는 앱이 열려 있는 동안에만 답해요.';
+      '내가 중지했거나 휴대폰이 중지했어요. 시작하기 전까지 에이전트는 앱이 열려 있는 동안에만 답해요.';
 
   @override
   String get serverSwitch => '항상 답하기';
@@ -10685,8 +10665,7 @@ class WordsKo extends Words {
       '앱이 닫혀 있고 화면이 꺼져 있어도 에이전트가 작동해요. 이를 위해 Android에 알림이 표시돼요.';
 
   @override
-  String get serverSwitchOnApple =>
-      'Your agents also work while you use other apps or the phone is locked.';
+  String get serverSwitchOnApple => '다른 앱을 사용하거나 휴대폰이 잠겨 있어도 에이전트가 작동해요.';
 
   @override
   String get serverSwitchOff => '에이전트는 앱이 열려 있는 동안에만 답해요.';
@@ -10699,7 +10678,7 @@ class WordsKo extends Words {
 
   @override
   String get serverChargingWhyApple =>
-      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
+      '충전기가 없으면 에이전트는 앱이 열려 있는 동안에만 답해요. 충전기를 연결하면 앱을 한 번 열어 주세요.';
 
   @override
   String serverSince(String time) {
@@ -10728,13 +10707,13 @@ class WordsKo extends Words {
 
   @override
   String get serverApple =>
-      'iPhone은 어떤 앱도 백그라운드에서 오래 작동하지 못하게 해요. 여기의 에이전트는 앱이 열려 있는 동안 답해요. 그사이에 온 메시지는 앱을 열면 답해요.';
+      '다른 앱에 메모리가 필요하면 iOS가 앱을 종료할 수 있어요. 다시 시동하거나 앱을 쓸어 넘겨 닫아도 종료돼요. 한 번 열면 에이전트가 다시 답해요.';
 
   @override
   String get serverMode => '서버 모드';
 
   @override
-  String get serverModeWhy => '충전기에 연결한 채 앱을 열어 두어 에이전트가 항상 답하게 해요.';
+  String get serverModeWhy => '충전기에 연결된 동안 앱을 열어 두어 iOS가 종료하지 않게 해요.';
 
   @override
   String get serverModeOn => '에이전트가 답하고 있어요';
@@ -10808,7 +10787,7 @@ class WordsKo extends Words {
 
   @override
   String get serverSetupStayWhy =>
-      '다른 앱을 열거나 휴대폰을 잠그면 에이전트가 대기해요. 작성 중인 답변은 약 30초 안에 마쳐야 해요.';
+      'iOS는 화면에 없는 앱을 종료할 수 있어요. 예를 들어 다른 앱에 메모리가 필요할 때예요.';
 
   @override
   String get serverSetupPin => '앱 고정하기';
@@ -11065,7 +11044,7 @@ class WordsKo extends Words {
 
   @override
   String get serverRunNot =>
-      '실행되어야 하는데 실행되고 있지 않아요. 내가 중지했거나 Android가 중지했어요. 여기를 탭해 시작하세요.';
+      '실행되어야 하는데 실행되고 있지 않아요. 내가 중지했거나 휴대폰이 중지했어요. 여기를 탭해 시작하세요.';
 
   @override
   String serverAccountFine(String names) {
@@ -11151,12 +11130,12 @@ class WordsKo extends Words {
 
   @override
   String serverPulseLate(String time) {
-    return 'Android가 앱을 제대로 깨우지 않아요. $time부터 깨우지 않았어요.';
+    return 'Android가 앱을 너무 드물게 깨워요. 마지막: $time';
   }
 
   @override
   String serverPulseNever(String time) {
-    return 'Android가 $time부터 앱을 깨우지 않았어요.';
+    return '$time 이후로 Android가 앱을 한 번도 깨우지 않았어요.';
   }
 
   @override
@@ -11242,10 +11221,11 @@ class WordsKo extends Words {
       '서비스의 키가 이 휴대폰에서 삭제되고, 에이전트가 도구를 더 이상 사용할 수 없어요.';
 
   @override
-  String get servicesAddress => '주소';
+  String get servicesAddress => '주소 또는 명령어';
 
   @override
-  String get servicesAddressHelp => 'MCP 서버의 주소예요. 서비스의 도움말에서 찾을 수 있어요.';
+  String get servicesAddressHelp =>
+      'MCP 서버의 주소, 서버를 시작하는 명령어, 또는 서비스 페이지의 JSON이에요. 서비스의 도움말에서 찾을 수 있어요.';
 
   @override
   String get servicesPlain => '암호화되지 않아요. 신뢰하는 네트워크에서는 괜찮아요.';
@@ -11357,173 +11337,166 @@ class WordsKo extends Words {
       '이 휴대폰에서 삭제돼요. 키가 없으면 서비스가 에이전트를 거절할 수 있어요.';
 
   @override
-  String get servicesUnreadable =>
-      'This can’t be read. Copy the whole part again, with all its braces.';
+  String get servicesUnreadable => '읽을 수 없어요. 중괄호를 모두 포함해 전체를 다시 복사하세요.';
 
   @override
-  String get servicesNoServer => 'There is no service in this text.';
+  String get servicesNoServer => '이 텍스트에는 서비스가 없어요.';
 
   @override
-  String get servicesOneCommand =>
-      'Only one command can be started, without signs such as | and &&.';
+  String get servicesOneCommand => '명령어는 하나만 시작할 수 있고, |나 && 같은 기호는 쓸 수 없어요.';
 
   @override
   String get servicesContainer =>
-      'This needs Docker, which a phone can’t run. Look in the help of the service for a command with npx or uvx.';
+      'Docker가 필요한데, 휴대폰에서는 실행할 수 없어요. 서비스 도움말에서 npx나 uvx를 사용하는 명령어를 찾아보세요.';
 
   @override
-  String get servicesHeaders => 'Headers';
+  String get servicesHeaders => '헤더';
 
   @override
   String get servicesHeadersText =>
-      'What the service asks for besides a key. It stays in this phone’s secure storage, and only this service gets it.';
+      '서비스가 키 외에 요구하는 항목이에요. 이 휴대폰의 보안 저장소에 보관되며 이 서비스만 받아요.';
 
   @override
-  String get servicesHeaderAdd => 'Add a header';
+  String get servicesHeaderAdd => '헤더 추가';
 
   @override
-  String get servicesVariableAdd => 'Add a key or setting';
+  String get servicesVariableAdd => '키 또는 설정 추가';
 
   @override
-  String get servicesValueName =>
-      'Its name, exactly as the help of the service writes it.';
+  String get servicesValueName => '서비스 도움말에 적힌 그대로의 이름이에요.';
 
   @override
   String get servicesValueBadName =>
-      'This name can’t be used. Check how the help of the service writes it.';
+      '이 이름은 사용할 수 없어요. 서비스 도움말에 어떻게 적혀 있는지 확인하세요.';
 
   @override
   String servicesValueRemove(String name) {
-    return 'Remove $name';
+    return '$name 제거';
   }
 
   @override
-  String get servicesEdit => 'Change service';
+  String get servicesEdit => '서비스 변경';
 
   @override
   String get servicesOther =>
-      'This is another service. The keys of the old one are deleted, and your agents ask again before they use the new tools.';
+      '다른 서비스예요. 이전 서비스의 키는 삭제되고, 에이전트는 새 도구를 사용하기 전에 다시 물어봐요.';
 
   @override
-  String get servicesOnlyOne =>
-      'There are several services in this text. Paste only one here.';
+  String get servicesOnlyOne => '이 텍스트에는 서비스가 여러 개 있어요. 여기에는 하나만 붙여넣으세요.';
 
   @override
-  String get servicesInclude => 'Connect this service';
+  String get servicesInclude => '이 서비스 연결';
 
   @override
   String servicesAllConnect(int count) {
-    return 'Connect $count';
+    return '$count개 연결';
   }
 
   @override
-  String get servicesRun => 'What will run';
+  String get servicesRun => '실행되는 것';
 
   @override
-  String get servicesRunHere => 'A program on this phone';
+  String get servicesRunHere => '이 휴대폰의 프로그램';
 
   @override
   String servicesRunFrom(String registry) {
-    return 'It is downloaded from $registry';
+    return '$registry에서 다운로드해요';
   }
 
   @override
   String servicesRunFromText(String package) {
-    return '$package. Anybody can publish there, so go on only if you trust it.';
+    return '$package. 거기에는 누구나 게시할 수 있으니 신뢰할 때만 계속하세요.';
   }
 
   @override
   String servicesRunNeeds(String programs) {
-    return 'It needs $programs';
+    return '$programs 필요';
   }
 
   @override
-  String get servicesRunNeedsText => 'Installed in Linux if missing.';
+  String get servicesRunNeedsText => '없으면 Linux에 설치해요.';
 
   @override
-  String get servicesRunCan => 'It can use the internet';
+  String get servicesRunCan => '인터넷을 사용할 수 있어요';
 
   @override
-  String get servicesRunCannot =>
-      'It can’t see your apps, the files of your agents or other services.';
+  String get servicesRunCannot => '내 앱, 에이전트의 파일, 다른 서비스는 볼 수 없어요.';
 
   @override
   String servicesRunFiles(String agent) {
-    return 'It can use the internet and the files of $agent';
+    return '인터넷과 $agent의 파일을 사용할 수 있어요';
   }
 
   @override
-  String get servicesAllow => 'Allow and start';
+  String get servicesAllow => '허용하고 시작';
 
   @override
-  String get servicesVariables => 'Keys and settings';
+  String get servicesVariables => '키와 설정';
 
   @override
   String get servicesVariablesText =>
-      'What the program asks for. It stays in this phone’s secure storage, and only this program gets it.';
+      '프로그램이 요구하는 항목이에요. 이 휴대폰의 보안 저장소에 보관되며 이 프로그램만 받아요.';
 
   @override
-  String get servicesVariableMissing => 'No value yet';
+  String get servicesVariableMissing => '아직 값 없음';
 
   @override
-  String get servicesNeedsConsent => 'Waits for you';
+  String get servicesNeedsConsent => '나를 기다려요';
 
   @override
-  String get servicesNeedsLinux => 'Needs Linux';
+  String get servicesNeedsLinux => 'Linux 필요';
 
   @override
-  String get servicesInstalling => 'Installing what it needs…';
+  String get servicesInstalling => '필요한 항목 설치 중…';
 
   @override
-  String get servicesStarting =>
-      'Starting. The first time can take some minutes.';
+  String get servicesStarting => '시작하는 중이에요. 처음에는 몇 분 걸릴 수 있어요.';
 
   @override
-  String get servicesConsent => 'May this program run?';
+  String get servicesConsent => '이 프로그램을 실행해도 될까요?';
 
   @override
   String get servicesConsentText =>
-      'It was brought over from elsewhere, or its command has changed. Nothing runs until you allow it.';
+      '다른 곳에서 가져왔거나 명령어가 바뀌었어요. 허용하기 전까지는 아무것도 실행되지 않아요.';
 
   @override
-  String get servicesLinux => 'It needs Linux';
+  String get servicesLinux => 'Linux가 필요해요';
 
   @override
   String get servicesLinuxText =>
-      'The program runs in a small Linux system inside this app. Install it once for all services and agents.';
+      '이 프로그램은 앱 안의 작은 Linux 시스템에서 실행돼요. 한 번 설치하면 모든 서비스와 에이전트가 함께 써요.';
 
   @override
-  String get servicesLinuxBroken =>
-      'Linux can’t start. Installing it again repairs it.';
+  String get servicesLinuxBroken => 'Linux를 시작할 수 없어요. 다시 설치하면 복구돼요.';
 
   @override
   String get servicesLinuxCannot =>
-      'This phone can’t run Linux, so it can’t run this service. Services with a web address work.';
+      '이 휴대폰에서는 Linux를 실행할 수 없어서 이 서비스를 실행할 수 없어요. 웹 주소가 있는 서비스는 사용할 수 있어요.';
 
   @override
-  String get servicesProgramFailed => 'The program doesn’t work';
+  String get servicesProgramFailed => '프로그램이 작동하지 않아요';
 
   @override
-  String get servicesFiles => 'Files it can use';
+  String get servicesFiles => '사용할 수 있는 파일';
 
   @override
-  String get servicesFilesNone => 'Only its own';
+  String get servicesFilesNone => '자체 파일만';
 
   @override
   String servicesFilesOf(String agent) {
-    return 'Those of $agent too';
+    return '$agent의 파일도';
   }
 
   @override
   String servicesFilesText(String folder) {
-    return 'It can read, change and delete the files of this agent. It finds them in $folder.';
+    return '이 에이전트의 파일을 읽고, 변경하고, 삭제할 수 있어요. 파일은 $folder에서 찾아요.';
   }
 
   @override
-  String get servicesOutput => 'What the program wrote';
+  String get servicesOutput => '프로그램 출력 내용';
 
   @override
-  String get servicesOutputEmpty => 'It has not written anything yet.';
+  String get servicesOutputEmpty => '아직 출력한 내용이 없어요.';
 
   @override
   String get servicesSearch => '웹 검색';
@@ -11778,7 +11751,7 @@ class WordsKo extends Words {
   String get settingsBrokenTitle => '이 휴대폰의 에이전트가 작동하지 않아요';
 
   @override
-  String get settingsBrokenText => '“이 휴대폰”을 열어 무슨 일인지 확인하세요.';
+  String get settingsBrokenText => '“서버”를 열어 무슨 일인지 확인하세요.';
 
   @override
   String settingsSignedOutTitle(String machine) {
@@ -11855,10 +11828,10 @@ class WordsKo extends Words {
   String get settingsNotifyRoutinesText => '루틴의 결과';
 
   @override
-  String get settingsNotifyReminders => 'Reminders';
+  String get settingsNotifyReminders => '미리 알림';
 
   @override
-  String get settingsNotifyRemindersText => 'What you wanted to be reminded of';
+  String get settingsNotifyRemindersText => '알려 달라고 부탁한 것';
 
   @override
   String get settingsNotifyProblems => '문제';
@@ -11873,21 +11846,20 @@ class WordsKo extends Words {
   String get settingsNotifyStatusText => '작업 진행 상황과 에이전트에 연결할 수 있다는 표시';
 
   @override
-  String get settingsNotifyElsewhere => 'While you use other apps';
+  String get settingsNotifyElsewhere => '다른 앱을 사용하는 동안';
 
   @override
-  String get settingsNotifyAbove => 'Show work above other apps';
+  String get settingsNotifyAbove => '다른 앱 위에 작업 표시';
 
   @override
   String get settingsNotifyAboveNote =>
-      'When an agent works for more than a few seconds, a small bubble at the edge of the screen says what it does. Tap it to open the chat, or swipe it away.';
+      '에이전트가 몇 초 넘게 작업하면 화면 가장자리의 작은 말풍선에 하는 일이 표시돼요. 탭하면 채팅이 열리고, 쓸어 넘기면 사라져요.';
 
   @override
-  String get settingsNotifyAboveAllow => 'Allow it in Android';
+  String get settingsNotifyAboveAllow => 'Android에서 허용하기';
 
   @override
-  String get settingsNotifyAboveAllowText =>
-      'Turn on “Display over other apps” for FlutterClaw.';
+  String get settingsNotifyAboveAllowText => 'FlutterClaw의 “다른 앱 위에 표시”를 켜세요.';
 
   @override
   String get settingsNotifyContent => '알림에 표시할 내용';
@@ -11935,11 +11907,11 @@ class WordsKo extends Words {
   String get settingsVoiceLanguage => '내가 말하는 언어';
 
   @override
-  String get settingsVoiceSendDictated => 'Send what I dictate';
+  String get settingsVoiceSendDictated => '받아쓴 내용 보내기';
 
   @override
   String get settingsVoiceSendDictatedNote =>
-      'After three seconds of silence. Otherwise it waits in the message field, where you can correct it.';
+      '3초간 조용하면 보내요. 끄면 메시지 입력란에 남아 있어 고칠 수 있어요.';
 
   @override
   String get settingsVoiceSameAsPhone => '휴대폰과 같음';
@@ -11951,10 +11923,10 @@ class WordsKo extends Words {
   String get settingsCallsBy => '통화에 쓸 계정';
 
   @override
-  String get settingsCallsModel => 'Model for calls';
+  String get settingsCallsModel => '통화용 모델';
 
   @override
-  String get settingsCallsModelAutoText => 'The best one the account has';
+  String get settingsCallsModelAutoText => '계정에 있는 가장 좋은 모델';
 
   @override
   String get settingsCallsVoice => '통화 음성';
@@ -12080,25 +12052,24 @@ class WordsKo extends Words {
   String get settingsPrivacyHideNote => '다른 사람이 열린 앱 목록에서 채팅을 읽을 수 없어요.';
 
   @override
-  String get settingsPrivacyPictures => 'Load pictures from the web';
+  String get settingsPrivacyPictures => '웹에서 이미지 불러오기';
 
   @override
-  String get settingsPrivacyPicturesAlways => 'Always';
+  String get settingsPrivacyPicturesAlways => '항상';
 
   @override
-  String get settingsPrivacyPicturesAsk => 'Ask';
+  String get settingsPrivacyPicturesAsk => '묻기';
 
   @override
   String get settingsPrivacyPicturesAlwaysText =>
-      'You are only asked when an address could give away something private.';
+      '주소를 통해 개인 정보가 새어 나갈 수 있을 때만 물어봐요.';
 
   @override
-  String get settingsPrivacyPicturesAskText =>
-      'One tap loads all pictures of an answer.';
+  String get settingsPrivacyPicturesAskText => '한 번 탭하면 답변의 모든 이미지를 불러와요.';
 
   @override
   String get settingsPrivacyPicturesNote =>
-      'Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.';
+      '에이전트는 답변에 이미지를 표시할 수 있어요. 이미지를 제공하는 사이트는 이미지를 불러왔다는 것을 알게 돼요.';
 
   @override
   String get settingsLockFace => 'Face ID 요구';
@@ -12484,7 +12455,7 @@ class WordsKo extends Words {
 
   @override
   String get settingsHelpNoticeApple =>
-      '앱의 알림을 허용해야 해요. iPhone은 앱이 백그라운드에서 연결을 유지하지 못하게 하므로, 이 휴대폰의 에이전트는 앱이 열려 있는 동안 답해요. 충전기에 꽂아 두면 서버 모드가 에이전트를 깨어 있게 해요.';
+      '앱의 알림을 허용해야 해요. 이 휴대폰의 에이전트는 다른 앱을 사용하거나 휴대폰이 잠겨 있어도 작동해요. 다시 시동한 뒤, 또는 iOS나 내가 앱을 종료한 뒤에는 한 번 열어 주세요.';
 
   @override
   String get settingsHelpNoticeDo => '알림 확인';
@@ -12789,11 +12760,11 @@ class WordsKo extends Words {
   String get settingsSetReachAlwaysMore => '배터리를 더 써요';
 
   @override
-  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+  String get settingsSetCheaper => '배터리가 거의 없을 때 더 저렴한 모델';
 
   @override
   String get settingsSetCheaperText =>
-      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
+      '충전기 없이 배터리가 10 % 이하이면, 앱에서 아무도 기다리지 않을 때 더 저렴한 모델이 메시지와 루틴에 답해요. 그 모델은 같은 일을 할 수 있어야 해요.';
 
   @override
   String get settingsSetReliability => '에이전트에 얼마나 잘 연결되는지';
@@ -12858,7 +12829,7 @@ class WordsKo extends Words {
 
   @override
   String talkOngoing(String agent) {
-    return 'Talking with $agent';
+    return '$agent 에이전트와 통화 중';
   }
 
   @override
@@ -13026,11 +12997,10 @@ class WordsKo extends Words {
   String get toolsetAgentsMore => '에이전트 만들기, 변경, 삭제';
 
   @override
-  String get toolsetServices => 'Services';
+  String get toolsetServices => '서비스';
 
   @override
-  String get toolsetServicesMore =>
-      'Connect services that bring more tools, and remove them';
+  String get toolsetServicesMore => '도구를 더해 주는 서비스를 연결하고 제거하기';
 
   @override
   String get toolsetMessaging => '메시지';
@@ -13039,10 +13009,10 @@ class WordsKo extends Words {
   String get toolsetMessagingMore => '메신저로 나와 다른 사람에게 메시지 보내기';
 
   @override
-  String get toolsetEmail => 'Email';
+  String get toolsetEmail => '이메일';
 
   @override
-  String get toolsetEmailMore => 'Read, sort and send your email';
+  String get toolsetEmailMore => '내 이메일 읽기, 정리하기, 보내기';
 
   @override
   String get toolsetMedia => '이미지';
@@ -13382,7 +13352,7 @@ class WordsKo extends Words {
 
   @override
   String get welcomeServerAboutApple =>
-      '에이전트는 여기에 살며 앱이 열려 있는 동안 답해요. 서버 모드는 충전기에 꽂아 둔 휴대폰에서 앱을 열어 둬요.';
+      '에이전트는 여기에 살며 다른 앱을 사용하거나 휴대폰이 잠겨 있어도 답해요. iOS가 앱을 종료하면 한 번 열어 주세요. 휴대폰을 온라인 상태로 두고, 가능하면 충전기에 꽂아 두세요.';
 
   @override
   String get welcomeServerNotices => '알림';
@@ -13667,7 +13637,7 @@ class WordsKo extends Words {
       'schedule': '일정을 읽지 못했어요.',
       'dayAndWeekday': '이제는 일정이 다른 날을 뜻하게 돼요.',
       'dormant': '에이전트를 사용하지 않고 있어서 전에도 실행되지 않았어요.',
-      'missed': '날짜가 지났어요.',
+      'missed': '실행 중에 이전 버전이 멈췄으므로 이미 완료되었을 수 있어요.',
       'task': '작업 내용이 비어 있거나 너무 길었어요.',
       'tooMany': '이 버전에서 실행할 수 있는 수보다 많아요.',
       'other': '켜기 전에 확인하세요.',
@@ -13685,7 +13655,7 @@ class WordsKo extends Words {
 
   @override
   String get welcomeNoteRoutinesHomePage =>
-      'They look at a device in your own network. Turn them on if they may open its address.';
+      '내 네트워크에 있는 기기를 확인하는 루틴이에요. 그 주소를 열어도 되면 켜세요.';
 
   @override
   String get welcomeNoteHeartbeat => 'Heartbeat 기능이 이제 루틴으로 바뀌었어요';
@@ -13706,8 +13676,7 @@ class WordsKo extends Words {
   String get welcomeNotePlaceAbout => '루틴을 열고, 앱이 닫혀 있을 때를 포함해 위치를 허용하세요.';
 
   @override
-  String get welcomeNotePlaceMissing =>
-      '이 에디션은 장소를 알아차릴 수 없어서 실행되지 않아요. GitHub 에디션은 할 수 있어요.';
+  String get welcomeNotePlaceMissing => '이 휴대폰은 장소를 알아차릴 수 없어서 실행되지 않아요.';
 
   @override
   String welcomeNoteLeftOut(String name) {
@@ -13742,29 +13711,30 @@ class WordsKo extends Words {
 
   @override
   String welcomeNoteOpen(String channel) {
-    return 'Everybody can still write to your agent on $channel';
+    return '$channel에서 여전히 누구나 에이전트에게 메시지를 보낼 수 있어요';
   }
 
   @override
   String get welcomeNoteOpenAbout =>
-      'As you had chosen. People you haven’t added can now only chat and have it look things up on the web. They get nothing of your phone, your files or its memory.';
+      '선택한 대로예요. 추가하지 않은 사람은 이제 채팅하고 웹에서 찾아보게 하는 것만 할 수 있어요. 휴대폰의 어떤 것도, 내 파일이나 에이전트의 메모리도 얻지 못해요.';
 
   @override
   String welcomeNoteListed(String channel) {
-    return 'On $channel, only people you add get an answer';
+    return '$channel에서는 추가한 사람만 답을 받아요';
   }
 
   @override
   String get welcomeNoteListedAbout =>
-      'Until now, others who wrote to you got a code or an answer. Now they notice nothing.';
+      '지금까지는 다른 사람이 나에게 메시지를 보내면 코드나 답을 받았어요. 이제는 아무것도 알 수 없어요.';
 
   @override
   String welcomeNoteGroups(String channel) {
-    return '$channel의 그룹이 꺼져 있어요';
+    return '$channel의 그룹은 그대로 작동해요';
   }
 
   @override
-  String get welcomeNoteGroupsAbout => '에이전트가 답해도 되는 그룹을 각각 허용하세요.';
+  String get welcomeNoteGroupsAbout =>
+      '에이전트는 전에 답하던 곳에서 답해요. 그룹에서는 이제 대화, 웹 검색, 페이지 읽기만 해요. 메신저 페이지에서 각 그룹을 끌 수 있어요.';
 
   @override
   String welcomeNoteChannel(String channel) {
@@ -13776,12 +13746,11 @@ class WordsKo extends Words {
 
   @override
   String welcomeNoteService(String service) {
-    return '$service 서비스는 더 이상 사용할 수 없어요';
+    return '$service 서비스가 나를 기다려요';
   }
 
   @override
-  String get welcomeNoteServiceAbout =>
-      '프로그램이라서 이 앱에서 실행할 수 없어요. 웹 주소가 있는 서비스는 사용할 수 있어요.';
+  String get welcomeNoteServiceAbout => '프로그램이에요. 열어서 무엇이 실행되는지 확인하고 허용하세요.';
 
   @override
   String welcomeNoteOff(String name) {
@@ -13802,19 +13771,18 @@ class WordsKo extends Words {
 
   @override
   String welcomeNoteMailPassword(String address) {
-    return '$address needs its password';
+    return '$address 계정에 비밀번호가 필요해요';
   }
 
   @override
   String get welcomeNoteMailPasswordAbout =>
-      'The old version had none for this email account. Enter it on the page “Email”, then your agents can use it.';
+      '이전 버전에는 이 이메일 계정의 비밀번호가 없었어요. “이메일” 페이지에서 입력하면 에이전트가 사용할 수 있어요.';
 
   @override
-  String get welcomeNoteMail => 'Enter your email account again';
+  String get welcomeNoteMail => '이메일 계정을 다시 입력하세요';
 
   @override
-  String get welcomeNoteMailAbout =>
-      'Its address or its servers were not complete. Add it on the page “Email”.';
+  String get welcomeNoteMailAbout => '주소나 서버 정보가 완전하지 않았어요. “이메일” 페이지에서 추가하세요.';
 
   @override
   String get welcomeNoteKeyAbout => '이전 버전에 키가 남아 있지 않았어요.';
@@ -13831,17 +13799,18 @@ class WordsKo extends Words {
   String get welcomeNoteModelAbout => '이전 모델은 더 이상 사용할 수 없어요.';
 
   @override
-  String get welcomeNoteReach => '당분간 다른 기기에서 에이전트에 접속할 수 없어요';
+  String get welcomeNoteReach => '내 네트워크에서는 여전히 이 휴대폰에 접속할 수 있어요';
 
   @override
-  String get welcomeNoteReachAbout => '“서버” 페이지의 “앱과 컴퓨터”에서 허용하세요.';
+  String get welcomeNoteReachAbout =>
+      '전에도 다른 기기에 열려 있었고, 키가 있는 사람에게는 지금도 열려 있어요. “서버” 페이지의 “앱과 컴퓨터”에서 바꿀 수 있어요.';
 
   @override
-  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+  String get welcomeNoteGatewayKey => '프로그램에 이 휴대폰의 새 키가 필요해요';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+      '이전 키는 너무 짧아서 다른 사람이 추측할 수 있었어요. “서버” 페이지의 “앱과 컴퓨터”에서 새 키를 만드세요.';
 
   @override
   String get welcomeNoteSearch => '에이전트가 다른 서비스로 웹을 검색해요';
@@ -13884,11 +13853,11 @@ class WordsKo extends Words {
   String get welcomeNoteSignalAbout => '이전 채팅은 계속 읽을 수 있어요.';
 
   @override
-  String get welcomeNoteAppleLinux => 'Linux has to be installed again';
+  String get welcomeNoteAppleLinux => 'Linux를 다시 설치해야 해요';
 
   @override
   String get welcomeNoteAppleLinuxAbout =>
-      'The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.';
+      '이전 것은 옮길 수 없었어요. 에이전트가 프로그램을 실행해야 할 때 새 Linux를 설치하세요. 이전 것의 파일은 새 Linux로 옮겨져요.';
 
   @override
   String get whenNow => '방금';

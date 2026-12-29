@@ -31,6 +31,7 @@
   "askScreenPaused": "Gepauzeerd terwijl je de telefoon gebruikt",
   "askScreenWaits": "Wacht op je antwoord",
   "askScreenOpen": "FlutterClaw openen",
+  "askScreenAnswer": "Jouw antwoord",
   "askNeedsYou": "{agent} heeft je nodig op een webpagina",
   "askOpenPage": "Pagina openen"
 }

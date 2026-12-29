@@ -3,6 +3,7 @@
   "talkTable": "{count, plural, =0{チャットに表があります。} =1{チャットに1行の表があります。} other{チャットに{count}行の表があります。}}",
   "talkNeedsYou": "画面で回答をお願いします。",
   "talkWaits": "確認待ち",
+  "talkOngoing": "{agent}と通話中",
   "talkFiles": "{count, plural, =1{ファイルはチャットにあります。} other{{count}件のファイルはチャットにあります。}}",
   "talkPictures": "{count, plural, other{画像{count}枚を添付}}",
   "talkAddPicture": "写真を撮る",

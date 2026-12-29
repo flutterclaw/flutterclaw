@@ -30,7 +30,7 @@
   "phoneReachNetworkWhy": "O přístup mohou požádat jiná zařízení. Každé přijmete, nebo mu dáte klíč.",
   "phoneChanging": "Mění se…",
   "phoneReachNote": "V síti Wi-Fi není spojení šifrované. Používejte to jen tam, kde důvěřujete všem, nebo použijte VPN, například Tailscale. Když jsou aplikace připojené, telefon spotřebovává o něco víc baterie.",
-  "phoneReachNoteIos": "V síti Wi-Fi není spojení šifrované. Používejte to jen tam, kde důvěřujete všem, nebo použijte VPN, například Tailscale. iOS spojení ukončí, když aplikaci opustíte.",
+  "phoneReachNoteIos": "V síti Wi-Fi není spojení šifrované. Používejte to jen tam, kde důvěřujete všem, nebo použijte VPN, například Tailscale. Spojení pokračují i za jinými aplikacemi, dokud vaši agenti odpovídají pořád.",
   "phoneAddress": "Adresa tohoto telefonu",
   "phoneAddressWifi": "Funguje ve vaší síti Wi-Fi.",
   "phoneAddressVpn": "Funguje ve vaší privátní síti, šifrovaně.",
@@ -204,5 +204,8 @@
   "phoneLinuxRemoveWhy": "Agenti už nebudou moct spouštět programy. Co nainstalovali a co mají uložené jen v Linuxu, se smaže. Soubory na jejich stránkách zůstanou.",
   "phoneLinuxFilesStay": "Soubory na stránkách vašich agentů k němu nepatří.",
   "phoneLinuxCannot": "V tomto telefonu to nejde",
-  "phoneLinuxCannotWhy": "Tento telefon ho nezvládne spustit. Vaši agenti pracují se soubory, webem a vším ostatním i bez něj."
+  "phoneLinuxCannotWhy": "Tento telefon ho nezvládne spustit. Vaši agenti pracují se soubory, webem a vším ostatním i bez něj.",
+  "phoneSound": "Co přehrávají agenti",
+  "phoneSoundBack": "Zpět o 15 sekund",
+  "phoneSoundForward": "Vpřed o 30 sekund"
 }

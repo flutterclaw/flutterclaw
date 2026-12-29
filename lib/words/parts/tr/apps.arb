@@ -33,6 +33,8 @@
   "appsWrite": "{app} uygulamasında yazmak, alıcı: {person}",
   "appsWriteAnybody": "{app} uygulamasında yazmak",
   "appsRemove": "Kaldır",
+  "appsAbove": "Uygulamaları her an açma",
+  "appsAboveMore": "Böylece ajanlarınız, siz başka bir şey kullanırken de bir uygulama, sayfa veya haritayı açabilir. Android buna “Diğer uygulamaların üzerinde göster” diyor.",
   "appsAway": "Siz başında değilken",
   "appsWake": "Ekranı uyandır",
   "appsWakeMore": "Telefon bir kenarda dururken rutinler ve sizden gelen mesajlar için. Ajanlar o zaman diğer uygulamaları, kilidi siz açmışsınız gibi kullanır.",

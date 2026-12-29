@@ -33,6 +33,8 @@
   "appsWrite": "Mengirim pesan kepada {person} di {app}",
   "appsWriteAnybody": "Mengirim pesan di {app}",
   "appsRemove": "Hapus",
+  "appsAbove": "Buka aplikasi kapan saja",
+  "appsAboveMore": "Dengan ini agen Anda bisa membuka aplikasi, halaman, atau peta juga saat Anda sedang memakai hal lain. Android menyebutnya “Tampilkan di atas aplikasi lain”.",
   "appsAway": "Saat Anda tidak ada",
   "appsWake": "Nyalakan layar",
   "appsWakeMore": "Untuk rutinitas dan pesan dari Anda selagi ponsel tergeletak. Agen lalu memakai aplikasi lain seolah-olah Anda sudah membuka kunci ponsel.",

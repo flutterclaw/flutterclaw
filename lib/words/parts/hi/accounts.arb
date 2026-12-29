@@ -17,6 +17,7 @@
   "accountsDefaultFailing": "{company} पर आपका डिफ़ॉल्ट मॉडल है, पर पिछली बार वहाँ से गड़बड़ी का मैसेज आया।",
   "accountsFix": "ठीक करें",
   "accountsFallbacks": "अगर वह जवाब न दे",
+  "accountsFallbacksSaved": "सभी एजेंटों के लिए सेव हो गया",
   "accountsFallbackAdd": "वैकल्पिक मॉडल जोड़ें",
   "accountsFallbackThere": "यह मॉडल यहाँ पहले से इस्तेमाल में है।",
   "accountsFallbackRemoved": "वैकल्पिक मॉडल हटा दिया गया",
@@ -84,6 +85,7 @@
   "accountsAtHome": "आपके अपने कंप्यूटर पर",
   "accountsOwnServer": "आपका अपना सर्वर",
   "accountsOwnServerText": "LM Studio, या OpenAI या Anthropic की तरह काम करने वाला कोई भी सर्वर",
+  "accountsOwnServerTextInChina": "LM Studio, या मॉडल चलाने वाला आपका कोई और सर्वर",
   "accountsConnectedState": "कनेक्टेड",
   "accountsFreeToTry": "{summary} · मुफ़्त आज़माएँ",
   "accountsConnectOwnServer": "अपना सर्वर कनेक्ट करें",
@@ -140,6 +142,7 @@
   "accountsDisconnectNext": "आपका डिफ़ॉल्ट मॉडल इसी के मॉडल में से है। किसी दूसरे अकाउंट का मॉडल उसकी जगह लेगा।",
   "accountsConnectedWith": "{count, plural, =0{कनेक्टेड} one{कनेक्टेड · {count} मॉडल} other{कनेक्टेड · {count} मॉडल}}",
   "accountsNoneFound": "इस नाम का कोई AI प्रोवाइडर नहीं। अगर उसका सर्वर OpenAI या Anthropic की तरह काम करता है, तो उसे “आपका अपना सर्वर” के रूप में कनेक्ट करें।",
+  "accountsNoneFoundInChina": "इस नाम का कोई AI प्रोवाइडर नहीं है। अगर आप अपना कोई सर्वर चलाते हैं, तो उसे “आपका अपना सर्वर” के रूप में कनेक्ट करें।",
   "accountsGetKey": "{company} से कुंजी लें",
   "accountsGetKeyText": "वहाँ साइन इन करें या अकाउंट बनाएँ। कुंजी बनाने वाला बटन दबाएँ, फिर कुंजी कॉपी करें। ज़्यादातर AI प्रोवाइडर उसे सिर्फ़ एक बार दिखाते हैं।",
   "accountsPasteKey": "इसे यहाँ चिपकाएँ",
@@ -236,5 +239,7 @@
   "accountsMediaNeeds": "दूसरा अकाउंट चाहिए",
   "accountsMediaGone": "{company} यह नहीं कर सकता।",
   "accountsVoiceWho": "Groq, Mistral, Google और OpenRouter से मुमकिन है, और कुंजी इस्तेमाल करने पर OpenAI से भी।",
-  "accountsPicturesWho": "Google और OpenRouter से मुमकिन है, और कुंजी इस्तेमाल करने पर OpenAI और xAI से भी।"
+  "accountsPicturesWho": "Google और OpenRouter से मुमकिन है, और कुंजी इस्तेमाल करने पर OpenAI और xAI से भी।",
+  "accountsVoiceWhoInChina": "Groq, Mistral और OpenRouter के साथ संभव है।",
+  "accountsPicturesWhoInChina": "OpenRouter के साथ संभव है।"
 }

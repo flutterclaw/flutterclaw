@@ -18,6 +18,9 @@
   "noticeServiceLinks": "Đã kết nối: {names}",
   "noticeServiceClients": "{count, plural, other{{count} thiết bị khác}}",
   "noticeServiceNoLinks": "Hiện không có gì được kết nối.",
+  "noticeServiceAddress": "Trong mạng của bạn: {address}",
+  "noticePillHide": "Ẩn cho công việc này",
+  "noticePillMove": "Chuyển sang bên kia",
   "noticeServicePaused": "Các trợ lý đang tạm dừng",
   "noticeServicePausedText": "Đã xảy ra lỗi. FlutterClaw sẽ tự thử lại.",
   "noticeServiceWorking": "Một trợ lý vẫn đang làm việc",
@@ -37,5 +40,6 @@
   "noticeMessenger": "{name} không hoạt động",
   "noticeMessengerText": "Sẽ không ai được trả lời ở đó cho đến khi bạn xem qua. Mở FlutterClaw để biết lỗi gì.",
   "noticeUnreachable": "Không kết nối được tới các trợ lý",
-  "noticeUnreachableText": "Lúc này Android không cho FlutterClaw tự khởi động. Ứng dụng sẽ thử lại sau. Nếu bạn mở ứng dụng một lần, có thể kết nối tới các trợ lý ngay."
+  "noticeUnreachableText": "Lúc này Android không cho FlutterClaw tự khởi động. Ứng dụng sẽ thử lại sau. Nếu bạn mở ứng dụng một lần, có thể kết nối tới các trợ lý ngay.",
+  "noticeUnreachableApple": "Hiện iOS không cho FlutterClaw chạy nền. Hãy mở ứng dụng một lần, các trợ lý sẽ trả lời lại."
 }

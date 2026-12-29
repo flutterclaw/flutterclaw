@@ -30,7 +30,7 @@
   "phoneReachNetworkWhy": "其他设备可以申请访问。由你逐一接受，或给它一个密钥。",
   "phoneChanging": "正在更改…",
   "phoneReachNote": "Wi-Fi 网络中的连接未加密。请只在你信任所有人的网络中使用，或使用 Tailscale 等 VPN。有应用连接时，本机耗电会略增。",
-  "phoneReachNoteIos": "Wi-Fi 网络中的连接未加密。请只在你信任所有人的网络中使用，或使用 Tailscale 等 VPN。离开应用时，iOS 会断开连接。",
+  "phoneReachNoteIos": "Wi-Fi 网络中的连接未加密。请只在你信任所有人的网络中使用，或使用 Tailscale 等 VPN。当智能体始终回复时，即使应用在其他应用后面，连接也会保持。",
   "phoneAddress": "本机地址",
   "phoneAddressWifi": "在你的 Wi-Fi 网络中可用。",
   "phoneAddressVpn": "在你的专用网络中可用，已加密。",
@@ -204,5 +204,8 @@
   "phoneLinuxRemoveWhy": "智能体将无法再运行程序。它们安装的内容，以及只保存在 Linux 中的内容，都会被删除。它们页面上的文件会保留。",
   "phoneLinuxFilesStay": "智能体页面上的文件不属于其中。",
   "phoneLinuxCannot": "本机不支持",
-  "phoneLinuxCannotWhy": "本机无法运行它。没有它，你的智能体照样能处理文件、网页和其他一切事情。"
+  "phoneLinuxCannotWhy": "本机无法运行它。没有它，你的智能体照样能处理文件、网页和其他一切事情。",
+  "phoneSound": "智能体播放的内容",
+  "phoneSoundBack": "后退 15 秒",
+  "phoneSoundForward": "快进 30 秒"
 }

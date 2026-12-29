@@ -54,6 +54,7 @@
   "chatsArchiveEmptyText": "Bir sohbeti kaybetmeden kenara koymak için arşivleyin.",
   "chatsNewsTitle": "Telefonunuz artık bir sunucu",
   "chatsNewsAlways": "Ajanlarınız, uygulama kapalıyken de WhatsApp’ta ve diğer mesajlaşma uygulamalarında yanıt verir.",
+  "chatsNewsAlwaysApple": "Ajanlarınız, siz başka uygulamaları kullanırken veya telefon kilitliyken de WhatsApp’ta ve diğer mesajlaşma uygulamalarında yanıt verir.",
   "chatsNewsOpen": "Ajanlarınız, uygulama açıkken WhatsApp’ta ve diğer mesajlaşma uygulamalarında yanıt verir.",
   "chatsNewsApps": "İzin verirseniz telefonunuzdaki diğer uygulamaları da kullanabilirler.",
   "chatsNewsServer": "“Sunucu”yu aç",

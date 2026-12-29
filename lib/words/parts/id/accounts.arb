@@ -17,6 +17,7 @@
   "accountsDefaultFailing": "{company}, tempat model bawaan Anda, terakhir kali menjawab dengan error.",
   "accountsFix": "Perbaiki",
   "accountsFallbacks": "Jika model tidak menjawab",
+  "accountsFallbacksSaved": "Disimpan untuk semua agen",
   "accountsFallbackAdd": "Tambah model pengganti",
   "accountsFallbackThere": "Model itu sudah dipakai di sini.",
   "accountsFallbackRemoved": "Model pengganti dihapus",
@@ -84,6 +85,7 @@
   "accountsAtHome": "Di komputer Anda sendiri",
   "accountsOwnServer": "Server Anda sendiri",
   "accountsOwnServerText": "LM Studio, atau server apa pun yang bekerja seperti OpenAI atau Anthropic",
+  "accountsOwnServerTextInChina": "LM Studio, atau server lain milik Anda sendiri yang menjalankan model",
   "accountsConnectedState": "Terhubung",
   "accountsFreeToTry": "{summary} · Gratis dicoba",
   "accountsConnectOwnServer": "Hubungkan server Anda sendiri",
@@ -140,6 +142,7 @@
   "accountsDisconnectNext": "Model bawaan Anda berasal dari akun ini. Model dari akun lain akan menggantikannya.",
   "accountsConnectedWith": "{count, plural, =0{Terhubung} =1{Terhubung · 1 model} other{Terhubung · {count} model}}",
   "accountsNoneFound": "Tidak ada penyedia AI dengan nama itu. Jika servernya bekerja seperti OpenAI atau Anthropic, hubungkan sebagai “Server Anda sendiri”.",
+  "accountsNoneFoundInChina": "Tidak ada penyedia AI dengan nama itu. Jika Anda menjalankan server sendiri, hubungkan sebagai “Server Anda sendiri”.",
   "accountsGetKey": "Dapatkan kunci dari {company}",
   "accountsGetKeyText": "Masuk di sana atau buat akun. Tekan tombol yang membuat kunci, lalu salin kuncinya. Kebanyakan penyedia AI hanya menampilkannya sekali.",
   "accountsPasteKey": "Tempel di sini",
@@ -236,5 +239,7 @@
   "accountsMediaNeeds": "Butuh akun lain",
   "accountsMediaGone": "{company} tidak bisa melakukannya.",
   "accountsVoiceWho": "Bisa dengan OpenAI jika Anda memakai kunci, serta dengan Groq, Mistral, Google, dan OpenRouter.",
-  "accountsPicturesWho": "Bisa dengan OpenAI dan xAI jika Anda memakai kunci, serta dengan Google dan OpenRouter."
+  "accountsPicturesWho": "Bisa dengan OpenAI dan xAI jika Anda memakai kunci, serta dengan Google dan OpenRouter.",
+  "accountsVoiceWhoInChina": "Bisa dengan Groq, Mistral, dan OpenRouter.",
+  "accountsPicturesWhoInChina": "Bisa dengan OpenRouter."
 }

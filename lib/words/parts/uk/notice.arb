@@ -18,6 +18,9 @@
   "noticeServiceLinks": "Підключено: {names}",
   "noticeServiceClients": "{count, plural, one{{count} інший пристрій} few{{count} інші пристрої} many{{count} інших пристроїв} other{{count} іншого пристрою}}",
   "noticeServiceNoLinks": "Зараз нічого не підключено.",
+  "noticeServiceAddress": "У вашій мережі: {address}",
+  "noticePillHide": "Сховати до кінця цього завдання",
+  "noticePillMove": "Перемістити на інший бік",
   "noticeServicePaused": "Ваших агентів призупинено",
   "noticeServicePausedText": "Щось пішло не так. FlutterClaw сам спробує ще раз.",
   "noticeServiceWorking": "Агент іще працює",
@@ -37,5 +40,6 @@
   "noticeMessenger": "{name}: не працює",
   "noticeMessengerText": "Ніхто не отримає там відповіді, доки ви це не переглянете. Відкрийте FlutterClaw, щоб дізнатися, що не так.",
   "noticeUnreachable": "Ваші агенти недоступні",
-  "noticeUnreachableText": "Android зараз не дає FlutterClaw запуститися самостійно. Він спробує ще раз пізніше. Якщо відкрити застосунок один раз, агенти одразу стануть доступні."
+  "noticeUnreachableText": "Android зараз не дає FlutterClaw запуститися самостійно. Він спробує ще раз пізніше. Якщо відкрити застосунок один раз, агенти одразу стануть доступні.",
+  "noticeUnreachableApple": "Зараз iOS не дає FlutterClaw працювати у фоні. Відкрийте застосунок один раз, і агенти знову відповідатимуть."
 }

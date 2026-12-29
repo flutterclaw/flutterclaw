@@ -30,7 +30,7 @@
   "phoneReachNetworkWhy": "Andere Geräte können um Zugriff bitten. Du lässt jedes einzeln zu oder gibst ihm einen Schlüssel.",
   "phoneChanging": "Wird geändert …",
   "phoneReachNote": "In einem WLAN ist die Verbindung nicht verschlüsselt. Nutze es nur, wo du allen vertraust, oder verwende ein VPN wie Tailscale. Während Apps verbunden sind, verbraucht dieses Telefon etwas mehr Akku.",
-  "phoneReachNoteIos": "In einem WLAN ist die Verbindung nicht verschlüsselt. Nutze es nur, wo du allen vertraust, oder verwende ein VPN wie Tailscale. iOS schließt die Verbindung, wenn du die App verlässt.",
+  "phoneReachNoteIos": "In einem WLAN ist die Verbindung nicht verschlüsselt. Nutze es nur, wo du allen vertraust, oder verwende ein VPN wie Tailscale. Verbindungen laufen hinter anderen Apps weiter, während deine Agenten immer antworten.",
   "phoneAddress": "Adresse dieses Telefons",
   "phoneAddressWifi": "Gilt in deinem WLAN.",
   "phoneAddressVpn": "Gilt in deinem privaten Netzwerk, verschlüsselt.",
@@ -204,5 +204,8 @@
   "phoneLinuxRemoveWhy": "Agenten können keine Programme mehr ausführen. Was sie installiert haben und was sie nur in Linux aufbewahren, wird gelöscht. Die Dateien auf ihren Seiten bleiben.",
   "phoneLinuxFilesStay": "Die Dateien auf den Seiten deiner Agenten gehören nicht dazu.",
   "phoneLinuxCannot": "Nicht auf diesem Telefon",
-  "phoneLinuxCannotWhy": "Dieses Telefon kann es nicht ausführen. Deine Agenten arbeiten auch ohne es mit Dateien, dem Web und allem anderen."
+  "phoneLinuxCannotWhy": "Dieses Telefon kann es nicht ausführen. Deine Agenten arbeiten auch ohne es mit Dateien, dem Web und allem anderen.",
+  "phoneSound": "Was Agenten abspielen",
+  "phoneSoundBack": "15 Sekunden zurück",
+  "phoneSoundForward": "30 Sekunden vor"
 }

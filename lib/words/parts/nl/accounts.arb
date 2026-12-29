@@ -17,6 +17,7 @@
   "accountsDefaultFailing": "{company}, waar je standaardmodel is, antwoordde de laatste keer met een fout.",
   "accountsFix": "Oplossen",
   "accountsFallbacks": "Als het niet antwoordt",
+  "accountsFallbacksSaved": "Opgeslagen voor alle agents",
   "accountsFallbackAdd": "Reservemodel toevoegen",
   "accountsFallbackThere": "Dat model is hier al in gebruik.",
   "accountsFallbackRemoved": "Reservemodel verwijderd",
@@ -84,6 +85,7 @@
   "accountsAtHome": "Op je eigen computer",
   "accountsOwnServer": "Je eigen server",
   "accountsOwnServerText": "LM Studio, of elke server die werkt zoals OpenAI of Anthropic",
+  "accountsOwnServerTextInChina": "LM Studio, of elke andere eigen server waarop modellen draaien",
   "accountsConnectedState": "Gekoppeld",
   "accountsFreeToTry": "{summary} · Gratis te proberen",
   "accountsConnectOwnServer": "Je eigen server koppelen",
@@ -140,6 +142,7 @@
   "accountsDisconnectNext": "Je standaardmodel is een van deze modellen. Er komt een model van een ander account voor in de plaats.",
   "accountsConnectedWith": "{count, plural, =0{Gekoppeld} one{Gekoppeld · {count} model} other{Gekoppeld · {count} modellen}}",
   "accountsNoneFound": "Geen AI-aanbieder met die naam. Als de server ervan werkt zoals OpenAI of Anthropic, koppel die dan als ‘Je eigen server’.",
+  "accountsNoneFoundInChina": "Geen AI-aanbieder met die naam. Draai je een eigen server, koppel die dan als ‘Je eigen server’.",
   "accountsGetKey": "Sleutel halen bij {company}",
   "accountsGetKeyText": "Log daar in of maak een account. Druk op de knop die een sleutel maakt en kopieer de sleutel. De meeste AI-aanbieders tonen hem maar één keer.",
   "accountsPasteKey": "Plak hem hier",
@@ -236,5 +239,7 @@
   "accountsMediaNeeds": "Vereist een ander account",
   "accountsMediaGone": "{company} kan dit niet.",
   "accountsVoiceWho": "Mogelijk met OpenAI als je een sleutel gebruikt, en met Groq, Mistral, Google en OpenRouter.",
-  "accountsPicturesWho": "Mogelijk met OpenAI en xAI als je een sleutel gebruikt, en met Google en OpenRouter."
+  "accountsPicturesWho": "Mogelijk met OpenAI en xAI als je een sleutel gebruikt, en met Google en OpenRouter.",
+  "accountsVoiceWhoInChina": "Mogelijk met Groq, Mistral en OpenRouter.",
+  "accountsPicturesWhoInChina": "Mogelijk met OpenRouter."
 }

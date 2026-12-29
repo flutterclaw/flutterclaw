@@ -54,6 +54,7 @@
   "chatsArchiveEmptyText": "归档对话可以把它收起来，而不会丢失。",
   "chatsNewsTitle": "你的手机现在是服务器了",
   "chatsNewsAlways": "应用关闭时，你的智能体也会在 WhatsApp 和其他通讯应用中回复。",
+  "chatsNewsAlwaysApple": "即使你在使用其他应用或手机锁定时，你的智能体也会在 WhatsApp 和其他通讯应用中回复。",
   "chatsNewsOpen": "应用打开时，你的智能体会在 WhatsApp 和其他通讯应用中回复。",
   "chatsNewsApps": "如果你允许，它们还能使用你手机上的其他应用。",
   "chatsNewsServer": "打开“服务器”",

@@ -33,6 +33,8 @@
   "appsWrite": "Nhắn cho {person} trong {app}",
   "appsWriteAnybody": "Nhắn tin trong {app}",
   "appsRemove": "Gỡ",
+  "appsAbove": "Mở ứng dụng bất cứ lúc nào",
+  "appsAboveMore": "Khi đó các trợ lý có thể mở một ứng dụng, một trang hay bản đồ cả khi bạn đang dùng thứ khác. Android gọi mục này là “Hiển thị trên ứng dụng khác”.",
   "appsAway": "Khi bạn không ở đó",
   "appsWake": "Bật sáng màn hình",
   "appsWakeMore": "Dành cho việc tự động và tin nhắn của bạn khi điện thoại đang để một chỗ. Khi đó trợ lý dùng ứng dụng khác như thể bạn đã mở khóa máy.",

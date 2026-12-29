@@ -54,6 +54,7 @@
   "chatsArchiveEmptyText": "チャットをアーカイブすると、削除せずに片づけられます。",
   "chatsNewsTitle": "お使いのスマートフォンがサーバーになりました",
   "chatsNewsAlways": "エージェントは、アプリを閉じている間も、WhatsAppなどのメッセージアプリで返信します。",
+  "chatsNewsAlwaysApple": "ほかのアプリを使っている間やスマートフォンがロックされている間も、エージェントはWhatsAppなどのメッセージアプリで返信します。",
   "chatsNewsOpen": "エージェントは、アプリを開いている間、WhatsAppなどのメッセージアプリで返信します。",
   "chatsNewsApps": "許可すれば、スマートフォンのほかのアプリも使えます。",
   "chatsNewsServer": "「サーバー」を開く",

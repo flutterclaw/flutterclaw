@@ -3,6 +3,7 @@
   "talkTable": "{count, plural, =0{มีตารางอยู่ในแชท} other{มีตาราง {count} แถวอยู่ในแชท}}",
   "talkNeedsYou": "ฉันรอคำตอบจากคุณบนหน้าจอ",
   "talkWaits": "รอคุณอยู่",
+  "talkOngoing": "กำลังคุยกับ {agent}",
   "talkFiles": "{count, plural, other{มีไฟล์ {count} ไฟล์อยู่ในแชท}}",
   "talkPictures": "{count, plural, other{ส่งพร้อมรูปภาพ {count} รูป}}",
   "talkAddPicture": "ถ่ายรูป",

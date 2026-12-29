@@ -204,7 +204,7 @@ class WordsDe extends Words {
   String get accountsFallbacks => 'Wenn es nicht antwortet';
 
   @override
-  String get accountsFallbacksSaved => 'Saved for all agents';
+  String get accountsFallbacksSaved => 'Für alle Agenten gespeichert';
 
   @override
   String get accountsFallbackAdd => 'Ersatzmodell hinzufügen';
@@ -453,7 +453,7 @@ class WordsDe extends Words {
 
   @override
   String get accountsOwnServerTextInChina =>
-      'LM Studio, or any other server of your own that runs models';
+      'LM Studio oder jeder andere eigene Server, auf dem Modelle laufen';
 
   @override
   String get accountsConnectedState => 'Verbunden';
@@ -679,7 +679,7 @@ class WordsDe extends Words {
 
   @override
   String get accountsNoneFoundInChina =>
-      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
+      'Kein KI-Anbieter mit diesem Namen. Wenn du einen eigenen Server betreibst, verbinde ihn als „Eigener Server“.';
 
   @override
   String accountsGetKey(String company) {
@@ -1124,10 +1124,10 @@ class WordsDe extends Words {
 
   @override
   String get accountsVoiceWhoInChina =>
-      'Possible with Groq, Mistral and OpenRouter.';
+      'Möglich mit Groq, Mistral und OpenRouter.';
 
   @override
-  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
+  String get accountsPicturesWhoInChina => 'Möglich mit OpenRouter.';
 
   @override
   String get agentsNew => 'Neuer Agent';
@@ -1583,10 +1583,10 @@ class WordsDe extends Words {
   String get agentsFallbacks => 'Wenn es nicht antwortet';
 
   @override
-  String get agentsFallbacksShared => 'As for all agents';
+  String get agentsFallbacksShared => 'Wie für alle Agenten';
 
   @override
-  String get agentsFallbacksSharedNever => 'No other model takes over';
+  String get agentsFallbacksSharedNever => 'Kein anderes Modell springt ein';
 
   @override
   String get agentsFallbackAdd => 'Modell hinzufügen';
@@ -2012,7 +2012,8 @@ class WordsDe extends Words {
       'Linux kann nicht starten. Sieh nach, warum.';
 
   @override
-  String get agentsLacksMail => 'No email account is connected. Connect one.';
+  String get agentsLacksMail =>
+      'Kein E-Mail-Konto ist verbunden. Verbinde eines.';
 
   @override
   String get agentsLacksMessenger =>
@@ -2283,34 +2284,35 @@ class WordsDe extends Words {
   String get agentsSkillsPopular => 'Beliebt';
 
   @override
-  String get agentsHub => 'Your ClawHub account';
+  String get agentsHub => 'Dein ClawHub-Konto';
 
   @override
   String get agentsHubText =>
-      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+      'Fähigkeiten suchen und installieren geht ohne Konto. Mit einem Konto lässt dich ClawHub seltener warten, wenn viele Menschen deine Verbindung mitnutzen.';
 
   @override
-  String get agentsHubGet => 'Get a token';
+  String get agentsHubGet => 'Token holen';
 
   @override
   String get agentsHubToken => 'Token';
 
   @override
   String get agentsHubTokenText =>
-      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+      'Er bleibt im sicheren Speicher dieses Telefons und wird nur an ClawHub gesendet.';
 
   @override
-  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+  String get agentsHubNotToken =>
+      'Ein Token hat keine Leerzeichen. Kopiere ihn noch einmal.';
 
   @override
   String get agentsHubUnknown =>
-      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+      'ClawHub kennt diesen Token nicht. Kopiere ihn noch einmal oder erstelle einen neuen.';
 
   @override
-  String get agentsHubSignedIn => 'Signed in';
+  String get agentsHubSignedIn => 'Angemeldet';
 
   @override
-  String get agentsHubSignOut => 'Sign out of ClawHub';
+  String get agentsHubSignOut => 'Von ClawHub abmelden';
 
   @override
   String agentsSkillsFindMore(String name) {
@@ -2766,11 +2768,11 @@ class WordsDe extends Words {
   String get appsRemove => 'Entfernen';
 
   @override
-  String get appsAbove => 'Open apps at any time';
+  String get appsAbove => 'Apps jederzeit öffnen';
 
   @override
   String get appsAboveMore =>
-      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+      'Deine Agenten können dann auch eine App, eine Seite oder die Karte öffnen, während du etwas anderes nutzt. Android nennt das „Über anderen Apps einblenden“.';
 
   @override
   String appsCareTitle(String app) {
@@ -2946,7 +2948,7 @@ class WordsDe extends Words {
   String get askScreenOpen => 'FlutterClaw öffnen';
 
   @override
-  String get askScreenAnswer => 'Your answer';
+  String get askScreenAnswer => 'Deine Antwort';
 
   @override
   String askNeedsYou(String agent) {
@@ -3150,7 +3152,7 @@ class WordsDe extends Words {
 
   @override
   String get channelsBackgroundIos =>
-      'iPhones halten Apps im Hintergrund nicht verbunden. Nachrichten werden beantwortet, während FlutterClaw geöffnet ist.';
+      'Nachrichten werden auch beantwortet, während du andere Apps nutzt oder das Telefon gesperrt ist. Wenn iOS die App beendet hat, öffne sie einmal.';
 
   @override
   String get channelsBackgroundAndroid =>
@@ -3304,7 +3306,7 @@ class WordsDe extends Words {
 
   @override
   String get channelsWhatsappSelfText =>
-      'Du schreibst deinem Agenten im Chat mit dir selbst. Deine anderen Chats sieht er nicht, und sonst bekommt niemand eine Antwort.';
+      'Du schreibst deinem Agenten im Chat mit dir selbst. Sonst bekommt niemand eine Antwort oder bemerkt irgendetwas, bis du die Person hinzufügst, und dein Agent sieht deine anderen Chats nicht.';
 
   @override
   String get channelsWhatsappOther => 'Eine Nummer für den Agenten';
@@ -3318,7 +3320,7 @@ class WordsDe extends Words {
 
   @override
   String get channelsWhatsappRiskText =>
-      'WhatsApp erlaubt keine inoffiziellen Programme wie dieses und kann eine Nummer sperren, die eines nutzt. Verknüpfe keine Nummer, auf die du nicht verzichten kannst.';
+      'WhatsApp erlaubt keine inoffiziellen Programme wie dieses und kann eine Nummer sperren, die eines nutzt, vor allem eine, die an viele Fremde schreibt. Verknüpfe keine Nummer, auf die du nicht verzichten kannst.';
 
   @override
   String get channelsWhatsappPhone => 'Die Nummer';
@@ -3650,7 +3652,7 @@ class WordsDe extends Words {
 
   @override
   String get channelsAnswersText =>
-      'Alle, die hier schreiben dürfen, sprechen mit diesem Agenten, mit seinem Gedächtnis und seinen Werkzeugen.';
+      'Alle, die du hereinlässt, sprechen mit diesem Agenten, mit seinem Gedächtnis und seinen Werkzeugen.';
 
   @override
   String get channelsNoAgent => 'Agent wählen';
@@ -3671,7 +3673,7 @@ class WordsDe extends Words {
 
   @override
   String get channelsPolicyAskOwn =>
-      'Everybody who writes to you for the first time is told that you have to accept them, also friends and family';
+      'Allen, die dir zum ersten Mal schreiben, wird gesagt, dass du sie annehmen musst, auch Freunden und Familie';
 
   @override
   String get channelsPolicyList => 'Nur Personen auf der Liste';
@@ -3682,25 +3684,25 @@ class WordsDe extends Words {
 
   @override
   String get channelsPolicyListOwn =>
-      'Nobody else gets an answer or notices anything, and your agent doesn’t see what they write';
+      'Sonst bekommt niemand eine Antwort oder bemerkt irgendetwas, und dein Agent sieht nicht, was diese Personen schreiben';
 
   @override
-  String get channelsPolicyOpen => 'Everybody';
+  String get channelsPolicyOpen => 'Alle';
 
   @override
   String get channelsPolicyOpenText =>
-      'Whoever writes gets an answer, also people you don’t know';
+      'Wer schreibt, bekommt eine Antwort, auch Personen, die du nicht kennst';
 
   @override
-  String get channelsPolicyOpenTitle => 'Answer everybody?';
+  String get channelsPolicyOpenTitle => 'Allen antworten?';
 
   @override
   String channelsPolicyOpenWarning(int count, int hours) {
-    return 'Every answer costs you what your AI provider charges, whoever wrote. People who are not on your list can chat with your agent and have it look things up on the web. They don’t get its memory, your files or anything else of this phone. After $count messages from one of them within an hour, your agent is silent in that chat for $hours hours.';
+    return 'Jede Antwort kostet dich, was dein KI-Anbieter berechnet, egal wer geschrieben hat. Personen, die nicht auf deiner Liste stehen, können mit deinem Agenten chatten und ihn Dinge im Web nachsehen lassen. Sie bekommen weder sein Gedächtnis noch deine Dateien oder sonst irgendetwas von diesem Telefon. Nach $count Nachrichten von einer dieser Personen innerhalb einer Stunde schweigt dein Agent in diesem Chat $hours Stunden lang.';
   }
 
   @override
-  String get channelsPolicyOpenNow => 'Answer everybody';
+  String get channelsPolicyOpenNow => 'Allen antworten';
 
   @override
   String get channelsPolicyOff => 'Keine Direktnachrichten';
@@ -3711,7 +3713,7 @@ class WordsDe extends Words {
 
   @override
   String get channelsPolicyOffOwn =>
-      'Your agent answers only in your chat with yourself and in the groups below';
+      'Dein Agent antwortet nur im Chat mit dir selbst und in den Gruppen unten';
 
   @override
   String get channelsOwners => 'Besitzer';
@@ -3728,7 +3730,7 @@ class WordsDe extends Words {
 
   @override
   String get channelsGroupsOther =>
-      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
+      'In jeder anderen Gruppe bekommen Personen, die deinem Agenten schreiben dürfen, eine Antwort, wenn sie ihn erwähnen. Bei allen anderen wirst du gefragt.';
 
   @override
   String get channelsOnlyMentioned => 'Antwortet, wenn jemand ihn erwähnt';
@@ -3745,14 +3747,14 @@ class WordsDe extends Words {
 
   @override
   String get channelsReadReceiptsText =>
-      'Man sieht es an den Nachrichten, die dein Agent beantwortet';
+      'Man sieht die blauen Häkchen und dass dein Agent schreibt, bei den Nachrichten, die er beantwortet';
 
   @override
   String get channelsSigned => 'Name über seinen Antworten';
 
   @override
   String get channelsSignedText =>
-      'Ohne ihn sehen Antworten aus, als hättest du sie selbst geschrieben';
+      'Ohne ihn sehen Antworten aus, als hättest du sie selbst geschrieben, auch für andere';
 
   @override
   String get channelsVoiceReplies =>
@@ -3860,7 +3862,7 @@ class WordsDe extends Words {
 
   @override
   String get channelsFirstSelfText =>
-      'Öffne in WhatsApp den Chat mit dir selbst und schreibe dort. Dein Agent antwortet darin.';
+      'Öffne in WhatsApp den Chat mit dir selbst und schreibe dort. Dein Agent antwortet darin. Soll er auch anderen antworten, füge sie unten hinzu.';
 
   @override
   String get channelsFirstSelfOpen => 'Chat mit dir selbst öffnen';
@@ -3881,7 +3883,7 @@ class WordsDe extends Words {
 
   @override
   String get channelsNobodyOwn =>
-      'The list is empty, so your agent answers only in your chat with yourself.';
+      'Die Liste ist leer, deshalb antwortet dein Agent nur im Chat mit dir selbst.';
 
   @override
   String get channelsAddOwner => 'Eigenes Konto hinzufügen';
@@ -4032,15 +4034,15 @@ class WordsDe extends Words {
 
   @override
   String get channelsPeopleOwn =>
-      'When one of them writes to you, your agent answers in your chat with them. They can ask it for anything it is able to do. What needs your permission still waits for you, and only you can give it.';
+      'Wenn dir eine dieser Personen schreibt, antwortet dein Agent in deinem Chat mit ihr. Sie kann ihn um alles bitten, was er kann. Was deine Erlaubnis braucht, wartet trotzdem auf dich, und nur du kannst sie geben.';
 
   @override
   String get channelsGroupsOwn =>
-      'In a group you add, your agent answers when somebody mentions you. In all others it does nothing.';
+      'In einer Gruppe, die du hinzufügst, antwortet dein Agent, wenn ihn jemand erwähnt. In allen anderen tut er nichts.';
 
   @override
   String channelsNoGroups(String messenger) {
-    return 'This account is in no other group on $messenger.';
+    return 'Dieses Konto ist in keiner anderen Gruppe auf $messenger.';
   }
 
   @override
@@ -4048,14 +4050,14 @@ class WordsDe extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count members',
-      one: '1 member',
+      other: '$count Mitglieder',
+      one: '$count Mitglied',
     );
     return '$_temp0';
   }
 
   @override
-  String get channelsSaveForLater => 'Save and connect later';
+  String get channelsSaveForLater => 'Speichern und später verbinden';
 
   @override
   String get channelsPeopleText =>
@@ -4507,7 +4509,7 @@ class WordsDe extends Words {
   String get chatKeyboard => 'Tastatur';
 
   @override
-  String get chatMinimize => 'Minimize';
+  String get chatMinimize => 'Verkleinern';
 
   @override
   String get chatEnd => 'Beenden';
@@ -4530,15 +4532,15 @@ class WordsDe extends Words {
   String get chatLoadImage => 'Laden';
 
   @override
-  String get chatLoadImages => 'Load all';
+  String get chatLoadImages => 'Alle laden';
 
   @override
   String chatImagesFrom(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count pictures',
-      one: '1 picture',
+      other: '$count Bilder',
+      one: '$count Bild',
     );
     return '$_temp0';
   }
@@ -4698,16 +4700,15 @@ class WordsDe extends Words {
   }
 
   @override
-  String get chatAnsweredBattery =>
-      'Cheaper, because the battery is almost empty';
+  String get chatAnsweredBattery => 'Günstiger, weil der Akku fast leer ist';
 
   @override
   String get chatAnsweredOffline =>
-      'From your own network, because there is no internet';
+      'Aus deinem eigenen Netzwerk, weil es kein Internet gibt';
 
   @override
   String chatAnsweredThinking(String effort) {
-    return 'Thinking: $effort';
+    return 'Nachdenken: $effort';
   }
 
   @override
@@ -4730,11 +4731,11 @@ class WordsDe extends Words {
   String get chatCompacted => 'Ältere Nachrichten wurden zusammengefasst';
 
   @override
-  String get chatSummary => 'Summary';
+  String get chatSummary => 'Zusammenfassung';
 
   @override
   String get chatSummaryWhat =>
-      'This is what the agent remembers of the older messages. You can still read them above.';
+      'Das merkt sich der Agent aus den älteren Nachrichten. Du kannst sie oben weiterhin lesen.';
 
   @override
   String get chatRewound =>
@@ -4972,7 +4973,7 @@ class WordsDe extends Words {
   String get chatShare => 'Chat teilen';
 
   @override
-  String get chatShareWork => 'Share with all steps';
+  String get chatShareWork => 'Mit allen Schritten teilen';
 
   @override
   String get chatFindOther => 'Anderen Chat suchen';
@@ -5179,26 +5180,26 @@ class WordsDe extends Words {
   }
 
   @override
-  String get chatFirstAsk => 'How would you like to begin?';
+  String get chatFirstAsk => 'Wie möchtest du anfangen?';
 
   @override
   String chatFirstAskMore(String agent) {
-    return '$agent wants to get to know you';
+    return '$agent möchte dich kennenlernen';
   }
 
   @override
-  String get chatFirstWrite => 'Write';
+  String get chatFirstWrite => 'Schreiben';
 
   @override
   String chatFirstWriteMore(String agent) {
-    return '$agent says hello here in the chat';
+    return '$agent begrüßt dich hier im Chat';
   }
 
   @override
-  String get chatFirstTalk => 'Talk';
+  String get chatFirstTalk => 'Sprechen';
 
   @override
-  String get chatFirstTalkMore => 'Like a short call';
+  String get chatFirstTalkMore => 'Wie ein kurzer Anruf';
 
   @override
   String get chatIdeaMeet => 'Lern mich kennen';
@@ -5305,7 +5306,7 @@ class WordsDe extends Words {
 
   @override
   String chatMemoryUntil(String percent, String tokens) {
-    return '$percent used. Older messages are summarized at $tokens.';
+    return '$percent belegt. Ältere Nachrichten werden bei $tokens zusammengefasst.';
   }
 
   @override
@@ -5314,10 +5315,10 @@ class WordsDe extends Words {
   }
 
   @override
-  String get chatRoomLong => 'This chat is getting long';
+  String get chatRoomLong => 'Dieser Chat wird lang';
 
   @override
-  String get chatRoomSoon => 'Older messages will be summarized soon';
+  String get chatRoomSoon => 'Ältere Nachrichten werden bald zusammengefasst';
 
   @override
   String get chatSummarizeNow => 'Jetzt zusammenfassen';
@@ -5397,18 +5398,18 @@ class WordsDe extends Words {
 
   @override
   String chatCommandRuns(String command) {
-    return 'Running $command';
+    return '$command läuft';
   }
 
   @override
-  String get chatLinuxTitle => 'Linux isn’t ready';
+  String get chatLinuxTitle => 'Linux ist nicht bereit';
 
   @override
   String get chatLinuxText =>
-      'Commands run in a small Linux system inside this app. Set it up once, then send the command again.';
+      'Befehle laufen in einem kleinen Linux-System in dieser App. Richte es einmal ein und sende den Befehl dann erneut.';
 
   @override
-  String get chatLinuxSetUp => 'Set up Linux';
+  String get chatLinuxSetUp => 'Linux einrichten';
 
   @override
   String get chatCommandAnswer => 'Deine Antwort';
@@ -5612,7 +5613,7 @@ class WordsDe extends Words {
 
   @override
   String get chatsNewsAlwaysApple =>
-      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
+      'Deine Agenten antworten in WhatsApp und anderen Messengern, auch während du andere Apps nutzt oder das Telefon gesperrt ist.';
 
   @override
   String get chatsNewsOpen =>
@@ -5926,69 +5927,69 @@ class WordsDe extends Words {
   }
 
   @override
-  String get deedReadServicesNow => 'Looking at the services';
+  String get deedReadServicesNow => 'Sieht sich die Dienste an';
 
   @override
-  String get deedReadServicesDone => 'Looked at the services';
+  String get deedReadServicesDone => 'Dienste angesehen';
 
   @override
   String deedReadServicesAsk(String agent) {
-    return '$agent wants to see your services';
+    return '$agent möchte deine Dienste sehen';
   }
 
   @override
-  String get deedAddServiceNow => 'Connecting a service';
+  String get deedAddServiceNow => 'Verbindet einen Dienst';
 
   @override
-  String get deedAddServiceDone => 'Connected a service';
+  String get deedAddServiceDone => 'Dienst verbunden';
 
   @override
   String deedAddServiceAsk(String agent) {
-    return '$agent wants to connect a service';
+    return '$agent möchte einen Dienst verbinden';
   }
 
   @override
-  String get deedRemoveServiceNow => 'Removing a service';
+  String get deedRemoveServiceNow => 'Entfernt einen Dienst';
 
   @override
-  String get deedRemoveServiceDone => 'Removed a service';
+  String get deedRemoveServiceDone => 'Dienst entfernt';
 
   @override
   String deedRemoveServiceAsk(String agent) {
-    return '$agent wants to remove a service';
+    return '$agent möchte einen Dienst entfernen';
   }
 
   @override
-  String get deedReadMailNow => 'Reading your email';
+  String get deedReadMailNow => 'Liest deine E-Mails';
 
   @override
-  String get deedReadMailDone => 'Read your email';
+  String get deedReadMailDone => 'E-Mails gelesen';
 
   @override
   String deedReadMailAsk(String agent) {
-    return '$agent wants to read your email';
+    return '$agent möchte deine E-Mails lesen';
   }
 
   @override
-  String get deedSendMailNow => 'Sending an email';
+  String get deedSendMailNow => 'Sendet eine E-Mail';
 
   @override
-  String get deedSendMailDone => 'Sent an email';
+  String get deedSendMailDone => 'E-Mail gesendet';
 
   @override
   String deedSendMailAsk(String agent) {
-    return '$agent wants to send an email';
+    return '$agent möchte eine E-Mail senden';
   }
 
   @override
-  String get deedSortMailNow => 'Sorting your email';
+  String get deedSortMailNow => 'Sortiert deine E-Mails';
 
   @override
-  String get deedSortMailDone => 'Sorted your email';
+  String get deedSortMailDone => 'E-Mails sortiert';
 
   @override
   String deedSortMailAsk(String agent) {
-    return '$agent wants to sort your email';
+    return '$agent möchte deine E-Mails sortieren';
   }
 
   @override
@@ -6003,14 +6004,14 @@ class WordsDe extends Words {
   }
 
   @override
-  String get deedChangeMessageNow => 'Changing something in a messenger';
+  String get deedChangeMessageNow => 'Ändert etwas in einem Messenger';
 
   @override
-  String get deedChangeMessageDone => 'Changed something in a messenger';
+  String get deedChangeMessageDone => 'Etwas in einem Messenger geändert';
 
   @override
   String deedChangeMessageAsk(String agent) {
-    return '$agent wants to change something in a messenger';
+    return '$agent möchte etwas in einem Messenger ändern';
   }
 
   @override
@@ -6683,214 +6684,214 @@ class WordsDe extends Words {
   }
 
   @override
-  String get emailTitle => 'Email';
+  String get emailTitle => 'E-Mail';
 
   @override
-  String get emailNone => 'No account';
+  String get emailNone => 'Kein Konto';
 
   @override
   String emailCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count accounts',
-      one: '1 account',
+      other: '$count Konten',
+      one: '$count Konto',
     );
     return '$_temp0';
   }
 
   @override
-  String get emailEmpty => 'Let your agents help with email';
+  String get emailEmpty => 'Lass deine Agenten bei E-Mails helfen';
 
   @override
   String get emailEmptyText =>
-      'They can read it, sort it and write answers. Nothing is sent before you have seen it, unless you allow it.';
+      'Sie können sie lesen, sortieren und Antworten schreiben. Nichts wird gesendet, bevor du es gesehen hast, außer du erlaubst es.';
 
   @override
-  String get emailAdd => 'Add an email account';
+  String get emailAdd => 'E-Mail-Konto hinzufügen';
 
   @override
   String get emailText =>
-      'The first account is used when you do not name one. Your password stays in the secure storage of this phone.';
+      'Das erste Konto wird verwendet, wenn du keines nennst. Dein Passwort bleibt im sicheren Speicher dieses Telefons.';
 
   @override
-  String get emailReady => 'Connected';
+  String get emailReady => 'Verbunden';
 
   @override
-  String get emailNeedsPassword => 'Needs your password';
+  String get emailNeedsPassword => 'Braucht dein Passwort';
 
   @override
-  String get emailFailed => 'Can’t sign in';
+  String get emailFailed => 'Anmeldung nicht möglich';
 
   @override
-  String get emailAccount => 'Account';
+  String get emailAccount => 'Konto';
 
   @override
-  String get emailAddress => 'Email address';
+  String get emailAddress => 'E-Mail-Adresse';
 
   @override
-  String get emailPassword => 'Password';
+  String get emailPassword => 'Passwort';
 
   @override
-  String get emailAppPassword => 'Password for apps';
+  String get emailAppPassword => 'App-Passwort';
 
   @override
   String emailAppPasswordTitle(String service) {
-    return '$service wants a password for apps';
+    return '$service verlangt ein App-Passwort';
   }
 
   @override
   String emailAppPasswordText(String service) {
-    return 'Your usual password does not work here. Make a password for apps on the page of $service, then paste it below. The page may ask you to turn on sign-in in two steps first.';
+    return 'Dein übliches Passwort funktioniert hier nicht. Erstelle ein App-Passwort auf der Seite von $service und füge es unten ein. Vielleicht verlangt die Seite zuerst, dass du die Anmeldung in zwei Schritten aktivierst.';
   }
 
   @override
-  String get emailAppPasswordOpen => 'Make a password for apps';
+  String get emailAppPasswordOpen => 'App-Passwort erstellen';
 
   @override
-  String get emailAllowTitle => 'Allow access first';
+  String get emailAllowTitle => 'Erlaube zuerst den Zugriff';
 
   @override
   String emailAllowText(String service) {
-    return '$service lets apps in only after you have turned on IMAP in its settings.';
+    return '$service lässt Apps erst herein, nachdem du IMAP in seinen Einstellungen aktiviert hast.';
   }
 
   @override
   String emailAllowOpen(String service) {
-    return 'Open $service';
+    return '$service öffnen';
   }
 
   @override
   String get emailMicrosoft =>
-      'Microsoft does not accept passwords from email apps any more, only a sign-in of its own that FlutterClaw does not have. This account can’t be added. You can have its email forwarded to an account elsewhere.';
+      'Microsoft akzeptiert von E-Mail-Apps keine Passwörter mehr, nur noch eine eigene Anmeldung, die FlutterClaw nicht hat. Dieses Konto kann nicht hinzugefügt werden. Du kannst seine E-Mails an ein Konto anderswo weiterleiten lassen.';
 
   @override
   String emailClosed(String service) {
-    return '$service gives your email only to its own apps, so this account can’t be added.';
+    return '$service gibt deine E-Mails nur an seine eigenen Apps, deshalb kann dieses Konto nicht hinzugefügt werden.';
   }
 
   @override
-  String get emailName => 'Your name';
+  String get emailName => 'Dein Name';
 
   @override
   String get emailNameHint => 'Optional';
 
   @override
-  String get emailNameText => 'Others see it as the sender.';
+  String get emailNameText => 'Andere sehen ihn als Absender.';
 
   @override
-  String get emailByHand => 'Enter the servers yourself';
+  String get emailByHand => 'Server selbst eingeben';
 
   @override
   String get emailByHandText =>
-      'FlutterClaw knows the servers of the big services and looks for the others.';
+      'FlutterClaw kennt die Server der großen Dienste und sucht die anderen.';
 
   @override
   String get emailServersText =>
-      'Your mail service or your company tells you these. Add another port behind the address, such as :143 or :587. The connection is always encrypted.';
+      'Dein E-Mail-Dienst oder deine Firma nennt sie dir. Einen anderen Port fügst du hinter der Adresse an, etwa :143 oder :587. Die Verbindung ist immer verschlüsselt.';
 
   @override
-  String get emailIncoming => 'Incoming mail (IMAP)';
+  String get emailIncoming => 'Posteingang (IMAP)';
 
   @override
-  String get emailOutgoing => 'Outgoing mail (SMTP)';
+  String get emailOutgoing => 'Postausgang (SMTP)';
 
   @override
-  String get emailServerWrong => 'This is not the address of a server.';
+  String get emailServerWrong => 'Das ist nicht die Adresse eines Servers.';
 
   @override
-  String get emailUser => 'User name';
+  String get emailUser => 'Benutzername';
 
   @override
-  String get emailUserHint => 'Same as the address';
+  String get emailUserHint => 'Wie die Adresse';
 
   @override
-  String get emailConnect => 'Connect';
+  String get emailConnect => 'Verbinden';
 
   @override
-  String get emailCheck => 'Check the connection';
+  String get emailCheck => 'Verbindung prüfen';
 
   @override
-  String get emailWorks => 'Reading and sending work';
+  String get emailWorks => 'Lesen und Senden funktionieren';
 
   @override
-  String get emailNewPassword => 'Enter a new password';
+  String get emailNewPassword => 'Neues Passwort eingeben';
 
   @override
-  String get emailPasswordStored => 'Password saved';
+  String get emailPasswordStored => 'Passwort gespeichert';
 
   @override
-  String get emailGone => 'This account is not here any more';
+  String get emailGone => 'Dieses Konto gibt es hier nicht mehr';
 
   @override
-  String get emailRemove => 'Remove account';
+  String get emailRemove => 'Konto entfernen';
 
   @override
   String emailRemoveTitle(String address) {
-    return 'Remove $address?';
+    return '$address entfernen?';
   }
 
   @override
   String get emailRemoveText =>
-      'Its password is deleted from this phone, and your agents can’t use it any more. Your email stays where it is.';
+      'Sein Passwort wird von diesem Telefon gelöscht, und deine Agenten können es nicht mehr verwenden. Deine E-Mails bleiben, wo sie sind.';
 
   @override
   String emailFaultUnreachable(String server) {
-    return '$server can’t be reached. Check the connection of this phone, or whether the server is right.';
+    return '$server ist nicht erreichbar. Prüfe die Verbindung dieses Telefons oder ob der Server stimmt.';
   }
 
   @override
   String emailFaultNoAnswer(String server) {
-    return '$server does not answer. Try again in a moment.';
+    return '$server antwortet nicht. Versuch es gleich noch einmal.';
   }
 
   @override
   String emailFaultCertificate(String server) {
-    return '$server can’t prove who it is. FlutterClaw has not sent your password. Check the address of the server.';
+    return '$server kann nicht nachweisen, wer er ist. FlutterClaw hat dein Passwort nicht gesendet. Prüfe die Adresse des Servers.';
   }
 
   @override
   String emailFaultPlain(String server) {
-    return '$server offers no encryption. FlutterClaw has not sent your password. Try another port: 993 for incoming and 465 for outgoing mail.';
+    return '$server bietet keine Verschlüsselung. FlutterClaw hat dein Passwort nicht gesendet. Versuch einen anderen Port: 993 für den Posteingang und 465 für den Postausgang.';
   }
 
   @override
   String emailFaultPassword(String server) {
-    return '$server does not accept the address or the password. Check both.';
+    return '$server akzeptiert die Adresse oder das Passwort nicht. Prüfe beides.';
   }
 
   @override
   String get emailFaultAppPassword =>
-      'The service wants a password for apps instead of your usual one. Make one in the settings of your account there, under security.';
+      'Der Dienst verlangt ein App-Passwort statt deines üblichen. Erstelle eines in den Einstellungen deines Kontos dort, unter Sicherheit.';
 
   @override
   String get emailFaultAccess =>
-      'The service does not let apps in yet. Turn on IMAP in its settings, then try again.';
+      'Der Dienst lässt Apps noch nicht herein. Aktiviere IMAP in seinen Einstellungen und versuch es erneut.';
 
   @override
   String get emailFaultLater =>
-      'The service has had too many tries. Wait a few minutes, then try again.';
+      'Der Dienst hatte zu viele Versuche. Warte ein paar Minuten und versuch es erneut.';
 
   @override
   String get emailFaultServers =>
-      'FlutterClaw did not find the servers of this address. Enter them yourself. Your mail service tells you which they are.';
+      'FlutterClaw hat die Server zu dieser Adresse nicht gefunden. Gib sie selbst ein. Dein E-Mail-Dienst nennt sie dir.';
 
   @override
   String emailFaultRefused(String server) {
-    return '$server did not take it.';
+    return '$server hat es nicht angenommen.';
   }
 
   @override
   String emailFaultStrange(String server) {
-    return '$server answered something that is not email. Check the address and the port of the server.';
+    return '$server hat etwas geantwortet, das keine E-Mail ist. Prüfe Adresse und Port des Servers.';
   }
 
   @override
-  String get emailFaultSending => 'Reading works, but sending does not.';
+  String get emailFaultSending => 'Lesen funktioniert, Senden aber nicht.';
 
   @override
   String emailSays(String text) {
-    return 'It says: $text';
+    return 'Er meldet: $text';
   }
 
   @override
@@ -8450,14 +8451,14 @@ class WordsDe extends Words {
 
   @override
   String noticeServiceAddress(String address) {
-    return 'In your network: $address';
+    return 'In deinem Netzwerk: $address';
   }
 
   @override
-  String get noticePillHide => 'Hide for this task';
+  String get noticePillHide => 'Für diese Aufgabe ausblenden';
 
   @override
-  String get noticePillMove => 'Move to the other side';
+  String get noticePillMove => 'Auf die andere Seite verschieben';
 
   @override
   String get noticeServicePaused => 'Deine Agenten sind pausiert';
@@ -8541,7 +8542,7 @@ class WordsDe extends Words {
 
   @override
   String get noticeUnreachableApple =>
-      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+      'iOS lässt FlutterClaw gerade nicht im Hintergrund arbeiten. Öffne die App einmal, und deine Agenten antworten wieder.';
 
   @override
   String get phoneReady => 'Bereit';
@@ -8666,7 +8667,7 @@ class WordsDe extends Words {
 
   @override
   String get phoneReachNoteIos =>
-      'In einem WLAN ist die Verbindung nicht verschlüsselt. Nutze es nur, wo du allen vertraust, oder verwende ein VPN wie Tailscale. iOS schließt die Verbindung, wenn du die App verlässt.';
+      'In einem WLAN ist die Verbindung nicht verschlüsselt. Nutze es nur, wo du allen vertraust, oder verwende ein VPN wie Tailscale. Verbindungen laufen hinter anderen Apps weiter, während deine Agenten immer antworten.';
 
   @override
   String get phoneAddress => 'Adresse dieses Telefons';
@@ -9281,13 +9282,13 @@ class WordsDe extends Words {
       'Dieses Telefon kann es nicht ausführen. Deine Agenten arbeiten auch ohne es mit Dateien, dem Web und allem anderen.';
 
   @override
-  String get phoneSound => 'What agents play';
+  String get phoneSound => 'Was Agenten abspielen';
 
   @override
-  String get phoneSoundBack => 'Back 15 seconds';
+  String get phoneSoundBack => '15 Sekunden zurück';
 
   @override
-  String get phoneSoundForward => 'Forward 30 seconds';
+  String get phoneSoundForward => '30 Sekunden vor';
 
   @override
   String get pickModel => 'Modell';
@@ -9302,12 +9303,12 @@ class WordsDe extends Words {
 
   @override
   String pickModelTyped(String model, String company) {
-    return 'Use $model with $company';
+    return '$model bei $company verwenden';
   }
 
   @override
   String pickModelTypedMore(String company) {
-    return '$company does not list it. With a mistake in the name, it can’t answer.';
+    return '$company führt es nicht auf. Mit einem Fehler im Namen kann es nicht antworten.';
   }
 
   @override
@@ -9328,27 +9329,27 @@ class WordsDe extends Words {
   String get pickModelNoImages => 'Kann keine Bilder sehen';
 
   @override
-  String get pickStandInAuto => 'Automatic';
+  String get pickStandInAuto => 'Automatisch';
 
   @override
   String get pickStandInAutoMore =>
-      'Your other accounts take over, the most similar model first';
+      'Deine anderen Konten springen ein, das ähnlichste Modell zuerst';
 
   @override
-  String get pickStandInNever => 'Never';
+  String get pickStandInNever => 'Nie';
 
   @override
-  String get pickStandInNeverMore => 'The agent stops and tells you';
+  String get pickStandInNeverMore => 'Der Agent hört auf und sagt dir Bescheid';
 
   @override
-  String get pickStandInList => 'Models you choose';
+  String get pickStandInList => 'Modelle, die du wählst';
 
   @override
-  String get pickStandInListHint => 'Tap to add the first one';
+  String get pickStandInListHint => 'Tippe, um das erste hinzuzufügen';
 
   @override
   String get pickStandInListMore =>
-      'They are tried in this order. They may cost more or less than the first one.';
+      'Sie werden in dieser Reihenfolge versucht. Sie können mehr oder weniger kosten als das erste.';
 
   @override
   String get pickEffort => 'Nachdenken';
@@ -9477,27 +9478,26 @@ class WordsDe extends Words {
   String get routinesRunning => 'Läuft gerade';
 
   @override
-  String get routinesReminders => 'Reminders';
+  String get routinesReminders => 'Erinnerungen';
 
   @override
   String get routinesRemindersWhy =>
-      'The phone shows these by itself, without an agent or a network. To get one, ask an agent, such as “Remind me at 9 to call Ana”.';
+      'Das Telefon zeigt sie von selbst, ohne Agenten und ohne Netzwerk. Um eine zu bekommen, bitte einen Agenten, etwa „Erinnere mich um 9, Ana anzurufen“.';
 
   @override
-  String get routinesRemindersLate => 'They may come late';
+  String get routinesRemindersLate => 'Sie kommen vielleicht zu spät';
 
   @override
   String get routinesRemindersLateText =>
-      'Allow “Alarms & reminders” for FlutterClaw, and they come to the minute';
+      'Erlaube „Wecker und Erinnerungen“ für FlutterClaw, und sie kommen auf die Minute';
 
   @override
   String routinesReminderDelete(String title) {
-    return 'Delete “$title”?';
+    return '„$title“ löschen?';
   }
 
   @override
-  String get routinesReminderDeleteText =>
-      'This reminder will not come any more.';
+  String get routinesReminderDeleteText => 'Diese Erinnerung kommt nicht mehr.';
 
   @override
   String routinesFacts(String first, String second) {
@@ -10106,7 +10106,7 @@ class WordsDe extends Words {
 
   @override
   String get routinesLateIos =>
-      'iOS entscheidet, wann eine Routine läuft, während FlutterClaw geschlossen ist. Das kann Stunden später sein, oder sie läuft gar nicht.';
+      'Eine Routine ist pünktlich, solange FlutterClaw geöffnet ist oder immer antwortet. Wenn iOS die App geschlossen hat, kann sie Stunden später starten oder gar nicht.';
 
   @override
   String get routinesLateAndroid =>
@@ -10287,7 +10287,7 @@ class WordsDe extends Words {
 
   @override
   String get routinesMayMail =>
-      'It reads and sorts your email without asking you, and can send some. Once it has read email from others, it sends nothing in that run.';
+      'Sie liest und sortiert deine E-Mails, ohne dich zu fragen, und kann welche senden. Sobald sie E-Mails von anderen gelesen hat, sendet sie in dieser Ausführung nichts mehr.';
 
   @override
   String get routinesMayMessages =>
@@ -10334,7 +10334,7 @@ class WordsDe extends Words {
 
   @override
   String get routinesMayNoMail =>
-      'No email account is connected yet. Connect one on the page “Server”.';
+      'Noch ist kein E-Mail-Konto verbunden. Verbinde eines auf der Seite „Server“.';
 
   @override
   String get routinesMayNoMessenger =>
@@ -10513,7 +10513,7 @@ class WordsDe extends Words {
   String get routinesKindFile => 'Eine Datei ändert sich';
 
   @override
-  String get routinesKindMail => 'An email comes';
+  String get routinesKindMail => 'Eine E-Mail kommt';
 
   @override
   String get routinesKindMessage => 'Eine Nachricht kommt';
@@ -10525,10 +10525,10 @@ class WordsDe extends Words {
   String get routinesKindLeave => 'Du verlässt einen Ort';
 
   @override
-  String get routinesKindBoth => 'You arrive or leave';
+  String get routinesKindBoth => 'Du kommst an oder gehst weg';
 
   @override
-  String get routinesKindAfter => 'Another routine is done';
+  String get routinesKindAfter => 'Eine andere Routine ist fertig';
 
   @override
   String get routinesKindWebhook => 'Ein Programm ruft auf';
@@ -10541,28 +10541,27 @@ class WordsDe extends Words {
       'Gib die Adresse einer Seite ein, etwa example.com/news.';
 
   @override
-  String get routinesHomeSwitch => 'May open this address';
+  String get routinesHomeSwitch => 'Darf diese Adresse öffnen';
 
   @override
   String get routinesHomeWhy =>
-      'It is in your own network. This routine then opens it again and again, and no other address there.';
+      'Sie liegt in deinem eigenen Netzwerk. Diese Routine öffnet sie dann immer wieder, und keine andere Adresse dort.';
 
   @override
   String get routinesHomeMissing =>
-      'This address is in your own network. Turn this on, or type another address.';
+      'Diese Adresse liegt in deinem eigenen Netzwerk. Schalte dies ein oder gib eine andere Adresse ein.';
 
   @override
-  String get routinesAfterWhich => 'Runs after';
+  String get routinesAfterWhich => 'Läuft nach';
 
   @override
-  String get routinesAfterChoose => 'Choose one';
+  String get routinesAfterChoose => 'Wähle eine';
 
   @override
-  String get routinesAfterMissing =>
-      'Choose the routine that runs before this one.';
+  String get routinesAfterMissing => 'Wähle die Routine, die vor dieser läuft.';
 
   @override
-  String get routinesAfterNone => 'This agent has no other routine yet.';
+  String get routinesAfterNone => 'Dieser Agent hat noch keine andere Routine.';
 
   @override
   String get routinesFile => 'Datei';
@@ -10573,16 +10572,16 @@ class WordsDe extends Words {
 
   @override
   String get routinesMailMissing =>
-      'The routine needs an account it can look at.';
+      'Die Routine braucht ein Konto, das sie ansehen kann.';
 
   @override
-  String get routinesMailFrom => 'From';
+  String get routinesMailFrom => 'Von';
 
   @override
-  String get routinesMailFromHint => 'Anyone';
+  String get routinesMailFromHint => 'Beliebig';
 
   @override
-  String get routinesMailSubject => 'In the subject';
+  String get routinesMailSubject => 'Im Betreff';
 
   @override
   String get routinesOnlyWith => 'Nur mit';
@@ -10656,11 +10655,11 @@ class WordsDe extends Words {
 
   @override
   String get routinesCostSmallPlace =>
-      'Within 50 m, the phone often notices it late.';
+      'Innerhalb von 50 m bemerkt das Telefon es oft spät.';
 
   @override
   String get routinesCostAfter =>
-      'It runs when the other one ends well, and gets its answer. Up to 5 routines can follow one another.';
+      'Sie läuft, wenn die andere gut endet, und bekommt deren Antwort. Bis zu 5 Routinen können aufeinander folgen.';
 
   @override
   String get routinesCostCharger =>
@@ -10681,21 +10680,21 @@ class WordsDe extends Words {
   }
 
   @override
-  String get routinesOnMail => 'When an email comes';
+  String get routinesOnMail => 'Wenn eine E-Mail kommt';
 
   @override
   String routinesOnMailWith(String text) {
-    return 'When an email about “$text” comes';
+    return 'Wenn eine E-Mail zu „$text“ kommt';
   }
 
   @override
   String routinesOnMailFrom(String name) {
-    return 'When $name sends an email';
+    return 'Wenn $name eine E-Mail sendet';
   }
 
   @override
   String routinesOnMailFromWith(String name, String text) {
-    return 'When $name sends an email about “$text”';
+    return 'Wenn $name eine E-Mail zu „$text“ sendet';
   }
 
   @override
@@ -10734,20 +10733,20 @@ class WordsDe extends Words {
 
   @override
   String routinesOnBoth(String place) {
-    return 'When you arrive or leave: $place';
+    return 'Wenn du ankommst oder weggehst: $place';
   }
 
   @override
   String get routinesOnBothSomewhere =>
-      'When you arrive at a place or leave it';
+      'Wenn du an einem Ort ankommst oder ihn verlässt';
 
   @override
   String routinesOnAfter(String routine) {
-    return 'After “$routine”';
+    return 'Nach „$routine“';
   }
 
   @override
-  String get routinesOnAfterAnother => 'After another routine';
+  String get routinesOnAfterAnother => 'Nach einer anderen Routine';
 
   @override
   String get routinesOnCharger => 'Wenn das Telefon zu laden beginnt';
@@ -10935,7 +10934,7 @@ class WordsDe extends Words {
 
   @override
   String get searchWordsEmail =>
-      'mail, Gmail, iCloud, Yahoo, GMX, Outlook, IMAP, SMTP, inbox, account, password';
+      'E-Mail, Mail, Gmail, iCloud, Yahoo, GMX, Outlook, IMAP, SMTP, Posteingang, Konto, Passwort';
 
   @override
   String get searchWordsServices =>
@@ -10955,7 +10954,7 @@ class WordsDe extends Words {
 
   @override
   String get searchWordsApps =>
-      'Bedienungshilfen, Bildschirm, tippen, schreiben, bedienen, Steuerung, Automatisierung, Google Play, aufwecken, WhatsApp';
+      'Bedienungshilfen, Bildschirm, tippen, schreiben, bedienen, Steuerung, Automatisierung, aufwecken, WhatsApp';
 
   @override
   String get searchWordsLendingHistory =>
@@ -11013,7 +11012,7 @@ class WordsDe extends Words {
 
   @override
   String get serverStartWhy =>
-      'Du oder Android habt ihn angehalten. Bis du ihn startest, antworten deine Agenten nur, während die App geöffnet ist.';
+      'Du oder das Telefon habt ihn angehalten. Bis du ihn startest, antworten deine Agenten nur, während die App geöffnet ist.';
 
   @override
   String get serverSwitch => 'Immer antworten';
@@ -11024,7 +11023,7 @@ class WordsDe extends Words {
 
   @override
   String get serverSwitchOnApple =>
-      'Your agents also work while you use other apps or the phone is locked.';
+      'Deine Agenten arbeiten auch, während du andere Apps nutzt oder das Telefon gesperrt ist.';
 
   @override
   String get serverSwitchOff =>
@@ -11039,7 +11038,7 @@ class WordsDe extends Words {
 
   @override
   String get serverChargingWhyApple =>
-      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
+      'Ohne Ladegerät antworten Agenten nur, während die App geöffnet ist. Wenn du es anschließt, öffne die App einmal.';
 
   @override
   String serverSince(String time) {
@@ -11071,14 +11070,14 @@ class WordsDe extends Words {
 
   @override
   String get serverApple =>
-      'Das iPhone lässt keine App lange im Hintergrund arbeiten. Die Agenten hier antworten, während die App geöffnet ist. Nachrichten, die in der Zwischenzeit ankommen, werden beantwortet, wenn du sie öffnest.';
+      'iOS kann die App beenden, wenn andere den Speicher brauchen. Ein Neustart beendet sie auch, ebenso das Wegwischen. Öffne sie einmal, und deine Agenten antworten wieder.';
 
   @override
   String get serverMode => 'Servermodus';
 
   @override
   String get serverModeWhy =>
-      'Hält die App am Ladegerät geöffnet, damit deine Agenten immer antworten.';
+      'Hält die App am Ladegerät geöffnet, damit iOS sie in Ruhe lässt.';
 
   @override
   String get serverModeOn => 'Deine Agenten antworten';
@@ -11159,7 +11158,7 @@ class WordsDe extends Words {
 
   @override
   String get serverSetupStayWhy =>
-      'Wenn du eine andere App öffnest oder das Telefon sperrst, warten deine Agenten. Eine Antwort, die gerade geschrieben wird, hat etwa eine halbe Minute, um fertig zu werden.';
+      'iOS kann eine App beenden, die nicht auf dem Bildschirm ist, zum Beispiel wenn eine andere den Speicher braucht.';
 
   @override
   String get serverSetupPin => 'Fixiere die App';
@@ -11427,7 +11426,7 @@ class WordsDe extends Words {
 
   @override
   String get serverRunNot =>
-      'Sollte laufen, tut es aber nicht. Du oder Android habt ihn angehalten. Tippe hier, um ihn zu starten.';
+      'Sollte laufen, tut es aber nicht. Du oder das Telefon habt ihn angehalten. Tippe hier, um ihn zu starten.';
 
   @override
   String serverAccountFine(String names) {
@@ -11517,12 +11516,12 @@ class WordsDe extends Words {
 
   @override
   String serverPulseLate(String time) {
-    return 'Android weckt die App nicht so, wie es sollte. Seit $time ist das nicht passiert.';
+    return 'Android weckt die App zu selten. Zuletzt: $time';
   }
 
   @override
   String serverPulseNever(String time) {
-    return 'Android hat die App seit $time nicht geweckt.';
+    return 'Android hat die App seit $time kein einziges Mal geweckt.';
   }
 
   @override
@@ -11611,11 +11610,11 @@ class WordsDe extends Words {
       'Sein Schlüssel wird von diesem Telefon gelöscht, und deine Agenten verlieren seine Werkzeuge.';
 
   @override
-  String get servicesAddress => 'Adresse';
+  String get servicesAddress => 'Adresse oder Befehl';
 
   @override
   String get servicesAddressHelp =>
-      'Die Adresse seines MCP-Servers. Du findest sie in der Hilfe des Dienstes.';
+      'Die Adresse seines MCP-Servers, der Befehl, der ihn startet, oder das JSON von seiner Seite. Du findest sie in der Hilfe des Dienstes.';
 
   @override
   String get servicesPlain =>
@@ -11738,172 +11737,173 @@ class WordsDe extends Words {
 
   @override
   String get servicesUnreadable =>
-      'This can’t be read. Copy the whole part again, with all its braces.';
+      'Das kann nicht gelesen werden. Kopiere den ganzen Teil noch einmal, mit allen geschweiften Klammern.';
 
   @override
-  String get servicesNoServer => 'There is no service in this text.';
+  String get servicesNoServer => 'In diesem Text ist kein Dienst.';
 
   @override
   String get servicesOneCommand =>
-      'Only one command can be started, without signs such as | and &&.';
+      'Es kann nur ein Befehl gestartet werden, ohne Zeichen wie | und &&.';
 
   @override
   String get servicesContainer =>
-      'This needs Docker, which a phone can’t run. Look in the help of the service for a command with npx or uvx.';
+      'Dafür ist Docker nötig, das ein Telefon nicht ausführen kann. Suche in der Hilfe des Dienstes nach einem Befehl mit npx oder uvx.';
 
   @override
-  String get servicesHeaders => 'Headers';
+  String get servicesHeaders => 'Header';
 
   @override
   String get servicesHeadersText =>
-      'What the service asks for besides a key. It stays in this phone’s secure storage, and only this service gets it.';
+      'Was der Dienst neben einem Schlüssel verlangt. Es bleibt im sicheren Speicher dieses Telefons, und nur dieser Dienst bekommt es.';
 
   @override
-  String get servicesHeaderAdd => 'Add a header';
+  String get servicesHeaderAdd => 'Header hinzufügen';
 
   @override
-  String get servicesVariableAdd => 'Add a key or setting';
+  String get servicesVariableAdd => 'Schlüssel oder Einstellung hinzufügen';
 
   @override
   String get servicesValueName =>
-      'Its name, exactly as the help of the service writes it.';
+      'Sein Name, genau so, wie die Hilfe des Dienstes ihn schreibt.';
 
   @override
   String get servicesValueBadName =>
-      'This name can’t be used. Check how the help of the service writes it.';
+      'Dieser Name kann nicht verwendet werden. Prüfe, wie die Hilfe des Dienstes ihn schreibt.';
 
   @override
   String servicesValueRemove(String name) {
-    return 'Remove $name';
+    return '$name entfernen';
   }
 
   @override
-  String get servicesEdit => 'Change service';
+  String get servicesEdit => 'Dienst ändern';
 
   @override
   String get servicesOther =>
-      'This is another service. The keys of the old one are deleted, and your agents ask again before they use the new tools.';
+      'Das ist ein anderer Dienst. Die Schlüssel des alten werden gelöscht, und deine Agenten fragen erneut, bevor sie die neuen Werkzeuge verwenden.';
 
   @override
   String get servicesOnlyOne =>
-      'There are several services in this text. Paste only one here.';
+      'In diesem Text sind mehrere Dienste. Füge hier nur einen ein.';
 
   @override
-  String get servicesInclude => 'Connect this service';
+  String get servicesInclude => 'Diesen Dienst verbinden';
 
   @override
   String servicesAllConnect(int count) {
-    return 'Connect $count';
+    return '$count verbinden';
   }
 
   @override
-  String get servicesRun => 'What will run';
+  String get servicesRun => 'Was ausgeführt wird';
 
   @override
-  String get servicesRunHere => 'A program on this phone';
+  String get servicesRunHere => 'Ein Programm auf diesem Telefon';
 
   @override
   String servicesRunFrom(String registry) {
-    return 'It is downloaded from $registry';
+    return 'Es wird von $registry heruntergeladen';
   }
 
   @override
   String servicesRunFromText(String package) {
-    return '$package. Anybody can publish there, so go on only if you trust it.';
+    return '$package. Dort kann jeder veröffentlichen, mach also nur weiter, wenn du ihm vertraust.';
   }
 
   @override
   String servicesRunNeeds(String programs) {
-    return 'It needs $programs';
+    return 'Es braucht $programs';
   }
 
   @override
-  String get servicesRunNeedsText => 'Installed in Linux if missing.';
+  String get servicesRunNeedsText =>
+      'Werden in Linux installiert, falls sie fehlen.';
 
   @override
-  String get servicesRunCan => 'It can use the internet';
+  String get servicesRunCan => 'Es kann das Internet nutzen';
 
   @override
   String get servicesRunCannot =>
-      'It can’t see your apps, the files of your agents or other services.';
+      'Es kann weder deine Apps noch die Dateien deiner Agenten oder andere Dienste sehen.';
 
   @override
   String servicesRunFiles(String agent) {
-    return 'It can use the internet and the files of $agent';
+    return 'Es kann das Internet und die Dateien von $agent nutzen';
   }
 
   @override
-  String get servicesAllow => 'Allow and start';
+  String get servicesAllow => 'Erlauben und starten';
 
   @override
-  String get servicesVariables => 'Keys and settings';
+  String get servicesVariables => 'Schlüssel und Einstellungen';
 
   @override
   String get servicesVariablesText =>
-      'What the program asks for. It stays in this phone’s secure storage, and only this program gets it.';
+      'Was das Programm verlangt. Es bleibt im sicheren Speicher dieses Telefons, und nur dieses Programm bekommt es.';
 
   @override
-  String get servicesVariableMissing => 'No value yet';
+  String get servicesVariableMissing => 'Noch kein Wert';
 
   @override
-  String get servicesNeedsConsent => 'Waits for you';
+  String get servicesNeedsConsent => 'Wartet auf dich';
 
   @override
-  String get servicesNeedsLinux => 'Needs Linux';
+  String get servicesNeedsLinux => 'Braucht Linux';
 
   @override
-  String get servicesInstalling => 'Installing what it needs…';
+  String get servicesInstalling => 'Installiert, was er braucht…';
 
   @override
   String get servicesStarting =>
-      'Starting. The first time can take some minutes.';
+      'Startet. Beim ersten Mal kann das einige Minuten dauern.';
 
   @override
-  String get servicesConsent => 'May this program run?';
+  String get servicesConsent => 'Darf dieses Programm laufen?';
 
   @override
   String get servicesConsentText =>
-      'It was brought over from elsewhere, or its command has changed. Nothing runs until you allow it.';
+      'Es wurde von anderswo übernommen, oder sein Befehl hat sich geändert. Nichts läuft, bis du es erlaubst.';
 
   @override
-  String get servicesLinux => 'It needs Linux';
+  String get servicesLinux => 'Es braucht Linux';
 
   @override
   String get servicesLinuxText =>
-      'The program runs in a small Linux system inside this app. Install it once for all services and agents.';
+      'Das Programm läuft in einem kleinen Linux-System in dieser App. Installiere es einmal für alle Dienste und Agenten.';
 
   @override
   String get servicesLinuxBroken =>
-      'Linux can’t start. Installing it again repairs it.';
+      'Linux kann nicht starten. Eine erneute Installation repariert es.';
 
   @override
   String get servicesLinuxCannot =>
-      'This phone can’t run Linux, so it can’t run this service. Services with a web address work.';
+      'Dieses Telefon kann kein Linux ausführen, also auch diesen Dienst nicht. Dienste mit Webadresse funktionieren.';
 
   @override
-  String get servicesProgramFailed => 'The program doesn’t work';
+  String get servicesProgramFailed => 'Das Programm funktioniert nicht';
 
   @override
-  String get servicesFiles => 'Files it can use';
+  String get servicesFiles => 'Dateien, die es nutzen kann';
 
   @override
-  String get servicesFilesNone => 'Only its own';
+  String get servicesFilesNone => 'Nur eigene';
 
   @override
   String servicesFilesOf(String agent) {
-    return 'Those of $agent too';
+    return 'Auch die von $agent';
   }
 
   @override
   String servicesFilesText(String folder) {
-    return 'It can read, change and delete the files of this agent. It finds them in $folder.';
+    return 'Es kann die Dateien dieses Agenten lesen, ändern und löschen. Es findet sie in $folder.';
   }
 
   @override
-  String get servicesOutput => 'What the program wrote';
+  String get servicesOutput => 'Was das Programm geschrieben hat';
 
   @override
-  String get servicesOutputEmpty => 'It has not written anything yet.';
+  String get servicesOutputEmpty => 'Es hat noch nichts geschrieben.';
 
   @override
   String get servicesSearch => 'Websuche';
@@ -12172,7 +12172,7 @@ class WordsDe extends Words {
 
   @override
   String get settingsBrokenText =>
-      'Öffne „Dieses Telefon“, um zu sehen, was passiert ist.';
+      'Öffne „Server“, um zu sehen, was passiert ist.';
 
   @override
   String settingsSignedOutTitle(String machine) {
@@ -12255,10 +12255,10 @@ class WordsDe extends Words {
   String get settingsNotifyRoutinesText => 'Das Ergebnis einer Routine';
 
   @override
-  String get settingsNotifyReminders => 'Reminders';
+  String get settingsNotifyReminders => 'Erinnerungen';
 
   @override
-  String get settingsNotifyRemindersText => 'What you wanted to be reminded of';
+  String get settingsNotifyRemindersText => 'Woran du erinnert werden wolltest';
 
   @override
   String get settingsNotifyProblems => 'Probleme';
@@ -12275,21 +12275,21 @@ class WordsDe extends Words {
       'Wie weit ihre Arbeit ist und dass sie erreichbar sind';
 
   @override
-  String get settingsNotifyElsewhere => 'While you use other apps';
+  String get settingsNotifyElsewhere => 'Während du andere Apps nutzt';
 
   @override
-  String get settingsNotifyAbove => 'Show work above other apps';
+  String get settingsNotifyAbove => 'Arbeit über anderen Apps zeigen';
 
   @override
   String get settingsNotifyAboveNote =>
-      'When an agent works for more than a few seconds, a small bubble at the edge of the screen says what it does. Tap it to open the chat, or swipe it away.';
+      'Wenn ein Agent länger als ein paar Sekunden arbeitet, zeigt eine kleine Blase am Bildschirmrand, was er tut. Tippe darauf, um den Chat zu öffnen, oder wische sie weg.';
 
   @override
-  String get settingsNotifyAboveAllow => 'Allow it in Android';
+  String get settingsNotifyAboveAllow => 'In Android erlauben';
 
   @override
   String get settingsNotifyAboveAllowText =>
-      'Turn on “Display over other apps” for FlutterClaw.';
+      'Aktiviere „Über anderen Apps einblenden“ für FlutterClaw.';
 
   @override
   String get settingsNotifyContent => 'Was angezeigt wird';
@@ -12339,11 +12339,11 @@ class WordsDe extends Words {
   String get settingsVoiceLanguage => 'Sprache, die du sprichst';
 
   @override
-  String get settingsVoiceSendDictated => 'Send what I dictate';
+  String get settingsVoiceSendDictated => 'Senden, was ich diktiere';
 
   @override
   String get settingsVoiceSendDictatedNote =>
-      'After three seconds of silence. Otherwise it waits in the message field, where you can correct it.';
+      'Nach drei Sekunden Stille. Sonst wartet der Text im Nachrichtenfeld, wo du ihn korrigieren kannst.';
 
   @override
   String get settingsVoiceSameAsPhone => 'Wie das Telefon';
@@ -12355,10 +12355,10 @@ class WordsDe extends Words {
   String get settingsCallsBy => 'Konto für Anrufe';
 
   @override
-  String get settingsCallsModel => 'Model for calls';
+  String get settingsCallsModel => 'Modell für Anrufe';
 
   @override
-  String get settingsCallsModelAutoText => 'The best one the account has';
+  String get settingsCallsModelAutoText => 'Das beste, das das Konto hat';
 
   @override
   String get settingsCallsVoice => 'Stimme in Anrufen';
@@ -12490,25 +12490,25 @@ class WordsDe extends Words {
       'Andere können deine Chats nicht in der Liste der offenen Apps lesen.';
 
   @override
-  String get settingsPrivacyPictures => 'Load pictures from the web';
+  String get settingsPrivacyPictures => 'Bilder aus dem Web laden';
 
   @override
-  String get settingsPrivacyPicturesAlways => 'Always';
+  String get settingsPrivacyPicturesAlways => 'Immer';
 
   @override
-  String get settingsPrivacyPicturesAsk => 'Ask';
+  String get settingsPrivacyPicturesAsk => 'Fragen';
 
   @override
   String get settingsPrivacyPicturesAlwaysText =>
-      'You are only asked when an address could give away something private.';
+      'Du wirst nur gefragt, wenn eine Adresse etwas Privates verraten könnte.';
 
   @override
   String get settingsPrivacyPicturesAskText =>
-      'One tap loads all pictures of an answer.';
+      'Ein Tipp lädt alle Bilder einer Antwort.';
 
   @override
   String get settingsPrivacyPicturesNote =>
-      'Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.';
+      'Agenten können in ihren Antworten Bilder zeigen. Die Website, von der ein Bild stammt, erfährt, dass es geladen wurde.';
 
   @override
   String get settingsLockFace => 'Face ID verlangen';
@@ -12908,7 +12908,7 @@ class WordsDe extends Words {
 
   @override
   String get settingsHelpNoticeApple =>
-      'Mitteilungen müssen für die App erlaubt sein. Das iPhone lässt Apps im Hintergrund nicht verbunden bleiben, deshalb antworten Agenten auf diesem Telefon, während die App geöffnet ist. Am Ladegerät hält der Servermodus sie wach.';
+      'Mitteilungen müssen für die App erlaubt sein. Agenten auf diesem Telefon arbeiten auch, während du andere Apps nutzt oder das Telefon gesperrt ist. Nach einem Neustart oder wenn iOS oder du die App beendet haben, öffne sie einmal.';
 
   @override
   String get settingsHelpNoticeDo => 'Mitteilungen prüfen';
@@ -13224,11 +13224,11 @@ class WordsDe extends Words {
   String get settingsSetReachAlwaysMore => 'Verbraucht mehr Akku';
 
   @override
-  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+  String get settingsSetCheaper => 'Günstigeres Modell bei fast leerem Akku';
 
   @override
   String get settingsSetCheaperText =>
-      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
+      'Bei 10 % und weniger, ohne Ladegerät, beantwortet ein günstigeres Modell Nachrichten und Routinen, während niemand in der App wartet. Es muss dasselbe können.';
 
   @override
   String get settingsSetReliability => 'Wie gut Agenten erreichbar sind';
@@ -13295,7 +13295,7 @@ class WordsDe extends Words {
 
   @override
   String talkOngoing(String agent) {
-    return 'Talking with $agent';
+    return 'Gespräch mit $agent';
   }
 
   @override
@@ -13474,11 +13474,11 @@ class WordsDe extends Words {
   String get toolsetAgentsMore => 'Agenten erstellen, ändern und löschen';
 
   @override
-  String get toolsetServices => 'Services';
+  String get toolsetServices => 'Dienste';
 
   @override
   String get toolsetServicesMore =>
-      'Connect services that bring more tools, and remove them';
+      'Dienste verbinden, die weitere Werkzeuge mitbringen, und sie entfernen';
 
   @override
   String get toolsetMessaging => 'Nachrichten';
@@ -13488,10 +13488,10 @@ class WordsDe extends Words {
       'Dir und anderen in deinen Messengern schreiben';
 
   @override
-  String get toolsetEmail => 'Email';
+  String get toolsetEmail => 'E-Mail';
 
   @override
-  String get toolsetEmailMore => 'Read, sort and send your email';
+  String get toolsetEmailMore => 'Deine E-Mails lesen, sortieren und senden';
 
   @override
   String get toolsetMedia => 'Bilder';
@@ -13845,7 +13845,7 @@ class WordsDe extends Words {
 
   @override
   String get welcomeServerAboutApple =>
-      'Dein Agent lebt hier und antwortet, während die App geöffnet ist. Der Servermodus hält sie geöffnet, auf einem Telefon, das am Ladegerät bleibt.';
+      'Dein Agent lebt hier und antwortet auch, während du andere Apps nutzt oder das Telefon gesperrt ist. Wenn iOS die App beendet, öffne sie einmal. Lass das Telefon online und wenn möglich am Ladegerät.';
 
   @override
   String get welcomeServerNotices => 'Mitteilungen';
@@ -14154,7 +14154,7 @@ class WordsDe extends Words {
       'schedule': 'Der Zeitplan konnte nicht gelesen werden.',
       'dayAndWeekday': 'Der Zeitplan würde jetzt andere Tage bedeuten.',
       'dormant': 'Der Agent war nicht in Benutzung, deshalb liefen sie auch vorher nicht.',
-      'missed': 'Das Datum ist vorbei.',
+      'missed': 'Die alte Version wurde angehalten, während sie lief, sie ist also vielleicht schon erledigt.',
       'task': 'Die Aufgabe war leer oder zu lang.',
       'tooMany': 'Es sind mehr, als diese Version ausführt.',
       'other': 'Prüfe sie, bevor du sie aktivierst.',
@@ -14172,7 +14172,7 @@ class WordsDe extends Words {
 
   @override
   String get welcomeNoteRoutinesHomePage =>
-      'They look at a device in your own network. Turn them on if they may open its address.';
+      'Sie sehen sich ein Gerät in deinem eigenen Netzwerk an. Aktiviere sie, wenn sie seine Adresse öffnen dürfen.';
 
   @override
   String get welcomeNoteHeartbeat => 'Der Heartbeat ist jetzt eine Routine';
@@ -14196,7 +14196,7 @@ class WordsDe extends Words {
 
   @override
   String get welcomeNotePlaceMissing =>
-      'Diese Ausgabe kann Orte nicht bemerken, deshalb läuft sie nicht. Die Ausgabe von GitHub kann das.';
+      'Dieses Telefon kann Orte nicht bemerken, deshalb läuft sie nicht.';
 
   @override
   String welcomeNoteLeftOut(String name) {
@@ -14233,30 +14233,30 @@ class WordsDe extends Words {
 
   @override
   String welcomeNoteOpen(String channel) {
-    return 'Everybody can still write to your agent on $channel';
+    return 'Auf $channel können weiterhin alle deinem Agenten schreiben';
   }
 
   @override
   String get welcomeNoteOpenAbout =>
-      'As you had chosen. People you haven’t added can now only chat and have it look things up on the web. They get nothing of your phone, your files or its memory.';
+      'So hattest du es gewählt. Personen, die du nicht hinzugefügt hast, können jetzt nur noch chatten und ihn Dinge im Web nachsehen lassen. Sie bekommen nichts von deinem Telefon, deinen Dateien oder seinem Gedächtnis.';
 
   @override
   String welcomeNoteListed(String channel) {
-    return 'On $channel, only people you add get an answer';
+    return 'Auf $channel bekommen nur Personen eine Antwort, die du hinzufügst';
   }
 
   @override
   String get welcomeNoteListedAbout =>
-      'Until now, others who wrote to you got a code or an answer. Now they notice nothing.';
+      'Bisher bekamen andere, die dir schrieben, einen Code oder eine Antwort. Jetzt bemerken sie nichts.';
 
   @override
   String welcomeNoteGroups(String channel) {
-    return 'Gruppen auf $channel sind aus';
+    return 'Gruppen auf $channel machen weiter';
   }
 
   @override
   String get welcomeNoteGroupsAbout =>
-      'Erlaube jede Gruppe einzeln, in der dein Agent antworten darf.';
+      'Dein Agent antwortet dort, wo er es vorher getan hat. In einer Gruppe redet er jetzt nur noch, sucht im Web und liest Seiten. Du kannst jede Gruppe auf der Seite des Messengers ausschalten.';
 
   @override
   String welcomeNoteChannel(String channel) {
@@ -14269,12 +14269,12 @@ class WordsDe extends Words {
 
   @override
   String welcomeNoteService(String service) {
-    return 'Der Dienst $service kann nicht mehr verwendet werden';
+    return 'Der Dienst $service wartet auf dich';
   }
 
   @override
   String get welcomeNoteServiceAbout =>
-      'Er ist ein Programm, und diese App kann es nicht ausführen. Dienste mit Webadresse funktionieren.';
+      'Er ist ein Programm. Öffne ihn, sieh nach, was ausgeführt wird, und erlaube es.';
 
   @override
   String welcomeNoteOff(String name) {
@@ -14296,19 +14296,19 @@ class WordsDe extends Words {
 
   @override
   String welcomeNoteMailPassword(String address) {
-    return '$address needs its password';
+    return '$address braucht sein Passwort';
   }
 
   @override
   String get welcomeNoteMailPasswordAbout =>
-      'The old version had none for this email account. Enter it on the page “Email”, then your agents can use it.';
+      'Die alte Version hatte für dieses E-Mail-Konto keines. Gib es auf der Seite „E-Mail“ ein, dann können deine Agenten es verwenden.';
 
   @override
-  String get welcomeNoteMail => 'Enter your email account again';
+  String get welcomeNoteMail => 'Gib dein E-Mail-Konto erneut ein';
 
   @override
   String get welcomeNoteMailAbout =>
-      'Its address or its servers were not complete. Add it on the page “Email”.';
+      'Seine Adresse oder seine Server waren nicht vollständig. Füge es auf der Seite „E-Mail“ hinzu.';
 
   @override
   String get welcomeNoteKeyAbout => 'Die alte Version hatte ihn nicht mehr.';
@@ -14326,18 +14326,19 @@ class WordsDe extends Words {
 
   @override
   String get welcomeNoteReach =>
-      'Andere Geräte erreichen deine Agenten vorerst nicht';
+      'Dein Netzwerk kann dieses Telefon weiterhin erreichen';
 
   @override
   String get welcomeNoteReachAbout =>
-      'Erlaube es auf der Seite „Server“ unter „Apps und Computer“.';
+      'Es war vorher für andere Geräte offen und ist es immer noch für alle, die einen Schlüssel haben. Du kannst das auf der Seite „Server“ unter „Apps und Computer“ ändern.';
 
   @override
-  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+  String get welcomeNoteGatewayKey =>
+      'Programme brauchen einen neuen Schlüssel für dieses Telefon';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+      'Der alte war so kurz, dass andere ihn erraten konnten. Erstelle einen neuen auf der Seite „Server“ unter „Apps und Computer“.';
 
   @override
   String get welcomeNoteSearch =>
@@ -14384,11 +14385,11 @@ class WordsDe extends Words {
       'Die alten Chats kannst du weiter lesen.';
 
   @override
-  String get welcomeNoteAppleLinux => 'Linux has to be installed again';
+  String get welcomeNoteAppleLinux => 'Linux muss erneut installiert werden';
 
   @override
   String get welcomeNoteAppleLinuxAbout =>
-      'The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.';
+      'Das alte konnte nicht übernommen werden. Installiere das neue, wenn deine Agenten Programme ausführen sollen. Die Dateien aus dem alten werden dorthin übernommen.';
 
   @override
   String get whenNow => 'jetzt';

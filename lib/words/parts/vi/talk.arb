@@ -3,6 +3,7 @@
   "talkTable": "{count, plural, =0{Có một bảng trong đoạn chat.} other{Có một bảng {count} hàng trong đoạn chat.}}",
   "talkNeedsYou": "Tôi cần bạn trả lời trên màn hình.",
   "talkWaits": "Cần bạn",
+  "talkOngoing": "Đang nói chuyện với {agent}",
   "talkFiles": "{count, plural, other{Có {count} tệp trong đoạn chat.}}",
   "talkPictures": "{count, plural, other{Gửi kèm {count} hình ảnh}}",
   "talkAddPicture": "Chụp ảnh",

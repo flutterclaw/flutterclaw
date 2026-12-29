@@ -54,6 +54,7 @@
   "chatsArchiveEmptyText": "채팅을 보관하면 삭제하지 않고 목록에서 치워 둘 수 있어요.",
   "chatsNewsTitle": "이제 내 휴대폰이 서버예요",
   "chatsNewsAlways": "앱이 닫혀 있어도 에이전트가 WhatsApp과 다른 메신저에서 답해요.",
+  "chatsNewsAlwaysApple": "다른 앱을 사용하거나 휴대폰이 잠겨 있어도 에이전트가 WhatsApp과 다른 메신저에서 답해요.",
   "chatsNewsOpen": "앱이 열려 있는 동안 에이전트가 WhatsApp과 다른 메신저에서 답해요.",
   "chatsNewsApps": "허용하면 휴대폰의 다른 앱도 사용할 수 있어요.",
   "chatsNewsServer": "“서버” 열기",

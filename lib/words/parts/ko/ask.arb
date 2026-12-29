@@ -31,6 +31,7 @@
   "askScreenPaused": "휴대폰을 사용하는 동안 일시 정지",
   "askScreenWaits": "답을 기다리는 중",
   "askScreenOpen": "FlutterClaw 열기",
+  "askScreenAnswer": "내 답",
   "askNeedsYou": "웹 페이지에서 {agent}에게 내 도움이 필요해요",
   "askOpenPage": "페이지 열기"
 }

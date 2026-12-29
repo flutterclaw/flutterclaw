@@ -54,6 +54,7 @@
   "chatsArchiveEmptyText": "Arsipkan chat untuk menyingkirkannya dari daftar tanpa menghapusnya.",
   "chatsNewsTitle": "Ponsel Anda kini sebuah server",
   "chatsNewsAlways": "Agen Anda menjawab di WhatsApp dan aplikasi perpesanan lain, juga saat aplikasi ditutup.",
+  "chatsNewsAlwaysApple": "Agen Anda menjawab di WhatsApp dan aplikasi perpesanan lain, juga saat Anda memakai aplikasi lain atau ponsel terkunci.",
   "chatsNewsOpen": "Agen Anda menjawab di WhatsApp dan aplikasi perpesanan lain selagi aplikasi terbuka.",
   "chatsNewsApps": "Agen juga bisa memakai aplikasi lain di ponsel Anda, jika Anda izinkan.",
   "chatsNewsServer": "Buka “Server”",

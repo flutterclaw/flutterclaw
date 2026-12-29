@@ -18,6 +18,9 @@
   "noticeServiceLinks": "接続中：{names}",
   "noticeServiceClients": "{count, plural, other{ほかのデバイス{count}台}}",
   "noticeServiceNoLinks": "今は何も接続されていません。",
+  "noticeServiceAddress": "ネットワーク内：{address}",
+  "noticePillHide": "このタスクの間は非表示",
+  "noticePillMove": "反対側に移動",
   "noticeServicePaused": "エージェントは一時停止中です",
   "noticeServicePausedText": "問題が発生しました。FlutterClawが自動でもう一度試します。",
   "noticeServiceWorking": "エージェントが作業中です",
@@ -37,5 +40,6 @@
   "noticeMessenger": "{name}が動作していません",
   "noticeMessengerText": "確認するまで、そこでは誰にも返信されません。FlutterClawを開いて、問題を確認してください。",
   "noticeUnreachable": "エージェントに接続できません",
-  "noticeUnreachableText": "現在、AndroidはFlutterClawの自動起動を許可していません。後でもう一度試します。アプリを一度開くと、すぐにエージェントに接続できます。"
+  "noticeUnreachableText": "現在、AndroidはFlutterClawの自動起動を許可していません。後でもう一度試します。アプリを一度開くと、すぐにエージェントに接続できます。",
+  "noticeUnreachableApple": "現在、iOSはFlutterClawのバックグラウンドでの動作を許可していません。アプリを一度開くと、エージェントが再び応答します。"
 }

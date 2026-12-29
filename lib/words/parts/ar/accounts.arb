@@ -17,6 +17,7 @@
   "accountsDefaultFailing": "كان آخر رد من {company}، حيث يوجد نموذجك الافتراضي، خطأً.",
   "accountsFix": "إصلاح",
   "accountsFallbacks": "إذا لم يرد",
+  "accountsFallbacksSaved": "تم الحفظ لكل الوكلاء",
   "accountsFallbackAdd": "إضافة نموذج بديل",
   "accountsFallbackThere": "هذا النموذج مستخدم هنا بالفعل.",
   "accountsFallbackRemoved": "تمت إزالة النموذج البديل",
@@ -84,6 +85,7 @@
   "accountsAtHome": "على الكمبيوتر الخاص بك",
   "accountsOwnServer": "خادمك الخاص",
   "accountsOwnServerText": "LM Studio، أو أي خادم يعمل مثل OpenAI أو Anthropic",
+  "accountsOwnServerTextInChina": "LM Studio، أو أي خادم آخر خاص بك يشغّل النماذج",
   "accountsConnectedState": "مرتبط",
   "accountsFreeToTry": "{summary} · تجربته مجانية",
   "accountsConnectOwnServer": "ربط خادمك الخاص",
@@ -140,6 +142,7 @@
   "accountsDisconnectNext": "نموذجك الافتراضي من نماذجه. سيحل محله نموذج من حساب آخر.",
   "accountsConnectedWith": "{count, plural, zero{مرتبط} one{مرتبط · نموذج واحد} two{مرتبط · نموذجان} few{مرتبط · {count} نماذج} many{مرتبط · {count} نموذجًا} other{مرتبط · {count} نموذج}}",
   "accountsNoneFound": "لا يوجد مزوّد ذكاء اصطناعي بهذا الاسم. إذا كان خادمه يعمل مثل OpenAI أو Anthropic، فاربطه باختيار «خادمك الخاص».",
+  "accountsNoneFoundInChina": "لا يوجد مزوّد ذكاء اصطناعي بهذا الاسم. إذا كنت تشغّل خادمًا خاصًا بك، فاربطه باختيار «خادمك الخاص».",
   "accountsGetKey": "الحصول على مفتاح من {company}",
   "accountsGetKeyText": "سجّل الدخول هناك أو أنشئ حسابًا. اضغط الزر الذي ينشئ مفتاحًا ثم انسخه. يعرضه معظم المزوّدين مرة واحدة فقط.",
   "accountsPasteKey": "الصقه هنا",
@@ -236,5 +239,7 @@
   "accountsMediaNeeds": "يتطلب حسابًا آخر",
   "accountsMediaGone": "لا يستطيع {company} القيام بذلك.",
   "accountsVoiceWho": "ممكن مع OpenAI إذا استخدمت مفتاحًا، ومع Groq وMistral وGoogle وOpenRouter.",
-  "accountsPicturesWho": "ممكن مع OpenAI وxAI إذا استخدمت مفتاحًا، ومع Google وOpenRouter."
+  "accountsPicturesWho": "ممكن مع OpenAI وxAI إذا استخدمت مفتاحًا، ومع Google وOpenRouter.",
+  "accountsVoiceWhoInChina": "ممكن مع Groq وMistral وOpenRouter.",
+  "accountsPicturesWhoInChina": "ممكن مع OpenRouter."
 }

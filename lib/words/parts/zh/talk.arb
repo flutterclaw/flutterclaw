@@ -3,6 +3,7 @@
   "talkTable": "{count, plural, =0{对话中有一个表格。} other{对话中有一个表格，共 {count} 行。}}",
   "talkNeedsYou": "我需要你在屏幕上回应。",
   "talkWaits": "等你回应",
+  "talkOngoing": "正在与 {agent} 通话",
   "talkFiles": "{count, plural, other{{count} 个文件在对话中。}}",
   "talkPictures": "{count, plural, other{附带 {count} 张图片}}",
   "talkAddPicture": "拍照",

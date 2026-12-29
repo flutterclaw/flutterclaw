@@ -17,6 +17,7 @@
   "accountsDefaultFailing": "Останній запит до {company}, де ваша модель за замовчуванням, завершився помилкою.",
   "accountsFix": "Виправити",
   "accountsFallbacks": "Якщо вона не відповідає",
+  "accountsFallbacksSaved": "Збережено для всіх агентів",
   "accountsFallbackAdd": "Додати запасну модель",
   "accountsFallbackThere": "Цю модель тут уже використано.",
   "accountsFallbackRemoved": "Запасну модель прибрано",
@@ -84,6 +85,7 @@
   "accountsAtHome": "На власному комп’ютері",
   "accountsOwnServer": "Ваш власний сервер",
   "accountsOwnServerText": "LM Studio або будь-який сервер, що працює як OpenAI чи Anthropic",
+  "accountsOwnServerTextInChina": "LM Studio або будь-який інший ваш власний сервер, на якому працюють моделі",
   "accountsConnectedState": "Підключено",
   "accountsFreeToTry": "{summary} · Можна безкоштовно спробувати",
   "accountsConnectOwnServer": "Підключити власний сервер",
@@ -140,6 +142,7 @@
   "accountsDisconnectNext": "Ваша модель за замовчуванням — із цього облікового запису. Її замінить модель з іншого.",
   "accountsConnectedWith": "{count, plural, =0{Підключено} one{Підключено · {count} модель} few{Підключено · {count} моделі} many{Підключено · {count} моделей} other{Підключено · {count} моделі}}",
   "accountsNoneFound": "Немає постачальника ШІ з такою назвою. Якщо його сервер працює як OpenAI чи Anthropic, підключіть його як «Ваш власний сервер».",
+  "accountsNoneFoundInChina": "Немає постачальника ШІ з такою назвою. Якщо у вас є сервер із моделями, підключіть його як «Ваш власний сервер».",
   "accountsGetKey": "Отримати ключ від {company}",
   "accountsGetKeyText": "Увійдіть там або створіть обліковий запис. Натисніть кнопку створення ключа й скопіюйте ключ. Більшість постачальників ШІ показують його лише раз.",
   "accountsPasteKey": "Вставте його тут",
@@ -236,5 +239,7 @@
   "accountsMediaNeeds": "Потрібен інший обліковий запис",
   "accountsMediaGone": "{company} цього не вміє.",
   "accountsVoiceWho": "Можливо з OpenAI, якщо ви маєте ключ, а також із Groq, Mistral, Google та OpenRouter.",
-  "accountsPicturesWho": "Можливо з OpenAI та xAI, якщо ви маєте ключ, а також із Google та OpenRouter."
+  "accountsPicturesWho": "Можливо з OpenAI та xAI, якщо ви маєте ключ, а також із Google та OpenRouter.",
+  "accountsVoiceWhoInChina": "Можливо з Groq, Mistral та OpenRouter.",
+  "accountsPicturesWhoInChina": "Можливо з OpenRouter."
 }

@@ -33,6 +33,8 @@
   "appsWrite": "An {person} in {app} schreiben",
   "appsWriteAnybody": "In {app} schreiben",
   "appsRemove": "Entfernen",
+  "appsAbove": "Apps jederzeit öffnen",
+  "appsAboveMore": "Deine Agenten können dann auch eine App, eine Seite oder die Karte öffnen, während du etwas anderes nutzt. Android nennt das „Über anderen Apps einblenden“.",
   "appsAway": "Wenn du nicht da bist",
   "appsWake": "Bildschirm aufwecken",
   "appsWakeMore": "Für Routinen und Nachrichten von dir, während das Telefon irgendwo liegt. Agenten nutzen dann andere Apps, als hättest du es entsperrt.",

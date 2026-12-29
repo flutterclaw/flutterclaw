@@ -33,6 +33,8 @@
   "appsWrite": "在 {app} 中给 {person} 发消息",
   "appsWriteAnybody": "在 {app} 中发消息",
   "appsRemove": "移除",
+  "appsAbove": "随时打开应用",
+  "appsAboveMore": "这样，即使你正在用其他东西，你的智能体也能打开应用、网页或地图。Android 将此称为“显示在其他应用的上层”。",
   "appsAway": "当你不在时",
   "appsWake": "唤醒屏幕",
   "appsWakeMore": "用于手机放着不动时运行的定时任务和你发来的消息。此时智能体会像你解锁了手机一样使用其他应用。",

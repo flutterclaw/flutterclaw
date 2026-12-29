@@ -18,6 +18,9 @@
   "noticeServiceLinks": "已连接：{names}",
   "noticeServiceClients": "{count, plural, other{另外 {count} 台设备}}",
   "noticeServiceNoLinks": "目前没有任何连接。",
+  "noticeServiceAddress": "在你的网络中：{address}",
+  "noticePillHide": "本次任务中隐藏",
+  "noticePillMove": "移到另一侧",
   "noticeServicePaused": "你的智能体已暂停",
   "noticeServicePausedText": "出了点问题。FlutterClaw 会自动重试。",
   "noticeServiceWorking": "有智能体仍在工作",
@@ -37,5 +40,6 @@
   "noticeMessenger": "{name} 无法运行",
   "noticeMessengerText": "在你查看之前，那里的任何人都得不到回复。打开 FlutterClaw 查看出了什么问题。",
   "noticeUnreachable": "你的智能体已离线",
-  "noticeUnreachableText": "Android 目前不允许 FlutterClaw 自行启动。它稍后会重试。如果你打开一次应用，智能体可以立即上线。"
+  "noticeUnreachableText": "Android 目前不允许 FlutterClaw 自行启动。它稍后会重试。如果你打开一次应用，智能体可以立即上线。",
+  "noticeUnreachableApple": "iOS 现在不让 FlutterClaw 在后台工作。打开一次应用，你的智能体就会重新回复。"
 }

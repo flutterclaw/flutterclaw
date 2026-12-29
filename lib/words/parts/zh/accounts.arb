@@ -17,6 +17,7 @@
   "accountsDefaultFailing": "默认模型所在的 {company} 上次返回了错误。",
   "accountsFix": "修复",
   "accountsFallbacks": "如果它没有回答",
+  "accountsFallbacksSaved": "已为所有智能体保存",
   "accountsFallbackAdd": "添加备用模型",
   "accountsFallbackThere": "这里已经在使用该模型。",
   "accountsFallbackRemoved": "已移除备用模型",
@@ -84,6 +85,7 @@
   "accountsAtHome": "在你自己的电脑上",
   "accountsOwnServer": "你自己的服务器",
   "accountsOwnServerText": "LM Studio，或任何与 OpenAI 或 Anthropic 接口兼容的服务器",
+  "accountsOwnServerTextInChina": "LM Studio，或任何其他你自己运行模型的服务器",
   "accountsConnectedState": "已连接",
   "accountsFreeToTry": "{summary} · 可免费试用",
   "accountsConnectOwnServer": "连接你自己的服务器",
@@ -140,6 +142,7 @@
   "accountsDisconnectNext": "你的默认模型是它的模型之一。另一个账户的模型将接替它。",
   "accountsConnectedWith": "{count, plural, =0{已连接} other{已连接 · {count} 个模型}}",
   "accountsNoneFound": "没有这个名称的 AI 提供商。如果它的服务器与 OpenAI 或 Anthropic 接口兼容，请作为“你自己的服务器”连接。",
+  "accountsNoneFoundInChina": "没有这个名称的 AI 提供商。如果你自己运行服务器，请将它作为“你自己的服务器”连接。",
   "accountsGetKey": "从 {company} 获取密钥",
   "accountsGetKeyText": "在那里登录或注册账户。点击创建密钥的按钮，然后复制密钥。大多数 AI 提供商只显示一次。",
   "accountsPasteKey": "粘贴到这里",
@@ -236,5 +239,7 @@
   "accountsMediaNeeds": "需要另一个账户",
   "accountsMediaGone": "{company} 不支持此功能。",
   "accountsVoiceWho": "可使用 OpenAI（需用密钥），以及 Groq、Mistral、Google 和 OpenRouter。",
-  "accountsPicturesWho": "可使用 OpenAI 和 xAI（需用密钥），以及 Google 和 OpenRouter。"
+  "accountsPicturesWho": "可使用 OpenAI 和 xAI（需用密钥），以及 Google 和 OpenRouter。",
+  "accountsVoiceWhoInChina": "可通过 Groq、Mistral 和 OpenRouter 实现。",
+  "accountsPicturesWhoInChina": "可通过 OpenRouter 实现。"
 }

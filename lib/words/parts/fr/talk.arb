@@ -3,6 +3,7 @@
   "talkTable": "{count, plural, =0{Il y a un tableau dans la discussion.} one{Il y a un tableau d’une ligne dans la discussion.} other{Il y a un tableau de {count} lignes dans la discussion.}}",
   "talkNeedsYou": "J’ai besoin de votre réponse à l’écran.",
   "talkWaits": "Vous attend",
+  "talkOngoing": "Vous parlez avec {agent}",
   "talkFiles": "{count, plural, one{Le fichier est dans la discussion.} other{Les {count} fichiers sont dans la discussion.}}",
   "talkPictures": "{count, plural, one{Avec {count} image} other{Avec {count} images}}",
   "talkAddPicture": "Prendre une photo",

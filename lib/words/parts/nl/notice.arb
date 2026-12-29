@@ -18,6 +18,9 @@
   "noticeServiceLinks": "Verbonden: {names}",
   "noticeServiceClients": "{count, plural, one{{count} ander apparaat} other{{count} andere apparaten}}",
   "noticeServiceNoLinks": "Er is nu niets verbonden.",
+  "noticeServiceAddress": "In je netwerk: {address}",
+  "noticePillHide": "Verbergen voor deze taak",
+  "noticePillMove": "Naar de andere kant verplaatsen",
   "noticeServicePaused": "Je agents zijn gepauzeerd",
   "noticeServicePausedText": "Er is iets misgegaan. FlutterClaw probeert het vanzelf opnieuw.",
   "noticeServiceWorking": "Een agent is nog bezig",
@@ -37,5 +40,6 @@
   "noticeMessenger": "{name} werkt niet",
   "noticeMessengerText": "Niemand krijgt daar antwoord tot jij hebt gekeken. Open FlutterClaw om te zien wat er mis is.",
   "noticeUnreachable": "Je agents zijn niet bereikbaar",
-  "noticeUnreachableText": "Android laat FlutterClaw nu niet vanzelf starten. Het probeert het later opnieuw. Als je de app een keer opent, zijn je agents meteen bereikbaar."
+  "noticeUnreachableText": "Android laat FlutterClaw nu niet vanzelf starten. Het probeert het later opnieuw. Als je de app een keer opent, zijn je agents meteen bereikbaar.",
+  "noticeUnreachableApple": "iOS laat FlutterClaw nu niet op de achtergrond werken. Open de app één keer en je agents antwoorden weer."
 }

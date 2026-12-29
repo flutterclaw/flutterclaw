@@ -54,6 +54,7 @@
   "chatsArchiveEmptyText": "Zarchiwizuj czat, aby zniknął z listy, ale nie przepadł.",
   "chatsNewsTitle": "Twój telefon jest teraz serwerem",
   "chatsNewsAlways": "Twoi agenci odpowiadają w WhatsApp i innych komunikatorach, także gdy aplikacja jest zamknięta.",
+  "chatsNewsAlwaysApple": "Twoi agenci odpowiadają w WhatsApp i innych komunikatorach także wtedy, gdy używasz innych aplikacji lub telefon jest zablokowany.",
   "chatsNewsOpen": "Twoi agenci odpowiadają w WhatsApp i innych komunikatorach, gdy aplikacja jest otwarta.",
   "chatsNewsApps": "Mogą też używać innych aplikacji na Twoim telefonie, jeśli na to zezwolisz.",
   "chatsNewsServer": "Otwórz „Serwer”",

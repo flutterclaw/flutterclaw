@@ -205,7 +205,7 @@ class WordsVi extends Words {
   String get accountsFallbacks => 'Khi mô hình không trả lời';
 
   @override
-  String get accountsFallbacksSaved => 'Saved for all agents';
+  String get accountsFallbacksSaved => 'Đã lưu cho mọi trợ lý';
 
   @override
   String get accountsFallbackAdd => 'Thêm mô hình dự phòng';
@@ -452,7 +452,7 @@ class WordsVi extends Words {
 
   @override
   String get accountsOwnServerTextInChina =>
-      'LM Studio, or any other server of your own that runs models';
+      'LM Studio, hoặc bất kỳ máy chủ chạy mô hình nào khác của riêng bạn';
 
   @override
   String get accountsConnectedState => 'Đã kết nối';
@@ -674,7 +674,7 @@ class WordsVi extends Words {
 
   @override
   String get accountsNoneFoundInChina =>
-      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
+      'Không có nhà cung cấp AI nào tên như vậy. Nếu bạn có máy chủ riêng, hãy kết nối bằng mục “Máy chủ của riêng bạn”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1115,10 +1115,10 @@ class WordsVi extends Words {
 
   @override
   String get accountsVoiceWhoInChina =>
-      'Possible with Groq, Mistral and OpenRouter.';
+      'Dùng được với Groq, Mistral và OpenRouter.';
 
   @override
-  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
+  String get accountsPicturesWhoInChina => 'Dùng được với OpenRouter.';
 
   @override
   String get agentsNew => 'Trợ lý mới';
@@ -1573,10 +1573,10 @@ class WordsVi extends Words {
   String get agentsFallbacks => 'Khi mô hình không trả lời';
 
   @override
-  String get agentsFallbacksShared => 'As for all agents';
+  String get agentsFallbacksShared => 'Theo cài đặt chung cho mọi trợ lý';
 
   @override
-  String get agentsFallbacksSharedNever => 'No other model takes over';
+  String get agentsFallbacksSharedNever => 'Không có mô hình nào khác thay thế';
 
   @override
   String get agentsFallbackAdd => 'Thêm mô hình';
@@ -1996,7 +1996,8 @@ class WordsVi extends Words {
   String get agentsLacksLinuxBroken => 'Linux không khởi động được. Xem lý do.';
 
   @override
-  String get agentsLacksMail => 'No email account is connected. Connect one.';
+  String get agentsLacksMail =>
+      'Chưa kết nối tài khoản email nào. Hãy kết nối một tài khoản.';
 
   @override
   String get agentsLacksMessenger =>
@@ -2265,34 +2266,34 @@ class WordsVi extends Words {
   String get agentsSkillsPopular => 'Phổ biến';
 
   @override
-  String get agentsHub => 'Your ClawHub account';
+  String get agentsHub => 'Tài khoản ClawHub của bạn';
 
   @override
   String get agentsHubText =>
-      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+      'Tìm và cài đặt kỹ năng không cần tài khoản. Có tài khoản, ClawHub bắt bạn chờ ít lần hơn khi nhiều người dùng chung đường truyền với bạn.';
 
   @override
-  String get agentsHubGet => 'Get a token';
+  String get agentsHubGet => 'Lấy token';
 
   @override
   String get agentsHubToken => 'Token';
 
   @override
   String get agentsHubTokenText =>
-      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+      'Token được giữ trong bộ lưu trữ an toàn của điện thoại này và chỉ được gửi đến ClawHub.';
 
   @override
-  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+  String get agentsHubNotToken => 'Token không có dấu cách. Hãy sao chép lại.';
 
   @override
   String get agentsHubUnknown =>
-      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+      'ClawHub không nhận ra token này. Hãy sao chép lại, hoặc tạo token mới.';
 
   @override
-  String get agentsHubSignedIn => 'Signed in';
+  String get agentsHubSignedIn => 'Đã đăng nhập';
 
   @override
-  String get agentsHubSignOut => 'Sign out of ClawHub';
+  String get agentsHubSignOut => 'Đăng xuất khỏi ClawHub';
 
   @override
   String agentsSkillsFindMore(String name) {
@@ -2744,11 +2745,11 @@ class WordsVi extends Words {
   String get appsRemove => 'Gỡ';
 
   @override
-  String get appsAbove => 'Open apps at any time';
+  String get appsAbove => 'Mở ứng dụng bất cứ lúc nào';
 
   @override
   String get appsAboveMore =>
-      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+      'Khi đó các trợ lý có thể mở một ứng dụng, một trang hay bản đồ cả khi bạn đang dùng thứ khác. Android gọi mục này là “Hiển thị trên ứng dụng khác”.';
 
   @override
   String appsCareTitle(String app) {
@@ -2921,7 +2922,7 @@ class WordsVi extends Words {
   String get askScreenOpen => 'Mở FlutterClaw';
 
   @override
-  String get askScreenAnswer => 'Your answer';
+  String get askScreenAnswer => 'Câu trả lời của bạn';
 
   @override
   String askNeedsYou(String agent) {
@@ -3123,7 +3124,7 @@ class WordsVi extends Words {
 
   @override
   String get channelsBackgroundIos =>
-      'iPhone không giữ kết nối cho ứng dụng chạy nền. Tin nhắn được trả lời khi FlutterClaw đang mở.';
+      'Tin nhắn vẫn được trả lời khi bạn dùng ứng dụng khác hoặc khi điện thoại bị khóa. Nếu iOS đã đóng ứng dụng, hãy mở nó một lần.';
 
   @override
   String get channelsBackgroundAndroid =>
@@ -3275,7 +3276,7 @@ class WordsVi extends Words {
 
   @override
   String get channelsWhatsappSelfText =>
-      'Bạn nhắn cho trợ lý trong cuộc trò chuyện với chính mình. Trợ lý không thấy các cuộc trò chuyện khác của bạn, và không ai khác nhận được câu trả lời.';
+      'Bạn nhắn cho trợ lý trong đoạn chat với chính mình. Không ai khác nhận được câu trả lời hay nhận thấy điều gì cho đến khi bạn thêm họ, và trợ lý không thấy các đoạn chat khác của bạn.';
 
   @override
   String get channelsWhatsappOther => 'Một số riêng cho trợ lý';
@@ -3289,7 +3290,7 @@ class WordsVi extends Words {
 
   @override
   String get channelsWhatsappRiskText =>
-      'WhatsApp không cho phép các chương trình không chính thức như chương trình này, và có thể chặn số dùng chúng. Đừng liên kết số mà bạn không thể thiếu.';
+      'WhatsApp không cho phép các chương trình không chính thức như chương trình này, và có thể chặn số dùng chúng, nhất là số nhắn cho nhiều người lạ. Đừng liên kết số mà bạn không thể thiếu.';
 
   @override
   String get channelsWhatsappPhone => 'Số điện thoại';
@@ -3616,7 +3617,7 @@ class WordsVi extends Words {
 
   @override
   String get channelsAnswersText =>
-      'Mọi người được nhắn ở đây đều nói chuyện với trợ lý này, với bộ nhớ và công cụ của trợ lý.';
+      'Mọi người bạn cho vào đều nói chuyện với trợ lý này, với bộ nhớ và công cụ của trợ lý.';
 
   @override
   String get channelsNoAgent => 'Chọn trợ lý';
@@ -3637,7 +3638,7 @@ class WordsVi extends Words {
 
   @override
   String get channelsPolicyAskOwn =>
-      'Everybody who writes to you for the first time is told that you have to accept them, also friends and family';
+      'Ai nhắn cho bạn lần đầu cũng được báo rằng bạn phải chấp nhận họ, kể cả bạn bè và người nhà';
 
   @override
   String get channelsPolicyList => 'Chỉ người trong danh sách';
@@ -3648,25 +3649,25 @@ class WordsVi extends Words {
 
   @override
   String get channelsPolicyListOwn =>
-      'Nobody else gets an answer or notices anything, and your agent doesn’t see what they write';
+      'Những người khác không nhận được câu trả lời hay nhận thấy điều gì, và trợ lý không thấy những gì họ viết';
 
   @override
-  String get channelsPolicyOpen => 'Everybody';
+  String get channelsPolicyOpen => 'Tất cả mọi người';
 
   @override
   String get channelsPolicyOpenText =>
-      'Whoever writes gets an answer, also people you don’t know';
+      'Ai nhắn cũng được trả lời, kể cả người bạn không quen';
 
   @override
-  String get channelsPolicyOpenTitle => 'Answer everybody?';
+  String get channelsPolicyOpenTitle => 'Trả lời tất cả mọi người?';
 
   @override
   String channelsPolicyOpenWarning(int count, int hours) {
-    return 'Every answer costs you what your AI provider charges, whoever wrote. People who are not on your list can chat with your agent and have it look things up on the web. They don’t get its memory, your files or anything else of this phone. After $count messages from one of them within an hour, your agent is silent in that chat for $hours hours.';
+    return 'Mỗi câu trả lời đều tốn khoản phí mà nhà cung cấp AI của bạn tính, dù ai là người nhắn. Người không có trong danh sách của bạn có thể trò chuyện với trợ lý và nhờ trợ lý tra cứu trên web. Họ không nhận được bộ nhớ của trợ lý, tệp của bạn hay bất cứ thứ gì khác trên điện thoại này. Sau $count tin nhắn từ một người trong số họ trong vòng một giờ, trợ lý sẽ im lặng trong đoạn chat đó $hours giờ.';
   }
 
   @override
-  String get channelsPolicyOpenNow => 'Answer everybody';
+  String get channelsPolicyOpenNow => 'Trả lời tất cả';
 
   @override
   String get channelsPolicyOff => 'Không nhắn trực tiếp';
@@ -3677,7 +3678,7 @@ class WordsVi extends Words {
 
   @override
   String get channelsPolicyOffOwn =>
-      'Your agent answers only in your chat with yourself and in the groups below';
+      'Trợ lý chỉ trả lời trong đoạn chat của bạn với chính mình và trong các nhóm bên dưới';
 
   @override
   String get channelsOwners => 'Chủ sở hữu';
@@ -3694,7 +3695,7 @@ class WordsVi extends Words {
 
   @override
   String get channelsGroupsOther =>
-      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
+      'Ở bất kỳ nhóm nào khác, người được phép nhắn cho trợ lý sẽ được trả lời khi họ nhắc đến trợ lý. Với những người còn lại, bạn sẽ được hỏi.';
 
   @override
   String get channelsOnlyMentioned => 'Trả lời khi có người nhắc đến';
@@ -3711,14 +3712,14 @@ class WordsVi extends Words {
 
   @override
   String get channelsReadReceiptsText =>
-      'Người ta thấy điều này trên các tin nhắn mà trợ lý của bạn trả lời';
+      'Người ta thấy dấu tích xanh và thấy trợ lý đang nhập, ở những tin nhắn mà trợ lý trả lời';
 
   @override
   String get channelsSigned => 'Tên phía trên câu trả lời';
 
   @override
   String get channelsSignedText =>
-      'Nếu không có, câu trả lời trông như do chính bạn viết';
+      'Nếu không có, câu trả lời trông như do chính bạn viết, kể cả với người khác';
 
   @override
   String get channelsVoiceReplies => 'Trả lời tin nhắn thoại bằng giọng nói';
@@ -3825,7 +3826,7 @@ class WordsVi extends Words {
 
   @override
   String get channelsFirstSelfText =>
-      'Trong WhatsApp, mở cuộc trò chuyện với chính mình và viết ở đó. Trợ lý của bạn trả lời ngay trong đó.';
+      'Trong WhatsApp, mở đoạn chat với chính mình và viết ở đó. Trợ lý trả lời ngay trong đó. Nếu muốn trợ lý trả lời cả người khác, hãy thêm họ ở bên dưới.';
 
   @override
   String get channelsFirstSelfOpen => 'Mở cuộc trò chuyện với chính mình';
@@ -3846,7 +3847,7 @@ class WordsVi extends Words {
 
   @override
   String get channelsNobodyOwn =>
-      'The list is empty, so your agent answers only in your chat with yourself.';
+      'Danh sách trống, nên trợ lý chỉ trả lời trong đoạn chat của bạn với chính mình.';
 
   @override
   String get channelsAddOwner => 'Thêm chính bạn';
@@ -3996,15 +3997,15 @@ class WordsVi extends Words {
 
   @override
   String get channelsPeopleOwn =>
-      'When one of them writes to you, your agent answers in your chat with them. They can ask it for anything it is able to do. What needs your permission still waits for you, and only you can give it.';
+      'Khi một người trong số họ nhắn cho bạn, trợ lý sẽ trả lời trong đoạn chat của bạn với họ. Họ có thể nhờ trợ lý làm mọi việc trợ lý làm được. Những gì cần bạn cho phép vẫn chờ bạn, và chỉ bạn mới cho phép được.';
 
   @override
   String get channelsGroupsOwn =>
-      'In a group you add, your agent answers when somebody mentions you. In all others it does nothing.';
+      'Trong nhóm bạn thêm, trợ lý trả lời khi có người nhắc đến bạn. Trong mọi nhóm khác, trợ lý không làm gì.';
 
   @override
   String channelsNoGroups(String messenger) {
-    return 'This account is in no other group on $messenger.';
+    return 'Tài khoản này không ở trong nhóm nào khác trên $messenger.';
   }
 
   @override
@@ -4012,14 +4013,13 @@ class WordsVi extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count members',
-      one: '1 member',
+      other: '$count thành viên',
     );
     return '$_temp0';
   }
 
   @override
-  String get channelsSaveForLater => 'Save and connect later';
+  String get channelsSaveForLater => 'Lưu và kết nối sau';
 
   @override
   String get channelsPeopleText =>
@@ -4464,7 +4464,7 @@ class WordsVi extends Words {
   String get chatKeyboard => 'Bàn phím';
 
   @override
-  String get chatMinimize => 'Minimize';
+  String get chatMinimize => 'Thu nhỏ';
 
   @override
   String get chatEnd => 'Kết thúc';
@@ -4487,15 +4487,14 @@ class WordsVi extends Words {
   String get chatLoadImage => 'Tải';
 
   @override
-  String get chatLoadImages => 'Load all';
+  String get chatLoadImages => 'Tải tất cả';
 
   @override
   String chatImagesFrom(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count pictures',
-      one: '1 picture',
+      other: '$count hình ảnh',
     );
     return '$_temp0';
   }
@@ -4651,16 +4650,15 @@ class WordsVi extends Words {
   }
 
   @override
-  String get chatAnsweredBattery =>
-      'Cheaper, because the battery is almost empty';
+  String get chatAnsweredBattery => 'Rẻ hơn, vì pin gần hết';
 
   @override
   String get chatAnsweredOffline =>
-      'From your own network, because there is no internet';
+      'Từ mạng riêng của bạn, vì không có internet';
 
   @override
   String chatAnsweredThinking(String effort) {
-    return 'Thinking: $effort';
+    return 'Suy luận: $effort';
   }
 
   @override
@@ -4682,11 +4680,11 @@ class WordsVi extends Words {
   String get chatCompacted => 'Đã tóm tắt các tin nhắn cũ';
 
   @override
-  String get chatSummary => 'Summary';
+  String get chatSummary => 'Tóm tắt';
 
   @override
   String get chatSummaryWhat =>
-      'This is what the agent remembers of the older messages. You can still read them above.';
+      'Đây là những gì trợ lý còn nhớ về các tin nhắn cũ. Bạn vẫn đọc được chúng ở phía trên.';
 
   @override
   String get chatRewound => 'Bạn đã quay lại một tin nhắn trước đó';
@@ -4920,7 +4918,7 @@ class WordsVi extends Words {
   String get chatShare => 'Chia sẻ đoạn chat';
 
   @override
-  String get chatShareWork => 'Share with all steps';
+  String get chatShareWork => 'Chia sẻ kèm mọi bước';
 
   @override
   String get chatFindOther => 'Tìm đoạn chat khác';
@@ -5124,26 +5122,26 @@ class WordsVi extends Words {
   }
 
   @override
-  String get chatFirstAsk => 'How would you like to begin?';
+  String get chatFirstAsk => 'Bạn muốn bắt đầu thế nào?';
 
   @override
   String chatFirstAskMore(String agent) {
-    return '$agent wants to get to know you';
+    return '$agent muốn làm quen với bạn';
   }
 
   @override
-  String get chatFirstWrite => 'Write';
+  String get chatFirstWrite => 'Viết';
 
   @override
   String chatFirstWriteMore(String agent) {
-    return '$agent says hello here in the chat';
+    return '$agent chào bạn ngay trong đoạn chat';
   }
 
   @override
-  String get chatFirstTalk => 'Talk';
+  String get chatFirstTalk => 'Nói chuyện';
 
   @override
-  String get chatFirstTalkMore => 'Like a short call';
+  String get chatFirstTalkMore => 'Như một cuộc gọi ngắn';
 
   @override
   String get chatIdeaMeet => 'Làm quen với tôi';
@@ -5250,7 +5248,7 @@ class WordsVi extends Words {
 
   @override
   String chatMemoryUntil(String percent, String tokens) {
-    return '$percent used. Older messages are summarized at $tokens.';
+    return 'Đã dùng $percent. Tin nhắn cũ sẽ được tóm tắt khi đạt $tokens.';
   }
 
   @override
@@ -5259,10 +5257,10 @@ class WordsVi extends Words {
   }
 
   @override
-  String get chatRoomLong => 'This chat is getting long';
+  String get chatRoomLong => 'Đoạn chat này đang dài ra';
 
   @override
-  String get chatRoomSoon => 'Older messages will be summarized soon';
+  String get chatRoomSoon => 'Các tin nhắn cũ sắp được tóm tắt';
 
   @override
   String get chatSummarizeNow => 'Tóm tắt ngay';
@@ -5341,18 +5339,18 @@ class WordsVi extends Words {
 
   @override
   String chatCommandRuns(String command) {
-    return 'Running $command';
+    return 'Đang chạy $command';
   }
 
   @override
-  String get chatLinuxTitle => 'Linux isn’t ready';
+  String get chatLinuxTitle => 'Linux chưa sẵn sàng';
 
   @override
   String get chatLinuxText =>
-      'Commands run in a small Linux system inside this app. Set it up once, then send the command again.';
+      'Lệnh chạy trong một hệ thống Linux nhỏ bên trong ứng dụng này. Thiết lập một lần, rồi gửi lại lệnh.';
 
   @override
-  String get chatLinuxSetUp => 'Set up Linux';
+  String get chatLinuxSetUp => 'Thiết lập Linux';
 
   @override
   String get chatCommandAnswer => 'Câu trả lời của bạn';
@@ -5556,7 +5554,7 @@ class WordsVi extends Words {
 
   @override
   String get chatsNewsAlwaysApple =>
-      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
+      'Các trợ lý trả lời trên WhatsApp và các ứng dụng nhắn tin khác, cả khi bạn dùng ứng dụng khác hoặc khi điện thoại bị khóa.';
 
   @override
   String get chatsNewsOpen =>
@@ -5870,69 +5868,69 @@ class WordsVi extends Words {
   }
 
   @override
-  String get deedReadServicesNow => 'Looking at the services';
+  String get deedReadServicesNow => 'Đang xem các dịch vụ';
 
   @override
-  String get deedReadServicesDone => 'Looked at the services';
+  String get deedReadServicesDone => 'Đã xem các dịch vụ';
 
   @override
   String deedReadServicesAsk(String agent) {
-    return '$agent wants to see your services';
+    return '$agent muốn xem các dịch vụ của bạn';
   }
 
   @override
-  String get deedAddServiceNow => 'Connecting a service';
+  String get deedAddServiceNow => 'Đang kết nối một dịch vụ';
 
   @override
-  String get deedAddServiceDone => 'Connected a service';
+  String get deedAddServiceDone => 'Đã kết nối một dịch vụ';
 
   @override
   String deedAddServiceAsk(String agent) {
-    return '$agent wants to connect a service';
+    return '$agent muốn kết nối một dịch vụ';
   }
 
   @override
-  String get deedRemoveServiceNow => 'Removing a service';
+  String get deedRemoveServiceNow => 'Đang gỡ một dịch vụ';
 
   @override
-  String get deedRemoveServiceDone => 'Removed a service';
+  String get deedRemoveServiceDone => 'Đã gỡ một dịch vụ';
 
   @override
   String deedRemoveServiceAsk(String agent) {
-    return '$agent wants to remove a service';
+    return '$agent muốn gỡ một dịch vụ';
   }
 
   @override
-  String get deedReadMailNow => 'Reading your email';
+  String get deedReadMailNow => 'Đang đọc email của bạn';
 
   @override
-  String get deedReadMailDone => 'Read your email';
+  String get deedReadMailDone => 'Đã đọc email của bạn';
 
   @override
   String deedReadMailAsk(String agent) {
-    return '$agent wants to read your email';
+    return '$agent muốn đọc email của bạn';
   }
 
   @override
-  String get deedSendMailNow => 'Sending an email';
+  String get deedSendMailNow => 'Đang gửi một email';
 
   @override
-  String get deedSendMailDone => 'Sent an email';
+  String get deedSendMailDone => 'Đã gửi một email';
 
   @override
   String deedSendMailAsk(String agent) {
-    return '$agent wants to send an email';
+    return '$agent muốn gửi một email';
   }
 
   @override
-  String get deedSortMailNow => 'Sorting your email';
+  String get deedSortMailNow => 'Đang sắp xếp email của bạn';
 
   @override
-  String get deedSortMailDone => 'Sorted your email';
+  String get deedSortMailDone => 'Đã sắp xếp email của bạn';
 
   @override
   String deedSortMailAsk(String agent) {
-    return '$agent wants to sort your email';
+    return '$agent muốn sắp xếp email của bạn';
   }
 
   @override
@@ -5947,14 +5945,16 @@ class WordsVi extends Words {
   }
 
   @override
-  String get deedChangeMessageNow => 'Changing something in a messenger';
+  String get deedChangeMessageNow =>
+      'Đang thay đổi nội dung trong ứng dụng nhắn tin';
 
   @override
-  String get deedChangeMessageDone => 'Changed something in a messenger';
+  String get deedChangeMessageDone =>
+      'Đã thay đổi nội dung trong ứng dụng nhắn tin';
 
   @override
   String deedChangeMessageAsk(String agent) {
-    return '$agent wants to change something in a messenger';
+    return '$agent muốn thay đổi nội dung trong ứng dụng nhắn tin';
   }
 
   @override
@@ -6630,211 +6630,210 @@ class WordsVi extends Words {
   String get emailTitle => 'Email';
 
   @override
-  String get emailNone => 'No account';
+  String get emailNone => 'Chưa có tài khoản';
 
   @override
   String emailCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count accounts',
-      one: '1 account',
+      other: '$count tài khoản',
     );
     return '$_temp0';
   }
 
   @override
-  String get emailEmpty => 'Let your agents help with email';
+  String get emailEmpty => 'Để trợ lý giúp bạn với email';
 
   @override
   String get emailEmptyText =>
-      'They can read it, sort it and write answers. Nothing is sent before you have seen it, unless you allow it.';
+      'Trợ lý có thể đọc, sắp xếp và viết thư trả lời. Không có gì được gửi đi trước khi bạn xem, trừ khi bạn cho phép.';
 
   @override
-  String get emailAdd => 'Add an email account';
+  String get emailAdd => 'Thêm tài khoản email';
 
   @override
   String get emailText =>
-      'The first account is used when you do not name one. Your password stays in the secure storage of this phone.';
+      'Tài khoản đầu tiên được dùng khi bạn không chỉ định tài khoản nào. Mật khẩu của bạn được giữ trong bộ lưu trữ an toàn của điện thoại này.';
 
   @override
-  String get emailReady => 'Connected';
+  String get emailReady => 'Đã kết nối';
 
   @override
-  String get emailNeedsPassword => 'Needs your password';
+  String get emailNeedsPassword => 'Cần mật khẩu của bạn';
 
   @override
-  String get emailFailed => 'Can’t sign in';
+  String get emailFailed => 'Không đăng nhập được';
 
   @override
-  String get emailAccount => 'Account';
+  String get emailAccount => 'Tài khoản';
 
   @override
-  String get emailAddress => 'Email address';
+  String get emailAddress => 'Địa chỉ email';
 
   @override
-  String get emailPassword => 'Password';
+  String get emailPassword => 'Mật khẩu';
 
   @override
-  String get emailAppPassword => 'Password for apps';
+  String get emailAppPassword => 'Mật khẩu ứng dụng';
 
   @override
   String emailAppPasswordTitle(String service) {
-    return '$service wants a password for apps';
+    return '$service cần mật khẩu ứng dụng';
   }
 
   @override
   String emailAppPasswordText(String service) {
-    return 'Your usual password does not work here. Make a password for apps on the page of $service, then paste it below. The page may ask you to turn on sign-in in two steps first.';
+    return 'Mật khẩu thường dùng của bạn không dùng được ở đây. Hãy tạo mật khẩu ứng dụng trên trang của $service, rồi dán vào bên dưới. Trang đó có thể yêu cầu bạn bật đăng nhập hai bước trước.';
   }
 
   @override
-  String get emailAppPasswordOpen => 'Make a password for apps';
+  String get emailAppPasswordOpen => 'Tạo mật khẩu ứng dụng';
 
   @override
-  String get emailAllowTitle => 'Allow access first';
+  String get emailAllowTitle => 'Trước hết hãy cho phép truy cập';
 
   @override
   String emailAllowText(String service) {
-    return '$service lets apps in only after you have turned on IMAP in its settings.';
+    return '$service chỉ cho ứng dụng truy cập sau khi bạn bật IMAP trong phần cài đặt của dịch vụ.';
   }
 
   @override
   String emailAllowOpen(String service) {
-    return 'Open $service';
+    return 'Mở $service';
   }
 
   @override
   String get emailMicrosoft =>
-      'Microsoft does not accept passwords from email apps any more, only a sign-in of its own that FlutterClaw does not have. This account can’t be added. You can have its email forwarded to an account elsewhere.';
+      'Microsoft không còn chấp nhận mật khẩu từ ứng dụng email, chỉ chấp nhận cách đăng nhập riêng của họ mà FlutterClaw không có. Không thể thêm tài khoản này. Bạn có thể chuyển tiếp email của nó đến một tài khoản ở nơi khác.';
 
   @override
   String emailClosed(String service) {
-    return '$service gives your email only to its own apps, so this account can’t be added.';
+    return '$service chỉ cho ứng dụng của chính họ truy cập email của bạn, nên không thể thêm tài khoản này.';
   }
 
   @override
-  String get emailName => 'Your name';
+  String get emailName => 'Tên của bạn';
 
   @override
-  String get emailNameHint => 'Optional';
+  String get emailNameHint => 'Không bắt buộc';
 
   @override
-  String get emailNameText => 'Others see it as the sender.';
+  String get emailNameText => 'Người khác thấy đây là tên người gửi.';
 
   @override
-  String get emailByHand => 'Enter the servers yourself';
+  String get emailByHand => 'Tự nhập máy chủ';
 
   @override
   String get emailByHandText =>
-      'FlutterClaw knows the servers of the big services and looks for the others.';
+      'FlutterClaw biết máy chủ của các dịch vụ lớn và tự tìm máy chủ của các dịch vụ khác.';
 
   @override
   String get emailServersText =>
-      'Your mail service or your company tells you these. Add another port behind the address, such as :143 or :587. The connection is always encrypted.';
+      'Dịch vụ thư hoặc công ty của bạn cung cấp các thông tin này. Thêm cổng khác vào sau địa chỉ, ví dụ :143 hoặc :587. Kết nối luôn được mã hóa.';
 
   @override
-  String get emailIncoming => 'Incoming mail (IMAP)';
+  String get emailIncoming => 'Thư đến (IMAP)';
 
   @override
-  String get emailOutgoing => 'Outgoing mail (SMTP)';
+  String get emailOutgoing => 'Thư đi (SMTP)';
 
   @override
-  String get emailServerWrong => 'This is not the address of a server.';
+  String get emailServerWrong => 'Đây không phải địa chỉ của máy chủ.';
 
   @override
-  String get emailUser => 'User name';
+  String get emailUser => 'Tên người dùng';
 
   @override
-  String get emailUserHint => 'Same as the address';
+  String get emailUserHint => 'Giống địa chỉ email';
 
   @override
-  String get emailConnect => 'Connect';
+  String get emailConnect => 'Kết nối';
 
   @override
-  String get emailCheck => 'Check the connection';
+  String get emailCheck => 'Kiểm tra kết nối';
 
   @override
-  String get emailWorks => 'Reading and sending work';
+  String get emailWorks => 'Đọc và gửi đều được';
 
   @override
-  String get emailNewPassword => 'Enter a new password';
+  String get emailNewPassword => 'Nhập mật khẩu mới';
 
   @override
-  String get emailPasswordStored => 'Password saved';
+  String get emailPasswordStored => 'Đã lưu mật khẩu';
 
   @override
-  String get emailGone => 'This account is not here any more';
+  String get emailGone => 'Tài khoản này không còn ở đây';
 
   @override
-  String get emailRemove => 'Remove account';
+  String get emailRemove => 'Gỡ tài khoản';
 
   @override
   String emailRemoveTitle(String address) {
-    return 'Remove $address?';
+    return 'Gỡ $address?';
   }
 
   @override
   String get emailRemoveText =>
-      'Its password is deleted from this phone, and your agents can’t use it any more. Your email stays where it is.';
+      'Mật khẩu của nó sẽ bị xóa khỏi điện thoại này, và các trợ lý không dùng được nó nữa. Email của bạn vẫn ở nguyên chỗ cũ.';
 
   @override
   String emailFaultUnreachable(String server) {
-    return '$server can’t be reached. Check the connection of this phone, or whether the server is right.';
+    return 'Không kết nối được tới $server. Hãy kiểm tra kết nối của điện thoại này, hoặc xem máy chủ có đúng không.';
   }
 
   @override
   String emailFaultNoAnswer(String server) {
-    return '$server does not answer. Try again in a moment.';
+    return '$server không phản hồi. Hãy thử lại sau giây lát.';
   }
 
   @override
   String emailFaultCertificate(String server) {
-    return '$server can’t prove who it is. FlutterClaw has not sent your password. Check the address of the server.';
+    return '$server không chứng minh được mình là ai. FlutterClaw chưa gửi mật khẩu của bạn. Hãy kiểm tra địa chỉ máy chủ.';
   }
 
   @override
   String emailFaultPlain(String server) {
-    return '$server offers no encryption. FlutterClaw has not sent your password. Try another port: 993 for incoming and 465 for outgoing mail.';
+    return '$server không hỗ trợ mã hóa. FlutterClaw chưa gửi mật khẩu của bạn. Hãy thử cổng khác: 993 cho thư đến và 465 cho thư đi.';
   }
 
   @override
   String emailFaultPassword(String server) {
-    return '$server does not accept the address or the password. Check both.';
+    return '$server không chấp nhận địa chỉ hoặc mật khẩu. Hãy kiểm tra cả hai.';
   }
 
   @override
   String get emailFaultAppPassword =>
-      'The service wants a password for apps instead of your usual one. Make one in the settings of your account there, under security.';
+      'Dịch vụ này cần mật khẩu ứng dụng thay cho mật khẩu thường dùng của bạn. Hãy tạo trong phần cài đặt tài khoản của bạn ở đó, mục bảo mật.';
 
   @override
   String get emailFaultAccess =>
-      'The service does not let apps in yet. Turn on IMAP in its settings, then try again.';
+      'Dịch vụ này chưa cho ứng dụng truy cập. Hãy bật IMAP trong phần cài đặt của dịch vụ, rồi thử lại.';
 
   @override
   String get emailFaultLater =>
-      'The service has had too many tries. Wait a few minutes, then try again.';
+      'Dịch vụ đã nhận quá nhiều lần thử. Hãy chờ vài phút rồi thử lại.';
 
   @override
   String get emailFaultServers =>
-      'FlutterClaw did not find the servers of this address. Enter them yourself. Your mail service tells you which they are.';
+      'FlutterClaw không tìm được máy chủ của địa chỉ này. Hãy tự nhập. Dịch vụ thư của bạn sẽ cho biết đó là những máy chủ nào.';
 
   @override
   String emailFaultRefused(String server) {
-    return '$server did not take it.';
+    return '$server không nhận.';
   }
 
   @override
   String emailFaultStrange(String server) {
-    return '$server answered something that is not email. Check the address and the port of the server.';
+    return '$server trả về thứ không phải email. Hãy kiểm tra địa chỉ và cổng của máy chủ.';
   }
 
   @override
-  String get emailFaultSending => 'Reading works, but sending does not.';
+  String get emailFaultSending => 'Đọc được, nhưng gửi thì không.';
 
   @override
   String emailSays(String text) {
-    return 'It says: $text';
+    return 'Máy chủ báo: $text';
   }
 
   @override
@@ -8379,14 +8378,14 @@ class WordsVi extends Words {
 
   @override
   String noticeServiceAddress(String address) {
-    return 'In your network: $address';
+    return 'Trong mạng của bạn: $address';
   }
 
   @override
-  String get noticePillHide => 'Hide for this task';
+  String get noticePillHide => 'Ẩn cho công việc này';
 
   @override
-  String get noticePillMove => 'Move to the other side';
+  String get noticePillMove => 'Chuyển sang bên kia';
 
   @override
   String get noticeServicePaused => 'Các trợ lý đang tạm dừng';
@@ -8470,7 +8469,7 @@ class WordsVi extends Words {
 
   @override
   String get noticeUnreachableApple =>
-      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+      'Hiện iOS không cho FlutterClaw chạy nền. Hãy mở ứng dụng một lần, các trợ lý sẽ trả lời lại.';
 
   @override
   String get phoneReady => 'Sẵn sàng';
@@ -8594,7 +8593,7 @@ class WordsVi extends Words {
 
   @override
   String get phoneReachNoteIos =>
-      'Trong mạng Wi-Fi, kết nối không được mã hóa. Chỉ dùng ở nơi bạn tin tất cả mọi người, hoặc dùng VPN như Tailscale. iOS đóng kết nối khi bạn rời ứng dụng.';
+      'Trong mạng Wi-Fi, kết nối không được mã hóa. Chỉ dùng ở nơi bạn tin tất cả mọi người, hoặc dùng VPN như Tailscale. Kết nối vẫn tiếp tục khi bạn dùng ứng dụng khác, trong lúc các trợ lý trả lời mọi lúc.';
 
   @override
   String get phoneAddress => 'Địa chỉ của điện thoại này';
@@ -9204,13 +9203,13 @@ class WordsVi extends Words {
       'Điện thoại này không chạy được Linux. Các trợ lý vẫn làm việc với tệp, web và mọi thứ khác mà không cần nó.';
 
   @override
-  String get phoneSound => 'What agents play';
+  String get phoneSound => 'Nội dung trợ lý phát';
 
   @override
-  String get phoneSoundBack => 'Back 15 seconds';
+  String get phoneSoundBack => 'Lùi 15 giây';
 
   @override
-  String get phoneSoundForward => 'Forward 30 seconds';
+  String get phoneSoundForward => 'Tới 30 giây';
 
   @override
   String get pickModel => 'Mô hình';
@@ -9225,12 +9224,12 @@ class WordsVi extends Words {
 
   @override
   String pickModelTyped(String model, String company) {
-    return 'Use $model with $company';
+    return 'Dùng $model với $company';
   }
 
   @override
   String pickModelTypedMore(String company) {
-    return '$company does not list it. With a mistake in the name, it can’t answer.';
+    return '$company không liệt kê mô hình này. Nếu tên bị sai, nó không trả lời được.';
   }
 
   @override
@@ -9251,27 +9250,27 @@ class WordsVi extends Words {
   String get pickModelNoImages => 'Không xem được hình ảnh';
 
   @override
-  String get pickStandInAuto => 'Automatic';
+  String get pickStandInAuto => 'Tự động';
 
   @override
   String get pickStandInAutoMore =>
-      'Your other accounts take over, the most similar model first';
+      'Các tài khoản khác của bạn thay thế, mô hình giống nhất được thử trước';
 
   @override
-  String get pickStandInNever => 'Never';
+  String get pickStandInNever => 'Không bao giờ';
 
   @override
-  String get pickStandInNeverMore => 'The agent stops and tells you';
+  String get pickStandInNeverMore => 'Trợ lý dừng lại và báo cho bạn';
 
   @override
-  String get pickStandInList => 'Models you choose';
+  String get pickStandInList => 'Mô hình bạn chọn';
 
   @override
-  String get pickStandInListHint => 'Tap to add the first one';
+  String get pickStandInListHint => 'Chạm để thêm mô hình đầu tiên';
 
   @override
   String get pickStandInListMore =>
-      'They are tried in this order. They may cost more or less than the first one.';
+      'Được thử theo thứ tự này. Chúng có thể đắt hơn hoặc rẻ hơn mô hình đầu.';
 
   @override
   String get pickEffort => 'Suy luận';
@@ -9398,27 +9397,26 @@ class WordsVi extends Words {
   String get routinesRunning => 'Đang chạy';
 
   @override
-  String get routinesReminders => 'Reminders';
+  String get routinesReminders => 'Lời nhắc';
 
   @override
   String get routinesRemindersWhy =>
-      'The phone shows these by itself, without an agent or a network. To get one, ask an agent, such as “Remind me at 9 to call Ana”.';
+      'Điện thoại tự hiện các lời nhắc này, không cần trợ lý hay mạng. Để có lời nhắc, hãy nhờ một trợ lý, ví dụ “Nhắc tôi lúc 9 giờ gọi cho Ana”.';
 
   @override
-  String get routinesRemindersLate => 'They may come late';
+  String get routinesRemindersLate => 'Lời nhắc có thể đến muộn';
 
   @override
   String get routinesRemindersLateText =>
-      'Allow “Alarms & reminders” for FlutterClaw, and they come to the minute';
+      'Cho phép “Báo thức và lời nhắc” cho FlutterClaw, lời nhắc sẽ đến đúng từng phút';
 
   @override
   String routinesReminderDelete(String title) {
-    return 'Delete “$title”?';
+    return 'Xóa “$title”?';
   }
 
   @override
-  String get routinesReminderDeleteText =>
-      'This reminder will not come any more.';
+  String get routinesReminderDeleteText => 'Lời nhắc này sẽ không hiện nữa.';
 
   @override
   String routinesFacts(String first, String second) {
@@ -10014,7 +10012,7 @@ class WordsVi extends Words {
 
   @override
   String get routinesLateIos =>
-      'Khi FlutterClaw đang đóng, iOS quyết định lúc nào việc tự động được chạy. Việc đó có thể trễ nhiều giờ, hoặc không chạy.';
+      'Việc tự động chạy đúng giờ khi FlutterClaw đang mở hoặc trả lời mọi lúc. Khi iOS đã đóng ứng dụng, việc đó có thể bắt đầu muộn nhiều giờ, hoặc không chạy.';
 
   @override
   String get routinesLateAndroid =>
@@ -10191,7 +10189,7 @@ class WordsVi extends Words {
 
   @override
   String get routinesMayMail =>
-      'It reads and sorts your email without asking you, and can send some. Once it has read email from others, it sends nothing in that run.';
+      'Việc này đọc và sắp xếp email của bạn mà không hỏi bạn, và có thể gửi một số email. Một khi đã đọc email của người khác, nó không gửi gì thêm trong lần chạy đó.';
 
   @override
   String get routinesMayMessages =>
@@ -10237,7 +10235,7 @@ class WordsVi extends Words {
 
   @override
   String get routinesMayNoMail =>
-      'No email account is connected yet. Connect one on the page “Server”.';
+      'Chưa kết nối tài khoản email nào. Hãy kết nối ở trang “Máy chủ”.';
 
   @override
   String get routinesMayNoMessenger =>
@@ -10413,7 +10411,7 @@ class WordsVi extends Words {
   String get routinesKindFile => 'Một tệp thay đổi';
 
   @override
-  String get routinesKindMail => 'An email comes';
+  String get routinesKindMail => 'Có email đến';
 
   @override
   String get routinesKindMessage => 'Có tin nhắn đến';
@@ -10425,10 +10423,10 @@ class WordsVi extends Words {
   String get routinesKindLeave => 'Bạn rời một địa điểm';
 
   @override
-  String get routinesKindBoth => 'You arrive or leave';
+  String get routinesKindBoth => 'Bạn đến hoặc rời đi';
 
   @override
-  String get routinesKindAfter => 'Another routine is done';
+  String get routinesKindAfter => 'Một việc tự động khác đã xong';
 
   @override
   String get routinesKindWebhook => 'Một chương trình gọi đến';
@@ -10441,28 +10439,28 @@ class WordsVi extends Words {
       'Nhập địa chỉ của một trang, ví dụ example.com/news.';
 
   @override
-  String get routinesHomeSwitch => 'May open this address';
+  String get routinesHomeSwitch => 'Được mở địa chỉ này';
 
   @override
   String get routinesHomeWhy =>
-      'It is in your own network. This routine then opens it again and again, and no other address there.';
+      'Địa chỉ này nằm trong mạng riêng của bạn. Việc tự động này sẽ mở nó lặp đi lặp lại, và không mở địa chỉ nào khác ở đó.';
 
   @override
   String get routinesHomeMissing =>
-      'This address is in your own network. Turn this on, or type another address.';
+      'Địa chỉ này nằm trong mạng riêng của bạn. Hãy bật mục này, hoặc nhập địa chỉ khác.';
 
   @override
-  String get routinesAfterWhich => 'Runs after';
+  String get routinesAfterWhich => 'Chạy sau';
 
   @override
-  String get routinesAfterChoose => 'Choose one';
+  String get routinesAfterChoose => 'Chọn một việc';
 
   @override
   String get routinesAfterMissing =>
-      'Choose the routine that runs before this one.';
+      'Hãy chọn việc tự động chạy trước việc này.';
 
   @override
-  String get routinesAfterNone => 'This agent has no other routine yet.';
+  String get routinesAfterNone => 'Trợ lý này chưa có việc tự động nào khác.';
 
   @override
   String get routinesFile => 'Tệp';
@@ -10472,17 +10470,16 @@ class WordsVi extends Words {
       'Nhập tệp nào của trợ lý, ví dụ notes/shopping.md.';
 
   @override
-  String get routinesMailMissing =>
-      'The routine needs an account it can look at.';
+  String get routinesMailMissing => 'Việc tự động cần một tài khoản để xem.';
 
   @override
-  String get routinesMailFrom => 'From';
+  String get routinesMailFrom => 'Từ';
 
   @override
-  String get routinesMailFromHint => 'Anyone';
+  String get routinesMailFromHint => 'Bất kỳ ai';
 
   @override
-  String get routinesMailSubject => 'In the subject';
+  String get routinesMailSubject => 'Trong chủ đề';
 
   @override
   String get routinesOnlyWith => 'Chỉ khi có';
@@ -10556,11 +10553,11 @@ class WordsVi extends Words {
 
   @override
   String get routinesCostSmallPlace =>
-      'Within 50 m, the phone often notices it late.';
+      'Trong phạm vi 50 m, điện thoại thường nhận ra muộn.';
 
   @override
   String get routinesCostAfter =>
-      'It runs when the other one ends well, and gets its answer. Up to 5 routines can follow one another.';
+      'Việc này chạy khi việc kia kết thúc tốt, và nhận câu trả lời của việc đó. Có thể nối tiếp tối đa 5 việc tự động.';
 
   @override
   String get routinesCostCharger =>
@@ -10581,21 +10578,21 @@ class WordsVi extends Words {
   }
 
   @override
-  String get routinesOnMail => 'When an email comes';
+  String get routinesOnMail => 'Khi có email đến';
 
   @override
   String routinesOnMailWith(String text) {
-    return 'When an email about “$text” comes';
+    return 'Khi có email về “$text” đến';
   }
 
   @override
   String routinesOnMailFrom(String name) {
-    return 'When $name sends an email';
+    return 'Khi $name gửi email';
   }
 
   @override
   String routinesOnMailFromWith(String name, String text) {
-    return 'When $name sends an email about “$text”';
+    return 'Khi $name gửi email về “$text”';
   }
 
   @override
@@ -10634,20 +10631,19 @@ class WordsVi extends Words {
 
   @override
   String routinesOnBoth(String place) {
-    return 'When you arrive or leave: $place';
+    return 'Khi bạn đến hoặc rời: $place';
   }
 
   @override
-  String get routinesOnBothSomewhere =>
-      'When you arrive at a place or leave it';
+  String get routinesOnBothSomewhere => 'Khi bạn đến hoặc rời một địa điểm';
 
   @override
   String routinesOnAfter(String routine) {
-    return 'After “$routine”';
+    return 'Sau “$routine”';
   }
 
   @override
-  String get routinesOnAfterAnother => 'After another routine';
+  String get routinesOnAfterAnother => 'Sau một việc tự động khác';
 
   @override
   String get routinesOnCharger => 'Khi điện thoại bắt đầu sạc';
@@ -10832,7 +10828,7 @@ class WordsVi extends Words {
 
   @override
   String get searchWordsEmail =>
-      'mail, Gmail, iCloud, Yahoo, GMX, Outlook, IMAP, SMTP, inbox, account, password';
+      'thư, email, Gmail, iCloud, Yahoo, GMX, Outlook, IMAP, SMTP, hộp thư đến, tài khoản, mật khẩu';
 
   @override
   String get searchWordsServices =>
@@ -10852,7 +10848,7 @@ class WordsVi extends Words {
 
   @override
   String get searchWordsApps =>
-      'hỗ trợ tiếp cận, trợ năng, màn hình, chạm, gõ, thao tác, điều khiển, tự động hóa, Google Play, đánh thức, WhatsApp';
+      'hỗ trợ tiếp cận, trợ năng, màn hình, chạm, gõ, thao tác, điều khiển, tự động hóa, đánh thức, WhatsApp';
 
   @override
   String get searchWordsLendingHistory =>
@@ -10910,7 +10906,7 @@ class WordsVi extends Words {
 
   @override
   String get serverStartWhy =>
-      'Bạn hoặc Android đã dừng nó. Cho đến khi bạn khởi động, các trợ lý chỉ trả lời khi ứng dụng đang mở.';
+      'Bạn hoặc điện thoại đã dừng nó. Cho đến khi bạn khởi động, các trợ lý chỉ trả lời khi ứng dụng đang mở.';
 
   @override
   String get serverSwitch => 'Trả lời mọi lúc';
@@ -10921,7 +10917,7 @@ class WordsVi extends Words {
 
   @override
   String get serverSwitchOnApple =>
-      'Your agents also work while you use other apps or the phone is locked.';
+      'Các trợ lý vẫn làm việc khi bạn dùng ứng dụng khác hoặc khi điện thoại bị khóa.';
 
   @override
   String get serverSwitchOff => 'Các trợ lý chỉ trả lời khi ứng dụng đang mở.';
@@ -10935,7 +10931,7 @@ class WordsVi extends Words {
 
   @override
   String get serverChargingWhyApple =>
-      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
+      'Không cắm sạc thì trợ lý chỉ trả lời khi ứng dụng đang mở. Khi cắm sạc, hãy mở ứng dụng một lần.';
 
   @override
   String serverSince(String time) {
@@ -10965,14 +10961,14 @@ class WordsVi extends Words {
 
   @override
   String get serverApple =>
-      'iPhone không cho ứng dụng nào chạy nền lâu. Trợ lý ở đây trả lời khi ứng dụng đang mở. Tin nhắn đến trong lúc đó được trả lời khi bạn mở ứng dụng.';
+      'iOS có thể đóng ứng dụng khi ứng dụng khác cần bộ nhớ. Khởi động lại máy cũng đóng ứng dụng, vuốt bỏ nó cũng vậy. Hãy mở một lần, các trợ lý sẽ trả lời lại.';
 
   @override
   String get serverMode => 'Chế độ máy chủ';
 
   @override
   String get serverModeWhy =>
-      'Giữ ứng dụng mở khi cắm sạc, để các trợ lý luôn trả lời.';
+      'Giữ ứng dụng mở khi cắm sạc, để iOS không can thiệp vào nó.';
 
   @override
   String get serverModeOn => 'Các trợ lý đang trả lời';
@@ -11052,7 +11048,7 @@ class WordsVi extends Words {
 
   @override
   String get serverSetupStayWhy =>
-      'Nếu bạn mở ứng dụng khác hoặc khóa điện thoại, các trợ lý phải chờ. Câu trả lời đang được viết có khoảng nửa phút để viết xong.';
+      'iOS có thể đóng ứng dụng không hiện trên màn hình, chẳng hạn khi ứng dụng khác cần bộ nhớ.';
 
   @override
   String get serverSetupPin => 'Ghim ứng dụng';
@@ -11250,7 +11246,7 @@ class WordsVi extends Words {
 
   @override
   String get serverTestWhy =>
-      'Xem mọi thứ có hoạt động không, và giúp sửa chỗ chưa được';
+      'Kiểm tra xem mọi thứ có hoạt động không, và giúp sửa chỗ chưa được';
 
   @override
   String get serverTestAgain => 'Kiểm tra lại';
@@ -11315,7 +11311,7 @@ class WordsVi extends Words {
 
   @override
   String get serverRunNot =>
-      'Đáng lẽ phải đang chạy nhưng không chạy. Bạn hoặc Android đã dừng nó. Chạm vào đây để khởi động.';
+      'Đáng lẽ phải đang chạy nhưng không chạy. Bạn hoặc điện thoại đã dừng nó. Chạm vào đây để khởi động.';
 
   @override
   String serverAccountFine(String names) {
@@ -11404,12 +11400,12 @@ class WordsVi extends Words {
 
   @override
   String serverPulseLate(String time) {
-    return 'Android không đánh thức ứng dụng như lẽ ra phải làm. Từ $time đến nay chưa đánh thức.';
+    return 'Android đánh thức ứng dụng quá thưa. Lần gần nhất: $time';
   }
 
   @override
   String serverPulseNever(String time) {
-    return 'Android chưa đánh thức ứng dụng từ $time.';
+    return 'Android chưa đánh thức ứng dụng một lần nào từ $time.';
   }
 
   @override
@@ -11497,11 +11493,11 @@ class WordsVi extends Words {
       'Khóa của dịch vụ sẽ bị xóa khỏi điện thoại này, và trợ lý sẽ không còn công cụ của dịch vụ.';
 
   @override
-  String get servicesAddress => 'Địa chỉ';
+  String get servicesAddress => 'Địa chỉ hoặc lệnh';
 
   @override
   String get servicesAddressHelp =>
-      'Địa chỉ máy chủ MCP của dịch vụ. Bạn có thể tìm trong phần trợ giúp của dịch vụ.';
+      'Địa chỉ máy chủ MCP của dịch vụ, lệnh để khởi động nó, hoặc đoạn JSON trên trang của dịch vụ. Bạn có thể tìm trong phần trợ giúp của dịch vụ.';
 
   @override
   String get servicesPlain =>
@@ -11620,172 +11616,171 @@ class WordsVi extends Words {
 
   @override
   String get servicesUnreadable =>
-      'This can’t be read. Copy the whole part again, with all its braces.';
+      'Không đọc được nội dung này. Hãy sao chép lại toàn bộ, gồm đủ mọi dấu ngoặc nhọn.';
 
   @override
-  String get servicesNoServer => 'There is no service in this text.';
+  String get servicesNoServer => 'Văn bản này không có dịch vụ nào.';
 
   @override
   String get servicesOneCommand =>
-      'Only one command can be started, without signs such as | and &&.';
+      'Chỉ khởi động được một lệnh, không kèm các ký hiệu như | và &&.';
 
   @override
   String get servicesContainer =>
-      'This needs Docker, which a phone can’t run. Look in the help of the service for a command with npx or uvx.';
+      'Dịch vụ này cần Docker, điện thoại không chạy được. Hãy tìm trong phần trợ giúp của dịch vụ một lệnh dùng npx hoặc uvx.';
 
   @override
-  String get servicesHeaders => 'Headers';
+  String get servicesHeaders => 'Header';
 
   @override
   String get servicesHeadersText =>
-      'What the service asks for besides a key. It stays in this phone’s secure storage, and only this service gets it.';
+      'Những gì dịch vụ yêu cầu ngoài khóa. Chúng được giữ trong bộ lưu trữ an toàn của điện thoại này, và chỉ dịch vụ này nhận được.';
 
   @override
-  String get servicesHeaderAdd => 'Add a header';
+  String get servicesHeaderAdd => 'Thêm header';
 
   @override
-  String get servicesVariableAdd => 'Add a key or setting';
+  String get servicesVariableAdd => 'Thêm khóa hoặc cài đặt';
 
   @override
   String get servicesValueName =>
-      'Its name, exactly as the help of the service writes it.';
+      'Tên của nó, đúng y như phần trợ giúp của dịch vụ viết.';
 
   @override
   String get servicesValueBadName =>
-      'This name can’t be used. Check how the help of the service writes it.';
+      'Không dùng được tên này. Hãy xem phần trợ giúp của dịch vụ viết tên đó thế nào.';
 
   @override
   String servicesValueRemove(String name) {
-    return 'Remove $name';
+    return 'Gỡ $name';
   }
 
   @override
-  String get servicesEdit => 'Change service';
+  String get servicesEdit => 'Thay đổi dịch vụ';
 
   @override
   String get servicesOther =>
-      'This is another service. The keys of the old one are deleted, and your agents ask again before they use the new tools.';
+      'Đây là một dịch vụ khác. Khóa của dịch vụ cũ sẽ bị xóa, và các trợ lý sẽ hỏi lại trước khi dùng các công cụ mới.';
 
   @override
   String get servicesOnlyOne =>
-      'There are several services in this text. Paste only one here.';
+      'Văn bản này có nhiều dịch vụ. Mỗi lần chỉ dán một dịch vụ ở đây.';
 
   @override
-  String get servicesInclude => 'Connect this service';
+  String get servicesInclude => 'Kết nối dịch vụ này';
 
   @override
   String servicesAllConnect(int count) {
-    return 'Connect $count';
+    return 'Kết nối $count';
   }
 
   @override
-  String get servicesRun => 'What will run';
+  String get servicesRun => 'Những gì sẽ chạy';
 
   @override
-  String get servicesRunHere => 'A program on this phone';
+  String get servicesRunHere => 'Một chương trình trên điện thoại này';
 
   @override
   String servicesRunFrom(String registry) {
-    return 'It is downloaded from $registry';
+    return 'Được tải về từ $registry';
   }
 
   @override
   String servicesRunFromText(String package) {
-    return '$package. Anybody can publish there, so go on only if you trust it.';
+    return '$package. Ai cũng có thể đăng chương trình ở đó, nên chỉ tiếp tục nếu bạn tin nó.';
   }
 
   @override
   String servicesRunNeeds(String programs) {
-    return 'It needs $programs';
+    return 'Cần $programs';
   }
 
   @override
-  String get servicesRunNeedsText => 'Installed in Linux if missing.';
+  String get servicesRunNeedsText => 'Nếu thiếu sẽ được cài trong Linux.';
 
   @override
-  String get servicesRunCan => 'It can use the internet';
+  String get servicesRunCan => 'Dùng được internet';
 
   @override
   String get servicesRunCannot =>
-      'It can’t see your apps, the files of your agents or other services.';
+      'Không thấy được ứng dụng của bạn, tệp của trợ lý hay dịch vụ khác.';
 
   @override
   String servicesRunFiles(String agent) {
-    return 'It can use the internet and the files of $agent';
+    return 'Dùng được internet và tệp của $agent';
   }
 
   @override
-  String get servicesAllow => 'Allow and start';
+  String get servicesAllow => 'Cho phép và khởi động';
 
   @override
-  String get servicesVariables => 'Keys and settings';
+  String get servicesVariables => 'Khóa và cài đặt';
 
   @override
   String get servicesVariablesText =>
-      'What the program asks for. It stays in this phone’s secure storage, and only this program gets it.';
+      'Những gì chương trình yêu cầu. Chúng được giữ trong bộ lưu trữ an toàn của điện thoại này, và chỉ chương trình này nhận được.';
 
   @override
-  String get servicesVariableMissing => 'No value yet';
+  String get servicesVariableMissing => 'Chưa có giá trị';
 
   @override
-  String get servicesNeedsConsent => 'Waits for you';
+  String get servicesNeedsConsent => 'Đang chờ bạn';
 
   @override
-  String get servicesNeedsLinux => 'Needs Linux';
+  String get servicesNeedsLinux => 'Cần Linux';
 
   @override
-  String get servicesInstalling => 'Installing what it needs…';
+  String get servicesInstalling => 'Đang cài những thứ cần thiết…';
 
   @override
-  String get servicesStarting =>
-      'Starting. The first time can take some minutes.';
+  String get servicesStarting => 'Đang khởi động. Lần đầu có thể mất vài phút.';
 
   @override
-  String get servicesConsent => 'May this program run?';
+  String get servicesConsent => 'Cho chương trình này chạy?';
 
   @override
   String get servicesConsentText =>
-      'It was brought over from elsewhere, or its command has changed. Nothing runs until you allow it.';
+      'Nó được chuyển từ nơi khác sang, hoặc lệnh của nó đã thay đổi. Không có gì chạy cho đến khi bạn cho phép.';
 
   @override
-  String get servicesLinux => 'It needs Linux';
+  String get servicesLinux => 'Cần Linux';
 
   @override
   String get servicesLinuxText =>
-      'The program runs in a small Linux system inside this app. Install it once for all services and agents.';
+      'Chương trình chạy trong một hệ thống Linux nhỏ bên trong ứng dụng này. Cài một lần cho mọi dịch vụ và trợ lý.';
 
   @override
   String get servicesLinuxBroken =>
-      'Linux can’t start. Installing it again repairs it.';
+      'Linux không khởi động được. Cài lại sẽ sửa được.';
 
   @override
   String get servicesLinuxCannot =>
-      'This phone can’t run Linux, so it can’t run this service. Services with a web address work.';
+      'Điện thoại này không chạy được Linux, nên không chạy được dịch vụ này. Dịch vụ có địa chỉ web thì dùng được.';
 
   @override
-  String get servicesProgramFailed => 'The program doesn’t work';
+  String get servicesProgramFailed => 'Chương trình không hoạt động';
 
   @override
-  String get servicesFiles => 'Files it can use';
+  String get servicesFiles => 'Tệp được dùng';
 
   @override
-  String get servicesFilesNone => 'Only its own';
+  String get servicesFilesNone => 'Chỉ tệp của riêng nó';
 
   @override
   String servicesFilesOf(String agent) {
-    return 'Those of $agent too';
+    return 'Cả tệp của $agent';
   }
 
   @override
   String servicesFilesText(String folder) {
-    return 'It can read, change and delete the files of this agent. It finds them in $folder.';
+    return 'Nó có thể đọc, thay đổi và xóa tệp của trợ lý này. Nó thấy các tệp đó trong $folder.';
   }
 
   @override
-  String get servicesOutput => 'What the program wrote';
+  String get servicesOutput => 'Những gì chương trình đã ghi ra';
 
   @override
-  String get servicesOutputEmpty => 'It has not written anything yet.';
+  String get servicesOutputEmpty => 'Chương trình chưa ghi ra gì.';
 
   @override
   String get servicesSearch => 'Tìm trên web';
@@ -12049,8 +12044,7 @@ class WordsVi extends Words {
       'Trợ lý trên điện thoại này không hoạt động';
 
   @override
-  String get settingsBrokenText =>
-      'Mở “Điện thoại này” để xem chuyện gì đã xảy ra.';
+  String get settingsBrokenText => 'Mở “Máy chủ” để xem chuyện gì đã xảy ra.';
 
   @override
   String settingsSignedOutTitle(String machine) {
@@ -12130,10 +12124,10 @@ class WordsVi extends Words {
   String get settingsNotifyRoutinesText => 'Kết quả của một việc tự động';
 
   @override
-  String get settingsNotifyReminders => 'Reminders';
+  String get settingsNotifyReminders => 'Lời nhắc';
 
   @override
-  String get settingsNotifyRemindersText => 'What you wanted to be reminded of';
+  String get settingsNotifyRemindersText => 'Những điều bạn muốn được nhắc';
 
   @override
   String get settingsNotifyProblems => 'Sự cố';
@@ -12150,21 +12144,21 @@ class WordsVi extends Words {
       'Tiến độ công việc, và cho biết có thể kết nối tới trợ lý';
 
   @override
-  String get settingsNotifyElsewhere => 'While you use other apps';
+  String get settingsNotifyElsewhere => 'Khi bạn dùng ứng dụng khác';
 
   @override
-  String get settingsNotifyAbove => 'Show work above other apps';
+  String get settingsNotifyAbove => 'Hiện công việc trên ứng dụng khác';
 
   @override
   String get settingsNotifyAboveNote =>
-      'When an agent works for more than a few seconds, a small bubble at the edge of the screen says what it does. Tap it to open the chat, or swipe it away.';
+      'Khi trợ lý làm việc lâu hơn vài giây, một bong bóng nhỏ ở mép màn hình cho biết trợ lý đang làm gì. Chạm vào để mở đoạn chat, hoặc vuốt bỏ.';
 
   @override
-  String get settingsNotifyAboveAllow => 'Allow it in Android';
+  String get settingsNotifyAboveAllow => 'Cho phép trong Android';
 
   @override
   String get settingsNotifyAboveAllowText =>
-      'Turn on “Display over other apps” for FlutterClaw.';
+      'Bật “Hiển thị trên ứng dụng khác” cho FlutterClaw.';
 
   @override
   String get settingsNotifyContent => 'Nội dung hiển thị';
@@ -12214,11 +12208,11 @@ class WordsVi extends Words {
   String get settingsVoiceLanguage => 'Ngôn ngữ bạn nói';
 
   @override
-  String get settingsVoiceSendDictated => 'Send what I dictate';
+  String get settingsVoiceSendDictated => 'Gửi nội dung tôi đọc';
 
   @override
   String get settingsVoiceSendDictatedNote =>
-      'After three seconds of silence. Otherwise it waits in the message field, where you can correct it.';
+      'Sau ba giây im lặng. Nếu tắt, nội dung nằm chờ trong ô tin nhắn để bạn sửa.';
 
   @override
   String get settingsVoiceSameAsPhone => 'Giống điện thoại';
@@ -12230,10 +12224,10 @@ class WordsVi extends Words {
   String get settingsCallsBy => 'Tài khoản cho cuộc gọi';
 
   @override
-  String get settingsCallsModel => 'Model for calls';
+  String get settingsCallsModel => 'Mô hình cho cuộc gọi';
 
   @override
-  String get settingsCallsModelAutoText => 'The best one the account has';
+  String get settingsCallsModelAutoText => 'Mô hình tốt nhất mà tài khoản có';
 
   @override
   String get settingsCallsVoice => 'Giọng nói trong cuộc gọi';
@@ -12363,25 +12357,25 @@ class WordsVi extends Words {
       'Người khác không đọc được đoạn chat của bạn từ danh sách ứng dụng đang mở.';
 
   @override
-  String get settingsPrivacyPictures => 'Load pictures from the web';
+  String get settingsPrivacyPictures => 'Tải hình ảnh từ web';
 
   @override
-  String get settingsPrivacyPicturesAlways => 'Always';
+  String get settingsPrivacyPicturesAlways => 'Luôn luôn';
 
   @override
-  String get settingsPrivacyPicturesAsk => 'Ask';
+  String get settingsPrivacyPicturesAsk => 'Hỏi trước';
 
   @override
   String get settingsPrivacyPicturesAlwaysText =>
-      'You are only asked when an address could give away something private.';
+      'Bạn chỉ được hỏi khi một địa chỉ có thể làm lộ điều riêng tư.';
 
   @override
   String get settingsPrivacyPicturesAskText =>
-      'One tap loads all pictures of an answer.';
+      'Một lần chạm sẽ tải mọi hình ảnh của một câu trả lời.';
 
   @override
   String get settingsPrivacyPicturesNote =>
-      'Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.';
+      'Trợ lý có thể hiện hình ảnh trong câu trả lời. Trang web chứa hình sẽ biết hình đã được tải.';
 
   @override
   String get settingsLockFace => 'Yêu cầu Face ID';
@@ -12776,7 +12770,7 @@ class WordsVi extends Words {
 
   @override
   String get settingsHelpNoticeApple =>
-      'Phải cho phép ứng dụng gửi thông báo. iPhone không cho ứng dụng giữ kết nối khi chạy nền, nên trợ lý trên điện thoại này trả lời khi ứng dụng đang mở. Khi cắm sạc, chế độ máy chủ giữ cho trợ lý luôn thức.';
+      'Phải cho phép ứng dụng gửi thông báo. Trợ lý trên điện thoại này vẫn làm việc khi bạn dùng ứng dụng khác hoặc khi điện thoại bị khóa. Sau khi khởi động lại máy, hoặc khi iOS hay bạn đã đóng ứng dụng, hãy mở nó một lần.';
 
   @override
   String get settingsHelpNoticeDo => 'Kiểm tra thông báo';
@@ -13089,11 +13083,11 @@ class WordsVi extends Words {
   String get settingsSetReachAlwaysMore => 'Tốn pin hơn';
 
   @override
-  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+  String get settingsSetCheaper => 'Dùng mô hình rẻ hơn khi pin gần hết';
 
   @override
   String get settingsSetCheaperText =>
-      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
+      'Khi pin còn 10 % trở xuống và không cắm sạc, một mô hình rẻ hơn trả lời tin nhắn và việc tự động trong lúc không ai đang chờ trong ứng dụng. Mô hình đó phải làm được những việc tương tự.';
 
   @override
   String get settingsSetReliability => 'Khả năng liên lạc với trợ lý';
@@ -13159,7 +13153,7 @@ class WordsVi extends Words {
 
   @override
   String talkOngoing(String agent) {
-    return 'Talking with $agent';
+    return 'Đang nói chuyện với $agent';
   }
 
   @override
@@ -13332,11 +13326,11 @@ class WordsVi extends Words {
   String get toolsetAgentsMore => 'Tạo, thay đổi và xóa trợ lý';
 
   @override
-  String get toolsetServices => 'Services';
+  String get toolsetServices => 'Dịch vụ';
 
   @override
   String get toolsetServicesMore =>
-      'Connect services that bring more tools, and remove them';
+      'Kết nối dịch vụ mang thêm công cụ, và gỡ chúng';
 
   @override
   String get toolsetMessaging => 'Tin nhắn';
@@ -13349,7 +13343,7 @@ class WordsVi extends Words {
   String get toolsetEmail => 'Email';
 
   @override
-  String get toolsetEmailMore => 'Read, sort and send your email';
+  String get toolsetEmailMore => 'Đọc, sắp xếp và gửi email của bạn';
 
   @override
   String get toolsetMedia => 'Hình ảnh';
@@ -13700,7 +13694,7 @@ class WordsVi extends Words {
 
   @override
   String get welcomeServerAboutApple =>
-      'Trợ lý của bạn sống ở đây và trả lời khi ứng dụng đang mở. Chế độ máy chủ giữ ứng dụng luôn mở, trên một điện thoại được cắm sạc.';
+      'Trợ lý của bạn sống ở đây và vẫn trả lời khi bạn dùng ứng dụng khác hoặc khi điện thoại bị khóa. Nếu iOS đóng ứng dụng, hãy mở nó một lần. Giữ điện thoại có mạng, và cắm sạc nếu được.';
 
   @override
   String get welcomeServerNotices => 'Thông báo';
@@ -13993,7 +13987,7 @@ class WordsVi extends Words {
       'schedule': 'Không đọc được lịch chạy.',
       'dayAndWeekday': 'Lịch chạy giờ sẽ rơi vào những ngày khác.',
       'dormant': 'Trợ lý không được dùng, nên trước đây cũng không chạy.',
-      'missed': 'Ngày đã qua.',
+      'missed': 'Phiên bản cũ đã dừng khi việc này đang chạy, nên có thể nó đã xong rồi.',
       'task': 'Nội dung công việc bị trống hoặc quá dài.',
       'tooMany': 'Số lượng nhiều hơn mức phiên bản này chạy được.',
       'other': 'Hãy kiểm tra trước khi bật.',
@@ -14011,7 +14005,7 @@ class WordsVi extends Words {
 
   @override
   String get welcomeNoteRoutinesHomePage =>
-      'They look at a device in your own network. Turn them on if they may open its address.';
+      'Các việc này xem một thiết bị trong mạng riêng của bạn. Hãy bật nếu chúng được phép mở địa chỉ của thiết bị đó.';
 
   @override
   String get welcomeNoteHeartbeat => 'Heartbeat giờ là một việc tự động';
@@ -14035,7 +14029,7 @@ class WordsVi extends Words {
 
   @override
   String get welcomeNotePlaceMissing =>
-      'Bản này không nhận ra được địa điểm, nên việc này không chạy. Bản từ GitHub thì được.';
+      'Điện thoại này không nhận ra được địa điểm, nên việc này không chạy.';
 
   @override
   String welcomeNoteLeftOut(String name) {
@@ -14072,30 +14066,30 @@ class WordsVi extends Words {
 
   @override
   String welcomeNoteOpen(String channel) {
-    return 'Everybody can still write to your agent on $channel';
+    return 'Ai cũng vẫn nhắn được cho trợ lý của bạn trên $channel';
   }
 
   @override
   String get welcomeNoteOpenAbout =>
-      'As you had chosen. People you haven’t added can now only chat and have it look things up on the web. They get nothing of your phone, your files or its memory.';
+      'Đúng như bạn đã chọn. Người bạn chưa thêm giờ chỉ có thể trò chuyện và nhờ trợ lý tra cứu trên web. Họ không nhận được gì từ điện thoại, tệp của bạn hay bộ nhớ của trợ lý.';
 
   @override
   String welcomeNoteListed(String channel) {
-    return 'On $channel, only people you add get an answer';
+    return 'Trên $channel, chỉ người bạn thêm mới được trả lời';
   }
 
   @override
   String get welcomeNoteListedAbout =>
-      'Until now, others who wrote to you got a code or an answer. Now they notice nothing.';
+      'Trước đây, người khác nhắn cho bạn sẽ nhận được một mã hoặc câu trả lời. Giờ họ không nhận thấy gì cả.';
 
   @override
   String welcomeNoteGroups(String channel) {
-    return 'Đã tắt các nhóm trên $channel';
+    return 'Các nhóm trên $channel vẫn tiếp tục';
   }
 
   @override
   String get welcomeNoteGroupsAbout =>
-      'Hãy cho phép từng nhóm mà trợ lý được trả lời.';
+      'Trợ lý trả lời ở những nơi trước đây đã trả lời. Trong nhóm, giờ trợ lý chỉ trò chuyện, tìm trên web và đọc trang web. Bạn có thể tắt từng nhóm ở trang của ứng dụng nhắn tin.';
 
   @override
   String welcomeNoteChannel(String channel) {
@@ -14108,12 +14102,12 @@ class WordsVi extends Words {
 
   @override
   String welcomeNoteService(String service) {
-    return 'Không dùng được dịch vụ $service nữa';
+    return 'Dịch vụ $service đang chờ bạn';
   }
 
   @override
   String get welcomeNoteServiceAbout =>
-      'Đó là một chương trình mà ứng dụng này không chạy được. Dịch vụ có địa chỉ web thì dùng được.';
+      'Đó là một chương trình. Hãy mở nó, xem những gì sẽ chạy, rồi cho phép.';
 
   @override
   String welcomeNoteOff(String name) {
@@ -14135,19 +14129,19 @@ class WordsVi extends Words {
 
   @override
   String welcomeNoteMailPassword(String address) {
-    return '$address needs its password';
+    return '$address cần mật khẩu';
   }
 
   @override
   String get welcomeNoteMailPasswordAbout =>
-      'The old version had none for this email account. Enter it on the page “Email”, then your agents can use it.';
+      'Phiên bản cũ không có mật khẩu cho tài khoản email này. Nhập mật khẩu ở trang “Email”, sau đó các trợ lý dùng được tài khoản.';
 
   @override
-  String get welcomeNoteMail => 'Enter your email account again';
+  String get welcomeNoteMail => 'Nhập lại tài khoản email của bạn';
 
   @override
   String get welcomeNoteMailAbout =>
-      'Its address or its servers were not complete. Add it on the page “Email”.';
+      'Địa chỉ hoặc máy chủ của nó chưa đầy đủ. Hãy thêm ở trang “Email”.';
 
   @override
   String get welcomeNoteKeyAbout => 'Phiên bản cũ không còn giữ khóa.';
@@ -14165,18 +14159,19 @@ class WordsVi extends Words {
 
   @override
   String get welcomeNoteReach =>
-      'Tạm thời thiết bị khác không kết nối được tới trợ lý của bạn';
+      'Mạng của bạn vẫn kết nối được tới điện thoại này';
 
   @override
   String get welcomeNoteReachAbout =>
-      'Cho phép ở trang “Máy chủ”, mục “Ứng dụng và máy tính”.';
+      'Trước đây điện thoại này mở cho thiết bị khác, và hiện vẫn mở cho người có khóa. Bạn có thể đổi ở trang “Máy chủ”, mục “Ứng dụng và máy tính”.';
 
   @override
-  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+  String get welcomeNoteGatewayKey =>
+      'Các chương trình cần khóa mới cho điện thoại này';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+      'Khóa cũ ngắn đến mức người khác có thể đoán được. Hãy tạo khóa mới ở trang “Máy chủ”, mục “Ứng dụng và máy tính”.';
 
   @override
   String get welcomeNoteSearch => 'Trợ lý tìm trên web bằng dịch vụ khác';
@@ -14219,11 +14214,11 @@ class WordsVi extends Words {
   String get welcomeNoteSignalAbout => 'Các đoạn chat cũ vẫn còn để đọc.';
 
   @override
-  String get welcomeNoteAppleLinux => 'Linux has to be installed again';
+  String get welcomeNoteAppleLinux => 'Phải cài lại Linux';
 
   @override
   String get welcomeNoteAppleLinuxAbout =>
-      'The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.';
+      'Bản cũ không chuyển sang được. Hãy cài bản mới khi bạn muốn trợ lý chạy chương trình. Tệp từ bản cũ sẽ được chuyển vào đó.';
 
   @override
   String get whenNow => 'vừa xong';

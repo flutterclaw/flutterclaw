@@ -3,6 +3,7 @@
   "talkTable": "{count, plural, =0{Er staat een tabel in de chat.} one{Er staat een tabel met {count} rij in de chat.} other{Er staat een tabel met {count} rijen in de chat.}}",
   "talkNeedsYou": "Ik heb je antwoord op het scherm nodig.",
   "talkWaits": "Heeft je nodig",
+  "talkOngoing": "Gesprek met {agent}",
   "talkFiles": "{count, plural, one{Het bestand staat in de chat.} other{De {count} bestanden staan in de chat.}}",
   "talkPictures": "{count, plural, one{Gaat mee met {count} afbeelding} other{Gaat mee met {count} afbeeldingen}}",
   "talkAddPicture": "Foto maken",

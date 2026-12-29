@@ -33,6 +33,8 @@
   "appsWrite": "Scrivere a {person} in {app}",
   "appsWriteAnybody": "Scrivere in {app}",
   "appsRemove": "Rimuovi",
+  "appsAbove": "Aprire app in qualsiasi momento",
+  "appsAboveMore": "I tuoi agenti possono così aprire un’app, una pagina o la mappa anche mentre usi altro. Android lo chiama “Mostra sopra altre app”.",
   "appsAway": "Quando non ci sei",
   "appsWake": "Accendere lo schermo",
   "appsWakeMore": "Per le routine e i tuoi messaggi mentre nessuno usa il telefono. Gli agenti usano allora le altre app come se lo avessi sbloccato tu.",

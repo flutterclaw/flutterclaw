@@ -33,6 +33,8 @@
   "appsWrite": "Escrever para {person} em {app}",
   "appsWriteAnybody": "Escrever em {app}",
   "appsRemove": "Remover",
+  "appsAbove": "Abrir apps a qualquer momento",
+  "appsAboveMore": "Assim, seus agentes podem abrir um app, uma página ou o mapa também enquanto você usa outra coisa. O Android chama isso de “Sobrepor a outros apps”.",
   "appsAway": "Quando você não está",
   "appsWake": "Acender a tela",
   "appsWakeMore": "Para rotinas e para suas mensagens enquanto ninguém usa o celular. Os agentes então usam outros apps como se você tivesse desbloqueado o celular.",

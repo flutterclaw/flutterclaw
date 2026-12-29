@@ -54,6 +54,7 @@
   "chatsArchiveEmptyText": "Lưu trữ đoạn chat để cất đi mà không mất.",
   "chatsNewsTitle": "Điện thoại của bạn giờ là máy chủ",
   "chatsNewsAlways": "Các trợ lý trả lời trong WhatsApp và các ứng dụng nhắn tin khác, cả khi ứng dụng đã đóng.",
+  "chatsNewsAlwaysApple": "Các trợ lý trả lời trên WhatsApp và các ứng dụng nhắn tin khác, cả khi bạn dùng ứng dụng khác hoặc khi điện thoại bị khóa.",
   "chatsNewsOpen": "Các trợ lý trả lời trong WhatsApp và các ứng dụng nhắn tin khác khi ứng dụng đang mở.",
   "chatsNewsApps": "Trợ lý còn có thể dùng các ứng dụng khác trên điện thoại, nếu bạn cho phép.",
   "chatsNewsServer": "Mở “Máy chủ”",

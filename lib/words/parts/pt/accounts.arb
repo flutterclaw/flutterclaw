@@ -17,6 +17,7 @@
   "accountsDefaultFailing": "{company}, onde fica seu modelo padrão, respondeu com erro da última vez.",
   "accountsFix": "Corrigir",
   "accountsFallbacks": "Se ele não responder",
+  "accountsFallbacksSaved": "Salvo para todos os agentes",
   "accountsFallbackAdd": "Adicionar modelo reserva",
   "accountsFallbackThere": "Esse modelo já está em uso aqui.",
   "accountsFallbackRemoved": "Modelo reserva removido",
@@ -84,6 +85,7 @@
   "accountsAtHome": "No seu próprio computador",
   "accountsOwnServer": "Seu próprio servidor",
   "accountsOwnServerText": "LM Studio ou qualquer servidor que funcione como OpenAI ou Anthropic",
+  "accountsOwnServerTextInChina": "LM Studio ou qualquer outro servidor seu que execute modelos",
   "accountsConnectedState": "Conectado",
   "accountsFreeToTry": "{summary} · Grátis para testar",
   "accountsConnectOwnServer": "Conectar seu próprio servidor",
@@ -140,6 +142,7 @@
   "accountsDisconnectNext": "Seu modelo padrão é um dos modelos desta conta. Um modelo de outra conta assume o lugar.",
   "accountsConnectedWith": "{count, plural, =0{Conectado} one{Conectado · {count} modelo} many{Conectado · {count} de modelos} other{Conectado · {count} modelos}}",
   "accountsNoneFound": "Nenhum provedor de IA com esse nome. Se o servidor dele funciona como OpenAI ou Anthropic, conecte-o como “Seu próprio servidor”.",
+  "accountsNoneFoundInChina": "Nenhum provedor de IA com esse nome. Se você tem um servidor próprio, conecte-o como “Seu próprio servidor”.",
   "accountsGetKey": "Obter uma chave de {company}",
   "accountsGetKeyText": "Entre lá ou crie uma conta. Toque no botão que cria uma chave e copie a chave. A maioria dos provedores de IA só a mostra uma vez.",
   "accountsPasteKey": "Cole aqui",
@@ -236,5 +239,7 @@
   "accountsMediaNeeds": "Precisa de outra conta",
   "accountsMediaGone": "{company} não pode fazer isso.",
   "accountsVoiceWho": "Possível com a OpenAI, se você usar uma chave, e com Groq, Mistral, Google e OpenRouter.",
-  "accountsPicturesWho": "Possível com a OpenAI e a xAI, se você usar uma chave, e com Google e OpenRouter."
+  "accountsPicturesWho": "Possível com a OpenAI e a xAI, se você usar uma chave, e com Google e OpenRouter.",
+  "accountsVoiceWhoInChina": "Possível com Groq, Mistral e OpenRouter.",
+  "accountsPicturesWhoInChina": "Possível com OpenRouter."
 }

@@ -3,6 +3,7 @@
   "talkTable": "{count, plural, =0{Ada tabel di chat.} =1{Ada tabel dengan satu baris di chat.} other{Ada tabel dengan {count} baris di chat.}}",
   "talkNeedsYou": "Saya butuh jawaban Anda di layar.",
   "talkWaits": "Butuh Anda",
+  "talkOngoing": "Sedang bicara dengan {agent}",
   "talkFiles": "{count, plural, =1{Filenya ada di chat.} other{{count} file ada di chat.}}",
   "talkPictures": "{count, plural, =1{Disertai satu gambar} other{Disertai {count} gambar}}",
   "talkAddPicture": "Ambil foto",

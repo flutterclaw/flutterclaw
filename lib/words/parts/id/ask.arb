@@ -31,6 +31,7 @@
   "askScreenPaused": "Dijeda selagi Anda memakai ponsel",
   "askScreenWaits": "Menunggu jawaban Anda",
   "askScreenOpen": "Buka FlutterClaw",
+  "askScreenAnswer": "Jawaban Anda",
   "askNeedsYou": "{agent} butuh Anda di halaman web",
   "askOpenPage": "Buka halaman"
 }

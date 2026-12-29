@@ -17,6 +17,7 @@
   "accountsDefaultFailing": "Varsayılan modelinizin sağlayıcısı son olarak hata verdi: {company}.",
   "accountsFix": "Düzelt",
   "accountsFallbacks": "Yanıt vermezse",
+  "accountsFallbacksSaved": "Tüm ajanlar için kaydedildi",
   "accountsFallbackAdd": "Alternatif model ekle",
   "accountsFallbackThere": "Bu model burada zaten kullanılıyor.",
   "accountsFallbackRemoved": "Alternatif model kaldırıldı",
@@ -84,6 +85,7 @@
   "accountsAtHome": "Kendi bilgisayarınızda",
   "accountsOwnServer": "Kendi sunucunuz",
   "accountsOwnServerText": "LM Studio veya OpenAI ya da Anthropic gibi çalışan herhangi bir sunucu",
+  "accountsOwnServerTextInChina": "LM Studio veya model çalıştıran başka bir sunucunuz",
   "accountsConnectedState": "Bağlı",
   "accountsFreeToTry": "{summary} · Ücretsiz denenebilir",
   "accountsConnectOwnServer": "Kendi sunucunuzu bağlayın",
@@ -140,6 +142,7 @@
   "accountsDisconnectNext": "Varsayılan modeliniz bunun modellerinden biri. Yerini başka bir hesaptaki model alır.",
   "accountsConnectedWith": "{count, plural, =0{Bağlı} one{Bağlı · 1 model} other{Bağlı · {count} model}}",
   "accountsNoneFound": "Bu adda bir yapay zekâ sağlayıcısı yok. Sunucusu OpenAI veya Anthropic gibi çalışıyorsa “Kendi sunucunuz” olarak bağlayın.",
+  "accountsNoneFoundInChina": "Bu adda bir yapay zekâ sağlayıcısı yok. Kendi sunucunuzu çalıştırıyorsanız onu “Kendi sunucunuz” olarak bağlayın.",
   "accountsGetKey": "{company} anahtarı alın",
   "accountsGetKeyText": "Orada oturum açın veya hesap oluşturun. Anahtar oluşturan düğmeye basın, sonra anahtarı kopyalayın. Çoğu yapay zekâ sağlayıcısı anahtarı yalnızca bir kez gösterir.",
   "accountsPasteKey": "Buraya yapıştırın",
@@ -236,5 +239,7 @@
   "accountsMediaNeeds": "Başka bir hesap gerekiyor",
   "accountsMediaGone": "{company} bunu yapamıyor.",
   "accountsVoiceWho": "Anahtar kullanıyorsanız OpenAI ile, ayrıca Groq, Mistral, Google ve OpenRouter ile mümkün.",
-  "accountsPicturesWho": "Anahtar kullanıyorsanız OpenAI ve xAI ile, ayrıca Google ve OpenRouter ile mümkün."
+  "accountsPicturesWho": "Anahtar kullanıyorsanız OpenAI ve xAI ile, ayrıca Google ve OpenRouter ile mümkün.",
+  "accountsVoiceWhoInChina": "Groq, Mistral ve OpenRouter ile mümkün.",
+  "accountsPicturesWhoInChina": "OpenRouter ile mümkün."
 }

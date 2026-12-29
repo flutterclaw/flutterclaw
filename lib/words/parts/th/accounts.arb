@@ -17,6 +17,7 @@
   "accountsDefaultFailing": "{company} ซึ่งให้บริการโมเดลเริ่มต้นของคุณ ตอบกลับครั้งล่าสุดด้วยข้อผิดพลาด",
   "accountsFix": "แก้ไข",
   "accountsFallbacks": "ถ้าโมเดลไม่ตอบ",
+  "accountsFallbacksSaved": "บันทึกให้เอเจนต์ทั้งหมดแล้ว",
   "accountsFallbackAdd": "เพิ่มโมเดลทดแทน",
   "accountsFallbackThere": "ใช้โมเดลนั้นที่นี่อยู่แล้ว",
   "accountsFallbackRemoved": "เอาโมเดลทดแทนออกแล้ว",
@@ -84,6 +85,7 @@
   "accountsAtHome": "บนคอมพิวเตอร์ของคุณเอง",
   "accountsOwnServer": "เซิร์ฟเวอร์ของคุณเอง",
   "accountsOwnServerText": "LM Studio หรือเซิร์ฟเวอร์ใดก็ได้ที่ทำงานแบบ OpenAI หรือ Anthropic",
+  "accountsOwnServerTextInChina": "LM Studio หรือเซิร์ฟเวอร์อื่นของคุณเองที่รันโมเดลได้",
   "accountsConnectedState": "เชื่อมต่อแล้ว",
   "accountsFreeToTry": "{summary} · ทดลองใช้ฟรี",
   "accountsConnectOwnServer": "เชื่อมต่อเซิร์ฟเวอร์ของคุณเอง",
@@ -140,6 +142,7 @@
   "accountsDisconnectNext": "โมเดลเริ่มต้นเป็นหนึ่งในโมเดลของบัญชีนี้ โมเดลจากบัญชีอื่นจะเข้ามาแทน",
   "accountsConnectedWith": "{count, plural, =0{เชื่อมต่อแล้ว} other{เชื่อมต่อแล้ว · {count} โมเดล}}",
   "accountsNoneFound": "ไม่มีผู้ให้บริการ AI ชื่อนั้น ถ้าเซิร์ฟเวอร์ของผู้ให้บริการทำงานแบบ OpenAI หรือ Anthropic ให้เชื่อมต่อเป็น “เซิร์ฟเวอร์ของคุณเอง”",
+  "accountsNoneFoundInChina": "ไม่มีผู้ให้บริการ AI ชื่อนั้น ถ้าคุณมีเซิร์ฟเวอร์ของตัวเอง ให้เชื่อมต่อเป็น “เซิร์ฟเวอร์ของคุณเอง”",
   "accountsGetKey": "รับคีย์จาก {company}",
   "accountsGetKeyText": "ลงชื่อเข้าใช้ที่นั่นหรือสร้างบัญชี กดปุ่มสร้างคีย์ แล้วคัดลอกคีย์ ผู้ให้บริการ AI ส่วนใหญ่แสดงคีย์เพียงครั้งเดียว",
   "accountsPasteKey": "วางที่นี่",
@@ -236,5 +239,7 @@
   "accountsMediaNeeds": "ต้องมีบัญชีอื่น",
   "accountsMediaGone": "{company} ทำสิ่งนี้ไม่ได้",
   "accountsVoiceWho": "ทำได้กับ OpenAI ถ้าคุณใช้คีย์ และกับ Groq, Mistral, Google และ OpenRouter",
-  "accountsPicturesWho": "ทำได้กับ OpenAI และ xAI ถ้าคุณใช้คีย์ และกับ Google และ OpenRouter"
+  "accountsPicturesWho": "ทำได้กับ OpenAI และ xAI ถ้าคุณใช้คีย์ และกับ Google และ OpenRouter",
+  "accountsVoiceWhoInChina": "ทำได้กับ Groq, Mistral และ OpenRouter",
+  "accountsPicturesWhoInChina": "ทำได้กับ OpenRouter"
 }

@@ -3,6 +3,7 @@
   "talkTable": "{count, plural, =0{В чате есть таблица.} one{В чате есть таблица из {count} строки.} few{В чате есть таблица из {count} строк.} many{В чате есть таблица из {count} строк.} other{В чате есть таблица из {count} строки.}}",
   "talkNeedsYou": "Мне нужен ваш ответ на экране.",
   "talkWaits": "Ждёт вас",
+  "talkOngoing": "Разговор с агентом {agent}",
   "talkFiles": "{count, plural, one{В чате {count} файл.} few{В чате {count} файла.} many{В чате {count} файлов.} other{В чате {count} файла.}}",
   "talkPictures": "{count, plural, one{Вместе с {count} изображением} few{Вместе с {count} изображениями} many{Вместе с {count} изображениями} other{Вместе с {count} изображения}}",
   "talkAddPicture": "Сделать фото",

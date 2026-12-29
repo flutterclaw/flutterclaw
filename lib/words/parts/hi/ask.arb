@@ -31,6 +31,7 @@
   "askScreenPaused": "आपके फ़ोन इस्तेमाल करने तक पॉज़ है",
   "askScreenWaits": "आपके जवाब का इंतज़ार",
   "askScreenOpen": "FlutterClaw खोलें",
+  "askScreenAnswer": "आपका जवाब",
   "askNeedsYou": "{agent} को एक वेब पेज पर आपकी ज़रूरत है",
   "askOpenPage": "पेज खोलें"
 }

@@ -3,6 +3,7 @@
   "talkTable": "{count, plural, =0{चैट में एक टेबल है।} one{चैट में {count} लाइन वाली टेबल है।} other{चैट में {count} लाइनों वाली टेबल है।}}",
   "talkNeedsYou": "मुझे स्क्रीन पर आपका जवाब चाहिए।",
   "talkWaits": "आपकी ज़रूरत है",
+  "talkOngoing": "{agent} से बातचीत जारी",
   "talkFiles": "{count, plural, one{फ़ाइल चैट में है।} other{{count} फ़ाइलें चैट में हैं।}}",
   "talkPictures": "{count, plural, one{{count} तस्वीर के साथ जाएगा} other{{count} तस्वीरों के साथ जाएगा}}",
   "talkAddPicture": "फ़ोटो लें",

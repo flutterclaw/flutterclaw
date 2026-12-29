@@ -31,6 +31,7 @@
   "askScreenPaused": "スマートフォンの使用中は一時停止",
   "askScreenWaits": "あなたの回答を待っています",
   "askScreenOpen": "FlutterClawを開く",
+  "askScreenAnswer": "あなたの回答",
   "askNeedsYou": "{agent}がウェブページであなたの操作を待っています",
   "askOpenPage": "ページを開く"
 }

@@ -17,6 +17,7 @@
   "accountsDefaultFailing": "デフォルトのモデルがある{company}から、前回エラーが返されました。",
   "accountsFix": "解決する",
   "accountsFallbacks": "応答がない場合",
+  "accountsFallbacksSaved": "すべてのエージェント向けに保存しました",
   "accountsFallbackAdd": "代替モデルを追加",
   "accountsFallbackThere": "そのモデルはすでにここで使われています。",
   "accountsFallbackRemoved": "代替モデルをリストから削除しました",
@@ -84,6 +85,7 @@
   "accountsAtHome": "お使いのコンピュータ",
   "accountsOwnServer": "自分のサーバー",
   "accountsOwnServerText": "LM Studio、またはOpenAIやAnthropicと同じように動作するサーバー",
+  "accountsOwnServerTextInChina": "LM Studioなど、モデルを実行する自分のサーバー",
   "accountsConnectedState": "接続済み",
   "accountsFreeToTry": "{summary} · 無料で試せます",
   "accountsConnectOwnServer": "自分のサーバーを接続",
@@ -140,6 +142,7 @@
   "accountsDisconnectNext": "デフォルトのモデルはこのアカウントのものです。別のアカウントのモデルが代わりになります。",
   "accountsConnectedWith": "{count, plural, =0{接続済み} other{接続済み · モデル{count}件}}",
   "accountsNoneFound": "その名前のAIプロバイダはありません。サーバーがOpenAIやAnthropicと同じように動作する場合は、「自分のサーバー」として接続してください。",
+  "accountsNoneFoundInChina": "その名前のAIプロバイダはありません。自分でサーバーを運用している場合は、「自分のサーバー」として接続してください。",
   "accountsGetKey": "{company}でキーを取得",
   "accountsGetKeyText": "サインインするかアカウントを作成します。キー作成のボタンを押して、キーをコピーしてください。ほとんどのAIプロバイダでは、キーは一度しか表示されません。",
   "accountsPasteKey": "ここにペースト",
@@ -236,5 +239,7 @@
   "accountsMediaNeeds": "別のアカウントが必要",
   "accountsMediaGone": "{company}はこの機能に対応していません。",
   "accountsVoiceWho": "OpenAI（キー使用時）、Groq、Mistral、Google、OpenRouterで利用できます。",
-  "accountsPicturesWho": "OpenAIとxAI（キー使用時）、Google、OpenRouterで利用できます。"
+  "accountsPicturesWho": "OpenAIとxAI（キー使用時）、Google、OpenRouterで利用できます。",
+  "accountsVoiceWhoInChina": "Groq、Mistral、OpenRouterで利用できます。",
+  "accountsPicturesWhoInChina": "OpenRouterで利用できます。"
 }
