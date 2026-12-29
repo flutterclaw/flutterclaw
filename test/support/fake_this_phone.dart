@@ -48,8 +48,10 @@ final class FakeThisPhone implements ThisPhone {
     webSearch = FakeWebSearch(_calls);
     mediaWork = FakeMediaWork(_calls);
     connections = FakeConnections(_calls);
+    shellCommands = FakeShellCommands(_calls);
     settings = FakePhoneSettings(_calls);
     storage = FakeStorage(_calls);
+    triggers = FakeTriggers(_calls);
     this.agents.onThrownAway = storage.throwAway;
     settings.onChanged = () =>
         this.agents.followRules(settings['approvals.tools']);
@@ -94,10 +96,16 @@ final class FakeThisPhone implements ThisPhone {
   late final FakeConnections connections;
 
   @override
+  late final FakeShellCommands shellCommands;
+
+  @override
   late final FakePhoneSettings settings;
 
   @override
   late final FakeStorage storage;
+
+  @override
+  late final FakeTriggers triggers;
 
   @override
   Future<void> restart() async {
@@ -579,8 +587,17 @@ final class FakePhoneAgents implements PhoneAgents {
   }
 
   @override
-  Future<void> writeFile(String agentId, String path, List<int> bytes) async {
+  Future<void> writeFile(
+    String agentId,
+    String path,
+    List<int> bytes, {
+    List<int>? base,
+  }) async {
     await _calls.check('write $path');
+    if (base != null &&
+        !listEquals(base, contents[(agentId, path)] ?? const <int>[])) {
+      throw const Trouble(TroubleKind.changed);
+    }
     contents[(agentId, path)] = bytes;
   }
 
@@ -764,8 +781,12 @@ final class FakeAccounts implements Accounts {
     String providerId, {
     String? key,
     bool reserve = false,
+    String? region,
   }) async {
-    await _calls.check('connect $providerId${reserve ? ' in reserve' : ''}');
+    await _calls.check(
+      'connect $providerId${reserve ? ' in reserve' : ''}'
+      '${region == null ? '' : ' in $region'}',
+    );
     final old = _of(providerId);
     if (key == null) return _withKeys(old, old.keys);
     final added = keyNamed(
@@ -1154,6 +1175,71 @@ final class FakeWebSearch implements WebSearch {
   Future<int> tryOut(String word) async {
     await _calls.check('try the search');
     return results;
+  }
+}
+
+final class FakeShellCommands implements ShellCommands {
+  FakeShellCommands(this._calls);
+
+  final CallLog _calls;
+  final Map<String, List<RunningCommand>> _running = {};
+  final StreamController<String> _changes = StreamController.broadcast();
+
+  /// The agent now waits for [commands] in the chat.
+  void set(String chatId, List<RunningCommand> commands) {
+    _running[chatId] = commands;
+    _changes.add(chatId);
+  }
+
+  @override
+  Stream<List<RunningCommand>> running(String chatId) async* {
+    yield _running[chatId] ?? const [];
+    await for (final changed in _changes.stream) {
+      if (changed == chatId) yield _running[chatId] ?? const [];
+    }
+  }
+
+  @override
+  Future<void> stop(String id) => _calls.check('stop $id');
+
+  @override
+  Future<void> type(String id, String text) => _calls.check('type $id $text');
+
+  @override
+  Future<void> endInput(String id) => _calls.check('end input $id');
+}
+
+final class FakeTriggers implements PhoneTriggers {
+  FakeTriggers(this._calls);
+
+  final CallLog _calls;
+  int _keys = 0;
+
+  @override
+  late final FakePlacePermission places = FakePlacePermission(_calls);
+
+  @override
+  Future<String> newKey(String routineId) async {
+    await _calls.check('new key for $routineId');
+    return 'key-${++_keys}-of-$routineId';
+  }
+}
+
+final class FakePlacePermission implements PlacePermission {
+  FakePlacePermission(this._calls);
+
+  final CallLog _calls;
+
+  @override
+  final LiveValue<PlaceAccess> access = LiveValue(PlaceAccess.granted);
+
+  /// What the user answers.
+  PlaceAccess answer = PlaceAccess.granted;
+
+  @override
+  Future<PlaceAccess> ask() async {
+    await _calls.check('ask for places');
+    return access.value = answer;
   }
 }
 

@@ -143,6 +143,14 @@ void main() {
     }
   });
 
+  test('takes an address, which the runtime turns into a file', () async {
+    final kit = _kit(['One']);
+    final tool = kit.tools.tools.single;
+    expect(tool.download, (address: 'url', path: 'path'));
+    final card = await kit.card('pdf', {'url': 'https://example.com/a.pdf'});
+    expect(card.action, contains('https://example.com/a.pdf'));
+  });
+
   test('there is no tool on a phone without a reader', () {
     expect(
       ToolKit(const [PdfTool()], phone: FakePhone()..papers = null).tools.tools,

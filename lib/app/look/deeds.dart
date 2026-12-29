@@ -19,6 +19,7 @@ enum Deed {
   readPage(FcIcon.web, onlyLooks: true),
   useBrowser(FcIcon.web),
   callService(FcIcon.cloud),
+  downloadFile(FcIcon.download, saysAll: true),
   lookAtPicture(FcIcon.image, onlyLooks: true),
   makePicture(FcIcon.image),
   makeVideo(FcIcon.video),
@@ -27,9 +28,13 @@ enum Deed {
   searchChats(FcIcon.history, onlyLooks: true),
   readSkill(FcIcon.skill, onlyLooks: true),
   changeSkill(FcIcon.skill),
+  findSkills(FcIcon.skill, onlyLooks: true),
+  installSkill(FcIcon.skill, saysAll: true),
   plan(FcIcon.reminders),
   askUser(FcIcon.question, onlyLooks: true),
   getHelp(FcIcon.helper),
+  readAgents(FcIcon.agents, onlyLooks: true),
+  changeAgents(FcIcon.agents),
   sendMessage(FcIcon.message, saysAll: true),
   prepareMessage(FcIcon.message, saysAll: true),
   callSomebody(FcIcon.talk, saysAll: true),
@@ -196,6 +201,7 @@ Deed? _deedOf(String tool, Map<String, Object?> arguments) {
     'web_search' => Deed.searchWeb,
     'web_extract' || 'web_fetch' || 'browser_snapshot' => Deed.readPage,
     'http_request' => Deed.callService,
+    'web_download' => Deed.downloadFile,
     'vision_analyze' ||
     'video_analyze' ||
     'image' ||
@@ -213,6 +219,7 @@ Deed? _deedOf(String tool, Map<String, Object?> arguments) {
     'transcripts' => Deed.searchChats,
     'skill_view' || 'skills_list' || 'skill_library' => Deed.readSkill,
     'skill_manage' => Deed.changeSkill,
+    'skill_hub' => action == 'install' ? Deed.installSkill : Deed.findSkills,
     'todo_list' || 'todo' || 'update_plan' => Deed.plan,
     'clarify' || 'ask_user' || 'browser_ask_user' => Deed.askUser,
     'delegate_task' ||
@@ -222,6 +229,7 @@ Deed? _deedOf(String tool, Map<String, Object?> arguments) {
     'agents_wait' ||
     'message_agent' => Deed.getHelp,
     'send_message' || 'message' => Deed.sendMessage,
+    'agent_manage' => onlyReads ? Deed.readAgents : Deed.changeAgents,
     'compose' => action == 'call' ? Deed.callSomebody : Deed.prepareMessage,
     'cronjob_manage' ||
     'cronjob' ||
@@ -277,6 +285,7 @@ Deed? _deedOf(String tool, Map<String, Object?> arguments) {
     'media' => action == 'speak' ? Deed.speakAloud : Deed.controlMedia,
     'phone_status' || 'host_status' => Deed.checkPhone,
     'signal' => Deed.getAttention,
+    'notify' => Deed.showNotice,
     'open' => switch (action) {
       'url' => Deed.openPage,
       'app' => Deed.openApp,
@@ -304,9 +313,13 @@ String? _targetOf(Deed? deed, Map<String, Object?> arguments) {
     Deed.findFiles: ['pattern', 'query', 'path'],
     Deed.sendMessage: ['to', 'recipient', 'target', 'channel'],
     Deed.getHelp: ['goal', 'task', 'message'],
+    Deed.changeAgents: ['name', 'agent'],
     Deed.callService: ['url'],
+    Deed.downloadFile: ['url'],
     Deed.readSkill: ['name'],
     Deed.changeSkill: ['name'],
+    Deed.findSkills: ['query'],
+    Deed.installSkill: ['reference'],
     Deed.readContacts: ['query', 'name'],
     Deed.callSomebody: ['to'],
     Deed.openSomething: ['app', 'url', 'place', 'target'],

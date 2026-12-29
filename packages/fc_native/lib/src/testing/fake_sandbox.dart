@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import '../api/native_exception.dart';
 import '../api/native_sandbox.dart';
@@ -14,6 +15,12 @@ final class FakeSandbox implements NativeSandbox {
 
   /// Every command, in order.
   final List<SandboxCommand> commands = [];
+
+  /// What was written to the input of each command, as text.
+  final Map<String, String> typed = {};
+
+  /// Commands whose input was ended.
+  final Set<String> closed = {};
 
   /// Owners whose files were deleted, in order.
   final List<String> forgotten = [];
@@ -83,6 +90,13 @@ final class FakeSandbox implements NativeSandbox {
   @override
   Future<void> cancel(String commandId) async =>
       _running.remove(commandId)?.complete(result('', exitCode: 130));
+
+  @override
+  Future<void> write(String commandId, Uint8List bytes) async =>
+      typed[commandId] = '${typed[commandId] ?? ''}${utf8.decode(bytes)}';
+
+  @override
+  Future<void> closeInput(String commandId) async => closed.add(commandId);
 
   @override
   Future<void> forget(String owner) async {

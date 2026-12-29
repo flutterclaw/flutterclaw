@@ -55,15 +55,21 @@ class MovedInView extends ConsumerWidget {
         .firstOrNull;
     final routines = machine?.routines?.all.watch(context) ?? const <Routine>[];
     final running = {for (final routine in routines) routine.id};
-    final notes = movedNotes(report.notices, words, namesOn(phone, routines))
-        .where(
-          (note) =>
-              !accounts.contains(note.providerId) &&
-              !connected.contains(note.channelId) &&
-              // Nothing has to be said about one that is gone or not here yet.
-              (note.routineId == null || running.contains(note.routineId)),
-        )
-        .toList();
+    final facts = ref.watch(factsProvider);
+    final notes = [
+      ...movedNotes(report.notices, words, namesOn(phone, routines)).where(
+        (note) =>
+            !accounts.contains(note.providerId) &&
+            !connected.contains(note.channelId) &&
+            // Nothing has to be said about one that is gone or not here yet.
+            (note.routineId == null || running.contains(note.routineId)),
+      ),
+      ?editionNote(
+        words,
+        isAndroid: facts.isAndroid,
+        canControlScreen: facts.canControlScreen,
+      ),
+    ];
     final unclaimed = [
       for (final channel in channels)
         if (channel.unclaimed.isNotEmpty) channel,

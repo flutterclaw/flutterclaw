@@ -214,6 +214,15 @@ Future<Object?> _add(MethodCall call) async {
 JsonMap _view(MethodCall call, CronJob job) =>
     cronJobView(job, runningSince: cronRunningSince(call.runtime, job.id));
 
+/// Whether [schedule] is what clients see of a job that waits for something. A
+/// client that sends back what it read must not turn it into another one.
+bool _isShown(CronJob job, Params schedule) =>
+    job.schedule is RunWhen &&
+    cronScheduleView(job).entries.every(
+      (entry) =>
+          entry.key == 'anchorMs' || schedule.raw(entry.key) == entry.value,
+    );
+
 Future<Object?> _update(MethodCall call) async {
   const method = 'cron.update';
   final job = _job(call);
@@ -239,7 +248,8 @@ Future<Object?> _update(MethodCall call) async {
   });
   _target(method, patch);
   var next = job.copyWith(name: patch.str('name', min: 1));
-  if (patch.object('schedule') case final schedule?) {
+  if (patch.object('schedule') case final schedule?
+      when !_isShown(job, schedule)) {
     next = next.copyWith(schedule: _schedule(method, schedule, job.createdAt));
   }
   if (patch.object('payload') case final given?) {

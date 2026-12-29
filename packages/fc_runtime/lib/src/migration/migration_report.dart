@@ -42,8 +42,19 @@ enum MigrationNoticeKind {
   /// ran it every day.
   routineOnItsDays,
 
-  /// The heartbeat became the paused routine `job`.
+  /// The heartbeat of `agent` became the routine `job`, and `isOn` tells
+  /// whether it runs.
   heartbeatIsRoutine,
+
+  /// The routine `job` waits for a place, and needs a permission for it that
+  /// version 1 did not ask for.
+  placeNeedsPermission,
+
+  /// `name`, a rule, watcher or place (`rule`, `watcher`, `fence` in `what`),
+  /// has nothing that corresponds to it in version 2. `reason` is `address` for
+  /// a page that cannot be reached safely, `outside` for a file that is not in
+  /// the workspace, and `condition` for anything else.
+  automationLeftOut,
 
   /// Everybody could write to `channel`. Now the user is asked about new people.
   channelNowAsks,
@@ -83,6 +94,26 @@ enum MigrationNoticeKind {
 
   /// Version 2 has no web search service `service`.
   searchServiceUnsupported,
+
+  /// The `count` items of the action center of `agent` that were not dismissed
+  /// are in `file` of its workspace. There is no action center any more.
+  actionCenterKept,
+
+  /// Plugins are not run any more.
+  pluginsLeftOut,
+
+  /// What the browser was signed in to was not brought over.
+  browserSignInsLeftOut,
+
+  /// The sign-in for ClawHub was not brought over.
+  clawHubSignInLeftOut,
+
+  /// Something sent tasks to the web address of version 1. The address has
+  /// another port now and is off until the user turns it on.
+  webhookLeftOut,
+
+  /// New messages on Signal do not continue the old conversations.
+  signalStartsAnew,
 }
 
 /// Why a routine is paused.
@@ -102,6 +133,12 @@ enum RoutineIssue {
 
   /// Its task was empty or too long.
   task,
+
+  /// It noted that something happened, and nothing was to be done then.
+  noTask,
+
+  /// It waited for something that version 1 never told it.
+  neverRan,
 
   /// There are more routines than allowed.
   tooMany,

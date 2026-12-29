@@ -4,7 +4,7 @@
 ///
 /// Where a column means the same as in the `state.db` of Hermes, it has the
 /// same name.
-const List<List<String>> migrations = [_v1, _v2, _v3, _v4];
+const List<List<String>> migrations = [_v1, _v2, _v3, _v4, _v5];
 
 const List<String> _v1 = [
   '''
@@ -440,3 +440,39 @@ UPDATE cron_jobs SET schedule = '{"kind":"manual"}', state = 'active',
 
 /// Chats whose last turn failed, for lists that nobody watched at that moment.
 const List<String> _v4 = ['ALTER TABLE sessions ADD COLUMN failed_at REAL'];
+
+/// Routines that start because something happened: what has happened and waits
+/// for its run, what was seen the last time, and the keys of webhooks as hashes.
+/// `depth` counts how many routines set each other off before a run.
+const List<String> _v5 = [
+  'ALTER TABLE cron_runs ADD COLUMN depth INTEGER NOT NULL DEFAULT 0',
+  '''
+CREATE TABLE cron_events (
+  id INTEGER PRIMARY KEY,
+  job_id TEXT NOT NULL REFERENCES cron_jobs(id) ON DELETE CASCADE,
+  event_key TEXT NOT NULL,
+  happened_at REAL NOT NULL,
+  depth INTEGER NOT NULL DEFAULT 0,
+  run_id TEXT,
+  source TEXT NOT NULL,
+  headline TEXT NOT NULL,
+  content TEXT NOT NULL,
+  UNIQUE (job_id, event_key)
+)''',
+  'CREATE INDEX cron_events_waiting ON cron_events(job_id) '
+      'WHERE run_id IS NULL',
+  'CREATE INDEX cron_events_by_run ON cron_events(run_id)',
+  '''
+CREATE TABLE cron_watches (
+  job_id TEXT PRIMARY KEY REFERENCES cron_jobs(id) ON DELETE CASCADE,
+  looked_at REAL,
+  changed_at REAL,
+  failures INTEGER NOT NULL DEFAULT 0,
+  failing_since REAL,
+  problem TEXT,
+  limited_until REAL,
+  hook_hash TEXT,
+  marks TEXT,
+  content TEXT
+)''',
+];

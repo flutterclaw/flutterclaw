@@ -20,6 +20,7 @@ export 'src/api/prompt.dart';
 export 'src/api/refusal.dart';
 export 'src/api/runtime.dart';
 export 'src/api/session.dart';
+export 'src/api/terminal.dart';
 export 'src/api/tool.dart';
 export 'src/kernel/zones.dart' show findZone, wallClock;
 export 'src/local_runtime.dart' show LocalRuntime;
@@ -29,6 +30,7 @@ export 'src/services/config/config_schema.dart'
 export 'src/services/config/schema_check.dart' show SchemaIssue, checkSchema;
 export 'src/services/cron/cron_expression.dart';
 export 'src/services/cron/schedule_text.dart' show parseScheduleText;
+export 'src/services/cron/trigger_text.dart' show describeTrigger, shownPage;
 export 'src/services/memory/memory_text.dart' show memorySize;
 export 'src/store/state_db.dart' show isSoundDatabase;
 export 'src/tools/files/workspace_path.dart';

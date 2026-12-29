@@ -15,8 +15,10 @@ import 'node_link.dart';
 import 'phone_agents.dart';
 import 'services.dart';
 import 'settings.dart';
+import 'shell_commands.dart';
 import 'storage/node_storage.dart';
 import 'storage/replacing.dart';
+import 'triggers.dart';
 import 'trouble_of.dart';
 import 'web_search.dart';
 
@@ -42,6 +44,7 @@ final class NodePhone implements ThisPhone {
     bool Function()? isOnline,
     Future<int?> Function()? readLinuxBytes,
     this._clock = const SystemClock(),
+    PlacePermission? places,
   }) {
     final link = NodeLink(node: _ready, isOnline: isOnline ?? () => true);
     agents = NodeAgents(link);
@@ -51,6 +54,7 @@ final class NodePhone implements ThisPhone {
     webSearch = NodeWebSearch(link);
     mediaWork = NodeMediaWork(link);
     connections = NodeConnections(link);
+    shellCommands = NodeShellCommands(link);
     settings = NodeSettings(link);
     storage = NodeStorage(
       link,
@@ -60,6 +64,7 @@ final class NodePhone implements ThisPhone {
       startOver: _startOver,
       readLinuxBytes: readLinuxBytes,
     );
+    triggers = NodeTriggers(link, places: places);
   }
 
   final PhoneStart _start;
@@ -81,9 +86,13 @@ final class NodePhone implements ThisPhone {
   @override
   late final NodeConnections connections;
   @override
+  late final NodeShellCommands shellCommands;
+  @override
   late final NodeSettings settings;
   @override
   late final NodeStorage storage;
+  @override
+  late final NodeTriggers triggers;
 
   final LiveValue<PhoneState> _state = LiveValue(const PhoneStarting());
   final LiveValue<NodeIsolate?> _node = LiveValue(null);

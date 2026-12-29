@@ -4,21 +4,23 @@ import 'package:fc_core/fc_core.dart';
 
 import '../../api/tool.dart';
 import '../files/content_type.dart';
-import '../files/workspace_files.dart' show formatBytes;
+import '../files/workspace_files.dart';
 import '../net/safe_http.dart';
 import '../schema.dart';
 import '../text_window.dart';
 import '../tool_failure.dart';
 import '../tool_traits.dart';
+import 'form_body.dart';
 import 'web_page.dart';
 
 /// `http_request`: calls to web services.
 final class HttpRequestTool extends Tool
-    implements HasVariableRisk, NamesTargets, OpensAddresses {
+    implements HasVariableRisk, NamesPaths, NamesTargets, OpensAddresses {
   HttpRequestTool(this._http);
 
   static const int _maxBytes = 2 * 1024 * 1024;
   static const int _maxBodyLength = 1024 * 1024;
+  static const int _maxFileBytes = 10 * 1024 * 1024;
 
   final SafeHttp _http;
 
@@ -28,7 +30,8 @@ final class HttpRequestTool extends Tool
     description:
         'Send an HTTP request to a public web service, such as a JSON API, and '
         'get the status, the headers and the body. For pages to read use '
-        'web_extract. Everything but GET and HEAD needs approval.',
+        'web_extract. Everything but GET and HEAD needs approval. To upload a '
+        'file of the workspace, give its path as file.',
     parameters: schema(
       {
         'url': text('The full address, with https://.'),
@@ -41,6 +44,16 @@ final class HttpRequestTool extends Tool
         'body': text(
           'The body as text. JSON gets the matching Content-Type by itself.',
         ),
+        'form': object(
+          {},
+          description:
+              'Fields of a form as name and value, instead of body. Sent with '
+              'POST, PUT or PATCH.',
+        ),
+        'file': text(
+          'A file of the workspace to upload with the form, at most 10 MB.',
+        ),
+        'field': text('The name of the field of the file. Default: file.'),
         'timeout': integer('Seconds to wait.', min: 1, max: 90, fallback: 30),
       },
       required: ['url'],
@@ -62,10 +75,36 @@ final class HttpRequestTool extends Tool
     // A body turns a request to read into one that sends something.
     'GET' || 'HEAD'
         when arguments.text('body') == null &&
+            !_hasForm(arguments) &&
             !_headersOf(arguments).keys.any(_isMethodOverride) =>
       ToolRisk.read,
     _ => ToolRisk.outbound,
   };
+
+  static bool _hasForm(JsonMap arguments) =>
+      _fileOf(arguments) != null || _fieldsOf(arguments).isNotEmpty;
+
+  static String? _fileOf(JsonMap arguments) {
+    final path = arguments.text('file')?.trim();
+    return path == null || path.isEmpty ? null : path;
+  }
+
+  static String _fieldOf(JsonMap arguments) {
+    final field = arguments.text('field')?.trim();
+    return field == null || field.isEmpty ? 'file' : field;
+  }
+
+  static Map<String, String> _fieldsOf(JsonMap arguments) => {
+    for (final MapEntry(:key, :value)
+        in (arguments.object('form') ?? const {}).entries)
+      if (value != null)
+        key: value is String || value is num || value is bool
+            ? '$value'
+            : jsonEncode(value),
+  };
+
+  @override
+  List<String> pathsOf(JsonMap arguments) => [?_fileOf(arguments)];
 
   /// `X-HTTP-Method-Override` and its variants make some services delete
   /// something in answer to a GET.
@@ -122,17 +161,33 @@ final class HttpRequestTool extends Tool
     final body = arguments.text('body');
     // A lasting permission says "GET", which must not cover what a header makes
     // of it.
+    final file = _fileOf(arguments);
+    // Nor a file of the workspace, which the words do not mention.
     final isLasting =
-        host.isNotEmpty && !_headersOf(arguments).keys.any(_isMethodOverride);
+        host.isNotEmpty &&
+        file == null &&
+        !_headersOf(arguments).keys.any(_isMethodOverride);
+    final form = [
+      for (final MapEntry(:key, :value) in _fieldsOf(arguments).entries)
+        '${oneLine(key, 100)}: ${oneLine(value, 500)}',
+      if (file != null)
+        say('File {path}, sent as {field}', {
+          'path': oneLine(file, 500),
+          'field': oneLine(_fieldOf(arguments), 100),
+        }),
+    ].join('\n');
     return ToolActionSummary(
       action: [
         '$method ${target ?? url}',
         for (final MapEntry(:key, :value) in _headersOf(arguments).entries)
           '${oneLine(key, 100)}: ${oneLine(value, 500)}',
         if (body != null) '\n${middleCut(body, 4000, say: say)}',
+        if (form.isNotEmpty) '\n${middleCut(form, 4000, say: say)}',
       ].join('\n'),
       explanation: host.isEmpty
           ? say('Sends a request to a server.')
+          : file != null
+          ? say('Sends a file of its workspace to {host}.', {'host': host})
           : say('Sends a request to {host}.', {'host': host}),
       scope: isLasting ? '$method $host' : null,
       scopeLabel: !isLasting
@@ -154,8 +209,28 @@ final class HttpRequestTool extends Tool
       throw const ToolFailure('The body is too large.');
     }
     final headers = _headersOf(arguments);
-    if (body != null &&
-        !headers.keys.any((name) => name.toLowerCase() == 'content-type')) {
+    List<int>? bytesToSend = body == null ? null : utf8.encode(body);
+    bool isType(String name) => name.toLowerCase() == 'content-type';
+    if (_hasForm(arguments)) {
+      if (body != null) {
+        throw const ToolFailure('Give either body or form and file, not both.');
+      }
+      if (!const {'POST', 'PUT', 'PATCH'}.contains(method)) {
+        throw const ToolFailure('A form is sent with POST, PUT or PATCH.');
+      }
+      final path = _fileOf(arguments);
+      final form = encodeForm(
+        _fieldsOf(arguments),
+        file: path == null
+            ? null
+            : _attached(path, _fieldOf(arguments), context),
+      );
+      // Ours, because it names the boundary between the fields.
+      headers
+        ..removeWhere((name, _) => isType(name))
+        ..['Content-Type'] = form.contentType;
+      bytesToSend = form.bytes;
+    } else if (body != null && !headers.keys.any(isType)) {
       headers['Content-Type'] = _isJson(body)
           ? 'application/json'
           : 'text/plain; charset=utf-8';
@@ -166,7 +241,7 @@ final class HttpRequestTool extends Tool
       cancel: context.cancel,
       keepsToSite: context.keepsToSite,
       headers: headers,
-      body: body == null ? null : utf8.encode(body),
+      body: bytesToSend,
       timeout: Duration(
         seconds: (arguments.integer('timeout') ?? 30).clamp(1, 90),
       ),
@@ -182,7 +257,10 @@ final class HttpRequestTool extends Tool
     if (bytes.isEmpty) {
       out.write('\n(no body)');
     } else if (looksBinary(bytes)) {
-      out.write('\n(${formatBytes(bytes.length)} of binary data, not shown)');
+      out.write(
+        '\n(${formatBytes(bytes.length)} of binary data, not shown. '
+        'web_download saves a file.)',
+      );
     } else {
       out.write('\n${decodeText(bytes, response.charset)}');
       if (wasCut) out.write('\n\n[The body is longer than 2 MB.]');
@@ -195,6 +273,25 @@ final class HttpRequestTool extends Tool
         'host': response.url.host,
       }),
       data: {'status': response.status},
+    );
+  }
+
+  static FormFile _attached(String path, String field, ToolContext context) {
+    final files = WorkspaceFiles(context);
+    final resolved = files.resolve(path);
+    if (!files.exists(resolved)) throw ToolFailure('$path does not exist.');
+    final bytes = files.read(resolved, maxBytes: _maxFileBytes);
+    return (
+      field: field,
+      name: files.relative(resolved).split('/').last,
+      type:
+          sniffImage(bytes) ??
+          (isPdf(bytes)
+              ? 'application/pdf'
+              : looksBinary(bytes)
+              ? 'application/octet-stream'
+              : 'text/plain'),
+      bytes: bytes,
     );
   }
 

@@ -31,6 +31,7 @@ void main() {
       'location',
       'media',
       'notifications',
+      'notify',
       'open',
       'phone_status',
       'share',

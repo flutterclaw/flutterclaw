@@ -72,11 +72,18 @@ abstract interface class Player {
   /// Presses the key for whatever app is playing.
   Future<void> press(MediaKey key);
 
+  /// Goes to [place] from the start of what was given to [play]. Fails when
+  /// that is over: the sound of other apps cannot be moved.
+  Future<void> seek(Duration place);
+
   /// Between 0 and 1. Null where an app cannot tell or change it.
   Future<double?> volume([double? value]);
 }
 
 enum MediaKey { play, pause, playPause, next, previous, stop }
+
+/// The conversation a notification is about.
+typedef NoticeSubject = ({String agentId, String sessionId});
 
 /// Things that open or show something.
 abstract interface class Doors {
@@ -94,12 +101,15 @@ abstract interface class Doors {
   /// Lets the user choose files. Empty when they closed it.
   Future<List<PhoneFile>> pickFiles({bool many = true});
 
-  /// Shows a notification that [askedBy] wants to be shown.
+  /// Shows a notification that [askedBy] wants to be shown. A tap opens the
+  /// conversation [about] which it is, or the app.
   Future<void> notify({
     required String askedBy,
     required String title,
     required String body,
     bool isSilent = false,
+    NoticeSubject? about,
+    bool isFromRoutine = false,
   });
 
   Future<void> vibrate();

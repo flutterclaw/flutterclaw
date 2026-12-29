@@ -1278,5 +1278,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "chatCommandStop": "Stop command",
+  "@chatCommandStop": {"description": "Button below a command that the agent runs: ends this command only, the answer goes on"},
+  "chatCommandAnswer": "Your answer",
+  "@chatCommandAnswer": {"description": "Label of the field into which the user types what a running command asks for"},
+  "chatCommandHelp": "What you type goes to the command, not to the agent.",
+  "@chatCommandHelp": {"description": "Below the field into which the user types for a running command. The chat has a second field, for messages"},
+  "chatCommandDone": "Done typing",
+  "@chatCommandDone": {"description": "Button: tells a running command that no more input comes"}
 }

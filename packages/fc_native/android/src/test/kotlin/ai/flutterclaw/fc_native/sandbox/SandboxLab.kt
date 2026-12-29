@@ -47,9 +47,10 @@ internal class SandboxLab(name: String) {
         maxOutputBytes: Long = 1 shl 20,
         streamsOutput: Boolean = false,
         id: String = "command-${synchronized(this) { number++ }}",
+        keepsInputOpen: Boolean = false,
     ) = SandboxCommand(
         id, owner, script, directory, environment, mounts, stdin, timeoutMillis, isLogin, maxOutputBytes,
-        streamsOutput,
+        streamsOutput, keepsInputOpen,
     )
 
     private fun install() = runBlocking {

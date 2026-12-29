@@ -19,7 +19,8 @@ const _longPoll = Duration(seconds: 50);
 const _maxConflicts = 2;
 
 /// The connection to one Telegram bot.
-final class TelegramAdapter implements ChannelAdapter, ChecksConnection {
+final class TelegramAdapter
+    implements ChannelAdapter, ChannelReactions, ChecksConnection {
   TelegramAdapter({
     required this._api,
     required this._outbound,
@@ -193,6 +194,13 @@ final class TelegramAdapter implements ChannelAdapter, ChecksConnection {
     DeliveryTarget target, {
     required CancelToken cancel,
   }) => _live.showTyping(target, cancel: cancel);
+
+  @override
+  Future<void> markSeen(
+    DeliveryTarget target,
+    String messageId, {
+    required CancelToken cancel,
+  }) => _live.markSeen(target, messageId, cancel: cancel);
 
   @override
   Future<String> ask(

@@ -161,6 +161,25 @@ allowed in Doze. The first that rings cancels the other, and when the system sen
 together they count as one. When the process ends before the agent has looked at its
 routines, the alarm rings again after 15 minutes, three times at most.
 
+## What it costs to wait for something
+
+| A routine waits for | Costs | Noticed |
+|---|---|---|
+| A web page | One small request at each look, every 15 minutes at the most. It shares the alarm of the routines | As late as a [routine](#how-late-a-routine-may-be) |
+| A file | Reading it, at the same pace | The same |
+| A message | Nothing more than the messenger | While the messenger is connected |
+| A webhook | Nothing more than being reachable | While the phone can be reached: on Android *All the time*, on iOS while the app is open |
+| A place, Android `full` | Proximity alerts of the system. It limits how often apps in the background learn where they are, so the price is small | Some minutes late. A place that was left while the phone was off is noticed at the next crossing |
+| A place, iOS | Region monitoring, which uses the cells and networks the phone sees anyway | Usually within minutes. iOS starts the app for it and gives it about 30 seconds |
+| The charger | Nothing. Within ten minutes it counts once | At once while the process lives, else when it runs again. Neither system wakes an app for it |
+
+While routines are turned off (`cron.enabled`), the system watches no places either. None of the triggers keeps a timer
+of its own, a connection or a lease while nothing happens. A phone without a network does not look, and one that is
+almost empty puts off looks and runs alike. What was noticed meanwhile is stored and runs later.
+
+The real price is the model. It is asked when something has changed, and 50 times a day at the most for one routine.
+"Look around every 30 minutes" is a routine at set times: 48 requests a day, whether or not there is something to do.
+
 ## When the app leaves the screen of an iPhone
 
 Work that is under way holds a lease, and iOS gives all leases together some seconds, about

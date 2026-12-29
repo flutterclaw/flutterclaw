@@ -16,6 +16,7 @@ import 'argument_names.dart';
 import 'call_decision.dart';
 import 'command_finding.dart';
 import 'command_floor.dart';
+import 'delegation.dart';
 import 'own_request_rule.dart';
 import 'session_state.dart';
 import 'shown_action.dart';
@@ -54,11 +55,13 @@ final class ToolPolicy {
   /// for a job, which allows them.
   bool mayOffer(
     Tool tool,
-    AgentProfile agent,
+    AgentProfile own,
     Principal by, {
     String? sessionId,
     Set<String>? toolsets,
   }) {
+    final other = delegatorOf(_kernel, sessionId ?? by.subagentSessionId);
+    final agent = other == null ? own : boundBy(own, other);
     final descriptor = tool.descriptor;
     final origin = originOf(_kernel, by, sessionId);
     if (_excluded(tool, agent, by, origin, sessionId: sessionId) != null) {
@@ -146,6 +149,25 @@ final class ToolPolicy {
     required AgentProfile agent,
     ToolActionSummary? described,
   }) {
+    final other = delegatorOf(_kernel, context.sessionId);
+    return _decide(
+      tool,
+      arguments,
+      context,
+      agent: other == null ? agent : boundBy(agent, other),
+      delegator: other?.id,
+      described: described,
+    );
+  }
+
+  PolicyDecision _decide(
+    Tool tool,
+    JsonMap arguments,
+    ToolContext context, {
+    required AgentProfile agent,
+    required String? delegator,
+    ToolActionSummary? described,
+  }) {
     final by = context.principal;
     final origin = originOf(_kernel, by, context.sessionId);
     final excluded = _excluded(
@@ -224,11 +246,15 @@ final class ToolPolicy {
         rule != RuleEffect.ask &&
         (state.isGranted(tool.name, action.scope!) ||
             ((origin.isOwner || origin.surface == Surface.scheduled) &&
-                _kernel.store.rules.allows(
-                  agentId: agent.id,
-                  toolName: tool.name,
-                  scope: action.scope!,
-                  now: _kernel.now,
+                // What was allowed one agent for good is not allowed another
+                // one that borrows it.
+                [agent.id, ?delegator].every(
+                  (id) => _kernel.store.rules.allows(
+                    agentId: id,
+                    toolName: tool.name,
+                    scope: action.scope!,
+                    now: _kernel.now,
+                  ),
                 )));
     final isAllowedInRoutine =
         risk != ToolRisk.spend &&
@@ -287,8 +313,13 @@ final class ToolPolicy {
         table == PolicyAnswer.ask ||
         rule == RuleEffect.ask ||
         findings.isNotEmpty;
+    final needsConsent =
+        tool is NeedsConsent && (tool as NeedsConsent).needsConsent(arguments);
     final mayUseMode =
-        origin.isOwner && risk != ToolRisk.spend && rule != RuleEffect.ask;
+        origin.isOwner &&
+        risk != ToolRisk.spend &&
+        rule != RuleEffect.ask &&
+        !needsConsent;
     final neverAsks = mayUseMode && agent.approvalMode == ApprovalMode.off;
     // The card names every other site it could be sent on to.
     final keepsToSite =
@@ -303,7 +334,7 @@ final class ToolPolicy {
                 hasStoredAnswer ||
                 // It names the tool, not a dangerous command.
                 (isAllowedInRoutine && findings.isEmpty) ||
-                (isUserRule && rule != RuleEffect.ask)) ||
+                (isUserRule && rule != RuleEffect.ask && !needsConsent)) ||
         neverAsks) {
       return CallAllowed(
         risk,
@@ -359,7 +390,8 @@ final class ToolPolicy {
         ApprovalChoice.once,
         if (mayBeKept) ...[
           ApprovalChoice.session,
-          if (origin.isOwner) ApprovalChoice.always,
+          // It would be kept for one of the two agents and have no effect.
+          if (origin.isOwner && delegator == null) ApprovalChoice.always,
         ],
         ApprovalChoice.deny,
       ],

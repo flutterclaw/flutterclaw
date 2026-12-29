@@ -137,6 +137,36 @@ final class TelegramLive {
     }
   }
 
+  /// The eyes are among the reactions every bot may set.
+  Future<void> markSeen(
+    DeliveryTarget target,
+    String messageId, {
+    required CancelToken cancel,
+  }) async {
+    final id = int.tryParse(messageId);
+    if (id == null) return;
+    try {
+      final reply = await _requests.call(
+        'setMessageReaction',
+        {
+          'chat_id': _requests.chatId(target.chatId),
+          'message_id': id,
+          'reaction': [
+            {'type': 'emoji', 'emoji': '\u{1F440}'},
+          ],
+        },
+        cancel,
+        // The answer waits behind it.
+        timeout: const Duration(seconds: 5),
+      );
+      if (reply is TelegramError) {
+        _log.fine('The message was not marked: ${reply.description}');
+      }
+    } on ServiceUnreachable catch (error) {
+      _log.fine('The message was not marked: ${error.reason}');
+    }
+  }
+
   Future<String> ask(
     DeliveryTarget target,
     String text,

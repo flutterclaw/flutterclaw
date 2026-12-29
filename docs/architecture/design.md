@@ -132,6 +132,10 @@ something is missing here.
   routine names all it does without asking, whoever has allowed it.
   Turning something on there asks for the permission of the system at once, because nobody is
   there to answer when the routine runs. An example shows first what it needs.
+  *Files* shows the folder of an agent. A text that is shown as a whole can be written in; it is
+  saved like the personality, when the user is done, leaves or puts the app away. The agent writes
+  there too: what it wrote meanwhile is not replaced before the user has chosen, and *Undo* brings
+  back what the save replaced.
   The pages of memory and skills say when the tools for them are turned off, and lead there.
   In lists of what an agent may do, here and in routines, a tool has a name that tells of
   no time (`nameOfTool`: "Search the web"); "Searching the web" is said only while it does.
@@ -279,6 +283,12 @@ your calendar · 12 s", and a stop button. Afterwards everything before the answ
 into "Worked for 18 s · 3 steps". Opening it shows the steps with their target, duration,
 result and where they ran; "Details" shows input and output. Images, files and answers to
 approvals stay outside of the fold. Red only when something failed for good.
+
+**A running command.** Below the live line, a command of an agent of this phone can be
+stopped by itself, and the answer goes on; the button comes after three seconds, so that
+quick commands do not flash it. A command that asks for something shows the end of what it
+printed and a field: what is typed there goes to the command, not to the agent, and *Done
+typing* ends its input.
 
 **Streaming.** The first words appear at once, the rest at most eight times a second,
 with the same picture that moves the orb. Finished blocks are never laid out again. The view follows the end only when it is already there;

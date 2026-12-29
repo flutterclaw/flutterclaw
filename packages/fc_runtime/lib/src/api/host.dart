@@ -20,6 +20,7 @@ abstract interface class HostServices {
   ShellExecutor? get shell;
   WorkLeases get leases;
   WakeScheduler get wakes;
+  PlaceWatcher get places;
   HostNotifier get notifier;
 
   /// Latest known state of the phone. Reading it costs nothing.
@@ -40,9 +41,24 @@ abstract interface class HostServices {
     CancelToken? cancel,
   });
 
+  /// The voice of the phone writing into files, null where there is none.
+  SpeechSynthesis? get speechSynthesis;
+
   /// Emits when [status] or [phrases] change. Broadcast, like every stream here: several
   /// parts of the runtime listen.
   Stream<DeviceStatus> get statusChanges;
+}
+
+/// What is said aloud, as sound that can be kept or sent.
+abstract interface class SpeechSynthesis {
+  /// [text], as a model writes it, spoken: AAC in an MPEG-4 file. Code and the
+  /// signs of formatting are left out. Null when there was nothing to say, the
+  /// phone could not, or [cancel] fired.
+  Future<List<int>?> synthesize(
+    String text, {
+    String? language,
+    CancelToken? cancel,
+  });
 }
 
 /// Keychain or Keystore.
@@ -100,6 +116,7 @@ final class HostTool {
     this.isOwnerOnly = false,
     this.addressArgument,
     this.pageTextArgument,
+    this.download,
   });
 
   /// Its risk is that of the worst call.
@@ -125,6 +142,12 @@ final class HostTool {
   /// In the same way the argument with words that go to the web page that is
   /// open. The site is then what [HostToolProvider.describe] names in its facts.
   final String? pageTextArgument;
+
+  /// For a tool that works with a file of the workspace: the argument that can
+  /// give its address on the web instead, and the argument that gets the path.
+  /// The runtime downloads it before the call, by the rules of its web tools,
+  /// so that no tool of the platform reaches the web by itself.
+  final ({String address, String path})? download;
   final bool isAvailable;
   final String? unavailableReason;
 }
@@ -190,6 +213,7 @@ final class ShellCommand {
     this.workingDirectory,
     this.environment = const {},
     this.stdin,
+    this.typed,
     this.timeout = const Duration(minutes: 3),
     this.isLoginShell = false,
     this.maxOutputBytes = 1 << 20,
@@ -212,11 +236,30 @@ final class ShellCommand {
   final String? workingDirectory;
   final Map<String, String> environment;
   final List<int>? stdin;
+
+  /// What somebody types while it runs. It is its input after [stdin], and the
+  /// input ends when the stream does. Null: the input ends at once. A shell that
+  /// cannot pass it on ignores it.
+  final Stream<List<int>>? typed;
   final Duration timeout;
   final bool isLoginShell;
 
   /// The end of the output is kept.
   final int maxOutputBytes;
+
+  /// The same command with another source of what is [typed].
+  ShellCommand typing(Stream<List<int>>? typed) => ShellCommand(
+    owner: owner,
+    command: command,
+    workspace: workspace,
+    workingDirectory: workingDirectory,
+    environment: environment,
+    stdin: stdin,
+    typed: typed,
+    timeout: timeout,
+    isLoginShell: isLoginShell,
+    maxOutputBytes: maxOutputBytes,
+  );
 }
 
 @immutable
@@ -279,6 +322,91 @@ abstract interface class WakeScheduler {
 
   /// Emits when the process was woken, for whatever reason.
   Stream<void> get wakes;
+}
+
+/// Tells when the phone comes to a place or leaves it, also while the app is
+/// closed. The system watches; the app does not follow where the phone is.
+abstract interface class PlaceWatcher {
+  /// Watches exactly these [places] from now on.
+  Future<void> watch(List<WatchedPlace> places);
+
+  /// What happened. It is told again, also to the next process, until it is
+  /// confirmed. Being at a place already when it is first watched is no
+  /// crossing.
+  Stream<PlaceCrossing> get crossings;
+
+  /// The crossing [id] is on disk and need not be told again.
+  Future<void> confirm(String id);
+}
+
+/// For a computer, which stays where it is.
+final class NoPlaces implements PlaceWatcher {
+  const NoPlaces();
+
+  @override
+  Future<void> watch(List<WatchedPlace> places) async {}
+
+  @override
+  Stream<PlaceCrossing> get crossings => const Stream.empty();
+
+  @override
+  Future<void> confirm(String id) async {}
+}
+
+@immutable
+final class WatchedPlace {
+  const WatchedPlace({
+    required this.id,
+    required this.latitude,
+    required this.longitude,
+    required this.radius,
+  });
+
+  final String id;
+  final double latitude;
+  final double longitude;
+
+  /// In meters.
+  final double radius;
+
+  @override
+  bool operator ==(Object other) =>
+      other is WatchedPlace &&
+      other.id == id &&
+      other.latitude == latitude &&
+      other.longitude == longitude &&
+      other.radius == radius;
+
+  @override
+  int get hashCode => Object.hash(id, latitude, longitude, radius);
+}
+
+@immutable
+final class PlaceCrossing {
+  const PlaceCrossing({
+    required this.id,
+    required this.placeId,
+    required this.isInside,
+    required this.at,
+  });
+
+  final String id;
+  final String placeId;
+
+  /// Whether the phone came. False when it left.
+  final bool isInside;
+  final DateTime at;
+}
+
+/// Whether places can be watched.
+enum PlaceAccess {
+  granted,
+
+  /// The user has not allowed the location at all times.
+  denied,
+
+  /// This phone or this edition of the app cannot do it.
+  unsupported,
 }
 
 enum NoticeKind {
@@ -345,6 +473,7 @@ final class DeviceStatus {
     this.isOnline = true,
     this.isMetered = false,
     this.isForeground = true,
+    this.placeAccess = PlaceAccess.unsupported,
   });
 
   final String deviceName;
@@ -369,4 +498,7 @@ final class DeviceStatus {
 
   /// Whether the app is on screen.
   final bool isForeground;
+
+  /// Whether [HostServices.places] can tell anything.
+  final PlaceAccess placeAccess;
 }

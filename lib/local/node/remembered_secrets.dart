@@ -90,10 +90,16 @@ final class HostWithSecrets implements HostServices {
   WakeScheduler get wakes => _host.wakes;
 
   @override
+  PlaceWatcher get places => _host.places;
+
+  @override
   HostNotifier get notifier => _host.notifier;
 
   @override
   DeviceStatus get status => _host.status;
+
+  @override
+  SpeechSynthesis? get speechSynthesis => _host.speechSynthesis;
 
   @override
   Future<String?> transcribe(

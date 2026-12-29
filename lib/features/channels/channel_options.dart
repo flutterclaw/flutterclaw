@@ -16,7 +16,7 @@ class ChannelOptions extends StatelessWidget {
 
   final Map<String, Object?> settings;
 
-  /// The keys of the switches this messenger has besides the usual one.
+  /// The keys of the switches this messenger has besides the usual ones.
   final List<String> fields;
   final ValueChanged<AccessChange> onChange;
 
@@ -31,6 +31,13 @@ class ChannelOptions extends StatelessWidget {
           subtitle: words.channelsProgressText,
           value: settings['show_progress'] != false,
           onChanged: (value) => onChange((_) => {'show_progress': value}),
+        ),
+        FcSwitchRow(
+          title: words.channelsVoiceReplies,
+          subtitle: words.channelsVoiceRepliesText,
+          value: isOn(settings['voice_replies']),
+          onChanged: (value) =>
+              onChange((_) => {'voice_replies': value ? true : null}),
         ),
         for (final key in fields)
           if (switch (key) {

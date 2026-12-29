@@ -282,6 +282,19 @@ void main() {
     );
   });
 
+  test('the variety and length an agent has go with its requests', () async {
+    final engine = TestEngine(llm: FakeLlm(replies: [FakeLlm.say('Hi.')]));
+    engine.agents.agents[0] = engine.agents.agents[0].copyWith(
+      temperature: 0.2,
+      maxOutputTokens: 2000,
+    );
+    final session = await engine.newSession();
+    await engine.ask(session.id, 'Hello');
+    final request = engine.llm.requests.single;
+    expect(request.temperature, 0.2);
+    expect(request.maxOutputTokens, 2000);
+  });
+
   group('the output limit', () {
     test('is continued without a seam', () async {
       final engine = TestEngine(

@@ -36,6 +36,7 @@ void main() {
 
     test('questions get the least that is true', () async {
       expect(await native.posted.access(), PostedAccess.unsupported);
+      expect(await native.places.access(), NativePlaceAccess.unsupported);
       expect(await native.screen.access(), ScreenAccess.unsupported);
       expect((await native.sandbox.status()).phase, SandboxPhase.unsupported);
       expect((await native.device.clock()).alarms, isFalse);

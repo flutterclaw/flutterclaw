@@ -22,6 +22,21 @@ final class Outlets {
   bool isBusy(DeliveryTarget target) =>
       _chats.isBusy((target.channel, target.chatId));
 
+  /// Marks a message as seen, where the messenger can. Nothing depends on it.
+  Future<void> markSeen(DeliveryTarget target, String messageId) async {
+    try {
+      await run(target, (adapter, cancel) async {
+        if (adapter case final ChannelReactions reactions) {
+          await reactions.markSeen(target, messageId, cancel: cancel);
+        }
+      });
+    } on ChannelProblem {
+      // The channel is gone, and the mark with it.
+    } on CancelledException {
+      // The channel was turned off meanwhile.
+    }
+  }
+
   /// Runs [body] when it is the turn of this request. Throws a [ChannelProblem]
   /// when the channel is not connected then, and a [CancelledException] when
   /// [cancel] fired meanwhile. Nothing was sent in both cases.

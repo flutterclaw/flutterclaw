@@ -2,6 +2,7 @@ import 'package:meta/meta.dart';
 
 import 'chat.dart';
 import 'live.dart';
+import 'routine_triggers.dart';
 import 'trouble.dart';
 
 /// When a routine runs.
@@ -33,6 +34,13 @@ final class RunByCron extends RoutineTiming {
 /// Never by itself, only when somebody starts it.
 final class RunByHand extends RoutineTiming {
   const RunByHand();
+}
+
+/// Whenever something happens. Only phones with this app know such routines.
+final class RunOnEvent extends RoutineTiming {
+  const RunOnEvent(this.trigger);
+
+  final RoutineTrigger trigger;
 }
 
 /// Something this app does not know how to edit. [text] is what the machine
@@ -134,6 +142,7 @@ final class Routine {
     this.runCount = 0,
     this.unreadCount = 0,
     this.lastChange,
+    this.triggerNews,
   });
 
   final String machineId;
@@ -188,6 +197,9 @@ final class Routine {
 
   /// Null when the machine does not say.
   final RoutineChange? lastChange;
+
+  /// Of a routine that waits for something.
+  final TriggerNews? triggerNews;
 }
 
 @immutable

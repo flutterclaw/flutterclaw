@@ -12,7 +12,8 @@ import 'signal_outbound.dart';
 import 'signal_receiver.dart';
 
 /// The connection to one number of a signal-cli-rest-api server.
-final class SignalAdapter implements ChannelAdapter, ChecksConnection {
+final class SignalAdapter
+    implements ChannelAdapter, ChannelReactions, ChecksConnection {
   SignalAdapter({
     required this._api,
     required this._http,
@@ -142,6 +143,13 @@ final class SignalAdapter implements ChannelAdapter, ChecksConnection {
     DeliveryTarget target, {
     required CancelToken cancel,
   }) => _outbound.showTyping(target, isLive: _isLive, cancel: cancel);
+
+  @override
+  Future<void> markSeen(
+    DeliveryTarget target,
+    String messageId, {
+    required CancelToken cancel,
+  }) => _outbound.markSeen(target, messageId, isLive: _isLive, cancel: cancel);
 
   @override
   Future<String> ask(

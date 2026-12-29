@@ -171,6 +171,19 @@ Repeat 28 and 29 with the oldest iPhone there is.
     a VPN.
 58. Do the first part of 57 with the official phone apps of Hermes and OpenClaw on another phone. Nobody has tried them yet.
 
+## Routines that wait for something
+
+These need a phone that moves, and nobody has tried them yet.
+
+- Make a routine for arriving at a place 500 m away and one for leaving where you are. The phone asks for the location at
+  all times when you save, on Android with the page of the system. Close the app from its switcher, not with *Force stop*,
+  and walk. Both run within some minutes, once each.
+- Restart the phone in between and walk again: the places are still watched.
+- Take the permission back in the settings of the system. The page of the routine says so and offers to allow it.
+- Make one for the charger. With the app open it runs when the cable goes in. With the app closed it runs when the app is
+  opened while the phone still charges.
+- Make one for a program, and call it with `curl` from a computer.
+
 ## The night
 
 59. Android, *All the time*: let a routine run every hour with the phone lying still. It is late by what

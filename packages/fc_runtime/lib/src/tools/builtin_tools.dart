@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart' show Phrases;
 
 import '../api/tool.dart';
 import '../kernel/kernel.dart';
+import 'agent/agent_manage_tool.dart';
 import 'agent/clarify_tool.dart';
 import 'agent/cronjob_tool.dart';
 import 'agent/delegate_task_tool.dart';
@@ -9,7 +10,9 @@ import 'agent/image_generate_tool.dart';
 import 'agent/memory_tool.dart';
 import 'agent/send_message_tool.dart';
 import 'agent/session_search_tool.dart';
+import 'agent/skill_hub_tool.dart';
 import 'agent/skill_tools.dart';
+import 'agent/text_to_speech_tool.dart';
 import 'agent/todo_list_tool.dart';
 import 'agent/vision_tool.dart';
 import 'discovery/discovery_tools.dart';
@@ -24,6 +27,7 @@ import 'terminal/background_jobs.dart';
 import 'terminal/process_tool.dart';
 import 'terminal/terminal_tool.dart';
 import 'web/http_request_tool.dart';
+import 'web/web_download_tool.dart';
 import 'web/web_extract_tool.dart';
 import 'web/web_search_tool.dart';
 
@@ -44,18 +48,22 @@ List<Tool> builtInTools(
     WebSearchTool(kernel, http),
     WebExtractTool(http, shaper),
     HttpRequestTool(http),
+    WebDownloadTool(kernel, http),
     MemoryTool(kernel),
     SessionSearchTool(kernel),
     SkillViewTool(kernel, states),
     SkillsListTool(kernel),
     SkillManageTool(kernel, states),
+    SkillHubTool(kernel),
     ClarifyTool(kernel),
     TodoListTool(kernel),
     DelegateTaskTool(kernel, http),
     CronjobTool(kernel),
+    AgentManageTool(kernel),
     SendMessageTool(kernel),
     VisionTool(kernel, http),
     ImageGenerateTool(kernel, http),
+    TextToSpeechTool(kernel),
     TerminalTool(kernel, jobs, shaper),
     ProcessTool(kernel, jobs),
     ToolSearchTool(deferred),
@@ -73,7 +81,8 @@ List<Toolset> knownToolsets(Phrases say) => [
   Toolset('planning', say('To-do lists, questions to you and helpers')),
   Toolset('terminal', say('Run commands in the Linux sandbox')),
   Toolset('automation', say('Reminders and routines')),
+  Toolset('agents', say('Make, change and delete agents')),
   Toolset('messaging', say('Send messages in the connected messengers')),
-  Toolset('media', say('Look at pictures and make them')),
+  Toolset('media', say('Look at pictures, make them and put words into sound')),
   Toolset('discovery', say('Find tools that are loaded when they are needed')),
 ];

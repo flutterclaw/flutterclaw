@@ -89,6 +89,7 @@ final class FakeRoutineBook implements RoutineBook {
     runCount: from?.runCount ?? 0,
     unreadCount: from?.unreadCount ?? 0,
     lastChange: from?.lastChange,
+    triggerNews: from?.triggerNews,
   );
 
   Routine _seen(Routine routine, {RoutineResult? result, int? unread}) =>
@@ -115,6 +116,7 @@ final class FakeRoutineBook implements RoutineBook {
         runCount: routine.runCount,
         unreadCount: unread ?? routine.unreadCount,
         lastChange: routine.lastChange,
+        triggerNews: routine.triggerNews,
       );
 
   @override

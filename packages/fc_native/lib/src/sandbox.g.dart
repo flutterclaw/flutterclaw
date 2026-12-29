@@ -455,6 +455,7 @@ class SandboxCommand {
     required this.isLogin,
     required this.maxOutputBytes,
     required this.streamsOutput,
+    required this.keepsInputOpen,
   });
 
   String id;
@@ -473,7 +474,8 @@ class SandboxCommand {
 
   List<SandboxMount> mounts;
 
-  /// Always closed after writing, also when null.
+  /// What the standard input has at the start. Closed behind it, also when
+  /// null, unless [keepsInputOpen].
   Uint8List? stdin;
 
   int timeoutMillis;
@@ -485,6 +487,10 @@ class SandboxCommand {
 
   /// Whether [SandboxOutput] events are wanted while the command runs.
   bool streamsOutput;
+
+  /// The standard input stays open for [SandboxHostApi.write] until
+  /// [SandboxHostApi.closeInput].
+  bool keepsInputOpen;
 
   List<Object?> _toList() {
     return <Object?>[
@@ -499,6 +505,7 @@ class SandboxCommand {
       isLogin,
       maxOutputBytes,
       streamsOutput,
+      keepsInputOpen,
     ];
   }
 
@@ -520,6 +527,7 @@ class SandboxCommand {
       isLogin: result[8]! as bool,
       maxOutputBytes: result[9]! as int,
       streamsOutput: result[10]! as bool,
+      keepsInputOpen: result[11]! as bool,
     );
   }
 
@@ -542,7 +550,8 @@ class SandboxCommand {
         _deepEquals(timeoutMillis, other.timeoutMillis) &&
         _deepEquals(isLogin, other.isLogin) &&
         _deepEquals(maxOutputBytes, other.maxOutputBytes) &&
-        _deepEquals(streamsOutput, other.streamsOutput);
+        _deepEquals(streamsOutput, other.streamsOutput) &&
+        _deepEquals(keepsInputOpen, other.keepsInputOpen);
   }
 
   @override
@@ -551,7 +560,7 @@ class SandboxCommand {
 
   @override
   String toString() {
-    return 'SandboxCommand(id: $id, owner: $owner, command: $command, workingDirectory: $workingDirectory, environment: $environment, mounts: $mounts, stdin: $stdin, timeoutMillis: $timeoutMillis, isLogin: $isLogin, maxOutputBytes: $maxOutputBytes, streamsOutput: $streamsOutput)';
+    return 'SandboxCommand(id: $id, owner: $owner, command: $command, workingDirectory: $workingDirectory, environment: $environment, mounts: $mounts, stdin: $stdin, timeoutMillis: $timeoutMillis, isLogin: $isLogin, maxOutputBytes: $maxOutputBytes, streamsOutput: $streamsOutput, keepsInputOpen: $keepsInputOpen)';
   }
 }
 
@@ -944,6 +953,47 @@ class SandboxHostApi {
   Future<void> cancel(String commandId) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.SandboxHostApi.cancel$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[commandId],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Adds to the standard input of a command that [SandboxCommand.keepsInputOpen].
+  /// Nothing happens when it is over.
+  Future<void> write(String commandId, Uint8List bytes) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.SandboxHostApi.write$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[commandId, bytes],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// The command reads the end of its input.
+  Future<void> closeInput(String commandId) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.SandboxHostApi.closeInput$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,

@@ -1,6 +1,7 @@
 {
   "ar": [
     "channelsAboutWhatsapp",
+    "channelsProgressText",
     "chatsNoAgentText",
     "machinesFindPhoneOpen",
     "noticeUnreachableText",
@@ -20,6 +21,7 @@
   ],
   "cs": [
     "channelsAboutWhatsapp",
+    "channelsProgressText",
     "chatsNoAgentText",
     "machinesFindPhoneOpen",
     "noticeUnreachableText",
@@ -39,6 +41,7 @@
   ],
   "de": [
     "channelsAboutWhatsapp",
+    "channelsProgressText",
     "chatsNoAgentText",
     "machinesFindPhoneOpen",
     "noticeUnreachableText",
@@ -58,6 +61,7 @@
   ],
   "es": [
     "channelsAboutWhatsapp",
+    "channelsProgressText",
     "chatsNoAgentText",
     "machinesFindPhoneOpen",
     "noticeUnreachableText",
@@ -77,6 +81,7 @@
   ],
   "fr": [
     "channelsAboutWhatsapp",
+    "channelsProgressText",
     "chatsNoAgentText",
     "machinesFindPhoneOpen",
     "noticeUnreachableText",
@@ -96,6 +101,7 @@
   ],
   "hi": [
     "channelsAboutWhatsapp",
+    "channelsProgressText",
     "chatsNoAgentText",
     "machinesFindPhoneOpen",
     "noticeUnreachableText",
@@ -115,6 +121,7 @@
   ],
   "id": [
     "channelsAboutWhatsapp",
+    "channelsProgressText",
     "chatsNoAgentText",
     "machinesFindPhoneOpen",
     "noticeUnreachableText",
@@ -134,6 +141,7 @@
   ],
   "it": [
     "channelsAboutWhatsapp",
+    "channelsProgressText",
     "chatsNoAgentText",
     "machinesFindPhoneOpen",
     "noticeUnreachableText",
@@ -153,6 +161,7 @@
   ],
   "ja": [
     "channelsAboutWhatsapp",
+    "channelsProgressText",
     "chatsNoAgentText",
     "machinesFindPhoneOpen",
     "noticeUnreachableText",
@@ -172,6 +181,7 @@
   ],
   "ko": [
     "channelsAboutWhatsapp",
+    "channelsProgressText",
     "chatsNoAgentText",
     "machinesFindPhoneOpen",
     "noticeUnreachableText",
@@ -191,6 +201,7 @@
   ],
   "nl": [
     "channelsAboutWhatsapp",
+    "channelsProgressText",
     "chatsNoAgentText",
     "machinesFindPhoneOpen",
     "noticeUnreachableText",
@@ -210,6 +221,7 @@
   ],
   "pl": [
     "channelsAboutWhatsapp",
+    "channelsProgressText",
     "chatsNoAgentText",
     "machinesFindPhoneOpen",
     "noticeUnreachableText",
@@ -229,6 +241,7 @@
   ],
   "pt": [
     "channelsAboutWhatsapp",
+    "channelsProgressText",
     "chatsNoAgentText",
     "machinesFindPhoneOpen",
     "noticeUnreachableText",
@@ -248,6 +261,7 @@
   ],
   "ru": [
     "channelsAboutWhatsapp",
+    "channelsProgressText",
     "chatsNoAgentText",
     "machinesFindPhoneOpen",
     "noticeUnreachableText",
@@ -267,6 +281,7 @@
   ],
   "th": [
     "channelsAboutWhatsapp",
+    "channelsProgressText",
     "chatsNoAgentText",
     "machinesFindPhoneOpen",
     "noticeUnreachableText",
@@ -286,6 +301,7 @@
   ],
   "tr": [
     "channelsAboutWhatsapp",
+    "channelsProgressText",
     "chatsNoAgentText",
     "machinesFindPhoneOpen",
     "noticeUnreachableText",
@@ -305,6 +321,7 @@
   ],
   "uk": [
     "channelsAboutWhatsapp",
+    "channelsProgressText",
     "chatsNoAgentText",
     "machinesFindPhoneOpen",
     "noticeUnreachableText",
@@ -324,6 +341,7 @@
   ],
   "vi": [
     "channelsAboutWhatsapp",
+    "channelsProgressText",
     "chatsNoAgentText",
     "machinesFindPhoneOpen",
     "noticeUnreachableText",
@@ -343,6 +361,7 @@
   ],
   "zh": [
     "channelsAboutWhatsapp",
+    "channelsProgressText",
     "chatsNoAgentText",
     "machinesFindPhoneOpen",
     "noticeUnreachableText",

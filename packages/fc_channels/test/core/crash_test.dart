@@ -65,7 +65,18 @@ void main() {
           .transcript(session.id)
           .where((line) => line.startsWith('user: '))
           .length;
-      expect(bench.texts.length, isUncertain() ? prompts - 1 : prompts);
+      final answers = bench.texts.where(
+        (text) => text == 'Here it is, all of it.',
+      );
+      final isAnswerUncertain = runtime.deliveries.open.any(
+        (delivery) => delivery.message.text == 'Here it is, all of it.',
+      );
+      expect(answers.length, isAnswerUncertain ? prompts - 1 : prompts);
+      // What was said along the way is never said twice.
+      expect(
+        bench.texts.where((text) => text == 'Let me look.').length,
+        lessThanOrEqualTo(1),
+      );
 
       // No half answer stays in the chat.
       if (!isUncertain()) {

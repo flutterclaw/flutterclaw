@@ -1,8 +1,22 @@
 import '../../api/catalog.dart';
 import '../../api/runtime.dart';
+import 'skill_scan.dart';
 
 /// Who changes a skill. The agent must leave pinned skills alone.
 enum SkillAuthor { user, agent }
+
+/// What a download holds, before anything of it is installed.
+typedef SkillPreview = ({
+  String name,
+  String description,
+  String sourceUrl,
+  int files,
+  bool hasScripts,
+  List<SkillFinding> findings,
+
+  /// Tells this content from any other.
+  String hash,
+});
 
 /// The skill service with what the skill tools need besides.
 abstract interface class SkillEditor implements SkillService {
@@ -35,4 +49,15 @@ abstract interface class SkillEditor implements SkillService {
   Future<void> removeBy(String agentId, String name, {required SkillAuthor by});
 
   Future<void> setPinned(String agentId, String name, {required bool pinned});
+
+  /// Downloads and checks what [reference] names, and installs nothing.
+  Future<SkillPreview> preview(String reference);
+
+  /// Like `SkillService.install`, but refused when the download is another one
+  /// than the [preview] with [hash]: the user agreed to that one.
+  Future<SkillInfo> installShown(
+    String agentId,
+    String reference,
+    String? hash,
+  );
 }

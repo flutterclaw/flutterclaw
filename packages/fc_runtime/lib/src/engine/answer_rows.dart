@@ -4,6 +4,7 @@ import '../api/tool.dart';
 import '../store/message_store.dart';
 import '../store/stored_replay.dart';
 import 'model_call.dart';
+import 'model_step.dart';
 import 'parts.dart';
 import 'texts.dart';
 import 'turn.dart';
@@ -233,7 +234,15 @@ final class AnswerRows {
     _turn.segmentStored();
     // Reasoning alone makes a segment too: it is over, and what comes next is a
     // new thought.
-    if (text.isNotEmpty || hasReasoning) _turn.feed.sealed(text);
+    if (text.isNotEmpty || hasReasoning) {
+      final calls = result.answer.message.parts.whereType<ToolCallPart>();
+      _turn.feed.sealed(
+        text,
+        isBeforeChores:
+            calls.isNotEmpty &&
+            calls.every((call) => ModelStep.chores.contains(call.name)),
+      );
+    }
     _turn.announceUsage(result.answer, isStored: true);
   }
 

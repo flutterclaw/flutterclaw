@@ -9,6 +9,7 @@ import 'camera_hardware.dart';
 import 'capture_show.dart';
 import 'picker.dart';
 import 'picture_files.dart';
+import 'scan_formats.dart';
 import 'temp_files.dart';
 
 /// The camera, as agents and the user use it. Whenever an agent uses it, a page
@@ -23,6 +24,7 @@ final class DeviceCamera implements Camera {
     required this._isOnScreen,
     required this._isMicrophoneInUse,
     this._clock = const SystemClock(),
+    this._analyze = analyzePicture,
   });
 
   final CameraHardware _hardware;
@@ -36,6 +38,9 @@ final class DeviceCamera implements Camera {
   /// microphone away from them.
   final bool Function() _isMicrophoneInUse;
   final Clock _clock;
+
+  /// Finds the codes in a picture file.
+  final Future<ScannedCode?> Function(String path) _analyze;
 
   var _inUse = false;
 
@@ -165,6 +170,10 @@ final class DeviceCamera implements Camera {
   Future<ScannedCode?> scan({CancelToken? cancel}) => _run('scan a code', () {
     return _scan(cancel ?? CancelToken.never);
   });
+
+  @override
+  Future<ScannedCode?> readCode(String path) =>
+      _run('read a code', () => _analyze(path));
 
   Future<ScannedCode?> _scan(CancelToken cancel) async {
     cancel.throwIfCancelled();

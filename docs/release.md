@@ -90,7 +90,8 @@ All plugins are Swift packages, and CocoaPods is not used. A plugin without a `P
 `flutter_inappwebview` is a beta: its last stable version has none. Take the first stable one that does. If you
 archive in Xcode instead of with the script, start Xcode from a terminal with
 `BYPASS_PERMISSION_LOCATION_ALWAYS=1 open -a Xcode ios/Runner.xcworkspace` and check the result with
-`scripts/ci/check-ios-app.sh`. Otherwise Apple refuses the app, because it could ask for the location "always".
+`scripts/ci/check-ios-app.sh`. The variable leaves out what a plugin would ask for. The app itself asks for the location
+"always" only when a routine waits for a place, and the check makes sure that it says why.
 
 Xcode makes the profiles by itself when you are signed in. Three identifiers belong together, and all use the group
 `group.ai.flutterclaw`:
@@ -222,6 +223,7 @@ service, no access to notifications, no direct question about battery optimizati
   that data for advertising. On Android it only reads: the manifest asks Health Connect for no permission to write.
 - Background modes: `audio` for voice conversations, `fetch` and `processing` for routines. Explain them in the
   review notes.
+- Location "always" is for routines that wait for a place. The notes for the reviewers say how to see it.
 - The app asks for the local network, to reach your computers and to be reached by them. Explain how a reviewer
   can try it, with an account of a model provider in the review notes.
 - `NSAllowsArbitraryLoadsInWebContent` is on, because the browser of the agents opens any page the user asks for, also

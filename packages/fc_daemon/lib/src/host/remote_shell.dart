@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:fc_core/fc_core.dart';
@@ -33,11 +34,21 @@ final class RemoteShell implements ShellExecutor {
     void Function(List<int> chunk)? onOutput,
   }) async {
     final output = _Tail(command.maxOutputBytes);
+    final typed = command.typed;
+    StreamSubscription<List<int>>? typing;
     try {
       final end = await outcomeOf<_ShellEnd>(
-        _host.watch(_execute(command)),
+        // A stream cannot travel. What it says is sent after it.
+        _host.watch(_execute(command.typing(null), typed != null)),
         cancel: cancel,
         onProgress: (event) {
+          if (event is SendPort) {
+            typing = typed!.listen(
+              (chunk) => event.send(Uint8List.fromList(chunk)),
+              onDone: () => event.send(null),
+            );
+            return;
+          }
           final chunk = event as Uint8List;
           output.add(chunk);
           onOutput?.call(chunk);
@@ -54,28 +65,42 @@ final class RemoteShell implements ShellExecutor {
         exitCode: 130,
         wasTruncated: output.wasCut,
       );
+    } finally {
+      unawaited(typing?.cancel());
     }
   }
 
   static Stream<Object> Function(HostServices host) _execute(
     ShellCommand command,
+    bool isTyped,
   ) =>
       (host) => cancellable((cancel, emit) async {
         final shell = host.shell;
         if (shell == null) throw StateError('There is no shell here');
+        // Takes what is typed, null when there will be no more.
+        final input = isTyped ? ReceivePort('fc.shell.input') : null;
+        if (input != null) emit(input.sendPort);
         var isStreaming = false;
-        final result = await shell.run(
-          command,
-          cancel: cancel,
-          onOutput: (chunk) {
-            isStreaming = true;
-            emit(Uint8List.fromList(chunk));
-          },
-        );
-        if (!isStreaming && result.output.isNotEmpty) {
-          emit(Uint8List.fromList(result.output));
+        try {
+          final result = await shell.run(
+            input == null
+                ? command
+                : command.typing(
+                    input.takeWhile((chunk) => chunk != null).cast<Uint8List>(),
+                  ),
+            cancel: cancel,
+            onOutput: (chunk) {
+              isStreaming = true;
+              emit(Uint8List.fromList(chunk));
+            },
+          );
+          if (!isStreaming && result.output.isNotEmpty) {
+            emit(Uint8List.fromList(result.output));
+          }
+          emit(_ShellEnd(result.exitCode, wasTruncated: result.wasTruncated));
+        } finally {
+          input?.close();
         }
-        emit(_ShellEnd(result.exitCode, wasTruncated: result.wasTruncated));
       });
 }
 

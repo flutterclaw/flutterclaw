@@ -74,11 +74,32 @@ final class LocalFiles implements FileService {
       });
 
   @override
-  Future<void> write(String agentId, String path, List<int> bytes) =>
-      _guard(() {
-        final paths = _paths(agentId);
-        paths.replaceFile(_resolve(paths, path), bytes);
-      });
+  Future<void> write(
+    String agentId,
+    String path,
+    List<int> bytes, {
+    List<int>? base,
+  }) => _guard(() {
+    final paths = _paths(agentId);
+    final file = _resolve(paths, path);
+    // Nothing waits between this and the writing.
+    if (base != null && !_says(paths, file, base)) {
+      throw changedMeanwhile(p.basename(file));
+    }
+    paths.replaceFile(file, bytes);
+  });
+
+  static bool _says(WorkspacePaths paths, String file, List<int> bytes) {
+    final type = FileSystemEntity.typeSync(file, followLinks: false);
+    if (type == FileSystemEntityType.notFound) return bytes.isEmpty;
+    // One byte more than expected already tells that it is another text.
+    final now = paths.readRegularFile(file, maxBytes: bytes.length + 1);
+    if (now.length != bytes.length) return false;
+    for (var at = 0; at < bytes.length; at++) {
+      if (now[at] != bytes[at]) return false;
+    }
+    return true;
+  }
 
   @override
   Future<void> createDirectory(String agentId, String path) => _guard(() {

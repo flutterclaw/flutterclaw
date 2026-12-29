@@ -11,6 +11,7 @@ final class FakeHost implements HostServices {
   FakeHost({
     List<HostTool> tools = const [],
     this.shell,
+    this.speechSynthesis,
     this._status = const DeviceStatus(
       deviceName: 'Test phone',
       model: 'Test',
@@ -42,6 +43,9 @@ final class FakeHost implements HostServices {
   final FakeWakes wakes = FakeWakes();
 
   @override
+  final FakePlaces places = FakePlaces();
+
+  @override
   final FakeNotifier notifier = FakeNotifier();
 
   DeviceStatus _status;
@@ -62,6 +66,10 @@ final class FakeHost implements HostServices {
 
   /// What the last recording can be given up with.
   CancelToken? hearingCancel;
+
+  /// Null, as on a computer, unless a test gives one.
+  @override
+  FakeSpeechSynthesis? speechSynthesis;
 
   @override
   Future<String?> transcribe(
@@ -84,7 +92,30 @@ final class FakeHost implements HostServices {
   bool get hasListeners =>
       _changes.hasListener ||
       tools._changes.hasListener ||
-      wakes._wakes.hasListener;
+      wakes._wakes.hasListener ||
+      places._crossings.hasListener;
+}
+
+/// Writes the words themselves where the sound would be, behind the beginning
+/// of an MPEG-4 file.
+final class FakeSpeechSynthesis implements SpeechSynthesis {
+  /// What was asked to be said, in order.
+  final List<({String text, String? language})> said = [];
+
+  /// Set it to have nothing come out, as with a phone without a voice.
+  bool isMute = false;
+
+  @override
+  Future<List<int>?> synthesize(
+    String text, {
+    String? language,
+    CancelToken? cancel,
+  }) async {
+    said.add((text: text, language: language));
+    return isMute
+        ? null
+        : [0, 0, 0, 24, ...ascii.encode('ftypM4A '), ...utf8.encode(text)];
+  }
 }
 
 final class FakeSecrets implements SecretStore {
@@ -251,4 +282,27 @@ final class FakeNotifier implements HostNotifier {
 
   @override
   void dismiss(String id) => visible.remove(id);
+}
+
+final class FakePlaces implements PlaceWatcher {
+  /// What is watched now.
+  List<WatchedPlace> watched = const [];
+
+  /// Crossings somebody has stored.
+  final List<String> confirmed = [];
+  final StreamController<PlaceCrossing> _crossings = StreamController.broadcast(
+    sync: true,
+  );
+
+  @override
+  Future<void> watch(List<WatchedPlace> places) async => watched = places;
+
+  @override
+  Stream<PlaceCrossing> get crossings => _crossings.stream;
+
+  @override
+  Future<void> confirm(String id) async => confirmed.add(id);
+
+  /// The phone comes to a place or leaves it.
+  void cross(PlaceCrossing crossing) => _crossings.add(crossing);
 }

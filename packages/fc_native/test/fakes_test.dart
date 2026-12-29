@@ -44,6 +44,7 @@ void main() {
         isLogin: false,
         maxOutputBytes: 100,
         streamsOutput: false,
+        keepsInputOpen: false,
       ),
     );
     await pumpEventQueue();

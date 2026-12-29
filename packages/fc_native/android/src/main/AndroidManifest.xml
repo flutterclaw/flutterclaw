@@ -88,6 +88,9 @@
             android:name=".background.PulseReceiver"
             android:exported="false" />
         <receiver
+            android:name=".places.PlaceReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".background.SystemReceiver"
             android:exported="false">
             <intent-filter>

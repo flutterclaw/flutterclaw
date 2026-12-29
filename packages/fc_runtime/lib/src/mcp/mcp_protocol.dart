@@ -83,6 +83,11 @@ final class HandshakeEra extends McpEra {
   final String? sessionId;
 }
 
+/// A server from before Streamable HTTP, with one event stream.
+final class StreamEra extends McpEra {
+  const StreamEra() : super('2024-11-05');
+}
+
 /// Makes [value] fit into an HTTP header, encoding what would not survive.
 String encodeHeaderValue(String value) {
   final isPlain =

@@ -126,12 +126,13 @@ ON CONFLICT (id) DO UPDATE SET name = excluded.name, prompt = excluded.prompt,
     required DateTime scheduledFor,
     required DateTime now,
     bool isManual = false,
+    int depth = 0,
   }) {
     final inserted = _db.run(
       '''
 INSERT OR IGNORE INTO cron_runs
-  (id, job_id, request_id, scheduled_for, is_manual, status, started_at)
-VALUES (?, ?, ?, ?, ?, 'running', ?)''',
+  (id, job_id, request_id, scheduled_for, is_manual, status, started_at, depth)
+VALUES (?, ?, ?, ?, ?, 'running', ?, ?)''',
       [
         id,
         jobId,
@@ -139,6 +140,7 @@ VALUES (?, ?, ?, ?, ?, 'running', ?)''',
         scheduledFor.epochSeconds,
         if (isManual) 1 else 0,
         now.epochSeconds,
+        depth,
       ],
     );
     return inserted == 0 ? null : findRun(id);
@@ -231,6 +233,29 @@ VALUES (?, ?, ?, ?, ?, 'running', ?)''',
       [jobId, limit],
     ))
       cronRunFromRow(row),
+  ];
+
+  /// When runs of [jobId] began by themselves after [since], oldest first. Those
+  /// that were left out do not count.
+  List<DateTime> startsSince(String jobId, DateTime since) => [
+    for (final row in _db.select(
+      'SELECT started_at FROM cron_runs WHERE job_id = ? AND is_manual = 0 '
+      "AND status <> 'missed' AND started_at > ? ORDER BY started_at",
+      [jobId, since.epochSeconds],
+    ))
+      row.time('started_at'),
+  ];
+
+  /// The runs of agent [agentId] that were going on at [at], with how many
+  /// routines had set each other off before them.
+  List<({String jobId, int depth})> runsAt(String agentId, DateTime at) => [
+    for (final row in _db.select(
+      'SELECT job_id, depth FROM cron_runs WHERE started_at <= ?2 '
+      'AND (ended_at IS NULL OR ended_at >= ?2) AND job_id IN '
+      '(SELECT id FROM cron_jobs WHERE profile_name = ?1)',
+      [agentId, at.epochSeconds],
+    ))
+      (jobId: row.str('job_id'), depth: row.integer('depth')),
   ];
 
   /// Runs that were going on when an earlier process ended.

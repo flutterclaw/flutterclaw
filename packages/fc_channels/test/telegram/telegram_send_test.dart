@@ -105,6 +105,16 @@ void main() {
       expect(server.of('sendChatAction').single.params['message_thread_id'], 1);
     });
 
+    test('a message is marked as seen', () async {
+      const general = DeliveryTarget(channel: 'telegram', chatId: '-100');
+      await adapter.markSeen(general, '42', cancel: CancelToken());
+      final call = server.of('setMessageReaction').single;
+      expect(call.params['message_id'], 42);
+      expect(call.params['reaction'], [
+        {'type': 'emoji', 'emoji': '\u{1F440}'},
+      ]);
+    });
+
     test('nothing to send is refused without a request', () async {
       expect(await send('  \n '), isA<SendRefused>());
       expect(server.calls, isEmpty);

@@ -24,6 +24,7 @@ chats, and it holds no keys. With a password, all of it is encrypted, the keys t
 | The description of a picture, and pictures to change | The first company you connected that makes pictures, or the one you chose there | When an agent makes a picture |
 | Search words | The search service: DuckDuckGo, or the one you set | When an agent searches the web |
 | The address of your connection and all that stands in the web address, as with any browser | Web pages an agent opens | When an agent reads the web |
+| The address of your connection | Web pages that a routine watches | As often as you chose for that routine, also while nobody uses the phone |
 | Messages of an agent | WhatsApp, Telegram, Signal, Discord or Slack | If you connect one of them |
 | Chats and answers | Your own Hermes and OpenClaw machines | If you connect them |
 | What you allowed a machine to use, such as your calendar | That machine and the AI provider it uses | If you lend the phone to it, for each ability |
@@ -62,6 +63,10 @@ another device, it goes there. Nobody else gets it. It is never used for adverti
 On Android it can be steps, distance, exercise, heart rate, sleep, burned energy, oxygen saturation and weight, and the app only reads
 them. On an iPhone it can also be other measurements, such as height, blood pressure, blood sugar, breathing and what you ate and drank,
 and an agent can add an entry, such as your weight, when you ask for it.
+
+Where you are is used all the time only for routines that wait for a place, and only if you make one: the system tells the app when
+you come or go. The places stay on the phone. The model learns that you arrived or left and the name you gave the place, when the
+routine runs. On Android only the edition from GitHub can do this.
 
 ## People who write to your agents
 

@@ -328,6 +328,9 @@ final class LocalModels
           'enabled': true,
           if (address != null)
             'base_url': address == info?.baseUrl ? null : '$address',
+          // The new address says which region it is.
+          if (address != null && config.wire == WireFormat.bedrock)
+            'region': null,
           if (config.isCustom)
             'wire': wireNames.entries
                 .firstWhere((entry) => entry.value == config.wire)

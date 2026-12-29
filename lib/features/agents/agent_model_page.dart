@@ -13,6 +13,7 @@ import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
+import 'parts/answer_settings.dart';
 import 'parts/changes.dart';
 import 'parts/efforts.dart';
 import 'parts/known_agent.dart';
@@ -297,6 +298,8 @@ class _ModelViewState extends ConsumerState<_ModelView> with Acting {
                 ),
               ],
             ),
+            // Last, because few people need it.
+            AnswerSettings(profile: _profile, onChange: _change),
           ],
         ),
       ],

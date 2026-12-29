@@ -14,6 +14,7 @@ import 'managed_channel.dart';
 import 'outlets.dart';
 import 'presenter.dart';
 import 'questions.dart';
+import 'spoken_answers.dart';
 import 'turn_watch.dart';
 import 'work_guard.dart';
 
@@ -63,6 +64,13 @@ final class LocalChannelHub implements ChannelHub {
           _channels[channel]?.config.rules.showsProgress ?? false,
       clock: clock,
     );
+    _spoken = SpokenAnswers(
+      _runtime,
+      origins: _origins,
+      isWanted: (channel) =>
+          _channels[channel]?.config.rules.answersAloud ?? false,
+      guard: _guard,
+    );
     for (final kind in kinds) {
       _channels[kind.id] = ManagedChannel(kind, env);
     }
@@ -74,6 +82,7 @@ final class LocalChannelHub implements ChannelHub {
   final Map<String, ManagedChannel> _channels = {};
   final StreamController<void> _changes = StreamController.broadcast();
   late final Presenter _presenter;
+  late final SpokenAnswers _spoken;
   late final ChatOrigins _origins = ChatOrigins(
     _runtime,
     isChannel: _channels.containsKey,
@@ -152,6 +161,7 @@ final class LocalChannelHub implements ChannelHub {
   void _onTurnEvent(RuntimeEvent event) {
     _presenter.on(event);
     _questions.on(event);
+    _spoken.on(event);
     if (event case TurnCompleted(:final admissionId)) {
       final admission = _runtime.prompts.find(admissionId);
       if (admission != null) _origins.forget(admission);

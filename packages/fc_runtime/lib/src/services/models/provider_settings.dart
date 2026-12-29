@@ -52,6 +52,7 @@ final class ProviderSettings {
           final text? => Uri.tryParse(text),
           null => null,
         } ??
+        _regional(info, stored) ??
         info?.baseUrl;
     if (url == null || url.isScheme('http') && !isHomeAddress(url)) return null;
     final isLocal = (info?.isLocal ?? false) || isHomeAddress(url);
@@ -61,17 +62,21 @@ final class ProviderSettings {
       baseUrl: url,
       wire:
           wireNames[stored.str('wire')] ?? info?.wire ?? WireFormat.openAiChat,
-      region: stored.text('region') ?? _regionOf(url),
+      // What the address says wins: a request is signed for where it goes.
+      region: bedrockRegionOf(url) ?? stored.text('region'),
       contextWindow: stored.integer('context_window'),
       isCustom: info == null,
       isLocal: isLocal,
     );
   }
 
-  static String? _regionOf(Uri url) =>
-      RegExp(r'^bedrock[a-z-]*\.([a-z0-9-]+)\.amazonaws\.com$')
-          .firstMatch(url.host)
-          ?.group(1);
+  /// The address for a region that was set without one.
+  static Uri? _regional(ProviderInfo? info, JsonMap stored) {
+    final region = stored.str('region') ?? '';
+    return info?.wire == WireFormat.bedrock && isAwsRegion(region)
+        ? bedrockEndpoint(region)
+        : null;
+  }
 
   /// Checks an address somebody typed and returns it without a slash at the
   /// end.

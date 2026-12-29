@@ -8,9 +8,11 @@ import 'src/testing/fake_hearing.dart';
 import 'src/testing/fake_lock.dart';
 import 'src/testing/fake_notices.dart';
 import 'src/testing/fake_papers.dart';
+import 'src/testing/fake_places.dart';
 import 'src/testing/fake_posted.dart';
 import 'src/testing/fake_sandbox.dart';
 import 'src/testing/fake_screen.dart';
+import 'src/testing/fake_speech_file.dart';
 import 'src/testing/fake_system.dart';
 import 'src/testing/fake_voice.dart';
 
@@ -19,9 +21,11 @@ export 'src/testing/fake_hearing.dart';
 export 'src/testing/fake_lock.dart';
 export 'src/testing/fake_notices.dart';
 export 'src/testing/fake_papers.dart';
+export 'src/testing/fake_places.dart';
 export 'src/testing/fake_posted.dart';
 export 'src/testing/fake_sandbox.dart';
 export 'src/testing/fake_screen.dart';
+export 'src/testing/fake_speech_file.dart';
 export 'src/testing/fake_system.dart';
 export 'src/testing/fake_voice.dart';
 
@@ -32,9 +36,11 @@ final class FakeNative {
   final notices = FakeNotices();
   final device = FakeDevice();
   final posted = FakePosted();
+  final places = FakeNativePlaces();
   final papers = FakePapers();
   final hearing = FakeHearing();
   final voice = FakeSpeaker();
+  final speechFile = FakeSpeechFile();
   final sandbox = FakeSandbox();
   final screen = FakeScreen();
 
@@ -44,9 +50,11 @@ final class FakeNative {
     notices: notices,
     device: device,
     posted: posted,
+    places: places,
     papers: papers,
     hearing: hearing,
     voice: voice,
+    speechFile: speechFile,
     sandbox: sandbox,
     screen: screen,
   );

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../sandbox.g.dart';
 import 'native_exception.dart';
 import 'shared_events.dart';
@@ -22,6 +24,12 @@ abstract interface class NativeSandbox {
   Future<SandboxResult> run(SandboxCommand command);
 
   Future<void> cancel(String commandId);
+
+  /// Adds to the standard input of a command that keeps it open.
+  Future<void> write(String commandId, Uint8List bytes);
+
+  /// The command reads the end of its input.
+  Future<void> closeInput(String commandId);
 
   /// Ends every command of [owner], also what it left running in the background,
   /// and deletes its home and its temporary files.
@@ -64,6 +72,14 @@ final class PlatformSandbox implements NativeSandbox {
   @override
   Future<void> cancel(String commandId) =>
       wishing(() => _api.cancel(commandId));
+
+  @override
+  Future<void> write(String commandId, Uint8List bytes) =>
+      wishing(() => _api.write(commandId, bytes));
+
+  @override
+  Future<void> closeInput(String commandId) =>
+      wishing(() => _api.closeInput(commandId));
 
   @override
   Future<void> forget(String owner) => calling(() => _api.forget(owner));

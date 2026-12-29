@@ -15,7 +15,7 @@ import 'package:just_audio/just_audio.dart' show PlayerException;
 import '../manual_timers.dart';
 import '../speech/fakes.dart';
 
-final class _Machine implements MusicMachine {
+final class _Machine implements RecordingMachine {
   _Machine(this.log, this.error);
 
   final List<String> log;
@@ -40,6 +40,19 @@ final class _Machine implements MusicMachine {
   Future<void> pause() async => log.add('pause');
   @override
   Future<void> close() async => log.add('close');
+
+  @override
+  Duration place = Duration.zero;
+  @override
+  Duration? get length => null;
+  @override
+  Future<void> seek(Duration place) async {
+    log.add('seek ${place.inSeconds}');
+    this.place = place;
+  }
+
+  @override
+  Future<void> setSpeed(double factor) async {}
 }
 
 Matcher _obstacle(Obstacle obstacle) => throwsA(
@@ -104,6 +117,23 @@ void main() {
     await pumpEventQueue();
     expect(log.last, 'close');
     expect(session.calls.last, 'back');
+  });
+
+  test('moves only in what the app itself plays', () async {
+    final nothing = throwsA(
+      isA<PhoneFailed>().having(
+        (e) => e.message,
+        'message',
+        contains('cannot be moved'),
+      ),
+    );
+    await expectLater(player.seek(const Duration(seconds: 5)), nothing);
+    await player.play(song);
+    await player.seek(const Duration(seconds: 90));
+    expect(log.last, 'seek 90');
+    await player.press(MediaKey.stop);
+    await expectLater(player.seek(Duration.zero), nothing);
+    expect(log.where((entry) => entry.startsWith('seek')), hasLength(1));
   });
 
   test('one takes the place of the other', () async {

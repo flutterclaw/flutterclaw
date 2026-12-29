@@ -177,6 +177,7 @@ internal class SystemReceiver : BroadcastReceiver() {
     private fun restarted(native: FcNative, reason: NativeServiceStartReason) {
         native.alarm.arm()
         native.triggers.arm()
+        native.places.arm()
         val isWanted = native.triggers.current.onBoot && !native.serviceLog.wasStoppedByUser
         if (isWanted && native.service.startFromBackground(reason)) {
             native.wake(NativeWakeReason.BOOT, goAsync())

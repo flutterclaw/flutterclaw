@@ -46,7 +46,14 @@ came through, and two permissions, *may approve* and *may administer*.
 - The browser of an agent asks before every click and entry on the pages of Telegram,
   Discord, Slack and Signal. "Always" is not offered there, because the agent could
   answer its own question in the chat of its owner.
-- A subagent has the limits of the turn that started it and cannot start others.
+- A subagent has the limits of the turn that started it and cannot start others. The
+  owner can have it be another agent. It then works with that agent's memory and files,
+  may use only what both agents have, asks as often as the stricter of the two, and an
+  "Always" counts only if both have it.
+- `agent_manage` makes, changes and deletes agents for the owner, not in routines. It
+  reaches name, emoji, description, personality and model, never what an agent may do or
+  when it asks. Deleting an agent asks, and so does replacing its personality, which only
+  the user wrote. No agent deletes itself.
 - A group gets `web_search`, `web_extract` and `clarify`. It never sees memory,
   the user profile or files. This holds for the chat, also when its owner writes in
   it from the app: a call of another tool is refused, offered or not.
@@ -153,6 +160,19 @@ directory is deleted once the link works from the new store, or with the data of
 after a question ([migration.md](migration.md#whatsapp)). Until then iOS does not back it up
 either, and Android never did.
 
+### Commands of the chat
+
+A command says who sent it. Those that change settings, routines, memory or permissions
+need the right to administer, which a messenger never has. Four are about the phone and
+are also the owner's in their own direct chat, where they may approve what an agent does:
+`/agent`, `/doctor`, `/export` and `/sh`. They are refused there while an agent operates
+the screen, because it could type them.
+
+`/sh` runs what the owner wrote, without a card: they wrote the command themselves. It runs
+in the sandbox only, never where the agent's tools for commands are turned off, never a
+command from the list of those that never run or from `approvals.deny`, and the agent does
+not see the output.
+
 ## The gateway
 
 | Listener | Port | Default |
@@ -200,6 +220,7 @@ strangers connect to phones. The addresses follow the network as it changes.
 | Access token `fcat_…` | 12 hours | hash |
 | Refresh token `fcrt_…` | 30 days, replaced at every use | hash |
 | Token of an OpenClaw device | until the device is removed | hash |
+| Key of the webhook of a routine | until a new one is made or the routine is deleted | hash |
 | Ticket for one WebSocket | 30 seconds, once | in memory |
 | Sign-in request, sign-in code | 5 minutes, 2 minutes | in memory |
 | Setup code | 10 minutes, one device | in memory |
@@ -212,6 +233,11 @@ Hashes are plain SHA-256: the tokens are 256 random bits, so there is nothing to
 guess. Every client is listed with its last use and can be signed out, which closes
 its connections at once. Whether a client may approve actions or change settings
 can be changed at any time and applies to its next request.
+
+**The key of a webhook** belongs to one routine and does one thing: it tells that routine that something happened. It
+reads nothing, starts nothing else, and is no key of a client. It is shown once and stored as a hash. A wrong one is
+slowed down like every wrong key, and the answer does not say whether the routine exists. A backup that is
+restored on another phone has forgotten these keys.
 
 **What every client can do.** The two permissions are about approving and about settings.
 Without them, a client still reads all chats, routines and files of the agents, writes to the
@@ -325,7 +351,8 @@ write is a stranger here as well. A command of the sandbox that names `AGENTS.md
 asked about; one that changes the file without naming it is undone. Two things are not
 covered: a command that goes on in the background and writes to the file later, and
 other files, which the agent reads as data. A routine that read text of strangers
-cannot change what stays, because nobody is there to ask. The mode "never ask" turns
+cannot change what stays, because nobody is there to ask. What started a routine, such as a
+new page, a message or the body of a webhook, counts as such text from the first word. The mode "never ask" turns
 all of this off, except for the last sentence.
 
 A request for permission is a target as well. Names from a calendar, a contact or a
@@ -356,11 +383,22 @@ without a check and without a question to anybody.
 File tools resolve every path, symbolic links included, and refuse whatever lies
 outside the workspace.
 
+A download (`web_download`, or `pdf` with an address) goes through the same client and
+counts as writing, so a peer has to be allowed. The name the server gives is reduced to
+letters, digits and `.`, `_`, `-`, nothing is ever replaced, and `AGENTS.md` cannot be
+written this way. What was saved is text of others: the result is marked, and the
+conversation counts as having read it.
+
 A tool of an MCP server is asked about again when the server changes its description,
 unless it says that it only reads. Everything the server sends, also its errors, is
 marked as text of others.
 
-A skill is text that the agent follows, so installing one is trusting its author. Its
+A skill is text that the agent follows, so installing one is trusting its author. An
+agent can search for skills and ask to install one (`skill_hub`, for the owner, not in
+routines). The card says where it comes from, what the check found and what its author
+says of it, and what is then installed is what the card showed: nothing, if it could not be
+looked at. No mode, rule or earlier
+answer stands in for the user here, "never ask" included. Its
 files are checked before they are stored: no paths out of its folder, no links, 200 files
 and 5 MB at most. A search for typical attacks turns a suspicious skill off and says why.
 It finds the careless ones and proves nothing about the others. What it found stays with
@@ -394,7 +432,7 @@ site that the user has allowed. Another subdomain is another site. `https` and `
 
 | What | Asks about |
 |---|---|
-| `web_extract`, `browser_navigate`, `media`, `open` | the address |
+| `web_extract`, `web_download`, `pdf`, `browser_navigate`, `media`, `open` | the address |
 | `http_request`, when it only reads | the address and the headers |
 | `vision_analyze`, `image_generate`, `delegate_task` | the addresses of pictures |
 | `browser_type`, which searches in a page | words that the user has not written |

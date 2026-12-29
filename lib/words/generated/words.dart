@@ -940,6 +940,18 @@ abstract class Words {
   /// **'Or use a key'**
   String get accountsOrKey;
 
+  /// Label of the field for the region of Amazon Web Services, such as eu-central-1
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get accountsRegionLabel;
+
+  /// Under the field of the AWS region when the text is not one. Keep eu-central-1
+  ///
+  /// In en, this message translates to:
+  /// **'A region looks like eu-central-1'**
+  String get accountsRegionWrong;
+
   /// No description provided for @accountsKeyLabel.
   ///
   /// In en, this message translates to:
@@ -951,6 +963,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'It stays in this phone’s secure storage and is sent only to {company}.'**
   String accountsKeyStays(String company);
+
+  /// Above the key, about the field of the AWS region
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the region where your AWS account has the models.'**
+  String get accountsRegionText;
 
   /// No description provided for @accountsKeyAws.
   ///
@@ -2607,6 +2625,102 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'As long as it takes, costs the most'**
   String get agentsEffortMaxMore;
+
+  /// Header above choices for the temperature of the model
+  ///
+  /// In en, this message translates to:
+  /// **'How varied the answers are'**
+  String get agentsVariety;
+
+  /// No description provided for @agentsVarietyMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Some models decide this themselves and ignore it.'**
+  String get agentsVarietyMore;
+
+  /// Choice: nothing is set, the model decides how varied its answers are
+  ///
+  /// In en, this message translates to:
+  /// **'As the model likes'**
+  String get agentsVarietyModel;
+
+  /// Choice: answers vary little
+  ///
+  /// In en, this message translates to:
+  /// **'Steady'**
+  String get agentsVarietySteady;
+
+  /// No description provided for @agentsVarietySteadyMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Good for facts and code'**
+  String get agentsVarietySteadyMore;
+
+  /// Choice: answers vary somewhat
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get agentsVarietyBalanced;
+
+  /// Choice: answers vary a lot
+  ///
+  /// In en, this message translates to:
+  /// **'Varied'**
+  String get agentsVarietyWide;
+
+  /// No description provided for @agentsVarietyWideMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More ideas, less predictable'**
+  String get agentsVarietyWideMore;
+
+  /// Choice: a temperature that is none of the others. value is a number such as 0.3
+  ///
+  /// In en, this message translates to:
+  /// **'Set to {value}'**
+  String agentsVarietyOwn(String value);
+
+  /// No description provided for @agentsLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest answer'**
+  String get agentsLength;
+
+  /// No description provided for @agentsLengthMore.
+  ///
+  /// In en, this message translates to:
+  /// **'An answer that gets longer is cut off. Thinking before the answer can count too.'**
+  String get agentsLengthMore;
+
+  /// No description provided for @agentsLengthModel.
+  ///
+  /// In en, this message translates to:
+  /// **'As long as the model allows'**
+  String get agentsLengthModel;
+
+  /// No description provided for @agentsLengthShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Short, about 700 words'**
+  String get agentsLengthShort;
+
+  /// No description provided for @agentsLengthMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium, about 3,000 words'**
+  String get agentsLengthMedium;
+
+  /// No description provided for @agentsLengthLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Long, about 12,000 words'**
+  String get agentsLengthLong;
+
+  /// Choice: a longest answer that is none of the others. A token is a small piece of a word
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} tokens'**
+  String agentsLengthOwn(int count);
 
   /// Header above a slider with the number of steps an agent may take in one turn
   ///
@@ -5383,7 +5497,7 @@ abstract class Words {
   /// No description provided for @channelsProgressText.
   ///
   /// In en, this message translates to:
-  /// **'While the agent works, a line in the chat says what it is doing'**
+  /// **'What the agent writes while it works shows in the chat and stays there'**
   String get channelsProgressText;
 
   /// Option: people see that the agent has read their message
@@ -5409,6 +5523,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Without it, answers look as if you wrote them yourself'**
   String get channelsSignedText;
+
+  /// Switch: a voice note in this messenger also gets a spoken answer
+  ///
+  /// In en, this message translates to:
+  /// **'Answer voice notes aloud'**
+  String get channelsVoiceReplies;
+
+  /// Explains the switch for spoken answers. The voice is the text to speech of the phone
+  ///
+  /// In en, this message translates to:
+  /// **'A voice note also gets a voice message back, in the voice of this phone'**
+  String get channelsVoiceRepliesText;
 
   /// message is technical and in English
   ///
@@ -7738,6 +7864,30 @@ abstract class Words {
   /// **'{place} of {length}'**
   String chatPlaceOf(String place, String length);
 
+  /// Button below a command that the agent runs: ends this command only, the answer goes on
+  ///
+  /// In en, this message translates to:
+  /// **'Stop command'**
+  String get chatCommandStop;
+
+  /// Label of the field into which the user types what a running command asks for
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get chatCommandAnswer;
+
+  /// Below the field into which the user types for a running command. The chat has a second field, for messages
+  ///
+  /// In en, this message translates to:
+  /// **'What you type goes to the command, not to the agent.'**
+  String get chatCommandHelp;
+
+  /// Button: tells a running command that no more input comes
+  ///
+  /// In en, this message translates to:
+  /// **'Done typing'**
+  String get chatCommandDone;
+
   /// Header above the chats the user has pinned
   ///
   /// In en, this message translates to:
@@ -8254,6 +8404,24 @@ abstract class Words {
   /// **'{agent} wants to send a web request'**
   String deedCallServiceAsk(String agent);
 
+  /// A file from the internet is saved in the files of the agent
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading a file'**
+  String get deedDownloadFileNow;
+
+  /// No description provided for @deedDownloadFileDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded a file'**
+  String get deedDownloadFileDone;
+
+  /// No description provided for @deedDownloadFileAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to download a file'**
+  String deedDownloadFileAsk(String agent);
+
   /// No description provided for @deedLookAtPictureNow.
   ///
   /// In en, this message translates to:
@@ -8398,6 +8566,42 @@ abstract class Words {
   /// **'{agent} wants to change a skill'**
   String deedChangeSkillAsk(String agent);
 
+  /// No description provided for @deedFindSkillsNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for skills'**
+  String get deedFindSkillsNow;
+
+  /// No description provided for @deedFindSkillsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Looked for skills'**
+  String get deedFindSkillsDone;
+
+  /// No description provided for @deedFindSkillsAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to look for skills'**
+  String deedFindSkillsAsk(String agent);
+
+  /// Instructions for a kind of task that somebody else has published
+  ///
+  /// In en, this message translates to:
+  /// **'Installing a skill'**
+  String get deedInstallSkillNow;
+
+  /// No description provided for @deedInstallSkillDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed a skill'**
+  String get deedInstallSkillDone;
+
+  /// No description provided for @deedInstallSkillAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to install a skill'**
+  String deedInstallSkillAsk(String agent);
+
   /// Works on its to-do list
   ///
   /// In en, this message translates to:
@@ -8451,6 +8655,42 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'{agent} wants to get help from another agent'**
   String deedGetHelpAsk(String agent);
+
+  /// No description provided for @deedReadAgentsNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking at the agents'**
+  String get deedReadAgentsNow;
+
+  /// No description provided for @deedReadAgentsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Looked at the agents'**
+  String get deedReadAgentsDone;
+
+  /// No description provided for @deedReadAgentsAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to see your agents'**
+  String deedReadAgentsAsk(String agent);
+
+  /// No description provided for @deedChangeAgentsNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing your agents'**
+  String get deedChangeAgentsNow;
+
+  /// No description provided for @deedChangeAgentsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed your agents'**
+  String get deedChangeAgentsDone;
+
+  /// No description provided for @deedChangeAgentsAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to change your agents'**
+  String deedChangeAgentsAsk(String agent);
 
   /// No description provided for @deedSendMessageNow.
   ///
@@ -14890,6 +15130,402 @@ abstract class Words {
   /// **'After a number of runs…'**
   String get routinesEndsNumber;
 
+  /// A way to say when a routine runs, in a menu with “Every day” and “Once”
+  ///
+  /// In en, this message translates to:
+  /// **'When something happens'**
+  String get routinesKindEvent;
+
+  /// Label and header. The thing a routine waits for stands next to it, such as “A web page changes”
+  ///
+  /// In en, this message translates to:
+  /// **'Waits for'**
+  String get routinesWaitsFor;
+
+  /// Something a routine can wait for
+  ///
+  /// In en, this message translates to:
+  /// **'A web page changes'**
+  String get routinesKindPage;
+
+  /// Something a routine can wait for. The file is one of the agent
+  ///
+  /// In en, this message translates to:
+  /// **'A file changes'**
+  String get routinesKindFile;
+
+  /// Something a routine can wait for, in Telegram or another messenger
+  ///
+  /// In en, this message translates to:
+  /// **'A message comes'**
+  String get routinesKindMessage;
+
+  /// Something a routine can wait for
+  ///
+  /// In en, this message translates to:
+  /// **'You arrive somewhere'**
+  String get routinesKindArrive;
+
+  /// Something a routine can wait for
+  ///
+  /// In en, this message translates to:
+  /// **'You leave a place'**
+  String get routinesKindLeave;
+
+  /// Something a routine can wait for: a program sends something over the network
+  ///
+  /// In en, this message translates to:
+  /// **'A program calls'**
+  String get routinesKindWebhook;
+
+  /// Label of the address of a web page
+  ///
+  /// In en, this message translates to:
+  /// **'Page'**
+  String get routinesPage;
+
+  /// No description provided for @routinesPageMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the address of a page, such as example.com/news.'**
+  String get routinesPageMissing;
+
+  /// Label of the path of a file in the workspace of the agent
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get routinesFile;
+
+  /// No description provided for @routinesFileMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Type which file of the agent, such as notes/shopping.md.'**
+  String get routinesFileMissing;
+
+  /// Label of a text that has to be in what is new. The text stands next to it
+  ///
+  /// In en, this message translates to:
+  /// **'Only with'**
+  String get routinesOnlyWith;
+
+  /// Shown in the empty field “Only with”: everything counts
+  ///
+  /// In en, this message translates to:
+  /// **'Any text'**
+  String get routinesOnlyWithHint;
+
+  /// Label. How often the phone looks at a page or a file stands next to it, such as “Every hour”
+  ///
+  /// In en, this message translates to:
+  /// **'Looks'**
+  String get routinesLooks;
+
+  /// Label. “Any” or the name of one, such as Telegram, stands next to it
+  ///
+  /// In en, this message translates to:
+  /// **'Messenger'**
+  String get routinesMessenger;
+
+  /// Any messenger
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get routinesAnyMessenger;
+
+  /// Label. The number of a chat in a messenger stands next to it
+  ///
+  /// In en, this message translates to:
+  /// **'Only this chat'**
+  String get routinesOnlyChat;
+
+  /// Button for a screen reader: messages of all chats count again
+  ///
+  /// In en, this message translates to:
+  /// **'Any chat'**
+  String get routinesAnyChat;
+
+  /// Label of a field
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the place'**
+  String get routinesPlaceName;
+
+  /// Example for the name of a place, in an empty field
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get routinesPlaceNameHint;
+
+  /// Label of a field with two numbers, as map apps copy them
+  ///
+  /// In en, this message translates to:
+  /// **'Latitude, longitude'**
+  String get routinesWhere;
+
+  /// No description provided for @routinesWhereMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the two numbers from a map app, or use where the phone is now.'**
+  String get routinesWhereMissing;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Use where the phone is now'**
+  String get routinesWhereNow;
+
+  /// No description provided for @routinesWhereNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'FlutterClaw may not see where the phone is. Allow the location in the settings of the phone.'**
+  String get routinesWhereNotAllowed;
+
+  /// No description provided for @routinesWhereUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone doesn’t know where it is. Try again near a window or outside.'**
+  String get routinesWhereUnknown;
+
+  /// Label. A distance around a place stands next to it, such as “200 m”
+  ///
+  /// In en, this message translates to:
+  /// **'Within'**
+  String get routinesWithin;
+
+  /// A distance in meters
+  ///
+  /// In en, this message translates to:
+  /// **'{count} m'**
+  String routinesMeters(String count);
+
+  /// A distance in kilometers
+  ///
+  /// In en, this message translates to:
+  /// **'{count} km'**
+  String routinesKilometers(String count);
+
+  /// No description provided for @routinesCostLooks.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone looks by itself and asks the agent only when something new is there. Each look uses a little battery and data. While the app is closed, looks can come later.'**
+  String get routinesCostLooks;
+
+  /// No description provided for @routinesCostMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages from people who may write to your agents count. The agent is asked each time one fits, so be precise in a busy chat.'**
+  String get routinesCostMessage;
+
+  /// No description provided for @routinesCostPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone itself notices the place, so this uses little battery, but it can take some minutes. It works only if FlutterClaw may always use the exact location. The phone asks when you save.'**
+  String get routinesCostPlace;
+
+  /// No description provided for @routinesCostCharger.
+  ///
+  /// In en, this message translates to:
+  /// **'This uses no battery. While the app is closed, it is noticed when FlutterClaw runs again.'**
+  String get routinesCostCharger;
+
+  /// No description provided for @routinesCostWebhook.
+  ///
+  /// In en, this message translates to:
+  /// **'You find the address and the key on the page of the routine after you save it. This uses no battery, but others reach the phone only while it is available.'**
+  String get routinesCostWebhook;
+
+  /// When a routine runs. {what} is a web site or a file, such as example.com
+  ///
+  /// In en, this message translates to:
+  /// **'When {what} changes'**
+  String routinesOnChange(String what);
+
+  /// When a routine runs. {what} is a web site or a file, such as example.com
+  ///
+  /// In en, this message translates to:
+  /// **'When “{text}” appears in {what}'**
+  String routinesOnText(String text, String what);
+
+  /// When a routine runs
+  ///
+  /// In en, this message translates to:
+  /// **'When a message comes'**
+  String get routinesOnMessage;
+
+  /// When a routine runs
+  ///
+  /// In en, this message translates to:
+  /// **'When a message with “{text}” comes'**
+  String routinesOnMessageWith(String text);
+
+  /// When a routine runs. {messenger} is a name such as Telegram
+  ///
+  /// In en, this message translates to:
+  /// **'When a message comes in {messenger}'**
+  String routinesOnMessageIn(String messenger);
+
+  /// When a routine runs. {messenger} is a name such as Telegram
+  ///
+  /// In en, this message translates to:
+  /// **'When a message with “{text}” comes in {messenger}'**
+  String routinesOnMessageInWith(String messenger, String text);
+
+  /// When a routine runs. {place} is a name the user gave, such as “Home”
+  ///
+  /// In en, this message translates to:
+  /// **'When you arrive: {place}'**
+  String routinesOnArrive(String place);
+
+  /// When a routine runs
+  ///
+  /// In en, this message translates to:
+  /// **'When you arrive at a place'**
+  String get routinesOnArriveSomewhere;
+
+  /// When a routine runs. {place} is a name the user gave, such as “Home”
+  ///
+  /// In en, this message translates to:
+  /// **'When you leave: {place}'**
+  String routinesOnLeave(String place);
+
+  /// When a routine runs
+  ///
+  /// In en, this message translates to:
+  /// **'When you leave a place'**
+  String get routinesOnLeaveSomewhere;
+
+  /// When a routine runs
+  ///
+  /// In en, this message translates to:
+  /// **'When the phone starts charging'**
+  String get routinesOnCharger;
+
+  /// When a routine runs: a program sends something to its address
+  ///
+  /// In en, this message translates to:
+  /// **'When a program calls it'**
+  String get routinesOnWebhook;
+
+  /// State of a routine that waits for something
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for it to happen'**
+  String get routinesWatches;
+
+  /// State of a routine that waits for something. Its page says why
+  ///
+  /// In en, this message translates to:
+  /// **'Can’t notice it right now'**
+  String get routinesNoticesNothing;
+
+  /// Label. A time stands next to it
+  ///
+  /// In en, this message translates to:
+  /// **'Last look'**
+  String get routinesLookedAt;
+
+  /// Label. A time stands next to it
+  ///
+  /// In en, this message translates to:
+  /// **'Last happened'**
+  String get routinesHappenedAt;
+
+  /// No description provided for @routinesPlaceDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'FlutterClaw may not always use the exact location, so it can’t notice this place.'**
+  String get routinesPlaceDenied;
+
+  /// Button: lets the app use the location
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get routinesPlaceAllow;
+
+  /// Header above the address and the key that a program needs
+  ///
+  /// In en, this message translates to:
+  /// **'For the program'**
+  String get routinesHookHeader;
+
+  /// Switch
+  ///
+  /// In en, this message translates to:
+  /// **'Let programs reach your agents'**
+  String get routinesHookSwitch;
+
+  /// Label of a web address
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get routinesHookAddress;
+
+  /// Row that opens a page
+  ///
+  /// In en, this message translates to:
+  /// **'Choose who can reach this phone'**
+  String get routinesHookOpen;
+
+  /// No description provided for @routinesHookClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Programs can’t reach this phone yet. Turn this on, and let devices in your network connect.'**
+  String get routinesHookClosed;
+
+  /// No description provided for @routinesHookHow.
+  ///
+  /// In en, this message translates to:
+  /// **'The program sends a POST to this address, with the key in the header “Authorization”. What it sends is shown to the agent as text from outside.'**
+  String get routinesHookHow;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Make a key'**
+  String get routinesKeyMake;
+
+  /// Button and title
+  ///
+  /// In en, this message translates to:
+  /// **'New key'**
+  String get routinesKeyNew;
+
+  /// No description provided for @routinesKeyAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new key?'**
+  String get routinesKeyAsk;
+
+  /// No description provided for @routinesKeyWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'The key from before stops working. Give the new one to the program.'**
+  String get routinesKeyWhy;
+
+  /// Label of a header line that contains the key
+  ///
+  /// In en, this message translates to:
+  /// **'Line for the program'**
+  String get routinesKeyLine;
+
+  /// Name of an example
+  ///
+  /// In en, this message translates to:
+  /// **'Look around every 30 minutes'**
+  String get routinesExampleLook;
+
+  /// Instruction for an agent. Keep “HEARTBEAT.md” and “[SILENT]”
+  ///
+  /// In en, this message translates to:
+  /// **'Read HEARTBEAT.md in the workspace and do what it says, as far as it is time for it. If there is nothing to do or nothing I should know, reply with [SILENT].'**
+  String get routinesExampleLookPrompt;
+
+  /// No description provided for @routinesExampleLookCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking around every 30 minutes asks the AI provider 48 times a day or more, also when there is nothing to do. A routine that waits for something asks only when it happens.'**
+  String get routinesExampleLookCost;
+
   /// In the empty search field: what can be found
   ///
   /// In en, this message translates to:
@@ -18694,6 +19330,18 @@ abstract class Words {
   /// **'Remind you, and work at set times'**
   String get toolsetAutomationMore;
 
+  /// No description provided for @toolsetAgents.
+  ///
+  /// In en, this message translates to:
+  /// **'Agents'**
+  String get toolsetAgents;
+
+  /// No description provided for @toolsetAgentsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Make, change and delete agents'**
+  String get toolsetAgentsMore;
+
   /// No description provided for @toolsetMessaging.
   ///
   /// In en, this message translates to:
@@ -19606,6 +20254,18 @@ abstract class Words {
   /// **'{reason, select, schedule{The schedule could not be read.} dayAndWeekday{The schedule would now mean other days.} dormant{The agent was not in use, so they did not run before either.} missed{The date has passed.} task{The task was empty or too long.} tooMany{There are more than this version runs.} other{Check them before you turn them on.}}'**
   String welcomeNoteRoutinesAbout(String reason);
 
+  /// Why one or several routines are paused
+  ///
+  /// In en, this message translates to:
+  /// **'The old version only noted that something happened. Say what the agent should do then.'**
+  String get welcomeNoteRoutinesNoTask;
+
+  /// Why one or several routines are paused
+  ///
+  /// In en, this message translates to:
+  /// **'They waited for something that the old version never noticed.'**
+  String get welcomeNoteRoutinesNeverRan;
+
   /// The old version had a function called Heartbeat, with which the agent did something every now and then
   ///
   /// In en, this message translates to:
@@ -19617,6 +20277,36 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'It is paused until you turn it on.'**
   String get welcomeNoteHeartbeatAbout;
+
+  /// Quotes the name of the page with the routines
+  ///
+  /// In en, this message translates to:
+  /// **'It goes on as before. You find it under “Routines”, where you can change how often it looks.'**
+  String get welcomeNoteHeartbeatOn;
+
+  /// Title of a note. The routine called {routine} waits until the user arrives at a place
+  ///
+  /// In en, this message translates to:
+  /// **'{routine} needs to know where you are'**
+  String welcomeNotePlace(String routine);
+
+  /// No description provided for @welcomeNotePlaceAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the routine and allow the location, also while the app is closed.'**
+  String get welcomeNotePlaceAbout;
+
+  /// Title of a note. {name} is something the old version did by itself when something happened
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is not among your routines'**
+  String welcomeNoteLeftOut(String name);
+
+  /// Below welcomeNoteLeftOut
+  ///
+  /// In en, this message translates to:
+  /// **'{reason, select, address{Its page has no address that this version may open.} outside{Its file is not one of the agent’s.} other{This version can’t do it the same way. You can make a routine for it.}}'**
+  String welcomeNoteLeftOutAbout(String reason);
 
   /// Title of a note. The old version ran this routine every day, although its schedule says on which days. The routine is called {routine}
   ///
@@ -19749,6 +20439,102 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'{service} is not available any more.'**
   String welcomeNoteSearchAbout(String service);
+
+  /// Title of a note. The action center was a list in the old version in which agents put things aside for the user
+  ///
+  /// In en, this message translates to:
+  /// **'The action center is a file now'**
+  String get welcomeNoteActions;
+
+  /// Below welcomeNoteActions. {file} is the name of a file, {agent} that of an agent
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry is in {file}, in the files of {agent}.} other{{count} entries are in {file}, in the files of {agent}.}}'**
+  String welcomeNoteActionsAbout(int count, String file, String agent);
+
+  /// No description provided for @welcomeNotePlugins.
+  ///
+  /// In en, this message translates to:
+  /// **'Plugins don’t run any more'**
+  String get welcomeNotePlugins;
+
+  /// No description provided for @welcomeNotePluginsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Skills and services do this now.'**
+  String get welcomeNotePluginsAbout;
+
+  /// No description provided for @welcomeNoteBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to websites again'**
+  String get welcomeNoteBrowser;
+
+  /// No description provided for @welcomeNoteBrowserAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'What the browser of your agents was signed in to was not moved.'**
+  String get welcomeNoteBrowserAbout;
+
+  /// No description provided for @welcomeNoteClawHub.
+  ///
+  /// In en, this message translates to:
+  /// **'You are signed out of ClawHub'**
+  String get welcomeNoteClawHub;
+
+  /// No description provided for @welcomeNoteClawHubAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents can only use what is public there.'**
+  String get welcomeNoteClawHubAbout;
+
+  /// No description provided for @welcomeNoteWebhook.
+  ///
+  /// In en, this message translates to:
+  /// **'Programs that send tasks need a new address'**
+  String get welcomeNoteWebhook;
+
+  /// Below welcomeNoteWebhook: other programs start an agent by calling an address (a webhook). Its beginning is the address of the phone, as before. Keep “:8642/v1/tasks”
+  ///
+  /// In en, this message translates to:
+  /// **'It ends with :8642/v1/tasks. Let other agents connect under “This phone” to turn it on. The key stays the same.'**
+  String get welcomeNoteWebhookAbout;
+
+  /// No description provided for @welcomeNoteSignal.
+  ///
+  /// In en, this message translates to:
+  /// **'New Signal messages start new chats'**
+  String get welcomeNoteSignal;
+
+  /// No description provided for @welcomeNoteSignalAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'The old chats are still there to read.'**
+  String get welcomeNoteSignalAbout;
+
+  /// No description provided for @welcomeNotePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Some things are not in this version'**
+  String get welcomeNotePlay;
+
+  /// No description provided for @welcomeNotePlayAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'It can’t control other apps or run Linux commands.'**
+  String get welcomeNotePlayAbout;
+
+  /// No description provided for @welcomeNoteApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Linux is not in this version'**
+  String get welcomeNoteApple;
+
+  /// No description provided for @welcomeNoteAppleAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents can’t run commands on this device any more.'**
+  String get welcomeNoteAppleAbout;
 
   /// Less than a minute ago: the time stamp of something that has just happened, so “just now” is as good. Keep it short, it stands at the end of a row. Written as in the middle of a sentence; the app makes the first letter large where it stands alone
   ///

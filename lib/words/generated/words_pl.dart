@@ -491,12 +491,22 @@ class WordsPl extends Words {
   String get accountsOrKey => 'Albo użyj klucza';
 
   @override
+  String get accountsRegionLabel => 'Region';
+
+  @override
+  String get accountsRegionWrong => 'A region looks like eu-central-1';
+
+  @override
   String get accountsKeyLabel => 'Klucz API';
 
   @override
   String accountsKeyStays(String company) {
     return 'Pozostaje w bezpiecznym magazynie tego telefonu i jest wysyłany tylko do dostawcy $company.';
   }
+
+  @override
+  String get accountsRegionText =>
+      'Choose the region where your AWS account has the models.';
 
   @override
   String get accountsKeyAws =>
@@ -1582,6 +1592,64 @@ class WordsPl extends Words {
 
   @override
   String get agentsEffortMaxMore => 'Tak długo, jak trzeba, kosztuje najwięcej';
+
+  @override
+  String get agentsVariety => 'How varied the answers are';
+
+  @override
+  String get agentsVarietyMore =>
+      'Some models decide this themselves and ignore it.';
+
+  @override
+  String get agentsVarietyModel => 'As the model likes';
+
+  @override
+  String get agentsVarietySteady => 'Steady';
+
+  @override
+  String get agentsVarietySteadyMore => 'Good for facts and code';
+
+  @override
+  String get agentsVarietyBalanced => 'Balanced';
+
+  @override
+  String get agentsVarietyWide => 'Varied';
+
+  @override
+  String get agentsVarietyWideMore => 'More ideas, less predictable';
+
+  @override
+  String agentsVarietyOwn(String value) {
+    return 'Set to $value';
+  }
+
+  @override
+  String get agentsLength => 'Longest answer';
+
+  @override
+  String get agentsLengthMore =>
+      'An answer that gets longer is cut off. Thinking before the answer can count too.';
+
+  @override
+  String get agentsLengthModel => 'As long as the model allows';
+
+  @override
+  String get agentsLengthShort => 'Short, about 700 words';
+
+  @override
+  String get agentsLengthMedium => 'Medium, about 3,000 words';
+
+  @override
+  String get agentsLengthLong => 'Long, about 12,000 words';
+
+  @override
+  String agentsLengthOwn(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Up to $countString tokens';
+  }
 
   @override
   String get agentsSteps => 'Jak długo pracuje nad jednym zadaniem';
@@ -3318,6 +3386,13 @@ class WordsPl extends Words {
       'Without it, answers look as if you wrote them yourself';
 
   @override
+  String get channelsVoiceReplies => 'Answer voice notes aloud';
+
+  @override
+  String get channelsVoiceRepliesText =>
+      'A voice note also gets a voice message back, in the voice of this phone';
+
+  @override
   String channelsDetails(String message) {
     return 'Szczegóły: $message';
   }
@@ -4859,6 +4934,19 @@ class WordsPl extends Words {
   }
 
   @override
+  String get chatCommandStop => 'Stop command';
+
+  @override
+  String get chatCommandAnswer => 'Your answer';
+
+  @override
+  String get chatCommandHelp =>
+      'What you type goes to the command, not to the agent.';
+
+  @override
+  String get chatCommandDone => 'Done typing';
+
+  @override
   String get chatsPinned => 'Przypięte';
 
   @override
@@ -5163,6 +5251,17 @@ class WordsPl extends Words {
   }
 
   @override
+  String get deedDownloadFileNow => 'Downloading a file';
+
+  @override
+  String get deedDownloadFileDone => 'Downloaded a file';
+
+  @override
+  String deedDownloadFileAsk(String agent) {
+    return '$agent wants to download a file';
+  }
+
+  @override
   String get deedLookAtPictureNow => 'Oglądanie obrazu';
 
   @override
@@ -5251,6 +5350,28 @@ class WordsPl extends Words {
   }
 
   @override
+  String get deedFindSkillsNow => 'Looking for skills';
+
+  @override
+  String get deedFindSkillsDone => 'Looked for skills';
+
+  @override
+  String deedFindSkillsAsk(String agent) {
+    return '$agent wants to look for skills';
+  }
+
+  @override
+  String get deedInstallSkillNow => 'Installing a skill';
+
+  @override
+  String get deedInstallSkillDone => 'Installed a skill';
+
+  @override
+  String deedInstallSkillAsk(String agent) {
+    return '$agent wants to install a skill';
+  }
+
+  @override
   String get deedPlanNow => 'Planowanie';
 
   @override
@@ -5281,6 +5402,28 @@ class WordsPl extends Words {
   @override
   String deedGetHelpAsk(String agent) {
     return '$agent chce skorzystać z pomocy innego agenta';
+  }
+
+  @override
+  String get deedReadAgentsNow => 'Looking at the agents';
+
+  @override
+  String get deedReadAgentsDone => 'Looked at the agents';
+
+  @override
+  String deedReadAgentsAsk(String agent) {
+    return '$agent wants to see your agents';
+  }
+
+  @override
+  String get deedChangeAgentsNow => 'Changing your agents';
+
+  @override
+  String get deedChangeAgentsDone => 'Changed your agents';
+
+  @override
+  String deedChangeAgentsAsk(String agent) {
+    return '$agent wants to change your agents';
   }
 
   @override
@@ -9465,6 +9608,238 @@ class WordsPl extends Words {
   String get routinesEndsNumber => 'Po określonej liczbie uruchomień…';
 
   @override
+  String get routinesKindEvent => 'When something happens';
+
+  @override
+  String get routinesWaitsFor => 'Waits for';
+
+  @override
+  String get routinesKindPage => 'A web page changes';
+
+  @override
+  String get routinesKindFile => 'A file changes';
+
+  @override
+  String get routinesKindMessage => 'A message comes';
+
+  @override
+  String get routinesKindArrive => 'You arrive somewhere';
+
+  @override
+  String get routinesKindLeave => 'You leave a place';
+
+  @override
+  String get routinesKindWebhook => 'A program calls';
+
+  @override
+  String get routinesPage => 'Page';
+
+  @override
+  String get routinesPageMissing =>
+      'Type the address of a page, such as example.com/news.';
+
+  @override
+  String get routinesFile => 'File';
+
+  @override
+  String get routinesFileMissing =>
+      'Type which file of the agent, such as notes/shopping.md.';
+
+  @override
+  String get routinesOnlyWith => 'Only with';
+
+  @override
+  String get routinesOnlyWithHint => 'Any text';
+
+  @override
+  String get routinesLooks => 'Looks';
+
+  @override
+  String get routinesMessenger => 'Messenger';
+
+  @override
+  String get routinesAnyMessenger => 'Any';
+
+  @override
+  String get routinesOnlyChat => 'Only this chat';
+
+  @override
+  String get routinesAnyChat => 'Any chat';
+
+  @override
+  String get routinesPlaceName => 'Name of the place';
+
+  @override
+  String get routinesPlaceNameHint => 'Home';
+
+  @override
+  String get routinesWhere => 'Latitude, longitude';
+
+  @override
+  String get routinesWhereMissing =>
+      'Copy the two numbers from a map app, or use where the phone is now.';
+
+  @override
+  String get routinesWhereNow => 'Use where the phone is now';
+
+  @override
+  String get routinesWhereNotAllowed =>
+      'FlutterClaw may not see where the phone is. Allow the location in the settings of the phone.';
+
+  @override
+  String get routinesWhereUnknown =>
+      'The phone doesn’t know where it is. Try again near a window or outside.';
+
+  @override
+  String get routinesWithin => 'Within';
+
+  @override
+  String routinesMeters(String count) {
+    return '$count m';
+  }
+
+  @override
+  String routinesKilometers(String count) {
+    return '$count km';
+  }
+
+  @override
+  String get routinesCostLooks =>
+      'The phone looks by itself and asks the agent only when something new is there. Each look uses a little battery and data. While the app is closed, looks can come later.';
+
+  @override
+  String get routinesCostMessage =>
+      'Messages from people who may write to your agents count. The agent is asked each time one fits, so be precise in a busy chat.';
+
+  @override
+  String get routinesCostPlace =>
+      'The phone itself notices the place, so this uses little battery, but it can take some minutes. It works only if FlutterClaw may always use the exact location. The phone asks when you save.';
+
+  @override
+  String get routinesCostCharger =>
+      'This uses no battery. While the app is closed, it is noticed when FlutterClaw runs again.';
+
+  @override
+  String get routinesCostWebhook =>
+      'You find the address and the key on the page of the routine after you save it. This uses no battery, but others reach the phone only while it is available.';
+
+  @override
+  String routinesOnChange(String what) {
+    return 'When $what changes';
+  }
+
+  @override
+  String routinesOnText(String text, String what) {
+    return 'When “$text” appears in $what';
+  }
+
+  @override
+  String get routinesOnMessage => 'When a message comes';
+
+  @override
+  String routinesOnMessageWith(String text) {
+    return 'When a message with “$text” comes';
+  }
+
+  @override
+  String routinesOnMessageIn(String messenger) {
+    return 'When a message comes in $messenger';
+  }
+
+  @override
+  String routinesOnMessageInWith(String messenger, String text) {
+    return 'When a message with “$text” comes in $messenger';
+  }
+
+  @override
+  String routinesOnArrive(String place) {
+    return 'When you arrive: $place';
+  }
+
+  @override
+  String get routinesOnArriveSomewhere => 'When you arrive at a place';
+
+  @override
+  String routinesOnLeave(String place) {
+    return 'When you leave: $place';
+  }
+
+  @override
+  String get routinesOnLeaveSomewhere => 'When you leave a place';
+
+  @override
+  String get routinesOnCharger => 'When the phone starts charging';
+
+  @override
+  String get routinesOnWebhook => 'When a program calls it';
+
+  @override
+  String get routinesWatches => 'Waiting for it to happen';
+
+  @override
+  String get routinesNoticesNothing => 'Can’t notice it right now';
+
+  @override
+  String get routinesLookedAt => 'Last look';
+
+  @override
+  String get routinesHappenedAt => 'Last happened';
+
+  @override
+  String get routinesPlaceDenied =>
+      'FlutterClaw may not always use the exact location, so it can’t notice this place.';
+
+  @override
+  String get routinesPlaceAllow => 'Allow';
+
+  @override
+  String get routinesHookHeader => 'For the program';
+
+  @override
+  String get routinesHookSwitch => 'Let programs reach your agents';
+
+  @override
+  String get routinesHookAddress => 'Address';
+
+  @override
+  String get routinesHookOpen => 'Choose who can reach this phone';
+
+  @override
+  String get routinesHookClosed =>
+      'Programs can’t reach this phone yet. Turn this on, and let devices in your network connect.';
+
+  @override
+  String get routinesHookHow =>
+      'The program sends a POST to this address, with the key in the header “Authorization”. What it sends is shown to the agent as text from outside.';
+
+  @override
+  String get routinesKeyMake => 'Make a key';
+
+  @override
+  String get routinesKeyNew => 'New key';
+
+  @override
+  String get routinesKeyAsk => 'Make a new key?';
+
+  @override
+  String get routinesKeyWhy =>
+      'The key from before stops working. Give the new one to the program.';
+
+  @override
+  String get routinesKeyLine => 'Line for the program';
+
+  @override
+  String get routinesExampleLook => 'Look around every 30 minutes';
+
+  @override
+  String get routinesExampleLookPrompt =>
+      'Read HEARTBEAT.md in the workspace and do what it says, as far as it is time for it. If there is nothing to do or nothing I should know, reply with [SILENT].';
+
+  @override
+  String get routinesExampleLookCost =>
+      'Looking around every 30 minutes asks the AI provider 48 times a day or more, also when there is nothing to do. A routine that waits for something asks only when it happens.';
+
+  @override
   String get searchHint => 'Czaty, agenci, ustawienia';
 
   @override
@@ -11843,6 +12218,12 @@ class WordsPl extends Words {
       'Przypominanie Ci i praca o ustalonych porach';
 
   @override
+  String get toolsetAgents => 'Agents';
+
+  @override
+  String get toolsetAgentsMore => 'Make, change and delete agents';
+
+  @override
   String get toolsetMessaging => 'Wiadomości';
 
   @override
@@ -12524,11 +12905,47 @@ class WordsPl extends Words {
   }
 
   @override
+  String get welcomeNoteRoutinesNoTask =>
+      'The old version only noted that something happened. Say what the agent should do then.';
+
+  @override
+  String get welcomeNoteRoutinesNeverRan =>
+      'They waited for something that the old version never noticed.';
+
+  @override
   String get welcomeNoteHeartbeat => 'Heartbeat jest teraz rutyną';
 
   @override
   String get welcomeNoteHeartbeatAbout =>
       'Jest wstrzymana, dopóki jej nie włączysz.';
+
+  @override
+  String get welcomeNoteHeartbeatOn =>
+      'It goes on as before. You find it under “Routines”, where you can change how often it looks.';
+
+  @override
+  String welcomeNotePlace(String routine) {
+    return '$routine needs to know where you are';
+  }
+
+  @override
+  String get welcomeNotePlaceAbout =>
+      'Open the routine and allow the location, also while the app is closed.';
+
+  @override
+  String welcomeNoteLeftOut(String name) {
+    return '“$name” is not among your routines';
+  }
+
+  @override
+  String welcomeNoteLeftOutAbout(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'address': 'Its page has no address that this version may open.',
+      'outside': 'Its file is not one of the agent’s.',
+      'other': 'This version can’t do it the same way. You can make a routine for it.',
+    });
+    return '$_temp0';
+  }
 
   @override
   String welcomeNoteDays(String routine) {
@@ -12622,6 +13039,68 @@ class WordsPl extends Words {
   String welcomeNoteSearchAbout(String service) {
     return 'Usługa $service nie jest już dostępna.';
   }
+
+  @override
+  String get welcomeNoteActions => 'The action center is a file now';
+
+  @override
+  String welcomeNoteActionsAbout(int count, String file, String agent) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries are in $file, in the files of $agent.',
+      one: '1 entry is in $file, in the files of $agent.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get welcomeNotePlugins => 'Plugins don’t run any more';
+
+  @override
+  String get welcomeNotePluginsAbout => 'Skills and services do this now.';
+
+  @override
+  String get welcomeNoteBrowser => 'Sign in to websites again';
+
+  @override
+  String get welcomeNoteBrowserAbout =>
+      'What the browser of your agents was signed in to was not moved.';
+
+  @override
+  String get welcomeNoteClawHub => 'You are signed out of ClawHub';
+
+  @override
+  String get welcomeNoteClawHubAbout =>
+      'Your agents can only use what is public there.';
+
+  @override
+  String get welcomeNoteWebhook =>
+      'Programs that send tasks need a new address';
+
+  @override
+  String get welcomeNoteWebhookAbout =>
+      'It ends with :8642/v1/tasks. Let other agents connect under “This phone” to turn it on. The key stays the same.';
+
+  @override
+  String get welcomeNoteSignal => 'New Signal messages start new chats';
+
+  @override
+  String get welcomeNoteSignalAbout => 'The old chats are still there to read.';
+
+  @override
+  String get welcomeNotePlay => 'Some things are not in this version';
+
+  @override
+  String get welcomeNotePlayAbout =>
+      'It can’t control other apps or run Linux commands.';
+
+  @override
+  String get welcomeNoteApple => 'Linux is not in this version';
+
+  @override
+  String get welcomeNoteAppleAbout =>
+      'Your agents can’t run commands on this device any more.';
 
   @override
   String get whenNow => 'teraz';

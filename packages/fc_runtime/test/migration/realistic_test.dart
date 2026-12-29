@@ -82,7 +82,13 @@ void main() {
     final files = await runtime.files.list('default', '');
     expect(
       files.map((file) => file.name),
-      unorderedEquals(['AGENTS.md', 'automation', 'notes', 'skills']),
+      unorderedEquals([
+        'AGENTS.md',
+        'HEARTBEAT.md',
+        'automation',
+        'notes',
+        'skills',
+      ]),
     );
     // Its own files next to the records of version 1.
     expect(
@@ -194,6 +200,7 @@ void main() {
           inInclusiveRange(1, 120),
         ),
         'job-3': DateTime.utc(2027, 1, 10, 9),
+        'default-heartbeat': updateTime.add(const Duration(minutes: 45)),
       },
     );
     expect((jobs['job-2']!.schedule as RunEvery).interval.inMinutes, 2);
@@ -221,8 +228,17 @@ void main() {
     expect(jobs['job-1']!.runCount, 12);
     expect(jobs['job-1']!.lastSessionId, isNotNull);
     final heartbeat = jobs['default-heartbeat']!;
-    expect(heartbeat.prompt, '- Check the washing machine');
-    expect(heartbeat.state, CronJobState.paused);
+    expect(heartbeat.prompt, contains('HEARTBEAT.md'));
+    expect(heartbeat.state, CronJobState.active);
+    expect(heartbeat.nextRunAt!.isAfter(updateTime), isTrue);
+    expect(
+      noticesOf(report, MigrationNoticeKind.heartbeatIsRoutine).single.values,
+      {'job': 'default-heartbeat', 'agent': 'default', 'isOn': true},
+    );
+    expect(
+      utf8.decode(await runtime.files.read('default', 'HEARTBEAT.md')),
+      contains('- Check the washing machine'),
+    );
     expect((heartbeat.schedule as RunEvery).interval.inMinutes, 45);
     expect(runtime.cron.runs('job-1'), isEmpty);
     expect(phone.model.requests, isEmpty);

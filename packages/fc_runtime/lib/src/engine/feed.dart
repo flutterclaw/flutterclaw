@@ -124,7 +124,7 @@ final class TurnFeed {
   }
 
   /// The segment was stored with [text]; what comes next is a new one.
-  void sealed(String text) => _emit((cursor, f) {
+  void sealed(String text, {bool isBeforeChores = false}) => _emit((cursor, f) {
     final segment = _segment++;
     _text.clear();
     _reasoning.clear();
@@ -138,6 +138,7 @@ final class TurnFeed {
       generation: f.generation,
       segment: segment,
       text: text,
+      isBeforeChores: isBeforeChores,
     );
   });
 

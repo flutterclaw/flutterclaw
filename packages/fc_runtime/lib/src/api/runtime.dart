@@ -15,6 +15,7 @@ import 'principal.dart';
 import 'prompt.dart';
 import 'services.dart';
 import 'session.dart';
+import 'terminal.dart';
 
 export 'services.dart';
 
@@ -91,6 +92,9 @@ abstract interface class ClawRuntime {
   ConfigService get config;
   MediaService get media;
   FileService get files;
+
+  /// The single commands that agents wait for.
+  ForegroundCommands get foreground;
   UsageService get usage;
   DeliveryService get deliveries;
 

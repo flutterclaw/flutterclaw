@@ -233,10 +233,15 @@ final class SegmentSealed extends TurnEvent {
     required super.generation,
     required this.segment,
     required this.text,
+    this.isBeforeChores = false,
   });
 
   final int segment;
   final String text;
+
+  /// Only housekeeping follows, such as writing to memory, so this text may
+  /// turn out to be the reply: see [TurnCompleted.repeatsSegment].
+  final bool isBeforeChores;
 }
 
 /// Reasoning to append.

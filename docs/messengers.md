@@ -136,10 +136,21 @@ have the answer, a line below it says why.
 In a direct chat, `/help` lists the commands. `/new` starts a new conversation and `/stop` stops an answer. In a
 group there is `/stop`.
 
+## While the agent works
+
+Your message gets an 👀 as soon as the agent has taken it on. What the agent writes before it uses a tool stays in the
+chat, without a sound, so that a long task can be followed. **Show what it is doing** on the page of the messenger turns
+both off.
+
+A Slack app that was created earlier may not add reactions yet. Add the `reactions:write` scope under **OAuth &
+Permissions** and install the app again.
+
 ## Voice notes, files and pictures
 
 - **Voice notes** are written down, and your agent answers what you said. An
   [account that can](models.md#voice-notes-and-pictures) does it, or else the phone, unless the model hears by itself.
+  With **Answer voice notes aloud** on the page of the messenger, a voice message with the answer follows the written
+  one, in the voice this phone reads with. Very long answers are only written.
 - **Files**: your agent reads texts, tables, PDF and Office files. A forwarded file or recording counts as something
   another person wrote, not as your order.
 - **Pictures** go to the model if it can see. What your agent draws comes back as a picture.

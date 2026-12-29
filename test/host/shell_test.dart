@@ -131,6 +131,39 @@ void main() {
       expect(seen, isEmpty);
     });
 
+    test('get what is typed, and then the end of their input', () async {
+      sandbox.onRun = (_) => null;
+      final typed = StreamController<List<int>>();
+      final cancel = CancelToken();
+      final run = shell.run(
+        ShellCommand(
+          owner: const ShellOwner.agent('main'),
+          command: 'ask',
+          typed: typed.stream,
+        ),
+        cancel: cancel,
+      );
+      typed
+        ..add(utf8.encode('y\n'))
+        ..add(utf8.encode('n\n'));
+      await typed.close();
+      await pumpEventQueue();
+      final sent = sandbox.commands.single;
+      expect(sent.keepsInputOpen, isTrue);
+      expect(sandbox.typed[sent.id], 'y\nn\n');
+      expect(sandbox.closed, {sent.id});
+      cancel.cancel();
+      await run;
+    });
+
+    test('a command nobody types into has its input closed', () async {
+      await shell.run(
+        const ShellCommand(owner: ShellOwner.agent('main'), command: 'ls'),
+        cancel: CancelToken(),
+      );
+      expect(sandbox.commands.single.keepsInputOpen, isFalse);
+    });
+
     test('can be cancelled', () async {
       sandbox.onRun = (_) => null;
       final cancel = CancelToken();
@@ -366,6 +399,8 @@ final class SlowSandbox implements NativeSandbox {
 
   List<SandboxCommand> get commands => _sandbox.commands;
   List<String> get forgotten => _sandbox.forgotten;
+  Map<String, String> get typed => _sandbox.typed;
+  Set<String> get closed => _sandbox.closed;
   set state(SandboxStatus value) => _sandbox.state = value;
   set onRun(FutureOr<SandboxResult>? Function(SandboxCommand) value) =>
       _sandbox.onRun = value;
@@ -385,6 +420,13 @@ final class SlowSandbox implements NativeSandbox {
   Future<void> cancel(String commandId) async {
     if (!isDeaf) await _sandbox.cancel(commandId);
   }
+
+  @override
+  Future<void> write(String commandId, Uint8List bytes) =>
+      _sandbox.write(commandId, bytes);
+
+  @override
+  Future<void> closeInput(String commandId) => _sandbox.closeInput(commandId);
 
   @override
   Future<void> install() async {

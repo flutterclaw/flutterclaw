@@ -26,6 +26,9 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **Routines** with a history of their runs, a pause after repeated failures, and delivery to a chat or a messenger.
 - **WhatsApp** as a linked device: with your own number the agent answers only in your chat with yourself, with a number of its own
   you decide who gets an answer.
+- **Routines that wait for something:** a page or a file that changes, a message, a place, the charger, or a program that calls.
+  The model is asked only when it happened. Rules, watchers, places and the heartbeat of version 1 become routines, and
+  `POST /v1/tasks` is there again, with the old key and at another port.
 - **Signal** beside Telegram, Discord and Slack. Somebody new has to be let in by you.
 - **Memory and skills** that can be read, changed and turned off one by one. Skills from ClawHub and GitHub are checked before
   they are installed. Deleted agents, skills and files stay in the trash for 30 days.
@@ -64,23 +67,19 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 ### Removed
 
 - The Linux virtual machine on iOS. It was slow, used a lot of energy and memory, and Apple does not allow what made it useful.
-- The HTTP webhook of version 1. The API server does the same with keys and in the format of OpenAI.
-- Automation rules, geofences and watchers, e-mail accounts, and Perplexity as a search service.
+- E-mail accounts, and Perplexity as a search service.
 - Voice calls with Gemini Live. **Talk** is the successor: it works with every model and uses the speech recognition and the
   voices of the phone.
-- Services (MCP) that are started by a command or use the old SSE transport. Services with a current HTTP address work.
+- Services (MCP) that are started by a command. Services with an HTTP address work, also over the old SSE transport.
 - The tool that wrote spreadsheets. In the `full` edition an agent can use Python for it.
-- The search for pictures on the web, and spoken answers to voice notes in messengers. Voice notes are understood, and answered
-  in writing.
-- Creating and switching agents by asking in a chat, the sign-in for ClawHub, and the settings for temperature and longest
-  answer.
+- The sign-in for ClawHub.
 
 ### Coming from version 1
 
 Agents, chats, memory, accounts, channels, skills and routines move the first time version 2 starts. The link to WhatsApp
 goes on if WhatsApp still accepts it. The old data is not changed and can be deleted later. [migration.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/migration.md) lists what becomes what.
 
-Shortcuts on iOS that open the `callbackUrl` of version 1 at the end no longer need that step. Remove it.
+Shortcuts on iOS that open the `callbackUrl` of version 1 at the end go on working. New ones do not need that step.
 
 ## 1.0.19
 

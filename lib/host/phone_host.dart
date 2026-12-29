@@ -19,7 +19,12 @@ import 'package:fc_native/fc_native.dart'
         SystemEvent,
         Woken;
 import 'package:fc_runtime/fc_runtime.dart'
-    show DeviceStatus, HostServices, HostToolProvider, WorkKind;
+    show
+        DeviceStatus,
+        HostServices,
+        HostToolProvider,
+        SpeechSynthesis,
+        WorkKind;
 import 'package:logging/logging.dart';
 
 import '../app/navigation/place.dart';
@@ -34,6 +39,7 @@ import 'kept_events.dart';
 import 'last_touch.dart';
 import 'notices/notice_center.dart';
 import 'phone_phrases.dart';
+import 'places/phone_places.dart';
 import 'secrets/phone_secrets.dart';
 import 'secrets/secret_vault.dart';
 import 'shell/phone_linux.dart';
@@ -60,6 +66,7 @@ final class PhoneHost implements HostServices {
     required this._phrases,
     required this._isAndroid,
     required this._spokenLanguage,
+    required this.speechSynthesis,
     required DateTime Function() now,
     required bool hasSandbox,
     required NativeInfo? info,
@@ -80,6 +87,7 @@ final class PhoneHost implements HostServices {
       title: () => words.noticeServiceWorking,
     );
     wakes = WakeBell(_native.system, hold: leases.hold);
+    places = PhonePlaces(_native.places, hold: leases.hold);
     _service = ReachableService(
       _native.system,
       isAndroid: _isAndroid,
@@ -158,6 +166,7 @@ final class PhoneHost implements HostServices {
     PhoneSecrets? secrets,
     Future<void> Function()? closeTools,
     String? Function()? spokenLanguage,
+    SpeechSynthesis? speechSynthesis,
     DateTime Function() now = DateTime.now,
     Duration patience = const Duration(seconds: 2),
   }) async {
@@ -178,6 +187,7 @@ final class PhoneHost implements HostServices {
       closeTools: closeTools,
       preferences: preferences,
       spokenLanguage: spokenLanguage,
+      speechSynthesis: speechSynthesis,
       phrases: phrases,
       isAndroid: isAndroid,
       now: now,
@@ -209,6 +219,9 @@ final class PhoneHost implements HostServices {
 
   /// The language the user speaks, if they have said so.
   final String? Function()? _spokenLanguage;
+
+  @override
+  final SpeechSynthesis? speechSynthesis;
   final Future<void> Function()? _closeTools;
 
   @override
@@ -228,6 +241,9 @@ final class PhoneHost implements HostServices {
 
   @override
   late final NoticeCenter notifier;
+
+  @override
+  late final PhonePlaces places;
 
   /// The Linux environment, for its page.
   late final LinuxHome linux;
@@ -372,6 +388,10 @@ final class PhoneHost implements HostServices {
         onError: (Object error) => _log.warning('No news: $error'),
       ),
     );
+    _listening.add(
+      places.access.changes.listen((access) => _status.placeAccess = access),
+    );
+    places.start();
     notifier.start();
     notifier.foregroundChanged();
     if (_isAndroid) {
@@ -442,6 +462,7 @@ final class PhoneHost implements HostServices {
     if (now.isForeground != before.isForeground) {
       // The clock can be another one after a visit to the settings.
       unawaited(_phrases.review());
+      if (now.isForeground) unawaited(places.review());
       _service.foregroundChanged();
       notifier.foregroundChanged();
     } else if (now.isCharging != before.isCharging) {
@@ -498,6 +519,7 @@ final class PhoneHost implements HostServices {
     _touch.stop();
     await [for (final subscription in _listening) subscription.cancel()].wait;
     wakes.close();
+    places.close();
     await _closeTools?.call();
     await notifier.close();
     if (linux case final PhoneLinux linux) await linux.close();

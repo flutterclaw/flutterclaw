@@ -142,7 +142,8 @@ final class FakeSignal {
         {'timestamp': '${_timestamp++}'},
       ]);
     }
-    if (path.startsWith('/v1/typing-indicator/')) {
+    if (path.startsWith('/v1/typing-indicator/') ||
+        path.startsWith('/v1/reactions/')) {
       return _reply(request, 204, null);
     }
     final file = attachments[path.split('/').last];

@@ -36,9 +36,21 @@ internal class SandboxManager(
         var isBackground = false
     }
 
-    private class Command(val ticket: Slots.Ticket, val owner: String) {
+    private class Command(val ticket: Slots.Ticket, val owner: String, val keepsInputOpen: Boolean) {
         var running: Running? = null
         var isCancelled = false
+
+        /** What was typed before the command ran. Null stands for the end of the input. */
+        val typed = ArrayDeque<ByteArray?>()
+
+        fun pass(bytes: ByteArray?) {
+            val process = running?.process
+            when {
+                process == null -> typed.addLast(bytes)
+                bytes == null -> process.closeInput()
+                else -> process.write(bytes)
+            }
+        }
     }
 
     private val lock = Any()
@@ -158,7 +170,7 @@ internal class SandboxManager(
     suspend fun run(command: SandboxCommand): SandboxResult {
         refuseNul(command)
         val started = System.nanoTime()
-        val entry = Command(slots.Ticket(), command.owner)
+        val entry = Command(slots.Ticket(), command.owner, command.keepsInputOpen)
         synchronized(lock) {
             if (commands.putIfAbsent(command.id, entry) != null) {
                 throw NativeError("failed", "A command with the id ${command.id} is running")
@@ -205,10 +217,9 @@ internal class SandboxManager(
             }
             val running = try {
                 start(
-                    Spec(command.id, command.owner, command.stdin, limits) {
-                        it.command(
-                            script, places, command.workingDirectory, command.environment, mounts, command.stdin != null,
-                        )
+                    Spec(command.id, command.owner, command.stdin, command.keepsInputOpen, limits) {
+                        val hasInput = command.stdin != null || command.keepsInputOpen
+                        it.command(script, places, command.workingDirectory, command.environment, mounts, hasInput)
                     },
                     onOutput = { batcher?.add(it) },
                     onExit = {
@@ -223,6 +234,8 @@ internal class SandboxManager(
             }
             val isCancelled = synchronized(lock) {
                 entry.running = running
+                // In the same step, so that nothing typed now gets ahead of it.
+                while (entry.typed.isNotEmpty()) entry.pass(entry.typed.removeFirst())
                 entry.isCancelled
             }
             if (isCancelled) stop(running)
@@ -240,6 +253,13 @@ internal class SandboxManager(
         val bytes = command.command.toByteArray()
         if (bytes.size < MOST_IN_ARGUMENT) return Guest.Script(command.command, command.isLogin)
         return Guest.Script("", command.isLogin, files.scratch.store(bytes))
+    }
+
+    /** Adds to the input of a command that keeps it open; null ends it. */
+    fun write(commandId: String, bytes: ByteArray?) {
+        synchronized(lock) {
+            commands[commandId]?.takeIf { it.keepsInputOpen }?.pass(bytes)
+        }
     }
 
     fun cancel(commandId: String) {
@@ -272,6 +292,7 @@ internal class SandboxManager(
         val name: String,
         val owner: String,
         val stdin: ByteArray?,
+        val keepsInputOpen: Boolean,
         val limits: GuestProcess.Limits,
         val line: (Guest) -> GuestCommandLine,
     )
@@ -305,7 +326,7 @@ internal class SandboxManager(
         }
         val process = try {
             val line = spec.line(Guest(host.proot, running.system, files.scratch))
-            GuestProcess.start(spec.name, line, spec.stdin, spec.limits, listener)
+            GuestProcess.start(spec.name, line, spec.stdin, spec.limits, listener, spec.keepsInputOpen)
         } catch (error: IOException) {
             synchronized(lock) { everything -= running }
             throw NativeError("failed", error.message)

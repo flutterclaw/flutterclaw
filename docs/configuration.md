@@ -95,6 +95,7 @@ reachable once it has an agent and an account, a messenger, or is open to your n
 | `image_gen.model` |  | Which model of this AI provider makes pictures. Without it, a good one is chosen. |
 | `skills.hub_url` | `https://clawhub.ai` | Where skills are searched for and installed from. |
 | `cron.enabled` | `true` | When this is off no routine starts by itself. You can still start one by hand. |
+| `cron.event_runs_per_day` | `50` | How often one routine that waits for something to happen may run in 24 hours. What happens after that waits. 1 to 1000. |
 | `mcp_servers.<id>.url` |  | Where the server is, starting with https://. |
 | `mcp_servers.<id>.enabled` |  | On unless you turn it off, which keeps the settings and the token. |
 | `mcp_servers.<id>.agents` |  | Ids of agents. Without this setting all of them may use it, with an empty list none. |
@@ -107,7 +108,8 @@ reachable once it has an agent and an account, a messenger, or is open to your n
 | `channels.<id>.groups.<chat id>.require_mention` |  | The agent answers only messages that mention it or reply to it. On unless you turn it off. |
 | `channels.<id>.groups.<chat id>.allow_from` |  | Ids of people in this group. Without this setting everybody in the group may write, with an empty list only you. |
 | `channels.<id>.groups.<chat id>.agent` |  | Id of the agent for this group. Without one, the agent of the messenger answers. |
-| `channels.<id>.show_progress` |  | Says in the chat what the agent is doing. On unless you turn it off. |
+| `channels.<id>.show_progress` |  | Shows in the chat what the agent writes while it works, keeps it there, and marks your message when the agent takes it on. On unless you turn it off. |
+| `channels.<id>.voice_replies` |  | Sends a voice message with the answer to a voice note, spoken by the voice of the phone. Off unless you turn it on. |
 | `gateway.enabled` | `true` | Lets Hermes and OpenClaw clients use this phone. |
 | `gateway.lan` | `false` | Lets devices in the same network connect, which have to sign in first. What they send and read is not encrypted there. |
 | `gateway.port` | `9120` | Where Hermes clients connect. 1024 to 65535. |
