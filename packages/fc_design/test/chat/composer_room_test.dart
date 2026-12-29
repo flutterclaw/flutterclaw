@@ -54,6 +54,7 @@ void main() {
     FcLook look,
     double keyboard, {
     List<Widget> above = const [],
+    FcAudience? audience,
     bool isWriting = true,
   }) async {
     await tester.pumpFcApp(
@@ -67,6 +68,7 @@ void main() {
           onTalk: () {},
           onDictate: () {},
           above: above,
+          audience: audience,
           pill: FcComposerPill(label: 'Sonnet', detail: 'High', onTap: () {}),
         ),
         child: FcTranscript(
@@ -106,6 +108,43 @@ void main() {
           reason: '$lines lines',
         );
       }
+    });
+  }
+
+  for (final (look, keyboard) in _tight) {
+    testWidgets('who gets the answer is always there, ${look.name}', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        look,
+        keyboard,
+        above: [
+          for (var i = 0; i < 3; i++)
+            const FcConnectionStrip(text: 'Something this phone has to say'),
+        ],
+        audience: FcAudience(
+          label: 'Answer also to Ana on WhatsApp',
+          hint: 'Who gets the answer',
+          isShared: true,
+          choices: [FcAction(label: 'Only here', onSelected: () {})],
+        ),
+      );
+      await tester.enterText(field, List.filled(12, 'words').join('\n'));
+      await tester.pumpAndSettle();
+      await tester.shoot('chat/composer_audience_${look.name}');
+      final line = find.text('Answer also to Ana on WhatsApp');
+      expect(line.hitTestable(), findsOne);
+      final title = tester.getRect(find.text('This phone'));
+      expect(tester.getRect(line).top, greaterThan(title.bottom));
+      expect(find.bySemanticsLabel('Send').hitTestable(), findsOne);
+      expect(
+        tester.getRect(find.bySemanticsLabel('Send')).bottom,
+        lessThanOrEqualTo(look.size.height - keyboard),
+      );
+      await tester.tap(line);
+      await tester.pumpAndSettle();
+      expect(find.text('Only here'), findsOne);
     });
   }
 

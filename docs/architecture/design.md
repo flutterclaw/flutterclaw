@@ -276,6 +276,17 @@ and the pill shrink to their usual size before they are cut (`FcOneLine`). Draft
 per chat. A picture gets into its chat also when Android ended the app while the camera was
 open. What another app shares while there is no agent waits on the phone until there is one.
 
+**Who gets the answer.** In the chat of the agent with somebody in a messenger, a line directly above
+the text says *Answer only here* or *Answer also to Ana on WhatsApp*, and opens a menu with both
+(`FcAudience`). It begins with *only here*, is remembered for each chat on this phone, and never goes away:
+where the keyboard leaves little it becomes one low line, while all others wait. The second choice is bold and in
+the color of the agent, not amber, because nobody is asked for anything. The choice is written into each message
+when it is sent and counts for that one, also when it waits for a connection. What is not written in the
+composer stays here: another answer, *Continue*, a message that is tried again after the machine lost it, *Talk*, and answers
+from a notification. A message does not steer the agent in such a chat but waits for its own answer, so that
+a private remark does not end up in what somebody else gets. Below an answer that the messenger
+does not have, a line says that it waits, failed, or may not have arrived.
+
 **Paste**, from the menu of a long press or with the keys of a keyboard, adds a picture or a
 file that was copied in another app. What comes first is what was copied: a picture can have a
 caption, and a text from a page can have pictures in it. The rest is left out. The menu is that
@@ -293,7 +304,8 @@ it ends with the chat, with the lock, and when it is sent, removed or thrown awa
 no waveform, because nobody knows the levels, and nothing is drawn while nothing plays.
 
 **Empty chat.** A large orb, a greeting that fits the time of day, and up to four
-suggestions that fit what this agent can use. Below bars of glass the orb throws a faint
+suggestions that fit what this agent can use. An agent of this phone with nothing in its memory about the user
+begins with *Get to know me*: it asks a few questions and saves the answers in `USER.md`. Below bars of glass the orb throws a faint
 light in its own colors on the page, which stands still. On an iPhone the suggestions are tiles in two columns, with the
 symbol on top. The bar below the list of chats opens it with
 the keyboard; the page is there itself while both move, not a picture of it, and the orb

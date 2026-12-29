@@ -3,6 +3,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 
 import 'admission_rows.dart';
 import 'names.dart';
+import 'outside_chat.dart';
 import 'session_rows.dart';
 import 'usage.dart';
 
@@ -57,6 +58,7 @@ JsonMap sessionSettings(
     'model': model?.model,
     'context_length': window,
     'source': session.source,
+    if (session.chatId != null) 'deliver_to': outsideChatRow(runtime, session),
     'lazy': false,
     'profile_id': profile,
     'profile_name': profile,

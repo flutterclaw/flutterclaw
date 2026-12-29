@@ -90,6 +90,15 @@ came through, and two permissions, *may approve* and *may administer*.
 - Some commands never run, whatever the mode: recursive deletion of the root or
   home directory, formatting, fork bombs, writing to block devices.
 
+## Writing in the chat of a messenger
+
+The owner can read in the app what the agent says to somebody in a messenger, and write there. The answer
+stays in the app unless `deliver` comes with that very message. Only the app itself and clients that may
+approve can ask for it, because something is said to another person in the owner's name; never a peer, a
+messenger, a routine, or a program on this phone, into which an agent that operates the screen could type. The choice is the permission, so there is no card. The model is told each time whether
+the chat gets its answer. What the owner wrote is never sent. A remark of the owner that comes
+too late for an answer to somebody else is answered in the app and not there.
+
 ## Channels
 
 A channel starts closed. An unknown sender gets one short answer with a code, and

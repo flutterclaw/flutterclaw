@@ -16,6 +16,7 @@ import '../../material/motion.dart';
 import '../attachments/attachment.dart';
 import '../quiet.dart';
 import '../strings.dart';
+import 'audience_line.dart';
 import 'completing.dart';
 import 'completion.dart';
 import 'controller.dart';
@@ -61,6 +62,7 @@ class FcComposer extends StatefulWidget {
     this.onInsertContent,
     this.onOpenAttachment,
     this.above = const [],
+    this.audience,
     this.autofocus = false,
     this.enterSends = true,
     super.key,
@@ -128,6 +130,10 @@ class FcComposer extends StatefulWidget {
 
   /// Lines above it, from the top: connection, queue, helpers.
   final List<Widget> above;
+
+  /// Who gets the answer, if others can. It stands directly above the text and
+  /// stays when there is no room for the lines of [above].
+  final FcAudience? audience;
   final bool autofocus;
 
   /// Whether Enter on a hardware keyboard sends. Otherwise it begins a line, and
@@ -212,6 +218,7 @@ class _FcComposerState extends State<FcComposer> {
     final dictation = widget.dictation;
     return ComposerFrame(
       above: widget.above,
+      audience: widget.audience,
       builder: (context, room, {required isLow}) => Completing(
         key: _completing,
         text: widget.controller.text,

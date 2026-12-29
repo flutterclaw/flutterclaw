@@ -7264,6 +7264,66 @@ abstract class Words {
   /// **'What came after this message will be removed.'**
   String get chatEditing;
 
+  /// Read by screen readers before the choice above the message field, in a chat of the agent with somebody in a messenger
+  ///
+  /// In en, this message translates to:
+  /// **'Who gets the answer'**
+  String get chatAudience;
+
+  /// Choice above the message field, in a chat of the agent with somebody in a messenger: the answer is not sent to the messenger
+  ///
+  /// In en, this message translates to:
+  /// **'Answer only here'**
+  String get chatOnlyHere;
+
+  /// About the choice “Answer only here”
+  ///
+  /// In en, this message translates to:
+  /// **'{messenger} gets neither your message nor the answer.'**
+  String chatOnlyHereText(String messenger);
+
+  /// Choice above the message field: the answer of the agent is also sent to this person or group
+  ///
+  /// In en, this message translates to:
+  /// **'Answer also to {name} on {messenger}'**
+  String chatAlsoTo(String name, String messenger);
+
+  /// The same when the name of the person or group is not known
+  ///
+  /// In en, this message translates to:
+  /// **'Answer also to this chat on {messenger}'**
+  String chatAlsoToChat(String messenger);
+
+  /// About the choice “Answer also to …”
+  ///
+  /// In en, this message translates to:
+  /// **'The answer is sent there. Your message stays here.'**
+  String get chatAlsoToText;
+
+  /// Below an answer that was for a messenger too. The reason comes from the messenger
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent to {messenger}: {reason}'**
+  String chatNotDelivered(String messenger, String reason);
+
+  /// The same without a reason
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent to {messenger}.'**
+  String chatNotDeliveredPlain(String messenger);
+
+  /// Below an answer that was for a messenger too, when nobody knows whether it was sent
+  ///
+  /// In en, this message translates to:
+  /// **'May not have arrived on {messenger}. Look there before you send it again.'**
+  String chatMaybeDelivered(String messenger);
+
+  /// Below an answer that was for a messenger too
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent yet: {messenger} is not connected. It is sent as soon as it is.'**
+  String chatDeliveryWaits(String messenger);
+
   /// No description provided for @chatPastedLines.
   ///
   /// In en, this message translates to:
@@ -7347,6 +7407,24 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'{agent} on {machine} answers with {model}'**
   String chatAnswersWithOn(String agent, String machine, String model);
+
+  /// Suggestion in the empty chat of a new agent. The user speaks to the agent
+  ///
+  /// In en, this message translates to:
+  /// **'Get to know me'**
+  String get chatIdeaMeet;
+
+  /// No description provided for @chatIdeaMeetMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} asks a few things and remembers them'**
+  String chatIdeaMeetMore(String agent);
+
+  /// What the user says to a new agent with one tap. The agent then asks and writes the answers into its memory about the user
+  ///
+  /// In en, this message translates to:
+  /// **'Get to know me. Ask me a few short questions, one at a time: what to call me, what I do, what I would like help with, and how you should talk to me. Save what I tell you about myself in your memory, and stop when I have had enough.'**
+  String get chatIdeaMeetSaid;
 
   /// Suggestion in an empty chat: what the user can ask for. The keys with More are the line below it
   ///

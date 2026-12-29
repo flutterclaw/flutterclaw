@@ -145,6 +145,8 @@ void _mergeStep(Stretch into, Step stored, Step shown) {
       rowId: text.rowId,
       model: text.model ?? shown.text?.model,
       footer: text.footer ?? shown.text?.footer,
+      // It can also be taken back.
+      delivery: text.delivery,
       end: text.end,
     );
   }

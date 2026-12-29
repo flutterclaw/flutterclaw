@@ -2,6 +2,7 @@ import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../app/look/origins.dart';
 import '../../../words/words.dart';
 import '../lines/chat_line.dart';
 import 'chat_scope.dart';
@@ -33,10 +34,27 @@ class AnswerView extends StatelessWidget {
         MadeFiles(reply.files),
         if (reply.text.isNotEmpty ||
             reply.end != ReplyEnd.complete ||
-            reply.footer != null)
+            reply.footer != null ||
+            reply.delivery != null)
           text,
       ],
     );
+  }
+
+  /// Behind why the answer is not in the messenger it was for.
+  static String _undelivered(Words words, Undelivered delivery) {
+    final messenger = originName(delivery.channel);
+    return switch (delivery.state) {
+      UndeliveredState.waiting => words.chatDeliveryWaits(messenger),
+      UndeliveredState.unknown => words.chatMaybeDelivered(messenger),
+      UndeliveredState.failed => switch (delivery.reason) {
+        final reason? => words.chatNotDelivered(
+          messenger,
+          words.revealed(reason),
+        ),
+        null => words.chatNotDeliveredPlain(messenger),
+      },
+    };
   }
 
   Widget _finished(BuildContext context, {required bool isReading}) {
@@ -61,7 +79,10 @@ class AnswerView extends StatelessWidget {
         final at? => When.of(context).time(at),
         null => null,
       },
-      note: note,
+      note: switch (reply.delivery) {
+        final delivery? => [?note, _undelivered(words, delivery)].join('\n'),
+        null => note,
+      },
       noteAction: canContinue ? words.chatContinue : null,
       onNoteAction: canContinue ? acts.askToContinue : null,
       footer: reply.footer,

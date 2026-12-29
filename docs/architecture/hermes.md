@@ -69,6 +69,15 @@ otherwise.
   not know these fields ignore them, and [the app can do without](#rows-and-events). A turn that was
   stopped before it said anything leaves a hidden message with `finish_reason: interrupted`, as
   Hermes stores it behind a tool.
+- **An answer for a messenger too.** Hermes sends what is said in a client only to that client. When
+  a session is a chat of a messenger that is set up, `info` of `session.create`, `session.resume` and
+  `session.info` has `deliver_to` with `channel`, `chat_type` and `name`, and `prompt.submit` takes
+  `deliver: true` for that one prompt: the answer then also goes to this chat, through the same
+  deliveries as every other. Without it the answer stays with the clients. A client that may not
+  approve, or that runs on this phone, gets `permission_denied`, a session of no messenger `unsupported_control`. An answer the
+  messenger does not have says so in `display_metadata.delivery`, with `channel`, `status` (`waiting`,
+  `failed`, `unknown`) and a `reason`, and `message.updated` tells of each change. All of this is ours.
+  A server without `deliver_to` gets no `deliver`, and the app offers no choice there.
 - **Several questions at once.** `clarify.lock` stores one answer of a request. It can be given anew until
   the last question has one: people go back to an earlier question. `remaining` lists what is still open.
 - **The face of an agent.** Hermes knows no emoji for a profile. Ours is a note in the open part of the row, `ui_meta.emoji`.

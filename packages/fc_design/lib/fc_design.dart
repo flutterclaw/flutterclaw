@@ -37,6 +37,7 @@ export 'src/chat/cards/more_options.dart'
 export 'src/chat/cards/preview.dart';
 export 'src/chat/cards/question.dart';
 export 'src/chat/cards/question_card.dart';
+export 'src/chat/composer/audience_line.dart' show FcAudience;
 export 'src/chat/composer/completion.dart';
 export 'src/chat/composer/composer.dart';
 export 'src/chat/composer/connection_strip.dart';

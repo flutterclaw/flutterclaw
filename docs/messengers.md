@@ -121,6 +121,16 @@ of the messenger. Everybody in the group may then write, and the agent answers w
 Tap the group on the page of the messenger to change that: turn it off and on, let it answer every message, choose
 another agent for this group, or let only some people write.
 
+## Write in a chat yourself
+
+Open the chat in the app and write. The line above the message field says who gets the answer:
+
+- **Answer only here**: nothing leaves the app. Use it to ask your agent about the chat.
+- **Answer also to Ana on WhatsApp**: the answer of your agent is sent to the chat. Your own message is not.
+
+It begins with **Answer only here**, and the app remembers your choice for each chat. If the messenger does not
+have the answer, a line below it says why.
+
 ## Commands in a chat
 
 In a direct chat, `/help` lists the commands. `/new` starts a new conversation and `/stop` stops an answer. In a

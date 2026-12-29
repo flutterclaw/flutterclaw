@@ -24,6 +24,8 @@ final class ChatDetails {
     this.isRunning = false,
     this.runningSince,
     this.isReadOnly = false,
+    this.messenger,
+    this.isShared = false,
     this.summary,
   });
 
@@ -47,6 +49,14 @@ final class ChatDetails {
   /// The chat belongs to a messenger or a routine and cannot be answered here.
   final bool isReadOnly;
 
+  /// The chat of a messenger that this one is, when an answer can also go
+  /// there. Null for all others.
+  final MessengerChat? messenger;
+
+  /// The user chose that the answers to what is written here also go to
+  /// [messenger]. Remembered for each chat, and false until then.
+  final bool isShared;
+
   /// The chat as the lists show it: where it was begun, when it was used last,
   /// whether it is pinned or in the archive. Null while the machine has not said
   /// that, and before it knows the chat.
@@ -64,19 +74,57 @@ final class ChatDetails {
     isRunning: isRunning,
     runningSince: runningSince,
     isReadOnly: isReadOnly,
+    messenger: messenger,
+    isShared: isShared,
     summary: summary,
   );
+}
+
+/// A chat of the agent with others in a messenger.
+@immutable
+final class MessengerChat {
+  const MessengerChat({required this.channel, this.name, this.isGroup = false});
+
+  /// Such as `whatsapp`.
+  final String channel;
+
+  /// Of the person or the group, in their own words.
+  final String? name;
+  final bool isGroup;
+
+  @override
+  bool operator ==(Object other) =>
+      other is MessengerChat &&
+      other.channel == channel &&
+      other.name == name &&
+      other.isGroup == isGroup;
+
+  @override
+  int get hashCode => Object.hash(channel, name, isGroup);
 }
 
 /// What the user typed and chose.
 @immutable
 final class ChatMessage {
-  const ChatMessage({this.text = '', this.files = const []});
+  const ChatMessage({
+    this.text = '',
+    this.files = const [],
+    this.isShared = false,
+  });
 
   final String text;
   final List<ChatFile> files;
 
+  /// The answer also goes to the messenger the chat belongs to. Only what the
+  /// user has written with this choice before their eyes is sent with it:
+  /// others read the answer.
+  final bool isShared;
+
   bool get isEmpty => text.trim().isEmpty && files.isEmpty;
+
+  /// The same message with another [isShared].
+  ChatMessage sharedAs({required bool isShared}) =>
+      ChatMessage(text: text, files: files, isShared: isShared);
 }
 
 enum SendMode {
@@ -148,6 +196,11 @@ abstract interface class ChatHandle {
   ///
   /// Returns the id of the item.
   String send(ChatMessage message, {SendMode mode = SendMode.now});
+
+  /// Chooses where the answers go to what is written from now on, see
+  /// [ChatDetails.isShared]. It changes no message: each has its own
+  /// [ChatMessage.isShared]. Does nothing without a [ChatDetails.messenger].
+  void setShared({required bool isShared});
 
   /// Tries a message again whose state is [NotSent] or [Uncertain].
   void resend(String itemId);

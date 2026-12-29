@@ -433,6 +433,29 @@ final class HermesChat implements SyncedChat {
     );
   }
 
+  /// Chats whose answers also go to their messenger, by their ids.
+  static const String _sharedChats = 'shared_chats';
+
+  /// What the user chose, see [ChatDetails.isShared].
+  bool get isShared => facts.messenger != null && _isShared;
+
+  late bool _isShared =
+      around.memory.fact(_ref.machineId, _sharedChats)?.flag(_ref.chatId) ??
+      false;
+
+  void setShared({required bool isShared}) {
+    if (facts.messenger == null) return;
+    _isShared = isShared;
+    final memory = around.memory;
+    final others = memory.fact(_ref.machineId, _sharedChats) ?? const {};
+    memory.setFact(_ref.machineId, _sharedChats, {
+      for (final MapEntry(:key, :value) in others.entries)
+        if (key != _ref.chatId) key: value,
+      if (isShared) _ref.chatId: true,
+    });
+    view.showNow();
+  }
+
   void saveDraft(ChatMessage message) {
     around.memory.saveDraft(_ref, message.isEmpty ? null : message);
     view.draft.value = message;

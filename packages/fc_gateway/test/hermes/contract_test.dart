@@ -12,6 +12,11 @@ import '../support/hermes_schemas.dart';
 /// without one.
 const Set<String> _checksItself = {'client.activity', 'process.stop'};
 
+/// Fields the document does not have, see `docs/architecture/hermes.md`.
+const Map<String, Set<String>> _ours = {
+  'prompt.submit': {'deliver'},
+};
+
 void main() {
   test('the methods take exactly what the published document says', () async {
     final lab = await Lab.open();
@@ -36,7 +41,10 @@ void main() {
       final known = published.object('properties') ?? const {};
       expect(
         {...method.params.required.keys, ...method.params.optional.keys},
-        known.keys.toSet().difference({'profile'}),
+        {
+          ...known.keys.toSet().difference({'profile'}),
+          ...?_ours[method.name],
+        },
         reason: method.name,
       );
       if (!_checksItself.contains(method.name)) {

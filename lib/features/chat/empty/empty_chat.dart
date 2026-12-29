@@ -8,6 +8,7 @@ import '../../../app/look/machines.dart';
 import '../../../app/parts/attempt.dart';
 import '../../../app/services/app_services.dart';
 import '../../../app/state/live_watch.dart';
+import '../../../local/this_phone.dart' show AgentDocument;
 import '../../../words/words.dart';
 import '../chat_acts.dart';
 import '../composer/strips.dart' show modelNameOf, modelOf;
@@ -26,6 +27,10 @@ class EmptyChat extends ConsumerStatefulWidget {
 class _EmptyChatState extends ConsumerState<EmptyChat> {
   /// Tools of the agent. Null when nobody knows.
   Set<String>? _tools;
+
+  /// Whether something about the user is in the memory of the agent, as far as
+  /// that can be told.
+  bool _knowsUser = true;
   late var _isReady = widget.acts.machine.kind != MachineKind.phone;
 
   @override
@@ -36,18 +41,24 @@ class _EmptyChatState extends ConsumerState<EmptyChat> {
 
   Future<void> _askForTools() async {
     final agentId = widget.acts.handle.details.value.agent.id;
+    final agents = ref.read(thisPhoneProvider).agents;
     Set<String>? names;
+    var knowsUser = true;
     try {
-      final all = await ref
-          .read(thisPhoneProvider)
-          .agents
-          .tools(agentId)
+      final (all, about) =
+          await Future(
+            () async => (
+              await agents.tools(agentId),
+              await agents.memories(agentId, AgentDocument.user),
+            ),
+          )
           // The greeting does not wait for a phone that is still starting.
           .timeout(const Duration(milliseconds: 400));
       names = {
         for (final tool in all.tools)
           if (tool.isEnabled && tool.isAvailable) tool.descriptor.name,
       };
+      knowsUser = about.entries.isNotEmpty;
     } on Trouble {
       names = null;
     } on TimeoutException {
@@ -56,6 +67,7 @@ class _EmptyChatState extends ConsumerState<EmptyChat> {
     if (!mounted) return;
     setState(() {
       _tools = names;
+      _knowsUser = knowsUser;
       _isReady = true;
     });
   }
@@ -91,6 +103,12 @@ class _EmptyChatState extends ConsumerState<EmptyChat> {
     final outside = ref.read(outsideProvider);
     void say(String text) => widget.acts.send(ChatMessage(text: text));
     return switch (idea) {
+      Idea.meet => FcSuggestion(
+        label: words.chatIdeaMeet,
+        detail: words.chatIdeaMeetMore(agent),
+        icon: FcIcon.profile,
+        onTap: () => say(words.chatIdeaMeetSaid),
+      ),
       Idea.day => FcSuggestion(
         label: words.chatIdeaDay,
         detail: words.chatIdeaDayMore,
@@ -175,6 +193,7 @@ class _EmptyChatState extends ConsumerState<EmptyChat> {
           info: machine.info.watch(context),
           tools: _tools,
           seesImages: model?.seesImages,
+          knowsUser: _knowsUser,
         ))
           _suggestion(words, idea, agent.name),
       ],

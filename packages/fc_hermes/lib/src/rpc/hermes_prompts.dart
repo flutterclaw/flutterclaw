@@ -9,6 +9,7 @@ import '../wire/events/event.dart' show SideTaskCompleteEvent;
 import '../wire/values/admission.dart';
 import '../wire/values/capability.dart';
 import '../wire/values/prompt_card.dart';
+import '../wire/values/session_info.dart' show HermesSessionInfo;
 
 /// Talking to the agent: prompts, corrections, answers and attachments.
 final class HermesPrompts {
@@ -30,6 +31,9 @@ final class HermesPrompts {
   /// names the running one, which is then stopped to make room. Nobody but the
   /// agent sees one that [isHidden], and only the agent reads [forAgent], which
   /// takes the place of the text for this turn.
+  ///
+  /// With [isDelivered] the answer also goes to the messenger of the session.
+  /// Only for one with a [HermesSessionInfo.messenger].
   Future<HermesSubmitResult> submit(
     String sessionId,
     String text, {
@@ -41,6 +45,7 @@ final class HermesPrompts {
     JsonMap? replyTo,
     bool isHidden = false,
     String? forAgent,
+    bool isDelivered = false,
     CancelToken? cancel,
   }) async {
     final canonical = _connection.isCanonical;
@@ -57,6 +62,7 @@ final class HermesPrompts {
           'interrupt_admission_id': ?interruptAdmissionId,
           if (isHidden) 'display_kind': 'hidden',
           'api_text': ?forAgent,
+          if (isDelivered) 'deliver': true,
           ..._attached(attachments),
           if (_connection.features.batchesClarify) 'clarify_batch': true,
         },

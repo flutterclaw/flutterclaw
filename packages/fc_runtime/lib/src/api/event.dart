@@ -179,7 +179,8 @@ final class TurnStatusChanged extends TurnEvent {
 
 /// A stored message is not what it was, because what the author said in a voice
 /// note became part of its text, or it is a note to the turn that the agent has
-/// read just now. A client that shows the conversation reads it again.
+/// read just now, or the messenger it is for does not have it, see
+/// `answer_fate.dart`. A client that shows the conversation reads it again.
 final class MessageRevised extends TurnEvent {
   const MessageRevised({
     required super.cursor,

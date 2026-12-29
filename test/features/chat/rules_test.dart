@@ -142,6 +142,19 @@ void main() {
         Idea.can,
       ]);
     });
+    test('begin with the user, if the agent knows nothing about them', () {
+      List<Idea> ideas(Set<String> tools, {required bool knowsUser}) =>
+          ideasFor(
+            info: all,
+            tools: tools,
+            seesImages: false,
+            knowsUser: knowsUser,
+          );
+      expect(ideas({'memory'}, knowsUser: false).first, Idea.meet);
+      expect(ideas({'memory'}, knowsUser: true), isNot(contains(Idea.meet)));
+      // Its memory is turned off, so it would forget the answers.
+      expect(ideas({}, knowsUser: false), isNot(contains(Idea.meet)));
+    });
     test('promise nothing about a machine that does not tell', () {
       expect(ideasFor(info: all, tools: null, seesImages: null), [
         Idea.remind,

@@ -62,6 +62,9 @@ Paths without a beginning are below `packages/`.
 | **Security** | Fences around text from outside, checked addresses, redaction (3.2 to 11.12) | Own way, see [below](#security-defects-of-version-1) | [security.md](security.md) |
 | **Performance, energy** | Fewer events (11.5), slow clients dropped, no wake-up for nothing (5.3) | Taken, and stricter: no timer while idle | [energy.md](energy.md), [performance.md](performance.md) |
 
+Writing in the chat of a messenger from the app sent the answer there every time. Now it stays in the app until
+the owner chooses otherwise, see [design.md](design.md).
+
 ## What comes from Hermes
 
 Version 1 lost work in ways that no repair of one function could end: two isolates wrote the same files, a routine that was

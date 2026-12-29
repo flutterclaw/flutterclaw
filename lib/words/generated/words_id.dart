@@ -4478,6 +4478,51 @@ class WordsId extends Words {
   String get chatEditing => 'Pesan setelah ini akan dihapus.';
 
   @override
+  String get chatAudience => 'Who gets the answer';
+
+  @override
+  String get chatOnlyHere => 'Answer only here';
+
+  @override
+  String chatOnlyHereText(String messenger) {
+    return '$messenger gets neither your message nor the answer.';
+  }
+
+  @override
+  String chatAlsoTo(String name, String messenger) {
+    return 'Answer also to $name on $messenger';
+  }
+
+  @override
+  String chatAlsoToChat(String messenger) {
+    return 'Answer also to this chat on $messenger';
+  }
+
+  @override
+  String get chatAlsoToText =>
+      'The answer is sent there. Your message stays here.';
+
+  @override
+  String chatNotDelivered(String messenger, String reason) {
+    return 'Not sent to $messenger: $reason';
+  }
+
+  @override
+  String chatNotDeliveredPlain(String messenger) {
+    return 'Not sent to $messenger.';
+  }
+
+  @override
+  String chatMaybeDelivered(String messenger) {
+    return 'May not have arrived on $messenger. Look there before you send it again.';
+  }
+
+  @override
+  String chatDeliveryWaits(String messenger) {
+    return 'Not sent yet: $messenger is not connected. It is sent as soon as it is.';
+  }
+
+  @override
   String chatPastedLines(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -4549,6 +4594,18 @@ class WordsId extends Words {
   String chatAnswersWithOn(String agent, String machine, String model) {
     return '$agent di $machine menjawab dengan $model';
   }
+
+  @override
+  String get chatIdeaMeet => 'Get to know me';
+
+  @override
+  String chatIdeaMeetMore(String agent) {
+    return '$agent asks a few things and remembers them';
+  }
+
+  @override
+  String get chatIdeaMeetSaid =>
+      'Get to know me. Ask me a few short questions, one at a time: what to call me, what I do, what I would like help with, and how you should talk to me. Save what I tell you about myself in your memory, and stop when I have had enough.';
 
   @override
   String get chatIdeaDay => 'Rencanakan hari saya';

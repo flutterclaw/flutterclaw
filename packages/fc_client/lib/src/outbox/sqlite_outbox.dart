@@ -144,6 +144,7 @@ final class SqliteOutbox implements Outbox {
       createdAt: now,
       wantedAt: now,
       files: message.files.map(_files.pack).toList(),
+      isShared: message.isShared,
     );
     queue.parcels.add(parcel);
     _save(queue, parcel, birth);
@@ -264,7 +265,11 @@ final class SqliteOutbox implements Outbox {
     if (parcel.mayHaveLeft && parcel.trouble == null) return null;
     final files = _files.handBack(parcel);
     _drop(queue, [parcel]);
-    return ChatMessage(text: parcel.text, files: files);
+    return ChatMessage(
+      text: parcel.text,
+      files: files,
+      isShared: parcel.isShared,
+    );
   }
 
   void _drop(ChatQueue queue, List<Parcel> parcels) {

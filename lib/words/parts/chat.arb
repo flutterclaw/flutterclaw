@@ -921,6 +921,87 @@
   "@chatEditing": {
     "description": "Above the message field while the user changes an earlier message"
   },
+  "chatAudience": "Who gets the answer",
+  "@chatAudience": {
+    "description": "Read by screen readers before the choice above the message field, in a chat of the agent with somebody in a messenger"
+  },
+  "chatOnlyHere": "Answer only here",
+  "@chatOnlyHere": {
+    "description": "Choice above the message field, in a chat of the agent with somebody in a messenger: the answer is not sent to the messenger"
+  },
+  "chatOnlyHereText": "{messenger} gets neither your message nor the answer.",
+  "@chatOnlyHereText": {
+    "description": "About the choice “Answer only here”",
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAlsoTo": "Answer also to {name} on {messenger}",
+  "@chatAlsoTo": {
+    "description": "Choice above the message field: the answer of the agent is also sent to this person or group",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "messenger": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAlsoToChat": "Answer also to this chat on {messenger}",
+  "@chatAlsoToChat": {
+    "description": "The same when the name of the person or group is not known",
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAlsoToText": "The answer is sent there. Your message stays here.",
+  "@chatAlsoToText": {
+    "description": "About the choice “Answer also to …”"
+  },
+  "chatNotDelivered": "Not sent to {messenger}: {reason}",
+  "@chatNotDelivered": {
+    "description": "Below an answer that was for a messenger too. The reason comes from the messenger",
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "chatNotDeliveredPlain": "Not sent to {messenger}.",
+  "@chatNotDeliveredPlain": {
+    "description": "The same without a reason",
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      }
+    }
+  },
+  "chatMaybeDelivered": "May not have arrived on {messenger}. Look there before you send it again.",
+  "@chatMaybeDelivered": {
+    "description": "Below an answer that was for a messenger too, when nobody knows whether it was sent",
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      }
+    }
+  },
+  "chatDeliveryWaits": "Not sent yet: {messenger} is not connected. It is sent as soon as it is.",
+  "@chatDeliveryWaits": {
+    "description": "Below an answer that was for a messenger too",
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      }
+    }
+  },
   "chatPastedLines": "{count, plural, one{1 line} other{{count} lines}}",
   "@chatPastedLines": {
     "placeholders": {
@@ -997,6 +1078,22 @@
         "type": "String"
       }
     }
+  },
+  "chatIdeaMeet": "Get to know me",
+  "@chatIdeaMeet": {
+    "description": "Suggestion in the empty chat of a new agent. The user speaks to the agent"
+  },
+  "chatIdeaMeetMore": "{agent} asks a few things and remembers them",
+  "@chatIdeaMeetMore": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "chatIdeaMeetSaid": "Get to know me. Ask me a few short questions, one at a time: what to call me, what I do, what I would like help with, and how you should talk to me. Save what I tell you about myself in your memory, and stop when I have had enough.",
+  "@chatIdeaMeetSaid": {
+    "description": "What the user says to a new agent with one tap. The agent then asks and writes the answers into its memory about the user"
   },
   "chatIdeaDay": "Plan my day",
   "@chatIdeaDay": {

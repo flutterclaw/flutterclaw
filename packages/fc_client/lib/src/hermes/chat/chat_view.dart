@@ -103,6 +103,8 @@ final class ChatView {
       isRunning: facts.isRunning,
       runningSince: facts.runningSince,
       isReadOnly: originOf(facts.source) == ChatOrigin.helper,
+      messenger: facts.messenger,
+      isShared: _chat.isShared,
       summary: ref.isUnborn ? null : _chat.around.directory.store.row(ref),
     );
   }
@@ -118,6 +120,8 @@ final class ChatView {
       a.isRunning == b.isRunning &&
       a.runningSince == b.runningSince &&
       a.isReadOnly == b.isReadOnly &&
+      a.messenger == b.messenger &&
+      a.isShared == b.isShared &&
       a.summary == b.summary;
 
   void close() {

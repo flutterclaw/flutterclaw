@@ -17,6 +17,7 @@ final class Parcel {
     required this.createdAt,
     required this.wantedAt,
     required this.files,
+    this.isShared = false,
     this.mayHaveLeft = false,
     this.trouble,
     this.agreedTo,
@@ -25,6 +26,9 @@ final class Parcel {
   final String id;
   final String text;
   final SendMode mode;
+
+  /// See [ChatMessage.isShared].
+  final bool isShared;
   final DateTime createdAt;
 
   /// When the user last wanted it to be sent.
@@ -70,7 +74,11 @@ final class Parcel {
       chat: chat,
       message:
           shown?.message ??
-          ChatMessage(text: text, files: [for (final f in files) f.file]),
+          ChatMessage(
+            text: text,
+            files: [for (final f in files) f.file],
+            isShared: isShared,
+          ),
       mode: mode,
       createdAt: createdAt,
       state: state,
