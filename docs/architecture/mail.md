@@ -75,5 +75,6 @@ password, and only for the owner: in the app, from a connected client, in their 
 ## Waiting for mail
 
 A routine can wait for an email, see [What starts because something happened](runtime.md#what-starts-because-something-happened).
-A look takes three minutes at most, whatever the server does meanwhile. It opens the inbox for reading and compares the number the next message will get. Only when it has changed the
-headers of the new ones are read, at most 50, and sender and subject are compared on the phone.
+A look opens the inbox for reading and compares the number the next message will get. Only when it has changed the
+headers of the new ones are read, the newest 2,000 at most, and sender and subject are compared on the phone. The task is
+told of the newest 50 that count. A look ends after three minutes, whatever the server does meanwhile.
