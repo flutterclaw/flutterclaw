@@ -89,7 +89,7 @@ final class ToolPolicy {
           ? (tool as HasVariableRisk).lowestRisk
           : descriptor.risk,
     );
-    switch (_answerFor(origin.surface, tool, risk)) {
+    switch (_answerFor(origin, tool, risk)) {
       case PolicyAnswer.allow:
         return true;
       case PolicyAnswer.deny:
@@ -132,16 +132,15 @@ final class ToolPolicy {
   }
 
   /// The table, and what differs from it where the user allows things by name: a
-  /// routine may use what was named beforehand, and a chat of the owner may be
-  /// asked about money, because the card says what is paid.
-  static PolicyAnswer _answerFor(Surface surface, Tool tool, ToolRisk risk) =>
-      switch ((surface, risk)) {
+  /// routine may use what was named beforehand. The owner is asked about money in
+  /// their own chat as well as in the app, and nobody else can spend it.
+  static PolicyAnswer _answerFor(Origin origin, Tool tool, ToolRisk risk) =>
+      switch ((origin.surface, risk)) {
         (Surface.scheduled, ToolRisk.control) when tool.namingAction != null =>
           PolicyAnswer.onlyIfAllowed,
-        (Surface.directMessage, ToolRisk.spend)
-            when tool.namingAction != null =>
+        (Surface.directMessage, ToolRisk.spend) when origin.isOwner =>
           PolicyAnswer.ask,
-        _ => policyOf(surface, risk),
+        _ => policyOf(origin.surface, risk),
       };
 
   /// Whether the user has named anything [tool] may use in the routine [jobId].
@@ -269,7 +268,7 @@ final class ToolPolicy {
     ];
 
     final risk = _riskFor(origin, tool, tool.riskIn(arguments, context));
-    final table = _answerFor(origin.surface, tool, risk);
+    final table = _answerFor(origin, tool, risk);
     if (table == PolicyAnswer.deny) {
       return CallRefused(_notFromHere(tool.name, origin.surface));
     }

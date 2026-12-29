@@ -28,7 +28,7 @@ came through, and two permissions, *may approve* and *may administer*.
 | `sandbox` | yes | yes | yes | no | no | yes |
 | `outbound` | ask | ask | ask the owner | no | no | only if allowed for the job |
 | `control` | ask | ask | ask the owner | no | no | no |
-| `spend` | ask | ask | no | no | no | no |
+| `spend` | ask | ask | ask the owner in their own chat | no | no | no |
 
 - "Ask" and "ask the owner" show a request with a deadline, on the phone and in every client
   that may approve. The first answer counts. In a messenger only an account of the owner can
@@ -49,7 +49,9 @@ came through, and two permissions, *may approve* and *may administer*.
   answer its own question in the chat of its owner.
 - A tool whose permissions name one thing at a time (`HostTool.namingAction`), such as an
   app of the phone, is there for a routine that has been given a name, and only for what was
-  named. `spend` asks in a chat with the owner too, because its card says what is paid.
+  named.
+- `spend`, which is a button about money in an app or on a web page, asks in a chat with the owner too. In the
+  chats of others the tools with such actions are not there, and nobody but the owner can answer.
 - A subagent has the limits of the turn that started it, and so have those it starts itself:
   for all of them the rights are looked up at the conversation or the routine at the top. The
   owner, and a routine, which only the owner sets up, can have it be another agent. It then

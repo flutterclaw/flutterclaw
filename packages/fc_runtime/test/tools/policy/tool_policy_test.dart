@@ -45,9 +45,7 @@ void main() {
       // read, readPrivate, write, sandbox, outbound, control, spend
       ('app', owner): ['run', 'ask', 'run', 'run', 'ask', 'ask', 'ask'],
       ('client', client): ['run', 'ask', 'run', 'run', 'ask', 'ask', 'ask'],
-      ('own chat', ownerDm): [
-        'run', 'ask', 'run', 'run', 'ask', 'ask', 'refuse', //
-      ],
+      ('own chat', ownerDm): ['run', 'ask', 'run', 'run', 'ask', 'ask', 'ask'],
       ('chat of a friend', friendDm): [
         'run', 'ask', 'run', 'run', 'ask', 'ask', 'refuse', //
       ],
