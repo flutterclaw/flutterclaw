@@ -96,6 +96,9 @@ final class FakeWhatsAppServer {
   /// The next query with this `xmlns` is refused with this number.
   final Map<String, int> queryRefusals = {};
 
+  /// Queries with one of these as their `xmlns` get no answer.
+  final Set<String> ignoredQueries = {};
+
   /// Answers to queries this server does not know, by their `xmlns`: the children of
   /// the result, or null to refuse it.
   final Map<String, List<WaNode>? Function(FakeWaDevice device, WaNode query)>
@@ -316,7 +319,7 @@ final class FakeWhatsAppServer {
       return connection.answer(stanza, children, error);
     }
     if (stanza.tag != 'iq') return _post.take(device, stanza);
-    if (!isQuery) return;
+    if (!isQuery || ignoredQueries.contains(stanza['xmlns'])) return;
     final (children, error) = _answer(device, stanza);
     connection.answer(stanza, children, error);
     if (stanza.child('active') != null) _post.wakeUp(device);

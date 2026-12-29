@@ -199,10 +199,23 @@ void main() {
     );
     await linkAs(_other);
     await connected();
-    expect(client.unlinks, 1, reason: 'the old link is ended first');
+    expect(view().accountName, '+${_other.number}');
     expect(settings(), isNot(contains('allow_from')));
     expect(settings(), isNot(contains('groups')));
     expect(settings()['owners'], ['self', _other.id.value]);
+  });
+
+  test('an attempt that comes to nothing leaves the link that works', () async {
+    await linkAs(FakeWhatsApp.sample);
+    await connected();
+    final steps = hub.link('whatsapp', const LinkByQr()).toList();
+    await client.linkAsked;
+    expect(client.isRunning, isFalse, reason: 'there is one connection');
+    client.failLink(const WaClosed(WaEnd.linkExpired));
+    await expectLater(steps, throwsA(refusedWith(ChannelFault.linkExpired)));
+    await connected();
+    expect(client.unlinks, 0);
+    expect(view().accountName, '+$ownNumber');
   });
 
   test('removing it unlinks the phone, turning it off does not', () async {

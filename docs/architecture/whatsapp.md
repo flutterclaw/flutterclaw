@@ -17,6 +17,13 @@ and [runtime.md](runtime.md).
 | `media` | Files, encrypted here and checked here |
 | `store` | `whatsapp.db`: the link, all keys, what arrived and what was sent |
 
+## Linking
+
+A phone that is linked already keeps that link until the owner has confirmed the new one. Then
+the new link takes its place on the disk in one transaction, and the server hears that the old
+device is gone. An attempt that ends before the first sign in, for whatever reason, leaves
+nothing behind: if the owner had confirmed it, WhatsApp is told that the device is not there.
+
 ## A key is used once
 
 A key that encrypts two messages gives both away, and a state that the other side does not
@@ -36,14 +43,16 @@ caller can decide to send again.
 3. When the listener is done, the entry is deleted and the server gets the receipt.
 
 If the app ends after the first step, the entry is handed over at the next start, and the
-server brings the message again, which is then recognized as a duplicate. If the listener
+server brings the message again, which is then recognized as a duplicate. An entry that is
+damaged is deleted and holds back none of the others. If the listener
 fails, no receipt goes out. The server brings what waited in batches of 100 and the next
 batch is only asked for when the last one is done, so a week without a connection does not
 fill the memory.
 
 Status updates, channels, bots of WhatsApp and calls are confirmed and dropped before
 anything is decrypted. Somebody else who claims to be another device of the owner is dropped
-too.
+too, and so is what the owner writes to a kind of chat that has no address here: it must not be
+taken for a note to themselves.
 
 The receipt says that a message arrived on an inactive device. This device never says that it
 is available, because the phone of the owner would stop to ring. Whether people hear that

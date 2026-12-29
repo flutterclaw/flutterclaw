@@ -11,15 +11,13 @@ import 'api/messages.dart';
 import 'connection/conversation.dart';
 import 'connection/online.dart';
 import 'connection/sign_in.dart';
-import 'connection/wa_connection.dart';
+import 'connection/sign_off.dart';
 import 'connection/wa_server.dart';
 import 'connection/wa_version.dart';
 import 'linking/link_run.dart';
 import 'messages/linked_conversation.dart';
 import 'store/link_store.dart';
 import 'store/whatsapp_db.dart';
-import 'wire/address.dart';
-import 'wire/node.dart';
 
 final Logger _log = Logger('fc.whatsapp');
 
@@ -61,6 +59,9 @@ final class LinkedWhatsApp implements WhatsAppClient {
   /// How long the server is told that the link is over.
   static const _unlinkPatience = Duration(seconds: 10);
 
+  /// The same while somebody looks at the end of an attempt to link.
+  static const _dismissPatience = Duration(seconds: 5);
+
   final WhatsAppDb _db;
   final Clock _clock;
   final WaStayAwake? _stayAwake;
@@ -90,6 +91,7 @@ final class LinkedWhatsApp implements WhatsAppClient {
     final cancel = CancelToken();
     late final StreamController<WaLinkStep> steps;
     Future<void> run(CancelToken cancel) async {
+      final before = _link;
       final run = LinkRun(
         _db,
         server: _server,
@@ -100,17 +102,26 @@ final class LinkedWhatsApp implements WhatsAppClient {
         },
         cancel: cancel,
       );
+      WaClosed? failure;
       try {
         await run.run(way);
       } on CancelledException {
-        if (!steps.isClosed) steps.addError(const WaClosed(WaEnd.lost));
+        failure = const WaClosed(WaEnd.lost);
       } on WaClosed catch (closed) {
-        if (run.isPaired) _noteEnd(closed);
-        steps.addError(closed);
+        failure = closed;
       } on Object catch (error, stack) {
         _log.severe('Linking failed: ${error.runtimeType}', null, stack);
-        steps.addError(const WaClosed(WaEnd.lost));
+        failure = const WaClosed(WaEnd.lost);
       }
+      if (run.isPaired) {
+        // Nobody will use a link of which they only hear that it failed.
+        final unwanted = failure == null ? null : _link;
+        if (unwanted != null) _db.forgetEverything();
+        for (final link in [?unwanted, ?before]) {
+          await _dismiss(link);
+        }
+      }
+      if (failure != null && !steps.isClosed) steps.addError(failure);
     }
 
     Future<void>? running;
@@ -233,47 +244,32 @@ final class LinkedWhatsApp implements WhatsAppClient {
   /// it.
   Future<void> _tellUnlinked(DeviceLink link, CancelToken cancel) async {
     if (_online?.connection case final connection? when connection.isOpen) {
-      return _removeDevice(connection, link, cancel);
+      return removeDevice(connection, link, cancel);
     }
     await _stop();
-    await _alone(cancel, (cancel) async {
-      final connection = await WaConnection.open(
-        _server,
-        link: link,
-        payload: signInPayload(link, _version.current),
-        clock: _clock,
-        onStanza: (_, _) {},
-        cancel: cancel,
-      );
-      try {
-        await connection.signedIn;
-        await _removeDevice(connection, link, cancel);
-      } finally {
-        await connection.close();
-      }
-    });
+    await _alone(cancel, (cancel) => _signOff(link, cancel));
   }
 
-  /// The server either answers or ends the connection, and both mean that it knows.
-  static Future<void> _removeDevice(
-    WaConnection connection,
-    DeviceLink link,
-    CancelToken cancel,
-  ) async {
-    final answer = connection.ask(
-      WaNode(
-        'iq',
-        attributes: const {'to': waServer, 'type': 'set', 'xmlns': 'md'},
-        children: [
-          WaNode(
-            'remove-companion-device',
-            attributes: {'jid': link.me!.jid, 'reason': 'user_initiated'},
-          ),
-        ],
-      ),
-      cancel: cancel,
-    );
-    await Future.any([answer, connection.done]);
+  Future<void> _signOff(DeviceLink link, CancelToken cancel) => signOff(
+    _server,
+    link,
+    version: _version.current,
+    clock: _clock,
+    cancel: cancel,
+  );
+
+  /// The same for a [link] that another one replaced, or that nobody waited for.
+  /// Nobody can use it any more, so whatever goes wrong changes nothing here.
+  Future<void> _dismiss(DeviceLink link) async {
+    final limit = CancelToken();
+    final timer = Timer(_dismissPatience, () => limit.cancel('took too long'));
+    try {
+      await _signOff(link, limit);
+    } on Exception catch (error) {
+      _log.info('The server does not know of the end: ${error.runtimeType}');
+    } finally {
+      timer.cancel();
+    }
   }
 
   @override

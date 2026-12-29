@@ -113,9 +113,7 @@ final class WhatsAppChannel implements LinkedChannelKind {
       LinkByCode(:final number) => WaLinkByCode(_digitsOf(number)),
       LinkByQr() => const WaLinkByQr(),
     };
-    final client = await _open();
-    if (client.account != null) await _signOut(client, CancelToken.never);
-    return (client, way);
+    return (await _open(), way);
   }
 
   static ChannelLinkStep _stepOf(WaLinkStep step) => switch (step) {
@@ -182,13 +180,8 @@ final class WhatsAppChannel implements LinkedChannelKind {
   }
 
   @override
-  Future<void> unlink(ChannelSetup setup, CancelToken cancel) async =>
-      _signOut(await _open(), cancel);
-
-  static Future<void> _signOut(
-    WhatsAppClient client,
-    CancelToken cancel,
-  ) async {
+  Future<void> unlink(ChannelSetup setup, CancelToken cancel) async {
+    final client = await _open();
     final limited = cancel.child();
     final timer = Timer(
       const Duration(seconds: 5),

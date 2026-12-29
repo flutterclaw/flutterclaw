@@ -16,6 +16,9 @@ abstract interface class WhatsAppClient {
 
   /// Links this phone. Ends with [WaLinked], or with a `WaClosed`. Whoever stops
   /// listening gives up, and nothing is left behind.
+  ///
+  /// A link that there is already keeps working until the owner has confirmed the
+  /// new one, and is ended then.
   Stream<WaLinkStep> link(WaLinkWay way);
 
   /// Connects and receives until the connection ends, which throws a `WaClosed`,
