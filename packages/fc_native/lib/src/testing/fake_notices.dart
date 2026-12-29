@@ -35,10 +35,10 @@ final class FakeNotices implements NativeNotices {
   /// The presses that nobody has dealt with yet, by receipt.
   final Map<String, NoticePressed> unconfirmed = {};
 
-  /// The user taps a notice, which then goes away.
+  /// The user taps a notice, which then goes away, or a run, which stays.
   void open(String id) {
-    final notice = shown.remove(id)!;
-    _events.add(NoticeOpened(id: id, payload: notice.payload));
+    final payload = shown.remove(id)?.payload ?? runs[id]!.payload;
+    _events.add(NoticeOpened(id: id, payload: payload));
   }
 
   /// The user presses a button of a notice or of a run.

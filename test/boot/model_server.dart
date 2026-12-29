@@ -76,14 +76,19 @@ final class ModelServer {
 
   Future<void> _talk(HttpResponse response, Map<String, Object?> body) async {
     final messages = (body['messages']! as List).cast<Map<String, Object?>>();
-    final last = jsonEncode(messages.last['content']);
+    final content = messages.last['content'];
+    final last = jsonEncode(content);
     // Without tools it is a title or a summary.
     final isTurn = body['tools'] is List;
     if (isTurn) asked.add(last);
     response
-      ..headers.contentType = ContentType('text', 'event-stream')
+      ..headers.contentType = ContentType(
+        'text',
+        'event-stream',
+        charset: 'utf-8',
+      )
       ..bufferOutput = false;
-    final reply = ModelReply._(response);
+    final reply = ModelReply._(response, content is String ? content : last);
     T? fitting<T>(Map<String, T> answers) =>
         answers.entries.where((it) => last.contains(it.key)).firstOrNull?.value;
     final title = isTurn ? null : fitting(titles);
@@ -103,9 +108,12 @@ final class ModelServer {
 }
 
 final class ModelReply {
-  ModelReply._(this._response);
+  ModelReply._(this._response, this.asked);
 
   final HttpResponse _response;
+
+  /// The last message.
+  final String asked;
   bool _calls = false;
 
   Future<void> say(String text) => _send({'content': text});

@@ -81,20 +81,33 @@ final class _Phone {
         ..switches[PhoneAbility.screen] = SwitchState.off
         ..setPermission(PhoneAbility.screen, PermissionState.notAsked)
         ..apps.installed.add(const PhoneApp(id: _clock, name: 'Clock'))
-        ..screen.view = const ScreenView(
-          appId: _clock,
-          app: 'Clock',
-          width: 1080,
-          height: 2400,
-          elements: [
-            ScreenElement(id: 1, kind: 'tab', x: 150, y: 2300, text: 'Alarm'),
-          ],
-        );
+        ..screen.view = _clockShows('No alarms');
+      app.phone.screen.onAct = (_) =>
+          app.phone.screen.view = _clockShows('0 seconds');
     }
     _dressUp();
   }
 
   static const _clock = 'com.android.deskclock';
+
+  static ScreenView _clockShows(String page) => ScreenView(
+    appId: _clock,
+    app: 'Clock',
+    width: 1080,
+    height: 2400,
+    elements: [
+      ScreenElement(id: 1, kind: 'text', x: 540, y: 900, text: page),
+      for (final (index, tab) in ['Alarm', 'Stopwatch'].indexed)
+        ScreenElement(
+          id: index + 2,
+          kind: 'tab',
+          x: 150 + index * 700,
+          y: 2300,
+          text: tab,
+          isClickable: true,
+        ),
+    ],
+  );
 
   final WidgetTester tester;
   final AppPhone app;
@@ -115,6 +128,13 @@ final class _Phone {
   String _answer = '';
   bool _isShadeOpen = false;
 
+  /// How often the agent has opened the clock, as far as somebody has looked.
+  int _clocks = 0;
+  bool _isInClock = false;
+
+  /// What the keyboard has written on the bar of the agent.
+  String _typed = '';
+
   void _dressUp() {
     final native = app.native;
     native.lock.person = null;
@@ -134,15 +154,26 @@ final class _Phone {
         _companion;
       case 'kill':
         await _kill();
+      case 'tap' when _isOut:
+        await _tapAbove(argument);
+      case 'type':
+        expect(app.native.screen.question?.reply, isNotNull);
+        _typed = argument;
+      case 'keyboard':
+        break;
       case 'tap':
         await _walker.tap(argument);
       case 'see' when _said() != null:
         expect(_said(), contains(argument));
-      // On a real phone the clock itself is in front now.
-      case 'see' when argument == 'Alarm':
-        await eventually(
-          () => app.phone.calls.any((it) => it.name == 'apps.open'),
-        );
+      // On a real phone the clock itself is in front now, below the bar.
+      case 'see' when argument == 'Alarm' && !_isInClock:
+        await eventually(() => app.phone.apps.opened.length > _clocks);
+        _clocks = app.phone.apps.opened.length;
+        _isInClock = true;
+        app.native.screen.bar = (agentName: 'Molty', step: '', labels: _labels);
+        _move(isForeground: false);
+      case 'see' when _isOut:
+        await eventually(() => _above().any((it) => it.startsWith(argument)));
       case 'see':
         await _walker.see(argument);
       case 'await' when _isShadeOpen:
@@ -151,6 +182,8 @@ final class _Phone {
         return false;
       case 'await':
         await _walker.see(argument);
+      case 'gone' when _isOut:
+        await eventually(() => !_above().any((it) => it.startsWith(argument)));
       case 'gone':
         await eventually(() => _walker.look(argument) == null);
       case 'read':
@@ -165,6 +198,9 @@ final class _Phone {
       case 'drag' when app.native.system.state.isForeground:
         final [direction, ...from] = argument.split(' ');
         await _walker.drag(direction, from.isEmpty ? null : from.join(' '));
+      // Only puts the keyboard of the system away.
+      case 'back' when _isOut:
+        break;
       case 'back':
         await _walker.goBack();
       case 'leave':
@@ -266,7 +302,54 @@ final class _Phone {
     return app.isAndroid && lock.isAsking ? lock.asked.last : null;
   }
 
+  static final _labels = ScreenBarLabels(
+    stop: 'Stop',
+    goOn: 'Continue',
+    paused: 'Paused',
+    asking: 'Waiting for you',
+  );
+
+  /// Another app is in front, or the home screen.
+  bool get _isOut => app.app != null && !app.native.system.state.isForeground;
+
+  /// What lies on the screen of another app, and that app itself.
+  Iterable<String> _above() {
+    final question = app.native.screen.question;
+    final pill = app.native.pill.shown ?? app.native.pill.ended.lastOrNull;
+    return [
+      if (_isInClock)
+        for (final element in app.phone.screen.view.elements) ?element.text,
+      if (question != null) ...[
+        question.title,
+        question.text,
+        for (final button in question.buttons) button.label,
+        if (question.reply case final reply?) ...[reply.hint, reply.send],
+      ],
+      if (pill != null) '${pill.agent}: ${pill.step}',
+    ];
+  }
+
+  Future<void> _tapAbove(String name) async {
+    await eventually(() => _above().contains(name));
+    final screen = app.native.screen;
+    if (app.native.pill.shown case final pill? when name.startsWith('Molty')) {
+      _move(isForeground: true);
+      return app.native.notices.open(pill.id);
+    }
+    final ScreenQuestion(:reply, :buttons) = screen.question!;
+    if (name == reply?.send) return screen.answer(reply!.id, text: _typed);
+    for (final button in buttons) {
+      if (button.label == name) return screen.answer(button.id);
+    }
+    // The field, for which the keyboard comes.
+    expect(name, reply?.hint);
+  }
+
   void _move({required bool isForeground}) {
+    if (isForeground && _isInClock) {
+      _isInClock = false;
+      app.native.screen.bar = null;
+    }
     if (app.native.system.state.isForeground == isForeground) return;
     app.change(isForeground: isForeground);
     _show(isForeground);
