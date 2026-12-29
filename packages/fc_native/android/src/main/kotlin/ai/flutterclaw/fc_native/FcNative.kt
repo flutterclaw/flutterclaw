@@ -58,6 +58,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.provider.Settings.Global
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.VisibleForTesting
 import io.flutter.plugin.common.BinaryMessenger
@@ -105,7 +106,13 @@ internal class FcNative private constructor(private val context: Context) {
 
     private val channels = Channels(context)
     private val serviceNotice = ServiceNotice(context, settings, openIntents, channels)
-    val serviceLog: ServiceLog = ServiceLog(settings, isMeantToStay = { triggers.current.onBoot })
+    val serviceLog: ServiceLog = ServiceLog(
+        settings,
+        isMeantToStay = { triggers.current.onBoot },
+        bootCount = {
+            Global.getInt(context.contentResolver, Global.BOOT_COUNT, 0).takeIf { it > 0 }
+        },
+    )
     val service = ServiceController(
         context,
         serviceNotice,
