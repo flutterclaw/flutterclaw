@@ -242,8 +242,8 @@ void main() {
         '*reminder*', '*alarm*', 'skill_manage', 'skills_list', 'compose',
         'clarify', '*camera*', 'files_from_user', '*location*', '*health*',
         'activity', '*contact*', '*calendar*', '*clipboard*',
-        '*notification*', '*share*', '*shortcut*', 'phone_status', 'open',
-        '*screen*',
+        'notify', 'skill_hub', 'web_download', 'mcp_manage', '*share*',
+        '*shortcut*', 'phone_status', 'open', '*screen*',
       ]) {
         final said = words.aboutToolRule(about);
         expect(said, isNot(contains(RegExp('[_*]'))), reason: about);
