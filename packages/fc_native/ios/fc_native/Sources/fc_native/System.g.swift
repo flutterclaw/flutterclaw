@@ -506,7 +506,8 @@ enum NativeWakeReason: Int, CaseIterable {
   case network = 3
   case refresh = 4
   case processing = 5
-  /// Android, from time to time, see [NativeServiceUpkeep.pulseMinutes].
+  /// Android, from time to time, see [NativeServiceUpkeep.pulseMinutes]. iOS when
+  /// the app goes on after a telephone call or something else had stopped it.
   case pulse = 6
 }
 
@@ -534,6 +535,15 @@ enum NativeServiceStartReason: Int, CaseIterable {
   case pulse = 4
   /// The system had ended the process and starts the service again.
   case system = 5
+}
+
+/// What the app itself needs the sound of an iPhone for.
+enum NativeSoundUse: Int, CaseIterable {
+  case none = 0
+  /// Music, a recording, a voice, or somebody who is listened to.
+  case app = 1
+  /// A live call. It keeps the app awake by itself.
+  case call = 2
 }
 
 enum NativeSettingsPage: Int, CaseIterable {
@@ -2202,86 +2212,92 @@ private class SystemPigeonCodecReader: FlutterStandardReader {
     case 136:
       let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
       if let enumResultAsInt = enumResultAsInt {
-        return NativeSettingsPage(rawValue: enumResultAsInt)
+        return NativeSoundUse(rawValue: enumResultAsInt)
       }
       return nil
     case 137:
       let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
       if let enumResultAsInt = enumResultAsInt {
-        return NativeLaunchKind(rawValue: enumResultAsInt)
+        return NativeSettingsPage(rawValue: enumResultAsInt)
       }
       return nil
     case 138:
       let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
       if let enumResultAsInt = enumResultAsInt {
-        return NativeRequestKind(rawValue: enumResultAsInt)
+        return NativeLaunchKind(rawValue: enumResultAsInt)
       }
       return nil
     case 139:
       let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
       if let enumResultAsInt = enumResultAsInt {
-        return NativeRequestOutcome(rawValue: enumResultAsInt)
+        return NativeRequestKind(rawValue: enumResultAsInt)
       }
       return nil
     case 140:
-      return NativeInfo.fromList(self.readValue() as! [Any?])
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return NativeRequestOutcome(rawValue: enumResultAsInt)
+      }
+      return nil
     case 141:
-      return NativeStatus.fromList(self.readValue() as! [Any?])
+      return NativeInfo.fromList(self.readValue() as! [Any?])
     case 142:
-      return NativeResources.fromList(self.readValue() as! [Any?])
+      return NativeStatus.fromList(self.readValue() as! [Any?])
     case 143:
-      return NativeLease.fromList(self.readValue() as! [Any?])
+      return NativeResources.fromList(self.readValue() as! [Any?])
     case 144:
-      return NativeServiceNotice.fromList(self.readValue() as! [Any?])
+      return NativeLease.fromList(self.readValue() as! [Any?])
     case 145:
-      return NativeServiceTriggers.fromList(self.readValue() as! [Any?])
+      return NativeServiceNotice.fromList(self.readValue() as! [Any?])
     case 146:
-      return NativeServiceUpkeep.fromList(self.readValue() as! [Any?])
+      return NativeServiceTriggers.fromList(self.readValue() as! [Any?])
     case 147:
-      return NativeServiceRun.fromList(self.readValue() as! [Any?])
+      return NativeServiceUpkeep.fromList(self.readValue() as! [Any?])
     case 148:
-      return NativeBackgroundLimits.fromList(self.readValue() as! [Any?])
+      return NativeServiceRun.fromList(self.readValue() as! [Any?])
     case 149:
-      return NativeExit.fromList(self.readValue() as! [Any?])
+      return NativeBackgroundLimits.fromList(self.readValue() as! [Any?])
     case 150:
-      return NativeLaunch.fromList(self.readValue() as! [Any?])
+      return NativeExit.fromList(self.readValue() as! [Any?])
     case 151:
-      return NativeFile.fromList(self.readValue() as! [Any?])
+      return NativeLaunch.fromList(self.readValue() as! [Any?])
     case 152:
-      return NativeShortcut.fromList(self.readValue() as! [Any?])
+      return NativeFile.fromList(self.readValue() as! [Any?])
     case 153:
-      return NativeTint.fromList(self.readValue() as! [Any?])
+      return NativeShortcut.fromList(self.readValue() as! [Any?])
     case 154:
-      return NativeWidgetState.fromList(self.readValue() as! [Any?])
+      return NativeTint.fromList(self.readValue() as! [Any?])
     case 155:
-      return NativeAgentEntry.fromList(self.readValue() as! [Any?])
+      return NativeWidgetState.fromList(self.readValue() as! [Any?])
     case 156:
-      return NativeRoutineEntry.fromList(self.readValue() as! [Any?])
+      return NativeAgentEntry.fromList(self.readValue() as! [Any?])
     case 157:
-      return NativeRequest.fromList(self.readValue() as! [Any?])
+      return NativeRoutineEntry.fromList(self.readValue() as! [Any?])
     case 158:
-      return NativePeer.fromList(self.readValue() as! [Any?])
+      return NativeRequest.fromList(self.readValue() as! [Any?])
     case 159:
-      return StatusChanged.fromList(self.readValue() as! [Any?])
+      return NativePeer.fromList(self.readValue() as! [Any?])
     case 160:
-      return UiAttached.fromList(self.readValue() as! [Any?])
+      return StatusChanged.fromList(self.readValue() as! [Any?])
     case 161:
-      return LeaseExpired.fromList(self.readValue() as! [Any?])
+      return UiAttached.fromList(self.readValue() as! [Any?])
     case 162:
-      return Woken.fromList(self.readValue() as! [Any?])
+      return LeaseExpired.fromList(self.readValue() as! [Any?])
     case 163:
-      return ServiceStopped.fromList(self.readValue() as! [Any?])
+      return Woken.fromList(self.readValue() as! [Any?])
     case 164:
-      return Launched.fromList(self.readValue() as! [Any?])
+      return ServiceStopped.fromList(self.readValue() as! [Any?])
     case 165:
-      return Requested.fromList(self.readValue() as! [Any?])
+      return Launched.fromList(self.readValue() as! [Any?])
     case 166:
-      return MemoryLow.fromList(self.readValue() as! [Any?])
+      return Requested.fromList(self.readValue() as! [Any?])
     case 167:
-      return PeerFound.fromList(self.readValue() as! [Any?])
+      return MemoryLow.fromList(self.readValue() as! [Any?])
     case 168:
-      return PeerLost.fromList(self.readValue() as! [Any?])
+      return PeerFound.fromList(self.readValue() as! [Any?])
     case 169:
+      return PeerLost.fromList(self.readValue() as! [Any?])
+    case 170:
       return DiscoveryDenied.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
@@ -2312,107 +2328,110 @@ private class SystemPigeonCodecWriter: FlutterStandardWriter {
     } else if let value = value as? NativeServiceStartReason {
       super.writeByte(135)
       super.writeValue(value.rawValue)
-    } else if let value = value as? NativeSettingsPage {
+    } else if let value = value as? NativeSoundUse {
       super.writeByte(136)
       super.writeValue(value.rawValue)
-    } else if let value = value as? NativeLaunchKind {
+    } else if let value = value as? NativeSettingsPage {
       super.writeByte(137)
       super.writeValue(value.rawValue)
-    } else if let value = value as? NativeRequestKind {
+    } else if let value = value as? NativeLaunchKind {
       super.writeByte(138)
       super.writeValue(value.rawValue)
-    } else if let value = value as? NativeRequestOutcome {
+    } else if let value = value as? NativeRequestKind {
       super.writeByte(139)
       super.writeValue(value.rawValue)
-    } else if let value = value as? NativeInfo {
+    } else if let value = value as? NativeRequestOutcome {
       super.writeByte(140)
-      super.writeValue(value.toList())
-    } else if let value = value as? NativeStatus {
+      super.writeValue(value.rawValue)
+    } else if let value = value as? NativeInfo {
       super.writeByte(141)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeResources {
+    } else if let value = value as? NativeStatus {
       super.writeByte(142)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeLease {
+    } else if let value = value as? NativeResources {
       super.writeByte(143)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeServiceNotice {
+    } else if let value = value as? NativeLease {
       super.writeByte(144)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeServiceTriggers {
+    } else if let value = value as? NativeServiceNotice {
       super.writeByte(145)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeServiceUpkeep {
+    } else if let value = value as? NativeServiceTriggers {
       super.writeByte(146)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeServiceRun {
+    } else if let value = value as? NativeServiceUpkeep {
       super.writeByte(147)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeBackgroundLimits {
+    } else if let value = value as? NativeServiceRun {
       super.writeByte(148)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeExit {
+    } else if let value = value as? NativeBackgroundLimits {
       super.writeByte(149)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeLaunch {
+    } else if let value = value as? NativeExit {
       super.writeByte(150)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeFile {
+    } else if let value = value as? NativeLaunch {
       super.writeByte(151)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeShortcut {
+    } else if let value = value as? NativeFile {
       super.writeByte(152)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeTint {
+    } else if let value = value as? NativeShortcut {
       super.writeByte(153)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeWidgetState {
+    } else if let value = value as? NativeTint {
       super.writeByte(154)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeAgentEntry {
+    } else if let value = value as? NativeWidgetState {
       super.writeByte(155)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeRoutineEntry {
+    } else if let value = value as? NativeAgentEntry {
       super.writeByte(156)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeRequest {
+    } else if let value = value as? NativeRoutineEntry {
       super.writeByte(157)
       super.writeValue(value.toList())
-    } else if let value = value as? NativePeer {
+    } else if let value = value as? NativeRequest {
       super.writeByte(158)
       super.writeValue(value.toList())
-    } else if let value = value as? StatusChanged {
+    } else if let value = value as? NativePeer {
       super.writeByte(159)
       super.writeValue(value.toList())
-    } else if let value = value as? UiAttached {
+    } else if let value = value as? StatusChanged {
       super.writeByte(160)
       super.writeValue(value.toList())
-    } else if let value = value as? LeaseExpired {
+    } else if let value = value as? UiAttached {
       super.writeByte(161)
       super.writeValue(value.toList())
-    } else if let value = value as? Woken {
+    } else if let value = value as? LeaseExpired {
       super.writeByte(162)
       super.writeValue(value.toList())
-    } else if let value = value as? ServiceStopped {
+    } else if let value = value as? Woken {
       super.writeByte(163)
       super.writeValue(value.toList())
-    } else if let value = value as? Launched {
+    } else if let value = value as? ServiceStopped {
       super.writeByte(164)
       super.writeValue(value.toList())
-    } else if let value = value as? Requested {
+    } else if let value = value as? Launched {
       super.writeByte(165)
       super.writeValue(value.toList())
-    } else if let value = value as? MemoryLow {
+    } else if let value = value as? Requested {
       super.writeByte(166)
       super.writeValue(value.toList())
-    } else if let value = value as? PeerFound {
+    } else if let value = value as? MemoryLow {
       super.writeByte(167)
       super.writeValue(value.toList())
-    } else if let value = value as? PeerLost {
+    } else if let value = value as? PeerFound {
       super.writeByte(168)
       super.writeValue(value.toList())
-    } else if let value = value as? DiscoveryDenied {
+    } else if let value = value as? PeerLost {
       super.writeByte(169)
+      super.writeValue(value.toList())
+    } else if let value = value as? DiscoveryDenied {
+      super.writeByte(170)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -2455,6 +2474,11 @@ protocol SystemHostApi {
   /// system decides about the moment: some minutes late on Android, more in Doze,
   /// and on iOS hours or not at all.
   func scheduleWake(atMillis: Int64?) throws
+  /// On iOS this keeps the app awake behind other apps with a sound that nobody
+  /// hears, and a Live Activity shows the notice. Fails with `background` when the
+  /// system does not let it begin now. After that, and after [ServiceStopped] by the
+  /// system, it begins by itself as soon as it may, unless [stopService] was called.
+  /// [Woken] with `pulse` tells so.
   func startService(notice: NativeServiceNotice) async throws
   func updateService(notice: NativeServiceNotice) throws
   func stopService() throws
@@ -2465,6 +2489,10 @@ protocol SystemHostApi {
   func setServiceTriggers(triggers: NativeServiceTriggers) throws
   /// Kept over the end of the process, like the triggers. Ignored on iOS.
   func setServiceUpkeep(upkeep: NativeServiceUpkeep) throws
+  /// Tells the silent sound of [startService] what else sounds in this app, so
+  /// that it does not set up the audio session in between. [NativeSoundUse.none]
+  /// also gives the session back to other apps. Ignored on Android.
+  func setSoundUse(use: NativeSoundUse) throws
   /// Null while no service runs.
   func serviceRun() throws -> NativeServiceRun?
   func backgroundLimits() throws -> NativeBackgroundLimits
@@ -2672,6 +2700,11 @@ class SystemHostApiSetup {
     } else {
       scheduleWakeChannel.setMessageHandler(nil)
     }
+    /// On iOS this keeps the app awake behind other apps with a sound that nobody
+    /// hears, and a Live Activity shows the notice. Fails with `background` when the
+    /// system does not let it begin now. After that, and after [ServiceStopped] by the
+    /// system, it begins by itself as soon as it may, unless [stopService] was called.
+    /// [Woken] with `pulse` tells so.
     let startServiceChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.startService\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       startServiceChannel.setMessageHandler { message, reply in
@@ -2775,6 +2808,24 @@ class SystemHostApiSetup {
       }
     } else {
       setServiceUpkeepChannel.setMessageHandler(nil)
+    }
+    /// Tells the silent sound of [startService] what else sounds in this app, so
+    /// that it does not set up the audio session in between. [NativeSoundUse.none]
+    /// also gives the session back to other apps. Ignored on Android.
+    let setSoundUseChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.setSoundUse\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      setSoundUseChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let useArg = args[0] as! NativeSoundUse
+        do {
+          try api.setSoundUse(use: useArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      setSoundUseChannel.setMessageHandler(nil)
     }
     /// Null while no service runs.
     let serviceRunChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.serviceRun\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
