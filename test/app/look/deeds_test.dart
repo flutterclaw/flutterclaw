@@ -144,6 +144,7 @@ const Map<Deed, (String, Map<String, Object?>)> _oneToolPerDeed = {
   Deed.addService: ('mcp_manage', {'action': 'add'}),
   Deed.removeService: ('mcp_manage', {'action': 'remove'}),
   Deed.sendMessage: ('send_message', {}),
+  Deed.changeMessage: ('send_message', {'action': 'delete'}),
   Deed.prepareMessage: ('compose', {}),
   Deed.readRoutines: ('cronjob', {'action': 'list'}),
   Deed.changeRoutines: ('cronjob', {'action': 'create'}),

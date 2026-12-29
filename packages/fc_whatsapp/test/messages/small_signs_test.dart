@@ -130,6 +130,44 @@ void main() {
       'reaction',
     ).single.child('participants')!.children.first.child('enc')!;
     expect(enc['decrypt-fail'], 'hide');
+    await eva.client.react(key, '', cancel: eva.cancel);
+    expect(world.benjamin.phone.received.last.message.reaction!.emoji, '');
+    expect(heard('message', 'reaction').map((one) => one['edit']), [null, '7']);
+  });
+
+  test('a message of ours is corrected and taken back', () async {
+    final sent = await eva.say(world.benjamin.address, 'one');
+    final chat = world.benjamin.address.chatId;
+    await eva.client.edit(chat, sent.key.id, 'two', cancel: eva.cancel);
+    await eva.client.revoke(chat, sent.key.id, cancel: eva.cancel);
+    final [edit, revoke] = [
+      for (final one in world.benjamin.phone.received.skip(1))
+        one.message.protocol!,
+    ];
+    expect(edit.kind, ProtocolKind.edit);
+    expect(edit.key!.id, sent.key.id);
+    expect(edit.key!.isFromMe, isTrue);
+    expect(edit.key!.chat, world.benjamin.address.jid);
+    expect(Message.fromBytes(edit.editedMessage!).text, 'two');
+    expect(revoke.kind, ProtocolKind.revoke);
+    expect(revoke.key!.id, sent.key.id);
+    expect(revoke.key!.isFromMe, isTrue);
+    expect(heard('message').map((one) => (one['type'], one['edit'])), [
+      ('text', null),
+      ('text', '1'),
+      ('text', '7'),
+    ]);
+    expect(
+      heard('message').map(
+        (one) => one
+            .child('participants')!
+            .children
+            .first
+            .child('enc')!['decrypt-fail'],
+      ),
+      [null, 'hide', 'hide'],
+      reason: 'nobody waits for a change that cannot be read',
+    );
   });
 
   test('a reaction is no message', () async {

@@ -788,7 +788,6 @@
   "Names of OpenClaw. They are refused on every device.": "Nazwy z OpenClaw. Każde urządzenie je odrzuca.",
   "Energy": "Energia",
   "When agents can be reached": "Kiedy agenci są dostępni",
-  "open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once the phone has an agent and an account, otherwise open.": "open: gdy aplikacja jest otwarta. charging: także gdy telefon się ładuje. always: cały czas, tylko na Androidzie. auto: always, gdy telefon ma agenta i konto, w przeciwnym razie open.",
   "How well agents can be reached": "Jak łatwo dotrzeć do agentów",
   "While they can be reached all the time, on Android only. auto: the phone stays awake while it charges and, in the edition from GitHub, while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes. maximum: it always stays awake, which needs much more battery. saving: it never stays awake for this, and answers can be late.": "Gdy można do nich dotrzeć cały czas, tylko na Androidzie. auto: telefon nie usypia podczas ładowania oraz, w edycji z GitHub, gdy połączony jest WhatsApp, Discord, Slack lub Signal. W przeciwnym razie co kilka minut sprawdza swoje połączenia. maximum: nigdy nie usypia, co zużywa dużo więcej baterii. saving: nigdy nie czuwa z tego powodu, a odpowiedzi mogą się spóźniać.",
   "The run could not be started. Details: {details}": "Uruchomienie się nie powiodło. Szczegóły: {details}",

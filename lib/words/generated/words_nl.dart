@@ -4964,6 +4964,28 @@ class WordsNl extends Words {
   }
 
   @override
+  String get chatFirstAsk => 'How would you like to begin?';
+
+  @override
+  String chatFirstAskMore(String agent) {
+    return '$agent wants to get to know you';
+  }
+
+  @override
+  String get chatFirstWrite => 'Write';
+
+  @override
+  String chatFirstWriteMore(String agent) {
+    return '$agent says hello here in the chat';
+  }
+
+  @override
+  String get chatFirstTalk => 'Talk';
+
+  @override
+  String get chatFirstTalkMore => 'Like a short call';
+
+  @override
   String get chatIdeaMeet => 'Leer me kennen';
 
   @override
@@ -5348,6 +5370,10 @@ class WordsNl extends Words {
       'Je agents antwoorden in WhatsApp en andere berichtenapps, ook als de app gesloten is.';
 
   @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
+
+  @override
   String get chatsNewsOpen =>
       'Je agents antwoorden in WhatsApp en andere berichtenapps zolang de app open is.';
 
@@ -5700,6 +5726,17 @@ class WordsNl extends Words {
   @override
   String deedSendMessageAsk(String agent) {
     return '$agent wil een bericht versturen';
+  }
+
+  @override
+  String get deedChangeMessageNow => 'Changing something in a messenger';
+
+  @override
+  String get deedChangeMessageDone => 'Changed something in a messenger';
+
+  @override
+  String deedChangeMessageAsk(String agent) {
+    return '$agent wants to change something in a messenger';
   }
 
   @override
@@ -8002,6 +8039,10 @@ class WordsNl extends Words {
       'Android laat FlutterClaw nu niet vanzelf starten. Het probeert het later opnieuw. Als je de app een keer opent, zijn je agents meteen bereikbaar.';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'Klaar';
 
   @override
@@ -8748,6 +8789,15 @@ class WordsNl extends Words {
   @override
   String get phoneLinuxLeftOutWhy =>
       'Google Play laat een app geen programma’s draaien die niet zijn meegeleverd. De volledige editie van FlutterClaw kan dat wel. Die staat op de pagina van het project op GitHub, niet in de winkel.';
+
+  @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
 
   @override
   String get pickModel => 'Model';
@@ -10317,14 +10367,15 @@ class WordsNl extends Words {
       'Jij of Android heeft het gestopt. Tot je het start, antwoorden je agents alleen zolang de app open is.';
 
   @override
-  String get serverWhileOpen => 'Aan zolang de app open is';
-
-  @override
   String get serverSwitch => 'Altijd antwoorden';
 
   @override
   String get serverSwitchOn =>
       'Je agents werken ook als de app gesloten is en het scherm uit is. Android toont daarvoor een melding.';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff =>
@@ -10336,6 +10387,10 @@ class WordsNl extends Words {
   @override
   String get serverChargingWhy =>
       'Zonder oplader antwoorden agents alleen zolang de app open is.';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10724,10 +10779,6 @@ class WordsNl extends Words {
   @override
   String get serverRunNot =>
       'Zou moeten draaien, maar doet dat niet. Jij of Android heeft het gestopt. Tik hier om het te starten.';
-
-  @override
-  String get serverRunApple =>
-      'De iPhone laat agents alleen werken zolang de app open is. De servermodus houdt de app open.';
 
   @override
   String serverAccountFine(String names) {
@@ -13403,14 +13454,6 @@ class WordsNl extends Words {
   @override
   String get welcomeNotePlayAbout =>
       'Deze versie kan geen andere apps besturen, geen plekken opmerken en geen Linux-commando’s uitvoeren.';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'Berichtenapps worden beantwoord zolang de app open is';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'De servermodus houdt de app open aan een oplader. Tik hier om het uit te proberen.';
 
   @override
   String get welcomeNoteApple => 'Linux zit niet in deze versie';

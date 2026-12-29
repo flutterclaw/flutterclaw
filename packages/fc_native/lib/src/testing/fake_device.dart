@@ -206,7 +206,15 @@ final class FakeDevice implements NativeDevice {
   }
 
   @override
-  Future<void> pressMediaKey(MediaKey key) async => pressedKeys.add(key);
+  Future<void> pressMediaKey(MediaKey key) async {
+    if (!hasMediaKeys) {
+      throw const NativeException(NativeErrorCode.unsupported, 'No keys');
+    }
+    pressedKeys.add(key);
+  }
+
+  /// False as on iOS.
+  bool hasMediaKeys = true;
 
   @override
   Future<double?> volume([double? level]) async {

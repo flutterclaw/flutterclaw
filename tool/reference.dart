@@ -34,7 +34,7 @@ const _otherCalls = {
   'http_request': [ToolRisk.read],
   'mcp_manage': [ToolRisk.read, ToolRisk.control],
   'nodes': [ToolRisk.read, ToolRisk.outbound],
-  'send_message': [ToolRisk.read],
+  'send_message': [ToolRisk.read, ToolRisk.write],
   'skill_hub': [ToolRisk.read, ToolRisk.control],
 };
 

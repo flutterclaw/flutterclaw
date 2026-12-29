@@ -2,7 +2,10 @@
   "channelsTitle": "Messengers",
   "@channelsTitle": {"description": "Page of the messaging apps through which one can write to an agent"},
   "channelsText": "Write to your agents from the messengers you already use.",
-  "channelsBackgroundIos": "iPhones don’t keep apps connected in the background. Messages get an answer while FlutterClaw is open.",
+  "channelsBackgroundIos": "Messages are also answered while you use other apps or the phone is locked. If iOS has ended the app, open it once.",
+  "@channelsBackgroundIos": {
+    "description": "On the page of a messenger, on an iPhone. The button next to it is channelsBackgroundSetUp"
+  },
   "channelsBackgroundAndroid": "Messages come in while FlutterClaw can run in the background.",
   "channelsBackgroundLate": "On battery, answers can be some minutes late while the screen is off.",
   "@channelsBackgroundLate": {

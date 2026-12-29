@@ -76,6 +76,7 @@ class NativeStatus {
     required this.thermal,
     required this.transport,
     required this.isOnline,
+    required this.isProven,
     required this.isMetered,
     required this.isConstrained,
     required this.hasVpn,
@@ -93,8 +94,14 @@ class NativeStatus {
   /// Of the default network, below a VPN if there is one.
   NativeTransport transport;
 
-  /// Whether the system believes that the internet can be reached.
+  /// Whether there is a network that should lead to the internet. A page to sign
+  /// in, as hotels have it, does not. Whether it works is only known by trying.
   bool isOnline;
+
+  /// Whether the system itself got through by this network. Once it does, what
+  /// waits may try again. That it does not says nothing: many networks work and
+  /// let its question not pass.
+  bool isProven;
   bool isMetered;
 
   /// Data Saver or Low Data Mode is on.
@@ -188,7 +195,8 @@ enum NativeWakeReason {
   refresh,
   processing,
 
-  /// Android, from time to time, see [NativeServiceUpkeep.pulseMinutes].
+  /// Android, from time to time, see [NativeServiceUpkeep.pulseMinutes]. iOS when
+  /// the app goes on after a telephone call or something else had stopped it.
   pulse,
 }
 
@@ -264,6 +272,17 @@ class NativeServiceRun {
   /// Null when the user or the app had ended it. The truth can be later by the
   /// length of a pulse.
   int? goneSinceMillis;
+}
+
+/// What the app itself needs the sound of an iPhone for.
+enum NativeSoundUse {
+  none,
+
+  /// Music, a recording, a voice, or somebody who is listened to.
+  app,
+
+  /// A live call. It keeps the app awake by itself.
+  call,
 }
 
 /// What the system does to our background work, for the availability screen.
@@ -531,6 +550,11 @@ abstract class SystemHostApi {
   /// and on iOS hours or not at all.
   void scheduleWake(int? atMillis);
 
+  /// On iOS this keeps the app awake behind other apps with a sound that nobody
+  /// hears, and a Live Activity shows the notice. Fails with `background` when the
+  /// system does not let it begin now. After that, and after [ServiceStopped] by the
+  /// system, it begins by itself as soon as it may, unless [stopService] was called.
+  /// [Woken] with `pulse` tells so.
   @async
   void startService(NativeServiceNotice notice);
 
@@ -548,6 +572,11 @@ abstract class SystemHostApi {
 
   /// Kept over the end of the process, like the triggers. Ignored on iOS.
   void setServiceUpkeep(NativeServiceUpkeep upkeep);
+
+  /// Tells the silent sound of [startService] what else sounds in this app, so
+  /// that it does not set up the audio session in between. [NativeSoundUse.none]
+  /// also gives the session back to other apps. Ignored on Android.
+  void setSoundUse(NativeSoundUse use);
 
   /// Null while no service runs.
   NativeServiceRun? serviceRun();

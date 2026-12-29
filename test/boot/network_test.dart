@@ -11,6 +11,7 @@ import 'package:flutterclaw/boot/network/announcer.dart';
 import 'package:flutterclaw/boot/network/nearby.dart';
 import 'package:flutterclaw/host/phone_host.dart' show Availability;
 import 'package:flutterclaw/local/this_phone.dart';
+import 'package:flutterclaw/words/phone_formats.dart';
 import 'package:flutterclaw/words/words.dart';
 
 import '../support/fake_this_phone.dart';
@@ -121,18 +122,14 @@ void main() {
 
   group('the phone can be reached', () {
     test('as the user wants it', () {
-      Availability of(Object? mode, {bool isAndroid = true, bool or = false}) =>
-          availabilityOf(mode: mode, isAndroid: isAndroid, isSetUp: or);
+      Availability of(Object? mode, {bool or = false}) =>
+          availabilityOf(mode: mode, isSetUp: or);
       expect(of('open', or: true), Availability.whenOpen);
       expect(of('always'), Availability.always);
       expect(of('charging'), Availability.whileCharging);
       expect(of('auto'), Availability.whenOpen);
       expect(of('auto', or: true), Availability.always);
       expect(of(null, or: true), Availability.always);
-      // iOS does not let it.
-      expect(of('always', isAndroid: false), Availability.whenOpen);
-      expect(of('auto', isAndroid: false, or: true), Availability.whenOpen);
-      expect(of('charging', isAndroid: false), Availability.whileCharging);
     });
 
     test('and stays awake as much as that is worth', () {
@@ -175,15 +172,16 @@ void main() {
       late List<bool> pauses;
       final words = lookupWords(const Locale('en'));
 
-      Future<void> open() async {
+      Future<void> open({bool isAndroid = true}) async {
         modes = [];
         upkeeps = [];
         texts = [];
         pauses = [];
         final reachability = Reachability(
           phone,
-          isAndroid: true,
+          isAndroid: isAndroid,
           isFullEdition: true,
+          now: () => DateTime(2026, 7, 14, 15),
           words: () => words,
           language: LiveValue(null),
           setAvailability: modes.add,
@@ -232,6 +230,37 @@ void main() {
         ];
         expect(connected, isNotEmpty);
         expect(connected.every(texts.last.contains), isTrue);
+      });
+
+      test('says on the lock screen of an iPhone what was last', () async {
+        await PhoneFormats.of('en', is24Hours: false);
+        await phone.channels.setEnabled('telegram', enabled: true);
+        final telegram = phone.channels.all.value.firstWhere(
+          (channel) => channel.id == 'telegram',
+        );
+        phone
+          ..channels.all.value = [
+            ChannelView(
+              id: telegram.id,
+              name: telegram.name,
+              isConfigured: true,
+              isEnabled: true,
+              state: 'connected',
+              lastActivityAt: DateTime(2026, 7, 14, 14, 2),
+            ),
+          ]
+          ..state.value = const PhoneReady();
+        await open(isAndroid: false);
+        expect(modes.last, Availability.always);
+        expect(
+          texts.last,
+          endsWith('\nLast activity: Telegram · 2:02\u202fPM'),
+        );
+        phone.channels.all.value = const [];
+        await pumpEventQueue();
+        expect(texts.last, words.noticeServiceNoLinks);
+        await open();
+        expect(texts.last, isNot(contains('\n')));
       });
 
       test('stays while the agents are gone, and says so', () async {

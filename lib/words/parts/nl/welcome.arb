@@ -120,8 +120,6 @@
   "welcomeNoteSignalAbout": "De oude chats kun je nog lezen.",
   "welcomeNotePlay": "Sommige dingen zitten niet in deze versie",
   "welcomeNotePlayAbout": "Deze versie kan geen andere apps besturen, geen plekken opmerken en geen Linux-commando’s uitvoeren.",
-  "welcomeNoteAppleMessengers": "Berichtenapps worden beantwoord zolang de app open is",
-  "welcomeNoteAppleMessengersAbout": "De servermodus houdt de app open aan een oplader. Tik hier om het uit te proberen.",
   "welcomeNoteApple": "Linux zit niet in deze versie",
   "welcomeNoteAppleAbout": "Je agents kunnen op dit apparaat geen commando’s meer uitvoeren."
 }

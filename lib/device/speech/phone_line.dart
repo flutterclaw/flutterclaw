@@ -8,6 +8,7 @@ import 'package:logging/logging.dart';
 
 import '../../app/services/call_line.dart';
 import '../../app/services/speech.dart';
+import '../error_kind.dart';
 import 'sound.dart';
 import 'sound_level.dart';
 
@@ -70,7 +71,7 @@ final class PhoneLine implements CallLine {
     try {
       await call();
     } on Exception catch (error) {
-      _log.warning('The phone did not follow: ${error.runtimeType}');
+      _log.warning('The phone did not follow: ${kindOf(error)}');
     }
   }
 }

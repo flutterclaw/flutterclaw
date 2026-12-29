@@ -19,7 +19,10 @@ final class FakeChannel implements ChannelKind {
   FakeChannel({
     this.id = 'telegram',
     this.name = 'Telegram',
-    this.traits = const ChannelTraits(canSync: true),
+    this.traits = const ChannelTraits(
+      canSync: true,
+      changes: {...MessageAct.values},
+    ),
     this.account = const ChannelAccount(id: 'bot', name: '@bot'),
     this.fields = const [
       ChannelField(key: 'token', label: 'Bot token', isSecret: true),
@@ -76,6 +79,9 @@ final class FakeChannel implements ChannelKind {
   /// stays open holds the request back.
   Future<SendOutcome> Function(OutgoingMessage message, CancelToken cancel)?
   onSend;
+
+  /// Changes of messages, such as `edit 42 s1: Hello`, are in [log] too.
+  final List<OutgoingMessage> changed = [];
   Future<void> Function(String text)? onPreview;
   Future<void> Function()? onTyping;
 
@@ -253,7 +259,11 @@ final class _FakeRun {
 }
 
 final class _FakeAdapter
-    implements ChannelAdapter, ChannelReactions, ChecksConnection {
+    implements
+        ChannelAdapter,
+        ChannelReactions,
+        ChannelChanges,
+        ChecksConnection {
   _FakeAdapter(this._channel) : _life = _channel._life;
 
   final FakeChannel _channel;
@@ -355,6 +365,26 @@ final class _FakeAdapter
   }) => _request(target.chatId, cancel, () async {
     await _channel.onTyping?.call();
     _channel.typingCount++;
+  });
+
+  @override
+  Future<SendOutcome> change(
+    OutgoingMessage message, {
+    required CancelToken cancel,
+  }) => _request(message.target.chatId, cancel, () async {
+    final change = message.change!;
+    final what = change.sign.isEmpty ? message.text : change.sign;
+    _channel
+      ..changed.add(message)
+      ..log.add(
+        '${change.act.name} ${message.target.chatId} ${change.ids.join(' ')}: '
+        '$what',
+      );
+    return SendSucceeded(
+      change.act == MessageAct.react
+          ? [if (change.sign.isNotEmpty) change.sign]
+          : change.ids,
+    );
   });
 
   @override

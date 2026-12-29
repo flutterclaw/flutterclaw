@@ -186,7 +186,12 @@ final class AppPhone {
   }
 
   /// The user goes away, or comes back.
-  void change({bool? isForeground, bool? isOnline, List<String>? addresses}) {
+  void change({
+    bool? isForeground,
+    bool? isOnline,
+    bool? isProven,
+    List<String>? addresses,
+  }) {
     final now = native.system.state;
     native.system.change(
       NativeStatus(
@@ -196,6 +201,7 @@ final class AppPhone {
         thermal: now.thermal,
         transport: now.transport,
         isOnline: isOnline ?? now.isOnline,
+        isProven: isProven ?? isOnline ?? now.isProven,
         isMetered: now.isMetered,
         isConstrained: now.isConstrained,
         hasVpn: now.hasVpn,

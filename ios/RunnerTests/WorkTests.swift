@@ -165,6 +165,27 @@ final class WorkTests: XCTestCase {
     XCTAssertEqual(expired, ["a"])
   }
 
+  /// The app is held, so nobody counts seconds until that ends.
+  @MainActor
+  func testHeldAppTakesTimeOnlyWhenTheHoldIsLost() async {
+    let time = Time()
+    let leases = Leases(time: time, extender: nil, isInBackground: false)
+    var expired: [String] = []
+    leases.onExpired = { expired.append($0) }
+    leases.acquire(lease("a"))
+    leases.gain(.hold)
+    leases.didEnterBackground()
+    XCTAssertEqual(time.begun, 0)
+    leases.loseHold()
+    XCTAssertEqual(time.begun, 1)
+    XCTAssertEqual(expired, [])
+    leases.gain(.hold)
+    XCTAssertEqual(time.ended, 1)
+    leases.loseHold()
+    time.onRunningOut?()
+    XCTAssertEqual(expired, ["a"])
+  }
+
   @MainActor
   func testQuestionGetsTheAnswerOfDart() async {
     var sent: [NativeRequest] = []

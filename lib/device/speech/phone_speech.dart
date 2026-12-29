@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 
 import '../../app/services/speech.dart';
+import '../error_kind.dart';
 import 'hearing.dart';
 import 'recognizer.dart';
 import 'sound.dart';
@@ -226,7 +227,7 @@ final class PhoneSpeech implements Speech {
     try {
       await _keepAwake(isOn: isOn);
     } on Exception catch (error) {
-      _log.warning('keeping the screen on: ${error.runtimeType}');
+      _log.warning('keeping the screen on: ${kindOf(error)}');
     }
   }
 

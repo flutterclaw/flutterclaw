@@ -5,12 +5,12 @@ export 'package:fc_client/fc_client.dart' show Live;
 /// What this phone knows about itself as a server, beyond what its agents can
 /// tell: they do not notice that they were asleep.
 abstract interface class ServerWatch {
-  /// Whether Android keeps the agents running also when the app is closed. Never
-  /// on iOS.
+  /// Whether the agents go on also when the app is not on the screen: with the
+  /// service of Android, or with the silent sound of an iPhone.
   Live<bool> get isServed;
 
-  /// Has Android keep them running again, after the owner pressed *Stop* in the
-  /// notification or Android ended it. [isServed] tells what came of it.
+  /// Has them go on again, after the owner pressed *Stop* in the notification or
+  /// the system ended it. [isServed] tells what came of it.
   void start();
 
   /// What the page that stays on follows while it is shown.

@@ -39,6 +39,11 @@ came through, and two permissions, *may approve* and *may administer*.
   the app is on the screen of the phone, see [runtime.md](runtime.md#approvals-and-questions).
 - While a turn operates other apps on the phone, who may answer depends on what the
   agent could reach there, see [The screen of the phone](#the-screen-of-the-phone).
+- `send_message` puts reactions on messages, and corrects and deletes what the agent sent. In a
+  turn that a messenger started this counts as `write`, because it reaches only the chat that is
+  being answered, and the tool refuses every other one. Anywhere else it is `outbound`, with a card
+  that shows the message, and an "Always" for writing to a chat covers it. Messages of others can
+  never be corrected or deleted, whatever the rules allow.
 - The browser of an agent asks before every click and entry on the pages of WhatsApp,
   Telegram, Discord, Slack and Signal. "Always" is not offered there, because the agent could
   answer its own question in the chat of its owner.
@@ -266,7 +271,7 @@ wants to do in such a turn is judged as after reading a web page.
 A device that is linked to WhatsApp receives everything the number receives. With the number of
 the user (`mode` `self`, the default) the adapter drops whatever is not the chat of the account
 with itself, before the inbox, the runtime or a log sees it. In that mode it also refuses to send anywhere
-else, and it marks nothing as read and reacts to nobody, so no mistake above it can write to a contact in the
+else, and it marks nothing as read, and reacts, corrects and deletes nowhere else, so no mistake above it can write to a contact in the
 name of the user. Whoever writes in that chat holds the phone of the user, so linking makes the
 account an owner. With `number`, WhatsApp is a messenger like the others.
 
@@ -514,6 +519,9 @@ reaches no agent.
 A file is played as one sound, a voice message of somebody else as well as a file that an
 agent has written. A list of addresses in a file is refused: the player would load them
 without a check and without a question to anybody.
+
+The lock screen shows the title and the artist of what plays, and the picture in the file. If notifications
+must not show content (`settings.lockScreenContent`), it says only FlutterClaw. No picture is loaded from the web.
 
 File tools resolve every path, symbolic links included, and refuse whatever lies
 outside the workspace.
@@ -777,7 +785,8 @@ settings.
   in the configuration.
 - The log is in memory only, for a report that the user reads and sends. It has nothing of
   what somebody has said: errors that repeat the text they are about are cut, and what
-  looks like a key is removed.
+  looks like a key is removed. Of what the phone or a plugin refuses it has the type and the
+  code (`kindOf`), never the message.
 - A provider key is bound to the host it was saved for. Changing the address of a
   provider does not send it elsewhere.
 - Tools never return secrets to the model, and the environment of the sandbox does

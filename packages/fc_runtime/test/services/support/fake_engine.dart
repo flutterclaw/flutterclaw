@@ -203,6 +203,7 @@ final class FakePrompts implements PromptService {
     TurnStatus status = TurnStatus.complete,
     LlmFailure? failure,
     bool isSilent = false,
+    LlmUsage usage = LlmUsage.zero,
   }) {
     final prompt = submitted.lastWhere(
       (prompt) => prompt.submissionId == submissionId,
@@ -240,7 +241,7 @@ final class FakePrompts implements PromptService {
         submissionId: submissionId,
         status: status,
         text: text,
-        usage: LlmUsage.zero,
+        usage: usage,
         messageIds: const [],
         duration: Duration.zero,
         failure: failure == null

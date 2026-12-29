@@ -143,7 +143,8 @@ final class FakeSignal {
       ]);
     }
     if (path.startsWith('/v1/typing-indicator/') ||
-        path.startsWith('/v1/reactions/')) {
+        path.startsWith('/v1/reactions/') ||
+        path.startsWith('/v1/remote-delete/')) {
       return _reply(request, 204, null);
     }
     final file = attachments[path.split('/').last];

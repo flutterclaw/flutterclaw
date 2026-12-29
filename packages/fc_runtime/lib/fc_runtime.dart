@@ -14,6 +14,7 @@ export 'src/api/energy.dart';
 export 'src/api/event.dart';
 export 'src/api/host.dart';
 export 'src/api/interaction.dart';
+export 'src/api/message_change.dart';
 export 'src/api/model_trouble.dart';
 export 'src/api/principal.dart';
 export 'src/api/prompt.dart';

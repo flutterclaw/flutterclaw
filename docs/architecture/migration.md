@@ -98,7 +98,7 @@ copied. No more than one line of a transcript is in memory at a time.
 | `config.json`: `channels` | `channels.<id>`, with the people who were let in and their names. `dm_policy: open` becomes "ask me", and so does an empty list of people, which let everybody in. A group with a conversation goes on: when the bot is mentioned on Telegram, for every message on Slack, there only for the people of the list if it had some. The user is told |
 | `config.json`: `tools.disabled` | `approvals.tools` with `deny`. When several old tools are one now, turning off any of them turns off the new one |
 | `config.json`: `live_voice_name` | `voice_call.voice`, when another voice than the usual one was chosen for calls |
-| `config.json`: `gateway` | `gateway.*` with the same port. It is open to the network (`lan`) if it was, which needed a token, and the user is told. `webhook_enabled: false` turns the API server off. `auto_start` also decides `energy.mode`: `always`, or `open` if it was off. The old token goes to the keychain as `gateway_version1_token`, for the gateway to make an access key named "Version 1" of it. One with fewer than 16 characters is not taken, and the user is told |
+| `config.json`: `gateway` | `gateway.*` with the same port. It is open to the network (`lan`) if it was, which needed a token, and the user is told. `webhook_enabled: false` turns the API server off. `auto_start` also decides `energy.mode`: `always`, or `open` if it was off; the page "Your phone is now a server" has the switch for it. The old token goes to the keychain as `gateway_version1_token`, for the gateway to make an access key named "Version 1" of it. One with fewer than 16 characters is not taken, and the user is told |
 | The token of ClawHub in the keychain | `skills_hub_token` there |
 | `config.json`: `heartbeat` | A routine that reads `HEARTBEAT.md`, at the same interval, from 5 minutes to a day. It goes on if the heartbeat was on, and is paused if it was off. Nothing if `HEARTBEAT.md` says no more than the template. The user is told |
 | `config.json`: `mcp_servers` | `mcp_servers.<name>` for HTTP servers. Servers started as a program are listed as not supported. Headers of its own go to the keychain with the token (`mcp_headers_<name>`) and are sent as before. A server that needs a key and has neither HTTPS nor an address in the home network is turned off |
@@ -110,6 +110,7 @@ copied. No more than one line of a transcript is in memory at a time.
 | Images and documents inside messages | `media/` |
 | The home directory in Linux | The home of `default` there, when Linux is installed again. All agents had one in version 1 |
 | `SOUL.md`, `IDENTITY.md` | `SOUL.md`; name and emoji go to `agent.json` |
+| `BOOTSTRAP.md` | Not copied. If it says something, the first conversation was not finished, and the agent [goes on with it](runtime.md#the-first-conversation) in the next empty chat. Version 1 had told it to empty the file at the end |
 | `USER.md`, `memory/MEMORY.md` | `memories/USER.md`, `memories/MEMORY.md`, split into entries |
 | Entries beyond the size limit | `memories/daily/imported-<date>.md`, and the user is told how many |
 | `memory/YYYY-MM-DD.md` | `memories/daily/` |
@@ -130,8 +131,7 @@ stays as it is; version 1 never sent one.
 
 What a user made or set up and will miss is told after the update, by name where there is one
 (`leftover_import.dart`): rules, watchers and places without a successor, the action center, plugins,
-browser sign-ins, old Signal chats and the search service. Whoever had a messenger on an iPhone or iPad reads there that it is answered only while the app
-is open. The rest is only listed here. What only the edition lacks, Linux and the control of other apps in the
+browser sign-ins, old Signal chats and the search service. The rest is only listed here. What only the edition lacks, Linux and the control of other apps in the
 one from Google Play and on iOS, the app says there itself.
 
 - OAuth connections and e-mail accounts of version 1: they could not be created in
@@ -151,8 +151,7 @@ one from Google Play and on iOS, the app says there itself.
 - The model that was chosen for voice calls. The best one the account has is taken now.
 - The command `/unsafe`. `/sh`, `/doctor`, `/export` and `/agent` are for the owner now, and `/btw`
   and `/rewind` work as before.
-- Small things agents could do: react to messages in a messenger as they like (version 2 only
-  marks the ones it takes on) or change sent ones, start other
+- Small things agents could do: start other
   apps of Android with any action and extras, open several tabs in the browser, and pretend
   to be another browser. In a page they could also run scripts, read cookies, hover, go forward, ask for
   the desktop version and wait for a text.

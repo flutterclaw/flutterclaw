@@ -25,6 +25,12 @@ abstract interface class HasVariableRisk {
   ToolRisk get lowestRisk;
 }
 
+/// A tool with calls that do less in the conversation they come from, such as one
+/// that touches only the chat it answers in anyway.
+abstract interface class HasRiskByPlace {
+  ToolRisk riskHere(JsonMap arguments, ToolContext context);
+}
+
 /// A tool whose descriptor describes its worst call.
 abstract interface class HasVariableNeeds {
   bool needsForegroundFor(JsonMap arguments);
@@ -142,6 +148,11 @@ extension ToolFacts on Tool {
     OwnerOnly() => true,
     final MayBeOwnerOnly tool => tool.isOwnerOnly,
     _ => false,
+  };
+
+  ToolRisk riskIn(JsonMap arguments, ToolContext context) => switch (this) {
+    final HasRiskByPlace tool => tool.riskHere(arguments, context),
+    _ => riskOf(arguments),
   };
 
   String? get namingAction => switch (this) {

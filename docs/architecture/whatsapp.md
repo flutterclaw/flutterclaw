@@ -88,6 +88,12 @@ With a number of the agent, a message it takes on gets a reaction with eyes. The
 the message was read, so it is left out where `read_receipts` is off. In the chat with oneself
 there is neither.
 
+An agent can put a reaction of its own on a message, and correct and delete what it sent. These
+are messages of the protocol that name another one, written by `edit`, `revoke` and `react` of
+`WhatsAppClient`. The apps ignore a correction after 15 minutes and a deletion after two days
+without a word, so the adapter refuses them then, and so it does with a reaction that is not one emoji. With the number of the owner all of this goes
+only to the chat with oneself, like everything else.
+
 The inbox and the messages that were sent are encrypted on the disk like the keys. What a reply
 quotes is only kept in memory, for the last 400 messages.
 

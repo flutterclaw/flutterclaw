@@ -2,7 +2,6 @@ import '../../app/services/server_watch.dart';
 import '../../local/this_phone.dart' show PhoneSettings;
 
 /// When the agents of this phone answer, as the page of the server asks for it.
-/// Only Android lets the user choose.
 enum PowerMode {
   off('open'),
   always('always'),
@@ -31,7 +30,7 @@ enum PowerMode {
     whileCharging => condition.isCharging,
   };
 
-  /// Starts the server that somebody or Android has stopped.
+  /// Starts the server that somebody or the system has stopped.
   static Future<void> start(PhoneSettings settings, ServerWatch server) async {
     final mode = PowerMode.of(settings);
     // Without a choice, a phone that is not set up yet would not be one.

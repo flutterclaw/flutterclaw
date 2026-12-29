@@ -1,5 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 
+import 'package:fc_runtime/fc_runtime.dart' show MessageAct;
+
 import '../adapter/channel_adapter.dart';
 import '../adapter/service_client.dart';
 import 'slack_adapter.dart';
@@ -28,6 +30,7 @@ final class SlackChannel implements ChannelKind {
     // chat.update allows about fifty calls a minute.
     previewInterval: Duration(milliseconds: 1500),
     hasButtons: true,
+    changes: {...MessageAct.values},
   );
 
   @override

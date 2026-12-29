@@ -206,6 +206,7 @@ Everything here is under **Policy and programs → App content**, except the lis
 |---|---|
 | Foreground service of the type `connectedDevice` | A declaration with a video: the user sets up an agent with an account, or chooses **All the time** under **Settings → Advanced → When agents can be reached**, and the app keeps the connections to the computers and messengers of the user. Without it, messages to the agent stay unanswered ([help](https://support.google.com/googleplay/android-developer/answer/13392821)) |
 | Foreground service of the type `microphone` | The same, with a video of a live call (an account of Google Gemini) that goes on while the screen is off |
+| Foreground service of the type `mediaPlayback` | The same, with a video of an agent that plays a podcast: the sound goes on after leaving the app, with its controls on the lock screen. It runs only while something plays, and up to ten minutes into a pause |
 | Health Connect: steps, distance, exercise, heart rate, sleep, energy, oxygen, weight | The declaration for health apps, with a reason for each type, and the same reasons in the privacy policy |
 | Location while the app is used | The data safety form. No declaration: that is only for location in the background |
 | Microphone, camera, calendar, contacts, activity | The data safety form. What the agent reads goes to the provider of the model that the user chose, so it is **collected** and **shared** |
@@ -224,8 +225,10 @@ service, no access to notifications, no direct question about battery optimizati
 - Every permission in `ios/Runner/Info.plist` has a text that says why. Keep them true.
 - On the iPhone the app reads Health data and writes entries the user asks for. Say so in the privacy answers, and never use
   that data for advertising. On Android it only reads: the manifest asks Health Connect for no permission to write.
-- Background modes: `audio` for voice conversations, of which a live call goes on while the iPhone is locked, `fetch` and `processing` for routines. Explain them in the
-  review notes.
+- Background modes: `audio` for voice conversations, of which a live call goes on while the iPhone is locked, for what an agent plays, and for the
+  silent sound with which the agents go on answering ([energy.md](architecture/energy.md#an-iphone-behind-other-apps)), `fetch` and `processing` for
+  routines. Explain them in the review notes. If Apple ever asks about the silent sound, guideline 2.5.4 is the one to look at, and the
+  default to change is that of `energy.mode`, in `availabilityOf` (`lib/boot/life/reachability.dart`).
 - Location "always" is for routines that wait for a place. The notes for the reviewers say how to see it.
 - The app asks for the local network, to reach your computers and to be reached by them. Explain how a reviewer
   can try it, with an account of a model provider in the review notes.

@@ -26,6 +26,11 @@ final class _Machine implements RecordingMachine {
   Completer<void>? seeking;
 
   @override
+  bool get isWaiting => false;
+  @override
+  Stream<void> get changes => const Stream.empty();
+
+  @override
   Duration place = Duration.zero;
   @override
   Duration? length = const Duration(seconds: 14);

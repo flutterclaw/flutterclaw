@@ -15,6 +15,7 @@ import android.net.wifi.WifiManager
 import android.os.BatteryManager
 import android.os.PowerManager
 import android.os.SystemClock
+import android.provider.Settings.Global
 import java.time.Duration
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -182,6 +183,25 @@ class UpkeepTest : PhoneTest() {
         newProcess()
         SystemReceiver().onReceive(application, Intent(Intent.ACTION_BOOT_COMPLETED))
         assertNotNull(next)
+        startAsked()
+        assertEquals(NativeServiceStartReason.BOOT, native.serviceLog.run?.reason)
+    }
+
+    @Test
+    fun `the message of a boot without a boot is not taken for one`() {
+        fun boots(count: Int) =
+            Global.putInt(application.contentResolver, Global.BOOT_COUNT, count)
+        native.triggers.current = always
+        boots(7)
+        begin()
+        newProcess()
+        // Android 15 sends it when an app that was stopped in the settings is opened.
+        SystemReceiver().onReceive(application, Intent(Intent.ACTION_BOOT_COMPLETED))
+        startAsked()
+        assertEquals(NativeServiceStartReason.APP, native.serviceLog.run?.reason)
+        newProcess()
+        boots(8)
+        SystemReceiver().onReceive(application, Intent(Intent.ACTION_BOOT_COMPLETED))
         startAsked()
         assertEquals(NativeServiceStartReason.BOOT, native.serviceLog.run?.reason)
     }

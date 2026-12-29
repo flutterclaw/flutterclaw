@@ -27,6 +27,10 @@ last, and both phones do them at the same time.
    time, and pictures are upright. Dictate while an agent wants to film with sound: the film is refused, the dictation goes on.
 7. Play music in another app, then talk with an agent and have a long answer read, also with Bluetooth headphones. There is no gap
    between sentences, the orb moves with the words, Stop is silent at once, and the music comes back at the end and after a call.
+   Then let an agent play a podcast from the web and lock the phone, on Android once with *While the app is open* and once with *All the
+   time*. Title, place and controls are there, also on headphones and a watch; it still plays after 20 minutes. Pause for five
+   minutes and go on from the lock screen, take a call, have an answer read. After *Stop* nothing is left, and the keys of the headphones
+   belong to the other player again. Without *Show what agents say* the lock screen says only FlutterClaw.
 8. Settings, *Voice*: play the sample at 1x and 2x with a stopwatch, also with a voice of high quality. 2x takes about half as
    long. *Language you speak* opens within some seconds and has only languages in which dictating works.
 9. Send a voice note from Telegram. The agent answers what was said. Settings, *Models and accounts*, *Voice notes*: choose *Only
@@ -188,8 +192,8 @@ Repeat 28 and 29 with the oldest iPhone there is.
 56. Search the web with Brave and with Tavily. Have pictures made by OpenAI, Gemini, OpenRouter and xAI, by xAI also from two
     pictures of yours. Have a voice note written down by each account that can.
 57. Connect Hermes Desktop and a client of OpenClaw to the phone, chat, answer a question for a permission and stop an answer. Then
-    lock the phone in the middle of an answer. On Android with *All the time* the computer goes on. When the iPhone stops the app,
-    the computer says that the connection is gone, and has everything once the app is open again. Repeat it with mobile data over
+    lock the phone in the middle of an answer. With *Answer all the time* the computer goes on. Turn that off on the
+    iPhone: when iOS stops the app, the computer says that the connection is gone, and has everything once the app is open again. Repeat it with mobile data over
     a VPN.
 58. Do the first part of 57 with the official phone apps of Hermes and OpenClaw on another phone. Nobody has tried them yet.
 
@@ -221,6 +225,27 @@ These need a phone that moves, and nobody has tried them yet.
     minute. Otherwise they come within a quarter of an hour, or an hour in deep sleep, and no message is lost.
 64. Repeat the night on battery with *How well agents can be reached* at *Save battery* and at *Always at once*, and write down what
     the battery lost each time.
+
+## An iPhone behind other apps
+
+Nobody has tried these on an iPhone yet. Set up an account and Telegram or WhatsApp, and touch nothing on the page *Server*.
+
+- Go to the home screen: the lock screen shows that the agents answer, what is connected and what was last. Lock the iPhone, wait
+  ten minutes and write from another phone: the answer comes within some seconds. The same after a night, on battery and on a
+  charger. Write down what the battery lost.
+- Play music in another app before and after leaving FlutterClaw. It goes on, just as loud, and its controls stay.
+- Take a telephone call of some seconds and one of five minutes, and ask Siri something. Each time messages are answered again
+  within a minute after the end, without opening the app.
+- Connect and take away headphones and a loudspeaker over Bluetooth while the iPhone is locked. Messages are answered after that.
+- Hold a live call with an agent, let one play music, and have an answer read aloud, each with the iPhone locked. The sound is
+  as it should be, and messages are answered afterwards.
+- Turn on Low Power Mode: messages are still answered.
+- Press *Stop* on the lock screen: it goes away and nothing is answered until the app is opened.
+- Swipe the app away: the Live Activity is gone within some seconds. Restart the iPhone: nothing is answered. Open the app once and
+  leave it: messages are answered again.
+- Open an app that needs much memory, such as a game, and write down whether iOS ends FlutterClaw.
+- *Only while charging*: with the cable in, open the app once and leave it. It answers until the cable is pulled out.
+- Connect a computer in the same Wi-Fi, lock the iPhone and chat from the computer.
 
 ## Server mode
 

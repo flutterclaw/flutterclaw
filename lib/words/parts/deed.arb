@@ -331,6 +331,16 @@
       }
     }
   },
+  "deedChangeMessageNow": "Changing something in a messenger",
+  "deedChangeMessageDone": "Changed something in a messenger",
+  "deedChangeMessageAsk": "{agent} wants to change something in a messenger",
+  "@deedChangeMessageAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
   "deedPrepareMessageNow": "Preparing a message",
   "deedPrepareMessageDone": "Prepared a message",
   "deedPrepareMessageAsk": "{agent} wants to prepare a message",

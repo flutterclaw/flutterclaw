@@ -89,6 +89,23 @@ final class LinkedConversation implements WaConversation {
     () => _talkToSend.react(_addressOf(message.chat), message, emoji, cancel),
   );
 
+  @override
+  Future<void> edit(
+    WaChatId chat,
+    String id,
+    String text, {
+    required CancelToken cancel,
+  }) =>
+      _explained(() => _talkToSend.change(_addressOf(chat), id, text, cancel));
+
+  @override
+  Future<void> revoke(
+    WaChatId chat,
+    String id, {
+    required CancelToken cancel,
+  }) =>
+      _explained(() => _talkToSend.change(_addressOf(chat), id, null, cancel));
+
   Talk get _talkToSend => _open ?? (throw const WaNotSent(WaRefusal.offline));
 
   Talk get _now => _open ?? (throw const WaClosed(WaEnd.lost));
