@@ -8,6 +8,7 @@
     <string name="fc_topic_routines">루틴</string>
     <string name="fc_topic_status">에이전트의 현재 작업</string>
     <string name="fc_topic_problems">문제</string>
+    <string name="fc_topic_reminders">알림 예약</string>
     <string name="fc_you">나</string>
     <string name="fc_talk">대화하기</string>
     <string name="fc_ask">질문하기</string>

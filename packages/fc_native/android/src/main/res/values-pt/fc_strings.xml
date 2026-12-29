@@ -8,6 +8,7 @@
     <string name="fc_topic_routines">Rotinas</string>
     <string name="fc_topic_status">O que os agentes fazem agora</string>
     <string name="fc_topic_problems">Problemas</string>
+    <string name="fc_topic_reminders">Lembretes</string>
     <string name="fc_you">Você</string>
     <string name="fc_talk">Falar</string>
     <string name="fc_ask">Perguntar</string>

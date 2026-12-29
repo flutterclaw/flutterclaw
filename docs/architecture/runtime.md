@@ -586,10 +586,11 @@ about such a job is special: runs, limits, permissions, delivery and `[SILENT]` 
 
 | Trigger | How it is noticed |
 |---|---|
-| `PageChanged`, `FileChanged` | A look of our own code at the pace of the job, one hour if nothing else is said and never below 15 minutes. A page is asked with `ETag` and `Last-Modified`; its text is compared, not its code. The first look only remembers |
+| `PageChanged`, `FileChanged` | A look of our own code at the pace of the job, one hour if nothing else is said and never below 5 minutes, or 15 while the phone [saves energy](energy.md#what-it-costs-to-wait-for-something). A page is asked with `ETag` and `Last-Modified`; its text is compared, not its code. The first look only remembers |
 | `MessageCame` | A messenger reports a message after it is stored and its sender was let in |
 | `WebhookCame` | `POST /v1/hooks/{id}` of the API server, with the key of this job |
-| `PlaceCrossed` | The system, through `HostServices.places` |
+| `PlaceCrossed` | The system, through `HostServices.places`: arriving, leaving or both, 50 m around the place at least |
+| `RoutineEnded` | Another routine of the same agent has a result. It is told in the transaction that ends its run |
 | `ChargerConnected` | `DeviceStatus` turns from not charging to charging |
 
 - **On disk first.** What happened is a row with a key of its own, so the same thing told twice counts once. Then the
@@ -601,14 +602,36 @@ about such a job is special: runs, limits, permissions, delivery and `[SILENT]` 
 - **What it means is data.** The prompt of the run says in our words what happened. What was found, sent or written is
   put into the fence for [text from outside](security.md#untrusted-text).
 - **Routines cannot start each other for ever.** An event has the depth of the run that caused it, plus one. A file that a
-  job changed itself does not wake it, and after five in a row the next one is left out and says so. 50 runs a day
+  job changed itself does not wake it, and after five in a row the next one is left out and says so. Routines that wait for
+  one another are checked when they are saved: a circle is refused, and so is a chain of more than five. 50 runs a day
   (`cron.event_runs_per_day`) are the end for each job; what happens then waits, at most 100 things.
+- **One after the other.** What a routine gets from the one before is its result, as data. One that had nothing to say
+  (`[SILENT]`) has a result too, and the next one is told so. A run that failed starts nothing. When the one before is
+  deleted or paused, the page of the next says so.
+- **Pages at home.** An address in the home network is opened only for a routine whose owner agreed to exactly that address
+  (`isHome`), see [security.md](security.md#addresses-the-agent-puts-together).
 - **At the border of a place** a phone seems to come and go, and on a wireless charger it can lose the current again and
   again. What repeats within ten minutes counts once.
 - **No more is kept than is read.** What waits for one run has 24,000 characters together, whatever was sent. The rest is
   cut off, and the agent is told so.
 
-The tool `cronjob_manage` has one parameter for all of them, `when`, next to `schedule`.
+The tool `cronjob_manage` has one parameter for all of them, `when`, next to `schedule`. Its action `look` looks at once at
+the page or the file of a job and says whether something is new, without running the job.
+
+### Reminders
+
+"Remind me at 9 to call Ana" is no routine. The tool `notify` with a time (`at`, or `time` and `weekdays`) hands a finished
+notification to the phone, which keeps it and shows it by itself: no model, no network, no running app. `list` and `cancel`
+are actions of the same tool. The phone is the only place where reminders are, so nothing has to be kept in step:
+
+| | Kept by | Comes |
+|---|---|---|
+| Android | `Reminders` in fc_native, with one exact alarm for the next one. It is set again after a restart, an update and a change of the clock or the time zone. What came due while the phone was off is shown right after | To the minute. Where the user took the permission for exact alarms back (Android 12), as late as a [routine](energy.md#how-late-a-routine-may-be) |
+| iOS | `UNCalendarNotificationTrigger` | To the minute. iOS keeps 64 for an app |
+
+One that comes once is a moment, wherever the phone is then. One that repeats is a time on the clock of the phone. The app
+allows 50. The page of the routines lists them, also those that were set from a messenger, and a tap opens the chat they
+came from.
 
 ### Zones and exact times
 
@@ -619,7 +642,7 @@ newer of the two is used, so an old phone does not fall behind and a new rule do
 have to wait for a release. The package is updated before each release, see
 [release.md](../release.md).
 
-Neither system lets an app run at an exact minute whenever it likes. The app says
+Neither system lets an agent work at an exact minute whenever it likes; only a [reminder](#reminders) comes to the minute. The app says
 so where a time is chosen: on Android up to ten minutes late, and up to an hour while
 nobody uses the phone; on iOS on time while the app is open or held in the background, else hours late or not at all, with the
 advice to give what must be on time to an agent on a machine that is always on.

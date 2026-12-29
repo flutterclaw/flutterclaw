@@ -148,6 +148,9 @@ enum RoutineIssue {
 
   /// There are more routines than allowed.
   tooMany,
+
+  /// It watches a page in the network of the user, who has not agreed to it.
+  homePage,
 }
 
 @immutable

@@ -21,6 +21,9 @@ Future<void> fill(Harness h) async {
   h.phone.apps.pages!.declared['com.example.maps'] = const [];
   h.phone.shortcuts.made['Lights'] = (input) => 'on';
   await h.phone.clock.set(at: h.at(2, 1, 7));
+  h.phone.plannedNotices.kept.add(
+    PlannedNotice(id: 'n1', title: 'Tea', body: '', next: h.at(1, 5, 16)),
+  );
   h.write('a.txt', 'content');
   h.phone.calls.clear();
 }
@@ -103,6 +106,14 @@ List<Sample> samples() {
     android('alarm', {'action': 'timer', 'duration_seconds': 60}),
     ios('alarm', {'action': 'list'}),
     ios('alarm', {'action': 'cancel', 'id': 'alarm-4'}),
+    android('notify', {'title': 'Done'}),
+    android('notify', {
+      'action': 'show',
+      'title': 'Tea',
+      'at': '2027-01-05T09:00',
+    }),
+    android('notify', {'action': 'list'}),
+    ios('notify', {'action': 'cancel', 'id': 'n1', 'title': 'Tea'}),
     android('notifications', {'action': 'list'}),
     android('notifications', {'action': 'open', 'key': 'notice-2'}),
     android('notifications', {

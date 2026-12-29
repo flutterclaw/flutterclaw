@@ -26,7 +26,11 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **Routines** with a history of their runs, a pause after repeated failures, and delivery to a chat or a messenger.
 - **WhatsApp** as a linked device: with your own number the agent answers you in your chat with yourself, and the people and groups
   you add. Nobody else notices anything. It writes to anybody for you after you have seen the message. With a number of its own you decide who gets an answer.
-- **Routines that wait for something:** a page or a file that changes, a message, a place, the charger, or a program that calls.
+- **Reminders to the minute.** "Remind me at 9 to call Ana", in the app or in a messenger: the phone does it by itself, without a
+  model, without a network and while the app is closed, once or on days of the week. They are listed next to the routines,
+  and those of version 1 are taken over.
+- **Routines that wait for something:** a page or a file that changes, also in your own network, a message, a place, the
+  charger, another routine, or a program that calls.
   The model is asked only when it happened. Rules, watchers, places and the heartbeat of version 1 become routines, and
   `POST /v1/tasks` takes tasks as before, at the same port and with the same key.
 - **Rules for messengers.** The same for WhatsApp, Telegram, Signal, Discord and Slack: somebody new has to be let in by you,

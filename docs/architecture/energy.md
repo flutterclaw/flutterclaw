@@ -171,10 +171,11 @@ nothing of each other: the phone sleeps when both are gone, and letting go of on
 
 ## How late a routine may be
 
-The app does not ask for the permission to wake a phone to the second
-(`SCHEDULE_EXACT_ALARM`). It is meant for clocks and calendars, and every such alarm
-costs the phone a start of its own. Something that must ring on time belongs in the
-clock app; the tool `alarm` puts it there.
+Routines do not use exact alarms: every one costs the phone a start of its own, and a model
+needs its time anyway. What must come to the minute is a [reminder](runtime.md#reminders). It has
+an exact alarm, which shows a finished notification without starting the agent, so it costs next
+to nothing. Something that must ring on a silent phone belongs in the clock app; the tool `alarm`
+puts it there.
 
 | | A routine starts |
 |---|---|
@@ -215,8 +216,9 @@ without looking again and again.
 
 | A routine waits for | Costs | Noticed |
 |---|---|---|
-| A web page | One small request at each look, every 15 minutes at the most. It shares the alarm of the routines | As late as a [routine](#how-late-a-routine-may-be) |
+| A web page | One small request at each look, every 5 minutes at the most, and every 15 while the phone saves. It shares the alarm of the routines | As late as a [routine](#how-late-a-routine-may-be) |
 | A file | Reading it, at the same pace | The same |
+| Another routine | Nothing | When its result is there |
 | A message | Nothing more than the messenger | While the messenger is connected |
 | A webhook | Nothing more than being reachable | While the phone can be reached: *All the time*, or while the app is open |
 | A place, Android | Proximity alerts of the system. It limits how often apps in the background learn where they are, so the price is small | Some minutes late. A place that was left while the phone was off is noticed at the next crossing |

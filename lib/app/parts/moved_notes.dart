@@ -155,6 +155,7 @@ MovedNote? _noteOf(
       switch (values['reason']) {
         'noTask' => words.welcomeNoteRoutinesNoTask,
         'neverRan' => words.welcomeNoteRoutinesNeverRan,
+        'homePage' => words.welcomeNoteRoutinesHomePage,
         _ => words.welcomeNoteRoutinesAbout(text('reason')),
       },
     ),

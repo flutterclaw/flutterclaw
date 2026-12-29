@@ -8641,6 +8641,29 @@ class WordsZh extends Words {
   String get routinesRunning => '正在运行';
 
   @override
+  String get routinesReminders => 'Reminders';
+
+  @override
+  String get routinesRemindersWhy =>
+      'The phone shows these by itself, without an agent or a network. To get one, ask an agent, such as “Remind me at 9 to call Ana”.';
+
+  @override
+  String get routinesRemindersLate => 'They may come late';
+
+  @override
+  String get routinesRemindersLateText =>
+      'Allow “Alarms & reminders” for FlutterClaw, and they come to the minute';
+
+  @override
+  String routinesReminderDelete(String title) {
+    return 'Delete “$title”?';
+  }
+
+  @override
+  String get routinesReminderDeleteText =>
+      'This reminder will not come any more.';
+
+  @override
   String routinesFacts(String first, String second) {
     return '$first · $second';
   }
@@ -9593,6 +9616,12 @@ class WordsZh extends Words {
   String get routinesKindLeave => '你离开某地';
 
   @override
+  String get routinesKindBoth => 'You arrive or leave';
+
+  @override
+  String get routinesKindAfter => 'Another routine is done';
+
+  @override
   String get routinesKindWebhook => '程序发来调用';
 
   @override
@@ -9600,6 +9629,30 @@ class WordsZh extends Words {
 
   @override
   String get routinesPageMissing => '请输入网页地址，例如 example.com/news。';
+
+  @override
+  String get routinesHomeSwitch => 'May open this address';
+
+  @override
+  String get routinesHomeWhy =>
+      'It is in your own network. This routine then opens it again and again, and no other address there.';
+
+  @override
+  String get routinesHomeMissing =>
+      'This address is in your own network. Turn this on, or type another address.';
+
+  @override
+  String get routinesAfterWhich => 'Runs after';
+
+  @override
+  String get routinesAfterChoose => 'Choose one';
+
+  @override
+  String get routinesAfterMissing =>
+      'Choose the routine that runs before this one.';
+
+  @override
+  String get routinesAfterNone => 'This agent has no other routine yet.';
 
   @override
   String get routinesFile => '文件';
@@ -9675,6 +9728,14 @@ class WordsZh extends Words {
       '地点由手机自己感知，因此耗电很少，但可能需要几分钟。只有当 FlutterClaw 可以始终使用精确位置时才有效。保存时手机会询问你。';
 
   @override
+  String get routinesCostSmallPlace =>
+      'Within 50 m, the phone often notices it late.';
+
+  @override
+  String get routinesCostAfter =>
+      'It runs when the other one ends well, and gets its answer. Up to 5 routines can follow one another.';
+
+  @override
   String get routinesCostCharger => '这不耗电。应用关闭时，要等 FlutterClaw 再次运行时才会察觉。';
 
   @override
@@ -9724,6 +9785,23 @@ class WordsZh extends Words {
 
   @override
   String get routinesOnLeaveSomewhere => '当你离开某地时';
+
+  @override
+  String routinesOnBoth(String place) {
+    return 'When you arrive or leave: $place';
+  }
+
+  @override
+  String get routinesOnBothSomewhere =>
+      'When you arrive at a place or leave it';
+
+  @override
+  String routinesOnAfter(String routine) {
+    return 'After “$routine”';
+  }
+
+  @override
+  String get routinesOnAfterAnother => 'After another routine';
 
   @override
   String get routinesOnCharger => '当手机开始充电时';
@@ -10954,6 +11032,12 @@ class WordsZh extends Words {
 
   @override
   String get settingsNotifyRoutinesText => '定时任务的结果';
+
+  @override
+  String get settingsNotifyReminders => 'Reminders';
+
+  @override
+  String get settingsNotifyRemindersText => 'What you wanted to be reminded of';
 
   @override
   String get settingsNotifyProblems => '问题';
@@ -12685,6 +12769,10 @@ class WordsZh extends Words {
 
   @override
   String get welcomeNoteRoutinesNeverRan => '它们等待的事情，旧版本从来没有察觉到。';
+
+  @override
+  String get welcomeNoteRoutinesHomePage =>
+      'They look at a device in your own network. Turn them on if they may open its address.';
 
   @override
   String get welcomeNoteHeartbeat => '“心跳”现在是一个定时任务';

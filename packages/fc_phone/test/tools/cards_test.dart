@@ -37,6 +37,7 @@ void main() {
               'apps.targetOf',
               'clock.alarms',
               'notifications.list',
+              'plannedNotices.all',
             }),
             isEmpty,
           );

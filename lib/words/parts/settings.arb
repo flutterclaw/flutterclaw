@@ -139,6 +139,11 @@
     "description": "Kind of notification"
   },
   "settingsNotifyRoutinesText": "The result of a routine",
+  "settingsNotifyReminders": "Reminders",
+  "@settingsNotifyReminders": {
+    "description": "Kind of notification, only in the settings of Android"
+  },
+  "settingsNotifyRemindersText": "What you wanted to be reminded of",
   "settingsNotifyProblems": "Problems",
   "@settingsNotifyProblems": {
     "description": "Kind of notification"

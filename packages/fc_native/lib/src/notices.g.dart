@@ -320,6 +320,9 @@ enum NoticeTopic {
 
   /// Something failed or ended, such as a routine or a sign-in.
   problems,
+
+  /// What the user wanted to be reminded of.
+  reminders,
 }
 
 enum NoticePermission { granted, denied, notDetermined }
@@ -640,6 +643,175 @@ class NoticeSpec {
   @override
   String toString() {
     return 'NoticeSpec(id: $id, topic: $topic, threadId: $threadId, agent: $agent, title: $title, body: $body, hiddenText: $hiddenText, buttons: $buttons, payload: $payload, isSilent: $isSilent, atMillis: $atMillis, expiresInSeconds: $expiresInSeconds)';
+  }
+}
+
+/// A notice that the phone keeps and shows at its time, without Dart and without a
+/// network, also after a restart. A later one with the same id replaces it.
+class ReminderSpec {
+  ReminderSpec({
+    required this.notice,
+    required this.atMillis,
+    this.hour,
+    this.minute,
+    required this.weekdays,
+    required this.details,
+  });
+
+  /// Only its texts, its payload and whether it is silent count.
+  NoticeSpec notice;
+
+  /// The moment of one that comes once. The phone works out those of the others.
+  int atMillis;
+
+  /// The time on the clock of the phone, wherever it is then. Null for one that comes
+  /// once.
+  int? hour;
+
+  int? minute;
+
+  /// Monday is 1. Every day has all seven. Empty for one that comes once.
+  List<int> weekdays;
+
+  /// Comes back with [KeptReminder.details]. The phone does not look at it.
+  String details;
+
+  List<Object?> _toList() {
+    return <Object?>[notice, atMillis, hour, minute, weekdays, details];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static ReminderSpec decode(Object result) {
+    result as List<Object?>;
+    return ReminderSpec(
+      notice: result[0]! as NoticeSpec,
+      atMillis: result[1]! as int,
+      hour: result[2] as int?,
+      minute: result[3] as int?,
+      weekdays: (result[4]! as List<Object?>).cast<int>(),
+      details: result[5]! as String,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! ReminderSpec || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(notice, other.notice) &&
+        _deepEquals(atMillis, other.atMillis) &&
+        _deepEquals(hour, other.hour) &&
+        _deepEquals(minute, other.minute) &&
+        _deepEquals(weekdays, other.weekdays) &&
+        _deepEquals(details, other.details);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'ReminderSpec(notice: $notice, atMillis: $atMillis, hour: $hour, minute: $minute, weekdays: $weekdays, details: $details)';
+  }
+}
+
+/// A reminder that is still to come.
+class KeptReminder {
+  KeptReminder({
+    required this.id,
+    required this.title,
+    required this.body,
+    required this.atMillis,
+    this.hour,
+    this.minute,
+    required this.weekdays,
+    required this.details,
+  });
+
+  String id;
+
+  /// As the notice shows them.
+  String title;
+
+  String body;
+
+  /// When it comes the next time.
+  int atMillis;
+
+  int? hour;
+
+  int? minute;
+
+  List<int> weekdays;
+
+  /// Empty for one that version 1 of the app left.
+  String details;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      id,
+      title,
+      body,
+      atMillis,
+      hour,
+      minute,
+      weekdays,
+      details,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static KeptReminder decode(Object result) {
+    result as List<Object?>;
+    return KeptReminder(
+      id: result[0]! as String,
+      title: result[1]! as String,
+      body: result[2]! as String,
+      atMillis: result[3]! as int,
+      hour: result[4] as int?,
+      minute: result[5] as int?,
+      weekdays: (result[6]! as List<Object?>).cast<int>(),
+      details: result[7]! as String,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! KeptReminder || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(id, other.id) &&
+        _deepEquals(title, other.title) &&
+        _deepEquals(body, other.body) &&
+        _deepEquals(atMillis, other.atMillis) &&
+        _deepEquals(hour, other.hour) &&
+        _deepEquals(minute, other.minute) &&
+        _deepEquals(weekdays, other.weekdays) &&
+        _deepEquals(details, other.details);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'KeptReminder(id: $id, title: $title, body: $body, atMillis: $atMillis, hour: $hour, minute: $minute, weekdays: $weekdays, details: $details)';
   }
 }
 
@@ -990,20 +1162,26 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is NoticeSpec) {
       buffer.putUint8(135);
       writeValue(buffer, value.encode());
-    } else if (value is NoticeTint) {
+    } else if (value is ReminderSpec) {
       buffer.putUint8(136);
       writeValue(buffer, value.encode());
-    } else if (value is RunSpec) {
+    } else if (value is KeptReminder) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
-    } else if (value is NoticeOpened) {
+    } else if (value is NoticeTint) {
       buffer.putUint8(138);
       writeValue(buffer, value.encode());
-    } else if (value is NoticePressed) {
+    } else if (value is RunSpec) {
       buffer.putUint8(139);
       writeValue(buffer, value.encode());
-    } else if (value is RunHidden) {
+    } else if (value is NoticeOpened) {
       buffer.putUint8(140);
+      writeValue(buffer, value.encode());
+    } else if (value is NoticePressed) {
+      buffer.putUint8(141);
+      writeValue(buffer, value.encode());
+    } else if (value is RunHidden) {
+      buffer.putUint8(142);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -1031,14 +1209,18 @@ class _PigeonCodec extends StandardMessageCodec {
       case 135:
         return NoticeSpec.decode(readValue(buffer)!);
       case 136:
-        return NoticeTint.decode(readValue(buffer)!);
+        return ReminderSpec.decode(readValue(buffer)!);
       case 137:
-        return RunSpec.decode(readValue(buffer)!);
+        return KeptReminder.decode(readValue(buffer)!);
       case 138:
-        return NoticeOpened.decode(readValue(buffer)!);
+        return NoticeTint.decode(readValue(buffer)!);
       case 139:
-        return NoticePressed.decode(readValue(buffer)!);
+        return RunSpec.decode(readValue(buffer)!);
       case 140:
+        return NoticeOpened.decode(readValue(buffer)!);
+      case 141:
+        return NoticePressed.decode(readValue(buffer)!);
+      case 142:
         return RunHidden.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -1248,6 +1430,82 @@ class NoticesHostApi {
       pigeonVar_channelName,
       isNullValid: true,
     );
+  }
+
+  Future<void> remind(ReminderSpec reminder) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.NoticesHostApi.remind$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[reminder],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// In no order.
+  Future<List<KeptReminder>> reminders() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.NoticesHostApi.reminders$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as List<Object?>).cast<KeptReminder>();
+  }
+
+  Future<void> forgetReminder(String id) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.NoticesHostApi.forgetReminder$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[id],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Whether reminders come to the minute. Otherwise the system may be late.
+  Future<bool> areRemindersExact() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.NoticesHostApi.areRemindersExact$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
   }
 
   /// Shows or updates a run. False when the system or the user does not allow

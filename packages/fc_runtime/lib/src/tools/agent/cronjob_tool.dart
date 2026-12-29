@@ -13,9 +13,15 @@ import '../tool_traits.dart';
 import 'cronjob_words.dart';
 import 'message_targets.dart';
 
-/// `cronjob_manage`: reminders and routines.
+/// `cronjob_manage`: routines.
 final class CronjobTool extends Tool
-    implements OwnerOnly, NamesTargets, WritesStandingText, OpensAddresses {
+    implements
+        OwnerOnly,
+        NamesTargets,
+        WritesStandingText,
+        OpensAddresses,
+        HasVariableTrust,
+        NeedsConsent {
   CronjobTool(this._kernel);
 
   /// Toolsets that let a routine do no more than any routine may. Naming
@@ -31,10 +37,12 @@ final class CronjobTool extends Tool
   final ToolDescriptor descriptor = ToolDescriptor(
     name: 'cronjob_manage',
     description:
-        'Schedule reminders, follow-ups and checks: once, a few times, again '
-        'and again, or when something happens. Prefer one run or a few, at hours when the user is '
-        'awake. A run has a conversation of its own that knows nothing of this '
-        'one, so write a complete prompt; it cannot ask questions, and its '
+        'Schedule tasks for later: once, a few times, again and again, or when '
+        'something happens. Each run asks a model and needs the network, so '
+        'plain reminders belong to notify, where it is offered. Prefer one run '
+        'or a few, at hours when the user is awake. A run has a conversation '
+        'of its own that knows nothing of this one, so write a complete '
+        'prompt; it cannot ask questions, and its '
         'final answer is what the user gets ([SILENT] sends nothing). The '
         "system may start a run late. Use 'list' to find a job_id, and change "
         'a job instead of making a similar one.',
@@ -54,10 +62,10 @@ final class CronjobTool extends Tool
 
   @override
   ToolRisk riskOf(JsonMap arguments) => switch (_actionOf(arguments)) {
-    'list' || 'runs' => ToolRisk.read,
+    'list' || 'runs' || 'look' => ToolRisk.read,
     'remove' => ToolRisk.control,
-    'create' || 'update' || 'run' =>
-      _permissions(arguments).isNotEmpty
+    'create' || 'update' || 'run' || 'resume' =>
+      _permissions(arguments).isNotEmpty || needsConsent(arguments)
           ? ToolRisk.control
           : _isElsewhere(arguments)
           ? ToolRisk.outbound
@@ -103,6 +111,29 @@ final class CronjobTool extends Tool
         final json? => CronTrigger.tryParse(json),
         null => null,
       };
+
+  /// An address in the network of the user that this call would let a routine
+  /// open from now on.
+  Uri? _homePageOf(JsonMap arguments) =>
+      switch (_actionOf(arguments) == 'resume'
+      ? switch (_jobOf(arguments)?.schedule) {
+          RunWhen(:final trigger) => trigger,
+          _ => null,
+        }
+      : _triggerIn(arguments)) {
+        PageChanged(isHome: true, :final url) => url,
+        _ => null,
+      };
+
+  /// Agents must not get into the network of the user by themselves. Somebody
+  /// agrees to each address, whatever is allowed otherwise.
+  @override
+  bool needsConsent(JsonMap arguments) => _homePageOf(arguments) != null;
+
+  /// What a page or a file says.
+  @override
+  bool returnsUntrustedText(JsonMap arguments, ToolResult result) =>
+      _actionOf(arguments) == 'look' && !result.isError;
 
   /// The page is asked for again and again, so its address goes out.
   @override
@@ -175,7 +206,18 @@ final class CronjobTool extends Tool
           say('When: {time}', {'time': oneLine(schedule, 200)}),
         if (_triggerIn(arguments) case final trigger?)
           say('When: {time}', {
-            'time': oneLine(describeTrigger(trigger, say), 500),
+            'time': oneLine(
+              describeTrigger(
+                trigger,
+                say,
+                nameOf: (id) => _kernel.cron.find(id)?.name,
+              ),
+              500,
+            ),
+          }),
+        if (_homePageOf(arguments) case final url?)
+          say('May open this address in your network again and again: {url}', {
+            'url': oneLine('$url', 500),
           }),
         ?switch (arguments.text('deliver')?.trim()) {
           'local' => say('The answers stay in the app'),
@@ -202,6 +244,9 @@ final class CronjobTool extends Tool
         'remove' => say('Deletes a routine.'),
         'create' || 'update' || 'run' when permissions.isNotEmpty => say(
           'Sets up a routine that may do more than usual while nobody watches.',
+        ),
+        'create' || 'update' || 'resume' when needsConsent(arguments) => say(
+          'Lets a routine look at a device in your own network.',
         ),
         'create' || 'update' => say('Sets up a routine.'),
         _ => say('Manages routines.'),
@@ -298,24 +343,14 @@ final class CronjobTool extends Tool
               ? context.say('Stopped: {name}', {'name': job.name})
               : null,
         );
-      case 'runs':
-        return ToolResult(
-          text: canonicalJson({
-            'runs': [
-              for (final run in _kernel.cron.runs(id, limit: 10))
-                withoutNulls({
-                  'status': run.status,
-                  'scheduled_for': run.scheduledFor.toIso8601String(),
-                  'ended_at': run.endedAt?.toIso8601String(),
-                  'summary': run.summary == null
-                      ? null
-                      : oneLine(run.summary!, 300),
-                  'error': run.error,
-                  'session_id': run.sessionId,
-                }),
-            ],
-          }),
+      case 'look':
+        return cronjobLook(
+          await _kernel.cron.triggers.lookNow(id),
+          job.name,
+          context,
         );
+      case 'runs':
+        return cronjobRuns(_kernel.cron.runs(id, limit: 10));
     }
     throw ToolFailure('The action "$action" is not known.');
   }

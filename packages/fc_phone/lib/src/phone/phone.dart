@@ -9,6 +9,7 @@ import 'personal.dart';
 import 'phone_error.dart';
 import 'pictures.dart';
 import 'place.dart';
+import 'planned_notices.dart';
 import 'screen_control.dart';
 import 'web_view.dart';
 
@@ -59,6 +60,7 @@ abstract interface class Phone {
   PhotoLibrary get photos;
   ClockApp get clock;
   PostedNotices get notifications;
+  PlannedNotices get plannedNotices;
   Messages get messages;
   Clipboard get clipboard;
   Player get player;

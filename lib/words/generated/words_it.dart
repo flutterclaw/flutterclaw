@@ -9024,6 +9024,29 @@ class WordsIt extends Words {
   String get routinesRunning => 'In esecuzione';
 
   @override
+  String get routinesReminders => 'Reminders';
+
+  @override
+  String get routinesRemindersWhy =>
+      'The phone shows these by itself, without an agent or a network. To get one, ask an agent, such as “Remind me at 9 to call Ana”.';
+
+  @override
+  String get routinesRemindersLate => 'They may come late';
+
+  @override
+  String get routinesRemindersLateText =>
+      'Allow “Alarms & reminders” for FlutterClaw, and they come to the minute';
+
+  @override
+  String routinesReminderDelete(String title) {
+    return 'Delete “$title”?';
+  }
+
+  @override
+  String get routinesReminderDeleteText =>
+      'This reminder will not come any more.';
+
+  @override
   String routinesFacts(String first, String second) {
     return '$first · $second';
   }
@@ -10033,6 +10056,12 @@ class WordsIt extends Words {
   String get routinesKindLeave => 'Lasci un luogo';
 
   @override
+  String get routinesKindBoth => 'You arrive or leave';
+
+  @override
+  String get routinesKindAfter => 'Another routine is done';
+
+  @override
   String get routinesKindWebhook => 'Un programma chiama';
 
   @override
@@ -10041,6 +10070,30 @@ class WordsIt extends Words {
   @override
   String get routinesPageMissing =>
       'Digita l’indirizzo di una pagina, per esempio example.com/news.';
+
+  @override
+  String get routinesHomeSwitch => 'May open this address';
+
+  @override
+  String get routinesHomeWhy =>
+      'It is in your own network. This routine then opens it again and again, and no other address there.';
+
+  @override
+  String get routinesHomeMissing =>
+      'This address is in your own network. Turn this on, or type another address.';
+
+  @override
+  String get routinesAfterWhich => 'Runs after';
+
+  @override
+  String get routinesAfterChoose => 'Choose one';
+
+  @override
+  String get routinesAfterMissing =>
+      'Choose the routine that runs before this one.';
+
+  @override
+  String get routinesAfterNone => 'This agent has no other routine yet.';
 
   @override
   String get routinesFile => 'File';
@@ -10120,6 +10173,14 @@ class WordsIt extends Words {
       'È il telefono stesso ad accorgersi del luogo, quindi consuma poca batteria, ma può volerci qualche minuto. Funziona solo se FlutterClaw può usare sempre la posizione esatta. Il telefono lo chiede quando salvi.';
 
   @override
+  String get routinesCostSmallPlace =>
+      'Within 50 m, the phone often notices it late.';
+
+  @override
+  String get routinesCostAfter =>
+      'It runs when the other one ends well, and gets its answer. Up to 5 routines can follow one another.';
+
+  @override
   String get routinesCostCharger =>
       'Non consuma batteria. Se l’app è chiusa, viene rilevato quando FlutterClaw torna in funzione.';
 
@@ -10170,6 +10231,23 @@ class WordsIt extends Words {
 
   @override
   String get routinesOnLeaveSomewhere => 'Quando lasci un luogo';
+
+  @override
+  String routinesOnBoth(String place) {
+    return 'When you arrive or leave: $place';
+  }
+
+  @override
+  String get routinesOnBothSomewhere =>
+      'When you arrive at a place or leave it';
+
+  @override
+  String routinesOnAfter(String routine) {
+    return 'After “$routine”';
+  }
+
+  @override
+  String get routinesOnAfterAnother => 'After another routine';
 
   @override
   String get routinesOnCharger => 'Quando il telefono inizia a caricarsi';
@@ -11499,6 +11577,12 @@ class WordsIt extends Words {
 
   @override
   String get settingsNotifyRoutinesText => 'Il risultato di una routine';
+
+  @override
+  String get settingsNotifyReminders => 'Reminders';
+
+  @override
+  String get settingsNotifyRemindersText => 'What you wanted to be reminded of';
 
   @override
   String get settingsNotifyProblems => 'Problemi';
@@ -13362,6 +13446,10 @@ class WordsIt extends Words {
   @override
   String get welcomeNoteRoutinesNeverRan =>
       'Aspettavano qualcosa di cui la vecchia versione non si è mai accorta.';
+
+  @override
+  String get welcomeNoteRoutinesHomePage =>
+      'They look at a device in your own network. Turn them on if they may open its address.';
 
   @override
   String get welcomeNoteHeartbeat => 'L’heartbeat ora è una routine';

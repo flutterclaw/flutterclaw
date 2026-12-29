@@ -20,6 +20,16 @@ that is under way, except on an OpenClaw machine. **Pause** keeps it from starti
 **Delete**, you can still choose **Undo** while the notice is there. Turn on notifications for routines under
 **Settings**, **Notifications**.
 
+## Reminders
+
+"Remind me at 9 to call Ana" needs no routine. Ask an agent, in the app or in a messenger, and the phone reminds you by
+itself: to the minute, also without a network, also while the app is closed, and without asking your AI provider. One can
+come once, or at a time on the days of the week you name.
+
+They are under **Routines**, in the list **Reminders**. A tap opens the chat it came from. Swipe or hold one to delete it, or
+tell the agent. On Android 12 you can forbid the app alarms to the minute; then the list says that they may come late, and
+where to change it.
+
 ## When something happens
 
 Under **Waits for**, choose what starts the routine. An agent can also make one for you: "Tell me when the price on this
@@ -27,16 +37,23 @@ page changes."
 
 | It waits for | You say | When it is noticed |
 |---|---|---|
-| **A web page changes** | The address, how often to look (every 15 minutes to once a day), and a text it needs to have if you want | At the next look |
+| **A web page changes** | The address, how often to look (every 5 minutes to once a day), and a text it needs to have if you want | At the next look |
 | **A file changes** | The same, for a file of the agent | At the next look |
 | **A message comes** | The messenger and a text in it | At once, while the messenger is connected |
-| **You arrive somewhere**, **You leave a place** | The place and how far around it | Usually within minutes, also while the app is closed |
+| **You arrive somewhere**, **You leave a place**, or both | The place and how far around it, 50 m or more | Usually within minutes, also while the app is closed |
+| **Another routine is done** | Which one. This one gets its result | At once |
 | **When the phone starts charging** | Nothing | At once while the app runs, else when it runs again |
 | **A program calls** | Nothing. The page of the routine has [the address and the key](automation.md#start-a-routine) | At once, while the phone can be reached |
 
 The agent, and so your AI provider, is asked only when something really changed. The first look at a page only
 remembers it. The page of the routine shows the last look, the last time it happened, and what keeps it from noticing.
 
+- **Pages in your own network**, such as those of a router or a home server, need your consent for exactly that address: turn
+  on the switch below it, or answer the card when an agent makes the routine.
+- **One after another** goes up to five routines in a row, and never in a circle. One that failed does
+  not start the next.
+- **Often** costs battery. While the phone saves energy, it looks every 15 minutes at the most. To know at once, ask an
+  agent: "Look whether the page has changed."
 - **Places** need the exact location at all times. The phone asks when you save the routine. Up to 20 routines can wait for a place.
 - **Messages** count only from people and groups that may write to your agents.
 - **Limits.** What comes together makes one run. A routine runs at most 50 times a day for what happened
