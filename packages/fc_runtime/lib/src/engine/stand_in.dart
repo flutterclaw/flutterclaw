@@ -15,16 +15,23 @@ const Duration _reachLimit = Duration(seconds: 5);
 
 /// Puts another model before those of [turn] when the phone has no network or
 /// almost no battery. The usual ones stay behind it, so they answer when it
-/// does not.
-Future<void> chooseStandIn(Turn turn) async {
+/// does not. Null when there is nothing to wait for.
+Future<void>? chooseStandIn(Turn turn) {
   final usual = turn.models.firstOrNull;
   // A call has its own model.
-  if (usual == null || turn.exchange != null) return;
-  final kernel = turn.kernel;
-  if (_decided(turn)?.isEmpty ?? false) return;
-  final (ref, reason) = kernel.host.status.isOnline
-      ? (_cheaper(turn, usual), StandInReason.battery)
-      : (await _atHome(turn, usual), StandInReason.offline);
+  if (usual == null || turn.exchange != null) return null;
+  if (_decided(turn)?.isEmpty ?? false) return null;
+  if (turn.kernel.host.status.isOnline) {
+    _use(turn, _cheaper(turn, usual), StandInReason.battery);
+    return null;
+  }
+  return _atHome(
+    turn,
+    usual,
+  ).then((ref) => _use(turn, ref, StandInReason.offline));
+}
+
+void _use(Turn turn, ModelRef? ref, StandInReason reason) {
   if (ref == null) return;
   turn
     ..models.remove(ref)
