@@ -13960,6 +13960,24 @@ abstract class Words {
   /// **'Google Play doesn’t let an app run programs that don’t come with it. The full edition of FlutterClaw can. It is on the page of the project on GitHub, not in the store.'**
   String get phoneLinuxLeftOutWhy;
 
+  /// Kind of notification in the settings of Android: the controls for music or a podcast that an agent plays
+  ///
+  /// In en, this message translates to:
+  /// **'What agents play'**
+  String get phoneSound;
+
+  /// Button on the lock screen, for music or a podcast that an agent plays
+  ///
+  /// In en, this message translates to:
+  /// **'Back 15 seconds'**
+  String get phoneSoundBack;
+
+  /// Button on the lock screen, for music or a podcast that an agent plays
+  ///
+  /// In en, this message translates to:
+  /// **'Forward 30 seconds'**
+  String get phoneSoundForward;
+
   /// Title of the sheet on which a model is chosen
   ///
   /// In en, this message translates to:

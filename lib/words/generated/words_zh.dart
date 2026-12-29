@@ -8347,6 +8347,15 @@ class WordsZh extends Words {
       'Google Play 不允许应用运行非自带的程序。请连接装有 Hermes 或 OpenClaw 的电脑：那里的智能体拥有所需的一切。';
 
   @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
+
+  @override
   String get pickModel => '模型';
 
   @override

@@ -8743,6 +8743,15 @@ class WordsAr extends Words {
       'لا يسمح Google Play للتطبيق بتشغيل برامج لا تأتي معه. اربط كمبيوتر يشغّل Hermes أو OpenClaw: لدى الوكلاء هناك كل ما يحتاجون إليه.';
 
   @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
+
+  @override
   String get pickModel => 'النموذج';
 
   @override

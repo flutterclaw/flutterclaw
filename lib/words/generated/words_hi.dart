@@ -8659,6 +8659,15 @@ class WordsHi extends Words {
       'Google Play ऐप को ऐसे प्रोग्राम चलाने नहीं देता जो उसके साथ नहीं आते। Hermes या OpenClaw वाला कंप्यूटर कनेक्ट करें: वहाँ के एजेंटों के पास ज़रूरत की हर चीज़ है।';
 
   @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
+
+  @override
   String get pickModel => 'मॉडल';
 
   @override

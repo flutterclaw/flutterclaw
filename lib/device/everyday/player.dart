@@ -13,6 +13,7 @@ import '../speech/phone_speech.dart';
 import '../speech/sound.dart';
 import '../speech/voice_box.dart';
 import 'music_machine.dart';
+import 'playing_board.dart';
 
 final _log = Logger('phone.player');
 
@@ -23,17 +24,20 @@ final class PhonePlayer implements Player {
     required this._speech,
     required this._sound,
     required this._device,
+    required this._board,
     this._create = PluginMusicMachine.new,
   }) {
     _subscriptions = [
       _sound.isTalking.changes.listen((_) => _look()),
       _sound.events.listen(_onSound),
+      _board.wishes.listen(_onWish),
     ];
   }
 
   final PhoneSpeech _speech;
   final SoundDesk _sound;
   final native.NativeDevice _device;
+  final PlayingBoard _board;
   final MusicMachine Function() _create;
   late final List<StreamSubscription<Object?>> _subscriptions;
 
@@ -48,28 +52,61 @@ final class PhonePlayer implements Player {
   Completer<Never>? _coming;
 
   @override
-  Future<void> play(Uri source, {String? title, String? artist}) =>
-      guard('play this', () {
-        if (!const {'file', 'http', 'https'}.contains(source.scheme)) {
-          throw const PhoneFailed('Only files and addresses of the web play.');
-        }
-        _giveUp('Something else was played instead.');
-        final coming = _coming = Completer()..future.ignore();
-        return _mutex.run(() => _play(source, coming)).whenComplete(() {
-          if (_coming == coming) _coming = null;
-        });
-      });
+  Future<void> play(Uri source, {String? title, String? artist}) => guard(
+    'play this',
+    () {
+      if (!const {'file', 'http', 'https'}.contains(source.scheme)) {
+        throw const PhoneFailed('Only files and addresses of the web play.');
+      }
+      _giveUp('Something else was played instead.');
+      final coming = _coming = Completer()..future.ignore();
+      return _change(() => _play(source, coming, title: title, artist: artist))
+          .whenComplete(() {
+            if (_coming == coming) _coming = null;
+          });
+    },
+  );
 
   void _giveUp(String reason) {
     _coming?.completeError(PhoneFailed(reason));
     _coming = null;
   }
 
-  Future<void> _play(Uri source, Completer<Never> coming) async {
+  /// Everything that touches the music, one after the other. What came of it is
+  /// then on the lock screen, whoever wanted it.
+  Future<T> _change<T>(Future<T> Function() work) => _mutex.run(() async {
+    try {
+      return await work();
+    } finally {
+      _show();
+    }
+  });
+
+  void _show() {
+    final music = _music;
+    if (music == null) return _board.clear();
+    final machine = music.machine;
+    _board.show((
+      source: music.source,
+      title: music.title,
+      artist: music.artist,
+      place: machine is RecordingMachine ? machine.place : Duration.zero,
+      length: machine is RecordingMachine ? machine.length : null,
+      isWanted: music.isWanted,
+      isHeard: music.isWanted && !_sound.isTalking.value && !machine.isWaiting,
+    ));
+  }
+
+  Future<void> _play(
+    Uri source,
+    Completer<Never> coming, {
+    String? title,
+    String? artist,
+  }) async {
     await _end(_music);
     // Given up before it was its turn.
     if (coming.isCompleted) await coming.future;
-    final music = _Music(_create());
+    final music = _Music(_create(), source, title: title, artist: artist);
     try {
       await Future.any([
         music.machine.load(source).timeout(_patience),
@@ -98,7 +135,7 @@ final class PhonePlayer implements Player {
     // From here on it can be stopped in good order.
     if (_coming == coming) _coming = null;
     _music = music;
-    void onEnd() => unawaited(_mutex.run(() => _end(music)));
+    void onEnd() => unawaited(_change(() => _end(music)));
     music.ending = music.machine.ended.listen(
       (_) => onEnd(),
       onError: (Object error) {
@@ -106,6 +143,7 @@ final class PhonePlayer implements Player {
         onEnd();
       },
     );
+    music.changing = music.machine.changes.listen((_) => _show());
     if (!await _start(music)) {
       await _end(music);
       throw const PhoneUnavailable(
@@ -161,17 +199,17 @@ final class PhonePlayer implements Player {
   @override
   Future<void> press(MediaKey key) => guard('press this key', () {
     if (_coming == null || key == MediaKey.play) {
-      return _mutex.run(() => _press(key));
+      return _change(() => _press(key));
     }
     if (key == MediaKey.next || key == MediaKey.previous) throw _noOther;
     _giveUp('It was stopped before it began.');
-    return _mutex.run(() => _end(_music));
+    return _change(() => _end(_music));
   });
 
   @override
   Future<void> seek(Duration place) => guard(
     'move in this',
-    () => _mutex.run(() async {
+    () => _change(() async {
       final machine = _music?.machine;
       if (machine is! RecordingMachine) {
         throw const PhoneFailed(
@@ -222,7 +260,8 @@ final class PhonePlayer implements Player {
       await subscription.cancel();
     }
     _giveUp('The app was closed.');
-    await _mutex.run(() => _end(_music));
+    await _change(() => _end(_music));
+    _board.close();
   }
 
   Future<void> _resume(_Music music) async {
@@ -266,6 +305,7 @@ final class PhonePlayer implements Player {
 
   static Future<void> _close(_Music music) async {
     unawaited(music.ending?.cancel());
+    unawaited(music.changing?.cancel());
     try {
       await music.machine.close();
     } on Exception catch (error) {
@@ -298,10 +338,32 @@ final class PhonePlayer implements Player {
     }
   });
 
+  /// The user pressed something on the lock screen, on headphones or a watch.
+  void _onWish(BoardWish wish) => _later((music) async {
+    switch (wish) {
+      case PressWish(:final key):
+        await _press(key);
+      case MoveWish(:final by):
+        if (music.machine case final RecordingMachine machine) {
+          await machine.seek(_within(machine, machine.place + by));
+        }
+      case PlaceWish(:final place):
+        if (music.machine case final RecordingMachine machine) {
+          await machine.seek(_within(machine, place));
+        }
+    }
+  });
+
+  static Duration _within(RecordingMachine machine, Duration place) {
+    final length = machine.length;
+    if (place.isNegative) return Duration.zero;
+    return length != null && place > length ? length : place;
+  }
+
   void _later(Future<void> Function(_Music music) work) {
     if (_music == null) return;
     unawaited(
-      _mutex.run(() async {
+      _change(() async {
         final music = _music;
         if (music == null) return;
         try {
@@ -315,10 +377,14 @@ final class PhonePlayer implements Player {
 }
 
 final class _Music {
-  _Music(this.machine);
+  _Music(this.machine, this.source, {this.title, this.artist});
 
   final MusicMachine machine;
+  final Uri source;
+  final String? title;
+  final String? artist;
   StreamSubscription<void>? ending;
+  StreamSubscription<void>? changing;
 
   /// Whether it plays, or will when nobody speaks any more.
   bool isWanted = false;

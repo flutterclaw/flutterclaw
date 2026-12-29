@@ -206,6 +206,7 @@ Everything here is under **Policy and programs → App content**, except the lis
 |---|---|
 | Foreground service of the type `connectedDevice` | A declaration with a video: the user sets up an agent with an account, or chooses **All the time** under **Settings → Advanced → When agents can be reached**, and the app keeps the connections to the computers and messengers of the user. Without it, messages to the agent stay unanswered ([help](https://support.google.com/googleplay/android-developer/answer/13392821)) |
 | Foreground service of the type `microphone` | The same, with a video of a live call (an account of Google Gemini) that goes on while the screen is off |
+| Foreground service of the type `mediaPlayback` | The same, with a video of an agent that plays a podcast: the sound goes on after leaving the app, with its controls on the lock screen. It runs only while something plays, and up to ten minutes into a pause |
 | Health Connect: steps, distance, exercise, heart rate, sleep, energy, oxygen, weight | The declaration for health apps, with a reason for each type, and the same reasons in the privacy policy |
 | Location while the app is used | The data safety form. No declaration: that is only for location in the background |
 | Microphone, camera, calendar, contacts, activity | The data safety form. What the agent reads goes to the provider of the model that the user chose, so it is **collected** and **shared** |

@@ -8680,6 +8680,15 @@ class WordsNl extends Words {
       'Google Play laat een app geen programma’s draaien die er niet in zijn meegeleverd. Koppel een computer met Hermes of OpenClaw: de agents daar hebben alles wat ze nodig hebben.';
 
   @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
+
+  @override
   String get pickModel => 'Model';
 
   @override

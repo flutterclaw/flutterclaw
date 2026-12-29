@@ -8461,6 +8461,15 @@ class WordsKo extends Words {
       'Google Play는 앱에 포함되지 않은 프로그램을 앱이 실행하는 것을 허용하지 않아요. Hermes나 OpenClaw를 실행하는 컴퓨터를 연결하세요. 그곳의 에이전트는 필요한 것을 모두 갖추고 있어요.';
 
   @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
+
+  @override
   String get pickModel => '모델';
 
   @override

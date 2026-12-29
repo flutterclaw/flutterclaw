@@ -8457,6 +8457,15 @@ class WordsJa extends Words {
       'Google Playでは、アプリに付属していないプログラムをアプリが実行することは認められていません。HermesまたはOpenClawが動くコンピュータを接続してください。そのエージェントは必要なものをすべて備えています。';
 
   @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
+
+  @override
   String get pickModel => 'モデル';
 
   @override

@@ -8652,6 +8652,15 @@ class WordsId extends Words {
       'Google Play tidak mengizinkan aplikasi menjalankan program yang bukan bawaannya. Hubungkan komputer dengan Hermes atau OpenClaw: agen di sana punya semua yang dibutuhkan.';
 
   @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
+
+  @override
   String get pickModel => 'Model';
 
   @override

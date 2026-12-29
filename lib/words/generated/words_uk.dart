@@ -8749,6 +8749,15 @@ class WordsUk extends Words {
       'Google Play не дозволяє застосункам запускати програми, які до них не входять. Підключіть комп’ютер із Hermes або OpenClaw: агенти там мають усе потрібне.';
 
   @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
+
+  @override
   String get pickModel => 'Модель';
 
   @override

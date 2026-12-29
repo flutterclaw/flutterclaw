@@ -8700,6 +8700,15 @@ class WordsDe extends Words {
       'Google Play lässt eine App keine Programme ausführen, die nicht in ihr enthalten sind. Verbinde einen Computer mit Hermes oder OpenClaw: Die Agenten dort haben alles, was sie brauchen.';
 
   @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
+
+  @override
   String get pickModel => 'Modell';
 
   @override

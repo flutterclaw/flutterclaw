@@ -8724,6 +8724,15 @@ class WordsCs extends Words {
       'Google Play nedovoluje aplikacím spouštět programy, které nejsou jejich součástí. Připojte počítač s Hermes nebo OpenClaw: tamní agenti mají všechno, co potřebují.';
 
   @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
+
+  @override
   String get pickModel => 'Model';
 
   @override

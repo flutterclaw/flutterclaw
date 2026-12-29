@@ -234,6 +234,23 @@ of it ends with the call, and the call ends when the user hangs up, when another
 sound, when headphones go away, when the connection cannot be made again, and after ten minutes without a word. A
 muted call goes on, but nothing the microphone hears is sent.
 
+## While an agent plays something
+
+Music or a podcast that an agent plays (`media`) is on the lock screen with its controls: `PhonePlayer` tells the
+`PlayingBoard` after every change, and `NativePlaying` of `fc_native` hands it to the system. What the user presses there goes
+to the same player, so the agent and the user never have two states. The system counts the seconds by itself; nothing
+is sent while it simply plays.
+
+- **Android** keeps the process with a service of its own, `PlayingService` of the type `mediaPlayback`. It starts no Dart and is no
+  sign that the agents can be reached. Android lets it start only while the app is in view, or when the user presses
+  something in the notification. If an agent starts to play in the background, the sound goes on as long as the service of the agents
+  keeps the process, and the controls are there without a service. If the network is slow, the processor waits up to one
+  minute for it.
+- **iOS** plays on with the background mode `audio`, and suspends the app soon after a pause. A press on the lock screen wakes it.
+- The controls and the service go at the end, after *Stop*, when the user swipes them away, and after a pause of ten minutes.
+  The music is still there then, and is shown again as soon as it goes on.
+- While somebody speaks, or the user talks with an agent, the music waits and the place stands still.
+
 ## Server mode
 
 iOS suspends an app soon after it has left the screen, and App Review refuses the ways around

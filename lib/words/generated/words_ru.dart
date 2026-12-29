@@ -8749,6 +8749,15 @@ class WordsRu extends Words {
       'Google Play не позволяет приложениям запускать программы, которые в них не входят. Подключите компьютер с Hermes или OpenClaw: у агентов там есть всё нужное.';
 
   @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
+
+  @override
   String get pickModel => 'Модель';
 
   @override
