@@ -131,12 +131,19 @@ final class AppNavigator extends RouterDelegate<Object> with ChangeNotifier {
   Future<void> setNewRoutePath(Object configuration) async {}
 
   @override
-  Widget build(BuildContext context) => NavigatorScope(
+  Widget build(BuildContext context) {
+    // The strip of a talk is outside of the pages. A keyboard gets there after the
+    // last thing of a page, through this scope that the framework puts around them.
+    FocusScope.of(context).traversalEdgeBehavior =
+        TraversalEdgeBehavior.parentScope;
+    return _pages();
+  }
+
+  Widget _pages() => NavigatorScope(
     notifier: this,
     child: Navigator(
       key: _navigator,
       onDidRemovePage: _onRemoved,
-      // The strip of a talk is outside of the pages, for a keyboard as well.
       routeTraversalEdgeBehavior: TraversalEdgeBehavior.parentScope,
       pages: [
         fcPage(
