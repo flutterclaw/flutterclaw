@@ -5,6 +5,7 @@ import 'package:fc_native/fc_native.dart';
 import 'package:logging/logging.dart';
 
 import '../../app/services/speech.dart';
+import '../error_kind.dart';
 import 'voice_engine.dart';
 
 final _log = Logger('phone.voice');
@@ -151,7 +152,7 @@ final class SystemVoice implements VoiceEngine {
   }
 
   void _onError(Object error) {
-    _log.warning('the voice is not heard any more: ${error.runtimeType}');
+    _log.warning('the voice is not heard any more: ${kindOf(error)}');
   }
 
   _Sentence? _find(String id) {

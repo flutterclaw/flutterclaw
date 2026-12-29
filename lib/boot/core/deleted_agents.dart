@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:logging/logging.dart';
 
 import '../../app/state/preferences.dart';
+import '../../device/error_kind.dart';
 import '../../local/this_phone.dart';
 
 final Logger _log = Logger('app.agents');
@@ -101,7 +102,7 @@ final class DeletedAgents {
       await _forget[part]?.call(id);
       owed.remove(part);
     } on Exception catch (error) {
-      _log.warning('Something stays for now: $part, ${error.runtimeType}');
+      _log.warning('Something stays for now: $part, ${kindOf(error)}');
     }
   }
 
