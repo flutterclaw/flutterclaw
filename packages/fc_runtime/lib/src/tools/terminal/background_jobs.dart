@@ -15,6 +15,8 @@ final class BackgroundJob {
     required this.sessionId,
     required this.command,
     required this.startedAt,
+    this.takesInput = false,
+    this.wasToldToFetch = false,
   });
 
   final String id;
@@ -23,6 +25,12 @@ final class BackgroundJob {
   final String command;
   final DateTime startedAt;
 
+  /// Whether [BackgroundJobs.type] reaches it.
+  final bool takesInput;
+
+  /// Whether something it was sent makes it print text of others.
+  final bool wasToldToFetch;
+
   ShellOwner get owner => ShellOwner.agent(agentId);
 
   JsonMap toJson() => withoutNulls({
@@ -30,6 +38,8 @@ final class BackgroundJob {
     'session': sessionId,
     'command': command,
     'started_at': startedAt.toIso8601String(),
+    'input': takesInput ? true : null,
+    'fetches': wasToldToFetch ? true : null,
   });
 
   static BackgroundJob? fromJson(String id, JsonMap json) {
@@ -42,6 +52,8 @@ final class BackgroundJob {
             sessionId: json.str('session'),
             command: json.str('command') ?? '',
             startedAt: startedAt,
+            takesInput: json.flag('input'),
+            wasToldToFetch: json.flag('fetches'),
           );
   }
 }
@@ -75,6 +87,10 @@ final class JobReport {
 /// Its process id is in `/tmp`, which the sandbox empties when it starts anew. All
 /// processes are gone then, and the same number can belong to another one. What the
 /// job has said until then can still be read.
+///
+/// The input of a job that takes some is a named pipe next to that. A process that
+/// only sleeps keeps it open, so that the job does not read its end after the
+/// first line.
 final class BackgroundJobs {
   BackgroundJobs(this._kernel);
 
@@ -85,6 +101,8 @@ final class BackgroundJobs {
 
   static String _directoryOf(BackgroundJob job) => '$_base/${job.id}';
   static String _pidOf(BackgroundJob job) => '/tmp/fc-${job.id}.pid';
+  static String _inputOf(BackgroundJob job) => '/tmp/fc-${job.id}.in';
+  static String _holderOf(BackgroundJob job) => '/tmp/fc-${job.id}.hold';
 
   final Kernel _kernel;
 
@@ -124,6 +142,7 @@ final class BackgroundJobs {
     required String workspace,
     required String? workdir,
     required CancelToken cancel,
+    bool takesInput = false,
   }) async {
     final shell = shellOf(_kernel);
     await _forgetFinished(agentId, cancel);
@@ -139,8 +158,10 @@ final class BackgroundJobs {
       sessionId: sessionId,
       command: command,
       startedAt: _kernel.now,
+      takesInput: takesInput,
     );
     final directory = _directoryOf(job);
+    final input = takesInput ? _inputOf(job) : '/dev/null';
     // `set -m` gives the job a process group of its own, so that all of it can
     // be stopped. The exit code is written to a second file and renamed, so it
     // is never seen half written.
@@ -149,9 +170,12 @@ final class BackgroundJobs {
         owner: job.owner,
         command:
             'umask 077; mkdir -p $directory && cat > $directory/run.sh || exit 1\n'
+            '${takesInput ? 'mkfifo $input || exit 1\n' : ''}'
             'set -m\n'
-            '(nohup bash -l $directory/run.sh > $directory/log 2>&1 < /dev/null; '
+            '(${takesInput ? 'sleep 2147483647 > $input & echo \$! > ${_holderOf(job)}; ' : ''}'
+            'nohup bash -l $directory/run.sh > $directory/log 2>&1 < $input; '
             'echo \$? > $directory/exit.tmp; '
+            '${takesInput ? '${_endInput(job)}; ' : ''}'
             'mv $directory/exit.tmp $directory/exit) > /dev/null 2>&1 &\n'
             'echo \$! > ${_pidOf(job)}',
         workspace: workspace,
@@ -233,6 +257,73 @@ final class BackgroundJobs {
     );
   }
 
+  static String _endInput(BackgroundJob job) =>
+      'rm -f ${_inputOf(job)}; '
+      'kill "\$(cat ${_holderOf(job)} 2>/dev/null)" 2>/dev/null';
+
+  /// Sends [bytes] to the input of [job], or ends it when they are null.
+  Future<void> type(
+    BackgroundJob job,
+    List<int>? bytes, {
+    required CancelToken cancel,
+  }) async {
+    if (!job.takesInput) {
+      throw const ToolFailure(
+        'This command has no input. Start it again with background and '
+        'interactive.',
+      );
+    }
+    final input = _inputOf(job);
+    final result = await shellOf(_kernel).run(
+      ShellCommand(
+        owner: job.owner,
+        command:
+            '[ -p $input ] && kill -0 "\$(cat ${_pidOf(job)})" 2>/dev/null '
+            '|| exit 3\n'
+            '${bytes == null ? '${_endInput(job)}; exit 0' : 'cat > $input'}',
+        stdin: bytes,
+        timeout: const Duration(seconds: 10),
+      ),
+      cancel: cancel,
+    );
+    cancel.throwIfCancelled();
+    switch (result.exitCode) {
+      case 0:
+        return;
+      case 3:
+        throw const ToolFailure(
+          'The command has ended, or its input has. Look at it with poll.',
+        );
+      default:
+        throw const ToolFailure(
+          'The command does not read its input now, so not all of it may have '
+          'arrived.',
+          wasExecuted: true,
+        );
+    }
+  }
+
+  /// From now on what [job] prints counts as text of others.
+  void markFetching(BackgroundJob job) {
+    if (job.wasToldToFetch) return;
+    _kernel.storage.write(
+      '$_keyPrefix${job.id}',
+      jsonEncode({...job.toJson(), 'fetches': true}),
+    );
+  }
+
+  /// The jobs with this [id] of any agent, for what is asked about a call before
+  /// anybody knows whose it is.
+  List<BackgroundJob> named(String id) => [
+    for (final MapEntry(:key, :value)
+        in _kernel.storage.readAll(_keyPrefix).entries)
+      if (key.contains(id))
+        ?BackgroundJob.fromJson(
+          key.substring(_keyPrefix.length),
+          tryDecodeJsonObject(value) ?? const {},
+        ),
+  ];
+
   /// Stops the job and everything it started: politely, then by force.
   Future<void> kill(BackgroundJob job, {required CancelToken cancel}) async {
     final directory = _directoryOf(job);
@@ -245,6 +336,7 @@ final class BackgroundJobs {
             'n=20; while [ "\$n" -gt 0 ] && kill -0 "\$p" 2>/dev/null; do '
             'sleep 0.1; n=\$((n - 1)); done\n'
             'kill -KILL -- "-\$p" 2>/dev/null\n'
+            'rm -f ${_inputOf(job)}\n'
             '[ -f $directory/exit ] || echo 143 > $directory/exit',
         timeout: const Duration(seconds: 15),
       ),
@@ -269,7 +361,9 @@ final class BackgroundJobs {
       await shellOf(_kernel).run(
         ShellCommand(
           owner: job.owner,
-          command: 'rm -rf ${_directoryOf(job)} ${_pidOf(job)}',
+          command:
+              'rm -rf ${_directoryOf(job)} ${_pidOf(job)} ${_inputOf(job)} '
+              '${_holderOf(job)}',
           timeout: const Duration(seconds: 15),
         ),
         cancel: cancel,

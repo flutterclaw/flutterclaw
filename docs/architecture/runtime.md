@@ -367,6 +367,10 @@ work, and what is typed is not echoed, stored or logged. `ForegroundCommands` of
 lists the commands a conversation waits for; stopping one of them ends it alone, and the
 model is told that the user did.
 
+With `background` it is the agent who answers such a command: the actions `submit`, `write` and `close` of the tool
+`process`, named as in Hermes, reach its input, a named pipe in `/tmp`. What is typed into a shell is judged like a command of
+its own, with the line that was begun before, and the text for another program like a script for it.
+
 A command names its owner (`ShellCommand.owner`): each agent has a home, a `/tmp` and a
 `/dev/shm` of its own, and what is installed is there for all of them. A command that goes on
 in the background keeps its log in the home, so that it can still be read when the app was

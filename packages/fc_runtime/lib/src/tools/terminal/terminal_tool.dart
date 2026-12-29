@@ -66,7 +66,9 @@ final class TerminalTool extends Tool
           'For a command that asks something only the user can answer, such as '
           'a yes, a code or a password. The user sees what it prints and types '
           'the answers in the app. It is a pipe and not a terminal, so programs '
-          'that insist on one do not work. Say first what it is going to ask.',
+          'that insist on one do not work. Say first what it is going to ask. '
+          'With background you type the answers yourself, with submit of the '
+          'process tool.',
           fallback: false,
         ),
         'timeout': integer(
@@ -183,13 +185,15 @@ final class TerminalTool extends Tool
         workspace: context.workspace,
         workdir: workdir,
         cancel: context.cancel,
+        takesInput: arguments.flag('interactive'),
       );
       return ToolResult(
         text: canonicalJson({
           'session_id': job.id,
           'status': 'running',
           'note':
-              'Watch it with process (poll, log, wait, kill). It only runs '
+              'Watch it with process (poll, log, wait, kill'
+              '${job.takesInput ? ', submit, write, close' : ''}). It only runs '
               'while the phone is awake for the app.',
         }),
         summary: context.say('Started in the background'),
