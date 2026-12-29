@@ -714,7 +714,6 @@
   "Names of OpenClaw. They are refused on every device.": "Nama perintah OpenClaw. Perintah ini ditolak di semua perangkat.",
   "Energy": "Energi",
   "When agents can be reached": "Kapan agen bisa dihubungi",
-  "open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once a messenger or your network needs it, otherwise open.": "open: selagi aplikasi terbuka. charging: juga selagi ponsel diisi daya. always: sepanjang waktu, hanya di Android. auto: always begitu aplikasi perpesanan atau jaringan Anda memerlukannya, jika tidak open.",
   "The run could not be started. Details: {details}": "Rutinitas tidak bisa dimulai. Detail: {details}",
   "The run could not be started.": "Rutinitas tidak bisa dimulai.",
   "{name}: {text}": "{name}: {text}",

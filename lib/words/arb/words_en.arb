@@ -2759,6 +2759,19 @@
     "description": "Button. Them: the agents"
   },
   "bootPausedLater": "Not now",
+  "bootStayOnTitle": "Let your agents stay on",
+  "@bootStayOnTitle": {
+    "description": "Title of a question, before Android asks whether the app may ignore battery optimization"
+  },
+  "bootStayOnText": "So that your agents answer while the phone sleeps, Android must not hold FlutterClaw back to save battery. Allow it in the next step. The phone needs a little more battery then.",
+  "bootStayOnNext": "Continue",
+  "@bootStayOnNext": {
+    "description": "Button. Android asks next"
+  },
+  "bootStayOnLater": "Not now",
+  "@bootStayOnLater": {
+    "description": "Button that closes bootStayOnTitle and changes nothing"
+  },
   "bootDamagedTitle": "Your chats couldn’t be read",
   "bootDamagedText": "The file with the chats on this phone was damaged. FlutterClaw has begun a new one and kept the old one. You can share it with somebody who may be able to save what is in it.",
   "bootDamagedShare": "Share the old file",
@@ -7359,6 +7372,11 @@
     }
   },
   "noticeServiceNoLinks": "Nothing is connected right now.",
+  "noticeServicePaused": "Your agents are paused",
+  "@noticeServicePaused": {
+    "description": "Title of the permanent notification while the agents of this phone cannot work"
+  },
+  "noticeServicePausedText": "Something went wrong. FlutterClaw tries again by itself.",
   "noticeServiceWorking": "An agent is still working",
   "noticeServiceWorkingText": "This goes away when the work is done.",
   "noticeServiceTalking": "You are talking to an agent",
@@ -7368,11 +7386,114 @@
     "description": "The agents of this phone cannot work until the user opens the app"
   },
   "noticeStoppedText": "Something went wrong on this phone. Open the app to start them again.",
+  "noticeStoppedRetryText": "Something went wrong on this phone. FlutterClaw tries again by itself. Open it to see more.",
+  "@noticeStoppedRetryText": {
+    "description": "Below noticeStopped, on Android"
+  },
+  "noticeOutage": "Your agents were off",
+  "@noticeOutage": {
+    "description": "Title. They could not be reached for a while and work again"
+  },
+  "noticeOutagePhone": "From {from} to {to}, because the phone was off.",
+  "@noticeOutagePhone": {
+    "description": "Why agents could not be reached. Below noticeOutage. The times can be in the middle of a sentence",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "yesterday, 23:10"
+      },
+      "to": {
+        "type": "String",
+        "example": "today, 7:02"
+      }
+    }
+  },
+  "noticeOutageUpdate": "From {from} to {to}, because the app was updated.",
+  "@noticeOutageUpdate": {
+    "description": "Why agents could not be reached. Below noticeOutage. The times can be in the middle of a sentence",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "yesterday, 23:10"
+      },
+      "to": {
+        "type": "String",
+        "example": "today, 7:02"
+      }
+    }
+  },
+  "noticeOutageMemory": "From {from} to {to}, because the phone needed the memory for other apps.",
+  "@noticeOutageMemory": {
+    "description": "Why agents could not be reached. Below noticeOutage. The times can be in the middle of a sentence",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "yesterday, 23:10"
+      },
+      "to": {
+        "type": "String",
+        "example": "today, 7:02"
+      }
+    }
+  },
+  "noticeOutageFailure": "From {from} to {to}, because the app stopped working.",
+  "@noticeOutageFailure": {
+    "description": "Why agents could not be reached. Below noticeOutage. The times can be in the middle of a sentence",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "yesterday, 23:10"
+      },
+      "to": {
+        "type": "String",
+        "example": "today, 7:02"
+      }
+    }
+  },
+  "noticeOutageSystem": "From {from} to {to}, because Android ended the app and gave no reason.",
+  "@noticeOutageSystem": {
+    "description": "Why agents could not be reached. Below noticeOutage. The times can be in the middle of a sentence",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "yesterday, 23:10"
+      },
+      "to": {
+        "type": "String",
+        "example": "today, 7:02"
+      }
+    }
+  },
+  "noticeOutageUnknown": "From {from} to {to}. Android gave no reason.",
+  "@noticeOutageUnknown": {
+    "description": "When agents could not be reached. Below noticeOutage. The times can be in the middle of a sentence",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "yesterday, 23:10"
+      },
+      "to": {
+        "type": "String",
+        "example": "today, 7:02"
+      }
+    }
+  },
+  "noticeMessenger": "{name} doesn’t work",
+  "@noticeMessenger": {
+    "description": "Title. A messenger cannot go on without the user, such as when its key is not valid any more",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Telegram"
+      }
+    }
+  },
+  "noticeMessengerText": "Nobody gets an answer there until you have looked at it. Open FlutterClaw to see what is wrong.",
   "noticeUnreachable": "Your agents can’t be reached",
   "@noticeUnreachable": {
     "description": "Android refused to start the app by itself"
   },
-  "noticeUnreachableText": "Android doesn’t let FlutterClaw start by itself right now. Open the app once, then your agents can be reached again.",
+  "noticeUnreachableText": "Android doesn’t let FlutterClaw start by itself right now. It tries again later. If you open the app once, your agents can be reached at once.",
   "phoneReady": "Ready",
   "@phoneReady": {
     "description": "State of this phone as a machine: its agents can be used"
@@ -7967,7 +8088,7 @@
       }
     }
   },
-  "phoneBackgroundHow": "Open the settings of the app, choose Battery, then Unrestricted. Some phones name it differently.",
+  "phoneBackgroundHow": "Tap it and allow FlutterClaw to go on. If a page of the settings opens instead, choose Unrestricted there. Some phones name it differently.",
   "@phoneBackgroundHow": {
     "description": "Below the row for battery use"
   },
@@ -10439,11 +10560,21 @@
     "description": "Row and title. Reached by messengers and by other devices"
   },
   "settingsSetReachText": "From messengers and from your other devices, while the app is not on the screen.",
-  "settingsSetReachAuto": "All the time if you use a messenger or allow access from your network",
+  "settingsSetReachAuto": "All the time, once an agent and an account are set up",
   "settingsSetReachOpen": "While the app is open",
   "settingsSetReachCharging": "While the phone charges",
   "settingsSetReachAlways": "All the time",
   "settingsSetReachAlwaysMore": "Needs more battery",
+  "settingsSetReliability": "How well agents can be reached",
+  "@settingsSetReliability": {
+    "description": "Row and title. Whether the phone stays awake to answer at once, or saves battery"
+  },
+  "settingsSetReliabilityText": "This is about the time while the screen is off. It changes nothing if agents can be reached only while the app is open.",
+  "settingsSetReliabilityAuto": "The phone stays awake while it charges. On battery it sleeps where it can and looks at its connections every few minutes.",
+  "settingsSetReliabilityMaximum": "Always at once",
+  "settingsSetReliabilityMaximumMore": "The phone never sleeps. Best on a charger: it needs much more battery.",
+  "settingsSetReliabilitySaving": "Save battery",
+  "settingsSetReliabilitySavingMore": "Answers can be late by half an hour or more.",
   "settingsSetSearchText": "The service that searches the web for your agents.",
   "settingsSetSearxng": "Address of SearXNG",
   "settingsSetSearxngText": "A search server of your own.",

@@ -714,7 +714,6 @@
   "Names of OpenClaw. They are refused on every device.": "Tên trong OpenClaw. Bị từ chối trên mọi thiết bị.",
   "Energy": "Năng lượng",
   "When agents can be reached": "Khi nào kết nối được tới trợ lý",
-  "open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once a messenger or your network needs it, otherwise open.": "open: khi ứng dụng đang mở. charging: cả khi điện thoại đang sạc. always: luôn luôn, chỉ trên Android. auto: luôn luôn khi ứng dụng nhắn tin hoặc mạng của bạn cần, nếu không thì như open.",
   "The run could not be started. Details: {details}": "Không bắt đầu được lần chạy. Chi tiết: {details}",
   "The run could not be started.": "Không bắt đầu được lần chạy.",
   "{name}: {text}": "{name}: {text}",

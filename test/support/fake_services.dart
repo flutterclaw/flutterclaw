@@ -284,6 +284,14 @@ final class FakeOutside implements Outside {
   @override
   Future<bool?> isFreeInBackground() async => isFree;
 
+  @override
+  Future<void> askForBackground() => _check('background');
+
+  ServiceRun? service;
+
+  @override
+  Future<ServiceRun?> serviceRun() async => service;
+
   UnwantedStop? unwantedStop;
 
   @override

@@ -450,7 +450,8 @@ advice to give what must be on time to an agent on a machine that is always on.
 | `channels.<id>` | | See below |
 | `gateway.allowed_hosts`, `gateway.allowed_origins` | `[]` | More names of the phone, and web pages that may connect |
 | `gateway.*` | | See [security.md](security.md) |
-| `energy.mode` | `auto` | See [energy.md](energy.md) |
+| `energy.mode` | `auto` | When the agents can be reached: `open`, `charging`, `always`. See [energy.md](energy.md) |
+| `energy.reliability` | `auto` | How much battery that may cost: `maximum`, `saving`. See [energy.md](energy.md) |
 
 An agent can have its own model, approval mode and turn limit; the values here
 apply to agents that have none.

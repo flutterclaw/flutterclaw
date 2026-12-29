@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../app/look/outage.dart';
 import '../../../app/parts/attempt.dart';
 import '../../../app/services/app_services.dart';
 import '../../../app/services/outside.dart';
@@ -21,6 +22,7 @@ class BackgroundRow extends ConsumerStatefulWidget {
 class _BackgroundRowState extends ConsumerState<BackgroundRow> {
   bool? _isFree;
   UnwantedStop? _stop;
+  Outage? _outage;
 
   /// The user may come back from the settings.
   late final AppLifecycleListener _life = AppLifecycleListener(
@@ -38,10 +40,12 @@ class _BackgroundRowState extends ConsumerState<BackgroundRow> {
     final outside = ref.read(outsideProvider);
     final isFree = await outside.isFreeInBackground();
     final stop = await outside.lastUnwantedStop();
+    final outage = (await outside.serviceRun())?.outage;
     if (!mounted) return;
     setState(() {
       _isFree = isFree;
       _stop = stop;
+      _outage = outage;
     });
   }
 
@@ -77,11 +81,23 @@ class _BackgroundRowState extends ConsumerState<BackgroundRow> {
               ? words.phoneBatteryFree
               : words.phoneBatteryRestricted,
           subtitleTone: isFree ? null : FcTone.needsYou,
-          onTap: () => unawaited(
-            attempt(context, ref.read(outsideProvider).openSystemSettings),
-          ),
+          onTap: () {
+            final outside = ref.read(outsideProvider);
+            unawaited(
+              attempt(
+                context,
+                isFree ? outside.openSystemSettings : outside.askForBackground,
+              ),
+            );
+          },
         ),
-        if (_stop case final stop?)
+        if (_outage case final outage?)
+          FcRow(
+            icon: FcIcon.warning,
+            title: words.noticeOutage,
+            subtitle: wordsOfOutage(outage, words, When.of(context)),
+          )
+        else if (_stop case final stop?)
           FcRow(
             icon: FcIcon.warning,
             title: words.phoneStopped,

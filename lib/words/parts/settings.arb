@@ -772,11 +772,21 @@
     "description": "Row and title. Reached by messengers and by other devices"
   },
   "settingsSetReachText": "From messengers and from your other devices, while the app is not on the screen.",
-  "settingsSetReachAuto": "All the time if you use a messenger or allow access from your network",
+  "settingsSetReachAuto": "All the time, once an agent and an account are set up",
   "settingsSetReachOpen": "While the app is open",
   "settingsSetReachCharging": "While the phone charges",
   "settingsSetReachAlways": "All the time",
   "settingsSetReachAlwaysMore": "Needs more battery",
+  "settingsSetReliability": "How well agents can be reached",
+  "@settingsSetReliability": {
+    "description": "Row and title. Whether the phone stays awake to answer at once, or saves battery"
+  },
+  "settingsSetReliabilityText": "This is about the time while the screen is off. It changes nothing if agents can be reached only while the app is open.",
+  "settingsSetReliabilityAuto": "The phone stays awake while it charges. On battery it sleeps where it can and looks at its connections every few minutes.",
+  "settingsSetReliabilityMaximum": "Always at once",
+  "settingsSetReliabilityMaximumMore": "The phone never sleeps. Best on a charger: it needs much more battery.",
+  "settingsSetReliabilitySaving": "Save battery",
+  "settingsSetReliabilitySavingMore": "Answers can be late by half an hour or more.",
   "settingsSetSearchText": "The service that searches the web for your agents.",
   "settingsSetSearxng": "Address of SearXNG",
   "settingsSetSearxngText": "A search server of your own.",

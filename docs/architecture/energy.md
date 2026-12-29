@@ -9,13 +9,73 @@ decides.
 | Mode | Android | iOS | Who it is for |
 |---|---|---|---|
 | **While the app is open** | No service | Default | Chats in the app, remote machines |
-| **All the time** | Foreground service of the type `connectedDevice`, no permanent wake lock | Not possible | Channels, clients that connect to the phone |
+| **All the time** | Foreground service of the type `connectedDevice`. Default once the phone is set up | Not possible | Channels, routines, clients that connect to the phone |
 | **While the phone charges** | The service starts with the charger | Background processing when the system allows it | Routines, maintenance |
 
 iOS does not let an app keep a connection open in the background. We say so instead
 of playing silent audio to stay alive, which drains the battery and is against
 the rules of the App Store. Android keeps the process, not the processor: the CPU
-sleeps between packets.
+sleeps between packets unless something holds it, see [below](#reliability).
+
+`energy.mode` on `auto` means *All the time* on Android as soon as the phone has an agent
+and an account, a messenger, or is open to the network. That is what a phone that
+answers is for, and the permanent notification says so and can end it. A phone that
+comes from version 1 keeps what it did there: `auto_start` becomes `always`, or `open`
+if the user had turned it off.
+
+## Reliability
+
+While the processor sleeps nothing in the app advances. A connection can be dead for hours
+before anybody notices, and some makers of phones also slow down the Wi-Fi. How much
+battery that may cost is the user's choice, `energy.reliability`:
+
+| | Holds the processor and the Wi-Fi | Looks at its connections every |
+|---|---|---|
+| **auto** | While the phone charges. In the edition `full` also on battery, while a messenger is in use that sends only to an open connection (Discord, Slack, Signal, WhatsApp) and the phone does not have to save energy | 10 min |
+| **maximum** | Always | 15 min |
+| **saving** | Never | 30 min |
+
+- Google Play warns of apps that keep phones awake for hours, so the edition `play` does that on
+  battery only when the user chooses *maximum*.
+- The hold belongs to the service and goes with it (`ServiceHold`). It ends by itself after
+  an hour unless a pulse renews it. On a charger it is let go while the phone is hot: above
+  45 °C, or when Android reports that it has to throttle.
+- The look is an alarm that is not exact and allowed in Doze (`Pulse`), of which Android lets
+  one through about every nine minutes. It starts a service that is gone, and tells Dart, where
+  the channels follow rule 3 below. It exists only while the agents are to be reachable all the
+  time or the service runs, and ends when the user presses *Stop*.
+- While the agents do not work there is no connection to keep, so nothing is held.
+
+**Battery optimization.** Android delays the network and the alarms of an app in Doze, and
+from version 12 on lets it start its service from the background only with an exception. So the
+app asks for one: after the setup, or when a messenger or the setting has made the agents
+reachable all the time, as soon as no page covers the app. Whoever says no is asked again
+only after Android has ended the agents, and not within 14 days. The edition `full` shows the question of the system
+(`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), which Google Play allows to few kinds of apps, so
+the edition `play` opens the page of the system instead. The row **Battery use** on *This phone*
+does the same at any time.
+
+## Staying on
+
+Nobody looks at a phone that lies on a shelf, so what stops there has to come back by itself.
+
+| What happens | What the app does |
+|---|---|
+| The phone restarts, or the app is updated | `BOOT_COMPLETED` and `MY_PACKAGE_REPLACED` start the service, also `QUICKBOOT_POWERON` of phones that only seem to switch off. Nothing runs before the phone was unlocked once: the files of the app cannot be read until then |
+| Android ends the process | `START_STICKY` brings the service back, or the next pulse does |
+| Android does not let the service start | Each wake is another chance, and the pulse comes once an hour. The user hears of it once |
+| The user presses *Stop* | Everything stops, also for a process that starts later for an alarm, until the app is opened or the phone restarts |
+| The agent ends by itself | It starts again at once, but only once in ten minutes |
+| It cannot start, or has ended twice | The service stays, says that the agents are paused, and `Recovery` tries again after 1, 5 and 15 minutes and then every hour. The user hears of it once, until the agents have worked for ten minutes |
+| The app itself ended three times within ten seconds of its start | `StartGuard` starts it without the agents, so that the chats can be read. With nobody looking they get another chance after 15 minutes, 1 hour and then every 6 hours. An open app asks the user instead |
+| A messenger cannot go on without the user | A notification for each, once until it works again. The inbox has it too |
+| The agents were gone for 15 minutes or more | When they are back a notification says from when to when, and why. *This phone* shows it as well |
+
+The service writes down that it is alive with each pulse and when the phone is turned off
+(`ServiceLog`). Together with what Android knows about the end of the last process that tells how
+long an outage took. Where Android knows nothing the last look counts, which can be half an
+hour old, so only an outage of 45 minutes is told then. `Outside.serviceRun()` gives the
+screens the beginning of the service, the reason of its start and the last outage.
 
 ## One policy
 
@@ -113,10 +173,11 @@ to show. Once iOS suspends the app nobody does, and then the words are true.
 ## Rules
 
 1. **No timer while idle.** Work starts because something happened: a packet, a tap,
-   the one alarm for the next job.
-2. **Wake locks are leases.** Only `WorkLeases` hands them out, for a turn, a tool or
-   a transfer. The platform side ends them after a time limit, so a crash cannot leak
-   one.
+   the one alarm for the next job. The pulse of the service is the exception, and it exists only
+   while the agents are to be reachable.
+2. **Wake locks are leases.** `WorkLeases` hands them out for a turn, a tool or
+   a transfer, and the service has one for its connections, see [Reliability](#reliability).
+   The platform side ends them after a time limit, so a crash cannot leak one.
 3. **One reconnect policy** for every socket: random delays that grow to 15 seconds
    in the foreground and to minutes in the background, and none while there is no
    network. A connectivity change tries again at once. A connection that died without
@@ -163,6 +224,7 @@ count every timer that fires.
 | Telegram | 72 | A request is held for 50 s, the longest Telegram allows |
 | Signal over a socket | 0 | |
 | Signal with a server in the mode `normal` | 120 | It has to be asked, and holds a request for 30 s |
+| The pulse of the service on Android | 2 to 6 | See [Reliability](#reliability). Not in the tests of the packages, which have no Android |
 
 The counts are timers and requests of ours. Packets that others send, such as pings
 of Slack or probes of the system, wake the radio too; only a measurement on a phone
@@ -186,7 +248,9 @@ system has counted ([device-tests.md](../device-tests.md)). On 28 December 2026:
 | The same while the phone sleeps, for 180 s | 10 ms | 69 | 0 | 0 |
 | An answer is being written, for 30 s | 2.8 s | 3755 | 257 | 311 |
 
-In none of them the app wrote to the disk, held a wake lock, or ran an alarm or a job. An
+In none of them the app wrote to the disk, held a wake lock, or ran an alarm or a job. The table
+is from before the service had a pulse, so the two rows about a reachable phone have to be
+measured again. An
 emulator draws with its processor, so the last line says little about a phone. The others say
 that nothing goes on: an open chat took 1810 ms before the cursor stopped to blink after ten
 seconds.

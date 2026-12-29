@@ -714,7 +714,6 @@
   "Names of OpenClaw. They are refused on every device.": "OpenClaw adları. Her cihazda reddedilirler.",
   "Energy": "Enerji",
   "When agents can be reached": "Ajanlara ne zaman ulaşılabilsin",
-  "open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once a messenger or your network needs it, otherwise open.": "open: uygulama açıkken. charging: telefon şarj olurken de. always: her zaman, yalnızca Android’de. auto: bir mesajlaşma uygulaması veya ağınız gerektirdiğinde her zaman, aksi hâlde open.",
   "The run could not be started. Details: {details}": "Çalıştırma başlatılamadı. Ayrıntılar: {details}",
   "The run could not be started.": "Çalıştırma başlatılamadı.",
   "{name}: {text}": "{name}: {text}",

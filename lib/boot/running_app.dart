@@ -18,6 +18,7 @@ import 'errors/start_guard.dart';
 import 'window/app_window.dart';
 import 'window/first_words.dart';
 import 'window/last_place.dart';
+import 'window/stay_on.dart';
 
 final Logger _log = Logger('app.start');
 
@@ -34,7 +35,10 @@ final class RunningApp {
   final void Function(Widget app) _show;
 
   final LiveValue<Opening> opening = LiveValue(const OpeningGoesOn());
-  late final StartGuard _guard = StartGuard(_around.paths.starts);
+  late final StartGuard _guard = StartGuard(
+    _around.paths.starts,
+    now: _around.now,
+  );
   late final Preferences preferences = Preferences.read(
     _around.paths.preferences,
   );
@@ -49,6 +53,7 @@ final class RunningApp {
   AppCore? core;
   PlaceKeeper? _places;
   FirstWords? _words;
+  StayOn? _stayOn;
   StreamSubscription<SystemEvent>? _windows;
   bool _hasWindow = false;
   bool _isClosed = false;
@@ -126,6 +131,7 @@ final class RunningApp {
         now: _around.now,
       )..start();
       _words = FirstWords(core, _guard, home: _around.paths.phone.home);
+      if (_around.isAndroid) _stayOn = StayOn(core, now: _around.now)..start();
       opening.value = Opened(core);
       _greet();
       await _takeLaunch(core);
@@ -149,7 +155,9 @@ final class RunningApp {
     if (_isClosed || !_hasWindow || _words == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_isClosed) return;
-      navigator.state == null ? _greet() : _words?.say();
+      if (navigator.state == null) return _greet();
+      _words?.say();
+      _stayOn?.look();
     });
   }
 
@@ -171,6 +179,7 @@ final class RunningApp {
     _guard.close();
     await _windows?.cancel();
     await _words?.close();
+    await _stayOn?.close();
     await _places?.close();
     await core?.close();
     opening.close();

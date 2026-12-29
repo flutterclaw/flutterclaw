@@ -4234,6 +4234,30 @@ abstract class Words {
   /// **'Not now'**
   String get bootPausedLater;
 
+  /// Title of a question, before Android asks whether the app may ignore battery optimization
+  ///
+  /// In en, this message translates to:
+  /// **'Let your agents stay on'**
+  String get bootStayOnTitle;
+
+  /// No description provided for @bootStayOnText.
+  ///
+  /// In en, this message translates to:
+  /// **'So that your agents answer while the phone sleeps, Android must not hold FlutterClaw back to save battery. Allow it in the next step. The phone needs a little more battery then.'**
+  String get bootStayOnText;
+
+  /// Button. Android asks next
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get bootStayOnNext;
+
+  /// Button that closes bootStayOnTitle and changes nothing
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get bootStayOnLater;
+
   /// No description provided for @bootDamagedTitle.
   ///
   /// In en, this message translates to:
@@ -11482,6 +11506,18 @@ abstract class Words {
   /// **'Nothing is connected right now.'**
   String get noticeServiceNoLinks;
 
+  /// Title of the permanent notification while the agents of this phone cannot work
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents are paused'**
+  String get noticeServicePaused;
+
+  /// No description provided for @noticeServicePausedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. FlutterClaw tries again by itself.'**
+  String get noticeServicePausedText;
+
   /// No description provided for @noticeServiceWorking.
   ///
   /// In en, this message translates to:
@@ -11518,6 +11554,66 @@ abstract class Words {
   /// **'Something went wrong on this phone. Open the app to start them again.'**
   String get noticeStoppedText;
 
+  /// Below noticeStopped, on Android
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong on this phone. FlutterClaw tries again by itself. Open it to see more.'**
+  String get noticeStoppedRetryText;
+
+  /// Title. They could not be reached for a while and work again
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents were off'**
+  String get noticeOutage;
+
+  /// Why agents could not be reached. Below noticeOutage. The times can be in the middle of a sentence
+  ///
+  /// In en, this message translates to:
+  /// **'From {from} to {to}, because the phone was off.'**
+  String noticeOutagePhone(String from, String to);
+
+  /// Why agents could not be reached. Below noticeOutage. The times can be in the middle of a sentence
+  ///
+  /// In en, this message translates to:
+  /// **'From {from} to {to}, because the app was updated.'**
+  String noticeOutageUpdate(String from, String to);
+
+  /// Why agents could not be reached. Below noticeOutage. The times can be in the middle of a sentence
+  ///
+  /// In en, this message translates to:
+  /// **'From {from} to {to}, because the phone needed the memory for other apps.'**
+  String noticeOutageMemory(String from, String to);
+
+  /// Why agents could not be reached. Below noticeOutage. The times can be in the middle of a sentence
+  ///
+  /// In en, this message translates to:
+  /// **'From {from} to {to}, because the app stopped working.'**
+  String noticeOutageFailure(String from, String to);
+
+  /// Why agents could not be reached. Below noticeOutage. The times can be in the middle of a sentence
+  ///
+  /// In en, this message translates to:
+  /// **'From {from} to {to}, because Android ended the app and gave no reason.'**
+  String noticeOutageSystem(String from, String to);
+
+  /// When agents could not be reached. Below noticeOutage. The times can be in the middle of a sentence
+  ///
+  /// In en, this message translates to:
+  /// **'From {from} to {to}. Android gave no reason.'**
+  String noticeOutageUnknown(String from, String to);
+
+  /// Title. A messenger cannot go on without the user, such as when its key is not valid any more
+  ///
+  /// In en, this message translates to:
+  /// **'{name} doesn’t work'**
+  String noticeMessenger(String name);
+
+  /// No description provided for @noticeMessengerText.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody gets an answer there until you have looked at it. Open FlutterClaw to see what is wrong.'**
+  String get noticeMessengerText;
+
   /// Android refused to start the app by itself
   ///
   /// In en, this message translates to:
@@ -11527,7 +11623,7 @@ abstract class Words {
   /// No description provided for @noticeUnreachableText.
   ///
   /// In en, this message translates to:
-  /// **'Android doesn’t let FlutterClaw start by itself right now. Open the app once, then your agents can be reached again.'**
+  /// **'Android doesn’t let FlutterClaw start by itself right now. It tries again later. If you open the app once, your agents can be reached at once.'**
   String get noticeUnreachableText;
 
   /// State of this phone as a machine: its agents can be used
@@ -12637,7 +12733,7 @@ abstract class Words {
   /// Below the row for battery use
   ///
   /// In en, this message translates to:
-  /// **'Open the settings of the app, choose Battery, then Unrestricted. Some phones name it differently.'**
+  /// **'Tap it and allow FlutterClaw to go on. If a page of the settings opens instead, choose Unrestricted there. Some phones name it differently.'**
   String get phoneBackgroundHow;
 
   /// Row on the page of this phone while the battery is low, the battery saver is on, or the phone is warm
@@ -17005,7 +17101,7 @@ abstract class Words {
   /// No description provided for @settingsSetReachAuto.
   ///
   /// In en, this message translates to:
-  /// **'All the time if you use a messenger or allow access from your network'**
+  /// **'All the time, once an agent and an account are set up'**
   String get settingsSetReachAuto;
 
   /// No description provided for @settingsSetReachOpen.
@@ -17031,6 +17127,48 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Needs more battery'**
   String get settingsSetReachAlwaysMore;
+
+  /// Row and title. Whether the phone stays awake to answer at once, or saves battery
+  ///
+  /// In en, this message translates to:
+  /// **'How well agents can be reached'**
+  String get settingsSetReliability;
+
+  /// No description provided for @settingsSetReliabilityText.
+  ///
+  /// In en, this message translates to:
+  /// **'This is about the time while the screen is off. It changes nothing if agents can be reached only while the app is open.'**
+  String get settingsSetReliabilityText;
+
+  /// No description provided for @settingsSetReliabilityAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone stays awake while it charges. On battery it sleeps where it can and looks at its connections every few minutes.'**
+  String get settingsSetReliabilityAuto;
+
+  /// No description provided for @settingsSetReliabilityMaximum.
+  ///
+  /// In en, this message translates to:
+  /// **'Always at once'**
+  String get settingsSetReliabilityMaximum;
+
+  /// No description provided for @settingsSetReliabilityMaximumMore.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone never sleeps. Best on a charger: it needs much more battery.'**
+  String get settingsSetReliabilityMaximumMore;
+
+  /// No description provided for @settingsSetReliabilitySaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Save battery'**
+  String get settingsSetReliabilitySaving;
+
+  /// No description provided for @settingsSetReliabilitySavingMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers can be late by half an hour or more.'**
+  String get settingsSetReliabilitySavingMore;
 
   /// No description provided for @settingsSetSearchText.
   ///

@@ -4,7 +4,12 @@ import 'dart:ui' as ui;
 
 import 'package:fc_client/fc_client.dart';
 import 'package:fc_native/fc_native.dart'
-    show NativeBackgroundLimits, NativeException, NativeExit, NativeFile;
+    show
+        NativeBackgroundLimits,
+        NativeException,
+        NativeExit,
+        NativeFile,
+        NativeServiceRun;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:logging/logging.dart';
@@ -20,6 +25,7 @@ import 'file_types.dart';
 import 'handed_files.dart';
 import 'links.dart';
 import 'picture_note.dart';
+import 'service_story.dart';
 import 'share_sheet.dart';
 
 final Logger _log = Logger('app.device.outside');
@@ -36,7 +42,9 @@ final class PhoneOutside implements Outside {
     required this._browser,
     required this._pickers,
     this._limits,
+    this._askForBackground,
     this._lastExit,
+    this._serviceRun,
     this._canPaste,
     this._pasted,
     this._copySecret,
@@ -66,8 +74,14 @@ final class PhoneOutside implements Outside {
   /// What the system does to work in the background. Null where nobody can ask.
   final Future<NativeBackgroundLimits> Function()? _limits;
 
+  /// Null where the system knows no such question.
+  final Future<void> Function()? _askForBackground;
+
   /// How the process before this one ended. Null where nobody can ask.
   final Future<NativeExit?> Function()? _lastExit;
+
+  /// Null where no service can run.
+  final Future<NativeServiceRun?> Function()? _serviceRun;
   final BrowserSheet _browser;
   final SystemPickers _pickers;
 
@@ -121,6 +135,12 @@ final class PhoneOutside implements Outside {
   Future<void> openSystemSettings() => _tried('settings', _openSettings);
 
   @override
+  Future<void> askForBackground() => _tried('background', () async {
+    if (_askForBackground case final ask?) return ask();
+    throw const Trouble(TroubleKind.unsupported);
+  });
+
+  @override
   Future<bool?> isFreeInBackground() async {
     try {
       final limits = await _limits?.call();
@@ -135,14 +155,28 @@ final class PhoneOutside implements Outside {
   }
 
   @override
-  Future<UnwantedStop?> lastUnwantedStop() async {
-    final NativeExit? exit;
+  Future<ServiceRun?> serviceRun() async {
     try {
-      exit = await _lastExit?.call();
+      final run = await _serviceRun?.call();
+      return run == null ? null : ServiceStory.of(run, await _findExit());
+    } on Exception catch (error) {
+      _log.info('Nothing known about the service: ${error.runtimeType}');
+      return null;
+    }
+  }
+
+  Future<NativeExit?> _findExit() async {
+    try {
+      return await _lastExit?.call();
     } on Exception catch (error) {
       _log.info('No reason for the last end: ${error.runtimeType}');
       return null;
     }
+  }
+
+  @override
+  Future<UnwantedStop?> lastUnwantedStop() async {
+    final exit = await _findExit();
     if (exit == null || !exit.wasInService) return null;
     final at = DateTime.fromMillisecondsSinceEpoch(exit.atMillis);
     final reason = switch (exit.reason) {

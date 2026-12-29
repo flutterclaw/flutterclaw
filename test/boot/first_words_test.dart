@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/app/state/preferences.dart';
+import 'package:flutterclaw/boot/window/stay_on.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 
 import '../local/support.dart' show obedientModel;
@@ -34,6 +36,41 @@ void main() {
     expect(state, isA<PhoneReady>());
     await tester.leave();
     await phone.endProcess();
+  });
+
+  testWidgets('Android is asked to leave the agents alone, once', (
+    tester,
+  ) async {
+    final phone = welcomed()
+      ..config = const {
+        'energy': {'mode': 'always'},
+      };
+    phone.outside.isFree = false;
+    await phone.open();
+    await tester.show(phone);
+    await tester.touch(findText(englishWords.bootStayOnNext));
+    expect(phone.outside.calls, ['background']);
+    await tester.leave();
+    await phone.endProcess();
+
+    // They said no there. Nobody asks again.
+    await phone.open();
+    await tester.show(phone);
+    await tester.rest();
+    expect(findText(englishWords.bootStayOnTitle), findsNothing);
+    await tester.leave();
+    await phone.endProcess();
+  });
+
+  test('who said no is asked again only when Android has ended the agents', () {
+    final preferences = Preferences.inMemory();
+    final asked = StayOn.askedIn(preferences);
+    final now = DateTime(2027, 1, 4);
+    asked.value = '${now.millisecondsSinceEpoch}';
+    StayOn.wasEnded(preferences, now.add(const Duration(days: 13)));
+    expect(asked.value, isNotNull);
+    StayOn.wasEnded(preferences, now.add(StayOn.pause));
+    expect(asked.value, isNull);
   });
 
   testWidgets('files that were damaged can be shared, once', (tester) async {

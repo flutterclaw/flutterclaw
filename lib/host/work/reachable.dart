@@ -7,6 +7,7 @@ import 'package:fc_native/fc_native.dart'
         NativeServiceNotice,
         NativeServiceStop,
         NativeServiceTriggers,
+        NativeServiceUpkeep,
         NativeSystem;
 import 'package:logging/logging.dart';
 
@@ -69,9 +70,10 @@ final class ReachableService {
   /// Without the service the system may freeze the app at any moment.
   final void Function({required bool isRunning}) _onRunning;
 
-  /// The user wants to be reachable, and Android does not allow it before the
-  /// app was opened again.
+  /// The user wants to be reachable, and Android does not allow it now. Told
+  /// once until it runs again.
   final void Function() _onRefused;
+  bool _hasRefused = false;
 
   /// Null until the settings are known. Whatever the system started before that
   /// is left alone.
@@ -83,9 +85,12 @@ final class ReachableService {
   bool _isTalking = false;
   bool _hasMicrophone = false;
 
-  /// Until the user opens the app again: they pressed *Stop*, or Android does
-  /// not allow it now.
+  /// They pressed *Stop*. Nothing starts it before they open the app again.
   bool _waitsForUser = false;
+
+  /// Android has ended the service or does not let it start now. Whatever wakes
+  /// the phone next is a new chance.
+  bool _waitsForWake = false;
   bool _isSettling = false;
   bool _isDirty = false;
   bool _isClosed = false;
@@ -94,8 +99,9 @@ final class ReachableService {
   Availability? get mode => _mode;
   set mode(Availability? value) {
     if (value == _mode || value == null) return;
+    // Somebody may have pressed *Stop* before this process began.
+    if (_mode != null) _waitsForUser = _waitsForWake = false;
     _mode = value;
-    _waitsForUser = false;
     unawaited(_setTriggers(value));
     review();
   }
@@ -109,6 +115,21 @@ final class ReachableService {
     ),
   );
 
+  /// How the service keeps the phone reachable while it runs. The system also
+  /// starts it without us, so the native side remembers it.
+  set upkeep(NativeServiceUpkeep value) {
+    final before = _upkeep;
+    if (!_isAndroid ||
+        value.hold == before?.hold &&
+            value.pulseMinutes == before?.pulseMinutes) {
+      return;
+    }
+    _upkeep = value;
+    unawaited(_trying(() => _system.setServiceUpkeep(value)));
+  }
+
+  NativeServiceUpkeep? _upkeep;
+
   bool get _isWished => switch (_mode) {
     Availability.always => true,
     Availability.whileCharging => _isCharging(),
@@ -121,9 +142,12 @@ final class ReachableService {
   /// Whether the service runs, as far as that is known.
   bool? get isRunning => _isRunning;
 
-  /// A process that was started by the service finds it running.
-  void found({required bool isRunning}) {
-    if (_isRunning == null) _setRunning(isRunning);
+  /// A process that was started by the service finds it running. Another one
+  /// may begin for an alarm after the user has pressed *Stop*.
+  void found({required bool isRunning, bool wasStoppedByUser = false}) {
+    if (_isRunning != null) return;
+    _waitsForUser = wasStoppedByUser && !_isForeground();
+    _setRunning(isRunning);
   }
 
   void _setRunning(bool value) {
@@ -144,7 +168,18 @@ final class ReachableService {
 
   /// The user came or went.
   void foregroundChanged() {
-    if (_isForeground()) _waitsForUser = false;
+    if (_isForeground()) {
+      _waitsForUser = false;
+      _waitsForWake = false;
+      _hasRefused = false;
+    }
+    review();
+  }
+
+  /// The phone woke up, for an alarm or a look at the connections.
+  void woken() {
+    if (!_waitsForWake) return;
+    _waitsForWake = false;
     review();
   }
 
@@ -153,6 +188,7 @@ final class ReachableService {
   void chargingChanged() {
     if (_mode == Availability.whileCharging && _isCharging()) {
       _waitsForUser = false;
+      _waitsForWake = false;
     }
     review();
   }
@@ -188,9 +224,13 @@ final class ReachableService {
       return;
     }
     _setRunning(false);
-    _waitsForUser = true;
-    // *Stop* means everything, not only the notification.
-    if (by == NativeServiceStop.user) _stopWork();
+    if (by == NativeServiceStop.user) {
+      _waitsForUser = true;
+      // *Stop* means everything, not only the notification.
+      _stopWork();
+    } else {
+      _waitsForWake = true;
+    }
   }
 
   /// Compares what should be with what is.
@@ -213,6 +253,7 @@ final class ReachableService {
     final isWished = !_isClosed && _isWished;
     final isWanted =
         !_waitsForUser &&
+        !_waitsForWake &&
         (isWished || !_isClosed && (_isForWork || _isTalking));
     if (!isWanted) {
       // Before the settings are known, only what we started ourselves.
@@ -234,13 +275,17 @@ final class ReachableService {
       // Starting one that runs only changes its words and its type.
       await _start(isWorking: isWorking, usesMicrophone: usesMicrophone);
       _runsForWork = isWorking;
+      _hasRefused = false;
       _setRunning(true);
     } on NativeException catch (error) {
       if (error.code != NativeErrorCode.background) rethrow;
       // The work goes on for as long as Android lets it.
       _log.info('The service cannot start from the background');
-      _waitsForUser = true;
-      if (isWished && _isRunning != true) _onRefused();
+      _waitsForWake = true;
+      if (isWished && _isRunning != true && !_hasRefused) {
+        _hasRefused = true;
+        _onRefused();
+      }
     }
   }
 

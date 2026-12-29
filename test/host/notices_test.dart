@@ -916,6 +916,22 @@ void main() {
       },
     );
 
+    test('of the app itself about two things are two', () async {
+      for (final name in ['telegram', 'slack']) {
+        office.center.tell(
+          AppNews.messenger,
+          about: name,
+          title: name,
+          text: '',
+        );
+      }
+      await pumpEventQueue();
+      expect(office.shown, hasLength(2));
+      office.center.takeBack(AppNews.messenger, about: 'slack');
+      await pumpEventQueue();
+      expect(office.shown.values.single.title, 'telegram');
+    });
+
     test('of another machine comes when the user was waiting', () async {
       final waited = office.studio.addChat(chatId: 'a')
         ..update(isRunning: true);

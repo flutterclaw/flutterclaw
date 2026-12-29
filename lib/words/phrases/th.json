@@ -714,7 +714,6 @@
   "Names of OpenClaw. They are refused on every device.": "ชื่อของ OpenClaw คำสั่งเหล่านี้จะถูกปฏิเสธบนทุกอุปกรณ์",
   "Energy": "พลังงาน",
   "When agents can be reached": "ติดต่อเอเจนต์ได้เมื่อใด",
-  "open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once a messenger or your network needs it, otherwise open.": "open คือขณะที่แอปเปิดอยู่ ส่วน charging รวมถึงขณะชาร์จโทรศัพท์ด้วย ส่วน always คือตลอดเวลา (เฉพาะ Android) และ auto จะเป็น always เมื่อแอปส่งข้อความหรือเครือข่ายของคุณต้องใช้ นอกนั้นจะเป็น open",
   "The run could not be started. Details: {details}": "เริ่มรอบนี้ไม่ได้ รายละเอียด: {details}",
   "The run could not be started.": "เริ่มรอบนี้ไม่ได้",
   "{name}: {text}": "{name}: {text}",

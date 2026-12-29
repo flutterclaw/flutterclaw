@@ -174,6 +174,17 @@ void main() {
       expect(system.wake, isNull);
     });
 
+    test('a look at the connections does not use up the alarm', () async {
+      await bell.schedule(nine);
+      var wakes = 0;
+      bell.wakes.listen((_) => wakes++);
+      bell.ring(NativeWakeReason.pulse);
+      await pumpEventQueue();
+      expect(wakes, 1);
+      await bell.schedule(nine);
+      expect(system.alarms, hasLength(1));
+    });
+
     test('the last request wins', () async {
       final gate = system.gate = Completer<void>();
       final all = [
@@ -372,6 +383,74 @@ void main() {
       service.chargingChanged();
       await pumpEventQueue();
       expect(system.service, isNotNull);
+    });
+
+    test('stop still counts in the next process', () async {
+      isForeground = false;
+      service
+        ..found(isRunning: false, wasStoppedByUser: true)
+        ..mode = Availability.always
+        ..woken();
+      await pumpEventQueue();
+      expect(system.service, isNull);
+      expect(system.triggers?.onBoot, isTrue);
+      isForeground = true;
+      service.foregroundChanged();
+      await pumpEventQueue();
+      expect(system.service, isNotNull);
+    });
+
+    test('comes back by itself after Android has ended it', () async {
+      service.mode = Availability.always;
+      isForeground = false;
+      await pumpEventQueue();
+      system.stopServiceAs(NativeServiceStop.system);
+      await pumpEventQueue();
+      service.review();
+      await pumpEventQueue();
+      expect(system.service, isNull);
+      service.woken();
+      await pumpEventQueue();
+      expect(system.service, isNotNull);
+      expect(stops, 0);
+    });
+
+    test('is asked for at each wake, and the user hears it once', () async {
+      system.refusal = const NativeException(NativeErrorCode.background, 'No');
+      isForeground = false;
+      service.mode = Availability.always;
+      for (var i = 0; i < 3; i++) {
+        await pumpEventQueue();
+        service.woken();
+      }
+      await pumpEventQueue();
+      expect(refusals, 1);
+      system.refusal = null;
+      service.woken();
+      await pumpEventQueue();
+      expect(system.service, isNotNull);
+      // Another time is news again.
+      system
+        ..stopServiceAs(NativeServiceStop.system)
+        ..refusal = const NativeException(NativeErrorCode.background, 'No');
+      await pumpEventQueue();
+      service.woken();
+      await pumpEventQueue();
+      expect(refusals, 2);
+    });
+
+    test('is told how to go on when that changes', () async {
+      NativeServiceUpkeep next(NativeHold hold) =>
+          NativeServiceUpkeep(hold: hold, pulseMinutes: 10);
+      service
+        ..upkeep = next(NativeHold.whileCharging)
+        ..upkeep = next(NativeHold.whileCharging)
+        ..upkeep = next(NativeHold.always);
+      await pumpEventQueue();
+      expect(system.upkeeps.map((upkeep) => upkeep.hold), [
+        NativeHold.whileCharging,
+        NativeHold.always,
+      ]);
     });
 
     test('is not asked for again and again when Android refuses', () async {

@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:fc_client/fc_client.dart';
+import 'package:fc_core/fc_core.dart' show ManualClock;
 import 'package:fc_native/fc_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/navigation/place.dart';
+import 'package:flutterclaw/boot/life/recovery.dart';
 import 'package:flutterclaw/boot/window/app_window.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 
@@ -178,6 +180,42 @@ void main() {
     await eventually(
       () => app.navigator.place.destination == Destination.inbox,
     );
+  });
+
+  test('a server that nobody looks at gets its agents back', () async {
+    final clock = ManualClock();
+    final phone = AppPhone(llm: obedientModel, clock: clock)
+      ..config = const {
+        'energy': {'mode': 'always'},
+      };
+    // The service starts the process, as after a restart of the phone.
+    void boot() => phone.native.system
+      ..service = NativeServiceNotice(
+        title: '',
+        text: '',
+        stopLabel: '',
+        usesMicrophone: false,
+      )
+      ..isUiAttached = false
+      ..state.isForeground = false;
+    boot();
+    phone.vault.isLocked = true;
+    await phone.open(waitsForAgents: false);
+    final state = phone.core.phone.state;
+    await until(state, (state) => state is PhoneBroken);
+    await pumpEventQueue();
+    final system = phone.native.system;
+    expect(system.triggers, isNull, reason: 'What was armed stays armed');
+    expect(system.service, isNotNull);
+    expect(phone.native.notices.shown, hasLength(1));
+
+    phone.vault.isLocked = false;
+    clock.advance(Recovery.pauses.first);
+    system.emit(Woken(reason: NativeWakeReason.pulse));
+    expect(await until(state, (it) => it is PhoneReady), isA<PhoneReady>());
+    await eventually(() => system.triggers?.onBoot ?? false);
+    expect(system.service?.title, 'Your agents can be reached');
+    expect(system.upkeep?.pulseMinutes, 10);
   });
 
   test('after three sudden ends the agents wait for the user', () async {

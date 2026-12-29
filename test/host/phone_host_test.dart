@@ -380,6 +380,10 @@ final class LateSystem implements NativeSystem {
       answer.future.then((_) => _system.isServiceRunning());
 
   @override
+  Future<bool> wasServiceStoppedByUser() =>
+      answer.future.then((_) => _system.wasServiceStoppedByUser());
+
+  @override
   Future<void> setServiceTriggers(NativeServiceTriggers triggers) =>
       _system.setServiceTriggers(triggers);
 

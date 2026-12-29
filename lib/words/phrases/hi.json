@@ -714,7 +714,6 @@
   "Names of OpenClaw. They are refused on every device.": "OpenClaw के नाम। ये हर डिवाइस पर मना कर दिए जाते हैं।",
   "Energy": "बैटरी",
   "When agents can be reached": "एजेंटों तक कब पहुँचा जा सके",
-  "open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once a messenger or your network needs it, otherwise open.": "open: ऐप खुला होने पर। charging: फ़ोन चार्ज होते समय भी। always: हर समय, सिर्फ़ Android पर। auto: मैसेजिंग ऐप या आपके नेटवर्क को ज़रूरत होते ही हर समय, वरना open।",
   "The run could not be started. Details: {details}": "रूटीन शुरू नहीं हो सका। ब्योरा: {details}",
   "The run could not be started.": "रूटीन शुरू नहीं हो सका।",
   "{name}: {text}": "{name}: {text}",

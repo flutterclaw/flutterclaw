@@ -572,7 +572,7 @@
     "description": "Why agents were stopped. Below phoneStopped",
     "placeholders": {"when": {"type": "String", "example": "Today, 14:02"}}
   },
-  "phoneBackgroundHow": "Open the settings of the app, choose Battery, then Unrestricted. Some phones name it differently.",
+  "phoneBackgroundHow": "Tap it and allow FlutterClaw to go on. If a page of the settings opens instead, choose Unrestricted there. Some phones name it differently.",
   "@phoneBackgroundHow": {
     "description": "Below the row for battery use"
   },

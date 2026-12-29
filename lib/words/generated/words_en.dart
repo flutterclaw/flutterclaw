@@ -2585,6 +2585,19 @@ class WordsEn extends Words {
   String get bootPausedLater => 'Not now';
 
   @override
+  String get bootStayOnTitle => 'Let your agents stay on';
+
+  @override
+  String get bootStayOnText =>
+      'So that your agents answer while the phone sleeps, Android must not hold FlutterClaw back to save battery. Allow it in the next step. The phone needs a little more battery then.';
+
+  @override
+  String get bootStayOnNext => 'Continue';
+
+  @override
+  String get bootStayOnLater => 'Not now';
+
+  @override
   String get bootDamagedTitle => 'Your chats couldn’t be read';
 
   @override
@@ -7154,6 +7167,13 @@ class WordsEn extends Words {
   String get noticeServiceNoLinks => 'Nothing is connected right now.';
 
   @override
+  String get noticeServicePaused => 'Your agents are paused';
+
+  @override
+  String get noticeServicePausedText =>
+      'Something went wrong. FlutterClaw tries again by itself.';
+
+  @override
   String get noticeServiceWorking => 'An agent is still working';
 
   @override
@@ -7174,11 +7194,57 @@ class WordsEn extends Words {
       'Something went wrong on this phone. Open the app to start them again.';
 
   @override
+  String get noticeStoppedRetryText =>
+      'Something went wrong on this phone. FlutterClaw tries again by itself. Open it to see more.';
+
+  @override
+  String get noticeOutage => 'Your agents were off';
+
+  @override
+  String noticeOutagePhone(String from, String to) {
+    return 'From $from to $to, because the phone was off.';
+  }
+
+  @override
+  String noticeOutageUpdate(String from, String to) {
+    return 'From $from to $to, because the app was updated.';
+  }
+
+  @override
+  String noticeOutageMemory(String from, String to) {
+    return 'From $from to $to, because the phone needed the memory for other apps.';
+  }
+
+  @override
+  String noticeOutageFailure(String from, String to) {
+    return 'From $from to $to, because the app stopped working.';
+  }
+
+  @override
+  String noticeOutageSystem(String from, String to) {
+    return 'From $from to $to, because Android ended the app and gave no reason.';
+  }
+
+  @override
+  String noticeOutageUnknown(String from, String to) {
+    return 'From $from to $to. Android gave no reason.';
+  }
+
+  @override
+  String noticeMessenger(String name) {
+    return '$name doesn’t work';
+  }
+
+  @override
+  String get noticeMessengerText =>
+      'Nobody gets an answer there until you have looked at it. Open FlutterClaw to see what is wrong.';
+
+  @override
   String get noticeUnreachable => 'Your agents can’t be reached';
 
   @override
   String get noticeUnreachableText =>
-      'Android doesn’t let FlutterClaw start by itself right now. Open the app once, then your agents can be reached again.';
+      'Android doesn’t let FlutterClaw start by itself right now. It tries again later. If you open the app once, your agents can be reached at once.';
 
   @override
   String get phoneReady => 'Ready';
@@ -7855,7 +7921,7 @@ class WordsEn extends Words {
 
   @override
   String get phoneBackgroundHow =>
-      'Open the settings of the app, choose Battery, then Unrestricted. Some phones name it differently.';
+      'Tap it and allow FlutterClaw to go on. If a page of the settings opens instead, choose Unrestricted there. Some phones name it differently.';
 
   @override
   String get phoneSaving => 'The agents save battery';
@@ -10623,7 +10689,7 @@ class WordsEn extends Words {
 
   @override
   String get settingsSetReachAuto =>
-      'All the time if you use a messenger or allow access from your network';
+      'All the time, once an agent and an account are set up';
 
   @override
   String get settingsSetReachOpen => 'While the app is open';
@@ -10636,6 +10702,31 @@ class WordsEn extends Words {
 
   @override
   String get settingsSetReachAlwaysMore => 'Needs more battery';
+
+  @override
+  String get settingsSetReliability => 'How well agents can be reached';
+
+  @override
+  String get settingsSetReliabilityText =>
+      'This is about the time while the screen is off. It changes nothing if agents can be reached only while the app is open.';
+
+  @override
+  String get settingsSetReliabilityAuto =>
+      'The phone stays awake while it charges. On battery it sleeps where it can and looks at its connections every few minutes.';
+
+  @override
+  String get settingsSetReliabilityMaximum => 'Always at once';
+
+  @override
+  String get settingsSetReliabilityMaximumMore =>
+      'The phone never sleeps. Best on a charger: it needs much more battery.';
+
+  @override
+  String get settingsSetReliabilitySaving => 'Save battery';
+
+  @override
+  String get settingsSetReliabilitySavingMore =>
+      'Answers can be late by half an hour or more.';
 
   @override
   String get settingsSetSearchText =>

@@ -54,7 +54,8 @@ An empty default means that nothing is set; the text says what applies then.
 
 **Advanced** shows the settings without a `<…>` in their name. The others belong to the pages of accounts,
 messengers and services, which do not offer all of them. With `energy.mode` on `auto`, an Android phone stays
-reachable once a messenger is connected or it is open to your network. `always` is for Android only.
+reachable once it has an agent and an account, a messenger, or is open to your network. `always` and
+`energy.reliability` are for Android only.
 
 <!-- settings:begin -->
 
@@ -117,7 +118,8 @@ reachable once a messenger is connected or it is open to your network. `always` 
 | `gateway.peer_api_port` | `8642` | Programs made for Hermes try port 8642 by themselves. 1024 to 65535. |
 | `gateway.nodes.commands.allow` | empty | Names of OpenClaw such as camera.snap or screen.record. Agents can use them only if they are listed here. |
 | `gateway.nodes.commands.deny` | empty | Names of OpenClaw. They are refused on every device. |
-| `energy.mode` | `auto` | open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once a messenger or your network needs it, otherwise open. |
+| `energy.mode` | `auto` | open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once the phone has an agent and an account, otherwise open. |
+| `energy.reliability` | `auto` | While they can be reached all the time, on Android only. auto: the phone stays awake while it charges, and otherwise looks at its connections every few minutes. maximum: it always stays awake, which needs much more battery. saving: it never stays awake for this, and answers can be late. |
 
 <!-- settings:end -->
 

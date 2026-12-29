@@ -11,6 +11,7 @@ import 'package:fc_native/fc_native.dart'
         NativeException,
         NativeInfo,
         NativeServiceNotice,
+        NativeServiceUpkeep,
         NativeStatus,
         ServiceStopped,
         StatusChanged,
@@ -305,7 +306,27 @@ final class PhoneHost implements HostServices {
 
   /// When the agents of this phone can be reached. Set it as soon as the
   /// settings are read, and when they change.
-  set availability(Availability value) => _service.mode = value;
+  set availability(Availability? value) => _service.mode = value;
+
+  /// Null until it was set.
+  Availability? get availability => _service.mode;
+
+  /// What keeps the connections alive while they can be reached.
+  set upkeep(NativeServiceUpkeep value) => _service.upkeep = value;
+
+  /// The agents do not work now. The service goes on, so that they can come
+  /// back without the user.
+  set isPaused(bool value) {
+    if (value == _isPaused) return;
+    _isPaused = value;
+    _service.wordsChanged();
+  }
+
+  bool _isPaused = false;
+
+  /// The system woke the phone for its agents.
+  Stream<void> get woken => _woken.stream;
+  final StreamController<void> _woken = StreamController.broadcast();
 
   /// Whether the user and an agent talk, with the microphone.
   set isTalking(bool value) => _service.isTalking = value;
@@ -344,12 +365,20 @@ final class PhoneHost implements HostServices {
     if (_isAndroid) {
       unawaited(
         _later(
-          _native.system.isServiceRunning(),
-          (isRunning) => _service.found(isRunning: isRunning),
+          _findService(),
+          (service) => _service.found(
+            isRunning: service.isRunning,
+            wasStoppedByUser: service.wasStopped,
+          ),
         ),
       );
     }
   }
+
+  Future<({bool isRunning, bool wasStopped})> _findService() async => (
+    isRunning: await _native.system.isServiceRunning(),
+    wasStopped: await _native.system.wasServiceStoppedByUser(),
+  );
 
   Future<void> _later<T>(Future<T> call, void Function(T value) take) async {
     try {
@@ -383,6 +412,8 @@ final class PhoneHost implements HostServices {
         leases.expired(leaseId);
       case Woken(:final reason):
         wakes.ring(reason);
+        _service.woken();
+        _woken.add(null);
       case ServiceStopped(:final by):
         _service.stopped(by);
       default:
@@ -430,6 +461,10 @@ final class PhoneHost implements HostServices {
     final (title, text) = switch ((isWorking, usesMicrophone)) {
       (_, true) => (words.noticeServiceTalking, words.noticeServiceTalkingText),
       (true, _) => (words.noticeServiceWorking, words.noticeServiceWorkingText),
+      _ when _isPaused => (
+        words.noticeServicePaused,
+        words.noticeServicePausedText,
+      ),
       _ => (
         words.noticeServiceReachable,
         _reachableText ?? words.noticeServiceReachableText,
@@ -458,6 +493,7 @@ final class PhoneHost implements HostServices {
     await leases.close();
     _service.close();
     _others.close();
+    await _woken.close();
     _status.close();
     _system.close();
     _isServed.close();

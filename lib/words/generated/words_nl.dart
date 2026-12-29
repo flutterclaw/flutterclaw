@@ -2601,6 +2601,19 @@ class WordsNl extends Words {
   String get bootPausedLater => 'Niet nu';
 
   @override
+  String get bootStayOnTitle => 'Let your agents stay on';
+
+  @override
+  String get bootStayOnText =>
+      'So that your agents answer while the phone sleeps, Android must not hold FlutterClaw back to save battery. Allow it in the next step. The phone needs a little more battery then.';
+
+  @override
+  String get bootStayOnNext => 'Continue';
+
+  @override
+  String get bootStayOnLater => 'Not now';
+
+  @override
   String get bootDamagedTitle => 'Je chats konden niet worden gelezen';
 
   @override
@@ -7185,6 +7198,13 @@ class WordsNl extends Words {
   String get noticeServiceNoLinks => 'Er is nu niets verbonden.';
 
   @override
+  String get noticeServicePaused => 'Your agents are paused';
+
+  @override
+  String get noticeServicePausedText =>
+      'Something went wrong. FlutterClaw tries again by itself.';
+
+  @override
   String get noticeServiceWorking => 'Een agent is nog bezig';
 
   @override
@@ -7202,6 +7222,52 @@ class WordsNl extends Words {
   @override
   String get noticeStoppedText =>
       'Er is iets misgegaan op deze telefoon. Open de app om ze weer te starten.';
+
+  @override
+  String get noticeStoppedRetryText =>
+      'Something went wrong on this phone. FlutterClaw tries again by itself. Open it to see more.';
+
+  @override
+  String get noticeOutage => 'Your agents were off';
+
+  @override
+  String noticeOutagePhone(String from, String to) {
+    return 'From $from to $to, because the phone was off.';
+  }
+
+  @override
+  String noticeOutageUpdate(String from, String to) {
+    return 'From $from to $to, because the app was updated.';
+  }
+
+  @override
+  String noticeOutageMemory(String from, String to) {
+    return 'From $from to $to, because the phone needed the memory for other apps.';
+  }
+
+  @override
+  String noticeOutageFailure(String from, String to) {
+    return 'From $from to $to, because the app stopped working.';
+  }
+
+  @override
+  String noticeOutageSystem(String from, String to) {
+    return 'From $from to $to, because Android ended the app and gave no reason.';
+  }
+
+  @override
+  String noticeOutageUnknown(String from, String to) {
+    return 'From $from to $to. Android gave no reason.';
+  }
+
+  @override
+  String noticeMessenger(String name) {
+    return '$name doesn’t work';
+  }
+
+  @override
+  String get noticeMessengerText =>
+      'Nobody gets an answer there until you have looked at it. Open FlutterClaw to see what is wrong.';
 
   @override
   String get noticeUnreachable => 'Je agents zijn niet bereikbaar';
@@ -10691,6 +10757,31 @@ class WordsNl extends Words {
 
   @override
   String get settingsSetReachAlwaysMore => 'Kost meer batterij';
+
+  @override
+  String get settingsSetReliability => 'How well agents can be reached';
+
+  @override
+  String get settingsSetReliabilityText =>
+      'This is about the time while the screen is off. It changes nothing if agents can be reached only while the app is open.';
+
+  @override
+  String get settingsSetReliabilityAuto =>
+      'The phone stays awake while it charges. On battery it sleeps where it can and looks at its connections every few minutes.';
+
+  @override
+  String get settingsSetReliabilityMaximum => 'Always at once';
+
+  @override
+  String get settingsSetReliabilityMaximumMore =>
+      'The phone never sleeps. Best on a charger: it needs much more battery.';
+
+  @override
+  String get settingsSetReliabilitySaving => 'Save battery';
+
+  @override
+  String get settingsSetReliabilitySavingMore =>
+      'Answers can be late by half an hour or more.';
 
   @override
   String get settingsSetSearchText =>

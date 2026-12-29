@@ -51,7 +51,7 @@ void main() {
       await reveal(tester, find.text('Battery use'));
       expect(find.textContaining('Android may hold back'), findsOneWidget);
       await tapOn(tester, find.text('Battery use'));
-      expect(app.outside.calls, ['system settings']);
+      expect(app.outside.calls, ['background']);
 
       app.outside.isFree = true;
       tester.binding
@@ -59,6 +59,23 @@ void main() {
         ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpAndSettle();
       expect(find.text('Unrestricted'), findsOneWidget);
+      await tapOn(tester, find.text('Battery use'));
+      expect(app.outside.calls.last, 'system settings');
+    });
+
+    testWidgets('says when the agents were off', (tester) async {
+      app.outside.service = ServiceRun(
+        since: app.now,
+        start: ServiceStart.phoneOn,
+        outage: Outage(
+          from: app.now.subtract(const Duration(hours: 1)),
+          to: app.now,
+          reason: OutageReason.phoneOff,
+        ),
+      );
+      await show(tester, const [ThisPhoneSpot()]);
+      await reveal(tester, find.text('Your agents were off'));
+      expect(find.textContaining('because the phone was off'), findsOneWidget);
     });
 
     testWidgets('says why the agents were stopped', (tester) async {
