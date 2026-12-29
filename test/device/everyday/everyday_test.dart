@@ -12,6 +12,7 @@ import 'package:flutterclaw/device/everyday/apps.dart';
 import 'package:flutterclaw/device/everyday/clipboard.dart';
 import 'package:flutterclaw/device/everyday/doors.dart';
 import 'package:flutterclaw/device/everyday/messages.dart';
+import 'package:flutterclaw/device/everyday/opening_reach.dart';
 import 'package:flutterclaw/device/everyday/posted_notices.dart';
 import 'package:flutterclaw/device/everyday/readings.dart';
 import 'package:flutterclaw/device/outside/file_picking.dart';
@@ -177,22 +178,31 @@ void main() {
       bool isProtected = false,
       bool isBrowser = false,
       bool isMessenger = false,
+      bool isSystem = false,
+      bool hasIcon = true,
     }) => ScreenApp(
       packageName: id,
       name: name,
       isProtected: isProtected,
       isBrowser: isBrowser,
       isMessenger: isMessenger,
+      isSystem: isSystem,
+      hasIcon: hasIcon,
     );
     fake.screen.installed = [
       app('b', 'zoo', isProtected: true),
       app('a', 'Ant', isBrowser: true, isMessenger: true),
+      app('c', 'keys', isSystem: true, hasIcon: false),
     ];
     final apps = await PhoneApps(fake.screen).list();
     expect([for (final app in apps) app.name], ['Ant', 'zoo']);
     expect([for (final app in apps) app.isProtected], [false, true]);
     expect([for (final app in apps) app.isBrowser], [true, false]);
     expect([for (final app in apps) app.isMessenger], [true, false]);
+    final all = await PhoneApps(fake.screen).list(isAll: true);
+    expect([for (final app in all) app.name], ['Ant', 'keys', 'zoo']);
+    expect([for (final app in all) app.isSystem], [false, true, false]);
+    expect([for (final app in all) app.hasIcon], [true, false, true]);
   });
 
   test('an app does not open while the user has the phone', () async {
@@ -226,6 +236,7 @@ void main() {
     late _Pickers pickers;
     late List<List<String>> shared;
     late bool showsContent;
+    late OpeningReach reach;
     NoticeAgent? agent;
 
     setUp(() {
@@ -233,6 +244,11 @@ void main() {
       pickers = _Pickers();
       shared = [];
       showsContent = true;
+      reach = OpeningReach(
+        fake.screen,
+        isOnScreen: () => isOnScreen,
+        onChange: () {},
+      );
       agent = NoticeAgent(id: 'k', name: 'Kay', color: 1);
       addTearDown(() => directory.deleteSync(recursive: true));
     });
@@ -251,7 +267,7 @@ void main() {
         ),
         pickers: pickers,
         isAndroid: isAndroid,
-        isOnScreen: () => isOnScreen,
+        reach: reach,
         showsContent: () => showsContent,
         agentOf: (name) => agent,
         hiddenText: (name) => 'News from $name',
@@ -284,6 +300,25 @@ void main() {
       isOnScreen = false;
       await expectLater(
         doors().open(Uri.parse('https://example.com')),
+        throwsObstacle(Obstacle.needsScreen),
+      );
+    });
+
+    test('open from behind what the user has allowed', () async {
+      isOnScreen = false;
+      await reach.refresh();
+      expect(doors().opensFromAnywhere, isFalse);
+      fake.screen.isAppOnScreen = false;
+      fake.screen.isAboveOthers = true;
+      await reach.refresh();
+      expect(doors().opensFromAnywhere, isTrue);
+      // The plugin needs a window, which the app may not have now.
+      await doors().open(Uri.parse('https://example.com'));
+      expect(opened, isEmpty);
+      expect(fake.screen.actions, ['openAddress https://example.com']);
+      await doors().openSettings(SettingsPage.aboveOthers);
+      await expectLater(
+        doors().share(text: 'x'),
         throwsObstacle(Obstacle.needsScreen),
       );
     });

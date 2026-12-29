@@ -2614,6 +2614,13 @@ class WordsEn extends Words {
   String get appsRemove => 'Remove';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => 'When you are not there';
 
   @override
@@ -2630,43 +2637,6 @@ class WordsEn extends Words {
   @override
   String get appsWakeLock =>
       'A phone with a PIN, a pattern or a fingerprint stays locked, and agents can’t use other apps until you unlock it. A lock that opens with a swipe is no obstacle.';
-
-  @override
-  String get appsStoreTitle => 'Not in this edition';
-
-  @override
-  String get appsStoreText =>
-      'Google Play doesn’t allow apps like this one to tap and read in other apps. The edition from GitHub can do it.';
-
-  @override
-  String get appsStoreGet => 'See the edition on GitHub';
-
-  @override
-  String get appsStoreMove =>
-      'It takes the place of this app and keeps its data. If the phone refuses to install it, remove this app first. That deletes its data, so make a backup under Storage before.';
-
-  @override
-  String get appsStoreCan => 'What works here';
-
-  @override
-  String get appsStoreOpen => 'Open apps and links';
-
-  @override
-  String get appsStoreOpenMore =>
-      'Your agent brings an app, a page or a place on the map to the screen.';
-
-  @override
-  String get appsStoreShare => 'Prepare and hand over';
-
-  @override
-  String get appsStoreShareMore =>
-      'A message, a mail or a file, which you send yourself';
-
-  @override
-  String get appsStoreClock => 'Alarms, timers, calendar and music';
-
-  @override
-  String get appsStoreClockMore => 'Without opening the other app';
 
   @override
   String get askAllowed => 'You allowed it';
@@ -8638,13 +8608,6 @@ class WordsEn extends Words {
       'This phone can’t run it. Your agents work with files, the web and everything else without it.';
 
   @override
-  String get phoneLinuxLeftOut => 'Not in the app from Google Play';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Play doesn’t let an app run programs that don’t come with it. The full edition of FlutterClaw can. It is on the page of the project on GitHub, not in the store.';
-
-  @override
   String get pickModel => 'Model';
 
   @override
@@ -10143,7 +10106,7 @@ class WordsEn extends Words {
 
   @override
   String get searchWordsApps =>
-      'accessibility, screen, tap, type, operate, control, automation, Google Play, wake, WhatsApp';
+      'accessibility, screen, tap, type, operate, control, automation, wake, WhatsApp';
 
   @override
   String get searchWordsLendingHistory =>
@@ -12173,10 +12136,6 @@ class WordsEn extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      'The phone stays awake while it charges. On battery it sleeps where it can and looks at its connections every few minutes.';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       'The phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes.';
 
   @override
@@ -13099,7 +13058,7 @@ class WordsEn extends Words {
 
   @override
   String get welcomeNotePlaceMissing =>
-      'This edition can’t notice places, so it does not run. The edition from GitHub can.';
+      'This phone can’t notice places, so it does not run.';
 
   @override
   String welcomeNoteLeftOut(String name) {
@@ -13258,13 +13217,6 @@ class WordsEn extends Words {
 
   @override
   String get welcomeNoteSignalAbout => 'The old chats are still there to read.';
-
-  @override
-  String get welcomeNotePlay => 'Some things are not in this version';
-
-  @override
-  String get welcomeNotePlayAbout =>
-      'It can’t control other apps, notice places or run Linux commands.';
 
   @override
   String get welcomeNoteAppleMessengers =>

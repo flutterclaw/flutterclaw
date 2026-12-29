@@ -44,7 +44,7 @@ android {
         }
     }
 
-    // The helper that starts commands of the sandbox. The app leaves it out of builds without one.
+    // The helper that starts commands of the sandbox.
     externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")

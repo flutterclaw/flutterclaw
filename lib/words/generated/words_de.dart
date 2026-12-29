@@ -2636,6 +2636,13 @@ class WordsDe extends Words {
   String get appsRemove => 'Entfernen';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => 'Wenn du nicht da bist';
 
   @override
@@ -2652,43 +2659,6 @@ class WordsDe extends Words {
   @override
   String get appsWakeLock =>
       'Ein Telefon mit PIN, Muster oder Fingerabdruck bleibt gesperrt, und Agenten können andere Apps erst nutzen, wenn du es entsperrst. Eine Sperre, die sich mit Wischen öffnet, ist kein Hindernis.';
-
-  @override
-  String get appsStoreTitle => 'Nicht in dieser Ausgabe';
-
-  @override
-  String get appsStoreText =>
-      'Google Play erlaubt Apps wie dieser nicht, in anderen Apps zu tippen und zu lesen. Die Ausgabe von GitHub kann das.';
-
-  @override
-  String get appsStoreGet => 'Ausgabe auf GitHub ansehen';
-
-  @override
-  String get appsStoreMove =>
-      'Sie tritt an die Stelle dieser App und behält ihre Daten. Wenn das Telefon die Installation ablehnt, entferne zuerst diese App. Dabei werden ihre Daten gelöscht, also erstelle vorher unter „Speicher und Backup“ ein Backup.';
-
-  @override
-  String get appsStoreCan => 'Was hier funktioniert';
-
-  @override
-  String get appsStoreOpen => 'Apps und Links öffnen';
-
-  @override
-  String get appsStoreOpenMore =>
-      'Dein Agent bringt eine App, eine Seite oder einen Ort auf der Karte auf den Bildschirm.';
-
-  @override
-  String get appsStoreShare => 'Vorbereiten und übergeben';
-
-  @override
-  String get appsStoreShareMore =>
-      'Eine Nachricht, eine E-Mail oder eine Datei, die du selbst sendest';
-
-  @override
-  String get appsStoreClock => 'Wecker, Timer, Kalender und Musik';
-
-  @override
-  String get appsStoreClockMore => 'Ohne die andere App zu öffnen';
 
   @override
   String get askAllowed => 'Von dir erlaubt';
@@ -8700,13 +8670,6 @@ class WordsDe extends Words {
       'Dieses Telefon kann es nicht ausführen. Deine Agenten arbeiten auch ohne es mit Dateien, dem Web und allem anderen.';
 
   @override
-  String get phoneLinuxLeftOut => 'Nicht in der App von Google Play';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Play lässt eine App keine Programme ausführen, die nicht in ihr enthalten sind. Die vollständige Ausgabe von FlutterClaw kann das. Sie liegt auf der Seite des Projekts auf GitHub, nicht im Store.';
-
-  @override
   String get pickModel => 'Modell';
 
   @override
@@ -12265,10 +12228,6 @@ class WordsDe extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      'Das Telefon bleibt beim Laden wach. Im Akkubetrieb schläft es, wo es kann, und prüft alle paar Minuten seine Verbindungen.';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       'Das Telefon bleibt beim Laden wach, und im Akkubetrieb, solange WhatsApp, Discord, Slack oder Signal verbunden ist. Sonst prüft es alle paar Minuten seine Verbindungen.';
 
   @override
@@ -13361,13 +13320,6 @@ class WordsDe extends Words {
   @override
   String get welcomeNoteSignalAbout =>
       'Die alten Chats kannst du weiter lesen.';
-
-  @override
-  String get welcomeNotePlay => 'Manches ist nicht in dieser Version';
-
-  @override
-  String get welcomeNotePlayAbout =>
-      'Sie kann keine anderen Apps steuern, keine Orte bemerken und keine Linux-Befehle ausführen.';
 
   @override
   String get welcomeNoteAppleMessengers =>

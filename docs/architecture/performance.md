@@ -78,7 +78,7 @@ and 2,000 messages, and prints a table. The machines, the chats and the answers 
 of the tests, so it needs no network. On a phone:
 
 ```bash
-flutter run --profile --flavor full -t tool/bench.dart    # on an iPhone without --flavor
+flutter run --profile -t tool/bench.dart
 #   one part of it: --dart-define=ONLY=answer
 ```
 

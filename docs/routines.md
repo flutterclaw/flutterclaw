@@ -37,8 +37,7 @@ page changes."
 The agent, and so your AI provider, is asked only when something really changed. The first look at a page only
 remembers it. The page of the routine shows the last look, the last time it happened, and what keeps it from noticing.
 
-- **Places** need the exact location at all times. The phone asks when you save the routine. On Android they are in the
-  edition `full` only. Up to 20 routines can wait for a place.
+- **Places** need the exact location at all times. The phone asks when you save the routine. Up to 20 routines can wait for a place.
 - **Messages** count only from people and groups that may write to your agents.
 - **Limits.** What comes together makes one run. A routine runs at most 50 times a day for what happened
   (`cron.event_runs_per_day`), and routines that set each other off stop after five in a row.
@@ -66,14 +65,14 @@ If it must be on time on an iPhone, leave it on a charger with **Server**, **Ser
 
 Nobody is there to say yes, so a routine can do less than a chat.
 
-- It can read the web, work with its own files and memory and, in the Android `full` edition, use its Linux.
+- It can read the web, work with its own files and memory and, on Android, use its Linux.
 - It can look at private things, such as your calendar or where you are, or send something out, only if you allowed
   that before. Edit the routine and turn it on under **May do without asking**. If the phone has to ask you as well,
   it does so then: when you say no, the switch stays off and says why. What a run was refused is at the top there. What
   you always allow an agent in chats works in its routines too.
 - After it has read a page or a mail, it opens only addresses that you wrote into the task or that it found on a page or
   in a search. What it left out is on the page of the routine.
-- With the Android `full` edition it can use other apps, only those you choose under **Other apps it may use**, and it
+- On Android it can use other apps, only those you choose under **Other apps it may use**, and it
   writes there only to people you name. A phone that is locked with a PIN has to be unlocked for this.
 - It cannot buy anything.
 

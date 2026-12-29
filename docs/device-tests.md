@@ -50,8 +50,7 @@ beginning, or a part of it.
 | `ask <path>` | Asks the companion, and remembers the answer as `$answer` |
 | `shell <command>` | Android: runs a command of `adb shell` |
 
-`ios:`, `android:`, `phone:`, `tablet:` and `full:` (the edition with Linux and screen control) and `play:` (that of Google
-Play) before a step limit it to these.
+`ios:`, `android:`, `phone:` and `tablet:` before a step limit it to these.
 
 ## Running them yourself
 

@@ -31,12 +31,10 @@ battery that may cost is the user's choice, `energy.reliability`:
 
 | | Holds the processor and the Wi-Fi | Looks at its connections every |
 |---|---|---|
-| **auto** | While the phone charges. In the edition `full` also on battery, while a messenger is in use that sends only to an open connection (Discord, Slack, Signal, WhatsApp) and the phone does not have to save energy | 10 min |
+| **auto** | While the phone charges. Also on battery, while a messenger is in use that sends only to an open connection (Discord, Slack, Signal, WhatsApp) and the phone does not have to save energy | 10 min |
 | **maximum** | Always | 15 min |
 | **saving** | Never | 30 min |
 
-- Google Play warns of apps that keep phones awake for hours, so the edition `play` does that on
-  battery only when the user chooses *maximum*.
 - A messenger that is turned off, or that waits for its owner because its link or its key is over,
   has no connection and does not count as in use.
 - The hold belongs to the service and goes with it (`ServiceHold`). It ends by itself after
@@ -52,9 +50,8 @@ battery that may cost is the user's choice, `energy.reliability`:
 from version 12 on lets it start its service from the background only with an exception. So the
 app asks for one: after the setup, or when a messenger or the setting has made the agents
 reachable all the time, as soon as no page covers the app. Whoever says no is asked again
-only after Android has ended the agents, and not within 14 days. The edition `full` shows the question of the system
-(`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), which Google Play allows to few kinds of apps, so
-the edition `play` opens the page of the system instead. The row **Battery use** on *Server*
+only after Android has ended the agents, and not within 14 days. *Continue* shows the question of the system
+(`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), or on a phone without it the page with the switch. The row **Battery use** on *Server*
 does the same at any time.
 
 ## Staying on
@@ -191,7 +188,7 @@ without looking again and again.
 | A file | Reading it, at the same pace | The same |
 | A message | Nothing more than the messenger | While the messenger is connected |
 | A webhook | Nothing more than being reachable | While the phone can be reached: on Android *All the time*, on iOS while the app is open |
-| A place, Android `full` | Proximity alerts of the system. It limits how often apps in the background learn where they are, so the price is small | Some minutes late. A place that was left while the phone was off is noticed at the next crossing |
+| A place, Android | Proximity alerts of the system. It limits how often apps in the background learn where they are, so the price is small | Some minutes late. A place that was left while the phone was off is noticed at the next crossing |
 | A place, iOS | Region monitoring, which uses the cells and networks the phone sees anyway | Usually within minutes. iOS starts the app for it and gives it about 30 seconds |
 | The charger | Nothing. Within ten minutes it counts once | At once while the process lives, else when it runs again. Neither system wakes an app for it |
 

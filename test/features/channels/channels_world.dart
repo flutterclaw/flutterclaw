@@ -5,9 +5,8 @@ import '../accounts/accounts_world.dart';
 export '../accounts/accounts_world.dart';
 
 /// The samples, with the fields the messengers really ask for.
-TestApp channelsApp({bool isAndroid = false, bool isFromStore = false}) {
-  final app = TestApp(isAndroid: isAndroid, isFromStore: isFromStore)
-    ..fillWithSamples();
+TestApp channelsApp({bool isAndroid = false}) {
+  final app = TestApp(isAndroid: isAndroid)..fillWithSamples();
   app.thisPhone.channels.fields.addAll({
     'whatsapp': WhatsAppChannel().fields,
     'telegram': const TelegramChannel().fields,

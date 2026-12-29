@@ -219,7 +219,7 @@ class ScreenControlTest : ScreenTest() {
     }
 
     @Test
-    fun `an app opens without control of the screen, but only from ours`() {
+    fun `an app opens without control of the screen, but not from behind without the service`() {
         val launcher = IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) }
         shadowOf(application.packageManager).run {
             for (app in listOf("com.other", "com.my.bank")) {
@@ -228,9 +228,13 @@ class ScreenControlTest : ScreenTest() {
             }
         }
         isOnScreen = false
+        control.disconnected(service)
         assertEquals("background", failure { openApp("com.other") })
         assertNull(shadowOf(application).nextStartedActivity)
-        isOnScreen = true
+        // Android lets an app that may operate others do it at any time.
+        control.connected(service)
+        run { openAddress("https://example.com") }
+        assertEquals("https://example.com", shadowOf(application).nextStartedActivity.dataString)
         run { openApp("com.other") }
         assertEquals("com.other", shadowOf(application).nextStartedActivity.component?.packageName)
         assertEquals("protected", failure { openApp("com.my.bank") })

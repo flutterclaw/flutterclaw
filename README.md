@@ -23,7 +23,7 @@ you choose. There is no server of ours in between, no account with us and no tel
 ## What it does
 
 **Your agents, on the phone.** Several agents with their own character, memory, skills and files. They use the calendar,
-contacts, reminders, location, health data, camera, notifications and a browser. On Android the edition from GitHub also gives them a
+contacts, reminders, location, health data, camera, notifications and a browser. On Android they also have a
 Linux of their own and, if you allow it, the other apps on your phone: they open, read, tap and type, while you watch and can stop
 them. Whatever cannot be undone, costs money or is private is asked first, on a card that says exactly
 what is going to happen.
@@ -78,21 +78,20 @@ In a Wi-Fi network this connection is not encrypted. Use it where you trust ever
 
 [models.md](docs/models.md) says how to connect each of them, and your own server.
 
-## Two editions for Android
+## Android and iOS
 
-| | `play` | `full` |
+| | Android | iOS |
 |---|---|---|
-| Agents, gateway, messengers, routines | yes | yes |
-| Linux (Alpine in PRoot) | no | yes |
-| Using the other apps on the phone | no | yes |
-| Reading the notifications of other apps | no | yes |
-| Looking at your newest photos | no | yes |
-| Routines that wait for a place | no | yes |
-| Stays awake on battery for WhatsApp, Discord, Slack and Signal | only if you choose it | yes |
+| Agents, gateway, routines, chats with your other machines | yes | yes |
+| WhatsApp, Telegram, Signal, Discord and Slack | all the time | while the app is open |
+| Calendar, contacts, location, health, camera, newest photos | yes | yes |
+| Routines that wait for a place | yes | yes |
+| Reminders and shortcuts of the phone | no | yes |
+| Linux (Alpine in PRoot) | yes | no |
+| Using the other apps on the phone | yes | no |
+| Reading and answering the notifications of other apps | yes | no |
 
-Google Play does not allow these abilities for an app like this one. The full edition is on the
-[releases page](https://github.com/flutterclaw/flutterclaw/releases). On iOS agents can look at
-photos and routines can wait for a place, and there is none of the rest. Messengers are answered on iOS while the app is open.
+The app for Android is the same on Google Play and on the [releases page](https://github.com/flutterclaw/flutterclaw/releases).
 
 ## Coming from version 1
 
@@ -103,9 +102,9 @@ data. [migration.md](docs/architecture/migration.md) lists what becomes what and
 
 - **Notices while the app is closed on iOS.** iOS ends connections and work when the app leaves the screen. A small relay that you
   can run yourself would wake the phone for a question or a message.
-- **A `phone` command in the Linux of the Android edition**, so that scripts of an agent can use the phone's tools.
+- **A `phone` command in the Linux of Android**, so that scripts of an agent can use the phone's tools.
 - **Live calls with more companies** than Google.
-- **Writing Word, Excel and PowerPoint files.** Agents read them today, and write them only with Python in the `full` edition.
+- **Writing Word, Excel and PowerPoint files.** Agents read them today, and write them only with Python on Android.
 - **The official mobile app of Hermes** has not been tried with the phone's gateway.
 
 ## Build it
@@ -116,8 +115,7 @@ You need the Flutter version named in [`.flutter-version`](.flutter-version). An
 git clone https://github.com/flutterclaw/flutterclaw.git
 cd flutterclaw
 flutter pub get
-flutter run --flavor full    # Android; or --flavor play
-flutter run                  # iOS
+flutter run
 ```
 
 No keys and no configuration files are needed. [release.md](docs/release.md) has signing and releases.

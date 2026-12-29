@@ -793,7 +793,6 @@
   "When agents can be reached": "Когда агенты доступны",
   "open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once the phone has an agent and an account, otherwise open.": "open: пока приложение открыто. charging: также пока телефон заряжается. always: всегда, только на Android. auto: всегда, когда на телефоне есть агент и аккаунт, иначе open.",
   "How well agents can be reached": "Насколько доступны агенты",
-  "While they can be reached all the time, on Android only. auto: the phone stays awake while it charges and, in the edition from GitHub, while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes. maximum: it always stays awake, which needs much more battery. saving: it never stays awake for this, and answers can be late.": "Пока агенты доступны всегда, только на Android. auto: телефон не засыпает во время зарядки, а в версии с GitHub — и пока подключён WhatsApp, Discord, Slack или Signal. Иначе он проверяет подключения каждые несколько минут. maximum: не засыпает никогда, на это нужно гораздо больше заряда. saving: никогда не бодрствует ради этого, и ответы могут опаздывать.",
   "The run could not be started. Details: {details}": "Не удалось запустить. Подробности: {details}",
   "The run could not be started.": "Не удалось запустить.",
   "The page could not be read. Details: {details}": "Не удалось прочитать страницу. Подробности: {details}",

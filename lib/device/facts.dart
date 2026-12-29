@@ -59,7 +59,6 @@ Future<NativeInfo> infoOf(NativeSystem system) async {
       appVersion: '',
       buildNumber: '',
       packageName: '',
-      flavor: '',
       hasSandbox: false,
       hasScreenControl: false,
       hasLiveRuns: false,

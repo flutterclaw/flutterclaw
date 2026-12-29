@@ -220,6 +220,8 @@ class ScreenApp {
     required this.isProtected,
     required this.isBrowser,
     required this.isMessenger,
+    required this.isSystem,
+    required this.hasIcon,
   });
 
   String packageName;
@@ -233,6 +235,12 @@ class ScreenApp {
 
   /// It opens the links of a messenger in which agents answer.
   bool isMessenger;
+
+  /// It came with the phone.
+  bool isSystem;
+
+  /// The user can open it. Without this it only works for other apps.
+  bool hasIcon;
 }
 
 /// What the bar says, in the language of the user.
@@ -288,7 +296,7 @@ class ScreenQuestionButton {
 /// the call fails with `notFound`, when another one is in front by now, such as a
 /// question for a permission.
 ///
-/// Only [apps] and [openApp] without the bar work in every build for Android.
+/// [apps], [opensFromAnywhere], [openAddress] and [openApp] without the bar need no access.
 ///
 /// Every action fails with `locked` while the phone is locked, with `protected`
 /// on screens we never touch (password managers, payment, system permission
@@ -348,7 +356,8 @@ abstract class ScreenHostApi {
   void press(ScreenKey key, String? expectedPackage);
 
   /// While the bar is shown, it completes when the app is on the screen.
-  /// Otherwise this app has to be there, or it fails with `background`.
+  /// Otherwise it fails with `background` when this app is not there and
+  /// [opensFromAnywhere] is false.
   @async
   void openApp(String packageName);
 
@@ -357,8 +366,18 @@ abstract class ScreenHostApi {
   @async
   void openLink(String packageName, String link);
 
+  /// Those with an icon, or really all of them.
   @async
-  List<ScreenApp> apps();
+  List<ScreenApp> apps(bool isAll);
+
+  /// Whether an app or an address opens while another app is in front: Android
+  /// lets those do it that may operate other apps or show themselves above them.
+  bool opensFromAnywhere();
+
+  /// In the app made for it, under the same conditions as [openApp]. Fails with
+  /// `notFound` when there is none.
+  @async
+  void openAddress(String address);
 
   /// Shows who controls the phone and a stop button above every app. Actions
   /// are refused while it is not visible. The screen stays on until it goes.

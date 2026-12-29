@@ -793,7 +793,6 @@
   "When agents can be reached": "Kdy jsou agenti dostupní",
   "open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once the phone has an agent and an account, otherwise open.": "open: když je aplikace otevřená. charging: také když se telefon nabíjí. always: pořád, jen na Androidu. auto: always, jakmile má telefon agenta a účet, jinak open.",
   "How well agents can be reached": "Jak dobře jsou agenti dosažitelní",
-  "While they can be reached all the time, on Android only. auto: the phone stays awake while it charges and, in the edition from GitHub, while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes. maximum: it always stays awake, which needs much more battery. saving: it never stays awake for this, and answers can be late.": "Když mohou být dosažitelní pořád, jen na Androidu. auto: telefon zůstává vzhůru, když se nabíjí, a v edici z GitHub také když je připojený WhatsApp, Discord, Slack nebo Signal. Jinak každých pár minut kontroluje svá spojení. maximum: zůstává vzhůru vždy, což potřebuje mnohem víc baterie. saving: nikdy kvůli tomu nezůstává vzhůru a odpovědi se mohou opozdit.",
   "The run could not be started. Details: {details}": "Nepodařilo se ji spustit. Podrobnosti: {details}",
   "The run could not be started.": "Nepodařilo se ji spustit.",
   "The page could not be read. Details: {details}": "Stránku se nepodařilo přečíst. Podrobnosti: {details}",

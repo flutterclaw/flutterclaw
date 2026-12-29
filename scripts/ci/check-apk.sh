@@ -1,23 +1,16 @@
 #!/usr/bin/env bash
-# Fails when an APK has something in it that a store or a phone would refuse, or grew too much.
+# Fails when an APK lacks an ability, has something in it that a phone would refuse, or grew too much.
 #
-#   scripts/ci/check-apk.sh <apk> <play|full>
+#   scripts/ci/check-apk.sh <apk>
 #
 # FC_APK_BUDGET_MB changes the largest size that is allowed. It leaves a quarter of room above the
-# size of the edition for all three kinds of processors. Debug builds hold the Dart VM and all
-# symbols, so they may be larger.
-#
-# `play` keeps its libraries as they are, so its APK is larger, although it holds less. Nobody
-# downloads that one: Google Play makes a package of about 30 MB for one phone from the bundle.
+# size with all three kinds of processors. Debug builds hold the Dart VM and all symbols, so they
+# may be larger.
 set -euo pipefail
 
-apk=${1:?usage: check-apk.sh <apk> <play|full>}
-flavor=${2:?usage: check-apk.sh <apk> <play|full>}
-case $flavor in
-  play) release=220 debug=280 ;;
-  full) release=98 debug=175 ;;
-  *) echo "Unknown flavor: $flavor" >&2; exit 2 ;;
-esac
+apk=${1:?usage: check-apk.sh <apk>}
+release=98
+debug=175
 
 sdk=${ANDROID_HOME:-${ANDROID_SDK_ROOT:?ANDROID_HOME is not set}}
 newest() { find "$1" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1; }
@@ -60,31 +53,27 @@ while IFS= read -r type; do
 done < <(sed -n 's/.*:foregroundServiceType([^)]*)=//p' "$work/manifest.txt" | sort -u |
   grep -vx 0x00000090)
 
-if [ "$flavor" = play ]; then
-  if grep -q 'proot\|fcproc' <<< "$libraries"; then fail "holds the sandbox"; fi
-  for word in BIND_ACCESSIBILITY_SERVICE BIND_NOTIFICATION_LISTENER_SERVICE QUERY_ALL_PACKAGES \
-    SYSTEM_ALERT_WINDOW MANAGE_EXTERNAL_STORAGE REQUEST_INSTALL_PACKAGES \
-    READ_MEDIA_IMAGES READ_MEDIA_VIDEO REQUEST_IGNORE_BATTERY_OPTIMIZATIONS \
-    ACCESS_BACKGROUND_LOCATION; do
-    if has "$word"; then fail "the manifest has $word"; fi
+for abi in $(cut -d/ -f2 <<< "$libraries" | sort -u); do
+  for name in libproot.so libproot-loader.so libfcproc.so; do
+    grep -qx "lib/$abi/$name" <<< "$libraries" || fail "$name is missing for $abi"
   done
-else
-  for abi in $(cut -d/ -f2 <<< "$libraries" | sort -u); do
-    for name in libproot.so libproot-loader.so libfcproc.so; do
-      grep -qx "lib/$abi/$name" <<< "$libraries" || fail "$name is missing for $abi"
-    done
-  done
-  has BIND_ACCESSIBILITY_SERVICE || fail "screen control is missing"
-  has BIND_NOTIFICATION_LISTENER_SERVICE || fail "reading notifications is missing"
-  has REQUEST_IGNORE_BATTERY_OPTIMIZATIONS || fail "asking for the battery is missing"
-  has ACCESS_BACKGROUND_LOCATION || fail "routines cannot wait for a place"
-  # Android 10 and later only run programs that the installer unpacked.
-  has 'extractNativeLibs.*=true' || fail "the libraries would not be unpacked"
-fi
+done
+# Android 10 and later only run programs that the installer unpacked.
+has 'extractNativeLibs.*=true' || fail "the libraries would not be unpacked"
 
-# Neither edition wakes the phone to the second.
-for word in SCHEDULE_EXACT_ALARM USE_EXACT_ALARM; do
-  if has "$word"; then fail "the manifest has $word"; fi
+# An ability without its line in the manifest is switched off without a word.
+has BIND_ACCESSIBILITY_SERVICE || fail "the service that operates other apps is missing"
+has BIND_NOTIFICATION_LISTENER_SERVICE || fail "the service that reads notifications is missing"
+permissions=$("$tools/aapt2" dump permissions "$apk" | sed -n "s/^uses-permission: name='\([^']*\)'.*/\1/p")
+# Those of version 1. Two are gone: its service had the types dataSync and remoteMessaging, where
+# this one has connectedDevice, which no system ends after six hours. WRITE_STEPS was never used.
+for word in FOREGROUND_SERVICE WAKE_LOCK RECEIVE_BOOT_COMPLETED INTERNET POST_NOTIFICATIONS \
+  REQUEST_IGNORE_BATTERY_OPTIMIZATIONS RECORD_AUDIO ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION \
+  ACCESS_BACKGROUND_LOCATION READ_CALENDAR WRITE_CALENDAR READ_CONTACTS WRITE_CONTACTS VIBRATE \
+  SYSTEM_ALERT_WINDOW QUERY_ALL_PACKAGES health.READ_STEPS health.READ_HEART_RATE \
+  health.READ_TOTAL_CALORIES_BURNED health.READ_SLEEP \
+  CAMERA READ_MEDIA_IMAGES ACTIVITY_RECOGNITION; do
+  grep -qx "android.permission.$word" <<< "$permissions" || fail "the permission $word is missing"
 done
 
 if has 'debuggable.*=true'; then budget=$debug; else budget=$release; fi

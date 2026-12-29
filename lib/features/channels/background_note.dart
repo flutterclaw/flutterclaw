@@ -67,7 +67,7 @@ class BackgroundNote extends ConsumerWidget {
     final chosen = Reliability.of(settings);
     if (isOn &&
         _needsConnection(context, ref) &&
-        !Reliability.staysAwake(chosen, ref.watch(factsProvider))) {
+        !Reliability.staysAwake(chosen)) {
       return FcBanner(
         tone: FcTone.info,
         text: words.channelsBackgroundLate,

@@ -4,7 +4,7 @@ import ai.flutterclaw.fc_native.NativeError
 import ai.flutterclaw.fc_native.ScreenBarLabels
 import ai.flutterclaw.fc_native.ScreenEvent
 import ai.flutterclaw.fc_native.ScreenFinger
-import ai.flutterclaw.flutterclaw.FullApplication
+import ai.flutterclaw.flutterclaw.FlutterClawApplication
 import ai.flutterclaw.flutterclaw.R
 import android.graphics.Rect
 import android.os.Looper
@@ -37,10 +37,10 @@ import org.robolectric.shadows.ShadowWindowManagerImpl
 
 /** A phone on which the user switched on screen control, and what its screen shows. */
 @RunWith(RobolectricTestRunner::class)
-@Config(application = FullApplication::class)
+@Config(application = FlutterClawApplication::class)
 @OptIn(ExperimentalCoroutinesApi::class)
 abstract class ScreenTest {
-    protected val application: FullApplication = ApplicationProvider.getApplicationContext()
+    protected val application: FlutterClawApplication = ApplicationProvider.getApplicationContext()
     protected var isOnScreen = true
 
     /** How the settings of the phone call some of their pages. */

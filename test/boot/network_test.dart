@@ -138,13 +138,11 @@ void main() {
     test('and stays awake as much as that is worth', () {
       (NativeHold, int) of(
         Object? reliability, {
-        bool isFull = true,
         bool hasSocket = true,
         bool isSaving = false,
       }) {
         final upkeep = upkeepOf(
           reliability: reliability,
-          isFullEdition: isFull,
           hasSocket: hasSocket,
           isSaving: isSaving,
         );
@@ -154,16 +152,12 @@ void main() {
       expect(of('auto'), (NativeHold.always, 10));
       expect(of(null), (NativeHold.always, 10));
       for (final less in [
-        of('auto', isFull: false),
         of('auto', hasSocket: false),
         of('auto', isSaving: true),
       ]) {
         expect(less, (NativeHold.whileCharging, 10));
       }
-      expect(of('maximum', isFull: false, isSaving: true), (
-        NativeHold.always,
-        15,
-      ));
+      expect(of('maximum', isSaving: true), (NativeHold.always, 15));
       expect(of('saving'), (NativeHold.never, 30));
     });
 
@@ -183,7 +177,6 @@ void main() {
         final reachability = Reachability(
           phone,
           isAndroid: true,
-          isFullEdition: true,
           words: () => words,
           language: LiveValue(null),
           setAvailability: modes.add,

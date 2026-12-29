@@ -206,7 +206,5 @@
   "phoneLinuxNotHere": "Pas sur iPhone et iPad",
   "phoneLinuxNotHereWhy": "iOS ne laisse pas les apps exécuter d’autres programmes. Vos agents travaillent avec des fichiers, le web et tout le reste sans eux.",
   "phoneLinuxCannot": "Pas sur ce téléphone",
-  "phoneLinuxCannotWhy": "Ce téléphone ne peut pas l’exécuter. Vos agents travaillent avec des fichiers, le web et tout le reste sans lui.",
-  "phoneLinuxLeftOut": "Pas dans l’app de Google Play",
-  "phoneLinuxLeftOutWhy": "Google Play ne laisse pas une app exécuter des programmes qui ne sont pas fournis avec elle. L’édition complète de FlutterClaw le peut. Elle se trouve sur la page du projet sur GitHub, pas dans la boutique."
+  "phoneLinuxCannotWhy": "Ce téléphone ne peut pas l’exécuter. Vos agents travaillent avec des fichiers, le web et tout le reste sans lui."
 }

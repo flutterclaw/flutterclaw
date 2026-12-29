@@ -12,7 +12,6 @@ import '../../../app/start_chat.dart';
 import '../../../words/words.dart';
 import '../lending_watch.dart';
 import 'allowed_apps.dart';
-import 'store_edition.dart';
 import 'waking_section.dart';
 
 /// Whether agents may read, tap and type in the other apps of this phone, how to
@@ -33,9 +32,7 @@ class OtherAppsPage extends ConsumerWidget {
         slivers: [
           SliverList.list(
             children: [
-              if (!phone.abilities.contains(PhoneAbility.screen))
-                const StoreEdition()
-              else if (phone.permission(PhoneAbility.screen) ==
+              if (phone.permission(PhoneAbility.screen) ==
                   PermissionState.granted) ...[
                 const _On(),
                 const AllowedApps(),
@@ -149,6 +146,24 @@ class _Off extends ConsumerWidget {
               ),
             ],
           ),
+        FcSection(
+          footer: words.appsAboveMore,
+          children: [
+            FcRow(
+              icon: FcIcon.apps,
+              title: words.appsAbove,
+              value: phone.doors.opensFromAnywhere
+                  ? words.lendingAllowed
+                  : words.lendingSwitchOff,
+              onTap: () => unawaited(
+                attempt(
+                  context,
+                  () => phone.doors.openSettings(SettingsPage.aboveOthers),
+                ),
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }

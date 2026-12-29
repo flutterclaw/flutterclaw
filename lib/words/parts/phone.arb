@@ -628,10 +628,5 @@
   "@phoneLinuxCannot": {
     "description": "An Android phone that cannot run Linux"
   },
-  "phoneLinuxCannotWhy": "This phone can’t run it. Your agents work with files, the web and everything else without it.",
-  "phoneLinuxLeftOut": "Not in the app from Google Play",
-  "@phoneLinuxLeftOut": {
-    "description": "The app from Google Play comes without Linux, although the phone could run it"
-  },
-  "phoneLinuxLeftOutWhy": "Google Play doesn’t let an app run programs that don’t come with it. The full edition of FlutterClaw can. It is on the page of the project on GitHub, not in the store."
+  "phoneLinuxCannotWhy": "This phone can’t run it. Your agents work with files, the web and everything else without it."
 }

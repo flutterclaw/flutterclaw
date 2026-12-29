@@ -26,7 +26,7 @@ import org.robolectric.annotation.Config
 class PostedTest : PhoneTest() {
     private val component = ComponentName(application, PostedListener::class.java)
 
-    /** The app declares the service, and only in one of its editions. */
+    /** The app declares the service, and this package does not. */
     private fun include() = shadowOf(application.packageManager).addServiceIfNotPresent(component)
 
     private fun allow() {
@@ -61,7 +61,7 @@ class PostedTest : PhoneTest() {
     }
 
     @Test
-    fun `an edition without the service cannot read them`() {
+    fun `an app without the service cannot read them`() {
         assertEquals(PostedAccess.UNSUPPORTED, native.posted.access())
         assertEquals("unsupported", assertFailsWith<NativeError> { native.posted.openAccessSettings() }.code)
     }

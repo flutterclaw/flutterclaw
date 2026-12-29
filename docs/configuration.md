@@ -38,7 +38,7 @@ your screen lock, and leaves out pictures and recordings.
 ```
 
 Next to this folder the app keeps its own preferences, what you lend to machines, and what it has read from them.
-The Linux of the `full` edition is in the storage of the app too.
+The Linux of Android is in the storage of the app too.
 
 Keys and tokens are never in these files. They are in the Keychain of iOS or the Keystore of Android and do not
 move to a new phone, so sign in there again.
@@ -126,7 +126,7 @@ reachable once it has an agent and an account, a messenger, or is open to your n
 | `gateway.nodes.commands.allow` | empty | Names of OpenClaw such as camera.snap or screen.record. Agents can use them only if they are listed here. |
 | `gateway.nodes.commands.deny` | empty | Names of OpenClaw. They are refused on every device. |
 | `energy.mode` | `auto` | open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once the phone has an agent and an account, otherwise open. |
-| `energy.reliability` | `auto` | While they can be reached all the time, on Android only. auto: the phone stays awake while it charges and, in the edition from GitHub, while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes. maximum: it always stays awake, which needs much more battery. saving: it never stays awake for this, and answers can be late. |
+| `energy.reliability` | `auto` | While they can be reached all the time, on Android only. auto: the phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes. maximum: it always stays awake, which needs much more battery. saving: it never stays awake for this, and answers can be late. |
 
 <!-- settings:end -->
 

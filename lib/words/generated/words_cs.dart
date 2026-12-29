@@ -2642,6 +2642,13 @@ class WordsCs extends Words {
   String get appsRemove => 'Odebrat';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => 'Když u toho nejste';
 
   @override
@@ -2658,43 +2665,6 @@ class WordsCs extends Words {
   @override
   String get appsWakeLock =>
       'Telefon s kódem PIN, gestem nebo otiskem prstu zůstane zamčený a agenti nemohou používat jiné aplikace, dokud ho neodemknete. Zámek, který se otevírá přejetím, nevadí.';
-
-  @override
-  String get appsStoreTitle => 'V této edici není';
-
-  @override
-  String get appsStoreText =>
-      'Google Play nedovoluje, aby aplikace jako tato klepaly a četly v jiných aplikacích. Edice z GitHub to umí.';
-
-  @override
-  String get appsStoreGet => 'Zobrazit edici na GitHub';
-
-  @override
-  String get appsStoreMove =>
-      'Nahradí tuto aplikaci a zachová její data. Pokud ji telefon odmítne nainstalovat, nejdřív tuto aplikaci odeberte. Tím se smažou její data, takže si předtím vytvořte zálohu v části „Úložiště a záloha“.';
-
-  @override
-  String get appsStoreCan => 'Co funguje zde';
-
-  @override
-  String get appsStoreOpen => 'Otevírat aplikace a odkazy';
-
-  @override
-  String get appsStoreOpenMore =>
-      'Váš agent zobrazí na obrazovce aplikaci, stránku nebo místo na mapě.';
-
-  @override
-  String get appsStoreShare => 'Připravit a předat';
-
-  @override
-  String get appsStoreShareMore =>
-      'Zprávu, e-mail nebo soubor, které odešlete sami';
-
-  @override
-  String get appsStoreClock => 'Budíky, minutky, kalendář a hudba';
-
-  @override
-  String get appsStoreClockMore => 'Bez otevření jiné aplikace';
 
   @override
   String get askAllowed => 'Povoleno';
@@ -8717,13 +8687,6 @@ class WordsCs extends Words {
       'Tento telefon ho nezvládne spustit. Vaši agenti pracují se soubory, webem a vším ostatním i bez něj.';
 
   @override
-  String get phoneLinuxLeftOut => 'V aplikaci z Google Play není';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Play nedovoluje aplikacím spouštět programy, které nejsou jejich součástí. Plná edice FlutterClaw to umí. Je na stránce projektu na GitHub, ne v obchodě.';
-
-  @override
   String get pickModel => 'Model';
 
   @override
@@ -12306,10 +12269,6 @@ class WordsCs extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      'Telefon zůstává vzhůru, když se nabíjí. Na baterii spí, kde může, a každých pár minut kontroluje svá spojení.';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       'Telefon zůstává vzhůru, když se nabíjí, a na baterii tehdy, když je připojený WhatsApp, Discord, Slack nebo Signal. Jinak každých pár minut kontroluje svá spojení.';
 
   @override
@@ -13425,13 +13384,6 @@ class WordsCs extends Words {
 
   @override
   String get welcomeNoteSignalAbout => 'Staré chaty si stále můžete přečíst.';
-
-  @override
-  String get welcomeNotePlay => 'Některé věci v této verzi nejsou';
-
-  @override
-  String get welcomeNotePlayAbout =>
-      'Neumí ovládat jiné aplikace, všímat si míst ani spouštět příkazy Linuxu.';
 
   @override
   String get welcomeNoteAppleMessengers =>

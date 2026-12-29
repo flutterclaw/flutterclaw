@@ -37,16 +37,5 @@
   "appsWake": "唤醒屏幕",
   "appsWakeMore": "用于手机放着不动时运行的定时任务和你发来的消息。此时智能体会像你解锁了手机一样使用其他应用。",
   "appsWakeOffMore": "只有始终回复的手机才能这样做。你可以在“服务器”中开启。",
-  "appsWakeLock": "设有 PIN 码、图案或指纹锁的手机会保持锁定，在你解锁之前，智能体无法使用其他应用。滑动即可打开的锁屏则没有影响。",
-  "appsStoreTitle": "此版本不提供",
-  "appsStoreText": "Google Play 不允许此类应用在其他应用中点按和读取。GitHub 版本可以做到。",
-  "appsStoreGet": "查看 GitHub 版本",
-  "appsStoreMove": "它会取代本应用并保留数据。如果手机拒绝安装，请先移除本应用。移除会删除其数据，所以请先在“存储与备份”中做好备份。",
-  "appsStoreCan": "此版本能做的事",
-  "appsStoreOpen": "打开应用和链接",
-  "appsStoreOpenMore": "你的智能体把应用、网页或地图上的地点显示到屏幕上。",
-  "appsStoreShare": "准备好后交给你",
-  "appsStoreShareMore": "消息、邮件或文件，由你自己发送",
-  "appsStoreClock": "闹钟、计时器、日历和音乐",
-  "appsStoreClockMore": "无需打开其他应用"
+  "appsWakeLock": "设有 PIN 码、图案或指纹锁的手机会保持锁定，在你解锁之前，智能体无法使用其他应用。滑动即可打开的锁屏则没有影响。"
 }

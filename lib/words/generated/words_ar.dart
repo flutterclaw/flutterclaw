@@ -2642,6 +2642,13 @@ class WordsAr extends Words {
   String get appsRemove => 'إزالة';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => 'عندما لا تكون موجودًا';
 
   @override
@@ -2658,42 +2665,6 @@ class WordsAr extends Words {
   @override
   String get appsWakeLock =>
       'الهاتف المحمي برمز PIN أو نقش أو بصمة يبقى مقفلًا، ولا يستطيع الوكلاء استخدام التطبيقات الأخرى حتى تفتح قفله. أما القفل الذي يُفتح بالسحب فلا يشكّل عائقًا.';
-
-  @override
-  String get appsStoreTitle => 'غير متوفر في هذه النسخة';
-
-  @override
-  String get appsStoreText =>
-      'لا يسمح Google Play لتطبيقات مثل هذا بالنقر والقراءة في التطبيقات الأخرى. النسخة المتوفرة على GitHub تستطيع ذلك.';
-
-  @override
-  String get appsStoreGet => 'عرض النسخة على GitHub';
-
-  @override
-  String get appsStoreMove =>
-      'تحلّ محل هذا التطبيق وتحتفظ ببياناته. إذا رفض الهاتف تثبيتها، فأزِل هذا التطبيق أولًا. يؤدي ذلك إلى حذف بياناته، لذا أنشئ نسخة احتياطية من «التخزين والنسخ الاحتياطي» قبل ذلك.';
-
-  @override
-  String get appsStoreCan => 'ما يعمل هنا';
-
-  @override
-  String get appsStoreOpen => 'فتح التطبيقات والروابط';
-
-  @override
-  String get appsStoreOpenMore =>
-      'يعرض وكيلك على الشاشة تطبيقًا أو صفحة أو مكانًا على الخريطة.';
-
-  @override
-  String get appsStoreShare => 'التحضير والتسليم';
-
-  @override
-  String get appsStoreShareMore => 'رسالة أو بريد أو ملف، ترسله أنت بنفسك';
-
-  @override
-  String get appsStoreClock => 'المنبهات والمؤقتات والتقويم والموسيقى';
-
-  @override
-  String get appsStoreClockMore => 'دون فتح التطبيق الآخر';
 
   @override
   String get askAllowed => 'سمحتَ بذلك';
@@ -8733,13 +8704,6 @@ class WordsAr extends Words {
       'لا يستطيع هذا الهاتف تشغيله. يعمل وكلاؤك مع الملفات والويب وكل ما عدا ذلك من دونه.';
 
   @override
-  String get phoneLinuxLeftOut => 'غير متوفر في التطبيق من Google Play';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'لا يسمح Google Play للتطبيق بتشغيل برامج لا تأتي معه. النسخة الكاملة من FlutterClaw تستطيع ذلك. وهي على صفحة المشروع على GitHub، لا في المتجر.';
-
-  @override
   String get pickModel => 'النموذج';
 
   @override
@@ -12371,10 +12335,6 @@ class WordsAr extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      'يبقى الهاتف مستيقظًا أثناء الشحن. وعلى البطارية ينام حيثما أمكن ويتفقّد اتصالاته كل بضع دقائق.';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       'يبقى الهاتف مستيقظًا أثناء الشحن، وعلى البطارية ما دام WhatsApp أو Discord أو Slack أو Signal مرتبطًا. وإلا فإنه يتفقّد اتصالاته كل بضع دقائق.';
 
   @override
@@ -13515,13 +13475,6 @@ class WordsAr extends Words {
   @override
   String get welcomeNoteSignalAbout =>
       'المحادثات القديمة ما زالت موجودة للقراءة.';
-
-  @override
-  String get welcomeNotePlay => 'بعض الأشياء غير متوفرة في هذه النسخة';
-
-  @override
-  String get welcomeNotePlayAbout =>
-      'لا تستطيع التحكم في التطبيقات الأخرى، ولا ملاحظة الأماكن، ولا تشغيل أوامر Linux.';
 
   @override
   String get welcomeNoteAppleMessengers =>

@@ -361,6 +361,10 @@ enum NativeSettingsPage {
 
   /// Where a screen lock is set up.
   screenLock,
+
+  /// Whether the app may show itself above others, and so open something while
+  /// another one is in front.
+  aboveOthers,
 }
 
 enum NativeLaunchKind { link, share, ask, talk, chat, inbox, routine }
@@ -382,7 +386,6 @@ class NativeInfo {
     required this.appVersion,
     required this.buildNumber,
     required this.packageName,
-    required this.flavor,
     required this.hasSandbox,
     required this.hasScreenControl,
     required this.hasLiveRuns,
@@ -411,13 +414,10 @@ class NativeInfo {
 
   String packageName;
 
-  /// `play` or `full` on Android, `ios` on iOS.
-  String flavor;
-
-  /// Whether this build can have a Linux sandbox, installed or not.
+  /// Whether there can be a Linux sandbox, installed or not.
   bool hasSandbox;
 
-  /// Whether this build can operate other apps, allowed or not.
+  /// Whether other apps can be operated, allowed or not.
   bool hasScreenControl;
 
   /// Whether a running task can be shown as a Live Activity or Live Update.
@@ -434,7 +434,6 @@ class NativeInfo {
       appVersion,
       buildNumber,
       packageName,
-      flavor,
       hasSandbox,
       hasScreenControl,
       hasLiveRuns,
@@ -457,10 +456,9 @@ class NativeInfo {
       appVersion: result[6]! as String,
       buildNumber: result[7]! as String,
       packageName: result[8]! as String,
-      flavor: result[9]! as String,
-      hasSandbox: result[10]! as bool,
-      hasScreenControl: result[11]! as bool,
-      hasLiveRuns: result[12]! as bool,
+      hasSandbox: result[9]! as bool,
+      hasScreenControl: result[10]! as bool,
+      hasLiveRuns: result[11]! as bool,
     );
   }
 
@@ -482,7 +480,6 @@ class NativeInfo {
         _deepEquals(appVersion, other.appVersion) &&
         _deepEquals(buildNumber, other.buildNumber) &&
         _deepEquals(packageName, other.packageName) &&
-        _deepEquals(flavor, other.flavor) &&
         _deepEquals(hasSandbox, other.hasSandbox) &&
         _deepEquals(hasScreenControl, other.hasScreenControl) &&
         _deepEquals(hasLiveRuns, other.hasLiveRuns);
@@ -494,7 +491,7 @@ class NativeInfo {
 
   @override
   String toString() {
-    return 'NativeInfo(osVersion: $osVersion, apiLevel: $apiLevel, manufacturer: $manufacturer, model: $model, deviceName: $deviceName, isTablet: $isTablet, appVersion: $appVersion, buildNumber: $buildNumber, packageName: $packageName, flavor: $flavor, hasSandbox: $hasSandbox, hasScreenControl: $hasScreenControl, hasLiveRuns: $hasLiveRuns)';
+    return 'NativeInfo(osVersion: $osVersion, apiLevel: $apiLevel, manufacturer: $manufacturer, model: $model, deviceName: $deviceName, isTablet: $isTablet, appVersion: $appVersion, buildNumber: $buildNumber, packageName: $packageName, hasSandbox: $hasSandbox, hasScreenControl: $hasScreenControl, hasLiveRuns: $hasLiveRuns)';
   }
 }
 

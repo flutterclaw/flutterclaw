@@ -27,21 +27,16 @@ Availability availabilityOf({
 /// How the service keeps its connections alive, by `energy.reliability`.
 ///
 /// Awake costs battery, so without a choice the phone stays awake only while it
-/// charges, or while a messenger would lose messages otherwise. The edition for
-/// Google Play leaves the second one out, because the store warns of apps that
-/// keep phones awake for hours. There the user has to choose it.
+/// charges, or while a messenger would lose messages otherwise.
 NativeServiceUpkeep upkeepOf({
   required Object? reliability,
-  required bool isFullEdition,
   required bool hasSocket,
   required bool isSaving,
 }) => switch (reliability) {
   'maximum' => NativeServiceUpkeep(hold: NativeHold.always, pulseMinutes: 15),
   'saving' => NativeServiceUpkeep(hold: NativeHold.never, pulseMinutes: 30),
   _ => NativeServiceUpkeep(
-    hold: isFullEdition && hasSocket && !isSaving
-        ? NativeHold.always
-        : NativeHold.whileCharging,
+    hold: hasSocket && !isSaving ? NativeHold.always : NativeHold.whileCharging,
     pulseMinutes: 10,
   ),
 };
@@ -54,7 +49,6 @@ final class Reachability {
     required this._isAndroid,
     required this._words,
     required this._language,
-    required this._isFullEdition,
     required this._setAvailability,
     required this._setUpkeep,
     required this._setText,
@@ -65,7 +59,6 @@ final class Reachability {
   final bool _isAndroid;
   final Words Function() _words;
   final Live<Object?> _language;
-  final bool _isFullEdition;
   final void Function(Availability availability) _setAvailability;
   final void Function(NativeServiceUpkeep upkeep) _setUpkeep;
   final void Function(String text) _setText;
@@ -118,7 +111,6 @@ final class Reachability {
     _setUpkeep(
       upkeepOf(
         reliability: _phone.settings['energy.reliability'],
-        isFullEdition: _isFullEdition,
         // One that waits for the user has no connection to be awake for.
         hasSocket: inUse.any(
           (channel) =>

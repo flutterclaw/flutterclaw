@@ -1,6 +1,6 @@
 package ai.flutterclaw.flutterclaw.screen
 
-import ai.flutterclaw.flutterclaw.FullApplication
+import ai.flutterclaw.flutterclaw.FlutterClawApplication
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Intent
@@ -9,7 +9,7 @@ import android.view.accessibility.AccessibilityEvent
 
 /** The eyes and hands of [ScreenControl], alive as long as the user has it switched on. */
 class ScreenService : AccessibilityService() {
-    private val control get() = (application as FullApplication).screen
+    private val control get() = (application as FlutterClawApplication).screen
 
     override fun onServiceConnected() {
         follow(false)

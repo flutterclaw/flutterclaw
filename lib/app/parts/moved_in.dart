@@ -73,11 +73,7 @@ class MovedInView extends ConsumerWidget {
       ),
       if (report.counts.channels > 0)
         ?messengersNote(words, isAndroid: facts.isAndroid),
-      ?editionNote(
-        words,
-        isAndroid: facts.isAndroid,
-        canControlScreen: facts.canControlScreen,
-      ),
+      ?linuxNote(words, isAndroid: facts.isAndroid),
     ];
     final unclaimed = [
       for (final channel in channels)

@@ -35,7 +35,7 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **Your phone as a server.** It is on by itself once there is an agent and an account. The tab **Server** shows since when it
   runs, what stopped it last, messengers, connections and power, and tests itself. On Android it comes back after a restart, an
   update and a crash, and a notice says from when to when the agents were off. Your agent can look that up too.
-- **Other apps on your phone** (`full` edition). One card allows a task the apps it needs. An agent opens them, reads, taps,
+- **Other apps on your phone** (Android). One card allows a task the apps it needs. An agent opens them, reads, taps,
   types, scrolls and drags, takes up to 12 steps at once, and works from a picture where an app says nothing about itself. You
   watch, it stops when you touch the screen, and a bar asks you what only you can answer. It also works when you write from a
   messenger, and in routines for the apps you name.
@@ -58,7 +58,7 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **A lock for the app** with Face ID, fingerprint or the screen lock, and a private screen among the recent apps.
 - **More of the phone.** Alarms and timers, the torch, steps and activity, changing and deleting events, reminders on iOS, and
   health data that works on Android.
-- **A home for each agent in Linux** (`full` edition). Agents, and machines that borrow the phone, do not see what others keep in
+- **A home for each agent in Linux** (Android). Agents, and machines that borrow the phone, do not see what others keep in
   their home folder and their temporary files.
 - **Back from version 1.** Agents send notifications, download files, read a PDF or a QR code in a picture, search for
   pictures, write what they say into a sound file, create other agents, find skills, hand a task to another agent or model, and
@@ -72,12 +72,10 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 
 - The app follows current system versions: Android 8 and later (built for Android 16), iOS 15.5 and later (built with the SDK
   of iOS 26).
-- Android comes in two editions. `play` follows the rules of Google Play and has neither the Linux sandbox nor screen control
-  nor access to the notifications of other apps and your newest photos, and its routines cannot wait for a place. If you used them in version 1, install `full` from the releases page.
 - The gateway listens on this phone only until you open it, and asks for a sign-in. Old tokens become an access key named
   "Version 1" that you can revoke.
 - Agents work without keeping the phone awake for nothing: no timers while nothing is due, one connection per service, and
-  limits for low battery. The `full` edition does stay awake on battery while WhatsApp, Discord, Slack or Signal is connected,
+  limits for low battery. An Android phone does stay awake on battery while WhatsApp, Discord, Slack or Signal is connected,
   so that they answer at once. You can change that under **Server**. [energy.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/energy.md) has the details.
 - No analytics and no crash reports are sent anywhere. Firebase is gone.
 
@@ -88,7 +86,7 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   on a charger and turn on server mode.
 - E-mail accounts, and Perplexity as a search service.
 - Services (MCP) that are started by a command. Services with an HTTP address work, also over the old SSE transport.
-- The tool that wrote spreadsheets. In the `full` edition an agent can use Python for it.
+- The tool that wrote spreadsheets. On Android an agent can use Python for it.
 - The sign-in for ClawHub.
 
 ### Coming from version 1

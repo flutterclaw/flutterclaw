@@ -167,7 +167,7 @@ class ScreenPrivacyTest : ScreenTest() {
                 (more + launcher).forEach { addIntentFilterForActivity(main, it) }
             }
         }
-        val apps = run { apps() }.associateBy { it.packageName }
+        val apps = run { apps(isAll = false) }.associateBy { it.packageName }
         val ours = application.packageName
         assertEquals(filters.keys + ours, apps.keys)
         assertEquals(setOf("com.my.bank", ours), apps.filterValues { it.isProtected }.keys)

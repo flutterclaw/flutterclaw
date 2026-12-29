@@ -2503,6 +2503,13 @@ class WordsZh extends Words {
   String get appsRemove => '移除';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => '当你不在时';
 
   @override
@@ -2517,40 +2524,6 @@ class WordsZh extends Words {
   @override
   String get appsWakeLock =>
       '设有 PIN 码、图案或指纹锁的手机会保持锁定，在你解锁之前，智能体无法使用其他应用。滑动即可打开的锁屏则没有影响。';
-
-  @override
-  String get appsStoreTitle => '此版本不提供';
-
-  @override
-  String get appsStoreText => 'Google Play 不允许此类应用在其他应用中点按和读取。GitHub 版本可以做到。';
-
-  @override
-  String get appsStoreGet => '查看 GitHub 版本';
-
-  @override
-  String get appsStoreMove =>
-      '它会取代本应用并保留数据。如果手机拒绝安装，请先移除本应用。移除会删除其数据，所以请先在“存储与备份”中做好备份。';
-
-  @override
-  String get appsStoreCan => '此版本能做的事';
-
-  @override
-  String get appsStoreOpen => '打开应用和链接';
-
-  @override
-  String get appsStoreOpenMore => '你的智能体把应用、网页或地图上的地点显示到屏幕上。';
-
-  @override
-  String get appsStoreShare => '准备好后交给你';
-
-  @override
-  String get appsStoreShareMore => '消息、邮件或文件，由你自己发送';
-
-  @override
-  String get appsStoreClock => '闹钟、计时器、日历和音乐';
-
-  @override
-  String get appsStoreClockMore => '无需打开其他应用';
 
   @override
   String get askAllowed => '你已允许';
@@ -8295,13 +8268,6 @@ class WordsZh extends Words {
   String get phoneLinuxCannotWhy => '本机无法运行它。没有它，你的智能体照样能处理文件、网页和其他一切事情。';
 
   @override
-  String get phoneLinuxLeftOut => 'Google Play 上的应用不包含此功能';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Play 不允许应用运行非自带的程序。FlutterClaw 的完整版可以做到。它在 GitHub 的项目页面上，不在应用商店里。';
-
-  @override
   String get pickModel => '模型';
 
   @override
@@ -11626,10 +11592,7 @@ class WordsZh extends Words {
       '这里指屏幕关闭期间的情况。如果智能体只在应用打开时可访问，此项没有任何影响。';
 
   @override
-  String get settingsSetReliabilityAuto => '充电时手机保持唤醒。用电池时会尽量休眠，每隔几分钟检查一次连接。';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
+  String get settingsSetReliabilityAuto =>
       '充电时手机保持唤醒；用电池时，只要 WhatsApp、Discord、Slack 或 Signal 处于连接状态也保持唤醒。否则每隔几分钟检查一次连接。';
 
   @override
@@ -12635,12 +12598,6 @@ class WordsZh extends Words {
 
   @override
   String get welcomeNoteSignalAbout => '旧对话仍然可以阅读。';
-
-  @override
-  String get welcomeNotePlay => '有些功能此版本没有';
-
-  @override
-  String get welcomeNotePlayAbout => '它无法控制其他应用、察觉地点或运行 Linux 命令。';
 
   @override
   String get welcomeNoteAppleMessengers => '应用打开时才回复通讯应用';

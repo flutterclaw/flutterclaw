@@ -22,8 +22,8 @@ abstract interface class Outside {
   Future<void> openSystemSettings();
 
   /// Lets the user decide that Android does not hold the app back to save
-  /// battery: with a question of the system where this edition may ask it, and on
-  /// its page otherwise. Throws `TroubleKind.unsupported` on iOS.
+  /// battery: with a question of the system, and on its page where there is no
+  /// such question. Throws `TroubleKind.unsupported` on iOS.
   Future<void> askForBackground();
 
   /// Whether Android leaves this app alone in the background. False when it holds
