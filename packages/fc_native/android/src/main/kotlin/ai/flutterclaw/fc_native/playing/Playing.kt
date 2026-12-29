@@ -60,7 +60,17 @@ internal class Playing(
     private var picture: Bitmap? = null
     private var reading: Job? = null
 
+    init {
+        // One that no service held outlives the process that played.
+        manager.cancel(PlayingNotice.ID)
+    }
+
     override fun events() = outbox.events
+
+    /** Android did not allow the service when the sound began in the background. Now it does. */
+    fun userIsBack() {
+        if (service == null && now?.isPlaying == true) askForService()
+    }
 
     override fun show(now: PlayingNow) {
         val before = this.now

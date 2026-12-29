@@ -135,6 +135,8 @@ void main() {
           ],
         ),
         'flutterclaw://': const Place(),
+        // From the lock screen of an iPhone, see `OpenLink.server` of fc_native.
+        'flutterclaw://server': const Place(destination: Destination.server),
       };
       for (final MapEntry(key: link, value: place) in links.entries) {
         expect(

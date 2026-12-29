@@ -790,7 +790,6 @@
   "Names of OpenClaw. They are refused on every device.": "OpenClaw के नाम। ये हर डिवाइस पर मना कर दिए जाते हैं।",
   "Energy": "बैटरी",
   "When agents can be reached": "एजेंटों तक कब पहुँचा जा सके",
-  "open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once the phone has an agent and an account, otherwise open.": "open: ऐप खुला होने पर। charging: फ़ोन चार्ज होते समय भी। always: हर समय, सिर्फ़ Android पर। auto: फ़ोन पर एजेंट और अकाउंट होते ही always, वरना open।",
   "How well agents can be reached": "एजेंटों तक कितनी अच्छी तरह पहुँचा जा सके",
   "While they can be reached all the time, on Android only. auto: the phone stays awake while it charges and, in the edition from GitHub, while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes. maximum: it always stays awake, which needs much more battery. saving: it never stays awake for this, and answers can be late.": "जब उन तक हर समय पहुँचा जा सकता हो, सिर्फ़ Android पर। auto: चार्ज होते समय फ़ोन जागता रहता है और, GitHub वाले संस्करण में, WhatsApp, Discord, Slack या Signal कनेक्ट होने पर भी। वरना वह हर कुछ मिनट में अपने कनेक्शन जाँचता है। maximum: वह हमेशा जागता रहता है, जिसमें कहीं ज़्यादा बैटरी लगती है। saving: वह इसके लिए कभी नहीं जागता रहता, और जवाब देर से आ सकते हैं।",
   "The run could not be started. Details: {details}": "रूटीन शुरू नहीं हो सका। ब्योरा: {details}",

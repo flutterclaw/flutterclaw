@@ -50,6 +50,31 @@ void main() {
       ]);
     });
 
+    test('takes only an emoji for a reaction', () async {
+      await whatsApp.client.receive('Hi', from: anaNumber, id: 'A1');
+      final id = (whatsApp.link.events.single as MessageReceived).messageId!;
+      whatsApp.client.log.clear();
+      for (final sign in ['ok', ':+1:', '👍👍', '\uFE0F', '1']) {
+        expect(
+          await change(whatsApp, MessageChange.react(id, sign)),
+          startsWith('refused: The messenger does not have this reaction'),
+          reason: sign,
+        );
+      }
+      expect(whatsApp.client.log, isEmpty);
+      for (final sign in [
+        '❤️',
+        '👍🏽',
+        '🤷‍♂️',
+        '👨‍💻',
+        '🇪🇸',
+        '1️⃣',
+        '🏴󠁧󠁢󠁥󠁮󠁧󠁿',
+      ]) {
+        expect(await change(whatsApp, MessageChange.react(id, sign)), [sign]);
+      }
+    });
+
     test('does not pretend that a late change works', () async {
       final outcome = await change(
         whatsApp,

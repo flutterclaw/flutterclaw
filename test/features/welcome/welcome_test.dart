@@ -488,7 +488,7 @@ void main() {
       await app.pump(tester, at: _welcome, look: AppLooks.glass);
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('while the app is open'), findsOneWidget);
+      expect(find.text(shownWords.welcomeServerAboutApple), findsOneWidget);
       expect(find.text('Run in the background'), findsNothing);
       expect(find.text('Server mode'), findsOneWidget);
     });

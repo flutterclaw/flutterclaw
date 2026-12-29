@@ -85,7 +85,8 @@ final class WhatsAppAdapter
   Future<void> checkConnection() =>
       _connected?.checkConnection() ?? Future.value();
 
-  String _why(SendTrouble trouble) => trouble.words(_phrases());
+  String _why(SendTrouble trouble, [String details = '']) =>
+      trouble.words(_phrases(), details: details);
 
   WhatsAppListener _listenerFor(
     WhatsAppClient client,

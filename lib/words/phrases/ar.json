@@ -790,7 +790,6 @@
   "Names of OpenClaw. They are refused on every device.": "أسماء OpenClaw. تُرفض على كل جهاز.",
   "Energy": "الطاقة",
   "When agents can be reached": "متى يمكن الوصول إلى الوكلاء",
-  "open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once the phone has an agent and an account, otherwise open.": "open: ما دام التطبيق مفتوحًا. charging: وكذلك أثناء شحن الهاتف. always: طوال الوقت، على Android فقط. auto: بمنزلة always بمجرد أن يكون للهاتف وكيل وحساب، وإلا فبمنزلة open.",
   "How well agents can be reached": "مدى إمكانية الوصول إلى الوكلاء",
   "While they can be reached all the time, on Android only. auto: the phone stays awake while it charges and, in the edition from GitHub, while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes. maximum: it always stays awake, which needs much more battery. saving: it never stays awake for this, and answers can be late.": "عندما يمكن الوصول إليهم طوال الوقت، على Android فقط. auto: يبقى الهاتف مستيقظًا أثناء الشحن، وفي النسخة المتوفرة على GitHub، ما دام WhatsApp أو Discord أو Slack أو Signal مرتبطًا. وإلا فإنه يتفقّد اتصالاته كل بضع دقائق. maximum: يبقى مستيقظًا دائمًا، ويتطلب ذلك بطارية أكثر بكثير. saving: لا يبقى مستيقظًا لهذا الغرض أبدًا، وقد تتأخر الردود.",
   "The run could not be started. Details: {details}": "تعذّر بدء التشغيل. التفاصيل: {details}",

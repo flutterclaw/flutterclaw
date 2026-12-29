@@ -10,6 +10,9 @@ final class FakePlaying implements NativePlaying {
   /// Null while nothing is shown.
   PlayingNow? now;
 
+  /// How often it was taken away.
+  int hidden = 0;
+
   void press(PlayingControl control) =>
       _events.add(PlayingPressed(control: control));
 
@@ -23,5 +26,8 @@ final class FakePlaying implements NativePlaying {
   Future<void> show(PlayingNow now) async => this.now = now;
 
   @override
-  Future<void> hide() async => now = null;
+  Future<void> hide() async {
+    hidden++;
+    now = null;
+  }
 }

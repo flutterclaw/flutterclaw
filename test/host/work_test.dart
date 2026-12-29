@@ -581,13 +581,82 @@ void main() {
       expect(system.service, isNull);
     });
 
-    test('iOS has none, only the charger', () async {
-      service = create(isAndroid: false)..mode = Availability.whileCharging;
-      isCharging = true;
-      service.review();
-      await pumpEventQueue();
-      expect(system.service, isNull);
-      expect(system.triggers?.whileCharging, isTrue);
+    group('of an iPhone', () {
+      setUp(() => service = create(isAndroid: false));
+
+      test('follows the choice of the user', () async {
+        service.mode = Availability.whenOpen;
+        await pumpEventQueue();
+        expect(system.service, isNull);
+        service.mode = Availability.always;
+        await pumpEventQueue();
+        expect(system.service?.title, 'Available');
+        service.mode = Availability.whileCharging;
+        await pumpEventQueue();
+        expect(system.service, isNull);
+        expect(system.triggers?.whileCharging, isTrue);
+        isCharging = true;
+        service.chargingChanged();
+        await pumpEventQueue();
+        expect(system.service, isNotNull);
+      });
+
+      test('goes on while the user leaves and comes back', () async {
+        service.mode = Availability.always;
+        await pumpEventQueue();
+        for (final isThere in [false, true, false]) {
+          isForeground = isThere;
+          service.foregroundChanged();
+          await pumpEventQueue();
+          expect(system.service?.title, 'Available');
+        }
+        expect(running, [true]);
+      });
+
+      test('is not there for work and calls', () async {
+        service.mode = Availability.whenOpen;
+        isBusy = true;
+        isForeground = false;
+        service
+          ..isTalking = true
+          ..foregroundChanged();
+        await pumpEventQueue();
+        expect(system.service, isNull);
+      });
+
+      test('goes on after a telephone call', () async {
+        service.mode = Availability.always;
+        isForeground = false;
+        await pumpEventQueue();
+        system.stopServiceAs(NativeServiceStop.system);
+        await pumpEventQueue();
+        expect(running, [true, false]);
+        expect(stops, 0, reason: 'It was not the user');
+        // The native half has taken the sound again, and says so.
+        service.woken();
+        await pumpEventQueue();
+        expect(system.service, isNotNull);
+        expect(running, [true, false, true]);
+      });
+
+      test('does not come back when nobody wants it any more', () async {
+        service.mode = Availability.whileCharging;
+        isCharging = true;
+        isForeground = false;
+        service.chargingChanged();
+        await pumpEventQueue();
+        system.stopServiceAs(NativeServiceStop.system);
+        await pumpEventQueue();
+        final before = system.serviceStops;
+        isCharging = false;
+        service.chargingChanged();
+        await pumpEventQueue();
+        // Although it does not run: it would begin by itself after the call.
+        expect(system.serviceStops, before + 1);
+        service.review();
+        await pumpEventQueue();
+        expect(system.serviceStops, before + 1);
+      });
     });
   });
 

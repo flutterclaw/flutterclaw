@@ -46,7 +46,6 @@ final class Recovery {
   final StartGuard _guard;
   final Clock _clock;
 
-  /// iOS lets no app run without somebody who looks at it.
   final bool _isAndroid;
 
   /// Outlives the process, which may start many times while they are gone.
@@ -90,7 +89,8 @@ final class Recovery {
         _proving?.cancel();
         _proving = null;
         _say();
-        if (_isAndroid) _plan();
+        // On an iPhone that is not held no time passes until it is opened.
+        _plan();
       default:
         break;
     }

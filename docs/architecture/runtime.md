@@ -329,7 +329,10 @@ schemas however many tools there are.
 model names a message by an id of ours: `m` and a number for what came in, ten characters of the
 delivery for what the agent sent. It hears them from the action `list` with a chat as target and from the
 result of sending. `ChatMessages` looks them up in the messages and the deliveries, so that an invented id
-names nothing, and only what this agent sent can be corrected or deleted. The change is an `OutgoingMessage`
+names nothing, and only what this agent sent can be corrected or deleted. Later changes count there: a
+card shows the text that stands in the chat now, and what was deleted is not changed again. When a channel
+gets another account, the hub refuses changes of messages from before, because two bots of Telegram use
+the same ids in the chat with one person. The change is an `OutgoingMessage`
 with a `MessageChange` and goes through the deliveries like a message: it is stored first, and one that
 was cut off is reported and not repeated. The tool waits up to 20 seconds to tell the model what became of
 it. A reaction that fails is told only to the model. `ChannelView.changes` says what a messenger offers.
@@ -566,7 +569,7 @@ have to wait for a release. The package is updated before each release, see
 
 Neither system lets an app run at an exact minute whenever it likes. The app says
 so where a time is chosen: on Android up to ten minutes late, and up to an hour while
-nobody uses the phone; on iOS hours late or not at all while the app is closed, with the
+nobody uses the phone; on iOS on time while the app is open or held in the background, else hours late or not at all, with the
 advice to give what must be on time to an agent on a machine that is always on.
 
 ## Configuration

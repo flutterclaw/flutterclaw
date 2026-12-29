@@ -274,7 +274,10 @@ final class LocalChannelHub implements ChannelHub {
     try {
       final outcome = await _outlets.run(target, (adapter, cancel) async {
         try {
-          if (message.change != null) {
+          if (message.change case final change?) {
+            if (!channel.isOfAccount(change)) {
+              return SendRefused(_why(SendTrouble.tooLate));
+            }
             return adapter is ChannelChanges
                 ? await (adapter as ChannelChanges).change(
                     message,

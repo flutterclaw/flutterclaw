@@ -81,7 +81,7 @@ final class TelegramOutbound {
           params,
           delivery.cancel,
         );
-        if (_refusesEntities(reply)) {
+        if (refusesEntities(reply)) {
           params = {...params, 'entities': null};
           reply = await _requests.call('sendMessage', params, delivery.cancel);
         }
@@ -106,7 +106,7 @@ final class TelegramOutbound {
         params,
         delivery.cancel,
       );
-      if (_refusesEntities(reply)) {
+      if (refusesEntities(reply)) {
         reply = await _requests.call('editMessageText', {
           ...params,
           'entities': null,
@@ -172,11 +172,6 @@ final class TelegramOutbound {
     }
     return reply;
   });
-
-  bool _refusesEntities(TelegramReply reply) =>
-      reply is TelegramError &&
-      reply.status == 400 &&
-      reply.saysAny(const ['entit']);
 
   /// A topic of a private chat that was deleted: the same person still gets the
   /// answer. In a group it would appear in front of other people.
@@ -265,6 +260,13 @@ final class _Delivery {
 
   String _why(SendTrouble trouble) => trouble.words(_phrases());
 }
+
+/// Whether Telegram does not take the marks of a text, which can go out without
+/// them.
+bool refusesEntities(TelegramReply reply) =>
+    reply is TelegramError &&
+    reply.status == 400 &&
+    reply.saysAny(const ['entit']);
 
 /// What an [error] means for the message it is about. [lost] is the outcome when
 /// nobody knows whether Telegram has done it.

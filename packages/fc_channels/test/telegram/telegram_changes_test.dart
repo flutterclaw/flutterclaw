@@ -73,6 +73,19 @@ void main() {
     );
   });
 
+  test('corrects without the marks that Telegram does not take', () async {
+    server
+      ..answer(
+        'editMessageText',
+        Answer.error(400, "Bad Request: can't parse entities: wrong offset"),
+      )
+      ..answer('editMessageText', Answer.ok(true));
+    expect(await change(MessageChange.edit('100'), '**At 8**'), ['100']);
+    final last = server.of('editMessageText').last.params;
+    expect(last['text'], 'At 8');
+    expect(last['entities'], isNull);
+  });
+
   test('deletes each part, and what is gone counts as deleted', () async {
     server
       ..answer('deleteMessage', Answer.ok(true))

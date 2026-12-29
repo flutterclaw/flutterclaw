@@ -78,6 +78,7 @@ final class PlayingBoard {
 
   Timer? _leaving;
   bool _isShown = false;
+  bool get isShown => _isShown;
 
   /// Whether it went away during the pause that still lasts.
   bool _hasLeft = false;
