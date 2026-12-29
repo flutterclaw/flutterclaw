@@ -7,6 +7,7 @@ import 'package:logging/logging.dart';
 
 import '../adapter/channel_adapter.dart';
 import '../shared/send_trouble.dart';
+import 'whatsapp_again.dart';
 import 'whatsapp_changes.dart';
 import 'whatsapp_events.dart';
 import 'whatsapp_format.dart';
@@ -72,6 +73,7 @@ final class WhatsAppAdapter
   final WhatsAppMemory _memory = WhatsAppMemory();
   late final WhatsAppOutbound _outbound;
   late final WhatsAppChanges _changes;
+  final SendAgain _again = SendAgain();
 
   /// The server lets one connection of this device live.
   final Mutex _connecting = Mutex();
@@ -100,7 +102,10 @@ final class WhatsAppAdapter
     gate: _gate,
     memory: _memory,
     tellsRead: _tellsRead,
-    onReady: () => _isReady = true,
+    onReady: () {
+      _isReady = true;
+      _again.connected();
+    },
     cancel: cancel.child(),
   );
 
@@ -287,6 +292,16 @@ final class WhatsAppAdapter
       message.isApproved || _gate.answersIn(chat);
 
   Future<SendOutcome?> _sendOne(
+    WaChatId chat,
+    WaOutgoing message,
+    CancelToken cancel,
+  ) {
+    Future<SendOutcome?> attempt() => _attempt(chat, message, cancel);
+    // No other connection follows one that is made only to send something.
+    return _isReady ? _again.run(attempt, cancel: cancel) : attempt();
+  }
+
+  Future<SendOutcome?> _attempt(
     WaChatId chat,
     WaOutgoing message,
     CancelToken cancel,
