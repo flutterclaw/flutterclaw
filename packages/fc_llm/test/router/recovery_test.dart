@@ -26,6 +26,11 @@ Reply _error(
 );
 
 final Reply _ok = Reply.sse(chatAnswer('Hi'));
+final Reply _noSuchModel = _error(
+  404,
+  'The model `model-a` does not exist or you do not have access to it.',
+  code: 'model_not_found',
+);
 
 void main() {
   late FakeServer one;
@@ -115,6 +120,34 @@ void main() {
         'Bearer secret-of-a',
         'Bearer secret-of-b',
       ]);
+    });
+
+    test('the next is asked for a model that the first does not see', () async {
+      // Each can belong to another organization, with models of its own.
+      one.fallback = (request) =>
+          request.headers['authorization'] == 'Bearer secret-of-a'
+          ? _noSuchModel
+          : _ok;
+      final h = harness(credentials: [key('a'), key('b')]);
+      final outcome = await h.run(ask(const [_first, _second]));
+      expect(outcome.text, 'Hi');
+      expect(outcome.completed.model, _first);
+      expect(sentKeys(), ['Bearer secret-of-a', 'Bearer secret-of-b']);
+      // It is still good for everything else.
+      expect(h.router.restsOf('one'), isEmpty);
+    });
+
+    test('a model that is missing is said to be, whatever the next one '
+        'meets', () async {
+      one.fallback = (request) =>
+          request.headers['authorization'] == 'Bearer secret-of-a'
+          ? _noSuchModel
+          : _error(401, 'Invalid key');
+      final h = harness(credentials: [key('a'), key('b')]);
+      final failed = await h.run(ask(const [_first]));
+      expect(failed.error.failure, LlmFailure.modelNotFound);
+      expect(sentKeys(), ['Bearer secret-of-a', 'Bearer secret-of-b']);
+      expect(h.router.problemOf('one')!.credentialId, 'b');
     });
 
     test('a new secret starts with a clean record', () async {

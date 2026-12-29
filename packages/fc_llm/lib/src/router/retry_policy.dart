@@ -117,9 +117,11 @@ final class RetryPolicy {
         return hasOtherCredential
             ? const SwitchCredential()
             : const NextModel();
+      // Another key can belong to an organization that has the model.
       case LlmFailure.authPermanent ||
           LlmFailure.billing ||
-          LlmFailure.modelEntitlement:
+          LlmFailure.modelEntitlement ||
+          LlmFailure.modelNotFound:
         return hasOtherCredential
             ? const SwitchCredential()
             : const NextModel();
@@ -145,7 +147,6 @@ final class RetryPolicy {
       case LlmFailure.upstreamBlocked ||
           LlmFailure.regionBlocked ||
           LlmFailure.tls ||
-          LlmFailure.modelNotFound ||
           LlmFailure.notConfigured:
         return const NextModel();
       case LlmFailure.replayInvalid:

@@ -150,6 +150,9 @@ final class Generation {
     // An access token the provider no longer takes. Another request may have
     // replaced it by the time it is this one's turn again.
     String? refused;
+    // That a model is missing says more than what the other keys met after that,
+    // and tells that something else may take its place.
+    LlmException? missing;
     for (;;) {
       await _awaitConnection(provider);
       final choice = await _choose(provider, tried, isLastModel: isLastModel);
@@ -191,6 +194,7 @@ final class Generation {
           refused = credential!.secret;
           _announceRetry(progress, Duration.zero, error);
         case SwitchCredential():
+          if (error.failure == LlmFailure.modelNotFound) missing ??= error;
           tried.add(credential!.id);
           _announceRetry(progress, Duration.zero, error);
         case DropReplay():
@@ -216,7 +220,7 @@ final class Generation {
           );
           _announceRetry(progress, Duration.zero, error);
         case NextModel():
-          throw _RouteFailure(error, mayMoveOn: true);
+          throw _RouteFailure(missing ?? error, mayMoveOn: true);
         case GiveUp():
           throw _RouteFailure(error, mayMoveOn: false);
       }
