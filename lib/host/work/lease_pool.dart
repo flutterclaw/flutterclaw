@@ -77,6 +77,11 @@ final class LeasePool implements WorkLeases {
     limit: limit,
   );
 
+  /// For what the user has asked for with a tap just now, so that iOS lets it go
+  /// on after they have left the app.
+  Future<PhoneLease> start(WorkKind kind) =>
+      _take(kind, isUserStarted: _wasJustTouched(), limit: limit);
+
   /// Bridges a gap: something woke the app, and the part that has to do with it
   /// takes a lease of its own in a moment. Never renewed.
   Future<PhoneLease> hold(Duration atMost) => _take(
@@ -141,17 +146,7 @@ final class LeasePool implements WorkLeases {
   /// thinking that it hangs. A [total] of 0 is unknown.
   void report({int done = 0, int total = 0, String step = ''}) {
     for (final lease in _held.values) {
-      if (!lease._isUserStarted) continue;
-      unawaited(
-        _tell(
-          () => _system.reportProgress(
-            lease._id,
-            done: done,
-            total: total,
-            subtitle: step,
-          ),
-        ),
-      );
+      _report(lease, done: done, total: total, step: step);
     }
   }
 
@@ -219,6 +214,25 @@ final class LeasePool implements WorkLeases {
     }
   }
 
+  void _report(
+    PhoneLease lease, {
+    int done = 0,
+    int total = 0,
+    String step = '',
+  }) {
+    if (!lease._isUserStarted) return;
+    unawaited(
+      _tell(
+        () => _system.reportProgress(
+          lease._id,
+          done: done,
+          total: total,
+          subtitle: step,
+        ),
+      ),
+    );
+  }
+
   static Future<void> _tell(Future<void> Function() call) => call().ignored;
 }
 
@@ -248,6 +262,10 @@ final class PhoneLease implements WorkLease {
   void _end() {
     if (!_expired.isCompleted) _expired.complete();
   }
+
+  /// How far the work is, where iOS shows it.
+  void report(double done) =>
+      _pool._report(this, done: (done * 100).round(), total: 100);
 
   /// Never fails: the native side ends the lease by itself later.
   @override

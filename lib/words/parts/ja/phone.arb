@@ -203,8 +203,6 @@
   "phoneLinuxRemoveAsk": "Linuxを削除しますか？",
   "phoneLinuxRemoveWhy": "エージェントはプログラムを実行できなくなります。インストールしたものと、Linux内だけに保存されているものは削除されます。エージェントのページにあるファイルは残ります。",
   "phoneLinuxFilesStay": "エージェントのページにあるファイルは含まれません。",
-  "phoneLinuxNotHere": "iPhoneとiPadでは利用不可",
-  "phoneLinuxNotHereWhy": "iOSでは、アプリがほかのプログラムを実行することはできません。エージェントは、それがなくてもファイル、ウェブ、そのほかすべてを扱えます。",
   "phoneLinuxCannot": "このスマートフォンでは利用不可",
   "phoneLinuxCannotWhy": "このスマートフォンでは実行できません。エージェントは、それがなくてもファイル、ウェブ、そのほかすべてを扱えます。",
   "phoneLinuxLeftOut": "Google Playのアプリには含まれていません",

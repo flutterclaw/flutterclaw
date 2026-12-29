@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/navigation/place.dart';
 import 'package:flutterclaw/app/parts/moved_notes.dart';
+import 'package:flutterclaw/app/services/linux_home.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 import 'package:flutterclaw/words/generated/words_en.dart';
 
@@ -183,9 +184,17 @@ void main() {
       note(isAndroid: true, canControl: false)?.text,
       contains('control other apps'),
     );
-    expect(
-      note(isAndroid: false, canControl: false)?.text,
-      contains('commands'),
-    );
+    expect(note(isAndroid: false, canControl: false), isNull);
+  });
+
+  test('an iPhone says that Linux is there again, until it is installed', () {
+    MovedNote? note(LinuxState linux, {bool isAndroid = false}) =>
+        linuxNote(WordsEn(), isAndroid: isAndroid, linux: linux);
+    const missing = LinuxMissing(downloadBytes: 9);
+    expect(note(missing)?.title, 'Linux has to be installed again');
+    expect(note(missing)?.settings, [const LinuxSpot()]);
+    expect(note(missing, isAndroid: true), isNull);
+    expect(note(const LinuxReady(version: 'Alpine 3')), isNull);
+    expect(note(const LinuxUnsupported()), isNull);
   });
 }

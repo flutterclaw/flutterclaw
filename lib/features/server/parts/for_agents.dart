@@ -72,26 +72,24 @@ class ServerForAgents extends ConsumerWidget {
           selected: context.showsBeside(const WebSearchSpot()),
           onTap: () => context.open(const WebSearchSpot()),
         ),
-        // iOS lets no app run programs of its own.
-        if (facts.isAndroid)
-          FcRow(
-            icon: FcIcon.terminal,
-            iconTile: true,
-            title: words.phoneLinux,
-            subtitle: switch (linux) {
-              LinuxUnsupported(isLeftOut: true) => words.phoneLinuxLeftOut,
-              LinuxUnsupported() => words.phoneLinuxCannot,
-              LinuxMissing() => words.phoneLinuxMissing,
-              LinuxInstalling(:final done) => words.phoneLinuxInstalling(
-                words.percent(done),
-              ),
-              LinuxReady(:final version) => version,
-              LinuxBroken() => words.phoneLinuxBroken,
-            },
-            subtitleTone: linux is LinuxBroken ? FcTone.danger : null,
-            selected: context.showsBeside(const LinuxSpot()),
-            onTap: () => context.open(const LinuxSpot()),
-          ),
+        FcRow(
+          icon: FcIcon.terminal,
+          iconTile: true,
+          title: words.phoneLinux,
+          subtitle: switch (linux) {
+            LinuxUnsupported(isLeftOut: true) => words.phoneLinuxLeftOut,
+            LinuxUnsupported() => words.phoneLinuxCannot,
+            LinuxMissing() => words.phoneLinuxMissing,
+            LinuxInstalling(:final done) => words.phoneLinuxInstalling(
+              words.percent(done),
+            ),
+            LinuxReady(:final version) => version,
+            LinuxBroken() => words.phoneLinuxBroken,
+          },
+          subtitleTone: linux is LinuxBroken ? FcTone.danger : null,
+          selected: context.showsBeside(const LinuxSpot()),
+          onTap: () => context.open(const LinuxSpot()),
+        ),
       ],
     );
   }

@@ -203,8 +203,6 @@
   "phoneLinuxRemoveAsk": "Linux를 제거할까요?",
   "phoneLinuxRemoveWhy": "에이전트가 더 이상 프로그램을 실행할 수 없어요. 에이전트가 설치한 것과 Linux에만 보관한 것은 삭제돼요. 에이전트 페이지에 있는 파일은 그대로 남아요.",
   "phoneLinuxFilesStay": "에이전트 페이지에 있는 파일은 여기에 포함되지 않아요.",
-  "phoneLinuxNotHere": "iPhone과 iPad에서는 사용할 수 없음",
-  "phoneLinuxNotHereWhy": "iOS는 앱이 다른 프로그램을 실행하는 것을 허용하지 않아요. 에이전트는 그런 프로그램 없이도 파일, 웹 등 모든 것을 다뤄요.",
   "phoneLinuxCannot": "이 휴대폰에서는 사용할 수 없음",
   "phoneLinuxCannotWhy": "이 휴대폰에서는 실행할 수 없어요. 에이전트는 이것 없이도 파일, 웹 등 모든 것을 다뤄요.",
   "phoneLinuxLeftOut": "Google Play에서 받은 앱에는 없음",

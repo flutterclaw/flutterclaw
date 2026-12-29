@@ -588,8 +588,9 @@ This is what gets through:
 
 ## The sandbox
 
-Commands run in a small Linux on Android. It has its own files, sees of the phone only the
-workspace, and gets no secrets.
+Commands run in a small Linux. It has its own files, sees of the phone only the
+workspace, and gets no secrets. On Android its programs are processes of the app. On an iPhone or
+iPad they run in an emulated machine inside the app, with a kernel of its own.
 
 Every agent has a home, a `/tmp` and a `/dev/shm` there that the others do not see, and so has
 every machine that borrows the phone, for all of its agents together. So nobody comes across
@@ -607,15 +608,21 @@ agent should turn the tools for commands off for that agent.
 The sandbox keeps mistakes away from the phone. `kill -9 -1`, which means every process, cannot
 end the app: signals to it and to everybody are refused.
 
-It is no wall against a program that was written to break out. PRoot, which makes the
+On Android it is no wall against a program that was written to break out. PRoot, which makes the
 Linux, needs no special rights and gives no protection of that kind: the programs in it
-run as the app itself. What protects the user is in front of it: the commands that never
+run as the app itself. The machine of an iPhone is such a wall, as good as the code of the
+machine is: a program there sees no files, processes and memory of the app, and gets out only through
+the directories that a command was given and through the network. The app gives it only directories at least two
+levels below its own places for files, never the folder in which the machine itself lives, and
+never a path that leads over a link (`SharedDirectories`). In both cases
+what protects the user is in front of it: the commands that never
 run, the question before a dangerous one and before anything that leaves the phone, and
 asking again after text of strangers. A script that was written to a file first and run
 afterwards is not looked into.
 
-It has no network of its own either. Its programs use the network of the phone, so they
-reach the home network, a VPN and, at 127.0.0.1, the phone itself. A command that names a
+The programs use the network of the phone, so they
+reach the home network, a VPN and, on Android at 127.0.0.1, the phone itself. On an iPhone the machine
+makes their connections those of the app and refuses the ones to the phone; 127.0.0.1 is the machine there. A command that names a
 device in one of those networks is asked about like other dangerous ones, and refused where
 nobody can answer: an address of a private range in any spelling, a name that exists only
 at home, such as `printer.local`, and a host without a dot where a program such as `curl`,

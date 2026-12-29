@@ -8731,13 +8731,6 @@ class WordsPl extends Words {
       'Pliki na stronach Twoich agentów nie są jego częścią.';
 
   @override
-  String get phoneLinuxNotHere => 'Niedostępny na iPhonie i iPadzie';
-
-  @override
-  String get phoneLinuxNotHereWhy =>
-      'iOS nie pozwala aplikacjom uruchamiać innych programów. Twoi agenci pracują z plikami, internetem i wszystkim innym bez nich.';
-
-  @override
   String get phoneLinuxCannot => 'Niedostępny na tym telefonie';
 
   @override
@@ -13494,11 +13487,11 @@ class WordsPl extends Words {
       'Tryb serwera trzyma aplikację otwartą na ładowarce. Dotknij tutaj, aby go wypróbować.';
 
   @override
-  String get welcomeNoteApple => 'W tej wersji nie ma Linuksa';
+  String get welcomeNoteAppleLinux => 'Linux has to be installed again';
 
   @override
-  String get welcomeNoteAppleAbout =>
-      'Twoi agenci nie mogą już wykonywać poleceń na tym urządzeniu.';
+  String get welcomeNoteAppleLinuxAbout =>
+      'The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.';
 
   @override
   String get whenNow => 'teraz';

@@ -10,21 +10,23 @@ import 'package:fc_native/fc_native.dart'
         SandboxInstallProgress,
         SandboxPhase,
         SandboxStatus;
-import 'package:fc_runtime/fc_runtime.dart' show WorkLease;
 import 'package:logging/logging.dart';
 
 import '../../app/services/linux_home.dart';
 import '../host_failure.dart';
+import '../work/lease_pool.dart';
 import 'sandbox_watch.dart';
 
 final Logger _log = Logger('host.linux');
 
-/// [LinuxHome] of a build that has none, and of iOS.
+/// [LinuxHome] of a build that has none.
 final class NoLinux implements LinuxHome {
+  /// [isLeftOut] says that another edition for this phone has it.
+  NoLinux({required bool isLeftOut})
+    : state = LiveValue(LinuxUnsupported(isLeftOut: isLeftOut));
+
   @override
-  final LiveValue<LinuxState> state = LiveValue(
-    const LinuxUnsupported(isLeftOut: true),
-  );
+  final LiveValue<LinuxState> state;
 
   @override
   Future<void> install() =>
@@ -39,7 +41,12 @@ final class NoLinux implements LinuxHome {
 
 /// Installs and removes the Linux system.
 final class PhoneLinux implements LinuxHome {
-  PhoneLinux(this._watch, {required this._hold, required this._isOnline}) {
+  PhoneLinux(
+    this._watch, {
+    required this._hold,
+    required this._isOnline,
+    required this._untilForeground,
+  }) {
     _news = _watch.news.listen(_take);
     if (_watch.status case final status?) state.value = _stateOf(status);
   }
@@ -57,10 +64,15 @@ final class PhoneLinux implements LinuxHome {
   final SandboxWatch _watch;
 
   /// Keeps the phone awake for a transfer.
-  final Future<WorkLease> Function() _hold;
+  final Future<PhoneLease> Function() _hold;
   final bool Function() _isOnline;
+
+  /// Completes when the app is on the screen.
+  final Future<void> Function() _untilForeground;
   late final StreamSubscription<SandboxEvent> _news;
   Future<void>? _installing;
+  PhoneLease? _lease;
+  bool _isCancelled = false;
 
   /// Until the phone has answered for the first time, it looks as if nothing
   /// was installed.
@@ -70,28 +82,41 @@ final class PhoneLinux implements LinuxHome {
   );
 
   /// A second call waits for the first one. Completes normally when it was
-  /// cancelled; [state] says how it ended.
+  /// cancelled; [state] says how it ended. An iPhone stops it soon after the user
+  /// has left the app, and then it goes on when they are back.
   @override
   Future<void> install() =>
       _installing ??= _install().whenComplete(() => _installing = null);
 
   Future<void> _install() async {
+    _isCancelled = false;
+    while (!await _tryToInstall()) {
+      await _untilForeground();
+      if (_isCancelled) return;
+    }
+  }
+
+  /// False when it was stopped because the app was not on the screen.
+  Future<bool> _tryToInstall() async {
     state.value = const LinuxInstalling(0);
-    final lease = await _tryToHold();
+    final lease = _lease = await _tryToHold();
     try {
       await _watch.sandbox.install();
+      return true;
     } on NativeException catch (error, stack) {
-      if (error.code == NativeErrorCode.cancelled) return;
+      if (error.code == NativeErrorCode.cancelled) return true;
+      if (error.code == NativeErrorCode.background) return false;
       _log.warning('Linux was not installed: $error');
       Error.throwWithStackTrace(_troubleOf(error), stack);
     } finally {
+      _lease = null;
       await _watch.refresh();
       await lease?.release();
     }
   }
 
   /// The installation is worth trying without it: the user is looking.
-  Future<WorkLease?> _tryToHold() async {
+  Future<PhoneLease?> _tryToHold() async {
     try {
       return await _hold();
     } on HostFailure catch (error) {
@@ -101,11 +126,14 @@ final class PhoneLinux implements LinuxHome {
   }
 
   @override
-  void cancelInstall() => unawaited(
-    _watch.sandbox.cancelInstall().onError<NativeException>(
-      (error, _) => _log.warning('The installation goes on: $error'),
-    ),
-  );
+  void cancelInstall() {
+    _isCancelled = true;
+    unawaited(
+      _watch.sandbox.cancelInstall().onError<NativeException>(
+        (error, _) => _log.warning('The installation goes on: $error'),
+      ),
+    );
+  }
 
   @override
   Future<void> remove() async {
@@ -139,6 +167,7 @@ final class PhoneLinux implements LinuxHome {
           return;
         }
         state.value = LinuxInstalling(next);
+        _lease?.report(next);
       default:
     }
   }

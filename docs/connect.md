@@ -188,7 +188,7 @@ number on the other phone.
 Open **Settings**, **Machines**, the machine, **Lend this phone**. Set each ability to **Off**, **Ask** or **On**.
 **What happened** lists everything that was read or done, for 90 days.
 
-A Hermes machine can use calendar, reminders, contacts, location, health, alarms and, on Android, the Linux. For
+A Hermes machine can use calendar, reminders, contacts, location, health, alarms and Linux. For
 data it needs the Hermes Mobile plugin, which recent versions have. Otherwise run there:
 
 ```sh
@@ -207,9 +207,9 @@ openclaw config set gateway.nodes.commands.allow \
   --strict-json
 ```
 
-Leave out what you do not want. The three `system` commands belong together: they are for the Linux, on Android
-only. An agent runs a command there with its tool `exec` and `host: "node"`, and the phone asks you before each one
-unless you set **Linux** to **On** for this machine.
+Leave out what you do not want. The three `system` commands belong together: they are for Linux. An agent runs a
+command there with its tool `exec` and `host: "node"`, and the phone asks you before each one unless you set
+**Linux** to **On** for this machine.
 
 ## From outside your home
 

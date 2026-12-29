@@ -78,6 +78,11 @@ class MovedInView extends ConsumerWidget {
         isAndroid: facts.isAndroid,
         canControlScreen: facts.canControlScreen,
       ),
+      ?linuxNote(
+        words,
+        isAndroid: facts.isAndroid,
+        linux: ref.watch(linuxProvider).state.watch(context),
+      ),
     ];
     final unclaimed = [
       for (final channel in channels)

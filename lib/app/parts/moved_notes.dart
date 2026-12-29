@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show immutable;
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import '../navigation/place.dart';
+import '../services/linux_home.dart';
 
 /// Something about the move from version 1 that the user should know.
 @immutable
@@ -310,23 +311,29 @@ MovedNote? messengersNote(Words words, {required bool isAndroid}) => isAndroid
         opens: const ServerModeCover(),
       );
 
-/// What the app on this device cannot do, although version 1 could. The version
-/// from the Play Store and the one for iPhones have neither Linux nor the
-/// control of other apps.
+/// What the app from the Play Store cannot do, although version 1 could.
 MovedNote? editionNote(
   Words words, {
   required bool isAndroid,
   required bool canControlScreen,
-}) => switch ((isAndroid, canControlScreen)) {
-  (true, true) => null,
-  (true, false) => MovedNote(
-    FcIcon.phone,
-    words.welcomeNotePlay,
-    words.welcomeNotePlayAbout,
-  ),
-  (false, _) => MovedNote(
-    FcIcon.phone,
-    words.welcomeNoteApple,
-    words.welcomeNoteAppleAbout,
-  ),
-};
+}) => !isAndroid || canControlScreen
+    ? null
+    : MovedNote(
+        FcIcon.phone,
+        words.welcomeNotePlay,
+        words.welcomeNotePlayAbout,
+      );
+
+/// The Linux of version 1 on an iPhone was another one, which could not move.
+MovedNote? linuxNote(
+  Words words, {
+  required bool isAndroid,
+  required LinuxState linux,
+}) => isAndroid || linux is! LinuxMissing
+    ? null
+    : MovedNote(
+        FcIcon.terminal,
+        words.welcomeNoteAppleLinux,
+        words.welcomeNoteAppleLinuxAbout,
+        settings: const [LinuxSpot()],
+      );

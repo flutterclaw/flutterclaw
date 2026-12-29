@@ -125,7 +125,5 @@
   "welcomeNotePlay": "بعض الأشياء غير متوفرة في هذه النسخة",
   "welcomeNotePlayAbout": "لا تستطيع التحكم في التطبيقات الأخرى، ولا ملاحظة الأماكن، ولا تشغيل أوامر Linux.",
   "welcomeNoteAppleMessengers": "يُرد على تطبيقات المراسلة ما دام التطبيق مفتوحًا",
-  "welcomeNoteAppleMessengersAbout": "وضع الخادم يُبقيه مفتوحًا على الشاحن. اضغط هنا لتجربته.",
-  "welcomeNoteApple": "Linux غير متوفر في هذا الإصدار",
-  "welcomeNoteAppleAbout": "لم يعد بإمكان وكلائك تشغيل الأوامر على هذا الجهاز."
+  "welcomeNoteAppleMessengersAbout": "وضع الخادم يُبقيه مفتوحًا على الشاحن. اضغط هنا لتجربته."
 }

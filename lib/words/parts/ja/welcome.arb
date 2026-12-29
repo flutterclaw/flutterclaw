@@ -125,7 +125,5 @@
   "welcomeNotePlay": "このバージョンにはない機能があります",
   "welcomeNotePlayAbout": "ほかのアプリの操作、場所の検知、Linuxコマンドの実行はできません。",
   "welcomeNoteAppleMessengers": "メッセージアプリには、アプリを開いている間に返信します",
-  "welcomeNoteAppleMessengersAbout": "サーバーモードは、充電器につないだ状態でアプリを開いたままにします。ここをタップして試せます。",
-  "welcomeNoteApple": "このバージョンにはLinuxがありません",
-  "welcomeNoteAppleAbout": "このデバイスでは、エージェントはコマンドを実行できなくなりました。"
+  "welcomeNoteAppleMessengersAbout": "サーバーモードは、充電器につないだ状態でアプリを開いたままにします。ここをタップして試せます。"
 }

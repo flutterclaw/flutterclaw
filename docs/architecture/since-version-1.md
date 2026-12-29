@@ -22,7 +22,7 @@ Paths without a beginning are below `packages/`.
 | | Fingerprint of the certificate in the setup code (12.13) | Taken as a client. The phone serves no TLS; the way from outside is a VPN | `fc_openclaw/lib/src/connection/connector.dart` |
 | | OpenAI-compatible HTTP | Own way: the API server of Hermes, off at first | [automation.md](../automation.md) |
 | **Nodes** | Commands of a phone, approved in a second step (3.31), dangerous ones off | Taken, in both roles | `fc_openclaw/lib/src/node`, `fc_gateway/lib/src/openclaw/node` |
-| | `system.run` on a node | Taken on Android with Linux. The phone asks for each command by itself | `fc_phone/lib/src/lending/openclaw` |
+| | `system.run` on a node | Taken where the phone has Linux. It asks for each command by itself | `fc_phone/lib/src/lending/openclaw` |
 | | Work that waits for a sleeping phone (3.11) | Taken for commands that need the screen of an iPhone | `openclaw_node.dart` |
 | | Signs of life from the background (4.27) | Taken: the phone says when it goes to sleep. It does not wake up to say more | `openclaw_node.dart` |
 | | Forwarded notices | Left out: an agent reads them when it needs them | [openclaw.md](openclaw.md#nodes) |
@@ -83,7 +83,7 @@ and wrote them in Dart. None of its code is in the app.
 | **Approvals**: once, this chat, always, no; no answer is a no; some commands never run | The same question can be answered on any connected client |
 | **Profiles** as the shape of an agent and its folder | An agent of the phone is a profile for a Hermes client, and one of a server is an agent in the app |
 | **Routines** with a new session for each run, `[SILENT]`, and the next time stored before the start | A crash can lose a run and never repeats one |
-| **Device access and device bridge** | The phone lends its data, and on Android its Linux, to a Hermes server. See [hermes.md](hermes.md#hermes-has-no-nodes) |
+| **Device access and device bridge** | The phone lends its data and its Linux to a Hermes server. See [hermes.md](hermes.md#hermes-has-no-nodes) |
 
 Where Hermes is made for a computer we differ: 60 model calls for a turn instead of no limit, three tools at a time, two
 helpers, no background reviews, and no clock that looks every minute.
@@ -124,7 +124,7 @@ The audit named these as well, as reasons not to ship:
 
 - **Plugins and Code Mode.** Both need a JavaScript runtime. Tools of others come as MCP servers over HTTP.
 - **Programs as MCP servers**, and coding agents as a backend.
-- **A Linux on iOS**, and one in the edition for Google Play. The stores do not allow it.
+- **A Linux in the edition for Google Play.** The store does not allow it.
 - **The files of OpenClaw.** We speak its protocol. `openclaw.json` and its workspace are neither read nor written.
 - **The Control UI.** It comes from a gateway on a computer and can be pointed at the phone.
 - **Worktrees, cloud workers, a terminal for clients, dashboards and canvas.** They belong to a computer.

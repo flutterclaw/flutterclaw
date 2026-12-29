@@ -122,14 +122,13 @@ List<SettingsEntry> settingsIndex(Words words, {required bool isAndroid}) {
       words.searchWordsWebSearch,
       within: words.appThisPhone,
     ),
-    if (isAndroid)
-      entry(
-        const LinuxSpot(),
-        FcIcon.terminal,
-        words.phoneLinux,
-        words.searchWordsLinux,
-        within: words.appThisPhone,
-      ),
+    entry(
+      const LinuxSpot(),
+      FcIcon.terminal,
+      words.phoneLinux,
+      words.searchWordsLinux,
+      within: words.appThisPhone,
+    ),
     entry(
       const VoiceSpot(),
       FcIcon.mic,

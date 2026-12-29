@@ -208,6 +208,8 @@
   "@welcomeNoteAppleMessengers": {"description": "Title of a note on an iPhone. The old version also answered for a while after the app was closed"},
   "welcomeNoteAppleMessengersAbout": "Server mode keeps it open on a charger. Tap here to try it.",
   "@welcomeNoteAppleMessengersAbout": {"description": "Quotes serverMode. “It” is the app"},
-  "welcomeNoteApple": "Linux is not in this version",
-  "welcomeNoteAppleAbout": "Your agents can’t run commands on this device any more."
+  "welcomeNoteAppleLinux": "Linux has to be installed again",
+  "@welcomeNoteAppleLinux": {"description": "Title of a note on an iPhone whose old version had Linux"},
+  "welcomeNoteAppleLinuxAbout": "The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.",
+  "@welcomeNoteAppleLinuxAbout": {"description": "“One” is the Linux system in this app"}
 }

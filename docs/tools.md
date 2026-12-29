@@ -102,8 +102,8 @@ descriptions are the ones the agent reads.
 
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
-| `process` | Watch or stop commands started with terminal in the background. | runs | runs | Android `full` |
-| `terminal` | Run a shell command in the Linux sandbox of the phone (Alpine). | runs | runs | Android `full` |
+| `process` | Watch or stop commands started with terminal in the background. | runs | runs | Android `full`, iOS |
+| `terminal` | Run a shell command in the Linux sandbox of the phone (Alpine). | runs | runs | Android `full`, iOS |
 
 ### Discovery
 

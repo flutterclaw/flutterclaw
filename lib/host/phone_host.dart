@@ -136,8 +136,9 @@ final class PhoneHost implements HostServices {
       shell = PhoneShell(sandbox);
       linux = PhoneLinux(
         sandbox,
-        hold: () => leases.acquire(WorkKind.transfer),
+        hold: () => leases.start(WorkKind.transfer),
         isOnline: () => _status.value.isOnline,
+        untilForeground: _untilForeground,
       );
       var isUsable = sandbox.isUsable;
       _listening.add(
@@ -150,7 +151,7 @@ final class PhoneHost implements HostServices {
       );
     } else {
       shell = null;
-      linux = NoLinux();
+      linux = NoLinux(isLeftOut: _isAndroid);
     }
     _phrases.onChanged = _status.announce;
     _listening.add(_preferences.language.changes.listen((_) => _reword()));
@@ -200,6 +201,14 @@ final class PhoneHost implements HostServices {
       late: (known == null ? info : null, current == null ? status : null),
     );
     return host;
+  }
+
+  Future<void> _untilForeground() async {
+    if (_status.value.isForeground) return;
+    await _status.changes.firstWhere(
+      (status) => status.isForeground,
+      orElse: () => _status.value,
+    );
   }
 
   static Future<T?> _within<T>(Future<T> call, Duration patience) async {

@@ -125,7 +125,5 @@
   "welcomeNotePlay": "이 버전에 없는 기능이 있어요",
   "welcomeNotePlayAbout": "다른 앱 제어, 장소 알아차리기, Linux 명령어 실행은 할 수 없어요.",
   "welcomeNoteAppleMessengers": "메신저에는 앱이 열려 있는 동안 답해요",
-  "welcomeNoteAppleMessengersAbout": "서버 모드는 충전기에 연결한 채 앱을 열어 둬요. 여기를 탭해 써 보세요.",
-  "welcomeNoteApple": "이 버전에는 Linux가 없어요",
-  "welcomeNoteAppleAbout": "에이전트는 더 이상 이 기기에서 명령어를 실행할 수 없어요."
+  "welcomeNoteAppleMessengersAbout": "서버 모드는 충전기에 연결한 채 앱을 열어 둬요. 여기를 탭해 써 보세요."
 }

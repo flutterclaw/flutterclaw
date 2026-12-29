@@ -34,6 +34,18 @@ void main() {
     expect(texts.last, contains('GNU LESSER GENERAL PUBLIC LICENSE'));
   });
 
+  test('an iPhone shows the licenses of the machine in it', () async {
+    final all = await readLicenses(
+      _Bundle(['assets/licenses/iphone-linux.txt']),
+    );
+    expect(all.map((package) => package.name), ['Linux', 'musl', 'TinyEMU']);
+    final kernel = all.first.entries.single.paragraphs
+        .map((part) => part.text)
+        .join('\n');
+    expect(kernel, contains('GNU GENERAL PUBLIC LICENSE'));
+    expect(kernel, contains('cdn.kernel.org'));
+  });
+
   test('the source that is named is the one that is built', () {
     final script = File('scripts/build-proot.sh').readAsStringSync();
     final commit = RegExp(

@@ -342,12 +342,28 @@ void main() {
     },
   );
 
-  test('iOS has no Linux and no service', () async {
+  test('an iPhone has a Linux like an Android phone', () async {
+    phone.system.phone = phone.system.phone..flavor = 'ios';
+    final host = await start(isAndroid: false);
+    await pumpEventQueue();
+    expect(host.linux.state.value, isA<LinuxReady>());
+    final result = await host.shell!.run(
+      const ShellCommand(owner: ShellOwner.agent('main'), command: 'ls'),
+      cancel: CancelToken(),
+    );
+    expect(result.exitCode, 0);
+    await host.close();
+  });
+
+  test('a build without Linux says so, and iOS has no service', () async {
     phone.system.phone = phone.system.phone..hasSandbox = false;
     final host = await start(isAndroid: false);
     host.availability = Availability.always;
     expect(host.shell, isNull);
-    expect(host.linux.state.value, isA<LinuxUnsupported>());
+    expect(
+      host.linux.state.value,
+      isA<LinuxUnsupported>().having((s) => s.isLeftOut, 'left out', isFalse),
+    );
     expect(host.status.platform, 'ios');
     await host.leases.acquire(WorkKind.turn);
     become(isForeground: false);

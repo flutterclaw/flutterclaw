@@ -8703,13 +8703,6 @@ class WordsCs extends Words {
       'Soubory na stránkách vašich agentů k němu nepatří.';
 
   @override
-  String get phoneLinuxNotHere => 'Na iPhonu a iPadu není';
-
-  @override
-  String get phoneLinuxNotHereWhy =>
-      'iOS nedovoluje aplikacím spouštět jiné programy. Vaši agenti pracují se soubory, webem a vším ostatním i bez nich.';
-
-  @override
   String get phoneLinuxCannot => 'V tomto telefonu to nejde';
 
   @override
@@ -13442,11 +13435,11 @@ class WordsCs extends Words {
       'Režim serveru ji nechává otevřenou na nabíječce. Klepnutím sem ho vyzkoušíte.';
 
   @override
-  String get welcomeNoteApple => 'Linux v této verzi není';
+  String get welcomeNoteAppleLinux => 'Linux has to be installed again';
 
   @override
-  String get welcomeNoteAppleAbout =>
-      'Vaši agenti už v tomto zařízení nemohou spouštět příkazy.';
+  String get welcomeNoteAppleLinuxAbout =>
+      'The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.';
 
   @override
   String get whenNow => 'právě teď';

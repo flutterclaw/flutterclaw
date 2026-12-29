@@ -24,8 +24,8 @@ both:
 | **Device bridge** | `device.*` requests on the WebSocket | A shell: files and commands run on the phone | Nothing |
 
 Device access is what most people want and is offered first. The bridge is off
-until the user turns it on for a machine and an agent, exists only on Android,
-where there is a Linux sandbox, and asks before it runs a command unless told
+until the user turns it on for a machine and an agent, exists only where the phone
+has a Linux sandbox, and asks before it runs a command unless told
 otherwise.
 
 ## How our words map

@@ -8638,13 +8638,6 @@ class WordsHi extends Words {
       'आपके एजेंटों के पेज पर मौजूद फ़ाइलें इसका हिस्सा नहीं हैं।';
 
   @override
-  String get phoneLinuxNotHere => 'iPhone और iPad पर नहीं';
-
-  @override
-  String get phoneLinuxNotHereWhy =>
-      'iOS ऐप को दूसरे प्रोग्राम चलाने नहीं देता। आपके एजेंट इनके बिना भी फ़ाइलों, वेब और बाकी हर चीज़ के साथ काम करते हैं।';
-
-  @override
   String get phoneLinuxCannot => 'इस फ़ोन पर नहीं';
 
   @override
@@ -13289,11 +13282,11 @@ class WordsHi extends Words {
       'सर्वर मोड इसे चार्जर पर खुला रखता है। आज़माने के लिए यहाँ टैप करें।';
 
   @override
-  String get welcomeNoteApple => 'इस संस्करण में Linux नहीं है';
+  String get welcomeNoteAppleLinux => 'Linux has to be installed again';
 
   @override
-  String get welcomeNoteAppleAbout =>
-      'आपके एजेंट अब इस डिवाइस पर कमांड नहीं चला सकते।';
+  String get welcomeNoteAppleLinuxAbout =>
+      'The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.';
 
   @override
   String get whenNow => 'अभी';

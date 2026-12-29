@@ -622,11 +622,9 @@
     "description": "What agents keep only in Linux are the home folders of the system there. The files on their pages are those under agentsFiles"
   },
   "phoneLinuxFilesStay": "The files on the pages of your agents are not part of it.",
-  "phoneLinuxNotHere": "Not on iPhone and iPad",
-  "phoneLinuxNotHereWhy": "iOS does not let apps run other programs. Your agents work with files, the web and everything else without them.",
   "phoneLinuxCannot": "Not on this phone",
   "@phoneLinuxCannot": {
-    "description": "An Android phone that cannot run Linux"
+    "description": "A phone that cannot run Linux"
   },
   "phoneLinuxCannotWhy": "This phone can’t run it. Your agents work with files, the web and everything else without it.",
   "phoneLinuxLeftOut": "Not in the app from Google Play",

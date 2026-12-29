@@ -56,13 +56,8 @@ class _LinuxPageState extends ConsumerState<LinuxPage> with Acting<LinuxPage> {
   Widget build(BuildContext context) {
     final words = context.words;
     final state = ref.watch(linuxProvider).state.watch(context);
-    final isAndroid = ref.watch(factsProvider).isAndroid;
-    if (state is LinuxUnsupported || !isAndroid) {
+    if (state is LinuxUnsupported) {
       final (title, text) = switch (state) {
-        _ when !isAndroid => (
-          words.phoneLinuxNotHere,
-          words.phoneLinuxNotHereWhy,
-        ),
         LinuxUnsupported(isLeftOut: true) => (
           words.phoneLinuxLeftOut,
           words.phoneLinuxLeftOutWhy,

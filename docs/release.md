@@ -159,9 +159,9 @@ Add `--draft` to look at it first.
 
 ## 7. The Linux sandbox
 
-Only `full` has it. It has two parts.
+On Android only `full` has it. It has two parts there, and two on iOS.
 
-**PRoot** runs the Linux programs. Its binaries are in the repository, under `android/app/src/full/jniLibs`. To
+**PRoot** runs the Linux programs on Android. Its binaries are in the repository, under `android/app/src/full/jniLibs`. To
 build them again:
 
 ```sh
@@ -176,10 +176,18 @@ repository, so `git status` shows no difference. On a Mac this has not been trie
 To move to a newer PRoot, change the commit in the script, build, and run `scripts/ci/sandbox-conformance.sh`. Do
 not go back behind `60df4f2a`: older ones let a failed hard link move files of the app.
 
+**The machine** runs them on an iPhone or iPad. Its engine is compiled with the app from C
+(`packages/fc_native/ios/fc_native/Sources/FcVm`). The kernel and the program that starts everything in it lie in
+`packages/fc_native/ios/fc_native/Sources/fc_native/Machine`; build them again with `tool/iphone_linux/build.sh`, which names
+the version of Linux and its checksum. Change the version in `assets/licenses/iphone-linux.txt` with it: the license of Linux
+wants everybody who gets the app to find the source it was built from. Attach the archive of the source to the release on
+GitHub too, so that this does not depend on kernel.org.
+
 **The root file system** is not in the app. The phone downloads the Alpine minimal root file system from
 `dl-cdn.alpinelinux.org` when the sandbox is first installed, and checks its SHA-256. To move to a newer Alpine,
 change the version, sizes and checksums in
-`packages/fc_native/android/src/main/kotlin/ai/flutterclaw/fc_native/sandbox/SystemImage.kt`.
+`packages/fc_native/android/src/main/kotlin/ai/flutterclaw/fc_native/sandbox/SystemImage.kt` and in
+`packages/fc_native/ios/fc_native/Sources/fc_native/Sandbox/SystemImage.swift`.
 
 ## 8. The stores
 

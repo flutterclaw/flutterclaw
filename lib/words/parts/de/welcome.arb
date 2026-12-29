@@ -125,7 +125,5 @@
   "welcomeNotePlay": "Manches ist nicht in dieser Version",
   "welcomeNotePlayAbout": "Sie kann keine anderen Apps steuern, keine Orte bemerken und keine Linux-Befehle ausführen.",
   "welcomeNoteAppleMessengers": "Messenger werden beantwortet, während die App geöffnet ist",
-  "welcomeNoteAppleMessengersAbout": "Der Servermodus hält sie am Ladegerät geöffnet. Tippe hier, um ihn zu testen.",
-  "welcomeNoteApple": "Linux ist nicht in dieser Version",
-  "welcomeNoteAppleAbout": "Deine Agenten können auf diesem Gerät keine Befehle mehr ausführen."
+  "welcomeNoteAppleMessengersAbout": "Der Servermodus hält sie am Ladegerät geöffnet. Tippe hier, um ihn zu testen."
 }

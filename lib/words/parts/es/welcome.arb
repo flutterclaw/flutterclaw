@@ -125,7 +125,5 @@
   "welcomeNotePlay": "Algunas cosas no están en esta versión",
   "welcomeNotePlayAbout": "No puede controlar otras apps, detectar lugares ni ejecutar comandos de Linux.",
   "welcomeNoteAppleMessengers": "Los mensajes se responden mientras la app está abierta",
-  "welcomeNoteAppleMessengersAbout": "El modo servidor la mantiene abierta en un cargador. Toca aquí para probarlo.",
-  "welcomeNoteApple": "Linux no está en esta versión",
-  "welcomeNoteAppleAbout": "Tus agentes ya no pueden ejecutar comandos en este dispositivo."
+  "welcomeNoteAppleMessengersAbout": "El modo servidor la mantiene abierta en un cargador. Toca aquí para probarlo."
 }

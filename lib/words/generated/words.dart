@@ -13924,19 +13924,7 @@ abstract class Words {
   /// **'The files on the pages of your agents are not part of it.'**
   String get phoneLinuxFilesStay;
 
-  /// No description provided for @phoneLinuxNotHere.
-  ///
-  /// In en, this message translates to:
-  /// **'Not on iPhone and iPad'**
-  String get phoneLinuxNotHere;
-
-  /// No description provided for @phoneLinuxNotHereWhy.
-  ///
-  /// In en, this message translates to:
-  /// **'iOS does not let apps run other programs. Your agents work with files, the web and everything else without them.'**
-  String get phoneLinuxNotHereWhy;
-
-  /// An Android phone that cannot run Linux
+  /// A phone that cannot run Linux
   ///
   /// In en, this message translates to:
   /// **'Not on this phone'**
@@ -21142,17 +21130,17 @@ abstract class Words {
   /// **'Server mode keeps it open on a charger. Tap here to try it.'**
   String get welcomeNoteAppleMessengersAbout;
 
-  /// No description provided for @welcomeNoteApple.
+  /// Title of a note on an iPhone whose old version had Linux
   ///
   /// In en, this message translates to:
-  /// **'Linux is not in this version'**
-  String get welcomeNoteApple;
+  /// **'Linux has to be installed again'**
+  String get welcomeNoteAppleLinux;
 
-  /// No description provided for @welcomeNoteAppleAbout.
+  /// “One” is the Linux system in this app
   ///
   /// In en, this message translates to:
-  /// **'Your agents can’t run commands on this device any more.'**
-  String get welcomeNoteAppleAbout;
+  /// **'The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.'**
+  String get welcomeNoteAppleLinuxAbout;
 
   /// Less than a minute ago: the time stamp of something that has just happened, so “just now” is as good. Keep it short, it stands at the end of a row. Written as in the middle of a sentence; the app makes the first letter large where it stands alone
   ///

@@ -106,7 +106,7 @@ copied. No more than one line of a transcript is in memory at a time.
 | Conversations before a reset | Ended sessions that lead to the present one |
 | Session key `telegram:123` | `agent:default:telegram:direct:123`, or `group` when the chat id is one. The ids of Discord do not say, so its old chats count as direct ones and the user is told that groups are off |
 | Images and documents inside messages | `media/` |
-| The home directory in Linux | The home of `default` there, when Linux is installed again. All agents had one in version 1 |
+| The home directory in Linux | The home of `default` there, when Linux is installed again; on an iPhone its directory `flutterclaw-1`. All agents had one in version 1 |
 | `SOUL.md`, `IDENTITY.md` | `SOUL.md`; name and emoji go to `agent.json` |
 | `USER.md`, `memory/MEMORY.md` | `memories/USER.md`, `memories/MEMORY.md`, split into entries |
 | Entries beyond the size limit | `memories/daily/imported-<date>.md`, and the user is told how many |
@@ -130,8 +130,9 @@ What a user made or set up and will miss is told after the update, by name where
 (`leftover_import.dart`): rules, watchers and places without a successor, the action center, plugins,
 browser sign-ins, the sign-in for ClawHub, the web address for tasks, old Signal chats and the search
 service. Whoever had a messenger on an iPhone or iPad reads there that it is answered only while the app
-is open. The rest is only listed here. What only the edition lacks, Linux and the control of other apps in the
-one from Google Play and on iOS, the app says there itself.
+is open. Whoever comes from an iPhone or iPad also reads that Linux has to be installed once more, until it is.
+The rest is only listed here. What only the edition from Google Play lacks, Linux and the control of other apps,
+the app says there itself.
 
 - OAuth connections and e-mail accounts of version 1: they could not be created in
   the app and none of their code worked.
@@ -159,5 +160,6 @@ one from Google Play and on iOS, the app says there itself.
   the desktop version and wait for a text.
 - The sign-in for ClawHub. Version 2 only uses what is public there.
 - Provider cookies and browser profiles.
-- Everything the iOS virtual machine contained. It was removed with version 2; see the
-  changelog. There is no Linux on iOS.
+- What was installed in the Linux of an iPhone. Version 1 had one for another processor. The files of its machine are
+  deleted at the first start, and Linux is installed again when the user wants it. Its home directory and the files it
+  shared with the app then move to `flutterclaw-1` in the home of `default` (`OldSandbox.swift`).

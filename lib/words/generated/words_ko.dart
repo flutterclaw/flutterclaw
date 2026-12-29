@@ -8410,13 +8410,6 @@ class WordsKo extends Words {
   String get phoneLinuxFilesStay => '에이전트 페이지에 있는 파일은 여기에 포함되지 않아요.';
 
   @override
-  String get phoneLinuxNotHere => 'iPhone과 iPad에서는 사용할 수 없음';
-
-  @override
-  String get phoneLinuxNotHereWhy =>
-      'iOS는 앱이 다른 프로그램을 실행하는 것을 허용하지 않아요. 에이전트는 그런 프로그램 없이도 파일, 웹 등 모든 것을 다뤄요.';
-
-  @override
   String get phoneLinuxCannot => '이 휴대폰에서는 사용할 수 없음';
 
   @override
@@ -12872,10 +12865,11 @@ class WordsKo extends Words {
       '서버 모드는 충전기에 연결한 채 앱을 열어 둬요. 여기를 탭해 써 보세요.';
 
   @override
-  String get welcomeNoteApple => '이 버전에는 Linux가 없어요';
+  String get welcomeNoteAppleLinux => 'Linux has to be installed again';
 
   @override
-  String get welcomeNoteAppleAbout => '에이전트는 더 이상 이 기기에서 명령어를 실행할 수 없어요.';
+  String get welcomeNoteAppleLinuxAbout =>
+      'The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.';
 
   @override
   String get whenNow => '방금';

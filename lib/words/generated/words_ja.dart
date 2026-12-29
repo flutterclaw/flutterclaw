@@ -8409,13 +8409,6 @@ class WordsJa extends Words {
   String get phoneLinuxFilesStay => 'エージェントのページにあるファイルは含まれません。';
 
   @override
-  String get phoneLinuxNotHere => 'iPhoneとiPadでは利用不可';
-
-  @override
-  String get phoneLinuxNotHereWhy =>
-      'iOSでは、アプリがほかのプログラムを実行することはできません。エージェントは、それがなくてもファイル、ウェブ、そのほかすべてを扱えます。';
-
-  @override
   String get phoneLinuxCannot => 'このスマートフォンでは利用不可';
 
   @override
@@ -12863,10 +12856,11 @@ class WordsJa extends Words {
       'サーバーモードは、充電器につないだ状態でアプリを開いたままにします。ここをタップして試せます。';
 
   @override
-  String get welcomeNoteApple => 'このバージョンにはLinuxがありません';
+  String get welcomeNoteAppleLinux => 'Linux has to be installed again';
 
   @override
-  String get welcomeNoteAppleAbout => 'このデバイスでは、エージェントはコマンドを実行できなくなりました。';
+  String get welcomeNoteAppleLinuxAbout =>
+      'The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.';
 
   @override
   String get whenNow => 'たった今';

@@ -92,6 +92,10 @@ flutter:
     - path: assets/licenses/sandbox.txt
       flavors:
         - full
+    # Of the machine that only the app for iPhone and iPad has.
+    - path: assets/licenses/iphone-linux.txt
+      platforms:
+        - ios
   licenses:
     - assets/licenses/native.txt
     # Next to what was taken from there.

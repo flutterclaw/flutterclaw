@@ -125,7 +125,5 @@
   "welcomeNotePlay": "Některé věci v této verzi nejsou",
   "welcomeNotePlayAbout": "Neumí ovládat jiné aplikace, všímat si míst ani spouštět příkazy Linuxu.",
   "welcomeNoteAppleMessengers": "Na zprávy z komunikačních aplikací se odpovídá, když je aplikace otevřená",
-  "welcomeNoteAppleMessengersAbout": "Režim serveru ji nechává otevřenou na nabíječce. Klepnutím sem ho vyzkoušíte.",
-  "welcomeNoteApple": "Linux v této verzi není",
-  "welcomeNoteAppleAbout": "Vaši agenti už v tomto zařízení nemohou spouštět příkazy."
+  "welcomeNoteAppleMessengersAbout": "Režim serveru ji nechává otevřenou na nabíječce. Klepnutím sem ho vyzkoušíte."
 }

@@ -29,12 +29,18 @@ final class TerminalTool extends Tool
 
   static const int _maxTimeout = 600;
 
+  /// Linux on an iPhone runs in an interpreter.
+  static const String _slowly =
+      ' This phone emulates the computer that runs it, so programs are much '
+      'slower than usual: install only what the task needs, and give long work '
+      'a longer timeout.';
+
   final Kernel _kernel;
   final BackgroundJobs _jobs;
   final ResultShaper _shaper;
 
   @override
-  final ToolDescriptor descriptor = ToolDescriptor(
+  late final ToolDescriptor descriptor = ToolDescriptor(
     name: 'terminal',
     description:
         'Run a shell command in the Linux sandbox of the phone (Alpine). Each '
@@ -45,7 +51,7 @@ final class TerminalTool extends Tool
         'flags that avoid questions. Long output is shortened by itself; do not pipe it through '
         'head or tail. Use the file tools to read, search and change files. '
         'With background the command goes on after the call; watch it with the '
-        'process tool.',
+        'process tool.${_kernel.host.status.platform == 'ios' ? _slowly : ''}',
     parameters: schema(
       {
         'command': text(),

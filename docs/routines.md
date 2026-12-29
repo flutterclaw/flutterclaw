@@ -66,7 +66,7 @@ If it must be on time on an iPhone, leave it on a charger with **Server**, **Ser
 
 Nobody is there to say yes, so a routine can do less than a chat.
 
-- It can read the web, work with its own files and memory and, in the Android `full` edition, use its Linux.
+- It can read the web, work with its own files and memory and, where Linux is installed, use it.
 - It can look at private things, such as your calendar or where you are, or send something out, only if you allowed
   that before. Edit the routine and turn it on under **May do without asking**. If the phone has to ask you as well,
   it does so then: when you say no, the switch stays off and says why. What a run was refused is at the top there. What

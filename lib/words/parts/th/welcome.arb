@@ -125,7 +125,5 @@
   "welcomeNotePlay": "บางอย่างไม่มีในเวอร์ชันนี้",
   "welcomeNotePlayAbout": "ควบคุมแอปอื่น รับรู้สถานที่ หรือรันคำสั่ง Linux ไม่ได้",
   "welcomeNoteAppleMessengers": "ตอบแอปส่งข้อความขณะเปิดแอปอยู่",
-  "welcomeNoteAppleMessengersAbout": "โหมดเซิร์ฟเวอร์จะเปิดแอปค้างไว้ขณะเสียบที่ชาร์จ แตะที่นี่เพื่อลอง",
-  "welcomeNoteApple": "เวอร์ชันนี้ไม่มี Linux",
-  "welcomeNoteAppleAbout": "เอเจนต์ของคุณรันคำสั่งบนอุปกรณ์เครื่องนี้ไม่ได้อีกแล้ว"
+  "welcomeNoteAppleMessengersAbout": "โหมดเซิร์ฟเวอร์จะเปิดแอปค้างไว้ขณะเสียบที่ชาร์จ แตะที่นี่เพื่อลอง"
 }

@@ -91,8 +91,8 @@ In a Wi-Fi network this connection is not encrypted. Use it where you trust ever
 | Stays awake on battery for WhatsApp, Discord, Slack and Signal | only if you choose it | yes |
 
 Google Play does not allow these abilities for an app like this one. The full edition is on the
-[releases page](https://github.com/flutterclaw/flutterclaw/releases). On iOS agents can look at
-photos and routines can wait for a place, and there is none of the rest. Messengers are answered on iOS while the app is open.
+[releases page](https://github.com/flutterclaw/flutterclaw/releases). On iOS agents have a Linux too, can look at
+photos, and routines can wait for a place. There is none of the rest. Messengers are answered on iOS while the app is open.
 
 ## Coming from version 1
 
@@ -103,9 +103,9 @@ data. [migration.md](docs/architecture/migration.md) lists what becomes what and
 
 - **Notices while the app is closed on iOS.** iOS ends connections and work when the app leaves the screen. A small relay that you
   can run yourself would wake the phone for a question or a message.
-- **A `phone` command in the Linux of the Android edition**, so that scripts of an agent can use the phone's tools.
+- **A `phone` command in Linux**, so that scripts of an agent can use the phone's tools.
 - **Live calls with more companies** than Google.
-- **Writing Word, Excel and PowerPoint files.** Agents read them today, and write them only with Python in the `full` edition.
+- **Writing Word, Excel and PowerPoint files.** Agents read them today, and write them only with Python in Linux.
 - **The official mobile app of Hermes** has not been tried with the phone's gateway.
 
 ## Build it

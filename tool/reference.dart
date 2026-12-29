@@ -23,8 +23,11 @@ const _words = {
   PolicyAnswer.deny: 'never',
 };
 
-/// These need the Linux sandbox or screen control, which only `full` has.
-const _onlyFull = {'notifications', 'process', 'screen', 'terminal'};
+/// These need the control of other apps, which only `full` has.
+const _onlyFull = {'notifications', 'screen'};
+
+/// These need Linux.
+const _inLinux = {'process', 'terminal'};
 
 /// Tools of the runtime with calls that count more or less than the tool.
 /// Phone tools say it.
@@ -173,6 +176,7 @@ String _tools(LocalRuntime runtime) {
     final (tool, systems) = found[name]!;
     var where = systems.length == 1 ? systems.single : '';
     if (_onlyFull.contains(name)) where = 'Android `full`';
+    if (_inLinux.contains(name)) where = 'Android `full`, iOS';
     String on(Surface surface) {
       if (tool.surfaces != null && !tool.surfaces!.contains(surface)) {
         return 'never';

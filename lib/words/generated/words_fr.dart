@@ -8692,13 +8692,6 @@ class WordsFr extends Words {
       'Les fichiers des pages de vos agents n’en font pas partie.';
 
   @override
-  String get phoneLinuxNotHere => 'Pas sur iPhone et iPad';
-
-  @override
-  String get phoneLinuxNotHereWhy =>
-      'iOS ne laisse pas les apps exécuter d’autres programmes. Vos agents travaillent avec des fichiers, le web et tout le reste sans eux.';
-
-  @override
   String get phoneLinuxCannot => 'Pas sur ce téléphone';
 
   @override
@@ -13402,11 +13395,11 @@ class WordsFr extends Words {
       'Le mode serveur la garde ouverte sur un chargeur. Touchez ici pour l’essayer.';
 
   @override
-  String get welcomeNoteApple => 'Linux n’est pas dans cette version';
+  String get welcomeNoteAppleLinux => 'Linux has to be installed again';
 
   @override
-  String get welcomeNoteAppleAbout =>
-      'Vos agents ne peuvent plus exécuter de commandes sur cet appareil.';
+  String get welcomeNoteAppleLinuxAbout =>
+      'The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.';
 
   @override
   String get whenNow => 'à l’instant';
