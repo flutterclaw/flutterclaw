@@ -5995,6 +5995,10 @@
   "@chatsNewsApps": {
     "description": "“They” are the agents. Follows chatsNewsAlways"
   },
+  "chatsNewsMoved": "More from version 1 has arrived. You find it under “Inbox”.",
+  "@chatsNewsMoved": {
+    "description": "Below chatsNewsTitle, the last sentence. The update to version 2.0 had left something behind, such as routines. Quotes appInbox"
+  },
   "chatsNewsServer": "Open Server",
   "@chatsNewsServer": {
     "description": "Button. Quotes appServer"
@@ -7390,6 +7394,10 @@
   "inboxOldVersionText": "If nothing is missing, you can delete it and free space.",
   "@inboxOldVersionText": {
     "description": "Below inboxOldVersion. “It” is the data of the old version"
+  },
+  "inboxMoreMoved": "More from version 1 has arrived",
+  "@inboxMoreMoved": {
+    "description": "Once, and the title behind it: the update to version 2.0 had left something behind, and now it is here. Below it is how much, such as: 3 routines, 1 service"
   },
   "inboxOldWhatsapp": "Go on with the WhatsApp of version 1",
   "@inboxOldWhatsapp": {
@@ -14069,6 +14077,11 @@
   "welcomeNoteReachAbout": "It was open to other devices before, and still is for who has a key. You can change that on the page “Server”, under “Apps and computers”.",
   "@welcomeNoteReachAbout": {
     "description": "Quotes appServer and serverConnections"
+  },
+  "welcomeNoteReachAgain": "Your network can reach this phone again",
+  "welcomeNoteReachAgainAbout": "It was open to other devices in version 1, and now is again for who has a key. You can change that on the page “Server”, under “Apps and computers”.",
+  "@welcomeNoteReachAgainAbout": {
+    "description": "Version 2.0 had closed it in between. Quotes appServer and serverConnections"
   },
   "welcomeNoteGatewayKey": "Programs need a new key for this phone",
   "@welcomeNoteGatewayKey": {

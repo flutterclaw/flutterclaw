@@ -285,8 +285,12 @@ MovedNote? _noteOf(
     ),
     MigrationNoticeKind.gatewayStaysOpen => MovedNote(
       FcIcon.connection,
-      words.welcomeNoteReach,
-      words.welcomeNoteReachAbout,
+      values['again'] == true
+          ? words.welcomeNoteReachAgain
+          : words.welcomeNoteReach,
+      values['again'] == true
+          ? words.welcomeNoteReachAgainAbout
+          : words.welcomeNoteReachAbout,
       settings: const [ThisPhoneSpot()],
     ),
     MigrationNoticeKind.gatewayKeyTooShort => MovedNote(

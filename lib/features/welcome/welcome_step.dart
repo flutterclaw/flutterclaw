@@ -74,7 +74,7 @@ WelcomeStep stepOf({
   // Somebody who has been here before knows what they want, and does not wait.
   PhoneStarting() => isWelcomed ? const ChooseHome() : const Waking(),
   PhoneReady() when after != null => after,
-  PhoneReady(:final movedIn?) when !isWelcomed => MovedIn(movedIn),
+  PhoneReady(:final movedIn?) when !isWelcomed => MovedIn(movedIn.whole),
   PhoneReady() when hasAccount && (wantsPhone ?? !isWelcomed) =>
     const MeetAgent(),
   PhoneReady() => const ChooseHome(),

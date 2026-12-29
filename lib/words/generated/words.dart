@@ -9034,6 +9034,12 @@ abstract class Words {
   /// **'They can also use the other apps on your phone, if you allow it.'**
   String get chatsNewsApps;
 
+  /// Below chatsNewsTitle, the last sentence. The update to version 2.0 had left something behind, such as routines. Quotes appInbox
+  ///
+  /// In en, this message translates to:
+  /// **'More from version 1 has arrived. You find it under “Inbox”.'**
+  String get chatsNewsMoved;
+
   /// Button. Quotes appServer
   ///
   /// In en, this message translates to:
@@ -11265,6 +11271,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'If nothing is missing, you can delete it and free space.'**
   String get inboxOldVersionText;
+
+  /// Once, and the title behind it: the update to version 2.0 had left something behind, and now it is here. Below it is how much, such as: 3 routines, 1 service
+  ///
+  /// In en, this message translates to:
+  /// **'More from version 1 has arrived'**
+  String get inboxMoreMoved;
 
   /// This phone was linked to WhatsApp with version 1 of the app
   ///
@@ -22653,6 +22665,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'It was open to other devices before, and still is for who has a key. You can change that on the page “Server”, under “Apps and computers”.'**
   String get welcomeNoteReachAbout;
+
+  /// No description provided for @welcomeNoteReachAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Your network can reach this phone again'**
+  String get welcomeNoteReachAgain;
+
+  /// Version 2.0 had closed it in between. Quotes appServer and serverConnections
+  ///
+  /// In en, this message translates to:
+  /// **'It was open to other devices in version 1, and now is again for who has a key. You can change that on the page “Server”, under “Apps and computers”.'**
+  String get welcomeNoteReachAgainAbout;
 
   /// The key that other programs used to reach the agents on this phone is not accepted any more
   ///

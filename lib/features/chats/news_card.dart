@@ -22,10 +22,11 @@ class NewsCard extends ConsumerWidget {
         !preferences.knowsServer.watch(context);
     if (!isNew) return const SizedBox.shrink();
     final phone = ref.watch(thisPhoneProvider);
-    final canServe =
-        phone.state.watch(context) is PhoneReady &&
-        phone.accounts.all.watch(context).any((it) => it.isConfigured);
-    if (!canServe) return const SizedBox.shrink();
+    final state = phone.state.watch(context);
+    if (state is! PhoneReady ||
+        !phone.accounts.all.watch(context).any((it) => it.isConfigured)) {
+      return const SizedBox.shrink();
+    }
 
     final words = context.words;
     final facts = ref.watch(factsProvider);
@@ -60,6 +61,7 @@ class NewsCard extends ConsumerWidget {
                 if (oldNumber != null)
                   words.inboxOldWhatsappText('+$oldNumber'),
                 if (facts.canControlScreen) words.chatsNewsApps,
+                if (state.movedIn?.later != null) words.chatsNewsMoved,
               ]),
               style: context.type.body,
             ),

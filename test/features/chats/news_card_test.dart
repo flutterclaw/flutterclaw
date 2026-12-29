@@ -1,5 +1,6 @@
 import 'package:fc_design/fc_design.dart' show FcButton;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/local/this_phone.dart';
 
 import '../../support/app_harness.dart';
 
@@ -43,6 +44,24 @@ void main() {
       ChannelsSpot(),
       ChannelSpot('whatsapp'),
     ]);
+  });
+
+  testWidgets('says that more of version 1 is here', (tester) async {
+    final app = updated();
+    MigrationReport moved({MigrationReport? later}) => MigrationReport(
+      finishedAt: app.now,
+      counts: const MigrationCounts(routines: 1),
+      later: later,
+    );
+    app.thisPhone.state.value = PhoneReady(movedIn: moved());
+    await app.pump(tester, look: AppLooks.material);
+    final sentence = find.textContaining('More from version 1 has arrived');
+    expect(find.text('Your phone is a server now'), findsOneWidget);
+    expect(sentence, findsNothing);
+    app.thisPhone.state.value = PhoneReady(movedIn: moved(later: moved()));
+    await tester.pumpAndSettle();
+    expect(sentence, findsOneWidget);
+    await tester.shoot('chats/news of version 1');
   });
 
   testWidgets('says of an iPhone what is true there', (tester) async {

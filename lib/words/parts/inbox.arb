@@ -54,6 +54,8 @@
   "@inboxOldVersion": {"description": "One month after the update to version 2, once"},
   "inboxOldVersionText": "If nothing is missing, you can delete it and free space.",
   "@inboxOldVersionText": {"description": "Below inboxOldVersion. “It” is the data of the old version"},
+  "inboxMoreMoved": "More from version 1 has arrived",
+  "@inboxMoreMoved": {"description": "Once, and the title behind it: the update to version 2.0 had left something behind, and now it is here. Below it is how much, such as: 3 routines, 1 service"},
   "inboxOldWhatsapp": "Go on with the WhatsApp of version 1",
   "@inboxOldWhatsapp": {"description": "This phone was linked to WhatsApp with version 1 of the app"},
   "inboxOldWhatsappText": "The link to {number} is still on this phone.",

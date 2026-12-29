@@ -112,6 +112,16 @@ final class OldVersionUpdate extends Update {
     : super('old version', at: since);
 }
 
+/// What 2.0.0 had left behind of version 1 has arrived. Said once, like
+/// [OldVersionUpdate].
+final class MoreMovedUpdate extends Update {
+  MoreMovedUpdate(this.report)
+    : super('more from version 1', at: report.finishedAt);
+
+  /// Only of these things.
+  final MigrationReport report;
+}
+
 /// The link to WhatsApp of version 1 waits for the owner to go on with it.
 final class OldWhatsAppUpdate extends Update {
   const OldWhatsAppUpdate(this.number) : super('${_now}old whatsapp');
@@ -138,6 +148,7 @@ List<Update> collectUpdates({
   required List<ProviderView> accounts,
   List<ChatUpdate> chats = const [],
   DateTime? oldVersionKeptUntil,
+  MigrationReport? moreMoved,
   String? oldWhatsApp,
   bool hasMissedVoice = false,
 }) {
@@ -167,7 +178,8 @@ List<Update> collectUpdates({
           HelperUpdate(helper),
       for (final chat in chats)
         if (isRecent(chat.at)) chat,
-      // Also when nobody looked for weeks after that day.
+      // These also when nobody looked for weeks after that day.
+      if (moreMoved != null) MoreMovedUpdate(moreMoved),
       if (oldVersionKeptUntil != null && !oldVersionKeptUntil.isAfter(now))
         OldVersionUpdate(since: oldVersionKeptUntil),
     ]..sort((a, b) => b.at!.compareTo(a.at!)),

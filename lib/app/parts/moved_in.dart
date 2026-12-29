@@ -12,6 +12,71 @@ import '../state/live_watch.dart';
 import 'moved_notes.dart';
 import 'who_is_you.dart';
 
+/// Shows [report] in a sheet. What can be done about it leads to its place.
+Future<void> showMovedIn(
+  BuildContext context,
+  MigrationReport report, {
+  required String title,
+}) {
+  final navigator = AppNavigator.of(context);
+  return showFcSheet<void>(
+    context,
+    title: title,
+    initial: 0.75,
+    builder: (context) {
+      void leaveFor(void Function() open) {
+        Navigator.pop(context);
+        open();
+      }
+
+      return SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          FcWidth.of(context).margin,
+          0,
+          FcWidth.of(context).margin,
+          FcSpace.x6 + MediaQuery.paddingOf(context).bottom,
+        ),
+        child: MovedInView(
+          report,
+          onAddAccount: (id) =>
+              leaveFor(() => navigator.cover(AddAccountCover(id))),
+          onSettings: (trail) =>
+              leaveFor(() => navigator.cover(SettingsCover(trail))),
+          onRoutine: (routine) =>
+              leaveFor(() => navigator.go(Destination.routines, [routine])),
+        ),
+      );
+    },
+  );
+}
+
+/// How much of everything there is, in words.
+List<(FcIcon, String)> arrivedOf(MigrationCounts counts, Words words) => [
+  if (counts.agents > 0)
+    (FcIcon.agents, words.welcomeMovedAgents(counts.agents)),
+  if (counts.chats > 0) (FcIcon.chats, words.welcomeMovedChats(counts.chats)),
+  if (counts.memories > 0)
+    (FcIcon.memory, words.welcomeMovedMemories(counts.memories)),
+  if (counts.providers > 0)
+    (FcIcon.key, words.welcomeMovedAccounts(counts.providers)),
+  if (counts.routines > 0)
+    (FcIcon.routines, words.welcomeMovedRoutines(counts.routines)),
+  if (counts.skills > 0)
+    (FcIcon.skill, words.welcomeMovedSkills(counts.skills)),
+  if (counts.channels > 0)
+    (FcIcon.message, words.welcomeMovedChannels(counts.channels)),
+  if (counts.mcpServers > 0)
+    (FcIcon.connection, words.welcomeMovedServices(counts.mcpServers)),
+];
+
+/// [report] in one line: how much has arrived, or the first thing to know about
+/// it. Null when there is nothing to say.
+String? movedInShort(MigrationReport report, Words words, NameOf nameOf) =>
+    switch (arrivedOf(report.counts, words)) {
+      [] => movedNotes(report.notices, words, nameOf).firstOrNull?.title,
+      final arrived => words.row([for (final (_, text) in arrived) text]),
+    };
+
 /// What has arrived from version 1, and what is different now.
 class MovedInView extends ConsumerWidget {
   const MovedInView(
@@ -81,25 +146,7 @@ class MovedInView extends ConsumerWidget {
       for (final channel in channels)
         if (channel.unclaimed.isNotEmpty) channel,
     ];
-    final counts = report.counts;
-    final arrived = [
-      if (counts.agents > 0)
-        (FcIcon.agents, words.welcomeMovedAgents(counts.agents)),
-      if (counts.chats > 0)
-        (FcIcon.chats, words.welcomeMovedChats(counts.chats)),
-      if (counts.memories > 0)
-        (FcIcon.memory, words.welcomeMovedMemories(counts.memories)),
-      if (counts.providers > 0)
-        (FcIcon.key, words.welcomeMovedAccounts(counts.providers)),
-      if (counts.routines > 0)
-        (FcIcon.routines, words.welcomeMovedRoutines(counts.routines)),
-      if (counts.skills > 0)
-        (FcIcon.skill, words.welcomeMovedSkills(counts.skills)),
-      if (counts.channels > 0)
-        (FcIcon.message, words.welcomeMovedChannels(counts.channels)),
-      if (counts.mcpServers > 0)
-        (FcIcon.connection, words.welcomeMovedServices(counts.mcpServers)),
-    ];
+    final arrived = arrivedOf(report.counts, words);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

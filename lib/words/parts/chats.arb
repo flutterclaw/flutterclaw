@@ -102,6 +102,8 @@
   "@chatsNewsOpen": {"description": "Below chatsNewsTitle, when the user chose that agents answer only then"},
   "chatsNewsApps": "They can also use the other apps on your phone, if you allow it.",
   "@chatsNewsApps": {"description": "“They” are the agents. Follows chatsNewsAlways"},
+  "chatsNewsMoved": "More from version 1 has arrived. You find it under “Inbox”.",
+  "@chatsNewsMoved": {"description": "Below chatsNewsTitle, the last sentence. The update to version 2.0 had left something behind, such as routines. Quotes appInbox"},
   "chatsNewsServer": "Open Server",
   "@chatsNewsServer": {"description": "Button. Quotes appServer"},
   "chatsNewsWhatsapp": "Go on with WhatsApp",
