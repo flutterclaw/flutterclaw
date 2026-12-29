@@ -20,6 +20,7 @@ public final class FcNativePlugin: NSObject, FlutterPlugin {
       LineHostApiSetup.setUp(binaryMessenger: main, api: LineApi(native.line))
       SpeechFileHostApiSetup.setUp(binaryMessenger: main, api: SpeechFiles())
       PlacesHostApiSetup.setUp(binaryMessenger: main, api: PlacesApi(native.places))
+      SandboxHostApiSetup.setUp(binaryMessenger: main, api: SandboxApi(native.sandbox))
       native.didStartDart(plugin)
     }
   }

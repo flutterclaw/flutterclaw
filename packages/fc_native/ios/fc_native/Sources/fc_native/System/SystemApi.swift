@@ -14,7 +14,7 @@ final class SystemApi: @preconcurrency SystemHostApi {
 
   func events() -> AsyncThrowingStream<any SystemEvent, any Error> { native.systemEvents.stream() }
 
-  func info() -> NativeInfo { .current() }
+  func info() -> NativeInfo { .current(hasSandbox: native.sandbox.isIncluded) }
 
   func status() -> NativeStatus { native.status.current() }
 

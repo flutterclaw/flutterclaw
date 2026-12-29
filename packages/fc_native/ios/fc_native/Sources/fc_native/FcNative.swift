@@ -52,9 +52,11 @@ public final class FcNative {
   let line = Line()
   let places = Places(
     journal: EventJournal(folder: FcNative.folder.appendingPathComponent("places")))
+  let sandbox = Sandbox.ofThisPhone()
   let noticeCenter: NoticeCenter
   let runs: (any RunDisplay)?
 
+  private let sandboxTime = BackgroundTime()
   private var observers: [any NSObjectProtocol] = []
   private var memoryPressure: (any DispatchSourceMemoryPressure)?
 
@@ -90,6 +92,7 @@ public final class FcNative {
     dart.start = startDart
     noticeCenter.install()
     wakes.register()
+    sandbox.tidyUp()
     do {
       try LinkKey.create()
     } catch {
@@ -133,6 +136,7 @@ public final class FcNative {
     speaker.events.disconnect()
     line.stop()
     line.events.disconnect()
+    sandbox.events.disconnect()
     Task { await papers.closeAll() }
   }
 
@@ -175,6 +179,7 @@ public final class FcNative {
     let events = systemEvents
     status.onChange = { events.send(StatusChanged(status: $0)) }
     leases.onExpired = { events.send(LeaseExpired(leaseId: $0)) }
+    leases.onFree = { [weak self] in self?.putSandboxToSleep() }
     leases.onEmptyChanged = { [weak self] in self?.wakes.leasesChanged(isEmpty: $0) }
     wakes.onWoken = { [weak self] reason in
       events.send(Woken(reason: reason))
@@ -206,7 +211,10 @@ public final class FcNative {
     observe(UIScene.didDisconnectNotification) {
       $0.systemEvents.send(UiAttached(isAttached: false))
     }
-    observe(UIApplication.didReceiveMemoryWarningNotification) { $0.memoryLow(isCritical: true) }
+    observe(UIApplication.didReceiveMemoryWarningNotification) {
+      $0.sandbox.room.memoryIsLow()
+      $0.memoryLow(isCritical: true)
+    }
   }
 
   private func observe(
@@ -217,6 +225,16 @@ public final class FcNative {
         [weak self] _ in
         MainActor.assumeIsolated { if let self { action(self) } }
       })
+  }
+
+  /// A suspended app cannot write what its Linux has not written yet, and iOS ends the largest first.
+  private func putSandboxToSleep() {
+    guard sandbox.isAwake else { return }
+    sandboxTime.begin()
+    Task {
+      await sandbox.prepareForSuspension()
+      sandboxTime.end()
+    }
   }
 
   /// Nothing is watched while nobody listens.

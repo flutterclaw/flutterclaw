@@ -19,7 +19,9 @@ let package = Package(
         .product(name: "FlutterFramework", package: "FlutterFramework")
       ],
       resources: [
-        .process("PrivacyInfo.xcprivacy")
+        .process("PrivacyInfo.xcprivacy"),
+        // As it is: the files have no extensions, and Xcode must not touch them.
+        .copy("Machine"),
       ]
     )
   ]
