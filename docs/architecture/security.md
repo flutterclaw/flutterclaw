@@ -733,6 +733,11 @@ script in the page can tell what a button does. These always have one, and it sh
 | Setting or deleting them | the site, the name and the value | changing them on this site |
 | Telling a site a place | the site and the place | telling this site one |
 
+**An order shows its sum.** The card for a purchase, a booking or an account (`commit` of `browser_act`)
+has the steps and, below them, what the page says around the last thing that is pressed: up to four sums, a total
+first of all, and the two nearest texts. Our script reads them when the card is made. Each stands on one line, in
+quotes that it cannot close, behind "On the page:". A page can lie there about itself, but not write a line of ours.
+
 A site is known by its host. The page is looked at again before it happens, so a script that was
 allowed for one site does not run on another that has taken its place. A long
 script or value is shown from its beginning, and **Show all** opens the rest. The action of such a request is never

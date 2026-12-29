@@ -2,6 +2,10 @@ part of 'browser_page.dart';
 
 const int _linesPerRead = 3000;
 
+/// A text near an element: its place in the page, how far up the page both have
+/// something in common, and how far it is.
+typedef _Beside = ({int at, int level, int gap, String words});
+
 /// The page as text for a model.
 extension PageReading on BrowserPage {
   Future<({JsonMap answer, PageOutline outline})> _read(JsonMap args) async {
@@ -198,6 +202,52 @@ extension PageReading on BrowserPage {
 
   static String _plain(String text) =>
       text.replaceAll(RegExp(r'\s+'), ' ').trim().toLowerCase();
+
+  /// What the page says around [ref], in the order of the page: the sums there,
+  /// a total first of all, and the words that are nearest.
+  Future<List<String>> wordsBeside(String ref) async {
+    final answer = await _askAbout(ref, 'beside');
+    final found = [
+      for (final line in (answer.str('text') ?? '').split('\n'))
+        if (_besideLine.firstMatch(line) case final parts?)
+          (
+            at: int.parse(parts[1]!),
+            level: int.parse(parts[2]!),
+            gap: int.parse(parts[3]!),
+            words: withoutCardNumbers(parts[4]!),
+          ),
+    ]..sort((a, b) => _compare([a.level, a.gap, a.at], [b.level, b.gap, b.at]));
+    final sums = [
+      ...found.where((it) => namesTotal(it.words)),
+      ...found.where((it) => namesSum(it.words)),
+    ];
+    final others = found.where((it) => !namesSum(it.words));
+    // What stands there twice is said once.
+    final chosen = {
+      for (final (:at, level: _, gap: _, :words) in [
+        ..._each(sums).take(4),
+        ..._each(others).take(2),
+      ])
+        words: at,
+    };
+    return [...chosen.keys]..sort((a, b) => chosen[a]! - chosen[b]!);
+  }
+
+  static Iterable<_Beside> _each(Iterable<_Beside> found) {
+    final seen = <String>{};
+    return found.where((it) => seen.add(it.words));
+  }
+
+  static int _compare(List<int> one, List<int> other) {
+    for (final (index, value) in one.indexed) {
+      if (value != other[index]) return value - other[index];
+    }
+    return 0;
+  }
+
+  static final RegExp _besideLine = RegExp(
+    r'^(\d{1,9}) (\d{1,6}) (\d{1,9}) (.+)$',
+  );
 
   /// The address of a window that the page has asked for since. The news about
   /// it counts as told.
