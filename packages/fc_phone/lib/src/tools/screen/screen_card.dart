@@ -140,8 +140,8 @@ ToolActionSummary dealCard(
                 'words, so you are asked about each message.',
               )
             : say(
-                'It goes to whoever this page is with, in your name. Until its '
-                'answer is complete, the agent can write there again.',
+                'It is sent to the person or company on this page, in your name. '
+                'Until its answer is complete, the agent can write there again.',
               ),
         recipients: [if (person != null) quoted(person)],
         lines: [
