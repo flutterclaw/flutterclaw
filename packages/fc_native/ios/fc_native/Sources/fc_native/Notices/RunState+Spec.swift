@@ -25,13 +25,39 @@ extension RunState {
     )
   }
 
+  /// Not a run of Dart: that the agents answer in the background.
+  static var serviceId: String { "service" }
+
+  /// The only button of the service.
+  static var stopId: String { "stop" }
+
+  init(_ notice: NativeServiceNotice, since: Date, tint: Tint?) {
+    self.init(
+      title: notice.title.shortened(to: Self.titleBytes),
+      step: notice.text.shortened(to: Self.stepBytes),
+      phase: .answering,
+      startedAt: since,
+      endedAt: nil,
+      stepsDone: nil,
+      stepsTotal: nil,
+      buttons: [
+        Button(
+          id: Self.stopId, label: notice.stopLabel, isDestructive: false, needsUnlock: false,
+          opensApp: false)
+      ],
+      tint: tint ?? Tint(light: 0xFF00_0000, dark: 0xFFFF_FFFF),
+      payload: ""
+    )
+  }
+
   /// After this time without news the view says that it does not know any more how things stand. The
-  /// app reports in time while it runs, see `Runs`.
-  static var freshness: TimeInterval { 5 * 60 }
+  /// app reports in time while it runs, see `Runs`. For what goes on day and night it does so less
+  /// often.
+  var freshness: TimeInterval { phase == .answering ? 30 * 60 : 5 * 60 }
 
   /// A question stays open until it is answered.
   var staleDate: Date? {
-    phase == .working ? Date(timeIntervalSinceNow: Self.freshness) : nil
+    phase == .working || phase == .answering ? Date(timeIntervalSinceNow: freshness) : nil
   }
 
   /// Decides which activity the Dynamic Island shows if there are several.
@@ -39,6 +65,7 @@ extension RunState {
     switch phase {
     case .needsYou: return 100
     case .working: return 50
+    case .answering: return 5
     case .done, .failed: return 10
     }
   }

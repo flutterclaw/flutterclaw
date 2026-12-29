@@ -206,7 +206,5 @@
   "phoneLinuxNotHere": "Niedostępny na iPhonie i iPadzie",
   "phoneLinuxNotHereWhy": "iOS nie pozwala aplikacjom uruchamiać innych programów. Twoi agenci pracują z plikami, internetem i wszystkim innym bez nich.",
   "phoneLinuxCannot": "Niedostępny na tym telefonie",
-  "phoneLinuxCannotWhy": "Ten telefon nie może go uruchomić. Twoi agenci pracują z plikami, internetem i wszystkim innym bez niego.",
-  "phoneLinuxLeftOut": "Niedostępny w aplikacji z Google Play",
-  "phoneLinuxLeftOutWhy": "Google Play nie pozwala aplikacjom uruchamiać programów, które nie są do nich dołączone. Pełna edycja FlutterClaw to potrafi. Jest na stronie projektu na GitHub, nie w sklepie."
+  "phoneLinuxCannotWhy": "Ten telefon nie może go uruchomić. Twoi agenci pracują z plikami, internetem i wszystkim innym bez niego."
 }

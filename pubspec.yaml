@@ -88,10 +88,10 @@ flutter:
     - assets/providers/
     - assets/channels/
     - lib/words/phrases/
-    # Of the programs that only this edition has.
+    # Of the programs that only the app for Android has.
     - path: assets/licenses/sandbox.txt
-      flavors:
-        - full
+      platforms:
+        - android
   licenses:
     - assets/licenses/native.txt
     # Next to what was taken from there.

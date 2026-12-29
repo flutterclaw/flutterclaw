@@ -187,18 +187,19 @@ void main() {
       unawaited(next.close());
     });
 
-    testWidgets('on iOS wait for the user', (tester) async {
+    testWidgets('on iOS are no news while the phone is locked', (tester) async {
       final recovery = open(isAndroid: false);
       state.value = const PhoneBroken('The phone is locked.');
       await tester.pump();
-      await pass(tester, const Duration(days: 1));
-      expect((starts, told), (0, 0));
+      // While something keeps the app awake, the time passes there too.
+      await pass(tester, Recovery.pauses.first);
+      expect((starts, told), (1, 0));
       // They had worked, and somebody may count on them.
       state.value = const PhoneReady();
       await tester.pump();
       state.value = const PhoneBroken('No');
       await tester.pump();
-      expect((starts, told), (0, 1));
+      expect((starts, told), (1, 1));
       unawaited(recovery.close());
     });
   });

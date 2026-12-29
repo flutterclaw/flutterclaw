@@ -63,10 +63,6 @@ class _LinuxPageState extends ConsumerState<LinuxPage> with Acting<LinuxPage> {
           words.phoneLinuxNotHere,
           words.phoneLinuxNotHereWhy,
         ),
-        LinuxUnsupported(isLeftOut: true) => (
-          words.phoneLinuxLeftOut,
-          words.phoneLinuxLeftOutWhy,
-        ),
         _ => (words.phoneLinuxCannot, words.phoneLinuxCannotWhy),
       };
       return FcPage(

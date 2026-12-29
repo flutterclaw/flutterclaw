@@ -6,7 +6,8 @@ The phone has an API server that speaks like the one of Hermes Agent and takes t
 OpenAI. Something that only has to start a [routine](#start-a-routine) gets a key that can do nothing else. Programs
 made for FlutterClaw 1 can go on as they are, see [below](#from-flutterclaw-1).
 
-The program has to reach the phone, and on iOS the app must be open. A cloud service such as Zapier cannot reach a
+The program has to reach the phone, so leave **Answer all the time** on the page **Server** on. When an iPhone has restarted or iOS has
+ended the app, open it once. A cloud service such as Zapier cannot reach a
 phone at home. Run your automation in the same network or the same Tailscale network.
 
 ## Turn it on

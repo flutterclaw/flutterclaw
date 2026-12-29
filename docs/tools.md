@@ -102,8 +102,8 @@ descriptions are the ones the agent reads.
 
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
-| `process` | Watch or stop commands started with terminal in the background. | runs | runs | Android `full` |
-| `terminal` | Run a shell command in the Linux sandbox of the phone (Alpine). | runs | runs | Android `full` |
+| `process` | Watch or stop commands started with terminal in the background. | runs | runs | Android |
+| `terminal` | Run a shell command in the Linux sandbox of the phone (Alpine). | runs | runs | Android |
 
 ### Discovery
 
@@ -173,7 +173,7 @@ descriptions are the ones the agent reads.
 
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
-| `screen` | Operates other apps on the screen of this phone, for what no other tool can do. | runs / asks | runs / if allowed / never | Android `full` |
+| `screen` | Operates other apps on the screen of this phone, for what no other tool can do. | runs / asks | runs / if allowed / never | Android |
 
 ### Skills
 
@@ -194,7 +194,7 @@ descriptions are the ones the agent reads.
 | `files_from_user` | Let the user choose files on the phone; they are copied into the workspace. | runs | runs |  |
 | `host_status` | How the phone you run on does as your server: since when it runs, when and why it was off, whether messengers were connected, problems with AI accounts and battery saving. | runs | runs |  |
 | `media` | Sound on this phone. | runs / asks | runs / if allowed |  |
-| `notifications` | Notifications of other apps, such as new messages. | runs / asks | runs / if allowed / never | Android `full` |
+| `notifications` | Notifications of other apps, such as new messages. | runs / asks | runs / if allowed / never | Android |
 | `notify` | Show a notification on the phone of the user, when they should hear of something now: a result they wait for, or something they must not miss. | runs | runs |  |
 | `open` | Show something to the user on the phone: url opens a web address or an app link, app an app by name, settings a page of the settings, map an address or place in the map. | runs / asks | runs / if allowed |  |
 | `phone_status` | Battery, network, free storage and memory, model, system, language and local time of this phone. | runs | runs |  |

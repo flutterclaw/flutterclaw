@@ -39,7 +39,6 @@ void main() {
         appVersion: '2.0.0',
         buildNumber: '7',
         packageName: 'p',
-        flavor: 'full',
         hasSandbox: true,
         hasScreenControl: true,
         hasLiveRuns: true,

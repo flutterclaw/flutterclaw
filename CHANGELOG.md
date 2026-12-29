@@ -36,7 +36,7 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **Your phone as a server.** It is on by itself once there is an agent and an account. The tab **Server** shows since when it
   runs, what stopped it last, messengers, connections and power, and tests itself. On Android it comes back after a restart, an
   update and a crash, and a notice says from when to when the agents were off. Your agent can look that up too.
-- **Other apps on your phone** (`full` edition). One card allows a task the apps it needs. An agent opens them, reads, taps,
+- **Other apps on your phone** (Android). One card allows a task the apps it needs. An agent opens them, reads, taps,
   types, scrolls and drags, takes up to 12 steps at once, and works from a picture where an app says nothing about itself. You
   watch, it stops when you touch the screen, and a bar asks you what only you can answer. It also works when you write from a
   messenger, and in routines for the apps you name.
@@ -46,8 +46,11 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   agent while it works.
 - **A question on the side.** `/btw` asks something while an agent works, without stopping it and without adding to the chat.
   `/background` gives a task a chat of its own.
-- **Server mode.** An iPhone or iPad on a charger stays awake with an almost black screen that shows the time and how your
-  agents are, so that they answer all the time. An Android phone that stands on a desk can show the same.
+- **An iPhone that goes on answering.** Your agents answer messengers and connected apps also while you use other apps or the phone is
+  locked, as in version 1. It goes on by itself after a telephone call, and the lock screen shows what is connected and what
+  happened last. **Server** has the same switches as on Android. After a restart, or when iOS or you have ended the app, open it once.
+- **Server mode.** An iPhone or iPad on a charger keeps the app open with an almost black screen that shows the time and how your
+  agents are, so that iOS does not end it. An Android phone that stands on a desk can show the same.
 - **Outside the app.** Share text and files to an agent from any app. Ask, talk or run a routine with Siri and Shortcuts, from
   widgets, Control Center, or a quick settings tile on Android. Answer and approve from the notification.
 - **Talk** works with every model, on the speech recognition and the voices of the phone. With a Google Gemini account it is a live
@@ -61,15 +64,19 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   watch, on Android now too, and go on when you leave the app.
 - **More of the phone.** Alarms and timers, the torch, steps and activity, changing and deleting events, reminders on iOS, and
   health data that works on Android.
-- **A home for each agent in Linux** (`full` edition). Agents, and machines that borrow the phone, do not see what others keep in
+- **A home for each agent in Linux** (Android). Agents, and machines that borrow the phone, do not see what others keep in
   their home folder and their temporary files.
 - **Back from version 1.** Agents send notifications, download files, read a PDF or a QR code in a picture, search for
   pictures, write what they say into a sound file, create other agents, find skills, hand a task to another agent or model, and
   send forms and files to a web address. The commands `/sh`, `/doctor`, `/agent`, `/export` and `/rewind` are there again, and
   so are the temperature and the longest answer of each agent.
-- **Services (MCP) that are started by a command,** such as `npx` or `uvx`, work now: they run in the Linux of the phone, each in a
-  home of its own. Paste the command, or the JSON from the page of the service, see what will run and allow it. Those of
+- **Services (MCP) that are started by a command,** such as `npx` or `uvx`, work now on Android: they run in the Linux of the phone, each
+  in a home of its own. Paste the command, or the JSON from the page of the service, see what will run and allow it. Those of
   version 1 come over and wait for you. The name, the address or command, the headers and the keys of a service can be changed.
+- **An agent that introduces itself.** After the setup the agent has the first word: it says hello in its own character, tells
+  you what it can do on your phone, and asks what to call you. It remembers what you tell it and becomes who you want it to
+  be. With a Google Gemini account this can be a call. Further agents do the same if you did not describe them, and what you ask for
+  always comes first.
 - **Usage and cost** for each day, agent and model.
 - **Backups,** encrypted with a password if they hold keys.
 - **Accounts** for OpenRouter and ChatGPT by signing in with the browser, several keys per provider, and fallbacks.
@@ -78,27 +85,24 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 
 - The app follows current system versions: Android 8 and later (built for Android 16), iOS 15.5 and later (built with the SDK
   of iOS 26).
-- Android comes in two editions. `play` follows the rules of Google Play and has neither the Linux sandbox nor screen control
-  nor access to the notifications of other apps and your newest photos, and its routines cannot wait for a place. If you used them in version 1, install `full` from the releases page.
 - The gateway listens on this phone only until you open it, and asks for a sign-in. Old tokens become an access key named
   "Version 1" that you can revoke.
 - Agents work without keeping the phone awake for nothing: no timers while nothing is due, one connection per service, and
-  limits for low battery. The `full` edition does stay awake on battery while WhatsApp, Discord, Slack or Signal is connected,
+  limits for low battery. An Android phone does stay awake on battery while WhatsApp, Discord, Slack or Signal is connected,
   so that they answer at once. You can change that under **Server**. [energy.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/energy.md) has the details.
 - No analytics and no crash reports are sent anywhere. Firebase is gone.
 
 ### Removed
 
 - The Linux virtual machine on iOS. It was slow, used a lot of energy and memory, and Apple does not allow what made it useful.
-- Answering for a while after an iPhone or iPad has closed the app. Messengers are answered there while the app is open: put it
-  on a charger and turn on server mode.
 - E-mail accounts, and Perplexity as a search service.
-- The tool that wrote spreadsheets. In the `full` edition an agent can use Python for it.
+- The tool that wrote spreadsheets. On Android an agent can use Python for it.
 - The sign-in for ClawHub.
 
 ### Coming from version 1
 
-Agents, chats, memory, accounts, channels, skills and routines move the first time version 2 starts. The link to WhatsApp
+Agents, chats, memory, accounts, channels, skills and routines move the first time version 2 starts. An agent that had not
+finished getting to know you goes on with that. The link to WhatsApp
 goes on if WhatsApp still accepts it. The old data is not changed and can be deleted later. [migration.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/migration.md) lists what becomes what.
 
 Shortcuts on iOS that open the `callbackUrl` of version 1 at the end go on working. New ones do not need that step.

@@ -27,7 +27,7 @@ Paths without a beginning are below `packages/`.
 | | Signs of life from the background (4.27) | Taken: the phone says when it goes to sleep. It does not wake up to say more | `openclaw_node.dart` |
 | | Forwarded notices | Left out: an agent reads them when it needs them | [openclaw.md](openclaw.md#nodes) |
 | | Push through the relay of OpenClaw (3.11) | Left out: it accepts only the apps of OpenClaw | |
-| | `screen.record`, SMS, call log, `health.summary`, `mobile.ui.*`, push-to-talk | Left out of what the phone lends. Its own agents have health data and, in `full`, the screen | `fc_phone/lib/src/tools` |
+| | `screen.record`, SMS, call log, `health.summary`, `mobile.ui.*`, push-to-talk | Left out of what the phone lends. Its own agents have health data and, on Android, the screen | `fc_phone/lib/src/tools` |
 | **Sessions, storage** | Sessions in SQLite (8.1) | Taken as an idea, with the design of Hermes | `fc_runtime/lib/src/store` |
 | | Pin, rename, archive, branch, unread (7.1, 8.1), messages that wait without a network (7.1) | Taken | `session_change.dart`, `fc_client/lib/src/outbox` |
 | | Interrupted work goes on after a restart (9.2) | Own way: only if nothing with an effect was running, at most twice | [runtime.md](runtime.md#after-a-crash) |
@@ -58,6 +58,7 @@ Paths without a beginning are below `packages/`.
 | **Automations** | The heartbeat became an ordinary automation (8.1, 11.5) | Taken: a routine that reads `HEARTBEAT.md`, as an example that says what it costs. One that was on goes on | `migration/routine_import.dart` |
 | | Missed runs, waiting after failures, pause after many of them (3.8, 4.x) | Taken in the form of Hermes: one run for all missed ones, pause after five failures | `services/cron` |
 | | Watchers and events as triggers (7.1, 10.10) | Own way: a routine can wait for a page, a file, a message, a webhook, a place or the charger. Our code looks, at most every 15 minutes, and a model is asked only when something changed | `services/cron/local_cron_triggers.dart` |
+| **First start** | *Bootstrap*: a new agent asks who it is and who the user is, guided by `BOOTSTRAP.md` | Own way: the same conversation, which the agent begins after the setup, without a file. The app keeps in `agent.json` whether it is still to come | [runtime.md](runtime.md#the-first-conversation) |
 | **Voice** | Realtime *Talk* over the gateway (5.12) | Own way: *Talk* with an agent of the phone is a live call when its account can hold one (Gemini), with the session, tools and cards of every turn. Otherwise it uses the speech recognition and voices of the phone, with every model. Gateway clients are refused | [runtime.md](runtime.md#voice-calls), `lib/features/talk` of the app |
 | **Security** | Fences around text from outside, checked addresses, redaction (3.2 to 11.12) | Own way, see [below](#security-defects-of-version-1) | [security.md](security.md) |
 | **Performance, energy** | Fewer events (11.5), slow clients dropped, no wake-up for nothing (5.3) | Taken, and stricter: no timer while idle but the pulse of the server | [energy.md](energy.md), [performance.md](performance.md) |
@@ -124,7 +125,7 @@ The audit named these as well, as reasons not to ship:
 
 - **Plugins and Code Mode.** Both need a JavaScript runtime. Tools of others come as MCP servers.
 - **Coding agents as a backend.**
-- **A Linux on iOS**, and one in the edition for Google Play. The stores do not allow it.
+- **A Linux on iOS.**
 - **The files of OpenClaw.** We speak its protocol. `openclaw.json` and its workspace are neither read nor written.
 - **The Control UI.** It comes from a gateway on a computer and can be pointed at the phone.
 - **Worktrees, cloud workers, a terminal for clients, dashboards and canvas.** They belong to a computer.

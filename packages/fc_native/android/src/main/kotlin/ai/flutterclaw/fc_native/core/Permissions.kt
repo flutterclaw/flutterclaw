@@ -6,9 +6,9 @@ import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 
-/** What this build may ask for, and what the user answered. */
+/** What the app may ask for, and what the user answered. */
 internal class Permissions(private val context: Context, private val settings: Settings) {
-    /** The two flavors declare different permissions, and one that is not declared is never granted. */
+    /** One that the manifest does not have is never granted, and asking for it answers nothing. */
     private val declared: Set<String> by lazy {
         val info = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
         info.requestedPermissions.orEmpty().toSet()

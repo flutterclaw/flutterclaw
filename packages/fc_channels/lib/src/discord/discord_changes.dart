@@ -71,9 +71,13 @@ final class DiscordChanges {
     if (sign.isNotEmpty) {
       await _writes.react(channel, id, sign, cancel: cancel);
     }
-    if (old != null && old != sign) {
+    if (old != null && !_isSame(old, sign)) {
       await _writes.react(channel, id, old, isThere: false, cancel: cancel);
     }
     return SendSucceeded([if (sign.isNotEmpty) sign]);
   }
+
+  /// With and without the mark that asks for color it is one reaction.
+  static bool _isSame(String a, String b) =>
+      a.replaceAll('\u{FE0F}', '') == b.replaceAll('\u{FE0F}', '');
 }

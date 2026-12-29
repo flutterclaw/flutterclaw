@@ -38,7 +38,7 @@ your screen lock, and leaves out pictures and recordings.
 ```
 
 Next to this folder the app keeps its own preferences, what you lend to machines, and what it has read from them.
-The Linux of the `full` edition is in the storage of the app too.
+The Linux of Android is in the storage of the app too.
 
 Keys and tokens are never in these files. They are in the Keychain of iOS or the Keystore of Android and do not
 move to a new phone, so sign in there again.
@@ -102,6 +102,11 @@ reachable once it has an agent and an account, a messenger, or is open to your n
 | `cron.enabled` | `true` | When this is off no routine starts by itself. You can still start one by hand. |
 | `cron.event_runs_per_day` | `50` | How often one routine that waits for something to happen may run in 24 hours. What happens after that waits. 1 to 1000. |
 | `mcp_servers.<id>.url` |  | Where the server is, starting with https://. |
+| `mcp_servers.<id>.command` |  | Instead of an address: the program that is the server, such as npx. It runs in the Linux of the phone. Only the app on the phone adds or changes one. |
+| `mcp_servers.<id>.args` |  | What follows the command. ${NAME} stands for one of its variables. |
+| `mcp_servers.<id>.env.<name>` |  | Environment variables. ${NAME} stands for the value in the secure storage of the phone. |
+| `mcp_servers.<id>.workspace` |  | Id of an agent. Without this setting the command sees no files of the agents. |
+| `mcp_servers.<id>.title` |  | What the app and the agents call it. Without this setting it is the name of the entry. |
 | `mcp_servers.<id>.enabled` |  | On unless you turn it off, which keeps the settings and the token. |
 | `mcp_servers.<id>.agents` |  | Ids of agents. Without this setting all of them may use it, with an empty list none. |
 | `channels.<id>.enabled` |  | Off until you turn it on. Turning it off keeps the settings and the token. |
@@ -125,8 +130,8 @@ reachable once it has an agent and an account, a messenger, or is open to your n
 | `gateway.peer_api_port` | `8642` | Programs made for Hermes try port 8642 by themselves. 1024 to 65535. |
 | `gateway.nodes.commands.allow` | empty | Names of OpenClaw such as camera.snap or screen.record. Agents can use them only if they are listed here. |
 | `gateway.nodes.commands.deny` | empty | Names of OpenClaw. They are refused on every device. |
-| `energy.mode` | `auto` | open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once the phone has an agent and an account, otherwise open. |
-| `energy.reliability` | `auto` | While they can be reached all the time, on Android only. auto: the phone stays awake while it charges and, in the edition from GitHub, while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes. maximum: it always stays awake, which needs much more battery. saving: it never stays awake for this, and answers can be late. |
+| `energy.mode` | `auto` | open: while the app is open. charging: also while the phone charges. always: all the time, on iOS until the system ends the app. auto: always once the phone has an agent and an account, otherwise open. |
+| `energy.reliability` | `auto` | While they can be reached all the time, on Android only. auto: the phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes. maximum: it always stays awake, which needs much more battery. saving: it never stays awake for this, and answers can be late. |
 
 <!-- settings:end -->
 

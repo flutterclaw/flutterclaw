@@ -7,6 +7,8 @@ import android.net.ConnectivityManager.NetworkCallback
 import android.net.LinkProperties
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.net.NetworkCapabilities.NET_CAPABILITY_CAPTIVE_PORTAL
+import android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET
 import android.net.NetworkCapabilities.NET_CAPABILITY_NOT_METERED
 import android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED
 import android.net.NetworkCapabilities.TRANSPORT_CELLULAR
@@ -23,6 +25,7 @@ internal class NetworkState(context: Context) {
     data class Snapshot(
         val transport: NativeTransport,
         val isOnline: Boolean,
+        val isProven: Boolean,
         val isMetered: Boolean,
         val isConstrained: Boolean,
         val hasVpn: Boolean,
@@ -42,7 +45,8 @@ internal class NetworkState(context: Context) {
         val capabilities = connectivity.getNetworkCapabilities(network)
         return Snapshot(
             transport = transport(capabilities),
-            isOnline = capabilities?.hasCapability(NET_CAPABILITY_VALIDATED) == true,
+            isOnline = capabilities != null && leadsOut(capabilities),
+            isProven = capabilities?.hasCapability(NET_CAPABILITY_VALIDATED) == true,
             isMetered = capabilities != null && !capabilities.hasCapability(NET_CAPABILITY_NOT_METERED),
             isConstrained = connectivity.restrictBackgroundStatus ==
                 ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED,
@@ -50,6 +54,15 @@ internal class NetworkState(context: Context) {
             localAddresses = localAddresses(),
         )
     }
+
+    /**
+     * Whether it is worth trying. That Android has validated a network says no more: it asks a
+     * server of Google for that, which whole countries, companies and blockers of ads do not let
+     * through, and everything else works there.
+     */
+    private fun leadsOut(capabilities: NetworkCapabilities) =
+        capabilities.hasCapability(NET_CAPABILITY_INTERNET) &&
+            !capabilities.hasCapability(NET_CAPABILITY_CAPTIVE_PORTAL)
 
     /** A VPN names the network below it next to itself. */
     private fun transport(capabilities: NetworkCapabilities?) = when {

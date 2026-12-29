@@ -2614,6 +2614,13 @@ class WordsVi extends Words {
   String get appsRemove => 'Gỡ';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => 'Khi bạn không ở đó';
 
   @override
@@ -2630,43 +2637,6 @@ class WordsVi extends Words {
   @override
   String get appsWakeLock =>
       'Điện thoại có mã PIN, hình mở khóa hoặc vân tay vẫn bị khóa, và trợ lý không dùng được ứng dụng khác cho đến khi bạn mở khóa. Khóa mở bằng cách vuốt thì không cản trở.';
-
-  @override
-  String get appsStoreTitle => 'Không có trong bản này';
-
-  @override
-  String get appsStoreText =>
-      'Google Play không cho phép ứng dụng loại này chạm và đọc trong ứng dụng khác. Bản từ GitHub làm được.';
-
-  @override
-  String get appsStoreGet => 'Xem bản trên GitHub';
-
-  @override
-  String get appsStoreMove =>
-      'Bản đó thay thế ứng dụng này và giữ nguyên dữ liệu. Nếu điện thoại không chịu cài, hãy gỡ ứng dụng này trước. Gỡ ứng dụng sẽ xóa dữ liệu của nó, nên hãy sao lưu trong mục “Lưu trữ” trước.';
-
-  @override
-  String get appsStoreCan => 'Những gì dùng được ở đây';
-
-  @override
-  String get appsStoreOpen => 'Mở ứng dụng và liên kết';
-
-  @override
-  String get appsStoreOpenMore =>
-      'Trợ lý của bạn đưa một ứng dụng, một trang hoặc một địa điểm trên bản đồ lên màn hình.';
-
-  @override
-  String get appsStoreShare => 'Soạn sẵn và chuyển cho bạn';
-
-  @override
-  String get appsStoreShareMore =>
-      'Một tin nhắn, thư hoặc tệp, do chính bạn gửi đi';
-
-  @override
-  String get appsStoreClock => 'Báo thức, hẹn giờ, lịch và nhạc';
-
-  @override
-  String get appsStoreClockMore => 'Không cần mở ứng dụng kia';
 
   @override
   String get askAllowed => 'Bạn đã cho phép';
@@ -4890,6 +4860,28 @@ class WordsVi extends Words {
   }
 
   @override
+  String get chatFirstAsk => 'How would you like to begin?';
+
+  @override
+  String chatFirstAskMore(String agent) {
+    return '$agent wants to get to know you';
+  }
+
+  @override
+  String get chatFirstWrite => 'Write';
+
+  @override
+  String chatFirstWriteMore(String agent) {
+    return '$agent says hello here in the chat';
+  }
+
+  @override
+  String get chatFirstTalk => 'Talk';
+
+  @override
+  String get chatFirstTalkMore => 'Like a short call';
+
+  @override
   String get chatIdeaMeet => 'Làm quen với tôi';
 
   @override
@@ -5271,6 +5263,10 @@ class WordsVi extends Words {
   @override
   String get chatsNewsAlways =>
       'Các trợ lý trả lời trong WhatsApp và các ứng dụng nhắn tin khác, cả khi ứng dụng đã đóng.';
+
+  @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
 
   @override
   String get chatsNewsOpen =>
@@ -7895,6 +7891,10 @@ class WordsVi extends Words {
       'Lúc này Android không cho FlutterClaw tự khởi động. Ứng dụng sẽ thử lại sau. Nếu bạn mở ứng dụng một lần, có thể kết nối tới các trợ lý ngay.';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'Sẵn sàng';
 
   @override
@@ -8631,13 +8631,6 @@ class WordsVi extends Words {
   @override
   String get phoneLinuxCannotWhy =>
       'Điện thoại này không chạy được Linux. Các trợ lý vẫn làm việc với tệp, web và mọi thứ khác mà không cần nó.';
-
-  @override
-  String get phoneLinuxLeftOut => 'Không có trong ứng dụng từ Google Play';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Play không cho ứng dụng chạy chương trình không đi kèm ứng dụng. Bản đầy đủ của FlutterClaw thì được. Bản đó nằm trên trang của dự án trên GitHub, không có trong cửa hàng.';
 
   @override
   String get phoneSound => 'What agents play';
@@ -10192,14 +10185,15 @@ class WordsVi extends Words {
       'Bạn hoặc Android đã dừng nó. Cho đến khi bạn khởi động, các trợ lý chỉ trả lời khi ứng dụng đang mở.';
 
   @override
-  String get serverWhileOpen => 'Bật khi ứng dụng đang mở';
-
-  @override
   String get serverSwitch => 'Trả lời mọi lúc';
 
   @override
   String get serverSwitchOn =>
       'Các trợ lý làm việc cả khi ứng dụng đã đóng và màn hình tắt. Android hiện một thông báo cho việc này.';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff => 'Các trợ lý chỉ trả lời khi ứng dụng đang mở.';
@@ -10210,6 +10204,10 @@ class WordsVi extends Words {
   @override
   String get serverChargingWhy =>
       'Khi không cắm sạc, trợ lý chỉ trả lời khi ứng dụng đang mở.';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10590,10 +10588,6 @@ class WordsVi extends Words {
   @override
   String get serverRunNot =>
       'Đáng lẽ phải đang chạy nhưng không chạy. Bạn hoặc Android đã dừng nó. Chạm vào đây để khởi động.';
-
-  @override
-  String get serverRunApple =>
-      'iPhone chỉ cho trợ lý làm việc khi ứng dụng đang mở. Chế độ máy chủ giữ ứng dụng luôn mở.';
 
   @override
   String serverAccountFine(String names) {
@@ -12318,10 +12312,6 @@ class WordsVi extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      'Điện thoại thức khi đang sạc. Khi dùng pin, máy ngủ lúc có thể và kiểm tra các kết nối vài phút một lần.';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       'Điện thoại thức khi đang sạc, và khi dùng pin thì thức trong lúc đang kết nối WhatsApp, Discord, Slack hoặc Signal. Nếu không, máy kiểm tra các kết nối vài phút một lần.';
 
   @override
@@ -13383,21 +13373,6 @@ class WordsVi extends Words {
 
   @override
   String get welcomeNoteSignalAbout => 'Các đoạn chat cũ vẫn còn để đọc.';
-
-  @override
-  String get welcomeNotePlay => 'Một số thứ không có trong phiên bản này';
-
-  @override
-  String get welcomeNotePlayAbout =>
-      'Phiên bản này không điều khiển được ứng dụng khác, không nhận ra địa điểm và không chạy được lệnh Linux.';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'Ứng dụng nhắn tin được trả lời khi ứng dụng đang mở';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'Chế độ máy chủ giữ ứng dụng mở khi cắm sạc. Chạm vào đây để thử.';
 
   @override
   String get welcomeNoteApple => 'Phiên bản này không có Linux';

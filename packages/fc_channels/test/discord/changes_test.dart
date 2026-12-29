@@ -45,6 +45,11 @@ void main() {
     ]);
   });
 
+  test('a heart with and without its color is one reaction', () async {
+    await change(MessageChange.react('55', '\u2764', previous: '\u2764\uFE0F'));
+    expect(requests(), ['PUT 55/reactions/\u2764/@me']);
+  });
+
   test('corrects and deletes', () async {
     expect(await change(MessageChange.edit('9001'), 'At 8'), ['9001']);
     expect(await change(const MessageChange.delete(['9001', '9002'])), [

@@ -37,16 +37,5 @@
   "appsWake": "Allumer l’écran",
   "appsWakeMore": "Pour les routines et vos messages pendant que le téléphone traîne quelque part. Les agents utilisent alors d’autres apps comme si vous l’aviez déverrouillé.",
   "appsWakeOffMore": "Seul un téléphone qui répond tout le temps peut le faire. Vous activez cela dans « Serveur ».",
-  "appsWakeLock": "Un téléphone avec un code, un schéma ou une empreinte reste verrouillé, et les agents ne peuvent pas utiliser d’autres apps tant que vous ne l’avez pas déverrouillé. Un verrouillage qui s’ouvre en balayant l’écran n’est pas un obstacle.",
-  "appsStoreTitle": "Pas dans cette édition",
-  "appsStoreText": "Google Play n’autorise pas les apps comme celle-ci à toucher et à lire dans d’autres apps. L’édition de GitHub peut le faire.",
-  "appsStoreGet": "Voir l’édition sur GitHub",
-  "appsStoreMove": "Elle prend la place de cette app et garde ses données. Si le téléphone refuse de l’installer, supprimez d’abord cette app. Cela efface ses données : faites donc une sauvegarde sous « Stockage et sauvegarde » avant.",
-  "appsStoreCan": "Ce qui fonctionne ici",
-  "appsStoreOpen": "Ouvrir des apps et des liens",
-  "appsStoreOpenMore": "Votre agent affiche à l’écran une app, une page ou un lieu sur la carte.",
-  "appsStoreShare": "Préparer et vous remettre",
-  "appsStoreShareMore": "Un message, un e-mail ou un fichier, que vous envoyez vous-même",
-  "appsStoreClock": "Alarmes, minuteurs, calendrier et musique",
-  "appsStoreClockMore": "Sans ouvrir l’autre app"
+  "appsWakeLock": "Un téléphone avec un code, un schéma ou une empreinte reste verrouillé, et les agents ne peuvent pas utiliser d’autres apps tant que vous ne l’avez pas déverrouillé. Un verrouillage qui s’ouvre en balayant l’écran n’est pas un obstacle."
 }

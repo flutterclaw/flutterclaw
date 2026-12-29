@@ -98,23 +98,17 @@
   "@appsRemove": {
     "description": "Button that takes back a permission"
   },
+  "appsAbove": "Open apps at any time",
+  "@appsAbove": {
+    "description": "Row with a switch of Android behind it. Agents can open an app, a page or the map although the user has another app in front of them"
+  },
+  "appsAboveMore": "Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.",
+  "@appsAboveMore": {
+    "description": "Below appsAbove. The quoted words are the name of the page in the settings of Android, in the language of the user"
+  },
   "appsAway": "When you are not there",
   "appsWake": "Wake the screen",
   "appsWakeMore": "For routines and messages from you while the phone lies around. Agents use other apps then as if you had unlocked it.",
   "appsWakeOffMore": "Only a phone that answers all the time can do this. You turn that on in “Server”.",
-  "appsWakeLock": "A phone with a PIN, a pattern or a fingerprint stays locked, and agents can’t use other apps until you unlock it. A lock that opens with a swipe is no obstacle.",
-  "appsStoreTitle": "Not in this edition",
-  "appsStoreText": "Google Play doesn’t allow apps like this one to tap and read in other apps. The edition from GitHub can do it.",
-  "appsStoreGet": "See the edition on GitHub",
-  "@appsStoreGet": {
-    "description": "Opens a web page with the downloads"
-  },
-  "appsStoreMove": "It takes the place of this app and keeps its data. If the phone refuses to install it, remove this app first. That deletes its data, so make a backup under Storage before.",
-  "appsStoreCan": "What works here",
-  "appsStoreOpen": "Open apps and links",
-  "appsStoreOpenMore": "Your agent brings an app, a page or a place on the map to the screen.",
-  "appsStoreShare": "Prepare and hand over",
-  "appsStoreShareMore": "A message, a mail or a file, which you send yourself",
-  "appsStoreClock": "Alarms, timers, calendar and music",
-  "appsStoreClockMore": "Without opening the other app"
+  "appsWakeLock": "A phone with a PIN, a pattern or a fingerprint stays locked, and agents can’t use other apps until you unlock it. A lock that opens with a swipe is no obstacle."
 }

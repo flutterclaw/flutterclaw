@@ -472,7 +472,7 @@ enum PlaceAccess {
   /// The user has not allowed the location at all times.
   denied,
 
-  /// This phone or this edition of the app cannot do it.
+  /// This phone cannot do it.
   unsupported,
 }
 

@@ -57,7 +57,7 @@ internal class Places(
         else listOf(ACCESS_FINE_LOCATION)
 
     override fun access(): NativePlaceAccess {
-        // Only one edition declares it, on every version of Android.
+        // Never granted when the manifest does not have it, on any version of Android.
         if (!permissions.isDeclared(ACCESS_BACKGROUND_LOCATION) || !fences.areSupported) {
             return NativePlaceAccess.UNSUPPORTED
         }
