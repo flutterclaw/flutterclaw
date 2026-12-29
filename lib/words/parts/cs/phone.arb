@@ -204,7 +204,5 @@
   "phoneLinuxRemoveWhy": "Agenti už nebudou moct spouštět programy. Co nainstalovali a co mají uložené jen v Linuxu, se smaže. Soubory na jejich stránkách zůstanou.",
   "phoneLinuxFilesStay": "Soubory na stránkách vašich agentů k němu nepatří.",
   "phoneLinuxCannot": "V tomto telefonu to nejde",
-  "phoneLinuxCannotWhy": "Tento telefon ho nezvládne spustit. Vaši agenti pracují se soubory, webem a vším ostatním i bez něj.",
-  "phoneLinuxLeftOut": "V aplikaci z Google Play není",
-  "phoneLinuxLeftOutWhy": "Google Play nedovoluje aplikacím spouštět programy, které nejsou jejich součástí. Plná edice FlutterClaw to umí. Je na stránce projektu na GitHub, ne v obchodě."
+  "phoneLinuxCannotWhy": "Tento telefon ho nezvládne spustit. Vaši agenti pracují se soubory, webem a vším ostatním i bez něj."
 }

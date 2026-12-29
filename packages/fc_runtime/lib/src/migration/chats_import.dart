@@ -1,5 +1,4 @@
 import '../api/session.dart';
-import 'chat_address.dart';
 import 'imported_chat.dart';
 import 'legacy_chats.dart';
 import 'migration_journal.dart';
@@ -29,14 +28,29 @@ final class ChatsImport {
   /// Where the conversations are from, such as `telegram` or the API.
   Set<String> get sources => {for (final chat in _done) chat.address.source};
 
-  /// Channels with a conversation in a group. On Discord version 1 did not write
-  /// down which ones were, so there every conversation may be one.
-  Set<String> get channelsWithGroups => {
-    for (final ChatAddress(:chatType, :source) in _done.map(
-      (chat) => chat.address,
-    ))
-      if (chatType == 'group' || source == 'discord') source,
-  };
+  /// Ids of the chats with one person, by channel.
+  Map<String, Set<String>> get directChats {
+    final chats = <String, Set<String>>{};
+    for (final address in _done.map((chat) => chat.address)) {
+      if (address.chatId case final id? when address.chatType == 'direct') {
+        (chats[address.source] ??= {}).add(id);
+      }
+    }
+    return chats;
+  }
+
+  /// Ids of the groups with a conversation, by channel. On Discord version 1 did
+  /// not write down which ones were groups, so there every chat may be one.
+  Map<String, Set<String>> get groups {
+    final groups = <String, Set<String>>{};
+    for (final address in _done.map((chat) => chat.address)) {
+      if (address.chatType != 'group' && address.source != 'discord') continue;
+      if (address.chatId case final id?) {
+        (groups[address.source] ??= {}).add(id);
+      }
+    }
+    return groups;
+  }
 
   Future<void> run(
     LegacyChats chats, {
@@ -102,6 +116,13 @@ final class ChatsImport {
     for (final MapEntry(:key, value: chat) in byLegacyKey.entries) {
       if (key.startsWith('cron:')) {
         sessionOfJob[key.substring('cron:'.length)] = chat.sessionId;
+      }
+      // Who starts a task over the web goes on under the name it used.
+      if (chat.address.source == SessionSource.api) {
+        _home.meta.write(
+          'app.api.alias.\n${chat.address.agentId}\n$key',
+          chat.sessionId,
+        );
       }
     }
     for (final chat in _done) {

@@ -35,7 +35,7 @@ class PlacesTest : PhoneTest() {
         Places(settings, Permissions(application, settings), ActivityCalls(native.ui), system) { now }
 
     @Before
-    fun installFullEdition() = declare(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, ACCESS_BACKGROUND_LOCATION)
+    fun declareAll() = declare(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, ACCESS_BACKGROUND_LOCATION)
 
     private fun declare(vararg permissions: String) {
         shadowOf(application.packageManager).getInternalMutablePackageInfo(application.packageName)
@@ -45,7 +45,7 @@ class PlacesTest : PhoneTest() {
     private fun allow() = shadow.grantPermissions(ACCESS_FINE_LOCATION, ACCESS_BACKGROUND_LOCATION)
 
     @Test
-    fun `an edition that does not declare it cannot watch places`() {
+    fun `an app that does not declare it cannot watch places`() {
         declare(ACCESS_FINE_LOCATION)
         assertEquals(NativePlaceAccess.UNSUPPORTED, places().access())
     }

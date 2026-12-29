@@ -54,7 +54,10 @@ void main() {
       '1 routine is paused',
     ]);
     expect(notes[1].text, 'The schedule could not be read.');
-    expect(notes[2].text, 'The date has passed.');
+    expect(
+      notes[2].text,
+      'The old version stopped while it was running, so it may be done already.',
+    );
   });
 
   test('every reason why a routine is paused has its own words', () {
@@ -163,21 +166,6 @@ void main() {
     ).single;
     expect(note(canWatchPlaces: true).text, contains('allow the location'));
     expect(note(canWatchPlaces: false).text, contains('can’t notice places'));
-  });
-
-  test('a version without Linux says so', () {
-    MovedNote? note({required bool isAndroid, required bool canControl}) =>
-        editionNote(
-          WordsEn(),
-          isAndroid: isAndroid,
-          canControlScreen: canControl,
-        );
-    expect(note(isAndroid: true, canControl: true), isNull);
-    expect(
-      note(isAndroid: true, canControl: false)?.text,
-      contains('control other apps'),
-    );
-    expect(note(isAndroid: false, canControl: false), isNull);
   });
 
   test('an iPhone says that Linux is there again, until it is installed', () {

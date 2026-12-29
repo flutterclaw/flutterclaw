@@ -19,14 +19,11 @@ import 'sandbox_watch.dart';
 
 final Logger _log = Logger('host.linux');
 
-/// [LinuxHome] of a build that has none.
+/// [LinuxHome] of a build that has none, and of a phone whose processor has no
+/// system to install.
 final class NoLinux implements LinuxHome {
-  /// [isLeftOut] says that another edition for this phone has it.
-  NoLinux({required bool isLeftOut})
-    : state = LiveValue(LinuxUnsupported(isLeftOut: isLeftOut));
-
   @override
-  final LiveValue<LinuxState> state;
+  final LiveValue<LinuxState> state = LiveValue(const LinuxUnsupported());
 
   @override
   Future<void> install() =>

@@ -3,17 +3,28 @@ import 'package:fc_runtime/fc_runtime.dart';
 
 import '../../phone/phone.dart';
 import '../../phone/phone_error.dart';
+import '../../phone/web_view.dart';
 import '../phone_tool.dart';
 import '../support/card.dart';
 import '../support/output.dart';
 import '../support/schema.dart';
+import '../support/secrets.dart';
 import 'browser_page.dart';
 import 'browser_pages.dart';
 import 'browser_steps.dart';
+import 'page_code.dart';
 import 'page_judge.dart';
+import 'page_key.dart';
+import 'page_outline.dart';
+import 'page_sites.dart';
+import 'page_tabs.dart';
+import 'user_agents.dart';
 import 'web_addresses.dart';
 
+part 'browser_click_tools.dart';
 part 'browser_deed_tools.dart';
+part 'browser_script_tool.dart';
+part 'browser_tab_tools.dart';
 part 'browser_view_tools.dart';
 
 /// The browser of the agents. All of its tools work on the same pages, so they
@@ -32,7 +43,10 @@ List<PhoneTool> browserTools({
     BrowserTypeTool._(pages),
     BrowserScrollTool._(pages),
     BrowserBackTool._(pages),
+    BrowserWaitTool._(pages),
+    BrowserTabsTool._(pages),
     BrowserActTool._(pages),
+    BrowserScriptTool._(pages),
     BrowserAskUserTool._(pages),
   ];
 }
@@ -88,6 +102,30 @@ sealed class BrowserTool extends PhoneTool {
     );
   }
 
+  /// A card about something at [site] in the name of the user, who can allow it
+  /// there for good, except where they talk to agents.
+  static ToolActionSummary _atSite(
+    ToolRequest request,
+    String deed, {
+    required String operation,
+    required String site,
+    required String explanation,
+    required Always always,
+    List<String?> lines = const [],
+    String? body,
+  }) => card(
+    request.say,
+    deed,
+    operation: operation,
+    explanation: explanation,
+    site: site,
+    lines: lines,
+    body: body,
+    canBeUndone: false,
+    always: site.isEmpty || isMessenger(site) ? null : always,
+    standsAfterStrangers: true,
+  );
+
   static ToolDescriptor _describe(
     String name,
     String description,
@@ -112,6 +150,62 @@ sealed class BrowserTool extends PhoneTool {
       '${request.context.agentId}\n${request.context.sessionId ?? ''}';
 
   BrowserPage _page(ToolRequest request) => _pages.of(_conversation(request));
+
+  Future<BrowserPage> _open(ToolRequest request, {bool isNew = false}) {
+    final views = request.phone.webViews;
+    if (views == null) {
+      throw const PhoneToolError('This phone has no browser for agents.');
+    }
+    return request.wait(
+      _pages.openFor(
+        _conversation(request),
+        profile: request.context.agentId,
+        views: views,
+        isNew: isNew,
+      ),
+    );
+  }
+
+  /// What became of [page], or the tab that it has opened.
+  Future<String> _outcome(ToolRequest request, BrowserPage page) async {
+    final window = page.takeWindow();
+    return window == null
+        ? await page.changes()
+        : await _beside(request, page, window);
+  }
+
+  /// Opens [address] in a tab of its own, as the user would see it happen.
+  Future<String> _beside(
+    ToolRequest request,
+    BrowserPage page,
+    Uri address,
+  ) async {
+    final conversation = _conversation(request);
+    final before = _pages.tabsOf(conversation).current;
+    BrowserPage? made;
+    try {
+      made = await _open(request, isNew: true);
+      await made.alone(() => made!.go(address, request.cancel));
+      final now = _pages.tabsOf(conversation).current.number;
+      return [
+        ...page.takeTidings(),
+        'It opened in tab $now, which is the current one now. Tab '
+            '${before.number} is still there: go back to it with browser_tabs.',
+        await made.outline(),
+      ].join('\n');
+    } on Exception catch (error) {
+      if (made != null) {
+        await _pages.closePage(conversation, made, backTo: before);
+      }
+      final why = switch (error) {
+        PhoneToolError(:final message) ||
+        PhoneFailed(:final message) => message,
+        _ => throw error,
+      };
+      return 'A new tab with ${shownAddress(address)} was not opened. $why\n'
+          '${await page.changes()}';
+    }
+  }
 
   /// Runs [work] on the page. When a reference is out of date, the answer is
   /// the page as it is now.
@@ -172,7 +266,10 @@ final class BrowserNavigateTool extends BrowserTool {
         'everything usable has a reference such as [e12]. For pages that need '
         'scripts, clicks or a login; to just read a page, web_extract is '
         'quicker.',
-    schema({'url': string()}, required: ['url']),
+    schema(
+      {'url': string(), 'new_tab': boolean('Keep the page that is open')},
+      required: ['url'],
+    ),
   );
 
   @override
@@ -191,19 +288,16 @@ final class BrowserNavigateTool extends BrowserTool {
   @override
   Future<ToolResult> run(ToolRequest request) async {
     final url = _addressOf(request.arguments.require('url', max: 8000));
-    final views = request.phone.webViews;
-    if (views == null) {
-      throw const PhoneToolError('This phone has no browser for agents.');
-    }
-    final page = await request.wait(
-      _pages.openFor(
-        BrowserTool._conversation(request),
-        profile: request.context.agentId,
-        views: views,
-      ),
-    );
+    final isNew = request.arguments.flag('new_tab') ?? false;
+    final conversation = BrowserTool._conversation(request);
+    final page = await _open(request, isNew: isNew);
     return _on(request, page, () async {
-      await page.go(url, request.cancel);
+      try {
+        await page.go(url, request.cancel);
+      } on Exception {
+        if (isNew) await _pages.closePage(conversation, page);
+        rethrow;
+      }
       return page.outline();
     });
   }
@@ -223,128 +317,5 @@ final class BrowserNavigateTool extends BrowserTool {
       throw PhoneToolError('"${oneLineOf(text, 80)}" is not a web address.');
     }
     return url;
-  }
-}
-
-final class BrowserClickTool extends BrowserTool {
-  const BrowserClickTool._(super._pages) : super._();
-
-  @override
-  ToolDescriptor get _descriptor => BrowserTool._describe(
-    'browser_click',
-    'Follows a link, or opens and closes something on the page: menus, tabs, '
-        'dialogs, cookie questions, "Show more". Refuses what sends or changes '
-        'something; that is for browser_act. Returns what changed.',
-    schema({'ref': string(_refHelp)}, required: ['ref']),
-  );
-
-  @override
-  Future<ToolActionSummary> describe(ToolRequest request) async => _looking(
-    request,
-    request.say('Follow a link or open a part of the page'),
-  );
-
-  @override
-  Future<ToolResult> run(ToolRequest request) async {
-    final ref = _refOf(request.arguments.require('ref', max: 40));
-    final page = _page(request);
-    return _on(request, page, () async {
-      final facts = await page.look(ref);
-      final what = '$ref (${facts.role} "${oneLineOf(facts.name, 100)}")';
-      if (facts.isDisabled) {
-        throw PhoneToolError('$what cannot be used at the moment.');
-      }
-      if (facts.isDownload) {
-        throw PhoneToolError('$what is a download. Files are not downloaded.');
-      }
-      if (linkOf(facts) case final link?) {
-        if (!const {'http', 'https'}.contains(link.scheme)) {
-          throw PhoneToolError(
-            '$what leads to another app: ${shownAddress(link)}',
-          );
-        }
-        await page.go(link, request.cancel);
-        return page.changes();
-      }
-      final (:deed, :reason) = judgeTap(facts);
-      if (deed != Deed.look) {
-        throw _NeedsUser(
-          '$ref was not tapped. $reason The user has to agree: call '
-          'browser_act with action ${deed == Deed.commit ? 'commit' : 'act'}, '
-          'site ${page.host}, and one step with ref $ref and its name.',
-        );
-      }
-      await page.tap(ref, request.cancel);
-      return page.changes();
-    });
-  }
-}
-
-final class BrowserTypeTool extends BrowserTool {
-  const BrowserTypeTool._(super._pages) : super._();
-
-  @override
-  String get _textArgument => 'text';
-
-  @override
-  ToolDescriptor get _descriptor => BrowserTool._describe(
-    'browser_type',
-    'Searches: puts text into a search or filter field and presses Enter. '
-        'Other fields are for browser_act.',
-    schema(
-      {
-        'ref': string(_refHelp),
-        'text': string(),
-        'submit': boolean('Press Enter; default true'),
-      },
-      required: ['ref', 'text'],
-    ),
-  );
-
-  @override
-  Future<ToolActionSummary> describe(ToolRequest request) async => _looking(
-    request,
-    request.say('Search on a web page'),
-    lines: [quoted(request.arguments.text('text', max: 500) ?? '', max: 500)],
-  );
-
-  @override
-  Future<ToolResult> run(ToolRequest request) async {
-    final args = request.arguments;
-    final ref = _refOf(args.require('ref', max: 40));
-    final text = args.text('text', max: 500, mayBeEmpty: true) ?? '';
-    final submits = args.flag('submit') ?? true;
-    final page = _page(request);
-    return _on(request, page, () async {
-      final facts = await page.look(ref);
-      final name = oneLineOf(facts.name, 100);
-      if (!facts.isText) {
-        throw PhoneToolError('$ref (${facts.role} "$name") is not a field.');
-      }
-      final (:deed, :reason) = judgeTyping(facts);
-      if (deed == Deed.never) throw _NeedsUser('$reason $askUserHint');
-      if (deed != Deed.look) {
-        throw _NeedsUser(
-          '$ref is not for searching. The user has to agree: call '
-          'browser_act with all fields and the button in one list of steps.',
-        );
-      }
-      if (submits) {
-        final (:deed, :reason) = judgeEnter(facts);
-        if (deed == Deed.commit) {
-          throw _NeedsUser(
-            '$reason Leave Enter out with submit false, or call browser_act '
-            'with action commit.',
-          );
-        }
-      }
-      await page.fill(ref, text);
-      if (submits) {
-        await page.enter(ref, request.cancel);
-      } else {
-        await page.settled();
-      }
-      return page.changes();
-    });
   }
 }

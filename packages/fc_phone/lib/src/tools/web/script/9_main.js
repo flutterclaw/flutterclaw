@@ -8,6 +8,13 @@ switch (op) {
   case 'file': return giveFile();
   case 'veil': return veil();
   case 'unveil': return unveil();
-  case 'submit': return submit();
+  case 'submit': return submit(byRef(args.ref));
   case 'scroll': return scroll();
+  case 'press': return press();
+  case 'hover': return hover();
+  case 'html': return html();
+  case 'requests': return requests();
+  case 'words': return await words();
+  case 'place': return place();
+  case 'storage': return storage();
 }

@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:fc_channels/src/adapter/channel_adapter.dart';
 import 'package:fc_channels/src/adapter/service_client.dart';
+import 'package:fc_channels/src/core/access_policy.dart';
+import 'package:fc_channels/src/core/channel_rules.dart';
 import 'package:fc_channels/src/whatsapp/whatsapp_channel.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart' show MediaPart;
@@ -23,10 +25,13 @@ const anaId = '$anaNumber@s.whatsapp.net';
 const anaLid = '222222222222222@lid';
 const familyId = '120363000000000001@g.us';
 
+/// [people] says at any time what the owner has decided about who may write, as
+/// `ChannelRules` reads it.
 ChannelSetup setupOf(
   JsonMap settings, {
   Clock clock = const SystemClock(),
   String agentName = 'Claw',
+  JsonMap Function()? people,
 }) {
   final http = ServiceClient();
   addTearDown(http.close);
@@ -36,6 +41,15 @@ ChannelSetup setupOf(
     http: http,
     clock: clock,
     agentName: () => agentName,
+    standingOf: (chat, sender) => standingOf(
+      chat,
+      sender,
+      ChannelRules.of({
+        'enabled': true,
+        ...settings,
+        ...?people?.call(),
+      }, ownersId: WhatsAppChannel().ownersIdIn(settings)),
+    ),
   );
 }
 
@@ -47,11 +61,12 @@ final class Connected {
     JsonMap settings, {
     FakeWhatsApp? client,
     Clock clock = const SystemClock(),
+    JsonMap Function()? people,
   }) async {
     final whatsApp = client ?? FakeWhatsApp(account: FakeWhatsApp.sample);
     final link = RecordingLink();
     final adapter = WhatsAppChannel(() async => whatsApp)
-        .open(setupOf(settings, clock: clock));
+        .open(setupOf(settings, clock: clock, people: people));
     final cancel = CancelToken();
     final run = adapter.run(link, cancel);
     run.ignore();
@@ -78,11 +93,13 @@ final class Connected {
     String to = anaId,
     String? replyTo,
     List<MediaPart> media = const [],
+    bool isApproved = false,
   }) => adapter.send(
     OutgoingMessage(
       target: target(to, replyTo: replyTo),
       text: text,
       media: media,
+      isApproved: isApproved,
     ),
     cancel: CancelToken.never,
   );

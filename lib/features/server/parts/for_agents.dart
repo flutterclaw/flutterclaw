@@ -26,17 +26,16 @@ class ServerForAgents extends ConsumerWidget {
       header: words.phoneForAgents,
       children: [
         // iOS lets no app use another one.
-        if (facts.isAndroid)
+        if (facts.canControlScreen)
           StreamBuilder(
             stream: host.changes,
             builder: (context, _) => FcRow(
               icon: FcIcon.screen,
               iconTile: true,
               title: words.appsTitle,
-              subtitle: !facts.canControlScreen
-                  ? words.appsStoreTitle
-                  : host.permission(PhoneAbility.screen) ==
-                        PermissionState.granted
+              subtitle:
+                  host.permission(PhoneAbility.screen) ==
+                      PermissionState.granted
                   ? words.lendingAllowed
                   : words.lendingSwitchOff,
               selected: context.showsBeside(const OtherAppsSpot()),
@@ -77,7 +76,6 @@ class ServerForAgents extends ConsumerWidget {
           iconTile: true,
           title: words.phoneLinux,
           subtitle: switch (linux) {
-            LinuxUnsupported(isLeftOut: true) => words.phoneLinuxLeftOut,
             LinuxUnsupported() => words.phoneLinuxCannot,
             LinuxMissing() => words.phoneLinuxMissing,
             LinuxInstalling(:final done) => words.phoneLinuxInstalling(

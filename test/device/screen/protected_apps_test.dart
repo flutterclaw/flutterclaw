@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// by the service, which sees what is in front at the moment of the touch.
 void main() {
   final service = File(
-    'android/app/src/full/kotlin/ai/flutterclaw/flutterclaw/screen/'
+    'android/app/src/main/kotlin/ai/flutterclaw/flutterclaw/screen/'
     'ProtectedApps.kt',
   ).readAsStringSync();
   final tool = File(

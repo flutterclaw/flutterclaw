@@ -4,8 +4,7 @@ import 'package:fc_phone/fc_phone.dart';
 
 import '../permissions/guard.dart';
 
-/// Notifications of other apps through fc_native. Android only, and only in the
-/// edition that does not come from Google Play.
+/// Notifications of other apps through fc_native. Android only.
 final class PhonePostedNotices implements PostedNotices {
   const PhonePostedNotices(this._native);
 

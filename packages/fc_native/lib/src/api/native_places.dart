@@ -3,7 +3,7 @@ import 'native_exception.dart';
 import 'shared_events.dart';
 
 /// Tells when the phone enters or leaves a place, also while the app is closed.
-/// Not in the edition for Google Play.
+/// Not on a phone without a location.
 abstract interface class NativePlaces {
   /// Broadcast. Those from before Dart ran come first. Each is told again after
   /// a restart until [confirm].

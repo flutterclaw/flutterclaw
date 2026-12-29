@@ -153,7 +153,7 @@ final class PhoneHost implements HostServices {
       );
     } else {
       shell = null;
-      linux = NoLinux(isLeftOut: _isAndroid);
+      linux = NoLinux();
     }
     _phrases.onChanged = _status.announce;
     _listening.add(_preferences.language.changes.listen((_) => _reword()));

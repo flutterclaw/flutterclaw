@@ -120,6 +120,8 @@ final class MessageChanges {
     final outgoing = OutgoingMessage(
       target: chat.target,
       text: act == MessageAct.edit ? _newText(arguments) : '',
+      // Whatever asks for permission has done so before this runs.
+      isApproved: true,
       change: switch (act) {
         MessageAct.react => MessageChange.react(
           message.externalIds.single,

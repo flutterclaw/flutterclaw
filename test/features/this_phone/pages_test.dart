@@ -45,18 +45,6 @@ void main() {
       expect(find.byType(FcButton), findsNothing);
     });
 
-    testWidgets('is missing in the edition and not in the phone', (
-      tester,
-    ) async {
-      app.linux.state.value = const LinuxUnsupported(isLeftOut: true);
-      await show(tester, page);
-      expect(find.text('Not in the app from Google Play'), findsOneWidget);
-      expect(find.text('Not on this phone'), findsNothing);
-      expect(find.textContaining('This phone can’t'), findsNothing);
-      expect(find.textContaining('Google Play doesn’t let'), findsOneWidget);
-      expect(find.textContaining('full edition'), findsOneWidget);
-    });
-
     testWidgets('is installed on an iPhone as well', (tester) async {
       app = TestApp(isAndroid: false)..fillWithSamples();
       app.linux.state.value = const LinuxMissing(downloadBytes: 9);

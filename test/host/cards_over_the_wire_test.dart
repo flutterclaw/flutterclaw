@@ -67,6 +67,7 @@ void main() {
         'gateway': {
           'port': await _freePort(),
           'openclaw_port': await _freePort(),
+          'peer_api_port': await _freePort(),
         },
         'approvals': {
           'tools': {

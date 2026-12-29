@@ -57,20 +57,17 @@ class _LinuxPageState extends ConsumerState<LinuxPage> with Acting<LinuxPage> {
     final words = context.words;
     final state = ref.watch(linuxProvider).state.watch(context);
     if (state is LinuxUnsupported) {
-      final (title, text) = switch (state) {
-        LinuxUnsupported(isLeftOut: true) => (
-          words.phoneLinuxLeftOut,
-          words.phoneLinuxLeftOutWhy,
-        ),
-        _ => (words.phoneLinuxCannot, words.phoneLinuxCannotWhy),
-      };
       return FcPage(
         title: words.phoneLinux,
         grouped: true,
         slivers: [
           SliverFillRemaining(
             hasScrollBody: false,
-            child: FcEmpty(icon: FcIcon.terminal, title: title, text: text),
+            child: FcEmpty(
+              icon: FcIcon.terminal,
+              title: words.phoneLinuxCannot,
+              text: words.phoneLinuxCannotWhy,
+            ),
           ),
         ],
       );

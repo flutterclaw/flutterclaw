@@ -537,6 +537,27 @@ final class FakePhoneAgents implements PhoneAgents {
     ];
   }
 
+  /// The token of ClawHub that was entered. The hub knows only [goodHubToken].
+  String? hubToken;
+  static const String goodHubToken = 'clh-good-token';
+
+  @override
+  Future<bool> isSignedInToHub() async => hubToken != null;
+
+  @override
+  Future<bool> signInToHub(String token) async {
+    await _calls.check('sign in to the hub');
+    if (token != goodHubToken) return false;
+    hubToken = token;
+    return true;
+  }
+
+  @override
+  Future<void> signOutOfHub() async {
+    await _calls.check('sign out of the hub');
+    hubToken = null;
+  }
+
   /// What downloaded skills call themselves, by reference, where that is another
   /// name than the one they were found by.
   final Map<String, String> namesOfSkills = {};
@@ -966,8 +987,11 @@ final class FakeChannels implements Channels {
     String channelId, {
     Map<String, Object?> settings = const {},
     Map<String, String?> secrets = const {},
+    bool canWait = false,
   }) async {
-    await _calls.check('save $channelId ${settings.keys.join(' ')}');
+    if (!canWait) {
+      await _calls.check('save $channelId ${settings.keys.join(' ')}');
+    }
     this.settings[channelId] = {...?this.settings[channelId], ...settings};
     put(
       ChannelView(
@@ -975,7 +999,7 @@ final class FakeChannels implements Channels {
         name: _of(channelId).name,
         isConfigured: true,
         isEnabled: true,
-        state: 'connected',
+        state: canWait ? 'connecting' : 'connected',
         accountName: '@molty_bot',
         names: _of(channelId).names,
         unclaimed: [
@@ -987,6 +1011,15 @@ final class FakeChannels implements Channels {
       ),
     );
     return _of(channelId);
+  }
+
+  /// The groups that every messenger is in.
+  List<ChannelGroup> groups = const [];
+
+  @override
+  Future<List<ChannelGroup>> groupsOf(String channelId) async {
+    await _calls.check('groups of $channelId');
+    return groups;
   }
 
   /// What was asked for last in [link], and the steps a test sends into it.

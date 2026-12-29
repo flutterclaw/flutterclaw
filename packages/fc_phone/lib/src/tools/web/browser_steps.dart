@@ -12,6 +12,8 @@ import '../support/workspace.dart';
 import 'browser_page.dart';
 import 'page_facts.dart';
 import 'page_judge.dart';
+import 'page_key.dart';
+import 'page_sites.dart';
 
 const String askUserHint =
     'Call browser_ask_user, and the user types them on the page.';
@@ -23,9 +25,11 @@ final class BrowserStep {
     required this.name,
     this.text,
     this.file,
+    this.key,
     this.presses = false,
   });
 
+  /// Empty for a key that is meant for the whole page.
   final String ref;
 
   /// What the model said it is, and the user read.
@@ -35,12 +39,20 @@ final class BrowserStep {
   /// Path of a file in the workspace, as the user read it.
   final String? file;
 
+  /// A key that is pressed there, and nothing else.
+  final PageKey? key;
+
   /// Whether Enter is pressed afterwards.
   final bool presses;
 
   /// For the user: `Write “Vera” into “Name”`.
   String inWords(Phrases say) {
     final field = quoted(name, max: 400);
+    if (key case final key?) {
+      return ref.isEmpty
+          ? say('Press {key} on the page', {'key': key.shown})
+          : say('Press {key} in {field}', {'key': key.shown, 'field': field});
+    }
     if (file case final path?) {
       final values = {'file': quoted(path, max: 1024), 'field': field};
       return presses
@@ -94,36 +106,53 @@ List<BrowserStep> readSteps(
   return [
     for (final value in values)
       if (asJsonMap(value) case final step?)
-        BrowserStep(
-          ref: refOf(step.str('ref') ?? ''),
-          name:
-              step.str('name') ??
-              (throw const PhoneToolError('A step has no "name".')),
-          text: switch (step['text']) {
-            null => null,
-            final String text when text.length > 20000 =>
-              throw const PhoneToolError(
-                'A text is longer than 20000 characters.',
-              ),
-            final Object text => '$text',
-          },
-          file: step.text('file'),
-          presses: step.flag('enter'),
-        )
+        if (step.text('key') case final key?)
+          _keyStep(step, key, refOf)
+        else
+          BrowserStep(
+            ref: refOf(step.str('ref') ?? ''),
+            name:
+                step.str('name') ??
+                (throw const PhoneToolError('A step has no "name".')),
+            text: switch (step['text']) {
+              null => null,
+              final String text when text.length > 20000 =>
+                throw const PhoneToolError(
+                  'A text is longer than 20000 characters.',
+                ),
+              final Object text => '$text',
+            },
+            file: step.text('file'),
+            presses: step.flag('enter'),
+          )
       else
         throw const PhoneToolError('Each step is an object with "ref".'),
   ];
 }
 
-/// The name of a site, however it was written: `https://www.shop.com/cart` is
-/// `shop.com`.
-String plainHost(String host) {
-  final name = host
-      .trim()
-      .toLowerCase()
-      .replaceFirst(RegExp('^https?://'), '')
-      .replaceFirst(RegExp(r'\.?(/.*)?$'), '');
-  return name.startsWith('www.') ? name.substring(4) : name;
+BrowserStep _keyStep(
+  JsonMap step,
+  String text,
+  String Function(String text) refOf,
+) {
+  if (step['text'] != null || step['file'] != null) {
+    throw const PhoneToolError(
+      'A step has "key" or "text" or "file". Put them into several steps.',
+    );
+  }
+  final key = PageKey.parse(text);
+  final ref = step.text('ref');
+  if (ref == null && key.mayPress) {
+    throw const PhoneToolError('Say with "ref" where Enter or Space goes.');
+  }
+  return BrowserStep(
+    ref: ref == null ? '' : refOf(ref),
+    name: ref == null
+        ? ''
+        : step.str('name') ??
+              (throw const PhoneToolError('A step has no "name".')),
+    key: key,
+  );
 }
 
 /// Where a link leads when it is one, rather than a button in its clothes.
@@ -134,6 +163,13 @@ Uri? linkOf(PageFacts facts) {
   return Uri.tryParse(facts.link);
 }
 
+/// The action of browser_act that covers [deed].
+String actionFor(Deed deed) => switch (deed) {
+  Deed.look || Deed.act => 'act',
+  Deed.signIn => 'sign_in',
+  Deed.commit || Deed.never => 'commit',
+};
+
 /// Does what the user agreed to, and stops as soon as the page is not what they
 /// were told.
 final class BrowserSteps {
@@ -141,7 +177,7 @@ final class BrowserSteps {
     this._page, {
     required this._workspace,
     required this._site,
-    required this._mayCommit,
+    required this._most,
     required this._cancel,
   });
 
@@ -150,7 +186,9 @@ final class BrowserSteps {
   final BrowserPage _page;
   final WorkspaceFolder _workspace;
   final String _site;
-  final bool _mayCommit;
+
+  /// The most far-reaching thing the user has agreed to.
+  final Deed _most;
   final CancelToken _cancel;
 
   /// Returns what was done, in one or a few lines.
@@ -184,10 +222,11 @@ final class BrowserSteps {
   }
 
   static String _stopped(List<String> done, BrowserStep at, String why) =>
-      'Done: ${done.join(', ')}. Not done: ${at.ref} and what comes after it. '
+      'Done: ${done.join(', ')}. Not done: ${at.ref.isEmpty ? 'the key' : at.ref} and what comes after it. '
       '$why';
 
   Future<void> _check(BrowserStep step) async {
+    if (step.ref.isEmpty) return _page.checkSite(plainHost(_site));
     final facts = await _page.look(step.ref);
     final name = oneLineOf(facts.name, 200);
     if (plainHost(facts.host) != plainHost(_site) ||
@@ -213,6 +252,19 @@ final class BrowserSteps {
         '${step.ref} ("$name") takes a file: give the path in "file".',
       );
     }
+    final key = step.key;
+    if (key != null) {
+      // Only these two can press the button that has them.
+      if (facts.isEditable && judgeTyping(facts).deed == Deed.never) {
+        throw PhoneToolError('${judgeTyping(facts).reason} $askUserHint');
+      }
+      if (!key.mayPress || key.name == ' ' && facts.isText) return;
+      return _mayDo(
+        step,
+        name,
+        facts.isText ? judgeEnter(facts) : judgeTap(facts),
+      );
+    }
     final writes = step.text != null || step.file != null;
     if (writes || step.presses) {
       if (!facts.isEditable) {
@@ -224,16 +276,24 @@ final class BrowserSteps {
       }
       if (!step.presses) return;
     }
-    final (:deed, :reason) = step.presses ? judgeEnter(facts) : judgeTap(facts);
-    if (deed == Deed.commit && !_mayCommit) {
-      throw PhoneToolError(
-        '${step.ref} ("$name") needs action commit. $reason',
-      );
-    }
+    _mayDo(step, name, step.presses ? judgeEnter(facts) : judgeTap(facts));
+  }
+
+  void _mayDo(BrowserStep step, String name, Judgement judged) {
+    if (judged.deed.index <= _most.index) return;
+    throw PhoneToolError(
+      '${step.ref} ("$name") needs action ${actionFor(judged.deed)}. '
+      '${judged.reason}',
+    );
   }
 
   Future<String> _do(BrowserStep step) async {
     final name = '"${oneLineOf(step.name, 60)}"';
+    if (step.key case final key?) {
+      final ref = step.ref.isEmpty ? null : step.ref;
+      await _page.press(ref, key, _cancel);
+      return 'pressed ${key.shown}${ref == null ? '' : ' in $name'}';
+    }
     final done = await _put(step, name);
     if (step.presses) {
       await _page.enter(step.ref, _cancel);

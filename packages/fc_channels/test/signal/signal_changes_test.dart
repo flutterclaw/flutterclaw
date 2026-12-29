@@ -16,7 +16,7 @@ void main() {
       const SignalChannel().open(signalSetup(server.url)),
       const DeliveryTarget(channel: 'signal', chatId: friendUuid),
       change,
-      text,
+      text: text,
     ),
   );
 

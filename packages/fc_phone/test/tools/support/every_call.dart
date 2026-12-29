@@ -18,6 +18,7 @@ Future<void> fill(Harness h) async {
   h.phone.health.add(HealthMetric.steps, h.at(1, 3, 12), 500);
   h.phone.clipboard.content = 'copied';
   h.phone.notifications.add('Chat', title: 'Ada', text: 'Hi', canReply: true);
+  h.phone.apps.pages!.declared['com.example.maps'] = const [];
   h.phone.shortcuts.made['Lights'] = (input) => 'on';
   await h.phone.clock.set(at: h.at(2, 1, 7));
   h.write('a.txt', 'content');
@@ -82,6 +83,8 @@ List<Sample> samples() {
     }),
     android('open', {'action': 'url', 'target': 'https://example.org'}),
     android('open', {'action': 'app', 'target': 'maps'}),
+    android('open', {'action': 'intent', 'target': 'geo:0,0?q=cafe'}),
+    android('open', {'action': 'pages', 'target': 'maps'}),
     android('open', {'action': 'settings', 'target': 'wifi'}),
     android('open', {'action': 'map', 'target': 'Alexanderplatz 1'}),
     android('compose', {

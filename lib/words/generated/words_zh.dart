@@ -2071,6 +2071,36 @@ class WordsZh extends Words {
   String get agentsSkillsPopular => '热门';
 
   @override
+  String get agentsHub => 'Your ClawHub account';
+
+  @override
+  String get agentsHubText =>
+      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+
+  @override
+  String get agentsHubGet => 'Get a token';
+
+  @override
+  String get agentsHubToken => 'Token';
+
+  @override
+  String get agentsHubTokenText =>
+      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+
+  @override
+  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+
+  @override
+  String get agentsHubUnknown =>
+      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+
+  @override
+  String get agentsHubSignedIn => 'Signed in';
+
+  @override
+  String get agentsHubSignOut => 'Sign out of ClawHub';
+
+  @override
   String agentsSkillsFindMore(String name) {
     return '由他人编写。$name 使用前会逐一检查。';
   }
@@ -2503,6 +2533,13 @@ class WordsZh extends Words {
   String get appsRemove => '移除';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => '当你不在时';
 
   @override
@@ -2517,40 +2554,6 @@ class WordsZh extends Words {
   @override
   String get appsWakeLock =>
       '设有 PIN 码、图案或指纹锁的手机会保持锁定，在你解锁之前，智能体无法使用其他应用。滑动即可打开的锁屏则没有影响。';
-
-  @override
-  String get appsStoreTitle => '此版本不提供';
-
-  @override
-  String get appsStoreText => 'Google Play 不允许此类应用在其他应用中点按和读取。GitHub 版本可以做到。';
-
-  @override
-  String get appsStoreGet => '查看 GitHub 版本';
-
-  @override
-  String get appsStoreMove =>
-      '它会取代本应用并保留数据。如果手机拒绝安装，请先移除本应用。移除会删除其数据，所以请先在“存储与备份”中做好备份。';
-
-  @override
-  String get appsStoreCan => '此版本能做的事';
-
-  @override
-  String get appsStoreOpen => '打开应用和链接';
-
-  @override
-  String get appsStoreOpenMore => '你的智能体把应用、网页或地图上的地点显示到屏幕上。';
-
-  @override
-  String get appsStoreShare => '准备好后交给你';
-
-  @override
-  String get appsStoreShareMore => '消息、邮件或文件，由你自己发送';
-
-  @override
-  String get appsStoreClock => '闹钟、计时器、日历和音乐';
-
-  @override
-  String get appsStoreClockMore => '无需打开其他应用';
 
   @override
   String get askAllowed => '你已允许';
@@ -3350,16 +3353,46 @@ class WordsZh extends Words {
   String get channelsPolicyAskText => '新用户会收到问候语，并等你同意后才能对话';
 
   @override
+  String get channelsPolicyAskOwn =>
+      'Everybody who writes to you for the first time is told that you have to accept them, also friends and family';
+
+  @override
   String get channelsPolicyList => '仅名单中的人';
 
   @override
   String get channelsPolicyListText => '其他人得不到回复，你也不会收到通知';
 
   @override
+  String get channelsPolicyListOwn =>
+      'Nobody else gets an answer or notices anything, and your agent doesn’t see what they write';
+
+  @override
+  String get channelsPolicyOpen => 'Everybody';
+
+  @override
+  String get channelsPolicyOpenText =>
+      'Whoever writes gets an answer, also people you don’t know';
+
+  @override
+  String get channelsPolicyOpenTitle => 'Answer everybody?';
+
+  @override
+  String channelsPolicyOpenWarning(int count, int hours) {
+    return 'Every answer costs you what your AI provider charges, whoever wrote. People who are not on your list can chat with your agent and have it look things up on the web. They don’t get its memory, your files or anything else of this phone. After $count messages from one of them within an hour, your agent is silent in that chat for $hours hours.';
+  }
+
+  @override
+  String get channelsPolicyOpenNow => 'Answer everybody';
+
+  @override
   String get channelsPolicyOff => '不接收私信';
 
   @override
   String get channelsPolicyOffText => '任何私信都不回复，包括你的。群组仍然可用';
+
+  @override
+  String get channelsPolicyOffOwn =>
+      'Your agent answers only in your chat with yourself and in the groups below';
 
   @override
   String get channelsOwners => '所有者';
@@ -3372,6 +3405,10 @@ class WordsZh extends Words {
 
   @override
   String get channelsGroupsText => '这些群组中的所有人都可以给你的智能体发消息。';
+
+  @override
+  String get channelsGroupsOther =>
+      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
   String get channelsOnlyMentioned => '被提及时回复';
@@ -3512,6 +3549,10 @@ class WordsZh extends Words {
   String get channelsNobody => '名单为空，因此无人能得到回复。在你本人给机器人发过消息之前，请选择“有新用户时问我”。';
 
   @override
+  String get channelsNobodyOwn =>
+      'The list is empty, so your agent answers only in your chat with yourself.';
+
+  @override
   String get channelsAddOwner => '添加你自己';
 
   @override
@@ -3581,10 +3622,6 @@ class WordsZh extends Words {
       '你的 Signal 服务器会在 /v1/groups/ 加上它的号码这个地址列出它的群组。复制以“group.”开头的 ID。';
 
   @override
-  String get channelsFindWhatsappGroup =>
-      'WhatsApp 不显示群组的 ID。更简单的做法是把该号码拉进群组，并在群里提及它：群组随后会显示在这里和收件箱中。';
-
-  @override
   String get channelsNotTelegramPerson => '此处只能填数字 ID，不能用名称或 @username。';
 
   @override
@@ -3604,9 +3641,6 @@ class WordsZh extends Words {
 
   @override
   String get channelsNotSignalGroup => '群组 ID 以“group.”开头';
-
-  @override
-  String get channelsNotWhatsappGroup => '群组的 ID 以“@g.us”结尾。';
 
   @override
   String get channelsNotId => 'ID 不含空格。';
@@ -3649,6 +3683,33 @@ class WordsZh extends Words {
 
   @override
   String get channelsGroupGone => '此群组已不在这里';
+
+  @override
+  String get channelsPeopleOwn =>
+      'When one of them writes to you, your agent answers in your chat with them. They can ask it for anything it is able to do. What needs your permission still waits for you, and only you can give it.';
+
+  @override
+  String get channelsGroupsOwn =>
+      'In a group you add, your agent answers when somebody mentions you. In all others it does nothing.';
+
+  @override
+  String channelsNoGroups(String messenger) {
+    return 'This account is in no other group on $messenger.';
+  }
+
+  @override
+  String channelsGroupSize(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get channelsSaveForLater => 'Save and connect later';
 
   @override
   String get channelsPeopleText => '他们可以让你的智能体做它能做的任何事。需要你许可的操作仍会等你决定。';
@@ -5393,6 +5454,39 @@ class WordsZh extends Words {
   @override
   String deedChangeAgentsAsk(String agent) {
     return '$agent 想更改你的智能体';
+  }
+
+  @override
+  String get deedReadServicesNow => 'Looking at the services';
+
+  @override
+  String get deedReadServicesDone => 'Looked at the services';
+
+  @override
+  String deedReadServicesAsk(String agent) {
+    return '$agent wants to see your services';
+  }
+
+  @override
+  String get deedAddServiceNow => 'Connecting a service';
+
+  @override
+  String get deedAddServiceDone => 'Connected a service';
+
+  @override
+  String deedAddServiceAsk(String agent) {
+    return '$agent wants to connect a service';
+  }
+
+  @override
+  String get deedRemoveServiceNow => 'Removing a service';
+
+  @override
+  String get deedRemoveServiceDone => 'Removed a service';
+
+  @override
+  String deedRemoveServiceAsk(String agent) {
+    return '$agent wants to remove a service';
   }
 
   @override
@@ -8327,13 +8421,6 @@ class WordsZh extends Words {
 
   @override
   String get phoneLinuxCannotWhy => '本机无法运行它。没有它，你的智能体照样能处理文件、网页和其他一切事情。';
-
-  @override
-  String get phoneLinuxLeftOut => 'Google Play 上的应用不包含此功能';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Play 不允许应用运行非自带的程序。FlutterClaw 的完整版可以做到。它在 GitHub 的项目页面上，不在应用商店里。';
 
   @override
   String get phoneSound => 'What agents play';
@@ -11671,10 +11758,7 @@ class WordsZh extends Words {
       '这里指屏幕关闭期间的情况。如果智能体只在应用打开时可访问，此项没有任何影响。';
 
   @override
-  String get settingsSetReliabilityAuto => '充电时手机保持唤醒。用电池时会尽量休眠，每隔几分钟检查一次连接。';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
+  String get settingsSetReliabilityAuto =>
       '充电时手机保持唤醒；用电池时，只要 WhatsApp、Discord、Slack 或 Signal 处于连接状态也保持唤醒。否则每隔几分钟检查一次连接。';
 
   @override
@@ -11886,6 +11970,13 @@ class WordsZh extends Words {
 
   @override
   String get toolsetAgentsMore => '创建、更改和删除智能体';
+
+  @override
+  String get toolsetServices => 'Services';
+
+  @override
+  String get toolsetServicesMore =>
+      'Connect services that bring more tools, and remove them';
 
   @override
   String get toolsetMessaging => '消息';
@@ -12569,6 +12660,24 @@ class WordsZh extends Words {
   String get welcomeNoteAsksAbout => '此前，任何人都可以给你的智能体发消息。';
 
   @override
+  String welcomeNoteOpen(String channel) {
+    return 'Everybody can still write to your agent on $channel';
+  }
+
+  @override
+  String get welcomeNoteOpenAbout =>
+      'As you had chosen. People you haven’t added can now only chat and have it look things up on the web. They get nothing of your phone, your files or its memory.';
+
+  @override
+  String welcomeNoteListed(String channel) {
+    return 'On $channel, only people you add get an answer';
+  }
+
+  @override
+  String get welcomeNoteListedAbout =>
+      'Until now, others who wrote to you got a code or an answer. Now they notice nothing.';
+
+  @override
   String welcomeNoteGroups(String channel) {
     return '$channel 上的群组已关闭';
   }
@@ -12629,6 +12738,13 @@ class WordsZh extends Words {
   String get welcomeNoteReachAbout => '请在“服务器”页面的“应用和电脑”下允许。';
 
   @override
+  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+
+  @override
+  String get welcomeNoteGatewayKeyAbout =>
+      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+
+  @override
   String get welcomeNoteSearch => '你的智能体改用另一项服务联网搜索';
 
   @override
@@ -12663,29 +12779,10 @@ class WordsZh extends Words {
   String get welcomeNoteBrowserAbout => '智能体浏览器中的登录状态没有迁移过来。';
 
   @override
-  String get welcomeNoteClawHub => '你已从 ClawHub 退出登录';
-
-  @override
-  String get welcomeNoteClawHubAbout => '你的智能体只能使用那里公开的内容。';
-
-  @override
-  String get welcomeNoteWebhook => '发送任务的程序需要新地址';
-
-  @override
-  String get welcomeNoteWebhookAbout =>
-      '地址以 :8642/v1/tasks 结尾。要启用它，请在“本机”中允许其他智能体连接。密钥保持不变。';
-
-  @override
   String get welcomeNoteSignal => '新的 Signal 消息会开启新对话';
 
   @override
   String get welcomeNoteSignalAbout => '旧对话仍然可以阅读。';
-
-  @override
-  String get welcomeNotePlay => '有些功能此版本没有';
-
-  @override
-  String get welcomeNotePlayAbout => '它无法控制其他应用、察觉地点或运行 Linux 命令。';
 
   @override
   String get welcomeNoteAppleLinux => 'Linux has to be installed again';

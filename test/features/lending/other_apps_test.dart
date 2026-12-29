@@ -109,33 +109,19 @@ void main() {
     expect(ScreenWaking.isOn(app.thisPhone, app.preferences), isFalse);
   });
 
-  testWidgets('the edition of the store says where the other one is', (
-    tester,
-  ) async {
-    final app = TestApp(isFromStore: true)..fillWithSamples();
-    await app.pump(
-      tester,
-      at: const Place(
-        covers: [
-          SettingsCover([LendingSpot()]),
-        ],
-      ),
-      look: _tall,
-    );
-    await _tap(tester, 'Use other apps');
-    expect(find.textContaining('Google Play doesn’t allow'), findsOneWidget);
-    expect(find.text('Wake the screen'), findsNothing);
-    await _tap(tester, 'See the edition on GitHub');
-    expect(
-      app.outside.calls.single,
-      contains('github.com/flutterclaw/flutterclaw/releases'),
-    );
+  testWidgets('opens apps at any time, if the user allows it', (tester) async {
+    final app = TestApp()..fillWithSamples();
+    off(app);
+    await app.pump(tester, at: _page, look: _tall);
+    expect(find.textContaining('Display over other apps'), findsOneWidget);
+    await _tap(tester, 'Open apps at any time');
+    expect(app.phone.doors.openedSettings, [SettingsPage.aboveOthers]);
   });
 
   for (final look in AppLooks.all) {
-    for (final state in ['on', 'off', 'store']) {
+    for (final state in ['on', 'off']) {
       testWidgets('$state, ${look.name}', (tester) async {
-        final app = TestApp(isFromStore: state == 'store')..fillWithSamples();
+        final app = TestApp()..fillWithSamples();
         if (state == 'off') off(app, SwitchState.locked);
         if (state == 'on') {
           _allow(app, [

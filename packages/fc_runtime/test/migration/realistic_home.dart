@@ -285,7 +285,13 @@ void _writeWorkspaces(LegacyHome home) {
         'Call the dentist',
         once: DateTime.utc(2027, 1, 10, 9),
       ),
-      _job('job-4', 'Past', 'Too late', once: DateTime.utc(2026, 12, 30)),
+      _job(
+        'job-4',
+        'Past',
+        'Too late',
+        once: DateTime.utc(2026, 12, 30),
+        status: 'running',
+      ),
       _job('job-5', 'Friday 13', 'Beware', cron: '0 9 13 * 5'),
       _job('job-6', 'Nonsense', 'Never', cron: 'every day'),
       _job('job-7', 'Off', 'Sleeping', cron: '0 9 * * *', enabled: false),
@@ -307,6 +313,7 @@ JsonMap _job(
   int? seconds,
   DateTime? once,
   bool enabled = true,
+  String status = 'success',
 }) => {
   'id': id,
   'name': name,
@@ -319,7 +326,7 @@ JsonMap _job(
   'last_run_at': legacyIso(DateTime.utc(2026, 12, 20, 8)),
   'next_run_at': legacyIso(once ?? DateTime.utc(2026, 12, 21, 8)),
   'run_count': 12,
-  'last_status': 'success',
+  'last_status': status,
 };
 
 void _writeChats(LegacyHome home) {

@@ -12,6 +12,7 @@ import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
+import 'hub_account.dart';
 import 'parts/revisions.dart';
 import 'parts/skill_shelf.dart';
 
@@ -124,6 +125,14 @@ class _FindSkillsState extends ConsumerState<FindSkills> with Acting {
     return FcPage(
       title: words.agentsSkillsFind,
       grouped: true,
+      items: [
+        FcBarItem(
+          id: 'account',
+          label: words.agentsHub,
+          icon: FcIcon.profile,
+          onPressed: () => unawaited(showHubAccount(context)),
+        ),
+      ],
       search: FcPageSearch(
         controller: _search,
         hint: words.agentsSkillsFindHint,

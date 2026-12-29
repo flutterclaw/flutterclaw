@@ -51,6 +51,17 @@ ChannelRemedy remedyFor(ChannelFault fault, {bool isLinked = false}) =>
       ChannelFault.other => ChannelRemedy.retry,
     };
 
+extension WorthWaiting on Trouble {
+  /// Nothing says that what was typed is wrong: the messenger could not be asked.
+  /// See [Channels.save].
+  bool get isAboutReaching => switch (channelFault) {
+    ChannelFault.unreachable ||
+    ChannelFault.noAnswer ||
+    ChannelFault.rateLimited => true,
+    _ => false,
+  };
+}
+
 /// Where the messenger [channelId] has the setting that [fault] is about.
 Uri? faultPage(String channelId, ChannelFault fault, List<String> details) =>
     remedyFor(fault) != ChannelRemedy.openPage

@@ -78,7 +78,10 @@ class _ChannelGuideState extends ConsumerState<ChannelGuide> with Acting {
       for (final field in _fields) {
         if (field.isSwitch) {
           // Not over what was chosen while this was on its way.
-          _switches.putIfAbsent(field.key, () => isOn(settings[field.key]));
+          _switches.putIfAbsent(
+            field.key,
+            () => isOn(settings[field.key], atFirst: field.isOnAtFirst),
+          );
         } else if (!field.isSecret &&
             settings[field.key] != null &&
             _textOf(field.key).text.isEmpty) {
@@ -127,7 +130,9 @@ class _ChannelGuideState extends ConsumerState<ChannelGuide> with Acting {
         isFilled(_id, field, _textOf(field.key).text),
   );
 
-  Future<void> _connect() async {
+  /// With [canWait] what was typed is kept although the messenger cannot be
+  /// asked about it now.
+  Future<void> _connect({bool canWait = false}) async {
     if (!_isReady || isBusy() || _isDone) return;
     final settings = <String, Object?>{};
     final secrets = <String, String?>{};
@@ -159,7 +164,7 @@ class _ChannelGuideState extends ConsumerState<ChannelGuide> with Acting {
         await ref
             .read(thisPhoneProvider)
             .channels
-            .save(_id, settings: settings, secrets: secrets);
+            .save(_id, settings: settings, secrets: secrets, canWait: canWait);
       } on Trouble catch (trouble) {
         if (!mounted) return;
         FcHaptics.failed();
@@ -260,12 +265,28 @@ class _ChannelGuideState extends ConsumerState<ChannelGuide> with Acting {
         trouble: trouble == null
             ? null
             : words.channelTrouble(trouble, channel, secrets: _secrets),
-        child: FcButton(
-          label: cancel == null ? words.channelsConnect : words.appSave,
-          size: FcButtonSize.large,
-          expand: true,
-          busy: isBusy(),
-          onPressed: _isReady ? () => unawaited(_connect()) : null,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: FcSpace.x1,
+          children: [
+            FcButton(
+              label: cancel == null ? words.channelsConnect : words.appSave,
+              size: FcButtonSize.large,
+              expand: true,
+              busy: isBusy(),
+              onPressed: _isReady ? () => unawaited(_connect()) : null,
+            ),
+            if (trouble != null && trouble.isAboutReaching)
+              FcButton(
+                label: words.channelsSaveForLater,
+                kind: FcButtonKind.plain,
+                expand: true,
+                onPressed: _isReady && !isBusy()
+                    ? () => unawaited(_connect(canWait: true))
+                    : null,
+              ),
+          ],
         ),
       ),
       slivers: [

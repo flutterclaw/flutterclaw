@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:fc_core/fc_core.dart';
 import 'package:path/path.dart' as p;
 
-import '../api/session.dart';
 import '../services/shared/atomic_file.dart';
 import '../services/shared/text.dart';
 import 'agent_import.dart';
@@ -11,7 +10,6 @@ import 'legacy_files.dart';
 import 'migration_journal.dart';
 import 'migration_report.dart';
 import 'new_home.dart';
-import 'secret_transfer.dart';
 
 /// Looks for what version 1 had and version 2 does not take over, so that the
 /// user is told of what they had and nothing is missed without a word.
@@ -19,7 +17,6 @@ final class LeftoverImport {
   LeftoverImport({
     required this._files,
     required this._home,
-    required this._secrets,
     required this._journal,
   });
 
@@ -30,7 +27,6 @@ final class LeftoverImport {
 
   final LegacyFiles _files;
   final NewHome _home;
-  final SecretTransfer _secrets;
   final MigrationJournal _journal;
 
   /// [chatSources] says where the conversations that were brought over are
@@ -53,13 +49,6 @@ final class LeftoverImport {
     }
     if (_files.list('browser_profiles').isNotEmpty) {
       _journal.note(MigrationNoticeKind.browserSignInsLeftOut);
-    }
-    if (await _secrets.read('api_key_clawhub') != null) {
-      _journal.note(MigrationNoticeKind.clawHubSignInLeftOut);
-    }
-    // Only a call of the web address made such a conversation.
-    if (chatSources.contains(SessionSource.api)) {
-      _journal.note(MigrationNoticeKind.webhookLeftOut);
     }
     // Version 1 knew people by their number, version 2 does by an id.
     if (chatSources.contains('signal')) {

@@ -116,12 +116,6 @@
   "welcomeNotePluginsAbout": "Nahrazují je dovednosti a služby.",
   "welcomeNoteBrowser": "Přihlaste se na weby znovu",
   "welcomeNoteBrowserAbout": "Přihlášení z prohlížeče vašich agentů se nepřenesla.",
-  "welcomeNoteClawHub": "Jste odhlášeni z ClawHub",
-  "welcomeNoteClawHubAbout": "Vaši agenti tam mohou používat jen to, co je veřejné.",
-  "welcomeNoteWebhook": "Programy, které posílají úkoly, potřebují novou adresu",
-  "welcomeNoteWebhookAbout": "Končí na :8642/v1/tasks. Zapnete ji tím, že v části „Tento telefon“ povolíte připojení jiných agentů. Klíč zůstává stejný.",
   "welcomeNoteSignal": "Nové zprávy ze Signal začínají nové chaty",
-  "welcomeNoteSignalAbout": "Staré chaty si stále můžete přečíst.",
-  "welcomeNotePlay": "Některé věci v této verzi nejsou",
-  "welcomeNotePlayAbout": "Neumí ovládat jiné aplikace, všímat si míst ani spouštět příkazy Linuxu."
+  "welcomeNoteSignalAbout": "Staré chaty si stále můžete přečíst."
 }

@@ -265,6 +265,7 @@ final class StoreCodec {
     'author': prompt.authorName,
     'max_turns': prompt.maxTurns,
     'deliver': prompt.deliver?.toJson(),
+    'deliver_approved': prompt.isDeliveryApproved ? true : null,
     'display': prompt.displayText,
   });
 
@@ -290,6 +291,7 @@ final class StoreCodec {
       final target? => DeliveryTarget.fromJson(target),
       null => null,
     },
+    isDeliveryApproved: json.flag('deliver_approved'),
     displayText: json.str('display'),
   );
 
@@ -301,6 +303,7 @@ final class StoreCodec {
         : [for (final part in message.media) mediaToJson(part)],
     'silent': message.isSilent ? true : null,
     'change': message.change?.toJson(),
+    'approved': message.isApproved ? true : null,
   });
 
   OutgoingMessage outgoingFromJson(JsonMap json) => OutgoingMessage(
@@ -312,6 +315,7 @@ final class StoreCodec {
       final change? => MessageChange.fromJson(change),
       null => null,
     },
+    isApproved: json.flag('approved'),
   );
 
   SessionRecord sessionFromRow(Row row) {

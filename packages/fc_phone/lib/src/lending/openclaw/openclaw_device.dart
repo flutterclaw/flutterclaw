@@ -112,7 +112,9 @@ final class OpenClawDevice {
       _desk.pass(NodeArea.apps, invocation, LentAction.listApps, (_, _) async {
         final text = query.query?.toLowerCase() ?? '';
         final found = [
-          for (final app in await _phone.apps.list())
+          for (final app in await _phone.apps.list(
+            isAll: query.includeNonLaunchable,
+          ))
             if (!app.isProtected &&
                 (query.includeSystem || !app.isSystem) &&
                 (app.name.toLowerCase().contains(text) ||
@@ -120,11 +122,12 @@ final class OpenClawDevice {
               app,
         ];
         return InstalledApps(
-          // Only apps that can be opened are known, and the answer says so.
+          // Those that are switched off are not known, and the answer says so.
           query: AppsQuery(
             query: query.query,
             limit: query.limit,
             includeSystem: query.includeSystem,
+            includeNonLaunchable: query.includeNonLaunchable,
           ),
           totalMatched: found.length,
           apps: [
@@ -134,7 +137,7 @@ final class OpenClawDevice {
                 packageName: app.id,
                 isSystem: app.isSystem,
                 isEnabled: true,
-                isLaunchable: true,
+                isLaunchable: app.hasIcon,
               ),
           ],
         );

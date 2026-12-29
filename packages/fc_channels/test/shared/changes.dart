@@ -6,10 +6,16 @@ import 'package:fc_runtime/fc_runtime.dart';
 Future<SendOutcome> changeIn(
   ChannelAdapter adapter,
   DeliveryTarget to,
-  MessageChange change, [
+  MessageChange change, {
   String text = '',
-]) => (adapter as ChannelChanges).change(
-  OutgoingMessage(target: to, text: text, change: change),
+  bool isApproved = false,
+}) => (adapter as ChannelChanges).change(
+  OutgoingMessage(
+    target: to,
+    text: text,
+    change: change,
+    isApproved: isApproved,
+  ),
   cancel: CancelToken(),
 );
 

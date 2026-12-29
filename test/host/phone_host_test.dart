@@ -44,6 +44,7 @@ void main() {
                 speechFile: phone.speechFile,
                 sandbox: phone.sandbox,
                 screen: phone.screen,
+                intents: phone.intents,
               ),
         tools: tools,
         closeTools: () async => areToolsClosed = true,
@@ -345,7 +346,6 @@ void main() {
   );
 
   test('an iPhone has a Linux like an Android phone', () async {
-    phone.system.phone = phone.system.phone..flavor = 'ios';
     final host = await start(isAndroid: false);
     await pumpEventQueue();
     expect(host.linux.state.value, isA<LinuxReady>());
@@ -362,10 +362,7 @@ void main() {
     final host = await start(isAndroid: false);
     host.availability = Availability.whenOpen;
     expect(host.shell, isNull);
-    expect(
-      host.linux.state.value,
-      isA<LinuxUnsupported>().having((s) => s.isLeftOut, 'left out', isFalse),
-    );
+    expect(host.linux.state.value, isA<LinuxUnsupported>());
     expect(host.status.platform, 'ios');
     // Work has a lease of its own there.
     await host.leases.acquire(WorkKind.turn);

@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_phone/fc_phone.dart';
+import 'package:fc_phone/testing.dart' show FakeWebView;
 import 'package:test/test.dart';
 
 /// Whether Node and Playwright are installed. Without them the tests against a
@@ -224,6 +225,73 @@ final class ChromiumPage implements WebView {
   }
 
   @override
+  Future<bool> forward() async {
+    final went = await _send('forward') as bool?;
+    await _look();
+    return went!;
+  }
+
+  @override
+  String get userAgent => _worn.userAgent ?? FakeWebView.normalAgent;
+  PageDress _worn = const PageDress();
+
+  @override
+  Future<void> dress(PageDress dress) async {
+    _worn = dress;
+    _address = null;
+    await _send('dress', {
+      'agent': userAgent,
+      'width': dress.width,
+      'height': dress.height,
+      'blocked': [for (final loads in dress.blocked) loads.name],
+    });
+  }
+
+  @override
+  Future<Object?> runInPage(
+    String body, {
+    Duration timeout = const Duration(seconds: 30),
+  }) => _send('run', {'body': body, 'args': const {}, 'inPage': true});
+
+  @override
+  Future<void> startWith(List<String> scripts) =>
+      _send('startWith', {'scripts': scripts});
+
+  @override
+  Future<List<WebCookie>> cookies() async => [
+    for (final it in (await _send('cookies'))! as List<Object?>)
+      if (it case final JsonMap it)
+        WebCookie(
+          name: it.requireStr('name'),
+          value: it.str('value') ?? '',
+          domain: it.str('domain'),
+          path: it.str('path') ?? '/',
+          isSecure: it.flag('secure'),
+          isHttpOnly: it.flag('httpOnly'),
+        ),
+  ];
+
+  @override
+  Future<bool> setCookie(WebCookie cookie) async {
+    await _send('setCookie', {
+      'name': cookie.name,
+      'value': cookie.value,
+      'domain': cookie.domain ?? address!.host,
+      'path': cookie.path,
+      'expires': cookie.expires == null
+          ? -1
+          : cookie.expires!.millisecondsSinceEpoch ~/ 1000,
+      'secure': cookie.isSecure,
+      'httpOnly': cookie.isHttpOnly,
+    });
+    return true;
+  }
+
+  @override
+  Future<void> deleteCookie(WebCookie cookie) =>
+      _send('deleteCookie', {'name': cookie.name});
+
+  @override
   Future<Object?> run(
     String body, {
     Map<String, Object?> arguments = const {},
@@ -261,11 +329,22 @@ hit.click();''',
   Future<PhoneFile> picture({
     bool isWholePage = false,
     int maxSize = 1600,
+    PagePart? part,
   }) async {
     final directory = Directory.systemTemp.createTempSync('fc_page');
     addTearDown(() => directory.deleteSync(recursive: true));
     final path = '${directory.path}/page.png';
-    await _send('picture', {'whole': isWholePage, 'path': path});
+    await _send('picture', {
+      'whole': isWholePage,
+      'path': path,
+      if (part != null)
+        'clip': {
+          'x': part.left,
+          'y': part.top,
+          'width': part.width,
+          'height': part.height,
+        },
+    });
     return PhoneFile(path: path, mimeType: 'image/png');
   }
 

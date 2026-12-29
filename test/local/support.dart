@@ -144,7 +144,7 @@ final class TestPhone {
     if (config == null || file.existsSync()) return;
     // The settings do not take 0 for any free port.
     final sockets = [
-      for (var i = 0; i < 2; i++)
+      for (var i = 0; i < 3; i++)
         await ServerSocket.bind(InternetAddress.loopbackIPv4, 0),
     ];
     final ports = [for (final socket in sockets) socket.port];
@@ -158,7 +158,8 @@ final class TestPhone {
           'gateway': {
             'enabled': false,
             'port': ports.first,
-            'openclaw_port': ports.last,
+            'openclaw_port': ports[1],
+            'peer_api_port': ports.last,
           },
           ...config,
         }),
