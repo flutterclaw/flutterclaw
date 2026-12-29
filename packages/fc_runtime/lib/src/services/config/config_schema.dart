@@ -520,6 +520,49 @@ JsonMap configSchemaIn(Phrases say) => {
             'patternDescription':
                 'must be an http or https address without a password',
           },
+          'command': {
+            'type': 'string',
+            'title': say('Command'),
+            'description': say(
+              'Instead of an address: the program that is the server, such as '
+              'npx. It runs in the Linux of the phone. Only the app on the phone '
+              'adds or changes one.',
+            ),
+          },
+          'args': {
+            'type': 'array',
+            'title': say('Arguments of the command'),
+            'description': say(
+              r'What follows the command. ${NAME} stands for one of its '
+              'variables.',
+            ),
+            'items': {'type': 'string'},
+          },
+          'env': {
+            'type': 'object',
+            'title': say('Variables of the command'),
+            'description': say(
+              r'Environment variables. ${NAME} stands for the value in the '
+              'secure storage of the phone.',
+            ),
+            'additionalProperties': {'type': 'string'},
+          },
+          'workspace': {
+            'type': 'string',
+            'title': say('Agent whose files the command may use'),
+            'description': say(
+              'Id of an agent. Without this setting the command sees no files of '
+              'the agents.',
+            ),
+          },
+          'title': {
+            'type': 'string',
+            'title': say('Name for people'),
+            'description': say(
+              'What the app and the agents call it. Without this setting it is '
+              'the name of the entry.',
+            ),
+          },
           'enabled': {
             'type': 'boolean',
             'title': say('Enabled'),

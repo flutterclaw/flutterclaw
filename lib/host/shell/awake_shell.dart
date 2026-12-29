@@ -5,6 +5,7 @@ import 'package:fc_runtime/fc_runtime.dart'
     show
         ShellCommand,
         ShellExecutor,
+        ShellOwner,
         ShellResult,
         WorkKind,
         WorkLease,
@@ -51,4 +52,7 @@ final class AwakeShell implements ShellExecutor {
       unlink();
     }
   }
+
+  @override
+  Future<void> forget(ShellOwner owner) => _shell.forget(owner);
 }

@@ -3,20 +3,35 @@ import 'package:fc_design/fc_design.dart';
 import '../../app/parts/said.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
+import 'service_names.dart';
 
 extension ServiceWords on Words {
+  /// What people call [service].
+  String serviceName(McpServer service) => switch (service.title) {
+    final title? => revealed(title),
+    null => serviceTitle(service.name),
+  };
+
   /// One line about how a service is doing.
   String serviceState(McpServer service) => switch (service.state) {
     _ when !service.isEnabled => servicesOff,
     McpConnectionState.off => servicesOff,
-    McpConnectionState.connecting => servicesConnecting,
+    McpConnectionState.connecting => switch (service.step) {
+      McpStep.installing => servicesInstalling,
+      McpStep.starting => servicesStarting,
+      null => servicesConnecting,
+    },
     McpConnectionState.ready => servicesReady(service.toolCount),
     McpConnectionState.needsLogin => servicesNeedsKey,
-    McpConnectionState.failed => servicesFailed,
+    McpConnectionState.needsConsent => servicesNeedsConsent,
+    McpConnectionState.needsLinux => servicesNeedsLinux,
+    McpConnectionState.failed =>
+      service.program == null ? servicesFailed : servicesProgramFailed,
   };
 
-  /// Why something with a service did not work. [key] is what was sent to it.
-  String serviceTrouble(Trouble trouble, {String key = ''}) {
+  /// Why something with a service did not work. [secrets] are what was sent to
+  /// it.
+  String serviceTrouble(Trouble trouble, {List<String> secrets = const []}) {
     final text = switch (trouble.kind) {
       TroubleKind.unreachable ||
       TroubleKind.refused ||
@@ -34,7 +49,7 @@ extension ServiceWords on Words {
     final details = switch (trouble.kind) {
       TroubleKind.rejected ||
       TroubleKind.refusedByMachine ||
-      TroubleKind.unsupported => said(trouble.detail, secrets: [key]),
+      TroubleKind.unsupported => said(trouble.detail, secrets: secrets),
       _ => null,
     };
     return [text, if (details != null) servicesDetails(details)].join('\n');
@@ -44,22 +59,8 @@ extension ServiceWords on Words {
 FcTone serviceTone(McpServer service) => switch (service.state) {
   _ when !service.isEnabled => FcTone.neutral,
   McpConnectionState.off || McpConnectionState.connecting => FcTone.neutral,
+  McpConnectionState.needsConsent ||
+  McpConnectionState.needsLinux => FcTone.needsYou,
   McpConnectionState.ready => FcTone.success,
   McpConnectionState.needsLogin || McpConnectionState.failed => FcTone.danger,
 };
-
-/// [service] with other choices of the user.
-McpServer changed(
-  McpServer service, {
-  bool? isEnabled,
-  Set<String>? Function()? agentIds,
-}) => McpServer(
-  name: service.name,
-  url: service.url,
-  isEnabled: isEnabled ?? service.isEnabled,
-  agentIds: agentIds == null ? service.agentIds : agentIds(),
-  hasCredential: service.hasCredential,
-  state: service.state,
-  toolCount: service.toolCount,
-  error: service.error,
-);

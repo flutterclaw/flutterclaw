@@ -43,7 +43,9 @@ class ServiceProblem extends StatelessWidget {
                         ? service.hasCredential
                               ? words.servicesRefused
                               : words.servicesWantsKey
-                        : words.servicesUnreachable,
+                        : service.program == null
+                        ? words.servicesUnreachable
+                        : words.servicesProgramFailed,
                     style: context.type.headline,
                   ),
                 ),

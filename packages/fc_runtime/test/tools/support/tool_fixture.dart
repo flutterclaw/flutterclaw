@@ -77,7 +77,12 @@ SafeHttp testHttp() => SafeHttp(
 /// The tools on a temporary directory, with the real store and services around
 /// them and fakes for the engine.
 final class ToolFixture {
-  ToolFixture._(this.directory, {required this.host, required this.models}) {
+  ToolFixture._(
+    this.directory, {
+    required this.host,
+    required this.models,
+    required this.clock,
+  }) {
     kernel = Kernel(
       identity: RuntimeIdentity(
         installId: 'install',
@@ -123,7 +128,11 @@ final class ToolFixture {
       ..phase = RuntimePhase.ready;
   }
 
-  factory ToolFixture.create({FakeHost? host, FakeModels? models}) {
+  factory ToolFixture.create({
+    FakeHost? host,
+    FakeModels? models,
+    ManualClock? clock,
+  }) {
     final directory = Directory.systemTemp.createTempSync('fc_tools_');
     addTearDown(() => directory.deleteSync(recursive: true));
     Directory('${directory.path}/work').createSync();
@@ -133,6 +142,7 @@ final class ToolFixture {
       Directory(directory.resolveSymbolicLinksSync()),
       host: host ?? FakeHost(),
       models: models ?? FakeModels(),
+      clock: clock ?? ManualClock(DateTime.utc(2027, 1, 4, 9)),
     );
     addTearDown(() async {
       await fixture.tools.close();
@@ -146,7 +156,7 @@ final class ToolFixture {
   final Directory directory;
   final FakeHost host;
   final FakeModels models;
-  final ManualClock clock = ManualClock(DateTime.utc(2027, 1, 4, 9));
+  final ManualClock clock;
   final FakeLlm llm = FakeLlm();
   final FakeGate gate = FakeGate();
   final FakeSubagents subagents = FakeSubagents();

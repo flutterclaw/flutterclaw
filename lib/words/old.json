@@ -18,6 +18,8 @@
     "serverSetupStayWhy",
     "serverStartWhy",
     "serverTestWhy",
+    "servicesAddress",
+    "servicesAddressHelp",
     "settingsBrokenText",
     "settingsHelpNoticeApple",
     "settingsSetReliabilityAuto",
@@ -27,6 +29,8 @@
     "welcomeNoteReach",
     "welcomeNoteReachAbout",
     "welcomeNoteRoutinesAbout",
+    "welcomeNoteService",
+    "welcomeNoteServiceAbout",
     "welcomeServerAboutApple"
   ],
   "cs": [
@@ -48,6 +52,8 @@
     "serverSetupStayWhy",
     "serverStartWhy",
     "serverTestWhy",
+    "servicesAddress",
+    "servicesAddressHelp",
     "settingsBrokenText",
     "settingsHelpNoticeApple",
     "settingsSetReliabilityAuto",
@@ -57,6 +63,8 @@
     "welcomeNoteReach",
     "welcomeNoteReachAbout",
     "welcomeNoteRoutinesAbout",
+    "welcomeNoteService",
+    "welcomeNoteServiceAbout",
     "welcomeServerAboutApple"
   ],
   "de": [
@@ -78,6 +86,8 @@
     "serverSetupStayWhy",
     "serverStartWhy",
     "serverTestWhy",
+    "servicesAddress",
+    "servicesAddressHelp",
     "settingsBrokenText",
     "settingsHelpNoticeApple",
     "settingsSetReliabilityAuto",
@@ -87,6 +97,8 @@
     "welcomeNoteReach",
     "welcomeNoteReachAbout",
     "welcomeNoteRoutinesAbout",
+    "welcomeNoteService",
+    "welcomeNoteServiceAbout",
     "welcomeServerAboutApple"
   ],
   "es": [
@@ -108,6 +120,8 @@
     "serverSetupStayWhy",
     "serverStartWhy",
     "serverTestWhy",
+    "servicesAddress",
+    "servicesAddressHelp",
     "settingsBrokenText",
     "settingsHelpNoticeApple",
     "settingsSetReliabilityAuto",
@@ -117,6 +131,8 @@
     "welcomeNoteReach",
     "welcomeNoteReachAbout",
     "welcomeNoteRoutinesAbout",
+    "welcomeNoteService",
+    "welcomeNoteServiceAbout",
     "welcomeServerAboutApple"
   ],
   "fr": [
@@ -138,6 +154,8 @@
     "serverSetupStayWhy",
     "serverStartWhy",
     "serverTestWhy",
+    "servicesAddress",
+    "servicesAddressHelp",
     "settingsBrokenText",
     "settingsHelpNoticeApple",
     "settingsSetReliabilityAuto",
@@ -147,6 +165,8 @@
     "welcomeNoteReach",
     "welcomeNoteReachAbout",
     "welcomeNoteRoutinesAbout",
+    "welcomeNoteService",
+    "welcomeNoteServiceAbout",
     "welcomeServerAboutApple"
   ],
   "hi": [
@@ -168,6 +188,8 @@
     "serverSetupStayWhy",
     "serverStartWhy",
     "serverTestWhy",
+    "servicesAddress",
+    "servicesAddressHelp",
     "settingsBrokenText",
     "settingsHelpNoticeApple",
     "settingsSetReliabilityAuto",
@@ -177,6 +199,8 @@
     "welcomeNoteReach",
     "welcomeNoteReachAbout",
     "welcomeNoteRoutinesAbout",
+    "welcomeNoteService",
+    "welcomeNoteServiceAbout",
     "welcomeServerAboutApple"
   ],
   "id": [
@@ -198,6 +222,8 @@
     "serverSetupStayWhy",
     "serverStartWhy",
     "serverTestWhy",
+    "servicesAddress",
+    "servicesAddressHelp",
     "settingsBrokenText",
     "settingsHelpNoticeApple",
     "settingsSetReliabilityAuto",
@@ -207,6 +233,8 @@
     "welcomeNoteReach",
     "welcomeNoteReachAbout",
     "welcomeNoteRoutinesAbout",
+    "welcomeNoteService",
+    "welcomeNoteServiceAbout",
     "welcomeServerAboutApple"
   ],
   "it": [
@@ -228,6 +256,8 @@
     "serverSetupStayWhy",
     "serverStartWhy",
     "serverTestWhy",
+    "servicesAddress",
+    "servicesAddressHelp",
     "settingsBrokenText",
     "settingsHelpNoticeApple",
     "settingsSetReliabilityAuto",
@@ -237,6 +267,8 @@
     "welcomeNoteReach",
     "welcomeNoteReachAbout",
     "welcomeNoteRoutinesAbout",
+    "welcomeNoteService",
+    "welcomeNoteServiceAbout",
     "welcomeServerAboutApple"
   ],
   "ja": [
@@ -258,6 +290,8 @@
     "serverSetupStayWhy",
     "serverStartWhy",
     "serverTestWhy",
+    "servicesAddress",
+    "servicesAddressHelp",
     "settingsBrokenText",
     "settingsHelpNoticeApple",
     "settingsSetReliabilityAuto",
@@ -267,6 +301,8 @@
     "welcomeNoteReach",
     "welcomeNoteReachAbout",
     "welcomeNoteRoutinesAbout",
+    "welcomeNoteService",
+    "welcomeNoteServiceAbout",
     "welcomeServerAboutApple"
   ],
   "ko": [
@@ -288,6 +324,8 @@
     "serverSetupStayWhy",
     "serverStartWhy",
     "serverTestWhy",
+    "servicesAddress",
+    "servicesAddressHelp",
     "settingsBrokenText",
     "settingsHelpNoticeApple",
     "settingsSetReliabilityAuto",
@@ -297,6 +335,8 @@
     "welcomeNoteReach",
     "welcomeNoteReachAbout",
     "welcomeNoteRoutinesAbout",
+    "welcomeNoteService",
+    "welcomeNoteServiceAbout",
     "welcomeServerAboutApple"
   ],
   "nl": [
@@ -318,6 +358,8 @@
     "serverSetupStayWhy",
     "serverStartWhy",
     "serverTestWhy",
+    "servicesAddress",
+    "servicesAddressHelp",
     "settingsBrokenText",
     "settingsHelpNoticeApple",
     "settingsSetReliabilityAuto",
@@ -327,6 +369,8 @@
     "welcomeNoteReach",
     "welcomeNoteReachAbout",
     "welcomeNoteRoutinesAbout",
+    "welcomeNoteService",
+    "welcomeNoteServiceAbout",
     "welcomeServerAboutApple"
   ],
   "pl": [
@@ -348,6 +392,8 @@
     "serverSetupStayWhy",
     "serverStartWhy",
     "serverTestWhy",
+    "servicesAddress",
+    "servicesAddressHelp",
     "settingsBrokenText",
     "settingsHelpNoticeApple",
     "settingsSetReliabilityAuto",
@@ -357,6 +403,8 @@
     "welcomeNoteReach",
     "welcomeNoteReachAbout",
     "welcomeNoteRoutinesAbout",
+    "welcomeNoteService",
+    "welcomeNoteServiceAbout",
     "welcomeServerAboutApple"
   ],
   "pt": [
@@ -378,6 +426,8 @@
     "serverSetupStayWhy",
     "serverStartWhy",
     "serverTestWhy",
+    "servicesAddress",
+    "servicesAddressHelp",
     "settingsBrokenText",
     "settingsHelpNoticeApple",
     "settingsSetReliabilityAuto",
@@ -387,6 +437,8 @@
     "welcomeNoteReach",
     "welcomeNoteReachAbout",
     "welcomeNoteRoutinesAbout",
+    "welcomeNoteService",
+    "welcomeNoteServiceAbout",
     "welcomeServerAboutApple"
   ],
   "ru": [
@@ -408,6 +460,8 @@
     "serverSetupStayWhy",
     "serverStartWhy",
     "serverTestWhy",
+    "servicesAddress",
+    "servicesAddressHelp",
     "settingsBrokenText",
     "settingsHelpNoticeApple",
     "settingsSetReliabilityAuto",
@@ -417,6 +471,8 @@
     "welcomeNoteReach",
     "welcomeNoteReachAbout",
     "welcomeNoteRoutinesAbout",
+    "welcomeNoteService",
+    "welcomeNoteServiceAbout",
     "welcomeServerAboutApple"
   ],
   "th": [
@@ -438,6 +494,8 @@
     "serverSetupStayWhy",
     "serverStartWhy",
     "serverTestWhy",
+    "servicesAddress",
+    "servicesAddressHelp",
     "settingsBrokenText",
     "settingsHelpNoticeApple",
     "settingsSetReliabilityAuto",
@@ -447,6 +505,8 @@
     "welcomeNoteReach",
     "welcomeNoteReachAbout",
     "welcomeNoteRoutinesAbout",
+    "welcomeNoteService",
+    "welcomeNoteServiceAbout",
     "welcomeServerAboutApple"
   ],
   "tr": [
@@ -468,6 +528,8 @@
     "serverSetupStayWhy",
     "serverStartWhy",
     "serverTestWhy",
+    "servicesAddress",
+    "servicesAddressHelp",
     "settingsBrokenText",
     "settingsHelpNoticeApple",
     "settingsSetReliabilityAuto",
@@ -477,6 +539,8 @@
     "welcomeNoteReach",
     "welcomeNoteReachAbout",
     "welcomeNoteRoutinesAbout",
+    "welcomeNoteService",
+    "welcomeNoteServiceAbout",
     "welcomeServerAboutApple"
   ],
   "uk": [
@@ -498,6 +562,8 @@
     "serverSetupStayWhy",
     "serverStartWhy",
     "serverTestWhy",
+    "servicesAddress",
+    "servicesAddressHelp",
     "settingsBrokenText",
     "settingsHelpNoticeApple",
     "settingsSetReliabilityAuto",
@@ -507,6 +573,8 @@
     "welcomeNoteReach",
     "welcomeNoteReachAbout",
     "welcomeNoteRoutinesAbout",
+    "welcomeNoteService",
+    "welcomeNoteServiceAbout",
     "welcomeServerAboutApple"
   ],
   "vi": [
@@ -528,6 +596,8 @@
     "serverSetupStayWhy",
     "serverStartWhy",
     "serverTestWhy",
+    "servicesAddress",
+    "servicesAddressHelp",
     "settingsBrokenText",
     "settingsHelpNoticeApple",
     "settingsSetReliabilityAuto",
@@ -537,6 +607,8 @@
     "welcomeNoteReach",
     "welcomeNoteReachAbout",
     "welcomeNoteRoutinesAbout",
+    "welcomeNoteService",
+    "welcomeNoteServiceAbout",
     "welcomeServerAboutApple"
   ],
   "zh": [
@@ -558,6 +630,8 @@
     "serverSetupStayWhy",
     "serverStartWhy",
     "serverTestWhy",
+    "servicesAddress",
+    "servicesAddressHelp",
     "settingsBrokenText",
     "settingsHelpNoticeApple",
     "settingsSetReliabilityAuto",
@@ -567,6 +641,8 @@
     "welcomeNoteReach",
     "welcomeNoteReachAbout",
     "welcomeNoteRoutinesAbout",
+    "welcomeNoteService",
+    "welcomeNoteServiceAbout",
     "welcomeServerAboutApple"
   ]
 }

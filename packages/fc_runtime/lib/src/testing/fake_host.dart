@@ -245,8 +245,14 @@ final class FakeShell implements ShellExecutor {
   handler;
   final List<ShellCommand> commands = [];
 
+  /// Owners whose files were deleted, in order.
+  final List<ShellOwner> forgotten = [];
+
   @override
   bool isReady = true;
+
+  @override
+  Future<void> forget(ShellOwner owner) async => forgotten.add(owner);
 
   @override
   Future<ShellResult> run(

@@ -417,6 +417,22 @@ event stream (the HTTP with SSE transport of 2024-11-05). That stream is opened 
 request and closed after it, so nothing stays open either way. The address the stream names
 for messages must be on the same server, or the token would leave it.
 
+A server that is started by a command (`npx`, `uvx`, `python`) runs in the Linux of the phone
+(`McpProcess`, `McpSandbox`), and in the headless program where that allows commands. JSON-RPC goes
+in lines over its input and output. Its error output goes to a file of 32 kB in its home, which the
+page of the service shows. What the command needs is installed with `apk` the first time. A server
+starts with the first use of one of its tools, and once after it was added, to learn them. It ends
+after five idle minutes, or at once when the phone is about to sleep, and at most three run at a
+time. It has five minutes to start, because launchers download the program first. After a crash it
+is started again with pauses of 1, 2, 4 and 8 seconds, and after five in a row it is left alone for
+an hour, or until the owner connects it again. A call that was cut off is reported as unknown and is not repeated. A
+line may have 20 MB.
+
+A service keeps its name in the configuration, which is part of the names of its tools and of
+permissions. What the owner changes on its page is `title`. A change of the address to another host, or of the command
+to another program (`McpProgramKind.source`: the package without its version, or the whole command),
+makes it another service: see [security.md](security.md).
+
 **Helpers.** A task of `delegate_task` may name a model, or another agent of the
 phone. That helper is a session of the other agent, with its personality, memory
 and workspace, and the result comes back to the conversation that asked. What it
@@ -737,7 +753,7 @@ advice to give what must be on time to an agent on a machine that is always on.
 | `skills.hub_url` | `https://clawhub.ai` | Where skills come from. The token of an account at ClawHub is in the keychain (`skills_hub_token`) and goes to `https://clawhub.ai` only. Nothing needs it: it raises the limits of the hub |
 | `cron.enabled` | true | |
 | `cron.event_runs_per_day` | 50 | How often what happened may start one job within 24 hours |
-| `mcp_servers.<name>` | | `url`, `enabled`, `agents`; without `agents` all of them may use it |
+| `mcp_servers.<name>` | | `url`, or `command`, `args` and `env` as Hermes and OpenClaw write them; `workspace` (an agent whose files the command may use), `title`, `enabled`, `agents`; without `agents` all of them may use it. Only the app on the phone writes `command`, `args`, `env` and `workspace` |
 | `channels.<id>` | | See below |
 | `gateway.allowed_hosts`, `gateway.allowed_origins` | `[]` | More names of the phone, and web pages that may connect |
 | `gateway.*` | | See [security.md](security.md) |

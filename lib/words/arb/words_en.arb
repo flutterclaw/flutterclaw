@@ -11396,8 +11396,8 @@
   },
   "servicesRemoveText": "Your agents lose its tools.",
   "servicesRemoveKeyText": "Its key is deleted from this phone, and your agents lose its tools.",
-  "servicesAddress": "Address",
-  "servicesAddressHelp": "The address of its MCP server. You find it in the help of the service.",
+  "servicesAddress": "Address or command",
+  "servicesAddressHelp": "The address of its MCP server, the command that starts it, or the JSON from its page. You find them in the help of the service.",
   "servicesPlain": "Not encrypted. Fine in a network you trust.",
   "servicesNotPrivate": "Outside your own network, use https. Without it, others could read what you send.",
   "servicesPassword": "Leave the password out of the address. Put a key into its own field.",
@@ -11459,6 +11459,179 @@
   "servicesKeyRemove": "Remove the sign-in key",
   "servicesKeyRemoveTitle": "Remove the key?",
   "servicesKeyRemoveText": "It is deleted from this phone. Without it, the service may refuse your agents.",
+  "servicesUnreadable": "This can’t be read. Copy the whole part again, with all its braces.",
+  "@servicesUnreadable": {
+    "description": "Below the field for an address, a command or JSON, when the JSON is damaged"
+  },
+  "servicesNoServer": "There is no service in this text.",
+  "servicesOneCommand": "Only one command can be started, without signs such as | and &&.",
+  "servicesContainer": "This needs Docker, which a phone can’t run. Look in the help of the service for a command with npx or uvx.",
+  "@servicesContainer": {
+    "description": "npx and uvx are commands and are not translated"
+  },
+  "servicesHeaders": "Headers",
+  "@servicesHeaders": {
+    "description": "Header above the values of HTTP headers a service asks for. The technical word is right here"
+  },
+  "servicesHeadersText": "What the service asks for besides a key. It stays in this phone’s secure storage, and only this service gets it.",
+  "servicesHeaderAdd": "Add a header",
+  "@servicesHeaderAdd": {
+    "description": "Button. An HTTP header, the technical word"
+  },
+  "servicesVariableAdd": "Add a key or setting",
+  "@servicesVariableAdd": {
+    "description": "Button: one more value that a program gets"
+  },
+  "servicesValueName": "Its name, exactly as the help of the service writes it.",
+  "@servicesValueName": {
+    "description": "Above a field for the name of a header or of a setting, such as API_KEY"
+  },
+  "servicesValueBadName": "This name can’t be used. Check how the help of the service writes it.",
+  "servicesValueRemove": "Remove {name}",
+  "@servicesValueRemove": {
+    "description": "Button: a verb. name is technical, such as API_KEY",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesEdit": "Change service",
+  "@servicesEdit": {
+    "description": "Button: a verb. Also the title of the page it opens"
+  },
+  "servicesOther": "This is another service. The keys of the old one are deleted, and your agents ask again before they use the new tools.",
+  "@servicesOther": {
+    "description": "Below the address or command of a service, when the user has changed it to another host or program"
+  },
+  "servicesOnlyOne": "There are several services in this text. Paste only one here.",
+  "servicesInclude": "Connect this service",
+  "@servicesInclude": {
+    "description": "A switch, when several services were pasted at once"
+  },
+  "servicesAllConnect": "Connect {count}",
+  "@servicesAllConnect": {
+    "description": "A button that connects several services at once",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "servicesRun": "What will run",
+  "@servicesRun": {
+    "description": "Header above the description of a program"
+  },
+  "servicesRunHere": "A program on this phone",
+  "@servicesRunHere": {
+    "description": "The next line is the command that starts it"
+  },
+  "servicesRunFrom": "It is downloaded from {registry}",
+  "@servicesRunFrom": {
+    "description": "registry is npm or PyPI, places where programmers publish programs. The next line is the name of the program and servicesRunFromText",
+    "placeholders": {
+      "registry": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesRunFromText": "{package}. Anybody can publish there, so go on only if you trust it.",
+  "@servicesRunFromText": {
+    "placeholders": {
+      "package": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesRunNeeds": "It needs {programs}",
+  "@servicesRunNeeds": {
+    "description": "programs is a list of names such as nodejs, npm",
+    "placeholders": {
+      "programs": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesRunNeedsText": "Installed in Linux if missing.",
+  "@servicesRunNeedsText": {
+    "description": "Below servicesRunNeeds. “Installed” is about the programs"
+  },
+  "servicesRunCan": "It can use the internet",
+  "@servicesRunCan": {
+    "description": "Title of a row about what the program may do. The next line is servicesRunCannot"
+  },
+  "servicesRunCannot": "It can’t see your apps, the files of your agents or other services.",
+  "servicesRunFiles": "It can use the internet and the files of {agent}",
+  "@servicesRunFiles": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesAllow": "Allow and start",
+  "@servicesAllow": {
+    "description": "A button: lets a program run on this phone"
+  },
+  "servicesVariables": "Keys and settings",
+  "@servicesVariables": {
+    "description": "Header above the values a program asks for, such as an API key"
+  },
+  "servicesVariablesText": "What the program asks for. It stays in this phone’s secure storage, and only this program gets it.",
+  "servicesVariableMissing": "No value yet",
+  "@servicesVariableMissing": {
+    "description": "State of a value the program asks for"
+  },
+  "servicesNeedsConsent": "Waits for you",
+  "@servicesNeedsConsent": {
+    "description": "State of a service: the user has to allow its program"
+  },
+  "servicesNeedsLinux": "Needs Linux",
+  "@servicesNeedsLinux": {
+    "description": "State of a service"
+  },
+  "servicesInstalling": "Installing what it needs…",
+  "@servicesInstalling": {
+    "description": "State of a service"
+  },
+  "servicesStarting": "Starting. The first time can take some minutes.",
+  "@servicesStarting": {
+    "description": "State of a service"
+  },
+  "servicesConsent": "May this program run?",
+  "servicesConsentText": "It was brought over from elsewhere, or its command has changed. Nothing runs until you allow it.",
+  "servicesLinux": "It needs Linux",
+  "servicesLinuxText": "The program runs in a small Linux system inside this app. Install it once for all services and agents.",
+  "servicesLinuxBroken": "Linux can’t start. Installing it again repairs it.",
+  "servicesLinuxCannot": "This phone can’t run Linux, so it can’t run this service. Services with a web address work.",
+  "servicesProgramFailed": "The program doesn’t work",
+  "servicesFiles": "Files it can use",
+  "@servicesFiles": {
+    "description": "Header above a choice: none, or those of one agent"
+  },
+  "servicesFilesNone": "Only its own",
+  "servicesFilesOf": "Those of {agent} too",
+  "@servicesFilesOf": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesFilesText": "It can read, change and delete the files of this agent. It finds them in {folder}.",
+  "@servicesFilesText": {
+    "description": "folder is a path, such as /workspace",
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesOutput": "What the program wrote",
+  "@servicesOutput": {
+    "description": "A row that opens the log of a program"
+  },
+  "servicesOutputEmpty": "It has not written anything yet.",
   "servicesSearch": "Web search",
   "servicesSearchWho": "Who searches",
   "@servicesSearchWho": {
@@ -13299,7 +13472,7 @@
     }
   },
   "welcomeNoteChannelAbout": "Tap here for the steps. The old chats are there to read.",
-  "welcomeNoteService": "The service {service} can’t be used any more",
+  "welcomeNoteService": "The service {service} waits for you",
   "@welcomeNoteService": {
     "placeholders": {
       "service": {
@@ -13307,7 +13480,7 @@
       }
     }
   },
-  "welcomeNoteServiceAbout": "It is a program, and this app can’t run it. Services with a web address work.",
+  "welcomeNoteServiceAbout": "It is a program. Open it, see what will run, and allow it.",
   "@welcomeNoteServiceAbout": {
     "description": "Below welcomeNoteService. “It” is the service"
   },

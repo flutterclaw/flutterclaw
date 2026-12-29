@@ -7,7 +7,7 @@ import '../../app/parts/attempt.dart';
 import '../../app/services/app_services.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
-import 'service_names.dart';
+import 'service_form.dart';
 import 'service_words.dart';
 
 /// What can be done with a service from its row. Removing is the last one.
@@ -28,16 +28,16 @@ List<FcAction> serviceActions(
           context,
           // As it is now: the menu may have been open for a while.
           () => services.save(
-            changed(
-              serviceNow(services, service),
-              isEnabled: !service.isEnabled,
-            ),
+            serviceNow(
+              services,
+              service,
+            ).copyWith(isEnabled: !service.isEnabled),
           ),
           say: say,
         ),
       ),
     ),
-    if (service.isEnabled)
+    if (service.isEnabled && !waitsForUser(service))
       FcAction(
         label: words.servicesReconnect,
         icon: FcIcon.retry,
@@ -45,6 +45,12 @@ List<FcAction> serviceActions(
           attempt(context, () => services.reconnect(service.name), say: say),
         ),
       ),
+    FcAction(
+      label: words.servicesEdit,
+      icon: FcIcon.edit,
+      onSelected: () =>
+          unawaited(editService(context, serviceNow(services, service))),
+    ),
     FcAction(
       label: words.appRemove,
       icon: FcIcon.delete,
@@ -54,6 +60,12 @@ List<FcAction> serviceActions(
     ),
   ];
 }
+
+/// Whether it is a program that cannot start before the user has done something.
+bool waitsForUser(McpServer service) => const {
+  McpConnectionState.needsConsent,
+  McpConnectionState.needsLinux,
+}.contains(service.state);
 
 /// [service] as it is stored now.
 McpServer serviceNow(Services services, McpServer service) =>
@@ -67,11 +79,11 @@ Future<bool> removeService(
   McpServer service,
 ) async {
   final words = context.words;
-  final title = serviceTitle(service.name);
+  final title = words.serviceName(service);
   final sure = await showFcConfirm(
     context,
     title: words.servicesRemoveTitle(title),
-    message: service.hasCredential
+    message: service.hasCredential || service.headers.isNotEmpty
         ? words.servicesRemoveKeyText
         : words.servicesRemoveText,
     confirm: words.appRemove,

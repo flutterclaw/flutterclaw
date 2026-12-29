@@ -104,6 +104,11 @@ reachable once it has an agent and an account, a messenger, or is open to your n
 | `cron.enabled` | `true` | When this is off no routine starts by itself. You can still start one by hand. |
 | `cron.event_runs_per_day` | `50` | How often one routine that waits for something to happen may run in 24 hours. What happens after that waits. 1 to 1000. |
 | `mcp_servers.<id>.url` |  | Where the server is, starting with https://. |
+| `mcp_servers.<id>.command` |  | Instead of an address: the program that is the server, such as npx. It runs in the Linux of the phone. Only the app on the phone adds or changes one. |
+| `mcp_servers.<id>.args` |  | What follows the command. ${NAME} stands for one of its variables. |
+| `mcp_servers.<id>.env.<name>` |  | Environment variables. ${NAME} stands for the value in the secure storage of the phone. |
+| `mcp_servers.<id>.workspace` |  | Id of an agent. Without this setting the command sees no files of the agents. |
+| `mcp_servers.<id>.title` |  | What the app and the agents call it. Without this setting it is the name of the entry. |
 | `mcp_servers.<id>.enabled` |  | On unless you turn it off, which keeps the settings and the token. |
 | `mcp_servers.<id>.agents` |  | Ids of agents. Without this setting all of them may use it, with an empty list none. |
 | `channels.<id>.enabled` |  | Off until you turn it on. Turning it off keeps the settings and the token. |

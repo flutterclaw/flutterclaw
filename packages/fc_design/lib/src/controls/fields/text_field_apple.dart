@@ -395,8 +395,10 @@ class AppleFieldRow extends StatelessWidget {
     final paste = row.pasteButton
         ? widthOfText(context, context.strings.paste, type.callout) + FcSpace.x6
         : 0;
+    final trailing = row.trailing == null ? 0 : FcSpace.x12;
     final label = widthOfText(context, row.label, type.body);
     return math.max(_nameWidth * scale, label) +
+            trailing +
             widthOfText(context, hint, type.body) +
             paste +
             2 * FcSpace.x4 +

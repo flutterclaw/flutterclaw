@@ -227,7 +227,14 @@ descriptions are the ones the agent reads.
 Open **Server**, **Services**, **Connect a service**, and enter the address of an MCP server, with a
 key if it wants one. The address must be `https`, or a server in your own network. Its tools appear to your agents
 as `mcp_<server>_<tool>`. You can also ask an agent to connect one: a card shows you the address and what the server
-offers before anything is connected. Whatever such a tool returns is treated as text from strangers.
+offers before anything is connected.
+
+Many servers are started by a command instead. Paste it into the same field, for example
+`npx -y @modelcontextprotocol/server-memory`, or the JSON that the page of the server shows (`{"mcpServers": {…}}`). The app says what
+will run and where it comes from, and asks for the keys. The program runs in the Linux of the phone, which the same page
+installs, and sees none of your files unless you allow that. Containers (`docker`) cannot run on a phone.
+
+Whatever such a tool returns is treated as text from strangers.
 
 ## Devices that help
 

@@ -151,13 +151,9 @@ Future<bool> _chooseServers(
     final isWanted = wanted.contains(server.name);
     if (users.contains(agent.id) == isWanted) continue;
     await runtime.mcp.save(
-      McpServer(
-        name: server.name,
-        url: server.url,
-        isEnabled: server.isEnabled,
-        agentIds: isWanted
-            ? {...users, agent.id}
-            : users.difference({agent.id}),
+      server.copyWith(
+        agentIds: () =>
+            isWanted ? {...users, agent.id} : users.difference({agent.id}),
       ),
     );
   }

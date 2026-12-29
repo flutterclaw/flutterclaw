@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
 import '../encode/names.dart';
+import '../rest/views/mcp_view.dart';
 import '../rest/views/profile_view.dart';
 import '../rest/views/toolset_view.dart';
 import '../wire/method_table.dart';
@@ -153,7 +154,7 @@ Future<JsonMap> _describe(HermesCall call, AgentProfile agent) async {
           'name': server.name,
           'enabled':
               server.isEnabled && (server.agentIds?.contains(agent.id) ?? true),
-          'transport': 'http',
+          'transport': mcpTransport(server),
         },
     ],
   };

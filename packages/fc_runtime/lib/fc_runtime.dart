@@ -14,6 +14,7 @@ export 'src/api/energy.dart';
 export 'src/api/event.dart';
 export 'src/api/host.dart';
 export 'src/api/interaction.dart';
+export 'src/api/mcp_server.dart';
 export 'src/api/message_change.dart';
 export 'src/api/model_trouble.dart';
 export 'src/api/principal.dart';
@@ -28,6 +29,10 @@ export 'src/api/voice_call.dart';
 export 'src/engine/compaction_plan.dart' show summaryPoint;
 export 'src/kernel/zones.dart' show findZone, wallClock;
 export 'src/local_runtime.dart' show LocalRuntime;
+export 'src/mcp/mcp_paste.dart';
+export 'src/mcp/mcp_program_kind.dart';
+export 'src/mcp/mcp_server_check.dart' show isHeader;
+export 'src/mcp/mcp_settings.dart' show isVariableName;
 export 'src/migration/migration_api.dart';
 export 'src/services/config/config_schema.dart'
     show configSchema, configSchemaIn;

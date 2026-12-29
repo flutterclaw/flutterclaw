@@ -83,7 +83,7 @@ McpServer _named(HermesCall call) {
 /// The REST row, whose `env` is a list of names here.
 JsonMap _summary(McpServer server) => {
   ...mcpServerRow(server),
-  'env': <String>[],
+  'env': [...?server.program?.variables],
   'oauth_tokens_present': null,
 };
 
@@ -92,7 +92,7 @@ JsonMap _status(HermesCall call) => {
     for (final server in _servers(call))
       {
         'name': server.name,
-        'transport': 'http',
+        'transport': mcpTransport(server),
         'tools': server.toolCount,
         'connected':
             server.isEnabled && server.state == McpConnectionState.ready,
@@ -137,7 +137,7 @@ Future<JsonMap> _add(HermesCall call) async {
     'bearer_token': ?call.optText('bearer_token'),
   }, call.runtime.say);
   final saved = await call.runtime.mcp.save(
-    McpServer(name: name, url: input.url, isEnabled: input.enabled ?? true),
+    input.server,
     credential: input.token,
   );
   return {'ok': true, 'name': saved.name, 'server': _summary(saved)};
@@ -170,7 +170,11 @@ Future<JsonMap> _reload(HermesCall call) async {
   for (final server in [...call.runtime.mcp.servers]) {
     if (!server.isEnabled) continue;
     final now = await call.runtime.mcp.reconnect(server.name);
-    if (now.state != McpConnectionState.ready) unavailable.add(now.name);
+    final isComing = const {
+      McpConnectionState.ready,
+      McpConnectionState.connecting,
+    }.contains(now.state);
+    if (!isComing) unavailable.add(now.name);
   }
   return {'status': 'reloaded', 'unavailable': unavailable};
 }

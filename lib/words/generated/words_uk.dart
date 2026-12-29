@@ -11384,6 +11384,175 @@ class WordsUk extends Words {
       'Його буде видалено з цього телефона. Без нього сервіс може відмовити вашим агентам.';
 
   @override
+  String get servicesUnreadable =>
+      'This can’t be read. Copy the whole part again, with all its braces.';
+
+  @override
+  String get servicesNoServer => 'There is no service in this text.';
+
+  @override
+  String get servicesOneCommand =>
+      'Only one command can be started, without signs such as | and &&.';
+
+  @override
+  String get servicesContainer =>
+      'This needs Docker, which a phone can’t run. Look in the help of the service for a command with npx or uvx.';
+
+  @override
+  String get servicesHeaders => 'Headers';
+
+  @override
+  String get servicesHeadersText =>
+      'What the service asks for besides a key. It stays in this phone’s secure storage, and only this service gets it.';
+
+  @override
+  String get servicesHeaderAdd => 'Add a header';
+
+  @override
+  String get servicesVariableAdd => 'Add a key or setting';
+
+  @override
+  String get servicesValueName =>
+      'Its name, exactly as the help of the service writes it.';
+
+  @override
+  String get servicesValueBadName =>
+      'This name can’t be used. Check how the help of the service writes it.';
+
+  @override
+  String servicesValueRemove(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get servicesEdit => 'Change service';
+
+  @override
+  String get servicesOther =>
+      'This is another service. The keys of the old one are deleted, and your agents ask again before they use the new tools.';
+
+  @override
+  String get servicesOnlyOne =>
+      'There are several services in this text. Paste only one here.';
+
+  @override
+  String get servicesInclude => 'Connect this service';
+
+  @override
+  String servicesAllConnect(int count) {
+    return 'Connect $count';
+  }
+
+  @override
+  String get servicesRun => 'What will run';
+
+  @override
+  String get servicesRunHere => 'A program on this phone';
+
+  @override
+  String servicesRunFrom(String registry) {
+    return 'It is downloaded from $registry';
+  }
+
+  @override
+  String servicesRunFromText(String package) {
+    return '$package. Anybody can publish there, so go on only if you trust it.';
+  }
+
+  @override
+  String servicesRunNeeds(String programs) {
+    return 'It needs $programs';
+  }
+
+  @override
+  String get servicesRunNeedsText => 'Installed in Linux if missing.';
+
+  @override
+  String get servicesRunCan => 'It can use the internet';
+
+  @override
+  String get servicesRunCannot =>
+      'It can’t see your apps, the files of your agents or other services.';
+
+  @override
+  String servicesRunFiles(String agent) {
+    return 'It can use the internet and the files of $agent';
+  }
+
+  @override
+  String get servicesAllow => 'Allow and start';
+
+  @override
+  String get servicesVariables => 'Keys and settings';
+
+  @override
+  String get servicesVariablesText =>
+      'What the program asks for. It stays in this phone’s secure storage, and only this program gets it.';
+
+  @override
+  String get servicesVariableMissing => 'No value yet';
+
+  @override
+  String get servicesNeedsConsent => 'Waits for you';
+
+  @override
+  String get servicesNeedsLinux => 'Needs Linux';
+
+  @override
+  String get servicesInstalling => 'Installing what it needs…';
+
+  @override
+  String get servicesStarting =>
+      'Starting. The first time can take some minutes.';
+
+  @override
+  String get servicesConsent => 'May this program run?';
+
+  @override
+  String get servicesConsentText =>
+      'It was brought over from elsewhere, or its command has changed. Nothing runs until you allow it.';
+
+  @override
+  String get servicesLinux => 'It needs Linux';
+
+  @override
+  String get servicesLinuxText =>
+      'The program runs in a small Linux system inside this app. Install it once for all services and agents.';
+
+  @override
+  String get servicesLinuxBroken =>
+      'Linux can’t start. Installing it again repairs it.';
+
+  @override
+  String get servicesLinuxCannot =>
+      'This phone can’t run Linux, so it can’t run this service. Services with a web address work.';
+
+  @override
+  String get servicesProgramFailed => 'The program doesn’t work';
+
+  @override
+  String get servicesFiles => 'Files it can use';
+
+  @override
+  String get servicesFilesNone => 'Only its own';
+
+  @override
+  String servicesFilesOf(String agent) {
+    return 'Those of $agent too';
+  }
+
+  @override
+  String servicesFilesText(String folder) {
+    return 'It can read, change and delete the files of this agent. It finds them in $folder.';
+  }
+
+  @override
+  String get servicesOutput => 'What the program wrote';
+
+  @override
+  String get servicesOutputEmpty => 'It has not written anything yet.';
+
+  @override
   String get servicesSearch => 'Пошук в інтернеті';
 
   @override

@@ -6,6 +6,7 @@ import '../../api/catalog.dart';
 import '../../api/channel.dart';
 import '../../api/cron.dart';
 import '../../api/host.dart';
+import '../../api/mcp_server.dart';
 import '../../api/model_trouble.dart';
 import '../../api/session.dart';
 import '../../tools/agent/agent_reference.dart';
@@ -129,6 +130,14 @@ Future<CommandOutcome> _doctor(CommandCall call) async {
           ),
           McpConnectionState.needsLogin => say(
             'The server {name} needs you to sign in.',
+            {'name': server.name},
+          ),
+          McpConnectionState.needsConsent => say(
+            'The server {name} waits until you allow its program in the app.',
+            {'name': server.name},
+          ),
+          McpConnectionState.needsLinux => say(
+            'The server {name} needs Linux, which is not installed.',
             {'name': server.name},
           ),
           _ => null,

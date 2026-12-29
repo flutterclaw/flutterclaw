@@ -5,6 +5,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 
 import '../tools/net/safe_http.dart';
+import 'mcp_client.dart';
 import 'mcp_event_stream.dart';
 import 'mcp_protocol.dart';
 
@@ -16,12 +17,11 @@ final Logger _log = Logger('fc.mcp');
 /// The first request finds out what the server speaks: 2026-07-28, which has no
 /// sessions, or one of the versions before it, which begin with a handshake.
 /// Nothing is kept open between requests, so an idle connection costs nothing.
-final class McpConnection {
+final class McpConnection implements McpClient {
   McpConnection({
     required this.url,
     required this._http,
-    required this._credential,
-    this._ownHeaders = _none,
+    required this._credentials,
     required this._appVersion,
     required this._onToolsChanged,
     this.resumeDelay = const Duration(seconds: 1),
@@ -30,20 +30,13 @@ final class McpConnection {
 
   static const int _maxBytes = 20 * 1024 * 1024;
   static const int _maxResumes = 5;
-  static const Duration quickTimeout = Duration(seconds: 20);
-
+  static const Duration quickTimeout = McpClient.quickTimeout;
   final Uri url;
   final SafeHttp _http;
 
-  /// The bearer token, or null. Read for every request, so a new one works at
-  /// once.
-  final Future<String?> Function() _credential;
-
-  /// Headers of the user, which are as secret as the token.
-  final Future<Map<String, String>> Function() _ownHeaders;
-
-  static Future<Map<String, String>> _none() async => const {};
-
+  /// The headers with the secrets of the owner. Read for every request, so a new
+  /// one works at once.
+  final Future<Map<String, String>> Function() _credentials;
   final String _appVersion;
   final void Function() _onToolsChanged;
 
@@ -67,7 +60,7 @@ final class McpConnection {
     onToolsChanged: _onToolsChanged,
   );
 
-  JsonMap get _clientInfo => {'name': 'FlutterClaw', 'version': _appVersion};
+  late final JsonMap _clientInfo = clientInfoOf(_appVersion);
 
   /// Agrees on a protocol version if that has not happened yet.
   Future<McpEra> open(CancelToken cancel) async {
@@ -76,16 +69,15 @@ final class McpConnection {
     return _opening.run(() async => _era ??= await _negotiate(cancel));
   }
 
-  /// Sends a request and returns its result. A session that has expired is
-  /// replaced once; the server has not handled the request then.
-  ///
-  /// [headers] are added for servers of the modern era.
+  /// A session that has expired is replaced once; the server has not handled the
+  /// request then.
+  @override
   Future<JsonMap> request(
     String method,
     JsonMap params, {
     required CancelToken cancel,
     Map<String, String> headers = const {},
-    Duration timeout = quickTimeout,
+    Duration timeout = McpClient.quickTimeout,
     void Function(JsonMap progress)? onProgress,
   }) async {
     for (var attempt = 0; ; attempt++) {
@@ -126,6 +118,7 @@ final class McpConnection {
   }
 
   /// Ends the session. Failures do not matter: the server ends it by itself.
+  @override
   Future<void> close() async {
     final era = _era;
     _era = null;
@@ -224,14 +217,7 @@ final class McpConnection {
     );
     final version = result.str('protocolVersion') ?? '';
     if (!handshakeVersions.contains(version)) {
-      // Only a version is repeated: the model takes this sentence for ours.
-      final name = RegExp(r'^[0-9.-]{1,20}$').hasMatch(version)
-          ? 'version $version of the protocol'
-          : 'a version of the protocol';
-      throw McpTransportError(
-        'The server speaks $name that this app does not know.',
-        wasExecuted: false,
-      );
+      throw unknownVersion(version);
     }
     final era = HandshakeEra(version, sessionId: sessionId);
     final response = await _post(
@@ -250,14 +236,6 @@ final class McpConnection {
     if (era case HandshakeEra(:final sessionId?)) 'Mcp-Session-Id': sessionId,
     if (era is ModernEra) 'Mcp-Method': ?method,
   };
-
-  Future<Map<String, String>> _credentials() async {
-    final token = await _credential();
-    return {
-      ...await _ownHeaders(),
-      if (token != null) 'Authorization': 'Bearer $token',
-    };
-  }
 
   Future<SafeHttpResponse> _sendRaw(
     String method,
@@ -326,16 +304,11 @@ final class McpConnection {
           'method': method,
           'params': {
             ...params,
-            if (era is ModernEra || onProgress != null)
-              '_meta': {
-                if (era is ModernEra) ...{
-                  'io.modelcontextprotocol/protocolVersion': era.version,
-                  'io.modelcontextprotocol/clientInfo': _clientInfo,
-                  'io.modelcontextprotocol/clientCapabilities':
-                      const <String, Object?>{},
-                },
-                if (onProgress != null) 'progressToken': id,
-              },
+            '_meta': ?requestMeta(
+              era,
+              _clientInfo,
+              progressToken: onProgress == null ? null : id,
+            ),
           },
         },
         headers: {..._headersOf(era, method), if (era is ModernEra) ...headers},
@@ -350,7 +323,7 @@ final class McpConnection {
         cancel: deadline,
         onProgress: onProgress,
       );
-      return _resultOf(message);
+      return resultOfAnswer(message);
     } on SafeHttpException catch (error) {
       throw McpTransportError(error.message);
     } on CancelledException {
@@ -363,28 +336,6 @@ final class McpConnection {
       timer.cancel();
       deadline.dispose();
     }
-  }
-
-  static JsonMap _resultOf(JsonMap message) {
-    final error = message.object('error');
-    if (error != null) {
-      throw McpServerError(
-        error.integer('code') ?? 0,
-        error.str('message') ?? 'unknown error',
-        data: error.object('data') ?? const {},
-      );
-    }
-    final result = message.object('result');
-    if (result == null) {
-      throw const McpTransportError('The server sent an invalid answer.');
-    }
-    if (result.str('resultType') == 'input_required') {
-      throw const McpTransportError(
-        'The server asks for more input in a way this app does not support.',
-        wasExecuted: false,
-      );
-    }
-    return result;
   }
 
   /// Reads the answer to request [id], which comes as JSON or as the end of an

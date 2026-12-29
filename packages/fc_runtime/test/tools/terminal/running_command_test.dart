@@ -6,6 +6,9 @@ import '../support/tool_fixture.dart';
 
 /// Asks, and goes on when it has an answer or its input ends.
 final class _Asking implements ShellExecutor {
+  @override
+  Future<void> forget(ShellOwner owner) async {}
+
   ShellCommand? command;
   final List<String> answers = [];
 
