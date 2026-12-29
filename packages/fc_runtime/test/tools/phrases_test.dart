@@ -56,6 +56,8 @@ void main() {
               'OPTIONS',
               // The id of a service whose name has no Latin letters.
               'service',
+              // The folder every email account has.
+              'inbox',
             ],
           );
         }
