@@ -1,9 +1,14 @@
 import 'dart:typed_data';
 
+import 'package:logging/logging.dart';
 import 'package:meta/meta.dart';
+import 'package:sqlite3/sqlite3.dart' show Row;
 
+import '../crypto/primitives.dart' show CryptoFailure;
 import '../wire/address.dart';
 import 'whatsapp_db.dart';
+
+final Logger _log = Logger('fc.whatsapp.store');
 
 /// A message that was decrypted and not yet handed over.
 @immutable
@@ -49,21 +54,37 @@ final class InboxStore {
       0;
 
   /// Everything that waits, in the order of its arrival. After a crash this is
-  /// handed over first.
-  List<InboxEntry> waiting() => [
-    for (final row in _db.select('SELECT * FROM inbox ORDER BY seq'))
-      InboxEntry(
-        chat: WaAddress.parse(row['chat'] as String),
-        sender: WaAddress.parse(row['sender'] as String),
-        id: row['id'] as String,
-        at: DateTime.fromMillisecondsSinceEpoch(row['at'] as int, isUtc: true),
-        data: _db.unseal(
-          'inbox',
-          '${row['chat']} ${row['sender']} ${row['id']}',
-          row['sealed'] as Uint8List,
-        ),
-      ),
-  ];
+  /// handed over first. [read] makes something of each.
+  ///
+  /// One that is damaged can never be read again. It goes, so that it does not
+  /// keep back the others at every connection.
+  List<T> waiting<T>(T Function(InboxEntry entry) read) {
+    final waiting = <T>[];
+    var damaged = 0;
+    for (final row in _db.select('SELECT * FROM inbox ORDER BY seq')) {
+      try {
+        waiting.add(read(_entryOf(row)));
+      } on Exception catch (error) {
+        if (error is! FormatException && error is! CryptoFailure) rethrow;
+        damaged++;
+        _db.run('DELETE FROM inbox WHERE seq = ?', [row['seq']]);
+      }
+    }
+    if (damaged > 0) _log.warning('$damaged stored messages are damaged');
+    return waiting;
+  }
+
+  InboxEntry _entryOf(Row row) => InboxEntry(
+    chat: WaAddress.parse(row['chat'] as String),
+    sender: WaAddress.parse(row['sender'] as String),
+    id: row['id'] as String,
+    at: DateTime.fromMillisecondsSinceEpoch(row['at'] as int, isUtc: true),
+    data: _db.unseal(
+      'inbox',
+      '${row['chat']} ${row['sender']} ${row['id']}',
+      row['sealed'] as Uint8List,
+    ),
+  );
 
   /// Whether the message of [entry] still waits.
   bool contains(InboxEntry entry) =>

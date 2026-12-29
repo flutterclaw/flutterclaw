@@ -46,8 +46,8 @@ final class Incoming {
   Future<void> begin() async {
     var failed = 0;
     await Future.wait([
-      for (final entry in _line.db.inbox.waiting())
-        _give(OpenedMessage.read(entry)).onError<Object>((_, _) {
+      for (final opened in _line.db.inbox.waiting(OpenedMessage.read))
+        _give(opened).onError<Object>((_, _) {
           failed++;
         }),
     ]);

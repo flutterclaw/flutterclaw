@@ -151,13 +151,13 @@ void main() {
     expect(db.inbox.add(entry('a', number)), isTrue);
     expect(db.inbox.add(entry('b', number)), isFalse);
     expect(db.inbox.add(entry('b', lid)), isTrue);
-    final waiting = db.inbox.waiting();
+    final waiting = db.inbox.waiting((it) => it);
     expect([for (final e in waiting) e.id], ['b', 'a', 'b']);
     expect(waiting.last.sender, lid);
     expect(waiting.first.data, 'b'.codeUnits);
     expect(waiting.first.at, now);
     db.inbox.remove(waiting.first);
-    expect([for (final e in db.inbox.waiting()) e.id], ['a', 'b']);
+    expect([for (final e in db.inbox.waiting((it) => it)) e.id], ['a', 'b']);
   });
 
   test('what was sent stays for two weeks', () {

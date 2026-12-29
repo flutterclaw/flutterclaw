@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:fc_core/fc_core.dart' show CancelToken;
 import 'package:fc_whatsapp/src/api/messages.dart';
+import 'package:fc_whatsapp/src/store/inbox_store.dart';
 import 'package:fc_whatsapp/src/store/whatsapp_db.dart';
 import 'package:fc_whatsapp/testing.dart';
 import 'package:test/test.dart';
@@ -132,6 +134,46 @@ void main() {
       await world.catchUp(() => !device().isCatchingUp);
       world.benjamin.phone.say(world.eva.address, 'And me');
       await eva.has(2);
+    },
+  );
+
+  test(
+    'one that is damaged on the disk does not hold back the others',
+    () async {
+      final phone = await world.linkedPhone(world.eva, true);
+      var eva = await phone.online();
+      eva.isBroken = true;
+      for (final text in ['one', 'two', 'three']) {
+        world.benjamin.phone.say(world.eva.address, text);
+      }
+      await eva.has(3);
+      await eva.stop();
+      final InboxEntry(:chat, :sender, :id, :at) = phone.db.inbox
+          .waiting((entry) => entry)
+          .first;
+      final row = phone.db.selectOne(
+        'SELECT min(seq) AS seq FROM inbox',
+      )!['seq'];
+      phone.db
+        ..run('DELETE FROM inbox WHERE seq = ?', [row])
+        ..inbox.add(
+          InboxEntry(
+            chat: chat,
+            sender: sender,
+            id: id,
+            at: at,
+            data: Uint8List.fromList([0xff]),
+          ),
+        )
+        ..run('UPDATE inbox SET sealed = x\'00\' WHERE seq = ?', [
+          (row! as int) + 1,
+        ]);
+
+      eva = await phone.online();
+      await eva.has(1);
+      await world.until(() => phone.db.select('SELECT 1 FROM inbox').isEmpty);
+      expect(eva.texts, ['three']);
+      expect(eva.isOver, isFalse);
     },
   );
 
