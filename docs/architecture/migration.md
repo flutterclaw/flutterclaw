@@ -92,10 +92,8 @@ copied. No more than one line of a transcript is in memory at a time.
 - A spoken answer to a voice note in a messenger. The agent writes back.
 - The tool that wrote spreadsheets, and voice calls with
   Gemini Live. *Talk* is there for speaking, with every model.
-- Switching the agent of a chat by asking for it. Agents are made and changed by asking.
-- Commands of the chat: `/export`, which is *Share chat* in the menu of a chat; `/sh`, because
-  agents have a tool for commands in the edition `full`; `/doctor`, because each page says itself
-  what is wrong and offers to fix it. `/btw`, a question on the side, is there as before.
+- The command `/unsafe`. `/sh`, `/doctor`, `/export` and `/agent` are for the owner now, and `/btw`
+  and `/rewind` work as before.
 - Small things agents could do: react to messages in a messenger or change sent ones, start other
   apps of Android with any action and extras, open several tabs in the browser, and pretend
   to be another browser.

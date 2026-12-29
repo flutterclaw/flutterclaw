@@ -1,3 +1,4 @@
+import 'package:fc_llm/fc_llm.dart' show MediaPart;
 import 'package:fc_runtime/fc_runtime.dart';
 
 import '../adapter/channel_event.dart';
@@ -162,10 +163,11 @@ final class PromptDesk {
     MessageReceived message,
     String text, {
     String? sessionId,
+    List<MediaPart> files = const [],
   }) async {
-    if (text.trim().isEmpty) return;
+    if (text.trim().isEmpty && files.isEmpty) return;
     await _runtime.deliveries.enqueue(
-      OutgoingMessage(target: targetFor(message), text: text),
+      OutgoingMessage(target: targetFor(message), text: text, media: files),
       sessionId: sessionId,
     );
   }

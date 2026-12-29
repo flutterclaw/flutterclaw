@@ -114,6 +114,7 @@ final class Fixture {
       ..prompts = FakePrompts(kernel)
       ..interactions = FakeInteractions()
       ..tools = FakeToolService()
+      ..mcp = FakeMcp()
       ..subagents = FakeSubagents()
       ..phase = RuntimePhase.ready;
   }

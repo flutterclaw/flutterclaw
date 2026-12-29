@@ -123,6 +123,19 @@ A person who may write to the agent can still pass on the words of others. What 
 forward or quote reaches the model marked as text from elsewhere, and what the agent
 wants to do in such a turn is judged as after reading a web page.
 
+### Commands of the chat
+
+A command says who sent it. Those that change settings, routines, memory or permissions
+need the right to administer, which a messenger never has. Four are about the phone and
+are also the owner's in their own direct chat, where they may approve what an agent does:
+`/agent`, `/doctor`, `/export` and `/sh`. They are refused there while an agent operates
+the screen, because it could type them.
+
+`/sh` runs what the owner wrote, without a card: they wrote the command themselves. It runs
+in the sandbox only, never where the agent's tools for commands are turned off, never a
+command from the list of those that never run or from `approvals.deny`, and the agent does
+not see the output.
+
 ## The gateway
 
 | Listener | Port | Default |

@@ -71,6 +71,8 @@ void main() {
           for (final tool in f.kernel.tools.toolsets) tool.id,
           'read_file', 'write_file', 'web_search', 'calendar_list', //
           'FlutterClaw', 'default', 'telegram',
+          // What the model says to /btw.
+          'ok',
           ...f.cron.jobs().map((job) => job.id),
           ...f.kernel.skills.installed('default').map((s) => s.name),
           'enable',

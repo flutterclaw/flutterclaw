@@ -29,6 +29,7 @@ List<SlashCommand> sessionCommands(Phrases say) => [
       name: 'undo',
       description: say('Take back your last message and the answer'),
       arguments: say('[count]'),
+      aliases: ['rewind'],
     ),
     _undo,
   ),
