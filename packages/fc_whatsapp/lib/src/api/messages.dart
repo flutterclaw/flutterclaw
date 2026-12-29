@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:meta/meta.dart';
@@ -16,6 +17,16 @@ extension type const WaChatId(String value) {
   String? get number => value.endsWith('@s.whatsapp.net')
       ? value.substring(0, value.indexOf('@'))
       : null;
+}
+
+/// An id for a new message, as WhatsApp Web makes them.
+String newWaMessageId([Random? random]) {
+  final source = random ?? Random.secure();
+  final tail = [
+    for (var i = 0; i < 9; i++)
+      source.nextInt(256).toRadixString(16).padLeft(2, '0'),
+  ].join();
+  return '3EB0${tail.toUpperCase()}';
 }
 
 /// What identifies a message.
@@ -160,7 +171,7 @@ final class WaOutgoing {
     this.mentions = const {},
   });
 
-  /// Made with `newWaMessageId`.
+  /// Made with [newWaMessageId].
   final String id;
 
   /// With the marks of WhatsApp: `*bold*`, `_italic_`, `~strike~`.

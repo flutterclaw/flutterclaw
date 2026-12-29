@@ -71,6 +71,10 @@ abstract interface class WaListener {
 
   /// A message arrived, in the order of its chat. The message is stored until
   /// this completes; after an error or a crash it comes again.
+  ///
+  /// The next one is handed over without waiting for this to complete: parts of
+  /// one message, such as several pictures, are only recognized when they arrive
+  /// together.
   Future<void> onMessage(WaMessage message);
 }
 
@@ -80,7 +84,12 @@ typedef WaStayAwake = Future<void Function()> Function(Duration atMost);
 /// The linked account.
 @immutable
 final class WaAccount {
-  const WaAccount({required this.id, required this.number, this.name});
+  const WaAccount({
+    required this.id,
+    required this.number,
+    this.name,
+    this.aliases = const {},
+  });
 
   /// The chat with oneself.
   final WaChatId id;
@@ -90,6 +99,10 @@ final class WaAccount {
 
   /// What the owner calls themselves on WhatsApp.
   final String? name;
+
+  /// Other ids of the account, such as the one without a number, by which groups
+  /// mention it.
+  final Set<WaChatId> aliases;
 }
 
 @immutable
