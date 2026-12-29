@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutterclaw/local/api/mail.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 
 import 'support.dart';

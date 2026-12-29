@@ -43,6 +43,13 @@ void main() {
       expect(decodeWords('=?utf-8?Q?broken'), '=?utf-8?Q?broken');
     });
 
+    test('ids that cannot stand in an answer are left out', () {
+      final headers = MailHeaders.parse(
+        utf8.encode('References: <a@b> <ü@b> <c d@b> <e@b>\r\n\r\n'),
+      );
+      expect(headers.ids('references'), ['<a@b>', '<e@b>']);
+    });
+
     test('the examples of RFC 2231', () {
       final long = HeaderValue.parse(
         'message/external-body; access-type=URL; URL*0="ftp://"; '

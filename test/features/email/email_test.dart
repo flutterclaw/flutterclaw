@@ -66,7 +66,10 @@ void main() {
     expect(find.textContaining('password for apps'), findsWidgets);
     expect(find.text(words.emailByHand), findsNothing);
     await _tap(tester, find.text(words.emailAppPasswordOpen));
-    expect(app.outside.calls.single, startsWith('browse https://myaccount.google.com'));
+    expect(
+      app.outside.calls.single,
+      startsWith('browse https://myaccount.google.com'),
+    );
     await _type(tester, words.emailAppPassword, 'abcd efgh ijkl mnop');
     await _type(tester, words.emailName, 'Ana');
     await _tap(tester, _connect);

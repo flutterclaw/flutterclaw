@@ -1,4 +1,3 @@
-import 'package:fc_mail/fc_mail.dart' show MailProblem, MailServer;
 import 'package:fc_mail/testing.dart';
 import 'package:fc_runtime/src/services/mail/mail_settings.dart';
 
@@ -79,7 +78,7 @@ void main() {
     );
     expect(mail().accounts, isEmpty);
     expect(keychain(), isEmpty);
-    expect(fixture.kernel.config.value(MailSettings.section), anyOf(null, {}));
+    expect(fixture.kernel.config.value(MailSettings.section), anyOf(isNull, isEmpty));
   });
 
   test('the servers of a known service need nobody to enter them', () async {

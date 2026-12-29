@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_llm/fc_llm.dart';
-import 'package:fc_mail/fc_mail.dart' show MailServer;
 import 'package:fc_mail/testing.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/src/services/cron/local_cron_triggers.dart';

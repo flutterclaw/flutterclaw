@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:fc_design/fc_design.dart';
-import 'package:flutter/services.dart' show TextInputAction;
+import 'package:flutter/services.dart' show TextCapitalization, TextInputAction;
 import 'package:flutter/widgets.dart';
 
 import '../../app/navigation/app_navigator.dart';

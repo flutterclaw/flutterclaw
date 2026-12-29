@@ -36,6 +36,15 @@ void main() {
     CallOptions(by: by, sessionId: session, turnId: turnId ?? 'turn'),
   );
 
+  /// Whether [by] finds the tool, which is not offered from the start.
+  Future<bool> finds(Principal by) async {
+    final options = CallOptions(by: by, sessionId: fixture.session());
+    final result = await fixture.call('tool_search', {
+      'queries': ['read and send email'],
+    }, options);
+    return RegExp(r'\bemail\b.*inbox', dotAll: true).hasMatch(result.text);
+  }
+
   /// The ids in what `search` said.
   List<String> idsIn(ToolResult result) => [
     for (final match in RegExp(r'id: (\S+)').allMatches(result.text)) match[1]!,
@@ -47,9 +56,11 @@ void main() {
   group('without an account', () {
     test('there is no such tool, and it says why', () async {
       session = fixture.session();
-      expect(fixture.offered(owner), isNot(contains('email')));
+      final result = await email({'action': 'folders'});
+      expect(result.text, contains('No email account is set up'));
+      expect(await finds(owner), isFalse);
       await connect();
-      expect(fixture.offered(owner), contains('email'));
+      expect(await finds(owner), isTrue);
     });
   });
 
@@ -66,11 +77,11 @@ void main() {
         );
     });
 
-    test('only the owner has it', () {
+    test('only the owner has it', () async {
       for (final by in [friendDm, groupChat, peer]) {
-        expect(fixture.offered(by), isNot(contains('email')));
+        expect(await finds(by), isFalse);
       }
-      expect(fixture.offered(ownerDm), contains('email'));
+      expect(await finds(ownerDm), isTrue);
     });
 
     test('search lists the newest first, as text of strangers', () async {
@@ -389,6 +400,12 @@ void main() {
         'ids': ids,
       }, by: routine);
       expect(sorted.isError, isFalse, reason: sorted.text);
+      expect(fixture.gate.requests, isEmpty);
+      // Nobody can be asked in a routine.
+      fixture.gate.decision = const ApprovalDecision(
+        ApprovalChoice.deny,
+        PromptSettledBy.policy,
+      );
       final sent = await email({
         'action': 'send',
         'to': ['ana@example.com'],
@@ -397,7 +414,6 @@ void main() {
       }, by: routine);
       expect(sent.wasExecuted, isFalse, reason: 'it has read strangers');
       expect(server.sent, isEmpty);
-      expect(fixture.gate.requests, isEmpty);
     });
 
     test('a password that stopped working is for the owner to mend', () async {
