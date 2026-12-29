@@ -44,9 +44,15 @@ internal class WakeWindow(
         main.postDelayed(endStart, START_MILLIS)
         // Asking again would make the system stop the job that runs, and all its work with it.
         if (isKeptOtherwise() || job != null) return
-        val info = JobInfo.Builder(JOB_ID, ComponentName(context, WakeJob::class.java))
-        if (Build.VERSION.SDK_INT >= 31) info.setExpedited(true) else info.setOverrideDeadline(0)
-        context.getSystemService(JobScheduler::class.java).schedule(info.build())
+        // Android refuses it once the few minutes that it grants for this each day are used up.
+        if (Build.VERSION.SDK_INT >= 31 && schedule { setExpedited(true) }) return
+        // Starts at once as well while the phone is awake, but the system can let it wait.
+        schedule { setOverrideDeadline(0) }
+    }
+
+    private fun schedule(kind: JobInfo.Builder.() -> Unit): Boolean {
+        val info = JobInfo.Builder(JOB_ID, ComponentName(context, WakeJob::class.java)).apply(kind).build()
+        return context.getSystemService(JobScheduler::class.java).schedule(info) == JobScheduler.RESULT_SUCCESS
     }
 
     fun started(service: JobService, parameters: JobParameters): Boolean {

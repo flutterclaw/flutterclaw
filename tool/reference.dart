@@ -36,7 +36,7 @@ const _otherCalls = {
   'cronjob_manage': [ToolRisk.read, ToolRisk.outbound, ToolRisk.control],
   'http_request': [ToolRisk.read],
   'nodes': [ToolRisk.read, ToolRisk.outbound],
-  'send_message': [ToolRisk.read],
+  'send_message': [ToolRisk.read, ToolRisk.write],
   'skill_hub': [ToolRisk.read, ToolRisk.control],
 };
 

@@ -4974,6 +4974,28 @@ class WordsAr extends Words {
   }
 
   @override
+  String get chatFirstAsk => 'How would you like to begin?';
+
+  @override
+  String chatFirstAskMore(String agent) {
+    return '$agent wants to get to know you';
+  }
+
+  @override
+  String get chatFirstWrite => 'Write';
+
+  @override
+  String chatFirstWriteMore(String agent) {
+    return '$agent says hello here in the chat';
+  }
+
+  @override
+  String get chatFirstTalk => 'Talk';
+
+  @override
+  String get chatFirstTalkMore => 'Like a short call';
+
+  @override
   String get chatIdeaMeet => 'تعرّف عليّ';
 
   @override
@@ -5356,6 +5378,10 @@ class WordsAr extends Words {
       'يرد وكلاؤك في WhatsApp وتطبيقات المراسلة الأخرى، حتى والتطبيق مغلق.';
 
   @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
+
+  @override
   String get chatsNewsOpen =>
       'يرد وكلاؤك في WhatsApp وتطبيقات المراسلة الأخرى ما دام التطبيق مفتوحًا.';
 
@@ -5675,6 +5701,17 @@ class WordsAr extends Words {
   @override
   String deedSendMessageAsk(String agent) {
     return 'يريد $agent إرسال رسالة';
+  }
+
+  @override
+  String get deedChangeMessageNow => 'Changing something in a messenger';
+
+  @override
+  String get deedChangeMessageDone => 'Changed something in a messenger';
+
+  @override
+  String deedChangeMessageAsk(String agent) {
+    return '$agent wants to change something in a messenger';
   }
 
   @override
@@ -7989,6 +8026,10 @@ class WordsAr extends Words {
       'لا يسمح Android حاليًا لتطبيق FlutterClaw بأن يبدأ من تلقاء نفسه. سيعيد المحاولة لاحقًا. إذا فتحت التطبيق مرة واحدة، يمكن الوصول إلى وكلائك فورًا.';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'جاهز';
 
   @override
@@ -8731,6 +8772,15 @@ class WordsAr extends Words {
   @override
   String get phoneLinuxLeftOutWhy =>
       'لا يسمح Google Play للتطبيق بتشغيل برامج لا تأتي معه. النسخة الكاملة من FlutterClaw تستطيع ذلك. وهي على صفحة المشروع على GitHub، لا في المتجر.';
+
+  @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
 
   @override
   String get pickModel => 'النموذج';
@@ -10351,14 +10401,15 @@ class WordsAr extends Words {
       'أوقفته أنت أو Android. إلى أن تبدأه، لن يرد وكلاؤك إلا ما دام التطبيق مفتوحًا.';
 
   @override
-  String get serverWhileOpen => 'يعمل ما دام التطبيق مفتوحًا';
-
-  @override
   String get serverSwitch => 'الرد طوال الوقت';
 
   @override
   String get serverSwitchOn =>
       'يعمل وكلاؤك أيضًا عندما يكون التطبيق مغلقًا والشاشة مطفأة. يعرض Android إشعارًا بذلك.';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff => 'لا يرد وكلاؤك إلا ما دام التطبيق مفتوحًا.';
@@ -10369,6 +10420,10 @@ class WordsAr extends Words {
   @override
   String get serverChargingWhy =>
       'من دون الشاحن، لا يرد الوكلاء إلا ما دام التطبيق مفتوحًا.';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10761,10 +10816,6 @@ class WordsAr extends Words {
   @override
   String get serverRunNot =>
       'يُفترض أن يعمل لكنه لا يعمل. أوقفته أنت أو Android. اضغط هنا لتشغيله.';
-
-  @override
-  String get serverRunApple =>
-      'لا يسمح iPhone للوكلاء بالعمل إلا ما دام التطبيق مفتوحًا. وضع الخادم يُبقيه مفتوحًا.';
 
   @override
   String serverAccountFine(String names) {
@@ -13515,14 +13566,6 @@ class WordsAr extends Words {
   @override
   String get welcomeNotePlayAbout =>
       'لا تستطيع التحكم في التطبيقات الأخرى، ولا ملاحظة الأماكن، ولا تشغيل أوامر Linux.';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'يُرد على تطبيقات المراسلة ما دام التطبيق مفتوحًا';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'وضع الخادم يُبقيه مفتوحًا على الشاحن. اضغط هنا لتجربته.';
 
   @override
   String get welcomeNoteAppleLinux => 'Linux has to be installed again';

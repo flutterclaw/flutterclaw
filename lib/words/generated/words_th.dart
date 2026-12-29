@@ -4853,6 +4853,28 @@ class WordsTh extends Words {
   }
 
   @override
+  String get chatFirstAsk => 'How would you like to begin?';
+
+  @override
+  String chatFirstAskMore(String agent) {
+    return '$agent wants to get to know you';
+  }
+
+  @override
+  String get chatFirstWrite => 'Write';
+
+  @override
+  String chatFirstWriteMore(String agent) {
+    return '$agent says hello here in the chat';
+  }
+
+  @override
+  String get chatFirstTalk => 'Talk';
+
+  @override
+  String get chatFirstTalkMore => 'Like a short call';
+
+  @override
   String get chatIdeaMeet => 'ทำความรู้จักฉัน';
 
   @override
@@ -5232,6 +5254,10 @@ class WordsTh extends Words {
       'เอเจนต์ของคุณตอบใน WhatsApp และแอปส่งข้อความอื่น แม้ขณะปิดแอปอยู่';
 
   @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
+
+  @override
   String get chatsNewsOpen =>
       'เอเจนต์ของคุณตอบใน WhatsApp และแอปส่งข้อความอื่นขณะเปิดแอปอยู่';
 
@@ -5551,6 +5577,17 @@ class WordsTh extends Words {
   @override
   String deedSendMessageAsk(String agent) {
     return '$agent ต้องการส่งข้อความ';
+  }
+
+  @override
+  String get deedChangeMessageNow => 'Changing something in a messenger';
+
+  @override
+  String get deedChangeMessageDone => 'Changed something in a messenger';
+
+  @override
+  String deedChangeMessageAsk(String agent) {
+    return '$agent wants to change something in a messenger';
   }
 
   @override
@@ -7831,6 +7868,10 @@ class WordsTh extends Words {
       'ตอนนี้ Android ไม่ยอมให้ FlutterClaw เริ่มทำงานเอง แอปจะลองอีกครั้งภายหลัง หากคุณเปิดแอปหนึ่งครั้ง จะเข้าถึงเอเจนต์ของคุณได้ทันที';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'พร้อม';
 
   @override
@@ -8559,6 +8600,15 @@ class WordsTh extends Words {
   @override
   String get phoneLinuxLeftOutWhy =>
       'Google Play ไม่ให้แอปเรียกใช้โปรแกรมที่ไม่ได้มาพร้อมแอป รุ่นเต็มของ FlutterClaw ทำได้ รุ่นนั้นอยู่ในหน้าของโปรเจกต์บน GitHub ไม่ได้อยู่ในร้านค้า';
+
+  @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
 
   @override
   String get pickModel => 'โมเดล';
@@ -10094,14 +10144,15 @@ class WordsTh extends Words {
       'คุณหรือ Android หยุดการทำงานไว้ จนกว่าคุณจะเริ่ม เอเจนต์ของคุณจะตอบเฉพาะขณะเปิดแอปอยู่';
 
   @override
-  String get serverWhileOpen => 'เปิดอยู่ขณะเปิดแอป';
-
-  @override
   String get serverSwitch => 'ตอบตลอดเวลา';
 
   @override
   String get serverSwitchOn =>
       'เอเจนต์ของคุณทำงานแม้ขณะปิดแอปและปิดหน้าจอ Android จะแสดงการแจ้งเตือนสำหรับเรื่องนี้';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff => 'เอเจนต์ของคุณตอบเฉพาะขณะเปิดแอปอยู่';
@@ -10112,6 +10163,10 @@ class WordsTh extends Words {
   @override
   String get serverChargingWhy =>
       'หากไม่ได้เสียบที่ชาร์จ เอเจนต์จะตอบเฉพาะขณะเปิดแอปอยู่';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10489,10 +10544,6 @@ class WordsTh extends Words {
   @override
   String get serverRunNot =>
       'ควรทำงานอยู่แต่ไม่ได้ทำงาน คุณหรือ Android หยุดไว้ แตะที่นี่เพื่อเริ่ม';
-
-  @override
-  String get serverRunApple =>
-      'iPhone ให้เอเจนต์ทำงานเฉพาะขณะเปิดแอป โหมดเซิร์ฟเวอร์จะเปิดแอปค้างไว้';
 
   @override
   String serverAccountFine(String names) {
@@ -13104,13 +13155,6 @@ class WordsTh extends Words {
   @override
   String get welcomeNotePlayAbout =>
       'ควบคุมแอปอื่น รับรู้สถานที่ หรือรันคำสั่ง Linux ไม่ได้';
-
-  @override
-  String get welcomeNoteAppleMessengers => 'ตอบแอปส่งข้อความขณะเปิดแอปอยู่';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'โหมดเซิร์ฟเวอร์จะเปิดแอปค้างไว้ขณะเสียบที่ชาร์จ แตะที่นี่เพื่อลอง';
 
   @override
   String get welcomeNoteAppleLinux => 'Linux has to be installed again';

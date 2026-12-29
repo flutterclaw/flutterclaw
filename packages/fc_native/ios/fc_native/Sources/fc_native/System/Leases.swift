@@ -25,6 +25,9 @@ final class Leases {
     let rawValue: Int
     static let time = Cover(rawValue: 1)
     static let wake = Cover(rawValue: 2)
+
+    /// The whole app goes on, see `BackgroundHold`.
+    static let hold = Cover(rawValue: 4)
   }
 
   /// A lease is over although Dart did not release it.
@@ -72,9 +75,15 @@ final class Leases {
 
   /// Keeps the process awake until Dart had the time to start and to take a lease of its own,
   /// after something woke the app in the background.
-  func holdBriefly() {
+  func holdBriefly() { holdBriefly(seconds: 10) }
+
+  /// The same for as long as iOS allows: Dart says goodbye to everybody it is connected with, or
+  /// `BackgroundHold` tries whether it may go on.
+  func holdForGoodbye() { holdBriefly(seconds: 25) }
+
+  private func holdBriefly(seconds: Int64) {
     guard isInBackground else { return }
-    hold(Self.wakeId, seconds: 10)
+    hold(Self.wakeId, seconds: seconds)
   }
 
   func report(_ id: String, done: Int, total: Int, subtitle: String) {
@@ -110,6 +119,18 @@ final class Leases {
 
   func gain(_ gained: Cover) {
     cover.insert(gained)
+    guard gained == .hold, cover.contains(.time) else { return }
+    // Nobody has to count seconds now.
+    cover.remove(.time)
+    time.end()
+  }
+
+  /// The app is not held any more. Unlike after `lose`, what still works gets the time that iOS
+  /// gives everybody.
+  func loseHold() {
+    cover.remove(.hold)
+    holdForGoodbye()
+    holdTimeIfNeeded()
   }
 
   func lose(_ lost: Cover) {
@@ -145,7 +166,7 @@ final class Leases {
   }
 
   private func holdTimeIfNeeded() {
-    guard isInBackground, !isEmpty, !cover.contains(.time) else { return }
+    guard isInBackground, !isEmpty, cover.isDisjoint(with: [.time, .hold]) else { return }
     cover.insert(.time)
     time.begin()
   }

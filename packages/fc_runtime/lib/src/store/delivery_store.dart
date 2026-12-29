@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:fc_core/fc_core.dart';
 
 import '../api/channel.dart';
+import '../api/prompt.dart';
 import 'codec.dart';
 import 'state_db.dart';
 
@@ -43,6 +44,50 @@ VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?)''',
     final row = _db.selectOne('SELECT * FROM deliveries WHERE id = ?', [id]);
     return row == null ? null : _codec.deliveryFromRow(row);
   }
+
+  /// The message whose id begins with [start], when there is only one.
+  Delivery? startingWith(String start) {
+    final rows = _db.select(
+      'SELECT * FROM deliveries WHERE substr(id, 1, ?) = ? LIMIT 2',
+      [start.length, start],
+    );
+    return rows.length == 1 ? _codec.deliveryFromRow(rows.single) : null;
+  }
+
+  /// What arrived in a chat, newest first.
+  List<Delivery> sentTo(DeliveryTarget chat, {int limit = 200}) =>
+      _in(chat, "status = 'sent'", 'IS NULL', limit);
+
+  /// What was changed in a chat afterwards, newest first, or is going to be with
+  /// [alsoWaiting].
+  List<Delivery> changesIn(
+    DeliveryTarget chat, {
+    bool alsoWaiting = false,
+    int limit = 1000,
+  }) => _in(
+    chat,
+    alsoWaiting
+        ? "status IN ('sent', 'sending', 'pending')"
+        : "status = 'sent'",
+    'IS NOT NULL',
+    limit,
+  );
+
+  List<Delivery> _in(
+    DeliveryTarget chat,
+    String state,
+    String change,
+    int limit,
+  ) => [
+    for (final row in _db.select(
+      'SELECT * FROM deliveries WHERE $state AND channel = ? '
+      "AND json_extract(message_json, '\$.target.chat_id') = ? "
+      "AND json_extract(message_json, '\$.change') $change "
+      'ORDER BY created_at DESC, rowid DESC LIMIT ?',
+      [chat.channel, chat.chatId, limit],
+    ))
+      _codec.deliveryFromRow(row),
+  ];
 
   /// Everything that is not finished, oldest first.
   List<Delivery> get open => [

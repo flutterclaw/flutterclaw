@@ -139,6 +139,32 @@ void main() {
     expect(await isAsked('Remember where codes go', by: _page), isTrue);
   });
 
+  test('a message that is sent again is the same one, whatever is operated '
+      'by then', () async {
+    final session = await phone.newSession();
+    for (final (before, after) in [
+      (ScreenReach.chats, ScreenReach.nobody),
+      (ScreenReach.nobody, ScreenReach.chats),
+    ]) {
+      Future<Admission> send() => phone.runtime.prompts.submit(
+        PromptSubmission(
+          sessionId: session.id,
+          submissionId: before.name,
+          text: 'Hello',
+        ),
+        by: _chat,
+      );
+      operate(before);
+      phone.model.says('Done.');
+      final first = await send();
+      await phone.endOf(first);
+      operate(after);
+      final again = await send();
+      expect(again.id, first.id);
+      expect(again.wasDuplicate, isTrue);
+    }
+  });
+
   test('the app is out of reach, whatever is operated', () async {
     operate(ScreenReach.programs);
     remember();

@@ -123,7 +123,5 @@
   "welcomeNoteSignal": "Nieuwe Signal-berichten beginnen nieuwe chats",
   "welcomeNoteSignalAbout": "De oude chats kun je nog lezen.",
   "welcomeNotePlay": "Sommige dingen zitten niet in deze versie",
-  "welcomeNotePlayAbout": "Deze versie kan geen andere apps besturen, geen plekken opmerken en geen Linux-commando’s uitvoeren.",
-  "welcomeNoteAppleMessengers": "Berichtenapps worden beantwoord zolang de app open is",
-  "welcomeNoteAppleMessengersAbout": "De servermodus houdt de app open aan een oplader. Tik hier om het uit te proberen."
+  "welcomeNotePlayAbout": "Deze versie kan geen andere apps besturen, geen plekken opmerken en geen Linux-commando’s uitvoeren."
 }

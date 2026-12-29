@@ -61,7 +61,7 @@ final class WhatsAppOutbound {
         return SendRefused(_why(SendTrouble.tooLarge));
       }
     }
-    final texts = _textsOf(message.text, isSigned: isToOneself);
+    final texts = textsOf(message.text, isSigned: isToOneself);
     if (texts.isEmpty && files.isEmpty) {
       return SendRefused(_why(SendTrouble.empty));
     }
@@ -104,7 +104,8 @@ final class WhatsAppOutbound {
     return _send(chat, message, cancel);
   }
 
-  List<String> _textsOf(String markdown, {required bool isSigned}) {
+  /// [markdown] as WhatsApp writes it, in parts that fit a message each.
+  List<String> textsOf(String markdown, {required bool isSigned}) {
     final parts = splitRichText(
       writtenOut(parseMarkdown(markdown)),
       limit: maxWhatsAppText,

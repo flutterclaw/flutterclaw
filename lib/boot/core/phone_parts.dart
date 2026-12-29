@@ -3,7 +3,12 @@ import 'dart:io';
 
 import 'package:fc_core/fc_core.dart' show Clock, SystemClock;
 import 'package:fc_native/fc_native.dart'
-    show Native, NativeSettingsPage, NoticeAgent, ScreenBarLabels;
+    show
+        Native,
+        NativeSettingsPage,
+        NativeSoundUse,
+        NoticeAgent,
+        ScreenBarLabels;
 import 'package:fc_phone/fc_phone.dart' show Phone;
 import 'package:flutter/widgets.dart';
 
@@ -106,7 +111,16 @@ PhoneMaker realPhone({
   required bool isAndroid,
   Clock clock = const SystemClock(),
 }) => (setting) async {
-  final sound = SoundDesk(() => PluginSoundSession.open(isAndroid: isAndroid));
+  final sound = SoundDesk(
+    () => PluginSoundSession.open(isAndroid: isAndroid),
+    share: isAndroid
+        ? null
+        : (use) => native.system.setSoundUse(switch (use) {
+            null => NativeSoundUse.none,
+            SoundUse.call => NativeSoundUse.call,
+            _ => NativeSoundUse.app,
+          }),
+  );
   final voice = VoicePreferences(setting.preferences);
   VoiceChoice choice() => VoiceChoice(
     language:
@@ -170,6 +184,17 @@ PhoneMaker realPhone({
       );
     },
     mayWakeScreen: setting.mayWakeScreen,
+    soundLabels: () {
+      final words = setting.words();
+      return (
+        topic: words.phoneSound,
+        play: words.chatPlay,
+        pause: words.chatPause,
+        stop: words.chatStop,
+        back: words.phoneSoundBack,
+        forward: words.phoneSoundForward,
+      );
+    },
     native: native,
     clock: clock,
   );

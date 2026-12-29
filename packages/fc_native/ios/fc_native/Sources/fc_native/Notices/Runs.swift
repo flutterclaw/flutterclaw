@@ -7,6 +7,16 @@ protocol RunDisplay: AnyObject {
   func show(_ run: RunSpec) async -> Bool
   func end(_ run: RunSpec, linger: TimeInterval) async
   func clear() async
+
+  /// That the agents answer although the app is not on the screen. See `BackgroundHold`.
+  func showService(_ notice: NativeServiceNotice, since: Date) async
+
+  /// The system has ended it, so nobody knows whether they still do.
+  func doubtService() async
+  func endService() async
+
+  /// The process ends in this moment, and nothing that is shown may outlive it.
+  func endAtOnce()
 }
 
 /// Runs as Live Activities.
@@ -23,6 +33,9 @@ final class Runs: RunDisplay {
     /// Tells the system that a long step still goes on. Stands still with the app when iOS suspends
     /// it, and then the view says that it does not know.
     var renewal: Task<Void, Never>?
+
+    /// Shown as if it was old, although nothing has changed.
+    var isDoubted = false
 
     func stop() {
       watch.cancel()
@@ -42,30 +55,37 @@ final class Runs: RunDisplay {
   }
 
   func show(_ run: RunSpec) async -> Bool {
-    guard !hidden.contains(run.id) else { return false }
-    let state = RunState(run)
-    if var current = shown[run.id] {
-      guard current.state != state else { return true }
+    await show(run.id, RunState(run)) {
+      RunAttributes(
+        runId: run.id,
+        agentId: run.agent.id,
+        agentName: run.agent.name,
+        orb: run.orbColors.map(UInt32.init(argb:)),
+        linkKey: LinkKey.current
+      )
+    }
+  }
+
+  private func show(
+    _ id: String, _ state: RunState, _ attributes: () -> RunAttributes
+  ) async -> Bool {
+    guard !hidden.contains(id) else { return false }
+    if var current = shown[id] {
+      guard current.state != state || current.isDoubted else { return true }
       current.state = state
+      current.isDoubted = false
       current.renewal?.cancel()
       current.renewal = renewal(of: current.activity, state)
-      shown[run.id] = current
+      shown[id] = current
       await current.activity.update(content(state))
       return true
     }
     guard ActivityAuthorizationInfo().areActivitiesEnabled else { return false }
-    let attributes = RunAttributes(
-      runId: run.id,
-      agentId: run.agent.id,
-      agentName: run.agent.name,
-      orb: run.orbColors.map(UInt32.init(argb:)),
-      linkKey: LinkKey.current
-    )
     do {
       let activity = try Activity.request(
-        attributes: attributes, content: content(state), pushType: nil)
-      shown[run.id] = Shown(
-        activity: activity, state: state, watch: watch(activity, run.id),
+        attributes: attributes(), content: content(state), pushType: nil)
+      shown[id] = Shown(
+        activity: activity, state: state, watch: watch(activity, id),
         renewal: renewal(of: activity, state))
       return true
     } catch {
@@ -82,6 +102,46 @@ final class Runs: RunDisplay {
     let policy: ActivityUIDismissalPolicy =
       linger > 0 ? .after(Date(timeIntervalSinceNow: linger)) : .immediate
     await current.activity.end(content(RunState(run)), dismissalPolicy: policy)
+  }
+
+  func showService(_ notice: NativeServiceNotice, since: Date) async {
+    // The colors that the app gave the widgets last.
+    let look = WidgetSnapshot.file.read()
+    let state = RunState(notice, since: since, tint: look?.accent)
+    _ = await show(RunState.serviceId, state) {
+      RunAttributes(
+        runId: RunState.serviceId, agentId: "", agentName: notice.title, orb: look?.orb ?? [],
+        linkKey: nil)
+    }
+  }
+
+  func doubtService() async {
+    guard var current = shown[RunState.serviceId] else { return }
+    current.isDoubted = true
+    current.renewal?.cancel()
+    current.renewal = nil
+    shown[RunState.serviceId] = current
+    await current.activity.update(
+      ActivityContent(state: current.state, staleDate: Date(), relevanceScore: 0))
+  }
+
+  func endService() async {
+    hidden.remove(RunState.serviceId)
+    guard let current = shown.removeValue(forKey: RunState.serviceId) else { return }
+    current.stop()
+    await current.activity.end(nil, dismissalPolicy: .immediate)
+  }
+
+  func endAtOnce() {
+    let done = DispatchSemaphore(value: 0)
+    Task.detached {
+      for activity in Activity<RunAttributes>.activities {
+        await activity.end(nil, dismissalPolicy: .immediate)
+      }
+      done.signal()
+    }
+    // iOS gives an app that ends about five seconds.
+    _ = done.wait(timeout: .now() + 2)
   }
 
   func clear() async {
@@ -104,7 +164,7 @@ final class Runs: RunDisplay {
     return Task { [weak self] in
       while true {
         do {
-          try await Task.sleep(nanoseconds: UInt64(RunState.freshness * 0.8) * 1_000_000_000)
+          try await Task.sleep(nanoseconds: UInt64(state.freshness * 0.8) * 1_000_000_000)
         } catch {
           return
         }
@@ -118,12 +178,22 @@ final class Runs: RunDisplay {
     Task { [weak self] in
       for await state in activity.activityStateUpdates {
         guard !Task.isCancelled else { return }
-        if state == .dismissed {
+        switch state {
+        case .dismissed:
           self?.wasDismissed(id)
           return
+        case .ended:
+          self?.wasEnded(id)
+          return
+        default: break
         }
       }
     }
+  }
+
+  /// iOS takes an activity away after eight hours. It may be shown anew when the app is open.
+  private func wasEnded(_ id: String) {
+    shown.removeValue(forKey: id)?.stop()
   }
 
   private func wasDismissed(_ id: String) {

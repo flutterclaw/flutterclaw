@@ -195,7 +195,8 @@ void main() {
       check().lines,
       isNot(anyOf(contains(CheckLine.battery), contains(CheckLine.pulse))),
     );
-    await expects(CheckLine.running, WhatIsFound.runsWhileOpen, Fix.serverMode);
+    app.thisPhone.settings['energy.mode'] = 'open';
+    await expects(CheckLine.running, WhatIsFound.turnedOff, Fix.turnOn);
   });
 
   testWidgets('what was mended is looked at again', (tester) async {

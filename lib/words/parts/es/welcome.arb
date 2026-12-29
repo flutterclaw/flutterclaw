@@ -123,7 +123,5 @@
   "welcomeNoteSignal": "Los mensajes nuevos de Signal empiezan chats nuevos",
   "welcomeNoteSignalAbout": "Los chats anteriores siguen ahí para leerlos.",
   "welcomeNotePlay": "Algunas cosas no están en esta versión",
-  "welcomeNotePlayAbout": "No puede controlar otras apps, detectar lugares ni ejecutar comandos de Linux.",
-  "welcomeNoteAppleMessengers": "Los mensajes se responden mientras la app está abierta",
-  "welcomeNoteAppleMessengersAbout": "El modo servidor la mantiene abierta en un cargador. Toca aquí para probarlo."
+  "welcomeNotePlayAbout": "No puede controlar otras apps, detectar lugares ni ejecutar comandos de Linux."
 }

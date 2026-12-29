@@ -1,5 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 
+import 'package:fc_runtime/fc_runtime.dart' show MessageAct;
+
 import '../adapter/channel_adapter.dart';
 import 'signal_adapter.dart';
 import 'signal_api.dart';
@@ -18,8 +20,11 @@ final class SignalChannel implements ChannelKind {
   String get name => 'Signal';
 
   @override
-  ChannelTraits get traits =>
-      const ChannelTraits(typingInterval: Duration(seconds: 10), canSync: true);
+  ChannelTraits get traits => const ChannelTraits(
+    typingInterval: Duration(seconds: 10),
+    canSync: true,
+    changes: {...MessageAct.values},
+  );
 
   @override
   List<ChannelField> get fields => const [

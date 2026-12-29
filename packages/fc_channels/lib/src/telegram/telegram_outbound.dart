@@ -81,7 +81,7 @@ final class TelegramOutbound {
           params,
           delivery.cancel,
         );
-        if (_refusesEntities(reply)) {
+        if (refusesEntities(reply)) {
           params = {...params, 'entities': null};
           reply = await _requests.call('sendMessage', params, delivery.cancel);
         }
@@ -106,7 +106,7 @@ final class TelegramOutbound {
         params,
         delivery.cancel,
       );
-      if (_refusesEntities(reply)) {
+      if (refusesEntities(reply)) {
         reply = await _requests.call('editMessageText', {
           ...params,
           'entities': null,
@@ -172,11 +172,6 @@ final class TelegramOutbound {
     }
     return reply;
   });
-
-  bool _refusesEntities(TelegramReply reply) =>
-      reply is TelegramError &&
-      reply.status == 400 &&
-      reply.saysAny(const ['entit']);
 
   /// A topic of a private chat that was deleted: the same person still gets the
   /// answer. In a group it would appear in front of other people.
@@ -252,7 +247,7 @@ final class _Delivery {
           sent.add('${reply.object.integer('message_id')}');
           return null;
         case final TelegramError error:
-          return _outcome(error, lost);
+          return outcomeOfError(error, _phrases(), lost: lost);
       }
     } on ServiceUnreachable catch (error) {
       return error.mayHaveArrived
@@ -263,23 +258,32 @@ final class _Delivery {
     }
   }
 
-  String _why(SendTrouble trouble, [String details = '']) =>
-      trouble.words(_phrases(), details: details);
+  String _why(SendTrouble trouble) => trouble.words(_phrases());
+}
 
-  SendOutcome _outcome(
-    TelegramError error,
-    SendOutcome Function(String reason) lost,
-  ) {
-    final why = error.description;
-    return switch (error.status) {
-      _ when error.status == 429 || error.retryAfter != null => SendDeferred(
-        _why(SendTrouble.mustWait),
-        retryAfter: error.retryAfter,
-      ),
-      401 || 404 => SendDeferred(_why(SendTrouble.signInRefused)),
-      409 => SendDeferred(_why(SendTrouble.refused, why)),
-      >= 500 => lost(_why(SendTrouble.unconfirmed, why)),
-      _ => SendRefused(_why(SendTrouble.refused, why)),
-    };
-  }
+/// Whether Telegram does not take the marks of a text, which can go out without
+/// them.
+bool refusesEntities(TelegramReply reply) =>
+    reply is TelegramError &&
+    reply.status == 400 &&
+    reply.saysAny(const ['entit']);
+
+/// What an [error] means for the message it is about. [lost] is the outcome when
+/// nobody knows whether Telegram has done it.
+SendOutcome outcomeOfError(
+  TelegramError error,
+  Phrases say, {
+  required SendOutcome Function(String reason) lost,
+}) {
+  final why = error.description;
+  return switch (error.status) {
+    _ when error.status == 429 || error.retryAfter != null => SendDeferred(
+      SendTrouble.mustWait.words(say),
+      retryAfter: error.retryAfter,
+    ),
+    401 || 404 => SendDeferred(SendTrouble.signInRefused.words(say)),
+    409 => SendDeferred(SendTrouble.refused.words(say, details: why)),
+    >= 500 => lost(SendTrouble.unconfirmed.words(say, details: why)),
+    _ => SendRefused(SendTrouble.refused.words(say, details: why)),
+  };
 }

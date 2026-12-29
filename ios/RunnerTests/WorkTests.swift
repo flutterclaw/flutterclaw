@@ -193,6 +193,36 @@ final class WorkTests: XCTestCase {
     leases.acquire(lease("d"))
     time.onRunningOut?()
     XCTAssertEqual(free, 4)
+    leases.willEnterForeground()
+    leases.gain(.hold)
+    leases.didEnterBackground()
+    leases.acquire(lease("e"))
+    leases.release("e")
+    XCTAssertEqual(free, 4, "The app is held and goes on")
+    leases.loseHold()
+    time.onRunningOut?()
+    XCTAssertEqual(free, 5)
+  }
+
+  /// The app is held, so nobody counts seconds until that ends.
+  @MainActor
+  func testHeldAppTakesTimeOnlyWhenTheHoldIsLost() async {
+    let time = Time()
+    let leases = Leases(time: time, extender: nil, isInBackground: false)
+    var expired: [String] = []
+    leases.onExpired = { expired.append($0) }
+    leases.acquire(lease("a"))
+    leases.gain(.hold)
+    leases.didEnterBackground()
+    XCTAssertEqual(time.begun, 0)
+    leases.loseHold()
+    XCTAssertEqual(time.begun, 1)
+    XCTAssertEqual(expired, [])
+    leases.gain(.hold)
+    XCTAssertEqual(time.ended, 1)
+    leases.loseHold()
+    time.onRunningOut?()
+    XCTAssertEqual(expired, ["a"])
   }
 
   @MainActor

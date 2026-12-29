@@ -40,6 +40,7 @@ void main() {
                 hearing: phone.hearing,
                 voice: phone.voice,
                 line: phone.line,
+                playing: phone.playing,
                 speechFile: phone.speechFile,
                 sandbox: phone.sandbox,
                 screen: phone.screen,
@@ -65,6 +66,7 @@ void main() {
           thermal: last.thermal,
           transport: last.transport,
           isOnline: last.isOnline,
+          isProven: last.isProven,
           isMetered: last.isMetered,
           isConstrained: true,
           hasVpn: last.hasVpn,
@@ -355,20 +357,58 @@ void main() {
     await host.close();
   });
 
-  test('a build without Linux says so, and iOS has no service', () async {
+  test('an iPhone goes on behind other apps', () async {
     phone.system.phone = phone.system.phone..hasSandbox = false;
     final host = await start(isAndroid: false);
-    host.availability = Availability.always;
+    host.availability = Availability.whenOpen;
     expect(host.shell, isNull);
     expect(
       host.linux.state.value,
       isA<LinuxUnsupported>().having((s) => s.isLeftOut, 'left out', isFalse),
     );
     expect(host.status.platform, 'ios');
+    // Work has a lease of its own there.
     await host.leases.acquire(WorkKind.turn);
     become(isForeground: false);
     await pumpEventQueue();
     expect(phone.system.service, isNull);
+    become();
+    host.availability = Availability.always;
+    become(isForeground: false);
+    await pumpEventQueue();
+    expect(phone.system.service, isNotNull);
+    expect(host.isServed.value, isTrue);
+    phone.system.stopServiceAs(NativeServiceStop.system);
+    await pumpEventQueue();
+    expect(host.isServed.value, isFalse);
+    phone.system.emit(Woken(reason: NativeWakeReason.pulse));
+    await pumpEventQueue();
+    expect(host.isServed.value, isTrue);
+    await host.close();
+  });
+
+  test('an iPhone in low power mode goes on', () async {
+    final host = await start(isAndroid: false);
+    host.availability = Availability.always;
+    phone.system.state.isLowPowerMode = true;
+    become(isForeground: false, battery: 15);
+    await pumpEventQueue();
+    expect(host.status.isLowPowerMode, isTrue);
+    expect(host.isServed.value, isTrue);
+    await host.close();
+  });
+
+  test('an iPhone that may not go on says what to do', () async {
+    final host = await start(isAndroid: false);
+    phone.system.isServiceRefused = true;
+    become(isForeground: false);
+    host.availability = Availability.always;
+    await pumpEventQueue();
+    expect(phone.notices.shown.keys, ['app:unreachable']);
+    expect(
+      phone.notices.shown.values.single.body,
+      allOf(startsWith('iOS '), contains('Open the app once')),
+    );
     await host.close();
   });
 

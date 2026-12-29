@@ -18,7 +18,6 @@ final class MovedNote {
     this.channelId,
     this.routineId,
     this.settings = const [],
-    this.opens,
   });
 
   final FcIcon icon;
@@ -37,9 +36,6 @@ final class MovedNote {
   /// The page of the settings where something can be done about it. Empty when
   /// there is none.
   final List<Spot> settings;
-
-  /// What helps, when that is no page of the settings.
-  final Cover? opens;
 }
 
 /// What an id is called.
@@ -299,17 +295,6 @@ MovedNote? _noteOf(
     ),
   };
 }
-
-/// An iPhone lets nobody work while the app is closed. Version 1 went on for a
-/// while after it.
-MovedNote? messengersNote(Words words, {required bool isAndroid}) => isAndroid
-    ? null
-    : MovedNote(
-        FcIcon.message,
-        words.welcomeNoteAppleMessengers,
-        words.welcomeNoteAppleMessengersAbout,
-        opens: const ServerModeCover(),
-      );
 
 /// What the app from the Play Store cannot do, although version 1 could.
 MovedNote? editionNote(

@@ -22,7 +22,8 @@ you choose. There is no server of ours in between, no account with us and no tel
 
 ## What it does
 
-**Your agents, on the phone.** Several agents with their own character, memory, skills and files. They use the calendar,
+**Your agents, on the phone.** Several agents with their own character, memory, skills and files. A new one introduces itself and
+gets to know you. They use the calendar,
 contacts, reminders, location, health data, camera, notifications and a browser. On Android the edition from GitHub also gives them a
 Linux of their own and, if you allow it, the other apps on your phone: they open, read, tap and type, while you watch and can stop
 them. Whatever cannot be undone, costs money or is private is asked first, on a card that says exactly
@@ -92,7 +93,9 @@ In a Wi-Fi network this connection is not encrypted. Use it where you trust ever
 
 Google Play does not allow these abilities for an app like this one. The full edition is on the
 [releases page](https://github.com/flutterclaw/flutterclaw/releases). On iOS agents have a Linux too, can look at
-photos, and routines can wait for a place. There is none of the rest. Messengers are answered on iOS while the app is open.
+photos, and routines can wait for a place. There is none of the rest.
+Messengers and clients are answered on iOS too while you use other apps or the phone is locked. When iOS has ended the app, or after
+a restart, open it once.
 
 ## Coming from version 1
 

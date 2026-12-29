@@ -1,12 +1,14 @@
 import 'package:fc_llm/fc_llm.dart';
 
+import '../api/session.dart';
 import '../store/message_store.dart';
 import 'texts.dart';
 
 /// Where a turn stood, read from the rows it stored.
 final class TurnTrace {
   TurnTrace(List<HistoryRow> rows)
-    : userMessageId = _userMessageOf(rows),
+    : userMessageId = _userMessageOf(rows)?.id,
+      request = _userMessageOf(rows)?.text ?? '',
       latestUserRowId = _latestUserRowOf(rows),
       segments = rows.where(_isSegment).length,
       modelCalls = rows
@@ -20,6 +22,10 @@ final class TurnTrace {
       _pieces = _piecesOf(rows);
 
   final int? userMessageId;
+
+  /// What the user wrote. Can be more than the prompt that is claimed, see
+  /// `joined_prompts.dart`. Empty without words.
+  final String request;
 
   /// The last thing the turn told the model in the role of the user: the request
   /// itself, a note or a reminder.
@@ -48,10 +54,10 @@ final class TurnTrace {
 
   String get fragmentText => _pieces.lastOrNull?.message.text ?? '';
 
-  static int? _userMessageOf(List<HistoryRow> rows) {
+  static MessageRecord? _userMessageOf(List<HistoryRow> rows) {
     for (final row in rows) {
       if (row.message.role == 'user' && row.message.submissionId != null) {
-        return row.message.id;
+        return row.message;
       }
     }
     return null;

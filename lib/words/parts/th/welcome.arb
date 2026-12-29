@@ -123,7 +123,5 @@
   "welcomeNoteSignal": "ข้อความ Signal ใหม่จะเริ่มแชทใหม่",
   "welcomeNoteSignalAbout": "แชทเก่ายังเปิดอ่านได้",
   "welcomeNotePlay": "บางอย่างไม่มีในเวอร์ชันนี้",
-  "welcomeNotePlayAbout": "ควบคุมแอปอื่น รับรู้สถานที่ หรือรันคำสั่ง Linux ไม่ได้",
-  "welcomeNoteAppleMessengers": "ตอบแอปส่งข้อความขณะเปิดแอปอยู่",
-  "welcomeNoteAppleMessengersAbout": "โหมดเซิร์ฟเวอร์จะเปิดแอปค้างไว้ขณะเสียบที่ชาร์จ แตะที่นี่เพื่อลอง"
+  "welcomeNotePlayAbout": "ควบคุมแอปอื่น รับรู้สถานที่ หรือรันคำสั่ง Linux ไม่ได้"
 }

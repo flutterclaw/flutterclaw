@@ -7,6 +7,8 @@ import android.net.ConnectivityManager.NetworkCallback
 import android.net.LinkProperties
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.net.NetworkCapabilities.NET_CAPABILITY_CAPTIVE_PORTAL
+import android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET
 import android.net.NetworkCapabilities.NET_CAPABILITY_NOT_METERED
 import android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED
 import android.net.NetworkCapabilities.TRANSPORT_CELLULAR
@@ -14,6 +16,7 @@ import android.net.NetworkCapabilities.TRANSPORT_ETHERNET
 import android.net.NetworkCapabilities.TRANSPORT_VPN
 import android.net.NetworkCapabilities.TRANSPORT_WIFI
 import android.net.NetworkRequest
+import android.util.Log
 import java.net.Inet4Address
 import java.net.InetAddress
 
@@ -22,6 +25,7 @@ internal class NetworkState(context: Context) {
     data class Snapshot(
         val transport: NativeTransport,
         val isOnline: Boolean,
+        val isProven: Boolean,
         val isMetered: Boolean,
         val isConstrained: Boolean,
         val hasVpn: Boolean,
@@ -41,7 +45,8 @@ internal class NetworkState(context: Context) {
         val capabilities = connectivity.getNetworkCapabilities(network)
         return Snapshot(
             transport = transport(capabilities),
-            isOnline = capabilities?.hasCapability(NET_CAPABILITY_VALIDATED) == true,
+            isOnline = capabilities != null && leadsOut(capabilities),
+            isProven = capabilities?.hasCapability(NET_CAPABILITY_VALIDATED) == true,
             isMetered = capabilities != null && !capabilities.hasCapability(NET_CAPABILITY_NOT_METERED),
             isConstrained = connectivity.restrictBackgroundStatus ==
                 ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED,
@@ -49,6 +54,15 @@ internal class NetworkState(context: Context) {
             localAddresses = localAddresses(),
         )
     }
+
+    /**
+     * Whether it is worth trying. That Android has validated a network says no more: it asks a
+     * server of Google for that, which whole countries, companies and blockers of ads do not let
+     * through, and everything else works there.
+     */
+    private fun leadsOut(capabilities: NetworkCapabilities) =
+        capabilities.hasCapability(NET_CAPABILITY_INTERNET) &&
+            !capabilities.hasCapability(NET_CAPABILITY_CAPTIVE_PORTAL)
 
     /** A VPN names the network below it next to itself. */
     private fun transport(capabilities: NetworkCapabilities?) = when {
@@ -91,12 +105,23 @@ internal class NetworkState(context: Context) {
 
             override fun onLinkPropertiesChanged(network: Network, properties: LinkProperties) = onChange()
         }
-        val default = callback()
-        val others = callback()
-        connectivity.registerDefaultNetworkCallback(default)
         val request = NetworkRequest.Builder().removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN).build()
-        connectivity.registerNetworkCallback(request, others)
-        callbacks = listOf(default, others)
+        callbacks = listOfNotNull(
+            registered(callback()) { connectivity.registerDefaultNetworkCallback(it) },
+            registered(callback()) { connectivity.registerNetworkCallback(request, it) },
+        )
+    }
+
+    /**
+     * Android 11 sometimes takes the app for another one and refuses. What else is watched goes on,
+     * and whoever reads still gets the truth.
+     */
+    private fun registered(callback: NetworkCallback, register: (NetworkCallback) -> Unit) = try {
+        register(callback)
+        callback
+    } catch (error: SecurityException) {
+        Log.w("fc_native", "A network is not watched: ${error.javaClass.simpleName}")
+        null
     }
 
     fun stop() {

@@ -10,7 +10,18 @@ import kotlin.test.assertTrue
 import org.junit.Test
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
 import org.robolectric.shadows.AudioDeviceInfoBuilder
+import org.robolectric.shadows.ShadowAudioManager
+
+/** The headphones are gone when they are chosen, which only the service of the system knows yet. */
+@Implements(AudioManager::class)
+class GoneHeadphones : ShadowAudioManager() {
+    @Implementation
+    override fun setCommunicationDevice(device: AudioDeviceInfo): Boolean =
+        throw IllegalArgumentException("invalid device type: ${device.type}")
+}
 
 class SystemLineSoundTest : PhoneTest() {
     private val audio = application.getSystemService(AudioManager::class.java)
@@ -59,6 +70,17 @@ class SystemLineSoundTest : PhoneTest() {
         assertTrue(audio.isSpeakerphoneOn)
         route.close()
         assertEquals(false, audio.isSpeakerphoneOn)
+        assertEquals(AudioManager.MODE_NORMAL, audio.mode)
+    }
+
+    @Test
+    @Config(sdk = [31, 36], shadows = [GoneHeadphones::class])
+    fun `a call goes on when headphones vanish while they are chosen`() {
+        shadowOf(audio).setAvailableCommunicationDevices(listOf(device(AudioDeviceInfo.TYPE_BLUETOOTH_SCO)))
+        val route = CallRoute(audio)
+        route.open()
+        assertEquals(AudioManager.MODE_IN_COMMUNICATION, audio.mode)
+        route.close()
         assertEquals(AudioManager.MODE_NORMAL, audio.mode)
     }
 }

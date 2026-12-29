@@ -123,7 +123,5 @@
   "welcomeNoteSignal": "Yeni Signal mesajları yeni sohbet başlatır",
   "welcomeNoteSignalAbout": "Eski sohbetler okunmak üzere hâlâ duruyor.",
   "welcomeNotePlay": "Bazı şeyler bu sürümde yok",
-  "welcomeNotePlayAbout": "Diğer uygulamaları kontrol edemez, yerleri fark edemez ve Linux komutları çalıştıramaz.",
-  "welcomeNoteAppleMessengers": "Mesajlaşma uygulamaları, uygulama açıkken yanıtlanır",
-  "welcomeNoteAppleMessengersAbout": "Sunucu modu uygulamayı şarjdayken açık tutar. Denemek için buraya dokunun."
+  "welcomeNotePlayAbout": "Diğer uygulamaları kontrol edemez, yerleri fark edemez ve Linux komutları çalıştıramaz."
 }

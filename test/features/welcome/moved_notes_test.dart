@@ -165,13 +165,6 @@ void main() {
     expect(note(canWatchPlaces: false).text, contains('can’t notice places'));
   });
 
-  test('an iPhone says when its messengers are answered', () {
-    expect(messengersNote(WordsEn(), isAndroid: true), isNull);
-    final note = messengersNote(WordsEn(), isAndroid: false)!;
-    expect(note.title, 'Messengers are answered while the app is open');
-    expect(note.opens, const ServerModeCover());
-  });
-
   test('a version without Linux says so', () {
     MovedNote? note({required bool isAndroid, required bool canControl}) =>
         editionNote(

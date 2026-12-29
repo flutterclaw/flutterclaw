@@ -123,7 +123,5 @@
   "welcomeNoteSignal": "رسائل Signal الجديدة تبدأ محادثات جديدة",
   "welcomeNoteSignalAbout": "المحادثات القديمة ما زالت موجودة للقراءة.",
   "welcomeNotePlay": "بعض الأشياء غير متوفرة في هذه النسخة",
-  "welcomeNotePlayAbout": "لا تستطيع التحكم في التطبيقات الأخرى، ولا ملاحظة الأماكن، ولا تشغيل أوامر Linux.",
-  "welcomeNoteAppleMessengers": "يُرد على تطبيقات المراسلة ما دام التطبيق مفتوحًا",
-  "welcomeNoteAppleMessengersAbout": "وضع الخادم يُبقيه مفتوحًا على الشاحن. اضغط هنا لتجربته."
+  "welcomeNotePlayAbout": "لا تستطيع التحكم في التطبيقات الأخرى، ولا ملاحظة الأماكن، ولا تشغيل أوامر Linux."
 }

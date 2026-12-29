@@ -123,7 +123,5 @@
   "welcomeNoteSignal": "Tin nhắn Signal mới sẽ mở đoạn chat mới",
   "welcomeNoteSignalAbout": "Các đoạn chat cũ vẫn còn để đọc.",
   "welcomeNotePlay": "Một số thứ không có trong phiên bản này",
-  "welcomeNotePlayAbout": "Phiên bản này không điều khiển được ứng dụng khác, không nhận ra địa điểm và không chạy được lệnh Linux.",
-  "welcomeNoteAppleMessengers": "Ứng dụng nhắn tin được trả lời khi ứng dụng đang mở",
-  "welcomeNoteAppleMessengersAbout": "Chế độ máy chủ giữ ứng dụng mở khi cắm sạc. Chạm vào đây để thử."
+  "welcomeNotePlayAbout": "Phiên bản này không điều khiển được ứng dụng khác, không nhận ra địa điểm và không chạy được lệnh Linux."
 }

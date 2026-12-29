@@ -123,7 +123,5 @@
   "welcomeNoteSignal": "Pesan Signal baru memulai chat baru",
   "welcomeNoteSignalAbout": "Chat lama masih ada untuk dibaca.",
   "welcomeNotePlay": "Beberapa hal tidak ada di versi ini",
-  "welcomeNotePlayAbout": "Versi ini tidak bisa mengendalikan aplikasi lain, mengenali tempat, atau menjalankan perintah Linux.",
-  "welcomeNoteAppleMessengers": "Aplikasi perpesanan dijawab selagi aplikasi terbuka",
-  "welcomeNoteAppleMessengersAbout": "Mode server menjaga aplikasi tetap terbuka di pengisi daya. Ketuk di sini untuk mencobanya."
+  "welcomeNotePlayAbout": "Versi ini tidak bisa mengendalikan aplikasi lain, mengenali tempat, atau menjalankan perintah Linux."
 }

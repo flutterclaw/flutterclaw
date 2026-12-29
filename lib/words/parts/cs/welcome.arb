@@ -123,7 +123,5 @@
   "welcomeNoteSignal": "Nové zprávy ze Signal začínají nové chaty",
   "welcomeNoteSignalAbout": "Staré chaty si stále můžete přečíst.",
   "welcomeNotePlay": "Některé věci v této verzi nejsou",
-  "welcomeNotePlayAbout": "Neumí ovládat jiné aplikace, všímat si míst ani spouštět příkazy Linuxu.",
-  "welcomeNoteAppleMessengers": "Na zprávy z komunikačních aplikací se odpovídá, když je aplikace otevřená",
-  "welcomeNoteAppleMessengersAbout": "Režim serveru ji nechává otevřenou na nabíječce. Klepnutím sem ho vyzkoušíte."
+  "welcomeNotePlayAbout": "Neumí ovládat jiné aplikace, všímat si míst ani spouštět příkazy Linuxu."
 }

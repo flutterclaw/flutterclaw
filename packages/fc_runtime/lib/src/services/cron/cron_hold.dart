@@ -22,11 +22,19 @@ CronHold? holdOf(Kernel kernel, CronJob job) {
 
 bool _runsWithoutNetwork(Kernel kernel, CronJob job) {
   final agent = kernel.agents.find(job.agentId);
-  final model =
-      job.model ?? (agent == null ? null : kernel.models.modelOf(agent));
-  // Without a model the run fails at once, and says so.
+  // The run fails at once, and says so.
+  if (agent == null) return true;
+  final models = kernel.models;
+  final model = job.model ?? models.modelOf(agent);
   if (model == null) return true;
-  return kernel.models.providers.any(
-    (provider) => provider.id == model.provider && provider.isLocal,
-  );
+  final near = {
+    for (final provider in models.providers)
+      if (provider.isLocal) provider.id,
+  };
+  return [
+    model,
+    ...agent.fallbacks,
+    if (agent.model == null && agent.fallbacks.isEmpty)
+      ...models.defaultFallbacks,
+  ].any((model) => near.contains(model.provider));
 }

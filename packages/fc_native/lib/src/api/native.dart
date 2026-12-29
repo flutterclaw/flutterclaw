@@ -8,6 +8,7 @@ import 'native_lock.dart';
 import 'native_notices.dart';
 import 'native_papers.dart';
 import 'native_places.dart';
+import 'native_playing.dart';
 import 'native_posted.dart';
 import 'native_sandbox.dart';
 import 'native_screen.dart';
@@ -34,6 +35,7 @@ final class Native {
     required this.hearing,
     required this.voice,
     required this.line,
+    required this.playing,
     required this.speechFile,
     required this.sandbox,
     required this.screen,
@@ -50,6 +52,7 @@ final class Native {
     hearing: PlatformHearing(),
     voice: PlatformSpeaker(),
     line: PlatformLine(),
+    playing: PlatformPlaying(),
     speechFile: PlatformSpeechFile(),
     sandbox: PlatformSandbox(),
     screen: PlatformScreen(),
@@ -65,6 +68,7 @@ final class Native {
   final NativeHearing hearing;
   final NativeSpeaker voice;
   final NativeLine line;
+  final NativePlaying playing;
   final NativeSpeechFile speechFile;
   final NativeSandbox sandbox;
   final NativeScreen screen;

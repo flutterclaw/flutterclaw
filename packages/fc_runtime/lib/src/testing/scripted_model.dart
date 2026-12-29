@@ -44,6 +44,9 @@ final class ScriptedModel with ScriptedLive implements LlmBackend {
   /// Null lets them use up the script like everybody else.
   ScriptedReply? subagents;
 
+  /// Runs before an account is checked, and can let it fail.
+  Future<void> Function()? onCheck;
+
   /// Lines that were not used yet.
   int get remaining => _script.length;
 
@@ -218,8 +221,10 @@ final class ScriptedModel with ScriptedLive implements LlmBackend {
       _base.verify(provider, credential);
 
   @override
-  Future<void> check(ProviderConfig provider, {bool isTrial = false}) =>
-      _base.check(provider, isTrial: isTrial);
+  Future<void> check(ProviderConfig provider, {bool isTrial = false}) async {
+    await onCheck?.call();
+    await _base.check(provider, isTrial: isTrial);
+  }
 
   @override
   Future<SignIn> startSignIn(ProviderConfig provider) =>

@@ -489,7 +489,7 @@ void main() {
       await app.pump(tester, at: _welcome, look: AppLooks.glass);
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('while the app is open'), findsOneWidget);
+      expect(find.text(shownWords.welcomeServerAboutApple), findsOneWidget);
       expect(find.text('Run in the background'), findsNothing);
       expect(find.text('Server mode'), findsOneWidget);
     });
@@ -726,6 +726,31 @@ void main() {
       expect(app.preferences.isWelcomed.value, isTrue);
     });
 
+    testWidgets('a phone that did not answer all the time can do so now', (
+      tester,
+    ) async {
+      final app = _newApp(state: PhoneReady(movedIn: _report));
+      app.thisPhone.settings['energy.mode'] = 'open';
+      await app.pump(tester, at: _welcome);
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Your agents answer only while the app is open.'),
+        findsOneWidget,
+      );
+      expect(find.text('Run in the background'), findsNothing);
+      await tester.shoot('welcome/moved-in-server');
+
+      await tester.tap(find.text('Answer all the time'));
+      await tester.pumpAndSettle();
+      expect(app.thisPhone.settings['energy.mode'], 'always');
+      expect(
+        find.text('Your agents answer only while the app is open.'),
+        findsNothing,
+      );
+      expect(find.text('Run in the background'), findsOneWidget);
+    });
+
     testWidgets('what came is in two columns if each has its line there', (
       tester,
     ) async {
@@ -754,7 +779,9 @@ void main() {
       }
     });
 
-    testWidgets('on an iPhone it says that Linux has to be installed again', (tester) async {
+    testWidgets('on an iPhone it says that Linux has to be installed again', (
+      tester,
+    ) async {
       final report = MigrationReport(
         finishedAt: DateTime(2026, 3, 18),
         counts: const MigrationCounts(agents: 1, chats: 3),
@@ -770,7 +797,10 @@ void main() {
       await tester.shoot('welcome/moved in on an iPhone');
       await tester.tap(linux);
       await tester.pumpAndSettle();
-      expect(app.navigator.place.covers.last, const SettingsCover([LinuxSpot()]));
+      expect(
+        app.navigator.place.covers.last,
+        const SettingsCover([LinuxSpot()]),
+      );
     });
 
     testWidgets('a missing key can be entered there', (tester) async {

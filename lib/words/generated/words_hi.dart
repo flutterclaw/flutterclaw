@@ -4912,6 +4912,28 @@ class WordsHi extends Words {
   }
 
   @override
+  String get chatFirstAsk => 'How would you like to begin?';
+
+  @override
+  String chatFirstAskMore(String agent) {
+    return '$agent wants to get to know you';
+  }
+
+  @override
+  String get chatFirstWrite => 'Write';
+
+  @override
+  String chatFirstWriteMore(String agent) {
+    return '$agent says hello here in the chat';
+  }
+
+  @override
+  String get chatFirstTalk => 'Talk';
+
+  @override
+  String get chatFirstTalkMore => 'Like a short call';
+
+  @override
   String get chatIdeaMeet => 'मुझे जानो';
 
   @override
@@ -5295,6 +5317,10 @@ class WordsHi extends Words {
       'आपके एजेंट WhatsApp और दूसरे मैसेजिंग ऐप में जवाब देते हैं, ऐप बंद होने पर भी।';
 
   @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
+
+  @override
   String get chatsNewsOpen =>
       'ऐप खुला होने पर आपके एजेंट WhatsApp और दूसरे मैसेजिंग ऐप में जवाब देते हैं।';
 
@@ -5614,6 +5640,17 @@ class WordsHi extends Words {
   @override
   String deedSendMessageAsk(String agent) {
     return '$agent को मैसेज भेजना है';
+  }
+
+  @override
+  String get deedChangeMessageNow => 'Changing something in a messenger';
+
+  @override
+  String get deedChangeMessageDone => 'Changed something in a messenger';
+
+  @override
+  String deedChangeMessageAsk(String agent) {
+    return '$agent wants to change something in a messenger';
   }
 
   @override
@@ -7915,6 +7952,10 @@ class WordsHi extends Words {
       'Android अभी FlutterClaw को अपने आप शुरू होने नहीं देता। वह बाद में फिर कोशिश करेगा। अगर आप एक बार ऐप खोल दें, तो आपके एजेंटों तक तुरंत पहुँचा जा सकेगा।';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'तैयार';
 
   @override
@@ -8650,6 +8691,15 @@ class WordsHi extends Words {
   @override
   String get phoneLinuxLeftOutWhy =>
       'Google Play ऐप को ऐसे प्रोग्राम चलाने नहीं देता जो उसके साथ नहीं आते। FlutterClaw का पूरा संस्करण यह कर सकता है। वह GitHub पर प्रोजेक्ट के पेज पर है, स्टोर में नहीं।';
+
+  @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
 
   @override
   String get pickModel => 'मॉडल';
@@ -10209,14 +10259,15 @@ class WordsHi extends Words {
       'इसे आपने या Android ने रोका था। जब तक आप इसे शुरू नहीं करते, आपके एजेंट सिर्फ़ ऐप खुला होने पर जवाब देते हैं।';
 
   @override
-  String get serverWhileOpen => 'ऐप खुला होने पर चालू';
-
-  @override
   String get serverSwitch => 'हर समय जवाब दें';
 
   @override
   String get serverSwitchOn =>
       'ऐप बंद और स्क्रीन बंद होने पर भी आपके एजेंट काम करते हैं। Android इसके लिए एक नोटिफ़िकेशन दिखाता है।';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff =>
@@ -10228,6 +10279,10 @@ class WordsHi extends Words {
   @override
   String get serverChargingWhy =>
       'चार्जर के बिना, एजेंट सिर्फ़ ऐप खुला होने पर जवाब देते हैं।';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10613,10 +10668,6 @@ class WordsHi extends Words {
   @override
   String get serverRunNot =>
       'इसे चलना चाहिए पर नहीं चल रहा। इसे आपने या Android ने रोका था। शुरू करने के लिए यहाँ टैप करें।';
-
-  @override
-  String get serverRunApple =>
-      'iPhone एजेंटों को सिर्फ़ ऐप खुला होने पर काम करने देता है। सर्वर मोड ऐप को खुला रखता है।';
 
   @override
   String serverAccountFine(String names) {
@@ -13272,14 +13323,6 @@ class WordsHi extends Words {
   @override
   String get welcomeNotePlayAbout =>
       'यह दूसरे ऐप कंट्रोल नहीं कर सकता, जगहों का पता नहीं लगा सकता और Linux कमांड नहीं चला सकता।';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'मैसेजिंग ऐप में जवाब ऐप खुला होने पर दिए जाते हैं';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'सर्वर मोड इसे चार्जर पर खुला रखता है। आज़माने के लिए यहाँ टैप करें।';
 
   @override
   String get welcomeNoteAppleLinux => 'Linux has to be installed again';

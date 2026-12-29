@@ -123,7 +123,5 @@
   "welcomeNoteSignal": "新的 Signal 消息会开启新对话",
   "welcomeNoteSignalAbout": "旧对话仍然可以阅读。",
   "welcomeNotePlay": "有些功能此版本没有",
-  "welcomeNotePlayAbout": "它无法控制其他应用、察觉地点或运行 Linux 命令。",
-  "welcomeNoteAppleMessengers": "应用打开时才回复通讯应用",
-  "welcomeNoteAppleMessengersAbout": "服务器模式可让应用在充电时保持打开。点按此处试一试。"
+  "welcomeNotePlayAbout": "它无法控制其他应用、察觉地点或运行 Linux 命令。"
 }

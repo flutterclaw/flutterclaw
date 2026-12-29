@@ -123,7 +123,5 @@
   "welcomeNoteSignal": "Nowe wiadomości Signal zaczynają nowe czaty",
   "welcomeNoteSignalAbout": "Stare czaty nadal można czytać.",
   "welcomeNotePlay": "Niektórych rzeczy nie ma w tej wersji",
-  "welcomeNotePlayAbout": "Nie może sterować innymi aplikacjami, zauważać miejsc ani wykonywać poleceń Linuksa.",
-  "welcomeNoteAppleMessengers": "Na wiadomości z komunikatorów odpowiada, gdy aplikacja jest otwarta",
-  "welcomeNoteAppleMessengersAbout": "Tryb serwera trzyma aplikację otwartą na ładowarce. Dotknij tutaj, aby go wypróbować."
+  "welcomeNotePlayAbout": "Nie może sterować innymi aplikacjami, zauważać miejsc ani wykonywać poleceń Linuksa."
 }

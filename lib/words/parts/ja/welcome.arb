@@ -123,7 +123,5 @@
   "welcomeNoteSignal": "Signalの新しいメッセージは新しいチャットになります",
   "welcomeNoteSignalAbout": "以前のチャットは引き続き読むことができます。",
   "welcomeNotePlay": "このバージョンにはない機能があります",
-  "welcomeNotePlayAbout": "ほかのアプリの操作、場所の検知、Linuxコマンドの実行はできません。",
-  "welcomeNoteAppleMessengers": "メッセージアプリには、アプリを開いている間に返信します",
-  "welcomeNoteAppleMessengersAbout": "サーバーモードは、充電器につないだ状態でアプリを開いたままにします。ここをタップして試せます。"
+  "welcomeNotePlayAbout": "ほかのアプリの操作、場所の検知、Linuxコマンドの実行はできません。"
 }

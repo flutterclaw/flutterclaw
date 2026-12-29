@@ -149,7 +149,12 @@ final class MessageSender {
     final answer = _leave(
       WaNode(
         'message',
-        attributes: {'id': id, 'to': chat.jid, 'type': kindOf(message)},
+        attributes: {
+          'id': id,
+          'to': chat.jid,
+          'type': kindOf(message),
+          'edit': ?changeOf(message),
+        },
         children: [
           WaNode('participants', children: sealed.nodes),
           if (sealed.needsIdentity) ?identityNode(_line),
@@ -211,6 +216,7 @@ final class MessageSender {
             'id': id,
             'to': group.jid,
             'type': kindOf(message),
+            'edit': ?changeOf(message),
             'addressing_mode': info.usesLid ? 'lid' : 'pn',
             'phash': hash,
             'expiration': ?info.expiration?.toString(),

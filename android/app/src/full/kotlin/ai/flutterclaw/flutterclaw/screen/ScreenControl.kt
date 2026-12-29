@@ -371,13 +371,14 @@ class ScreenControl internal constructor(
         }
     }
 
-    /** After a start of the process, the system needs a moment to connect a service that is on. */
+    /** After the process has ended, the system connects a service that is on again, some seconds later. */
     private suspend fun awaitService(): ScreenService {
         repeat(CONNECT_LOOKS) {
             service?.let { return it }
             if (access() != ScreenAccess.ON) throw off()
             delay(CONNECT_PAUSE_MILLIS)
         }
+        // Whoever asks for the access as well knows that it is on all the same.
         throw off()
     }
 
@@ -390,7 +391,7 @@ class ScreenControl internal constructor(
     private companion object {
         const val MOST_ELEMENTS = 1_000L
         const val MOST_WAIT_MILLIS = 60_000L
-        const val CONNECT_LOOKS = 20
+        const val CONNECT_LOOKS = 80
         const val CONNECT_PAUSE_MILLIS = 100L
         const val OPEN_MILLIS = 4_000L
         const val OPEN_PAUSE_MILLIS = 150L
