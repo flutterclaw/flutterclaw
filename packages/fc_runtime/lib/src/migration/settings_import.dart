@@ -12,6 +12,7 @@ import '../services/mail/mail_settings.dart';
 import '../services/models/provider_settings.dart';
 import '../services/shared/names.dart';
 import '../services/skills/skill_hub_account.dart';
+import '../tools/net/shown_address.dart';
 import '../tools/web/web_search_tool.dart';
 import 'legacy_config.dart';
 import 'legacy_tools.dart';
@@ -72,7 +73,8 @@ final class SettingsImport {
     settings['voice_call'] = {'model': ?model, if (hasVoice) 'voice': voice};
   }
 
-  /// The gateway takes no key with fewer characters: it could be guessed.
+  /// Version 1 made long keys. A shorter one was chosen by the user, and somebody
+  /// in the same network might guess it.
   static const int _shortestToken = 16;
 
   Future<void> _gateway() async {
@@ -99,7 +101,7 @@ final class SettingsImport {
     if (token == null) return;
     _secrets.keep(gatewayTokenName, token);
     if (token.length < _shortestToken) {
-      _journal.note(MigrationNoticeKind.gatewayKeyTooShort);
+      _journal.note(MigrationNoticeKind.gatewayKeyIsShort);
     }
     if (!const {'127.0.0.1', 'localhost', '::1'}.contains(host)) {
       settings['gateway'] = {...?settings.object('gateway'), 'lan': true};
@@ -114,9 +116,9 @@ final class SettingsImport {
         _program(server, servers);
         continue;
       }
-      final url = _addressOf(server);
-      final given = server.text('name') ?? url?.host ?? 'server';
-      if (url == null) {
+      final address = _addressOf(server);
+      final given = server.text('name') ?? address?.host ?? 'server';
+      if (address == null) {
         _journal.note(MigrationNoticeKind.mcpServerOff, {
           'server': given,
           'reason': 'address',
@@ -124,11 +126,18 @@ final class SettingsImport {
         continue;
       }
       final name = _nameOf(given, servers);
+      final url = address.replace(userInfo: '');
+      final shown = shownAddress(url);
       final headers = server.object('headers') ?? const {};
       final token = await _tokenOf(server, headers, name);
       final others = {
+        // What the requests of version 1 made of it.
+        if (address.userInfo.isNotEmpty)
+          'authorization':
+              'Basic ${base64Encode(utf8.encode(address.userInfo))}',
         for (final MapEntry(:key, :value) in headers.entries)
-          if (_bearerIn(key, value) == null) key.toLowerCase(): '$value',
+          if (_bearerIn(key, value) == null && !isOwnHeader(key))
+            key.toLowerCase(): '$value',
       };
       final canSend = others.entries.every(
         (header) => isHeader(header.key, header.value),
@@ -138,17 +147,13 @@ final class SettingsImport {
           url.isScheme('https') ||
           ProviderSettings.isHomeAddress(url) ||
           token == null && others.isEmpty;
-      final isClean = !SecretTransfer.isIn('$url');
       final wasOn = server.boolean('enabled') ?? true;
-      final isOn = wasOn && isSafe && isClean && canSend;
-      servers[name] = {
-        'url': '${isClean ? url : url.replace(query: '')}'.replaceFirst(
-          RegExp(r'\?$'),
-          '',
-        ),
-        'enabled': isOn,
-      };
+      final isOn = wasOn && isSafe && canSend;
+      servers[name] = {'url': '$shown', 'enabled': isOn};
       if (isOn) mcpServers++;
+      if (shown != url) {
+        _secrets.keep(McpSettings.addressSecretOf(name), '$url');
+      }
       if (token != null) {
         _secrets.keep('mcp_token_$name', token);
         // Ties it to the server, as the runtime does.
@@ -164,7 +169,7 @@ final class SettingsImport {
       if (wasOn && !isOn) {
         _journal.note(MigrationNoticeKind.mcpServerOff, {
           'server': name,
-          'reason': isSafe && isClean ? 'headers' : 'address',
+          'reason': isSafe ? 'headers' : 'address',
         });
       }
     }
@@ -282,9 +287,7 @@ final class SettingsImport {
     final isUsable =
         url != null &&
         url.host.isNotEmpty &&
-        url.userInfo.isEmpty &&
-        (url.isScheme('https') || url.isScheme('http')) &&
-        RegExp(r'^https?://[^\s@]+$').hasMatch('$url');
+        (url.isScheme('https') || url.isScheme('http'));
     return isUsable ? url.removeFragment() : null;
   }
 

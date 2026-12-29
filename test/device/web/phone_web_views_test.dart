@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/device/camera/temp_files.dart';
 import 'package:flutterclaw/device/web/page_scripts.dart';
 import 'package:flutterclaw/device/web/phone_web_views.dart';
-import 'package:flutterclaw/device/web/profile_keeper.dart';
 import 'package:flutterclaw/device/web/shown_page.dart';
 import 'package:flutterclaw/device/web/web_engine.dart';
 
@@ -24,25 +23,21 @@ Matcher _unavailable(Obstacle obstacle) => throwsA(
 void main() {
   late Directory directory;
   late FakeEngine engine;
-  late ManualClock clock;
   late StreamController<void> warnings;
   late bool isOnScreen;
   late Future<bool> Function(ShownPage page, CancelToken end) show;
 
   PhoneWebViews create() => PhoneWebViews(
     engine: engine,
-    keeper: ProfileKeeper(() async => directory.path),
     show: (page, end) => show(page, end),
     files: TemporaryFiles(base: () async => directory),
     isOnScreen: () => isOnScreen,
     memoryWarnings: warnings.stream,
-    clock: clock,
   );
 
   setUp(() {
     directory = Directory.systemTemp.createTempSync('fc_views_');
     engine = FakeEngine();
-    clock = ManualClock();
     warnings = StreamController.broadcast();
     isOnScreen = true;
     show = (_, _) async => true;
@@ -54,10 +49,8 @@ void main() {
 
   Future<WebView> open(
     PhoneWebViews views, {
-    String profile = 'ada',
     Future<bool> Function(Uri)? allows,
   }) => views.open(
-    profile: profile,
     allows: allows ?? (address) async => address.host != 'evil.example',
     proxy: _proxy,
   );
@@ -353,12 +346,6 @@ void main() {
       await pumpEventQueue();
       await expectLater(
         second.letUserContinue(askedBy: 'Ada', reason: ''),
-        _unavailable(Obstacle.busy),
-      );
-      // A page that the user is reading is not idle.
-      clock.advance(const Duration(hours: 1));
-      await expectLater(
-        open(views, profile: 'bob'),
         _unavailable(Obstacle.busy),
       );
       done.complete(false);

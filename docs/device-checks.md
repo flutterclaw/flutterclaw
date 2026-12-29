@@ -127,8 +127,9 @@ Repeat 28 and 29 with the oldest iPhone there is.
     Android and Safari on an iPhone, and no web view. Ask for the page as a computer sees it: it changes and the tab stays.
 43. Have an agent click on a link that opens a window, and on a button that opens one with a script. Both open as a tab. Let
     it close the first tab and go on in the second.
-44. Sign in on a site through `browser_ask_user`. Let the agent read the cookies of the site: the card names it, and the answer
-    has those hidden from scripts too. Delete them, open the page again: you are signed out.
+44. Sign in on a site through `browser_ask_user`. Close the app and open it again: every agent of the phone is still signed in
+    there. Let one read the cookies of the site: the card names it, and the answer has those hidden from scripts too. Delete
+    them, open the page again: you are signed out. Sign in once more and choose *Sign out of all websites* under *Privacy*.
 45. Run a script on a page, and one on each page that opens. Both cards show the whole script. After *Always* neither is asked
     about on this site, and on another one it is.
 46. Turn off pictures for a tab and open a page with many: none appears, and the text does. Tell a map a place: it shows it, and

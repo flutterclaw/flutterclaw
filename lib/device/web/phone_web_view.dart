@@ -32,8 +32,7 @@ final class PhoneWebView implements WebView, PageListener {
     required this._onClosed,
     required this._begin,
     this._patience = const Duration(seconds: 20),
-    this._clock = const SystemClock(),
-  }) : _lastUse = _clock.elapsed();
+  });
 
   final Future<bool> Function(Uri address) _allows;
   final ShowPage _show;
@@ -45,7 +44,6 @@ final class PhoneWebView implements WebView, PageListener {
   final Future<EnginePage> Function(PageListener listener, PageDress dress)
   _begin;
   final Duration _patience;
-  final Clock _clock;
 
   final PageLoad _load = PageLoad();
   late final PageNews _news = PageNews(onTooMuch: onCrashed);
@@ -65,11 +63,6 @@ final class PhoneWebView implements WebView, PageListener {
   String _title = '';
   bool _isShown = false;
   bool _isClosed = false;
-  int _working = 0;
-  Duration _lastUse;
-
-  /// How long nobody has done anything with it. Null while somebody does.
-  Duration? get idleFor => _working > 0 ? null : _clock.elapsed() - _lastUse;
 
   Future<void> start() async => _page = await _begin(this, const PageDress());
 
@@ -89,7 +82,7 @@ final class PhoneWebView implements WebView, PageListener {
     Uri address, {
     Duration timeout = const Duration(seconds: 30),
     CancelToken? cancel,
-  }) => _work(() async {
+  }) async {
     final page = _open;
     cancel?.throwIfCancelled();
     _news.startOver();
@@ -122,7 +115,7 @@ final class PhoneWebView implements WebView, PageListener {
         );
       }
     }
-  });
+  }
 
   @override
   Future<bool> back() => _leaf((page) => page.back);
@@ -130,43 +123,44 @@ final class PhoneWebView implements WebView, PageListener {
   @override
   Future<bool> forward() => _leaf((page) => page.forward);
 
-  Future<bool> _leaf(Future<bool> Function() Function(EnginePage page) turn) =>
-      _work(() async {
-        final page = _open;
-        _load.expect();
-        if (!await askEngine(turn(page))) {
-          _load.dropped();
-          return false;
-        }
-        if (!await _load.wait(const Duration(seconds: 10))) _load.dropped();
-        _throwIfClosed();
-        return true;
-      });
+  Future<bool> _leaf(
+    Future<bool> Function() Function(EnginePage page) turn,
+  ) async {
+    final page = _open;
+    _load.expect();
+    if (!await askEngine(turn(page))) {
+      _load.dropped();
+      return false;
+    }
+    if (!await _load.wait(const Duration(seconds: 10))) _load.dropped();
+    _throwIfClosed();
+    return true;
+  }
 
   @override
   Future<Object?> run(
     String body, {
     Map<String, Object?> arguments = const {},
     Duration timeout = const Duration(seconds: 15),
-  }) => _work(() => _calls.runOrClose(body, arguments, timeout));
+  }) async => _calls.runOrClose(body, arguments, timeout);
 
   @override
   Future<Object?> runInPage(
     String body, {
     Duration timeout = const Duration(seconds: 30),
-  }) => _work(() => _calls.runInPage(body, timeout));
+  }) async => _calls.runInPage(body, timeout);
 
   @override
-  Future<void> startWith(List<String> scripts) => _work(() async {
+  Future<void> startWith(List<String> scripts) async {
     await askEngine(() => _open.startWith(scripts));
     _starts = scripts;
-  });
+  }
 
   @override
   String get userAgent => _open.userAgent;
 
   @override
-  Future<void> dress(PageDress dress) => _work(() async {
+  Future<void> dress(PageDress dress) async {
     final before = _open;
     if (_isShown) throw _isBusy;
     // It does nothing any more, so it says nothing either.
@@ -188,7 +182,7 @@ final class PhoneWebView implements WebView, PageListener {
     }
     _page = page;
     if (_starts.isNotEmpty) await askEngine(() => page.startWith(_starts));
-  });
+  }
 
   @override
   Future<List<WebCookie>> cookies() =>
@@ -206,28 +200,26 @@ final class PhoneWebView implements WebView, PageListener {
   Future<T> _withCookies<T>(
     Future<T> Function(EngineCookies cookies, Uri at) use, {
     required T orElse,
-  }) => _work(() async {
+  }) async {
     final cookies = _open.cookies;
     final at = address;
     return at == null ? orElse : await askEngine(() => use(cookies, at));
-  });
+  }
 
   @override
-  Future<void> tap(double x, double y) => _work(() async {
+  Future<void> tap(double x, double y) async {
     _news.startOver();
     await _calls.tap(x, y);
-  });
+  }
 
   @override
-  Future<void> settled({Duration timeout = const Duration(seconds: 5)}) =>
-      _work(
-        () => settlePage(
-          _load,
-          _windows,
-          _calls,
-          timeout: timeout,
-          isClosed: () => _isClosed,
-        ),
+  Future<void> settled({Duration timeout = const Duration(seconds: 5)}) async =>
+      settlePage(
+        _load,
+        _windows,
+        _calls,
+        timeout: timeout,
+        isClosed: () => _isClosed,
       );
 
   @override
@@ -235,15 +227,13 @@ final class PhoneWebView implements WebView, PageListener {
     bool isWholePage = false,
     int maxSize = 1600,
     PagePart? part,
-  }) => _work(
-    () => takePicture(
-      _open,
-      isWholePage: isWholePage && !_isShown,
-      maxSize: maxSize,
-      part: part,
-      files: _files,
-      script: _calls.run,
-    ),
+  }) async => takePicture(
+    _open,
+    isWholePage: isWholePage && !_isShown,
+    maxSize: maxSize,
+    part: part,
+    files: _files,
+    script: _calls.run,
   );
 
   @override
@@ -251,7 +241,7 @@ final class PhoneWebView implements WebView, PageListener {
     required String askedBy,
     required String reason,
     CancelToken? cancel,
-  }) => _work(() async {
+  }) async {
     final page = _open;
     cancel?.throwIfCancelled();
     if (!_isOnScreen()) {
@@ -279,7 +269,7 @@ final class PhoneWebView implements WebView, PageListener {
     } finally {
       _isShown = false;
     }
-  });
+  }
 
   static const PhoneUnavailable _isBusy = PhoneUnavailable(
     Obstacle.busy,
@@ -399,15 +389,5 @@ final class PhoneWebView implements WebView, PageListener {
 
   void _throwIfClosed() {
     if (_isClosed) throw PageCalls.gone;
-  }
-
-  Future<T> _work<T>(Future<T> Function() work) async {
-    _working++;
-    try {
-      return await work();
-    } finally {
-      _working--;
-      _lastUse = _clock.elapsed();
-    }
   }
 }

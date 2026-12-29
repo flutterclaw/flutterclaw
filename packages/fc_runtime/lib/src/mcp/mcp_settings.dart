@@ -6,6 +6,7 @@ import 'package:fc_core/fc_core.dart';
 import '../api/mcp_server.dart';
 import '../kernel/kernel.dart';
 import '../tools/net/address_guard.dart';
+import '../tools/net/shown_address.dart';
 import '../tools/text_window.dart';
 import 'mcp_program_kind.dart';
 
@@ -125,6 +126,7 @@ final class McpSettings {
   }
 
   Future<void> forget(String name) async {
+    await _kernel.host.secrets.delete(addressSecretOf(name));
     await storeHeaders(name, null, const {});
     await forgetCredential(name);
   }
@@ -141,6 +143,48 @@ final class McpSettings {
     await _kernel.host.secrets.write(_secretOf(name), token);
     _kernel.storage.write(_originKeyOf(name), originOfServer(url));
   }
+
+  // Addresses. One with a key in it is in the keychain, and the configuration
+  // has stars where the key is.
+
+  /// The keychain entry with all of the address of the server [name].
+  static String addressSecretOf(String name) => 'mcp_address_$name';
+
+  /// Where requests to [server] go. If its address was changed behind our back,
+  /// that is the new one, and the key goes nowhere.
+  Future<Uri> addressOf(McpServer server) async {
+    final shown = server.url!;
+    if (!hasStars(shown)) return shown;
+    final whole = await _wholeAddressOf(server.name);
+    return whole == null || behindStars(shown, whole) == null
+        ? shown
+        : Uri.parse(whole);
+  }
+
+  /// Keeps [url] for the server [name], which was [before] until now. Gives what
+  /// the configuration gets. Stars in [url] are what somebody was shown, and mean
+  /// what they meant there.
+  Future<Uri> storeAddress(String name, Uri url, McpServer? before) async {
+    final known = hasStars(url) ? await _wholeAddressOf(name) : null;
+    final whole = switch (before?.url) {
+      final shown? when known != null => withoutStars(
+        url,
+        shown: shown,
+        whole: known,
+      ),
+      _ => url,
+    };
+    final shown = shownAddress(whole);
+    if (shown == whole) {
+      await _kernel.host.secrets.delete(addressSecretOf(name));
+    } else {
+      await _kernel.host.secrets.write(addressSecretOf(name), '$whole');
+    }
+    return shown;
+  }
+
+  Future<String?> _wholeAddressOf(String name) =>
+      _kernel.host.secrets.read(addressSecretOf(name));
 
   // Headers. Their names are not in the configuration either, because only
   // together with their values do they mean anything.
@@ -250,6 +294,7 @@ final class McpSettings {
       jsonEncode({'program': identity, 'values': all}),
     );
     await _kernel.host.secrets.delete(_secretOf(name));
+    await _kernel.host.secrets.delete(addressSecretOf(name));
     await storeHeaders(name, null, const {});
     _kernel.storage.write(_originKeyOf(name), identity);
   }

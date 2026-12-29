@@ -178,21 +178,37 @@ Map<String, String> numbersOfVersion1(LegacyFiles? link) =>
 
 Map<String, String> _numbersIn(JsonMap credentials) {
   final me = credentials.object('me');
+  final ourLid = _lidIn(me?['lid']);
+  final ourNumber = _numberIn(me?['id']);
+  final pairs = [
+    for (final MapEntry(:key, :value)
+        in (credentials.object('pnToLid') ?? const {}).entries)
+      (_lidIn(value), _numberIn(key)),
+    for (final MapEntry(:key, :value)
+        in (credentials.object('lidToPn') ?? const {}).entries)
+      (_lidIn(key), _numberIn(value)),
+  ];
   return {
-    for (final (lid, id) in [
-      for (final MapEntry(:key, :value)
-          in (credentials.object('lidToPn') ?? const {}).entries)
-        (key, value),
-      (me?.text('lid'), me?['id']),
-    ])
-      if ((_jidOfLid.firstMatch(lid ?? '')?[1], id) case (
-        final user?,
-        final String id,
-      ))
-        if (_jidOfNumber.firstMatch(id)?[1] case final number?)
-          '$user@lid': '$number@$_server',
+    for (final pair in pairs)
+      // Version 1 noted the user and whoever they wrote to from another device
+      // as one person. Then only the list for the other direction is right.
+      if (pair case (final lid?, final number?)
+          when ourLid == null || (lid == ourLid) == (number == ourNumber))
+        lid: number,
+    ?ourLid: ?ourNumber,
   };
 }
+
+/// Such an id without its device, or null for anything else.
+String? _lidIn(Object? id) => switch (_jidOfLid.firstMatch('$id')?[1]) {
+  final user? => '$user@lid',
+  null => null,
+};
+
+String? _numberIn(Object? id) => switch (_jidOfNumber.firstMatch('$id')?[1]) {
+  final user? => '$user@$_server',
+  null => null,
+};
 
 /// The id by which version 2 knows the person that version 1 or its user wrote
 /// down as [written]: the number where it is known.

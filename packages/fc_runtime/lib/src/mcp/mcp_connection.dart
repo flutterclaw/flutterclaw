@@ -24,6 +24,7 @@ final class McpConnection implements McpClient {
     required this._credentials,
     required this._appVersion,
     required this._onToolsChanged,
+    this._address,
     this.resumeDelay = const Duration(seconds: 1),
     Reach? reach,
   }) : _reach = reach ?? ConfiguredReach(url);
@@ -33,6 +34,9 @@ final class McpConnection implements McpClient {
   static const Duration quickTimeout = McpClient.quickTimeout;
   final Uri url;
   final SafeHttp _http;
+
+  /// Gives [url] with what of it nobody else may see. Null when that is nothing.
+  final Future<Uri> Function()? _address;
 
   /// The headers with the secrets of the owner. Read for every request, so a new
   /// one works at once.
@@ -52,6 +56,8 @@ final class McpConnection implements McpClient {
   static const int _maxAsides = 8;
 
   final Reach _reach;
+
+  Future<Uri> _whole() async => await _address?.call() ?? url;
 
   late final McpEventStream _stream = McpEventStream(
     url: url,
@@ -127,7 +133,7 @@ final class McpConnection implements McpClient {
     try {
       final response = await _http.send(
         'DELETE',
-        url,
+        await _whole(),
         cancel: cancel,
         headers: _headersOf(era),
         credentials: await _credentials(),
@@ -244,7 +250,7 @@ final class McpConnection implements McpClient {
     JsonMap? message,
   }) async => _http.send(
     method,
-    to,
+    to == url ? await _whole() : to,
     cancel: cancel,
     headers: {
       if (message == null)
@@ -268,7 +274,7 @@ final class McpConnection implements McpClient {
     try {
       return await _http.send(
         'POST',
-        url,
+        await _whole(),
         cancel: cancel,
         headers: {'Content-Type': 'application/json', ...headers},
         credentials: await _credentials(),

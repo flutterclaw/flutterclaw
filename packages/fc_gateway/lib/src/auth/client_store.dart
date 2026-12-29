@@ -131,7 +131,7 @@ final class ClientStore {
 
   /// Creates an access key with a [token] that programs know already. Returns the
   /// client it belongs to, which is an earlier one when there is one, or null for
-  /// a token that is too short or too long to be accepted.
+  /// a token that is empty or too long to be accepted.
   ClientRecord? importKey({required String label, required String token}) {
     if (!TokenStore.isAcceptable(token)) return null;
     if (_find(token, TokenPurpose.values.toSet()) case (final client, _)?) {

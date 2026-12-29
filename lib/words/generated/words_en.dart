@@ -12431,6 +12431,19 @@ class WordsEn extends Words {
       'Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.';
 
   @override
+  String get settingsPrivacySites => 'Sign out of all websites';
+
+  @override
+  String get settingsPrivacySitesTitle => 'Sign out of all websites?';
+
+  @override
+  String get settingsPrivacySitesDone => 'Signed out of all websites';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'Your agents share one browser. This deletes its sign-ins and everything else that websites have stored there.';
+
+  @override
   String get settingsLockFace => 'Ask for Face ID';
 
   @override
@@ -14075,10 +14088,6 @@ class WordsEn extends Words {
       'They waited for something that the old version never noticed.';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'They look at a device in your own network. Turn them on if they may open its address.';
-
-  @override
   String get welcomeNoteHeartbeat => 'The heartbeat is a routine now';
 
   @override
@@ -14243,11 +14252,11 @@ class WordsEn extends Words {
       'It was open to other devices in version 1, and now is again for who has a key. You can change that on the page “Server”, under “Apps and computers”.';
 
   @override
-  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+  String get welcomeNoteGatewayKey => 'The key for this phone is short';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+      'Programs go on with it. Others in your network could guess it, so better make a new one on the page “Server”, under “Apps and computers”.';
 
   @override
   String get welcomeNoteSearch =>
@@ -14279,11 +14288,11 @@ class WordsEn extends Words {
   String get welcomeNotePluginsAbout => 'Skills and services do this now.';
 
   @override
-  String get welcomeNoteBrowser => 'Sign in to websites again';
+  String get welcomeNoteBrowser => 'Saved browser profiles were not moved';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'What the browser of your agents was signed in to was not moved.';
+      'Your agents stay signed in where their browser was signed in last.';
 
   @override
   String get welcomeNoteAppleLinux => 'Linux has to be installed again';

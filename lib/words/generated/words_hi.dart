@@ -12445,6 +12445,19 @@ class WordsHi extends Words {
       'एजेंट अपने जवाबों में तस्वीरें दिखा सकते हैं। तस्वीर जिस साइट से आती है, उसे पता चलता है कि तस्वीर लोड हुई।';
 
   @override
+  String get settingsPrivacySites => 'सभी वेबसाइटों से साइन आउट करें';
+
+  @override
+  String get settingsPrivacySitesTitle => 'सभी वेबसाइटों से साइन आउट करें?';
+
+  @override
+  String get settingsPrivacySitesDone => 'सभी वेबसाइटों से साइन आउट किया गया';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'आपके एजेंट एक ही ब्राउज़र इस्तेमाल करते हैं। इससे उसके साइन-इन और वेबसाइटों का वहाँ सहेजा गया बाकी सब कुछ मिट जाता है।';
+
+  @override
   String get settingsLockFace => 'Face ID माँगें';
 
   @override
@@ -14088,10 +14101,6 @@ class WordsHi extends Words {
       'वे ऐसी चीज़ का इंतज़ार कर रहे थे जिसका पता पुराने संस्करण को कभी नहीं चला।';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'ये आपके अपने नेटवर्क के किसी डिवाइस को देखते हैं। अगर इन्हें उसका पता खोलने की अनुमति है, तो इन्हें चालू करें।';
-
-  @override
   String get welcomeNoteHeartbeat => 'हार्टबीट अब एक रूटीन है';
 
   @override
@@ -14255,12 +14264,11 @@ class WordsHi extends Words {
       'यह वर्शन 1 में दूसरे डिवाइस के लिए खुला था, और अब जिनके पास कुंजी है उनके लिए फिर से खुला है। आप इसे “सर्वर” पेज पर “ऐप और कंप्यूटर” के अंदर बदल सकते हैं।';
 
   @override
-  String get welcomeNoteGatewayKey =>
-      'प्रोग्रामों को इस फ़ोन के लिए नई कुंजी चाहिए';
+  String get welcomeNoteGatewayKey => 'इस फ़ोन की कुंजी छोटी है';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'पुरानी इतनी छोटी थी कि दूसरे उसका अंदाज़ा लगा सकते थे। “सर्वर” पेज पर “ऐप और कंप्यूटर” के अंदर नई बनाएँ।';
+      'प्रोग्राम उसका इस्तेमाल जारी रखते हैं। आपके नेटवर्क पर दूसरे उसका अंदाज़ा लगा सकते हैं, इसलिए “सर्वर” पेज पर “ऐप और कंप्यूटर” के अंदर नई बनाना बेहतर है।';
 
   @override
   String get welcomeNoteSearch =>
@@ -14292,11 +14300,12 @@ class WordsHi extends Words {
   String get welcomeNotePluginsAbout => 'यह काम अब स्किल और सेवाएँ करती हैं।';
 
   @override
-  String get welcomeNoteBrowser => 'वेबसाइटों में दोबारा साइन इन करें';
+  String get welcomeNoteBrowser =>
+      'सहेजी गई ब्राउज़र प्रोफ़ाइलें यहाँ नहीं लाई गईं';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'आपके एजेंटों का ब्राउज़र जहाँ साइन इन था, वह यहाँ नहीं लाया गया।';
+      'ब्राउज़र पिछली बार जहाँ साइन इन था, आपके एजेंट वहाँ साइन इन रहते हैं।';
 
   @override
   String get welcomeNoteAppleLinux => 'Linux फिर से इंस्टॉल करना होगा';

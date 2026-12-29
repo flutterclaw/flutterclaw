@@ -12072,6 +12072,19 @@ class WordsJa extends Words {
       'エージェントは回答に画像を表示できます。画像の提供元サイトには、読み込まれたことが伝わります。';
 
   @override
+  String get settingsPrivacySites => 'すべてのウェブサイトからサインアウト';
+
+  @override
+  String get settingsPrivacySitesTitle => 'すべてのウェブサイトからサインアウトしますか？';
+
+  @override
+  String get settingsPrivacySitesDone => 'すべてのウェブサイトからサインアウトしました';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'エージェントは1つのブラウザを共有しています。そのサインイン状態と、ウェブサイトがそこに保存したものをすべて削除します。';
+
+  @override
   String get settingsLockFace => 'Face IDを必要にする';
 
   @override
@@ -13651,10 +13664,6 @@ class WordsJa extends Words {
   String get welcomeNoteRoutinesNeverRan => '旧バージョンでは一度も検知されなかったことを待っていました。';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'あなたのネットワーク内の機器を確認するルーティンです。そのアドレスを開いてもよければオンにしてください。';
-
-  @override
   String get welcomeNoteHeartbeat => 'ハートビートはルーティンになりました';
 
   @override
@@ -13808,11 +13817,11 @@ class WordsJa extends Words {
       'バージョン1ではほかのデバイスに開放されていました。今は再び、キーを持つ相手に開放されています。「サーバー」ページの「アプリとコンピュータ」で変更できます。';
 
   @override
-  String get welcomeNoteGatewayKey => 'プログラムには、このスマートフォンの新しいキーが必要です';
+  String get welcomeNoteGatewayKey => 'このスマートフォンのキーは短いです';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      '古いキーは短すぎて、ほかの人に推測されるおそれがありました。「サーバー」ページの「アプリとコンピュータ」で新しいキーを作成してください。';
+      'プログラムは引き続きこのキーを使います。同じネットワークのほかの人に推測されるおそれがあるので、「サーバー」ページの「アプリとコンピュータ」で新しいキーを作成することをおすすめします。';
 
   @override
   String get welcomeNoteSearch => 'エージェントは別のサービスでウェブを検索します';
@@ -13843,10 +13852,10 @@ class WordsJa extends Words {
   String get welcomeNotePluginsAbout => '今後はスキルとサービスがその役割を担います。';
 
   @override
-  String get welcomeNoteBrowser => 'ウェブサイトにもう一度サインインしてください';
+  String get welcomeNoteBrowser => '保存したブラウザのプロファイルは引き継がれませんでした';
 
   @override
-  String get welcomeNoteBrowserAbout => 'エージェントのブラウザでサインインしていた状態は引き継がれませんでした。';
+  String get welcomeNoteBrowserAbout => 'ブラウザで最後にサインインしていたサイトには、サインインしたままです。';
 
   @override
   String get welcomeNoteAppleLinux => 'Linuxをもう一度インストールする必要があります';

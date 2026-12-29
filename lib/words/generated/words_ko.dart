@@ -12078,6 +12078,19 @@ class WordsKo extends Words {
       '에이전트는 답변에 이미지를 표시할 수 있어요. 이미지를 제공하는 사이트는 이미지를 불러왔다는 것을 알게 돼요.';
 
   @override
+  String get settingsPrivacySites => '모든 웹사이트에서 로그아웃';
+
+  @override
+  String get settingsPrivacySitesTitle => '모든 웹사이트에서 로그아웃할까요?';
+
+  @override
+  String get settingsPrivacySitesDone => '모든 웹사이트에서 로그아웃했어요';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      '에이전트들은 브라우저 하나를 함께 써요. 그곳의 로그인과 웹사이트가 저장한 모든 것을 삭제해요.';
+
+  @override
   String get settingsLockFace => 'Face ID 요구';
 
   @override
@@ -13657,10 +13670,6 @@ class WordsKo extends Words {
       '이전 버전이 한 번도 알아차리지 못한 일을 기다리고 있었어요.';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      '내 네트워크에 있는 기기를 확인하는 루틴이에요. 그 주소를 열어도 되면 켜세요.';
-
-  @override
   String get welcomeNoteHeartbeat => 'Heartbeat 기능이 이제 루틴으로 바뀌었어요';
 
   @override
@@ -13816,11 +13825,11 @@ class WordsKo extends Words {
       '버전 1에서 다른 기기에 열려 있었고, 이제 키가 있는 사람에게 다시 열려 있어요. “서버” 페이지의 “앱과 컴퓨터”에서 바꿀 수 있어요.';
 
   @override
-  String get welcomeNoteGatewayKey => '프로그램에 이 휴대폰의 새 키가 필요해요';
+  String get welcomeNoteGatewayKey => '이 휴대폰의 키가 짧아요';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      '이전 키는 너무 짧아서 다른 사람이 추측할 수 있었어요. “서버” 페이지의 “앱과 컴퓨터”에서 새 키를 만드세요.';
+      '프로그램은 이 키를 계속 사용해요. 네트워크의 다른 사람이 추측할 수 있으니 “서버” 페이지의 “앱과 컴퓨터”에서 새 키를 만드는 편이 좋아요.';
 
   @override
   String get welcomeNoteSearch => '에이전트가 다른 서비스로 웹을 검색해요';
@@ -13851,10 +13860,10 @@ class WordsKo extends Words {
   String get welcomeNotePluginsAbout => '이제 스킬과 서비스가 그 일을 해요.';
 
   @override
-  String get welcomeNoteBrowser => '웹사이트에 다시 로그인하세요';
+  String get welcomeNoteBrowser => '저장해 둔 브라우저 프로필은 옮겨지지 않았어요';
 
   @override
-  String get welcomeNoteBrowserAbout => '에이전트의 브라우저에서 로그인해 둔 상태는 옮겨지지 않았어요.';
+  String get welcomeNoteBrowserAbout => '브라우저가 마지막으로 로그인해 둔 곳에는 그대로 로그인되어 있어요.';
 
   @override
   String get welcomeNoteAppleLinux => 'Linux를 다시 설치해야 해요';

@@ -12612,6 +12612,19 @@ class WordsAr extends Words {
       'يمكن للوكلاء إظهار صور في إجاباتهم. يعلم الموقع الذي تأتي منه الصورة أنها حُمّلت.';
 
   @override
+  String get settingsPrivacySites => 'تسجيل الخروج من كل المواقع';
+
+  @override
+  String get settingsPrivacySitesTitle => 'تسجيل الخروج من كل المواقع؟';
+
+  @override
+  String get settingsPrivacySitesDone => 'تم تسجيل الخروج من كل المواقع';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'يتشارك وكلاؤك متصفحًا واحدًا. يحذف هذا عمليات تسجيل الدخول فيه وكل ما حفظته المواقع هناك.';
+
+  @override
   String get settingsLockFace => 'طلب Face ID';
 
   @override
@@ -14333,10 +14346,6 @@ class WordsAr extends Words {
       'كانت تنتظر شيئًا لم يلاحظه الإصدار القديم قط.';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'إنها تطّلع على جهاز في شبكتك الخاصة. فعّلها إذا كان يُسمح لها بفتح عنوانه.';
-
-  @override
   String get welcomeNoteHeartbeat => 'أصبح Heartbeat روتينًا الآن';
 
   @override
@@ -14501,12 +14510,11 @@ class WordsAr extends Words {
       'كان مفتوحًا للأجهزة الأخرى في الإصدار 1، وهو الآن مفتوح من جديد لمن لديه مفتاح. يمكنك تغيير ذلك في صفحة «الخادم»، ضمن «التطبيقات وأجهزة الكمبيوتر».';
 
   @override
-  String get welcomeNoteGatewayKey =>
-      'تحتاج البرامج إلى مفتاح جديد لهذا الهاتف';
+  String get welcomeNoteGatewayKey => 'مفتاح هذا الهاتف قصير';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'كان القديم قصيرًا إلى حدّ أن غيرك كان يستطيع تخمينه. أنشئ مفتاحًا جديدًا في صفحة «الخادم»، ضمن «التطبيقات وأجهزة الكمبيوتر».';
+      'تواصل البرامج استخدامه. قد يخمّنه غيرك في شبكتك، لذا يُستحسن أن تنشئ مفتاحًا جديدًا في صفحة «الخادم»، ضمن «التطبيقات وأجهزة الكمبيوتر».';
 
   @override
   String get welcomeNoteSearch => 'يبحث وكلاؤك في الويب بخدمة أخرى';
@@ -14541,11 +14549,11 @@ class WordsAr extends Words {
   String get welcomeNotePluginsAbout => 'تقوم المهارات والخدمات بذلك الآن.';
 
   @override
-  String get welcomeNoteBrowser => 'سجّل الدخول إلى المواقع من جديد';
+  String get welcomeNoteBrowser => 'لم تُنقل ملفات تعريف المتصفح المحفوظة';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'لم يُنقل ما كان متصفح وكلائك قد سجّل الدخول إليه.';
+      'يبقى وكلاؤك مسجّلي الدخول حيث كان المتصفح مسجّلًا آخر مرة.';
 
   @override
   String get welcomeNoteAppleLinux => 'يجب تثبيت Linux من جديد';

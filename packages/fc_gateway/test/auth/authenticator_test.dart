@@ -5,7 +5,6 @@ import 'package:fc_gateway/src/auth/client_store.dart';
 import 'package:fc_gateway/src/auth/gateway_db.dart';
 import 'package:fc_gateway/src/auth/setup_codes.dart';
 import 'package:fc_gateway/src/auth/ticket_office.dart';
-import 'package:fc_gateway/src/server/guards.dart';
 import 'package:fc_gateway/src/server/request.dart';
 import 'package:fc_openclaw/fc_openclaw.dart' as openclaw;
 import 'package:test/test.dart';
@@ -21,7 +20,7 @@ void main() {
     clock = ManualClock();
     clients = ClientStore(GatewayDb.memory(), clock: clock);
     tickets = TicketOffice(clock);
-    auth = Authenticator(clients, tickets, AttemptLimiter(clock));
+    auth = Authenticator(clients, tickets, clock);
     key = clients.createKey(label: 'Key');
   });
 
@@ -74,6 +73,44 @@ void main() {
       auth.ofRequest(request(query: {'token': key.token})),
       isA<NoCredential>(),
     );
+  });
+
+  group('a short key of version 1', () {
+    AuthResult come(String token, {String from = '192.168.1.7'}) =>
+        auth.ofRequest(
+          request(
+            headers: {'Authorization': 'Bearer $token'},
+            peer: Peer(address: from),
+          ),
+        );
+    setUp(() => clients.importKey(label: 'Old', token: '4321'));
+
+    test('is not found by trying one after the other', () {
+      for (var i = 0; i < 8; i++) {
+        expect(come('100$i'), isA<BadCredential>());
+      }
+      expect(come('4321'), isA<BadCredential>());
+      expect(come('4321', from: '192.168.1.8'), isA<Authenticated>());
+      expect(come(key.token), isA<Authenticated>());
+      clock.advance(const Duration(seconds: 61));
+      expect(come('4321'), isA<Authenticated>());
+    });
+
+    test('nor from many addresses', () {
+      for (var i = 0; i < 30; i++) {
+        expect(come('10$i', from: '192.168.1.${10 + i}'), isA<BadCredential>());
+      }
+      expect(come('4321', from: '192.168.1.99'), isA<BadCredential>());
+      expect(come(key.token, from: '192.168.1.99'), isA<Authenticated>());
+      clock.advance(const Duration(seconds: 61));
+      expect(come('4321', from: '192.168.1.99'), isA<Authenticated>());
+    });
+
+    test('works as often as somebody comes with it', () {
+      for (var i = 0; i < 100; i++) {
+        expect(come('4321'), isA<Authenticated>());
+      }
+    });
   });
 
   test('a refresh token opens nothing', () {

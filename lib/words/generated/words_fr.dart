@@ -12532,6 +12532,21 @@ class WordsFr extends Words {
       'Les agents peuvent montrer des images dans leurs réponses. Le site d’où vient une image apprend qu’elle a été chargée.';
 
   @override
+  String get settingsPrivacySites => 'Se déconnecter de tous les sites web';
+
+  @override
+  String get settingsPrivacySitesTitle =>
+      'Se déconnecter de tous les sites web ?';
+
+  @override
+  String get settingsPrivacySitesDone =>
+      'Déconnexion de tous les sites web effectuée';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'Vos agents partagent un même navigateur. Cela supprime ses sessions ouvertes et tout ce que les sites web y ont enregistré.';
+
+  @override
   String get settingsLockFace => 'Exiger Face ID';
 
   @override
@@ -14200,10 +14215,6 @@ class WordsFr extends Words {
       'Elles attendaient quelque chose que l’ancienne version ne remarquait jamais.';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'Elles consultent un appareil sur votre propre réseau. Activez-les si elles peuvent ouvrir son adresse.';
-
-  @override
   String get welcomeNoteHeartbeat => 'Le heartbeat est devenu une routine';
 
   @override
@@ -14371,12 +14382,11 @@ class WordsFr extends Words {
       'Il était ouvert aux autres appareils dans la version 1, et l’est de nouveau pour qui possède une clé. Vous pouvez changer cela sur la page « Serveur », sous « Apps et ordinateurs ».';
 
   @override
-  String get welcomeNoteGatewayKey =>
-      'Les programmes ont besoin d’une nouvelle clé pour ce téléphone';
+  String get welcomeNoteGatewayKey => 'La clé de ce téléphone est courte';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'L’ancienne était si courte que d’autres pouvaient la deviner. Créez-en une nouvelle sur la page « Serveur », sous « Apps et ordinateurs ».';
+      'Les programmes continuent de l’utiliser. D’autres personnes sur votre réseau pourraient la deviner. Mieux vaut en créer une nouvelle sur la page « Serveur », sous « Apps et ordinateurs ».';
 
   @override
   String get welcomeNoteSearch =>
@@ -14411,11 +14421,12 @@ class WordsFr extends Words {
       'Les compétences et les services s’en chargent désormais.';
 
   @override
-  String get welcomeNoteBrowser => 'Reconnectez-vous aux sites web';
+  String get welcomeNoteBrowser =>
+      'Les profils de navigateur enregistrés n’ont pas été transférés';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'Les sessions ouvertes dans le navigateur de vos agents n’ont pas été transférées.';
+      'Vos agents restent connectés là où le navigateur l’était en dernier.';
 
   @override
   String get welcomeNoteAppleLinux => 'Linux doit être réinstallé';

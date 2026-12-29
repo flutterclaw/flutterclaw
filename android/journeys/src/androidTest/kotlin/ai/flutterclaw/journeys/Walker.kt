@@ -78,7 +78,7 @@ class Walker(private val companion: String?) {
         val argument = step.argument.replace("\$answer", answer)
         remark = null
         // After these the same screen no longer means that nothing has come of the last touch.
-        if (step.verb in setOf("open", "kill", "leave", "return", "back", "link", "turn", "drag")) {
+        if (step.verb in setOf("open", "kill", "leave", "return", "back", "link", "turn")) {
             touch = null
         }
         when (step.verb) {
@@ -103,7 +103,10 @@ class Walker(private val companion: String?) {
             "back" -> device.pressBack()
             "drag" -> {
                 val words = argument.split(" ", limit = 2)
-                drag(if (words[0] == "up") -0.3 else 0.3, words.getOrNull(1)?.let { find(it).middle })
+                // What it starts at can still be missing because the last touch was lost.
+                val start = words.getOrNull(1)?.let { find(it).middle }
+                touch = null
+                drag(if (words[0] == "up") -0.3 else 0.3, start)
             }
             "turn" ->
                 if (argument == "landscape") device.setOrientationLandscape()

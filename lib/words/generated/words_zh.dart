@@ -11871,6 +11871,19 @@ class WordsZh extends Words {
   String get settingsPrivacyPicturesNote => '智能体可以在回答中显示图片。图片来源网站会得知图片被加载过。';
 
   @override
+  String get settingsPrivacySites => '退出所有网站的登录';
+
+  @override
+  String get settingsPrivacySitesTitle => '退出所有网站的登录？';
+
+  @override
+  String get settingsPrivacySitesDone => '已退出所有网站的登录';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      '你的智能体共用一个浏览器。此操作会删除其中的登录状态，以及网站在其中保存的其他所有内容。';
+
+  @override
   String get settingsLockFace => '需要面容 ID';
 
   @override
@@ -13416,9 +13429,6 @@ class WordsZh extends Words {
   String get welcomeNoteRoutinesNeverRan => '它们等待的事情，旧版本从来没有察觉到。';
 
   @override
-  String get welcomeNoteRoutinesHomePage => '它们会查看你自己网络中的设备。如果它们可以打开其地址，请开启。';
-
-  @override
   String get welcomeNoteHeartbeat => '“心跳”现在是一个定时任务';
 
   @override
@@ -13571,11 +13581,11 @@ class WordsZh extends Words {
       '它在版本 1 中向其他设备开放，现在再次对持有密钥者开放。你可以在“服务器”页面的“应用和电脑”下更改。';
 
   @override
-  String get welcomeNoteGatewayKey => '程序需要本机的新密钥';
+  String get welcomeNoteGatewayKey => '本机的密钥很短';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      '旧密钥太短，别人可能猜得出来。请在“服务器”页面的“应用和电脑”下生成新密钥。';
+      '程序会继续使用它。你网络中的其他人可能猜得出来，最好在“服务器”页面的“应用和电脑”下生成新密钥。';
 
   @override
   String get welcomeNoteSearch => '你的智能体改用另一项服务联网搜索';
@@ -13606,10 +13616,10 @@ class WordsZh extends Words {
   String get welcomeNotePluginsAbout => '现在由技能和服务来完成这些事。';
 
   @override
-  String get welcomeNoteBrowser => '请重新登录网站';
+  String get welcomeNoteBrowser => '已保存的浏览器配置没有迁移过来';
 
   @override
-  String get welcomeNoteBrowserAbout => '智能体浏览器中的登录状态没有迁移过来。';
+  String get welcomeNoteBrowserAbout => '浏览器上次登录的网站仍保持登录。';
 
   @override
   String get welcomeNoteAppleLinux => '需要重新安装 Linux';

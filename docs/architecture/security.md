@@ -467,9 +467,14 @@ so an answer that got lost does not sign anybody out. A minute after that, seein
 it again means that somebody copied it, and the whole sign-in ends.
 
 Hashes are plain SHA-256: the tokens are 256 random bits, so there is nothing to
-guess. Every client is listed with its last use and can be signed out, which closes
-its connections at once. Whether a client may approve actions or change settings
-can be changed at any time and applies to its next request.
+guess. The exception is a key that somebody made up for version 1, which goes on as it is, and the user is told if it is short.
+Of keys with fewer than 16 characters only eight wrong ones in a minute are looked up for an address, and thirty for all of them.
+After that every short key is refused as a wrong one until the minute is over, also the right one and wherever it is used, so
+trying them all takes hours even for four digits.
+
+After eight wrong keys of any length in a minute an address waits up to three seconds for each refusal, so that it does not keep the
+phone busy. Every client is listed with its last use and can be signed out, which closes its connections at once. Whether a client
+may approve actions or change settings can be changed at any time and applies to its next request.
 
 **The key of a webhook** belongs to one routine and does one thing: it tells that routine that something happened. It
 reads nothing, starts nothing else, and is no key of a client. It is shown once and stored as a hash. A wrong one is
@@ -671,6 +676,11 @@ An MCP server that is started by a command is a program of a stranger on the pho
   the configuration, in the script that starts it or in the log that the page shows. What looks like
   a secret in a pasted command becomes a variable.
 
+Many services give each user an address with a key in it. All of such an address is in the keychain, and
+the configuration has stars in place of the key (`mcp?api_key=***`), so that is what pages, agents,
+clients, logs and errors have. Somebody who changes another part of it leaves the stars there. The key
+goes to the address it came with, and to no other server.
+
 The token and other headers for a server with an address belong to its host. When a service is
 changed to another host or another program, its values and files are deleted, and what was
 allowed for its tools does not count any more: a permission names the tool as it was described and
@@ -733,7 +743,7 @@ routine names the site.
 **A page in the home network that a routine watches** (`home` in `when`), such as that of a router, is no public address, and
 all other private addresses stay closed to routines. The owner agrees to exactly that address for that routine: with a switch
 below it in the app, or on a card when an agent makes, changes or resumes the routine. Nobody else can, and no other routine
-gets it. A redirect to another private address is not followed, and the addresses where clouds keep secrets are refused all the same.
+gets it. A page that version 1 watched there goes on being watched. A redirect to another private address is not followed, and the addresses where clouds keep secrets are refused all the same.
 
 This is what gets through:
 
@@ -747,9 +757,15 @@ This is what gets through:
 
 ## The browser of the agents
 
-Each agent has a browser of its own, with its own cookies. It is the web view of the system and
+The agents of the phone share one browser, as in version 1. It is the web view of the system and
 opens only what `WebGate` allows: no addresses of the home network, whatever name or redirect
 leads there. Everything a page, a script or a cookie returns is text from outside and marked as such.
+
+**Where the user has signed in stays signed in**, for every agent of the phone, until the site ends it or the user
+chooses **Sign out of all websites** under **Privacy**. The system keeps one store for all web views of an app, so agents
+with stores of their own would have to sign in again at each change. The other side of it: whoever may write to one of the
+agents, such as a contact on a messenger or an agent of a machine that is let in, can have it look at pages with these
+sign-ins. What acts there has a card for the owner. Groups and strangers have no browser.
 
 **What only looks needs no card.** That is the outline, tabs, forward and back, waiting, hovering,
 the code of a page, what it loaded, a picture, another size, and the page for a computer.

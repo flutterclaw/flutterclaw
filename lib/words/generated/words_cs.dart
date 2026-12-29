@@ -12562,6 +12562,19 @@ class WordsCs extends Words {
       'Agenti mohou v odpovědích ukazovat obrázky. Web, ze kterého obrázek pochází, se dozví, že byl načten.';
 
   @override
+  String get settingsPrivacySites => 'Odhlásit se ze všech webů';
+
+  @override
+  String get settingsPrivacySitesTitle => 'Odhlásit se ze všech webů?';
+
+  @override
+  String get settingsPrivacySitesDone => 'Odhlášeno ze všech webů';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'Vaši agenti sdílejí jeden prohlížeč. Smažou se jeho přihlášení a vše ostatní, co v něm weby uložily.';
+
+  @override
   String get settingsLockFace => 'Vyžadovat Face ID';
 
   @override
@@ -14242,10 +14255,6 @@ class WordsCs extends Words {
       'Čekaly na něco, čeho si stará verze nikdy nevšimla.';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'Dívají se na zařízení ve vaší vlastní síti. Zapněte je, pokud smějí otevírat jeho adresu.';
-
-  @override
   String get welcomeNoteHeartbeat => 'Z funkce Heartbeat je teď rutina';
 
   @override
@@ -14409,12 +14418,11 @@ class WordsCs extends Words {
       'Ve verzi 1 byl otevřený jiným zařízením a pro ta, která mají klíč, teď znovu je. Změnit to můžete na stránce „Server“ v části „Aplikace a počítače“.';
 
   @override
-  String get welcomeNoteGatewayKey =>
-      'Programy potřebují k tomuto telefonu nový klíč';
+  String get welcomeNoteGatewayKey => 'Klíč k tomuto telefonu je krátký';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'Starý byl tak krátký, že ho ostatní mohli uhodnout. Vytvořte nový na stránce „Server“ v části „Aplikace a počítače“.';
+      'Programy ho používají dál. Ostatní ve vaší síti by ho mohli uhodnout, proto raději vytvořte nový na stránce „Server“ v části „Aplikace a počítače“.';
 
   @override
   String get welcomeNoteSearch =>
@@ -14448,11 +14456,11 @@ class WordsCs extends Words {
   String get welcomeNotePluginsAbout => 'Nahrazují je dovednosti a služby.';
 
   @override
-  String get welcomeNoteBrowser => 'Přihlaste se na weby znovu';
+  String get welcomeNoteBrowser => 'Uložené profily prohlížeče se nepřenesly';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'Přihlášení z prohlížeče vašich agentů se nepřenesla.';
+      'Vaši agenti zůstávají přihlášeni tam, kde byl prohlížeč přihlášený naposledy.';
 
   @override
   String get welcomeNoteAppleLinux => 'Linux je třeba nainstalovat znovu';

@@ -12605,6 +12605,19 @@ class WordsUk extends Words {
       'Агенти можуть показувати зображення у відповідях. Сайт, з якого береться зображення, дізнається, що його завантажили.';
 
   @override
+  String get settingsPrivacySites => 'Вийти з усіх сайтів';
+
+  @override
+  String get settingsPrivacySitesTitle => 'Вийти з усіх сайтів?';
+
+  @override
+  String get settingsPrivacySitesDone => 'Вихід з усіх сайтів виконано';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'Ваші агенти мають один спільний браузер. Його входи на сайти та все інше, що сайти в ньому зберегли, буде видалено.';
+
+  @override
   String get settingsLockFace => 'Запитувати Face ID';
 
   @override
@@ -14298,10 +14311,6 @@ class WordsUk extends Words {
       'Вони чекали на те, чого стара версія ніколи не помічала.';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'Вони перевіряють пристрій у вашій власній мережі. Увімкніть їх, якщо їм можна відкривати його адресу.';
-
-  @override
   String get welcomeNoteHeartbeat => 'Heartbeat тепер є сценарієм';
 
   @override
@@ -14468,12 +14477,11 @@ class WordsUk extends Words {
       'У версії 1 він був відкритий для інших пристроїв і тепер знову відкритий для тих, хто має ключ. Це можна змінити на сторінці «Сервер», у розділі «Застосунки й комп’ютери».';
 
   @override
-  String get welcomeNoteGatewayKey =>
-      'Програмам потрібен новий ключ для цього телефона';
+  String get welcomeNoteGatewayKey => 'Ключ для цього телефона короткий';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'Старий ключ був таким коротким, що інші могли б його вгадати. Створіть новий на сторінці «Сервер», у розділі «Застосунки й комп’ютери».';
+      'Програми й далі його використовують. Інші у вашій мережі могли б його вгадати, тож краще створіть новий на сторінці «Сервер», у розділі «Застосунки й комп’ютери».';
 
   @override
   String get welcomeNoteSearch =>
@@ -14507,11 +14515,11 @@ class WordsUk extends Words {
   String get welcomeNotePluginsAbout => 'Тепер це роблять навички й сервіси.';
 
   @override
-  String get welcomeNoteBrowser => 'Увійдіть на сайти знову';
+  String get welcomeNoteBrowser => 'Збережені профілі браузера не перенесено';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'Входи на сайти, виконані в браузері ваших агентів, не перенесено.';
+      'Останні входи на сайти в браузері ваших агентів збереглися.';
 
   @override
   String get welcomeNoteAppleLinux => 'Linux треба встановити заново';

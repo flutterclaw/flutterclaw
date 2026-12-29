@@ -8,7 +8,6 @@ import 'package:fc_gateway/src/auth/sign_in.dart';
 import 'package:fc_gateway/src/auth/ticket_office.dart';
 import 'package:fc_gateway/src/context.dart';
 import 'package:fc_gateway/src/live_connections.dart';
-import 'package:fc_gateway/src/server/guards.dart';
 import 'package:fc_gateway/src/settings.dart';
 import 'package:test/test.dart';
 
@@ -24,7 +23,7 @@ void main() {
       GatewayContext(
         runtime: FakeRuntime(),
         clients: clients,
-        auth: Authenticator(clients, tickets, AttemptLimiter(clock)),
+        auth: Authenticator(clients, tickets, clock),
         tickets: tickets,
         signIns: SignInBroker(clients),
         setupCodes: SetupCodeDesk(),

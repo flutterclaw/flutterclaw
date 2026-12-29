@@ -83,11 +83,12 @@ and without the keys of the device there is no link to take.
 
 WhatsApp has two ids for everybody, the number and one that ends in `@lid`. Version 1 called a chat by the one that the
 last message had come with, mostly the latter, and this version calls it by the number. So the conversations get the number
-where `creds.json` knows it. Two of the same person become one that goes on and one that leads to it, as after a reset.
+where `creds.json` knows it, in either of its two lists: writing from another device overwrote a pair in one of them. Two of
+the same person become one that goes on, the one that was used last, and one that leads to it, as after a reset.
 
 A phone that moved in before this version could take the link over is not changed
 without asking: weeks have passed. The inbox and the page of WhatsApp offer to go on with
-the old link, or to leave it.
+the old link, or to leave it. The offer stands until the settings have the link, also when the app ends in between.
 
 The files of version 1 have private keys in the clear. They are deleted once the link works
 with its new store. Until then they count as data of version 1 on the page about storage,
@@ -132,10 +133,10 @@ copied. No more than one line of a transcript is in memory at a time.
 | `config.json`: `live_voice_name`, `live_voice_model_id` | `voice_call.voice`, when another voice than the usual one was chosen for calls, and `voice_call.model`, when one was chosen |
 | Dictation sent what was said after three seconds of silence | It still does. *Send what I dictate* on the page *Voice* turns that off |
 | The accessibility service, with which an agent could operate every app | The user allows each app by name. Every app can be allowed but FlutterClaw itself and the lock of the phone, see [security.md](security.md#the-screen-of-the-phone). A phone that answers all the time switches its screen on for this without being told |
-| `config.json`: `gateway` | `gateway.*` with the same port. It is open to the network (`lan`) if it was, which needed a token, and the user is told. `webhook_enabled: false` turns the API server off. `auto_start` also decides `energy.mode`: `always`, or `open` if it was off; the page "Your phone is now a server" has the switch for it. The old token goes to the keychain as `gateway_version1_token`, for the gateway to make an access key named "Version 1" of it. One with fewer than 16 characters is not taken, and the user is told |
+| `config.json`: `gateway` | `gateway.*` with the same port. It is open to the network (`lan`) if it was, which needed a token, and the user is told. `webhook_enabled: false` turns the API server off. `auto_start` also decides `energy.mode`: `always`, or `open` if it was off; the page "Your phone is now a server" has the switch for it. The old token goes to the keychain as `gateway_version1_token`, for the gateway to make an access key named "Version 1" of it. One with fewer than 16 characters is one the user made up: it goes on too, and they are told that others in the network might guess it |
 | The token of ClawHub in the keychain | `skills_hub_token` there |
 | `config.json`: `heartbeat` | A routine that reads `HEARTBEAT.md`, at the same interval, from 5 minutes to a day. It goes on if the heartbeat was on, and is paused if it was off. Nothing if `HEARTBEAT.md` says no more than the template. The user is told |
-| `config.json`: `mcp_servers` | `mcp_servers.<name>`. Tokens, headers and variables go to the keychain. A server started by a command waits until the user allows it on its page, and for Linux if that is missing. One without HTTPS outside the home network is turned off |
+| `config.json`: `mcp_servers` | `mcp_servers.<name>`. Tokens, headers, variables and addresses with a key in them go to the keychain. A name and a password in the address become the header that the requests had. Headers that every request has anyway are left out. A server started by a command waits until the user allows it on its page, and for Linux if that is missing. One without HTTPS outside the home network is turned off |
 | `config.json`: `email_accounts` | `email_accounts.<id>`, always encrypted, with the password from the keychain. Version 1 had no page for them, so only who wrote them into the file has any. Without a password, or without usable servers, the user is told |
 | `workspace/sessions/*.jsonl` | Sessions and messages in `state.db`, chats without an index entry included |
 | `rewind` and `compaction` entries | Hidden and summarised rows, as in version 2. They are replayed in order: what was taken back stays away, and nothing else does. The numbers in them count what version 1 had in memory. After a restart or a summary that was not always the conversation, because it brought back messages that had been taken back and left out later ones, so the memory is replayed as well |
@@ -151,7 +152,7 @@ copied. No more than one line of a transcript is in memory at a time.
 | `memory/YYYY-MM-DD.md` | `memories/daily/` |
 | `AGENTS.md`, `TOOLS.md` | `workspace/AGENTS.md`, with the tools as a section |
 | Other files of the agent's workspace | `workspace/`, without the records version 1 kept there (`automation/rules.json` and the like, which become routines) and the copies of transcripts in `sessions/` |
-| `automation/rules.json`, `watcher/watchers.json`, `geofence/fences.json` | Routines that start [because something happened](runtime.md#what-starts-because-something-happened). A rule and the watcher or place that set it off become one, with the tasks of the rules it led to. What only noted that something happened is paused, because nobody said what to do then, and so is what waited for something that version 1 never told it. A watcher that looked more often than every 5 minutes looks every 5 minutes, one of a page in the home network is paused until the user agrees to its address, and of more than 20 places the rest are paused |
+| `automation/rules.json`, `watcher/watchers.json`, `geofence/fences.json` | Routines that start [because something happened](runtime.md#what-starts-because-something-happened). A rule and the watcher or place that set it off become one, with the tasks of the rules it led to. What only noted that something happened is paused, because nobody said what to do then, and so is what waited for something that version 1 never told it. A watcher that looked more often than every 5 minutes looks every 5 minutes, one of a page in the home network goes on there, and of more than 20 places the rest are paused |
 | Reminders that were planned (`schedule_reminder`) | [Reminders](runtime.md#reminders). On Android fc_native reads the list of the plugin that kept them, once; on iOS the system still has them |
 | `skills/<name>/` | `skills/<name>/`, unless a bundled skill replaces it |
 | `cron/jobs.json` | Routines. One that repeats goes on with its next time. A single date that has passed runs once at the first start, late, as version 1 did it, unless version 1 stopped in the middle of it. A day of the month together with a weekday still has to match both, which cron says as `*/31,1-7 * 1`. Results go to the messenger, where version 1 sent them, when exactly one chat is in use there and it is with the only person who may write; otherwise they are in the app. A weekday or a day of the month now counts: version 1 ran `0 9 * * 1` every day, because it took the other field for a match. The user is told about each. They are paused if their schedule cannot be read or cannot be said in cron (`13 * 5`, only a Friday the 13th), if they belong to an agent that was not active and so never ran, or if they may have run already |
@@ -167,7 +168,7 @@ stays as it is; version 1 never sent one.
 
 What a user made or set up and will miss is told after the update, by name where there is one
 (`leftover_import.dart`): rules, watchers and places without a successor, the action center, plugins,
-browser sign-ins and the search service. Whoever comes from an iPhone or iPad also reads that
+saved browser profiles and the search service. Whoever comes from an iPhone or iPad also reads that
 Linux has to be installed once more, until it is. The rest is only listed here.
 
 The app for Android has the id and the key of version 1, so it is installed over it and over every version
@@ -190,8 +191,8 @@ settings must not change, because Android keeps the switch by the name.
 - `/unsafe` without a word, which allowed the next call that was refused: a card asks about each one now. `/unsafe on` and `off`
   are other names for `/yolo`, and some commands never run. `/sh`, `/doctor`, `/export` and `/agent` are for the owner now, and `/btw`
   and `/rewind` work as before.
-- Provider cookies, and the browser profiles of version 1: every agent has one of its own now, and the user signs in
-  there once more.
+- Provider cookies, and the browser profiles that an agent had saved under a name with `save_profile`. What the browser of the
+  agents was signed in to last stays: it is the same store of the system.
 - What was installed in the Linux of an iPhone. Version 1 had one for another processor. The files of its machine are
   deleted at the first start, and Linux is installed again when the user wants it. Its home directory and the files it
   shared with the app then move to `flutterclaw-1` in the home of `default` (`OldSandbox.swift`).
@@ -225,7 +226,7 @@ The importers run once more, into a home beside the real one, and only these pie
 | Rules, watchers, places | their agent is still there. They are paused when there are too many routines or places already |
 | The heartbeat, and routines with a day and a weekday | 2.0.0 had paused the routine, and nobody has changed it |
 | Conversations on WhatsApp under the number of the person | version 1 knew it |
-| Results of a routine to a messenger | nobody has changed the routine, and still only the user can write there. For WhatsApp, which 2.0.0 did not have, they wait (`migration.results` in `state.db`) until it is set up, with the old link or a new one, and then the same holds |
+| Results of a routine to a messenger | nobody has changed the routine, and still only the user can write there. For WhatsApp, which 2.0.0 did not have, they wait (`migration.results` in `state.db`) until it is set up, with the old link or a new one, and somebody can write there. Then the same holds |
 | Services that are programs | no service has their name. They wait for consent |
 | Services with headers, or without encryption and without a key | their address is the same. They are turned on again if 2.0.0 had turned them off |
 | Groups without a mention | it is the same bot or number, and the user has not said yes or no to the group. Of the people who may write there, those who still are let in |
@@ -248,7 +249,7 @@ Four things of the migration above do not come:
 - `energy.mode` stays as it is. The usual value already means all the time once there is an agent and an account, and
   "only while the app is open" would take it away from messengers that 2.0.0 kept connected.
 - A messenger that was open to everybody goes on asking about new people. Nothing opens to strangers without a word.
-- Plugins and sign-ins of the browser are not mentioned: the user knows by now.
+- Plugins and saved browser profiles are not mentioned: the user knows by now.
 
 The app can end at any point:
 

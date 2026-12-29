@@ -138,9 +138,6 @@ final class AutomationImport {
     } else if (_writer.isFull ||
         trigger is PlaceCrossed && _places >= LocalCronTriggers.maxPlaces) {
       problem = RoutineIssue.tooMany;
-    } else if (trigger is PageChanged && trigger.isHome) {
-      // Turning it on is the yes to this address.
-      problem ??= RoutineIssue.homePage;
     }
     final isActive = wasOn && problem == null;
     if (isActive && trigger is PlaceCrossed) _places++;

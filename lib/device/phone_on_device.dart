@@ -55,7 +55,6 @@ import 'speech/phone_speech.dart';
 import 'speech/sound.dart';
 import 'web/inapp_engine.dart';
 import 'web/phone_web_views.dart';
-import 'web/profile_keeper.dart';
 import 'web/web_page.dart';
 
 /// This phone, over the plugins and fc_native.
@@ -216,12 +215,10 @@ final class PhoneOnDevice implements Phone {
         pixelRatio: () =>
             binding.platformDispatcher.views.first.devicePixelRatio,
       ),
-      keeper: ProfileKeeper(() async => directory.path),
       show: showWebPage(navigator),
       files: files,
       isOnScreen: isOnScreen,
       memoryWarnings: presence.memoryWarnings,
-      clock: clock,
     );
 
     unawaited(permissions.refresh());

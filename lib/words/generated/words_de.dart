@@ -12517,6 +12517,19 @@ class WordsDe extends Words {
       'Agenten können in ihren Antworten Bilder zeigen. Die Website, von der ein Bild stammt, erfährt, dass es geladen wurde.';
 
   @override
+  String get settingsPrivacySites => 'Von allen Websites abmelden';
+
+  @override
+  String get settingsPrivacySitesTitle => 'Von allen Websites abmelden?';
+
+  @override
+  String get settingsPrivacySitesDone => 'Von allen Websites abgemeldet';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'Deine Agenten teilen sich einen Browser. Das löscht seine Anmeldungen und alles andere, was Websites dort gespeichert haben.';
+
+  @override
   String get settingsLockFace => 'Face ID verlangen';
 
   @override
@@ -14174,10 +14187,6 @@ class WordsDe extends Words {
       'Sie haben auf etwas gewartet, das die alte Version nie bemerkt hat.';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'Sie sehen sich ein Gerät in deinem eigenen Netzwerk an. Aktiviere sie, wenn sie seine Adresse öffnen dürfen.';
-
-  @override
   String get welcomeNoteHeartbeat => 'Der Heartbeat ist jetzt eine Routine';
 
   @override
@@ -14345,11 +14354,11 @@ class WordsDe extends Words {
 
   @override
   String get welcomeNoteGatewayKey =>
-      'Programme brauchen einen neuen Schlüssel für dieses Telefon';
+      'Der Schlüssel für dieses Telefon ist kurz';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'Der alte war so kurz, dass andere ihn erraten konnten. Erstelle einen neuen auf der Seite „Server“ unter „Apps und Computer“.';
+      'Programme benutzen ihn weiter. Andere in deinem Netz könnten ihn erraten. Erstelle besser einen neuen auf der Seite „Server“ unter „Apps und Computer“.';
 
   @override
   String get welcomeNoteSearch =>
@@ -14382,11 +14391,12 @@ class WordsDe extends Words {
       'Das übernehmen jetzt Fähigkeiten und Dienste.';
 
   @override
-  String get welcomeNoteBrowser => 'Melde dich neu bei Websites an';
+  String get welcomeNoteBrowser =>
+      'Gespeicherte Browserprofile wurden nicht übernommen';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'Die Anmeldungen im Browser deiner Agenten wurden nicht übernommen.';
+      'Deine Agenten bleiben dort angemeldet, wo der Browser zuletzt angemeldet war.';
 
   @override
   String get welcomeNoteAppleLinux => 'Linux muss erneut installiert werden';

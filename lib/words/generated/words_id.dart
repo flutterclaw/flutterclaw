@@ -12422,6 +12422,19 @@ class WordsId extends Words {
       'Agen bisa menampilkan gambar dalam jawabannya. Situs asal gambar akan tahu bahwa gambarnya dimuat.';
 
   @override
+  String get settingsPrivacySites => 'Keluar dari semua situs web';
+
+  @override
+  String get settingsPrivacySitesTitle => 'Keluar dari semua situs web?';
+
+  @override
+  String get settingsPrivacySitesDone => 'Sudah keluar dari semua situs web';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'Agen Anda memakai satu browser bersama. Ini menghapus sesi masuknya dan semua hal lain yang disimpan situs web di sana.';
+
+  @override
   String get settingsLockFace => 'Minta Face ID';
 
   @override
@@ -14058,10 +14071,6 @@ class WordsId extends Words {
       'Rutinitas itu menunggu sesuatu yang tidak pernah dikenali versi lama.';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'Rutinitas ini melihat perangkat di jaringan Anda sendiri. Aktifkan jika boleh membuka alamatnya.';
-
-  @override
   String get welcomeNoteHeartbeat => 'Heartbeat sekarang menjadi rutinitas';
 
   @override
@@ -14227,12 +14236,11 @@ class WordsId extends Words {
       'Di versi 1 ponsel ini terbuka untuk perangkat lain, dan kini terbuka lagi bagi yang punya kunci. Anda bisa mengubahnya di halaman “Server”, di bagian “Aplikasi dan komputer”.';
 
   @override
-  String get welcomeNoteGatewayKey =>
-      'Program butuh kunci baru untuk ponsel ini';
+  String get welcomeNoteGatewayKey => 'Kunci untuk ponsel ini pendek';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'Kunci lama begitu pendek sehingga orang lain bisa menebaknya. Buat yang baru di halaman “Server”, di bagian “Aplikasi dan komputer”.';
+      'Program tetap memakainya. Orang lain di jaringan Anda bisa menebaknya, jadi sebaiknya buat yang baru di halaman “Server”, di bagian “Aplikasi dan komputer”.';
 
   @override
   String get welcomeNoteSearch =>
@@ -14264,11 +14272,12 @@ class WordsId extends Words {
       'Keahlian dan layanan kini melakukan ini.';
 
   @override
-  String get welcomeNoteBrowser => 'Masuk lagi ke situs web';
+  String get welcomeNoteBrowser =>
+      'Profil browser yang disimpan tidak dipindahkan';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'Sesi masuk di browser agen Anda tidak dipindahkan.';
+      'Agen Anda tetap masuk di situs tempat browser terakhir kali masuk.';
 
   @override
   String get welcomeNoteAppleLinux => 'Linux harus dipasang lagi';

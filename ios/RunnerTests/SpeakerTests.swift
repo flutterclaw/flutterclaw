@@ -121,8 +121,19 @@ final class SoundFileTests: XCTestCase {
     }
   }
 
+  /// How long a voice may say nothing: not at all, or longer than a test takes.
+  @MainActor
+  private final class Patience {
+    var isOver = true
+
+    func wait() async throws {
+      if !isOver { try await Task.sleep(nanoseconds: 60_000_000_000) }
+    }
+  }
+
   /// iOS 26 can end the app when a synthesizer goes away.
   @MainActor private static let writer = Writer()
+  @MainActor private static var kept: [Writer] = []
 
   private let url = FileManager.default.temporaryDirectory
     .appendingPathComponent("\(UUID().uuidString).m4a")
@@ -197,6 +208,39 @@ final class SoundFileTests: XCTestCase {
     writer.given[2].take(end)
     try await third.value
     XCTAssertEqual(made, 1)
+  }
+
+  @MainActor
+  func testAVoiceThatFallsSilentMakesRoomForAnother() async throws {
+    try XCTSkipIf(AVSpeechSynthesisVoice(language: "en-US") == nil, "No voice for English")
+    var made: [Writer] = []
+    defer { Self.kept += made }
+    let patience = Patience()
+    let files = SpeechFiles(
+      makeSynthesizer: {
+        let writer = Writer()
+        made.append(writer)
+        return writer
+      },
+      pause: { try await patience.wait() })
+    let path = url.path
+    func write(_ text: String) -> Task<Void, any Error> {
+      Task {
+        try await files.write(
+          text: text, path: path, voiceId: nil, language: "en-US", speed: 1, opus: false)
+      }
+    }
+
+    let failed = await write("One.").result
+    XCTAssertThrowsError(try failed.get())
+    XCTAssertEqual(made.map { $0.stops }, [1])
+
+    patience.isOver = false
+    let second = write("Two.")
+    await until("another voice writes the second") { made.count == 2 && made[1].given.count == 1 }
+    made[1].given[0].take(try sound(frames: 22050))
+    made[1].given[0].take(try sound(frames: 0))
+    try await second.value
   }
 
   func testAnEndWithoutSoundIsAFailure() async throws {

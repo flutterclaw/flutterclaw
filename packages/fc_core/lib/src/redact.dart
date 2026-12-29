@@ -28,11 +28,12 @@ String errorOutline(Object error) {
 String _keepPrefix(Match m) => '${m[1]}[redacted]';
 
 final List<(RegExp, String Function(Match))> _rules = [
-  // URLs with credentials in the query string.
+  // URLs with credentials in the query string. Stars are one that is hidden.
   (
     RegExp(
       r'([?&](?:token|ticket|key|api_key|apikey|access_token|refresh_token|'
-      r'client_secret|secret|password|signature|sig|code)=)[^&\s"#]+',
+      r'client_secret|secret|password|signature|sig|code)=)'
+      r'(?!\*+(?:[&\s"#]|$))[^&\s"#]+',
       caseSensitive: false,
     ),
     _keepPrefix,

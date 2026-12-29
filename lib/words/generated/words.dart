@@ -19870,6 +19870,30 @@ abstract class Words {
   /// **'Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.'**
   String get settingsPrivacyPicturesNote;
 
+  /// Button: a verb. The agents have a browser in which the user has signed in to websites
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of all websites'**
+  String get settingsPrivacySites;
+
+  /// No description provided for @settingsPrivacySitesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of all websites?'**
+  String get settingsPrivacySitesTitle;
+
+  /// No description provided for @settingsPrivacySitesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out of all websites'**
+  String get settingsPrivacySitesDone;
+
+  /// Below the button settingsPrivacySites, and in the question before it is done
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents share one browser. This deletes its sign-ins and everything else that websites have stored there.'**
+  String get settingsPrivacySitesNote;
+
   /// Switch: the app asks for it before it opens. The next ones are of this kind
   ///
   /// In en, this message translates to:
@@ -22444,12 +22468,6 @@ abstract class Words {
   /// **'They waited for something that the old version never noticed.'**
   String get welcomeNoteRoutinesNeverRan;
 
-  /// Why one or several routines are paused
-  ///
-  /// In en, this message translates to:
-  /// **'They look at a device in your own network. Turn them on if they may open its address.'**
-  String get welcomeNoteRoutinesHomePage;
-
   /// The old version had a function called Heartbeat, with which the agent did something every now and then
   ///
   /// In en, this message translates to:
@@ -22678,16 +22696,16 @@ abstract class Words {
   /// **'It was open to other devices in version 1, and now is again for who has a key. You can change that on the page “Server”, under “Apps and computers”.'**
   String get welcomeNoteReachAgainAbout;
 
-  /// The key that other programs used to reach the agents on this phone is not accepted any more
+  /// The key with which other programs reach the agents on this phone. The user had made it up
   ///
   /// In en, this message translates to:
-  /// **'Programs need a new key for this phone'**
+  /// **'The key for this phone is short'**
   String get welcomeNoteGatewayKey;
 
   /// Quotes appServer and serverConnections
   ///
   /// In en, this message translates to:
-  /// **'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.'**
+  /// **'Programs go on with it. Others in your network could guess it, so better make a new one on the page “Server”, under “Apps and computers”.'**
   String get welcomeNoteGatewayKeyAbout;
 
   /// No description provided for @welcomeNoteSearch.
@@ -22729,13 +22747,13 @@ abstract class Words {
   /// No description provided for @welcomeNoteBrowser.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to websites again'**
+  /// **'Saved browser profiles were not moved'**
   String get welcomeNoteBrowser;
 
   /// No description provided for @welcomeNoteBrowserAbout.
   ///
   /// In en, this message translates to:
-  /// **'What the browser of your agents was signed in to was not moved.'**
+  /// **'Your agents stay signed in where their browser was signed in last.'**
   String get welcomeNoteBrowserAbout;
 
   /// Title of a note on an iPhone whose old version had Linux

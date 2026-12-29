@@ -32,6 +32,7 @@ final class LegacyHome {
     String number, {
     String? lid,
     Map<String, String> lidToPn = const {},
+    Map<String, String> pnToLid = const {},
   }) {
     File(p.join(whatsApp, 'creds.json'))
       ..parent.createSync(recursive: true)
@@ -44,6 +45,7 @@ final class LegacyHome {
           },
           'account': 'AAAA',
           'lidToPn': lidToPn,
+          'pnToLid': pnToLid,
         }),
       );
   }

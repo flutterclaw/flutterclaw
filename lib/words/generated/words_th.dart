@@ -12300,6 +12300,19 @@ class WordsTh extends Words {
       'เอเจนต์แสดงรูปภาพในคำตอบได้ เว็บไซต์ต้นทางของรูปจะรู้ว่ารูปถูกโหลด';
 
   @override
+  String get settingsPrivacySites => 'ออกจากระบบทุกเว็บไซต์';
+
+  @override
+  String get settingsPrivacySitesTitle => 'ออกจากระบบทุกเว็บไซต์ใช่ไหม';
+
+  @override
+  String get settingsPrivacySitesDone => 'ออกจากระบบทุกเว็บไซต์แล้ว';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'เอเจนต์ของคุณใช้เบราว์เซอร์ร่วมกัน การดำเนินการนี้จะลบการลงชื่อเข้าใช้และทุกอย่างที่เว็บไซต์เก็บไว้ในนั้น';
+
+  @override
   String get settingsLockFace => 'ต้องใช้ Face ID';
 
   @override
@@ -13916,10 +13929,6 @@ class WordsTh extends Words {
       'กิจวัตรเหล่านี้รอสิ่งที่เวอร์ชันเก่าไม่เคยรับรู้';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'กิจวัตรเหล่านี้ตรวจดูอุปกรณ์ในเครือข่ายของคุณเอง เปิดถ้าอนุญาตให้กิจวัตรเปิดที่อยู่ของอุปกรณ์นั้นได้';
-
-  @override
   String get welcomeNoteHeartbeat => 'Heartbeat กลายเป็นกิจวัตรแล้ว';
 
   @override
@@ -14084,12 +14093,11 @@ class WordsTh extends Words {
       'ในเวอร์ชัน 1 โทรศัพท์เครื่องนี้เปิดให้อุปกรณ์อื่นเชื่อมต่อได้ และตอนนี้เปิดอีกครั้งให้ผู้ที่มีคีย์ คุณเปลี่ยนได้ที่หน้า “เซิร์ฟเวอร์” ในหัวข้อ “แอปและคอมพิวเตอร์”';
 
   @override
-  String get welcomeNoteGatewayKey =>
-      'โปรแกรมต้องใช้คีย์ใหม่สำหรับโทรศัพท์เครื่องนี้';
+  String get welcomeNoteGatewayKey => 'คีย์ของโทรศัพท์เครื่องนี้สั้น';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'คีย์เก่าสั้นเกินไปจนคนอื่นเดาได้ สร้างคีย์ใหม่ที่หน้า “เซิร์ฟเวอร์” ในหัวข้อ “แอปและคอมพิวเตอร์”';
+      'โปรแกรมยังใช้คีย์นี้ต่อไป คนอื่นในเครือข่ายของคุณอาจเดาได้ ควรสร้างคีย์ใหม่ที่หน้า “เซิร์ฟเวอร์” ในหัวข้อ “แอปและคอมพิวเตอร์”';
 
   @override
   String get welcomeNoteSearch => 'เอเจนต์ของคุณค้นหาบนเว็บด้วยบริการอื่น';
@@ -14119,11 +14127,12 @@ class WordsTh extends Words {
   String get welcomeNotePluginsAbout => 'ตอนนี้ทักษะและบริการทำหน้าที่นี้แทน';
 
   @override
-  String get welcomeNoteBrowser => 'ลงชื่อเข้าใช้เว็บไซต์อีกครั้ง';
+  String get welcomeNoteBrowser =>
+      'โปรไฟล์เบราว์เซอร์ที่บันทึกไว้ไม่ได้ถูกย้ายมา';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'การลงชื่อเข้าใช้ในเบราว์เซอร์ของเอเจนต์ไม่ได้ถูกย้ายมา';
+      'เอเจนต์ของคุณยังลงชื่อเข้าใช้อยู่ในเว็บไซต์ที่เบราว์เซอร์ลงชื่อเข้าใช้ไว้ล่าสุด';
 
   @override
   String get welcomeNoteAppleLinux => 'ต้องติดตั้ง Linux ใหม่';

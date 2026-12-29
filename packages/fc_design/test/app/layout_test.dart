@@ -399,6 +399,29 @@ void main() {
     expect(app.chat, isNull);
   });
 
+  for (final look in const [movingMaterial, movingCupertino]) {
+    testWidgets('a screen reader finds the tabs where they are after a chat, '
+        '${look.name}', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpFcApp(home: const SampleApp(chat: 0), look: look);
+      final app = tester.state<SampleAppState>(find.byType(SampleApp));
+      final tab = find.descendant(
+        of: find.byType(FcShell),
+        matching: find.text('Routines'),
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(app.chat, isNull);
+      expect(
+        tester
+            .placeOnScreen(tester.getSemantics(tab))
+            .contains(tester.getCenter(tab)),
+        isTrue,
+      );
+      semantics.dispose();
+    });
+  }
+
   testWidgets('the swipe from the edge on iOS closes the chat', (tester) async {
     await tester.pumpFcApp(home: const SampleApp(chat: 0), look: cupertino);
     final app = tester.state<SampleAppState>(find.byType(SampleApp));

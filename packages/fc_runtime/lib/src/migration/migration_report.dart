@@ -105,9 +105,9 @@ enum MigrationNoticeKind {
   /// had closed it in between.
   gatewayStaysOpen,
 
-  /// The user had chosen a key for the gateway that is too short for version 2.
-  /// Programs that use it need a new one.
-  gatewayKeyTooShort,
+  /// The user had chosen a key for the gateway that is short. Programs go on with
+  /// it.
+  gatewayKeyIsShort,
 
   /// Version 2 has no web search service `service`.
   searchServiceUnsupported,
@@ -150,9 +150,6 @@ enum RoutineIssue {
 
   /// There are more routines than allowed.
   tooMany,
-
-  /// It watches a page in the network of the user, who has not agreed to it.
-  homePage,
 }
 
 @immutable

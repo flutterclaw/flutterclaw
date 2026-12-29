@@ -56,9 +56,10 @@ final class TokenStore {
   /// Grants whose use was noted, to do it once per process.
   final Set<String> _confirmed = {};
 
-  /// Whether [token] is one that [find] would ever accept.
+  /// Whether [token] is one that [find] would ever accept. Those made here are
+  /// long. One that came from version 1 is as long as its owner wanted it.
   static bool isAcceptable(String token) =>
-      token.length >= 16 && token.length <= 512;
+      token.isNotEmpty && token.length <= 512;
 
   /// OpenClaw expects tokens of exactly 43 characters, so those have no prefix.
   String issue(
