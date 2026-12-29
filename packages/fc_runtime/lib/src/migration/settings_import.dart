@@ -164,7 +164,7 @@ final class SettingsImport {
       if (wasOn && !isOn) {
         _journal.note(MigrationNoticeKind.mcpServerOff, {
           'server': name,
-          'reason': 'address',
+          'reason': isSafe && isClean ? 'headers' : 'address',
         });
       }
     }
