@@ -120,7 +120,7 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **Services (MCP) that are started by a command,** such as `npx` or `uvx`, work now. They run in the Linux of the phone, each in a home of
   its own; on an iPhone it takes them longer to start. Paste the command, or the JSON from the page of the service, see what will
   run and allow it. Those of version 1 come over and wait for you. The name, the address or command, the headers and the keys of
-  a service can be changed.
+  a service can be changed. A key that is part of the address is kept like any other key, and pages show stars in its place.
 - **An agent that introduces itself.** After the setup the agent has the first word: it says hello in its own character, tells
   you what it can do on your phone, and asks what to call you. It remembers what you tell it and becomes who you want it to
   be. With a Google Gemini account this can be a call. Further agents do the same if you did not describe them, and what you ask for

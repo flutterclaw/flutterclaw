@@ -671,6 +671,11 @@ An MCP server that is started by a command is a program of a stranger on the pho
   the configuration, in the script that starts it or in the log that the page shows. What looks like
   a secret in a pasted command becomes a variable.
 
+Many services give each user an address with a key in it. All of such an address is in the keychain, and
+the configuration has stars in place of the key (`mcp?api_key=***`), so that is what pages, agents,
+clients, logs and errors have. Somebody who changes another part of it leaves the stars there. The key
+goes to the address it came with, and to no other server.
+
 The token and other headers for a server with an address belong to its host. When a service is
 changed to another host or another program, its values and files are deleted, and what was
 allowed for its tools does not count any more: a permission names the tool as it was described and
