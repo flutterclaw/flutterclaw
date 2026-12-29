@@ -68,7 +68,7 @@ ToolActionSummary card(
         ? say('{deed}: {details}', {'deed': deed, 'details': short})
         : [deed, ...facts, if (short.isNotEmpty) short].join('\n'),
     explanation: standsAfterStrangers && always != null
-        ? '$explanation ${say('Always counts here also after the agent has read what others wrote.')}'
+        ? '$explanation ${say('“Always” counts here also after the agent has read what others wrote.')}'
         : explanation,
     scope: always?.scope,
     scopeLabel: always?.label,

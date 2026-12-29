@@ -104,7 +104,7 @@ void main() {
     expect(card.scopeLabel, 'running scripts on shop.test');
     // There is always text of others on a page.
     expect(card.standsAfterStrangers, isTrue);
-    expect(card.explanation, contains('Always counts here also after'));
+    expect(card.explanation, contains('“Always” counts here also after'));
     // One yes is for one script.
     expect(card.grants, isEmpty);
   });

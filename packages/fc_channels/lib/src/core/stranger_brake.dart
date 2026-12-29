@@ -89,7 +89,7 @@ final class StrangerBrake {
         agentId: '',
         title: say('Too many messages on {messenger}', {'messenger': _name}),
         body: say(
-          '{name} wrote more than a person can, so another machine may be '
+          '{name} wrote more than a person can, so another program may be '
           'answering. Your agent is silent in that chat for {hours} hours.',
           {'name': label(name, 80), 'hours': silence.inHours},
         ),

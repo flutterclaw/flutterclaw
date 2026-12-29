@@ -79,7 +79,7 @@
   "settingsBrokenTitle": "Agents on this phone aren’t working",
   "settingsBrokenText": "Open “Server” to see what happened.",
   "@settingsBrokenText": {
-    "description": "Quotes settingsThisPhone"
+    "description": "Quotes the name of the tab, appServer"
   },
   "settingsSignedOutTitle": "Sign in to {machine} again",
   "@settingsSignedOutTitle": {

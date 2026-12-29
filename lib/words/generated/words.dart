@@ -19270,7 +19270,7 @@ abstract class Words {
   /// **'Agents on this phone aren’t working'**
   String get settingsBrokenTitle;
 
-  /// Quotes settingsThisPhone
+  /// Quotes the name of the tab, appServer
   ///
   /// In en, this message translates to:
   /// **'Open “Server” to see what happened.'**
