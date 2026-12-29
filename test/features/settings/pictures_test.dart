@@ -198,8 +198,11 @@ void main() {
         const Offset(0, -3000),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Other machines').hitTestable(), findsOneWidget);
-      expect(find.text('What agents can use').hitTestable(), findsOneWidget);
+      expect(
+        find.text(shownWords.settingsOtherMachines).hitTestable(),
+        findsOneWidget,
+      );
+      expect(find.text(shownWords.phoneCanUse).hitTestable(), findsOneWidget);
       await tester.shoot('settings/settings end ${look.name}');
     });
   }
