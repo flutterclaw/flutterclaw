@@ -258,6 +258,8 @@ void main() {
     expect(named(MigrationNoticeKind.channelUnsupported), ['whatsapp']);
     expect(runtime.config.value('gateway.lan'), isFalse);
     expect(runtime.config.value('gateway.openclaw_port'), 18800);
+    // It started by itself, so its agents are to be reached all the time.
+    expect(runtime.config.value('energy.mode'), 'always');
     expect(noticesOf(report, MigrationNoticeKind.gatewayNowLocal), isNotEmpty);
     expect(runtime.config.value('approvals.tools'), {
       'terminal': 'deny',
