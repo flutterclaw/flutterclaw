@@ -167,6 +167,10 @@ go on arriving in your messenger as soon as it is clear which chat there is your
 your data already, what it had to leave out arrives now, as long as the old data is still on the phone: rules, watchers, places, the
 heartbeat, results in your messengers, more services, groups, stand-in models and email accounts. What you have changed or deleted since stays as it is. [migration.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/migration.md) lists what becomes what.
 
+Agents that could use other apps on Android still can: the switch in the settings stays on. Programs that send tasks to `/v1/tasks` are never
+turned away because others run, and those that used the WebSocket of version 1 can still sign in and send messages. If you had
+Linux on the phone, "What moved in" says that it has to be installed again.
+
 Shortcuts on iOS that open the `callbackUrl` of version 1 at the end go on working. New ones do not need that step.
 
 ## 1.0.19

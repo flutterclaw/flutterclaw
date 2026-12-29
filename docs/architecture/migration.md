@@ -175,7 +175,7 @@ copied. No more than one line of a transcript is in memory at a time.
 | `config.json`: `email_accounts` | `email_accounts.<id>`, always encrypted, with the password from the keychain. Version 1 had no page for them, so only who wrote them into the file has any. Without a password, or without usable servers, the user is told |
 | `workspace/sessions/*.jsonl` | Sessions and messages in `state.db`, chats without an index entry included |
 | `rewind` and `compaction` entries | Hidden and summarised rows, as in version 2. They are replayed in order: what was taken back stays away, and nothing else does. The numbers in them count what version 1 had in memory. After a restart or a summary that was not always the conversation, because it brought back messages that had been taken back and left out later ones, so the memory is replayed as well |
-| Web address `POST /v1/tasks` | The same address, port and key. A program goes on in the conversation it names. Any name of the phone is taken there, as a tunnel needs it |
+| Web address `POST /v1/tasks` | The same address, port and key. A program goes on in the conversation it names, and none is refused because others run. Any name of the phone is taken there, as a tunnel needs it |
 | Conversations before a reset | Ended sessions that lead to the present one |
 | Session key `telegram:123` | `agent:default:telegram:direct:123`, or `group` when the chat id is one. On WhatsApp a person has [their number](#whatsapp) there. Where version 1 knew less about a chat than this version, its conversation goes on [with the next message](#telegram-discord-slack-and-signal) |
 | Images and documents inside messages | `media/` |
@@ -220,12 +220,18 @@ can delete again later. **Delete everything** and **Sign out of all websites** d
 
 What a user made or set up and will miss is told after the update, by name where there is one
 (`leftover_import.dart`): rules, watchers and places without a successor, the action center, plugins
-and the search service. Whoever comes from an iPhone or iPad also reads that
-Linux has to be installed once more, until it is. The rest is only listed here.
+and the search service. Whoever comes from an iPhone or iPad, or had Linux
+on Android, also reads that Linux has to be installed once more, until it is. The rest is only listed here.
 
 The app for Android has the id and the key of version 1, so it is installed over it and over every version
 2, and the rights that the user gave stay. The names of the services that the user switches on in the
-settings must not change, because Android keeps the switch by the name.
+settings must not change, because Android keeps the switch by the name. So the accessibility service has the name of
+version 1, `ai.flutterclaw.flutterclaw.FlutterClawAccessibilityService`. Version 2.0.0 called it `.screen.ScreenService`, and that
+one stays for whoever switched it on there. Only one of the two works and is listed; the app switches the other one off at its
+first start (`AccessState.kt`). Nothing else that version 1 had is remembered by its name.
+
+At the first start the Live Activities of version 1 are ended on an iPhone, because nothing draws them any more, and Android forgets
+its channels for notifications.
 
 - OAuth connections of version 1: they could not be created in the app and none of their
   code worked.
@@ -244,6 +250,9 @@ settings must not change, because Android keeps the switch by the name.
   are other names for `/yolo`, and some commands never run. `/sh`, `/doctor`, `/export` and `/agent` are for the owner now, and `/btw`
   and `/rewind` work as before.
 - Provider cookies.
+- What was installed in the Linux of an Android phone, for example with `apk` or `pip`. The home directory moves when Linux is
+  installed again, and the old system is deleted then.
+- The WebSocket of version 1, but for `connect` and `chat.send`, which [go on](openclaw.md#programs-made-for-version-1).
 - What was installed in the Linux of an iPhone. Version 1 had one for another processor. The files of its machine are
   deleted at the first start, and Linux is installed again when the user wants it. Its home directory and the files it
   shared with the app then move to `flutterclaw-1` in the home of `default` (`OldSandbox.swift`).

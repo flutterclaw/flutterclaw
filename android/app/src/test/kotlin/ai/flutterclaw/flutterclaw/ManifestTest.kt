@@ -35,6 +35,8 @@ class ManifestTest {
     @Test
     fun `has the services that the user switches on in the settings`() {
         for ((service, permission) in listOf(
+            // Android keeps the switches of version 1 and of 2.0.0 by these names.
+            "ai.flutterclaw.flutterclaw.FlutterClawAccessibilityService" to "BIND_ACCESSIBILITY_SERVICE",
             "ai.flutterclaw.flutterclaw.screen.ScreenService" to "BIND_ACCESSIBILITY_SERVICE",
             "ai.flutterclaw.fc_native.posted.PostedListener" to "BIND_NOTIFICATION_LISTENER_SERVICE",
         )) {

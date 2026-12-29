@@ -202,7 +202,23 @@
         </activity-alias>
 
         <!-- Operates other apps once the user has turned it on in the settings of the system.
-             Android 14 does not list a service there that appears after the installation. -->
+             Android keeps the switch by the name of the service, so this one is that of version 1. -->
+        <service
+            android:name=".FlutterClawAccessibilityService"
+            android:exported="true"
+            android:label="@string/screen_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/screen_service" />
+        </service>
+
+        <!-- The same by the name of 2.0.0, for phones where it was switched on there. AccessState
+             leaves one of the two. Android 14 does not list a service that is only enabled later, so
+             both are enabled here. -->
         <service
             android:name=".screen.ScreenService"
             android:exported="true"
