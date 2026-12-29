@@ -82,6 +82,13 @@ void main() {
     expect(after.oldVersion, isNull);
   });
 
+  test('a link that was deleted is not offered any more', () async {
+    final (test, directory) = await _movedIn();
+    await test.now.storage.deleteOldVersion();
+    expect(directory.existsSync(), isFalse);
+    expect(test.now.channels.oldWhatsApp.value, isNull);
+  });
+
   test('erasing everything also erases them', () async {
     final test = TestPhone.empty();
     final directory = _link(test);

@@ -85,6 +85,9 @@ final class Version1WhatsApp {
     await _turnOn(settings);
   }
 
+  /// To call after somebody else has deleted the directory.
+  void lookAgain() => _changes.add(null);
+
   /// The owner does not want it. Its keys stay until they are deleted with the
   /// data of version 1.
   void decline() {

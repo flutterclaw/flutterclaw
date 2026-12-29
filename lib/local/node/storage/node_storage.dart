@@ -307,7 +307,12 @@ final class NodeStorage implements Storage {
     await _link.read((node) => node.runtime.identity.version);
     await _explaining(_replacing.deleteOldVersion);
     _oldKeptUntil.value = null;
+    // Its link to WhatsApp is not offered any more.
+    await _link.change(_lookForOldWhatsApp);
   }
+
+  static void _lookForOldWhatsApp(LocalNode node) =>
+      node.version1WhatsApp?.lookAgain();
 
   @override
   Future<void> eraseEverything() async {
