@@ -19,6 +19,9 @@ final class DiscordChannelInfo {
 
   /// Announcement, public and private threads.
   bool get isThread => type >= 10 && type <= 12;
+
+  /// Not on a server.
+  bool get isPrivate => type == 1 || type == 3;
 }
 
 /// What messages do not say about where they were written: which channels are

@@ -126,6 +126,15 @@ final class SignalEnvelopes {
         title: groupId != null
             ? group?.text('groupName') ?? group?.text('name')
             : sender.name,
+        formerly: [
+          // Version 1 went by `source`, which is the number where that is known.
+          if (groupId == null)
+            for (final id in {
+              ?envelope.text('source'),
+              ?envelope.text('sourceNumber'),
+            })
+              if (id != author) ChatRef(id: id, kind: ChatKind.direct),
+        ],
       ),
       sender: sender,
       at: DateTime.fromMillisecondsSinceEpoch(timestamp, isUtc: true),

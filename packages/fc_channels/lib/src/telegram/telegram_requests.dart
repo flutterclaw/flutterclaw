@@ -12,6 +12,9 @@ const _maxText = 4096;
 
 const _uploadTimeout = Duration(minutes: 3);
 
+/// The topic of a group with topics in which everything is that names none.
+const generalTopic = '1';
+
 /// What sending, previews and questions share: how a chat is addressed, how
 /// text is written and what happens when a group has moved.
 final class TelegramRequests {
@@ -43,7 +46,7 @@ final class TelegramRequests {
   JsonMap chat(DeliveryTarget target) => {
     'chat_id': chatId(target.chatId),
     // Messages for the General topic are sent without a topic.
-    'message_thread_id': target.threadId == '1'
+    'message_thread_id': target.threadId == generalTopic
         ? null
         : int.tryParse(target.threadId ?? ''),
   };

@@ -50,16 +50,18 @@ String shortLabel(SenderRef sender) =>
 /// lets nobody see or do more than in a group where the word is not `direct`.
 String chatTypeOf(ChatKind kind) => kind.name;
 
-/// The routing key of a chat. Chat ids keep their capitals, because Slack and
-/// Signal tell them apart.
-String sessionKeyOf(String agentId, String channel, ChatRef chat) => [
-  'agent',
-  agentId,
-  channel,
-  chatTypeOf(chat.kind),
-  chat.id,
-  if (chat.threadId case final thread?) ...['thread', thread],
-].join(':');
+/// Where the conversation of an agent in [chat] is.
+ChatPlace placeOf(String agentId, String channel, ChatRef chat) => ChatPlace(
+  agentId: agentId,
+  channel: channel,
+  type: chatTypeOf(chat.kind),
+  chatId: chat.id,
+  threadId: chat.threadId,
+);
+
+/// The routing key of a chat.
+String sessionKeyOf(String agentId, String channel, ChatRef chat) =>
+    placeOf(agentId, channel, chat).key;
 
 /// Remembers which chat each prompt came from until its turn is over.
 ///

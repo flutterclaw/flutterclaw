@@ -5,6 +5,7 @@ import 'package:meta/meta.dart';
 import 'interaction.dart';
 import 'prompt.dart';
 
+export 'chat_place.dart';
 export 'session_change.dart';
 export 'session_query.dart';
 

@@ -125,8 +125,12 @@ void main() {
         expect(events[1].isForUs, isFalse);
         expect(events[1].quoted, isNull);
         expect(events[1].chat.threadId, '33');
-        expect(events[2].chat.threadId, '1');
+        expect(events[1].chat.formerly, isEmpty);
+        // The group itself, as it was before it had topics.
+        expect(events[2].chat.threadId, isNull);
+        expect(events[2].chat.formerly.single.threadId, '1');
         expect(events[3].chat.threadId, isNull);
+        expect(events[3].chat.formerly, isEmpty);
       },
     );
 

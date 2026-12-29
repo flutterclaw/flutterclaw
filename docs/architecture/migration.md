@@ -93,6 +93,26 @@ The files of version 1 have private keys in the clear. They are deleted once the
 with its new store. Until then they count as data of version 1 on the page about storage,
 which says before deleting them that WhatsApp may have to be linked again.
 
+## Telegram, Discord, Slack and Signal
+
+Version 1 called a chat by the id that came with a message, whatever that was. The adapters of this version know more, and say
+with each message where the same conversation could have been before (`ChatRef.formerly`). Before anything is decided about the
+message, `OldChats` in `fc_channels` lets it go on at its new place (`SessionService.moveChat`):
+
+| | In version 1 | Now |
+|---|---|---|
+| Telegram | A group was one chat, with topics or without | *General* is the group itself, so the conversation goes on there. That is also so when a group gets its topics later. The other topics begin anew: nobody wrote down what was said in which |
+| Discord | A private chat, a channel of a server and a thread looked the same | A private chat has the same place. A channel or a thread goes on as a group, a thread inside its channel |
+| Slack | A channel was one chat | It has the same place. Answers never went into a thread, and one begins anew |
+| Signal | People had their number, where it was known | They have the id that Signal gives them. A message names both |
+
+If there is a conversation at the new place already, as on a phone that had 2.0.0 in between, the one that was used last goes on, and
+the other one stays readable behind it, as after a reset. The app can end at any point: the next message does what is left.
+
+Version 1 answered every message in every channel of Discord it could read. So a chat of version 1 that proves to be a group with
+its next message is turned on in the settings (`groups`), for every message as it was, unless the user has said something about it
+since. A thread turns on the channel it is in, because the rules know only that.
+
 ## Time and space
 
 Every message is indexed for searching, by words and by groups of three letters. So
@@ -121,7 +141,7 @@ copied. No more than one line of a transcript is in memory at a time.
 | `rewind` and `compaction` entries | Hidden and summarised rows, as in version 2. They are replayed in order: what was taken back stays away, and nothing else does. The numbers in them count what version 1 had in memory. After a restart or a summary that was not always the conversation, because it brought back messages that had been taken back and left out later ones, so the memory is replayed as well |
 | Web address `POST /v1/tasks` | The same address, port and key. A program goes on in the conversation it names. Any name of the phone is taken there, as a tunnel needs it |
 | Conversations before a reset | Ended sessions that lead to the present one |
-| Session key `telegram:123` | `agent:default:telegram:direct:123`, or `group` when the chat id is one. On WhatsApp a person has [their number](#whatsapp) there. The ids of Discord do not say, so its old chats count as direct ones. Their ids are kept, and one that proves to be a channel of a server with its first message is turned on for every message there, as it was |
+| Session key `telegram:123` | `agent:default:telegram:direct:123`, or `group` when the chat id is one. On WhatsApp a person has [their number](#whatsapp) there. Where version 1 knew less about a chat than this version, its conversation goes on [with the next message](#telegram-discord-slack-and-signal) |
 | Images and documents inside messages | `media/` |
 | The home directory in Linux | The home of `default` there, when Linux is installed again; on an iPhone its directory `flutterclaw-1`. All agents had one in version 1 |
 | `SOUL.md`, `IDENTITY.md` | `SOUL.md`; name and emoji go to `agent.json` |
@@ -147,7 +167,7 @@ stays as it is; version 1 never sent one.
 
 What a user made or set up and will miss is told after the update, by name where there is one
 (`leftover_import.dart`): rules, watchers and places without a successor, the action center, plugins,
-browser sign-ins, old Signal chats and the search service. Whoever comes from an iPhone or iPad also reads that
+browser sign-ins and the search service. Whoever comes from an iPhone or iPad also reads that
 Linux has to be installed once more, until it is. The rest is only listed here.
 
 The app for Android has the id and the key of version 1, so it is installed over it and over every version
@@ -158,8 +178,6 @@ settings must not change, because Android keeps the switch by the name.
   code worked.
 - Rules, watchers and places that nothing here corresponds to: a page without an address that may be opened, a file
   outside the workspace, a rule with a condition that no trigger has. "What moved in" names each with its reason.
-- The connection of old Signal conversations to new messages: version 1 knew people by
-  their number, Signal and version 2 by an id. The conversations stay readable.
 - The action center, a list in which an agent put things aside for the user. What was not
   dismissed is written to `action-center.md` in the workspace of the agent, or to
   `action-center-version-1.md` if a file of that name is there.
@@ -230,7 +248,7 @@ Four things of the migration above do not come:
 - `energy.mode` stays as it is. The usual value already means all the time once there is an agent and an account, and
   "only while the app is open" would take it away from messengers that 2.0.0 kept connected.
 - A messenger that was open to everybody goes on asking about new people. Nothing opens to strangers without a word.
-- Plugins, sign-ins of the browser and the new chats of Signal are not mentioned: the user knows by now.
+- Plugins and sign-ins of the browser are not mentioned: the user knows by now.
 
 The app can end at any point:
 

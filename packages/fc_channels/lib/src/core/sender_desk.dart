@@ -55,6 +55,10 @@ final class SenderDesk {
       if (!_isExpired(stranger)) stranger.request(channel),
   ];
 
+  /// Whether the owner has turned down the person or group [id] not long ago.
+  bool isDenied(String id) =>
+      (_deniedUntil[id] ?? 0) > _clock.now().millisecondsSinceEpoch;
+
   bool _isExpired(_Stranger stranger) =>
       _clock.now().difference(stranger.createdAt) >= SenderRequest.keptFor;
 

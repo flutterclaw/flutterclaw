@@ -364,37 +364,6 @@ void main() {
       expect(bench.hub.requests, isEmpty);
     });
 
-    test('a chat of version 1 goes on when it proves to be a group', () async {
-      final phone = await TestRuntime.open(tearDown: addTearDown);
-      phone.runtime.storage.write(
-        'channels.telegram.old_groups',
-        '["g","direct"]',
-      );
-      final bench = await Bench.open(phone: phone);
-      // As there: everybody, and without a mention.
-      await bench.channel.receive(
-        'Hi',
-        group: 'g',
-        from: 'eve',
-        isForUs: false,
-      );
-      await bench.sent(1);
-      expect(bench.settings.object('groups'), {
-        'g': {'enabled': true, 'require_mention': false},
-      });
-      expect(
-        phone.runtime.storage.read('channels.telegram.old_groups'),
-        '["direct"]',
-      );
-      await bench.channel.receive(
-        'Hi',
-        group: 'other',
-        from: 'eve',
-        isForUs: false,
-      );
-      expect(bench.hub.requests, isEmpty);
-    });
-
     test('/stop works there although no other command does', () async {
       final bench = await Bench.open(rules: rules);
       bench.phone.model.hangs();

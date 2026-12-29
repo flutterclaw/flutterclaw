@@ -41,6 +41,18 @@ final class SessionFrame {
   final bool queueHeld;
 }
 
+/// The columns that end a conversation whose routing key goes to [next], which
+/// was used later: only one of them can have it. The conversation stays readable
+/// behind that one, as after a reset. [lastActivityAt] is in seconds.
+Map<String, Object?> endedBehind(
+  String next, {
+  required double? lastActivityAt,
+}) => {
+  'ended_at': lastActivityAt,
+  'end_reason': 'reset',
+  'next_session_id': next,
+};
+
 final class SessionStore {
   SessionStore(this._db, this._codec);
 
@@ -396,6 +408,30 @@ FROM sessions WHERE id = ?''',
     );
     return require(newId);
   });
+
+  /// Files the conversations at [from] under [to], also those that ended and
+  /// copies, which have no key. What was frozen for them was for other eyes.
+  void moveChat(ChatPlace from, ChatPlace to) => _db.run(
+    '''
+UPDATE sessions SET chat_type = ?, chat_id = ?, thread_id = ?,
+  session_key = CASE WHEN session_key IS NOT NULL THEN ? END,
+  system_prompt_hash = NULL, tool_names = NULL, agent_digest = NULL,
+  memory_digest = NULL, runtime_revision = runtime_revision + 1
+WHERE session_key = ? OR session_key IS NULL AND profile_name = ?
+  AND source = ? AND chat_type = ? AND chat_id = ? AND thread_id IS ?''',
+    [
+      to.type,
+      to.chatId,
+      to.threadId,
+      to.key,
+      from.key,
+      from.agentId,
+      from.channel,
+      from.type,
+      from.chatId,
+      from.threadId,
+    ],
+  );
 
   /// Creates a session with the settings of [id] and none of its messages.
   ///

@@ -66,7 +66,14 @@ final class ChatAddressBook {
       return ChatAddress(
         agentId: activeAgent,
         source: kind,
-        key: isFork ? null : 'agent:$activeAgent:$kind:$type:$chat',
+        key: isFork
+            ? null
+            : ChatPlace(
+                agentId: activeAgent,
+                channel: kind,
+                type: type,
+                chatId: chat,
+              ).key,
         chatId: chat,
         chatType: type,
       );

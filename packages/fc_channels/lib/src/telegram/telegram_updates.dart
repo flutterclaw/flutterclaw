@@ -6,6 +6,7 @@ import '../adapter/channel_event.dart';
 import '../adapter/service_client.dart';
 import 'telegram_api.dart';
 import 'telegram_content.dart';
+import 'telegram_requests.dart';
 
 final _log = Logger('fc.channels.telegram');
 
@@ -27,6 +28,7 @@ final class TelegramUpdates {
     required this._clock,
     required this._recall,
     required this._remember,
+    required this._noteTopics,
     required List<CommandInfo> commands,
   }) : _commands = {
          for (final command in commands)
@@ -39,6 +41,9 @@ final class TelegramUpdates {
   final Clock _clock;
   final String? Function(String key) _recall;
   final void Function(String key, String? value) _remember;
+
+  /// Hears of each chat whether it has topics.
+  final void Function(String chatId, {required bool has}) _noteTopics;
 
   /// From the spelling in the menu of Telegram to the name of the command.
   final Map<String, String> _commands;
@@ -194,16 +199,20 @@ final class TelegramUpdates {
     final topic = message.flag('is_topic_message')
         ? message.integer('message_thread_id')
         : null;
+    final id = _knownAs(chat.integer('id')!);
+    final hasTopics = chat.flag('is_forum');
+    _noteTopics(id, has: hasTopics);
     return ChatRef(
-      id: _knownAs(chat.integer('id')!),
+      id: id,
       kind: isPrivate ? ChatKind.direct : ChatKind.group,
-      // The General topic of a forum has no id in messages; it is topic 1.
-      threadId: topic != null
-          ? '$topic'
-          : chat.flag('is_forum')
-          ? '1'
-          : null,
+      // Messages of the General topic name none. What was said in the group
+      // before it had topics is there too, so it is the group itself.
+      threadId: topic?.toString(),
       title: chat.str('title') ?? _fullName(chat),
+      formerly: [
+        if (hasTopics && topic == null)
+          ChatRef(id: id, kind: ChatKind.group, threadId: generalTopic),
+      ],
     );
   }
 

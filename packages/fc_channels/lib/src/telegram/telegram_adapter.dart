@@ -112,6 +112,7 @@ final class TelegramAdapter
           clock: _clock,
           recall: link.recall,
           remember: link.remember,
+          noteTopics: _live.noteTopics,
           commands: link.commands,
         ),
         link: link,

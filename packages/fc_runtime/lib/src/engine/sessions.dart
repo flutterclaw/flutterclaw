@@ -8,6 +8,7 @@ import '../api/session.dart';
 import '../kernel/kernel.dart';
 import '../kernel/refuse.dart';
 import '../store/message_store.dart';
+import 'chat_moves.dart';
 import 'parts.dart';
 import 'session_mutations.dart';
 import 'shown_message.dart';
@@ -240,6 +241,10 @@ final class LocalSessions implements SessionService {
     _kernel.turns.announce(id);
     return ids;
   }
+
+  @override
+  Future<void> moveChat(ChatPlace from, {required ChatPlace to}) async =>
+      ChatMoves(_kernel).move(from, to);
 
   int? _existing(String sessionId, MessageRecord message) =>
       switch (message.externalId) {

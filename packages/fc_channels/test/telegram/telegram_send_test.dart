@@ -105,6 +105,36 @@ void main() {
       expect(server.of('sendChatAction').single.params['message_thread_id'], 1);
     });
 
+    test('only typing names the General topic', () async {
+      const team = DeliveryTarget(channel: 'telegram', chatId: '-100');
+      Future<Object?> typing() async {
+        await adapter.showTyping(team, cancel: CancelToken());
+        return server.of('sendChatAction').last.params['message_thread_id'];
+      }
+
+      Future<void> hear(int id, {required bool hasTopics}) {
+        server.push(
+          message(
+            id,
+            text: 'Hi',
+            chat: groupChat(-100, isForum: hasTopics),
+          ),
+        );
+        return adapter.sync(FakeLink(), CancelToken());
+      }
+
+      expect(await typing(), isNull);
+      await hear(1, hasTopics: true);
+      expect(await typing(), 1);
+      await send('hi', target: team);
+      expect(
+        server.of('sendMessage').single.params,
+        isNot(contains('message_thread_id')),
+      );
+      await hear(2, hasTopics: false);
+      expect(await typing(), isNull);
+    });
+
     test('a message is marked as seen', () async {
       const general = DeliveryTarget(channel: 'telegram', chatId: '-100');
       await adapter.markSeen(general, '42', cancel: CancelToken());
