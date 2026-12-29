@@ -3719,7 +3719,6 @@
   "welcomeNoteRoutinesAbout": "{reason, select, schedule{スケジュールを読み込めませんでした。} dayAndWeekday{このバージョンでは、スケジュールが別の日を指すことになります。} dormant{エージェントが使われていなかったため、以前も実行されていませんでした。} missed{旧バージョンが実行中に停止したため、すでに完了している可能性があります。} task{タスクが空か、長すぎました。} tooMany{このバージョンで実行できる数を超えています。} other{オンにする前に確認してください。}}",
   "welcomeNoteRoutinesNoTask": "旧バージョンは、何かが起きたことを記録するだけでした。そのときエージェントに何をさせるかを指定してください。",
   "welcomeNoteRoutinesNeverRan": "旧バージョンでは一度も検知されなかったことを待っていました。",
-  "welcomeNoteRoutinesHomePage": "あなたのネットワーク内の機器を確認するルーティンです。そのアドレスを開いてもよければオンにしてください。",
   "welcomeNoteHeartbeat": "ハートビートはルーティンになりました",
   "welcomeNoteHeartbeatAbout": "オンにするまで一時停止しています。",
   "welcomeNoteHeartbeatOn": "これまでどおり続きます。「ルーティン」にあり、確認の頻度を変更できます。",

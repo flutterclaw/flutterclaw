@@ -13416,9 +13416,6 @@ class WordsZh extends Words {
   String get welcomeNoteRoutinesNeverRan => '它们等待的事情，旧版本从来没有察觉到。';
 
   @override
-  String get welcomeNoteRoutinesHomePage => '它们会查看你自己网络中的设备。如果它们可以打开其地址，请开启。';
-
-  @override
   String get welcomeNoteHeartbeat => '“心跳”现在是一个定时任务';
 
   @override

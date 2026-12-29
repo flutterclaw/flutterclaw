@@ -14146,10 +14146,6 @@ class WordsNl extends Words {
       'Ze wachtten op iets wat de oude versie nooit opmerkte.';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'Ze kijken naar een apparaat in je eigen netwerk. Zet ze aan als ze het adres ervan mogen openen.';
-
-  @override
   String get welcomeNoteHeartbeat => 'De heartbeat is nu een routine';
 
   @override

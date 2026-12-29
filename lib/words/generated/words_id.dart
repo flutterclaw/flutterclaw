@@ -14058,10 +14058,6 @@ class WordsId extends Words {
       'Rutinitas itu menunggu sesuatu yang tidak pernah dikenali versi lama.';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'Rutinitas ini melihat perangkat di jaringan Anda sendiri. Aktifkan jika boleh membuka alamatnya.';
-
-  @override
   String get welcomeNoteHeartbeat => 'Heartbeat sekarang menjadi rutinitas';
 
   @override

@@ -3719,7 +3719,6 @@
   "welcomeNoteRoutinesAbout": "{reason, select, schedule{일정을 읽지 못했어요.} dayAndWeekday{이제는 일정이 다른 날을 뜻하게 돼요.} dormant{에이전트를 사용하지 않고 있어서 전에도 실행되지 않았어요.} missed{실행 중에 이전 버전이 멈췄으므로 이미 완료되었을 수 있어요.} task{작업 내용이 비어 있거나 너무 길었어요.} tooMany{이 버전에서 실행할 수 있는 수보다 많아요.} other{켜기 전에 확인하세요.}}",
   "welcomeNoteRoutinesNoTask": "이전 버전은 어떤 일이 일어났다는 것만 기록했어요. 그때 에이전트가 무엇을 해야 하는지 알려 주세요.",
   "welcomeNoteRoutinesNeverRan": "이전 버전이 한 번도 알아차리지 못한 일을 기다리고 있었어요.",
-  "welcomeNoteRoutinesHomePage": "내 네트워크에 있는 기기를 확인하는 루틴이에요. 그 주소를 열어도 되면 켜세요.",
   "welcomeNoteHeartbeat": "Heartbeat 기능이 이제 루틴으로 바뀌었어요",
   "welcomeNoteHeartbeatAbout": "직접 켜기 전까지 일시 정지되어 있어요.",
   "welcomeNoteHeartbeatOn": "이전처럼 계속돼요. “루틴”에서 찾을 수 있고, 거기에서 확인 주기를 바꿀 수 있어요.",

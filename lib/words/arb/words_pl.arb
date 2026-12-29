@@ -3719,7 +3719,6 @@
   "welcomeNoteRoutinesAbout": "{reason, select, schedule{Nie udało się odczytać harmonogramu.} dayAndWeekday{Harmonogram oznaczałby teraz inne dni.} dormant{Agent nie był używany, więc wcześniej też się nie uruchamiały.} missed{Stara wersja zatrzymała się w trakcie działania, więc może to być już zrobione.} task{Zadanie było puste lub zbyt długie.} tooMany{Jest ich więcej, niż ta wersja uruchamia.} other{Sprawdź je przed włączeniem.}}",
   "welcomeNoteRoutinesNoTask": "Stara wersja tylko odnotowywała, że coś się wydarzyło. Napisz, co agent ma wtedy zrobić.",
   "welcomeNoteRoutinesNeverRan": "Czekały na coś, czego stara wersja nigdy nie zauważała.",
-  "welcomeNoteRoutinesHomePage": "Zaglądają do urządzenia w Twojej sieci. Włącz je, jeśli mogą otwierać jego adres.",
   "welcomeNoteHeartbeat": "Heartbeat jest teraz rutyną",
   "welcomeNoteHeartbeatAbout": "Jest wstrzymana, dopóki jej nie włączysz.",
   "welcomeNoteHeartbeatOn": "Działa dalej jak przedtem. Jest w sekcji „Rutyny”, gdzie możesz zmienić, jak często się rozgląda.",

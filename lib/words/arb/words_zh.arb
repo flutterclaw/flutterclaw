@@ -3719,7 +3719,6 @@
   "welcomeNoteRoutinesAbout": "{reason, select, schedule{无法读取时间安排。} dayAndWeekday{时间安排现在会对应到其他日期。} dormant{智能体未在使用，所以它们之前也没有运行。} missed{旧版本在它运行时停止了，因此它可能已经做完。} task{任务内容为空或过长。} tooMany{数量超过了本版本可运行的上限。} other{请检查后再开启。}}",
   "welcomeNoteRoutinesNoTask": "旧版本只是记录发生了某事。请说明到时智能体应该做什么。",
   "welcomeNoteRoutinesNeverRan": "它们等待的事情，旧版本从来没有察觉到。",
-  "welcomeNoteRoutinesHomePage": "它们会查看你自己网络中的设备。如果它们可以打开其地址，请开启。",
   "welcomeNoteHeartbeat": "“心跳”现在是一个定时任务",
   "welcomeNoteHeartbeatAbout": "在你开启之前，它保持暂停。",
   "welcomeNoteHeartbeatOn": "它照旧运行。你可以在“定时任务”中找到它，并更改查看频率。",

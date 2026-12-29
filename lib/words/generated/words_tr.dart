@@ -14120,10 +14120,6 @@ class WordsTr extends Words {
       'Eski sürümün hiç fark etmediği bir şeyi bekliyorlardı.';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'Kendi ağınızdaki bir cihaza bakıyorlar. O cihazın adresini açmalarına izin varsa bunları açın.';
-
-  @override
   String get welcomeNoteHeartbeat => 'Heartbeat artık bir rutin';
 
   @override

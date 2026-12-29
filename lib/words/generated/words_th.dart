@@ -13916,10 +13916,6 @@ class WordsTh extends Words {
       'กิจวัตรเหล่านี้รอสิ่งที่เวอร์ชันเก่าไม่เคยรับรู้';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'กิจวัตรเหล่านี้ตรวจดูอุปกรณ์ในเครือข่ายของคุณเอง เปิดถ้าอนุญาตให้กิจวัตรเปิดที่อยู่ของอุปกรณ์นั้นได้';
-
-  @override
   String get welcomeNoteHeartbeat => 'Heartbeat กลายเป็นกิจวัตรแล้ว';
 
   @override

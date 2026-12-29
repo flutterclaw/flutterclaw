@@ -80,7 +80,6 @@
   "welcomeNoteRoutinesAbout": "{reason, select, schedule{Không đọc được lịch chạy.} dayAndWeekday{Lịch chạy giờ sẽ rơi vào những ngày khác.} dormant{Trợ lý không được dùng, nên trước đây các việc này cũng không chạy.} missed{Phiên bản cũ đã dừng khi việc này đang chạy, nên có thể nó đã xong rồi.} task{Nội dung công việc bị trống hoặc quá dài.} tooMany{Số lượng nhiều hơn mức phiên bản này chạy được.} other{Hãy kiểm tra trước khi bật.}}",
   "welcomeNoteRoutinesNoTask": "Phiên bản cũ chỉ ghi lại rằng có việc đã xảy ra. Hãy cho biết khi đó trợ lý nên làm gì.",
   "welcomeNoteRoutinesNeverRan": "Chúng chờ một việc mà phiên bản cũ chưa bao giờ nhận ra.",
-  "welcomeNoteRoutinesHomePage": "Các việc này xem một thiết bị trong mạng riêng của bạn. Hãy bật nếu chúng được phép mở địa chỉ của thiết bị đó.",
   "welcomeNoteHeartbeat": "Heartbeat giờ là một việc tự động",
   "welcomeNoteHeartbeatAbout": "Việc này đang tạm dừng cho đến khi bạn bật.",
   "welcomeNoteHeartbeatOn": "Vẫn tiếp tục như trước. Bạn tìm thấy nó trong “Tự động”, nơi bạn có thể đổi tần suất kiểm tra.",

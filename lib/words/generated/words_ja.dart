@@ -13651,10 +13651,6 @@ class WordsJa extends Words {
   String get welcomeNoteRoutinesNeverRan => '旧バージョンでは一度も検知されなかったことを待っていました。';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'あなたのネットワーク内の機器を確認するルーティンです。そのアドレスを開いてもよければオンにしてください。';
-
-  @override
   String get welcomeNoteHeartbeat => 'ハートビートはルーティンになりました';
 
   @override

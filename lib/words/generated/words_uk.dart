@@ -14298,10 +14298,6 @@ class WordsUk extends Words {
       'Вони чекали на те, чого стара версія ніколи не помічала.';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'Вони перевіряють пристрій у вашій власній мережі. Увімкніть їх, якщо їм можна відкривати його адресу.';
-
-  @override
   String get welcomeNoteHeartbeat => 'Heartbeat тепер є сценарієм';
 
   @override

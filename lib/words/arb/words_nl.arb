@@ -3719,7 +3719,6 @@
   "welcomeNoteRoutinesAbout": "{reason, select, schedule{Het schema kon niet worden gelezen.} dayAndWeekday{Het schema zou nu andere dagen betekenen.} dormant{De agent werd niet gebruikt, dus ze werden voorheen ook niet uitgevoerd.} missed{De oude versie werd gestopt terwijl ze draaide, dus misschien is het al gedaan.} task{De taak was leeg of te lang.} tooMany{Er zijn er meer dan deze versie uitvoert.} other{Controleer ze voordat je ze aanzet.}}",
   "welcomeNoteRoutinesNoTask": "De oude versie noteerde alleen dat er iets gebeurd was. Zeg wat de agent dan moet doen.",
   "welcomeNoteRoutinesNeverRan": "Ze wachtten op iets wat de oude versie nooit opmerkte.",
-  "welcomeNoteRoutinesHomePage": "Ze kijken naar een apparaat in je eigen netwerk. Zet ze aan als ze het adres ervan mogen openen.",
   "welcomeNoteHeartbeat": "De heartbeat is nu een routine",
   "welcomeNoteHeartbeatAbout": "Die is gepauzeerd tot je hem aanzet.",
   "welcomeNoteHeartbeatOn": "Het gaat door als voorheen. Je vindt het onder ‘Routines’, waar je kunt wijzigen hoe vaak er wordt gekeken.",

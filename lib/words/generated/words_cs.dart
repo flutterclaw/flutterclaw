@@ -14242,10 +14242,6 @@ class WordsCs extends Words {
       'Čekaly na něco, čeho si stará verze nikdy nevšimla.';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'Dívají se na zařízení ve vaší vlastní síti. Zapněte je, pokud smějí otevírat jeho adresu.';
-
-  @override
   String get welcomeNoteHeartbeat => 'Z funkce Heartbeat je teď rutina';
 
   @override

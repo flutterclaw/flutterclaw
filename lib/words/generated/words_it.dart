@@ -14152,10 +14152,6 @@ class WordsIt extends Words {
       'Aspettavano qualcosa di cui la vecchia versione non si è mai accorta.';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'Guardano un dispositivo nella tua rete. Attivale se possono aprire il suo indirizzo.';
-
-  @override
   String get welcomeNoteHeartbeat => 'L’heartbeat ora è una routine';
 
   @override

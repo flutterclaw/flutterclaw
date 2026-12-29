@@ -80,7 +80,6 @@
   "welcomeNoteRoutinesAbout": "{reason, select, schedule{Jadwalnya tidak bisa dibaca.} dayAndWeekday{Jadwalnya sekarang akan berarti hari yang lain.} dormant{Agennya tidak sedang dipakai, jadi sebelumnya juga tidak berjalan.} missed{Versi lama berhenti saat rutinitas ini sedang berjalan, jadi mungkin sudah selesai dikerjakan.} task{Tugasnya kosong atau terlalu panjang.} tooMany{Jumlahnya melebihi yang bisa dijalankan versi ini.} other{Periksa dulu sebelum mengaktifkannya.}}",
   "welcomeNoteRoutinesNoTask": "Versi lama hanya mencatat bahwa sesuatu terjadi. Katakan apa yang harus dilakukan agen saat itu.",
   "welcomeNoteRoutinesNeverRan": "Rutinitas itu menunggu sesuatu yang tidak pernah dikenali versi lama.",
-  "welcomeNoteRoutinesHomePage": "Rutinitas ini melihat perangkat di jaringan Anda sendiri. Aktifkan jika boleh membuka alamatnya.",
   "welcomeNoteHeartbeat": "Heartbeat sekarang menjadi rutinitas",
   "welcomeNoteHeartbeatAbout": "Dijeda sampai Anda mengaktifkannya.",
   "welcomeNoteHeartbeatOn": "Tetap berjalan seperti sebelumnya. Ada di “Rutinitas”, tempat Anda bisa mengubah seberapa sering ia memeriksa.",

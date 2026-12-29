@@ -13906,10 +13906,6 @@
   "@welcomeNoteRoutinesNeverRan": {
     "description": "Why one or several routines are paused"
   },
-  "welcomeNoteRoutinesHomePage": "They look at a device in your own network. Turn them on if they may open its address.",
-  "@welcomeNoteRoutinesHomePage": {
-    "description": "Why one or several routines are paused"
-  },
   "welcomeNoteHeartbeat": "The heartbeat is a routine now",
   "@welcomeNoteHeartbeat": {
     "description": "The old version had a function called Heartbeat, with which the agent did something every now and then"

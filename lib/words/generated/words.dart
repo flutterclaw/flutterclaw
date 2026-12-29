@@ -22444,12 +22444,6 @@ abstract class Words {
   /// **'They waited for something that the old version never noticed.'**
   String get welcomeNoteRoutinesNeverRan;
 
-  /// Why one or several routines are paused
-  ///
-  /// In en, this message translates to:
-  /// **'They look at a device in your own network. Turn them on if they may open its address.'**
-  String get welcomeNoteRoutinesHomePage;
-
   /// The old version had a function called Heartbeat, with which the agent did something every now and then
   ///
   /// In en, this message translates to:

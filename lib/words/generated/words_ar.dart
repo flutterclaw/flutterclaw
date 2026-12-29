@@ -14333,10 +14333,6 @@ class WordsAr extends Words {
       'كانت تنتظر شيئًا لم يلاحظه الإصدار القديم قط.';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'إنها تطّلع على جهاز في شبكتك الخاصة. فعّلها إذا كان يُسمح لها بفتح عنوانه.';
-
-  @override
   String get welcomeNoteHeartbeat => 'أصبح Heartbeat روتينًا الآن';
 
   @override

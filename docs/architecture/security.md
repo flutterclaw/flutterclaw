@@ -738,7 +738,7 @@ routine names the site.
 **A page in the home network that a routine watches** (`home` in `when`), such as that of a router, is no public address, and
 all other private addresses stay closed to routines. The owner agrees to exactly that address for that routine: with a switch
 below it in the app, or on a card when an agent makes, changes or resumes the routine. Nobody else can, and no other routine
-gets it. A redirect to another private address is not followed, and the addresses where clouds keep secrets are refused all the same.
+gets it. A page that version 1 watched there goes on being watched. A redirect to another private address is not followed, and the addresses where clouds keep secrets are refused all the same.
 
 This is what gets through:
 

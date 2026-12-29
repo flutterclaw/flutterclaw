@@ -3719,7 +3719,6 @@
   "welcomeNoteRoutinesAbout": "{reason, select, schedule{Zamanlama okunamadı.} dayAndWeekday{Zamanlama artık başka günler anlamına gelecekti.} dormant{Ajan kullanımda değildi, bu yüzden daha önce de çalışmıyorlardı.} missed{Eski sürüm, çalışırken durdu, bu yüzden iş zaten yapılmış olabilir.} task{Görev boştu veya çok uzundu.} tooMany{Bu sürümün çalıştırdığından fazlası var.} other{Açmadan önce kontrol edin.}}",
   "welcomeNoteRoutinesNoTask": "Eski sürüm yalnızca bir şeyin olduğunu not ediyordu. Ajanın o zaman ne yapması gerektiğini yazın.",
   "welcomeNoteRoutinesNeverRan": "Eski sürümün hiç fark etmediği bir şeyi bekliyorlardı.",
-  "welcomeNoteRoutinesHomePage": "Kendi ağınızdaki bir cihaza bakıyorlar. O cihazın adresini açmalarına izin varsa bunları açın.",
   "welcomeNoteHeartbeat": "Heartbeat artık bir rutin",
   "welcomeNoteHeartbeatAbout": "Siz açana kadar duraklatılmış durumda.",
   "welcomeNoteHeartbeatOn": "Eskisi gibi devam eder. “Rutinler” altında bulursunuz; ne sıklıkta kontrol edeceğini orada değiştirebilirsiniz.",

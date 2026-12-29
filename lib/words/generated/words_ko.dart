@@ -13657,10 +13657,6 @@ class WordsKo extends Words {
       '이전 버전이 한 번도 알아차리지 못한 일을 기다리고 있었어요.';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      '내 네트워크에 있는 기기를 확인하는 루틴이에요. 그 주소를 열어도 되면 켜세요.';
-
-  @override
   String get welcomeNoteHeartbeat => 'Heartbeat 기능이 이제 루틴으로 바뀌었어요';
 
   @override

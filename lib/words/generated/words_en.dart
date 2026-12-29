@@ -14075,10 +14075,6 @@ class WordsEn extends Words {
       'They waited for something that the old version never noticed.';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'They look at a device in your own network. Turn them on if they may open its address.';
-
-  @override
   String get welcomeNoteHeartbeat => 'The heartbeat is a routine now';
 
   @override

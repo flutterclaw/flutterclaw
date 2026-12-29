@@ -14291,10 +14291,6 @@ class WordsRu extends Words {
       'Они ждали того, чего старая версия никогда не замечала.';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'Они проверяют устройство в вашей собственной сети. Включите их, если им можно открывать его адрес.';
-
-  @override
   String get welcomeNoteHeartbeat => 'Heartbeat теперь сценарий';
 
   @override

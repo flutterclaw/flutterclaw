@@ -14009,10 +14009,6 @@ class WordsVi extends Words {
       'Chúng chờ một việc mà phiên bản cũ chưa bao giờ nhận ra.';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'Các việc này xem một thiết bị trong mạng riêng của bạn. Hãy bật nếu chúng được phép mở địa chỉ của thiết bị đó.';
-
-  @override
   String get welcomeNoteHeartbeat => 'Heartbeat giờ là một việc tự động';
 
   @override

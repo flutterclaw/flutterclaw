@@ -14088,10 +14088,6 @@ class WordsHi extends Words {
       'वे ऐसी चीज़ का इंतज़ार कर रहे थे जिसका पता पुराने संस्करण को कभी नहीं चला।';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'ये आपके अपने नेटवर्क के किसी डिवाइस को देखते हैं। अगर इन्हें उसका पता खोलने की अनुमति है, तो इन्हें चालू करें।';
-
-  @override
   String get welcomeNoteHeartbeat => 'हार्टबीट अब एक रूटीन है';
 
   @override

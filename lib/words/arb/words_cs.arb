@@ -3719,7 +3719,6 @@
   "welcomeNoteRoutinesAbout": "{reason, select, schedule{Plán nebylo možné přečíst.} dayAndWeekday{Plán by teď znamenal jiné dny.} dormant{Agent se nepoužíval, takže neběžely ani dřív.} missed{Stará verze se zastavila během jejího běhu, takže už může být hotová.} task{Úkol byl prázdný nebo příliš dlouhý.} tooMany{Je jich víc, než tato verze spouští.} other{Než je zapnete, zkontrolujte je.}}",
   "welcomeNoteRoutinesNoTask": "Stará verze jen zaznamenala, že se něco stalo. Napište, co má agent v tu chvíli udělat.",
   "welcomeNoteRoutinesNeverRan": "Čekaly na něco, čeho si stará verze nikdy nevšimla.",
-  "welcomeNoteRoutinesHomePage": "Dívají se na zařízení ve vaší vlastní síti. Zapněte je, pokud smějí otevírat jeho adresu.",
   "welcomeNoteHeartbeat": "Z funkce Heartbeat je teď rutina",
   "welcomeNoteHeartbeatAbout": "Je pozastavená, dokud ji nezapnete.",
   "welcomeNoteHeartbeatOn": "Pokračuje jako dřív. Najdete ji v části „Rutiny“, kde můžete změnit, jak často se rozhlíží.",

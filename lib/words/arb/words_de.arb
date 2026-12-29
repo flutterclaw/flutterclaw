@@ -3719,7 +3719,6 @@
   "welcomeNoteRoutinesAbout": "{reason, select, schedule{Der Zeitplan konnte nicht gelesen werden.} dayAndWeekday{Der Zeitplan würde jetzt andere Tage bedeuten.} dormant{Der Agent war nicht in Benutzung, deshalb liefen sie auch vorher nicht.} missed{Die alte Version wurde angehalten, während sie lief, sie ist also vielleicht schon erledigt.} task{Die Aufgabe war leer oder zu lang.} tooMany{Es sind mehr, als diese Version ausführt.} other{Prüfe sie, bevor du sie aktivierst.}}",
   "welcomeNoteRoutinesNoTask": "Die alte Version hat nur notiert, dass etwas passiert ist. Sag, was der Agent dann tun soll.",
   "welcomeNoteRoutinesNeverRan": "Sie haben auf etwas gewartet, das die alte Version nie bemerkt hat.",
-  "welcomeNoteRoutinesHomePage": "Sie sehen sich ein Gerät in deinem eigenen Netzwerk an. Aktiviere sie, wenn sie seine Adresse öffnen dürfen.",
   "welcomeNoteHeartbeat": "Der Heartbeat ist jetzt eine Routine",
   "welcomeNoteHeartbeatAbout": "Sie ist pausiert, bis du sie aktivierst.",
   "welcomeNoteHeartbeatOn": "Es läuft weiter wie bisher. Du findest es unter „Routinen“, wo du ändern kannst, wie oft nachgesehen wird.",

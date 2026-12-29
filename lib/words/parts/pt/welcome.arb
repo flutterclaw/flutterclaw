@@ -80,7 +80,6 @@
   "welcomeNoteRoutinesAbout": "{reason, select, schedule{Não foi possível ler a programação.} dayAndWeekday{A programação agora indicaria outros dias.} dormant{O agente não estava em uso, então elas também não eram executadas antes.} missed{A versão antiga parou durante a execução, então talvez já esteja feita.} task{A tarefa estava vazia ou era longa demais.} tooMany{São mais do que esta versão executa.} other{Verifique antes de ativar.}}",
   "welcomeNoteRoutinesNoTask": "A versão antiga só anotava que algo tinha acontecido. Diga o que o agente deve fazer nesse caso.",
   "welcomeNoteRoutinesNeverRan": "Esperavam algo que a versão antiga nunca percebeu.",
-  "welcomeNoteRoutinesHomePage": "Elas olham um dispositivo na sua própria rede. Ative-as se puderem abrir o endereço dele.",
   "welcomeNoteHeartbeat": "O Heartbeat agora é uma rotina",
   "welcomeNoteHeartbeatAbout": "Fica pausada até você ativar.",
   "welcomeNoteHeartbeatOn": "Continua como antes. Está em “Rotinas”, onde você pode mudar a frequência com que verifica.",

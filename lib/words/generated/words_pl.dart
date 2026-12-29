@@ -14299,10 +14299,6 @@ class WordsPl extends Words {
       'Czekały na coś, czego stara wersja nigdy nie zauważała.';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'Zaglądają do urządzenia w Twojej sieci. Włącz je, jeśli mogą otwierać jego adres.';
-
-  @override
   String get welcomeNoteHeartbeat => 'Heartbeat jest teraz rutyną';
 
   @override

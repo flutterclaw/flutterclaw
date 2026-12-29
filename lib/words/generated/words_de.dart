@@ -14174,10 +14174,6 @@ class WordsDe extends Words {
       'Sie haben auf etwas gewartet, das die alte Version nie bemerkt hat.';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'Sie sehen sich ein Gerät in deinem eigenen Netzwerk an. Aktiviere sie, wenn sie seine Adresse öffnen dürfen.';
-
-  @override
   String get welcomeNoteHeartbeat => 'Der Heartbeat ist jetzt eine Routine';
 
   @override
