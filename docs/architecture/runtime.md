@@ -688,6 +688,11 @@ task such as "a word that you never sent before" needs it. It is [data and not a
 version 1 begins with the conversation it had there, which `meta` remembers (`cron.before.<id>`) until ten runs have followed.
 When the task names tools of version 1, the prompt says what they are called now, and so does the answer to a call of one.
 
+A result that goes to no chat reaches the user as a notification. The prompt says that this is the notification the task may ask
+for, and that `notify` is not to be called for the result. Version 1 told its agent to end every scheduled task with a call of
+`send_notification`, and there would be two notifications for each run. So that name is not among the new ones then. Where the result
+goes to a messenger it is, because version 1 sent both there too.
+
 ### The heartbeat
 
 The routine whose task is `HeartbeatRoutine.prompt` does what is in `HEARTBEAT.md` of the agent. The lines of that file, without headings and

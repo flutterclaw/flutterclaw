@@ -8,6 +8,9 @@ typedef ImportedChat = ({
   DateTime startedAt,
   DateTime endedAt,
   bool isListed,
+
+  /// Whether it was started anew and nobody has written since.
+  bool isEmpty,
 });
 
 /// What became of one file.

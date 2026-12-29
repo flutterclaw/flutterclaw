@@ -20,7 +20,7 @@ final class ChatsImport {
   final List<ImportedChat> _done = [];
   int _messages = 0;
 
-  int get chats => _done.length;
+  int get chats => _done.where((chat) => !chat.isEmpty).length;
   int get messages => _messages;
 
   /// The conversations of routines by their old keys, such as `cron:<id>`, to

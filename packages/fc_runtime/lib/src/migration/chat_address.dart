@@ -54,7 +54,25 @@ final class ChatAddressBook {
   /// this at its end. No new message can reach it.
   static final RegExp _fork = RegExp(r'_fork_\d+$');
 
-  ChatAddress find(String key) {
+  /// A task that `/bg` gave to a helper has the key of the conversation with this
+  /// at its end. Nobody has such a chat on a messenger.
+  static final RegExp _background = RegExp(r'_bg_\d+(?:_fork_\d+)?$');
+
+  /// What version 1 called the way by which something came that was not from a
+  /// messenger or a program.
+  static const Set<String> _ownChannels = {'webchat', 'system', 'inter_agent'};
+
+  /// [channelType] is what version 1 noted beside the key. The name that a program
+  /// gave its conversation can be anything, and only this tells whose it was.
+  ChatAddress find(String key, {String? channelType}) {
+    if (_background.firstMatch(key)?.start case final end?) {
+      final parent = key.substring(0, end);
+      return ChatAddress(
+        agentId: find(parent).agentId,
+        source: SessionSource.subagent,
+        parentKey: parent,
+      );
+    }
     final colon = key.indexOf(':');
     final kind = colon < 0 ? key : key.substring(0, colon);
     final rest = colon < 0 ? '' : key.substring(colon + 1);
@@ -90,8 +108,23 @@ final class ChatAddressBook {
             ? rest.substring(0, rest.lastIndexOf(':'))
             : null,
       ),
-      'webhook' => ChatAddress(agentId: activeAgent, source: SessionSource.api),
-      _ => ChatAddress(agentId: _ownerOf(key), source: SessionSource.app),
+      // What one agent gave another to do. Nobody noted who it was.
+      'agent' => ChatAddress(
+        agentId: _ownerOf(key),
+        source: SessionSource.subagent,
+      ),
+      'webchat' || 'automation' => ChatAddress(
+        agentId: _ownerOf(key),
+        source: SessionSource.app,
+      ),
+      _ => ChatAddress(
+        agentId: activeAgent,
+        source:
+            kind == 'webhook' ||
+                channelType != null && !_ownChannels.contains(channelType)
+            ? SessionSource.api
+            : SessionSource.app,
+      ),
     };
   }
 
