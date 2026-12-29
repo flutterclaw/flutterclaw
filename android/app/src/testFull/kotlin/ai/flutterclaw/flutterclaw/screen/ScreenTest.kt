@@ -17,6 +17,7 @@ import android.view.accessibility.AccessibilityWindowInfo
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import java.time.Duration
+import java.util.IdentityHashMap
 import kotlin.test.assertNotNull
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -144,7 +145,11 @@ abstract class ScreenTest {
         change()
         shadowOf(this).setRefreshReturnValue(true)
         children.forEach { shadowOf(this).addChild(it) }
+        inside[this] = children.toList()
     }
+
+    /** A node gives out copies of its children. */
+    private val inside = IdentityHashMap<AccessibilityNodeInfo, List<AccessibilityNodeInfo>>()
 
     protected fun show(root: AccessibilityNodeInfo, type: Int = AccessibilityWindowInfo.TYPE_APPLICATION) =
         shadowOf(service).setWindows(listOf(window(root, type = type)))
@@ -165,9 +170,12 @@ abstract class ScreenTest {
             setBoundsInScreen(bounds)
             setId(++windowIds)
         }
-        shadowOf(root).setAccessibilityWindowInfo(window)
+        root.everything().forEach { shadowOf(it).setAccessibilityWindowInfo(window) }
         return window
     }
+
+    private fun AccessibilityNodeInfo.everything(): List<AccessibilityNodeInfo> =
+        listOf(this) + inside[this].orEmpty().flatMap { it.everything() }
 
     protected companion object {
         val LABELS = ScreenBarLabels(stop = "Stop", goOn = "Continue", paused = "Paused", asking = "Waiting for you")

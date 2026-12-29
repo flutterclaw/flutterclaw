@@ -47,6 +47,7 @@ native.ScreenElement _element(
 native.ScreenSnapshot _screen(
   List<native.ScreenElement> elements, {
   String app = 'com.example.mail',
+  List<native.ScreenWindowApp> windowApps = const [],
 }) => native.ScreenSnapshot(
   packageName: app,
   appName: 'Mail',
@@ -57,6 +58,7 @@ native.ScreenSnapshot _screen(
   width: 1080,
   height: 2400,
   elements: elements,
+  windowApps: windowApps,
   wasTruncated: false,
 );
 
@@ -342,6 +344,21 @@ void main() {
         expect(await control.picture(), isNull);
       },
     );
+
+    test('whose the windows of a divided screen are', () async {
+      phone.view = _screen(
+        [_element(1, 'Route'), _element(2, 'Send', window: 1)],
+        windowApps: [
+          native.ScreenWindowApp(packageName: 'com.maps', name: 'Maps'),
+          native.ScreenWindowApp(packageName: 'com.chat', name: 'Chat'),
+        ],
+      );
+      final view = await control.look();
+      expect(
+        [for (final it in view.elements) view.appOf(it).name],
+        ['Maps', 'Chat'],
+      );
+    });
 
     test('a picture of something else has no size', () {
       expect(jpegSize(Uint8List(0)), isNull);

@@ -20,6 +20,7 @@ final class FakeScreen implements NativeScreen {
     width: 1080,
     height: 2400,
     elements: const [],
+    windowApps: const [],
     wasTruncated: false,
   );
   ScreenShot picture = ScreenShot(

@@ -15,6 +15,7 @@ import ai.flutterclaw.fc_native.ScreenMark
 import ai.flutterclaw.fc_native.ScreenQuestion
 import ai.flutterclaw.fc_native.ScreenQuestionAnswered
 import ai.flutterclaw.fc_native.ScreenSnapshot
+import ai.flutterclaw.fc_native.ScreenWindowApp
 import ai.flutterclaw.fc_native.apps.InstalledApps
 import ai.flutterclaw.fc_native.apps.isAppOnScreen
 import ai.flutterclaw.fc_native.core.EventOutbox
@@ -30,7 +31,6 @@ import android.net.Uri
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
-import android.view.accessibility.AccessibilityWindowInfo
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
@@ -124,6 +124,9 @@ class ScreenControl internal constructor(
             width = size.x.toLong(),
             height = size.y.toLong(),
             elements = elements,
+            windowApps = pages.map { page ->
+                page.packageName.toString().let { ScreenWindowApp(it, nameOf(it)) }
+            },
             wasTruncated = !isComplete,
         )
     }
@@ -158,16 +161,16 @@ class ScreenControl internal constructor(
     }
 
     /** Where a picture must be black. Throws when a protected app is anywhere on the screen. */
-    private fun hidden(service: ScreenService): List<Rect> {
+    internal fun hidden(service: ScreenService): List<Rect> {
         service.refreshCopies()
+        val size = screenSize(service)
         val above = ArrayList<Rect>()
         return service.otherWindows().flatMap { window ->
             val bounds = window.bounds()
             val root = window.root
             root?.let(apps::check)
-            val isShown = root != null &&
-                (window.type != AccessibilityWindowInfo.TYPE_APPLICATION || root.packageName?.toString() in allowed)
-            if (isShown) {
+            // Keyboards offer codes that came in a message, and other apps lie above with what they want.
+            if (root != null && (root.packageName?.toString() in allowed || isSystemBar(root, bounds, size))) {
                 above += bounds
                 reader.passwords(root)
             } else {
@@ -221,7 +224,7 @@ class ScreenControl internal constructor(
     }
 
     private suspend fun openAndWait(packageName: String) = act { service ->
-        openAndWait(service, packageName, launchOf(packageName))
+        openAndWait(service, packageName, launchOf(packageName), isLink = false)
     }
 
     override suspend fun openLink(packageName: String, link: String) = act { service ->
@@ -233,14 +236,23 @@ class ScreenControl internal constructor(
             .setPackage(packageName)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         try {
-            openAndWait(service, packageName, view)
+            openAndWait(service, packageName, view, isLink = true)
         } catch (_: ActivityNotFoundException) {
             throw NativeError("notFound", "The app does not open such links")
         }
     }
 
-    private suspend fun openAndWait(service: ScreenService, app: String, intent: Intent) = stillness.acting {
+    private suspend fun openAndWait(
+        service: ScreenService,
+        app: String,
+        intent: Intent,
+        isLink: Boolean,
+    ) = stillness.acting {
+        val wasThere = isLink && service.appInFront() == app
+        checkAgentsTurn()
         service.startActivity(intent)
+        // Until something changes this is still the page before it, perhaps the chat with another one.
+        if (wasThere) stillness.change(LINK_MILLIS)
         // Android can drop the request without a word.
         val end = now() + OPEN_MILLIS
         while (now() < end) {
@@ -348,6 +360,11 @@ class ScreenControl internal constructor(
         return service
     }
 
+    /** Throws when the user has taken the phone or ended it, also in the middle of an action. */
+    internal fun checkAgentsTurn() {
+        if (!supervision.isAgentsTurn) throw paused()
+    }
+
     private fun checkUnlocked() {
         if (context.getSystemService(KeyguardManager::class.java).isKeyguardLocked) {
             throw NativeError("locked", "The phone is locked")
@@ -377,5 +394,6 @@ class ScreenControl internal constructor(
         const val CONNECT_PAUSE_MILLIS = 100L
         const val OPEN_MILLIS = 4_000L
         const val OPEN_PAUSE_MILLIS = 150L
+        const val LINK_MILLIS = 1_500L
     }
 }

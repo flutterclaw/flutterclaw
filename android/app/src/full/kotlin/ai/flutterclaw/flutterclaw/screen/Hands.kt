@@ -16,8 +16,12 @@ import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** Touches the screen for an agent, and says truthfully whether anything came of it. */
-internal class Hands(private val service: AccessibilityService) {
+/**
+ * Touches the screen for an agent, and says truthfully whether anything came of it. [checkTurn]
+ * throws when the user has the phone: an app that hangs can keep us waiting for seconds before a
+ * touch, in which they ended it.
+ */
+internal class Hands(private val service: AccessibilityService, private val checkTurn: () -> Unit) {
     /**
      * Often the text of a button is found, and the button is what lies around it. False when
      * nothing around it takes a click, so that somebody has to touch the place instead.
@@ -25,6 +29,7 @@ internal class Hands(private val service: AccessibilityService) {
     fun click(node: AccessibilityNodeInfo, isLong: Boolean): Boolean {
         val target = node.around { if (isLong) it.isLongClickable else it.isClickable } ?: return false
         if (!target.isEnabled) throw NativeError("failed", "The element is switched off")
+        checkTurn()
         return target.performAction(
             if (isLong) AccessibilityNodeInfo.ACTION_LONG_CLICK else AccessibilityNodeInfo.ACTION_CLICK,
         )
@@ -32,13 +37,17 @@ internal class Hands(private val service: AccessibilityService) {
 
     /** What the key at the bottom right of the keyboard does. */
     fun enter(node: AccessibilityNodeInfo) {
-        if (Build.VERSION.SDK_INT < 30) throw NativeError("unsupported", "Needs Android 11")
+        if (Build.VERSION.SDK_INT < 30) {
+            throw NativeError("failed", "This Android has no Enter for agents. Tap the button on the page")
+        }
+        checkTurn()
         if (!node.performAction(AccessibilityAction.ACTION_IME_ENTER.id)) {
             throw NativeError("failed", "The field has no such key")
         }
     }
 
     fun press(action: Int) {
+        checkTurn()
         if (!service.performGlobalAction(action)) throw NativeError("failed", "The phone did not take the key")
     }
 
@@ -59,6 +68,7 @@ internal class Hands(private val service: AccessibilityService) {
         for (way in ways) {
             val list = lists.firstOrNull { offers(it, way) } ?: continue
             if (list.actionList.none { it.id == way.there }) return ScreenScroll.AT_END
+            checkTurn()
             return if (list.performAction(way.there)) ScreenScroll.MOVED else ScreenScroll.IMPOSSIBLE
         }
         return ScreenScroll.IMPOSSIBLE
@@ -69,6 +79,8 @@ internal class Hands(private val service: AccessibilityService) {
      * when the user touches the screen.
      */
     suspend fun touch(fingers: List<ScreenFinger>): Boolean {
+        // Later the system itself lets go of everything when the user touches the screen.
+        checkTurn()
         val only = fingers.singleOrNull()
         if (only != null && only.holdMillis > 0) return drag(only)
         return dispatch(

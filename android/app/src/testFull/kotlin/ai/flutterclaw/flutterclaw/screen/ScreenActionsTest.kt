@@ -221,6 +221,7 @@ class ScreenActionsTest : ScreenTest() {
     fun `text is written in the way the app takes it, and only once`() {
         val done = mutableListOf<Int>()
         var takes = AccessibilityNodeInfo.ACTION_SET_TEXT
+        showBar()
         val field = node(text = "Hi") { isEditable = true; isFocused = true }
         shadowOf(field).setOnPerformActionListener { action, arguments ->
             done += action
@@ -233,7 +234,7 @@ class ScreenActionsTest : ScreenTest() {
             true
         }
         // The control would get a copy here, which does not change.
-        val typist = Typist(service)
+        val typist = Typist(service, control::checkAgentsTurn)
         assertTrue(run { typist.write(field, " Vera", true) })
         assertEquals("Hi Vera", field.text.toString())
         assertEquals(listOf(AccessibilityNodeInfo.ACTION_SET_TEXT), done)

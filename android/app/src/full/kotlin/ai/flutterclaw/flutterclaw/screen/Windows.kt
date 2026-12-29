@@ -2,6 +2,7 @@ package ai.flutterclaw.flutterclaw.screen
 
 import ai.flutterclaw.fc_native.NativeError
 import android.accessibilityservice.AccessibilityService
+import android.graphics.Point
 import android.graphics.Rect
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
@@ -45,6 +46,17 @@ internal fun AccessibilityService.reachableWindows(): List<AccessibilityWindowIn
         }
     }
 }
+
+/**
+ * Whether this is only the clock or the buttons of the system. A message that comes in lies in the
+ * same window as the clock, which is higher then.
+ */
+internal fun isSystemBar(root: AccessibilityNodeInfo, bounds: Rect, screen: Point) =
+    root.packageName?.toString() == ProtectedApps.SYSTEM_UI &&
+        minOf(bounds.width(), bounds.height()) * BAR_PART <= maxOf(screen.x, screen.y)
+
+/** The bars of the system are thinner than this part of the longer side of the screen. */
+private const val BAR_PART = 12
 
 internal fun AccessibilityWindowInfo.bounds() = Rect().also(::getBoundsInScreen)
 

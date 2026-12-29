@@ -512,6 +512,7 @@ class ScreenSnapshot {
     required this.width,
     required this.height,
     required this.elements,
+    required this.windowApps,
     required this.wasTruncated,
   });
 
@@ -538,6 +539,9 @@ class ScreenSnapshot {
   /// Of all windows of allowed apps that the user can reach, from top to bottom.
   List<ScreenElement> elements;
 
+  /// Whose these windows are, in the same order.
+  List<ScreenWindowApp> windowApps;
+
   bool wasTruncated;
 
   List<Object?> _toList() {
@@ -551,6 +555,7 @@ class ScreenSnapshot {
       width,
       height,
       elements,
+      windowApps,
       wasTruncated,
     ];
   }
@@ -571,7 +576,8 @@ class ScreenSnapshot {
       width: result[6]! as int,
       height: result[7]! as int,
       elements: (result[8]! as List<Object?>).cast<ScreenElement>(),
-      wasTruncated: result[9]! as bool,
+      windowApps: (result[9]! as List<Object?>).cast<ScreenWindowApp>(),
+      wasTruncated: result[10]! as bool,
     );
   }
 
@@ -593,6 +599,7 @@ class ScreenSnapshot {
         _deepEquals(width, other.width) &&
         _deepEquals(height, other.height) &&
         _deepEquals(elements, other.elements) &&
+        _deepEquals(windowApps, other.windowApps) &&
         _deepEquals(wasTruncated, other.wasTruncated);
   }
 
@@ -602,7 +609,53 @@ class ScreenSnapshot {
 
   @override
   String toString() {
-    return 'ScreenSnapshot(packageName: $packageName, appName: $appName, isAllowed: $isAllowed, windowId: $windowId, isDialog: $isDialog, isKeyboardOpen: $isKeyboardOpen, width: $width, height: $height, elements: $elements, wasTruncated: $wasTruncated)';
+    return 'ScreenSnapshot(packageName: $packageName, appName: $appName, isAllowed: $isAllowed, windowId: $windowId, isDialog: $isDialog, isKeyboardOpen: $isKeyboardOpen, width: $width, height: $height, elements: $elements, windowApps: $windowApps, wasTruncated: $wasTruncated)';
+  }
+}
+
+class ScreenWindowApp {
+  ScreenWindowApp({required this.packageName, required this.name});
+
+  String packageName;
+
+  String name;
+
+  List<Object?> _toList() {
+    return <Object?>[packageName, name];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static ScreenWindowApp decode(Object result) {
+    result as List<Object?>;
+    return ScreenWindowApp(
+      packageName: result[0]! as String,
+      name: result[1]! as String,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! ScreenWindowApp || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(packageName, other.packageName) &&
+        _deepEquals(name, other.name);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'ScreenWindowApp(packageName: $packageName, name: $name)';
   }
 }
 
@@ -1209,35 +1262,38 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is ScreenSnapshot) {
       buffer.putUint8(134);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenFinger) {
+    } else if (value is ScreenWindowApp) {
       buffer.putUint8(135);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenMark) {
+    } else if (value is ScreenFinger) {
       buffer.putUint8(136);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenShot) {
+    } else if (value is ScreenMark) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenApp) {
+    } else if (value is ScreenShot) {
       buffer.putUint8(138);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenBarLabels) {
+    } else if (value is ScreenApp) {
       buffer.putUint8(139);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenQuestion) {
+    } else if (value is ScreenBarLabels) {
       buffer.putUint8(140);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenQuestionButton) {
+    } else if (value is ScreenQuestion) {
       buffer.putUint8(141);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenAccessChanged) {
+    } else if (value is ScreenQuestionButton) {
       buffer.putUint8(142);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenControlEnded) {
+    } else if (value is ScreenAccessChanged) {
       buffer.putUint8(143);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenQuestionAnswered) {
+    } else if (value is ScreenControlEnded) {
       buffer.putUint8(144);
+      writeValue(buffer, value.encode());
+    } else if (value is ScreenQuestionAnswered) {
+      buffer.putUint8(145);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -1264,24 +1320,26 @@ class _PigeonCodec extends StandardMessageCodec {
       case 134:
         return ScreenSnapshot.decode(readValue(buffer)!);
       case 135:
-        return ScreenFinger.decode(readValue(buffer)!);
+        return ScreenWindowApp.decode(readValue(buffer)!);
       case 136:
-        return ScreenMark.decode(readValue(buffer)!);
+        return ScreenFinger.decode(readValue(buffer)!);
       case 137:
-        return ScreenShot.decode(readValue(buffer)!);
+        return ScreenMark.decode(readValue(buffer)!);
       case 138:
-        return ScreenApp.decode(readValue(buffer)!);
+        return ScreenShot.decode(readValue(buffer)!);
       case 139:
-        return ScreenBarLabels.decode(readValue(buffer)!);
+        return ScreenApp.decode(readValue(buffer)!);
       case 140:
-        return ScreenQuestion.decode(readValue(buffer)!);
+        return ScreenBarLabels.decode(readValue(buffer)!);
       case 141:
-        return ScreenQuestionButton.decode(readValue(buffer)!);
+        return ScreenQuestion.decode(readValue(buffer)!);
       case 142:
-        return ScreenAccessChanged.decode(readValue(buffer)!);
+        return ScreenQuestionButton.decode(readValue(buffer)!);
       case 143:
-        return ScreenControlEnded.decode(readValue(buffer)!);
+        return ScreenAccessChanged.decode(readValue(buffer)!);
       case 144:
+        return ScreenControlEnded.decode(readValue(buffer)!);
+      case 145:
         return ScreenQuestionAnswered.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);

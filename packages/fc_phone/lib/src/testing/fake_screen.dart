@@ -194,6 +194,7 @@ final class FakeScreen implements ScreenControl {
       window: view.window,
       isDialog: view.isDialog,
       isKeyboardOpen: view.isKeyboardOpen,
+      windowApps: view.windowApps,
     );
   }
 

@@ -122,7 +122,9 @@ class ScreenPrivacyTest : ScreenTest() {
         assertEquals(1, shadowOf(service).gesturesDispatched.size)
         finish()
 
-        val guarded = listOf("Bedienungshilfen", "Spezieller  App-Zugriff", "Developer options", "VPN", null)
+        val guarded = listOf(
+            "Bedienungshilfen", "Bedienungs\u00ADhilfen", "Spezieller  App-Zugriff", "Developer options", "VPN", null,
+        )
         for (title in guarded) {
             page(title, "Ein")
             assertEquals("protected", failure { snapshot(10, false) }, title)

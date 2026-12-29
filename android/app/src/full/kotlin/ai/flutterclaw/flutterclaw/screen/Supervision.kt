@@ -101,9 +101,8 @@ internal class Supervision(
         bar?.update(step)
     }
 
-    suspend fun makeRoomFor(vararg points: Point) {
-        bar?.makeRoomFor(*points)
-    }
+    /** False when the bar still lies on one of [points]. */
+    suspend fun makeRoomFor(points: List<Point>): Boolean = bar?.makeRoomFor(points) ?: true
 
     /** The agent is done, or its app cannot go on. */
     fun stop() {

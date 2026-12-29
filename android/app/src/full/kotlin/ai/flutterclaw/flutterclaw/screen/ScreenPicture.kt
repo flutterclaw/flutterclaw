@@ -17,6 +17,7 @@ import java.io.ByteArrayOutputStream
 import kotlin.math.abs
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Pictures of the screen. Windows that forbid pictures are black in them. */
 internal object ScreenPicture {
@@ -51,6 +52,9 @@ internal object ScreenPicture {
             }
         }
         service.takeScreenshot(Display.DEFAULT_DISPLAY, service.mainExecutor, callback)
+        // Nothing else could be done with the screen for as long as this waits.
+        withTimeoutOrNull(ANSWER_MILLIS) { result.join() }
+            ?: throw NativeError("failed", "The phone took no picture (no answer)")
         return result.await()
     }
 
@@ -118,6 +122,8 @@ internal object ScreenPicture {
 
     private fun isAlike(a: IntArray, b: IntArray) =
         a.size == b.size && a.indices.all { abs(a[it] - b[it]) <= MOST_DIFFERENCE }
+
+    private const val ANSWER_MILLIS = 5_000L
 
     /** A field is about as large as a letter then. */
     private const val MOST_FIELDS = 160

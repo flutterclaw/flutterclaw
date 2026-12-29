@@ -16,6 +16,7 @@ final class ScreenView {
     this.window = 0,
     this.isDialog = false,
     this.isKeyboardOpen = false,
+    this.windowApps = const [],
   });
 
   /// The app in front.
@@ -38,6 +39,14 @@ final class ScreenView {
   /// The window in front covers only a part of the screen.
   final bool isDialog;
   final bool isKeyboardOpen;
+
+  /// Whose the windows of [elements] are, counted from the top as their layers
+  /// are. On a divided screen they can be of several apps.
+  final List<({String id, String name})> windowApps;
+
+  /// The app that [element] is in.
+  ({String id, String name}) appOf(ScreenElement element) =>
+      windowApps.elementAtOrNull(element.layer) ?? (id: appId, name: app);
 }
 
 @immutable

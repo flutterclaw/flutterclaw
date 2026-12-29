@@ -9,8 +9,8 @@ import kotlin.math.abs
 
 /** Turns what is on the screen into words, and words back into something to touch. */
 internal class ScreenReader {
-    /** An element as the agent knows it. */
-    private class Seen(val node: AccessibilityNodeInfo, val element: ScreenElement, val inside: Set<String>)
+    /** An element as the agent knows it. [row] is what is written in it when it has no words itself. */
+    private class Seen(val node: AccessibilityNodeInfo, val app: String?, val element: ScreenElement, val row: Row)
 
     /** What the ids of the last look mean. */
     @Volatile
@@ -22,7 +22,7 @@ internal class ScreenReader {
 
     /** What is worth telling of [windows], which are in order from the top. */
     fun read(windows: List<AccessibilityNodeInfo>, most: Int): Pair<List<ScreenElement>, Boolean> {
-        val found = ArrayList<Seen>()
+        val found = ArrayList<Triple<AccessibilityNodeInfo, ScreenElement, Set<String>>>()
         var isComplete = true
         for ((window, root) in windows.withIndex()) {
             /** The elements around the current one, with their depth. */
@@ -33,32 +33,40 @@ internal class ScreenReader {
                 if (found.size >= most) return@walk false
                 val element = describe(node, found.size, around.lastOrNull()?.second, window)
                 around.addLast(depth to element.id)
-                found += Seen(node, element, wordsIn(node, element))
+                found += Triple(node, element, wordsIn(node, element))
                 true
             } && isComplete
         }
-        seen = found
-        return found.map { it.element } to isComplete
+        val rows = Row.allOf(found.map { it.third })
+        seen = found.mapIndexed { index, (node, element) ->
+            Seen(node, node.packageName?.toString(), element, rows[index])
+        }
+        return found.map { it.second } to isComplete
     }
 
     /**
-     * What [id] stands for now. A list takes the row that left it for another one, and a page can
-     * have moved, so what the element says decides, and not only that it is there. [windows] are
-     * those it may be in.
+     * What [id] stands for now, and the root of its window. A list takes the row that left it for
+     * another one, and a page can have moved, so what the element says decides, and not only that it
+     * is there. [windows] are those it may be in: the system still knows what lies behind them.
      */
-    fun element(id: Long, windows: () -> List<AccessibilityNodeInfo>): AccessibilityNodeInfo {
+    fun element(id: Long, windows: List<AccessibilityNodeInfo>): Pair<AccessibilityNodeInfo, AccessibilityNodeInfo> {
         val then = seen.getOrNull(id.toInt()) ?: throw gone()
-        if (then.node.refresh() && then.node.isVisibleToUser && isSame(then, then.node)) return then.node
-        var best: AccessibilityNodeInfo? = null
+        if (then.node.refresh() && then.node.isVisibleToUser && isSame(then, then.node)) {
+            windows.firstOrNull { it.windowId == then.node.windowId }?.let { return then.node to it }
+        }
+        var best: Pair<AccessibilityNodeInfo, AccessibilityNodeInfo>? = null
+        var most = -1
         var least = Long.MAX_VALUE
-        for (root in windows()) {
+        for (root in windows) {
             root.walk { node, _ ->
                 if (isSame(then, node)) {
+                    val alike = then.row.alike(wordsIn(node, then.element))
                     val bounds = boundsOf(node)
                     val distance = abs(bounds.left - then.element.left) + abs(bounds.top - then.element.top)
-                    if (distance < least) {
+                    if (alike > most || alike == most && distance < least) {
+                        most = alike
                         least = distance
-                        best = node
+                        best = node to root
                     }
                 }
                 true
@@ -70,6 +78,7 @@ internal class ScreenReader {
     private fun gone() = NativeError("notFound", "The element is not on the screen any more")
 
     private fun isSame(then: Seen, node: AccessibilityNodeInfo): Boolean {
+        if (node.packageName?.toString() != then.app) return false
         val was = then.element
         val now = describe(node, 0, null, 0)
         if (now.role != was.role || now.resourceName != was.resourceName || now.hint != was.hint ||
@@ -79,9 +88,7 @@ internal class ScreenReader {
         }
         // The user or the agent writes into a field.
         if (!was.isEditable && now.text != was.text) return false
-        if (then.inside.isEmpty()) return true
-        // A row can count its messages, but most of it stays.
-        return wordsIn(node, now).count { it in then.inside } * 2 >= then.inside.size
+        return then.row.isStill(wordsIn(node, now))
     }
 
     /** What is written in something that can be touched and has no words of its own, such as a row. */

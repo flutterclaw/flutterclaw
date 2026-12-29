@@ -33,11 +33,11 @@ internal class SettingsGuard(
         if (!titles.areKnown) return true
         val said = ArrayList<String>()
         root.window?.title?.let { said += it.toString() }
-        val ours = context.applicationInfo.loadLabel(context.packageManager).toString().lowercase()
+        val ours = context.applicationInfo.loadLabel(context.packageManager).toString().let(::plain)
         var isOurs = false
         val wasSeen = root.walk { node, _ ->
             val words = listOfNotNull(node.text, node.contentDescription).map { it.toString() }
-            isOurs = isOurs || words.any { it.lowercase().contains(ours) }
+            isOurs = isOurs || words.any { plain(it).contains(ours) }
             if (words.isNotEmpty() && isTitle(node)) said += words
             !isOurs
         }
@@ -67,10 +67,12 @@ internal class SettingsGuard(
         ).also { latest = it }
     }
 
-    private fun plain(title: String) = title.replace(BLANKS, " ").trim().lowercase()
+    private fun plain(title: String) = title.replace(UNSEEN, "").replace(BLANKS, " ").trim().lowercase()
 
     private companion object {
-        val BLANKS = Regex("\\s+")
+        // Hard spaces are none for Kotlin, and nobody sees a soft hyphen.
+        val BLANKS = Regex("[\\s\\p{Z}]+")
+        val UNSEEN = Regex("\\p{Cf}")
 
         /** Parts of the ids of what shows a title, in the settings of Android and of phone makers. */
         val TITLES = listOf("collapsing_toolbar", "action_bar_title", "toolbar_title", "entity_header_title", "alertTitle")

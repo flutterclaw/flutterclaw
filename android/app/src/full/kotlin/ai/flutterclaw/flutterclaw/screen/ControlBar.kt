@@ -147,12 +147,20 @@ internal class ControlBar(
         question?.hide(id)
     }
 
-    /** Moves to the other edge when the agent wants to touch what lies under it. */
-    suspend fun makeRoomFor(vararg points: Point) {
-        val bar = view ?: return
+    private fun liesOn(points: List<Point>): Boolean {
+        val bar = view ?: return false
         val corner = IntArray(2).also(bar::getLocationOnScreen)
         val bounds = Rect(corner[0], corner[1], corner[0] + bar.width, corner[1] + bar.height)
-        if (points.none { bounds.contains(it.x, it.y) }) return
+        return points.any { bounds.contains(it.x, it.y) }
+    }
+
+    /**
+     * Moves to the other edge when the agent wants to touch what lies under it. False when it lies
+     * on one of [points] there as well.
+     */
+    suspend fun makeRoomFor(points: List<Point>): Boolean {
+        val bar = view ?: return true
+        if (!liesOn(points)) return true
         val edge = if (place.gravity and Gravity.BOTTOM == Gravity.BOTTOM) Gravity.TOP else Gravity.BOTTOM
         place.gravity = edge or Gravity.CENTER_HORIZONTAL
         val moved = CompletableDeferred<Unit>()
@@ -170,6 +178,7 @@ internal class ControlBar(
         // The window follows its layout one or two frames later.
         withTimeoutOrNull(MOVE_MILLIS) { moved.await() }
         delay(SETTLE_MILLIS)
+        return !liesOn(points)
     }
 
     fun hide() {

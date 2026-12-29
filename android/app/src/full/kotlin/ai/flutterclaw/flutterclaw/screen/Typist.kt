@@ -19,9 +19,10 @@ import kotlinx.coroutines.delay
 
 /**
  * Writes into a field. Not every app understands the same way, so it looks at the field after each
- * one, and takes the next only when nothing has changed: text must not be there twice.
+ * one, and takes the next only when nothing has changed: text must not be there twice. That takes a
+ * while, so [checkTurn] throws before each of them when the user has the phone.
  */
-internal class Typist(private val service: AccessibilityService) {
+internal class Typist(private val service: AccessibilityService, private val checkTurn: () -> Unit) {
     /** Returns whether the field shows what was written. */
     suspend fun write(field: AccessibilityNodeInfo, text: String, isAdded: Boolean): Boolean {
         if (!field.isEditable) throw NativeError("failed", "The element does not take text")
@@ -33,6 +34,7 @@ internal class Typist(private val service: AccessibilityService) {
             { selected(field, before, isAdded) && paste(field, text) },
         )
         for (way in ways) {
+            checkTurn()
             if (!way()) continue
             repeat(CHECKS) {
                 field.refresh()
@@ -67,6 +69,7 @@ internal class Typist(private val service: AccessibilityService) {
             putInt(ACTION_ARGUMENT_SELECTION_END_INT, before.length)
         }
         // What an app does not select would stay beside the new text.
+        checkTurn()
         return field.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, range) || before.isEmpty()
     }
 
@@ -74,6 +77,7 @@ internal class Typist(private val service: AccessibilityService) {
     @RequiresApi(33)
     private fun commit(text: String): Boolean {
         val connection = connection() ?: return false
+        checkTurn()
         connection.commitText(text, 1, null)
         return true
     }
@@ -92,6 +96,7 @@ internal class Typist(private val service: AccessibilityService) {
         }
         clipboard.setPrimaryClip(clip)
         try {
+            checkTurn()
             if (!field.performAction(AccessibilityNodeInfo.ACTION_PASTE)) return false
             delay(CHECK_MILLIS)
             return true
@@ -107,6 +112,7 @@ internal class Typist(private val service: AccessibilityService) {
     fun press(code: Int) {
         val connection = if (Build.VERSION.SDK_INT >= 33) connection() else null
         connection ?: throw NativeError("failed", "No field takes this key now")
+        checkTurn()
         if (Build.VERSION.SDK_INT >= 33) {
             connection.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
             connection.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))

@@ -178,6 +178,9 @@ final class PhoneScreenControl implements ScreenControl {
           window: view.windowId,
           isDialog: view.isDialog,
           isKeyboardOpen: view.isKeyboardOpen,
+          windowApps: [
+            for (final it in view.windowApps) (id: it.packageName, name: it.name),
+          ],
         );
       });
 

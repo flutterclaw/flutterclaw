@@ -25,7 +25,7 @@ internal class Operation(
     private val screen: Point,
     private val allowed: Set<String>,
 ) {
-    private val hands = Hands(service)
+    private val hands = Hands(service, ::checkTurn)
 
     suspend fun tap(id: Long, isLong: Boolean, expected: String) {
         inFront(expected)
@@ -45,11 +45,13 @@ internal class Operation(
         if (points.isEmpty() || points.any { it.x !in 0 until screen.x || it.y !in 0 until screen.y }) {
             throw NativeError("failed", "The point is not on the screen")
         }
-        onMain { supervision.makeRoomFor(*points.toTypedArray()) }
+        // A finger that has come down beside the bar can move over it.
+        val isFree = onMain { supervision.makeRoomFor(fingers.map { it.from }) }
         fingers.forEach { checkTarget(it.from) }
+        // What is carried is let go in the window under it.
+        fingers.filter { it.holdMillis > 0 }.forEach { checkTarget(it.to) }
         inFront(expected)
-        // The user can have taken the phone while the bar made room.
-        if (!supervision.isAgentsTurn) throw paused()
+        if (!isFree) throw NativeError("failed", "The bar of this app lies there")
         if (fingers.all { it.from == it.to }) onMain { TouchMark.show(service, fingers.first().from) }
         if (supervision.duringOwnTouch { hands.touch(fingers) }) return
         // Only a finger of the user interrupts ours.
@@ -72,7 +74,7 @@ internal class Operation(
         inFront(expected)
         val field = known(id)
         if (ScreenReader.isPassword(field)) throw forbidden()
-        return Typist(service).write(field, text, isAdded)
+        return Typist(service, ::checkTurn).write(field, text, isAdded)
     }
 
     fun scroll(id: Long?, direction: ScreenDirection, expected: String): ScreenScroll {
@@ -103,7 +105,7 @@ internal class Operation(
 
     private fun type(code: Int, expected: String?) {
         if (ScreenReader.isPassword(field(expected))) throw forbidden()
-        Typist(service).press(code)
+        Typist(service, ::checkTurn).press(code)
     }
 
     private fun field(expected: String?): AccessibilityNodeInfo {
@@ -114,10 +116,11 @@ internal class Operation(
     private fun selectedField() = service.activeWindow().root?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
 
     private fun known(id: Long): AccessibilityNodeInfo {
-        val node = reader.element(id) {
-            service.refreshCopies()
-            service.reachableWindows().mapNotNull { it.root }.filter { it.packageName?.toString() in allowed }
-        }
+        service.refreshCopies()
+        val windows = service.reachableWindows().mapNotNull { it.root }.filter { it.packageName?.toString() in allowed }
+        val (node, root) = reader.element(id, windows)
+        // On a divided screen this need not be the window in front.
+        guarded.checkTouch(root)
         node.packageName?.toString()?.let(guarded::check)
         checkAllowed(node)
         return node
@@ -135,9 +138,13 @@ internal class Operation(
         return root
     }
 
+    private fun checkTurn() {
+        if (!supervision.isAgentsTurn) throw paused()
+    }
+
     private fun forbidden() = NativeError("protected", "Agents cannot fill in passwords")
 
-    private suspend fun onMain(action: suspend () -> Unit) = withContext(Dispatchers.Main.immediate) { action() }
+    private suspend fun <T> onMain(action: suspend () -> T) = withContext(Dispatchers.Main.immediate) { action() }
 
     private companion object {
         const val TAP_MILLIS = 60L

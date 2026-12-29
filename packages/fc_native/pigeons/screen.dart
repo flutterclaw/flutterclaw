@@ -87,6 +87,7 @@ class ScreenSnapshot {
     required this.width,
     required this.height,
     required this.elements,
+    required this.windowApps,
     required this.wasTruncated,
   });
 
@@ -108,7 +109,17 @@ class ScreenSnapshot {
 
   /// Of all windows of allowed apps that the user can reach, from top to bottom.
   List<ScreenElement> elements;
+
+  /// Whose these windows are, in the same order.
+  List<ScreenWindowApp> windowApps;
   bool wasTruncated;
+}
+
+class ScreenWindowApp {
+  ScreenWindowApp({required this.packageName, required this.name});
+
+  String packageName;
+  String name;
 }
 
 /// The way of a finger over the screen.
