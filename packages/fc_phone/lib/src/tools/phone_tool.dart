@@ -53,6 +53,9 @@ abstract interface class OperatesScreen {
   Stream<ScreenReach> get reaches;
 
   /// As in [HostToolProvider].
+  Future<void> beginAnew();
+
+  /// As in [HostToolProvider].
   Future<void> userAsked({required bool isWaiting});
 }
 

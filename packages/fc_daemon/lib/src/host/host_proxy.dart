@@ -91,6 +91,7 @@ final class HostProxy implements HostServices {
           },
         );
     await ready.future;
+    await proxy.tools.beginAnew();
     return proxy;
   }
 
@@ -293,6 +294,9 @@ final class _Tools implements HostToolProvider {
   @override
   Future<void> turnEnded(String turnId) =>
       _host.run((h) => h.tools.turnEnded(turnId));
+
+  @override
+  Future<void> beginAnew() => _host.run((h) => h.tools.beginAnew());
 
   @override
   ScreenReach screenReach = ScreenReach.nobody;

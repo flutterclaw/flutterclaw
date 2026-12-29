@@ -113,6 +113,55 @@ void main() {
     });
   });
 
+  group('writing where an agent of this phone answers', () {
+    const whatsApp = PhoneApp(id: 'com.whatsapp', name: 'WhatsApp');
+
+    setUp(() {
+      kit = ScreenKit(agentChats: {'@molty_bot', 'Molty', '+34 600 000 000'});
+      kit.phone.apps.installed.add(whatsApp);
+    });
+
+    ScreenElement subtitle(String text) => words(5, text, y: 160);
+
+    for (final (what, app, elements) in [
+      ('the name of an agent', 'com.chat', chat('Molty', 'Hi')),
+      ('the name of a bot', 'com.chat', chat('molty_bot', 'Hi')),
+      ('a number', 'com.chat', chat('+34 600-000-000', 'Hi')),
+      ('the chat with oneself', 'com.whatsapp', chat('Vera (You)', 'Hi')),
+      (
+        'a page that says it is a bot',
+        'com.chat',
+        [subtitle('bot'), ...chat('Helper', 'Hi')],
+      ),
+    ]) {
+      test('is asked about each time, known by $what', () async {
+        kit.screen.view = page(elements, appId: app);
+        await kit.call('open_app', {'app': app, 'task': 'Write'});
+        final card = await ask('send', 'Send');
+        expect(card.grants, isEmpty);
+        expect(card.explanation, contains('each message'));
+        expect((await press('send', 'Send')).isError, isFalse);
+        expect((await kit.call('tap', {'find': 'Send'})).isError, isTrue);
+      });
+    }
+
+    test('is not allowed with the app either', () async {
+      kit.screen.view = page(chat('Molty', 'Hi'));
+      final opening = {
+        'action': 'open_app',
+        'app': 'Chat',
+        'people': ['Molty', 'Vera'],
+        'task': 'Write',
+      };
+      final card = await kit.kit.card('screen', opening);
+      expect(card.grants.keys, ['open_app com.chat', 'send com.chat Vera']);
+      await kit.kit.call('screen', opening);
+      expect((await kit.call('tap', {'find': 'Send'})).isError, isTrue);
+      kit.screen.view = page(chat('Vera', 'Hi'));
+      expect((await kit.call('tap', {'find': 'Send'})).isError, isFalse);
+    });
+  });
+
   group('paying', () {
     final shop = [
       words(1, 'Pizza Roma'),

@@ -92,7 +92,7 @@ final class ScreenHands {
     await _touching(step, element);
     if (element.width > 0) place = _control.seen!.placeOf(element);
     await _screen.tapElement(element.id);
-    if (kind == ScreenDealKind.send) {
+    if (kind == ScreenDealKind.send && !_control.agentChats.isIn(deal)) {
       if (deal.target case final target?) _control.people.add(target);
     }
     return null;

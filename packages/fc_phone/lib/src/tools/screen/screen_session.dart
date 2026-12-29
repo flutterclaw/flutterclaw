@@ -5,6 +5,7 @@ import 'package:fc_core/fc_core.dart';
 import '../../phone/phone_error.dart';
 import '../../phone/screen_control.dart';
 import '../phone_tool.dart';
+import 'agent_chats.dart';
 import 'screen_deal.dart';
 import 'screen_picture.dart';
 
@@ -19,6 +20,7 @@ final class ScreenSession {
     required this.sessionId,
     required this._patience,
     required this._clock,
+    required this.agentChats,
   });
 
   /// What an agent hears that goes on in a turn whose control has ended.
@@ -47,6 +49,7 @@ final class ScreenSession {
   /// How long one call waits for the user to give the phone back.
   final Duration _patience;
   final Clock _clock;
+  final AgentChats agentChats;
 
   /// What the user has read about calls that are asked about, by their id. Null
   /// where the page could not say it.

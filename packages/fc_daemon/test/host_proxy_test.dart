@@ -52,6 +52,10 @@ void main() {
     onProgress: onProgress,
   );
 
+  test('ends at the start what agents before it have left open', () {
+    expect(phone.tools.beginnings, 1);
+  });
+
   test('knows the phone from the start and follows it', () async {
     expect(proxy.status.batteryPercent, 80);
     expect(proxy.shell, isNull);

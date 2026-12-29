@@ -185,6 +185,12 @@ final class FakeHostTools implements HostToolProvider {
   @override
   Future<void> turnEnded(String turnId) async => endedTurns.add(turnId);
 
+  /// How often a runtime began to use the tools.
+  int beginnings = 0;
+
+  @override
+  Future<void> beginAnew() async => beginnings++;
+
   ScreenReach _reach = ScreenReach.nobody;
   final StreamController<ScreenReach> _reaches = StreamController.broadcast(
     sync: true,

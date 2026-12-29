@@ -248,6 +248,9 @@ final class _OneTool implements HostToolProvider {
   Future<void> turnEnded(String turnId) async {}
 
   @override
+  Future<void> beginAnew() async {}
+
+  @override
   ScreenReach get screenReach => ScreenReach.nobody;
 
   @override

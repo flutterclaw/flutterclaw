@@ -1,6 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_phone/src/phone/everyday.dart';
 import 'package:fc_phone/src/phone/screen_control.dart';
+import 'package:fc_phone/src/tools/screen/agent_chats.dart';
 import 'package:fc_phone/src/tools/screen/screen_tool.dart';
 import 'package:fc_phone/testing.dart';
 import 'package:fc_runtime/fc_runtime.dart' show ToolResult;
@@ -85,7 +86,14 @@ ScreenView page(
 
 /// The tool on a phone with a chat that the user has allowed.
 final class ScreenKit {
-  ScreenKit() {
+  /// [agentChats] are the names under which agents of this phone answer.
+  ScreenKit({Set<String> agentChats = const {}})
+    : kit = ToolKit([
+        ScreenTool(
+          echo: Duration.zero,
+          agentChats: AgentChats(() => agentChats),
+        ),
+      ]) {
     phone.apps.installed
       ..clear()
       ..addAll(const [
@@ -95,7 +103,7 @@ final class ScreenKit {
       ]);
   }
 
-  final ToolKit kit = ToolKit([ScreenTool(echo: Duration.zero)]);
+  final ToolKit kit;
 
   FakePhone get phone => kit.phone;
   FakeScreen get screen => phone.screen;

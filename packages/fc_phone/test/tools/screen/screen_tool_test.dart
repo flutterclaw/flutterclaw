@@ -626,6 +626,23 @@ void main() {
     });
   });
 
+  test('agents that died while they asked leave nothing behind', () async {
+    await kit.ok('screen', _open);
+    await kit.tools.userAsked(isWaiting: true);
+    // Nobody is there any more who could say that the question is over.
+    await kit.tools.beginAnew();
+    expect(phone.screen.agent, isNull);
+    final opened = await kit.call('screen', _open, session: 's2', turn: 't2');
+    expect(opened.isError, isFalse, reason: opened.text);
+    final tapped = await kit.call(
+      'screen',
+      {'action': 'tap', 'element': 2},
+      session: 's2',
+      turn: 't2',
+    );
+    expect(tapped.isError, isFalse, reason: tapped.text);
+  });
+
   group('several apps', () {
     setUp(() {
       phone.apps.installed.add(

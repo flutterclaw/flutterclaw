@@ -100,6 +100,11 @@ abstract interface class HostToolProvider {
   /// here.
   Future<void> turnEnded(String turnId);
 
+  /// Called when a runtime begins to use the tools. The one before may have died
+  /// in the middle of a turn, and then nobody has said that the turn or a
+  /// question is over: whatever is still open ends here.
+  Future<void> beginAnew();
+
   /// Whom an agent could pass itself off as in the apps it operates on the
   /// screen now, or has just operated. It is known before the agent can do
   /// anything there.

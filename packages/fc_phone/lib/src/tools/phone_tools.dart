@@ -163,6 +163,9 @@ final class PhoneTools implements HostToolProvider {
     }
   }
 
+  @override
+  Future<void> beginAnew() async => _operator?.beginAnew();
+
   late final OperatesScreen? _operator = _tools
       .whereType<OperatesScreen>()
       .firstOrNull;

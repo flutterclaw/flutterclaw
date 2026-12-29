@@ -10,6 +10,7 @@ import '../../phone/phone_error.dart';
 import '../../phone/screen_control.dart';
 import '../phone_tool.dart';
 import '../support/output.dart';
+import 'agent_chats.dart';
 import 'app_notes.dart';
 import 'screen_card.dart';
 import 'screen_deal.dart';
@@ -37,7 +38,10 @@ final class ScreenTool extends PhoneTool implements OperatesScreen {
     this._echo = const Duration(seconds: 20),
     this._patience = const Duration(minutes: 4),
     this._notice = const Duration(seconds: 5),
+    this._agentChats = const AgentChats(),
   });
+
+  final AgentChats _agentChats;
 
   final Duration _idle;
 
@@ -83,7 +87,7 @@ final class ScreenTool extends PhoneTool implements OperatesScreen {
   Future<ToolActionSummary> describe(ToolRequest request) async {
     final action = request.arguments.choice('action', screenActions.keys);
     return switch (action) {
-      'open_app' => openingCard(request),
+      'open_app' => openingCard(request, _agentChats),
       'send' => _dealCard(request, ScreenDealKind.send),
       'pay' => _dealCard(request, ScreenDealKind.pay),
       _ => screenCard(request, action, _control?.seen),
@@ -110,7 +114,7 @@ final class ScreenTool extends PhoneTool implements OperatesScreen {
       ScreenStep(kind.name, request.arguments),
     );
     control.deals[callId] = deal;
-    return dealCard(request, deal);
+    return dealCard(request, deal, isWithAgent: _agentChats.isIn(deal));
   }
 
   Future<ToolResult> _run(ToolRequest request, String action) async {
@@ -175,6 +179,12 @@ final class ScreenTool extends PhoneTool implements OperatesScreen {
   }
 
   @override
+  Future<void> beginAnew() async {
+    _isUserAsked = false;
+    await _end();
+  }
+
+  @override
   Future<void> close() async {
     await _end();
     _echoes?.cancel();
@@ -215,7 +225,7 @@ final class ScreenTool extends PhoneTool implements OperatesScreen {
     if (opening.found.isNotEmpty) {
       // Before anything can be done there.
       _reachTo(opening.reach);
-      control.people.addAll(opening.targets);
+      control.people.addAll(opening.targetsWithout(_agentChats));
       await control.allow({for (final app in opening.found) app.id: app.name});
       await control.turnToAct(cancel);
       control.isUnderWay = true;
@@ -265,6 +275,7 @@ final class ScreenTool extends PhoneTool implements OperatesScreen {
       agentId: context.agentId,
       sessionId: context.sessionId,
       patience: _patience,
+      agentChats: _agentChats,
       clock: request.clock,
     )..isUserAsked = _isUserAsked;
     _echoes?.cancel();

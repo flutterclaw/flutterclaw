@@ -7,6 +7,7 @@ import '../../phone/screen_control.dart' show ScreenKey;
 import '../everyday/web_address.dart';
 import '../phone_tool.dart';
 import '../support/output.dart';
+import 'agent_chats.dart';
 import 'protected_apps.dart';
 import 'screen_deal.dart';
 import 'screen_reach.dart';
@@ -52,9 +53,10 @@ final class ScreenOpening {
   final List<String> people;
 
   /// The chats where it can do so without another question.
-  Iterable<String> get targets => [
+  Iterable<String> targetsWithout(AgentChats agentChats) => [
     for (final app in toWriteIn(found))
-      for (final who in people) ScreenDeal.targetOf(app.id, who),
+      for (final who in people)
+        if (!agentChats.isOne(app.id, who)) ScreenDeal.targetOf(app.id, who),
   ];
 
   static List<String> peopleIn(Arguments args) => {

@@ -6,6 +6,7 @@ import '../../phone/screen_control.dart';
 import '../phone_tool.dart';
 import '../support/card.dart';
 import '../support/output.dart';
+import 'agent_chats.dart';
 import 'screen_deal.dart';
 import 'screen_opening.dart';
 import 'screen_permission.dart';
@@ -16,7 +17,10 @@ import 'screen_step.dart';
 ///
 /// It names every app, and an answer that is kept is kept for each of them:
 /// whoever may operate one can do everything in it.
-Future<ToolActionSummary> openingCard(ToolRequest request) async {
+Future<ToolActionSummary> openingCard(
+  ToolRequest request,
+  AgentChats agentChats,
+) async {
   final args = request.arguments;
   final say = request.say;
   final names = ScreenOpening.namesIn(args);
@@ -70,11 +74,12 @@ Future<ToolActionSummary> openingCard(ToolRequest request) async {
           for (final (_, app) in found) app!,
         ]))
           for (final who in people)
-            ScreenPermission.send(app.id, person: who).scope: _writing(
-              say,
-              who,
-              app.name,
-            ),
+            if (!agentChats.isOne(app.id, who))
+              ScreenPermission.send(app.id, person: who).scope: _writing(
+                say,
+                who,
+                app.name,
+              ),
     },
   );
 }
@@ -88,8 +93,13 @@ String _writing(Phrases say, String who, String app) =>
     say('writing to {who} in {app}', {'who': quoted(who), 'app': quoted(app)});
 
 /// The card for the one touch that sends something or costs money, with what the
-/// page says about it.
-ToolActionSummary dealCard(ToolRequest request, ScreenDeal deal) {
+/// page says about it. [isWithAgent] says that an agent of this phone answers
+/// there, see [AgentChats].
+ToolActionSummary dealCard(
+  ToolRequest request,
+  ScreenDeal deal, {
+  bool isWithAgent = false,
+}) {
   final say = request.say;
   final app = quoted(deal.app);
   final person = deal.person;
@@ -103,10 +113,15 @@ ToolActionSummary dealCard(ToolRequest request, ScreenDeal deal) {
         say,
         say('Send something in {app}', {'app': app}),
         operation: 'send',
-        explanation: say(
-          'It goes to whoever this page is with, in your name. Until its answer '
-          'is complete, the agent can write there again.',
-        ),
+        explanation: isWithAgent
+            ? say(
+                'An agent of this phone answers here and takes this for your '
+                'words, so you are asked about each message.',
+              )
+            : say(
+                'It goes to whoever this page is with, in your name. Until its '
+                'answer is complete, the agent can write there again.',
+              ),
         recipients: [if (person != null) quoted(person)],
         lines: [
           if (person == null)
@@ -118,7 +133,7 @@ ToolActionSummary dealCard(ToolRequest request, ScreenDeal deal) {
         body: deal.text,
         // Only where the app itself marks the name as that of the chat.
         grants: {
-          if (person != null)
+          if (person != null && !isWithAgent)
             ScreenPermission.send(deal.appId, person: person).scope: _writing(
               say,
               person,
