@@ -62,7 +62,7 @@ Nobody looks at a phone that lies on a shelf, so what stops there has to come ba
 | What happens | What the app does |
 |---|---|
 | The phone restarts, or the app is updated | `BOOT_COMPLETED` and `MY_PACKAGE_REPLACED` start the service, also `QUICKBOOT_POWERON` of phones that only seem to switch off. Nothing runs before the phone was unlocked once: the files of the app cannot be read until then |
-| Android ends the process | `START_STICKY` brings the service back, or the next pulse does |
+| Android ends the process | `START_STICKY` brings the service back, or the next pulse does. While the phone charges, the pulse asks for the job of the charger again |
 | Android does not let the service start | Each wake is another chance, and the pulse comes once an hour. The user hears of it once until it runs again or the app was opened, however many processes try |
 | The user presses *Stop* | Everything stops until the app is opened. A restart, an update, the charger and a routine do not undo it |
 | The agent ends by itself | It starts again at once, but only once in ten minutes |

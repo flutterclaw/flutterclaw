@@ -92,6 +92,20 @@ class TriggersTest : PhoneTest() {
     }
 
     @Test
+    fun `the pulse brings back what ended while the phone charges`() {
+        native.triggers.current = whileCharging
+        native.pulse.minutes = 10
+        plugIn()
+        newProcess()
+        assertEquals(0, waiting)
+        // It was set while the service ran.
+        native.pulsed(null)
+        assertEquals(1, waiting)
+        plugIn()
+        assertTrue(native.service.isRunning)
+    }
+
+    @Test
     fun `a restart or an update does not end the wish either`() {
         for (event in listOf(Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED)) {
             native.triggers.current = whileCharging

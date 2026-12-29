@@ -351,7 +351,7 @@
   },
   "serverRunCharger": "Starts when the phone is on a charger",
   "serverRunOff": "Turned off. Agents answer only while the app is open.",
-  "serverRunNot": "It should run and does not. Android may have stopped it.",
+  "serverRunNot": "It should run and does not. You or Android stopped it. Leave the app and open it again to start it.",
   "serverRunApple": "iPhone lets agents work only while the app is open. Server mode keeps it open.",
   "serverAccountFine": "{names} answers",
   "@serverAccountFine": {

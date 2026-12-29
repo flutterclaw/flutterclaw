@@ -15379,7 +15379,7 @@ abstract class Words {
   /// No description provided for @serverRunNot.
   ///
   /// In en, this message translates to:
-  /// **'It should run and does not. Android may have stopped it.'**
+  /// **'It should run and does not. You or Android stopped it. Leave the app and open it again to start it.'**
   String get serverRunNot;
 
   /// No description provided for @serverRunApple.

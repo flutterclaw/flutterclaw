@@ -230,8 +230,10 @@ internal class FcNative private constructor(private val context: Context) {
      * or by [wake].
      */
     fun pulsed(pending: BroadcastReceiver.PendingResult?) {
-        // Somebody has changed their mind since it was set.
+        // Somebody has changed their mind since it was set, or the service that ran while the phone
+        // charges has ended with its process. Then the job for the charger brings it back.
         if (!pulse.goesOn) {
+            triggers.arm()
             pending?.finish()
             return
         }

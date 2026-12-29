@@ -9688,7 +9688,7 @@ class WordsNl extends Words {
 
   @override
   String get serverRunNot =>
-      'It should run and does not. Android may have stopped it.';
+      'It should run and does not. You or Android stopped it. Leave the app and open it again to start it.';
 
   @override
   String get serverRunApple =>
