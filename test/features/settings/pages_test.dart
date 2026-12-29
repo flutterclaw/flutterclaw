@@ -897,9 +897,9 @@ void main() {
   });
 
   for (final (spot, title) in const [
-    (ConnectionsSpot(), 'This phone'),
-    (ChannelSpot('telegram'), 'This phone'),
-    (ChannelGroupSpot('telegram', '-100'), 'This phone'),
+    (ConnectionsSpot(), 'Server'),
+    (ChannelSpot('telegram'), 'Server'),
+    (ChannelGroupSpot('telegram', '-100'), 'Server'),
     (AccountSpot('openai'), 'Models and accounts'),
     (LogSpot(), 'Help'),
   ]) {

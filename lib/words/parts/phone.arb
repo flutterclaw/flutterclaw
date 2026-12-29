@@ -60,9 +60,9 @@
       }
     }
   },
-  "phoneWho": "Who can use this phone",
+  "phoneWho": "Who has access",
   "@phoneWho": {
-    "description": "Title of the page with apps and computers that may connect to this phone"
+    "description": "Title of the page with apps and computers that may connect to this phone. The same words as serverWho, which leads there"
   },
   "phoneWaiting": "{count, plural, one{1 request waits} other{{count} requests wait}}",
   "@phoneWaiting": {
@@ -100,17 +100,17 @@
   },
   "phoneReachHere": "Only this phone",
   "@phoneReachHere": {
-    "description": "Choice, and answer to “Who can use this phone”"
+    "description": "Choice, and answer to “Who has access”"
   },
   "phoneReachHereWhy": "Other devices can’t connect. Apps on this phone can ask for access. Uses no battery.",
   "phoneReachOff": "Nobody",
   "@phoneReachOff": {
-    "description": "Answer to: Who can use this phone?"
+    "description": "Answer to: Who has access?"
   },
   "phoneReachOffWhy": "Not even other apps on this phone.",
   "phoneReachNetwork": "Same Wi-Fi or VPN",
   "@phoneReachNetwork": {
-    "description": "Choice, and answer to “Who can use this phone”: devices in the same Wi-Fi network or VPN. machinesFindPhoneReach quotes it"
+    "description": "Choice, and answer to “Who has access”: devices in the same Wi-Fi network or VPN. machinesFindPhoneReach quotes it"
   },
   "phoneReachNetworkWhy": "Other devices can ask for access. You accept each one, or give it a key.",
   "phoneChanging": "Changing…",

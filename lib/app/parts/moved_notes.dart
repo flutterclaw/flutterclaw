@@ -159,6 +159,9 @@ MovedNote? _noteOf(
         'homePage' => words.welcomeNoteRoutinesHomePage,
         _ => words.welcomeNoteRoutinesAbout(text('reason')),
       },
+      routineId: group.length == 1 && values.containsKey('job')
+          ? text('job')
+          : null,
     ),
     MigrationNoticeKind.heartbeatIsRoutine => MovedNote(
       FcIcon.routines,
@@ -256,6 +259,7 @@ MovedNote? _noteOf(
       settings: switch (values['kind']) {
         'channel' => [ChannelSpot(text('name'))],
         'mcp' => const [ServicesSpot()],
+        'search' => const [WebSearchSpot()],
         _ => const [],
       },
     ),
@@ -277,6 +281,7 @@ MovedNote? _noteOf(
           ? words.welcomeNoteModel(agent())
           : words.welcomeNoteModelAll,
       words.welcomeNoteModelAbout,
+      settings: const [AccountsSpot()],
     ),
     MigrationNoticeKind.gatewayStaysOpen => MovedNote(
       FcIcon.connection,
@@ -294,6 +299,7 @@ MovedNote? _noteOf(
       FcIcon.web,
       words.welcomeNoteSearch,
       words.welcomeNoteSearchAbout(nameOf(Named.provider, text('service'))),
+      settings: const [WebSearchSpot()],
     ),
     // The tool is gone, so it stays off. Nobody has to do or know anything.
     MigrationNoticeKind.toolRuleDropped => null,

@@ -127,7 +127,7 @@
   "@inboxHelperAsksMore": {"placeholders": {"device": {"type": "String"}}},
   "inboxHelperOffers": "It offers",
   "@inboxHelperOffers": {"description": "Above a list such as: Camera, Location"},
-  "inboxHelperWho": "All agents on this phone may use it until you take it back under “Who can use this phone”.",
+  "inboxHelperWho": "All agents on this phone may use it until you take it back under “Who has access”.",
   "@inboxHelperWho": {"description": "Quotes phoneWho, the name of a page"},
   "inboxHelperCommands": "Its command line lets them do anything on that device.",
   "@inboxHelperCommands": {"description": "it: the device. them: the agents"},

@@ -37,8 +37,8 @@ one form (Spanish: infinitive) and use it in all of them.
 
 **Must be equal.**
 
-- Names of pages and buttons in quotation marks are those of the app: "Storage and backup" is `settingsStorage`, "Who can use
-  this phone" is `phoneWho`. Use the quotation marks of your language. Names in other programs ("Add machine", "Scan QR") stay English.
+- Names of pages and buttons in quotation marks are those of the app: "Storage and backup" is `settingsStorage`, "Who has
+  access" is `phoneWho` and `serverWho`. Use the quotation marks of your language. Names in other programs ("Add machine", "Scan QR") stay English.
 - `chatAllowOnce` and `chatDontAllow` = the phrases "Allow once" and "Don't allow"; the phrase "Always" is short for `askAlways`.
   `lendingMetric` = the phrases for health data.
 - Words of commands and settings stay as they are: /approve, always, smart, off, auto, gateway.port, names of files.

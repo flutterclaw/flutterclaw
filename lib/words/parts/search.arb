@@ -60,7 +60,7 @@
   "@searchWordsAccounts": {"description": "Other words by which people look for the page Models and accounts. Separated by commas. Translate them as people say them, and add what is missing in your language. The same holds for all texts that begin with searchWords."},
   "searchWordsUsage": "cost, price, money, budget, spending, tokens, limit, statistics",
   "searchWordsMachines": "server, computer, Hermes, OpenClaw, gateway, connection, connect, address, pair, QR code",
-  "searchWordsPhone": "gateway, port, network, agents on this phone",
+  "searchWordsPhone": "gateway, port, network, agents on this phone, background, always on, battery, messengers",
   "searchWordsConnections": "devices, access, access key, pair, pairing, browser, remote, Wi-Fi, VPN, Tailscale, port, reach",
   "searchWordsChannels": "channels, bot, Telegram, WhatsApp, Discord, Slack, Signal, chat apps, senders",
   "searchWordsEmail": "mail, Gmail, iCloud, Yahoo, GMX, Outlook, IMAP, SMTP, inbox, account, password",

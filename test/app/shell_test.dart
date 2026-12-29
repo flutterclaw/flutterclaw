@@ -440,7 +440,12 @@ void main() {
       expect(app.navigator.place.covers, [const SettingsCover()]);
 
       // There it opens like any other page.
-      await tester.tap(find.text('This phone').first);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(SettingsPage),
+          matching: find.text('Server'),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(ServerPage), findsOneWidget);
     });

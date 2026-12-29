@@ -133,7 +133,7 @@ List<SettingsEntry> settingsIndex(
       FcIcon.mail,
       words.emailTitle,
       words.searchWordsEmail,
-      within: words.appThisPhone,
+      within: words.appServer,
     ),
     entry(
       const WebSearchSpot(),

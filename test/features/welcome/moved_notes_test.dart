@@ -27,6 +27,24 @@ void main() {
     }
   });
 
+  test('what the user can put right leads there', () {
+    final notes = _notes([
+      _notice(MigrationNoticeKind.secretMissing, {
+        'kind': 'search',
+        'name': 'brave',
+      }),
+      _notice(MigrationNoticeKind.searchServiceUnsupported, {
+        'service': 'perplexity',
+      }),
+      _notice(MigrationNoticeKind.modelUnknown),
+    ]);
+    expect(notes.map((note) => note.settings.single), const [
+      WebSearchSpot(),
+      WebSearchSpot(),
+      AccountsSpot(),
+    ]);
+  });
+
   test('the same about several things is said once', () {
     final notes = _notes([
       for (var i = 0; i < 3; i++)
@@ -53,6 +71,8 @@ void main() {
       '2 routines are paused',
       '1 routine is paused',
     ]);
+    // One of them can be opened, and several are in the list of routines.
+    expect(notes.map((note) => note.routineId), [null, null, 'c']);
     expect(notes[1].text, 'The schedule could not be read.');
     expect(
       notes[2].text,

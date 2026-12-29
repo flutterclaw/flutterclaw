@@ -4,125 +4,203 @@
     "appsCanAskMore",
     "appsCanNeverMore",
     "appsCanReadMore",
-    "appsWakeOffMore"
+    "appsWakeOffMore",
+    "inboxHelperWho",
+    "phoneWho",
+    "searchWordsPhone",
+    "settingsThisPhone"
   ],
   "cs": [
     "agentsRulesOtherMore",
     "appsCanAskMore",
     "appsCanNeverMore",
     "appsCanReadMore",
-    "appsWakeOffMore"
+    "appsWakeOffMore",
+    "inboxHelperWho",
+    "phoneWho",
+    "searchWordsPhone",
+    "settingsThisPhone"
   ],
   "de": [
     "agentsRulesOtherMore",
     "appsCanAskMore",
     "appsCanNeverMore",
     "appsCanReadMore",
-    "appsWakeOffMore"
+    "appsWakeOffMore",
+    "inboxHelperWho",
+    "phoneWho",
+    "searchWordsPhone",
+    "settingsThisPhone"
   ],
   "fr": [
     "agentsRulesOtherMore",
     "appsCanAskMore",
     "appsCanNeverMore",
     "appsCanReadMore",
-    "appsWakeOffMore"
+    "appsWakeOffMore",
+    "inboxHelperWho",
+    "phoneWho",
+    "searchWordsPhone",
+    "settingsThisPhone"
   ],
   "hi": [
     "agentsRulesOtherMore",
     "appsCanAskMore",
     "appsCanNeverMore",
     "appsCanReadMore",
-    "appsWakeOffMore"
+    "appsWakeOffMore",
+    "inboxHelperWho",
+    "phoneWho",
+    "searchWordsPhone",
+    "settingsThisPhone"
   ],
   "id": [
     "agentsRulesOtherMore",
     "appsCanAskMore",
     "appsCanNeverMore",
     "appsCanReadMore",
-    "appsWakeOffMore"
+    "appsWakeOffMore",
+    "inboxHelperWho",
+    "phoneWho",
+    "searchWordsPhone",
+    "settingsThisPhone"
   ],
   "it": [
     "agentsRulesOtherMore",
     "appsCanAskMore",
     "appsCanNeverMore",
     "appsCanReadMore",
-    "appsWakeOffMore"
+    "appsWakeOffMore",
+    "inboxHelperWho",
+    "phoneWho",
+    "searchWordsPhone",
+    "settingsThisPhone"
   ],
   "ja": [
     "agentsRulesOtherMore",
     "appsCanAskMore",
     "appsCanNeverMore",
     "appsCanReadMore",
-    "appsWakeOffMore"
+    "appsWakeOffMore",
+    "inboxHelperWho",
+    "phoneWho",
+    "searchWordsPhone",
+    "settingsThisPhone"
   ],
   "ko": [
     "agentsRulesOtherMore",
     "appsCanAskMore",
     "appsCanNeverMore",
     "appsCanReadMore",
-    "appsWakeOffMore"
+    "appsWakeOffMore",
+    "inboxHelperWho",
+    "phoneWho",
+    "searchWordsPhone",
+    "settingsThisPhone"
   ],
   "nl": [
     "agentsRulesOtherMore",
     "appsCanAskMore",
     "appsCanNeverMore",
     "appsCanReadMore",
-    "appsWakeOffMore"
+    "appsWakeOffMore",
+    "inboxHelperWho",
+    "phoneWho",
+    "searchWordsPhone",
+    "settingsThisPhone"
   ],
   "pl": [
     "agentsRulesOtherMore",
     "appsCanAskMore",
     "appsCanNeverMore",
     "appsCanReadMore",
-    "appsWakeOffMore"
+    "appsWakeOffMore",
+    "inboxHelperWho",
+    "phoneWho",
+    "searchWordsPhone",
+    "settingsThisPhone"
   ],
   "pt": [
     "agentsRulesOtherMore",
     "appsCanAskMore",
     "appsCanNeverMore",
     "appsCanReadMore",
-    "appsWakeOffMore"
+    "appsWakeOffMore",
+    "inboxHelperWho",
+    "phoneWho",
+    "searchWordsPhone",
+    "settingsThisPhone"
   ],
   "ru": [
     "agentsRulesOtherMore",
     "appsCanAskMore",
     "appsCanNeverMore",
     "appsCanReadMore",
-    "appsWakeOffMore"
+    "appsWakeOffMore",
+    "inboxHelperWho",
+    "phoneWho",
+    "searchWordsPhone",
+    "settingsThisPhone"
   ],
   "th": [
     "agentsRulesOtherMore",
     "appsCanAskMore",
     "appsCanNeverMore",
     "appsCanReadMore",
-    "appsWakeOffMore"
+    "appsWakeOffMore",
+    "inboxHelperWho",
+    "phoneWho",
+    "searchWordsPhone",
+    "settingsThisPhone"
   ],
   "tr": [
     "agentsRulesOtherMore",
     "appsCanAskMore",
     "appsCanNeverMore",
     "appsCanReadMore",
-    "appsWakeOffMore"
+    "appsWakeOffMore",
+    "inboxHelperWho",
+    "phoneWho",
+    "searchWordsPhone",
+    "settingsThisPhone"
   ],
   "uk": [
     "agentsRulesOtherMore",
     "appsCanAskMore",
     "appsCanNeverMore",
     "appsCanReadMore",
-    "appsWakeOffMore"
+    "appsWakeOffMore",
+    "inboxHelperWho",
+    "phoneWho",
+    "searchWordsPhone",
+    "settingsThisPhone"
   ],
   "vi": [
     "agentsRulesOtherMore",
     "appsCanAskMore",
     "appsCanNeverMore",
     "appsCanReadMore",
-    "appsWakeOffMore"
+    "appsWakeOffMore",
+    "inboxHelperWho",
+    "phoneWho",
+    "searchWordsPhone",
+    "settingsThisPhone"
   ],
   "zh": [
     "agentsRulesOtherMore",
     "appsCanAskMore",
     "appsCanNeverMore",
     "appsCanReadMore",
-    "appsWakeOffMore"
+    "appsWakeOffMore",
+    "inboxHelperWho",
+    "phoneWho",
+    "searchWordsPhone",
+    "settingsThisPhone"
+  ],
+  "es": [
+    "inboxHelperWho",
+    "phoneWho",
+    "searchWordsPhone",
+    "settingsThisPhone"
   ]
 }

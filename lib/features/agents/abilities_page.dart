@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:fc_design/fc_design.dart';
-import 'package:fc_phone/fc_phone.dart' show PermissionState;
+import 'package:fc_phone/fc_phone.dart' show PermissionState, PhoneAbility;
 import 'package:flutter/widgets.dart';
 
 import '../../app/look/abilities.dart';
@@ -104,6 +104,9 @@ class _AbilitiesViewState extends ConsumerState<_AbilitiesView> with Acting {
               disabled: off,
               isDenied: (ability) =>
                   phone.permission(ability) == PermissionState.denied,
+              isSwitchedOff: (ability) =>
+                  phone.permission(ability) == PermissionState.notAsked &&
+                  phone.switchOf(ability) != null,
               hasLinux: linux is! LinuxUnsupported,
             );
             final lacking = [
@@ -207,6 +210,16 @@ class _LackRow extends ConsumerWidget {
           attempt(context, ref.read(outsideProvider).openSystemSettings),
         ),
       ),
+      LacksSwitch(ability: PhoneAbility.screen) => (
+        words.appsOffTitle,
+        () => context.open(const OtherAppsSpot()),
+      ),
+      LacksSwitch(:final ability) => (
+        words.appsOffTitle,
+        () => unawaited(
+          attempt(context, () => ref.read(phoneProvider).request(ability)),
+        ),
+      ),
       LacksConsent(:final isWhole) => (
         isWhole ? words.agentsLacksConsent : words.agentsLacksConsentPart,
         () => context.open(rules),
@@ -215,11 +228,14 @@ class _LackRow extends ConsumerWidget {
     };
     return FcRow(
       icon: switch (lack) {
-        LacksPermission(:final ability) => ability.icon,
+        LacksPermission(:final ability) ||
+        LacksSwitch(:final ability) => ability.icon,
         _ => iconOfToolset(set.id),
       },
       title: switch (lack) {
-        LacksPermission(:final ability) => words.ability(ability),
+        LacksSwitch(ability: PhoneAbility.screen) => words.appsTitle,
+        LacksPermission(:final ability) ||
+        LacksSwitch(:final ability) => words.ability(ability),
         _ => words.toolset(set.id),
       },
       subtitle: text,

@@ -645,6 +645,19 @@ void main() {
       expect(app.thisPhone.calls, isEmpty);
     });
 
+    testWidgets('leaves it to the chats to say that the phone is a server', (
+      tester,
+    ) async {
+      final app = _newApp();
+      await app.pump(tester, at: _welcome);
+      await tester.tap(find.text('Look around first'));
+      await tester.pumpAndSettle();
+      expect(find.text('Your phone is a server now'), findsNothing);
+      await app.thisPhone.accounts.connect('anthropic');
+      await tester.pumpAndSettle();
+      expect(find.text('Your phone is a server now'), findsOneWidget);
+    });
+
     testWidgets('coming back later can be taken back', (tester) async {
       final app = _newApp(isWelcomed: true);
       await app.pump(tester, at: _welcome);
@@ -738,6 +751,9 @@ void main() {
         find.text('Your agents answer only while the app is open.'),
         findsOneWidget,
       );
+      // It is no server yet.
+      expect(find.text('Your phone is now a server'), findsNothing);
+      expect(find.text('Let your agents stay on'), findsOneWidget);
       expect(find.text('Run in the background'), findsNothing);
       await tester.shoot('welcome/moved-in-server');
 
@@ -749,6 +765,7 @@ void main() {
         findsNothing,
       );
       expect(find.text('Run in the background'), findsOneWidget);
+      expect(find.text('Your phone is now a server'), findsOneWidget);
     });
 
     testWidgets('what came is in two columns if each has its line there', (

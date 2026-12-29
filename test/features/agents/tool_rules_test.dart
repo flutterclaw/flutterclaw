@@ -127,11 +127,13 @@ void main() {
       List<String> sets,
       List<ToolView> tools, {
       Set<PhoneAbility> denied = const {},
+      Set<PhoneAbility> switchedOff = const {},
       bool hasLinux = true,
     }) => toolsetsOf(
       AgentTools(sets: [for (final id in sets) Toolset(id, '')], tools: tools),
       disabled: const {'web'},
       isDenied: denied.contains,
+      isSwitchedOff: switchedOff.contains,
       hasLinux: hasLinux,
     );
 
@@ -167,6 +169,27 @@ void main() {
       expect(
         (set.lacks.single as LacksPermission).ability,
         PhoneAbility.calendar,
+      );
+    });
+
+    test('a switch of the phone is off', () {
+      const switchedOff = {PhoneAbility.screen, PhoneAbility.notifications};
+      final [screen, phone] = of(
+        ['screen', 'phone'],
+        [
+          tool('screen', 'screen'),
+          tool('notifications', 'phone'),
+          tool('alarm', 'phone'),
+        ],
+        switchedOff: switchedOff,
+      );
+      expect([screen.isUsable, phone.isUsable], [false, true]);
+      expect(
+        [
+          for (final set in [screen, phone])
+            (set.lacks.single as LacksSwitch).ability,
+        ],
+        [PhoneAbility.screen, PhoneAbility.notifications],
       );
     });
 

@@ -246,7 +246,7 @@ void main() {
       await tapOn(tester, find.text('End access'));
       await tapOn(tester, find.text('End access').last);
       expect(calls(), contains('revoke client-2'));
-      expect(find.text('Who can use this phone'), findsOneWidget);
+      expect(find.text('Who has access'), findsOneWidget);
     });
 
     testWidgets('leaves its page although the list was faster', (tester) async {
