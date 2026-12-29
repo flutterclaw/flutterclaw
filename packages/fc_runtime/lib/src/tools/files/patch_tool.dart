@@ -13,7 +13,7 @@ import 'workspace_files.dart';
 
 /// `patch`: find and replace in one file, or a V4A patch over several.
 final class PatchTool extends Tool
-    implements NamesPaths, LooksUpCalls, WritesStandingText {
+    implements NamesPaths, LooksUpCalls, WritesStandingText, TicksOffTasks {
   PatchTool(this._kernel, this._states);
 
   final Kernel _kernel;
@@ -113,6 +113,15 @@ final class PatchTool extends Tool
   @override
   bool writesStandingText(JsonMap arguments, ToolContext context) =>
       WorkspaceFiles(context).areInstructions(pathsOf(arguments));
+
+  @override
+  bool onlyTicksOff(JsonMap arguments, ToolContext context) {
+    try {
+      return _plan(arguments, context).onlyTicksOff;
+    } on ToolFailure {
+      return false;
+    }
+  }
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {

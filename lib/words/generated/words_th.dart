@@ -10224,6 +10224,10 @@ class WordsTh extends Words {
       'ส่งบางอย่าง หรือเปลี่ยนบางอย่างที่อื่น โดยไม่ถามคุณ';
 
   @override
+  String get routinesMayDestroy =>
+      'อาจเปลี่ยนหรือลบสิ่งต่างๆ ที่นั่นอย่างถาวร โดยไม่ถามคุณ';
+
+  @override
   String routinesRefusedText(String what) {
     return 'รอบล่าสุดต้องทำโดยไม่ได้ใช้: $what';
   }

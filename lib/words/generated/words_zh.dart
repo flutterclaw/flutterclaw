@@ -9916,6 +9916,9 @@ class WordsZh extends Words {
   String get routinesMaySend => '它会不经询问发送内容，或更改别处的内容。';
 
   @override
+  String get routinesMayDestroy => '它可以不经询问永久更改或删除那里的内容。';
+
+  @override
   String routinesRefusedText(String what) {
     return '上次运行缺少以下权限：$what。';
   }

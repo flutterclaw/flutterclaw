@@ -10324,6 +10324,10 @@ class WordsId extends Words {
       'Mengirim sesuatu, atau mengubah sesuatu di tempat lain, tanpa bertanya kepada Anda.';
 
   @override
+  String get routinesMayDestroy =>
+      'Dapat mengubah atau menghapus sesuatu di sana secara permanen, tanpa bertanya kepada Anda.';
+
+  @override
   String routinesRefusedText(String what) {
     return 'Terakhir kali, rutinitas harus berjalan tanpa: $what.';
   }

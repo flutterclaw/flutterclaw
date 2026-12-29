@@ -2727,6 +2727,7 @@
   "routinesMayWebMore": "Stuurt gegevens naar adressen op internet en kan daar dingen wijzigen.",
   "routinesMayRead": "Ziet iets persoonlijks zonder het je te vragen.",
   "routinesMaySend": "Verstuurt iets, of wijzigt elders iets, zonder het je te vragen.",
+  "routinesMayDestroy": "Kan daar dingen voorgoed wijzigen of verwijderen, zonder het je te vragen.",
   "routinesRefusedText": "De laatste uitvoering moest het zonder dit doen: {what}.",
   "routinesRefusedAllow": "Kies wat de routine mag",
   "routinesRefusedSites": "De laatste uitvoering opende geen adressen van {what}, omdat de agent ze zelf had samengesteld. Heeft de routine ze nodig, schrijf ze dan onder ‘Wat moet de routine doen?’.",

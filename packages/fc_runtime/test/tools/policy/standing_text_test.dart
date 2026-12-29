@@ -218,18 +218,17 @@ void main() {
     });
   });
 
-  test('a routine that read the web cannot change the memory', () async {
-    final cron = CallOptions(by: routine, sessionId: fixture.session());
-    fixture.gate.decision = const ApprovalDecision(
-      ApprovalChoice.deny,
-      PromptSettledBy.policy,
-    );
-    await fixture.call('read_mail', {}, cron);
-    final (name, arguments) = calls.first;
-    final result = await fixture.call(name, arguments, cron);
-    expect(result.wasExecuted, isFalse);
-    expect(result.text, contains('approval of the owner'));
-  });
+  for (final (name, arguments) in calls) {
+    test('a routine cannot do $name ${arguments.values.last} after it, and '
+        'hears of another way', () async {
+      final cron = CallOptions(by: routine, sessionId: fixture.session());
+      await fixture.call('read_mail', {}, cron);
+      final result = await fixture.call(name, arguments, cron);
+      expect(result.wasExecuted, isFalse);
+      expect(result.text, contains('another file, such as notes/'));
+      expect(fixture.gate.requests, isEmpty);
+    });
+  }
 
   group('a message', () {
     MessageDraft message({required String text, String? apiText}) =>

@@ -10411,6 +10411,10 @@ class WordsPt extends Words {
       'Envia algo ou muda algo em outro lugar sem perguntar a você.';
 
   @override
+  String get routinesMayDestroy =>
+      'Pode mudar ou excluir coisas lá de forma definitiva, sem perguntar a você.';
+
+  @override
   String routinesRefusedText(String what) {
     return 'A última execução teve que ficar sem: $what.';
   }

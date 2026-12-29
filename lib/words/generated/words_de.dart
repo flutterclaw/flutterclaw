@@ -10394,6 +10394,10 @@ class WordsDe extends Words {
       'Sie sendet etwas oder ändert anderswo etwas, ohne dich zu fragen.';
 
   @override
+  String get routinesMayDestroy =>
+      'Sie kann dort Dinge endgültig ändern oder löschen, ohne dich zu fragen.';
+
+  @override
   String routinesRefusedText(String what) {
     return 'Die letzte Ausführung musste ohne Folgendes auskommen: $what.';
   }

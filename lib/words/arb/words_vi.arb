@@ -2727,6 +2727,7 @@
   "routinesMayWebMore": "Gửi dữ liệu đến các địa chỉ trên internet và có thể thay đổi dữ liệu ở đó.",
   "routinesMayRead": "Xem nội dung cá nhân mà không hỏi bạn.",
   "routinesMaySend": "Gửi nội dung, hoặc thay đổi thứ gì đó ở nơi khác, mà không hỏi bạn.",
+  "routinesMayDestroy": "Có thể thay đổi hoặc xóa vĩnh viễn nội dung ở đó mà không hỏi bạn.",
   "routinesRefusedText": "Lần chạy trước không được dùng: {what}.",
   "routinesRefusedAllow": "Chọn những gì được làm",
   "routinesRefusedSites": "Lần chạy trước không mở địa chỉ của {what}, vì trợ lý đã tự ghép ra các địa chỉ đó. Nếu việc tự động cần chúng, hãy ghi vào mục “Cần làm gì?”.",

@@ -2727,6 +2727,7 @@
   "routinesMayWebMore": "它会向互联网上的地址发送数据，并可能更改那里的内容。",
   "routinesMayRead": "它会不经询问查看个人信息。",
   "routinesMaySend": "它会不经询问发送内容，或更改别处的内容。",
+  "routinesMayDestroy": "它可以不经询问永久更改或删除那里的内容。",
   "routinesRefusedText": "上次运行缺少以下权限：{what}。",
   "routinesRefusedAllow": "选择它可以做什么",
   "routinesRefusedSites": "上次运行没有打开 {what} 的网址，因为这些网址是智能体自行拼出来的。如果此定时任务需要它们，请写在“要它做什么？”中。",

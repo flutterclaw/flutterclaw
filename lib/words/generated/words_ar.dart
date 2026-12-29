@@ -10476,6 +10476,10 @@ class WordsAr extends Words {
       'يرسل شيئًا، أو يغيّر شيئًا في مكان آخر، دون أن يسألك.';
 
   @override
+  String get routinesMayDestroy =>
+      'يمكنه تغيير أشياء هناك أو حذفها نهائيًا، دون أن يسألك.';
+
+  @override
   String routinesRefusedText(String what) {
     return 'اضطر التشغيل الأخير إلى الاستغناء عن: $what.';
   }

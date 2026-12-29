@@ -10408,6 +10408,10 @@ class WordsFr extends Words {
       'Elle envoie quelque chose, ou modifie quelque chose ailleurs, sans vous demander.';
 
   @override
+  String get routinesMayDestroy =>
+      'Elle peut y modifier ou y supprimer des choses définitivement, sans vous demander.';
+
+  @override
   String routinesRefusedText(String what) {
     return 'La dernière exécution a dû se passer de : $what.';
   }

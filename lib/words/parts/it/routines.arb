@@ -223,6 +223,7 @@
   "routinesMayWebMore": "Invia dati a indirizzi su internet e può modificare cose lì.",
   "routinesMayRead": "Vede qualcosa di personale senza chiedertelo.",
   "routinesMaySend": "Invia qualcosa, o modifica qualcosa altrove, senza chiedertelo.",
+  "routinesMayDestroy": "Può modificare o eliminare cose lì in modo definitivo, senza chiedertelo.",
   "routinesRefusedText": "L’ultima esecuzione ha dovuto fare a meno di: {what}.",
   "routinesRefusedAllow": "Scegli cosa può fare",
   "routinesRefusedSites": "L’ultima esecuzione non ha aperto indirizzi di {what}, perché li aveva composti l’agente stesso. Se la routine ne ha bisogno, scrivili in “Cosa deve fare?”.",

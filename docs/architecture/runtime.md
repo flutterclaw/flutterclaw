@@ -682,19 +682,24 @@ Each run has a conversation of its own, so its prompt says when the last one was
 told: their answers, and what they sent with `notify` or `send_message`, the latest first and about 4,000 characters in all. A
 task such as "a word that you never sent before" needs it. It is [data and not a task](security.md#what-a-routine-sends-after-text-of-others). A routine of
 version 1 begins with the conversation it had there, which `meta` remembers (`cron.before.<id>`) until ten runs have followed.
+Each prompt also says what a run cannot change once it has read text of others, and that notes belong in a file.
 When the task names tools of version 1, the prompt says what they are called now, and so does the answer to a call of one.
 
 ### The heartbeat
 
 The routine whose task is `HeartbeatRoutine.prompt` does what is in `HEARTBEAT.md` of the agent. The lines of that file, without headings and
 comments, go into the message of the run: they are a task of the user, with all addresses in them. When there is
-none, the run ends as silent without asking a model. So the file is guarded like `AGENTS.md`.
+none, the run ends as silent without asking a model. So the file is guarded like `AGENTS.md`, except that a run may always take
+[tasks out or tick them off](security.md#untrusted-text).
 
 ### Runs and results
 
 A run can be stopped (`CronService.cancel`). A job says who changed it last, and its
 runs count as unread until somebody opens their session or calls `markRead`. A result
 that goes to a messenger is read there.
+
+A run that deletes its own routine with `cronjob_manage` completes it instead: `CronService.delete` stops the run, and its answer
+would be lost.
 
 `RunByHand` is the schedule of a job that never starts by itself. It is on, has no next
 run and is never over. In the protocols it is described in

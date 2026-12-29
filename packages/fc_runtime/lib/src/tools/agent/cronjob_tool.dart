@@ -6,9 +6,10 @@ import '../../api/principal.dart';
 import '../../api/prompt.dart';
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
+import '../../mcp/mcp_moved_routines.dart';
 import '../../services/cron/schedule_text.dart';
 import '../../services/cron/trigger_text.dart';
-import '../policy/surface_resolver.dart' show everyToolset;
+import '../policy/surface_resolver.dart' show everyToolset, originOf;
 import '../text_window.dart';
 import '../tool_failure.dart';
 import '../tool_traits.dart';
@@ -26,6 +27,7 @@ final class CronjobTool extends Tool
         WritesStandingText,
         OpensAddresses,
         HasVariableTrust,
+        HasRiskByPlace,
         NeedsConsent {
   CronjobTool(this._kernel) : _apps = RoutineApps(_kernel);
 
@@ -82,6 +84,45 @@ final class CronjobTool extends Tool
     _ => ToolRisk.write,
   };
 
+  /// A routine that is done may end itself, which does no more than pausing it.
+  /// [run] refuses to delete another one.
+  @override
+  ToolRisk riskHere(JsonMap arguments, ToolContext context) =>
+      _actionOf(arguments) == 'remove' && _isInRoutine(context)
+      ? ToolRisk.write
+      : riskOf(arguments);
+
+  bool _isInRoutine(ToolContext context) =>
+      originOf(_kernel, context.principal, context.sessionId).surface ==
+      Surface.scheduled;
+
+  /// Ends the routine this run belongs to. Deleting it would stop the run, and
+  /// its answer would be lost.
+  Future<ToolResult> _end(CronJob job, ToolContext context) async {
+    final top = originOf(_kernel, context.principal, context.sessionId);
+    final own = top.sessionId == null
+        ? null
+        : _kernel.store.cron.jobOf(top.sessionId!);
+    if (own != job.id) {
+      throw ToolFailure(
+        'A routine cannot delete another one, so nothing was changed. In a '
+        "routine, 'remove' only ends the routine itself"
+        "${own == null ? '' : ' (job_id "$own")'}. You can use 'pause' for "
+        'others, and tell the user which of them to delete.',
+      );
+    }
+    await _kernel.cron.save(
+      job.copyWith(state: CronJobState.completed),
+      by: _agentOf(context),
+    );
+    return ToolResult(
+      text:
+          'The routine "${job.name}" ends with this run, and no other follows. '
+          'Your final reply still arrives. The user can turn it on again.',
+      summary: context.say('Ended: {name}', {'name': job.name}),
+    );
+  }
+
   CronJob? _jobOf(JsonMap arguments) {
     final id = arguments.text('job_id')?.trim();
     return id == null ? null : _kernel.cron.find(id);
@@ -111,6 +152,8 @@ final class CronjobTool extends Tool
       if (job != null)
         for (final rule in _rulesOf(job))
           if (!_apps.isOne(rule)) rule.toolName,
+      // What it gets with the first contact holds for the new task as well.
+      if (job != null) ...McpMovedRoutines(_kernel).waitingFor(job.id),
     ];
   }
 
@@ -366,6 +409,7 @@ final class CronjobTool extends Tool
           context.say('Resumed: {name}', {'name': job.name}),
         );
       case 'remove':
+        if (_isInRoutine(context)) return _end(job, context);
         await _kernel.cron.delete(id);
         return ToolResult(
           text: 'Deleted the routine "${job.name}".',

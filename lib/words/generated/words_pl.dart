@@ -10468,6 +10468,10 @@ class WordsPl extends Words {
       'Wysyła coś lub zmienia coś gdzie indziej, nie pytając Cię o zgodę.';
 
   @override
+  String get routinesMayDestroy =>
+      'Może tam coś trwale zmienić lub usunąć, nie pytając Cię o zgodę.';
+
+  @override
   String routinesRefusedText(String what) {
     return 'Ostatnie uruchomienie musiało się obyć bez: $what.';
   }

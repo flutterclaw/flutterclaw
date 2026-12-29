@@ -2727,6 +2727,7 @@
   "routinesMayWebMore": "Odesílá data na adresy na internetu a může tam něco měnit.",
   "routinesMayRead": "Vidí něco osobního, aniž by se vás zeptala.",
   "routinesMaySend": "Něco odešle nebo změní jinde, aniž by se vás zeptala.",
+  "routinesMayDestroy": "Může tam věci natrvalo změnit nebo smazat, aniž by se vás zeptala.",
   "routinesRefusedText": "Poslední spuštění se muselo obejít bez: {what}.",
   "routinesRefusedAllow": "Vybrat, co smí",
   "routinesRefusedSites": "Poslední spuštění neotevřelo adresy {what}, protože je agent sestavil sám. Pokud je rutina potřebuje, napište je do pole „Co má dělat?“.",
