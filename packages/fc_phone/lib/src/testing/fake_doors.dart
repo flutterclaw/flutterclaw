@@ -17,6 +17,7 @@ final class FakePlayer implements Player {
   final List<({Uri source, String? title, String? artist})> played = [];
   final List<({String text, String? language})> spoken = [];
   final List<MediaKey> pressed = [];
+  final List<Duration> sought = [];
 
   /// Null where the phone cannot tell.
   double? level = 0.5;
@@ -54,6 +55,16 @@ final class FakePlayer implements Player {
       of: PhoneAbility.media,
     );
     pressed.add(key);
+  }
+
+  @override
+  Future<void> seek(Duration place) async {
+    await _control.enter(
+      'player.seek',
+      arguments: {'place': place},
+      of: PhoneAbility.media,
+    );
+    sought.add(place);
   }
 
   @override

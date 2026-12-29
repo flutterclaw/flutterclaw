@@ -168,6 +168,21 @@ final class PhonePlayer implements Player {
     return _mutex.run(() => _end(_music));
   });
 
+  @override
+  Future<void> seek(Duration place) => guard(
+    'move in this',
+    () => _mutex.run(() async {
+      final machine = _music?.machine;
+      if (machine is! RecordingMachine) {
+        throw const PhoneFailed(
+          'Nothing that FlutterClaw started is playing. The sound of another '
+          'app cannot be moved from here.',
+        );
+      }
+      await machine.seek(place);
+    }),
+  );
+
   static const PhoneFailed _noOther = PhoneFailed(
     'There is nothing before or after this.',
   );

@@ -203,6 +203,68 @@ void main() {
       expect(fixture.gate.requests, isEmpty);
     });
 
+    test('uploads a file of the workspace as a form, and asks', () async {
+      server.text('/upload', 'ok');
+      File('${fixture.workspace}/notes "a".txt').writeAsStringSync('tea\n');
+      final result = await fixture.call('http_request', {
+        'url': '${server.url('/upload')}',
+        'method': 'POST',
+        'form': {'title': 'Shopping', 'count': 2},
+        'file': 'notes "a".txt',
+        'field': 'attachment',
+        'headers': {'content-type': 'text/plain'},
+      }, here);
+      expect(result.isError, isFalse, reason: result.text);
+      final seen = server.requests.single;
+      final type = seen.headers['content-type']!;
+      expect(type, startsWith('multipart/form-data; boundary='));
+      final boundary = type.split('=').last;
+      expect(seen.body.split('--$boundary').sublist(1, 4), [
+        '\r\nContent-Disposition: form-data; name="title"\r\n\r\nShopping\r\n',
+        '\r\nContent-Disposition: form-data; name="count"\r\n\r\n2\r\n',
+        '\r\nContent-Disposition: form-data; name="attachment"; '
+            'filename="notes %22a%22.txt"\r\n'
+            'Content-Type: text/plain\r\n\r\ntea\n\r\n',
+      ]);
+      expect(seen.body, endsWith('--$boundary--\r\n'));
+      final card = fixture.gate.requests.single.action;
+      expect(
+        card.action,
+        mentions(['title: Shopping', 'File notes "a".txt, sent as attachment']),
+      );
+      expect(card.explanation, contains('a file of its workspace'));
+      // An earlier "always" for this site does not cover a file.
+      expect(card.scope, isNull);
+    });
+
+    test('sends a form without a file URL encoded', () async {
+      server.text('/form', 'ok');
+      await fixture.call('http_request', {
+        'url': '${server.url('/form')}',
+        'method': 'POST',
+        'form': {'q': 'green tea & cake'},
+      }, here);
+      final seen = server.requests.single;
+      expect(seen.headers['content-type'], 'application/x-www-form-urlencoded');
+      expect(seen.body, 'q=green+tea+%26+cake');
+    });
+
+    test('takes no file from outside the workspace, none with GET', () async {
+      final url = '${server.url('/upload')}';
+      for (final arguments in [
+        {'url': url, 'method': 'POST', 'file': '/etc/passwd'},
+        {'url': url, 'method': 'POST', 'file': '../outside.txt'},
+        {'url': url, 'method': 'GET', 'file': 'a.txt'},
+        {'url': url, 'method': 'POST', 'file': 'a.txt', 'body': 'x'},
+      ]) {
+        final result = await fixture.call('http_request', arguments, here);
+        expect(result.isError, isTrue, reason: '$arguments');
+      }
+      expect(server.requests, isEmpty);
+      // A GET with a form sends something, so it is not "just reading".
+      expect(fixture.gate.requests, hasLength(4));
+    });
+
     test('cannot turn certificate checks off', () {
       final tool = fixture.tools.described(['http_request']).single;
       final properties = tool.parameters.object('properties')!;

@@ -39,6 +39,7 @@ final class MediaTool extends PhoneTool {
     'next',
     'previous',
     'stop',
+    'seek',
     'volume',
   ];
 
@@ -61,7 +62,8 @@ final class MediaTool extends PhoneTool {
         description:
             'Sound on this phone. play a file of the workspace, play_url a '
             'web address, speak text aloud; pause, resume, next, previous and '
-            'stop act on whatever app is playing; volume reads or sets it.',
+            'stop act on whatever app is playing; seek jumps in what play or '
+            'play_url started; volume reads or sets it.',
         parameters: schema(
           {
             'action': action(_actions),
@@ -71,6 +73,7 @@ final class MediaTool extends PhoneTool {
             'artist': string(),
             'text': string('speak'),
             'language': string('speak: such as de-DE'),
+            'seconds': integer('seek: from the start'),
             'level': integer('volume: 0 to 100'),
           },
           required: ['action'],
@@ -90,6 +93,11 @@ final class MediaTool extends PhoneTool {
       return const ToolResult(text: 'Done.');
     }
     switch (action) {
+      case 'seek':
+        final place = _place(args);
+        await request.need(PhoneAbility.media);
+        await request.wait(player.seek(place));
+        return const ToolResult(text: 'Done.');
       case 'volume':
         final level = args.integer('level', min: 0, max: 100);
         await request.need(PhoneAbility.media);
@@ -162,6 +170,20 @@ final class MediaTool extends PhoneTool {
       ),
     ];
     switch (action) {
+      case 'seek':
+        return card(
+          say,
+          say('Jump to another place in what plays'),
+          operation: action,
+          explanation: say('This is for what FlutterClaw itself plays.'),
+          lines: [
+            say('{count} seconds from the start', {
+              'count': _place(args).inSeconds,
+            }),
+          ],
+          canBeUndone: true,
+          always: playing,
+        );
       case 'volume':
         final level = args.integer('level', min: 0, max: 100);
         return card(
@@ -219,6 +241,14 @@ final class MediaTool extends PhoneTool {
   @override
   Future<void> close() async {
     if (_find == null) _sources.close();
+  }
+
+  static Duration _place(Arguments args) {
+    final seconds = args.integer('seconds', min: 0, max: 24 * 60 * 60);
+    if (seconds == null) {
+      throw const PhoneToolError('seek needs "seconds", from the start.');
+    }
+    return Duration(seconds: seconds);
   }
 
   static Uri _source(Arguments args) {

@@ -72,6 +72,10 @@ abstract interface class Player {
   /// Presses the key for whatever app is playing.
   Future<void> press(MediaKey key);
 
+  /// Goes to [place] from the start of what was given to [play]. Fails when
+  /// that is over: the sound of other apps cannot be moved.
+  Future<void> seek(Duration place);
+
   /// Between 0 and 1. Null where an app cannot tell or change it.
   Future<double?> volume([double? value]);
 }
