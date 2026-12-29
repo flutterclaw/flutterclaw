@@ -32,7 +32,7 @@ class NowServerView extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         WelcomeHeading(
-          title: words.welcomeServer,
+          title: isOn ? words.welcomeServer : words.bootStayOnTitle,
           text: !isOn
               ? words.serverSwitchOff
               : isAndroid

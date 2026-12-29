@@ -751,6 +751,9 @@ void main() {
         find.text('Your agents answer only while the app is open.'),
         findsOneWidget,
       );
+      // It is no server yet.
+      expect(find.text('Your phone is now a server'), findsNothing);
+      expect(find.text('Let your agents stay on'), findsOneWidget);
       expect(find.text('Run in the background'), findsNothing);
       await tester.shoot('welcome/moved-in-server');
 
@@ -762,6 +765,7 @@ void main() {
         findsNothing,
       );
       expect(find.text('Run in the background'), findsOneWidget);
+      expect(find.text('Your phone is now a server'), findsOneWidget);
     });
 
     testWidgets('what came is in two columns if each has its line there', (
