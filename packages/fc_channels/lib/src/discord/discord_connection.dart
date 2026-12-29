@@ -66,6 +66,9 @@ final class DiscordConnection {
   final bool _isResuming;
 
   final Completer<void> _end = Completer();
+
+  /// Completed when nothing of [run] is left.
+  final Completer<void> _over = Completer();
   final CancelToken _scope = CancelToken();
   final Set<Future<void>> _requests = {};
   Future<void> _queue = Future.value();
@@ -112,6 +115,7 @@ final class DiscordConnection {
       await _socket?.close(4000);
       await _queue;
       await Future.wait([..._requests]);
+      _over.complete();
     }
   }
 
@@ -232,11 +236,12 @@ final class DiscordConnection {
 
   /// Sends a heartbeat the phone has slept through. Discord drops whoever
   /// misses more than one, without a word that could reach a sleeping phone.
-  void check() {
+  Future<void> check() async {
     if (_heartbeat == null || _end.isCompleted) return;
     final late = _clock.elapsed() - _beatAt;
     if (late > _interval) {
       _fail('The phone slept too long for Discord');
+      await _over.future;
     } else if (late > Duration.zero) {
       _beat();
     }

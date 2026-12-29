@@ -262,7 +262,7 @@ final class _FakeAdapter implements ChannelAdapter, ChecksConnection {
       : cancel.race(Completer<T>().future);
 
   @override
-  void checkConnection() => _channel.checks++;
+  Future<void> checkConnection() async => _channel.checks++;
 
   @override
   Future<void> run(ChannelLink link, CancelToken cancel) async {

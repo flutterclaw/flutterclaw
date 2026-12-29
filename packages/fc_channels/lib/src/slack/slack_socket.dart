@@ -83,11 +83,9 @@ final class SlackSocket {
 
   /// Asks Slack whether the connections are still there: one that died while
   /// the phone was asleep looks open.
-  void check() {
-    for (final connection in _connections) {
-      unawaited(connection.socket.probe());
-    }
-  }
+  Future<void> check() => Future.wait([
+    for (final connection in _connections) connection.socket.probe(),
+  ]);
 
   void _finish([Object? error, StackTrace? stack]) {
     if (_end.isCompleted) return;

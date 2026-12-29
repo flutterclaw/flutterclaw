@@ -32,6 +32,12 @@ final class AttemptSchedule {
   /// Whether the service still wants to be left alone.
   bool get isHeldBack => _clock.elapsed() < _notBefore;
 
+  /// How long the next attempt has to wait. Not positive when it is due.
+  Duration get wait {
+    final due = _nextAttempt > _notBefore ? _nextAttempt : _notBefore;
+    return due - _clock.elapsed();
+  }
+
   /// Forgets all that was waited for, for a new setup.
   void startOver() {
     _notBefore = Duration.zero;
@@ -65,8 +71,7 @@ final class AttemptSchedule {
   Future<void> untilDue(CancelToken cancel) async {
     while (true) {
       cancel.throwIfCancelled();
-      final due = _nextAttempt > _notBefore ? _nextAttempt : _notBefore;
-      final wait = due - _clock.elapsed();
+      final wait = this.wait;
       final isOnline = _isOnline();
       if (isOnline && wait <= Duration.zero) return;
       final nudge = _nudge = Completer<void>();

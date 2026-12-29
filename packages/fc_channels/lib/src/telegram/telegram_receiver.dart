@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 
@@ -101,7 +103,9 @@ final class TelegramReceiver {
       ),
       cancel: _life,
     );
-    if (reply == null) return 0;
+    // Asking without waiting shows at once whether Telegram can be reached.
+    if (reply == null) return fetch(Duration.zero);
+    _checked();
     if (reply is TelegramError) {
       throw reply.isConflict ? const TelegramConflict() : reply.problem;
     }
@@ -127,8 +131,19 @@ final class TelegramReceiver {
     return updates.length;
   });
 
-  /// Gives up a request whose answer is overdue; [fetch] then finds nothing.
-  void check() => _asking.check();
+  /// Gives up a request whose answer is overdue and asks anew. Completes when
+  /// Telegram has answered that.
+  Future<void> check() async {
+    if (_asking.check()) _checking ??= Completer();
+    await _checking?.future;
+  }
+
+  Completer<void>? _checking;
+
+  void _checked() {
+    _checking?.complete();
+    _checking = null;
+  }
 
   /// Completes when the core has taken care of everything that was fetched.
   Future<void> get stored => _orFailure(() async {
@@ -221,6 +236,7 @@ final class TelegramReceiver {
   /// Ends every request of this receiver and completes when none is left.
   Future<void> close() async {
     _life.cancel('closed');
+    _checked();
     await Future.wait([..._answers]);
     _life.dispose();
   }

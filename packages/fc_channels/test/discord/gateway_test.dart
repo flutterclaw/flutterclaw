@@ -85,14 +85,17 @@ void main() {
   });
 
   test('a heartbeat the phone slept through is sent when it wakes', () async {
+    discord.heartbeatInterval = 60000;
     final clock = ManualClock();
     adapter = discord.channel.open(setupWith({'token': token}, clock: clock));
     final (running, socket) = await connect();
-    final checks = adapter as ChecksConnection..checkConnection();
+    final checks = adapter as ChecksConnection;
+    await checks.checkConnection();
     expect(sent(socket, 1), isNull);
 
-    clock.advance(const Duration(seconds: 11));
-    checks.checkConnection();
+    // The first one is due somewhere in the first minute.
+    clock.advance(const Duration(minutes: 1));
+    await checks.checkConnection();
 
     await socket.where((it) => it['op'] == 1);
     await running.stop();
@@ -105,7 +108,7 @@ void main() {
 
     // No timer noticed any of it.
     clock.advance(const Duration(minutes: 12));
-    (adapter as ChecksConnection).checkConnection();
+    await (adapter as ChecksConnection).checkConnection();
 
     await expectLater(
       running.done.timeout(const Duration(seconds: 5)),

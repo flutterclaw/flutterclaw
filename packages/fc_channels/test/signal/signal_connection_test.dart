@@ -75,12 +75,11 @@ void main() {
       );
       start(adapter);
       await until(() => server.of('/v1/receive').length == 1);
-      adapter.checkConnection();
-      await pumpEventQueue();
+      await adapter.checkConnection();
       expect(server.of('/v1/receive'), hasLength(1));
 
       clock.advance(const Duration(minutes: 12));
-      adapter.checkConnection();
+      await adapter.checkConnection();
 
       await until(() => server.of('/v1/receive').length == 2);
     });

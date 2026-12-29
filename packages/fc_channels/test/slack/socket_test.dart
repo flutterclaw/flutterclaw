@@ -197,11 +197,12 @@ void main() {
   test('a check leaves a connection that answers alone', () async {
     final (running, socket) = await connect();
 
-    (adapter as ChecksConnection).checkConnection();
+    final checking = (adapter as ChecksConnection).checkConnection();
     await pumpEventQueue();
 
     expect(socket.isClosed, isFalse);
     await running.stop();
+    await checking.timeout(const Duration(seconds: 5));
   });
 
   test('cancelling completes and closes the socket', () async {

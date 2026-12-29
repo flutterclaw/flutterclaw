@@ -44,7 +44,7 @@ final class SlackAdapter implements ChannelAdapter, ChecksConnection {
   SlackSocket? _socket;
 
   @override
-  void checkConnection() => _socket?.check();
+  Future<void> checkConnection() => _socket?.check() ?? Future.value();
 
   @override
   Future<void> run(ChannelLink link, CancelToken cancel) async {

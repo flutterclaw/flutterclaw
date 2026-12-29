@@ -52,9 +52,9 @@ final class SignalReceiver {
   IoMessageSocket? _socket;
 
   /// Finds out whether the connection has died while the phone was asleep.
-  void check() {
+  Future<void> check() async {
     _asking.check();
-    _socket?.probe().ignore();
+    await _socket?.probe();
   }
 
   /// Receives over a WebSocket until it closes or [cancel] fires. [onOpen] is

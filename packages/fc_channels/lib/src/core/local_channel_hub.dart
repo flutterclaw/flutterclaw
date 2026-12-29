@@ -189,15 +189,9 @@ final class LocalChannelHub implements ChannelHub {
   /// slept. The suspended app has none and fetches what waits on the services;
   /// what a routine has to say can go out afterwards.
   Future<void> _look() async {
-    if (_isClosed) return;
-    if (!_isSuspended) {
-      for (final channel in _channels.values) {
-        channel.supervisor.check();
-      }
-      return;
-    }
-    if (_syncing != null) return;
+    if (_isClosed || _syncing != null) return;
     if (!_runtime.host.status.isOnline) return;
+    final isSuspended = _isSuspended;
     final cancel = _syncing = CancelToken();
     final timer = Timer(_visit, () => cancel.cancel('out of time'));
     try {
@@ -205,12 +199,15 @@ final class LocalChannelHub implements ChannelHub {
         () => cancel.race(
           Future.wait([
             for (final channel in _channels.values)
-              if (channel.kind.traits.canSync) channel.supervisor.sync(cancel),
+              if (!isSuspended)
+                channel.supervisor.check()
+              else if (channel.kind.traits.canSync)
+                channel.supervisor.sync(cancel),
           ]),
         ),
       );
     } on CancelledException catch (error) {
-      _log.info('Fetching messages was cut short: ${error.reason}');
+      _log.info('A look at the channels was cut short: ${error.reason}');
     } finally {
       timer.cancel();
       if (identical(_syncing, cancel)) _syncing = null;

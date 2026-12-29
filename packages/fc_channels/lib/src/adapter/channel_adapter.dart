@@ -241,10 +241,11 @@ enum ButtonStyle { plain, positive, destructive }
 abstract interface class ChecksConnection {
   /// Does now what should have happened while the phone was asleep, by
   /// [Clock.elapsed], and ends [ChannelAdapter.run] or renews the request when
-  /// the connection turns out to be dead. Costs nothing when all is well, and
-  /// does nothing without a connection. The phone stays awake for about half a
-  /// minute.
-  void checkConnection();
+  /// the connection turns out to be dead. Does nothing without a connection.
+  ///
+  /// Completes when it is known how things stand, and never with an error. The
+  /// phone stays awake until then, for some seconds at most.
+  Future<void> checkConnection();
 }
 
 /// The connection to one account of a service.

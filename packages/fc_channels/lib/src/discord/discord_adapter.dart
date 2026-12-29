@@ -75,7 +75,7 @@ final class DiscordAdapter implements ChannelAdapter, ChecksConnection {
   DiscordConnection? _connection;
 
   @override
-  void checkConnection() => _connection?.check();
+  Future<void> checkConnection() => _connection?.check() ?? Future.value();
 
   @override
   Future<void> run(ChannelLink link, CancelToken cancel) async {

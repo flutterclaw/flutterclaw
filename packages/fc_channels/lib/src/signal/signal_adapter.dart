@@ -65,7 +65,7 @@ final class SignalAdapter implements ChannelAdapter, ChecksConnection {
   }
 
   @override
-  void checkConnection() => _receiver?.check();
+  Future<void> checkConnection() => _receiver?.check() ?? Future.value();
 
   @override
   Future<void> sync(ChannelLink link, CancelToken cancel) async {

@@ -156,15 +156,14 @@ void main() {
     await start();
     await until(() => supervisor.phase == ConnectionPhase.reconnecting);
     channel.connectProblem = null;
-    supervisor.check();
-    await pumpEventQueue();
+    await supervisor.check();
     expect(channel.connections, 1);
 
     // No timer noticed it.
     clock.advance(const Duration(minutes: 11));
-    supervisor.check();
+    await supervisor.check().timeout(const Duration(seconds: 5));
 
-    await until(() => supervisor.phase == ConnectionPhase.connected);
+    expect(supervisor.phase, ConnectionPhase.connected);
   });
 
   test('news about the battery do not cut a wait short', () async {

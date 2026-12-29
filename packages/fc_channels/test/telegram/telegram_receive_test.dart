@@ -219,14 +219,15 @@ void main() {
       final cancel = CancelToken();
       final done = adapter.run(link, cancel);
       await until(() => server.of('getUpdates').length == 2);
-      final checks = adapter as ChecksConnection..checkConnection();
-      await pumpEventQueue();
+      final checks = adapter as ChecksConnection;
+      await checks.checkConnection();
       expect(server.of('getUpdates'), hasLength(2));
 
       clock.advance(const Duration(minutes: 12));
-      checks.checkConnection();
+      await checks.checkConnection();
 
-      await until(() => server.of('getUpdates').length == 3);
+      // One that is answered at once, and then the long one.
+      await until(() => server.of('getUpdates').length == 4);
       expect(link.accounts, hasLength(1), reason: 'nothing connects anew');
       cancel.cancel();
       await done;

@@ -388,6 +388,7 @@ void main() {
     expect(channel.checks, 0);
     phone.host.wakes.wake();
     await bench.until(() => channel.checks == 1);
+    await bench.until(() => phone.host.leases.held.isEmpty);
 
     await hub.suspend();
     phone.host.wakes.wake();

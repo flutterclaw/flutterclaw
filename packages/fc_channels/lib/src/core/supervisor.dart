@@ -199,17 +199,33 @@ final class Supervisor {
     _schedule.lookAgain();
   }
 
-  /// The phone may have been asleep: does what was due meanwhile.
-  void check() {
+  /// A connection that comes back within this time is worth staying awake for.
+  static const Duration _soon = Duration(seconds: 5);
+
+  /// The phone may have been asleep: does what was due meanwhile. Completes when
+  /// the channel is connected, or will not be in the next moments. Whoever calls
+  /// it keeps the phone awake, for as long as they like.
+  Future<void> check() async {
     _schedule.lookAgain();
     final adapter = _opened?.adapter;
-    if (_run == null || adapter is! ChecksConnection) return;
-    try {
-      (adapter as ChecksConnection).checkConnection();
-    } on Object catch (error, stack) {
-      _log.severe('${kind.id}: the check failed', error.runtimeType, stack);
+    if (_run != null && adapter is ChecksConnection) {
+      try {
+        await (adapter as ChecksConnection).checkConnection();
+      } on Object catch (error, stack) {
+        _log.severe('${kind.id}: the check failed', error.runtimeType, stack);
+      }
+      // A connection that turned out to be dead ends in the next moment.
+      await Future<void>.delayed(Duration.zero);
+    }
+    if (!_status().isOnline || _loop == null) return;
+    if (_run == null && _schedule.wait > _soon) return;
+    if (_phase == ConnectionPhase.connecting ||
+        _phase == ConnectionPhase.reconnecting) {
+      await (_settling ??= Completer()).future;
     }
   }
+
+  Completer<void>? _settling;
 
   /// Runs [body] with the adapter. Throws a [ChannelProblem] when messages
   /// cannot go out now, and in place of an [Error]: a mistake in an adapter must
@@ -323,6 +339,11 @@ final class Supervisor {
   void _enter(ConnectionPhase phase) {
     if (_phase == phase && phase != ConnectionPhase.needsOwner) return;
     _phase = phase;
+    if (phase != ConnectionPhase.connecting &&
+        phase != ConnectionPhase.reconnecting) {
+      _settling?.complete();
+      _settling = null;
+    }
     _listener.onPhase();
   }
 

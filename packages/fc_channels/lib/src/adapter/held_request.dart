@@ -31,8 +31,12 @@ final class HeldRequest {
     }
   }
 
-  /// Gives up a request that is overdue. The phone may have been asleep.
-  void check() {
-    if (_clock.elapsed() > _overdueAt) _running?.cancel('overdue');
+  /// Gives up a request that is overdue, and says whether there was one. The
+  /// phone may have been asleep.
+  bool check() {
+    final running = _running;
+    if (running == null || _clock.elapsed() <= _overdueAt) return false;
+    running.cancel('overdue');
+    return true;
   }
 }
