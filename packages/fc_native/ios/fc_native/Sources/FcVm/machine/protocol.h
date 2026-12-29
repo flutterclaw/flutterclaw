@@ -32,8 +32,8 @@ enum {
   // From the guest.
   FROM_READY = 32,      // The version of the system on the disk, or nothing.
   FROM_OUTPUT = 33,
-  FROM_ENDED = 34,      // int32_t: the exit code. After all output.
-  FROM_GONE = 35,       // Nothing of the command lives any more.
+  FROM_ENDED = 34,      // EndBody. After all output.
+  FROM_GONE = 35,       // Nothing of the command lives any more, when FROM_ENDED did not say so already.
   FROM_TAKEN = 36,      // uint32_t: so many bytes of the input were taken.
   FROM_INSTALLED = 37,  // As FROM_READY, whenever it changes.
   FROM_NOTE = 38,       // For the log.
@@ -44,5 +44,11 @@ typedef struct {
   uint16_t columns, rows;
   uint32_t mounts, arguments, environment;
 } RunHead;
+
+// Both in one message: whoever hears of the end asks at once whether the machine may rest.
+typedef struct {
+  int32_t code;
+  uint32_t is_gone;  // Nothing of the command lives any more.
+} EndBody;
 
 #endif

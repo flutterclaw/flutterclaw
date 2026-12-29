@@ -98,8 +98,9 @@ static void forget_command(Command *command) {
   free(command->waiting);
   free(command->texts);
   const uint32_t id = command->id;
+  const bool is_known = command->is_gone;
   command->id = 0;
-  send_message(FROM_GONE, id, NULL, 0);
+  if (!is_known) send_message(FROM_GONE, id, NULL, 0);
 }
 
 static void end(Command *command, int code) {
@@ -115,8 +116,9 @@ static void end(Command *command, int code) {
   }
   command->has_ended = true;
   command->process = 0;
-  const int32_t number = code;
-  send_message(FROM_ENDED, command->id, &number, sizeof(number));
+  command->is_gone = is_group_empty(command);
+  const EndBody body = {.code = code, .is_gone = command->is_gone};
+  send_message(FROM_ENDED, command->id, &body, sizeof(body));
 }
 
 static void step_on(Command *command, int code) {

@@ -23,6 +23,7 @@ class Command:
         self.number = number
         self.output = bytearray()
         self.code: int | None = None
+        self.living = 0  # What fcvm_processes said at its end.
         self.started_at = time.monotonic()
         self.ended_at = 0.0
 
@@ -64,9 +65,10 @@ class Machine:
                 if kind == "output":
                     self._command(number).output += data
                 elif kind == "ended":
-                    number, code = map(int, rest.split())
+                    number, code, living = map(int, rest.split())
                     command = self._command(number)
                     command.code = code
+                    command.living = living
                     command.ended_at = time.monotonic()
                 elif kind == "state":
                     state, _, why = rest.partition(" ")

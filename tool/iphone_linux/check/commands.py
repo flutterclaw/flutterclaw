@@ -204,6 +204,22 @@ def leaves_a_process(world) -> None:
     gone(machine)
 
 
+def counts_at_the_end(world) -> None:
+    """Whoever hears that a command has ended can ask at once whether something is left of it."""
+    machine = world.get()
+    gone(machine)
+    for words in ["true", "echo a | cat", ["no-such-program"], ["bash", "-c", "kill -9 $$"]]:
+        for _ in range(20):
+            command = machine.run(words)
+            machine.wait(command)
+            expect(command.living, 0, f"{words}")
+    left = machine.run("sleep 600 & echo done")
+    machine.wait(left)
+    expect(left.living, 1, "with one that was left")
+    machine.signal(left, KILL)
+    gone(machine)
+
+
 def background_work(world) -> None:
     machine = world.get()
     server = machine.run("cd /tmp && echo hello > page && nohup python3 -m http.server 8123 > log 2>&1 & echo started")
@@ -363,5 +379,5 @@ def from_many_threads(world) -> None:
 
 
 CHECKS = [exit_codes, environment, two_at_once, many_at_once, takes_input, ten_megabytes, terminal, signals,
-          caller_gives_up, leaves_a_process, background_work, directories, many_files, no_way_out, owners,
-          forgets, from_many_threads]
+          caller_gives_up, leaves_a_process, counts_at_the_end, background_work, directories, many_files,
+          no_way_out, owners, forgets, from_many_threads]
