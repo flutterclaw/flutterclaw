@@ -1974,6 +1974,11 @@ class WordsUk extends Words {
   String get agentsRuleNever => 'Ніколи';
 
   @override
+  String agentsRulePart(String what, String part) {
+    return '$what, only “$part”';
+  }
+
+  @override
   String agentsRuleAllowTitle(String what) {
     return 'Дозволити «$what» для всіх агентів?';
   }

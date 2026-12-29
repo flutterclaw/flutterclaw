@@ -1893,6 +1893,11 @@ class WordsKo extends Words {
   String get agentsRuleNever => '금지';
 
   @override
+  String agentsRulePart(String what, String part) {
+    return '$what, only “$part”';
+  }
+
+  @override
   String agentsRuleAllowTitle(String what) {
     return '모든 에이전트에게 “$what” 사용을 허용할까요?';
   }

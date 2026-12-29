@@ -1965,6 +1965,11 @@ class WordsFr extends Words {
   String get agentsRuleNever => 'Jamais';
 
   @override
+  String agentsRulePart(String what, String part) {
+    return '$what, only “$part”';
+  }
+
+  @override
   String agentsRuleAllowTitle(String what) {
     return 'Autoriser « $what » pour tous les agents ?';
   }

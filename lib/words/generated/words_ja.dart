@@ -1893,6 +1893,11 @@ class WordsJa extends Words {
   String get agentsRuleNever => '常に許可しない';
 
   @override
+  String agentsRulePart(String what, String part) {
+    return '$what, only “$part”';
+  }
+
+  @override
   String agentsRuleAllowTitle(String what) {
     return 'すべてのエージェントに「$what」を許可しますか？';
   }

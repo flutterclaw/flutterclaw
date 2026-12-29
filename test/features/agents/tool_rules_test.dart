@@ -285,6 +285,21 @@ void main() {
       }
     });
 
+    test('for one thing that a tool does, say which', () {
+      for (final (about, said) in const [
+        ('camera(video=true)', 'Camera, only “video”'),
+        ('camera(action=read_code)', 'Camera, only “read code”'),
+        ('web_search(kind=images)', 'Search the web, only “images”'),
+        ('screen(steps=*"action":"type"*)', 'Use other apps, only “type”'),
+        (
+          'skill_manage(operations=*"action":"delete"*)',
+          'Change skills, only “delete”',
+        ),
+      ]) {
+        expect(words.aboutToolRule(about), said);
+      }
+    });
+
     test('a pattern is shown as it is, with nothing hidden in it', () {
       expect(words.aboutToolRule('do_*'), 'do_*');
       expect(

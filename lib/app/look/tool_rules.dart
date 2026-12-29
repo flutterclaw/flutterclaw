@@ -43,6 +43,10 @@ extension ToolRuleWords on Words {
   String aboutToolRule(String about) {
     if (about == '*' || !_isUnderstood(about)) return agentsAbilitiesAll;
     if (about == 'mcp-*') return agentsToolsServices;
+    if (_part.firstMatch(about) case final part?) {
+      final word = part[2] ?? part[3] ?? part[4]!;
+      return agentsRulePart(nameOfTool(part[1]!), word.replaceAll('_', ' '));
+    }
     final name = _name.firstMatch(about);
     if (name == null) return revealed(about);
     final tool = switch (name[1] ?? name[2]!) {
@@ -75,6 +79,13 @@ extension ToolRuleWords on Words {
     RuleEffect.ask => agentsRuleAsk,
     RuleEffect.deny => agentsRuleNever,
   };
+
+  /// One thing that a tool does, alone or among several: `camera(action=scan)`,
+  /// `screen(steps=*"action":"type"*)`, `camera(video=true)`.
+  static final RegExp _part = RegExp(
+    r'^([\w-]+)\((?:(?:action|kind)=(\w+)'
+    r'|(?:steps|operations)=\*"action":"(\w+)"\*|(\w+)=true)\)$',
+  );
 
   /// `*camera*`, or the name of a tool.
   static final RegExp _name = RegExp(r'^\*(\w+)\*$|^([\w-]+)$');

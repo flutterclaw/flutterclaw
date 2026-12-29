@@ -1927,6 +1927,11 @@ class WordsTh extends Words {
   String get agentsRuleNever => 'ห้าม';
 
   @override
+  String agentsRulePart(String what, String part) {
+    return '$what, only “$part”';
+  }
+
+  @override
   String agentsRuleAllowTitle(String what) {
     return 'อนุญาต “$what” สำหรับเอเจนต์ทุกตัวใช่ไหม';
   }

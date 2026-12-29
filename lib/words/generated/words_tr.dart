@@ -1961,6 +1961,11 @@ class WordsTr extends Words {
   String get agentsRuleNever => 'Asla';
 
   @override
+  String agentsRulePart(String what, String part) {
+    return '$what, only “$part”';
+  }
+
+  @override
   String agentsRuleAllowTitle(String what) {
     return '“$what” için tüm ajanlara izin verilsin mi?';
   }
