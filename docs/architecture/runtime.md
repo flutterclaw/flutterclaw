@@ -216,7 +216,8 @@ a computer, offer neither.
   A tool that had started is reported as "interrupted, effects unknown".
 - **Send next** puts one waiting prompt before all others, stops the turn that runs and lets a held queue go on.
   The latest pick goes first. Only the rest of a turn that was cut off stays before it.
-- **Steer** adds a note after the current tool, in the envelope Hermes uses.
+- **Steer** adds a note after the current tool, in the envelope Hermes uses. It acts with the rights of the turn, so nobody
+  in a group adds one to the turn of somebody else, and a client that may not approve adds none to a turn of the owner.
 - **Redirect** drops the answer being written and continues with the note.
 
 ### After a crash
