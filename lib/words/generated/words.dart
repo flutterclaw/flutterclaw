@@ -898,6 +898,12 @@ abstract class Words {
   /// **'LM Studio, or any server that works like OpenAI or Anthropic'**
   String get accountsOwnServerText;
 
+  /// Takes the place of accountsOwnServerText on a phone in mainland China. Must not name a company
+  ///
+  /// In en, this message translates to:
+  /// **'LM Studio, or any other server of your own that runs models'**
+  String get accountsOwnServerTextInChina;
+
   /// State of an account
   ///
   /// In en, this message translates to:
@@ -1233,6 +1239,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'No AI provider with that name. If its server works like OpenAI or Anthropic, connect it as “Your own server”.'**
   String get accountsNoneFound;
+
+  /// Takes the place of accountsNoneFound on a phone in mainland China. Quotes accountsOwnServer. Must not name a company
+  ///
+  /// In en, this message translates to:
+  /// **'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.'**
+  String get accountsNoneFoundInChina;
 
   /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
@@ -1815,6 +1827,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Possible with OpenAI and xAI if you use a key, and with Google and OpenRouter.'**
   String get accountsPicturesWho;
+
+  /// Takes the place of accountsVoiceWho on a phone in mainland China. Must not name other companies
+  ///
+  /// In en, this message translates to:
+  /// **'Possible with Groq and OpenRouter.'**
+  String get accountsVoiceWhoInChina;
+
+  /// Takes the place of accountsPicturesWho on a phone in mainland China. Must not name other companies
+  ///
+  /// In en, this message translates to:
+  /// **'Possible with OpenRouter.'**
+  String get accountsPicturesWhoInChina;
 
   /// No description provided for @agentsNew.
   ///

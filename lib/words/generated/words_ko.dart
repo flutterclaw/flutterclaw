@@ -438,6 +438,10 @@ class WordsKo extends Words {
       'LM Studio 또는 OpenAI나 Anthropic처럼 작동하는 서버';
 
   @override
+  String get accountsOwnServerTextInChina =>
+      'LM Studio, or any other server of your own that runs models';
+
+  @override
   String get accountsConnectedState => '연결됨';
 
   @override
@@ -647,6 +651,10 @@ class WordsKo extends Words {
   @override
   String get accountsNoneFound =>
       '이 이름의 AI 제공업체가 없어요. 서버가 OpenAI나 Anthropic처럼 작동하면 “내 서버”로 연결하세요.';
+
+  @override
+  String get accountsNoneFoundInChina =>
+      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1031,6 +1039,12 @@ class WordsKo extends Words {
   @override
   String get accountsPicturesWho =>
       '키를 사용하는 OpenAI와 xAI, 그리고 Google, OpenRouter에서 가능해요.';
+
+  @override
+  String get accountsVoiceWhoInChina => 'Possible with Groq and OpenRouter.';
+
+  @override
+  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
   String get agentsNew => '새 에이전트';

@@ -461,6 +461,10 @@ class WordsRu extends Words {
       'LM Studio или любой сервер, работающий как OpenAI или Anthropic';
 
   @override
+  String get accountsOwnServerTextInChina =>
+      'LM Studio, or any other server of your own that runs models';
+
+  @override
   String get accountsConnectedState => 'Подключён';
 
   @override
@@ -682,6 +686,10 @@ class WordsRu extends Words {
   @override
   String get accountsNoneFound =>
       'Провайдера ИИ с таким названием нет. Если его сервер работает как OpenAI или Anthropic, подключите его как «Свой сервер».';
+
+  @override
+  String get accountsNoneFoundInChina =>
+      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1083,6 +1091,12 @@ class WordsRu extends Words {
   @override
   String get accountsPicturesWho =>
       'Возможно с OpenAI и xAI по ключу, а также с Google и OpenRouter.';
+
+  @override
+  String get accountsVoiceWhoInChina => 'Possible with Groq and OpenRouter.';
+
+  @override
+  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
   String get agentsNew => 'Новый агент';

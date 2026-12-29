@@ -78,6 +78,13 @@ class _LiveCallsSectionState extends ConsumerState<LiveCallsSection>
         chosen == CallChoice.automatic || chosen == CallChoice.never;
     final isGone = !isPlain && !providers.contains(chosen.id);
     if (providers.isEmpty && !isGone) {
+      // Nothing to offer where the company that can is not offered.
+      final isInChina = ref
+          .watch(thisPhoneProvider)
+          .accounts
+          .isInMainlandChina
+          .watch(context);
+      if (isInChina) return const SizedBox.shrink();
       return FcSection(
         header: words.settingsCalls,
         footer: words.settingsCallsNone,

@@ -126,6 +126,7 @@ final class RuntimeParts {
     await _attempt('mcp', _mcp.stop);
     await _attempt('data', data.stop);
     await _attempt('accounts', () async => _accounts);
+    await _attempt('models', _models.close);
     await _attempt('model client', () async => _kernel.llm.close());
   }
 

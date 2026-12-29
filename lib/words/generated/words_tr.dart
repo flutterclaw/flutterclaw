@@ -460,6 +460,10 @@ class WordsTr extends Words {
       'LM Studio veya OpenAI ya da Anthropic gibi çalışan herhangi bir sunucu';
 
   @override
+  String get accountsOwnServerTextInChina =>
+      'LM Studio, or any other server of your own that runs models';
+
+  @override
   String get accountsConnectedState => 'Bağlı';
 
   @override
@@ -679,6 +683,10 @@ class WordsTr extends Words {
   @override
   String get accountsNoneFound =>
       'Bu adda bir yapay zekâ sağlayıcısı yok. Sunucusu OpenAI veya Anthropic gibi çalışıyorsa “Kendi sunucunuz” olarak bağlayın.';
+
+  @override
+  String get accountsNoneFoundInChina =>
+      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1077,6 +1085,12 @@ class WordsTr extends Words {
   @override
   String get accountsPicturesWho =>
       'Anahtar kullanıyorsanız OpenAI ve xAI ile, ayrıca Google ve OpenRouter ile mümkün.';
+
+  @override
+  String get accountsVoiceWhoInChina => 'Possible with Groq and OpenRouter.';
+
+  @override
+  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
   String get agentsNew => 'Yeni ajan';

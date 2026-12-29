@@ -251,7 +251,16 @@ class _MediaSheet extends ConsumerWidget {
             if (setup.providers.isEmpty)
               FcSection(
                 header: words.accountsMediaNeeds,
-                footer: isVoice
+                footer:
+                    ref
+                        .watch(thisPhoneProvider)
+                        .accounts
+                        .isInMainlandChina
+                        .watch(context)
+                    ? isVoice
+                          ? words.accountsVoiceWhoInChina
+                          : words.accountsPicturesWhoInChina
+                    : isVoice
                     ? words.accountsVoiceWho
                     : words.accountsPicturesWho,
                 children: [

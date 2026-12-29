@@ -80,6 +80,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   limits for low battery. The `full` edition does stay awake on battery while WhatsApp, Discord, Slack or Signal is connected,
   so that they answer at once. You can change that under **Server**. [energy.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/energy.md) has the details.
 - No analytics and no crash reports are sent anywhere. Firebase is gone.
+- In mainland China, companies without a license there are still not offered. Now the country of the App Store account
+  counts as well as the region of the phone.
 
 ### Removed
 

@@ -191,8 +191,15 @@ and age are in [store-listing.md](store-listing.md).
 - **App Store:** upload the `.ipa` with [Transporter](https://apps.apple.com/app/transporter/id1450874784). After some minutes it is
   in App Store Connect under **TestFlight**. Install it from there over version 1, then choose the build in the version you submit,
   with a phased release.
-  China asks for a permit of its own for services with an AI, and the app offers providers that have none there. Unless you have one, leave
-  out mainland China under **Pricing and Availability**.
+  China asks for a permit of its own for services with an AI, and Apple once refused the app for offering companies
+  that have none there (guideline 5). The app does not offer them on a phone whose region is China mainland or whose App
+  Store account is Chinese; [models.md](models.md#in-mainland-china) lists them. Check it before you submit:
+  - On a phone without any account, set the first language to 简体中文 and the region to China mainland. **Models and
+    accounts** and **Connect an account** name none of those companies, **Settings → Voice** has no live calls, and a
+    search of the settings for “claude” finds nothing.
+  - On an iPhone with a sandbox account of the Chinese App Store the same is true whatever the language. Only a real
+    phone shows this.
+  - With an account that was connected before, that account is still there and answers.
 
 The icons are drawn by `python3 scripts/make-icons.py` from `assets/logo.png`: a light, a dark and a tinted one for iOS, two layers
 for Android. On a Mac with Xcode 26 or later you can go one step further and make a layered icon in Icon Composer from the same

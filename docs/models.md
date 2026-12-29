@@ -22,6 +22,13 @@ stays as it is, and a new account uses `us-east-1`. To change it, enter the key 
 Where a company also has a model that costs nothing, as OpenRouter does, the page that says that you are connected
 offers **Use a free model**. It allows fewer messages a day, and whoever runs it may use what you write.
 
+## In mainland China
+
+On a phone whose region is China mainland, and on an iPhone whose App Store account is Chinese, companies that have no
+license there are not offered: the ChatGPT plan, OpenAI, Anthropic, Google Gemini, xAI, Mistral, Amazon Bedrock and Nous
+Portal. Their models are also left out of what OpenRouter, Groq and Ollama Cloud list. An account you have already goes on
+working, a model you chose stays chosen, and a server of your own is not touched.
+
 ## Use a computer of your own
 
 Under **On your own computer**, choose **Ollama** or **Your own server** (LM Studio, or anything that speaks like OpenAI or

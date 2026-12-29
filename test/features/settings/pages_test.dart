@@ -128,6 +128,18 @@ void main() {
     expect(app.navigator.place.covers.whereType<AddAccountCover>(), isNotEmpty);
   });
 
+  testWidgets('no live calls are offered in mainland China', (tester) async {
+    await _open(
+      tester,
+      const VoiceSpot(),
+      // Tall enough to build the whole page.
+      look: const FcLook(DesignLanguage.material, size: Size(393, 3000)),
+      arrange: (app) => app.thisPhone.accounts.isInMainlandChina.value = true,
+    );
+    expect(find.text('Live calls'), findsNothing);
+    expect(find.textContaining('Gemini'), findsNothing);
+  });
+
   testWidgets('who holds live calls, and with which voice', (tester) async {
     final app = await _open(
       tester,

@@ -11,6 +11,10 @@ abstract interface class NativeSystem {
 
   Future<NativeInfo> info();
 
+  /// The country of the account of the app store, as three letters such as
+  /// `CHN`. Null where the store does not say, and on Android.
+  Future<String?> storeCountry();
+
   Future<NativeStatus> status();
 
   Future<NativeResources> resources();
@@ -141,6 +145,9 @@ final class PlatformSystem implements NativeSystem {
 
   @override
   Future<NativeInfo> info() => calling(_api.info);
+
+  @override
+  Future<String?> storeCountry() => calling(_api.storeCountry);
 
   @override
   Future<NativeStatus> status() => calling(_api.status);

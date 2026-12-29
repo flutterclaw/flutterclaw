@@ -332,22 +332,37 @@ class _AccountRow extends ConsumerWidget {
 }
 
 /// A few well-known marks, for a page that has nothing else to show yet.
-class _Companies extends StatelessWidget {
+class _Companies extends ConsumerWidget {
   const _Companies();
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: Wrap(
-      spacing: FcSpace.x3,
-      children: [
-        for (final (id, name) in const [
-          ('openrouter', 'OpenRouter'),
-          ('anthropic', 'Anthropic'),
-          ('openai', 'OpenAI'),
-          ('gemini', 'Google'),
-        ])
-          Mark.provider(id, name: name, size: FcSpace.x12),
-      ],
-    ),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isInChina = ref
+        .watch(thisPhoneProvider)
+        .accounts
+        .isInMainlandChina
+        .watch(context);
+    return ExcludeSemantics(
+      child: Wrap(
+        spacing: FcSpace.x3,
+        children: [
+          for (final (id, name)
+              in isInChina
+                  ? const [
+                      ('openrouter', 'OpenRouter'),
+                      ('deepseek', 'DeepSeek'),
+                      ('groq', 'Groq'),
+                      ('ollama', 'Ollama'),
+                    ]
+                  : const [
+                      ('openrouter', 'OpenRouter'),
+                      ('anthropic', 'Anthropic'),
+                      ('openai', 'OpenAI'),
+                      ('gemini', 'Google'),
+                    ])
+            Mark.provider(id, name: name, size: FcSpace.x12),
+        ],
+      ),
+    );
+  }
 }

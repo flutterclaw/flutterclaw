@@ -433,6 +433,10 @@ class WordsZh extends Words {
       'LM Studio，或任何与 OpenAI 或 Anthropic 接口兼容的服务器';
 
   @override
+  String get accountsOwnServerTextInChina =>
+      'LM Studio, or any other server of your own that runs models';
+
+  @override
   String get accountsConnectedState => '已连接';
 
   @override
@@ -639,6 +643,10 @@ class WordsZh extends Words {
   @override
   String get accountsNoneFound =>
       '没有这个名称的 AI 提供商。如果它的服务器与 OpenAI 或 Anthropic 接口兼容，请作为“你自己的服务器”连接。';
+
+  @override
+  String get accountsNoneFoundInChina =>
+      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1009,6 +1017,12 @@ class WordsZh extends Words {
   @override
   String get accountsPicturesWho =>
       '可使用 OpenAI 和 xAI（需用密钥），以及 Google 和 OpenRouter。';
+
+  @override
+  String get accountsVoiceWhoInChina => 'Possible with Groq and OpenRouter.';
+
+  @override
+  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
   String get agentsNew => '新建智能体';

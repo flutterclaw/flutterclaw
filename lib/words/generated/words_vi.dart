@@ -455,6 +455,10 @@ class WordsVi extends Words {
       'LM Studio, hoặc máy chủ bất kỳ hoạt động như OpenAI hay Anthropic';
 
   @override
+  String get accountsOwnServerTextInChina =>
+      'LM Studio, or any other server of your own that runs models';
+
+  @override
   String get accountsConnectedState => 'Đã kết nối';
 
   @override
@@ -671,6 +675,10 @@ class WordsVi extends Words {
   @override
   String get accountsNoneFound =>
       'Không có nhà cung cấp AI nào tên như vậy. Nếu máy chủ hoạt động như OpenAI hay Anthropic, hãy kết nối bằng mục “Máy chủ của riêng bạn”.';
+
+  @override
+  String get accountsNoneFoundInChina =>
+      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1065,6 +1073,12 @@ class WordsVi extends Words {
   @override
   String get accountsPicturesWho =>
       'Dùng được với OpenAI và xAI nếu bạn dùng khóa, và với Google và OpenRouter.';
+
+  @override
+  String get accountsVoiceWhoInChina => 'Possible with Groq and OpenRouter.';
+
+  @override
+  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
   String get agentsNew => 'Trợ lý mới';

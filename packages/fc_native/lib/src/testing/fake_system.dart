@@ -97,8 +97,14 @@ final class FakeSystem implements NativeSystem {
   @override
   Stream<SystemEvent> get events => _events.stream;
 
+  /// What the app store says about the account, see [NativeSystem.storeCountry].
+  String? store;
+
   @override
   Future<NativeInfo> info() async => phone;
+
+  @override
+  Future<String?> storeCountry() async => store;
 
   @override
   Future<NativeStatus> status() async => state;

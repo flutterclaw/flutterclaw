@@ -495,6 +495,11 @@ A sign-in ends when the browser comes back to an address on the phone. If it can
 the user copies that address, and `finishLogin` takes it while the first call still
 waits. An address of something else does not end the sign-in.
 
+In mainland China (`DeviceStatus.isInMainlandChina`: the region of the phone or of its App Store account) companies
+without a license there are not offered (`ProviderInfo.isOfferedInChina`): they are not listed and cannot be connected, and
+their models are left out of what other companies sell, clients of the gateway included. Accounts that exist, models that
+were chosen and servers of the user's own stay as they are.
+
 ## Routines
 
 A job runs in a session of its own and its last answer is what gets delivered; an
