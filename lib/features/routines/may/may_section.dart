@@ -74,7 +74,10 @@ class _MaySectionState extends ConsumerState<MaySection> {
 
   Widget _rows(BuildContext context, AgentTools all, Set<String> refused) {
     final words = context.words;
-    final tools = MayTool.among(all);
+    final tools = MayTool.among(
+      all,
+      wanted: {...refused, ...widget.needed, ..._first, ...widget.may},
+    );
     final names = {for (final tool in tools) tool.name};
     // Allowed once, and no longer among the tools: it can still be taken back.
     final gone = [

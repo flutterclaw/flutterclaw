@@ -90,7 +90,7 @@ reachable once it has an agent and an account, a messenger, or is open to your n
 | `delegation.max_depth` | `3` | How many levels of helpers there can be. With 1, helpers start no others. All levels count as helpers at the same time. |
 | `web.search_backend` | `auto` | auto, searxng, brave, tavily or duckduckgo. auto takes the first of them that is set up. Brave and Tavily need a key. |
 | `web.searxng_url` |  | Your own search server, if you have one. |
-| `web.local_hosts` | empty | Names or addresses in your own network, such as nas.local or 192.168.1.20:8080. The browser of the agents opens pages there and downloads files from there. All others in your network stay closed to it. |
+| `web.local_hosts` | empty | Names or addresses in your own network, such as nas.local or 192.168.1.20:8080. Agents open pages there and download files from there. All others in your network stay closed to them. |
 | `stt.enabled` | `true` | When this is off, agents are told that there is a voice note they cannot hear. |
 | `stt.provider` | `auto` | Id of an AI provider, such as openai, groq, mistral, gemini or openrouter. local uses only the speech recognition of the phone. auto takes the first connected account that can, and the phone after that. |
 | `stt.language` | empty | Two letters, such as en. If it is empty, the language is detected. |

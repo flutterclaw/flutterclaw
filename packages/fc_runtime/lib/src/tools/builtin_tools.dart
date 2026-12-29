@@ -45,15 +45,16 @@ List<Tool> builtInTools(
   mayLookAt,
 }) {
   final jobs = BackgroundJobs(kernel);
+  final home = HomeHosts.of(kernel);
   return [
     ReadFileTool(kernel, states, shaper),
     WriteFileTool(states),
     PatchTool(kernel, states),
     SearchFilesTool(shaper),
     WebSearchTool(kernel, http),
-    WebExtractTool(kernel, http, shaper),
-    HttpRequestTool(http, HomeHosts.of(kernel)),
-    WebDownloadTool(kernel, http),
+    WebExtractTool(kernel, http, shaper, home),
+    HttpRequestTool(http, home),
+    WebDownloadTool(kernel, http, home),
     MemoryTool(kernel),
     SessionSearchTool(kernel),
     SkillViewTool(kernel, states),

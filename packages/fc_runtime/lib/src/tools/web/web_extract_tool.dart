@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
+import '../net/home_hosts.dart';
 import '../net/safe_http.dart';
 import '../pipeline/result_shaper.dart';
 import '../schema.dart';
@@ -12,8 +13,8 @@ import 'web_page.dart';
 
 /// `web_extract`: the readable text of web pages.
 final class WebExtractTool extends Tool
-    implements NamesTargets, OpensAddresses {
-  WebExtractTool(this._kernel, this._http, this._shaper);
+    implements HasVariableRisk, NamesTargets, OpensAddresses {
+  WebExtractTool(this._kernel, this._http, this._shaper, this._home);
 
   static const int _maxUrls = 5;
   static const int _defaultChars = 15000;
@@ -26,6 +27,7 @@ final class WebExtractTool extends Tool
   final Kernel _kernel;
   final SafeHttp _http;
   final ResultShaper _shaper;
+  final HomeHosts _home;
 
   @override
   final ToolDescriptor descriptor = ToolDescriptor(
@@ -35,7 +37,8 @@ final class WebExtractTool extends Tool
         'address, read it at once, unless it is plain that they want something '
         'else with it. Of a long page you get the beginning and '
         'the end, and a path to read the rest with read_file. Cannot read PDF '
-        'files (pdf does), or pages that need a login or scripts.',
+        'files (pdf does), or pages that need a login or scripts. A device at '
+        'home works once the user has allowed it in the settings.',
     parameters: schema(
       {
         'urls': list(text(), 'Up to 5 addresses.', max: _maxUrls),
@@ -54,6 +57,16 @@ final class WebExtractTool extends Tool
   );
 
   @override
+  ToolRisk get lowestRisk => ToolRisk.read;
+
+  /// What a device at home tells is nobody else's business.
+  @override
+  ToolRisk riskOf(JsonMap arguments) =>
+      arguments.strings('urls').map(webUrlIn).any(_home.holds)
+      ? ToolRisk.readPrivate
+      : ToolRisk.read;
+
+  @override
   ArgumentNames namesIn(JsonMap arguments) => {
     'urls': arguments.strings('urls').map(namesOfUrl).toList(),
   };
@@ -61,16 +74,29 @@ final class WebExtractTool extends Tool
   @override
   List<WebRequest> requestsOf(JsonMap arguments) => [
     for (final url in arguments.strings('urls'))
-      if (webUrlIn(url) case final address?) WebRequest(address),
+      if (webUrlIn(url) case final address? when !_home.holds(address))
+        WebRequest(address),
   ];
 
   @override
-  ToolActionSummary describe(JsonMap arguments, Phrases say) =>
-      ToolActionSummary(
-        action: arguments.strings('urls').join('\n'),
-        explanation: say('Reads web pages.'),
-        facts: ActionFacts(site: _siteOf(arguments.strings('urls'))),
-      );
+  ToolActionSummary describe(JsonMap arguments, Phrases say) {
+    final urls = arguments.strings('urls');
+    final atHome = {
+      for (final url in urls.map(webUrlIn))
+        if (_home.holds(url)) url!.host,
+    };
+    // An answer that is kept counts for one device.
+    final device = atHome.length == 1 ? atHome.single : null;
+    return ToolActionSummary(
+      action: urls.join('\n'),
+      explanation: say('Reads web pages.'),
+      scope: device == null ? null : 'GET $device',
+      scopeLabel: device == null
+          ? null
+          : say('reading from {host}', {'host': device}),
+      facts: ActionFacts(site: _siteOf(urls)),
+    );
+  }
 
   /// Null when there are several.
   static String? _siteOf(List<String> urls) =>
@@ -123,11 +149,13 @@ final class WebExtractTool extends Tool
     ToolContext context,
   ) async {
     try {
+      final address = parseWebUrl(url);
       final page = await fetchPage(
         _http,
-        parseWebUrl(url),
+        address,
         cancel: context.cancel,
         keepsToSite: context.keepsToSite,
+        reach: _home.reachOf(address),
       );
       final heading = [
         'URL: ${page.url}',
@@ -158,7 +186,7 @@ final class WebExtractTool extends Tool
       );
     } on SafeHttpException catch (error) {
       return ToolResult.error(
-        'URL: $url\n\n${error.message}',
+        'URL: $url\n\n${HomeHosts.reasonOf(error, parseWebUrl(url))}',
         wasExecuted: error.wasSent,
       );
     }

@@ -5,7 +5,6 @@ import 'package:fc_core/fc_core.dart';
 import '../../api/tool.dart';
 import '../files/content_type.dart';
 import '../files/workspace_files.dart';
-import '../net/address_guard.dart';
 import '../net/home_hosts.dart';
 import '../net/safe_http.dart';
 import '../schema.dart';
@@ -124,13 +123,11 @@ final class HttpRequestTool extends Tool
             !_hasForm(arguments) &&
             !_headersOf(arguments).keys.any(_isMethodOverride) =>
       // What a device at home tells is nobody else's business.
-      _isAtHome(webUrlIn(_addressOf(arguments)))
+      _home.holds(webUrlIn(_addressOf(arguments)))
           ? ToolRisk.readPrivate
           : ToolRisk.read,
     _ => ToolRisk.outbound,
   };
-
-  bool _isAtHome(Uri? url) => url != null && _home.allows(url.host, url.port);
 
   static bool _hasForm(JsonMap arguments) =>
       _fileOf(arguments) != null || _fieldsOf(arguments).isNotEmpty;
@@ -294,21 +291,16 @@ final class HttpRequestTool extends Tool
         keepsToSite: context.keepsToSite,
         headers: headers,
         body: bytesToSend,
-        reach: _isAtHome(url) ? ConfiguredReach(url) : const PublicReach(),
+        reach: _home.reachOf(url),
         followRedirects: followRedirects,
         timeout: Duration(
           seconds: (arguments.integer('timeout') ?? 30).clamp(1, _maxWait),
         ),
       );
     } on SafeHttpException catch (error) {
-      if (error.message != localTargetMessage ||
-          error.wasSent ||
-          refusalOfUrl(url, isTrusted: true) != null) {
-        rethrow;
-      }
-      throw const ToolFailure(
-        '$localTargetMessage The user can allow a device at home in the '
-        'settings of the app, under Advanced.',
+      throw ToolFailure(
+        HomeHosts.reasonOf(error, url),
+        wasExecuted: error.wasSent,
       );
     }
     final (:bytes, :wasCut) = await response.read(maxBytes: _maxBytes);

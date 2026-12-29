@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import '../../kernel/kernel.dart';
+import 'address_guard.dart';
+import 'safe_http.dart';
 
 /// The devices in the home network that the user lets agents reach, from the
 /// setting `web.local_hosts`: by name or address, with or without a port.
@@ -27,6 +29,23 @@ final class HomeHosts {
         (allowed.contains(_written(host)) ||
             allowed.contains(_withPort(host, port)));
   }
+
+  bool holds(Uri? url) => url != null && allows(url.host, url.port);
+
+  /// How far a request for [url] may go: to that device, or to the internet. A
+  /// page elsewhere cannot send it home.
+  Reach reachOf(Uri url) =>
+      holds(url) ? ConfiguredReach(url) : const PublicReach();
+
+  /// What to tell the model about [error], with the way to allow a device that
+  /// can be allowed.
+  static String reasonOf(SafeHttpException error, Uri url) =>
+      error.message != localTargetMessage ||
+          error.wasSent ||
+          refusalOfUrl(url, isTrusted: true) != null
+      ? error.message
+      : '$localTargetMessage The user can allow a device at home in the '
+            'settings of the app, under Advanced.';
 
   static String? _hostOf(String entry) {
     // An IPv6 address without a port needs no brackets.

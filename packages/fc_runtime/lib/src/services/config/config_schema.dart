@@ -341,9 +341,8 @@ JsonMap configSchemaIn(Phrases say) => {
           'title': say('Devices at home that agents may open'),
           'description': say(
             'Names or addresses in your own network, such as nas.local or '
-            '192.168.1.20:8080. The browser of the agents opens pages there '
-            'and downloads files from there. All others in your network stay '
-            'closed to it.',
+            '192.168.1.20:8080. Agents open pages there and download files '
+            'from there. All others in your network stay closed to them.',
           ),
           'items': {'type': 'string'},
           'default': const <Object?>[],
