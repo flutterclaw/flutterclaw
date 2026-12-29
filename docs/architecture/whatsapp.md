@@ -55,6 +55,11 @@ waits and goes out over the next connection. A dead socket is dropped without a 
 next attempt begins while the phone is still awake. What people wrote meanwhile waits at the server, and
 is answered once.
 
+When the server says that another connection took over the link, it is mostly an old one of this phone. The
+channel waits five minutes and tries again, twice. The third time in a row only the owner can go on: two phones with
+the same link would otherwise push each other out for ever. Conflicts that are six hours apart are not in a row; a
+connection that lived as long as the other phone waits proves nothing.
+
 ## A message that arrives
 
 1. It is decrypted, and stored in the inbox in the same transaction as the new state.
