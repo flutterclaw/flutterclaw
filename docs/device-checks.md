@@ -132,32 +132,50 @@ Repeat 28 and 29 with the oldest iPhone there is.
     Android 13 on the preview of the system shows dots, and the clipboard of the keyboard does not keep the key.
 47. Turn all speech engines off in the settings of the phone, then have something read. The app says that it cannot. Choose a voice
     that needs the network and go offline. It says why it does not read.
-48. Settings, *Advanced*, *When agents can be reached*, *All the time*: restart the phone and unlock it without opening the
-    app. The notice "Your agents can be reached" appears and a messenger is answered. Press *Stop* in it, then connect the
-    charger: it stays off until the app is opened.
+48. With an agent, an account and a messenger, and nothing chosen under *When agents can be reached*, on phones with Android 12,
+    14, 15 and 16: restart the phone and unlock it without opening the app. The notice "Your agents can be reached" appears and the
+    messenger is answered. The same after an update of the app, after `adb shell am kill ai.flutterclaw.flutterclaw`, and after
+    many large apps were opened one after the other. Press *Stop* in it, then connect the charger and wait for a routine: it stays
+    off until the app is opened.
 49. Choose *While the phone charges* and leave the app. Connect and disconnect the charger twice. The notice comes and goes each time,
     also after a restart and after an update of the app.
 50. Let an agent run `pkill -9 -f flutterclaw` in Linux. It may end other commands, and the app goes on.
+51. Install the app anew and set it up with an agent and an account. When no page covers the app any more it asks whether the
+    agents may stay on. *Continue* shows the question of the system in the edition `full`, and the page about the battery of the
+    app in the edition `play`. Repeat it with *Not now*: it does not ask again after the next start, and *Battery use* on *This
+    phone* still leads to the same question.
+52. Turn the phone off for an hour, then on, and unlock it. A notice says from when to when the agents were off, because the phone
+    was off, and *This phone* says it too. Restart it right after that: there is no other notice.
+53. Take the key of the Telegram bot back in Telegram while the app is not on the screen. A notice says that Telegram doesn’t work,
+    once, also after a restart. It goes when a new key works.
+54. On a Xiaomi and a Samsung phone with its usual settings for the battery, not exempt: do 48. Write down what does not come back,
+    because these makers have limits of their own.
 
 ## With real accounts and computers
 
-51. Telegram, Signal, Discord and Slack, each with an account of its own: connect it by its guide, let in a second person, chat,
+55. Telegram, Signal, Discord and Slack, each with an account of its own: connect it by its guide, let in a second person, chat,
     send a picture both ways, answer a question for a permission there, and turn the network off for a minute while somebody
     writes. Every message is answered once.
-52. Search the web with Brave and with Tavily. Have pictures made by OpenAI, Gemini, OpenRouter and xAI, by xAI also from two
+56. Search the web with Brave and with Tavily. Have pictures made by OpenAI, Gemini, OpenRouter and xAI, by xAI also from two
     pictures of yours. Have a voice note written down by each account that can.
-53. Connect Hermes Desktop and a client of OpenClaw to the phone, chat, answer a question for a permission and stop an answer. Then
+57. Connect Hermes Desktop and a client of OpenClaw to the phone, chat, answer a question for a permission and stop an answer. Then
     lock the phone in the middle of an answer. On Android with *All the time* the computer goes on. When the iPhone stops the app,
     the computer says that the connection is gone, and has everything once the app is open again. Repeat it with mobile data over
     a VPN.
-54. Do the first part of 53 with the official phone apps of Hermes and OpenClaw on another phone. Nobody has tried them yet.
+58. Do the first part of 57 with the official phone apps of Hermes and OpenClaw on another phone. Nobody has tried them yet.
 
 ## The night
 
-55. Android, *All the time*: let a routine run every hour with the phone lying still. It is late by what
+59. Android, *All the time*: let a routine run every hour with the phone lying still. It is late by what
     [energy.md](architecture/energy.md) says, and never missing.
-56. iPhone: set a routine for the night, leave the app without ending it, and put the iPhone on its charger with Wi-Fi. In the
+60. iPhone: set a routine for the night, leave the app without ending it, and put the iPhone on its charger with Wi-Fi. In the
     morning it has run once.
-57. Then restart the iPhone and leave it locked until a messenger or a routine would have woken the app. After unlocking, all
+61. Then restart the iPhone and leave it locked until a messenger or a routine would have woken the app. After unlocking, all
     settings and accounts are as before.
-58. Look at the use of the battery in the settings of both phones after some hours without work. The app has no entry of note.
+62. Look at the use of the battery in the settings of both phones after some hours without work. The app has no entry of note.
+63. Android, all night with the phone lying still and Telegram, Discord and WhatsApp connected: write to each from another phone in
+    the evening, at some hour of the night and before anybody touches the phone. Do it four times: with and without the exception
+    from battery optimization, on a charger and not. On the charger, and with the exception in the edition `full`, answers come within a
+    minute. Otherwise they come within a quarter of an hour, or an hour in deep sleep, and no message is lost.
+64. Repeat the night on battery with *How well agents can be reached* at *Save battery* and at *Always at once*, and write down what
+    the battery lost each time.
