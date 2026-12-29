@@ -23,6 +23,23 @@ final class LegacyHome {
 
   String get path => directory.path;
 
+  /// `whatsapp-auth`, which version 1 kept beside its other data.
+  String get whatsApp => p.join(directory.parent.path, 'whatsapp-auth');
+
+  /// The link of WhatsApp to [number], with only what says so. The keys are
+  /// read by the phone, not by the migration.
+  void whatsAppLink(String number, {Map<String, String> lidToPn = const {}}) {
+    File(p.join(whatsApp, 'creds.json'))
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(
+        jsonEncode({
+          'me': {'id': '$number:12@s.whatsapp.net', 'name': 'Ana'},
+          'account': 'AAAA',
+          'lidToPn': lidToPn,
+        }),
+      );
+  }
+
   Future<String?> readSecret(String key) async => keychain[key];
 
   void write(String name, String text) => File(p.join(path, name))

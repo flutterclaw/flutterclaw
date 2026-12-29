@@ -47,6 +47,7 @@ final class StepText {
     this.rowId,
     this.model,
     this.footer,
+    this.delivery,
     this.end = ReplyEnd.complete,
     this.isInterim = false,
   });
@@ -60,6 +61,9 @@ final class StepText {
 
   /// See [AgentReply.footer].
   final String? footer;
+
+  /// See [AgentReply.delivery].
+  final Undelivered? delivery;
   final ReplyEnd end;
 
   /// The machine said that the turn goes on after it.
@@ -83,6 +87,7 @@ final class StepText {
     rowId: rowId ?? this.rowId,
     model: model ?? this.model,
     footer: footer ?? this.footer,
+    delivery: delivery,
     end: end ?? this.end,
     isInterim: isInterim ?? this.isInterim,
   );

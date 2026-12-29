@@ -129,6 +129,10 @@ base mixin _ChatActions on _ChatSessionBase implements ChatHandle {
     Map<String, List<String>>? answers,
   ) => _around.asks.answer(ask, answers);
 
+  /// Not offered: see `openclaw.md`.
+  @override
+  void setShared({required bool isShared}) {}
+
   @override
   Future<void> setModel(ModelOption model) => _choose(model: model.id);
 

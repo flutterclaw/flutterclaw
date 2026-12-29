@@ -300,6 +300,74 @@ void main() {
     expect(f.models.providersFor(MediaTask.transcribe), ['fake']);
   });
 
+  group('the region of Bedrock', () {
+    late Fixture f;
+    setUp(
+      () => f = Fixture.create(
+        llm: FakeLlm(
+          providers: [
+            ProviderInfo(
+              id: 'bedrock',
+              name: 'Amazon Bedrock',
+              baseUrl: bedrockEndpoint('us-east-1'),
+              wire: WireFormat.bedrock,
+              auth: const [AuthMethod.apiKey],
+              defaultModel: 'claude',
+            ),
+          ],
+        ),
+      ),
+    );
+
+    test('decides the address when it is all that was set', () async {
+      await f.config.patch({
+        'providers': {
+          'bedrock': {'region': 'eu-central-1'},
+        },
+      });
+      final config = f.models.provider('bedrock')!;
+      expect(config.baseUrl, bedrockEndpoint('eu-central-1'));
+      expect(config.region, 'eu-central-1');
+    });
+
+    test('is that of the address a key is connected at', () async {
+      await f.config.patch({
+        'providers': {
+          'bedrock': {'region': 'eu-central-1'},
+        },
+      });
+      await f.models.connect(
+        'bedrock',
+        apiKey: _key,
+        baseUrl: bedrockEndpoint('ap-southeast-2'),
+      );
+      var config = f.models.provider('bedrock')!;
+      expect(config.baseUrl, bedrockEndpoint('ap-southeast-2'));
+      expect(config.region, 'ap-southeast-2');
+      // Back to where the company starts.
+      await f.models.connect(
+        'bedrock',
+        apiKey: _key,
+        baseUrl: bedrockEndpoint('us-east-1'),
+      );
+      config = f.models.provider('bedrock')!;
+      expect(config.baseUrl, bedrockEndpoint('us-east-1'));
+      expect(config.region, 'us-east-1');
+    });
+
+    test('that is no region leaves the address alone', () async {
+      await f.config.patch({
+        'providers': {
+          'bedrock': {'region': 'evil.example.com/x'},
+        },
+      });
+      expect(
+        f.models.provider('bedrock')!.baseUrl,
+        bedrockEndpoint('us-east-1'),
+      );
+    });
+  });
+
   group('signing in', () {
     late Fixture f;
     setUp(() => f = Fixture.create(llm: _BrowserLlm()));
@@ -526,7 +594,7 @@ void main() {
 }
 
 /// Offers a sign-in in the browser.
-final class _BrowserLlm implements LlmBackend {
+final class _BrowserLlm with WithoutLive implements LlmBackend {
   final FakeLlm _fake = FakeLlm();
 
   @override

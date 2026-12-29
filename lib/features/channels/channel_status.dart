@@ -133,8 +133,10 @@ class ChannelAttention extends ConsumerWidget {
       onPressed: onRetry,
     );
     final change = FcButton(
-      label: words.channelsChange,
-      kind: kindOf(ChannelRemedy.change),
+      label: isLinked(channel) ? words.channelsLinkAgain : words.channelsChange,
+      kind: remedy == ChannelRemedy.link
+          ? FcButtonKind.primary
+          : kindOf(ChannelRemedy.change),
       onPressed: onChange,
     );
     return _Card(
@@ -146,6 +148,7 @@ class ChannelAttention extends ConsumerWidget {
           FcButton(label: words.channelsNoAgent, onPressed: onChooseAgent),
         ],
         ChannelRemedy.change => [change, retry],
+        ChannelRemedy.link => [change],
         ChannelRemedy.retry => [retry, change],
         ChannelRemedy.openPage => [
           if (page != null)
@@ -181,6 +184,7 @@ class ChannelFirstMessage extends ConsumerWidget {
         'discord' => words.channelsFirstDiscord,
         'slack' => words.channelsFirstSlack,
         'signal' => words.channelsFirstSignal,
+        'whatsapp' => words.channelsFirstWhatsapp,
         _ => words.channelsFirstText(channel.name),
       },
       actions: [

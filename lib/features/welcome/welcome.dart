@@ -20,11 +20,13 @@ import '../../app/state/preferences.dart';
 import '../../app/state/transfer_run.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
+import '../server/power_mode.dart';
 import 'parts/account_sheet.dart';
 import 'parts/choose_home.dart';
 import 'parts/first_agent.dart';
 import 'parts/meet_agent.dart';
 import 'parts/moving.dart';
+import 'parts/now_server.dart';
 import 'parts/offer_apps.dart';
 import 'parts/stage.dart';
 import 'parts/step_look.dart';
@@ -46,6 +48,10 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
   /// What the user has answered here. Null before they did.
   bool? _wantsPhone;
 
+  /// Where the user has got to since their agent is there. Null before.
+  WelcomeStep? _after;
+  AgentProfile? _agent;
+
   /// The ids of what was there before the user went to add something.
   Set<String>? _machinesBefore;
   Set<String>? _accountsBefore;
@@ -55,9 +61,6 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
   bool _hasWaited = false;
   Timer? _patience;
   bool _isSlow = false;
-
-  /// Is ready to chat. Only the question about other apps comes before.
-  AgentSummary? _ready;
 
   final List<StreamSubscription<Object?>> _subscriptions = [];
   AppNavigator? _navigator;
@@ -126,7 +129,7 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
   /// Goes on when what the user went to add is there. The page where they add it
   /// lies above this one, and closes when they are done with it.
   void _look() {
-    if (!mounted || _isOver || _ready != null) return;
+    if (!mounted || _isOver) return;
     _useNewAccount();
     if (_machinesBefore case final before?) {
       final added = _others.where((m) => !before.contains(m.id)).lastOrNull;
@@ -136,18 +139,20 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
         if (_isInFront) _goOnWith(added);
       }
     }
-    if (!_isInFront || isBusy() || isBusy('backup')) return;
+    if (!_isInFront || _after != null || isBusy() || isBusy('backup')) return;
     if (_arrived case final machine?) {
       final agents = machine.agents.all.value;
       if (agents.isNotEmpty || _hasWaited) _finishSoon(() => usualOf(agents));
       return;
     }
     // The agent has a name already: from another day, or because the app was
-    // closed at the last moment.
+    // closed before the end. Then the user goes on where they were.
     final wantsPhone = _wantsPhone ?? !_preferences.isWelcomed.value;
     if (wantsPhone && _accounts.isNotEmpty && _hasNamedAgent) {
       if (_phone.state.value case PhoneReady(movedIn: null)) {
-        _finishSoon(() => agentOnPhone(_fleet));
+        _preferences.isWelcomed.value
+            ? _finishSoon(() => agentOnPhone(_fleet))
+            : setState(() => _after = const NowServer());
       }
     }
   }
@@ -206,6 +211,58 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
     } else {
       startChat(context, ref, agent: agent);
     }
+  }
+
+  /// The phone said that it is a server, and asked for what it needs.
+  void _goOnFromServer() {
+    if (_phone.settings[PowerMode.path] != PowerMode.off.setting) {
+      // Whoever has just read about it is not asked once more at once.
+      _preferences.askedToStayOn.value ??=
+          '${ref.read(nowProvider)().millisecondsSinceEpoch}';
+    }
+    final canWrite = _phone.channels.all.value.any((c) => c.isConfigured);
+    if (canWrite || _phone.channels.all.value.isEmpty) return _endOnPhone();
+    setState(() => _after = const WriteWhere());
+  }
+
+  /// The other apps of a phone are what an agent there is good for, and nobody
+  /// finds the switch for it alone.
+  void _endOnPhone() {
+    final canOffer =
+        ref.read(factsProvider).canControlScreen &&
+        ref.read(phoneProvider).permission(PhoneAbility.screen) !=
+            PermissionState.granted;
+    if (!canOffer) return _finishOnPhone();
+    final name = (_agent ?? _usualAgent)?.name;
+    setState(() => _after = OfferApps(nameOrUsual(name ?? '', context.words)));
+  }
+
+  AgentProfile? get _usualAgent {
+    final agents = _phone.agents.all.value;
+    return agents.where((agent) => agent.isDefault).firstOrNull ??
+        agents.firstOrNull;
+  }
+
+  /// The chat opens below, so that it is there when the user comes back.
+  void _showApps() {
+    final navigator = AppNavigator.of(context);
+    _finishOnPhone();
+    navigator.cover(const SettingsCover([OtherAppsSpot()]));
+  }
+
+  /// What came from version 1 is more than one agent, so the list is shown.
+  void _finishOnPhone() => _finish(switch (_phone.state.value) {
+    PhoneReady(movedIn: _?) when !_preferences.isWelcomed.value => null,
+    _ => agentOnPhone(_fleet, _agent),
+  });
+
+  void _connect(ChannelView messenger) {
+    final navigator = AppNavigator.of(context);
+    _finish(null);
+    navigator.go(Destination.server, [
+      const ChannelsSpot(),
+      ChannelSpot(messenger.id),
+    ]);
   }
 
   void _choosePhone() {
@@ -272,25 +329,10 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
     });
     // Unless they went back in the meantime.
     if (!isSaved || !mounted || _wantsPhone == false) return;
-    final ready = agentOnPhone(_fleet, agent);
-    if (ready == null || !_canOfferApps) return _finish(ready);
-    // Whoever closes the app here has an agent that works.
-    _preferences.isWelcomed.value = true;
-    setState(() => _ready = ready);
-  }
-
-  /// The other apps of a phone are what an agent there is good for, and nobody
-  /// finds the switch for it alone.
-  bool get _canOfferApps =>
-      ref.read(factsProvider).canControlScreen &&
-      ref.read(phoneProvider).permission(PhoneAbility.screen) !=
-          PermissionState.granted;
-
-  /// The chat opens below, so that it is there when the user comes back.
-  void _showApps(AgentSummary agent) {
-    final navigator = AppNavigator.of(context);
-    _finish(agent);
-    navigator.cover(const SettingsCover([OtherAppsSpot()]));
+    setState(() {
+      _agent = agent;
+      _after = const NowServer();
+    });
   }
 
   Future<void> _startWithoutOld() async {
@@ -300,13 +342,17 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
 
   /// On the first page Back leaves the app, as on the first page of any app.
   void _back(WelcomeStep step) {
-    if (step is OfferApps) {
-      _finish(_ready);
-    } else if (step is MeetAgent) {
-      FocusManager.instance.primaryFocus?.unfocus();
-      setState(() => _wantsPhone = false);
-    } else {
-      unawaited(SystemNavigator.pop());
+    switch (step) {
+      case MeetAgent():
+        FocusManager.instance.primaryFocus?.unfocus();
+        setState(() => _wantsPhone = false);
+      case WriteWhere():
+        setState(() => _after = const NowServer());
+      case NowServer() when _preferences.isWelcomed.value:
+      case OfferApps():
+        _finishOnPhone();
+      default:
+        unawaited(SystemNavigator.pop());
     }
   }
 
@@ -315,47 +361,45 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
     final words = context.words;
     final phone = ref.watch(thisPhoneProvider);
     final isWelcomed = ref.watch(preferencesProvider).isWelcomed.watch(context);
-    final ready = _ready;
-    // The lists of the app may still have the old name.
-    final next = ready != null
-        ? OfferApps(nameOrUsual(_name.text, context.words))
-        : stepOf(
-            phone: phone.state.watch(context),
-            hasAccount: phone.accounts.all
-                .watch(context)
-                .any((account) => account.isConfigured),
-            isWelcomed: isWelcomed,
-            wantsPhone: _wantsPhone,
-          );
+    final next = stepOf(
+      phone: phone.state.watch(context),
+      hasAccount: phone.accounts.all
+          .watch(context)
+          .any((account) => account.isConfigured),
+      isWelcomed: isWelcomed,
+      wantsPhone: _wantsPhone,
+      after: _after,
+    );
     final step = _step = _isOver ? _step ?? next : next;
-    final canLeave =
-        isWelcomed && _arrived == null && ready == null && !_isOver;
+    final canLeave = isWelcomed && _arrived == null && !_isOver;
     final isMeeting = step is MeetAgent;
-    final hasAgent = isMeeting || step is OfferApps;
+    // The agent is there, in the color it got.
+    final isTheirs = isMeeting || (_agent != null && _after != null);
+    final hasBack = isMeeting || step is WriteWhere;
     return PopScope(
-      canPop: canLeave && !isMeeting,
+      canPop: canLeave && !isMeeting && _after == null,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back(step);
       },
       child: AgentTint(
-        hue: hasAgent ? _hue : AgentHue.wing,
+        hue: isTheirs ? _hue : AgentHue.wing,
         child: Stage(
           share: step.orbShare,
-          light: step.lightWith(_hue),
+          light: step.lightWith(isTheirs ? _hue : AgentHue.wing),
           orb: (size) => WingedOrb(
             size: size,
-            hue: hasAgent ? _hue : AgentHue.coral,
-            emoji: hasAgent ? firstEmoji : null,
-            hasWings: !hasAgent && step is! CannotStart,
+            hue: isTheirs ? _hue : AgentHue.coral,
+            emoji: isTheirs ? firstEmoji : null,
+            hasWings: !isTheirs && step is! CannotStart,
             state: step.orbState(isConnecting: _arrived != null),
           ),
-          onBack: isMeeting
+          onBack: hasBack
               ? () => _back(step)
-              : canLeave
+              : canLeave && _after == null
               ? context.leave
               : null,
-          backIcon: isMeeting ? FcIcon.back : FcIcon.close,
-          backLabel: isMeeting ? words.appBack : words.appClose,
+          backIcon: hasBack ? FcIcon.back : FcIcon.close,
+          backLabel: hasBack ? words.appBack : words.appClose,
           actions: _actions(context, step),
           child: KeyedSubtree(
             key: ValueKey(step.runtimeType),
@@ -370,7 +414,7 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
     Waking() => WakingView(isSlow: _isSlow),
     ChooseHome() => ChooseHomeView(
       onPhone: _choosePhone,
-      onComputer: _addMachine,
+      onOther: _addMachine,
       onLookAround: () => _finish(null),
       onBringBack: () => unawaited(_bringBack()),
       restore: _transfers.restore.value,
@@ -390,6 +434,8 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
       onProvider: () => unawaited(_chooseAccount()),
     ),
     OfferApps(:final agent) => OfferAppsView(agent),
+    NowServer() => const NowServerView(),
+    WriteWhere() => WriteWhereView(onMessenger: _connect),
     MovingIn(:final done) => MovingInView(done),
     MovedIn(:final report) => MovedInView(
       report,
@@ -409,22 +455,21 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
     final words = context.words;
     return switch (step) {
       Waking() || ChooseHome() || MovingIn() => null,
-      MeetAgent() => FcButton(
-        label: words.welcomeStart,
-        size: FcButtonSize.large,
-        expand: true,
-        busy: isBusy(),
-        onPressed: _start,
+      MeetAgent() => _button(words.welcomeNext, _start),
+      MovedIn() => _button(
+        words.welcomeNext,
+        () => setState(() => _after = const NowServer()),
       ),
       OfferApps() => OfferAppsActions(
-        onHow: () => _showApps(_ready!),
-        onLater: () => _finish(_ready),
+        onHow: _showApps,
+        onLater: _finishOnPhone,
       ),
-      MovedIn() => FcButton(
-        label: words.welcomeMovedGo,
-        size: FcButtonSize.large,
-        expand: true,
-        onPressed: () => _finish(null),
+      NowServer() => _button(words.welcomeNext, _goOnFromServer),
+      // Each of the messengers above is as good.
+      WriteWhere() => _button(
+        words.welcomeWriteHere,
+        _endOnPhone,
+        kind: FcButtonKind.secondary,
       ),
       CannotStart(:final reason) => CannotStartActions(
         isBusy: isBusy(),
@@ -432,9 +477,21 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
         onWithoutOld: reason.canStartWithoutOld
             ? () => unawaited(_startWithoutOld())
             : null,
-        onOther: _addMachine,
         onHelp: () => context.cover(const SettingsCover([HelpSpot()])),
       ),
     };
   }
+
+  Widget _button(
+    String label,
+    VoidCallback onPressed, {
+    FcButtonKind kind = FcButtonKind.primary,
+  }) => FcButton(
+    label: label,
+    kind: kind,
+    size: FcButtonSize.large,
+    expand: true,
+    busy: isBusy(),
+    onPressed: onPressed,
+  );
 }

@@ -106,6 +106,12 @@ final class FakeChat extends _FakeChatSheet
     return id;
   }
 
+  @override
+  void setShared({required bool isShared}) {
+    calls.add('setShared $isShared');
+    update(isShared: isShared);
+  }
+
   void _setSend(String itemId, SendState state) {
     for (final item in items) {
       if (item is UserMessage && item.id == itemId) {

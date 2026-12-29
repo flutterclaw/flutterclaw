@@ -67,7 +67,7 @@ final class AnthropicEncoder {
           call.model.supportsTemperature &&
           controls.thinking == null &&
           (claude?.takesTemperature ?? true))
-        'temperature': ?_request.temperature,
+        'temperature': ?claudeTemperature(_request.temperature, claude),
       'stream': true,
     };
   }

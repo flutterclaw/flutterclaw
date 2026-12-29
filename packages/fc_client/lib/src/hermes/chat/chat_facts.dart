@@ -1,6 +1,8 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_hermes/fc_hermes.dart';
 
+import '../../api/chat_handle.dart';
+
 /// What a machine lists as `pending`.
 extension PendingPrompts on List<HermesAdmission> {
   /// What it works on, if that came from a message.
@@ -29,6 +31,16 @@ final class ChatFacts {
   String? get provider => _info.provider;
   String? get effort => _info.reasoningEffort;
   String? get source => _info.source;
+
+  /// The chat somewhere else that this one is about.
+  MessengerChat? get messenger => switch (_info.messenger) {
+    {'channel': final String channel} && final chat => MessengerChat(
+      channel: channel,
+      name: chat.text('name'),
+      isGroup: chat.str('chat_type') != 'direct',
+    ),
+    _ => null,
+  };
   int? get contextUsed => _usage?.contextUsed;
   int? get contextLimit => _info.contextLength ?? _usage?.contextLength;
 
@@ -38,6 +50,7 @@ final class ChatFacts {
     'provider',
     'reasoning_effort',
     'source',
+    'deliver_to',
     'context_length',
   };
 

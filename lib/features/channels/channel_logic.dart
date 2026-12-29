@@ -8,7 +8,25 @@ import '../../local/this_phone.dart';
 
 /// The messengers with a guide of their own. Others get a form made from their
 /// fields.
-const guidedChannels = {'telegram', 'discord', 'slack', 'signal'};
+const guidedChannels = {'whatsapp', 'telegram', 'discord', 'slack', 'signal'};
+
+/// Whether this phone is linked to [channel] by confirming it there, instead of
+/// connected with a token.
+bool isLinked(ChannelView channel) => channel.id == 'whatsapp';
+
+/// What the settings call the account of the messenger itself, when it writes to
+/// itself.
+const ownAccount = 'self';
+
+/// Whether the settings say that the linked number is the user's own.
+bool isOwnNumber(Map<String, Object?> settings) => settings['mode'] != 'number';
+
+/// Whether [id] is the account that is linked, in one of its forms.
+bool isLinkedAccount(Map<String, Object?> settings, String id) {
+  final account = '${settings['account'] ?? ''}';
+  return account.isNotEmpty &&
+      (id == ownAccount || id == account || id == '$account@s.whatsapp.net');
+}
 
 /// Whether a stored value turns a [ChannelField.isSwitch] on. A file may say it as
 /// a word.
@@ -49,7 +67,7 @@ String cleanValue(String channel, String key, String text) {
       _telegramToken.firstMatch(value)?.group(0) ?? value,
     ('slack', 'bot_token' || 'app_token') =>
       _slackToken.firstMatch(value)?.group(0) ?? value,
-    ('signal', 'number') => bareNumber(value),
+    ('signal' || 'whatsapp', 'number') => bareNumber(value),
     ('signal', 'url') => switch (readAddress(value)) {
       GoodAddress(:final url) => '$url',
       _ => value,
@@ -79,7 +97,7 @@ FieldProblem? fieldProblem(String channel, String key, String text) {
       NoAddress() || AddressWithPassword() => FieldProblem.address,
       GoodAddress() => null,
     },
-    ('signal', 'number') =>
+    ('signal' || 'whatsapp', 'number') =>
       RegExp(r'^\+?\d*$').hasMatch(value) &&
               (value.startsWith('+') || value.isEmpty)
           ? null
@@ -155,7 +173,14 @@ final class Access {
                 for (final MapEntry(:key, :value) in rules.entries)
                   '$key': value,
               },
+      },
+      _linked = {
+        for (final id in _ids(settings['owners']))
+          if (isLinkedAccount(settings, id)) id,
       };
+
+  /// Owners that are the linked account itself.
+  final Set<String> _linked;
 
   /// `ask`, `allowlist` or `off`.
   final String policy;
@@ -180,7 +205,7 @@ final class Access {
 
   /// Nobody has said yet which account is the user's own.
   bool get isWaitingForUser =>
-      policy == 'ask' && owners.isEmpty && people.isEmpty;
+      policy == 'ask' && people.isEmpty && owners.every(_linked.contains);
 
   /// The settings with [id] as an owner.
   Map<String, Object?> withOwner(String id) => {

@@ -11,8 +11,8 @@ import 'turn_view.dart';
 
 final Logger _log = Logger('fc.channels.presenter');
 
-/// Shows the progress of turns in the chats they came from, and hands the last
-/// preview over to the answer.
+/// Shows the progress of turns in the chats they came from, keeps what an agent
+/// says along the way, and hands the last preview over to the answer.
 final class Presenter {
   Presenter(
     this._runtime, {
@@ -38,14 +38,23 @@ final class Presenter {
   _expected = [];
   static const int _maxExpected = 50;
 
+  /// What was said before a round of tools and is not sent yet, by session.
+  final Map<String, ({TurnView view, ShownText shown})> _held = {};
+
+  /// What an agent writes that has nothing to say.
+  static const String _silence = '[SILENT]';
+
   void on(RuntimeEvent event) {
     switch (event) {
       case TurnStarted(:final admissionId, isHidden: false):
         _start(event.sessionId, admissionId)?.start();
       case TextStreamed():
+        // Words after the housekeeping: what was said before it was not the
+        // reply.
+        _release(event.sessionId);
         _views[event.sessionId]?.addText(event);
       case SegmentSealed():
-        _views[event.sessionId]?.seal(event);
+        _seal(event);
       case PromptOpened():
         _views[event.sessionId]?.pause();
       case PromptSettled():
@@ -55,6 +64,52 @@ final class Presenter {
       default:
         break;
     }
+  }
+
+  /// What an agent says between two rounds of tools stays in the chat, so
+  /// that a long task can be followed. Before housekeeping it may still turn
+  /// out to be the reply, and then waits for what comes next.
+  void _seal(SegmentSealed event) {
+    final view = _views[event.sessionId];
+    if (view == null) return;
+    _release(event.sessionId);
+    final shown = view.keep(event);
+    if (shown == null) return;
+    final text = event.text.trim();
+    if (text.isEmpty || text == _silence) {
+      view.drop(shown);
+      return;
+    }
+    _held[event.sessionId] = (view: view, shown: shown);
+    if (!event.isBeforeChores) _release(event.sessionId);
+  }
+
+  /// Sends what is held for [sessionId] as a message of its own.
+  void _release(String sessionId) {
+    final held = _held.remove(sessionId);
+    if (held == null) return;
+    final (:view, :shown) = held;
+    final target = view.origin.target;
+    if (view.hasMessagePreviews) _expect(target, shown.text, shown);
+    unawaited(
+      _runtime.deliveries
+          .enqueue(
+            OutgoingMessage(target: target, text: shown.text, isSilent: true),
+            sessionId: sessionId,
+          )
+          .then<void>((_) {})
+          .onError<Exception>(
+            (error, _) => _log.warning(
+              'Progress on ${target.channel} could not be stored: '
+              '${error.runtimeType}',
+            ),
+          ),
+    );
+  }
+
+  void _expect(DeliveryTarget target, String answer, ShownText shown) {
+    if (_expected.length >= _maxExpected) _expected.removeAt(0);
+    _expected.add((target: target, answer: answer, shown: shown));
   }
 
   /// Joins turns that began before the channels were ready.
@@ -91,14 +146,15 @@ final class Presenter {
         event.status == TurnStatus.complete &&
         !event.isSilent &&
         event.text.trim().isNotEmpty;
-    final shown = view.end(hasAnswer: hasAnswer);
+    var shown = view.end(hasAnswer: hasAnswer);
+    if (event.repeatsSegment) {
+      // The held text is the reply, which is on its way by itself.
+      shown = _held.remove(event.sessionId)?.shown ?? shown;
+    } else {
+      _release(event.sessionId);
+    }
     if (shown == null) return;
-    if (_expected.length >= _maxExpected) _expected.removeAt(0);
-    _expected.add((
-      target: view.origin.target,
-      answer: event.text,
-      shown: shown,
-    ));
+    _expect(view.origin.target, event.text, shown);
   }
 
   /// The preview that [message] completes. Ask when nothing else is on its way
@@ -160,5 +216,6 @@ final class Presenter {
       view.abandon();
     }
     _views.clear();
+    _held.clear();
   }
 }

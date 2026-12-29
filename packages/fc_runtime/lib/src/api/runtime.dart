@@ -15,6 +15,8 @@ import 'principal.dart';
 import 'prompt.dart';
 import 'services.dart';
 import 'session.dart';
+import 'terminal.dart';
+import 'voice_call.dart';
 
 export 'services.dart';
 
@@ -81,6 +83,7 @@ abstract interface class ClawRuntime {
   SessionService get sessions;
   PromptService get prompts;
   InteractionService get interactions;
+  VoiceCallService get calls;
   ModelService get models;
   CommandService get commands;
   CronService get cron;
@@ -91,6 +94,9 @@ abstract interface class ClawRuntime {
   ConfigService get config;
   MediaService get media;
   FileService get files;
+
+  /// The single commands that agents wait for.
+  ForegroundCommands get foreground;
   UsageService get usage;
   DeliveryService get deliveries;
 

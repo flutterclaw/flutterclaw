@@ -27,11 +27,25 @@ void main() {
     expect(uri.path, startsWith('/agents/'));
   });
 
+  test('the addresses of the inbox from before still lead there', () {
+    expect(Place.fromUri(Uri.parse('/inbox')), Place.inbox);
+    expect(
+      Place.fromUri(Uri.parse('/inbox/routine,studio,r1?agents=accounts')),
+      const Place(
+        trails: {
+          Destination.chats: [InboxSpot(), RoutineSpot('studio', 'r1')],
+          Destination.agents: [AccountsSpot()],
+        },
+      ),
+    );
+  });
+
   test('every page can be written and read again', () {
     const spots = <Spot>[
       ChatSpot(_chat),
       ChatDetailsSpot(_chat),
       ArchivedChatsSpot(),
+      InboxSpot(),
       RoutineSpot('phone', 'r1'),
       _agent,
       PersonalitySpot('phone', 'main'),
@@ -48,6 +62,7 @@ void main() {
       MachinesSpot(),
       MachineSpot('studio'),
       ThisPhoneSpot(),
+      ServerTestSpot(),
       ConnectionsSpot(),
       ConnectionSpot('c1'),
       HelperSpot('n1'),
@@ -82,6 +97,7 @@ void main() {
       SettingsCover(),
       SearchCover(),
       WelcomeCover(),
+      ServerModeCover(),
       AddAccountCover(),
       AddAccountCover('openai'),
       AddMachineCover(),

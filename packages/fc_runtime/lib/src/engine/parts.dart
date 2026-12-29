@@ -18,6 +18,8 @@ final class EngineTimings {
     this.summarySilence = const Duration(seconds: 120),
     this.summaryTotal = const Duration(minutes: 10),
     this.titleTotal = const Duration(seconds: 30),
+    this.callSilence = const Duration(seconds: 45),
+    this.callPatience = const Duration(minutes: 10),
   });
 
   /// Pauses before a call is repeated because the model answered nothing.
@@ -30,6 +32,13 @@ final class EngineTimings {
   final Duration summarySilence;
   final Duration summaryTotal;
   final Duration titleTotal;
+
+  /// How long the model of a voice call may leave a question unanswered before
+  /// the answer is written instead.
+  final Duration callSilence;
+
+  /// How long nobody may say anything before a call ends by itself.
+  final Duration callPatience;
 }
 
 /// Who goes first among the prompts of a session, and among sessions.

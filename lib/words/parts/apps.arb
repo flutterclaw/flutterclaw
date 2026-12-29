@@ -101,7 +101,7 @@
   "appsAway": "When you are not there",
   "appsWake": "Wake the screen",
   "appsWakeMore": "For routines and messages from you while the phone lies around. Agents use other apps then as if you had unlocked it.",
-  "appsWakeOffMore": "Only while agents can be reached all the time. You choose that in the settings, under Advanced.",
+  "appsWakeOffMore": "Only a phone that answers all the time can do this. You turn that on in “Server”.",
   "appsWakeLock": "A phone with a PIN, a pattern or a fingerprint stays locked, and agents can’t use other apps until you unlock it. A lock that opens with a swipe is no obstacle.",
   "appsStoreTitle": "Not in this edition",
   "appsStoreText": "Google Play doesn’t allow apps like this one to tap and read in other apps. The edition from GitHub can do it.",

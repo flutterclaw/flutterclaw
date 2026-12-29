@@ -355,6 +355,7 @@ void main() {
     var phone = test.now;
     final channels = phone.channels;
     expect(channels.all.value.map((channel) => channel.id), [
+      'whatsapp',
       'telegram',
       'signal',
       'discord',

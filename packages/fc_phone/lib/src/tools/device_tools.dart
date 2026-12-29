@@ -8,6 +8,7 @@ import 'everyday/compose_tool.dart';
 import 'everyday/files_tool.dart';
 import 'everyday/media_tool.dart';
 import 'everyday/notifications_tool.dart';
+import 'everyday/notify_tool.dart';
 import 'everyday/open_tool.dart';
 import 'everyday/share_tool.dart';
 import 'everyday/shortcut_tool.dart';
@@ -44,6 +45,7 @@ List<PhoneTool> deviceTools({
   const ComposeTool(),
   const AlarmTool(),
   const NotificationsTool(),
+  const NotifyTool(),
   MediaTool(addresses: addresses, find: findSound),
   const SignalTool(),
   const RunShortcutTool(),

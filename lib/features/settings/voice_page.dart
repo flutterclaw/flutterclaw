@@ -10,6 +10,7 @@ import '../../app/state/live_watch.dart';
 import '../../words/words.dart';
 import 'choice_sheet.dart';
 import 'language_names.dart';
+import 'live_calls_section.dart';
 import 'voice_preferences.dart';
 
 /// How the app listens and speaks.
@@ -227,6 +228,7 @@ class _VoicePageState extends ConsumerState<VoicePage> {
             ],
           ),
         ),
+        const SliverToBoxAdapter(child: LiveCallsSection()),
         const SliverSafeArea(top: false, sliver: SliverToBoxAdapter()),
       ],
     );

@@ -1,3 +1,4 @@
+import 'package:fc_llm/fc_llm.dart' show MediaPart;
 import 'package:fc_runtime/fc_runtime.dart';
 
 import '../adapter/channel_event.dart';
@@ -17,6 +18,7 @@ final class PromptDesk {
     required this._origins,
     required this._watch,
     required this.overheard,
+    required this._onAccepted,
   });
 
   final ClawRuntime _runtime;
@@ -26,6 +28,9 @@ final class PromptDesk {
   final ChatOrigins _origins;
   final TurnWatch _watch;
   final Overheard overheard;
+
+  /// Hears of each message whose prompt is on disk.
+  final void Function(DeliveryTarget target, String messageId) _onAccepted;
 
   /// Where an answer to [message] goes. In a group it quotes the message, so
   /// that everybody sees who is being answered.
@@ -96,7 +101,12 @@ final class PromptDesk {
         _memory.add(message.id, prompt: ref);
       }
       _origins.note(
-        ChatOrigin(target: target, kind: last.chat.kind, sender: last.sender),
+        ChatOrigin(
+          target: target,
+          kind: last.chat.kind,
+          sender: last.sender,
+          isSpoken: attachments.any((file) => file.isVoiceNote),
+        ),
         submissionId: ref.submissionId,
       );
       await _runtime.prompts.submit(
@@ -135,6 +145,7 @@ final class PromptDesk {
       );
     });
     overheard.forget(last.chat, heard);
+    if (last.messageId case final id?) _onAccepted(target, id);
   }
 
   /// Whether the prompt that [event] belongs to exists, or the event was
@@ -162,10 +173,11 @@ final class PromptDesk {
     MessageReceived message,
     String text, {
     String? sessionId,
+    List<MediaPart> files = const [],
   }) async {
-    if (text.trim().isEmpty) return;
+    if (text.trim().isEmpty && files.isEmpty) return;
     await _runtime.deliveries.enqueue(
-      OutgoingMessage(target: targetFor(message), text: text),
+      OutgoingMessage(target: targetFor(message), text: text, media: files),
       sessionId: sessionId,
     );
   }

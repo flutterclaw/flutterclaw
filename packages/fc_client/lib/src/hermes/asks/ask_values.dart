@@ -171,8 +171,8 @@ ApprovalChoice _choiceOf(hermes.ApprovalChoice choice) => switch (choice) {
 const Set<String> _phoneTools = {
   'activity', 'alarm', 'calendar', 'camera', 'clipboard', 'compose', //
   'contacts', 'files_from_user', 'health', 'location', 'media',
-  'notifications', 'open', 'pdf', 'reminders', 'run_shortcut', 'screen',
-  'share', 'signal',
+  'notifications', 'notify', 'open', 'pdf', 'reminders', 'run_shortcut',
+  'screen', 'share', 'signal',
 };
 
 /// Those whose request is a command or code.

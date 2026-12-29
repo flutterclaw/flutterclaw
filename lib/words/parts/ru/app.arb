@@ -14,7 +14,6 @@
   "appListLast": "{first} и {last}",
   "appWorking": "{agent} работает",
   "appNothingOpenChats": "Выберите чат или начните новый.",
-  "appNothingOpenInbox": "Выберите запись, чтобы увидеть чат, к которому она относится.",
   "appNothingOpenRoutines": "Выберите сценарий.",
   "appNothingOpenAgents": "Выберите агента.",
   "appNothingOpenSearch": "Выберите результат.",

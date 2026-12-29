@@ -22,10 +22,18 @@ final Logger _log = Logger('fc.migration');
 /// Everything the migration needs of version 1.
 @immutable
 final class LegacySource {
-  const LegacySource({required this.directory, required this.readSecret});
+  const LegacySource({
+    required this.directory,
+    required this.readSecret,
+    this.whatsAppDirectory,
+  });
 
   /// `<documents>/flutterclaw`. Nothing in it is ever changed.
   final String directory;
+
+  /// `<documents>/whatsapp-auth`, the link of WhatsApp. It need not exist, and
+  /// nothing in it is changed either.
+  final String? whatsAppDirectory;
 
   /// Reads the keychain of version 1 by its literal key, such as
   /// `secret_gateway_token`.
@@ -104,6 +112,13 @@ Future<MigrationReport?> _migrate(
       journal: journal,
       pace: pace,
       now: now,
+      whatsAppLink: switch (from.whatsAppDirectory) {
+        final directory? => LegacyFiles.open(
+          directory,
+          onUnreadable: (path) => journal.unreadable('whatsapp-auth/$path'),
+        ),
+        null => null,
+      },
     );
     final report = await builder.build(secrets);
     // An empty directory holds nothing, and not every system renames over it.

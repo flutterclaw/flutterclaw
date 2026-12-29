@@ -4,6 +4,7 @@ import 'package:fc_core/fc_core.dart';
 
 import '../api/catalog.dart';
 import '../api/channel.dart';
+import '../api/channel_linking.dart';
 
 /// One connected channel that keeps what was sent.
 final class FakeChannels implements ChannelHub {
@@ -75,6 +76,15 @@ final class FakeChannels implements ChannelHub {
   @override
   Future<void> setEnabled(String channel, {required bool enabled}) async =>
       isOnline = enabled;
+
+  @override
+  Stream<ChannelLinkStep> link(
+    String channel,
+    LinkRequest request, {
+    JsonMap settings = const {},
+  }) => Stream.value(
+    const ChannelLinked(accountId: '34600000000', accountName: '+34600000000'),
+  );
 
   @override
   final List<SenderRequest> requests = [];

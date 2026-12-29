@@ -1,9 +1,11 @@
 import 'dart:io' show FileSystemException;
 
+import 'package:fc_client/fc_client.dart' show ChatRef, phoneMachineId;
 import 'package:fc_native/fc_native.dart';
 import 'package:fc_phone/fc_phone.dart';
 import 'package:flutter/services.dart' show PlatformException;
 
+import '../../host/notices/notice_load.dart';
 import '../camera/temp_files.dart';
 import '../outside/file_picking.dart';
 import '../outside/file_types.dart';
@@ -131,6 +133,8 @@ final class PhoneDoors implements Doors {
     required String title,
     required String body,
     bool isSilent = false,
+    NoticeSubject? about,
+    bool isFromRoutine = false,
   }) => guard('show a notification', () async {
     if (await _native.notices.permission() != NoticePermission.granted) {
       throw const PhoneUnavailable(
@@ -145,8 +149,9 @@ final class PhoneDoors implements Doors {
     await _native.notices.show(
       NoticeSpec(
         id: 'agent:${_notices++ % _mostNotices}',
-        // What an agent has to say, and no progress of its work.
-        topic: NoticeTopic.replies,
+        // What an agent has to say, and no progress of its work. The user can
+        // switch off each topic by itself.
+        topic: isFromRoutine ? NoticeTopic.routines : NoticeTopic.replies,
         threadId: 'agent:$askedBy',
         agent: agent,
         // With an agent, the system puts its name above everything.
@@ -158,12 +163,23 @@ final class PhoneDoors implements Doors {
         body: shown ? body : hidden,
         hiddenText: hidden,
         buttons: const [],
-        payload: '',
+        payload: _loadFor(about),
         isSilent: isSilent,
         atMillis: DateTime.now().millisecondsSinceEpoch,
       ),
     );
   });
+
+  /// What a tap on a notice about [subject] opens.
+  static String _loadFor(NoticeSubject? subject) {
+    if (subject == null) return '';
+    final chat = ChatRef(
+      machineId: phoneMachineId,
+      agentId: subject.agentId,
+      chatId: subject.sessionId,
+    );
+    return NoticeLoad(place: NoticeLoad.placeOfChat(chat), chat: chat).encode();
+  }
 
   @override
   Future<void> vibrate() => guard('vibrate', _native.device.vibrate);

@@ -95,17 +95,17 @@ void main() {
     expect(find.textContaining('Open the clock app'), findsWidgets);
   });
 
-  testWidgets('wakes the screen only of a phone that is always there', (
+  testWidgets('wakes the screen of a phone that is always there, if asked to', (
     tester,
   ) async {
     final app = TestApp()..fillWithSamples();
     await app.pump(tester, at: _page, look: _tall);
     expect(ScreenWaking.isOn(app.thisPhone, app.preferences), isFalse);
-    expect(find.textContaining('Only while agents can be'), findsOneWidget);
-    await app.thisPhone.settings.set('energy.mode', 'always');
-    await tester.pumpAndSettle();
-    expect(ScreenWaking.isOn(app.thisPhone, app.preferences), isTrue);
     await _tap(tester, 'Wake the screen');
+    expect(ScreenWaking.isOn(app.thisPhone, app.preferences), isTrue);
+    await app.thisPhone.settings.set('energy.mode', 'charging');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Only a phone that answers'), findsOneWidget);
     expect(ScreenWaking.isOn(app.thisPhone, app.preferences), isFalse);
   });
 

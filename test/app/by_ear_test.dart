@@ -260,7 +260,7 @@ final Map<String, (Place, Future<void> Function(TestApp, _Listener))> _tasks = {
     },
   ),
   'lets somebody sign in': (
-    const Place(destination: Destination.inbox),
+    Place.inbox,
     (app, listener) async {
       await listener.hearInOrder([
         'Firefox on macOS wants to sign in',
@@ -337,12 +337,15 @@ void main() {
         look: look,
       );
       final listener = _Listener(tester);
-      await listener.press('On this phone');
+      await listener.press('Set up this phone');
       await listener.press('Anthropic');
       await listener.write('API key', 'sk-ant-1234567890');
       await listener.press('Connect', exactly: true);
       await listener.press('Continue');
-      await listener.press('Start chatting');
+      await listener.press('Continue');
+      expect(listener.heard, contains('Your phone is now a server'));
+      await listener.press('Continue');
+      await listener.press('Write in the app');
       expect(listener.heard, contains(startsWith('Ask Molty anything')));
     });
   }

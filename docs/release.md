@@ -90,7 +90,8 @@ All plugins are Swift packages, and CocoaPods is not used. A plugin without a `P
 `flutter_inappwebview` is a beta: its last stable version has none. Take the first stable one that does. If you
 archive in Xcode instead of with the script, start Xcode from a terminal with
 `BYPASS_PERMISSION_LOCATION_ALWAYS=1 open -a Xcode ios/Runner.xcworkspace` and check the result with
-`scripts/ci/check-ios-app.sh`. Otherwise Apple refuses the app, because it could ask for the location "always".
+`scripts/ci/check-ios-app.sh`. The variable leaves out what a plugin would ask for. The app itself asks for the location
+"always" only when a routine waits for a place, and the check makes sure that it says why.
 
 Xcode makes the profiles by itself when you are signed in. Three identifiers belong together, and all use the group
 `group.ai.flutterclaw`:
@@ -200,8 +201,8 @@ Everything here is under **Policy and programs → App content**, except the lis
 
 | What the app has | What Play asks for |
 |---|---|
-| Foreground service of the type `connectedDevice` | A declaration with a video: the user chooses **All the time** under **Settings → Advanced → When agents can be reached**, or connects a messenger, and the app keeps the connections to the computers and messengers of the user. Without it, messages to the agent stay unanswered ([help](https://support.google.com/googleplay/android-developer/answer/13392821)) |
-| Foreground service of the type `microphone` | The same, with a video of a voice conversation that goes on while the screen is off |
+| Foreground service of the type `connectedDevice` | A declaration with a video: the user sets up an agent with an account, or chooses **All the time** under **Settings → Advanced → When agents can be reached**, and the app keeps the connections to the computers and messengers of the user. Without it, messages to the agent stay unanswered ([help](https://support.google.com/googleplay/android-developer/answer/13392821)) |
+| Foreground service of the type `microphone` | The same, with a video of a live call (an account of Google Gemini) that goes on while the screen is off |
 | Health Connect: steps, distance, exercise, heart rate, sleep, energy, oxygen, weight | The declaration for health apps, with a reason for each type, and the same reasons in the privacy policy |
 | Location while the app is used | The data safety form. No declaration: that is only for location in the background |
 | Microphone, camera, calendar, contacts, activity | The data safety form. What the agent reads goes to the provider of the model that the user chose, so it is **collected** and **shared** |
@@ -211,7 +212,7 @@ Everything here is under **Policy and programs → App content**, except the lis
 
 The app asks for none of the permissions with a declaration of their own beyond these: no exact alarms, no location in
 the background, no photo access (the picker of the system needs none), no list of installed apps, no accessibility
-service, no access to notifications. `check-apk.sh` fails if one slips into `play`.
+service, no access to notifications, no direct question about battery optimization. `check-apk.sh` fails if one slips into `play`.
 
 ### App Store
 
@@ -220,8 +221,9 @@ service, no access to notifications. `check-apk.sh` fails if one slips into `pla
 - Every permission in `ios/Runner/Info.plist` has a text that says why. Keep them true.
 - On the iPhone the app reads Health data and writes entries the user asks for. Say so in the privacy answers, and never use
   that data for advertising. On Android it only reads: the manifest asks Health Connect for no permission to write.
-- Background modes: `audio` for voice conversations, `fetch` and `processing` for routines. Explain them in the
+- Background modes: `audio` for voice conversations, of which a live call goes on while the iPhone is locked, `fetch` and `processing` for routines. Explain them in the
   review notes.
+- Location "always" is for routines that wait for a place. The notes for the reviewers say how to see it.
 - The app asks for the local network, to reach your computers and to be reached by them. Explain how a reviewer
   can try it, with an account of a model provider in the review notes.
 - `NSAllowsArbitraryLoadsInWebContent` is on, because the browser of the agents opens any page the user asks for, also

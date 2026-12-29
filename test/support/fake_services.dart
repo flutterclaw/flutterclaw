@@ -7,6 +7,7 @@ import 'package:flutterclaw/app/services/nearby_machines.dart';
 import 'package:flutterclaw/app/services/notices.dart';
 import 'package:flutterclaw/app/services/outside.dart';
 import 'package:flutterclaw/app/services/recordings.dart';
+import 'package:flutterclaw/app/services/server_watch.dart';
 import 'package:flutterclaw/app/services/speech.dart';
 
 final class FakeNotices implements Notices {
@@ -234,6 +235,51 @@ final class FakeRecordings implements Recordings {
   }
 }
 
+final class FakeServerWatch implements ServerWatch {
+  @override
+  final LiveValue<bool> isServed = LiveValue(true);
+
+  @override
+  void start() => isServed.value = true;
+
+  @override
+  final LiveValue<PhoneCondition> condition = LiveValue((
+    isOnline: true,
+    isCharging: true,
+    battery: 80,
+    isHot: false,
+  ));
+
+  /// Changes what [condition] tells.
+  void now({bool? isOnline, bool? isCharging, int? battery, bool? isHot}) {
+    final before = condition.value;
+    condition.value = (
+      isOnline: isOnline ?? before.isOnline,
+      isCharging: isCharging ?? before.isCharging,
+      battery: battery ?? before.battery,
+      isHot: isHot ?? before.isHot,
+    );
+  }
+
+  @override
+  DateTime? lastPulseAt;
+
+  final Map<String, List<LinkGap>> gaps = {};
+
+  @override
+  List<LinkGap> gapsOf(String channelId) => gaps[channelId] ?? const [];
+
+  /// The addresses that were asked.
+  final List<Uri> asked = [];
+  bool answers = true;
+
+  @override
+  Future<bool> answersAt(Uri address) async {
+    asked.add(address);
+    return answers;
+  }
+}
+
 final class FakeOutside implements Outside {
   /// What the screens asked for, in words.
   final List<String> calls = [];
@@ -283,6 +329,25 @@ final class FakeOutside implements Outside {
 
   @override
   Future<bool?> isFreeInBackground() async => isFree;
+
+  @override
+  Future<void> askForBackground() => _check('background');
+
+  bool isScreenKeptOn = false;
+
+  @override
+  Future<void> keepScreenOn({required bool isOn}) async =>
+      isScreenKeptOn = isOn;
+
+  bool isScreenDimmed = false;
+
+  @override
+  Future<void> dimScreen({required bool isOn}) async => isScreenDimmed = isOn;
+
+  ServiceRun? service;
+
+  @override
+  Future<ServiceRun?> serviceRun() async => service;
 
   UnwantedStop? unwantedStop;
 

@@ -112,6 +112,14 @@ final class OldVersionUpdate extends Update {
     : super('old version', at: since);
 }
 
+/// The link to WhatsApp of version 1 waits for the owner to go on with it.
+final class OldWhatsAppUpdate extends Update {
+  const OldWhatsAppUpdate(this.number) : super('${_now}old whatsapp');
+
+  /// In digits.
+  final String number;
+}
+
 /// The ids of what holds at the moment begin with it.
 const _now = '! ';
 
@@ -130,6 +138,7 @@ List<Update> collectUpdates({
   required List<ProviderView> accounts,
   List<ChatUpdate> chats = const [],
   DateTime? oldVersionKeptUntil,
+  String? oldWhatsApp,
   bool hasMissedVoice = false,
 }) {
   final since = now.subtract(const Duration(days: 7));
@@ -145,6 +154,7 @@ List<Update> collectUpdates({
         LendingUpdate(machine, warning),
     for (final channel in channels)
       if (channel.needsOwner) ChannelUpdate(channel),
+    if (oldWhatsApp != null) OldWhatsAppUpdate(oldWhatsApp),
     if (hasMissedVoice) const VoiceNoteUpdate(),
     ...[
       for (final routine in routines)

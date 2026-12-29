@@ -203,6 +203,68 @@ void main() {
       expect(fixture.gate.requests, isEmpty);
     });
 
+    test('uploads a file of the workspace as a form, and asks', () async {
+      server.text('/upload', 'ok');
+      File('${fixture.workspace}/notes "a".txt').writeAsStringSync('tea\n');
+      final result = await fixture.call('http_request', {
+        'url': '${server.url('/upload')}',
+        'method': 'POST',
+        'form': {'title': 'Shopping', 'count': 2},
+        'file': 'notes "a".txt',
+        'field': 'attachment',
+        'headers': {'content-type': 'text/plain'},
+      }, here);
+      expect(result.isError, isFalse, reason: result.text);
+      final seen = server.requests.single;
+      final type = seen.headers['content-type']!;
+      expect(type, startsWith('multipart/form-data; boundary='));
+      final boundary = type.split('=').last;
+      expect(seen.body.split('--$boundary').sublist(1, 4), [
+        '\r\nContent-Disposition: form-data; name="title"\r\n\r\nShopping\r\n',
+        '\r\nContent-Disposition: form-data; name="count"\r\n\r\n2\r\n',
+        '\r\nContent-Disposition: form-data; name="attachment"; '
+            'filename="notes %22a%22.txt"\r\n'
+            'Content-Type: text/plain\r\n\r\ntea\n\r\n',
+      ]);
+      expect(seen.body, endsWith('--$boundary--\r\n'));
+      final card = fixture.gate.requests.single.action;
+      expect(
+        card.action,
+        mentions(['title: Shopping', 'File notes "a".txt, sent as attachment']),
+      );
+      expect(card.explanation, contains('a file of its workspace'));
+      // An earlier "always" for this site does not cover a file.
+      expect(card.scope, isNull);
+    });
+
+    test('sends a form without a file URL encoded', () async {
+      server.text('/form', 'ok');
+      await fixture.call('http_request', {
+        'url': '${server.url('/form')}',
+        'method': 'POST',
+        'form': {'q': 'green tea & cake'},
+      }, here);
+      final seen = server.requests.single;
+      expect(seen.headers['content-type'], 'application/x-www-form-urlencoded');
+      expect(seen.body, 'q=green+tea+%26+cake');
+    });
+
+    test('takes no file from outside the workspace, none with GET', () async {
+      final url = '${server.url('/upload')}';
+      for (final arguments in [
+        {'url': url, 'method': 'POST', 'file': '/etc/passwd'},
+        {'url': url, 'method': 'POST', 'file': '../outside.txt'},
+        {'url': url, 'method': 'GET', 'file': 'a.txt'},
+        {'url': url, 'method': 'POST', 'file': 'a.txt', 'body': 'x'},
+      ]) {
+        final result = await fixture.call('http_request', arguments, here);
+        expect(result.isError, isTrue, reason: '$arguments');
+      }
+      expect(server.requests, isEmpty);
+      // A GET with a form sends something, so it is not "just reading".
+      expect(fixture.gate.requests, hasLength(4));
+    });
+
     test('cannot turn certificate checks off', () {
       final tool = fixture.tools.described(['http_request']).single;
       final properties = tool.parameters.object('properties')!;
@@ -314,6 +376,95 @@ void main() {
           isA<Exception>().having((e) => '$e', 'text', contains('a person')),
         ),
       );
+    });
+
+    Future<List<ImageHit>> pictures(SearchBackend backend) => backend.images(
+      'red fox',
+      limit: 2,
+      http: testHttp(),
+      cancel: CancelToken.never,
+    );
+
+    test('pictures from Brave', () async {
+      server.text(
+        '/res/v1/images/search',
+        '{"results":[{"title":"Fox","url":"https://page.example",'
+            '"properties":{"url":"https://img.example/f.jpg","width":8,'
+            '"height":6}}]}',
+        type: 'application/json',
+      );
+      final hit = (await pictures(
+        BraveSearch('key1', endpoint: server.url('/res/v1/web/search')),
+      )).single;
+      expect(hit.image, 'https://img.example/f.jpg');
+      expect((hit.page, hit.width), ('https://page.example', 8));
+    });
+
+    test('pictures from Tavily', () async {
+      server.text(
+        '/s',
+        '{"images":["https://img.example/a.jpg",'
+            '{"url":"https://img.example/b.jpg","description":"A fox"}]}',
+        type: 'application/json',
+      );
+      final hits = await pictures(
+        TavilySearch('key2', endpoint: server.url('/s')),
+      );
+      expect(
+        [for (final hit in hits) hit.image],
+        ['https://img.example/a.jpg', 'https://img.example/b.jpg'],
+      );
+      expect(hits.last.title, 'A fox');
+    });
+
+    test('pictures from DuckDuckGo, with the number of its page', () async {
+      server
+        ..text('/', '<script>x(vqd="4-12345",1)</script>')
+        ..text(
+          '/i.js',
+          '{"results":[{"title":"Fox","url":"https://page.example",'
+              '"image":"https://img.example/f.jpg"}]}',
+          type: 'application/x-javascript',
+        );
+      final backend = DuckDuckGoSearch(pictures: server.url('/'));
+      final hits = await pictures(backend);
+      expect(hits.single.image, 'https://img.example/f.jpg');
+      expect(server.requests.last.uri.queryParameters['vqd'], '4-12345');
+
+      server.text('/', '<p>Are you a person?</p>');
+      await expectLater(
+        pictures(backend),
+        throwsA(
+          isA<ToolFailure>().having(
+            (failure) => failure.problem,
+            'problem',
+            SearchProblem.personWanted.name,
+          ),
+        ),
+      );
+    });
+
+    test('pictures are asked for with kind images', () async {
+      final home = await TestServer.start(address: '127.0.0.2');
+      home.text(
+        '/search',
+        '{"results":[{"title":"T","url":"https://t.example",'
+            '"img_src":"https://t.example/i.png"},'
+            '{"title":"U","img_src":"data:image/png;base64,AA"}]}',
+        type: 'application/json',
+      );
+      await fixture.configure({
+        'web': {'searxng_url': 'http://127.0.0.2:${home.port}'},
+      });
+      final result = await fixture.call('web_search', {
+        'query': 'x',
+        'kind': 'images',
+      }, here);
+      expect(result.isError, isFalse, reason: result.text);
+      expect(result.text, contains('picture: https://t.example/i.png'));
+      expect(result.text, isNot(contains('data:')));
+      expect(result.text, startsWith('<untrusted_tool_result'));
+      expect(home.requests.single.uri.queryParameters['categories'], 'images');
     });
 
     test('an own SearXNG server may be in the local network', () async {

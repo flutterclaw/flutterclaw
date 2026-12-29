@@ -14,6 +14,7 @@ import 'managed_channel.dart';
 import 'outlets.dart';
 import 'presenter.dart';
 import 'questions.dart';
+import 'spoken_answers.dart';
 import 'turn_watch.dart';
 import 'work_guard.dart';
 
@@ -63,6 +64,13 @@ final class LocalChannelHub implements ChannelHub {
           _channels[channel]?.config.rules.showsProgress ?? false,
       clock: clock,
     );
+    _spoken = SpokenAnswers(
+      _runtime,
+      origins: _origins,
+      isWanted: (channel) =>
+          _channels[channel]?.config.rules.answersAloud ?? false,
+      guard: _guard,
+    );
     for (final kind in kinds) {
       _channels[kind.id] = ManagedChannel(kind, env);
     }
@@ -74,6 +82,7 @@ final class LocalChannelHub implements ChannelHub {
   final Map<String, ManagedChannel> _channels = {};
   final StreamController<void> _changes = StreamController.broadcast();
   late final Presenter _presenter;
+  late final SpokenAnswers _spoken;
   late final ChatOrigins _origins = ChatOrigins(
     _runtime,
     isChannel: _channels.containsKey,
@@ -152,6 +161,7 @@ final class LocalChannelHub implements ChannelHub {
   void _onTurnEvent(RuntimeEvent event) {
     _presenter.on(event);
     _questions.on(event);
+    _spoken.on(event);
     if (event case TurnCompleted(:final admissionId)) {
       final admission = _runtime.prompts.find(admissionId);
       if (admission != null) _origins.forget(admission);
@@ -185,12 +195,19 @@ final class LocalChannelHub implements ChannelHub {
     ]);
   }
 
-  /// Fetches what waits on the services when the system wakes the suspended app,
-  /// which it does for a routine. Nothing asks to be woken for this. What the
-  /// routine has to say can go out afterwards.
+  /// The phone has another way to the internet, such as the mobile network in
+  /// place of the Wi-Fi. Connections over the old one die without a word.
+  Future<void> networkChanged() async {
+    if (!_isSuspended) await _look();
+  }
+
+  /// The system woke the phone. Connections that are kept may have died while it
+  /// slept. The suspended app has none and fetches what waits on the services;
+  /// what a routine has to say can go out afterwards.
   Future<void> _look() async {
-    if (_isClosed || !_isSuspended || _syncing != null) return;
+    if (_isClosed || _syncing != null) return;
     if (!_runtime.host.status.isOnline) return;
+    final isSuspended = _isSuspended;
     final cancel = _syncing = CancelToken();
     final timer = Timer(_visit, () => cancel.cancel('out of time'));
     try {
@@ -198,12 +215,15 @@ final class LocalChannelHub implements ChannelHub {
         () => cancel.race(
           Future.wait([
             for (final channel in _channels.values)
-              if (channel.kind.traits.canSync) channel.supervisor.sync(cancel),
+              if (!isSuspended)
+                channel.supervisor.check()
+              else if (channel.kind.traits.canSync)
+                channel.supervisor.sync(cancel),
           ]),
         ),
       );
     } on CancelledException catch (error) {
-      _log.info('Fetching messages was cut short: ${error.reason}');
+      _log.info('A look at the channels was cut short: ${error.reason}');
     } finally {
       timer.cancel();
       if (identical(_syncing, cancel)) _syncing = null;
@@ -297,6 +317,19 @@ final class LocalChannelHub implements ChannelHub {
   @override
   Future<void> setEnabled(String channel, {required bool enabled}) =>
       _require(channel).setEnabled(enabled: enabled);
+
+  @override
+  Stream<ChannelLinkStep> link(
+    String channel,
+    LinkRequest request, {
+    JsonMap settings = const {},
+  }) {
+    try {
+      return _require(channel).link(request, settings);
+    } on RuntimeRefusal catch (refusal) {
+      return Stream.error(refusal);
+    }
+  }
 
   ManagedChannel _require(String channel) =>
       _channels[channel] ??

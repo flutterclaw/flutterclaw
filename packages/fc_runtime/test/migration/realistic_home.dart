@@ -59,6 +59,7 @@ void writeRealisticHome(LegacyHome home) {
     'last_used_at': legacyIso(DateTime.utc(2026, 12, 20)),
     'is_default': id == chef,
   };
+  home.whatsAppLink('34600000000');
   home.config({
     'agents': {
       'defaults': {

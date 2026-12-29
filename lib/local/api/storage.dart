@@ -77,6 +77,7 @@ final class StorageFacts {
     required this.trash,
     this.oldVersion,
     this.isOldVersionWaiting = false,
+    this.hasOldWhatsAppLink = false,
   });
 
   /// All in bytes.
@@ -91,6 +92,9 @@ final class StorageFacts {
 
   /// It has not been moved in, see [Storage.moveInOldVersion].
   final bool isOldVersionWaiting;
+
+  /// [oldVersion] includes the keys of the link of WhatsApp of version 1.
+  final bool hasOldWhatsAppLink;
 
   int get total => chats + files + media + linux + trash + (oldVersion ?? 0);
 }

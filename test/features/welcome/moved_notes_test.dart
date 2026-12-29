@@ -65,6 +65,37 @@ void main() {
     expect(texts, hasLength(RoutineIssue.values.length));
   });
 
+  test('a heartbeat says whether it goes on', () {
+    final notes = _notes([
+      for (final isOn in [true, false])
+        _notice(MigrationNoticeKind.heartbeatIsRoutine, {
+          'job': 'job-$isOn',
+          'agent': 'main',
+          'isOn': isOn,
+        }),
+    ]);
+    expect(notes.map((note) => note.routineId), ['job-true', 'job-false']);
+    expect(notes.first.text, startsWith('It goes on'));
+    expect(notes.last.text, startsWith('It is paused'));
+  });
+
+  test('what was left out is named, each with its reason', () {
+    final notes = _notes([
+      for (final reason in ['address', 'outside', 'condition'])
+        _notice(MigrationNoticeKind.automationLeftOut, {
+          'name': 'About $reason',
+          'what': 'watcher',
+          'reason': reason,
+        }),
+    ]);
+    expect(notes.map((note) => note.title), [
+      '“About address” is not among your routines',
+      '“About outside” is not among your routines',
+      '“About condition” is not among your routines',
+    ]);
+    expect({for (final note in notes) note.text}, hasLength(3));
+  });
+
   test('numbers of several notices are added', () {
     final notes = _notes([
       _notice(MigrationNoticeKind.attachmentsDamaged, {'count': 2}),
@@ -103,5 +134,37 @@ void main() {
     ]);
     expect(notes.map((note) => note.providerId), ['openai', null]);
     expect(notes.last.title, '<telegram> needs its key again');
+  });
+
+  test('what stayed behind says where it is or what to do', () {
+    final notes = _notes([
+      _notice(MigrationNoticeKind.actionCenterKept, {
+        'agent': 'default',
+        'count': 2,
+        'file': 'action-center.md',
+      }),
+    ]);
+    expect(
+      notes.single.text,
+      '2 entries are in action-center.md, in the files of <default>.',
+    );
+  });
+
+  test('a version without Linux says so', () {
+    MovedNote? note({required bool isAndroid, required bool canControl}) =>
+        editionNote(
+          WordsEn(),
+          isAndroid: isAndroid,
+          canControlScreen: canControl,
+        );
+    expect(note(isAndroid: true, canControl: true), isNull);
+    expect(
+      note(isAndroid: true, canControl: false)?.text,
+      contains('control other apps'),
+    );
+    expect(
+      note(isAndroid: false, canControl: false)?.text,
+      contains('commands'),
+    );
   });
 }

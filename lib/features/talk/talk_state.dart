@@ -1,8 +1,40 @@
-import 'package:fc_client/fc_client.dart' show AskItem, ToolStep;
+import 'package:fc_client/fc_client.dart'
+    show AskItem, ChatFile, ChatHandle, Live, ToolStep;
 import 'package:flutter/foundation.dart';
 
 import '../../app/services/speech.dart' show SpeechObstacle;
 import 'spoken.dart';
+
+/// A conversation by voice.
+abstract interface class Talking {
+  Live<TalkState> get state;
+
+  /// Where it is written down. A call in a new chat gets another one when it
+  /// begins.
+  ChatHandle get chat;
+
+  /// Whether it goes on while the user looks at something else than the app, or
+  /// the phone is locked. Only while the app is in view, [away] says that the
+  /// user is not there.
+  bool get goesOnUnseen;
+
+  /// A tap on the orb.
+  void tap();
+  void mute({required bool isMuted});
+
+  /// Goes along with what is said next.
+  void addFile(ChatFile file);
+
+  /// The user has read [TalkState.question] and wants the message sent.
+  void agree();
+
+  /// Neither hears nor speaks until [back].
+  void away();
+  void back();
+
+  /// Ends it. What the agent does goes on.
+  void close();
+}
 
 /// What a conversation by voice does at a moment.
 sealed class TalkPhase {
@@ -32,7 +64,10 @@ final class Thinking extends TalkPhase {
 
 /// The agent has the word.
 final class Speaking extends TalkPhase {
-  const Speaking();
+  const Speaking([this.level]);
+
+  /// Loudness of the agent. Null when the voice of the phone speaks.
+  final ValueListenable<double>? level;
 }
 
 /// Nothing happens until the user wants to go on.
@@ -70,6 +105,9 @@ enum TalkRest {
 
   /// There was no answer. The chat tells more.
   failed,
+
+  /// The connection of a live call broke.
+  dropped,
 }
 
 /// One thing that was said.
@@ -90,6 +128,7 @@ final class TalkState {
     this.ask,
     this.question,
     this.fileCount = 0,
+    this.isLive = false,
   });
 
   final TalkPhase phase;
@@ -106,6 +145,9 @@ final class TalkState {
 
   /// How many pictures go along with what is said next.
   final int fileCount;
+
+  /// Whether the user can speak at any time, without a tap.
+  final bool isLive;
 }
 
 /// What the app says in between with the voice of the agent, for somebody who

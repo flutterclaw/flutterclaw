@@ -74,6 +74,13 @@ final class SlowSystem implements NativeSystem {
   @override
   Future<void> stopService() => _system.stopService();
 
+  /// Each time the service was told how to go on.
+  final List<NativeServiceUpkeep> upkeeps = [];
+
+  @override
+  Future<void> setServiceUpkeep(NativeServiceUpkeep upkeep) async =>
+      upkeeps.add(upkeep);
+
   @override
   Future<void> setServiceTriggers(NativeServiceTriggers triggers) =>
       _system.setServiceTriggers(triggers);

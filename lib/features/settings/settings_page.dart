@@ -64,6 +64,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         SliverToBoxAdapter(child: _app(context)),
         SliverToBoxAdapter(child: _data(context)),
         SliverToBoxAdapter(child: _more(context)),
+        SliverToBoxAdapter(child: _others(context)),
         const SliverSafeArea(top: false, sliver: SliverToBoxAdapter()),
       ],
     );
@@ -76,12 +77,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       for (final account in accounts)
         if (account.isConfigured) account,
     ];
-    final machines = ref.watch(fleetProvider).machines.watch(context);
-    final book = ref.watch(lendingProvider).book;
-    final lentTo = machines
-        .where((machine) => machine.kind != MachineKind.phone)
-        .where((machine) => book.isLent(machine.id))
-        .length;
     return FcSection(
       children: [
         _SettingsRow(
@@ -107,6 +102,22 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             },
           ),
         ),
+      ],
+    );
+  }
+
+  /// Being a client of others is the smaller part of this app.
+  Widget _others(BuildContext context) {
+    final words = context.words;
+    final machines = ref.watch(fleetProvider).machines.watch(context);
+    final book = ref.watch(lendingProvider).book;
+    final lentTo = machines
+        .where((machine) => machine.kind != MachineKind.phone)
+        .where((machine) => book.isLent(machine.id))
+        .length;
+    return FcSection(
+      header: words.settingsOtherMachines,
+      children: [
         _SettingsRow(
           spot: const MachinesSpot(),
           icon: FcIcon.computer,

@@ -3,6 +3,7 @@ import 'package:fc_design/fc_design.dart'
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/parts/winged_orb.dart';
+import 'package:flutterclaw/app/services/notices.dart' show NoticePermission;
 import 'package:flutterclaw/local/this_phone.dart';
 
 import '../../support/app_harness.dart';
@@ -21,7 +22,9 @@ const _small = [
 TestApp _newApp({
   PhoneState state = const PhoneReady(),
   bool hasAccount = false,
+  bool isAndroid = true,
 }) => TestApp(
+  isAndroid: isAndroid,
   preferences: const {},
   thisPhone: FakeThisPhone(
     state: state,
@@ -124,6 +127,35 @@ void main() {
       await _newApp(hasAccount: true)
           .pump(tester, at: _welcome, look: look, picture: true);
       await shoot(tester, 'who', look);
+    });
+  }
+
+  for (final look in [
+    ..._small,
+    AppLooks.glassLargeText,
+    AppLooks.glassLargestText,
+    ..._mirrored,
+  ]) {
+    testWidgets('server and where to write, ${_nameOf(look)} '
+        '${look.direction.name}', (tester) async {
+      final app = _newApp(hasAccount: true, isAndroid: !look.theme.isApple);
+      app.notices.permission.value = NoticePermission.notAsked;
+      app.outside.isFree = look.theme.isApple ? null : false;
+      await app.pump(tester, at: _welcome, look: look, picture: true);
+      Future<void> goOn() async {
+        final button = find.text(shownWords.welcomeNext);
+        await tester.ensureVisible(button);
+        await tester.pumpAndSettle();
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+      }
+
+      await goOn();
+      expect(tester.takeException(), isNull);
+      await tester.shoot('welcome/server ${_nameOf(look)}');
+      await goOn();
+      expect(tester.takeException(), isNull);
+      await tester.shoot('welcome/write ${_nameOf(look)}');
     });
   }
 

@@ -24,7 +24,7 @@ THEY ASK FIRST
 What costs money, is private or cannot be undone is asked first, on a card that says exactly what is going to happen: who gets the message, what changes in the file.
 
 ROUTINES
-“Every morning at eight, tell me what is on today.” Agents work at set times and tell you the result.
+“Every morning at eight, tell me what is on today.” Agents work at set times, or when a page changes or a message comes, and tell you the result.
 
 YOUR MODEL
 Sign in with OpenRouter or ChatGPT, use a key of Anthropic, OpenAI, Google Gemini, Mistral, xAI and others, or a model on your own computer. FlutterClaw is free. The AI provider may charge you.
@@ -33,7 +33,7 @@ ONE APP FOR ALL YOUR AGENTS
 Connect your Hermes Agent and OpenClaw servers and see their chats beside those of the phone. Their apps can also connect to your phone.
 
 MESSENGERS
-Talk to your agents from Telegram, Signal, Discord or Slack. Somebody new has to be let in by you.
+Talk to your agents from WhatsApp, Telegram, Signal, Discord or Slack. Somebody new has to be let in by you.
 
 PRIVATE
 No account with us, no server of ours, no ads and no analytics. Your chats stay on the phone and go to the AI provider you choose. You can lock the app.
@@ -133,11 +133,12 @@ steps:
 ```text
 FlutterClaw has no accounts of its own. People bring an account of an AI provider.
 
-1. Tap the way to begin on this phone, choose OpenRouter, and paste the key from these notes. The page says what is sent to the provider before you connect.
+1. Tap “Set up this phone”, choose OpenRouter, and paste the key from these notes. The page says what is sent to the provider before you connect. Continue to “Write in the app”.
 2. Write “What is on my calendar today?”. The agent asks for permission in the app, then the system asks for the calendar.
 3. An answer can be reported in its menu: Report this answer.
 
-Audio in the background is for spoken conversations (Talk). Fetch and processing are for routines at set times.
+Audio in the background is for spoken conversations (Talk). With a Google Gemini key such a conversation is a live call, which goes on while the phone is locked. Fetch and processing are for routines at set times.
+Location “always” is for routines that wait until the user arrives at or leaves a place: Routines, New routine, Repeat, When something happens, You arrive somewhere. It is asked when such a routine is saved. The place stays on the phone.
 The local network is used to find and reach computers of the user that run Hermes Agent or OpenClaw. Nothing there is needed to try the app.
 Pages without https are allowed only in the browser of the agents, which opens any page the user asks for.
 ```

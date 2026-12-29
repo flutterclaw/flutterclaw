@@ -41,8 +41,8 @@ final class TerminalTool extends Tool
         'call is a new shell in ${ShellExecutor.workspacePath}, the workspace of '
         'the file tools, so changes of directory and variables do not stay. '
         'Your home is only yours; packages you install are there for all '
-        'agents. Nobody can type into a command, so use flags that avoid '
-        'questions. Long output is shortened by itself; do not pipe it through '
+        'agents. A command has no input unless it is interactive, so use '
+        'flags that avoid questions. Long output is shortened by itself; do not pipe it through '
         'head or tail. Use the file tools to read, search and change files. '
         'With background the command goes on after the call; watch it with the '
         'process tool.',
@@ -53,8 +53,15 @@ final class TerminalTool extends Tool
           'Only for what has to go on after this call, such as a server.',
           fallback: false,
         ),
+        'interactive': flag(
+          'For a command that asks something only the user can answer, such as '
+          'a yes, a code or a password. The user sees what it prints and types '
+          'the answers in the app. It is a pipe and not a terminal, so programs '
+          'that insist on one do not work. Say first what it is going to ask.',
+          fallback: false,
+        ),
         'timeout': integer(
-          'Seconds to wait.',
+          'Seconds to wait. An interactive command waits 600.',
           min: 1,
           max: _maxTimeout,
           fallback: 180,
@@ -139,26 +146,55 @@ final class TerminalTool extends Tool
         data: {'process_id': job.id},
       );
     }
-    final seconds = (arguments.integer('timeout') ?? 180).clamp(1, _maxTimeout);
+    // Only the app has a field to type into, and it shows the chat.
+    final isAsked = arguments.flag('interactive');
+    final canType = isAsked && context.principal.surface == Surface.app;
+    final seconds =
+        (arguments.integer('timeout') ?? (canType ? _maxTimeout : 180)).clamp(
+          1,
+          _maxTimeout,
+        );
+    final shell = shellOf(_kernel);
     final progress = context.onProgress;
-    final result = await shellOf(_kernel).run(
-      ShellCommand(
-        owner: ShellOwner.agent(context.agentId),
-        command: command,
-        workspace: context.workspace,
-        workingDirectory: workdir,
-        environment: quietEnvironment,
-        timeout: Duration(seconds: seconds),
-      ),
-      cancel: context.cancel,
-      onOutput: progress == null
-          ? null
-          : (chunk) => progress(ToolProgress(output: plainOutput(chunk))),
-    );
+    final sessionId = context.sessionId;
+    // Ends this command alone.
+    final stop = context.cancel.child();
+    final running = sessionId == null
+        ? null
+        : _kernel.foreground.begin(
+            sessionId: sessionId,
+            command: command,
+            stop: stop,
+            takesInput: canType,
+          );
+    final ShellResult result;
+    try {
+      result = await shell.run(
+        ShellCommand(
+          owner: ShellOwner.agent(context.agentId),
+          command: command,
+          workspace: context.workspace,
+          workingDirectory: workdir,
+          environment: quietEnvironment,
+          typed: running?.typed,
+          timeout: Duration(seconds: seconds),
+        ),
+        cancel: stop,
+        onOutput: progress == null && running == null
+            ? null
+            : (chunk) {
+                final text = plainOutput(chunk);
+                progress?.call(ToolProgress(output: text));
+                running?.wrote(text);
+              },
+      );
+    } finally {
+      running?.end();
+      stop.dispose();
+    }
     context.cancel.throwIfCancelled();
     final output = plainOutput(result.output).trimRight();
     final fitted = fitOutput(output);
-    final sessionId = context.sessionId;
     final path = fitted.wasCut && sessionId != null
         ? _shaper.spill.save(
             output,
@@ -168,10 +204,16 @@ final class TerminalTool extends Tool
           )
         : null;
     final code = result.exitCode;
+    final wasStopped = stop.isCancelled;
     final notes = [
       if (result.wasTruncated) '[Only the end of the output was kept.]',
       if (path != null) '[Full output: $path. Read it with read_file.]',
-      if (code == 124)
+      if (running?.hasTyped ?? false) '[The user typed into the command.]',
+      if (isAsked && !canType)
+        '[Nobody could type into it: the user did not ask in the app.]',
+      if (wasStopped)
+        '[The user stopped the command. Do not start it again unasked.]'
+      else if (code == 124)
         '[Stopped after $seconds seconds. Set a longer timeout, or use '
             'background.]'
       else if (code != 0)
@@ -187,7 +229,9 @@ final class TerminalTool extends Tool
         ...notes,
       ].join('\n'),
       isError: code != 0 && !_isJustNo(command, code),
-      summary: code == 0
+      summary: wasStopped
+          ? context.say('Stopped by you')
+          : code == 0
           ? oneLine(command, 80)
           : context.say('Exit code {code}', {'code': code}),
       data: {'exit_code': code},

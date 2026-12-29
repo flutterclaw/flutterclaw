@@ -119,12 +119,14 @@ void main() {
       expect(slack.requests, isEmpty);
     });
 
-    test('the manifest asks for every scope it checks', () {
+    test('the manifest asks for every scope it checks, and one more', () {
       final manifest = tryDecodeJsonObject(slackAppManifest)!;
-      expect(
-        manifest.object('oauth_config')!.object('scopes')!['bot'],
-        slackBotScopes,
-      );
+      final asked = manifest.object('oauth_config')!.object('scopes')!['bot'];
+      expect(asked, containsAll(slackBotScopes));
+      // Only for the mark on a message, so an app without it keeps working.
+      expect((asked! as List).toSet().difference({...slackBotScopes}), {
+        'reactions:write',
+      });
       final settings = manifest.object('settings')!;
       expect(settings['socket_mode_enabled'], isTrue);
       expect(settings.object('interactivity')!['is_enabled'], isTrue);

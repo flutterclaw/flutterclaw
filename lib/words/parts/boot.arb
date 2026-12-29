@@ -40,6 +40,19 @@
     "description": "Button. Them: the agents"
   },
   "bootPausedLater": "Not now",
+  "bootStayOnTitle": "Let your agents stay on",
+  "@bootStayOnTitle": {
+    "description": "Title of a question, before Android asks whether the app may ignore battery optimization"
+  },
+  "bootStayOnText": "So that your agents answer while the phone sleeps, Android must not hold FlutterClaw back to save battery. Allow it in the next step. The phone needs a little more battery then.",
+  "bootStayOnNext": "Continue",
+  "@bootStayOnNext": {
+    "description": "Button. Android asks next"
+  },
+  "bootStayOnLater": "Not now",
+  "@bootStayOnLater": {
+    "description": "Button that closes bootStayOnTitle and changes nothing"
+  },
   "bootDamagedTitle": "Your chats couldn’t be read",
   "bootDamagedText": "The file with the chats on this phone was damaged. FlutterClaw has begun a new one and kept the old one. You can share it with somebody who may be able to save what is in it.",
   "bootDamagedShare": "Share the old file",

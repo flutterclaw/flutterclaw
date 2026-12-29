@@ -1,3 +1,4 @@
+import '../api/native_exception.dart';
 import '../api/native_system.dart';
 import '../system.g.dart';
 import 'fake_events.dart';
@@ -57,12 +58,20 @@ final class FakeSystem implements NativeSystem {
   DateTime? wake;
   NativeServiceNotice? service;
   NativeServiceTriggers? triggers;
+  NativeServiceUpkeep? upkeep;
+
+  /// Told while [service] runs.
+  NativeServiceRun? run;
+
+  /// How often the user was asked about the battery.
+  int exemptionQuestions = 0;
   NativeWidgetState? widget;
   List<NativeShortcut> shortcuts = const [];
   List<NativeAgentEntry> agents = const [];
   List<NativeRoutineEntry> routines = const [];
   ({String type, String name, int port, Map<String, String> txt})? announcement;
   bool isKeptAwake = false;
+  bool isDimmed = false;
   bool isPrivate = false;
 
   void emit(SystemEvent event) => _events.add(event);
@@ -133,9 +142,16 @@ final class FakeSystem implements NativeSystem {
   @override
   Future<void> scheduleWake(DateTime? at) async => wake = at;
 
+  /// Android does not let the service start now.
+  bool isServiceRefused = false;
+
   @override
-  Future<void> startService(NativeServiceNotice notice) async =>
-      service = notice;
+  Future<void> startService(NativeServiceNotice notice) async {
+    if (isServiceRefused) {
+      throw const NativeException(NativeErrorCode.background, 'Not now');
+    }
+    service = notice;
+  }
 
   @override
   Future<void> updateService(NativeServiceNotice notice) async {
@@ -148,9 +164,26 @@ final class FakeSystem implements NativeSystem {
   @override
   Future<bool> isServiceRunning() async => service != null;
 
+  /// In an earlier process.
+  bool wasStoppedByUser = false;
+
+  @override
+  Future<bool> wasServiceStoppedByUser() async =>
+      wasStoppedByUser && service == null;
+
   @override
   Future<void> setServiceTriggers(NativeServiceTriggers triggers) async =>
       this.triggers = triggers;
+
+  @override
+  Future<void> setServiceUpkeep(NativeServiceUpkeep upkeep) async =>
+      this.upkeep = upkeep;
+
+  @override
+  Future<NativeServiceRun?> serviceRun() async => service == null ? null : run;
+
+  @override
+  Future<void> askForBatteryExemption() async => exemptionQuestions++;
 
   @override
   Future<NativeBackgroundLimits> backgroundLimits() async => limits;
@@ -180,6 +213,9 @@ final class FakeSystem implements NativeSystem {
 
   @override
   Future<void> setKeepAwake(bool on) async => isKeptAwake = on;
+
+  @override
+  Future<void> setScreenDimmed(bool on) async => isDimmed = on;
 
   @override
   Future<void> setPrivateScreen(bool on) async => isPrivate = on;

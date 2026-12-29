@@ -130,6 +130,13 @@ class UpdateRow extends ConsumerWidget {
           text: words.row(offersOf(words, helper.commands)),
           onTap: () => context.cover(const SettingsCover([ConnectionsSpot()])),
         ),
+        OldWhatsAppUpdate(:final number) => row(
+          leading: const NeedSign(FcIcon.message, tone: FcTone.neutral),
+          title: words.inboxOldWhatsapp,
+          text: words.inboxOldWhatsappText('+$number'),
+          onTap: () =>
+              context.cover(const SettingsCover([ChannelSpot('whatsapp')])),
+        ),
         VoiceNoteUpdate() => row(
           leading: const NeedSign(FcIcon.mic, tone: FcTone.neutral),
           title: words.inboxVoiceNote,

@@ -9,9 +9,12 @@ import 'old_home.dart';
 
 void main() {
   useRealTime();
-  for (final system in ['android', 'ios']) {
+  for (final traits in [
+    {'android', 'phone', 'full'},
+    {'ios', 'phone'},
+  ]) {
     walkThroughTheApp(
-      traits: {system, 'phone'},
+      traits: traits,
       journey: 'moving',
       before: (paths, model) =>
           writeOldHome(Directory(paths.documents), model: model.address),

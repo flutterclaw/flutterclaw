@@ -19,6 +19,7 @@ import 'package:flutterclaw/app/services/log_book.dart';
 import 'package:flutterclaw/app/state/preferences.dart';
 import 'package:flutterclaw/boot/window/lock_cover.dart';
 
+import 'fake_calls.dart';
 import 'fake_services.dart';
 import 'fake_this_phone.dart';
 import 'shown_language.dart';
@@ -116,8 +117,10 @@ final class TestApp {
   final FakeNotices notices = FakeNotices();
   final FakeLinux linux = FakeLinux();
   final FakeSpeech speech = FakeSpeech();
+  final FakeCallLine line = FakeCallLine();
   final FakeRecordings recordings = FakeRecordings();
   final FakeOutside outside = FakeOutside();
+  final FakeServerWatch serverWatch = FakeServerWatch();
   final LogBook log = LogBook();
 
   /// Wednesday, March 18, 2026, 9:41.
@@ -137,8 +140,10 @@ final class TestApp {
     notices: notices,
     linux: linux,
     speech: speech,
+    line: line,
     recordings: recordings,
     outside: outside,
+    server: serverWatch,
     log: log,
     now: () => now,
   );

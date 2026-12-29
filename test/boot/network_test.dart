@@ -122,7 +122,7 @@ void main() {
   group('the phone can be reached', () {
     test('as the user wants it', () {
       Availability of(Object? mode, {bool isAndroid = true, bool or = false}) =>
-          availabilityOf(mode: mode, isAndroid: isAndroid, isExpected: or);
+          availabilityOf(mode: mode, isAndroid: isAndroid, isSetUp: or);
       expect(of('open', or: true), Availability.whenOpen);
       expect(of('always'), Availability.always);
       expect(of('charging'), Availability.whileCharging);
@@ -135,78 +135,121 @@ void main() {
       expect(of('charging', isAndroid: false), Availability.whileCharging);
     });
 
-    test('and the notification says what is connected', () async {
-      final phone = FakeThisPhone(state: const PhoneStarting());
-      phone.connections.status.value = const GatewayStatus();
-      final modes = <Availability>[];
-      final texts = <String>[];
-      var stopped = 0;
-      final words = lookupWords(const Locale('en'));
-      final reachability = Reachability(
-        phone,
-        isAndroid: true,
-        words: () => words,
-        language: LiveValue(null),
-        setAvailability: modes.add,
-        setText: texts.add,
-        onStopped: () => stopped++,
-      )..start();
-      addTearDown(reachability.close);
-      // Whatever the system has started is left alone until that is known.
-      expect(modes, isEmpty);
-      await phone.channels.setEnabled('telegram', enabled: true);
-      final channels = phone.channels.all.value;
-      phone.channels.all.value = const [];
-      phone.state.value = const PhoneReady();
-      await pumpEventQueue();
-      expect(modes.last, Availability.whenOpen);
-      expect(texts.last, words.noticeServiceNoLinks);
-      phone.connections
-        ..status.value = reachable()
-        ..online.value = {'a', 'b'};
-      phone.channels.all.value = channels;
-      await pumpEventQueue();
-      expect(modes.last, Availability.always);
-      expect(texts.last, contains(words.noticeServiceClients(2)));
-      final connected = [
-        for (final channel in channels)
-          if (channel.state == 'connected') channel.name,
-      ];
-      expect(connected, isNotEmpty);
-      expect(connected.every(texts.last.contains), isTrue);
+    test('and stays awake as much as that is worth', () {
+      (NativeHold, int) of(
+        Object? reliability, {
+        bool isFull = true,
+        bool hasSocket = true,
+        bool isSaving = false,
+      }) {
+        final upkeep = upkeepOf(
+          reliability: reliability,
+          isFullEdition: isFull,
+          hasSocket: hasSocket,
+          isSaving: isSaving,
+        );
+        return (upkeep.hold, upkeep.pulseMinutes);
+      }
 
-      // They are gone for good, so nothing says that they are there.
-      expect(stopped, 0);
-      phone.state.value = const PhoneStarting();
-      phone.state.value = const PhoneBroken('It has ended.');
-      phone.connections.online.value = const {};
-      await pumpEventQueue();
-      expect(modes.last, Availability.whenOpen);
-      expect(stopped, 1);
-      phone.state.value = const PhoneReady();
-      await pumpEventQueue();
-      expect(modes.last, Availability.always);
+      expect(of('auto'), (NativeHold.always, 10));
+      expect(of(null), (NativeHold.always, 10));
+      for (final less in [
+        of('auto', isFull: false),
+        of('auto', hasSocket: false),
+        of('auto', isSaving: true),
+      ]) {
+        expect(less, (NativeHold.whileCharging, 10));
+      }
+      expect(of('maximum', isFull: false, isSaving: true), (
+        NativeHold.always,
+        15,
+      ));
+      expect(of('saving'), (NativeHold.never, 30));
     });
 
-    for (final (isAndroid, times) in [(true, 1), (false, 0)]) {
-      test('agents that never started are told on '
-          '${isAndroid ? 'Android' : 'iOS: no'}', () async {
-        final phone = FakeThisPhone(state: const PhoneStarting());
-        var stopped = 0;
+    group('and the notification', () {
+      late FakeThisPhone phone;
+      late List<Availability> modes;
+      late List<NativeServiceUpkeep> upkeeps;
+      late List<String> texts;
+      late List<bool> pauses;
+      final words = lookupWords(const Locale('en'));
+
+      Future<void> open() async {
+        modes = [];
+        upkeeps = [];
+        texts = [];
+        pauses = [];
         final reachability = Reachability(
           phone,
-          isAndroid: isAndroid,
-          words: () => lookupWords(const Locale('en')),
+          isAndroid: true,
+          isFullEdition: true,
+          words: () => words,
           language: LiveValue(null),
-          setAvailability: (_) {},
-          setText: (_) {},
-          onStopped: () => stopped++,
+          setAvailability: modes.add,
+          setUpkeep: upkeeps.add,
+          setText: texts.add,
+          setPaused: pauses.add,
         )..start();
         addTearDown(reachability.close);
-        phone.state.value = const PhoneBroken('The phone is locked.');
-        await pumpEventQueue();
-        expect(stopped, times);
+      }
+
+      setUp(() {
+        phone = FakeThisPhone(state: const PhoneStarting());
+        phone.connections.status.value = const GatewayStatus();
       });
-    }
+
+      test('says what is connected', () async {
+        await open();
+        // Whatever the system has started is left alone until that is known.
+        expect(modes, isEmpty);
+        await phone.channels.setEnabled('telegram', enabled: true);
+        final channels = phone.channels.all.value;
+        final accounts = phone.accounts.all.value;
+        phone.channels.all.value = const [];
+        phone.accounts.all.value = const [];
+        phone.state.value = const PhoneReady();
+        await pumpEventQueue();
+        expect(modes.last, Availability.whenOpen);
+        expect(texts.last, words.noticeServiceNoLinks);
+        // An agent that can think is worth being reached.
+        phone.accounts.all.value = accounts;
+        await pumpEventQueue();
+        expect(modes.last, Availability.always);
+        phone.accounts.all.value = const [];
+        await pumpEventQueue();
+        expect(modes.last, Availability.whenOpen);
+        phone.connections
+          ..status.value = reachable()
+          ..online.value = {'a', 'b'};
+        phone.channels.all.value = channels;
+        await pumpEventQueue();
+        expect(modes.last, Availability.always);
+        expect(texts.last, contains(words.noticeServiceClients(2)));
+        final connected = [
+          for (final channel in channels)
+            if (channel.state == 'connected') channel.name,
+        ];
+        expect(connected, isNotEmpty);
+        expect(connected.every(texts.last.contains), isTrue);
+      });
+
+      test('stays while the agents are gone, and says so', () async {
+        phone.state.value = const PhoneReady();
+        await open();
+        expect(modes, [Availability.always]);
+        phone.state.value = const PhoneBroken('It has ended.');
+        await pumpEventQueue();
+        // Or nothing would bring them back while nobody looks.
+        expect(modes, [Availability.always]);
+        expect(pauses.last, isTrue);
+        expect(upkeeps.last.hold, NativeHold.never);
+        expect(upkeeps.last.pulseMinutes, isPositive);
+        phone.state.value = const PhoneReady();
+        await pumpEventQueue();
+        expect(pauses.last, isFalse);
+        expect(upkeeps.last.hold, isNot(NativeHold.never));
+      });
+    });
   });
 }

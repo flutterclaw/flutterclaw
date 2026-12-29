@@ -17,7 +17,6 @@
   "lendingLentNote": "除了显示通知和查看电池、网络、存储空间外，它的智能体每次都会问你。可以逐项更改。",
   "lendingLentNoteHermes": "它的智能体每次都会问你。可以逐项更改。",
   "lendingEveryAgent": "它的所有智能体",
-  "lendingNobodyText": "连接一台 Hermes 或 OpenClaw 主机，然后在这里决定它的智能体可以使用本机上的哪些内容。",
   "lendingAddMachine": "连接主机",
   "lendingHistory": "历史记录",
   "lendingSummaryNothing": "无",

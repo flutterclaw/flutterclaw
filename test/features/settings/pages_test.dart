@@ -120,6 +120,33 @@ void main() {
     );
   });
 
+  testWidgets('live calls need an account that can hold them', (tester) async {
+    final app = await _open(tester, const VoiceSpot());
+    expect(find.text('Account for calls'), findsNothing);
+    await tester.scrollUntilVisible(find.text('Connect an account'), 200);
+    await _tap(tester, 'Connect an account');
+    expect(app.navigator.place.covers.whereType<AddAccountCover>(), isNotEmpty);
+  });
+
+  testWidgets('who holds live calls, and with which voice', (tester) async {
+    final app = await _open(
+      tester,
+      const VoiceSpot(),
+      arrange: (app) => app.thisPhone.voiceCalls.setup.value = const CallSetup(
+        providers: ['gemini'],
+        voices: ['Kore', 'Puck'],
+      ),
+    );
+    await tester.scrollUntilVisible(find.text('Voice in calls'), 200);
+    await _tap(tester, 'Voice in calls');
+    await _tap(tester, 'Puck');
+    await _tap(tester, 'Account for calls');
+    await _tap(tester, 'Off');
+    expect(app.thisPhone.calls, ['call voice Puck', 'calls by off']);
+    expect(find.text('Voice in calls'), findsNothing);
+    expect(find.text('Off'), findsOneWidget);
+  });
+
   testWidgets('usage names the period it is about', (tester) async {
     final app = TestApp()..fillWithSamples();
     await app.pump(tester, at: const Place().covered(const SettingsCover()));
@@ -384,6 +411,28 @@ void main() {
     expect(find.textContaining('Keep it until'), findsNothing);
     await _tap(tester, 'Delete old data');
     expect(find.textContaining('could not be moved is then lost'), findsOne);
+  });
+
+  testWidgets('deleting the old data says that the old link of WhatsApp goes '
+      'with it', (tester) async {
+    await _open(
+      tester,
+      const StorageSpot(),
+      arrange: (app) => app.thisPhone.storage.sizes = const StorageFacts(
+        chats: 0,
+        files: 0,
+        media: 0,
+        linux: 0,
+        trash: 0,
+        oldVersion: 4 << 20,
+        hasOldWhatsAppLink: true,
+      ),
+    );
+    await _tap(tester, 'Delete old data');
+    expect(
+      find.textContaining(shownWords.settingsStorageOldWhatsApp),
+      findsOneWidget,
+    );
   });
 
   testWidgets('what could not be brought over gets another chance', (

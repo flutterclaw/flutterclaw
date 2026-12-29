@@ -14,7 +14,13 @@ see Is this you?
 tap This is me
 gone Which account on Signal is yours?
 see Water the roses runs only on its days now
-tap Go to your chats
+tap Continue
+see Your phone is now a server
+shot moved-in-server
+# Signal came along, so nobody is asked where to write.
+tap Continue
+full: see May Luna use your apps?
+full: tap Not now
 see Garden plan
 shot moved-in-chats
 

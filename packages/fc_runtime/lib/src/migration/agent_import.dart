@@ -137,6 +137,8 @@ final class AgentImport {
         hue: hue % 10,
         model: model,
         maxTurns: agent.legacy.maxTurns,
+        temperature: agent.legacy.temperature,
+        maxOutputTokens: agent.legacy.maxOutputTokens,
       ).toJson(),
     );
   }

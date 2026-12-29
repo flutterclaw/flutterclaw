@@ -43,7 +43,14 @@ came through, and two permissions, *may approve* and *may administer*.
 - A tool whose permissions name one thing at a time (`HostTool.namingAction`), such as an
   app of the phone, is there for a routine that has been given a name, and only for what was
   named. `spend` asks in a chat with the owner too, because its card says what is paid.
-- A subagent has the limits of the turn that started it and cannot start others.
+- A subagent has the limits of the turn that started it and cannot start others. The
+  owner can have it be another agent. It then works with that agent's memory and files,
+  may use only what both agents have, asks as often as the stricter of the two, and an
+  "Always" counts only if both have it.
+- `agent_manage` makes, changes and deletes agents for the owner, not in routines. It
+  reaches name, emoji, description, personality and model, never what an agent may do or
+  when it asks. Deleting an agent asks, and so does replacing its personality, which only
+  the user wrote. No agent deletes itself.
 - A group gets `web_search`, `web_extract` and `clarify`. It never sees memory,
   the user profile or files. This holds for the chat, also when its owner writes in
   it from the app: a call of another tool is refused, offered or not.
@@ -127,9 +134,9 @@ has named for it in its form or has always allowed the agent. Everything else is
 nobody is there to ask, and it never pays. The bar is there for five seconds before its first touch,
 for whoever has the phone in their hands. A subagent has the apps of the turn that started it.
 
-**A phone that sleeps.** An agent can switch the screen on only if the user has set the phone to be
-reachable all the time (`energy.mode` is `always`) and has not turned that off under **Use other
-apps**. Then only a lock without a secret goes away, one that opens with a swipe. A phone with a PIN, a
+**A phone that sleeps.** An agent can switch the screen on only if the phone is a server all the time
+(`energy.mode` is `always` or `auto`) and the user has turned that on under **Use other apps**; it is off
+from the start. Then only a lock without a secret goes away, one that opens with a swipe. A phone with a PIN, a
 pattern, a password or a finger stays locked, nothing tries to get past it, and the agent says so.
 
 **The agent cannot answer for its user.** Three things keep them apart:
@@ -205,6 +212,15 @@ a secure lock, so that agents can wake it, leaves it open for everybody near it.
 The edition of Google Play has none of this: its build fails if the permission for it is there. Its
 agents open apps and links, and hand over what the user sends.
 
+## Writing in the chat of a messenger
+
+The owner can read in the app what the agent says to somebody in a messenger, and write there. The answer
+stays in the app unless `deliver` comes with that very message. Only the app itself and clients that may
+approve can ask for it, because something is said to another person in the owner's name; never a peer, a
+messenger, a routine, or a program on this phone, into which an agent that operates the screen could type. The choice is the permission, so there is no card. The model is told each time whether
+the chat gets its answer. What the owner wrote is never sent. A remark of the owner that comes
+too late for an answer to somebody else is answered in the app and not there.
+
 ## Channels
 
 A channel starts closed. An unknown sender gets one short answer with a code, and
@@ -230,6 +246,47 @@ these is you, compare the id, or the code of the request with the one in your ow
 A person who may write to the agent can still pass on the words of others. What they
 forward or quote reaches the model marked as text from elsewhere, and what the agent
 wants to do in such a turn is judged as after reading a web page.
+
+A device that is linked to WhatsApp receives everything the number receives. With the number of
+the user (`mode` `self`, the default) the adapter drops whatever is not the chat of the account
+with itself, before the inbox, the runtime or a log sees it. In that mode it also refuses to send anywhere
+else, and it marks nothing as read and reacts to nobody, so no mistake above it can write to a contact in the
+name of the user. Whoever writes in that chat holds the phone of the user, so linking makes the
+account an owner. With `number`, WhatsApp is a messenger like the others.
+
+Which devices an account has is what the servers of WhatsApp say, as for WhatsApp Web. Whoever
+controls them could add a device and speak to the agent as the user. This is not noticed here.
+
+The keys of the link are in `whatsapp/whatsapp.db`, encrypted with a key from the keychain
+that never leaves this phone. An old copy, or a second phone with the same keys, would use a
+key of the ratchet twice. So no backup has them: the backup that the app makes leaves the
+directory and the key out and keeps both when it is brought back, Android does not copy the
+directory, and iOS marks it as not to be backed up. They are deleted when the user unlinks
+the phone, also when WhatsApp cannot be reached. While the phone is locked and the keychain
+is closed the channel waits.
+
+The arithmetic of these keys is written in Dart. Agreeing on a secret takes the same steps
+for every key, but signing uses `BigInt` and AES looks bytes up in tables, so their time
+depends on the numbers. Measuring that takes a program on the same phone.
+[whatsapp.md](whatsapp.md) says how keys and files are handled.
+
+Version 1 kept the keys of the same link in the clear, in `<documents>/whatsapp-auth`. That
+directory is deleted once the link works from the new store, or with the data of version 1,
+after a question ([migration.md](migration.md#whatsapp)). Until then iOS does not back it up
+either, and Android never did.
+
+### Commands of the chat
+
+A command says who sent it. Those that change settings, routines, memory or permissions
+need the right to administer, which a messenger never has. Four are about the phone and
+are also the owner's in their own direct chat, where they may approve what an agent does:
+`/agent`, `/doctor`, `/export` and `/sh`. They are refused there while an agent operates
+the screen, because it could type them.
+
+`/sh` runs what the owner wrote, without a card: they wrote the command themselves. It runs
+in the sandbox only, never where the agent's tools for commands are turned off, never a
+command from the list of those that never run or from `approvals.deny`, and the agent does
+not see the output.
 
 ## The gateway
 
@@ -278,6 +335,7 @@ strangers connect to phones. The addresses follow the network as it changes.
 | Access token `fcat_…` | 12 hours | hash |
 | Refresh token `fcrt_…` | 30 days, replaced at every use | hash |
 | Token of an OpenClaw device | until the device is removed | hash |
+| Key of the webhook of a routine | until a new one is made or the routine is deleted | hash |
 | Ticket for one WebSocket | 30 seconds, once | in memory |
 | Sign-in request, sign-in code | 5 minutes, 2 minutes | in memory |
 | Setup code | 10 minutes, one device | in memory |
@@ -290,6 +348,11 @@ Hashes are plain SHA-256: the tokens are 256 random bits, so there is nothing to
 guess. Every client is listed with its last use and can be signed out, which closes
 its connections at once. Whether a client may approve actions or change settings
 can be changed at any time and applies to its next request.
+
+**The key of a webhook** belongs to one routine and does one thing: it tells that routine that something happened. It
+reads nothing, starts nothing else, and is no key of a client. It is shown once and stored as a hash. A wrong one is
+slowed down like every wrong key, and the answer does not say whether the routine exists. A backup that is
+restored on another phone has forgotten these keys.
 
 **What every client can do.** The two permissions are about approving and about settings.
 Without them, a client still reads all chats, routines and files of the agents, writes to the
@@ -403,7 +466,8 @@ write is a stranger here as well. A command of the sandbox that names `AGENTS.md
 asked about; one that changes the file without naming it is undone. Two things are not
 covered: a command that goes on in the background and writes to the file later, and
 other files, which the agent reads as data. A routine that read text of strangers
-cannot change what stays, because nobody is there to ask. The mode "never ask" turns
+cannot change what stays, because nobody is there to ask. What started a routine, such as a
+new page, a message or the body of a webhook, counts as such text from the first word. The mode "never ask" turns
 all of this off, except for the last sentence.
 
 A request for permission is a target as well. Names from a calendar, a contact or a
@@ -434,11 +498,22 @@ without a check and without a question to anybody.
 File tools resolve every path, symbolic links included, and refuse whatever lies
 outside the workspace.
 
+A download (`web_download`, or `pdf` with an address) goes through the same client and
+counts as writing, so a peer has to be allowed. The name the server gives is reduced to
+letters, digits and `.`, `_`, `-`, nothing is ever replaced, and `AGENTS.md` cannot be
+written this way. What was saved is text of others: the result is marked, and the
+conversation counts as having read it.
+
 A tool of an MCP server is asked about again when the server changes its description,
 unless it says that it only reads. Everything the server sends, also its errors, is
 marked as text of others.
 
-A skill is text that the agent follows, so installing one is trusting its author. Its
+A skill is text that the agent follows, so installing one is trusting its author. An
+agent can search for skills and ask to install one (`skill_hub`, for the owner, not in
+routines). The card says where it comes from, what the check found and what its author
+says of it, and what is then installed is what the card showed: nothing, if it could not be
+looked at. No mode, rule or earlier
+answer stands in for the user here, "never ask" included. Its
 files are checked before they are stored: no paths out of its folder, no links, 200 files
 and 5 MB at most. A search for typical attacks turns a suspicious skill off and says why.
 It finds the careless ones and proves nothing about the others. What it found stays with
@@ -472,7 +547,7 @@ site that the user has allowed. Another subdomain is another site. `https` and `
 
 | What | Asks about |
 |---|---|
-| `web_extract`, `browser_navigate`, `media`, `open` | the address |
+| `web_extract`, `web_download`, `pdf`, `browser_navigate`, `media`, `open` | the address |
 | `http_request`, when it only reads | the address and the headers |
 | `vision_analyze`, `image_generate`, `delegate_task` | the addresses of pictures |
 | `browser_type`, which searches in a page | words that the user has not written |
@@ -649,13 +724,17 @@ happens silently, so the owner learns of it.
 **What it does not stop.** Whoever holds the phone while it is unlocked can read notices,
 if they show what is in them, refuse a request and stop a run. For five minutes
 after the owner opened a picker from the app, or on Android a link, coming back needs no
-proof. A conversation by voice stops in front of the door and goes on behind it. Whoever
-has the open app can read all chats, write to the agents, answer their requests and change
-other settings, such as the mode for permissions, MCP servers and routines.
+proof. A conversation by voice stops in front of the door and goes on behind it. A live call also
+goes on while the phone is locked or another app is open, like a telephone call: until it
+ends, whoever is near the phone speaks as the owner. Actions that ask still wait for a
+finger on the card, behind the door, and a spoken yes counts for nothing. After ten minutes
+without a word the call ends. Whoever has the open app can read all chats, write to the
+agents, answer their requests and change other settings, such as the mode for permissions,
+MCP servers and routines.
 
 Without the lock, a minute is enough to make an access key, to sign in from another device, or
 to make a backup without a password and take it along. Keys and devices are listed under
-*Settings, This phone, Who can use this phone* with their last use and can be removed there.
+*Server, Who has access* with their last use and can be removed there.
 Nothing tells of a backup afterwards.
 
 Turning the lock on and off asks once. *Delete everything* turns it off with all other

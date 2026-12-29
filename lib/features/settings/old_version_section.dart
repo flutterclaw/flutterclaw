@@ -18,6 +18,7 @@ class OldVersionSection extends ConsumerStatefulWidget {
     required this.isWaiting,
     required this.canDelete,
     required this.onChanged,
+    this.hasWhatsAppLink = false,
     super.key,
   });
 
@@ -25,6 +26,9 @@ class OldVersionSection extends ConsumerStatefulWidget {
 
   /// It could not be brought over, and that can be tried again.
   final bool isWaiting;
+
+  /// The keys of the old link of WhatsApp are part of it.
+  final bool hasWhatsAppLink;
 
   /// Only agents that work show that nothing of it is needed any more.
   final bool canDelete;
@@ -55,12 +59,15 @@ class _OldVersionSectionState extends ConsumerState<OldVersionSection>
 
   Future<void> _delete() async {
     final words = context.words;
+    final message = widget.isWaiting
+        ? words.settingsStorageOldLoseText
+        : words.settingsStorageOldText(words.bytes(widget.bytes));
     final sure = await showFcConfirm(
       context,
       title: words.settingsStorageOldTitle,
-      message: widget.isWaiting
-          ? words.settingsStorageOldLoseText
-          : words.settingsStorageOldText(words.bytes(widget.bytes)),
+      message: widget.hasWhatsAppLink
+          ? '$message\n\n${words.settingsStorageOldWhatsApp}'
+          : message,
       confirm: words.settingsStorageOldDelete,
       destructive: true,
     );

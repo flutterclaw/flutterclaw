@@ -10,6 +10,9 @@ import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
 import 'package:meta/meta.dart';
 
+import 'whatsapp_opener.dart';
+import 'whatsapp_version1.dart';
+
 /// Where a node keeps its data and what it calls itself.
 @immutable
 final class NodeOptions {
@@ -17,6 +20,7 @@ final class NodeOptions {
     required this.home,
     required this.version,
     this.cacheDirectory,
+    this.version1Documents,
   });
 
   /// Data directory. Created if needed.
@@ -27,6 +31,10 @@ final class NodeOptions {
 
   /// For things that can be downloaded again. Null keeps them in [home].
   final String? cacheDirectory;
+
+  /// The documents directory, in which version 1 kept its data. Null where
+  /// there was no version 1.
+  final String? version1Documents;
 }
 
 /// Everything that makes a phone an agent others can talk to, in one isolate.
@@ -37,24 +45,22 @@ final class LocalNode {
     required this.channels,
     required this._http,
     required this._services,
+    required this.version1WhatsApp,
   });
 
   /// Opens the data in [NodeOptions.home] and starts to work.
   ///
   /// [configure] is merged into the configuration before the gateway opens its
-  /// ports. [llm], [clock] and [channelKinds] are for tests.
+  /// ports. [whatsApp] makes the client of WhatsApp, without which the phone
+  /// does not offer it. [llm], [clock] and [channelKinds] are for tests.
   static Future<LocalNode> start(
     NodeOptions options, {
     required HostServices host,
     JsonMap configure = const {},
     LlmBackendFactory? llm,
     Clock clock = const SystemClock(),
-    List<ChannelKind> channelKinds = const [
-      TelegramChannel(),
-      SignalChannel(),
-      DiscordChannel(),
-      SlackChannel(),
-    ],
+    WhatsAppFactory? whatsApp = linkedWhatsApp,
+    List<ChannelKind>? channelKinds,
   }) async {
     final client = IOClient(
       HttpClient()
@@ -67,6 +73,7 @@ final class LocalNode {
     LocalRuntime? runtime;
     ClawGateway? gateway;
     LocalChannelHub? channels;
+    Version1WhatsApp? version1;
     try {
       runtime = await LocalRuntime.open(
         home: options.home,
@@ -90,6 +97,18 @@ final class LocalNode {
             ),
       );
       if (configure.isNotEmpty) await runtime.config.patch(configure);
+      if (options.version1Documents case final documents?
+          when whatsApp != null) {
+        final config = runtime.config;
+        version1 = Version1WhatsApp(
+          documents: documents,
+          database: whatsAppDatabase(options.home),
+          key: () => whatsAppStoreKey(host.secrets),
+          settings: () => asJsonMap(config.value('channels.whatsapp')),
+          turnOn: (settings) =>
+              channels!.configure('whatsapp', settings: settings),
+        );
+      }
       gateway = ClawGateway(
         runtime: runtime,
         clients: ClientStore(
@@ -100,21 +119,41 @@ final class LocalNode {
       );
       channels = LocalChannelHub(
         runtime,
-        kinds: channelKinds,
+        kinds:
+            channelKinds ??
+            [
+              if (whatsApp != null)
+                WhatsAppChannel(
+                  whatsAppOpener(
+                    whatsApp,
+                    home: options.home,
+                    host: host,
+                    clock: clock,
+                    beforeOpening: version1?.bringOver,
+                  ),
+                ),
+              const TelegramChannel(),
+              const SignalChannel(),
+              const DiscordChannel(),
+              const SlackChannel(),
+            ],
         http: services,
         clock: clock,
       );
       runtime.attachChannels(channels);
       await gateway.start();
       await channels.start();
+      version1?.follow(channels);
       return LocalNode._(
         runtime: runtime,
         gateway: gateway,
         channels: channels,
         http: client,
         services: services,
+        version1WhatsApp: version1,
       );
     } on Object {
+      await version1?.close();
       await channels?.close();
       await gateway?.close();
       await runtime?.close(grace: Duration.zero);
@@ -127,6 +166,9 @@ final class LocalNode {
   final LocalRuntime runtime;
   final ClawGateway gateway;
   final LocalChannelHub channels;
+
+  /// Null without WhatsApp, and where there was no version 1.
+  final Version1WhatsApp? version1WhatsApp;
   final http.Client _http;
   final ServiceClient _services;
   Future<void>? _closing;
@@ -140,8 +182,12 @@ final class LocalNode {
   /// The app runs again.
   Future<void> resume() => Future.wait([gateway.resumed(), channels.resume()]);
 
-  /// The phone joined or left a network.
-  Future<void> networkChanged() => gateway.networkChanged();
+  /// The phone joined or left a network. Completes when the gateway has followed;
+  /// the channels need some seconds to find out which connections are gone.
+  Future<void> networkChanged() {
+    unawaited(channels.networkChanged());
+    return gateway.networkChanged();
+  }
 
   /// Finishes what runs, for at most [grace], and closes everything.
   Future<void> close({Duration grace = const Duration(seconds: 3)}) =>
@@ -150,6 +196,7 @@ final class LocalNode {
   Future<void> _close(Duration grace) async {
     // From the outside in, so that nobody asks a runtime that is gone.
     await gateway.close();
+    await version1WhatsApp?.close();
     await channels.close();
     await runtime.close(grace: grace);
     _services.close();

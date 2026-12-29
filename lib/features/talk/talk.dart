@@ -14,7 +14,7 @@ export 'talk_state.dart';
 
 /// A conversation by voice: hears, sends, reads the answer aloud while it is
 /// being written, and hears again.
-final class Talk {
+final class Talk implements Talking {
   /// Takes over [chat] and closes it at the end.
   Talk({
     required this._speech,
@@ -58,7 +58,14 @@ final class Talk {
   static const int _mostLines = 12;
 
   final LiveValue<TalkState> _state = LiveValue(const TalkState());
+  @override
   Live<TalkState> get state => _state;
+
+  @override
+  ChatHandle get chat => _chat;
+
+  @override
+  bool get goesOnUnseen => false;
 
   final List<StreamSubscription<Object?>> _subscriptions = [];
   final List<TalkLine> _lines = [];
@@ -87,7 +94,7 @@ final class Talk {
     _look();
   }
 
-  /// The user has read [TalkState.question] and wants the message sent.
+  @override
   void agree() {
     if (_isClosed || _turn.question == null) return;
     _turn.resend();
@@ -97,6 +104,7 @@ final class Talk {
 
   /// A tap on the orb: interrupts the agent, says that the user has finished, or
   /// goes on after a rest.
+  @override
   void tap() {
     if (_isClosed || _isAway || _isSending) return;
     switch (_phase) {
@@ -120,7 +128,8 @@ final class Talk {
             _turn.settle();
           case TalkRest.quiet ||
               TalkRest.interrupted ||
-              TalkRest.headphonesGone:
+              TalkRest.headphonesGone ||
+              TalkRest.dropped:
         }
         _become(const Starting());
         unawaited(_speech.hush().whenComplete(_goOn));
@@ -130,6 +139,7 @@ final class Talk {
     }
   }
 
+  @override
   void mute({required bool isMuted}) {
     if (_isMuted == isMuted || _isClosed) return;
     _isMuted = isMuted;
@@ -138,13 +148,14 @@ final class Talk {
     _listen();
   }
 
-  /// Goes along with what is said next.
+  @override
   void addFile(ChatFile file) {
     _files = [..._files, file];
     _show();
   }
 
   /// The user looks at something else. Neither hears nor speaks until [back].
+  @override
   void away() {
     if (_isAway || _isClosed) return;
     _isAway = true;
@@ -155,6 +166,7 @@ final class Talk {
     _show();
   }
 
+  @override
   void back() {
     if (!_isAway || _isClosed) return;
     _isAway = false;
@@ -163,7 +175,8 @@ final class Talk {
     _look();
   }
 
-  /// What the agent does goes on. What was said and not sent becomes the draft.
+  /// What was said and not sent becomes the draft.
+  @override
   void close() {
     if (_isClosed) return;
     _hearer.stop();
@@ -325,7 +338,10 @@ final class Talk {
           TalkRest.question ||
           TalkRest.failed:
         unawaited(_tell(_words.rest(reason)));
-      case TalkRest.quiet || TalkRest.interrupted || TalkRest.headphonesGone:
+      case TalkRest.quiet ||
+          TalkRest.interrupted ||
+          TalkRest.headphonesGone ||
+          TalkRest.dropped:
     }
     _show();
   }

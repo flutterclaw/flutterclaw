@@ -125,8 +125,12 @@ abstract interface class CronService {
   /// Newest first.
   List<CronRun> runs(String jobId, {int limit = 20});
 
+  /// What starts routines apart from the time.
+  CronTriggers get triggers;
+
   /// The next [count] times the schedule matches, for a preview. Throws a
-  /// `RuntimeRefusal` when it is not valid or never matches.
+  /// `RuntimeRefusal` when it is not valid or never matches. Empty when nobody
+  /// can know them.
   List<DateTime> preview(CronSchedule schedule, {int count = 3});
 }
 
@@ -287,7 +291,15 @@ abstract interface class FileService {
 
   Future<List<int>> read(String agentId, String path, {int? maxBytes});
 
-  Future<void> write(String agentId, String path, List<int> bytes);
+  /// Creates the file or replaces what it says. With a [base] it is refused
+  /// with `revision_conflict` when the file does not say that any more, and
+  /// nothing is written. A file that is not there says nothing.
+  Future<void> write(
+    String agentId,
+    String path,
+    List<int> bytes, {
+    List<int>? base,
+  });
 
   Future<void> createDirectory(String agentId, String path);
 

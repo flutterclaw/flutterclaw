@@ -63,6 +63,15 @@ String? memberId(String messenger, Member member, String text) {
         RegExp(r'^group\.[A-Za-z0-9+/=_-]{8,}$').hasMatch(typed),
         typed,
       );
+    case ('whatsapp', Member.person):
+      // The form in which it arrives.
+      final number = bareNumber(typed);
+      return when(
+        RegExp(r'^\+[1-9]\d{6,14}$').hasMatch(number),
+        '${number.replaceFirst('+', '')}@s.whatsapp.net',
+      );
+    case ('whatsapp', Member.group):
+      return when(RegExp(r'^[\d-]{10,40}@g\.us$').hasMatch(typed), typed);
     case _:
       return when(typed.isNotEmpty && !typed.contains(RegExp(r'\s')), typed);
   }

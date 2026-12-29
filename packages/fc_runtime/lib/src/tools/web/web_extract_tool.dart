@@ -25,8 +25,8 @@ final class WebExtractTool extends Tool
     name: 'web_extract',
     description:
         'Read web pages as Markdown. Of a long page you get the beginning and '
-        'the end, and a path to read the rest with read_file. Cannot open PDF '
-        'files, or pages that need a login or scripts.',
+        'the end, and a path to read the rest with read_file. Cannot read PDF '
+        'files (pdf does), or pages that need a login or scripts.',
     parameters: schema(
       {
         'urls': list(text(), 'Up to 5 addresses.', max: _maxUrls),

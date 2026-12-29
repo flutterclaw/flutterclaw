@@ -37,6 +37,9 @@ import '../features/routines/edit_routine.dart';
 import '../features/routines/routine_page.dart';
 import '../features/routines/routines_page.dart';
 import '../features/search/search_page.dart';
+import '../features/server/server_mode_page.dart';
+import '../features/server/server_page.dart';
+import '../features/server/server_test_page.dart';
 import '../features/services/service_page.dart';
 import '../features/services/services_page.dart';
 import '../features/services/web_search_page.dart';
@@ -56,14 +59,13 @@ import '../features/this_phone/connection_page.dart';
 import '../features/this_phone/connections_page.dart';
 import '../features/this_phone/helper_page.dart';
 import '../features/this_phone/linux_page.dart';
-import '../features/this_phone/this_phone_page.dart';
 import '../features/welcome/welcome.dart';
 import 'navigation/place.dart';
 
 /// The first page of each destination.
 Widget listOf(Destination destination) => switch (destination) {
   Destination.chats => const ChatsPage(),
-  Destination.inbox => const InboxPage(),
+  Destination.server => const ServerPage(),
   Destination.routines => const RoutinesPage(),
   Destination.agents => const AgentsPage(),
   Destination.search => const SearchPage(),
@@ -76,6 +78,7 @@ Widget pageOf(Spot spot) => switch (spot) {
   ),
   ChatDetailsSpot(:final chat) => ChatDetailsPage(chat: chat),
   ArchivedChatsSpot() => const ArchivedChatsPage(),
+  InboxSpot() => const InboxPage(),
   RoutineSpot(:final machineId, :final routineId) => RoutinePage(
     machineId: machineId,
     routineId: routineId,
@@ -127,7 +130,8 @@ Widget pageOf(Spot spot) => switch (spot) {
   AccountSpot(:final providerId) => AccountPage(providerId: providerId),
   MachinesSpot() => const MachinesPage(),
   MachineSpot(:final machineId) => MachinePage(machineId: machineId),
-  ThisPhoneSpot() => const ThisPhonePage(),
+  ThisPhoneSpot() => const ServerPage(isDestination: false),
+  ServerTestSpot() => const ServerTestPage(),
   ConnectionsSpot() => const ConnectionsPage(),
   ConnectionSpot(:final clientId) => ConnectionPage(clientId: clientId),
   HelperSpot(:final nodeId) => HelperPage(nodeId: nodeId),
@@ -165,6 +169,7 @@ Widget pageOfCover(Cover cover) => switch (cover) {
   SettingsCover() => const SettingsPage(),
   SearchCover() => const SearchPage(),
   WelcomeCover() => const Welcome(),
+  ServerModeCover() => const ServerModePage(),
   AddAccountCover(:final providerId) => AddAccount(providerId: providerId),
   AddMachineCover(:final input) => AddMachine(input: input),
   MoveMachineCover(:final machineId, :final input) => MoveMachine(

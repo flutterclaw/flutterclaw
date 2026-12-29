@@ -7,8 +7,8 @@ import android.content.Intent
 import android.os.IBinder
 
 /**
- * Keeps the process alive while the user wants the agent to be available. It holds no wake lock:
- * the phone sleeps, and network traffic and alarms wake it.
+ * Keeps the process alive while the user wants the agent to be available. Whether it also keeps the
+ * phone awake is the choice of [ServiceHold]; otherwise network traffic and alarms wake it.
  *
  * The type is `connectedDevice`, because what it does is keep connections to other devices and
  * servers. Unlike `dataSync` that type has no time limit and may start after a boot.
@@ -24,7 +24,7 @@ internal class FcService : Service() {
             return START_NOT_STICKY
         }
         // Without an intent the system starts it again after it had to end the process.
-        return if (controller.started(this)) START_STICKY else START_NOT_STICKY
+        return if (controller.started(this, isRestart = intent == null)) START_STICKY else START_NOT_STICKY
     }
 
     // The window closes and the service goes on: that is what it is for.

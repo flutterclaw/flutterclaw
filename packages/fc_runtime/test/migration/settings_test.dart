@@ -144,6 +144,18 @@ void main() {
     );
   });
 
+  test('whoever kept it from starting by itself is left in peace', () async {
+    for (final (startsAlone, mode) in [(false, 'open'), (null, 'auto')]) {
+      final phone = UpdatedPhone();
+      phone.legacy.config({
+        'gateway': {'auto_start': ?startsAlone},
+      });
+      final runtime = await phone.update();
+      expect(runtime.config.value('energy.mode'), mode);
+      expect(runtime.config.value('energy.reliability'), 'auto');
+    }
+  });
+
   test('only a limit that the user chose stays one', () async {
     final phone = UpdatedPhone();
     // 40 came with the installation, 20 with every agent added later.
@@ -159,6 +171,41 @@ void main() {
     });
     final runtime = await phone.update();
     expect(runtime.agents.all.map((agent) => agent.maxTurns), [60, 60, 7]);
+  });
+
+  for (final (old, voice) in [
+    ('Kore', 'Kore'),
+    ('Puck', null), // Came with the installation.
+    ('Shimmer', null),
+    ('../x', null),
+  ]) {
+    test('the voice of calls: $old', () async {
+      final phone = UpdatedPhone();
+      phone.legacy.config({
+        'agents': {
+          'defaults': {'live_voice_name': old},
+        },
+      });
+      final runtime = await phone.update();
+      expect(runtime.config.value('voice_call.voice'), voice);
+    });
+  }
+
+  test('variety and length of answers stay when the user chose them', () async {
+    final phone = UpdatedPhone();
+    phone.legacy.config({
+      'agent_profiles': [
+        {'id': 'a', 'name': 'A', 'temperature': 0.7, 'max_tokens': 8192},
+        {'id': 'b', 'name': 'B', 'temperature': 0.2, 'max_tokens': 2000},
+      ],
+    });
+    final runtime = await phone.update();
+    expect(
+      runtime.agents.all.map(
+        (agent) => (agent.temperature, agent.maxOutputTokens),
+      ),
+      [(null, null), (0.2, 2000)],
+    );
   });
 
   test('of two agents with the same id the first one has the chats', () async {

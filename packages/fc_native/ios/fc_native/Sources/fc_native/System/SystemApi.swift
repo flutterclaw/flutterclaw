@@ -69,6 +69,17 @@ final class SystemApi: @preconcurrency SystemHostApi {
 
   func isServiceRunning() -> Bool { false }
 
+  func wasServiceStoppedByUser() -> Bool { false }
+
+  func setServiceUpkeep(upkeep: NativeServiceUpkeep) {}
+
+  func serviceRun() -> NativeServiceRun? { nil }
+
+  func askForBatteryExemption() throws {
+    throw NativeError(
+      code: "unsupported", message: "iOS optimizes the battery for every app", details: nil)
+  }
+
   /// iOS does not tell an app why it was ended.
   func lastExit() -> NativeExit? { nil }
 
@@ -87,6 +98,8 @@ final class SystemApi: @preconcurrency SystemHostApi {
   func copyText(text: String, isSecret: Bool) { CopiedText.put(text, isSecret: isSecret) }
 
   func setKeepAwake(on: Bool) { UIApplication.shared.isIdleTimerDisabled = on }
+
+  func setScreenDimmed(on: Bool) { native.screenDimmer.set(on) }
 
   func setPrivateScreen(on: Bool) { native.privacyCover.set(on) }
 

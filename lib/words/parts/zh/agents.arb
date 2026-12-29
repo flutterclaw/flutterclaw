@@ -4,8 +4,6 @@
   "agentsFirstMore": "它住在这部手机里，为你做事",
   "agentsNone": "这里没有智能体",
   "agentsUnknown": "暂无信息",
-  "agentsConnect": "连接电脑或服务器",
-  "agentsConnectMore": "Hermes 和 OpenClaw 的智能体会显示在这里，与本机上的智能体并列。",
   "agentsPhoneOffline": "本机处于离线状态。",
   "agentsWaiting": "等你回应",
   "agentsWaitingIn": "在“{chat}”中等你回应",

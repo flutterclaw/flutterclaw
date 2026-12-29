@@ -4,6 +4,8 @@ library;
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_hermes/fc_hermes.dart';
 
+import '../api/timeline.dart';
+
 /// The part a row plays.
 enum RowRole {
   /// The user, or somebody else, said it.
@@ -73,6 +75,18 @@ extension RowFacts on HermesMessage {
       raw.object('display_metadata') ??
       tryDecodeJsonObject(raw.str('display_metadata')) ??
       const {};
+
+  /// What became of sending it to a messenger, if it is not there.
+  Undelivered? get undelivered => switch (metadata.object('delivery')) {
+    {'channel': final String channel} && final fate => Undelivered(
+      channel: channel,
+      state:
+          UndeliveredState.values.asNameMap()[fate.str('status')] ??
+          UndeliveredState.unknown,
+      reason: fate.text('reason'),
+    ),
+    _ => null,
+  };
 
   RowRole get part {
     if (raw.str('row_kind') == 'compaction' ||

@@ -56,7 +56,8 @@ internal class GuestProcess private constructor(
     /** Ends the command and everything it started, with [CANCELLED] as its exit code. */
     fun stop() = requestStop(CANCELLED)
 
-    private fun write(bytes: ByteArray) {
+    /** Adds to the standard input, behind what waits already. */
+    fun write(bytes: ByteArray) {
         synchronized(lock) {
             if (isReaped || closesInput) return
             input.addLast(bytes)
@@ -64,7 +65,8 @@ internal class GuestProcess private constructor(
         wakeUp()
     }
 
-    private fun closeInput() {
+    /** The command reads the end of its input once it has read what waits. */
+    fun closeInput() {
         synchronized(lock) { closesInput = true }
         wakeUp()
     }
@@ -275,13 +277,17 @@ internal class GuestProcess private constructor(
 
         private fun now() = TimeUnit.NANOSECONDS.toMillis(System.nanoTime())
 
-        /** Starts [command], which gets [stdin] and then the end of its input. */
+        /**
+         * Starts [command], which gets [stdin] and then, unless [keepsInputOpen], the end of its
+         * input.
+         */
         fun start(
             name: String,
             command: GuestCommandLine,
             stdin: ByteArray?,
             limits: Limits,
             listener: GuestListener,
+            keepsInputOpen: Boolean = false,
         ): GuestProcess {
             val wake = NativeProc.check(NativeProc.pipe(), "pipe")
             val spawned = NativeProc.spawn(
@@ -292,7 +298,7 @@ internal class GuestProcess private constructor(
             val (pid, input, output, status) = NativeProc.check(spawned, "Starting a process")
             val process = GuestProcess(name, pid, input, output, status, wake, limits, listener)
             if (stdin != null) process.write(stdin)
-            process.closeInput()
+            if (!keepsInputOpen) process.closeInput()
             thread(name = "sandbox-$name", isDaemon = true) { process.Pump().run() }
             return process
         }

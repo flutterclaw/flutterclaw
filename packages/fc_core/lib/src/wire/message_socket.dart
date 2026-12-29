@@ -100,6 +100,29 @@ final class IoMessageSocket implements MessageSocket {
   final Completer<SocketClose> _done = Completer();
   late final StreamSubscription<Object?> _subscription;
 
+  Future<bool>? _probe;
+
+  /// Asks the other side once whether it is still there, and closes the socket
+  /// when it does not answer within about twice [patience]. For a phone that has
+  /// slept: its connections may have died without a word.
+  Future<bool> probe({Duration patience = const Duration(seconds: 6)}) =>
+      _probe ??= _ask(patience).whenComplete(() => _probe = null);
+
+  Future<bool> _ask(Duration patience) async {
+    if (!isOpen) return false;
+    // Sends a ping after this time and waits as long for the answer.
+    _socket.pingInterval = patience;
+    final over = Completer<void>();
+    final timer = Timer(patience * 2 + patience ~/ 4, over.complete);
+    try {
+      await Future.any([over.future, _done.future]);
+    } finally {
+      timer.cancel();
+      _socket.pingInterval = null;
+    }
+    return isOpen;
+  }
+
   @override
   Stream<String> get messages => _incoming.stream;
 

@@ -156,6 +156,19 @@ void main() {
       ),
       throwsA(isA<RuntimeRefusal>()),
     );
+    await expectLater(
+      engine.subagents.spawn(
+        List.filled(9, const SubagentTask(goal: 'x')),
+        context(Principal.owner, session.id),
+      ),
+      throwsA(
+        isA<RuntimeRefusal>().having(
+          (refusal) => refusal.detail,
+          'detail',
+          'Give between 1 and 8 tasks.',
+        ),
+      ),
+    );
     engine.llm.fallback = FakeLlm.hang();
     final [handle] = await engine.subagents.spawn(const [
       SubagentTask(goal: 'x'),

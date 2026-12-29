@@ -90,6 +90,7 @@ final class HermesSender implements ChatSender {
     required String text,
     required List<JsonMap> files,
     required SendMode mode,
+    bool isShared = false,
     String? agreedTo,
     CancelToken? cancel,
   }) => _line.attempt(
@@ -129,6 +130,8 @@ final class HermesSender implements ChatSender {
       final isNote =
           mode == SendMode.now &&
           state.isRunning &&
+          // The answer may go to somebody else, or this one to nobody.
+          !state.isInMessenger &&
           files.isEmpty &&
           others.isEmpty &&
           !isRepeated &&
@@ -137,7 +140,16 @@ final class HermesSender implements ChatSender {
       if (isNote && await _steer(chat, id, parts.text, state.pending, cancel)) {
         return;
       }
-      await _submit(chat, id, parts, mode, state.pending, text, cancel);
+      await _submit(
+        chat,
+        id,
+        parts,
+        mode,
+        state.pending,
+        text,
+        cancel,
+        isShared: isShared,
+      );
     }),
   );
 
@@ -188,8 +200,16 @@ final class HermesSender implements ChatSender {
       final opening = await lease.snapshot;
       return await work(
         open == null
-            ? (isRunning: opening.isRunning, pending: opening.pending)
-            : (isRunning: open.isRunning, pending: open.facts.pending),
+            ? (
+                isRunning: opening.isRunning,
+                isInMessenger: opening.info.messenger != null,
+                pending: opening.pending,
+              )
+            : (
+                isRunning: open.isRunning,
+                isInMessenger: open.facts.messenger != null,
+                pending: open.facts.pending,
+              ),
       );
     } finally {
       lease.release();
@@ -254,8 +274,9 @@ final class HermesSender implements ChatSender {
     SendMode mode,
     List<HermesAdmission> pending,
     String typed,
-    CancelToken? cancel,
-  ) async {
+    CancelToken? cancel, {
+    required bool isShared,
+  }) async {
     final stops = _handovers.stoppedBy(id);
     final prompt = _handovers.promptOf(id);
     // The gateway of this app keeps the line that was typed beside what a
@@ -282,6 +303,7 @@ final class HermesSender implements ChatSender {
         attachments: parts.attachments,
         goalResume: prompt?.goal,
         queued: mode == SendMode.afterThis,
+        isDelivered: isShared,
         interruptAdmissionId: stops == pending.working?.id ? stops : null,
         cancel: cancel,
       );
@@ -395,4 +417,8 @@ final class HermesSender implements ChatSender {
   }
 }
 
-typedef _ChatState = ({bool isRunning, List<HermesAdmission> pending});
+typedef _ChatState = ({
+  bool isRunning,
+  bool isInMessenger,
+  List<HermesAdmission> pending,
+});

@@ -6,8 +6,12 @@ import 'package:logging/logging.dart';
 import '../api/host.dart';
 import '../api/principal.dart';
 import '../api/tool.dart';
+import 'net/safe_http.dart';
 import 'text_window.dart';
+import 'tool_failure.dart';
 import 'tool_traits.dart';
+import 'web/download.dart';
+import 'web/web_page.dart';
 
 final Logger _log = Logger('fc.tools');
 
@@ -24,11 +28,23 @@ final class HostToolAdapter extends Tool
   HostToolAdapter(
     this.tool,
     this._provider, {
+    this._http,
+    this._isMetered,
     this._patience = const Duration(seconds: 3),
   });
 
   final HostTool tool;
   final HostToolProvider _provider;
+
+  /// For [HostTool.download]; a tool without one needs neither.
+  final SafeHttp? _http;
+  final bool Function()? _isMetered;
+
+  /// The address this call wants downloaded, or null.
+  String? _downloadOf(JsonMap arguments) => switch (tool.download) {
+    final download? => arguments.text(download.address)?.trim(),
+    null => null,
+  };
 
   /// How long the platform may take to describe a call, with the user waiting
   /// for the card.
@@ -56,8 +72,13 @@ final class HostToolAdapter extends Tool
   ].reduce((a, b) => a.index <= b.index ? a : b);
 
   @override
-  ToolRisk riskOf(JsonMap arguments) =>
-      tool.actionRisks[arguments.str('action')] ?? descriptor.risk;
+  ToolRisk riskOf(JsonMap arguments) {
+    final risk = tool.actionRisks[arguments.str('action')] ?? descriptor.risk;
+    // A download puts a file into the workspace.
+    return _downloadOf(arguments) != null && risk.index < ToolRisk.write.index
+        ? ToolRisk.write
+        : risk;
+  }
 
   HostAction? _actionOf(JsonMap arguments) =>
       tool.actions[arguments.str('action')];
@@ -91,6 +112,8 @@ final class HostToolAdapter extends Tool
     if (arguments.str(tool.pageTextArgument ?? '') case final text?
         when text.trim().isNotEmpty)
       WebRequest.inPage(text),
+    if (webUrlIn(_downloadOf(arguments)) case final address?)
+      WebRequest(address),
   ];
 
   /// With all that a page can read of its address, also behind the `#`.
@@ -162,6 +185,35 @@ final class HostToolAdapter extends Tool
   }
 
   @override
-  Future<ToolResult> run(JsonMap arguments, ToolContext context) => _provider
+  Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
+    final address = _downloadOf(arguments);
+    if (address == null) return _run(arguments, context);
+    final (address: from, path: into) = tool.download!;
+    if (arguments.text(into) != null) {
+      throw ToolFailure('Give either "$from" or "$into", not both.');
+    }
+    final saved = await downloadInto(
+      _http ?? (throw StateError('$name has no way to download')),
+      context,
+      parseWebUrl(address),
+      isMetered: _isMetered?.call() ?? false,
+    );
+    final result = await _run({
+      for (final MapEntry(:key, :value) in arguments.entries)
+        if (key != from) key: value,
+      into: saved.path,
+    }, context);
+    return ToolResult(
+      text:
+          'Saved as ${saved.path}. Use that as "$into" from now on.\n\n'
+          '${result.text}',
+      isError: result.isError,
+      media: result.media,
+      summary: result.summary,
+      data: result.data,
+    );
+  }
+
+  Future<ToolResult> _run(JsonMap arguments, ToolContext context) => _provider
       .run(HostToolCall(name: name, arguments: arguments, context: context));
 }

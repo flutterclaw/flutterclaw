@@ -164,23 +164,7 @@ class _LendingPageState extends ConsumerState<LendingPage> {
           ],
         ),
       ),
-      if (alone) SliverToBoxAdapter(child: _nobody(context)),
     ];
-  }
-
-  Widget _nobody(BuildContext context) {
-    final words = context.words;
-    return FcSection(
-      header: words.lendingOthers,
-      footer: words.lendingNobodyText,
-      children: [
-        FcButtonRow(
-          label: words.lendingAddMachine,
-          icon: FcIcon.add,
-          onPressed: () => context.cover(const AddMachineCover()),
-        ),
-      ],
-    );
   }
 
   /// Whoever asks right now does not have to be looked for.

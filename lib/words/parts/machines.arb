@@ -406,9 +406,9 @@
   "machinesFindClosedWhy": "OpenClaw is closed to the outside at first. Tailscale opens it for the devices in your private network.",
   "machinesFindClosedServe": "Type this on the computer.",
   "machinesFindClosedRestart": "Restart OpenClaw, then make the code.",
-  "machinesFindPhoneOpen": "On the other phone, open the settings, then “This phone”, then “Who can use this phone”.",
+  "machinesFindPhoneOpen": "On the other phone, open “Server”, then “Who has access”.",
   "@machinesFindPhoneOpen": {
-    "description": "Quotes settingsThisPhone and phoneWho"
+    "description": "Quotes appServer and serverWho"
   },
   "machinesFindPhoneReach": "Choose “Same Wi-Fi or VPN”.",
   "@machinesFindPhoneReach": {

@@ -1,5 +1,6 @@
 import 'package:fc_core/fc_core.dart';
 
+import '../../api/host.dart';
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../tool_traits.dart';
@@ -20,29 +21,38 @@ commandFloor(Kernel kernel, Tool tool, JsonMap arguments) {
   final runner = tool as RunsShellCommands;
   final command = runner.commandOf(arguments);
   if (command == null) return nothing;
-  if (_isDenied(kernel.config.value('approvals.deny'), command)) {
-    return (
-      refusal: 'The user does not allow this command.',
-      findings: const [],
-      devices: const {},
-    );
-  }
-  return switch (judgeCommand(
+  final verdict = judgeCommand(
     command,
     directory: runner.directoryOf(arguments),
-  )) {
-    CommandForbidden(:final reason) => (
-      refusal: 'This command was blocked: $reason.',
-      findings: const [],
-      devices: const {},
-    ),
+  );
+  final refusal = _refusalOf(kernel, command, verdict);
+  if (refusal != null) {
+    return (refusal: refusal, findings: const [], devices: const {});
+  }
+  return switch (verdict) {
     CommandRisky(:final findings, :final devices) => (
       refusal: null,
       findings: findings,
       devices: devices,
     ),
-    CommandFine() => nothing,
+    CommandFine() || CommandForbidden() => nothing,
   };
+}
+
+/// Why [command] never runs, in any mode and for anybody. Null when it may.
+String? commandRefusal(Kernel kernel, String command) => _refusalOf(
+  kernel,
+  command,
+  judgeCommand(command, directory: ShellExecutor.workspacePath),
+);
+
+String? _refusalOf(Kernel kernel, String command, CommandVerdict verdict) {
+  if (_isDenied(kernel.config.value('approvals.deny'), command)) {
+    return 'The user does not allow this command.';
+  }
+  return verdict is CommandForbidden
+      ? 'This command was blocked: ${verdict.reason}.'
+      : null;
 }
 
 bool _isDenied(Object? setting, String command) {

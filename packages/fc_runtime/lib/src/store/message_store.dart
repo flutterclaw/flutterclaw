@@ -114,6 +114,10 @@ final class MessageStore {
   /// Set in the display data of a summary of text from strangers.
   static const String untrustedKey = 'untrusted';
 
+  /// In the display data of an answer that did not reach the messenger it was
+  /// for, see [noteDelivery].
+  static const String deliveryKey = 'delivery';
+
   final StateDb _db;
   final StoreCodec _codec;
 
@@ -444,6 +448,31 @@ ORDER BY $_order''',
     if (row != null) _recount(row.str('session_id'));
   });
 
+  /// Notes at the answer of a turn what became of sending it to a messenger, or
+  /// takes the note away when [fate] is null. Returns the row of the answer, or
+  /// null when nothing had to change.
+  int? noteDelivery(String sessionId, String turnId, JsonMap? fate) {
+    final row = _db.selectOne(
+      "SELECT id, json_extract(display_metadata, '\$.$deliveryKey') AS fate "
+      'FROM messages WHERE session_id = ? AND turn_id = ? '
+      "AND role = 'assistant' AND display_kind IS NULL "
+      'ORDER BY $_order DESC LIMIT 1',
+      [sessionId, turnId],
+    );
+    final next = fate == null ? null : jsonEncode(fate);
+    if (row == null || row.strOrNull('fate') == next) return null;
+    final id = row.integer('id');
+    final change = next == null
+        ? "json_remove(display_metadata, '\$.$deliveryKey')"
+        : "json_set(COALESCE(display_metadata, '{}'), '\$.$deliveryKey', "
+              'json(?))';
+    _db.run('UPDATE messages SET display_metadata = $change WHERE id = ?', [
+      ?next,
+      id,
+    ]);
+    return id;
+  }
+
   /// Stops sending the media of a message to the model.
   void omitMedia(int id) =>
       _db.run('UPDATE messages SET api_media = 0 WHERE id = ?', [id]);
@@ -477,6 +506,22 @@ ORDER BY $_order''',
     ]);
     _recount(row.str('session_id'));
   });
+
+  /// Replaces what people see and find of a message, and what the model reads.
+  /// For words that were spoken and are understood better by now.
+  void setText(int id, {required String text, required String apiText}) =>
+      _db.transaction(() {
+        final row = _db.selectOne(
+          'SELECT session_id FROM messages WHERE id = ?',
+          [id],
+        );
+        if (row == null) return;
+        _db.run(
+          'UPDATE messages SET content = ?, api_content = ? WHERE id = ?',
+          [text, apiText, id],
+        );
+        _recount(row.str('session_id'));
+      });
 
   /// Stops sending the state of its provider with an answer.
   void forgetReplay(int id) =>

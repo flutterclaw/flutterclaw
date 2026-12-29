@@ -49,9 +49,20 @@ internal class SystemApi(
 
     override fun isServiceRunning() = native.service.isRunning
 
+    override fun wasServiceStoppedByUser() = native.serviceLog.wasStoppedByUser
+
     override fun setServiceTriggers(triggers: NativeServiceTriggers) {
         native.triggers.current = triggers
     }
+
+    override fun setServiceUpkeep(upkeep: NativeServiceUpkeep) {
+        native.serviceHold.wanted = upkeep.hold
+        native.pulse.minutes = upkeep.pulseMinutes
+    }
+
+    override fun serviceRun() = native.serviceLog.run
+
+    override fun askForBatteryExemption() = settingsPages.askForExemption()
 
     override fun backgroundLimits() = background.limits()
 
@@ -67,6 +78,10 @@ internal class SystemApi(
 
     override fun setKeepAwake(on: Boolean) {
         native.windowFlags.keepsAwake = on
+    }
+
+    override fun setScreenDimmed(on: Boolean) {
+        native.windowFlags.isDimmed = on
     }
 
     override fun setPrivateScreen(on: Boolean) {

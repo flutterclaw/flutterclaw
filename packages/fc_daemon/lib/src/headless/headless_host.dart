@@ -43,6 +43,9 @@ final class HeadlessHost implements HostServices {
   final DeviceStatus status;
 
   @override
+  SpeechSynthesis? get speechSynthesis => null;
+
+  @override
   Future<String?> transcribe(
     String path, {
     required String mimeType,
@@ -64,6 +67,9 @@ final class HeadlessHost implements HostServices {
 
   @override
   final TimerWakes wakes = TimerWakes();
+
+  @override
+  PlaceWatcher get places => const NoPlaces();
 
   void close() {
     wakes.close();

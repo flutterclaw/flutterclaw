@@ -28,7 +28,6 @@ final Logger _log = Logger('fc.engine.subagents');
 final class LocalSubagents implements SubagentRunner {
   LocalSubagents(this._kernel);
 
-  static const int _maxTasks = 8;
   static const int _maxReport = 30000;
 
   final Kernel _kernel;
@@ -65,8 +64,11 @@ final class LocalSubagents implements SubagentRunner {
     if (parentId == null) {
       throw invalid('session_id', 'Subagents need a conversation.');
     }
-    if (tasks.isEmpty || tasks.length > _maxTasks) {
-      throw invalid('tasks', 'Give between 1 and $_maxTasks tasks.');
+    if (tasks.isEmpty || tasks.length > SubagentRunner.maxPerCall) {
+      throw invalid(
+        'tasks',
+        'Give between 1 and ${SubagentRunner.maxPerCall} tasks.',
+      );
     }
     if (tasks.any((task) => task.goal.trim().isEmpty)) {
       throw invalid('goal', 'A task needs a goal.');
@@ -119,23 +121,29 @@ final class LocalSubagents implements SubagentRunner {
     final store = _kernel.store;
     final id = _kernel.randomId(12);
     final sessionId = _kernel.newSessionId();
+    final agentId = task.agentId ?? parent.agentId;
+    // Another agent works with its own files, model and projects.
+    final isOwn = agentId == parent.agentId;
+    final workspace = isOwn
+        ? context.workspace
+        : requireAgent(_kernel, agentId).workspace;
     store.sessions.create(
       NewSession(
         requestId: 'subagent:$id',
-        agentId: parent.agentId,
+        agentId: agentId,
         source: SessionSource.subagent,
         title: _titleOf(task.goal),
-        model: parent.model,
-        effort: parent.effort,
-        workspace: context.workspace,
-        projectId: parent.projectId,
+        model: task.model ?? (isOwn ? parent.model : null),
+        effort: isOwn ? parent.effort : null,
+        workspace: workspace,
+        projectId: isOwn ? parent.projectId : null,
         maxTurns: task.maxTurns,
         toolsets: task.toolsets?.toList(),
         parentId: parent.id,
       ),
       id: sessionId,
-      agentId: parent.agentId,
-      workspace: context.workspace,
+      agentId: agentId,
+      workspace: workspace,
       principalId: Principal.system.id,
       now: _kernel.now,
     );
@@ -170,7 +178,7 @@ final class LocalSubagents implements SubagentRunner {
         ],
       ),
       id: _kernel.randomId(),
-      agentId: parent.agentId,
+      agentId: agentId,
       by: Principal.subagent(sessionId),
       epoch: _kernel.identity.authorityEpoch,
       now: _kernel.now,

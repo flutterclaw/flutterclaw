@@ -70,15 +70,22 @@ final class PhoneShell implements ShellExecutor {
         givenUp.complete(_cutOff(output.kept));
       });
     });
+    StreamSubscription<List<int>>? typing;
     try {
       final result = _execute(id, command, output);
       // Whichever comes second is of no interest any more.
       result.ignore();
+      // The command is on its way, so what is typed cannot overtake it.
+      typing = command.typed?.listen(
+        (bytes) => unawaited(_type(id, bytes)),
+        onDone: () => unawaited(_type(id, null)),
+      );
       return await Future.any([result, givenUp.future]);
     } on NativeException catch (error, stack) {
       if (error.code == NativeErrorCode.missing) unawaited(_watch.refresh());
       Error.throwWithStackTrace(HostFailure.of(error), stack);
     } finally {
+      unawaited(typing?.cancel());
       patience?.cancel();
       stopListening();
       _watch.stopReading(id);
@@ -120,6 +127,7 @@ final class PhoneShell implements ShellExecutor {
         isLogin: command.isLoginShell,
         maxOutputBytes: command.maxOutputBytes.clamp(1, _mostOutput),
         streamsOutput: output.isWanted,
+        keepsInputOpen: command.typed != null,
       ),
     );
     if (output.isWanted) {
@@ -133,6 +141,17 @@ final class PhoneShell implements ShellExecutor {
       exitCode: result.exitCode,
       wasTruncated: result.wasTruncated,
     );
+  }
+
+  /// Passes on what was typed; null ends the input.
+  Future<void> _type(String id, List<int>? bytes) async {
+    try {
+      await (bytes == null
+          ? _sandbox.closeInput(id)
+          : _sandbox.write(id, Uint8List.fromList(bytes)));
+    } on NativeException catch (error) {
+      _log.warning('Typed input did not reach a command: ${error.code.name}');
+    }
   }
 
   /// Does nothing when the command is over.

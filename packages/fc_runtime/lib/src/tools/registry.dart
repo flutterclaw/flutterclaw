@@ -145,7 +145,12 @@ final class LocalTools implements ToolService, ToolBox {
     final name = tool.descriptor.name;
     final known = _hostTools[name];
     if (known != null && identical(known.tool, tool)) return known;
-    return _hostTools[name] = HostToolAdapter(tool, _kernel.host.tools);
+    return _hostTools[name] = HostToolAdapter(
+      tool,
+      _kernel.host.tools,
+      http: _http,
+      isMetered: () => _kernel.host.status.isMetered,
+    );
   }
 
   @override

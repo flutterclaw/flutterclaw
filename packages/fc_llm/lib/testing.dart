@@ -6,8 +6,10 @@ import 'dart:async';
 import 'package:fc_core/fc_core.dart';
 
 import 'fc_llm.dart';
+import 'src/testing/fake_live.dart';
 
 export 'src/router/seams.dart';
+export 'src/testing/fake_live.dart';
 
 /// What the scripted model does with one request.
 typedef ScriptedReply = Stream<LlmEvent> Function(LlmRequest request);
@@ -33,12 +35,19 @@ base mixin WithoutMedia implements MediaClient {
 ///
 /// Replies are taken from [replies] in order. When there is none left,
 /// [fallback] answers. Every request is kept in [requests].
-final class FakeLlm implements LlmBackend {
-  FakeLlm({List<ScriptedReply>? replies, ScriptedReply? fallback})
-    : replies = [...?replies],
-      fallback = fallback ?? say('ok');
+final class FakeLlm with ScriptedLive implements LlmBackend {
+  FakeLlm({
+    List<ScriptedReply>? replies,
+    ScriptedReply? fallback,
+    this.providers,
+  }) : replies = [...?replies],
+       fallback = fallback ?? say('ok');
 
   final List<ScriptedReply> replies;
+
+  /// What [knownProviders] says, for a test that needs a particular company.
+  final List<ProviderInfo>? providers;
+
   ScriptedReply fallback;
   final List<LlmRequest> requests = [];
 
@@ -169,16 +178,18 @@ final class FakeLlm implements LlmBackend {
   }
 
   @override
-  List<ProviderInfo> get knownProviders => [
-    ProviderInfo(
-      id: 'fake',
-      name: 'Fake',
-      baseUrl: Uri.parse('https://llm.test/v1'),
-      wire: WireFormat.openAiChat,
-      auth: const [AuthMethod.apiKey],
-      defaultModel: 'fake-model',
-    ),
-  ];
+  List<ProviderInfo> get knownProviders =>
+      providers ??
+      [
+        ProviderInfo(
+          id: 'fake',
+          name: 'Fake',
+          baseUrl: Uri.parse('https://llm.test/v1'),
+          wire: WireFormat.openAiChat,
+          auth: const [AuthMethod.apiKey],
+          defaultModel: 'fake-model',
+        ),
+      ];
 
   @override
   final ModelCatalog catalog = const FakeCatalog();

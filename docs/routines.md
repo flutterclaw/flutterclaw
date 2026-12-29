@@ -1,6 +1,6 @@
 # Routines
 
-At the end, an agent does a task at the time you choose and brings you the result.
+At the end, an agent does a task at the time you choose, or when something happens, and brings you the result.
 
 ## Make a routine
 
@@ -10,7 +10,7 @@ every Monday at 9 to send the report."
 1. Under **What should it do?**, write the task. A routine starts with an empty chat and does not see your other
    chats, so write all it needs to know.
 2. Under **Repeat**, choose **Once**, **Every day**, **On certain days**, **Every month**, **At intervals**,
-   **Cron expression** or **Only when I start it**.
+   **Cron expression**, **Only when I start it**, or on this phone [**When something happens**](#when-something-happens).
 3. Under **More options**, choose the agent, the model, the name and where the result goes: a chat of its own or a
    messenger. A routine that repeats can end after a number of runs.
 4. Tap **Add**.
@@ -19,6 +19,33 @@ The page of a routine shows the next runs and the history. **Run now** tries it 
 that is under way, except on an OpenClaw machine. **Pause** keeps it from starting until you choose **Resume**. After
 **Delete**, you can still choose **Undo** while the notice is there. Turn on notifications for routines under
 **Settings**, **Notifications**.
+
+## When something happens
+
+Under **Waits for**, choose what starts the routine. An agent can also make one for you: "Tell me when the price on this
+page changes."
+
+| It waits for | You say | When it is noticed |
+|---|---|---|
+| **A web page changes** | The address, how often to look (every 15 minutes to once a day), and a text it needs to have if you want | At the next look |
+| **A file changes** | The same, for a file of the agent | At the next look |
+| **A message comes** | The messenger and a text in it | At once, while the messenger is connected |
+| **You arrive somewhere**, **You leave a place** | The place and how far around it | Usually within minutes, also while the app is closed |
+| **When the phone starts charging** | Nothing | At once while the app runs, else when it runs again |
+| **A program calls** | Nothing. The page of the routine has [the address and the key](automation.md#start-a-routine) | At once, while the phone can be reached |
+
+The agent, and so your AI provider, is asked only when something really changed. The first look at a page only
+remembers it. The page of the routine shows the last look, the last time it happened, and what keeps it from noticing.
+
+- **Places** need the exact location at all times. The phone asks when you save the routine. On Android they are in the
+  edition `full` only. Up to 20 routines can wait for a place.
+- **Messages** count only from people and groups that may write to your agents.
+- **Limits.** What comes together makes one run. A routine runs at most 50 times a day for what happened
+  (`cron.event_runs_per_day`), and routines that set each other off stop after five in a row.
+
+**The heartbeat of version 1** is a routine too. Take the example **Look around every 30 minutes**: the agent reads
+`HEARTBEAT.md` in its workspace and does what is due. It asks your AI provider 48 times a day, also when there is
+nothing to do. Choose longer intervals to pay less.
 
 ## What "on time" means
 
@@ -31,10 +58,9 @@ survives a restart of the phone. After you force stop the app, nothing runs unti
 hours later, and not at all if Background App Refresh is off. A long task may not finish.
 
 A missed routine runs once when it can, not once for every time missed. Below 5 percent battery, or when the
-phone is too hot, routines wait. The routine and the page **This phone** say so.
+phone is too hot, routines wait. The routine and the page **Server** say so.
 
-If it must be on time, put the routine on a [machine](connect.md#the-phone-to-your-machines) that is always on.
-The **Routines** page shows its routines next to those of your phone.
+If it must be on time on an iPhone, leave it on a charger with **Server**, **Server mode** open.
 
 ## What a routine may do
 
@@ -76,4 +102,5 @@ Cron expressions have five parts: minute, hour, day, month and weekday. `30 7 * 
 | The result says something was not allowed | Allow it under **May do without asking**, as above |
 | It does not know what you mean | Write the task again with all it needs to know |
 | It is paused | It failed five times. Open the history, fix the cause, choose **Resume** |
+| **Can't notice it right now** | Open the routine: its page says why, and for a place offers to allow the location |
 | Nothing arrives | Turn on notifications, and check where the result goes |

@@ -1,0 +1,123 @@
+import 'package:meta/meta.dart';
+
+/// Something that makes a routine run, other than the time.
+@immutable
+sealed class RoutineTrigger {
+  const RoutineTrigger();
+
+  /// Tells two triggers apart.
+  Object get _identity;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RoutineTrigger && other._identity == _identity;
+
+  @override
+  int get hashCode => _identity.hashCode;
+}
+
+/// Something the phone looks at again and again. It asks no model before there
+/// is a difference.
+sealed class LookingTrigger extends RoutineTrigger {
+  const LookingTrigger({required this.every, this.text});
+
+  final Duration every;
+
+  /// Only new lines with this text in them count. Null for every change.
+  final String? text;
+}
+
+final class PageChanges extends LookingTrigger {
+  const PageChanges(this.url, {required super.every, super.text});
+
+  final String url;
+
+  @override
+  Object get _identity => ('page', url, every, text);
+}
+
+final class FileChanges extends LookingTrigger {
+  const FileChanges(this.path, {required super.every, super.text});
+
+  /// In the workspace of the agent.
+  final String path;
+
+  @override
+  Object get _identity => ('file', path, every, text);
+}
+
+/// A program calls the address of the routine.
+final class WebhookCalls extends RoutineTrigger {
+  const WebhookCalls();
+
+  @override
+  Object get _identity => 'webhook';
+}
+
+final class MessageComes extends RoutineTrigger {
+  const MessageComes({this.channel, this.chat, this.text});
+
+  /// Id of the messenger, or null for any.
+  final String? channel;
+
+  /// Id of a conversation there, or null for any.
+  final String? chat;
+
+  /// What the message has to contain, or null for every message.
+  final String? text;
+
+  @override
+  Object get _identity => ('message', channel, chat, text);
+}
+
+final class PlaceCrosses extends RoutineTrigger {
+  const PlaceCrosses({
+    required this.name,
+    required this.latitude,
+    required this.longitude,
+    required this.radius,
+    this.isLeaving = false,
+  });
+
+  /// May be empty.
+  final String name;
+  final double latitude;
+  final double longitude;
+
+  /// In meters.
+  final double radius;
+  final bool isLeaving;
+
+  @override
+  Object get _identity =>
+      ('place', name, latitude, longitude, radius, isLeaving);
+}
+
+final class ChargingBegins extends RoutineTrigger {
+  const ChargingBegins();
+
+  @override
+  Object get _identity => 'charger';
+}
+
+/// What a machine knows about the trigger of a routine.
+@immutable
+final class TriggerNews {
+  const TriggerNews({
+    this.lookedAt,
+    this.changedAt,
+    this.problem,
+    this.hasKey = false,
+  });
+
+  final DateTime? lookedAt;
+
+  /// When something happened last.
+  final DateTime? changedAt;
+
+  /// Why nothing can be noticed at the moment, in the words of the machine.
+  final String? problem;
+
+  /// Whether a webhook has a key. Without one nothing can come in.
+  final bool hasKey;
+}

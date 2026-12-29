@@ -5,7 +5,7 @@ Nothing connects until you allow it.
 
 ## Open your phone to others
 
-1. On the phone, open **Settings**, **This phone**, **Who can use this phone**.
+1. On the phone, open **Server**, **Who has access**.
 2. Choose **Same Wi-Fi or VPN**. The page shows **Address of this phone**, such as `http://192.168.1.20:9120`.
 3. Under **Connect an app**, choose what you connect. Each entry shows the lines to copy.
 
@@ -21,7 +21,7 @@ Hermes shows your agents as profiles and your chats as sessions.
 
 ### Hermes Desktop
 
-1. In **Who can use this phone**, choose **Hermes Desktop**.
+1. In **Who has access**, choose **Hermes Desktop**.
 2. On the computer, open Hermes and go to **Settings**, **Machines**, **Saved connections**. Choose **Add machine**. Older
    versions say **Gateways** or **Connections**, and **Add connection**.
 3. Choose **Remote machine**. Enter a name, and the address the phone shows.
@@ -93,8 +93,7 @@ Hermes, the time is `timeout: 360`, next to `url` in `mcp_servers`.
 
 A code works once, for ten minutes.
 
-The other device can also help your agents, with its camera for example. What it offers is under **Settings**, **This
-phone**, **Who can use this phone**, on the page of the device. Photos, recordings and changes stay off until you turn
+The other device can also help your agents, with its camera for example. What it offers is under **Server**, **Who has access**, on the page of the device. Photos, recordings and changes stay off until you turn
 them on there, for all devices that help.
 
 ### OpenClaw in the terminal

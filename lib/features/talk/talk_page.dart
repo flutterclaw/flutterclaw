@@ -14,6 +14,8 @@ import '../../app/services/app_services.dart';
 import '../../app/services/speech.dart';
 import '../../app/state/live_watch.dart';
 import '../../words/words.dart';
+import '../settings/voice_preferences.dart';
+import 'live_talk.dart';
 import 'talk.dart';
 import 'talk_words.dart';
 
@@ -31,8 +33,7 @@ class _TalkPageState extends ConsumerState<TalkPage> with Acting {
   late final AppLifecycleListener _life;
   late final StreamSubscription<Object?> _door;
   Machine? _machine;
-  ChatHandle? _handle;
-  Talk? _talk;
+  Talking? _talk;
 
   bool _isHidden = false;
   bool _isCovered = false;
@@ -76,19 +77,51 @@ class _TalkPageState extends ConsumerState<TalkPage> with Acting {
       return;
     }
     if (_talk != null) return;
-    final words = context.words;
     _machine = machine;
-    final handle = _handle = machine.openChat(chat.agentId, chat.chatId);
-    _talk = Talk(
+    _talk = machine.kind == MachineKind.phone
+        ? _live(machine, chat)
+        : _plain(machine, chat);
+  }
+
+  TalkWords _wordsFor(Machine machine) => talkWords(
+    context.words,
+    machine: machine.nameFor(context.words),
+    isPhone: machine.kind == MachineKind.phone,
+  );
+
+  /// The phone recognizes what the user says and reads the answers aloud.
+  Talk _plain(Machine machine, ChatRef chat) => Talk(
+    speech: ref.read(speechProvider),
+    chat: machine.openChat(chat.agentId, chat.chatId),
+    words: _wordsFor(machine),
+    canSteer: () => machine.info.value.can(Ability.steer),
+  )..start();
+
+  /// A model hears and speaks by itself, if an account for that is there.
+  LiveTalk _live(Machine machine, ChatRef chat) {
+    final voice = VoicePreferences(ref.read(preferencesProvider));
+    final own = Localizations.localeOf(context).toLanguageTag();
+    return LiveTalk(
+      calls: ref.read(thisPhoneProvider).voiceCalls,
+      line: ref.read(lineProvider),
       speech: ref.read(speechProvider),
-      chat: handle,
-      words: talkWords(
-        words,
-        machine: machine.nameFor(words),
-        isPhone: machine.kind == MachineKind.phone,
-      ),
-      canSteer: () => machine.info.value.can(Ability.steer),
+      chat: machine.openChat(chat.agentId, chat.chatId),
+      words: _wordsFor(machine),
+      agentId: chat.agentId,
+      chatId: chat.chatId,
+      open: (chatId) => machine.openChat(chat.agentId, chatId),
+      language: () => voice.language.value ?? own,
+      onUnavailable: (talk, trouble) => _fallBack(machine, talk, trouble),
     )..start();
+  }
+
+  void _fallBack(Machine machine, LiveTalk from, Trouble? trouble) {
+    if (!mounted || _talk != from) return;
+    final chat = from.chat.details.value.ref ?? widget.chat;
+    from.close();
+    setState(() => _talk = _plain(machine, chat));
+    _look();
+    if (trouble != null) showFcNotice(context, context.words.talkPlain);
   }
 
   @override
@@ -106,10 +139,15 @@ class _TalkPageState extends ConsumerState<TalkPage> with Acting {
     _isCovered = isCovered ?? _isCovered;
     _isTakingPicture = isTakingPicture ?? _isTakingPicture;
     final isLocked = !ref.read(lockProvider).isOpen;
-    if (_isHidden || _isCovered || _isTakingPicture || isLocked) {
-      _talk?.away();
+    final talk = _talk;
+    if (talk == null) return;
+    // On the telephone nobody expects to have to look at it.
+    final isUnseen = _isHidden && !talk.goesOnUnseen;
+    final isBehindDoor = isLocked && !_isHidden;
+    if (isUnseen || isBehindDoor || _isCovered || _isTakingPicture) {
+      talk.away();
     } else {
-      _talk?.back();
+      talk.back();
     }
   }
 
@@ -118,7 +156,7 @@ class _TalkPageState extends ConsumerState<TalkPage> with Acting {
     await act(() async {
       final file = await ref
           .read(outsideProvider)
-          .takePicture(chat: _handle?.details.value.ref ?? widget.chat);
+          .takePicture(chat: _talk?.chat.details.value.ref ?? widget.chat);
       if (file != null) _talk?.addFile(file);
     });
     if (mounted) _look(isTakingPicture: false);
@@ -127,7 +165,7 @@ class _TalkPageState extends ConsumerState<TalkPage> with Acting {
   /// Goes on in the chat itself.
   void _write() {
     final navigator = AppNavigator.of(context);
-    final chat = _handle?.details.value.ref ?? widget.chat;
+    final chat = _talk?.chat.details.value.ref ?? widget.chat;
     // Before the chat is shown, which takes over what was not sent.
     _talk?.close();
     final under = navigator.place.trailOf(Destination.chats).lastOrNull;
@@ -157,7 +195,7 @@ class _TalkPageState extends ConsumerState<TalkPage> with Acting {
     }
     final words = context.words;
     final state = talk.state.watch(context);
-    final agent = _handle!.details.watch(context).agent;
+    final agent = talk.chat.details.watch(context).agent;
     final look = TalkLook.of(
       state,
       words,
@@ -177,7 +215,8 @@ class _TalkPageState extends ConsumerState<TalkPage> with Acting {
           emoji: agent.emoji,
           level: switch (phase) {
             Hearing(:final level) => level,
-            Speaking() => ref.watch(speechProvider).voiceLevel,
+            Speaking(:final level) =>
+              level ?? ref.watch(speechProvider).voiceLevel,
             _ => null,
           },
           captions: [
@@ -187,7 +226,9 @@ class _TalkPageState extends ConsumerState<TalkPage> with Acting {
           muted: state.isMuted,
           onMute: isBlocked ? null : (muted) => talk.mute(isMuted: muted),
           onPicture:
-              !isBlocked && machine.info.watch(context).can(Ability.attachments)
+              !isBlocked &&
+                  !state.isLive &&
+                  machine.info.watch(context).can(Ability.attachments)
               ? _takePicture
               : null,
           pictureLabel: words.talkAddPicture,
@@ -195,10 +236,11 @@ class _TalkPageState extends ConsumerState<TalkPage> with Acting {
           onInterrupt: switch (phase) {
             Starting() || Blocked() => null,
             Hearing() =>
-              state.isMuted || state.lines.lastOrNull?.isUser == true
+              state.isMuted ||
+                      !state.isLive && state.lines.lastOrNull?.isUser == true
                   ? talk.tap
                   : null,
-            Thinking() => state.ask == null ? talk.tap : null,
+            Thinking() => state.ask == null && !state.isLive ? talk.tap : null,
             // It must not look as if a tap were a yes.
             Resting(reason: TalkRest.question) => null,
             Speaking() || Resting() => talk.tap,

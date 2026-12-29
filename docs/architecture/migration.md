@@ -1,8 +1,9 @@
 # Migration from version 1
 
-Version 1 kept its data in `<documents>/flutterclaw`. Version 2 builds a new data
-directory next to it, in `<application support>/flutterclaw`, and never changes the
-old one. An update that goes wrong therefore loses nothing.
+Version 1 kept its data in `<documents>/flutterclaw`, and the link to WhatsApp beside it in
+`<documents>/whatsapp-auth`. Version 2 builds a new data directory in
+`<application support>/flutterclaw` and never changes the old data. An update that goes
+wrong therefore loses nothing.
 
 ## Steps
 
@@ -34,7 +35,7 @@ and until when it is better kept: 30 days after the migration. It can be deleted
 time, after a question that says what is lost. When the 30 days are over, the inbox offers
 it once. The app never deletes it by itself.
 
-Two things need the user, so "What moved in" does not only tell them:
+Three things need the user, so "What moved in" does not only tell them:
 
 - Version 1 did not know which account of a messenger is the user's own. The people who
   were let in come over as people who may write, and `owners` stays unset. For each such
@@ -42,6 +43,43 @@ Two things need the user, so "What moved in" does not only tell them:
   well until there is an answer, even if that is "none of these".
 - Routines that ran every day and now run only on the days in their schedule are named,
   and a tap opens them.
+- A routine that waits for a place needs the location at all times, which version 1 did not ask for. It
+  is named as well, and its page asks.
+
+## WhatsApp
+
+After the update WhatsApp goes on by itself, as long as WhatsApp still accepts the link. If
+it does not, the page of WhatsApp says **Link again**, and nothing else is lost.
+
+The migration turns `channels.whatsapp` on when there is a link with the account that the
+phone signed (`creds.json`). The number of the user stays the only one the agent hears
+(`mode` `self`), unless version 1 was set up with a number of its own. Then an empty list of
+people, which let everybody in, becomes "ask me", as for the other messengers.
+
+The keys are not moved by the migration, because their store needs a key from the keychain.
+The agent does it at its next start, before it opens WhatsApp, in one transaction:
+
+| Version 1 | Store of WhatsApp |
+|---|---|
+| `creds.json`: keys of the device, what the phone signed, push name, routing | The link |
+| `pre-key-<id>.json`, signed prekey | Prekeys, with those WhatsApp has already |
+| `identity-*.json`, `signalIdentities` | Identities |
+| `session-*.json` with a complete state | Sessions |
+| `sender-*.json` | Sender keys of groups |
+| `lidToPn`, `pnToLid`, privacy tokens | Who is who, and the tokens |
+
+A session that is incomplete, and keys of messages that arrived out of order, are left
+behind. The next message of that person cannot be read; WhatsApp is asked for it again, and
+it comes with a new session. Files that are too large, links and damaged files are skipped,
+and without the keys of the device there is no link to take.
+
+A phone that moved in before this version could take the link over is not changed
+without asking: weeks have passed. The inbox and the page of WhatsApp offer to go on with
+the old link, or to leave it.
+
+The files of version 1 have private keys in the clear. They are deleted once the link works
+with its new store. Until then they count as data of version 1 on the page about storage,
+which says before deleting them that WhatsApp may have to be linked again.
 
 ## Time and space
 
@@ -55,13 +93,14 @@ copied. No more than one line of a transcript is in memory at a time.
 
 | Version 1 | Version 2 |
 |---|---|
-| `config.json`: `agent_profiles` | `agents/<id>/agent.json`. The agent that was active becomes `default`, because it answered in the channels. The others get an id made from their name |
+| `config.json`: `agent_profiles` | `agents/<id>/agent.json`. The agent that was active becomes `default`, because it answered in the channels. The others get an id made from their name. Temperature and longest answer come with them when they are not the 0.7 and 8192 that version 1 set by itself |
 | `config.json`: `model_list`, `provider_credentials` | `providers.<id>` and the keychain. Keys found in plain text move to the keychain |
 | `config.json`: `channels` | `channels.<id>`, with the people who were let in and their names. `dm_policy: open` becomes "ask me", and so does an empty list of people, which let everybody in. Groups start turned off. The user is told about each |
 | `config.json`: `tools.disabled` | `approvals.tools` with `deny`. When several old tools are one now, turning off any of them turns off the new one |
-| `config.json`: `gateway` | `gateway.*`, reachable from this phone only. The old token goes to the keychain as `gateway_version1_token`, for the gateway to make an access key named "Version 1" of it |
-| `config.json`: `heartbeat` | A paused routine if `HEARTBEAT.md` says more than the template, else nothing |
-| `config.json`: `mcp_servers` | `mcp_servers.<name>` for HTTP servers. Servers started as a program are listed as not supported. One that was set to the old SSE transport is tried over HTTP. A server with headers of its own, or without HTTPS outside the home network, is turned off |
+| `config.json`: `live_voice_name` | `voice_call.voice`, when another voice than the usual one was chosen for calls |
+| `config.json`: `gateway` | `gateway.*`, reachable from this phone only. `auto_start` also decides `energy.mode`: `always`, or `open` if it was off. The old token goes to the keychain as `gateway_version1_token`, for the gateway to make an access key named "Version 1" of it |
+| `config.json`: `heartbeat` | A routine that reads `HEARTBEAT.md`, at the same interval, from 5 minutes to a day. It goes on if the heartbeat was on, and is paused if it was off. Nothing if `HEARTBEAT.md` says no more than the template. The user is told |
+| `config.json`: `mcp_servers` | `mcp_servers.<name>` for HTTP servers. Servers started as a program are listed as not supported. A server with headers of its own, or without HTTPS outside the home network, is turned off |
 | `workspace/sessions/*.jsonl` | Sessions and messages in `state.db`, chats without an index entry included |
 | `rewind` and `compaction` entries | Hidden and summarised rows, as in version 2. They are replayed in order: what was taken back stays away, and nothing else does. The numbers in them count what version 1 had in memory. After a restart or a summary that was not always the conversation, because it brought back messages that had been taken back and left out later ones, so the memory is replayed as well |
 | Conversations before a reset | Ended sessions that lead to the present one |
@@ -73,34 +112,48 @@ copied. No more than one line of a transcript is in memory at a time.
 | Entries beyond the size limit | `memories/daily/imported-<date>.md`, and the user is told how many |
 | `memory/YYYY-MM-DD.md` | `memories/daily/` |
 | `AGENTS.md`, `TOOLS.md` | `workspace/AGENTS.md`, with the tools as a section |
-| Other files of the agent's workspace | `workspace/`, without the records version 1 kept there (`automation/rules.json` and the like) and the copies of transcripts in `sessions/` |
+| Other files of the agent's workspace | `workspace/`, without the records version 1 kept there (`automation/rules.json` and the like, which become routines) and the copies of transcripts in `sessions/` |
+| `automation/rules.json`, `watcher/watchers.json`, `geofence/fences.json` | Routines that start [because something happened](runtime.md#what-starts-because-something-happened). A rule and the watcher or place that set it off become one, with the tasks of the rules it led to. What only noted that something happened is paused, because nobody said what to do then, and so is what waited for something that version 1 never told it. A watcher that looked more often than every 15 minutes looks every 15 minutes, and of more than 20 places the rest are paused |
 | `skills/<name>/` | `skills/<name>/`, unless a bundled skill replaces it |
 | `cron/jobs.json` | Routines, which never run for times that have passed. A weekday or a day of the month now counts: version 1 ran `0 9 * * 1` every day, because it took the other field for a match. The user is told about each. They are paused if their schedule cannot be read or means something else now (a day of the month together with a weekday), if they belong to an agent that was not active, or if their only time was missed |
 
+## Shortcuts of Apple
+
+A shortcut made for version 1 got a JSON object with `runId` and `callbackUrl` and opened that link as its
+last step. `run_shortcut` still puts both into an input that is a JSON object, and into an empty one, and takes
+`flutterclaw://callback` with the right id as the answer. The link does nothing else in the app. An input that is plain text
+stays as it is; version 1 never sent one.
+
 ## What is not brought over
+
+Whoever had something of this is told after the update, by name where there is one
+(`leftover_import.dart`). What only the edition lacks, Linux and the control of other apps in the
+one from Google Play and on iOS, the app says there itself.
 
 - OAuth connections and e-mail accounts of version 1: they could not be created in
   the app and none of their code worked.
-- Automation rules, watchers and geofences: they could be created only by the agent
-  and could not be seen or removed.
-- WhatsApp, which has no adapter in version 2. Its conversations stay readable.
+- Rules, watchers and places that nothing here corresponds to: a page without an address that may be opened, a file
+  outside the workspace, a rule with a condition that no trigger has. "What moved in" names each with its reason.
 - The connection of old Signal conversations to new messages: version 1 knew people by
   their number, Signal and version 2 by an id. The conversations stay readable.
 - Perplexity as a search service.
+- The action center, a list in which an agent put things aside for the user. What was not
+  dismissed is written to `action-center.md` in the workspace of the agent, or to
+  `action-center-version-1.md` if a file of that name is there.
+- Plugins of a workspace. Their files are copied with the workspace and nothing runs them.
+- The port of the web address that started a task (webhook). `POST /v1/tasks` is on the API server now, which is off until
+  the user turns it on; the key stays the same. Who used it is told in "What moved in". Its conversations stay readable.
 - A limit of 20 or 40 steps for each answer. Version 1 set these by itself, so the agent
   gets the limit of version 2.
-- Temperature and longest answer of an agent. Version 2 has no such settings.
-- A spoken answer to a voice note in a messenger. The agent writes back.
-- The search for pictures on the web, the tool that wrote spreadsheets, and voice calls with
-  Gemini Live. *Talk* is there for speaking, with every model.
-- Creating and switching agents by asking in a chat.
-- Commands of the chat: `/export`, which is *Share chat* in the menu of a chat; `/sh`, because
-  agents have a tool for commands in the edition `full`; `/doctor`, because each page says itself
-  what is wrong and offers to fix it. `/btw`, a question on the side, is there as before.
-- Small things agents could do: react to messages in a messenger or change sent ones, start other
-  apps of Android with any action and extras, open several tabs in the browser, pretend
-  to be another browser, and post a notification at any time.
+- The tool that wrote spreadsheets (CSV files, which `write_file` writes).
+- The model that was chosen for voice calls. The best one the account has is taken now.
+- The command `/unsafe`. `/sh`, `/doctor`, `/export` and `/agent` are for the owner now, and `/btw`
+  and `/rewind` work as before.
+- Small things agents could do: react to messages in a messenger as they like (version 2 only
+  marks the ones it takes on) or change sent ones, start other
+  apps of Android with any action and extras, open several tabs in the browser, and pretend
+  to be another browser.
 - The sign-in for ClawHub. Version 2 only uses what is public there.
 - Provider cookies and browser profiles.
 - Everything the iOS virtual machine contained. It was removed with version 2; see the
-  changelog.
+  changelog. There is no Linux on iOS.

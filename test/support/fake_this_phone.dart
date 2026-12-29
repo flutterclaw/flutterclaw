@@ -9,6 +9,8 @@ import 'package:fc_runtime/fc_runtime.dart' show configSchemaIn;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutterclaw/local/this_phone.dart';
 
+import 'fake_calls.dart';
+
 /// What the screens asked the phone for. Shared by all parts of [FakeThisPhone].
 final class CallLog {
   final List<String> all = [];
@@ -47,9 +49,12 @@ final class FakeThisPhone implements ThisPhone {
     services = FakeServices(_calls);
     webSearch = FakeWebSearch(_calls);
     mediaWork = FakeMediaWork(_calls);
+    voiceCalls = FakeVoiceCalls(_calls);
     connections = FakeConnections(_calls);
+    shellCommands = FakeShellCommands(_calls);
     settings = FakePhoneSettings(_calls);
     storage = FakeStorage(_calls);
+    triggers = FakeTriggers(_calls);
     this.agents.onThrownAway = storage.throwAway;
     settings.onChanged = () =>
         this.agents.followRules(settings['approvals.tools']);
@@ -91,13 +96,22 @@ final class FakeThisPhone implements ThisPhone {
   late final FakeMediaWork mediaWork;
 
   @override
+  late final FakeVoiceCalls voiceCalls;
+
+  @override
   late final FakeConnections connections;
+
+  @override
+  late final FakeShellCommands shellCommands;
 
   @override
   late final FakePhoneSettings settings;
 
   @override
   late final FakeStorage storage;
+
+  @override
+  late final FakeTriggers triggers;
 
   @override
   Future<void> restart() async {
@@ -579,8 +593,17 @@ final class FakePhoneAgents implements PhoneAgents {
   }
 
   @override
-  Future<void> writeFile(String agentId, String path, List<int> bytes) async {
+  Future<void> writeFile(
+    String agentId,
+    String path,
+    List<int> bytes, {
+    List<int>? base,
+  }) async {
     await _calls.check('write $path');
+    if (base != null &&
+        !listEquals(base, contents[(agentId, path)] ?? const <int>[])) {
+      throw const Trouble(TroubleKind.changed);
+    }
     contents[(agentId, path)] = bytes;
   }
 
@@ -771,8 +794,12 @@ final class FakeAccounts implements Accounts {
     String providerId, {
     String? key,
     bool reserve = false,
+    String? region,
   }) async {
-    await _calls.check('connect $providerId${reserve ? ' in reserve' : ''}');
+    await _calls.check(
+      'connect $providerId${reserve ? ' in reserve' : ''}'
+      '${region == null ? '' : ' in $region'}',
+    );
     final old = _of(providerId);
     if (key == null) return _withKeys(old, old.keys);
     final added = keyNamed(
@@ -869,6 +896,7 @@ final class FakeChannels implements Channels {
   @override
   final LiveValue<List<ChannelView>> all = LiveValue([
     for (final (id, name) in const [
+      ('whatsapp', 'WhatsApp'),
       ('telegram', 'Telegram'),
       ('discord', 'Discord'),
       ('slack', 'Slack'),
@@ -885,6 +913,21 @@ final class FakeChannels implements Channels {
 
   @override
   final LiveValue<List<SenderRequest>> requests = LiveValue(const []);
+
+  @override
+  final LiveValue<String?> oldWhatsApp = LiveValue(null);
+
+  @override
+  Future<void> takeOverOldWhatsApp() async {
+    await _calls.check('take over the old WhatsApp');
+    oldWhatsApp.value = null;
+  }
+
+  @override
+  Future<void> declineOldWhatsApp() async {
+    await _calls.check('decline the old WhatsApp');
+    oldWhatsApp.value = null;
+  }
 
   final Map<String, List<ChannelField>> fields = {
     'telegram': const [
@@ -933,6 +976,55 @@ final class FakeChannels implements Channels {
       ),
     );
     return _of(channelId);
+  }
+
+  /// What was asked for last in [link], and the steps a test sends into it.
+  LinkRequest? linkAsked;
+  StreamController<ChannelLinkStep>? linking;
+
+  @override
+  Stream<ChannelLinkStep> link(
+    String channelId,
+    LinkRequest request, {
+    Map<String, Object?> settings = const {},
+  }) {
+    late final StreamController<ChannelLinkStep> steps;
+    steps = StreamController(
+      onListen: () async {
+        linkAsked = request;
+        try {
+          await _calls.check('link $channelId ${settings['mode']}');
+        } on Object catch (error, stack) {
+          steps.addError(error, stack);
+        }
+      },
+      onCancel: () => _calls.check('stop linking'),
+    );
+    linking = steps;
+    return steps.stream.map((step) {
+      if (step case ChannelLinked(:final accountId)) {
+        this.settings[channelId] = {
+          ...?this.settings[channelId],
+          ...settings,
+          'account': accountId,
+          'owners': ['self', '$accountId@s.whatsapp.net'],
+          'dm_policy': settings['mode'] == 'number' ? 'ask' : 'allowlist',
+          'read_receipts': true,
+          'sign_answers': true,
+        };
+        put(
+          ChannelView(
+            id: channelId,
+            name: _of(channelId).name,
+            isConfigured: true,
+            isEnabled: true,
+            state: 'connected',
+            accountName: '+$accountId',
+          ),
+        );
+      }
+      return step;
+    });
   }
 
   @override
@@ -1096,6 +1188,71 @@ final class FakeWebSearch implements WebSearch {
   Future<int> tryOut(String word) async {
     await _calls.check('try the search');
     return results;
+  }
+}
+
+final class FakeShellCommands implements ShellCommands {
+  FakeShellCommands(this._calls);
+
+  final CallLog _calls;
+  final Map<String, List<RunningCommand>> _running = {};
+  final StreamController<String> _changes = StreamController.broadcast();
+
+  /// The agent now waits for [commands] in the chat.
+  void set(String chatId, List<RunningCommand> commands) {
+    _running[chatId] = commands;
+    _changes.add(chatId);
+  }
+
+  @override
+  Stream<List<RunningCommand>> running(String chatId) async* {
+    yield _running[chatId] ?? const [];
+    await for (final changed in _changes.stream) {
+      if (changed == chatId) yield _running[chatId] ?? const [];
+    }
+  }
+
+  @override
+  Future<void> stop(String id) => _calls.check('stop $id');
+
+  @override
+  Future<void> type(String id, String text) => _calls.check('type $id $text');
+
+  @override
+  Future<void> endInput(String id) => _calls.check('end input $id');
+}
+
+final class FakeTriggers implements PhoneTriggers {
+  FakeTriggers(this._calls);
+
+  final CallLog _calls;
+  int _keys = 0;
+
+  @override
+  late final FakePlacePermission places = FakePlacePermission(_calls);
+
+  @override
+  Future<String> newKey(String routineId) async {
+    await _calls.check('new key for $routineId');
+    return 'key-${++_keys}-of-$routineId';
+  }
+}
+
+final class FakePlacePermission implements PlacePermission {
+  FakePlacePermission(this._calls);
+
+  final CallLog _calls;
+
+  @override
+  final LiveValue<PlaceAccess> access = LiveValue(PlaceAccess.granted);
+
+  /// What the user answers.
+  PlaceAccess answer = PlaceAccess.granted;
+
+  @override
+  Future<PlaceAccess> ask() async {
+    await _calls.check('ask for places');
+    return access.value = answer;
   }
 }
 

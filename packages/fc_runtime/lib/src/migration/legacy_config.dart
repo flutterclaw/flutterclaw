@@ -13,6 +13,8 @@ final class LegacyAgent {
     this.emoji = '',
     this.model,
     this.maxTurns,
+    this.temperature,
+    this.maxOutputTokens,
     this.systemPrompt,
     this.createdAt,
     this.isDefault = false,
@@ -30,6 +32,10 @@ final class LegacyAgent {
 
   /// Null when it is what version 1 chose by itself.
   final int? maxTurns;
+
+  /// Null like [maxTurns] when the user did not choose it.
+  final double? temperature;
+  final int? maxOutputTokens;
   final String? systemPrompt;
   final DateTime? createdAt;
   final bool isDefault;
@@ -163,6 +169,8 @@ final class LegacyConfig {
     workspace: 'workspace',
     model: model,
     maxTurns: _turnsOf(defaults),
+    temperature: _temperatureOf(defaults),
+    maxOutputTokens: _answerOf(defaults),
     isDefault: true,
   );
 
@@ -176,6 +184,8 @@ final class LegacyConfig {
       workspace: json.text('workspace_path') ?? 'agents/$id',
       model: json.text('model_name'),
       maxTurns: _turnsOf(json),
+      temperature: _temperatureOf(json),
+      maxOutputTokens: _answerOf(json),
       systemPrompt: json.text('system_prompt_override'),
       createdAt: legacyTime(json['created_at']),
       isDefault: json.flag('is_default'),
@@ -187,6 +197,21 @@ final class LegacyConfig {
     return turns == null || _usualTurns.contains(turns) || turns < 1
         ? null
         : turns.clamp(1, 500);
+  }
+
+  /// 0.7 and 8192 came with every agent of version 1.
+  static double? _temperatureOf(JsonMap json) {
+    final value = json.number('temperature');
+    return value == null || value == 0.7 || value < 0 || value > 2
+        ? null
+        : value;
+  }
+
+  static int? _answerOf(JsonMap json) {
+    final tokens = json.integer('max_tokens');
+    return tokens == null || tokens == 8192 || tokens < 256
+        ? null
+        : tokens.clamp(256, 1000000);
   }
 
   static LegacyAgent _activeOf(List<LegacyAgent> agents, String? id) =>

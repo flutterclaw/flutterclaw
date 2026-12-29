@@ -28,7 +28,12 @@ void _fill(TestApp app) {
   app
     ..fillWithSamples()
     // The user is in, and the app would ask the next one.
-    ..lockAgainst(NativeUnlock.yes);
+    ..lockAgainst(NativeUnlock.yes)
+    ..thisPhone.voiceCalls.setup.value = const CallSetup(
+      providers: ['gemini'],
+      voices: ['Kore', 'Puck'],
+      voice: 'Puck',
+    );
   app.log
     ..add(
       LogLine(at: app.now, level: Level.INFO, source: 'app', text: 'Started'),
@@ -178,6 +183,32 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       await tester.shoot('settings/settings ${look.name}');
+    });
+  }
+
+  for (final look in [AppLooks.glass, AppLooks.materialDark]) {
+    testWidgets('other machines end the settings, ${look.name}', (
+      tester,
+    ) async {
+      final app = TestApp();
+      _fill(app);
+      await app.pump(
+        tester,
+        at: const Place().covered(const SettingsCover()),
+        look: look,
+        picture: true,
+      );
+      await tester.drag(
+        find.byType(CustomScrollView).last,
+        const Offset(0, -3000),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text(shownWords.settingsOtherMachines).hitTestable(),
+        findsOneWidget,
+      );
+      expect(find.text(shownWords.phoneCanUse).hitTestable(), findsOneWidget);
+      await tester.shoot('settings/settings end ${look.name}');
     });
   }
 

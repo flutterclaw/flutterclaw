@@ -4,6 +4,7 @@ import 'package:fc_llm/fc_llm.dart';
 import 'package:logging/logging.dart';
 
 import '../attachments/attachment_shelf.dart';
+import '../engine/call/local_calls.dart';
 import '../engine/interactions.dart';
 import '../engine/prompts.dart';
 import '../engine/sessions.dart';
@@ -57,6 +58,7 @@ final class RuntimeParts {
       ..commands = LocalCommands(kernel)
       ..sessions = LocalSessions(kernel)
       ..prompts = _prompts = LocalPrompts(kernel)
+      ..calls = _calls = LocalCalls(kernel)
       ..subagents = LocalSubagents(kernel)
       ..interactions = _interactions = LocalInteractions(kernel)
       ..gate = _interactions
@@ -87,6 +89,7 @@ final class RuntimeParts {
   late final LocalFiles _files;
   late final LocalSkills _skills;
   late final LocalPrompts _prompts;
+  late final LocalCalls _calls;
   late final LocalInteractions _interactions;
   late final LocalMcp _mcp;
   late final LocalTools _tools;
@@ -115,6 +118,7 @@ final class RuntimeParts {
   /// A part that fails to stop does not keep the others from it.
   Future<void> stop(Duration grace) async {
     await _attempt('housekeeping', _housekeeping.close);
+    await _attempt('calls', _calls.close);
     await _attempt('prompts', () => _prompts.stop(grace));
     await _attempt('cron', _cron.stop);
     await _attempt('deliveries', _deliveries.stop);

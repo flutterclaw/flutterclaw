@@ -1,10 +1,12 @@
 package ai.flutterclaw.fc_native.background
 
 import ai.flutterclaw.fc_native.FcNative
+import ai.flutterclaw.fc_native.NativeServiceStartReason
 import ai.flutterclaw.fc_native.NativeServiceTriggers
 import ai.flutterclaw.fc_native.NativeWakeReason
 import ai.flutterclaw.fc_native.core.Settings
 import ai.flutterclaw.fc_native.service.ServiceController
+import ai.flutterclaw.fc_native.service.ServiceLog
 import android.app.job.JobInfo
 import android.app.job.JobParameters
 import android.app.job.JobScheduler
@@ -23,6 +25,7 @@ internal class Triggers(
     private val context: Context,
     private val settings: Settings,
     private val service: ServiceController,
+    private val log: ServiceLog,
     private val main: Handler,
 ) {
     private val jobs = context.getSystemService(JobScheduler::class.java)
@@ -31,6 +34,9 @@ internal class Triggers(
     /** The service runs only because the phone charges. */
     private var hasStartedService = false
     private var job: Pair<JobService, JobParameters>? = null
+
+    /** Called when Dart has decided anew. */
+    var onChanged: () -> Unit = {}
 
     /** Dart did not decide yet, or decided against both. */
     var current: NativeServiceTriggers
@@ -50,6 +56,7 @@ internal class Triggers(
                 endJob(again = false)
                 forgetCharger()
             }
+            onChanged()
         }
 
     /**
@@ -73,8 +80,13 @@ internal class Triggers(
     /** True while the job must go on. */
     fun plugged(running: JobService, parameters: JobParameters): Boolean {
         if (!current.whileCharging) return false
+        if (log.wasStoppedByUser) {
+            // Another job would come at once while the phone still charges.
+            watchCharger()
+            return false
+        }
         val wasRunning = service.isRunning
-        if (service.startFromBackground()) {
+        if (service.startFromBackground(NativeServiceStartReason.CHARGER)) {
             // It runs as long as the phone charges, unless somebody else had started it.
             if (!wasRunning) hasStartedService = true
             watchCharger()
@@ -154,16 +166,31 @@ internal class SystemReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val native = FcNative.of(context)
         when (intent.action) {
-            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> {
-                native.alarm.arm()
-                native.triggers.arm()
-                if (native.triggers.current.onBoot && native.service.startFromBackground()) {
-                    native.wake(NativeWakeReason.BOOT, goAsync())
-                }
-            }
+            Intent.ACTION_BOOT_COMPLETED, in QUICK_BOOTS -> restarted(native, NativeServiceStartReason.BOOT)
+            Intent.ACTION_MY_PACKAGE_REPLACED -> restarted(native, NativeServiceStartReason.UPDATE)
             // "Every day at nine" is at another moment now, and only Dart can tell which.
             Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_TIME_CHANGED ->
                 if (native.alarm.isPending) native.wake(NativeWakeReason.ALARM, goAsync())
         }
+    }
+
+    private fun restarted(native: FcNative, reason: NativeServiceStartReason) {
+        native.alarm.arm()
+        native.triggers.arm()
+        native.places.arm()
+        val isWanted = native.triggers.current.onBoot && !native.serviceLog.wasStoppedByUser
+        if (isWanted && native.service.startFromBackground(reason)) {
+            native.wake(NativeWakeReason.BOOT, goAsync())
+        }
+        // Looks again soon if Android did not allow it now.
+        native.pulse.arm()
+    }
+
+    private companion object {
+        /** Phones that only seem to switch off send one of these instead, or as well. */
+        val QUICK_BOOTS = setOf(
+            "android.intent.action.QUICKBOOT_POWERON",
+            "com.htc.intent.action.QUICKBOOT_POWERON",
+        )
     }
 }

@@ -150,6 +150,7 @@ final class _TrackedSender implements ChatSender {
     required String text,
     required List<JsonMap> files,
     required SendMode mode,
+    bool isShared = false,
     String? agreedTo,
     CancelToken? cancel,
   }) => _turns._count(() async {
@@ -159,6 +160,7 @@ final class _TrackedSender implements ChatSender {
       text: text,
       files: files,
       mode: mode,
+      isShared: isShared,
       agreedTo: agreedTo,
       cancel: cancel,
     );

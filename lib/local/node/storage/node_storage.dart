@@ -81,6 +81,7 @@ final class NodeStorage implements Storage {
     () async => measureStorage(
       _files,
       old: _replacing.oldVersion.directory,
+      oldWhatsApp: _replacing.oldVersion.whatsAppDirectory,
       linux: await _readLinuxBytes?.call() ?? 0,
       isOldWaiting: _replacing.hasOldVersionWaiting,
     ),
@@ -148,11 +149,14 @@ final class NodeStorage implements Storage {
         '-${two(time.hour)}${two(time.minute)}';
   }
 
+  /// What a backup takes of the keychain. The key of the store of WhatsApp is
+  /// of no use without the store, which stays on this phone.
   Future<Map<String, String>> _allSecrets() async {
     final secrets = _replacing.secrets;
     return {
       for (final name in await secrets.names)
-        if (name != waitingSecrets) name: ?await secrets.read(name),
+        if (name != waitingSecrets && name != whatsAppKeyName)
+          name: ?await secrets.read(name),
     };
   }
 
@@ -303,7 +307,12 @@ final class NodeStorage implements Storage {
     await _link.read((node) => node.runtime.identity.version);
     await _explaining(_replacing.deleteOldVersion);
     _oldKeptUntil.value = null;
+    // Its link to WhatsApp is not offered any more.
+    await _link.change(_lookForOldWhatsApp);
   }
+
+  static void _lookForOldWhatsApp(LocalNode node) =>
+      node.version1WhatsApp?.lookAgain();
 
   @override
   Future<void> eraseEverything() async {

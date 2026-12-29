@@ -88,6 +88,28 @@ class SandboxConformanceTest {
     }
 
     @Test
+    fun `what is typed reaches a command that keeps its input open, and then its end`() = runBlocking {
+        val script = "read answer; echo \"got \$answer\"; cat; echo end"
+        val command = lab.command(script, stdin = "first\n".toByteArray(), keepsInputOpen = true, id = "typed")
+        val result = async(Dispatchers.Default) { lab.manager.run(command) }
+        delay(1_000)
+        assertFalse(result.isCompleted, "it waits for more")
+        lab.manager.write("typed", "second\n".toByteArray())
+        lab.manager.write("typed", null)
+        assertEquals("got first\nsecond\nend\n", result.await().text)
+        // Nobody is there any more to take it.
+        lab.manager.write("typed", "late".toByteArray())
+    }
+
+    @Test
+    fun `without keeping it open nothing that is typed arrives`() = runBlocking {
+        val result = async(Dispatchers.Default) { lab.manager.run(lab.command("sleep 1; cat; echo end", id = "shut")) }
+        delay(300)
+        lab.manager.write("shut", "typed\n".toByteArray())
+        assertEquals("end\n", result.await().text)
+    }
+
+    @Test
     fun `a command that does not read its input is not held up`() {
         val result = run(lab.command("echo hi", stdin = ByteArray(2_000_000)))
         assertEquals("hi\n", result.text)

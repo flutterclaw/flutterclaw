@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 @testable import fc_native
@@ -203,5 +204,32 @@ final class WorkTests: XCTestCase {
     XCTAssertEqual(known.completed, 750)
     known.report(done: 1, total: 4)
     XCTAssertGreaterThan(known.completed, 750)
+  }
+}
+
+/// The light of the screen in server mode.
+final class DimmerTests: XCTestCase {
+  @MainActor
+  private final class Light: ScreenLight {
+    var brightness: CGFloat = 0.8
+  }
+
+  @MainActor
+  func testTheLightOfTheUserIsBackWheneverTheAppIsNotInFront() {
+    let center = NotificationCenter()
+    let light = Light()
+    let dimmer = ScreenDimmer(center: center, screen: { light }, isInBackground: { false })
+    dimmer.set(true)
+    XCTAssertEqual(light.brightness, ScreenDimmer.low)
+    center.post(name: UIApplication.willResignActiveNotification, object: nil)
+    XCTAssertEqual(light.brightness, 0.8)
+    // Changed in Control Center meanwhile.
+    light.brightness = 0.6
+    center.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+    XCTAssertEqual(light.brightness, ScreenDimmer.low)
+    dimmer.set(false)
+    XCTAssertEqual(light.brightness, 0.6)
+    center.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+    XCTAssertEqual(light.brightness, 0.6)
   }
 }

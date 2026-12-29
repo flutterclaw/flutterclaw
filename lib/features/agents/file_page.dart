@@ -13,6 +13,7 @@ import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import 'parts/agent_file.dart';
 import 'parts/file_deeds.dart';
+import 'parts/file_editor.dart';
 import 'parts/known_agent.dart';
 import 'parts/revisions.dart';
 
@@ -60,8 +61,28 @@ class _FileViewState extends ConsumerState<_FileView> {
   FileEntry? _entry;
   bool _isText = false;
 
+  /// The whole text is here, and writing it back would change nothing else.
+  bool _isEditable = false;
+
   /// A finger scrolls, unless the user has chosen to select something.
   bool _isSelecting = false;
+
+  /// Set while the user writes in the file.
+  GlobalKey<FileEditorState>? _editor;
+
+  Future<void> _finish() async {
+    final isSaved = await _editor?.currentState?.finish() ?? true;
+    if (isSaved && mounted) setState(() => _editor = null);
+  }
+
+  static bool _isUtf8(Uint8List bytes) {
+    try {
+      utf8.decode(bytes);
+      return true;
+    } on FormatException {
+      return false;
+    }
+  }
 
   Future<_Content> _load() async {
     final OwnAgent(:home, :profile) = widget.own;
@@ -89,6 +110,11 @@ class _FileViewState extends ConsumerState<_FileView> {
       setState(() {
         _entry = entry;
         _isText = kind.isText && bytes.isNotEmpty;
+        _isEditable =
+            entry != null &&
+            kind.isText &&
+            bytes.length >= entry.bytes &&
+            _isUtf8(bytes);
       });
     }
     return (entry: entry, kind: kind, bytes: bytes);
@@ -119,7 +145,25 @@ class _FileViewState extends ConsumerState<_FileView> {
       // Long lines of code use the whole width.
       maxWidth: kind == FileKind.code ? double.infinity : null,
       items: [
-        if (entry != null) ...[
+        if (_editor != null)
+          // Nothing else can be done with a file that is being written in.
+          FcBarItem(
+            id: 'done',
+            label: words.appDone,
+            icon: FcIcon.check,
+            onPressed: () => unawaited(_finish()),
+          )
+        else if (entry != null) ...[
+          if (_isEditable)
+            FcBarItem(
+              id: 'edit',
+              label: words.appEdit,
+              icon: FcIcon.edit,
+              onPressed: () => setState(() {
+                _isSelecting = false;
+                _editor = GlobalKey();
+              }),
+            ),
           FcBarItem(
             id: 'share',
             label: words.appShare,
@@ -144,44 +188,52 @@ class _FileViewState extends ConsumerState<_FileView> {
         ],
       ],
       slivers: [
-        ListenableBuilder(
-          listenable: revisions,
-          builder: (context, _) => Loaded<_Content>.sliver(
-            load: _load,
-            about: (_path, revisions.of(widget.own.profile.id)),
-            waiting: const FcSkeleton.text(8),
-            builder: (context, content, _) => switch (content) {
-              (entry: null, kind: _, bytes: _) => SliverFillRemaining(
-                hasScrollBody: false,
-                child: FcEmpty(
-                  icon: FcIcon.document,
-                  title: words.agentsFileGone,
-                  text: words.agentsFileGoneMore(widget.own.profile.name),
-                ),
-              ),
-              (:final entry?, kind: FileKind.picture, :final bytes) =>
-                SliverToBoxAdapter(
-                  child: _Picture(
-                    entry: entry,
-                    bytes: bytes,
-                    onShare: () => deeds.share(entry),
+        if (_editor case final editor?)
+          FileEditor(
+            key: editor,
+            own: widget.own,
+            path: _path,
+            isCode: kind == FileKind.code,
+          )
+        else
+          ListenableBuilder(
+            listenable: revisions,
+            builder: (context, _) => Loaded<_Content>.sliver(
+              load: _load,
+              about: (_path, revisions.of(widget.own.profile.id)),
+              waiting: const FcSkeleton.text(8),
+              builder: (context, content, _) => switch (content) {
+                (entry: null, kind: _, bytes: _) => SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: FcEmpty(
+                    icon: FcIcon.document,
+                    title: words.agentsFileGone,
+                    text: words.agentsFileGoneMore(widget.own.profile.name),
                   ),
                 ),
-              (:final entry?, :final kind, :final bytes) when kind.isText =>
-                _text(context, entry, kind, bytes, () => deeds.share(entry)),
-              (:final entry?, :final kind, bytes: _) => SliverFillRemaining(
-                hasScrollBody: false,
-                child: FcEmpty(
-                  icon: kind.icon,
-                  title: words.agentsFileOther,
-                  text: words.agentsFileOtherMore,
-                  action: words.appShare,
-                  onAction: () => deeds.share(entry),
+                (:final entry?, kind: FileKind.picture, :final bytes) =>
+                  SliverToBoxAdapter(
+                    child: _Picture(
+                      entry: entry,
+                      bytes: bytes,
+                      onShare: () => deeds.share(entry),
+                    ),
+                  ),
+                (:final entry?, :final kind, :final bytes) when kind.isText =>
+                  _text(context, entry, kind, bytes, () => deeds.share(entry)),
+                (:final entry?, :final kind, bytes: _) => SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: FcEmpty(
+                    icon: kind.icon,
+                    title: words.agentsFileOther,
+                    text: words.agentsFileOtherMore,
+                    action: words.appShare,
+                    onAction: () => deeds.share(entry),
+                  ),
                 ),
-              ),
-            },
+              },
+            ),
           ),
-        ),
       ],
     );
   }

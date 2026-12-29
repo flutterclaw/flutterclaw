@@ -6,7 +6,7 @@ import '../../words/words.dart';
 import 'schedule_words.dart';
 import 'seed.dart';
 
-/// Three routines to begin with, which open the editor filled in.
+/// Some routines to begin with, which open the editor filled in.
 class RoutineExamples extends StatelessWidget {
   const RoutineExamples({required this.onChosen, super.key});
 
@@ -43,9 +43,18 @@ class RoutineExamples extends StatelessWidget {
           timing: const RunEvery(Duration(days: 3)),
         ),
       ),
+      (
+        FcIcon.show,
+        RoutineSeed(
+          name: words.routinesExampleLook,
+          prompt: words.routinesExampleLookPrompt,
+          timing: const RunEvery(Duration(minutes: 30)),
+        ),
+      ),
     ];
     return FcSection(
       header: words.routinesExamples,
+      footer: words.routinesExampleLookCost,
       children: [
         for (final (icon, seed) in examples)
           FcRow(

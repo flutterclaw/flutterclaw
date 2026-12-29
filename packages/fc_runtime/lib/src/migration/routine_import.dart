@@ -1,26 +1,25 @@
 import 'package:fc_core/fc_core.dart';
-import 'package:timezone/timezone.dart' as tz;
+import 'package:path/path.dart' as p;
 
 import '../api/cron.dart';
 import '../api/refusal.dart';
-import '../services/cron/cron_expression.dart';
-import '../services/cron/local_cron.dart';
+import '../services/cron/heartbeat_routine.dart';
 import '../services/cron/schedule_times.dart';
-import '../services/shared/names.dart';
+import '../services/shared/atomic_file.dart';
 import '../services/shared/text.dart';
 import 'agent_documents.dart';
 import 'agent_import.dart';
+import 'automation_import.dart';
 import 'legacy_files.dart';
 import 'migration_journal.dart';
 import 'migration_report.dart';
 import 'new_home.dart';
+import 'routine_writer.dart';
 
 /// Brings over the routines. None of them runs for a time that passed while the
 /// app was being updated.
 final class RoutineImport {
   RoutineImport(this._files, this._home, this._journal, this._now);
-
-  static const int _maxPrompt = 20000;
 
   /// For a paused routine whose own schedule cannot be stored.
   static const CronSchedule _anySchedule = RunOnCron('0 9 * * *');
@@ -30,10 +29,10 @@ final class RoutineImport {
   final MigrationJournal _journal;
   final DateTime _now;
 
-  final Set<String> _ids = {};
+  late final RoutineWriter _writer = RoutineWriter(_home, _now);
   final Set<String> _legacyIds = {};
 
-  int get count => _ids.length;
+  int get count => _writer.count;
 
   /// [agents] begins with the active one, whose routines were the only ones that
   /// ran. [sessionOfJob] has the conversation of a routine by its old id.
@@ -56,9 +55,16 @@ final class RoutineImport {
         });
       }
     }
-    for (final agent in agents) {
+    for (final (index, agent) in agents.indexed) {
       final path = '${agent.legacy.workspace}/HEARTBEAT.md';
-      await _journal.guard(path, () => _heartbeat(path, agent, heartbeat));
+      await _journal.guard(
+        path,
+        () => _heartbeat(path, agent, heartbeat, isDormant: index > 0),
+      );
+    }
+    final automations = AutomationImport(_files, _writer, _journal);
+    for (final (index, agent) in agents.indexed) {
+      await automations.run(agent, isDormant: index > 0);
     }
     // The runtime computes the next times again when it learns that the phone is
     // in another zone than this one, which does not exist.
@@ -78,9 +84,9 @@ final class RoutineImport {
     final name = json.text('name') ?? prompt;
     final repeats = json.boolean('repeat') ?? true;
     var (schedule, issue) = _scheduleOf(json, repeats: repeats);
-    if (prompt.isEmpty || prompt.length > _maxPrompt) {
+    if (prompt.isEmpty || prompt.length > RoutineWriter.maxPrompt) {
       issue = RoutineIssue.task;
-    } else if (_ids.length >= LocalCron.maxJobs) {
+    } else if (_writer.isFull) {
       issue = RoutineIssue.tooMany;
     }
     if (isDormant) issue ??= RoutineIssue.dormant;
@@ -94,11 +100,11 @@ final class RoutineImport {
       _ => null,
     };
     final lastRun = legacyTime(json['last_run_at']);
-    final job = _save(
-      legacyId: legacyId,
+    final job = _writer.save(
+      legacyId: legacyId ?? agent.id,
       agentId: agent.id,
       name: name.isEmpty ? agent.name : name,
-      prompt: _promptOf(prompt),
+      prompt: RoutineWriter.promptOf(prompt),
       schedule: schedule,
       isActive: isActive,
       createdAt: legacyTime(json['created_at']),
@@ -130,12 +136,6 @@ final class RoutineImport {
     return fields.length == 5 &&
         [fields[2], fields[4]].any((field) => field != '*' && field != '?');
   }
-
-  static String _promptOf(String prompt) => prompt.isEmpty
-      ? '(empty)'
-      : prompt.length <= _maxPrompt
-      ? prompt
-      : shorten(prompt, _maxPrompt);
 
   (CronSchedule, RoutineIssue?) _scheduleOf(
     JsonMap json, {
@@ -184,103 +184,49 @@ final class RoutineImport {
         isRestricted(fields[4]);
   }
 
-  void _heartbeat(String path, PlannedAgent agent, JsonMap settings) {
+  /// The document goes along and stays what the routine follows, because the
+  /// agent and the user both write in it.
+  void _heartbeat(
+    String path,
+    PlannedAgent agent,
+    JsonMap settings, {
+    required bool isDormant,
+  }) {
     final text = _files.readText(path);
     if (text == null || isUntouchedTemplate(text)) return;
-    final tasks = [
-      for (final line in text.split('\n'))
-        if (line.trim().isNotEmpty &&
-            !line.trim().startsWith('#') &&
-            !line.trim().startsWith('//'))
-          line.trimRight(),
-    ].join('\n').trim();
-    if (tasks.isEmpty) return;
-    final minutes = (settings.integer('interval') ?? 30).clamp(5, 1440);
-    final job = _save(
-      legacyId: null,
+    final hasTasks = text
+        .split('\n')
+        .map((line) => line.trim())
+        .any(
+          (line) =>
+              line.isNotEmpty &&
+              !line.startsWith('#') &&
+              !line.startsWith('//'),
+        );
+    if (!hasTasks) return;
+    writeTextAtomically(
+      p.join(_home.agentHome(agent.id), 'workspace', HeartbeatRoutine.document),
+      '${text.trim()}\n',
+    );
+    final minutes = settings.integer('interval') ?? 30;
+    // Nothing ran for agents that were not active, or with an interval of 0.
+    final isOn =
+        !isDormant &&
+        !_writer.isFull &&
+        (settings.boolean('enabled') ?? true) &&
+        minutes > 0;
+    final job = _writer.save(
+      legacyId: '${agent.id}-heartbeat',
       agentId: agent.id,
       name: 'Heartbeat',
-      prompt: _promptOf(tasks),
-      schedule: RunEvery(Duration(minutes: minutes)),
-      isActive: false,
+      prompt: HeartbeatRoutine.prompt,
+      schedule: RunEvery(Duration(minutes: minutes.clamp(5, 1440))),
+      isActive: isOn,
     );
     _journal.note(MigrationNoticeKind.heartbeatIsRoutine, {
       'job': job.id,
       'agent': agent.id,
+      'isOn': isOn,
     });
-  }
-
-  CronJob _save({
-    required String? legacyId,
-    required String agentId,
-    required String name,
-    required String prompt,
-    required CronSchedule schedule,
-    required bool isActive,
-    DateTime? createdAt,
-    int runCount = 0,
-    DateTime? lastRunAt,
-    String? lastStatus,
-    String? lastSessionId,
-  }) {
-    final id = uniqueId(
-      idFromName(
-        legacyId ?? '$agentId-heartbeat',
-        fallback: 'routine',
-        maxLength: 48,
-      ),
-      _ids.contains,
-    );
-    _ids.add(id);
-    final created = createdAt == null || createdAt.isAfter(_now)
-        ? _now
-        : createdAt;
-    return _home.cron.save(
-      CronJob(
-        id: id,
-        agentId: agentId,
-        name: shorten(oneLine(name), 60),
-        prompt: prompt,
-        schedule: schedule,
-        createdAt: created,
-        state: isActive ? CronJobState.active : CronJobState.paused,
-        runCount: runCount,
-        nextRunAt: isActive ? _next(schedule, created) : null,
-        lastRunAt: lastRunAt,
-        lastStatus: lastStatus,
-        lastSessionId: lastSessionId,
-      ),
-    );
-  }
-
-  /// The next time after now, in the zone the phone is in.
-  DateTime? _next(CronSchedule schedule, DateTime createdAt) {
-    if (schedule is! RunOnCron) {
-      return const ScheduleTimes(phoneZone: null)
-          .next(schedule, after: _now, anchor: createdAt);
-    }
-    // Version 1 did not store the name of the zone, and only its rules are
-    // known here. So the clock on the wall is taken for UTC and back.
-    final wall = _now.toLocal();
-    final next = CronExpression.parse(schedule.expression).nextAfter(
-      DateTime.utc(
-        wall.year,
-        wall.month,
-        wall.day,
-        wall.hour,
-        wall.minute,
-        wall.second,
-      ),
-      tz.UTC,
-    );
-    return next == null
-        ? null
-        : DateTime(
-            next.year,
-            next.month,
-            next.day,
-            next.hour,
-            next.minute,
-          ).toUtc();
   }
 }

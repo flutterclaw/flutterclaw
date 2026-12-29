@@ -10,7 +10,7 @@ final class Waking extends WelcomeStep {
   const Waking();
 }
 
-/// "Where does your agent live?"
+/// Nothing is set up. The main way is this phone.
 final class ChooseHome extends WelcomeStep {
   const ChooseHome();
 }
@@ -18,6 +18,16 @@ final class ChooseHome extends WelcomeStep {
 /// An account is there. Who is the agent?
 final class MeetAgent extends WelcomeStep {
   const MeetAgent();
+}
+
+/// The agent is there. What does the phone need to be its server?
+final class NowServer extends WelcomeStep {
+  const NowServer();
+}
+
+/// "Where do you want to write to it?"
+final class WriteWhere extends WelcomeStep {
+  const WriteWhere();
 }
 
 /// The agent is there, and could use the other apps of the phone.
@@ -51,16 +61,19 @@ final class CannotStart extends WelcomeStep {
 /// goes on at the right place without anything having been saved about it.
 ///
 /// [wantsPhone] is what the user has said since this page was opened, or null.
+/// [after] is where they have got to since their agent is there.
 WelcomeStep stepOf({
   required PhoneState phone,
   required bool hasAccount,
   required bool isWelcomed,
   required bool? wantsPhone,
+  WelcomeStep? after,
 }) => switch (phone) {
   PhoneMovingIn(:final done) => MovingIn(done),
   PhoneBroken() => CannotStart(phone),
   // Somebody who has been here before knows what they want, and does not wait.
   PhoneStarting() => isWelcomed ? const ChooseHome() : const Waking(),
+  PhoneReady() when after != null => after,
   PhoneReady(:final movedIn?) when !isWelcomed => MovedIn(movedIn),
   PhoneReady() when hasAccount && (wantsPhone ?? !isWelcomed) =>
     const MeetAgent(),

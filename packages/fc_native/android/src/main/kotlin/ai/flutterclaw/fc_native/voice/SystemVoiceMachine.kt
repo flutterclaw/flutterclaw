@@ -8,6 +8,7 @@ import android.media.AudioAttributes
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
+import java.io.File
 import java.util.IllformedLocaleException
 import java.util.Locale
 import java.util.MissingResourceException
@@ -16,7 +17,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** The engine the user has chosen in the settings of the phone. */
-internal class SystemVoiceMachine private constructor(private val tts: TextToSpeech) : VoiceMachine {
+internal class SystemVoiceMachine private constructor(private val tts: TextToSpeech) : WritingVoice {
     private val engine = tts.defaultEngine
     private var known: List<Voice>? = null
 
@@ -58,6 +59,11 @@ internal class SystemVoiceMachine private constructor(private val tts: TextToSpe
     override fun say(text: String, name: String, speed: Float): Boolean {
         tts.setSpeechRate(speed)
         return tts.speak(text, TextToSpeech.QUEUE_ADD, null, name) == TextToSpeech.SUCCESS
+    }
+
+    override fun write(text: String, name: String, speed: Float, file: File): Boolean {
+        tts.setSpeechRate(speed)
+        return tts.synthesizeToFile(text, null, file, name) == TextToSpeech.SUCCESS
     }
 
     override fun stop() {

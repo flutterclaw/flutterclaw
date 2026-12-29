@@ -82,7 +82,13 @@ void main() {
     final files = await runtime.files.list('default', '');
     expect(
       files.map((file) => file.name),
-      unorderedEquals(['AGENTS.md', 'automation', 'notes', 'skills']),
+      unorderedEquals([
+        'AGENTS.md',
+        'HEARTBEAT.md',
+        'automation',
+        'notes',
+        'skills',
+      ]),
     );
     // Its own files next to the records of version 1.
     expect(
@@ -194,6 +200,7 @@ void main() {
           inInclusiveRange(1, 120),
         ),
         'job-3': DateTime.utc(2027, 1, 10, 9),
+        'default-heartbeat': updateTime.add(const Duration(minutes: 45)),
       },
     );
     expect((jobs['job-2']!.schedule as RunEvery).interval.inMinutes, 2);
@@ -221,8 +228,17 @@ void main() {
     expect(jobs['job-1']!.runCount, 12);
     expect(jobs['job-1']!.lastSessionId, isNotNull);
     final heartbeat = jobs['default-heartbeat']!;
-    expect(heartbeat.prompt, '- Check the washing machine');
-    expect(heartbeat.state, CronJobState.paused);
+    expect(heartbeat.prompt, contains('HEARTBEAT.md'));
+    expect(heartbeat.state, CronJobState.active);
+    expect(heartbeat.nextRunAt!.isAfter(updateTime), isTrue);
+    expect(
+      noticesOf(report, MigrationNoticeKind.heartbeatIsRoutine).single.values,
+      {'job': 'default-heartbeat', 'agent': 'default', 'isOn': true},
+    );
+    expect(
+      utf8.decode(await runtime.files.read('default', 'HEARTBEAT.md')),
+      contains('- Check the washing machine'),
+    );
     expect((heartbeat.schedule as RunEvery).interval.inMinutes, 45);
     expect(runtime.cron.runs('job-1'), isEmpty);
     expect(phone.model.requests, isEmpty);
@@ -244,7 +260,14 @@ void main() {
       'url': 'http://192.168.1.5:8080',
       'number': '+15550100',
     });
-    expect(channels, isNot(contains('whatsapp')));
+    // With the own number, the chat with oneself is all there is to answer.
+    expect(channels.object('whatsapp'), {
+      'enabled': true,
+      'account': '34600000000',
+      'mode': 'self',
+      'dm_policy': 'allowlist',
+      'owners': ['self', '34600000000@s.whatsapp.net'],
+    });
     final secrets = phone.host.secrets.values;
     expect(secrets['channel_telegram_token'], '123456:telegram-bot-token-0006');
     expect(secrets['channel_discord_token'], 'discord-bot-token-0007');
@@ -255,9 +278,11 @@ void main() {
     ];
     expect(named(MigrationNoticeKind.channelNowAsks), ['discord', 'slack']);
     expect(named(MigrationNoticeKind.channelGroupsOff), ['telegram', 'slack']);
-    expect(named(MigrationNoticeKind.channelUnsupported), ['whatsapp']);
+    expect(named(MigrationNoticeKind.channelUnsupported), isEmpty);
     expect(runtime.config.value('gateway.lan'), isFalse);
     expect(runtime.config.value('gateway.openclaw_port'), 18800);
+    // It started by itself, so its agents are to be reached all the time.
+    expect(runtime.config.value('energy.mode'), 'always');
     expect(noticesOf(report, MigrationNoticeKind.gatewayNowLocal), isNotEmpty);
     expect(runtime.config.value('approvals.tools'), {
       'terminal': 'deny',

@@ -16,6 +16,7 @@ import android.hardware.biometrics.BiometricManager
 import android.hardware.biometrics.BiometricPrompt
 import android.os.Build
 import android.view.ViewGroup
+import android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
 import android.view.WindowManager.LayoutParams.FLAG_SECURE
 import java.time.Duration
 import kotlin.test.assertEquals
@@ -186,5 +187,20 @@ class LockTest : PhoneTest() {
         val window = open().get().window
         flags.isOutOfRecents = true
         assertFalse(window.attributes.flags and FLAG_SECURE != 0)
+    }
+
+    @Test
+    fun `a dimmed screen stays dim in a new window and gets its light back`() {
+        val flags = WindowFlags(native.ui).also(native.ui::listen)
+        val first = open()
+        assertEquals(BRIGHTNESS_OVERRIDE_NONE, first.get().window.attributes.screenBrightness)
+        flags.isDimmed = true
+        assertEquals(0.05f, first.get().window.attributes.screenBrightness)
+        first.pause().stop().destroy()
+
+        val next = open()
+        assertEquals(0.05f, next.get().window.attributes.screenBrightness)
+        flags.isDimmed = false
+        assertEquals(BRIGHTNESS_OVERRIDE_NONE, next.get().window.attributes.screenBrightness)
     }
 }

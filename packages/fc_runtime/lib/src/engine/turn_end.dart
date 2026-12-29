@@ -316,7 +316,7 @@ final class TurnEnd {
           authorName: note.by.id == _turn.by.id
               ? _turn.prompt.authorName
               : null,
-          deliver: _turn.prompt.deliver,
+          deliver: _isForOthers(note.by) ? null : _turn.prompt.deliver,
         ),
         id: _kernel.randomId(),
         agentId: _turn.agent.id,
@@ -326,6 +326,15 @@ final class TurnEnd {
         priority: PromptPriority.returnedNote,
       );
     }
+  }
+
+  /// Whether the answer to a note of [author] would go to somebody the author did
+  /// not write to: the owner said it in an app, while the turn answered a person
+  /// in a messenger.
+  bool _isForOthers(Principal author) {
+    bool isInApp(Principal by) =>
+        by.surface == Surface.app || by.surface == Surface.client;
+    return isInApp(author) && !isInApp(_turn.by);
   }
 
   void _finish() {

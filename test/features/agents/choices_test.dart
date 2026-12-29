@@ -37,6 +37,20 @@ void main() {
       expect(app.asked, ['save otto']);
     });
 
+    testWidgets('how varied and how long its answers are', (tester) async {
+      await app.pump(tester, at: page);
+      expect(agent('otto').temperature, isNull);
+      await tester.reach(shownWords.agentsVarietySteady);
+      await tester.reach(shownWords.agentsLengthMedium);
+      expect(
+        (agent('otto').temperature, agent('otto').maxOutputTokens),
+        (0.2, 4000),
+      );
+      await tester.reach(shownWords.agentsLengthModel);
+      expect(agent('otto').maxOutputTokens, isNull);
+      await tester.shoot('agents/model_answers');
+    });
+
     testWidgets('one of its own', (tester) async {
       await app.pump(tester, at: at(const [AgentModelSpot('phone', 'nova')]));
       await tester.reach('A model of its own');

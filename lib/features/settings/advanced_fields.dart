@@ -169,7 +169,9 @@ Iterable<SettingField> settingFieldsFor({
   List<SettingField>? fields,
 }) {
   final all = fields ?? settingFields;
-  return isAndroid ? all : all.where((field) => field.path != 'energy.mode');
+  return isAndroid
+      ? all
+      : all.where((field) => !field.path.startsWith('energy.'));
 }
 
 Iterable<SettingField> _fieldsOf(Map<String, Object?> schema) sync* {

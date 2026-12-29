@@ -269,6 +269,7 @@ final class Scheduler {
         userMessageId: messageId,
         parentPrincipal: store.subagents.ofSession(session.id)?.parentPrincipal,
       )..stopReason = slot.stopReason;
+      if (trace == null) turn.exchange = _kernel.calls.join(turn);
       final resumption = trace == null ? null : Resumption(turn, trace);
       resumption?.prepare(request: claim.prompt.text);
       return (turn: turn, resumption: resumption);

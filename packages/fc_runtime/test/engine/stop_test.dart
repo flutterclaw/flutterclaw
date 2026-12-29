@@ -386,6 +386,39 @@ void main() {
       expect(order, ['Go', 'Also this', 'Later']);
     });
 
+    test('that the owner writes too late is not answered to others', () async {
+      final engine = TestEngine(
+        llm: FakeLlm(replies: [FakeLlm.say('First'), FakeLlm.say('Second')]),
+      );
+      final session = await engine.newSession();
+      engine.kernel.events.stream
+          .where((e) => e is TextStreamed)
+          .take(1)
+          .listen(
+            (_) => unawaited(
+              engine.prompts.steer(
+                session.id,
+                'What do you think of them?',
+                by: Principal.owner,
+              ),
+            ),
+          );
+      await engine.submit(
+        session.id,
+        'Hello',
+        by: _stranger,
+        deliver: const DeliveryTarget(channel: 'telegram', chatId: '9'),
+      );
+      await engine.until(() => engine.count<TurnCompleted>() == 2);
+      expect(
+        [
+          for (final delivery in engine.store.deliveries.pending)
+            delivery.message.text,
+        ],
+        ['First'],
+      );
+    });
+
     test('of a stranger does not get the rights of the owner', () async {
       final engine = TestEngine(llm: FakeLlm(replies: [FakeLlm.hang()]));
       final session = await engine.newSession();

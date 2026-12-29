@@ -48,8 +48,12 @@ extension User on WidgetTester {
 
   Future<void> touch(Finder finder) async {
     await see(finder);
-    await ensureVisible(finder.first);
-    await rest();
+    // What can be touched stays where it is: scrolled to the very top of a
+    // page it would lie under the bar.
+    if (finder.first.hitTestable().evaluate().isEmpty) {
+      await ensureVisible(finder.first);
+      await rest();
+    }
     await tap(finder.first);
     await rest();
   }

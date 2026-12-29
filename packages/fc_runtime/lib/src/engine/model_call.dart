@@ -38,10 +38,16 @@ final class CallCut extends CallResult {
 
 /// Runs one request and shows what comes in.
 final class ModelCall {
-  ModelCall(this._kernel, this._feed, {required this.isContinuation});
+  ModelCall(
+    this._kernel,
+    this._feed, {
+    required this.isContinuation,
+    Stream<LlmEvent> Function(LlmRequest request)? generate,
+  }) : _generate = generate ?? _kernel.llm.generate;
 
   final Kernel _kernel;
   final TurnFeed _feed;
+  final Stream<LlmEvent> Function(LlmRequest request) _generate;
 
   /// Whether this call goes on with a text that was shown already.
   final bool isContinuation;
@@ -82,30 +88,28 @@ final class ModelCall {
       (_) => finish(() => CallCut('$_text', '$_reasoning')),
     );
     try {
-      events = _kernel.llm
-          .generate(request)
-          .listen(
-            (event) {
-              if (result.isCompleted) return;
-              if (event is LlmCompleted) {
-                finish(() => _done(event));
-              } else {
-                _show(event);
-              }
-            },
-            onError: (Object error, StackTrace stack) =>
-                finish(() => _failed(error, stack)),
-            onDone: () => finish(
-              () => _failed(
-                const LlmException(
-                  LlmFailure.incompleteResponse,
-                  'The answer ended before it was complete.',
-                ),
-                StackTrace.current,
-              ),
+      events = _generate(request).listen(
+        (event) {
+          if (result.isCompleted) return;
+          if (event is LlmCompleted) {
+            finish(() => _done(event));
+          } else {
+            _show(event);
+          }
+        },
+        onError: (Object error, StackTrace stack) =>
+            finish(() => _failed(error, stack)),
+        onDone: () => finish(
+          () => _failed(
+            const LlmException(
+              LlmFailure.incompleteResponse,
+              'The answer ended before it was complete.',
             ),
-            cancelOnError: true,
-          );
+            StackTrace.current,
+          ),
+        ),
+        cancelOnError: true,
+      );
     } on Object catch (error, stack) {
       finish(() => _failed(error, stack));
     }

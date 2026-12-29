@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:fc_native/fc_native.dart'
     show NativeInfo, NativeStatus, NativeThermal;
-import 'package:fc_runtime/fc_runtime.dart' show DeviceStatus, ThermalLevel;
+import 'package:fc_runtime/fc_runtime.dart'
+    show DeviceStatus, PlaceAccess, ThermalLevel;
 
 /// What the agent knows about the state of the phone. The system reports
 /// changes; nothing is asked for again and again.
@@ -39,6 +40,15 @@ final class PhoneStatus {
     if (!_changes.isClosed) _changes.add(_value);
   }
 
+  /// Whether routines can wait for places.
+  set placeAccess(PlaceAccess value) {
+    if (value == _placeAccess) return;
+    _placeAccess = value;
+    announce();
+  }
+
+  PlaceAccess _placeAccess = PlaceAccess.unsupported;
+
   void close() => unawaited(_changes.close());
 
   DeviceStatus _read() {
@@ -50,6 +60,7 @@ final class PhoneStatus {
       platform: _platform,
       osVersion: info?.osVersion ?? '',
       appVersion: info?.appVersion ?? '',
+      placeAccess: _placeAccess,
     );
     if (now == null) return about;
     return DeviceStatus(
@@ -74,6 +85,7 @@ final class PhoneStatus {
       // megabyte.
       isMetered: now.isMetered || now.isConstrained,
       isForeground: now.isForeground,
+      placeAccess: _placeAccess,
     );
   }
 }

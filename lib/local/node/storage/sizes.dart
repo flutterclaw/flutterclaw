@@ -9,21 +9,24 @@ import 'trash.dart' show trashName;
 
 /// Counts in an isolate of its own, because there can be thousands of files.
 ///
-/// [old] is the directory of version 1, and [isOldWaiting] whether nothing of it
-/// has been moved in.
+/// [old] is the directory of version 1 with its data and [oldWhatsApp] the one
+/// with its link of WhatsApp; [isOldWaiting] whether nothing of the data has
+/// been moved in.
 Future<StorageFacts> measureStorage(
   PhoneFiles files, {
   required String old,
+  required String oldWhatsApp,
   required int linux,
   required bool isOldWaiting,
 }) => Isolate.run(
-  _measuring(files, old, linux, isOldWaiting: isOldWaiting),
+  _measuring(files, old, oldWhatsApp, linux, isOldWaiting: isOldWaiting),
   debugName: 'sizes',
 );
 
 StorageFacts Function() _measuring(
   PhoneFiles files,
   String old,
+  String oldWhatsApp,
   int linux, {
   required bool isOldWaiting,
 }) => () {
@@ -44,10 +47,12 @@ StorageFacts Function() _measuring(
     }
   });
   int? before;
-  if (Directory(old).existsSync()) {
+  final hasWhatsApp = Directory(oldWhatsApp).existsSync();
+  for (final directory in [old, oldWhatsApp]) {
+    if (!Directory(directory).existsSync()) continue;
     var bytes = 0;
-    _visit(old, (_, size) => bytes += size);
-    before = bytes;
+    _visit(directory, (_, size) => bytes += size);
+    before = (before ?? 0) + bytes;
   }
   return StorageFacts(
     chats: chats,
@@ -57,6 +62,7 @@ StorageFacts Function() _measuring(
     trash: trash,
     oldVersion: before,
     isOldVersionWaiting: isOldWaiting,
+    hasOldWhatsAppLink: hasWhatsApp,
   );
 };
 

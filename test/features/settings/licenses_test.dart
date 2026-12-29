@@ -62,6 +62,7 @@ void main() {
       'AndroidX',
       'swift-collections',
       'CwlCatchException',
+      'Baileys',
       'flutterclaw',
     ]) {
       expect(
@@ -70,6 +71,7 @@ void main() {
         reason: name,
       );
     }
+    expect(notices, contains('Rajeh Taher/WhiskeySockets'));
     expect(notices, isNot(contains('PRoot')));
   });
 }

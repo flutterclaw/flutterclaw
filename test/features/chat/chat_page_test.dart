@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/local/this_phone.dart' show AgentDocument;
 
 import 'support.dart';
 
@@ -436,5 +437,29 @@ void main() {
     await tester.play(const Duration(seconds: 2));
     expect(after.sent.single.text, 'A whole thought');
     expect(chat.sent, isEmpty);
+  });
+
+  testWidgets('a new agent offers to get to know the user', (tester) async {
+    final app = TestApp()..fillWithSamples();
+    app.thisPhone.agents.remembered.remove(('default', AgentDocument.user));
+    final ref = newChat();
+    await app.pump(tester, at: chatAt(ref), look: AppLooks.material);
+    await tester.shoot('chat/meet');
+    await tester.tap(find.text('Get to know me'));
+    await tester.pump();
+    expect(
+      app.machine.chatAt(ref).sent.single.text,
+      allOf(startsWith('Get to know me.'), contains('memory')),
+    );
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('an agent that knows the user does not ask', (tester) async {
+    final app = TestApp()..fillWithSamples();
+    app.thisPhone.agents.remembered[('default', AgentDocument.user)] = [
+      'Is called Ana',
+    ];
+    await app.pump(tester, at: chatAt(newChat()), look: AppLooks.material);
+    expect(find.text('Get to know me'), findsNothing);
   });
 }

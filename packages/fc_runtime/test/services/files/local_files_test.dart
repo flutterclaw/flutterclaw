@@ -35,6 +35,37 @@ void main() {
     );
   });
 
+  test(
+    'a file is replaced only while it says what it is expected to',
+    () async {
+      Future<void> write(String text, {required String base}) => f.files.write(
+        'default',
+        'plan.md',
+        utf8.encode(text),
+        base: utf8.encode(base),
+      );
+      String says() => File('$root/plan.md').readAsStringSync();
+      await write('one', base: '');
+      await write('two', base: 'one');
+      for (final old in ['one', 'tw', 'two ', '']) {
+        await expectLater(
+          write('mine', base: old),
+          refusedWith(RefusalReason.revisionConflict),
+          reason: old,
+        );
+      }
+      expect(says(), 'two');
+      File('$root/plan.md').deleteSync();
+      await expectLater(
+        write('mine', base: 'two'),
+        refusedWith(RefusalReason.revisionConflict),
+      );
+      expect(File('$root/plan.md').existsSync(), isFalse);
+      await write('mine', base: '');
+      expect(says(), 'mine');
+    },
+  );
+
   test('nothing leaves the workspace', () async {
     File('${f.home}/config.json').writeAsStringSync('{}');
     Link('$root/link').createSync(f.home);

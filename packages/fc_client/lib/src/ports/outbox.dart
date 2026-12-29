@@ -100,12 +100,16 @@ abstract interface class ChatSender {
   /// When the machine wants the user to agree to something first, this throws a
   /// `Trouble` with that question. [agreedTo] is a question the user said yes to
   /// for this message. Anything else has to be asked.
+  ///
+  /// With [isShared] the answer also goes to the messenger of the chat, see
+  /// [ChatMessage.isShared].
   Future<void> submit(
     ChatRef chat, {
     required String id,
     required String text,
     required List<JsonMap> files,
     required SendMode mode,
+    bool isShared = false,
     String? agreedTo,
     CancelToken? cancel,
   });

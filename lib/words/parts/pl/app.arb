@@ -14,7 +14,6 @@
   "appListLast": "{first} i {last}",
   "appWorking": "{agent} pracuje",
   "appNothingOpenChats": "Wybierz czat lub zacznij nowy.",
-  "appNothingOpenInbox": "Wybierz pozycję, aby zobaczyć czat, do którego należy.",
   "appNothingOpenRoutines": "Wybierz rutynę.",
   "appNothingOpenAgents": "Wybierz agenta.",
   "appNothingOpenSearch": "Wybierz wynik.",

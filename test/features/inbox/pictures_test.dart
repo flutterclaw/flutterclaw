@@ -7,7 +7,7 @@ import 'package:flutterclaw/local/this_phone.dart' show ChannelView;
 import '../../support/app_harness.dart';
 import 'outside_samples.dart';
 
-const _inbox = Place(destination: Destination.inbox);
+const _inbox = Place.inbox;
 
 void main() {
   for (final look in AppLooks.all) {

@@ -32,6 +32,19 @@ final class FakeCamera implements Camera {
     format: 'qr',
   );
 
+  /// The code in a picture that is read, by the path of its file.
+  Map<String, ScannedCode> inPictures = {};
+
+  @override
+  Future<ScannedCode?> readCode(String path) async {
+    await _control.enter(
+      'camera.readCode',
+      of: PhoneAbility.camera,
+      needsPermission: false,
+    );
+    return inPictures[path.split('/').last];
+  }
+
   PhoneFile _picture(String name, {int width = 1200, int height = 1600}) =>
       _control.file(
         fakeJpeg(name),

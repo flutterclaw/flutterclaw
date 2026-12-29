@@ -4,6 +4,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 
 import '../encode/media_paths.dart';
 import '../encode/names.dart';
+import '../encode/outside_chat.dart';
 import '../wire/method_table.dart';
 import '../wire/params.dart';
 import '../wire/refusals.dart';
@@ -34,6 +35,8 @@ const Map<String, Param> promptOptions = {
   'model_override': Param.object,
   'clarify_batch': Param.flag,
   'observe_computer': Param.flag,
+  // Ours: the answer also goes to the messenger that the chat belongs to.
+  'deliver': Param.flag,
 };
 
 const Set<String> _surfaces = {'desktop', 'cli', 'tui', 'hud', 'voice-live'};
@@ -59,19 +62,39 @@ Future<PromptSubmission> readPrompt(
   if (forModel != null && forModel.length > _maxApiText) throw invalidParams();
   final wasReworded = forModel != null && forModel.isNotEmpty;
   final override = _override(call, session);
+  final outside = _outsideOf(call, session);
   return PromptSubmission(
     sessionId: session.id,
     submissionId: submissionId,
     text: wasReworded ? forModel : said.text,
     displayText: wasReworded ? said.text : null,
     attachments: together(files, said.files),
-    context: _context(call),
+    context: _context(call, session, isDelivered: outside != null),
     model: override?.model,
     effort: override?.effort,
     isHidden: call.has('display_kind'),
     interruptAdmissionId: interrupted,
     authorName: _authorName(call),
+    deliver: outside,
   );
+}
+
+/// Where else the answer goes, because the client asked for it. Null for only
+/// here.
+///
+/// Something is said to another person in the name of the owner, so it takes a
+/// client that may say yes to that: the app of the owner, or one that may
+/// approve. Nobody is asked again, because the user chose it for this message.
+DeliveryTarget? _outsideOf(HermesCall call, SessionRecord session) {
+  if (!call.flag('deliver')) return null;
+  final by = call.principal;
+  final isOfOwner = by.surface == Surface.app || by.surface == Surface.client;
+  // An agent that operates the screen could type into a program on this phone.
+  if (!isOfOwner || !by.canApprove || by.isOnThisPhone) {
+    throw permissionDenied(field: 'deliver');
+  }
+  return outsideTarget(call.runtime, session) ??
+      (throw refusal('unsupported_control', field: 'deliver'));
 }
 
 void _checkSwitches(HermesCall call) {
@@ -139,8 +162,22 @@ _Override? _override(HermesCall call, SessionRecord session) {
 }
 
 /// What the client knows about the moment, for the model only.
-String? _context(HermesCall call) {
+String? _context(
+  HermesCall call,
+  SessionRecord session, {
+  required bool isDelivered,
+}) {
   final parts = [
+    if (outsideChannel(call.runtime, session) case final channel?)
+      if (isDelivered)
+        'The user writes this in their own app, inside the ${channel.name} chat '
+            'this conversation belongs to. The chat does not see this message, '
+            'but your answer to it is sent there, word for word. Write it for '
+            'the chat.'
+      else
+        'The user writes this in their own app. Nothing of it is sent to the '
+            '${channel.name} chat this conversation belongs to, and neither is '
+            'your answer.',
     if (call.optObject('reply_to') case final reply?) _quote(reply),
     if (call.optText('voice_context') case final heard? when heard.isNotEmpty)
       'What was said in the voice conversation before:\n'

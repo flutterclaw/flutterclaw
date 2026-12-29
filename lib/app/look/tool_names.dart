@@ -32,6 +32,7 @@ extension ToolNames on Words {
     if (aboutToolset(tool) != null) return toolset(tool);
     // What the runtime calls a permission for one address, whatever opens it.
     if (tool == 'web_address') return toolsetDoReadPages;
+    if (tool == 'host_status') return appServer;
     final what = DeedOfTool(tool, const {});
     return switch (what.deed) {
       Deed.readFile => toolsetDoReadFiles,
@@ -53,11 +54,13 @@ extension ToolNames on Words {
       Deed.searchChats => toolsetDoSearchChats,
       Deed.readSkill => toolsetDoReadSkills,
       Deed.changeSkill => toolsetDoChangeSkills,
+      Deed.findSkills || Deed.installSkill => toolset('skills'),
       Deed.plan => toolset('planning'),
       Deed.askUser => toolsetDoAsk,
       Deed.getHelp => toolsetDoGetHelp,
       Deed.sendMessage => toolset('messaging'),
       Deed.readRoutines || Deed.changeRoutines => toolset('automation'),
+      Deed.readAgents || Deed.changeAgents => toolset('agents'),
       Deed.getAttention => toolsetDoGetAttention,
       Deed.shareSomething => toolsetDoShare,
       Deed.getFiles => toolsetDoGetFiles,

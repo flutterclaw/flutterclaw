@@ -5,6 +5,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/src/kernel/kernel.dart';
 import 'package:fc_runtime/src/kernel/ports.dart';
 import 'package:fc_runtime/src/store/message_store.dart';
+import 'package:test/fake.dart';
 
 /// Sessions on the real store, without anything that needs a turn.
 final class FakeSessions implements SessionService {
@@ -371,4 +372,9 @@ final class FakeSubagents implements SubagentRunner {
 
   @override
   Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+final class FakeMcp extends Fake implements McpService {
+  @override
+  List<McpServer> get servers => const [];
 }

@@ -5,17 +5,18 @@ import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/ports.dart';
 import '../net/safe_http.dart';
+import '../policy/surface_resolver.dart';
 import '../schema.dart';
 import '../text_window.dart';
 import '../tool_failure.dart';
 import '../tool_traits.dart';
+import 'agent_reference.dart';
 import 'image_source.dart';
 
 /// `delegate_task`: subagents that work next to the conversation.
 final class DelegateTaskTool extends Tool implements OpensAddresses {
   DelegateTaskTool(this._kernel, this._http);
 
-  static const int _maxTasks = 10;
   static const int _maxImages = 8;
 
   final Kernel _kernel;
@@ -31,7 +32,9 @@ final class DelegateTaskTool extends Tool implements OpensAddresses {
         'message after your turn ends. So do what does not depend on them, say '
         'in one line what is running, and end your turn; never wait or poll. '
         'Good for work that needs thinking, floods your context or can run in '
-        'parallel; not for a single tool call.',
+        'parallel; not for a single tool call. A task can go to another agent '
+        'of this phone, which works with its own memory and files (see '
+        'agent_manage), or use another model.',
     parameters: schema({
       'action': oneOf(
         const ['spawn', 'list', 'steer', 'stop'],
@@ -51,12 +54,17 @@ final class DelegateTaskTool extends Tool implements OpensAddresses {
               'Images it has to see: files or addresses.',
               max: _maxImages,
             ),
+            'agent': text(
+              'Another agent of this phone to do it: its id or name. It does '
+              'not see your files or memory.',
+            ),
+            'model': text('provider/model, if it needs another one.'),
           },
           required: ['goal'],
         ),
         'One entry per subagent.',
         min: 1,
-        max: _maxTasks,
+        max: SubagentRunner.maxPerCall,
       ),
       'subagent_id': text('For steer and stop.'),
       'message': text('For steer: the note.'),
@@ -84,8 +92,13 @@ final class DelegateTaskTool extends Tool implements OpensAddresses {
       ToolActionSummary(
         action: switch (_actionOf(arguments)) {
           'spawn' => [
-            for (final task in arguments.objects('tasks'))
+            for (final task in arguments.objects('tasks')) ...[
               oneLine(task.str('goal') ?? '', 300),
+              if (task.text('agent') case final name?)
+                say('Agent: {name}', {'name': oneLine(name, 80)}),
+              if (task.text('model') case final model?)
+                say('Model: {model}', {'model': oneLine(model, 200)}),
+            ],
           ].join('\n'),
           'steer' => say('Send a note to a helper: {id}', {
             'id': arguments.str('subagent_id') ?? '',
@@ -154,9 +167,12 @@ final class DelegateTaskTool extends Tool implements OpensAddresses {
     for (final item in arguments.objects('tasks')) {
       final goal = item.text('goal')?.trim();
       if (goal == null) throw const ToolFailure('A task has no goal.');
+      final model = item.text('model');
       tasks.add(
         SubagentTask(
           goal: goal,
+          agentId: _agentFor(item.text('agent'), context),
+          model: model == null ? null : requireModel(_kernel, model),
           context: item.str('context') ?? '',
           images: [
             for (final source in item.strings('images').take(_maxImages))
@@ -167,8 +183,10 @@ final class DelegateTaskTool extends Tool implements OpensAddresses {
       );
     }
     if (tasks.isEmpty) throw const ToolFailure('spawn needs tasks.');
-    if (tasks.length > _maxTasks) {
-      throw const ToolFailure('At most 10 tasks at a time.');
+    if (tasks.length > SubagentRunner.maxPerCall) {
+      throw const ToolFailure(
+        'At most ${SubagentRunner.maxPerCall} tasks at a time.',
+      );
     }
     final handles = await _kernel.subagents.spawn(tasks, context);
     return ToolResult(
@@ -188,6 +206,21 @@ final class DelegateTaskTool extends Tool implements OpensAddresses {
         ],
       },
     );
+  }
+
+  /// The id of the agent a task names, or null for the one that asks. Others
+  /// have memories and files of the owner, so only the owner reaches them.
+  String? _agentFor(String? name, ToolContext context) {
+    if (name == null) return null;
+    final agent = requireAgentNamed(_kernel, name);
+    if (agent.id == context.agentId) return null;
+    final origin = originOf(_kernel, context.principal, context.sessionId);
+    if (!origin.isOwner) {
+      throw const ToolFailure(
+        'Only the owner of the phone can give work to another agent.',
+      );
+    }
+    return agent.id;
   }
 
   static JsonMap _describeHandle(SubagentHandle handle) => {

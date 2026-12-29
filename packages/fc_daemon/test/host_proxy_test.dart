@@ -69,6 +69,23 @@ void main() {
     expect(await proxy.transcribe('/a', mimeType: 'audio/ogg'), 'Hello.');
   });
 
+  test('has the phone say something into a file', () async {
+    expect(proxy.speechSynthesis, isNull);
+    await proxy.close();
+    remote.close();
+    await server.close();
+    final speech = FakeSpeechSynthesis();
+    await connect(FakeHost(speechSynthesis: speech));
+    final sound = await proxy.speechSynthesis!.synthesize(
+      'Good morning',
+      language: 'en-GB',
+    );
+    expect(String.fromCharCodes(sound!), endsWith('Good morning'));
+    expect(speech.said, [(text: 'Good morning', language: 'en-GB')]);
+    speech.isMute = true;
+    expect(await proxy.speechSynthesis!.synthesize('Again'), isNull);
+  });
+
   test('follows the language of the phone', () async {
     expect(proxy.phrases('Allow once'), 'Allow once');
     final said = <String>[];
@@ -341,6 +358,26 @@ void main() {
       expect(chunks, hasLength(100));
     });
 
+    test('what is typed reaches the command', () async {
+      shell.handler = (command, _) async => ShellResult(
+        output: [for (final chunk in await command.typed!.toList()) ...chunk],
+        exitCode: 0,
+      );
+      final typed = StreamController<List<int>>()
+        ..add([121, 10])
+        ..add([110, 10]);
+      unawaited(typed.close());
+      final result = await proxy.shell!.run(
+        ShellCommand(
+          owner: const ShellOwner.agent('main'),
+          command: 'ask',
+          typed: typed.stream,
+        ),
+        cancel: CancelToken(),
+      );
+      expect(result.output, [121, 10, 110, 10]);
+    });
+
     test('a stopped command ends at once with what it said', () async {
       final started = Completer<void>();
       final ended = Completer<void>();
@@ -394,6 +431,26 @@ void main() {
     phone.wakes.wake();
     await settle();
     expect(wakes, 1);
+  });
+
+  test('places are watched, and a crossing is told and confirmed', () async {
+    const home = WatchedPlace(id: 'a', latitude: 1, longitude: 2, radius: 200);
+    final crossings = <PlaceCrossing>[];
+    proxy.places.crossings.listen(crossings.add);
+    await proxy.places.watch(const [home]);
+    expect(phone.places.watched, const [home]);
+    phone.places.cross(
+      PlaceCrossing(
+        id: 'c1',
+        placeId: 'a',
+        isInside: true,
+        at: DateTime.utc(2027),
+      ),
+    );
+    await settle();
+    expect(crossings.single.placeId, 'a');
+    await proxy.places.confirm('c1');
+    expect(phone.places.confirmed, ['c1']);
   });
 
   test('notifications appear and disappear in order', () async {

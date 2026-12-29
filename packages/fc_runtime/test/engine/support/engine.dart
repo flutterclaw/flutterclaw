@@ -6,6 +6,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_llm/testing.dart';
 import 'package:fc_runtime/fc_runtime.dart';
+import 'package:fc_runtime/src/engine/call/local_calls.dart';
 import 'package:fc_runtime/src/engine/interactions.dart';
 import 'package:fc_runtime/src/engine/parts.dart';
 import 'package:fc_runtime/src/engine/prompts.dart';
@@ -70,7 +71,8 @@ final class TestEngine {
       ..deliveries = ledger = FakeLedger(kernel)
       ..sessions = sessions = LocalSessions(kernel)
       ..prompts = prompts = LocalPrompts(kernel)
-      ..subagents = subagents = LocalSubagents(kernel);
+      ..subagents = subagents = LocalSubagents(kernel)
+      ..calls = LocalCalls(kernel);
     interactions = LocalInteractions(kernel);
     kernel
       ..interactions = interactions

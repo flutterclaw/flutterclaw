@@ -11,13 +11,20 @@ import 'package:fc_native/fc_native.dart'
         NativeException,
         NativeInfo,
         NativeServiceNotice,
+        NativeServiceUpkeep,
         NativeStatus,
+        NativeWakeReason,
         ServiceStopped,
         StatusChanged,
         SystemEvent,
         Woken;
 import 'package:fc_runtime/fc_runtime.dart'
-    show DeviceStatus, HostServices, HostToolProvider, WorkKind;
+    show
+        DeviceStatus,
+        HostServices,
+        HostToolProvider,
+        SpeechSynthesis,
+        WorkKind;
 import 'package:logging/logging.dart';
 
 import '../app/navigation/place.dart';
@@ -32,6 +39,7 @@ import 'kept_events.dart';
 import 'last_touch.dart';
 import 'notices/notice_center.dart';
 import 'phone_phrases.dart';
+import 'places/phone_places.dart';
 import 'secrets/phone_secrets.dart';
 import 'secrets/secret_vault.dart';
 import 'shell/phone_linux.dart';
@@ -58,6 +66,7 @@ final class PhoneHost implements HostServices {
     required this._phrases,
     required this._isAndroid,
     required this._spokenLanguage,
+    required this.speechSynthesis,
     required DateTime Function() now,
     required bool hasSandbox,
     required NativeInfo? info,
@@ -78,6 +87,7 @@ final class PhoneHost implements HostServices {
       title: () => words.noticeServiceWorking,
     );
     wakes = WakeBell(_native.system, hold: leases.hold);
+    places = PhonePlaces(_native.places, hold: leases.hold);
     _service = ReachableService(
       _native.system,
       isAndroid: _isAndroid,
@@ -86,7 +96,11 @@ final class PhoneHost implements HostServices {
       isCharging: () => _status.value.isCharging ?? false,
       isBusy: () => leases.isBusy,
       stopWork: leases.expireAll,
-      onRunning: ({required isRunning}) => _isServed.value = isRunning,
+      hasRefused: _preferences.flag('service.toldRefused', or: false),
+      onRunning: ({required isRunning}) {
+        _isServed.value = isRunning;
+        if (isRunning) notifier.takeBack(AppNews.unreachable);
+      },
       onRefused: () => notifier.tell(
         AppNews.unreachable,
         title: words.noticeUnreachable,
@@ -153,6 +167,7 @@ final class PhoneHost implements HostServices {
     PhoneSecrets? secrets,
     Future<void> Function()? closeTools,
     String? Function()? spokenLanguage,
+    SpeechSynthesis? speechSynthesis,
     DateTime Function() now = DateTime.now,
     Duration patience = const Duration(seconds: 2),
   }) async {
@@ -173,6 +188,7 @@ final class PhoneHost implements HostServices {
       closeTools: closeTools,
       preferences: preferences,
       spokenLanguage: spokenLanguage,
+      speechSynthesis: speechSynthesis,
       phrases: phrases,
       isAndroid: isAndroid,
       now: now,
@@ -204,6 +220,9 @@ final class PhoneHost implements HostServices {
 
   /// The language the user speaks, if they have said so.
   final String? Function()? _spokenLanguage;
+
+  @override
+  final SpeechSynthesis? speechSynthesis;
   final Future<void> Function()? _closeTools;
 
   @override
@@ -223,6 +242,9 @@ final class PhoneHost implements HostServices {
 
   @override
   late final NoticeCenter notifier;
+
+  @override
+  late final PhonePlaces places;
 
   /// The Linux environment, for its page.
   late final LinuxHome linux;
@@ -306,7 +328,34 @@ final class PhoneHost implements HostServices {
 
   /// When the agents of this phone can be reached. Set it as soon as the
   /// settings are read, and when they change.
-  set availability(Availability value) => _service.mode = value;
+  set availability(Availability? value) => _service.mode = value;
+
+  /// Null until it was set.
+  Availability? get availability => _service.mode;
+
+  /// What keeps the connections alive while they can be reached.
+  set upkeep(NativeServiceUpkeep value) => _service.upkeep = value;
+
+  /// Starts the service again, after the user or Android has ended it.
+  void startService() => _service.start();
+
+  /// The agents do not work now. The service goes on, so that they can come
+  /// back without the user.
+  set isPaused(bool value) {
+    if (value == _isPaused) return;
+    _isPaused = value;
+    _service.wordsChanged();
+  }
+
+  bool _isPaused = false;
+
+  /// The system woke the phone for its agents.
+  Stream<void> get woken => _woken.stream;
+  final StreamController<void> _woken = StreamController.broadcast();
+
+  /// The same, when it only was to look after the connections.
+  Stream<void> get pulses => _pulses.stream;
+  final StreamController<void> _pulses = StreamController.broadcast();
 
   /// Whether the user and an agent talk, with the microphone.
   set isTalking(bool value) => _service.isTalking = value;
@@ -340,17 +389,29 @@ final class PhoneHost implements HostServices {
         onError: (Object error) => _log.warning('No news: $error'),
       ),
     );
+    _listening.add(
+      places.access.changes.listen((access) => _status.placeAccess = access),
+    );
+    places.start();
     notifier.start();
     notifier.foregroundChanged();
     if (_isAndroid) {
       unawaited(
         _later(
-          _native.system.isServiceRunning(),
-          (isRunning) => _service.found(isRunning: isRunning),
+          _findService(),
+          (service) => _service.found(
+            isRunning: service.isRunning,
+            wasStoppedByUser: service.wasStopped,
+          ),
         ),
       );
     }
   }
+
+  Future<({bool isRunning, bool wasStopped})> _findService() async => (
+    isRunning: await _native.system.isServiceRunning(),
+    wasStopped: await _native.system.wasServiceStoppedByUser(),
+  );
 
   Future<void> _later<T>(Future<T> call, void Function(T value) take) async {
     try {
@@ -384,6 +445,9 @@ final class PhoneHost implements HostServices {
         leases.expired(leaseId);
       case Woken(:final reason):
         wakes.ring(reason);
+        _service.woken();
+        _woken.add(null);
+        if (reason == NativeWakeReason.pulse) _pulses.add(null);
       case ServiceStopped(:final by):
         _service.stopped(by);
       default:
@@ -399,6 +463,7 @@ final class PhoneHost implements HostServices {
     if (now.isForeground != before.isForeground) {
       // The clock can be another one after a visit to the settings.
       unawaited(_phrases.review());
+      if (now.isForeground) unawaited(places.review());
       _service.foregroundChanged();
       notifier.foregroundChanged();
     } else if (now.isCharging != before.isCharging) {
@@ -431,6 +496,10 @@ final class PhoneHost implements HostServices {
     final (title, text) = switch ((isWorking, usesMicrophone)) {
       (_, true) => (words.noticeServiceTalking, words.noticeServiceTalkingText),
       (true, _) => (words.noticeServiceWorking, words.noticeServiceWorkingText),
+      _ when _isPaused => (
+        words.noticeServicePaused,
+        words.noticeServicePausedText,
+      ),
       _ => (
         words.noticeServiceReachable,
         _reachableText ?? words.noticeServiceReachableText,
@@ -451,6 +520,7 @@ final class PhoneHost implements HostServices {
     _touch.stop();
     await [for (final subscription in _listening) subscription.cancel()].wait;
     wakes.close();
+    places.close();
     await _closeTools?.call();
     await notifier.close();
     if (linux case final PhoneLinux linux) await linux.close();
@@ -459,6 +529,8 @@ final class PhoneHost implements HostServices {
     await leases.close();
     _service.close();
     _others.close();
+    await _woken.close();
+    await _pulses.close();
     _status.close();
     _system.close();
     _isServed.close();

@@ -277,6 +277,8 @@ AgentProfile _withSettings(AgentProfile agent, JsonMap settings) {
         ?ModelRef.tryParse(text),
     ],
     effort: ReasoningEffort.values.asNameMap()[settings.str('effort')],
+    temperature: settings.number('temperature')?.clamp(0, 2),
+    maxOutputTokens: settings.integer('max_output_tokens')?.clamp(256, 1000000),
     approvalMode: mode,
     disabledToolsets: settings.strings('disabled_toolsets').toSet(),
     maxTurns: settings.integer('max_turns')?.clamp(1, 500),

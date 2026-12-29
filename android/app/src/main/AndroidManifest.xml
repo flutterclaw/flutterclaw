@@ -78,6 +78,11 @@
             <action android:name="android.intent.action.SENDTO" />
             <data android:scheme="mailto" />
         </intent>
+        <!-- WhatsApp, where the user types the code that links this phone. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="whatsapp" />
+        </intent>
         <!-- The text tools of other apps in the menu of selected text. -->
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT" />

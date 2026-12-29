@@ -4,8 +4,6 @@
   "agentsFirstMore": "このスマートフォンの中で、あなたのために働きます",
   "agentsNone": "エージェントはいません",
   "agentsUnknown": "まだ情報がありません",
-  "agentsConnect": "コンピュータまたはサーバーを接続",
-  "agentsConnectMore": "HermesとOpenClawのエージェントが、このスマートフォンのエージェントと並んで表示されます。",
   "agentsPhoneOffline": "このスマートフォンはオフラインです。",
   "agentsWaiting": "確認待ち",
   "agentsWaitingIn": "「{chat}」で確認待ち",

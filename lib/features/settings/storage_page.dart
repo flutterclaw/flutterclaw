@@ -132,6 +132,7 @@ class _StoragePageState extends ConsumerState<StoragePage> with Acting {
                   child: OldVersionSection(
                     bytes: bytes,
                     isWaiting: figures.facts.isOldVersionWaiting,
+                    hasWhatsAppLink: figures.facts.hasOldWhatsAppLink,
                     canDelete: isReady,
                     onChanged: reload,
                   ),

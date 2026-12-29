@@ -18,6 +18,7 @@ final class CommandInfo {
     this.aliases = const [],
     this.surfaces = const {Surface.app, Surface.client, Surface.directMessage},
     this.needsOwner = false,
+    this.isForMessengerOwner = false,
   });
 
   /// Without the slash.
@@ -34,6 +35,10 @@ final class CommandInfo {
 
   /// Whether only principals that may administer can run it.
   final bool needsOwner;
+
+  /// Whether the owner may also use it from their direct chat in a messenger,
+  /// where they can approve what an agent does but not administer.
+  final bool isForMessengerOwner;
 }
 
 /// What running a slash command led to.
@@ -44,10 +49,14 @@ sealed class CommandOutcome {
 
 /// Text to show in the chat. It is not stored and the model never sees it.
 final class CommandReply extends CommandOutcome {
-  const CommandReply(this.text, {this.isError = false});
+  const CommandReply(this.text, {this.isError = false, this.files = const []});
 
   final String text;
   final bool isError;
+
+  /// Files that go with the text where the chat can carry them, as a messenger
+  /// can. The text says where they are for those that cannot.
+  final List<MediaPart> files;
 }
 
 /// The command stands for a prompt, which the caller must submit.

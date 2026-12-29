@@ -2,7 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_client/fc_client.dart' show LiveValue;
-import 'package:fc_core/fc_core.dart' show SystemClock;
+import 'package:fc_core/fc_core.dart' show Clock, SystemClock;
+import 'package:fc_daemon/fc_daemon.dart' show WhatsAppFactory, linkedWhatsApp;
 import 'package:fc_llm/fc_llm.dart' show LlmBackendFactory;
 import 'package:fc_native/fc_native.dart' show NativeStatus;
 import 'package:fc_native/testing.dart' show FakeNative;
@@ -20,6 +21,7 @@ import 'package:flutterclaw/host/secrets/phone_secrets.dart';
 import 'package:flutterclaw/host/secrets/secret_vault.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 
+import '../support/fake_calls.dart';
 import '../support/fake_services.dart'
     show FakeOutside, FakeRecordings, FakeSpeech;
 
@@ -55,15 +57,25 @@ final class MemoryVault implements SecretVault {
 /// A phone with this app on it. The app is the real one; around it is what a
 /// phone would do.
 final class AppPhone {
-  AppPhone({this.isAndroid = true, this.llm}) {
+  AppPhone({
+    this.isAndroid = true,
+    this.llm,
+    this.whatsApp = linkedWhatsApp,
+    this.clock = const SystemClock(),
+  }) {
     addTearDown(close);
   }
 
   final bool isAndroid;
   final LlmBackendFactory? llm;
+
+  /// Another one for each process, as far as a test needs it.
+  WhatsAppFactory whatsApp;
+  final Clock clock;
   final Directory root = Directory.systemTemp.createTempSync('boot_');
   final vault = MemoryVault();
   final speech = FakeSpeech();
+  final line = FakeCallLine();
   final recordings = FakeRecordings();
   final outside = FakeOutside();
   final isInTalk = LiveValue(false);
@@ -104,10 +116,12 @@ final class AppPhone {
         native: native.native,
         paths: paths,
         isAndroid: isAndroid,
+        clock: clock,
         secrets: PhoneSecrets(vault, pause: (_) async {}),
         deleteOldSecrets: () async => deletedOldSecrets++,
         makePhone: _makePhone,
         llm: llm,
+        whatsApp: whatsApp,
       ),
       log: LogBook(),
       show: (widget) {
@@ -134,6 +148,7 @@ final class AppPhone {
     return PhoneParts(
       phone: phone,
       speech: speech,
+      line: line,
       recordings: recordings,
       outside: outside,
       files: TemporaryFiles(base: () async => Directory(paths.temporary)),

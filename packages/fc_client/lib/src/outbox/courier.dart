@@ -156,6 +156,7 @@ final class Courier {
           text: parcel.text,
           files: [for (final file in parcel.files) file.receipt!],
           mode: parcel.mode,
+          isShared: parcel.isShared,
           agreedTo: parcel.agreedTo,
           cancel: work,
         ),

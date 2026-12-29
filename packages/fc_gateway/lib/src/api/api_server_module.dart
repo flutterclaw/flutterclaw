@@ -14,6 +14,7 @@ import 'api_streams.dart';
 import 'completion_routes.dart';
 import 'conversations.dart';
 import 'discovery_routes.dart';
+import 'hook_routes.dart';
 import 'idempotency.dart';
 import 'job_routes.dart';
 import 'response_routes.dart';
@@ -24,6 +25,7 @@ import 'session_chat_routes.dart';
 import 'session_history_routes.dart';
 import 'session_routes.dart';
 import 'sse_body.dart';
+import 'task_routes.dart';
 import 'turn_desk.dart';
 
 final Logger _log = Logger('fc.gateway.api');
@@ -45,6 +47,12 @@ final class ApiServerModule implements GatewayModule {
     DiscoveryRoutes(runtime, _desk, _context.clock).register(_routes);
     SessionRoutes(runtime, access).register(_routes);
     JobRoutes(runtime, _context.clock).register(_routes);
+    HookRoutes(_context).register(_routes);
+    TaskRoutes(
+      desk: _desk,
+      conversations: conversations,
+      idempotency: idempotency,
+    ).register(_routes);
     SessionHistoryRoutes(runtime, access).register(_routes);
     SessionChatRoutes(
       _context,

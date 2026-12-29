@@ -101,6 +101,7 @@ final class _Sender implements ChatSender {
     required String text,
     required List<JsonMap> files,
     required SendMode mode,
+    bool isShared = false,
     String? agreedTo,
     CancelToken? cancel,
   }) => _call(Call.submit, () {

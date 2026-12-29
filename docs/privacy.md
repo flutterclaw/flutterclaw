@@ -24,19 +24,27 @@ chats, and it holds no keys. With a password, all of it is encrypted, the keys t
 | The description of a picture, and pictures to change | The first company you connected that makes pictures, or the one you chose there | When an agent makes a picture |
 | Search words | The search service: DuckDuckGo, or the one you set | When an agent searches the web |
 | The address of your connection and all that stands in the web address, as with any browser | Web pages an agent opens | When an agent reads the web |
-| Messages of an agent | Telegram, Signal, Discord or Slack | If you connect one of them |
+| The address of your connection | Web pages that a routine watches | As often as you chose for that routine, also while nobody uses the phone |
+| Messages of an agent | WhatsApp, Telegram, Signal, Discord or Slack | If you connect one of them |
 | Chats and answers | Your own Hermes and OpenClaw machines | If you connect them |
 | What you allowed a machine to use, such as your calendar | That machine and the AI provider it uses | If you lend the phone to it, for each ability |
-| Chats, agents, files and routines of this phone | The programs and devices you let in under **Settings, This phone, Who can use this phone** | While they are connected. There you see who has access, and can end it |
-| What you say | The speech recognition of your phone. Apple or Google may process it on their servers | When you dictate or talk |
+| Chats, agents, files and routines of this phone | The programs and devices you let in under **Server, Who has access** | While they are connected. There you see who has access, and can end it |
+| What you say | The speech recognition of your phone. Apple or Google may process it on their servers | When you dictate, or talk without a live call |
+| The sound of your voice, and what the agent answers | The AI provider that holds the call, such as Google. By itself only the one the agent uses anyway; **Settings, Voice, Live calls** chooses another one or turns it off, and the phone does it then | In a live call, from its beginning to its end, unless you mute it. The app keeps the words in the chat and not the sound |
 | What a tool of a connected service needs | That service | If you connect it and an agent uses it |
 | What a program in the Linux of Android sends | Where that program connects | When an agent runs it |
 
+A linked device of WhatsApp gets all messages of the number. With **My own number** the app throws away what is not from your chat with
+yourself, before an agent, the storage or a log sees it. With **A number for the agent** it keeps what people write whom you have let in, and
+the request of somebody new.
+
 These companies handle your data by their own terms. Read those of the company whose model you use: it sees the most. A free model has
-a price of another kind: whoever runs it may use what you write.
+a price of another kind: whoever runs it may use what you write. The free plan of Google Gemini is such a case, also for what you say in a live
+call.
 
 The app also fetches the public list of models from models.dev, skills from clawhub.ai or GitHub when you look for one, and on Android,
-in the edition with Linux, the system image from alpinelinux.org. These requests say nothing about you except the address of your
+in the edition with Linux, the system image from alpinelinux.org. When WhatsApp says that the app is too old for it,
+the app looks up the present version at web.whatsapp.com. These requests say nothing about you except the address of your
 connection. On Android, the code that reads QR codes comes from Google (ML Kit) and may send figures about its own performance to
 Google, never the pictures.
 
@@ -57,6 +65,10 @@ another device, it goes there. Nobody else gets it. It is never used for adverti
 On Android it can be steps, distance, exercise, heart rate, sleep, burned energy, oxygen saturation and weight, and the app only reads
 them. On an iPhone it can also be other measurements, such as height, blood pressure, blood sugar, breathing and what you ate and drank,
 and an agent can add an entry, such as your weight, when you ask for it.
+
+Where you are is used all the time only for routines that wait for a place, and only if you make one: the system tells the app when
+you come or go. The places stay on the phone. The model learns that you arrived or left and the name you gave the place, when the
+routine runs. On Android only the edition from GitHub can do this.
 
 ## People who write to your agents
 

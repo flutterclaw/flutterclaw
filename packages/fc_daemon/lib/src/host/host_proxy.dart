@@ -22,6 +22,7 @@ final class _HostState {
     required this.hasShell,
     required this.isShellReady,
     required this.screenReach,
+    required this.canSpeak,
   });
 
   factory _HostState.of(
@@ -35,6 +36,7 @@ final class _HostState {
     hasShell: host.shell != null,
     isShellReady: host.shell?.isReady ?? false,
     screenReach: host.tools.screenReach,
+    canSpeak: host.speechSynthesis != null,
   );
 
   final DeviceStatus status;
@@ -46,6 +48,7 @@ final class _HostState {
   final bool hasShell;
   final bool isShellReady;
   final ScreenReach screenReach;
+  final bool canSpeak;
 }
 
 /// What is said in a recording. Null when the phone cannot do it.
@@ -54,6 +57,14 @@ final class _Heard {
   const _Heard(this.text);
 
   final String? text;
+}
+
+/// The sound of something said. Null when the phone could not say it.
+@immutable
+final class _Said {
+  const _Said(this.sound);
+
+  final List<int>? sound;
 }
 
 /// The services of the phone, for the isolate the agent lives in.
@@ -98,6 +109,9 @@ final class HostProxy implements HostServices {
   late final WakeScheduler wakes = _Wakes(_host);
 
   @override
+  late final PlaceWatcher places = _Places(_host);
+
+  @override
   late final HostNotifier notifier = _Notifier(_host);
 
   late final _Tools _tools = _Tools(_host);
@@ -108,6 +122,11 @@ final class HostProxy implements HostServices {
 
   @override
   ShellExecutor? get shell => _state.hasShell ? _shell : null;
+
+  @override
+  SpeechSynthesis? get speechSynthesis => _state.canSpeak ? _speech : null;
+
+  late final SpeechSynthesis _speech = _Speech(_host);
 
   @override
   DeviceStatus get status => _state.status;
@@ -368,6 +387,25 @@ final class _Wakes implements WakeScheduler {
   Future<void> schedule(DateTime? at) => _host.run((h) => h.wakes.schedule(at));
 }
 
+final class _Places implements PlaceWatcher {
+  _Places(this._host);
+
+  final Remote<HostServices> _host;
+
+  @override
+  late final Stream<PlaceCrossing> crossings = _host
+      .watch<PlaceCrossing>((h) => h.places.crossings)
+      .handleError((_) {}, test: (error) => error is RemoteGone)
+      .asBroadcastStream();
+
+  @override
+  Future<void> watch(List<WatchedPlace> places) =>
+      _host.run((h) => h.places.watch(places));
+
+  @override
+  Future<void> confirm(String id) => _host.run((h) => h.places.confirm(id));
+}
+
 final class _Notifier implements HostNotifier {
   const _Notifier(this._host);
 
@@ -383,4 +421,39 @@ final class _Notifier implements HostNotifier {
       .run(task)
       .onError<Object>((error, _) => _log.warning('No notification', error))
       .ignore();
+}
+
+final class _Speech implements SpeechSynthesis {
+  const _Speech(this._host);
+
+  final Remote<HostServices> _host;
+
+  @override
+  Future<List<int>?> synthesize(
+    String text, {
+    String? language,
+    CancelToken? cancel,
+  }) async {
+    final said = await outcomeOf<_Said>(
+      _host.watch(_synthesize(text, language)),
+      cancel: cancel,
+    );
+    return said.sound;
+  }
+
+  static Stream<Object> Function(HostServices host) _synthesize(
+    String text,
+    String? language,
+  ) =>
+      (host) => cancellable(
+        (cancel, emit) async => emit(
+          _Said(
+            await host.speechSynthesis?.synthesize(
+              text,
+              language: language,
+              cancel: cancel,
+            ),
+          ),
+        ),
+      );
 }

@@ -16,7 +16,7 @@ final Map<String, Place Function(TestApp app)> _places = {
     return _in(Destination.chats, [ChatSpot(chat), ChatDetailsSpot(chat)]);
   },
   'archived chats': (_) => _in(Destination.chats, const [ArchivedChatsSpot()]),
-  'inbox': (_) => const Place(destination: Destination.inbox),
+  'inbox': (_) => Place.inbox,
   'routines': (_) => const Place(destination: Destination.routines),
   'a routine': (_) =>
       _in(Destination.routines, const [RoutineSpot('phone', 'briefing')]),
@@ -34,6 +34,10 @@ final Map<String, Place Function(TestApp app)> _places = {
   'what an agent can use': (_) =>
       _agent(const [AbilitiesSpot('phone', 'default')]),
   'when an agent asks': (_) => _agent(const [AskingSpot('phone', 'default')]),
+  'the server': (_) => _in(Destination.server, const []),
+  'the test of the server': (_) =>
+      _in(Destination.server, const [ServerTestSpot()]),
+  'server mode': (_) => const Place(covers: [ServerModeCover()]),
   'settings': (_) => _settings(null),
   for (final MapEntry(key: name, value: spot) in const <String, Spot>{
     'accounts': AccountsSpot(),
@@ -90,6 +94,7 @@ final _tornCode = RegExp(r'^Torn word: .*(https?://|fc_[a-zA-Z0-9]|\w\.\w)');
 /// Where every color and surface of the app is met.
 const _colorful = [
   'chats', 'a chat', 'a chat that asks', 'inbox', 'routines', 'an agent', //
+  'the server', 'the test of the server', 'server mode',
   'settings', 'lending', 'usage', 'welcome', 'a new account', 'a new agent',
 ];
 

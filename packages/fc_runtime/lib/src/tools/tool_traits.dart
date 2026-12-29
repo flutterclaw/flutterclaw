@@ -34,6 +34,12 @@ abstract interface class HasVariableNeeds {
   bool isParallelSafeFor(JsonMap arguments);
 }
 
+/// A tool with calls that a person agrees to one by one: no mode, no rule and
+/// no earlier answer stands in for that.
+abstract interface class NeedsConsent {
+  bool needsConsent(JsonMap arguments);
+}
+
 /// A tool that looks things up before it can say what a call does, such as the
 /// title of an event or the present text of a file.
 abstract interface class LooksUpCalls {

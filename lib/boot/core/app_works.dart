@@ -1,26 +1,35 @@
 import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:fc_client/fc_client.dart'
     show ChatRef, LiveValue, phoneMachineId;
 import 'package:fc_design/fc_design.dart' show showFcAlert;
 import 'package:fc_native/fc_native.dart';
+import 'package:fc_phone/fc_phone.dart' show PhoneAbility;
 import 'package:flutter/painting.dart' show PaintingBinding;
 import 'package:logging/logging.dart';
 
+import '../../app/look/outage.dart';
 import '../../app/navigation/place.dart' show ChatSpot;
+import '../../app/services/outside.dart' show Outage, OutageReason;
 import '../../host/kept_events.dart';
 import '../../host/notices/notice_center.dart' show AppNews;
-import '../../local/this_phone.dart' show PhoneBroken;
+import '../../local/this_phone.dart' show ChannelView, PhoneBroken;
+import '../../words/words.dart' show When;
 import '../errors/start_guard.dart';
 import '../launch/agent_finder.dart';
 import '../launch/launch_desk.dart';
 import '../launch/request_desk.dart';
 import '../life/app_life.dart';
+import '../life/messenger_news.dart';
 import '../life/network_watch.dart';
+import '../life/outage_news.dart';
 import '../life/reachability.dart';
+import '../life/recovery.dart';
 import '../network/announcer.dart';
 import '../surfaces/surface_maker.dart';
 import '../surfaces/surfaces.dart';
+import '../window/stay_on.dart';
 import 'app_core.dart';
 import 'surroundings.dart';
 
@@ -89,9 +98,38 @@ final class AppWorks {
     isAndroid: _around.isAndroid,
     words: () => _core.host.words,
     language: _core.preferences.language,
+    isFullEdition: _core.parts.phone.abilities.contains(PhoneAbility.screen),
     setAvailability: (availability) => _core.host.availability = availability,
+    setUpkeep: (upkeep) => _core.host.upkeep = upkeep,
     setText: (text) => _core.host.reachableText = text,
-    onStopped: _tellStopped,
+    setPaused: (isPaused) => _core.host.isPaused = isPaused,
+  );
+
+  late final Recovery _recovery = Recovery(
+    state: _core.phone.state,
+    isVisible: isVisible,
+    guard: _guard,
+    clock: _around.clock,
+    isAndroid: _around.isAndroid,
+    isTold: _core.preferences.flag('notices.toldStopped', or: false),
+    restart: _core.phone.restart,
+    tell: _tellStopped,
+  );
+
+  late final MessengerNews _messengers = MessengerNews(
+    channels: _core.phone.channels.all,
+    isVisible: isVisible,
+    known: _core.preferences.text('notices.messengers'),
+    tell: _tellOfMessenger,
+    takeBack: (id) =>
+        _core.host.notifier.takeBack(AppNews.messenger, about: id),
+  );
+
+  late final OutageNews _outages = OutageNews(
+    outside: _core.parts.outside,
+    isServed: _core.host.isServed,
+    told: _core.preferences.text('notices.outage'),
+    tell: _tellOfOutage,
   );
 
   late final Surfaces _surfaces = Surfaces(
@@ -135,9 +173,10 @@ final class AppWorks {
 
   void start() {
     _follow(_core.host.system.changes, (status) {
+      final wasVisible = isVisible.value;
       isVisible.value = status?.isForeground ?? false;
       // Whoever leaves the app may end it in the next moment.
-      if (!isVisible.value) _guard.survived();
+      if (wasVisible && !isVisible.value) _guard.survived();
       _lookAtChat();
       unawaited(_findPictures());
     });
@@ -167,16 +206,12 @@ final class AppWorks {
     life.start();
     _network.start();
     _reachability.start();
+    _recovery.start();
+    _follow(_core.host.woken, (_) => _recovery.look());
+    _messengers.start();
+    _outages.start();
     _surfaces.start();
     _announcer.start();
-    if (_guard.isPaused) {
-      final words = _core.host.words;
-      _core.host.notifier.tell(
-        AppNews.paused,
-        title: words.bootPausedTitle,
-        text: words.bootPausedText,
-      );
-    }
   }
 
   void _follow<T>(Stream<T> news, void Function(T value) take) =>
@@ -265,13 +300,47 @@ final class AppWorks {
   }
 
   void _tellStopped() {
-    // That has a notification of its own.
-    if (_guard.isPaused) return;
     final words = _core.host.words;
+    if (_guard.isPaused) {
+      return _core.host.notifier.tell(
+        AppNews.paused,
+        title: words.bootPausedTitle,
+        text: words.bootPausedText,
+      );
+    }
     _core.host.notifier.tell(
       AppNews.stopped,
       title: words.noticeStopped,
-      text: words.noticeStoppedText,
+      text: _around.isAndroid
+          ? words.noticeStoppedRetryText
+          : words.noticeStoppedText,
+    );
+  }
+
+  void _tellOfMessenger(ChannelView channel) {
+    final words = _core.host.words;
+    _core.host.notifier.tell(
+      AppNews.messenger,
+      about: channel.id,
+      title: words.noticeMessenger(channel.name),
+      text: words.noticeMessengerText,
+    );
+  }
+
+  void _tellOfOutage(Outage outage) {
+    if (outage.reason case OutageReason.memory || OutageReason.system) {
+      StayOn.wasEnded(_core.preferences, _around.now());
+    }
+    final words = _core.host.words;
+    final when = When(
+      words,
+      _around.now(),
+      is24Hours: PlatformDispatcher.instance.alwaysUse24HourFormat,
+    );
+    _core.host.notifier.tell(
+      AppNews.outage,
+      title: words.noticeOutage,
+      text: wordsOfOutage(outage, words, when),
     );
   }
 
@@ -296,6 +365,9 @@ final class AppWorks {
     await _announcer.close();
     await _surfaces.close();
     await _reachability.close();
+    await _recovery.close();
+    await _messengers.close();
+    await _outages.close();
     await _network.close();
     await life.close();
     for (final subscription in _listening) {

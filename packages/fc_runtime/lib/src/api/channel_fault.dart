@@ -48,6 +48,16 @@ enum ChannelFault {
   /// The service refused the bot for another reason.
   refused,
 
+  /// The owner ended the link of this phone in the messenger, or the messenger
+  /// did. Only linking again helps.
+  linkEnded,
+
+  /// Nobody confirmed the link in time, or the code was not accepted.
+  linkExpired,
+
+  /// The messenger blocked the account.
+  accountBlocked,
+
   /// The secrets cannot be read before the phone is unlocked.
   phoneLocked,
 

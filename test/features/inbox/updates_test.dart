@@ -47,6 +47,7 @@ void main() {
     List<ProviderView> accounts = const [],
     List<ChatUpdate> chats = const [],
     DateTime? oldVersionKeptUntil,
+    String? oldWhatsApp,
     MachineLink link = const LinkUp(),
     Trouble? warning,
   }) {
@@ -60,6 +61,7 @@ void main() {
       accounts: accounts,
       chats: chats,
       oldVersionKeptUntil: oldVersionKeptUntil,
+      oldWhatsApp: oldWhatsApp,
     );
   }
 
@@ -78,6 +80,22 @@ void main() {
       // Also after more news than is kept has been cleared away.
       memory.clear([for (var i = 0; i < 900; i++) 'routine $i'], all: late);
       expect(memory.shown(after(const Duration(days: 400))), isEmpty);
+    });
+
+    test('the link to WhatsApp of version 1, while it waits', () {
+      final updates = collect(oldWhatsApp: '34600000000');
+      expect(
+        updates.single,
+        isA<OldWhatsAppUpdate>().having(
+          (update) => update.number,
+          'number',
+          '34600000000',
+        ),
+      );
+      // Cleared away, it stays away for as long as it waits.
+      final memory = UpdateMemory(TestApp().preferences);
+      memory.clear([updates.single.id], all: updates);
+      expect(memory.shown(collect(oldWhatsApp: '34600000000')), isEmpty);
     });
 
     test('routines that ran in the last week, newest first', () {

@@ -10,6 +10,7 @@ import '../shared/markdown.dart';
 import '../shared/rich_text.dart';
 import '../shared/send_trouble.dart';
 import '../shared/split.dart';
+import '../shared/written_out.dart';
 import 'signal_api.dart';
 import 'signal_memory.dart';
 import 'signal_styles.dart';
@@ -106,6 +107,37 @@ final class SignalOutbound {
       if (!reply.isOk) _log.fine('Typing was not shown: ${reply.status}');
     } on ServiceUnreachable catch (error) {
       _log.fine('Typing was not shown: ${error.reason}');
+    }
+  }
+
+  /// A message of Signal is named by its time and its author. As with typing,
+  /// a server that is not in a json-rpc mode would hold the answer back.
+  Future<void> markSeen(
+    DeliveryTarget target,
+    String messageId, {
+    required bool isLive,
+    required CancelToken cancel,
+  }) async {
+    if (!isLive) return;
+    final cut = messageId.indexOf(':');
+    final timestamp = int.tryParse(cut < 0 ? '' : messageId.substring(0, cut));
+    if (timestamp == null) return;
+    try {
+      final reply = await _api.request(
+        'POST',
+        ['v1', 'reactions', _api.number],
+        json: {
+          'recipient': target.chatId,
+          'reaction': '\u{1F440}',
+          'target_author': messageId.substring(cut + 1),
+          'timestamp': timestamp,
+        },
+        timeout: const Duration(seconds: 5),
+        cancel: cancel,
+      );
+      if (!reply.isOk) _log.fine('The message was not marked: ${reply.status}');
+    } on ServiceUnreachable catch (error) {
+      _log.fine('The message was not marked: ${error.reason}');
     }
   }
 

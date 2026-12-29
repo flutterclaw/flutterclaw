@@ -4,8 +4,6 @@
   "agentsFirstMore": "Woont op deze telefoon en werkt voor je",
   "agentsNone": "Hier zijn geen agents",
   "agentsUnknown": "Nog niets bekend",
-  "agentsConnect": "Computer of server koppelen",
-  "agentsConnectMore": "Agents van Hermes en OpenClaw verschijnen hier, naast die van deze telefoon.",
   "agentsPhoneOffline": "Deze telefoon is offline.",
   "agentsWaiting": "Heeft je nodig",
   "agentsWaitingIn": "Heeft je nodig in ‘{chat}’",

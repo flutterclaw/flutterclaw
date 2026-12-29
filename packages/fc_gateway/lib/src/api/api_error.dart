@@ -60,6 +60,13 @@ final class ApiError implements Exception {
     },
   );
 
+  static const ApiError wrongHookKey = ApiError(
+    401,
+    'There is no webhook here for this key',
+    type: 'gateway_auth_error',
+    code: 'gateway_auth_failed',
+  );
+
   static const ApiError unknownProfile = ApiError._raw(
     404,
     'Unknown or unconfigured profile',

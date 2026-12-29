@@ -16,6 +16,7 @@ import 'features/lending/pictures_test.dart' as lending;
 import 'features/machines/pictures_test.dart' as machines;
 import 'features/routines/pictures_test.dart' as routines;
 import 'features/search/pictures_test.dart' as search;
+import 'features/server/pictures_test.dart' as server;
 import 'features/services/pictures_test.dart' as services;
 import 'features/settings/pictures_test.dart' as settings;
 import 'features/talk/pictures_test.dart' as talk;
@@ -37,6 +38,7 @@ void main() {
   group('machines', machines.main);
   group('routines', routines.main);
   group('search', search.main);
+  group('server', server.main);
   group('services', services.main);
   group('settings', settings.main);
   group('talk', talk.main);

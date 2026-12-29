@@ -4,6 +4,7 @@ import 'package:meta/meta.dart';
 import 'admission_store.dart';
 import 'attachment_store.dart';
 import 'codec.dart';
+import 'cron_event_store.dart';
 import 'cron_store.dart';
 import 'delivery_store.dart';
 import 'ledger_store.dart';
@@ -35,6 +36,7 @@ final class StateStore {
       subagents = SubagentStore(_db),
       deliveries = DeliveryStore(_db, codec),
       cron = CronStore(_db),
+      cronEvents = CronEventStore(_db),
       rules = RuleStore(_db),
       usage = UsageStore(_db),
       attachments = AttachmentStore(_db, codec),
@@ -73,6 +75,7 @@ final class StateStore {
   final SubagentStore subagents;
   final DeliveryStore deliveries;
   final CronStore cron;
+  final CronEventStore cronEvents;
   final RuleStore rules;
   final UsageStore usage;
   final AttachmentStore attachments;
@@ -122,6 +125,7 @@ final class StateStore {
     admissions.prune(before: now.subtract(const Duration(days: 30)));
     deliveries.prune(before: now.subtract(const Duration(days: 30)));
     cron.prune(before: now.subtract(const Duration(days: 90)));
+    cronEvents.prune(before: now.subtract(const Duration(days: 14)));
     sessions.prunePrompts();
   });
 

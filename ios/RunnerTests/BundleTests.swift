@@ -1,5 +1,6 @@
 import XCTest
 
+@testable import Runner
 @testable import fc_native
 
 /// What the app and its extensions must agree on, read from the bundle that was built.
@@ -23,6 +24,30 @@ final class BundleTests: XCTestCase {
         XCTAssertFalse(value?.isEmpty ?? true, key)
       }
     }
+  }
+
+  func testNoBackupCopiesWhatLinksThisPhoneToWhatsApp() throws {
+    let root = FileManager.default.temporaryDirectory
+      .appendingPathComponent("backup-\(UUID().uuidString)", isDirectory: true)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let support = root.appendingPathComponent("support", isDirectory: true)
+    let documents = root.appendingPathComponent("documents", isDirectory: true)
+    let linked = [
+      support.appendingPathComponent("flutterclaw/whatsapp", isDirectory: true),
+      documents.appendingPathComponent("whatsapp-auth", isDirectory: true),
+    ]
+    for folder in linked {
+      try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    }
+    keepWhatsAppOutOfBackups(support: support, documents: documents)
+    for folder in linked {
+      let values = try folder.resourceValues(forKeys: [.isExcludedFromBackupKey])
+      XCTAssertEqual(values.isExcludedFromBackup, true, folder.lastPathComponent)
+    }
+    // A phone without WhatsApp gets no directories for it.
+    let none = root.appendingPathComponent("none", isDirectory: true)
+    keepWhatsAppOutOfBackups(support: none, documents: none)
+    XCTAssertFalse(FileManager.default.fileExists(atPath: none.path))
   }
 
   func testAppGroupCanBeUsed() {

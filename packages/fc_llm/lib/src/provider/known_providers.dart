@@ -140,7 +140,7 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
     id: 'bedrock',
     name: 'Amazon Bedrock',
     summary: 'Claude and other models through your AWS account.',
-    baseUrl: Uri.parse('https://bedrock-runtime.us-east-1.amazonaws.com'),
+    baseUrl: bedrockEndpoint('us-east-1'),
     wire: WireFormat.bedrock,
     auth: const [AuthMethod.apiKey, AuthMethod.awsKeys],
     keyUrl: Uri.parse('https://console.aws.amazon.com/bedrock/'),
@@ -157,3 +157,18 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
     isLocal: true,
   ),
 ]);
+
+/// Where Amazon Bedrock answers in [region], such as `eu-central-1`.
+Uri bedrockEndpoint(String region) =>
+    Uri.parse('https://bedrock-runtime.$region.amazonaws.com');
+
+/// The region an address of Amazon Bedrock is in, or null for any other
+/// address.
+String? bedrockRegionOf(Uri url) =>
+    RegExp(r'^bedrock[a-z-]*\.([a-z0-9-]+)\.amazonaws\.com$')
+        .firstMatch(url.host)
+        ?.group(1);
+
+/// Whether [text] is spelled like a region of AWS, such as `us-gov-west-1`.
+bool isAwsRegion(String text) =>
+    RegExp(r'^[a-z]{2}(?:-[a-z]{2,20}){1,2}-\d{1,2}$').hasMatch(text);

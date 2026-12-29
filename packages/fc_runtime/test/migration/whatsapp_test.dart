@@ -1,0 +1,137 @@
+import 'dart:io';
+
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+import 'package:test/test.dart';
+
+import 'support.dart';
+
+const _own = '34600000000';
+const _ana = '34611111111';
+
+void main() {
+  late UpdatedPhone phone;
+  setUp(() => phone = UpdatedPhone());
+
+  void settings(Map<String, Object?> whatsApp) => phone.legacy.config({
+    'channels': {'whatsapp': whatsApp},
+  });
+
+  Future<(JsonMap?, List<MigrationNotice>, int)> update() async {
+    final report = (await phone.migrate())!;
+    final runtime = await phone.open();
+    return (
+      asJsonMap(runtime.config.value('channels'))?.object('whatsapp'),
+      report.notices,
+      report.counts.channels,
+    );
+  }
+
+  List<MigrationNoticeKind> about(List<MigrationNotice> notices) => [
+    for (final notice in notices)
+      if (notice.values['channel'] == 'whatsapp') notice.kind,
+  ];
+
+  test('a number for the agent keeps who was let in, in any writing', () async {
+    phone.legacy
+      ..whatsAppLink(_own, lidToPn: {'888@lid': '34622222222@s.whatsapp.net'})
+      ..writeJson('credentials/whatsapp-allowFrom.json', [
+        {'id': '34633333333@s.whatsapp.net', 'name': 'Eva'},
+      ]);
+    settings({
+      'enabled': true,
+      'self_chat_mode': false,
+      'dm_policy': 'pairing',
+      'allow_from': ['+34 611 111 111', '888:4@lid', '999@lid'],
+    });
+    final (channel, notices, count) = await update();
+    expect(channel, {
+      'enabled': true,
+      'account': _own,
+      'mode': 'number',
+      'dm_policy': 'ask',
+      // Nobody is taken for the owner: the app asks which of them it is.
+      'allow_from': [
+        '$_ana@s.whatsapp.net',
+        '34622222222@s.whatsapp.net',
+        '34633333333@s.whatsapp.net',
+        '999@lid',
+      ],
+    });
+    expect(about(notices), isEmpty);
+    expect(count, 1);
+  });
+
+  test('a number that everybody could write to now asks', () async {
+    phone.legacy.whatsAppLink(_own);
+    settings({'enabled': true, 'self_chat_mode': false, 'dm_policy': 'open'});
+    final (channel, notices, _) = await update();
+    expect(channel!['dm_policy'], 'ask');
+    expect(about(notices), [MigrationNoticeKind.channelNowAsks]);
+  });
+
+  test('with the own number there is nobody else to ask about', () async {
+    phone.legacy.whatsAppLink(_own);
+    settings({
+      'enabled': true,
+      'dm_policy': 'open',
+      'allow_from': [_ana],
+    });
+    final (channel, notices, _) = await update();
+    expect(channel, {
+      'enabled': true,
+      'account': _own,
+      'mode': 'self',
+      'dm_policy': 'allowlist',
+      'owners': ['self', '$_own@s.whatsapp.net'],
+      'allow_from': ['$_ana@s.whatsapp.net'],
+    });
+    expect(about(notices), isEmpty);
+  });
+
+  test('a link that was turned off stays off', () async {
+    phone.legacy.whatsAppLink(_own);
+    settings({'enabled': false, 'dm_policy': 'disabled'});
+    final (channel, notices, count) = await update();
+    expect(channel!['enabled'], isFalse);
+    expect(channel['dm_policy'], 'off');
+    expect(about(notices), isEmpty);
+    expect(count, 0);
+  });
+
+  test('without a link it has to be linked again', () async {
+    settings({'enabled': true});
+    // Version 1 made this file as soon as somebody looked at the page.
+    File('${phone.legacy.whatsApp}/creds.json')
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync('{"me": null, "account": null}');
+    final (channel, notices, _) = await update();
+    expect(channel, isNull);
+    expect(about(notices), [MigrationNoticeKind.channelUnsupported]);
+  });
+
+  test('the settings for a phone that had moved in before', () {
+    Map<String, Object?>? read() => version1WhatsAppSettings(
+      whatsAppDirectory: phone.legacy.whatsApp,
+      oldDirectory: phone.legacy.path,
+    );
+    expect(read(), isNull);
+    phone.legacy.whatsAppLink(_own);
+    settings({'enabled': true, 'self_chat_mode': false});
+    expect(read(), {
+      'enabled': true,
+      'account': _own,
+      'mode': 'number',
+      'dm_policy': 'ask',
+    });
+    // The old data was deleted in the meantime.
+    phone.legacy.directory.deleteSync(recursive: true);
+    expect(read(), {
+      'enabled': true,
+      'account': _own,
+      'mode': 'self',
+      'dm_policy': 'allowlist',
+      'owners': ['self', '$_own@s.whatsapp.net'],
+    });
+  });
+}

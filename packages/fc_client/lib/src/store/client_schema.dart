@@ -160,4 +160,8 @@ const List<String> _migrations = [
   -- The owner of its keys in machine_keys. Null for the machine itself.
   ALTER TABLE machines ADD COLUMN key_id TEXT;
   ''',
+  '''
+  -- The answer also goes to the messenger that the chat belongs to.
+  ALTER TABLE outbox ADD COLUMN is_shared INTEGER NOT NULL DEFAULT 0;
+  ''',
 ];

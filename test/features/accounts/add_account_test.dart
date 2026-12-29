@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_llm/fc_llm.dart' show bedrockEndpoint;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -107,6 +108,30 @@ void main() {
     expect(app.navigator.place.covers, isEmpty);
     expect(app.navigator.place.destination, Destination.chats);
     expect(app.navigator.place.trailOf(Destination.chats), isNotEmpty);
+  });
+
+  testWidgets('Amazon Bedrock is connected in the region that is typed', (
+    tester,
+  ) async {
+    final app = _app();
+    app.thisPhone.accounts.all.value = [
+      ...app.thisPhone.accounts.all.value,
+      accountNamed(
+        'bedrock',
+        'Amazon Bedrock',
+        baseUrl: bedrockEndpoint('us-east-1'),
+      ),
+    ];
+    await app.pump(tester, at: _add('bedrock'), look: tall);
+    await _type(tester, 'eu central', field: 0);
+    await _type(tester, 'ABSKQmVkcm9ja0FQSUtleS1hYmNkZWZnaA==', field: 1);
+    expect(find.text(words.accountsRegionWrong), findsOneWidget);
+    expect(_canConnect(tester), isFalse);
+    await _type(tester, 'EU-Central-1', field: 0);
+    expect(find.text(words.accountsRegionWrong), findsNothing);
+    await tester.shoot('accounts/bedrock region');
+    await _tap(tester, _connect);
+    expect(app.thisPhone.calls, contains('connect bedrock in eu-central-1'));
   });
 
   testWidgets('during the first start it goes on by itself', (tester) async {

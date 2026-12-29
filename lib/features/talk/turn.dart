@@ -51,7 +51,12 @@ final class Turn {
   }
 
   /// What the agent does at the moment.
-  ToolStep? get step {
+  ToolStep? get step => _stepIn(items);
+
+  /// The same, also for what was not said through [begin].
+  ToolStep? get lastStep => _stepIn(_chat.timeline.value.items);
+
+  static ToolStep? _stepIn(List<TimelineItem> items) {
     if (items.lastOrNull case Work(isRunning: true, :final entries)) {
       if (entries.lastOrNull case final ToolStep step) return step;
     }

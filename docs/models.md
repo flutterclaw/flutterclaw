@@ -16,6 +16,9 @@ Open **Settings**, **Models and accounts**, **Connect an account**.
 **Get a key from …** opens the right page of the company. The key you paste stays in the secure storage of the phone
 and is sent only to that company.
 
+For Amazon Bedrock, **Region** says where the models of your AWS account are, such as `eu-central-1`. Left empty it
+stays as it is, and a new account uses `us-east-1`. To change it, enter the key again with the new region.
+
 Where a company also has a model that costs nothing, as OpenRouter does, the page that says that you are connected
 offers **Use a free model**. It allows fewer messages a day, and whoever runs it may use what you write.
 
@@ -75,6 +78,25 @@ and the permissions the phone asks for when you dictate for the first time. It l
 **Voice**. When the phone lacks that language or could not write down a recording, the app says so.
 
 Both cost extra: a minute of speech well below one cent, a picture a few cents.
+
+## Live calls
+
+With a Google Gemini account, talking with an agent of this phone is a live call: a model for calls hears your voice itself and
+answers aloud. You can speak at any time, also to interrupt it. It has the tools, the memory and the chat of the agent, and what was
+said is in the chat afterwards. When it needs your permission, a card appears, and only a finger answers it: a spoken yes does not
+count. The call goes on while you use another app or the phone is locked.
+
+**Settings**, **Voice**, **Live calls** has the choices:
+
+- **Account for calls**: by itself only agents that use the account anyway hold live calls. Choose the account to have
+  all of them do so, whatever model they think with, or turn live calls off.
+- **Voice in calls**: one of 30.
+
+Without such an account the phone recognizes what you say and reads the answers aloud, with every model. The app also does that when a
+call cannot begin, and says so.
+
+A live call costs more than writing, some cents for a minute in which both speak. The model is the best the account has;
+`voice_call.model` in [the configuration](configuration.md) names another one.
 
 ## When a model does not answer
 

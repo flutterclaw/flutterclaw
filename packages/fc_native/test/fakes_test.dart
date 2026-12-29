@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:fc_native/fc_native.dart';
 import 'package:fc_native/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,6 +33,25 @@ void main() {
     expect(fake.notices.shown, isEmpty);
   });
 
+  test('a call hears what is not muted, and forgets what is hushed', () async {
+    final heard = <LineEvent>[];
+    final listener = native.line.events.listen(heard.add);
+    addTearDown(listener.cancel);
+    fake.line.hear(Uint8List(2));
+    await native.line.start();
+    fake.line.hear(Uint8List(4));
+    await native.line.setMuted(isMuted: true);
+    fake.line.hear(Uint8List(6));
+    expect((heard.single as LineHeard).pcm, hasLength(4));
+
+    await native.line.play(Uint8List(8));
+    expect(fake.line.played.length, 8);
+    await native.line.hush();
+    expect(fake.line.played.length, 0);
+    await native.line.stop();
+    expect(fake.line.isOn, isFalse);
+  });
+
   test('a command without an answer runs until it is cancelled', () async {
     fake.sandbox.onRun = (_) => null;
     final result = native.sandbox.run(
@@ -44,6 +65,7 @@ void main() {
         isLogin: false,
         maxOutputBytes: 100,
         streamsOutput: false,
+        keepsInputOpen: false,
       ),
     );
     await pumpEventQueue();

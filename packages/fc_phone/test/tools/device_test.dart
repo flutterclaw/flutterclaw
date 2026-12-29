@@ -586,6 +586,37 @@ void main() {
       expect(missing, contains('Nope'));
     });
 
+    test('notify shows what the agent wants the user to know', () async {
+      final h = Harness();
+
+      final result = await h.tools.run(
+        HostToolCall(
+          name: 'notify',
+          arguments: const {
+            'title': 'The flight is late',
+            'message': 'It leaves at 18:40.',
+          },
+          context: ToolContext(
+            agentId: 'main',
+            sessionId: 's1',
+            principal: Principal.owner,
+            workspace: h.workspace.path,
+            cancel: CancelToken(),
+          ),
+        ),
+      );
+
+      expect(result.isError, isFalse, reason: result.text);
+      expect(h.phone.doors.notices.single, (
+        askedBy: 'Ada',
+        title: 'The flight is late',
+        body: 'It leaves at 18:40.',
+      ));
+      // A tap opens the conversation of the turn.
+      expect(h.phone.doors.subjects.single, (agentId: 'main', sessionId: 's1'));
+      expect(h.tool('notify')!.isOwnerOnly, isTrue);
+    });
+
     test('the torch goes on and off', () async {
       final h = Harness();
 

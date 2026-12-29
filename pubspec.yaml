@@ -15,6 +15,7 @@ workspace:
   - packages/fc_runtime
   - packages/fc_gateway
   - packages/fc_channels
+  - packages/fc_whatsapp
   - packages/fc_client
   - packages/fc_daemon
   - packages/fc_design
@@ -70,6 +71,7 @@ dependencies:
   url_launcher: ^6.3.3
 
 dev_dependencies:
+  fc_whatsapp: ^2.0.0
   clock: ^1.1.2
   flutter_lints: ^6.0.0
   flutter_test:
@@ -92,3 +94,5 @@ flutter:
         - full
   licenses:
     - assets/licenses/native.txt
+    # Next to what was taken from there.
+    - packages/fc_whatsapp/lib/src/wire/token_table.LICENSE.txt

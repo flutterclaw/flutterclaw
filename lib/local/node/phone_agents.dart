@@ -178,8 +178,14 @@ final class NodeAgents implements PhoneAgents {
       );
 
   @override
-  Future<void> writeFile(String agentId, String path, List<int> bytes) =>
-      _link.change((node) => node.runtime.files.write(agentId, path, bytes));
+  Future<void> writeFile(
+    String agentId,
+    String path,
+    List<int> bytes, {
+    List<int>? base,
+  }) => _link.change(
+    (node) => node.runtime.files.write(agentId, path, bytes, base: base),
+  );
 
   @override
   Future<void> createFolder(String agentId, String path) =>

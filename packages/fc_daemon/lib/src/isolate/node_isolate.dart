@@ -10,6 +10,7 @@ import 'package:meta/meta.dart';
 
 import '../host/host_proxy.dart';
 import '../local_node.dart';
+import '../whatsapp_opener.dart';
 import 'remote.dart';
 
 final Logger _log = Logger('fc.node');
@@ -32,12 +33,13 @@ final class NodeIsolate {
   /// Starts the isolate and completes when the agent is ready. Fails with the
   /// error of [LocalNode.start].
   ///
-  /// [host] is used from this isolate only. [llm] is for tests and must be a
-  /// function that captures nothing.
+  /// [host] is used from this isolate only. [llm] and another [whatsApp] are for
+  /// tests, and must be functions that capture nothing.
   static Future<NodeIsolate> start(
     NodeOptions options, {
     required HostServices host,
     LlmBackendFactory? llm,
+    WhatsAppFactory? whatsApp = linkedWhatsApp,
   }) async {
     final server = RemoteServer<HostServices>(host);
     final link = IsolateLink.listen();
@@ -58,6 +60,7 @@ final class NodeIsolate {
         _Start(
           options: options,
           llm: llm,
+          whatsApp: whatsApp,
           host: server.port,
           link: link.sendPort,
           answer: answers.sendPort,
@@ -213,6 +216,7 @@ Future<void> _main(_Start start) async {
       start.options,
       host: await HostProxy.connect(Remote(start.host)),
       llm: start.llm,
+      whatsApp: start.whatsApp,
     );
     IsolateLink.attach(start.link).incoming.listen(node.gateway.serveApp);
     start.answer.send(_Started(RemoteServer(node).port));
@@ -229,6 +233,7 @@ final class _Start {
   const _Start({
     required this.options,
     required this.llm,
+    required this.whatsApp,
     required this.host,
     required this.link,
     required this.answer,
@@ -238,6 +243,7 @@ final class _Start {
 
   final NodeOptions options;
   final LlmBackendFactory? llm;
+  final WhatsAppFactory? whatsApp;
   final SendPort host;
   final SendPort link;
   final SendPort answer;

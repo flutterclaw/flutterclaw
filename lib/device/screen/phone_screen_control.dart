@@ -179,7 +179,8 @@ final class PhoneScreenControl implements ScreenControl {
           isDialog: view.isDialog,
           isKeyboardOpen: view.isKeyboardOpen,
           windowApps: [
-            for (final it in view.windowApps) (id: it.packageName, name: it.name),
+            for (final it in view.windowApps)
+              (id: it.packageName, name: it.name),
           ],
         );
       });
@@ -311,10 +312,10 @@ final class PhoneScreenControl implements ScreenControl {
           NativeErrorCode.locked => const PhoneUnavailable(
             Obstacle.needsScreen,
             'The phone is locked. Nothing can be done in other apps until the '
-            'user unlocks it. For errands while nobody is there, the phone '
-            'has to be always available in the settings of FlutterClaw and '
-            'have no lock, or one that is only a swipe; the page "Use other '
-            'apps" says more.',
+            'user unlocks it. For errands while nobody is there, the user has '
+            'to turn on "Wake the screen" on the page "Use other apps" of '
+            'FlutterClaw, and the phone must have no lock, or one that is '
+            'only a swipe.',
           ),
           NativeErrorCode.protected => const PhoneFailed(
             'Agents cannot see or touch this app or this field. When the '

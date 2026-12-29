@@ -23,6 +23,7 @@ final class CameraTool extends PhoneTool {
       'take',
       'snap',
       'scan',
+      'read_code',
     ],
     if (phone.abilities.contains(PhoneAbility.photos)) ...['photos', 'pick'],
   ];
@@ -45,10 +46,14 @@ final class CameraTool extends PhoneTool {
         'take': ToolRisk.write,
         'snap': ToolRisk.readPrivate,
         'scan': ToolRisk.write,
+        'read_code': ToolRisk.read,
         'photos': ToolRisk.readPrivate,
         'pick': ToolRisk.write,
       },
-      actions: const {'photos': HostAction(needsScreen: false)},
+      actions: const {
+        'photos': HostAction(needsScreen: false),
+        'read_code': HostAction(needsScreen: false),
+      },
       isOwnerOnly: true,
       descriptor: ToolDescriptor(
         name: 'camera',
@@ -57,11 +62,13 @@ final class CameraTool extends PhoneTool {
         hasUntrustedOutput: true,
         needsForeground: true,
         timeout: const Duration(minutes: 10),
+        pathArguments: const ['path'],
         description:
             'Pictures; you see them and they are saved in the workspace. '
             'take: the user takes a photo. snap: the camera takes one by '
-            'itself. scan: the user points at a QR code or barcode. photos: '
-            'the newest of their library. pick: they choose. All but photos '
+            'itself. scan: the user points at a QR code or barcode. read_code: '
+            'the code in a picture of the workspace. photos: the newest of '
+            'their library. pick: they choose. All but photos and read_code '
             'need the app on screen.',
         parameters: schema(
           {
@@ -69,6 +76,7 @@ final class CameraTool extends PhoneTool {
             'side': choice(const ['back', 'front'], 'snap'),
             'video': boolean('take: a video instead'),
             'limit': integer('photos, pick: 1 to 5, default 1'),
+            'path': string('read_code: the picture'),
           },
           required: ['action'],
         ),
@@ -119,6 +127,17 @@ final class CameraTool extends PhoneTool {
           );
         }
         return answer({'text': cut(code.text, 4000), 'format': code.format});
+      case 'read_code':
+        final picture = request.workspace.existingFile(
+          args.require('path', max: 1024),
+        );
+        final found = await request.wait(
+          request.phone.camera.readCode(picture),
+        );
+        if (found == null) {
+          return const ToolResult(text: 'No code was found in this picture.');
+        }
+        return answer({'text': cut(found.text, 4000), 'format': found.format});
       case 'photos':
         await request.need(PhoneAbility.photos);
         final latest = await request.wait(
@@ -210,6 +229,14 @@ final class CameraTool extends PhoneTool {
           'The camera opens. You point it at a code, or close it.',
         ),
         always: (scope: 'scan', label: say('asking you to scan a code')),
+      ),
+      'read_code' => card(
+        say,
+        say('Read a code in a picture'),
+        operation: action,
+        explanation: say('It reads a picture of its workspace.'),
+        files: [args.require('path', max: 1024)],
+        always: (scope: 'read_code', label: say('reading codes in pictures')),
       ),
       'photos' => card(
         say,

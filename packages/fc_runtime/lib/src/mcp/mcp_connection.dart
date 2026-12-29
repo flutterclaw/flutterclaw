@@ -5,12 +5,13 @@ import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 
 import '../tools/net/safe_http.dart';
-import '../tools/pipeline/json_limits.dart';
+import 'mcp_event_stream.dart';
 import 'mcp_protocol.dart';
 
 final Logger _log = Logger('fc.mcp');
 
-/// Talks to one server over Streamable HTTP.
+/// Talks to one server over Streamable HTTP, or over the event stream of older
+/// servers.
 ///
 /// The first request finds out what the server speaks: 2026-07-28, which has no
 /// sessions, or one of the versions before it, which begin with a handshake.
@@ -51,6 +52,13 @@ final class McpConnection {
 
   late final Reach _reach = ConfiguredReach(url);
 
+  late final McpEventStream _stream = McpEventStream(
+    url: url,
+    http: _sendRaw,
+    clientInfo: _clientInfo,
+    onToolsChanged: _onToolsChanged,
+  );
+
   JsonMap get _clientInfo => {'name': 'FlutterClaw', 'version': _appVersion};
 
   /// Agrees on a protocol version if that has not happened yet.
@@ -75,6 +83,15 @@ final class McpConnection {
     for (var attempt = 0; ; attempt++) {
       final era = await open(cancel);
       try {
+        if (era is StreamEra) {
+          return await _stream.request(
+            method,
+            params,
+            cancel: cancel,
+            timeout: timeout,
+            onProgress: onProgress,
+          );
+        }
         return await _send(
           method,
           params,
@@ -139,9 +156,9 @@ final class McpConnection {
         supported = found.strings('supportedVersions');
         final mutual = modernVersions.where(supported.contains).firstOrNull;
         if (mutual != null) return ModernEra(mutual);
-        return await _handshake(cancel);
+        return await _older(cancel);
       } on McpServerError catch (error) {
-        if (error.code != unsupportedVersionCode) return _handshake(cancel);
+        if (error.code != unsupportedVersionCode) return _older(cancel);
         final mutual = modernVersions
             .where(error.supportedVersions.contains)
             .firstOrNull;
@@ -151,7 +168,7 @@ final class McpConnection {
         }
         if (error.supportedVersions.isEmpty ||
             error.supportedVersions.any(handshakeVersions.contains)) {
-          return _handshake(cancel);
+          return _older(cancel);
         }
         throw const McpTransportError(
           'The server speaks a newer version of the protocol than this app.',
@@ -162,12 +179,25 @@ final class McpConnection {
         // without a session. An outage says nothing about the version.
         final status = error.status;
         if (status == null || status >= 500 || status == 429) rethrow;
-        return _handshake(cancel);
+        return _older(cancel);
       } on McpSessionExpired {
-        return _handshake(cancel);
+        return _older(cancel);
       }
     }
     throw StateError('unreachable');
+  }
+
+  Future<McpEra> _older(CancelToken cancel) async {
+    try {
+      return await _handshake(cancel);
+    } on McpTransportError catch (error) {
+      // A server from before Streamable HTTP takes nothing at its address.
+      if (!const {400, 404, 405}.contains(error.status) ||
+          !await _stream.isOffered(cancel, quickTimeout)) {
+        rethrow;
+      }
+      return const StreamEra();
+    }
   }
 
   Future<McpEra> _handshake(CancelToken cancel) async {
@@ -217,6 +247,28 @@ final class McpConnection {
     final token = await _credential();
     return {if (token != null) 'Authorization': 'Bearer $token'};
   }
+
+  Future<SafeHttpResponse> _sendRaw(
+    String method,
+    Uri to, {
+    required CancelToken cancel,
+    JsonMap? message,
+  }) async => _http.send(
+    method,
+    to,
+    cancel: cancel,
+    headers: {
+      if (message == null)
+        'Accept': 'text/event-stream'
+      else
+        'Content-Type': 'application/json',
+    },
+    credentials: await _credentials(),
+    body: message == null ? null : utf8.encode(jsonEncode(message)),
+    reach: _reach,
+    followRedirects: message == null,
+    timeout: quickTimeout,
+  );
 
   Future<SafeHttpResponse> _post(
     JsonMap message, {
@@ -357,7 +409,7 @@ final class McpConnection {
       timeout: quickTimeout,
     );
     if (wasCut) throw const McpTransportError('The answer is too large.');
-    for (final message in _messagesIn(
+    for (final message in mcpMessagesIn(
       utf8.decode(bytes, allowMalformed: true),
     )) {
       // Errors about the request as a whole may come without its id.
@@ -399,7 +451,7 @@ final class McpConnection {
         });
         await for (final event in decodeSse(body)) {
           lastEventId = event.id ?? lastEventId;
-          for (final message in _messagesIn(event.data)) {
+          for (final message in mcpMessagesIn(event.data)) {
             if (message['id'] == id && !message.containsKey('method')) {
               return message;
             }
@@ -440,23 +492,6 @@ final class McpConnection {
     }
   }
 
-  static List<JsonMap> _messagesIn(String text) {
-    if (text.trim().isEmpty) return const [];
-    try {
-      final decoded = jsonDecode(text);
-      // Nothing a server says for a good reason is nested like that.
-      if (jsonProblem(decoded) != null) return const [];
-      return switch (decoded) {
-        final List<Object?> batch => [
-          for (final item in batch) ?asJsonMap(item),
-        ],
-        _ => [?asJsonMap(decoded)],
-      };
-    } on FormatException {
-      return const [];
-    }
-  }
-
   /// What the server sends besides the answer.
   void _handle(
     JsonMap message, {
@@ -477,17 +512,8 @@ final class McpConnection {
     }
   }
 
-  /// Answers a request of the server. This client offers nothing a server could
-  /// ask for except a sign of life.
   void _answer(Object requestId, String method, HandshakeEra era) =>
-      _sendAside({
-        'jsonrpc': '2.0',
-        'id': requestId,
-        if (method == 'ping')
-          'result': const <String, Object?>{}
-        else
-          'error': {'code': -32601, 'message': 'Method not found'},
-      }, era);
+      _sendAside(answerToServer(requestId, method), era);
 
   void _tellCancelled(int id, HandshakeEra era) => _sendAside({
     'jsonrpc': '2.0',

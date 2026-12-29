@@ -435,6 +435,7 @@ final class Stretch {
     end: text.end,
     model: text.model,
     footer: text.footer,
+    delivery: text.delivery,
     rowId: text.rowId,
   );
 }

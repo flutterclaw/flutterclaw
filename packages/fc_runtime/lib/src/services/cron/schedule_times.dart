@@ -4,6 +4,7 @@ import '../../api/cron.dart';
 import '../../kernel/refuse.dart';
 import '../../kernel/zones.dart';
 import 'cron_expression.dart';
+import 'trigger_rules.dart';
 
 /// Computes when a schedule is due.
 final class ScheduleTimes {
@@ -25,26 +26,39 @@ final class ScheduleTimes {
       case RunOnce(:final at):
         return at.isAfter(after) ? at.toUtc() : null;
       case RunEvery(:final interval):
-        final step = interval.inMicroseconds;
-        final passed = after.difference(anchor).inMicroseconds;
-        // Rounded down, also for a clock that was set back before the anchor.
-        final beats = (passed - passed % step) ~/ step + 1;
-        return anchor.toUtc().add(Duration(microseconds: beats * step));
+        return _beat(interval, after: after, anchor: anchor);
       case RunOnCron(:final expression, :final timeZone):
         return CronExpression.parse(expression)
             .nextAfter(after.toUtc(), _zone(timeZone));
-      case RunByHand():
+      // The next look. What happened has a time of its own.
+      case RunWhen(trigger: LooksAgain(:final every)):
+        return _beat(every, after: after, anchor: anchor);
+      case RunWhen() || RunByHand():
         return null;
     }
   }
 
-  /// Up to [count] times after [now]. Refuses what [check] refuses.
+  static DateTime _beat(
+    Duration interval, {
+    required DateTime after,
+    required DateTime anchor,
+  }) {
+    final step = interval.inMicroseconds;
+    final passed = after.difference(anchor).inMicroseconds;
+    // Rounded down, also for a clock that was set back before the anchor.
+    final beats = (passed - passed % step) ~/ step + 1;
+    return anchor.toUtc().add(Duration(microseconds: beats * step));
+  }
+
+  /// Up to [count] times after [now], none for [RunWhen]. Refuses what [check] refuses.
   List<DateTime> upcoming(
     CronSchedule schedule, {
     required DateTime now,
     required int count,
   }) {
     check(schedule, now: now);
+    // Nobody knows when something will happen.
+    if (schedule is RunWhen) return const [];
     final times = <DateTime>[];
     while (times.length < count) {
       final at = next(schedule, after: times.lastOrNull ?? now, anchor: now);
@@ -83,6 +97,8 @@ final class ScheduleTimes {
         if (parsed.nextAfter(now, _zone(timeZone)) == null) {
           throw invalid('schedule', 'There is no such day in any year.');
         }
+      case RunWhen(:final trigger):
+        checkTrigger(trigger);
       case RunByHand():
     }
   }

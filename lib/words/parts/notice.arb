@@ -74,6 +74,11 @@
     }
   },
   "noticeServiceNoLinks": "Nothing is connected right now.",
+  "noticeServicePaused": "Your agents are paused",
+  "@noticeServicePaused": {
+    "description": "Title of the permanent notification while the agents of this phone cannot work"
+  },
+  "noticeServicePausedText": "Something went wrong. FlutterClaw tries again by itself.",
   "noticeServiceWorking": "An agent is still working",
   "noticeServiceWorkingText": "This goes away when the work is done.",
   "noticeServiceTalking": "You are talking to an agent",
@@ -83,9 +88,112 @@
     "description": "The agents of this phone cannot work until the user opens the app"
   },
   "noticeStoppedText": "Something went wrong on this phone. Open the app to start them again.",
+  "noticeStoppedRetryText": "Something went wrong on this phone. FlutterClaw tries again by itself. Open it to see more.",
+  "@noticeStoppedRetryText": {
+    "description": "Below noticeStopped, on Android"
+  },
+  "noticeOutage": "Your agents were off",
+  "@noticeOutage": {
+    "description": "Title. They could not be reached for a while and work again"
+  },
+  "noticeOutagePhone": "From {from} to {to}, because the phone was off.",
+  "@noticeOutagePhone": {
+    "description": "Why agents could not be reached. Below noticeOutage. The times can be in the middle of a sentence",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "yesterday, 23:10"
+      },
+      "to": {
+        "type": "String",
+        "example": "today, 7:02"
+      }
+    }
+  },
+  "noticeOutageUpdate": "From {from} to {to}, because the app was updated.",
+  "@noticeOutageUpdate": {
+    "description": "Why agents could not be reached. Below noticeOutage. The times can be in the middle of a sentence",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "yesterday, 23:10"
+      },
+      "to": {
+        "type": "String",
+        "example": "today, 7:02"
+      }
+    }
+  },
+  "noticeOutageMemory": "From {from} to {to}, because the phone needed the memory for other apps.",
+  "@noticeOutageMemory": {
+    "description": "Why agents could not be reached. Below noticeOutage. The times can be in the middle of a sentence",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "yesterday, 23:10"
+      },
+      "to": {
+        "type": "String",
+        "example": "today, 7:02"
+      }
+    }
+  },
+  "noticeOutageFailure": "From {from} to {to}, because the app stopped working.",
+  "@noticeOutageFailure": {
+    "description": "Why agents could not be reached. Below noticeOutage. The times can be in the middle of a sentence",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "yesterday, 23:10"
+      },
+      "to": {
+        "type": "String",
+        "example": "today, 7:02"
+      }
+    }
+  },
+  "noticeOutageSystem": "From {from} to {to}, because Android ended the app and gave no reason.",
+  "@noticeOutageSystem": {
+    "description": "Why agents could not be reached. Below noticeOutage. The times can be in the middle of a sentence",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "yesterday, 23:10"
+      },
+      "to": {
+        "type": "String",
+        "example": "today, 7:02"
+      }
+    }
+  },
+  "noticeOutageUnknown": "From {from} to {to}. Android gave no reason.",
+  "@noticeOutageUnknown": {
+    "description": "When agents could not be reached. Below noticeOutage. The times can be in the middle of a sentence",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "yesterday, 23:10"
+      },
+      "to": {
+        "type": "String",
+        "example": "today, 7:02"
+      }
+    }
+  },
+  "noticeMessenger": "{name} doesn’t work",
+  "@noticeMessenger": {
+    "description": "Title. A messenger cannot go on without the user, such as when its key is not valid any more",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Telegram"
+      }
+    }
+  },
+  "noticeMessengerText": "Nobody gets an answer there until you have looked at it. Open FlutterClaw to see what is wrong.",
   "noticeUnreachable": "Your agents can’t be reached",
   "@noticeUnreachable": {
     "description": "Android refused to start the app by itself"
   },
-  "noticeUnreachableText": "Android doesn’t let FlutterClaw start by itself right now. Open the app once, then your agents can be reached again."
+  "noticeUnreachableText": "Android doesn’t let FlutterClaw start by itself right now. It tries again later. If you open the app once, your agents can be reached at once."
 }

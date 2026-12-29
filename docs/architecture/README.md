@@ -20,6 +20,7 @@ sets up on this phone goes [another way](#processes-and-isolates).
 | [runtime.md](runtime.md) | Sessions, turns, tools, approvals, memory, cron, configuration and recovery |
 | [hermes.md](hermes.md) | What we implement of the Hermes protocols, in both directions, and how it is tested |
 | [openclaw.md](openclaw.md) | The same for OpenClaw's protocol v4 and its node role |
+| [whatsapp.md](whatsapp.md) | How the phone is a linked device of a WhatsApp number |
 | [security.md](security.md) | Who may do what, sign-in, network exposure, secrets, untrusted text |
 | [energy.md](energy.md) | Staying available without draining the battery |
 | [performance.md](performance.md) | How fast it is, and how to measure that again |
@@ -47,7 +48,7 @@ it is tested without a device and can run headless against real clients.
                        │
                    fc_daemon                         composition, headless binary
               ┌────────┴─────────┐
-          fc_gateway        fc_channels
+          fc_gateway        fc_channels ─── fc_whatsapp
               └────────┬─────────┘
                    fc_runtime ─────── fc_llm
                        │                 │
@@ -60,13 +61,14 @@ it is tested without a device and can run headless against real clients.
 | `fc_llm` | Providers, streaming, retries, credentials, model catalog | know about sessions or tools |
 | `fc_runtime` | The agent: the only code that writes its data | open a listening socket, import a protocol |
 | `fc_gateway` | Serves Hermes and OpenClaw clients | keep agent state of its own |
-| `fc_channels` | Telegram, Discord, Slack, Signal | decide what an agent may do |
+| `fc_channels` | WhatsApp, Telegram, Discord, Slack, Signal | decide what an agent may do |
+| `fc_whatsapp` | The protocol of a linked device of WhatsApp, for `fc_channels` | know about agents or the runtime |
 | `fc_daemon` | Puts the above together in one isolate | contain logic |
 | `fc_hermes`, `fc_openclaw` | Clients for remote machines, and this phone as their device | depend on the runtime |
 | `fc_client` | Machines, chats, timelines, outbox: what the UI shows | import Flutter |
 | `fc_phone` | The tools of the phone, for its own agents and lent to other machines, and what each may do | import Flutter, touch a plugin |
 | `fc_design` | Tokens, components and native chrome (Liquid Glass) for both platforms | know about agents |
-| `fc_native` | Android service, wake-ups, notifications, Live Activity, voices, sandbox, screen control | contain product decisions |
+| `fc_native` | Android service, wake-ups, notifications, Live Activity, voices, the sound of live calls, sandbox, screen control | contain product decisions |
 
 The encoders in `fc_gateway` and the decoders in `fc_hermes` are written
 separately on purpose. If one side misreads the protocol, their tests against

@@ -7,6 +7,7 @@ import 'package:fc_native/fc_native.dart'
 import 'package:fc_phone/fc_phone.dart' show Phone;
 import 'package:flutter/widgets.dart';
 
+import '../../app/services/call_line.dart';
 import '../../app/services/outside.dart';
 import '../../app/services/recordings.dart';
 import '../../app/services/speech.dart';
@@ -18,6 +19,7 @@ import '../../device/outside/phone_outside.dart';
 import '../../device/outside/picture_note.dart';
 import '../../device/outside/share_sheet.dart';
 import '../../device/phone_on_device.dart';
+import '../../device/speech/phone_line.dart';
 import '../../device/speech/phone_recordings.dart';
 import '../../device/speech/phone_speech.dart';
 import '../../device/speech/recognizer.dart';
@@ -35,6 +37,7 @@ final class PhoneParts {
   const PhoneParts({
     required this.phone,
     required this.speech,
+    required this.line,
     required this.recordings,
     required this.outside,
     required this.files,
@@ -45,6 +48,7 @@ final class PhoneParts {
 
   final Phone phone;
   final Speech speech;
+  final CallLine line;
   final Recordings recordings;
   final Outside outside;
 
@@ -124,6 +128,13 @@ PhoneMaker realPhone({
     keepAwake: ({required isOn}) => native.system.setKeepAwake(isOn),
     clock: clock,
   );
+  final line = PhoneLine(
+    native: native.line,
+    sound: sound,
+    silence: speech.silence,
+    keepAwake: ({required isOn}) => native.system.setKeepAwake(isOn),
+    clock: clock,
+  );
   final files = TemporaryFiles(
     base: () async => Directory(paths.temporary),
     clock: clock,
@@ -165,16 +176,21 @@ PhoneMaker realPhone({
   return PhoneParts(
     phone: phone,
     speech: speech,
+    line: line,
     recordings: recordings,
     outside: PhoneOutside(
       files: files,
       sheet: sheet,
       openSettings: () => native.system.openSettings(NativeSettingsPage.app),
       limits: native.system.backgroundLimits,
+      askForBackground: native.system.askForBatteryExemption,
       lastExit: native.system.lastExit,
+      serviceRun: native.system.serviceRun,
       canPaste: native.system.hasClipboardFiles,
       pasted: native.system.clipboardFiles,
       copySecret: (text) => native.system.copyText(text, isSecret: true),
+      keepAwake: ({required isOn}) => native.system.setKeepAwake(isOn),
+      dim: ({required isOn}) => native.system.setScreenDimmed(isOn),
       browser: PluginBrowserSheet(),
       pickers: pickers,
       note: isAndroid ? PictureNote(setting.preferences) : null,
@@ -185,6 +201,7 @@ PhoneMaker realPhone({
     close: () async {
       await phone.close();
       await recordings.close();
+      await line.close();
       await speech.close();
       await sound.close();
     },
