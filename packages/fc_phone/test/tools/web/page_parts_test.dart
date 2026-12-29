@@ -20,6 +20,14 @@ void main() {
     expect(safari, '${iPhone}Version/26.1 Mobile/15E148 Safari/604.1');
     expect(normalAgent(safari, version: '26.1'), safari);
     expect(
+      normalAgent(
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) '
+        'AppleWebKit/605.1.15 (KHTML, like Gecko)',
+        version: '18.5',
+      ),
+      endsWith('(KHTML, like Gecko) Version/18.5 Safari/605.1.15'),
+    );
+    expect(
       agentOf(PageBrowser.safari, isDesktop: true, normal: safari),
       allOf(contains('Macintosh'), contains('Version/26.1 Safari')),
     );

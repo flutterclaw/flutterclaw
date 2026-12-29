@@ -27,8 +27,10 @@ extension PageControl on BrowserPage {
 
   PageDress get worn => _dress;
 
-  /// [site] is the host a user agent was made up for.
+  /// Goes on with an empty page that is like [dress]. [site] is the host a user
+  /// agent was made up for.
   Future<void> dress(PageDress dress, {String? site}) async {
+    _seen = null;
     await _view.dress(dress);
     _dress = dress;
     _dressedFor = site;
@@ -37,11 +39,6 @@ extension PageControl on BrowserPage {
   /// Takes over how [other] was set up, which was opened before in this task.
   Future<void> dressLike(BrowserPage other) =>
       dress(other._dress, site: other._dressedFor);
-
-  /// Loads the page again, so that what was set counts for it.
-  Future<void> reload(CancelToken cancel) async {
-    if (address case final address?) await go(address, cancel);
-  }
 
   /// Lets [script] run in every document of [site] from now on, or nothing any
   /// more. One [name] has one script.

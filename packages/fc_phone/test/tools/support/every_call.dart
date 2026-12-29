@@ -82,6 +82,8 @@ List<Sample> samples() {
     }),
     android('open', {'action': 'url', 'target': 'https://example.org'}),
     android('open', {'action': 'app', 'target': 'maps'}),
+    android('open', {'action': 'intent', 'target': 'geo:0,0?q=cafe'}),
+    android('open', {'action': 'pages', 'target': 'maps'}),
     android('open', {'action': 'settings', 'target': 'wifi'}),
     android('open', {'action': 'map', 'target': 'Alexanderplatz 1'}),
     android('compose', {

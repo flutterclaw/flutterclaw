@@ -3,6 +3,7 @@ import 'package:meta/meta.dart';
 import 'native_device.dart';
 import 'native_exception.dart';
 import 'native_hearing.dart';
+import 'native_intents.dart';
 import 'native_line.dart';
 import 'native_lock.dart';
 import 'native_notices.dart';
@@ -37,6 +38,7 @@ final class Native {
     required this.speechFile,
     required this.sandbox,
     required this.screen,
+    required this.intents,
   });
 
   factory Native.platform() => Native(
@@ -53,6 +55,7 @@ final class Native {
     speechFile: PlatformSpeechFile(),
     sandbox: PlatformSandbox(),
     screen: PlatformScreen(),
+    intents: PlatformIntents(),
   );
 
   final NativeSystem system;
@@ -68,4 +71,5 @@ final class Native {
   final NativeSpeechFile speechFile;
   final NativeSandbox sandbox;
   final NativeScreen screen;
+  final NativeIntents intents;
 }

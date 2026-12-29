@@ -238,6 +238,7 @@ final class ChromiumPage implements WebView {
   @override
   Future<void> dress(PageDress dress) async {
     _worn = dress;
+    _address = null;
     await _send('dress', {
       'agent': userAgent,
       'width': dress.width,

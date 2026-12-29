@@ -66,7 +66,8 @@ abstract interface class WebView {
   /// What the page says to sites that it is.
   String get userAgent;
 
-  /// Counts for what is loaded from now on.
+  /// Goes on with an empty page that is like [dress], because what a page is can
+  /// only be said when it is made. The old one is gone, with what lay before it.
   Future<void> dress(PageDress dress);
 
   /// Runs the body of an async function with [arguments] as its parameters, out
@@ -166,8 +167,8 @@ final class PageDress {
   /// Null for that of the normal browser of the phone.
   final String? userAgent;
 
-  /// In CSS pixels. Without effect after the user has seen the page: then it is
-  /// as large as it was for them.
+  /// In CSS pixels. Once the user has seen the page it is as large as it was for
+  /// them.
   final int width;
   final int height;
 

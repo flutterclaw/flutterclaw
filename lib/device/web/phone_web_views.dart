@@ -71,11 +71,13 @@ final class PhoneWebViews implements WebViews {
       files: _files,
       isOnScreen: _isOnScreen,
       onClosed: _forgetView,
+      begin: (listener, dress) =>
+          _translated(() => _openPage(listener, homeHosts, dress)),
       clock: _clock,
     );
     _open[view] = profile;
     try {
-      view.attach(await _translated(() => _openPage(view, homeHosts)));
+      await view.start();
     } on Object {
       await view.close();
       rethrow;
@@ -83,8 +85,12 @@ final class PhoneWebViews implements WebViews {
     return view;
   });
 
-  Future<EnginePage> _openPage(PhoneWebView view, Set<String> homeHosts) {
-    final opening = _engine.open(view, homeHosts);
+  Future<EnginePage> _openPage(
+    PageListener listener,
+    Set<String> homeHosts,
+    PageDress dress,
+  ) {
+    final opening = _engine.open(listener, homeHosts, dress);
     return opening.timeout(
       _patience,
       onTimeout: () {

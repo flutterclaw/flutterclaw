@@ -153,11 +153,9 @@ one from Google Play and on iOS, the app says there itself.
 - The command `/unsafe`. `/sh`, `/doctor`, `/export` and `/agent` are for the owner now, and `/btw`
   and `/rewind` work as before.
 - Small things agents could do: react to messages in a messenger as they like (version 2 only
-  marks the ones it takes on) or change sent ones, start other
-  apps of Android with any action and extras, open several tabs in the browser, and pretend
-  to be another browser. In a page they could also run scripts, read cookies, hover, go forward, ask for
-  the desktop version and wait for a text.
+  marks the ones it takes on) or change sent ones.
 - The sign-in for ClawHub. Version 2 only uses what is public there.
-- Provider cookies and browser profiles.
+- Provider cookies, and the browser profiles of version 1: every agent has one of its own now, and the user signs in
+  there once more.
 - Everything the iOS virtual machine contained. It was removed with version 2; see the
   changelog. There is no Linux on iOS.

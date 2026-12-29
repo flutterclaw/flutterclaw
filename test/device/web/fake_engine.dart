@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:fc_phone/fc_phone.dart' show PageDress, WebCookie;
 import 'package:flutter/widgets.dart';
 import 'package:flutterclaw/device/web/web_engine.dart';
 
@@ -28,10 +29,14 @@ final class FakeEngine implements WebEngine {
   Future<void> route(Uri? proxy) async => _call('route $proxy');
 
   @override
-  Future<EnginePage> open(PageListener listener, Set<String> homeHosts) async {
+  Future<EnginePage> open(
+    PageListener listener,
+    Set<String> homeHosts,
+    PageDress dress,
+  ) async {
     _call(['open', ...homeHosts].join(' '));
     await opening?.future;
-    final page = FakePage(listener);
+    final page = FakePage(listener, dress);
     pages.add(page);
     return page;
   }
@@ -41,9 +46,16 @@ final class FakeEngine implements WebEngine {
 }
 
 final class FakePage implements EnginePage {
-  FakePage(this.listener);
+  FakePage(this.listener, this.dress);
 
   final PageListener listener;
+  final PageDress dress;
+  List<String> starts = const [];
+  @override
+  final FakeCookies cookies = FakeCookies();
+
+  @override
+  String get userAgent => dress.userAgent ?? 'Normal/1';
   final List<String> calls = [];
 
   /// What happens when an address is loaded. The usual page comes at once.
@@ -82,8 +94,31 @@ final class FakePage implements EnginePage {
   }
 
   @override
-  Future<Object?> run(String body, Map<String, Object?> arguments) async =>
-      await onRun?.call(body, arguments);
+  Future<bool> forward() async {
+    calls.add('forward');
+    if (hasHistory) arrive(Uri.parse('https://after.example/'));
+    return hasHistory;
+  }
+
+  @override
+  Future<Object?> run(
+    String body,
+    Map<String, Object?> arguments, {
+    bool isOfPage = false,
+    bool Function()? isWanted,
+  }) async {
+    if (isOfPage) {
+      calls.add('in page');
+      this.isWanted = isWanted;
+    }
+    return await onRun?.call(body, arguments);
+  }
+
+  /// Whether somebody still waits for the last script of the page.
+  bool Function()? isWanted;
+
+  @override
+  Future<void> startWith(List<String> scripts) async => starts = scripts;
 
   @override
   Future<Uint8List?> picture(int width) async {
@@ -110,4 +145,21 @@ final class FakePage implements EnginePage {
     isClosed = true;
     calls.add('close');
   }
+}
+
+final class FakeCookies implements EngineCookies {
+  final Map<Uri, List<WebCookie>> jar = {};
+
+  @override
+  Future<List<WebCookie>> of(Uri page) async => jar[page] ?? const [];
+
+  @override
+  Future<bool> set(Uri page, WebCookie cookie) async {
+    (jar[page] ??= []).add(cookie);
+    return true;
+  }
+
+  @override
+  Future<void> delete(Uri page, WebCookie cookie) async =>
+      jar[page]?.remove(cookie);
 }

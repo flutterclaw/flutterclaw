@@ -23,7 +23,7 @@ you choose. There is no server of ours in between, no account with us and no tel
 ## What it does
 
 **Your agents, on the phone.** Several agents with their own character, memory, skills and files. They use the calendar,
-contacts, reminders, location, health data, camera, notifications and a browser. On Android the edition from GitHub also gives them a
+contacts, reminders, location, health data, camera, notifications and a browser with tabs, scripts and sign-ins. On Android the edition from GitHub also gives them a
 Linux of their own and, if you allow it, the other apps on your phone: they open, read, tap and type, while you watch and can stop
 them. Whatever cannot be undone, costs money or is private is asked first, on a card that says exactly
 what is going to happen.

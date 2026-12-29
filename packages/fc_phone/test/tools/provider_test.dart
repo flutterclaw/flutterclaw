@@ -47,7 +47,10 @@ void main() {
     );
     expect(_actions(android, 'alarm'), ['set', 'timer']);
     expect(_actions(iphone, 'alarm'), ['set', 'timer', 'list', 'cancel']);
-    expect(_actions(iphone, 'open'), isNot(contains('app')));
+    expect(_actions(android, 'open'), [
+      ...['url', 'app', 'intent', 'pages', 'settings', 'map'],
+    ]);
+    expect(_actions(iphone, 'open'), ['url', 'settings', 'map']);
   });
 
   test('without reminders, descriptions say that routines remind', () {
@@ -111,6 +114,8 @@ void main() {
     expect(risk('location'), ToolRisk.readPrivate);
     expect(risk('compose'), ToolRisk.write);
     expect(risk('open', 'url'), ToolRisk.outbound);
+    expect(risk('open', 'intent'), ToolRisk.outbound);
+    expect(risk('open', 'pages'), ToolRisk.read);
     expect(risk('run_shortcut'), ToolRisk.outbound);
     expect(risk('alarm', 'cancel'), ToolRisk.control);
     expect(

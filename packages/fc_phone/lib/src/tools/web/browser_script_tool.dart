@@ -144,7 +144,7 @@ final class BrowserScriptTool extends BrowserTool {
       if (args.text('domain', max: 300) case final domain?)
         say('For all pages below {site}', {'site': quoted(domain)}),
       if (args.integer('days', min: 1, max: 400) case final days?)
-        say('For {count} days', {'count': days}),
+        say('Days until it ends: {count}', {'count': days}),
     ],
   ];
 

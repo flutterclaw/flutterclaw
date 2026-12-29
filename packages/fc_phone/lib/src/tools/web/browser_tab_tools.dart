@@ -197,8 +197,9 @@ final class BrowserTabsTool extends BrowserTool {
         final page = _page(request);
         return _on(request, page, () async {
           final (:dress, :site) = _dressIn(args, page);
+          final address = page.address;
           await page.dress(dress, site: site);
-          await page.reload(request.cancel);
+          if (address != null) await page.go(address, request.cancel);
           return page.outline();
         });
       default:

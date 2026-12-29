@@ -18,6 +18,7 @@ export 'src/consent/lending_store.dart';
 export 'src/lending/phone_loans.dart';
 export 'src/lending/shell/lendable_shell.dart';
 export 'src/phone/ability.dart';
+export 'src/phone/app_pages.dart';
 export 'src/phone/body.dart';
 export 'src/phone/clock_app.dart';
 export 'src/phone/everyday.dart';

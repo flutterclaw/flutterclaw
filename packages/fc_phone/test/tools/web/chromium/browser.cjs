@@ -129,6 +129,7 @@ const operations = {
   },
   async dress({ page: id, agent, width, height, blocked }) {
     const { page, cdp } = pages.get(id);
+    await page.goto('about:blank');
     await cdp.send('Emulation.setUserAgentOverride', { userAgent: agent });
     await page.setViewportSize({ width, height });
     const types = { images: 'image', fonts: 'font', styles: 'stylesheet', media: 'media', scripts: 'script' };

@@ -12,6 +12,10 @@ String normalAgent(String webView, {String? version}) {
     return agentOf(PageBrowser.chrome, isDesktop: false, normal: webView);
   }
   if (webView.contains('Safari/')) return webView;
+  // An iPad can take itself for a Mac.
+  if (!webView.contains('Mobile/')) {
+    return '$webView Version/$version Safari/605.1.15';
+  }
   return webView.replaceFirst(
     RegExp(r'Mobile/\w+$'),
     'Version/$version Mobile/15E148 Safari/604.1',

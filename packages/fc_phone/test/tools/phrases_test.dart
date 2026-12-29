@@ -187,6 +187,27 @@ void main() {
       ('notifications', {'action': 'list', 'app': 'Ωμέγα'}),
       ('open', {'action': 'url', 'target': 'spotify:track:1'}),
       ('open', {'action': 'app', 'target': 'Ωμέγα'}),
+      ('open', {'action': 'pages', 'target': 'Maps'}),
+      for (final intent in [
+        null,
+        for (final name in [
+          'VIEW', 'MAIN', 'DIAL', 'CALL', 'SEND', 'SENDTO', 'INSERT', //
+          'EDIT', 'DELETE', 'SEARCH',
+        ])
+          'android.intent.action.$name',
+      ])
+        (
+          'open',
+          {
+            'action': 'intent',
+            'target': 'geo:0,0?q=1',
+            'intent': ?intent,
+            'type': 'text/plain',
+            'app': 'Maps',
+            'page': 'com.example.maps.Search',
+            'extras': {'subject': 'Ωμέγα'},
+          },
+        ),
       (
         'compose',
         {

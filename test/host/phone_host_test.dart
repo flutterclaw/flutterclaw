@@ -43,6 +43,7 @@ void main() {
                 speechFile: phone.speechFile,
                 sandbox: phone.sandbox,
                 screen: phone.screen,
+                intents: phone.intents,
               ),
         tools: tools,
         closeTools: () async => areToolsClosed = true,

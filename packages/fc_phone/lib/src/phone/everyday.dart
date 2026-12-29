@@ -1,6 +1,8 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:meta/meta.dart';
 
+import 'app_pages.dart';
+
 import 'pictures.dart';
 
 /// Notifications of other apps.
@@ -146,6 +148,9 @@ abstract interface class Apps {
 
   /// [id] is the one of [PhoneApp].
   Future<void> open(String id);
+
+  /// Null where apps cannot be started in any other way.
+  AppPages? get pages;
 }
 
 @immutable

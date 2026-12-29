@@ -188,7 +188,7 @@ void main() {
       app('b', 'zoo', isProtected: true),
       app('a', 'Ant', isBrowser: true, isMessenger: true),
     ];
-    final apps = await PhoneApps(fake.screen).list();
+    final apps = await PhoneApps(fake.screen, fake.intents).list();
     expect([for (final app in apps) app.name], ['Ant', 'zoo']);
     expect([for (final app in apps) app.isProtected], [false, true]);
     expect([for (final app in apps) app.isBrowser], [true, false]);
@@ -203,14 +203,14 @@ void main() {
     );
     fake.screen.pause();
     await expectLater(
-      PhoneApps(fake.screen).open('com.example.mail'),
+      PhoneApps(fake.screen, fake.intents).open('com.example.mail'),
       throwsA(isA<ScreenPaused>()),
     );
     expect(fake.screen.actions, isEmpty);
   });
 
   test('an app opens without control of the screen', () async {
-    final apps = PhoneApps(fake.screen);
+    final apps = PhoneApps(fake.screen, fake.intents);
     expect(apps.opensAlone, isTrue);
     await apps.open('com.example.mail');
     expect(fake.screen.actions, ['openApp com.example.mail']);
@@ -219,6 +219,57 @@ void main() {
       apps.open('com.example.mail'),
       throwsObstacle(Obstacle.needsScreen),
     );
+  });
+
+  group('Pages of other apps', () {
+    const intent = AppIntent(
+      action: 'android.intent.action.SEND',
+      type: 'text/plain',
+      appId: 'com.example.maps',
+      extras: {'n': 1},
+    );
+
+    test('are started as they were asked for', () async {
+      final pages = PhoneApps(fake.screen, fake.intents).pages;
+      final target = await pages.targetOf(intent);
+      expect(
+        (target!.id, target.name, target.isChoice),
+        ('com.example.maps', 'Maps', false),
+      );
+      await pages.start(intent, target: target);
+      final started = fake.intents.started.single;
+      expect(started.action, intent.action);
+      expect(started.type, 'text/plain');
+      expect(started.packageName, 'com.example.maps');
+      expect(started.extras, {'n': 1});
+
+      fake.intents.isAppOnScreen = false;
+      await expectLater(
+        pages.start(intent, target: target),
+        throwsObstacle(Obstacle.needsScreen),
+      );
+      fake.intents.target = null;
+      expect(await pages.targetOf(intent), isNull);
+    });
+
+    test('are listed, or there is no such app', () async {
+      final pages = PhoneApps(fake.screen, fake.intents).pages;
+      fake.intents.declared['com.example.maps'] = [
+        IntentPage(
+          name: 'com.example.maps.Search',
+          label: 'Search',
+          actions: ['a.b.C'],
+          addresses: ['geo:'],
+          types: [],
+        ),
+      ];
+      final page = (await pages.of('com.example.maps'))!.single;
+      expect(
+        (page.name, page.addresses),
+        ('com.example.maps.Search', ['geo:']),
+      );
+      expect(await pages.of('com.gone'), isNull);
+    });
   });
 
   group('Doors', () {

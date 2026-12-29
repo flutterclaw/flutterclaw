@@ -174,6 +174,8 @@ final class FakeWebView implements WebView {
   Future<void> dress(PageDress dress) async {
     await _control.enter('webView.dress');
     _checkOpen();
+    history.clear();
+    _ahead.clear();
     worn = dress;
   }
 
