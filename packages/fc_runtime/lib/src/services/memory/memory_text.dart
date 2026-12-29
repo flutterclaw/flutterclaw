@@ -16,6 +16,17 @@ String joinEntries(List<String> entries) => entries.join(entryDelimiter);
 /// stands between two of them counts too.
 int memorySize(List<String> entries) => charCount(joinEntries(entries));
 
+/// How many of the first [entries] fit into [limit] characters.
+int fittingEntries(List<String> entries, int limit) {
+  final between = charCount(entryDelimiter);
+  var size = -between;
+  for (final (index, entry) in entries.indexed) {
+    size += between + charCount(entry);
+    if (size > limit) return index;
+  }
+  return entries.length;
+}
+
 String normalizeLines(String text) =>
     text.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
 

@@ -261,6 +261,9 @@ class WordsVi extends Words {
   String get accountsKeyRefused => 'Khóa không được chấp nhận';
 
   @override
+  String get accountsKeyRestricted => 'Khóa thiếu quyền';
+
+  @override
   String get accountsNoCredit => 'Hết số dư';
 
   @override
@@ -421,6 +424,15 @@ class WordsVi extends Words {
   @override
   String get accountsRefusedText =>
       'Có thể khóa đã bị xóa hoặc đã hết hạn. Khi chưa thay khóa, trợ lý dùng các mô hình này không trả lời được.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'Khóa này không được dùng các mô hình của $company';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'Hãy đổi quyền của khóa ở đó hoặc dùng khóa khác. Cho đến lúc đó, các trợ lý dùng những mô hình này không thể trả lời.';
 
   @override
   String accountsCreditTitle(String company) {
@@ -10162,7 +10174,7 @@ class WordsVi extends Words {
 
   @override
   String get routinesMaySends =>
-      'Sau khi đã đọc trang web hoặc tin nhắn của người khác, trợ lý không gửi gì trong lần chạy đó, kể cả khi việc gửi được bật ở đây.';
+      'Sau khi đã đọc trang web hoặc tin nhắn của người khác, trợ lý chỉ gửi cho bạn, cho những người bạn đã cho phép, và cho người và địa chỉ có trong nhiệm vụ.';
 
   @override
   String get routinesMayWasRefused => 'Bị từ chối trong lần chạy gần đây';
@@ -10300,6 +10312,20 @@ class WordsVi extends Words {
   @override
   String get routinesMayMedia =>
       'Phát nội dung từ internet trên điện thoại này.';
+
+  @override
+  String get routinesMayClipboard => 'Đọc nội dung bạn sao chép gần nhất.';
+
+  @override
+  String get routinesMayOpen =>
+      'Mở trang web, liên kết và ứng dụng trên màn hình của bạn.';
+
+  @override
+  String get routinesMayShortcut => 'Chạy các phím tắt bạn đã tạo.';
+
+  @override
+  String get routinesMayPages =>
+      'Thay bạn điền biểu mẫu và chạm vào nút trên những trang web có địa chỉ trong nhiệm vụ.';
 
   @override
   String get routinesMayRefused =>
@@ -14049,7 +14075,7 @@ class WordsVi extends Words {
       count,
       locale: localeName,
       other:
-          '$count ghi nhớ giờ nằm trong ghi chú của trợ lý, nơi trợ lý có thể tra lại.',
+          '$count ghi nhớ giờ nằm trong thư mục “memory” trong các tệp của trợ lý, nơi trợ lý có thể tra lại.',
     );
     return '$_temp0';
   }
@@ -14150,6 +14176,14 @@ class WordsVi extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'Phiên bản cũ chạy việc này hằng ngày. Hãy kiểm tra xem lịch chạy có đúng ý bạn không.';
+
+  @override
+  String get welcomeNoteGoOn =>
+      'Các việc tự động của bạn vẫn được làm những gì chúng từng làm';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'Phiên bản cũ không bao giờ hỏi. Bạn có thể thay đổi điều này trên trang của từng việc. Ở đó bạn cũng có thể chỉ định những ứng dụng mà việc đó được điều khiển.';
 
   @override
   String welcomeNoteAsks(String channel) {

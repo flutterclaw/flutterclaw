@@ -265,6 +265,9 @@ class WordsIt extends Words {
   String get accountsKeyRefused => 'Chiave non accettata';
 
   @override
+  String get accountsKeyRestricted => 'Alla chiave manca un permesso';
+
+  @override
   String get accountsNoCredit => 'Credito esaurito';
 
   @override
@@ -425,6 +428,15 @@ class WordsIt extends Words {
   @override
   String get accountsRefusedText =>
       'Forse è stata eliminata o è scaduta. Finché non la sostituisci, gli agenti che usano questi modelli non possono rispondere.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'Questa chiave non può usare i modelli di $company';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'Cambia lì i suoi permessi o usa un’altra chiave. Fino ad allora, gli agenti che usano questi modelli non possono rispondere.';
 
   @override
   String accountsCreditTitle(String company) {
@@ -10239,7 +10251,7 @@ class WordsIt extends Words {
 
   @override
   String get routinesMaySends =>
-      'Dopo aver letto pagine web o messaggi di altri, in quell’esecuzione non invia nulla, anche se qui è attivato.';
+      'Dopo aver letto pagine web o messaggi di altri, invia solo a te, alle persone che hai autorizzato e alle persone e agli indirizzi indicati nel suo compito.';
 
   @override
   String get routinesMayWasRefused => 'Negato in un’esecuzione recente';
@@ -10377,6 +10389,19 @@ class WordsIt extends Words {
   @override
   String get routinesMayMedia =>
       'Riproduce contenuti da internet su questo telefono.';
+
+  @override
+  String get routinesMayClipboard => 'Legge l’ultima cosa che hai copiato.';
+
+  @override
+  String get routinesMayOpen => 'Apre pagine web, link e app sul tuo schermo.';
+
+  @override
+  String get routinesMayShortcut => 'Esegue i comandi rapidi che hai creato.';
+
+  @override
+  String get routinesMayPages =>
+      'Compila moduli e tocca pulsanti a tuo nome, sui siti web i cui indirizzi sono nel suo compito.';
 
   @override
   String get routinesMayRefused =>
@@ -14193,8 +14218,10 @@ class WordsIt extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ricordi ora sono nelle sue note, dove può consultarli.',
-      one: '$count ricordo ora è nelle sue note, dove può consultarlo.',
+      other:
+          '$count ricordi ora sono nella cartella “memory” tra i suoi file, dove può consultarli.',
+      one:
+          '$count ricordo ora è nella cartella “memory” tra i suoi file, dove può consultarlo.',
     );
     return '$_temp0';
   }
@@ -14297,6 +14324,14 @@ class WordsIt extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'La vecchia versione la eseguiva ogni giorno. Controlla che la pianificazione sia quella che vuoi.';
+
+  @override
+  String get welcomeNoteGoOn =>
+      'Le tue routine possono continuare a fare quello che facevano';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'La vecchia versione non chiedeva mai. Puoi cambiarlo nella pagina di ogni routine. Lì puoi anche indicare le app che una routine può usare.';
 
   @override
   String welcomeNoteAsks(String channel) {

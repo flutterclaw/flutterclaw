@@ -112,7 +112,6 @@ final class AgentImport {
         '$workspace/memory',
         () => _memory.run(workspace, agentId: agent.id, agentHome: home),
       );
-      await _journal.guard('$workspace/memory', () => _daily(workspace, home));
       await _journal.guard(
         '$workspace/skills',
         () => _skills.run(workspace, agentId: agent.id, agentHome: home),
@@ -196,21 +195,6 @@ final class AgentImport {
     });
   }
 
-  static final RegExp _dayNotes = RegExp(r'^\d{4}-\d{2}-\d{2}\.md$');
-
-  Future<void> _daily(String workspace, String home) async {
-    for (final entry in _files.list('$workspace/memory')) {
-      final name = p.basename(entry.path);
-      if (name == 'MEMORY.md') continue;
-      final target = !entry.isDirectory && _dayNotes.hasMatch(name)
-          ? p.join(home, 'memories', 'daily', name)
-          : p.join(home, 'workspace', 'memory', name);
-      entry.isDirectory
-          ? await _copy.directory(entry.path, target)
-          : await _copy.file(entry.path, target);
-    }
-  }
-
   /// What has a new place, and the records version 1 kept in the workspace. The
   /// agent can have put files of its own next to those.
   static const Set<String> _elsewhere = {
@@ -222,7 +206,8 @@ final class AgentImport {
     'MEMORY.md',
     'HEARTBEAT.md',
     'BOOTSTRAP.md',
-    'memory',
+    // The notes of single days stay beside it, where the agent finds them.
+    'memory/MEMORY.md',
     'skills',
     // Those of other agents than the first are copies.
     'sessions',

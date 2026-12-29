@@ -87,8 +87,8 @@ void main() {
     final app = _app();
     await _openAdd(tester, app);
     expect(_canConnect(tester), isFalse);
-    await _type(tester, 'http://example.com/mcp', 0);
-    expect(find.text(words.servicesNotPrivate), findsOneWidget);
+    await _type(tester, 'https://ana:secret@example.com/mcp', 0);
+    expect(find.text(words.servicesPassword), findsOneWidget);
     expect(_canConnect(tester), isFalse);
     await _type(tester, 'https://mcp.linear.example/mcp', 0);
     await tester.tap(_connect);
@@ -103,6 +103,21 @@ void main() {
       const ServiceSpot('linear'),
     );
     expect(_server(app, 'linear').hasCredential, isFalse);
+  });
+
+  testWidgets('one without encryption works, and that is said', (tester) async {
+    final app = _app();
+    await _openAdd(tester, app);
+    await _type(tester, 'http://192.168.1.20:8000/mcp', 0);
+    expect(find.text(words.servicesPlain), findsOneWidget);
+    await _type(tester, 'http://mcp.linear.example/mcp', 0);
+    expect(find.text(words.servicesPlain), findsNothing);
+    expect(find.text(words.servicesNotPrivate), findsOneWidget);
+    final field = find.widgetWithText(FcFieldRow, words.servicesAddress);
+    expect(tester.widget<FcFieldRow>(field).error, isNull);
+    await tester.shoot('services/not encrypted');
+    await _tap(tester, _connect);
+    expect('${_server(app, 'linear').url}', 'http://mcp.linear.example/mcp');
   });
 
   testWidgets('a name that is taken is not sent', (tester) async {
@@ -159,9 +174,11 @@ void main() {
 {"mcpServers": {
   "one": {"url": "https://one.example/mcp", "headers": {"X-Team": "blue"}},
   "two": {"command": "docker", "args": ["run", "x"]},
-  "three": {"url": "https://three.example/mcp"}
+  "three": {"url": "http://three.example/mcp"}
 }}''', 0);
     expect(find.text(words.servicesContainer), findsOneWidget);
+    // Only below the one that it is about.
+    expect(find.text(words.servicesNotPrivate), findsOneWidget);
     await _tap(tester, button(words.servicesAllConnect(2)));
     expect(app.thisPhone.calls, ['save one', 'save three']);
     expect(_server(app, 'one').headers, {'x-team'});
@@ -247,9 +264,13 @@ void main() {
     await _tap(tester, find.text(words.servicesEdit));
     await _type(tester, 'https://mcp.notion.example/v2', 0);
     expect(find.text(words.servicesOther), findsNothing);
+    // Whoever listens there could be somebody else.
     await _type(tester, 'http://mcp.notion.example/v2', 0);
-    expect(find.text(words.servicesNotPrivate), findsOneWidget);
-    expect(tester.widget<FcButton>(button(words.appSave)).onPressed, isNull);
+    expect(
+      find.text('${words.servicesOther}\n${words.servicesNotPrivate}'),
+      findsOneWidget,
+    );
+    expect(tester.widget<FcButton>(button(words.appSave)).onPressed, isNotNull);
     await _type(tester, 'https://other.example/mcp', 0);
     expect(find.text(words.servicesOther), findsOneWidget);
     await _tap(tester, button(words.appSave));

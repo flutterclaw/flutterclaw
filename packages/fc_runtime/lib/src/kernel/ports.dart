@@ -4,6 +4,7 @@ import 'package:meta/meta.dart';
 
 import '../api/agent.dart';
 import '../api/channel.dart';
+import '../api/cron.dart';
 import '../api/interaction.dart';
 import '../api/principal.dart';
 import '../api/runtime.dart';
@@ -71,6 +72,11 @@ abstract interface class ToolBox {
     ToolContext context, {
     void Function()? onStart,
   });
+
+  /// Notes for the routine [job] which tools of servers its toolsets name, as
+  /// they are now. What a server makes of them later was not meant. [before] are
+  /// the toolsets it had.
+  void keepNamedTools(CronJob job, {List<String>? before});
 
   /// Forgets what the tools remember of a session, such as "allowed for this
   /// session" and files already read.
@@ -246,6 +252,14 @@ abstract interface class PromptSources {
   /// Rendered memory blocks. They are left out for strangers: a group
   /// conversation never sees what the agent knows about its owner.
   String memoryOf(AgentProfile agent, Principal by);
+
+  /// One line that says which older notes there are as files, and how they are
+  /// found with [toolNames]. Empty without any, and for whom [memoryOf] is.
+  String notesOf(
+    AgentProfile agent,
+    Principal by, {
+    required Set<String> toolNames,
+  });
 
   /// Rendered index of the skills this agent can use with [toolNames].
   String skillsOf(AgentProfile agent, {required Set<String> toolNames});

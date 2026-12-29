@@ -41,7 +41,6 @@ enum FieldProblem {
   slackBotToken,
   slackAppToken,
   address,
-  addressNotPrivate,
   phoneNumber,
 }
 
@@ -94,7 +93,6 @@ FieldProblem? fieldProblem(String channel, String key, String text) {
     ('slack', 'app_token') =>
       starts('xapp-') ? null : FieldProblem.slackAppToken,
     ('signal', 'url') => switch (readAddress(text)) {
-      AddressNotPrivate() => FieldProblem.addressNotPrivate,
       NoAddress() || AddressWithPassword() => FieldProblem.address,
       GoodAddress() => null,
     },
@@ -106,6 +104,15 @@ FieldProblem? fieldProblem(String channel, String key, String text) {
     _ => null,
   };
 }
+
+/// Whether what goes to the server at the address [text] leaves the network of
+/// the user without encryption.
+bool isExposed(String channel, String key, String text) =>
+    (channel, key) == ('signal', 'url') &&
+    switch (readAddress(text)) {
+      GoodAddress(:final isExposed) => isExposed,
+      _ => false,
+    };
 
 /// Whether [text] is worth sending for the field.
 bool isFilled(String channel, ChannelField field, String text) {

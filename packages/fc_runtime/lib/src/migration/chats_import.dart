@@ -23,8 +23,13 @@ final class ChatsImport {
   int get chats => _done.length;
   int get messages => _messages;
 
-  /// Session of a routine by its old id, to link the routine to it.
-  final Map<String, String> sessionOfJob = {};
+  /// The conversations of routines by their old keys, such as `cron:<id>`, to
+  /// link the routines to them.
+  final Map<String, String> sessionOfRoutine = {};
+
+  /// Whether [key] is that of a scheduled task, a rule or the heartbeat.
+  static bool isOfRoutine(String key) =>
+      const {'cron', 'automation', 'heartbeat'}.contains(key.split(':').first);
 
   /// Those on messengers.
   final MessengerChats messengers = MessengerChats();
@@ -107,9 +112,7 @@ final class ChatsImport {
       await _pace.breathe();
     }
     for (final MapEntry(:key, value: chat) in byLegacyKey.entries) {
-      if (key.startsWith('cron:')) {
-        sessionOfJob[key.substring('cron:'.length)] = chat.sessionId;
-      }
+      if (isOfRoutine(key)) sessionOfRoutine[key] = chat.sessionId;
       // Who starts a task over the web goes on under the name it used.
       if (chat.address.source == SessionSource.api) {
         _home.meta.write(

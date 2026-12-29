@@ -168,6 +168,7 @@ String _context(
       'The user preloaded the skill "$name". Follow it.\n\n${text.trim()}',
   kernel.promptSources.skillsOf(agent, toolNames: toolNames).trim(),
   memory.trim(),
+  kernel.promptSources.notesOf(agent, audience, toolNames: toolNames),
   [
     'Active agent: ${agent.name} (${agent.id})',
     'Conversation started: ${dayLine(kernel)}',

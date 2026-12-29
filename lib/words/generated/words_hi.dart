@@ -260,6 +260,9 @@ class WordsHi extends Words {
   String get accountsKeyRefused => 'कुंजी स्वीकार नहीं हुई';
 
   @override
+  String get accountsKeyRestricted => 'कुंजी के पास अनुमति नहीं';
+
+  @override
   String get accountsNoCredit => 'क्रेडिट नहीं बचा';
 
   @override
@@ -421,6 +424,15 @@ class WordsHi extends Words {
   @override
   String get accountsRefusedText =>
       'शायद इसे मिटा दिया गया है या इसकी अवधि खत्म हो गई है। जब तक आप इसे नहीं बदलते, ये मॉडल इस्तेमाल करने वाले एजेंट जवाब नहीं दे सकते।';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'यह कुंजी $company के मॉडल इस्तेमाल नहीं कर सकती';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'वहाँ इसकी अनुमतियाँ बदलें या कोई दूसरी कुंजी इस्तेमाल करें। तब तक इन मॉडल वाले एजेंट जवाब नहीं दे सकते।';
 
   @override
   String accountsCreditTitle(String company) {
@@ -10206,7 +10218,7 @@ class WordsHi extends Words {
 
   @override
   String get routinesMaySends =>
-      'वेब पेज या दूसरों के मैसेज पढ़ने के बाद यह उस बार कुछ नहीं भेजता, भले ही यह यहाँ चालू हो।';
+      'वेब पेज या दूसरों के मैसेज पढ़ने के बाद यह सिर्फ़ आपको, उन लोगों को जिन्हें आपने अनुमति दी है, और अपने काम में लिखे लोगों और पतों को भेजता है।';
 
   @override
   String get routinesMayWasRefused => 'हाल ही में एक बार मना हुआ';
@@ -10344,6 +10356,21 @@ class WordsHi extends Words {
 
   @override
   String get routinesMayMedia => 'यह इस फ़ोन पर इंटरनेट से चीज़ें चलाता है।';
+
+  @override
+  String get routinesMayClipboard =>
+      'यह वह पढ़ता है जो आपने आख़िर में कॉपी किया।';
+
+  @override
+  String get routinesMayOpen =>
+      'यह आपकी स्क्रीन पर वेब पेज, लिंक और ऐप खोलता है।';
+
+  @override
+  String get routinesMayShortcut => 'यह आपके बनाए शॉर्टकट चलाता है।';
+
+  @override
+  String get routinesMayPages =>
+      'यह आपकी ओर से उन वेबसाइटों पर फ़ॉर्म भरता और बटन टैप करता है जिनके पते इसके काम में लिखे हैं।';
 
   @override
   String get routinesMayRefused =>
@@ -14129,8 +14156,9 @@ class WordsHi extends Words {
       count,
       locale: localeName,
       other:
-          'याद रखी $count बातें अब उसके नोट में हैं, जहाँ उन्हें देखा जा सकता है।',
-      one: 'याद रखी $count बात अब उसके नोट में है, जहाँ उसे देखा जा सकता है।',
+          'याद रखी $count बातें अब उसकी फ़ाइलों के “memory” फ़ोल्डर में हैं, जहाँ उन्हें देखा जा सकता है।',
+      one:
+          'याद रखी $count बात अब उसकी फ़ाइलों के “memory” फ़ोल्डर में है, जहाँ उसे देखा जा सकता है।',
     );
     return '$_temp0';
   }
@@ -14230,6 +14258,14 @@ class WordsHi extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'पुराना वर्शन इसे हर दिन चलाता था। देख लें कि शेड्यूल वैसा ही है जैसा आप चाहते हैं।';
+
+  @override
+  String get welcomeNoteGoOn =>
+      'आपके रूटीन वह सब करते रह सकते हैं जो वे करते थे';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'पुराना वर्शन कभी नहीं पूछता था। आप इसे हर रूटीन के पेज पर बदल सकते हैं। वहाँ आप यह भी बता सकते हैं कि रूटीन कौन से ऐप चला सकता है।';
 
   @override
   String welcomeNoteAsks(String channel) {

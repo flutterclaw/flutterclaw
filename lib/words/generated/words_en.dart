@@ -259,6 +259,9 @@ class WordsEn extends Words {
   String get accountsKeyRefused => 'Key not accepted';
 
   @override
+  String get accountsKeyRestricted => 'Key lacks a permission';
+
+  @override
   String get accountsNoCredit => 'No credit left';
 
   @override
@@ -417,6 +420,15 @@ class WordsEn extends Words {
   @override
   String get accountsRefusedText =>
       'It may have been deleted or have expired. Until you replace it, agents that use these models can’t answer.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'This key may not use the models of $company';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'Change its permissions there, or use another key. Until then, agents that use these models can’t answer.';
 
   @override
   String accountsCreditTitle(String company) {
@@ -10193,7 +10205,7 @@ class WordsEn extends Words {
 
   @override
   String get routinesMaySends =>
-      'After it has read web pages or messages from others, it sends nothing in that run, even if that is turned on here.';
+      'After it has read web pages or messages from others, it sends only to you, to people you have let in, and to people and addresses in its task.';
 
   @override
   String get routinesMayWasRefused => 'Refused in a recent run';
@@ -10334,6 +10346,20 @@ class WordsEn extends Words {
   @override
   String get routinesMayMedia =>
       'It plays things from the internet on this phone.';
+
+  @override
+  String get routinesMayClipboard => 'It reads what you have copied last.';
+
+  @override
+  String get routinesMayOpen =>
+      'It opens web pages, links and apps on your screen.';
+
+  @override
+  String get routinesMayShortcut => 'It runs the shortcuts you have made.';
+
+  @override
+  String get routinesMayPages =>
+      'It fills in forms and taps buttons, as you, on the websites whose addresses are in its task.';
 
   @override
   String get routinesMayRefused =>
@@ -14115,8 +14141,9 @@ class WordsEn extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count memories are now in its notes, where it can look them up.',
-      one: '1 memory is now in its notes, where it can look it up.',
+      other:
+          '$count memories are now in the folder “memory” among its files, where it can look them up.',
+      one: '1 memory is now in the folder “memory” among its files, where it can look it up.',
     );
     return '$_temp0';
   }
@@ -14216,6 +14243,13 @@ class WordsEn extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'The old version ran it every day. Check whether the schedule is what you want.';
+
+  @override
+  String get welcomeNoteGoOn => 'Your routines may do what they did before';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'The old version never asked. You can change it on the page of each routine. There you can also name the apps a routine may operate.';
 
   @override
   String welcomeNoteAsks(String channel) {

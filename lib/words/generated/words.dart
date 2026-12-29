@@ -568,6 +568,12 @@ abstract class Words {
   /// **'Key not accepted'**
   String get accountsKeyRefused;
 
+  /// State of an account, very short. The key is right, but whoever made it did not allow it to use the models
+  ///
+  /// In en, this message translates to:
+  /// **'Key lacks a permission'**
+  String get accountsKeyRestricted;
+
   /// No description provided for @accountsNoCredit.
   ///
   /// In en, this message translates to:
@@ -831,6 +837,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'It may have been deleted or have expired. Until you replace it, agents that use these models can’t answer.'**
   String get accountsRefusedText;
+
+  /// The key is right, but whoever made it did not give it this permission. company is an AI provider, such as “OpenAI”, or a server the user named
+  ///
+  /// In en, this message translates to:
+  /// **'This key may not use the models of {company}'**
+  String accountsRestrictedTitle(String company);
+
+  /// Below “This key may not use the models of OpenAI”. “There” is at that company
+  ///
+  /// In en, this message translates to:
+  /// **'Change its permissions there, or use another key. Until then, agents that use these models can’t answer.'**
+  String get accountsRestrictedText;
 
   /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
@@ -16285,7 +16303,7 @@ abstract class Words {
   /// No description provided for @routinesMaySends.
   ///
   /// In en, this message translates to:
-  /// **'After it has read web pages or messages from others, it sends nothing in that run, even if that is turned on here.'**
+  /// **'After it has read web pages or messages from others, it sends only to you, to people you have let in, and to people and addresses in its task.'**
   String get routinesMaySends;
 
   /// Below something that a routine may not do: it tried, and was not allowed
@@ -16503,6 +16521,30 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'It plays things from the internet on this phone.'**
   String get routinesMayMedia;
+
+  /// No description provided for @routinesMayClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'It reads what you have copied last.'**
+  String get routinesMayClipboard;
+
+  /// No description provided for @routinesMayOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'It opens web pages, links and apps on your screen.'**
+  String get routinesMayOpen;
+
+  /// No description provided for @routinesMayShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'It runs the shortcuts you have made.'**
+  String get routinesMayShortcut;
+
+  /// No description provided for @routinesMayPages.
+  ///
+  /// In en, this message translates to:
+  /// **'It fills in forms and taps buttons, as you, on the websites whose addresses are in its task.'**
+  String get routinesMayPages;
 
   /// Below something a routine may do, for which the user has refused the permission of the system
   ///
@@ -22534,10 +22576,10 @@ abstract class Words {
   /// **'{agent} knew more than fits into its memory'**
   String welcomeNoteMemory(String agent);
 
-  /// No description provided for @welcomeNoteMemoryAbout.
+  /// Below “{agent} knew more than fits into its memory”. The folder is really called “memory”: leave its name as it is.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{1 memory is now in its notes, where it can look it up.} other{{count} memories are now in its notes, where it can look them up.}}'**
+  /// **'{count, plural, one{1 memory is now in the folder “memory” among its files, where it can look it up.} other{{count} memories are now in the folder “memory” among its files, where it can look them up.}}'**
   String welcomeNoteMemoryAbout(int count);
 
   /// No description provided for @welcomeNoteCut.
@@ -22647,6 +22689,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'The old version ran it every day. Check whether the schedule is what you want.'**
   String get welcomeNoteDaysAbout;
+
+  /// Title of a note after the update from the old version, which let routines use everything
+  ///
+  /// In en, this message translates to:
+  /// **'Your routines may do what they did before'**
+  String get welcomeNoteGoOn;
+
+  /// No description provided for @welcomeNoteGoOnAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'The old version never asked. You can change it on the page of each routine. There you can also name the apps a routine may operate.'**
+  String get welcomeNoteGoOnAbout;
 
   /// {channel} is a messenger, such as Telegram
   ///

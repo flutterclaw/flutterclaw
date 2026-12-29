@@ -13,17 +13,21 @@ String plainHost(String host) {
   return name.startsWith('www.') ? name.substring(4) : name;
 }
 
-/// The web pages of the messengers through which the owner talks to agents.
-/// An agent that may use them without being asked could send itself orders in
-/// the name of the owner, and press "Allow" below its own questions.
-bool isMessenger(String site) => const {
+/// See [isMessenger].
+const Set<String> messengerSites = {
   'whatsapp.com',
   'wa.me',
   'telegram.org',
   'discord.com',
   'slack.com',
   'signal.org',
-}.any((name) => site == name || site.endsWith('.$name'));
+};
+
+/// The web pages of the messengers through which the owner talks to agents.
+/// An agent that may use them without being asked could send itself orders in
+/// the name of the owner, and press "Allow" below its own questions.
+bool isMessenger(String site) =>
+    messengerSites.any((name) => site == name || site.endsWith('.$name'));
 
 /// [address] for a model, without the tokens that a login leaves in it.
 String shownAddress(Uri address) => oneLineOf(redactSecrets('$address'), 300);

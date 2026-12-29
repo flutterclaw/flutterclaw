@@ -265,6 +265,9 @@ class WordsFr extends Words {
   String get accountsKeyRefused => 'Clé refusée';
 
   @override
+  String get accountsKeyRestricted => 'Autorisation manquante';
+
+  @override
   String get accountsNoCredit => 'Plus de crédit';
 
   @override
@@ -429,6 +432,15 @@ class WordsFr extends Words {
   @override
   String get accountsRefusedText =>
       'Elle a peut-être été supprimée ou a expiré. Tant que vous ne la remplacez pas, les agents qui utilisent ces modèles ne peuvent pas répondre.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'Cette clé ne peut pas utiliser les modèles de $company';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'Modifiez ses autorisations sur place ou utilisez une autre clé. D’ici là, les agents qui utilisent ces modèles ne peuvent pas répondre.';
 
   @override
   String accountsCreditTitle(String company) {
@@ -10273,7 +10285,7 @@ class WordsFr extends Words {
 
   @override
   String get routinesMaySends =>
-      'Après avoir lu des pages web ou des messages d’autres personnes, elle n’envoie rien pendant cette exécution, même si c’est activé ici.';
+      'Après avoir lu des pages web ou des messages d’autres personnes, elle n’envoie plus rien qu’à vous, aux personnes que vous avez autorisées, et aux personnes et adresses indiquées dans sa tâche.';
 
   @override
   String get routinesMayWasRefused => 'Refusé lors d’une exécution récente';
@@ -10414,6 +10426,22 @@ class WordsFr extends Words {
   @override
   String get routinesMayMedia =>
       'Elle lit sur ce téléphone des contenus venus d’internet.';
+
+  @override
+  String get routinesMayClipboard =>
+      'Elle lit ce que vous avez copié en dernier.';
+
+  @override
+  String get routinesMayOpen =>
+      'Elle ouvre des pages web, des liens et des applications sur votre écran.';
+
+  @override
+  String get routinesMayShortcut =>
+      'Elle exécute les raccourcis que vous avez créés.';
+
+  @override
+  String get routinesMayPages =>
+      'Elle remplit des formulaires et touche des boutons en votre nom, sur les sites dont l’adresse est dans sa tâche.';
 
   @override
   String get routinesMayRefused =>
@@ -14241,9 +14269,9 @@ class WordsFr extends Words {
       count,
       locale: localeName,
       other:
-          '$count souvenirs sont maintenant dans ses notes, où l’agent peut les retrouver.',
+          '$count souvenirs sont maintenant dans le dossier « memory » de ses fichiers, où l’agent peut les retrouver.',
       one:
-          '$count souvenir est maintenant dans ses notes, où l’agent peut le retrouver.',
+          '$count souvenir est maintenant dans le dossier « memory » de ses fichiers, où l’agent peut le retrouver.',
     );
     return '$_temp0';
   }
@@ -14346,6 +14374,14 @@ class WordsFr extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'L’ancienne version l’exécutait tous les jours. Vérifiez que l’horaire vous convient.';
+
+  @override
+  String get welcomeNoteGoOn =>
+      'Vos routines peuvent continuer à faire ce qu’elles faisaient';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'L’ancienne version ne demandait jamais rien. Vous pouvez changer cela sur la page de chaque routine. Vous pouvez aussi y indiquer les applis qu’une routine peut utiliser.';
 
   @override
   String welcomeNoteAsks(String channel) {

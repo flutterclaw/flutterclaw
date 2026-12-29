@@ -7,7 +7,6 @@ import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/src/kernel/kernel.dart';
 import 'package:fc_runtime/src/services/models/credential_vault.dart';
 import 'package:fc_runtime/src/services/models/local_models.dart';
-import 'package:fc_runtime/src/services/models/provider_settings.dart';
 import 'package:logging/logging.dart';
 import 'package:test/test.dart';
 
@@ -286,18 +285,6 @@ void main() {
     expect(await secrets('fake'), [_key]);
   });
 
-  test('only addresses at home may do without encryption', () {
-    bool isHome(String host) =>
-        ProviderSettings.isHomeAddress(Uri.parse('http://$host/'));
-    for (final host in ['localhost', '192.168.1.4', 'nas', 'pc.local']) {
-      expect(isHome(host), isTrue, reason: host);
-    }
-    // A number without dots is the address 8.8.8.8.
-    for (final host in ['134744072', '0x08080808', 'example.com', '8.8.8.8']) {
-      expect(isHome(host), isFalse, reason: host);
-    }
-  });
-
   test('a provider that was turned off can still be removed', () async {
     await f.models.connect('fake', apiKey: _key);
     await f.config.patch({
@@ -523,29 +510,45 @@ void main() {
     });
   });
 
-  test(
-    'a server at home needs no key; one on the internet needs TLS',
-    () async {
-      final view = await f.models.connect(
-        'ollama-home',
-        baseUrl: Uri.parse('http://192.168.1.5:11434/v1'),
-      );
-      expect(view.isConfigured, isTrue);
-      expect(view.isCustom, isTrue);
-      expect(view.isLocal, isTrue);
-      expect(view.isOnThisPhone, isFalse);
-      expect(view.isFreeToTry, isFalse);
-      expect(view.summary, isNull);
-      expect(
-        () => f.models.connect(
-          'remote',
-          apiKey: 'x',
-          baseUrl: Uri.parse('http://llm.example.com/v1'),
-        ),
-        refusedWith(RefusalReason.invalidParams),
-      );
-    },
-  );
+  test('a server at home needs no key', () async {
+    final view = await f.models.connect(
+      'ollama-home',
+      baseUrl: Uri.parse('http://192.168.1.5:11434/v1'),
+    );
+    expect(view.isConfigured, isTrue);
+    expect(view.isCustom, isTrue);
+    expect(view.isLocal, isTrue);
+    expect(view.isOnThisPhone, isFalse);
+    expect(view.isFreeToTry, isFalse);
+    expect(view.summary, isNull);
+  });
+
+  test('a rented server may do without a key and without encryption', () async {
+    final address = Uri.parse('http://llm.example.com:8000/v1');
+    final open = await f.models.connect('rented', baseUrl: address);
+    expect(open.isConfigured, isTrue);
+    expect(open.isLocal, isFalse);
+
+    await f.models.connect('rented', baseUrl: address, apiKey: _key);
+    expect(await secrets('rented'), [_key]);
+    final config = f.models.provider('rented')!;
+    expect(config.baseUrl, address);
+    expect(await f.models.credentialsFor(config), hasLength(1));
+  });
+
+  test('a company answers only with encryption', () async {
+    await f.models.connect('fake', apiKey: _key);
+    final host = f.models.provider('fake')!.baseUrl.host;
+    await expectLater(
+      f.models.connect(
+        'fake',
+        apiKey: 'other',
+        baseUrl: Uri.parse('http://$host/v1'),
+      ),
+      refusedWith(RefusalReason.invalidParams),
+    );
+    expect(await secrets('fake'), [_key]);
+  });
 
   group('without a key', () {
     final den = Uri.parse('http://192.168.1.5:1234/v1');
@@ -583,6 +586,24 @@ void main() {
       expect(f.models.provider('den')!.contextWindow, 65536);
       expect(await secrets('den'), isEmpty);
     });
+  });
+
+  test('what is wrong with a key reaches the page of the account', () async {
+    final llm = f.llm as FakeLlm;
+    await f.models.connect('fake', apiKey: _key);
+    for (final (failure, shown) in [
+      (LlmFailure.keyRestricted, LlmFailure.keyRestricted),
+      (LlmFailure.billing, LlmFailure.billing),
+      (LlmFailure.authPermanent, LlmFailure.auth),
+    ]) {
+      llm.problem = LlmProblem(
+        providerId: 'fake',
+        message: 'No',
+        failure: failure,
+        at: f.clock.now(),
+      );
+      expect(f.models.providers.first.problem?.failure, shown);
+    }
   });
 
   test('a check asks with what is stored', () async {

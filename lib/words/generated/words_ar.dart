@@ -261,6 +261,9 @@ class WordsAr extends Words {
   String get accountsKeyRefused => 'المفتاح غير مقبول';
 
   @override
+  String get accountsKeyRestricted => 'المفتاح ينقصه إذن';
+
+  @override
   String get accountsNoCredit => 'نفد الرصيد';
 
   @override
@@ -422,6 +425,15 @@ class WordsAr extends Words {
   @override
   String get accountsRefusedText =>
       'ربما حُذف أو انتهت صلاحيته. إلى أن تستبدله، لن يتمكن الوكلاء الذين يستخدمون هذه النماذج من الرد.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'لا يُسمح لهذا المفتاح باستخدام نماذج $company';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'غيّر أذوناته هناك، أو استخدم مفتاحًا آخر. حتى ذلك الحين لا يستطيع الوكلاء الذين يستخدمون هذه النماذج الرد.';
 
   @override
   String accountsCreditTitle(String company) {
@@ -10349,7 +10361,7 @@ class WordsAr extends Words {
 
   @override
   String get routinesMaySends =>
-      'بعد قراءته صفحات ويب أو رسائل من الآخرين، لا يرسل أي شيء في ذلك التشغيل، حتى لو كان ذلك مفعّلًا هنا.';
+      'بعد قراءته صفحات ويب أو رسائل من الآخرين، لا يرسل إلا إليك وإلى من سمحت لهم وإلى الأشخاص والعناوين المذكورين في مهمته.';
 
   @override
   String get routinesMayWasRefused => 'رُفض مؤخرًا أثناء التشغيل';
@@ -10481,6 +10493,19 @@ class WordsAr extends Words {
 
   @override
   String get routinesMayMedia => 'يشغّل أشياء من الإنترنت على هذا الهاتف.';
+
+  @override
+  String get routinesMayClipboard => 'يقرأ آخر ما نسخته.';
+
+  @override
+  String get routinesMayOpen => 'يفتح صفحات ويب وروابط وتطبيقات على شاشتك.';
+
+  @override
+  String get routinesMayShortcut => 'يشغّل الاختصارات التي أنشأتها.';
+
+  @override
+  String get routinesMayPages =>
+      'يملأ النماذج وينقر الأزرار باسمك على المواقع التي ترد عناوينها في مهمته.';
 
   @override
   String get routinesMayRefused =>
@@ -14370,12 +14395,15 @@ class WordsAr extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'أصبحت $count معلومة في ملاحظاته، حيث يمكنه البحث عنها.',
-      many: 'أصبحت $count معلومة في ملاحظاته، حيث يمكنه البحث عنها.',
-      few: 'أصبحت $count معلومات في ملاحظاته، حيث يمكنه البحث عنها.',
-      two: 'أصبحت معلومتان في ملاحظاته، حيث يمكنه البحث عنهما.',
-      one: 'أصبحت معلومة واحدة في ملاحظاته، حيث يمكنه البحث عنها.',
-      zero: 'لم تُنقل أي معلومة إلى ملاحظاته.',
+      other:
+          'أصبحت $count معلومة في المجلد «memory» بين ملفاته، حيث يمكنه البحث عنها.',
+      many:
+          'أصبحت $count معلومة في المجلد «memory» بين ملفاته، حيث يمكنه البحث عنها.',
+      few:
+          'أصبحت $count معلومات في المجلد «memory» بين ملفاته، حيث يمكنه البحث عنها.',
+      two: 'أصبحت معلومتان في المجلد «memory» بين ملفاته، حيث يمكنه البحث عنهما.',
+      one: 'أصبحت معلومة واحدة في المجلد «memory» بين ملفاته، حيث يمكنه البحث عنها.',
+      zero: 'لم تُنقل أي معلومة إلى ملفاته.',
     );
     return '$_temp0';
   }
@@ -14480,6 +14508,13 @@ class WordsAr extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'كان الإصدار القديم يشغّله كل يوم. تحقق من أن الجدول هو ما تريده.';
+
+  @override
+  String get welcomeNoteGoOn => 'ما زال بإمكان روتيناتك أن تفعل ما كانت تفعله';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'لم يكن الإصدار القديم يسأل أبدًا. يمكنك تغيير ذلك في صفحة كل روتين. وهناك يمكنك أيضًا تحديد التطبيقات التي يجوز للروتين تشغيلها.';
 
   @override
   String welcomeNoteAsks(String channel) {

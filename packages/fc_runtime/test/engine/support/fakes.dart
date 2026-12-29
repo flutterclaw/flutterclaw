@@ -92,6 +92,13 @@ final class FakeSources implements PromptSources {
       by.surface == Surface.group ? '' : memory;
 
   @override
+  String notesOf(
+    AgentProfile agent,
+    Principal by, {
+    required Set<String> toolNames,
+  }) => '';
+
+  @override
   String skillsOf(AgentProfile agent, {required Set<String> toolNames}) =>
       skills;
 
@@ -133,6 +140,9 @@ final class FakeToolBox implements ToolBox {
 
   /// The context of every call that ran.
   final List<ToolContext> contexts = [];
+
+  @override
+  void keepNamedTools(CronJob job, {List<String>? before}) {}
 
   FakeTool? _find(String name) =>
       tools.where((tool) => tool.name == name).firstOrNull;

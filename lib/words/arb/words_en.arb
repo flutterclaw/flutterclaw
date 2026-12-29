@@ -205,6 +205,10 @@
   "accountsMoveUp": "Move up",
   "accountsMoveDown": "Move down",
   "accountsKeyRefused": "Key not accepted",
+  "accountsKeyRestricted": "Key lacks a permission",
+  "@accountsKeyRestricted": {
+    "description": "State of an account, very short. The key is right, but whoever made it did not allow it to use the models"
+  },
   "accountsNoCredit": "No credit left",
   "accountsFailing": "Not working",
   "@accountsFailing": {
@@ -349,6 +353,19 @@
     }
   },
   "accountsRefusedText": "It may have been deleted or have expired. Until you replace it, agents that use these models can’t answer.",
+  "accountsRestrictedTitle": "This key may not use the models of {company}",
+  "@accountsRestrictedTitle": {
+    "description": "The key is right, but whoever made it did not give it this permission. company is an AI provider, such as “OpenAI”, or a server the user named",
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsRestrictedText": "Change its permissions there, or use another key. Until then, agents that use these models can’t answer.",
+  "@accountsRestrictedText": {
+    "description": "Below “This key may not use the models of OpenAI”. “There” is at that company"
+  },
   "accountsCreditTitle": "No credit left at {company}",
   "@accountsCreditTitle": {
     "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
@@ -10690,7 +10707,7 @@
       }
     }
   },
-  "routinesMaySends": "After it has read web pages or messages from others, it sends nothing in that run, even if that is turned on here.",
+  "routinesMaySends": "After it has read web pages or messages from others, it sends only to you, to people you have let in, and to people and addresses in its task.",
   "routinesMayWasRefused": "Refused in a recent run",
   "@routinesMayWasRefused": {
     "description": "Below something that a routine may not do: it tried, and was not allowed"
@@ -10793,6 +10810,10 @@
   },
   "routinesProblemNoMonths": "Choose at least one month.",
   "routinesMayMedia": "It plays things from the internet on this phone.",
+  "routinesMayClipboard": "It reads what you have copied last.",
+  "routinesMayOpen": "It opens web pages, links and apps on your screen.",
+  "routinesMayShortcut": "It runs the shortcuts you have made.",
+  "routinesMayPages": "It fills in forms and taps buttons, as you, on the websites whose addresses are in its task.",
   "routinesMayRefused": "This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.",
   "@routinesMayRefused": {
     "description": "Below something a routine may do, for which the user has refused the permission of the system"
@@ -13954,13 +13975,14 @@
       }
     }
   },
-  "welcomeNoteMemoryAbout": "{count, plural, one{1 memory is now in its notes, where it can look it up.} other{{count} memories are now in its notes, where it can look them up.}}",
+  "welcomeNoteMemoryAbout": "{count, plural, one{1 memory is now in the folder “memory” among its files, where it can look it up.} other{{count} memories are now in the folder “memory” among its files, where it can look them up.}}",
   "@welcomeNoteMemoryAbout": {
     "placeholders": {
       "count": {
         "type": "int"
       }
-    }
+    },
+    "description": "Below “{agent} knew more than fits into its memory”. The folder is really called “memory”: leave its name as it is."
   },
   "welcomeNoteCut": "The personality of {agent} was shortened",
   "@welcomeNoteCut": {
@@ -14056,6 +14078,11 @@
     }
   },
   "welcomeNoteDaysAbout": "The old version ran it every day. Check whether the schedule is what you want.",
+  "welcomeNoteGoOn": "Your routines may do what they did before",
+  "@welcomeNoteGoOn": {
+    "description": "Title of a note after the update from the old version, which let routines use everything"
+  },
+  "welcomeNoteGoOnAbout": "The old version never asked. You can change it on the page of each routine. There you can also name the apps a routine may operate.",
   "welcomeNoteAsks": "New people on {channel} need your permission",
   "@welcomeNoteAsks": {
     "description": "{channel} is a messenger, such as Telegram",

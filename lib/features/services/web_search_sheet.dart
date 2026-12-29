@@ -100,7 +100,6 @@ class _SetUpState extends ConsumerState<_SetUp> with Acting {
       return _key.contains(RegExp(r'\s')) ? words.servicesSearchNotKey : null;
     }
     return switch (readAddress(_text.text)) {
-      AddressNotPrivate() => words.servicesNotPrivate,
       AddressWithPassword() => words.servicesPassword,
       GoodAddress() when _address == null => words.servicesSearchOnlyServer,
       NoAddress() || GoodAddress() => null,
@@ -137,7 +136,11 @@ class _SetUpState extends ConsumerState<_SetUp> with Acting {
         FcSection(
           footer: service.needsKey
               ? words.servicesSearchKeyText(name)
-              : words.servicesSearchServerText,
+              : [
+                  words.servicesSearchServerText,
+                  if (readAddress(_text.text) case GoodAddress(isExposed: true))
+                    words.servicesNotPrivate,
+                ].join('\n'),
           children: [
             FcFieldRow(
               label: service.needsKey

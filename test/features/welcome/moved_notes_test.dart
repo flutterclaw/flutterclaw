@@ -45,6 +45,65 @@ void main() {
     ]);
   });
 
+  test(
+    'an address without encryption is said with the name of what has it',
+    () {
+      final [account, service] = _notes([
+        _notice(MigrationNoticeKind.addressNotEncrypted, {
+          'kind': 'provider',
+          'name': 'rented',
+        }),
+        _notice(MigrationNoticeKind.addressNotEncrypted, {
+          'kind': 'mcp',
+          'name': 'notes',
+        }),
+      ]);
+      expect(account.title, '<rented>');
+      expect(service.title, 'notes');
+      expect(account.text, startsWith('Its address is not encrypted'));
+      expect(service.text, account.text);
+      // It works, so there is nothing that an account could settle.
+      expect(account.providerId, isNull);
+      expect(account.settings, const [AccountSpot('rented')]);
+      expect(service.settings, const [ServicesSpot(), ServiceSpot('notes')]);
+    },
+  );
+
+  test('an account that is off says what is wrong with its address', () {
+    final notes = _notes([
+      for (final reason in ['password', 'query', 'noAddress', null])
+        _notice(MigrationNoticeKind.providerOff, {
+          'name': 'mine',
+          'reason': ?reason,
+        }),
+    ]);
+    expect({for (final note in notes) note.title}, {'<mine> is off'});
+    expect(notes.map((note) => note.text), [
+      startsWith('Leave the password out'),
+      contains('“?”'),
+      'That is not an address.',
+      // From 2.0.0.
+      startsWith('Its address is not encrypted'),
+    ]);
+  });
+
+  test('a service that is off says why', () {
+    final notes = _notes([
+      for (final reason in ['headers', 'noAddress', 'address'])
+        _notice(MigrationNoticeKind.mcpServerOff, {
+          'server': 'notes',
+          'reason': reason,
+        }),
+    ]);
+    expect({for (final note in notes) note.title}, {'notes is off'});
+    expect(notes.map((note) => note.text), [
+      startsWith('It needs a sign-in'),
+      'That is not an address.',
+      // From 2.0.0.
+      startsWith('Its address is not encrypted'),
+    ]);
+  });
+
   test('the same about several things is said once', () {
     final notes = _notes([
       for (var i = 0; i < 3; i++)

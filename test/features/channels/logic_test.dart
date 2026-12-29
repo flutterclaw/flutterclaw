@@ -54,10 +54,23 @@ void main() {
     );
     expect(fieldProblem('signal', 'number', '600'), FieldProblem.phoneNumber);
     expect(
-      fieldProblem('signal', 'url', 'http://example.com'),
-      FieldProblem.addressNotPrivate,
+      fieldProblem('signal', 'url', 'http://ana:secret@example.com'),
+      FieldProblem.address,
     );
     expect(fieldProblem('matrix', 'anything', 'at all'), isNull);
+  });
+
+  test('a server without encryption works, and is told apart', () {
+    const rented = 'http://8.8.8.8:8080';
+    final server = const SignalChannel().fields.first;
+    expect(server.key, 'url');
+    expect(fieldProblem('signal', 'url', rented), isNull);
+    expect(isFilled('signal', server, rented), isTrue);
+    expect(isExposed('signal', 'url', rented), isTrue);
+    expect(isExposed('signal', 'url', 'https://8.8.8.8:8080'), isFalse);
+    expect(isExposed('signal', 'url', '192.168.1.10:8080'), isFalse);
+    expect(isExposed('signal', 'url', ''), isFalse);
+    expect(isExposed('signal', 'number', rented), isFalse);
   });
 
   test('only what may work is sent', () {

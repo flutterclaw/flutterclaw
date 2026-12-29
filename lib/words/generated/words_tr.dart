@@ -265,6 +265,9 @@ class WordsTr extends Words {
   String get accountsKeyRefused => 'Anahtar kabul edilmedi';
 
   @override
+  String get accountsKeyRestricted => 'Anahtarın izni eksik';
+
+  @override
   String get accountsNoCredit => 'Bakiye kalmadı';
 
   @override
@@ -428,6 +431,15 @@ class WordsTr extends Words {
   @override
   String get accountsRefusedText =>
       'Anahtar silinmiş veya süresi dolmuş olabilir. Siz değiştirene kadar bu modelleri kullanan ajanlar yanıt veremez.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'Bu anahtar $company modellerini kullanamaz';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'İzinlerini orada değiştirin veya başka bir anahtar kullanın. O zamana kadar bu modelleri kullanan ajanlar yanıt veremez.';
 
   @override
   String accountsCreditTitle(String company) {
@@ -10224,7 +10236,7 @@ class WordsTr extends Words {
 
   @override
   String get routinesMaySends =>
-      'Web sayfalarını veya başkalarının mesajlarını okuduktan sonra, burada açık olsa bile o çalıştırmada hiçbir şey göndermez.';
+      'Web sayfalarını veya başkalarının mesajlarını okuduktan sonra yalnızca size, izin verdiğiniz kişilere ve görevinde yazan kişi ve adreslere gönderir.';
 
   @override
   String get routinesMayWasRefused =>
@@ -10362,6 +10374,20 @@ class WordsTr extends Words {
   @override
   String get routinesMayMedia =>
       'Bu telefonda internetteki içerikleri oynatır.';
+
+  @override
+  String get routinesMayClipboard => 'En son kopyaladığınızı okur.';
+
+  @override
+  String get routinesMayOpen =>
+      'Ekranınızda web sayfalarını, bağlantıları ve uygulamaları açar.';
+
+  @override
+  String get routinesMayShortcut => 'Oluşturduğunuz kestirmeleri çalıştırır.';
+
+  @override
+  String get routinesMayPages =>
+      'Adresi görevinde yazan web sitelerinde sizin adınıza formları doldurur ve düğmelere dokunur.';
 
   @override
   String get routinesMayRefused =>
@@ -14159,8 +14185,8 @@ class WordsTr extends Words {
       count,
       locale: localeName,
       other:
-          '$count hafıza kaydı artık notlarında; gerektiğinde oradan bakabilir.',
-      one: '1 hafıza kaydı artık notlarında; gerektiğinde oradan bakabilir.',
+          '$count hafıza kaydı artık dosyalarındaki “memory” klasöründe; gerektiğinde oradan bakabilir.',
+      one: '1 hafıza kaydı artık dosyalarındaki “memory” klasöründe; gerektiğinde oradan bakabilir.',
     );
     return '$_temp0';
   }
@@ -14263,6 +14289,14 @@ class WordsTr extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'Eski sürüm onu her gün çalıştırıyordu. Zamanlamanın istediğiniz gibi olup olmadığını kontrol edin.';
+
+  @override
+  String get welcomeNoteGoOn =>
+      'Rutinleriniz eskiden yaptıklarını yapmaya devam edebilir';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'Eski sürüm hiç sormazdı. Bunu her rutinin sayfasında değiştirebilirsiniz. Bir rutinin kullanabileceği uygulamaları da orada belirtebilirsiniz.';
 
   @override
   String welcomeNoteAsks(String channel) {

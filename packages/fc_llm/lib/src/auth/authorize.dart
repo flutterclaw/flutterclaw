@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import '../http/llm_http.dart';
 import '../model/error.dart';
 import '../provider/provider.dart';
@@ -10,8 +8,9 @@ import '../wire/sigv4.dart';
 /// Adds the credential of [call] and the headers of its provider.
 ///
 /// This is the only place where a secret enters a request. It refuses to put
-/// one on a connection to another host, or on one that anybody nearby can
-/// read.
+/// one on a connection to another host, or on one without the encryption that
+/// the address of the provider asks for. An address without any is one that the
+/// user has set up like that.
 WireRequest authorize(WireRequest request, RouteCall call, DateTime now) {
   final credential = call.credential;
   final withProfile = request.withHeaders(call.profile.headers);
@@ -25,11 +24,10 @@ WireRequest authorize(WireRequest request, RouteCall call, DateTime now) {
       provider: call.provider.id,
     );
   }
-  if (uri.scheme != 'https' && !_isPrivate(uri.host, call.provider)) {
+  if (!uri.isScheme('https') && call.provider.baseUrl.isScheme('https')) {
     throw LlmException(
       LlmFailure.notConfigured,
-      'Keys are only sent over HTTPS. Change the address of '
-      '${call.provider.name}.',
+      'The key of ${call.provider.name} is only sent over HTTPS.',
       provider: call.provider.id,
     );
   }
@@ -68,26 +66,4 @@ Map<String, String> _signature(
     now: now,
     headers: {'content-type': ?request.headers['content-type']},
   );
-}
-
-/// Servers at home rarely have certificates. Addresses of private networks and
-/// of VPNs such as Tailscale count as home.
-bool _isPrivate(String host, ProviderConfig provider) {
-  if (provider.isLocal ||
-      host == 'localhost' ||
-      host.endsWith('.local') ||
-      host.endsWith('.ts.net')) {
-    return true;
-  }
-  final address = InternetAddress.tryParse(host);
-  if (address == null) return false;
-  if (address.isLoopback || address.isLinkLocal) return true;
-  final bytes = address.rawAddress;
-  if (address.type == InternetAddressType.IPv6) return bytes[0] & 0xfe == 0xfc;
-  return switch (bytes) {
-    [10, ...] || [192, 168, ...] => true,
-    [172, final second, ...] => second >= 16 && second < 32,
-    [100, final second, ...] => second >= 64 && second < 128,
-    _ => false,
-  };
 }

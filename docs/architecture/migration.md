@@ -46,6 +46,8 @@ Three things need the user, so "What moved in" does not only tell them:
   and a tap opens them.
 - A routine that waits for a place needs the location at all times, which version 1 did not ask for. It
   is named as well, and its page asks.
+- Routines keep what they were allowed: version 1 never asked about a tool, and nobody is there to ask while one runs. See
+  [What routines may go on to do](#what-routines-may-go-on-to-do). The user is told once, with where to change it.
 
 ## WhatsApp
 
@@ -133,6 +135,21 @@ has one of its own. There the chats wait (`app.channels.<id>.old_people` in `sta
 them, and before somebody is let in Discord is asked which of the others are private. Nobody is offered any more once the user has
 said who they are, or connects another account. Whoever they have turned down stays out.
 
+### What routines may go on to do
+
+Each routine of the agent that was active gets the permissions that the switches on its page stand for (`ApprovalRule` with a
+`routineId`), also the heartbeat and those that come of rules, watchers and places: `calendar`, `contacts`, `location`, `health`,
+`activity`, `clipboard`, `camera`, `media`, `open`, `run_shortcut`, `browser_act`, `email`, `http_request` and `send_message`. The user sees them there and can take each of them away.
+`version1_routines_test.dart` in `fc_phone` compares this list (`RoutinePermissions.before`) with every tool there is: what did in version 1 what needs a permission in
+a routine now is in it, or has its reason there. `browser_script` is not in it, because a script can send anything anywhere. A tool gets
+none when all that did the same in version 1 was turned off, and where only a part was, the rule in `approvals.tools` still
+forbids that part. What the [table](security.md#what-each-surface-may-do) refuses in every routine stays refused, and apps to operate have to be named on
+the page of the routine.
+
+What a routine may do with a tool of an MCP server is for the tool as the server describes it, which is not known before the server was asked. So
+the migration leaves a note (`app.mcp.routines.<name>` in `state.db`) with the address of the server and the routines. The first
+list of tools makes permissions of it (`McpMovedRoutines`) and removes it. What the server changes later has to be allowed again.
+
 ### Where results of routines go
 
 Version 1 told the agent to send each result to the chats that were in use on the messengers, whoever was in them. Now a routine has one
@@ -160,8 +177,8 @@ copied. No more than one line of a transcript is in memory at a time.
 
 | Version 1 | Version 2 |
 |---|---|
-| `config.json`: `agent_profiles` | `agents/<id>/agent.json`. The agent that was active becomes `default`, because it answered in the channels. The others get an id made from their name. Temperature and longest answer come with them when they are not the 0.7 and 8192 that version 1 set by itself |
-| `config.json`: `model_list`, `provider_credentials` | `providers.<id>` and the keychain. Keys found in plain text move to the keychain. Models of Zhipu, Volcengine and Qwen, which could only be written into the file by hand, become servers of one's own at the address version 1 used. The other models of the list become `model.fallbacks`, in their order, because version 1 tried them by itself; with only one model the setting stays unwritten |
+| `config.json`: `agent_profiles` | `agents/<id>/agent.json`. The agent that was active becomes `default`, because it answered in the channels. The others get an id made from their name. Temperature and longest answer come with them when they are not the 0.7 and 8192 that version 1 set by itself. Version 1 wrote a model into each of them and changed it in all together, so one with the default model gets none: it follows the default |
+| `config.json`: `model_list`, `provider_credentials` | `providers.<id>` and the keychain, [as version 1 used them](#accounts-and-their-keys). Keys found in plain text move to the keychain. The other models of the list become `model.fallbacks`, in their order, because version 1 tried them by itself; with only one model the setting stays unwritten |
 | `config.json`: `channels` | `channels.<id>`, with the people who were let in and their names. `dm_policy: open` stays, with few tools for people who are not on the list. An empty list of people, which let everybody in, becomes "ask me", and with the user's own WhatsApp number nobody is asked. [Who wrote](#where-everybody-could-write) can be let in all the same. A group with a conversation goes on for every message that reaches the bot, on Slack only for the people of the list if it had some. The user is told |
 | `config.json`: `channels.signal.api_url` | `channels.signal.url`. A name and a password in it, for a proxy in front of the server, go to the keychain as its sign-in (`channel_signal_login`), written as they were: version 1 sent them like that |
 | `config.json`: `tools.disabled` | `approvals.tools` with `deny`. When several old tools are one now, only the actions that do the same are turned off, such as `camera(video=true)` for the video recording. Where a rule cannot name them all, as for the screenshot, the whole new tool is |
@@ -170,8 +187,8 @@ copied. No more than one line of a transcript is in memory at a time.
 | The accessibility service, with which an agent could operate every app | The user allows each app by name. Every app can be allowed but FlutterClaw itself and the lock of the phone, see [security.md](security.md#the-screen-of-the-phone). A phone that answers all the time switches its screen on for this without being told |
 | `config.json`: `gateway` | `gateway.*` with the same port. It is open to the network (`lan`) if it was, which needed a token, and the user is told. `webhook_enabled: false` turns the API server off. `auto_start` also decides `energy.mode`: `always`, or `open` if it was off; the page "Your phone is now a server" has the switch for it. The old token goes to the keychain as `gateway_version1_token`, for the gateway to make an access key named "Version 1" of it. One with fewer than 16 characters is one the user made up: it goes on too, and they are told that others in the network might guess it |
 | The token of ClawHub in the keychain | `skills_hub_token` there |
-| `config.json`: `heartbeat` | A routine that reads `HEARTBEAT.md`, at the same interval, from 5 minutes to a day. It goes on if the heartbeat was on, and is paused if it was off. Nothing if `HEARTBEAT.md` says no more than the template. The user is told |
-| `config.json`: `mcp_servers` | `mcp_servers.<name>`. Tokens, headers, variables and addresses with a key in them go to the keychain. A name and a password in the address become the header that the requests had. Headers that every request has anyway are left out. A server started by a command waits until the user allows it on its page, and for Linux if that is missing. One without HTTPS outside the home network is turned off |
+| `config.json`: `heartbeat` | A routine that [does what is in `HEARTBEAT.md`](runtime.md#the-heartbeat), at the same interval, from 5 minutes to a day. It goes on if the heartbeat was on, and is paused if it was off. Nothing if `HEARTBEAT.md` says no more than the template. The user is told |
+| `config.json`: `mcp_servers` | `mcp_servers.<name>`. Tokens, headers, variables and addresses with a key in them go to the keychain. A name and a password in the address become the header that the requests had. Headers that every request has anyway are left out. A server started by a command waits until the user allows it on its page, and for Linux if that is missing. One without encryption goes on, and the user is told if it is outside the home network |
 | `config.json`: `email_accounts` | `email_accounts.<id>`, always encrypted, with the password from the keychain. Version 1 had no page for them, so only who wrote them into the file has any. Without a password, or without usable servers, the user is told |
 | `workspace/sessions/*.jsonl` | Sessions and messages in `state.db`, chats without an index entry included |
 | `rewind` and `compaction` entries | Hidden and summarised rows, as in version 2. They are replayed in order: what was taken back stays away, and nothing else does. The numbers in them count what version 1 had in memory. After a restart or a summary that was not always the conversation, because it brought back messages that had been taken back and left out later ones, so the memory is replayed as well |
@@ -182,15 +199,44 @@ copied. No more than one line of a transcript is in memory at a time.
 | The home directory in Linux | The home of `default` there, when Linux is installed again; on an iPhone its directory `flutterclaw-1`. All agents had one in version 1 |
 | `SOUL.md`, `IDENTITY.md` | `SOUL.md`; name and emoji go to `agent.json` |
 | `BOOTSTRAP.md` | Not copied. If it says something, the first conversation was not finished, and the agent [goes on with it](runtime.md#the-first-conversation) in the next empty chat. Version 1 had told it to empty the file at the end |
-| `USER.md`, `memory/MEMORY.md` | `memories/USER.md`, `memories/MEMORY.md`, split into entries |
-| Entries beyond the size limit | `memories/daily/imported-<date>.md`, and the user is told how many |
-| `memory/YYYY-MM-DD.md` | `memories/daily/` |
+| `USER.md`, `memory/MEMORY.md` | `memories/USER.md`, `memories/MEMORY.md`, split into entries. Version 1 put up to 20,000 characters of each into every prompt. So when one is longer than the usual limit, `memory.memory_char_limit` or `memory.user_char_limit` is raised, to what the agent with the longest needs and as much again as a new agent has, up to 20,000 |
+| Entries beyond 20,000 characters | `workspace/memory/imported-<date>.md`, and the user is told how many |
+| `memory/YYYY-MM-DD.md` and all else there | `workspace/memory/`, where the agent finds [older notes](runtime.md#older-notes) |
 | `AGENTS.md`, `TOOLS.md` | `workspace/AGENTS.md`, with the tools as a section |
 | Other files of the agent's workspace | `workspace/`, without the records version 1 kept there (`automation/rules.json` and the like, which become routines) and the copies of transcripts in `sessions/` |
-| `automation/rules.json`, `watcher/watchers.json`, `geofence/fences.json` | Routines that start [because something happened](runtime.md#what-starts-because-something-happened). A rule and the watcher or place that set it off become one, with the tasks of the rules it led to. What only noted that something happened is paused, because nobody said what to do then, and so is what waited for something that version 1 never told it. A watcher that looked more often than every 5 minutes looks every 5 minutes, one of a page in the home network goes on there, and of more than 20 places the rest are paused |
+| `automation/rules.json`, `watcher/watchers.json`, `geofence/fences.json` | Routines that start [because something happened](runtime.md#what-starts-because-something-happened). A rule and the watcher or place that set it off become one, with the tasks of the rules it led to. A rule that waited for a scheduled task starts [after that routine](runtime.md#what-starts-because-something-happened), and results go where those of scheduled tasks go. What version 1 had copied to another agent comes once. What only noted that something happened is paused, because nobody said what to do then, and so is what waited for something that version 1 never told it. A watcher that looked more often than every 5 minutes looks every 5 minutes, one of a page in the home network goes on there, and of more than 20 places the rest are paused |
 | Reminders that were planned (`schedule_reminder`) | [Reminders](runtime.md#reminders). On Android fc_native reads the list of the plugin that kept them, once; on iOS the system still has them |
 | `skills/<name>/` | `skills/<name>/`, unless a bundled skill replaces it |
-| `cron/jobs.json` | Routines. One that repeats goes on with its next time. A single date that has passed runs once at the first start, late, as version 1 did it, unless version 1 stopped in the middle of it. A day of the month together with a weekday still has to match both, which cron says as `*/31,1-7 * 1`. Results [go to a messenger](#where-results-of-routines-go) as soon as it is known which chat there is the user's; until then they are in the app. A weekday or a day of the month now counts: version 1 ran `0 9 * * 1` every day, because it took the other field for a match. The user is told about each. They are paused if their schedule cannot be read or cannot be said in cron (`13 * 5`, only a Friday the 13th), if they belong to an agent that was not active and so never ran, or if they may have run already |
+| `cron/jobs.json` | Routines. One that repeats goes on with its next time, and one with an interval keeps the minute at which it ran. A step larger than its field (`*/60`, `0 */24`) becomes the first value of the field, as version 1 read it, and weekdays that end before they begin (`5-1`) are written one by one. A single date that has passed runs once at the first start, late, as version 1 did it, unless version 1 stopped in the middle of it. A day of the month together with a weekday still has to match both, which cron says as `*/31,1-7 * 1`. Results [go to a messenger](#where-results-of-routines-go) as soon as it is known which chat there is the user's; until then they are in the app. A weekday or a day of the month now counts: version 1 ran `0 9 * * 1` every day, because it took the other field for a match. The user is told about each. They are paused if their schedule cannot be read or cannot be said in cron (`13 * 5`, only a Friday the 13th), if they belong to an agent that was not active and so never ran, or if they may have run already |
+
+## Accounts and their keys
+
+Version 1 had a list of accounts and a list of models, and sent the key of an account to whatever address stood next to
+the one or the other. This version binds a key to one host. So an account at another address than the usual one of its
+company becomes a server of one's own, and everything that got a key keeps it (`provider_import.dart`):
+
+- **The account** of a model is that of its company. When there were several, version 1 stored which one the user had picked
+  for a model, and did not look at it. That one counts only if the company itself has no account any more, because then the
+  model did not answer.
+- **The address** is that of the model, then that of its account, then the usual one of the company. A company without
+  one was OpenAI for version 1, so an account "Custom" without an address becomes one there. Models of Zhipu, Volcengine
+  and Qwen, which could only be written into the file by hand, become servers of one's own at the address version 1 used.
+- **A model at another address** than its account got the key of the account all the same. That server gets it here too.
+- **Amazon Bedrock** answered in the region of the account, whatever region stood next to a model. Its models all go to
+  the account. A region that was written in capitals is the same region.
+- **The key of a model** went before that of its account. Here an account has several keys, which are tried in their
+  order, so the one that the model in use had comes first: its own, or else that of its account. In use is the model of the
+  agent that was active, then the default model, then those of the other agents.
+- **Further keys of a company** ("Key rotation") were stored in version 1 and never sent. They come after the others, if all
+  accounts of the company were at the same server. If not, nothing says to which one they belong, and they stay out.
+- **The name of a model** stays as it was, also when it begins with that of a company, as `groq/compound` does. Only the
+  company itself, apart from OpenRouter and Groq, knows none with its own name in front, so there it goes: `openai/…` at
+  OpenAI.
+- **Without encryption** a server goes on, also outside the home network, and the user is told which one it is
+  (`addressNotEncrypted`), see [security.md](security.md#secrets).
+
+Only an address that is none, or that has a password or something behind a question mark in it, turns an account off. The
+user is told what is wrong with it.
 
 ## Shortcuts of Apple
 
@@ -249,7 +295,7 @@ its channels for notifications.
 - `/unsafe` without a word, which allowed the next call that was refused: a card asks about each one now. `/unsafe on` and `off`
   are other names for `/yolo`, and some commands never run. `/sh`, `/doctor`, `/export` and `/agent` are for the owner now, and `/btw`
   and `/rewind` work as before.
-- Provider cookies.
+- Provider cookies, and further keys of a company that [belong to nobody](#accounts-and-their-keys).
 - What was installed in the Linux of an Android phone, for example with `apk` or `pip`. The home directory moves when Linux is
   installed again, and the old system is deleted then.
 - The WebSocket of version 1, but for `connect` and `chat.send`, which [go on](openclaw.md#programs-made-for-version-1).
@@ -284,21 +330,31 @@ The importers run once more, into a home beside the real one, and only these pie
 | Piece | Comes over if |
 |---|---|
 | Rules, watchers, places | their agent is still there. They are paused when there are too many routines or places already |
-| The heartbeat, and routines with a day and a weekday | 2.0.0 had paused the routine, and nobody has changed it |
+| The heartbeat, and routines with a day and a weekday or a step larger than its field | 2.0.0 had paused the routine, and nobody has changed it |
+| [What routines may do](#what-routines-may-go-on-to-do) | nobody has changed the routine |
 | Conversations on WhatsApp under the number of the person | version 1 knew it |
 | Results of a routine to a messenger | nobody has changed the routine, and it is the same bot or number. [Which chat](#where-results-of-routines-go) depends on who may write now. For WhatsApp, which 2.0.0 did not have, they wait until it is set up, with the old link or a new one, and somebody can write there |
 | Who wrote [where everybody could](#where-everybody-could-write) | it is the same bot or number, there is no fixed list, and the user has not said who they are. The only one is let in if nobody else has been since, nobody was taken off the list, and they were not turned down |
 | The address of a Signal server with a name and a password | 2.0.0 had left it out, and nobody has entered another one or another number since. Signal is turned on again if it was on |
 | Services that are programs | no service has their name. They wait for consent |
-| Services with headers, or without encryption and without a key | their address is the same. They are turned on again if 2.0.0 had turned them off |
+| Services that 2.0.0 had turned off: with headers, with a key in the address, without encryption | it had said so, and they are still off and at the same address, whatever stood behind its question mark. They become what the migration above makes of them, with everything that belongs to their name. A token that the user has entered since stays |
+| Services that 2.0.0 had left out because of an `@` in the address | it had said so, no service has their name, and none that has ever answered is at the same address |
+| A key that 2.0.0 had left readable in the address of a service | the address is still the same. The key goes to the keychain, and stars take its place |
+| Headers of a service that the user has turned on since, and the sign-in from its address | it is still at the same address. The sign-in only if it has never answered and has no token. What 2.0.0 had cut off the address does not come back: the user has made it work without |
 | Groups without a mention | it is the same bot or number, and the user has not said yes or no to the group. Of the people who may write there, those who still are let in |
 | Rules for tools that were off | everything that 2.0.0 wrote for the old tool is still there, and the user has no rule for the same tool. The finer rules take the place of the wide ones |
 | The opening to the network | the gateway is on or off as 2.0.0 left it, and nobody has said how far it reaches |
 | The web address for tasks, if it was off | nobody has said anything about it |
 | Other models as stand-ins | the model they stand in for is still the one of version 1. Only those with an account that is still there |
-| A model whose name 2.0.0 wrote down wrong | it still says so |
+| A model whose name or account 2.0.0 wrote down wrong, or whose account it did not know, also in single conversations | it still says so, and the account is there |
+| The default model, in every agent that had it | the agent and `model.default` still have that model. 2.0.0 had written it into each, so that another default changed nothing for them |
 | Temperature, longest answer and steps of an agent | the agent has none, or the number of 2.0.0 |
-| Accounts of Zhipu, Volcengine and Qwen | the empty entry of 2.0.0 is still there |
+| Accounts that 2.0.0 had turned off because of their address | it had said so, and they are still off and at the same one |
+| Accounts of Zhipu, Volcengine and Qwen, and those without an address, with their keys | the empty entry of 2.0.0 is still there. Where the account is there already, only their keys come, behind those that the user has changed |
+| The key of the account for a server that a model named | the server has none yet, and the account still has this one |
+| The order of the keys | nobody has added, renamed, moved or paused one |
+| Amazon Bedrock in a region that was written in capitals | account and key are as 2.0.0 left them, in the region that it took instead |
+| Models of Bedrock in another region than their account, of agents and of single conversations | they are as 2.0.0 wrote them. The servers that it had made of these regions go: they had no key and never answered |
 | Email accounts, model and voice of calls, `memory.flush_min_turns`, the token of ClawHub, the action center, names of tasks that programs start | nothing is in their place |
 
 What the user has done with 2.0.0 counts more. Nothing that they changed or deleted comes back, and an agent that is gone gets
@@ -329,7 +385,9 @@ The app can end at any point:
 4. One transaction stores the routines in `state.db`, with a note (`migration.rest`) of what is left to do in the files. After an
    interruption before this it begins again. After a later one the next start goes on from the note, also without the old data
    and after the third attempt.
-5. Each value in `config.json` and `agent.json` is changed only if it is still the one that was expected there.
+5. Each value in `config.json` and `agent.json` is changed only if it is still the one that was expected there. The note has only a
+   digest of that one, and `config.json.bak` becomes the same as `config.json`: 2.0.0 had left keys readable in the addresses of
+   services.
 6. `migration.json` gets its `version`, and under `later` what has come, if there is anything to tell.
 
 A locked keychain or a full phone postpones it to the next start and does not count as an attempt. The agents start in any case.
@@ -338,5 +396,7 @@ The inbox then says once that more from version 1 has arrived, with how much, an
 sees the news about the server above the chats, that card says it as well. The first steps do not come back.
 
 `packages/fc_daemon/test/fixtures/moved-2.0.0.tar.gz` has two homes that the real 2.0.0 made of the same data of version 1, which is in it
-too: one as it was left, and one with which somebody has lived. `rest_test.dart` compares the first with what this version
-makes of that data. So it fails when the migration learns something new, until it is decided whether these homes get that as well.
+too: one as it was left, and one with which somebody has lived. `accounts-2.0.0.tar.gz`, `keys-2.0.0.tar.gz` and `picked-2.0.0.tar.gz`
+are other phones, with the accounts, keys, models and services that 2.0.0 turned off or got wrong. `rest_test.dart` and
+`rest_accounts_test.dart` compare what 2.0.0 left with what this version makes of that data. So they fail when the migration learns
+something new, until it is decided whether these homes get that as well.

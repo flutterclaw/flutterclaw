@@ -263,6 +263,9 @@ class WordsNl extends Words {
   String get accountsKeyRefused => 'Sleutel geweigerd';
 
   @override
+  String get accountsKeyRestricted => 'Sleutel mist een recht';
+
+  @override
   String get accountsNoCredit => 'Geen tegoed meer';
 
   @override
@@ -425,6 +428,15 @@ class WordsNl extends Words {
   @override
   String get accountsRefusedText =>
       'Misschien is de sleutel verwijderd of verlopen. Tot je hem vervangt, kunnen agents die deze modellen gebruiken niet antwoorden.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'Deze sleutel mag de modellen van $company niet gebruiken';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'Wijzig daar de rechten of gebruik een andere sleutel. Tot die tijd kunnen agents met deze modellen niet antwoorden.';
 
   @override
   String accountsCreditTitle(String company) {
@@ -10237,7 +10249,7 @@ class WordsNl extends Words {
 
   @override
   String get routinesMaySends =>
-      'Nadat er webpagina’s of berichten van anderen zijn gelezen, wordt er in die uitvoering niets verstuurd, ook als dat hier aanstaat.';
+      'Nadat er webpagina’s of berichten van anderen zijn gelezen, wordt er alleen nog iets verstuurd naar jou, naar mensen die je hebt toegelaten en naar mensen en adressen in de taak.';
 
   @override
   String get routinesMayWasRefused => 'Geweigerd bij een recente uitvoering';
@@ -10378,6 +10390,21 @@ class WordsNl extends Words {
   @override
   String get routinesMayMedia =>
       'Speelt dingen van internet af op deze telefoon.';
+
+  @override
+  String get routinesMayClipboard => 'Leest wat je het laatst hebt gekopieerd.';
+
+  @override
+  String get routinesMayOpen =>
+      'Opent webpagina’s, links en apps op je scherm.';
+
+  @override
+  String get routinesMayShortcut =>
+      'Voert de opdrachten uit die je hebt gemaakt.';
+
+  @override
+  String get routinesMayPages =>
+      'Vult namens jou formulieren in en tikt op knoppen, op de websites waarvan het adres in de taak staat.';
 
   @override
   String get routinesMayRefused =>
@@ -14186,9 +14213,9 @@ class WordsNl extends Words {
       count,
       locale: localeName,
       other:
-          '$count herinneringen staan nu in de notities, waar de agent ze kan opzoeken.',
+          '$count herinneringen staan nu in de map ‘memory’ bij de bestanden, waar de agent ze kan opzoeken.',
       one:
-          '$count herinnering staat nu in de notities, waar de agent hem kan opzoeken.',
+          '$count herinnering staat nu in de map ‘memory’ bij de bestanden, waar de agent hem kan opzoeken.',
     );
     return '$_temp0';
   }
@@ -14289,6 +14316,13 @@ class WordsNl extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'De oude versie voerde de routine elke dag uit. Controleer of het schema klopt.';
+
+  @override
+  String get welcomeNoteGoOn => 'Je routines mogen blijven doen wat ze deden';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'De oude versie vroeg nooit iets. Je kunt dit wijzigen op de pagina van elke routine. Daar kun je ook de apps noemen die een routine mag bedienen.';
 
   @override
   String welcomeNoteAsks(String channel) {

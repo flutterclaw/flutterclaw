@@ -260,6 +260,9 @@ class WordsPt extends Words {
   String get accountsKeyRefused => 'Chave não aceita';
 
   @override
+  String get accountsKeyRestricted => 'Falta uma permissão à chave';
+
+  @override
   String get accountsNoCredit => 'Sem créditos';
 
   @override
@@ -421,6 +424,15 @@ class WordsPt extends Words {
   @override
   String get accountsRefusedText =>
       'Ela pode ter sido excluída ou ter expirado. Até você trocá-la, os agentes que usam esses modelos não conseguem responder.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'Esta chave não pode usar os modelos de $company';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'Mude as permissões dela lá ou use outra chave. Até lá, os agentes que usam esses modelos não podem responder.';
 
   @override
   String accountsCreditTitle(String company) {
@@ -10278,7 +10290,7 @@ class WordsPt extends Words {
 
   @override
   String get routinesMaySends =>
-      'Depois de ler páginas da web ou mensagens de outras pessoas, ela não envia nada nessa execução, mesmo que isso esteja ativado aqui.';
+      'Depois de ler páginas da web ou mensagens de outras pessoas, ela só envia algo a você, às pessoas que você permitiu e às pessoas e endereços que estão na tarefa dela.';
 
   @override
   String get routinesMayWasRefused => 'Recusado em execução recente';
@@ -10416,6 +10428,20 @@ class WordsPt extends Words {
 
   @override
   String get routinesMayMedia => 'Reproduz conteúdo da internet neste celular.';
+
+  @override
+  String get routinesMayClipboard => 'Lê o que você copiou por último.';
+
+  @override
+  String get routinesMayOpen =>
+      'Abre páginas da web, links e apps na sua tela.';
+
+  @override
+  String get routinesMayShortcut => 'Executa os atalhos que você criou.';
+
+  @override
+  String get routinesMayPages =>
+      'Preenche formulários e toca em botões em seu nome, nos sites cujos endereços estão na tarefa dela.';
 
   @override
   String get routinesMayRefused =>
@@ -14251,11 +14277,11 @@ class WordsPt extends Words {
       count,
       locale: localeName,
       other:
-          '$count itens de memória agora estão nas anotações, onde podem ser consultados.',
+          '$count itens de memória agora estão na pasta “memory” dos arquivos, onde podem ser consultados.',
       many:
-          '$count de itens de memória agora estão nas anotações, onde podem ser consultados.',
+          '$count de itens de memória agora estão na pasta “memory” dos arquivos, onde podem ser consultados.',
       one:
-          '$count item de memória agora está nas anotações, onde pode ser consultado.',
+          '$count item de memória agora está na pasta “memory” dos arquivos, onde pode ser consultado.',
     );
     return '$_temp0';
   }
@@ -14357,6 +14383,14 @@ class WordsPt extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'A versão antiga a executava todos os dias. Veja se a programação é a que você quer.';
+
+  @override
+  String get welcomeNoteGoOn =>
+      'Suas rotinas podem continuar fazendo o que faziam';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'A versão antiga nunca perguntava. Você pode mudar isso na página de cada rotina. Lá você também pode indicar os apps que uma rotina pode operar.';
 
   @override
   String welcomeNoteAsks(String channel) {

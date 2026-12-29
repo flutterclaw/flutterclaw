@@ -53,6 +53,7 @@ class _CheckNowState extends ConsumerState<CheckNow> with Acting {
     final page = account.billingUrl;
     final works = switch (healthOf(account)) {
       AccountHealth.keyRefused ||
+      AccountHealth.keyRestricted ||
       AccountHealth.signedOut ||
       AccountHealth.failing => false,
       _ => true,

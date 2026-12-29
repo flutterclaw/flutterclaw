@@ -5,8 +5,8 @@ import '../../api/principal.dart';
 import '../../api/refusal.dart';
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
-import '../../mcp/mcp_settings.dart';
 import '../../services/shared/names.dart';
+import '../net/host_kind.dart';
 import '../net/shown_address.dart';
 import '../schema.dart';
 import '../text_window.dart';
@@ -137,7 +137,7 @@ final class McpManageTool extends Tool
               : '${shownAddress(url)}',
         }),
         if (_hasToken(arguments)) say('It gets the key from this chat.'),
-        if (url != null && url.isScheme('http') && !isNearbyServer(url))
+        if (url != null && url.isScheme('http') && !isAtHome(url))
           say(
             'The connection is not encrypted, so others could read what the '
             'agents send.',

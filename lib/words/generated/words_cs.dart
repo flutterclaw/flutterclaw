@@ -267,6 +267,9 @@ class WordsCs extends Words {
   String get accountsKeyRefused => 'Klíč nepřijat';
 
   @override
+  String get accountsKeyRestricted => 'Klíči chybí oprávnění';
+
+  @override
   String get accountsNoCredit => 'Kredit vyčerpán';
 
   @override
@@ -430,6 +433,15 @@ class WordsCs extends Words {
   @override
   String get accountsRefusedText =>
       'Mohl být smazán nebo mu vypršela platnost. Dokud ho nevyměníte, agenti používající tyto modely nemohou odpovídat.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'Tento klíč nesmí používat modely $company';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'Změňte tam jeho oprávnění, nebo použijte jiný klíč. Do té doby nemohou agenti s těmito modely odpovídat.';
 
   @override
   String accountsCreditTitle(String company) {
@@ -10303,7 +10315,7 @@ class WordsCs extends Words {
 
   @override
   String get routinesMaySends =>
-      'Po přečtení webových stránek nebo zpráv od ostatních už v tomto spuštění nic neodešle, ani když je to tady zapnuté.';
+      'Po přečtení webových stránek nebo zpráv od ostatních posílá jen vám, lidem, které jste povolili, a lidem a na adresy uvedené v zadání.';
 
   @override
   String get routinesMayWasRefused =>
@@ -10441,6 +10453,20 @@ class WordsCs extends Words {
 
   @override
   String get routinesMayMedia => 'Přehrává v tomto telefonu věci z internetu.';
+
+  @override
+  String get routinesMayClipboard => 'Čte, co jste naposledy zkopírovali.';
+
+  @override
+  String get routinesMayOpen =>
+      'Otevírá na vaší obrazovce webové stránky, odkazy a aplikace.';
+
+  @override
+  String get routinesMayShortcut => 'Spouští zkratky, které jste vytvořili.';
+
+  @override
+  String get routinesMayPages =>
+      'Vaším jménem vyplňuje formuláře a klepe na tlačítka na webech, jejichž adresy jsou v zadání.';
 
   @override
   String get routinesMayRefused =>
@@ -14281,11 +14307,13 @@ class WordsCs extends Words {
       count,
       locale: localeName,
       other:
-          '$count vzpomínek je teď v poznámkách, kde je agent může dohledat.',
-      many: '$count vzpomínky je teď v poznámkách, kde je agent může dohledat.',
+          '$count vzpomínek je teď ve složce „memory“ mezi soubory agenta, kde je může dohledat.',
+      many:
+          '$count vzpomínky je teď ve složce „memory“ mezi soubory agenta, kde je může dohledat.',
       few:
-          '$count vzpomínky jsou teď v poznámkách, kde je agent může dohledat.',
-      one: '$count vzpomínka je teď v poznámkách, kde ji agent může dohledat.',
+          '$count vzpomínky jsou teď ve složce „memory“ mezi soubory agenta, kde je může dohledat.',
+      one:
+          '$count vzpomínka je teď ve složce „memory“ mezi soubory agenta, kde ji může dohledat.',
     );
     return '$_temp0';
   }
@@ -14387,6 +14415,13 @@ class WordsCs extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'Stará verze ji spouštěla každý den. Zkontrolujte, jestli je plán takový, jaký chcete.';
+
+  @override
+  String get welcomeNoteGoOn => 'Vaše rutiny smějí dál dělat, co dělaly';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'Stará verze se nikdy neptala. Změnit to můžete na stránce každé rutiny. Tam také můžete určit aplikace, které smí rutina ovládat.';
 
   @override
   String welcomeNoteAsks(String channel) {

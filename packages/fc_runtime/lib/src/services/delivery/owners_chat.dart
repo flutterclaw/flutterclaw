@@ -33,7 +33,7 @@ SessionRecord? ownersChat(
       .list(SessionQuery(agentId: agentId, sources: {channel}, limit: 200))
       .sessions
       .where((session) => session.chatType == 'direct' && session.key != null)
-      .where((chat) => _isWith(kernel, chat, ids))
+      .where((chat) => isChatWith(kernel, chat, ids))
       .firstOrNull;
 }
 
@@ -50,7 +50,8 @@ Set<String> _ownersIn(Kernel kernel, String channel) {
   };
 }
 
-bool _isWith(Kernel kernel, SessionRecord chat, Set<String> ids) {
+/// Whether the direct chat [chat] is with somebody who has one of [ids].
+bool isChatWith(Kernel kernel, SessionRecord chat, Set<String> ids) {
   if (ids.contains(chat.chatId)) return true;
   // On Slack and Discord a direct chat has another id than the person. Whoever
   // wrote there last tells who it is, also before their next message says it.

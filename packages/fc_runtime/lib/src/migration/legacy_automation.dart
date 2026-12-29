@@ -3,7 +3,16 @@ import 'package:fc_core/fc_core.dart';
 import '../api/cron.dart';
 import '../api/refusal.dart';
 import '../services/cron/trigger_rules.dart';
-import '../tools/net/address_guard.dart';
+import '../tools/net/host_kind.dart';
+
+/// A scheduled task of version 1, and [now] the routine it became.
+final class LegacyJob {
+  const LegacyJob({required this.id, required this.task, required this.now});
+
+  final String id;
+  final String task;
+  final CronJob now;
+}
 
 /// A watcher or a place of version 1: what noted that something happened.
 final class LegacySourceOfEvents {
@@ -88,6 +97,9 @@ final class LegacySourceOfEvents {
   final bool isFile;
   final bool isOn;
 
+  /// The same for a copy of it.
+  String get key => '$kind:$id';
+
   /// Null when version 2 cannot wait for it. That of a place is for both ways.
   final CronTrigger? trigger;
 
@@ -143,7 +155,10 @@ final class LegacyRule {
   String get _operator => _condition.str('operator') ?? 'contains';
   String get _value => _condition.str('value') ?? '';
 
-  bool get isForMessages => _isRoute || _type == 'channelMessage';
+  /// The same for a copy of it.
+  String get key => 'rule:$id';
+
+  bool get _isForMessages => _isRoute || _type == 'channelMessage';
 
   /// Whether [other] ran after this one.
   bool leadsTo(LegacyRule other) => _next == other.id;
@@ -167,10 +182,9 @@ final class LegacyRule {
   List<CronTrigger> triggersFrom(LegacySourceOfEvents source) {
     final trigger = source.trigger;
     if (trigger == null ||
+        _isForMessages ||
         _type != '*' && _type != source.kind ||
-        !'${source.kind}:${source.id}'.toLowerCase().contains(
-          _source.toLowerCase(),
-        )) {
+        !_isFrom(source.key)) {
       return const [];
     }
     if (trigger is! PlaceCrossed) {
@@ -193,6 +207,17 @@ final class LegacyRule {
       ),
     ];
   }
+
+  /// Whether [job] set this rule off, which version 1 did when it began. One that
+  /// waited for just anything does not count: it was not about scheduled tasks.
+  bool isSetOffBy(LegacyJob job) =>
+      !_isRoute &&
+      (_type == 'cron' || _type == '*' && '$_source$_field'.isNotEmpty) &&
+      _isFrom('cron:${job.id}') &&
+      _isTrueFor({'job_id': job.id, 'task': job.task});
+
+  bool _isFrom(String source) =>
+      source.toLowerCase().contains(_source.toLowerCase());
 
   /// A field nobody can know beforehand, such as the distance, is never true.
   bool _isTrueFor(Map<String, String> payload) {
@@ -219,7 +244,7 @@ final class LegacyRule {
   /// and never told rules about them.
   CronTrigger? get neverToldTrigger {
     if (_type == 'webhook' && _field.isEmpty) return const WebhookCame();
-    if (!isForMessages) return null;
+    if (!_isForMessages) return null;
     final hasText = _field == 'text' && _operator == 'contains';
     if (_field.isNotEmpty && !hasText) return null;
     final [channel, ...rest] = _source.toLowerCase().split(':');

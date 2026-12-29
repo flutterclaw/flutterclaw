@@ -270,6 +270,9 @@ class WordsUk extends Words {
   String get accountsKeyRefused => 'Ключ не прийнято';
 
   @override
+  String get accountsKeyRestricted => 'Ключу бракує дозволу';
+
+  @override
   String get accountsNoCredit => 'Немає коштів';
 
   @override
@@ -433,6 +436,15 @@ class WordsUk extends Words {
   @override
   String get accountsRefusedText =>
       'Можливо, його видалено чи термін дії минув. Доки ви його не заміните, агенти з цими моделями не зможуть відповідати.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'Цьому ключу не можна використовувати моделі $company';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'Змініть там його дозволи або використайте інший ключ. Доти агенти з цими моделями не зможуть відповідати.';
 
   @override
   String accountsCreditTitle(String company) {
@@ -10333,7 +10345,7 @@ class WordsUk extends Words {
 
   @override
   String get routinesMaySends =>
-      'Після читання вебсторінок чи повідомлень від інших він у тому запуску нічого не надсилає, навіть якщо тут це ввімкнено.';
+      'Після читання вебсторінок чи повідомлень від інших він надсилає щось лише вам, людям, яким ви дозволили, а також людям і на адреси з його завдання.';
 
   @override
   String get routinesMayWasRefused => 'Відхилено в недавньому запуску';
@@ -10473,6 +10485,20 @@ class WordsUk extends Words {
   @override
   String get routinesMayMedia =>
       'Відтворює матеріали з інтернету на цьому телефоні.';
+
+  @override
+  String get routinesMayClipboard => 'Читає те, що ви скопіювали останнім.';
+
+  @override
+  String get routinesMayOpen =>
+      'Відкриває на вашому екрані вебсторінки, посилання й програми.';
+
+  @override
+  String get routinesMayShortcut => 'Запускає швидкі команди, які ви створили.';
+
+  @override
+  String get routinesMayPages =>
+      'Від вашого імені заповнює форми й натискає кнопки на сайтах, адреси яких є в його завданні.';
 
   @override
   String get routinesMayRefused =>
@@ -14334,13 +14360,13 @@ class WordsUk extends Words {
       count,
       locale: localeName,
       other:
-          '$count запису з пам’яті тепер у нотатках агента, де його можна знайти.',
+          '$count запису з пам’яті тепер у папці «memory» серед файлів агента, де його можна знайти.',
       many:
-          '$count записів із пам’яті тепер у нотатках агента, де їх можна знайти.',
+          '$count записів із пам’яті тепер у папці «memory» серед файлів агента, де їх можна знайти.',
       few:
-          '$count записи з пам’яті тепер у нотатках агента, де їх можна знайти.',
+          '$count записи з пам’яті тепер у папці «memory» серед файлів агента, де їх можна знайти.',
       one:
-          '$count запис із пам’яті тепер у нотатках агента, де його можна знайти.',
+          '$count запис із пам’яті тепер у папці «memory» серед файлів агента, де його можна знайти.',
     );
     return '$_temp0';
   }
@@ -14443,6 +14469,14 @@ class WordsUk extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'Стара версія запускала його щодня. Перевірте, чи розклад такий, як вам потрібно.';
+
+  @override
+  String get welcomeNoteGoOn =>
+      'Ваші сценарії можуть робити те саме, що й раніше';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'Стара версія ніколи не запитувала. Це можна змінити на сторінці кожного сценарію. Там також можна вказати застосунки, якими сценарій може керувати.';
 
   @override
   String welcomeNoteAsks(String channel) {

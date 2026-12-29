@@ -12,7 +12,8 @@ import '../kernel/kernel.dart';
 import '../kernel/ports.dart';
 import '../store/message_store.dart';
 import '../tools/pipeline/untrusted.dart' show untrustedOpening;
-import '../tools/policy/session_state.dart' show showsUntrustedText;
+import '../tools/policy/session_state.dart'
+    show showsSecondHandText, showsUntrustedText;
 import '../tools/policy/surface_resolver.dart';
 import 'accounting.dart';
 import 'compaction_plan.dart';
@@ -185,6 +186,7 @@ final class MemoryKeeper {
   List<HistoryRow> _sourceOf(SessionRecord session, List<HistoryRow> replaced) {
     final hasStrangers =
         showsUntrustedText(_kernel, session.id) ||
+        showsSecondHandText(_kernel, session.id) ||
         _kernel.subagents
             .of(session.id)
             .any((child) => showsUntrustedText(_kernel, child.sessionId));

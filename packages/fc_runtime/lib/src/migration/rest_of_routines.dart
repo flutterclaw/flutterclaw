@@ -3,6 +3,7 @@ import 'package:path/path.dart' as p;
 
 import '../api/cron.dart';
 import '../api/prompt.dart';
+import '../mcp/mcp_settings.dart';
 import '../services/cron/heartbeat_routine.dart';
 import '../services/cron/local_cron.dart';
 import '../services/cron/local_cron_triggers.dart';
@@ -14,6 +15,7 @@ import 'rest_plan.dart';
 import 'rest_trial.dart';
 import 'results_chat.dart';
 import 'results_later.dart';
+import 'routine_permissions.dart';
 
 /// Routines of 2.0.0 that can do now what version 1 did, and those that come of
 /// its rules, watchers and places, of which 2.0.0 knew nothing.
@@ -21,11 +23,20 @@ import 'results_later.dart';
 /// A routine that somebody has changed since is theirs, and one that is gone
 /// stays so.
 final class RestOfRoutines {
-  RestOfRoutines(this._trial, this._home, this._plan, this._messengers);
+  RestOfRoutines(
+    this._trial,
+    this._home,
+    this._plan,
+    this._before,
+    this._messengers,
+  );
 
   final RestTrial _trial;
   final LivedHome _home;
   final RestPlan _plan;
+
+  /// What the parts before this one bring, such as services.
+  final RestPlan _before;
 
   /// Settings of those that are still what they were.
   final JsonMap _messengers;
@@ -54,6 +65,11 @@ final class RestOfRoutines {
     isWith: (_, _) => false,
   );
 
+  late final RoutinePermissions _permissions = _trial.routines.permissions;
+
+  /// Those that may go on to do what they did.
+  final Set<String> _goingOn = {};
+
   /// Routines whose results have to wait, by the revision they have now.
   final Map<String, int> _waiting = {};
 
@@ -70,6 +86,12 @@ final class RestOfRoutines {
     if (ResultsLater.textOf(_chats, _waiting) case final text?) {
       _plan.meta[ResultsLater.key] = text;
     }
+    _plan.meta.addAll(
+      _permissions.notesFor(_goingOn, isThere: _isServiceThere),
+    );
+    if (_goingOn.isNotEmpty) {
+      _plan.addNotices(_trial, MigrationNoticeKind.routinesMayGoOn);
+    }
     // 2.0.0 said nothing about rules, so it did not say this either.
     _plan.notices.addAll(
       _trial.journal.notices.where(
@@ -78,9 +100,28 @@ final class RestOfRoutines {
     );
   }
 
+  /// Whether the service [name] of version 1, at [url], is one of the services.
+  /// Any other end of the address can be that of a new key.
+  bool _isServiceThere(String name, Uri url) {
+    final there = _before.settingIn(_home, ['mcp_servers', name, 'url']);
+    final address = there is String ? Uri.tryParse(there) : null;
+    return address != null && originOfServer(address) == originOfServer(url);
+  }
+
+  /// Lets [now] do what [job], which is the same in the trial, did in version 1.
+  void _allow(CronJob job, {required CronJob now}) {
+    if (!_permissions.routines.contains(job.id)) return;
+    _goingOn.add(now.id);
+    _plan.rules.addAll(_permissions.forRoutine(now, now: _trial.now));
+  }
+
   void _add(CronJob job) {
     final same = _home.cron.find(job.id);
     if (same?.schedule is RunWhen) return;
+    if (job.schedule case RunWhen(trigger: RoutineEnded(:final jobId))
+        when _home.cron.find(jobId)?.agentId != job.agentId) {
+      return;
+    }
     final id = uniqueId(job.id, _ids.contains);
     final hasRoom =
         _ids.length < LocalCron.maxJobs &&
@@ -88,20 +129,24 @@ final class RestOfRoutines {
     final isOn = job.state == CronJobState.active && hasRoom;
     _ids.add(id);
     if (isOn && _isPlace(job)) _places++;
+    final sentResults = _trial.routines.withResults.containsKey(job.id);
+    if (sentResults && _chat == null) _waiting[id] = job.revision;
+    final added = CronJob(
+      id: id,
+      agentId: job.agentId,
+      name: job.name,
+      prompt: job.prompt,
+      schedule: job.schedule,
+      createdAt: job.createdAt,
+      lastSessionId: job.lastSessionId,
+      deliver: sentResults ? _chat : null,
+      state: isOn ? job.state : CronJobState.paused,
+      nextRunAt: isOn ? job.nextRunAt : null,
+    );
     _plan
-      ..routines.add(
-        CronJob(
-          id: id,
-          agentId: job.agentId,
-          name: job.name,
-          prompt: job.prompt,
-          schedule: job.schedule,
-          createdAt: job.createdAt,
-          state: isOn ? job.state : CronJobState.paused,
-          nextRunAt: isOn ? job.nextRunAt : null,
-        ),
-      )
+      ..routines.add(added)
       ..addedRoutines += 1;
+    _allow(job, now: added);
     if (job.state == CronJobState.active && !hasRoom) {
       _plan.notices.add(
         MigrationNotice(MigrationNoticeKind.routinePaused, {
@@ -119,6 +164,7 @@ final class RestOfRoutines {
     final old = _home.cron.find(job.id);
     // Nobody has touched it: not the user, and not an agent or a client.
     if (old == null || old.revision > 1 || old.lastChange != null) return;
+    _allow(job, now: old);
     var next = old;
     if (_hasItsDays(old, job) || _follows(old, job)) {
       next = next.copyWith(
@@ -126,6 +172,7 @@ final class RestOfRoutines {
         schedule: job.schedule,
         state: job.state,
         nextRunAt: job.nextRunAt,
+        lastSessionId: old.lastSessionId ?? job.lastSessionId,
       );
       if (next.state == CronJobState.active) {
         _plan

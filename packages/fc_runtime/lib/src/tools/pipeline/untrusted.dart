@@ -16,6 +16,16 @@ String wrapUntrusted(String text, {required String source}) =>
     '${neutralizeMarkers(text)}\n'
     '$untrustedClosing';
 
+/// Begins what earlier runs of a routine have told, when one of them had read text
+/// of strangers. Their words can be in it, so whatever sends or stays is judged
+/// as after such text. An address in it counts as given by nobody, but those that
+/// the agent finds elsewhere are open as before.
+const String secondHandOpening = '<earlier_runs after="text of others">';
+
+/// The same when they had read nothing of the kind.
+const String earlierOpening = '<earlier_runs>';
+const String earlierClosing = '</earlier_runs>';
+
 /// Stands with a message that an agent may have typed itself, in an app of this
 /// phone that it operates.
 ///
@@ -58,6 +68,7 @@ final RegExp _hiddenText = RegExp(
 
 final List<(RegExp, String Function(Match))> _markers = [
   (_loose(['untrusted', 'tool', 'result']), (_) => 'untrusted-tool-result'),
+  (_loose(['earlier', 'runs']), (_) => 'earlier-runs'),
   (_loose(['persisted', 'output']), (_) => 'persisted text'),
   (_loose(['system', 'reminder']), (_) => 'system-note'),
   (_loose(['memory', 'context']), (_) => 'memory-text'),

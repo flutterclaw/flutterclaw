@@ -8,6 +8,7 @@ import '../store/codec.dart';
 import '../store/cron_store.dart';
 import '../store/ledger_store.dart';
 import '../store/message_store.dart';
+import '../store/rule_store.dart';
 import '../store/session_store.dart';
 import '../store/state_db.dart';
 
@@ -22,6 +23,7 @@ final class NewHome {
     : sessions = SessionStore(db, codec),
       messages = MessageStore(db, codec),
       cron = CronStore(db),
+      rules = RuleStore(db),
       meta = MetaStore(db);
 
   /// Starts [path] from nothing.
@@ -60,6 +62,7 @@ final class NewHome {
   final SessionStore sessions;
   final MessageStore messages;
   final CronStore cron;
+  final RuleStore rules;
   final MetaStore meta;
 
   String agentHome(String agentId) => p.join(path, 'agents', agentId);

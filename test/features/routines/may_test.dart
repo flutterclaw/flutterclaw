@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_phone/fc_phone.dart'
     show AppCare, PermissionState, PhoneAbility, PhoneApp;
+import 'package:fc_runtime/src/migration/routine_permissions.dart';
 import 'package:flutter/widgets.dart' show EditableText;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/routines/may/may_tool.dart';
@@ -241,6 +242,57 @@ void main() {
       [for (final rule in app.thisPhone.agents.rules.value) rule.id],
       ['plants send_message'],
     );
+  });
+
+  testWidgets('what a routine of version 1 may do is all on its page', (
+    tester,
+  ) async {
+    final moved = RoutinePermissions.before.keys;
+    final app = await showRoutines(
+      tester,
+      at: editorPlace('phone', 'briefing'),
+      prepare: (app) {
+        app.thisPhone.agents
+          ..toolsOfAll = AgentTools(
+            sets: const [],
+            tools: [
+              for (final tool in moved)
+                // Only an iPhone has it.
+                if (tool != 'run_shortcut')
+                  _tool(tool, 'phone', ToolRisk.outbound),
+            ],
+          )
+          ..rules.value = [
+            for (final tool in moved)
+              ApprovalRule(
+                id: tool,
+                agentId: 'default',
+                toolName: tool,
+                scope: '',
+                label: tool,
+                createdAt: DateTime(2026),
+                routineId: 'briefing',
+              ),
+          ];
+      },
+    );
+    expect(app.phone.facts.isAndroid, isTrue);
+    for (final (title, what) in [
+      ('Clipboard', 'It reads what you have copied last.'),
+      ('Apps', 'It opens web pages, links and apps on your screen.'),
+      ('Browser', 'It fills in forms and taps buttons, as you, on the'),
+      ('Playback', 'It plays things from the internet'),
+    ]) {
+      expect(isOn(tester, title), isTrue, reason: title);
+      expect(find.textContaining(what), findsOneWidget);
+    }
+    expect(find.byType(FcSwitchRow), findsNWidgets(moved.length - 1));
+    expect(find.textContaining('isn’t there at the moment'), findsNothing);
+    expect(
+      find.textContaining('it sends only to you, to people you have let in'),
+      findsOneWidget,
+    );
+    await tester.shoot('routines/may-moved');
   });
 
   testWidgets('apps and people are named one by one', (tester) async {
@@ -530,10 +582,10 @@ void main() {
     expect(find.textContaining('writes to others'), findsOneWidget);
     expect(find.textContaining('settings of the phone'), findsOneWidget);
     expect(mayRow('Notion: search'), findsOneWidget);
-    const never = 'it sends nothing in that run';
-    expect(find.textContaining(never), findsNothing);
+    const only = 'it sends only to you';
+    expect(find.textContaining(only), findsNothing);
     await tapOn(tester, mayRow('Messages'));
-    expect(find.textContaining(never), findsOneWidget);
+    expect(find.textContaining(only), findsOneWidget);
   });
 
   /// The editor for a new routine, with everything it could allow.

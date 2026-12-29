@@ -1,4 +1,5 @@
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart' show ModelRef;
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:test/test.dart';
 
@@ -168,6 +169,67 @@ void main() {
       'fallbacks': ['anthropic/small-1'],
     });
     expect(phone.settingsOf('chef'), isNot(contains('model')));
+  });
+
+  group('an agent with the default model of version 1', () {
+    test('follows the default again', () async {
+      final phone = MovedPhone('moved');
+      expect(phone.settingsOf('default')['model'], 'openai/openai/big-1');
+      await phone.moveRest();
+      expect(phone.settings.object('model')!['default'], 'openai/big-1');
+      expect(phone.settingsOf('default'), isNot(contains('model')));
+      expect(phone.settingsOf('nora')['model'], 'anthropic/small-1');
+      expect(phone.settingsOf('nora')['fallbacks'], contains('openai/big-1'));
+
+      final (:node, channels: _) = await phone.start();
+      final runtime = node.runtime;
+      await runtime.models.connect('fake', apiKey: 'test-key');
+      await runtime.models.setDefault(const ModelRef('fake', 'newer'));
+      expect(
+        {
+          for (final agent in runtime.agents.all)
+            agent.name: '${runtime.models.modelOf(agent)}',
+        },
+        {
+          'Luna': 'fake/newer',
+          'Chef': 'open-bigmodel-cn/hand-1',
+          'Nora': 'anthropic/small-1',
+        },
+      );
+    });
+
+    test('also where 2.0.0 had its name right', () async {
+      final phone = MovedPhone('moved')
+        ..changeOld({
+          'agents': {
+            'defaults': {'model_name': 'Small'},
+          },
+        })
+        ..change({
+          'model': {'default': 'anthropic/small-1'},
+        });
+      await phone.moveRest();
+      expect(phone.settings.object('model')!['default'], 'anthropic/small-1');
+      expect(phone.settingsOf('nora'), isNot(contains('model')));
+      expect(phone.settingsOf('default')['model'], 'openai/big-1');
+    });
+
+    test('keeps it once the user has chosen another default', () async {
+      final phone = MovedPhone('moved')
+        ..change({
+          'model': {'default': 'anthropic/small-1'},
+        });
+      await phone.moveRest();
+      expect(phone.settings.object('model')!['default'], 'anthropic/small-1');
+      expect(phone.settingsOf('default')['model'], 'openai/big-1');
+    });
+
+    test('keeps the one that the user has given it', () async {
+      final phone = MovedPhone('moved')
+        ..changeAgent('default', {'model': 'groq/fast-1'});
+      await phone.moveRest();
+      expect(phone.settingsOf('default')['model'], 'groq/fast-1');
+    });
   });
 
   test('an agent is known again in another time zone', () async {

@@ -13,6 +13,7 @@ import '../text_window.dart';
 import '../tool_failure.dart';
 import '../tool_traits.dart';
 import 'agent_reference.dart';
+import 'found_notes.dart';
 import 'session_status.dart';
 
 /// `session_search`: finds and reads earlier conversations. They are nobody
@@ -30,7 +31,8 @@ final class SessionSearchTool extends Tool
     name: 'session_search',
     description:
         'Search or read past conversations. query finds conversations that '
-        'mention something; query with session_id searches inside one; '
+        'mention something, and your older notes in the folder memory; query '
+        'with session_id searches inside one; '
         'session_id with around_message_id shows the messages around a match; '
         'session_id alone reads the conversation; without arguments you get '
         'the most recent ones. status tells the model, the tokens and the cost '
@@ -331,7 +333,22 @@ final class SessionSearchTool extends Tool
       for (final hit in hits)
         if (seen.add(hit.session.id)) hit,
     ].take(limit).toList();
-    if (shown.isEmpty) {
+    // Those of another agent are not among its chats, which the user allows.
+    final self = agentId == context.agentId
+        ? _kernel.agents.find(agentId)
+        : null;
+    final notes = self == null || !roles.contains('assistant')
+        ? const <String>[]
+        : foundNotes(
+            self,
+            query,
+            limit: limit,
+            isNothingElseFound: shown.isEmpty,
+            after: after,
+            before: before,
+            sort: arguments.str('sort'),
+          );
+    if (shown.isEmpty && notes.isEmpty) {
       return ToolResult(
         text: 'No earlier conversation mentions "${oneLine(query, 200)}".',
         summary: context.say('Nothing found'),
@@ -356,10 +373,17 @@ final class SessionSearchTool extends Tool
         ]);
       }
     }
-    out.add('\nRead on with session_id and around_message_id.');
     return ToolResult(
-      text: out.join('\n'),
-      summary: context.say('Found: {count}', {'count': shown.length}),
+      text: [
+        ...out,
+        ...notes,
+        '',
+        if (shown.isNotEmpty) 'Read on with session_id and around_message_id.',
+        if (notes.isNotEmpty) 'Read a file of notes with read_file.',
+      ].join('\n'),
+      summary: context.say('Found: {count}', {
+        'count': shown.length + notes.length,
+      }),
       data: _dataOf(shown.map((hit) => hit.session)),
     );
   }

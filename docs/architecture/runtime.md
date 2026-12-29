@@ -19,10 +19,10 @@ contracts themselves are documented in `packages/fc_runtime/lib/src/api`.
     SOUL.md                   personality, written by the user
     memories/MEMORY.md        notes of the agent, entries separated by §
     memories/USER.md          what it knows about the user, same format
-    memories/daily/           journal; not part of the prompt
     skills/<category>/<name>/SKILL.md
     workspace/                the only place file tools can reach
       AGENTS.md               standing instructions
+      memory/                 older notes, such as those of version 1 for each day
       attachments/            copies of files that came with messages
       .trash/                 deleted files, for 30 days
 ```
@@ -139,6 +139,9 @@ One state machine runs every turn, for every surface:
 
 A model that does not answer, is overloaded or gone, whose key is refused or whose credit is used up is
 replaced by the next one of `modelsFor`. A refusal of the content is an answer and changes nothing.
+A key of OpenAI can be restricted. When it lacks only the Responses API (`Missing scopes: api.responses.write`), the same
+request goes out over chat completions, and `RouteMemory` keeps that for the key until the app starts again. A key that lacks
+more is `keyRestricted`: it is right, so nobody is told to look for a typing error.
 
 | `fallbacks` of the agent, or else `model.fallbacks` | Who takes over |
 |---|---|
@@ -536,7 +539,7 @@ covers another. The rule `web_address` for a site is shared by all tools that op
 addresses. `ToolService.allowInRoutine` stores a rule for one routine instead,
 which covers all a tool does there. With `apps` and `people` in `cronjob_manage` the card of the routine
 asks for the apps it uses on the screen, and the answer is kept for each of them. It ends with the routine and, for a tool of an
-MCP server, when the server describes it differently. When an agent changes the task
+MCP server, when the server describes it differently. It [holds after text of others](security.md#what-a-routine-sends-after-text-of-others) for whom the user has chosen. When an agent changes the task
 of such a routine, the user is asked again. Some actions have no "always" at all, such as deleting an event or
 answering a notification. Rules are listed on the page of the agent, under *When it asks*, and can be taken back
 there.
@@ -583,7 +586,8 @@ in a new chat creates its session first, and a call without a word leaves none b
 ## Memory and skills
 
 Memory is small on purpose: 2,200 characters of notes and 1,375 about the user,
-the limits of Hermes. The agent keeps it tidy instead of appending for ever; full
+the limits of Hermes. Only who brings more from version 1 [has higher ones](migration.md#what-becomes-what).
+The agent keeps it tidy instead of appending for ever; full
 conversations are found with `session_search`. The prompt of a group conversation never
 has it, whoever writes there. A group has two prompts, one for its owner and one for everybody else
 (`Principal.isOwnerInGroup`), and a turn gets the one of the person it answers.
@@ -599,6 +603,18 @@ single app, such as where its search is, the tool adds itself when the app is op
 
 Who replaces a whole text or all memories gives the version they have read as `base`. If the
 agent has written in between, the call is refused with `revision_conflict`.
+
+### Older notes
+
+An agent can have more notes as files in the folder `memory` of its workspace. Version 1 wrote one there for each day, and
+what was too long for a prompt is there after the update. The prompt does not hold them. After the memory, and for whoever
+gets that, one line says how many there are, from when to when, and with which tools the agent finds them. Of their names it
+quotes only one that the app itself gives, because any other can come from a web page.
+
+`session_search` finds them as well (`searchNotes`), after the conversations: for each file the paragraph that says the
+most, without regard to capitals and accents. Notes with only some of the words are shown when nothing else was found. An
+agent that looks into the conversations of another one does not see its notes. A folder or a file that is a link counts as
+absent.
 
 ### Before a summary
 
@@ -661,6 +677,20 @@ a row the job is paused and the user is told.
 A run that gives work to helpers goes on until the last of them has reported, and the
 answer to that report is its result; what the agent says in between is delivered nowhere. A run that
 ends in another way takes its helpers along.
+
+Each run has a conversation of its own, so its prompt says when the last one was and how it ended, and has what the last ten
+told: their answers, and what they sent with `notify` or `send_message`, the latest first and about 4,000 characters in all. A
+task such as "a word that you never sent before" needs it. It is [data and not a task](security.md#what-a-routine-sends-after-text-of-others). A routine of
+version 1 begins with the conversation it had there, which `meta` remembers (`cron.before.<id>`) until ten runs have followed.
+When the task names tools of version 1, the prompt says what they are called now, and so does the answer to a call of one.
+
+### The heartbeat
+
+The routine whose task is `HeartbeatRoutine.prompt` does what is in `HEARTBEAT.md` of the agent. The lines of that file, without headings and
+comments, go into the message of the run: they are a task of the user, with all addresses in them. When there is
+none, the run ends as silent without asking a model. So the file is guarded like `AGENTS.md`.
+
+### Runs and results
 
 A run can be stopped (`CronService.cancel`). A job says who changed it last, and its
 runs count as unread until somebody opens their session or calls `markRead`. A result

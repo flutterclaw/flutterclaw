@@ -11,7 +11,6 @@ import '../../store/cron_event_store.dart';
 import '../../tools/net/safe_http.dart';
 import 'cron_look.dart';
 import 'cron_trigger_host.dart';
-import 'trigger_text.dart';
 
 final Logger _log = Logger('fc.cron');
 
@@ -196,7 +195,8 @@ final class TriggerLooks {
             },
             headline: switch (trigger) {
               PageChanged(:final url) =>
-                'The page ${shownPage(url)} changed since the last look:',
+                // With its scheme, so that the agent can open exactly this.
+                'The page $url changed since the last look:',
               FileChanged(:final path) =>
                 'The file "$path" in the workspace changed since the last '
                     'look:',

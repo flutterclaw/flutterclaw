@@ -22,7 +22,7 @@ void main() {
     all(HostKind.home, HostPlace.likely, [
       'printer.local', 'PRINTER.LOCAL.', 'nas.home.arpa', 'pi.lan', //
       'db.internal', 'nas.home', 'nas.localdomain', 'nas.fritz.box',
-      'phone.tail1234.ts.net', '１９２.１６８.１.１', '192。168。1。1',
+      'fritz.box', 'phone.tail1234.ts.net', '１９２.１６８.１.１', '192。168。1。1',
     ]);
   });
 
@@ -68,6 +68,34 @@ void main() {
       'nas', '10.1', '3232235777', 'settings.local', 'notes.home', //
     ]);
     all(HostKind.public, HostPlace.likely, ['nas', '10.1', '3232235777']);
+  });
+
+  test('an address leads home when its host does', () {
+    bool isHome(String url) => isAtHome(Uri.parse(url));
+    for (final url in [
+      'http://localhost:11434/v1',
+      'http://192.168.1.4:1234',
+      'http://[fd12:3456::1]:8080',
+      'http://nas:11434/v1',
+      'http://pc.local',
+      'http://nas.fritz.box:11434/v1',
+      'http://nas.home',
+      'http://nas.localdomain/v1',
+      'https://pc.tail1234.ts.net',
+    ]) {
+      expect(isHome(url), isTrue, reason: url);
+    }
+    for (final url in [
+      'http://8.8.8.8:8000/v1',
+      'http://134744072',
+      'https://example.com',
+      'http://home.example.com',
+      'http://fritz.box.example.com',
+      'http://notfritz.box',
+      '',
+    ]) {
+      expect(isHome(url), isFalse, reason: url);
+    }
   });
 
   test('an unusual spelling is shown with its meaning', () {

@@ -497,6 +497,7 @@
   "The phone was too hot, so the agent stopped.": "El teléfono estaba demasiado caliente, así que el agente se detuvo.",
   "The app was closed before the answer was complete.": "La app se cerró antes de que la respuesta estuviera completa.",
   "The AI provider does not accept the sign-in any more. The key may have expired.": "El proveedor de IA ya no acepta el inicio de sesión. Puede que la clave haya vencido.",
+  "The key is not allowed to do this. Change its permissions at the AI provider, or use another key.": "La clave no tiene permiso para esto. Cambia sus permisos en el proveedor de IA o usa otra clave.",
   "There is no credit left at the AI provider.": "No queda saldo en el proveedor de IA.",
   "The limit of the AI provider is reached. This passes by itself after some time.": "Se alcanzó el límite del proveedor de IA. Se resuelve solo pasado un tiempo.",
   "The AI provider is overloaded. This usually passes within a minute.": "El proveedor de IA está saturado. Suele pasar en menos de un minuto.",

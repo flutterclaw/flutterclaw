@@ -2,6 +2,7 @@ import 'dart:collection';
 
 import 'package:fc_llm/fc_llm.dart' show ToolCallPart;
 
+import '../../api/cron.dart';
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../net/host_name.dart';
@@ -62,6 +63,26 @@ final class GivenAddresses {
     return 0;
   }
 
+  /// Whether somebody has written all of [url].
+  bool isGiven(String sessionId, Uri url) => switch (WebAddress.of(url)) {
+    final address? => givenLength(sessionId, address) == address.text.length,
+    null => false,
+  };
+
+  /// Whether the user has given the agent [url]: in what they write here, in what
+  /// it reads at the beginning, or in a skill. Links on pages do not count.
+  bool isOfUser(String sessionId, Uri url) {
+    final address = WebAddress.of(url);
+    if (address == null) return false;
+    final id = _conversationOf(sessionId);
+    final site = _upToDate(id, address);
+    final end = _numbers.ofEnds(address).last;
+    return site.isOfPeople(end) ||
+        !address.text.contains('#') &&
+            _numbers.ofPages(address).any(site.isOfPeople) ||
+        _ofPrompt(id).contains(end);
+  }
+
   /// Whether the user has written [words] in this conversation, one after the
   /// other.
   bool isSaid(String sessionId, String words) =>
@@ -74,12 +95,14 @@ final class GivenAddresses {
 
   /// What the agent reads at the beginning of each conversation: who it is, its
   /// memory and its skills. Nothing gets there without the user, once text of
-  /// strangers was seen.
+  /// strangers was seen. The same goes for the page that a routine watches.
   Set<int> _ofPrompt(String sessionId) {
-    final system = _kernel.store.sessions.frame(sessionId).system;
-    if (system == null) return const {};
     final numbers = <int>{};
-    for (final text in [system.stable, system.context]) {
+    if (_watchedPage(sessionId) case final page?) {
+      numbers.addAll(_numbers.ofEnds(page));
+    }
+    final system = _kernel.store.sessions.frame(sessionId).system;
+    for (final text in [?system?.stable, ?system?.context]) {
       findAddresses(text, (url) {
         if (WebAddress.of(url) case final address?) {
           numbers.addAll(_numbers.ofEnds(address));
@@ -87,6 +110,16 @@ final class GivenAddresses {
       });
     }
     return numbers;
+  }
+
+  /// The page for whose changes the routine behind [sessionId] waits.
+  WebAddress? _watchedPage(String sessionId) {
+    final cron = _kernel.store.cron;
+    final jobId = cron.jobOf(sessionId);
+    return switch (jobId == null ? null : cron.find(jobId)?.schedule) {
+      RunWhen(trigger: PageChanged(:final url)) => WebAddress.of(url),
+      _ => null,
+    };
   }
 
   KnownSite _upToDate(String id, WebAddress address) {
@@ -180,6 +213,8 @@ final class KnownSite {
       _recent.contains(number) ||
       _older.contains(number) ||
       _ofPeople.contains(number);
+
+  bool isOfPeople(int number) => _ofPeople.contains(number);
 
   void add(Iterable<int> numbers, {bool isOfPeople = false}) {
     if (isOfPeople && _ofPeople.length < _limit) {

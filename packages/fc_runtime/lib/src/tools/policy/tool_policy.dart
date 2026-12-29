@@ -18,6 +18,7 @@ import 'command_finding.dart';
 import 'command_floor.dart';
 import 'delegation.dart';
 import 'own_request_rule.dart';
+import 'routine_recipients.dart';
 import 'session_state.dart';
 import 'shown_action.dart';
 import 'stranger_text.dart';
@@ -29,16 +30,17 @@ import 'tool_rules.dart';
 /// `docs/architecture/security.md`: a refusal can come from any step, a
 /// permission only from the end.
 final class ToolPolicy {
-  ToolPolicy(this._kernel, this._states, GivenAddresses given)
+  ToolPolicy(this._kernel, this._states, this._given)
     : _strangers = StrangerText(_kernel, _states),
       _ownRequests = OwnRequestRule(
         _kernel,
         _states,
         StrangerText(_kernel, _states),
-        given,
+        _given,
       );
 
   final Kernel _kernel;
+  final GivenAddresses _given;
   final ToolSessionStates _states;
   final StrangerText _strangers;
   final OwnRequestRule _ownRequests;
@@ -338,11 +340,11 @@ final class ToolPolicy {
         rule != RuleEffect.ask &&
         !isByName &&
         switch (routineId) {
-          final jobId? => _kernel.store.rules.allows(
+          final jobId? => _kernel.store.rules.allowsInRoutine(
             agentId: agent.id,
             toolName: tool.name,
-            scope: null,
             jobId: jobId,
+            scope: routineScopeOf(tool),
             now: _kernel.now,
           ),
           null => false,
@@ -372,6 +374,21 @@ final class ToolPolicy {
       );
     }
 
+    final isForRoutine = isAllowedInRoutine || _isNamedForRoutine(tool, origin);
+    final obstacle =
+        isUntrusted && isForRoutine && isSensitiveAfterUntrusted(risk)
+        ? _obstacleInRoutine(
+            tool,
+            arguments,
+            context,
+            origin,
+            isAllowed: isAllowedInRoutine,
+          )
+        : null;
+    final holdsInRoutine =
+        isForRoutine &&
+        (keepsAnswer || _isForRoutines(tool) && obstacle == null);
+
     final isNamedStanding = findings.any((finding) => finding.staysForever);
     final writesStanding =
         isNamedStanding ||
@@ -385,10 +402,7 @@ final class ToolPolicy {
         (writesStanding ? strangerWouldStay : null) ??
         (isUntrusted &&
                 (isSensitiveAfterUntrusted(risk) || sendsData) &&
-                !(standsAfterStrangers && hasStoredAnswer ||
-                    keepsAnswer &&
-                        (isAllowedInRoutine ||
-                            _isNamedForRoutine(tool, origin)))
+                !(standsAfterStrangers && hasStoredAnswer || holdsInRoutine)
             ? FreshReason.strangerInTurn
             : null) ??
         (sendsData ? FreshReason.strangerInChat : null) ??
@@ -446,6 +460,13 @@ final class ToolPolicy {
     if (freshReason == FreshReason.ownRequest &&
         !_kernel.interactions.canAsk(by)) {
       return CallRefused(OwnRequestRule.refusalOf(unasked));
+    }
+    if (freshReason == FreshReason.strangerInTurn &&
+        obstacle != null &&
+        !_kernel.interactions.canAsk(by)) {
+      return CallRefused(
+        'Text from others is in this conversation, so $obstacle',
+      );
     }
     final shown = switch (freshReason) {
       null => action,
@@ -661,6 +682,32 @@ final class ToolPolicy {
   static String routineScopeOf(Tool tool) => tool is HasChangingDefinition
       ? (tool as HasChangingDefinition).definitionScope
       : '';
+
+  /// Whether what a routine may do with [tool] goes on after it has read text of
+  /// others: the user knows who gets something, or what the tool does.
+  static bool _isForRoutines(Tool tool) =>
+      tool is NamesRecipients || tool is HasChangingDefinition;
+
+  /// What keeps a permission of a routine from holding after text of others, in
+  /// words for the model.
+  String? _obstacleInRoutine(
+    Tool tool,
+    JsonMap arguments,
+    ToolContext context,
+    Origin origin, {
+    required bool isAllowed,
+  }) => switch (tool) {
+    final NamesRecipients sender => sender.strangeRecipient(
+      arguments,
+      RoutineRecipients(_kernel, _given, _ownRequests, context, origin),
+    ),
+    // Naming the tools of a server says nothing about what they have become.
+    HasChangingDefinition() when !isAllowed =>
+      '${tool.name} can only be used as the user has allowed it. It is new, or '
+          'its server has changed it. The user can allow it for this routine in '
+          'its settings.',
+    _ => null,
+  };
 
   /// Whether the user named the toolset when setting up this routine.
   bool _isNamedForRoutine(Tool tool, Origin origin) =>

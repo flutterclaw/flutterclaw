@@ -5,6 +5,7 @@ import '../services/agents/local_agents.dart';
 import 'agent_import.dart';
 import 'channel_import.dart';
 import 'chat_address.dart';
+import 'chats_import.dart';
 import 'home_builder.dart';
 import 'leftover_import.dart';
 import 'legacy_chats.dart';
@@ -17,6 +18,7 @@ import 'migration_progress.dart';
 import 'new_home.dart';
 import 'provider_import.dart';
 import 'routine_import.dart';
+import 'routine_permissions.dart';
 import 'secret_transfer.dart';
 import 'settings_import.dart';
 import 'transcript_import.dart';
@@ -39,7 +41,9 @@ final class RestTrial {
     required this.channels,
     required this.routines,
     required this.webTasks,
+    required this.modelsOfChats,
     required this.numbers,
+    required this.now,
   });
 
   static Future<RestTrial> run({
@@ -52,7 +56,7 @@ final class RestTrial {
     required Pace pace,
     required DateTime now,
   }) async {
-    final config = _withProgramsLast(HomeBuilder.readConfig(files, journal));
+    final config = _withLeftOutLast(HomeBuilder.readConfig(files, journal));
     final agents = AgentImport.plan(config, files);
     final numbers = numbersOfVersion1(whatsAppLink);
     final found = await LegacyChats.find(files, pace);
@@ -73,12 +77,23 @@ final class RestTrial {
       whatsAppLink: whatsAppLink,
     );
     await channels.run();
-    final routines = RoutineImport(files, home, journal, now);
+    final routines = RoutineImport(
+      files,
+      home,
+      journal,
+      now,
+      permissions: RoutinePermissions(
+        turnedOff: config.section('tools').strings('disabled').toSet(),
+        services: RoutinePermissions.servicesIn(
+          settings.settings.object('mcp_servers'),
+        ),
+      ),
+    );
     // Where results go depends on what the user has done since.
     await routines.run(
       agents,
       heartbeat: config.section('heartbeat'),
-      sessionOfJob: const {},
+      sessionOfRoutine: chats.ofRoutines,
       deliver: null,
     );
     await LeftoverImport(
@@ -97,7 +112,9 @@ final class RestTrial {
       channels: channels,
       routines: routines,
       webTasks: chats.webTasks,
+      modelsOfChats: chats.models,
       numbers: numbers,
+      now: now,
     );
   }
 
@@ -115,20 +132,33 @@ final class RestTrial {
   /// in `state.db`.
   final Map<String, String> webTasks;
 
+  /// What version 1 called the model of each conversation that had one of its own,
+  /// by its id in `state.db`.
+  final Map<String, String> modelsOfChats;
+
   /// See `numbersOfVersion1`.
   final Map<String, String> numbers;
 
-  /// 2.0.0 left services that are programs out, so the others have the names
-  /// they get without them.
-  static LegacyConfig _withProgramsLast(LegacyConfig config) {
-    bool isProgram(JsonMap server) => server.str('transport_type') == 'stdio';
+  /// When it was made.
+  final DateTime now;
+
+  /// Whether 2.0.0 left the MCP server [server] of version 1 out: it ran no
+  /// programs, and refused an address with an @ anywhere in it.
+  static bool isLeftOut(JsonMap server) =>
+      server.str('transport_type') == 'stdio' ||
+      '${Uri.tryParse(server.text('base_url') ?? server.text('url') ?? '')}'
+          .contains('@');
+
+  /// The servers that 2.0.0 did not leave out have the names they get without
+  /// the others.
+  static LegacyConfig _withLeftOutLast(LegacyConfig config) {
     final servers = config.json.objects('mcp_servers');
-    return servers.any(isProgram)
+    return servers.any(isLeftOut)
         ? LegacyConfig.of({
             ...config.json,
             'mcp_servers': [
-              ...servers.where((server) => !isProgram(server)),
-              ...servers.where(isProgram),
+              ...servers.where((server) => !isLeftOut(server)),
+              ...servers.where(isLeftOut),
             ],
           })
         : config;
@@ -164,6 +194,7 @@ final class _OldChats {
         }
         continue;
       }
+      if (chat.entry?.model case final model?) models[it.id] = model;
       if (numbers[it.chatId] ?? it.chatId case final id?) {
         messengers.add(
           channel: it.source,
@@ -172,6 +203,10 @@ final class _OldChats {
           isInUse: chat.entry != null || !found.hasList,
           usedAt: it.usedAt,
         );
+      }
+      if (chat.entry?.key ?? chat.keyIn(files) case final key?
+          when ChatsImport.isOfRoutine(key)) {
+        ofRoutines[key] = it.id;
       }
       // Version 1 went on with those that were still on its list.
       final key = chat.entry?.key;
@@ -185,4 +220,8 @@ final class _OldChats {
 
   final MessengerChats messengers = MessengerChats();
   final Map<String, String> webTasks = {};
+  final Map<String, String> models = {};
+
+  /// See [ChatsImport.sessionOfRoutine].
+  final Map<String, String> ofRoutines = {};
 }

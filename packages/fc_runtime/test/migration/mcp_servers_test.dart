@@ -4,6 +4,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:test/test.dart';
 
+import '../mcp/fake_mcp_server.dart';
 import 'support.dart';
 
 const _key = 'secret-key-0001';
@@ -52,22 +53,73 @@ void main() {
     });
   }
 
-  test('one of a hosted service can be changed after that', () async {
-    const path = 'https://server.example.com/@owner/server/mcp';
+  test('also without encryption, and then the user is told', () async {
+    const address = 'http://mcp.example.com/mcp?token=$_key';
+    final (server, notices) = await update({
+      'name': 'Search',
+      'base_url': address,
+    });
+    expect(
+      (server.isEnabled, '${server.url}'),
+      (true, 'http://mcp.example.com/mcp?token=***'),
+    );
+    expect(phone.host.secrets.values['mcp_address_search'], address);
+    expect(notices, isEmpty);
+    expect(
+      noticesOf(
+        phone.report,
+        MigrationNoticeKind.addressNotEncrypted,
+      ).map((notice) => notice.values),
+      [
+        {'kind': 'mcp', 'name': 'search'},
+      ],
+    );
+  });
+
+  test('one of a hosted service works and can be changed after that', () async {
+    final hosted = await FakeMcpServer.start(
+      '2026-07-28',
+      address: '127.0.0.2',
+    );
+    final asked = <String>{};
+    hosted.intercept = (request, _) async {
+      asked.add('${request.uri}');
+      if (request.uri.queryParameters['api_key'] == _key) return false;
+      request.response.statusCode = 401;
+      await request.response.close();
+      return true;
+    };
+    const place = '/@owner/server/mcp';
+    String at(String rest) => 'http://127.0.0.2:${hosted.port}$place$rest';
     final (server, _) = await update({
       'name': 'Hosted',
-      'base_url': '$path?api_key=$_key&profile=home',
+      'base_url': at('?api_key=$_key&profile=home'),
     });
-    expect('${server.url}', '$path?api_key=***&profile=home');
+    expect('${server.url}', at('?api_key=***&profile=home'));
     final mcp = runtime.mcp;
-    final off = await mcp.save(server.copyWith(isEnabled: false));
-    expect(off.isEnabled, isFalse);
-    final named = await mcp.save(off.copyWith(title: () => 'Search'));
-    expect((named.title, named.url), ('Search', server.url));
-    expect(
-      phone.host.secrets.values,
-      containsValue('$path?api_key=$_key&profile=home'),
+    final ready = await mcp.reconnect('hosted');
+    expect(ready.state, McpConnectionState.ready, reason: ready.error);
+    expect(asked, {'$place?api_key=$_key&profile=home'});
+
+    asked.clear();
+    final off = await mcp.save(ready.copyWith(isEnabled: false));
+    expect((off.isEnabled, asked.isEmpty), (false, true));
+    final on = await mcp.save(
+      off.copyWith(isEnabled: true, title: () => 'Search'),
     );
+    expect(on.state, McpConnectionState.ready, reason: on.error);
+    expect((on.title, on.url), ('Search', server.url));
+    expect(asked, {'$place?api_key=$_key&profile=home'});
+
+    asked.clear();
+    final edited = await mcp.save(
+      McpServer(
+        name: 'hosted',
+        url: Uri.parse(at('?api_key=***&profile=work')),
+      ),
+    );
+    expect(edited.state, McpConnectionState.ready, reason: edited.error);
+    expect(asked, {'$place?api_key=$_key&profile=work'});
   });
 
   test('headers that every request has turn nothing off', () async {

@@ -250,6 +250,9 @@ class WordsZh extends Words {
   String get accountsKeyRefused => '密钥未被接受';
 
   @override
+  String get accountsKeyRestricted => '密钥缺少权限';
+
+  @override
   String get accountsNoCredit => '余额已用完';
 
   @override
@@ -401,6 +404,14 @@ class WordsZh extends Words {
 
   @override
   String get accountsRefusedText => '它可能已被删除或已过期。在更换之前，使用这些模型的智能体无法回答。';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return '此密钥不能使用 $company 的模型';
+  }
+
+  @override
+  String get accountsRestrictedText => '请在那里更改其权限，或使用其他密钥。在此之前，使用这些模型的智能体无法回答。';
 
   @override
   String accountsCreditTitle(String company) {
@@ -9797,7 +9808,7 @@ class WordsZh extends Words {
   }
 
   @override
-  String get routinesMaySends => '在读取网页或他人消息之后，该次运行中它不会发送任何内容，即使这里已开启。';
+  String get routinesMaySends => '在读取网页或他人消息之后，它只会发送给你、你允许的人，以及任务中写明的人和地址。';
 
   @override
   String get routinesMayWasRefused => '最近一次运行中被拒绝';
@@ -9922,6 +9933,18 @@ class WordsZh extends Words {
 
   @override
   String get routinesMayMedia => '它会在本机上播放来自互联网的内容。';
+
+  @override
+  String get routinesMayClipboard => '它会读取你最近复制的内容。';
+
+  @override
+  String get routinesMayOpen => '它会在你的屏幕上打开网页、链接和应用。';
+
+  @override
+  String get routinesMayShortcut => '它会运行你创建的快捷指令。';
+
+  @override
+  String get routinesMayPages => '它会以你的身份在任务中写有地址的网站上填写表单并点按按钮。';
 
   @override
   String get routinesMayRefused => '本机不允许 FlutterClaw 这样做。请在手机的设置中允许。';
@@ -13455,7 +13478,7 @@ class WordsZh extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 条记忆已移到它的笔记中，需要时可以查阅。',
+      other: '$count 条记忆已移到它的文件中的“memory”文件夹，需要时可以查阅。',
     );
     return '$_temp0';
   }
@@ -13548,6 +13571,13 @@ class WordsZh extends Words {
 
   @override
   String get welcomeNoteDaysAbout => '旧版本每天都运行它。请检查时间安排是否符合你的需要。';
+
+  @override
+  String get welcomeNoteGoOn => '你的定时任务可以继续做以前做的事';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      '旧版本从不询问。你可以在每个定时任务的页面上更改。也可以在那里指定定时任务可以操作的应用。';
 
   @override
   String welcomeNoteAsks(String channel) {

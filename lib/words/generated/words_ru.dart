@@ -271,6 +271,9 @@ class WordsRu extends Words {
   String get accountsKeyRefused => 'Ключ не принят';
 
   @override
+  String get accountsKeyRestricted => 'Ключу не хватает разрешения';
+
+  @override
   String get accountsNoCredit => 'Нет средств';
 
   @override
@@ -433,6 +436,15 @@ class WordsRu extends Words {
   @override
   String get accountsRefusedText =>
       'Возможно, он удалён или истёк срок его действия. Пока вы его не замените, агенты с этими моделями не смогут отвечать.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'Этому ключу нельзя использовать модели $company';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'Измените там его разрешения или используйте другой ключ. До этого агенты с этими моделями не смогут отвечать.';
 
   @override
   String accountsCreditTitle(String company) {
@@ -10334,7 +10346,7 @@ class WordsRu extends Words {
 
   @override
   String get routinesMaySends =>
-      'Прочитав веб-страницы или чужие сообщения, он в этом запуске ничего не отправляет, даже если это здесь включено.';
+      'Прочитав веб-страницы или чужие сообщения, он отправляет что-либо только вам, тем, кому вы разрешили писать, а также людям и на адреса из его задания.';
 
   @override
   String get routinesMayWasRefused => 'Недавно в этом было отказано';
@@ -10474,6 +10486,21 @@ class WordsRu extends Words {
   @override
   String get routinesMayMedia =>
       'Воспроизводит на этом телефоне материалы из интернета.';
+
+  @override
+  String get routinesMayClipboard => 'Читает то, что вы скопировали последним.';
+
+  @override
+  String get routinesMayOpen =>
+      'Открывает на вашем экране веб-страницы, ссылки и приложения.';
+
+  @override
+  String get routinesMayShortcut =>
+      'Запускает быстрые команды, которые вы создали.';
+
+  @override
+  String get routinesMayPages =>
+      'От вашего имени заполняет формы и нажимает кнопки на сайтах, адреса которых есть в его задании.';
 
   @override
   String get routinesMayRefused =>
@@ -14327,11 +14354,13 @@ class WordsRu extends Words {
       count,
       locale: localeName,
       other:
-          '$count записи из памяти перенесены в заметки, где их можно найти.',
+          '$count записи из памяти перенесены в папку «memory» среди файлов агента, где их можно найти.',
       many:
-          '$count записей из памяти перенесены в заметки, где их можно найти.',
-      few: '$count записи из памяти перенесены в заметки, где их можно найти.',
-      one: '$count запись из памяти перенесена в заметки, где её можно найти.',
+          '$count записей из памяти перенесены в папку «memory» среди файлов агента, где их можно найти.',
+      few:
+          '$count записи из памяти перенесены в папку «memory» среди файлов агента, где их можно найти.',
+      one:
+          '$count запись из памяти перенесена в папку «memory» среди файлов агента, где её можно найти.',
     );
     return '$_temp0';
   }
@@ -14437,6 +14466,14 @@ class WordsRu extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'Старая версия запускала его каждый день. Проверьте, то ли расписание вам нужно.';
+
+  @override
+  String get welcomeNoteGoOn =>
+      'Ваши сценарии могут делать то же, что и раньше';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'Старая версия никогда не спрашивала. Это можно изменить на странице каждого сценария. Там же можно указать приложения, которыми сценарий может управлять.';
 
   @override
   String welcomeNoteAsks(String channel) {

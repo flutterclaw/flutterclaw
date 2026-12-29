@@ -255,6 +255,9 @@ class WordsTh extends Words {
   String get accountsKeyRefused => 'คีย์ใช้ไม่ได้';
 
   @override
+  String get accountsKeyRestricted => 'คีย์ขาดสิทธิ์';
+
+  @override
   String get accountsNoCredit => 'เครดิตหมด';
 
   @override
@@ -412,6 +415,15 @@ class WordsTh extends Words {
   @override
   String get accountsRefusedText =>
       'คีย์อาจถูกลบหรือหมดอายุแล้ว เอเจนต์ที่ใช้โมเดลเหล่านี้จะตอบไม่ได้จนกว่าคุณจะเปลี่ยนคีย์';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'คีย์นี้ใช้โมเดลของ $company ไม่ได้';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'เปลี่ยนสิทธิ์ของคีย์ที่นั่น หรือใช้คีย์อื่น ระหว่างนี้เอเจนต์ที่ใช้โมเดลเหล่านี้จะตอบไม่ได้';
 
   @override
   String accountsCreditTitle(String company) {
@@ -10095,7 +10107,7 @@ class WordsTh extends Words {
 
   @override
   String get routinesMaySends =>
-      'หลังจากอ่านหน้าเว็บหรือข้อความจากคนอื่นแล้ว กิจวัตรจะไม่ส่งอะไรในรอบนั้น แม้จะเปิดไว้ที่นี่';
+      'หลังจากอ่านหน้าเว็บหรือข้อความจากคนอื่นแล้ว กิจวัตรจะส่งถึงคุณ คนที่คุณอนุญาต รวมถึงคนและที่อยู่ที่ระบุไว้ในงานเท่านั้น';
 
   @override
   String get routinesMayWasRefused => 'ถูกปฏิเสธในรอบล่าสุด';
@@ -10229,6 +10241,19 @@ class WordsTh extends Words {
 
   @override
   String get routinesMayMedia => 'เล่นสื่อจากอินเทอร์เน็ตบนโทรศัพท์เครื่องนี้';
+
+  @override
+  String get routinesMayClipboard => 'อ่านสิ่งที่คุณคัดลอกล่าสุด';
+
+  @override
+  String get routinesMayOpen => 'เปิดหน้าเว็บ ลิงก์ และแอปบนหน้าจอของคุณ';
+
+  @override
+  String get routinesMayShortcut => 'เรียกใช้คำสั่งลัดที่คุณสร้างไว้';
+
+  @override
+  String get routinesMayPages =>
+      'กรอกแบบฟอร์มและแตะปุ่มในนามของคุณ บนเว็บไซต์ที่มีที่อยู่ระบุไว้ในงาน';
 
   @override
   String get routinesMayRefused =>
@@ -13956,7 +13981,7 @@ class WordsTh extends Words {
       count,
       locale: localeName,
       other:
-          'ความจำ $count เรื่องย้ายไปอยู่ในบันทึกของเอเจนต์ ซึ่งเอเจนต์เปิดดูได้',
+          'ความจำ $count เรื่องย้ายไปอยู่ในโฟลเดอร์ “memory” ในไฟล์ของเอเจนต์ ซึ่งเอเจนต์เปิดดูได้',
     );
     return '$_temp0';
   }
@@ -14055,6 +14080,13 @@ class WordsTh extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'เวอร์ชันเก่าเรียกใช้ทุกวัน ตรวจสอบว่ากำหนดเวลาตรงกับที่คุณต้องการ';
+
+  @override
+  String get welcomeNoteGoOn => 'กิจวัตรของคุณยังทำสิ่งที่เคยทำได้';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'เวอร์ชันเก่าไม่เคยถาม คุณเปลี่ยนได้ในหน้าของแต่ละกิจวัตร และระบุแอปที่กิจวัตรใช้งานได้ที่นั่นด้วย';
 
   @override
   String welcomeNoteAsks(String channel) {

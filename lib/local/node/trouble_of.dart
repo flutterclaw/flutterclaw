@@ -158,6 +158,7 @@ TroubleKind _kindOfFailure(LlmFailure failure, {required bool isOnline}) =>
       LlmFailure.payloadTooLarge ||
       LlmFailure.imageTooLarge => TroubleKind.tooLarge,
       LlmFailure.notConfigured => TroubleKind.unsupported,
+      LlmFailure.keyRestricted ||
       LlmFailure.billing ||
       LlmFailure.regionBlocked ||
       LlmFailure.upstreamBlocked ||
