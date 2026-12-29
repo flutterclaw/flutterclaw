@@ -16,9 +16,12 @@ import 'whatsapp_problems.dart';
 
 final Logger _log = Logger('fc.channels.whatsapp');
 
-/// How often the server may ask for a new connection before it has accepted
-/// one.
+/// How often the server may ask for a new connection in a row. After that the
+/// attempts wait longer and longer, like after any other end.
 const int _maxRestarts = 3;
+
+/// A connection that lived this long is not one of those in a row.
+const Duration _stableAfter = Duration(minutes: 1);
 
 /// How long a connection may take that is made only to send something.
 const Duration _visitPatience = Duration(seconds: 10);
@@ -31,6 +34,7 @@ final class WhatsAppAdapter implements ChannelAdapter {
     required this._open,
   }) : _number = setup.field('account'),
        _phrases = setup.phrases,
+       _clock = setup.clock,
        _tellsRead = mode == WhatsAppMode.number && setup.isOn('read_receipts') {
     final isSigned = setup.isOn('sign_answers');
     _outbound = WhatsAppOutbound(
@@ -46,6 +50,7 @@ final class WhatsAppAdapter implements ChannelAdapter {
   final Future<WhatsAppClient> Function() _open;
   final String _number;
   final PhrasesNow _phrases;
+  final Clock _clock;
   final bool _tellsRead;
   final WhatsAppMemory _memory = WhatsAppMemory();
   late final WhatsAppOutbound _outbound;
@@ -81,6 +86,7 @@ final class WhatsAppAdapter implements ChannelAdapter {
     for (var restarts = 0; ; restarts++) {
       final (client, own) = await _linked();
       final listener = _Listener(this, client, own, link, cancel.child());
+      final began = _clock.elapsed();
       try {
         await client.run(listener, listener.cancel);
         listener.throwIfFailed();
@@ -89,7 +95,8 @@ final class WhatsAppAdapter implements ChannelAdapter {
       } on WaClosed catch (closed) {
         _log.info('The connection ended: $closed');
         cancel.throwIfCancelled();
-        if (listener.wasReady) restarts = 0;
+        final hasLasted = _clock.elapsed() - began >= _stableAfter;
+        if (listener.wasReady && hasLasted) restarts = 0;
         if (closed.end == WaEnd.restart && restarts < _maxRestarts) continue;
         if (limitationOf(closed) case final problem?) link.limited(problem);
         throw problemOf(closed);

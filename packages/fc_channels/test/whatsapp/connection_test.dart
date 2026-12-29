@@ -73,6 +73,38 @@ void main() {
     expect(client.connections, lessThan(6));
   });
 
+  test('a server that accepts each time and then sends away is no server that '
+      'works', () async {
+    final client = FakeWhatsApp(account: FakeWhatsApp.sample);
+    final clock = ManualClock();
+    final whatsApp = await Connected.open({}, client: client, clock: clock);
+    var isOver = false;
+    whatsApp.run.whenComplete(() => isOver = true).ignore();
+    Future<void> restart() async {
+      final before = client.connections;
+      client.drop(const WaClosed(WaEnd.restart));
+      for (var i = 0; client.connections == before && !isOver; i++) {
+        if (i > 1000) fail('It neither ends nor connects');
+        await Future<void>.delayed(Duration.zero);
+      }
+    }
+
+    // As every hour or so.
+    for (var i = 0; i < 10; i++) {
+      clock.advance(const Duration(hours: 1));
+      await restart();
+    }
+    expect(isOver, isFalse);
+    for (var i = 0; i < 10 && !isOver; i++) {
+      await restart();
+    }
+    await expectLater(
+      whatsApp.run,
+      problem(ChannelFault.unreachable, needsOwner: false),
+    );
+    expect(client.connections, lessThan(16));
+  });
+
   test('tells about a network that stands in between, and goes on', () async {
     final client = FakeWhatsApp(account: FakeWhatsApp.sample)
       ..connectProblem = const WaClosed(WaEnd.notWhatsApp);
