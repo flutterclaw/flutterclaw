@@ -22,6 +22,7 @@ import 'may/may_section.dart';
 import 'may/may_tool.dart';
 import 'result/run_report.dart';
 import 'schedule/draft.dart';
+import 'schedule/trigger_draft.dart' show possiblyBefore;
 import 'seed.dart';
 import 'support.dart';
 import 'when/when_section.dart';

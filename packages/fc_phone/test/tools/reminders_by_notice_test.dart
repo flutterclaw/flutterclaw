@@ -1,5 +1,4 @@
 import 'package:fc_core/fc_core.dart';
-import 'package:fc_phone/fc_phone.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:test/test.dart';
 

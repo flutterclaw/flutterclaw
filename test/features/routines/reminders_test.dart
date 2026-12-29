@@ -1,6 +1,5 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_phone/fc_phone.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/app_harness.dart';

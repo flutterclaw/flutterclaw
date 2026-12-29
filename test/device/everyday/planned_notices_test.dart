@@ -1,4 +1,4 @@
-import 'package:fc_core/testing.dart';
+import 'package:fc_core/fc_core.dart' show ManualClock;
 import 'package:fc_native/fc_native.dart' hide MediaKey, PostedNotice;
 import 'package:fc_native/testing.dart';
 import 'package:fc_phone/fc_phone.dart';
@@ -42,10 +42,10 @@ void main() {
     final spec = fake.notices.kept.values.single;
     expect(spec.atMillis, nine.millisecondsSinceEpoch);
     expect(spec.notice.topic, NoticeTopic.reminders);
-    expect((spec.notice.title, spec.notice.body), (
-      'Call Ana',
-      'About the keys',
-    ));
+    expect(
+      (spec.notice.title, spec.notice.body),
+      ('Call Ana', 'About the keys'),
+    );
     expect(spec.notice.hiddenText, 'News from Kay');
     // A tap opens the chat it came from.
     expect(NoticeLoad.decode(spec.notice.payload).chat?.chatId, 's7');
@@ -67,7 +67,8 @@ void main() {
       ),
     );
     final spec = fake.notices.kept.values.single;
-    expect((spec.hour, spec.minute, spec.weekdays), (20, 30, [2, 7]));
+    expect((spec.hour, spec.minute), (20, 30));
+    expect(spec.weekdays, [2, 7]);
     expect((await notices.all()).single.weekdays, {2, 7});
   });
 
@@ -101,12 +102,10 @@ void main() {
     await notices.renew();
     expect(fake.notices.kept, isEmpty);
     final old = (await notices.all()).single;
-    expect((old.id, old.title, old.askedBy, old.about), (
-      '1001',
-      'Old',
-      null,
-      null,
-    ));
+    expect(
+      (old.id, old.title, old.askedBy, old.about),
+      ('1001', 'Old', null, null),
+    );
     await notices.cancel(old.id);
     expect(await notices.all(), isEmpty);
   });
