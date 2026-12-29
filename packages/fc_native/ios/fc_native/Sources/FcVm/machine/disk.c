@@ -90,6 +90,15 @@ static uint8_t clear(Machine *machine, const Chain *chain) {
   return ANSWER_OK;
 }
 
+// What was written before this is on the disk before anything that is written later.
+static bool flush(int file) {
+#ifdef F_BARRIERFSYNC
+  // fsync() of Apple leaves the order to the memory chip.
+  if (fcntl(file, F_BARRIERFSYNC) != -1) return true;
+#endif
+  return fsync(file) == 0;
+}
+
 static uint8_t answer(Machine *machine, const Chain *chain, uint32_t *written) {
   struct {
     uint32_t kind, unused;
@@ -118,7 +127,7 @@ static uint8_t answer(Machine *machine, const Chain *chain, uint32_t *written) {
       if (!is_write) *written += (uint32_t)size;
       return ANSWER_OK;
     }
-    case REQUEST_FLUSH: return fsync(machine->disk) == 0 ? ANSWER_OK : ANSWER_FAILED;
+    case REQUEST_FLUSH: return flush(machine->disk) ? ANSWER_OK : ANSWER_FAILED;
     case REQUEST_ID: {
       static const char name[20] = "flutterclaw";
       *written += (uint32_t)pieces_write(chain->write, chain->write_count, 0, name, room < 20 ? room : 20);
@@ -189,7 +198,7 @@ fcvm_result disk_init(Machine *machine, const MachineFiles *files) {
 
 void disk_free(Machine *machine) {
   if (machine->disk >= 0) {
-    fsync(machine->disk);
+    flush(machine->disk);
     close(machine->disk);
   }
   machine->disk = -1;

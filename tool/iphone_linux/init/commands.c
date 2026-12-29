@@ -137,7 +137,8 @@ static void step_on(Command *command, int code) {
   end(command, code);
 }
 
-static void process_ended(pid_t process, int status) {
+// Whether it was the process of a command.
+static bool process_ended(pid_t process, int status) {
   const int code = WIFSIGNALED(status) ? 128 + WTERMSIG(status) : WEXITSTATUS(status);
   for (int i = 0; i < MAX_COMMANDS; i++) {
     Command *const command = &commands[i];
@@ -148,17 +149,20 @@ static void process_ended(pid_t process, int status) {
       end(command, code);
     }
     if (command->has_ended && is_group_empty(command)) forget_command(command);
-    return;
+    return true;
   }
   Owner *const owner = owner_of_keeper(process);
   if (owner != NULL) owner_remove(owner);
   if (owner == NULL) cleaner_ended(process);
+  return false;
 }
 
-void reap(void) {
+bool reap(void) {
   int status;
   pid_t process;
-  while ((process = waitpid(-1, &status, WNOHANG)) > 0) process_ended(process, status);
+  bool has_command = false;
+  while ((process = waitpid(-1, &status, WNOHANG)) > 0) has_command |= process_ended(process, status);
+  return has_command;
 }
 
 uint32_t commands_alive(void) {

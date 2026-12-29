@@ -101,12 +101,18 @@ def stops_and_starts(world) -> str:
     assert not any(world.work in name for name in descriptors), descriptors
     machine.start(world.kernel, world.initrd, world.disk)
     expect(machine.sh("cat ~/kept; ls /tmp; seq 200000 | cmp - ~/numbers && echo same")[1], "kept\nsame\n")
-    # Without a goodbye. What was written some seconds before is there.
-    machine.sh("echo written > ~/written")
+    # Without a goodbye, as iOS ends an app. What a command wrote is there a second later, and what one writes that goes on
+    # some seconds later.
+    machine.run("while :; do date +%s >> ~/going; sleep 0.2; done")
     time.sleep(6)
+    machine.sh("echo written > ~/written")
+    time.sleep(1)
+    now = time.time()
     os.kill(machine.pid, KILL)
     world.drop()
-    expect(world.get().sh("cat ~/written; rm ~/written ~/numbers")[1], "written\n")
+    written, last = world.get().sh("cat ~/written; tail -n 1 ~/going; rm ~/written ~/going ~/numbers")[1].split()
+    expect(written, "written")
+    assert now - int(last) < 5, f"{now - int(last):.0f} seconds are lost"
     return f"stopped in {took * 1000:.0f} ms"
 
 

@@ -67,6 +67,12 @@ void disk_unmount(void) {
   umount2(DISK, MNT_DETACH);
 }
 
+void disk_save(void) {
+  if (fork() != 0) return;
+  sync();
+  _exit(0);
+}
+
 static bool copy_piece(int from, int to, uint64_t offset, uint64_t size) {
   static uint8_t bytes[64 * 1024];
   while (size > 0) {

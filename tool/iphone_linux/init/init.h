@@ -32,6 +32,8 @@ void set_clock(uint64_t realtime_ns);
 // --- disk.c ---
 bool disk_mount(void);
 void disk_unmount(void);
+// Writes what is only in memory, while commands go on.
+void disk_save(void);
 // Empties the disk, makes a file system on it and mounts it.
 bool disk_format(void);
 void read_version(char *version, size_t room);
@@ -78,8 +80,8 @@ void command_resize(uint32_t id, uint16_t columns, uint16_t rows);
 void command_signal(uint32_t id, int signal);
 // Something happened to what was given to watch().
 void command_event(void *who, uint32_t events);
-// Collects processes that ended.
-void reap(void);
+// Collects processes that ended. Whether one of them was a command.
+bool reap(void);
 // Ends everything of an owner, or of all when `name` is NULL, and waits for it.
 void end_owner(const char *name);
 uint32_t commands_alive(void);

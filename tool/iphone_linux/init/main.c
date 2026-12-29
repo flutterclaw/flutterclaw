@@ -22,6 +22,9 @@
 
 // So long after the last command began, what the kernel remembers of files is given back to the phone.
 #define FORGET_FILES_AFTER_MS 60000
+// iOS may end the app at any time, also right after it went into the background. So what a command wrote is saved when it has
+// ended and no other follows at once.
+#define SAVE_AFTER_MS 200
 
 static int port = -1;
 static int epoll = -1;
@@ -134,9 +137,9 @@ static void mount_basics(void) {
 }
 
 static void set_kernel(void) {
-  // iOS may end the app at any time, so what is written should not stay in memory for long.
-  write_file("/proc/sys/vm/dirty_writeback_centisecs", "100");
-  write_file("/proc/sys/vm/dirty_expire_centisecs", "200");
+  // For those that go on: what they write should not stay in memory for long.
+  write_file("/proc/sys/vm/dirty_writeback_centisecs", "50");
+  write_file("/proc/sys/vm/dirty_expire_centisecs", "100");
   write_file("/proc/sys/kernel/printk", "4 4 1 4");
   write_file("/proc/sys/fs/inotify/max_user_watches", "65536");
   write_file(GROUPS "/cgroup.subtree_control", "+pids");
@@ -279,11 +282,17 @@ int main(void) {
   send_message(FROM_READY, 0, version, strlen(version));
   empty_trash();
 
-  bool remembers_files = false;
+  bool remembers_files = false, is_unsaved = false;
   for (;;) {
     struct epoll_event events[16];
-    const int count = epoll_wait(epoll, events, 16, remembers_files ? FORGET_FILES_AFTER_MS : -1);
-    if (count == 0) {
+    const int count = epoll_wait(epoll, events, 16,
+                                 is_unsaved        ? SAVE_AFTER_MS
+                                 : remembers_files ? FORGET_FILES_AFTER_MS
+                                                   : -1);
+    if (count == 0 && is_unsaved) {
+      disk_save();
+      is_unsaved = false;
+    } else if (count == 0) {
       write_file("/proc/sys/vm/drop_caches", "1");
       remembers_files = false;
     }
@@ -303,7 +312,7 @@ int main(void) {
       struct signalfd_siginfo ignored;
       while (read(children, &ignored, sizeof(ignored)) > 0) {
       }
-      reap();
+      if (reap()) is_unsaved = true;
     }
     if (has_orders) read_port();
   }
