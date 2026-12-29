@@ -53,12 +53,13 @@ while IFS= read -r feature; do
 done < <("$tools/aapt2" dump badging "$apk" 2> /dev/null |
   sed -n "s/^ *uses-feature: name='\([^']*\)'.*/\1/p" | grep -vx android.hardware.faketouch)
 
-# The Play Console wants a declaration for each type of foreground service. The service of the
-# app uses connectedDevice (0x10) and microphone (0x80); a plugin must not add another.
+# The Play Console wants a declaration for each type of foreground service. The
+# services of the app use connectedDevice (0x10) with microphone (0x80), and mediaPlayback (0x2); a
+# plugin must not add another.
 while IFS= read -r type; do
   fail "a foreground service has the type $type"
 done < <(sed -n 's/.*:foregroundServiceType([^)]*)=//p' "$work/manifest.txt" | sort -u |
-  grep -vx 0x00000090)
+  grep -vx -e 0x00000090 -e 0x00000002)
 
 if [ "$flavor" = play ]; then
   if grep -q 'proot\|fcproc' <<< "$libraries"; then fail "holds the sandbox"; fi

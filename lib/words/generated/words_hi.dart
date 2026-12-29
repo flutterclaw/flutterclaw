@@ -8670,6 +8670,15 @@ class WordsHi extends Words {
       'Google Play ऐप को ऐसे प्रोग्राम चलाने नहीं देता जो उसके साथ नहीं आते। FlutterClaw का पूरा संस्करण यह कर सकता है। वह GitHub पर प्रोजेक्ट के पेज पर है, स्टोर में नहीं।';
 
   @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
+
+  @override
   String get pickModel => 'मॉडल';
 
   @override

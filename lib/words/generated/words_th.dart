@@ -8579,6 +8579,15 @@ class WordsTh extends Words {
       'Google Play ไม่ให้แอปเรียกใช้โปรแกรมที่ไม่ได้มาพร้อมแอป รุ่นเต็มของ FlutterClaw ทำได้ รุ่นนั้นอยู่ในหน้าของโปรเจกต์บน GitHub ไม่ได้อยู่ในร้านค้า';
 
   @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
+
+  @override
   String get pickModel => 'โมเดล';
 
   @override

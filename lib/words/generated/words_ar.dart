@@ -8751,6 +8751,15 @@ class WordsAr extends Words {
       'لا يسمح Google Play للتطبيق بتشغيل برامج لا تأتي معه. النسخة الكاملة من FlutterClaw تستطيع ذلك. وهي على صفحة المشروع على GitHub، لا في المتجر.';
 
   @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
+
+  @override
   String get pickModel => 'النموذج';
 
   @override

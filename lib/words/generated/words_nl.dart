@@ -8694,6 +8694,15 @@ class WordsNl extends Words {
       'Google Play laat een app geen programma’s draaien die niet zijn meegeleverd. De volledige editie van FlutterClaw kan dat wel. Die staat op de pagina van het project op GitHub, niet in de winkel.';
 
   @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
+
+  @override
   String get pickModel => 'Model';
 
   @override

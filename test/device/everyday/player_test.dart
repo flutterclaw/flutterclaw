@@ -7,6 +7,7 @@ import 'package:fc_phone/fc_phone.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/device/everyday/music_machine.dart';
 import 'package:flutterclaw/device/everyday/player.dart';
+import 'package:flutterclaw/device/everyday/playing_board.dart';
 import 'package:flutterclaw/device/speech/phone_speech.dart';
 import 'package:flutterclaw/device/speech/sound.dart';
 import 'package:flutterclaw/device/speech/voice_engine.dart';
@@ -44,12 +45,18 @@ final class _Machine implements RecordingMachine {
   @override
   Duration place = Duration.zero;
   @override
-  Duration? get length => null;
+  Duration? length = const Duration(minutes: 10);
   @override
   Future<void> seek(Duration place) async {
     log.add('seek ${place.inSeconds}');
     this.place = place;
   }
+
+  final StreamController<void> change = StreamController.broadcast();
+  @override
+  bool isWaiting = false;
+  @override
+  Stream<void> get changes => change.stream;
 
   @override
   Future<void> setSpeed(double factor) async {}
@@ -68,6 +75,8 @@ void main() {
   late List<String> log;
   late List<_Machine> machines;
   late ManualTimers timers;
+  late FakePlaying lockScreen;
+  late bool showsContent;
   Exception? error;
 
   final song = Uri.parse('https://example.com/song.mp3');
@@ -80,6 +89,8 @@ void main() {
     log = [];
     machines = [];
     error = null;
+    lockScreen = FakePlaying();
+    showsContent = true;
     final sound = SoundDesk(() async => session);
     speech = PhoneSpeech(
       voice: voice,
@@ -96,6 +107,19 @@ void main() {
       speech: speech,
       sound: sound,
       device: device,
+      board: PlayingBoard(
+        lockScreen,
+        showsContent: () => showsContent,
+        words: () => (
+          topic: 'Sound',
+          play: 'Play',
+          pause: 'Pause',
+          stop: 'Stop',
+          back: 'Back',
+          forward: 'Forward',
+        ),
+        timer: timers.call,
+      ),
       create: () {
         final machine = _Machine(log, error);
         machines.add(machine);
@@ -288,6 +312,118 @@ void main() {
     expect(await player.volume(), 0.25);
     device.level = null;
     expect(await player.volume(0.5), isNull);
+  });
+
+  group('On the lock screen', () {
+    test('is what plays, from the beginning to the end', () async {
+      await player.play(song, title: 'The news', artist: 'The radio');
+      final now = lockScreen.now!;
+      expect((now.title, now.artist), ('The news', 'The radio'));
+      expect((now.isPlaying, now.speed, now.lengthMillis), (true, 1, 600000));
+      expect(now.picturePath, isNull);
+      await player.seek(const Duration(seconds: 90));
+      expect(lockScreen.now!.placeMillis, 90000);
+      machines.single.end.add(null);
+      await pumpEventQueue();
+      expect(lockScreen.now, isNull);
+    });
+
+    test('something without a title has a name', () async {
+      await player.play(song);
+      expect(lockScreen.now!.title, 'example.com');
+      await player.play(Uri.file('/tmp/My talk.mp3'));
+      expect(lockScreen.now!.title, 'My talk.mp3');
+      expect(lockScreen.now!.picturePath, '/tmp/My talk.mp3');
+    });
+
+    test('nobody reads what the user keeps from a locked phone', () async {
+      showsContent = false;
+      await player.play(Uri.file('/tmp/a.mp3'), title: 'Secret', artist: 'Me');
+      final now = lockScreen.now!;
+      expect(
+        (now.title, now.artist, now.picturePath),
+        ('FlutterClaw', null, null),
+      );
+    });
+
+    test('the user has the same player as the agent', () async {
+      await player.play(song);
+      Future<void> press(native.PlayingControl control) async {
+        lockScreen.press(control);
+        await pumpEventQueue();
+      }
+
+      await press(native.PlayingControl.pause);
+      expect(log.last, 'pause');
+      expect(session.calls.last, 'back');
+      expect((lockScreen.now!.isPlaying, lockScreen.now!.speed), (false, 0));
+      // What the agent does next begins where the user has left it.
+      await player.press(MediaKey.playPause);
+      expect(log.last, 'play');
+      await press(native.PlayingControl.toggle);
+      expect(log.last, 'pause');
+      await press(native.PlayingControl.play);
+      expect(log.last, 'play');
+      await press(native.PlayingControl.forward);
+      expect(log.last, 'seek 30');
+      await press(native.PlayingControl.back);
+      expect(log.last, 'seek 15');
+      await press(native.PlayingControl.back);
+      await press(native.PlayingControl.back);
+      expect(log.last, 'seek 0');
+      lockScreen.move(const Duration(minutes: 11));
+      await pumpEventQueue();
+      expect(log.last, 'seek 600');
+      await press(native.PlayingControl.stop);
+      expect(log.last, 'close');
+      expect(lockScreen.now, isNull);
+      await expectLater(
+        player.seek(Duration.zero),
+        throwsA(isA<PhoneFailed>()),
+      );
+    });
+
+    test('a long pause takes it away, and going on brings it back', () async {
+      await player.play(song);
+      await player.press(MediaKey.pause);
+      await timers.elapse(const Duration(minutes: 9));
+      expect(lockScreen.now, isNotNull);
+      await timers.elapse(const Duration(minutes: 1));
+      expect(lockScreen.now, isNull);
+      await player.seek(const Duration(seconds: 5));
+      expect(lockScreen.now, isNull);
+      await player.press(MediaKey.play);
+      await timers.elapse(const Duration(minutes: 30));
+      expect(lockScreen.now!.isPlaying, isTrue);
+    });
+
+    test('the place stands still while nothing is heard', () async {
+      await player.play(song);
+      machines.single
+        ..isWaiting = true
+        ..change.add(null);
+      await pumpEventQueue();
+      expect((lockScreen.now!.isPlaying, lockScreen.now!.speed), (true, 0));
+      machines.single
+        ..isWaiting = false
+        ..change.add(null);
+      await pumpEventQueue();
+      expect(lockScreen.now!.speed, 1);
+
+      final speaking = player.speak('Hello.');
+      await pumpEventQueue();
+      expect((lockScreen.now!.isPlaying, lockScreen.now!.speed), (true, 0));
+      voice.sayOne();
+      await speaking;
+      await timers.elapse(const Duration(seconds: 1));
+      expect(lockScreen.now!.speed, 1);
+    });
+
+    test('is nothing that could not begin', () async {
+      session.allows = false;
+      await expectLater(player.play(song), _obstacle(Obstacle.busy));
+      expect(lockScreen.now, isNull);
+    });
   });
 
   test('speech that is stopped or called off', () async {

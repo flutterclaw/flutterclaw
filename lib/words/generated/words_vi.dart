@@ -8640,6 +8640,15 @@ class WordsVi extends Words {
       'Google Play không cho ứng dụng chạy chương trình không đi kèm ứng dụng. Bản đầy đủ của FlutterClaw thì được. Bản đó nằm trên trang của dự án trên GitHub, không có trong cửa hàng.';
 
   @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
+
+  @override
   String get pickModel => 'Mô hình';
 
   @override

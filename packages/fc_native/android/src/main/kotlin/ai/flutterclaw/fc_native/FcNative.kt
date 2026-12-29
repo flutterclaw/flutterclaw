@@ -35,6 +35,7 @@ import ai.flutterclaw.fc_native.notices.Runs
 import ai.flutterclaw.fc_native.papers.Papers
 import ai.flutterclaw.fc_native.places.Places
 import ai.flutterclaw.fc_native.places.SystemFences
+import ai.flutterclaw.fc_native.playing.Playing
 import ai.flutterclaw.fc_native.posted.Posted
 import ai.flutterclaw.fc_native.sandbox.Sandbox
 import ai.flutterclaw.fc_native.service.ServiceController
@@ -137,6 +138,8 @@ internal class FcNative private constructor(private val context: Context) {
     val runs = Runs(context, main, channels, conversations, openIntents, serviceNotice)
     val posted = Posted(context, main)
 
+    val playing = Playing(context, main, scope, openApp = { openIntents.pending(OpenIntents.Target.App) })
+
     val places = Places(settings, permissions, calls, SystemFences(context))
 
     private val sandbox = Sandbox(context, network)
@@ -189,6 +192,7 @@ internal class FcNative private constructor(private val context: Context) {
         HearingHostApi.setUp(messenger, hearing)
         VoiceHostApi.setUp(messenger, speaker)
         LineHostApi.setUp(messenger, line)
+        PlayingHostApi.setUp(messenger, playing)
         SpeechFileHostApi.setUp(messenger, speechFiles)
         SandboxHostApi.setUp(messenger, sandbox.api)
         ScreenHostApi.setUp(messenger, screen ?: NoScreenControl(context))
@@ -209,6 +213,8 @@ internal class FcNative private constructor(private val context: Context) {
         speaker.end()
         LineHostApi.setUp(messenger, null)
         line.stop()
+        PlayingHostApi.setUp(messenger, null)
+        playing.hide()
         SandboxHostApi.setUp(messenger, null)
         ScreenHostApi.setUp(messenger, null)
     }

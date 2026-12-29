@@ -8735,6 +8735,15 @@ class WordsCs extends Words {
       'Google Play nedovoluje aplikacím spouštět programy, které nejsou jejich součástí. Plná edice FlutterClaw to umí. Je na stránce projektu na GitHub, ne v obchodě.';
 
   @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
+
+  @override
   String get pickModel => 'Model';
 
   @override

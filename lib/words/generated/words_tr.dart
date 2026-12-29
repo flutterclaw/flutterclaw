@@ -8689,6 +8689,15 @@ class WordsTr extends Words {
       'Google Play, bir uygulamanın kendisiyle gelmeyen programları çalıştırmasına izin vermez. FlutterClaw’un tam sürümü bunu yapabilir. O sürüm mağazada değil, projenin GitHub’daki sayfasındadır.';
 
   @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
+
+  @override
   String get pickModel => 'Model';
 
   @override

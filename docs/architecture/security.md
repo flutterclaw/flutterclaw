@@ -514,6 +514,9 @@ A file is played as one sound, a voice message of somebody else as well as a fil
 agent has written. A list of addresses in a file is refused: the player would load them
 without a check and without a question to anybody.
 
+The lock screen shows the title and the artist of what plays, and the picture in the file. If notifications
+must not show content (`settings.lockScreenContent`), it says only FlutterClaw. No picture is loaded from the web.
+
 File tools resolve every path, symbolic links included, and refuse whatever lies
 outside the workspace.
 

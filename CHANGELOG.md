@@ -57,6 +57,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   app. What a model cannot hear is written down first, by one of your accounts or on the phone. Agents read PDF and Office
   files, and make pictures with OpenAI, Gemini, OpenRouter or xAI.
 - **A lock for the app** with Face ID, fingerprint or the screen lock, and a private screen among the recent apps.
+- **Music and podcasts** that an agent plays have their controls on the lock screen, in the control center, on headphones and on a
+  watch, on Android now too, and go on when you leave the app.
 - **More of the phone.** Alarms and timers, the torch, steps and activity, changing and deleting events, reminders on iOS, and
   health data that works on Android.
 - **A home for each agent in Linux** (`full` edition). Agents, and machines that borrow the phone, do not see what others keep in

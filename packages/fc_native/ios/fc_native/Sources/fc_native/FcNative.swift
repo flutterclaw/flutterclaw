@@ -50,6 +50,7 @@ public final class FcNative {
   let hearing = Hearing()
   let speaker = Speaker()
   let line = Line()
+  let playing = Playing()
   let places = Places(
     journal: EventJournal(folder: FcNative.folder.appendingPathComponent("places")))
   let noticeCenter: NoticeCenter
@@ -133,6 +134,8 @@ public final class FcNative {
     speaker.events.disconnect()
     line.stop()
     line.events.disconnect()
+    playing.hide()
+    playing.events.disconnect()
     Task { await papers.closeAll() }
   }
 

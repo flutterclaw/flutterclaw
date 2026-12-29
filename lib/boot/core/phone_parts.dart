@@ -170,6 +170,17 @@ PhoneMaker realPhone({
       );
     },
     mayWakeScreen: setting.mayWakeScreen,
+    soundLabels: () {
+      final words = setting.words();
+      return (
+        topic: words.phoneSound,
+        play: words.chatPlay,
+        pause: words.chatPause,
+        stop: words.chatStop,
+        back: words.phoneSoundBack,
+        forward: words.phoneSoundForward,
+      );
+    },
     native: native,
     clock: clock,
   );

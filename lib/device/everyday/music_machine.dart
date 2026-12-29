@@ -17,6 +17,12 @@ abstract interface class MusicMachine {
   /// Emits once, when it has ended, or an error when it has broken off.
   Stream<void> get ended;
 
+  /// Whether it waits for the network, though it plays.
+  bool get isWaiting;
+
+  /// Emits when [isWaiting] or the length has changed.
+  Stream<void> get changes;
+
   Future<void> close();
 }
 
@@ -101,6 +107,17 @@ final class PluginMusicMachine implements RecordingMachine {
       })
       .take(1)
       .asBroadcastStream();
+
+  @override
+  bool get isWaiting => _waits(_player.processingState);
+
+  static bool _waits(ProcessingState state) =>
+      state == ProcessingState.loading || state == ProcessingState.buffering;
+
+  @override
+  late final Stream<void> changes = _player.playbackEventStream
+      .map((event) => (_waits(event.processingState), event.duration))
+      .distinct();
 
   @override
   Future<void> load(Uri source) async =>

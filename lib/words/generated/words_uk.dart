@@ -8762,6 +8762,15 @@ class WordsUk extends Words {
       'Google Play не дозволяє застосунку запускати програми, які до нього не входять. Повна версія FlutterClaw це вміє. Вона є на сторінці проєкту на GitHub, а не в магазині.';
 
   @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
+
+  @override
   String get pickModel => 'Модель';
 
   @override

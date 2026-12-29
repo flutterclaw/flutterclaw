@@ -27,6 +27,10 @@ last, and both phones do them at the same time.
    time, and pictures are upright. Dictate while an agent wants to film with sound: the film is refused, the dictation goes on.
 7. Play music in another app, then talk with an agent and have a long answer read, also with Bluetooth headphones. There is no gap
    between sentences, the orb moves with the words, Stop is silent at once, and the music comes back at the end and after a call.
+   Then let an agent play a podcast from the web and lock the phone, on Android once with *While the app is open* and once with *All the
+   time*. Title, place and controls are there, also on headphones and a watch; it still plays after 20 minutes. Pause for five
+   minutes and go on from the lock screen, take a call, have an answer read. After *Stop* nothing is left, and the keys of the headphones
+   belong to the other player again. Without *Show what agents say* the lock screen says only FlutterClaw.
 8. Settings, *Voice*: play the sample at 1x and 2x with a stopwatch, also with a voice of high quality. 2x takes about half as
    long. *Language you speak* opens within some seconds and has only languages in which dictating works.
 9. Send a voice note from Telegram. The agent answers what was said. Settings, *Models and accounts*, *Voice notes*: choose *Only

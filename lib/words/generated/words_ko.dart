@@ -8442,6 +8442,15 @@ class WordsKo extends Words {
       'Google Play는 앱에 포함되지 않은 프로그램을 앱이 실행하는 것을 허용하지 않아요. FlutterClaw 전체 에디션은 할 수 있어요. 스토어가 아니라 GitHub의 프로젝트 페이지에 있어요.';
 
   @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
+
+  @override
   String get pickModel => '모델';
 
   @override
