@@ -13,6 +13,7 @@
 #endif
 
 #include "machine/control.h"
+#include "machine/descriptors.h"
 #include "machine/machine.h"
 
 // Protects the state, the pointer to the machine and what fcvm.h may change in it.
@@ -114,6 +115,7 @@ fcvm_result fcvm_start(const fcvm_config *config, const fcvm_listener *listener)
     return FCVM_INVALID;
   }
   if (access(config->kernel_path, R_OK) != 0 || access(config->initrd_path, R_OK) != 0) return FCVM_NOT_FOUND;
+  descriptors_prepare();
   Session *const session = calloc(1, sizeof(Session));
   if (session == NULL) return FCVM_SYSTEM;
   Machine *const machine = &session->machine;

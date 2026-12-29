@@ -419,7 +419,8 @@ static void receive(Machine *machine, const uint8_t *bytes, size_t count) {
       control->head_count = 0;
       if (control->head.kind != FROM_OUTPUT) {
         // The listener may call the engine, so nothing of this message is needed afterwards.
-        handle(machine, &control->head, control->body.count > 0 ? buffer_front(&control->body) : NULL);
+        handle(machine, &control->head,
+               control->body.count > 0 ? buffer_front(&control->body) : (const uint8_t *)"");
         buffer_drop(&control->body, control->body.count);
       }
     }

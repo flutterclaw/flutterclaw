@@ -5,6 +5,7 @@
 #include <string.h>
 #include <unistd.h>
 
+#include "descriptors.h"
 #include "nine.h"
 
 // Flags of open() as Linux on RISC-V has them.
@@ -82,7 +83,8 @@ static uint32_t open_file(const Place *place, uint32_t wanted, int *file) {
   const bool writes = (wanted & (LINUX_WRITE | LINUX_READ_WRITE)) != 0;
   if (place->share->is_read_only && (writes || (wanted & LINUX_TRUNCATE) != 0)) return NINE_EROFS;
   const int mode = (wanted & LINUX_READ_WRITE) != 0 ? O_RDWR : writes ? O_WRONLY : O_RDONLY;
-  const int opened = openat(place->parent, place->name, mode | O_NOFOLLOW | O_NONBLOCK | O_NOCTTY | O_CLOEXEC);
+  const int opened = descriptor_for_guest(
+      openat(place->parent, place->name, mode | O_NOFOLLOW | O_NONBLOCK | O_NOCTTY | O_CLOEXEC));
   if (opened < 0) return last_error();
   struct stat status;
   if (fstat(opened, &status) != 0 || (!S_ISREG(status.st_mode) && !S_ISDIR(status.st_mode))) {
@@ -144,7 +146,13 @@ uint32_t ask_create(Exchange *exchange) {
   const int access = (wanted & LINUX_READ_WRITE) != 0 ? O_RDWR : (wanted & LINUX_WRITE) != 0 ? O_WRONLY : O_RDONLY;
   // Whether it was there: then it is opened as any other, with the same care.
   int file = openat(place.parent, place.name, access | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, mode & 0777);
-  if (file < 0) {
+  if (file >= 0) {
+    file = descriptor_for_guest(file);
+    if (file < 0) {
+      error = last_error();
+      unlinkat(place.parent, place.name, 0);
+    }
+  } else {
     error = last_error();
     if (error == NINE_EEXIST && (wanted & LINUX_EXCLUSIVE) == 0) error = open_file(&place, wanted, &file);
   }

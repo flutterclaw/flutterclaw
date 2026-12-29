@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Runs the machine of the iPhone on this computer and checks what it promises, with times.
 
-    check.py [--only NAME ...] [--machine DIRECTORY] [--certificate FILE] [--sanitize]
+    check.py [--only NAME ...] [--machine DIRECTORY] [--certificate FILE] [--sanitize] [--work DIRECTORY]
 
 It compiles the engine as it goes into the app, downloads the root file system of Alpine once, installs it with the
 packages that the app installs, and then goes through the checks of commands.py and system.py. --certificate adds an
@@ -107,12 +107,14 @@ def main() -> int:
     parser.add_argument("--work", help="a directory to keep: disk, archive and program")
     parser.add_argument("--certificate", help="an authority that the guest shall trust")
     parser.add_argument("--sanitize", action="store_true", help="compile with -fsanitize=address,undefined")
+    parser.add_argument("--program", help="one that was compiled already, in another way than build.sh does")
     options = parser.parse_args()
     work = options.work or tempfile.mkdtemp(prefix="iphone-linux-")
     os.makedirs(work, exist_ok=True)
-    program = os.path.join(work, "vm-checked" if options.sanitize else "vm")
+    program = options.program or os.path.join(work, "vm-checked" if options.sanitize else "vm")
     extra = ["-fsanitize=address,undefined", "-fno-sanitize-recover=undefined"] if options.sanitize else []
-    subprocess.run([os.path.join(HERE, "build.sh"), program, *extra], check=True)
+    if options.program is None:
+        subprocess.run([os.path.join(HERE, "build.sh"), program, *extra], check=True)
     world = World(work, options.machine, program, fetch_archive(work, options.certificate))
     world.is_slow = options.sanitize
 

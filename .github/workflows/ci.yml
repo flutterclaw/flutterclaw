@@ -163,6 +163,24 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  iphone-linux:
+    name: "iPhone: the machine for Linux"
+    concurrency:
+      group: ci-iphone-linux-${{ github.ref }}
+      cancel-in-progress: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang lld zlib1g-dev
+      - name: A hostile guest finds no way out of its directories
+        run: tool/iphone_linux/attack/run.sh
+      - name: Commands, files, network, time and memory
+        run: python3 tool/iphone_linux/check/check.py
+      - name: The same, compiled to find errors with memory
+        if: ${{ !cancelled() }}
+        run: python3 tool/iphone_linux/check/check.py --sanitize
+
   ios:
     name: iOS build and tests
     # It takes long, so on a branch the one that has begun may end. Of those that wait, only the newest stays.

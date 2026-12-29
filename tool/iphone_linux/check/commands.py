@@ -250,6 +250,34 @@ def directories(world) -> str:
     return f"{100 / (time.monotonic() - begun):.0f} MB/s written and read"
 
 
+def many_files(world) -> str:
+    """A program cannot take all the descriptors, which the app needs for itself."""
+    machine = world.get()
+    folder = world.folder("many")
+    program = """
+import errno, os
+files = []
+try:
+    while len(files) < 6000: files.append(open(f"many{len(files)}", "w"))
+except OSError as error:
+    print(errno.errorcode[error.errno], len(files), flush=True)
+    input()
+for file in files:
+    file.close()
+    os.remove(file.name)
+"""
+    command = machine.run(["bash", "-c", 'ulimit -n 8000; exec python3 -c "$0"', program], directory="/workspace",
+                          mounts=[(folder, "/workspace", False)])
+    machine.wait_for_output(command, b"\n")
+    error, opened = command.output.decode().split()
+    # None is left behind that was made but could not be opened.
+    assert error == "ENFILE" and 100 < int(opened) < 4000 and len(os.listdir(folder)) == int(opened), command.output
+    machine.write(command, b"\n")
+    expect(machine.wait(command, 60), 0, str(command.output))
+    expect(os.listdir(folder), [])
+    return f"{opened} open at once"
+
+
 def no_way_out(world) -> None:
     """Links and two dots do not lead out of a directory, and nothing leads to the disk or the kernel."""
     machine = world.get()
@@ -335,5 +363,5 @@ def from_many_threads(world) -> None:
 
 
 CHECKS = [exit_codes, environment, two_at_once, many_at_once, takes_input, ten_megabytes, terminal, signals,
-          caller_gives_up, leaves_a_process, background_work, directories, no_way_out, owners, forgets,
-          from_many_threads]
+          caller_gives_up, leaves_a_process, background_work, directories, many_files, no_way_out, owners,
+          forgets, from_many_threads]

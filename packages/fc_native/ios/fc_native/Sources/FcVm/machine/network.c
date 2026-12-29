@@ -10,6 +10,7 @@
 #include <sys/random.h>
 #endif
 
+#include "descriptors.h"
 #include "links.h"
 
 #define VIRTIO_NET_F_CSUM (1ull << 0)
@@ -118,7 +119,7 @@ int link_connect(Network *network, uint32_t address, uint16_t port, int type, in
     errno = EACCES;
     return -1;
   }
-  const int made = socket(is_six ? AF_INET6 : AF_INET, type, protocol);
+  const int made = descriptor_for_guest(socket(is_six ? AF_INET6 : AF_INET, type, protocol));
   if (made < 0) return -1;
   fcntl(made, F_SETFL, O_NONBLOCK);
   fcntl(made, F_SETFD, FD_CLOEXEC);

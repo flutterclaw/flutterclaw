@@ -7,6 +7,6 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 "${CC:-clang}" -std=gnu11 -D_GNU_SOURCE -g -Wall -Wextra -Wno-unused-parameter \
   -fsanitize=address,undefined -fno-sanitize-recover=undefined -o "$work/files" \
-  "$here/files.c" "$machine"/{nine,tree,requests,changes,pieces}.c -lpthread
+  "$here/files.c" "$machine"/{nine,tree,requests,changes,pieces,descriptors}.c -lpthread
 mkdir "$work/place"
 "$work/files" "$work/place"
