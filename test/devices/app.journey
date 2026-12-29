@@ -210,10 +210,14 @@ android: return
 android: see The clock is open
 android: shot other-apps-done
 
+# "open" ends the app the hard way, and Android turns the switch off then.
+#
 # The agent asks while it is at work in the clock, on its bar above it. Companion: it works, waits
 # until it may go on, asks for words, taps in the clock, waits again, and asks for a choice.
 chapter asked in another app
 android: open
+android: shell settings put secure enabled_accessibility_services ai.flutterclaw.flutterclaw/ai.flutterclaw.flutterclaw.screen.ScreenService
+android: shell settings put secure accessibility_enabled 1
 android: link flutterclaw://chats
 android: see Filter
 android: tap Ask Molty anything
@@ -251,6 +255,8 @@ android: shot bar-done
 # The pill needs no right of its own while agents may use other apps.
 chapter at work above other apps
 android: open
+android: shell settings put secure enabled_accessibility_services ai.flutterclaw.flutterclaw/ai.flutterclaw.flutterclaw.screen.ScreenService
+android: shell settings put secure accessibility_enabled 1
 android: link flutterclaw://chats
 android: see Filter
 android: tap Ask Molty anything
