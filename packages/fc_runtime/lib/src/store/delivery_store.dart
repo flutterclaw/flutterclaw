@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:fc_core/fc_core.dart';
 
 import '../api/channel.dart';
+import '../api/prompt.dart';
 import 'codec.dart';
 import 'state_db.dart';
 
@@ -43,6 +44,26 @@ VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?)''',
     final row = _db.selectOne('SELECT * FROM deliveries WHERE id = ?', [id]);
     return row == null ? null : _codec.deliveryFromRow(row);
   }
+
+  /// The message whose id begins with [start], when there is only one.
+  Delivery? startingWith(String start) {
+    final rows = _db.select(
+      'SELECT * FROM deliveries WHERE substr(id, 1, ?) = ? LIMIT 2',
+      [start.length, start],
+    );
+    return rows.length == 1 ? _codec.deliveryFromRow(rows.single) : null;
+  }
+
+  /// What arrived in a chat, and what was changed there, newest first.
+  List<Delivery> sentTo(DeliveryTarget chat, {int limit = 200}) => [
+    for (final row in _db.select(
+      "SELECT * FROM deliveries WHERE status = 'sent' AND channel = ? "
+      "AND json_extract(message_json, '\$.target.chat_id') = ? "
+      'ORDER BY created_at DESC, rowid DESC LIMIT ?',
+      [chat.channel, chat.chatId, limit],
+    ))
+      _codec.deliveryFromRow(row),
+  ];
 
   /// Everything that is not finished, oldest first.
   List<Delivery> get open => [

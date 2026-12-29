@@ -6,6 +6,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 import '../api/channel.dart';
 import '../api/cron.dart';
+import '../api/message_change.dart';
 import '../api/principal.dart';
 import '../api/prompt.dart';
 import '../api/session.dart';
@@ -299,6 +300,7 @@ final class StoreCodec {
         ? null
         : [for (final part in message.media) mediaToJson(part)],
     'silent': message.isSilent ? true : null,
+    'change': message.change?.toJson(),
   });
 
   OutgoingMessage outgoingFromJson(JsonMap json) => OutgoingMessage(
@@ -306,6 +308,10 @@ final class StoreCodec {
     text: json.str('text') ?? '',
     media: [for (final item in json.objects('media')) mediaFromJson(item)],
     isSilent: json.flag('silent'),
+    change: switch (json.object('change')) {
+      final change? => MessageChange.fromJson(change),
+      null => null,
+    },
   );
 
   SessionRecord sessionFromRow(Row row) {

@@ -6,11 +6,13 @@ import 'package:logging/logging.dart';
 import '../../api/channel.dart';
 import '../../api/event.dart';
 import '../../api/host.dart';
+import '../../api/message_change.dart';
 import '../../api/prompt.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/ports.dart';
 import '../../kernel/refuse.dart';
 import 'answer_fate.dart';
+import 'delivery_notices.dart';
 import 'owners_chat.dart' as owners;
 
 final Logger _log = Logger('fc.deliveries');
@@ -46,6 +48,7 @@ final class LocalDeliveries implements DeliveryLedger {
 
   final Kernel _kernel;
   late final AnswerFate _fate = AnswerFate(_kernel);
+  late final DeliveryNotices _notices = DeliveryNotices(_kernel);
 
   /// Messages on their way, by chat.
   final Map<
@@ -53,6 +56,9 @@ final class LocalDeliveries implements DeliveryLedger {
     ({String id, CancelToken cancel, Future<void> end})
   >
   _active = {};
+
+  /// Those who wait for an outcome, by delivery.
+  final Map<String, Completer<Delivery?>> _awaited = {};
   StreamSubscription<void>? _wakes;
   StreamSubscription<void>? _hubChanges;
   ChannelHub? _hub;
@@ -137,7 +143,12 @@ final class LocalDeliveries implements DeliveryLedger {
     String? sessionId,
     String? admissionId,
   }) {
-    if (message.text.trim().isEmpty && message.media.isEmpty) {
+    final isEmpty = message.text.trim().isEmpty && message.media.isEmpty;
+    final needsText = switch (message.change?.act) {
+      null || MessageAct.edit => true,
+      MessageAct.react || MessageAct.delete => false,
+    };
+    if (isEmpty && needsText) {
       throw invalid('text', 'There is nothing to send.');
     }
     return _kernel.store.deliveries.enqueue(
@@ -159,6 +170,28 @@ final class LocalDeliveries implements DeliveryLedger {
   List<Delivery> get open => _kernel.store.deliveries.open;
 
   @override
+  Future<Delivery?> outcomeOf(String id, {required Duration within}) async {
+    final delivery = _kernel.store.deliveries.find(id);
+    if (delivery == null || !_isUnderway(delivery)) return delivery;
+    final settled = _awaited[id] ??= Completer();
+    try {
+      return await settled.future.timeout(within);
+    } on TimeoutException {
+      return _kernel.store.deliveries.find(id);
+    } finally {
+      if (identical(_awaited[id], settled)) _awaited.remove(id);
+    }
+  }
+
+  bool _isUnderway(Delivery delivery) => switch (delivery.status) {
+    DeliveryStatus.sending => true,
+    DeliveryStatus.pending =>
+      _isStarted &&
+          (_kernel.channels?.canSend(delivery.message.target.channel) ?? false),
+    _ => false,
+  };
+
+  @override
   Future<void> retry(String id) async {
     final delivery = _kernel.store.deliveries.find(id);
     switch (delivery?.status) {
@@ -166,7 +199,7 @@ final class LocalDeliveries implements DeliveryLedger {
         throw notFound('id', 'No such message.');
       case DeliveryStatus.failed || DeliveryStatus.unknown:
         _kernel.store.deliveries.restart(id, now: _kernel.now);
-        _kernel.host.notifier.dismiss(_noticeId(id));
+        _notices.dismiss(id);
         _fate.waits(delivery!);
         _changed(delivery);
         flush();
@@ -182,10 +215,11 @@ final class LocalDeliveries implements DeliveryLedger {
     final delivery = _kernel.store.deliveries.find(id);
     if (delivery == null) return;
     _kernel.store.deliveries.delete(id);
+    _awaited.remove(id)?.complete(null);
     for (final sending in _active.values) {
       if (sending.id == id) sending.cancel.cancel('discarded');
     }
-    _kernel.host.notifier.dismiss(_noticeId(id));
+    _notices.dismiss(id);
     _changed(delivery);
     flush();
   }
@@ -320,6 +354,7 @@ final class LocalDeliveries implements DeliveryLedger {
           externalIds: externalIds,
         );
         _fate.arrived(current);
+        _awaited.remove(current.id)?.complete(store.find(current.id));
       case SendRefused(:final reason):
         _fail(current, DeliveryStatus.failed, reason);
       case SendUncertain(:final reason):
@@ -370,33 +405,15 @@ final class LocalDeliveries implements DeliveryLedger {
   }
 
   void _tell(Delivery delivery, DeliveryStatus status, String reason) {
+    final store = _kernel.store.deliveries;
+    _awaited.remove(delivery.id)?.complete(store.find(delivery.id));
+    final change = delivery.message.change;
+    // Nothing depends on a sign, so nobody has to decide about one either.
+    if (change?.act == MessageAct.react) return store.delete(delivery.id);
     _fate.failed(delivery, status, reason);
     _changed(delivery);
-    _kernel.host.notifier.show(
-      HostNotice(
-        kind: NoticeKind.failure,
-        id: _noticeId(delivery.id),
-        agentId: _agentOf(delivery),
-        sessionId: delivery.sessionId,
-        title: status == DeliveryStatus.unknown
-            ? _kernel.say('A message may not have arrived')
-            : _kernel.say('A message was not sent'),
-        body: _kernel.say('{name}: {text}', {
-          'name': _nameOf(delivery.message.target.channel),
-          'text': reason,
-        }),
-      ),
-    );
+    _notices.show(delivery, status, reason, agentId: _agentOf(delivery));
   }
-
-  String _nameOf(String channel) =>
-      _kernel.channels?.channels
-          .where((view) => view.id == channel)
-          .firstOrNull
-          ?.name ??
-      channel;
-
-  static String _noticeId(String id) => 'delivery-$id';
 
   String _agentOf(Delivery? delivery) =>
       switch (delivery?.sessionId) {

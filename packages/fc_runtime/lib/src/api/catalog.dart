@@ -3,6 +3,7 @@ import 'package:fc_llm/fc_llm.dart';
 import 'package:meta/meta.dart';
 
 import 'channel_fault.dart';
+import 'message_change.dart';
 import 'principal.dart';
 import 'prompt.dart';
 import 'tool.dart';
@@ -510,6 +511,7 @@ final class ChannelView {
     this.pendingPairings = 0,
     this.names = const {},
     this.unclaimed = const [],
+    this.changes = const {},
   });
 
   /// `telegram`, `discord`, `slack` or `signal`.
@@ -544,6 +546,9 @@ final class ChannelView {
   /// The people who may write, while nobody has said which of them is the owner.
   /// Empty once `owners` is in the settings, also if it names nobody.
   final List<String> unclaimed;
+
+  /// What can be done there with a message after it was sent.
+  final Set<MessageAct> changes;
 
   /// Whether something does not work until the owner does something about it. A
   /// messenger can be connected all the same, and only a part of it is missing.
