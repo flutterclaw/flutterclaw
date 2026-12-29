@@ -1,0 +1,125 @@
+name: stores
+
+# Builds what is in pubspec.yaml, signs it, and hands it to the testers: the open test of Google Play and
+# TestFlight. Started by hand only. The secrets it needs are listed in docs/release.md.
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Where to
+        type: choice
+        options: [both, android, ios]
+      build_number:
+        description: Build number, if not the one in pubspec.yaml
+        type: string
+      draft:
+        description: Leave the Play release as a draft
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stores
+  cancel-in-progress: false
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.internal.repository.max.tentatives=8 -Dorg.gradle.internal.repository.initial.backoff=1000
+  BUILD_NUMBER: ${{ inputs.build_number }}
+
+jobs:
+  play:
+    name: "Google Play: open testing"
+    if: inputs.platform != 'ios'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: ./.github/actions/setup-flutter
+      - name: The key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for name in KEYSTORE_BASE64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            [ -n "${!name}" ] || { echo "The secret for $name is missing. See docs/release.md."; exit 1; }
+          done
+          printf %s "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$RUNNER_TEMP/release.keystore" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
+      - name: Build number
+        if: env.BUILD_NUMBER != ''
+        run: |
+          sed -i -E "s/^(version: [^+]+)\+.*/\1+$((BUILD_NUMBER))/" pubspec.yaml
+      - run: scripts/build-release.sh android
+      - name: Upload
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          DRAFT: ${{ inputs.draft }}
+        run: python3 scripts/ci/publish-play.py build/release/*-play.aab
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-android
+          path: build/release
+          retention-days: 30
+      - name: Forget the key
+        if: always()
+        run: rm -f android/key.properties "$RUNNER_TEMP/release.keystore"
+
+  testflight:
+    name: TestFlight
+    if: inputs.platform != 'android'
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      # As in scripts/build-release.sh, which says why.
+      BYPASS_PERMISSION_LOCATION_ALWAYS: 1
+      KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-flutter
+      - name: The key
+        env:
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for name in KEY_P8 KEY_ID ISSUER_ID TEAM_ID; do
+            [ -n "${!name}" ] || { echo "The secret for $name is missing. See docs/release.md."; exit 1; }
+          done
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s\n' "$KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_"$KEY_ID".p8
+          echo "DEVELOPMENT_TEAM = $TEAM_ID" > ios/Flutter/Signing.xcconfig
+      - name: Archive
+        run: |
+          flutter build ios --release --config-only --no-codesign ${BUILD_NUMBER:+--build-number="$BUILD_NUMBER"}
+          signing=(-allowProvisioningUpdates
+            -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_$KEY_ID.p8"
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID")
+          xcodebuild archive -quiet -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/Runner.xcarchive "${signing[@]}"
+          cat > build/export.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath build/Runner.xcarchive -exportPath build/ipa \
+            -exportOptionsPlist build/export.plist "${signing[@]}"
+      - name: Upload
+        run: |
+          for ipa in build/ipa/*.ipa; do
+            scripts/ci/check-ios-app.sh "$ipa"
+            xcrun altool --upload-app --type ios --file "$ipa" --apiKey "$KEY_ID" --apiIssuer "$ISSUER_ID"
+          done
+      - name: Forget the key
+        if: always()
+        run: rm -rf ~/.appstoreconnect/private_keys ios/Flutter/Signing.xcconfig

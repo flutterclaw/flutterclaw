@@ -179,6 +179,22 @@ not go back behind `60df4f2a`: older ones let a failed hard link move files of t
 change the version, sizes and checksums in
 `packages/fc_native/android/src/main/kotlin/ai/flutterclaw/fc_native/sandbox/SystemImage.kt`.
 
+## Sending to the testers from GitHub
+
+The workflow [`stores`](../.github/workflows/stores.yml) builds, signs and uploads to the **open test** of Google
+Play and to **TestFlight**, without a computer of yours. Start it under *Actions*, *stores*, *Run workflow*. It needs
+these repository secrets (*Settings*, *Secrets and variables*, *Actions*):
+
+| Secret | What it is |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | The key of step 4: `base64 -i <keystore>` |
+| `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | As in `android/key.properties` |
+| `PLAY_SERVICE_ACCOUNT_JSON` | The JSON key of a Google Cloud service account that the Play Console lets release to testing tracks |
+| `ASC_KEY_P8`, `ASC_KEY_ID`, `ASC_ISSUER_ID` | An App Store Connect API key with the role *Admin*, which signing in the cloud needs |
+| `APPLE_TEAM_ID` | The team of step 4 |
+
+Every upload needs a new build number: raise it in `pubspec.yaml`, or give it when you start the workflow.
+
 ## 8. The stores
 
 Store rules change. Read the current pages before you submit. The texts, the pictures and the answers for the forms about privacy
