@@ -4,11 +4,13 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:logging/logging.dart';
 
+import '../api/host.dart' show screenToolset;
 import '../api/session.dart';
 import '../api/tool.dart';
 import '../kernel/ports.dart';
 import '../store/message_store.dart';
 import 'compaction_plan.dart' show cutBefore;
+import 'history.dart' show omitOldScreens;
 import 'system_prompt.dart';
 import 'texts.dart';
 import 'turn.dart';
@@ -149,6 +151,14 @@ final class ToolRound {
         : await _execute(plan, match, round);
     late final int messageId;
     turn.kernel.store.transaction(() => messageId = _store(plan, result));
+    final toolset = match?.tool.descriptor.toolset;
+    if (toolset == screenToolset && result.media.isNotEmpty) {
+      turn.isCountStale |= omitOldScreens(
+        turn.kernel.store,
+        turn.sessionId,
+        plan.toolName,
+      );
+    }
     if (match != null && !result.isError && _makers.contains(plan.toolName)) {
       turn.deliverables.addAll(result.media);
     }
@@ -160,7 +170,7 @@ final class ToolRound {
       duration: turn.kernel.clock.elapsed() - start,
       messageId: messageId,
     );
-    if (match?.tool.descriptor.toolset == 'planning') {
+    if (toolset == 'planning') {
       _announceTodos(messageId);
     }
   }

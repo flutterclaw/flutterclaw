@@ -230,6 +230,11 @@ they are rebuilt only after a compaction or when the user changes the agent.
 A change of memory in the middle of a session is announced once in a message; the
 prompt itself is not touched.
 
+A picture an agent takes of the screen of the phone is soon out of date. When there are more than
+six in a conversation, all but the last two leave the requests together, and their words stay. After
+that a provider reads again what follows the first of them, so this happens once in five pictures
+and not with each.
+
 ## Tools
 
 A tool declares what it can do to the user, not just what it does:

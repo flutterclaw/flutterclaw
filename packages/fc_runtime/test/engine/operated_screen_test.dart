@@ -56,6 +56,52 @@ void main() {
     ),
   );
 
+  test('old pictures of the screen leave together, and seldom', () async {
+    var pictures = 0;
+    FakeTool camera(String name, String toolset) => FakeTool(
+      name,
+      toolset: toolset,
+      handler: (_, _) async => ToolResult(
+        text: 'seen',
+        media: [
+          MediaPart(
+            mimeType: 'image/png',
+            blob: BlobRef(
+              path: '/data/${++pictures}',
+              sha256: '$pictures'.padLeft(3, '0'),
+              bytes: 9,
+            ),
+          ),
+        ],
+      ),
+    );
+    engine = TestEngine(
+      tools: [camera('screen', screenToolset), camera('camera', 'files')],
+      llm: FakeLlm(
+        replies: [
+          FakeLlm.callTool('camera', {}, id: 'c'),
+          for (var i = 0; i < 13; i++)
+            FakeLlm.callTool('screen', {'step': i}, id: 's$i'),
+          FakeLlm.say('Done.'),
+        ],
+      ),
+    );
+    final session = await engine.newSession();
+    await engine.ask(session.id, 'Go');
+    final sent = [
+      for (final request in engine.llm.requests)
+        if (request.messages.last.role == LlmRole.tool)
+          request.messages
+              .expand((message) => message.parts)
+              .whereType<ToolResultPart>()
+              .expand((result) => result.parts)
+              .whereType<MediaPart>()
+              .length,
+    ];
+    // The first one is of another tool, and what is on it is still true.
+    expect(sent, [1, 2, 3, 4, 5, 6, 7, 3, 4, 5, 6, 7, 3, 4]);
+  });
+
   test('where no agent can be reached, everybody answers as ever', () async {
     final prompt = await ask();
     expect(prompt.isOnlyForApp, isFalse);

@@ -144,6 +144,34 @@ bool omitMedia(StateStore store, String sessionId) {
   return rows.isNotEmpty;
 }
 
+/// How many pictures of the screen may be in a conversation, and how many of
+/// them stay when there are more.
+const int _mostScreens = 6;
+const int _keptScreens = 2;
+
+/// Replaces the pictures that [toolName] made of the screen, except the latest,
+/// because they show what is long gone. Returns whether there were enough.
+///
+/// Several at once: each time, the provider has to read again what comes after
+/// the first of them, and its cache serves until then.
+bool omitOldScreens(StateStore store, String sessionId, String toolName) {
+  final rows = [
+    for (final HistoryRow(:message, :sendsMedia) in store.messages.history(
+      sessionId,
+    ))
+      if (sendsMedia &&
+          message.toolName == toolName &&
+          message.media.any(isSentAsMedia))
+        message.id,
+  ];
+  if (rows.length <= _mostScreens) return false;
+  store.transaction(
+    () =>
+        rows.take(rows.length - _keptScreens).forEach(store.messages.omitMedia),
+  );
+  return true;
+}
+
 /// Forgets the provider's own data about earlier answers, for a provider that
 /// does not accept it any more. Returns whether there was any.
 bool dropReplay(StateStore store, String sessionId) {
