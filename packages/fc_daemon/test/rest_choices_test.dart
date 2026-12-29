@@ -79,6 +79,23 @@ void main() {
     });
   });
 
+  test('a messenger does not open to strangers without a word', () async {
+    const everybody = {
+      'channels': {
+        'telegram': {'dm_policy': 'open'},
+      },
+    };
+    final phone = MovedPhone('moved')..changeOld(everybody);
+    JsonMap telegram(JsonMap settings) =>
+        settings.object('channels')!.object('telegram')!;
+    final before = telegram(phone.settings);
+    await phone.moveRest();
+    expect(changesIn(before, telegram(phone.settings)).keys, ['groups']);
+    // It would be so with a move of this version.
+    final asNew = await phone.movedInByThisVersion();
+    expect(telegram(asNew.settings)['dm_policy'], 'open');
+  });
+
   test('nobody comes back into a group with the others', () async {
     final phone = MovedPhone('moved')
       ..change({

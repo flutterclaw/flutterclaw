@@ -187,3 +187,62 @@ second start does nothing.
 
 One thing is put right: a routine for which an agent had named a toolset had only a few others beside it, and has all its
 ordinary tools now. A routine that a client restricted stays restricted.
+
+### What 2.0.0 had left behind
+
+The migration of 2.0.0 knew less than the one above. A home that it made gets the rest once, at the first start of this
+version, as long as the data of version 1 is still on the phone. `moveRestIn` in `fc_runtime` does it, before
+`LocalRuntime.open` and in an isolate of its own, like the migration. `isRestMissing` tells whether there is reason to: the
+`migration.json` that 2.0.0 wrote has no `version`, and that of this version has 2. So nothing is missing in a new home, in
+one that this version moved in, and in a backup that was brought back, which has no `migration.json`.
+
+The importers run once more, into a home beside the real one, and only these pieces are taken from there:
+
+| Piece | Comes over if |
+|---|---|
+| Rules, watchers, places | their agent is still there. They are paused when there are too many routines or places already |
+| The heartbeat, and routines with a day and a weekday | 2.0.0 had paused the routine, and nobody has changed it |
+| Results of a routine to a messenger | nobody has changed the routine, and still only the user can write there |
+| Services that are programs | no service has their name. They wait for consent |
+| Services with headers, or without encryption and without a key | their address is the same. They are turned on again if 2.0.0 had turned them off |
+| Groups without a mention | it is the same bot or number, and the user has not said yes or no to the group. Of the people who may write there, those who still are let in |
+| Rules for tools that were off | everything that 2.0.0 wrote for the old tool is still there, and the user has no rule for the same tool. The finer rules take the place of the wide ones |
+| The opening to the network | the gateway is on or off as 2.0.0 left it, and nobody has said how far it reaches |
+| The web address for tasks, if it was off | nobody has said anything about it |
+| Other models as stand-ins | the model they stand in for is still the one of version 1. Only those with an account that is still there |
+| A model whose name 2.0.0 wrote down wrong | it still says so |
+| Temperature, longest answer and steps of an agent | the agent has none, or the number of 2.0.0 |
+| Accounts of Zhipu, Volcengine and Qwen | the empty entry of 2.0.0 is still there |
+| Email accounts, model and voice of calls, `memory.flush_min_turns`, the token of ClawHub, the action center, names of tasks that programs start | nothing is in their place |
+
+What the user has done with 2.0.0 counts more. Nothing that they changed or deleted comes back, and an agent that is gone gets
+nothing, nor does a messenger that was removed or has another bot. What acts by itself comes neither freer nor stricter than with
+the migration above.
+
+Four things of the migration above do not come:
+
+- A single date that was over when 2.0.0 came stays paused. It is too long ago now.
+- `energy.mode` stays as it is. The usual value already means all the time once there is an agent and an account, and
+  "only while the app is open" would take it away from messengers that 2.0.0 kept connected.
+- A messenger that was open to everybody goes on asking about new people. Nothing opens to strangers without a word.
+- Plugins, sign-ins of the browser and the new chats of Signal are not mentioned: the user knows by now.
+
+The app can end at any point:
+
+1. The attempt is counted in `migration.json`. After three that ended the app nothing new is begun.
+2. Everything is worked out beside the home, in which nothing has changed.
+3. The new secrets go into the keychain.
+4. One transaction stores the routines in `state.db`, with a note (`migration.rest`) of what is left to do in the files. After an
+   interruption before this it begins again. After a later one the next start goes on from the note, also without the old data
+   and after the third attempt.
+5. Each value in `config.json` and `agent.json` is changed only if it is still the one that was expected there.
+6. `migration.json` gets its `version`, and under `later` what has come, if there is anything to tell.
+
+A locked keychain or a full phone postpones it to the next start and does not count as an attempt. The agents start in any case.
+
+The inbox then says once that more from version 1 has arrived, with how much, and a tap shows the notes about it. For somebody who
+sees the news about the server above the chats, that card says it as well. The first steps do not come back.
+
+`packages/fc_daemon/test/fixtures/moved-2.0.0.tar.gz` has two homes that the real 2.0.0 made of the same data of version 1, which is in it
+too: one as it was left, and one with which somebody has lived. `rest_test.dart` compares the first with what this version
+makes of that data. So it fails when the migration learns something new, until it is decided whether these homes get that as well.
