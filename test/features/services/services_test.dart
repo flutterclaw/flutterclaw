@@ -38,6 +38,9 @@ Future<void> _type(WidgetTester tester, String text, int field) async {
   await tester.pumpAndSettle();
 }
 
+/// The bar of the other look belongs to the system, and has no button here.
+const _tallMaterial = FcLook(DesignLanguage.material, size: Size(412, 2400));
+
 Future<void> _openAdd(
   WidgetTester tester,
   TestApp app, {
@@ -130,7 +133,7 @@ void main() {
 
   testWidgets('a command says what will run before it does', (tester) async {
     final app = _app();
-    await _openAdd(tester, app, look: tall);
+    await _openAdd(tester, app, look: _tallMaterial);
     await _type(tester, 'npx -y @a/server-github --token=abc', 0);
     expect(find.text(words.servicesRunFrom('npm')), findsOneWidget);
     expect(find.text(words.servicesRunNeeds('nodejs, npm')), findsOneWidget);
@@ -149,7 +152,7 @@ void main() {
 
   testWidgets('the configuration of a page can have several', (tester) async {
     final app = _app();
-    await _openAdd(tester, app, look: tall);
+    await _openAdd(tester, app, look: _tallMaterial);
     await _type(tester, '{"mcpServers": {"a": ', 0);
     expect(find.text(words.servicesUnreadable), findsOneWidget);
     await _type(tester, '''
