@@ -645,6 +645,19 @@ void main() {
       expect(app.thisPhone.calls, isEmpty);
     });
 
+    testWidgets('leaves it to the chats to say that the phone is a server', (
+      tester,
+    ) async {
+      final app = _newApp();
+      await app.pump(tester, at: _welcome);
+      await tester.tap(find.text('Look around first'));
+      await tester.pumpAndSettle();
+      expect(find.text('Your phone is a server now'), findsNothing);
+      await app.thisPhone.accounts.connect('anthropic');
+      await tester.pumpAndSettle();
+      expect(find.text('Your phone is a server now'), findsOneWidget);
+    });
+
     testWidgets('coming back later can be taken back', (tester) async {
       final app = _newApp(isWelcomed: true);
       await app.pump(tester, at: _welcome);

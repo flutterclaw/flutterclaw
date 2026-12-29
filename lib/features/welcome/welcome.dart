@@ -205,7 +205,9 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
   void _finish(AgentSummary? agent) {
     if (!mounted || _isOver) return;
     _isOver = true;
-    _preferences.knowsServer.value = true;
+    // Whoever looks around first, or goes on with a backup, has not read that
+    // the phone is a server. The chats say it once an account is there.
+    if (_after != null) _preferences.knowsServer.value = true;
     _preferences.isWelcomed.value = true;
     if (agent == null) {
       AppNavigator.of(context).go(Destination.chats);
