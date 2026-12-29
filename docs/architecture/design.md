@@ -337,6 +337,25 @@ held by a call, another app, dictation and talking, and goes on only when the us
 it ends with the chat, with the lock, and when it is sent, removed or thrown away. There is
 no waveform, because nobody knows the levels, and nothing is drawn while nothing plays.
 
+**Talk.** A conversation by voice has a page of its own, `TalkPage`, with a large orb and what both say. It is no trap:
+the arrow at its top, the back button and *Keyboard* make it small, and only *End* ends it. Small, it is a strip
+(`FcCallStrip`) at the top of the app, above every page and behind the lock: the orb that follows the voice, the name of the
+agent, what it does now, mute and end. A tap makes it large again. The strip is amber when only the user can go on. After a
+rest it offers *Resume* in place of *Mute*. `FcTopStrip` keeps it below the status bar, the Dynamic Island and the
+bars of iOS 26, and gives all pages the room it takes through their `MediaQuery`, so no page has to know of it. Its
+texts have one line each and shrink before they are cut. In the largest letters the name goes and the state stays.
+
+The chat below is an ordinary chat meanwhile. What the user says grows in it as a bubble with *Listening* below it and becomes a
+message; the answer appears while it is spoken. One can scroll, open other chats, add pictures and write. What is written in the
+chat of the talk goes into a live call. Without one it is the next turn, which is answered aloud, and a sentence that the
+user is in the middle of goes on. Dictating, voice messages and *Listen* wait until the talk is over. There is one talk at
+a time: beginning another one ends it, and what was said and not sent becomes the draft.
+
+**Dictation** puts the words into the field, where they can be corrected. With *Send what I dictate* on the page *Voice* they
+are sent after three seconds of silence, or with *Done*, together with what the field has already. Not when the user cancels,
+goes elsewhere or changes an earlier message, nor when something cut the sentence short: then the words stay in the field. Version 1 did
+it that way, so the switch is on for everybody who comes from there.
+
 **Empty chat.** A large orb, a greeting that fits the time of day, and up to four
 suggestions that fit what this agent can use. An agent of this phone with nothing in its memory about the user
 begins with *Get to know me*: it asks a few questions and saves the answers in `USER.md`. Below bars of glass the orb throws a faint

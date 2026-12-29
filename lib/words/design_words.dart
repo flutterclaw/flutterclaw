@@ -124,6 +124,7 @@ FcChatStrings chatStrings(Words words) => FcChatStrings(
   speaker: words.chatSpeaker,
   captions: words.chatCaptions,
   keyboard: words.chatKeyboard,
+  minimize: words.chatMinimize,
   end: words.chatEnd,
   checked: words.appDone,
   unchecked: words.chatNotDone,

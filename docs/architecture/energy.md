@@ -237,6 +237,9 @@ of it ends with the call, and the call ends when the user hangs up, when another
 sound, when headphones go away, when the connection cannot be made again, and after ten minutes without a word. A
 muted call goes on, but nothing the microphone hears is sent.
 
+On the screen a call that was made small costs what its orb costs: 24 pictures per second while somebody speaks, 8 while the
+agent works, none while it is muted or rests. There is no clock in the strip.
+
 ## While an agent plays something
 
 Music or a podcast that an agent plays (`media`) is on the lock screen with its controls: `PhonePlayer` tells the

@@ -13,6 +13,7 @@ import '../../../app/services/app_services.dart';
 import '../../../app/state/link_mood.dart';
 import '../../../app/state/live_watch.dart';
 import '../../../words/words.dart';
+import '../../talk/talk_desk.dart';
 import '../chat_acts.dart';
 import '../lines/pending.dart';
 import '../views/file_look.dart';
@@ -62,6 +63,20 @@ class ChatComposerState extends ConsumerState<ChatComposer>
 
   @override
   void keepSaid(String text) => _acts.giveBack(ChatMessage(text: text));
+
+  @override
+  void sendWritten() {
+    final draft = composer.draft;
+    final cannot = draft.attachments.any((file) => file.failure != null);
+    if (_acts.desk.editing.value != null || cannot) return;
+    final details = _acts.handle.details.value;
+    final canSteer = _acts.can(Ability.steer) && details.messenger == null;
+    composer.clear();
+    _send(
+      draft,
+      details.isRunning && !canSteer ? FcSendMode.queue : FcSendMode.now,
+    );
+  }
 
   @override
   void initState() {
@@ -289,6 +304,7 @@ class ChatComposerState extends ConsumerState<ChatComposer>
     final pill = _pill(details, info);
     final canAttach = info.can(Ability.attachments);
     onWorking(isWorking: details.isRunning);
+    final isTalking = ref.watch(talkDeskProvider).now.watch(context) != null;
     // A step of the agent changes the conversation and nothing here.
     return LiveBuilder(
       live: handle.timeline,
@@ -307,7 +323,8 @@ class ChatComposerState extends ConsumerState<ChatComposer>
           canQueue: info.can(Ability.queue),
           onStop: _acts.stop,
           onTalk: () => context.cover(TalkCover(details.ref ?? widget.chat)),
-          onDictate: startDictating,
+          // The microphone belongs to the talk.
+          onDictate: isTalking ? null : startDictating,
           dictation: dictation,
           add: _addMenu(info),
           pill: pill,

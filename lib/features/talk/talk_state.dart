@@ -25,6 +25,9 @@ abstract interface class Talking {
   /// Goes along with what is said next.
   void addFile(ChatFile file);
 
+  /// The user has written [text] in the chat meanwhile, with the id [messageId].
+  void wrote(String messageId, String text);
+
   /// The user has read [TalkState.question] and wants the message sent.
   void agree();
 
@@ -124,6 +127,7 @@ final class TalkState {
   const TalkState({
     this.phase = const Starting(),
     this.lines = const [],
+    this.hearing = '',
     this.isMuted = false,
     this.ask,
     this.question,
@@ -135,6 +139,9 @@ final class TalkState {
 
   /// From the oldest to the newest. The last one may still grow.
   final List<TalkLine> lines;
+
+  /// What the user says and the chat does not have yet.
+  final String hearing;
   final bool isMuted;
 
   /// What the agent needs from the user before it can go on.

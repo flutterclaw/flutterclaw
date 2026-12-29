@@ -10,6 +10,7 @@ import 'native/native_chrome.dart';
 import 'pane_material.dart';
 import 'route.dart';
 import 'shell_scope.dart';
+import 'top_strip.dart';
 import 'unheard.dart';
 
 /// A list and what was chosen from it: side by side when there is room, one at a
@@ -227,6 +228,7 @@ class _FcPanesState extends State<FcPanes> {
               MediaQuery.of(context),
               active: FcActiveScope.of(context),
               direction: Directionality.of(context),
+              room: TopRoom.of(context),
             );
       final padding = media.padding;
       final ltr = Directionality.of(context) == TextDirection.ltr;

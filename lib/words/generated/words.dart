@@ -6976,11 +6976,17 @@ abstract class Words {
   /// **'Captions'**
   String get chatCaptions;
 
-  /// Button: leaves the spoken conversation and types instead
+  /// Button: makes the page of a spoken conversation small and shows the chat, to write there. The conversation goes on
   ///
   /// In en, this message translates to:
   /// **'Keyboard'**
   String get chatKeyboard;
+
+  /// Button: makes the page of a spoken conversation small. It goes on in a strip above the other pages
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize'**
+  String get chatMinimize;
 
   /// Ends a spoken conversation
   ///
@@ -18124,6 +18130,18 @@ abstract class Words {
   /// **'Language you speak'**
   String get settingsVoiceLanguage;
 
+  /// Switch on the page about voice
+  ///
+  /// In en, this message translates to:
+  /// **'Send what I dictate'**
+  String get settingsVoiceSendDictated;
+
+  /// Below the switch “Send what I dictate”
+  ///
+  /// In en, this message translates to:
+  /// **'After three seconds of silence. Otherwise it waits in the message field, where you can correct it.'**
+  String get settingsVoiceSendDictatedNote;
+
   /// No description provided for @settingsVoiceSameAsPhone.
   ///
   /// In en, this message translates to:
@@ -19665,6 +19683,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Needs you'**
   String get talkWaits;
+
+  /// Read by a screen reader. Names the strip at the top of the app while a talk goes on and the user looks at another page; a tap opens the talk
+  ///
+  /// In en, this message translates to:
+  /// **'Talking with {agent}'**
+  String talkOngoing(String agent);
 
   /// Read aloud after an answer that comes with files
   ///

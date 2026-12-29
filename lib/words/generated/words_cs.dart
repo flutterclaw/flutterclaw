@@ -4326,6 +4326,9 @@ class WordsCs extends Words {
   String get chatKeyboard => 'Klávesnice';
 
   @override
+  String get chatMinimize => 'Minimize';
+
+  @override
   String get chatEnd => 'Ukončit';
 
   @override
@@ -11471,6 +11474,13 @@ class WordsCs extends Words {
   String get settingsVoiceLanguage => 'Jazyk, kterým mluvíte';
 
   @override
+  String get settingsVoiceSendDictated => 'Send what I dictate';
+
+  @override
+  String get settingsVoiceSendDictatedNote =>
+      'After three seconds of silence. Otherwise it waits in the message field, where you can correct it.';
+
+  @override
   String get settingsVoiceSameAsPhone => 'Stejný jako v telefonu';
 
   @override
@@ -12384,6 +12394,11 @@ class WordsCs extends Words {
 
   @override
   String get talkWaits => 'Potřebuje vás';
+
+  @override
+  String talkOngoing(String agent) {
+    return 'Talking with $agent';
+  }
 
   @override
   String talkFiles(int count) {

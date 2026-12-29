@@ -67,9 +67,11 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (open == null || widget.chat == oldWidget.chat) return;
     // The first message gave the chat its name. Everything stays as it is.
     if (open.handle.details.value.ref == widget.chat) return;
-    // Another agent is to answer. What the user has begun to write is for them.
-    final message = oldWidget.chat.isUnborn && widget.chat.isUnborn
-        ? open.acts.desk.message
+    // Another agent is to answer, or a live call is written down elsewhere. What
+    // the user has begun to write goes along.
+    final written = oldWidget.chat.isUnborn ? open.acts.desk.message : null;
+    final message = widget.chat.isUnborn || !(written?.isEmpty ?? true)
+        ? written
         : null;
     _close(open);
     _begin(

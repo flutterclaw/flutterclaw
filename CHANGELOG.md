@@ -52,7 +52,9 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   widgets, Control Center, or a quick settings tile on Android. Answer and approve from the notification.
 - **Talk** works with every model, on the speech recognition and the voices of the phone. With a Google Gemini account it is a live
   call: the model hears and speaks by itself, and you can interrupt it. It uses the tools of the agent, asks for permission on a
-  card, writes what was said into the chat, and goes on while the phone is locked.
+  card, writes what was said into the chat, and goes on while the phone is locked. A talk can be made small: a strip at the top shows
+  who speaks and has *Mute* and *End*, while you scroll, open other chats, add pictures or write to the agent, who answers
+  aloud. What both say appears in the chat at once.
 - **Pictures, files and voice notes** with every model: attach them, or paste a picture or a file that you copied in another
   app. What a model cannot hear is written down first, by one of your accounts or on the phone. Agents read PDF and Office
   files, and make pictures with OpenAI, Gemini, OpenRouter or xAI.
@@ -82,6 +84,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - Agents work without keeping the phone awake for nothing: no timers while nothing is due, one connection per service, and
   limits for low battery. The `full` edition does stay awake on battery while WhatsApp, Discord, Slack or Signal is connected,
   so that they answer at once. You can change that under **Server**. [energy.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/energy.md) has the details.
+- What you dictate waits in the message field, where you can correct it. If you come from version 1 it is sent after three
+  seconds of silence, as before: **Settings**, **Voice**, **Send what I dictate** has the choice.
 - No analytics and no crash reports are sent anywhere. Firebase is gone.
 
 ### Removed

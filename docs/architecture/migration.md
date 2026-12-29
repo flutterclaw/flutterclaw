@@ -98,6 +98,7 @@ copied. No more than one line of a transcript is in memory at a time.
 | `config.json`: `channels` | `channels.<id>`, with the people who were let in and their names. `dm_policy: open` becomes "ask me", and so does an empty list of people, which let everybody in. Groups start turned off. The user is told about each |
 | `config.json`: `tools.disabled` | `approvals.tools` with `deny`. When several old tools are one now, turning off any of them turns off the new one |
 | `config.json`: `live_voice_name` | `voice_call.voice`, when another voice than the usual one was chosen for calls |
+| Dictation sent what was said after three seconds of silence | It still does: *Send what I dictate* on the page *Voice* is on. New users have it off |
 | `config.json`: `gateway` | `gateway.*`, reachable from this phone only. `auto_start` also decides `energy.mode`: `always`, or `open` if it was off; the page "Your phone is now a server" has the switch for it. The old token goes to the keychain as `gateway_version1_token`, for the gateway to make an access key named "Version 1" of it |
 | `config.json`: `heartbeat` | A routine that reads `HEARTBEAT.md`, at the same interval, from 5 minutes to a day. It goes on if the heartbeat was on, and is paused if it was off. Nothing if `HEARTBEAT.md` says no more than the template. The user is told |
 | `config.json`: `mcp_servers` | `mcp_servers.<name>` for HTTP servers. Servers started as a program are listed as not supported. A server with headers of its own, or without HTTPS outside the home network, is turned off |

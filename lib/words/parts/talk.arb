@@ -7,6 +7,8 @@
   "@talkNeedsYou": {"description": "Read aloud when the agent asks for a permission, which cannot be given by voice"},
   "talkWaits": "Needs you",
   "@talkWaits": {"description": "Below the picture of an agent that waits for a permission or an answer"},
+  "talkOngoing": "Talking with {agent}",
+  "@talkOngoing": {"description": "Read by a screen reader. Names the strip at the top of the app while a talk goes on and the user looks at another page; a tap opens the talk", "placeholders": {"agent": {"type": "String"}}},
   "talkFiles": "{count, plural, one{The file is in the chat.} other{The {count} files are in the chat.}}",
   "@talkFiles": {"description": "Read aloud after an answer that comes with files", "placeholders": {"count": {"type": "int"}}},
   "talkPictures": "{count, plural, one{Goes with one picture} other{Goes with {count} pictures}}",

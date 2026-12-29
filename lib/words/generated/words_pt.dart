@@ -4314,6 +4314,9 @@ class WordsPt extends Words {
   String get chatKeyboard => 'Teclado';
 
   @override
+  String get chatMinimize => 'Minimize';
+
+  @override
   String get chatEnd => 'Encerrar';
 
   @override
@@ -11448,6 +11451,13 @@ class WordsPt extends Words {
   String get settingsVoiceLanguage => 'Idioma que você fala';
 
   @override
+  String get settingsVoiceSendDictated => 'Send what I dictate';
+
+  @override
+  String get settingsVoiceSendDictatedNote =>
+      'After three seconds of silence. Otherwise it waits in the message field, where you can correct it.';
+
+  @override
   String get settingsVoiceSameAsPhone => 'Igual ao do celular';
 
   @override
@@ -12364,6 +12374,11 @@ class WordsPt extends Words {
 
   @override
   String get talkWaits => 'Precisa de você';
+
+  @override
+  String talkOngoing(String agent) {
+    return 'Talking with $agent';
+  }
 
   @override
   String talkFiles(int count) {

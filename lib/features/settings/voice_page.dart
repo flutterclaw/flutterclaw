@@ -8,6 +8,7 @@ import '../../app/services/app_services.dart';
 import '../../app/services/speech.dart';
 import '../../app/state/live_watch.dart';
 import '../../words/words.dart';
+import '../talk/talk_desk.dart';
 import 'choice_sheet.dart';
 import 'language_names.dart';
 import 'live_calls_section.dart';
@@ -23,6 +24,7 @@ class VoicePage extends ConsumerStatefulWidget {
 
 class _VoicePageState extends ConsumerState<VoicePage> {
   late final Speech _speech = ref.read(speechProvider);
+  late final TalkDesk _talks = ref.read(talkDeskProvider);
   late final Future<List<Voice>> _voices;
 
   /// Where the slider is while it is dragged.
@@ -37,7 +39,8 @@ class _VoicePageState extends ConsumerState<VoicePage> {
 
   @override
   void dispose() {
-    unawaited(_speech.hush());
+    // What an agent says in a talk goes on.
+    if (_talks.now.value == null) unawaited(_speech.hush());
     super.dispose();
   }
 
@@ -45,6 +48,9 @@ class _VoicePageState extends ConsumerState<VoicePage> {
       VoicePreferences(ref.read(preferencesProvider));
 
   Future<void> _say() async {
+    if (_talks.now.value != null) {
+      return showFcNotice(context, context.words.chatSoundBusy);
+    }
     final sample = context.words.settingsVoiceSample;
     try {
       await _speech.hush();
@@ -148,6 +154,13 @@ class _VoicePageState extends ConsumerState<VoicePage> {
     choices.speedText.watch(context);
     final speed = _dragging ?? choices.speed;
     final language = choices.language.watch(context);
+    final sendsDictated = choices.sendsDictated(
+      isFromBefore: ref
+          .watch(thisPhoneProvider)
+          .state
+          .watch(context)
+          .isFromVersion1,
+    );
     return FcPage(
       title: words.settingsVoice,
       grouped: true,
@@ -224,6 +237,13 @@ class _VoicePageState extends ConsumerState<VoicePage> {
                     ? words.settingsVoiceSameAsPhone
                     : languageName(language),
                 onTap: _chooseLanguage,
+              ),
+              FcSwitchRow(
+                icon: FcIcon.send,
+                title: words.settingsVoiceSendDictated,
+                subtitle: words.settingsVoiceSendDictatedNote,
+                value: sendsDictated.watch(context),
+                onChanged: (value) => sendsDictated.value = value,
               ),
             ],
           ),

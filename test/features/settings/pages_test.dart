@@ -7,6 +7,7 @@ import 'package:fc_design/testing.dart';
 import 'package:fc_native/fc_native.dart' show NativeLockKind, NativeUnlock;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/features/settings/voice_preferences.dart';
 import 'package:flutterclaw/app/services/log_book.dart';
 import 'package:flutterclaw/app/services/notices.dart';
 import 'package:flutterclaw/app/services/speech.dart';
@@ -80,6 +81,15 @@ void main() {
     final app = await _open(tester, const VoiceSpot());
     await _tap(tester, 'Play a sample');
     expect(app.speech.said.single, startsWith('Hello.'));
+  });
+
+  testWidgets('what is dictated is sent when the user says so', (tester) async {
+    final app = await _open(tester, const VoiceSpot());
+    final sends = VoicePreferences(app.preferences)
+        .sendsDictated(isFromBefore: false);
+    expect(sends.value, isFalse);
+    await _tap(tester, 'Send what I dictate');
+    expect(sends.value, isTrue);
   });
 
   testWidgets('notifications are asked for when the user wants them', (

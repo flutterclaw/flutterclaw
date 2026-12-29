@@ -115,6 +115,23 @@ class SaidView extends StatelessWidget {
   }
 }
 
+/// What the user says in a talk. It grows, and becomes a message.
+class HearingView extends StatelessWidget {
+  const HearingView(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.end,
+    spacing: FcSpace.x1,
+    children: [
+      FcUserBubble(text: text),
+      _Aside(context.words.chatListening),
+    ],
+  );
+}
+
 /// A quiet line that belongs to a message.
 class _Aside extends StatelessWidget {
   const _Aside(this.text);

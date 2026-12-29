@@ -4166,6 +4166,9 @@ class WordsKo extends Words {
   String get chatKeyboard => '키보드';
 
   @override
+  String get chatMinimize => 'Minimize';
+
+  @override
   String get chatEnd => '종료';
 
   @override
@@ -11019,6 +11022,13 @@ class WordsKo extends Words {
   String get settingsVoiceLanguage => '내가 말하는 언어';
 
   @override
+  String get settingsVoiceSendDictated => 'Send what I dictate';
+
+  @override
+  String get settingsVoiceSendDictatedNote =>
+      'After three seconds of silence. Otherwise it waits in the message field, where you can correct it.';
+
+  @override
   String get settingsVoiceSameAsPhone => '휴대폰과 같음';
 
   @override
@@ -11902,6 +11912,11 @@ class WordsKo extends Words {
 
   @override
   String get talkWaits => '확인 필요';
+
+  @override
+  String talkOngoing(String agent) {
+    return 'Talking with $agent';
+  }
 
   @override
   String talkFiles(int count) {

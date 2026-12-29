@@ -367,7 +367,11 @@
   },
   "chatKeyboard": "Keyboard",
   "@chatKeyboard": {
-    "description": "Button: leaves the spoken conversation and types instead"
+    "description": "Button: makes the page of a spoken conversation small and shows the chat, to write there. The conversation goes on"
+  },
+  "chatMinimize": "Minimize",
+  "@chatMinimize": {
+    "description": "Button: makes the page of a spoken conversation small. It goes on in a strip above the other pages"
   },
   "chatEnd": "End",
   "@chatEnd": {

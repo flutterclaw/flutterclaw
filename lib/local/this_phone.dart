@@ -75,6 +75,9 @@ abstract interface class ThisPhone {
 
 sealed class PhoneState {
   const PhoneState();
+
+  /// Whether the user has known version 1, as far as the phone can tell now.
+  bool get isFromVersion1 => false;
 }
 
 final class PhoneStarting extends PhoneState {
@@ -95,6 +98,9 @@ final class PhoneReady extends PhoneState {
   /// What was taken over from version 1, on a phone that had it. Also after the
   /// app was closed in between: the welcome shows it until the user has seen it.
   final MigrationReport? movedIn;
+
+  @override
+  bool get isFromVersion1 => movedIn != null;
 }
 
 /// The agents of this phone cannot be used. Other machines can.
