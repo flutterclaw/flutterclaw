@@ -247,6 +247,7 @@ class _AccountState extends ConsumerState<_Account> with Acting, NameInBar {
           ),
           load: () => _accounts.modelsOf(account.id),
           builder: (context, models, _) => AccountModels(
+            account: account,
             models: models,
             query: _query,
             isAsking: isBusy('models'),

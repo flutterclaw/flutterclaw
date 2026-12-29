@@ -199,11 +199,7 @@ class WordsTh extends Words {
   String get accountsFallbacks => 'ถ้าโมเดลไม่ตอบ';
 
   @override
-  String get accountsFallbacksNone =>
-      'เพิ่มโมเดลที่สอง ควรเป็นของผู้ให้บริการ AI รายอื่น โมเดลนั้นจะตอบเมื่อโมเดลแรกตอบไม่ได้';
-
-  @override
-  String get accountsFallbacksText => 'ลองตามลำดับจากบนลงล่าง';
+  String get accountsFallbacksSaved => 'Saved for all agents';
 
   @override
   String get accountsFallbackAdd => 'เพิ่มโมเดลทดแทน';
@@ -1504,13 +1500,10 @@ class WordsTh extends Words {
   String get agentsFallbacks => 'ถ้าโมเดลไม่ตอบ';
 
   @override
-  String agentsFallbacksNone(String name) {
-    return 'ถ้าไม่มีโมเดลอื่น $name จะหยุดและบอกคุณ';
-  }
+  String get agentsFallbacksShared => 'As for all agents';
 
   @override
-  String get agentsFallbacksMore =>
-      'ระบบจะลองตามลำดับนี้ ค่าใช้จ่ายอาจสูงหรือต่ำกว่าโมเดลแรก';
+  String get agentsFallbacksSharedNever => 'No other model takes over';
 
   @override
   String get agentsFallbackAdd => 'เพิ่มโมเดล';
@@ -8599,6 +8592,16 @@ class WordsTh extends Words {
   }
 
   @override
+  String pickModelTyped(String model, String company) {
+    return 'Use $model with $company';
+  }
+
+  @override
+  String pickModelTypedMore(String company) {
+    return '$company does not list it. With a mistake in the name, it can’t answer.';
+  }
+
+  @override
   String get pickModelEmpty => 'ยังไม่มีโมเดล';
 
   @override
@@ -8614,6 +8617,29 @@ class WordsTh extends Words {
 
   @override
   String get pickModelNoImages => 'ดูรูปภาพไม่ได้';
+
+  @override
+  String get pickStandInAuto => 'Automatic';
+
+  @override
+  String get pickStandInAutoMore =>
+      'Your other accounts take over, the most similar model first';
+
+  @override
+  String get pickStandInNever => 'Never';
+
+  @override
+  String get pickStandInNeverMore => 'The agent stops and tells you';
+
+  @override
+  String get pickStandInList => 'Models you choose';
+
+  @override
+  String get pickStandInListHint => 'Tap to add the first one';
+
+  @override
+  String get pickStandInListMore =>
+      'They are tried in this order. They may cost more or less than the first one.';
 
   @override
   String get pickEffort => 'การคิด';
@@ -12019,6 +12045,13 @@ class WordsTh extends Words {
   @override
   String get settingsSetShortenText =>
       'เอเจนต์จะสรุปส่วนเก่าก่อนแชทจะยาวเกินกว่าโมเดลจะรับได้';
+
+  @override
+  String get settingsSetRemember => 'Save memory before shortening';
+
+  @override
+  String get settingsSetRememberText =>
+      'Before the older part of a chat is summarized, the agent writes down what it should still know in other chats.';
 
   @override
   String get settingsSetHelper => 'โมเดลสำหรับงานเล็ก';

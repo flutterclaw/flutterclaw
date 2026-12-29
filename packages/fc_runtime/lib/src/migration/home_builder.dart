@@ -1,4 +1,5 @@
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart' show ModelRef;
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 
@@ -97,6 +98,10 @@ final class HomeBuilder {
       journal: _journal,
       now: _now,
     );
+    final shared = switch (_defaultOf(config)) {
+      final name? => providers.refOf(name),
+      null => null,
+    };
     for (final (index, agent) in agents.indexed) {
       _pace.report(MigrationStep.agents, 0.03 + 0.12 * index / agents.length);
       // Without any model the name is only what version 1 began with.
@@ -105,7 +110,15 @@ final class HomeBuilder {
       if (name != null && model == null && config.models.isNotEmpty) {
         _journal.note(MigrationNoticeKind.modelUnknown, {'agent': agent.id});
       }
-      await importer.run(agent, hue: index, model: model);
+      await importer.run(
+        agent,
+        hue: index,
+        model: model,
+        // The list for everybody has all but the default model.
+        fallbacks: model == null || model == shared
+            ? null
+            : providers.othersThan(model),
+      );
       await _pace.breathe();
     }
 
@@ -199,20 +212,27 @@ final class HomeBuilder {
     return agents.isEmpty ? config : config.withAgents(agents);
   }
 
+  static String? _defaultOf(LegacyConfig legacy) =>
+      legacy.defaultModel ?? legacy.activeAgent.model;
+
   void _writeConfig(
     LegacyConfig legacy,
     ProviderImport providers,
     SettingsImport settings,
     ChannelImport channels,
   ) {
-    final name = legacy.defaultModel ?? legacy.activeAgent.model;
+    final name = _defaultOf(legacy);
     final model = name == null ? null : providers.refOf(name);
     if (name != null && model == null && legacy.models.isNotEmpty) {
       _journal.note(MigrationNoticeKind.modelUnknown);
     }
     final config = <String, Object?>{
       'agent': {'default': LocalAgents.firstId},
-      if (model != null) 'model': {'default': '$model'},
+      if (model != null)
+        'model': {
+          'default': '$model',
+          'fallbacks': ?_names(providers.othersThan(model)),
+        },
       'providers': providers.settings,
       ...settings.settings,
       if (channels.settings.isNotEmpty) 'channels': channels.settings,
@@ -225,6 +245,9 @@ final class HomeBuilder {
     }
     writeJsonAtomically(p.join(_home.path, 'config.json'), config);
   }
+
+  static List<String>? _names(List<ModelRef>? models) =>
+      models == null ? null : [for (final model in models) '$model'];
 
   static void _remove(JsonMap config, List<String> path) {
     Object? at = config;

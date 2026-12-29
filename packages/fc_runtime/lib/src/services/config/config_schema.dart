@@ -26,15 +26,15 @@ JsonMap configSchemaIn(Phrases say) => {
           'type': 'array',
           'title': say('Fallback models'),
           'description': say(
-            'Tried in this order when the default model fails. Empty means '
-            'that the agent never switches models.',
+            'Tried in this order when a model does not answer. Without a list, '
+            'your other accounts take over. An empty list means that no other '
+            'model ever answers.',
           ),
           'items': {
             'type': 'string',
             'pattern': _modelPattern,
             'patternDescription': _modelHint,
           },
-          'default': const <Object?>[],
         },
       },
     },
@@ -132,11 +132,12 @@ JsonMap configSchemaIn(Phrases say) => {
           'type': 'integer',
           'title': say('Model calls per turn'),
           'description': say(
-            'After this many calls the agent stops and says how far it got.',
+            'After this many calls the agent stops and says how far it got. It '
+            'stops earlier when it only repeats itself.',
           ),
           'minimum': 1,
           'maximum': 500,
-          'default': 60,
+          'default': 120,
         },
         'unattended_max_turns': {
           'type': 'integer',
@@ -146,7 +147,7 @@ JsonMap configSchemaIn(Phrases say) => {
           ),
           'minimum': 1,
           'maximum': 500,
-          'default': 30,
+          'default': 120,
         },
       },
     },
@@ -211,6 +212,15 @@ JsonMap configSchemaIn(Phrases say) => {
           'description': say(
             'Replaces the older part by a summary before the chat '
             'gets too long for the model. You still see all of it.',
+          ),
+          'default': true,
+        },
+        'save_memory': {
+          'type': 'boolean',
+          'title': say('Save memory before a summary'),
+          'description': say(
+            'The agent looks through the part that is about to be summarized '
+            'and writes down what it should still know in other chats.',
           ),
           'default': true,
         },

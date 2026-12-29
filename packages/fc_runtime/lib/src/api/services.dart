@@ -17,12 +17,28 @@ abstract interface class ModelService {
   /// Null until the user connected a provider.
   ModelRef? get defaultModel;
 
-  List<ModelRef> get defaultFallbacks;
+  /// The models the user chose to take over when another one does not answer.
+  /// Empty means that none ever does. Null while the user has not decided.
+  List<ModelRef>? get defaultFallbacks;
 
+  /// Makes [model] the default. Without [fallbacks], those stay as they are.
   Future<void> setDefault(ModelRef model, {List<ModelRef>? fallbacks});
+
+  /// Changes [defaultFallbacks].
+  Future<void> setFallbacks(List<ModelRef>? fallbacks);
 
   /// Model an agent uses, after applying the defaults.
   ModelRef? modelOf(AgentProfile agent);
+
+  /// What answers in place of [model] when that does not, in this order: the
+  /// models the user chose for [agent], or else for all agents. While the user
+  /// has decided nothing, these are the other connected accounts, each with one
+  /// model whose context window holds [tokens].
+  List<ModelRef> standInsOf(
+    AgentProfile agent,
+    ModelRef model, {
+    int tokens = 0,
+  });
 
   ModelInfo info(ModelRef ref);
 

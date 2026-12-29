@@ -770,6 +770,11 @@
   "settingsSetProfileText": "Every new chat begins with what the agent has learned about you.",
   "settingsSetShorten": "Shorten long chats",
   "settingsSetShortenText": "The agent summarizes the older part before a chat gets too long for the model.",
+  "settingsSetRemember": "Save memory before shortening",
+  "@settingsSetRemember": {
+    "description": "Setting that is on or off, below “Shorten long chats”"
+  },
+  "settingsSetRememberText": "Before the older part of a chat is summarized, the agent writes down what it should still know in other chats.",
   "settingsSetHelper": "Model for small tasks",
   "settingsSetHelperText": "Writes titles and summaries. A cheap one is good enough. Without one, the model of the agent does this.",
   "settingsSetRoutines": "Run routines",

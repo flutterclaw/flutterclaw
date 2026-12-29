@@ -205,11 +205,7 @@ class WordsCs extends Words {
   String get accountsFallbacks => 'Když neodpovídá';
 
   @override
-  String get accountsFallbacksNone =>
-      'Přidejte druhý model, nejlépe od jiného poskytovatele AI. Odpoví, když ten první nemůže.';
-
-  @override
-  String get accountsFallbacksText => 'Zkoušejí se shora dolů.';
+  String get accountsFallbacksSaved => 'Saved for all agents';
 
   @override
   String get accountsFallbackAdd => 'Přidat náhradní model';
@@ -1533,13 +1529,10 @@ class WordsCs extends Words {
   String get agentsFallbacks => 'Když neodpovídá';
 
   @override
-  String agentsFallbacksNone(String name) {
-    return 'Bez dalšího modelu se $name zastaví a dá vám vědět.';
-  }
+  String get agentsFallbacksShared => 'As for all agents';
 
   @override
-  String get agentsFallbacksMore =>
-      'Zkoušejí se v tomto pořadí. Mohou stát víc i méně než ten první.';
+  String get agentsFallbacksSharedNever => 'No other model takes over';
 
   @override
   String get agentsFallbackAdd => 'Přidat model';
@@ -8755,6 +8748,16 @@ class WordsCs extends Words {
   }
 
   @override
+  String pickModelTyped(String model, String company) {
+    return 'Use $model with $company';
+  }
+
+  @override
+  String pickModelTypedMore(String company) {
+    return '$company does not list it. With a mistake in the name, it can’t answer.';
+  }
+
+  @override
   String get pickModelEmpty => 'Zatím tu není žádný model.';
 
   @override
@@ -8770,6 +8773,29 @@ class WordsCs extends Words {
 
   @override
   String get pickModelNoImages => 'Nevidí obrázky';
+
+  @override
+  String get pickStandInAuto => 'Automatic';
+
+  @override
+  String get pickStandInAutoMore =>
+      'Your other accounts take over, the most similar model first';
+
+  @override
+  String get pickStandInNever => 'Never';
+
+  @override
+  String get pickStandInNeverMore => 'The agent stops and tells you';
+
+  @override
+  String get pickStandInList => 'Models you choose';
+
+  @override
+  String get pickStandInListHint => 'Tap to add the first one';
+
+  @override
+  String get pickStandInListMore =>
+      'They are tried in this order. They may cost more or less than the first one.';
 
   @override
   String get pickEffort => 'Uvažování';
@@ -12279,6 +12305,13 @@ class WordsCs extends Words {
   @override
   String get settingsSetShortenText =>
       'Než bude chat pro model příliš dlouhý, agent jeho starší část shrne.';
+
+  @override
+  String get settingsSetRemember => 'Save memory before shortening';
+
+  @override
+  String get settingsSetRememberText =>
+      'Before the older part of a chat is summarized, the agent writes down what it should still know in other chats.';
 
   @override
   String get settingsSetHelper => 'Model na drobné úkoly';

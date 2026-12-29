@@ -57,6 +57,7 @@ void addSessionRoutes(RestContext rest) {
           message,
           session.id,
           rest.runtime.models.providers,
+          rest.runtime.say,
         ),
       });
     })
@@ -136,7 +137,7 @@ HttpReply _messages(
     'messages': [
       for (final message in page.messages)
         {
-          ...storedMessageRow(message, resolved, providers),
+          ...storedMessageRow(message, resolved, providers, rest.runtime.say),
           if (preview != null) ...?toolPreview(message, preview),
         },
     ],

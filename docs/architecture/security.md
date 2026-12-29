@@ -489,6 +489,11 @@ cannot change what stays, because nobody is there to ask. What started a routine
 new page, a message or the body of a webhook, counts as such text from the first word. The mode "never ask" turns
 all of this off, except for the last sentence.
 
+What the agent [writes down before a summary](runtime.md#before-a-summary) is saved without a question. Where
+text of strangers is in the conversation, the model that decides about it therefore gets only the messages of the
+user: neither results of tools nor what the agent said, which could repeat them. Conversations with other people and
+groups are never looked through.
+
 A request for permission is a target as well. Names from a calendar, a contact or a
 notification stand in quotes that they cannot close, further lines are moved in, and
 invisible characters are written out, so that no title can pass for a line of the

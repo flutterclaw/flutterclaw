@@ -65,6 +65,41 @@ void main() {
       await tester.shoot('sheets/models ${look.name}');
     });
 
+    testWidgets('a model by its name, ${look.name}', (tester) async {
+      final app = TestApp();
+      ModelOption? chosen;
+      await app.pump(
+        tester,
+        look: look,
+        home: _opener(
+          (context) => showModelSheet(
+            context,
+            machine: app.machine,
+            modelId: null,
+            onModel: (option) => chosen = option,
+          ),
+        ),
+        picture: true,
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      final like = app.machine.models.menu.value.options.first;
+      final company = like.providerName ?? like.provider;
+      await tester.enterText(
+        find.byType(EditableText),
+        '${like.provider}/brand-new',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(shownWords.pickModelTypedMore(company)), findsOneWidget);
+      await tester.shoot('sheets/typed_model ${look.name}');
+      await tester.tap(
+        find.text(shownWords.pickModelTyped('brand-new', company)),
+      );
+      await tester.pumpAndSettle();
+      expect(chosen!.id, '${like.provider}/brand-new');
+      expect(chosen!.provider, like.provider);
+    });
+
     testWidgets('agents, ${look.name}', (tester) async {
       final app = TestApp(others: [_mac()]);
       await app.pump(

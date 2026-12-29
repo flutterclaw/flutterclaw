@@ -32,7 +32,16 @@ final class FakeModels extends Fake implements ModelService {
   List<ProviderView> providers = const [];
 
   @override
-  List<ModelRef> defaultFallbacks = [];
+  List<ModelRef>? defaultFallbacks = [];
+
+  @override
+  List<ModelRef> standInsOf(
+    AgentProfile agent,
+    ModelRef model, {
+    int tokens = 0,
+  }) => [
+    ...{...?(agent.fallbacks ?? defaultFallbacks)}..remove(model),
+  ];
 
   @override
   ModelRef? modelOf(AgentProfile agent) => agent.model ?? model;

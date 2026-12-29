@@ -72,7 +72,7 @@ final class CronLauncher {
           title: job.name,
           model: job.model,
           effort: job.effort,
-          maxTurns: _kernel.setting('agent.unattended_max_turns', 30),
+          maxTurns: _kernel.setting('agent.unattended_max_turns', 120),
           toolsets: job.toolsets,
           skills: job.skills,
         ),

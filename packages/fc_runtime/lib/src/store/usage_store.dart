@@ -48,6 +48,16 @@ ON CONFLICT (day, profile_name, model, source) DO UPDATE SET
     ],
   );
 
+  /// Every model that was ever used, the latest first. Of those of one day, the
+  /// one with the most calls comes first.
+  List<ModelRef> modelsByLastUse() => [
+    for (final row in _db.select(
+      "SELECT model, MAX(day || printf('%012d', api_call_count)) AS latest "
+      'FROM usage_daily GROUP BY model ORDER BY latest DESC',
+    ))
+      ?ModelRef.tryParse(row.str('model')),
+  ];
+
   List<UsageRow> daily({required String sinceDay, String? agentId}) => [
     for (final row in _db.select(
       'SELECT * FROM usage_daily WHERE day >= ? '

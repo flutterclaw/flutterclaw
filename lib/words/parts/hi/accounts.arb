@@ -17,8 +17,6 @@
   "accountsDefaultFailing": "{company} पर आपका डिफ़ॉल्ट मॉडल है, पर पिछली बार वहाँ से गड़बड़ी का मैसेज आया।",
   "accountsFix": "ठीक करें",
   "accountsFallbacks": "अगर वह जवाब न दे",
-  "accountsFallbacksNone": "दूसरा मॉडल जोड़ें, बेहतर हो कि किसी और AI प्रोवाइडर का। पहला जवाब न दे पाए तो यह देगा।",
-  "accountsFallbacksText": "ऊपर से नीचे के क्रम में आज़माए जाते हैं।",
   "accountsFallbackAdd": "वैकल्पिक मॉडल जोड़ें",
   "accountsFallbackThere": "यह मॉडल यहाँ पहले से इस्तेमाल में है।",
   "accountsFallbackRemoved": "वैकल्पिक मॉडल हटा दिया गया",

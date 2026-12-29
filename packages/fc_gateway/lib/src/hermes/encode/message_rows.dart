@@ -37,7 +37,11 @@ const Set<String> _sharedKinds = {'steer', 'failed_turn'};
 /// Whether people are meant to see [message].
 bool isShown(MessageRecord message) => _displayKind(message) != 'hidden';
 
-JsonMap? _displayMetadata(MessageRecord message, List<ProviderView> providers) {
+JsonMap? _displayMetadata(
+  MessageRecord message,
+  List<ProviderView> providers,
+  Phrases say,
+) {
   if (message.displayKind == 'failed_turn') {
     return storedFailure(message, providers: providers);
   }
@@ -47,11 +51,19 @@ JsonMap? _displayMetadata(MessageRecord message, List<ProviderView> providers) {
   }
   // Ours: the messenger the answer is for does not have it.
   final delivery = message.displayData.object('delivery');
-  final wasInterrupted = message.finish == 'interrupted';
-  return delivery == null && !wasInterrupted
-      ? null
-      : {if (wasInterrupted) 'interrupted': true, 'delivery': ?delivery};
+  final metadata = {
+    if (message.finish == 'interrupted') 'interrupted': true,
+    'delivery': ?delivery,
+    'runtime_footer': ?standInLine(StandIn.of(message), say),
+  };
+  return metadata.isEmpty ? null : metadata;
 }
+
+/// What stands below an answer about the model that gave it. Hermes has the
+/// place for it, and clients neither copy nor read it aloud. Null when it was
+/// the chosen one, or when the user knows already.
+String? standInLine(StandIn? standIn, Phrases say) =>
+    standIn == null || !standIn.isNews ? null : standIn.describe(say);
 
 /// How an answer ended, in the words of the OpenAI API, which Hermes stores.
 String? finishWord(String? finish) => switch (finish) {
@@ -66,6 +78,7 @@ String? finishWord(String? finish) => switch (finish) {
 /// names its provider as [providers] does.
 JsonMap messageRow(
   MessageRecord message, {
+  required Phrases say,
   List<ProviderView> providers = const [],
 }) => withoutNulls({
   'id': message.id,
@@ -90,7 +103,7 @@ JsonMap messageRow(
   'reasoning': message.reasoning,
   'finish_reason': finishWord(message.finish),
   'display_kind': _displayKind(message),
-  'display_metadata': _displayMetadata(message, providers),
+  'display_metadata': _displayMetadata(message, providers, say),
   'row_kind': message.displayKind == 'compaction' ? 'compaction' : null,
   'active': message.isActive ? null : false,
   'compacted': message.isCompacted ? true : null,
@@ -104,10 +117,11 @@ JsonMap storedMessageRow(
   MessageRecord message,
   String sessionId,
   List<ProviderView> providers,
+  Phrases say,
 ) => {
   'session_id': sessionId,
   for (final column in _columns) column: null,
-  ...messageRow(message, providers: providers),
+  ...messageRow(message, providers: providers, say: say),
   'observed': 0,
   'active': message.isActive ? 1 : 0,
   'compacted': message.isCompacted ? 1 : 0,
@@ -129,6 +143,7 @@ const List<String> _columns = [
 /// which is looked up in [earlier] and among the messages before them.
 List<JsonMap> displayRows(
   Iterable<MessageRecord> messages, {
+  required Phrases say,
   Iterable<MessageRecord> earlier = const [],
   List<ProviderView> providers = const [],
 }) {
@@ -143,13 +158,17 @@ List<JsonMap> displayRows(
     }
     final row = message.role == 'tool'
         ? _toolRow(message, calls[message.toolCallId])
-        : _bubbleRow(message, providers);
+        : _bubbleRow(message, providers, say);
     if (row != null) rows.add(row);
   }
   return rows;
 }
 
-JsonMap? _bubbleRow(MessageRecord message, List<ProviderView> providers) {
+JsonMap? _bubbleRow(
+  MessageRecord message,
+  List<ProviderView> providers,
+  Phrases say,
+) {
   if (!isShown(message)) return null;
   final text = messageText(message);
   if (text.trim().isEmpty && (message.reasoning ?? '').isEmpty) return null;
@@ -160,7 +179,7 @@ JsonMap? _bubbleRow(MessageRecord message, List<ProviderView> providers) {
     'row_id': message.id,
     'reasoning': message.reasoning,
     'display_kind': _displayKind(message),
-    'display_metadata': _displayMetadata(message, providers),
+    'display_metadata': _displayMetadata(message, providers, say),
   });
 }
 

@@ -152,7 +152,7 @@ void main() {
         },
       );
       expect(runtime.agents.find('work')!.maxTurns, 5);
-      expect(runtime.agents.defaultAgent.maxTurns, 60);
+      expect(runtime.agents.defaultAgent.maxTurns, 120);
       final config = await rest.get('/api/config', query: {'profile': 'work'});
       expect(config['agent'], {'max_turns': 5});
     });

@@ -33,6 +33,7 @@ void addSessionReadMethods(MethodTable table) {
         final rows = displayRows(
           allMessages(call.runtime, call.session().id),
           providers: call.runtime.models.providers,
+          say: call.runtime.say,
         );
         return {'count': rows.length, 'messages': rows};
       },

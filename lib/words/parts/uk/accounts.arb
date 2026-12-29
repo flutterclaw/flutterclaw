@@ -17,8 +17,6 @@
   "accountsDefaultFailing": "Останній запит до {company}, де ваша модель за замовчуванням, завершився помилкою.",
   "accountsFix": "Виправити",
   "accountsFallbacks": "Якщо вона не відповідає",
-  "accountsFallbacksNone": "Додайте другу модель, бажано від іншого постачальника ШІ. Вона відповідає, коли перша не може.",
-  "accountsFallbacksText": "Пробуються згори донизу.",
   "accountsFallbackAdd": "Додати запасну модель",
   "accountsFallbackThere": "Цю модель тут уже використано.",
   "accountsFallbackRemoved": "Запасну модель прибрано",

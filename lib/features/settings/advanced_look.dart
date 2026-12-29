@@ -85,6 +85,11 @@ final class SettingLook {
       title: words.settingsSetShorten,
       description: words.settingsSetShortenText,
     ),
+    'compression.save_memory' => SettingLook(
+      place: SettingPlace.agents,
+      title: words.settingsSetRemember,
+      description: words.settingsSetRememberText,
+    ),
     'auxiliary.model' => SettingLook(
       place: SettingPlace.agents,
       title: words.settingsSetHelper,

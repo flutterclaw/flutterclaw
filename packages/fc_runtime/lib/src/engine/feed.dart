@@ -3,6 +3,7 @@ import 'package:fc_llm/fc_llm.dart';
 
 import '../api/event.dart';
 import '../api/session.dart';
+import '../api/stand_in.dart';
 import '../api/tool.dart';
 import '../kernel/kernel.dart';
 import '../store/admission_store.dart';
@@ -334,6 +335,7 @@ final class TurnFeed {
     LlmException? failure,
     bool isSilent = false,
     bool repeatsSegment = false,
+    StandIn? standIn,
   }) => _emit((cursor, f) {
     _isOpen = false;
     return TurnCompleted(
@@ -358,6 +360,7 @@ final class TurnFeed {
       failure: failure,
       isSilent: isSilent,
       repeatsSegment: repeatsSegment,
+      standIn: standIn,
     );
   });
 }

@@ -34,7 +34,7 @@ Paths without a beginning are below `packages/`.
 | **Agent loop, compaction** | A call stays with its result (4.5), the new summary replaces the old one (4.24), the last messages stay as they are (3.1) | Taken, with the thresholds of Hermes | `engine/compaction_plan.dart`, `engine/compactor.dart` |
 | | A stable prompt for caches (4.5) | Own way: frozen for each session, the time goes into the message | `engine/system_prompt.dart` |
 | | An end for loops without progress (4.11), steering (5.3) | Taken, in the form of Hermes | `tools/pipeline/loop_guard.dart` |
-| | Saving memory before a summary | Left out: the whole conversation stays searchable | |
+| | Saving memory before a summary | Taken, beside the summary, which never waits for it | `engine/memory_keeper.dart` |
 | | Compacting while idle (11.5) | Left out: costs money and battery | |
 | **Memory** | Search with embeddings, a wiki, *Knowledge* (11.10) | Left out: two small files and a search by words | [runtime.md](runtime.md#memory-and-skills) |
 | | *Dreaming* came and went (retired in 12.21) | Left out | |

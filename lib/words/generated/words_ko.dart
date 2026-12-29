@@ -196,11 +196,7 @@ class WordsKo extends Words {
   String get accountsFallbacks => '모델이 답하지 않을 때';
 
   @override
-  String get accountsFallbacksNone =>
-      '두 번째 모델을 추가하세요. 다른 AI 제공업체의 모델이면 가장 좋아요. 첫 번째 모델이 답하지 못할 때 대신 답해요.';
-
-  @override
-  String get accountsFallbacksText => '위에서 아래 순서로 시도해요.';
+  String get accountsFallbacksSaved => 'Saved for all agents';
 
   @override
   String get accountsFallbackAdd => '대체 모델 추가';
@@ -1477,13 +1473,10 @@ class WordsKo extends Words {
   String get agentsFallbacks => '모델이 답하지 않을 때';
 
   @override
-  String agentsFallbacksNone(String name) {
-    return '다른 모델이 없으면 $name 에이전트는 멈추고 알려 줘요.';
-  }
+  String get agentsFallbacksShared => 'As for all agents';
 
   @override
-  String get agentsFallbacksMore =>
-      '이 순서대로 시도해요. 첫 번째 모델보다 비용이 더 들거나 덜 들 수 있어요.';
+  String get agentsFallbacksSharedNever => 'No other model takes over';
 
   @override
   String get agentsFallbackAdd => '모델 추가';
@@ -8462,6 +8455,16 @@ class WordsKo extends Words {
   }
 
   @override
+  String pickModelTyped(String model, String company) {
+    return 'Use $model with $company';
+  }
+
+  @override
+  String pickModelTypedMore(String company) {
+    return '$company does not list it. With a mistake in the name, it can’t answer.';
+  }
+
+  @override
   String get pickModelEmpty => '아직 모델이 없어요.';
 
   @override
@@ -8477,6 +8480,29 @@ class WordsKo extends Words {
 
   @override
   String get pickModelNoImages => '이미지를 볼 수 없음';
+
+  @override
+  String get pickStandInAuto => 'Automatic';
+
+  @override
+  String get pickStandInAutoMore =>
+      'Your other accounts take over, the most similar model first';
+
+  @override
+  String get pickStandInNever => 'Never';
+
+  @override
+  String get pickStandInNeverMore => 'The agent stops and tells you';
+
+  @override
+  String get pickStandInList => 'Models you choose';
+
+  @override
+  String get pickStandInListHint => 'Tap to add the first one';
+
+  @override
+  String get pickStandInListMore =>
+      'They are tried in this order. They may cost more or less than the first one.';
 
   @override
   String get pickEffort => '생각 수준';
@@ -11803,6 +11829,13 @@ class WordsKo extends Words {
   @override
   String get settingsSetShortenText =>
       '채팅이 모델이 감당하기에 너무 길어지기 전에 에이전트가 이전 부분을 요약해요.';
+
+  @override
+  String get settingsSetRemember => 'Save memory before shortening';
+
+  @override
+  String get settingsSetRememberText =>
+      'Before the older part of a chat is summarized, the agent writes down what it should still know in other chats.';
 
   @override
   String get settingsSetHelper => '간단한 작업용 모델';

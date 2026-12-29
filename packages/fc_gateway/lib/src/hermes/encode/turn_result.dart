@@ -56,7 +56,8 @@ JsonMap? turnResult(ClawRuntime runtime, Admission admission) {
       'provider': model?.provider,
       'messages': [
         for (final message in messages)
-          if (message.role != 'user' && message != failure) messageRow(message),
+          if (message.role != 'user' && message != failure)
+            messageRow(message, say: runtime.say),
       ],
     },
     'usage': {

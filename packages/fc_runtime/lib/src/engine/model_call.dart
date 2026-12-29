@@ -42,6 +42,7 @@ final class ModelCall {
     this._kernel,
     this._feed, {
     required this.isContinuation,
+    this.onModelChanged,
     Stream<LlmEvent> Function(LlmRequest request)? generate,
   }) : _generate = generate ?? _kernel.llm.generate;
 
@@ -51,6 +52,9 @@ final class ModelCall {
 
   /// Whether this call goes on with a text that was shown already.
   final bool isContinuation;
+
+  /// Told before the other model says anything.
+  final void Function(LlmModelChanged change)? onModelChanged;
 
   final StringBuffer _text = StringBuffer();
   final StringBuffer _reasoning = StringBuffer();
@@ -148,6 +152,7 @@ final class ModelCall {
                 _kernel.say('Waiting for the network'),
               );
       case LlmModelChanged(:final to):
+        onModelChanged?.call(event);
         _feed.status(
           'fallback',
           _kernel.say('Continuing with {model}', {'model': to.model}),

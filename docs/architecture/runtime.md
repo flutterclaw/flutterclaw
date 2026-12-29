@@ -74,6 +74,8 @@ matches OpenClaw's. Chats of the app and of Hermes clients have no key.
 
 - **Compaction** keeps the id. The replaced rows stay readable and searchable,
   and a summary takes their place for the model.
+  Before that, the agent writes down what other conversations should know; see
+  [memory](#before-a-summary).
 - **Rewind** hides rows. Rewinding to before a summary brings the original rows
   back.
 - **Reset** ends the session and starts another one under the same key.
@@ -111,8 +113,9 @@ One state machine runs every turn, for every surface:
    the text the user wrote. Then read its files; see [below](#files-and-recordings).
 2. Read notes the user sent meanwhile (steering). Compact when the last call used
    more than half of the context window, three quarters below 512K.
-3. Call the model. Retries and fallbacks belong to `fc_llm`; once text was shown
-   it is never taken back.
+3. Call the model. Retries and the change to another model belong to `fc_llm`; once
+   text was shown it is never taken back. Which others may answer is told
+   [below](#when-another-model-answers).
 4. Store the answer **before** running the tools it asks for. If that fails,
    nothing runs.
 5. Run the tools, up to three at a time when they cannot disturb each other (fewer
@@ -128,8 +131,27 @@ One state machine runs every turn, for every surface:
 | Cut off at the output limit | Continue up to four times; a cut-off tool call never runs |
 | Empty answer | Nudge once after tools, twice after thinking only, then retry and fall back |
 | The same call again with the same result | Warn at two, refuse at five |
-| 60 model calls (30 unattended) | Ask for a summary without tools |
+| Eight rounds of tools in a row that bring nothing new (`progress_watch.dart`) | Ask how far it got, without tools |
+| 120 model calls | The same |
 | Failure | A visible note with the reason and a "Continue" action; the error text never reaches the model |
+
+### When another model answers
+
+A model that does not answer, is overloaded or gone, whose key is refused or whose credit is used up is
+replaced by the next one of `modelsFor`. A refusal of the content is an answer and changes nothing.
+
+| `fallbacks` of the agent, or else `model.fallbacks` | Who takes over |
+|---|---|
+| Not written | One model of every other connected account: the one that was used last with it, or its recommended one |
+| A list | These, in this order |
+| Empty (`"never"` in `agent.json`) | Nobody |
+
+`StandIns` puts those first that can do what the chosen model can (tools, pictures) and cost about the same, and a
+model on the phone or in the home network last. It leaves out models whose window is too small for the conversation.
+The rest of the turn stays with the model that answered; the next message begins with the chosen one again. The
+answer keeps who gave it instead of whom, and why (`StandIn`). People read it once: with the next answers only
+when another model or another reason came up. In a messenger the owner gets it as a message of its own, and
+others get nothing. Routines and helpers have the same list.
 
 ### Files and recordings
 
@@ -231,17 +253,22 @@ do not say that they are copies: with those a start is like one after a crash.
 
 The system prompt and the list of tools are built once per session and stored.
 Every later request repeats them byte for byte, so provider caches keep working;
-they are rebuilt only after a compaction or when the user changes the agent.
+they are rebuilt only after a compaction or when the user changes the agent or the
+language of the app.
 
 | Tier | Content |
 |---|---|
 | Stable, same for every session | `SOUL.md`, how to work, tool guidance, notes of the platform and its tools |
-| Context, fixed per session | `AGENTS.md`, skills index, memory, agent and date line (day precision) |
+| Context, fixed per session | Where the answers go and what can be shown there (`surface_note.dart`), `AGENTS.md`, skills index, memory, agent and date line (day precision), language of the app |
 | Per turn, in the user message | Time, battery, channel, quoted message, link previews |
 
 A tool of the platform can have a sentence there (`HostTool.note`), also while it cannot be used: so an
 agent knows that it could use other apps, and tells its user how to turn that on. A session that began
 before finds the tool with `tool_search` once it is on.
+
+The agent answers in the language of the message. The language of the app counts when that tells
+nothing: a routine, a first greeting, "ok". In the app it may use all of Markdown with tables, code and formulas, and
+pictures from the web as `![title](address)`; for a messenger it is told what that one can show.
 
 A change of memory in the middle of a session is announced once in a message; the
 prompt itself is not touched.
@@ -472,6 +499,17 @@ single app, such as where its search is, the tool adds itself when the app is op
 Who replaces a whole text or all memories gives the version they have read as `base`. If the
 agent has written in between, the call is refused with `revision_conflict`.
 
+### Before a summary
+
+A summary only lives as long as its conversation. So while it is made, `MemoryKeeper` shows the
+part it replaces to a model, with nothing but the memory tool, and what is saved is shown as a call of
+that tool. The model of the conversation does not read these rows; it gets the memory itself with the
+next prompt. The summary never waits: it is stored first, what is still looking then has ten seconds,
+and a failure is only logged. Nobody is asked, so what would need a question is not saved.
+
+It happens in conversations of the owner and in routines, not in groups, with other people, other agents or
+helpers. Where text of strangers was read, see [security.md](security.md). `compression.save_memory` turns it off.
+
 ## Deleting an agent
 
 `AgentRemoval` is the one place that knows what belongs to an agent or names it:
@@ -576,17 +614,18 @@ advice to give what must be on time to an agent on a machine that is always on.
 | Key | Default | Meaning |
 |---|---|---|
 | `model.default` | none | `provider/model` for agents without their own |
-| `model.fallbacks` | `[]` | Tried in order; empty means never switch |
+| `model.fallbacks` | none | Tried in order. Without it the other accounts take over by themselves; `[]` means never |
 | `auxiliary.model` | none | Titles, summaries and reviews; none uses the agent's model |
 | `providers.<id>` | | `base_url`, `name`, `wire`, `context_window`, `region`, `enabled`. The `region` of Bedrock decides the address when there is no `base_url`; an AWS address decides the region a request is signed for |
 | `agent.default` | `default` | Default agent. Ids are permanent; the first agent is called `default` |
-| `agent.max_turns` | 60 | Model calls per turn |
-| `agent.unattended_max_turns` | 30 | The same for jobs and subagents |
+| `agent.max_turns` | 120 | Model calls per turn |
+| `agent.unattended_max_turns` | 120 | The same for jobs and subagents |
 | `approvals.mode` | `manual` | `manual`, `smart` or `off` |
 | `approvals.timeout` | 300 | Seconds |
 | `approvals.tools` | `{}` | `allow`, `ask` or `deny` by tool name or glob |
 | `approvals.deny` | `[]` | Command globs that never run |
 | `compression.enabled` | true | |
+| `compression.save_memory` | true | The agent looks for what to remember before a summary |
 | `compression.threshold` | 0.5 | Share of the context window |
 | `memory.memory_enabled`, `memory.user_profile_enabled` | true | |
 | `memory.memory_char_limit`, `memory.user_char_limit` | 2200, 1375 | |

@@ -58,7 +58,9 @@ String sessionJson(
   Iterable<MessageRecord> messages,
 ) => const JsonEncoder.withIndent('  ').convert({
   ...sessionRow(runtime, session),
-  'messages': [for (final message in messages) messageRow(message)],
+  'messages': [
+    for (final message in messages) messageRow(message, say: runtime.say),
+  ],
 });
 
 String _iso(DateTime moment) {

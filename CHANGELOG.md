@@ -67,9 +67,14 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   pictures, write what they say into a sound file, create other agents, find skills, hand a task to another agent or model, and
   send forms and files to a web address. The commands `/sh`, `/doctor`, `/agent`, `/export` and `/rewind` are there again, and
   so are the temperature and the longest answer of each agent.
+- **Agents that go on.** When a model does not answer, one of your other accounts takes over by itself, and the chat says which
+  one and why. An agent works for up to 120 steps, and stops earlier only when it gets nowhere. Before the older part
+  of a long chat is summarized, it writes down what it should still know.
+- **Any model by its name,** also one that its company does not list yet.
 - **Usage and cost** for each day, agent and model.
 - **Backups,** encrypted with a password if they hold keys.
-- **Accounts** for OpenRouter and ChatGPT by signing in with the browser, several keys per provider, and fallbacks.
+- **Accounts** for OpenRouter and ChatGPT by signing in with the browser, several keys per provider, and a list of the
+  models that take over, if you want to decide it.
 
 ### Changed
 

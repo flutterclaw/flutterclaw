@@ -10,10 +10,12 @@ import '../kernel/kernel.dart';
 import '../store/message_store.dart';
 import '../tools/policy/session_state.dart' show showsUntrustedText;
 import 'accounting.dart';
+import 'call_line.dart';
 import 'compaction_plan.dart';
 import 'history.dart';
 import 'lease_keeper.dart';
 import 'local_time.dart';
+import 'memory_keeper.dart';
 import 'parts.dart';
 import 'side_call.dart';
 import 'summary_text.dart';
@@ -33,6 +35,7 @@ final class Compactor {
   static const int _maxPerTurn = 3;
 
   final Kernel _kernel;
+  late final MemoryKeeper _memory = MemoryKeeper(_kernel);
 
   /// Models that failed to summarise, and when they may try again.
   final Map<ModelRef, Duration> _restingUntil = {};
@@ -91,14 +94,26 @@ final class Compactor {
       turn.feed.clearWaiting();
       return saved > 0;
     }
-    final summary = await _summarise(
-      sessionId: turn.sessionId,
-      source: SummarySource(plan.replaced, today: today(_kernel)),
+    final memory = _memory.start(
+      turn.session,
+      replaced: plan.replaced,
       models: turn.models,
-      window: window,
-      lease: turn.lease,
       cancel: turn.cancel,
     );
+    final String summary;
+    try {
+      summary = await _summarise(
+        sessionId: turn.sessionId,
+        source: SummarySource(plan.replaced, today: today(_kernel)),
+        models: turn.models,
+        window: window,
+        lease: turn.lease,
+        cancel: turn.cancel,
+      );
+    } on Object {
+      memory.drop();
+      rethrow;
+    }
     turn
       ..compactions += 1
       ..isCountStale = true
@@ -112,8 +127,38 @@ final class Compactor {
       turnId: turn.turnId,
       startsGeneration: false,
     );
+    _showRemembered(turn, await memory.finish());
     turn.feed.clearWaiting();
     return true;
+  }
+
+  /// Shows it the way the memory tool is shown when the model of the
+  /// conversation uses it.
+  void _showRemembered(Turn turn, List<Remembered> remembered) {
+    if (remembered.isEmpty) return;
+    final ids = _kernel.store.transaction(
+      () => [
+        for (final row in _memory.rowsOf(remembered, turnId: turn.turnId))
+          turn.append(row),
+      ],
+    );
+    for (final (index, (:call, :match, :result)) in remembered.indexed) {
+      turn.feed
+        ..toolStarted(
+          callId: call.id,
+          toolName: match.tool.name,
+          arguments: match.arguments,
+          summary: callLine(match, _kernel.say),
+        )
+        ..toolCompleted(
+          callId: call.id,
+          toolName: match.tool.name,
+          arguments: match.arguments,
+          result: result,
+          duration: Duration.zero,
+          messageId: ids[index + 1],
+        );
+    }
   }
 
   /// The message the turn answers, as the model read it. Its files are only
@@ -181,19 +226,31 @@ final class Compactor {
       return receipt;
     }
     await lease.take(cancel);
-    final summary = await _summarise(
-      sessionId: session.id,
-      source: SummarySource(
-        plan.replaced,
-        today: today(_kernel),
-        focus: change.focus,
-      ),
+    final memory = _memory.start(
+      session,
+      replaced: plan.replaced,
       models: models,
-      window: window,
-      lease: lease,
       cancel: cancel,
     );
-    return _commit(
+    final String summary;
+    try {
+      summary = await _summarise(
+        sessionId: session.id,
+        source: SummarySource(
+          plan.replaced,
+          today: today(_kernel),
+          focus: change.focus,
+        ),
+        models: models,
+        window: window,
+        lease: lease,
+        cancel: cancel,
+      );
+    } on Object {
+      memory.drop();
+      rethrow;
+    }
+    final receipt = _commit(
       session.id,
       change: change,
       plan: plan,
@@ -201,6 +258,26 @@ final class Compactor {
       startsGeneration: true,
       onCommit: onCommit,
     );
+    final remembered = await memory.finish();
+    if (remembered.isNotEmpty) {
+      _kernel.store.transaction(() {
+        for (final row in _memory.rowsOf(remembered)) {
+          _kernel.store.messages.append(session.id, row);
+        }
+      });
+      _kernel.events.emit(
+        (cursor) => SessionStateChanged(
+          cursor: cursor,
+          at: _kernel.now,
+          agentId: session.agentId,
+          sessionId: session.id,
+          session: _kernel.store.sessions.require(session.id),
+          pending: _kernel.store.admissions.open(session.id),
+          queueHeld: _kernel.store.sessions.frame(session.id).queueHeld,
+        ),
+      );
+    }
+    return receipt;
   }
 
   MutationReceipt _commit(

@@ -116,6 +116,55 @@ void main() {
     expect(first.system.context, isNot(contains('09:00')));
   });
 
+  test('the language of the app is named, whoever the agent is', () async {
+    final engine = TestEngine();
+    engine.sources.identity = 'You are Otto, a pirate.';
+    engine.host.phrases = const Phrases(language: 'pt-BR');
+    final session = await engine.newSession(source: SessionSource.cron);
+    await engine.ask(session.id, 'Water the plants');
+    String told() => engine.llm.requests.last.system.context;
+    expect(told(), contains('Language of the app: Portuguese (pt-BR).'));
+    expect(
+      engine.llm.requests.last.system.stable,
+      isNot(contains('Portuguese')),
+    );
+
+    // A conversation that goes on hears of the new language.
+    engine.host.phrases = const Phrases(language: 'de');
+    await engine.ask(session.id, 'ok');
+    expect(told(), contains('Language of the app: German.'));
+  });
+
+  test('the agent knows what the place of the conversation can show', () async {
+    final engine = TestEngine();
+    Future<String> contextOf(String source, {String? chatId}) async {
+      final session = await engine.newSession(
+        source: source,
+        chatId: chatId,
+        chatType: chatId == null ? null : 'direct',
+      );
+      await engine.ask(session.id, 'Hi');
+      return engine.llm.requests.last.system.context;
+    }
+
+    final app = await contextOf(SessionSource.app);
+    expect(app, contains('![title](https://address-of-the-picture)'));
+    expect(app, contains('tables'));
+    expect(app, contains(r'$$…$$'));
+
+    final whatsapp = await contextOf('whatsapp', chatId: '7');
+    expect(whatsapp, contains('a link its plain address'));
+    expect(whatsapp, contains('no tables'));
+    expect(whatsapp, isNot(contains('![title]')));
+
+    final discord = await contextOf('discord', chatId: '7');
+    expect(discord, contains('headings, code blocks with their language'));
+
+    for (final source in [SessionSource.cron, SessionSource.api]) {
+      expect(await contextOf(source), isNot(contains('Markdown')));
+    }
+  });
+
   test('a change of memory is announced once, and not for what the model '
       'wrote itself', () async {
     late final TestEngine engine;

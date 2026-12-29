@@ -207,11 +207,7 @@ class WordsFr extends Words {
   String get accountsFallbacks => 'En l’absence de réponse';
 
   @override
-  String get accountsFallbacksNone =>
-      'Ajoutez un second modèle, de préférence d’un autre fournisseur d’IA. Il répond quand le premier ne peut pas.';
-
-  @override
-  String get accountsFallbacksText => 'Essayés de haut en bas.';
+  String get accountsFallbacksSaved => 'Saved for all agents';
 
   @override
   String get accountsFallbackAdd => 'Ajouter un modèle de secours';
@@ -1536,13 +1532,10 @@ class WordsFr extends Words {
   String get agentsFallbacks => 'En l’absence de réponse';
 
   @override
-  String agentsFallbacksNone(String name) {
-    return 'Sans autre modèle, $name s’arrête et vous prévient.';
-  }
+  String get agentsFallbacksShared => 'As for all agents';
 
   @override
-  String get agentsFallbacksMore =>
-      'Ils sont essayés dans cet ordre. Ils peuvent coûter plus ou moins cher que le premier.';
+  String get agentsFallbacksSharedNever => 'No other model takes over';
 
   @override
   String get agentsFallbackAdd => 'Ajouter un modèle';
@@ -8744,6 +8737,16 @@ class WordsFr extends Words {
   }
 
   @override
+  String pickModelTyped(String model, String company) {
+    return 'Use $model with $company';
+  }
+
+  @override
+  String pickModelTypedMore(String company) {
+    return '$company does not list it. With a mistake in the name, it can’t answer.';
+  }
+
+  @override
   String get pickModelEmpty => 'Il n’y a pas encore de modèle.';
 
   @override
@@ -8759,6 +8762,29 @@ class WordsFr extends Words {
 
   @override
   String get pickModelNoImages => 'Ne voit pas les images';
+
+  @override
+  String get pickStandInAuto => 'Automatic';
+
+  @override
+  String get pickStandInAutoMore =>
+      'Your other accounts take over, the most similar model first';
+
+  @override
+  String get pickStandInNever => 'Never';
+
+  @override
+  String get pickStandInNeverMore => 'The agent stops and tells you';
+
+  @override
+  String get pickStandInList => 'Models you choose';
+
+  @override
+  String get pickStandInListHint => 'Tap to add the first one';
+
+  @override
+  String get pickStandInListMore =>
+      'They are tried in this order. They may cost more or less than the first one.';
 
   @override
   String get pickEffort => 'Réflexion';
@@ -12252,6 +12278,13 @@ class WordsFr extends Words {
   @override
   String get settingsSetShortenText =>
       'L’agent résume la partie ancienne avant que la discussion soit trop longue pour le modèle.';
+
+  @override
+  String get settingsSetRemember => 'Save memory before shortening';
+
+  @override
+  String get settingsSetRememberText =>
+      'Before the older part of a chat is summarized, the agent writes down what it should still know in other chats.';
 
   @override
   String get settingsSetHelper => 'Modèle pour les petites tâches';

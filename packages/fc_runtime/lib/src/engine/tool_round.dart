@@ -9,8 +9,9 @@ import '../api/session.dart';
 import '../api/tool.dart';
 import '../kernel/ports.dart';
 import '../store/message_store.dart';
-import 'compaction_plan.dart' show cutBefore;
+import 'call_line.dart';
 import 'history.dart' show omitOldScreens;
+import 'progress_watch.dart';
 import 'system_prompt.dart';
 import 'texts.dart';
 import 'turn.dart';
@@ -25,6 +26,7 @@ final class ToolRound {
   static const Set<String> _makers = {'image_generate', 'text_to_speech'};
 
   final Turn _turn;
+  final ProgressWatch _progress = ProgressWatch();
   int _roundsWithUnknownTools = 0;
 
   /// Runs [calls], which are stored in the latest assistant message. Throws a
@@ -65,6 +67,16 @@ final class ToolRound {
     if (waiting.isNotEmpty) _skip(waiting);
     turn.cancel.throwIfCancelled();
 
+    _progress.round([
+      for (final plan in plans)
+        if (plan.result case final result?)
+          (
+            tool: plan.toolName,
+            arguments: plan.match?.arguments ?? const {},
+            result: result,
+          ),
+    ]);
+    turn.isStuck = _progress.isStuck;
     final isLost = plans.any((plan) => plan.miss == ToolMiss.unknownTool);
     _roundsWithUnknownTools = isLost ? _roundsWithUnknownTools + 1 : 0;
     if (_roundsWithUnknownTools > 3) {
@@ -149,6 +161,7 @@ final class ToolRound {
     final result = match == null
         ? ToolResult.error(plan.message, wasExecuted: false)
         : await _execute(plan, match, round);
+    plan.result = result;
     late final int messageId;
     turn.kernel.store.transaction(() => messageId = _store(plan, result));
     final toolset = match?.tool.descriptor.toolset;
@@ -336,20 +349,10 @@ final class ToolRound {
     }
   }
 
-  static String _summaryOf(_Plan plan, Phrases say) {
-    final match = plan.match;
-    if (match == null) return plan.toolName;
-    String action;
-    try {
-      action = match.tool.describe(match.arguments, say).action;
-    } on Object catch (error, stack) {
-      _log.warning('${match.tool.name} cannot describe a call', error, stack);
-      action = match.tool.name;
-    }
-    final line = redactSecrets(action).replaceAll(RegExp(r'\s+'), ' ').trim();
-    if (line.isEmpty) return match.tool.name;
-    return line.length <= 80 ? line : '${cutBefore(line, 79)}…';
-  }
+  static String _summaryOf(_Plan plan, Phrases say) => switch (plan.match) {
+    final match? => callLine(match, say),
+    null => plan.toolName,
+  };
 }
 
 final class _Plan {
@@ -359,6 +362,7 @@ final class _Plan {
   final ToolMatch? match;
   final ToolMiss? miss;
   final String message;
+  ToolResult? result;
   bool isOver = false;
   bool wasInterrupted = false;
 

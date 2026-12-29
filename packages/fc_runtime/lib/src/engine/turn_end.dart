@@ -6,6 +6,7 @@ import '../api/event.dart';
 import '../api/model_trouble.dart';
 import '../api/principal.dart';
 import '../api/prompt.dart';
+import '../api/stand_in.dart';
 import '../kernel/kernel.dart';
 import '../store/message_store.dart';
 import '../store/stored_replay.dart';
@@ -142,6 +143,9 @@ final class TurnEnd {
     final ownMedia =
         answer?.message.parts.whereType<MediaPart>().toList() ?? const [];
     final media = [...ownMedia, ...turn.deliverables];
+    final standIn = isSilent
+        ? null
+        : turn.standInFor(answer?.model ?? turn.lastModel);
     late final int replyId;
     _kernel.store.transaction(() {
       replyId =
@@ -161,6 +165,7 @@ final class TurnEnd {
               model: answer?.model,
               usage: answer?.usage,
               displayKind: isSilent ? DisplayKind.hidden : null,
+              displayData: {StandIn.key: ?standIn?.toJson()},
               turnId: turn.turnId,
             ),
           );
@@ -168,6 +173,13 @@ final class TurnEnd {
       _returnNotes();
       _settle(AdmissionOutcome.completed);
       if (!isSilent) _deliver(whole, media);
+      // Which model it was and why is nobody's business but the owner's.
+      if (standIn != null &&
+          standIn.isNews &&
+          turn.by.canApprove &&
+          turn.by.surface == Surface.directMessage) {
+        _deliver(standIn.describe(_kernel.say), const []);
+      }
     });
     turn.isOver = true;
     if (answer != null) turn.announceUsage(answer, isStored: true);
@@ -179,6 +191,7 @@ final class TurnEnd {
       replyMessageId: replyId,
       isSilent: isSilent,
       repeatsSegment: isRepeated,
+      standIn: standIn,
     );
     _finish();
   }

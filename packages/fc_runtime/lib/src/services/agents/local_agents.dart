@@ -109,7 +109,7 @@ final class LocalAgents implements AgentService {
         hue: draft.hue ?? _leastUsedHue(),
         description: draft.description.trim(),
         model: draft.model ?? base?.model,
-        fallbacks: base?.fallbacks ?? const [],
+        fallbacks: base?.fallbacks,
         effort: base?.effort,
         temperature: base?.temperature,
         maxOutputTokens: base?.maxOutputTokens,
@@ -298,7 +298,7 @@ final class LocalAgents implements AgentService {
   static T? _chosen<T>(T value, {required T? own, required T fallback}) =>
       own == null && value == fallback ? null : value;
 
-  int get _defaultMaxTurns => _kernel.setting('agent.max_turns', 60);
+  int get _defaultMaxTurns => _kernel.setting('agent.max_turns', 120);
 
   ApprovalMode get _defaultApprovalMode =>
       ApprovalMode.values.asNameMap()[_kernel.setting(

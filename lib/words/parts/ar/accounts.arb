@@ -17,8 +17,6 @@
   "accountsDefaultFailing": "كان آخر رد من {company}، حيث يوجد نموذجك الافتراضي، خطأً.",
   "accountsFix": "إصلاح",
   "accountsFallbacks": "إذا لم يرد",
-  "accountsFallbacksNone": "أضف نموذجًا ثانيًا، ويُفضَّل من مزوّد ذكاء اصطناعي آخر. يرد عندما يتعذر على الأول.",
-  "accountsFallbacksText": "تُجرَّب من الأعلى إلى الأسفل.",
   "accountsFallbackAdd": "إضافة نموذج بديل",
   "accountsFallbackThere": "هذا النموذج مستخدم هنا بالفعل.",
   "accountsFallbackRemoved": "تمت إزالة النموذج البديل",

@@ -5,6 +5,7 @@ import 'package:meta/meta.dart';
 import 'interaction.dart';
 import 'prompt.dart';
 import 'session.dart';
+import 'stand_in.dart';
 import 'tool.dart';
 
 /// Something that happened in the runtime.
@@ -442,6 +443,7 @@ final class TurnCompleted extends TurnEvent {
     this.failure,
     this.isSilent = false,
     this.repeatsSegment = false,
+    this.standIn,
   });
 
   final String submissionId;
@@ -474,6 +476,9 @@ final class TurnCompleted extends TurnEvent {
   /// same text once more, so a client that showed the segment must not show it
   /// again.
   final bool repeatsSegment;
+
+  /// Set when another model answered than the one that was chosen.
+  final StandIn? standIn;
 }
 
 /// A subagent started, reported something or finished.

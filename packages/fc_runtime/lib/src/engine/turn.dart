@@ -7,6 +7,7 @@ import '../api/event.dart';
 import '../api/principal.dart';
 import '../api/prompt.dart';
 import '../api/session.dart';
+import '../api/stand_in.dart';
 import '../kernel/kernel.dart';
 import '../store/admission_store.dart';
 import '../store/message_store.dart';
@@ -29,18 +30,21 @@ final class TurnFailure implements Exception {
 
 final Logger _log = Logger('fc.engine.turn');
 
-/// The model a session uses, then the fallbacks the user chose for it.
+/// The model a session uses, then those that take over when it fails.
 List<ModelRef> modelsFor(
   Kernel kernel,
   SessionRecord session,
   AgentProfile agent, {
   ModelRef? override,
-}) => {
-  ?override ?? session.model ?? kernel.models.modelOf(agent),
-  ...agent.fallbacks,
-  if (agent.model == null && agent.fallbacks.isEmpty)
-    ...kernel.models.defaultFallbacks,
-}.toList();
+}) {
+  final model = override ?? session.model ?? kernel.models.modelOf(agent);
+  return [
+    if (model != null) ...[
+      model,
+      ...kernel.models.standInsOf(agent, model, tokens: session.contextTokens),
+    ],
+  ];
+}
 
 /// The state of one running turn.
 ///
@@ -78,9 +82,15 @@ final class Turn {
   final Duration _startedAt;
   final List<TodoItem> todosAtStart;
 
-  /// The model to use and the fallbacks the user chose. Shrinks when a model
-  /// turns out to answer nothing.
+  /// The model to use and those that take over when it fails. The one that
+  /// answers is first, see [switchModel].
   final List<ModelRef> models;
+
+  /// The model the turn began with.
+  late final ModelRef? _chosen = models.firstOrNull;
+
+  /// Why another one had to take over.
+  LlmFailure? _switchedFor;
 
   /// Model calls this turn may make.
   final int maxCalls;
@@ -89,6 +99,10 @@ final class Turn {
   LlmUsage usage = LlmUsage.zero;
   ModelRef? lastModel;
   int modelCalls = 0;
+
+  /// Whether the agent has only repeated itself for a while. The next model
+  /// call is then the last one.
+  bool isStuck = false;
   int compactions = 0;
 
   /// Whether the token count of the last call no longer describes the history.
@@ -146,6 +160,46 @@ final class Turn {
     by: by,
     model: models.first,
   );
+
+  /// Goes on with [to] until the end of the turn, because [from] failed. The
+  /// next turn starts with the chosen model again; this one would wait for it
+  /// before every step. When all the others fail as well, [from] gets another
+  /// chance.
+  void switchModel(ModelRef from, ModelRef to, LlmFailure failure) {
+    if (from == _chosen) _switchedFor = failure;
+    final canReturn =
+        models.remove(from) && failure != LlmFailure.modelNotFound;
+    models
+      ..remove(to)
+      ..insert(0, to);
+    if (canReturn) models.add(from);
+  }
+
+  /// Set when [answering] is not the model that was chosen.
+  StandIn? standInFor(ModelRef? answering) {
+    final chosen = _chosen;
+    final failure = _switchedFor;
+    if (answering == null ||
+        chosen == null ||
+        failure == null ||
+        answering == chosen) {
+      return null;
+    }
+    String nameOf(ModelRef ref) => kernel.models.info(ref).name ?? ref.model;
+    final standIn = StandIn(
+      model: answering,
+      name: nameOf(answering),
+      chosen: chosen,
+      chosenName: nameOf(chosen),
+      failure: failure,
+    );
+    final before = kernel.store.messages.lastAnswer(
+      sessionId,
+      exceptTurn: turnId,
+    );
+    final known = before == null ? null : StandIn.of(before);
+    return known != null && known.isLike(standIn) ? standIn.known() : standIn;
+  }
 
   /// Builds the system prompt again before the next call.
   void thaw() => _frozen = null;
@@ -234,6 +288,7 @@ final class Turn {
     List<MediaPart> media = const [],
     bool isSilent = false,
     bool repeatsSegment = false,
+    StandIn? standIn,
   }) => feed.completed(
     status: status,
     text: text,
@@ -248,6 +303,7 @@ final class Turn {
     failure: failure,
     isSilent: isSilent,
     repeatsSegment: repeatsSegment,
+    standIn: standIn,
   );
 
   /// Everybody waits for the end of the turn, so nothing may prevent it.
@@ -279,7 +335,7 @@ final class Turn {
     final limit =
         own ??
         (isUnattended
-            ? kernel.setting<int>('agent.unattended_max_turns', 30)
+            ? kernel.setting<int>('agent.unattended_max_turns', 120)
             : agent.maxTurns);
     return limit < 1 ? 1 : limit;
   }

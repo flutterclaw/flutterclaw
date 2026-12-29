@@ -196,11 +196,7 @@ class WordsJa extends Words {
   String get accountsFallbacks => '応答がない場合';
 
   @override
-  String get accountsFallbacksNone =>
-      '2つ目のモデルを追加しましょう。別のAIプロバイダのものがおすすめです。1つ目が応答できないときに代わりに答えます。';
-
-  @override
-  String get accountsFallbacksText => '上から順に試します。';
+  String get accountsFallbacksSaved => 'Saved for all agents';
 
   @override
   String get accountsFallbackAdd => '代替モデルを追加';
@@ -1478,12 +1474,10 @@ class WordsJa extends Words {
   String get agentsFallbacks => '応答がない場合';
 
   @override
-  String agentsFallbacksNone(String name) {
-    return 'ほかのモデルがないと、$nameは停止してお知らせします。';
-  }
+  String get agentsFallbacksShared => 'As for all agents';
 
   @override
-  String get agentsFallbacksMore => 'この順に試します。費用は1つ目より高いことも安いこともあります。';
+  String get agentsFallbacksSharedNever => 'No other model takes over';
 
   @override
   String get agentsFallbackAdd => 'モデルを追加';
@@ -8461,6 +8455,16 @@ class WordsJa extends Words {
   }
 
   @override
+  String pickModelTyped(String model, String company) {
+    return 'Use $model with $company';
+  }
+
+  @override
+  String pickModelTypedMore(String company) {
+    return '$company does not list it. With a mistake in the name, it can’t answer.';
+  }
+
+  @override
   String get pickModelEmpty => 'モデルはまだありません。';
 
   @override
@@ -8476,6 +8480,29 @@ class WordsJa extends Words {
 
   @override
   String get pickModelNoImages => '画像を認識できません';
+
+  @override
+  String get pickStandInAuto => 'Automatic';
+
+  @override
+  String get pickStandInAutoMore =>
+      'Your other accounts take over, the most similar model first';
+
+  @override
+  String get pickStandInNever => 'Never';
+
+  @override
+  String get pickStandInNeverMore => 'The agent stops and tells you';
+
+  @override
+  String get pickStandInList => 'Models you choose';
+
+  @override
+  String get pickStandInListHint => 'Tap to add the first one';
+
+  @override
+  String get pickStandInListMore =>
+      'They are tried in this order. They may cost more or less than the first one.';
 
   @override
   String get pickEffort => '思考';
@@ -11796,6 +11823,13 @@ class WordsJa extends Words {
   @override
   String get settingsSetShortenText =>
       'チャットがモデルにとって長くなりすぎる前に、エージェントが古い部分を要約します。';
+
+  @override
+  String get settingsSetRemember => 'Save memory before shortening';
+
+  @override
+  String get settingsSetRememberText =>
+      'Before the older part of a chat is summarized, the agent writes down what it should still know in other chats.';
 
   @override
   String get settingsSetHelper => '小さなタスク用のモデル';

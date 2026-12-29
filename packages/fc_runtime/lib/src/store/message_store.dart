@@ -334,6 +334,18 @@ INSERT INTO messages (
       ) !=
       null;
 
+  /// The latest answer people see that is not of the turn [exceptTurn].
+  MessageRecord? lastAnswer(String sessionId, {String? exceptTurn}) {
+    final row = _db.selectOne(
+      'SELECT * FROM messages WHERE session_id = ? AND active = 1 '
+      "AND role = 'assistant' AND display_kind IS NULL "
+      "AND tool_calls IS NULL AND trim(content) <> '' "
+      'AND turn_id IS NOT ? ORDER BY $_order DESC LIMIT 1',
+      [sessionId, exceptTurn],
+    );
+    return row == null ? null : _codec.messageFromRow(row);
+  }
+
   /// Every row a turn stored, oldest first.
   List<HistoryRow> ofTurn(String sessionId, String turnId) => [
     for (final row in _db.select(

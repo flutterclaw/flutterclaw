@@ -170,6 +170,9 @@ void main() {
       app.thisPhone.mediaWork.of(_pictures).value.chosen,
       MediaChoice.automatic,
     );
-    expect(_says(words.accountsPicturesNever), findsNothing);
+    expect(
+      find.widgetWithText(FcRow, words.accountsPicturesNever),
+      findsNothing,
+    );
   });
 }
