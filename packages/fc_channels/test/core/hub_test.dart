@@ -396,6 +396,18 @@ void main() {
     expect(channel.checks, 1, reason: 'there is no connection to look at');
   });
 
+  test('another network is a reason to look as well', () async {
+    final bench = await Bench.open();
+    final Bench(:hub, :channel) = bench;
+    await hub.networkChanged();
+    expect(channel.checks, 1);
+
+    await hub.suspend();
+    await hub.networkChanged();
+    expect(channel.checks, 1);
+    expect(channel.log, isNot(contains('sync')));
+  });
+
   test('nothing new goes out once the app is about to sleep', () async {
     final bench = await Bench.open();
     final gate = Completer<SendOutcome>();

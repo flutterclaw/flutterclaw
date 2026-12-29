@@ -160,6 +160,34 @@ void main() {
     await ended;
   });
 
+  group('When the connection has died without a word', () {
+    Future<void> check(Connected whatsApp) =>
+        (whatsApp.adapter as ChecksConnection).checkConnection();
+
+    test('the phone finds out when it wakes', () async {
+      final whatsApp = await Connected.open({});
+      await check(whatsApp);
+      expect(whatsApp.client.isRunning, isTrue);
+
+      whatsApp.client.isDead = true;
+      final ended = expectLater(
+        whatsApp.run,
+        problem(ChannelFault.unreachable, needsOwner: false),
+      );
+      await check(whatsApp);
+      await ended;
+      await check(whatsApp);
+      expect(whatsApp.client.checks, 2, reason: 'there is nothing to look at');
+    });
+
+    test('an answer waits for the next one', () async {
+      final whatsApp = await Connected.open({});
+      whatsApp.client.isDead = true;
+      expect(await whatsApp.send('Yes', to: ownId), isA<SendDeferred>());
+      expect(whatsApp.client.sent, isEmpty);
+    });
+  });
+
   group('For a moment in the background', () {
     late FakeWhatsApp client;
     late ChannelAdapter adapter;

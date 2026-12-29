@@ -182,8 +182,12 @@ final class LocalNode {
   /// The app runs again.
   Future<void> resume() => Future.wait([gateway.resumed(), channels.resume()]);
 
-  /// The phone joined or left a network.
-  Future<void> networkChanged() => gateway.networkChanged();
+  /// The phone joined or left a network. Completes when the gateway has followed;
+  /// the channels need some seconds to find out which connections are gone.
+  Future<void> networkChanged() {
+    unawaited(channels.networkChanged());
+    return gateway.networkChanged();
+  }
 
   /// Finishes what runs, for at most [grace], and closes everything.
   Future<void> close({Duration grace = const Duration(seconds: 3)}) =>

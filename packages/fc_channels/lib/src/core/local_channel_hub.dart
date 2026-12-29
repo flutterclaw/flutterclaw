@@ -185,6 +185,12 @@ final class LocalChannelHub implements ChannelHub {
     ]);
   }
 
+  /// The phone has another way to the internet, such as the mobile network in
+  /// place of the Wi-Fi. Connections over the old one die without a word.
+  Future<void> networkChanged() async {
+    if (!_isSuspended) await _look();
+  }
+
   /// The system woke the phone. Connections that are kept may have died while it
   /// slept. The suspended app has none and fetches what waits on the services;
   /// what a routine has to say can go out afterwards.

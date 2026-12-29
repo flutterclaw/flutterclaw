@@ -17,6 +17,7 @@ void main() {
   late FakeWaAccount benjamin;
   late ScriptedModel model;
   late FakeHost host;
+  late ShiftedClock clock;
 
   setUp(() async {
     home = Directory.systemTemp.createTempSync('fc_whatsapp_');
@@ -25,6 +26,7 @@ void main() {
     benjamin = server.addAccount('12025550102', name: 'Benjamin');
     model = ScriptedModel();
     host = FakeHost();
+    clock = ShiftedClock();
   });
   tearDown(() async {
     await server.close();
@@ -35,6 +37,7 @@ void main() {
     final node = await LocalNode.start(
       NodeOptions(home: '${home.path}/data', version: '2.0.0'),
       host: host,
+      clock: clock,
       configure: {
         'gateway': {'enabled': false},
       },
@@ -104,6 +107,65 @@ void main() {
       expect(heard, isNot(contains('I will not tell')));
     }
     expect(host.leases.held, isEmpty);
+  });
+
+  /// The phone sleeps for [duration], in which no timer advances, and its
+  /// connection dies without a word: the router was restarted, for example.
+  Future<void> sleep(Duration duration) async {
+    // The connection has just begun, and everything about it was said.
+    await _until(() => host.leases.held.isEmpty);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    server.lastConnection.isSilent = true;
+    clock.offset += duration;
+  }
+
+  /// The alarm of the system goes off.
+  void pulse() => host.wakes.wake();
+
+  test('a connection that died while the phone slept is replaced when it '
+      'wakes', () async {
+    model
+      ..says('Good morning.')
+      ..says('It is seven.');
+    final node = await start();
+    await link(node);
+    eva.phone.say(eva.address, 'Hello');
+    await _until(() => answers().any((text) => text.contains('Good morning')));
+    await _until(() => eva.linked.single.queue.isEmpty);
+    final before = server.connections.length;
+
+    await sleep(const Duration(hours: 8));
+    eva.phone.say(eva.address, 'What time is it?');
+    pulse();
+
+    await _until(() => answers().any((text) => text.contains('It is seven')));
+    await _until(() => eva.linked.single.queue.isEmpty);
+    expect(server.connections, hasLength(before + 1));
+    // A look at a connection that lives changes nothing.
+    pulse();
+    await _until(() => host.leases.held.isNotEmpty);
+    await _until(() => host.leases.held.isEmpty);
+    expect(server.connections, hasLength(before + 1));
+    expect(answers(), hasLength(2));
+    expect(model.requests, hasLength(2));
+  });
+
+  test('an answer does not get lost in a connection that has died', () async {
+    final thinking = model.waits(then: 'Bring an umbrella.');
+    final node = await start();
+    await link(node);
+    eva.phone.say(eva.address, 'Will it rain?');
+    await thinking.reached;
+    await _until(() => eva.linked.single.queue.isEmpty);
+    server.lastConnection.isSilent = true;
+    clock.offset += const Duration(seconds: 40);
+    thinking.open();
+
+    await _until(() => answers().any((text) => text.contains('umbrella')));
+
+    await _until(() => node.runtime.deliveries.open.isEmpty);
+    expect(answers(), hasLength(1));
+    await _until(() => host.leases.held.isEmpty);
   });
 
   test('a second number takes the place of the first one', () async {

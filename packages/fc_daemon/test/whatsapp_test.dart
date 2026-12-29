@@ -67,6 +67,21 @@ void main() {
     expect(places.single.database, '${home.path}/data/whatsapp/whatsapp.db');
   });
 
+  test('a phone that woke up, or has another network, looks whether it is '
+      'still connected', () async {
+    final node = await start();
+    await link(node);
+    host.wakes.wake();
+    await _until(() => client.checks == 1);
+    await _until(() => host.leases.held.isEmpty);
+
+    client.isDead = true;
+    final before = client.connections;
+    await node.networkChanged();
+    await _until(() => client.connections == before + 1);
+    await _until(() => client.isRunning);
+  });
+
   test('its key stays in the keychain', () async {
     var node = await start();
     await link(node);

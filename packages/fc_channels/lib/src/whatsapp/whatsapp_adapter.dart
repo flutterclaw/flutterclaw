@@ -27,7 +27,7 @@ const Duration _stableAfter = Duration(minutes: 1);
 const Duration _visitPatience = Duration(seconds: 10);
 
 /// The connection of one linked account.
-final class WhatsAppAdapter implements ChannelAdapter {
+final class WhatsAppAdapter implements ChannelAdapter, ChecksConnection {
   WhatsAppAdapter({
     required ChannelSetup setup,
     required this.mode,
@@ -60,6 +60,13 @@ final class WhatsAppAdapter implements ChannelAdapter {
   bool _isRunning = false;
   bool _isReady = false;
 
+  /// What [run] keeps connected.
+  WhatsAppClient? _connected;
+
+  @override
+  Future<void> checkConnection() =>
+      _connected?.checkConnection() ?? Future.value();
+
   String _why(SendTrouble trouble) => trouble.words(_phrases());
 
   /// The client, if it is linked with the account of the settings.
@@ -79,12 +86,14 @@ final class WhatsAppAdapter implements ChannelAdapter {
       if (!cancel.isCancelled) rethrow;
     } finally {
       _isRunning = false;
+      _connected = null;
     }
   }
 
   Future<void> _run(ChannelLink link, CancelToken cancel) async {
     for (var restarts = 0; ; restarts++) {
       final (client, own) = await _linked();
+      _connected = client;
       final listener = _Listener(this, client, own, link, cancel.child());
       final began = _clock.elapsed();
       try {
@@ -132,7 +141,9 @@ final class WhatsAppAdapter implements ChannelAdapter {
     });
   }
 
-  /// Runs [body] while there is a connection. After a [sync] nothing keeps one,
+  /// Runs [body] while there is a connection. One that has died without a word is
+  /// noticed first: of what went into it nobody could say whether it arrived, so
+  /// it could not be sent again. After a [sync] nothing keeps one,
   /// so it makes one that ends with [body]. What arrives meanwhile stays at the
   /// server.
   Future<T> _whileConnected<T>(
@@ -140,7 +151,10 @@ final class WhatsAppAdapter implements ChannelAdapter {
     CancelToken cancel,
     Future<T> Function() body,
   ) async {
-    if (_isRunning) return body();
+    if (_isRunning) {
+      await client.checkConnection();
+      return body();
+    }
     return _connecting.run(() async {
       if (_isRunning) return body();
       final visit = _Visit(cancel.child());
