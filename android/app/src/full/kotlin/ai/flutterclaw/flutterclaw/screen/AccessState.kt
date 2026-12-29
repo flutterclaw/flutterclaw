@@ -23,8 +23,11 @@ internal class AccessState(private val context: Context) {
             context.contentResolver,
             Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
         ).orEmpty()
+        if (enabled.split(':').any { ComponentName.unflattenFromString(it) == component }) {
+            RestrictedSettings.rememberOpened(context)
+            return ScreenAccess.ON
+        }
         return when {
-            enabled.split(':').any { ComponentName.unflattenFromString(it) == component } -> ScreenAccess.ON
             isBlocked() -> ScreenAccess.BLOCKED
             RestrictedSettings.areLocked(context) -> ScreenAccess.RESTRICTED
             else -> ScreenAccess.OFF

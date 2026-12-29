@@ -1,11 +1,8 @@
 package ai.flutterclaw.fc_native.core
 
 import ai.flutterclaw.fc_native.DevicePermission
-import android.app.AppOpsManager
 import android.content.Context
 import android.content.pm.PackageManager
-import android.os.Build
-import android.os.Process
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 
@@ -37,29 +34,5 @@ internal class Permissions(private val context: Context, private val settings: S
 
     private companion object {
         const val ASKED = "asked."
-    }
-}
-
-/**
- * Android 13 and later lock powerful settings for apps that do not come from a store, until the
- * user chooses "Allow restricted settings" on the page of the app.
- */
-object RestrictedSettings {
-    // Has a name but no public constant.
-    private const val OPERATION = "android:access_restricted_settings"
-
-    fun areLocked(context: Context): Boolean {
-        if (Build.VERSION.SDK_INT < 33) return false
-        val operations = context.getSystemService(AppOpsManager::class.java)
-        return try {
-            @Suppress("DEPRECATION") // Its successor wants an attribution, which this has none of.
-            when (operations.unsafeCheckOpRawNoThrow(OPERATION, Process.myUid(), context.packageName)) {
-                AppOpsManager.MODE_ERRORED, AppOpsManager.MODE_IGNORED -> true
-                else -> false
-            }
-        } catch (_: IllegalArgumentException) {
-            // This version of Android does not know the operation, so nothing is locked.
-            false
-        }
     }
 }
