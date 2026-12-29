@@ -14205,8 +14205,10 @@ class WordsIt extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ricordi ora sono nelle sue note, dove può consultarli.',
-      one: '$count ricordo ora è nelle sue note, dove può consultarlo.',
+      other:
+          '$count ricordi ora sono nella cartella “memory” tra i suoi file, dove può consultarli.',
+      one:
+          '$count ricordo ora è nella cartella “memory” tra i suoi file, dove può consultarlo.',
     );
     return '$_temp0';
   }
@@ -14309,6 +14311,14 @@ class WordsIt extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'La vecchia versione la eseguiva ogni giorno. Controlla che la pianificazione sia quella che vuoi.';
+
+  @override
+  String get welcomeNoteGoOn =>
+      'Le tue routine possono continuare a fare quello che facevano';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'La vecchia versione non chiedeva mai. Puoi cambiarlo nella pagina di ogni routine. Lì puoi anche indicare le app che una routine può usare.';
 
   @override
   String welcomeNoteAsks(String channel) {

@@ -14061,7 +14061,7 @@ class WordsVi extends Words {
       count,
       locale: localeName,
       other:
-          '$count ghi nhớ giờ nằm trong ghi chú của trợ lý, nơi trợ lý có thể tra lại.',
+          '$count ghi nhớ giờ nằm trong thư mục “memory” trong các tệp của trợ lý, nơi trợ lý có thể tra lại.',
     );
     return '$_temp0';
   }
@@ -14162,6 +14162,14 @@ class WordsVi extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'Phiên bản cũ chạy việc này hằng ngày. Hãy kiểm tra xem lịch chạy có đúng ý bạn không.';
+
+  @override
+  String get welcomeNoteGoOn =>
+      'Các việc tự động của bạn vẫn được làm những gì chúng từng làm';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'Phiên bản cũ không bao giờ hỏi. Bạn có thể thay đổi điều này trên trang của từng việc. Ở đó bạn cũng có thể chỉ định những ứng dụng mà việc đó được điều khiển.';
 
   @override
   String welcomeNoteAsks(String channel) {

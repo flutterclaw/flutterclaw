@@ -14141,8 +14141,9 @@ class WordsHi extends Words {
       count,
       locale: localeName,
       other:
-          'याद रखी $count बातें अब उसके नोट में हैं, जहाँ उन्हें देखा जा सकता है।',
-      one: 'याद रखी $count बात अब उसके नोट में है, जहाँ उसे देखा जा सकता है।',
+          'याद रखी $count बातें अब उसकी फ़ाइलों के “memory” फ़ोल्डर में हैं, जहाँ उन्हें देखा जा सकता है।',
+      one:
+          'याद रखी $count बात अब उसकी फ़ाइलों के “memory” फ़ोल्डर में है, जहाँ उसे देखा जा सकता है।',
     );
     return '$_temp0';
   }
@@ -14242,6 +14243,14 @@ class WordsHi extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'पुराना वर्शन इसे हर दिन चलाता था। देख लें कि शेड्यूल वैसा ही है जैसा आप चाहते हैं।';
+
+  @override
+  String get welcomeNoteGoOn =>
+      'आपके रूटीन वह सब करते रह सकते हैं जो वे करते थे';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'पुराना वर्शन कभी नहीं पूछता था। आप इसे हर रूटीन के पेज पर बदल सकते हैं। वहाँ आप यह भी बता सकते हैं कि रूटीन कौन से ऐप चला सकता है।';
 
   @override
   String welcomeNoteAsks(String channel) {

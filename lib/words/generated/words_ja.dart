@@ -13701,7 +13701,7 @@ class WordsJa extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count件の記憶はメモに移したので、そこで参照できます。',
+      other: '$count件の記憶はファイルの「memory」フォルダに移したので、そこで参照できます。',
     );
     return '$_temp0';
   }
@@ -13795,6 +13795,13 @@ class WordsJa extends Words {
 
   @override
   String get welcomeNoteDaysAbout => '旧バージョンでは毎日実行していました。このスケジュールでよいか確認してください。';
+
+  @override
+  String get welcomeNoteGoOn => 'ルーティンはこれまでと同じことを続けられます';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      '旧バージョンは確認しませんでした。各ルーティンのページで変更できます。ルーティンが操作してよいアプリもそこで指定できます。';
 
   @override
   String welcomeNoteAsks(String channel) {

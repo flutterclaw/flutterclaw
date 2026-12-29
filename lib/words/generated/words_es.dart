@@ -14180,8 +14180,8 @@ class WordsEs extends Words {
       count,
       locale: localeName,
       other:
-          '$count recuerdos están ahora en sus notas, donde puede consultarlos.',
-      one: '1 recuerdo está ahora en sus notas, donde puede consultarlo.',
+          '$count recuerdos están ahora en la carpeta “memory” de sus archivos, donde puede consultarlos.',
+      one: '1 recuerdo está ahora en la carpeta “memory” de sus archivos, donde puede consultarlo.',
     );
     return '$_temp0';
   }
@@ -14284,6 +14284,14 @@ class WordsEs extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'La versión anterior la ejecutaba todos los días. Comprueba si el horario es el que quieres.';
+
+  @override
+  String get welcomeNoteGoOn =>
+      'Tus rutinas pueden seguir haciendo lo que hacían';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'La versión anterior nunca preguntaba. Puedes cambiarlo en la página de cada rutina. Allí también puedes indicar las apps que una rutina puede manejar.';
 
   @override
   String welcomeNoteAsks(String channel) {

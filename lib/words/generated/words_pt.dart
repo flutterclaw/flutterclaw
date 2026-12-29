@@ -14263,11 +14263,11 @@ class WordsPt extends Words {
       count,
       locale: localeName,
       other:
-          '$count itens de memória agora estão nas anotações, onde podem ser consultados.',
+          '$count itens de memória agora estão na pasta “memory” dos arquivos, onde podem ser consultados.',
       many:
-          '$count de itens de memória agora estão nas anotações, onde podem ser consultados.',
+          '$count de itens de memória agora estão na pasta “memory” dos arquivos, onde podem ser consultados.',
       one:
-          '$count item de memória agora está nas anotações, onde pode ser consultado.',
+          '$count item de memória agora está na pasta “memory” dos arquivos, onde pode ser consultado.',
     );
     return '$_temp0';
   }
@@ -14369,6 +14369,14 @@ class WordsPt extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'A versão antiga a executava todos os dias. Veja se a programação é a que você quer.';
+
+  @override
+  String get welcomeNoteGoOn =>
+      'Suas rotinas podem continuar fazendo o que faziam';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'A versão antiga nunca perguntava. Você pode mudar isso na página de cada rotina. Lá você também pode indicar os apps que uma rotina pode operar.';
 
   @override
   String welcomeNoteAsks(String channel) {

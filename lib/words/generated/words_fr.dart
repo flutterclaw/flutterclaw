@@ -14253,9 +14253,9 @@ class WordsFr extends Words {
       count,
       locale: localeName,
       other:
-          '$count souvenirs sont maintenant dans ses notes, où l’agent peut les retrouver.',
+          '$count souvenirs sont maintenant dans le dossier « memory » de ses fichiers, où l’agent peut les retrouver.',
       one:
-          '$count souvenir est maintenant dans ses notes, où l’agent peut le retrouver.',
+          '$count souvenir est maintenant dans le dossier « memory » de ses fichiers, où l’agent peut le retrouver.',
     );
     return '$_temp0';
   }
@@ -14358,6 +14358,14 @@ class WordsFr extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'L’ancienne version l’exécutait tous les jours. Vérifiez que l’horaire vous convient.';
+
+  @override
+  String get welcomeNoteGoOn =>
+      'Vos routines peuvent continuer à faire ce qu’elles faisaient';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'L’ancienne version ne demandait jamais rien. Vous pouvez changer cela sur la page de chaque routine. Vous pouvez aussi y indiquer les applis qu’une routine peut utiliser.';
 
   @override
   String welcomeNoteAsks(String channel) {

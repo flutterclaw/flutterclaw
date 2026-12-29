@@ -13706,7 +13706,7 @@ class WordsKo extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '기억 $count개는 이제 에이전트의 노트에 있고, 에이전트가 필요할 때 찾아볼 수 있어요.',
+      other: '기억 $count개는 이제 에이전트 파일의 “memory” 폴더에 있고, 에이전트가 필요할 때 찾아볼 수 있어요.',
     );
     return '$_temp0';
   }
@@ -13802,6 +13802,13 @@ class WordsKo extends Words {
 
   @override
   String get welcomeNoteDaysAbout => '이전 버전에서는 매일 실행했어요. 일정이 원하는 대로인지 확인하세요.';
+
+  @override
+  String get welcomeNoteGoOn => '루틴은 하던 일을 계속할 수 있어요';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      '이전 버전은 묻지 않았어요. 각 루틴의 페이지에서 바꿀 수 있어요. 루틴이 조작해도 되는 앱도 거기에서 정할 수 있어요.';
 
   @override
   String welcomeNoteAsks(String channel) {

@@ -14226,9 +14226,9 @@ class WordsDe extends Words {
       count,
       locale: localeName,
       other:
-          '$count Gedächtniseinträge stehen jetzt in den Notizen und können dort nachgeschlagen werden.',
+          '$count Gedächtniseinträge stehen jetzt im Ordner „memory“ bei den Dateien und können dort nachgeschlagen werden.',
       one:
-          '$count Gedächtniseintrag steht jetzt in den Notizen und kann dort nachgeschlagen werden.',
+          '$count Gedächtniseintrag steht jetzt im Ordner „memory“ bei den Dateien und kann dort nachgeschlagen werden.',
     );
     return '$_temp0';
   }
@@ -14329,6 +14329,14 @@ class WordsDe extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'Die alte Version hat sie jeden Tag ausgeführt. Prüfe, ob der Zeitplan so ist, wie du möchtest.';
+
+  @override
+  String get welcomeNoteGoOn =>
+      'Deine Routinen dürfen weiter tun, was sie taten';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'Die alte Version hat nie gefragt. Du kannst das auf der Seite jeder Routine ändern. Dort kannst du auch die Apps nennen, die eine Routine bedienen darf.';
 
   @override
   String welcomeNoteAsks(String channel) {

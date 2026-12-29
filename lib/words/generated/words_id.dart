@@ -14109,7 +14109,7 @@ class WordsId extends Words {
       count,
       locale: localeName,
       other:
-          '$count memori sekarang ada di catatannya, dan bisa dicari di sana.',
+          '$count memori sekarang ada di folder “memory” di antara filenya, dan bisa dicari di sana.',
     );
     return '$_temp0';
   }
@@ -14209,6 +14209,14 @@ class WordsId extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'Versi lama menjalankannya setiap hari. Periksa apakah jadwalnya sesuai keinginan Anda.';
+
+  @override
+  String get welcomeNoteGoOn =>
+      'Rutinitas Anda tetap boleh melakukan yang dulu dilakukannya';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'Versi lama tidak pernah bertanya. Anda dapat mengubahnya di halaman setiap rutinitas. Di sana Anda juga dapat menentukan aplikasi yang boleh dijalankan rutinitas.';
 
   @override
   String welcomeNoteAsks(String channel) {

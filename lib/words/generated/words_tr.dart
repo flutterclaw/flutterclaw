@@ -14171,8 +14171,8 @@ class WordsTr extends Words {
       count,
       locale: localeName,
       other:
-          '$count hafıza kaydı artık notlarında; gerektiğinde oradan bakabilir.',
-      one: '1 hafıza kaydı artık notlarında; gerektiğinde oradan bakabilir.',
+          '$count hafıza kaydı artık dosyalarındaki “memory” klasöründe; gerektiğinde oradan bakabilir.',
+      one: '1 hafıza kaydı artık dosyalarındaki “memory” klasöründe; gerektiğinde oradan bakabilir.',
     );
     return '$_temp0';
   }
@@ -14275,6 +14275,14 @@ class WordsTr extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'Eski sürüm onu her gün çalıştırıyordu. Zamanlamanın istediğiniz gibi olup olmadığını kontrol edin.';
+
+  @override
+  String get welcomeNoteGoOn =>
+      'Rutinleriniz eskiden yaptıklarını yapmaya devam edebilir';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'Eski sürüm hiç sormazdı. Bunu her rutinin sayfasında değiştirebilirsiniz. Bir rutinin kullanabileceği uygulamaları da orada belirtebilirsiniz.';
 
   @override
   String welcomeNoteAsks(String channel) {

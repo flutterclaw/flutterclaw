@@ -14350,10 +14350,12 @@ class WordsPl extends Words {
       count,
       locale: localeName,
       other:
-          '$count wspomnienia jest teraz w notatkach, gdzie można je wyszukać.',
-      many: '$count wspomnień jest teraz w notatkach, gdzie można je wyszukać.',
-      few: '$count wspomnienia są teraz w notatkach, gdzie można je wyszukać.',
-      one: '1 wspomnienie jest teraz w notatkach, gdzie można je wyszukać.',
+          '$count wspomnienia jest teraz w folderze „memory” wśród jego plików, gdzie można je wyszukać.',
+      many:
+          '$count wspomnień jest teraz w folderze „memory” wśród jego plików, gdzie można je wyszukać.',
+      few:
+          '$count wspomnienia są teraz w folderze „memory” wśród jego plików, gdzie można je wyszukać.',
+      one: '1 wspomnienie jest teraz w folderze „memory” wśród jego plików, gdzie można je wyszukać.',
     );
     return '$_temp0';
   }
@@ -14457,6 +14459,13 @@ class WordsPl extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'Stara wersja uruchamiała ją codziennie. Sprawdź, czy harmonogram jest taki, jak chcesz.';
+
+  @override
+  String get welcomeNoteGoOn => 'Twoje rutyny mogą dalej robić to, co robiły';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'Stara wersja nigdy nie pytała. Możesz to zmienić na stronie każdej rutyny. Tam możesz też wskazać aplikacje, które rutyna może obsługiwać.';
 
   @override
   String welcomeNoteAsks(String channel) {

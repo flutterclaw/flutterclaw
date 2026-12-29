@@ -13968,7 +13968,7 @@ class WordsTh extends Words {
       count,
       locale: localeName,
       other:
-          'ความจำ $count เรื่องย้ายไปอยู่ในบันทึกของเอเจนต์ ซึ่งเอเจนต์เปิดดูได้',
+          'ความจำ $count เรื่องย้ายไปอยู่ในโฟลเดอร์ “memory” ในไฟล์ของเอเจนต์ ซึ่งเอเจนต์เปิดดูได้',
     );
     return '$_temp0';
   }
@@ -14067,6 +14067,13 @@ class WordsTh extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'เวอร์ชันเก่าเรียกใช้ทุกวัน ตรวจสอบว่ากำหนดเวลาตรงกับที่คุณต้องการ';
+
+  @override
+  String get welcomeNoteGoOn => 'กิจวัตรของคุณยังทำสิ่งที่เคยทำได้';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'เวอร์ชันเก่าไม่เคยถาม คุณเปลี่ยนได้ในหน้าของแต่ละกิจวัตร และระบุแอปที่กิจวัตรใช้งานได้ที่นั่นด้วย';
 
   @override
   String welcomeNoteAsks(String channel) {

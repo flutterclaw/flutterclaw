@@ -14198,9 +14198,9 @@ class WordsNl extends Words {
       count,
       locale: localeName,
       other:
-          '$count herinneringen staan nu in de notities, waar de agent ze kan opzoeken.',
+          '$count herinneringen staan nu in de map ‘memory’ bij de bestanden, waar de agent ze kan opzoeken.',
       one:
-          '$count herinnering staat nu in de notities, waar de agent hem kan opzoeken.',
+          '$count herinnering staat nu in de map ‘memory’ bij de bestanden, waar de agent hem kan opzoeken.',
     );
     return '$_temp0';
   }
@@ -14301,6 +14301,13 @@ class WordsNl extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'De oude versie voerde de routine elke dag uit. Controleer of het schema klopt.';
+
+  @override
+  String get welcomeNoteGoOn => 'Je routines mogen blijven doen wat ze deden';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'De oude versie vroeg nooit iets. Je kunt dit wijzigen op de pagina van elke routine. Daar kun je ook de apps noemen die een routine mag bedienen.';
 
   @override
   String welcomeNoteAsks(String channel) {

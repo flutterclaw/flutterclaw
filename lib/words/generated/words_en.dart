@@ -14127,8 +14127,9 @@ class WordsEn extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count memories are now in its notes, where it can look them up.',
-      one: '1 memory is now in its notes, where it can look it up.',
+      other:
+          '$count memories are now in the folder “memory” among its files, where it can look them up.',
+      one: '1 memory is now in the folder “memory” among its files, where it can look it up.',
     );
     return '$_temp0';
   }
@@ -14228,6 +14229,13 @@ class WordsEn extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'The old version ran it every day. Check whether the schedule is what you want.';
+
+  @override
+  String get welcomeNoteGoOn => 'Your routines may do what they did before';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'The old version never asked. You can change it on the page of each routine. There you can also name the apps a routine may operate.';
 
   @override
   String welcomeNoteAsks(String channel) {

@@ -14293,11 +14293,13 @@ class WordsCs extends Words {
       count,
       locale: localeName,
       other:
-          '$count vzpomínek je teď v poznámkách, kde je agent může dohledat.',
-      many: '$count vzpomínky je teď v poznámkách, kde je agent může dohledat.',
+          '$count vzpomínek je teď ve složce „memory“ mezi soubory agenta, kde je může dohledat.',
+      many:
+          '$count vzpomínky je teď ve složce „memory“ mezi soubory agenta, kde je může dohledat.',
       few:
-          '$count vzpomínky jsou teď v poznámkách, kde je agent může dohledat.',
-      one: '$count vzpomínka je teď v poznámkách, kde ji agent může dohledat.',
+          '$count vzpomínky jsou teď ve složce „memory“ mezi soubory agenta, kde je může dohledat.',
+      one:
+          '$count vzpomínka je teď ve složce „memory“ mezi soubory agenta, kde ji může dohledat.',
     );
     return '$_temp0';
   }
@@ -14399,6 +14401,13 @@ class WordsCs extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'Stará verze ji spouštěla každý den. Zkontrolujte, jestli je plán takový, jaký chcete.';
+
+  @override
+  String get welcomeNoteGoOn => 'Vaše rutiny smějí dál dělat, co dělaly';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'Stará verze se nikdy neptala. Změnit to můžete na stránce každé rutiny. Tam také můžete určit aplikace, které smí rutina ovládat.';
 
   @override
   String welcomeNoteAsks(String channel) {
