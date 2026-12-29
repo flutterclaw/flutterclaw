@@ -1,16 +1,18 @@
 package ai.flutterclaw.fc_native
 
 import ai.flutterclaw.fc_native.core.Failures
+import android.annotation.SuppressLint
 import android.app.admin.DevicePolicyManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.PowerManager
 import android.os.Build
 import android.provider.Settings
 
 /** Opens pages of the system settings. */
-internal class SettingsPages(private val context: Context) {
+internal class SettingsPages(private val context: Context, private val mayAskForExemption: Boolean) {
     fun open(page: NativeSettingsPage) {
         val details = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app)
         val wanted = when (page) {
@@ -34,7 +36,30 @@ internal class SettingsPages(private val context: Context) {
         }
         // Not every manufacturer has every page. That of the app stands in for the ones that
         // concern it, and would only confuse somebody who looks for the others.
-        for (intent in if (page in OF_THE_PHONE) listOf(wanted) else listOf(wanted, details)) {
+        openFirst(if (page in OF_THE_PHONE) listOf(wanted) else listOf(wanted, details))
+    }
+
+    /**
+     * Whoever may ask directly does. Google Play allows that to few kinds of apps, so its edition
+     * leads to the switch: that of the app where the system has such a page, or the list of all.
+     */
+    @SuppressLint("BatteryLife")
+    fun askForExemption() = openFirst(
+        listOfNotNull(
+            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, app)
+                .takeIf { mayAskForExemption && !isExempt },
+            Intent(BATTERY_OF_THE_APP, app),
+            Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app),
+        ),
+    )
+
+    /** Android then answers the question itself, and the user would see nothing. */
+    private val isExempt
+        get() = context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
+
+    private fun openFirst(intents: List<Intent>) {
+        for (intent in intents) {
             try {
                 context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 return
@@ -53,6 +78,8 @@ internal class SettingsPages(private val context: Context) {
         Intent(action).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
 
     private companion object {
+        /** Has no public constant. Android 12 and later know it, and not every manufacturer. */
+        const val BATTERY_OF_THE_APP = "android.settings.VIEW_ADVANCED_POWER_USAGE_DETAIL"
         val OF_THE_PHONE = setOf(
             NativeSettingsPage.WIFI,
             NativeSettingsPage.BLUETOOTH,

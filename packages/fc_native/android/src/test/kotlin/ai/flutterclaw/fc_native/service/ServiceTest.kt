@@ -171,6 +171,20 @@ class ServiceTest : PhoneTest() {
     }
 
     @Test
+    fun `phones that only seem to switch off start it as well`() {
+        for (action in listOf(
+            "android.intent.action.QUICKBOOT_POWERON",
+            "com.htc.intent.action.QUICKBOOT_POWERON",
+        )) {
+            native.triggers.current = NativeServiceTriggers(onBoot = true, whileCharging = false)
+            newProcess()
+            application.sendBroadcast(Intent(action).setPackage(application.packageName))
+            settle()
+            assertNotNull(shadow.nextStartedService, action)
+        }
+    }
+
+    @Test
     @Config(sdk = [26, 28, 31, 34])
     fun `it runs on older phones`() {
         val service = start()

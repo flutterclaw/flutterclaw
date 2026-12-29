@@ -2,6 +2,7 @@ package ai.flutterclaw.fc_native.service
 
 import ai.flutterclaw.fc_native.NativeError
 import ai.flutterclaw.fc_native.NativeServiceNotice
+import ai.flutterclaw.fc_native.NativeServiceStartReason
 import ai.flutterclaw.fc_native.NativeServiceStop
 import ai.flutterclaw.fc_native.ServiceStopped
 import ai.flutterclaw.fc_native.SystemEvent
@@ -31,16 +32,22 @@ internal class ServiceController(
     private val engine: FcEngine,
     private val ui: UiState,
     private val events: EventOutbox<SystemEvent>,
+    private val log: ServiceLog,
 ) {
     private var service: Service? = null
         set(value) {
             field = value
             notice.isShown = value != null
+            onRunning(isRunning)
         }
+
+    /** Called when the service has begun or ended, after [log] knows of it. */
+    var onRunning: (isRunning: Boolean) -> Unit = {}
     private var starting: CompletableDeferred<NativeError?>? = null
 
     /** Somebody changed their mind before Android had started it. */
     private var isStopWanted = false
+    private var startReason = NativeServiceStartReason.APP
 
     val isRunning get() = service != null
 
@@ -53,7 +60,7 @@ internal class ServiceController(
             goToForeground(running)?.let { throw it }
             return
         }
-        val started = requestStart()
+        val started = requestStart(NativeServiceStartReason.APP)
         val answer = withTimeoutOrNull(START_TIMEOUT_MILLIS) { started.await() to true }
         if (answer == null) {
             // The next request asks Android again, and one that comes too late is not wanted.
@@ -66,15 +73,16 @@ internal class ServiceController(
         answer.first?.let { throw it }
     }
 
-    /** From a boot, an update or the charger. False when Android does not allow it. */
-    fun startFromBackground(): Boolean {
+    /** From a boot, an update, the charger or a pulse. False when Android does not allow it. */
+    fun startFromBackground(reason: NativeServiceStartReason): Boolean {
         if (isRunning) return true
-        return requestStart().let { !it.isCompleted }
+        return requestStart(reason).let { !it.isCompleted }
     }
 
-    private fun requestStart(): CompletableDeferred<NativeError?> {
+    private fun requestStart(reason: NativeServiceStartReason): CompletableDeferred<NativeError?> {
         isStopWanted = false
         starting?.takeIf { it.isActive }?.let { return it }
+        startReason = reason
         val result = CompletableDeferred<NativeError?>()
         starting = result
         try {
@@ -103,8 +111,11 @@ internal class ServiceController(
         if (running != null) stopped(running, NativeServiceStop.APP) else isStopWanted = starting?.isActive == true
     }
 
-    /** Called by the service. False when it cannot stay. */
-    fun started(running: Service): Boolean {
+    /**
+     * Called by the service. False when it cannot stay. [isRestart] when the system had to end the
+     * process and has started it again.
+     */
+    fun started(running: Service, isRestart: Boolean): Boolean {
         // Even when it ends right away: Android insists on the notification once it was asked.
         val failure = goToForeground(running)
             ?: if (isStopWanted) NativeError("cancelled", "The service was stopped") else null
@@ -115,6 +126,7 @@ internal class ServiceController(
             running.stopSelf()
             return false
         }
+        if (service == null) log.started(if (isRestart) NativeServiceStartReason.SYSTEM else startReason)
         service = running
         engine.start()
         return true
@@ -123,6 +135,7 @@ internal class ServiceController(
     /** Called by the service, or for it, when it must end. */
     fun stopped(running: Service, by: NativeServiceStop) {
         val wasRunning = service != null
+        if (wasRunning || by == NativeServiceStop.USER) log.ended(by)
         service = null
         ServiceCompat.stopForeground(running, ServiceCompat.STOP_FOREGROUND_REMOVE)
         running.stopSelf()
@@ -131,6 +144,7 @@ internal class ServiceController(
 
     fun destroyed(running: Service) {
         if (service === running) {
+            log.ended(NativeServiceStop.SYSTEM)
             service = null
             events.send(ServiceStopped(NativeServiceStop.SYSTEM))
         }

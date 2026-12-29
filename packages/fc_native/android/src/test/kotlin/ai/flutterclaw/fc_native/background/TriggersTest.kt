@@ -1,5 +1,6 @@
 package ai.flutterclaw.fc_native.background
 
+import ai.flutterclaw.fc_native.NativeServiceStartReason
 import ai.flutterclaw.fc_native.NativeServiceTriggers
 import ai.flutterclaw.fc_native.PhoneTest
 import ai.flutterclaw.fc_native.service.FcService
@@ -49,7 +50,7 @@ class TriggersTest : PhoneTest() {
     @Test
     fun `a service that ran before goes on, and the next charger is noticed too`() {
         native.triggers.current = whileCharging
-        assertTrue(native.service.startFromBackground())
+        assertTrue(native.service.startFromBackground(NativeServiceStartReason.BOOT))
         buildService(FcService::class.java, shadow.nextStartedService).create().startCommand(0, 1)
         plugIn()
         unplug()

@@ -315,9 +315,37 @@ enum NativeTransport { none, wifi, cellular, ethernet, other }
 enum NativeLeaseKind { turn, toolProcess, transfer }
 
 /// Why the process is running or was woken.
-enum NativeWakeReason { alarm, boot, charging, network, refresh, processing }
+enum NativeWakeReason {
+  alarm,
+  boot,
+  charging,
+  network,
+  refresh,
+  processing,
+
+  /// Android, from time to time, see [NativeServiceUpkeep.pulseMinutes].
+  pulse,
+}
 
 enum NativeServiceStop { user, app, system }
+
+/// When the running service keeps the processor and the Wi-Fi awake.
+enum NativeHold { never, whileCharging, always }
+
+/// What made the service start.
+enum NativeServiceStartReason {
+  /// Dart asked for it, because somebody opened the app or work went on.
+  app,
+  boot,
+  update,
+  charger,
+
+  /// A pulse found it gone.
+  pulse,
+
+  /// The system had ended the process and starts the service again.
+  system,
+}
 
 enum NativeSettingsPage {
   app,
@@ -874,6 +902,114 @@ class NativeServiceTriggers {
   @override
   String toString() {
     return 'NativeServiceTriggers(onBoot: $onBoot, whileCharging: $whileCharging)';
+  }
+}
+
+/// How the Android service stays useful while the phone lies around.
+class NativeServiceUpkeep {
+  NativeServiceUpkeep({required this.hold, required this.pulseMinutes});
+
+  /// A battery that is hot ends the hold of [NativeHold.whileCharging].
+  NativeHold hold;
+
+  /// Wakes Dart about this often while the service runs or should run, and starts
+  /// it again when it is gone. 0 for never. Below 9 the system waits longer.
+  int pulseMinutes;
+
+  List<Object?> _toList() {
+    return <Object?>[hold, pulseMinutes];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static NativeServiceUpkeep decode(Object result) {
+    result as List<Object?>;
+    return NativeServiceUpkeep(
+      hold: result[0]! as NativeHold,
+      pulseMinutes: result[1]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! NativeServiceUpkeep || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(hold, other.hold) &&
+        _deepEquals(pulseMinutes, other.pulseMinutes);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'NativeServiceUpkeep(hold: $hold, pulseMinutes: $pulseMinutes)';
+  }
+}
+
+/// The service that runs now.
+class NativeServiceRun {
+  NativeServiceRun({
+    required this.startedAtMillis,
+    required this.reason,
+    this.goneSinceMillis,
+  });
+
+  int startedAtMillis;
+
+  NativeServiceStartReason reason;
+
+  /// Until when the one before is known to have run, if it should have gone on.
+  /// Null when the user or the app had ended it. The truth can be later by the
+  /// length of a pulse.
+  int? goneSinceMillis;
+
+  List<Object?> _toList() {
+    return <Object?>[startedAtMillis, reason, goneSinceMillis];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static NativeServiceRun decode(Object result) {
+    result as List<Object?>;
+    return NativeServiceRun(
+      startedAtMillis: result[0]! as int,
+      reason: result[1]! as NativeServiceStartReason,
+      goneSinceMillis: result[2] as int?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! NativeServiceRun || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(startedAtMillis, other.startedAtMillis) &&
+        _deepEquals(reason, other.reason) &&
+        _deepEquals(goneSinceMillis, other.goneSinceMillis);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'NativeServiceRun(startedAtMillis: $startedAtMillis, reason: $reason, goneSinceMillis: $goneSinceMillis)';
   }
 }
 
@@ -2073,101 +2209,113 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is NativeServiceStop) {
       buffer.putUint8(133);
       writeValue(buffer, value.index);
-    } else if (value is NativeSettingsPage) {
+    } else if (value is NativeHold) {
       buffer.putUint8(134);
       writeValue(buffer, value.index);
-    } else if (value is NativeLaunchKind) {
+    } else if (value is NativeServiceStartReason) {
       buffer.putUint8(135);
       writeValue(buffer, value.index);
-    } else if (value is NativeRequestKind) {
+    } else if (value is NativeSettingsPage) {
       buffer.putUint8(136);
       writeValue(buffer, value.index);
-    } else if (value is NativeRequestOutcome) {
+    } else if (value is NativeLaunchKind) {
       buffer.putUint8(137);
       writeValue(buffer, value.index);
-    } else if (value is NativeInfo) {
+    } else if (value is NativeRequestKind) {
       buffer.putUint8(138);
-      writeValue(buffer, value.encode());
-    } else if (value is NativeStatus) {
+      writeValue(buffer, value.index);
+    } else if (value is NativeRequestOutcome) {
       buffer.putUint8(139);
-      writeValue(buffer, value.encode());
-    } else if (value is NativeResources) {
+      writeValue(buffer, value.index);
+    } else if (value is NativeInfo) {
       buffer.putUint8(140);
       writeValue(buffer, value.encode());
-    } else if (value is NativeLease) {
+    } else if (value is NativeStatus) {
       buffer.putUint8(141);
       writeValue(buffer, value.encode());
-    } else if (value is NativeServiceNotice) {
+    } else if (value is NativeResources) {
       buffer.putUint8(142);
       writeValue(buffer, value.encode());
-    } else if (value is NativeServiceTriggers) {
+    } else if (value is NativeLease) {
       buffer.putUint8(143);
       writeValue(buffer, value.encode());
-    } else if (value is NativeBackgroundLimits) {
+    } else if (value is NativeServiceNotice) {
       buffer.putUint8(144);
       writeValue(buffer, value.encode());
-    } else if (value is NativeExit) {
+    } else if (value is NativeServiceTriggers) {
       buffer.putUint8(145);
       writeValue(buffer, value.encode());
-    } else if (value is NativeLaunch) {
+    } else if (value is NativeServiceUpkeep) {
       buffer.putUint8(146);
       writeValue(buffer, value.encode());
-    } else if (value is NativeFile) {
+    } else if (value is NativeServiceRun) {
       buffer.putUint8(147);
       writeValue(buffer, value.encode());
-    } else if (value is NativeShortcut) {
+    } else if (value is NativeBackgroundLimits) {
       buffer.putUint8(148);
       writeValue(buffer, value.encode());
-    } else if (value is NativeTint) {
+    } else if (value is NativeExit) {
       buffer.putUint8(149);
       writeValue(buffer, value.encode());
-    } else if (value is NativeWidgetState) {
+    } else if (value is NativeLaunch) {
       buffer.putUint8(150);
       writeValue(buffer, value.encode());
-    } else if (value is NativeAgentEntry) {
+    } else if (value is NativeFile) {
       buffer.putUint8(151);
       writeValue(buffer, value.encode());
-    } else if (value is NativeRoutineEntry) {
+    } else if (value is NativeShortcut) {
       buffer.putUint8(152);
       writeValue(buffer, value.encode());
-    } else if (value is NativeRequest) {
+    } else if (value is NativeTint) {
       buffer.putUint8(153);
       writeValue(buffer, value.encode());
-    } else if (value is NativePeer) {
+    } else if (value is NativeWidgetState) {
       buffer.putUint8(154);
       writeValue(buffer, value.encode());
-    } else if (value is StatusChanged) {
+    } else if (value is NativeAgentEntry) {
       buffer.putUint8(155);
       writeValue(buffer, value.encode());
-    } else if (value is UiAttached) {
+    } else if (value is NativeRoutineEntry) {
       buffer.putUint8(156);
       writeValue(buffer, value.encode());
-    } else if (value is LeaseExpired) {
+    } else if (value is NativeRequest) {
       buffer.putUint8(157);
       writeValue(buffer, value.encode());
-    } else if (value is Woken) {
+    } else if (value is NativePeer) {
       buffer.putUint8(158);
       writeValue(buffer, value.encode());
-    } else if (value is ServiceStopped) {
+    } else if (value is StatusChanged) {
       buffer.putUint8(159);
       writeValue(buffer, value.encode());
-    } else if (value is Launched) {
+    } else if (value is UiAttached) {
       buffer.putUint8(160);
       writeValue(buffer, value.encode());
-    } else if (value is Requested) {
+    } else if (value is LeaseExpired) {
       buffer.putUint8(161);
       writeValue(buffer, value.encode());
-    } else if (value is MemoryLow) {
+    } else if (value is Woken) {
       buffer.putUint8(162);
       writeValue(buffer, value.encode());
-    } else if (value is PeerFound) {
+    } else if (value is ServiceStopped) {
       buffer.putUint8(163);
       writeValue(buffer, value.encode());
-    } else if (value is PeerLost) {
+    } else if (value is Launched) {
       buffer.putUint8(164);
       writeValue(buffer, value.encode());
-    } else if (value is DiscoveryDenied) {
+    } else if (value is Requested) {
       buffer.putUint8(165);
+      writeValue(buffer, value.encode());
+    } else if (value is MemoryLow) {
+      buffer.putUint8(166);
+      writeValue(buffer, value.encode());
+    } else if (value is PeerFound) {
+      buffer.putUint8(167);
+      writeValue(buffer, value.encode());
+    } else if (value is PeerLost) {
+      buffer.putUint8(168);
+      writeValue(buffer, value.encode());
+    } else if (value is DiscoveryDenied) {
+      buffer.putUint8(169);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -2194,71 +2342,81 @@ class _PigeonCodec extends StandardMessageCodec {
         return value == null ? null : NativeServiceStop.values[value];
       case 134:
         final value = readValue(buffer) as int?;
-        return value == null ? null : NativeSettingsPage.values[value];
+        return value == null ? null : NativeHold.values[value];
       case 135:
         final value = readValue(buffer) as int?;
-        return value == null ? null : NativeLaunchKind.values[value];
+        return value == null ? null : NativeServiceStartReason.values[value];
       case 136:
         final value = readValue(buffer) as int?;
-        return value == null ? null : NativeRequestKind.values[value];
+        return value == null ? null : NativeSettingsPage.values[value];
       case 137:
         final value = readValue(buffer) as int?;
-        return value == null ? null : NativeRequestOutcome.values[value];
+        return value == null ? null : NativeLaunchKind.values[value];
       case 138:
-        return NativeInfo.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : NativeRequestKind.values[value];
       case 139:
-        return NativeStatus.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : NativeRequestOutcome.values[value];
       case 140:
-        return NativeResources.decode(readValue(buffer)!);
+        return NativeInfo.decode(readValue(buffer)!);
       case 141:
-        return NativeLease.decode(readValue(buffer)!);
+        return NativeStatus.decode(readValue(buffer)!);
       case 142:
-        return NativeServiceNotice.decode(readValue(buffer)!);
+        return NativeResources.decode(readValue(buffer)!);
       case 143:
-        return NativeServiceTriggers.decode(readValue(buffer)!);
+        return NativeLease.decode(readValue(buffer)!);
       case 144:
-        return NativeBackgroundLimits.decode(readValue(buffer)!);
+        return NativeServiceNotice.decode(readValue(buffer)!);
       case 145:
-        return NativeExit.decode(readValue(buffer)!);
+        return NativeServiceTriggers.decode(readValue(buffer)!);
       case 146:
-        return NativeLaunch.decode(readValue(buffer)!);
+        return NativeServiceUpkeep.decode(readValue(buffer)!);
       case 147:
-        return NativeFile.decode(readValue(buffer)!);
+        return NativeServiceRun.decode(readValue(buffer)!);
       case 148:
-        return NativeShortcut.decode(readValue(buffer)!);
+        return NativeBackgroundLimits.decode(readValue(buffer)!);
       case 149:
-        return NativeTint.decode(readValue(buffer)!);
+        return NativeExit.decode(readValue(buffer)!);
       case 150:
-        return NativeWidgetState.decode(readValue(buffer)!);
+        return NativeLaunch.decode(readValue(buffer)!);
       case 151:
-        return NativeAgentEntry.decode(readValue(buffer)!);
+        return NativeFile.decode(readValue(buffer)!);
       case 152:
-        return NativeRoutineEntry.decode(readValue(buffer)!);
+        return NativeShortcut.decode(readValue(buffer)!);
       case 153:
-        return NativeRequest.decode(readValue(buffer)!);
+        return NativeTint.decode(readValue(buffer)!);
       case 154:
-        return NativePeer.decode(readValue(buffer)!);
+        return NativeWidgetState.decode(readValue(buffer)!);
       case 155:
-        return StatusChanged.decode(readValue(buffer)!);
+        return NativeAgentEntry.decode(readValue(buffer)!);
       case 156:
-        return UiAttached.decode(readValue(buffer)!);
+        return NativeRoutineEntry.decode(readValue(buffer)!);
       case 157:
-        return LeaseExpired.decode(readValue(buffer)!);
+        return NativeRequest.decode(readValue(buffer)!);
       case 158:
-        return Woken.decode(readValue(buffer)!);
+        return NativePeer.decode(readValue(buffer)!);
       case 159:
-        return ServiceStopped.decode(readValue(buffer)!);
+        return StatusChanged.decode(readValue(buffer)!);
       case 160:
-        return Launched.decode(readValue(buffer)!);
+        return UiAttached.decode(readValue(buffer)!);
       case 161:
-        return Requested.decode(readValue(buffer)!);
+        return LeaseExpired.decode(readValue(buffer)!);
       case 162:
-        return MemoryLow.decode(readValue(buffer)!);
+        return Woken.decode(readValue(buffer)!);
       case 163:
-        return PeerFound.decode(readValue(buffer)!);
+        return ServiceStopped.decode(readValue(buffer)!);
       case 164:
-        return PeerLost.decode(readValue(buffer)!);
+        return Launched.decode(readValue(buffer)!);
       case 165:
+        return Requested.decode(readValue(buffer)!);
+      case 166:
+        return MemoryLow.decode(readValue(buffer)!);
+      case 167:
+        return PeerFound.decode(readValue(buffer)!);
+      case 168:
+        return PeerLost.decode(readValue(buffer)!);
+      case 169:
         return DiscoveryDenied.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -2547,6 +2705,26 @@ class SystemHostApi {
     return pigeonVar_replyValue! as bool;
   }
 
+  /// Whether the user has pressed *Stop*, maybe in an earlier process, and nothing has
+  /// started the service since.
+  Future<bool> wasServiceStoppedByUser() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.SystemHostApi.wasServiceStoppedByUser$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
+
   Future<void> setServiceTriggers(NativeServiceTriggers triggers) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.SystemHostApi.setServiceTriggers$pigeonVar_messageChannelSuffix';
@@ -2566,6 +2744,45 @@ class SystemHostApi {
     );
   }
 
+  /// Kept over the end of the process, like the triggers. Ignored on iOS.
+  Future<void> setServiceUpkeep(NativeServiceUpkeep upkeep) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.SystemHostApi.setServiceUpkeep$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[upkeep],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Null while no service runs.
+  Future<NativeServiceRun?> serviceRun() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.SystemHostApi.serviceRun$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as NativeServiceRun?;
+  }
+
   Future<NativeBackgroundLimits> backgroundLimits() async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.SystemHostApi.backgroundLimits$pigeonVar_messageChannelSuffix';
@@ -2582,6 +2799,26 @@ class SystemHostApi {
       isNullValid: false,
     );
     return pigeonVar_replyValue! as NativeBackgroundLimits;
+  }
+
+  /// Asks the user to leave the app out of the battery optimization: with a direct
+  /// question where the build may ask it, otherwise with the page of the settings
+  /// that has the switch. Fails with `unsupported` on iOS.
+  Future<void> askForBatteryExemption() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.SystemHostApi.askForBatteryExemption$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   /// How the process before this one ended. Null on iOS and before Android 11, which

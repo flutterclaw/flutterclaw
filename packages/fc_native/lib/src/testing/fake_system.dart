@@ -57,6 +57,13 @@ final class FakeSystem implements NativeSystem {
   DateTime? wake;
   NativeServiceNotice? service;
   NativeServiceTriggers? triggers;
+  NativeServiceUpkeep? upkeep;
+
+  /// Told while [service] runs.
+  NativeServiceRun? run;
+
+  /// How often the user was asked about the battery.
+  int exemptionQuestions = 0;
   NativeWidgetState? widget;
   List<NativeShortcut> shortcuts = const [];
   List<NativeAgentEntry> agents = const [];
@@ -148,9 +155,26 @@ final class FakeSystem implements NativeSystem {
   @override
   Future<bool> isServiceRunning() async => service != null;
 
+  /// In an earlier process.
+  bool wasStoppedByUser = false;
+
+  @override
+  Future<bool> wasServiceStoppedByUser() async =>
+      wasStoppedByUser && service == null;
+
   @override
   Future<void> setServiceTriggers(NativeServiceTriggers triggers) async =>
       this.triggers = triggers;
+
+  @override
+  Future<void> setServiceUpkeep(NativeServiceUpkeep upkeep) async =>
+      this.upkeep = upkeep;
+
+  @override
+  Future<NativeServiceRun?> serviceRun() async => service == null ? null : run;
+
+  @override
+  Future<void> askForBatteryExemption() async => exemptionQuestions++;
 
   @override
   Future<NativeBackgroundLimits> backgroundLimits() async => limits;

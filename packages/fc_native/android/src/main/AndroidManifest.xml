@@ -15,7 +15,8 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Starts the service again after a restart, if the user chose so, and sets the alarm again. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Keeps the processor awake during one turn of an agent, for a limited time. -->
+    <!-- Keeps the processor awake during one turn of an agent, for a limited time. While the phone
+         charges, or if the user chose so, also for the connections of the service. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Shows a running task in the status bar of Android 16 and later. -->
@@ -84,10 +85,16 @@
             android:name=".background.WakeReceiver"
             android:exported="false" />
         <receiver
+            android:name=".background.PulseReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".background.SystemReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <!-- Some phones only seem to switch off, and send one of these. -->
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.intent.action.TIME_SET" />

@@ -180,7 +180,17 @@ class NativeLease {
 }
 
 /// Why the process is running or was woken.
-enum NativeWakeReason { alarm, boot, charging, network, refresh, processing }
+enum NativeWakeReason {
+  alarm,
+  boot,
+  charging,
+  network,
+  refresh,
+  processing,
+
+  /// Android, from time to time, see [NativeServiceUpkeep.pulseMinutes].
+  pulse,
+}
 
 /// The permanent notification of the Android service.
 class NativeServiceNotice {
@@ -207,6 +217,53 @@ class NativeServiceTriggers {
 
   bool onBoot;
   bool whileCharging;
+}
+
+/// When the running service keeps the processor and the Wi-Fi awake.
+enum NativeHold { never, whileCharging, always }
+
+/// How the Android service stays useful while the phone lies around.
+class NativeServiceUpkeep {
+  NativeServiceUpkeep({required this.hold, required this.pulseMinutes});
+
+  /// A battery that is hot ends the hold of [NativeHold.whileCharging].
+  NativeHold hold;
+
+  /// Wakes Dart about this often while the service runs or should run, and starts
+  /// it again when it is gone. 0 for never. Below 9 the system waits longer.
+  int pulseMinutes;
+}
+
+/// What made the service start.
+enum NativeServiceStartReason {
+  /// Dart asked for it, because somebody opened the app or work went on.
+  app,
+  boot,
+  update,
+  charger,
+
+  /// A pulse found it gone.
+  pulse,
+
+  /// The system had ended the process and starts the service again.
+  system,
+}
+
+/// The service that runs now.
+class NativeServiceRun {
+  NativeServiceRun({
+    required this.startedAtMillis,
+    required this.reason,
+    required this.goneSinceMillis,
+  });
+
+  int startedAtMillis;
+  NativeServiceStartReason reason;
+
+  /// Until when the one before is known to have run, if it should have gone on.
+  /// Null when the user or the app had ended it. The truth can be later by the
+  /// length of a pulse.
+  int? goneSinceMillis;
 }
 
 /// What the system does to our background work, for the availability screen.
@@ -483,9 +540,24 @@ abstract class SystemHostApi {
 
   bool isServiceRunning();
 
+  /// Whether the user has pressed *Stop*, maybe in an earlier process, and nothing has
+  /// started the service since.
+  bool wasServiceStoppedByUser();
+
   void setServiceTriggers(NativeServiceTriggers triggers);
 
+  /// Kept over the end of the process, like the triggers. Ignored on iOS.
+  void setServiceUpkeep(NativeServiceUpkeep upkeep);
+
+  /// Null while no service runs.
+  NativeServiceRun? serviceRun();
+
   NativeBackgroundLimits backgroundLimits();
+
+  /// Asks the user to leave the app out of the battery optimization: with a direct
+  /// question where the build may ask it, otherwise with the page of the settings
+  /// that has the switch. Fails with `unsupported` on iOS.
+  void askForBatteryExemption();
 
   /// How the process before this one ended. Null on iOS and before Android 11, which
   /// do not tell, and after an installation.
