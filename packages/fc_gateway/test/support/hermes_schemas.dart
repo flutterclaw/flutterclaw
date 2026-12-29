@@ -31,7 +31,8 @@ final class HermesSchemas {
     r'|event (?:approval|clarify)\.settled\.(?:reason|choice|answered_by)'
     r'|.*messages\[\]\.(?:turn_id|is_error|row_kind)'
     r'|result session\.resume\.turn_id'
-    r'|(?:result .*\.info|event session\.info)\.deliver_to'
+    r'|(?:result .*\.info|event session\.info)\.(?:deliver_to|context_summary_at)'
+    r'|event message\.complete\.pictures'
     r')$',
   );
 
