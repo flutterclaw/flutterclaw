@@ -5788,6 +5788,39 @@ class WordsUk extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => 'Збереження входів';
+
+  @override
+  String get deedSaveSignInsDone => 'Збережено входи';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agent хоче зберегти ваші входи на сайти';
+  }
+
+  @override
+  String get deedLoadSignInsNow => 'Завантаження збережених входів';
+
+  @override
+  String get deedLoadSignInsDone => 'Завантажено збережені входи';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agent хоче використати збережені входи';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => 'Видалення збережених входів';
+
+  @override
+  String get deedDeleteSignInsDone => 'Видалено збережені входи';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agent хоче видалити збережені входи';
+  }
+
+  @override
   String get deedCallServiceNow => 'Надсилання вебзапиту';
 
   @override
@@ -12615,7 +12648,7 @@ class WordsUk extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      'Ваші агенти мають один спільний браузер. Його входи на сайти та все інше, що сайти в ньому зберегли, буде видалено.';
+      'Ваші агенти мають один спільний браузер. Його входи на сайти, зокрема збережені, та все інше, що сайти в ньому залишили, буде видалено.';
 
   @override
   String get settingsLockFace => 'Запитувати Face ID';

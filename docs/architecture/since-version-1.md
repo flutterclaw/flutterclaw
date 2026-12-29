@@ -46,7 +46,7 @@ Paths without a beginning are below `packages/`.
 | | Permission modes for a session (8.1), `ask_user` (11.5) | Own way: `manual`, `smart` or `off` for an agent, answers for once, a chat or always, and `clarify` | `tools/policy`, `clarify_tool.dart` |
 | | MCP over streamable HTTP (3.31), sign-in to MCP servers (4.25) | The first is taken. Of the second there is a key, but no OAuth | `fc_runtime/lib/src/mcp` |
 | | Code Mode, Deep Research (11.10), MCP Apps, video and music | Left out: no JavaScript runtime, long runs, no need yet | |
-| | Taking over the browser of the agent | Own way: `browser_ask_user` shows the page to the user. Tabs, scripts, cookies and storage are there as well | `fc_phone/lib/src/tools/web` |
+| | Taking over the browser of the agent | Own way: `browser_ask_user` shows the page to the user. Tabs, scripts, cookies, storage and sign-ins saved under a name are there as well | `fc_phone/lib/src/tools/web` |
 | **Skills, plugins** | Agents find skills without having read them all (10.1), checks before installing (3.31), verdict of ClawHub | Taken | `services/skills` |
 | | *Skill Workshop* with proposals and versions (9.3) | Own way: the agent writes, the user can read, pin and turn off, and old text goes to the trash | `services/skills/local_skills.dart` |
 | | Skills made for a computer | Own way: the model of the agent proposes a new text, the user sees the changes and decides | `services/skills/skill_adapter.dart` |

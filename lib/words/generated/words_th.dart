@@ -5651,6 +5651,39 @@ class WordsTh extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => 'กำลังบันทึกการลงชื่อเข้าใช้';
+
+  @override
+  String get deedSaveSignInsDone => 'บันทึกการลงชื่อเข้าใช้แล้ว';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agent ต้องการบันทึกการลงชื่อเข้าใช้ของคุณ';
+  }
+
+  @override
+  String get deedLoadSignInsNow => 'กำลังโหลดการลงชื่อเข้าใช้ที่บันทึกไว้';
+
+  @override
+  String get deedLoadSignInsDone => 'โหลดการลงชื่อเข้าใช้ที่บันทึกไว้แล้ว';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agent ต้องการใช้การลงชื่อเข้าใช้ที่บันทึกไว้';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => 'กำลังลบการลงชื่อเข้าใช้ที่บันทึกไว้';
+
+  @override
+  String get deedDeleteSignInsDone => 'ลบการลงชื่อเข้าใช้ที่บันทึกไว้แล้ว';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agent ต้องการลบการลงชื่อเข้าใช้ที่บันทึกไว้';
+  }
+
+  @override
   String get deedCallServiceNow => 'กำลังส่งคำขอไปยังเว็บ';
 
   @override
@@ -12310,7 +12343,7 @@ class WordsTh extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      'เอเจนต์ของคุณใช้เบราว์เซอร์ร่วมกัน การดำเนินการนี้จะลบการลงชื่อเข้าใช้และทุกอย่างที่เว็บไซต์เก็บไว้ในนั้น';
+      'เอเจนต์ของคุณใช้เบราว์เซอร์ร่วมกัน การดำเนินการนี้จะลบการลงชื่อเข้าใช้ รวมถึงที่บันทึกไว้ และทุกอย่างที่เว็บไซต์เก็บไว้ในนั้น';
 
   @override
   String get settingsLockFace => 'ต้องใช้ Face ID';

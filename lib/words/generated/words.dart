@@ -9232,6 +9232,60 @@ abstract class Words {
   /// **'{agent} wants to do something on a web page'**
   String deedUseBrowserAsk(String agent);
 
+  /// The sign-ins to websites of the browser of the agents are kept under a name, which follows
+  ///
+  /// In en, this message translates to:
+  /// **'Saving sign-ins'**
+  String get deedSaveSignInsNow;
+
+  /// No description provided for @deedSaveSignInsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved sign-ins'**
+  String get deedSaveSignInsDone;
+
+  /// No description provided for @deedSaveSignInsAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to save where you are signed in'**
+  String deedSaveSignInsAsk(String agent);
+
+  /// No description provided for @deedLoadSignInsNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading saved sign-ins'**
+  String get deedLoadSignInsNow;
+
+  /// No description provided for @deedLoadSignInsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded saved sign-ins'**
+  String get deedLoadSignInsDone;
+
+  /// No description provided for @deedLoadSignInsAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to use saved sign-ins'**
+  String deedLoadSignInsAsk(String agent);
+
+  /// No description provided for @deedDeleteSignInsNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting saved sign-ins'**
+  String get deedDeleteSignInsNow;
+
+  /// No description provided for @deedDeleteSignInsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted saved sign-ins'**
+  String get deedDeleteSignInsDone;
+
+  /// No description provided for @deedDeleteSignInsAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to delete saved sign-ins'**
+  String deedDeleteSignInsAsk(String agent);
+
   /// A request to an address on the internet, without a browser
   ///
   /// In en, this message translates to:
@@ -19891,7 +19945,7 @@ abstract class Words {
   /// Below the button settingsPrivacySites, and in the question before it is done
   ///
   /// In en, this message translates to:
-  /// **'Your agents share one browser. This deletes its sign-ins and everything else that websites have stored there.'**
+  /// **'Your agents share one browser. This deletes its sign-ins, also the saved ones, and everything else that websites have stored there.'**
   String get settingsPrivacySitesNote;
 
   /// Switch: the app asks for it before it opens. The next ones are of this kind

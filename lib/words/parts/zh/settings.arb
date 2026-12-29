@@ -125,7 +125,7 @@
   "settingsPrivacySites": "退出所有网站的登录",
   "settingsPrivacySitesTitle": "退出所有网站的登录？",
   "settingsPrivacySitesDone": "已退出所有网站的登录",
-  "settingsPrivacySitesNote": "你的智能体共用一个浏览器。此操作会删除其中的登录状态，以及网站在其中保存的其他所有内容。",
+  "settingsPrivacySitesNote": "你的智能体共用一个浏览器。此操作会删除其中的登录状态（包括已保存的），以及网站在其中保存的其他所有内容。",
   "settingsLockFace": "需要面容 ID",
   "settingsLockTouch": "需要触控 ID",
   "settingsLockOptic": "需要 Optic ID",

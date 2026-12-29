@@ -6,26 +6,29 @@ const readline = require('readline');
 
 const pages = new Map();
 let browser;
+// What pages opened with `shared` have in common, as those of a phone do.
+let common;
 let asks = 0;
 const answers = new Map();
 const say = (message) => process.stdout.write(JSON.stringify(message) + '\n');
 
 // `isolated` runs scripts out of reach of the page, as iOS does. Without it they
 // share everything with the page, as in a WebView of Android.
-async function open({ page: id, isolated, origin, checks }) {
-  const context = await browser.newContext({
+async function open({ page: id, isolated, origin, checks, shared }) {
+  const context = (shared && common) || await browser.newContext({
     viewport: { width: 412, height: 800 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1,
     serviceWorkers: 'block',
   });
+  if (shared) common = context;
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   await cdp.send('Page.enable');
   await cdp.send('Accessibility.enable');
-  const held = { context, page, cdp, isolated, loading: 0, blocked: {} };
+  const held = { context, page, cdp, isolated, shared, loading: 0, blocked: {} };
   pages.set(id, held);
   const event = (kind, text, address) => say({ event: 'news', page: id, kind, text, address });
   // Every address goes to the test server; the test decides what is allowed.
-  await context.route('**/*', async (route) => {
+  await (shared ? page : context).route('**/*', async (route) => {
     const request = route.request();
     if (checks) {
       const ask = ++asks;
@@ -41,13 +44,20 @@ async function open({ page: id, isolated, origin, checks }) {
     try {
       const response = await fetch(origin + url.pathname + url.search, {
         method: request.method(),
-        headers: { ...request.headers(), 'x-host': url.host },
+        headers: {
+          ...request.headers(), 'x-host': url.host,
+          // Playwright leaves these out.
+          cookie: (await context.cookies(url.href)).map((it) => `${it.name}=${it.value}`).join('; '),
+        },
         body: request.postDataBuffer() || undefined,
         redirect: 'manual',
       });
       await route.fulfill({
         status: response.status,
-        headers: Object.fromEntries(response.headers),
+        headers: {
+          ...Object.fromEntries(response.headers),
+          'set-cookie': response.headers.getSetCookie().join('\n'),
+        },
         body: Buffer.from(await response.arrayBuffer()),
       });
     } catch (_) {
@@ -64,7 +74,7 @@ async function open({ page: id, isolated, origin, checks }) {
     dialog.dismiss().catch(() => {});
   });
   context.on('page', (other) => {
-    if (other === page) return;
+    if (shared || other === page) return;
     held.loading++;
     other.waitForLoadState('commit').catch(() => {}).then(() => {
       event('window', '', other.url());
@@ -196,8 +206,23 @@ const operations = {
     await pages.get(id).page.screenshot({ path, fullPage: whole, type: 'png', clip });
   },
   async close({ page: id }) {
-    await pages.get(id)?.context.close();
+    const held = pages.get(id);
+    await (held?.shared ? held.page : held?.context)?.close();
     pages.delete(id);
+  },
+  async cookiesOf({ address }) {
+    return common ? common.cookies(address) : [];
+  },
+  async putCookie({ cookie }) {
+    await common.addCookies([cookie]);
+  },
+  async dropCookie({ name, domain, path }) {
+    await common.clearCookies({ name, domain, path });
+  },
+  // As after the app was installed again.
+  async loseAll() {
+    await common?.close();
+    common = undefined;
   },
 };
 

@@ -98,7 +98,8 @@ yourself. Agents, skills and files that you delete stay in the trash for 30 days
 backup**.
 
 Your agents share one browser, which keeps what you sign in to there, as any browser does. **Settings, Privacy, Sign out of all
-websites** empties it.
+websites** empties it. An agent can save your sign-ins under a name, for example for a second account. They stay on this phone,
+encrypted, and are in no backup. The same button deletes them.
 
 Delete everything before you remove the app from an iPhone: iOS keeps the Keychain of an app that is gone. What was sent to a company
 before is deleted by the rules of that company.

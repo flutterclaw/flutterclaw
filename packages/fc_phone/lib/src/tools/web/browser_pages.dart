@@ -9,6 +9,8 @@ import '../support/tool_error.dart';
 import 'browser_page.dart';
 import 'page_sites.dart';
 import 'page_tabs.dart';
+import 'sign_in_keeper.dart';
+import 'site_memory.dart';
 import 'web_addresses.dart';
 import 'web_gate.dart';
 
@@ -35,6 +37,10 @@ final class BrowserPages {
 
   /// Why a conversation has no page any more, for the next call.
   final Map<String, String> _farewells = {};
+
+  /// Where the conversations have been, the least recently used first.
+  final Map<String, SiteMemory> _memories = {};
+  SignInKeeper? _keeper;
   final Mutex _opening = Mutex();
 
   /// Whether a page is being made, which needs the gate as much as an open one.
@@ -87,6 +93,30 @@ final class BrowserPages {
     );
   }
 
+  /// Where [conversation] has been. It is remembered after its pages are closed.
+  SiteMemory memoryOf(String conversation) {
+    final memory = _memories.remove(conversation) ?? SiteMemory();
+    _memories[conversation] = memory;
+    if (_memories.length > 50) _memories.remove(_memories.keys.first);
+    return memory;
+  }
+
+  /// All open pages of [conversation].
+  List<BrowserPage> pagesOf(String conversation) => [
+    for (final tab in _open[conversation]?.all ?? const <PageTab>[]) tab.page,
+  ];
+
+  SignInKeeper keeperFor(WebViews views) => _keeper ??= SignInKeeper(views);
+
+  /// Tells where the pages of [conversation] have arrived. [page] is the one
+  /// that somebody has just worked with.
+  Future<void> arrived(String conversation, BrowserPage page) async {
+    final memory = _memories[conversation];
+    if (memory == null || memory.waiting.isEmpty) return;
+    final pages = pagesOf(conversation);
+    await SignInKeeper.arrived(page, memory: memory, pages: pages);
+  }
+
   /// The current page of [conversation], a new one if it has none or if
   /// [isNew].
   Future<BrowserPage> openFor(
@@ -111,7 +141,12 @@ final class BrowserPages {
     final BrowserPage page;
     _isOpening = true;
     try {
-      page = await _make(refs, views, like: tabs?.current.page);
+      page = await _make(
+        refs,
+        views,
+        memory: memoryOf(conversation),
+        like: tabs?.current.page,
+      );
     } on Object {
       _isOpening = false;
       await _rest();
@@ -149,6 +184,7 @@ final class BrowserPages {
   Future<BrowserPage> _make(
     PageRefs refs,
     WebViews views, {
+    required SiteMemory memory,
     BrowserPage? like,
   }) async {
     final gate = _gate ??= await WebGate.open(_addresses);
@@ -161,10 +197,13 @@ final class BrowserPages {
       ),
       _addresses,
       refs,
+      memory: memory,
     );
-    if (like == null || like.worn == const PageDress()) return page;
     try {
-      await page.dressLike(like);
+      if (like != null && like.worn != const PageDress()) {
+        await page.dressLike(like);
+      }
+      await page.awaitSites(memory.waiting);
       return page;
     } on Object {
       await _end(page);
@@ -258,5 +297,6 @@ final class BrowserPages {
     for (final conversation in _open.keys.toList()) {
       await _close(conversation, 'The app was closed.');
     }
+    await _keeper?.close();
   });
 }

@@ -44,6 +44,7 @@ void main() {
     for (final tool in browserTools()) {
       final offered = tool.offer(phone)!;
       final name = offered.descriptor.name;
+      expect(offered.isOwnerOnly, isTrue, reason: name);
       if (offered.actionRisks.isEmpty) risks[name] = offered.descriptor.risk;
       for (final MapEntry(:key, :value) in offered.actionRisks.entries) {
         risks['$name $key'] = value;
@@ -71,6 +72,10 @@ void main() {
       'browser_script set': ToolRisk.outbound,
       'browser_script delete': ToolRisk.outbound,
       'browser_ask_user': ToolRisk.write,
+      'browser_sign_ins list': ToolRisk.read,
+      'browser_sign_ins save': ToolRisk.write,
+      'browser_sign_ins load': ToolRisk.write,
+      'browser_sign_ins delete': ToolRisk.write,
     });
   });
 

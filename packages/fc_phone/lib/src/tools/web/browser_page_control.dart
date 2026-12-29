@@ -42,24 +42,46 @@ extension PageControl on BrowserPage {
 
   /// Lets [script] run in every document of [site] from now on, or nothing any
   /// more. One [name] has one script.
-  Future<void> startWith(String site, String name, String? script) async {
+  Future<void> startWith(String site, String name, String? script) {
     final key = '$name $site';
-    final before = _starts[key];
-    if (script == null) {
-      _starts.remove(key);
-    } else {
-      _starts[key] = onlyAt(site, script);
-    }
-    try {
-      await _view.startWith(_starts.values.toList());
-    } on Object {
-      if (before == null) {
-        _starts.remove(key);
-      } else {
-        _starts[key] = before;
-      }
-      rethrow;
-    }
+    return _starting.run(() async {
+      final starts = {..._starts}..remove(key);
+      if (script != null) starts[key] = onlyAt(site, script);
+      await _view.startWith([..._waiting, ...starts.values]);
+      _starts = starts;
+    });
+  }
+
+  /// Lets every site of [waiting] get what waits for it when it is opened, and
+  /// no other site.
+  Future<void> awaitSites(Map<String, WaitingStorage> waiting) =>
+      _starting.run(() async {
+        if (waiting.isEmpty && _waiting.isEmpty) return;
+        final scripts = [for (final it in waiting.values) it.script];
+        await _view.startWith([...scripts, ..._starts.values]);
+        _waiting = scripts;
+      });
+
+  /// Whether the script of a [WaitingStorage] with this [mark] has run here.
+  Future<bool> hasMark(String mark) async =>
+      (await storage('session', name: mark)).integer('count') == 1;
+
+  Future<void> dropMark(String mark) =>
+      storage('session', name: mark, isRemoved: true);
+
+  /// All that the open page keeps in `localStorage`, and the site it is from.
+  /// Null when the page has just become another one.
+  Future<KeptStorage?> keptStorage() async {
+    final answer = await _ask('storage', {'isAll': true});
+    final origin = answer.str('origin');
+    if (origin == null || origin != originOf(address)) return null;
+    return (
+      origin: origin,
+      items: {
+        for (final item in answer.list('items'))
+          if (item case [final String name, final String value]) name: value,
+      },
+    );
   }
 
   /// Runs [script] as one of the page and returns what it returns.

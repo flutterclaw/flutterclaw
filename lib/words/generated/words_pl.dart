@@ -5787,6 +5787,39 @@ class WordsPl extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => 'Zapisywanie logowań';
+
+  @override
+  String get deedSaveSignInsDone => 'Zapisano logowania';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agent chce zapisać Twoje logowania';
+  }
+
+  @override
+  String get deedLoadSignInsNow => 'Wczytywanie zapisanych logowań';
+
+  @override
+  String get deedLoadSignInsDone => 'Wczytano zapisane logowania';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agent chce użyć zapisanych logowań';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => 'Usuwanie zapisanych logowań';
+
+  @override
+  String get deedDeleteSignInsDone => 'Usunięto zapisane logowania';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agent chce usunąć zapisane logowania';
+  }
+
+  @override
   String get deedCallServiceNow => 'Wysyłanie żądania sieciowego';
 
   @override
@@ -12619,7 +12652,7 @@ class WordsPl extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      'Twoi agenci korzystają z jednej przeglądarki. Spowoduje to usunięcie jej logowań i wszystkiego, co zapisały w niej strony.';
+      'Twoi agenci korzystają z jednej przeglądarki. Spowoduje to usunięcie jej logowań, także zapisanych, i wszystkiego, co przechowują w niej strony.';
 
   @override
   String get settingsLockFace => 'Pytaj o Face ID';

@@ -125,7 +125,7 @@
   "settingsPrivacySites": "Sair de todos os sites",
   "settingsPrivacySitesTitle": "Sair de todos os sites?",
   "settingsPrivacySitesDone": "Você saiu de todos os sites",
-  "settingsPrivacySitesNote": "Seus agentes compartilham um navegador. Isto exclui os logins e tudo o mais que os sites guardaram nele.",
+  "settingsPrivacySitesNote": "Seus agentes compartilham um navegador. Isto exclui os logins, também os salvos, e tudo o mais que os sites guardaram nele.",
   "settingsLockFace": "Pedir Face ID",
   "settingsLockTouch": "Pedir Touch ID",
   "settingsLockOptic": "Pedir Optic ID",

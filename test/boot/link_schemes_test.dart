@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/boot/launch/link_reader.dart';
+import 'package:flutterclaw/device/web/kept_sign_ins.dart';
 
 /// Every `<data android:scheme="…"/>` of the activity for links.
 Set<String> _ofAndroid() {
@@ -65,7 +66,7 @@ void main() {
     },
   );
 
-  test('no backup of Android has the keys of WhatsApp', () {
+  test('no backup has the keys of WhatsApp or saved sign-ins', () {
     const folder = 'android/app/src/main/res/xml';
     int excluded(String text, String path) =>
         RegExp('<exclude domain="file" path="${RegExp.escape(path)}" />')
@@ -79,7 +80,13 @@ void main() {
       final text = File('$folder/$name').readAsStringSync();
       // The whole directory, and so also what lies beside the database.
       expect(excluded(text, 'flutterclaw/whatsapp/'), places, reason: name);
+      expect(excluded(text, '${KeptSignIns.folder}/'), places, reason: name);
     }
+    // On an iPhone the app says it, see BundleTests.swift.
+    expect(
+      File('ios/Runner/AppDelegate.swift').readAsStringSync(),
+      contains('support.appendingPathComponent("${KeptSignIns.folder}"'),
+    );
     // Version 1 kept its keys where only what is named is backed up.
     for (final name in ['backup_rules.xml', 'data_extraction_rules.xml']) {
       final text = File('$folder/$name').readAsStringSync();

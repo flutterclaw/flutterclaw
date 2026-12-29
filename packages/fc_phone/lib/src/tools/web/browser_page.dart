@@ -5,6 +5,7 @@ import 'package:fc_core/fc_core.dart';
 
 import '../../phone/phone_error.dart';
 import '../../phone/pictures.dart';
+import '../../phone/sign_ins.dart';
 import '../../phone/web_view.dart';
 import '../support/output.dart';
 import '../support/secrets.dart';
@@ -16,6 +17,7 @@ import 'page_key.dart';
 import 'page_outline.dart';
 import 'page_script.g.dart';
 import 'page_sites.dart';
+import 'site_memory.dart';
 import 'web_addresses.dart';
 
 part 'browser_page_control.dart';
@@ -34,10 +36,14 @@ final class PageRefs {
   int _next = 1;
 }
 
+/// What a site keeps in `localStorage`, and which one it is.
+typedef KeptStorage = ({String origin, Map<String, String> items});
+
 /// One page and what the model has seen of it.
 final class BrowserPage {
-  BrowserPage(this._view, this._addresses, this._refs)
+  BrowserPage(this._view, this._addresses, this._refs, {SiteMemory? memory})
     : normalAgent = _view.userAgent {
+    _visits = _view.visits.listen(memory?.visit, onError: (Object _) {});
     _news = _view.news.listen((news) {
       if (news.kind == WebNewsKind.crashed) _isGone = true;
       final others = _heard.where((other) => other.kind == news.kind);
@@ -56,6 +62,7 @@ final class BrowserPage {
   /// What the normal browser of the phone says that it is.
   final String normalAgent;
   late final StreamSubscription<WebNews> _news;
+  late final StreamSubscription<Uri> _visits;
   final List<WebNews> _heard = [];
   final Mutex _mutex = Mutex();
   PageDress _dress = const PageDress();
@@ -64,7 +71,11 @@ final class BrowserPage {
   String? _dressedFor;
 
   /// What runs when a document is opened, by what the user has allowed.
-  final Map<String, String> _starts = {};
+  Map<String, String> _starts = const {};
+
+  /// The scripts of what waits for sites.
+  List<String> _waiting = const [];
+  final Mutex _starting = Mutex();
   bool _isGone = false;
 
   /// What the model saw last from the top of the page, and where.
@@ -83,6 +94,7 @@ final class BrowserPage {
   Future<void> close() async {
     _isGone = true;
     await _news.cancel();
+    await _visits.cancel();
     await _view.close();
   }
 

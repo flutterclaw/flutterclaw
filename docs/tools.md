@@ -84,6 +84,7 @@ descriptions are the ones the agent reads.
 | `browser_navigate` | Opens a web page in a real browser and returns its outline, in which everything usable has a reference such as [e12]. | runs | runs |  |
 | `browser_script` | Runs JavaScript in the open page after the user has agreed, now or whenever a page of the site opens in this tab. | asks | if allowed |  |
 | `browser_scroll` | Scrolls by one screen and returns what is visible then. | runs | runs |  |
+| `browser_sign_ins` | Keeps where the user is signed in under a name, and brings it back. | runs | runs |  |
 | `browser_snapshot` | The open page again: its outline with references, its main text for reading, a picture of the visible part, its code, or the list of what it has loaded. | runs | runs |  |
 | `browser_tabs` | The open tabs: list, switch to and close them. | runs / asks | runs / if allowed |  |
 | `browser_type` | Searches: puts text into a search or filter field and presses Enter. | runs | runs |  |

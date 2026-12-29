@@ -1477,5 +1477,13 @@
   "Run {command} on a connected device": "تنفيذ {command} على جهاز متصل",
   "Run {command} on {device}": "تنفيذ {command} على {device}",
   "Asks another device to run a command.": "يطلب من جهاز آخر تنفيذ أمر.",
-  "{command} on {device}": "{command} على {device}"
+  "{command} on {device}": "{command} على {device}",
+  "Look at the saved sign-ins": "الاطلاع على تسجيلات الدخول المحفوظة",
+  "Save where you are signed in": "حفظ المواقع التي سجّلت الدخول إليها",
+  "It stays encrypted on this phone. The agent does not see it.": "يبقى ذلك مشفّرًا على هذا الهاتف، ولا يراه الوكيل.",
+  "Use saved sign-ins": "استخدام تسجيلات دخول محفوظة",
+  "All agents of this phone are then signed in to these sites with the saved accounts.": "بعد ذلك يكون كل الوكلاء على هذا الهاتف مسجَّلي الدخول إلى هذه المواقع بالحسابات المحفوظة.",
+  "Delete saved sign-ins": "حذف تسجيلات دخول محفوظة",
+  "The browser stays signed in where it is now.": "يبقى المتصفح مسجَّل الدخول حيث هو الآن.",
+  "saving and using sign-ins": "حفظ تسجيلات الدخول واستخدامها"
 }

@@ -1477,5 +1477,13 @@
   "Run {command} on a connected device": "연결된 기기에서 {command} 실행하기",
   "Run {command} on {device}": "{device}에서 {command} 실행하기",
   "Asks another device to run a command.": "다른 기기에 명령어 실행을 요청해요.",
-  "{command} on {device}": "{device}에서 {command}"
+  "{command} on {device}": "{device}에서 {command}",
+  "Look at the saved sign-ins": "저장한 로그인 보기",
+  "Save where you are signed in": "로그인 상태 저장하기",
+  "It stays encrypted on this phone. The agent does not see it.": "이 휴대폰에 암호화된 채로 남아요. 에이전트에게는 보이지 않아요.",
+  "Use saved sign-ins": "저장한 로그인 사용하기",
+  "All agents of this phone are then signed in to these sites with the saved accounts.": "그러면 이 휴대폰의 모든 에이전트가 저장한 계정으로 이 사이트들에 로그인돼요.",
+  "Delete saved sign-ins": "저장한 로그인 삭제하기",
+  "The browser stays signed in where it is now.": "브라우저는 지금 로그인된 곳에 계속 로그인되어 있어요.",
+  "saving and using sign-ins": "로그인 저장하고 사용하기"
 }

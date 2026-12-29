@@ -34,6 +34,7 @@ void main() {
           ('health', {'action': 'summary'}, Deed.readHealth),
           ('browser_click', {'ref': 'e3'}, Deed.useBrowser),
           ('browser_script', {'action': 'run'}, Deed.useBrowser),
+          ('browser_sign_ins', {'action': 'list'}, Deed.useBrowser),
         ]) {
       expect(
         DeedOfTool(tool, arguments).deed,
@@ -50,6 +51,16 @@ void main() {
     });
     expect(what.deed, Deed.searchWeb);
     expect(what.target, 'ferries to Capri');
+  });
+
+  test('says which sign-ins are used', () {
+    for (final action in ['save', 'load', 'delete']) {
+      final what = DeedOfTool('browser_sign_ins', {
+        'action': action,
+        'name': 'work',
+      });
+      expect(what.target, 'work');
+    }
   });
 
   test('says what it is about in one line', () {
@@ -129,6 +140,9 @@ const Map<Deed, (String, Map<String, Object?>)> _oneToolPerDeed = {
   Deed.searchWeb: ('web_search', {}),
   Deed.readPage: ('web_extract', {}),
   Deed.useBrowser: ('browser_navigate', {}),
+  Deed.saveSignIns: ('browser_sign_ins', {'action': 'save'}),
+  Deed.loadSignIns: ('browser_sign_ins', {'action': 'load'}),
+  Deed.deleteSignIns: ('browser_sign_ins', {'action': 'delete'}),
   Deed.callService: ('http_request', {}),
   Deed.downloadFile: ('web_download', {}),
   Deed.lookAtPicture: ('vision_analyze', {}),

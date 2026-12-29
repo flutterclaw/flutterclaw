@@ -4,15 +4,18 @@ import 'dart:io';
 import 'package:fc_phone/fc_phone.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/device/camera/temp_files.dart';
+import 'package:flutterclaw/device/web/kept_sign_ins.dart';
 import 'package:flutterclaw/device/web/phone_web_views.dart';
 
 import 'fake_engine.dart';
+import 'fake_keys.dart';
 
 final Uri _proxy = Uri.parse('http://127.0.0.1:4711');
 
 void main() {
   late Directory directory;
   late FakeEngine engine;
+  late KeptSignIns kept;
 
   PhoneWebViews create({Duration patience = const Duration(seconds: 30)}) =>
       PhoneWebViews(
@@ -21,12 +24,14 @@ void main() {
         files: TemporaryFiles(base: () async => directory),
         isOnScreen: () => true,
         memoryWarnings: const Stream.empty(),
+        signIns: kept,
         patience: patience,
       );
 
   setUp(() {
     directory = Directory.systemTemp.createTempSync('fc_sign_ins_');
     engine = FakeEngine();
+    kept = signInsIn(directory);
   });
   tearDown(() => directory.deleteSync(recursive: true));
 
@@ -84,6 +89,58 @@ void main() {
     await expectLater(views.forget(), throwsA(isA<PhoneFailed>()));
     await views.forget();
     expect(engine.calls.where((call) => call == 'clear'), hasLength(2));
+  });
+
+  test('those that were saved go as well', () async {
+    const saved = SignIns([SiteSignIn('https://shop.test')]);
+    final views = create();
+    await views.signIns.save('work', saved);
+    var ends = 0;
+    views.endings.listen((_) => ends++);
+    // One thing that fails does not keep the other.
+    engine.nextError = const FormatException('no');
+    await expectLater(views.forget(), throwsA(isA<PhoneFailed>()));
+    expect(await views.signIns.all(), isEmpty);
+    expect(ends, 2);
+
+    await views.signIns.save('work', saved);
+    await views.close();
+    expect(await views.signIns.all(), hasLength(1));
+  });
+
+  test('nothing is put into a store that is being emptied', () async {
+    final views = create();
+    await open(views);
+    final closing = engine.pages.single.closing = Completer();
+    final forgetting = views.forget();
+    final site = Uri.parse('https://shop.test/');
+    final putting = views.cookies.set(site, const WebCookie(name: 'a'));
+    await pumpEventQueue();
+    expect(engine.cookies.jar, isEmpty);
+    closing.complete();
+    await forgetting;
+    expect(await putting, isTrue);
+    expect(await views.cookies.of(site), hasLength(1));
+  });
+
+  test('tells every address a page comes to', () async {
+    final views = create();
+    final view = await open(views);
+    final visits = <String>[];
+    view.visits.listen((address) => visits.add('$address'));
+    for (final address in [
+      'https://shop.test/',
+      'https://id.test/in?code=1',
+      'about:blank',
+      'https://shop.test/',
+    ]) {
+      engine.pages.single.listener.onMoved(Uri.parse(address));
+    }
+    expect(visits, [
+      'https://shop.test/',
+      'https://id.test/in?code=1',
+      'https://shop.test/',
+    ]);
   });
 
   test('closing ends the pages and keeps the sign-ins', () async {

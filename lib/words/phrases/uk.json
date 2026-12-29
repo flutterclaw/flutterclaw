@@ -1477,5 +1477,13 @@
   "Run {command} on a connected device": "Виконати {command} на підключеному пристрої",
   "Run {command} on {device}": "Виконати {command} на {device}",
   "Asks another device to run a command.": "Просить інший пристрій виконати команду.",
-  "{command} on {device}": "{command} на {device}"
+  "{command} on {device}": "{command} на {device}",
+  "Look at the saved sign-ins": "Переглянути збережені входи",
+  "Save where you are signed in": "Зберегти ваші входи на сайти",
+  "It stays encrypted on this phone. The agent does not see it.": "Вони лишаються на цьому телефоні зашифрованими. Агент їх не бачить.",
+  "Use saved sign-ins": "Використати збережені входи",
+  "All agents of this phone are then signed in to these sites with the saved accounts.": "Після цього всі агенти на цьому телефоні будуть на цих сайтах у збережених облікових записах.",
+  "Delete saved sign-ins": "Видалити збережені входи",
+  "The browser stays signed in where it is now.": "Браузер лишається в тих облікових записах, у яких він зараз.",
+  "saving and using sign-ins": "зберігати й використовувати входи"
 }

@@ -5789,6 +5789,39 @@ class WordsRu extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => 'Сохранение входов';
+
+  @override
+  String get deedSaveSignInsDone => 'Входы сохранены';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agent хочет сохранить ваши входы на сайты';
+  }
+
+  @override
+  String get deedLoadSignInsNow => 'Загрузка сохранённых входов';
+
+  @override
+  String get deedLoadSignInsDone => 'Сохранённые входы загружены';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agent хочет использовать сохранённые входы';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => 'Удаление сохранённых входов';
+
+  @override
+  String get deedDeleteSignInsDone => 'Сохранённые входы удалены';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agent хочет удалить сохранённые входы';
+  }
+
+  @override
   String get deedCallServiceNow => 'Отправка веб-запроса';
 
   @override
@@ -12615,7 +12648,7 @@ class WordsRu extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      'У ваших агентов один общий браузер. Его входы на сайты и всё остальное, что сайты в нём сохранили, будет удалено.';
+      'У ваших агентов один общий браузер. Его входы на сайты, в том числе сохранённые, и всё остальное, что сайты в нём оставили, будет удалено.';
 
   @override
   String get settingsLockFace => 'Запрашивать Face ID';

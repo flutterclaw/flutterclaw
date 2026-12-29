@@ -5759,6 +5759,39 @@ class WordsFr extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => 'Enregistrement de sessions';
+
+  @override
+  String get deedSaveSignInsDone => 'A enregistré des sessions';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agent veut enregistrer vos sessions ouvertes';
+  }
+
+  @override
+  String get deedLoadSignInsNow => 'Chargement de sessions enregistrées';
+
+  @override
+  String get deedLoadSignInsDone => 'A chargé des sessions enregistrées';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agent veut utiliser des sessions enregistrées';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => 'Suppression de sessions enregistrées';
+
+  @override
+  String get deedDeleteSignInsDone => 'A supprimé des sessions enregistrées';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agent veut supprimer des sessions enregistrées';
+  }
+
+  @override
   String get deedCallServiceNow => 'Envoi d’une requête web';
 
   @override
@@ -12544,7 +12577,7 @@ class WordsFr extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      'Vos agents partagent un même navigateur. Cela supprime ses sessions ouvertes et tout ce que les sites web y ont enregistré.';
+      'Vos agents partagent un même navigateur. Cela supprime ses sessions ouvertes, même celles qui sont enregistrées, et tout ce que les sites web y ont stocké.';
 
   @override
   String get settingsLockFace => 'Exiger Face ID';

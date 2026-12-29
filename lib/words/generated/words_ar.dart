@@ -5784,6 +5784,39 @@ class WordsAr extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => 'يحفظ تسجيلات الدخول';
+
+  @override
+  String get deedSaveSignInsDone => 'حفظ تسجيلات الدخول';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return 'يريد $agent حفظ المواقع التي سجّلت الدخول إليها';
+  }
+
+  @override
+  String get deedLoadSignInsNow => 'يستعيد تسجيلات دخول محفوظة';
+
+  @override
+  String get deedLoadSignInsDone => 'استعاد تسجيلات دخول محفوظة';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return 'يريد $agent استخدام تسجيلات دخول محفوظة';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => 'يحذف تسجيلات دخول محفوظة';
+
+  @override
+  String get deedDeleteSignInsDone => 'حذف تسجيلات دخول محفوظة';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return 'يريد $agent حذف تسجيلات دخول محفوظة';
+  }
+
+  @override
   String get deedCallServiceNow => 'يرسل طلب ويب';
 
   @override
@@ -12622,7 +12655,7 @@ class WordsAr extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      'يتشارك وكلاؤك متصفحًا واحدًا. يحذف هذا عمليات تسجيل الدخول فيه وكل ما حفظته المواقع هناك.';
+      'يتشارك وكلاؤك متصفحًا واحدًا. يحذف هذا عمليات تسجيل الدخول فيه، حتى المحفوظة منها، وكل ما حفظته المواقع هناك.';
 
   @override
   String get settingsLockFace => 'طلب Face ID';

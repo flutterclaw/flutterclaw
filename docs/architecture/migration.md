@@ -143,11 +143,22 @@ last step. `run_shortcut` still puts both into an input that is a JSON object, a
 `flutterclaw://callback` with the right id as the answer. The link does nothing else in the app. An input that is plain text
 stays as it is; version 1 never sent one.
 
+## Sign-ins of the browser
+
+What the browser of the agents was signed in to last stays: it is the same store of the system.
+
+The browser profiles that an agent had saved under a name with `save_profile` (`browser_profiles/*.enc`) become saved sign-ins of the
+same name, which `browser_sign_ins` loads. The app does this itself (`OldSignIns`), after the agents have started, because the files and
+their key belong to the phone and not to an agent. It happens once, also on a phone that has gone through 2.0.0, as long as
+the files are there. A name that exists already wins. One that cannot be read is left out. When the app ends in between, it begins
+again and leaves alone what is there. The old files stay as they are until the data of version 1 is deleted. Version 1 knew the
+`localStorage` only of the page that was open; that of the others stays as it is when the profile is loaded.
+
 ## What is not brought over
 
 What a user made or set up and will miss is told after the update, by name where there is one
 (`leftover_import.dart`): rules, watchers and places without a successor, the action center, plugins,
-saved browser profiles, old Signal chats and the search service. Whoever comes from an iPhone or iPad also reads that
+old Signal chats and the search service. Whoever comes from an iPhone or iPad also reads that
 Linux has to be installed once more, until it is. The rest is only listed here.
 
 The app for Android has the id and the key of version 1, so it is installed over it and over every version
@@ -172,8 +183,7 @@ settings must not change, because Android keeps the switch by the name.
 - `/unsafe` without a word, which allowed the next call that was refused: a card asks about each one now. `/unsafe on` and `off`
   are other names for `/yolo`, and some commands never run. `/sh`, `/doctor`, `/export` and `/agent` are for the owner now, and `/btw`
   and `/rewind` work as before.
-- Provider cookies, and the browser profiles that an agent had saved under a name with `save_profile`. What the browser of the
-  agents was signed in to last stays: it is the same store of the system.
+- Provider cookies.
 - What was installed in the Linux of an iPhone. Version 1 had one for another processor. The files of its machine are
   deleted at the first start, and Linux is installed again when the user wants it. Its home directory and the files it
   shared with the app then move to `flutterclaw-1` in the home of `default` (`OldSandbox.swift`).
@@ -230,7 +240,7 @@ Four things of the migration above do not come:
 - `energy.mode` stays as it is. The usual value already means all the time once there is an agent and an account, and
   "only while the app is open" would take it away from messengers that 2.0.0 kept connected.
 - A messenger that was open to everybody goes on asking about new people. Nothing opens to strangers without a word.
-- Plugins, saved browser profiles and the new chats of Signal are not mentioned: the user knows by now.
+- Plugins and the new chats of Signal are not mentioned: the user knows by now.
 
 The app can end at any point:
 

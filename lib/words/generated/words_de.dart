@@ -5751,6 +5751,39 @@ class WordsDe extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => 'Speichert Anmeldungen';
+
+  @override
+  String get deedSaveSignInsDone => 'Anmeldungen gespeichert';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agent möchte speichern, wo du angemeldet bist';
+  }
+
+  @override
+  String get deedLoadSignInsNow => 'Lädt gespeicherte Anmeldungen';
+
+  @override
+  String get deedLoadSignInsDone => 'Gespeicherte Anmeldungen geladen';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agent möchte gespeicherte Anmeldungen nutzen';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => 'Löscht gespeicherte Anmeldungen';
+
+  @override
+  String get deedDeleteSignInsDone => 'Gespeicherte Anmeldungen gelöscht';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agent möchte gespeicherte Anmeldungen löschen';
+  }
+
+  @override
   String get deedCallServiceNow => 'Sendet eine Web-Anfrage';
 
   @override
@@ -12527,7 +12560,7 @@ class WordsDe extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      'Deine Agenten teilen sich einen Browser. Das löscht seine Anmeldungen und alles andere, was Websites dort gespeichert haben.';
+      'Deine Agenten teilen sich einen Browser. Das löscht seine Anmeldungen, auch die gespeicherten, und alles andere, was Websites dort abgelegt haben.';
 
   @override
   String get settingsLockFace => 'Face ID verlangen';

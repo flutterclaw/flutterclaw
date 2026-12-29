@@ -1477,5 +1477,13 @@
   "Run {command} on a connected device": "เรียกใช้ {command} บนอุปกรณ์ที่เชื่อมต่อ",
   "Run {command} on {device}": "เรียกใช้ {command} บน {device}",
   "Asks another device to run a command.": "ขอให้อุปกรณ์อื่นเรียกใช้คำสั่ง",
-  "{command} on {device}": "{command} บน {device}"
+  "{command} on {device}": "{command} บน {device}",
+  "Look at the saved sign-ins": "ดูการลงชื่อเข้าใช้ที่บันทึกไว้",
+  "Save where you are signed in": "บันทึกการลงชื่อเข้าใช้ของคุณ",
+  "It stays encrypted on this phone. The agent does not see it.": "ข้อมูลนี้จะเข้ารหัสอยู่บนโทรศัพท์เครื่องนี้ และเอเจนต์จะไม่เห็น",
+  "Use saved sign-ins": "ใช้การลงชื่อเข้าใช้ที่บันทึกไว้",
+  "All agents of this phone are then signed in to these sites with the saved accounts.": "หลังจากนั้น เอเจนต์ทุกตัวบนโทรศัพท์เครื่องนี้จะลงชื่อเข้าใช้เว็บไซต์เหล่านี้ด้วยบัญชีที่บันทึกไว้",
+  "Delete saved sign-ins": "ลบการลงชื่อเข้าใช้ที่บันทึกไว้",
+  "The browser stays signed in where it is now.": "เบราว์เซอร์จะยังลงชื่อเข้าใช้อยู่ในเว็บไซต์เดิม",
+  "saving and using sign-ins": "การบันทึกและใช้การลงชื่อเข้าใช้"
 }

@@ -5710,6 +5710,39 @@ class WordsEn extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => 'Saving sign-ins';
+
+  @override
+  String get deedSaveSignInsDone => 'Saved sign-ins';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agent wants to save where you are signed in';
+  }
+
+  @override
+  String get deedLoadSignInsNow => 'Loading saved sign-ins';
+
+  @override
+  String get deedLoadSignInsDone => 'Loaded saved sign-ins';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agent wants to use saved sign-ins';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => 'Deleting saved sign-ins';
+
+  @override
+  String get deedDeleteSignInsDone => 'Deleted saved sign-ins';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agent wants to delete saved sign-ins';
+  }
+
+  @override
   String get deedCallServiceNow => 'Sending a web request';
 
   @override
@@ -12441,7 +12474,7 @@ class WordsEn extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      'Your agents share one browser. This deletes its sign-ins and everything else that websites have stored there.';
+      'Your agents share one browser. This deletes its sign-ins, also the saved ones, and everything else that websites have stored there.';
 
   @override
   String get settingsLockFace => 'Ask for Face ID';

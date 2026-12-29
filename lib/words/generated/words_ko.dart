@@ -5553,6 +5553,39 @@ class WordsKo extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => '로그인 저장 중';
+
+  @override
+  String get deedSaveSignInsDone => '로그인을 저장함';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agent의 요청: 로그인 상태 저장';
+  }
+
+  @override
+  String get deedLoadSignInsNow => '저장한 로그인 불러오는 중';
+
+  @override
+  String get deedLoadSignInsDone => '저장한 로그인을 불러옴';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agent의 요청: 저장한 로그인 사용';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => '저장한 로그인 삭제 중';
+
+  @override
+  String get deedDeleteSignInsDone => '저장한 로그인을 삭제함';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agent의 요청: 저장한 로그인 삭제';
+  }
+
+  @override
   String get deedCallServiceNow => '웹 요청 보내는 중';
 
   @override
@@ -12088,7 +12121,7 @@ class WordsKo extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      '에이전트들은 브라우저 하나를 함께 써요. 그곳의 로그인과 웹사이트가 저장한 모든 것을 삭제해요.';
+      '에이전트들은 브라우저 하나를 함께 써요. 저장한 것까지 포함해 그곳의 로그인과 웹사이트가 저장한 모든 것을 삭제해요.';
 
   @override
   String get settingsLockFace => 'Face ID 요구';

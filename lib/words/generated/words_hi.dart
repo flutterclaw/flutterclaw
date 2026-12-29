@@ -5715,6 +5715,39 @@ class WordsHi extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => 'साइन-इन सेव हो रहे हैं';
+
+  @override
+  String get deedSaveSignInsDone => 'साइन-इन सेव किए';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agent को सेव करना है कि आप कहाँ साइन इन हैं';
+  }
+
+  @override
+  String get deedLoadSignInsNow => 'सेव किए गए साइन-इन लोड हो रहे हैं';
+
+  @override
+  String get deedLoadSignInsDone => 'सेव किए गए साइन-इन लोड किए';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agent को सेव किए गए साइन-इन इस्तेमाल करने हैं';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => 'सेव किए गए साइन-इन मिटाए जा रहे हैं';
+
+  @override
+  String get deedDeleteSignInsDone => 'सेव किए गए साइन-इन मिटाए';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agent को सेव किए गए साइन-इन मिटाने हैं';
+  }
+
+  @override
   String get deedCallServiceNow => 'वेब अनुरोध भेजा जा रहा है';
 
   @override
@@ -12455,7 +12488,7 @@ class WordsHi extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      'आपके एजेंट एक ही ब्राउज़र इस्तेमाल करते हैं। इससे उसके साइन-इन और वेबसाइटों का वहाँ सहेजा गया बाकी सब कुछ मिट जाता है।';
+      'आपके एजेंट एक ही ब्राउज़र इस्तेमाल करते हैं। इससे उसके साइन-इन, सेव किए गए भी, और वेबसाइटों का वहाँ सहेजा गया बाकी सब कुछ मिट जाता है।';
 
   @override
   String get settingsLockFace => 'Face ID माँगें';

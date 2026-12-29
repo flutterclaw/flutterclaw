@@ -5466,6 +5466,39 @@ class WordsZh extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => '正在保存登录状态';
+
+  @override
+  String get deedSaveSignInsDone => '保存了登录状态';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agent 想保存你的登录状态';
+  }
+
+  @override
+  String get deedLoadSignInsNow => '正在载入已保存的登录状态';
+
+  @override
+  String get deedLoadSignInsDone => '载入了已保存的登录状态';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agent 想使用已保存的登录状态';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => '正在删除已保存的登录状态';
+
+  @override
+  String get deedDeleteSignInsDone => '删除了已保存的登录状态';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agent 想删除已保存的登录状态';
+  }
+
+  @override
   String get deedCallServiceNow => '正在发送网络请求';
 
   @override
@@ -11881,7 +11914,7 @@ class WordsZh extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      '你的智能体共用一个浏览器。此操作会删除其中的登录状态，以及网站在其中保存的其他所有内容。';
+      '你的智能体共用一个浏览器。此操作会删除其中的登录状态（包括已保存的），以及网站在其中保存的其他所有内容。';
 
   @override
   String get settingsLockFace => '需要面容 ID';

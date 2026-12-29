@@ -5723,6 +5723,39 @@ class WordsEs extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => 'Guardando sesiones';
+
+  @override
+  String get deedSaveSignInsDone => 'Guardó sesiones';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agent quiere guardar tus sesiones iniciadas';
+  }
+
+  @override
+  String get deedLoadSignInsNow => 'Cargando sesiones guardadas';
+
+  @override
+  String get deedLoadSignInsDone => 'Cargó sesiones guardadas';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agent quiere usar sesiones guardadas';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => 'Eliminando sesiones guardadas';
+
+  @override
+  String get deedDeleteSignInsDone => 'Eliminó sesiones guardadas';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agent quiere eliminar sesiones guardadas';
+  }
+
+  @override
   String get deedCallServiceNow => 'Enviando una solicitud web';
 
   @override
@@ -12482,7 +12515,7 @@ class WordsEs extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      'Tus agentes comparten un navegador. Esto elimina sus sesiones iniciadas y todo lo demás que los sitios web guardaron ahí.';
+      'Tus agentes comparten un navegador. Esto elimina sus sesiones iniciadas, también las guardadas, y todo lo demás que los sitios web dejaron ahí.';
 
   @override
   String get settingsLockFace => 'Pedir Face ID';

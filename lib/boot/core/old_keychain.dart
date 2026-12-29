@@ -2,6 +2,8 @@ import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:logging/logging.dart';
 
+import '../../device/web/old_sign_ins.dart' show OldSignIns;
+
 final Logger _log = Logger('app.secrets');
 
 /// How the names of all secrets of version 1 begin. Names of this version have a
@@ -17,7 +19,9 @@ Future<void> emptyOldKeychain() async {
   try {
     final all = await storage.readAll();
     for (final name in all.keys.toList()) {
-      if (oldPrefixes.any(name.startsWith)) await storage.delete(key: name);
+      if (oldPrefixes.any(name.startsWith) || name == OldSignIns.keyName) {
+        await storage.delete(key: name);
+      }
     }
   } on PlatformException catch (error) {
     // Whatever is left is of no use to anybody but this app.
