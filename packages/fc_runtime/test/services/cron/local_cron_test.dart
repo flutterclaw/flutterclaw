@@ -705,6 +705,62 @@ void main() {
       }
       expect(reload(job).state, CronJobState.active);
       expect(reload(once).state, CronJobState.active);
+
+      // Neither is it one of the failures that do.
+      f.clock.jumpTo(reload(job).nextRunAt!);
+      f.host.wakes.wake();
+      await f.settle();
+      f.prompts.finish(
+        f.prompts.submitted
+            .lastWhere(
+              (prompt) => prompt.submissionId == f.cron.runs(job.id).first.id,
+            )
+            .submissionId,
+        text: '',
+        status: TurnStatus.error,
+        failure: LlmFailure.overloaded,
+      );
+      await f.settle();
+      expect(reload(job).lastStatus, 'error');
+      expect(reload(job).state, CronJobState.active);
+    });
+
+    test('does not repeat for ever what a model had begun', () async {
+      f.cron.start();
+      final once = await create(RunOnce(DateTime.utc(2027, 1, 4, 9, 30)));
+      while (reload(once).state == CronJobState.active) {
+        f.clock.jumpTo(reload(once).nextRunAt!);
+        f.host.wakes.wake();
+        await f.settle();
+        f.prompts.finish(
+          f.prompts.submitted.last.submissionId,
+          text: '',
+          status: TurnStatus.error,
+          failure: LlmFailure.network,
+          usage: const LlmUsage(calls: 1),
+        );
+        await f.settle();
+        expect(f.prompts.submitted.length, lessThan(6));
+      }
+      expect(reload(once).state, CronJobState.paused);
+    });
+
+    test('does not hold back a job that can use a model nearby', () async {
+      f.cron.start();
+      await f.config.patch({
+        'providers': {
+          'home': {'base_url': 'http://192.168.1.20:11434/v1'},
+        },
+        'model': {
+          'default': 'openai/gpt-5.2',
+          'fallbacks': ['home/llama3.2'],
+        },
+      });
+      expect(f.kernel.models.defaultFallbacks, isNotEmpty);
+      await create(hourly);
+      network(isOnline: false);
+      await pass(const Duration(hours: 1));
+      expect(f.prompts.submitted, hasLength(1));
     });
   });
 
