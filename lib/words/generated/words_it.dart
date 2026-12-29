@@ -12489,6 +12489,20 @@ class WordsIt extends Words {
       'Gli agenti possono mostrare immagini nelle loro risposte. Il sito da cui proviene un’immagine viene a sapere che è stata caricata.';
 
   @override
+  String get settingsPrivacySites => 'Esci da tutti i siti web';
+
+  @override
+  String get settingsPrivacySitesTitle => 'Uscire da tutti i siti web?';
+
+  @override
+  String get settingsPrivacySitesDone =>
+      'Uscita da tutti i siti web effettuata';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'I tuoi agenti condividono un unico browser. Questo elimina gli accessi effettuati e tutto ciò che i siti web vi hanno salvato.';
+
+  @override
   String get settingsLockFace => 'Richiedi Face ID';
 
   @override
@@ -14356,11 +14370,12 @@ class WordsIt extends Words {
   String get welcomeNotePluginsAbout => 'Ora lo fanno le abilità e i servizi.';
 
   @override
-  String get welcomeNoteBrowser => 'Accedi di nuovo ai siti web';
+  String get welcomeNoteBrowser =>
+      'I profili salvati del browser non sono stati trasferiti';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'Gli accessi effettuati nel browser dei tuoi agenti non sono stati trasferiti.';
+      'I tuoi agenti restano connessi dove il browser lo era l’ultima volta.';
 
   @override
   String get welcomeNoteSignal =>

@@ -7,7 +7,9 @@ import 'pictures.dart';
 abstract interface class WebViews {
   /// Opens an empty page.
   ///
-  /// It shares cookies with pages of the same [profile] and with nothing else.
+  /// It shares cookies with all other pages, whichever agent they belong to: where
+  /// the user has signed in for one of them, the others are signed in as well. They
+  /// stay until [forget], and nothing else on the phone sees them.
   ///
   /// [allows] is asked about every page and frame before anything is loaded
   /// from it, also after redirects, and about the parts of a page where the
@@ -32,7 +34,6 @@ abstract interface class WebViews {
   ///
   /// To the sites the page is the normal browser of the phone.
   Future<WebView> open({
-    required String profile,
     required Future<bool> Function(Uri address) allows,
     required Uri proxy,
     Set<String> homeHosts = const {},
@@ -41,8 +42,9 @@ abstract interface class WebViews {
   /// Emits when the system is short of memory. Broadcast.
   Stream<void> get memoryWarnings;
 
-  /// Forgets cookies and everything else that pages of [profile] have stored.
-  Future<void> forget(String profile);
+  /// Closes all pages and forgets cookies and everything else that sites have
+  /// stored.
+  Future<void> forget();
 }
 
 abstract interface class WebView {

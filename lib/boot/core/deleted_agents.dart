@@ -10,9 +10,9 @@ import '../../local/this_phone.dart';
 final Logger _log = Logger('app.agents');
 
 /// Ends and forgets what this phone has of agents outside of their own folder,
-/// once they are deleted: their commands with their home in Linux, and the
-/// sign-ins of their web pages. None of it is part of a backup, and an agent that
-/// is taken back begins without it.
+/// once they are deleted: their commands with their home in Linux. None of it is
+/// part of a backup, and an agent that is taken back begins without it. The browser
+/// belongs to all agents, so its sign-ins stay.
 ///
 /// What did not work is written down and tried again when the agents change, and
 /// after the next start. An agent that was deleted a moment before the app ended

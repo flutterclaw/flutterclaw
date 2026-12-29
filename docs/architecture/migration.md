@@ -147,7 +147,7 @@ stays as it is; version 1 never sent one.
 
 What a user made or set up and will miss is told after the update, by name where there is one
 (`leftover_import.dart`): rules, watchers and places without a successor, the action center, plugins,
-browser sign-ins, old Signal chats and the search service. Whoever comes from an iPhone or iPad also reads that
+saved browser profiles, old Signal chats and the search service. Whoever comes from an iPhone or iPad also reads that
 Linux has to be installed once more, until it is. The rest is only listed here.
 
 The app for Android has the id and the key of version 1, so it is installed over it and over every version
@@ -172,8 +172,8 @@ settings must not change, because Android keeps the switch by the name.
 - `/unsafe` without a word, which allowed the next call that was refused: a card asks about each one now. `/unsafe on` and `off`
   are other names for `/yolo`, and some commands never run. `/sh`, `/doctor`, `/export` and `/agent` are for the owner now, and `/btw`
   and `/rewind` work as before.
-- Provider cookies, and the browser profiles of version 1: every agent has one of its own now, and the user signs in
-  there once more.
+- Provider cookies, and the browser profiles that an agent had saved under a name with `save_profile`. What the browser of the
+  agents was signed in to last stays: it is the same store of the system.
 - What was installed in the Linux of an iPhone. Version 1 had one for another processor. The files of its machine are
   deleted at the first start, and Linux is installed again when the user wants it. Its home directory and the files it
   shared with the app then move to `flutterclaw-1` in the home of `default` (`OldSandbox.swift`).
@@ -230,7 +230,7 @@ Four things of the migration above do not come:
 - `energy.mode` stays as it is. The usual value already means all the time once there is an agent and an account, and
   "only while the app is open" would take it away from messengers that 2.0.0 kept connected.
 - A messenger that was open to everybody goes on asking about new people. Nothing opens to strangers without a word.
-- Plugins, sign-ins of the browser and the new chats of Signal are not mentioned: the user knows by now.
+- Plugins, saved browser profiles and the new chats of Signal are not mentioned: the user knows by now.
 
 The app can end at any point:
 

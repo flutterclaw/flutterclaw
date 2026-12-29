@@ -11871,6 +11871,19 @@ class WordsZh extends Words {
   String get settingsPrivacyPicturesNote => '智能体可以在回答中显示图片。图片来源网站会得知图片被加载过。';
 
   @override
+  String get settingsPrivacySites => '退出所有网站的登录';
+
+  @override
+  String get settingsPrivacySitesTitle => '退出所有网站的登录？';
+
+  @override
+  String get settingsPrivacySitesDone => '已退出所有网站的登录';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      '你的智能体共用一个浏览器。此操作会删除其中的登录状态，以及网站在其中保存的其他所有内容。';
+
+  @override
   String get settingsLockFace => '需要面容 ID';
 
   @override
@@ -13603,10 +13616,10 @@ class WordsZh extends Words {
   String get welcomeNotePluginsAbout => '现在由技能和服务来完成这些事。';
 
   @override
-  String get welcomeNoteBrowser => '请重新登录网站';
+  String get welcomeNoteBrowser => '已保存的浏览器配置没有迁移过来';
 
   @override
-  String get welcomeNoteBrowserAbout => '智能体浏览器中的登录状态没有迁移过来。';
+  String get welcomeNoteBrowserAbout => '浏览器上次登录的网站仍保持登录。';
 
   @override
   String get welcomeNoteSignal => '新的 Signal 消息会开启新对话';

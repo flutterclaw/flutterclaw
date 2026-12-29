@@ -24,7 +24,7 @@ void main() {
           homes.add(agent);
           if (troubleAtHome case final trouble?) throw trouble;
         },
-        'sign-ins': (agent) async {
+        'color': (agent) async {
           forgotten.add(agent);
           if (trouble case final trouble?) throw trouble;
         },
@@ -61,7 +61,7 @@ void main() {
 
   test('what failed is tried again after the next start', () async {
     final deleted = start([molty, ada]);
-    trouble = Exception('The browser does not answer');
+    trouble = Exception('It does not answer');
     phone.agents.all.value = [molty];
     await pumpEventQueue();
     await deleted.close();
@@ -79,7 +79,7 @@ void main() {
 
   test('what worked is not repeated, for it may belong to a new one', () async {
     final deleted = start([molty, ada]);
-    trouble = Exception('The browser does not answer');
+    trouble = Exception('It does not answer');
     phone.agents.all.value = [molty];
     await pumpEventQueue();
     phone.agents.all.value = [molty, ada];
@@ -151,7 +151,7 @@ void main() {
 
   test('all of them are forgotten together, and what failed again', () async {
     final deleted = start([molty, ada]);
-    trouble = Exception('The browser does not answer');
+    trouble = Exception('It does not answer');
     await deleted.forgetAll();
     expect(forgotten, unorderedEquals([molty.id, ada.id]));
     forgotten.clear();

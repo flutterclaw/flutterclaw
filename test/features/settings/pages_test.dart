@@ -5,6 +5,7 @@ import 'package:fc_core/fc_core.dart' show Phrases;
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_design/testing.dart';
 import 'package:fc_native/fc_native.dart' show NativeLockKind, NativeUnlock;
+import 'package:fc_phone/fc_phone.dart' show PhoneFailed;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/log_book.dart';
@@ -371,6 +372,36 @@ void main() {
       await _tap(tester, 'Delete everything');
       await _tap(tester, 'Cancel');
       expect(app.thisPhone.calls, isEmpty);
+    });
+  });
+
+  group('signing out of all websites', () {
+    testWidgets('empties the browser of the agents after asking', (
+      tester,
+    ) async {
+      final app = await _open(tester, const PrivacySpot());
+      await _tap(tester, 'Sign out of all websites');
+      expect(app.phone.webViews!.forgotten, 0);
+      await _tap(tester, 'Sign out of all websites');
+      expect(app.phone.webViews!.forgotten, 1);
+      expect(find.text('Signed out of all websites'), findsOneWidget);
+    });
+
+    testWidgets('says when it did not work', (tester) async {
+      final app = await _open(tester, const PrivacySpot());
+      app.phone.fail('webViews.forget', const PhoneFailed('It hangs.'));
+      await _tap(tester, 'Sign out of all websites');
+      await _tap(tester, 'Sign out of all websites');
+      expect(find.text('Signed out of all websites'), findsNothing);
+    });
+
+    testWidgets('is not offered without a browser', (tester) async {
+      await _open(
+        tester,
+        const PrivacySpot(),
+        arrange: (app) => app.phone.webViews = null,
+      );
+      expect(find.text('Sign out of all websites'), findsNothing);
     });
   });
 

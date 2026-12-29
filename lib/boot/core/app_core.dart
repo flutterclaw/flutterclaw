@@ -387,8 +387,6 @@ final class AppCore {
         'color': (id) async => _hues.forget(id),
         if (host.shell case final shell?)
           'linux': (id) => shell.forget(ShellOwner.agent(id)),
-        if (parts.phone.webViews case final webViews?)
-          'sign-ins': webViews.forget,
       },
       holdsWork: const {'linux'},
       notes: preferences.text(DeletedAgents.setting),
@@ -403,6 +401,8 @@ final class AppCore {
   Future<void> _forgetEverything() async {
     final steps = <String, Future<void> Function()>{
       'agents': _deleted.forgetAll,
+      if (parts.phone.webViews case final webViews?)
+        'sign-ins': webViews.forget,
       'chats': fleet.forgetPhone,
       'lending': _store.history.clear,
       'notifications': () async => host.notifier.clear(),

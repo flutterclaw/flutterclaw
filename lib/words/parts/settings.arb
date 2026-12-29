@@ -317,6 +317,16 @@
   "settingsPrivacyPicturesAlwaysText": "You are only asked when an address could give away something private.",
   "settingsPrivacyPicturesAskText": "One tap loads all pictures of an answer.",
   "settingsPrivacyPicturesNote": "Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.",
+  "settingsPrivacySites": "Sign out of all websites",
+  "@settingsPrivacySites": {
+    "description": "Button: a verb. The agents have a browser in which the user has signed in to websites"
+  },
+  "settingsPrivacySitesTitle": "Sign out of all websites?",
+  "settingsPrivacySitesDone": "Signed out of all websites",
+  "settingsPrivacySitesNote": "Your agents share one browser. This deletes its sign-ins and everything else that websites have stored there.",
+  "@settingsPrivacySitesNote": {
+    "description": "Below the button settingsPrivacySites, and in the question before it is done"
+  },
   "settingsLockFace": "Ask for Face ID",
   "@settingsLockFace": {
     "description": "Switch: the app asks for it before it opens. The next ones are of this kind"

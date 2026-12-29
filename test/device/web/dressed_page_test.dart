@@ -7,7 +7,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/device/camera/temp_files.dart';
 import 'package:flutterclaw/device/web/phone_web_views.dart';
-import 'package:flutterclaw/device/web/profile_keeper.dart';
 import 'package:flutterclaw/device/web/web_engine.dart';
 
 import 'fake_engine.dart';
@@ -29,13 +28,11 @@ void main() {
     view =
         await PhoneWebViews(
           engine: engine,
-          keeper: ProfileKeeper(() async => directory.path),
           show: (_, _) async => true,
           files: TemporaryFiles(base: () async => directory),
           isOnScreen: () => true,
           memoryWarnings: warnings.stream,
         ).open(
-          profile: 'ada',
           allows: (_) async => true,
           proxy: Uri.parse('http://127.0.0.1:4711'),
           homeHosts: {'nas.local'},

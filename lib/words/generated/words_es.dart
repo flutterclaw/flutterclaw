@@ -12470,6 +12470,21 @@ class WordsEs extends Words {
       'Los agentes pueden mostrar imágenes en sus respuestas. El sitio del que viene una imagen se entera de que se cargó.';
 
   @override
+  String get settingsPrivacySites => 'Cerrar sesión en todos los sitios web';
+
+  @override
+  String get settingsPrivacySitesTitle =>
+      '¿Cerrar sesión en todos los sitios web?';
+
+  @override
+  String get settingsPrivacySitesDone =>
+      'Se cerró la sesión en todos los sitios web';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'Tus agentes comparten un navegador. Esto elimina sus sesiones iniciadas y todo lo demás que los sitios web guardaron ahí.';
+
+  @override
   String get settingsLockFace => 'Pedir Face ID';
 
   @override
@@ -14330,11 +14345,12 @@ class WordsEs extends Words {
       'Ahora lo hacen las habilidades y los servicios.';
 
   @override
-  String get welcomeNoteBrowser => 'Inicia sesión otra vez en los sitios web';
+  String get welcomeNoteBrowser =>
+      'No se trajeron los perfiles guardados del navegador';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'No se trajeron las sesiones iniciadas en el navegador de tus agentes.';
+      'Tus agentes siguen con la sesión iniciada donde el navegador la tenía por última vez.';
 
   @override
   String get welcomeNoteSignal =>

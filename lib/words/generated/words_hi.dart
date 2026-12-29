@@ -12445,6 +12445,19 @@ class WordsHi extends Words {
       'एजेंट अपने जवाबों में तस्वीरें दिखा सकते हैं। तस्वीर जिस साइट से आती है, उसे पता चलता है कि तस्वीर लोड हुई।';
 
   @override
+  String get settingsPrivacySites => 'सभी वेबसाइटों से साइन आउट करें';
+
+  @override
+  String get settingsPrivacySitesTitle => 'सभी वेबसाइटों से साइन आउट करें?';
+
+  @override
+  String get settingsPrivacySitesDone => 'सभी वेबसाइटों से साइन आउट किया गया';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'आपके एजेंट एक ही ब्राउज़र इस्तेमाल करते हैं। इससे उसके साइन-इन और वेबसाइटों का वहाँ सहेजा गया बाकी सब कुछ मिट जाता है।';
+
+  @override
   String get settingsLockFace => 'Face ID माँगें';
 
   @override
@@ -14288,11 +14301,12 @@ class WordsHi extends Words {
   String get welcomeNotePluginsAbout => 'यह काम अब स्किल और सेवाएँ करती हैं।';
 
   @override
-  String get welcomeNoteBrowser => 'वेबसाइटों में दोबारा साइन इन करें';
+  String get welcomeNoteBrowser =>
+      'सहेजी गई ब्राउज़र प्रोफ़ाइलें यहाँ नहीं लाई गईं';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'आपके एजेंटों का ब्राउज़र जहाँ साइन इन था, वह यहाँ नहीं लाया गया।';
+      'ब्राउज़र पिछली बार जहाँ साइन इन था, आपके एजेंट वहाँ साइन इन रहते हैं।';
 
   @override
   String get welcomeNoteSignal => 'नए Signal मैसेज से नई चैट शुरू होती हैं';

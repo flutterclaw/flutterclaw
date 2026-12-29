@@ -12488,6 +12488,19 @@ class WordsNl extends Words {
       'Agents kunnen afbeeldingen tonen in hun antwoorden. De site waar een afbeelding vandaan komt, merkt dat die is geladen.';
 
   @override
+  String get settingsPrivacySites => 'Uitloggen bij alle websites';
+
+  @override
+  String get settingsPrivacySitesTitle => 'Uitloggen bij alle websites?';
+
+  @override
+  String get settingsPrivacySitesDone => 'Uitgelogd bij alle websites';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'Je agents delen één browser. Dit verwijdert waar die is ingelogd en al het andere dat websites daar hebben bewaard.';
+
+  @override
   String get settingsLockFace => 'Om Face ID vragen';
 
   @override
@@ -14349,11 +14362,12 @@ class WordsNl extends Words {
   String get welcomeNotePluginsAbout => 'Vaardigheden en diensten doen dit nu.';
 
   @override
-  String get welcomeNoteBrowser => 'Log opnieuw in op websites';
+  String get welcomeNoteBrowser =>
+      'Bewaarde browserprofielen zijn niet overgezet';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'Waar de browser van je agents was ingelogd, is niet overgezet.';
+      'Je agents blijven ingelogd waar de browser het laatst was ingelogd.';
 
   @override
   String get welcomeNoteSignal =>

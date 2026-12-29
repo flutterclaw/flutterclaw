@@ -12422,6 +12422,19 @@ class WordsId extends Words {
       'Agen bisa menampilkan gambar dalam jawabannya. Situs asal gambar akan tahu bahwa gambarnya dimuat.';
 
   @override
+  String get settingsPrivacySites => 'Keluar dari semua situs web';
+
+  @override
+  String get settingsPrivacySitesTitle => 'Keluar dari semua situs web?';
+
+  @override
+  String get settingsPrivacySitesDone => 'Sudah keluar dari semua situs web';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'Agen Anda memakai satu browser bersama. Ini menghapus sesi masuknya dan semua hal lain yang disimpan situs web di sana.';
+
+  @override
   String get settingsLockFace => 'Minta Face ID';
 
   @override
@@ -14260,11 +14273,12 @@ class WordsId extends Words {
       'Keahlian dan layanan kini melakukan ini.';
 
   @override
-  String get welcomeNoteBrowser => 'Masuk lagi ke situs web';
+  String get welcomeNoteBrowser =>
+      'Profil browser yang disimpan tidak dipindahkan';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'Sesi masuk di browser agen Anda tidak dipindahkan.';
+      'Agen Anda tetap masuk di situs tempat browser terakhir kali masuk.';
 
   @override
   String get welcomeNoteSignal => 'Pesan Signal baru memulai chat baru';

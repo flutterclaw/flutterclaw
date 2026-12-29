@@ -12543,6 +12543,19 @@ class WordsPt extends Words {
       'Os agentes podem mostrar imagens nas respostas. O site de onde vem uma imagem fica sabendo que ela foi carregada.';
 
   @override
+  String get settingsPrivacySites => 'Sair de todos os sites';
+
+  @override
+  String get settingsPrivacySitesTitle => 'Sair de todos os sites?';
+
+  @override
+  String get settingsPrivacySitesDone => 'Você saiu de todos os sites';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'Seus agentes compartilham um navegador. Isto exclui os logins e tudo o mais que os sites guardaram nele.';
+
+  @override
   String get settingsLockFace => 'Pedir Face ID';
 
   @override
@@ -14418,11 +14431,12 @@ class WordsPt extends Words {
       'Agora as habilidades e os serviços fazem isso.';
 
   @override
-  String get welcomeNoteBrowser => 'Entre de novo nos sites';
+  String get welcomeNoteBrowser =>
+      'Os perfis salvos do navegador não foram trazidos';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'Os logins do navegador dos seus agentes não foram trazidos.';
+      'Seus agentes continuam conectados onde o navegador estava conectado por último.';
 
   @override
   String get welcomeNoteSignal =>

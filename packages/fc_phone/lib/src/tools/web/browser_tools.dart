@@ -160,12 +160,7 @@ sealed class BrowserTool extends PhoneTool {
       throw const PhoneToolError('This phone has no browser for agents.');
     }
     return request.wait(
-      _pages.openFor(
-        _conversation(request),
-        profile: request.context.agentId,
-        views: views,
-        isNew: isNew,
-      ),
+      _pages.openFor(_conversation(request), views: views, isNew: isNew),
     );
   }
 

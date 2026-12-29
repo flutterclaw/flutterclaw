@@ -12605,6 +12605,19 @@ class WordsUk extends Words {
       'Агенти можуть показувати зображення у відповідях. Сайт, з якого береться зображення, дізнається, що його завантажили.';
 
   @override
+  String get settingsPrivacySites => 'Вийти з усіх сайтів';
+
+  @override
+  String get settingsPrivacySitesTitle => 'Вийти з усіх сайтів?';
+
+  @override
+  String get settingsPrivacySitesDone => 'Вихід з усіх сайтів виконано';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'Ваші агенти мають один спільний браузер. Його входи на сайти та все інше, що сайти в ньому зберегли, буде видалено.';
+
+  @override
   String get settingsLockFace => 'Запитувати Face ID';
 
   @override
@@ -14503,11 +14516,11 @@ class WordsUk extends Words {
   String get welcomeNotePluginsAbout => 'Тепер це роблять навички й сервіси.';
 
   @override
-  String get welcomeNoteBrowser => 'Увійдіть на сайти знову';
+  String get welcomeNoteBrowser => 'Збережені профілі браузера не перенесено';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'Входи на сайти, виконані в браузері ваших агентів, не перенесено.';
+      'Останні входи на сайти в браузері ваших агентів збереглися.';
 
   @override
   String get welcomeNoteSignal =>

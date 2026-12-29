@@ -12431,6 +12431,19 @@ class WordsEn extends Words {
       'Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.';
 
   @override
+  String get settingsPrivacySites => 'Sign out of all websites';
+
+  @override
+  String get settingsPrivacySitesTitle => 'Sign out of all websites?';
+
+  @override
+  String get settingsPrivacySitesDone => 'Signed out of all websites';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'Your agents share one browser. This deletes its sign-ins and everything else that websites have stored there.';
+
+  @override
   String get settingsLockFace => 'Ask for Face ID';
 
   @override
@@ -14275,11 +14288,11 @@ class WordsEn extends Words {
   String get welcomeNotePluginsAbout => 'Skills and services do this now.';
 
   @override
-  String get welcomeNoteBrowser => 'Sign in to websites again';
+  String get welcomeNoteBrowser => 'Saved browser profiles were not moved';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'What the browser of your agents was signed in to was not moved.';
+      'Your agents stay signed in where their browser was signed in last.';
 
   @override
   String get welcomeNoteSignal => 'New Signal messages start new chats';

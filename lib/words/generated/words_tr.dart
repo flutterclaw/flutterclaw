@@ -12466,6 +12466,20 @@ class WordsTr extends Words {
       'Ajanlar yanıtlarında görsel gösterebilir. Görselin geldiği site, görselin yüklendiğini öğrenir.';
 
   @override
+  String get settingsPrivacySites => 'Tüm web sitelerinde oturumu kapat';
+
+  @override
+  String get settingsPrivacySitesTitle =>
+      'Tüm web sitelerinde oturum kapatılsın mı?';
+
+  @override
+  String get settingsPrivacySitesDone => 'Tüm web sitelerinde oturum kapatıldı';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'Ajanlarınız tek bir tarayıcıyı paylaşır. Bu, oradaki oturumları ve web sitelerinin orada sakladığı her şeyi siler.';
+
+  @override
   String get settingsLockFace => 'Face ID iste';
 
   @override
@@ -14324,11 +14338,11 @@ class WordsTr extends Words {
       'Bunu artık beceriler ve hizmetler yapıyor.';
 
   @override
-  String get welcomeNoteBrowser => 'Web sitelerinde yeniden oturum açın';
+  String get welcomeNoteBrowser => 'Kayıtlı tarayıcı profilleri taşınmadı';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'Ajanlarınızın tarayıcısındaki açık oturumlar taşınmadı.';
+      'Ajanlarınızın tarayıcısında en son açık olan oturumlar duruyor.';
 
   @override
   String get welcomeNoteSignal => 'Yeni Signal mesajları yeni sohbet başlatır';

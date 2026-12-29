@@ -116,7 +116,6 @@ final class Chromium implements WebViews {
 
   @override
   Future<ChromiumPage> open({
-    required String profile,
     required Future<bool> Function(Uri address) allows,
     required Uri proxy,
     Set<String> homeHosts = const {},
@@ -132,11 +131,8 @@ final class Chromium implements WebViews {
   }
 
   /// A page for tests of the script alone.
-  Future<ChromiumPage> blank() => open(
-    profile: 'test',
-    allows: (_) async => true,
-    proxy: Uri.parse('http://127.0.0.1:1'),
-  );
+  Future<ChromiumPage> blank() =>
+      open(allows: (_) async => true, proxy: Uri.parse('http://127.0.0.1:1'));
 
   @override
   Stream<void> get memoryWarnings => _memory.stream;
@@ -144,7 +140,7 @@ final class Chromium implements WebViews {
   void warnAboutMemory() => _memory.add(null);
 
   @override
-  Future<void> forget(String profile) async {}
+  Future<void> forget() async {}
 
   Future<void> stop() async {
     unawaited(_memory.close());

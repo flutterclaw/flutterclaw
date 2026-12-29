@@ -19870,6 +19870,30 @@ abstract class Words {
   /// **'Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.'**
   String get settingsPrivacyPicturesNote;
 
+  /// Button: a verb. The agents have a browser in which the user has signed in to websites
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of all websites'**
+  String get settingsPrivacySites;
+
+  /// No description provided for @settingsPrivacySitesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of all websites?'**
+  String get settingsPrivacySitesTitle;
+
+  /// No description provided for @settingsPrivacySitesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out of all websites'**
+  String get settingsPrivacySitesDone;
+
+  /// Below the button settingsPrivacySites, and in the question before it is done
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents share one browser. This deletes its sign-ins and everything else that websites have stored there.'**
+  String get settingsPrivacySitesNote;
+
   /// Switch: the app asks for it before it opens. The next ones are of this kind
   ///
   /// In en, this message translates to:
@@ -22723,13 +22747,13 @@ abstract class Words {
   /// No description provided for @welcomeNoteBrowser.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to websites again'**
+  /// **'Saved browser profiles were not moved'**
   String get welcomeNoteBrowser;
 
   /// No description provided for @welcomeNoteBrowserAbout.
   ///
   /// In en, this message translates to:
-  /// **'What the browser of your agents was signed in to was not moved.'**
+  /// **'Your agents stay signed in where their browser was signed in last.'**
   String get welcomeNoteBrowserAbout;
 
   /// No description provided for @welcomeNoteSignal.

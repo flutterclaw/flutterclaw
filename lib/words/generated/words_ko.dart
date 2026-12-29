@@ -12078,6 +12078,19 @@ class WordsKo extends Words {
       '에이전트는 답변에 이미지를 표시할 수 있어요. 이미지를 제공하는 사이트는 이미지를 불러왔다는 것을 알게 돼요.';
 
   @override
+  String get settingsPrivacySites => '모든 웹사이트에서 로그아웃';
+
+  @override
+  String get settingsPrivacySitesTitle => '모든 웹사이트에서 로그아웃할까요?';
+
+  @override
+  String get settingsPrivacySitesDone => '모든 웹사이트에서 로그아웃했어요';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      '에이전트들은 브라우저 하나를 함께 써요. 그곳의 로그인과 웹사이트가 저장한 모든 것을 삭제해요.';
+
+  @override
   String get settingsLockFace => 'Face ID 요구';
 
   @override
@@ -13847,10 +13860,10 @@ class WordsKo extends Words {
   String get welcomeNotePluginsAbout => '이제 스킬과 서비스가 그 일을 해요.';
 
   @override
-  String get welcomeNoteBrowser => '웹사이트에 다시 로그인하세요';
+  String get welcomeNoteBrowser => '저장해 둔 브라우저 프로필은 옮겨지지 않았어요';
 
   @override
-  String get welcomeNoteBrowserAbout => '에이전트의 브라우저에서 로그인해 둔 상태는 옮겨지지 않았어요.';
+  String get welcomeNoteBrowserAbout => '브라우저가 마지막으로 로그인해 둔 곳에는 그대로 로그인되어 있어요.';
 
   @override
   String get welcomeNoteSignal => '새 Signal 메시지는 새 채팅으로 시작돼요';

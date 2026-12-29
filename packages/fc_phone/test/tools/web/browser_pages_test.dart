@@ -45,7 +45,7 @@ ToolKit _kit({
 const Map<String, Object?> _a = {'url': 'a.test/'};
 
 void main() {
-  test('each conversation has its page, each agent its profile', () async {
+  test('each conversation has its page', () async {
     final kit = _kit();
     await kit.call('browser_navigate', _a);
     await kit.call('browser_navigate', {'url': 'a.test/b'});
@@ -53,7 +53,6 @@ void main() {
     final opened = kit.phone.webViews!.opened;
     expect(opened, hasLength(2));
     expect(opened.first.history, hasLength(2));
-    expect({for (final view in opened) view.profile}, {'main'});
   });
 
   test('a page hears which hosts at home are allowed', () async {

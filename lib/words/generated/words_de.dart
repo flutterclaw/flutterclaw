@@ -12517,6 +12517,19 @@ class WordsDe extends Words {
       'Agenten können in ihren Antworten Bilder zeigen. Die Website, von der ein Bild stammt, erfährt, dass es geladen wurde.';
 
   @override
+  String get settingsPrivacySites => 'Von allen Websites abmelden';
+
+  @override
+  String get settingsPrivacySitesTitle => 'Von allen Websites abmelden?';
+
+  @override
+  String get settingsPrivacySitesDone => 'Von allen Websites abgemeldet';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'Deine Agenten teilen sich einen Browser. Das löscht seine Anmeldungen und alles andere, was Websites dort gespeichert haben.';
+
+  @override
   String get settingsLockFace => 'Face ID verlangen';
 
   @override
@@ -14378,11 +14391,12 @@ class WordsDe extends Words {
       'Das übernehmen jetzt Fähigkeiten und Dienste.';
 
   @override
-  String get welcomeNoteBrowser => 'Melde dich neu bei Websites an';
+  String get welcomeNoteBrowser =>
+      'Gespeicherte Browserprofile wurden nicht übernommen';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'Die Anmeldungen im Browser deiner Agenten wurden nicht übernommen.';
+      'Deine Agenten bleiben dort angemeldet, wo der Browser zuletzt angemeldet war.';
 
   @override
   String get welcomeNoteSignal => 'Neue Signal-Nachrichten beginnen neue Chats';

@@ -12532,6 +12532,21 @@ class WordsFr extends Words {
       'Les agents peuvent montrer des images dans leurs réponses. Le site d’où vient une image apprend qu’elle a été chargée.';
 
   @override
+  String get settingsPrivacySites => 'Se déconnecter de tous les sites web';
+
+  @override
+  String get settingsPrivacySitesTitle =>
+      'Se déconnecter de tous les sites web ?';
+
+  @override
+  String get settingsPrivacySitesDone =>
+      'Déconnexion de tous les sites web effectuée';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'Vos agents partagent un même navigateur. Cela supprime ses sessions ouvertes et tout ce que les sites web y ont enregistré.';
+
+  @override
   String get settingsLockFace => 'Exiger Face ID';
 
   @override
@@ -14407,11 +14422,12 @@ class WordsFr extends Words {
       'Les compétences et les services s’en chargent désormais.';
 
   @override
-  String get welcomeNoteBrowser => 'Reconnectez-vous aux sites web';
+  String get welcomeNoteBrowser =>
+      'Les profils de navigateur enregistrés n’ont pas été transférés';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'Les sessions ouvertes dans le navigateur de vos agents n’ont pas été transférées.';
+      'Vos agents restent connectés là où le navigateur l’était en dernier.';
 
   @override
   String get welcomeNoteSignal =>

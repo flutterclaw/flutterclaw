@@ -12385,6 +12385,19 @@ class WordsVi extends Words {
       'Trợ lý có thể hiện hình ảnh trong câu trả lời. Trang web chứa hình sẽ biết hình đã được tải.';
 
   @override
+  String get settingsPrivacySites => 'Đăng xuất khỏi mọi trang web';
+
+  @override
+  String get settingsPrivacySitesTitle => 'Đăng xuất khỏi mọi trang web?';
+
+  @override
+  String get settingsPrivacySitesDone => 'Đã đăng xuất khỏi mọi trang web';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'Các trợ lý của bạn dùng chung một trình duyệt. Thao tác này xóa các phiên đăng nhập và mọi thứ khác mà trang web đã lưu ở đó.';
+
+  @override
   String get settingsLockFace => 'Yêu cầu Face ID';
 
   @override
@@ -14210,11 +14223,12 @@ class WordsVi extends Words {
   String get welcomeNotePluginsAbout => 'Giờ kỹ năng và dịch vụ làm việc này.';
 
   @override
-  String get welcomeNoteBrowser => 'Đăng nhập lại vào các trang web';
+  String get welcomeNoteBrowser =>
+      'Hồ sơ trình duyệt đã lưu không được chuyển sang';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'Những phiên đăng nhập trong trình duyệt của trợ lý không được chuyển sang.';
+      'Các trợ lý của bạn vẫn đăng nhập ở những trang mà trình duyệt đăng nhập lần cuối.';
 
   @override
   String get welcomeNoteSignal => 'Tin nhắn Signal mới sẽ mở đoạn chat mới';

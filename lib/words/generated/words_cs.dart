@@ -12562,6 +12562,19 @@ class WordsCs extends Words {
       'Agenti mohou v odpovědích ukazovat obrázky. Web, ze kterého obrázek pochází, se dozví, že byl načten.';
 
   @override
+  String get settingsPrivacySites => 'Odhlásit se ze všech webů';
+
+  @override
+  String get settingsPrivacySitesTitle => 'Odhlásit se ze všech webů?';
+
+  @override
+  String get settingsPrivacySitesDone => 'Odhlášeno ze všech webů';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'Vaši agenti sdílejí jeden prohlížeč. Smažou se jeho přihlášení a vše ostatní, co v něm weby uložily.';
+
+  @override
   String get settingsLockFace => 'Vyžadovat Face ID';
 
   @override
@@ -14444,11 +14457,11 @@ class WordsCs extends Words {
   String get welcomeNotePluginsAbout => 'Nahrazují je dovednosti a služby.';
 
   @override
-  String get welcomeNoteBrowser => 'Přihlaste se na weby znovu';
+  String get welcomeNoteBrowser => 'Uložené profily prohlížeče se nepřenesly';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'Přihlášení z prohlížeče vašich agentů se nepřenesla.';
+      'Vaši agenti zůstávají přihlášeni tam, kde byl prohlížeč přihlášený naposledy.';
 
   @override
   String get welcomeNoteSignal => 'Nové zprávy ze Signal začínají nové chaty';

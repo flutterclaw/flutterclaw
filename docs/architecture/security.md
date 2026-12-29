@@ -752,9 +752,15 @@ This is what gets through:
 
 ## The browser of the agents
 
-Each agent has a browser of its own, with its own cookies. It is the web view of the system and
+The agents of the phone share one browser, as in version 1. It is the web view of the system and
 opens only what `WebGate` allows: no addresses of the home network, whatever name or redirect
 leads there. Everything a page, a script or a cookie returns is text from outside and marked as such.
+
+**Where the user has signed in stays signed in**, for every agent of the phone, until the site ends it or the user
+chooses **Sign out of all websites** under **Privacy**. The system keeps one store for all web views of an app, so agents
+with stores of their own would have to sign in again at each change. The other side of it: whoever may write to one of the
+agents, such as a contact on a messenger or an agent of a machine that is let in, can have it look at pages with these
+sign-ins. What acts there has a card for the owner. Groups and strangers have no browser.
 
 **What only looks needs no card.** That is the outline, tabs, forward and back, waiting, hovering,
 the code of a page, what it loaded, a picture, another size, and the page for a computer.

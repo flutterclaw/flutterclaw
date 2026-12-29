@@ -13,6 +13,7 @@ import '../../words/words.dart';
 import 'links.dart';
 import 'lock_section.dart';
 import 'web_pictures_section.dart';
+import 'web_sign_ins_section.dart';
 
 /// What leaves the phone, and what is protected.
 class PrivacyPage extends ConsumerStatefulWidget {
@@ -151,6 +152,7 @@ class _PrivacyPageState extends ConsumerState<PrivacyPage> with Acting {
           ),
         ),
         const SliverToBoxAdapter(child: WebPicturesSection()),
+        const SliverToBoxAdapter(child: WebSignInsSection()),
         SliverToBoxAdapter(
           child: FcSection(
             footer: words.settingsPrivacyEraseNote,

@@ -12300,6 +12300,19 @@ class WordsTh extends Words {
       'เอเจนต์แสดงรูปภาพในคำตอบได้ เว็บไซต์ต้นทางของรูปจะรู้ว่ารูปถูกโหลด';
 
   @override
+  String get settingsPrivacySites => 'ออกจากระบบทุกเว็บไซต์';
+
+  @override
+  String get settingsPrivacySitesTitle => 'ออกจากระบบทุกเว็บไซต์ใช่ไหม';
+
+  @override
+  String get settingsPrivacySitesDone => 'ออกจากระบบทุกเว็บไซต์แล้ว';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'เอเจนต์ของคุณใช้เบราว์เซอร์ร่วมกัน การดำเนินการนี้จะลบการลงชื่อเข้าใช้และทุกอย่างที่เว็บไซต์เก็บไว้ในนั้น';
+
+  @override
   String get settingsLockFace => 'ต้องใช้ Face ID';
 
   @override
@@ -14115,11 +14128,12 @@ class WordsTh extends Words {
   String get welcomeNotePluginsAbout => 'ตอนนี้ทักษะและบริการทำหน้าที่นี้แทน';
 
   @override
-  String get welcomeNoteBrowser => 'ลงชื่อเข้าใช้เว็บไซต์อีกครั้ง';
+  String get welcomeNoteBrowser =>
+      'โปรไฟล์เบราว์เซอร์ที่บันทึกไว้ไม่ได้ถูกย้ายมา';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'การลงชื่อเข้าใช้ในเบราว์เซอร์ของเอเจนต์ไม่ได้ถูกย้ายมา';
+      'เอเจนต์ของคุณยังลงชื่อเข้าใช้อยู่ในเว็บไซต์ที่เบราว์เซอร์ลงชื่อเข้าใช้ไว้ล่าสุด';
 
   @override
   String get welcomeNoteSignal => 'ข้อความ Signal ใหม่จะเริ่มแชทใหม่';

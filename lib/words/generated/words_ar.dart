@@ -12612,6 +12612,19 @@ class WordsAr extends Words {
       'يمكن للوكلاء إظهار صور في إجاباتهم. يعلم الموقع الذي تأتي منه الصورة أنها حُمّلت.';
 
   @override
+  String get settingsPrivacySites => 'تسجيل الخروج من كل المواقع';
+
+  @override
+  String get settingsPrivacySitesTitle => 'تسجيل الخروج من كل المواقع؟';
+
+  @override
+  String get settingsPrivacySitesDone => 'تم تسجيل الخروج من كل المواقع';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'يتشارك وكلاؤك متصفحًا واحدًا. يحذف هذا عمليات تسجيل الدخول فيه وكل ما حفظته المواقع هناك.';
+
+  @override
   String get settingsLockFace => 'طلب Face ID';
 
   @override
@@ -14537,11 +14550,11 @@ class WordsAr extends Words {
   String get welcomeNotePluginsAbout => 'تقوم المهارات والخدمات بذلك الآن.';
 
   @override
-  String get welcomeNoteBrowser => 'سجّل الدخول إلى المواقع من جديد';
+  String get welcomeNoteBrowser => 'لم تُنقل ملفات تعريف المتصفح المحفوظة';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'لم يُنقل ما كان متصفح وكلائك قد سجّل الدخول إليه.';
+      'يبقى وكلاؤك مسجّلي الدخول حيث كان المتصفح مسجّلًا آخر مرة.';
 
   @override
   String get welcomeNoteSignal => 'رسائل Signal الجديدة تبدأ محادثات جديدة';
