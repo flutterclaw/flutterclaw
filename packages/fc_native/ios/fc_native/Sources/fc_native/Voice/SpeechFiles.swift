@@ -3,18 +3,26 @@ import AVFAudio
 /// Writes what is said into a sound file: AAC in an MPEG-4 file. One file after the other.
 @MainActor
 final class SpeechFiles: @preconcurrency SpeechFileHostApi {
-  /// The system says nothing about a voice that fails in the middle.
-  private static let patience: UInt64 = 120_000_000_000
-
   /// Made for the first file, and kept: iOS 26 can end the app when a synthesizer goes away. The
   /// one that reads aloud is another, because it may be reading at this moment.
-  private lazy var synthesizer: AVSpeechSynthesizer = makeSynthesizer()
+  private var synthesizer: AVSpeechSynthesizer?
+
+  /// Those that fell silent in the middle of a file, kept for the same reason.
+  private var silent: [AVSpeechSynthesizer] = []
 
   private let makeSynthesizer: () -> AVSpeechSynthesizer
+  private let pause: @MainActor () async throws -> Void
   private var last: Task<Void, any Error>?
 
-  init(makeSynthesizer: @escaping () -> AVSpeechSynthesizer = AVSpeechSynthesizer.init) {
+  /// `pause` is how long a voice may take for a piece of sound, a few times over.
+  init(
+    makeSynthesizer: @escaping () -> AVSpeechSynthesizer = AVSpeechSynthesizer.init,
+    pause: @escaping @MainActor () async throws -> Void = {
+      try await Task.sleep(nanoseconds: 15_000_000_000)
+    }
+  ) {
     self.makeSynthesizer = makeSynthesizer
+    self.pause = pause
   }
 
   func write(
@@ -45,22 +53,41 @@ final class SpeechFiles: @preconcurrency SpeechFileHostApi {
   }
 
   private func write(_ utterance: AVSpeechUtterance, to url: URL) async throws {
+    let voice = synthesizer ?? makeSynthesizer()
+    synthesizer = voice
     var giveUp: Task<Void, Never>?
     defer { giveUp?.cancel() }
     do {
       try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, any Error>) in
         let file = SoundFile(url, done: done)
         giveUp = Task {
-          try? await Task.sleep(nanoseconds: Self.patience)
-          if !Task.isCancelled { file.fail("The voice did not write the file") }
+          guard await fallsSilent(file) else { return }
+          // It may never say anything again, so the next file gets another one.
+          if let synthesizer { silent.append(synthesizer) }
+          synthesizer = nil
+          file.fail("The voice did not write the file")
         }
-        synthesizer.write(utterance) { file.take($0) }
+        voice.write(utterance) { file.take($0) }
       }
     } catch {
       // What is left of it must not get in the way of the next one.
-      synthesizer.stopSpeaking(at: .immediate)
+      voice.stopSpeaking(at: .immediate)
       throw error
     }
+  }
+
+  /// Waits until nothing comes any more, which the system does not tell. Gives false when it is
+  /// cancelled. A single pause says little: the app may have been suspended in it.
+  private func fallsSilent(_ file: SoundFile) async -> Bool {
+    var heard = 0
+    var quiet = 0
+    while quiet < 4 {
+      do { try await pause() } catch { return false }
+      let pieces = file.pieces
+      quiet = pieces == heard ? quiet + 1 : 0
+      heard = pieces
+    }
+    return !Task.isCancelled
   }
 }
 
@@ -69,6 +96,7 @@ final class SoundFile: @unchecked Sendable {
   private let lock = NSLock()
   private let url: URL
   private var file: AVAudioFile?
+  private var count = 0
 
   /// Nil once the end was told.
   private var done: CheckedContinuation<Void, any Error>?
@@ -78,11 +106,19 @@ final class SoundFile: @unchecked Sendable {
     self.done = done
   }
 
+  /// How many have come so far.
+  var pieces: Int {
+    lock.lock()
+    defer { lock.unlock() }
+    return count
+  }
+
   /// An empty piece is the end.
   func take(_ buffer: AVAudioBuffer) {
     lock.lock()
     defer { lock.unlock() }
     guard done != nil, let sound = buffer as? AVAudioPCMBuffer else { return }
+    count += 1
     guard sound.frameLength > 0 else {
       return end(file == nil ? Self.failed("The voice wrote no sound") : nil)
     }
