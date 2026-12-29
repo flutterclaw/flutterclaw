@@ -509,6 +509,7 @@
   "agentsRuleAllow": "İzin ver",
   "agentsRuleAsk": "Sorsun",
   "agentsRuleNever": "Asla",
+  "agentsRulePart": "{what}, yalnızca “{part}”",
   "agentsRuleAllowTitle": "“{what}” için tüm ajanlara izin verilsin mi?",
   "agentsRuleAllowWarning": "Bu durumda ajanlar bunu size sormadan kullanır, rutinlerde de. Bir şey satın almadan önce yine sorarlar.",
   "agentsRuleForbids": "Asla izin verilmez",

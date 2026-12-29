@@ -213,6 +213,7 @@
   "agentsRuleAllow": "允许",
   "agentsRuleAsk": "询问",
   "agentsRuleNever": "禁止",
+  "agentsRulePart": "{what}，仅“{part}”",
   "agentsRuleAllowTitle": "允许所有智能体使用“{what}”？",
   "agentsRuleAllowWarning": "此后它们使用时不会询问你，在定时任务中也一样。购买任何东西前仍会询问。",
   "agentsRuleForbids": "永不允许",

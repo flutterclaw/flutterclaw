@@ -509,6 +509,7 @@
   "agentsRuleAllow": "Autoriser",
   "agentsRuleAsk": "Demander",
   "agentsRuleNever": "Jamais",
+  "agentsRulePart": "{what}, seulement « {part} »",
   "agentsRuleAllowTitle": "Autoriser « {what} » pour tous les agents ?",
   "agentsRuleAllowWarning": "Ils l’utiliseront alors sans vous demander, même dans les routines. Ils demanderont toujours avant d’acheter quelque chose.",
   "agentsRuleForbids": "Jamais autorisé",

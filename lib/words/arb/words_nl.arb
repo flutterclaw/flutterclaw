@@ -509,6 +509,7 @@
   "agentsRuleAllow": "Toestaan",
   "agentsRuleAsk": "Vragen",
   "agentsRuleNever": "Nooit",
+  "agentsRulePart": "{what}, alleen ‘{part}’",
   "agentsRuleAllowTitle": "‘{what}’ toestaan voor alle agents?",
   "agentsRuleAllowWarning": "Ze gebruiken dit dan zonder je te vragen, ook in routines. Ze vragen nog steeds voordat ze iets kopen.",
   "agentsRuleForbids": "Nooit toegestaan",

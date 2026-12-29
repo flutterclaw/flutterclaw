@@ -213,6 +213,7 @@
   "agentsRuleAllow": "Consenti",
   "agentsRuleAsk": "Chiedi ogni volta",
   "agentsRuleNever": "Mai",
+  "agentsRulePart": "{what}, solo “{part}”",
   "agentsRuleAllowTitle": "Consentire “{what}” a tutti gli agenti?",
   "agentsRuleAllowWarning": "Da quel momento lo useranno senza chiedertelo, anche nelle routine. Prima di acquistare qualcosa chiederanno comunque il permesso.",
   "agentsRuleForbids": "Mai consentito",
