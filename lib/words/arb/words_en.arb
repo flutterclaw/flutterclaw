@@ -7539,7 +7539,7 @@
   "@inboxHelperOffers": {
     "description": "Above a list such as: Camera, Location"
   },
-  "inboxHelperWho": "All agents on this phone may use it until you take it back under “Who can use this phone”.",
+  "inboxHelperWho": "All agents on this phone may use it until you take it back under “Who has access”.",
   "@inboxHelperWho": {
     "description": "Quotes phoneWho, the name of a page"
   },
@@ -8985,9 +8985,9 @@
       }
     }
   },
-  "phoneWho": "Who can use this phone",
+  "phoneWho": "Who has access",
   "@phoneWho": {
-    "description": "Title of the page with apps and computers that may connect to this phone"
+    "description": "Title of the page with apps and computers that may connect to this phone. The same words as serverWho, which leads there"
   },
   "phoneWaiting": "{count, plural, one{1 request waits} other{{count} requests wait}}",
   "@phoneWaiting": {
@@ -9025,17 +9025,17 @@
   },
   "phoneReachHere": "Only this phone",
   "@phoneReachHere": {
-    "description": "Choice, and answer to “Who can use this phone”"
+    "description": "Choice, and answer to “Who has access”"
   },
   "phoneReachHereWhy": "Other devices can’t connect. Apps on this phone can ask for access. Uses no battery.",
   "phoneReachOff": "Nobody",
   "@phoneReachOff": {
-    "description": "Answer to: Who can use this phone?"
+    "description": "Answer to: Who has access?"
   },
   "phoneReachOffWhy": "Not even other apps on this phone.",
   "phoneReachNetwork": "Same Wi-Fi or VPN",
   "@phoneReachNetwork": {
-    "description": "Choice, and answer to “Who can use this phone”: devices in the same Wi-Fi network or VPN. machinesFindPhoneReach quotes it"
+    "description": "Choice, and answer to “Who has access”: devices in the same Wi-Fi network or VPN. machinesFindPhoneReach quotes it"
   },
   "phoneReachNetworkWhy": "Other devices can ask for access. You accept each one, or give it a key.",
   "phoneChanging": "Changing…",
@@ -11337,7 +11337,7 @@
   },
   "searchWordsUsage": "cost, price, money, budget, spending, tokens, limit, statistics",
   "searchWordsMachines": "server, computer, Hermes, OpenClaw, gateway, connection, connect, address, pair, QR code",
-  "searchWordsPhone": "gateway, port, network, agents on this phone",
+  "searchWordsPhone": "gateway, port, network, agents on this phone, background, always on, battery, messengers",
   "searchWordsConnections": "devices, access, access key, pair, pairing, browser, remote, Wi-Fi, VPN, Tailscale, port, reach",
   "searchWordsChannels": "channels, bot, Telegram, WhatsApp, Discord, Slack, Signal, chat apps, senders",
   "searchWordsEmail": "mail, Gmail, iCloud, Yahoo, GMX, Outlook, IMAP, SMTP, inbox, account, password",
@@ -12346,7 +12346,7 @@
   "@settingsOtherMachines": {
     "description": "Header of the last group of the settings: computers and servers whose agents this app can use too"
   },
-  "settingsThisPhone": "This phone",
+  "settingsThisPhone": "Server",
   "settingsLending": "What agents can use",
   "settingsLendingCount": "{count, plural, one{1 other machine} other{{count} other machines}}",
   "@settingsLendingCount": {

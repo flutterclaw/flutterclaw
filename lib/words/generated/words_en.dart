@@ -7125,7 +7125,7 @@ class WordsEn extends Words {
 
   @override
   String get inboxHelperWho =>
-      'All agents on this phone may use it until you take it back under “Who can use this phone”.';
+      'All agents on this phone may use it until you take it back under “Who has access”.';
 
   @override
   String get inboxHelperCommands =>
@@ -8538,7 +8538,7 @@ class WordsEn extends Words {
   }
 
   @override
-  String get phoneWho => 'Who can use this phone';
+  String get phoneWho => 'Who has access';
 
   @override
   String phoneWaiting(int count) {
@@ -10852,7 +10852,8 @@ class WordsEn extends Words {
       'server, computer, Hermes, OpenClaw, gateway, connection, connect, address, pair, QR code';
 
   @override
-  String get searchWordsPhone => 'gateway, port, network, agents on this phone';
+  String get searchWordsPhone =>
+      'gateway, port, network, agents on this phone, background, always on, battery, messengers';
 
   @override
   String get searchWordsConnections =>
@@ -12030,7 +12031,7 @@ class WordsEn extends Words {
   String get settingsOtherMachines => 'Other machines';
 
   @override
-  String get settingsThisPhone => 'This phone';
+  String get settingsThisPhone => 'Server';
 
   @override
   String get settingsLending => 'What agents can use';

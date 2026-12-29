@@ -31,7 +31,7 @@
   "@settingsOtherMachines": {
     "description": "Header of the last group of the settings: computers and servers whose agents this app can use too"
   },
-  "settingsThisPhone": "This phone",
+  "settingsThisPhone": "Server",
   "settingsLending": "What agents can use",
   "settingsLendingCount": "{count, plural, one{1 other machine} other{{count} other machines}}",
   "@settingsLendingCount": {

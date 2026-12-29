@@ -11521,7 +11521,7 @@ abstract class Words {
   /// Quotes phoneWho, the name of a page
   ///
   /// In en, this message translates to:
-  /// **'All agents on this phone may use it until you take it back under “Who can use this phone”.'**
+  /// **'All agents on this phone may use it until you take it back under “Who has access”.'**
   String get inboxHelperWho;
 
   /// it: the device. them: the agents
@@ -13690,10 +13690,10 @@ abstract class Words {
   /// **'FlutterClaw {version} ({build})'**
   String phoneAppVersion(String version, String build);
 
-  /// Title of the page with apps and computers that may connect to this phone
+  /// Title of the page with apps and computers that may connect to this phone. The same words as serverWho, which leads there
   ///
   /// In en, this message translates to:
-  /// **'Who can use this phone'**
+  /// **'Who has access'**
   String get phoneWho;
 
   /// For screen readers: the number next to a row
@@ -13750,7 +13750,7 @@ abstract class Words {
   /// **'{count, plural, one{1 service} other{{count} services}}'**
   String phoneServicesOn(int count);
 
-  /// Choice, and answer to “Who can use this phone”
+  /// Choice, and answer to “Who has access”
   ///
   /// In en, this message translates to:
   /// **'Only this phone'**
@@ -13762,7 +13762,7 @@ abstract class Words {
   /// **'Other devices can’t connect. Apps on this phone can ask for access. Uses no battery.'**
   String get phoneReachHereWhy;
 
-  /// Answer to: Who can use this phone?
+  /// Answer to: Who has access?
   ///
   /// In en, this message translates to:
   /// **'Nobody'**
@@ -13774,7 +13774,7 @@ abstract class Words {
   /// **'Not even other apps on this phone.'**
   String get phoneReachOffWhy;
 
-  /// Choice, and answer to “Who can use this phone”: devices in the same Wi-Fi network or VPN. machinesFindPhoneReach quotes it
+  /// Choice, and answer to “Who has access”: devices in the same Wi-Fi network or VPN. machinesFindPhoneReach quotes it
   ///
   /// In en, this message translates to:
   /// **'Same Wi-Fi or VPN'**
@@ -17323,7 +17323,7 @@ abstract class Words {
   /// No description provided for @searchWordsPhone.
   ///
   /// In en, this message translates to:
-  /// **'gateway, port, network, agents on this phone'**
+  /// **'gateway, port, network, agents on this phone, background, always on, battery, messengers'**
   String get searchWordsPhone;
 
   /// No description provided for @searchWordsConnections.
@@ -19171,7 +19171,7 @@ abstract class Words {
   /// No description provided for @settingsThisPhone.
   ///
   /// In en, this message translates to:
-  /// **'This phone'**
+  /// **'Server'**
   String get settingsThisPhone;
 
   /// No description provided for @settingsLending.
