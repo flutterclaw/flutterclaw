@@ -355,6 +355,10 @@ see at `/workspace`; nothing else of the app is shown to them. That holds for
 ordinary programs and is no wall against hostile ones, which run as the app itself:
 see *The sandbox* in [security.md](security.md).
 
+Where Linux is not set up yet, the tool is there all the same (`SetUpShell.setup` of the host), and its first call asks,
+installs it with the progress shown at the step, and runs. `/sh` says what it takes and does it with `/sh setup`; in the
+app it leads to the page of Linux.
+
 The input of a command is closed, so that one which reads it by mistake does not wait. The
 model sets `interactive` for a command that asks something only the user knows; that holds
 when the user asked in the app, the only place with a field for it. The input is a pipe and

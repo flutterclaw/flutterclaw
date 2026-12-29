@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:fc_client/fc_client.dart' show Trouble, TroubleKind;
 import 'package:fc_core/fc_core.dart' show CancelToken, randomHex;
 import 'package:fc_native/fc_native.dart'
     show
@@ -11,9 +12,18 @@ import 'package:fc_native/fc_native.dart'
         SandboxCommand,
         SandboxMount;
 import 'package:fc_runtime/fc_runtime.dart'
-    show ShellCommand, ShellExecutor, ShellOwner, ShellResult;
+    show
+        SetUpShell,
+        ShellCommand,
+        ShellExecutor,
+        ShellOwner,
+        ShellResult,
+        ShellSetup,
+        ShellSetupFailure,
+        ShellSetupProblem;
 import 'package:logging/logging.dart';
 
+import '../../app/services/linux_home.dart';
 import '../host_failure.dart';
 import 'sandbox_watch.dart';
 
@@ -24,8 +34,16 @@ final Logger _log = Logger('host.shell');
 /// The native side enforces the time limit and the size of the output, and
 /// answers with the exit codes the contract asks for: 124, 130, and 126 or 127
 /// for what could not start.
-final class PhoneShell implements ShellExecutor {
-  PhoneShell(this._watch, {this._patience = const Duration(seconds: 5)});
+final class PhoneShell implements SetUpShell {
+  PhoneShell(
+    this._watch, {
+    this._linux,
+    this._patience = const Duration(seconds: 5),
+  });
+
+  /// About what the system of [LinuxHome] takes with its packages: the sizes
+  /// Alpine gives for them, and what a file system adds.
+  static const int _installedBytes = 100000000;
 
   /// The native side keeps no more.
   static const int _mostOutput = 16 << 20;
@@ -37,6 +55,9 @@ final class PhoneShell implements ShellExecutor {
 
   final SandboxWatch _watch;
 
+  /// Installs the system. Null where nobody can.
+  final LinuxHome? _linux;
+
   /// How long a cancelled command has to go away. Whoever cancelled does not
   /// wait for a process that hangs in the kernel.
   final Duration _patience;
@@ -47,6 +68,59 @@ final class PhoneShell implements ShellExecutor {
 
   @override
   bool get isReady => _watch.isUsable;
+
+  @override
+  ShellSetup? get setup {
+    final status = _watch.status;
+    if (isReady || status == null) return null;
+    return switch (_linux?.state.value) {
+      LinuxMissing() || LinuxBroken() => ShellSetup(
+        downloadBytes: status.downloadBytes,
+        installedBytes: _installedBytes,
+      ),
+      LinuxInstalling() => ShellSetup(
+        downloadBytes: status.downloadBytes,
+        installedBytes: _installedBytes,
+        isRunning: true,
+      ),
+      LinuxReady() || LinuxUnsupported() || null => null,
+    };
+  }
+
+  @override
+  Future<void> setUp({
+    required CancelToken cancel,
+    void Function(double done)? onProgress,
+  }) async {
+    if (isReady) return;
+    final linux = _linux;
+    if (linux == null) {
+      throw const ShellSetupFailure(ShellSetupProblem.unsupported);
+    }
+    cancel.throwIfCancelled();
+    final isOurs = linux.state.value is! LinuxInstalling;
+    final following = linux.state.changes.listen((state) {
+      if (state case LinuxInstalling(:final done)) onProgress?.call(done);
+    });
+    final detach = cancel.onCancel((_) {
+      if (isOurs) linux.cancelInstall();
+    });
+    try {
+      await cancel.race(linux.install());
+    } on Trouble catch (trouble) {
+      throw ShellSetupFailure(switch (trouble.kind) {
+        TroubleKind.offline => ShellSetupProblem.offline,
+        TroubleKind.storageFull => ShellSetupProblem.noSpace,
+        TroubleKind.unsupported => ShellSetupProblem.unsupported,
+        _ => ShellSetupProblem.broken,
+      }, trouble.detail);
+    } finally {
+      detach();
+      unawaited(following.cancel());
+    }
+    // The user can stop it on its page.
+    if (!isReady) throw const ShellSetupFailure(ShellSetupProblem.stopped);
+  }
 
   @override
   Future<ShellResult> run(

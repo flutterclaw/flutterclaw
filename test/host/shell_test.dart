@@ -7,7 +7,12 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_native/fc_native.dart';
 import 'package:fc_native/testing.dart';
 import 'package:fc_runtime/fc_runtime.dart'
-    show ShellCommand, ShellOwner, WorkKind;
+    show
+        ShellCommand,
+        ShellOwner,
+        ShellSetupFailure,
+        ShellSetupProblem,
+        WorkKind;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/linux_home.dart';
 import 'package:flutterclaw/host/host_failure.dart';
@@ -347,6 +352,72 @@ void main() {
       await linux.remove();
       expect(linux.state.value, isA<LinuxMissing>());
       expect(watch.isUsable, isFalse);
+    });
+
+    group('is there for an agent', () {
+      late PhoneShell shell;
+      setUp(() => shell = PhoneShell(watch, linux: linux));
+
+      test('who hears how far it is', () async {
+        expect(shell.isReady, isFalse);
+        expect(shell.setup!.downloadBytes, 25 << 20);
+        expect(shell.setup!.isRunning, isFalse);
+        final end = sandbox.installation = Completer<void>();
+        final seen = <double>[];
+        final done = shell.setUp(cancel: CancelToken(), onProgress: seen.add);
+        await pumpEventQueue();
+        expect(shell.setup!.isRunning, isTrue);
+        sandbox.emit(
+          SandboxInstallProgress(stage: 'download', done: 1, total: 2),
+        );
+        await pumpEventQueue();
+        expect(seen.last, closeTo(0.275, 0.001));
+        end.complete();
+        await done;
+        expect(shell.isReady, isTrue);
+        expect(shell.setup, isNull);
+      });
+
+      test('who ends only what they have started', () async {
+        sandbox.installation = Completer<void>();
+        final ofUser = linux.install();
+        await pumpEventQueue();
+        final cancel = CancelToken();
+        final done = shell.setUp(cancel: cancel);
+        cancel.cancel();
+        await expectLater(done, throwsA(isA<CancelledException>()));
+        expect(linux.state.value, isA<LinuxInstalling>());
+        linux.cancelInstall();
+        await ofUser;
+        final other = CancelToken();
+        sandbox.installation = Completer<void>();
+        final own = shell.setUp(cancel: other);
+        await pumpEventQueue();
+        other.cancel();
+        await expectLater(own, throwsA(isA<CancelledException>()));
+        await pumpEventQueue();
+        expect(linux.state.value, isA<LinuxMissing>());
+      });
+
+      test('who is told what is in the way', () async {
+        for (final (code, problem) in [
+          (NativeErrorCode.noSpace, ShellSetupProblem.noSpace),
+          (NativeErrorCode.failed, ShellSetupProblem.offline),
+        ]) {
+          isOnline = code != NativeErrorCode.failed;
+          sandbox.failure = NativeException(code, 'x');
+          await expectLater(
+            shell.setUp(cancel: CancelToken()),
+            throwsA(
+              isA<ShellSetupFailure>().having(
+                (failure) => failure.problem,
+                'problem',
+                problem,
+              ),
+            ),
+          );
+        }
+      });
     });
 
     test('moves forward only, and stays awake for it', () async {

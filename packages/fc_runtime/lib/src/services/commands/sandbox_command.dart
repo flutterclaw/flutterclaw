@@ -7,9 +7,11 @@ import 'package:fc_llm/fc_llm.dart';
 import '../../api/catalog.dart';
 import '../../api/host.dart';
 import '../../api/principal.dart';
+import '../../api/shell_setup.dart';
 import '../../tools/policy/command_floor.dart';
 import '../../tools/policy/shell_command.dart';
 import '../../tools/policy/shell_parser.dart';
+import '../../tools/terminal/linux_setup.dart';
 import '../../tools/terminal/shell_access.dart';
 import '../../tools/terminal/terminal_output.dart';
 import '../../tools/text_window.dart';
@@ -61,14 +63,7 @@ Future<CommandOutcome> runInSandbox(CommandCall call) async {
   if (shell == null) {
     return commandError(say('There is no Linux on this device.'));
   }
-  if (!shell.isReady) {
-    return commandError(
-      say(
-        'Linux is not installed yet. Install it in the app under Server, '
-        'Linux.',
-      ),
-    );
-  }
+  if (!shell.isReady) return _setUp(call);
   final terminal = kernel.tools
       .toolsOf(call.agent.id, by: call.by)
       .where((tool) => tool.descriptor.name == 'terminal')
@@ -118,6 +113,56 @@ Future<CommandOutcome> runInSandbox(CommandCall call) async {
           ? say('Exit code {code}', {'code': result.exitCode})
           : null,
     );
+  } finally {
+    running.end();
+    stop.dispose();
+    await lease.release();
+  }
+}
+
+/// `/sh setup`, where there is no Linux yet. In a chat with the owner nobody is
+/// asked with a card, so the answer to any other command says what it takes.
+Future<CommandReply> _setUp(CommandCall call) async {
+  final say = call.say;
+  final setup = linuxSetupOf(call.kernel);
+  if (setup == null) {
+    return commandError(
+      say(
+        'Linux is not installed yet. Install it in the app under Server, '
+        'Linux.',
+      ),
+    );
+  }
+  if (!setup.isRunning && call.arguments.toLowerCase() != 'setup') {
+    return commandError(
+      say(
+        'Linux is not set up yet: {download} MB to download, about {space} MB '
+        'on the phone. Write /sh setup to set it up, then send the command '
+        'again.',
+        {
+          'download': megabytes(setup.downloadBytes),
+          'space': megabytes(setup.installedBytes),
+        },
+      ),
+    );
+  }
+  final lease = await call.kernel.host.leases.acquire(WorkKind.toolProcess);
+  final stop = CancelToken();
+  final running = call.kernel.foreground.begin(
+    sessionId: call.session.id,
+    command: '/sh ${call.arguments}',
+    stop: stop,
+    takesInput: false,
+    isOfUser: true,
+  );
+  unawaited(lease.expired.then((_) => stop.cancel()));
+  try {
+    await setUpLinux(call.kernel, cancel: stop);
+    return CommandReply(say('Linux is ready.'));
+  } on CancelledException {
+    return commandError(say('Setting up Linux was stopped.'));
+  } on ShellSetupFailure catch (failure) {
+    return commandError(tellSetupFailure(failure, say));
   } finally {
     running.end();
     stop.dispose();

@@ -18,8 +18,13 @@ final class _ShellEnd {
   final bool wasTruncated;
 }
 
+/// The system is set up.
+final class _SetUpEnd {
+  const _SetUpEnd();
+}
+
 /// The shell of the phone, for an agent that works in another isolate.
-final class RemoteShell implements ShellExecutor {
+final class RemoteShell implements SetUpShell {
   RemoteShell(this._host);
 
   final Remote<HostServices> _host;
@@ -69,6 +74,34 @@ final class RemoteShell implements ShellExecutor {
       unawaited(typing?.cancel());
     }
   }
+
+  @override
+  ShellSetup? setup;
+
+  @override
+  Future<void> setUp({
+    required CancelToken cancel,
+    void Function(double done)? onProgress,
+  }) async {
+    await outcomeOf<_SetUpEnd>(
+      _host.watch(_setUp),
+      cancel: cancel,
+      onProgress: (done) => onProgress?.call(done as double),
+    );
+    // The news of it may come after this.
+    isReady = true;
+    setup = null;
+  }
+
+  static Stream<Object> _setUp(HostServices host) =>
+      cancellable((cancel, emit) async {
+        final shell = host.shell;
+        if (shell is! SetUpShell) {
+          throw const ShellSetupFailure(ShellSetupProblem.unsupported);
+        }
+        await shell.setUp(cancel: cancel, onProgress: emit);
+        emit(const _SetUpEnd());
+      });
 
   @override
   Future<void> forget(ShellOwner owner) =>

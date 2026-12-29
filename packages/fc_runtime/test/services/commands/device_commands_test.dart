@@ -93,6 +93,24 @@ void main() {
       expect((await run('/sh uname')).text, contains('not installed'));
     });
 
+    test('says what Linux takes, and sets it up when told to', () async {
+      shell
+        ..isReady = false
+        ..setup = const ShellSetup(
+          downloadBytes: 31200000,
+          installedBytes: 100000000,
+        );
+      expect(
+        (await run('/sh uname', by: _owner)).text,
+        allOf(contains('31 MB'), contains('/sh setup')),
+      );
+      expect(shell.setUps, 0);
+      expect((await run('/sh setup', by: _owner)).text, 'Linux is ready.');
+      expect(shell.setUps, 1);
+      expect(phone.host.leases.held, isEmpty);
+      expect((await run('/sh uname', by: _owner)).isError, isFalse);
+    });
+
     test('gives installing more time than the rest', () async {
       for (final line in [
         'apk add git',

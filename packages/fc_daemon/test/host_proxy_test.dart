@@ -349,6 +349,35 @@ void main() {
       expect(proxy.shell!.isReady, isFalse);
     });
 
+    test('sets up its system', () async {
+      const setup = ShellSetup(downloadBytes: 5, installedBytes: 9);
+      final there = shell
+        ..isReady = false
+        ..setup = setup;
+      phone.status = const DeviceStatus(batteryPercent: 1);
+      await settle();
+      final here = proxy.shell! as SetUpShell;
+      expect(here.setup, setup);
+      there.onSetUp = (_, _) =>
+          throw const ShellSetupFailure(ShellSetupProblem.offline);
+      await expectLater(
+        here.setUp(cancel: CancelToken()),
+        throwsA(
+          isA<ShellSetupFailure>().having(
+            (failure) => failure.problem,
+            'problem',
+            ShellSetupProblem.offline,
+          ),
+        ),
+      );
+      there.onSetUp = (_, onProgress) async => onProgress!(0.5);
+      final seen = <double>[];
+      await here.setUp(cancel: CancelToken(), onProgress: seen.add);
+      expect(seen, [0.5]);
+      expect(here.isReady, isTrue);
+      expect(here.setup, isNull);
+    });
+
     test('streams the output and keeps its end', () async {
       shell.handler = (_, _) async =>
           ShellResult(output: List.filled(100, 65)..[99] = 66, exitCode: 3);

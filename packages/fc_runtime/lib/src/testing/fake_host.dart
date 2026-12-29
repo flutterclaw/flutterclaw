@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:fc_core/fc_core.dart';
 
 import '../api/host.dart';
+import '../api/shell_setup.dart';
 import '../api/tool.dart';
 
 /// A platform that keeps everything in memory and records what it was asked.
@@ -237,7 +238,7 @@ final class FakeHostTools implements HostToolProvider {
 }
 
 /// A shell whose answers are written in the test.
-final class FakeShell implements ShellExecutor {
+final class FakeShell implements SetUpShell {
   FakeShell([this.handler]);
 
   /// Null answers every command with an empty, successful result.
@@ -250,6 +251,27 @@ final class FakeShell implements ShellExecutor {
 
   @override
   bool isReady = true;
+
+  /// What could be installed. Installing it succeeds, unless [onSetUp] says
+  /// something else.
+  @override
+  ShellSetup? setup;
+  Future<void> Function(CancelToken cancel, void Function(double)? onProgress)?
+  onSetUp;
+
+  /// How often it was set up.
+  int setUps = 0;
+
+  @override
+  Future<void> setUp({
+    required CancelToken cancel,
+    void Function(double done)? onProgress,
+  }) async {
+    setUps++;
+    await onSetUp?.call(cancel, onProgress);
+    isReady = true;
+    setup = null;
+  }
 
   @override
   Future<void> forget(ShellOwner owner) async => forgotten.add(owner);

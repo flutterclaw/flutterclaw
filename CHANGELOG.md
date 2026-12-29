@@ -89,8 +89,9 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **More of the phone.** Alarms and timers, the torch, steps and activity, changing and deleting events, reminders on iOS, and
   health data that works on Android.
 - **A new Linux on iPhone and iPad.** Agents install programs and run them there, as on Android. It is a small machine inside the
-  app that sleeps when nobody needs it. Install it once under **Server**, **Linux**; what your agents kept in the old one
-  moves in.
+  app that sleeps when nobody needs it. What your agents kept in the old one moves in.
+- **Linux when it is needed.** The first command of an agent asks whether Linux may be set up, says how much that takes, sets it
+  up and runs. You can also do it under **Server**, **Linux**.
 - **A home for each agent in Linux.** Agents, and machines that borrow the phone, do not see what others keep in
   their home folder and their temporary files.
 - **Back from version 1.** Agents send notifications, download files, read a PDF or a QR code in a picture, search for

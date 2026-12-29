@@ -199,6 +199,16 @@ void main() {
       expect(await prompt(), isNot(contains('under Linux')));
     });
 
+    test('and to call for it where the app can set it up', () async {
+      phone.host.shell = FakeShell()
+        ..isReady = false
+        ..setup = const ShellSetup(downloadBytes: 1, installedBytes: 1);
+      expect(
+        await prompt(),
+        allOf(contains('just call terminal'), isNot(contains('under Linux'))),
+      );
+    });
+
     test('but not to an agent that must not use it', () async {
       final agent = phone.runtime.agents.find('default')!;
       await phone.runtime.agents.save(

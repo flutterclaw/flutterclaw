@@ -7,6 +7,8 @@ import '../api/agent.dart';
 import '../api/principal.dart';
 import '../api/session.dart';
 import '../kernel/kernel.dart';
+import '../tools/policy/surface_resolver.dart';
+import '../tools/terminal/linux_setup.dart';
 import 'language_name.dart';
 import 'local_time.dart';
 import 'surface_note.dart';
@@ -227,7 +229,12 @@ Iterable<String> _toolNotes(
     for (final tool in kernel.host.tools.tools)
       tool.descriptor.name: ?tool.note,
   };
-  if (kernel.host.shell?.isReady == false) notes['terminal'] = _withoutLinux;
+  if (kernel.host.shell?.isReady == false) {
+    final isOffered =
+        linuxSetupOf(kernel) != null &&
+        originOf(kernel, audience, null).isOwner;
+    notes['terminal'] = isOffered ? _linuxOnDemand : _withoutLinux;
+  }
   if (notes.isEmpty) return const [];
   return [
     for (final view in kernel.tools.toolsOf(agent.id, by: audience))
@@ -242,6 +249,12 @@ const String _withoutLinux =
     'up. When a task needs commands, scripts or programs, say that the user can '
     'set it up in the settings of the app, under Linux, if this phone can run '
     'it.';
+
+const String _linuxOnDemand =
+    'The Linux system inside this app may not be set up yet. When a task needs '
+    'commands, scripts or programs, just call terminal (find it with '
+    'tool_search): the app then asks the user, sets Linux up and runs the '
+    'command. Do not send the user to the settings for it.';
 
 const String _finishing = '''
 # Finishing the job

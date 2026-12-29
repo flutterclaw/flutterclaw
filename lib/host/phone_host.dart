@@ -136,22 +136,25 @@ final class PhoneHost implements HostServices {
     };
     if (hasSandbox) {
       final sandbox = _sandbox = SandboxWatch(_native.sandbox);
-      shell = PhoneShell(sandbox);
-      linux = PhoneLinux(
+      final linux = this.linux = PhoneLinux(
         sandbox,
         hold: () => leases.start(WorkKind.transfer),
         isOnline: () => _status.value.isOnline,
         untilForeground: _untilForeground,
       );
-      var isUsable = sandbox.isUsable;
-      _listening.add(
-        sandbox.news.listen((_) {
-          if (isUsable == sandbox.isUsable) return;
-          isUsable = sandbox.isUsable;
-          // The agent looks again whether it can run commands.
-          _status.announce();
-        }),
-      );
+      final shell = this.shell = PhoneShell(sandbox, linux: linux);
+      var known = (shell.isReady, shell.setup);
+      // The agent looks again whether it can run commands, or set that up.
+      void review() {
+        final now = (shell.isReady, shell.setup);
+        if (now == known) return;
+        known = now;
+        _status.announce();
+      }
+
+      _listening
+        ..add(sandbox.news.listen((_) => review()))
+        ..add(linux.state.changes.listen((_) => review()));
     } else {
       shell = null;
       linux = NoLinux();
