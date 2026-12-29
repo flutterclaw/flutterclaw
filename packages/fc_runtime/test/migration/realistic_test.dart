@@ -251,7 +251,7 @@ void main() {
       'dm_policy': 'ask',
       'allow_from': ['100', '200', '300'],
       'groups': {
-        '-500': {'enabled': true, 'require_mention': true},
+        '-500': {'enabled': true, 'require_mention': false},
       },
     });
     // There the user had chosen that everybody can write.
