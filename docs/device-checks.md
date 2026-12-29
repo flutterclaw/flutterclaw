@@ -226,6 +226,14 @@ These are about Linux on an iPhone, with the oldest one there is and with a new 
     a VPN.
 63. Do the first part of 62 with the official phone apps of Hermes and OpenClaw on another phone. Nobody has tried them yet.
 
+Email, with an account at Gmail, at iCloud and at a service that no table knows. The tests know them only from their
+documentation:
+
+- Add each on the page *Email*. A wrong password says so, and the page for a password for apps opens at the right place.
+- Let the agent look for an email, read one with a file, answer it, mark it and move it to the trash. The answer stands
+  below the email it answers, and once in *Sent*.
+- Make a routine for an email from a certain person. It runs at the next look after that email came, and for no other.
+
 ## Routines that wait for something
 
 These need a phone that moves, and nobody has tried them yet.
