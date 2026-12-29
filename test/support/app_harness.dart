@@ -47,7 +47,10 @@ final class TestApp {
     FakeMachine? machine,
     List<FakeMachine>? others,
     FakeThisPhone? thisPhone,
-    Map<String, Object?> preferences = const {'welcomed': true},
+    Map<String, Object?> preferences = const {
+      'welcomed': true,
+      'news.server': true,
+    },
     bool isAndroid = true,
     bool isFromStore = false,
   }) : machine =

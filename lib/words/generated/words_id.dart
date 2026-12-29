@@ -5276,6 +5276,27 @@ class WordsId extends Words {
       'Arsipkan chat untuk menyingkirkannya dari daftar tanpa menghapusnya.';
 
   @override
+  String get chatsNewsTitle => 'Your phone is a server now';
+
+  @override
+  String get chatsNewsAlways =>
+      'Your agents answer in WhatsApp and other messengers, also while the app is closed.';
+
+  @override
+  String get chatsNewsOpen =>
+      'Your agents answer in WhatsApp and other messengers while the app is open.';
+
+  @override
+  String get chatsNewsApps =>
+      'They can also use the other apps on your phone, if you allow it.';
+
+  @override
+  String get chatsNewsServer => 'Open Server';
+
+  @override
+  String get chatsNewsWhatsapp => 'Go on with WhatsApp';
+
+  @override
   String get deedReadFileNow => 'Membaca file';
 
   @override

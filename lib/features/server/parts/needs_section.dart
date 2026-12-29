@@ -42,6 +42,7 @@ class ServerNeeds extends ConsumerWidget {
       for (final channel in phone.channels.all.watch(context))
         if (channel.isBroken) channel,
     ];
+    final oldNumber = phone.channels.oldWhatsApp.watch(context);
     final rows = [
       if (waiting > 0)
         FcRow(
@@ -61,6 +62,14 @@ class ServerNeeds extends ConsumerWidget {
           subtitle: words.channelAttention(channel),
           selected: context.showsBeside(ChannelSpot(channel.id)),
           onTap: () => context.open(ChannelSpot(channel.id)),
+        ),
+      if (oldNumber != null)
+        FcRow(
+          icon: FcIcon.message,
+          title: words.inboxOldWhatsapp,
+          subtitle: words.inboxOldWhatsappText('+$oldNumber'),
+          selected: context.showsBeside(const ChannelSpot('whatsapp')),
+          onTap: () => context.open(const ChannelSpot('whatsapp')),
         ),
       if (background.isFree == false && PowerMode.of(phone.settings).isOn)
         FcRow(

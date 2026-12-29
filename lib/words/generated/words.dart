@@ -8554,6 +8554,42 @@ abstract class Words {
   /// **'Archive a chat to put it away without losing it.'**
   String get chatsArchiveEmptyText;
 
+  /// Card above the chats, once, for somebody who had the app before this was possible
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone is a server now'**
+  String get chatsNewsTitle;
+
+  /// Below chatsNewsTitle, on Android
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents answer in WhatsApp and other messengers, also while the app is closed.'**
+  String get chatsNewsAlways;
+
+  /// Below chatsNewsTitle, on an iPhone
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents answer in WhatsApp and other messengers while the app is open.'**
+  String get chatsNewsOpen;
+
+  /// “They” are the agents. Follows chatsNewsAlways
+  ///
+  /// In en, this message translates to:
+  /// **'They can also use the other apps on your phone, if you allow it.'**
+  String get chatsNewsApps;
+
+  /// Button. Quotes appServer
+  ///
+  /// In en, this message translates to:
+  /// **'Open Server'**
+  String get chatsNewsServer;
+
+  /// Button. This phone is still linked to WhatsApp from version 1 of the app
+  ///
+  /// In en, this message translates to:
+  /// **'Go on with WhatsApp'**
+  String get chatsNewsWhatsapp;
+
   /// What an agent does at this moment, shown next to the time it takes: “Reading a file”. The agent is not named. All keys that end with Now are of this kind
   ///
   /// In en, this message translates to:

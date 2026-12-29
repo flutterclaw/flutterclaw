@@ -248,6 +248,16 @@ void main() {
     });
   });
 
+  testWidgets('a link of version 1 can be found here', (tester) async {
+    app.thisPhone.channels.oldWhatsApp.value = '34600000000';
+    await show(tester);
+    await tester.tap(await to(tester, shownWords.inboxOldWhatsapp));
+    await tester.pumpAndSettle();
+    expect(app.navigator.place.trailOf(Destination.server), const [
+      ChannelSpot('whatsapp'),
+    ]);
+  });
+
   testWidgets('its owner chooses how hard it tries', (tester) async {
     await show(tester);
     await tester.tap(await to(tester, shownWords.serverReliability));

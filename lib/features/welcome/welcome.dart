@@ -205,6 +205,7 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
   void _finish(AgentSummary? agent) {
     if (!mounted || _isOver) return;
     _isOver = true;
+    _preferences.knowsServer.value = true;
     _preferences.isWelcomed.value = true;
     if (agent == null) {
       AppNavigator.of(context).go(Destination.chats);

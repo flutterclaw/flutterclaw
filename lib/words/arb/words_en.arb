@@ -5551,6 +5551,30 @@
     "description": "The list of archived chats is empty"
   },
   "chatsArchiveEmptyText": "Archive a chat to put it away without losing it.",
+  "chatsNewsTitle": "Your phone is a server now",
+  "@chatsNewsTitle": {
+    "description": "Card above the chats, once, for somebody who had the app before this was possible"
+  },
+  "chatsNewsAlways": "Your agents answer in WhatsApp and other messengers, also while the app is closed.",
+  "@chatsNewsAlways": {
+    "description": "Below chatsNewsTitle, on Android"
+  },
+  "chatsNewsOpen": "Your agents answer in WhatsApp and other messengers while the app is open.",
+  "@chatsNewsOpen": {
+    "description": "Below chatsNewsTitle, on an iPhone"
+  },
+  "chatsNewsApps": "They can also use the other apps on your phone, if you allow it.",
+  "@chatsNewsApps": {
+    "description": "“They” are the agents. Follows chatsNewsAlways"
+  },
+  "chatsNewsServer": "Open Server",
+  "@chatsNewsServer": {
+    "description": "Button. Quotes appServer"
+  },
+  "chatsNewsWhatsapp": "Go on with WhatsApp",
+  "@chatsNewsWhatsapp": {
+    "description": "Button. This phone is still linked to WhatsApp from version 1 of the app"
+  },
   "deedReadFileNow": "Reading a file",
   "deedReadFileDone": "Read a file",
   "deedReadFileAsk": "{agent} wants to read a file",

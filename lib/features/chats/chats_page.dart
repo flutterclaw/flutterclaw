@@ -19,6 +19,7 @@ import 'chat_deeds.dart';
 import 'chat_feed_view.dart';
 import 'chats_top.dart';
 import 'new_chat_bar.dart';
+import 'news_card.dart';
 
 /// The chats of one machine or of all of them.
 class ChatsPage extends ConsumerStatefulWidget {
@@ -100,6 +101,7 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
                 children: [
                   const NeedsYouLine(),
                   LinkLine(machines.machines),
+                  const NewsCard(),
                   ChoiceLine(choice, onChanged: _choose),
                 ],
               ),

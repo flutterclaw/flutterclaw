@@ -29,6 +29,7 @@ class _Channels extends ConsumerWidget {
     final channels = ref.watch(thisPhoneProvider).channels;
     final all = channels.all.watch(context);
     final requests = channels.requests.watch(context);
+    final oldNumber = channels.oldWhatsApp.watch(context);
     final connected = [
       for (final channel in all)
         if (channel.isConfigured) channel,
@@ -76,7 +77,13 @@ class _Channels extends ConsumerWidget {
           child: FcSection(
             header: words.channelsAdd,
             footer: words.channelsText,
-            children: [for (final channel in others) _OfferRow(channel)],
+            children: [
+              for (final channel in others)
+                _OfferRow(
+                  channel,
+                  oldNumber: channel.id == 'whatsapp' ? oldNumber : null,
+                ),
+            ],
           ),
         ),
         const SliverSafeArea(top: false, sliver: SliverToBoxAdapter()),
@@ -120,9 +127,12 @@ class _ConnectedRow extends StatelessWidget {
 }
 
 class _OfferRow extends StatelessWidget {
-  const _OfferRow(this.channel);
+  const _OfferRow(this.channel, {this.oldNumber});
 
   final ChannelView channel;
+
+  /// The number of a link from version 1 that can go on.
+  final String? oldNumber;
 
   @override
   Widget build(BuildContext context) {
@@ -130,7 +140,10 @@ class _OfferRow extends StatelessWidget {
     return FcRow(
       leading: Mark.channel(channel.id, name: channel.name),
       title: channel.name,
-      subtitle: context.words.channelAbout(channel.id),
+      subtitle: switch (oldNumber) {
+        final number? => context.words.inboxOldWhatsappText('+$number'),
+        null => context.words.channelAbout(channel.id),
+      },
       selected: context.showsBeside(spot),
       onTap: () => context.open(spot),
     );
