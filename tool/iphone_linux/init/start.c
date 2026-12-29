@@ -160,10 +160,9 @@ pid_t fork_into(const Command *command, const Owner *owner) {
 void refuse(uint32_t id, const char *what) {
   char line[200];
   const int size = snprintf(line, sizeof(line), "%s: %s\n", what, strerror(errno));
-  const int32_t code = 126;
+  const EndBody body = {.code = 126, .is_gone = true};
   send_message(FROM_OUTPUT, id, line, (size_t)size);
-  send_message(FROM_ENDED, id, &code, sizeof(code));
-  send_message(FROM_GONE, id, NULL, 0);
+  send_message(FROM_ENDED, id, &body, sizeof(body));
 }
 
 const char *next_text(const char **at, const char *end) {

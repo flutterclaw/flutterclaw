@@ -342,8 +342,10 @@ static void take_text(char *to, size_t room, const uint8_t *from, size_t count) 
 
 static void handle(Machine *machine, const MessageHead *head, const uint8_t *body) {
   Control *const control = machine->control;
-  int32_t number = 0;
-  if (head->size >= sizeof(number)) memcpy(&number, body, sizeof(number));
+  uint32_t taken = 0;
+  EndBody end = {0};
+  if (head->kind == FROM_TAKEN && head->size >= sizeof(taken)) memcpy(&taken, body, sizeof(taken));
+  if (head->kind == FROM_ENDED && head->size >= sizeof(end)) memcpy(&end, body, sizeof(end));
   engine_lock();
   Command *const command = find(control, head->command);
   switch (head->kind) {
@@ -358,7 +360,7 @@ static void handle(Machine *machine, const MessageHead *head, const uint8_t *bod
       break;
     case FROM_TAKEN:
       if (command != NULL && !command->has_ended) {
-        command->credit += (uint32_t)number;
+        command->credit += taken;
         if (command->credit > PROTOCOL_CREDIT) command->credit = PROTOCOL_CREDIT;
         feed(machine, command);
       }
@@ -367,8 +369,9 @@ static void handle(Machine *machine, const MessageHead *head, const uint8_t *bod
       if (command != NULL && !command->has_ended) {
         command->has_ended = true;
         clear_input(command);
+        if (end.is_gone != 0) remove_command(machine, command);
         engine_unlock();
-        engine_ended(machine, head->command, number);
+        engine_ended(machine, head->command, end.code);
         return;
       }
       break;

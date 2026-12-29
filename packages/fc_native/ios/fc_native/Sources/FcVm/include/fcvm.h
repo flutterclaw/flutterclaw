@@ -62,7 +62,8 @@ void fcvm_stop(void);
 
 fcvm_state fcvm_current_state(void);
 
-// Commands and background processes that still live.
+// Commands and background processes that still live. A command that left nothing behind does not count any more when the
+// listener hears of its end.
 uint32_t fcvm_processes(void);
 
 // Whether an Alpine system is on the disk that this engine can use, and its version as given to fcvm_install.

@@ -36,8 +36,10 @@ static void on_output(void *context, uint32_t command, const uint8_t *bytes, siz
 
 static void on_ended(void *context, uint32_t command, int exit_code) {
   (void)context;
+  // The app asks here too, to know whether the machine may rest.
+  const uint32_t living = fcvm_processes();
   pthread_mutex_lock(&printing);
-  printf("ended %u %d\n", command, exit_code);
+  printf("ended %u %d %u\n", command, exit_code, living);
   fflush(stdout);
   pthread_mutex_unlock(&printing);
 }

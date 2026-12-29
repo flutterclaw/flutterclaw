@@ -19,7 +19,9 @@ struct Command {
   uint32_t id;  // 0 is a free place.
   char owner[80];
   pid_t process;
-  bool has_ended, is_terminal, closes_input, waits_for_room;
+  bool has_ended;
+  bool is_gone;  // The engine knows that nothing of it lives any more.
+  bool is_terminal, closes_input, waits_for_room;
   int output, input;  // For a terminal both are its other end.
   int group;          // Its cgroup.events.
   uint8_t *waiting;   // Input that the command has not taken.
