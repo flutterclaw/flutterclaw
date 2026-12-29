@@ -337,7 +337,7 @@ final class SandboxTests: XCTestCase {
   /// The machine that is compiled into the app, with an empty disk. Everything else needs the network.
   func testTheMachineOfTheAppStarts() async throws {
     let machine = Sandbox.ofThisPhone().room.machine
-    try XCTSkipUnless(machine.isIncluded, "This build has no machine")
+    XCTAssertTrue(machine.isIncluded, "Files are missing in `Machine/`")
     let folder = FileManager.default.temporaryDirectory
       .appendingPathComponent(UUID().uuidString, isDirectory: true)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
