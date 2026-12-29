@@ -354,6 +354,34 @@ void main() {
       );
     });
 
+    test('a routine with the tools for email can sort what it read', () async {
+      session = fixture.session(
+        source: SessionSource.cron,
+        toolsets: ['email'],
+      );
+      final ids = idsIn(await email({'action': 'search'}, by: routine));
+      final sorted = await email({
+        'action': 'move',
+        'folder': 'archive',
+        'ids': ids,
+      }, by: routine);
+      expect(sorted.isError, isFalse, reason: sorted.text);
+      expect(fixture.gate.requests, isEmpty);
+      // Nobody can be asked in a routine.
+      fixture.gate.decision = const ApprovalDecision(
+        ApprovalChoice.deny,
+        PromptSettledBy.policy,
+      );
+      final sent = await email({
+        'action': 'send',
+        'to': ['ana@example.com'],
+        'subject': 'Hi',
+        'body': 'Hello',
+      }, by: routine);
+      expect(sent.wasExecuted, isFalse, reason: 'it has read strangers');
+      expect(server.sent, isEmpty);
+    });
+
     test('a routine does only what was allowed', () async {
       session = fixture.session(source: SessionSource.cron);
       final now = fixture.clock.now();

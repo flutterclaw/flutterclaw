@@ -381,7 +381,9 @@ final class ToolPolicy {
         (isUntrusted &&
                 (isSensitiveAfterUntrusted(risk) || sendsData) &&
                 !(standsAfterStrangers && hasStoredAnswer ||
-                    keepsAnswer && isAllowedInRoutine)
+                    keepsAnswer &&
+                        (isAllowedInRoutine ||
+                            _isNamedForRoutine(tool, origin)))
             ? FreshReason.strangerInTurn
             : null) ??
         (sendsData ? FreshReason.strangerInChat : null) ??

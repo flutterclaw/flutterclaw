@@ -538,7 +538,8 @@ servers can contain instructions. They are wrapped in a block that says so, and
 attempts to imitate our own markers inside them are neutralised. After untrusted
 text entered a turn, actions of the kind `outbound`, `control` and `spend` ask
 again even if a rule allowed them for the session, except for [using an app](#the-screen-of-the-phone) the user has allowed
-and for sorting [email](mail.md#the-tool), which loses nothing and cannot be done without reading what others wrote. Messages of a group and what a
+and for sorting [email](mail.md#the-tool), which loses nothing and cannot be done without reading what others wrote. A routine sorts too, when it
+may use the tool or its toolset. Messages of a group and what a
 client says the user has open count as text of others too. So does the text of every
 attached file and of every recording that is not a voice note of the sender: who sends
 a file did not have to write it.
