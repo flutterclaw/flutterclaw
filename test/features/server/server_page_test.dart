@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -94,6 +96,35 @@ void main() {
       await tester.pumpAndSettle();
       expect(app.serverWatch.isServed.value, isTrue);
       expect(mode(), 'charging');
+    });
+  });
+
+  group('nothing moves away under the finger', () {
+    final row = find.text('Connect a messenger');
+
+    setUp(() => app.outside.isFree = false);
+
+    testWidgets('the rows come when the phone has answered', (tester) async {
+      final answer = Completer<void>();
+      app.outside.answer = answer.future;
+      await app.pump(tester, at: _server, settle: false);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(row, findsNothing);
+      answer.complete();
+      await tester.pump();
+      await tester.pump();
+      final place = tester.getTopLeft(row);
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(row), place);
+      expect(find.text('Android slows this app down'), findsOneWidget);
+    });
+
+    testWidgets('and without its answer after a moment', (tester) async {
+      app.outside.answer = Completer<void>().future;
+      await app.pump(tester, at: _server, settle: false);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(row, findsOneWidget);
     });
   });
 

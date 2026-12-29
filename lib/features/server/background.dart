@@ -17,6 +17,7 @@ final class Background {
     this.stop,
     this.readings,
     this.isKnown = false,
+    this.isComing = false,
   });
 
   /// See [Outside.isFreeInBackground].
@@ -27,6 +28,10 @@ final class Background {
 
   /// False until the phone has answered.
   final bool isKnown;
+
+  /// Whether the phone is about to answer. A page that shows its rows before that
+  /// moves them away under the finger.
+  final bool isComing;
 }
 
 /// Asks the phone when the page opens, when the user comes back from the
@@ -41,8 +46,16 @@ class WithBackground extends ConsumerStatefulWidget {
 }
 
 class _WithBackgroundState extends ConsumerState<WithBackground> {
-  Background _background = const Background();
+  /// Every phone answers sooner. One that does not must not keep a page empty.
+  static const Duration _patience = Duration(milliseconds: 800);
+
+  Background _background = const Background(isComing: true);
   int _look = 0;
+
+  late final Timer _late = Timer(
+    _patience,
+    () => setState(() => _background = const Background()),
+  );
 
   late final AppLifecycleListener _life = AppLifecycleListener(
     onResume: () => unawaited(_ask()),
@@ -53,6 +66,7 @@ class _WithBackgroundState extends ConsumerState<WithBackground> {
   void initState() {
     super.initState();
     _life;
+    _late;
     final phone = ref.read(thisPhoneProvider);
     _listening = [
       for (final Live<Object?> live in [
@@ -75,6 +89,7 @@ class _WithBackgroundState extends ConsumerState<WithBackground> {
       _readings(),
     ).wait;
     if (!mounted || look != _look) return;
+    _late.cancel();
     setState(
       () => _background = Background(
         isFree: isFree,
@@ -98,6 +113,7 @@ class _WithBackgroundState extends ConsumerState<WithBackground> {
   @override
   void dispose() {
     _life.dispose();
+    _late.cancel();
     for (final subscription in _listening) {
       unawaited(subscription.cancel());
     }

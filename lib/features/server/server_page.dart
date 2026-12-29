@@ -70,7 +70,11 @@ class ServerPage extends ConsumerWidget {
             ),
             const SizedBox(height: FcSpace.x8),
           ])
-            SliverToBoxAdapter(child: part),
+            // What the phone says adds rows between the others.
+            SliverOffstage(
+              offstage: background.isComing,
+              sliver: SliverToBoxAdapter(child: part),
+            ),
         ],
       ),
     );

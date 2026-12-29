@@ -58,16 +58,17 @@ class _ServerActivityState extends ConsumerState<ServerActivity> {
   @override
   Widget build(BuildContext context) {
     final words = context.words;
+    final feed = _chats.state.watch(context);
     // Pinned ones come first in a feed, and are not the last ones.
     final chats = [
-      for (final chat in _chats.state.watch(context).chats)
+      for (final chat in feed.chats)
         if (chat.lastActiveAt != null) chat,
     ]..sort((a, b) => b.lastActiveAt!.compareTo(a.lastActiveAt!));
     final next = _next(context);
     return FcSection(
       header: words.serverActivity,
       children: [
-        if (chats.isEmpty)
+        if (chats.isEmpty && !feed.isLoading)
           FcRow(
             icon: FcIcon.chats,
             title: words.serverActivityNone,

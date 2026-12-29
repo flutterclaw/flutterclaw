@@ -343,8 +343,14 @@ final class FakeOutside implements Outside {
   /// What the system does to the app in the background.
   bool? isFree = true;
 
+  /// Until then the phone has not said it.
+  Future<void>? answer;
+
   @override
-  Future<bool?> isFreeInBackground() async => isFree;
+  Future<bool?> isFreeInBackground() async {
+    if (answer case final answer?) await answer;
+    return isFree;
+  }
 
   @override
   Future<void> askForBackground() => _check('background');
