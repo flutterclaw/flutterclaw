@@ -17,7 +17,7 @@ import 'package:fc_llm/testing.dart';
 /// over, [otherwise] answers. Calls beside the conversation, such as the title
 /// of a new one, never use up a line: see [aside]. The scripted model stops at
 /// once when its request is cancelled, as a real one does.
-final class ScriptedModel implements LlmBackend {
+final class ScriptedModel with ScriptedLive implements LlmBackend {
   final FakeLlm _base = FakeLlm();
   final List<ScriptedReply> _script = [];
   int _calls = 0;

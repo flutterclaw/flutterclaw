@@ -13,12 +13,15 @@ import '../catalog/catalog_updater.dart';
 import '../catalog/discovery.dart';
 import '../catalog/model_registry.dart';
 import '../http/llm_http.dart';
+import '../live/live_call.dart';
+import '../live/live_models.dart';
 import '../media/image_maker.dart';
 import '../media/media_catalog.dart';
 import '../media/media_runner.dart';
 import '../media/transcriber.dart';
 import '../model/error.dart';
 import '../model/event.dart';
+import '../model/live.dart';
 import '../model/media_work.dart';
 import '../model/model_info.dart';
 import '../model/request.dart';
@@ -201,6 +204,33 @@ final class LlmRouter implements LlmBackend {
       );
     }
     return (provider, model, routeOf(provider, task, catalog.info(ref))!);
+  }
+
+  @override
+  List<LiveModel> liveModels(String providerId) {
+    final provider = _core.providers.provider(providerId);
+    return provider == null ? const [] : knownLiveModels(provider);
+  }
+
+  @override
+  LiveModel? liveModel(ModelRef ref) {
+    final provider = _core.providers.provider(ref.provider);
+    final traits = provider == null ? null : liveTraits(provider, ref);
+    return traits == null ? null : LiveModel(ref: ref, name: traits.name);
+  }
+
+  @override
+  Future<LiveSession> openLive(LiveRequest request) async {
+    final id = request.models.first.provider;
+    final provider = _core.providers.provider(id);
+    if (provider == null) {
+      throw LlmException(
+        LlmFailure.notConfigured,
+        'The provider "$id" is not set up.',
+        provider: id,
+      );
+    }
+    return LiveCall.open(_core, provider, request, parent: _closed);
   }
 
   /// Runs [work] until [cancel] or [close] ends it.

@@ -11,7 +11,7 @@ import 'support.dart';
 
 /// Signs in with a code that the user types in the browser. The user never does
 /// it for the second one.
-final class _SigningModel with WithoutMedia implements LlmBackend {
+final class _SigningModel with WithoutMedia, WithoutLive implements LlmBackend {
   final FakeLlm _base = FakeLlm();
   int _signIns = 0;
   final Map<String, Completer<Credential>> _waiting = {};

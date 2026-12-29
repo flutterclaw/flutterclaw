@@ -526,7 +526,7 @@ void main() {
 }
 
 /// Offers a sign-in in the browser.
-final class _BrowserLlm implements LlmBackend {
+final class _BrowserLlm with WithoutLive implements LlmBackend {
   final FakeLlm _fake = FakeLlm();
 
   @override

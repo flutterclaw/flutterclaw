@@ -1,6 +1,7 @@
 import 'package:meta/meta.dart';
 
 import '../model/client.dart';
+import '../model/live.dart';
 import '../model/media_work.dart';
 import '../model/model_info.dart';
 import 'provider.dart';
@@ -65,7 +66,8 @@ final class SignIn {
 }
 
 /// Everything the runtime asks of model providers.
-abstract interface class LlmBackend implements LlmClient, MediaClient {
+abstract interface class LlmBackend
+    implements LlmClient, MediaClient, LiveClient {
   /// Providers that can be connected, most useful first.
   List<ProviderInfo> get knownProviders;
 
