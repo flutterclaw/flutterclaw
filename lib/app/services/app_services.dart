@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import '../../local/this_phone.dart';
 import '../state/preferences.dart';
 import 'app_lock.dart';
+import 'call_line.dart';
 import 'lending_desk.dart';
 import 'linux_home.dart';
 import 'log_book.dart';
@@ -33,6 +34,7 @@ final class AppServices {
     required this.notices,
     required this.linux,
     required this.speech,
+    required this.line,
     required this.recordings,
     required this.outside,
     required this.log,
@@ -50,6 +52,7 @@ final class AppServices {
   final Notices notices;
   final LinuxHome linux;
   final Speech speech;
+  final CallLine line;
   final Recordings recordings;
   final Outside outside;
   final LogBook log;
@@ -69,6 +72,7 @@ final class AppServices {
     noticesProvider.overrideWithValue(notices),
     linuxProvider.overrideWithValue(linux),
     speechProvider.overrideWithValue(speech),
+    lineProvider.overrideWithValue(line),
     recordingsProvider.overrideWithValue(recordings),
     outsideProvider.overrideWithValue(outside),
     logProvider.overrideWithValue(log),
@@ -119,6 +123,9 @@ final lendingProvider = _given<LendingDesk>();
 final noticesProvider = _given<Notices>();
 final linuxProvider = _given<LinuxHome>();
 final speechProvider = _given<Speech>();
+
+/// The microphone and the loudspeaker of a live call.
+final lineProvider = _given<CallLine>();
 
 /// Voice messages and other sounds in chats.
 final recordingsProvider = _given<Recordings>();

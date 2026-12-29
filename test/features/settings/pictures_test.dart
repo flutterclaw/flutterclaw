@@ -28,7 +28,12 @@ void _fill(TestApp app) {
   app
     ..fillWithSamples()
     // The user is in, and the app would ask the next one.
-    ..lockAgainst(NativeUnlock.yes);
+    ..lockAgainst(NativeUnlock.yes)
+    ..thisPhone.voiceCalls.setup.value = const CallSetup(
+      providers: ['gemini'],
+      voices: ['Kore', 'Puck'],
+      voice: 'Puck',
+    );
   app.log
     ..add(
       LogLine(at: app.now, level: Level.INFO, source: 'app', text: 'Started'),

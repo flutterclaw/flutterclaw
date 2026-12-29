@@ -15658,6 +15658,60 @@ abstract class Words {
   /// **'Same as the phone'**
   String get settingsVoiceSameAsPhone;
 
+  /// Section and sheet. Talking with an agent over an open connection to an AI model that itself hears and speaks
+  ///
+  /// In en, this message translates to:
+  /// **'Live calls'**
+  String get settingsCalls;
+
+  /// No description provided for @settingsCallsBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Account for calls'**
+  String get settingsCallsBy;
+
+  /// No description provided for @settingsCallsVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice in calls'**
+  String get settingsCallsVoice;
+
+  /// No description provided for @settingsCallsAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get settingsCallsAuto;
+
+  /// No description provided for @settingsCallsAutoText.
+  ///
+  /// In en, this message translates to:
+  /// **'With agents whose own account can do it'**
+  String get settingsCallsAutoText;
+
+  /// No description provided for @settingsCallsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsCallsOff;
+
+  /// No description provided for @settingsCallsOffText.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone recognizes what you say and reads the answers aloud'**
+  String get settingsCallsOffText;
+
+  /// No description provided for @settingsCallsText.
+  ///
+  /// In en, this message translates to:
+  /// **'When you talk with an agent of this phone, the AI model hears your voice itself, and you can interrupt it. The company of the account receives the sound. This costs more than writing.'**
+  String get settingsCallsText;
+
+  /// No description provided for @settingsCallsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'With a Google Gemini account, the AI model hears your voice itself when you talk with an agent of this phone, and you can interrupt it.'**
+  String get settingsCallsNone;
+
   /// No description provided for @settingsVoiceCannot.
   ///
   /// In en, this message translates to:
@@ -17181,6 +17235,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'The chat shows why.\nTap to continue.'**
   String get talkNoAnswerHint;
+
+  /// The connection to the AI provider broke during a live call with an agent. Also read aloud
+  ///
+  /// In en, this message translates to:
+  /// **'The call was cut off'**
+  String get talkDropped;
+
+  /// Short notice. A call in which the AI provider hears and speaks could not start, so the phone recognizes speech and reads answers aloud instead
+  ///
+  /// In en, this message translates to:
+  /// **'The live call did not work. Your agent listens the usual way now.'**
+  String get talkPlain;
 
   /// Read aloud when the agent could not answer
   ///

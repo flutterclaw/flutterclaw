@@ -28,12 +28,14 @@ chats, and it holds no keys. With a password, all of it is encrypted, the keys t
 | Chats and answers | Your own Hermes and OpenClaw machines | If you connect them |
 | What you allowed a machine to use, such as your calendar | That machine and the AI provider it uses | If you lend the phone to it, for each ability |
 | Chats, agents, files and routines of this phone | The programs and devices you let in under **Settings, This phone, Who can use this phone** | While they are connected. There you see who has access, and can end it |
-| What you say | The speech recognition of your phone. Apple or Google may process it on their servers | When you dictate or talk |
+| What you say | The speech recognition of your phone. Apple or Google may process it on their servers | When you dictate, or talk without a live call |
+| The sound of your voice, and what the agent answers | The AI provider that holds the call, such as Google. By itself only the one the agent uses anyway; **Settings, Voice, Live calls** chooses another one or turns it off, and the phone does it then | In a live call, from its beginning to its end, unless you mute it. The app keeps the words in the chat and not the sound |
 | What a tool of a connected service needs | That service | If you connect it and an agent uses it |
 | What a program in the Linux of Android sends | Where that program connects | When an agent runs it |
 
 These companies handle your data by their own terms. Read those of the company whose model you use: it sees the most. A free model has
-a price of another kind: whoever runs it may use what you write.
+a price of another kind: whoever runs it may use what you write. The free plan of Google Gemini is such a case, also for what you say in a live
+call.
 
 The app also fetches the public list of models from models.dev, skills from clawhub.ai or GitHub when you look for one, and on Android,
 in the edition with Linux, the system image from alpinelinux.org. These requests say nothing about you except the address of your

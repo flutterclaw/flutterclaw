@@ -291,6 +291,7 @@ final class AppCore {
       notices: host.notices,
       linux: host.linux,
       speech: parts.speech,
+      line: parts.line,
       recordings: parts.recordings,
       outside: parts.outside,
       log: _log,

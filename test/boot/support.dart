@@ -20,6 +20,7 @@ import 'package:flutterclaw/host/secrets/phone_secrets.dart';
 import 'package:flutterclaw/host/secrets/secret_vault.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 
+import '../support/fake_calls.dart';
 import '../support/fake_services.dart'
     show FakeOutside, FakeRecordings, FakeSpeech;
 
@@ -64,6 +65,7 @@ final class AppPhone {
   final Directory root = Directory.systemTemp.createTempSync('boot_');
   final vault = MemoryVault();
   final speech = FakeSpeech();
+  final line = FakeCallLine();
   final recordings = FakeRecordings();
   final outside = FakeOutside();
   final isInTalk = LiveValue(false);
@@ -134,6 +136,7 @@ final class AppPhone {
     return PhoneParts(
       phone: phone,
       speech: speech,
+      line: line,
       recordings: recordings,
       outside: outside,
       files: TemporaryFiles(base: () async => Directory(paths.temporary)),

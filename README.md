@@ -39,7 +39,8 @@ answers their questions, and lends them the phone as a device, one ability at a 
 **Routines.** Every morning, every two hours, on Monday at nine, or once. They run while the app is closed as far as the system
 allows; [energy.md](docs/architecture/energy.md) says what that means on each platform.
 
-**Talk.** A conversation with your voice, on the phone's own speech recognition and voices.
+**Talk.** A conversation with your voice, on the phone's own speech recognition and voices with every model. With a Google Gemini
+account it is a live call: the model hears you and speaks by itself, you can interrupt it, and it uses the agent's tools.
 
 **Pictures, files and voice notes,** in the app and in messengers. If your model cannot hear, one of your accounts or the phone itself
 writes the recording down. Agents can make pictures too.
@@ -96,7 +97,7 @@ data. [migration.md](docs/architecture/migration.md) lists what becomes what and
   can run yourself would wake the phone for a question or a message.
 - **WhatsApp.** Today it needs a Hermes or OpenClaw machine that has it; the app shows and answers those chats.
 - **A `phone` command in the Linux of the Android edition**, so that scripts of an agent can use the phone's tools.
-- **Live voice** through a model that hears and speaks by itself, and voice notes as answers in messengers.
+- **Live calls with more companies** than Google, and voice notes as answers in messengers.
 - **Writing Word, Excel and PowerPoint files.** Agents read them today, and write them only with Python in the `full` edition.
 - **The official mobile app of Hermes** has not been tried with the phone's gateway.
 

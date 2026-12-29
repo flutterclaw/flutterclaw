@@ -23,6 +23,10 @@ enum SoundUse {
 
   /// The microphone is on. The recognizer sets up the sound by itself.
   hearing,
+
+  /// A model hears the user and speaks, both at once, as on the telephone. Other
+  /// apps stop.
+  call,
 }
 
 enum SoundEvent {
@@ -71,6 +75,8 @@ final class SoundDesk {
   Future<SoundSession>? _session;
   StreamSubscription<SoundEvent>? _subscription;
 
+  bool _isCalling = false;
+
   /// What the system has been told last.
   SoundUse? _current;
 
@@ -85,6 +91,14 @@ final class SoundDesk {
 
   /// Whether the user and an agent talk, from the first word to the last.
   Live<bool> get isInTalk => _isInTalk;
+
+  /// Whether the microphone of a [SoundUse.call] is on. Only from then on is it
+  /// a talk: the service of Android may not hold a microphone that the user has
+  /// not allowed yet.
+  set isCalling(bool value) {
+    _isCalling = value;
+    _update();
+  }
 
   /// False when the system refuses. Even then [release] has to follow.
   Future<bool> take(SoundUse use) {
@@ -101,6 +115,7 @@ final class SoundDesk {
   }
 
   Future<bool> isInCall() async {
+    if (_uses.contains(SoundUse.call)) return true;
     try {
       return await (await _opened()).isInCall();
     } on Exception catch (error) {
@@ -111,6 +126,7 @@ final class SoundDesk {
 
   Future<void> close() async {
     _uses.clear();
+    _isCalling = false;
     _update();
     if (_session != null) await _mutex.run(() => _apply(isForced: false));
     await _subscription?.cancel();
@@ -122,7 +138,9 @@ final class SoundDesk {
 
   Future<bool> _apply({required bool isForced}) async {
     final use = SoundUse.values.lastWhereOrNull(_uses.contains);
-    if (use == _current && !(isForced && use != null)) return true;
+    // What is read aloud during a call goes the way of the call.
+    final isFree = use != null && use != SoundUse.call;
+    if (use == _current && !(isForced && isFree)) return true;
     try {
       final session = await _opened();
       // A change would stop the recognizer.
@@ -166,7 +184,7 @@ final class SoundDesk {
   void _update() {
     _isTalking.value = _uses.any((use) => use != SoundUse.music);
     _hasVoice.value = _uses.any((use) => use.index > SoundUse.recording.index);
-    _isInTalk.value = _uses.contains(SoundUse.talk);
+    _isInTalk.value = _isCalling || _uses.contains(SoundUse.talk);
   }
 }
 

@@ -76,6 +76,25 @@ and the permissions the phone asks for when you dictate for the first time. It l
 
 Both cost extra: a minute of speech well below one cent, a picture a few cents.
 
+## Live calls
+
+With a Google Gemini account, talking with an agent of this phone is a live call: a model for calls hears your voice itself and
+answers aloud. You can speak at any time, also to interrupt it. It has the tools, the memory and the chat of the agent, and what was
+said is in the chat afterwards. When it needs your permission, a card appears, and only a finger answers it: a spoken yes does not
+count. The call goes on while you use another app or the phone is locked.
+
+**Settings**, **Voice**, **Live calls** has the choices:
+
+- **Account for calls**: by itself only agents that use the account anyway hold live calls. Choose the account to have
+  all of them do so, whatever model they think with, or turn live calls off.
+- **Voice in calls**: one of 30.
+
+Without such an account the phone recognizes what you say and reads the answers aloud, with every model. The app also does that when a
+call cannot begin, and says so.
+
+A live call costs more than writing, some cents for a minute in which both speak. The model is the best the account has;
+`voice_call.model` in [the configuration](configuration.md) names another one.
+
 ## When a model does not answer
 
 Under **If it doesn’t answer**, tap **Add a fallback model**. Best take one from another company. The fallbacks

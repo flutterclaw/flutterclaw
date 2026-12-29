@@ -22,6 +22,7 @@ TalkWords talkWords(
     TalkRest.notSent => words.talkNotSentAloud,
     TalkRest.question => words.talkNeedsYou,
     TalkRest.failed => words.talkFailedAloud,
+    TalkRest.dropped => words.talkDropped,
     TalkRest.quiet ||
     TalkRest.interrupted ||
     TalkRest.headphonesGone => words.talkPaused,
@@ -60,7 +61,7 @@ final class TalkLook {
           : words.doing(
               DeedOfTool(step.tool, step.arguments, target: step.target),
             ),
-      hint: words.talkAdd,
+      hint: state.isLive ? null : words.talkAdd,
     ),
     Speaking() => TalkLook(FcVoiceState.speaking, hint: words.talkInterrupt),
     Resting(:final reason) => TalkLook._resting(
@@ -86,6 +87,7 @@ final class TalkLook {
       TalkRest.notSent => (words.talkNotSent, words.talkNotSentHint),
       TalkRest.question => (words.talkWaits, null),
       TalkRest.failed => (words.talkNoAnswer, words.talkNoAnswerHint),
+      TalkRest.dropped => (words.talkDropped, words.talkGoOn),
     };
     return TalkLook(FcVoiceState.paused, status: status, hint: hint);
   }

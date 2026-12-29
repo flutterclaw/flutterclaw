@@ -9847,6 +9847,18 @@
   },
   "settingsVoiceLanguage": "Language you speak",
   "settingsVoiceSameAsPhone": "Same as the phone",
+  "settingsCalls": "Live calls",
+  "@settingsCalls": {
+    "description": "Section and sheet. Talking with an agent over an open connection to an AI model that itself hears and speaks"
+  },
+  "settingsCallsBy": "Account for calls",
+  "settingsCallsVoice": "Voice in calls",
+  "settingsCallsAuto": "Automatic",
+  "settingsCallsAutoText": "With agents whose own account can do it",
+  "settingsCallsOff": "Off",
+  "settingsCallsOffText": "The phone recognizes what you say and reads the answers aloud",
+  "settingsCallsText": "When you talk with an agent of this phone, the AI model hears your voice itself, and you can interrupt it. The company of the account receives the sound. This costs more than writing.",
+  "settingsCallsNone": "With a Google Gemini account, the AI model hears your voice itself when you talk with an agent of this phone, and you can interrupt it.",
   "settingsVoiceCannot": "This phone can’t read aloud.",
   "settingsVoiceOffline": "This voice needs the internet. Connect, or choose another one.",
   "settingsLookTheme": "Theme",
@@ -10527,6 +10539,14 @@
   "talkNotSentHint": "Tap to try again",
   "talkNoAnswer": "There is no answer",
   "talkNoAnswerHint": "The chat shows why.\nTap to continue.",
+  "talkDropped": "The call was cut off",
+  "@talkDropped": {
+    "description": "The connection to the AI provider broke during a live call with an agent. Also read aloud"
+  },
+  "talkPlain": "The live call did not work. Your agent listens the usual way now.",
+  "@talkPlain": {
+    "description": "Short notice. A call in which the AI provider hears and speaks could not start, so the phone recognizes speech and reads answers aloud instead"
+  },
   "talkFailedAloud": "That didn’t work. The chat shows why.",
   "@talkFailedAloud": {
     "description": "Read aloud when the agent could not answer"

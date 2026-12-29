@@ -137,7 +137,7 @@ FlutterClaw has no accounts of its own. People bring an account of an AI provide
 2. Write “What is on my calendar today?”. The agent asks for permission in the app, then the system asks for the calendar.
 3. An answer can be reported in its menu: Report this answer.
 
-Audio in the background is for spoken conversations (Talk). Fetch and processing are for routines at set times.
+Audio in the background is for spoken conversations (Talk). With a Google Gemini key such a conversation is a live call, which goes on while the phone is locked. Fetch and processing are for routines at set times.
 The local network is used to find and reach computers of the user that run Hermes Agent or OpenClaw. Nothing there is needed to try the app.
 Pages without https are allowed only in the browser of the agents, which opens any page the user asks for.
 ```

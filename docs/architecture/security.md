@@ -534,9 +534,13 @@ happens silently, so the owner learns of it.
 **What it does not stop.** Whoever holds the phone while it is unlocked can read notices,
 if they show what is in them, refuse a request and stop a run. For five minutes
 after the owner opened a picker from the app, or on Android a link, coming back needs no
-proof. A conversation by voice stops in front of the door and goes on behind it. Whoever
-has the open app can read all chats, write to the agents, answer their requests and change
-other settings, such as the mode for permissions, MCP servers and routines.
+proof. A conversation by voice stops in front of the door and goes on behind it. A live call also
+goes on while the phone is locked or another app is open, like a telephone call: until it
+ends, whoever is near the phone speaks as the owner. Actions that ask still wait for a
+finger on the card, behind the door, and a spoken yes counts for nothing. After ten minutes
+without a word the call ends. Whoever has the open app can read all chats, write to the
+agents, answer their requests and change other settings, such as the mode for permissions,
+MCP servers and routines.
 
 Without the lock, a minute is enough to make an access key, to sign in from another device, or
 to make a backup without a password and take it along. Keys and devices are listed under

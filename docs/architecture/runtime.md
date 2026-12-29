@@ -371,6 +371,10 @@ call gets only a part of it. For the same reason nothing is summarized during a 
 servers hear the voice of the user is not for the app to choose. `off` leaves the recognition and the voices of the
 phone.
 
+In the app, `LiveTalk` (`lib/features/talk`) holds the call with the page of *Talk*, and `Talk` takes over when there is none. The
+sound goes from `NativeLine` of `fc_native`, which takes the echo out, through the isolate of the app to the runtime and back. A call
+in a new chat creates its session first, and a call without a word leaves none behind.
+
 ## Memory and skills
 
 Memory is small on purpose: 2,200 characters of notes and 1,375 about the user,

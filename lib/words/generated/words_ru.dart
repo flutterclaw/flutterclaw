@@ -9979,6 +9979,36 @@ class WordsRu extends Words {
   String get settingsVoiceSameAsPhone => 'Как на телефоне';
 
   @override
+  String get settingsCalls => 'Live calls';
+
+  @override
+  String get settingsCallsBy => 'Account for calls';
+
+  @override
+  String get settingsCallsVoice => 'Voice in calls';
+
+  @override
+  String get settingsCallsAuto => 'Automatic';
+
+  @override
+  String get settingsCallsAutoText => 'With agents whose own account can do it';
+
+  @override
+  String get settingsCallsOff => 'Off';
+
+  @override
+  String get settingsCallsOffText =>
+      'The phone recognizes what you say and reads the answers aloud';
+
+  @override
+  String get settingsCallsText =>
+      'When you talk with an agent of this phone, the AI model hears your voice itself, and you can interrupt it. The company of the account receives the sound. This costs more than writing.';
+
+  @override
+  String get settingsCallsNone =>
+      'With a Google Gemini account, the AI model hears your voice itself when you talk with an agent of this phone, and you can interrupt it.';
+
+  @override
   String get settingsVoiceCannot => 'Этот телефон не умеет читать вслух.';
 
   @override
@@ -10898,6 +10928,13 @@ class WordsRu extends Words {
   @override
   String get talkNoAnswerHint =>
       'Причина видна в чате.\nНажмите, чтобы продолжить.';
+
+  @override
+  String get talkDropped => 'The call was cut off';
+
+  @override
+  String get talkPlain =>
+      'The live call did not work. Your agent listens the usual way now.';
 
   @override
   String get talkFailedAloud => 'Не получилось. Причина видна в чате.';

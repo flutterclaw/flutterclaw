@@ -9564,6 +9564,36 @@ class WordsKo extends Words {
   String get settingsVoiceSameAsPhone => '휴대폰과 같음';
 
   @override
+  String get settingsCalls => 'Live calls';
+
+  @override
+  String get settingsCallsBy => 'Account for calls';
+
+  @override
+  String get settingsCallsVoice => 'Voice in calls';
+
+  @override
+  String get settingsCallsAuto => 'Automatic';
+
+  @override
+  String get settingsCallsAutoText => 'With agents whose own account can do it';
+
+  @override
+  String get settingsCallsOff => 'Off';
+
+  @override
+  String get settingsCallsOffText =>
+      'The phone recognizes what you say and reads the answers aloud';
+
+  @override
+  String get settingsCallsText =>
+      'When you talk with an agent of this phone, the AI model hears your voice itself, and you can interrupt it. The company of the account receives the sound. This costs more than writing.';
+
+  @override
+  String get settingsCallsNone =>
+      'With a Google Gemini account, the AI model hears your voice itself when you talk with an agent of this phone, and you can interrupt it.';
+
+  @override
   String get settingsVoiceCannot => '이 휴대폰에서는 소리 내어 읽기를 사용할 수 없어요.';
 
   @override
@@ -10449,6 +10479,13 @@ class WordsKo extends Words {
 
   @override
   String get talkNoAnswerHint => '이유는 채팅에서 확인하세요.\n계속하려면 탭하세요.';
+
+  @override
+  String get talkDropped => 'The call was cut off';
+
+  @override
+  String get talkPlain =>
+      'The live call did not work. Your agent listens the usual way now.';
 
   @override
   String get talkFailedAloud => '처리하지 못했어요. 이유는 채팅에서 확인하세요.';

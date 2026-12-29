@@ -116,6 +116,21 @@ AudioSessionConfiguration configurationFor(SoundUse use) => switch (use) {
     androidAudioFocusGainType: AndroidAudioFocusGainType.gainTransient,
     androidWillPauseWhenDucked: true,
   ),
+  // The mode for calls takes the voice of the agent out of what is heard.
+  SoundUse.call => AudioSessionConfiguration(
+    avAudioSessionCategory: AVAudioSessionCategory.playAndRecord,
+    avAudioSessionCategoryOptions:
+        AVAudioSessionCategoryOptions.defaultToSpeaker |
+        AVAudioSessionCategoryOptions.allowBluetooth,
+    avAudioSessionMode: AVAudioSessionMode.voiceChat,
+    androidAudioAttributes: const AndroidAudioAttributes(
+      contentType: AndroidAudioContentType.speech,
+      usage: AndroidAudioUsage.voiceCommunication,
+    ),
+    androidAudioFocusGainType: AndroidAudioFocusGainType.gainTransient,
+    // A chime in between does not end it.
+    androidWillPauseWhenDucked: false,
+  ),
 };
 
 const _spoken = AndroidAudioAttributes(

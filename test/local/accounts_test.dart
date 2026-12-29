@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_llm/fc_llm.dart';
-import 'package:fc_llm/testing.dart' show FakeLlm, WithoutMedia;
+import 'package:fc_llm/testing.dart' show FakeLlm, WithoutLive, WithoutMedia;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 

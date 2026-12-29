@@ -57,7 +57,7 @@ Paths without a beginning are below `packages/`.
 | **Automations** | The heartbeat became an ordinary automation (8.1, 11.5) | Own way: no heartbeat. An old `HEARTBEAT.md` becomes a paused routine | `migration/routine_import.dart` |
 | | Missed runs, waiting after failures, pause after many of them (3.8, 4.x) | Taken in the form of Hermes: one run for all missed ones, pause after five failures | `services/cron` |
 | | Watchers and events as triggers (7.1, 10.10) | Left out: they keep a phone awake | |
-| **Voice** | Realtime *Talk* over the gateway (5.12) | Own way: *Talk* uses the speech recognition and voices of the phone with every model. Gateway clients are refused | `lib/features/talk` of the app |
+| **Voice** | Realtime *Talk* over the gateway (5.12) | Own way: *Talk* with an agent of the phone is a live call when its account can hold one (Gemini), with the session, tools and cards of every turn. Otherwise it uses the speech recognition and voices of the phone, with every model. Gateway clients are refused | [runtime.md](runtime.md#voice-calls), `lib/features/talk` of the app |
 | **Security** | Fences around text from outside, checked addresses, redaction (3.2 to 11.12) | Own way, see [below](#security-defects-of-version-1) | [security.md](security.md) |
 | **Performance, energy** | Fewer events (11.5), slow clients dropped, no wake-up for nothing (5.3) | Taken, and stricter: no timer while idle | [energy.md](energy.md), [performance.md](performance.md) |
 

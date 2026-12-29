@@ -97,7 +97,7 @@ routines, the alarm rings again after 15 minutes, three times at most.
 
 Work that is under way holds a lease, and iOS gives all leases together some seconds, about
 half a minute. Then they expire, the turn stands still, and it goes on when the app is
-opened or woken again. Two things last longer:
+opened or woken again. Some things last longer:
 
 - From iOS 26 on, a turn that the user started with a tap asks for time of its own
   (`BGContinuedProcessingTask`). The system shows it with its progress and a button that
@@ -106,9 +106,19 @@ opened or woken again. Two things last longer:
   gets what is left of the common time.
 - A background task of the system, for a routine. All leases end with it.
 
+- A live call. The system keeps an app awake that records and plays, so the turns of the call go on as well.
+
 The Live Activity of a run says after five minutes without news that it does not know how
 things stand. While the process is awake the app renews it before that, without a change
 to show. Once iOS suspends the app nobody does, and then the words are true.
+
+## During a live call
+
+A call keeps the microphone, the loudspeaker and one connection open. It goes on without the screen: on Android with the
+service of the type `microphone`, which begins while the app is in view, on iOS with the background mode `audio`. All
+of it ends with the call, and the call ends when the user hangs up, when another app or a telephone call takes the
+sound, when headphones go away, when the connection cannot be made again, and after ten minutes without a word. A
+muted call goes on, but nothing the microphone hears is sent.
 
 ## Rules
 

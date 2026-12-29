@@ -33,6 +33,9 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   `/background` gives a task a chat of its own.
 - **Outside the app.** Share text and files to an agent from any app. Ask, talk or run a routine with Siri and Shortcuts, from
   widgets, Control Center, or a quick settings tile on Android. Answer and approve from the notification.
+- **Talk** works with every model, on the speech recognition and the voices of the phone. With a Google Gemini account it is a live
+  call: the model hears and speaks by itself, and you can interrupt it. It uses the tools of the agent, asks for permission on a
+  card, writes what was said into the chat, and goes on while the phone is locked.
 - **Pictures, files and voice notes** with every model: attach them, or paste a picture or a file that you copied in another
   app. What a model cannot hear is written down first, by one of your accounts or on the phone. Agents read PDF and Office
   files, and make pictures with OpenAI, Gemini, OpenRouter or xAI.
@@ -63,8 +66,6 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - WhatsApp by the unofficial protocol. It works through a Hermes or OpenClaw server.
 - The HTTP webhook of version 1. The API server does the same with keys and in the format of OpenAI.
 - Automation rules, geofences and watchers, e-mail accounts, and Perplexity as a search service.
-- Voice calls with Gemini Live. **Talk** is the successor: it works with every model and uses the speech recognition and the
-  voices of the phone.
 - Services (MCP) that are started by a command or use the old SSE transport. Services with a current HTTP address work.
 - The tool that wrote spreadsheets. In the `full` edition an agent can use Python for it.
 - The search for pictures on the web, and spoken answers to voice notes in messengers. Voice notes are understood, and answered

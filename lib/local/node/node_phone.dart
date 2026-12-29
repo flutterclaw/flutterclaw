@@ -17,6 +17,7 @@ import 'settings.dart';
 import 'storage/node_storage.dart';
 import 'storage/replacing.dart';
 import 'trouble_of.dart';
+import 'voice_calls.dart';
 import 'web_search.dart';
 
 final Logger _log = Logger('app.phone');
@@ -48,6 +49,7 @@ final class NodePhone implements ThisPhone {
     services = NodeServices(link);
     webSearch = NodeWebSearch(link);
     mediaWork = NodeMediaWork(link);
+    voiceCalls = NodeVoiceCalls(link);
     connections = NodeConnections(link);
     settings = NodeSettings(link);
     storage = NodeStorage(
@@ -75,6 +77,8 @@ final class NodePhone implements ThisPhone {
   late final NodeWebSearch webSearch;
   @override
   late final NodeMediaWork mediaWork;
+  @override
+  late final NodeVoiceCalls voiceCalls;
   @override
   late final NodeConnections connections;
   @override
@@ -140,6 +144,7 @@ final class NodePhone implements ThisPhone {
     ...services.mirrors,
     ...webSearch.mirrors,
     ...mediaWork.mirrors,
+    ...voiceCalls.mirrors,
     ...connections.mirrors,
     ...settings.mirrors,
     ...storage.mirrors,

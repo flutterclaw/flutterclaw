@@ -9,6 +9,8 @@ import 'package:fc_runtime/fc_runtime.dart' show configSchemaIn;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutterclaw/local/this_phone.dart';
 
+import 'fake_calls.dart';
+
 /// What the screens asked the phone for. Shared by all parts of [FakeThisPhone].
 final class CallLog {
   final List<String> all = [];
@@ -47,6 +49,7 @@ final class FakeThisPhone implements ThisPhone {
     services = FakeServices(_calls);
     webSearch = FakeWebSearch(_calls);
     mediaWork = FakeMediaWork(_calls);
+    voiceCalls = FakeVoiceCalls(_calls);
     connections = FakeConnections(_calls);
     settings = FakePhoneSettings(_calls);
     storage = FakeStorage(_calls);
@@ -89,6 +92,9 @@ final class FakeThisPhone implements ThisPhone {
 
   @override
   late final FakeMediaWork mediaWork;
+
+  @override
+  late final FakeVoiceCalls voiceCalls;
 
   @override
   late final FakeConnections connections;
