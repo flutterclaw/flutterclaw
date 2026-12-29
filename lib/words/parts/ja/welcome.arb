@@ -122,10 +122,6 @@
   "welcomeNoteWebhookAbout": "末尾は :8642/v1/tasks です。オンにするには、「このスマートフォン」でほかのエージェントからの接続を許可してください。キーは以前と同じです。",
   "welcomeNoteSignal": "Signalの新しいメッセージは新しいチャットになります",
   "welcomeNoteSignalAbout": "以前のチャットは引き続き読むことができます。",
-  "welcomeNotePlay": "このバージョンにはない機能があります",
-  "welcomeNotePlayAbout": "ほかのアプリの操作、場所の検知、Linuxコマンドの実行はできません。",
-  "welcomeNoteAppleMessengers": "メッセージアプリには、アプリを開いている間に返信します",
-  "welcomeNoteAppleMessengersAbout": "サーバーモードは、充電器につないだ状態でアプリを開いたままにします。ここをタップして試せます。",
   "welcomeNoteApple": "このバージョンにはLinuxがありません",
   "welcomeNoteAppleAbout": "このデバイスでは、エージェントはコマンドを実行できなくなりました。"
 }

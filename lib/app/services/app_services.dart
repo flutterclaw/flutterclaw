@@ -107,12 +107,8 @@ final class AppFacts {
   final String deviceName;
   final String systemVersion;
 
-  /// Not in the version from the Play Store, nor on iOS.
+  /// Not on iOS, which lets no app use another one.
   final bool canControlScreen;
-
-  /// The edition from GitHub, which may also keep the phone awake on battery and
-  /// notice places while the app is closed.
-  bool get isFullEdition => canControlScreen;
 }
 
 Provider<T> _given<T>() =>

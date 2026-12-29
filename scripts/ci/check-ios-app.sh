@@ -21,3 +21,11 @@ if has requestAlwaysAuthorization && ! has NSLocationAlwaysAndWhenInUseUsageDesc
   echo "FAIL: the app asks for the location \"always\" and does not say why." >&2
   exit 1
 fi
+
+# Linux starts from these two. Without them the app has none and only says so.
+for file in kernel initrd; do
+  if [ -z "$(find "$app" -path "*/Machine/$file" -size +0 -print -quit)" ]; then
+    echo "FAIL: Machine/$file of Linux is missing in $1" >&2
+    exit 1
+  fi
+done

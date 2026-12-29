@@ -95,6 +95,18 @@ void main() {
       expect(changed()!.previous, isNull, reason: 'it was taken away');
     });
 
+    test('takes one back that still waits to go out', () async {
+      messenger.isOnline = false;
+      await call({'action': 'react', 'reaction': '👍'});
+      await call({'action': 'react', 'reaction': ''});
+      messenger.isOnline = true;
+      await pumpEventQueue();
+      expect(
+        messenger.sent.map((it) => (it.change!.sign, it.change!.previous)),
+        [('👍', null), ('', '👍')],
+      );
+    });
+
     test('corrects and deletes what the agent sent there', () async {
       final id = await send('See you at 7');
       await call({'action': 'edit', 'message_id': id, 'message': 'At 8'});
@@ -140,13 +152,74 @@ void main() {
     expect(cards.map((card) => card.action), [
       'To: Ana (telegram:42)\n'
           'Message until now: See you at 7\nNew text: At 8',
-      'To: Ana (telegram:42)\nDelete for everybody: See you at 7',
+      'To: Ana (telegram:42)\nDelete for everybody: At 8',
       'To: Ana (telegram:42)\nReact with 👍 to: What about dinner?',
     ]);
     expect(cards.map((card) => card.scope).toSet(), {'telegram:42'});
     expect(cards.map((card) => card.facts.operation), [
       'edit', 'delete', 'react', //
     ]);
+  });
+
+  test('a card shows the message as it stands now', () async {
+    final id = await send('See you at 7');
+    await inApp({'action': 'edit', 'message_id': id, 'message': 'At 8'});
+    await inApp({'action': 'edit', 'message_id': id, 'message': 'At 9'});
+    expect(
+      fixture.gate.requests.last.action.action,
+      contains('Message until now: At 8\nNew text: At 9'),
+    );
+    await inApp({'action': 'delete', 'message_id': id});
+    expect(
+      fixture.gate.requests.last.action.action,
+      endsWith('Delete for everybody: At 9'),
+    );
+  });
+
+  test('what is deleted cannot be corrected or deleted again', () async {
+    final id = await send('See you at 7');
+    await call({'action': 'delete', 'message_id': id});
+    for (final action in ['edit', 'delete']) {
+      final result = await call({
+        'action': action,
+        'message_id': id,
+        'message': 'At 8',
+      });
+      expect(result.isError, isTrue);
+      expect(result.text, contains('deleted already'));
+    }
+    expect(messenger.sent, hasLength(2));
+  });
+
+  test('a bot that takes the place of another counts anew', () async {
+    final before = await send('Old', ids: ['7']);
+    await call({'action': 'delete', 'message_id': before});
+    fixture.clock.advance(const Duration(minutes: 1));
+    final id = await send('New', ids: ['7']);
+    await call({'action': 'edit', 'message_id': id, 'message': 'Newer'});
+    expect(changed()!.act, MessageAct.edit);
+    final list = await call({'action': 'list', 'target': 'telegram:42'});
+    expect(list.text, contains('- $id (yours): Newer'));
+    expect(list.text, isNot(contains(before)));
+  });
+
+  test('a card without an id says that it is about the question', () async {
+    await fixture.configure({
+      'approvals': {
+        'tools': {'send_message': 'ask'},
+      },
+    });
+    await call({'action': 'react', 'reaction': '👍'});
+    expect(
+      fixture.gate.requests.single.action.action,
+      'React with 👍 to: the message that is being answered',
+    );
+  });
+
+  test('a reaction is no text that a card cuts short', () async {
+    final result = await call({'action': 'react', 'reaction': 'words ' * 30});
+    expect(result.text, contains('single emoji'));
+    expect(messenger.sent, isEmpty);
   });
 
   test('a rule against a chat holds for its messages', () async {

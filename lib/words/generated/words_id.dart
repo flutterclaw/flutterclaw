@@ -2622,6 +2622,13 @@ class WordsId extends Words {
   String get appsRemove => 'Hapus';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => 'Saat Anda tidak ada';
 
   @override
@@ -2638,43 +2645,6 @@ class WordsId extends Words {
   @override
   String get appsWakeLock =>
       'Ponsel dengan PIN, pola, atau sidik jari tetap terkunci, dan agen tidak bisa memakai aplikasi lain sampai Anda membuka kuncinya. Kunci yang terbuka dengan geser bukan halangan.';
-
-  @override
-  String get appsStoreTitle => 'Tidak ada di edisi ini';
-
-  @override
-  String get appsStoreText =>
-      'Google Play tidak mengizinkan aplikasi seperti ini mengetuk dan membaca di aplikasi lain. Edisi dari GitHub bisa.';
-
-  @override
-  String get appsStoreGet => 'Lihat edisi di GitHub';
-
-  @override
-  String get appsStoreMove =>
-      'Edisi itu menggantikan aplikasi ini dan menyimpan datanya. Jika ponsel menolak memasangnya, hapus dulu aplikasi ini. Menghapusnya akan menghapus datanya, jadi buat cadangan di “Penyimpanan” sebelumnya.';
-
-  @override
-  String get appsStoreCan => 'Yang berfungsi di sini';
-
-  @override
-  String get appsStoreOpen => 'Membuka aplikasi dan link';
-
-  @override
-  String get appsStoreOpenMore =>
-      'Agen Anda menampilkan aplikasi, halaman, atau tempat di peta ke layar.';
-
-  @override
-  String get appsStoreShare => 'Menyiapkan lalu menyerahkan';
-
-  @override
-  String get appsStoreShareMore =>
-      'Pesan, email, atau file, yang Anda kirim sendiri';
-
-  @override
-  String get appsStoreClock => 'Alarm, timer, kalender, dan musik';
-
-  @override
-  String get appsStoreClockMore => 'Tanpa membuka aplikasi lain itu';
 
   @override
   String get askAllowed => 'Anda mengizinkannya';
@@ -4929,6 +4899,28 @@ class WordsId extends Words {
   }
 
   @override
+  String get chatFirstAsk => 'How would you like to begin?';
+
+  @override
+  String chatFirstAskMore(String agent) {
+    return '$agent wants to get to know you';
+  }
+
+  @override
+  String get chatFirstWrite => 'Write';
+
+  @override
+  String chatFirstWriteMore(String agent) {
+    return '$agent says hello here in the chat';
+  }
+
+  @override
+  String get chatFirstTalk => 'Talk';
+
+  @override
+  String get chatFirstTalkMore => 'Like a short call';
+
+  @override
   String get chatIdeaMeet => 'Kenali saya';
 
   @override
@@ -5339,6 +5331,10 @@ class WordsId extends Words {
   @override
   String get chatsNewsAlways =>
       'Agen Anda menjawab di WhatsApp dan aplikasi perpesanan lain, juga saat aplikasi ditutup.';
+
+  @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
 
   @override
   String get chatsNewsOpen =>
@@ -7968,6 +7964,10 @@ class WordsId extends Words {
       'Saat ini Android tidak mengizinkan FlutterClaw berjalan sendiri. Aplikasi akan mencoba lagi nanti. Jika Anda membuka aplikasi sekali, agen Anda bisa langsung dihubungi.';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'Siap';
 
   @override
@@ -8702,13 +8702,6 @@ class WordsId extends Words {
   @override
   String get phoneLinuxCannotWhy =>
       'Ponsel ini tidak bisa menjalankannya. Agen Anda tetap bisa bekerja dengan file, web, dan semua hal lain tanpanya.';
-
-  @override
-  String get phoneLinuxLeftOut => 'Tidak ada di aplikasi dari Google Play';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Play tidak mengizinkan aplikasi menjalankan program yang bukan bawaannya. Edisi lengkap FlutterClaw bisa. Edisi itu ada di halaman proyek di GitHub, bukan di toko aplikasi.';
 
   @override
   String get phoneSound => 'What agents play';
@@ -10268,14 +10261,15 @@ class WordsId extends Words {
       'Anda atau Android menghentikannya. Sampai Anda memulainya, agen Anda hanya menjawab selagi aplikasi terbuka.';
 
   @override
-  String get serverWhileOpen => 'Aktif selagi aplikasi terbuka';
-
-  @override
   String get serverSwitch => 'Jawab terus-menerus';
 
   @override
   String get serverSwitchOn =>
       'Agen Anda bekerja juga saat aplikasi ditutup dan layar mati. Android menampilkan notifikasi untuk itu.';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff =>
@@ -10287,6 +10281,10 @@ class WordsId extends Words {
   @override
   String get serverChargingWhy =>
       'Tanpa pengisi daya, agen hanya menjawab selagi aplikasi terbuka.';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10670,10 +10668,6 @@ class WordsId extends Words {
   @override
   String get serverRunNot =>
       'Seharusnya berjalan tetapi tidak. Anda atau Android menghentikannya. Ketuk di sini untuk memulainya.';
-
-  @override
-  String get serverRunApple =>
-      'iPhone hanya mengizinkan agen bekerja selagi aplikasi terbuka. Mode server menjaganya tetap terbuka.';
 
   @override
   String serverAccountFine(String names) {
@@ -12253,10 +12247,6 @@ class WordsId extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      'Ponsel tetap terjaga selagi diisi daya. Saat memakai baterai, ponsel tidur bila bisa dan memeriksa koneksinya setiap beberapa menit.';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       'Ponsel tetap terjaga selagi diisi daya, dan saat memakai baterai selagi WhatsApp, Discord, Slack, atau Signal terhubung. Selain itu, ponsel memeriksa koneksinya setiap beberapa menit.';
 
   @override
@@ -13329,21 +13319,6 @@ class WordsId extends Words {
 
   @override
   String get welcomeNoteSignalAbout => 'Chat lama masih ada untuk dibaca.';
-
-  @override
-  String get welcomeNotePlay => 'Beberapa hal tidak ada di versi ini';
-
-  @override
-  String get welcomeNotePlayAbout =>
-      'Versi ini tidak bisa mengendalikan aplikasi lain, mengenali tempat, atau menjalankan perintah Linux.';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'Aplikasi perpesanan dijawab selagi aplikasi terbuka';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'Mode server menjaga aplikasi tetap terbuka di pengisi daya. Ketuk di sini untuk mencobanya.';
 
   @override
   String get welcomeNoteApple => 'Linux tidak ada di versi ini';

@@ -288,10 +288,13 @@ void main() {
 
     testWidgets('iOS keeps no time while the app is closed', (tester) async {
       await editor(tester, isAndroid: false);
-      expect(find.textContaining('iOS decides when a routine'), findsOneWidget);
+      expect(
+        find.textContaining('When iOS has closed the app'),
+        findsOneWidget,
+      );
       expect(find.textContaining('server mode open'), findsOneWidget);
       await repeat(tester, 'Only when I start it');
-      expect(find.textContaining('iOS decides when a routine'), findsNothing);
+      expect(find.textContaining('When iOS has closed the app'), findsNothing);
     });
 
     testWidgets('Android can be a little late', (tester) async {

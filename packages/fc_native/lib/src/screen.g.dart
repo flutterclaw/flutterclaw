@@ -870,6 +870,8 @@ class ScreenApp {
     required this.isProtected,
     required this.isBrowser,
     required this.isMessenger,
+    required this.isSystem,
+    required this.hasIcon,
   });
 
   String packageName;
@@ -885,8 +887,22 @@ class ScreenApp {
   /// It opens the links of a messenger in which agents answer.
   bool isMessenger;
 
+  /// It came with the phone.
+  bool isSystem;
+
+  /// The user can open it. Without this it only works for other apps.
+  bool hasIcon;
+
   List<Object?> _toList() {
-    return <Object?>[packageName, name, isProtected, isBrowser, isMessenger];
+    return <Object?>[
+      packageName,
+      name,
+      isProtected,
+      isBrowser,
+      isMessenger,
+      isSystem,
+      hasIcon,
+    ];
   }
 
   Object encode() {
@@ -901,6 +917,8 @@ class ScreenApp {
       isProtected: result[2]! as bool,
       isBrowser: result[3]! as bool,
       isMessenger: result[4]! as bool,
+      isSystem: result[5]! as bool,
+      hasIcon: result[6]! as bool,
     );
   }
 
@@ -917,7 +935,9 @@ class ScreenApp {
         _deepEquals(name, other.name) &&
         _deepEquals(isProtected, other.isProtected) &&
         _deepEquals(isBrowser, other.isBrowser) &&
-        _deepEquals(isMessenger, other.isMessenger);
+        _deepEquals(isMessenger, other.isMessenger) &&
+        _deepEquals(isSystem, other.isSystem) &&
+        _deepEquals(hasIcon, other.hasIcon);
   }
 
   @override
@@ -926,7 +946,7 @@ class ScreenApp {
 
   @override
   String toString() {
-    return 'ScreenApp(packageName: $packageName, name: $name, isProtected: $isProtected, isBrowser: $isBrowser, isMessenger: $isMessenger)';
+    return 'ScreenApp(packageName: $packageName, name: $name, isProtected: $isProtected, isBrowser: $isBrowser, isMessenger: $isMessenger, isSystem: $isSystem, hasIcon: $hasIcon)';
   }
 }
 
@@ -1351,7 +1371,7 @@ class _PigeonCodec extends StandardMessageCodec {
 /// the call fails with `notFound`, when another one is in front by now, such as a
 /// question for a permission.
 ///
-/// Only [apps] and [openApp] without the bar work in every build for Android.
+/// [apps], [opensFromAnywhere], [openAddress] and [openApp] without the bar need no access.
 ///
 /// Every action fails with `locked` while the phone is locked, with `protected`
 /// on screens we never touch (password managers, payment, system permission
@@ -1626,7 +1646,8 @@ class ScreenHostApi {
   }
 
   /// While the bar is shown, it completes when the app is on the screen.
-  /// Otherwise this app has to be there, or it fails with `background`.
+  /// Otherwise it fails with `background` when this app is not there and
+  /// [opensFromAnywhere] is false.
   Future<void> openApp(String packageName) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.ScreenHostApi.openApp$pigeonVar_messageChannelSuffix';
@@ -1667,9 +1688,32 @@ class ScreenHostApi {
     );
   }
 
-  Future<List<ScreenApp>> apps() async {
+  /// Those with an icon, or really all of them.
+  Future<List<ScreenApp>> apps(bool isAll) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.ScreenHostApi.apps$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[isAll],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as List<Object?>).cast<ScreenApp>();
+  }
+
+  /// Whether an app or an address opens while another app is in front: Android
+  /// lets those do it that may operate other apps or show themselves above them.
+  Future<bool> opensFromAnywhere() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.ScreenHostApi.opensFromAnywhere$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -1682,7 +1726,28 @@ class ScreenHostApi {
       pigeonVar_channelName,
       isNullValid: false,
     );
-    return (pigeonVar_replyValue! as List<Object?>).cast<ScreenApp>();
+    return pigeonVar_replyValue! as bool;
+  }
+
+  /// In the app made for it, under the same conditions as [openApp]. Fails with
+  /// `notFound` when there is none.
+  Future<void> openAddress(String address) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.ScreenHostApi.openAddress$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[address],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   /// Shows who controls the phone and a stop button above every app. Actions

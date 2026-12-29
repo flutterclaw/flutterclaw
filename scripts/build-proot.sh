@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds PRoot, which runs the Linux programs of the sandbox, for every kind of phone, and puts it
-# where only the edition `full` takes it from: android/app/src/full/jniLibs.
+# where the app takes it from: android/app/src/main/jniLibs.
 #
 #   scripts/build-proot.sh
 #
@@ -23,7 +23,7 @@ api=26
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 work=$root/.proot-build
-libraries=$root/android/app/src/full/jniLibs
+libraries=$root/android/app/src/main/jniLibs
 
 fail() {
   echo "$*" >&2

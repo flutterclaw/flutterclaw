@@ -749,8 +749,9 @@ JsonMap configSchemaIn(Phrases say) => {
           'title': say('When agents can be reached'),
           'description': say(
             'open: while the app is open. charging: also while the phone '
-            'charges. always: all the time, on Android only. auto: always '
-            'once the phone has an agent and an account, otherwise open.',
+            'charges. always: all the time, on iOS until the system ends the '
+            'app. auto: always once the phone has an agent and an account, '
+            'otherwise open.',
           ),
           'default': 'auto',
         },
@@ -759,8 +760,8 @@ JsonMap configSchemaIn(Phrases say) => {
           'title': say('How well agents can be reached'),
           'description': say(
             'While they can be reached all the time, on Android only. auto: '
-            'the phone stays awake while it charges and, in the edition from '
-            'GitHub, while WhatsApp, Discord, Slack or Signal is connected. '
+            'the phone stays awake while it charges, and on battery while '
+            'WhatsApp, Discord, Slack or Signal is connected. '
             'Otherwise it looks at its connections every few minutes. '
             'maximum: it always stays awake, which needs much more battery. '
             'saving: it never stays awake for this, and answers can be late.',

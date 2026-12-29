@@ -2,7 +2,7 @@
 
 What neither the tests nor the [simulators and emulators](device-tests.md) prove: the systems of real phones, their cameras,
 microphones and networks, other apps, and hours that really pass. Go through the list in this order before a release, with an
-iPhone with iOS 26 and an Android phone with the edition `full`. Every step says what must happen. The steps for the night come
+iPhone with iOS 26 and an Android phone. Every step says what must happen. The steps for the night come
 last, and both phones do them at the same time.
 
 ## Both phones
@@ -154,8 +154,8 @@ Repeat 28 and 29 with the oldest iPhone there is.
     and let it lie until the screen is off. A message from Telegram and a routine with a named app both wake it.
     With a PIN it stays locked, and the agent says why. A routine that opens another app is refused.
 45. Without the screen control ask an agent to open another app and the pages of the settings for Wi-Fi, sound and battery. They
-    open. Ask for a bank app. It is refused. In
-    the edition of Google Play the page **Use other apps** says why it is not there and leads to GitHub.
+    open. Ask for a bank app. It is refused. Then turn on **Open apps at any time** under **Use other apps**, leave the app and
+    ask from a messenger: the app and a web page open above what you are doing. Turn it off again: the agent says that it needs you.
 46. Ask for a picture of a page with a card number typed in. It shows dots. Copy an access key in the settings of the app: from
     Android 13 on the preview of the system shows dots, and the clipboard of the keyboard does not keep the key.
 47. Turn all speech engines off in the settings of the phone, then have something read. The app says that it cannot. Choose a voice
@@ -170,8 +170,7 @@ Repeat 28 and 29 with the oldest iPhone there is.
     also after a restart and after an update of the app.
 50. Let an agent run `pkill -9 -f flutterclaw` in Linux. It may end other commands, and the app goes on.
 51. Install the app anew and set it up with an agent and an account. When no page covers the app any more it asks whether the
-    agents may stay on. *Continue* shows the question of the system in the edition `full`, and the page about the battery of the
-    app in the edition `play`. Repeat it with *Not now*: it does not ask again after the next start, and *Battery use* on
+    agents may stay on. *Continue* shows the question of the system. Repeat it with *Not now*: it does not ask again after the next start, and *Battery use* on
     *Server* still leads to the same question.
 52. Turn the phone off for an hour, then on, and unlock it. A notice says from when to when the agents were off, because the phone
     was off, and *Server* says it too. Restart it right after that: there is no other notice.
@@ -192,8 +191,8 @@ Repeat 28 and 29 with the oldest iPhone there is.
 56. Search the web with Brave and with Tavily. Have pictures made by OpenAI, Gemini, OpenRouter and xAI, by xAI also from two
     pictures of yours. Have a voice note written down by each account that can.
 57. Connect Hermes Desktop and a client of OpenClaw to the phone, chat, answer a question for a permission and stop an answer. Then
-    lock the phone in the middle of an answer. On Android with *All the time* the computer goes on. When the iPhone stops the app,
-    the computer says that the connection is gone, and has everything once the app is open again. Repeat it with mobile data over
+    lock the phone in the middle of an answer. With *Answer all the time* the computer goes on. Turn that off on the
+    iPhone: when iOS stops the app, the computer says that the connection is gone, and has everything once the app is open again. Repeat it with mobile data over
     a VPN.
 58. Do the first part of 57 with the official phone apps of Hermes and OpenClaw on another phone. Nobody has tried them yet.
 
@@ -221,10 +220,31 @@ These need a phone that moves, and nobody has tried them yet.
 62. Look at the use of the battery in the settings of both phones after some hours without work. The app has no entry of note.
 63. Android, all night with the phone lying still and Telegram, Discord and WhatsApp connected: write to each from another phone in
     the evening, at some hour of the night and before anybody touches the phone. Do it four times: with and without the exception
-    from battery optimization, on a charger and not. On the charger, and with the exception in the edition `full`, answers come within a
+    from battery optimization, on a charger and not. On the charger, and with the exception, answers come within a
     minute. Otherwise they come within a quarter of an hour, or an hour in deep sleep, and no message is lost.
 64. Repeat the night on battery with *How well agents can be reached* at *Save battery* and at *Always at once*, and write down what
     the battery lost each time.
+
+## An iPhone behind other apps
+
+Nobody has tried these on an iPhone yet. Set up an account and Telegram or WhatsApp, and touch nothing on the page *Server*.
+
+- Go to the home screen: the lock screen shows that the agents answer, what is connected and what was last. Lock the iPhone, wait
+  ten minutes and write from another phone: the answer comes within some seconds. The same after a night, on battery and on a
+  charger. Write down what the battery lost.
+- Play music in another app before and after leaving FlutterClaw. It goes on, just as loud, and its controls stay.
+- Take a telephone call of some seconds and one of five minutes, and ask Siri something. Each time messages are answered again
+  within a minute after the end, without opening the app.
+- Connect and take away headphones and a loudspeaker over Bluetooth while the iPhone is locked. Messages are answered after that.
+- Hold a live call with an agent, let one play music, and have an answer read aloud, each with the iPhone locked. The sound is
+  as it should be, and messages are answered afterwards.
+- Turn on Low Power Mode: messages are still answered.
+- Press *Stop* on the lock screen: it goes away and nothing is answered until the app is opened.
+- Swipe the app away: the Live Activity is gone within some seconds. Restart the iPhone: nothing is answered. Open the app once and
+  leave it: messages are answered again.
+- Open an app that needs much memory, such as a game, and write down whether iOS ends FlutterClaw.
+- *Only while charging*: with the cable in, open the app once and leave it. It answers until the cable is pulled out.
+- Connect a computer in the same Wi-Fi, lock the iPhone and chat from the computer.
 
 ## Server mode
 

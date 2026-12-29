@@ -187,7 +187,7 @@ final class DeviceHealth implements HealthRecords {
           if (!writable.contains(entry.metric)) {
             throw PhoneUnavailable(
               Obstacle.unsupported,
-              'This edition of the app cannot write ${entry.metric.wireName}.',
+              'This phone cannot write ${entry.metric.wireName}.',
             );
           }
         }

@@ -50,26 +50,29 @@ final class PhonePlayer implements Player {
 
   /// The sound that is on its way. Nobody waits in the queue behind it: what
   /// comes later completes this with the reason, and it is given up at once.
-  Completer<Never>? _coming;
+  _Coming? _coming;
 
   @override
-  Future<void> play(Uri source, {String? title, String? artist}) => guard(
-    'play this',
-    () {
-      if (!const {'file', 'http', 'https'}.contains(source.scheme)) {
-        throw const PhoneFailed('Only files and addresses of the web play.');
-      }
-      _giveUp('Something else was played instead.');
-      final coming = _coming = Completer()..future.ignore();
-      return _change(() => _play(source, coming, title: title, artist: artist))
-          .whenComplete(() {
+  Future<void> play(Uri source, {String? title, String? artist}) =>
+      guard('play this', () {
+        if (!const {'file', 'http', 'https'}.contains(source.scheme)) {
+          throw const PhoneFailed('Only files and addresses of the web play.');
+        }
+        _giveUp('Something else was played instead.');
+        final coming = _coming = _Coming(source, title: title, artist: artist);
+        return _change(
+          () => _play(coming).whenComplete(() async {
             if (_coming == coming) _coming = null;
-          });
-    },
-  );
+            // It was kept for this one.
+            if (_music == null && _coming == null) {
+              await _sound.release(SoundUse.music);
+            }
+          }),
+        );
+      });
 
   void _giveUp(String reason) {
-    _coming?.completeError(PhoneFailed(reason));
+    _coming?.givenUp.completeError(PhoneFailed(reason));
     _coming = null;
   }
 
@@ -85,7 +88,7 @@ final class PhonePlayer implements Player {
 
   void _show() {
     final music = _music;
-    if (music == null) return _board.clear();
+    if (music == null) return _showComing();
     final machine = music.machine;
     _board.show((
       source: music.source,
@@ -98,20 +101,42 @@ final class PhonePlayer implements Player {
     ));
   }
 
-  Future<void> _play(
-    Uri source,
-    Completer<Never> coming, {
-    String? title,
-    String? artist,
-  }) async {
-    await _end(_music);
+  /// Between one sound and the next the controls stay: Android would not let a
+  /// service begin again while the user is elsewhere.
+  void _showComing() {
+    final coming = _coming;
+    if (coming == null || !_board.isShown) return _board.clear();
+    _board.show((
+      source: coming.source,
+      title: coming.title,
+      artist: coming.artist,
+      place: Duration.zero,
+      length: null,
+      isWanted: true,
+      isHeard: false,
+    ));
+  }
+
+  Future<void> _play(_Coming coming) async {
+    // Without giving the sound back, or another app would go on until this one
+    // is loaded.
+    if (_music case final before?) {
+      _music = null;
+      await _close(before);
+    }
     // Given up before it was its turn.
-    if (coming.isCompleted) await coming.future;
-    final music = _Music(_create(), source, title: title, artist: artist);
+    if (coming.givenUp.isCompleted) await coming.givenUp.future;
+    _show();
+    final music = _Music(
+      _create(),
+      coming.source,
+      title: coming.title,
+      artist: coming.artist,
+    );
     try {
       await Future.any([
-        music.machine.load(source).timeout(_patience),
-        coming.future,
+        music.machine.load(coming.source).timeout(_patience),
+        coming.givenUp.future,
       ]);
     } on PhoneFailed {
       unawaited(_close(music));
@@ -353,7 +378,19 @@ final class PhonePlayer implements Player {
   });
 
   /// The user pressed something on the lock screen, on headphones or a watch.
-  void _onWish(BoardWish wish) => _later((music) async {
+  void _onWish(BoardWish wish) {
+    if (_coming == null) return _later((music) => _follow(wish, music));
+    // It plays by itself as soon as it can.
+    if (wish case PressWish(:final key) when key != MediaKey.play) {
+      unawaited(
+        press(key).onError<Exception>((error, _) {
+          _log.warning('the music: ${kindOf(error)}');
+        }),
+      );
+    }
+  }
+
+  Future<void> _follow(BoardWish wish, _Music music) async {
     switch (wish) {
       case PressWish(:final key):
         await _press(key);
@@ -366,7 +403,7 @@ final class PhonePlayer implements Player {
           await machine.seek(_within(machine, place));
         }
     }
-  });
+  }
 
   static Duration _within(RecordingMachine machine, Duration place) {
     final length = machine.length;
@@ -388,6 +425,18 @@ final class PhonePlayer implements Player {
       }),
     );
   }
+}
+
+/// What was asked for and is not loaded yet.
+final class _Coming {
+  _Coming(this.source, {this.title, this.artist}) {
+    givenUp.future.ignore();
+  }
+
+  final Uri source;
+  final String? title;
+  final String? artist;
+  final Completer<Never> givenUp = Completer();
 }
 
 final class _Music {

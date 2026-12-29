@@ -71,13 +71,7 @@ class MovedInView extends ConsumerWidget {
             // Nothing has to be said about one that is gone or not here yet.
             (note.routineId == null || running.contains(note.routineId)),
       ),
-      if (report.counts.channels > 0)
-        ?messengersNote(words, isAndroid: facts.isAndroid),
-      ?editionNote(
-        words,
-        isAndroid: facts.isAndroid,
-        canControlScreen: facts.canControlScreen,
-      ),
+      ?linuxNote(words, isAndroid: facts.isAndroid),
     ];
     final unclaimed = [
       for (final channel in channels)
@@ -132,7 +126,6 @@ class MovedInView extends ConsumerWidget {
                     MovedNote(:final routineId?) => () => onRoutine(
                       RoutineSpot(machine!.id, routineId),
                     ),
-                    MovedNote(:final opens?) => () => context.cover(opens),
                     MovedNote(:final settings) when settings.isNotEmpty =>
                       () => onSettings(settings),
                     _ => null,

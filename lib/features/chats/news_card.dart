@@ -7,6 +7,7 @@ import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart' show PhoneReady;
 import '../../words/words.dart';
+import '../server/power_mode.dart';
 
 /// Tells somebody whose app was set up before that the phone is a server now,
 /// which nothing in their chats would show. A first start says it itself.
@@ -28,6 +29,8 @@ class NewsCard extends ConsumerWidget {
 
     final words = context.words;
     final facts = ref.watch(factsProvider);
+    final settings = phone.settings;
+    settings.all.watch(context);
     final oldNumber = phone.channels.oldWhatsApp.watch(context);
     void close() => preferences.knowsServer.value = true;
     return Padding(
@@ -49,7 +52,11 @@ class NewsCard extends ConsumerWidget {
             ),
             WholeWords(
               joinSentences([
-                facts.isAndroid ? words.chatsNewsAlways : words.chatsNewsOpen,
+                !PowerMode.of(settings).isOn
+                    ? words.chatsNewsOpen
+                    : facts.isAndroid
+                    ? words.chatsNewsAlways
+                    : words.chatsNewsAlwaysApple,
                 if (oldNumber != null)
                   words.inboxOldWhatsappText('+$oldNumber'),
                 if (facts.canControlScreen) words.chatsNewsApps,

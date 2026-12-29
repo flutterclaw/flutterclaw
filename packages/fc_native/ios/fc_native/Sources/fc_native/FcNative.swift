@@ -55,6 +55,7 @@ public final class FcNative {
     journal: EventJournal(folder: FcNative.folder.appendingPathComponent("places")))
   let noticeCenter: NoticeCenter
   let runs: (any RunDisplay)?
+  let service: AwakeService
 
   private var observers: [any NSObjectProtocol] = []
   private var memoryPressure: (any DispatchSourceMemoryPressure)?
@@ -77,6 +78,9 @@ public final class FcNative {
     } else {
       runs = nil
     }
+    service = AwakeService(
+      hold: BackgroundHold(isInBackground: UIApplication.shared.applicationState == .background),
+      display: runs)
     connect()
   }
 
@@ -136,6 +140,8 @@ public final class FcNative {
     line.events.disconnect()
     playing.hide()
     playing.events.disconnect()
+    // Nobody is left who could answer.
+    service.stop()
     Task { await papers.closeAll() }
   }
 
@@ -162,6 +168,10 @@ public final class FcNative {
   /// The user pressed a button of a run on the lock screen.
   public func pressed(runId: String, buttonId: String, payload: String) {
     wake()
+    guard runId != RunState.serviceId else {
+      service.stopForUser()
+      return
+    }
     noticeEvents.send(
       NoticeRecord(kind: .pressed, id: runId, buttonId: buttonId, payload: payload))
   }
@@ -188,6 +198,14 @@ public final class FcNative {
     }
     noticeCenter.onWoken = { [weak self] in self?.wake() }
     places.onCrossed = { [weak self] in self?.wake() }
+    service.hold.onHolding = { [weak self] isHolding in
+      if isHolding { self?.leases.gain(.hold) } else { self?.leases.loseHold() }
+    }
+    // Also when the system has woken the app only to tell it that a telephone call is over.
+    service.hold.onTrying = { [weak self] in self?.leases.holdForGoodbye() }
+    service.onStopped = { events.send(ServiceStopped(by: $0)) }
+    // What was connected may be gone by now, as after a pulse of the service of Android.
+    service.onBack = { events.send(Woken(reason: .pulse)) }
     discovery.onFound = { events.send(PeerFound(peer: $0)) }
     discovery.onLost = { events.send(PeerLost(name: $0, type: $1)) }
     discovery.onDenied = { events.send(DiscoveryDenied(type: $0)) }
@@ -195,16 +213,23 @@ public final class FcNative {
 
     observe(UIApplication.didEnterBackgroundNotification) {
       $0.absences.didEnterBackground()
+      // First, because leases need no time of their own if this succeeds.
+      $0.service.hold.didEnterBackground()
       $0.leases.didEnterBackground()
     }
-    observe(UIApplication.willEnterForegroundNotification) { $0.leases.willEnterForeground() }
+    observe(UIApplication.willEnterForegroundNotification) {
+      $0.leases.willEnterForeground()
+      $0.service.willEnterForeground()
+    }
     observe(UIApplication.didBecomeActiveNotification) {
       // The first window after a start in the background may come without the notification above.
       $0.leases.willEnterForeground()
+      $0.service.didBecomeActive()
       $0.launches.collectShares()
       $0.noticeCenter.removeExpired()
       $0.places.didBecomeActive()
     }
+    observe(UIApplication.willTerminateNotification) { $0.service.willTerminate() }
     observe(UIScene.willConnectNotification) { $0.systemEvents.send(UiAttached(isAttached: true)) }
     observe(UIScene.didDisconnectNotification) {
       $0.systemEvents.send(UiAttached(isAttached: false))

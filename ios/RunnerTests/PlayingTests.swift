@@ -45,6 +45,17 @@ final class PlayingTests: XCTestCase {
   }
 
   @MainActor
+  func testALargePictureIsMadeSmaller() throws {
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let large = UIGraphicsImageRenderer(size: CGSize(width: 3000, height: 1500), format: format)
+      .pngData { $0.fill(CGRect(x: 0, y: 0, width: 3000, height: 1500)) }
+    let small = try XCTUnwrap(Playing.smallPicture(large))
+    XCTAssertEqual(small.size, CGSize(width: 1024, height: 512))
+    XCTAssertNil(Playing.smallPicture(Data([1, 2, 3])))
+  }
+
+  @MainActor
   func testCommandsReachTheOneWhoPlays() async throws {
     let playing = Playing()
     // Of what was pressed while nobody listened nothing is told.

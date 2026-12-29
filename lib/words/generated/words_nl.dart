@@ -2631,6 +2631,13 @@ class WordsNl extends Words {
   String get appsRemove => 'Verwijderen';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => 'Als je er niet bent';
 
   @override
@@ -2647,43 +2654,6 @@ class WordsNl extends Words {
   @override
   String get appsWakeLock =>
       'Een telefoon met een pincode, een patroon of een vingerafdruk blijft vergrendeld, en agents kunnen andere apps pas gebruiken als je hem ontgrendelt. Een vergrendeling die opengaat met vegen is geen belemmering.';
-
-  @override
-  String get appsStoreTitle => 'Niet in deze editie';
-
-  @override
-  String get appsStoreText =>
-      'Google Play staat niet toe dat apps zoals deze in andere apps tikken en lezen. De editie van GitHub kan het.';
-
-  @override
-  String get appsStoreGet => 'De editie op GitHub bekijken';
-
-  @override
-  String get appsStoreMove =>
-      'Die neemt de plaats van deze app in en behoudt de gegevens. Weigert de telefoon de installatie, verwijder dan eerst deze app. Daarbij worden de gegevens gewist, dus maak eerst een back-up onder ‘Opslag en back-up’.';
-
-  @override
-  String get appsStoreCan => 'Wat hier werkt';
-
-  @override
-  String get appsStoreOpen => 'Apps en links openen';
-
-  @override
-  String get appsStoreOpenMore =>
-      'Je agent brengt een app, een pagina of een plek op de kaart op het scherm.';
-
-  @override
-  String get appsStoreShare => 'Klaarzetten en overdragen';
-
-  @override
-  String get appsStoreShareMore =>
-      'Een bericht, een e-mail of een bestand, dat je zelf verstuurt';
-
-  @override
-  String get appsStoreClock => 'Wekkers, timers, agenda en muziek';
-
-  @override
-  String get appsStoreClockMore => 'Zonder de andere app te openen';
 
   @override
   String get askAllowed => 'Je hebt het toegestaan';
@@ -4954,6 +4924,28 @@ class WordsNl extends Words {
   }
 
   @override
+  String get chatFirstAsk => 'How would you like to begin?';
+
+  @override
+  String chatFirstAskMore(String agent) {
+    return '$agent wants to get to know you';
+  }
+
+  @override
+  String get chatFirstWrite => 'Write';
+
+  @override
+  String chatFirstWriteMore(String agent) {
+    return '$agent says hello here in the chat';
+  }
+
+  @override
+  String get chatFirstTalk => 'Talk';
+
+  @override
+  String get chatFirstTalkMore => 'Like a short call';
+
+  @override
   String get chatIdeaMeet => 'Leer me kennen';
 
   @override
@@ -5362,6 +5354,10 @@ class WordsNl extends Words {
   @override
   String get chatsNewsAlways =>
       'Je agents antwoorden in WhatsApp en andere berichtenapps, ook als de app gesloten is.';
+
+  @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
 
   @override
   String get chatsNewsOpen =>
@@ -7996,6 +7992,10 @@ class WordsNl extends Words {
       'Android laat FlutterClaw nu niet vanzelf starten. Het probeert het later opnieuw. Als je de app een keer opent, zijn je agents meteen bereikbaar.';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'Klaar';
 
   @override
@@ -8735,13 +8735,6 @@ class WordsNl extends Words {
   @override
   String get phoneLinuxCannotWhy =>
       'Deze telefoon kan het niet draaien. Je agents werken ook zonder met bestanden, het web en al het andere.';
-
-  @override
-  String get phoneLinuxLeftOut => 'Niet in de app van Google Play';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Play laat een app geen programma’s draaien die niet zijn meegeleverd. De volledige editie van FlutterClaw kan dat wel. Die staat op de pagina van het project op GitHub, niet in de winkel.';
 
   @override
   String get phoneSound => 'What agents play';
@@ -10320,14 +10313,15 @@ class WordsNl extends Words {
       'Jij of Android heeft het gestopt. Tot je het start, antwoorden je agents alleen zolang de app open is.';
 
   @override
-  String get serverWhileOpen => 'Aan zolang de app open is';
-
-  @override
   String get serverSwitch => 'Altijd antwoorden';
 
   @override
   String get serverSwitchOn =>
       'Je agents werken ook als de app gesloten is en het scherm uit is. Android toont daarvoor een melding.';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff =>
@@ -10339,6 +10333,10 @@ class WordsNl extends Words {
   @override
   String get serverChargingWhy =>
       'Zonder oplader antwoorden agents alleen zolang de app open is.';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10727,10 +10725,6 @@ class WordsNl extends Words {
   @override
   String get serverRunNot =>
       'Zou moeten draaien, maar doet dat niet. Jij of Android heeft het gestopt. Tik hier om het te starten.';
-
-  @override
-  String get serverRunApple =>
-      'De iPhone laat agents alleen werken zolang de app open is. De servermodus houdt de app open.';
 
   @override
   String serverAccountFine(String names) {
@@ -12328,10 +12322,6 @@ class WordsNl extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      'De telefoon blijft wakker tijdens het opladen. Op de batterij slaapt hij waar het kan en controleert hij om de paar minuten zijn verbindingen.';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       'De telefoon blijft wakker tijdens het opladen, en op de batterij zolang WhatsApp, Discord, Slack of Signal gekoppeld is. Anders controleert hij om de paar minuten zijn verbindingen.';
 
   @override
@@ -13421,21 +13411,6 @@ class WordsNl extends Words {
 
   @override
   String get welcomeNoteSignalAbout => 'De oude chats kun je nog lezen.';
-
-  @override
-  String get welcomeNotePlay => 'Sommige dingen zitten niet in deze versie';
-
-  @override
-  String get welcomeNotePlayAbout =>
-      'Deze versie kan geen andere apps besturen, geen plekken opmerken en geen Linux-commando’s uitvoeren.';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'Berichtenapps worden beantwoord zolang de app open is';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'De servermodus houdt de app open aan een oplader. Tik hier om het uit te proberen.';
 
   @override
   String get welcomeNoteApple => 'Linux zit niet in deze versie';

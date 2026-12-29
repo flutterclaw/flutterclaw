@@ -122,10 +122,6 @@
   "welcomeNoteWebhookAbout": "Elle se termine par :8642/v1/tasks. Laissez d’autres agents se connecter sous « Ce téléphone » pour l’activer. La clé reste la même.",
   "welcomeNoteSignal": "Les nouveaux messages Signal ouvrent de nouvelles discussions",
   "welcomeNoteSignalAbout": "Les anciennes discussions restent lisibles.",
-  "welcomeNotePlay": "Certaines choses ne sont pas dans cette version",
-  "welcomeNotePlayAbout": "Elle ne peut pas contrôler d’autres apps, remarquer des lieux ni exécuter des commandes Linux.",
-  "welcomeNoteAppleMessengers": "Les messageries reçoivent des réponses quand l’app est ouverte",
-  "welcomeNoteAppleMessengersAbout": "Le mode serveur la garde ouverte sur un chargeur. Touchez ici pour l’essayer.",
   "welcomeNoteApple": "Linux n’est pas dans cette version",
   "welcomeNoteAppleAbout": "Vos agents ne peuvent plus exécuter de commandes sur cet appareil."
 }

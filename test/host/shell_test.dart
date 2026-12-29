@@ -379,10 +379,7 @@ void main() {
       sandbox.state = FakeSandbox.statusOf(SandboxPhase.broken);
       await watch.refresh();
       expect(linux.state.value, isA<LinuxBroken>());
-      expect(
-        NoLinux().state.value,
-        isA<LinuxUnsupported>().having((s) => s.isLeftOut, 'left out', isTrue),
-      );
+      expect(NoLinux().state.value, isA<LinuxUnsupported>());
       expect(NoLinux().install(), throwsA(isA<Trouble>()));
     });
   });

@@ -2,10 +2,10 @@
 # Runs the app on emulators, walks through the journeys of test/devices and
 # takes pictures. See docs/device-tests.md.
 #
-#   scripts/ci/android-devices.sh build <play|full> <entry point>
+#   scripts/ci/android-devices.sh build <entry point>
 #   scripts/ci/android-devices.sh start <version of the API>
 #   scripts/ci/android-devices.sh tour <light|dark|large|tablet>...
-#   scripts/ci/android-devices.sh app <play|full>
+#   scripts/ci/android-devices.sh app
 #
 # Everything it finds goes to build/devices. With MODE=release the app is the one that people get.
 set -euo pipefail
@@ -27,7 +27,7 @@ build() {
   # Maven Central sometimes refuses the machines of GitHub for a moment.
   local try
   for try in 1 2 3; do
-    flutter build apk "--${MODE:-debug}" --no-pub --flavor "$1" --target-platform android-x64 -t "$2" && break
+    flutter build apk "--${MODE:-debug}" --no-pub --target-platform android-x64 -t "$1" && break
     [ $try -lt 3 ]
     sleep 60
   done
@@ -71,13 +71,13 @@ boot() {
     com.android.internal.systemui.navbar.gestural || true
 }
 
-# prepare <play|full> <light|dark|large|tablet>: the app and how the system looks.
+# prepare <light|dark|large|tablet>: the app and how the system looks.
 prepare() {
-  adb install -r -g "build/app/outputs/flutter-apk/app-$1-${MODE:-debug}.apk" > /dev/null
+  adb install -r -g "build/app/outputs/flutter-apk/app-${MODE:-debug}.apk" > /dev/null
   adb install -r -g "$(find build/journeys -name '*-androidTest.apk')" > /dev/null
-  adb shell cmd uimode night "$([ "$2" = dark ] && echo yes || echo no)"
-  adb shell settings put system font_scale "$([ "$2" = large ] && echo 1.5 || echo 1.0)"
-  if [ "$2" = tablet ]; then
+  adb shell cmd uimode night "$([ "$1" = dark ] && echo yes || echo no)"
+  adb shell settings put system font_scale "$([ "$1" = large ] && echo 1.5 || echo 1.0)"
+  if [ "$1" = tablet ]; then
     adb shell wm size 1920x1200
     adb shell wm density 240
   else
@@ -144,7 +144,7 @@ tour() {
     fi
     mkdir -p "$pictures"
     adb get-state > /dev/null 2>&1 || boot
-    prepare full "$look"
+    prepare "$look"
     while read -r chapter <&3; do
       for try in 1 2 3; do
         result=0
@@ -152,7 +152,7 @@ tour() {
         [ $result = 2 ] || break
         echo "The emulator has crashed in “$chapter” (attempt $try)"
         boot
-        prepare full "$look"
+        prepare "$look"
       done
       [ $result = 0 ] || failed=1
     done 3< <(sed -n 's/^chapter //p' test/devices/tour.journey)
@@ -164,28 +164,28 @@ tour() {
 app() {
   local failed=0
   dart run test/devices/companion.dart > "$out/companion.log" 2>&1 &
-  real moving "$1" || failed=1
-  real app "$1" || failed=1
+  real moving || failed=1
+  real app || failed=1
   kill %1 || true
   return $failed
 }
 
-# real <journey> <play|full>: from the first start on. The chapters build on
+# real <journey>: from the first start on. The chapters build on
 # each other, so it begins again after a crash of the emulator.
 real() {
   local pictures failed=1 result try
   for try in 1 2 3; do
-    pictures=$out/$1-$2-$try
+    pictures=$out/$1-$try
     mkdir -p "$pictures"
     adb get-state > /dev/null 2>&1 || boot
     adb uninstall "$app" > /dev/null 2>&1 || true
-    prepare "$2" light
+    prepare light
     [ "$1" != moving ] || bring_old_home
     # A guest at a computer reaches the phone here.
     adb forward tcp:9120 tcp:9120
     adb forward tcp:18789 tcp:18789
     result=0
-    COMPANION=http://10.0.2.2:8812/ walk "$1" "$pictures" "android,phone,$2" || result=$?
+    COMPANION=http://10.0.2.2:8812/ walk "$1" "$pictures" "android,phone" || result=$?
     if [ $result != 2 ]; then
       failed=$result
       break
