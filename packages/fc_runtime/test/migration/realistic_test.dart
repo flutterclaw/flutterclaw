@@ -244,7 +244,14 @@ void main() {
       'url': 'http://192.168.1.5:8080',
       'number': '+15550100',
     });
-    expect(channels, isNot(contains('whatsapp')));
+    // With the own number, the chat with oneself is all there is to answer.
+    expect(channels.object('whatsapp'), {
+      'enabled': true,
+      'account': '34600000000',
+      'mode': 'self',
+      'dm_policy': 'allowlist',
+      'owners': ['self', '34600000000@s.whatsapp.net'],
+    });
     final secrets = phone.host.secrets.values;
     expect(secrets['channel_telegram_token'], '123456:telegram-bot-token-0006');
     expect(secrets['channel_discord_token'], 'discord-bot-token-0007');
@@ -255,7 +262,7 @@ void main() {
     ];
     expect(named(MigrationNoticeKind.channelNowAsks), ['discord', 'slack']);
     expect(named(MigrationNoticeKind.channelGroupsOff), ['telegram', 'slack']);
-    expect(named(MigrationNoticeKind.channelUnsupported), ['whatsapp']);
+    expect(named(MigrationNoticeKind.channelUnsupported), isEmpty);
     expect(runtime.config.value('gateway.lan'), isFalse);
     expect(runtime.config.value('gateway.openclaw_port'), 18800);
     expect(noticesOf(report, MigrationNoticeKind.gatewayNowLocal), isNotEmpty);

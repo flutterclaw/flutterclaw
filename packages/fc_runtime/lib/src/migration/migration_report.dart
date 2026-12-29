@@ -51,7 +51,8 @@ enum MigrationNoticeKind {
   /// `channel` answered in groups. They have to be allowed one by one.
   channelGroupsOff,
 
-  /// Version 2 has no channel `channel`. Its chats are there.
+  /// The link of `channel` could not be brought over, and has to be made again.
+  /// Its chats are there.
   channelUnsupported,
 
   /// The MCP server `server` is started as a program, which is not possible any

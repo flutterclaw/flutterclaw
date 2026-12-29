@@ -12,3 +12,4 @@ export 'migration_report.dart'
         MigrationReport,
         RoutineIssue,
         readMigrationReport;
+export 'whatsapp_import.dart' show version1WhatsAppSettings;

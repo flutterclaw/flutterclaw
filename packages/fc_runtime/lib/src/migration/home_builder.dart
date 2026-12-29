@@ -41,6 +41,7 @@ final class HomeBuilder {
     required this._journal,
     required this._pace,
     required this._now,
+    this._whatsAppLink,
   });
 
   final LegacyFiles _files;
@@ -49,6 +50,7 @@ final class HomeBuilder {
   final MigrationJournal _journal;
   final Pace _pace;
   final DateTime _now;
+  final LegacyFiles? _whatsAppLink;
 
   /// Builds everything, stores the secrets in [store] and closes the home.
   Future<MigrationReport> build(SecretStore store) async {
@@ -141,7 +143,14 @@ final class HomeBuilder {
       heartbeat: config.section('heartbeat'),
       sessionOfJob: chats.sessionOfJob,
     );
-    final channels = ChannelImport(config, _files, _secrets, _journal, _home);
+    final channels = ChannelImport(
+      config,
+      _files,
+      _secrets,
+      _journal,
+      _home,
+      whatsAppLink: _whatsAppLink,
+    );
     await channels.run(groups: chats.channelsWithGroups);
     await _pace.breathe();
     providers.store(_home);
