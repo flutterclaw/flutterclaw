@@ -195,15 +195,6 @@ final class LocalMcp implements McpService, McpToolSource {
       for (final MapEntry(:key, :value) in headers.entries)
         key.toLowerCase(): value.trim(),
     }..removeWhere((_, value) => value.isEmpty);
-    if ((willHaveToken || allHeaders.isNotEmpty) &&
-        url.isScheme('http') &&
-        !isNearbyServer(url)) {
-      throw invalid(
-        'url',
-        'A token may only be sent over https, or to a server in the local '
-            'network.',
-      );
-    }
     final (:change, :shown) = await _settings.changeTo(
       server,
       before,

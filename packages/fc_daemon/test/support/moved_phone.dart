@@ -8,24 +8,28 @@ import 'package:fc_daemon/fc_daemon.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/testing.dart';
 import 'package:fc_whatsapp/testing.dart' show FakeWhatsApp;
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 
+import 'home_contents.dart';
 import 'version1_link.dart';
+
+export 'home_contents.dart';
 
 /// A phone on which 2.0.0 was, and now this version is.
 ///
 /// Its home is the work of 2.0.0, which made it of the data of version 1 in `old`:
 /// `moved` was only opened once since then, and with `lived` somebody has lived.
-/// `outside.json` is what the keychains held.
+/// The others were opened once as well, and have what 2.0.0 turned off or got
+/// wrong: `accounts` has accounts and services, `keys` has the keys of accounts,
+/// and with `picked` somebody had picked one of several accounts for their models
+/// and had a key in reserve. `outside.json` is what the keychains held.
 final class MovedPhone {
   MovedPhone(this.kind) {
     addTearDown(() => folder.deleteSync(recursive: true));
     final unpacked = Process.runSync('tar', [
       '-xzf',
-      'test/fixtures/moved-2.0.0.tar.gz',
+      'test/fixtures/${kind == 'lived' ? 'moved' : kind}-2.0.0.tar.gz',
       '-C',
       folder.path,
     ]);
@@ -45,13 +49,69 @@ final class MovedPhone {
   JsonMap get settings => readJson('$home/config.json');
 
   /// As somebody could have done it with 2.0.0.
-  void change(JsonMap patch) => _patch('$home/config.json', patch);
+  void change(JsonMap patch) => patchJson('$home/config.json', patch);
 
   void changeAgent(String agent, JsonMap patch) =>
-      _patch('$home/agents/$agent/agent.json', patch);
+      patchJson('$home/agents/$agent/agent.json', patch);
+
+  /// Runs [sql] in the home and returns the rows.
+  List<Row> inHome(String sql, [List<Object?> values = const []]) =>
+      queryHome(home, sql, values);
+
+  /// The keys for the account [provider], in the order in which they are tried.
+  List<String> keysAt(String provider) => [
+    for (final key in _storedAt(provider)) key.str('secret')!,
+  ];
+
+  /// What may be shown of them.
+  List<JsonMap> hintsAt(String provider) => [
+    for (final row in inHome('SELECT value FROM state_meta WHERE key = ?', [
+      'credentials.$provider',
+    ]))
+      ...?tryDecodeJsonObject(row['value'] as String?)?.objects('accounts'),
+  ];
+
+  /// Somebody types [key] for the account [provider], which is [at] this host. It
+  /// takes the place of the others, unless it [isReserve].
+  void typeKey(
+    String provider,
+    String key, {
+    required String at,
+    bool isReserve = false,
+  }) {
+    final keys = [
+      if (isReserve) ..._storedAt(provider),
+      {'id': 'typed', 'host': at, 'kind': 'apiKey', 'secret': key},
+    ];
+    final hints = [
+      if (isReserve) ...hintsAt(provider),
+      {'id': 'typed', 'host': at, 'label': 'Typed'},
+    ];
+    host.secrets.values['provider.$provider'] = jsonEncode({
+      'credentials': keys,
+    });
+    showKeys(provider, hints);
+  }
+
+  void showKeys(String provider, List<JsonMap> hints) =>
+      store('credentials.$provider', jsonEncode({'accounts': hints}));
+
+  /// Somebody removes the account [provider].
+  void disconnect(String provider) {
+    host.secrets.values.remove('provider.$provider');
+    inHome('DELETE FROM state_meta WHERE key = ?', ['credentials.$provider']);
+    change({
+      'providers': {provider: null},
+    });
+  }
+
+  List<JsonMap> _storedAt(String provider) =>
+      tryDecodeJsonObject(host.secrets.values['provider.$provider'])
+          ?.objects('credentials') ??
+      const [];
 
   /// Has it in version 1 from the beginning.
-  void changeOld(JsonMap patch) => _patch('${old.path}/config.json', patch);
+  void changeOld(JsonMap patch) => patchJson('${old.path}/config.json', patch);
 
   /// [id] was the only messenger, with [then] in the settings of version 1 and
   /// [now] in what 2.0.0 made of them. Version 1 had up to three private [chats]
@@ -91,37 +151,28 @@ final class MovedPhone {
   void hasBegun(String id, String chat) {
     final was = _nameChat('9002', id, chat);
     const session = '20261215_100000_0a1b2c3d';
-    _run('UPDATE sessions SET id = ? WHERE id = ?', [session, was]);
-    _run('UPDATE messages SET session_id = ? WHERE session_id = ?', [
+    inHome('UPDATE sessions SET id = ? WHERE id = ?', [session, was]);
+    inHome('UPDATE messages SET session_id = ? WHERE session_id = ?', [
       session,
       was,
     ]);
   }
 
   /// Puts [value] where 2.0.0 had it in `state.db`.
-  void store(String key, String value) => _run(
+  void store(String key, String value) => inHome(
     'INSERT OR REPLACE INTO state_meta (key, value) VALUES (?, ?)',
     [key, value],
   );
 
   /// The conversation in the chat [before] was in [chat] on [id]. Returns its id.
   String _nameChat(String before, String id, String chat) {
-    final renamed = _run(
+    final renamed = inHome(
       'UPDATE sessions SET source = ?1, chat_id = ?2, '
       "session_key = 'agent:default:' || ?1 || ':direct:' || ?2 "
       'WHERE chat_id = ?3 RETURNING id',
       [id, chat, before],
     );
     return '${renamed.single['id']}';
-  }
-
-  ResultSet _run(String sql, List<Object?> values) {
-    final db = sqlite3.open('$home/state.db');
-    try {
-      return db.select(sql, values);
-    } finally {
-      db.close();
-    }
   }
 
   /// The only chat with the user was the one they have with themselves on
@@ -138,7 +189,8 @@ final class MovedPhone {
       Directory('${folder.path}/documents/whatsapp-auth');
 
   /// The app has died so often while it looked for the rest.
-  void hasTried(int tries) => _patch('$home/migration.json', {'tries': tries});
+  void hasTried(int tries) =>
+      patchJson('$home/migration.json', {'tries': tries});
 
   JsonMap settingsOf(String agent) =>
       readJson('$home/agents/$agent/agent.json');
@@ -161,7 +213,14 @@ final class MovedPhone {
     clock: ManualClock(today),
   );
 
-  Future<Contents> contents() => _contentsOf(home, host.secrets);
+  /// Somebody uses this version before it could look for the rest, for example
+  /// because the storage was full then.
+  Future<void> useBeforeTheRest() async {
+    final runtime = await openHome(home, host);
+    await runtime.close(grace: Duration.zero);
+  }
+
+  Future<Contents> contents() => contentsOf(home, host.secrets);
 
   /// What would be there if 2.0.0 had not been in between.
   Future<Contents> movedInByThisVersion() async {
@@ -173,7 +232,7 @@ final class MovedPhone {
       clock: ManualClock(DateTime.utc(2026, 12, 10, 9)),
     );
     expect(report, isNotNull);
-    return _contentsOf(_newHome, secrets);
+    return contentsOf(_newHome, secrets);
   }
 
   Future<({LocalNode node, Map<String, FakeChannel> channels})> start() async {
@@ -228,9 +287,6 @@ final class MovedPhone {
   }
 }
 
-/// When it has this version.
-final DateTime today = DateTime.utc(2026, 12, 29, 12);
-
 /// A keychain that is locked again after some uses.
 final class OpenForAWhile implements SecretStore {
   OpenForAWhile(this._secrets, this.left);
@@ -250,86 +306,6 @@ final class OpenForAWhile implements SecretStore {
   @override
   Future<void> delete(String name) async => _use().delete(name);
 }
-
-/// What of version 1 is in a home, without the times and counts that depend on
-/// the way.
-final class Contents {
-  const Contents(this.settings, this.agents, this.routines, this.secrets);
-
-  final JsonMap settings;
-  final JsonMap agents;
-  final Map<String, String> routines;
-  final Map<String, String> secrets;
-
-  List<Object> get all => [settings, agents, routines, secrets];
-}
-
-Future<Contents> _contentsOf(String home, FakeSecrets secrets) async {
-  final settings = readJson('$home/config.json');
-  final agents = <String, Object?>{
-    for (final file in Directory('$home/agents').listSync(recursive: true))
-      if (file is File && !file.path.contains(RegExp(r'/\.trash/|\.tmp$')))
-        file.path.substring(home.length + 1): file.path.endsWith('.json')
-            ? ({...readJson(file.path)}..removeWhere(
-                (key, value) =>
-                    const {'revision', 'created_at'}.contains(key) ||
-                    '$value' == '[]',
-              ))
-            : file.readAsStringSync(),
-  };
-  final all = {...secrets.values};
-  final runtime = await LocalRuntime.open(
-    home: home,
-    host: FakeHost()..secrets.values.addAll(all),
-    llm: ({required providers, required credentials, required environment}) =>
-        ScriptedModel(),
-    version: '2.1.0',
-    httpClient: MockClient((_) async => http.Response('', 503)),
-    clock: ManualClock(today),
-  );
-  final routines = {
-    for (final job in runtime.cron.jobs())
-      job.id: [
-        job.agentId,
-        job.name,
-        job.state.name,
-        jsonEncode(job.schedule.toJson()),
-        job.prompt,
-        job.deliver?.channel,
-      ].join(' | '),
-  };
-  await runtime.close(grace: Duration.zero);
-  return Contents(settings, agents, routines, all);
-}
-
-void _patch(String path, JsonMap patch) =>
-    File(path).writeAsStringSync(jsonEncode(_merged(readJson(path), patch)));
-
-/// [json] with the values of [patch]. Null takes one away.
-JsonMap _merged(JsonMap json, JsonMap patch) => {
-  for (final key in {...json.keys, ...patch.keys})
-    if (!patch.containsKey(key))
-      key: json[key]
-    else if (patch[key] case final value?)
-      key: switch (asJsonMap(value)) {
-        final inner? => _merged(asJsonMap(json[key]) ?? const {}, inner),
-        null => value,
-      },
-};
-
-JsonMap readJson(String path) =>
-    tryDecodeJsonObject(File(path).readAsStringSync())!;
-
-/// What [after] has that is not so in [before], by its place. Null is what was
-/// taken away.
-JsonMap changesIn(JsonMap before, JsonMap after, [String at = '']) => {
-  for (final key in {...before.keys, ...after.keys})
-    if (canonicalJson(before[key]) != canonicalJson(after[key]))
-      ...switch ((asJsonMap(before[key]), asJsonMap(after[key]))) {
-        (final was?, final now?) => changesIn(was, now, '$at$key.'),
-        _ => {'$at$key': after[key]},
-      },
-};
 
 Future<void> until(bool Function() condition) async {
   final watch = Stopwatch()..start();

@@ -79,8 +79,10 @@ enum MigrationNoticeKind {
   /// run in Linux.
   mcpServerAsks,
 
-  /// The MCP server `server` is turned off, because its key would go over the
-  /// internet without encryption or stands in the address. `reason` is `address`.
+  /// The MCP server `server` is turned off. `reason` is `noAddress`, or `headers`
+  /// if one of its headers cannot be sent. 2.0.0 also did so because of any other
+  /// header, and said `address` when there was no encryption or a key in the
+  /// address.
   mcpServerOff,
 
   /// The key of `kind` (`provider`, `channel`, `mcp`, `search`, `gateway`,
@@ -91,9 +93,14 @@ enum MigrationNoticeKind {
   /// to, and has to be entered again.
   mailAccountUnusable,
 
-  /// The provider `name` is turned off, because its address is not encrypted or
-  /// not an address.
+  /// The provider `name` is turned off, because nothing can be sent to its
+  /// address. `reason` is `noAddress`, or a `password` or `query` that is in it.
+  /// 2.0.0 gave no reason, and also turned those off that are not encrypted.
   providerOff,
+
+  /// The address of `name`, an account or an MCP server (`provider` or `mcp` in
+  /// `kind`), is on the internet and not encrypted. It goes on like that.
+  addressNotEncrypted,
 
   /// The model of `agent`, or the default one without `agent`, is unknown.
   modelUnknown,

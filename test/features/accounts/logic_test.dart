@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fc_runtime/fc_runtime.dart' show isAtHome;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/parts/address.dart';
 import 'package:flutterclaw/features/accounts/account_facts.dart';
@@ -98,11 +99,16 @@ void main() {
       expect(good('localhost:11434')?.scheme, 'http');
     });
 
-    test('one on the internet with encryption, and never without', () {
-      expect(good('api.example.com/v1')?.scheme, 'https');
-      expect(readAddress('http://api.example.com'), isA<AddressNotPrivate>());
-      expect(readAddress('http://8.8.8.8/v1'), isA<AddressNotPrivate>());
-    });
+    test(
+      'one on the internet with encryption, unless without is asked for',
+      () {
+        expect(good('api.example.com/v1')?.scheme, 'https');
+        expect(
+          good('http://8.8.8.8:8000/v1')?.toString(),
+          'http://8.8.8.8:8000/v1',
+        );
+      },
+    );
 
     test('nothing to connect to', () {
       for (final text in ['', 'two words', 'ftp://host', 'https://', '::']) {
@@ -117,28 +123,48 @@ void main() {
       );
     });
 
-    test('private ranges and only those', () {
-      for (final host in [
+    test('home is the same here and for the agents', () {
+      bool isExposed(String text) =>
+          (readAddress(text) as GoodAddress).isExposed;
+      const home = [
         '10.0.0.1',
         '172.16.0.1',
         '172.31.255.1',
         '192.168.0.1',
+        '169.254.7.7',
         '100.64.0.1',
         '127.0.0.1',
-        '::1',
-        'fd00::1',
+        '[::1]',
+        '[fd00::1]',
+        'localhost',
+        'studio',
+        'mac.local',
+        'nas.lan',
+        'nas.home',
+        'nas.home.arpa',
+        'nas.localdomain',
+        'nas.fritz.box',
+        'nas.internal',
         'box.tail1234.ts.net',
-      ]) {
-        expect(isHomeHost(host), isTrue, reason: host);
-      }
-      for (final host in [
+      ];
+      const away = [
+        '8.8.8.8',
         '172.32.0.1',
         '100.128.0.1',
         '193.168.0.1',
-        '2001:db8::1',
+        // 8.8.8.8 as one number.
+        '134744072',
+        '[2606:4700:4700::1111]',
         'example.com',
-      ]) {
-        expect(isHomeHost(host), isFalse, reason: host);
+        'home.example.com',
+        'my-nas.duckdns.org',
+      ];
+      for (final host in [...home, ...away]) {
+        final isHome = home.contains(host);
+        expect(isAtHome(Uri.parse('http://$host')), isHome, reason: host);
+        expect(good(host)?.scheme, isHome ? 'http' : 'https', reason: host);
+        expect(isExposed('http://$host:8000/v1'), !isHome, reason: host);
+        expect(isExposed('https://$host:8000/v1'), isFalse, reason: host);
       }
     });
   });

@@ -12,7 +12,8 @@ import '../../words/words.dart';
 import 'channel_logic.dart';
 
 /// The steps to connect [channelId], as slivers. Fields that no step names come
-/// last, so that whatever a messenger asks for can be filled in.
+/// last, so that whatever a messenger asks for can be filled in. [aboutServer] is
+/// what there is to say about the address in the first step.
 List<Widget> guideSteps(
   BuildContext context,
   WidgetRef ref, {
@@ -20,6 +21,7 @@ List<Widget> guideSteps(
   required List<ChannelField> fields,
   required Widget Function(ChannelField field) field,
   required Uri? invite,
+  String? aboutServer,
 }) {
   final words = context.words;
   final byKey = {for (final field in fields) field.key: field};
@@ -152,6 +154,7 @@ List<Widget> guideSteps(
           number: guidedChannels.contains(channelId) ? index + 1 : null,
           title: title,
           text: text,
+          footer: index == 0 ? aboutServer : null,
           children: children,
         ),
       ),

@@ -106,7 +106,7 @@ sends anything. `PrivacyInfo.xcprivacy` says the same. Explain in the review not
 | Web pages that agents open | yes | yes | yes | How the app works |
 | Diagnostics, identifier of the installation | yes, by ML Kit when a QR code is read | no | yes | Analytics of ML Kit |
 
-- Encrypted on the way: **no**. Everything goes through https, except to a machine in the home network that the user connects without it, and
+- Encrypted on the way: **no**. Everything goes through https, except to servers and machines that the user sets up without it, and
   Google asks about all data.
 - Deleting data: the user deletes everything in the app, under **Settings → Privacy → Delete everything**. There are no accounts with us.
 - The app has no ads and does not read the advertising ID.

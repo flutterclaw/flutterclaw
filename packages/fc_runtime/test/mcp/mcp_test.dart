@@ -785,13 +785,6 @@ void main() {
           reason: '$headers',
         );
       }
-      await expectLater(
-        fixture.mcp.save(
-          McpServer(name: 'web', url: Uri.parse('http://example.com/mcp')),
-          headers: const {'X-Key': 'a'},
-        ),
-        throwsA(isA<RuntimeRefusal>()),
-      );
     });
 
     test('stay until they are removed', () async {
@@ -814,15 +807,17 @@ void main() {
       expect(fixture.host.secrets.values, isEmpty);
     });
 
-    test('are not sent in the clear over the internet', () async {
-      await expectLater(
-        fixture.mcp.save(
-          McpServer(name: 'web', url: Uri.parse('http://example.com/mcp')),
-          credential: 'secret-token',
-        ),
-        throwsA(isA<RuntimeRefusal>()),
+    test('also go to a server on the internet without encryption', () async {
+      final server = await FakeMcpServer.start('2026-07-28')
+        ..token = 'secret-token';
+      expect(server.url.isScheme('http') && !isAtHome(server.url), isTrue);
+      final saved = await fixture.mcp.save(
+        McpServer(name: 'rented', url: server.url),
+        credential: 'secret-token',
+        headers: const {'X-Key': 'a'},
       );
-      expect(fixture.mcp.servers, isEmpty);
+      expect(saved.state, McpConnectionState.ready, reason: saved.error);
+      expect(server.seen.last.headers['x-key'], 'a');
     });
 
     test('do not follow a redirect, and nothing goes into the local '

@@ -39,6 +39,7 @@ final class RestTrial {
     required this.channels,
     required this.routines,
     required this.webTasks,
+    required this.modelsOfChats,
     required this.numbers,
   });
 
@@ -52,7 +53,7 @@ final class RestTrial {
     required Pace pace,
     required DateTime now,
   }) async {
-    final config = _withProgramsLast(HomeBuilder.readConfig(files, journal));
+    final config = _withLeftOutLast(HomeBuilder.readConfig(files, journal));
     final agents = AgentImport.plan(config, files);
     final numbers = numbersOfVersion1(whatsAppLink);
     final found = await LegacyChats.find(files, pace);
@@ -97,6 +98,7 @@ final class RestTrial {
       channels: channels,
       routines: routines,
       webTasks: chats.webTasks,
+      modelsOfChats: chats.models,
       numbers: numbers,
     );
   }
@@ -115,20 +117,30 @@ final class RestTrial {
   /// in `state.db`.
   final Map<String, String> webTasks;
 
+  /// What version 1 called the model of each conversation that had one of its own,
+  /// by its id in `state.db`.
+  final Map<String, String> modelsOfChats;
+
   /// See `numbersOfVersion1`.
   final Map<String, String> numbers;
 
-  /// 2.0.0 left services that are programs out, so the others have the names
-  /// they get without them.
-  static LegacyConfig _withProgramsLast(LegacyConfig config) {
-    bool isProgram(JsonMap server) => server.str('transport_type') == 'stdio';
+  /// Whether 2.0.0 left the MCP server [server] of version 1 out: it ran no
+  /// programs, and refused an address with an @ anywhere in it.
+  static bool isLeftOut(JsonMap server) =>
+      server.str('transport_type') == 'stdio' ||
+      '${Uri.tryParse(server.text('base_url') ?? server.text('url') ?? '')}'
+          .contains('@');
+
+  /// The servers that 2.0.0 did not leave out have the names they get without
+  /// the others.
+  static LegacyConfig _withLeftOutLast(LegacyConfig config) {
     final servers = config.json.objects('mcp_servers');
-    return servers.any(isProgram)
+    return servers.any(isLeftOut)
         ? LegacyConfig.of({
             ...config.json,
             'mcp_servers': [
-              ...servers.where((server) => !isProgram(server)),
-              ...servers.where(isProgram),
+              ...servers.where((server) => !isLeftOut(server)),
+              ...servers.where(isLeftOut),
             ],
           })
         : config;
@@ -164,6 +176,7 @@ final class _OldChats {
         }
         continue;
       }
+      if (chat.entry?.model case final model?) models[it.id] = model;
       if (numbers[it.chatId] ?? it.chatId case final id?) {
         messengers.add(
           channel: it.source,
@@ -185,4 +198,5 @@ final class _OldChats {
 
   final MessengerChats messengers = MessengerChats();
   final Map<String, String> webTasks = {};
+  final Map<String, String> models = {};
 }

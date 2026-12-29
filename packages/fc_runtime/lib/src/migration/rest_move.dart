@@ -61,7 +61,7 @@ Future<void> moveRestIn({
     if (!canBegin && (tries == 1 || tries > 2 * _maxTries)) {
       return writeMigrationReport(home, report);
     }
-    final lived = LivedHome.open(home, madeAt: report.finishedAt);
+    final lived = LivedHome.open(home, first: report);
     try {
       final move = _RestMove(from, lived, secrets, report, clock);
       await move.run(canBegin ? files : null);
@@ -160,7 +160,7 @@ final class _RestMove {
       await messengers.find();
       final all = RestPlan();
       for (final part in <FutureOr<void> Function(RestPlan plan)>[
-        (plan) => RestOfAgents(trial, _home, plan).run(),
+        (plan) => RestOfAgents(trial, _home, plan, _readSecret).run(),
         (plan) => RestOfSettings(trial, _home, plan, _readSecret).run(),
         (plan) => RestOfServices(trial, _home, plan, _readSecret).run(),
         (plan) => RestOfTools(trial, _home, plan).run(),

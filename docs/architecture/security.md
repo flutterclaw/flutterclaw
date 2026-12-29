@@ -1067,6 +1067,15 @@ settings.
   code (`kindOf`), never the message.
 - A provider key is bound to the host it was saved for. Changing the address of a
   provider does not send it elsewhere. The password of an email account is bound to its address and its servers.
+- A server that the user sets up may be without encryption, wherever it is: one with models, an MCP
+  server, one that searches, the one of Signal. Not everybody who rents a computer has a certificate for it. Everybody on
+  the way can then read what is sent there, the key too. So the page says it below the address, a card
+  of `mcp_manage` does, and the accounts and MCP servers that came like that from version 1 are named once after the move.
+  Nothing is sent without encryption by mistake: an address without `http://` in front gets `https://` unless it is at
+  home, and a company that the app knows is reached at its own address only with it, whatever the configuration says. For
+  all of these, `isAtHome` judges by the spelling what is at home: addresses of private networks and of a VPN such as
+  Tailscale, and names that only exist there. The other machines of the user follow the rules of Hermes and OpenClaw
+  instead.
 - Tools never return secrets to the model, and the environment of the sandbox does
   not contain them.
 - The model cannot add an MCP server without a yes, change permissions, approve its own requests

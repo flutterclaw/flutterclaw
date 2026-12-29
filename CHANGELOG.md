@@ -169,7 +169,8 @@ tap. The old data is not changed and can be deleted later. Routines go on by the
 wherever their schedule still says the same; a reminder that was due during the update comes late instead of never, and results
 go on arriving in your messenger as soon as it is clear which chat there is yours. If an earlier build of version 2 has moved
 your data already, what it had to leave out arrives now, as long as the old data is still on the phone: rules, watchers, places, the
-heartbeat, results in your messengers, more services, groups, stand-in models and email accounts. What you have changed or deleted since stays as it is. [migration.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/migration.md) lists what becomes what.
+heartbeat, results in your messengers, more services, groups, stand-in models and email accounts, and accounts and services that it had turned
+off. Servers without encryption go on as well, and the app names them. What you have changed or deleted since stays as it is. [migration.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/migration.md) lists what becomes what.
 
 Agents that could use other apps on Android still can: the switch in the settings stays on. Programs that send tasks to `/v1/tasks` are never
 turned away because others run, and those that used the WebSocket of version 1 can still sign in and send messages. If you had

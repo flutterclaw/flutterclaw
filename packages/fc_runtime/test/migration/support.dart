@@ -68,6 +68,8 @@ final class UpdatedPhone {
     return runtime;
   }
 
+  MigrationReport get report => readMigrationReport(home)!;
+
   /// Everything in the new home, as text, to look for what must not be there.
   String get newFiles => [
     for (final entry in Directory(home).listSync(recursive: true))

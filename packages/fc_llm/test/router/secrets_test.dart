@@ -1,11 +1,15 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_llm/src/auth/authorize.dart';
+import 'package:fc_llm/src/http/llm_http.dart';
 import 'package:test/test.dart';
 
+import '../support/encoding.dart';
 import '../support/fake_server.dart';
 import '../support/fixtures.dart';
 import '../support/harness.dart';
 import '../support/playback.dart';
+import '../support/rerouting_client.dart';
 
 const String _secret = 'plain-secret-without-a-shape';
 
@@ -73,12 +77,49 @@ void main() {
     expect(other.seen.single.headers.containsKey('authorization'), isFalse);
   });
 
-  test('a key does not travel in the clear', () async {
-    final provider = providerAt(Uri.parse('http://llm.example.com/v1'));
-    final h = harness(provider, [keyFor(provider, secret: _secret)]);
-    final outcome = await h.run(ask(const [ModelRef('custom', 'm')]));
-    expect(outcome.error.failure, LlmFailure.notConfigured);
-    expect(outcome.error.message, contains('HTTPS'));
+  test('a server of the user can be without encryption', () async {
+    const host = 'llm.example.com';
+    final provider = providerAt(Uri.http(host, '/v1'), isCustom: true);
+    mine.fallback = (_) => Reply.sse(chatAnswer('Hi'));
+    final h = Harness(
+      providers: [provider],
+      credentials: [keyFor(provider, secret: _secret)],
+      client: ReroutingClient(host, mine.url),
+    );
+    addTearDown(h.close);
+    expect((await h.run(ask(const [ModelRef('custom', 'm')]))).text, 'Hi');
+    expect(mine.seen.single.headers['authorization'], contains(_secret));
+  });
+
+  test('a key keeps the encryption that its provider has', () async {
+    final info = knownProviderInfos.firstWhere((info) => info.id == 'openai');
+    final call = callTo(
+      'openai',
+      'm',
+      ask(const [ModelRef('openai', 'm')]),
+      credential: Credential(
+        id: 'main',
+        providerId: 'openai',
+        host: info.baseUrl.host,
+        kind: CredentialKind.apiKey,
+        secret: _secret,
+      ),
+    );
+    final now = DateTime.utc(2026);
+    final encrypted = WireRequest('GET', info.baseUrl);
+    expect('${authorize(encrypted, call, now).headers}', contains(_secret));
+    expect(
+      () => authorize(
+        WireRequest('GET', info.baseUrl.replace(scheme: 'http')),
+        call,
+        now,
+      ),
+      throwsA(
+        isA<LlmException>()
+            .having((it) => it.failure, 'failure', LlmFailure.notConfigured)
+            .having((it) => it.message, 'message', contains('HTTPS')),
+      ),
+    );
   });
 
   test('the key of every provider is recognized in a text', () {

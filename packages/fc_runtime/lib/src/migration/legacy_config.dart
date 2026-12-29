@@ -58,6 +58,7 @@ final class LegacyModel {
     required this.name,
     required this.model,
     required this.provider,
+    this.picked,
     this.apiKey,
     this.apiBase,
     this.isLive = false,
@@ -66,8 +67,12 @@ final class LegacyModel {
   final String name;
   final String model;
 
-  /// Id of a credential, which begins with the id of a provider.
+  /// Id of the credential it went with, which begins with the id of a provider.
   final String provider;
+
+  /// The credential that the user picked for it. Version 1 stored the choice and
+  /// went by the provider all the same. 2.0.0 went by this.
+  final String? picked;
   final String? apiKey;
   final String? apiBase;
 
@@ -118,15 +123,17 @@ final class LegacyConfig {
       for (final profile in json.objects('agent_profiles')) ?_agentOf(profile),
     ];
     if (agents.isEmpty) agents.add(_onlyAgent(defaults, defaultModel));
+    final accounts = json.object('provider_credentials') ?? const {};
     final models = [
-      for (final model in json.objects('model_list')) ?_modelOf(model),
+      for (final model in json.objects('model_list'))
+        ?_modelOf(model, accounts),
     ];
     return LegacyConfig(
       json: json,
       agents: agents,
       activeAgent: _activeOf(agents, json.text('active_agent_id')),
       models: models,
-      credentials: _credentialsOf(json, models),
+      credentials: _credentialsOf(accounts, models),
       defaultModel: defaultModel,
     );
   }
@@ -160,6 +167,9 @@ final class LegacyConfig {
     return others.where((it) => it.provider == found.provider).firstOrNull ??
         others.firstOrNull;
   }
+
+  LegacyCredential? credential(String id) =>
+      credentials.where((account) => account.id == id).firstOrNull;
 
   /// Copies the settings with [agents] found on the disk.
   LegacyConfig withAgents(List<LegacyAgent> agents) => LegacyConfig(
@@ -229,11 +239,17 @@ final class LegacyConfig {
       agents.where((agent) => agent.isDefault).firstOrNull ??
       agents.first;
 
-  static LegacyModel? _modelOf(JsonMap json) {
-    final provider = json.text('credential_id') ?? json.text('provider');
+  static LegacyModel? _modelOf(JsonMap json, JsonMap accounts) {
+    final company = json.text('provider') ?? 'openai';
+    final picked = json.text('credential_id');
+    // With no account of its company it did not answer. Then the one that was
+    // picked is what the user wanted.
+    final provider = accounts.containsKey(company)
+        ? company
+        : picked ?? company;
     var model = json.text('model');
     if (model == null) return null;
-    final base = (provider ?? 'openai').split(':').first;
+    final base = provider.split(':').first;
     // A model picked from the list of OpenRouter had its name twice.
     if (base == 'openrouter' &&
         model.startsWith('openrouter/') &&
@@ -243,7 +259,8 @@ final class LegacyConfig {
     return LegacyModel(
       name: json.text('model_name') ?? model,
       model: model,
-      provider: provider ?? 'openai',
+      provider: provider,
+      picked: picked,
       apiKey: json.text('api_key'),
       apiBase: json.text('api_base'),
       isLive:
@@ -254,10 +271,9 @@ final class LegacyConfig {
 
   /// Before there were accounts, every model had its own key.
   static List<LegacyCredential> _credentialsOf(
-    JsonMap json,
+    JsonMap stored,
     List<LegacyModel> models,
   ) {
-    final stored = json.object('provider_credentials') ?? const {};
     final credentials = <LegacyCredential>[
       for (final MapEntry(key: id, :value) in stored.entries)
         if (asJsonMap(value) case final account?)

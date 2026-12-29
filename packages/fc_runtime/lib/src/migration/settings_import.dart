@@ -9,9 +9,9 @@ import '../mcp/mcp_server_check.dart';
 import '../mcp/mcp_settings.dart';
 import '../mcp/mcp_words.dart';
 import '../services/mail/mail_settings.dart';
-import '../services/models/provider_settings.dart';
 import '../services/shared/names.dart';
 import '../services/skills/skill_hub_account.dart';
+import '../tools/net/host_kind.dart';
 import '../tools/net/shown_address.dart';
 import '../tools/web/web_search_tool.dart';
 import 'legacy_config.dart';
@@ -35,6 +35,9 @@ final class SettingsImport {
 
   final JsonMap settings = {};
   int mcpServers = 0;
+
+  /// The servers of version 1, by the name that each has now.
+  final Map<String, JsonMap> oldServers = {};
 
   /// What the tools of a server began with in version 1, and its name now.
   final List<({String prefix, String server})> _toolPrefixes = [];
@@ -121,11 +124,11 @@ final class SettingsImport {
       if (address == null) {
         _journal.note(MigrationNoticeKind.mcpServerOff, {
           'server': given,
-          'reason': 'address',
+          'reason': 'noAddress',
         });
         continue;
       }
-      final name = _nameOf(given, servers);
+      final name = _nameOf(server, given);
       final url = address.replace(userInfo: '');
       final shown = shownAddress(url);
       final headers = server.object('headers') ?? const {};
@@ -142,13 +145,8 @@ final class SettingsImport {
       final canSend = others.entries.every(
         (header) => isHeader(header.key, header.value),
       );
-      // Without encryption nobody outside the home network may get a key.
-      final isSafe =
-          url.isScheme('https') ||
-          ProviderSettings.isHomeAddress(url) ||
-          token == null && others.isEmpty;
       final wasOn = server.boolean('enabled') ?? true;
-      final isOn = wasOn && isSafe && canSend;
+      final isOn = wasOn && canSend;
       servers[name] = {'url': '$shown', 'enabled': isOn};
       if (isOn) mcpServers++;
       if (shown != url) {
@@ -166,21 +164,28 @@ final class SettingsImport {
           McpSettings.headersNote(url, others.keys),
         );
       }
+      if (isOn && url.isScheme('http') && !isAtHome(url)) {
+        _journal.note(MigrationNoticeKind.addressNotEncrypted, {
+          'kind': 'mcp',
+          'name': name,
+        });
+      }
       if (wasOn && !isOn) {
         _journal.note(MigrationNoticeKind.mcpServerOff, {
           'server': name,
-          'reason': isSafe ? 'headers' : 'address',
+          'reason': 'headers',
         });
       }
     }
     if (servers.isNotEmpty) settings['mcp_servers'] = servers;
   }
 
-  String _nameOf(String given, Map<String, Object?> taken) {
+  String _nameOf(JsonMap server, String given) {
     final name = uniqueId(
       idFromName(given, fallback: 'server'),
-      taken.containsKey,
+      oldServers.containsKey,
     );
+    oldServers[name] = server;
     _toolPrefixes.add((
       prefix:
           'mcp_${given.toLowerCase().replaceAll(RegExp('[^a-z0-9]'), '_')}_',
@@ -196,7 +201,7 @@ final class SettingsImport {
     // One without a command never was anything.
     if (command == null) return;
     final given = server.text('name') ?? command.split('/').last;
-    final name = _nameOf(given, servers);
+    final name = _nameOf(server, given);
     final (:arguments, :values) = withoutSecrets(
       [for (final argument in server.list('args')) '$argument'],
       {

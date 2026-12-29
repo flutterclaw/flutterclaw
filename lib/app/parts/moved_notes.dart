@@ -230,9 +230,12 @@ MovedNote? _noteOf(
     MigrationNoticeKind.mcpServerOff => MovedNote(
       FcIcon.connection,
       words.welcomeNoteOff(text('server')),
-      values['reason'] == 'headers'
-          ? words.welcomeNoteOffHeaders
-          : words.welcomeNoteOffAddress,
+      switch (values['reason']) {
+        'headers' => words.welcomeNoteOffHeaders,
+        'noAddress' => words.channelsNotAddress,
+        // From 2.0.0, about one that the user has changed or deleted since.
+        _ => words.welcomeNoteOffAddress,
+      },
       settings: const [ServicesSpot()],
     ),
     // The key of the gateway is made anew, for whoever connects.
@@ -269,8 +272,27 @@ MovedNote? _noteOf(
       settings: const [EmailSpot()],
     ),
     MigrationNoticeKind.providerOff => MovedNote(
-      FcIcon.unlock,
+      FcIcon.server,
       words.welcomeNoteOff(nameOf(Named.provider, text('name'))),
+      switch (values['reason']) {
+        'password' => words.accountsAddressPassword,
+        'query' => words.servicesSearchOnlyServer,
+        'noAddress' => words.channelsNotAddress,
+        // 2.0.0 did not say why. Mostly it was this.
+        _ => words.welcomeNoteOffAddress,
+      },
+      settings: [AccountSpot(text('name'))],
+    ),
+    MigrationNoticeKind.addressNotEncrypted when values['kind'] == 'mcp' =>
+      MovedNote(
+        FcIcon.unlock,
+        text('name'),
+        words.welcomeNoteOffAddress,
+        settings: [const ServicesSpot(), ServiceSpot(text('name'))],
+      ),
+    MigrationNoticeKind.addressNotEncrypted => MovedNote(
+      FcIcon.unlock,
+      nameOf(Named.provider, text('name')),
       words.welcomeNoteOffAddress,
       settings: [AccountSpot(text('name'))],
     ),

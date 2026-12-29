@@ -101,7 +101,6 @@ class _OwnServerPageState extends ConsumerState<OwnServerPage> with Acting {
 
   String? _addressError(ReadAddress read) => switch (read) {
     AddressWithPassword() => context.words.accountsAddressPassword,
-    AddressNotPrivate() => context.words.accountsAddressNotPrivate,
     NoAddress() || GoodAddress() => null,
   };
 
@@ -110,8 +109,13 @@ class _OwnServerPageState extends ConsumerState<OwnServerPage> with Acting {
     return switch (read) {
       GoodAddress(:final url) when _isThisPhone(url.host) =>
         words.accountsAddressLoopback,
-      GoodAddress(:final url) when _old != null && url != _old.baseUrl =>
-        words.accountsServerMoved,
+      GoodAddress(:final url, :final isExposed)
+          when _old != null && url != _old.baseUrl =>
+        [
+          words.accountsServerMoved,
+          if (isExposed) words.accountsAddressNotPrivate,
+        ].join('\n'),
+      GoodAddress(isExposed: true) => words.accountsAddressNotPrivate,
       GoodAddress(isPlain: true) => words.accountsAddressPlain,
       _ => null,
     };
