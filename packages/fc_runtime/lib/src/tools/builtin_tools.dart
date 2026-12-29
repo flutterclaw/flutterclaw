@@ -17,6 +17,7 @@ import 'agent/text_to_speech_tool.dart';
 import 'agent/todo_list_tool.dart';
 import 'agent/vision_tool.dart';
 import 'discovery/discovery_tools.dart';
+import 'email/email_tool.dart';
 import 'files/patch_tool.dart';
 import 'files/read_file_tool.dart';
 import 'files/search_files_tool.dart';
@@ -65,6 +66,7 @@ List<Tool> builtInTools(
     AgentManageTool(kernel),
     McpManageTool(kernel, mayLookAt: mayLookAt),
     SendMessageTool(kernel),
+    EmailTool(kernel),
     VisionTool(kernel, http),
     ImageGenerateTool(kernel, http),
     TextToSpeechTool(kernel),
@@ -88,6 +90,7 @@ List<Toolset> knownToolsets(Phrases say) => [
   Toolset('agents', say('Make, change and delete agents')),
   Toolset('services', say('Connect services that bring more tools')),
   Toolset('messaging', say('Send messages in the connected messengers')),
+  Toolset('email', say('Read, sort and send your email')),
   Toolset('media', say('Look at pictures, make them and put words into sound')),
   Toolset('discovery', say('Find tools that are loaded when they are needed')),
 ];

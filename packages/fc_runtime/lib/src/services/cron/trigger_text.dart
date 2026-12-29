@@ -21,6 +21,13 @@ String describeTrigger(
     text,
     say,
   ),
+  MailCame(:final account, :final from, :final every, :final text) => _joined([
+    say('When an email comes'),
+    if (from != null) say('from {name}', {'name': from}),
+    if (text != null) say('with “{text}” in the subject', {'text': text}),
+    if (account != null) say('to {address}', {'address': account}),
+    say('looks every {length}', {'length': say.length(every)}),
+  ], say),
   WebhookCame() => say('When a program calls its webhook'),
   MessageCame(:final channel, :final chat, :final text) => _joined([
     say('When a message comes'),

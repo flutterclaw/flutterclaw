@@ -10,6 +10,7 @@ import '../this_phone.dart';
 import 'accounts.dart';
 import 'channels.dart';
 import 'connections.dart';
+import 'mail.dart';
 import 'media_work.dart';
 import 'node_link.dart';
 import 'phone_agents.dart';
@@ -52,6 +53,7 @@ final class NodePhone implements ThisPhone {
     accounts = NodeAccounts(link, browse: browse);
     channels = NodeChannels(link);
     services = NodeServices(link);
+    mail = NodeMail(link);
     webSearch = NodeWebSearch(link);
     mediaWork = NodeMediaWork(link);
     voiceCalls = NodeVoiceCalls(link);
@@ -81,6 +83,8 @@ final class NodePhone implements ThisPhone {
   late final NodeChannels channels;
   @override
   late final NodeServices services;
+  @override
+  late final NodeMail mail;
   @override
   late final NodeWebSearch webSearch;
   @override
@@ -155,6 +159,7 @@ final class NodePhone implements ThisPhone {
     ...accounts.mirrors,
     ...channels.mirrors,
     ...services.mirrors,
+    ...mail.mirrors,
     ...webSearch.mirrors,
     ...mediaWork.mirrors,
     ...voiceCalls.mirrors,

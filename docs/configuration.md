@@ -103,6 +103,16 @@ reachable once it has an agent and an account, a messenger, or is open to your n
 | `skills.hub_url` | `https://clawhub.ai` | Where skills are searched for and installed from. |
 | `cron.enabled` | `true` | When this is off no routine starts by itself. You can still start one by hand. |
 | `cron.event_runs_per_day` | `50` | How often one routine that waits for something to happen may run in 24 hours. What happens after that waits. 1 to 1000. |
+| `email_accounts.<id>.address` |  |  |
+| `email_accounts.<id>.name` |  | What others see as the sender. |
+| `email_accounts.<id>.imap.host` |  | The name of the server, such as mail.example.com. |
+| `email_accounts.<id>.imap.port` |  | Usually 993. 1 to 65535. |
+| `email_accounts.<id>.imap.security` |  | tls encrypts from the start. starttls begins without encryption and turns it on before anything else is said. One of `tls`, `starttls`. |
+| `email_accounts.<id>.imap.user` |  | Only where it is not the email address. |
+| `email_accounts.<id>.smtp.host` |  | The name of the server, such as mail.example.com. |
+| `email_accounts.<id>.smtp.port` |  | Usually 465. 1 to 65535. |
+| `email_accounts.<id>.smtp.security` |  | tls encrypts from the start. starttls begins without encryption and turns it on before anything else is said. One of `tls`, `starttls`. |
+| `email_accounts.<id>.smtp.user` |  | Only where it is not the email address. |
 | `mcp_servers.<id>.url` |  | Where the server is, starting with https://. |
 | `mcp_servers.<id>.command` |  | Instead of an address: the program that is the server, such as npx. It runs in the Linux of the phone. Only the app on the phone adds or changes one. |
 | `mcp_servers.<id>.args` |  | What follows the command. ${NAME} stands for one of its variables. |

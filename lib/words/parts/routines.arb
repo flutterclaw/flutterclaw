@@ -944,6 +944,7 @@
   "routinesMayMotion": "It sees your steps, and whether you walk, drive or rest.",
   "routinesMayPhotos": "It sees your latest photos.",
   "routinesMayNotifications": "It reads the notifications of other apps, and can answer them.",
+  "routinesMayMail": "It reads and sorts your email without asking you, and can send some. Once it has read email from others, it sends nothing in that run.",
   "routinesMayMessages": "It writes to others in your messengers. Nobody looks at a message before it is sent.",
   "routinesMayWeb": "Web requests",
   "routinesMayWebMore": "It sends data to addresses on the internet and can change things there.",
@@ -973,6 +974,10 @@
   "routinesMayRefused": "This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.",
   "@routinesMayRefused": {
     "description": "Below something a routine may do, for which the user has refused the permission of the system"
+  },
+  "routinesMayNoMail": "No email account is connected yet. Connect one on the page “Server”.",
+  "@routinesMayNoMail": {
+    "description": "Below “Email”, something a routine may do. Quotes appServer"
   },
   "routinesMayNoMessenger": "No messenger is connected yet. Connect one on the page “Server”.",
   "@routinesMayNoMessenger": {
@@ -1138,6 +1143,10 @@
   "@routinesKindFile": {
     "description": "Something a routine can wait for. The file is one of the agent"
   },
+  "routinesKindMail": "An email comes",
+  "@routinesKindMail": {
+    "description": "Something a routine can wait for"
+  },
   "routinesKindMessage": "A message comes",
   "@routinesKindMessage": {
     "description": "Something a routine can wait for, in Telegram or another messenger"
@@ -1188,6 +1197,22 @@
     "description": "Label of the path of a file in the workspace of the agent"
   },
   "routinesFileMissing": "Type which file of the agent, such as notes/shopping.md.",
+  "routinesMailMissing": "The routine needs an account it can look at.",
+  "@routinesMailMissing": {
+    "description": "Below “Add an email account”, in the form of a routine that waits for email"
+  },
+  "routinesMailFrom": "From",
+  "@routinesMailFrom": {
+    "description": "Label: who sends the email a routine waits for, a name or an address"
+  },
+  "routinesMailFromHint": "Anyone",
+  "@routinesMailFromHint": {
+    "description": "Shown in the empty field “From”: every sender counts"
+  },
+  "routinesMailSubject": "In the subject",
+  "@routinesMailSubject": {
+    "description": "Label of a text that has to be in the subject of the email a routine waits for"
+  },
   "routinesOnlyWith": "Only with",
   "@routinesOnlyWith": {
     "description": "Label of a text that has to be in what is new. The text stands next to it"
@@ -1281,6 +1306,40 @@
         "type": "String"
       },
       "what": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesOnMail": "When an email comes",
+  "@routinesOnMail": {
+    "description": "When a routine runs"
+  },
+  "routinesOnMailWith": "When an email about “{text}” comes",
+  "@routinesOnMailWith": {
+    "description": "When a routine runs. text is in the subject",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesOnMailFrom": "When {name} sends an email",
+  "@routinesOnMailFrom": {
+    "description": "When a routine runs. name is a name or an address",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesOnMailFromWith": "When {name} sends an email about “{text}”",
+  "@routinesOnMailFromWith": {
+    "description": "When a routine runs. name is a name or an address, text is in the subject",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "text": {
         "type": "String"
       }
     }

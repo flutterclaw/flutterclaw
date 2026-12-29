@@ -18,6 +18,7 @@ import 'cron_notices.dart';
 import 'cron_record.dart';
 import 'cron_run_watch.dart';
 import 'cron_trigger_host.dart';
+import 'mail_look.dart';
 import 'trigger_looks.dart';
 import 'trigger_watch.dart';
 
@@ -88,6 +89,15 @@ final class LocalCronTriggers implements CronTriggers {
         final others = _watch.placeJobs.where((job) => job.id != jobId);
         if (others.length >= maxPlaces) {
           throw invalid('schedule', 'There are already $maxPlaces places.');
+        }
+      case MailCame(:final account):
+        if (mailAccountFor(_kernel, account) == null) {
+          throw invalid(
+            'schedule',
+            account == null
+                ? 'No email account is set up.'
+                : 'There is no email account $account.',
+          );
         }
       case final RoutineEnded trigger:
         checkChain(_kernel, trigger, agentId: agentId, jobId: jobId);
@@ -162,7 +172,10 @@ final class LocalCronTriggers implements CronTriggers {
         job,
         trigger,
       ),
-      _ => throw invalid('id', 'This job watches no page and no file.'),
+      _ => throw invalid(
+        'id',
+        'This job watches no page, no file and no inbox.',
+      ),
     };
   }
 

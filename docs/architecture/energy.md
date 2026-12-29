@@ -228,6 +228,7 @@ another one and when the service starts, and nothing wakes the phone for them.
 |---|---|---|
 | A web page | One small request at each look, every 5 minutes at the most, and every 15 while the phone saves. It shares the alarm of the routines | As late as a [routine](#how-late-a-routine-may-be) |
 | A file | Reading it, at the same pace | The same |
+| An email | One connection to the mail server at each look and a few short questions, at the same pace | The same |
 | Another routine | Nothing | When its result is there |
 | A message | Nothing more than the messenger | While the messenger is connected |
 | A webhook | Nothing more than being reachable | While the phone can be reached: *All the time*, or while the app is open |

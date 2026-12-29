@@ -83,9 +83,13 @@ enum MigrationNoticeKind {
   /// internet without encryption or stands in the address. `reason` is `address`.
   mcpServerOff,
 
-  /// The key of `kind` (`provider`, `channel`, `mcp`, `search`, `gateway`) for
-  /// `name` was missing and has to be entered again.
+  /// The key of `kind` (`provider`, `channel`, `mcp`, `search`, `gateway`,
+  /// `email`) for `name` was missing and has to be entered again.
   secretMissing,
+
+  /// The email account `account` has no address or no servers one could sign in
+  /// to, and has to be entered again.
+  mailAccountUnusable,
 
   /// The provider `name` is turned off, because its address is not encrypted or
   /// not an address.

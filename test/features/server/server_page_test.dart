@@ -145,6 +145,7 @@ void main() {
     ('Use other apps', const OtherAppsSpot()),
     ('What agents can use', const LendingSpot()),
     ('Services', const ServicesSpot()),
+    ('Email', const EmailSpot()),
     ('Web search', const WebSearchSpot()),
     ('Linux', const LinuxSpot()),
   ]) {

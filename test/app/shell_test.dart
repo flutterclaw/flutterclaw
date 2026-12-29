@@ -344,6 +344,8 @@ void main() {
       ServicesSpot(),
       ServiceSpot('github'),
       WebSearchSpot(),
+      EmailSpot(),
+      EmailAccountSpot('ana-gmail-com'),
       LinuxSpot(),
       LendingSpot(),
       OtherAppsSpot(),

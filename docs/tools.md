@@ -122,6 +122,12 @@ descriptions are the ones the agent reads.
 |---|---|---|---|---|
 | `pdf` | Reads a PDF file of the workspace or at a web address: how many pages it has and their text, or pictures of up to 4 pages for scans, tables and layouts. | runs | runs |  |
 
+### Email
+
+| Tool | What it does | In a chat | In a routine | Only on |
+|---|---|---|---|---|
+| `email` | The email of the user. | asks | if allowed |  |
+
 ### Files
 
 | Tool | What it does | In a chat | In a routine | Only on |

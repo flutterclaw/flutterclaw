@@ -10,7 +10,7 @@ clients made for [Hermes Agent](https://github.com/NousResearch/hermes-agent) an
 their servers and lends them the phone as a device.
 
 The documents in `docs/architecture/` are the specification. Read the one for the part you change,
-and change it together with the code: `README.md` (overview and rules), `runtime.md`, `hermes.md`,
+and change it together with the code: `README.md` (overview and rules), `runtime.md`, `mail.md`, `hermes.md`,
 `openclaw.md`, `whatsapp.md`, `security.md`, `energy.md`, `design.md`, `migration.md`, `performance.md`, `since-version-1.md`,
 `upstream.md`.
 
@@ -50,6 +50,7 @@ The code is a Dart workspace. Everything below the app and the two packages with
 | `packages/fc_runtime` | The agent: sessions, turns, tools, approvals, memory, routines, configuration, migration |
 | `packages/fc_gateway` | Serves Hermes and OpenClaw clients, and the API server |
 | `packages/fc_channels` | WhatsApp, Telegram, Signal, Discord, Slack |
+| `packages/fc_mail` | Email: IMAP, SMTP and reading and writing messages, without anything of the agent |
 | `packages/fc_whatsapp` | The protocol of a linked device of WhatsApp, without anything of the agent |
 | `packages/fc_daemon` | Puts these together in one isolate; the headless program |
 | `packages/fc_hermes`, `packages/fc_openclaw` | Clients of the servers, and the phone as their device |

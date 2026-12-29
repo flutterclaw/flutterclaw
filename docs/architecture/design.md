@@ -352,10 +352,9 @@ chat of the talk goes into a live call. Without one it is the next turn, which i
 user is in the middle of goes on. Dictating, voice messages and *Listen* wait until the talk is over. There is one talk at
 a time: beginning another one ends it, and what was said and not sent becomes the draft.
 
-**Dictation** puts the words into the field, where they can be corrected. With *Send what I dictate* on the page *Voice* they
-are sent after three seconds of silence, or with *Done*, together with what the field has already. Not when the user cancels,
-goes elsewhere or changes an earlier message, nor when something cut the sentence short: then the words stay in the field. Version 1 did
-it that way, so the switch is on for everybody who comes from there.
+**Dictation** puts the words into the field and sends them after three seconds of silence, or with *Done*, together with what the
+field has already. Not when the user cancels, goes elsewhere or changes an earlier message, nor when something cut the sentence
+short: then the words stay in the field. With *Send what I dictate* off on the page *Voice* they always stay there to be corrected.
 
 **Empty chat.** A large orb, a greeting that fits the time of day, and up to four
 suggestions that fit what this agent can use. An agent of this phone with nothing in its memory about the user

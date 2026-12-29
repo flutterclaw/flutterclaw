@@ -83,13 +83,14 @@ void main() {
     expect(app.speech.said.single, startsWith('Hello.'));
   });
 
-  testWidgets('what is dictated is sent when the user says so', (tester) async {
+  testWidgets('what is dictated is sent until the user says no', (
+    tester,
+  ) async {
     final app = await _open(tester, const VoiceSpot());
-    final sends = VoicePreferences(app.preferences)
-        .sendsDictated(isFromBefore: false);
-    expect(sends.value, isFalse);
-    await _tap(tester, 'Send what I dictate');
+    final sends = VoicePreferences(app.preferences).sendsDictated;
     expect(sends.value, isTrue);
+    await _tap(tester, 'Send what I dictate');
+    expect(sends.value, isFalse);
   });
 
   testWidgets('notifications are asked for when the user wants them', (

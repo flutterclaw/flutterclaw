@@ -130,7 +130,7 @@ final class CronjobTool extends Tool
   @override
   bool needsConsent(JsonMap arguments) => _homePageOf(arguments) != null;
 
-  /// What a page or a file says.
+  /// What a page, a file or an inbox says.
   @override
   bool returnsUntrustedText(JsonMap arguments, ToolResult result) =>
       _actionOf(arguments) == 'look' && !result.isError;

@@ -30,6 +30,14 @@ sealed class CronTrigger {
         final path = _textOf(json.str('path'));
         if (path == null || every == null) return null;
         return FileChanged(path, every: every, text: text);
+      case 'mail':
+        if (every == null) return null;
+        return MailCame(
+          account: _textOf(json.str('account')),
+          from: _textOf(json.str('from')),
+          every: every,
+          text: text,
+        );
       case 'webhook':
         return const WebhookCame();
       case 'message':
@@ -64,7 +72,7 @@ sealed class CronTrigger {
     return trimmed.isEmpty ? null : trimmed;
   }
 
-  /// How often to look at a page or a file when nobody says it.
+  /// How often to look when nobody says it.
   static const Duration defaultPace = Duration(hours: 1);
 
   /// The fastest pace. Each look wakes the phone, and a page may also cost data.
@@ -132,6 +140,33 @@ final class FileChanged extends LooksAgain {
   JsonMap toJson() => withoutNulls({
     'event': 'file',
     'path': path,
+    'minutes': every.inMinutes,
+    'text': text,
+  });
+}
+
+/// An email came to the inbox of the owner.
+final class MailCame extends LooksAgain {
+  const MailCame({
+    this.account,
+    this.from,
+    super.every = CronTrigger.defaultPace,
+    super.text,
+  });
+
+  /// The address of the account. Null means the first one.
+  final String? account;
+
+  /// A part of the name or address of whoever wrote it. Null means anybody.
+  ///
+  /// The [text] has to be in the subject.
+  final String? from;
+
+  @override
+  JsonMap toJson() => withoutNulls({
+    'event': 'mail',
+    'account': account,
+    'from': from,
     'minutes': every.inMinutes,
     'text': text,
   });

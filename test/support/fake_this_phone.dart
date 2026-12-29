@@ -47,6 +47,7 @@ final class FakeThisPhone implements ThisPhone {
     this.accounts = FakeAccounts(_calls, accounts ?? sampleAccounts, models);
     channels = FakeChannels(_calls);
     services = FakeServices(_calls);
+    mail = FakeMail(_calls);
     webSearch = FakeWebSearch(_calls);
     mediaWork = FakeMediaWork(_calls);
     voiceCalls = FakeVoiceCalls(_calls);
@@ -88,6 +89,9 @@ final class FakeThisPhone implements ThisPhone {
 
   @override
   late final FakeServices services;
+
+  @override
+  late final FakeMail mail;
 
   @override
   late final FakeWebSearch webSearch;
@@ -1126,6 +1130,79 @@ final class FakeChannels implements Channels {
     requests.value = [
       for (final request in requests.value)
         if (request.id != requestId) request,
+    ];
+  }
+}
+
+final class FakeMail implements Mail {
+  FakeMail(this._calls);
+
+  final CallLog _calls;
+
+  @override
+  final LiveValue<List<MailAccount>> all = LiveValue(const []);
+
+  /// What was entered last.
+  MailSignUp? entered;
+
+  /// What is wrong with the next account that is connected or checked.
+  MailFault? fault;
+
+  void _throwFault() {
+    if (fault case final fault?) {
+      throw Trouble(
+        TroubleKind.refusedByMachine,
+        detail: fault.says,
+        reason: MailTrouble.reasonOf(fault),
+        reasonDetails: MailTrouble.detailsOf(fault),
+      );
+    }
+  }
+
+  @override
+  Future<MailAccount> connect(MailSignUp entered) async {
+    this.entered = entered;
+    await _calls.check('connect mail ${entered.address}');
+    _throwFault();
+    final provider = providerOf(entered.address);
+    final account = MailAccount(
+      id: entered.address.replaceAll(RegExp('[^a-z0-9]+'), '-'),
+      address: entered.address,
+      name: entered.name,
+      imap:
+          entered.imap ??
+          provider?.imap ??
+          MailServer.at('imap.example.com', 993),
+      smtp:
+          entered.smtp ??
+          provider?.smtp ??
+          MailServer.at('smtp.example.com', 465),
+      hasPassword: true,
+    );
+    all.value = [
+      for (final other in all.value)
+        if (other.id != account.id) other,
+      account,
+    ];
+    return account;
+  }
+
+  @override
+  Future<void> rename(String id, String name) =>
+      _calls.check('rename mail $id $name');
+
+  @override
+  Future<void> check(String id) async {
+    await _calls.check('check mail $id');
+    _throwFault();
+  }
+
+  @override
+  Future<void> remove(String id) async {
+    await _calls.check('remove mail $id');
+    all.value = [
+      for (final account in all.value)
+        if (account.id != id) account,
     ];
   }
 }

@@ -23,6 +23,8 @@ import '../features/chat/chat_details_page.dart';
 import '../features/chat/chat_page.dart';
 import '../features/chats/archived_chats_page.dart';
 import '../features/chats/chats_page.dart';
+import '../features/email/account_page.dart';
+import '../features/email/email_page.dart';
 import '../features/inbox/inbox_page.dart';
 import '../features/lending/apps/other_apps_page.dart';
 import '../features/lending/lending_history_page.dart';
@@ -144,6 +146,8 @@ Widget pageOf(Spot spot) => switch (spot) {
   ServicesSpot() => const ServicesPage(),
   ServiceSpot(:final serviceName) => ServicePage(serviceName: serviceName),
   WebSearchSpot() => const WebSearchPage(),
+  EmailSpot() => const EmailPage(),
+  EmailAccountSpot(:final accountId) => EmailAccountPage(accountId: accountId),
   LinuxSpot() => const LinuxPage(),
   LendingSpot() => const LendingPage(),
   OtherAppsSpot() => const OtherAppsPage(),

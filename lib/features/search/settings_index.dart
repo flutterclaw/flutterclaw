@@ -129,6 +129,13 @@ List<SettingsEntry> settingsIndex(
       words.searchWordsServices,
     ),
     entry(
+      const EmailSpot(),
+      FcIcon.mail,
+      words.emailTitle,
+      words.searchWordsEmail,
+      within: words.appThisPhone,
+    ),
+    entry(
       const WebSearchSpot(),
       FcIcon.search,
       words.servicesSearch,

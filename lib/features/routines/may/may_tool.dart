@@ -18,6 +18,9 @@ enum MayLack {
   /// There is no messenger to send with.
   messenger,
 
+  /// There is no email account.
+  mail,
+
   /// The user has turned it off for this agent.
   off,
 
@@ -57,6 +60,7 @@ final class MayTool {
 
   static MayLack _lackOf(String name) => switch (name) {
     'send_message' => MayLack.messenger,
+    'email' => MayLack.mail,
     _ when _known[name] != null => MayLack.access,
     _ => MayLack.gone,
   };
@@ -82,6 +86,7 @@ final class MayTool {
     'notifications': PhoneAbility.notifications,
     'media': PhoneAbility.media,
     'send_message': null,
+    'email': null,
     'http_request': null,
   };
 
@@ -127,6 +132,7 @@ extension MayWords on Words {
       MayLack.off => routinesMayOff(agentName),
       MayLack.gone => routinesMayGone,
       MayLack.messenger => routinesMayNoMessenger,
+      MayLack.mail => routinesMayNoMail,
       MayLack.access => routinesMayRefused,
       null when isRefused => routinesMayRefused,
       null => tool.isAllowedForAll ? routinesMayByRule : null,
@@ -145,6 +151,7 @@ extension MayWords on Words {
     'notifications' => routinesMayNotifications,
     'media' => routinesMayMedia,
     'send_message' => routinesMayMessages,
+    'email' => routinesMayMail,
     'http_request' => routinesMayWebMore,
     _ => tool.sends ? routinesMaySend : routinesMayRead,
   };

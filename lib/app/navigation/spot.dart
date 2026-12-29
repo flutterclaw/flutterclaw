@@ -72,6 +72,8 @@ sealed class Spot {
         ('services', []) => const ServicesSpot(),
         ('service', [final name]) => ServiceSpot(name),
         ('web-search', []) => const WebSearchSpot(),
+        ('email', []) => const EmailSpot(),
+        ('email-account', [final id]) => EmailAccountSpot(id),
         ('linux', []) => const LinuxSpot(),
         ('lending', []) => const LendingSpot(),
         ('lending-to', [final machine, final agent]) => LendingToSpot(
@@ -432,6 +434,26 @@ final class WebSearchSpot extends Spot {
 
   @override
   String get name => 'web-search';
+}
+
+/// The email accounts the agents of this phone may use.
+final class EmailSpot extends Spot {
+  const EmailSpot();
+
+  @override
+  String get name => 'email';
+}
+
+final class EmailAccountSpot extends Spot {
+  const EmailAccountSpot(this.accountId);
+
+  final String accountId;
+
+  @override
+  String get name => 'email-account';
+
+  @override
+  List<String> get arguments => [accountId];
 }
 
 /// The Linux environment in which agents run commands.

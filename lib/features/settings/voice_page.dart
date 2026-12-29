@@ -155,13 +155,7 @@ class _VoicePageState extends ConsumerState<VoicePage> {
     choices.speedText.watch(context);
     final speed = _dragging ?? choices.speed;
     final language = choices.language.watch(context);
-    final sendsDictated = choices.sendsDictated(
-      isFromBefore: ref
-          .watch(thisPhoneProvider)
-          .state
-          .watch(context)
-          .isFromVersion1,
-    );
+    final sendsDictated = choices.sendsDictated;
     return FcPage(
       title: words.settingsVoice,
       grouped: true,

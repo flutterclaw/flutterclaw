@@ -313,8 +313,8 @@ Nobody has tried these on an iPhone yet. Set up an account and Telegram or Whats
     agent takes it up. Take a photo and choose one from the composer: the call goes on. With a screen reader the
     strip is read first and does not talk into the conversation.
 82. The same without a live call, by dictation and reading aloud: what you write is answered aloud.
-83. *Voice*, *Send what I dictate*: dictate with pauses of two and of four seconds, on both platforms. Only the second one sends. On a
-    phone that comes from version 1 the switch is on.
+83. *Voice*, *Send what I dictate*: dictate with pauses of two and of four seconds, on both platforms. Only the second one sends. With
+    the switch off, none does.
 
 ## Work above other apps
 

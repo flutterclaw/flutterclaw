@@ -33,7 +33,7 @@ jobs:
       matrix:
         group:
           - name: protocols and models
-            packages: fc_core fc_llm fc_hermes fc_openclaw
+            packages: fc_core fc_llm fc_hermes fc_openclaw fc_mail
           - name: runtime
             packages: fc_runtime fc_daemon
           - name: gateway and channels

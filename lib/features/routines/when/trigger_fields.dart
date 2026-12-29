@@ -4,6 +4,7 @@ import 'package:fc_phone/fc_phone.dart'
     show PhoneAbility, PhoneFailed, PhoneUnavailable;
 import 'package:flutter/widgets.dart';
 
+import '../../../app/navigation/app_navigator.dart';
 import '../../../app/services/app_services.dart';
 import '../../../app/state/live_watch.dart';
 import '../../../local/this_phone.dart' show PlaceAccess;
@@ -53,6 +54,7 @@ class _TriggerFieldsState extends ConsumerState<TriggerFields> {
   late final _address = TextEditingController(text: _draft.address);
   late final _path = TextEditingController(text: _draft.path);
   late final _text = TextEditingController(text: _draft.text);
+  late final _sender = TextEditingController(text: _draft.sender);
   late final _name = TextEditingController(text: _draft.placeName);
   late final _position = TextEditingController(text: _draft.position);
   bool _isLocating = false;
@@ -61,7 +63,7 @@ class _TriggerFieldsState extends ConsumerState<TriggerFields> {
 
   @override
   void dispose() {
-    for (final field in [_address, _path, _text, _name, _position]) {
+    for (final field in [_address, _path, _text, _sender, _name, _position]) {
       field.dispose();
     }
     super.dispose();
@@ -150,6 +152,7 @@ class _TriggerFieldsState extends ConsumerState<TriggerFields> {
             _onlyWith(words),
             _pace(words),
           ],
+          TriggerKind.mail => _mail(words),
           TriggerKind.message => _message(words),
           TriggerKind.arrive ||
           TriggerKind.leave ||
@@ -166,6 +169,7 @@ class _TriggerFieldsState extends ConsumerState<TriggerFields> {
     return switch (kind) {
       TriggerKind.page => words.routinesKindPage,
       TriggerKind.file => words.routinesKindFile,
+      TriggerKind.mail => words.routinesKindMail,
       TriggerKind.message => words.routinesKindMessage,
       TriggerKind.arrive => words.routinesKindArrive,
       TriggerKind.leave => words.routinesKindLeave,
@@ -177,7 +181,9 @@ class _TriggerFieldsState extends ConsumerState<TriggerFields> {
   }
 
   String _cost(Words words) => switch (_draft.kind) {
-    TriggerKind.page || TriggerKind.file => words.routinesCostLooks,
+    TriggerKind.page ||
+    TriggerKind.file ||
+    TriggerKind.mail => words.routinesCostLooks,
     TriggerKind.message => words.routinesCostMessage,
     TriggerKind.arrive || TriggerKind.leave || TriggerKind.both =>
       _draft.radius < 100
@@ -212,6 +218,50 @@ class _TriggerFieldsState extends ConsumerState<TriggerFields> {
     label: words.everyInterval,
     onChosen: (every) => _change(_draft.copyWith(every: every)),
   );
+
+  List<Widget> _mail(Words words) {
+    final accounts = ref.watch(thisPhoneProvider).mail.all.watch(context);
+    if (accounts.isEmpty) {
+      return [
+        FcRow(
+          icon: FcIcon.mail,
+          title: words.emailAdd,
+          subtitle: words.routinesMailMissing,
+          onTap: () => context.open(const EmailSpot()),
+        ),
+      ];
+    }
+    final chosen = _draft.mailAccount;
+    return [
+      if (accounts.length > 1 || chosen != null)
+        _menu<String?>(
+          title: words.emailAccount,
+          values: {
+            null,
+            for (final account in accounts.skip(1)) account.address,
+            ?chosen,
+          }.toList(),
+          chosen: chosen,
+          label: (address) => address ?? accounts.first.address,
+          onChosen: (address) =>
+              _change(_draft.copyWith(mailAccount: () => address)),
+        ),
+      FcFieldRow(
+        label: words.routinesMailFrom,
+        controller: _sender,
+        hint: words.routinesMailFromHint,
+        autocorrect: false,
+        onChanged: (value) => _change(_draft.copyWith(sender: value)),
+      ),
+      FcFieldRow(
+        label: words.routinesMailSubject,
+        controller: _text,
+        hint: words.routinesOnlyWithHint,
+        onChanged: (value) => _change(_draft.copyWith(text: value)),
+      ),
+      _pace(words),
+    ];
+  }
 
   List<Widget> _message(Words words) {
     final channels = ref.watch(thisPhoneProvider).channels.all.watch(context);

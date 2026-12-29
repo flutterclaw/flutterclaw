@@ -7,6 +7,8 @@ import 'package:fc_daemon/fc_daemon.dart' show RemoteGone;
 import 'package:fc_llm/fc_llm.dart' show LlmException, LlmFailure;
 import 'package:fc_runtime/fc_runtime.dart';
 
+import '../api/mail.dart' show MailTrouble;
+
 /// Says in the words of the app why something on this phone did not work.
 ///
 /// The detail never has more than the runtime calls safe to show: an exception
@@ -52,9 +54,17 @@ Trouble troubleOf(Object error, {bool isOnline = true}) => switch (error) {
   _ => Trouble(TroubleKind.broken, detail: '${error.runtimeType}'),
 };
 
-/// What [refusal] is for the app. A messenger says in it what is wrong with its
-/// settings.
+/// What [refusal] is for the app. A messenger and an email account say in it what
+/// is wrong with their settings.
 Trouble refused(RuntimeRefusal refusal, TroubleKind kind) {
+  if (MailFault.of(refusal) case final fault?) {
+    return Trouble(
+      kind,
+      detail: fault.says == null ? null : redactSecrets(fault.says!),
+      reason: MailTrouble.reasonOf(fault),
+      reasonDetails: MailTrouble.detailsOf(fault),
+    );
+  }
   final channel = ChannelFault.of(refusal);
   return Trouble(
     kind,

@@ -4,8 +4,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/speech.dart' show SpeechObstacle;
 import 'package:flutterclaw/features/settings/voice_preferences.dart';
-import 'package:flutterclaw/local/this_phone.dart'
-    show MigrationCounts, MigrationReport, PhoneReady;
 
 import 'support.dart';
 
@@ -152,6 +150,7 @@ void main() {
     }
 
     testWidgets('writes into the message', (tester) async {
+      VoicePreferences(app.preferences).sendsDictated.value = false;
       await app.pump(tester, at: chatAt(chat.ref));
       final listening = await dictate(tester);
       await listening.finish();
@@ -214,14 +213,6 @@ void main() {
     });
 
     group('is sent', () {
-      setUp(
-        () =>
-            VoicePreferences(app.preferences)
-                    .sendsDictated(isFromBefore: false)
-                    .value =
-                true,
-      );
-
       testWidgets('after three seconds of silence', (tester) async {
         await app.pump(tester, at: chatAt(chat.ref));
         final listening = await dictate(tester);
@@ -280,21 +271,6 @@ void main() {
         expect(chat.sent, isEmpty);
         expect(tester.written, 'In May Buy milk');
       });
-    });
-
-    testWidgets('is sent for those who know that from version 1', (
-      tester,
-    ) async {
-      app.thisPhone.state.value = PhoneReady(
-        movedIn: MigrationReport(
-          finishedAt: DateTime(2026),
-          counts: const MigrationCounts(),
-        ),
-      );
-      await app.pump(tester, at: chatAt(chat.ref));
-      await (await dictate(tester)).finish();
-      await tester.pumpAndSettle();
-      expect(chat.sent.single.text, 'Buy milk');
     });
   });
 }

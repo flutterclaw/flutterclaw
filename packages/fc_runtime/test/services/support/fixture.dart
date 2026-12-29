@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_llm/testing.dart';
+import 'package:fc_mail/fc_mail.dart' show MailNetwork;
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/src/kernel/kernel.dart';
 import 'package:fc_runtime/src/services/agents/local_agents.dart';
@@ -14,6 +15,7 @@ import 'package:fc_runtime/src/services/delivery/local_deliveries.dart';
 import 'package:fc_runtime/src/services/files/local_files.dart';
 import 'package:fc_runtime/src/services/files/local_storage.dart';
 import 'package:fc_runtime/src/services/files/local_usage.dart';
+import 'package:fc_runtime/src/services/mail/local_mail.dart';
 import 'package:fc_runtime/src/services/media/local_media.dart';
 import 'package:fc_runtime/src/services/memory/local_memory.dart';
 import 'package:fc_runtime/src/services/models/local_models.dart';
@@ -29,7 +31,14 @@ import 'fake_engine.dart';
 
 /// All services on a temporary directory, with a fake engine.
 final class Fixture {
-  Fixture._(this.directory, this.clock, this.host, this.llm, this.web) {
+  Fixture._(
+    this.directory,
+    this.clock,
+    this.host,
+    this.llm,
+    this.web,
+    this.mail,
+  ) {
     _build(1);
   }
 
@@ -41,6 +50,7 @@ final class Fixture {
     void Function(Directory home)? prepare,
     FakeHost? host,
     LlmBackend? llm,
+    MailNetwork mail = const MailNetwork(),
   }) {
     final directory = Directory.systemTemp.createTempSync('fc_services_');
     addTearDown(() => directory.deleteSync(recursive: true));
@@ -51,6 +61,7 @@ final class Fixture {
       host ?? FakeHost(),
       llm ?? FakeLlm(),
       FakeWeb(),
+      mail,
     );
     addTearDown(fixture._close);
     return fixture;
@@ -61,6 +72,7 @@ final class Fixture {
   final FakeHost host;
   final LlmBackend llm;
   final FakeWeb web;
+  final MailNetwork mail;
   late Kernel kernel;
 
   String get home => directory.path;
@@ -122,6 +134,7 @@ final class Fixture {
       ..prompts = FakePrompts(kernel)
       ..interactions = FakeInteractions()
       ..tools = FakeToolService()
+      ..mail = LocalMail(kernel, network: mail)
       ..mcp = FakeMcp()
       ..subagents = FakeSubagents()
       ..phase = RuntimePhase.ready;

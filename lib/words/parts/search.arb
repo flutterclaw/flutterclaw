@@ -63,6 +63,7 @@
   "searchWordsPhone": "gateway, port, network, agents on this phone",
   "searchWordsConnections": "devices, access, access key, pair, pairing, browser, remote, Wi-Fi, VPN, Tailscale, port, reach",
   "searchWordsChannels": "channels, bot, Telegram, WhatsApp, Discord, Slack, Signal, chat apps, senders",
+  "searchWordsEmail": "mail, Gmail, iCloud, Yahoo, GMX, Outlook, IMAP, SMTP, inbox, account, password",
   "searchWordsServices": "MCP, tools, plugins, connectors, extensions, server",
   "searchWordsWebSearch": "internet, Google, Brave, Tavily, DuckDuckGo, SearXNG, search engine, API key",
   "searchWordsLinux": "terminal, shell, command line, sandbox, packages, Alpine",

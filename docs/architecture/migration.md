@@ -106,11 +106,12 @@ copied. No more than one line of a transcript is in memory at a time.
 | `config.json`: `channels` | `channels.<id>`, with the people who were let in and their names. `dm_policy: open` stays, with few tools for people who are not on the list. An empty list of people, which let everybody in, becomes "ask me", and with the user's own WhatsApp number nobody is asked. A group with a conversation goes on: when the bot is mentioned on Telegram, for every message on Slack, there only for the people of the list if it had some. The user is told |
 | `config.json`: `tools.disabled` | `approvals.tools` with `deny`. When several old tools are one now, turning off any of them turns off the new one |
 | `config.json`: `live_voice_name`, `live_voice_model_id` | `voice_call.voice`, when another voice than the usual one was chosen for calls, and `voice_call.model`, when one was chosen |
-| Dictation sent what was said after three seconds of silence | It still does: *Send what I dictate* on the page *Voice* is on. New users have it off |
+| Dictation sent what was said after three seconds of silence | It still does. *Send what I dictate* on the page *Voice* turns that off |
 | `config.json`: `gateway` | `gateway.*` with the same port. It is open to the network (`lan`) if it was, which needed a token, and the user is told. `webhook_enabled: false` turns the API server off. `auto_start` also decides `energy.mode`: `always`, or `open` if it was off; the page "Your phone is now a server" has the switch for it. The old token goes to the keychain as `gateway_version1_token`, for the gateway to make an access key named "Version 1" of it. One with fewer than 16 characters is not taken, and the user is told |
 | The token of ClawHub in the keychain | `skills_hub_token` there |
 | `config.json`: `heartbeat` | A routine that reads `HEARTBEAT.md`, at the same interval, from 5 minutes to a day. It goes on if the heartbeat was on, and is paused if it was off. Nothing if `HEARTBEAT.md` says no more than the template. The user is told |
 | `config.json`: `mcp_servers` | `mcp_servers.<name>`. Tokens, headers and variables go to the keychain. A server started by a command waits until the user allows it on its page, and for Linux if that is missing. One without HTTPS outside the home network is turned off |
+| `config.json`: `email_accounts` | `email_accounts.<id>`, always encrypted, with the password from the keychain. Version 1 had no page for them, so only who wrote them into the file has any. Without a password, or without usable servers, the user is told |
 | `workspace/sessions/*.jsonl` | Sessions and messages in `state.db`, chats without an index entry included |
 | `rewind` and `compaction` entries | Hidden and summarised rows, as in version 2. They are replayed in order: what was taken back stays away, and nothing else does. The numbers in them count what version 1 had in memory. After a restart or a summary that was not always the conversation, because it brought back messages that had been taken back and left out later ones, so the memory is replayed as well |
 | Web address `POST /v1/tasks` | The same address, port and key. A program goes on in the conversation it names. Any name of the phone is taken there, as a tunnel needs it |
@@ -148,8 +149,8 @@ The app for Android has the id and the key of version 1, so it is installed over
 2, and the rights that the user gave stay. The names of the services that the user switches on in the
 settings must not change, because Android keeps the switch by the name.
 
-- OAuth connections and e-mail accounts of version 1: they could not be created in
-  the app and none of their code worked.
+- OAuth connections of version 1: they could not be created in the app and none of their
+  code worked.
 - Rules, watchers and places that nothing here corresponds to: a page without an address that may be opened, a file
   outside the workspace, a rule with a condition that no trigger has. "What moved in" names each with its reason.
 - The connection of old Signal conversations to new messages: version 1 knew people by

@@ -18,6 +18,7 @@ class ServerForAgents extends ConsumerWidget {
     final words = context.words;
     final phone = ref.watch(thisPhoneProvider);
     final services = phone.services.all.watch(context).length;
+    final mail = phone.mail.all.watch(context);
     final search = phone.webSearch.state.watch(context).answering;
     final linux = ref.watch(linuxProvider).state.watch(context);
     final facts = ref.watch(factsProvider);
@@ -49,6 +50,18 @@ class ServerForAgents extends ConsumerWidget {
           subtitle: words.phoneCanUseWhy,
           selected: context.showsBeside(const LendingSpot()),
           onTap: () => context.open(const LendingSpot()),
+        ),
+        FcRow(
+          icon: FcIcon.mail,
+          iconTile: true,
+          title: words.emailTitle,
+          subtitle: switch (mail) {
+            [] => words.emailNone,
+            [final account] => account.address,
+            _ => words.emailCount(mail.length),
+          },
+          selected: context.showsBeside(const EmailSpot()),
+          onTap: () => context.open(const EmailSpot()),
         ),
         FcRow(
           icon: FcIcon.connection,

@@ -187,6 +187,7 @@ final class SamplePhone {
         Toolset('terminal', 'Run commands in the Linux sandbox'),
         Toolset('automation', 'Reminders and routines'),
         Toolset('messaging', 'Send messages through the connected channels'),
+        Toolset('email', 'Read, sort and send your email'),
         Toolset('personal', 'Calendar, reminders and contacts'),
         Toolset('camera', 'Take pictures'),
         Toolset('mcp-notion', 'Tools of notion'),
@@ -208,6 +209,7 @@ final class SamplePhone {
         ),
         tool('cronjob', 'automation', ToolRisk.write),
         tool('send_message', 'messaging', ToolRisk.outbound),
+        tool('email', 'email', ToolRisk.outbound),
         tool('calendar', 'personal', ToolRisk.readPrivate),
         tool('contacts', 'personal', ToolRisk.readPrivate),
         tool('camera', 'camera', ToolRisk.readPrivate),
@@ -254,6 +256,28 @@ final class SamplePhone {
           createdAt: now.subtract(const Duration(minutes: 41)),
         ),
       ];
+    phone.mail.all.value = [
+      MailAccount(
+        id: 'ana-gmail-com',
+        address: 'ana@gmail.com',
+        name: 'Ana',
+        imap: MailServer.at('imap.gmail.com', 993),
+        smtp: MailServer.at('smtp.gmail.com', 465),
+        hasPassword: true,
+      ),
+      MailAccount(
+        id: 'ana-example-com',
+        address: 'ana@example.com',
+        imap: MailServer.at('imap.example.com', 993),
+        smtp: MailServer.at('smtp.example.com', 587),
+        hasPassword: true,
+        fault: const MailFault(
+          MailProblem.signInRefused,
+          says: 'Authentication failed.',
+          host: 'imap.example.com',
+        ),
+      ),
+    ];
     phone.services.tools['notion'] = const [
       ToolDescriptor(
         name: 'mcp_notion_search',

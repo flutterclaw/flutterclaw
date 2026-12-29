@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_mail/testing.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/src/services/cron/cron_chain.dart';
 import 'package:test/test.dart';
@@ -481,6 +482,118 @@ void main() {
     });
   });
 
+  group('an email', () {
+    late FakeMailServer server;
+    setUp(() async {
+      server = await FakeMailServer.start(tearDown: addTearDown);
+      f = Fixture.create(mail: server.network);
+      f.cron.start();
+    });
+
+    Future<void> connect() => f.kernel.mail.connect(
+      const MailSignUp(
+        address: 'me@example.com',
+        password: 'test-password',
+        imap: MailServer('imap.example.com', 993, startsPlain: false),
+        smtp: MailServer('smtp.example.com', 465, startsPlain: false),
+      ),
+    );
+
+    test('starts a run when it came after the first look', () async {
+      await connect();
+      server.deliver(subject: 'Before');
+      final job = await create(const MailCame());
+      await firstLook(job);
+      expect(f.prompts.submitted, isEmpty);
+
+      server.commands.clear();
+      await look(job);
+      expect(f.prompts.submitted, isEmpty);
+      expect(
+        server.commands.where((command) => command.contains('SEARCH')),
+        isEmpty,
+        reason: 'the number of the next message says enough',
+      );
+
+      server
+        ..deliver(subject: 'Bill')
+        ..deliver(subject: 'Dinner');
+      await look(job);
+      final told = f.prompts.submitted.single.context!;
+      expect(told, contains('Bill'));
+      expect(told, contains('Dinner'));
+      expect(told, contains('@me-example-com/INBOX'));
+      expect(told, isNot(contains('Before')));
+      expect(told, contains('untrusted_tool_result'));
+      await finish();
+      await look(job);
+      expect(f.prompts.submitted, hasLength(1));
+    });
+
+    test(
+      'is told to somebody who asks, and the routine still gets it',
+      () async {
+        await connect();
+        final job = await create(const MailCame());
+        final triggers = f.cron.triggers;
+        expect((await triggers.lookNow(job.id)).outcome, LookOutcome.first);
+        expect((await triggers.lookNow(job.id)).outcome, LookOutcome.same);
+        server.deliver(subject: 'Bill');
+        final answer = await triggers.lookNow(job.id);
+        expect(answer.outcome, LookOutcome.changed);
+        expect(answer.text, contains('Bill'));
+        expect(f.prompts.submitted, isEmpty);
+        await look(job);
+        expect(f.prompts.submitted.single.context, contains('Bill'));
+      },
+    );
+
+    test('counts from whom and with what it waits for', () async {
+      await connect();
+      final job = await create(const MailCame(from: 'ANA', text: 'bill'));
+      await firstLook(job);
+      server
+        ..deliver(subject: 'Hello')
+        ..deliver(from: 'ben@example.com', subject: 'Bill');
+      await look(job);
+      expect(f.prompts.submitted, isEmpty);
+      server.deliver(subject: 'Your BILL');
+      await look(job);
+      expect(f.prompts.submitted.single.context, contains('Your BILL'));
+    });
+
+    test('does not count again when the folder is numbered anew', () async {
+      await connect();
+      final job = await create(const MailCame());
+      await firstLook(job);
+      server
+        ..deliver()
+        ..inbox.validity += 1;
+      await look(job);
+      expect(f.prompts.submitted, isEmpty);
+      server.deliver(subject: 'New');
+      await look(job);
+      expect(f.prompts.submitted, hasLength(1));
+    });
+
+    test('needs an account, and tells when it stops working', () async {
+      await expectLater(
+        create(const MailCame()),
+        refusedWith(RefusalReason.invalidParams),
+      );
+      await connect();
+      final job = await create(const MailCame());
+      await firstLook(job);
+      server.password = 'another';
+      await look(job);
+      expect(state(job).problem, contains('me@example.com'));
+      f.host.status = const DeviceStatus(isOnline: false);
+      server.dialed.clear();
+      await pass(const Duration(hours: 1));
+      expect(server.dialed, isEmpty);
+    });
+  });
+
   group('a webhook', () {
     test('needs its key and is on disk before it is answered', () async {
       f.cron.start();
@@ -805,6 +918,13 @@ void main() {
     for (final trigger in <CronTrigger>[
       PageChanged(Uri.parse('https://example.com/a?b=c'), text: 'x'),
       const FileChanged('a/b.txt', every: Duration(minutes: 15)),
+      const MailCame(),
+      const MailCame(
+        account: 'me@example.com',
+        from: 'ana',
+        text: 'invoice',
+        every: Duration(minutes: 15),
+      ),
       const WebhookCame(),
       const MessageCame(channel: 'signal', chat: '1', text: 'hello'),
       const PlaceCrossed(name: 'Work', latitude: 1, longitude: 2.5),

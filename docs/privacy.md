@@ -82,6 +82,13 @@ outside of the chat.
 If you connect a messenger, others can write to your agent once you let them in. Their messages are stored on your phone and go to
 the model like your own. Tell them.
 
+## Your email
+
+If you add an email account, the phone connects to your mail service directly and encrypted, and the password stays in the Keychain or
+Keystore. For an address that the app does not know, it asks the domain of the address for its servers, and nobody else. Agents read
+only what a task needs. What they read is part of the chat and goes to the model. No copy of your mailbox is kept. Before something is
+sent, you see it, unless you have allowed it for these people.
+
 ## Deleting
 
 You can delete chats, agents, files, accounts and machines, and everything at once under **Settings, Privacy, Delete everything**. A

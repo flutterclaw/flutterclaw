@@ -14,6 +14,7 @@ import 'api/channels.dart';
 import 'api/commands.dart';
 import 'api/connections.dart';
 import 'api/energy.dart';
+import 'api/mail.dart';
 import 'api/media_work.dart';
 import 'api/services.dart';
 import 'api/settings.dart';
@@ -37,6 +38,7 @@ export 'api/channels.dart';
 export 'api/commands.dart';
 export 'api/connections.dart';
 export 'api/energy.dart';
+export 'api/mail.dart';
 export 'api/media_work.dart';
 export 'api/services.dart';
 export 'api/settings.dart';
@@ -56,6 +58,7 @@ abstract interface class ThisPhone {
   Accounts get accounts;
   Channels get channels;
   Services get services;
+  Mail get mail;
   WebSearch get webSearch;
   MediaWork get mediaWork;
   VoiceCalls get voiceCalls;
@@ -75,9 +78,6 @@ abstract interface class ThisPhone {
 
 sealed class PhoneState {
   const PhoneState();
-
-  /// Whether the user has known version 1, as far as the phone can tell now.
-  bool get isFromVersion1 => false;
 }
 
 final class PhoneStarting extends PhoneState {
@@ -98,9 +98,6 @@ final class PhoneReady extends PhoneState {
   /// What was taken over from version 1, on a phone that had it. Also after the
   /// app was closed in between: the welcome shows it until the user has seen it.
   final MigrationReport? movedIn;
-
-  @override
-  bool get isFromVersion1 => movedIn != null;
 }
 
 /// The agents of this phone cannot be used. Other machines can.

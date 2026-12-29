@@ -1,11 +1,14 @@
 import 'dart:convert';
 
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_mail/fc_mail.dart' hide MailSettings;
 
+import '../api/mail.dart';
 import '../mcp/mcp_names.dart';
 import '../mcp/mcp_server_check.dart';
 import '../mcp/mcp_settings.dart';
 import '../mcp/mcp_words.dart';
+import '../services/mail/mail_settings.dart';
 import '../services/models/provider_settings.dart';
 import '../services/shared/names.dart';
 import '../services/skills/skill_hub_account.dart';
@@ -38,6 +41,7 @@ final class SettingsImport {
   Future<void> run() async {
     await _journal.guard('config.json', _gateway);
     await _journal.guard('config.json', _servers);
+    await _journal.guard('config.json', _mail);
     await _journal.guard('config.json', _tools);
     await _journal.guard('config.json', _compression);
     await _journal.guard('config.json', _calls);
@@ -212,6 +216,63 @@ final class SettingsImport {
     if (!isOn) return;
     mcpServers++;
     _journal.note(MigrationNoticeKind.mcpServerAsks, {'server': name});
+  }
+
+  /// The email accounts, which version 1 had no page for: whoever has one wrote
+  /// it into the file.
+  Future<void> _mail() async {
+    final accounts = <String, Object?>{};
+    for (final old in _config.json.objects('email_accounts')) {
+      final address = (old.text('email') ?? '').trim();
+      final imap = _mailServer(old, 'imap', 993);
+      final smtp = _mailServer(old, 'smtp', 587);
+      final isUsable =
+          MailAddress.isUsable(address) && imap != null && smtp != null;
+      if (!isUsable) {
+        _journal.note(MigrationNoticeKind.mailAccountUnusable, {
+          'account': address.isEmpty ? old.text('label') ?? '' : address,
+        });
+        continue;
+      }
+      final id = uniqueId(
+        idFromName(address, fallback: 'mail'),
+        accounts.containsKey,
+      );
+      final account = MailAccount(
+        id: id,
+        address: address,
+        imap: imap,
+        smtp: smtp,
+      );
+      accounts[id] = withoutNulls(MailSettings.entryOf(account));
+      final oldId = old.text('id');
+      final password = oldId == null
+          ? null
+          : await _secrets.read('secret_email_$oldId');
+      if (password == null) {
+        _journal.note(MigrationNoticeKind.secretMissing, {
+          'kind': 'email',
+          'name': address,
+        });
+        continue;
+      }
+      _secrets.keep(MailSettings.secretOf(id), password);
+      _home.meta.write(
+        MailSettings.storedBondKeyOf(id),
+        MailSettings.bondOf(account),
+      );
+    }
+    if (accounts.isNotEmpty) settings[MailSettings.section] = accounts;
+  }
+
+  /// Version 1 could also be told to sign in without encryption. That is not
+  /// taken over: the usual way for the port is used.
+  static MailServer? _mailServer(JsonMap old, String kind, int usualPort) {
+    final host = old.text('${kind}_host')?.trim() ?? '';
+    final port = old.integer('${kind}_port') ?? usualPort;
+    return isMailHost(host) && port >= 1 && port <= 65535
+        ? MailServer.at(host, port)
+        : null;
   }
 
   static Uri? _addressOf(JsonMap server) {

@@ -13,6 +13,7 @@ import '../../tools/files/workspace_path.dart';
 import '../../tools/net/safe_http.dart';
 import '../../tools/tool_failure.dart';
 import '../../tools/web/web_page.dart';
+import 'mail_look.dart';
 import 'text_changes.dart';
 
 /// What one look at a page or a file found.
@@ -37,6 +38,17 @@ final class Seen extends LookResult {
 
   /// Only for files.
   final DateTime? modifiedAt;
+}
+
+/// New things since the marks of the last look, which need no comparing.
+final class Arrived extends LookResult {
+  const Arrived({required this.marks, required this.news});
+
+  final JsonMap marks;
+
+  /// What came, a line each. Null when it was nothing that counts, or at the
+  /// first look.
+  final String? news;
 }
 
 /// Nothing could be seen. [reason] is for the user.
@@ -71,6 +83,7 @@ final class CronLooks {
   }) async => switch (trigger) {
     final PageChanged page => await _page(page, before?.marks, cancel),
     FileChanged(:final path) => _file(job.agentId, path, before?.marks),
+    MailCame() => await lookForMail(_kernel, trigger, before?.marks, cancel),
   };
 
   Future<LookResult> _page(

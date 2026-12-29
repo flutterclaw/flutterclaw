@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_mail/fc_mail.dart' show MailNetwork;
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
 import 'package:logging/logging.dart';
@@ -52,6 +53,7 @@ final class LocalRuntime implements ClawRuntime {
     required LlmBackendFactory llm,
     required String version,
     http.Client? httpClient,
+    MailNetwork mailNetwork = const MailNetwork(),
     Clock clock = const SystemClock(),
     Random? random,
   }) async {
@@ -61,6 +63,7 @@ final class LocalRuntime implements ClawRuntime {
       llm: llm,
       version: version,
       httpClient: httpClient,
+      mailNetwork: mailNetwork,
       clock: clock,
       random: random,
     );
@@ -80,6 +83,7 @@ final class LocalRuntime implements ClawRuntime {
     required LlmBackendFactory llm,
     required String version,
     required http.Client? httpClient,
+    required MailNetwork mailNetwork,
     required Clock clock,
     required Random? random,
   }) async {
@@ -117,6 +121,7 @@ final class LocalRuntime implements ClawRuntime {
       undo.add(kernel.events.close);
       final parts = RuntimeParts(
         kernel,
+        mail: mailNetwork,
         // Even if a later part fails, the client is closed.
         llm:
             ({required providers, required credentials, required environment}) {
@@ -220,6 +225,8 @@ final class LocalRuntime implements ClawRuntime {
 
   @override
   McpService get mcp => _kernel.mcp;
+  @override
+  MailService get mail => _kernel.mail;
 
   @override
   ConfigService get config => _kernel.config;

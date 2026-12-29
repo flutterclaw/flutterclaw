@@ -19,17 +19,21 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   motion and in dark mode, in the same 20 languages as before.
 - **Approvals that say what will happen.** A card shows who gets a message, what changes in a file, how risky a command is and
   which agent wants it. An answer counts for one call, one chat or always.
-- **Protection against pages that give orders.** While text of strangers is in a chat, such as a web page or an e-mail, an agent
+- **Protection against pages that give orders.** While text of strangers is in a chat, such as a web page or an email, an agent
   asks before it opens an address that it put together itself, so that no page can make it carry your data away.
 - **Signing in instead of copying tokens.** A program asks to connect, the phone shows a number, you confirm. Every connection
   can be ended on its own.
 - **Routines** with a history of their runs, a pause after repeated failures, and delivery to a chat or a messenger.
 - **WhatsApp** as a linked device: with your own number the agent answers you in your chat with yourself, and the people and groups
   you add. Nobody else notices anything. It writes to anybody for you after you have seen the message. With a number of its own you decide who gets an answer.
+- **Email.** Version 1 announced it, but there was no way to enter an account. Now you add one under **Server, Email** with your
+  address and a password, and the app finds the servers of your service. Agents search, read, sort and answer your mail and save
+  the files in it. A card shows every word before something is sent. Gmail, iCloud, Yahoo and others want a password for apps, and
+  the app says where to make it. Outlook.com and Microsoft 365 accept no passwords any more, so they cannot be added.
 - **Reminders to the minute.** "Remind me at 9 to call Ana", in the app or in a messenger: the phone does it by itself, without a
   model, without a network and while the app is closed, once or on days of the week. They are listed next to the routines,
   and those of version 1 are taken over.
-- **Routines that wait for something:** a page or a file that changes, also in your own network, a message, a place, the
+- **Routines that wait for something:** a page or a file that changes, also in your own network, an email, a message, a place, the
   charger, another routine, or a program that calls.
   The model is asked only when it happened. Rules, watchers, places and the heartbeat of version 1 become routines, and
   `POST /v1/tasks` takes tasks as before, at the same port and with the same key.
@@ -126,15 +130,14 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - Agents work without keeping the phone awake for nothing: no timers while nothing is due, one connection per service, and
   limits for low battery. An Android phone does stay awake on battery while WhatsApp, Discord, Slack or Signal is connected,
   so that they answer at once. You can change that under **Server**. [energy.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/energy.md) has the details.
-- What you dictate waits in the message field, where you can correct it. If you come from version 1 it is sent after three
-  seconds of silence, as before: **Settings**, **Voice**, **Send what I dictate** has the choice.
+- What you dictate is sent after three seconds of silence, as before. Turn off **Settings**, **Voice**, **Send what I dictate**, and
+  it waits in the message field, where you can correct it.
 - No analytics and no crash reports are sent anywhere. Firebase is gone.
 - In mainland China, companies without a license there are still not offered. Now the country of the App Store account
   counts as well as the region of the phone.
 
 ### Removed
 
-- E-mail accounts.
 - The tool that wrote spreadsheets. With Linux an agent can use Python for it.
 
 ### Coming from version 1

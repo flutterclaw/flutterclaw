@@ -500,11 +500,12 @@ What remains:
 
 ## Untrusted text
 
-Web pages, e-mails, notifications, files from strangers and results of MCP
+Web pages, emails, notifications, files from strangers and results of MCP
 servers can contain instructions. They are wrapped in a block that says so, and
 attempts to imitate our own markers inside them are neutralised. After untrusted
 text entered a turn, actions of the kind `outbound`, `control` and `spend` ask
-again even if a rule allowed them for the session, except for [using an app](#the-screen-of-the-phone) the user has allowed. Messages of a group and what a
+again even if a rule allowed them for the session, except for [using an app](#the-screen-of-the-phone) the user has allowed
+and for sorting [email](mail.md#the-tool), which loses nothing and cannot be done without reading what others wrote. Messages of a group and what a
 client says the user has open count as text of others too. So does the text of every
 attached file and of every recording that is not a voice note of the sender: who sends
 a file did not have to write it.
@@ -915,7 +916,7 @@ settings.
   looks like a key is removed. Of what the phone or a plugin refuses it has the type and the
   code (`kindOf`), never the message.
 - A provider key is bound to the host it was saved for. Changing the address of a
-  provider does not send it elsewhere.
+  provider does not send it elsewhere. The password of an email account is bound to its address and its servers.
 - Tools never return secrets to the model, and the environment of the sandbox does
   not contain them.
 - The model cannot add an MCP server without a yes, change permissions, approve its own requests

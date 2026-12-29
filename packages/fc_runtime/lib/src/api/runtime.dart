@@ -91,6 +91,7 @@ abstract interface class ClawRuntime {
   MemoryService get memory;
   ToolService get tools;
   McpService get mcp;
+  MailService get mail;
   ConfigService get config;
   MediaService get media;
   FileService get files;

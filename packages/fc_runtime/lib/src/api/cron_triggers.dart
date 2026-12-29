@@ -49,7 +49,7 @@ final class TriggerState {
     this.hasHookKey = false,
   });
 
-  /// When a page or file was looked at last.
+  /// When the phone looked last.
   final DateTime? lookedAt;
 
   /// When something happened last.
@@ -62,7 +62,7 @@ final class TriggerState {
   final bool hasHookKey;
 }
 
-/// What somebody who asks gets to know about a page or a file now.
+/// What somebody who asks gets to know about a page, a file or an inbox now.
 @immutable
 final class LookAnswer {
   const LookAnswer(this.outcome, {this.text = ''});

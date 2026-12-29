@@ -141,6 +141,21 @@ void main() {
     expect(notes.last.title, '<telegram> needs its key again');
   });
 
+  test('an email account without a password leads to its page', () {
+    final [note, other] = _notes([
+      _notice(MigrationNoticeKind.secretMissing, {
+        'kind': 'email',
+        'name': 'me@example.com',
+      }),
+      _notice(MigrationNoticeKind.mailAccountUnusable, {
+        'account': 'odd@example.com',
+      }),
+    ]);
+    expect(note.title, 'me@example.com needs its password');
+    expect(note.settings, [const EmailSpot()]);
+    expect(other.settings, [const EmailSpot()]);
+  });
+
   test('what stayed behind says where it is or what to do', () {
     final notes = _notes([
       _notice(MigrationNoticeKind.actionCenterKept, {

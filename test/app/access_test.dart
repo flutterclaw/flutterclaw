@@ -48,6 +48,8 @@ final Map<String, Place Function(TestApp app)> _places = {
     'channels': ChannelsSpot(),
     'services': ServicesSpot(),
     'web search': WebSearchSpot(),
+    'email': EmailSpot(),
+    'an email account': EmailAccountSpot('ana-example-com'),
     'linux': LinuxSpot(),
     'lending': LendingSpot(),
     'using other apps': OtherAppsSpot(),

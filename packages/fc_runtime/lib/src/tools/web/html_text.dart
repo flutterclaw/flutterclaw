@@ -21,7 +21,13 @@ typedef PageSource = ({String html, Uri base});
 ///
 /// Pages can be made to take very long. Run this in an isolate that can be
 /// killed.
-PageText readPage(PageSource source) {
+PageText readPage(PageSource source) => _readHtml(source, isLetter: false);
+
+/// All of an email in HTML, as Markdown. Nothing in it is a menu, so only what
+/// the reader does not see is left out.
+PageText readLetter(PageSource source) => _readHtml(source, isLetter: true);
+
+PageText _readHtml(PageSource source, {required bool isLetter}) {
   final base = source.base;
   final document = html.parse(_withoutPiledFormatting(source.html));
   final title =
@@ -36,8 +42,8 @@ PageText readPage(PageSource source) {
       : (Uri.tryParse(declared) == null ? base : base.resolve(declared));
   final body = document.body;
   if (body == null) return PageText(title: _flat(title), markdown: '');
-  _removeNoise(body);
-  final main = _mainOf(body);
+  _removeNoise(body, isLetter: isLetter);
+  final main = isLetter ? body : _mainOf(body);
   var markdown = _Writer(resolved).write(main);
   if (markdown.length < 200 && main != body) {
     // The guess was wrong. Rather too much than nothing.
@@ -109,7 +115,10 @@ const int _maxBlockLength = 2000000;
 /// Tables with more columns are not filled up to the same width.
 const int _maxFilledColumns = 50;
 
-void _removeNoise(Element root) {
+/// What belongs to a page and not to a letter.
+const Set<String> _pageParts = {'nav', 'footer', 'aside', 'form', 'button'};
+
+void _removeNoise(Element root, {required bool isLetter}) {
   final doomed = <Element>[];
   final open = [(root, 0)];
   while (open.isNotEmpty) {
@@ -119,11 +128,13 @@ void _removeNoise(Element root) {
       final names = '${attributes['class'] ?? ''} ${attributes['id'] ?? ''}';
       final isNoise =
           depth > _maxDepth ||
-          _noise.contains(child.localName) ||
+          (_noise.contains(child.localName) &&
+              !(isLetter && _pageParts.contains(child.localName))) ||
           attributes.containsKey('hidden') ||
           attributes['aria-hidden'] == 'true' ||
           _hiddenStyle.hasMatch(attributes['style'] ?? '') ||
-          (_noiseName.hasMatch(names) &&
+          (!isLetter &&
+              _noiseName.hasMatch(names) &&
               child.localName != 'article' &&
               child.localName != 'main' &&
               child.localName != 'body');

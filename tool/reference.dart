@@ -32,6 +32,7 @@ const _onlyAndroid = {'notifications', 'screen'};
 const _otherCalls = {
   'agent_manage': [ToolRisk.read, ToolRisk.control],
   'cronjob_manage': [ToolRisk.read, ToolRisk.outbound, ToolRisk.control],
+  'email': [ToolRisk.readPrivate, ToolRisk.outbound],
   'http_request': [ToolRisk.read],
   'mcp_manage': [ToolRisk.read, ToolRisk.control],
   'nodes': [ToolRisk.read, ToolRisk.outbound],
@@ -95,7 +96,11 @@ String _settings(JsonMap schema) {
     }
     if (each != null && each.object('properties') != null) {
       final part = switch (path.split('.').last) {
-        'providers' || 'channels' || 'mcp_servers' || 'stt' => '<id>',
+        'providers' ||
+        'channels' ||
+        'mcp_servers' ||
+        'email_accounts' ||
+        'stt' => '<id>',
         'groups' => '<chat id>',
         _ => '<name>',
       };

@@ -74,9 +74,7 @@ mixin Dictating<W extends ConsumerStatefulWidget> on ConsumerState<W> {
     _isStarting = true;
     _isLeft = false;
     final isToSend = VoicePreferences(ref.read(preferencesProvider))
-        .sendsDictated(
-          isFromBefore: ref.read(thisPhoneProvider).state.value.isFromVersion1,
-        )
+        .sendsDictated
         .value;
     final speech = ref.read(speechProvider);
     try {

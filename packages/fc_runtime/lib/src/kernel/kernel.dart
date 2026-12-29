@@ -11,6 +11,7 @@ import '../api/host.dart';
 import '../api/runtime.dart';
 import '../energy/local_energy.dart';
 import '../engine/call/local_calls.dart';
+import '../services/mail/local_mail.dart';
 import '../services/memory/memory_editor.dart';
 import '../services/skills/skill_editor.dart';
 import '../store/state_store.dart';
@@ -68,6 +69,7 @@ final class Kernel {
   late final MemoryEditor memory;
   late final ToolService tools;
   late final McpService mcp;
+  late final LocalMail mail;
   late final ConfigService config;
   late final MediaService media;
   late final FileService files;

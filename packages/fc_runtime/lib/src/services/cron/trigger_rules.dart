@@ -32,6 +32,9 @@ void checkTrigger(CronTrigger trigger) {
       }
     case MessageCame(:final text):
       _checkText(text);
+    case MailCame(:final account, :final from):
+      _checkText(account);
+      _checkText(from);
     case PlaceCrossed(
       :final name,
       :final latitude,
