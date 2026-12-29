@@ -227,6 +227,30 @@ were to be sent count as unknown. A routine goes on with its next time; one that
 paused, and the user is told. The copies that the phone makes itself, for iCloud or Google,
 do not say that they are copies: with those a start is like one after a crash.
 
+## The first conversation
+
+An agent and its user get to know each other in a conversation that the agent begins. `AgentProfile.isNew`
+says that this is still to come. It is true for the first agent of the phone, for a further one that was
+created without a description and a personality, and for one from version 1 whose `BOOTSTRAP.md` was not
+empty. `agent.json` keeps it as `is_new`, only as long as it is true.
+
+`beginFirstConversation` is called by the app when somebody looks at an empty chat with such an agent and has
+not begun to write. It checks the account, creates a session and submits a hidden prompt, `engine/first_conversation.dart`. What
+follows is a turn like any other and costs one small answer. The prompt says how such a conversation goes: greet in
+the language of the app, say what is possible on this phone, ask one or two things, keep what is learned with
+`memory`, and change the name or, with a card, the personality with `agent_manage`. An errand comes first.
+
+- **Clients.** Hermes stores the prompt with `display_kind: hidden`, as it does for everything nobody
+  typed, and clients of OpenClaw do not get it. They see a session in which the agent spoke first.
+- **The model** gets it as the first message of the session, so what follows has a beginning. No other session has it.
+- **The end.** Nothing has to end it. The agent counts as met as soon as the prompt is on disk, or when the user
+  writes to it first, in the app or in a client.
+- **A crash.** The session and the prompt have fixed ids for each agent, so a second attempt finds both. A turn that was cut off
+  is treated like any other; see [below](#after-a-crash).
+- **Without an account** that answers nothing happens, and the next empty chat tries again.
+- **As a call.** Where a model can hold calls the app asks first whether to write or to talk. A call in a new chat gives
+  the same prompt to the open connection, and the agent has the first word there.
+
 ## The prompt
 
 The system prompt and the list of tools are built once per session and stored.

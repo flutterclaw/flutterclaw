@@ -403,7 +403,10 @@ changes its address; its chats stay.
    nobody is asked for the same again right after it. An iPhone says that it also answers behind
    other apps, what to do when iOS has ended it, and shows server mode.
 5. **"Where do you want to write to it?"** The messengers, each with its page, or *Write in the
-   app*: the first chat, with the composer focused.
+   app*: the first chat.
+6. The agent has the first word. It says hello, what it can do, and asks what to call the user. Until it speaks, the empty chat
+   shows its orb at work and proposes nothing. If its account can hold calls, the chat asks first: *Write* or *Talk*. Whoever
+   writes before it speaks has their chat, and it does not begin. If nobody answers, the chat proposes what every empty chat does.
 
 Somebody who comes from version 1 sees what has arrived, then steps 4 and 5; the last one is left
 out when a messenger came along. For a server elsewhere there is one field that takes an address, a

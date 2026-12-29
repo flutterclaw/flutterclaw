@@ -5141,6 +5141,36 @@
       }
     }
   },
+  "chatFirstAsk": "How would you like to begin?",
+  "@chatFirstAsk": {
+    "description": "Question in the empty chat of a new agent that can hold calls. The two answers below it are Write and Talk"
+  },
+  "chatFirstAskMore": "{agent} wants to get to know you",
+  "@chatFirstAskMore": {
+    "description": "Below the question how to begin",
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "chatFirstWrite": "Write",
+  "@chatFirstWrite": {
+    "description": "Answer to How would you like to begin?"
+  },
+  "chatFirstWriteMore": "{agent} says hello here in the chat",
+  "@chatFirstWriteMore": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "chatFirstTalk": "Talk",
+  "@chatFirstTalk": {
+    "description": "Answer to How would you like to begin? It begins a call with the agent"
+  },
+  "chatFirstTalkMore": "Like a short call",
   "chatIdeaMeet": "Get to know me",
   "@chatIdeaMeet": {
     "description": "Suggestion in the empty chat of a new agent. The user speaks to the agent"

@@ -48,7 +48,12 @@ void main() {
     // The phone is a server, and the app one of the places to write to it.
     await tester.see(find.text(englishWords.welcomeServer));
     await tester.touch(find.text(englishWords.welcomeNext));
+    model.turns['you speak first'] = (reply) =>
+        reply.say('Hello, I am Molty. What may I call you?');
     await tester.touch(find.text(englishWords.welcomeWriteHere));
+    // The agent has the first word.
+    await tester.see(findText('What may I call you?'));
+    expect(model.asked, hasLength(1));
     // It goes by its new name and face at once.
     await tester.see(findText('Ask Molty anything'));
     final agents = await until(
@@ -144,7 +149,10 @@ void main() {
       )).messages)
         if (message.text.isNotEmpty) '${message.role}: ${message.text}',
     ];
-    expect(said.first, 'user: What is the capital of France?');
+    // A client of another program sees that the agent spoke first, and nothing of
+    // how it came to that.
+    expect(said.first, 'assistant: Hello, I am Molty. What may I call you?');
+    expect(said[1], 'user: What is the capital of France?');
     expect(said, contains('assistant: It is **Paris**, on the Seine.'));
     expect(said.last, 'assistant: ok');
 
