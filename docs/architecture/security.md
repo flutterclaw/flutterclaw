@@ -333,7 +333,12 @@ is turned on. Whoever is not in `allow_from` or `owners` is then a stranger stil
 (`ChatKind.stranger`) with the rights of a group (`Surface.group`), which are the few tools of `groupTools`, no memory,
 no files and no approval. The personality and the instructions of the agent (`SOUL.md` and `AGENTS.md`) apply there as in a
 group, so nothing private belongs in them. All that a stranger writes is marked as text from elsewhere. Their messages start no
-routine. When the owner adds the person, a new conversation begins with the rights of a contact.
+routine. When the owner adds the person, a new conversation begins with the rights of a contact, or the one goes on that they had
+in version 1.
+
+Only the owner lets somebody in, with one exception: where version 1 answered everybody and only one person ever wrote in private,
+the update takes them for the user and [lets them in](migration.md#where-everybody-could-write). That gives the rights of a contact,
+which they had before, and not those of an owner.
 
 Another machine can be the one who writes, also in the name of somebody whom the owner let in. `StrangerBrake` takes at most 60
 messages in an hour from one person who is not the owner, and 120 from one person in a group. Then that chat gets nothing for
@@ -349,7 +354,8 @@ run their commands in one Linux, see [The sandbox](#the-sandbox).
 Who somebody is, the id decides that the messenger gives. A name can be chosen by anybody, and
 so can the name of a group. An owner is made only in the app, or by a client that may
 administer: neither a message nor a member of a group can do it. When the app asks which of
-these is you, compare the id, or the code of the request with the one in your own chat.
+these is you, compare the id, or the code of the request with the one in your own chat. After the
+update from version 1 that question can name people who are not let in, because everybody could write to it.
 
 A person who may write to the agent can still pass on the words of others. What they
 forward or quote reaches the model marked as text from elsewhere, and what the agent

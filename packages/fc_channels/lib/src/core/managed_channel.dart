@@ -17,7 +17,7 @@ import 'chat_origin.dart';
 import 'event_memory.dart';
 import 'inbox.dart';
 import 'known_account.dart';
-import 'old_groups.dart';
+import 'old_chats.dart';
 import 'open_adapter.dart';
 import 'overheard.dart';
 import 'prompt_desk.dart';
@@ -53,7 +53,7 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
   late final ChannelNames _names = ChannelNames(
     _env.runtime.storage,
     kind.id,
-    rules: () => config.rules,
+    ids: () => {...config.rules.ids, ..._oldChats.people},
     onChanged: _env.onChanged,
   );
   final Overheard _overheard = Overheard();
@@ -62,7 +62,18 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
     kind,
     clock: _env.clock,
   );
-  late final OldGroups _oldGroups = OldGroups(_env.runtime, kind.id);
+  late final OldChats _oldChats = OldChats(
+    _env.runtime,
+    kind.id,
+    rules: () => config.rules,
+    ownId: _ownId,
+    isDenied: strangers.isDenied,
+    isPrivate: _isPrivate,
+    onMet: (message) {
+      _names.learn(message);
+      _env.onChanged();
+    },
+  );
   final Mutex _changes = Mutex();
   late final StopNotice _stopNotice = StopNotice(_env.runtime, kind);
   late final ChannelLinkRun _linking = ChannelLinkRun(this, _env.guard);
@@ -96,13 +107,12 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
     ),
     strangers: strangers,
     brake: _brake,
-    oldGroups: _oldGroups,
+    oldChats: _oldChats,
     questions: _env.questions,
     outlets: _env.outlets,
     guard: _env.guard,
     rules: () => config.rules,
-    // Also before the first connection of this process.
-    ownId: () => supervisor.account?.id ?? _account.id,
+    ownId: _ownId,
     clock: _env.clock,
     partsWindow: _env.partsWindow,
   );
@@ -129,6 +139,17 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
     clock: _env.clock,
   );
 
+  /// Also before the first connection of this process.
+  String? _ownId() => supervisor.account?.id ?? _account.id;
+
+  /// Where the messenger does not say it, each chat counts as private.
+  Future<bool> _isPrivate(String chatId) => supervisor.request(
+    (adapter, cancel) => adapter is KnowsChats
+        ? (adapter as KnowsChats).isPrivate(chatId, cancel: cancel)
+        : Future.value(true),
+    isAboutMessage: true,
+  );
+
   /// What the owner has to do something about.
   ChannelProblem? get _problem => supervisor.phase == ConnectionPhase.needsOwner
       ? supervisor.problem
@@ -137,7 +158,7 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
   ChannelView get view => ChannelView(
     id: kind.id,
     name: kind.name,
-    isConfigured: config.isComplete || _isLocked,
+    isConfigured: _isSetUp,
     isEnabled: config.rules.isEnabled,
     state: switch (supervisor.phase) {
       ConnectionPhase.off => 'off',
@@ -153,9 +174,11 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
     lastActivityAt: _latest(inbox.lastActivityAt, _lastSentAt),
     pendingPairings: strangers.requests.length,
     names: _names.known,
-    unclaimed: config.rules.saysOwners
+    unclaimed: config.rules.saysOwners || !_isSetUp
         ? const []
-        : config.rules.allowFrom.toList(),
+        : [
+            ...{...config.rules.allowFrom, ..._oldChats.people},
+          ],
     changes: kind.traits.changes,
     listsGroups: kind.traits.listsGroups,
   );
@@ -171,8 +194,13 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
 
   Future<void> start() => _changes.run(() async {
     await _readSecrets();
+    // The settings can have changed while the app was closed.
+    _settle();
     await _apply(force: true);
   });
+
+  /// Whether the owner has set it up, as far as the keychain can tell now.
+  bool get _isSetUp => config.isComplete || _isLocked;
 
   Future<void> _readSecrets() async {
     try {
@@ -186,6 +214,8 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
 
   void _settle() {
     strangers.settle(config.rules);
+    // WhatsApp would be on the number of the owner without any settings.
+    if (config.rules.saysOwners && _isSetUp) _oldChats.forgetPeople();
     // One of them may have been added.
     _names
       ..learnAll(_titles)
@@ -393,7 +423,7 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
       _memory.clear();
       strangers.clear();
       _brake.clear();
-      _oldGroups.clear();
+      _oldChats.clear();
       _names.clear();
     }
     _account.keep(account);
@@ -446,6 +476,7 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
         .firstOrNull;
     if (request == null) return false;
     await strangers.decide(requestId, allow: allow);
+    if (!allow) _oldChats.forget(request.senderId);
     _names.learnAll({request.senderId: request.senderName});
     return true;
   }

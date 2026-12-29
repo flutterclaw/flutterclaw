@@ -316,11 +316,6 @@ MovedNote? _noteOf(
       words.welcomeNotePlugins,
       words.welcomeNotePluginsAbout,
     ),
-    MigrationNoticeKind.signalStartsAnew => MovedNote(
-      FcIcon.message,
-      words.welcomeNoteSignal,
-      words.welcomeNoteSignalAbout,
-    ),
   };
 }
 

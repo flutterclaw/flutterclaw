@@ -176,6 +176,20 @@ void main() {
       expect(event.sender.aliases, {friend});
       expect(event.isForUs, isTrue);
       expect(event.at, DateTime.utc(2027, 1, 15, 8));
+      // Version 1 went by the number.
+      expect(event.chat.formerly.single.id, friend);
+    });
+
+    test('a chat had no other name without a number, or as a group', () async {
+      final events = await receive([
+        envelope(
+          source: friendUuid,
+          data: {'timestamp': 1, 'message': 'hi'},
+          extra: {'sourceNumber': null},
+        ),
+        incoming('hi all', timestamp: 2, group: 'team'),
+      ]);
+      expect(events.map((event) => event.chat.formerly), [isEmpty, isEmpty]);
     });
 
     test('what is not a message is left out', () async {

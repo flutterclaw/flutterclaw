@@ -51,8 +51,8 @@ Future<bool> confirmIsMe(
   return isOwner(context, ref, reason: words.appOwnerAccess);
 }
 
-/// Asks which of the people who may write in [channel] is the user. Goes away with
-/// the answer, because then nobody is [ChannelView.unclaimed] any more.
+/// Asks which of the people who are [ChannelView.unclaimed] in [channel] is the
+/// user. Goes away with the answer, because then nobody is any more.
 class WhoIsYou extends ConsumerStatefulWidget {
   const WhoIsYou(this.channel, {super.key});
 

@@ -214,8 +214,6 @@
   "@welcomeNoteActionsAbout": {"description": "Below welcomeNoteActions. {file} is the name of a file, {agent} that of an agent", "placeholders": {"count": {"type": "int"}, "file": {"type": "String"}, "agent": {"type": "String"}}},
   "welcomeNotePlugins": "Plugins don’t run any more",
   "welcomeNotePluginsAbout": "Skills and services do this now.",
-  "welcomeNoteSignal": "New Signal messages start new chats",
-  "welcomeNoteSignalAbout": "The old chats are still there to read.",
   "welcomeNoteAppleLinux": "Linux has to be installed again",
   "@welcomeNoteAppleLinux": {"description": "Title of a note on an iPhone whose old version had Linux"},
   "welcomeNoteAppleLinuxAbout": "The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.",

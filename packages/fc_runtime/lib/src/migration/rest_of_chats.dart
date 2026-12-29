@@ -1,6 +1,7 @@
 import 'package:sqlite3/sqlite3.dart' show Row;
 
 import '../store/codec.dart';
+import '../store/session_store.dart';
 import 'lived_home.dart';
 import 'rest_plan.dart';
 import 'rest_trial.dart';
@@ -34,11 +35,8 @@ final class RestOfChats {
       final next = latest[chat.key];
       final columns = {
         ...chat.changes,
-        if (chat.isLive && next != null && next != chat.id) ...{
-          'ended_at': chat.lastActivityAt,
-          'end_reason': 'reset',
-          'next_session_id': next,
-        },
+        if (chat.isLive && next != null && next != chat.id)
+          ...endedBehind(next, lastActivityAt: chat.lastActivityAt),
       };
       if (columns.isNotEmpty) _plan.chats.add((id: chat.id, columns: columns));
     }

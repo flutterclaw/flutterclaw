@@ -142,6 +142,55 @@ void main() {
     }
   });
 
+  test('with a number to which everybody could write, once the user is '
+      'known', () async {
+    const user = '34655555555@s.whatsapp.net';
+    const other = '34666666666@s.whatsapp.net';
+    for (final names in [
+      [user],
+      [user, other],
+    ]) {
+      client = FakeWhatsApp(account: account);
+      final phone = MovedPhone('moved')
+        ..hadOnlyWhatsApp(account.number, names: names)
+        ..changeOld({
+          'channels': {
+            'whatsapp': {
+              'self_chat_mode': false,
+              'dm_policy': 'open',
+              'allow_from': <String>[],
+            },
+          },
+        });
+      await phone.moveRest();
+      final node = await phone.startWithWhatsApp(client);
+      await node.version1WhatsApp!.accept();
+      await client.connected;
+      await pumpEventQueue();
+      final isOnly = names.length == 1;
+      expect(
+        node.channels.settingsOf('whatsapp')['allow_from'],
+        isOnly ? [user] : null,
+      );
+      expect(
+        node.channels.channels
+            .singleWhere((it) => it.id == 'whatsapp')
+            .unclaimed,
+        isOnly ? [user] : [other, user],
+      );
+      if (!isOnly) {
+        expect(targetOf(node, 'morning'), isNull);
+        await node.channels.configure(
+          'whatsapp',
+          settings: {
+            'owners': [user],
+          },
+        );
+      }
+      await until(() => targetOf(node, 'morning')?.chatId == user);
+    }
+  });
+
   test('also with a new link, and after the app has ended', () async {
     final phone = await moved();
     await (await phone.startWithWhatsApp(client)).close();

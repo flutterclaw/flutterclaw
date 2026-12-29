@@ -12,6 +12,7 @@ import 'lived_home.dart';
 import 'migration_report.dart';
 import 'rest_plan.dart';
 import 'rest_trial.dart';
+import 'results_chat.dart';
 import 'results_later.dart';
 
 /// Routines of 2.0.0 that can do now what version 1 did, and those that come of
@@ -26,8 +27,8 @@ final class RestOfRoutines {
   final LivedHome _home;
   final RestPlan _plan;
 
-  /// Those that are still what they were.
-  final Set<String> _messengers;
+  /// Settings of those that are still what they were.
+  final JsonMap _messengers;
 
   late final Set<String> _agents = {
     for (final agent in _trial.agents)
@@ -39,8 +40,22 @@ final class RestOfRoutines {
       .where((job) => job.state == CronJobState.active && _isPlace(job))
       .length;
 
-  /// Routines whose results went to WhatsApp, by the revision they have now.
-  final Map<String, int> _forWhatsApp = {};
+  /// The chats that results still can go to. 2.0.0 did not have WhatsApp. Any
+  /// other messenger that is not there was removed.
+  late final List<DeliveryTarget> _chats = [
+    for (final chat in _trial.channels.resultsWentTo)
+      if (_messengers.containsKey(chat.channel) ||
+          chat.channel == 'whatsapp' && _home.messenger('whatsapp') == null)
+        chat,
+  ];
+  late final DeliveryTarget? _chat = chatForResults(
+    _chats,
+    channels: _messengers,
+    isWith: (_, _) => false,
+  );
+
+  /// Routines whose results have to wait, by the revision they have now.
+  final Map<String, int> _waiting = {};
 
   static bool _isPlace(CronJob job) => switch (job.schedule) {
     RunWhen(trigger: PlaceCrossed()) => true,
@@ -48,18 +63,12 @@ final class RestOfRoutines {
   };
 
   void run() {
-    DeliveryTarget? whatsApp;
     for (final job in _trial.home.cron.jobs()) {
       if (!_agents.contains(job.agentId)) continue;
       job.schedule is RunWhen ? _add(job) : _improve(job);
-      if (_forWhatsApp.containsKey(job.id)) whatsApp = job.deliver;
     }
-    // All of them went to the same chat.
-    if (whatsApp != null) {
-      _plan.meta[ResultsLater.key] = ResultsLater.textOf(
-        whatsApp,
-        _forWhatsApp,
-      );
+    if (ResultsLater.textOf(_chats, _waiting) case final text?) {
+      _plan.meta[ResultsLater.key] = text;
     }
     // 2.0.0 said nothing about rules, so it did not say this either.
     _plan.notices.addAll(
@@ -128,18 +137,14 @@ final class RestOfRoutines {
         ..settle(MigrationNoticeKind.heartbeatIsRoutine, 'job', job.id);
       _tell(job.id, now: job.id);
     }
-    final target = old.deliver == null ? job.deliver : null;
-    if (target != null && _isStillTheirs(target)) {
-      next = next.copyWith(deliver: target);
-    }
+    final isInApp =
+        old.deliver == null && _trial.routines.withResults.containsKey(job.id);
+    if (isInApp && _chat != null) next = next.copyWith(deliver: _chat);
     if (!identical(next, old)) {
       next = next.copyWith(revision: old.revision + 1);
       _plan.routines.add(next);
     }
-    // 2.0.0 did not have it. Any other messenger that is not there was removed.
-    if (target?.channel == 'whatsapp' && _home.messenger('whatsapp') == null) {
-      _forWhatsApp[job.id] = next.revision;
-    }
+    if (isInApp && _chat == null) _waiting[job.id] = next.revision;
   }
 
   /// Whether 2.0.0 had no words for its days, and paused it.
@@ -150,17 +155,6 @@ final class RestOfRoutines {
           a != b,
         _ => false,
       };
-
-  /// Whether nobody but the user reads what goes to [target], as when it was
-  /// chosen.
-  bool _isStillTheirs(DeliveryTarget target) {
-    final before = _trial.channels.settings.object(target.channel);
-    final now = _home.messenger(target.channel);
-    return _messengers.contains(target.channel) &&
-        now?['enabled'] == true &&
-        canonicalJson(now?['allow_from']) ==
-            canonicalJson(before?['allow_from']);
-  }
 
   /// Whether it is the heartbeat, which 2.0.0 wrote down and left off. Its
   /// document comes along, unless there is another one by now.

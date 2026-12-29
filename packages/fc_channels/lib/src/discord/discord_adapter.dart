@@ -23,7 +23,8 @@ final class DiscordAdapter
         ChannelAdapter,
         ChannelReactions,
         ChannelChanges,
-        ChecksConnection {
+        ChecksConnection,
+        KnowsChats {
   factory DiscordAdapter(
     ChannelSetup setup, {
     required String apiUrl,
@@ -190,6 +191,10 @@ final class DiscordAdapter
     }
     return (url: url, limit: reply.json.object('session_start_limit'));
   }
+
+  @override
+  Future<bool> isPrivate(String chatId, {required CancelToken cancel}) async =>
+      (await _context.directory.channel(chatId, cancel))?.isPrivate ?? false;
 
   @override
   Future<void> sync(ChannelLink link, CancelToken cancel) =>

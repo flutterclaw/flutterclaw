@@ -230,12 +230,16 @@ final class Supervisor {
   /// Runs [body] with the adapter. Throws a [ChannelProblem] when messages
   /// cannot go out now, and in place of an [Error]: a mistake in an adapter must
   /// not end the process.
+  ///
+  /// What [isAboutMessage] is asked because something has arrived, which can be
+  /// before the connection stands: then the service can be reached in any case.
   Future<T> request<T>(
     Future<T> Function(ChannelAdapter adapter, CancelToken cancel) body, {
     CancelToken? cancel,
+    bool isAboutMessage = false,
   }) async {
     final opened = _opened;
-    if (opened == null || !canSend) {
+    if (opened == null || !canSend && !isAboutMessage) {
       throw const ChannelProblem.passing('The channel is not connected');
     }
     try {

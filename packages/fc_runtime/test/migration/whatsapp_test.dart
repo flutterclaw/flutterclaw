@@ -241,28 +241,50 @@ void main() {
     expect(about(notices), [MigrationNoticeKind.channelUnsupported]);
   });
 
-  test('the settings for a phone that had moved in before', () {
-    Map<String, Object?>? read() => version1WhatsAppSettings(
+  group('the settings for a phone that had moved in before', () {
+    Future<Map<String, Object?>?> read() => version1WhatsAppSettings(
       whatsAppDirectory: phone.legacy.whatsApp,
       oldDirectory: phone.legacy.path,
     );
-    expect(read(), isNull);
-    phone.legacy.whatsAppLink(_own);
-    settings({'enabled': true, 'self_chat_mode': false});
-    expect(read(), {
-      'enabled': true,
-      'account': _own,
-      'mode': 'number',
-      'dm_policy': 'ask',
+
+    test('are those of the update', () async {
+      expect(await read(), isNull);
+      phone.legacy.whatsAppLink(_own);
+      settings({'enabled': true, 'self_chat_mode': false});
+      expect(await read(), {
+        'enabled': true,
+        'account': _own,
+        'mode': 'number',
+        'dm_policy': 'ask',
+      });
+      // The old data was deleted in the meantime.
+      phone.legacy.directory.deleteSync(recursive: true);
+      expect(await read(), {
+        'enabled': true,
+        'account': _own,
+        'mode': 'self',
+        'dm_policy': 'allowlist',
+        'owners': ['self', '$_own@s.whatsapp.net'],
+      });
     });
-    // The old data was deleted in the meantime.
-    phone.legacy.directory.deleteSync(recursive: true);
-    expect(read(), {
-      'enabled': true,
-      'account': _own,
-      'mode': 'self',
-      'dm_policy': 'allowlist',
-      'owners': ['self', '$_own@s.whatsapp.net'],
+
+    test('let in the only one who wrote where everybody could', () async {
+      phone.legacy.whatsAppLink(
+        _own,
+        lidToPn: {'888@lid': '$_ana@s.whatsapp.net'},
+      );
+      settings({'enabled': true, 'self_chat_mode': false, 'dm_policy': 'open'});
+      for (final chat in [
+        'whatsapp:888@lid',
+        'whatsapp:$_ana@s.whatsapp.net',
+        'whatsapp:120363@g.us',
+        'telegram:100',
+      ]) {
+        phone.legacy.transcript(chat).user('Hi');
+      }
+      expect((await read())!['allow_from'], ['$_ana@s.whatsapp.net']);
+      phone.legacy.transcript('whatsapp:999@lid').user('Hi');
+      expect((await read())!['allow_from'], isNull);
     });
   });
 }

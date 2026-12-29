@@ -548,8 +548,9 @@ final class ChannelView {
   /// well where it matters.
   final Map<String, String> names;
 
-  /// The people who may write, while nobody has said which of them is the owner.
-  /// Empty once `owners` is in the settings, also if it names nobody.
+  /// Those who could be the owner, while nobody has said who it is: the people who
+  /// may write, and whoever wrote to version 1 where it answered everybody. Empty
+  /// once `owners` is in the settings, also if it names nobody.
   final List<String> unclaimed;
 
   /// What can be done there with a message after it was sent.

@@ -126,8 +126,6 @@
   "welcomeNoteActionsAbout": "{count, plural, one{{count} záznam je v souboru {file}, mezi soubory agenta {agent}.} few{{count} záznamy jsou v souboru {file}, mezi soubory agenta {agent}.} many{{count} záznamu je v souboru {file}, mezi soubory agenta {agent}.} other{{count} záznamů je v souboru {file}, mezi soubory agenta {agent}.}}",
   "welcomeNotePlugins": "Pluginy už nefungují",
   "welcomeNotePluginsAbout": "Nahrazují je dovednosti a služby.",
-  "welcomeNoteSignal": "Nové zprávy ze Signal začínají nové chaty",
-  "welcomeNoteSignalAbout": "Staré chaty si stále můžete přečíst.",
   "welcomeNoteAppleLinux": "Linux je třeba nainstalovat znovu",
   "welcomeNoteAppleLinuxAbout": "Starý nešlo přenést. Nainstalujte nový, až mají vaši agenti spouštět programy. Soubory ze starého se do něj přesunou."
 }
