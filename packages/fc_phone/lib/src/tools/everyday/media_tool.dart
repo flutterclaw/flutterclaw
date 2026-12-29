@@ -43,9 +43,20 @@ final class MediaTool extends PhoneTool {
     'volume',
   ];
 
+  /// iOS has neither the keys of other apps nor their volume, and what the app
+  /// plays itself is one piece.
+  static const Set<String> _onlyAndroid = {'next', 'previous', 'volume'};
+  static const String _onAndroid =
+      'pause, resume, next, previous and stop act on whatever app is playing; '
+      'seek jumps in what play or play_url started; volume reads or sets it.';
+  static const String _onApple =
+      'pause, resume, stop and seek act on what play or play_url started. iOS '
+      'lets no app control the sound of others or the volume.';
+
   @override
   HostTool? offer(Phone phone) {
     if (!phone.abilities.contains(PhoneAbility.media)) return null;
+    final isAndroid = phone.facts.isAndroid;
     return HostTool(
       actionRisks: {
         for (final name in _actions)
@@ -61,12 +72,14 @@ final class MediaTool extends PhoneTool {
         pathArguments: const ['path'],
         description:
             'Sound on this phone. play a file of the workspace, play_url a '
-            'web address, speak text aloud; pause, resume, next, previous and '
-            'stop act on whatever app is playing; seek jumps in what play or '
-            'play_url started; volume reads or sets it.',
+            'web address, speak text aloud; '
+            '${isAndroid ? _onAndroid : _onApple}',
         parameters: schema(
           {
-            'action': action(_actions),
+            'action': action([
+              for (final name in _actions)
+                if (isAndroid || !_onlyAndroid.contains(name)) name,
+            ]),
             'path': string('play'),
             'url': string('play_url'),
             'title': string(),
@@ -74,7 +87,7 @@ final class MediaTool extends PhoneTool {
             'text': string('speak'),
             'language': string('speak: such as de-DE'),
             'seconds': integer('seek: from the start'),
-            'level': integer('volume: 0 to 100'),
+            if (isAndroid) 'level': integer('volume: 0 to 100'),
           },
           required: ['action'],
         ),
@@ -152,7 +165,9 @@ final class MediaTool extends PhoneTool {
           _ => say('Stop what is playing'),
         },
         operation: action,
-        explanation: say('This is for whatever app is playing.'),
+        explanation: request.phone.facts.isAndroid
+            ? say('This is for whatever app is playing.')
+            : say('This is for what FlutterClaw itself plays.'),
         canBeUndone: true,
         always: playing,
       );

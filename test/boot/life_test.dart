@@ -23,42 +23,34 @@ final class _Lease implements WorkLease {
   Future<void> release() async => isReleased = true;
 }
 
-const _android = LifeFacts(isAndroid: true);
-const _apple = LifeFacts(isAndroid: false);
-
 void main() {
   test('the table', () {
     const all = LifeOrders(isAttentive: true, isServing: true);
     const working = LifeOrders(isAttentive: false, isServing: true);
     const nothing = LifeOrders(isAttentive: false, isServing: false);
     final table = {
-      const LifeFacts(isAndroid: true, isVisible: true): all,
-      const LifeFacts(isAndroid: false, isVisible: true): all,
-      const LifeFacts(isAndroid: true, isVisible: true, isServed: true): all,
-      const LifeFacts(isAndroid: true, isVisible: true, isBusy: true): all,
+      const LifeFacts(isVisible: true): all,
+      const LifeFacts(isVisible: true, isServed: true): all,
+      const LifeFacts(isVisible: true, isBusy: true): all,
       // Out of sight, and nothing keeps the system from freezing the app.
-      _android: nothing,
-      _apple: nothing,
-      // The service of Android; iOS has nothing like it.
-      const LifeFacts(isAndroid: true, isServed: true): working,
-      const LifeFacts(isAndroid: false, isServed: true): nothing,
+      const LifeFacts(): nothing,
+      // The service of Android, or the silent sound of an iPhone.
+      const LifeFacts(isServed: true): working,
       // Work with a lease.
-      const LifeFacts(isAndroid: true, isBusy: true): working,
-      const LifeFacts(isAndroid: false, isBusy: true): working,
-      const LifeFacts(isAndroid: true, isBusy: true, isServed: true): working,
+      const LifeFacts(isBusy: true): working,
+      const LifeFacts(isBusy: true, isServed: true): working,
       // A conversation with the screen off.
-      const LifeFacts(isAndroid: true, isInTalk: true, isServed: true): all,
-      const LifeFacts(isAndroid: false, isInTalk: true): all,
-      const LifeFacts(isAndroid: false, isInTalk: true, isBusy: true): all,
+      const LifeFacts(isInTalk: true): all,
+      const LifeFacts(isInTalk: true, isServed: true): all,
+      const LifeFacts(isInTalk: true, isBusy: true): all,
     };
     for (final MapEntry(key: facts, value: orders) in table.entries) {
       expect(
         ordersFor(facts),
         orders,
         reason:
-            'Android ${facts.isAndroid}, visible ${facts.isVisible}, '
-            'served ${facts.isServed}, busy ${facts.isBusy}, '
-            'talk ${facts.isInTalk}',
+            'visible ${facts.isVisible}, served ${facts.isServed}, '
+            'busy ${facts.isBusy}, talk ${facts.isInTalk}',
       );
     }
   });
@@ -83,7 +75,6 @@ void main() {
       canHold = true;
       suspending = null;
       final life = AppLife(
-        isAndroid: false,
         isVisible: isVisible,
         isServed: isServed,
         isBusy: isBusy,
@@ -152,6 +143,28 @@ void main() {
       expect(told.last, 'resume');
     });
 
+    testWidgets('a telephone call on an iPhone interrupts it', (tester) async {
+      open();
+      isServed.value = true;
+      isVisible.value = false;
+      await tester.pump(const Duration(hours: 3));
+      expect(told, ['attend', 'rest']);
+      // Siri: it is over before anybody is told.
+      isServed.value = false;
+      await tester.pump(const Duration(seconds: 3));
+      isServed.value = true;
+      await tester.pump(AppLife.grace);
+      expect(told, ['attend', 'rest']);
+      // The telephone: iOS freezes the app soon.
+      isServed.value = false;
+      await tester.pump(AppLife.grace);
+      await tester.pump();
+      expect(told, ['attend', 'rest', 'suspend']);
+      isServed.value = true;
+      await tester.pump();
+      expect(told, ['attend', 'rest', 'suspend', 'resume']);
+    });
+
     testWidgets('does not wait when the system does not', (tester) async {
       open();
       isVisible.value = false;
@@ -190,11 +203,13 @@ void main() {
     NativeStatus next({
       int battery = 80,
       bool isOnline = true,
+      bool isProven = true,
       List<String> addresses = const ['192.168.1.20'],
       NativeTransport transport = NativeTransport.wifi,
     }) => FakeSystem().state
       ..batteryPercent = battery
       ..isOnline = isOnline
+      ..isProven = isProven
       ..transport = transport
       ..localAddresses = addresses;
     Future<void> say(NativeStatus value) async {
@@ -218,6 +233,13 @@ void main() {
     await say(next(addresses: const ['10.0.0.7']));
     await say(next(addresses: const ['10.0.0.7'], battery: 77));
     expect(told, ['on', 'off', 'network', 'on', 'network']);
+    // The router lost its line. The Wi-Fi stays, and everything is tried less
+    // and less often until the line is back.
+    told.clear();
+    await say(next(addresses: const ['10.0.0.7'], isProven: false));
+    expect(told, isEmpty);
+    await say(next(addresses: const ['10.0.0.7']));
+    expect(told, ['on', 'network']);
     await watch.close();
   });
 }

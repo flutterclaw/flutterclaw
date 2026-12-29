@@ -17,6 +17,7 @@ import 'package:path/path.dart' as p;
 
 import '../../app/services/outside.dart';
 import '../camera/temp_files.dart';
+import '../error_kind.dart';
 import 'app_return.dart';
 import 'browser_sheet.dart';
 import 'code_scanner.dart';
@@ -120,7 +121,7 @@ final class PhoneOutside implements Outside {
     try {
       return await _browser.show(page);
     } on Exception catch (error) {
-      _log.info('No browser sheet: ${error.runtimeType}');
+      _log.info('No browser sheet: ${kindOf(error)}');
     }
     final back = _appReturn().wait();
     if (!await _openAddress(page)) {
@@ -157,7 +158,7 @@ final class PhoneOutside implements Outside {
           : limits.isExemptFromBatteryOptimization &&
                 !limits.isBackgroundRestricted;
     } on Exception catch (error) {
-      _log.info('No background limits: ${error.runtimeType}');
+      _log.info('No background limits: ${kindOf(error)}');
       return null;
     }
   }
@@ -176,7 +177,7 @@ final class PhoneOutside implements Outside {
       final run = await _serviceRun?.call();
       return run == null ? null : ServiceStory.of(run, await _findExit());
     } on Exception catch (error) {
-      _log.info('Nothing known about the service: ${error.runtimeType}');
+      _log.info('Nothing known about the service: ${kindOf(error)}');
       return null;
     }
   }
@@ -185,7 +186,7 @@ final class PhoneOutside implements Outside {
     try {
       return await _lastExit?.call();
     } on Exception catch (error) {
-      _log.info('No reason for the last end: ${error.runtimeType}');
+      _log.info('No reason for the last end: ${kindOf(error)}');
       return null;
     }
   }
@@ -253,7 +254,7 @@ final class PhoneOutside implements Outside {
         if (lost.isNotEmpty) return (chat: chat, files: await _taken(lost));
       }
     } on Exception catch (error) {
-      _log.info('No lost picture: ${error.runtimeType}');
+      _log.info('No lost picture: ${kindOf(error)}');
     } finally {
       if (note.picks == picks) note.clear();
     }
@@ -271,7 +272,7 @@ final class PhoneOutside implements Outside {
     try {
       return await _canPaste?.call() ?? false;
     } on Exception catch (error) {
-      _log.info('No answer about the clipboard: ${error.runtimeType}');
+      _log.info('No answer about the clipboard: ${kindOf(error)}');
       return false;
     }
   }
@@ -448,7 +449,7 @@ Future<(int, int)?> measurePicture(String path) async {
       buffer.dispose();
     }
   } on Exception catch (error) {
-    _log.fine('A picture without a size: ${error.runtimeType}');
+    _log.fine('A picture without a size: ${kindOf(error)}');
     return null;
   }
 }

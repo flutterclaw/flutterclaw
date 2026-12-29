@@ -78,7 +78,7 @@ final RegExp _wasCut = RegExp(r'(\n… [^\n]*|… \([^\n]*\))$');
 JsonMap? _effectOf(ApprovalPrompt prompt) {
   final facts = prompt.facts;
   final action = switch ((prompt.toolName, facts.operation)) {
-    ('send_message', _) || ('notifications', 'reply') => 'send',
+    ('send_message', null || 'send') || ('notifications', 'reply') => 'send',
     ('compose', 'text' || 'email') => 'draft',
     _ => null,
   };

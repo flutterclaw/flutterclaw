@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:fc_native/fc_native.dart';
 import 'package:fc_phone/fc_phone.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/device/permissions/device_permissions.dart';
 import 'package:flutterclaw/device/permissions/permission_source.dart';
+import 'package:logging/logging.dart';
 
 final class _Source implements PermissionSource {
   PermissionState current = PermissionState.notAsked;
@@ -59,6 +61,20 @@ void main() {
   test('what has no source is granted, the rest unknown until read', () {
     expect(permissions.of(PhoneAbility.clipboard), PermissionState.granted);
     expect(permissions.of(PhoneAbility.calendar), PermissionState.notAsked);
+  });
+
+  test('the log says why the phone refused, without its words', () async {
+    final lines = <String>[];
+    final log = Logger.root.onRecord.listen((it) => lines.add(it.message));
+    addTearDown(log.cancel);
+    calendar.error = const NativeException(NativeErrorCode.permission, 'Ana');
+    await permissions.refresh();
+    await permissions.request(PhoneAbility.calendar);
+    expect(lines, [
+      'check calendar: NativeException permission',
+      'request calendar: NativeException permission',
+      'check calendar: NativeException permission',
+    ]);
   });
 
   test('refresh reads and tells only about changes', () async {

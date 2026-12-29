@@ -274,6 +274,17 @@ final class LocalChannelHub implements ChannelHub {
     try {
       final outcome = await _outlets.run(target, (adapter, cancel) async {
         try {
+          if (message.change case final change?) {
+            if (!channel.isOfAccount(change)) {
+              return SendRefused(_why(SendTrouble.tooLate));
+            }
+            return adapter is ChannelChanges
+                ? await (adapter as ChannelChanges).change(
+                    message,
+                    cancel: cancel,
+                  )
+                : SendRefused(_why(SendTrouble.notThere));
+          }
           return await adapter.send(
             message,
             preview: _presenter.takePreview(message),
@@ -289,7 +300,7 @@ final class LocalChannelHub implements ChannelHub {
           return SendUncertain(_why(SendTrouble.unexpected));
         }
       }, cancel: cancel);
-      _presenter.sent(message, outcome);
+      if (message.change == null) _presenter.sent(message, outcome);
       if (outcome is SendSucceeded) channel.noteSent();
       return outcome;
     } on ChannelProblem {

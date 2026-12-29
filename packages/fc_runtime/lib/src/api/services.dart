@@ -117,8 +117,8 @@ abstract interface class CronService {
   Future<void> markRead(String id);
 
   /// Why [job], which is due, has not started: the phone is too empty, too hot
-  /// or without a network. It starts by itself when that is over. Null when nothing holds it
-  /// back. `Catalog.cron` is announced when this changes.
+  /// or without a network. It starts by itself when that is over. Null when
+  /// nothing holds it back. `Catalog.cron` is announced when this changes.
   CronHold? waitingFor(CronJob job);
 
   /// Newest first.

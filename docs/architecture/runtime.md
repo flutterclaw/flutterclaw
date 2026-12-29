@@ -100,7 +100,8 @@ lets a messaging channel acknowledge a message only once it cannot be lost.
 Prompts of one session run in order. In the direct chat of a messenger, what the same person wrote
 while a turn ran is answered together: the next turn takes all of it as one message, in the
 transaction that claims it (`joined_prompts.dart`). A voice note is not put together with writing, and
-a command or a skill is answered alone. Up to three sessions run at the same time, two
+a command or a skill is answered alone. When such a turn goes on after a crash, the message that is
+stored in the conversation is what was asked, because the prompt has only the first part. Up to three sessions run at the same time, two
 when the phone has to save energy. When its battery is almost empty or it is too hot,
 routines wait and people do not; see [energy.md](energy.md).
 
@@ -226,6 +227,30 @@ were to be sent count as unknown. A routine goes on with its next time; one that
 paused, and the user is told. The copies that the phone makes itself, for iCloud or Google,
 do not say that they are copies: with those a start is like one after a crash.
 
+## The first conversation
+
+An agent and its user get to know each other in a conversation that the agent begins. `AgentProfile.isNew`
+says that this is still to come. It is true for the first agent of the phone, for a further one that was
+created without a description and a personality, and for one from version 1 whose `BOOTSTRAP.md` was not
+empty. `agent.json` keeps it as `is_new`, only as long as it is true.
+
+`beginFirstConversation` is called by the app when somebody looks at an empty chat with such an agent and has
+not begun to write. It checks the account, creates a session and submits a hidden prompt, `engine/first_conversation.dart`. What
+follows is a turn like any other and costs one small answer. The prompt says how such a conversation goes: greet in
+the language of the app, say what is possible on this phone, ask one or two things, keep what is learned with
+`memory`, and change the name or, with a card, the personality with `agent_manage`. An errand comes first.
+
+- **Clients.** Hermes stores the prompt with `display_kind: hidden`, as it does for everything nobody
+  typed, and clients of OpenClaw do not get it. They see a session in which the agent spoke first.
+- **The model** gets it as the first message of the session, so what follows has a beginning. No other session has it.
+- **The end.** Nothing has to end it. The agent counts as met as soon as the prompt is on disk, or when the user
+  writes to it first, in the app or in a client.
+- **A crash.** The session and the prompt have fixed ids for each agent, so a second attempt finds both. A turn that was cut off
+  is treated like any other; see [below](#after-a-crash).
+- **Without an account** that answers nothing happens, and the next empty chat tries again.
+- **As a call.** Where a model can hold calls the app asks first whether to write or to talk. A call in a new chat gives
+  the same prompt to the open connection, and the agent has the first word there.
+
 ## The prompt
 
 The system prompt and the list of tools are built once per session and stored.
@@ -323,6 +348,18 @@ schemas however many tools there are.
 | `phone`, `personal`, `camera`, `screen`, `browser`, `documents` | Supplied by the platform; these are the tools the gateway offers at `/mcp` |
 | `nodes` | `nodes`, from the gateway: devices that help, which joined as nodes of OpenClaw |
 | `mcp-<server>` | Whatever the server offers |
+
+`send_message` also reacts to a message (`react`), corrects one (`edit`) and deletes one (`delete`). The
+model names a message by an id of ours: `m` and a number for what came in, ten characters of the
+delivery for what the agent sent. It hears them from the action `list` with a chat as target and from the
+result of sending. `ChatMessages` looks them up in the messages and the deliveries, so that an invented id
+names nothing, and only what this agent sent can be corrected or deleted. Later changes count there: a
+card shows the text that stands in the chat now, and what was deleted is not changed again. When a channel
+gets another account, the hub refuses changes of messages from before, because two bots of Telegram use
+the same ids in the chat with one person. The change is an `OutgoingMessage`
+with a `MessageChange` and goes through the deliveries like a message: it is stored first, and one that
+was cut off is reported and not repeated. The tool waits up to 20 seconds to tell the model what became of
+it. A reaction that fails is told only to the model. `ChannelView.changes` says what a messenger offers.
 
 `host_status` answers "why did you not answer last night?", which an agent cannot know: it slept
 too. The app puts the report together when it is asked (`lib/host/server/host_report.dart`): since
@@ -556,7 +593,7 @@ have to wait for a release. The package is updated before each release, see
 
 Neither system lets an app run at an exact minute whenever it likes. The app says
 so where a time is chosen: on Android up to ten minutes late, and up to an hour while
-nobody uses the phone; on iOS hours late or not at all while the app is closed, with the
+nobody uses the phone; on iOS on time while the app is open or held in the background, else hours late or not at all, with the
 advice to give what must be on time to an agent on a machine that is always on.
 
 ## Configuration

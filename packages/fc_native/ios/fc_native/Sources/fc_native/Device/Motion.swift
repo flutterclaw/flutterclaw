@@ -23,7 +23,12 @@ final class Motion {
     guard permission == .notDetermined else { return permission }
     let now = Date()
     do {
-      _ = try await activities(from: now.addingTimeInterval(-60), to: now)
+      // Some devices only count steps. The question is the same.
+      if CMMotionActivityManager.isActivityAvailable() {
+        _ = try await activities(from: now.addingTimeInterval(-60), to: now)
+      } else {
+        _ = try await count(from: now.addingTimeInterval(-60), to: now)
+      }
     } catch {
       Log.device.info("The motion history is not available: \(error)")
     }
@@ -40,7 +45,11 @@ final class Motion {
     guard CMPedometer.isStepCountingAvailable() else {
       throw NativeError(code: "unsupported", message: nil, details: nil)
     }
-    return try await withCheckedThrowingContinuation { continuation in
+    return try await count(from: start, to: end)
+  }
+
+  private func count(from start: Date, to end: Date) async throws -> StepCount {
+    try await withCheckedThrowingContinuation { continuation in
       pedometer.queryPedometerData(from: start, to: end) { data, error in
         guard let data else {
           continuation.resume(throwing: Self.failure(error))

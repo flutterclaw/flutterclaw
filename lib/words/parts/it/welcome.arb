@@ -124,8 +124,6 @@
   "welcomeNoteSignalAbout": "Le vecchie chat si possono ancora leggere.",
   "welcomeNotePlay": "Alcune cose non sono in questa versione",
   "welcomeNotePlayAbout": "Non può controllare altre app, accorgersi dei luoghi o eseguire comandi Linux.",
-  "welcomeNoteAppleMessengers": "I messaggi ricevono risposta mentre l’app è aperta",
-  "welcomeNoteAppleMessengersAbout": "La modalità server la tiene aperta in carica. Tocca qui per provarla.",
   "welcomeNoteApple": "Linux non è in questa versione",
   "welcomeNoteAppleAbout": "I tuoi agenti non possono più eseguire comandi su questo dispositivo."
 }

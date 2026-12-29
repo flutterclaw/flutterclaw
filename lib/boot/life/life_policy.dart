@@ -4,19 +4,17 @@ import 'package:flutter/foundation.dart' show immutable;
 @immutable
 final class LifeFacts {
   const LifeFacts({
-    required this.isAndroid,
     this.isVisible = false,
     this.isServed = false,
     this.isBusy = false,
     this.isInTalk = false,
   });
 
-  final bool isAndroid;
-
   /// A window of the app is on the screen.
   final bool isVisible;
 
-  /// The foreground service of Android runs.
+  /// The foreground service of Android runs, or what an iPhone has in its place.
+  /// It goes on without a window.
   final bool isServed;
 
   /// An agent of this phone works, or a transfer runs. The system leaves the
@@ -57,13 +55,12 @@ final class LifeOrders {
 }
 
 /// The system freezes an app that is not on the screen: iOS within seconds,
-/// Android a while later, unless its foreground service runs. The one exception
-/// is work that has a lease, for as long as it has it.
+/// Android a while later, unless something serves it. The one exception is work
+/// that has a lease, for as long as it has it.
 LifeOrders ordersFor(LifeFacts facts) {
   final isWithUser = facts.isVisible || facts.isInTalk;
   return LifeOrders(
     isAttentive: isWithUser,
-    isServing:
-        isWithUser || facts.isBusy || (facts.isAndroid && facts.isServed),
+    isServing: isWithUser || facts.isBusy || facts.isServed,
   );
 }

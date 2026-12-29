@@ -197,6 +197,10 @@ abstract interface class DeliveryLedger implements DeliveryService {
 
   /// Sends what is due. Returns at once.
   void flush();
+
+  /// What became of [id] once that is known, or how things stand after
+  /// [within] or while its channel is not connected. Null when it was discarded.
+  Future<Delivery?> outcomeOf(String id, {required Duration within});
 }
 
 /// Text the system prompt is made of besides the engine's own. Implemented by

@@ -23,6 +23,15 @@ public struct OpenLink: Equatable, Sendable {
 
   public static let scheme = "flutterclaw"
 
+  /// The page of this phone as a server. Everybody may open it, so it needs no key.
+  public static var server: URL {
+    var parts = URLComponents()
+    parts.scheme = scheme
+    parts.host = "server"
+    guard let url = parts.url else { preconditionFailure("The parts above always make a URL") }
+    return url
+  }
+
   /// The host of every link of ours.
   private static let host = "open"
 

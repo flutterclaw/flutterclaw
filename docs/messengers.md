@@ -147,6 +147,20 @@ Your message gets an 👀 as soon as the agent has taken it on. What the agent w
 chat, without a sound, so that a long task can be followed. **Show what it is doing** on the page of the messenger turns
 both off. On WhatsApp only people who write to a number of the agent get the 👀, and only with **Show what it has read**.
 
+When you write to your agent directly, it can also react to a message with another emoji, correct what it sent and delete it for everybody.
+Ask it to, or tell it when it should. From other chats it asks you first, as for a message. For other people and in groups it does none of this. It can never correct or delete what
+others wrote. The messengers have limits:
+
+| Messenger | Reactions | Correct | Delete |
+|---|---|---|---|
+| WhatsApp | Any emoji | For 15 minutes | For 48 hours |
+| Telegram | The ones Telegram gives to bots; the agent takes the nearest | Yes | For 48 hours |
+| Discord | Any emoji | Yes | Yes |
+| Slack | Emoji that Slack has a name for, also your own | As your workspace allows | As your workspace allows |
+| Signal | Any emoji | For 24 hours | For 24 hours |
+
+A message with files, or one that was so long that it went out in parts, can only be deleted.
+
 A Slack app that was created earlier may not add reactions yet. Add the `reactions:write` scope under **OAuth &
 Permissions** and install the app again.
 
@@ -170,8 +184,11 @@ notification. Open the app and tap **Open the page**. That works for five minute
   restarted and unlocked once, and shows a notification. If the app has to be allowed to run in the background, the page
   of the messenger says so and **Allow** asks for it. If somebody pressed **Stop** in the notification, open **Server**
   and tap **Start now**, or open the app again.
-- **iOS**: iOS does not keep apps connected. Messages get an answer while FlutterClaw is open. **Server mode**, on the page
-  **Server** and on the page of the messenger, keeps it open on an iPhone or iPad that stays on a charger.
+- **iOS**: with a messenger connected, the app also answers while you use other apps or the phone is locked, and the lock screen
+  shows that. During a telephone call it waits, and goes on after it. When iOS needs the memory, after a restart, and when
+  you swipe the app away it is over: open FlutterClaw once, and what arrived meanwhile is answered. **Server mode**, on the
+  page **Server**, keeps the app open on an iPhone or iPad that stays on a charger, so that iOS leaves it alone.
+- **Both**: **Answer all the time** and **Only while charging** on the page **Server** decide whether it does this.
 
 ## What goes wrong
 

@@ -48,7 +48,7 @@ void main() {
   testWidgets('says of an iPhone what is true there', (tester) async {
     final app = updated(isAndroid: false);
     await app.pump(tester, look: AppLooks.glass);
-    expect(find.textContaining('while the app is open'), findsOneWidget);
+    expect(find.text(shownWords.chatsNewsAlwaysApple), findsOneWidget);
     expect(button('Use other apps'), findsNothing);
     await tester.tap(button('Close'));
     await tester.pumpAndSettle();

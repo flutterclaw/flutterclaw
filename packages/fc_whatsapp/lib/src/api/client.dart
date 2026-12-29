@@ -58,6 +58,20 @@ abstract interface class WhatsAppClient {
     required CancelToken cancel,
   });
 
+  /// Replaces the text of the message [id] that this device sent. The apps of
+  /// WhatsApp take that for a quarter of an hour and ignore it afterwards,
+  /// without a word.
+  Future<void> edit(
+    WaChatId chat,
+    String id,
+    String text, {
+    required CancelToken cancel,
+  });
+
+  /// Takes the message [id] that this device sent back for everybody, which
+  /// works for about two days.
+  Future<void> revoke(WaChatId chat, String id, {required CancelToken cancel});
+
   /// Shows "typing…" or "recording…", which ends by itself after some seconds or
   /// with the next message.
   Future<void> showTyping(WaChatId chat, {bool isRecording = false});

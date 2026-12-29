@@ -56,24 +56,27 @@ final class SystemApi: @preconcurrency SystemHostApi {
     )
   }
 
-  // MARK: The service of Android
+  // MARK: The service of Android, and what comes closest
 
-  func startService(notice: NativeServiceNotice) throws {
-    throw NativeError(
-      code: "unsupported", message: "iOS has no permanent background service", details: nil)
-  }
+  func startService(notice: NativeServiceNotice) throws { try native.service.start(notice) }
 
-  func updateService(notice: NativeServiceNotice) {}
+  func updateService(notice: NativeServiceNotice) { native.service.update(notice) }
 
-  func stopService() {}
+  func stopService() { native.service.stop() }
 
-  func isServiceRunning() -> Bool { false }
+  func isServiceRunning() -> Bool { native.service.startedAt != nil }
 
-  func wasServiceStoppedByUser() -> Bool { false }
+  func wasServiceStoppedByUser() -> Bool { native.service.wasStoppedByUser }
 
   func setServiceUpkeep(upkeep: NativeServiceUpkeep) {}
 
-  func serviceRun() -> NativeServiceRun? { nil }
+  func setSoundUse(use: NativeSoundUse) { native.service.hold.setUse(use) }
+
+  func serviceRun() -> NativeServiceRun? {
+    native.service.startedAt.map {
+      NativeServiceRun(startedAtMillis: $0.millis, reason: .app, goneSinceMillis: nil)
+    }
+  }
 
   func askForBatteryExemption() throws {
     throw NativeError(

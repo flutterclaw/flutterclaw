@@ -159,6 +159,42 @@ final class SlackWrites {
     cancel: cancel,
   );
 
+  /// Takes a reaction of the bot away. One that is not there is gone already.
+  Future<void> unreact(
+    String channel,
+    String ts,
+    String name, {
+    required CancelToken cancel,
+  }) async {
+    try {
+      await run(
+        () => _api.call(
+          'reactions.remove',
+          arguments: {'channel': channel, 'timestamp': ts, 'name': name},
+          cancel: cancel,
+        ),
+        cancel: cancel,
+      );
+    } on SlackWriteFailed catch (failure) {
+      if (failure.code != 'no_reaction') rethrow;
+    }
+  }
+
+  /// Deletes a file that the bot sent, wherever it stands.
+  Future<void> deleteFile(String id, {required CancelToken cancel}) async {
+    try {
+      await run(
+        () =>
+            _api.call('files.delete', arguments: {'file': id}, cancel: cancel),
+        cancel: cancel,
+      );
+    } on SlackWriteFailed catch (failure) {
+      if (failure.code != 'file_not_found' && failure.code != 'file_deleted') {
+        rethrow;
+      }
+    }
+  }
+
   /// Runs a request and turns its failures into outcomes.
   ///
   /// Slack has no idempotency key, so a request that [mayDuplicate] and whose

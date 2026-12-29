@@ -29,9 +29,15 @@ LlmBackend _callable({
 
 FakeLiveSession get _line => _model.voiceCalls.last;
 
+const String _known = 'ada';
+
 Future<TestPhone> _phone({bool isConnected = true}) async {
   final test = await TestPhone.start(llm: _callable);
   if (isConnected) await test.now.accounts.connect('fake', key: 'sk-secret');
+  // Has no need to get to know anybody.
+  await test.now.agents.create(
+    const AgentDraft(id: _known, name: 'Ada', description: 'Counts'),
+  );
   return test;
 }
 
@@ -90,7 +96,7 @@ void main() {
   test('a call is written into a new chat', () async {
     final test = await _phone();
     final call = await test.now.voiceCalls.start(
-      agentId: 'default',
+      agentId: _known,
       chatId: 'unborn-1',
       language: 'de-DE',
     );
@@ -98,7 +104,7 @@ void main() {
     final node = test.now.node.value!;
 
     /// What was asked before has arrived.
-    Future<void> arrival() => test.now.voiceCalls.canCall(agentId: 'default');
+    Future<void> arrival() => test.now.voiceCalls.canCall(agentId: _known);
 
     call.hear(Uint8List.fromList([1, 2, 3, 4]));
     await arrival();
@@ -136,7 +142,7 @@ void main() {
 
   test('a call without a word leaves no chat behind', () async {
     final test = await _phone();
-    final call = await test.now.voiceCalls.start(agentId: 'default');
+    final call = await test.now.voiceCalls.start(agentId: _known);
     call.events.listen((_) {});
     expect((await _chats(test)).keys, [call.chatId]);
     await call.end();
@@ -150,12 +156,12 @@ void main() {
       _model.liveError = const LlmException(LlmFailure.auth, 'No such key');
     });
     await expectLater(
-      test.now.voiceCalls.start(agentId: 'default'),
+      test.now.voiceCalls.start(agentId: _known),
       throwsTrouble(TroubleKind.rejected, detail: 'No such key'),
     );
     expect(await _chats(test), isEmpty);
 
-    final call = await test.now.voiceCalls.start(agentId: 'default');
+    final call = await test.now.voiceCalls.start(agentId: _known);
     final failed = expectLater(
       call.events,
       emitsInOrder([emitsError(isTrouble(TroubleKind.unreachable)), emitsDone]),
@@ -164,5 +170,31 @@ void main() {
       _line.fail(const LlmException(LlmFailure.network, 'gone'));
     });
     await failed;
+  });
+
+  test('a new agent has the first word, and that stays', () async {
+    final test = await _phone();
+    final call = await test.now.voiceCalls.start(agentId: 'default');
+    final node = test.now.node.value!;
+    final events = StreamIterator(call.events);
+    while (await node.run((_) => _line.told.isEmpty)) {}
+    expect(
+      await node.run((_) => _line.told.single.text),
+      contains('you speak first'),
+    );
+    await node.run((_) {
+      _line
+        ..says('Hello, I am FlutterClaw.')
+        ..isDone();
+    });
+    while (await events.moveNext() && events.current is! CallSaid) {}
+    expect((events.current as CallSaid).text, 'Hello, I am FlutterClaw.');
+    await call.end();
+    expect(
+      (await _chats(test))[call.chatId],
+      contains('assistant: Hello, I am FlutterClaw.'),
+    );
+    expect(test.now.agents.all.value.first.isNew, isFalse);
+    expect(await test.now.agents.beginFirstConversation('default'), isNull);
   });
 }

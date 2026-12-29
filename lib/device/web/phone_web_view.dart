@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 
 import '../camera/temp_files.dart';
+import '../error_kind.dart';
 import 'engine_calls.dart';
 import 'page_load.dart';
 import 'page_news.dart';
@@ -151,7 +152,7 @@ final class PhoneWebView implements WebView, PageListener {
       ]);
     } on ScriptFailed catch (error) {
       // The text can be one of the page, so it stays out of the message.
-      _log.fine('A script failed on a page', error.runtimeType);
+      _log.fine('A script failed on a page', kindOf(error));
       throw const PhoneFailed(
         'The page changed while it was being used. Look at it again.',
       );
@@ -315,7 +316,7 @@ final class PhoneWebView implements WebView, PageListener {
     try {
       return await _allows(address).timeout(_patience);
     } on Object catch (error) {
-      _log.info('An address could not be checked: ${error.runtimeType}');
+      _log.info('An address could not be checked: ${kindOf(error)}');
       return false;
     }
   }

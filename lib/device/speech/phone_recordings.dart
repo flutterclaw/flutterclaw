@@ -11,6 +11,7 @@ import 'package:logging/logging.dart';
 import '../../app/services/recordings.dart';
 import '../../local/node/trouble_of.dart' show isStorageFull, storageFull;
 import '../camera/temp_files.dart';
+import '../error_kind.dart';
 import '../everyday/music_machine.dart';
 import '../outside/handed_files.dart';
 import 'sound.dart';
@@ -141,7 +142,7 @@ final class PhoneRecordings implements Recordings {
           error is! TimeoutException) {
         rethrow;
       }
-      _log.warning('opening: ${error.runtimeType}');
+      _log.warning('opening: ${kindOf(error)}');
       throw const RecordingUnavailable(RecordingObstacle.unknown);
     }
     if (machine.length case final length?) _lengths[file.id] = length;
@@ -149,7 +150,7 @@ final class PhoneRecordings implements Recordings {
     track.ending = machine.ended.listen(
       (_) => _onEnd(track, null),
       onError: (Object error) {
-        _log.warning('playing: ${error.runtimeType}');
+        _log.warning('playing: ${kindOf(error)}');
         _onEnd(track, Playing(file.id, PlayState.broken));
       },
     );
@@ -287,7 +288,7 @@ final class PhoneRecordings implements Recordings {
     try {
       await machine.close();
     } on Exception catch (error) {
-      _log.warning('closing: ${error.runtimeType}');
+      _log.warning('closing: ${kindOf(error)}');
     }
   }
 }

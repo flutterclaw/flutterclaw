@@ -23,11 +23,18 @@ Future<HostReport> makeHostReport({
   final energy = phone.energy.value;
   return HostReport(
     answers: switch (phone.settings['energy.mode']) {
-      _ when !isAndroid =>
-        'only while the app is open, because iOS suspends apps',
       'open' => 'only while the app is open, because the owner chose so',
+      'charging' when !isAndroid =>
+        'only while the phone charges or the app is open. The owner has to '
+            'open the app once after the charger was connected',
       'charging' => 'only while the phone charges or the app is open',
+      _ when run != null && !isAndroid =>
+        'always, until iOS needs the memory, the phone restarts or the owner '
+            'swipes the app away. Then the owner has to open it once',
       _ when run != null => 'always',
+      _ when !isAndroid =>
+        'always, but iOS does not let the app work in the background now. It '
+            'goes on when the owner opens it',
       _ => 'always, but the service of Android does not run now',
     },
     runningSince: run?.since,
@@ -68,7 +75,7 @@ Future<HostReport> makeHostReport({
     },
     isHeldBack: isFree == null ? null : !isFree,
     lastWokenAt: server.lastPulseAt,
-    power: [?_power(energy)],
+    power: [?_power(energy, isAndroid: isAndroid)],
     messengers: [
       for (final channel in phone.channels.all.value)
         if (channel.isConfigured)
@@ -115,16 +122,19 @@ Future<HostReport> makeHostReport({
   );
 }
 
-String? _power(PhoneEnergy energy) => switch (energy.reason) {
-  EnergyReason.usual || EnergyReason.charging => null,
-  EnergyReason.lowPowerMode => 'Battery saver is on: routines may wait.',
-  EnergyReason.lowBattery => 'The battery is low: routines may wait.',
-  EnergyReason.warm => 'The phone is warm and works more slowly.',
-  EnergyReason.emptyBattery =>
-    'The battery is almost empty: only new messages are answered.',
-  EnergyReason.overheated =>
-    'The phone is too hot: only new messages are answered.',
-};
+String? _power(PhoneEnergy energy, {required bool isAndroid}) =>
+    switch (energy.reason) {
+      EnergyReason.usual || EnergyReason.charging => null,
+      EnergyReason.lowPowerMode =>
+        '${isAndroid ? 'Battery saver' : 'Low Power Mode'} is on: routines may '
+            'wait.',
+      EnergyReason.lowBattery => 'The battery is low: routines may wait.',
+      EnergyReason.warm => 'The phone is warm and works more slowly.',
+      EnergyReason.emptyBattery =>
+        'The battery is almost empty: only new messages are answered.',
+      EnergyReason.overheated =>
+        'The phone is too hot: only new messages are answered.',
+    };
 
 /// "rateLimit" as "rate limit".
 String _spelled(String name) => name.replaceAllMapped(
