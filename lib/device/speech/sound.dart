@@ -4,6 +4,8 @@ import 'package:fc_client/fc_client.dart' show Live, LiveValue;
 import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 
+import '../error_kind.dart';
+
 final _log = Logger('phone.sound');
 
 /// What the app does with sound. The later ones decide how the sound of the
@@ -119,7 +121,7 @@ final class SoundDesk {
     try {
       return await (await _opened()).isInCall();
     } on Exception catch (error) {
-      _log.warning('looking for a call: ${error.runtimeType}');
+      _log.warning('looking for a call: ${kindOf(error)}');
       return false;
     }
   }
@@ -154,7 +156,7 @@ final class SoundDesk {
       if (isOurs) _current = use;
       return isOurs;
     } on Exception catch (error) {
-      _log.warning('setting up the sound: ${error.runtimeType}');
+      _log.warning('setting up the sound: ${kindOf(error)}');
       return false;
     }
   }

@@ -11,6 +11,7 @@ import 'package:fc_native/fc_native.dart'
 import 'package:fc_runtime/fc_runtime.dart' show WorkLease;
 import 'package:logging/logging.dart';
 
+import '../../device/error_kind.dart';
 import '../../host/host_failure.dart';
 import '../../words/words.dart';
 import 'agent_finder.dart';
@@ -76,7 +77,7 @@ final class RequestDesk {
       answer = (NativeRequestOutcome.failed, _words().bootNotReached);
     } on Object catch (error, stack) {
       // Somebody waits for an answer, whatever happened.
-      _log.severe('A request failed: ${error.runtimeType}', null, stack);
+      _log.severe('A request failed: ${kindOf(error)}', null, stack);
       answer = (NativeRequestOutcome.failed, _words().bootNotReached);
     }
     try {

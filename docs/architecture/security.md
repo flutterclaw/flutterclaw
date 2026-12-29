@@ -770,7 +770,8 @@ settings.
   in the configuration.
 - The log is in memory only, for a report that the user reads and sends. It has nothing of
   what somebody has said: errors that repeat the text they are about are cut, and what
-  looks like a key is removed.
+  looks like a key is removed. Of what the phone or a plugin refuses it has the type and the
+  code (`kindOf`), never the message.
 - A provider key is bound to the host it was saved for. Changing the address of a
   provider does not send it elsewhere.
 - Tools never return secrets to the model, and the environment of the sandbox does

@@ -7,16 +7,22 @@ import ai.flutterclaw.fc_native.PostedArrived
 import ai.flutterclaw.fc_native.Unreadable
 import ai.flutterclaw.fc_native.sent
 import android.app.Notification
+import android.app.PendingIntent
 import android.content.ComponentName
+import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import android.os.UserHandle
 import android.provider.Settings
 import android.service.notification.StatusBarNotification
+import java.time.Duration
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import org.robolectric.Robolectric.buildService
@@ -38,8 +44,9 @@ class PostedTest : PhoneTest() {
         )
     }
 
-    private fun posted(packageName: String, id: Int, title: String, flags: Int = 0, extras: Bundle? = null): StatusBarNotification {
-        val notification = Notification.Builder(application, "c").setContentTitle(title).setGroup("g").build()
+    private fun posted(packageName: String, id: Int, title: String, flags: Int = 0, extras: Bundle? = null, opens: PendingIntent? = null): StatusBarNotification {
+        val notification = Notification.Builder(application, "c").setContentTitle(title).setGroup("g")
+            .setContentIntent(opens).build()
         notification.flags = notification.flags or flags
         extras?.let { notification.extras = it }
         // The constructor for tests is hidden.
@@ -107,5 +114,41 @@ class PostedTest : PhoneTest() {
         val notices = events.heard.filterIsInstance<PostedArrived>().map { it.notice }
         assertEquals(listOf(null, "Ben"), notices.map { it.title })
         assertEquals("mail", notices.first().packageName)
+    }
+
+    /** The system never says that it has dropped the start of an activity. */
+    @Test
+    @Config(sdk = [28, 29, 33, 36])
+    fun `another app only opens from ours, and says so`() = runBlocking<Unit> {
+        allow()
+        val listener = buildService(PostedListener::class.java).create().get()
+        listener.onListenerConnected()
+        val flags = PendingIntent.FLAG_IMMUTABLE
+        val page = PendingIntent.getActivity(application, 1, Intent("mail.page"), flags)
+        val work = PendingIntent.getBroadcast(application, 2, Intent("mail.work"), flags)
+        val mail = posted("mail", 1, "Ana", opens = page)
+        val sync = posted("mail", 2, "Sync", opens = work)
+        listOf(mail, sync).forEach { shadowOf(listener).addActiveNotification(it) }
+
+        if (Build.VERSION.SDK_INT >= 29) {
+            assertEquals("background", assertFailsWith<NativeError> { native.posted.open(mail.key) }.code)
+            assertNull(shadow.nextStartedActivity)
+        }
+        // What shows nothing works from anywhere. Only since Android 12 the app can see that.
+        if (Build.VERSION.SDK_INT >= 31) native.posted.open(sync.key)
+
+        val activity = open()
+        native.posted.open(mail.key)
+        assertEquals("mail.page", shadow.nextStartedActivity.action)
+        activity.pause().stop()
+    }
+
+    @Test
+    fun `a listener that the system does not connect is not a failure without a reason`() {
+        allow()
+        val asked = listen(flow { emit(runCatching { native.posted.list() }) })
+        pass(Duration.ofSeconds(6))
+        assertEquals("off", (asked.heard.single().exceptionOrNull() as NativeError).code)
+        assertEquals(PostedAccess.ON, native.posted.access())
     }
 }

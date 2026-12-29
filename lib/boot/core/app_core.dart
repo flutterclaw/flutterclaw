@@ -30,6 +30,7 @@ import '../../app/services/lending_desk.dart';
 import '../../app/services/log_book.dart';
 import '../../app/state/preferences.dart';
 import '../../app/state/screen_waking.dart';
+import '../../device/error_kind.dart';
 import '../../device/speech/speech_synthesis.dart';
 import '../../device/speech/voice_engine.dart';
 import '../../features/settings/voice_preferences.dart';
@@ -401,7 +402,7 @@ final class AppCore {
         await forget();
       } on Object catch (error, stack) {
         // The rest still has to go.
-        _logger.severe('Not deleted: $name, ${error.runtimeType}', null, stack);
+        _logger.severe('Not deleted: $name, ${kindOf(error)}', null, stack);
       }
     }
     // Last, so that whoever comes back in the middle of it begins with Welcome.
@@ -422,7 +423,7 @@ final class AppCore {
     try {
       await _lend();
     } on Exception catch (error, stack) {
-      _logger.warning('Nothing is lent: ${error.runtimeType}', null, stack);
+      _logger.warning('Nothing is lent: ${kindOf(error)}', null, stack);
     }
   }
 
@@ -474,7 +475,7 @@ final class AppCore {
         await close();
       } on Object catch (error, stack) {
         // The others still have to be closed.
-        _logger.warning('Not closed: ${error.runtimeType}', null, stack);
+        _logger.warning('Not closed: ${kindOf(error)}', null, stack);
       }
     }
     await preferences.flush();

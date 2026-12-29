@@ -4,6 +4,7 @@ import 'package:fc_native/fc_native.dart' show NativeException;
 import 'package:logging/logging.dart';
 
 import '../../app/services/linux_home.dart' show LinuxReady;
+import '../../device/error_kind.dart';
 import '../../host/phone_host.dart';
 import '../../local/node/old_version.dart';
 import '../../local/node/remembered_secrets.dart';
@@ -93,7 +94,7 @@ final class PhoneStarter {
     try {
       await _host.linux.remove();
     } on Exception catch (error) {
-      _log.warning('Linux stays: ${error.runtimeType}');
+      _log.warning('Linux stays: ${kindOf(error)}');
     }
   }
 

@@ -8,6 +8,7 @@ import 'package:just_audio/just_audio.dart'
 import 'package:logging/logging.dart';
 
 import '../../app/services/speech.dart';
+import '../error_kind.dart';
 import '../permissions/guard.dart';
 import '../speech/phone_speech.dart';
 import '../speech/sound.dart';
@@ -139,7 +140,7 @@ final class PhonePlayer implements Player {
     music.ending = music.machine.ended.listen(
       (_) => onEnd(),
       onError: (Object error) {
-        _log.warning('playing: ${error.runtimeType}');
+        _log.warning('playing: ${kindOf(error)}');
         onEnd();
       },
     );
@@ -322,7 +323,7 @@ final class PhonePlayer implements Player {
     try {
       await music.machine.close();
     } on Exception catch (error) {
-      _log.warning('closing: ${error.runtimeType}');
+      _log.warning('closing: ${kindOf(error)}');
     }
   }
 
@@ -382,7 +383,7 @@ final class PhonePlayer implements Player {
         try {
           await work(music);
         } on Exception catch (error) {
-          _log.warning('the music: ${error.runtimeType}');
+          _log.warning('the music: ${kindOf(error)}');
         }
       }),
     );

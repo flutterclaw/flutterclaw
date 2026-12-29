@@ -14,6 +14,7 @@ import android.net.NetworkCapabilities.TRANSPORT_ETHERNET
 import android.net.NetworkCapabilities.TRANSPORT_VPN
 import android.net.NetworkCapabilities.TRANSPORT_WIFI
 import android.net.NetworkRequest
+import android.util.Log
 import java.net.Inet4Address
 import java.net.InetAddress
 
@@ -91,12 +92,23 @@ internal class NetworkState(context: Context) {
 
             override fun onLinkPropertiesChanged(network: Network, properties: LinkProperties) = onChange()
         }
-        val default = callback()
-        val others = callback()
-        connectivity.registerDefaultNetworkCallback(default)
         val request = NetworkRequest.Builder().removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN).build()
-        connectivity.registerNetworkCallback(request, others)
-        callbacks = listOf(default, others)
+        callbacks = listOfNotNull(
+            registered(callback()) { connectivity.registerDefaultNetworkCallback(it) },
+            registered(callback()) { connectivity.registerNetworkCallback(request, it) },
+        )
+    }
+
+    /**
+     * Android 11 sometimes takes the app for another one and refuses. What else is watched goes on,
+     * and whoever reads still gets the truth.
+     */
+    private fun registered(callback: NetworkCallback, register: (NetworkCallback) -> Unit) = try {
+        register(callback)
+        callback
+    } catch (error: SecurityException) {
+        Log.w("fc_native", "A network is not watched: ${error.javaClass.simpleName}")
+        null
     }
 
     fun stop() {
