@@ -124,8 +124,6 @@
   "welcomeNoteSignalAbout": "पुरानी चैट पढ़ने के लिए अब भी मौजूद हैं।",
   "welcomeNotePlay": "इस संस्करण में कुछ चीज़ें नहीं हैं",
   "welcomeNotePlayAbout": "यह दूसरे ऐप कंट्रोल नहीं कर सकता, जगहों का पता नहीं लगा सकता और Linux कमांड नहीं चला सकता।",
-  "welcomeNoteAppleMessengers": "मैसेजिंग ऐप में जवाब ऐप खुला होने पर दिए जाते हैं",
-  "welcomeNoteAppleMessengersAbout": "सर्वर मोड इसे चार्जर पर खुला रखता है। आज़माने के लिए यहाँ टैप करें।",
   "welcomeNoteApple": "इस संस्करण में Linux नहीं है",
   "welcomeNoteAppleAbout": "आपके एजेंट अब इस डिवाइस पर कमांड नहीं चला सकते।"
 }

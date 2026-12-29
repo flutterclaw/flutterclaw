@@ -4,6 +4,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_phone/fc_phone.dart';
 import 'package:logging/logging.dart';
 
+import '../error_kind.dart';
 import 'permission_source.dart';
 
 final _log = Logger('phone.permissions');
@@ -91,7 +92,7 @@ final class DevicePermissions {
       }
       _set(ability, state);
     } on Object catch (error) {
-      _log.warning('check ${ability.name}: ${error.runtimeType}');
+      _log.warning('check ${ability.name}: ${kindOf(error)}');
     }
   }
 
@@ -119,7 +120,7 @@ final class DevicePermissions {
       } on PhoneFailed {
         rethrow;
       } on Object catch (error) {
-        _log.warning('request ${ability.name}: ${error.runtimeType}');
+        _log.warning('request ${ability.name}: ${kindOf(error)}');
         isAnswered = false;
       } finally {
         _generation[ability] = _generation[ability]! + 1;

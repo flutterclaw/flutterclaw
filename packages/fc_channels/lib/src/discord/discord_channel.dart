@@ -1,5 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 
+import 'package:fc_runtime/fc_runtime.dart' show MessageAct;
+
 import '../adapter/channel_adapter.dart';
 import '../adapter/service_client.dart';
 import 'discord_adapter.dart';
@@ -40,6 +42,7 @@ final class DiscordChannel implements ChannelKind {
     // The sign disappears after ten seconds.
     typingInterval: Duration(seconds: 8),
     hasButtons: true,
+    changes: {...MessageAct.values},
   );
 
   @override

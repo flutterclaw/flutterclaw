@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutterclaw/app/navigation/place.dart';
 import 'package:flutterclaw/app/parts/moved_notes.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 import 'package:flutterclaw/words/generated/words_en.dart';
@@ -162,13 +161,6 @@ void main() {
     ).single;
     expect(note(canWatchPlaces: true).text, contains('allow the location'));
     expect(note(canWatchPlaces: false).text, contains('can’t notice places'));
-  });
-
-  test('an iPhone says when its messengers are answered', () {
-    expect(messengersNote(WordsEn(), isAndroid: true), isNull);
-    final note = messengersNote(WordsEn(), isAndroid: false)!;
-    expect(note.title, 'Messengers are answered while the app is open');
-    expect(note.opens, const ServerModeCover());
   });
 
   test('a version without Linux says so', () {

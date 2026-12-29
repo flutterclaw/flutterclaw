@@ -4,10 +4,11 @@ import 'package:meta/meta.dart';
 
 import 'catalog.dart';
 import 'channel_linking.dart';
+import 'message_change.dart';
 import 'prompt.dart';
 import 'refusal.dart';
 
-/// Something to send through a messaging channel.
+/// Something to send through a messaging channel, or to change there.
 @immutable
 final class OutgoingMessage {
   const OutgoingMessage({
@@ -15,6 +16,7 @@ final class OutgoingMessage {
     this.text = '',
     this.media = const [],
     this.isSilent = false,
+    this.change,
   });
 
   final DeliveryTarget target;
@@ -25,6 +27,10 @@ final class OutgoingMessage {
 
   /// Without sound on the receiving side.
   final bool isSilent;
+
+  /// What happens to a message that is there already. Null for a new one. Only
+  /// an edit has a [text] too, and nothing has [media].
+  final MessageChange? change;
 }
 
 /// What a channel said about a message.
@@ -36,7 +42,9 @@ sealed class SendOutcome {
 final class SendSucceeded extends SendOutcome {
   const SendSucceeded(this.externalIds);
 
-  /// Ids of the messages on the channel; a long text becomes several.
+  /// Ids of the messages on the channel; a long text becomes several. For a
+  /// reaction, the sign that stands there now, which can be another one than was
+  /// asked for.
   final List<String> externalIds;
 }
 

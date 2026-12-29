@@ -6,6 +6,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 
 import '../../app/services/speech.dart';
+import '../error_kind.dart';
 import 'voice_engine.dart';
 import 'voice_pulse.dart';
 
@@ -126,7 +127,7 @@ final class VoiceBox implements VoiceListener {
     try {
       await _engine.stop();
     } on Exception catch (error) {
-      _log.warning('stopping the voice: ${error.runtimeType}');
+      _log.warning('stopping the voice: ${kindOf(error)}');
     }
   }
 
@@ -161,7 +162,7 @@ final class VoiceBox implements VoiceListener {
         } on SpeechUnavailable catch (error) {
           if (run == _run) await _give(part.job, error);
         } on Exception catch (error) {
-          _log.warning('reading aloud: ${error.runtimeType}');
+          _log.warning('reading aloud: ${kindOf(error)}');
           if (run == _run) {
             await _give(
               part.job,

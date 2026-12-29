@@ -5,6 +5,7 @@ import 'package:logging/logging.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../app/services/outside.dart' show ScannerObstacle;
+import '../error_kind.dart';
 
 final Logger _log = Logger('app.device.scanner');
 
@@ -73,7 +74,7 @@ class _CodeScannerState extends State<CodeScanner> {
       final obstacle = await _camera.start();
       if (obstacle != null && mounted && _isWanted) widget.onObstacle(obstacle);
     } on Exception catch (error) {
-      _log.warning('The camera failed: ${error.runtimeType}');
+      _log.warning('The camera failed: ${kindOf(error)}');
       if (mounted && _isWanted) widget.onObstacle(ScannerObstacle.noCamera);
     }
   }
@@ -97,7 +98,7 @@ class _CodeScannerState extends State<CodeScanner> {
     try {
       await _camera.close();
     } on Exception catch (error) {
-      _log.warning('The camera did not close: ${error.runtimeType}');
+      _log.warning('The camera did not close: ${kindOf(error)}');
     }
   }
 

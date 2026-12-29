@@ -5,6 +5,7 @@ import 'package:logging/logging.dart';
 import '../adapter/channel_adapter.dart';
 import '../adapter/service_client.dart';
 import 'telegram_api.dart';
+import 'telegram_changes.dart';
 import 'telegram_live.dart';
 import 'telegram_outbound.dart';
 import 'telegram_receiver.dart';
@@ -20,11 +21,16 @@ const _maxConflicts = 2;
 
 /// The connection to one Telegram bot.
 final class TelegramAdapter
-    implements ChannelAdapter, ChannelReactions, ChecksConnection {
+    implements
+        ChannelAdapter,
+        ChannelReactions,
+        ChannelChanges,
+        ChecksConnection {
   TelegramAdapter({
     required this._api,
     required this._outbound,
     required this._live,
+    required this._changes,
     required this._clock,
     required this._removeWebhook,
   });
@@ -32,6 +38,7 @@ final class TelegramAdapter
   final TelegramApi _api;
   final TelegramOutbound _outbound;
   final TelegramLive _live;
+  final TelegramChanges _changes;
   final Clock _clock;
   final bool _removeWebhook;
 
@@ -173,6 +180,12 @@ final class TelegramAdapter
     String? preview,
     required CancelToken cancel,
   }) => _outbound.send(message, preview: preview, cancel: cancel);
+
+  @override
+  Future<SendOutcome> change(
+    OutgoingMessage message, {
+    required CancelToken cancel,
+  }) => _changes.change(message, cancel: cancel);
 
   @override
   Future<String?> showPreview(

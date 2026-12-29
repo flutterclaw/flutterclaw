@@ -12,6 +12,7 @@ import '../app/navigation/app_navigator.dart';
 import '../app/services/app_lock.dart';
 import '../app/services/log_book.dart';
 import '../app/state/preferences.dart';
+import '../device/error_kind.dart';
 import 'core/app_core.dart';
 import 'core/surroundings.dart';
 import 'errors/start_guard.dart';
@@ -136,7 +137,7 @@ final class RunningApp {
       _greet();
       await _takeLaunch(core);
     } on Object catch (error, stack) {
-      _log.severe('The app cannot open: ${error.runtimeType}', null, stack);
+      _log.severe('The app cannot open: ${kindOf(error)}', null, stack);
       if (_isClosed) return;
       // Nobody else listens now, and a window has to say what is wrong.
       _windows = _around.native.system.events.listen(_hear);

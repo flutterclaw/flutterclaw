@@ -111,8 +111,6 @@ final class CronChange {
 
 enum CronJobState { active, paused, completed }
 
-/// Work the agent does by itself, at certain times or when something happens.
-/// The UI calls it a routine.
 /// What keeps a job that is due from starting.
 enum CronHold {
   emptyBattery,
@@ -139,6 +137,8 @@ enum CronHold {
   };
 }
 
+/// Work the agent does by itself, at certain times or when something happens.
+/// The UI calls it a routine.
 @immutable
 final class CronJob {
   const CronJob({

@@ -27,6 +27,7 @@ import 'everyday/clipboard.dart';
 import 'everyday/doors.dart';
 import 'everyday/messages.dart';
 import 'everyday/player.dart';
+import 'everyday/playing_board.dart';
 import 'everyday/posted_notices.dart';
 import 'everyday/readings.dart';
 import 'everyday/shortcuts.dart';
@@ -110,6 +111,7 @@ final class PhoneOnDevice implements Phone {
     required String Function(String agent) hiddenText,
     required ScreenBarLabels Function() screenLabels,
     required bool Function() mayWakeScreen,
+    required BoardWords Function() soundLabels,
     Native? native,
     Clock clock = const SystemClock(),
   }) async {
@@ -125,7 +127,13 @@ final class PhoneOnDevice implements Phone {
       abi: Abi.current(),
     );
     final abilities = Set<PhoneAbility>.unmodifiable(
-      abilitiesOf(info, isAndroid: isAndroid),
+      abilitiesOf(info, isAndroid: isAndroid).difference(
+        await lackingHere(
+          isAndroid: isAndroid,
+          device: system.device,
+          hasHealth: hasHealthKit,
+        ),
+      ),
     );
 
     final changes = StreamController<void>.broadcast();
@@ -175,6 +183,11 @@ final class PhoneOnDevice implements Phone {
       speech: speech,
       sound: sound,
       device: system.device,
+      board: PlayingBoard(
+        system.playing,
+        showsContent: showsContent,
+        words: soundLabels,
+      ),
     );
 
     final webViews = PhoneWebViews(

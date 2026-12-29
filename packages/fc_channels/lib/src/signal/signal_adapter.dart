@@ -6,6 +6,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 import '../adapter/channel_adapter.dart';
 import '../adapter/service_client.dart';
 import 'signal_api.dart';
+import 'signal_changes.dart';
 import 'signal_envelope.dart';
 import 'signal_memory.dart';
 import 'signal_outbound.dart';
@@ -13,7 +14,11 @@ import 'signal_receiver.dart';
 
 /// The connection to one number of a signal-cli-rest-api server.
 final class SignalAdapter
-    implements ChannelAdapter, ChannelReactions, ChecksConnection {
+    implements
+        ChannelAdapter,
+        ChannelReactions,
+        ChannelChanges,
+        ChecksConnection {
   SignalAdapter({
     required this._api,
     required this._http,
@@ -27,6 +32,13 @@ final class SignalAdapter
       clock: _clock,
       phrases: phrases,
     );
+    _changes = SignalChanges(
+      api: _api,
+      memory: _memory,
+      clock: _clock,
+      phrases: phrases,
+      outbound: _outbound,
+    );
   }
 
   final SignalApi _api;
@@ -34,6 +46,7 @@ final class SignalAdapter
   final Clock _clock;
   final SignalMemory _memory;
   late final SignalOutbound _outbound;
+  late final SignalChanges _changes;
 
   /// Two receivers would share the messages between them.
   final Mutex _receiving = Mutex();
@@ -122,6 +135,12 @@ final class SignalAdapter
     String? preview,
     required CancelToken cancel,
   }) => _outbound.send(message, cancel: cancel);
+
+  @override
+  Future<SendOutcome> change(
+    OutgoingMessage message, {
+    required CancelToken cancel,
+  }) => _changes.change(message, cancel: cancel);
 
   @override
   Future<String?> showPreview(

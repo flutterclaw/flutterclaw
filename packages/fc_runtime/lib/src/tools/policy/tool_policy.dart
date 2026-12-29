@@ -254,7 +254,7 @@ final class ToolPolicy {
         CommandFinding.newAddress,
     ];
 
-    final risk = _riskFor(origin, tool, tool.riskOf(arguments));
+    final risk = _riskFor(origin, tool, tool.riskIn(arguments, context));
     final table = _answerFor(origin.surface, tool, risk);
     if (table == PolicyAnswer.deny) {
       return CallRefused(_notFromHere(tool.name, origin.surface));

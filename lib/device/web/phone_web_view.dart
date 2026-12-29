@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 
 import '../camera/temp_files.dart';
+import '../error_kind.dart';
 import 'coming_windows.dart';
 import 'engine_calls.dart';
 import 'page_calls.dart';
@@ -328,7 +329,7 @@ final class PhoneWebView implements WebView, PageListener {
     try {
       return await _allows(address).timeout(_patience);
     } on Object catch (error) {
-      _log.info('An address could not be checked: ${error.runtimeType}');
+      _log.info('An address could not be checked: ${kindOf(error)}');
       return false;
     }
   }

@@ -1,4 +1,12 @@
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:health/health.dart';
+
+/// Whether HealthKit is on this device at all. The plugin answers it on iOS, but
+/// has no function for it.
+Future<bool> hasHealthKit() async =>
+    await const MethodChannel('flutter_health')
+        .invokeMethod<bool>('checkIfHealthDataAvailable') ??
+    true;
 
 /// The calls of the health plugin that the app makes.
 abstract interface class HealthStore {

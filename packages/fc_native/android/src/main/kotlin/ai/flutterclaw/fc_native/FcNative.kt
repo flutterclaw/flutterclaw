@@ -36,6 +36,7 @@ import ai.flutterclaw.fc_native.notices.Runs
 import ai.flutterclaw.fc_native.papers.Papers
 import ai.flutterclaw.fc_native.places.Places
 import ai.flutterclaw.fc_native.places.SystemFences
+import ai.flutterclaw.fc_native.playing.Playing
 import ai.flutterclaw.fc_native.posted.Posted
 import ai.flutterclaw.fc_native.sandbox.Sandbox
 import ai.flutterclaw.fc_native.service.ServiceController
@@ -59,6 +60,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.provider.Settings.Global
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.VisibleForTesting
 import io.flutter.plugin.common.BinaryMessenger
@@ -106,7 +108,13 @@ internal class FcNative private constructor(private val context: Context) {
 
     private val channels = Channels(context)
     private val serviceNotice = ServiceNotice(context, settings, openIntents, channels)
-    val serviceLog: ServiceLog = ServiceLog(settings, isMeantToStay = { triggers.current.onBoot })
+    val serviceLog: ServiceLog = ServiceLog(
+        settings,
+        isMeantToStay = { triggers.current.onBoot },
+        bootCount = {
+            Global.getInt(context.contentResolver, Global.BOOT_COUNT, 0).takeIf { it > 0 }
+        },
+    )
     val service = ServiceController(
         context,
         serviceNotice,
@@ -136,12 +144,16 @@ internal class FcNative private constructor(private val context: Context) {
     private val conversations = Conversations(shortcuts)
     val notices = Notices(context, channels, conversations, openIntents)
     val runs = Runs(context, main, channels, conversations, openIntents, serviceNotice)
-    val posted = Posted(context, main)
+
+    val playing = Playing(context, main, scope, openApp = { openIntents.pending(OpenIntents.Target.App) })
 
     val places = Places(settings, permissions, calls, SystemFences(context))
 
     private val sandbox = Sandbox(context, network)
     private val screen = (context as? ScreenProvider)?.screen
+
+    /** Android also lets an app open others whose accessibility service is on. */
+    val posted = Posted(context, main) { ui.isForeground || screen?.access() == ScreenAccess.ON }
     private val info = PhoneInfo(
         context,
         hasSandbox = sandbox.isIncluded,
@@ -170,6 +182,7 @@ internal class FcNative private constructor(private val context: Context) {
                 override fun onAttached(isAttached: Boolean) = events.send(UiAttached(isAttached))
 
                 override fun onForeground(isForeground: Boolean) {
+                    if (isForeground) playing.userIsBack()
                     if (!isForeground || !serviceLog.wasStoppedByUser) return
                     serviceLog.userIsBack()
                     pulse.arm()
@@ -190,6 +203,7 @@ internal class FcNative private constructor(private val context: Context) {
         HearingHostApi.setUp(messenger, hearing)
         VoiceHostApi.setUp(messenger, speaker)
         LineHostApi.setUp(messenger, line)
+        PlayingHostApi.setUp(messenger, playing)
         SpeechFileHostApi.setUp(messenger, speechFiles)
         SandboxHostApi.setUp(messenger, sandbox.api)
         ScreenHostApi.setUp(messenger, screen ?: NoScreenControl(context))
@@ -211,6 +225,8 @@ internal class FcNative private constructor(private val context: Context) {
         speaker.end()
         LineHostApi.setUp(messenger, null)
         line.stop()
+        PlayingHostApi.setUp(messenger, null)
+        playing.hide()
         SandboxHostApi.setUp(messenger, null)
         ScreenHostApi.setUp(messenger, null)
         IntentsHostApi.setUp(messenger, null)

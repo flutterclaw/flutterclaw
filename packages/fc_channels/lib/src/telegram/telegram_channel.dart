@@ -1,9 +1,12 @@
 import 'package:fc_core/fc_core.dart';
 
+import 'package:fc_runtime/fc_runtime.dart' show MessageAct;
+
 import '../adapter/channel_adapter.dart';
 import '../adapter/service_client.dart';
 import 'telegram_adapter.dart';
 import 'telegram_api.dart';
+import 'telegram_changes.dart';
 import 'telegram_live.dart';
 import 'telegram_outbound.dart';
 import 'telegram_requests.dart';
@@ -32,6 +35,7 @@ final class TelegramChannel implements ChannelKind {
     typingInterval: Duration(seconds: 4),
     hasButtons: true,
     canSync: true,
+    changes: {...MessageAct.values},
   );
 
   @override
@@ -97,6 +101,7 @@ final class TelegramChannel implements ChannelKind {
         clock: setup.clock,
         random: setup.random,
       ),
+      changes: TelegramChanges(requests: requests, phrases: setup.phrases),
       clock: setup.clock,
       removeWebhook: setup.isOn('remove_webhook'),
     );

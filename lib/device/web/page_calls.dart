@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fc_phone/fc_phone.dart';
 import 'package:logging/logging.dart';
 
+import '../error_kind.dart';
 import 'engine_calls.dart';
 import 'page_scripts.dart';
 import 'web_engine.dart';
@@ -35,7 +36,7 @@ final class PageCalls {
       return await _run(body, arguments, timeout);
     } on ScriptFailed catch (error) {
       // The text can be one of the page, so it stays out of the message.
-      _log.fine('A script failed on a page', error.runtimeType);
+      _log.fine('A script failed on a page', kindOf(error));
       throw const PhoneFailed(
         'The page changed while it was being used. Look at it again.',
       );
@@ -65,7 +66,7 @@ final class PageCalls {
     try {
       return await _run(body, const {}, timeout, isOfPage: true);
     } on ScriptFailed catch (error) {
-      _log.fine('A script did not run on a page', error.runtimeType);
+      _log.fine('A script did not run on a page', kindOf(error));
       throw const PhoneFailed(
         'The script did not run. It has a mistake in its syntax, or the page '
         'became another one meanwhile.',

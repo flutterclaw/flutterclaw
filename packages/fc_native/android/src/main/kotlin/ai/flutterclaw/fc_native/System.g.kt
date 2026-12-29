@@ -458,7 +458,10 @@ enum class NativeWakeReason(val raw: Int) {
   NETWORK(3),
   REFRESH(4),
   PROCESSING(5),
-  /** Android, from time to time, see [NativeServiceUpkeep.pulseMinutes]. */
+  /**
+   * Android, from time to time, see [NativeServiceUpkeep.pulseMinutes]. iOS when
+   * the app goes on after a telephone call or something else had stopped it.
+   */
   PULSE(6);
 
   companion object {
@@ -515,6 +518,23 @@ enum class NativeServiceStartReason(val raw: Int) {
     private val pigeonValues = values()
 
     fun ofRaw(raw: Int): NativeServiceStartReason? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
+/** What the app itself needs the sound of an iPhone for. */
+enum class NativeSoundUse(val raw: Int) {
+  NONE(0),
+  /** Music, a recording, a voice, or somebody who is listened to. */
+  APP(1),
+  /** A live call. It keeps the app awake by itself. */
+  CALL(2);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): NativeSoundUse? {
       return pigeonValues.getOrNull(raw)
     }
   }
@@ -701,8 +721,17 @@ data class NativeStatus (
   val thermal: NativeThermal,
   /** Of the default network, below a VPN if there is one. */
   val transport: NativeTransport,
-  /** Whether the system believes that the internet can be reached. */
+  /**
+   * Whether there is a network that should lead to the internet. A page to sign
+   * in, as hotels have it, does not. Whether it works is only known by trying.
+   */
   val isOnline: Boolean,
+  /**
+   * Whether the system itself got through by this network. Once it does, what
+   * waits may try again. That it does not says nothing: many networks work and
+   * let its question not pass.
+   */
+  val isProven: Boolean,
   val isMetered: Boolean,
   /** Data Saver or Low Data Mode is on. */
   val isConstrained: Boolean,
@@ -727,14 +756,15 @@ data class NativeStatus (
       val thermal = pigeonVar_list[3] as NativeThermal
       val transport = pigeonVar_list[4] as NativeTransport
       val isOnline = pigeonVar_list[5] as Boolean
-      val isMetered = pigeonVar_list[6] as Boolean
-      val isConstrained = pigeonVar_list[7] as Boolean
-      val hasVpn = pigeonVar_list[8] as Boolean
-      val localAddresses = pigeonVar_list[9] as List<String>
-      val timeZone = pigeonVar_list[10] as String
-      val locale = pigeonVar_list[11] as String
-      val isForeground = pigeonVar_list[12] as Boolean
-      return NativeStatus(batteryPercent, isCharging, isLowPowerMode, thermal, transport, isOnline, isMetered, isConstrained, hasVpn, localAddresses, timeZone, locale, isForeground)
+      val isProven = pigeonVar_list[6] as Boolean
+      val isMetered = pigeonVar_list[7] as Boolean
+      val isConstrained = pigeonVar_list[8] as Boolean
+      val hasVpn = pigeonVar_list[9] as Boolean
+      val localAddresses = pigeonVar_list[10] as List<String>
+      val timeZone = pigeonVar_list[11] as String
+      val locale = pigeonVar_list[12] as String
+      val isForeground = pigeonVar_list[13] as Boolean
+      return NativeStatus(batteryPercent, isCharging, isLowPowerMode, thermal, transport, isOnline, isProven, isMetered, isConstrained, hasVpn, localAddresses, timeZone, locale, isForeground)
     }
   }
   fun toList(): List<Any?> {
@@ -745,6 +775,7 @@ data class NativeStatus (
       thermal,
       transport,
       isOnline,
+      isProven,
       isMetered,
       isConstrained,
       hasVpn,
@@ -762,7 +793,7 @@ data class NativeStatus (
       return true
     }
     val other = other as NativeStatus
-    return SystemPigeonUtils.deepEquals(this.batteryPercent, other.batteryPercent) && SystemPigeonUtils.deepEquals(this.isCharging, other.isCharging) && SystemPigeonUtils.deepEquals(this.isLowPowerMode, other.isLowPowerMode) && SystemPigeonUtils.deepEquals(this.thermal, other.thermal) && SystemPigeonUtils.deepEquals(this.transport, other.transport) && SystemPigeonUtils.deepEquals(this.isOnline, other.isOnline) && SystemPigeonUtils.deepEquals(this.isMetered, other.isMetered) && SystemPigeonUtils.deepEquals(this.isConstrained, other.isConstrained) && SystemPigeonUtils.deepEquals(this.hasVpn, other.hasVpn) && SystemPigeonUtils.deepEquals(this.localAddresses, other.localAddresses) && SystemPigeonUtils.deepEquals(this.timeZone, other.timeZone) && SystemPigeonUtils.deepEquals(this.locale, other.locale) && SystemPigeonUtils.deepEquals(this.isForeground, other.isForeground)
+    return SystemPigeonUtils.deepEquals(this.batteryPercent, other.batteryPercent) && SystemPigeonUtils.deepEquals(this.isCharging, other.isCharging) && SystemPigeonUtils.deepEquals(this.isLowPowerMode, other.isLowPowerMode) && SystemPigeonUtils.deepEquals(this.thermal, other.thermal) && SystemPigeonUtils.deepEquals(this.transport, other.transport) && SystemPigeonUtils.deepEquals(this.isOnline, other.isOnline) && SystemPigeonUtils.deepEquals(this.isProven, other.isProven) && SystemPigeonUtils.deepEquals(this.isMetered, other.isMetered) && SystemPigeonUtils.deepEquals(this.isConstrained, other.isConstrained) && SystemPigeonUtils.deepEquals(this.hasVpn, other.hasVpn) && SystemPigeonUtils.deepEquals(this.localAddresses, other.localAddresses) && SystemPigeonUtils.deepEquals(this.timeZone, other.timeZone) && SystemPigeonUtils.deepEquals(this.locale, other.locale) && SystemPigeonUtils.deepEquals(this.isForeground, other.isForeground)
   }
 
   override fun hashCode(): Int {
@@ -773,6 +804,7 @@ data class NativeStatus (
     result = 31 * result + SystemPigeonUtils.deepHash(this.thermal)
     result = 31 * result + SystemPigeonUtils.deepHash(this.transport)
     result = 31 * result + SystemPigeonUtils.deepHash(this.isOnline)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.isProven)
     result = 31 * result + SystemPigeonUtils.deepHash(this.isMetered)
     result = 31 * result + SystemPigeonUtils.deepHash(this.isConstrained)
     result = 31 * result + SystemPigeonUtils.deepHash(this.hasVpn)
@@ -783,7 +815,7 @@ data class NativeStatus (
     return result
   }
   override fun toString(): String {
-    return "NativeStatus(batteryPercent=$batteryPercent, isCharging=$isCharging, isLowPowerMode=$isLowPowerMode, thermal=$thermal, transport=$transport, isOnline=$isOnline, isMetered=$isMetered, isConstrained=$isConstrained, hasVpn=$hasVpn, localAddresses=$localAddresses, timeZone=$timeZone, locale=$locale, isForeground=$isForeground)"
+    return "NativeStatus(batteryPercent=$batteryPercent, isCharging=$isCharging, isLowPowerMode=$isLowPowerMode, thermal=$thermal, transport=$transport, isOnline=$isOnline, isProven=$isProven, isMetered=$isMetered, isConstrained=$isConstrained, hasVpn=$hasVpn, localAddresses=$localAddresses, timeZone=$timeZone, locale=$locale, isForeground=$isForeground)"
   }
 }
 
@@ -2245,170 +2277,175 @@ private open class SystemPigeonCodec : StandardMessageCodec() {
       }
       136.toByte() -> {
         (readValue(buffer) as Long?)?.let {
-          NativeSettingsPage.ofRaw(it.toInt())
+          NativeSoundUse.ofRaw(it.toInt())
         }
       }
       137.toByte() -> {
         (readValue(buffer) as Long?)?.let {
-          NativeLaunchKind.ofRaw(it.toInt())
+          NativeSettingsPage.ofRaw(it.toInt())
         }
       }
       138.toByte() -> {
         (readValue(buffer) as Long?)?.let {
-          NativeRequestKind.ofRaw(it.toInt())
+          NativeLaunchKind.ofRaw(it.toInt())
         }
       }
       139.toByte() -> {
         (readValue(buffer) as Long?)?.let {
-          NativeRequestOutcome.ofRaw(it.toInt())
+          NativeRequestKind.ofRaw(it.toInt())
         }
       }
       140.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          NativeInfo.fromList(it)
+        (readValue(buffer) as Long?)?.let {
+          NativeRequestOutcome.ofRaw(it.toInt())
         }
       }
       141.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeStatus.fromList(it)
+          NativeInfo.fromList(it)
         }
       }
       142.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeResources.fromList(it)
+          NativeStatus.fromList(it)
         }
       }
       143.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeLease.fromList(it)
+          NativeResources.fromList(it)
         }
       }
       144.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeServiceNotice.fromList(it)
+          NativeLease.fromList(it)
         }
       }
       145.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeServiceTriggers.fromList(it)
+          NativeServiceNotice.fromList(it)
         }
       }
       146.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeServiceUpkeep.fromList(it)
+          NativeServiceTriggers.fromList(it)
         }
       }
       147.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeServiceRun.fromList(it)
+          NativeServiceUpkeep.fromList(it)
         }
       }
       148.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeBackgroundLimits.fromList(it)
+          NativeServiceRun.fromList(it)
         }
       }
       149.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeExit.fromList(it)
+          NativeBackgroundLimits.fromList(it)
         }
       }
       150.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeLaunch.fromList(it)
+          NativeExit.fromList(it)
         }
       }
       151.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeFile.fromList(it)
+          NativeLaunch.fromList(it)
         }
       }
       152.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeShortcut.fromList(it)
+          NativeFile.fromList(it)
         }
       }
       153.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeTint.fromList(it)
+          NativeShortcut.fromList(it)
         }
       }
       154.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeWidgetState.fromList(it)
+          NativeTint.fromList(it)
         }
       }
       155.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeAgentEntry.fromList(it)
+          NativeWidgetState.fromList(it)
         }
       }
       156.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeRoutineEntry.fromList(it)
+          NativeAgentEntry.fromList(it)
         }
       }
       157.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativeRequest.fromList(it)
+          NativeRoutineEntry.fromList(it)
         }
       }
       158.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NativePeer.fromList(it)
+          NativeRequest.fromList(it)
         }
       }
       159.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          StatusChanged.fromList(it)
+          NativePeer.fromList(it)
         }
       }
       160.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          UiAttached.fromList(it)
+          StatusChanged.fromList(it)
         }
       }
       161.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          LeaseExpired.fromList(it)
+          UiAttached.fromList(it)
         }
       }
       162.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          Woken.fromList(it)
+          LeaseExpired.fromList(it)
         }
       }
       163.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          ServiceStopped.fromList(it)
+          Woken.fromList(it)
         }
       }
       164.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          Launched.fromList(it)
+          ServiceStopped.fromList(it)
         }
       }
       165.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          Requested.fromList(it)
+          Launched.fromList(it)
         }
       }
       166.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          MemoryLow.fromList(it)
+          Requested.fromList(it)
         }
       }
       167.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          PeerFound.fromList(it)
+          MemoryLow.fromList(it)
         }
       }
       168.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          PeerLost.fromList(it)
+          PeerFound.fromList(it)
         }
       }
       169.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          PeerLost.fromList(it)
+        }
+      }
+      170.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           DiscoveryDenied.fromList(it)
         }
@@ -2446,140 +2483,144 @@ private open class SystemPigeonCodec : StandardMessageCodec() {
         stream.write(135)
         writeValue(stream, value.raw.toLong())
       }
-      is NativeSettingsPage -> {
+      is NativeSoundUse -> {
         stream.write(136)
         writeValue(stream, value.raw.toLong())
       }
-      is NativeLaunchKind -> {
+      is NativeSettingsPage -> {
         stream.write(137)
         writeValue(stream, value.raw.toLong())
       }
-      is NativeRequestKind -> {
+      is NativeLaunchKind -> {
         stream.write(138)
         writeValue(stream, value.raw.toLong())
       }
-      is NativeRequestOutcome -> {
+      is NativeRequestKind -> {
         stream.write(139)
         writeValue(stream, value.raw.toLong())
       }
-      is NativeInfo -> {
+      is NativeRequestOutcome -> {
         stream.write(140)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is NativeStatus -> {
+      is NativeInfo -> {
         stream.write(141)
         writeValue(stream, value.toList())
       }
-      is NativeResources -> {
+      is NativeStatus -> {
         stream.write(142)
         writeValue(stream, value.toList())
       }
-      is NativeLease -> {
+      is NativeResources -> {
         stream.write(143)
         writeValue(stream, value.toList())
       }
-      is NativeServiceNotice -> {
+      is NativeLease -> {
         stream.write(144)
         writeValue(stream, value.toList())
       }
-      is NativeServiceTriggers -> {
+      is NativeServiceNotice -> {
         stream.write(145)
         writeValue(stream, value.toList())
       }
-      is NativeServiceUpkeep -> {
+      is NativeServiceTriggers -> {
         stream.write(146)
         writeValue(stream, value.toList())
       }
-      is NativeServiceRun -> {
+      is NativeServiceUpkeep -> {
         stream.write(147)
         writeValue(stream, value.toList())
       }
-      is NativeBackgroundLimits -> {
+      is NativeServiceRun -> {
         stream.write(148)
         writeValue(stream, value.toList())
       }
-      is NativeExit -> {
+      is NativeBackgroundLimits -> {
         stream.write(149)
         writeValue(stream, value.toList())
       }
-      is NativeLaunch -> {
+      is NativeExit -> {
         stream.write(150)
         writeValue(stream, value.toList())
       }
-      is NativeFile -> {
+      is NativeLaunch -> {
         stream.write(151)
         writeValue(stream, value.toList())
       }
-      is NativeShortcut -> {
+      is NativeFile -> {
         stream.write(152)
         writeValue(stream, value.toList())
       }
-      is NativeTint -> {
+      is NativeShortcut -> {
         stream.write(153)
         writeValue(stream, value.toList())
       }
-      is NativeWidgetState -> {
+      is NativeTint -> {
         stream.write(154)
         writeValue(stream, value.toList())
       }
-      is NativeAgentEntry -> {
+      is NativeWidgetState -> {
         stream.write(155)
         writeValue(stream, value.toList())
       }
-      is NativeRoutineEntry -> {
+      is NativeAgentEntry -> {
         stream.write(156)
         writeValue(stream, value.toList())
       }
-      is NativeRequest -> {
+      is NativeRoutineEntry -> {
         stream.write(157)
         writeValue(stream, value.toList())
       }
-      is NativePeer -> {
+      is NativeRequest -> {
         stream.write(158)
         writeValue(stream, value.toList())
       }
-      is StatusChanged -> {
+      is NativePeer -> {
         stream.write(159)
         writeValue(stream, value.toList())
       }
-      is UiAttached -> {
+      is StatusChanged -> {
         stream.write(160)
         writeValue(stream, value.toList())
       }
-      is LeaseExpired -> {
+      is UiAttached -> {
         stream.write(161)
         writeValue(stream, value.toList())
       }
-      is Woken -> {
+      is LeaseExpired -> {
         stream.write(162)
         writeValue(stream, value.toList())
       }
-      is ServiceStopped -> {
+      is Woken -> {
         stream.write(163)
         writeValue(stream, value.toList())
       }
-      is Launched -> {
+      is ServiceStopped -> {
         stream.write(164)
         writeValue(stream, value.toList())
       }
-      is Requested -> {
+      is Launched -> {
         stream.write(165)
         writeValue(stream, value.toList())
       }
-      is MemoryLow -> {
+      is Requested -> {
         stream.write(166)
         writeValue(stream, value.toList())
       }
-      is PeerFound -> {
+      is MemoryLow -> {
         stream.write(167)
         writeValue(stream, value.toList())
       }
-      is PeerLost -> {
+      is PeerFound -> {
         stream.write(168)
         writeValue(stream, value.toList())
       }
-      is DiscoveryDenied -> {
+      is PeerLost -> {
         stream.write(169)
+        writeValue(stream, value.toList())
+      }
+      is DiscoveryDenied -> {
+        stream.write(170)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -2612,6 +2653,13 @@ interface SystemHostApi {
    * and on iOS hours or not at all.
    */
   fun scheduleWake(atMillis: Long?)
+  /**
+   * On iOS this keeps the app awake behind other apps with a sound that nobody
+   * hears, and a Live Activity shows the notice. Fails with `background` when the
+   * system does not let it begin now. After that, and after [ServiceStopped] by the
+   * system, it begins by itself as soon as it may, unless [stopService] was called.
+   * [Woken] with `pulse` tells so.
+   */
   suspend fun startService(notice: NativeServiceNotice)
   fun updateService(notice: NativeServiceNotice)
   fun stopService()
@@ -2624,6 +2672,12 @@ interface SystemHostApi {
   fun setServiceTriggers(triggers: NativeServiceTriggers)
   /** Kept over the end of the process, like the triggers. Ignored on iOS. */
   fun setServiceUpkeep(upkeep: NativeServiceUpkeep)
+  /**
+   * Tells the silent sound of [startService] what else sounds in this app, so
+   * that it does not set up the audio session in between. [NativeSoundUse.none]
+   * also gives the session back to other apps. Ignored on Android.
+   */
+  fun setSoundUse(use: NativeSoundUse)
   /** Null while no service runs. */
   fun serviceRun(): NativeServiceRun?
   fun backgroundLimits(): NativeBackgroundLimits
@@ -2974,6 +3028,24 @@ interface SystemHostApi {
             val upkeepArg = args[0] as NativeServiceUpkeep
             val wrapped: List<Any?> = try {
               api.setServiceUpkeep(upkeepArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              SystemPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SystemHostApi.setSoundUse$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val useArg = args[0] as NativeSoundUse
+            val wrapped: List<Any?> = try {
+              api.setSoundUse(useArg)
               listOf(null)
             } catch (exception: Throwable) {
               SystemPigeonUtils.wrapError(exception)

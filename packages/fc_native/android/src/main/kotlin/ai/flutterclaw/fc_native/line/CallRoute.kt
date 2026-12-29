@@ -54,7 +54,12 @@ internal class CallRoute(private val audio: AudioManager) {
     private fun chooseDevice() {
         val all = audio.availableCommunicationDevices
         val best = PREFERRED.firstNotNullOfOrNull { type -> all.find { it.type == type } } ?: return
-        if (audio.communicationDevice != best) audio.setCommunicationDevice(best)
+        if (audio.communicationDevice == best) return
+        try {
+            audio.setCommunicationDevice(best)
+        } catch (_: IllegalArgumentException) {
+            // It went away just now. The system reports that too, and then another one is chosen.
+        }
     }
 
     @Suppress("DEPRECATION") // Its successor comes with Android 12.

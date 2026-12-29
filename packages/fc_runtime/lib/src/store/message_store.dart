@@ -224,6 +224,12 @@ INSERT INTO messages (
     return row == null ? null : _codec.messageFromRow(row);
   }
 
+  /// The message [id] of whatever session it is in.
+  MessageRecord? findAnywhere(int id) {
+    final row = _db.selectOne('SELECT * FROM messages WHERE id = ?', [id]);
+    return row == null ? null : _codec.messageFromRow(row);
+  }
+
   /// The message a channel knows as [externalId].
   MessageRecord? findExternal(String sessionId, String externalId) {
     final row = _db.selectOne(

@@ -14,7 +14,7 @@ WebResourceResponse refusal() => WebResourceResponse(
 /// What a part of a page is, on Android: by what it is asked for as, and by its
 /// name where that says nothing. Null for everything else, so a script or a
 /// font with a strange name is loaded.
-PageLoads? kindOf(WebResourceRequest request) {
+PageLoads? partOf(WebResourceRequest request) {
   final accept = [
     for (final MapEntry(:key, :value) in (request.headers ?? const {}).entries)
       if (key.toLowerCase() == 'accept') value,

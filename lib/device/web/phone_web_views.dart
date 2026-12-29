@@ -5,6 +5,7 @@ import 'package:fc_phone/fc_phone.dart';
 import 'package:logging/logging.dart';
 
 import '../camera/temp_files.dart';
+import '../error_kind.dart';
 import 'engine_calls.dart';
 import 'phone_web_view.dart';
 import 'profile_keeper.dart';
@@ -140,7 +141,7 @@ final class PhoneWebViews implements WebViews {
         try {
           await _engine.route(null).timeout(_patience);
         } on Exception catch (error) {
-          _log.info('The way out could not be closed: ${error.runtimeType}');
+          _log.info('The way out could not be closed: ${kindOf(error)}');
         }
       }),
     );
@@ -187,7 +188,7 @@ final class PhoneWebViews implements WebViews {
     } on PhoneFailed {
       rethrow;
     } on Exception catch (error) {
-      _log.warning('The browser of the system failed: ${error.runtimeType}');
+      _log.warning('The browser of the system failed: ${kindOf(error)}');
       throw const PhoneFailed('The browser of the phone could not be opened.');
     }
   }

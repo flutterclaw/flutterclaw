@@ -36,6 +36,7 @@ enum Deed {
   readAgents(FcIcon.agents, onlyLooks: true),
   changeAgents(FcIcon.agents),
   sendMessage(FcIcon.message, saysAll: true),
+  changeMessage(FcIcon.message),
   prepareMessage(FcIcon.message, saysAll: true),
   callSomebody(FcIcon.talk, saysAll: true),
   readRoutines(FcIcon.routines, onlyLooks: true),
@@ -228,7 +229,10 @@ Deed? _deedOf(String tool, Map<String, Object?> arguments) {
     'subagents' ||
     'agents_wait' ||
     'message_agent' => Deed.getHelp,
-    'send_message' || 'message' => Deed.sendMessage,
+    'send_message' || 'message' => switch (action) {
+      'react' || 'edit' || 'delete' => Deed.changeMessage,
+      _ => Deed.sendMessage,
+    },
     'agent_manage' => onlyReads ? Deed.readAgents : Deed.changeAgents,
     'compose' => action == 'call' ? Deed.callSomebody : Deed.prepareMessage,
     'cronjob_manage' ||
@@ -313,6 +317,7 @@ String? _targetOf(Deed? deed, Map<String, Object?> arguments) {
     Deed.searchChats: ['query'],
     Deed.findFiles: ['pattern', 'query', 'path'],
     Deed.sendMessage: ['to', 'recipient', 'target', 'channel'],
+    Deed.changeMessage: ['to', 'target', 'channel'],
     Deed.getHelp: ['goal', 'task', 'message'],
     Deed.changeAgents: ['name', 'agent'],
     Deed.callService: ['url'],

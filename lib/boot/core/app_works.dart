@@ -76,7 +76,6 @@ final class AppWorks {
   );
 
   late final AppLife life = AppLife(
-    isAndroid: _around.isAndroid,
     isVisible: isVisible,
     isServed: _core.host.isServed,
     isBusy: _core.host.isBusy,
@@ -96,6 +95,7 @@ final class AppWorks {
   late final Reachability _reachability = Reachability(
     _core.phone,
     isAndroid: _around.isAndroid,
+    now: _around.now,
     words: () => _core.host.words,
     language: _core.preferences.language,
     isFullEdition: _core.parts.phone.abilities.contains(PhoneAbility.screen),
@@ -262,7 +262,7 @@ final class AppWorks {
   void _attend({required bool isAttentive}) {
     // Machines ask at once what they may use of this phone.
     unawaited(
-      _core.lending.whenComplete(() {
+      _core.beforeMachines.whenComplete(() {
         if (!_isClosed) _core.fleet.isForeground = life.orders.isAttentive;
       }),
     );
@@ -311,7 +311,8 @@ final class AppWorks {
     _core.host.notifier.tell(
       AppNews.stopped,
       title: words.noticeStopped,
-      text: _around.isAndroid
+      // An iPhone that is not held stands still, and nothing tries again.
+      text: _around.isAndroid || _core.host.isServed.value
           ? words.noticeStoppedRetryText
           : words.noticeStoppedText,
     );

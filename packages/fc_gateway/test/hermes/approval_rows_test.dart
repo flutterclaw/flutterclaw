@@ -95,6 +95,21 @@ void main() {
     }
   });
 
+  test('only sending a message has the words of sending', () {
+    for (final (operation, action) in [
+      ('send', 'send'), ('delete', null), ('edit', null), //
+    ]) {
+      final row = pendingApprovalRow(
+        cardOf(
+          'send_message',
+          facts: ActionFacts(operation: operation, recipients: const ['Ana']),
+        ),
+        const Phrases(),
+      );
+      expect((row['effect'] as Map?)?['action'], action);
+    }
+  });
+
   test('a deleted event is not a deletion in an account', () {
     final row = pendingApprovalRow(
       cardOf(

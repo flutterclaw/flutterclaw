@@ -4,6 +4,7 @@ import 'package:fc_phone/fc_phone.dart' show PageLoads;
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:logging/logging.dart';
 
+import '../error_kind.dart';
 import 'inapp_settings.dart';
 import 'page_blocking.dart';
 import 'quiet_failure.dart';
@@ -131,7 +132,7 @@ final class PageAnswers {
     WebResourceRequest request,
   ) async {
     final isMainFrame = request.isForMainFrame ?? false;
-    if (!isMainFrame && _blocked.contains(kindOf(request))) return refusal();
+    if (!isMainFrame && _blocked.contains(partOf(request))) return refusal();
     final isAllowed = await _listener.mayLoad(
       request.url.uriValue,
       isMainFrame: isMainFrame,
@@ -162,7 +163,7 @@ final class PageAnswers {
     try {
       address = await _whereTo(windowId);
     } on Exception catch (error) {
-      _log.info('A window could not be followed: ${error.runtimeType}');
+      _log.info('A window could not be followed: ${kindOf(error)}');
     } finally {
       _isFollowing = false;
       if (!isClosed && _listener.onWindow(address) && address != null) {

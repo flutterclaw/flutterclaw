@@ -38,7 +38,7 @@ void main() {
       ('https://a.test/frame.js', 'text/html,*/*', null),
       ('https://a.test/', null, null),
     ]) {
-      expect(kindOf(_request(url, accept: accept)), kind, reason: url);
+      expect(partOf(_request(url, accept: accept)), kind, reason: url);
     }
   });
 

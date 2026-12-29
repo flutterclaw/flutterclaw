@@ -11,6 +11,8 @@
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <!-- Added to the service while a voice conversation runs. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- Music or a podcast that an agent plays goes on when the user leaves the app. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <!-- Android accepts the type microphone only after the user granted this. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Sends the sound of a live call to the loudspeaker or to headphones. -->
@@ -79,6 +81,11 @@
             android:name=".service.FcService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice|microphone" />
+
+        <service
+            android:name=".playing.PlayingService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <!-- Links to this app, and the codes of a computer that wants to be connected. -->
         <activity
