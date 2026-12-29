@@ -1590,6 +1590,8 @@ interface ScreenHostApi {
    * `notFound` when there is none.
    */
   suspend fun openAddress(address: String)
+  /** Fails with `locked` when [showControlBar] would, and changes nothing. */
+  fun checkUnlocked(mayWake: Boolean)
   /**
    * Shows who controls the phone and a stop button above every app. Actions
    * are refused while it is not visible. The screen stays on until it goes.
@@ -1940,6 +1942,24 @@ interface ScreenHostApi {
               }
               reply.reply(wrapped)
             }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.ScreenHostApi.checkUnlocked$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val mayWakeArg = args[0] as Boolean
+            val wrapped: List<Any?> = try {
+              api.checkUnlocked(mayWakeArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              ScreenPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
           }
         } else {
           channel.setMessageHandler(null)

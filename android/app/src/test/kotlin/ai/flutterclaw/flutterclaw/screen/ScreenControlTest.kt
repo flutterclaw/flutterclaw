@@ -136,6 +136,7 @@ class ScreenControlTest : ScreenTest() {
         assertEquals("locked", failure { showControlBar("Lola", "", LABELS, false) })
         // A code stays with the user, also when the agent may wake the phone.
         keyguard.setIsDeviceLocked(true)
+        assertEquals("locked", failure { checkUnlocked(true) })
         assertEquals("locked", failure { showControlBar("Lola", "", LABELS, true) })
         assertNull(shadowOf(application).nextStartedActivity)
 

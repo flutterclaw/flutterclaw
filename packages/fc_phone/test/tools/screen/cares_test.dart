@@ -44,6 +44,15 @@ void main() {
       kit.kit.call('screen', {'action': action, ...more}, id: 'c');
 
   group('opening', () {
+    test('says at once that the phone is locked', () async {
+      expect((await kit.kit.card('screen', opening('Chat'))).obstacle, isNull);
+      kit.screen.isLocked = true;
+      final card = await kit.kit.card('screen', opening('Chat'));
+      expect(card.obstacle, 'The phone is locked.');
+      // For the card of a routine, which may use the app some other time.
+      expect(card.grants, isNotEmpty);
+    });
+
     test('says what can happen there and is decided on the phone', () async {
       final card = await openAsked(
         'My Bank',

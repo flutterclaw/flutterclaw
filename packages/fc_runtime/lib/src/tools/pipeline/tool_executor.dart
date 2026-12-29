@@ -105,6 +105,7 @@ final class ToolExecutor {
     if (decision is CallNeedsLookUp) {
       final described = await (tool as LooksUpCalls).lookUp(arguments, context);
       context.cancel.throwIfCancelled();
+      if (described.obstacle case final obstacle?) return _refused(obstacle);
       decision = _policy.decide(
         tool,
         arguments,

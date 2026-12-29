@@ -91,6 +91,10 @@ abstract interface class NativeScreen {
   /// agents, and say so.
   Future<List<ScreenApp>> apps({bool isAll = false});
 
+  /// Fails with [NativeErrorCode.locked] when [showControlBar] would now. Wakes
+  /// nothing.
+  Future<void> checkUnlocked({bool mayWake = false});
+
   /// Completes when the user can see it. The screen stays on as long as it is
   /// there. [mayWake] lets it wake a phone that sleeps and has no code, pattern
   /// or finger as its lock; others fail with [NativeErrorCode.locked].
@@ -211,6 +215,10 @@ final class PlatformScreen implements NativeScreen {
   @override
   Future<List<ScreenApp>> apps({bool isAll = false}) =>
       calling(() => _api.apps(isAll));
+
+  @override
+  Future<void> checkUnlocked({bool mayWake = false}) =>
+      calling(() => _api.checkUnlocked(mayWake), absent: () {});
 
   @override
   Future<void> showControlBar({

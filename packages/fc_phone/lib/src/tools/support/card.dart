@@ -40,6 +40,7 @@ ToolActionSummary card(
   bool isDecidedOnPhone = false,
   bool standsAfterStrangers = false,
   bool isWhole = false,
+  String? obstacle,
 }) {
   final own = lines.nonNulls.toList();
   final bodyLine = detail(
@@ -75,6 +76,7 @@ ToolActionSummary card(
     grants: grants,
     isDecidedOnPhone: isDecidedOnPhone,
     standsAfterStrangers: standsAfterStrangers && always != null,
+    obstacle: obstacle,
     facts: ActionFacts(
       operation: operation,
       content: details.isEmpty && facts.isEmpty

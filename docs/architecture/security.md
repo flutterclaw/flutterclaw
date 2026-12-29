@@ -190,7 +190,8 @@ for whoever has the phone in their hands. A subagent has the apps of the turn th
 **A phone that sleeps.** An agent can switch the screen on only if the phone is a server all the time
 (`energy.mode` is `always` or `auto`). There it is on until the user turns it off under **Use other apps**, and only
 for the apps they allowed. Only a lock without a secret goes away, one that opens with a swipe. A phone with a PIN, a
-pattern, a password or a finger stays locked, nothing tries to get past it, and the agent says so.
+pattern, a password or a finger stays locked, nothing tries to get past it, and the agent says so. It hears that before anybody is asked for
+the app, so that nobody answers a card for something that cannot begin.
 
 **The agent cannot speak for its user.** Four things keep them apart:
 

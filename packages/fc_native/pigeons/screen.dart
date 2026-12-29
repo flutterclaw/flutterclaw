@@ -438,6 +438,9 @@ abstract class ScreenHostApi {
   @async
   void openAddress(String address);
 
+  /// Fails with `locked` when [showControlBar] would, and changes nothing.
+  void checkUnlocked(bool mayWake);
+
   /// Shows who controls the phone and a stop button above every app. Actions
   /// are refused while it is not visible. The screen stays on until it goes.
   ///

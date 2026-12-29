@@ -247,6 +247,7 @@ final class ToolActionSummary {
     this.grants = const {},
     this.isDecidedOnPhone = false,
     this.standsAfterStrangers = false,
+    this.obstacle,
   });
 
   /// Everything there is to know, for a reader who sees nothing else.
@@ -285,6 +286,10 @@ final class ToolActionSummary {
   /// without reading such text first, like using a web page. "Once" is once, and
   /// [explanation] has to say what the kept answer means.
   final bool standsAfterStrangers;
+
+  /// Why the call could do nothing now, whatever the user says. Nobody is asked
+  /// about such a call, and the agent reads this at once. Null when it could.
+  final String? obstacle;
 
   /// Everything an answer that is kept covers.
   Map<String, String> get kept =>
