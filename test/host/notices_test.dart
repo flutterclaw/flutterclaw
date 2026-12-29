@@ -167,6 +167,16 @@ const prompt = HostNotice(
   body: 'git push origin…',
 );
 
+const questions = HostNotice(
+  kind: NoticeKind.question,
+  id: 'prompt:8',
+  agentId: 'default',
+  sessionId: 'c1',
+  promptId: '8',
+  title: 'Molty',
+  body: 'Which q1?',
+);
+
 const reply = HostNotice(
   kind: NoticeKind.reply,
   id: 'reply:c1',
@@ -221,6 +231,51 @@ void main() {
       expect(whole.buttons.last.needsUnlock, isFalse);
       expect(whole.hiddenText, isNot(contains('git')));
       expect(office.phone.badge, 1);
+    });
+
+    group('for several answers', () {
+      QuestionAsk asked(String question) => QuestionAsk(
+        id: '8-$question',
+        chat: ChatRef(
+          machineId: office.here.id,
+          agentId: 'default',
+          chatId: 'c1',
+        ),
+        questions: [Question(id: question, text: 'Which $question?')],
+      );
+
+      test('has one notification too', () async {
+        office
+          ..center.show(questions)
+          ..attach();
+        await pumpEventQueue();
+        expect(office.shown.keys, ['ask:phone:8']);
+        expect(office.shown.values.single.isSilent, isFalse);
+        // The list has the one that is to be answered next.
+        office.here.asks.value = [asked('q1')];
+        await pumpEventQueue();
+        expect(office.shown.keys, ['ask:phone:8-q1']);
+        expect(office.shown.values.single.isSilent, isTrue);
+        office.here.asks.value = const [];
+        await pumpEventQueue();
+        expect(office.shown, isEmpty);
+        office.here.asks.value = [asked('q2')];
+        await pumpEventQueue();
+        expect(office.shown.keys, ['ask:phone:8-q2']);
+        expect(office.shown.values.single.isSilent, isFalse);
+      });
+
+      test('does not return when the agent took it back', () async {
+        office
+          ..attach()
+          ..here.asks.value = [asked('q1')];
+        office.center.show(questions);
+        await pumpEventQueue();
+        expect(office.shown.keys, ['ask:phone:8-q1']);
+        office.center.dismiss('prompt:8');
+        await pumpEventQueue();
+        expect(office.shown, isEmpty);
+      });
     });
 
     test('goes away when it was answered elsewhere', () async {

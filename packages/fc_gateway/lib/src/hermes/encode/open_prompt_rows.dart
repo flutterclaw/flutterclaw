@@ -115,12 +115,14 @@ JsonMap clarifyRow(
 };
 
 /// The parameters of the server request `clarify`, which asks all questions at
-/// once. [locked] holds the answers given so far.
+/// once. [locked] holds the answers given so far. The id of the request is only
+/// the one of a call, so `prompt_id`, which is ours, says what it is about.
 JsonMap clarifyRequestParams(
   ClarifyPrompt prompt, {
   Map<String, String> locked = const {},
 }) => {
   'session_id': prompt.sessionId,
+  'prompt_id': prompt.id,
   'questions': [
     for (final question in prompt.questions)
       {

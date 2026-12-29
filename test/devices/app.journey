@@ -229,9 +229,14 @@ android: ask pause
 android: ask go-on
 android: see How long does your tea take?
 android: shot bar-question
+# The question is also a notification, and only one.
+android: shell cmd statusbar expand-notifications
+android: shot bar-question-notification
+android: shell cmd statusbar collapse
+android: see Alarm
+# The keyboard covers the tabs of the clock.
 android: tap Your answer
 android: keyboard up
-android: see Alarm
 android: shot bar-keyboard
 # Back is for the keyboard, and not for the clock.
 android: back

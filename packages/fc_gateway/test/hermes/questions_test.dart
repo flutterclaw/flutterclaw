@@ -197,6 +197,8 @@ void main() {
       final (desktop, receipt, request) = await askTogether();
       final [first, second] = idsOf(request);
       expect(desktop.types, isNot(contains('clarify.request')));
+      final prompt = lab.phone.runtime.interactions.open(sessionId: id).single;
+      expect(request.object('params')!['prompt_id'], prompt.id);
 
       // A second desktop that comes now gets the same request again, a client
       // without requests gets a question it can answer with a call.
@@ -209,6 +211,8 @@ void main() {
         'session_id': id,
       })).objects('prompts').single;
       expect(row['question'], 'Which one?');
+      // Every question has a name of its own there.
+      expect(row['prompt_id'], '${prompt.id}-$first');
 
       // The simple one answers the first question, the desktop the rest. Until
       // then the other desktop can change what was answered.

@@ -36,6 +36,7 @@ const Map<String, Set<String>> _added = {
   'message.start': {'user_row_id'},
   'approval.settled': {'reason', 'choice', 'answered_by'},
   'clarify.settled': {'reason', 'answered_by'},
+  'request clarify': {'prompt_id'},
   // Its other fields are in approval_rows_test.dart.
   'approval.request': {'tool_name', 'covers'},
 };

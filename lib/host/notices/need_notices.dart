@@ -1,3 +1,4 @@
+import 'package:fc_client/fc_client.dart' show QuestionAsk;
 import 'package:fc_runtime/fc_runtime.dart' show HostNotice, NoticeKind;
 
 import '../../app/needs_you.dart';
@@ -65,22 +66,23 @@ final class NeedNotices {
       if (value.id != promptNotice) continue;
       _early.remove(key);
       // The list follows in a moment. Until then it must not bring it back.
-      if (_needs?.containsKey(key) ?? false) _answered.add(key);
+      _answered.addAll(_listed(key));
     }
     review();
   }
 
   /// Everything that waits, from all machines.
   void take(List<Need> needs) {
-    final before = _needs;
-    final now = _needs = {for (final need in needs) _maker.idOf(need): need};
+    final isFirst = _needs == null;
+    final before = _early.keys.where((id) => _listed(id).isNotEmpty).toList();
+    _needs = {for (final need in needs) _maker.idOf(need): need};
     // The agent says so itself in a moment. Until then its first word about it
     // must not take the place of what is settled.
-    for (final id in before?.keys ?? const <String>[]) {
-      if (!now.containsKey(id)) _early.remove(id);
+    for (final id in before) {
+      if (_listed(id).isEmpty) _early.remove(id);
     }
     _board.setBadge(needs.length);
-    if (before == null) _forgetLeftovers();
+    if (isFirst) _forgetLeftovers();
     review();
   }
 
@@ -131,14 +133,14 @@ final class NeedNotices {
       if (_answered.contains(id) || !_isWanted(need)) continue;
       final notice = _maker.ofNeed(
         need,
-        isSilent: _known.contains(id) || _isStranger(need) && _isPause(),
+        isSilent: _isKnown(id) || _isStranger(need) && _isPause(),
       );
       if (notice == null) continue;
       wanted.add(id);
       _board.show(notice);
     }
     for (final MapEntry(key: id, value: notice) in _early.entries) {
-      if (needs.containsKey(id) || _answered.contains(id)) continue;
+      if (_listed(id).isNotEmpty || _answered.contains(id)) continue;
       wanted.add(id);
       final isSilent =
           _known.contains(id) || notice.kind == NoticeKind.sender && _isPause();
@@ -154,6 +156,25 @@ final class NeedNotices {
       ..retainWhere((id) => wanted.contains(id) || needs.containsKey(id));
     _remember();
   }
+
+  /// The ids under which the list has what the agent said as [id]. Questions
+  /// that belong together can be there one after the other, each under a longer
+  /// id.
+  Iterable<String> _listed(String id) => [
+    for (final MapEntry(key: listed, value: need) in {...?_needs}.entries)
+      if (listed == id ||
+          need is AskNeed &&
+              need.ask is QuestionAsk &&
+              listed.startsWith('$id-'))
+        listed,
+  ];
+
+  /// Whether the user has heard of [id], maybe in the first words of the agent.
+  bool _isKnown(String id) =>
+      _known.contains(id) ||
+      _early.keys.any(
+        (first) => _known.contains(first) && _listed(first).contains(id),
+      );
 
   static bool _isStranger(Need need) => switch (need) {
     SignInNeed() || PairingNeed() || HelperNeed() || SenderNeed() => true,

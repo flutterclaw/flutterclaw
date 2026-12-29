@@ -116,6 +116,29 @@ void main() {
     });
   }
 
+  // The agent of a phone also makes a notice about what it waits for. Two names
+  // for one thing would be two notices.
+  group('has the name by which the agent knows it', () {
+    setUp(open);
+
+    String known() => rig.phone.runtime.interactions.open().single.id;
+
+    test('a request', () async {
+      expect((await request()).id, known());
+    });
+
+    test('a question', () async {
+      expect((await question()).id, known());
+    });
+
+    test('a question, also when the app has started again', () async {
+      await question();
+      await rig.restartApp();
+      await until(() => rig.machine.asks.value.isNotEmpty);
+      expect(rig.machine.asks.value.single.id, known());
+    });
+  });
+
   test('a request is answered on another device', () async {
     await open();
     final ask = await request();
