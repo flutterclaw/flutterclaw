@@ -25,6 +25,7 @@ import 'server/module.dart';
 import 'server/network.dart';
 import 'server/request.dart';
 import 'settings.dart';
+import 'version_one/version_one_client.dart';
 
 final Logger _log = Logger('fc.gateway');
 
@@ -95,8 +96,11 @@ final class ClawGateway {
       settings: () => _settings,
     );
     _hermes = HermesModule(context);
-    _openClaw = OpenClawModule(context);
     _apiServer = ApiServerModule(context);
+    _openClaw = OpenClawModule(
+      context,
+      oldPrograms: VersionOneDoor(context, _apiServer.tasks),
+    );
   }
 
   /// Before a port that could not be opened is tried again. An agent that has

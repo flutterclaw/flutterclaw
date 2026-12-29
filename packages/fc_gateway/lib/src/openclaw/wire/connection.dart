@@ -8,6 +8,7 @@ import 'package:logging/logging.dart';
 import '../../auth/client_record.dart';
 import '../../live_connections.dart';
 import '../../server/gateway_socket.dart';
+import '../../version_one/version_one_client.dart';
 import '../auth/admitted_client.dart';
 import '../auth/connect_error.dart';
 import '../auth/gatekeeper.dart';
@@ -38,8 +39,12 @@ enum _Phase {
 
 /// One OpenClaw client: an operator or a node.
 final class OpenClawConnection implements LiveConnection {
-  OpenClawConnection(this.hub, this._socket, {required this._origin})
-    : connectedAt = hub.context.clock.now() {
+  OpenClawConnection(
+    this.hub,
+    this._socket, {
+    required this._origin,
+    this._oldPrograms,
+  }) : connectedAt = hub.context.clock.now() {
     _deadline = Timer(
       _origin == null ? handshakeTimeout : browserHandshakeTimeout,
       () => unawaited(close(1000)),
@@ -67,6 +72,10 @@ final class OpenClawConnection implements LiveConnection {
   final OpenClawHub hub;
   final GatewaySocket _socket;
   final String? _origin;
+  final VersionOneDoor? _oldPrograms;
+
+  /// Has the line, once it turned out not to be an OpenClaw client.
+  VersionOneClient? _successor;
   final String _nonce = newUuid();
 
   @override
@@ -187,6 +196,7 @@ final class OpenClawConnection implements LiveConnection {
   // Frames
 
   void _onMessage(String text) {
+    if (_successor case final successor?) return successor.take(text);
     switch (_phase) {
       case _Phase.challenged:
         _onFirst(text);
@@ -217,6 +227,11 @@ final class OpenClawConnection implements LiveConnection {
   void _onFirst(String text) {
     final frame = _decode(text);
     if (_phase == _Phase.closed) return;
+    if (_oldPrograms case final door? when VersionOneDoor.isKnock(frame)) {
+      _finish();
+      _successor = door.open(_socket, frame! as JsonMap);
+      return;
+    }
     if (frame is! JsonMap || frameProblem(frame) != null) {
       unawaited(close(1008, 'invalid request frame'));
       return;
@@ -381,7 +396,10 @@ final class OpenClawConnection implements LiveConnection {
 
   void _send(JsonMap frame) => _socket.send(jsonEncode(frame));
 
-  void _onDone() => _finish();
+  void _onDone() {
+    _successor?.gone();
+    _finish();
+  }
 
   void _finish() {
     if (_phase == _Phase.closed) return;

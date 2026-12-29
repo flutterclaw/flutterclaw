@@ -20,7 +20,7 @@ Paths without a beginning are below `packages/`.
 | **Protocol, sign-in** | Protocol 4 with `deltaText` and `replace` (5.12), live text in pieces (9.7) | Taken, as a server and as a client. Protocol 3 is refused for operators | `fc_gateway/lib/src/openclaw`, `fc_openclaw`, [openclaw.md](openclaw.md) |
 | | Signed device identity, scopes for each method, setup codes for one use (3.12) | Taken. Only the owner of the phone lets a device in | `fc_gateway/lib/src/openclaw/auth` |
 | | Fingerprint of the certificate in the setup code (12.13) | Taken as a client. The phone serves no TLS; the way from outside is a VPN | `fc_openclaw/lib/src/connection/connector.dart` |
-| | OpenAI-compatible HTTP | Own way: the API server of Hermes. `POST /v1/tasks` works as it did | [automation.md](../automation.md) |
+| | OpenAI-compatible HTTP | Own way: the API server of Hermes. `POST /v1/tasks` works as it did, and so do `connect` and `chat.send` of the old WebSocket | [automation.md](../automation.md) |
 | **Nodes** | Commands of a phone, approved in a second step (3.31), dangerous ones off | Taken, in both roles | `fc_openclaw/lib/src/node`, `fc_gateway/lib/src/openclaw/node` |
 | | `system.run` on a node | Taken where the phone has Linux. It asks for each command by itself | `fc_phone/lib/src/lending/openclaw` |
 | | Work that waits for a sleeping phone (3.11) | Taken for commands that need the screen of an iPhone | `openclaw_node.dart` |
