@@ -177,6 +177,7 @@ void main() {
         '',
         'https://example.com/chats',
         'flutterclaw://shortcut-result/1/success',
+        'flutterclaw://callback?runId=1&status=success',
         'flutterclaw://connect',
         'flutterclaw://connect?to=%FF',
         'flutterclaw://chats?over=${'a' * 9000}',

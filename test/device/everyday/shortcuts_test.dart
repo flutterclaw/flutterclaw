@@ -93,6 +93,32 @@ void main() {
     await failed;
   });
 
+  test('a shortcut made for version 1 can open its last link', () async {
+    JsonMap given() =>
+        tryDecodeJsonObject(opened.last.queryParameters['text'])!;
+    for (final input in [null, '{"room": "Kitchen"}']) {
+      final run = shortcuts.run('Lights', input: input);
+      await pumpEventQueue();
+      expect(given()['room'], input == null ? isNull : 'Kitchen');
+      final link = given().str('callbackUrl')!;
+      expect(link, startsWith('flutterclaw://callback?runId='));
+      expect(given()['runId'], Uri.parse(link).queryParameters['runId']);
+      comeBack('flutterclaw://callback?runId=00&status=success&result=evil');
+      comeBack('$link&result=2%20lamps');
+      // The Shortcuts app says it as well when the shortcut is over.
+      comeBack(back('x-success'));
+      expect(await run, '2 lamps');
+    }
+
+    final failed = expectLater(
+      shortcuts.run('Lights'),
+      throwsA(isA<PhoneFailed>()),
+    );
+    await pumpEventQueue();
+    comeBack(given().str('callbackUrl')!.replaceFirst('=success', '=error'));
+    await failed;
+  });
+
   test('nobody comes back', () async {
     final run = expectLater(shortcuts.run('x'), throwsA(isA<PhoneFailed>()));
     await timers.elapse(const Duration(minutes: 1, seconds: 4));

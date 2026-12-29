@@ -113,6 +113,13 @@ copied. No more than one line of a transcript is in memory at a time.
 | `skills/<name>/` | `skills/<name>/`, unless a bundled skill replaces it |
 | `cron/jobs.json` | Routines, which never run for times that have passed. A weekday or a day of the month now counts: version 1 ran `0 9 * * 1` every day, because it took the other field for a match. The user is told about each. They are paused if their schedule cannot be read or means something else now (a day of the month together with a weekday), if they belong to an agent that was not active, or if their only time was missed |
 
+## Shortcuts of Apple
+
+A shortcut made for version 1 got a JSON object with `runId` and `callbackUrl` and opened that link as its
+last step. `run_shortcut` still puts both into an input that is a JSON object, and into an empty one, and takes
+`flutterclaw://callback` with the right id as the answer. The link does nothing else in the app. An input that is plain text
+stays as it is; version 1 never sent one.
+
 ## What is not brought over
 
 - OAuth connections and e-mail accounts of version 1: they could not be created in
