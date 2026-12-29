@@ -183,6 +183,7 @@ copied. No more than one line of a transcript is in memory at a time.
 | `SOUL.md`, `IDENTITY.md` | `SOUL.md`; name and emoji go to `agent.json` |
 | `BOOTSTRAP.md` | Not copied. If it says something, the first conversation was not finished, and the agent [goes on with it](runtime.md#the-first-conversation) in the next empty chat. Version 1 had told it to empty the file at the end. It had not told an agent that was made in the app, so its file, `Welcome! This is your first interaction with …`, stayed for ever and says nothing |
 | `USER.md`, `memory/MEMORY.md` | `memories/USER.md`, `memories/MEMORY.md`, split into entries. Version 1 put up to 20,000 characters of each into every prompt. So when one is longer than the usual limit, `memory.memory_char_limit` or `memory.user_char_limit` is raised, to what the agent with the longest needs and as much again as a new agent has, up to 20,000 |
+| Entries and instructions that [look like orders](security.md#untrusted-text) | They are in the prompt as before, as long as nobody changes them. Without the characters that nobody sees |
 | Entries beyond 20,000 characters | `workspace/memory/imported-<date>.md`, and the user is told how many |
 | `memory/YYYY-MM-DD.md` and all else there | `workspace/memory/`, where the agent finds [older notes](runtime.md#older-notes) |
 | `AGENTS.md`, `TOOLS.md` | `workspace/AGENTS.md`, with the tools as a section. What one of its releases put into any of these documents by itself is left out |

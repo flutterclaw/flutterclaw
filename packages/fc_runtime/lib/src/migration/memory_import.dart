@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import '../services/memory/memory_text.dart';
 import '../services/memory/older_notes.dart';
 import '../services/shared/atomic_file.dart';
+import '../services/shared/threat_scan.dart';
 import 'agent_documents.dart';
 import 'legacy_files.dart';
 import 'memory_limit.dart';
@@ -21,11 +22,10 @@ final class MemoryImport {
   final MigrationJournal _journal;
   final DateTime _now;
 
-  int _entries = 0;
   final Map<MemoryLimit, int> _longest = {};
 
-  /// How many entries were brought over, wherever they are now.
-  int get count => _entries;
+  /// All facts that were brought over, wherever they are now.
+  final List<String> facts = [];
 
   /// The settings of the memory with which every agent keeps what it knew. Empty
   /// when the usual ones are enough.
@@ -43,14 +43,7 @@ final class MemoryImport {
     for (final document in MemoryLimit.values) {
       _document(
         document,
-        switch (document) {
-          MemoryLimit.memory => [
-            '$workspace/memory/MEMORY.md',
-            // Written there by agents that took the name for a path.
-            '$workspace/MEMORY.md',
-          ],
-          MemoryLimit.user => ['$workspace/USER.md'],
-        },
+        factsOf(_files, workspace, document),
         agentId: agentId,
         agentHome: agentHome,
       );
@@ -59,18 +52,12 @@ final class MemoryImport {
 
   void _document(
     MemoryLimit document,
-    List<String> sources, {
+    List<String> entries, {
     required String agentId,
     required String agentHome,
   }) {
-    final entries = <String>{
-      for (final source in sources)
-        if (_files.readText(source) case final text?)
-          if (!isUntouchedTemplate(text))
-            ...memoryEntriesOf(withoutPlaceholder(text)),
-    }.toList();
     if (entries.isEmpty) return;
-    _entries += entries.length;
+    facts.addAll(entries);
     // The order says what matters: once one does not fit, a later one does not
     // get its place.
     final fitting = fittingEntries(entries, MemoryLimit.most);
@@ -100,6 +87,24 @@ final class MemoryImport {
     });
   }
 }
+
+/// What version 1 had written about [document] in [workspace], fact by fact.
+List<String> factsOf(
+  LegacyFiles files,
+  String workspace,
+  MemoryLimit document,
+) => <String>{
+  for (final source in switch (document) {
+    MemoryLimit.memory => [
+      '$workspace/memory/MEMORY.md',
+      // Written there by agents that took the name for a path.
+      '$workspace/MEMORY.md',
+    ],
+    MemoryLimit.user => ['$workspace/USER.md'],
+  })
+    if (files.readText(source) case final text? when !isUntouchedTemplate(text))
+      ...memoryEntriesOf(stripInvisible(withoutPlaceholder(text))),
+}.toList();
 
 final RegExp _heading = RegExp(r'^#{1,6}\s+(.*?)\s*#*$');
 final RegExp _bullet = RegExp(r'^(?:[-*+]|\d{1,3}[.)])\s+(.*)$');

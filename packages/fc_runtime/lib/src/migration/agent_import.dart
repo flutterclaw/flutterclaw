@@ -52,6 +52,9 @@ final class AgentImport {
   final MigrationJournal _journal;
   final DateTime _now;
 
+  /// The standing instructions that were brought over.
+  final List<String> guides = [];
+
   /// Agents whose settings are lost, by their directories.
   static List<LegacyAgent> found(LegacyFiles files) => [
     for (final entry in files.list('agents'))
@@ -148,7 +151,7 @@ final class AgentImport {
   /// Personality and identity were two documents, and an instruction given when
   /// the agent was created a third one.
   void _soul(PlannedAgent agent, String home) {
-    final soul = _own('${agent.legacy.workspace}/SOUL.md');
+    final soul = ownText(_files.readText('${agent.legacy.workspace}/SOUL.md'));
     final parts = [
       ?agent.legacy.systemPrompt,
       ?soul,
@@ -159,21 +162,18 @@ final class AgentImport {
   }
 
   void _guide(PlannedAgent agent, String home) {
-    final guide = _own('${agent.legacy.workspace}/AGENTS.md');
-    final tools = _own('${agent.legacy.workspace}/TOOLS.md');
-    _document(agent.id, 'AGENTS.md', [
-      ?guide,
-      if (tools != null) '## Tools\n\n${withoutTitle(tools)}',
-    ], p.join(home, 'workspace', 'AGENTS.md'));
+    final text = guideIn(_files, agent.legacy.workspace);
+    if (text == null) return;
+    guides.add(text);
+    final target = p.join(home, 'workspace', 'AGENTS.md');
+    _document(agent.id, 'AGENTS.md', [text], target);
   }
 
-  /// What the user or the agent wrote in [path].
-  String? _own(String path) {
-    final text = _files.readText(path);
-    return text == null || isUntouchedTemplate(text)
-        ? null
-        : withoutPlaceholder(text).trim();
-  }
+  /// The standing instructions that version 1 had in [workspace].
+  static String? guideIn(LegacyFiles files, String workspace) => guideOf(
+    guide: files.readText('$workspace/AGENTS.md'),
+    tools: files.readText('$workspace/TOOLS.md'),
+  );
 
   void _document(
     String agentId,

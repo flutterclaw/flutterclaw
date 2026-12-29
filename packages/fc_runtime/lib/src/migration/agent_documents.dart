@@ -112,6 +112,20 @@ bool isUnfinished(String? bootstrap) =>
     bootstrap.trim().isNotEmpty &&
     !bootstrap.contains('Welcome! This is your first interaction with');
 
+/// What somebody wrote into a document of version 1. Null when it is as version 1
+/// made it.
+String? ownText(String? text) => text == null || isUntouchedTemplate(text)
+    ? null
+    : withoutPlaceholder(text).trim();
+
+/// The standing instructions, of the texts in `AGENTS.md` and `TOOLS.md`.
+String? guideOf({required String? guide, required String? tools}) {
+  final own = ownText(guide);
+  final ownTools = ownText(tools);
+  if (ownTools == null) return own;
+  return [?own, '## Tools\n\n${withoutTitle(ownTools)}'].join('\n\n');
+}
+
 /// [text] without the title that only repeats what the document is.
 String withoutTitle(String text) =>
     text.trim().replaceFirst(RegExp(r'^#[ \t]+[^\n]*(?:\n+|$)'), '').trim();

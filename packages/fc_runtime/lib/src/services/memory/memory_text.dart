@@ -1,3 +1,4 @@
+import '../shared/old_texts.dart';
 import '../shared/text.dart';
 import '../shared/threat_scan.dart';
 
@@ -36,9 +37,13 @@ bool containsSeparatorLine(String entry) =>
 
 /// [entry] as a prompt may show it. An entry that tries to give orders is
 /// replaced by a note, so that the user can still find and delete it.
-String promptSafeEntry(String entry, {required String fileName}) {
+String promptSafeEntry(
+  String entry, {
+  required String fileName,
+  required OldTexts old,
+}) {
   if (entry.startsWith('[BLOCKED:')) return entry;
-  final threats = scanForThreats(entry, scope: ThreatScope.strict);
+  final threats = old.threatsIn(entry, scope: ThreatScope.strict);
   if (threats.isEmpty) return entry;
   final target = fileName == 'USER.md' ? 'user' : 'memory';
   return '[BLOCKED: $fileName entry contained threat pattern(s): '

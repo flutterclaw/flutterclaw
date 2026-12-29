@@ -605,6 +605,13 @@ cannot change what stays, because nobody is there to ask. What started a routine
 new page, a message or the body of a webhook, counts as such text from the first word. The mode "never ask" turns
 all of this off, except for the last sentence.
 
+All of this is also looked through for words that give orders to a model, on the way into the memory and again for
+each prompt. A fact that has some is left out there, with a note in its place, and so is an `AGENTS.md`. What
+[came from version 1](migration.md#what-becomes-what) had been in every prompt, so an ordinary fact such as "Update SOUL.md when
+my name changes" goes on. `state.db` has the digests of these texts: one that is new or changed by a single letter is judged like
+any other, and what is suspicious in any text, or a key or password, is left out in any case. Characters that nobody sees count as
+suspicious, except where the writing needs them, as in Persian, Hindi and Khmer.
+
 What the agent [writes down before a summary](runtime.md#before-a-summary) is saved without a question. Where
 text of strangers is in the conversation, the model that decides about it therefore gets only the messages of the
 user: neither results of tools or files they sent, nor what the agent said, which could repeat them. Conversations with other people and
