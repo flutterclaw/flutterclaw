@@ -69,3 +69,20 @@ final class RunStateTests: XCTestCase {
     XCTAssertEqual(RunState(run(.working), now: now).step, "Step")
   }
 }
+
+/// What version 1 has left on the lock screen is found by these names.
+@available(iOS 16.1, *)
+final class RunsOfVersion1Tests: XCTestCase {
+  func testTheShapeIsThatOfThePlugin() throws {
+    XCTAssertEqual(
+      String(describing: LiveActivitiesAppAttributes.self), "LiveActivitiesAppAttributes")
+    let id = "6F1C0A52-7C1D-4C62-9F6E-2A1F0F4D9B11"
+    let attributes = try JSONDecoder().decode(
+      LiveActivitiesAppAttributes.self, from: Data(#"{"id":"\#(id)"}"#.utf8))
+    XCTAssertEqual(attributes.id.uuidString, id)
+    let state = try JSONDecoder().decode(
+      LiveActivitiesAppAttributes.ContentState.self,
+      from: Data(#"{"appGroupId":"group.ai.flutterclaw"}"#.utf8))
+    XCTAssertEqual(state.appGroupId, "group.ai.flutterclaw")
+  }
+}

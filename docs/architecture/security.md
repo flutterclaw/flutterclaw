@@ -440,6 +440,10 @@ pairing at all.
 Every request has to name the phone as it is known, so that a web page whose own name is turned to the phone
 gets nothing. `POST /v1/tasks` and `POST /v1/hooks/…` are answered under any name, because a tunnel
 brings one of its own: both need a key, which such a page does not have, and say only that they took the task.
+Tasks are not limited to two at once like other requests. Each is stored, and the runtime runs as many conversations as the phone can bear.
+
+The port of OpenClaw also understands `connect` and `chat.send` of version 1 of the app. Only the key that came from version 1 opens
+that, with the same rights and the same brake on guessing as elsewhere, and nothing can be read or changed there.
 
 The gateway binds each address by name, never all of them at once. Interfaces of
 the mobile network are left out whatever the settings say: some operators let

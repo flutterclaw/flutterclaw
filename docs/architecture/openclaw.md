@@ -44,6 +44,21 @@ version 4.
 - **The Control UI is not bundled.** It is served by whoever runs it and can be
   pointed at the phone.
 
+### Programs made for version 1
+
+Version 1 of the app had a WebSocket on the port that this gateway uses now, with frames of the same form and two methods that people
+wrote programs for. This is ours and not in the protocol of OpenClaw, and it is kept apart in
+`fc_gateway/lib/src/version_one`. A connection belongs there when its first request is `connect` with `token` at the top of the
+parameters and without `minProtocol` and `client`, which the reference refuses.
+
+| Method | Parameters | Answer |
+|---|---|---|
+| `connect` | `token`, the key of version 1. No other key counts | `type: hello-ok`, `protocol: 3`, `policy.tickIntervalMs` |
+| `chat.send` | `text`, and `channelType` with `chatId`, or `sessionKey` | `messageId`, `sessionKey`, once the agent is done. It is a task like those of `POST /v1/tasks` |
+
+`messageId` is a `run_id` of the API server, which has the words of the answer; version 1 did not send them either. Everything else
+is refused with `error.message`, and no event is sent after `connect.challenge`.
+
 ## Nodes
 
 **The phone as a node.** What the user lends is offered as commands of OpenClaw's own apps. Where Linux is installed

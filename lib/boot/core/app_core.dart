@@ -344,6 +344,7 @@ final class AppCore {
         deviceName: facts.name,
         systemVersion: facts.systemVersion,
         canControlScreen: parts.phone.abilities.contains(PhoneAbility.screen),
+        hasOldLinux: !_around.isAndroid || _around.paths.oldLinux.existsSync(),
       ),
       preferences: preferences,
       lock: lock,

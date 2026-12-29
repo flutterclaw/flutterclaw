@@ -228,7 +228,7 @@ true any more.
 
 | Permission or service | Before | What Play shows |
 |---|---|---|
-| Accessibility service (`ScreenService`) | yes | A declaration with a video |
+| Accessibility service (`FlutterClawAccessibilityService`, and `ScreenService` for phones where it was switched on in 2.0.0) | yes | A declaration with a video |
 | `QUERY_ALL_PACKAGES` | yes | A declaration |
 | `ACCESS_BACKGROUND_LOCATION` | yes | A declaration with a video |
 | `READ_MEDIA_IMAGES`, `READ_MEDIA_VISUAL_USER_SELECTED` | new | A declaration for photos and videos |
@@ -325,7 +325,7 @@ only is made from a branch without these lines.
 
 | Ability | What to remove |
 |---|---|
-| Using other apps | In `android/app/src/main/AndroidManifest.xml` the service `.screen.ScreenService` and the activity `.screen.WakeActivity`. The app then shows nothing about it |
+| Using other apps | In `android/app/src/main/AndroidManifest.xml` the services `.FlutterClawAccessibilityService` and `.screen.ScreenService` and the activity `.screen.WakeActivity`. The app then shows nothing about it |
 | Reading notifications | There the service `ai.flutterclaw.fc_native.posted.PostedListener`, and `PhoneAbility.notifications` in `lib/device/permissions/abilities.dart` |
 | All apps | There the permission `QUERY_ALL_PACKAGES`. Agents still know the apps with an icon, by the `queries` |
 | Opening apps at any time | There `SYSTEM_ALERT_WINDOW`, and the section with `appsAbove` in `lib/features/lending/apps/other_apps_page.dart` |

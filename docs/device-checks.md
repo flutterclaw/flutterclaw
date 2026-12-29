@@ -95,6 +95,9 @@ last, and both phones do them at the same time.
 
 Repeat 28 and 29 with the oldest iPhone there is.
 
+Let an agent of version 1 work until its Live Activity is on the lock screen, and update while it is there. It is gone after the
+first start. Do it with iOS 16 and with a newer one.
+
 28. With the app ended, open it by each of these: a notice, the widget, a control in Control Center, the Live Activity, a
     `flutterclaw://` link, a file shared to it. The right page opens, once, without another one flashing up before.
 29. Share a selected text from Safari, a page, three photos, a document and a contact. Each arrives as what it is, and the agent is
@@ -212,6 +215,13 @@ These are about Linux on an iPhone, with the oldest one there is and with a new 
     notice says that it is not linked any more and opens the page with *Link again*.
 59. On a Xiaomi and a Samsung phone with its usual settings for the battery, not exempt: do 53. Write down what does not come back,
     because these makers have limits of their own.
+
+- Install version 1, switch its accessibility service on, start an agent and update. The page for accessibility lists FlutterClaw once
+  and on, **Use other apps** says "Agents can use other apps", and an agent opens the clock and taps in it, before anybody
+  has touched a switch. Do it once with an app from a file on Android 13 or later: no "restricted setting" appears. Restart the phone: it is
+  still on. Repeat it from version 2.0.0 with the service switched on there.
+- After an update from version 1, the page for the notifications of FlutterClaw lists no channel twice.
+- Update from version 1 with something in its Linux. "What moved in" says that Linux has to be installed again.
 
 ## With real accounts and computers
 

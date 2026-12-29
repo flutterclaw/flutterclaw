@@ -138,7 +138,7 @@ class MovedInView extends ConsumerWidget {
       ),
       ?linuxNote(
         words,
-        isAndroid: facts.isAndroid,
+        isOldThere: facts.hasOldLinux,
         linux: ref.watch(linuxProvider).state.watch(context),
       ),
     ];

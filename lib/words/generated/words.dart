@@ -22828,7 +22828,7 @@ abstract class Words {
   /// **'Skills and services do this now.'**
   String get welcomeNotePluginsAbout;
 
-  /// Title of a note on an iPhone whose old version had Linux
+  /// Title of a note on a phone whose old version had Linux
   ///
   /// In en, this message translates to:
   /// **'Linux has to be installed again'**

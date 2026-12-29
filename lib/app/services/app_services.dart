@@ -97,6 +97,7 @@ final class AppFacts {
     required this.deviceName,
     required this.systemVersion,
     this.canControlScreen = false,
+    this.hasOldLinux = false,
   });
 
   final String version;
@@ -109,6 +110,10 @@ final class AppFacts {
 
   /// Not on iOS, which lets no app use another one.
   final bool canControlScreen;
+
+  /// Whether agents had a Linux in version 1 that this one cannot use. On iOS
+  /// everybody who comes from version 1 had one.
+  final bool hasOldLinux;
 }
 
 Provider<T> _given<T>() =>

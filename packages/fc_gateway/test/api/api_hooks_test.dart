@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_gateway/src/api/hook_routes.dart';
+import 'package:fc_llm/fc_llm.dart' show LlmRole;
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:test/test.dart';
 
@@ -133,6 +136,97 @@ void main() {
       expect(api.phone.model.requests.last.messages, hasLength(greaterThan(2)));
     });
 
+    test('takes every task and answers those of one name in order', () async {
+      api.phone.model
+        ..hangs()
+        ..says('Two.')
+        ..says('Four.');
+      final runs = <String>[];
+      for (final text in ['1', '2', '3', '4']) {
+        final reply = await api.post('/v1/tasks', {'message': text});
+        expect(reply.status, 202, reason: text);
+        runs.add('/v1/runs/${reply.json.str('run_id')}');
+      }
+      Future<Object?> status(int index) async =>
+          (await api.get(runs[index])).json['status'];
+      await api.phone.until(() => api.phone.model.requests.isNotEmpty);
+      expect(await status(0), 'running');
+      expect(await status(3), 'queued');
+      // One that waits can be taken back, and the first one stopped.
+      expect((await api.post('${runs[2]}/stop', null)).status, 200);
+      expect((await api.post('${runs[0]}/stop', null)).status, 200);
+      await api.phone.until(() => api.phone.runtime.sessions.active.isEmpty);
+      expect(
+        [for (var i = 0; i < 4; i++) await status(i)],
+        ['cancelled', 'completed', 'cancelled', 'completed'],
+      );
+      final asked = [
+        for (final message in api.phone.model.requests.last.messages)
+          if (message.role == LlmRole.user) message.text,
+      ];
+      expect(asked.map((text) => text.trim()).last, contains('4'));
+      expect(
+        (await api.get('/api/sessions')).json.objects('data'),
+        hasLength(1),
+      );
+    });
+
+    test('takes tasks of many names at once', () async {
+      for (var i = 0; i < 6; i++) {
+        api.phone.model.says('Done.');
+      }
+      final replies = await Future.wait([
+        for (var i = 0; i < 6; i++)
+          api.post('/v1/tasks', {'text': 'Do $i', 'session_key': 'job-$i'}),
+      ]);
+      expect({for (final reply in replies) reply.status}, {202});
+      await api.phone.until(() => api.phone.model.requests.length >= 6);
+      await api.phone.until(() => api.phone.runtime.sessions.active.isEmpty);
+      for (final reply in replies) {
+        final run = await api.get('/v1/runs/${reply.json.str('run_id')}');
+        expect(run.json['status'], 'completed');
+      }
+    });
+
+    test('takes the names version 1 took, which are never a path', () async {
+      for (final name in ['shop/orders', r'shop\orders', '../../etc', '..']) {
+        api.phone.model
+          ..says('One.')
+          ..says('Two.');
+        final before = _files(api);
+        for (final text in ['first', 'second']) {
+          final reply = await api.post('/v1/tasks', {
+            'text': text,
+            'session_key': name,
+          });
+          expect(reply.status, 202, reason: name);
+          expect(reply.json['session_key'], name);
+          await api.phone.until(
+            () => api.phone.runtime.sessions.active.isEmpty,
+          );
+        }
+        expect(
+          api.phone.model.requests.last.messages,
+          hasLength(greaterThan(2)),
+          reason: 'The second goes on in the conversation of the first',
+        );
+        expect(
+          _files(api).difference(before).where((path) => path.contains('shop')),
+          isEmpty,
+        );
+      }
+      // They stay forbidden where Hermes forbids them.
+      final other = await api.post('/api/sessions', {'id': 'shop/orders'});
+      expect(other.status, 400);
+      for (final name in ['a\nb', 'x' * 257]) {
+        final reply = await api.post('/v1/tasks', {
+          'text': 'x',
+          'session_key': name,
+        });
+        expect(reply.status, 400);
+      }
+    });
+
     test('needs a key and something to do', () async {
       expect((await api.post('/v1/tasks', {'text': 'x'}, key: '')).status, 401);
       expect((await api.post('/v1/tasks', {'text': ' '})).status, 400);
@@ -140,3 +234,9 @@ void main() {
     });
   });
 }
+
+/// Every file and folder of the phone.
+Set<String> _files(Api api) => {
+  for (final entry in Directory(api.phone.home).listSync(recursive: true))
+    entry.path,
+};
