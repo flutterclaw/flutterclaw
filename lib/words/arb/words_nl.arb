@@ -3641,7 +3641,7 @@
   "webSecure": "Beveiligde verbinding",
   "webInsecure": "Niet beveiligd",
   "webNowhere": "Geen pagina",
-  "webShared": "{agent} ziet wat je hier doet en blijft ingelogd waar jij inlogt",
+  "webShared": "{agent} ziet wat je hier doet. Waar je inlogt, blijven alle agents op deze telefoon ingelogd.",
   "welcomeTitle": "Een AI-agent die op je telefoon woont",
   "welcomeAbout": "De agent onthoudt wat voor jou telt, gebruikt je tools en regelt dingen. Deze telefoon is zijn server, dus je kunt hem hier en in je berichtenapps schrijven.",
   "welcomeSetUp": "Deze telefoon instellen",

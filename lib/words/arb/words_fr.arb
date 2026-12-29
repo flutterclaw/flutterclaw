@@ -3641,7 +3641,7 @@
   "webSecure": "Connexion sécurisée",
   "webInsecure": "Non sécurisé",
   "webNowhere": "Aucune page",
-  "webShared": "{agent} voit ce que vous faites ici et garde ouvertes les sessions où vous vous connectez",
+  "webShared": "{agent} voit ce que vous faites ici. Là où vous vous connectez, tous les agents de ce téléphone restent connectés.",
   "welcomeTitle": "Un agent IA qui vit sur votre téléphone",
   "welcomeAbout": "Il retient ce qui compte pour vous, utilise vos outils et fait avancer les choses. Ce téléphone est son serveur : vous pouvez donc lui écrire ici et dans vos messageries.",
   "welcomeSetUp": "Configurer ce téléphone",

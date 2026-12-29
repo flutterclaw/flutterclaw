@@ -13855,7 +13855,7 @@ class WordsUk extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent бачить, що ви тут робите, і лишається в обліковому записі там, де ви входите';
+    return '$agent бачить, що ви тут робите. Там, де ви ввійдете, лишаться в обліковому записі всі агенти на цьому телефоні.';
   }
 
   @override

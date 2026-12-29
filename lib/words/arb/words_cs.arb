@@ -3641,7 +3641,7 @@
   "webSecure": "Zabezpečené spojení",
   "webInsecure": "Nezabezpečeno",
   "webNowhere": "Žádná stránka",
-  "webShared": "{agent} vidí, co tu děláte. Kde se přihlásíte, tam přihlášení zůstane i pro agenta",
+  "webShared": "{agent} vidí, co tu děláte. Kde se přihlásíte, tam zůstanou přihlášeni všichni agenti v tomto telefonu.",
   "welcomeTitle": "Agent AI, který žije ve vašem telefonu",
   "welcomeAbout": "Pamatuje si, na čem vám záleží, používá vaše nástroje a dotahuje věci do konce. Tento telefon je jeho server, takže mu můžete psát tady i ve svých komunikačních aplikacích.",
   "welcomeSetUp": "Nastavit tento telefon",

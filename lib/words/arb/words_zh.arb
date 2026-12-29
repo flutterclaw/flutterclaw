@@ -3641,7 +3641,7 @@
   "webSecure": "安全连接",
   "webInsecure": "不安全",
   "webNowhere": "无网页",
-  "webShared": "{agent} 能看到你在这里的操作；你在这里登录的网站，它也会保持登录状态",
+  "webShared": "{agent} 能看到你在这里的操作。你在这里登录的网站，本机上的所有智能体都会保持登录状态。",
   "welcomeTitle": "住在你手机里的 AI 智能体",
   "welcomeAbout": "它记得对你重要的事，会用你的工具，把事情办妥。本机就是它的服务器，所以你可以在这里和你的通讯应用中给它发消息。",
   "welcomeSetUp": "设置本机",

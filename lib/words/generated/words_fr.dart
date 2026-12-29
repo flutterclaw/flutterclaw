@@ -13787,7 +13787,7 @@ class WordsFr extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent voit ce que vous faites ici et garde ouvertes les sessions où vous vous connectez';
+    return '$agent voit ce que vous faites ici. Là où vous vous connectez, tous les agents de ce téléphone restent connectés.';
   }
 
   @override

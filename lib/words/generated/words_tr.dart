@@ -13708,7 +13708,7 @@ class WordsTr extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent burada yaptıklarınızı görür ve sizin oturum açtığınız yerlerde oturumu açık kalır';
+    return '$agent burada yaptıklarınızı görür. Oturum açtığınız yerlerde bu telefondaki tüm ajanların oturumu açık kalır.';
   }
 
   @override

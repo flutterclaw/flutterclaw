@@ -3641,7 +3641,7 @@
   "webSecure": "Sichere Verbindung",
   "webInsecure": "Nicht sicher",
   "webNowhere": "Keine Seite",
-  "webShared": "{agent} sieht, was du hier tust, und bleibt angemeldet, wo du dich anmeldest",
+  "webShared": "{agent} sieht, was du hier tust. Wo du dich anmeldest, bleiben alle Agenten auf diesem Telefon angemeldet.",
   "welcomeTitle": "Ein KI-Agent, der auf deinem Telefon lebt",
   "welcomeAbout": "Er merkt sich, was dir wichtig ist, nutzt deine Werkzeuge und erledigt Dinge. Dieses Telefon ist sein Server, du kannst ihm also hier und in deinen Messengern schreiben.",
   "welcomeSetUp": "Dieses Telefon einrichten",

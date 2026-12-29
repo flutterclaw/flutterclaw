@@ -3641,7 +3641,7 @@
   "webSecure": "Koneksi aman",
   "webInsecure": "Tidak aman",
   "webNowhere": "Tidak ada halaman",
-  "webShared": "{agent} melihat apa yang Anda lakukan di sini, dan tetap masuk di situs tempat Anda masuk",
+  "webShared": "{agent} melihat apa yang Anda lakukan di sini. Di situs tempat Anda masuk, semua agen di ponsel ini tetap masuk.",
   "welcomeTitle": "Agen AI yang tinggal di ponsel Anda",
   "welcomeAbout": "Agen mengingat hal yang penting bagi Anda, memakai alat Anda, dan menyelesaikan pekerjaan. Ponsel ini adalah servernya, jadi Anda bisa mengirim pesan kepadanya di sini dan di aplikasi perpesanan Anda.",
   "welcomeSetUp": "Siapkan ponsel ini",

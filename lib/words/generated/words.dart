@@ -21979,7 +21979,7 @@ abstract class Words {
   /// Below a web page that an agent has handed to the user
   ///
   /// In en, this message translates to:
-  /// **'{agent} sees what you do here and stays signed in where you sign in'**
+  /// **'{agent} sees what you do here. All agents on this phone stay signed in where you sign in.'**
   String webShared(String agent);
 
   /// The first sentence of the app

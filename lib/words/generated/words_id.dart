@@ -13660,7 +13660,7 @@ class WordsId extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent melihat apa yang Anda lakukan di sini, dan tetap masuk di situs tempat Anda masuk';
+    return '$agent melihat apa yang Anda lakukan di sini. Di situs tempat Anda masuk, semua agen di ponsel ini tetap masuk.';
   }
 
   @override

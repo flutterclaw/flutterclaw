@@ -3641,7 +3641,7 @@
   "webSecure": "Conexão segura",
   "webInsecure": "Não seguro",
   "webNowhere": "Nenhuma página",
-  "webShared": "{agent} vê o que você faz aqui e mantém a sessão nos sites em que você entrar",
+  "webShared": "{agent} vê o que você faz aqui. Nos sites em que você entrar, todos os agentes deste celular continuam conectados.",
   "welcomeTitle": "Um agente de IA que vive no seu celular",
   "welcomeAbout": "Ele lembra o que importa para você, usa suas ferramentas e faz as coisas acontecerem. Este celular é o servidor dele, então você pode escrever para ele aqui e nos seus apps de mensagens.",
   "welcomeSetUp": "Configurar este celular",

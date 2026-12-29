@@ -13611,7 +13611,7 @@ class WordsVi extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent thấy những gì bạn làm ở đây và vẫn giữ đăng nhập ở những nơi bạn đăng nhập';
+    return '$agent thấy những gì bạn làm ở đây. Bạn đăng nhập ở đâu, mọi trợ lý trên điện thoại này vẫn giữ đăng nhập ở đó.';
   }
 
   @override

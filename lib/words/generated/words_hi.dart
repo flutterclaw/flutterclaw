@@ -13677,7 +13677,7 @@ class WordsHi extends Words {
 
   @override
   String webShared(String agent) {
-    return 'आप यहाँ जो करते हैं वह $agent को दिखता है, और जहाँ आप साइन इन करते हैं वहाँ साइन इन बना रहता है';
+    return 'आप यहाँ जो करते हैं वह $agent को दिखता है। जहाँ आप साइन इन करते हैं, वहाँ इस फ़ोन के सभी एजेंट साइन इन रहते हैं।';
   }
 
   @override

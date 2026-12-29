@@ -13859,7 +13859,7 @@ class WordsPl extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent widzi, co tu robisz, i zachowuje dostęp tam, gdzie się zalogujesz';
+    return '$agent widzi, co tu robisz. Tam, gdzie się zalogujesz, wszyscy agenci na tym telefonie pozostaną zalogowani.';
   }
 
   @override

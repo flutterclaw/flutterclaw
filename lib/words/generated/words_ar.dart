@@ -13869,7 +13869,7 @@ class WordsAr extends Words {
 
   @override
   String webShared(String agent) {
-    return 'يرى $agent ما تفعله هنا ويبقى مسجَّل الدخول حيث تسجّل دخولك';
+    return 'يرى $agent ما تفعله هنا. حيث تسجّل دخولك، يبقى كل الوكلاء على هذا الهاتف مسجَّلي الدخول.';
   }
 
   @override

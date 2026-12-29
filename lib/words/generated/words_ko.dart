@@ -13268,7 +13268,7 @@ class WordsKo extends Words {
 
   @override
   String webShared(String agent) {
-    return '여기에서 하는 일은 $agent 에이전트에게 보이고, 로그인한 곳에는 에이전트도 계속 로그인되어 있어요';
+    return '여기에서 하는 일은 $agent 에이전트에게 보여요. 로그인한 곳에는 이 휴대폰의 모든 에이전트가 계속 로그인되어 있어요.';
   }
 
   @override

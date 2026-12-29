@@ -13849,7 +13849,7 @@ class WordsRu extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent видит, что вы здесь делаете, и остаётся в аккаунтах, в которые вы входите';
+    return '$agent видит, что вы здесь делаете. Там, где вы войдёте, останутся в аккаунте все агенты на этом телефоне.';
   }
 
   @override

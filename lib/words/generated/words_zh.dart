@@ -13036,7 +13036,7 @@ class WordsZh extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent 能看到你在这里的操作；你在这里登录的网站，它也会保持登录状态';
+    return '$agent 能看到你在这里的操作。你在这里登录的网站，本机上的所有智能体都会保持登录状态。';
   }
 
   @override

@@ -3641,7 +3641,7 @@
   "webSecure": "Kết nối bảo mật",
   "webInsecure": "Không bảo mật",
   "webNowhere": "Chưa mở trang nào",
-  "webShared": "{agent} thấy những gì bạn làm ở đây và vẫn giữ đăng nhập ở những nơi bạn đăng nhập",
+  "webShared": "{agent} thấy những gì bạn làm ở đây. Bạn đăng nhập ở đâu, mọi trợ lý trên điện thoại này vẫn giữ đăng nhập ở đó.",
   "welcomeTitle": "Một trợ lý AI sống trong điện thoại của bạn",
   "welcomeAbout": "Trợ lý nhớ những điều quan trọng với bạn, dùng công cụ của bạn và làm được việc. Điện thoại này là máy chủ của trợ lý, nên bạn có thể nhắn cho trợ lý ở đây và trong các ứng dụng nhắn tin.",
   "welcomeSetUp": "Thiết lập điện thoại này",

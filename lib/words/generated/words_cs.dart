@@ -13803,7 +13803,7 @@ class WordsCs extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent vidí, co tu děláte. Kde se přihlásíte, tam přihlášení zůstane i pro agenta';
+    return '$agent vidí, co tu děláte. Kde se přihlásíte, tam zůstanou přihlášeni všichni agenti v tomto telefonu.';
   }
 
   @override

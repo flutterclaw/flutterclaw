@@ -13263,7 +13263,7 @@ class WordsJa extends Words {
 
   @override
   String webShared(String agent) {
-    return 'ここでの操作は$agentに見えます。サインインしたサイトには、$agentもサインインしたままになります';
+    return 'ここでの操作は$agentに見えます。サインインしたサイトには、このスマートフォンのすべてのエージェントがサインインしたままになります。';
   }
 
   @override

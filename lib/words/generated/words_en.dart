@@ -13664,7 +13664,7 @@ class WordsEn extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent sees what you do here and stays signed in where you sign in';
+    return '$agent sees what you do here. All agents on this phone stay signed in where you sign in.';
   }
 
   @override

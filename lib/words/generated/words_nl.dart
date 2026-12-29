@@ -13731,7 +13731,7 @@ class WordsNl extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent ziet wat je hier doet en blijft ingelogd waar jij inlogt';
+    return '$agent ziet wat je hier doet. Waar je inlogt, blijven alle agents op deze telefoon ingelogd.';
   }
 
   @override

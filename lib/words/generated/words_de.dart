@@ -13760,7 +13760,7 @@ class WordsDe extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent sieht, was du hier tust, und bleibt angemeldet, wo du dich anmeldest';
+    return '$agent sieht, was du hier tust. Wo du dich anmeldest, bleiben alle Agenten auf diesem Telefon angemeldet.';
   }
 
   @override
