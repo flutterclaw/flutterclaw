@@ -4,7 +4,7 @@
 ///
 /// Where a column means the same as in the `state.db` of Hermes, it has the
 /// same name.
-const List<List<String>> migrations = [_v1, _v2, _v3, _v4, _v5];
+const List<List<String>> migrations = [_v1, _v2, _v3, _v4, _v5, _v6];
 
 const List<String> _v1 = [
   '''
@@ -475,4 +475,17 @@ CREATE TABLE cron_watches (
   marks TEXT,
   content TEXT
 )''',
+];
+
+/// Routines for which an agent has named a toolset. Its tool wrote the ordinary
+/// ones next to it, all eight, and nobody else does. That took away the web and
+/// the phone, which `all` leaves to a routine.
+const List<String> _v6 = [
+  '''
+UPDATE cron_jobs SET toolsets = json_insert(toolsets, '\$[#]', 'all')
+  WHERE json_valid(toolsets) AND 8 = (
+    SELECT COUNT(DISTINCT value) FROM json_each(toolsets)
+    WHERE value IN ('files', 'memory', 'skills', 'planning', 'terminal',
+      'media', 'automation', 'discovery'))
+  AND NOT EXISTS (SELECT 1 FROM json_each(toolsets) WHERE value = 'all')''',
 ];

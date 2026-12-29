@@ -946,6 +946,48 @@ void main() {
       expect(paused.state, CronJobState.paused);
     });
 
+    test('a routine with a named toolset gets the ordinary tools back', () {
+      final old = sqlite3.open('${home.path}/state.db');
+      for (final statement in migrations.take(5).expand((step) => step)) {
+        old.execute(statement);
+      }
+      old.execute('PRAGMA user_version = 5');
+      const basics = [
+        'files', 'memory', 'skills', 'planning', 'terminal', 'media', //
+        'automation', 'discovery',
+      ];
+      const before = {
+        'byAgent': [...basics, 'email'],
+        'byClient': ['files', 'web'],
+        'most': ['files', 'memory', 'skills', 'planning', 'terminal', 'email'],
+        'free': null,
+      };
+      for (final MapEntry(key: id, value: toolsets) in before.entries) {
+        old.execute(
+          'INSERT INTO cron_jobs (id, profile_name, name, prompt, schedule, '
+          "toolsets, created_at) VALUES (?, 'default', 'News', 'Look', ?, ?, "
+          '1)',
+          [
+            id,
+            jsonEncode({'kind': 'manual'}),
+            toolsets == null ? null : jsonEncode(toolsets),
+          ],
+        );
+      }
+      old.close();
+
+      final opened = StateStore.open(home.path);
+      addTearDown(opened.close);
+      expect(opened.cron.find('byAgent')!.toolsets, [
+        ...basics,
+        'email',
+        'all',
+      ]);
+      for (final id in ['byClient', 'most', 'free']) {
+        expect(opened.cron.find(id)!.toolsets, before[id]);
+      }
+    });
+
     test('a search index that lost its texts is no reason to give up the '
         'database', () {
       newSession('a');
