@@ -89,16 +89,26 @@ void main() {
       ),
     );
     double top() => tester.getTopLeft(find.text('Page')).dy;
-    await tester.pumpFc(frame());
+    final shown = ValueNotifier(false);
+    addTearDown(shown.dispose);
+    await tester.pumpFc(
+      ValueListenableBuilder(
+        valueListenable: shown,
+        builder: (context, isShown, _) => isShown
+            ? frame(strip: const SizedBox(height: 50), height: 50)
+            : frame(),
+      ),
+      look: const FcLook(DesignLanguage.material, reduceMotion: false),
+    );
     final alone = top();
     // At once: a page that the strip comes from still covers this one.
-    await tester.pumpFc(
-      frame(strip: const SizedBox(height: 50), height: 50),
-      settle: false,
-    );
+    shown.value = true;
+    await tester.pump();
+    await tester.pump();
     expect(top(), alone + 50);
     await tester.pumpAndSettle();
-    await tester.pumpFc(frame(), settle: false);
+    shown.value = false;
+    await tester.pump();
     expect(top(), alone + 50);
     await tester.pumpAndSettle();
     expect(top(), alone);

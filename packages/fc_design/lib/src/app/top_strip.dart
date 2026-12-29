@@ -39,6 +39,7 @@ class _FcTopStripState extends State<FcTopStrip> {
   @override
   void didUpdateWidget(FcTopStrip oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.height == oldWidget.height) return;
     _isSeen = oldWidget.strip != null && widget.height == 0;
   }
 
