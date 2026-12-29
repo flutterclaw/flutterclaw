@@ -334,6 +334,24 @@ final class SandboxTests: XCTestCase {
     await assertFails("failed") { try await waiting.value }
   }
 
+  /// The machine that is compiled into the app, with an empty disk. Everything else needs the network.
+  func testTheMachineOfTheAppStarts() async throws {
+    let machine = Sandbox.ofThisPhone().room.machine
+    try XCTSkipUnless(machine.isIncluded, "This build has no machine")
+    let folder = FileManager.default.temporaryDirectory
+      .appendingPathComponent(UUID().uuidString, isDirectory: true)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let room = MachineRoom(machine: machine) { 256 }
+    await room.use(folder.appendingPathComponent("disk.img", isDirectory: false))
+    for _ in 0..<2 {
+      let version = try await room.visit { try $0.installedVersion() }
+      XCTAssertNil(version)
+      await room.turnOff()
+      XCTAssertFalse(room.isOn)
+    }
+  }
+
   func testMemoryOfTheMachineFitsThePhone() {
     let gigabyte: UInt64 = 1 << 30
     XCTAssertEqual(SystemImage.memoryMiB(physical: 4 * gigabyte, available: 2 * gigabyte), 256)
