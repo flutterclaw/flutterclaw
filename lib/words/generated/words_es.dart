@@ -11649,6 +11649,17 @@ class WordsEs extends Words {
   String get servicesEnterKey => 'Escribir una clave';
 
   @override
+  String get servicesAddressKey =>
+      'Falta la clave de la dirección o no se aceptó';
+
+  @override
+  String get servicesAddressKeyText =>
+      'Pon la clave en el lugar de los asteriscos o vuelve a pegar la dirección completa.';
+
+  @override
+  String get servicesAddressChange => 'Cambiar dirección';
+
+  @override
   String get servicesTools => 'Herramientas';
 
   @override

@@ -20,6 +20,15 @@ import 'schema_check.dart';
 
 final Logger _log = Logger('fc.config');
 
+/// Deletes what `config.json` was before its last change, because that has
+/// something in it that must not stay.
+void forgetPreviousConfig(String home) {
+  final file = File(p.join(home, _backupName));
+  if (file.existsSync()) file.deleteSync();
+}
+
+const String _backupName = 'config.json.bak';
+
 /// `config.json`, which holds only what differs from the defaults.
 ///
 /// The previous version is kept as `config.json.bak`. A file that cannot be
@@ -35,7 +44,7 @@ final class LocalConfig implements ConfigService {
   late JsonMap _effective;
 
   String get _path => p.join(_kernel.home, 'config.json');
-  String get _backupPath => '$_path.bak';
+  String get _backupPath => p.join(_kernel.home, _backupName);
 
   static final JsonMap _defaults = frozen(defaultsOf(configSchema))! as JsonMap;
 

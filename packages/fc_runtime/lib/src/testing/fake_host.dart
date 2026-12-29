@@ -137,14 +137,23 @@ final class FakeSpeechSynthesis implements SpeechSynthesis {
 final class FakeSecrets implements SecretStore {
   final Map<String, String> values = {};
 
+  /// Called before each change, which does not happen if this throws.
+  void Function(String name)? onChange;
+
   @override
   Future<String?> read(String name) async => values[name];
 
   @override
-  Future<void> write(String name, String value) async => values[name] = value;
+  Future<void> write(String name, String value) async {
+    onChange?.call(name);
+    values[name] = value;
+  }
 
   @override
-  Future<void> delete(String name) async => values.remove(name);
+  Future<void> delete(String name) async {
+    onChange?.call(name);
+    values.remove(name);
+  }
 }
 
 final class FakeHostTools implements HostToolProvider {

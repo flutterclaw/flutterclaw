@@ -11627,6 +11627,17 @@ class WordsHi extends Words {
   String get servicesEnterKey => 'कुंजी डालें';
 
   @override
+  String get servicesAddressKey =>
+      'पते में मौजूद कुंजी गायब है या स्वीकार नहीं हुई';
+
+  @override
+  String get servicesAddressKeyText =>
+      'तारों की जगह कुंजी डालें, या पूरा पता फिर से चिपकाएँ।';
+
+  @override
+  String get servicesAddressChange => 'पता बदलें';
+
+  @override
   String get servicesTools => 'टूल';
 
   @override

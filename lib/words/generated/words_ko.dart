@@ -11298,6 +11298,15 @@ class WordsKo extends Words {
   String get servicesEnterKey => '키 입력';
 
   @override
+  String get servicesAddressKey => '주소에 있는 키가 없거나 받아들여지지 않았어요';
+
+  @override
+  String get servicesAddressKeyText => '별표 자리에 키를 넣거나 전체 주소를 다시 붙여넣으세요.';
+
+  @override
+  String get servicesAddressChange => '주소 변경';
+
+  @override
   String get servicesTools => '도구';
 
   @override

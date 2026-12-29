@@ -11609,6 +11609,17 @@ class WordsId extends Words {
   String get servicesEnterKey => 'Masukkan kunci';
 
   @override
+  String get servicesAddressKey =>
+      'Kunci di alamat tidak ada atau tidak diterima';
+
+  @override
+  String get servicesAddressKeyText =>
+      'Ganti tanda bintang dengan kunci, atau tempel lagi seluruh alamat.';
+
+  @override
+  String get servicesAddressChange => 'Ubah alamat';
+
+  @override
   String get servicesTools => 'Alat';
 
   @override

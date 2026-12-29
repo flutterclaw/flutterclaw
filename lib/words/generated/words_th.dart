@@ -11495,6 +11495,16 @@ class WordsTh extends Words {
   String get servicesEnterKey => 'ป้อนคีย์';
 
   @override
+  String get servicesAddressKey => 'คีย์ในที่อยู่หายไปหรือไม่ได้รับการยอมรับ';
+
+  @override
+  String get servicesAddressKeyText =>
+      'ใส่คีย์แทนที่ดอกจัน หรือวางที่อยู่ทั้งหมดอีกครั้ง';
+
+  @override
+  String get servicesAddressChange => 'แก้ไขที่อยู่';
+
+  @override
   String get servicesTools => 'เครื่องมือ';
 
   @override

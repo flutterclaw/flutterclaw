@@ -11790,6 +11790,17 @@ class WordsAr extends Words {
   String get servicesEnterKey => 'إدخال مفتاح';
 
   @override
+  String get servicesAddressKey =>
+      'المفتاح الموجود في العنوان ناقص أو غير مقبول';
+
+  @override
+  String get servicesAddressKeyText =>
+      'ضع المفتاح مكان النجوم، أو الصق العنوان كاملًا مرة أخرى.';
+
+  @override
+  String get servicesAddressChange => 'تغيير العنوان';
+
+  @override
   String get servicesTools => 'الأدوات';
 
   @override

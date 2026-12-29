@@ -11720,6 +11720,17 @@ class WordsPt extends Words {
   String get servicesEnterKey => 'Digitar uma chave';
 
   @override
+  String get servicesAddressKey =>
+      'A chave no endereço está faltando ou não foi aceita';
+
+  @override
+  String get servicesAddressKeyText =>
+      'Coloque a chave no lugar dos asteriscos ou cole o endereço completo de novo.';
+
+  @override
+  String get servicesAddressChange => 'Alterar endereço';
+
+  @override
   String get servicesTools => 'Ferramentas';
 
   @override

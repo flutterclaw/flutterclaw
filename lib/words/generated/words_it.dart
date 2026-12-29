@@ -11670,6 +11670,17 @@ class WordsIt extends Words {
   String get servicesEnterKey => 'Inserisci chiave';
 
   @override
+  String get servicesAddressKey =>
+      'La chiave nell’indirizzo manca o non è accettata';
+
+  @override
+  String get servicesAddressKeyText =>
+      'Metti la chiave al posto degli asterischi oppure incolla di nuovo l’indirizzo completo.';
+
+  @override
+  String get servicesAddressChange => 'Modifica indirizzo';
+
+  @override
   String get servicesTools => 'Strumenti';
 
   @override

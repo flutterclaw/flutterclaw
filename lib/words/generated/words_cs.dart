@@ -11741,6 +11741,16 @@ class WordsCs extends Words {
   String get servicesEnterKey => 'Zadat klíč';
 
   @override
+  String get servicesAddressKey => 'Klíč v adrese chybí nebo nebyl přijat';
+
+  @override
+  String get servicesAddressKeyText =>
+      'Vložte klíč na místo hvězdiček, nebo znovu vložte celou adresu.';
+
+  @override
+  String get servicesAddressChange => 'Změnit adresu';
+
+  @override
   String get servicesTools => 'Nástroje';
 
   @override

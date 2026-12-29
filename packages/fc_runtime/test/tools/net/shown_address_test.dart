@@ -1,3 +1,4 @@
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/src/tools/net/shown_address.dart';
 import 'package:test/test.dart';
 
@@ -39,6 +40,45 @@ void main() {
     }
   });
 
+  group('a parameter is a secret by its name', () {
+    for (final name in [
+      ...['key', 'api_key', 'apikey', 'api-key', 'exaApiKey', 'apiToken'],
+      ...['auth_token', 'access_token', 'refresh_token', 'client_secret'],
+      ...['user_key', 'auth', 'x-auth', 'sig', 'password', 'passphrase'],
+    ]) {
+      test(name, () {
+        for (final rest in [
+          '',
+          '&profile=home',
+          '&profile=home&auth_token=x',
+        ]) {
+          final whole = Uri.parse(
+            'https://server.example/@owner/server/mcp?v=1&$name=short-1$rest',
+          );
+          final seen = shownAddress(whole);
+          expect(
+            '$seen',
+            'https://server.example/@owner/server/mcp?v=1&$name=***'
+                '${rest.replaceFirst('=x', '=***')}',
+          );
+          expect(shownAddress(seen), seen);
+          expect(redactSecrets('$seen'), '$seen');
+          expect(behindStars(seen, '$whole')!.first, 'short-1');
+        }
+      });
+    }
+
+    for (final query in [
+      ...['keyword=garden', 'author=ana', 'monkey=banana', 'tokens=5'],
+      ...['design=new', 'keys=5', 'authors=ana&team=blue', 'token=', 'q=key'],
+    ]) {
+      test('not $query', () {
+        final url = Uri.parse('https://m.example/mcp?$query');
+        expect(shownAddress(url), url);
+      });
+    }
+  });
+
   group('stars that somebody left in an address', () {
     const whole = 'https://m.example/s/one/mcp?key=two';
     final shown = Uri.parse('https://m.example/s/***/mcp?key=***');
@@ -74,6 +114,25 @@ void main() {
         expect('$filled', expected);
       });
     }
+
+    test('never turn into another host', () {
+      const whole = 'https://m.example/@owner/mcp?key=two';
+      for (final (shown, typed) in [
+        ('https://***', 'https://***.x.example/'),
+        ('https://m.ex***', 'https://m.ex***/mcp'),
+        ('https://***/@***', 'https://***/@***'),
+      ]) {
+        final filled = withoutStars(
+          Uri.parse(typed),
+          shown: Uri.parse(shown),
+          whole: whole,
+        );
+        expect([
+          Uri.parse(whole).host,
+          Uri.parse(typed).host,
+        ], contains(filled.host));
+      }
+    });
 
     test('mean nothing for an address that does not fit', () {
       expect(behindStars(shown, 'https://m.example/other?key=two'), isNull);

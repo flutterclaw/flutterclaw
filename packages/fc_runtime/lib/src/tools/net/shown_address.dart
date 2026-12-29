@@ -3,7 +3,7 @@ import 'package:fc_core/fc_core.dart';
 /// [url] as people, agents and logs may see it. Many services give everybody an
 /// address with a key in it, for which there are stars.
 Uri shownAddress(Uri url) {
-  final text = redactSecrets('$url')
+  final text = redactSecrets('$url'.replaceAll(_secretParameter, _stars))
       .replaceAll('[redacted]', _stars)
       .replaceAll(_random, _stars);
   return text == '$url' ? url : Uri.parse(text);
@@ -32,7 +32,7 @@ Uri withoutStars(Uri typed, {required Uri shown, required String whole}) {
       parts.length != hidden.length + 1) {
     return typed;
   }
-  return Uri.parse(
+  final filled = Uri.tryParse(
     [
       for (final (index, part) in parts.indexed) ...[
         if (index > 0) hidden[index - 1],
@@ -40,9 +40,21 @@ Uri withoutStars(Uri typed, {required Uri shown, required String whole}) {
       ],
     ].join(),
   );
+  // Stars can also stand for a part of the host.
+  return filled != null && filled.origin == Uri.parse(whole).origin
+      ? filled
+      : typed;
 }
 
 const String _stars = '***';
+
+/// The value of a parameter whose name says that it is a secret. `keyword`,
+/// `author` and `monkey` only look like it.
+final RegExp _secretParameter = RegExp(
+  r'(?<=[?&](?:(?:[^=&#]*[_-])?(?:key|auth|sig)|'
+  r'[^=&#]*(?:api[_-]?key|token|secret|password|passphrase))=)[^&#]+',
+  caseSensitive: false,
+);
 
 /// A part of a path or a value that is long and random, as no name is.
 final RegExp _random = RegExp(

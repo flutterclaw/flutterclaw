@@ -519,7 +519,8 @@ JsonMap configSchemaIn(Phrases say) => {
             'type': 'string',
             'title': say('Address'),
             'description': say('Where the server is, starting with https://.'),
-            'pattern': r'^https?://[^\s@]+$',
+            // A path may have an @ in it, as in /@owner/server.
+            'pattern': r'^https?://[^\s@/?#]+(?:[/?#]\S*)?$',
             'patternDescription':
                 'must be an http or https address without a password',
           },

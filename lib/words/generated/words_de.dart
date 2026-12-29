@@ -11691,6 +11691,17 @@ class WordsDe extends Words {
   String get servicesEnterKey => 'Schlüssel eingeben';
 
   @override
+  String get servicesAddressKey =>
+      'Der Schlüssel in der Adresse fehlt oder wird nicht akzeptiert';
+
+  @override
+  String get servicesAddressKeyText =>
+      'Setze den Schlüssel an die Stelle der Sternchen oder füge die ganze Adresse neu ein.';
+
+  @override
+  String get servicesAddressChange => 'Adresse ändern';
+
+  @override
   String get servicesTools => 'Werkzeuge';
 
   @override

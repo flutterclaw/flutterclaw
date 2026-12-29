@@ -677,9 +677,18 @@ An MCP server that is started by a command is a program of a stranger on the pho
   a secret in a pasted command becomes a variable.
 
 Many services give each user an address with a key in it. All of such an address is in the keychain, and
-the configuration has stars in place of the key (`mcp?api_key=***`), so that is what pages, agents,
-clients, logs and errors have. Somebody who changes another part of it leaves the stars there. The key
-goes to the address it came with, and to no other server.
+the configuration has stars in place of the key (`mcp?api_key=***`), so that is what pages, cards,
+clients, logs, errors and the answers to agents have. Somebody who changes another part of it leaves the
+stars there. Wherever they put them, the key stays stars and goes to the server it came with, and to no
+other. What a server repeats of it in an error is replaced as well. A key is known by the name of its
+parameter (such as `key`, `auth` or whatever ends in `token`), by its shape, or because it is long and
+random. One that is none of that, such as a short word in the path, cannot be told from the address and is
+shown and stored like it. Addresses that an earlier version stored with a readable key are changed at the
+next start.
+
+An address, a token and headers are replaced together with the configuration. While that is under way the
+keychain has the old and the new values, each with what it belongs to (`mcp_change.dart`), so a service
+goes on when the settings cannot be written or the app ends in between.
 
 The token and other headers for a server with an address belong to its host. When a service is
 changed to another host or another program, its values and files are deleted, and what was
@@ -1011,8 +1020,8 @@ settings.
 
 - They are stored in the Keychain or Keystore, never in the configuration, the
   database or logs. What somebody writes into a chat is in the database, also when it is
-  a password. A key in the path of a server's address is not recognized as one and stays
-  in the configuration.
+  a password. In the address of an MCP server only what looks like a key is recognized as
+  one, as described above. The rest of the address stays in the configuration.
 - The log is in memory only, for a report that the user reads and sends. It has nothing of
   what somebody has said: errors that repeat the text they are about are cut, and what
   looks like a key is removed. Of what the phone or a plugin refuses it has the type and the

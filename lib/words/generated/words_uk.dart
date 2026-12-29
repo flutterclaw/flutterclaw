@@ -11778,6 +11778,16 @@ class WordsUk extends Words {
   String get servicesEnterKey => 'Ввести ключ';
 
   @override
+  String get servicesAddressKey => 'Ключ в адресі відсутній або не прийнятий';
+
+  @override
+  String get servicesAddressKeyText =>
+      'Вставте ключ на місце зірочок або вставте всю адресу ще раз.';
+
+  @override
+  String get servicesAddressChange => 'Змінити адресу';
+
+  @override
   String get servicesTools => 'Інструменти';
 
   @override
