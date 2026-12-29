@@ -146,17 +146,19 @@ group there is `/stop`.
 
 ## In the background
 
-- **Android**: with a messenger connected, the app stays connected in the background and shows a notification. If
-  messages arrive late, set the battery use of FlutterClaw to unrestricted in the settings of your phone.
+- **Android**: with a messenger connected, the app stays connected in the background, also after the phone was
+  restarted and unlocked once, and shows a notification. If the app has to be allowed to run in the background, the page
+  of the messenger says so and **Allow** asks for it. If somebody pressed **Stop** in the notification, open **Server**
+  and tap **Start now**, or open the app again.
 - **iOS**: iOS does not keep apps connected. Messages get an answer while FlutterClaw is open. **Server mode**, on the page
-  **Server**, keeps it open on an iPhone or iPad that stays on a charger.
+  **Server** and on the page of the messenger, keeps it open on an iPhone or iPad that stays on a charger.
 
 ## What goes wrong
 
 | What you see | What to do |
 |---|---|
 | **Needs attention** on a messenger | Open it. It shows what the service said. Usually the token is wrong or revoked |
-| WhatsApp says that this phone is not linked any more | Tap **Link again**. Somebody removed the device, or WhatsApp did |
+| WhatsApp says that this phone is not linked any more | Tap **Link again**. Somebody removed the device, or WhatsApp did. A notification tells you once |
 | WhatsApp has blocked the number | Open WhatsApp on the phone with that number and ask for a review |
 | The code of WhatsApp ran out | Tap **Get a new code**. Each one works for a short time |
 | The bot never answers you | Accept yourself in **Inbox**, and check **Answer messages** is on |

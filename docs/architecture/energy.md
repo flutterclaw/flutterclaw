@@ -37,6 +37,8 @@ battery that may cost is the user's choice, `energy.reliability`:
 
 - Google Play warns of apps that keep phones awake for hours, so the edition `play` does that on
   battery only when the user chooses *maximum*.
+- A messenger that is turned off, or that waits for its owner because its link or its key is over,
+  has no connection and does not count as in use.
 - The hold belongs to the service and goes with it (`ServiceHold`). It ends by itself after
   an hour unless a pulse renews it. On a charger it is let go while the phone is hot: above
   45 °C, or when Android reports that it has to throttle.
@@ -64,11 +66,11 @@ Nobody looks at a phone that lies on a shelf, so what stops there has to come ba
 | The phone restarts, or the app is updated | `BOOT_COMPLETED` and `MY_PACKAGE_REPLACED` start the service, also `QUICKBOOT_POWERON` of phones that only seem to switch off. Nothing runs before the phone was unlocked once: the files of the app cannot be read until then |
 | Android ends the process | `START_STICKY` brings the service back, or the next pulse does. While the phone charges, the pulse asks for the job of the charger again |
 | Android does not let the service start | Each wake is another chance, and the pulse comes once an hour. The user hears of it once until it runs again or the app was opened, however many processes try |
-| The user presses *Stop* | Everything stops until the app is opened. A restart, an update, the charger and a routine do not undo it |
+| The user presses *Stop* | Everything stops until the app is opened. A restart, an update, the charger and a routine do not undo it. Whoever has the app open starts it again with *Start now* on *Server* |
 | The agent ends by itself | It starts again at once, but only once in ten minutes |
 | It cannot start, or has ended twice | The service stays, says that the agents are paused, and `Recovery` tries again after 1, 5 and 15 minutes and then every hour. The user hears of it once, until the agents have worked for ten minutes |
 | The app itself ended three times within ten seconds of its start | `StartGuard` starts it without the agents, so that the chats can be read. With nobody looking they get another chance after 15 minutes, 1 hour and then every 6 hours. An open app asks the user instead |
-| A messenger cannot go on without the user | A notification for each, once until it works again. The inbox has it too |
+| A messenger cannot go on without the user | A notification for each, once until it works again. The runtime tells of a link that is over and of a blocked number (`StopNotice`), and the app of everything else (`MessengerNews`). The inbox and *Server* have it too, with what to do |
 | The agents were gone for 15 minutes or more | When they are back a notification says from when to when, and why. *Server* shows it as well |
 
 The service writes down that it is alive with each pulse and when the phone is turned off
@@ -130,7 +132,9 @@ Channels stay connected. A message to the phone is a person who asks.
 
 WhatsApp decrypts before the runtime hears of a message, and must not fall asleep between that
 and the disk. So its connection holds a lease of its own, from the first frame until its queue is
-empty and never longer than the time it asked for.
+empty and never longer than the time it asked for. While it fetches what waited, the short pause
+between two batches belongs to that. The lease and the hold of the service are two locks that know
+nothing of each other: the phone sleeps when both are gone, and letting go of one never ends the other.
 
 ## How late a routine may be
 
@@ -217,13 +221,16 @@ on a desk.
    The platform side ends them after a time limit, so a crash cannot leak one.
 3. **One reconnect policy** for every socket: random delays that grow to 15 seconds
    in the foreground and to minutes in the background, and none while there is no
-   network. A connectivity change tries again at once. A connection that died without
-   a word is noticed by the system (TCP keepalive), not by pings with a timer.
+   network. A connectivity change tries again at once, and connections that are open
+   are looked at. A connection that died without
+   a word is noticed by the system (TCP keepalive), not by pings with a timer, except where
+   the protocol has a heartbeat (Discord, WhatsApp).
    No timer advances while the phone sleeps, so whenever the system wakes it the
    channels look at the clock that counted the sleep (`Clock.elapsed`): waits that are
    over end, a heartbeat that is late is sent or the connection renewed, a request
    that is overdue is asked again, and a quiet socket gets one ping
-   (`ChecksConnection`).
+   (`ChecksConnection`). For WhatsApp this ping has 6 seconds. The look holds the phone awake
+   for 15 seconds at most, and a connection that is dead is replaced within them.
 4. **Offline costs nothing.** Attempts are not spent and nothing is polled until the
    system reports a network.
 5. **Streaming is batched.** The gateway sends text every 60 to 100 ms. The screen shows
@@ -258,7 +265,7 @@ count every timer that fires.
 | The gateway with OpenClaw clients | 60 | The protocol wants a `tick`. One timer serves all clients, at the longest interval that is safe for them |
 | Slack | 0 | Slack sends its own pings |
 | Discord | 87 | The heartbeat, every 41 s as Discord demands |
-| WhatsApp | 0 from the channel | The connection asks whether the server is there when nothing arrived for 30 s, at most 120 times an hour. While the processor sleeps they wait, and a message that arrives wakes it |
+| WhatsApp | 0 from the channel | The connection asks whether the server is there when nothing arrived for 30 s, at most 120 times an hour. While the processor sleeps they wait, and a message that arrives wakes it. Turned off or not linked: nothing |
 | Telegram | 72 | A request is held for 50 s, the longest Telegram allows |
 | Signal over a socket | 0 | |
 | Signal with a server in the mode `normal` | 120 | It has to be asked, and holds a request for 30 s |

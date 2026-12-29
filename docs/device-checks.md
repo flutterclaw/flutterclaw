@@ -138,7 +138,8 @@ Repeat 28 and 29 with the oldest iPhone there is.
     14, 15 and 16: restart the phone and unlock it without opening the app. The notice "Your agents can be reached" appears and the
     messenger is answered. The same after an update of the app, after `adb shell am kill ai.flutterclaw.flutterclaw`, and after
     many large apps were opened one after the other. Press *Stop* in it, then connect the charger, wait for a routine and restart
-    the phone: it stays off until the app is opened. Do the same with *While the phone charges*.
+    the phone: it stays off until the app is opened. Press *Stop* once more with the app open: *Server* says that it is not
+    running, and *Start now* starts it. Do the same with *While the phone charges*.
 49. Choose *While the phone charges* and leave the app. Connect and disconnect the charger twice. The notice comes and goes each time,
     also after a restart and after an update of the app.
 50. Let an agent run `pkill -9 -f flutterclaw` in Linux. It may end other commands, and the app goes on.
@@ -149,7 +150,8 @@ Repeat 28 and 29 with the oldest iPhone there is.
 52. Turn the phone off for an hour, then on, and unlock it. A notice says from when to when the agents were off, because the phone
     was off, and *Server* says it too. Restart it right after that: there is no other notice.
 53. Take the key of the Telegram bot back in Telegram while the app is not on the screen. A notice says that Telegram doesn’t work,
-    once, also after a restart. It goes when a new key works.
+    once, also after a restart. It goes when a new key works. Remove the phone from the linked devices of WhatsApp: one
+    notice says that it is not linked any more and opens the page with *Link again*.
 54. On a Xiaomi and a Samsung phone with its usual settings for the battery, not exempt: do 48. Write down what does not come back,
     because these makers have limits of their own.
 

@@ -115,6 +115,23 @@ void main() {
     expect(await phone.there(_answers), 1);
   });
 
+  test('a router that starts again gives the phone the same address, and it is '
+      'connected again', () async {
+    final phone = _phone();
+    await phone.open();
+    await phone.link();
+    phone.change(isForeground: false);
+    final connections = await phone.there(_connections);
+    await phone.there((client) => client.isDead = true);
+    phone.change(isOnline: false, addresses: const []);
+    await eventually(() => !phone.core.host.system.value!.isOnline);
+    phone.change(isOnline: true, addresses: const ['192.168.1.20']);
+    await phone.eventuallyThere((client) => !client.isDead && client.isRunning);
+    expect(await phone.there(_connections), connections + 1);
+    await phone.there((client) => client.ownerWrites('Back again?'));
+    await phone.eventuallyThere((client) => client.sent.isNotEmpty);
+  });
+
   test('nothing holds the phone awake for it when it is off or its link is '
       'over', () async {
     final phone = _phone();

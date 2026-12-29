@@ -35,6 +35,25 @@ again. Sending the same id again sends the stored message, whatever the caller s
 the connection ends before the server answers, the outcome is *unknown*, and only the
 caller can decide to send again.
 
+## Whether the connection is there
+
+A connection can die without a word: the phone slept, the router forgot it, the network is another
+one. Two things find out.
+
+- While the processor runs, a ping goes out when nothing arrived for 30 s. If nothing arrives in the 20 s
+  after it, the connection has ended.
+- Timers stand still while the phone sleeps. So `checkConnection()` looks at the clock that counted
+  the sleep. A ping or a query that is overdue ends the connection at once. If the server was heard
+  within the last 6 s all is well, and otherwise it gets one ping with 6 s to answer. An attempt to
+  connect that has taken too long is given up as well.
+
+`checkConnection()` runs after each pulse of the service, whenever the system wakes the app, and when
+the network has changed; see [energy.md](energy.md#rules). It also runs before a message is sent, or
+the message would go into a dead connection and its outcome would be unknown. Such a message
+waits and goes out over the next connection. A dead socket is dropped without a farewell, so that the
+next attempt begins while the phone is still awake. What people wrote meanwhile waits at the server, and
+is answered once.
+
 ## A message that arrives
 
 1. It is decrypted, and stored in the inbox in the same transaction as the new state.
@@ -124,7 +143,9 @@ Files that are sent are encrypted before they leave the phone, with a key of the
 
 `FakeWhatsAppServer` in `testing.dart` speaks the protocol, with phones that link and
 encrypt. Several real clients can talk to each other through it, and
-`fc_daemon/test/whatsapp_end_to_end_test.dart` runs a whole agent behind one.
+`fc_daemon/test/whatsapp_end_to_end_test.dart` runs a whole agent behind one, also through a sleep
+in which the connection died. `test/boot/messenger_test.dart` of the app follows a pulse, another
+network, a restart and a removed link from the system down to a `FakeWhatsApp`.
 
 The fake was written from the same knowledge as the client, so it cannot notice where both are
 wrong. Three things look past it:
