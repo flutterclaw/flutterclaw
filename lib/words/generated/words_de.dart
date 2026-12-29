@@ -263,6 +263,9 @@ class WordsDe extends Words {
   String get accountsKeyRefused => 'Schlüssel abgelehnt';
 
   @override
+  String get accountsKeyRestricted => 'Schlüssel fehlt eine Berechtigung';
+
+  @override
   String get accountsNoCredit => 'Kein Guthaben mehr';
 
   @override
@@ -424,6 +427,15 @@ class WordsDe extends Words {
   @override
   String get accountsRefusedText =>
       'Er wurde vielleicht gelöscht oder ist abgelaufen. Bis du ihn ersetzt, können Agenten mit diesen Modellen nicht antworten.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'Dieser Schlüssel darf die Modelle von $company nicht verwenden';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'Ändere dort seine Berechtigungen oder verwende einen anderen Schlüssel. Bis dahin können Agenten mit diesen Modellen nicht antworten.';
 
   @override
   String accountsCreditTitle(String company) {

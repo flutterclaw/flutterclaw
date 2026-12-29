@@ -62,7 +62,7 @@ final class AttemptRunner {
         timeout: limit,
       );
       if (!response.isSuccess) {
-        throw await _refusal(response, request.secrets);
+        throw await _refusal(response, request.secrets, call);
       }
       final events = StreamIterator(transport.events(response));
       final decoder = transport.decoder(call, (event) {
@@ -90,6 +90,7 @@ final class AttemptRunner {
   Future<LlmException> _refusal(
     WireResponse response,
     List<String> secrets,
+    RouteCall call,
   ) async {
     final location = response.headers['location'];
     final text = await response.readText();
@@ -106,6 +107,7 @@ final class AttemptRunner {
       ProviderError.fromResponse(response.status, response.headers, text),
       now: _clock.now(),
       secrets: secrets,
+      isSignIn: call.isSignIn,
     );
   }
 

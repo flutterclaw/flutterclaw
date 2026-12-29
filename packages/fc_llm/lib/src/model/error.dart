@@ -5,6 +5,9 @@ import 'package:meta/meta.dart';
 enum LlmFailure {
   auth,
   authPermanent,
+
+  /// The key is right, but whoever made it left out a permission it needs.
+  keyRestricted,
   billing,
   rateLimit,
   upstreamRateLimit,

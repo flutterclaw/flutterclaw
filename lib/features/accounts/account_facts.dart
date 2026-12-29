@@ -12,6 +12,9 @@ enum AccountHealth {
   /// The key was deleted, has expired or never worked.
   keyRefused,
 
+  /// The company knows the key, but it may not use the models.
+  keyRestricted,
+
   /// The sign-in has ended.
   signedOut,
 
@@ -26,7 +29,7 @@ enum AccountHealth {
   /// Nothing works until the user does something. An answer that failed
   /// otherwise may work the next time.
   bool get needsUser => switch (this) {
-    keyRefused || signedOut || noCredit || planUsedUp => true,
+    keyRefused || keyRestricted || signedOut || noCredit || planUsedUp => true,
     connected || failing || notConnected => false,
   };
 }
@@ -39,6 +42,7 @@ AccountHealth healthOf(ProviderView account) =>
         hasSignedIn(account)
             ? AccountHealth.signedOut
             : AccountHealth.keyRefused,
+      LlmFailure.keyRestricted => AccountHealth.keyRestricted,
       LlmFailure.billing =>
         companyOf(account.id).billing == Billing.plan
             ? AccountHealth.planUsedUp

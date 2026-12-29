@@ -270,6 +270,9 @@ class WordsUk extends Words {
   String get accountsKeyRefused => 'Ключ не прийнято';
 
   @override
+  String get accountsKeyRestricted => 'Ключу бракує дозволу';
+
+  @override
   String get accountsNoCredit => 'Немає коштів';
 
   @override
@@ -433,6 +436,15 @@ class WordsUk extends Words {
   @override
   String get accountsRefusedText =>
       'Можливо, його видалено чи термін дії минув. Доки ви його не заміните, агенти з цими моделями не зможуть відповідати.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'Цьому ключу не можна використовувати моделі $company';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'Змініть там його дозволи або використайте інший ключ. Доти агенти з цими моделями не зможуть відповідати.';
 
   @override
   String accountsCreditTitle(String company) {

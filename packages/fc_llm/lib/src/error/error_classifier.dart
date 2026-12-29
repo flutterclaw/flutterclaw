@@ -7,13 +7,19 @@ import 'provider_error.dart';
 import 'retry_after.dart';
 import 'size_patterns.dart' as sizes;
 
-/// Turns a refusal into an exception that is safe to show.
+/// Turns a refusal into an exception that is safe to show. [isSignIn] when it
+/// was a sign-in that was refused, not a key.
 LlmException describeProviderError(
   ProviderError error, {
   required DateTime now,
   Iterable<String> secrets = const [],
+  bool isSignIn = false,
 }) {
-  final failure = classifyProviderError(error);
+  final failure = switch (classifyProviderError(error)) {
+    // Nobody chose the permissions of a sign-in; a new one brings them all.
+    LlmFailure.keyRestricted when isSignIn => LlmFailure.auth,
+    final failure => failure,
+  };
   final text = safeText(error.message, secrets: secrets);
   final code = error.code.isEmpty ? error.type : error.code;
   return LlmException(
@@ -24,6 +30,18 @@ LlmException describeProviderError(
     retryAfter: retryAfterOf(error, now),
   );
 }
+
+/// "You have insufficient permissions for this operation. Missing scopes:
+/// api.responses.write", in lower case. OpenAI says it with 401 and with 403.
+final RegExp _missingScopes = RegExp(r'\bmissing scopes?: *([a-z]\S*)');
+
+/// Whether a key was refused only because it may not use the Responses API.
+bool lacksResponses(LlmException error) =>
+    error.failure == LlmFailure.keyRestricted &&
+    (_missingScopes
+            .firstMatch(error.message.toLowerCase())?[1]
+            ?.startsWith('api.responses.') ??
+        false);
 
 String _fallbackMessage(int? status) => status == null
     ? 'The provider reported an error without a description.'
@@ -128,6 +146,7 @@ final RegExp _connectToUpstream = RegExp(
 );
 
 LlmFailure _status401(String text, String code) {
+  if (_missingScopes.hasMatch(text)) return LlmFailure.keyRestricted;
   // A proxy that cannot reach its upstream may answer 401 without ever having
   // looked at the key.
   if (_has(text, words.connectRefused) || _connectToUpstream.hasMatch(text)) {
@@ -147,6 +166,7 @@ LlmFailure _status403(
   String code,
   String type,
 ) {
+  if (_missingScopes.hasMatch(text)) return LlmFailure.keyRestricted;
   final region =
       _has(text, words.regionBlocked) || words.regionBlocked.contains(code);
   final wall =

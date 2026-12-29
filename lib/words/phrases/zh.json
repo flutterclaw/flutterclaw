@@ -497,6 +497,7 @@
   "The phone was too hot, so the agent stopped.": "手机过热，智能体已停止。",
   "The app was closed before the answer was complete.": "应用在回答完成前关闭了。",
   "The AI provider does not accept the sign-in any more. The key may have expired.": "AI 提供商不再接受此登录信息。密钥可能已过期。",
+  "The key is not allowed to do this. Change its permissions at the AI provider, or use another key.": "此密钥无权执行此操作。请在 AI 提供商处更改其权限，或使用其他密钥。",
   "There is no credit left at the AI provider.": "AI 提供商的余额已用完。",
   "The limit of the AI provider is reached. This passes by itself after some time.": "已达到 AI 提供商的使用上限。过一段时间会自动恢复。",
   "The AI provider is overloaded. This usually passes within a minute.": "AI 提供商负载过高。通常一分钟内恢复。",

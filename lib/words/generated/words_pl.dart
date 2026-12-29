@@ -272,6 +272,9 @@ class WordsPl extends Words {
   String get accountsKeyRefused => 'Klucz nieprzyjęty';
 
   @override
+  String get accountsKeyRestricted => 'Klucz nie ma uprawnienia';
+
+  @override
   String get accountsNoCredit => 'Brak środków';
 
   @override
@@ -435,6 +438,15 @@ class WordsPl extends Words {
   @override
   String get accountsRefusedText =>
       'Mógł zostać usunięty albo wygasnąć. Dopóki go nie zastąpisz, agenci korzystający z tych modeli nie będą mogli odpowiadać.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'Ten klucz nie może używać modeli $company';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'Zmień tam jego uprawnienia lub użyj innego klucza. Do tego czasu agenci korzystający z tych modeli nie mogą odpowiadać.';
 
   @override
   String accountsCreditTitle(String company) {

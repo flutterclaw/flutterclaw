@@ -250,6 +250,9 @@ class WordsZh extends Words {
   String get accountsKeyRefused => '密钥未被接受';
 
   @override
+  String get accountsKeyRestricted => '密钥缺少权限';
+
+  @override
   String get accountsNoCredit => '余额已用完';
 
   @override
@@ -401,6 +404,14 @@ class WordsZh extends Words {
 
   @override
   String get accountsRefusedText => '它可能已被删除或已过期。在更换之前，使用这些模型的智能体无法回答。';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return '此密钥不能使用 $company 的模型';
+  }
+
+  @override
+  String get accountsRestrictedText => '请在那里更改其权限，或使用其他密钥。在此之前，使用这些模型的智能体无法回答。';
 
   @override
   String accountsCreditTitle(String company) {

@@ -61,6 +61,9 @@ final class FakeLlm with ScriptedLive implements LlmBackend {
   /// What a check of stored credentials ends with.
   LlmException? checkError;
 
+  /// What [problemOf] tells of every provider.
+  LlmProblem? problem;
+
   /// Answers with [text], in pieces of [chunk] characters.
   static ScriptedReply say(
     String text, {
@@ -242,7 +245,7 @@ final class FakeLlm with ScriptedLive implements LlmBackend {
   void cancelSignIn(String id) {}
 
   @override
-  LlmProblem? problemOf(String providerId) => null;
+  LlmProblem? problemOf(String providerId) => problem;
 
   @override
   Map<String, CredentialRest> restsOf(String providerId) => const {};

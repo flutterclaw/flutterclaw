@@ -497,6 +497,7 @@
   "The phone was too hot, so the agent stopped.": "โทรศัพท์ร้อนเกินไป เอเจนต์จึงหยุด",
   "The app was closed before the answer was complete.": "แอปถูกปิดก่อนคำตอบจะเสร็จ",
   "The AI provider does not accept the sign-in any more. The key may have expired.": "ผู้ให้บริการ AI ไม่ยอมรับการลงชื่อเข้าใช้นี้แล้ว คีย์อาจหมดอายุ",
+  "The key is not allowed to do this. Change its permissions at the AI provider, or use another key.": "คีย์นี้ไม่มีสิทธิ์ทำสิ่งนี้ เปลี่ยนสิทธิ์ของคีย์ที่ผู้ให้บริการ AI หรือใช้คีย์อื่น",
   "There is no credit left at the AI provider.": "เครดิตของคุณที่ผู้ให้บริการ AI หมดแล้ว",
   "The limit of the AI provider is reached. This passes by itself after some time.": "ถึงขีดจำกัดของผู้ให้บริการ AI แล้ว รอสักพักแล้วจะใช้ได้อีกครั้งเอง",
   "The AI provider is overloaded. This usually passes within a minute.": "ผู้ให้บริการ AI มีคนใช้มากเกินไป มักกลับมาใช้ได้ภายในหนึ่งนาที",
