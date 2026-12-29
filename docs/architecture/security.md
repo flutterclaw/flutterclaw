@@ -123,6 +123,9 @@ else, and it marks nothing as read and reacts to nobody, so no mistake above it 
 name of the user. Whoever writes in that chat holds the phone of the user, so linking makes the
 account an owner. With `number`, WhatsApp is a messenger like the others.
 
+Which devices an account has is what the servers of WhatsApp say, as for WhatsApp Web. Whoever
+controls them could add a device and speak to the agent as the user. This is not noticed here.
+
 The keys of the link are in `whatsapp/whatsapp.db`, encrypted with a key from the keychain
 that never leaves this phone. An old copy, or a second phone with the same keys, would use a
 key of the ratchet twice. So no backup has them: the backup that the app makes leaves the
