@@ -54,11 +54,35 @@ VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?)''',
     return rows.length == 1 ? _codec.deliveryFromRow(rows.single) : null;
   }
 
-  /// What arrived in a chat, and what was changed there, newest first.
-  List<Delivery> sentTo(DeliveryTarget chat, {int limit = 200}) => [
+  /// What arrived in a chat, newest first.
+  List<Delivery> sentTo(DeliveryTarget chat, {int limit = 200}) =>
+      _in(chat, "status = 'sent'", 'IS NULL', limit);
+
+  /// What was changed in a chat afterwards, newest first, or is going to be with
+  /// [alsoWaiting].
+  List<Delivery> changesIn(
+    DeliveryTarget chat, {
+    bool alsoWaiting = false,
+    int limit = 1000,
+  }) => _in(
+    chat,
+    alsoWaiting
+        ? "status IN ('sent', 'sending', 'pending')"
+        : "status = 'sent'",
+    'IS NOT NULL',
+    limit,
+  );
+
+  List<Delivery> _in(
+    DeliveryTarget chat,
+    String state,
+    String change,
+    int limit,
+  ) => [
     for (final row in _db.select(
-      "SELECT * FROM deliveries WHERE status = 'sent' AND channel = ? "
+      'SELECT * FROM deliveries WHERE $state AND channel = ? '
       "AND json_extract(message_json, '\$.target.chat_id') = ? "
+      "AND json_extract(message_json, '\$.change') $change "
       'ORDER BY created_at DESC, rowid DESC LIMIT ?',
       [chat.channel, chat.chatId, limit],
     ))

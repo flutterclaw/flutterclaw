@@ -928,6 +928,7 @@
   "Old text: {text}": "On the card of a step of the agent. In a sentence without a subject, the subject is the agent",
   "New text: {text}": "On the card of a step of the agent. In a sentence without a subject, the subject is the agent",
   "Memory updated": "On the card of a step of the agent. In a sentence without a subject, the subject is the agent",
+  "the message that is being answered": "",
   "Take the reaction away from: {text}": "",
   "React with {sign} to: {text}": "",
   "Message until now: {text}": "",
