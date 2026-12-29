@@ -154,18 +154,22 @@ final class LocalCronTriggers implements CronTriggers {
   static String _hashOf(String key) => '${sha256.convert(utf8.encode(key))}';
 
   @override
+  bool isHookKey(String jobId, String key) {
+    final hash = _events.watch(jobId)?.hookHash;
+    // The same work for a routine that does not exist.
+    return constantTimeEquals(_hashOf(key), hash ?? _hashOf(jobId)) &&
+        hash != null;
+  }
+
+  @override
   HookAnswer receiveHook(
     String jobId, {
     required String key,
     required String body,
     String? eventId,
   }) {
-    final hash = _events.watch(jobId)?.hookHash;
     final job = _kernel.store.cron.find(jobId);
-    if (!constantTimeEquals(_hashOf(key), hash ?? '') || hash == null) {
-      return HookAnswer.refused;
-    }
-    if (job == null) return HookAnswer.refused;
+    if (job == null || !isHookKey(jobId, key)) return HookAnswer.refused;
     if (job.schedule case RunWhen(trigger: WebhookCame())) {
       if (!_host.isEnabled || job.state != CronJobState.active) {
         return HookAnswer.off;

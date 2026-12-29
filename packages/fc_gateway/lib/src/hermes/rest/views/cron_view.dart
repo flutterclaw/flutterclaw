@@ -29,6 +29,9 @@ String scheduleDisplay(CronSchedule schedule) => switch (schedule) {
   // Hermes has no such schedule. Clients show the words of a kind they do not
   // know, and send them back as they are.
   RunByHand() => 'manual',
+  // Always in English: a client sends the words back, and they must still be
+  // the same when the phone speaks another language by then.
+  RunWhen(:final trigger) => describeTrigger(trigger, const Phrases()),
 };
 
 String _minute(DateTime at) =>
@@ -43,6 +46,7 @@ JsonMap _schedule(CronSchedule schedule) => {
     },
     RunOnCron(:final expression) => {'kind': 'cron', 'expr': expression},
     RunByHand() => {'kind': 'manual'},
+    RunWhen() => {'kind': 'event'},
   },
   'display': scheduleDisplay(schedule),
 };
@@ -98,6 +102,11 @@ JsonMap cronJobView(ClawRuntime runtime, CronJob job) {
     'context_from': null,
     'schedule': _schedule(job.schedule),
     'schedule_display': scheduleDisplay(job.schedule),
+    // Ours: what the job waits for, and what is known about it.
+    if (job.schedule case RunWhen(:final trigger)) ...{
+      'trigger': trigger.toJson(),
+      'trigger_state': _triggerState(runtime.cron.triggers.stateOf(job.id)),
+    },
     'repeat': {'times': job.repeatLimit, 'completed': job.runCount},
     'enabled': job.state == CronJobState.active,
     'state': cronState(job.state),
@@ -134,6 +143,13 @@ JsonMap cronJobView(ClawRuntime runtime, CronJob job) {
     'external_scheduler': false,
   };
 }
+
+JsonMap _triggerState(TriggerState state) => {
+  'looked_at': isoTime(state.lookedAt),
+  'changed_at': isoTime(state.changedAt),
+  'problem': state.problem,
+  'has_key': state.hasHookKey,
+};
 
 /// A run as a row of the execution ledger of Hermes.
 JsonMap _execution(CronRun run) => {

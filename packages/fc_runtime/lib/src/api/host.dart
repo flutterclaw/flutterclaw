@@ -297,6 +297,20 @@ abstract interface class PlaceWatcher {
   Future<void> confirm(String id);
 }
 
+/// For a computer, which stays where it is.
+final class NoPlaces implements PlaceWatcher {
+  const NoPlaces();
+
+  @override
+  Future<void> watch(List<WatchedPlace> places) async {}
+
+  @override
+  Stream<PlaceCrossing> get crossings => const Stream.empty();
+
+  @override
+  Future<void> confirm(String id) async {}
+}
+
 @immutable
 final class WatchedPlace {
   const WatchedPlace({

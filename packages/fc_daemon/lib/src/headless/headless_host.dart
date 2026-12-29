@@ -65,6 +65,9 @@ final class HeadlessHost implements HostServices {
   @override
   final TimerWakes wakes = TimerWakes();
 
+  @override
+  PlaceWatcher get places => const NoPlaces();
+
   void close() {
     wakes.close();
     unawaited(_notices.close());

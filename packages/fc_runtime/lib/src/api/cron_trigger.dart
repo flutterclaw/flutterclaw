@@ -254,6 +254,10 @@ abstract interface class CronTriggers {
   /// The key is returned this one time and can be read nowhere afterwards.
   Future<String> renewHookKey(String jobId);
 
+  /// Whether [key] opens the webhook of [jobId], to ask before anything that
+  /// was sent is read.
+  bool isHookKey(String jobId, String key);
+
   /// Takes what a program sent to the webhook of [jobId]. It is on disk when
   /// this returns. The same [eventId] counts once.
   HookAnswer receiveHook(

@@ -95,6 +95,9 @@ final class HostProxy implements HostServices {
   late final WakeScheduler wakes = _Wakes(_host);
 
   @override
+  late final PlaceWatcher places = _Places(_host);
+
+  @override
   late final HostNotifier notifier = _Notifier(_host);
 
   late final _Tools _tools = _Tools(_host);
@@ -340,6 +343,25 @@ final class _Wakes implements WakeScheduler {
 
   @override
   Future<void> schedule(DateTime? at) => _host.run((h) => h.wakes.schedule(at));
+}
+
+final class _Places implements PlaceWatcher {
+  _Places(this._host);
+
+  final Remote<HostServices> _host;
+
+  @override
+  late final Stream<PlaceCrossing> crossings = _host
+      .watch<PlaceCrossing>((h) => h.places.crossings)
+      .handleError((_) {}, test: (error) => error is RemoteGone)
+      .asBroadcastStream();
+
+  @override
+  Future<void> watch(List<WatchedPlace> places) =>
+      _host.run((h) => h.places.watch(places));
+
+  @override
+  Future<void> confirm(String id) => _host.run((h) => h.places.confirm(id));
 }
 
 final class _Notifier implements HostNotifier {

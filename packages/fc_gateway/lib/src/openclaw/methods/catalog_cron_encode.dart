@@ -12,8 +12,15 @@ String cronStatusOf(String status) => switch (status) {
 /// time: one that runs only when somebody starts it is a disabled one for then.
 const String byHandExpression = '59 23 29 2 *';
 
-JsonMap _schedule(CronJob job) => switch (job.schedule) {
-  RunByHand() => {'kind': 'cron', 'expr': byHandExpression},
+JsonMap cronScheduleView(CronJob job) => switch (job.schedule) {
+  // The words are in `description`. A job that looks at something does so as
+  // often as this says.
+  RunWhen(trigger: LooksAgain(:final every)) => {
+    'kind': 'every',
+    'everyMs': every.inMilliseconds,
+    'anchorMs': job.createdAt.millisecondsSinceEpoch,
+  },
+  RunByHand() || RunWhen() => {'kind': 'cron', 'expr': byHandExpression},
   RunOnce(:final at) => {'kind': 'at', 'at': at.toUtc().toIso8601String()},
   RunEvery(:final interval) => {
     'kind': 'every',
@@ -43,7 +50,11 @@ JsonMap cronJobView(CronJob job, {DateTime? runningSince}) {
     'createdAtMs': job.createdAt.millisecondsSinceEpoch,
     'updatedAtMs': (job.lastRunAt ?? job.createdAt).millisecondsSinceEpoch,
     'configRevision': '${job.revision}',
-    'schedule': _schedule(job),
+    'description': switch (job.schedule) {
+      RunWhen(:final trigger) => describeTrigger(trigger, const Phrases()),
+      _ => null,
+    },
+    'schedule': cronScheduleView(job),
     // Here it stays in the list as done. Clients take silence for yes.
     'deleteAfterRun': job.schedule is RunOnce ? false : null,
     'sessionTarget': 'isolated',

@@ -145,6 +145,79 @@ void main() {
     expect(cron.runs('${made['id']}'), isEmpty);
   });
 
+  test('a routine that waits for something can be read and written', () async {
+    final rest = await Rest.open();
+    final cron = rest.phone.runtime.cron;
+    const trigger = {
+      'event': 'message',
+      'channel': 'telegram',
+      'text': 'doorbell',
+    };
+    final made = await rest.ok(
+      'POST',
+      '/api/cron/jobs',
+      body: {'name': 'Door', 'prompt': 'Who was it?', 'trigger': trigger},
+    );
+    final path = '/api/cron/jobs/${made['id']}';
+    final display = made['schedule_display'];
+    expect(display, contains('When a message comes'));
+    expect(made['schedule'], {'kind': 'event', 'display': display});
+    expect(made['trigger'], trigger);
+    expect(made['trigger_state'], {
+      'looked_at': null,
+      'changed_at': null,
+      'problem': null,
+      'has_key': false,
+    });
+    expect((made['enabled'], made['next_run_at']), (true, null));
+
+    // What a client of Hermes sends back when somebody changes the name.
+    final renamed = await rest.ok(
+      'PUT',
+      path,
+      body: {
+        'updates': {'name': 'Doors', 'schedule': display},
+      },
+    );
+    expect(renamed['name'], 'Doors');
+    expect(renamed['trigger'], trigger);
+    final other = await rest.ok(
+      'PUT',
+      path,
+      body: {
+        'updates': {
+          'schedule': display,
+          'trigger': {'event': 'charger'},
+        },
+      },
+    );
+    expect(other['trigger'], {'event': 'charger'});
+    final timed = await rest.ok(
+      'PUT',
+      path,
+      body: {
+        'updates': {'schedule': 'every 2h'},
+      },
+    );
+    expect(timed.containsKey('trigger'), isFalse);
+    expect(cron.jobs().single.schedule, isA<RunEvery>());
+
+    for (final wrong in [
+      'charger',
+      {'event': 'full moon'},
+      {'event': 'page', 'url': 'http://192.168.1.1/'},
+    ]) {
+      final reply = await rest.send(
+        'PUT',
+        path,
+        body: {
+          'updates': {'trigger': wrong},
+        },
+      );
+      expect(reply.status, inInclusiveRange(400, 422), reason: '$wrong');
+    }
+  });
+
   test('a routine and its run say that nobody has read the result', () async {
     final rest = await Rest.open();
     rest.phone.model.says('Nothing new.');
