@@ -7018,6 +7018,18 @@ abstract class Words {
   /// **'Load'**
   String get chatLoadImage;
 
+  /// Button: loads all pictures from the internet that an answer shows, not only the next one
+  ///
+  /// In en, this message translates to:
+  /// **'Load all'**
+  String get chatLoadImages;
+
+  /// Title of a card for pictures from the internet that are not loaded yet. Their sites stand below it
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 picture} other{{count} pictures}}'**
+  String chatImagesFrom(int count);
+
   /// No description provided for @chatMissingImage.
   ///
   /// In en, this message translates to:
@@ -7269,6 +7281,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Older messages were summarized'**
   String get chatCompacted;
+
+  /// Title of a sheet with what the agent keeps of the older messages of a chat
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get chatSummary;
+
+  /// No description provided for @chatSummaryWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'This is what the agent remembers of the older messages. You can still read them above.'**
+  String get chatSummaryWhat;
 
   /// Mark in the chat: what came after that message is gone
   ///
@@ -7641,6 +7665,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Share chat'**
   String get chatShare;
+
+  /// Button below “Share chat”: the file also has the tools the agent used, the beginning of their results, and the model
+  ///
+  /// In en, this message translates to:
+  /// **'Share with all steps'**
+  String get chatShareWork;
 
   /// No description provided for @chatFindOther.
   ///
@@ -8104,11 +8134,29 @@ abstract class Words {
   /// **'{percent} used. When it is full, older messages are summarized.'**
   String chatMemoryLow(String percent);
 
+  /// tokens is a number with its unit, such as “100K tokens”
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} used. Older messages are summarized at {tokens}.'**
+  String chatMemoryUntil(String percent, String tokens);
+
   /// No description provided for @chatMemoryHigh.
   ///
   /// In en, this message translates to:
   /// **'{percent} used. Older messages will be summarized soon.'**
   String chatMemoryHigh(String percent);
+
+  /// What a screen reader says for a ring at the message field that fills up. A tap shows how full the chat is
+  ///
+  /// In en, this message translates to:
+  /// **'This chat is getting long'**
+  String get chatRoomLong;
+
+  /// The same ring, when it is nearly full
+  ///
+  /// In en, this message translates to:
+  /// **'Older messages will be summarized soon'**
+  String get chatRoomSoon;
 
   /// No description provided for @chatSummarizeNow.
   ///
@@ -8235,6 +8283,30 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Stop command'**
   String get chatCommandStop;
+
+  /// Line above the message field while a command runs that the user wrote after /sh. Next to it stands “Stop command”
+  ///
+  /// In en, this message translates to:
+  /// **'Running {command}'**
+  String chatCommandRuns(String command);
+
+  /// No description provided for @chatLinuxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Linux isn’t ready'**
+  String get chatLinuxTitle;
+
+  /// Shown when the user writes a command after /sh and Linux is not installed
+  ///
+  /// In en, this message translates to:
+  /// **'Commands run in a small Linux system inside this app. Set it up once, then send the command again.'**
+  String get chatLinuxText;
+
+  /// No description provided for @chatLinuxSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up Linux'**
+  String get chatLinuxSetUp;
 
   /// Label of the field into which the user types what a running command asks for
   ///
@@ -18363,6 +18435,42 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Others can’t read your chats from the list of open apps.'**
   String get settingsPrivacyHideNote;
+
+  /// Label of a setting about pictures in the answers of agents. Its values are the next two
+  ///
+  /// In en, this message translates to:
+  /// **'Load pictures from the web'**
+  String get settingsPrivacyPictures;
+
+  /// No description provided for @settingsPrivacyPicturesAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get settingsPrivacyPicturesAlways;
+
+  /// No description provided for @settingsPrivacyPicturesAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask'**
+  String get settingsPrivacyPicturesAsk;
+
+  /// No description provided for @settingsPrivacyPicturesAlwaysText.
+  ///
+  /// In en, this message translates to:
+  /// **'You are only asked when an address could give away something private.'**
+  String get settingsPrivacyPicturesAlwaysText;
+
+  /// No description provided for @settingsPrivacyPicturesAskText.
+  ///
+  /// In en, this message translates to:
+  /// **'One tap loads all pictures of an answer.'**
+  String get settingsPrivacyPicturesAskText;
+
+  /// No description provided for @settingsPrivacyPicturesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.'**
+  String get settingsPrivacyPicturesNote;
 
   /// Switch: the app asks for it before it opens. The next ones are of this kind
   ///

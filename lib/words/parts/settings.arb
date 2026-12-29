@@ -273,6 +273,15 @@
   },
   "settingsPrivacyHideAndroid": "Hide in recent apps",
   "settingsPrivacyHideNote": "Others can’t read your chats from the list of open apps.",
+  "settingsPrivacyPictures": "Load pictures from the web",
+  "@settingsPrivacyPictures": {
+    "description": "Label of a setting about pictures in the answers of agents. Its values are the next two"
+  },
+  "settingsPrivacyPicturesAlways": "Always",
+  "settingsPrivacyPicturesAsk": "Ask",
+  "settingsPrivacyPicturesAlwaysText": "You are only asked when an address could give away something private.",
+  "settingsPrivacyPicturesAskText": "One tap loads all pictures of an answer.",
+  "settingsPrivacyPicturesNote": "Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.",
   "settingsLockFace": "Ask for Face ID",
   "@settingsLockFace": {
     "description": "Switch: the app asks for it before it opens. The next ones are of this kind"

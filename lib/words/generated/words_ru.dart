@@ -4360,6 +4360,20 @@ class WordsRu extends Words {
   String get chatLoadImage => 'Загрузить';
 
   @override
+  String get chatLoadImages => 'Load all';
+
+  @override
+  String chatImagesFrom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pictures',
+      one: '1 picture',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get chatMissingImage => 'Это изображение нельзя показать';
 
   @override
@@ -4538,6 +4552,13 @@ class WordsRu extends Words {
 
   @override
   String get chatCompacted => 'Старые сообщения сжаты в сводку';
+
+  @override
+  String get chatSummary => 'Summary';
+
+  @override
+  String get chatSummaryWhat =>
+      'This is what the agent remembers of the older messages. You can still read them above.';
 
   @override
   String get chatRewound => 'Вы вернулись к более раннему сообщению';
@@ -4768,6 +4789,9 @@ class WordsRu extends Words {
 
   @override
   String get chatShare => 'Поделиться чатом';
+
+  @override
+  String get chatShareWork => 'Share with all steps';
 
   @override
   String get chatFindOther => 'Найти другой чат';
@@ -5081,9 +5105,20 @@ class WordsRu extends Words {
   }
 
   @override
+  String chatMemoryUntil(String percent, String tokens) {
+    return '$percent used. Older messages are summarized at $tokens.';
+  }
+
+  @override
   String chatMemoryHigh(String percent) {
     return 'Использовано $percent. Скоро старые сообщения будут сжаты в сводку.';
   }
+
+  @override
+  String get chatRoomLong => 'This chat is getting long';
+
+  @override
+  String get chatRoomSoon => 'Older messages will be summarized soon';
 
   @override
   String get chatSummarizeNow => 'Сжать сейчас';
@@ -5161,6 +5196,21 @@ class WordsRu extends Words {
 
   @override
   String get chatCommandStop => 'Остановить команду';
+
+  @override
+  String chatCommandRuns(String command) {
+    return 'Running $command';
+  }
+
+  @override
+  String get chatLinuxTitle => 'Linux isn’t ready';
+
+  @override
+  String get chatLinuxText =>
+      'Commands run in a small Linux system inside this app. Set it up once, then send the command again.';
+
+  @override
+  String get chatLinuxSetUp => 'Set up Linux';
 
   @override
   String get chatCommandAnswer => 'Ваш ответ';
@@ -11638,6 +11688,27 @@ class WordsRu extends Words {
   @override
   String get settingsPrivacyHideNote =>
       'Другие не смогут прочитать ваши чаты в списке открытых приложений.';
+
+  @override
+  String get settingsPrivacyPictures => 'Load pictures from the web';
+
+  @override
+  String get settingsPrivacyPicturesAlways => 'Always';
+
+  @override
+  String get settingsPrivacyPicturesAsk => 'Ask';
+
+  @override
+  String get settingsPrivacyPicturesAlwaysText =>
+      'You are only asked when an address could give away something private.';
+
+  @override
+  String get settingsPrivacyPicturesAskText =>
+      'One tap loads all pictures of an answer.';
+
+  @override
+  String get settingsPrivacyPicturesNote =>
+      'Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.';
 
   @override
   String get settingsLockFace => 'Запрашивать Face ID';

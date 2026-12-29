@@ -4349,6 +4349,20 @@ class WordsAr extends Words {
   String get chatLoadImage => 'تحميل';
 
   @override
+  String get chatLoadImages => 'Load all';
+
+  @override
+  String chatImagesFrom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pictures',
+      one: '1 picture',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get chatMissingImage => 'تعذّر عرض هذه الصورة';
 
   @override
@@ -4535,6 +4549,13 @@ class WordsAr extends Words {
 
   @override
   String get chatCompacted => 'تم تلخيص الرسائل الأقدم';
+
+  @override
+  String get chatSummary => 'Summary';
+
+  @override
+  String get chatSummaryWhat =>
+      'This is what the agent remembers of the older messages. You can still read them above.';
 
   @override
   String get chatRewound => 'رجعتَ إلى رسالة سابقة';
@@ -4763,6 +4784,9 @@ class WordsAr extends Words {
 
   @override
   String get chatShare => 'مشاركة المحادثة';
+
+  @override
+  String get chatShareWork => 'Share with all steps';
 
   @override
   String get chatFindOther => 'البحث عن محادثة أخرى';
@@ -5075,9 +5099,20 @@ class WordsAr extends Words {
   }
 
   @override
+  String chatMemoryUntil(String percent, String tokens) {
+    return '$percent used. Older messages are summarized at $tokens.';
+  }
+
+  @override
   String chatMemoryHigh(String percent) {
     return 'استُخدم $percent. ستُلخَّص الرسائل الأقدم قريبًا.';
   }
+
+  @override
+  String get chatRoomLong => 'This chat is getting long';
+
+  @override
+  String get chatRoomSoon => 'Older messages will be summarized soon';
 
   @override
   String get chatSummarizeNow => 'التلخيص الآن';
@@ -5157,6 +5192,21 @@ class WordsAr extends Words {
 
   @override
   String get chatCommandStop => 'إيقاف الأمر';
+
+  @override
+  String chatCommandRuns(String command) {
+    return 'Running $command';
+  }
+
+  @override
+  String get chatLinuxTitle => 'Linux isn’t ready';
+
+  @override
+  String get chatLinuxText =>
+      'Commands run in a small Linux system inside this app. Set it up once, then send the command again.';
+
+  @override
+  String get chatLinuxSetUp => 'Set up Linux';
 
   @override
   String get chatCommandAnswer => 'ردك';
@@ -11651,6 +11701,27 @@ class WordsAr extends Words {
   @override
   String get settingsPrivacyHideNote =>
       'لن يتمكن الآخرون من قراءة محادثاتك من قائمة التطبيقات المفتوحة.';
+
+  @override
+  String get settingsPrivacyPictures => 'Load pictures from the web';
+
+  @override
+  String get settingsPrivacyPicturesAlways => 'Always';
+
+  @override
+  String get settingsPrivacyPicturesAsk => 'Ask';
+
+  @override
+  String get settingsPrivacyPicturesAlwaysText =>
+      'You are only asked when an address could give away something private.';
+
+  @override
+  String get settingsPrivacyPicturesAskText =>
+      'One tap loads all pictures of an answer.';
+
+  @override
+  String get settingsPrivacyPicturesNote =>
+      'Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.';
 
   @override
   String get settingsLockFace => 'طلب Face ID';
