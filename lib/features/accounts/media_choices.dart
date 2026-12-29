@@ -125,6 +125,10 @@ class _MediaRowState extends ConsumerState<_MediaRow> with Acting {
     final setup = mediaWork.of(widget.task).watch(context);
     final chosen = setup.chosen;
     final first = setup.first;
+    // Where nobody is known to do it, one's own server is asked first.
+    final server = chosen == MediaChoice.automatic && first == null
+        ? setup.servers.firstOrNull
+        : null;
     final account = accounts.all
         .watch(context)
         .where((view) => view.id == chosen.id && view.isConfigured)
@@ -149,6 +153,10 @@ class _MediaRowState extends ConsumerState<_MediaRow> with Acting {
           _ when isVoice && setup.isByPhone && hasMissed => (
             words.accountsMediaPhoneMissed,
             true,
+          ),
+          _ when server != null => (
+            words.accountsVoiceToServer(companyName(context, ref, server)),
+            false,
           ),
           _ when isVoice && setup.isByPhone && canPhone == false => (
             words.accountsMediaPhoneLanguage,
@@ -235,6 +243,8 @@ class _MediaSheet extends ConsumerWidget {
               children: [
                 row(MediaChoice.automatic),
                 for (final id in setup.providers) row(MediaChoice(id)),
+                for (final id in setup.servers)
+                  row(MediaChoice(id), subtitle: words.accountsVoiceServer),
                 if (setup.hasPhone)
                   ValueListenableBuilder(
                     valueListenable: canPhone,

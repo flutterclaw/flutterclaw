@@ -97,6 +97,9 @@ final class LocalModels
   @override
   List<String> providersFor(MediaTask task) => providersAbleTo(_kernel, task);
 
+  @override
+  List<String> serversFor(MediaTask task) => serversToTry(_kernel, task);
+
   ProviderView? _view(String id) {
     final config = _settings.configFor(id);
     if (config == null) return null;
@@ -342,7 +345,7 @@ final class LocalModels
     }
     final hadProblem = _kernel.llm.problemOf(providerId)?.credentialId == keyId;
     await _vault.remove(providerId, keyId);
-    if (hadProblem) _kernel.llm.resetHealth(providerId);
+    if (hadProblem) _startAnew(providerId);
     _changed();
     return _view(providerId)!;
   }
@@ -397,6 +400,12 @@ final class LocalModels
     return _view(providerId)!;
   }
 
+  /// Forgets what the provider could not do, because something about it is new.
+  void _startAnew(String providerId) {
+    _kernel.llm.resetHealth(providerId);
+    _kernel.deafServers.forget(providerId);
+  }
+
   /// Stores an account that was checked and turns the provider on.
   Future<ProviderView> _adopt(
     ProviderConfig config, {
@@ -426,7 +435,7 @@ final class LocalModels
         },
       },
     });
-    _kernel.llm.resetHealth(id);
+    _startAnew(id);
     _asked.remove(id);
     if (defaultModel == null) await _chooseDefault(id);
     _changed();
@@ -515,7 +524,7 @@ final class LocalModels
     } finally {
       _leaving.remove(providerId);
     }
-    _kernel.llm.resetHealth(providerId);
+    _startAnew(providerId);
 
     final before = defaultFallbacks;
     final fallbacks = [

@@ -193,7 +193,9 @@ file is text of others and is marked as such, because the user may only have pas
 on. A messenger says what is a voice note; one that was forwarded does not count.
 
 Recordings are written down by the first connected account that can (`stt.*`), then
-by the recognition of the phone (`HostServices.transcribe`; iOS, Android 13 and later, and
+by the servers the user added, that of the agent's model first. Nobody knows whether those can, so they are
+tried with `whisper-1` (`guessedEars`), and one that says no is remembered in `DeafServers` until its key or
+address changes or the app starts again. The last is the recognition of the phone (`HostServices.transcribe`; iOS, Android 13 and later, and
 never over the network), which needs to know the language: `stt.language`, or the one the
 user speaks with the app. When neither can, the agent is told that it cannot
 hear, and once in a chat what the user can do about it. The inbox of the app says so

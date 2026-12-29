@@ -1152,6 +1152,15 @@ class WordsUk extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return 'Записи спершу надсилаються на $server. Не кожен сервер може перетворити їх на текст.';
+  }
+
+  @override
+  String get accountsVoiceServer =>
+      'Не кожен сервер може перетворити записи на текст.';
+
+  @override
   String get accountsVoiceByPhone =>
       'Цей телефон перетворює їх на текст, якщо може.';
 

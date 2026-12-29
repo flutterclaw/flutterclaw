@@ -1137,6 +1137,14 @@ class WordsAr extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return 'تُرسل التسجيلات إلى $server أولًا. لا يستطيع كل خادم تحويلها إلى نص.';
+  }
+
+  @override
+  String get accountsVoiceServer => 'لا يستطيع كل خادم تحويل التسجيلات إلى نص.';
+
+  @override
   String get accountsVoiceByPhone => 'يحوّلها هذا الهاتف إلى نص إن استطاع.';
 
   @override

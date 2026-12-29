@@ -1151,6 +1151,15 @@ class WordsPl extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return 'Nagrania trafiają najpierw do $server. Nie każdy serwer potrafi zamienić je na tekst.';
+  }
+
+  @override
+  String get accountsVoiceServer =>
+      'Nie każdy serwer potrafi zamienić nagrania na tekst.';
+
+  @override
   String get accountsVoiceByPhone =>
       'Ten telefon zamienia je na tekst, jeśli potrafi.';
 

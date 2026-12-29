@@ -1139,6 +1139,15 @@ class WordsNl extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return 'Opnames gaan eerst naar $server. Niet elke server kan ze omzetten in tekst.';
+  }
+
+  @override
+  String get accountsVoiceServer =>
+      'Niet elke server kan opnames omzetten in tekst.';
+
+  @override
   String get accountsVoiceByPhone =>
       'Deze telefoon zet ze om in tekst, als dat lukt.';
 

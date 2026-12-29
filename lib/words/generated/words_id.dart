@@ -1134,6 +1134,15 @@ class WordsId extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return 'Rekaman dikirim ke $server lebih dulu. Tidak semua server bisa mengubahnya menjadi teks.';
+  }
+
+  @override
+  String get accountsVoiceServer =>
+      'Tidak semua server bisa mengubah rekaman menjadi teks.';
+
+  @override
   String get accountsVoiceByPhone =>
       'Ponsel ini mengubahnya jadi teks, jika bisa.';
 
