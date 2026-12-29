@@ -76,7 +76,8 @@ class ScreenTricksTest : ScreenTest() {
         show(node(children = arrayOf(button("Send"))))
         val send = run { snapshot(50, false) }.elements.first { it.isClickable }.id
         val mail = window(node(text = "Inbox"), Rect(0, 0, 320, 230))
-        val other = window(node("com.other", children = arrayOf(button("Send", 250, "com.other"))), Rect(0, 240, 320, 470))
+        val same = button("Send", 250, "com.other")
+        val other = window(node("com.other", children = arrayOf(same)), Rect(0, 240, 320, 470))
         shadowOf(service).setWindows(listOf(mail, other))
         assertEquals("notFound", failure { tapElement(send, false, MAIL) })
         assertTrue(clicked.isEmpty())
