@@ -159,7 +159,7 @@
     "description": "Header above the switch “Show work above other apps”"
   },
   "settingsNotifyAbove": "Show work above other apps",
-  "settingsNotifyAboveNote": "When an agent works for more than a few seconds, a small pill at the edge of the screen says what it does. Tap it to open the chat, or swipe it away.",
+  "settingsNotifyAboveNote": "When an agent works for more than a few seconds, a small bubble at the edge of the screen says what it does. Tap it to open the chat, or swipe it away.",
   "@settingsNotifyAboveNote": {
     "description": "Below the switch “Show work above other apps”, only on Android"
   },

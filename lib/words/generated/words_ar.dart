@@ -12254,7 +12254,7 @@ class WordsAr extends Words {
 
   @override
   String get settingsNotifyAboveNote =>
-      'When an agent works for more than a few seconds, a small pill at the edge of the screen says what it does. Tap it to open the chat, or swipe it away.';
+      'When an agent works for more than a few seconds, a small bubble at the edge of the screen says what it does. Tap it to open the chat, or swipe it away.';
 
   @override
   String get settingsNotifyAboveAllow => 'Allow it in Android';

@@ -19279,7 +19279,7 @@ abstract class Words {
   /// Below the switch “Show work above other apps”, only on Android
   ///
   /// In en, this message translates to:
-  /// **'When an agent works for more than a few seconds, a small pill at the edge of the screen says what it does. Tap it to open the chat, or swipe it away.'**
+  /// **'When an agent works for more than a few seconds, a small bubble at the edge of the screen says what it does. Tap it to open the chat, or swipe it away.'**
   String get settingsNotifyAboveNote;
 
   /// Row that opens a page in the settings of Android, below the switch “Show work above other apps”
