@@ -128,9 +128,8 @@ stays as it is; version 1 never sent one.
 
 What a user made or set up and will miss is told after the update, by name where there is one
 (`leftover_import.dart`): rules, watchers and places without a successor, the action center, plugins,
-browser sign-ins, the sign-in for ClawHub, the web address for tasks, old Signal chats and the search
-service. Whoever had a messenger on an iPhone or iPad reads there that it is answered only while the app
-is open. The rest is only listed here. What only the edition lacks, Linux and the control of other apps in the
+browser sign-ins, the sign-in for ClawHub, the web address for tasks and old Signal chats. Whoever had a messenger on
+an iPhone or iPad reads there that it is answered only while the app is open. The rest is only listed here. What only the edition lacks, Linux and the control of other apps in the
 one from Google Play and on iOS, the app says there itself.
 
 - OAuth connections and e-mail accounts of version 1: they could not be created in
@@ -139,7 +138,6 @@ one from Google Play and on iOS, the app says there itself.
   outside the workspace, a rule with a condition that no trigger has. "What moved in" names each with its reason.
 - The connection of old Signal conversations to new messages: version 1 knew people by
   their number, Signal and version 2 by an id. The conversations stay readable.
-- Perplexity as a search service.
 - The action center, a list in which an agent put things aside for the user. What was not
   dismissed is written to `action-center.md` in the workspace of the agent, or to
   `action-center-version-1.md` if a file of that name is there.
@@ -161,3 +159,6 @@ one from Google Play and on iOS, the app says there itself.
 - Provider cookies and browser profiles.
 - Everything the iOS virtual machine contained. It was removed with version 2; see the
   changelog. There is no Linux on iOS.
+
+Version 1 listed Perplexity as a search service, but its code only answered that it was not yet implemented, so nothing
+is lost with it. Whoever had turned it on is told that the agents search with another service.

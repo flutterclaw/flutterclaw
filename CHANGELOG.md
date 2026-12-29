@@ -86,7 +86,7 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - The Linux virtual machine on iOS. It was slow, used a lot of energy and memory, and Apple does not allow what made it useful.
 - Answering for a while after an iPhone or iPad has closed the app. Messengers are answered there while the app is open: put it
   on a charger and turn on server mode.
-- E-mail accounts, and Perplexity as a search service.
+- E-mail accounts.
 - Services (MCP) that are started by a command. Services with an HTTP address work, also over the old SSE transport.
 - The tool that wrote spreadsheets. In the `full` edition an agent can use Python for it.
 - The sign-in for ClawHub.
