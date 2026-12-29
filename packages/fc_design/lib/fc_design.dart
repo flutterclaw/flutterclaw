@@ -43,6 +43,7 @@ export 'src/chat/composer/composer.dart';
 export 'src/chat/composer/connection_strip.dart';
 export 'src/chat/composer/controller.dart';
 export 'src/chat/composer/dictation.dart' show FcDictation;
+export 'src/chat/composer/gauge.dart' show FcComposerGauge;
 export 'src/chat/composer/helpers_dock.dart';
 export 'src/chat/composer/pill.dart' show FcComposerPill;
 export 'src/chat/composer/queue_strip.dart';

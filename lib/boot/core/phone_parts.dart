@@ -33,6 +33,7 @@ import '../../device/speech/sound_session.dart';
 import '../../device/speech/system_voice.dart';
 import '../../device/speech/voice_engine.dart';
 import '../../features/settings/voice_preferences.dart';
+import '../../host/notices/notice_center.dart' show NoticeCenter;
 import '../../words/words.dart';
 import '../app_paths.dart';
 
@@ -198,6 +199,15 @@ PhoneMaker realPhone({
     native: native,
     clock: clock,
   );
+  final preferences = setting.preferences;
+  final reworded = [
+    // What the phone keeps for later holds its texts already.
+    for (final changes in [
+      preferences.flag(NoticeCenter.contentSetting, or: true).changes,
+      preferences.language.changes,
+    ])
+      changes.listen((_) => phone.plannedNotices.renew().ignore()),
+  ];
   return PhoneParts(
     phone: phone,
     speech: speech,
@@ -225,6 +235,9 @@ PhoneMaker realPhone({
     isInTalk: sound.isInTalk,
     wrap: (context, child) => phone.wrap(context, child!),
     close: () async {
+      for (final subscription in reworded) {
+        await subscription.cancel();
+      }
       await phone.close();
       await recordings.close();
       await line.close();

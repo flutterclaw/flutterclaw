@@ -41,7 +41,7 @@ internal class Channels(private val context: Context) {
 
     /** Only the first value counts. After that the user decides. */
     private fun importance(topic: NoticeTopic) = when (topic) {
-        NoticeTopic.APPROVALS, NoticeTopic.QUESTIONS, NoticeTopic.REPLIES -> IMPORTANCE_HIGH
+        NoticeTopic.APPROVALS, NoticeTopic.QUESTIONS, NoticeTopic.REPLIES, NoticeTopic.REMINDERS -> IMPORTANCE_HIGH
         NoticeTopic.ROUTINES, NoticeTopic.PROBLEMS -> IMPORTANCE_DEFAULT
         NoticeTopic.STATUS -> IMPORTANCE_LOW
     }
@@ -53,6 +53,7 @@ internal class Channels(private val context: Context) {
         NoticeTopic.ROUTINES -> R.string.fc_topic_routines
         NoticeTopic.STATUS -> R.string.fc_topic_status
         NoticeTopic.PROBLEMS -> R.string.fc_topic_problems
+        NoticeTopic.REMINDERS -> R.string.fc_topic_reminders
     }
 
     companion object {

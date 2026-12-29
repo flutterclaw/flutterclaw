@@ -42,6 +42,7 @@ final class Compactor {
 
   bool get _isEnabled => _kernel.setting<bool>('compression.enabled', true);
 
+  /// Also with summaries turned off, for one that the user asks for.
   int _triggerOf(int window) => compactionTrigger(
     window,
     _kernel.setting<num>('compression.threshold', 0.5).toDouble(),

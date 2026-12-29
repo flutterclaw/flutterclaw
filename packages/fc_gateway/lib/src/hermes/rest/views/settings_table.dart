@@ -50,6 +50,7 @@ const List<Setting> settings = [
   Setting('memory.memory_char_limit', SettingType.number),
   Setting('memory.user_char_limit', SettingType.number),
   Setting('delegation.max_concurrent_children', SettingType.number),
+  Setting('delegation.max_depth', SettingType.number),
   Setting('web.search_backend', SettingType.string),
 ];
 
@@ -77,6 +78,9 @@ String describedSetting(String key, Phrases say) => switch (key) {
   'memory.user_char_limit' => say('Size of the notes about you'),
   'delegation.max_concurrent_children' => say(
     'Helpers that work at the same time',
+  ),
+  'delegation.max_depth' => say(
+    'How many levels of helpers there can be. With 1, helpers start no others',
   ),
   'web.search_backend' => say('Search service, empty to choose by itself'),
   _ => '',

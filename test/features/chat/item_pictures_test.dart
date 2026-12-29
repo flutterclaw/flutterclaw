@@ -61,6 +61,8 @@ final Map<String, List<TimelineItem>> _pages = {
       id: 'm4',
       text: 'Both pass again. The comma at the end of a list was not read.',
       model: 'Claude Haiku 5.5',
+      standsInFor: 'battery',
+      effort: 'high',
       footer:
           'claude-haiku-5.5 · 41% · '
           '~/projects/parser/packages/reader-of-lists-and-tables/test',

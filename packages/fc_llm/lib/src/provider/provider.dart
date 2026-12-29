@@ -41,6 +41,7 @@ final class ProviderInfo {
     this.defaultModel,
     this.isLocal = false,
     this.isFreeToTry = false,
+    this.isOfferedInChina = true,
   });
 
   /// Short lowercase identifier, such as `openrouter`.
@@ -74,6 +75,11 @@ final class ProviderInfo {
 
   /// Answers within limits before anybody pays.
   final bool isFreeToTry;
+
+  /// False for the companies without a license in China that made Apple refuse
+  /// the app there (guideline 5), so a phone there is not offered them. Others
+  /// were no reason for that and stay.
+  final bool isOfferedInChina;
 }
 
 /// A provider as the user configured it. Contains no secret.

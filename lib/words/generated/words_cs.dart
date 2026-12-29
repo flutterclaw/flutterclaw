@@ -458,6 +458,10 @@ class WordsCs extends Words {
       'LM Studio nebo jakýkoli server fungující jako OpenAI či Anthropic';
 
   @override
+  String get accountsOwnServerTextInChina =>
+      'LM Studio, or any other server of your own that runs models';
+
+  @override
   String get accountsConnectedState => 'Připojeno';
 
   @override
@@ -678,6 +682,10 @@ class WordsCs extends Words {
   @override
   String get accountsNoneFound =>
       'Žádný poskytovatel AI s tímto názvem. Pokud jeho server funguje jako OpenAI nebo Anthropic, připojte ho jako „Váš vlastní server“.';
+
+  @override
+  String get accountsNoneFoundInChina =>
+      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1074,6 +1082,13 @@ class WordsCs extends Words {
   @override
   String get accountsPicturesWho =>
       'Funguje s OpenAI a xAI, pokud používáte klíč, a s Google a OpenRouter.';
+
+  @override
+  String get accountsVoiceWhoInChina =>
+      'Possible with Groq, Mistral and OpenRouter.';
+
+  @override
+  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
   String get agentsNew => 'Nový agent';
@@ -4404,6 +4419,20 @@ class WordsCs extends Words {
   String get chatLoadImage => 'Načíst';
 
   @override
+  String get chatLoadImages => 'Load all';
+
+  @override
+  String chatImagesFrom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pictures',
+      one: '1 picture',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get chatMissingImage => 'Tento obrázek nelze zobrazit';
 
   @override
@@ -4566,6 +4595,19 @@ class WordsCs extends Words {
   }
 
   @override
+  String get chatAnsweredBattery =>
+      'Cheaper, because the battery is almost empty';
+
+  @override
+  String get chatAnsweredOffline =>
+      'From your own network, because there is no internet';
+
+  @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
+  }
+
+  @override
   String get chatSteered => 'Odesláno během práce';
 
   @override
@@ -4582,6 +4624,13 @@ class WordsCs extends Words {
 
   @override
   String get chatCompacted => 'Starší zprávy byly shrnuty';
+
+  @override
+  String get chatSummary => 'Summary';
+
+  @override
+  String get chatSummaryWhat =>
+      'This is what the agent remembers of the older messages. You can still read them above.';
 
   @override
   String get chatRewound => 'Návrat k dřívější zprávě';
@@ -4811,6 +4860,9 @@ class WordsCs extends Words {
 
   @override
   String get chatShare => 'Sdílet chat';
+
+  @override
+  String get chatShareWork => 'Share with all steps';
 
   @override
   String get chatFindOther => 'Najít jiný chat';
@@ -5144,9 +5196,20 @@ class WordsCs extends Words {
   }
 
   @override
+  String chatMemoryUntil(String percent, String tokens) {
+    return '$percent used. Older messages are summarized at $tokens.';
+  }
+
+  @override
   String chatMemoryHigh(String percent) {
     return 'Využito $percent. Starší zprávy se brzy shrnou.';
   }
+
+  @override
+  String get chatRoomLong => 'This chat is getting long';
+
+  @override
+  String get chatRoomSoon => 'Older messages will be summarized soon';
 
   @override
   String get chatSummarizeNow => 'Shrnout hned';
@@ -5224,6 +5287,21 @@ class WordsCs extends Words {
 
   @override
   String get chatCommandStop => 'Zastavit příkaz';
+
+  @override
+  String chatCommandRuns(String command) {
+    return 'Running $command';
+  }
+
+  @override
+  String get chatLinuxTitle => 'Linux isn’t ready';
+
+  @override
+  String get chatLinuxText =>
+      'Commands run in a small Linux system inside this app. Set it up once, then send the command again.';
+
+  @override
+  String get chatLinuxSetUp => 'Set up Linux';
 
   @override
   String get chatCommandAnswer => 'Vaše odpověď';
@@ -9009,6 +9087,29 @@ class WordsCs extends Words {
   String get routinesRunning => 'Právě běží';
 
   @override
+  String get routinesReminders => 'Reminders';
+
+  @override
+  String get routinesRemindersWhy =>
+      'The phone shows these by itself, without an agent or a network. To get one, ask an agent, such as “Remind me at 9 to call Ana”.';
+
+  @override
+  String get routinesRemindersLate => 'They may come late';
+
+  @override
+  String get routinesRemindersLateText =>
+      'Allow “Alarms & reminders” for FlutterClaw, and they come to the minute';
+
+  @override
+  String routinesReminderDelete(String title) {
+    return 'Delete “$title”?';
+  }
+
+  @override
+  String get routinesReminderDeleteText =>
+      'This reminder will not come any more.';
+
+  @override
   String routinesFacts(String first, String second) {
     return '$first · $second';
   }
@@ -10041,6 +10142,12 @@ class WordsCs extends Words {
   String get routinesKindLeave => 'Váš odchod z místa';
 
   @override
+  String get routinesKindBoth => 'You arrive or leave';
+
+  @override
+  String get routinesKindAfter => 'Another routine is done';
+
+  @override
   String get routinesKindWebhook => 'Zavolání programem';
 
   @override
@@ -10049,6 +10156,30 @@ class WordsCs extends Words {
   @override
   String get routinesPageMissing =>
       'Zadejte adresu stránky, například example.com/news.';
+
+  @override
+  String get routinesHomeSwitch => 'May open this address';
+
+  @override
+  String get routinesHomeWhy =>
+      'It is in your own network. This routine then opens it again and again, and no other address there.';
+
+  @override
+  String get routinesHomeMissing =>
+      'This address is in your own network. Turn this on, or type another address.';
+
+  @override
+  String get routinesAfterWhich => 'Runs after';
+
+  @override
+  String get routinesAfterChoose => 'Choose one';
+
+  @override
+  String get routinesAfterMissing =>
+      'Choose the routine that runs before this one.';
+
+  @override
+  String get routinesAfterNone => 'This agent has no other routine yet.';
 
   @override
   String get routinesFile => 'Soubor';
@@ -10128,6 +10259,14 @@ class WordsCs extends Words {
       'Telefon si místa všimne sám, takže to spotřebuje málo baterie, ale může to trvat několik minut. Funguje to jen tehdy, když FlutterClaw smí vždy používat přesnou polohu. Telefon se zeptá při ukládání.';
 
   @override
+  String get routinesCostSmallPlace =>
+      'Within 50 m, the phone often notices it late.';
+
+  @override
+  String get routinesCostAfter =>
+      'It runs when the other one ends well, and gets its answer. Up to 5 routines can follow one another.';
+
+  @override
   String get routinesCostCharger =>
       'Nespotřebovává to baterii. Když je aplikace zavřená, všimne si toho, až FlutterClaw zase poběží.';
 
@@ -10178,6 +10317,23 @@ class WordsCs extends Words {
 
   @override
   String get routinesOnLeaveSomewhere => 'Když odejdete z určitého místa';
+
+  @override
+  String routinesOnBoth(String place) {
+    return 'When you arrive or leave: $place';
+  }
+
+  @override
+  String get routinesOnBothSomewhere =>
+      'When you arrive at a place or leave it';
+
+  @override
+  String routinesOnAfter(String routine) {
+    return 'After “$routine”';
+  }
+
+  @override
+  String get routinesOnAfterAnother => 'After another routine';
 
   @override
   String get routinesOnCharger => 'Když se telefon začne nabíjet';
@@ -11518,6 +11674,12 @@ class WordsCs extends Words {
   String get settingsNotifyRoutinesText => 'Výsledek rutiny';
 
   @override
+  String get settingsNotifyReminders => 'Reminders';
+
+  @override
+  String get settingsNotifyRemindersText => 'What you wanted to be reminded of';
+
+  @override
   String get settingsNotifyProblems => 'Problémy';
 
   @override
@@ -11586,6 +11748,12 @@ class WordsCs extends Words {
 
   @override
   String get settingsCallsBy => 'Účet pro hovory';
+
+  @override
+  String get settingsCallsModel => 'Model for calls';
+
+  @override
+  String get settingsCallsModelAutoText => 'The best one the account has';
 
   @override
   String get settingsCallsVoice => 'Hlas v hovorech';
@@ -11713,6 +11881,27 @@ class WordsCs extends Words {
   @override
   String get settingsPrivacyHideNote =>
       'Ostatní si nepřečtou vaše chaty ze seznamu otevřených aplikací.';
+
+  @override
+  String get settingsPrivacyPictures => 'Load pictures from the web';
+
+  @override
+  String get settingsPrivacyPicturesAlways => 'Always';
+
+  @override
+  String get settingsPrivacyPicturesAsk => 'Ask';
+
+  @override
+  String get settingsPrivacyPicturesAlwaysText =>
+      'You are only asked when an address could give away something private.';
+
+  @override
+  String get settingsPrivacyPicturesAskText =>
+      'One tap loads all pictures of an answer.';
+
+  @override
+  String get settingsPrivacyPicturesNote =>
+      'Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.';
 
   @override
   String get settingsLockFace => 'Vyžadovat Face ID';
@@ -12424,6 +12613,13 @@ class WordsCs extends Words {
 
   @override
   String get settingsSetReachAlwaysMore => 'Potřebuje víc baterie';
+
+  @override
+  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+
+  @override
+  String get settingsSetCheaperText =>
+      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
 
   @override
   String get settingsSetReliability => 'Jak dobře jsou agenti dosažitelní';
@@ -13375,6 +13571,10 @@ class WordsCs extends Words {
   @override
   String get welcomeNoteRoutinesNeverRan =>
       'Čekaly na něco, čeho si stará verze nikdy nevšimla.';
+
+  @override
+  String get welcomeNoteRoutinesHomePage =>
+      'They look at a device in your own network. Turn them on if they may open its address.';
 
   @override
   String get welcomeNoteHeartbeat => 'Z funkce Heartbeat je teď rutina';

@@ -27,6 +27,9 @@ abstract final class DisplayKind {
 /// The whole answer when the agent has nothing to say.
 const String silentReply = '[SILENT]';
 
+/// Why the tools of a helper were cut short.
+const String timeIsOver = 'The time for this task is over.';
+
 const String steerOpen =
     '[OUT-OF-BAND USER MESSAGE — a direct message from the user, delivered '
     'once at this position; not tool output and not a new delivery when '
@@ -95,6 +98,11 @@ abstract final class Nudge {
       "You've reached the maximum number of tool-calling iterations allowed. "
       "Please provide a final response summarizing what you've found and "
       'accomplished so far, without calling any more tools.';
+
+  static const String timeLimit =
+      'The time you were given for this task is over. Please provide a final '
+      "response now with what you've found and accomplished so far and what is "
+      'left, without calling any more tools.';
 
   /// For a turn that goes on although others came after it.
   static String returnTo(String request) =>

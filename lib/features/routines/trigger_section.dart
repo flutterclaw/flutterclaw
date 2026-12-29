@@ -178,6 +178,17 @@ class _TriggerSectionState extends ConsumerState<TriggerSection> with Acting {
     WebhookCalls() => [
       FcRow(icon: FcIcon.connection, title: words.routinesOnWebhook),
     ],
+    RoutineEnds(:final routineId, :final name) => [
+      FcRow(
+        icon: FcIcon.routines,
+        title: name ?? words.routinesOnAfterAnother,
+        onTap: name == null
+            ? null
+            : () => context.open(
+                RoutineSpot(widget.routine.machineId, routineId),
+              ),
+      ),
+    ],
   };
 
   static Widget _only(Words words, String text) =>

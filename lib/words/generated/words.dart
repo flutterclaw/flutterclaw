@@ -898,6 +898,12 @@ abstract class Words {
   /// **'LM Studio, or any server that works like OpenAI or Anthropic'**
   String get accountsOwnServerText;
 
+  /// Takes the place of accountsOwnServerText on a phone in mainland China. Must not name a company
+  ///
+  /// In en, this message translates to:
+  /// **'LM Studio, or any other server of your own that runs models'**
+  String get accountsOwnServerTextInChina;
+
   /// State of an account
   ///
   /// In en, this message translates to:
@@ -1233,6 +1239,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'No AI provider with that name. If its server works like OpenAI or Anthropic, connect it as “Your own server”.'**
   String get accountsNoneFound;
+
+  /// Takes the place of accountsNoneFound on a phone in mainland China. Quotes accountsOwnServer. Must not name a company
+  ///
+  /// In en, this message translates to:
+  /// **'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.'**
+  String get accountsNoneFoundInChina;
 
   /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
@@ -1815,6 +1827,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Possible with OpenAI and xAI if you use a key, and with Google and OpenRouter.'**
   String get accountsPicturesWho;
+
+  /// Takes the place of accountsVoiceWho on a phone in mainland China. Must not name other companies
+  ///
+  /// In en, this message translates to:
+  /// **'Possible with Groq, Mistral and OpenRouter.'**
+  String get accountsVoiceWhoInChina;
+
+  /// Takes the place of accountsPicturesWho on a phone in mainland China. Must not name other companies
+  ///
+  /// In en, this message translates to:
+  /// **'Possible with OpenRouter.'**
+  String get accountsPicturesWhoInChina;
 
   /// No description provided for @agentsNew.
   ///
@@ -7096,6 +7120,18 @@ abstract class Words {
   /// **'Load'**
   String get chatLoadImage;
 
+  /// Button: loads all pictures from the internet that an answer shows, not only the next one
+  ///
+  /// In en, this message translates to:
+  /// **'Load all'**
+  String get chatLoadImages;
+
+  /// Title of a card for pictures from the internet that are not loaded yet. Their sites stand below it
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 picture} other{{count} pictures}}'**
+  String chatImagesFrom(int count);
+
   /// No description provided for @chatMissingImage.
   ///
   /// In en, this message translates to:
@@ -7312,6 +7348,24 @@ abstract class Words {
   /// **'Answered by {model}'**
   String chatAnsweredBy(String model);
 
+  /// Below an answer, after chatAnsweredBy: why this model answered and not the usual one
+  ///
+  /// In en, this message translates to:
+  /// **'Cheaper, because the battery is almost empty'**
+  String get chatAnsweredBattery;
+
+  /// Below an answer, after chatAnsweredBy: why this model answered and not the usual one
+  ///
+  /// In en, this message translates to:
+  /// **'From your own network, because there is no internet'**
+  String get chatAnsweredOffline;
+
+  /// Below an answer for which the message asked for more or less thought. effort is how much it thought, such as “High” or “Off”
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking: {effort}'**
+  String chatAnsweredThinking(String effort);
+
   /// Below a message that the user sent while the agent was busy
   ///
   /// In en, this message translates to:
@@ -7347,6 +7401,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Older messages were summarized'**
   String get chatCompacted;
+
+  /// Title of a sheet with what the agent keeps of the older messages of a chat
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get chatSummary;
+
+  /// No description provided for @chatSummaryWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'This is what the agent remembers of the older messages. You can still read them above.'**
+  String get chatSummaryWhat;
 
   /// Mark in the chat: what came after that message is gone
   ///
@@ -7719,6 +7785,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Share chat'**
   String get chatShare;
+
+  /// Button below “Share chat”: the file also has the tools the agent used, the beginning of their results, and the model
+  ///
+  /// In en, this message translates to:
+  /// **'Share with all steps'**
+  String get chatShareWork;
 
   /// No description provided for @chatFindOther.
   ///
@@ -8218,11 +8290,29 @@ abstract class Words {
   /// **'{percent} used. When it is full, older messages are summarized.'**
   String chatMemoryLow(String percent);
 
+  /// tokens is a number with its unit, such as “100K tokens”
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} used. Older messages are summarized at {tokens}.'**
+  String chatMemoryUntil(String percent, String tokens);
+
   /// No description provided for @chatMemoryHigh.
   ///
   /// In en, this message translates to:
   /// **'{percent} used. Older messages will be summarized soon.'**
   String chatMemoryHigh(String percent);
+
+  /// What a screen reader says for a ring at the message field that fills up. A tap shows how full the chat is
+  ///
+  /// In en, this message translates to:
+  /// **'This chat is getting long'**
+  String get chatRoomLong;
+
+  /// The same ring, when it is nearly full
+  ///
+  /// In en, this message translates to:
+  /// **'Older messages will be summarized soon'**
+  String get chatRoomSoon;
 
   /// No description provided for @chatSummarizeNow.
   ///
@@ -8349,6 +8439,30 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Stop command'**
   String get chatCommandStop;
+
+  /// Line above the message field while a command runs that the user wrote after /sh. Next to it stands “Stop command”
+  ///
+  /// In en, this message translates to:
+  /// **'Running {command}'**
+  String chatCommandRuns(String command);
+
+  /// No description provided for @chatLinuxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Linux isn’t ready'**
+  String get chatLinuxTitle;
+
+  /// Shown when the user writes a command after /sh and Linux is not installed
+  ///
+  /// In en, this message translates to:
+  /// **'Commands run in a small Linux system inside this app. Set it up once, then send the command again.'**
+  String get chatLinuxText;
+
+  /// No description provided for @chatLinuxSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up Linux'**
+  String get chatLinuxSetUp;
 
   /// Label of the field into which the user types what a running command asks for
   ///
@@ -14392,6 +14506,42 @@ abstract class Words {
   /// **'Running now'**
   String get routinesRunning;
 
+  /// Header of the list of reminders that agents set and the phone shows by itself
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get routinesReminders;
+
+  /// No description provided for @routinesRemindersWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone shows these by itself, without an agent or a network. To get one, ask an agent, such as “Remind me at 9 to call Ana”.'**
+  String get routinesRemindersWhy;
+
+  /// They are the reminders. Row that opens the settings of the phone
+  ///
+  /// In en, this message translates to:
+  /// **'They may come late'**
+  String get routinesRemindersLate;
+
+  /// “Alarms & reminders” is the name of a switch in the settings of Android
+  ///
+  /// In en, this message translates to:
+  /// **'Allow “Alarms & reminders” for FlutterClaw, and they come to the minute'**
+  String get routinesRemindersLateText;
+
+  /// Question about a reminder
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{title}”?'**
+  String routinesReminderDelete(String title);
+
+  /// No description provided for @routinesReminderDeleteText.
+  ///
+  /// In en, this message translates to:
+  /// **'This reminder will not come any more.'**
+  String get routinesReminderDeleteText;
+
   /// Two facts about a routine next to each other
   ///
   /// In en, this message translates to:
@@ -15874,6 +16024,18 @@ abstract class Words {
   /// **'You leave a place'**
   String get routinesKindLeave;
 
+  /// Choice of what a routine waits for: coming to a place and going from it, both count
+  ///
+  /// In en, this message translates to:
+  /// **'You arrive or leave'**
+  String get routinesKindBoth;
+
+  /// Choice of what a routine waits for
+  ///
+  /// In en, this message translates to:
+  /// **'Another routine is done'**
+  String get routinesKindAfter;
+
   /// Something a routine can wait for: a program sends something over the network
   ///
   /// In en, this message translates to:
@@ -15891,6 +16053,48 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Type the address of a page, such as example.com/news.'**
   String get routinesPageMissing;
+
+  /// Switch below an address in the user's own network, such as that of a router
+  ///
+  /// In en, this message translates to:
+  /// **'May open this address'**
+  String get routinesHomeSwitch;
+
+  /// No description provided for @routinesHomeWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'It is in your own network. This routine then opens it again and again, and no other address there.'**
+  String get routinesHomeWhy;
+
+  /// No description provided for @routinesHomeMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This address is in your own network. Turn this on, or type another address.'**
+  String get routinesHomeMissing;
+
+  /// Row with the routine that has to end before this one runs
+  ///
+  /// In en, this message translates to:
+  /// **'Runs after'**
+  String get routinesAfterWhich;
+
+  /// Value of the row “Runs after” before a routine is chosen
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one'**
+  String get routinesAfterChoose;
+
+  /// No description provided for @routinesAfterMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the routine that runs before this one.'**
+  String get routinesAfterMissing;
+
+  /// No description provided for @routinesAfterNone.
+  ///
+  /// In en, this message translates to:
+  /// **'This agent has no other routine yet.'**
+  String get routinesAfterNone;
 
   /// Label of the path of a file in the workspace of the agent
   ///
@@ -16024,6 +16228,18 @@ abstract class Words {
   /// **'The phone itself notices the place, so this uses little battery, but it can take some minutes. It works only if FlutterClaw may always use the exact location. The phone asks when you save.'**
   String get routinesCostPlace;
 
+  /// No description provided for @routinesCostSmallPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Within 50 m, the phone often notices it late.'**
+  String get routinesCostSmallPlace;
+
+  /// No description provided for @routinesCostAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'It runs when the other one ends well, and gets its answer. Up to 5 routines can follow one another.'**
+  String get routinesCostAfter;
+
   /// No description provided for @routinesCostCharger.
   ///
   /// In en, this message translates to:
@@ -16095,6 +16311,30 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'When you leave a place'**
   String get routinesOnLeaveSomewhere;
+
+  /// No description provided for @routinesOnBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'When you arrive or leave: {place}'**
+  String routinesOnBoth(String place);
+
+  /// No description provided for @routinesOnBothSomewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'When you arrive at a place or leave it'**
+  String get routinesOnBothSomewhere;
+
+  /// When a routine runs: when the other routine is done
+  ///
+  /// In en, this message translates to:
+  /// **'After “{routine}”'**
+  String routinesOnAfter(String routine);
+
+  /// No description provided for @routinesOnAfterAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'After another routine'**
+  String get routinesOnAfterAnother;
 
   /// When a routine runs
   ///
@@ -18172,6 +18412,18 @@ abstract class Words {
   /// **'The result of a routine'**
   String get settingsNotifyRoutinesText;
 
+  /// Kind of notification, only in the settings of Android
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get settingsNotifyReminders;
+
+  /// No description provided for @settingsNotifyRemindersText.
+  ///
+  /// In en, this message translates to:
+  /// **'What you wanted to be reminded of'**
+  String get settingsNotifyRemindersText;
+
   /// Kind of notification
   ///
   /// In en, this message translates to:
@@ -18297,6 +18549,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Account for calls'**
   String get settingsCallsBy;
+
+  /// Row and title. Which AI model of the account holds live calls
+  ///
+  /// In en, this message translates to:
+  /// **'Model for calls'**
+  String get settingsCallsModel;
+
+  /// No description provided for @settingsCallsModelAutoText.
+  ///
+  /// In en, this message translates to:
+  /// **'The best one the account has'**
+  String get settingsCallsModelAutoText;
 
   /// No description provided for @settingsCallsVoice.
   ///
@@ -18519,6 +18783,42 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Others can’t read your chats from the list of open apps.'**
   String get settingsPrivacyHideNote;
+
+  /// Label of a setting about pictures in the answers of agents. Its values are the next two
+  ///
+  /// In en, this message translates to:
+  /// **'Load pictures from the web'**
+  String get settingsPrivacyPictures;
+
+  /// No description provided for @settingsPrivacyPicturesAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get settingsPrivacyPicturesAlways;
+
+  /// No description provided for @settingsPrivacyPicturesAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask'**
+  String get settingsPrivacyPicturesAsk;
+
+  /// No description provided for @settingsPrivacyPicturesAlwaysText.
+  ///
+  /// In en, this message translates to:
+  /// **'You are only asked when an address could give away something private.'**
+  String get settingsPrivacyPicturesAlwaysText;
+
+  /// No description provided for @settingsPrivacyPicturesAskText.
+  ///
+  /// In en, this message translates to:
+  /// **'One tap loads all pictures of an answer.'**
+  String get settingsPrivacyPicturesAskText;
+
+  /// No description provided for @settingsPrivacyPicturesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.'**
+  String get settingsPrivacyPicturesNote;
 
   /// Switch: the app asks for it before it opens. The next ones are of this kind
   ///
@@ -19719,6 +20019,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Needs more battery'**
   String get settingsSetReachAlwaysMore;
+
+  /// Setting that is on or off
+  ///
+  /// In en, this message translates to:
+  /// **'Cheaper model on an almost empty battery'**
+  String get settingsSetCheaper;
+
+  /// No description provided for @settingsSetCheaperText.
+  ///
+  /// In en, this message translates to:
+  /// **'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.'**
+  String get settingsSetCheaperText;
 
   /// Row and title. Whether the phone stays awake to answer at once, or saves battery
   ///
@@ -21063,6 +21375,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'They waited for something that the old version never noticed.'**
   String get welcomeNoteRoutinesNeverRan;
+
+  /// Why one or several routines are paused
+  ///
+  /// In en, this message translates to:
+  /// **'They look at a device in your own network. Turn them on if they may open its address.'**
+  String get welcomeNoteRoutinesHomePage;
 
   /// The old version had a function called Heartbeat, with which the agent did something every now and then
   ///

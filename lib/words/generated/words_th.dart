@@ -446,6 +446,10 @@ class WordsTh extends Words {
       'LM Studio หรือเซิร์ฟเวอร์ใดก็ได้ที่ทำงานแบบ OpenAI หรือ Anthropic';
 
   @override
+  String get accountsOwnServerTextInChina =>
+      'LM Studio, or any other server of your own that runs models';
+
+  @override
   String get accountsConnectedState => 'เชื่อมต่อแล้ว';
 
   @override
@@ -660,6 +664,10 @@ class WordsTh extends Words {
   @override
   String get accountsNoneFound =>
       'ไม่มีผู้ให้บริการ AI ชื่อนั้น ถ้าเซิร์ฟเวอร์ของผู้ให้บริการทำงานแบบ OpenAI หรือ Anthropic ให้เชื่อมต่อเป็น “เซิร์ฟเวอร์ของคุณเอง”';
+
+  @override
+  String get accountsNoneFoundInChina =>
+      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1054,6 +1062,13 @@ class WordsTh extends Words {
   @override
   String get accountsPicturesWho =>
       'ทำได้กับ OpenAI และ xAI ถ้าคุณใช้คีย์ และกับ Google และ OpenRouter';
+
+  @override
+  String get accountsVoiceWhoInChina =>
+      'Possible with Groq, Mistral and OpenRouter.';
+
+  @override
+  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
   String get agentsNew => 'เอเจนต์ใหม่';
@@ -4319,6 +4334,20 @@ class WordsTh extends Words {
   String get chatLoadImage => 'โหลด';
 
   @override
+  String get chatLoadImages => 'Load all';
+
+  @override
+  String chatImagesFrom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pictures',
+      one: '1 picture',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get chatMissingImage => 'แสดงรูปภาพนี้ไม่ได้';
 
   @override
@@ -4469,6 +4498,19 @@ class WordsTh extends Words {
   }
 
   @override
+  String get chatAnsweredBattery =>
+      'Cheaper, because the battery is almost empty';
+
+  @override
+  String get chatAnsweredOffline =>
+      'From your own network, because there is no internet';
+
+  @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
+  }
+
+  @override
   String get chatSteered => 'ส่งขณะที่กำลังทำงาน';
 
   @override
@@ -4485,6 +4527,13 @@ class WordsTh extends Words {
 
   @override
   String get chatCompacted => 'สรุปข้อความเก่าแล้ว';
+
+  @override
+  String get chatSummary => 'Summary';
+
+  @override
+  String get chatSummaryWhat =>
+      'This is what the agent remembers of the older messages. You can still read them above.';
 
   @override
   String get chatRewound => 'คุณย้อนกลับไปที่ข้อความก่อนหน้า';
@@ -4712,6 +4761,9 @@ class WordsTh extends Words {
 
   @override
   String get chatShare => 'แชร์แชท';
+
+  @override
+  String get chatShareWork => 'Share with all steps';
 
   @override
   String get chatFindOther => 'ค้นหาแชทอื่น';
@@ -5036,9 +5088,20 @@ class WordsTh extends Words {
   }
 
   @override
+  String chatMemoryUntil(String percent, String tokens) {
+    return '$percent used. Older messages are summarized at $tokens.';
+  }
+
+  @override
   String chatMemoryHigh(String percent) {
     return 'ใช้ไปแล้ว $percent ข้อความเก่าจะถูกสรุปในไม่ช้า';
   }
+
+  @override
+  String get chatRoomLong => 'This chat is getting long';
+
+  @override
+  String get chatRoomSoon => 'Older messages will be summarized soon';
 
   @override
   String get chatSummarizeNow => 'สรุปตอนนี้';
@@ -5113,6 +5176,21 @@ class WordsTh extends Words {
 
   @override
   String get chatCommandStop => 'หยุดคำสั่ง';
+
+  @override
+  String chatCommandRuns(String command) {
+    return 'Running $command';
+  }
+
+  @override
+  String get chatLinuxTitle => 'Linux isn’t ready';
+
+  @override
+  String get chatLinuxText =>
+      'Commands run in a small Linux system inside this app. Set it up once, then send the command again.';
+
+  @override
+  String get chatLinuxSetUp => 'Set up Linux';
 
   @override
   String get chatCommandAnswer => 'คำตอบของคุณ';
@@ -8848,6 +8926,29 @@ class WordsTh extends Words {
   String get routinesRunning => 'กำลังทำงาน';
 
   @override
+  String get routinesReminders => 'Reminders';
+
+  @override
+  String get routinesRemindersWhy =>
+      'The phone shows these by itself, without an agent or a network. To get one, ask an agent, such as “Remind me at 9 to call Ana”.';
+
+  @override
+  String get routinesRemindersLate => 'They may come late';
+
+  @override
+  String get routinesRemindersLateText =>
+      'Allow “Alarms & reminders” for FlutterClaw, and they come to the minute';
+
+  @override
+  String routinesReminderDelete(String title) {
+    return 'Delete “$title”?';
+  }
+
+  @override
+  String get routinesReminderDeleteText =>
+      'This reminder will not come any more.';
+
+  @override
   String routinesFacts(String first, String second) {
     return '$first · $second';
   }
@@ -9833,6 +9934,12 @@ class WordsTh extends Words {
   String get routinesKindLeave => 'คุณออกจากสถานที่';
 
   @override
+  String get routinesKindBoth => 'You arrive or leave';
+
+  @override
+  String get routinesKindAfter => 'Another routine is done';
+
+  @override
   String get routinesKindWebhook => 'มีโปรแกรมเรียกเข้ามา';
 
   @override
@@ -9841,6 +9948,30 @@ class WordsTh extends Words {
   @override
   String get routinesPageMissing =>
       'พิมพ์ที่อยู่ของหน้าเว็บ เช่น example.com/news';
+
+  @override
+  String get routinesHomeSwitch => 'May open this address';
+
+  @override
+  String get routinesHomeWhy =>
+      'It is in your own network. This routine then opens it again and again, and no other address there.';
+
+  @override
+  String get routinesHomeMissing =>
+      'This address is in your own network. Turn this on, or type another address.';
+
+  @override
+  String get routinesAfterWhich => 'Runs after';
+
+  @override
+  String get routinesAfterChoose => 'Choose one';
+
+  @override
+  String get routinesAfterMissing =>
+      'Choose the routine that runs before this one.';
+
+  @override
+  String get routinesAfterNone => 'This agent has no other routine yet.';
 
   @override
   String get routinesFile => 'ไฟล์';
@@ -9920,6 +10051,14 @@ class WordsTh extends Words {
       'โทรศัพท์จะรับรู้สถานที่เอง จึงใช้แบตเตอรี่น้อย แต่อาจใช้เวลาหลายนาที ทำได้เฉพาะเมื่อ FlutterClaw ใช้ตำแหน่งที่ตั้งแบบแม่นยำได้ตลอดเวลา โทรศัพท์จะถามเมื่อคุณบันทึก';
 
   @override
+  String get routinesCostSmallPlace =>
+      'Within 50 m, the phone often notices it late.';
+
+  @override
+  String get routinesCostAfter =>
+      'It runs when the other one ends well, and gets its answer. Up to 5 routines can follow one another.';
+
+  @override
   String get routinesCostCharger =>
       'ไม่ใช้แบตเตอรี่เลย ขณะปิดแอปอยู่ จะรับรู้เมื่อ FlutterClaw ทำงานอีกครั้ง';
 
@@ -9970,6 +10109,23 @@ class WordsTh extends Words {
 
   @override
   String get routinesOnLeaveSomewhere => 'เมื่อคุณออกจากสถานที่';
+
+  @override
+  String routinesOnBoth(String place) {
+    return 'When you arrive or leave: $place';
+  }
+
+  @override
+  String get routinesOnBothSomewhere =>
+      'When you arrive at a place or leave it';
+
+  @override
+  String routinesOnAfter(String routine) {
+    return 'After “$routine”';
+  }
+
+  @override
+  String get routinesOnAfterAnother => 'After another routine';
 
   @override
   String get routinesOnCharger => 'เมื่อโทรศัพท์เริ่มชาร์จ';
@@ -11267,6 +11423,12 @@ class WordsTh extends Words {
   String get settingsNotifyRoutinesText => 'ผลของกิจวัตร';
 
   @override
+  String get settingsNotifyReminders => 'Reminders';
+
+  @override
+  String get settingsNotifyRemindersText => 'What you wanted to be reminded of';
+
+  @override
   String get settingsNotifyProblems => 'ปัญหา';
 
   @override
@@ -11335,6 +11497,12 @@ class WordsTh extends Words {
 
   @override
   String get settingsCallsBy => 'บัญชีสำหรับการโทร';
+
+  @override
+  String get settingsCallsModel => 'Model for calls';
+
+  @override
+  String get settingsCallsModelAutoText => 'The best one the account has';
 
   @override
   String get settingsCallsVoice => 'เสียงในการโทร';
@@ -11462,6 +11630,27 @@ class WordsTh extends Words {
   @override
   String get settingsPrivacyHideNote =>
       'คนอื่นจะอ่านแชทของคุณจากรายการแอปที่เปิดอยู่ไม่ได้';
+
+  @override
+  String get settingsPrivacyPictures => 'Load pictures from the web';
+
+  @override
+  String get settingsPrivacyPicturesAlways => 'Always';
+
+  @override
+  String get settingsPrivacyPicturesAsk => 'Ask';
+
+  @override
+  String get settingsPrivacyPicturesAlwaysText =>
+      'You are only asked when an address could give away something private.';
+
+  @override
+  String get settingsPrivacyPicturesAskText =>
+      'One tap loads all pictures of an answer.';
+
+  @override
+  String get settingsPrivacyPicturesNote =>
+      'Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.';
 
   @override
   String get settingsLockFace => 'ต้องใช้ Face ID';
@@ -12164,6 +12353,13 @@ class WordsTh extends Words {
 
   @override
   String get settingsSetReachAlwaysMore => 'ใช้แบตเตอรี่มากขึ้น';
+
+  @override
+  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+
+  @override
+  String get settingsSetCheaperText =>
+      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
 
   @override
   String get settingsSetReliability => 'การเข้าถึงเอเจนต์ได้ดีแค่ไหน';
@@ -13060,6 +13256,10 @@ class WordsTh extends Words {
   @override
   String get welcomeNoteRoutinesNeverRan =>
       'กิจวัตรเหล่านี้รอสิ่งที่เวอร์ชันเก่าไม่เคยรับรู้';
+
+  @override
+  String get welcomeNoteRoutinesHomePage =>
+      'They look at a device in your own network. Turn them on if they may open its address.';
 
   @override
   String get welcomeNoteHeartbeat => 'Heartbeat กลายเป็นกิจวัตรแล้ว';

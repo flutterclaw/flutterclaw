@@ -14,6 +14,7 @@ import 'accounting.dart';
 import 'call/call_exchange.dart';
 import 'feed.dart';
 import 'lease_keeper.dart';
+import 'safe_pictures.dart';
 import 'system_prompt.dart';
 import 'texts.dart';
 
@@ -82,6 +83,9 @@ final class Turn {
   /// turns out to answer nothing.
   final List<ModelRef> models;
 
+  /// The first of [models], when it is not the usual one.
+  ({ModelRef model, StandInReason reason})? standIn;
+
   /// Model calls this turn may make.
   final int maxCalls;
 
@@ -111,6 +115,19 @@ final class Turn {
   CancelToken? interruptibleCall;
   bool isRedirected = false;
 
+  /// Whether it has to come to its answer with what it has.
+  bool get isOutOfTime => _isOutOfTime;
+  bool _isOutOfTime = false;
+
+  /// The tools that run now.
+  CancelToken? toolRound;
+
+  /// Ends the tools and leaves the model one more answer.
+  void endTime() {
+    _isOutOfTime = true;
+    toolRound?.cancel(timeIsOver);
+  }
+
   /// True from the moment the end is stored. No note can be read after that.
   bool isOver = false;
 
@@ -130,8 +147,12 @@ final class Turn {
 
   Duration get duration => kernel.clock.elapsed() - _startedAt;
 
-  ReasoningEffort? get effort =>
+  /// What the user has set for this turn.
+  ReasoningEffort? get chosenEffort =>
       prompt.effort ?? session.effort ?? agent.effort;
+
+  /// What the words of the message made of it, for this answer only.
+  ReasoningEffort? askedEffort;
 
   /// A person answers after minutes, a program after seconds.
   CachePacing get pacing => switch (by.surface) {
@@ -150,8 +171,10 @@ final class Turn {
   /// Builds the system prompt again before the next call.
   void thaw() => _frozen = null;
 
-  int append(MessageDraft draft) =>
-      kernel.store.messages.append(sessionId, draft);
+  int append(MessageDraft draft) => kernel.store.messages.append(
+    sessionId,
+    withSafePictures(kernel, sessionId, draft),
+  );
 
   /// Stores a reminder for the model that people do not see.
   int appendNudge(String text) => append(
@@ -224,6 +247,19 @@ final class Turn {
       ),
   ];
 
+  /// What an answer of [model] is shown with, when it did not come to be as
+  /// usual.
+  AnswerNotes? notesFor(ModelRef? model) {
+    if (model == null) return null;
+    final reason = standIn?.model == model ? standIn!.reason : null;
+    if (reason == null && askedEffort == null) return null;
+    return AnswerNotes(
+      model: kernel.models.info(model).name ?? model.model,
+      standsInFor: reason,
+      effort: askedEffort,
+    );
+  }
+
   /// Ends with the only [TurnCompleted] of the turn.
   void complete(
     TurnStatus status, {
@@ -237,9 +273,11 @@ final class Turn {
   }) => feed.completed(
     status: status,
     text: text,
+    pictures: safePictures(kernel, sessionId, text),
     reasoning: reasoning,
     media: media,
     model: lastModel,
+    notes: notesFor(lastModel),
     usage: usage,
     messageIds: _messageIds(),
     userMessageId: userMessageId,

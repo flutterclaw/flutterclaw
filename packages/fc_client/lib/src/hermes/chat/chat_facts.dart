@@ -44,6 +44,8 @@ final class ChatFacts {
   int? get contextUsed => _usage?.contextUsed;
   int? get contextLimit => _info.contextLength ?? _usage?.contextLength;
 
+  int? get contextSummaryAt => _info.contextSummaryAt;
+
   static const Set<String> _remembered = {
     'title',
     'model',
@@ -52,6 +54,7 @@ final class ChatFacts {
     'source',
     'deliver_to',
     'context_length',
+    'context_summary_at',
   };
 
   /// Those facts that are still worth something when the machine cannot be

@@ -53,7 +53,7 @@ final class CalendarTool extends PhoneTool {
             'the next days (7 if neither). create needs title and start; '
             'update and delete need the id from events and change only that '
             'occurrence of a repeated event. Times are local, ISO 8601.'
-            '${phone.abilities.contains(PhoneAbility.reminders) ? '' : routinesRemind}',
+            '${notifyReminds(phone)}',
         parameters: schema(
           {
             'action': action(_actions),

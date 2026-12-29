@@ -438,6 +438,10 @@ class WordsJa extends Words {
       'LM Studio、またはOpenAIやAnthropicと同じように動作するサーバー';
 
   @override
+  String get accountsOwnServerTextInChina =>
+      'LM Studio, or any other server of your own that runs models';
+
+  @override
   String get accountsConnectedState => '接続済み';
 
   @override
@@ -649,6 +653,10 @@ class WordsJa extends Words {
   @override
   String get accountsNoneFound =>
       'その名前のAIプロバイダはありません。サーバーがOpenAIやAnthropicと同じように動作する場合は、「自分のサーバー」として接続してください。';
+
+  @override
+  String get accountsNoneFoundInChina =>
+      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1033,6 +1041,13 @@ class WordsJa extends Words {
   @override
   String get accountsPicturesWho =>
       'OpenAIとxAI（キー使用時）、Google、OpenRouterで利用できます。';
+
+  @override
+  String get accountsVoiceWhoInChina =>
+      'Possible with Groq, Mistral and OpenRouter.';
+
+  @override
+  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
   String get agentsNew => '新規エージェント';
@@ -4246,6 +4261,20 @@ class WordsJa extends Words {
   String get chatLoadImage => '読み込む';
 
   @override
+  String get chatLoadImages => 'Load all';
+
+  @override
+  String chatImagesFrom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pictures',
+      one: '1 picture',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get chatMissingImage => 'この画像は表示できません';
 
   @override
@@ -4396,6 +4425,19 @@ class WordsJa extends Words {
   }
 
   @override
+  String get chatAnsweredBattery =>
+      'Cheaper, because the battery is almost empty';
+
+  @override
+  String get chatAnsweredOffline =>
+      'From your own network, because there is no internet';
+
+  @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
+  }
+
+  @override
   String get chatSteered => '作業中に送信';
 
   @override
@@ -4412,6 +4454,13 @@ class WordsJa extends Words {
 
   @override
   String get chatCompacted => '古いメッセージを要約しました';
+
+  @override
+  String get chatSummary => 'Summary';
+
+  @override
+  String get chatSummaryWhat =>
+      'This is what the agent remembers of the older messages. You can still read them above.';
 
   @override
   String get chatRewound => '以前のメッセージに戻りました';
@@ -4632,6 +4681,9 @@ class WordsJa extends Words {
 
   @override
   String get chatShare => 'チャットを共有';
+
+  @override
+  String get chatShareWork => 'Share with all steps';
 
   @override
   String get chatFindOther => '別のチャットを探す';
@@ -4952,9 +5004,20 @@ class WordsJa extends Words {
   }
 
   @override
+  String chatMemoryUntil(String percent, String tokens) {
+    return '$percent used. Older messages are summarized at $tokens.';
+  }
+
+  @override
   String chatMemoryHigh(String percent) {
     return '$percent使用中。まもなく古いメッセージが要約されます。';
   }
+
+  @override
+  String get chatRoomLong => 'This chat is getting long';
+
+  @override
+  String get chatRoomSoon => 'Older messages will be summarized soon';
 
   @override
   String get chatSummarizeNow => '今すぐ要約';
@@ -5027,6 +5090,21 @@ class WordsJa extends Words {
 
   @override
   String get chatCommandStop => 'コマンドを中止';
+
+  @override
+  String chatCommandRuns(String command) {
+    return 'Running $command';
+  }
+
+  @override
+  String get chatLinuxTitle => 'Linux isn’t ready';
+
+  @override
+  String get chatLinuxText =>
+      'Commands run in a small Linux system inside this app. Set it up once, then send the command again.';
+
+  @override
+  String get chatLinuxSetUp => 'Set up Linux';
 
   @override
   String get chatCommandAnswer => 'あなたの回答';
@@ -8711,6 +8789,29 @@ class WordsJa extends Words {
   String get routinesRunning => '実行中';
 
   @override
+  String get routinesReminders => 'Reminders';
+
+  @override
+  String get routinesRemindersWhy =>
+      'The phone shows these by itself, without an agent or a network. To get one, ask an agent, such as “Remind me at 9 to call Ana”.';
+
+  @override
+  String get routinesRemindersLate => 'They may come late';
+
+  @override
+  String get routinesRemindersLateText =>
+      'Allow “Alarms & reminders” for FlutterClaw, and they come to the minute';
+
+  @override
+  String routinesReminderDelete(String title) {
+    return 'Delete “$title”?';
+  }
+
+  @override
+  String get routinesReminderDeleteText =>
+      'This reminder will not come any more.';
+
+  @override
   String routinesFacts(String first, String second) {
     return '$first · $second';
   }
@@ -9678,6 +9779,12 @@ class WordsJa extends Words {
   String get routinesKindLeave => '場所を離れる';
 
   @override
+  String get routinesKindBoth => 'You arrive or leave';
+
+  @override
+  String get routinesKindAfter => 'Another routine is done';
+
+  @override
   String get routinesKindWebhook => 'プログラムが呼び出す';
 
   @override
@@ -9685,6 +9792,30 @@ class WordsJa extends Words {
 
   @override
   String get routinesPageMissing => 'example.com/news のように、ページのアドレスを入力してください。';
+
+  @override
+  String get routinesHomeSwitch => 'May open this address';
+
+  @override
+  String get routinesHomeWhy =>
+      'It is in your own network. This routine then opens it again and again, and no other address there.';
+
+  @override
+  String get routinesHomeMissing =>
+      'This address is in your own network. Turn this on, or type another address.';
+
+  @override
+  String get routinesAfterWhich => 'Runs after';
+
+  @override
+  String get routinesAfterChoose => 'Choose one';
+
+  @override
+  String get routinesAfterMissing =>
+      'Choose the routine that runs before this one.';
+
+  @override
+  String get routinesAfterNone => 'This agent has no other routine yet.';
 
   @override
   String get routinesFile => 'ファイル';
@@ -9763,6 +9894,14 @@ class WordsJa extends Words {
       '場所はスマートフォン自体が検知するため、バッテリーはあまり使いませんが、数分かかることがあります。FlutterClawが常に正確な位置情報を使える場合にのみ機能します。保存するときにスマートフォンが確認します。';
 
   @override
+  String get routinesCostSmallPlace =>
+      'Within 50 m, the phone often notices it late.';
+
+  @override
+  String get routinesCostAfter =>
+      'It runs when the other one ends well, and gets its answer. Up to 5 routines can follow one another.';
+
+  @override
   String get routinesCostCharger =>
       'バッテリーは使いません。アプリを閉じている間は、FlutterClawが次に動作したときに検知されます。';
 
@@ -9813,6 +9952,23 @@ class WordsJa extends Words {
 
   @override
   String get routinesOnLeaveSomewhere => 'ある場所を離れたとき';
+
+  @override
+  String routinesOnBoth(String place) {
+    return 'When you arrive or leave: $place';
+  }
+
+  @override
+  String get routinesOnBothSomewhere =>
+      'When you arrive at a place or leave it';
+
+  @override
+  String routinesOnAfter(String routine) {
+    return 'After “$routine”';
+  }
+
+  @override
+  String get routinesOnAfterAnother => 'After another routine';
 
   @override
   String get routinesOnCharger => 'スマートフォンの充電が始まったとき';
@@ -11068,6 +11224,12 @@ class WordsJa extends Words {
   String get settingsNotifyRoutinesText => 'ルーティンの結果';
 
   @override
+  String get settingsNotifyReminders => 'Reminders';
+
+  @override
+  String get settingsNotifyRemindersText => 'What you wanted to be reminded of';
+
+  @override
   String get settingsNotifyProblems => '問題';
 
   @override
@@ -11132,6 +11294,12 @@ class WordsJa extends Words {
 
   @override
   String get settingsCallsBy => '通話に使うアカウント';
+
+  @override
+  String get settingsCallsModel => 'Model for calls';
+
+  @override
+  String get settingsCallsModelAutoText => 'The best one the account has';
 
   @override
   String get settingsCallsVoice => '通話の声';
@@ -11253,6 +11421,27 @@ class WordsJa extends Words {
 
   @override
   String get settingsPrivacyHideNote => '開いているアプリの一覧から、ほかの人にチャットを読まれなくなります。';
+
+  @override
+  String get settingsPrivacyPictures => 'Load pictures from the web';
+
+  @override
+  String get settingsPrivacyPicturesAlways => 'Always';
+
+  @override
+  String get settingsPrivacyPicturesAsk => 'Ask';
+
+  @override
+  String get settingsPrivacyPicturesAlwaysText =>
+      'You are only asked when an address could give away something private.';
+
+  @override
+  String get settingsPrivacyPicturesAskText =>
+      'One tap loads all pictures of an answer.';
+
+  @override
+  String get settingsPrivacyPicturesNote =>
+      'Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.';
 
   @override
   String get settingsLockFace => 'Face IDを必要にする';
@@ -11941,6 +12130,13 @@ class WordsJa extends Words {
 
   @override
   String get settingsSetReachAlwaysMore => 'バッテリーをより多く使います';
+
+  @override
+  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+
+  @override
+  String get settingsSetCheaperText =>
+      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
 
   @override
   String get settingsSetReliability => 'エージェントへのつながりやすさ';
@@ -12815,6 +13011,10 @@ class WordsJa extends Words {
 
   @override
   String get welcomeNoteRoutinesNeverRan => '旧バージョンでは一度も検知されなかったことを待っていました。';
+
+  @override
+  String get welcomeNoteRoutinesHomePage =>
+      'They look at a device in your own network. Turn them on if they may open its address.';
 
   @override
   String get welcomeNoteHeartbeat => 'ハートビートはルーティンになりました';

@@ -146,7 +146,11 @@ JsonMap triggerView(ClawRuntime runtime, CronJob job) {
   if (job.schedule case RunWhen(:final trigger)) {
     final state = runtime.cron.triggers.stateOf(job.id);
     return {
-      'trigger': trigger.toJson(),
+      'trigger': {
+        ...trigger.toJson(),
+        if (trigger case RoutineEnded(:final jobId))
+          'job_name': ?runtime.cron.find(jobId)?.name,
+      },
       'trigger_state': {
         'looked_at': isoTime(state.lookedAt),
         'changed_at': isoTime(state.changedAt),

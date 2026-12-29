@@ -98,6 +98,7 @@ internal class Notices(
     private fun category(topic: NoticeTopic) = when (topic) {
         NoticeTopic.APPROVALS, NoticeTopic.QUESTIONS, NoticeTopic.REPLIES -> NotificationCompat.CATEGORY_MESSAGE
         NoticeTopic.ROUTINES -> NotificationCompat.CATEGORY_EVENT
+        NoticeTopic.REMINDERS -> NotificationCompat.CATEGORY_REMINDER
         NoticeTopic.STATUS -> NotificationCompat.CATEGORY_STATUS
         NoticeTopic.PROBLEMS -> NotificationCompat.CATEGORY_ERROR
     }

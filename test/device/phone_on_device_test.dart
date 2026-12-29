@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:fc_native/testing.dart' show FakeNative;
 import 'package:fc_phone/fc_phone.dart';
 import 'package:fc_phone/testing.dart';
 import 'package:flutter/widgets.dart' hide Shortcuts;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/device/camera/capture_show.dart';
+import 'package:flutterclaw/device/everyday/planned_notices.dart';
 import 'package:flutterclaw/device/permissions/device_permissions.dart';
 import 'package:flutterclaw/device/permissions/permission_source.dart';
 import 'package:flutterclaw/device/permissions/screen_presence.dart';
@@ -51,6 +53,11 @@ void main() {
       clipboard: parts.clipboard,
       player: parts.player,
       doors: parts.doors,
+      plannedNotices: PhonePlannedNotices(
+        FakeNative().native,
+        showsContent: () => true,
+        hiddenText: (agent) => agent,
+      ),
       apps: parts.apps,
       shortcuts: parts.shortcuts,
       screen: parts.screen,

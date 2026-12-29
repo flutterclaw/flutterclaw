@@ -16,6 +16,8 @@ import 'actions.dart';
 import 'examples.dart';
 import 'groups.dart';
 import 'loads.dart';
+import 'reminder_list.dart';
+import 'reminders_section.dart';
 import 'routine_row.dart';
 import 'seed.dart';
 import 'support.dart';
@@ -31,11 +33,13 @@ class RoutinesPage extends ConsumerStatefulWidget {
 class _RoutinesPageState extends ConsumerState<RoutinesPage>
     with Acting, RoutineActing {
   final _loads = RoutineLoads();
+  late final _reminders = ReminderList(ref.read(phoneProvider));
   bool _showsFinished = false;
 
   @override
   void dispose() {
     _loads.dispose();
+    _reminders.dispose();
     super.dispose();
   }
 
@@ -76,13 +80,14 @@ class _RoutinesPageState extends ConsumerState<RoutinesPage>
           ? null
           : () => Future.wait([
               for (final machine in machines) _loads.read(machine),
+              _reminders.read(),
             ]),
       slivers: [
         if (machines.isEmpty)
           SliverFillRemaining(hasScrollBody: false, child: _Unable(which))
         else
           ListenableBuilder(
-            listenable: _loads,
+            listenable: Listenable.merge([_loads, _reminders]),
             builder: (context, _) =>
                 _content(context, which, machines, entries),
           ),
@@ -117,6 +122,10 @@ class _RoutinesPageState extends ConsumerState<RoutinesPage>
         unread.add(machine);
       }
     }
+    // Only this phone keeps them.
+    final showsReminders =
+        _reminders.all.isNotEmpty &&
+        machines.any((machine) => machine.kind == MachineKind.phone);
     final shared = RowContext(
       actions: this,
       now: ref.watch(nowProvider),
@@ -145,13 +154,15 @@ class _RoutinesPageState extends ConsumerState<RoutinesPage>
               onRetry: () => _loads.read(machine),
             ),
           ),
+        if (showsReminders)
+          SliverToBoxAdapter(child: RemindersSection(_reminders)),
         if (groups.isEmpty && isWaiting)
           const SliverToBoxAdapter(
             child: AfterAMoment(child: FcSkeleton.rows(4)),
           )
         else if (groups.isEmpty) ...[
           if (away.length + unread.length < machines.length)
-            ..._empty(context, which, machines),
+            ..._empty(context, which, machines, isAlone: !showsReminders),
         ] else
           ..._groups(context, groups, shared),
       ],
@@ -161,17 +172,19 @@ class _RoutinesPageState extends ConsumerState<RoutinesPage>
   List<Widget> _empty(
     BuildContext context,
     MachineSwitch which,
-    List<Machine> machines,
-  ) {
+    List<Machine> machines, {
+    required bool isAlone,
+  }) {
     final words = context.words;
     return [
-      SliverToBoxAdapter(
-        child: FcEmpty(
-          icon: FcIcon.routines,
-          title: words.routinesEmptyTitle,
-          text: words.routinesEmptyText,
+      if (isAlone)
+        SliverToBoxAdapter(
+          child: FcEmpty(
+            icon: FcIcon.routines,
+            title: words.routinesEmptyTitle,
+            text: words.routinesEmptyText,
+          ),
         ),
-      ),
       if (machines.any(changesRoutines))
         SliverToBoxAdapter(
           child: RoutineExamples(

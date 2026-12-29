@@ -217,6 +217,8 @@ MessageRecord? messageFromJson(
 }
 
 JsonMap routineToJson(CronJob job) => withoutNulls({
+  // For the routines that wait for this one.
+  'id': job.id,
   'name': job.name,
   'prompt': job.prompt,
   'schedule': job.schedule.toJson(),

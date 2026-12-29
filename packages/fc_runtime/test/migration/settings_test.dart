@@ -191,6 +191,62 @@ void main() {
     });
   }
 
+  for (final (old, model) in [
+    ('gemini-3.1-flash-live-preview', 'gemini-3.1-flash-live-preview'),
+    (
+      'google/gemini-2.5-flash-preview-native-audio-dialog',
+      'gemini-2.5-flash-native-audio-preview-12-2025',
+    ),
+    ('something-else', null),
+  ]) {
+    test('the model of calls: $old', () async {
+      final phone = UpdatedPhone();
+      phone.legacy.config({
+        'agents': {
+          'defaults': {'live_voice_model_id': old, 'live_voice_name': 'Puck'},
+        },
+      });
+      final runtime = await phone.update();
+      expect(runtime.config.value('voice_call.model'), model);
+      expect(runtime.config.value('voice_call.voice'), isNull);
+    });
+  }
+
+  for (final (company, address) in [
+    ('zhipu', 'https://open.bigmodel.cn/api/paas/v4'),
+    ('volcengine', 'https://ark.cn-beijing.volces.com/api/v3'),
+    ('qwen', 'https://dashscope.aliyuncs.com/compatible-mode/v1'),
+  ]) {
+    test(
+      'a model of $company that was written by hand still answers',
+      () async {
+        final phone = UpdatedPhone();
+        phone.legacy.config({
+          'agents': {
+            'defaults': {'model_name': 'mine'},
+          },
+          'model_list': [
+            {
+              'model_name': 'mine',
+              'model': '$company/some-model',
+              'provider': company,
+              'api_key': 'key-of-$company',
+            },
+          ],
+        });
+        final runtime = await phone.update();
+        final model = runtime.models.defaultModel!;
+        expect(model.model, 'some-model');
+        final view = runtime.models.providers.firstWhere(
+          (view) => view.id == model.provider,
+        );
+        expect('${view.baseUrl}', address);
+        expect(view.isConfigured, isTrue);
+        expect(phone.host.secrets.values.values.join(), contains(company));
+      },
+    );
+  }
+
   test('variety and length of answers stay when the user chose them', () async {
     final phone = UpdatedPhone();
     phone.legacy.config({
@@ -416,7 +472,7 @@ void main() {
       'open_external_uri': ['open'],
       'ui_launch_app': ['open', 'screen'],
       'ui_tap': ['screen'],
-      'schedule_reminder': ['cronjob_manage', 'reminders', 'alarm'],
+      'schedule_reminder': ['notify', 'reminders', 'alarm'],
       'pdf': ['pdf'],
       'mcp_a__b_read.all': ['mcp_a_b_read_all'],
       'mcp_server_add': ['mcp_manage'],

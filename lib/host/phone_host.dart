@@ -385,6 +385,8 @@ final class PhoneHost implements HostServices {
   void _start({required (Future<NativeInfo>?, Future<NativeStatus>?) late}) {
     _touch.start();
     final (info, status) = late;
+    // Asks the app store, which may take its time.
+    unawaited(_later(_native.system.storeCountry(), _status.takeStoreCountry));
     if (info != null) unawaited(_later(info, _status.takeInfo));
     if (status != null) {
       unawaited(

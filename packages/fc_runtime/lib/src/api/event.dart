@@ -418,6 +418,37 @@ final class PromptSettled extends RuntimeEvent {
 
 enum TurnStatus { complete, interrupted, error }
 
+/// What an answer is shown with when it did not come to be as usual.
+@immutable
+final class AnswerNotes {
+  const AnswerNotes({required this.model, this.standsInFor, this.effort});
+
+  /// The name of the model that answered.
+  final String model;
+
+  /// Why it answered instead of the usual one, if it did.
+  final StandInReason? standsInFor;
+
+  /// How long the words of the message asked it to think, as it got it.
+  final ReasoningEffort? effort;
+
+  /// As the reply is stored and sent to clients.
+  JsonMap toJson() => {
+    'model': model,
+    'stands_in_for': ?standsInFor?.name,
+    'effort': ?effort?.name,
+  };
+}
+
+/// Why another model than the usual one answers.
+enum StandInReason {
+  /// The battery is almost empty, and this one is cheaper.
+  battery,
+
+  /// There is no network, and this one is in the user's own.
+  offline,
+}
+
 /// The end of a turn. Sent exactly once, whatever happened.
 final class TurnCompleted extends TurnEvent {
   const TurnCompleted({
@@ -435,7 +466,9 @@ final class TurnCompleted extends TurnEvent {
     required this.messageIds,
     required this.duration,
     this.model,
+    this.notes,
     this.reasoning = '',
+    this.pictures = const [],
     this.media = const [],
     this.userMessageId,
     this.replyMessageId,
@@ -450,8 +483,15 @@ final class TurnCompleted extends TurnEvent {
   /// The final segment of the reply, or what had been streamed of it.
   final String text;
   final String reasoning;
+
+  /// The addresses of pictures from the web in [text] that can be loaded without
+  /// asking.
+  final List<String> pictures;
   final List<MediaPart> media;
   final ModelRef? model;
+
+  /// Set when the answer did not come to be as usual.
+  final AnswerNotes? notes;
   final LlmUsage usage;
 
   /// Row ids the turn stored, in order.

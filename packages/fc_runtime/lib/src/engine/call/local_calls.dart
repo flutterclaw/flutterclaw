@@ -28,10 +28,13 @@ final class LocalCalls implements VoiceCallService {
   List<String> get providers => callProviders(_kernel);
 
   @override
-  List<String> get voices => {
-    for (final provider in providers)
-      for (final model in _kernel.llm.liveModels(provider)) ...model.voices,
-  }.toList();
+  List<LiveModel> get models => [
+    for (final provider in providers) ..._kernel.llm.liveModels(provider),
+  ];
+
+  @override
+  List<String> get voices =>
+      {for (final model in models) ...model.voices}.toList();
 
   @override
   VoiceCall? find(String id) => switch (_current) {
@@ -39,19 +42,31 @@ final class LocalCalls implements VoiceCallService {
     _ => null,
   };
 
-  @override
-  CallOffer? offerFor({String? sessionId, String? agentId}) {
+  /// The models that can hold a call there, the first one to try first.
+  List<LiveModel> _modelsIn(String? sessionId, String? agentId) {
     final sessions = _kernel.store.sessions;
     final session = sessionId == null
         ? null
         : sessions.find(sessions.resolve(sessionId));
     final id = session?.agentId ?? agentId;
     final agent = id == null ? null : _kernel.agents.find(id);
-    if (agent == null) return null;
-    final own = session == null
-        ? _kernel.models.modelOf(agent)
-        : modelsFor(_kernel, session, agent).firstOrNull;
-    final model = callModelsFor(_kernel, own).firstOrNull;
+    if (agent == null) return const [];
+    return callModelsFor(
+      _kernel,
+      session == null
+          ? _kernel.models.modelOf(agent)
+          : modelsFor(_kernel, session, agent).firstOrNull,
+    );
+  }
+
+  @override
+  List<String> voicesFor({String? sessionId, String? agentId}) =>
+      {for (final model in _modelsIn(sessionId, agentId)) ...model.voices}
+          .toList();
+
+  @override
+  CallOffer? offerFor({String? sessionId, String? agentId}) {
+    final model = _modelsIn(sessionId, agentId).firstOrNull;
     if (model == null) return null;
     final provider = model.ref.provider;
     return CallOffer(

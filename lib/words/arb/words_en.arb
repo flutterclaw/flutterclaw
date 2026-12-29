@@ -363,6 +363,10 @@
     "description": "Name of a row. accountsNoneFound quotes it"
   },
   "accountsOwnServerText": "LM Studio, or any server that works like OpenAI or Anthropic",
+  "accountsOwnServerTextInChina": "LM Studio, or any other server of your own that runs models",
+  "@accountsOwnServerTextInChina": {
+    "description": "Takes the place of accountsOwnServerText on a phone in mainland China. Must not name a company"
+  },
   "accountsConnectedState": "Connected",
   "@accountsConnectedState": {
     "description": "State of an account"
@@ -602,6 +606,10 @@
   "accountsNoneFound": "No AI provider with that name. If its server works like OpenAI or Anthropic, connect it as “Your own server”.",
   "@accountsNoneFound": {
     "description": "Quotes accountsOwnServer"
+  },
+  "accountsNoneFoundInChina": "No AI provider with that name. If you run a server of your own, connect it as “Your own server”.",
+  "@accountsNoneFoundInChina": {
+    "description": "Takes the place of accountsNoneFound on a phone in mainland China. Quotes accountsOwnServer. Must not name a company"
   },
   "accountsGetKey": "Get a key from {company}",
   "@accountsGetKey": {
@@ -1030,6 +1038,14 @@
   },
   "accountsVoiceWho": "Possible with OpenAI if you use a key, and with Groq, Mistral, Google and OpenRouter.",
   "accountsPicturesWho": "Possible with OpenAI and xAI if you use a key, and with Google and OpenRouter.",
+  "accountsVoiceWhoInChina": "Possible with Groq, Mistral and OpenRouter.",
+  "@accountsVoiceWhoInChina": {
+    "description": "Takes the place of accountsVoiceWho on a phone in mainland China. Must not name other companies"
+  },
+  "accountsPicturesWhoInChina": "Possible with OpenRouter.",
+  "@accountsPicturesWhoInChina": {
+    "description": "Takes the place of accountsPicturesWho on a phone in mainland China. Must not name other companies"
+  },
   "agentsNew": "New agent",
   "agentsFirst": "Create your first agent",
   "agentsFirstMore": "It lives on this phone and works for you",
@@ -4539,6 +4555,19 @@
   "@chatLoadImage": {
     "description": "Button on a picture from the internet, which is only loaded when the user wants it"
   },
+  "chatLoadImages": "Load all",
+  "@chatLoadImages": {
+    "description": "Button: loads all pictures from the internet that an answer shows, not only the next one"
+  },
+  "chatImagesFrom": "{count, plural, one{1 picture} other{{count} pictures}}",
+  "@chatImagesFrom": {
+    "description": "Title of a card for pictures from the internet that are not loaded yet. Their sites stand below it",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "chatMissingImage": "This picture can’t be shown",
   "chatFormula": "Formula",
   "@chatFormula": {
@@ -4730,6 +4759,23 @@
       }
     }
   },
+  "chatAnsweredBattery": "Cheaper, because the battery is almost empty",
+  "@chatAnsweredBattery": {
+    "description": "Below an answer, after chatAnsweredBy: why this model answered and not the usual one"
+  },
+  "chatAnsweredOffline": "From your own network, because there is no internet",
+  "@chatAnsweredOffline": {
+    "description": "Below an answer, after chatAnsweredBy: why this model answered and not the usual one"
+  },
+  "chatAnsweredThinking": "Thinking: {effort}",
+  "@chatAnsweredThinking": {
+    "description": "Below an answer for which the message asked for more or less thought. effort is how much it thought, such as “High” or “Off”",
+    "placeholders": {
+      "effort": {
+        "type": "String"
+      }
+    }
+  },
   "chatSteered": "Sent while it worked",
   "@chatSteered": {
     "description": "Below a message that the user sent while the agent was busy"
@@ -4739,6 +4785,11 @@
   "chatOlderFailed": "Older messages could not be loaded.",
   "chatNoApp": "No app can open this.",
   "chatCompacted": "Older messages were summarized",
+  "chatSummary": "Summary",
+  "@chatSummary": {
+    "description": "Title of a sheet with what the agent keeps of the older messages of a chat"
+  },
+  "chatSummaryWhat": "This is what the agent remembers of the older messages. You can still read them above.",
   "chatRewound": "You went back to an earlier message",
   "@chatRewound": {
     "description": "Mark in the chat: what came after that message is gone"
@@ -4985,6 +5036,10 @@
   },
   "chatAboutChat": "Chat details",
   "chatShare": "Share chat",
+  "chatShareWork": "Share with all steps",
+  "@chatShareWork": {
+    "description": "Button below “Share chat”: the file also has the tools the agent used, the beginning of their results, and the model"
+  },
   "chatFindOther": "Find another chat",
   "chatSwitchOther": "All agents…",
   "chatReadOnly": "You can read this chat here. To answer, use {origin}.",
@@ -5368,6 +5423,18 @@
       }
     }
   },
+  "chatMemoryUntil": "{percent} used. Older messages are summarized at {tokens}.",
+  "@chatMemoryUntil": {
+    "description": "tokens is a number with its unit, such as “100K tokens”",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "tokens": {
+        "type": "String"
+      }
+    }
+  },
   "chatMemoryHigh": "{percent} used. Older messages will be summarized soon.",
   "@chatMemoryHigh": {
     "placeholders": {
@@ -5375,6 +5442,14 @@
         "type": "String"
       }
     }
+  },
+  "chatRoomLong": "This chat is getting long",
+  "@chatRoomLong": {
+    "description": "What a screen reader says for a ring at the message field that fills up. A tap shows how full the chat is"
+  },
+  "chatRoomSoon": "Older messages will be summarized soon",
+  "@chatRoomSoon": {
+    "description": "The same ring, when it is nearly full"
   },
   "chatSummarizeNow": "Summarize now",
   "chatSummarized": "Older messages were summarized.",
@@ -5460,6 +5535,21 @@
   "@chatCommandStop": {
     "description": "Button below a command that the agent runs: ends this command only, the answer goes on"
   },
+  "chatCommandRuns": "Running {command}",
+  "@chatCommandRuns": {
+    "description": "Line above the message field while a command runs that the user wrote after /sh. Next to it stands “Stop command”",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "chatLinuxTitle": "Linux isn’t ready",
+  "chatLinuxText": "Commands run in a small Linux system inside this app. Set it up once, then send the command again.",
+  "@chatLinuxText": {
+    "description": "Shown when the user writes a command after /sh and Linux is not installed"
+  },
+  "chatLinuxSetUp": "Set up Linux",
   "chatCommandAnswer": "Your answer",
   "@chatCommandAnswer": {
     "description": "Label of the field into which the user types what a running command asks for"
@@ -9241,6 +9331,29 @@
   "@routinesRunning": {
     "description": "State of a routine"
   },
+  "routinesReminders": "Reminders",
+  "@routinesReminders": {
+    "description": "Header of the list of reminders that agents set and the phone shows by itself"
+  },
+  "routinesRemindersWhy": "The phone shows these by itself, without an agent or a network. To get one, ask an agent, such as “Remind me at 9 to call Ana”.",
+  "routinesRemindersLate": "They may come late",
+  "@routinesRemindersLate": {
+    "description": "They are the reminders. Row that opens the settings of the phone"
+  },
+  "routinesRemindersLateText": "Allow “Alarms & reminders” for FlutterClaw, and they come to the minute",
+  "@routinesRemindersLateText": {
+    "description": "“Alarms & reminders” is the name of a switch in the settings of Android"
+  },
+  "routinesReminderDelete": "Delete “{title}”?",
+  "@routinesReminderDelete": {
+    "description": "Question about a reminder",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesReminderDeleteText": "This reminder will not come any more.",
   "routinesFacts": "{first} · {second}",
   "@routinesFacts": {
     "description": "Two facts about a routine next to each other",
@@ -10280,6 +10393,14 @@
   "@routinesKindLeave": {
     "description": "Something a routine can wait for"
   },
+  "routinesKindBoth": "You arrive or leave",
+  "@routinesKindBoth": {
+    "description": "Choice of what a routine waits for: coming to a place and going from it, both count"
+  },
+  "routinesKindAfter": "Another routine is done",
+  "@routinesKindAfter": {
+    "description": "Choice of what a routine waits for"
+  },
   "routinesKindWebhook": "A program calls",
   "@routinesKindWebhook": {
     "description": "Something a routine can wait for: a program sends something over the network"
@@ -10289,6 +10410,22 @@
     "description": "Label of the address of a web page"
   },
   "routinesPageMissing": "Type the address of a page, such as example.com/news.",
+  "routinesHomeSwitch": "May open this address",
+  "@routinesHomeSwitch": {
+    "description": "Switch below an address in the user's own network, such as that of a router"
+  },
+  "routinesHomeWhy": "It is in your own network. This routine then opens it again and again, and no other address there.",
+  "routinesHomeMissing": "This address is in your own network. Turn this on, or type another address.",
+  "routinesAfterWhich": "Runs after",
+  "@routinesAfterWhich": {
+    "description": "Row with the routine that has to end before this one runs"
+  },
+  "routinesAfterChoose": "Choose one",
+  "@routinesAfterChoose": {
+    "description": "Value of the row “Runs after” before a routine is chosen"
+  },
+  "routinesAfterMissing": "Choose the routine that runs before this one.",
+  "routinesAfterNone": "This agent has no other routine yet.",
   "routinesFile": "File",
   "@routinesFile": {
     "description": "Label of the path of a file in the workspace of the agent"
@@ -10366,6 +10503,8 @@
   "routinesCostLooks": "The phone looks by itself and asks the agent only when something new is there. Each look uses a little battery and data. While the app is closed, looks can come later.",
   "routinesCostMessage": "Messages from people who may write to your agents count. The agent is asked each time one fits, so be precise in a busy chat.",
   "routinesCostPlace": "The phone itself notices the place, so this uses little battery, but it can take some minutes. It works only if FlutterClaw may always use the exact location. The phone asks when you save.",
+  "routinesCostSmallPlace": "Within 50 m, the phone often notices it late.",
+  "routinesCostAfter": "It runs when the other one ends well, and gets its answer. Up to 5 routines can follow one another.",
   "routinesCostCharger": "This uses no battery. While the app is closed, it is noticed when FlutterClaw runs again.",
   "routinesCostWebhook": "You find the address and the key on the page of the routine after you save it. This uses no battery, but others reach the phone only while it is available.",
   "routinesOnChange": "When {what} changes",
@@ -10449,6 +10588,25 @@
   "@routinesOnLeaveSomewhere": {
     "description": "When a routine runs"
   },
+  "routinesOnBoth": "When you arrive or leave: {place}",
+  "@routinesOnBoth": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesOnBothSomewhere": "When you arrive at a place or leave it",
+  "routinesOnAfter": "After “{routine}”",
+  "@routinesOnAfter": {
+    "description": "When a routine runs: when the other routine is done",
+    "placeholders": {
+      "routine": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesOnAfterAnother": "After another routine",
   "routinesOnCharger": "When the phone starts charging",
   "@routinesOnCharger": {
     "description": "When a routine runs"
@@ -11571,6 +11729,11 @@
     "description": "Kind of notification"
   },
   "settingsNotifyRoutinesText": "The result of a routine",
+  "settingsNotifyReminders": "Reminders",
+  "@settingsNotifyReminders": {
+    "description": "Kind of notification, only in the settings of Android"
+  },
+  "settingsNotifyRemindersText": "What you wanted to be reminded of",
   "settingsNotifyProblems": "Problems",
   "@settingsNotifyProblems": {
     "description": "Kind of notification"
@@ -11630,6 +11793,11 @@
     "description": "Section and sheet. Talking with an agent over an open connection to an AI model that itself hears and speaks"
   },
   "settingsCallsBy": "Account for calls",
+  "settingsCallsModel": "Model for calls",
+  "@settingsCallsModel": {
+    "description": "Row and title. Which AI model of the account holds live calls"
+  },
+  "settingsCallsModelAutoText": "The best one the account has",
   "settingsCallsVoice": "Voice in calls",
   "settingsCallsAuto": "Automatic",
   "settingsCallsAutoText": "With agents whose own account can do it",
@@ -11705,6 +11873,15 @@
   },
   "settingsPrivacyHideAndroid": "Hide in recent apps",
   "settingsPrivacyHideNote": "Others can’t read your chats from the list of open apps.",
+  "settingsPrivacyPictures": "Load pictures from the web",
+  "@settingsPrivacyPictures": {
+    "description": "Label of a setting about pictures in the answers of agents. Its values are the next two"
+  },
+  "settingsPrivacyPicturesAlways": "Always",
+  "settingsPrivacyPicturesAsk": "Ask",
+  "settingsPrivacyPicturesAlwaysText": "You are only asked when an address could give away something private.",
+  "settingsPrivacyPicturesAskText": "One tap loads all pictures of an answer.",
+  "settingsPrivacyPicturesNote": "Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.",
   "settingsLockFace": "Ask for Face ID",
   "@settingsLockFace": {
     "description": "Switch: the app asks for it before it opens. The next ones are of this kind"
@@ -12238,6 +12415,11 @@
   "settingsSetReachCharging": "While the phone charges",
   "settingsSetReachAlways": "All the time",
   "settingsSetReachAlwaysMore": "Needs more battery",
+  "settingsSetCheaper": "Cheaper model on an almost empty battery",
+  "@settingsSetCheaper": {
+    "description": "Setting that is on or off"
+  },
+  "settingsSetCheaperText": "At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.",
   "settingsSetReliability": "How well agents can be reached",
   "@settingsSetReliability": {
     "description": "Row and title. Whether the phone stays awake to answer at once, or saves battery"
@@ -12954,6 +13136,10 @@
   },
   "welcomeNoteRoutinesNeverRan": "They waited for something that the old version never noticed.",
   "@welcomeNoteRoutinesNeverRan": {
+    "description": "Why one or several routines are paused"
+  },
+  "welcomeNoteRoutinesHomePage": "They look at a device in your own network. Turn them on if they may open its address.",
+  "@welcomeNoteRoutinesHomePage": {
     "description": "Why one or several routines are paused"
   },
   "welcomeNoteHeartbeat": "The heartbeat is a routine now",

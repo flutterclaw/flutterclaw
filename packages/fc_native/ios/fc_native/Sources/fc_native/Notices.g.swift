@@ -469,6 +469,8 @@ enum NoticeTopic: Int, CaseIterable {
   case status = 4
   /// Something failed or ended, such as a routine or a sign-in.
   case problems = 5
+  /// What the user wanted to be reminded of.
+  case reminders = 6
 }
 
 enum NoticePermission: Int, CaseIterable {
@@ -743,6 +745,150 @@ struct NoticeSpec: Hashable, CustomStringConvertible {
 
   public var description: String {
     return "NoticeSpec(id: \(String(describing: id)), topic: \(String(describing: topic)), threadId: \(String(describing: threadId)), agent: \(String(describing: agent)), title: \(String(describing: title)), body: \(String(describing: body)), hiddenText: \(String(describing: hiddenText)), buttons: \(String(describing: buttons)), payload: \(String(describing: payload)), isSilent: \(String(describing: isSilent)), atMillis: \(String(describing: atMillis)), expiresInSeconds: \(String(describing: expiresInSeconds)))"
+  }
+}
+
+/// A notice that the phone keeps and shows at its time, without Dart and without a
+/// network, also after a restart. A later one with the same id replaces it.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct ReminderSpec: Hashable, CustomStringConvertible {
+  /// Only its texts, its payload and whether it is silent count.
+  var notice: NoticeSpec
+  /// The moment of one that comes once. The phone works out those of the others.
+  var atMillis: Int64
+  /// The time on the clock of the phone, wherever it is then. Null for one that comes
+  /// once.
+  var hour: Int64? = nil
+  var minute: Int64? = nil
+  /// Monday is 1. Every day has all seven. Empty for one that comes once.
+  var weekdays: [Int64]
+  /// Comes back with [KeptReminder.details]. The phone does not look at it.
+  var details: String
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> ReminderSpec? {
+    let notice = pigeonVar_list[0] as! NoticeSpec
+    let atMillis = pigeonVar_list[1] as! Int64
+    let hour: Int64? = nilOrValue(pigeonVar_list[2])
+    let minute: Int64? = nilOrValue(pigeonVar_list[3])
+    let weekdays = pigeonVar_list[4] as! [Int64]
+    let details = pigeonVar_list[5] as! String
+
+    return ReminderSpec(
+      notice: notice,
+      atMillis: atMillis,
+      hour: hour,
+      minute: minute,
+      weekdays: weekdays,
+      details: details
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      notice,
+      atMillis,
+      hour,
+      minute,
+      weekdays,
+      details,
+    ]
+  }
+  static func == (lhs: ReminderSpec, rhs: ReminderSpec) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return NoticesPigeonInternal.deepEquals(lhs.notice, rhs.notice) && NoticesPigeonInternal.deepEquals(lhs.atMillis, rhs.atMillis) && NoticesPigeonInternal.deepEquals(lhs.hour, rhs.hour) && NoticesPigeonInternal.deepEquals(lhs.minute, rhs.minute) && NoticesPigeonInternal.deepEquals(lhs.weekdays, rhs.weekdays) && NoticesPigeonInternal.deepEquals(lhs.details, rhs.details)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("ReminderSpec")
+    NoticesPigeonInternal.deepHash(value: notice, hasher: &hasher)
+    NoticesPigeonInternal.deepHash(value: atMillis, hasher: &hasher)
+    NoticesPigeonInternal.deepHash(value: hour, hasher: &hasher)
+    NoticesPigeonInternal.deepHash(value: minute, hasher: &hasher)
+    NoticesPigeonInternal.deepHash(value: weekdays, hasher: &hasher)
+    NoticesPigeonInternal.deepHash(value: details, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "ReminderSpec(notice: \(String(describing: notice)), atMillis: \(String(describing: atMillis)), hour: \(String(describing: hour)), minute: \(String(describing: minute)), weekdays: \(String(describing: weekdays)), details: \(String(describing: details)))"
+  }
+}
+
+/// A reminder that is still to come.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct KeptReminder: Hashable, CustomStringConvertible {
+  var id: String
+  /// As the notice shows them.
+  var title: String
+  var body: String
+  /// When it comes the next time.
+  var atMillis: Int64
+  var hour: Int64? = nil
+  var minute: Int64? = nil
+  var weekdays: [Int64]
+  /// Empty for one that version 1 of the app left.
+  var details: String
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> KeptReminder? {
+    let id = pigeonVar_list[0] as! String
+    let title = pigeonVar_list[1] as! String
+    let body = pigeonVar_list[2] as! String
+    let atMillis = pigeonVar_list[3] as! Int64
+    let hour: Int64? = nilOrValue(pigeonVar_list[4])
+    let minute: Int64? = nilOrValue(pigeonVar_list[5])
+    let weekdays = pigeonVar_list[6] as! [Int64]
+    let details = pigeonVar_list[7] as! String
+
+    return KeptReminder(
+      id: id,
+      title: title,
+      body: body,
+      atMillis: atMillis,
+      hour: hour,
+      minute: minute,
+      weekdays: weekdays,
+      details: details
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      id,
+      title,
+      body,
+      atMillis,
+      hour,
+      minute,
+      weekdays,
+      details,
+    ]
+  }
+  static func == (lhs: KeptReminder, rhs: KeptReminder) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return NoticesPigeonInternal.deepEquals(lhs.id, rhs.id) && NoticesPigeonInternal.deepEquals(lhs.title, rhs.title) && NoticesPigeonInternal.deepEquals(lhs.body, rhs.body) && NoticesPigeonInternal.deepEquals(lhs.atMillis, rhs.atMillis) && NoticesPigeonInternal.deepEquals(lhs.hour, rhs.hour) && NoticesPigeonInternal.deepEquals(lhs.minute, rhs.minute) && NoticesPigeonInternal.deepEquals(lhs.weekdays, rhs.weekdays) && NoticesPigeonInternal.deepEquals(lhs.details, rhs.details)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("KeptReminder")
+    NoticesPigeonInternal.deepHash(value: id, hasher: &hasher)
+    NoticesPigeonInternal.deepHash(value: title, hasher: &hasher)
+    NoticesPigeonInternal.deepHash(value: body, hasher: &hasher)
+    NoticesPigeonInternal.deepHash(value: atMillis, hasher: &hasher)
+    NoticesPigeonInternal.deepHash(value: hour, hasher: &hasher)
+    NoticesPigeonInternal.deepHash(value: minute, hasher: &hasher)
+    NoticesPigeonInternal.deepHash(value: weekdays, hasher: &hasher)
+    NoticesPigeonInternal.deepHash(value: details, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "KeptReminder(id: \(String(describing: id)), title: \(String(describing: title)), body: \(String(describing: body)), atMillis: \(String(describing: atMillis)), hour: \(String(describing: hour)), minute: \(String(describing: minute)), weekdays: \(String(describing: weekdays)), details: \(String(describing: details)))"
   }
 }
 
@@ -1059,14 +1205,18 @@ private class NoticesPigeonCodecReader: FlutterStandardReader {
     case 135:
       return NoticeSpec.fromList(self.readValue() as! [Any?])
     case 136:
-      return NoticeTint.fromList(self.readValue() as! [Any?])
+      return ReminderSpec.fromList(self.readValue() as! [Any?])
     case 137:
-      return RunSpec.fromList(self.readValue() as! [Any?])
+      return KeptReminder.fromList(self.readValue() as! [Any?])
     case 138:
-      return NoticeOpened.fromList(self.readValue() as! [Any?])
+      return NoticeTint.fromList(self.readValue() as! [Any?])
     case 139:
-      return NoticePressed.fromList(self.readValue() as! [Any?])
+      return RunSpec.fromList(self.readValue() as! [Any?])
     case 140:
+      return NoticeOpened.fromList(self.readValue() as! [Any?])
+    case 141:
+      return NoticePressed.fromList(self.readValue() as! [Any?])
+    case 142:
       return RunHidden.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
@@ -1097,20 +1247,26 @@ private class NoticesPigeonCodecWriter: FlutterStandardWriter {
     } else if let value = value as? NoticeSpec {
       super.writeByte(135)
       super.writeValue(value.toList())
-    } else if let value = value as? NoticeTint {
+    } else if let value = value as? ReminderSpec {
       super.writeByte(136)
       super.writeValue(value.toList())
-    } else if let value = value as? RunSpec {
+    } else if let value = value as? KeptReminder {
       super.writeByte(137)
       super.writeValue(value.toList())
-    } else if let value = value as? NoticeOpened {
+    } else if let value = value as? NoticeTint {
       super.writeByte(138)
       super.writeValue(value.toList())
-    } else if let value = value as? NoticePressed {
+    } else if let value = value as? RunSpec {
       super.writeByte(139)
       super.writeValue(value.toList())
-    } else if let value = value as? RunHidden {
+    } else if let value = value as? NoticeOpened {
       super.writeByte(140)
+      super.writeValue(value.toList())
+    } else if let value = value as? NoticePressed {
+      super.writeByte(141)
+      super.writeValue(value.toList())
+    } else if let value = value as? RunHidden {
+      super.writeByte(142)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -1150,6 +1306,12 @@ protocol NoticesHostApi {
   /// Removes all notices of one chat, also those that an earlier process showed.
   func dismissThread(threadId: String) throws
   func setBadge(count: Int64) throws
+  func remind(reminder: ReminderSpec) async throws
+  /// In no order.
+  func reminders() async throws -> [KeptReminder]
+  func forgetReminder(id: String) async throws
+  /// Whether reminders come to the minute. Otherwise the system may be late.
+  func areRemindersExact() throws -> Bool
   /// Shows or updates a run. False when the system or the user does not allow
   /// it; the run then goes on without it.
   func showRun(run: RunSpec) async throws -> Bool
@@ -1317,6 +1479,70 @@ class NoticesHostApiSetup {
       }
     } else {
       setBadgeChannel.setMessageHandler(nil)
+    }
+    let remindChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.NoticesHostApi.remind\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      remindChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let reminderArg = args[0] as! ReminderSpec
+        Task { @MainActor in
+          do {
+            try await api.remind(reminder: reminderArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      remindChannel.setMessageHandler(nil)
+    }
+    /// In no order.
+    let remindersChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.NoticesHostApi.reminders\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      remindersChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            let result = try await api.reminders()
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      remindersChannel.setMessageHandler(nil)
+    }
+    let forgetReminderChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.NoticesHostApi.forgetReminder\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      forgetReminderChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let idArg = args[0] as! String
+        Task { @MainActor in
+          do {
+            try await api.forgetReminder(id: idArg)
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      forgetReminderChannel.setMessageHandler(nil)
+    }
+    /// Whether reminders come to the minute. Otherwise the system may be late.
+    let areRemindersExactChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.NoticesHostApi.areRemindersExact\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      areRemindersExactChannel.setMessageHandler { _, reply in
+        do {
+          let result = try api.areRemindersExact()
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      areRemindersExactChannel.setMessageHandler(nil)
     }
     /// Shows or updates a run. False when the system or the user does not allow
     /// it; the run then goes on without it.

@@ -299,6 +299,17 @@ JsonMap configSchemaIn(Phrases say) => {
           'maximum': 8,
           'default': 2,
         },
+        'max_depth': {
+          'type': 'integer',
+          'title': say('Helpers of helpers'),
+          'description': say(
+            'How many levels of helpers there can be. With 1, helpers start no '
+            'others. All levels count as helpers at the same time.',
+          ),
+          'minimum': 1,
+          'maximum': 3,
+          'default': 3,
+        },
       },
     },
     'web': {
@@ -781,6 +792,16 @@ JsonMap configSchemaIn(Phrases say) => {
             'saving: it never stays awake for this, and answers can be late.',
           ),
           'default': 'auto',
+        },
+        'cheaper_model': {
+          'type': 'boolean',
+          'title': say('Cheaper model on an almost empty battery'),
+          'description': say(
+            'At 10 % and below, without a charger, a cheaper model of a '
+            'connected account answers when nobody waits in the app, if it '
+            'can do the same.',
+          ),
+          'default': true,
         },
       },
     },

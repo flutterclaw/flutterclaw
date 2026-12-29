@@ -11,6 +11,7 @@ import '../store/message_store.dart';
 import '../store/stored_replay.dart';
 import 'model_step.dart';
 import 'parts.dart';
+import 'safe_pictures.dart';
 import 'texts.dart';
 import 'turn.dart';
 
@@ -23,6 +24,7 @@ String describeStop(StopReason reason) => switch (reason) {
   StopReason.shutdown => 'The app was closed.',
   StopReason.thermal => 'The phone was too hot.',
   StopReason.sessionDeleted => 'The conversation was deleted.',
+  StopReason.timeLimit => timeIsOver,
 };
 
 /// The row that tells the user why a turn has no answer, with what the app needs
@@ -82,15 +84,19 @@ int? storePartial(
   }
   return messages.append(
     sessionId,
-    MessageDraft(
-      role: 'assistant',
-      at: kernel.now,
-      text: text,
-      apiText: shown.isEmpty ? null : partial,
-      reasoning: reasoning.isEmpty ? null : reasoning,
-      finish: finish,
-      model: model,
-      turnId: turnId,
+    withSafePictures(
+      kernel,
+      sessionId,
+      MessageDraft(
+        role: 'assistant',
+        at: kernel.now,
+        text: text,
+        apiText: shown.isEmpty ? null : partial,
+        reasoning: reasoning.isEmpty ? null : reasoning,
+        finish: finish,
+        model: model,
+        turnId: turnId,
+      ),
     ),
   );
 }
@@ -142,6 +148,7 @@ final class TurnEnd {
     final ownMedia =
         answer?.message.parts.whereType<MediaPart>().toList() ?? const [];
     final media = [...ownMedia, ...turn.deliverables];
+    final notes = turn.notesFor(answer?.model ?? turn.lastModel)?.toJson();
     late final int replyId;
     _kernel.store.transaction(() {
       replyId =
@@ -161,13 +168,17 @@ final class TurnEnd {
               model: answer?.model,
               usage: answer?.usage,
               displayKind: isSilent ? DisplayKind.hidden : null,
+              displayData: notes ?? const {},
               turnId: turn.turnId,
             ),
           );
+      if (step.storedRowId != null && notes != null) {
+        _kernel.store.messages.addDisplayData(replyId, notes);
+      }
       if (answer != null) turn.book(answer);
       _returnNotes();
       _settle(AdmissionOutcome.completed);
-      if (!isSilent) _deliver(whole, media);
+      if (!isSilent) _deliver(_isInterim ? '' : whole, media);
     });
     turn.isOver = true;
     if (answer != null) turn.announceUsage(answer, isStored: true);
@@ -310,6 +321,12 @@ final class TurnEnd {
       admissionId: _turn.admissionId,
     );
   }
+
+  /// Whether a routine still waits for its helpers. What it says meanwhile is
+  /// not its result, and a routine reports once.
+  bool get _isInterim =>
+      _turn.by.surface == Surface.scheduled &&
+      _kernel.subagents.isAwaited(_turn.sessionId);
 
   /// Notes that came too late to be read become the next prompts.
   void _returnNotes() {

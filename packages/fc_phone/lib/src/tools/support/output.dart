@@ -1,6 +1,8 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
+import '../../phone/ability.dart';
+import '../../phone/phone.dart';
 import 'tool_error.dart';
 
 /// A result a model reads as compact JSON, without the fields that are null.
@@ -16,11 +18,11 @@ String? cut(String? text, int max) {
   return '${text.substring(0, end)}… (${text.length - end} more characters)';
 }
 
-/// Added to descriptions on phones without reminders of their own, where the
-/// routines of the agent remind.
-const String routinesRemind =
-    ' This phone has no reminders app: to remind the user of something, make a '
-    'routine with cronjob_manage.';
+/// Added to descriptions of tools that a reminder could be mistaken for.
+String notifyReminds(Phone phone) =>
+    phone.abilities.contains(PhoneAbility.notices)
+    ? ' To remind the user of something, use notify with a time.'
+    : '';
 
 /// Refuses when [real] is not what the model called it.
 ///

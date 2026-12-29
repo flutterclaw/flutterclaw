@@ -1,3 +1,4 @@
+import StoreKit
 import UIKit
 
 /// The contract of the process and the phone for one engine. Everything that outlives the engine is
@@ -15,6 +16,10 @@ final class SystemApi: @preconcurrency SystemHostApi {
   func events() -> AsyncThrowingStream<any SystemEvent, any Error> { native.systemEvents.stream() }
 
   func info() -> NativeInfo { .current(hasSandbox: native.sandbox.isIncluded) }
+
+  /// The country of the account of the App Store, which is what Apple goes by.
+  /// Nil until the store knows it, and for a build that did not come from it.
+  func storeCountry() async -> String? { await Storefront.current?.countryCode }
 
   func status() -> NativeStatus { native.status.current() }
 

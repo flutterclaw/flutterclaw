@@ -8,6 +8,7 @@
     <string name="fc_topic_routines">定时任务</string>
     <string name="fc_topic_status">智能体正在做什么</string>
     <string name="fc_topic_problems">问题</string>
+    <string name="fc_topic_reminders">提醒</string>
     <string name="fc_you">你</string>
     <string name="fc_talk">语音对话</string>
     <string name="fc_ask">提问</string>

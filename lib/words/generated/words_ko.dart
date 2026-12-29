@@ -438,6 +438,10 @@ class WordsKo extends Words {
       'LM Studio 또는 OpenAI나 Anthropic처럼 작동하는 서버';
 
   @override
+  String get accountsOwnServerTextInChina =>
+      'LM Studio, or any other server of your own that runs models';
+
+  @override
   String get accountsConnectedState => '연결됨';
 
   @override
@@ -647,6 +651,10 @@ class WordsKo extends Words {
   @override
   String get accountsNoneFound =>
       '이 이름의 AI 제공업체가 없어요. 서버가 OpenAI나 Anthropic처럼 작동하면 “내 서버”로 연결하세요.';
+
+  @override
+  String get accountsNoneFoundInChina =>
+      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1031,6 +1039,13 @@ class WordsKo extends Words {
   @override
   String get accountsPicturesWho =>
       '키를 사용하는 OpenAI와 xAI, 그리고 Google, OpenRouter에서 가능해요.';
+
+  @override
+  String get accountsVoiceWhoInChina =>
+      'Possible with Groq, Mistral and OpenRouter.';
+
+  @override
+  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
   String get agentsNew => '새 에이전트';
@@ -4246,6 +4261,20 @@ class WordsKo extends Words {
   String get chatLoadImage => '불러오기';
 
   @override
+  String get chatLoadImages => 'Load all';
+
+  @override
+  String chatImagesFrom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pictures',
+      one: '1 picture',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get chatMissingImage => '이 이미지는 표시할 수 없어요';
 
   @override
@@ -4396,6 +4425,19 @@ class WordsKo extends Words {
   }
 
   @override
+  String get chatAnsweredBattery =>
+      'Cheaper, because the battery is almost empty';
+
+  @override
+  String get chatAnsweredOffline =>
+      'From your own network, because there is no internet';
+
+  @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
+  }
+
+  @override
   String get chatSteered => '작업 중에 보냄';
 
   @override
@@ -4412,6 +4454,13 @@ class WordsKo extends Words {
 
   @override
   String get chatCompacted => '이전 메시지를 요약했어요';
+
+  @override
+  String get chatSummary => 'Summary';
+
+  @override
+  String get chatSummaryWhat =>
+      'This is what the agent remembers of the older messages. You can still read them above.';
 
   @override
   String get chatRewound => '이전 메시지로 돌아갔어요';
@@ -4634,6 +4683,9 @@ class WordsKo extends Words {
 
   @override
   String get chatShare => '채팅 공유';
+
+  @override
+  String get chatShareWork => 'Share with all steps';
 
   @override
   String get chatFindOther => '다른 채팅 찾기';
@@ -4954,9 +5006,20 @@ class WordsKo extends Words {
   }
 
   @override
+  String chatMemoryUntil(String percent, String tokens) {
+    return '$percent used. Older messages are summarized at $tokens.';
+  }
+
+  @override
   String chatMemoryHigh(String percent) {
     return '$percent 사용. 곧 이전 메시지를 요약해요.';
   }
+
+  @override
+  String get chatRoomLong => 'This chat is getting long';
+
+  @override
+  String get chatRoomSoon => 'Older messages will be summarized soon';
 
   @override
   String get chatSummarizeNow => '지금 요약';
@@ -5029,6 +5092,21 @@ class WordsKo extends Words {
 
   @override
   String get chatCommandStop => '명령 중지';
+
+  @override
+  String chatCommandRuns(String command) {
+    return 'Running $command';
+  }
+
+  @override
+  String get chatLinuxTitle => 'Linux isn’t ready';
+
+  @override
+  String get chatLinuxText =>
+      'Commands run in a small Linux system inside this app. Set it up once, then send the command again.';
+
+  @override
+  String get chatLinuxSetUp => 'Set up Linux';
 
   @override
   String get chatCommandAnswer => '내 답';
@@ -8712,6 +8790,29 @@ class WordsKo extends Words {
   String get routinesRunning => '지금 실행 중';
 
   @override
+  String get routinesReminders => 'Reminders';
+
+  @override
+  String get routinesRemindersWhy =>
+      'The phone shows these by itself, without an agent or a network. To get one, ask an agent, such as “Remind me at 9 to call Ana”.';
+
+  @override
+  String get routinesRemindersLate => 'They may come late';
+
+  @override
+  String get routinesRemindersLateText =>
+      'Allow “Alarms & reminders” for FlutterClaw, and they come to the minute';
+
+  @override
+  String routinesReminderDelete(String title) {
+    return 'Delete “$title”?';
+  }
+
+  @override
+  String get routinesReminderDeleteText =>
+      'This reminder will not come any more.';
+
+  @override
   String routinesFacts(String first, String second) {
     return '$first · $second';
   }
@@ -9682,6 +9783,12 @@ class WordsKo extends Words {
   String get routinesKindLeave => '장소를 떠남';
 
   @override
+  String get routinesKindBoth => 'You arrive or leave';
+
+  @override
+  String get routinesKindAfter => 'Another routine is done';
+
+  @override
   String get routinesKindWebhook => '프로그램이 호출함';
 
   @override
@@ -9689,6 +9796,30 @@ class WordsKo extends Words {
 
   @override
   String get routinesPageMissing => 'example.com/news처럼 페이지 주소를 입력하세요.';
+
+  @override
+  String get routinesHomeSwitch => 'May open this address';
+
+  @override
+  String get routinesHomeWhy =>
+      'It is in your own network. This routine then opens it again and again, and no other address there.';
+
+  @override
+  String get routinesHomeMissing =>
+      'This address is in your own network. Turn this on, or type another address.';
+
+  @override
+  String get routinesAfterWhich => 'Runs after';
+
+  @override
+  String get routinesAfterChoose => 'Choose one';
+
+  @override
+  String get routinesAfterMissing =>
+      'Choose the routine that runs before this one.';
+
+  @override
+  String get routinesAfterNone => 'This agent has no other routine yet.';
 
   @override
   String get routinesFile => '파일';
@@ -9765,6 +9896,14 @@ class WordsKo extends Words {
       '장소는 휴대폰이 직접 알아차려서 배터리를 거의 쓰지 않지만, 몇 분 걸릴 수 있어요. FlutterClaw가 정확한 위치를 항상 사용할 수 있어야만 작동해요. 저장할 때 휴대폰이 물어봐요.';
 
   @override
+  String get routinesCostSmallPlace =>
+      'Within 50 m, the phone often notices it late.';
+
+  @override
+  String get routinesCostAfter =>
+      'It runs when the other one ends well, and gets its answer. Up to 5 routines can follow one another.';
+
+  @override
   String get routinesCostCharger =>
       '배터리를 쓰지 않아요. 앱이 닫혀 있는 동안의 일은 FlutterClaw가 다시 실행될 때 알아차려요.';
 
@@ -9815,6 +9954,23 @@ class WordsKo extends Words {
 
   @override
   String get routinesOnLeaveSomewhere => '어떤 장소를 떠날 때';
+
+  @override
+  String routinesOnBoth(String place) {
+    return 'When you arrive or leave: $place';
+  }
+
+  @override
+  String get routinesOnBothSomewhere =>
+      'When you arrive at a place or leave it';
+
+  @override
+  String routinesOnAfter(String routine) {
+    return 'After “$routine”';
+  }
+
+  @override
+  String get routinesOnAfterAnother => 'After another routine';
 
   @override
   String get routinesOnCharger => '휴대폰 충전을 시작할 때';
@@ -11072,6 +11228,12 @@ class WordsKo extends Words {
   String get settingsNotifyRoutinesText => '루틴의 결과';
 
   @override
+  String get settingsNotifyReminders => 'Reminders';
+
+  @override
+  String get settingsNotifyRemindersText => 'What you wanted to be reminded of';
+
+  @override
   String get settingsNotifyProblems => '문제';
 
   @override
@@ -11136,6 +11298,12 @@ class WordsKo extends Words {
 
   @override
   String get settingsCallsBy => '통화에 쓸 계정';
+
+  @override
+  String get settingsCallsModel => 'Model for calls';
+
+  @override
+  String get settingsCallsModelAutoText => 'The best one the account has';
 
   @override
   String get settingsCallsVoice => '통화 음성';
@@ -11259,6 +11427,27 @@ class WordsKo extends Words {
 
   @override
   String get settingsPrivacyHideNote => '다른 사람이 열린 앱 목록에서 채팅을 읽을 수 없어요.';
+
+  @override
+  String get settingsPrivacyPictures => 'Load pictures from the web';
+
+  @override
+  String get settingsPrivacyPicturesAlways => 'Always';
+
+  @override
+  String get settingsPrivacyPicturesAsk => 'Ask';
+
+  @override
+  String get settingsPrivacyPicturesAlwaysText =>
+      'You are only asked when an address could give away something private.';
+
+  @override
+  String get settingsPrivacyPicturesAskText =>
+      'One tap loads all pictures of an answer.';
+
+  @override
+  String get settingsPrivacyPicturesNote =>
+      'Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.';
 
   @override
   String get settingsLockFace => 'Face ID 요구';
@@ -11947,6 +12136,13 @@ class WordsKo extends Words {
 
   @override
   String get settingsSetReachAlwaysMore => '배터리를 더 써요';
+
+  @override
+  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+
+  @override
+  String get settingsSetCheaperText =>
+      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
 
   @override
   String get settingsSetReliability => '에이전트에 얼마나 잘 연결되는지';
@@ -12821,6 +13017,10 @@ class WordsKo extends Words {
   @override
   String get welcomeNoteRoutinesNeverRan =>
       '이전 버전이 한 번도 알아차리지 못한 일을 기다리고 있었어요.';
+
+  @override
+  String get welcomeNoteRoutinesHomePage =>
+      'They look at a device in your own network. Turn them on if they may open its address.';
 
   @override
   String get welcomeNoteHeartbeat => 'Heartbeat 기능이 이제 루틴으로 바뀌었어요';

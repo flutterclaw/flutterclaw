@@ -202,7 +202,8 @@ final class OpenClawMachine implements ManagedMachine {
   Future<void> delete(ChatRef chat) => _chats.delete(_real(chat));
 
   @override
-  Future<ChatExport> export(ChatRef chat) => _chats.export(_real(chat));
+  Future<ChatExport> export(ChatRef chat, {bool withWork = false}) =>
+      _chats.export(_real(chat), withWork: withWork);
 
   @override
   void retry() {
