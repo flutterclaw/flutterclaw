@@ -107,11 +107,11 @@ final class Runs: RunDisplay {
   func showService(_ notice: NativeServiceNotice, since: Date) async {
     // The colors that the app gave the widgets last.
     let look = WidgetSnapshot.file.read()
-    let state = RunState(notice, since: since, tint: look?.accent)
+    let state = RunState(notice, since: since, look: look)
     _ = await show(RunState.serviceId, state) {
       RunAttributes(
-        runId: RunState.serviceId, agentId: "", agentName: notice.title, orb: look?.orb ?? [],
-        linkKey: nil)
+        runId: RunState.serviceId, agentId: "", agentName: notice.title, orb: state.orb ?? [],
+        linkKey: LinkKey.current)
     }
   }
 

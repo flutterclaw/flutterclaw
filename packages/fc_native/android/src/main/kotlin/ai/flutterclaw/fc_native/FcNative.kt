@@ -43,6 +43,7 @@ import ai.flutterclaw.fc_native.places.SystemFences
 import ai.flutterclaw.fc_native.playing.Playing
 import ai.flutterclaw.fc_native.posted.Posted
 import ai.flutterclaw.fc_native.sandbox.Sandbox
+import ai.flutterclaw.fc_native.service.KeptNotice
 import ai.flutterclaw.fc_native.service.ServiceController
 import ai.flutterclaw.fc_native.service.ServiceHold
 import ai.flutterclaw.fc_native.service.ServiceLog
@@ -113,7 +114,9 @@ internal class FcNative private constructor(private val context: Context) {
     private val cover = WindowCover(ui, windowFlags)
 
     private val channels = Channels(context)
-    private val serviceNotice = ServiceNotice(context, settings, openIntents, channels)
+    val widget = HomeWidget(context, settings, openIntents)
+    private val serviceNotice =
+        ServiceNotice(context, openIntents, channels, KeptNotice(context, settings, widget))
     val serviceLog: ServiceLog = ServiceLog(
         settings,
         isMeantToStay = { triggers.current.onBoot },
@@ -147,7 +150,6 @@ internal class FcNative private constructor(private val context: Context) {
     private val memory = MemoryWatch(context) { events.send(MemoryLow(it)) }
     val discovery = Discovery(context, main, events)
     private val steps = Steps(context, settings, permissions, scope)
-    val widget = HomeWidget(context, settings, openIntents)
 
     val noticeEvents = NoticeEvents(settings)
     private val conversations = Conversations(shortcuts)

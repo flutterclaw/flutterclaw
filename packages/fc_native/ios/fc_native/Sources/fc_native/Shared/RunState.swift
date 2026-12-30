@@ -31,6 +31,10 @@ public struct RunState: Codable, Hashable, Sendable {
     }
   }
 
+  /// The buttons of `answering` that open the app to write or to talk to the agent.
+  public static var askId: String { "ask" }
+  public static var talkId: String { "talk" }
+
   public var title: String
 
   /// What happens now, or the question while `phase` is needsYou.
@@ -49,8 +53,12 @@ public struct RunState: Codable, Hashable, Sendable {
   /// For the word and the symbol of `phase`.
   public var tint: Tint
 
-  /// Comes back with every event about this run.
+  /// Comes back with every event about this run. For `answering` it is the agent, or empty.
   public var payload: String
+
+  /// Three ARGB colors, where the agent can become another one. Otherwise nil: those of
+  /// `RunAttributes` stay.
+  public var orb: [UInt32]?
 
   public init(
     title: String,
@@ -62,7 +70,8 @@ public struct RunState: Codable, Hashable, Sendable {
     stepsTotal: Int?,
     buttons: [Button],
     tint: Tint,
-    payload: String
+    payload: String,
+    orb: [UInt32]? = nil
   ) {
     self.title = title
     self.step = step
@@ -74,6 +83,7 @@ public struct RunState: Codable, Hashable, Sendable {
     self.buttons = buttons
     self.tint = tint
     self.payload = payload
+    self.orb = orb
   }
 
   /// From 0 to 1, or nil when the length of the work is not known.

@@ -816,31 +816,70 @@ class NativeLease {
   }
 }
 
-/// The permanent notification of the Android service.
+/// The permanent notification of the Android service, and the Live Activity that an
+/// iPhone has in its place.
 class NativeServiceNotice {
   NativeServiceNotice({
     required this.title,
     required this.text,
-    required this.stopLabel,
-    this.details,
     required this.usesMicrophone,
+    this.isLasting = false,
+    this.publicText,
+    this.stopLabel,
+    this.askLabel,
+    this.talkLabel,
+    this.agentId,
+    this.orbColors = const [],
+    this.tint,
   });
 
   String title;
 
   String text;
 
-  String stopLabel;
-
-  /// What it says in the place of [text] when the user opens it up. Not on the
-  /// lock screen, and only on Android.
-  String? details;
-
   /// Only during a voice conversation, and only started from the foreground.
   bool usesMicrophone;
 
+  /// Whether it is still true when the process has ended. Android then shows it
+  /// after a boot, until Dart runs.
+  bool isLasting;
+
+  /// What a lock screen that hides private things says in the place of [text].
+  /// Null when there is nothing private in it.
+  String? publicText;
+
+  /// The button that ends it. Null for no such button.
+  String? stopLabel;
+
+  /// The buttons that open the app to write to [agentId] and to talk with it. Null
+  /// for no such button.
+  String? askLabel;
+
+  String? talkLabel;
+
+  /// As a launch names it. Null for the one used last.
+  String? agentId;
+
+  /// The light side, the middle and the shadow side of the agent. Empty when it is
+  /// not known, or when the words are about nobody in particular.
+  List<int> orbColors;
+
+  NativeTint? tint;
+
   List<Object?> _toList() {
-    return <Object?>[title, text, stopLabel, details, usesMicrophone];
+    return <Object?>[
+      title,
+      text,
+      usesMicrophone,
+      isLasting,
+      publicText,
+      stopLabel,
+      askLabel,
+      talkLabel,
+      agentId,
+      orbColors,
+      tint,
+    ];
   }
 
   Object encode() {
@@ -852,9 +891,15 @@ class NativeServiceNotice {
     return NativeServiceNotice(
       title: result[0]! as String,
       text: result[1]! as String,
-      stopLabel: result[2]! as String,
-      details: result[3] as String?,
-      usesMicrophone: result[4]! as bool,
+      usesMicrophone: result[2]! as bool,
+      isLasting: result[3]! as bool,
+      publicText: result[4] as String?,
+      stopLabel: result[5] as String?,
+      askLabel: result[6] as String?,
+      talkLabel: result[7] as String?,
+      agentId: result[8] as String?,
+      orbColors: (result[9]! as List<Object?>).cast<int>(),
+      tint: result[10] as NativeTint?,
     );
   }
 
@@ -869,9 +914,15 @@ class NativeServiceNotice {
     }
     return _deepEquals(title, other.title) &&
         _deepEquals(text, other.text) &&
+        _deepEquals(usesMicrophone, other.usesMicrophone) &&
+        _deepEquals(isLasting, other.isLasting) &&
+        _deepEquals(publicText, other.publicText) &&
         _deepEquals(stopLabel, other.stopLabel) &&
-        _deepEquals(details, other.details) &&
-        _deepEquals(usesMicrophone, other.usesMicrophone);
+        _deepEquals(askLabel, other.askLabel) &&
+        _deepEquals(talkLabel, other.talkLabel) &&
+        _deepEquals(agentId, other.agentId) &&
+        _deepEquals(orbColors, other.orbColors) &&
+        _deepEquals(tint, other.tint);
   }
 
   @override
@@ -880,7 +931,7 @@ class NativeServiceNotice {
 
   @override
   String toString() {
-    return 'NativeServiceNotice(title: $title, text: $text, stopLabel: $stopLabel, details: $details, usesMicrophone: $usesMicrophone)';
+    return 'NativeServiceNotice(title: $title, text: $text, usesMicrophone: $usesMicrophone, isLasting: $isLasting, publicText: $publicText, stopLabel: $stopLabel, askLabel: $askLabel, talkLabel: $talkLabel, agentId: $agentId, orbColors: $orbColors, tint: $tint)';
   }
 }
 

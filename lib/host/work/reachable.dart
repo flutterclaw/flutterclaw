@@ -166,6 +166,7 @@ final class ReachableService {
     if (_isRunning != null) return;
     _waitsForUser = wasStoppedByUser && !_isForeground();
     _setRunning(isRunning);
+    if (_hasNewWords) wordsChanged();
   }
 
   void _setRunning(bool value) {
@@ -227,8 +228,12 @@ final class ReachableService {
     review();
   }
 
+  /// The words changed before it was known whether anybody shows them.
+  bool _hasNewWords = false;
+
   /// The language or the words changed.
   void wordsChanged() {
+    _hasNewWords = _isRunning == null;
     if (_isRunning ?? false) {
       unawaited(
         _trying(
@@ -294,6 +299,11 @@ final class ReachableService {
     final isWorking = !isWished;
     // It can only begin while the app is on the screen, and goes on after that.
     final usesMicrophone = _isTalking && (_hasMicrophone || _isForeground());
+    if (!isWorking && _runsForWork == null && (_isRunning ?? false)) {
+      // The system has started it, with the last words that stay true. Whatever
+      // we know better comes with [wordsChanged].
+      _runsForWork = false;
+    }
     if ((_isRunning ?? false) &&
         isWorking == _runsForWork &&
         usesMicrophone == _hasMicrophone) {

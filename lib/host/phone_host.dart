@@ -48,6 +48,7 @@ import 'shell/sandbox_watch.dart';
 import 'status/phone_status.dart';
 import 'work/lease_pool.dart';
 import 'work/reachable.dart';
+import 'work/standby.dart';
 import 'work/wake_bell.dart';
 
 export 'work/reachable.dart' show Availability;
@@ -67,7 +68,7 @@ final class PhoneHost implements HostServices {
     required this._isAndroid,
     required this._spokenLanguage,
     required this.speechSynthesis,
-    required DateTime Function() now,
+    required this._now,
     required bool hasSandbox,
     required NativeInfo? info,
     required NativeStatus? status,
@@ -77,7 +78,7 @@ final class PhoneHost implements HostServices {
       info: info,
       now: status,
     );
-    _touch = LastTouch(now);
+    _touch = LastTouch(_now);
     leases = LeasePool(
       _native.system,
       costsNothing: () =>
@@ -117,7 +118,7 @@ final class PhoneHost implements HostServices {
       isAndroid: _isAndroid,
       preferences: _preferences,
       words: () => words,
-      now: now,
+      now: _now,
       phoneId: phoneMachineId,
       run: randomHex(4),
       isForeground: () => _status.value.isForeground,
@@ -232,6 +233,7 @@ final class PhoneHost implements HostServices {
   final Native _native;
   final Preferences _preferences;
   final bool _isAndroid;
+  final DateTime Function() _now;
 
   /// The language the user speaks, if they have said so.
   final String? Function()? _spokenLanguage;
@@ -376,17 +378,15 @@ final class PhoneHost implements HostServices {
   /// Whether the user and an agent talk, with the microphone.
   set isTalking(bool value) => _service.isTalking = value;
 
-  /// What the permanent notification of Android and the Live Activity of iOS say
-  /// while the agents can be reached: what is connected.
-  ///
-  /// The details stand there when the user opens the notification up.
-  set reachableText(({String text, String? details}) value) {
-    if (value == _reachableText) return;
-    _reachableText = value;
+  /// Whom the permanent notification of Android and the Live Activity of iOS show
+  /// while the agents can be reached.
+  set standby(Standby? value) {
+    if (value == _standby) return;
+    _standby = value;
     _service.wordsChanged();
   }
 
-  ({String text, String? details})? _reachableText;
+  Standby? _standby;
 
   void _start({required (Future<NativeInfo>?, Future<NativeStatus>?) late}) {
     _touch.start();
@@ -511,24 +511,37 @@ final class PhoneHost implements HostServices {
     required bool usesMicrophone,
   }) {
     final words = this.words;
-    final (title, text) = switch ((isWorking, usesMicrophone)) {
-      (_, true) => (words.noticeServiceTalking, words.noticeServiceTalkingText),
-      (true, _) => (words.noticeServiceWorking, words.noticeServiceWorkingText),
-      _ when _isPaused => (
-        words.noticeServicePaused,
-        words.noticeServicePausedText,
+    // Something goes on that the user may want to end.
+    if (usesMicrophone || isWorking) {
+      return NativeServiceNotice(
+        title: usesMicrophone
+            ? words.noticeServiceTalking
+            : words.noticeServiceWorking,
+        text: usesMicrophone
+            ? words.noticeServiceTalkingText
+            : words.noticeServiceWorkingText,
+        stopLabel: words.chatStop,
+        usesMicrophone: usesMicrophone,
+      );
+    }
+    final standby = _standby;
+    if (_isPaused) {
+      return NativeServiceNotice(
+        title: words.noticeServicePaused,
+        text: words.noticeServicePausedText,
+        usesMicrophone: false,
+        orbColors: standby == null ? const [] : orbOfStandby(standby),
+        tint: standby == null ? null : tintOfStandby(standby),
+      );
+    }
+    return noticeOfStandby(
+      standby,
+      words,
+      When(
+        words,
+        _now(),
+        is24Hours: PlatformDispatcher.instance.alwaysUse24HourFormat,
       ),
-      _ => (
-        words.noticeServiceReachable,
-        _reachableText?.text ?? words.noticeServiceReachableText,
-      ),
-    };
-    return NativeServiceNotice(
-      title: title,
-      text: text,
-      stopLabel: words.chatStop,
-      details: text == _reachableText?.text ? _reachableText?.details : null,
-      usesMicrophone: usesMicrophone,
     );
   }
 

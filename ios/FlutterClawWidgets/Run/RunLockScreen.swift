@@ -10,9 +10,9 @@ struct RunLockScreen: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
-      HStack(alignment: .top, spacing: 12) {
+      HStack(alignment: state.phase == .answering ? .center : .top, spacing: 12) {
         Orb(
-          colors: context.attributes.orb,
+          colors: context.orb,
           ring: state.phase == .needsYou ? state.tint.color(on: scheme) : nil
         )
         .frame(width: 44, height: 44)
@@ -32,8 +32,7 @@ struct RunLockScreen: View {
             Text(state.step)
               .font(.subheadline)
               .foregroundStyle(.secondary)
-              // The agents that answer say on a line of their own what was last.
-              .lineLimit(state.phase == .answering ? 3 : 2)
+              .lineLimit(2)
               .privacySensitive()
           }
         }
@@ -42,7 +41,8 @@ struct RunLockScreen: View {
       if state.phase == .working, !context.isStale, let fraction = state.fraction {
         RunProgress(state: state, fraction: fraction)
       }
-      if !state.buttons.isEmpty { RunButtons(context: context) }
+      // It is there all day, so it stays small: the ways to the agent are in the island.
+      if !state.buttons.isEmpty, state.phase != .answering { RunButtons(context: context) }
     }
     .padding(14)
   }

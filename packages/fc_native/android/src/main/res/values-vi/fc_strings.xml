@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="fc_service_text">Trợ lý của bạn đã sẵn sàng</string>
-    <string name="fc_service_stop">Dừng</string>
     <string name="fc_topic_approvals">Cần bạn</string>
     <string name="fc_topic_questions">Câu hỏi</string>
     <string name="fc_topic_replies">Câu trả lời</string>
