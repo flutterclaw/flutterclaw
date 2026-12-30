@@ -117,7 +117,7 @@ first start. Do it with iOS 16 and with a newer one.
 35. With *Only this phone* for voice notes, before the first dictation, the agent says that it cannot hear, and no question
     of the system appears.
 36. With VoiceOver on, an answer is read with the voice and the speed chosen in the app. A personal voice is not in the list.
-37. Copy the code for a new client on the page *Server*. A Mac with the same Apple account cannot paste it, and after ten
+37. Copy the code for a new client under *Connect*, *Advanced*, *Who has access*. A Mac with the same Apple account cannot paste it, and after ten
     minutes the iPhone cannot either.
 38. Say "Ask FlutterClaw", and "Ask", the name of an agent and "in FlutterClaw", with the app ended. Rename the agent, open the app
     once and say the new name. With the lock on, Siri says that the app is locked.
@@ -197,7 +197,7 @@ These are about Linux on an iPhone, with the oldest one there is and with a new 
     Android 13 on the preview of the system shows dots, and the clipboard of the keyboard does not keep the key.
 52. Turn all speech engines off in the settings of the phone, then have something read. The app says that it cannot. Choose a voice
     that needs the network and go offline. It says why it does not read.
-53. With an agent, an account and a messenger, and nothing chosen under *When agents can be reached*, on phones with Android 12,
+53. With an agent, an account and a messenger, and nothing chosen under *Settings*, *Advanced*, *When agents can be reached*, on phones with Android 12,
     14, 15 and 16: restart the phone and unlock it without opening the app. The notice "Vera is here for you" appears and the
     messenger is answered. The same after an update of the app, after `adb shell am kill ai.flutterclaw.flutterclaw`, and after
     many large apps were opened one after the other. Talk to an agent, press *Stop* in the notice, then connect the charger, wait for a routine and restart
@@ -206,9 +206,10 @@ These are about Linux on an iPhone, with the oldest one there is and with a new 
 54. Choose *While the phone charges* and leave the app. Connect and disconnect the charger twice. The notice comes and goes each time,
     also after a restart and after an update of the app.
 55. Let an agent run `pkill -9 -f flutterclaw` in Linux. It may end other commands, and the app goes on.
-56. Install the app anew and set it up with an agent and an account. When no page covers the app any more it asks whether the
-    agents may stay on. *Continue* shows the question of the system. Repeat it with *Not now*: it does not ask again after the next start, and *Battery use* on
-    *Server* still leads to the same question.
+56. Install the app anew and set it up. The last step of the first start has *Run in the background*: a tap shows the question
+    of the system. Go on once with it allowed and once without. Neither time does the app ask again when the first chat is there or after
+    the next start, and *Battery use* on *Server* leads to the same question. Without it, *Connect* says under *Needs you* that
+    Android slows the app down.
 57. Turn the phone off for an hour, then on, and unlock it. A notice says from when to when the agents were off, because the phone
     was off, and *Server* says it too. Restart it right after that: there is no other notice.
 58. Take the key of the Telegram bot back in Telegram while the app is not on the screen. A notice says that Telegram doesn’t work,

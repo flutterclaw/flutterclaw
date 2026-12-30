@@ -43,7 +43,7 @@ one form (Spanish: infinitive) and use it in all of them.
   `lendingMetric` = the phrases for health data.
 - Words of commands and settings stay as they are: /approve, always, smart, off, auto, gateway.port, names of files.
 
-**Length.** Buttons have one to three words. Tabs (`appChats`, `appServer`, `appRoutines`, `appAgents`) have one short word.
+**Length.** Buttons have one to three words. Tabs (`appChats`, `appConnect`, `appRoutines`, `appAgents`) have one short word.
 Everything else may wrap.
 
 **`deed.arb`.** `…Now`: what happens now ("Reading a file"). `…Done`: what the agent did ("Read a file"). `…Ask`: "{agent} wants to …".

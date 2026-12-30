@@ -566,7 +566,7 @@ which covers all a tool does there, and `allowSiteInRoutine` a `web_address` for
 asks for the apps it uses on the screen, and the answer is kept for each of them. It ends with the routine and, for a tool of an
 MCP server, when the server describes it differently. It [holds after text of others](security.md#what-a-routine-sends-after-text-of-others) for whom the user has chosen. When an agent changes the task
 of such a routine, the user is asked again. Some actions have no "always" at all, such as deleting an event or
-answering a notification. Rules are listed on the page of the agent, under *When it asks*, and can be taken back
+answering a notification. Rules are listed on the page of the agent, under *Advanced*, *When it asks*, and can be taken back
 there.
 
 ## Voice calls

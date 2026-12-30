@@ -3,7 +3,8 @@
 At the end, you write to your agent from WhatsApp, Telegram, Signal, Discord or Slack. Only people you accept get an answer,
 unless you choose otherwise.
 
-Open **Connect**, choose one under **Messengers**, follow its steps and tap **Connect**. Tokens stay in
+Open **Connect**, choose one under **Messengers**, follow its steps and tap **Connect**. Those not listed there are
+behind **Other messengers**, or **Connect a messenger** once one is connected. Tokens stay in
 the keychain. If the messenger cannot be reached at that moment, **Save and connect later** keeps what you typed, and the
 phone goes on trying by itself.
 

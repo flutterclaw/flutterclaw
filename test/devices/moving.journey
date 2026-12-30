@@ -19,13 +19,14 @@ tap This is me
 gone Which account on Signal is yours?
 see Water the roses runs only on its days now
 tap Continue
-see Your phone is now a server
-shot moved-in-server
-# Signal came along, so nobody is asked where to write.
-tap Continue
-# Nobody is asked for a switch that is on.
+see Let Luna help you any time
+shot moved-in-any-time
+tap Start chatting
 see Garden plan
-android: gone May Luna use your apps?
+# Signal came along, so nobody is offered a messenger, and nobody is offered
+# a switch that is on.
+gone Chat from WhatsApp
+android: gone Let it use your apps
 shot moved-in-chats
 android: tap Settings
 android: tap What agents can use
@@ -33,7 +34,7 @@ android: tap Use other apps
 android: see Agents can use other apps
 android: shot moved-in-other-apps
 android: link flutterclaw://chats
-android: see Filter
+android: see Inbox
 
 chapter old chat
 tap Garden plan
@@ -47,7 +48,7 @@ shot moved-in-chat
 chapter old routine
 open
 link flutterclaw://chats
-see Filter
+see Inbox
 see Garden plan
 tap Routines
 see Water the roses
@@ -55,7 +56,7 @@ shot moved-in-routines
 
 chapter old data
 link flutterclaw://chats
-see Filter
+see Inbox
 tap Settings
 tap Storage and backup
 see Left over from version 1
