@@ -88,6 +88,7 @@ final class HermesModelBook implements ModelBook {
         (final provider?, final model?) => _idOf(provider, model),
         (_, final model) => model,
       },
+      defaultProvider: options.provider,
     );
     _loaded = (agentId, _clock.elapsed());
   }

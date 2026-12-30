@@ -252,7 +252,11 @@ final class FakeChat extends _FakeChatSheet
   @override
   Future<void> setModel(ModelOption model) async {
     _check('setModel ${model.id}');
-    update(modelId: model.id, modelName: model.name);
+    update(
+      modelId: model.id,
+      modelProvider: model.provider,
+      modelName: model.name,
+    );
   }
 
   @override

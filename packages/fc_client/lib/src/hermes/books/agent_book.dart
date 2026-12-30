@@ -12,6 +12,7 @@ final class HermesAgentBook implements AgentBook {
     required this._line,
     required this._memory,
     required this._machineId,
+    this._isOwn = false,
   }) : _all = LiveValue(_remembered(_memory, _machineId));
 
   static const String _fact = 'hermes.agents';
@@ -19,6 +20,10 @@ final class HermesAgentBook implements AgentBook {
   final HermesLine _line;
   final ClientMemory _memory;
   final String _machineId;
+
+  /// Whether it is the phone itself, where a model is always kept with its
+  /// account.
+  final bool _isOwn;
   final LiveValue<List<AgentSummary>> _all;
   Future<void>? _reading;
   Future<void>? _next;
@@ -85,10 +90,11 @@ final class HermesAgentBook implements AgentBook {
     );
   }
 
-  static String? _modelOf(HermesProfile profile) {
+  String? _modelOf(HermesProfile profile) {
     final model = profile.model;
     final provider = profile.provider;
-    if (model == null || provider == null || model.contains('/')) return model;
+    if (model == null || provider == null) return model;
+    if (!_isOwn && model.contains('/')) return model;
     return '$provider/$model';
   }
 

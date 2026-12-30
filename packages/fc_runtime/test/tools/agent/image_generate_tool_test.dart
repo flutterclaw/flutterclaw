@@ -149,6 +149,35 @@ void main() {
       );
     });
 
+    test('also changes a picture, and so does the one in its place', () async {
+      await choose('fake', 'draws');
+      phone.model
+        ..calls('image_generate', {'prompt': 'A fox'})
+        ..says('Here.');
+      await phone.ask('Draw a fox');
+      final place = RegExp('- (.+)').firstMatch(resultOf(1))![1]!;
+      final make = phone.model.media.onMakeImages;
+      phone.model.media.onMakeImages = (request) async =>
+          request.model.model == 'draws' && asked().length > 2
+          ? throw const LlmException(LlmFailure.modelNotFound, 'No such model.')
+          : await make(request);
+      for (final color in ['blue', 'green']) {
+        phone.model
+          ..calls('image_generate', {'prompt': color, 'image_url': place})
+          ..says('Done.');
+        await phone.ask('Make it $color');
+      }
+      expect(asked(), [
+        'fake/draws',
+        'fake/draws',
+        'fake/draws',
+        'fake/paints',
+      ]);
+      for (final request in phone.model.media.imageRequests.skip(1)) {
+        expect(request.sources, hasLength(1));
+      }
+    });
+
     test('is replaced by one of the same account when it is gone', () async {
       await choose('fake', 'draws');
       final make = phone.model.media.onMakeImages;

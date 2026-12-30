@@ -485,6 +485,7 @@ void main() {
     testWidgets('another key joins as a reserve', (tester) async {
       final app = accountsApp();
       await app.pump(tester, at: _one('anthropic'), look: tall);
+      await _tap(tester, find.text(words.pickAdvanced));
       await _tap(tester, find.text(words.accountsKeyAdd));
       final add = find.widgetWithText(FcButton, words.accountsKeyAdd);
       expect(tester.widget<FcButton>(add).onPressed, isNull);
@@ -658,8 +659,7 @@ void main() {
     testWidgets('choosing a model makes it the default', (tester) async {
       final app = accountsApp();
       await app.pump(tester, at: _one('anthropic'), look: tall);
-      // Of the header and of the list.
-      expect(find.text(words.accountsProofKey('3fA9')), findsNWidgets(2));
+      expect(find.text(words.accountsProofKey('3fA9')), findsOneWidget);
       await _tap(tester, find.text('Claude Opus 5.5'));
       expect(_models(app).model, _opus);
     });
@@ -809,12 +809,13 @@ void main() {
     ) async {
       final app = withServer();
       await app.pump(tester, at: _one('mac'), look: tall);
+      await _tap(tester, find.text(words.pickAdvanced));
       expect(find.text(words.accountsMemoryAuto), findsOneWidget);
-      await _tap(tester, find.text(words.accountsMemory));
+      await _tap(tester, find.text(words.accountsMemory).last);
       await _tap(tester, find.text('64K tokens'));
       expect(app.thisPhone.settings[path], 65536);
       expect(find.text('64K tokens'), findsOneWidget);
-      await _tap(tester, find.text(words.accountsMemory));
+      await _tap(tester, find.text(words.accountsMemory).last);
       await _tap(tester, find.text(words.accountsMemoryAuto));
       expect(app.thisPhone.settings[path], isNull);
     });
@@ -823,15 +824,17 @@ void main() {
       final app = withServer();
       app.thisPhone.settings[path] = 40000;
       await app.pump(tester, at: _one('mac'), look: tall);
+      await _tap(tester, find.text(words.pickAdvanced));
       expect(find.text(words.tokens(40000)), findsOneWidget);
-      await _tap(tester, find.text(words.accountsMemory));
+      await _tap(tester, find.text(words.accountsMemory).last);
       expect(find.text(words.tokens(40000)), findsNWidgets(2));
     });
 
     testWidgets('stays as it was when it cannot be saved', (tester) async {
       final app = withServer();
       await app.pump(tester, at: _one('mac'), look: tall);
-      await _tap(tester, find.text(words.accountsMemory));
+      await _tap(tester, find.text(words.pickAdvanced));
+      await _tap(tester, find.text(words.accountsMemory).last);
       app.thisPhone.nextTrouble = const Trouble(TroubleKind.broken);
       await _tap(tester, find.text('8K tokens'));
       expect(find.text(words.troubleBroken), findsOneWidget);
@@ -840,6 +843,7 @@ void main() {
 
     testWidgets('is not asked for at a company', (tester) async {
       await accountsApp().pump(tester, at: _one('anthropic'), look: tall);
+      await _tap(tester, find.text(words.pickAdvanced));
       expect(find.text(words.accountsMemory), findsNothing);
     });
   });

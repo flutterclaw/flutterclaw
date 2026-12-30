@@ -4,6 +4,7 @@ import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../app/navigation/app_navigator.dart';
+import '../../app/parts/advanced_fold.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/parts/loaded.dart';
 import '../../app/parts/mark.dart';
@@ -236,6 +237,10 @@ class _Account extends ConsumerStatefulWidget {
 class _AccountState extends ConsumerState<_Account> with Acting, NameInBar {
   int _asked = 0;
 
+  /// Stays as it was when the page was opened: nothing moves away from under the
+  /// finger that adds or removes a key.
+  late final bool _hasSeveralKeys = widget.account.keys.length > 1;
+
   Accounts get _accounts => ref.read(thisPhoneProvider).accounts;
 
   Future<void> _refresh() => act(
@@ -268,6 +273,8 @@ class _AccountState extends ConsumerState<_Account> with Acting, NameInBar {
     final health = healthOf(account);
     final settings = ref.watch(thisPhoneProvider).settings;
     settings.all.watch(context);
+    final hasKeys = account.keys.any((key) => !key.isSignedIn);
+    final hasOneKey = hasKeys && !_hasSeveralKeys;
     final replace = account.isCustom
         ? words.accountsChangeServer
         : hasSignedIn(account)
@@ -317,7 +324,7 @@ class _AccountState extends ConsumerState<_Account> with Acting, NameInBar {
         ),
         SliverToBoxAdapter(child: MediaOfAccount(account.id)),
         SliverToBoxAdapter(child: CheckNow(account: account)),
-        if (account.keys.any((key) => !key.isSignedIn))
+        if (hasKeys && _hasSeveralKeys)
           SliverToBoxAdapter(child: AccountKeys(account: account)),
         SliverToBoxAdapter(
           child: FcSection(
@@ -341,9 +348,20 @@ class _AccountState extends ConsumerState<_Account> with Acting, NameInBar {
             ],
           ),
         ),
-        if (account.isCustom)
+        // Few people need another key, or have a server of their own.
+        if (hasOneKey || account.isCustom)
           SliverToBoxAdapter(
-            child: ContextWindowSection(providerId: account.id),
+            child: AdvancedFold(
+              about: [
+                if (hasOneKey) words.accountsKeys,
+                if (account.isCustom) words.accountsMemory,
+              ].join(' · '),
+              children: [
+                if (hasOneKey) AccountKeys(account: account),
+                if (account.isCustom)
+                  ContextWindowSection(providerId: account.id),
+              ],
+            ),
           ),
         const SliverSafeArea(top: false, sliver: SliverToBoxAdapter()),
       ],

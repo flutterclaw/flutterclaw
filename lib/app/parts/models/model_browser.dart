@@ -18,6 +18,7 @@ class ModelBrowser extends StatefulWidget {
     required this.menu,
     required this.modelId,
     required this.onModel,
+    this.provider,
     this.isList = false,
     this.recentIds = const [],
     this.effort,
@@ -32,6 +33,9 @@ class ModelBrowser extends StatefulWidget {
 
   /// Null for the usual one, empty for none.
   final String? modelId;
+
+  /// Its account, where that is known.
+  final String? provider;
   final ValueChanged<ModelOption> onModel;
 
   /// Opens with the list of the only account in place of the first view.
@@ -71,9 +75,10 @@ final class _Account extends _Place {
 }
 
 final class _About extends _Place {
-  const _About(this.modelId);
+  const _About(this.model);
 
-  final String modelId;
+  /// [ShelfModel.key].
+  final Object model;
 }
 
 class _ModelBrowserState extends State<ModelBrowser> {
@@ -86,8 +91,23 @@ class _ModelBrowserState extends State<ModelBrowser> {
   @override
   void didUpdateWidget(ModelBrowser old) {
     super.didUpdateWidget(old);
-    if (widget.menu != old.menu) _shelf = ModelShelf.of(widget.menu);
+    if (widget.menu == old.menu) return;
+    _shelf = ModelShelf.of(widget.menu);
+    // An account may have been disconnected meanwhile, and a model be gone.
+    final end = _way.indexWhere((place) => !_isThere(place));
+    if (end >= 0) _way.removeRange(end, _way.length);
   }
+
+  bool _isThere(_Place place) => switch (place) {
+    _Accounts() => _shelf.accounts.length > 1,
+    _Account(:final id, :final maker) => _shelf.accounts.any(
+      (account) =>
+          account.id == id &&
+          (maker == null ||
+              account.models.any((model) => (model.maker ?? '') == maker)),
+    ),
+    _About(:final model) => _shelf.all.any((it) => it.key == model),
+  };
 
   @override
   void dispose() {
@@ -98,7 +118,9 @@ class _ModelBrowserState extends State<ModelBrowser> {
   void _go(_Place place) => setState(() => _way.add(place));
 
   void _back() => setState(() {
-    if (_way.removeLast() is _Account) _filters = const {};
+    _way.removeLast();
+    // They are for one account, from its makers and back.
+    if (!_way.any((place) => place is _Account)) _filters = const {};
   });
 
   @override
@@ -165,9 +187,7 @@ class _ModelBrowserState extends State<ModelBrowser> {
           ),
         ];
       case _Account(:final id, :final maker):
-        final account = _shelf.accounts.where((it) => it.id == id).firstOrNull;
-        // It was disconnected meanwhile.
-        if (account == null) return [_title(words.pickModelAll)];
+        final account = _shelf.accounts.firstWhere((it) => it.id == id);
         return [
           _title(switch (maker) {
             null => account.name,
@@ -176,31 +196,31 @@ class _ModelBrowserState extends State<ModelBrowser> {
           }),
           ..._account(account, maker),
         ];
-      case _About(:final modelId):
-        final model = _shelf.named([modelId]).firstOrNull;
+      case _About(model: final key):
+        final model = _shelf.all.firstWhere((it) => it.key == key);
         return [
           _title(words.pickModelAboutThis),
-          if (model != null)
-            SliverToBoxAdapter(
-              child: ModelAbout(
-                model: model,
-                isChosen: _acts.isChosen(model),
-                onUse: () => widget.onModel(model.option),
-              ),
+          SliverToBoxAdapter(
+            child: ModelAbout(
+              model: model,
+              isChosen: _acts.isChosen(model),
+              onUse: () => widget.onModel(model.option),
             ),
+          ),
         ];
     }
   }
 
-  ModelOption? get _usual => widget.menu.find(widget.menu.defaultId);
+  ModelOption? get _usual => widget.menu.usual;
 
-  ModelOption? get _used =>
-      widget.modelId == null ? _usual : widget.menu.find(widget.modelId);
+  ModelOption? get _used => widget.modelId == null
+      ? _usual
+      : widget.menu.find(widget.modelId, provider: widget.provider);
 
   ShelfActs get _acts => ShelfActs(
-    chosenId: _used?.id,
+    chosen: _shelf.of(_used),
     onChoose: (model) => widget.onModel(model.option),
-    onAbout: (model) => _go(_About(model.option.id)),
+    onAbout: (model) => _go(_About(model.key)),
   );
 
   Widget _start() {
@@ -217,6 +237,7 @@ class _ModelBrowserState extends State<ModelBrowser> {
         ),
         null => null,
       },
+      usualId: widget.menu.defaultId,
       recentIds: widget.recentIds,
       efforts: used?.efforts ?? const [],
       effort: _effort,
@@ -269,7 +290,10 @@ class _ModelBrowserState extends State<ModelBrowser> {
     final query = _query.text.trim();
     final found = _shelf.found(query);
     final shown = _filtered(found);
-    final typed = typedModels(widget.menu, query);
+    // The name of a company or a family, such as "claude", is no model.
+    final typed = found.isEmpty || query.contains(RegExp(r'[\d/:-]'))
+        ? typedModels(widget.menu, query)
+        : const <ModelOption>[];
     return [
       _chips(found),
       if (found.isEmpty)

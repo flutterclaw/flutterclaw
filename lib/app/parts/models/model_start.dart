@@ -21,6 +21,7 @@ class ModelStart extends StatelessWidget {
     required this.used,
     required this.usedId,
     required this.usual,
+    required this.usualId,
     required this.recentIds,
     required this.efforts,
     required this.effort,
@@ -44,6 +45,9 @@ class ModelStart extends StatelessWidget {
   final ShelfModel? used;
   final String? usedId;
   final UsualModel? usual;
+
+  /// Its id also when no list has it.
+  final String? usualId;
   final List<String> recentIds;
   final List<String> efforts;
   final String? effort;
@@ -67,7 +71,7 @@ class ModelStart extends StatelessWidget {
               if (model != used && !picks.contains(model)) model,
           ].take(RecentModels.shown).toList();
     ModelRow row(ShelfModel model, {bool isPick = false}) => ModelRow(
-      key: ValueKey(model.option.id),
+      key: ValueKey(model.key),
       model: model,
       isChosen: false,
       saysCompany: hasManyAccounts,
@@ -129,7 +133,8 @@ class ModelStart extends StatelessWidget {
       if (usual != null)
         FcCheckRow.single(
           title: words.pickModelDefault,
-          subtitle: usual.model?.option.name,
+          // Its account may be gone.
+          subtitle: usual.model?.option.name ?? usualId,
           selected: usual.isChosen,
           onTap: usual.onTap,
         ),

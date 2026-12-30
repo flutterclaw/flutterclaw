@@ -63,6 +63,7 @@ class AccountModels extends ConsumerWidget {
         title: account.name,
         menu: menu,
         modelId: chosen?.toString(),
+        provider: chosen?.provider,
         onModel: use,
       ),
     );
@@ -98,7 +99,7 @@ class AccountModels extends ConsumerWidget {
         busy: isAsking,
         onPressed: onAsk,
       ),
-      footer: used == null ? null : words.accountsModelsText,
+      footer: used == null ? words.accountsModelsTap : words.accountsModelsText,
       children: [
         for (final model in shown)
           ModelRow(

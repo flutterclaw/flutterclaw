@@ -1,5 +1,6 @@
 import 'package:fc_llm/fc_llm.dart' show ModelInfo, ModelRef, priceLevelOf;
 
+import '../../app/parts/models/model_shelf.dart' show paysByPlan;
 import '../../app/parts/models/model_words.dart';
 import '../../words/words.dart';
 
@@ -25,7 +26,8 @@ extension ModelWords on Words {
   String? modelFacts(ModelInfo info) {
     final facts = [
       modelTraits(info),
-      if (info.price case final price?) ?priceOf(priceLevelOf(price))?.spoken,
+      if (info.price case final price? when !paysByPlan(info.ref.provider))
+        ?priceOf(priceLevelOf(price))?.spoken,
     ]..removeWhere((fact) => fact.isEmpty);
     return facts.isEmpty ? null : facts.join('\n');
   }

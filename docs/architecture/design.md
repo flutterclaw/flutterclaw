@@ -356,16 +356,19 @@ of the system and has one *Paste*, in its usual place. For a text on an iPhone t
 of the system itself, which pastes without a question. When the file is gone or too large, or the
 user said no to iOS, a notice says so.
 
-**Choosing a model** is one sheet everywhere (`showModelSheet`). Its first view is about one screen however many models
-there are: the one in use with *Thinking* below it, at most five recommended ones with one reason each ("Best for most
-things", "Most capable", "Fast and cheap", "Free"), the last three used, and the way to all. Behind it are the accounts, the
-makers with a count where an account has more than a dozen models of several, and the models, those with a newer version
-folded. A model is only recommended when its account lists it, and only called older when the list has a higher version of
-the same family before it. The search field stays on top and searches everything. A price is "Free", "$", "$$" or "$$$"
-(`priceLevelOf`) and is read aloud in words; exact prices are behind the *i* of a row. On Android, Back goes one step back
-in the sheet. *AI account* has the model in use, the accounts, and pictures and voice notes with the model that
-does it; what takes over when a model does not answer is under *Advanced*, which opens itself when something in it is
-broken. The page *Model* of an agent does the same.
+**Choosing a model** is one sheet everywhere (`showModelSheet`). Its first view is about one screen however many
+models there are: the one in use with *Thinking* below it, at most five recommended ones with one reason each ("Best
+for most things", "Most capable", "Fast and cheap", "Free"), the last three used, and the way to all. Behind it are
+the accounts, the makers with a count where an account has more than a dozen models of several, and the models, those
+with a newer version folded. A model is only recommended when its account lists it, and only called older when the
+list has a higher version of the same family before it. The search field stays on top and searches everything. A price
+is "Free", "$", "$$" or "$$$" (`priceLevelOf`) and is read aloud in words; exact prices are behind the *i* of a row. A
+model of a plan has no price, only "Uses your plan up faster", and the strongest one never stands without a word about
+its cost. Several accounts can have the same model, so what is in use is told by account and model together. On
+Android, Back goes one step back in the sheet. *AI account* has the model in use, the accounts, and pictures and voice
+notes with the model that does it; what takes over when a model does not answer is under *Advanced*, which opens
+itself when something in it is broken. The page *Model* of an agent does the same. On the page of an account a single
+key and the longest chat of an own server are under *Advanced* too; several keys are in sight.
 
 **Failures** are cards with the right remedy: *Open account*, *Choose another model*,
 *Open billing*, a countdown, *Continue*. What was already written stays.

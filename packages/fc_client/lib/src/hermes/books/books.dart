@@ -31,7 +31,12 @@ final class HermesBooks {
   }) {
     this.agents =
         agents ??
-        HermesAgentBook(line: line, memory: memory, machineId: _machineId);
+        HermesAgentBook(
+          line: line,
+          memory: memory,
+          machineId: _machineId,
+          isOwn: isOwn,
+        );
     this.models =
         models ?? HermesModelBook(line: line, clock: clock, isOwn: isOwn);
     this.routines =

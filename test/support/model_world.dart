@@ -33,6 +33,7 @@ ModelMenu catalogMenu(
             ),
     ],
     defaultId: defaultId,
+    defaultProvider: defaultId?.split('/').first,
   );
 }
 

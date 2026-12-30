@@ -51,24 +51,44 @@ final class ModelOption {
 
 @immutable
 final class ModelMenu {
-  const ModelMenu({this.options = const [], this.defaultId});
+  const ModelMenu({
+    this.options = const [],
+    this.defaultId,
+    this.defaultProvider,
+  });
 
   /// Those that can be used, grouped by provider.
   final List<ModelOption> options;
   final String? defaultId;
 
+  /// Null when the machine does not say it apart from [defaultId].
+  final String? defaultProvider;
+
+  /// What answers when nobody chose a model. Null when its account is gone.
+  ModelOption? get usual => find(defaultId, provider: defaultProvider);
+
+  /// Whether each id begins with its account, as on the phone.
+  bool get _namesProviders =>
+      options.every((option) => option.id.startsWith('${option.provider}/'));
+
   /// The option that [id] means, also when it names the model without its
   /// provider, as chats, agents and routines of some machines do.
-  ModelOption? find(String? id) {
+  ///
+  /// Several accounts can have the same model. With [provider] only the one of
+  /// that account is meant, or none. A server of others can call an account one
+  /// way in its menu and another way in its chats: then the name alone counts.
+  ModelOption? find(String? id, {String? provider}) {
     if (id == null) return null;
-    for (final option in options) {
-      if (option.id == id) return option;
+    ModelOption? first(bool Function(ModelOption option) test) =>
+        options.where(test).firstOrNull;
+    final own = options.where((option) => option.provider == provider);
+    if (provider != null && (own.isNotEmpty || _namesProviders)) {
+      return own.where((option) => option.id == id).firstOrNull ??
+          own.where((option) => option.id == '$provider/$id').firstOrNull;
     }
-    final ending = '/$id';
-    for (final option in options) {
-      if (option.id.endsWith(ending)) return option;
-    }
-    return null;
+    return first((option) => option.id == id) ??
+        first((option) => option.id == '${option.provider}/$id') ??
+        first((option) => option.id.endsWith('/$id'));
   }
 }
 

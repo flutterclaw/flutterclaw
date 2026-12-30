@@ -282,6 +282,37 @@ void main() {
     expect(find.bySemanticsLabel('Row true, medium price'), findsOne);
   });
 
+  onBoth('the sign of a detail stays beside a text of two lines', (
+    tester,
+    look,
+  ) async {
+    await tester.pumpFc(
+      SizedBox(
+        width: 320,
+        child: FcCheckRow.single(
+          title: 'Gemini 3.8 Flash Lite Preview',
+          subtitle: 'Fast and cheap',
+          selected: true,
+          onTap: () {},
+          detail: FcIconButton(
+            icon: FcIcon.info,
+            label: 'About it',
+            onPressed: () {},
+          ),
+        ),
+      ),
+      look: look,
+    );
+    final title = tester.getRect(find.text('Gemini 3.8 Flash Lite Preview'));
+    final about = tester.getRect(find.byType(FcIconButton));
+    final row = tester.getRect(find.byType(FcCheckRow));
+    expect(about.left, greaterThan(title.left));
+    expect(about.top, lessThan(title.bottom));
+    // The target may reach into the edge, and never beyond the row.
+    expect(about.right, lessThanOrEqualTo(row.right));
+    expect(about.width, greaterThanOrEqualTo(look.theme.target));
+  });
+
   onBoth('a value moves below the title when it needs the room', (
     tester,
     look,

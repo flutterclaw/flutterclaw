@@ -155,6 +155,8 @@
   "@accountsFailingTitle": {"description": "company is an AI provider, such as “OpenAI”, or a server the user named", "placeholders": {"company": {"type": "String"}}},
   "accountsModels": "Models",
   "accountsModelsText": "Your agents answer with the one that has the check mark.",
+  "accountsModelsTap": "Tap a model, and your agents answer with it.",
+  "@accountsModelsTap": {"description": "Below a few models of an account when none of them is the one that answers now"},
   "accountsDisconnectPictures": "Another account makes your pictures then, if one can.",
   "accountsNoModels": "No models found yet.",
   "accountsLookForModels": "Look for new models",
