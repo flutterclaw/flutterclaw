@@ -7385,6 +7385,9 @@ class WordsNl extends Words {
   String get inboxSenderVia => 'Berichtenapp';
 
   @override
+  String get inboxSenderName => 'Name';
+
+  @override
   String get inboxSenderId => 'Account';
 
   @override
@@ -7419,6 +7422,18 @@ class WordsNl extends Words {
   @override
   String inboxSenderDone(String name) {
     return '$name kan je agents nu berichten sturen';
+  }
+
+  @override
+  String get inboxSenderMeWho =>
+      'If you wrote this yourself, your agent does everything for you there that it does in the app, such as reminders. Say so only if the account is yours: its owner can also allow what your agent asks for.';
+
+  @override
+  String get inboxSenderOther => 'No, somebody else';
+
+  @override
+  String inboxSenderMeDone(String messenger) {
+    return 'Your agent knows you on $messenger now. Ask it again there.';
   }
 
   @override
@@ -8587,33 +8602,19 @@ class WordsNl extends Words {
   String get noticeRunFailed => 'Niet afgerond';
 
   @override
-  String get noticeServiceReachable => 'Je agents zijn bereikbaar';
-
-  @override
-  String get noticeServiceReachableText => 'Je kunt dit altijd stoppen.';
-
-  @override
-  String noticeServiceLinks(String names) {
-    return 'Verbonden: $names';
+  String noticeStandby(String agent) {
+    return '$agent is here for you';
   }
 
   @override
-  String noticeServiceClients(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count andere apparaten',
-      one: '$count ander apparaat',
-    );
-    return '$_temp0';
-  }
+  String get noticeStandbyAll => 'Your agents are here for you';
 
   @override
-  String get noticeServiceNoLinks => 'Er is nu niets verbonden.';
+  String get noticeStandbyText => 'Just ask, any time.';
 
   @override
-  String noticeServiceAddress(String address) {
-    return 'In je netwerk: $address';
+  String noticeStandbyNext(String routine, String time) {
+    return 'Next: $time · $routine';
   }
 
   @override

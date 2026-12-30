@@ -7187,6 +7187,9 @@ class WordsKo extends Words {
   String get inboxSenderVia => '메신저';
 
   @override
+  String get inboxSenderName => 'Name';
+
+  @override
   String get inboxSenderId => '계정';
 
   @override
@@ -7220,6 +7223,18 @@ class WordsKo extends Words {
   @override
   String inboxSenderDone(String name) {
     return '이제 $name 님이 에이전트에게 메시지를 보낼 수 있어요';
+  }
+
+  @override
+  String get inboxSenderMeWho =>
+      'If you wrote this yourself, your agent does everything for you there that it does in the app, such as reminders. Say so only if the account is yours: its owner can also allow what your agent asks for.';
+
+  @override
+  String get inboxSenderOther => 'No, somebody else';
+
+  @override
+  String inboxSenderMeDone(String messenger) {
+    return 'Your agent knows you on $messenger now. Ask it again there.';
   }
 
   @override
@@ -8351,32 +8366,19 @@ class WordsKo extends Words {
   String get noticeRunFailed => '끝내지 못함';
 
   @override
-  String get noticeServiceReachable => '에이전트에 연결할 수 있어요';
-
-  @override
-  String get noticeServiceReachableText => '언제든지 중지할 수 있어요.';
-
-  @override
-  String noticeServiceLinks(String names) {
-    return '연결됨: $names';
+  String noticeStandby(String agent) {
+    return '$agent is here for you';
   }
 
   @override
-  String noticeServiceClients(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '다른 기기 $count대',
-    );
-    return '$_temp0';
-  }
+  String get noticeStandbyAll => 'Your agents are here for you';
 
   @override
-  String get noticeServiceNoLinks => '지금 연결된 항목이 없어요.';
+  String get noticeStandbyText => 'Just ask, any time.';
 
   @override
-  String noticeServiceAddress(String address) {
-    return '내 네트워크: $address';
+  String noticeStandbyNext(String routine, String time) {
+    return 'Next: $time · $routine';
   }
 
   @override

@@ -4125,7 +4125,7 @@
   "channelsRefusedSignIn": "The server refused the sign-in. Check the user and the password.",
   "channelsRefusedAddress": "There is no signal-cli-rest-api at this address. Check the port.",
   "channelsFirst": "Show who you are",
-  "channelsFirstText": "Write any message to the bot in {messenger}. It then appears here. Tap “This is me” next to it.",
+  "channelsFirstText": "Write any message to the bot in {messenger}. It then appears here. Tap “This is me”.",
   "@channelsFirstText": {
     "description": "Quotes channelsMe",
     "placeholders": {
@@ -4134,19 +4134,19 @@
       }
     }
   },
-  "channelsFirstDiscord": "Add the bot to a server you are in, then send it a direct message. It then appears here. Tap “This is me” next to it.",
+  "channelsFirstDiscord": "Add the bot to a server you are in, then send it a direct message. It then appears here. Tap “This is me”.",
   "@channelsFirstDiscord": {
     "description": "Quotes channelsMe"
   },
-  "channelsFirstSlack": "Find the app under Apps in Slack and send it a message. It then appears here. Tap “This is me” next to it.",
+  "channelsFirstSlack": "Find the app under Apps in Slack and send it a message. It then appears here. Tap “This is me”.",
   "@channelsFirstSlack": {
     "description": "Quotes channelsMe"
   },
-  "channelsFirstSignal": "Write to its number, or to Note to Self if the number is your own. If the message appears here, tap “This is me” next to it.",
+  "channelsFirstSignal": "Write to its number, or to Note to Self if the number is your own. If the message appears here, tap “This is me”.",
   "@channelsFirstSignal": {
     "description": "Quotes channelsMe. Note to Self is a chat in Signal. Use the name it has in your language"
   },
-  "channelsFirstWhatsapp": "From your own phone, write any message to this number. It then appears here. Tap “This is me” next to it.",
+  "channelsFirstWhatsapp": "From your own phone, write any message to this number. It then appears here. Tap “This is me”.",
   "@channelsFirstWhatsapp": {
     "description": "How the user shows who they are when the number belongs to the agent"
   },
@@ -7833,6 +7833,10 @@
   "@inboxSenderVia": {
     "description": "Label of a fact: the messenger a message came through"
   },
+  "inboxSenderName": "Name",
+  "@inboxSenderName": {
+    "description": "Label of a fact: what somebody calls themselves in a messenger"
+  },
   "inboxSenderId": "Account",
   "@inboxSenderId": {
     "description": "Name of a fact: the number or name of an account in a messenger"
@@ -7866,6 +7870,23 @@
     "description": "name is a person.",
     "placeholders": {
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxSenderMeWho": "If you wrote this yourself, your agent does everything for you there that it does in the app, such as reminders. Say so only if the account is yours: its owner can also allow what your agent asks for.",
+  "@inboxSenderMeWho": {
+    "description": "Below the question “Is this you?” (channelsMeTitle), with an account in a messenger and its message. there: in that messenger"
+  },
+  "inboxSenderOther": "No, somebody else",
+  "@inboxSenderOther": {
+    "description": "Button next to channelsMe, below the question “Is this you?”"
+  },
+  "inboxSenderMeDone": "Your agent knows you on {messenger} now. Ask it again there.",
+  "@inboxSenderMeDone": {
+    "description": "After the user said that an account is theirs. Ask it again: what it could not do before",
+    "placeholders": {
+      "messenger": {
         "type": "String"
       }
     }
@@ -8987,36 +9008,34 @@
     "description": "In the list of what runs on the lock screen"
   },
   "noticeRunFailed": "It didn’t finish",
-  "noticeServiceReachable": "Your agents can be reached",
-  "@noticeServiceReachable": {
-    "description": "The permanent notification of Android, and what the lock screen of an iPhone shows"
-  },
-  "noticeServiceReachableText": "You can stop this at any time.",
-  "noticeServiceLinks": "Connected: {names}",
-  "@noticeServiceLinks": {
-    "description": "names is a list of messengers and of how many other devices, separated by commas",
+  "noticeStandby": "{agent} is here for you",
+  "@noticeStandby": {
+    "description": "Title of the permanent notification of Android and of what the lock screen of an iPhone shows all day. Warm and calm: the agent can be asked at any time",
     "placeholders": {
-      "names": {
+      "agent": {
         "type": "String"
       }
     }
   },
-  "noticeServiceClients": "{count, plural, one{1 other device} other{{count} other devices}}",
-  "@noticeServiceClients": {
-    "description": "Part of the list of what is connected",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
+  "noticeStandbyAll": "Your agents are here for you",
+  "@noticeStandbyAll": {
+    "description": "The same, while the app has just started and does not know the agents yet"
   },
-  "noticeServiceNoLinks": "Nothing is connected right now.",
-  "noticeServiceAddress": "In your network: {address}",
-  "@noticeServiceAddress": {
-    "description": "In the permanent notification of Android when it is opened up: where other devices find this phone",
+  "noticeStandbyText": "Just ask, any time.",
+  "@noticeStandbyText": {
+    "description": "Below noticeStandby, when nothing is planned. Keep it under 30 characters, or it is cut off"
+  },
+  "noticeStandbyNext": "Next: {time} · {routine}",
+  "@noticeStandbyNext": {
+    "description": "Below noticeStandby: when the agent does something by itself next, and what. The time first: the end is cut off where there is little room",
     "placeholders": {
-      "address": {
-        "type": "String"
+      "routine": {
+        "type": "String",
+        "example": "Morning briefing"
+      },
+      "time": {
+        "type": "String",
+        "example": "7:30, or Monday, 7:30"
       }
     }
   },

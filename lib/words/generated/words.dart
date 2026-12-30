@@ -6457,31 +6457,31 @@ abstract class Words {
   /// Quotes channelsMe
   ///
   /// In en, this message translates to:
-  /// **'Write any message to the bot in {messenger}. It then appears here. Tap “This is me” next to it.'**
+  /// **'Write any message to the bot in {messenger}. It then appears here. Tap “This is me”.'**
   String channelsFirstText(String messenger);
 
   /// Quotes channelsMe
   ///
   /// In en, this message translates to:
-  /// **'Add the bot to a server you are in, then send it a direct message. It then appears here. Tap “This is me” next to it.'**
+  /// **'Add the bot to a server you are in, then send it a direct message. It then appears here. Tap “This is me”.'**
   String get channelsFirstDiscord;
 
   /// Quotes channelsMe
   ///
   /// In en, this message translates to:
-  /// **'Find the app under Apps in Slack and send it a message. It then appears here. Tap “This is me” next to it.'**
+  /// **'Find the app under Apps in Slack and send it a message. It then appears here. Tap “This is me”.'**
   String get channelsFirstSlack;
 
   /// Quotes channelsMe. Note to Self is a chat in Signal. Use the name it has in your language
   ///
   /// In en, this message translates to:
-  /// **'Write to its number, or to Note to Self if the number is your own. If the message appears here, tap “This is me” next to it.'**
+  /// **'Write to its number, or to Note to Self if the number is your own. If the message appears here, tap “This is me”.'**
   String get channelsFirstSignal;
 
   /// How the user shows who they are when the number belongs to the agent
   ///
   /// In en, this message translates to:
-  /// **'From your own phone, write any message to this number. It then appears here. Tap “This is me” next to it.'**
+  /// **'From your own phone, write any message to this number. It then appears here. Tap “This is me”.'**
   String get channelsFirstWhatsapp;
 
   /// No description provided for @channelsFirstOpen.
@@ -11890,6 +11890,12 @@ abstract class Words {
   /// **'Messenger'**
   String get inboxSenderVia;
 
+  /// Label of a fact: what somebody calls themselves in a messenger
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get inboxSenderName;
+
   /// Name of a fact: the number or name of an account in a messenger
   ///
   /// In en, this message translates to:
@@ -11955,6 +11961,24 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'{name} can write to your agents now'**
   String inboxSenderDone(String name);
+
+  /// Below the question “Is this you?” (channelsMeTitle), with an account in a messenger and its message. there: in that messenger
+  ///
+  /// In en, this message translates to:
+  /// **'If you wrote this yourself, your agent does everything for you there that it does in the app, such as reminders. Say so only if the account is yours: its owner can also allow what your agent asks for.'**
+  String get inboxSenderMeWho;
+
+  /// Button next to channelsMe, below the question “Is this you?”
+  ///
+  /// In en, this message translates to:
+  /// **'No, somebody else'**
+  String get inboxSenderOther;
+
+  /// After the user said that an account is theirs. Ask it again: what it could not do before
+  ///
+  /// In en, this message translates to:
+  /// **'Your agent knows you on {messenger} now. Ask it again there.'**
+  String inboxSenderMeDone(String messenger);
 
   /// No description provided for @inboxGroupDone.
   ///
@@ -13726,41 +13750,29 @@ abstract class Words {
   /// **'It didn’t finish'**
   String get noticeRunFailed;
 
-  /// The permanent notification of Android, and what the lock screen of an iPhone shows
+  /// Title of the permanent notification of Android and of what the lock screen of an iPhone shows all day. Warm and calm: the agent can be asked at any time
   ///
   /// In en, this message translates to:
-  /// **'Your agents can be reached'**
-  String get noticeServiceReachable;
+  /// **'{agent} is here for you'**
+  String noticeStandby(String agent);
 
-  /// No description provided for @noticeServiceReachableText.
+  /// The same, while the app has just started and does not know the agents yet
   ///
   /// In en, this message translates to:
-  /// **'You can stop this at any time.'**
-  String get noticeServiceReachableText;
+  /// **'Your agents are here for you'**
+  String get noticeStandbyAll;
 
-  /// names is a list of messengers and of how many other devices, separated by commas
+  /// Below noticeStandby, when nothing is planned. Keep it under 30 characters, or it is cut off
   ///
   /// In en, this message translates to:
-  /// **'Connected: {names}'**
-  String noticeServiceLinks(String names);
+  /// **'Just ask, any time.'**
+  String get noticeStandbyText;
 
-  /// Part of the list of what is connected
+  /// Below noticeStandby: when the agent does something by itself next, and what. The time first: the end is cut off where there is little room
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{1 other device} other{{count} other devices}}'**
-  String noticeServiceClients(int count);
-
-  /// No description provided for @noticeServiceNoLinks.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing is connected right now.'**
-  String get noticeServiceNoLinks;
-
-  /// In the permanent notification of Android when it is opened up: where other devices find this phone
-  ///
-  /// In en, this message translates to:
-  /// **'In your network: {address}'**
-  String noticeServiceAddress(String address);
+  /// **'Next: {time} · {routine}'**
+  String noticeStandbyNext(String routine, String time);
 
   /// Spoken by a screen reader. Takes away the small pill above other apps that says what an agent does. It comes back with the next task
   ///

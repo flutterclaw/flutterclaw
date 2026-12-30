@@ -7085,6 +7085,9 @@ class WordsZh extends Words {
   String get inboxSenderVia => '通讯应用';
 
   @override
+  String get inboxSenderName => 'Name';
+
+  @override
   String get inboxSenderId => '账户';
 
   @override
@@ -7118,6 +7121,18 @@ class WordsZh extends Words {
   @override
   String inboxSenderDone(String name) {
     return '$name 现在可以给你的智能体发消息了';
+  }
+
+  @override
+  String get inboxSenderMeWho =>
+      'If you wrote this yourself, your agent does everything for you there that it does in the app, such as reminders. Say so only if the account is yours: its owner can also allow what your agent asks for.';
+
+  @override
+  String get inboxSenderOther => 'No, somebody else';
+
+  @override
+  String inboxSenderMeDone(String messenger) {
+    return 'Your agent knows you on $messenger now. Ask it again there.';
   }
 
   @override
@@ -8227,32 +8242,19 @@ class WordsZh extends Words {
   String get noticeRunFailed => '未能完成';
 
   @override
-  String get noticeServiceReachable => '你的智能体在线';
-
-  @override
-  String get noticeServiceReachableText => '你可以随时停止。';
-
-  @override
-  String noticeServiceLinks(String names) {
-    return '已连接：$names';
+  String noticeStandby(String agent) {
+    return '$agent is here for you';
   }
 
   @override
-  String noticeServiceClients(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '另外 $count 台设备',
-    );
-    return '$_temp0';
-  }
+  String get noticeStandbyAll => 'Your agents are here for you';
 
   @override
-  String get noticeServiceNoLinks => '目前没有任何连接。';
+  String get noticeStandbyText => 'Just ask, any time.';
 
   @override
-  String noticeServiceAddress(String address) {
-    return '在你的网络中：$address';
+  String noticeStandbyNext(String routine, String time) {
+    return 'Next: $time · $routine';
   }
 
   @override

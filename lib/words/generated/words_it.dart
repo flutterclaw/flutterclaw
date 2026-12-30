@@ -7385,6 +7385,9 @@ class WordsIt extends Words {
   String get inboxSenderVia => 'App di messaggistica';
 
   @override
+  String get inboxSenderName => 'Name';
+
+  @override
   String get inboxSenderId => 'Account';
 
   @override
@@ -7419,6 +7422,18 @@ class WordsIt extends Words {
   @override
   String inboxSenderDone(String name) {
     return 'Ora $name può scrivere ai tuoi agenti';
+  }
+
+  @override
+  String get inboxSenderMeWho =>
+      'If you wrote this yourself, your agent does everything for you there that it does in the app, such as reminders. Say so only if the account is yours: its owner can also allow what your agent asks for.';
+
+  @override
+  String get inboxSenderOther => 'No, somebody else';
+
+  @override
+  String inboxSenderMeDone(String messenger) {
+    return 'Your agent knows you on $messenger now. Ask it again there.';
   }
 
   @override
@@ -8589,34 +8604,19 @@ class WordsIt extends Words {
   String get noticeRunFailed => 'Non è terminata';
 
   @override
-  String get noticeServiceReachable => 'I tuoi agenti sono raggiungibili';
-
-  @override
-  String get noticeServiceReachableText =>
-      'Puoi interrompere in qualsiasi momento.';
-
-  @override
-  String noticeServiceLinks(String names) {
-    return 'Collegamenti: $names';
+  String noticeStandby(String agent) {
+    return '$agent is here for you';
   }
 
   @override
-  String noticeServiceClients(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count altri dispositivi',
-      one: '$count altro dispositivo',
-    );
-    return '$_temp0';
-  }
+  String get noticeStandbyAll => 'Your agents are here for you';
 
   @override
-  String get noticeServiceNoLinks => 'Al momento non è collegato nulla.';
+  String get noticeStandbyText => 'Just ask, any time.';
 
   @override
-  String noticeServiceAddress(String address) {
-    return 'Nella tua rete: $address';
+  String noticeStandbyNext(String routine, String time) {
+    return 'Next: $time · $routine';
   }
 
   @override

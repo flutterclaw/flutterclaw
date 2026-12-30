@@ -3927,24 +3927,24 @@ class WordsEn extends Words {
 
   @override
   String channelsFirstText(String messenger) {
-    return 'Write any message to the bot in $messenger. It then appears here. Tap “This is me” next to it.';
+    return 'Write any message to the bot in $messenger. It then appears here. Tap “This is me”.';
   }
 
   @override
   String get channelsFirstDiscord =>
-      'Add the bot to a server you are in, then send it a direct message. It then appears here. Tap “This is me” next to it.';
+      'Add the bot to a server you are in, then send it a direct message. It then appears here. Tap “This is me”.';
 
   @override
   String get channelsFirstSlack =>
-      'Find the app under Apps in Slack and send it a message. It then appears here. Tap “This is me” next to it.';
+      'Find the app under Apps in Slack and send it a message. It then appears here. Tap “This is me”.';
 
   @override
   String get channelsFirstSignal =>
-      'Write to its number, or to Note to Self if the number is your own. If the message appears here, tap “This is me” next to it.';
+      'Write to its number, or to Note to Self if the number is your own. If the message appears here, tap “This is me”.';
 
   @override
   String get channelsFirstWhatsapp =>
-      'From your own phone, write any message to this number. It then appears here. Tap “This is me” next to it.';
+      'From your own phone, write any message to this number. It then appears here. Tap “This is me”.';
 
   @override
   String channelsFirstOpen(String messenger) {
@@ -7355,6 +7355,9 @@ class WordsEn extends Words {
   String get inboxSenderVia => 'Messenger';
 
   @override
+  String get inboxSenderName => 'Name';
+
+  @override
   String get inboxSenderId => 'Account';
 
   @override
@@ -7389,6 +7392,18 @@ class WordsEn extends Words {
   @override
   String inboxSenderDone(String name) {
     return '$name can write to your agents now';
+  }
+
+  @override
+  String get inboxSenderMeWho =>
+      'If you wrote this yourself, your agent does everything for you there that it does in the app, such as reminders. Say so only if the account is yours: its owner can also allow what your agent asks for.';
+
+  @override
+  String get inboxSenderOther => 'No, somebody else';
+
+  @override
+  String inboxSenderMeDone(String messenger) {
+    return 'Your agent knows you on $messenger now. Ask it again there.';
   }
 
   @override
@@ -8551,33 +8566,19 @@ class WordsEn extends Words {
   String get noticeRunFailed => 'It didn’t finish';
 
   @override
-  String get noticeServiceReachable => 'Your agents can be reached';
-
-  @override
-  String get noticeServiceReachableText => 'You can stop this at any time.';
-
-  @override
-  String noticeServiceLinks(String names) {
-    return 'Connected: $names';
+  String noticeStandby(String agent) {
+    return '$agent is here for you';
   }
 
   @override
-  String noticeServiceClients(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count other devices',
-      one: '1 other device',
-    );
-    return '$_temp0';
-  }
+  String get noticeStandbyAll => 'Your agents are here for you';
 
   @override
-  String get noticeServiceNoLinks => 'Nothing is connected right now.';
+  String get noticeStandbyText => 'Just ask, any time.';
 
   @override
-  String noticeServiceAddress(String address) {
-    return 'In your network: $address';
+  String noticeStandbyNext(String routine, String time) {
+    return 'Next: $time · $routine';
   }
 
   @override
