@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -276,11 +277,11 @@ Future<T> until<T>(Live<T> live, bool Function(T value) isWanted) async {
 
 /// Waits until [isTrue], for things that nobody announces.
 Future<void> eventually(
-  bool Function() isTrue, {
+  FutureOr<bool> Function() isTrue, {
   Duration atMost = const Duration(seconds: 20),
 }) async {
   final watch = Stopwatch()..start();
-  while (!isTrue()) {
+  while (!await isTrue()) {
     if (watch.elapsed > atMost) fail('It did not happen within $atMost');
     await Future<void>.delayed(const Duration(milliseconds: 20));
   }

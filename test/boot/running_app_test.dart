@@ -156,15 +156,9 @@ void main() {
     final leases = phone.native.system.leases;
     await eventually(() => leases.isNotEmpty);
     leases.keys.toList().forEach(phone.native.system.expire);
-    for (var i = 0; i < 100 && await answers(); i++) {
-      await pumpEventQueue();
-    }
-    expect(await answers(), isFalse);
+    await eventually(() async => !await answers());
     phone.change(isForeground: true);
-    for (var i = 0; i < 100 && !await answers(); i++) {
-      await pumpEventQueue();
-    }
-    expect(await answers(), isTrue);
+    await eventually(answers);
   });
 
   test('a link that opened the app waits until the user is welcomed', () async {
