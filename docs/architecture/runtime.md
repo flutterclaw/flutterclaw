@@ -782,6 +782,9 @@ the page or the file of a job and says whether something is new, without running
 
 ### Reminders
 
+Without a time `notify` shows its notification at once. While the app is on the screen it comes without a sound. A
+reminder sounds then as well, because the user asked to be told at that time.
+
 "Remind me at 9 to call Ana" is no routine. The tool `notify` with a time (`at`, or `time` and `weekdays`) hands a finished
 notification to the phone, which keeps it and shows it by itself: no model, no network, no running app. `list` and `cancel`
 are actions of the same tool. The phone is the only place where reminders are, so nothing has to be kept in step:

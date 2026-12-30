@@ -465,6 +465,23 @@ void main() {
       );
     });
 
+    test('a notice makes no sound while the app is on the screen', () async {
+      final door = doors();
+      await door.notify(askedBy: 'Kay', title: 'Here', body: '');
+      isOnScreen = false;
+      await door.notify(askedBy: 'Kay', title: 'Away', body: '');
+      await door.notify(
+        askedBy: 'Kay',
+        title: 'Quiet',
+        body: '',
+        isSilent: true,
+      );
+      expect(
+        [for (final notice in fake.notices.shown.values) notice.isSilent],
+        [true, false, true],
+      );
+    });
+
     test('a tap on a notice opens what it is about', () async {
       final door = doors();
       await door.notify(

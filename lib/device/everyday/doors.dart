@@ -185,7 +185,8 @@ final class PhoneDoors implements Doors {
         hiddenText: hidden,
         buttons: const [],
         payload: _loadFor(about),
-        isSilent: isSilent,
+        // In the app the user sees it arrive, so it makes no sound then.
+        isSilent: isSilent || _reach.isOnScreen(),
         atMillis: DateTime.now().millisecondsSinceEpoch,
       ),
     );
