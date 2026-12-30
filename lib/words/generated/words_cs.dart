@@ -10458,8 +10458,37 @@ class WordsCs extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'Poslední spuštění neotevřelo adresy $what, protože je agent sestavil sám. Pokud je rutina potřebuje, napište je do pole „Co má dělat?“.';
+    return 'Poslední spuštění neotevřelo adresy $what, protože je agent sestavil sám. Povolte jen weby, které znáte, nebo napište celé adresy do pole „Co má dělat?“.';
   }
+
+  @override
+  String get routinesSites => 'Weby, které může vždy otevřít';
+
+  @override
+  String get routinesSitesMore =>
+      'Rutina pak smí na webu otevřít jakoukoli adresu. Co agent do adresy napíše, dostane web, a může to být něco osobního. Povolte jen weby, které znáte.';
+
+  @override
+  String get routinesSitesAllow => 'Povolit tento web';
+
+  @override
+  String routinesSitesTitle(String site) {
+    return 'Povolit této rutině otevírat $site?';
+  }
+
+  @override
+  String routinesStrayed(String what) {
+    return 'Poslední spuštění něco vynechalo: $what. Přečetlo si text od jiných lidí a koho nebo co chtělo oslovit, není v úkolu. Napište přesnou adresu, číslo nebo jméno do pole „Co má dělat?“.';
+  }
+
+  @override
+  String routinesTainted(String what) {
+    return 'Poslední spuštění něco vynechalo: $what. Předtím si přečetlo text od jiných lidí a nikdo tam nebyl, aby to zkontroloval.';
+  }
+
+  @override
+  String get routinesTaintedMail =>
+      'Poslední spuštění neodeslalo svůj e-mail. Jakmile si rutina přečte text od jiných lidí, v tomto běhu už žádný e-mail neodešle. Výsledek může místo toho jít do komunikační aplikace.';
 
   @override
   String get routinesProblemNoMonths => 'Vyberte alespoň jeden měsíc.';

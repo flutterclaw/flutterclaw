@@ -53,7 +53,8 @@ final class RuleStore {
       0;
 
   /// Whether the user has allowed [toolName] for the routine [jobId]. [scope] is
-  /// `ToolPolicy.routineScopeOf` the tool. Remembers that it was used.
+  /// `ToolPolicy.routineScopeOf` the tool, or `ApprovalRule.scopeOfSite`.
+  /// Remembers that it was used.
   bool allowsInRoutine({
     required String toolName,
     required String jobId,

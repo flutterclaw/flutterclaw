@@ -115,6 +115,11 @@ final class TranscriptReader {
       _find(row.text, (url) => _giveUnlessOwn(url, isOfPeople: true));
       return;
     }
+    if (row.toolName == 'read_file' &&
+        !row.text.contains(untrustedOpening) &&
+        _isOlderThanRun(row)) {
+      _find(row.text, _noteInFile);
+    }
     for (final (source, text) in _partsOfOthers(row.text)) {
       if (_repeatsItself.contains(source) ||
           source == 'read_file' && !_isUnchanged(row)) {
@@ -163,6 +168,35 @@ final class TranscriptReader {
                       .toLowerCase()
                       .contains(attachmentsFolder),
         );
+  }
+
+  /// Whether nothing in this conversation can have written the file that [row]
+  /// shows.
+  bool _isOlderThanRun(TranscriptRow row) {
+    final name = switch (_callsOf(row)) {
+      [final call] => call.arguments.str('path')?.trim().split('/').last ?? '',
+      _ => '',
+    };
+    return name.isNotEmpty &&
+        !_transcript
+            .callsBefore(sessionId, row.place)
+            .expand(_callsIn)
+            .any(
+              (call) =>
+                  _runsPrograms.contains(call.name) ||
+                  call.name == 'delegate_task' ||
+                  _changesFiles.contains(call.name) &&
+                      canonicalJson(call.arguments)
+                          .toLowerCase()
+                          .contains(name.toLowerCase()),
+            );
+  }
+
+  void _noteInFile(Uri url) {
+    if (_addressHere(url) case final address?) {
+      final number = _numbers.ofEnds(address).last;
+      if (!_known.isOwn(number)) _known.addInFile(number);
+    }
   }
 
   void _find(String text, void Function(Uri url) found) =>

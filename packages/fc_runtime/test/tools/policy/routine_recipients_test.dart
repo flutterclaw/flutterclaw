@@ -114,7 +114,11 @@ void main() {
       expect(sent.wasExecuted, isFalse, reason: sent.text);
       expect(
         sent.text,
-        allOf(contains('Text from others'), contains('page of the routine')),
+        allOf(
+          startsWith('Nobody is here to let send_message reach somebody new.'),
+          contains('Text from others'),
+          contains('page of the routine'),
+        ),
       );
     }
 
@@ -206,6 +210,35 @@ void main() {
       await stays('telegram:Eve');
     });
 
+    for (final (task, isNamed) in [
+      ('+34 612 345 678', true),
+      ('0034 612 345 678', true),
+      ('612 345 678', true),
+      ('0612 345 678', true),
+      // Nobody can say which country these are of.
+      ('2 345 678', false),
+      ('9912 345 678', false),
+      // Whoever writes the code means it.
+      ('+44 612 345 678', false),
+      ('+612 345 678', false),
+      ('00612 345 678', false),
+    ]) {
+      test(
+        '${isNamed ? 'knows' : 'does not take'} $task for +34612345678',
+        () async {
+          fixture.kernel.channels = FakeChannels(id: 'whatsapp');
+          await begin('Send the news to $task', allowed: ['send_message']);
+          final sent = await send('whatsapp:+34612345678');
+          expect(
+            sent.text,
+            isNamed
+                ? isNot(contains('Text from others'))
+                : contains('Text from others'),
+          );
+        },
+      );
+    }
+
     test('is refused without any permission', () async {
       await begin('Send the news to Ana');
       expect(
@@ -260,6 +293,81 @@ void main() {
     });
   });
 
+  group('a site allowed for the routine', () {
+    late TestServer web;
+    setUp(() async => web = await TestServer.start());
+
+    Future<ToolResult> opens(String place, {String host = 'site.test'}) =>
+        run.calls('web_extract', {
+          'urls': ['${web.url('/price?of=$place', host: host)}'],
+        });
+    final isRefused = contains('that you have put together yourself');
+
+    test('is open there, and nowhere else', () async {
+      final site = web.url('/').authority;
+      await begin('Say the price');
+      expect((await opens('Main-Street')).text, isRefused);
+
+      final rule = await fixture.tools.allowSiteInRoutine(job.id, site);
+      expect(rule.site, site);
+      expect(
+        (await fixture.tools.allowSiteInRoutine(job.id, site)).id,
+        rule.id,
+      );
+      expect((await opens('Main-Street')).text, isNot(isRefused));
+      expect((await opens('Main-Street', host: 'news.test')).text, isRefused);
+
+      await fixture.tools.removeRule(rule.id);
+      expect((await opens('Side-Street')).text, isRefused);
+    });
+
+    test('is not open in another routine', () async {
+      await begin('Say the price');
+      await fixture.tools.allowSiteInRoutine(job.id, web.url('/').authority);
+      final other = await fixture.kernel.cron.create(
+        const CronDraft(
+          agentId: 'default',
+          name: 'Other',
+          prompt: 'Say the price',
+          schedule: RunEvery(Duration(hours: 1)),
+        ),
+        by: owner,
+      );
+      expect(other.id, isNot(job.id));
+      final now = fixture.kernel.now;
+      final session = fixture.session(source: SessionSource.cron);
+      fixture.kernel.store.cron
+        ..beginRun(
+          id: 'other',
+          jobId: other.id,
+          requestId: 'other',
+          scheduledFor: now,
+          now: now,
+          isManual: false,
+        )
+        ..setRunSession('other', session);
+      run = Chat(fixture, sessionId: session, by: routine)..says('Go');
+      await run.calls('read_page');
+      expect((await opens('Main-Street')).text, isRefused);
+    });
+
+    test('has to be one, and only the owner allows it', () async {
+      await begin('Say the price');
+      for (final site in ['', 'a b', 'site.test/x', 'me@site.test', '..']) {
+        await expectLater(
+          fixture.tools.allowSiteInRoutine(job.id, site),
+          throwsA(isA<RuntimeRefusal>()),
+          reason: site,
+        );
+      }
+      await expectLater(
+        fixture.tools.allowSiteInRoutine(job.id, 'site.test', by: routine),
+        throwsA(isA<RuntimeRefusal>()),
+      );
+      expect(fixture.tools.rules(), isEmpty);
+    });
+  });
+
   test('email is not sent any more, whoever would get it', () async {
     await fixture.kernel.mail.connect(
       const MailSignUp(
@@ -282,7 +390,12 @@ void main() {
       'body': 'Nothing',
     });
     for (final to in ['me@example.com', 'ana@example.com']) {
-      expect((await send(to)).wasExecuted, isFalse);
+      final refused = await send(to);
+      expect(refused.wasExecuted, isFalse);
+      expect(
+        refused.text,
+        startsWith('Nobody is here to look at email after text from others.'),
+      );
     }
     expect(mail.sent, isEmpty);
   });

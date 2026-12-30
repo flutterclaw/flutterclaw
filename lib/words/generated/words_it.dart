@@ -10393,8 +10393,37 @@ class WordsIt extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'L’ultima esecuzione non ha aperto indirizzi di $what, perché li aveva composti l’agente stesso. Se la routine ne ha bisogno, scrivili in “Cosa deve fare?”.';
+    return 'L’ultima esecuzione non ha aperto indirizzi di $what, perché li aveva composti l’agente stesso. Consenti solo siti web che conosci, oppure scrivi gli indirizzi completi in “Cosa deve fare?”.';
   }
+
+  @override
+  String get routinesSites => 'Siti web che può sempre aprire';
+
+  @override
+  String get routinesSitesMore =>
+      'La routine può poi aprire qualsiasi indirizzo di quel sito. Quello che l’agente scrive in un indirizzo arriva al sito web, e può essere qualcosa di personale. Consenti solo siti web che conosci.';
+
+  @override
+  String get routinesSitesAllow => 'Consenti questo sito web';
+
+  @override
+  String routinesSitesTitle(String site) {
+    return 'Consentire a questa routine di aprire $site?';
+  }
+
+  @override
+  String routinesStrayed(String what) {
+    return 'L’ultima esecuzione ha tralasciato qualcosa: $what. Aveva letto testo di altri, e chi o cosa voleva raggiungere non è nella sua attività. Scrivi l’indirizzo, il numero o il nome esatto in “Cosa deve fare?”.';
+  }
+
+  @override
+  String routinesTainted(String what) {
+    return 'L’ultima esecuzione ha tralasciato qualcosa: $what. Prima aveva letto testo di altri, e non c’era nessuno a controllare.';
+  }
+
+  @override
+  String get routinesTaintedMail =>
+      'L’ultima esecuzione non ha inviato la sua email. Dopo aver letto testo di altri, una routine non invia email in quell’esecuzione. Il risultato può invece andare a un’app di messaggistica.';
 
   @override
   String get routinesProblemNoMonths => 'Scegli almeno un mese.';

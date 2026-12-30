@@ -49,7 +49,7 @@ final class RoutineRecipients implements ChosenRecipients {
           .any(
             (text) => _number
                 .allMatches(text)
-                .any((match) => _digitsOf(match[0]!) == _digitsOf(digits)),
+                .any((match) => _isSameNumber(match[0]!, digits)),
           );
 
   @override
@@ -64,8 +64,36 @@ final class RoutineRecipients implements ChosenRecipients {
   static const int _shortestNumber = 7;
   static final RegExp _number = RegExp(r'\+?\d[\d ()./\u00a0-]{5,}\d');
 
+  /// Whether [written] in a task is the number [digits]. People leave out the
+  /// code of their country, and some write a 0 instead of it.
+  static bool _isSameNumber(String written, String digits) {
+    final full = _digitsOf(digits);
+    if (_digitsOf(written) == full) return true;
+    final own = written.replaceAll(RegExp(r'\D'), '');
+    if (written.startsWith('+') || own.startsWith('00')) return false;
+    final local = own.replaceFirst(RegExp('^0'), '');
+    final code = full.length - local.length;
+    return local.length >= _shortestWithoutCode &&
+        code >= 1 &&
+        code <= 3 &&
+        full.endsWith(local);
+  }
+
+  static const int _shortestWithoutCode = 8;
+
   static String _digitsOf(String text) =>
       text.replaceAll(RegExp(r'\D'), '').replaceFirst(RegExp('^00'), '');
+
+  /// For the model, when [tool] does not go on after text of others: because of
+  /// [obstacle], which is about whom it would reach, or because it never does.
+  /// `run_report.dart` of the app finds the tool in it.
+  static String refusalOf(String tool, String? obstacle) => obstacle == null
+      ? 'Nobody is here to look at $tool after text from others. Such text is '
+            'in this conversation, so a routine does not do this any more in '
+            'this run, and no permission changes that. Do the rest of the task, '
+            'and say in your answer what was left out.'
+      : 'Nobody is here to let $tool reach somebody new. Text from others is in '
+            'this conversation, so $obstacle';
 }
 
 /// Whether [task] has [words] as words of their own: "Ana" is not in "Canada".

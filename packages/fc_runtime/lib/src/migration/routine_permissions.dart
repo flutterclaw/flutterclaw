@@ -5,6 +5,7 @@ import '../api/catalog.dart';
 import '../api/cron.dart';
 import '../mcp/mcp_moved_routines.dart';
 import 'new_home.dart';
+import 'routine_sites.dart';
 
 /// What the routines of version 1 may go on to do. It never asked about any tool,
 /// and here nobody is there to ask while they run. So they get what the switches
@@ -54,11 +55,18 @@ final class RoutinePermissions {
   final Set<String> routines = {};
 
   /// For [routine], which ran in version 1 or could have been turned on there.
-  List<ApprovalRule> forRoutine(CronJob routine, {required DateTime now}) => [
+  /// [sites] are those of [sitesOpenedBy].
+  List<ApprovalRule> forRoutine(
+    CronJob routine, {
+    required Iterable<String> sites,
+    required DateTime now,
+  }) => [
     for (final MapEntry(key: tool, value: before)
         in RoutinePermissions.before.entries)
       if (!before.every(_turnedOff.contains))
         ApprovalRule.inRoutine(routine, tool, createdAt: now),
+    for (final site in sites)
+      ApprovalRule.forSite(routine, site, createdAt: now),
   ];
 
   /// Notes the services for [routines], under the keys of `state.db`: which tools
@@ -79,7 +87,11 @@ final class RoutinePermissions {
   /// Stores all of it for [jobs].
   void store(NewHome home, Iterable<CronJob> jobs, {required DateTime now}) {
     for (final job in jobs) {
-      forRoutine(job, now: now).forEach(home.rules.add);
+      forRoutine(
+        job,
+        sites: sitesOpenedBy(job, home.db),
+        now: now,
+      ).forEach(home.rules.add);
       routines.add(job.id);
     }
     notesFor(routines).forEach(home.meta.write);

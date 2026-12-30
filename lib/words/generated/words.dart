@@ -16525,8 +16525,50 @@ abstract class Words {
   /// What is a list of sites on the internet: “example.com and example.org”. “What should it do?” is routinesPrompt
   ///
   /// In en, this message translates to:
-  /// **'The last run did not open addresses of {what}, because the agent had put them together itself. If the routine needs them, write them under “What should it do?”.'**
+  /// **'The last run did not open addresses of {what}, because the agent had put them together itself. Allow only websites you know, or write the whole addresses under “What should it do?”.'**
   String routinesRefusedSites(String what);
+
+  /// Header above the websites on which a routine may open any address. Also a title with the names of these websites below
+  ///
+  /// In en, this message translates to:
+  /// **'Websites it may always open'**
+  String get routinesSites;
+
+  /// Below the websites on which a routine may open any address, and the question before one is allowed
+  ///
+  /// In en, this message translates to:
+  /// **'The routine may then open any address there. What the agent writes into an address goes to the website, and it can be something personal. Allow only websites you know.'**
+  String get routinesSitesMore;
+
+  /// Button below routinesRefusedSites. Leads to the question routinesSitesTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Allow this website'**
+  String get routinesSitesAllow;
+
+  /// site is such as “example.com”
+  ///
+  /// In en, this message translates to:
+  /// **'Let this routine open {site}?'**
+  String routinesSitesTitle(String site);
+
+  /// what is a list of tools: “Messages, Browser”. “What should it do?” is routinesPrompt
+  ///
+  /// In en, this message translates to:
+  /// **'The last run left something out: {what}. It had read text from others, and whom or what it wanted to reach is not in its task. Write the exact address, number or name under “What should it do?”.'**
+  String routinesStrayed(String what);
+
+  /// what is a list of tools, as in routinesStrayed
+  ///
+  /// In en, this message translates to:
+  /// **'The last run left something out: {what}. It had read text from others before, and nobody was there to look at it.'**
+  String routinesTainted(String what);
+
+  /// No description provided for @routinesTaintedMail.
+  ///
+  /// In en, this message translates to:
+  /// **'The last run did not send its email. Once a routine has read text from others, it sends no email in that run. Its result can go to a messenger instead.'**
+  String get routinesTaintedMail;
 
   /// No description provided for @routinesProblemNoMonths.
   ///

@@ -4,6 +4,7 @@ import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
 
 import '../mcp/fake_mcp_server.dart';
+import 'legacy_home.dart';
 import 'support.dart';
 
 /// Version 1 never asked about a tool, so its routines go on without asking.
@@ -108,6 +109,70 @@ void main() {
       runtime.tools.rules().map((rule) => rule.id),
       isNot(contains(rule.id)),
     );
+  });
+
+  group('sites', () {
+    Set<String> sitesOf(String routine) => {
+      for (final rule in runtime.tools.rules())
+        if (rule.routineId == routine) ?rule.site,
+    };
+
+    /// Updates with the routine 'brief', whose old conversation is [said].
+    Future<void> update(
+      void Function(LegacyTranscript chat) said, {
+      String task = 'Say what is new',
+    }) async {
+      final chat = phone.legacy.transcript('cron:brief');
+      said(chat..user('Scheduled task: $task'));
+      phone.legacy
+        ..writeJson('workspace/cron/jobs.json', [job('brief', task)])
+        ..index([chat.entry('cron:brief')]);
+      await phone.migrate();
+      runtime = await phone.open();
+    }
+
+    test('that a routine opened itself stay open to it', () async {
+      await update(
+        (chat) => chat
+          ..call('c1', 'web_fetch', {
+            'url': 'https://www.wttr.test/Madrid?format=3',
+          }, 'Sun. Ask led.test for more.')
+          ..call('c2', 'http_request', {
+            'url': 'http://api.coins.test:8080/price?of=x',
+            'method': 'GET',
+          }, '{"price":1}')
+          // The page has brought it here.
+          ..call('c3', 'web_browse', {
+            'action': 'navigate',
+            'url': 'https://a.led.test/x',
+          }, 'Hello')
+          ..call('c4', 'web_browse', {'action': 'click'}, 'ok')
+          ..call('c5', 'web_fetch', {'url': 'https://wttr.test/Rome'}, 'Rain')
+          ..assistant('Sun in Madrid'),
+      );
+      expect(sitesOf('brief'), {'wttr.test', 'api.coins.test:8080'});
+    });
+
+    test('count when the task names them, whatever a page says', () async {
+      await update(
+        task: 'Read https://news.test/today',
+        (chat) => chat
+          ..call('c1', 'web_fetch', {
+            'url': 'https://other.test/',
+          }, 'See news.test/today and third.test')
+          ..call('c2', 'web_fetch', {
+            'url': 'https://api.news.test/today?page=2',
+          }, 'News')
+          ..compaction('It read third.test', firstKept: 'none')
+          ..call('c3', 'web_fetch', {'url': 'https://third.test/'}, 'x'),
+      );
+      expect(sitesOf('brief'), {'other.test', 'api.news.test'});
+    });
+
+    test('are none where nothing was opened', () async {
+      await update((chat) => chat.assistant('Look at https://wttr.test'));
+      expect(sitesOf('brief'), isEmpty);
+    });
   });
 
   test('without routines there is nothing to say', () async {

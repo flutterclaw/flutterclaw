@@ -10497,8 +10497,37 @@ class WordsAr extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'لم يفتح التشغيل الأخير عناوين من $what، لأن الوكيل كوّنها بنفسه. إذا كان الروتين يحتاج إليها، فاكتبها ضمن «ماذا ينبغي أن يفعل؟».';
+    return 'لم يفتح التشغيل الأخير عناوين من $what، لأن الوكيل كوّنها بنفسه. لا تسمح إلا بالمواقع التي تعرفها، أو اكتب العناوين كاملة ضمن «ماذا ينبغي أن يفعل؟».';
   }
+
+  @override
+  String get routinesSites => 'المواقع التي يمكنه فتحها دائمًا';
+
+  @override
+  String get routinesSitesMore =>
+      'عندها يمكن للروتين فتح أي عنوان فيها. ما يكتبه الوكيل في العنوان يصل إلى الموقع، وقد يكون شيئًا شخصيًا. لا تسمح إلا بالمواقع التي تعرفها.';
+
+  @override
+  String get routinesSitesAllow => 'السماح بهذا الموقع';
+
+  @override
+  String routinesSitesTitle(String site) {
+    return 'هل تسمح لهذا الروتين بفتح $site؟';
+  }
+
+  @override
+  String routinesStrayed(String what) {
+    return 'ترك التشغيل الأخير شيئًا دون تنفيذ: $what. كان قد قرأ نصًا من آخرين، ومن أراد الوصول إليه أو ما أراد الوصول إليه غير مذكور في مهمته. اكتب العنوان أو الرقم أو الاسم بالضبط ضمن «ماذا ينبغي أن يفعل؟».';
+  }
+
+  @override
+  String routinesTainted(String what) {
+    return 'ترك التشغيل الأخير شيئًا دون تنفيذ: $what. كان قد قرأ قبل ذلك نصًا من آخرين، ولم يكن هناك أحد ليراجعه.';
+  }
+
+  @override
+  String get routinesTaintedMail =>
+      'لم يرسل التشغيل الأخير بريده الإلكتروني. بعد أن يقرأ الروتين نصًا من آخرين، لا يرسل أي بريد في ذلك التشغيل. يمكن أن تُرسل نتيجته إلى تطبيق مراسلة بدلًا من ذلك.';
 
   @override
   String get routinesProblemNoMonths => 'اختر شهرًا واحدًا على الأقل.';

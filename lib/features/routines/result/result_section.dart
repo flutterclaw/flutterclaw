@@ -2,12 +2,15 @@ import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../app/look/tool_names.dart';
 import '../../../app/navigation/app_navigator.dart';
 import '../../../app/parts/browse_link.dart';
 import '../../../app/parts/loaded.dart';
 import '../../../app/services/app_services.dart';
 import '../../../words/words.dart';
 import '../may/refused_banner.dart';
+import '../may/refused_sites.dart';
+import '../may/run_banner.dart';
 import '../support.dart';
 import 'last_runs.dart';
 import 'run_report.dart';
@@ -52,6 +55,7 @@ class ResultSection extends StatelessWidget {
     final answer = report.isSilent
         ? null
         : report.answer?.text.trim() ?? _spoken(run.summary);
+    final canEdit = changesRoutines(machine) && routine.canEdit;
     // The card above says why there is none.
     final hasResult = answer != null || !failed;
     return Column(
@@ -66,8 +70,29 @@ class ResultSection extends StatelessWidget {
           ),
         if (report.refusedSites.isNotEmpty)
           RefusedSites(
+            machine: machine,
+            routine: routine,
             sites: report.refusedSites,
-            onEdit: changesRoutines(machine) && routine.canEdit ? onEdit : null,
+            onEdit: canEdit ? onEdit : null,
+          ),
+        if (report.strayed.isNotEmpty)
+          RunBanner(
+            text: words.routinesStrayed(_namesOf(report.strayed, words)),
+            action: words.routinesEditTitle,
+            onAction: canEdit ? onEdit : null,
+          ),
+        if (report.tainted.contains(_mail))
+          RunBanner(
+            text: words.routinesTaintedMail,
+            action: words.routinesEditTitle,
+            onAction: canEdit ? onEdit : null,
+          ),
+        if (report.tainted.difference({_mail}) case final others
+            when others.isNotEmpty)
+          RunBanner(
+            text: words.routinesTainted(_namesOf(others, words)),
+            action: words.routinesEditTitle,
+            onAction: canEdit ? onEdit : null,
           ),
         if (hasResult || chat != null)
           FcSection(
@@ -100,6 +125,12 @@ class ResultSection extends StatelessWidget {
       ],
     );
   }
+
+  /// The tool for email, whose sending is a sentence of its own.
+  static const String _mail = 'email';
+
+  static String _namesOf(Set<String> tools, Words words) =>
+      words.row([for (final tool in tools) words.nameOfToolInRoutine(tool)]);
 
   static String? _spoken(String? summary) {
     final text = summary?.trim() ?? '';

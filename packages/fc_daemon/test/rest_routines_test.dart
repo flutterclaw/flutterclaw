@@ -76,6 +76,25 @@ void main() {
     expect(note, isNot(contains('"theirs"')));
   });
 
+  for (final isTheirs in [false, true]) {
+    test('the sites a routine opened itself stay open to it'
+        '${isTheirs ? ', unless somebody has changed it' : ''}', () async {
+      final phone = MovedPhone('moved')
+        ..writeOld('cron/jobs.json', [job('brief', '0 7 * * *')])
+        ..hadMoved('brief', task: 'Do brief')
+        ..hadOpened('brief', [
+          ('web_fetch', 'https://wttr.test/Madrid', 'Sun. More: led.test/x'),
+          ('http_request', 'https://api.coins.test:8443/price?of=x', '1'),
+          ('web_fetch', 'https://led.test/x', 'Hello'),
+        ]);
+      if (isTheirs) phone.hasChanged('brief');
+      await phone.moveRest();
+      expect(phone.sitesOf('brief'), {
+        if (!isTheirs) ...['wttr.test', 'api.coins.test:8443'],
+      });
+    });
+  }
+
   test('a routine goes on with services that 2.0.0 had turned off, cut or left '
       'out', () async {
     final phone = MovedPhone('accounts')

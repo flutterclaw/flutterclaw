@@ -69,6 +69,17 @@ final class GivenAddresses {
     null => false,
   };
 
+  /// Whether [url] stands in a file of the agent that it has read in this
+  /// conversation, as it was before. The agent may have written it on another
+  /// day, so this counts only where nothing strange was read.
+  bool isInOwnFile(String sessionId, Uri url) => switch (WebAddress.of(url)) {
+    final address? => _upToDate(
+      _conversationOf(sessionId),
+      address,
+    ).isInFile(_numbers.ofEnds(address).last),
+    null => false,
+  };
+
   /// Whether the user has given the agent [url]: in what they write here, in what
   /// it reads at the beginning, or in a skill. Links on pages do not count.
   bool isOfUser(String sessionId, Uri url) {
@@ -206,6 +217,7 @@ final class KnownSite {
   final Set<int> _ofPeople = {};
   Set<int> _recent = {};
   Set<int> _older = {};
+  final Set<int> _inFiles = {};
   Set<int> _own = {};
   Set<int> _olderOwn = {};
 
@@ -215,6 +227,12 @@ final class KnownSite {
       _ofPeople.contains(number);
 
   bool isOfPeople(int number) => _ofPeople.contains(number);
+
+  bool isInFile(int number) => _inFiles.contains(number);
+
+  void addInFile(int number) {
+    if (_inFiles.length < _limit) _inFiles.add(number);
+  }
 
   void add(Iterable<int> numbers, {bool isOfPeople = false}) {
     if (isOfPeople && _ofPeople.length < _limit) {

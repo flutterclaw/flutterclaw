@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:fc_core/fc_core.dart';
 
+import '../../api/catalog.dart' show ApprovalRule;
 import '../../api/tool.dart';
 import '../net/host_name.dart';
 import '../text_window.dart';
@@ -12,7 +13,7 @@ import 'web_address.dart';
 
 /// Under this name an answer is kept that holds for all tools that open
 /// addresses.
-const String siteRuleName = 'web_address';
+const String siteRuleName = ApprovalRule.ofSites;
 
 /// What the agent has put together itself for one request.
 final class OwnRequest {
@@ -168,7 +169,7 @@ String aboutOwnRequests(Phrases say) => say(
 );
 
 /// What a permission for [site] covers.
-String scopeOf(String site) => 'open $site';
+String scopeOf(String site) => ApprovalRule.scopeOfSite(site);
 
 String _line(OwnRequest request, Phrases say) {
   final words = movedIn(request.words, maxLength: _maxWords, say: say);

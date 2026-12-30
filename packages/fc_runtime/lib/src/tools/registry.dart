@@ -18,6 +18,7 @@ import '../kernel/ports.dart';
 import '../kernel/refuse.dart';
 import '../mcp/mcp.dart' show McpToolSource;
 import 'addresses/given_addresses.dart';
+import 'addresses/web_address.dart';
 import 'builtin_tools.dart';
 import 'call_resolver.dart';
 import 'discovery/batch_tool.dart';
@@ -255,28 +256,60 @@ final class LocalTools implements ToolService, ToolBox {
             : 'Only the owner can give permissions.',
       );
     }
-    final scope = only?.scope ?? ToolPolicy.routineScopeOf(tool);
-    ApprovalRule? known() => rules(agentId: agent.id)
-        .where(
-          (rule) =>
-              rule.routineId == job.id &&
-              rule.toolName == tool.name &&
-              rule.scope == scope,
-        )
-        .firstOrNull;
-    if (known() case final rule?) return rule;
-    _kernel.store.rules.add(
+    return _keptFor(
+      job,
       ApprovalRule.inRoutine(
         job,
         tool.name,
-        scope: scope,
+        scope: only?.scope ?? ToolPolicy.routineScopeOf(tool),
         label: only?.label,
         createdAt: _kernel.now,
       ),
     );
+  }
+
+  @override
+  Future<ApprovalRule> allowSiteInRoutine(
+    String routineId,
+    String site, {
+    Principal by = Principal.owner,
+  }) async {
+    final job = _kernel.cron.find(routineId);
+    if (job == null) throw notFound('id', 'No job "$routineId".');
+    if (!_kernel.interactions.mayAdminister(by)) {
+      throw const RuntimeRefusal(
+        RefusalReason.permissionDenied,
+        detail: 'Only the owner can give permissions.',
+      );
+    }
+    final url = Uri.tryParse('https://$site');
+    final host = url == null ? null : WebAddress.of(url)?.site;
+    if (host == null || host != site || !_isSite.hasMatch(site)) {
+      throw invalid('site', 'This is not the name of a site.');
+    }
+    return _keptFor(
+      job,
+      ApprovalRule.forSite(job, host, createdAt: _kernel.now),
+    );
+  }
+
+  static final RegExp _isSite = RegExp(r'^[a-z0-9_.:\[\]-]+$');
+
+  /// Stores [rule] of [job], unless the same is there.
+  ApprovalRule _keptFor(CronJob job, ApprovalRule rule) {
+    ApprovalRule? known() => rules(agentId: job.agentId)
+        .where(
+          (other) =>
+              other.routineId == job.id &&
+              other.toolName == rule.toolName &&
+              other.scope == rule.scope,
+        )
+        .firstOrNull;
+    if (known() case final there?) return there;
+    _kernel.store.rules.add(rule);
     _kernel
-      ..changed(Catalog.tools, agentId: agent.id)
-      ..changed(Catalog.cron, agentId: agent.id);
+      ..changed(Catalog.tools, agentId: job.agentId)
+      ..changed(Catalog.cron, agentId: job.agentId);
     return known()!;
   }
 

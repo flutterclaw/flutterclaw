@@ -478,11 +478,9 @@ final class ToolPolicy {
       return const CallRefused(standingTextInRoutine);
     }
     if (freshReason == FreshReason.strangerInTurn &&
-        obstacle != null &&
+        routineId != null &&
         !_kernel.interactions.canAsk(by)) {
-      return CallRefused(
-        'Text from others is in this conversation, so $obstacle',
-      );
+      return CallRefused(RoutineRecipients.refusalOf(tool.name, obstacle));
     }
     final shown = switch (freshReason) {
       null => action,

@@ -8,6 +8,8 @@ import 'package:fc_runtime/testing.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
+import '../tools/support/web_server.dart';
+
 /// Lets a routine use the apps that are named for it.
 const HostTool _screen = HostTool(
   descriptor: ToolDescriptor(
@@ -142,15 +144,24 @@ void main() {
       job = await create();
     });
 
-    /// One run in which the helper tries [calls].
-    Future<void> help(String tool, List<JsonMap> calls) async {
+    /// One run in which the helper tries [calls], if it [reads] a page first,
+    /// after text of others.
+    Future<void> help(
+      String tool,
+      List<JsonMap> calls, {
+      bool reads = false,
+    }) async {
+      final all = [
+        if (reads) ('read_page', const <String, Object?>{}),
+        for (final call in calls) (tool, call),
+      ];
       phone.model.subagents = (request) {
         final done = request.messages
             .expand((message) => message.parts)
             .whereType<ToolResultPart>()
             .length;
-        return done < calls.length
-            ? FakeLlm.callTool(tool, calls[done])(request)
+        return done < all.length
+            ? FakeLlm.callTool(all[done].$1, all[done].$2)(request)
             : FakeLlm.say('Finished.')(request);
       };
       phone.model
@@ -177,6 +188,33 @@ void main() {
       await phone.runtime.tools.allowInRoutine(job.id, 'post_note');
       await help('post_note', [{}]);
       expect(send.calls, hasLength(1));
+    });
+
+    test('opens a website that was allowed for the routine', () async {
+      final site = await TestServer.start();
+      final address = site.url('/price?of=Main-Street', host: 'site.test');
+      Future<String> opened() async {
+        await help('web_extract', [
+          {
+            'urls': ['$address'],
+          },
+        ], reads: true);
+        return [
+          for (final request in phone.model.requests)
+            for (final message in request.messages)
+              for (final part in message.parts)
+                if (part case ToolResultPart(
+                  parts: [TextPart(:final text), ...],
+                ))
+                  text,
+        ].join('\n');
+      }
+
+      final isRefused = contains('that you have put together yourself');
+      expect(await opened(), isRefused);
+      phone.model.requests.clear();
+      await phone.runtime.tools.allowSiteInRoutine(job.id, address.authority);
+      expect(await opened(), isNot(isRefused));
     });
 
     test('may not use what is allowed another routine', () async {

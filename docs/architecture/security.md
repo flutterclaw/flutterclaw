@@ -642,8 +642,8 @@ comes from that text (`NamesRecipients`, for tools of the phone `HostTool.recipi
 
 | Tool | Goes on for |
 |---|---|
-| `send_message` | the chat its results go to, the chats with the user, people and groups that are let in (`allow_from`, `groups`), and whoever its task names: by id, by phone number, or by name together with the messenger (`telegram:Ana`). A name alone is not enough, because the others choose theirs and could be called "News" |
-| `http_request`, to send | addresses that the user has given: in the task, in what the agent reads at the beginning or in a skill, and sites that are allowed for good. A link on a page does not count here, although it may be opened |
+| `send_message` | the chat its results go to, the chats with the user, people and groups that are let in (`allow_from`, `groups`), and whoever its task names: by id, by phone number, also without the code of the country, or by name together with the messenger (`telegram:Ana`). A name alone is not enough, because the others choose theirs and could be called "News" |
+| `http_request`, to send | addresses that the user has given: in the task, in what the agent reads at the beginning or in a skill, and sites that are allowed for good or [for this routine](#addresses-the-agent-puts-together). A link on a page does not count here, although it may be opened |
 | `media`, `play_url` | addresses that anybody has written in this run, also a page: it only loads them, as reading a page does |
 | `open`, `url` | addresses and links into apps that the user has given or allowed as above. No intents: they can hold anything for any app |
 | `run_shortcut` | shortcuts whose name is in its task |
@@ -651,11 +651,15 @@ comes from that text (`NamesRecipients`, for tools of the phone `HostTool.recipi
 | A tool of an MCP server | the tool as it was allowed, also one that destroys something. For a toolset on the card, that is as the server described it then |
 
 Everything else is refused as before, and so is [sending email](mail.md#the-tool). The answer tells the agent whom it may write to, and that the user can put the
-recipient into the task. What is sent can still have the words of the stranger in it: the user has chosen that by allowing it.
+recipient into the task. The page of the routine shows what was left out and why, from fixed words at the beginning of the refusal
+(`RoutineRecipients.refusalOf`), and leads to the task. What is sent can still have the words of the stranger in it: the user has chosen that by allowing it.
 
 **What earlier runs told** is in the next run (`EarlierRuns`), as data. When one of them had read text of others, their words
-can be in it, so that sending, and changing what stays, are judged as after such text. Opening addresses is not: the run could
-not open those in its own files any more. An address or a person that stands only there was given by nobody.
+can be in it, so that sending, and changing what stays, are judged as after such text. For addresses that counts only on the
+sites that stand there, with every name below and beside theirs (`EarlierSites`): a page can have told one run what the next one
+should open, with a place for something the agent knows. There a routine opens what it was given in this run or an earlier one,
+and what stands in a file of the agent that nothing in this run can have written. All other addresses of its own stay open until it
+reads text of others itself. An address or a person that stands only there was given by nobody.
 
 What the agent [writes down before a summary](runtime.md#before-a-summary) is saved without a question. Where
 text of strangers is in the conversation, the model that decides about it therefore gets only the messages of the
@@ -810,6 +814,12 @@ something of the agent in it is not followed to another site, unless the address
 one of another site. Then the card names that site too. In a routine and in a group nobody
 can answer. The page whose changes a routine waits for counts as given in it. The agent is told to search or to follow a link instead, and the page of the
 routine names the site.
+
+There the user can allow the site for this routine (`ToolService.allowSiteInRoutine`, a rule `web_address` with a `routineId`),
+which services with a new address each time need. One tap is enough for one site, after a question that says what an address can
+give away: a page can have named the site to be allowed. Several are chosen one by one in the form, which also shows what is
+allowed and takes it back. It holds for every agent that helps in the routine, and the card of a changed task names the sites. A site is host and port here too, so another subdomain has to be allowed as well. A routine of version 1
+[keeps the sites it opened itself](migration.md#what-routines-may-go-on-to-do).
 
 **A page in the home network that a routine watches** (`home` in `when`), such as that of a router, is no public address, and
 all other private addresses stay closed to routines. The owner agrees to exactly that address for that routine: with a switch

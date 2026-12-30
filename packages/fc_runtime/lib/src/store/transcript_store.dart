@@ -127,18 +127,46 @@ ORDER BY $_place LIMIT ?5''',
 
   /// The calls of [tools] in [sessionId] that did something, oldest first.
   List<ToolCallPart> doneCalls(String sessionId, Set<String> tools) => [
-    for (final row in _db.select(
+    for (final (place, call) in callsOf(sessionId, tools))
+      if (wasExecuted(sessionId, call.id, place) ?? false) call,
+  ];
+
+  /// The calls of [tools] in [sessionId] with their places, oldest first.
+  Iterable<(double, ToolCallPart)> callsOf(
+    String sessionId,
+    Set<String> tools,
+  ) sync* {
+    final rows = _db.select(
       'SELECT $_place AS place, tool_calls FROM messages '
       "WHERE session_id = ? AND $_counts AND role = 'assistant' "
       'AND tool_calls IS NOT NULL ORDER BY $_place',
       [sessionId],
-    ))
-      for (final call in decodeToolCalls(row.strOrNull('tool_calls')))
-        if (tools.contains(call.name) &&
-            (wasExecuted(sessionId, call.id, row.realOrNull('place')!) ??
-                false))
-          call,
-  ];
+    );
+    for (final row in rows) {
+      for (final call in decodeToolCalls(row.strOrNull('tool_calls'))) {
+        if (tools.contains(call.name)) yield (row.realOrNull('place')!, call);
+      }
+    }
+  }
+
+  /// Whether one of [words] stands in a text of [sessionId] before [place], also
+  /// in a summary. What came as a message counts only with [alsoByUser].
+  bool isNamedBefore(
+    String sessionId,
+    double place,
+    Iterable<String> words, {
+    required bool alsoByUser,
+  }) => words.any(
+    (word) =>
+        _db.selectOne(
+          'SELECT 1 FROM messages WHERE session_id = ? AND $_place < ? '
+          "AND (? OR role <> 'user' OR display_kind = 'compaction') "
+          'AND (instr(lower(content), lower(?)) > 0 '
+          "OR instr(lower(COALESCE(api_content, '')), lower(?)) > 0) LIMIT 1",
+          [sessionId, place, alsoByUser ? 1 : 0, word, word],
+        ) !=
+        null,
+  );
 
   /// Whether [words] stand in a message somebody has written in [sessionId],
   /// one after the other. Capital letters do not count.
@@ -152,6 +180,16 @@ ORDER BY $_place LIMIT ?5''',
         [sessionId, words, unsureAuthorOpening],
       ) !=
       null;
+
+  /// What the model read of the messages in [sessionId] that have [marker] in it.
+  List<String> readWith(String marker, String sessionId) => [
+    for (final row in _db.select(
+      'SELECT api_content FROM messages WHERE session_id = ? '
+      "AND role = 'user' AND instr(COALESCE(api_content, ''), ?) > 0",
+      [sessionId, marker],
+    ))
+      ?row.strOrNull('api_content'),
+  ];
 
   /// What somebody has written in [sessionId], as in [isSaid].
   List<String> allSaid(String sessionId) => [

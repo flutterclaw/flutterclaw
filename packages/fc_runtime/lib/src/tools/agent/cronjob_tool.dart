@@ -151,9 +151,11 @@ final class CronjobTool extends Tool
         if (!_harmlessToolsets.contains(name)) name,
       if (job != null)
         for (final rule in _rulesOf(job))
-          if (!_apps.isOne(rule)) rule.toolName,
+          if (!_apps.isOne(rule) && rule.site == null) rule.toolName,
       // What it gets with the first contact holds for the new task as well.
       if (job != null) ...McpMovedRoutines(_kernel).waitingFor(job.id),
+      if (job != null)
+        for (final rule in _rulesOf(job)) ?rule.site,
     ];
   }
 

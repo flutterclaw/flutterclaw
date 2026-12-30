@@ -265,6 +265,12 @@ final class NodeAgents implements PhoneAgents {
   );
 
   @override
+  Future<ApprovalRule> allowSiteInRoutine(String routineId, String site) =>
+      _link.change(
+        (node) => node.runtime.tools.allowSiteInRoutine(routineId, site),
+      );
+
+  @override
   Future<void> removeRule(String ruleId) =>
       _link.change((node) => node.runtime.tools.removeRule(ruleId));
 }

@@ -172,6 +172,10 @@ abstract interface class PhoneAgents {
     String toolName, {
     ({String scope, String label})? only,
   });
+
+  /// Lets the routine [routineId] open whatever address of [site], also with
+  /// something in it that only the agent knows.
+  Future<ApprovalRule> allowSiteInRoutine(String routineId, String site);
   Future<void> removeRule(String ruleId);
 }
 

@@ -396,6 +396,7 @@ void main() {
     test('keeps the permission for the task it was given for', () async {
       final job = await create();
       await phone.runtime.tools.allowInRoutine(job.id, 'post_note');
+      await phone.runtime.tools.allowSiteInRoutine(job.id, 'news.example');
       phone.model.calls('cronjob_manage', {
         'action': 'update',
         'job_id': job.id,
@@ -405,7 +406,7 @@ void main() {
       final prompt = (await phone.next<PromptOpened>()).prompt;
       expect(
         (prompt as ApprovalPrompt).action,
-        contains('May use without asking: post_note'),
+        contains('May use without asking: post_note, news.example'),
       );
       expect(reload(job).prompt, 'Say what is new');
     });

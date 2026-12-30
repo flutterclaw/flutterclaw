@@ -10361,8 +10361,37 @@ class WordsHi extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'पिछली बार $what के पते नहीं खोले गए, क्योंकि एजेंट ने उन्हें खुद जोड़कर बनाया था। अगर रूटीन को इनकी ज़रूरत है, तो इन्हें “यह क्या करे?” में लिखें।';
+    return 'पिछली बार $what के पते नहीं खोले गए, क्योंकि एजेंट ने उन्हें खुद जोड़कर बनाया था। सिर्फ़ उन्हीं वेबसाइटों की अनुमति दें जिन्हें आप जानते हैं, या पूरे पते “यह क्या करे?” में लिखें।';
   }
+
+  @override
+  String get routinesSites => 'वेबसाइटें जिन्हें यह हमेशा खोल सकता है';
+
+  @override
+  String get routinesSitesMore =>
+      'तब रूटीन वहाँ का कोई भी पता खोल सकता है। एजेंट पते में जो लिखता है, वह वेबसाइट तक पहुँचता है, और वह कुछ निजी भी हो सकता है। सिर्फ़ उन्हीं वेबसाइटों की अनुमति दें जिन्हें आप जानते हैं।';
+
+  @override
+  String get routinesSitesAllow => 'इस वेबसाइट की अनुमति दें';
+
+  @override
+  String routinesSitesTitle(String site) {
+    return 'क्या यह रूटीन $site खोल सकता है?';
+  }
+
+  @override
+  String routinesStrayed(String what) {
+    return 'पिछली बार कुछ छोड़ दिया गया: $what। रूटीन ने दूसरों का लिखा टेक्स्ट पढ़ा था, और जिस तक वह पहुँचना चाहता था वह उसके काम में नहीं लिखा है। सही पता, नंबर या नाम “यह क्या करे?” में लिखें।';
+  }
+
+  @override
+  String routinesTainted(String what) {
+    return 'पिछली बार कुछ छोड़ दिया गया: $what। रूटीन ने उससे पहले दूसरों का लिखा टेक्स्ट पढ़ा था, और उसे देखने के लिए कोई मौजूद नहीं था।';
+  }
+
+  @override
+  String get routinesTaintedMail =>
+      'पिछली बार ईमेल नहीं भेजा गया। दूसरों का लिखा टेक्स्ट पढ़ लेने के बाद रूटीन उस बार कोई ईमेल नहीं भेजता। इसका नतीजा किसी मैसेंजर पर जा सकता है।';
 
   @override
   String get routinesProblemNoMonths => 'कम से कम एक महीना चुनें।';

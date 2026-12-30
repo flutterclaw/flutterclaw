@@ -10433,8 +10433,37 @@ class WordsPt extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'A última execução não abriu endereços de $what, porque o próprio agente os montou. Se a rotina precisa deles, escreva-os em “O que ela deve fazer?”.';
+    return 'A última execução não abriu endereços de $what, porque o próprio agente os montou. Permita apenas sites que você conhece ou escreva os endereços completos em “O que ela deve fazer?”.';
   }
+
+  @override
+  String get routinesSites => 'Sites que ela sempre pode abrir';
+
+  @override
+  String get routinesSitesMore =>
+      'A rotina pode então abrir qualquer endereço desse site. O que o agente escreve em um endereço chega ao site e pode ser algo pessoal. Permita apenas sites que você conhece.';
+
+  @override
+  String get routinesSitesAllow => 'Permitir este site';
+
+  @override
+  String routinesSitesTitle(String site) {
+    return 'Permitir que esta rotina abra $site?';
+  }
+
+  @override
+  String routinesStrayed(String what) {
+    return 'A última execução deixou algo de fora: $what. Ela tinha lido texto de outras pessoas, e quem ou o que ela queria alcançar não está na tarefa. Escreva o endereço, o número ou o nome exato em “O que ela deve fazer?”.';
+  }
+
+  @override
+  String routinesTainted(String what) {
+    return 'A última execução deixou algo de fora: $what. Antes disso, ela tinha lido texto de outras pessoas, e não havia ninguém para conferir.';
+  }
+
+  @override
+  String get routinesTaintedMail =>
+      'A última execução não enviou o e-mail dela. Depois de ler texto de outras pessoas, uma rotina não envia e-mails nessa execução. O resultado pode ir para um app de mensagens.';
 
   @override
   String get routinesProblemNoMonths => 'Escolha pelo menos um mês.';
