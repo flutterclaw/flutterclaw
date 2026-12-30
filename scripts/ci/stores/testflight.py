@@ -14,7 +14,13 @@ import urllib.parse
 from api import Refused, call, fail, notes, tell, token
 
 BUNDLE = "ai.flutterclaw.flutterclaw"
-PARTS = (BUNDLE, f"{BUNDLE}.Share", f"{BUNDLE}.FlutterClawWidgets")
+# What a key cannot do at an identifier, and how Apple's page calls it.
+BY_HAND = {
+    "APP_GROUPS": "App Groups",
+    "USERNOTIFICATIONS_COMMUNICATION": "Communication Notifications",
+    "USERNOTIFICATIONS_TIMESENSITIVE": "Time Sensitive Notifications",
+}
+PARTS = {BUNDLE: list(BY_HAND), f"{BUNDLE}.Share": ["APP_GROUPS"], f"{BUNDLE}.FlutterClawWidgets": ["APP_GROUPS"]}
 API = os.environ.get("ASC_API", "https://api.appstoreconnect.apple.com")
 PAUSE = float(os.environ.get("ASC_PAUSE", "30"))
 # Apple usually needs less than half an hour.
@@ -75,15 +81,21 @@ class Connect:
         numbers = [build["attributes"]["version"] for build in self.builds({"fields[builds]": "version"})]
         return max((int(number) for number in numbers if number.isdigit()), default=0)
 
-    def without_group(self):
-        """The parts of the app that cannot share files yet, because their identifier has no group."""
+    def missing(self):
+        """What a person still has to turn on, a line for each identifier."""
         known = self.find("bundleIds", {"filter[identifier]": ",".join(PARTS)})
         ids = {each["attributes"]["identifier"]: each["id"] for each in known}
-        return [part for part in PARTS if part not in ids or not self._has_group(ids[part])]
+        lines = []
+        for part, needs in PARTS.items():
+            rights = self._rights(ids[part]) if part in ids else ()
+            if names := [BY_HAND[need] for need in needs if need not in rights]:
+                lines.append(f"{part}: {', '.join(names)}")
+        return lines
 
-    def _has_group(self, id):
-        rights = self.find(f"bundleIds/{id}/bundleIdCapabilities", {})
-        return any(right["attributes"]["capabilityType"] == "APP_GROUPS" for right in rights)
+    def _rights(self, id):
+        # Apple refuses a limit here, although its description of the question has one.
+        answer = self._call("GET", f"/v1/bundleIds/{id}/bundleIdCapabilities")
+        return {right["attributes"]["capabilityType"] for right in answer["data"]}
 
     def finished(self, version, number):
         """The build once Apple has looked through it, and where it stands with testers."""
@@ -108,7 +120,7 @@ class Connect:
     def tell_testers(self, build, text):
         """Writes "What to Test"."""
         kind = "betaBuildLocalizations"
-        there = self.find(f"builds/{build}/{kind}", {})
+        there = self.find(kind, {"filter[build]": build})
         ours = [each["id"] for each in there if each["attributes"]["locale"] == self.language]
         if ours:
             self.write("PATCH", f"{kind}/{ours[0]}", kind, {"whatsNew": text}, id=ours[0])
@@ -167,10 +179,10 @@ def _two_numbers(signature):
 
 
 def check(connect, number):
-    if parts := connect.without_group():
+    if lines := connect.missing():
         fail(
-            "Apple would not sign the app: the group group.ai.flutterclaw is missing at "
-            f"{', '.join(parts)}. No key can add it, so a person has to. docs/release.md says how."
+            "Apple would not sign the app yet, and no key can change that. docs/release.md says how a person does. "
+            "What is missing at https://developer.apple.com/account/resources/identifiers/list:\n" + "\n".join(lines)
         )
     newest = connect.newest()
     print(f"The highest build at Apple is {newest}.")

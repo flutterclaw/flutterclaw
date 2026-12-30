@@ -93,9 +93,10 @@ sends nothing.
 1. **A key of App Store Connect:** [Users and Access → Integrations → App Store Connect API → Team
    Keys](https://appstoreconnect.apple.com/access/integrations/api), with the role *Admin*, which signing without a certificate needs. The file
    can be downloaded only once. The *Issuer ID* is above the list.
-2. **The identifiers of step 4 with their group.** Xcode makes them when it signs the app once with your account, and a key cannot. To look, or to
-   do it by hand: [Identifiers](https://developer.apple.com/account/resources/identifiers/list), each of the three, **App Groups →
-   Configure**, `group.ai.flutterclaw`.
+2. **The identifiers of step 4, with all that the table there lists.** When Xcode has signed this version once with your account, they are
+   complete. A key cannot turn on the group and the two kinds of notifications. To do it by hand, open
+   [Identifiers](https://developer.apple.com/account/resources/identifiers/list), make the one that is missing with **+**, tick what the
+   table says, and choose `group.ai.flutterclaw` with **App Groups → Configure**.
 3. **The secrets.** This takes the key of step 4 from the clone that has it, and shows nothing of it:
 
    ```sh

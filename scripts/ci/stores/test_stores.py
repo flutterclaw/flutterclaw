@@ -40,6 +40,8 @@ class Answer(http.server.BaseHTTPRequestHandler):
         query = dict(urllib.parse.parse_qsl(url.query))
         self.server.asked.append((self.command, url.path, {**self.headers, "query": query}, body))
         answer = self.server.answers.get((self.command, url.path), (404, {"error": f"{self.command} {url.path}"}))
+        if url.path.endswith("/bundleIdCapabilities") and "limit" in query:
+            answer = (400, {"error": "The parameter 'limit' can not be used with this request"})  # As Apple does.
         if callable(answer):
             answer = answer(body)
         status, content = answer if isinstance(answer, tuple) else (200, answer)
@@ -229,13 +231,15 @@ class TestFlightTest(unittest.TestCase):
                         for name, end in (("i1", ""), ("i2", ".Share"), ("i3", ".FlutterClawWidgets"), ("i4", ".Old"))
                     ]
                 },
-                ("GET", "/v1/bundleIds/i1/bundleIdCapabilities"): self.rights("APP_GROUPS"),
+                ("GET", "/v1/bundleIds/i1/bundleIdCapabilities"): self.rights(
+                    "APP_GROUPS", "USERNOTIFICATIONS_COMMUNICATION", "USERNOTIFICATIONS_TIMESENSITIVE"
+                ),
                 ("GET", "/v1/bundleIds/i2/bundleIdCapabilities"): self.rights("APP_GROUPS"),
                 ("GET", "/v1/bundleIds/i3/bundleIdCapabilities"): self.rights("APP_GROUPS"),
                 ("GET", "/v1/builds"): lambda _: self.next_state(),
                 ("GET", "/v1/builds/b22/buildBetaDetail"): lambda _: self.next_detail(),
                 ("PATCH", "/v1/buildBetaDetails/d22"): {},
-                ("GET", "/v1/builds/b22/betaBuildLocalizations"): {"data": []},
+                ("GET", "/v1/betaBuildLocalizations"): {"data": []},
                 ("POST", "/v1/betaBuildLocalizations"): (201, {}),
                 ("PATCH", "/v1/betaBuildLocalizations/l1"): {},
                 ("GET", "/v1/betaGroups"): {
@@ -316,7 +320,7 @@ class TestFlightTest(unittest.TestCase):
     def test_a_second_try_goes_on_where_the_first_one_stopped(self):
         self.outside = ["WAITING_FOR_BETA_REVIEW"]
         there = {"data": [{"id": "l1", "attributes": {"locale": "es-MX"}}]}
-        self.store.answers[("GET", "/v1/builds/b22/betaBuildLocalizations")] = there
+        self.store.answers[("GET", "/v1/betaBuildLocalizations")] = there
         done = self.give()
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertIn("Apple is reviewing it already for: Everybody.", done.stdout)
@@ -378,11 +382,14 @@ class TestFlightTest(unittest.TestCase):
         self.assertEqual(late.returncode, 1)
         self.assertIn("Apple has build 21.", late.stderr)
 
-    def test_stops_before_signing_when_a_part_has_no_group(self):
-        self.store.answers[("GET", "/v1/bundleIds/i2/bundleIdCapabilities")] = self.rights()
+    def test_says_what_a_person_has_to_turn_on_before_signing(self):
+        self.store.answers[("GET", "/v1/bundleIds/i1/bundleIdCapabilities")] = self.rights("APP_GROUPS")
+        self.store.answers[("GET", "/v1/bundleIds")]["data"].pop(1)
         done = self.run_testflight("check", "22")
         self.assertEqual(done.returncode, 1)
-        self.assertIn(f"missing at {self.ID}.Share.", done.stderr)
+        [first, second] = done.stderr.strip().splitlines()[-2:]
+        self.assertEqual(first, f"{self.ID}: Communication Notifications, Time Sensitive Notifications")
+        self.assertEqual(second, f"{self.ID}.Share: App Groups")
 
     def test_names_the_secrets_that_are_missing(self):
         done = run("testflight.py", "check", "22", ASC_KEY_ID="KEY1")
