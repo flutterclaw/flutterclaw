@@ -1,0 +1,36 @@
+name: stores
+
+# Builds what is in pubspec.yaml, signs it, and hands it to the testers. docs/release.md says how, and which
+# secrets it needs.
+on:
+  # Says at once which secrets are there when this file changes, and does nothing else.
+  push:
+    branches: ["claude/**"]
+    paths: [.github/workflows/stores.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ready:
+    name: What is set up
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Which secrets are there
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD != '' }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS != '' }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD != '' }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 != '' }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID != '' }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID != '' }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID != '' }}
+        run: |
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_STORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD \
+            PLAY_SERVICE_ACCOUNT_JSON ASC_KEY_P8 ASC_KEY_ID ASC_ISSUER_ID APPLE_TEAM_ID; do
+            if [ "${!name}" = true ]; then echo "there    $name"; else echo "missing  $name"; fi
+          done | tee -a "$GITHUB_STEP_SUMMARY"

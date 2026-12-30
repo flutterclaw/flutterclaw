@@ -3,10 +3,11 @@ name: ci
 on:
   push:
     branches: [master, "claude/**"]
-    # These belong to the workflows "devices" and "quiet" alone.
+    # These belong to the workflows "devices", "quiet" and "stores" alone.
     paths-ignore:
       - .github/workflows/devices.yml
       - .github/workflows/quiet.yml
+      - .github/workflows/stores.yml
       - android/journeys/**
       - scripts/ci/*-devices.sh
       - scripts/ci/*-quiet.sh

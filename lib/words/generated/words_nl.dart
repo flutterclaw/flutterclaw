@@ -2712,7 +2712,7 @@ class WordsNl extends Words {
 
   @override
   String get appsOffText =>
-      'Je agent kan een app openen, lezen, tikken en typen, zoals jij dat met een vinger doet. Daarvoor gebruikt hij de toegankelijkheidsservice van Android, die alleen jij kunt aanzetten. Wat er op het scherm staat van de apps die je toestaat, gaat naar je AI-aanbieder zolang een agent daar werkt.';
+      'Je agent kan een app openen, lezen, tikken en typen, zoals jij dat met een vinger doet. Daarvoor gebruikt je agent de toegankelijkheidsservice van Android, die alleen jij kunt aanzetten. Wat er op het scherm staat van de apps die je toestaat, gaat naar je AI-aanbieder zolang een agent daar werkt.';
 
   @override
   String get appsBlockedTitle => 'Je telefoon staat het niet toe';
