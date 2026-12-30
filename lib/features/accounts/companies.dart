@@ -93,6 +93,47 @@ Company companyOf(String id) => switch (id) {
 String signInNameOf(ProviderView company) =>
     company.id == 'chatgpt' ? 'ChatGPT' : company.name;
 
+/// The names somebody is likely to know who has never connected an AI. Those
+/// that are not offered are passed over, so that the list may name any.
+const _wellKnown = ['gemini', 'openai', 'anthropic', 'deepseek'];
+
+/// Who is offered to somebody who has nothing connected yet: the one without a
+/// key to copy that is free to try, and a few more. Of the others, those that
+/// are free to try come first. A program on one's own computer is never one of
+/// them.
+({ProviderView? easiest, List<ProviderView> others}) suggestedCompanies(
+  List<ProviderView> all,
+) {
+  final offered = [
+    for (final company in all)
+      if (!company.isCustom && !company.auth.contains(ProviderAuth.none))
+        company,
+  ];
+  final easiest = offered
+      .where((company) => canSignIn(company) && company.isFreeToTry)
+      .firstOrNull;
+  final rest = [
+    for (final company in offered)
+      if (company.id != easiest?.id) company,
+  ];
+  final known = [
+    for (final id in _wellKnown)
+      ...rest.where((company) => companyOf(company.id).id == id),
+  ];
+  // Where few of the names are offered, what is free to try fills their places.
+  final few = {
+    ...known,
+    ...rest.where((company) => company.isFreeToTry),
+  }.take(3).toList();
+  return (
+    easiest: easiest,
+    others: [
+      ...few.where((company) => company.isFreeToTry),
+      ...few.where((company) => !company.isFreeToTry),
+    ],
+  );
+}
+
 /// The characters every key of [company] starts with. Null where that varies.
 String? keyStartOf(ProviderView company) => companyOf(company.id).isStrict
     ? company.keyHint?.replaceAll('…', '')
@@ -118,6 +159,23 @@ extension CompanyWords on Words {
         // In English, for a company that is newer than these words.
         _ => company.summary,
       };
+
+  /// For somebody choosing their first one: whose it is, what it costs and what
+  /// it takes to connect it.
+  String companyInShort(ProviderView company) {
+    final id = companyOf(company.id).id;
+    return [
+      if (id == 'openai') accountsMakersChatgpt,
+      if (id == 'anthropic') accountsMakersClaude,
+      if (company.isFreeToTry)
+        accountsFreeShort
+      else if (companyOf(id).billing == Billing.byUse)
+        accountsPaidByUse
+      else if (companyOf(id).billing == Billing.credit)
+        accountsPaidByCredit,
+      canSignIn(company) ? accountsNoKeyToCopy : accountsNeedsKey,
+    ].join(' · ');
+  }
 
   /// Who pays what, for somebody who is about to connect [company].
   String companyCost(String id, String company) =>

@@ -57,5 +57,6 @@
   "appOwnerBackup": "エージェントのバックアップを作成します。",
   "appOwnerErase": "FlutterClaw内のすべてを削除します。",
   "appOwnerAccess": "ほかの人があなたのエージェントを使えるようにします。",
-  "appOwnerRestore": "すべてをバックアップの内容に置き換えます。"
+  "appOwnerRestore": "すべてをバックアップの内容に置き換えます。",
+  "appConnect": "接続"
 }

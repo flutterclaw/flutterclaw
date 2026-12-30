@@ -192,11 +192,11 @@
   "channelsRefusedSignIn": "服务器拒绝了登录。请检查用户名和密码。",
   "channelsRefusedAddress": "此地址没有 signal-cli-rest-api。请检查端口。",
   "channelsFirst": "表明你的身份",
-  "channelsFirstText": "在 {messenger} 中给机器人发任意一条消息。它随后会显示在这里。点按旁边的“这是我”。",
-  "channelsFirstDiscord": "将机器人添加到你所在的服务器，然后给它发私信。消息随后会显示在这里。点按旁边的“这是我”。",
-  "channelsFirstSlack": "在 Slack 的 Apps 下找到该应用并给它发消息。消息随后会显示在这里。点按旁边的“这是我”。",
-  "channelsFirstSignal": "给它的号码发消息；如果是你自己的号码，则发到“备忘录”。消息显示在这里后，点按旁边的“这是我”。",
-  "channelsFirstWhatsapp": "用你自己的手机给这个号码发任意一条消息。它随后会显示在这里。点按旁边的“这是我”。",
+  "channelsFirstText": "在 {messenger} 中给机器人发任意一条消息。它随后会显示在这里。点按“这是我”。",
+  "channelsFirstDiscord": "将机器人添加到你所在的服务器，然后给它发私信。消息随后会显示在这里。点按“这是我”。",
+  "channelsFirstSlack": "在 Slack 的 Apps 下找到该应用并给它发消息。消息随后会显示在这里。点按“这是我”。",
+  "channelsFirstSignal": "给它的号码发消息；如果是你自己的号码，则发到“备忘录”。消息显示在这里后，点按“这是我”。",
+  "channelsFirstWhatsapp": "用你自己的手机给这个号码发任意一条消息。它随后会显示在这里。点按“这是我”。",
   "channelsFirstOpen": "在 {messenger} 中打开机器人",
   "channelsFirstSelf": "给你的智能体发消息",
   "channelsFirstSelfText": "在 WhatsApp 中打开与自己的对话，在那里发消息。你的智能体会在其中回复。如果它还应该回复其他人，请在下面添加他们。",
@@ -277,5 +277,7 @@
   "channelsFaultNetwork": "此网络中有某个东西在冒充 {messenger} 作答。请换一个网络。",
   "channelsOpenPage": "打开 {messenger}",
   "channelsNamed": "{name}（{id}）",
-  "channelsGroupSome": "{count, plural, =0{仅所有者可发消息} other{仅所有者和 {count} 人可发消息}}"
+  "channelsGroupSome": "{count, plural, =0{仅所有者可发消息} other{仅所有者和 {count} 人可发消息}}",
+  "channelsMeCode": "任何人都可以取任意名字。请查看你自己与智能体的对话：那里也必须有代码 {code}。如果没有，对方就是别人。",
+  "channelsMeSent": "任何人都可以取任意名字。请查看你自己与智能体的对话：那里也必须有这条消息（{time}）。如果没有，对方就是别人。"
 }

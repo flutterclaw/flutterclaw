@@ -20,7 +20,7 @@
   "phoneServices": "Layanan",
   "phoneFull": "Ruang habis",
   "phoneSearchCannot": "Belum disiapkan sepenuhnya",
-  "phoneServicesNone": "Notion, GitHub, dan lainnya yang mendukung MCP",
+  "phoneServicesNone": "Notion, GitHub, dan lainnya",
   "phoneServicesOn": "{count, plural, other{{count} layanan}}",
   "phoneReachHere": "Hanya ponsel ini",
   "phoneReachHereWhy": "Perangkat lain tidak bisa terhubung. Aplikasi di ponsel ini bisa meminta akses. Tidak menguras baterai.",

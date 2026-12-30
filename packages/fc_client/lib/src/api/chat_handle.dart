@@ -17,6 +17,7 @@ final class ChatDetails {
     this.ref,
     this.title,
     this.modelId,
+    this.modelProvider,
     this.modelName,
     this.effort,
     this.contextUsed,
@@ -36,6 +37,9 @@ final class ChatDetails {
   final ChatRef? ref;
   final String? title;
   final String? modelId;
+
+  /// Of which account the model is. Null when the machine does not say it.
+  final String? modelProvider;
   final String? modelName;
   final String? effort;
 
@@ -81,6 +85,7 @@ final class ChatDetails {
     ref: ref,
     title: title,
     modelId: modelId,
+    modelProvider: modelProvider,
     modelName: modelName,
     effort: effort,
     contextUsed: contextUsed,

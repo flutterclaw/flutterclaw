@@ -96,5 +96,11 @@
   "inboxSenderNo": "Từ chối người này",
   "inboxGroupNo": "Từ chối nhóm này",
   "inboxSenderDone": "{name} giờ nhắn được cho trợ lý của bạn",
-  "inboxGroupDone": "Nhóm giờ nhắn được cho trợ lý của bạn"
+  "inboxGroupDone": "Nhóm giờ nhắn được cho trợ lý của bạn",
+  "inboxSenderName": "Tên",
+  "inboxSenderSent": "Đã gửi",
+  "inboxSenderFull": "Mỗi lúc chỉ có {count} người được chờ. Nếu không ai trong số đó là bạn, hãy trả lời những người này trước rồi nhắn lại cho trợ lý.",
+  "inboxSenderMeWho": "Nếu chính bạn viết tin này, hãy xác nhận. Khi đó ở đấy trợ lý làm cho bạn mọi việc như trong ứng dụng, chẳng hạn lời nhắc.",
+  "inboxSenderOther": "Không, người khác",
+  "inboxSenderMeDone": "Giờ trợ lý đã nhận ra bạn trên {messenger}. Hãy nhờ lại ở đó."
 }

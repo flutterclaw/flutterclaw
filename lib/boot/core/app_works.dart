@@ -97,15 +97,8 @@ final class AppWorks {
 
   late final Reachability _reachability = Reachability(
     _core.phone,
-    isAndroid: _around.isAndroid,
-    now: _around.now,
-    words: () => _core.host.words,
-    language: _core.preferences.language,
     setAvailability: (availability) => _core.host.availability = availability,
     setUpkeep: (upkeep) => _core.host.upkeep = upkeep,
-    served: _core.host.isServed,
-    setText: (text, details) =>
-        _core.host.reachableText = (text: text, details: details),
     setPaused: (isPaused) => _core.host.isPaused = isPaused,
   );
 
@@ -144,11 +137,16 @@ final class AppWorks {
       preferences: _core.preferences,
       faces: _core.faces,
       showsContent: () => _core.showsContent.value,
+      canAnswer: () =>
+          _core.phone.accounts.all.value.any((account) => account.isConfigured),
       words: () => _core.host.words,
+      now: _around.now,
     ),
+    setStandby: (standby) => _core.host.standby = standby,
     waiting: _core.needs,
     also: [
       _core.phone.agents.all,
+      _core.phone.accounts.all,
       _core.preferences.language,
       _core.preferences.lastAgent,
       _core.preferences.machine,

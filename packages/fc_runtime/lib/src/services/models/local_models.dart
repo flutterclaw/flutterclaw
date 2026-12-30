@@ -10,7 +10,7 @@ import '../../api/event.dart';
 import '../../api/runtime.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
-import '../media/media_models.dart';
+import '../media/media_models.dart' as media;
 import '../shared/names.dart';
 import 'credential_vault.dart';
 import 'offering.dart';
@@ -96,7 +96,16 @@ final class LocalModels
   }
 
   @override
-  List<String> providersFor(MediaTask task) => providersAbleTo(_kernel, task);
+  List<String> providersFor(MediaTask task) =>
+      media.providersAbleTo(_kernel, task);
+
+  @override
+  List<MediaModel> mediaModelsFor(MediaTask task) =>
+      media.mediaModelsFor(_kernel, task, own: defaultModel, withLeftOut: true);
+
+  @override
+  List<MediaModel> mediaModelsOf(String providerId, MediaTask task) =>
+      media.mediaModelsOf(_kernel, providerId, task);
 
   @override
   bool hasMediaModels(String providerId) => MediaTask.values.any(
@@ -104,7 +113,7 @@ final class LocalModels
   );
 
   @override
-  List<String> serversFor(MediaTask task) => serversToTry(_kernel, task);
+  List<String> serversFor(MediaTask task) => media.serversToTry(_kernel, task);
 
   ProviderView? _view(String id) {
     final config = _settings.configFor(id);
@@ -547,6 +556,10 @@ final class LocalModels
               ? null
               : [for (final ref in fallbacks) '$ref'],
       },
+      // The accounts that are left can make them. Recordings are different: they
+      // go to nobody else than the user has said.
+      if (_kernel.setting('image_gen.provider', 'auto') == providerId)
+        'image_gen': {'provider': null, 'model': null},
     });
     if (wasDefault) {
       final next = providers

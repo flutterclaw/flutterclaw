@@ -40,6 +40,9 @@ void main() {
       await tester.tap(find.text(words.accountsAdd));
       await tester.pumpAndSettle();
       expect(find.textContaining(_named, findRichText: true), findsNothing);
+      await tester.tap(find.text(words.accountsAllProviders));
+      await tester.pumpAndSettle();
+      expect(find.textContaining(_named, findRichText: true), findsNothing);
       expect(
         find.textContaining(
           words.accountsOwnServerTextInChina,

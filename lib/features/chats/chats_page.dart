@@ -14,12 +14,14 @@ import '../../app/start_chat.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
+import '../welcome/welcome_step.dart' show blankAgent;
 import 'chat_choice.dart';
 import 'chat_deeds.dart';
 import 'chat_feed_view.dart';
 import 'chats_top.dart';
 import 'new_chat_bar.dart';
 import 'news_card.dart';
+import 'suggestions_card.dart';
 
 /// The chats of one machine or of all of them.
 class ChatsPage extends ConsumerStatefulWidget {
@@ -53,78 +55,95 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
             )
         ? _choice
         : ChatChoice(source: _choice.source);
+    final preferences = ref.watch(preferencesProvider);
+    // An archive cannot be asked for without loading it, so the button stays
+    // once something was put there.
+    final canSort =
+        !choice.isAll ||
+        agents.length > 1 ||
+        ref.watch(fleetProvider).machines.watch(context).length > 1 ||
+        preferences.flag(ChatDeeds.hasArchived, or: false).watch(context);
     return WithFeed(
       about: (machines.chosen, choice),
       open: () => choice.open(ref.read(fleetProvider), machines.chosen),
-      builder: (context, feed) {
-        // The page beside the list has the place to write.
-        final isSplit = FcPanes.isSplit(context);
-        final bar = HomeBar.of(
-          context,
-          items: [
-            if (isSplit && !FcLayout.of(context).navigation.isAtSide)
+      builder: (context, feed) => LiveBuilder(
+        live: feed.state,
+        select: (state) => state.hasMore || state.chats.length > _handful,
+        builder: (context, hasMany) {
+          // The page beside the list has the place to write.
+          final isSplit = FcPanes.isSplit(context);
+          final bar = HomeBar.of(
+            context,
+            items: [
+              if (isSplit && !FcLayout.of(context).navigation.isAtSide)
+                FcBarItem(
+                  id: 'new',
+                  label: words.appNewChat,
+                  icon: FcIcon.newChat,
+                  onPressed: () => startChat(context, ref, agent: choice.agent),
+                ),
               FcBarItem(
-                id: 'new',
-                label: words.appNewChat,
-                icon: FcIcon.newChat,
-                onPressed: () => startChat(context, ref, agent: choice.agent),
+                id: 'inbox',
+                label: words.appInbox,
+                icon: FcIcon.inbox,
+                badge: waiting,
+                onPressed: () => context.open(const InboxSpot()),
               ),
-            FcBarItem(
-              id: 'inbox',
-              label: words.appInbox,
-              icon: FcIcon.inbox,
-              badge: waiting,
-              onPressed: () => context.open(const InboxSpot()),
-            ),
-            FcBarItem(
-              id: 'filter',
-              label: words.chatsFilter,
-              icon: FcIcon.filter,
-              selected: !choice.isAll,
-              menu: _filter(choice, agents),
-            ),
-          ],
-        );
-        return FcPage(
-          title: words.appChats,
-          largeTitle: true,
-          subtitle: machines.subtitle,
-          titleMenu: machines.menu,
-          leading: bar.leading,
-          items: bar.items,
-          onRefresh: () => refreshChats(context, feed),
-          bottom: isSplit ? null : NewChatBar(agent: choice.agent),
-          slivers: [
-            SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const NeedsYouLine(),
-                  LinkLine(machines.machines),
-                  const NewsCard(),
-                  ChoiceLine(choice, onChanged: _choose),
-                ],
+              if (canSort || hasMany)
+                FcBarItem(
+                  id: 'filter',
+                  label: words.chatsFilter,
+                  icon: FcIcon.filter,
+                  selected: !choice.isAll,
+                  menu: _filter(choice, agents),
+                ),
+            ],
+          );
+          return FcPage(
+            title: words.appChats,
+            largeTitle: true,
+            subtitle: machines.subtitle,
+            titleMenu: machines.menu,
+            leading: bar.leading,
+            items: bar.items,
+            onRefresh: () => refreshChats(context, feed),
+            bottom: isSplit ? null : NewChatBar(agent: choice.agent),
+            slivers: [
+              SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const NeedsYouLine(),
+                    LinkLine(machines.machines),
+                    const NewsCard(),
+                    const SuggestionsCard(),
+                    ChoiceLine(choice, onChanged: _choose),
+                  ],
+                ),
               ),
-            ),
-            ChatsSliver(
-              feed,
-              machines: machines.machines,
-              deeds: ChatDeeds(context, ref),
-              empty: choice.isAll
-                  ? const _NoChats()
-                  : FcEmpty(
-                      icon: FcIcon.filter,
-                      title: words.chatsNoneFound,
-                      text: words.chatsNoneFoundText,
-                      action: words.chatsShowAll,
-                      onAction: () => _choose(const ChatChoice()),
-                    ),
-            ),
-          ],
-        );
-      },
+              ChatsSliver(
+                feed,
+                machines: machines.machines,
+                deeds: ChatDeeds(context, ref),
+                empty: choice.isAll
+                    ? const _NoChats()
+                    : FcEmpty(
+                        icon: FcIcon.filter,
+                        title: words.chatsNoneFound,
+                        text: words.chatsNoneFoundText,
+                        action: words.chatsShowAll,
+                        onAction: () => _choose(const ChatChoice()),
+                      ),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
+
+  /// Up to this many chats are found by looking, without a filter.
+  static const int _handful = 6;
 
   /// More agents than this are chosen from a sheet.
   static const int _few = 8;
@@ -230,7 +249,12 @@ class _NoChats extends ConsumerWidget {
         title: words.chatsNoAccount(agent.name),
         text: words.chatsNoAccountText(agent.name),
         action: words.chatsNoAccountAction,
-        onAction: () => context.cover(const AddAccountCover()),
+        // Whoever looked around first has not named their assistant yet.
+        onAction: () => context.cover(
+          blankAgent(phone.agents.all.value) == null
+              ? const AddAccountCover()
+              : const WelcomeCover(),
+        ),
       );
     }
     return FcEmpty(

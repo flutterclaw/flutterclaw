@@ -48,7 +48,6 @@
   "agentsRoutinePaused": "Wstrzymana",
   "agentsRoutineFailed": "Ostatnio nieudana",
   "agentsWho": "Kim jest {name}",
-  "agentsHow": "Jak działa {name}",
   "agentsPersonality": "Osobowość",
   "agentsPersonalityNone": "Jeszcze nienapisana",
   "agentsPersonalityQuote": "„{text}”",
@@ -114,7 +113,7 @@
   "agentsCreate": "Utwórz: {name}",
   "agentsSoulLater": "Wszystko to można później zmienić.",
   "agentsModelMore": "Model decyduje o tym, jak dobrze agent Cię rozumie, jak szybko działa i ile kosztuje.",
-  "agentsModelShared": "Model domyślny",
+  "agentsModelShared": "Taki jak u wszystkich agentów",
   "agentsModelOwn": "Własny model",
   "agentsModelOwnMore": "Wybierz model tylko dla tego agenta",
   "agentsModelNoAccount": "{name} potrzebuje konta u dostawcy AI.",
@@ -339,5 +338,9 @@
   "agentsFileEmpty": "Ten plik jest pusty",
   "agentsFileCut": "To tylko początek: {shown} z {size}.",
   "agentsFileLook": "Pokaż {name} na całym ekranie",
-  "agentsFileBroken": "Nie można wyświetlić tego obrazu"
+  "agentsFileBroken": "Nie można wyświetlić tego obrazu",
+  "agentsAdvanced": "Zaawansowane",
+  "agentsAdvancedMore": "Pliki, model i co mu wolno",
+  "agentsModelAdvanced": "Inne modele w zastępstwie, długie zadania, styl odpowiedzi",
+  "agentsFallbackGone": "Konto modelu {model} nie jest połączone"
 }

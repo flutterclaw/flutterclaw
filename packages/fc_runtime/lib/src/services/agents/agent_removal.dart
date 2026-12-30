@@ -26,6 +26,9 @@ final class AgentRemoval {
     for (final job in _kernel.cron.jobs(agentId: agentId)) {
       await _kernel.cron.delete(job.id);
     }
+    for (final reminder in _kernel.cron.reminders(agentId: agentId)) {
+      _kernel.cron.forgetReminder(reminder.id);
+    }
     await _deleteSessions(agentId);
     for (final rule in _kernel.store.rules.all(agentId: agentId)) {
       _kernel.store.rules.remove(rule.id);

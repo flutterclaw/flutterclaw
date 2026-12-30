@@ -4,22 +4,22 @@ import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../app/navigation/app_navigator.dart';
-import '../../../app/needs_you.dart';
 import '../../../app/parts/attempt.dart';
 import '../../../app/services/app_services.dart';
 import '../../../app/state/live_watch.dart';
-import '../../../local/this_phone.dart' show BrokenChannel;
 import '../../../words/words.dart';
-import '../../channels/channel_refusal.dart';
 import '../../settings/attention.dart';
 import '../../settings/attention_section.dart';
 import '../background.dart';
 import '../power_mode.dart';
+import '../stopped.dart';
 
-/// What keeps this phone from being a good server, each with the way to mend
-/// it. Takes no room when nothing does.
-class ServerNeeds extends ConsumerWidget {
-  const ServerNeeds(this.background, {super.key});
+/// What keeps people from reaching the agents of this phone, each with the way to
+/// mend it. Takes no room when nothing does. A messenger that is broken is the
+/// first one below, and not here a second time. What agents ask is not here
+/// either: Chats says how much of it waits, next to the way to it.
+class ConnectNeeds extends ConsumerWidget {
+  const ConnectNeeds(this.background, {super.key});
 
   final Background background;
 
@@ -28,7 +28,6 @@ class ServerNeeds extends ConsumerWidget {
     final words = context.words;
     final phone = ref.watch(thisPhoneProvider);
     phone.settings.all.watch(context);
-    final waiting = ref.watch(needsProvider).watch(context).length;
     final attention = attentionFor(
       phone: phone.state.watch(context),
       accounts: phone.accounts.all.watch(context),
@@ -38,31 +37,25 @@ class ServerNeeds extends ConsumerWidget {
       // Whoever leaves the phone alone wants to hear from it.
       hasRoutines: true,
     ).where((item) => item is! PhoneNotWorking);
-    final broken = [
-      for (final channel in phone.channels.all.watch(context))
-        if (channel.isBroken) channel,
-    ];
     final oldNumber = phone.channels.oldWhatsApp.watch(context);
     final rows = [
-      if (waiting > 0)
+      if (watchIsStopped(context, ref, background))
         FcRow(
-          icon: FcIcon.inbox,
+          icon: FcIcon.pause,
           iconTone: FcTone.needsYou,
-          title: words.serverRequests(waiting),
-          subtitle: words.serverRequestsWhy,
-          selected: context.showsBeside(const InboxSpot()),
-          onTap: () => context.open(const InboxSpot()),
+          title: words.serverStopped,
+          subtitle: words.serverStoppedWhy,
+          onTap: () => unawaited(
+            attempt(
+              context,
+              () => PowerMode.start(
+                ref.read(thisPhoneProvider).settings,
+                ref.read(serverWatchProvider),
+              ),
+            ),
+          ),
         ),
       for (final item in attention) attentionRow(context, item),
-      for (final channel in broken)
-        FcRow(
-          icon: FcIcon.message,
-          iconTone: FcTone.danger,
-          title: words.serverMessengerProblem(channel.name),
-          subtitle: words.channelAttention(channel),
-          selected: context.showsBeside(ChannelSpot(channel.id)),
-          onTap: () => context.open(ChannelSpot(channel.id)),
-        ),
       if (oldNumber != null)
         FcRow(
           icon: FcIcon.message,

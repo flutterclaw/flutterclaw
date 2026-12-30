@@ -2,7 +2,7 @@ import AppIntents
 import SwiftUI
 
 /// The answers the user can give without opening the app: Stop while the agent works, or those of
-/// a question.
+/// a question. While the agents only wait to be asked, the ways to them.
 struct RunButtons: View {
   let context: ActivityContext
 
@@ -10,7 +10,7 @@ struct RunButtons: View {
     HStack(spacing: 8) {
       ForEach(context.state.buttons) { button in
         if button.opensApp {
-          Link(destination: context.link) { RunButtonLabel(button: button) }
+          Link(destination: context.link(of: button)) { RunButtonLabel(button: button) }
         } else if button.needsUnlock {
           Button(intent: RunUnlockedButtonIntent(id, button, payload)) {
             RunButtonLabel(button: button)

@@ -53,10 +53,8 @@
   "serverDimWhy": "Per un telefono appoggiato su una scrivania: lo schermo resta acceso, quasi nero, con l’ora e lo stato dei tuoi agenti.",
   "serverNeedsYou": "Ha bisogno di te",
   "serverRequests": "{count, plural, one{{count} richiesta ti aspetta} other{{count} richieste ti aspettano}}",
-  "serverRequestsWhy": "Rispondi in “In arrivo”",
   "serverBatteryHeld": "Android rallenta questa app",
   "serverBatteryHeldWhy": "I messaggi possono arrivare in ritardo. Consenti all’app di funzionare in background.",
-  "serverMessengerProblem": "{name}: da controllare",
   "serverMessengers": "Messaggistica",
   "serverMessengersWhy": "Scrivi ai tuoi agenti da un’app che usi ogni giorno.",
   "serverConnect": "Collega un’app di messaggistica",
@@ -138,5 +136,13 @@
   "serverSpaceFine": "{size} liberi",
   "serverSpaceLow": "Solo {size} liberi",
   "serverSpaceFull": "Spazio esaurito. Gli agenti non possono lavorare.",
-  "serverSpaceUnknown": "Il telefono non lo dice"
+  "serverSpaceUnknown": "Il telefono non lo dice",
+  "serverAlways": "I tuoi agenti rispondono anche quando l’app è chiusa.",
+  "serverAlwaysCharging": "Solo mentre il telefono è in carica.",
+  "serverAdvanced": "Avanzate",
+  "serverAdvancedWhy": "Rete, accesso e consumo di energia",
+  "serverStopped": "I tuoi agenti si sono fermati",
+  "serverStoppedWhy": "Rispondono solo mentre l’app è aperta. Tocca per avviarli di nuovo.",
+  "serverOtherMessengers": "Altre app di messaggistica",
+  "serverEmailNone": "Gli agenti leggono la tua posta e rispondono"
 }

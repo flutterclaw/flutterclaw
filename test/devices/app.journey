@@ -2,14 +2,16 @@
 # played: only the model and the people at other computers are, by
 # companion.dart. Chapters build on each other here. The app opens where it was
 # left a moment ago, so the link leads to the list of chats first. It takes a
-# moment, and only the list has a filter.
+# moment, and only the list has the way to the inbox.
 # How steps are written: docs/device-tests.md
 
 chapter first start
 open
-see Set up this phone
+see Get started
 shot first-start
-tap Set up this phone
+tap Get started
+# Whoever runs a model on their own computer is among all providers.
+tap All AI providers
 tap Your own server
 tap Address
 ios: write http://127.0.0.1:8811/v1
@@ -21,18 +23,14 @@ write test-key
 shot account
 tap Connect
 tap Continue
-see I’m Molty
+see Name your assistant
+tap Name
+write Molty
 shot agent
 tap Continue
-see Your phone is now a server
-shot now-a-server
-tap Continue
-android: see May Molty use your apps?
-android: shot offers-apps
-android: tap Not now
-see Where do you want to write to it?
-shot where-to-write
-tap Write in the app
+see Let Molty help you any time
+shot any-time
+tap Start chatting
 see What may I call you?
 shot first-words
 
@@ -80,7 +78,7 @@ chapter second start
 kill
 open
 link flutterclaw://chats
-see Filter
+see Inbox
 tap There are the tickets
 see Then I leave it
 drag down
@@ -91,7 +89,7 @@ shot second-start
 chapter routine by hand
 open
 link flutterclaw://chats
-see Filter
+see Inbox
 tap Routines
 tap Water the plants
 shot routine-new
@@ -105,7 +103,7 @@ shot routine-result
 
 chapter killed in an answer
 link flutterclaw://chats
-see Filter
+see Inbox
 tap Ask Molty anything
 write Count slowly again
 tap Send
@@ -113,15 +111,17 @@ see number 5
 kill
 open
 link flutterclaw://chats
-see Filter
+see Inbox
 tap Count slowly
 shot after-kill
 
 chapter gateway
 open
 link flutterclaw://chats
-see Filter
-tap Server
+see Inbox
+tap Connect
+shot connect
+tap Advanced
 shot server
 tap Who has access
 tap Same Wi-Fi or VPN
@@ -131,11 +131,13 @@ ask hermes/status
 # Every tab keeps the page that is open in it.
 back
 see Who has access
+back
+see Advanced
 
 chapter guest from a computer
 open
 link flutterclaw://chats
-see Filter
+see Inbox
 ask hermes/sign-in
 tap Inbox
 see Which number does the other screen show?
@@ -148,8 +150,9 @@ shot signed-in
 chapter guest with another phone
 open
 link flutterclaw://chats
-see Filter
-tap Server
+see Inbox
+tap Connect
+tap Advanced
 tap Who has access
 tap OpenClaw app
 see Setup code
@@ -170,6 +173,7 @@ chapter linux
 android: open
 # Its first page, also if the app comes back to a page behind it.
 android: link flutterclaw://server
+android: tap Advanced
 android: tap Linux
 android: shot linux
 android: tap Install
@@ -177,7 +181,7 @@ android: see Remove Linux
 android: shot linux-installed
 android: open
 android: link flutterclaw://chats
-android: see Filter
+android: see Inbox
 android: tap Ask Molty anything
 android: write Which Linux is this?
 android: tap Send
@@ -190,7 +194,7 @@ android: shot linux-hello
 chapter other apps
 android: open
 android: link flutterclaw://chats
-android: see Filter
+android: see Inbox
 android: tap Settings
 android: tap What agents can use
 android: tap Use other apps
@@ -220,7 +224,7 @@ android: open
 android: shell settings put secure enabled_accessibility_services ai.flutterclaw.flutterclaw/ai.flutterclaw.flutterclaw.FlutterClawAccessibilityService
 android: shell settings put secure accessibility_enabled 1
 android: link flutterclaw://chats
-android: see Filter
+android: see Inbox
 android: tap Ask Molty anything
 android: write Time my tea
 android: tap Send
@@ -265,7 +269,7 @@ android: open
 android: shell settings put secure enabled_accessibility_services ai.flutterclaw.flutterclaw/ai.flutterclaw.flutterclaw.FlutterClawAccessibilityService
 android: shell settings put secure accessibility_enabled 1
 android: link flutterclaw://chats
-android: see Filter
+android: see Inbox
 android: tap Ask Molty anything
 android: write Look after the roses
 android: tap Send
@@ -290,17 +294,17 @@ android: see The roses are on their way
 chapter always available
 android: open
 android: link flutterclaw://chats
-android: see Filter
+android: see Inbox
 android: tap Ask Molty anything
 android: write Remind me in two minutes
 android: tap Send
 android: see I will remind you
 android: leave
 android: shell cmd statusbar expand-notifications
-android: see Your agents can be reached
+android: see Molty is here for you
 android: shot notification
 android: shell cmd statusbar collapse
-android: gone Your agents can be reached
+android: gone Molty is here for you
 android: shell input keyevent KEYCODE_APP_SWITCH
 android: shot recents
 android: drag up
@@ -317,7 +321,7 @@ android: shell locksettings set-pin 1234
 ios: ask face/on
 open
 link flutterclaw://chats
-see Filter
+see Inbox
 tap Settings
 tap Privacy
 tap Ask for
@@ -338,7 +342,7 @@ android: see Shows your chats
 android: shell input text 1234
 android: shell input keyevent ENTER
 link flutterclaw://chats
-see Filter
+see Inbox
 tap Settings
 tap Privacy
 tap Ask for

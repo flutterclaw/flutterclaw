@@ -45,6 +45,6 @@
   "appsAway": "Gdy Cię przy tym nie ma",
   "appsWake": "Wybudzaj ekran",
   "appsWakeMore": "Dla rutyn i wiadomości od Ciebie, gdy telefon leży odłożony. Agenci używają wtedy innych aplikacji tak, jakby telefon był przez Ciebie odblokowany.",
-  "appsWakeOffMore": "Robi to tylko telefon, który odpowiada cały czas. Włączysz to w sekcji „Serwer”.",
+  "appsWakeOffMore": "Robi to tylko telefon, który odpowiada przez cały czas. Włączysz to na stronie „Połącz”.",
   "appsWakeLock": "Telefon z kodem PIN, wzorem lub odciskiem palca pozostaje zablokowany i agenci nie mogą używać innych aplikacji, dopóki go nie odblokujesz. Blokada otwierana przesunięciem palcem nie przeszkadza."
 }

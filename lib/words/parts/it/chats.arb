@@ -52,12 +52,17 @@
   "chatsDeleteTextHere": "L’intera chat viene eliminata. L’operazione non può essere annullata.",
   "chatsArchiveEmpty": "Nessuna chat archiviata",
   "chatsArchiveEmptyText": "Archivia una chat per metterla da parte senza perderla.",
-  "chatsNewsTitle": "Ora il tuo telefono è un server",
-  "chatsNewsAlways": "I tuoi agenti rispondono su WhatsApp e altre app di messaggistica, anche con l’app chiusa.",
-  "chatsNewsAlwaysApple": "I tuoi agenti rispondono in WhatsApp e in altre app di messaggistica, anche mentre usi altre app o il telefono è bloccato.",
+  "chatsNewsTitle": "Novità",
+  "chatsNewsAlways": "Ora i tuoi agenti rispondono anche su WhatsApp e altre app di messaggistica mentre l’app è chiusa.",
+  "chatsNewsAlwaysApple": "Ora i tuoi agenti rispondono anche su WhatsApp e altre app di messaggistica mentre usi altre app o il telefono è bloccato.",
   "chatsNewsOpen": "I tuoi agenti rispondono su WhatsApp e altre app di messaggistica mentre l’app è aperta.",
   "chatsNewsApps": "Possono anche usare le altre app del tuo telefono, se lo consenti.",
   "chatsNewsMoved": "Sono arrivati altri dati dalla versione 1. Li trovi in “In arrivo”.",
-  "chatsNewsServer": "Apri Server",
-  "chatsNewsWhatsapp": "Continua con WhatsApp"
+  "chatsNewsServer": "Apri Collega",
+  "chatsNewsWhatsapp": "Continua con WhatsApp",
+  "chatsMoreTitle": "Ottieni di più da {agent}",
+  "chatsMoreMessengers": "Chatta da WhatsApp, Telegram e altre app",
+  "chatsMoreApps": "Lascia che usi le tue app",
+  "chatsMoreNotices": "Attiva le notifiche",
+  "chatsMoreClose": "Nascondi questi suggerimenti"
 }

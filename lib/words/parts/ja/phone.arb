@@ -20,7 +20,7 @@
   "phoneServices": "サービス",
   "phoneFull": "空き容量がありません",
   "phoneSearchCannot": "設定が完了していません",
-  "phoneServicesNone": "Notion、GitHubなどMCP対応のサービス",
+  "phoneServicesNone": "Notion、GitHubなど",
   "phoneServicesOn": "{count, plural, other{サービス{count}件}}",
   "phoneReachHere": "このスマートフォンのみ",
   "phoneReachHereWhy": "ほかのデバイスは接続できません。このスマートフォン内のアプリはアクセスをリクエストできます。バッテリーは消費しません。",

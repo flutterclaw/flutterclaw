@@ -10,15 +10,18 @@ import '../../words/words.dart';
 import 'account_facts.dart';
 import 'companies.dart';
 
-/// The first step: whose models.
+/// The first step: whose models. All of them, with a search.
 class CompanyList extends ConsumerStatefulWidget {
-  const CompanyList({required this.onChosen, required this.onClose, super.key});
+  const CompanyList({required this.onChosen, this.onClose, super.key});
 
   /// Stands for a server that is not in the list.
   static const ownServer = 'own';
 
   final ValueChanged<String> onChosen;
-  final VoidCallback onClose;
+
+  /// Set when this is the first page. Otherwise it lies above [FirstAccount],
+  /// which has said what this is about.
+  final VoidCallback? onClose;
 
   @override
   ConsumerState<CompanyList> createState() => _CompanyListState();
@@ -89,27 +92,31 @@ class _CompanyListState extends ConsumerState<CompanyList> {
       ),
     );
     final foundNone = browser.isEmpty && key.isEmpty && home.isEmpty;
+    final close = widget.onClose;
     return FcPage(
-      title: words.accountsAdd,
+      title: close == null ? words.accountsAllProviders : words.accountsAdd,
       // On Android none of the pages that add something has a large title. On iOS
       // it would be cut off when text is large.
       largeTitle:
           context.fc.isApple &&
           MediaQuery.textScalerOf(context).scale(1) <= 1.3,
       grouped: true,
-      leading: FcBarItem(
-        id: 'close',
-        label: words.appClose,
-        icon: FcIcon.close,
-        onPressed: widget.onClose,
-      ),
+      leading: close == null
+          ? null
+          : FcBarItem(
+              id: 'close',
+              label: words.appClose,
+              icon: FcIcon.close,
+              onPressed: close,
+            ),
       search: FcPageSearch(
         controller: _query,
         hint: words.accountsSearch,
         onChanged: (_) => setState(() {}),
       ),
       slivers: [
-        if (_query.text.isEmpty) const SliverToBoxAdapter(child: _Lede()),
+        if (_query.text.isEmpty && close != null)
+          const SliverToBoxAdapter(child: _Lede()),
         if (foundNone)
           SliverToBoxAdapter(
             child: Inset(

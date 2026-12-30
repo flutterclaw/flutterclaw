@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="fc_service_text">에이전트를 사용할 수 있어요</string>
-    <string name="fc_service_stop">중지</string>
     <string name="fc_topic_approvals">확인 필요</string>
     <string name="fc_topic_questions">질문</string>
     <string name="fc_topic_replies">답변</string>

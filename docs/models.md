@@ -4,7 +4,7 @@ At the end, your agents think with a model of your choice, and they keep answeri
 
 ## Connect an account
 
-Open **Settings**, **Models and accounts**, **Connect an account**.
+Open **Settings**, **AI account**, **Connect an account**.
 
 | Company | How you connect |
 |---|---|
@@ -26,9 +26,9 @@ stays as it is, and a new account uses `us-east-1`. To change it, enter the key 
 Where a company also has a model that costs nothing, as OpenRouter does, the page that says that you are connected
 offers **Use a free model**. It allows fewer messages a day, and whoever runs it may use what you write.
 
-**Add another key** on the page of an account gives it one more for when the first has reached its limit or does not have the
-model. Each key can have a name, and **Pause** leaves one out without removing it. Below a key stands why it is resting and
-until when.
+**Add another key** on the page of an account, under **Advanced** while there is only one, gives it one more for when the
+first has reached its limit or does not have the model. Each key can have a name, and **Pause** leaves one out without
+removing it. Below a key stands why it is resting and until when.
 
 ## On an almost empty battery and without internet
 
@@ -73,22 +73,30 @@ Some servers take tools only when they are started for it, for example vLLM with
 `--tool-call-parser`.
 
 A server from version 1 whose address had a password in it, or something behind a question mark, is not connected after the
-update. Open it under **Models and accounts** and tap **Connect**: its name and its address are filled in already. If the
+update. Open it under **AI account** and tap **Connect**: its name and its address are filled in already. If the
 server wants a key, it goes into its own field. The agents that used the server then use it again. **Remove** deletes it
 together with its key.
 
 ## Choose models
 
-- **Default model**: under **Models and accounts**. Every agent uses it that has no model of its own. When you change it and
+- **For all agents**: under **AI account**, **Model in use**. Every agent uses it that has no model of its own. When you change it and
   some agents have one, the app names them and asks whether they shall use the new one too.
-- **One agent**: open the agent, **Model**, **A model of its own**.
+- **One agent**: open the agent, **Advanced**, **Model**, **A model of its own**.
 - **One chat**: tap **Model and thinking** where you type.
 - **Model for small tasks**: writes titles, summaries and reviews. Without one, the model of the agent does it. Set a
   cheap one under **Settings**, **Advanced** (`auxiliary.model`).
 
+The list begins with the model in use, a few good ones, and those you used last. **All models** leads to the rest, by
+account, and by maker where an account has many. The search looks through everything at once and takes `opus56` as well as
+`Claude Opus 5.6`.
+
+A price is **Free**, **$** (below $2.50), **$$** (below $7) or **$$$**, for a million tokens of which three quarters are read
+and one quarter is written. The exact prices are behind the **i** in the list of all models. A
+ChatGPT plan has no prices: the list says there which model uses the plan up faster.
+
 A model that is not in the list, such as a new one, is used by its name: type it into the search of the list and tap
-**Use … with …** below what was found. In a chat it is `/model openai/some-model --exact`. The app then knows neither its price nor how much it can
-read, and assumes usual values, as with a server of your own.
+**Use … with …** below what was found. In a chat it is `/model openai/some-model --exact`. The app then knows neither its
+price nor how much it can read, and assumes usual values, as with a server of your own.
 
 Your own words can change how long the agent thinks over one answer: “think harder” or “ultrathink” for more, “don’t think”
 for none, in all languages of the app. It counts when you write it in the app or in a messenger, not when others do. The
@@ -96,7 +104,7 @@ answer says so below its text.
 
 The model list says what each model can do, for example **Sees pictures**, **Can’t use tools** or **Free**.
 
-## Voice notes and pictures
+## Pictures and voice notes
 
 Some accounts can do more than chat. FlutterClaw takes the first one you connected, whatever model your agent thinks
 with.
@@ -109,8 +117,13 @@ with.
 | Groq, Mistral | yes | no |
 | xAI | no | yes |
 
-A ChatGPT plan pays for chats only and can do neither. To choose yourself, open **Settings**, **Models and accounts**.
-The choices are under **Voice notes and pictures**.
+A ChatGPT plan can do neither: OpenAI
+[leaves out pictures and recordings](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations)
+when another app uses the plan. Connect OpenAI with a key for that, or another account.
+
+To choose yourself, open **Settings**, **AI account**. The choices are under **Pictures and voice notes**: they list
+the models of all accounts you have connected, and no other sign-in is needed. They are on the page of each such account too.
+When a model you chose for pictures is gone, another one of the same account makes them, and your agent tells you.
 
 A server of your own can do both, and comes after the accounts above, that of the agent's model first. When its list of
 models has one for pictures (such as `dall-e-3`, `flux` or `stable-diffusion`) or for recordings (such as `whisper`), the app
@@ -166,8 +179,8 @@ Another one takes over by itself as soon as you have a second account: the model
 that is recommended. Models that can do about the same come first, those on the phone or in your home network last. A line below
 the answer says once which model answered and why. The next message goes to the model you chose again.
 
-Under **If it doesn’t answer** you decide this yourself: choose the models and their order, or **Never**. In the settings of
-the model of an agent you decide it for that agent alone.
+Under **AI account**, **Advanced**, **If it doesn’t answer** you decide this yourself: choose the models and their
+order, or **Never**. On the page **Model** of an agent you decide it for that agent alone.
 
 The app tries a model up to three times after a passing error, then takes the next. Offline, it waits for the
 network: two minutes while you watch, ten in the background.

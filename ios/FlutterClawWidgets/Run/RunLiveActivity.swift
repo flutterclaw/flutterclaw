@@ -83,7 +83,7 @@ private struct RunOrb: View {
 
   var body: some View {
     Orb(
-      colors: context.attributes.orb,
+      colors: context.orb,
       ring: context.state.phase == .needsYou ? Color(argb: context.state.tint.dark) : nil)
   }
 }
@@ -97,6 +97,9 @@ private struct RunBadge: View {
     if context.state.phase == .working, !context.isStale {
       RunClock(state: context.state, isStale: false)
         .font(.subheadline.weight(.semibold))
+    } else if context.state.phase == .answering, !context.isStale {
+      // The orb on the other side says it all.
+      EmptyView()
     } else {
       Image(systemName: look.symbol)
         .font(.subheadline.weight(.semibold))
@@ -112,7 +115,7 @@ private struct RunMinimal: View {
 
   var body: some View {
     let look = RunLook(context.state, isStale: context.isStale)
-    if context.state.phase == .working {
+    if context.state.phase == .working || context.state.phase == .answering && !context.isStale {
       RunOrb(context: context)
         .frame(width: 22, height: 22)
         .accessibilityLabel(Text(look.word))

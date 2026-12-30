@@ -1002,6 +1002,27 @@ void main() {
       expect(await sounds([AskNeed(approval(office.studio))]), [true]);
     });
 
+    test('asks about the same person once', () async {
+      office.attach();
+      SenderRequest asking(String id, {required bool wasAsked}) =>
+          SenderRequest(
+            id: id,
+            channel: 'telegram',
+            senderId: id,
+            code: 'ABCD',
+            mayBeOwner: true,
+            isAnswered: true,
+            wasAsked: wasAsked,
+            createdAt: DateTime(2026),
+          );
+      office.needs.value = [
+        SenderNeed(asking('new', wasAsked: false)),
+        SenderNeed(asking('back', wasAsked: true)),
+      ];
+      await pumpEventQueue();
+      expect(office.shown.keys.single, contains('new'));
+    });
+
     test('about somebody new is one, however often it is told', () async {
       office.attach();
       final request = SenderRequest(

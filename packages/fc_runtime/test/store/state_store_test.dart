@@ -964,6 +964,52 @@ void main() {
       expect(paused.state, CronJobState.paused);
     });
 
+    test('a database of before reminders in chats gets a place for them', () {
+      final old = sqlite3.open('${home.path}/state.db');
+      for (final statement in migrations.take(6).expand((step) => step)) {
+        old.execute(statement);
+      }
+      old
+        ..execute('PRAGMA user_version = 6')
+        ..close();
+
+      final opened = StateStore.open(home.path);
+      addTearDown(opened.close);
+      expect(opened.chatReminders.all(), isEmpty);
+      expect(opened.chatReminders.nextAt(), isNull);
+      for (final (id, schedule) in [
+        ('second', const RunOnCron('0 9 * * 1,5')),
+        ('first', RunOnce(_t0)),
+      ]) {
+        opened.chatReminders.save(
+          ChatReminder(
+            id: id,
+            agentId: 'default',
+            sessionId: 's',
+            target: const DeliveryTarget(
+              channel: 'telegram',
+              chatId: '7',
+              threadId: '3',
+            ),
+            title: 'Laundry',
+            body: 'Take it in',
+            schedule: schedule,
+            nextAt: id == 'first' ? _t0 : _t0.add(const Duration(days: 1)),
+            createdAt: _t0,
+            isSilent: true,
+          ),
+        );
+      }
+      final [first, second] = opened.chatReminders.all();
+      expect((first.id, first.nextAt), ('first', _t0));
+      expect(first.target.threadId, '3');
+      expect((first.title, first.body), ('Laundry', 'Take it in'));
+      expect(first.isSilent, isTrue);
+      expect((second.schedule as RunOnCron).expression, '0 9 * * 1,5');
+      expect(opened.chatReminders.delete('first'), isTrue);
+      expect(opened.chatReminders.delete('first'), isFalse);
+    });
+
     test('a routine with a named toolset gets the ordinary tools back', () {
       final old = sqlite3.open('${home.path}/state.db');
       for (final statement in migrations.take(5).expand((step) => step)) {

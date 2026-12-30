@@ -12,6 +12,7 @@ import '../../../words/words.dart';
 import '../../this_phone/parts/phone_state.dart';
 import '../background.dart';
 import '../power_mode.dart';
+import '../stopped.dart';
 
 /// The name of the phone, whether its agents answer, and since when.
 class _State extends ConsumerWidget {
@@ -93,14 +94,6 @@ class _ServerSwitchState extends ConsumerState<ServerSwitch>
         ref.read(thisPhoneProvider).settings.set(PowerMode.path, mode.setting),
   );
 
-  Future<void> _start() => act(
-    key: 'start',
-    () => PowerMode.start(
-      ref.read(thisPhoneProvider).settings,
-      ref.read(serverWatchProvider),
-    ),
-  );
-
   @override
   Widget build(BuildContext context) {
     final words = context.words;
@@ -109,23 +102,25 @@ class _ServerSwitchState extends ConsumerState<ServerSwitch>
     phone.settings.all.watch(context);
     final mode = PowerMode.of(phone.settings);
     final isReady = PhoneLook.watch(context, ref).isReady;
-    final server = ref.watch(serverWatchProvider);
-    final isStopped =
-        isReady &&
-        widget.background.isKnown &&
-        !server.isServed.watch(context) &&
-        mode.isDue(server.condition.watch(context));
     return FcSection(
       footer: isAndroid || !mode.isOn ? null : words.serverApple,
       children: [
         _State(widget.background),
-        if (isStopped)
+        if (watchIsStopped(context, ref, widget.background))
           FcButtonRow(
             icon: FcIcon.play,
             label: words.serverStart,
             subtitle: words.serverStartWhy,
             busy: isBusy('start'),
-            onPressed: () => unawaited(_start()),
+            onPressed: () => unawaited(
+              act(
+                key: 'start',
+                () => PowerMode.start(
+                  ref.read(thisPhoneProvider).settings,
+                  ref.read(serverWatchProvider),
+                ),
+              ),
+            ),
           ),
         FcSwitchRow(
           icon: FcIcon.timer,

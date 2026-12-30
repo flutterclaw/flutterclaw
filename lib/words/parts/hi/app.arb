@@ -57,5 +57,6 @@
   "appOwnerBackup": "आपके एजेंटों का बैकअप बनाता है।",
   "appOwnerErase": "FlutterClaw का सारा डेटा मिटाता है।",
   "appOwnerAccess": "दूसरों को आपके एजेंट इस्तेमाल करने देता है।",
-  "appOwnerRestore": "सब कुछ बैकअप से बदल देता है।"
+  "appOwnerRestore": "सब कुछ बैकअप से बदल देता है।",
+  "appConnect": "कनेक्ट"
 }

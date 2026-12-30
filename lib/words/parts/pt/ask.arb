@@ -18,7 +18,7 @@
   "askOffline": "Sem conexão com {machine}. Você pode responder quando ela voltar.",
   "askForChat": "Permitir nesta conversa",
   "askAlways": "Sempre permitir",
-  "askCoversAlways": "A partir de agora isto está permitido: {what}. Você pode revogar na página do agente, em “Quando pergunta”.",
+  "askCoversAlways": "A partir de agora isto está permitido: {what}. Você pode revogar na página do agente, em “Avançado” e depois “Quando pergunta”.",
   "askCoversChat": "Nesta conversa isto está permitido: {what}.",
   "askCoversAnything": "tudo deste tipo",
   "askRunsOn": "É executado em {place}",

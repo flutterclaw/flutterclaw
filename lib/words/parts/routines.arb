@@ -1001,13 +1001,13 @@
   "@routinesMayRefused": {
     "description": "Below something a routine may do, for which the user has refused the permission of the system"
   },
-  "routinesMayNoMail": "No email account is connected yet. Connect one on the page “Server”.",
+  "routinesMayNoMail": "No email account is connected yet. You can do that under “Connect”.",
   "@routinesMayNoMail": {
-    "description": "Below “Email”, something a routine may do. Quotes appServer"
+    "description": "Below “Email”, something a routine may do. Quotes appConnect"
   },
-  "routinesMayNoMessenger": "No messenger is connected yet. Connect one on the page “Server”.",
+  "routinesMayNoMessenger": "No messenger is connected yet. You can do that under “Connect”.",
   "@routinesMayNoMessenger": {
-    "description": "Below “Messages”, something a routine may do. Quotes appServer"
+    "description": "Below “Messages”, something a routine may do. Quotes appConnect"
   },
   "routinesMayNeeded": "This example needs it",
   "@routinesMayNeeded": {
@@ -1045,7 +1045,7 @@
   "routinesFailAfter": "The agent has answered, see below. What went wrong came after that, such as sending the result.",
   "routinesOpenAccounts": "Open accounts",
   "@routinesOpenAccounts": {
-    "description": "Button. Opens the page “Models and accounts”"
+    "description": "Button. Opens the page “AI account”"
   },
   "routinesChange": "Change the routine",
   "routinesMayNone": "Nothing",

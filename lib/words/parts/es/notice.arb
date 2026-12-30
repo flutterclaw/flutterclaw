@@ -13,12 +13,6 @@
   "noticeNotNeeded": "Ya no hay nada que hacer",
   "noticeRunDone": "Listo",
   "noticeRunFailed": "No terminó",
-  "noticeServiceReachable": "Tus agentes están disponibles",
-  "noticeServiceReachableText": "Puedes detener esto cuando quieras.",
-  "noticeServiceLinks": "Conexiones: {names}",
-  "noticeServiceClients": "{count, plural, one{1 dispositivo más} other{{count} dispositivos más}}",
-  "noticeServiceNoLinks": "No hay nada conectado ahora mismo.",
-  "noticeServiceAddress": "En tu red: {address}",
   "noticePillHide": "Ocultar durante esta tarea",
   "noticePillMove": "Mover al otro lado",
   "noticeServicePaused": "Tus agentes están en pausa",
@@ -41,5 +35,9 @@
   "noticeMessengerText": "Allí nadie recibe respuesta hasta que lo revises. Abre FlutterClaw para ver qué falla.",
   "noticeUnreachable": "Tus agentes no están disponibles",
   "noticeUnreachableText": "Android no permite ahora mismo que FlutterClaw se inicie sola. Lo intenta de nuevo más tarde. Si abres la app una vez, tus agentes vuelven a estar disponibles de inmediato.",
-  "noticeUnreachableApple": "iOS no deja que FlutterClaw trabaje en segundo plano ahora mismo. Abre la app una vez y tus agentes vuelven a responder."
+  "noticeUnreachableApple": "iOS no deja que FlutterClaw trabaje en segundo plano ahora mismo. Abre la app una vez y tus agentes vuelven a responder.",
+  "noticeStandby": "{agent} está aquí para ti",
+  "noticeStandbyAll": "Tus agentes están aquí para ti",
+  "noticeStandbyText": "Pregunta cuando quieras.",
+  "noticeStandbyNext": "Próxima: {time} · {routine}"
 }

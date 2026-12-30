@@ -192,11 +192,11 @@
   "channelsRefusedSignIn": "O servidor recusou o login. Verifique o usuário e a senha.",
   "channelsRefusedAddress": "Não há um signal-cli-rest-api neste endereço. Verifique a porta.",
   "channelsFirst": "Mostre quem você é",
-  "channelsFirstText": "Escreva qualquer mensagem para o bot em {messenger}. Ela vai aparecer aqui. Toque em “Sou eu” ao lado.",
-  "channelsFirstDiscord": "Adicione o bot a um servidor do qual você participa e envie a ele uma mensagem direta. Ela vai aparecer aqui. Toque em “Sou eu” ao lado.",
-  "channelsFirstSlack": "Encontre o app em Apps no Slack e envie uma mensagem a ele. Ela vai aparecer aqui. Toque em “Sou eu” ao lado.",
-  "channelsFirstSignal": "Escreva para o número dele, ou na conversa “Anotações” do Signal, se o número for o seu. Se a mensagem aparecer aqui, toque em “Sou eu” ao lado.",
-  "channelsFirstWhatsapp": "Do seu próprio celular, escreva qualquer mensagem para este número. Ela então aparece aqui. Toque em “Sou eu” ao lado dela.",
+  "channelsFirstText": "Escreva qualquer mensagem para o bot em {messenger}. Ela vai aparecer aqui. Toque em “Sou eu”.",
+  "channelsFirstDiscord": "Adicione o bot a um servidor do qual você participa e envie a ele uma mensagem direta. Ela vai aparecer aqui. Toque em “Sou eu”.",
+  "channelsFirstSlack": "Encontre o app em Apps no Slack e envie uma mensagem a ele. Ela vai aparecer aqui. Toque em “Sou eu”.",
+  "channelsFirstSignal": "Escreva para o número dele, ou na conversa “Anotações” do Signal, se o número for o seu. Se a mensagem aparecer aqui, toque em “Sou eu”.",
+  "channelsFirstWhatsapp": "Do seu próprio celular, escreva qualquer mensagem para este número. Ela então aparece aqui. Toque em “Sou eu”.",
   "channelsFirstOpen": "Abrir o bot em {messenger}",
   "channelsFirstSelf": "Escreva para seu agente",
   "channelsFirstSelfText": "No WhatsApp, abra a conversa com você e escreva lá. Seu agente responde nela. Se ele também deve responder a outras pessoas, adicione-as abaixo.",
@@ -277,5 +277,7 @@
   "channelsFaultNetwork": "Algo nesta rede responde no lugar de {messenger}. Tente outra rede.",
   "channelsOpenPage": "Abrir {messenger}",
   "channelsNamed": "{name} ({id})",
-  "channelsGroupSome": "{count, plural, =0{Só proprietários podem escrever} one{Só proprietários e {count} pessoa podem escrever} many{Só proprietários e {count} de pessoas podem escrever} other{Só proprietários e {count} pessoas podem escrever}}"
+  "channelsGroupSome": "{count, plural, =0{Só proprietários podem escrever} one{Só proprietários e {count} pessoa podem escrever} many{Só proprietários e {count} de pessoas podem escrever} other{Só proprietários e {count} pessoas podem escrever}}",
+  "channelsMeCode": "Qualquer pessoa pode usar qualquer nome. Olhe na sua própria conversa com o agente: o código {code} também tem que estar lá. Se não estiver, é outra pessoa.",
+  "channelsMeSent": "Qualquer pessoa pode usar qualquer nome. Olhe na sua própria conversa com o agente: esta mensagem também tem que estar lá, de {time}. Se não estiver, é outra pessoa."
 }

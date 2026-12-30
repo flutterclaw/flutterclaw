@@ -13,12 +13,6 @@
   "noticeNotNeeded": "Делать больше ничего не нужно",
   "noticeRunDone": "Готово",
   "noticeRunFailed": "Не завершено",
-  "noticeServiceReachable": "Ваши агенты доступны",
-  "noticeServiceReachableText": "Это можно остановить в любое время.",
-  "noticeServiceLinks": "Подключено: {names}",
-  "noticeServiceClients": "{count, plural, one{{count} другое устройство} few{{count} других устройства} many{{count} других устройств} other{{count} другого устройства}}",
-  "noticeServiceNoLinks": "Сейчас ничего не подключено.",
-  "noticeServiceAddress": "В вашей сети: {address}",
   "noticePillHide": "Скрыть до конца этой задачи",
   "noticePillMove": "Переместить на другую сторону",
   "noticeServicePaused": "Ваши агенты приостановлены",
@@ -41,5 +35,9 @@
   "noticeMessengerText": "Никто не получит там ответа, пока вы это не посмотрите. Откройте FlutterClaw, чтобы узнать, что не так.",
   "noticeUnreachable": "Ваши агенты недоступны",
   "noticeUnreachableText": "Сейчас Android не даёт FlutterClaw запуститься самостоятельно. Он попробует снова позже. Если открыть приложение один раз, агенты сразу станут доступны.",
-  "noticeUnreachableApple": "Сейчас iOS не даёт FlutterClaw работать в фоне. Откройте приложение один раз, и агенты снова будут отвечать."
+  "noticeUnreachableApple": "Сейчас iOS не даёт FlutterClaw работать в фоне. Откройте приложение один раз, и агенты снова будут отвечать.",
+  "noticeStandby": "{agent}: всегда на связи",
+  "noticeStandbyAll": "Ваши агенты всегда на связи",
+  "noticeStandbyText": "Просто спросите.",
+  "noticeStandbyNext": "Далее: {time} · {routine}"
 }

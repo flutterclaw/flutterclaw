@@ -33,22 +33,37 @@ extension ChannelPeople on Words {
 
 /// Whether the account [id] is really the user's own, and it is the user who says
 /// so. As an owner it can allow what an agent asks for.
+///
+/// With the [request] that asks, it also says how to tell that it is theirs.
 Future<bool> confirmIsMe(
   BuildContext context,
   WidgetRef ref, {
   required String messenger,
   required String? name,
   required String id,
+  SenderRequest? request,
 }) async {
   final words = context.words;
   final isSure = await showFcConfirm(
     context,
     title: words.channelsMeTitle,
-    message: words.channelsMeText(words.channelPerson(name, id), messenger),
+    message: [
+      words.channelsMeText(words.channelPerson(name, id), messenger),
+      if (request != null) proofOfMe(context, request),
+    ].join('\n\n'),
     confirm: words.channelsMe,
   );
   if (!isSure || !context.mounted) return false;
   return isOwner(context, ref, reason: words.appOwnerAccess);
+}
+
+/// What only the user can check: something that is in their own chat and in
+/// nobody else's. Names and pictures can be copied.
+String proofOfMe(BuildContext context, SenderRequest request) {
+  final words = context.words;
+  if (!request.isAnswered) return words.channelsMeCode(request.code);
+  final sentAt = request.sentAt ?? request.createdAt;
+  return words.channelsMeSent(When.of(context).within.full(sentAt));
 }
 
 /// Asks which of the people who are [ChannelView.unclaimed] in [channel] is the
@@ -83,17 +98,24 @@ class _WhoIsYouState extends ConsumerState<WhoIsYou> with Acting {
       return;
     }
     if (!mounted) return;
-    await act(
-      () => ref
-          .read(thisPhoneProvider)
-          .channels
-          .save(
-            channel.id,
-            settings: {
-              'owners': [?id],
-            },
-          ),
-    );
+    await act(() async {
+      final channels = ref.read(thisPhoneProvider).channels;
+      // The account of the agent itself can be there already.
+      final named = id == null
+          ? null
+          : (await channels.settingsOf(channel.id))['owners'];
+      await channels.save(
+        channel.id,
+        settings: {
+          'owners': [
+            if (named is List<Object?>)
+              for (final owner in named)
+                if ('$owner' != id) '$owner',
+            ?id,
+          ],
+        },
+      );
+    });
   }
 
   @override

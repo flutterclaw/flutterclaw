@@ -29,7 +29,7 @@ works.
 |---|---|
 | Agent | Profile, bot, persona |
 | Chat | Session, thread, conversation |
-| Server: what this phone is, and the tab about it | Gateway, host, daemon |
+| Server: what this phone is, and the technical page about it. Not on the first page of a tab, and not in what a beginner reads | Gateway, host, daemon |
 | Machine: "This phone", "Studio Mac" | Gateway, node, host |
 | Routine | Cron job, automation, task |
 | Needs you: an agent waits for an answer. Waiting for you: a person or a result does | Pending approval |
@@ -42,7 +42,7 @@ works.
 | Service | MCP server, plugin, connector (once, as a subtitle) |
 | Default, default model, reset to default | Standard, usual |
 | Needs attention: something is wrong and stays wrong until the user looks at it | Needs a look, trouble |
-| Connect: a machine, a messenger, a service, an account | Add, link, pair |
+| Connect: a machine, a messenger, a service, an account; also the tab where that happens | Add, link, pair |
 | Turn on, turn off | Switch on, enable, activate |
 | Permission, allow | Approval, consent, "your yes" |
 | Right away: without waiting. At the same time: together | At once |
@@ -89,41 +89,67 @@ agents.
 ## Structure
 
 ```
-Chats (n)      Server            Routines      Agents            four destinations
+Chats (n)      Connect           Routines      Agents            four destinations
   ├ Inbox        ├ messengers      └ routine     └ agent
-  └ chat         ├ who has access                    profile button ▸ Settings
-                 └ test
+  └ chat         ├ email, services                   profile button ▸ Settings
+                 └ Advanced ▸ Server
+                     ├ who has access
+                     └ test
 ```
 
-This phone is a server first. Being a client of other machines is the smaller part, so what is
-about them stands at the end of the settings, and no page sends anybody to a computer because
+What it is good for comes first, and how it works one level below. The first page of a tab
+has only what somebody without experience understands and needs: whom to write with, which
+messengers and mail to connect, one switch. That this phone is a server, with an address,
+access and power, is on a page of its own behind *Advanced*. Nothing is only there that a
+beginner has to do: what keeps the agents from answering is on *Connect* as well.
+
+This phone does its work alone. Being a client of other machines is the smaller part, so what is
+about them stands under *Advanced* in the settings, and no page sends anybody to a computer because
 something is missing here.
 
 - **Chats** is a list of chats of one machine or of all of them, with a composer at
-  the bottom, so that writing starts a new chat with one tap.
+  the bottom, so that writing starts a new chat with one tap. Above the list a card, *Get more
+  from* the assistant, offers what the first start leaves out (messengers, its use of other
+  apps, notifications), each only while it is not done, until it is closed; one row where text is
+  large or the window is low. It does not follow the card *What's new* of somebody who had the
+  app before, which has offered the same. The filter is in the bar only when there is something to sort out
+  or an archive to reach.
 - **Inbox**, a button in the bar of Chats, has *Needs you* (approvals, questions, people who
   want to write to an agent, sign-ins) and *Updates* (results of routines, failures). The badge
   counts only what waits for an answer, on that button and on the tab. iOS gives a window five
   tabs, and search is one of them.
-- **Server** says whether the agents answer now, since when, and who or what started them. Below
-  it: the switch *Answer all the time* and *Only while charging* · what needs the owner, and
-  nothing when nothing does · messengers with their state and the way to connect one · the
+- **Connect** (`Destination.server`) is what the agents are connected with, in this order: what
+  keeps people from reaching them, and nothing when nothing does; what agents ask is not repeated
+  here, Chats counts it · *Messengers*, those connected with their state, or as long as there is
+  none WhatsApp and Telegram with their guides, which anybody finishes in minutes, and one row to
+  the others; Signal is among those, because it needs a computer that runs all the time ·
+  *For your agents*: what they can use, email, services · the switch *Answer all the time* with one
+  sentence · *Advanced*, which opens Server. A messenger that is broken is the first of
+  the messengers, and its page says what helps. The badge counts messengers and accounts that do not
+  go on without the owner.
+- **Server** (`ThisPhoneSpot`), also opened from the settings and from *This phone* among the
+  machines, has all that is technical: whether the agents answer now, since when, and who or what
+  started them · the switches *Answer all the time* and *Only while charging* · the
   address with its code for a camera, the switch for the network, who has access and who is
   connected · the last turns, the next routine and the tokens of today · power, how hard the
-  phone tries, and advice for one that is always plugged in · the test · what agents can use.
+  phone tries, and advice for one that is always plugged in · the test · web search and Linux.
+  What is on Connect is not repeated.
   On an iPhone the page also says what ends it there. *Server mode* is below the switches on iOS, and *Dim the screen* below
   the power on Android: a black page that keeps the screen on, with the time and how the agents are,
   everything at another place every minute, so that nothing burns in
-  ([energy.md](energy.md#server-mode)). *This phone* in the settings opens the
-  same page.
+  ([energy.md](energy.md#server-mode)). *Server* under *Advanced* in the settings opens the same page.
 - **The test** of the server looks at each part anew when the page opens: does the account
   answer, are the messengers connected, does the gateway answer at its own address in the
   network, does Android hold the app back, are notifications allowed, when did the phone wake up
   last, is there space. Each problem opens the page or the question that mends it, and is looked
   at again when the user comes back.
 - **Routines** are grouped: needs attention, scheduled, paused, finished.
-- **Agents** are grouped by machine. An agent page has overview, personality, model,
-  skills, memory, files, what it can use, when it asks. *When it asks* lists
+- **Agents** are grouped by machine. An agent page has its orb and name, *New chat*, its
+  chats and routines, and under *Who … is* personality, memory and skills. Files, model,
+  what it can use and when it asks are what few people change: they are folded into one row,
+  *Advanced*, at the end. It opens by itself while the account of the model needs the user,
+  and the row of the model says why. On the second step of *New agent* the model stands last,
+  too. *When it asks* lists
   what the user has allowed this agent for good, and apart from that what one routine may do;
   each row names the thing ("Calendar"), what exactly is allowed, and how to take it back. It
   also leads to *Rules for all agents*: "No rule", "Allow", "Ask" or "Never" for each set of
@@ -139,9 +165,11 @@ something is missing here.
   The pages of memory and skills say when the tools for them are turned off, and lead there.
   In lists of what an agent may do, here and in routines, a tool has a name that tells of
   no time (`nameOfTool`: "Search the web"); "Searching the web" is said only while it does.
-- **Settings**: This phone · Models and accounts · What agents can use · Usage · Notifications ·
-  Voice · Appearance · Privacy · Storage and backup · Help · Advanced · About, and as the last group
-  *Other machines*: Machines.
+- **Settings** are short groups, what matters most first: what needs the user, only while there
+  is something · AI account, Usage · Notifications, Voice, Appearance · Privacy, What agents can
+  use, Storage and backup · Help, About · and last, alone, *Advanced*. That page begins with
+  *Server* (with its state), *Machines* and *Log*, and goes on with the settings that have no
+  page of their own. A page further down, opened from elsewhere, marks the row that leads to it.
 - Search is the trailing tab on iOS and the bar on top of each destination on Android. Before
   anything is typed iOS shows the agents there, like the apps that Spotlight proposes.
 - A page about an agent, a machine, a device, an account, a service or a messenger begins with
@@ -167,8 +195,8 @@ The rail also holds the one floating button: the main action of the list that is
 
 Beside a list there is always a page. On iOS the rows of such a list have no arrows, as in the
 apps of the system: the chosen one says what is open. While nothing was chosen, Chats has a new
-chat there, with the only composer of the window, Server who has access, Agents the agent the
-user writes with, and the settings *This phone*. Such a page is nobody's choice (`AppNavigator.standIn`) until the
+chat there, with the only composer of the window, Connect the messengers, Agents the agent the
+user writes with, and the settings *AI account*, their first row. Such a page is nobody's choice (`AppNavigator.standIn`) until the
 user begins something in it: a window with one pane shows the list instead, and it does not
 come back after the app was ended.
 
@@ -332,6 +360,20 @@ of the system and has one *Paste*, in its usual place. For a text on an iPhone t
 of the system itself, which pastes without a question. When the file is gone or too large, or the
 user said no to iOS, a notice says so.
 
+**Choosing a model** is one sheet everywhere (`showModelSheet`). Its first view is about one screen however many
+models there are: the one in use with *Thinking* below it, at most five recommended ones with one reason each ("Best
+for most things", "Most capable", "Fast and cheap", "Free"), the last three used, and the way to all. Behind it are
+the accounts, the makers with a count where an account has more than a dozen models of several, and the models, those
+with a newer version folded. A model is only recommended when its account lists it, and only called older when the
+list has a higher version of the same family before it. The search field stays on top and searches everything. A price
+is "Free", "$", "$$" or "$$$" (`priceLevelOf`) and is read aloud in words; exact prices are behind the *i* of a row. A
+model of a plan has no price, only "Uses your plan up faster", and the strongest one never stands without a word about
+its cost. Several accounts can have the same model, so what is in use is told by account and model together. On
+Android, Back goes one step back in the sheet. *AI account* has the model in use, the accounts, and pictures and voice
+notes with the model that does it; what takes over when a model does not answer is under *Advanced*, which opens
+itself when something in it is broken. The page *Model* of an agent does the same. On the page of an account a single
+key and the longest chat of an own server are under *Advanced* too; several keys are in sight.
+
 **Failures** are cards with the right remedy: *Open account*, *Choose another model*,
 *Open billing*, a countdown, *Continue*. What was already written stays.
 
@@ -402,6 +444,12 @@ machine has confirmed, and says who answered if it was somebody else. If the mac
 offline the buttons wait; an approval is never queued. A line stays in the chat: "You
 allowed it", with what it was about.
 
+A card of the same kind asks **Is this you?** when somebody writes to a messenger and nobody has said yet which account there is
+the user's ([security.md](security.md#channels)). It shows the name, the account and the first words, one sentence on what the
+answer opens, and one on what has to be in the user's own chat: the code, or this message with its time. **This is me** and **No,
+somebody else** are the two answers, and nothing is chosen beforehand. The first asks once more, with the same comparison. A
+notification with the same title leads to the card.
+
 ### Questions
 
 One tap answers a single choice. Several questions share a card and are sent together.
@@ -427,25 +475,40 @@ changes its address; its chats stay.
 
 ## First start
 
-1. What the app is, with one main button: *Set up this phone*. Small ones below it: *Restore a
-   backup* · *Look around first* · *I have a Hermes or OpenClaw server*.
-2. Choose an account, sign in or paste a key, done. The model is chosen for you. Where that one
-   costs money and the provider also has a free one, the last step offers it. A ChatGPT plan is
-   the first in the list. While neither it nor a key of OpenAI is connected, the two are one
-   entry and one page: *Sign in with ChatGPT* is the main button, and the key comes below it.
-3. Who the agent is. Everything has a good default.
-4. **"Your phone is now a server."** Two rows ask for what it needs: notifications, and on
-   Android that the system does not slow the app down. Nothing has to be allowed to go on, and
-   nobody is asked for the same again right after it. An iPhone says that it also answers behind
-   other apps, what to do when iOS has ended it, and shows server mode.
-5. **"Where do you want to write to it?"** The messengers, each with its page, or *Write in the
-   app*: the first chat.
-6. The agent has the first word. It says hello, what it can do, and asks what to call the user. Until it speaks, the empty chat
-   shows its orb at work and proposes nothing. If its account can hold calls, the chat asks first: *Write* or *Talk*. Whoever
+It is made for somebody who has never used an assistant, and each step has a default that suits
+almost everybody. It says "assistant"; agent, server and model are words for later.
+
+1. What the assistant does for you, and one main button, *Get started*. Below it that an AI account is needed
+   and some are free, and a quiet *Other ways to start*: a sheet with *Restore a backup* · *I already have a
+   Hermes or OpenClaw server* · *Look around first*. A backup that is still being restored shows its progress
+   in the place of that button.
+2. *Connect an AI*: what it is for in two sentences, and a few ways. *Easiest* is the sign-in
+   without a key that is free to try; then at most three others, those that are free to try
+   before the names people know, and *All AI providers* with the whole list and its search,
+   which also has servers of one's own. Whoever has an account sees the whole list at once
+   (`suggestedCompanies` decides). Where a sign-in will do, the first account folds the way
+   with a key behind *Use a key instead*. What is sent where and who pays stand above and
+   below the button. A ChatGPT plan is the first in the list. While neither
+   it nor a key of OpenAI is connected, the two are one entry and one page: *Sign in with ChatGPT* is the main
+   button, and the key comes below it. The model is chosen for you: the last step only names it, without prices.
+   Where it costs money and the provider also has a free one, that is offered above it.
+3. **"Name your assistant."** An empty field, whose hint *Assistant* is the name of those who give none, and four
+   ideas as chips. *Customize* is folded: color, character with an example of how it talks, and AI provider.
+   The agent gets the plain orb in that color. An emoji comes only when the user chooses one on its page.
+4. **"Let Nova help you any time."** Two rows ask for what it needs: notifications, and on
+   Android that the system does not slow the app down. Nothing has to be allowed to go on, so nothing here is amber,
+   and nobody is asked for the same again right after it. An iPhone says that it also answers behind
+   other apps, and that swiping the app away ends that. *Start chatting* opens the first chat.
+5. The agent has the first word. It says hello, what it can do in everyday words, and asks what to call the user. Until it
+   speaks, the empty chat shows its orb at work, says that it wants to get to know the user, and proposes nothing. If its
+   account can hold calls, the chat asks first: *Write* or *Talk*. Whoever
    writes before it speaks has their chat, and it does not begin. If nobody answers, the chat proposes what every empty chat does.
 
-Somebody who comes from version 1 sees what has arrived, then steps 4 and 5; the last one is left
-out when a messenger came along. For a server elsewhere there is one field that takes an address, a
+Messengers and the other apps of the phone are no steps of it: they are offered in the chats, once the
+assistant has shown what it is good for.
+
+Somebody who comes from version 1 sees what has arrived, then step 4, which has the switch *Answer all the time*
+for them, and then the list of their chats. For a server elsewhere there is one field that takes an address, a
 setup code or a scanned code; the app finds out whether it is Hermes or OpenClaw and asks only
 what is missing. Machines that announce themselves in the network (OpenClaw, and this app on
 another phone) are listed.
@@ -479,8 +542,38 @@ written there is a field. The keyboard comes with a touch on the field, and only
 the question is gone does the bar have the keys. An answer that did not arrive stands in the field again. Secrets are asked for only in the app.
 While the user writes, the other buttons make room, and the agent waits until the app below has the keys again.
 
-The permanent notification says what is connected. Opened up it also has the address in the network and since when the phone
-answers, with the date, so that no line has to be corrected later. The lock screen shows it without these.
+### The permanent notification
+
+Android insists on one while the agents can be reached, and an iPhone has a Live Activity in its place. The user sees it all day,
+so it is company and not a status report:
+
+```
+ FlutterClaw
+ Vera is here for you                       ◉
+ Next: 7:30 · Morning briefing
+ Ask     Talk                 (opened up)
+```
+
+- **Who**: the orb, the name and the color of the usual agent, if it lives on this phone, or of the first one that does.
+- **What**: the next routine of this phone. Those that run more often than once an hour do not count. Without one:
+  *Just ask, any time.* Nothing about a server, an address, connections or how long it has been running.
+- **When**: only the time within the next 24 hours, then the day of the week or the date. *Tomorrow* would be wrong after
+  midnight, and nothing wakes the phone to correct a line.
+- **Ask** and **Talk** open a new chat with that agent and a conversation. They are not there without an account with which it can
+  think. A tap on the rest opens the app.
+- **No Stop.** The switch for that is in the app. Only what the user may want to end has the button: a conversation with the
+  microphone on, and work that goes on after the app was left. These are about nobody in particular, so they have no orb.
+- **Paused** has the same face and says what is wrong and that the app tries again by itself.
+- With *Show what agents say* off it has no routine. A lock screen that hides private things shows it without one as well, also in
+  place of the work of an agent.
+- It is silent, has no time and no badge, and changes only when its words do. It uses the template of the system, which looks at
+  home on the phone of every maker. Its channel is that of the running work, with the lowest importance that Android accepts for a
+  service. A channel of its own would come back on phones where the user has turned this one off.
+- Swiped away, from Android 13 on, it stays away and the service goes on. It is there again when the service starts anew or the
+  microphone is needed. Work has notifications of its own until then.
+- After a boot the last words are there before Dart runs, without what comes next: the phone may have been off at that time.
+- On an iPhone the lock screen has the orb, the name and the line, and no buttons. *Ask* and *Talk* are in the Dynamic Island when
+  it is held.
 
 ## Lending the phone
 

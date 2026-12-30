@@ -20,7 +20,7 @@
   "phoneServices": "Dịch vụ",
   "phoneFull": "Hết dung lượng",
   "phoneSearchCannot": "Chưa thiết lập đầy đủ",
-  "phoneServicesNone": "Notion, GitHub và các dịch vụ khác hỗ trợ MCP",
+  "phoneServicesNone": "Notion, GitHub và nhiều dịch vụ khác",
   "phoneServicesOn": "{count, plural, other{{count} dịch vụ}}",
   "phoneReachHere": "Chỉ điện thoại này",
   "phoneReachHereWhy": "Thiết bị khác không kết nối được. Ứng dụng trên điện thoại này có thể xin quyền truy cập. Không tốn pin.",

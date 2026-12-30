@@ -39,6 +39,7 @@ import '../features/routines/edit_routine.dart';
 import '../features/routines/routine_page.dart';
 import '../features/routines/routines_page.dart';
 import '../features/search/search_page.dart';
+import '../features/server/connect_page.dart';
 import '../features/server/server_mode_page.dart';
 import '../features/server/server_page.dart';
 import '../features/server/server_test_page.dart';
@@ -67,7 +68,7 @@ import 'navigation/place.dart';
 /// The first page of each destination.
 Widget listOf(Destination destination) => switch (destination) {
   Destination.chats => const ChatsPage(),
-  Destination.server => const ServerPage(),
+  Destination.server => const ConnectPage(),
   Destination.routines => const RoutinesPage(),
   Destination.agents => const AgentsPage(),
   Destination.search => const SearchPage(),
@@ -132,7 +133,7 @@ Widget pageOf(Spot spot) => switch (spot) {
   AccountSpot(:final providerId) => AccountPage(providerId: providerId),
   MachinesSpot() => const MachinesPage(),
   MachineSpot(:final machineId) => MachinePage(machineId: machineId),
-  ThisPhoneSpot() => const ServerPage(isDestination: false),
+  ThisPhoneSpot() => const ServerPage(),
   ServerTestSpot() => const ServerTestPage(),
   ConnectionsSpot() => const ConnectionsPage(),
   ConnectionSpot(:final clientId) => ConnectionPage(clientId: clientId),

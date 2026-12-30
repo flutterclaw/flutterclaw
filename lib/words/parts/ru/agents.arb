@@ -48,7 +48,6 @@
   "agentsRoutinePaused": "На паузе",
   "agentsRoutineFailed": "Прошлый запуск не удался",
   "agentsWho": "Что представляет собой {name}",
-  "agentsHow": "Как работает {name}",
   "agentsPersonality": "Характер",
   "agentsPersonalityNone": "Пока не описан",
   "agentsPersonalityQuote": "«{text}»",
@@ -114,7 +113,7 @@
   "agentsCreate": "Создать: {name}",
   "agentsSoulLater": "Всё это можно изменить позже.",
   "agentsModelMore": "От модели зависит, насколько хорошо агент вас понимает, как быстро работает и сколько стоит.",
-  "agentsModelShared": "Модель по умолчанию",
+  "agentsModelShared": "Как у всех агентов",
   "agentsModelOwn": "Своя модель",
   "agentsModelOwnMore": "Выбрать модель только для этого агента",
   "agentsModelNoAccount": "{name}: нужен аккаунт у провайдера ИИ.",
@@ -339,5 +338,9 @@
   "agentsFileEmpty": "Этот файл пуст",
   "agentsFileCut": "Это только начало: {shown} из {size}.",
   "agentsFileLook": "Показать {name} на весь экран",
-  "agentsFileBroken": "Это изображение нельзя показать"
+  "agentsFileBroken": "Это изображение нельзя показать",
+  "agentsAdvanced": "Дополнительно",
+  "agentsAdvancedMore": "Файлы, модель и что ему можно",
+  "agentsModelAdvanced": "Другие модели на замену, долгие задачи, стиль ответов",
+  "agentsFallbackGone": "Аккаунт модели {model} не подключён"
 }

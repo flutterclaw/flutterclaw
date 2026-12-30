@@ -3,7 +3,7 @@
   "@pickModel": {
     "description": "Title of the sheet on which a model is chosen"
   },
-  "pickModelHint": "Search models",
+  "pickModelHint": "Search all models",
   "pickModelNone": "No model fits “{query}”.",
   "@pickModelNone": {
     "placeholders": {
@@ -38,20 +38,171 @@
   "@pickModelAccounts": {
     "description": "Button; opens the accounts with companies that offer models"
   },
+  "pickModelConnect": "Connect another account",
+  "@pickModelConnect": {
+    "description": "Button below a search that found no model: another AI provider may have it"
+  },
   "pickModelDefault": "Model of the agent",
   "@pickModelDefault": {
     "description": "Choice in a list of models: none of its own"
   },
-  "pickModelContext": "Reads up to {size}",
-  "@pickModelContext": {
-    "description": "How much text a model can take in. size is “128K tokens” or “1M tokens”, as in measureTokens",
+  "pickModelInUse": "In use",
+  "@pickModelInUse": {
+    "description": "Header above the model that answers now"
+  },
+  "pickModelRecommended": "Recommended",
+  "@pickModelRecommended": {
+    "description": "Header above a few models that are a good choice"
+  },
+  "pickModelRecent": "Recent",
+  "@pickModelRecent": {
+    "description": "Header above the models that the user chose last"
+  },
+  "pickModelAll": "All models",
+  "@pickModelAll": {
+    "description": "Header above the accounts, and row that leads to every model"
+  },
+  "pickModelByName": "Another one by its name",
+  "@pickModelByName": {
+    "description": "Row below the few models of an account: leads to a search field that also takes the name of a model that is not in the list"
+  },
+  "pickModelOthers": "Other models",
+  "@pickModelOthers": {
+    "description": "Header above the models that are not in use, when there are few, and row that leads to those without a known maker"
+  },
+  "pickModelOlder": "Older models",
+  "@pickModelOlder": {
+    "description": "Row that unfolds the models that a newer version has replaced"
+  },
+  "pickModelMakers": "More makers",
+  "@pickModelMakers": {
+    "description": "Row that unfolds the less known companies that make models"
+  },
+  "pickModelCount": "{count, plural, one{{count} model} other{{count} models}}",
+  "@pickModelCount": {
+    "description": "How many models an account has, or a company has made. Read aloud, the row shows only the number",
     "placeholders": {
-      "size": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pickModelVia": "via {company}",
+  "@pickModelVia": {
+    "description": "Behind a fact about a model, when it comes through another company than the one that made it. company is an AI provider, such as “OpenRouter”",
+    "placeholders": {
+      "company": {
         "type": "String"
       }
     }
   },
+  "pickModelUnlisted": "{company} doesn’t list this model.",
+  "@pickModelUnlisted": {
+    "description": "Below the model in use, which the AI provider may no longer have. company is an AI provider, such as “OpenAI”",
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "pickModelAbout": "About {model}",
+  "@pickModelAbout": {
+    "description": "Label of a button that shows the facts about a model",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "pickModelAboutThis": "About this model",
+  "@pickModelAboutThis": {
+    "description": "Heading above the facts about one model, whose name follows"
+  },
+  "pickModelUse": "Use this model",
+  "pickModelPrice": "Price",
+  "@pickModelPrice": {
+    "description": "Fact about a model"
+  },
+  "pickModelPriceOf": "{input} in, {output} out per million tokens",
+  "@pickModelPriceOf": {
+    "description": "Exact price of a model: for what it reads and for what it writes",
+    "placeholders": {
+      "input": {
+        "type": "String"
+      },
+      "output": {
+        "type": "String"
+      }
+    }
+  },
+  "pickModelReads": "Reads up to",
+  "@pickModelReads": {
+    "description": "Fact about a model: how much text it can take in. The value next to it is such as “1M tokens”"
+  },
+  "pickModelId": "Exact name",
+  "@pickModelId": {
+    "description": "Fact about a model: how its provider writes it, such as “claude-opus-5-6”"
+  },
+  "pickModelAccount": "Account",
+  "@pickModelAccount": {
+    "description": "Fact about a model: the AI provider through which it is used"
+  },
+  "pickModelBest": "Best for most things",
+  "@pickModelBest": {
+    "description": "Why a model is recommended"
+  },
+  "pickModelBestOf": "Best of {company}",
+  "@pickModelBestOf": {
+    "description": "Why a model is recommended, when there are several accounts. company is an AI provider, such as “OpenAI”",
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "pickModelStrongest": "Most capable",
+  "@pickModelStrongest": {
+    "description": "Why a model is recommended"
+  },
+  "pickModelFast": "Fast and cheap",
+  "@pickModelFast": {
+    "description": "Why a model is recommended"
+  },
+  "pickModelFastPlan": "Fast",
+  "@pickModelFastPlan": {
+    "description": "Why a model is recommended, in an account with a plan, where nothing is paid for each use"
+  },
+  "pickModelCostsMore": "Costs more",
+  "@pickModelCostsMore": {
+    "description": "Behind “Most capable”, when nobody says the exact price"
+  },
+  "pickModelPlanMore": "Uses your plan up faster",
+  "@pickModelPlanMore": {
+    "description": "Behind “Most capable”, in an account with a plan such as that of ChatGPT, whose limit is reached sooner with this model"
+  },
+  "pickModelInPlan": "Part of your plan",
+  "@pickModelInPlan": {
+    "description": "Fact about a model, below “Price”: a plan such as that of ChatGPT pays for it"
+  },
+  "pickModelFree": "Free",
+  "@pickModelFree": {
+    "description": "A model that costs nothing. Also a filter"
+  },
+  "pickModelSees": "Sees pictures",
+  "@pickModelSees": {
+    "description": "Fact about a model. Also a filter"
+  },
+  "pickPriceLow": "Low price",
+  "@pickPriceLow": {
+    "description": "Read aloud in place of “$”, “$$” or “$$$” behind a model. So are the next two"
+  },
+  "pickPriceMedium": "Medium price",
+  "pickPriceHigh": "High price",
   "pickModelNoImages": "Can’t see pictures",
+  "pickAdvanced": "Advanced",
+  "@pickAdvanced": {
+    "description": "Row that unfolds what only few people need"
+  },
   "pickStandInAuto": "Automatic",
   "@pickStandInAuto": {
     "description": "Who answers when a model does not: a model of another account, without the user having to choose it"

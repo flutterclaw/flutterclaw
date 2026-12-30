@@ -52,12 +52,17 @@
   "chatsDeleteTextHere": "整个对话将被删除。此操作无法撤销。",
   "chatsArchiveEmpty": "没有已归档的对话",
   "chatsArchiveEmptyText": "归档对话可以把它收起来，而不会丢失。",
-  "chatsNewsTitle": "你的手机现在是服务器了",
-  "chatsNewsAlways": "应用关闭时，你的智能体也会在 WhatsApp 和其他通讯应用中回复。",
-  "chatsNewsAlwaysApple": "即使你在使用其他应用或手机锁定时，你的智能体也会在 WhatsApp 和其他通讯应用中回复。",
+  "chatsNewsTitle": "新功能",
+  "chatsNewsAlways": "现在，应用关闭时，你的智能体也会在 WhatsApp 和其他通讯应用中回复。",
+  "chatsNewsAlwaysApple": "现在，即使你在使用其他应用或手机锁定时，你的智能体也会在 WhatsApp 和其他通讯应用中回复。",
   "chatsNewsOpen": "应用打开时，你的智能体会在 WhatsApp 和其他通讯应用中回复。",
   "chatsNewsApps": "如果你允许，它们还能使用你手机上的其他应用。",
   "chatsNewsMoved": "版本 1 的更多数据已移入。你可以在“收件箱”中查看。",
-  "chatsNewsServer": "打开“服务器”",
-  "chatsNewsWhatsapp": "继续使用 WhatsApp"
+  "chatsNewsServer": "打开“连接”",
+  "chatsNewsWhatsapp": "继续使用 WhatsApp",
+  "chatsMoreTitle": "让{agent}做更多事",
+  "chatsMoreMessengers": "从 WhatsApp、Telegram 等应用对话",
+  "chatsMoreApps": "让它使用你的应用",
+  "chatsMoreNotices": "开启通知",
+  "chatsMoreClose": "隐藏这些建议"
 }

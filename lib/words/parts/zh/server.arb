@@ -53,10 +53,8 @@
   "serverDimWhy": "适合立在桌上的手机：屏幕保持亮着，几乎全黑，显示时间和智能体的状态。",
   "serverNeedsYou": "等你回应",
   "serverRequests": "{count, plural, other{{count} 个请求在等你}}",
-  "serverRequestsWhy": "请在收件箱中回应",
   "serverBatteryHeld": "Android 限制了本应用",
   "serverBatteryHeldWhy": "消息可能会迟到。请允许应用在后台运行。",
-  "serverMessengerProblem": "{name} 需要检查",
   "serverMessengers": "通讯应用",
   "serverMessengersWhy": "用你每天使用的应用给智能体发消息。",
   "serverConnect": "连接通讯应用",
@@ -138,5 +136,13 @@
   "serverSpaceFine": "可用 {size}",
   "serverSpaceLow": "仅剩 {size} 可用",
   "serverSpaceFull": "空间已满。智能体无法工作。",
-  "serverSpaceUnknown": "手机未提供信息"
+  "serverSpaceUnknown": "手机未提供信息",
+  "serverAlways": "即使应用已关闭，你的智能体也会回复。",
+  "serverAlwaysCharging": "仅在手机充电时。",
+  "serverAdvanced": "高级",
+  "serverAdvancedWhy": "网络、访问权限和耗电",
+  "serverStopped": "你的智能体已停止",
+  "serverStoppedWhy": "它们只在应用打开时回复。点按即可重新启动。",
+  "serverOtherMessengers": "其他通讯应用",
+  "serverEmailNone": "智能体阅读并回复你的邮件"
 }

@@ -57,5 +57,6 @@
   "appOwnerBackup": "에이전트를 백업해요.",
   "appOwnerErase": "FlutterClaw의 모든 데이터를 삭제해요.",
   "appOwnerAccess": "다른 사람이 내 에이전트를 사용할 수 있게 해요.",
-  "appOwnerRestore": "모든 데이터를 백업 내용으로 바꿔요."
+  "appOwnerRestore": "모든 데이터를 백업 내용으로 바꿔요.",
+  "appConnect": "연결"
 }

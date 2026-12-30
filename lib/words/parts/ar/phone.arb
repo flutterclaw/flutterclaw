@@ -20,7 +20,7 @@
   "phoneServices": "الخدمات",
   "phoneFull": "لم تبقَ مساحة",
   "phoneSearchCannot": "لم يكتمل إعداده",
-  "phoneServicesNone": "Notion وGitHub وغيرهما مما يدعم MCP",
+  "phoneServicesNone": "‏Notion وGitHub وغيرهما",
   "phoneServicesOn": "{count, plural, zero{لا خدمات} one{خدمة واحدة} two{خدمتان} few{{count} خدمات} many{{count} خدمة} other{{count} خدمة}}",
   "phoneReachHere": "هذا الهاتف فقط",
   "phoneReachHereWhy": "لا يمكن للأجهزة الأخرى الاتصال. يمكن للتطبيقات على هذا الهاتف طلب الوصول. لا يستهلك البطارية.",

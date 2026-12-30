@@ -95,7 +95,9 @@ abstract interface class Channels {
   /// Forgets settings, secrets and who may write, and ends a link.
   Future<void> remove(String channelId);
 
-  Future<void> decide(String requestId, {required bool allow});
+  /// As `ChannelHub.decide`. Ask with [isOwner] only after the user has shown
+  /// that it is them.
+  Future<void> decide(String requestId, {required bool allow, bool? isOwner});
 }
 
 extension ChannelTrouble on Trouble {

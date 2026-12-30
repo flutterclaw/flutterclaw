@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fc_native/fc_native.dart';
 import 'package:fc_native/testing.dart';
+import 'package:flutterclaw/host/secrets/secret_vault.dart';
 
 /// The system of a phone that can take its time, and refuse.
 final class SlowSystem implements NativeSystem {
@@ -95,4 +96,23 @@ final class SlowSystem implements NativeSystem {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// The keychain of a phone that works.
+final class MemoryVault implements SecretVault {
+  final Map<String, String> _values = {};
+
+  @override
+  Future<String?> read(String key) async => _values[key];
+
+  @override
+  Future<void> write(
+    String key,
+    String value, {
+    bool startsOver = false,
+  }) async => _values[key] = value;
+
+  @override
+  Future<void> delete(String key, {bool startsOver = false}) async =>
+      _values.remove(key);
 }

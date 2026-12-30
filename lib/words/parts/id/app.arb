@@ -57,5 +57,6 @@
   "appOwnerBackup": "Membuat cadangan agen Anda.",
   "appOwnerErase": "Menghapus semua yang ada di FlutterClaw.",
   "appOwnerAccess": "Mengizinkan orang lain memakai agen Anda.",
-  "appOwnerRestore": "Mengganti semuanya dengan isi cadangan."
+  "appOwnerRestore": "Mengganti semuanya dengan isi cadangan.",
+  "appConnect": "Hubungkan"
 }

@@ -28,10 +28,19 @@ extension RunState {
   /// Not a run of Dart: that the agents answer in the background.
   static var serviceId: String { "service" }
 
-  /// The only button of the service.
+  /// The buttons of the service.
   static var stopId: String { "stop" }
 
-  init(_ notice: NativeServiceNotice, since: Date, tint: Tint?) {
+  /// `look` is what the app gave the widgets last. It stands in for a face that Dart does not know
+  /// yet.
+  init(_ notice: NativeServiceNotice, since: Date, look: WidgetSnapshot?) {
+    let orb = notice.orbColors.map(UInt32.init(argb:))
+    let tint = notice.tint.map { Tint(light: UInt32(argb: $0.light), dark: UInt32(argb: $0.dark)) }
+    func button(_ id: String, _ label: String?, opensApp: Bool) -> Button? {
+      label.map {
+        Button(id: id, label: $0, isDestructive: false, needsUnlock: false, opensApp: opensApp)
+      }
+    }
     self.init(
       title: notice.title.shortened(to: Self.titleBytes),
       step: notice.text.shortened(to: Self.stepBytes),
@@ -41,12 +50,13 @@ extension RunState {
       stepsDone: nil,
       stepsTotal: nil,
       buttons: [
-        Button(
-          id: Self.stopId, label: notice.stopLabel, isDestructive: false, needsUnlock: false,
-          opensApp: false)
-      ],
-      tint: tint ?? Tint(light: 0xFF00_0000, dark: 0xFFFF_FFFF),
-      payload: ""
+        button(Self.askId, notice.askLabel, opensApp: true),
+        button(Self.talkId, notice.talkLabel, opensApp: true),
+        button(Self.stopId, notice.stopLabel, opensApp: false),
+      ].compactMap { $0 },
+      tint: tint ?? look?.accent ?? Tint(light: 0xFF00_0000, dark: 0xFFFF_FFFF),
+      payload: notice.agentId ?? "",
+      orb: orb.count == 3 ? orb : look?.orb
     )
   }
 

@@ -13,12 +13,6 @@
   "noticeNotNeeded": "ไม่ต้องทำอะไรแล้ว",
   "noticeRunDone": "เสร็จแล้ว",
   "noticeRunFailed": "ทำไม่เสร็จ",
-  "noticeServiceReachable": "เข้าถึงเอเจนต์ของคุณได้",
-  "noticeServiceReachableText": "คุณหยุดได้ทุกเมื่อ",
-  "noticeServiceLinks": "เชื่อมต่ออยู่: {names}",
-  "noticeServiceClients": "{count, plural, other{อุปกรณ์อื่น {count} เครื่อง}}",
-  "noticeServiceNoLinks": "ตอนนี้ไม่มีอะไรเชื่อมต่ออยู่",
-  "noticeServiceAddress": "ในเครือข่ายของคุณ: {address}",
   "noticePillHide": "ซ่อนสำหรับงานนี้",
   "noticePillMove": "ย้ายไปอีกด้าน",
   "noticeServicePaused": "เอเจนต์ของคุณหยุดพักอยู่",
@@ -41,5 +35,9 @@
   "noticeMessengerText": "จะไม่มีใครได้รับคำตอบที่นั่นจนกว่าคุณจะตรวจดู เปิด FlutterClaw เพื่อดูว่าผิดพลาดอะไร",
   "noticeUnreachable": "เข้าถึงเอเจนต์ของคุณไม่ได้",
   "noticeUnreachableText": "ตอนนี้ Android ไม่ยอมให้ FlutterClaw เริ่มทำงานเอง แอปจะลองอีกครั้งภายหลัง หากคุณเปิดแอปหนึ่งครั้ง จะเข้าถึงเอเจนต์ของคุณได้ทันที",
-  "noticeUnreachableApple": "ตอนนี้ iOS ไม่ให้ FlutterClaw ทำงานในเบื้องหลัง เปิดแอปหนึ่งครั้ง แล้วเอเจนต์ของคุณจะตอบได้อีก"
+  "noticeUnreachableApple": "ตอนนี้ iOS ไม่ให้ FlutterClaw ทำงานในเบื้องหลัง เปิดแอปหนึ่งครั้ง แล้วเอเจนต์ของคุณจะตอบได้อีก",
+  "noticeStandby": "{agent} พร้อมช่วยคุณ",
+  "noticeStandbyAll": "เอเจนต์ของคุณพร้อมช่วยคุณ",
+  "noticeStandbyText": "ถามได้ทุกเมื่อ",
+  "noticeStandbyNext": "ครั้งถัดไป: {time} · {routine}"
 }

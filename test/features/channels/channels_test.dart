@@ -458,13 +458,53 @@ void main() {
       await _tap(tester, find.text(words.channelsMe));
       expect(app.thisPhone.calls, isEmpty);
       await _tap(tester, find.text(words.channelsMe).last);
-      expect(app.thisPhone.calls, [
-        'sender sender-1 true',
-        'save telegram owners',
-      ]);
+      expect(app.thisPhone.calls, ['sender sender-1 true me']);
       expect(app.thisPhone.channels.settings['telegram']!['owners'], [
         '5521007',
       ]);
+      expect(find.text(words.channelsOwners), findsOneWidget);
+    });
+
+    testWidgets('asks who it is once while nobody has said it', (tester) async {
+      final app = channelsApp();
+      app.thisPhone.channels
+        ..put(
+          const ChannelView(
+            id: 'telegram',
+            name: 'Telegram',
+            isConfigured: true,
+            isEnabled: true,
+            state: 'connected',
+            isOwnerKnown: false,
+            unclaimed: ['5521007'],
+          ),
+        )
+        ..settings['telegram'] = {
+          'allow_from': ['5521007'],
+        }
+        ..requests.value = [
+          SenderRequest(
+            id: 'sender-1',
+            channel: 'telegram',
+            senderId: '5521007',
+            code: 'K7Q2',
+            senderName: 'Ben',
+            mayBeOwner: true,
+            isAnswered: true,
+            preview: 'Remind me',
+            createdAt: DateTime.utc(2026),
+          ),
+        ];
+      await _open(tester, app, channelPlace('telegram'));
+      expect(find.text(words.channelsMeTitle), findsOneWidget);
+      expect(find.text(words.channelsMe), findsOneWidget);
+      expect(find.text(words.channelsWhichOn('Telegram')), findsNothing);
+      await tester.pump(const Duration(seconds: 2));
+      await _tap(tester, find.text(words.channelsMe));
+      expect(app.thisPhone.calls, isEmpty);
+      await _tap(tester, find.text(words.channelsMe).last);
+      expect(app.thisPhone.calls, ['sender sender-1 true me']);
+      expect(find.text(words.channelsMeTitle), findsNothing);
       expect(find.text(words.channelsOwners), findsOneWidget);
     });
 

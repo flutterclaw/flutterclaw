@@ -52,12 +52,17 @@
   "chatsDeleteTextHere": "De hele chat wordt verwijderd. Dit kan niet ongedaan worden gemaakt.",
   "chatsArchiveEmpty": "Niets gearchiveerd",
   "chatsArchiveEmptyText": "Archiveer een chat om hem op te bergen zonder hem kwijt te raken.",
-  "chatsNewsTitle": "Je telefoon is nu een server",
-  "chatsNewsAlways": "Je agents antwoorden in WhatsApp en andere berichtenapps, ook als de app gesloten is.",
-  "chatsNewsAlwaysApple": "Je agents antwoorden in WhatsApp en andere berichtenapps, ook terwijl je andere apps gebruikt of de telefoon vergrendeld is.",
+  "chatsNewsTitle": "Wat is er nieuw",
+  "chatsNewsAlways": "Je agents antwoorden nu ook in WhatsApp en andere berichtenapps terwijl de app gesloten is.",
+  "chatsNewsAlwaysApple": "Je agents antwoorden nu ook in WhatsApp en andere berichtenapps terwijl je andere apps gebruikt of de telefoon vergrendeld is.",
   "chatsNewsOpen": "Je agents antwoorden in WhatsApp en andere berichtenapps zolang de app open is.",
   "chatsNewsApps": "Ze kunnen ook de andere apps op je telefoon gebruiken, als je dat toestaat.",
   "chatsNewsMoved": "Er zijn meer gegevens van versie 1 aangekomen. Je vindt ze onder ‘Inbox’.",
-  "chatsNewsServer": "Server openen",
-  "chatsNewsWhatsapp": "Doorgaan met WhatsApp"
+  "chatsNewsServer": "‘Koppelen’ openen",
+  "chatsNewsWhatsapp": "Doorgaan met WhatsApp",
+  "chatsMoreTitle": "Haal meer uit {agent}",
+  "chatsMoreMessengers": "Chat via WhatsApp, Telegram en meer",
+  "chatsMoreApps": "Laat hem je apps gebruiken",
+  "chatsMoreNotices": "Meldingen aanzetten",
+  "chatsMoreClose": "Deze suggesties verbergen"
 }

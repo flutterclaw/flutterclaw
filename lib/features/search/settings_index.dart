@@ -86,7 +86,7 @@ List<SettingsEntry> settingsIndex(
     entry(
       const ThisPhoneSpot(),
       FcIcon.phone,
-      words.appServer,
+      words.settingsThisPhone,
       words.searchWordsPhone,
     ),
     entry(
@@ -133,21 +133,21 @@ List<SettingsEntry> settingsIndex(
       FcIcon.mail,
       words.emailTitle,
       words.searchWordsEmail,
-      within: words.appServer,
+      within: words.appConnect,
     ),
     entry(
       const WebSearchSpot(),
       FcIcon.search,
       words.servicesSearch,
       words.searchWordsWebSearch,
-      within: words.appServer,
+      within: words.settingsThisPhone,
     ),
     entry(
       const LinuxSpot(),
       FcIcon.terminal,
       words.phoneLinux,
       words.searchWordsLinux,
-      within: words.appServer,
+      within: words.settingsThisPhone,
     ),
     entry(
       const VoiceSpot(),

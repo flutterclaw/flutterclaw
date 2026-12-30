@@ -64,9 +64,9 @@
   },
   "askForChat": "Allow for this chat",
   "askAlways": "Always allow",
-  "askCoversAlways": "From now on this is allowed: {what}. You can take it back on the page of the agent, under “When it asks”.",
+  "askCoversAlways": "From now on this is allowed: {what}. You can take it back on the page of the agent, under “Advanced”, then “When it asks”.",
   "@askCoversAlways": {
-    "description": "What the answer “Always allow” allows. what is a text in small letters from the phrases, such as “adding events to your calendar”, or English from another machine. “When it asks” is agentsAsking",
+    "description": "What the answer “Always allow” allows. what is a text in small letters from the phrases, such as “adding events to your calendar”, or English from another machine. “Advanced” is agentsAdvanced, “When it asks” is agentsAsking",
     "placeholders": {
       "what": {
         "type": "String"

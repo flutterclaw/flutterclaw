@@ -48,7 +48,6 @@
   "agentsRoutinePaused": "Призупинено",
   "agentsRoutineFailed": "Минулого разу — помилка",
   "agentsWho": "Про агента {name}",
-  "agentsHow": "Як працює {name}",
   "agentsPersonality": "Характер",
   "agentsPersonalityNone": "Ще не написано",
   "agentsPersonalityQuote": "«{text}»",
@@ -114,7 +113,7 @@
   "agentsCreate": "Створити: {name}",
   "agentsSoulLater": "Усе це можна змінити пізніше.",
   "agentsModelMore": "Модель визначає, наскільки добре агент вас розуміє, як швидко працює й скільки коштує.",
-  "agentsModelShared": "Модель за замовчуванням",
+  "agentsModelShared": "Як у всіх агентів",
   "agentsModelOwn": "Власна модель",
   "agentsModelOwnMore": "Виберіть модель лише для цього агента",
   "agentsModelNoAccount": "{name}: потрібен обліковий запис у постачальника ШІ.",
@@ -339,5 +338,9 @@
   "agentsFileEmpty": "Цей файл порожній",
   "agentsFileCut": "Це лише початок: {shown} з {size}.",
   "agentsFileLook": "Показати {name} на весь екран",
-  "agentsFileBroken": "Це зображення неможливо показати"
+  "agentsFileBroken": "Це зображення неможливо показати",
+  "agentsAdvanced": "Додатково",
+  "agentsAdvancedMore": "Файли, модель і що йому можна",
+  "agentsModelAdvanced": "Інші моделі на заміну, довгі завдання, стиль відповідей",
+  "agentsFallbackGone": "Обліковий запис моделі {model} не підключено"
 }

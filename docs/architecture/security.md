@@ -345,14 +345,15 @@ is turned on. Whoever is not in `allow_from` or `owners` is then a stranger stil
 no files and no approval. The personality and the instructions of the agent (`SOUL.md` and `AGENTS.md`) apply there as in a
 group, so nothing private belongs in them. All that a stranger writes is marked as text from elsewhere. Their messages start no
 routine. When the owner adds the person, a new conversation begins with the rights of a contact, or the one goes on that they had
-in version 1.
+in version 1. When it turns out to be the owner, the same conversation goes on with their rights, unless they have one already.
 
 Only the owner lets somebody in, with one exception: where version 1 answered everybody and only one person ever wrote in private,
 the update takes them for the user and [lets them in](migration.md#where-everybody-could-write). That gives the rights of a contact,
 which they had before, and not those of an owner.
 
 Another machine can be the one who writes, also in the name of somebody whom the owner let in. `StrangerBrake` takes at most 60
-messages in an hour from one person who is not the owner, and 120 from one person in a group. Then that chat gets nothing for
+messages in an hour from one person who is not the owner, and 120 from one person in a group. While nobody has said who
+the owner is, it is three times as many for somebody who may be them. Then that chat gets nothing for
 six hours, in a group only that person, and the owner is told, once in 30 days for each of them.
 
 Letting somebody write is a big permission. They talk to the same agent as the owner: its
@@ -367,6 +368,32 @@ so can the name of a group. An owner is made only in the app, or by a client tha
 administer: neither a message nor a member of a group can do it. When the app asks which of
 these is you, compare the id, or the code of the request with the one in your own chat. After the
 update from version 1 that question can name people who are not let in, because everybody could write to it.
+
+Until the owner has said which account is theirs (`ChannelRules.saysOwners`), they are treated like anybody else, and would not
+know why their agent sets no reminder. So the app asks, with the card of a stranger: **Is this you?** It names the person, their
+account and what they wrote. It asks about whoever knocks, and also about whoever gets answers already, because they are let in or
+because everybody may write (`SenderRequest.isAnswered`). In a messenger nothing is asked, and nobody becomes an owner by saying that
+they are.
+
+- **This is me** asks once more, needs what an approval needs on this phone, and makes the account an owner. The tools and the
+  prompt of the chat are made anew with the next message.
+- **How to tell.** Anybody can take the name of the owner. So the card names what only the owner has in their own chat: the code
+  that was sent there or, for somebody who gets answers already and has no code, the message with the time at which it was sent.
+- **No, somebody else** changes nothing for somebody who gets answers, and they are not asked about again. For somebody who knocks,
+  the question follows whether they may write.
+- With a number of the agent on WhatsApp the account itself is in `owners` from the beginning. It says nothing about the user, so
+  the app asks all the same.
+- At most three who knock can wait, and three who get answers. When three knock, the card says that the owner may be missing and
+  can write again after an answer. A code in a chat has to stay good, so nobody takes a place from them. Of those who get
+  answers, the oldest makes room after an hour, so the owner is found among many. The phone notifies about each of them once.
+- As soon as the owner is known, nobody who waits is taken for them (`SenderDesk.settle`).
+- A client of the [gateway](#the-gateway) sees only those who get no answer yet, and lets them in as contacts.
+
+The agent is told in its prompt that this account is not confirmed as one of its owner's (`ChatStanding`), that reminders, the
+calendar and the rest are off for that reason and no other, and how the owner confirms an account: with the question, if it is open,
+and else with **Add yourself** on the page of the messenger. It says so once, when somebody asks for such a thing. Neither the agent nor
+the answer to somebody who knocks says whether the owner is known there, because that would tell a stranger that it is worth
+passing for them.
 
 Where a person has several ids, such as a number and one without it, each counts that the messenger gives with the message.
 A number can change hands, so a message is never judged by the ids of an earlier one. What the phone remembers of them
@@ -1147,7 +1174,7 @@ MCP servers and routines.
 
 Without the lock, a minute is enough to make an access key, to sign in from another device, or
 to make a backup without a password and take it along. Keys and devices are listed under
-*Server, Who has access* with their last use and can be removed there.
+*Connect, Advanced, Who has access* with their last use and can be removed there.
 Nothing tells of a backup afterwards.
 
 Turning the lock on and off asks once. *Delete everything* turns it off with all other

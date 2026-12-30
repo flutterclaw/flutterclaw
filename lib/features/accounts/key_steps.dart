@@ -64,6 +64,18 @@ class KeySteps extends ConsumerWidget {
                   ),
                 ),
               ),
+            if (company.id == 'anthropic')
+              FcRow(
+                icon: FcIcon.info,
+                title: words.accountsClaudeCredits,
+                subtitle: words.accountsClaudeCreditsText,
+                onTap: () => unawaited(
+                  attempt(
+                    context,
+                    () => ref.read(outsideProvider).browse(_claudeCredits),
+                  ),
+                ),
+              ),
           ],
         ),
         GuideStep(
@@ -111,6 +123,12 @@ class KeySteps extends ConsumerWidget {
     );
   }
 }
+
+/// How the owner of a Claude plan gets the credits it includes. Apps of others
+/// may not sign in with such a plan, so this is the way to use one here.
+final Uri _claudeCredits = Uri.parse(
+  'https://support.claude.com/en/articles/17154008',
+);
 
 /// What was typed as a region, or null when nothing was.
 String? typedRegion(TextEditingController field) {

@@ -53,10 +53,8 @@
   "serverDimWhy": "สำหรับโทรศัพท์ที่ตั้งบนโต๊ะ: หน้าจอเปิดค้างไว้เกือบมืดสนิท แสดงเวลาและสถานะของเอเจนต์ของคุณ",
   "serverNeedsYou": "รอคุณอยู่",
   "serverRequests": "{count, plural, other{{count} คำขอรอคุณอยู่}}",
-  "serverRequestsWhy": "ตอบในกล่องเข้า",
   "serverBatteryHeld": "Android ทำให้แอปนี้ช้าลง",
   "serverBatteryHeldWhy": "ข้อความอาจมาช้า อนุญาตให้แอปทำงานในเบื้องหลัง",
-  "serverMessengerProblem": "{name} ต้องตรวจสอบ",
   "serverMessengers": "แอปส่งข้อความ",
   "serverMessengersWhy": "ส่งข้อความถึงเอเจนต์ของคุณจากแอปที่คุณใช้ทุกวัน",
   "serverConnect": "เชื่อมต่อแอปส่งข้อความ",
@@ -138,5 +136,13 @@
   "serverSpaceFine": "ว่าง {size}",
   "serverSpaceLow": "ว่างเพียง {size}",
   "serverSpaceFull": "ไม่มีพื้นที่เหลือ เอเจนต์ทำงานไม่ได้",
-  "serverSpaceUnknown": "โทรศัพท์ไม่ได้บอก"
+  "serverSpaceUnknown": "โทรศัพท์ไม่ได้บอก",
+  "serverAlways": "เอเจนต์ของคุณตอบแม้ปิดแอปอยู่",
+  "serverAlwaysCharging": "เฉพาะขณะที่โทรศัพท์เสียบชาร์จอยู่",
+  "serverAdvanced": "ขั้นสูง",
+  "serverAdvancedWhy": "เครือข่าย การเข้าถึง และพลังงาน",
+  "serverStopped": "เอเจนต์ของคุณหยุดแล้ว",
+  "serverStoppedWhy": "ตอนนี้ตอบเฉพาะขณะเปิดแอป แตะเพื่อเริ่มอีกครั้ง",
+  "serverOtherMessengers": "แอปส่งข้อความอื่น",
+  "serverEmailNone": "เอเจนต์อ่านและตอบอีเมลของคุณ"
 }

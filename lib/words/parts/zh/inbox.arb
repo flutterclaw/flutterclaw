@@ -96,5 +96,11 @@
   "inboxSenderNo": "不允许此人",
   "inboxGroupNo": "不允许此群",
   "inboxSenderDone": "{name} 现在可以给你的智能体发消息了",
-  "inboxGroupDone": "该群组现在可以给你的智能体发消息了"
+  "inboxGroupDone": "该群组现在可以给你的智能体发消息了",
+  "inboxSenderName": "名称",
+  "inboxSenderSent": "发送时间",
+  "inboxSenderFull": "最多只能有 {count} 人同时等待。如果其中没有你，请先回复他们，然后再给你的智能体发消息。",
+  "inboxSenderMeWho": "如果这是你自己发的，请确认。之后你的智能体在那里也会为你做它在应用中做的一切，例如提醒。",
+  "inboxSenderOther": "不，是别人",
+  "inboxSenderMeDone": "你的智能体现在在 {messenger} 上认识你了。请在那里再向它提一次。"
 }

@@ -48,7 +48,6 @@
   "agentsRoutinePaused": "Dijeda",
   "agentsRoutineFailed": "Terakhir gagal",
   "agentsWho": "Siapa {name}",
-  "agentsHow": "Cara kerja {name}",
   "agentsPersonality": "Kepribadian",
   "agentsPersonalityNone": "Belum ditulis",
   "agentsPersonalityQuote": "“{text}”",
@@ -114,7 +113,7 @@
   "agentsCreate": "Buat {name}",
   "agentsSoulLater": "Semua ini bisa Anda ubah nanti.",
   "agentsModelMore": "Model menentukan seberapa baik agen memahami Anda, seberapa cepat, dan berapa biayanya.",
-  "agentsModelShared": "Model bawaan",
+  "agentsModelShared": "Sama dengan semua agen",
   "agentsModelOwn": "Model sendiri",
   "agentsModelOwnMore": "Pilih model khusus untuk agen ini",
   "agentsModelNoAccount": "{name} butuh akun di penyedia AI.",
@@ -339,5 +338,9 @@
   "agentsFileEmpty": "File ini kosong",
   "agentsFileCut": "Ini baru bagian awalnya: {shown} dari {size}.",
   "agentsFileLook": "Tampilkan {name} dalam layar penuh",
-  "agentsFileBroken": "Gambar ini tidak bisa ditampilkan"
+  "agentsFileBroken": "Gambar ini tidak bisa ditampilkan",
+  "agentsAdvanced": "Lanjutan",
+  "agentsAdvancedMore": "File, model, dan apa yang boleh dilakukan",
+  "agentsModelAdvanced": "Model pengganti lain, tugas panjang, gaya jawaban",
+  "agentsFallbackGone": "Akun untuk {model} tidak terhubung"
 }

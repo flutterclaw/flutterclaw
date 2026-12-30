@@ -20,7 +20,7 @@
   "phoneServices": "Servizi",
   "phoneFull": "Spazio esaurito",
   "phoneSearchCannot": "Configurazione incompleta",
-  "phoneServicesNone": "Notion, GitHub e altri che usano MCP",
+  "phoneServicesNone": "Notion, GitHub e altri",
   "phoneServicesOn": "{count, plural, one{{count} servizio} other{{count} servizi}}",
   "phoneReachHere": "Solo questo telefono",
   "phoneReachHereWhy": "Gli altri dispositivi non possono collegarsi. Le app di questo telefono possono chiedere l’accesso. Non consuma batteria.",

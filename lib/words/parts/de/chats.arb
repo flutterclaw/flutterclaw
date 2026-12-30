@@ -52,12 +52,17 @@
   "chatsDeleteTextHere": "Der ganze Chat wird gelöscht. Das lässt sich nicht rückgängig machen.",
   "chatsArchiveEmpty": "Nichts archiviert",
   "chatsArchiveEmptyText": "Archiviere einen Chat, um ihn wegzulegen, ohne ihn zu verlieren.",
-  "chatsNewsTitle": "Dein Telefon ist jetzt ein Server",
-  "chatsNewsAlways": "Deine Agenten antworten in WhatsApp und anderen Messengern, auch wenn die App geschlossen ist.",
-  "chatsNewsAlwaysApple": "Deine Agenten antworten in WhatsApp und anderen Messengern, auch während du andere Apps nutzt oder das Telefon gesperrt ist.",
+  "chatsNewsTitle": "Was ist neu",
+  "chatsNewsAlways": "Deine Agenten antworten jetzt auch in WhatsApp und anderen Messengern, während die App geschlossen ist.",
+  "chatsNewsAlwaysApple": "Deine Agenten antworten jetzt auch in WhatsApp und anderen Messengern, während du andere Apps nutzt oder das Telefon gesperrt ist.",
   "chatsNewsOpen": "Deine Agenten antworten in WhatsApp und anderen Messengern, während die App geöffnet ist.",
   "chatsNewsApps": "Sie können auch die anderen Apps auf deinem Telefon nutzen, wenn du das erlaubst.",
   "chatsNewsMoved": "Weitere Daten aus Version 1 sind da. Du findest sie unter „Eingang“.",
-  "chatsNewsServer": "Server öffnen",
-  "chatsNewsWhatsapp": "Mit WhatsApp weitermachen"
+  "chatsNewsServer": "„Verbinden“ öffnen",
+  "chatsNewsWhatsapp": "Mit WhatsApp weitermachen",
+  "chatsMoreTitle": "Hol mehr aus {agent} heraus",
+  "chatsMoreMessengers": "Chatte über WhatsApp, Telegram und mehr",
+  "chatsMoreApps": "Lass ihn deine Apps nutzen",
+  "chatsMoreNotices": "Mitteilungen aktivieren",
+  "chatsMoreClose": "Diese Vorschläge ausblenden"
 }

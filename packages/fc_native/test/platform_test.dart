@@ -87,7 +87,6 @@ void main() {
     final notice = NativeServiceNotice(
       title: 'FlutterClaw',
       text: 'Ready',
-      stopLabel: 'Stop',
       usesMicrophone: false,
     );
     await expectLater(

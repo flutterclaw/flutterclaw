@@ -5,11 +5,11 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/features/accounts/accounts_page.dart';
 import 'package:flutterclaw/features/agents/agent_page.dart';
 import 'package:flutterclaw/features/agents/agents_page.dart';
 import 'package:flutterclaw/features/chats/chats_page.dart';
 import 'package:flutterclaw/features/chats/new_chat_bar.dart';
-import 'package:flutterclaw/features/server/server_page.dart';
 import 'package:flutterclaw/features/settings/about_page.dart';
 import 'package:flutterclaw/features/settings/settings_page.dart';
 import 'package:flutterclaw/local/this_phone.dart' show ChannelView;
@@ -57,7 +57,9 @@ void main() {
     expect(find.semantics.byLabel('Chats, 1 needs you'), findsOne);
   });
 
-  testWidgets('the server counts what the owner has to mend', (tester) async {
+  testWidgets('the messengers count what the owner has to mend', (
+    tester,
+  ) async {
     final app = TestApp();
     await app.pump(tester, look: AppLooks.material);
     app.thisPhone.channels.put(
@@ -70,7 +72,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.semantics.byLabel('Server, 1 problem'), findsOne);
+    expect(find.semantics.byLabel('Connect, 1 problem'), findsOne);
   });
 
   testWidgets('settings cover everything and have pages', (tester) async {
@@ -414,7 +416,7 @@ void main() {
 
         app.navigator.cover(const SettingsCover());
         await tester.pumpAndSettle();
-        expect(find.byType(ServerPage), findsOneWidget);
+        expect(find.byType(AccountsPage), findsOneWidget);
         // Back leaves the settings, and not the page nobody has opened.
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
@@ -429,13 +431,13 @@ void main() {
         look: AppLooks.iPad,
         at: const Place(covers: [SettingsCover()]),
       );
-      expect(find.byType(ServerPage), findsOneWidget);
+      expect(find.byType(AccountsPage), findsOneWidget);
       tester.view.physicalSize = Size(
         400 * tester.view.devicePixelRatio,
         834 * tester.view.devicePixelRatio,
       );
       await tester.pumpAndSettle();
-      expect(find.byType(ServerPage), findsNothing);
+      expect(find.byType(AccountsPage), findsNothing);
       expect(find.byType(SettingsPage), findsOneWidget);
       expect(app.navigator.place.covers, [const SettingsCover()]);
 
@@ -443,11 +445,11 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byType(SettingsPage),
-          matching: find.text('Server'),
+          matching: find.text('AI account'),
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(ServerPage), findsOneWidget);
+      expect(find.byType(AccountsPage), findsOneWidget);
     });
 
     for (final (name, text) in [

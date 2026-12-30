@@ -88,6 +88,7 @@ final class HermesModelBook implements ModelBook {
         (final provider?, final model?) => _idOf(provider, model),
         (_, final model) => model,
       },
+      defaultProvider: options.provider,
     );
     _loaded = (agentId, _clock.elapsed());
   }
@@ -116,15 +117,27 @@ final class HermesModelBook implements ModelBook {
   Iterable<ModelOption> _optionsOf(HermesModelProvider provider) sync* {
     for (final model in provider.models) {
       if (provider.unavailableModels.contains(model)) continue;
-      final facts = provider.capabilities[model] ?? const {};
+      final abilities = provider.capabilities[model] ?? const {};
+      final facts = provider.modelFacts?[model];
       yield ModelOption(
         id: _idOf(provider.slug, model),
-        name: model,
+        name: facts?.text('name') ?? model,
         provider: provider.slug,
         providerName: provider.name,
-        efforts: _effortsOf(facts),
+        efforts: _effortsOf(abilities),
         seesImages: provider.visionModels[model],
-        contextWindow: facts.integer('context_window'),
+        contextWindow:
+            facts?.integer('context_window') ??
+            abilities.integer('context_window'),
+        price: switch ((
+          facts?.number('input_price'),
+          facts?.number('output_price'),
+        )) {
+          (final input?, final output?) => (input: input, output: output),
+          _ => null,
+        },
+        isFeatured: provider.featuredModels.contains(model),
+        isListed: provider.modelFacts == null || facts != null,
         warning: provider.warning,
       );
     }

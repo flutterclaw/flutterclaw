@@ -240,6 +240,7 @@ void main() {
       await chat.setModel(model('fake-model'));
       await chat.setEffort('high');
       expect(chat.details.value.modelId, 'fake-model');
+      expect(chat.details.value.modelProvider, 'fake');
       expect(chat.details.value.effort, 'high');
       say('Hello');
       await viewer.sees(['me: Hello', 'agent: ok']);
@@ -259,6 +260,7 @@ void main() {
       );
       await chat.setModel(model('other-model'));
       await until(() => chat.details.value.modelId == 'other-model');
+      expect(chat.details.value.modelProvider, 'fake');
       say('Hello again');
       await viewer.sees([
         'me: Hello',

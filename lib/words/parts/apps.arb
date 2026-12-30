@@ -128,6 +128,6 @@
   "appsAway": "When you are not there",
   "appsWake": "Wake the screen",
   "appsWakeMore": "For routines and messages from you while the phone lies around. Agents use other apps then as if you had unlocked it.",
-  "appsWakeOffMore": "Only a phone that answers all the time does this. You turn that on in “Server”.",
+  "appsWakeOffMore": "Only a phone that answers all the time does this. You turn that on in “Connect”.",
   "appsWakeLock": "A phone with a PIN, a pattern or a fingerprint stays locked, and agents can’t use other apps until you unlock it. A lock that opens with a swipe is no obstacle."
 }

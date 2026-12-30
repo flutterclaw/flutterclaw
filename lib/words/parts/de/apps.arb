@@ -45,6 +45,6 @@
   "appsAway": "Wenn du nicht da bist",
   "appsWake": "Bildschirm aufwecken",
   "appsWakeMore": "Für Routinen und Nachrichten von dir, während das Telefon irgendwo liegt. Agenten nutzen dann andere Apps, als hättest du es entsperrt.",
-  "appsWakeOffMore": "Das kann nur ein Telefon, das immer antwortet. Das aktivierst du unter „Server“.",
+  "appsWakeOffMore": "Das macht nur ein Telefon, das immer antwortet. Du aktivierst das unter „Verbinden“.",
   "appsWakeLock": "Ein Telefon mit PIN, Muster oder Fingerabdruck bleibt gesperrt, und Agenten können andere Apps erst nutzen, wenn du es entsperrst. Eine Sperre, die sich mit Wischen öffnet, ist kein Hindernis."
 }

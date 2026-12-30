@@ -324,7 +324,8 @@ final class MachineSpot extends Spot {
   List<String> get arguments => [machineId];
 }
 
-/// The page of `Destination.server`, from a place that is not one of the tabs.
+/// This phone as a server, with all that is technical. `Destination.server` leads
+/// to it, and so do the settings.
 final class ThisPhoneSpot extends Spot {
   const ThisPhoneSpot();
 

@@ -96,6 +96,7 @@ final class ChatView {
       ref: ref.isUnborn ? null : ref,
       title: facts.title,
       modelId: model,
+      modelProvider: chosen?.model == null ? facts.provider : chosen?.provider,
       modelName: model?.split('/').last,
       effort: chosen?.effort ?? facts.effort,
       contextUsed: facts.contextUsed,

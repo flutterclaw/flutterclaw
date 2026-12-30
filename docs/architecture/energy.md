@@ -14,7 +14,7 @@ decides.
 
 `energy.mode` on `auto`, the default on both systems, means *All the time* as soon as the phone has an agent
 and an account, a messenger, or is open to the network. That is what a phone that
-answers is for, and the permanent notification of Android and the Live Activity of iOS say so and can end it.
+answers is for, and the permanent notification of Android and the Live Activity of iOS show it. The user ends it in the app.
 A phone that comes from version 1 keeps what it did there: `auto_start` becomes `always`, or `open`
 if the user had turned it off.
 
@@ -42,11 +42,10 @@ served, and `ServiceStopped` and `Woken` tell of it. It does not begin for work 
 | A live call | The silence rests: a call keeps the app awake by itself |
 | Low Power Mode | It goes on. The [policy](#one-policy) saves instead |
 | iOS needs the memory, the phone restarts, or the user swipes the app away | It is over until somebody opens the app, and the page *Server* says so. When iOS itself starts the app, such as for a routine, it is tried as well |
-| The user presses *Stop* in the Live Activity | It is over until the app is opened, or *Start now* on *Server* |
 | iOS refuses it in the background | A notification says once that the app has to be opened |
 
-The Live Activity says that the agents answer, what is connected, and which messenger was active last and when, without
-names of people and texts. A tap opens *Server*. iOS lets it begin only while the app is on the screen, and takes it away
+The Live Activity shows the agent and the next routine, see [design.md](design.md#the-permanent-notification). A tap opens the
+app. iOS lets it begin only while the app is on the screen, and takes it away
 after eight hours at most; the app goes on without it, and shows it again the next time it is opened. If the silence
 cannot be brought back it says that the app has to be opened, and it goes when the hold ends.
 
@@ -77,8 +76,9 @@ battery that may cost is the user's choice, `energy.reliability`:
 
 **Battery optimization.** Android delays the network and the alarms of an app in Doze, and
 from version 12 on lets it start its service from the background only with an exception. So the
-app asks for one: after the setup, or when a messenger or the setting has made the agents
-reachable all the time, as soon as no page covers the app. Whoever says no is asked again
+app asks for one. The last step of the first start has the row **Run in the background**, which shows the question of the
+system at once. Whoever did not pass that step with the agents reachable, such as after restoring a backup, is asked
+when they are reachable all the time or while charging, as soon as no page covers the app. Whoever says no is asked again
 only after Android has ended the agents, and not within 14 days. *Continue* shows the question of the system
 (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), or on a phone without it the page with the switch. The row **Battery use** on *Server*
 does the same at any time.
@@ -94,11 +94,11 @@ Nobody looks at a phone that lies on a shelf, so what stops there has to come ba
 | Android does not let the service start | Each wake is another chance, and the pulse comes once an hour. The user hears of it once until it runs again or the app was opened, however many processes try |
 | Android has no urgent time left for an alarm or a button of a notification | From version 12 on such a job is granted a few minutes a day. When they are used up, `WakeWindow` asks for an ordinary job. That one also starts at once while the phone is awake, and may wait while it sleeps |
 | The phone is unplugged in the mode *While the phone charges* | The service ends. When an agent still works or a call goes on, it stays until that is over, because Android would not let it begin again without the app on the screen |
-| The user presses *Stop* | Everything stops until the app is opened. A restart, an update, the charger and a routine do not undo it. Whoever has the app open starts it again with *Start now* on *Server* |
+| The user presses *Stop* in the notification of work or of a conversation | Everything stops until the app is opened. A restart, an update, the charger and a routine do not undo it. Whoever has the app open starts it again on *Connect*, or with *Start now* on *Server* |
 | The agent ends by itself | It starts again at once, but only once in ten minutes. The ports of the one before can still be taken for a moment, so the gateway tries five times within a quarter of an hour. What it left open on the phone ends with it: the control of other apps, and a question nobody waits for any more |
 | It cannot start, or has ended twice | The service stays, says that the agents are paused, and `Recovery` tries again after 1, 5 and 15 minutes and then every hour. The user hears of it once, until the agents have worked for ten minutes |
 | The app itself ended three times within ten seconds of its start | `StartGuard` starts it without the agents, so that the chats can be read. With nobody looking they get another chance after 15 minutes, 1 hour and then every 6 hours. An open app asks the user instead |
-| A messenger or an account cannot go on without the user | A notification for each, once until it works again. It leads to the page where it is mended, and stays when the app is only opened. The runtime tells of a link that is over and of a blocked number (`StopNotice`), and the app of every other messenger, a refused key and used up credit (`BrokenThings`). The tab *Server* counts them, and the inbox and *Server* say what to do |
+| A messenger or an account cannot go on without the user | A notification for each, once until it works again. It leads to the page where it is mended, and stays when the app is only opened. The runtime tells of a link that is over and of a blocked number (`StopNotice`), and the app of every other messenger, a refused key and used up credit (`BrokenThings`). The tab *Connect* counts them, and the inbox and *Connect* say what to do |
 | The agents were gone for 15 minutes or more | When they are back a notification says from when to when, and why. *Server* shows it as well |
 
 The service writes down that it is alive with each pulse and when the phone is turned off
@@ -179,7 +179,7 @@ nothing of each other: the phone sleeps when both are gone, and letting go of on
 
 "Every day at eight" means eight, so there is one exact alarm for the next routine. A [reminder](runtime.md#reminders)
 has one of its own, which shows a finished notification without starting the agent, so it costs next
-to nothing. Something that must ring on a silent phone belongs in the clock app; the tool `alarm`
+to nothing. One that also comes to a chat uses the alarm of the routines, and needs the network and no model. Something that must ring on a silent phone belongs in the clock app; the tool `alarm`
 puts it there.
 
 | | A routine starts |
@@ -220,8 +220,8 @@ without looking again and again.
 The pill that shows other work above the apps costs less: it does not keep the screen on, has no animation, and changes
 when the agent does something else, at most once a second. The app hears of the screen going on and off only as long as there is
 something to show. With the screen off there is no window. Its only timers are the four seconds before it comes and the moment in
-which it shows the end. The details of the permanent notification change when something connects, when the address is
-another one and when the service starts, and nothing wakes the phone for them.
+which it shows the end. The permanent notification changes when the next routine, the agent or the language is another one,
+and nothing wakes the phone for it.
 
 ## What it costs to wait for something
 
@@ -246,7 +246,7 @@ A routine that looks around every 30 minutes is one at set times: 48 requests a 
 
 ## When the app leaves the screen of an iPhone
 
-This is about a phone that is not [held](#an-iphone-behind-other-apps): by choice, after *Stop*, or because something took the sound.
+This is about a phone that is not [held](#an-iphone-behind-other-apps): by choice, or because something took the sound.
 Work that is under way holds a lease, and iOS gives all leases together some seconds, about
 half a minute. Then they expire, the turn stands still, and it goes on when the app is
 opened or woken again. Some things last longer:

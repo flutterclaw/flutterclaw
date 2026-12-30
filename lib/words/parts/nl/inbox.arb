@@ -96,5 +96,11 @@
   "inboxSenderNo": "Deze persoon niet",
   "inboxGroupNo": "Deze groep niet",
   "inboxSenderDone": "{name} kan je agents nu berichten sturen",
-  "inboxGroupDone": "De groep kan je agents nu berichten sturen"
+  "inboxGroupDone": "De groep kan je agents nu berichten sturen",
+  "inboxSenderName": "Naam",
+  "inboxSenderSent": "Verzonden",
+  "inboxSenderFull": "Er kunnen maar {count} mensen tegelijk wachten. Ben jij er niet bij, beantwoord deze dan eerst en schrijf daarna opnieuw aan je agent.",
+  "inboxSenderMeWho": "Heb je dit zelf geschreven, bevestig het dan. Je agent doet daar dan alles voor je wat hij in de app doet, zoals herinneringen.",
+  "inboxSenderOther": "Nee, iemand anders",
+  "inboxSenderMeDone": "Je agent kent je nu op {messenger}. Vraag het daar opnieuw."
 }

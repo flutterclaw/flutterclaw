@@ -18,7 +18,7 @@
   "askOffline": "{machine}は接続されていません。接続が戻ったら回答できます。",
   "askForChat": "このチャットで許可",
   "askAlways": "常に許可",
-  "askCoversAlways": "今後、次のことが許可されます：{what}。エージェントのページの「確認するタイミング」で取り消せます。",
+  "askCoversAlways": "今後、次のことが許可されます：{what}。エージェントのページの「詳細設定」にある「確認するタイミング」で取り消せます。",
   "askCoversChat": "このチャットでは次のことが許可されます：{what}。",
   "askCoversAnything": "この種類のすべての操作",
   "askRunsOn": "{place}で実行",

@@ -51,7 +51,8 @@ Some things need the user or are theirs to change, so that page does not only te
 - Version 1 did not know which account of a messenger is the user's own. The people who
   were let in come over as people who may write, and `owners` stays unset. For each such
   messenger the app asks which of them is the user, and the page of the messenger asks as
-  well until there is an answer, even if that is "none of these". Where version 1 answered
+  well until there is an answer. Whoever writes meanwhile is asked about with a [card](security.md#channels),
+  in the inbox and as a notification. All of this ends with the answer, even if that is "none of these". Where version 1 answered
   everybody, [those who wrote](#where-everybody-could-write) are in that question too.
 - Routines that ran every day and now run only on the days in their schedule are named,
   and a tap opens them.
@@ -215,7 +216,7 @@ copied. No more than one line of a transcript is in memory at a time.
 | `config.json`: `live_voice_name`, `live_voice_model_id` | `voice_call.voice`, when another voice than the usual one was chosen for calls, and `voice_call.model`, when one was chosen |
 | Dictation sent what was said after three seconds of silence | It still does. *Send what I dictate* on the page *Voice* turns that off |
 | The accessibility service, with which an agent could operate every app | The user allows each app by name. Every app can be allowed but FlutterClaw itself and the lock of the phone, see [security.md](security.md#the-screen-of-the-phone). A phone that answers all the time switches its screen on for this without being told |
-| `config.json`: `gateway` | `gateway.*` with the same port. It is open to the network (`lan`) if it was, which needed a token, and the user is told. `webhook_enabled: false` turns the API server off. `auto_start` also decides `energy.mode`: `always`, or `open` if it was off; the page "Your phone is now a server" has the switch for it. The old token goes to the keychain as `gateway_version1_token`, for the gateway to make an access key named "Version 1" of it. One with fewer than 16 characters is one the user made up: it goes on too, and they are told that others in the network might guess it |
+| `config.json`: `gateway` | `gateway.*` with the same port. It is open to the network (`lan`) if it was, which needed a token, and the user is told. `webhook_enabled: false` turns the API server off. `auto_start` also decides `energy.mode`: `always`, or `open` if it was off; the page "Let your agents stay on" of the first start has the switch for it. The old token goes to the keychain as `gateway_version1_token`, for the gateway to make an access key named "Version 1" of it. One with fewer than 16 characters is one the user made up: it goes on too, and they are told that others in the network might guess it |
 | The token of ClawHub in the keychain | `skills_hub_token` there |
 | `config.json`: `heartbeat` | A routine that [does what is in `HEARTBEAT.md`](runtime.md#the-heartbeat), at the same interval, from 5 minutes to a day. It goes on if the heartbeat was on, and is paused if it was off. Nothing if `HEARTBEAT.md` says no more than the template. The user is told |
 | `config.json`: `mcp_servers` | `mcp_servers.<name>`. Tokens, headers, variables and addresses with a key in them go to the keychain. A name and a password in the address become the header that the requests had. Headers that every request has anyway are left out. A server started by a command waits until the user allows it on its page, and for Linux if that is missing. One without encryption goes on, and the user is told if it is outside the home network |

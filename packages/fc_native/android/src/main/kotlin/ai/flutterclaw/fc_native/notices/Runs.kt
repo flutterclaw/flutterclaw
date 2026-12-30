@@ -158,7 +158,7 @@ internal class Runs(
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             // It says what the user asked for. A lock screen that hides that shows the service.
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-            .setPublicVersion(if (carried == run.id) service.quiet() else null)
+            .setPublicVersion(if (carried == run.id) service.forLockScreen() else null)
             .setOngoing(isRunning)
             .setAutoCancel(!isRunning)
             .setWhen(run.startedAtMillis)

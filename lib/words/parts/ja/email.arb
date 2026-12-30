@@ -1,6 +1,5 @@
 {
   "emailTitle": "メール",
-  "emailNone": "アカウントなし",
   "emailCount": "{count, plural, other{アカウント{count}件}}",
   "emailEmpty": "エージェントにメールを手伝ってもらう",
   "emailEmptyText": "エージェントはメールを読み、整理し、返信を書けます。あなたが許可しないかぎり、あなたが内容を確認する前に送信されることはありません。",

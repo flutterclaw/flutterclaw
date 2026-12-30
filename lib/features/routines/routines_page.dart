@@ -33,7 +33,10 @@ class RoutinesPage extends ConsumerStatefulWidget {
 class _RoutinesPageState extends ConsumerState<RoutinesPage>
     with Acting, RoutineActing {
   final _loads = RoutineLoads();
-  late final _reminders = ReminderList(ref.read(phoneProvider));
+  late final _reminders = ReminderList(
+    ref.read(phoneProvider),
+    ref.read(thisPhoneProvider),
+  );
   bool _showsFinished = false;
 
   @override

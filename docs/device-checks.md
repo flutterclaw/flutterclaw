@@ -33,7 +33,7 @@ last, and both phones do them at the same time.
    belong to the other player again. Without *Show what agents say* the lock screen says only FlutterClaw.
 8. Settings, *Voice*: play the sample at 1x and 2x with a stopwatch, also with a voice of high quality. 2x takes about half as
    long. *Language you speak* opens within some seconds and has only languages in which dictating works.
-9. Send a voice note from Telegram. The agent answers what was said. Settings, *Models and accounts*, *Voice notes*: choose *Only
+9. Send a voice note from Telegram. The agent answers what was said. Settings, *AI account*, *Voice notes*: choose *Only
    this phone* and switch to flight mode once the note has arrived: the same happens, on Android from version 13 on. Send one of
    some minutes, write `/stop` and dictate at once: it works without a wait.
 10. On an iPhone, or an Android phone, where offline dictation is missing for the language: with *Only this phone* the agent
@@ -55,7 +55,7 @@ last, and both phones do them at the same time.
     answer.
 13. Show the code of an OpenClaw computer as a picture and scan it with the camera app of the phone, with FlutterClaw closed and
     once with it open. The page that connects a machine opens, filled in, and connects nothing by itself.
-14. *Server*, *Who has access*, *Same Wi-Fi or VPN*, with mobile data on and Wi-Fi off. No address of the mobile
+14. *Connect*, *Advanced*, *Who has access*, *Same Wi-Fi or VPN*, with mobile data on and Wi-Fi off. No address of the mobile
     network is there. Turn on Wi-Fi: its address appears, and a client connects.
 15. Look for machines in the home network with two computers that announce themselves. Pull the network cable of one, then look
     again at once. The other one is found within half a minute, with its address. On Android use a phone before version 14, which cannot give up on
@@ -121,7 +121,7 @@ first start. Do it with iOS 16 and with a newer one.
 35. With *Only this phone* for voice notes, before the first dictation, the agent says that it cannot hear, and no question
     of the system appears.
 36. With VoiceOver on, an answer is read with the voice and the speed chosen in the app. A personal voice is not in the list.
-37. Copy the code for a new client on the page *Server*. A Mac with the same Apple account cannot paste it, and after ten
+37. Copy the code for a new client under *Connect*, *Advanced*, *Who has access*. A Mac with the same Apple account cannot paste it, and after ten
     minutes the iPhone cannot either.
 38. Say "Ask FlutterClaw", and "Ask", the name of an agent and "in FlutterClaw", with the app ended. Rename the agent, open the app
     once and say the new name. With the lock on, Siri says that the app is locked.
@@ -147,7 +147,7 @@ first start. Do it with iOS 16 and with a newer one.
 
 These are about Linux on an iPhone, with the oldest one there is and with a new one:
 
-- Install it under *Server*, *Linux*, once with the app in front and once leaving the app as soon as the first percents show. The
+- Install it under *Connect*, *Advanced*, *Linux*, once with the app in front and once leaving the app as soon as the first percents show. The
   second time it goes on behind other apps, or when the app is opened again, and ends with *Alpine* and its version.
 - Let an agent write a Python script and run it, install a program with `apk add`, and work with a file of its workspace. The
   files page shows what the command wrote.
@@ -201,18 +201,19 @@ These are about Linux on an iPhone, with the oldest one there is and with a new 
     Android 13 on the preview of the system shows dots, and the clipboard of the keyboard does not keep the key.
 52. Turn all speech engines off in the settings of the phone, then have something read. The app says that it cannot. Choose a voice
     that needs the network and go offline. It says why it does not read.
-53. With an agent, an account and a messenger, and nothing chosen under *When agents can be reached*, on phones with Android 12,
-    14, 15 and 16: restart the phone and unlock it without opening the app. The notice "Your agents can be reached" appears and the
+53. With an agent, an account and a messenger, and nothing chosen under *Settings*, *Advanced*, *When agents can be reached*, on phones with Android 12,
+    14, 15 and 16: restart the phone and unlock it without opening the app. The notice "Vera is here for you" appears and the
     messenger is answered. The same after an update of the app, after `adb shell am kill ai.flutterclaw.flutterclaw`, and after
-    many large apps were opened one after the other. Press *Stop* in it, then connect the charger, wait for a routine and restart
+    many large apps were opened one after the other. Talk to an agent, press *Stop* in the notice, then connect the charger, wait for a routine and restart
     the phone: it stays off until the app is opened. Press *Stop* once more with the app open: *Server* says that it is not
     running, and *Start now* starts it. Do the same with *While the phone charges*.
 54. Choose *While the phone charges* and leave the app. Connect and disconnect the charger twice. The notice comes and goes each time,
     also after a restart and after an update of the app.
 55. Let an agent run `pkill -9 -f flutterclaw` in Linux. It may end other commands, and the app goes on.
-56. Install the app anew and set it up with an agent and an account. When no page covers the app any more it asks whether the
-    agents may stay on. *Continue* shows the question of the system. Repeat it with *Not now*: it does not ask again after the next start, and *Battery use* on
-    *Server* still leads to the same question.
+56. Install the app anew and set it up. The last step of the first start has *Run in the background*: a tap shows the question
+    of the system. Go on once with it allowed and once without. Neither time does the app ask again when the first chat is there or after
+    the next start, and *Battery use* on *Server* leads to the same question. Without it, *Connect* says under *Needs you* that
+    Android slows the app down.
 57. Turn the phone off for an hour, then on, and unlock it. A notice says from when to when the agents were off, because the phone
     was off, and *Server* says it too. Restart it right after that: there is no other notice.
 58. Take the key of the Telegram bot back in Telegram while the app is not on the screen. A notice says that Telegram doesn’t work,
@@ -292,7 +293,7 @@ These need a phone that moves, and nobody has tried them yet.
 
 Nobody has tried these on an iPhone yet. Set up an account and Telegram or WhatsApp, and touch nothing on the page *Server*.
 
-- Go to the home screen: the lock screen shows that the agents answer, what is connected and what was last. Lock the iPhone, wait
+- Go to the home screen: the lock screen shows the agent and the next routine, without a button. Lock the iPhone, wait
   ten minutes and write from another phone: the answer comes within some seconds. The same after a night, on battery and on a
   charger. Write down what the battery lost.
 - Play music in another app before and after leaving FlutterClaw. It goes on, just as loud, and its controls stay.
@@ -302,7 +303,7 @@ Nobody has tried these on an iPhone yet. Set up an account and Telegram or Whats
 - Hold a live call with an agent, let one play music, and have an answer read aloud, each with the iPhone locked. The sound is
   as it should be, and messages are answered afterwards.
 - Turn on Low Power Mode: messages are still answered.
-- Press *Stop* on the lock screen: it goes away and nothing is answered until the app is opened.
+- Turn off that the agents answer all the time, in the app: the lock screen shows nothing any more.
 - Swipe the app away: the Live Activity is gone within some seconds. Restart the iPhone: nothing is answered. Open the app once and
   leave it: messages are answered again.
 - Open an app that needs much memory, such as a game, and write down whether iOS ends FlutterClaw.
@@ -362,4 +363,7 @@ Nobody has tried these on an iPhone yet. Set up an account and Telegram or Whats
     the app has the keyboard again. Once more, and put the keyboard away with *Back* instead.
 87. TalkBack: the pill is one element with the step, a double tap opens the chat, and its menu has *Hide for this task* and *Move to
     the other side*.
-88. Open the permanent notification up: address, connections and since when. On the lock screen it has only the first line.
+88. The permanent notification has the orb and the name of the agent and the next routine with its time. Open it up: *Ask* opens a new
+    chat, *Talk* a conversation, also from the lock screen. Look at it light, dark, with the largest letters, and on a phone that
+    hides private things on the lock screen: there it does not name the routine. Swipe it away: messages are still answered, and it is
+    not back after ten minutes, after a routine, and after the app was opened and left.

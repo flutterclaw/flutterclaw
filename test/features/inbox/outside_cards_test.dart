@@ -49,6 +49,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// The same words in the question that asks once more.
+  Future<void> sureIt(WidgetTester tester, String text) async {
+    await tester.tap(find.text(text).last);
+    await tester.pumpAndSettle();
+  }
+
   group('sign-in', () {
     Future<void> showSignIn(WidgetTester tester) =>
         show(tester, connections().signIns, SignInCard.new);
@@ -246,6 +252,8 @@ void main() {
       WidgetTester tester,
       LiveValue<List<T>> requests,
       Widget Function(T request) card, {
+      // Below the question that comes after it, if there is one.
+      bool isAskedTwice = false,
       required String yes,
       required String no,
       required String allowed,
@@ -253,12 +261,17 @@ void main() {
       app().lockAgainst(NativeUnlock.cancelled);
       final all = requests.value;
       await show(tester, requests, card);
-      await tapIt(tester, yes);
+      Future<void> say() async {
+        await tapIt(tester, yes);
+        if (isAskedTwice) await sureIt(tester, yes);
+      }
+
+      await say();
       expect(app().owner.asked, hasLength(1));
       expect(app().thisPhone.calls, isEmpty);
 
       app().owner.person = NativeUnlock.yes;
-      await tapIt(tester, yes);
+      await say();
       expect(app().thisPhone.calls, [allowed]);
       await tester.pumpAndSettle(const Duration(seconds: 5));
 
@@ -305,6 +318,21 @@ void main() {
         yes: 'Let them write',
         no: 'Not this person',
         allowed: 'sender sender-1 true',
+      );
+    });
+
+    testWidgets('only the owner says that it is them', (tester) async {
+      app().thisPhone.channels.requests.value = [
+        maybeMeSample(isAnswered: true),
+      ];
+      await hold(
+        tester,
+        app().thisPhone.channels.requests,
+        SenderCard.new,
+        isAskedTwice: true,
+        yes: 'This is me',
+        no: 'No, somebody else',
+        allowed: 'sender sender-3 true me',
       );
     });
 
@@ -360,6 +388,98 @@ void main() {
       await showSender(tester);
       await tapIt(tester, 'Not this person');
       expect(app().thisPhone.calls, ['sender sender-1 false']);
+    });
+
+    testWidgets('may be the user, who compares and confirms', (tester) async {
+      app().thisPhone.channels.requests.value = [
+        maybeMeSample(isAnswered: true),
+      ];
+      await showSender(tester);
+      expect(find.text('Is this you?'), findsOne);
+      expect(find.text('Ana Paula'), findsOne);
+      expect(find.text('@anap (99102)'), findsOne);
+      expect(find.text('M3Q8'), findsNothing, reason: 'nobody told them one');
+      expect(find.text('Sent'), findsOne);
+      final proof = find.textContaining('this message must be there too, from');
+      expect(proof, findsOne);
+      expect(find.textContaining('Only 3 people can wait'), findsNothing);
+      await tapIt(tester, 'This is me');
+      expect(app().thisPhone.calls, isEmpty, reason: 'one tap is not enough');
+      expect(proof, findsNWidgets(2));
+      expect(find.textContaining('This account becomes an owner'), findsOne);
+      await sureIt(tester, 'This is me');
+      expect(app().thisPhone.calls, ['sender sender-3 true me']);
+      expect(
+        find.text('Your agent knows you on Telegram now. Ask it again there.'),
+        findsOne,
+      );
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+    });
+
+    testWidgets('has the code that is in the chat of the user', (tester) async {
+      app().thisPhone.channels.requests.value = [maybeMeSample()];
+      await showSender(tester);
+      expect(find.textContaining('the code M3Q8 must be there too'), findsOne);
+      expect(find.text('Sent'), findsNothing);
+      await tapIt(tester, 'This is me');
+      expect(
+        find.textContaining('the code M3Q8 must be there too'),
+        findsNWidgets(2),
+      );
+      expect(app().thisPhone.calls, isEmpty);
+    });
+
+    testWidgets('says that the user may be missing when no more can wait', (
+      tester,
+    ) async {
+      app().thisPhone.channels.requests.value = [
+        maybeMeSample(),
+        maybeMeSample(id: 'sender-4'),
+        maybeMeSample(id: 'sender-5'),
+      ];
+      await app().pump(
+        tester,
+        look: const FcLook(DesignLanguage.material, size: Size(412, 1600)),
+        home: FcPage(
+          title: 'Card',
+          slivers: [SliverToBoxAdapter(child: SenderCard(maybeMeSample()))],
+        ),
+      );
+      expect(find.textContaining('Only 3 people can wait'), findsOne);
+    });
+
+    testWidgets('is somebody else, who goes on getting answers', (
+      tester,
+    ) async {
+      app().thisPhone.channels.requests.value = [
+        maybeMeSample(isAnswered: true),
+      ];
+      await showSender(tester);
+      await tapIt(tester, 'No, somebody else');
+      expect(app().thisPhone.calls, ['sender sender-3 false other']);
+      expect(find.text('Is this you?'), findsNothing);
+    });
+
+    testWidgets('is somebody else, who may write or not', (tester) async {
+      for (final (answer, call) in [
+        ('Let them write', 'sender sender-3 true other'),
+        ('Not this person', 'sender sender-3 false other'),
+      ]) {
+        app().thisPhone.channels.requests.value = [maybeMeSample()];
+        await showSender(tester);
+        expect(find.text('M3Q8'), findsOne);
+        await tapIt(tester, 'No, somebody else');
+        expect(find.text('Is this you?'), findsNothing);
+        expect(find.text('Ana Paula wants to write to your agents'), findsOne);
+        // The next question does not take a tap that was meant for the first.
+        tester.binding.scheduleFrame();
+        await tester.pump(const Duration(seconds: 2));
+        await tapIt(tester, answer);
+        expect(app().thisPhone.calls.last, call);
+        await tester.pumpAndSettle(const Duration(seconds: 5));
+        await tester.pumpWidget(const SizedBox());
+        made = null;
+      }
     });
 
     testWidgets('a group is called one, with a name or without', (

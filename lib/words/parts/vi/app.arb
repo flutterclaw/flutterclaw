@@ -57,5 +57,6 @@
   "appOwnerBackup": "Tạo bản sao lưu các trợ lý của bạn.",
   "appOwnerErase": "Xóa mọi thứ trong FlutterClaw.",
   "appOwnerAccess": "Cho người khác dùng các trợ lý của bạn.",
-  "appOwnerRestore": "Thay thế mọi thứ bằng một bản sao lưu."
+  "appOwnerRestore": "Thay thế mọi thứ bằng một bản sao lưu.",
+  "appConnect": "Kết nối"
 }

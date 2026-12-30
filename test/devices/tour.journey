@@ -91,8 +91,14 @@ tap Trip to Lisbon
 see Lovely. Book Sintra
 tap Ask Molty anything
 tap Claude Sonnet 5.6
-see Reads up to 1M tokens
+see Other models
 shot chat-model
+tap About Claude Sonnet 5.6
+see Reads up to
+see 1M tokens
+shot chat-model-about
+tap Back
+see Other models
 # Below a sheet the sidebar is dimmed, and a screen reader does not get to it.
 ios: tablet: gone Routines
 ios: tablet: tap Close
@@ -116,13 +122,17 @@ shot inbox
 
 chapter server
 open
-tap Server
-see Answer all the time
+tap Connect
+see Connect a messenger
+shot connect
+phone: drag up
+tablet: drag up What agents can use
+tap Advanced
+see Only while charging
 shot server
 phone: drag up
-# In a wide window the page stands on the left.
-tablet: drag up Answer all the time
-tablet: drag up Connect a messenger
+# In a wide window the other list is there too.
+tablet: drag up Only while charging
 shot server-more
 tablet: drag up Reachable in your network
 tablet: drag up Activity
@@ -153,17 +163,21 @@ shot agent
 chapter machines
 open
 tap Settings
-see Models and accounts
+see AI account
 shot settings
 phone: drag up
 tablet: drag up Privacy
-see Machines
+see Advanced
 shot settings-end
+tap Advanced
+see Machines
+shot settings-advanced
 
 chapter machine
 open
 tap Settings
 tablet: drag up Privacy
+tap Advanced
 tap Machines
 see Home server
 shot machines
@@ -187,8 +201,8 @@ ios: shot search
 
 chapter welcome
 open welcome
-see Set up this phone
+see Get started
 shot welcome
-tap Set up this phone
-see Connect an account
+tap Get started
+see Connect an AI
 shot welcome-account

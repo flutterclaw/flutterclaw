@@ -31,7 +31,8 @@ void main() {
     await tester.show(phone);
 
     // An account.
-    await tester.touch(find.text(englishWords.welcomeSetUp));
+    await tester.touch(find.text(englishWords.welcomeStart));
+    await tester.touch(find.text(englishWords.accountsAllProviders));
     await tester.write('zzz');
     await tester.touch(find.text(englishWords.accountsOwnServer));
     await tester.write(model.address);
@@ -43,24 +44,25 @@ void main() {
     await tester.see(find.text(englishWords.accountsIsConnected('Home')));
     await tester.touch(find.text(englishWords.accountsContinue));
 
+    // A name, and nothing else that has to be answered.
+    await tester.see(find.text(englishWords.welcomeNameTitle));
+    await tester.write('Molty');
+    await tester.touch(find.text(englishWords.welcomeNext));
+    await tester.see(find.text(englishWords.welcomeAnyTime('Molty')));
     // The first chat, with an answer that arrives in two halves.
-    await tester.touch(find.text(englishWords.welcomeNext));
-    // The phone is a server, and the app one of the places to write to it.
-    await tester.see(find.text(englishWords.welcomeServer));
-    await tester.touch(find.text(englishWords.welcomeNext));
     model.turns['you speak first'] = (reply) =>
         reply.say('Hello, I am Molty. What may I call you?');
-    await tester.touch(find.text(englishWords.welcomeWriteHere));
+    await tester.touch(find.text(englishWords.welcomeStartChatting));
     // The agent has the first word.
     await tester.see(findText('What may I call you?'));
     expect(model.asked, hasLength(1));
-    // It goes by its new name and face at once.
+    // It goes by its new name at once, and has the plain orb.
     await tester.see(findText('Ask Molty anything'));
     final agents = await until(
       phone.core.fleet.machines.value.single.agents.all,
-      (agents) => agents.single.emoji != null,
+      (agents) => agents.single.name == 'Molty',
     );
-    expect(agents.single.emoji, '🦞');
+    expect(agents.single.emoji, isNull);
     final half = Completer<void>();
     model.turns['capital of France'] = (reply) async {
       await reply.say('It is **Par');

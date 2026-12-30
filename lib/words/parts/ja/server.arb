@@ -53,10 +53,8 @@
   "serverDimWhy": "机の上に置くスマートフォン向けです。画面はほぼ真っ黒のまま点灯し、時刻とエージェントの状態を表示します。",
   "serverNeedsYou": "確認待ち",
   "serverRequests": "{count, plural, other{{count}件のリクエストがあなたを待っています}}",
-  "serverRequestsWhy": "受信箱で回答してください",
   "serverBatteryHeld": "Androidがこのアプリの動作を制限しています",
   "serverBatteryHeldWhy": "メッセージが遅れて届くことがあります。アプリのバックグラウンド実行を許可してください。",
-  "serverMessengerProblem": "{name}は対応が必要です",
   "serverMessengers": "メッセージアプリ",
   "serverMessengersWhy": "毎日使っているアプリからエージェントに書けます。",
   "serverConnect": "メッセージアプリを接続",
@@ -138,5 +136,13 @@
   "serverSpaceFine": "空き {size}",
   "serverSpaceLow": "空きは {size} だけです",
   "serverSpaceFull": "空き容量がありません。エージェントは動作できません。",
-  "serverSpaceUnknown": "スマートフォンから情報が得られません"
+  "serverSpaceUnknown": "スマートフォンから情報が得られません",
+  "serverAlways": "アプリを閉じていても、エージェントは返事をします。",
+  "serverAlwaysCharging": "スマートフォンの充電中のみです。",
+  "serverAdvanced": "詳細設定",
+  "serverAdvancedWhy": "ネットワーク、アクセス、電力",
+  "serverStopped": "エージェントが停止しました",
+  "serverStoppedWhy": "アプリを開いている間だけ返事をします。タップすると再開します。",
+  "serverOtherMessengers": "ほかのメッセージアプリ",
+  "serverEmailNone": "エージェントがメールを読んで返信します"
 }

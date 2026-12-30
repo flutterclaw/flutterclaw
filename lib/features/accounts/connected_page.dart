@@ -22,6 +22,8 @@ import 'model_card.dart';
 import 'model_words.dart';
 
 /// The last step: it works, this is what the agents think with, and on we go.
+/// In the first start the model is only named. Its price for so much text and
+/// what else it can do are on the page of the account.
 class ConnectedPage extends ConsumerWidget {
   const ConnectedPage({
     required this.providerId,
@@ -70,6 +72,27 @@ class ConnectedPage extends ConsumerWidget {
             unawaited(saveModels(context, phone, (now) => now.using(next))),
       ),
     );
+    final ready = isWelcome
+        ? words.accountsReadyAssistant
+        : words.accountsReady;
+    final isStill = model != null && model.provider != providerId;
+    final offer = free == null
+        ? null
+        : FcRow(
+            title: words.accountsUseFree,
+            subtitle: words.accountsUseFreeText(
+              words.modelTitle(free.ref, free),
+            ),
+            icon: FcIcon.model,
+            onTap: () => unawaited(
+              saveModels(
+                context,
+                phone,
+                (now) => now.using(free.ref),
+                done: words.accountsDefaultSaved,
+              ),
+            ),
+          );
     return FcPage(
       title: '',
       grouped: true,
@@ -115,10 +138,10 @@ class ConnectedPage extends ConsumerWidget {
                 // The count is known at once; the list may still be on its way.
                 _ when isOwnServer && account?.modelCount == 0 =>
                   words.accountsNoModels,
-                _ when paysNothing => words.accountsReady,
+                _ when paysNothing => ready,
                 _ when free != null => words.accountsNeedsCreditOrFree,
                 Billing.credit || Billing.byUse => words.accountsNeedsCredit,
-                _ => words.accountsReady,
+                _ => ready,
               },
             ),
           ),
@@ -135,13 +158,21 @@ class ConnectedPage extends ConsumerWidget {
               ),
             ),
           ),
+        // It saves money, so it comes before what is in use.
+        if (isWelcome && offer != null)
+          SliverToBoxAdapter(child: FcSection(children: [offer])),
         SliverToBoxAdapter(
           child: FcSection(
-            header: model == null || model.provider == providerId
-                ? words.accountsAgentsUse
-                : words.accountsAgentsStillUse,
-            footer: model != null && model.provider != providerId
+            header: switch ((isWelcome, isStill)) {
+              (true, false) => words.accountsThinksWith,
+              (true, true) => words.accountsStillThinksWith,
+              (false, false) => words.accountsAgentsUse,
+              (false, true) => words.accountsAgentsStillUse,
+            },
+            footer: isStill
                 ? words.accountsSwitchText(company)
+                : isWelcome
+                ? words.accountsChangeLaterSettings
                 : words.accountsChangeLater,
             children: [
               if (model == null)
@@ -151,32 +182,52 @@ class ConnectedPage extends ConsumerWidget {
                   iconTone: FcTone.needsYou,
                   onTap: choose,
                 )
+              else if (isWelcome)
+                _ModelRow(model: model, onTap: choose)
               else
                 ModelCard(model: model, onTap: choose),
-              if (free != null)
-                FcRow(
-                  title: words.accountsUseFree,
-                  subtitle: words.accountsUseFreeText(
-                    words.modelTitle(free.ref, free),
-                  ),
-                  icon: FcIcon.model,
-                  onTap: () => unawaited(
-                    saveModels(
-                      context,
-                      phone,
-                      (now) => now.using(free.ref),
-                      done: words.accountsDefaultSaved,
-                    ),
-                  ),
-                ),
+              if (!isWelcome) ?offer,
             ],
           ),
         ),
-        if (isOwnServer)
+        if (isOwnServer && !isWelcome)
           SliverToBoxAdapter(
             child: ContextWindowSection(providerId: providerId),
           ),
       ],
+    );
+  }
+}
+
+/// The model in one line: its name and whose it is.
+class _ModelRow extends ConsumerWidget {
+  const _ModelRow({required this.model, required this.onTap});
+
+  final ModelRef model;
+
+  /// Chooses another one.
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final words = context.words;
+    final company = companyName(context, ref, model.provider);
+    return ModelFacts(
+      model: model,
+      builder: (context, info) => FcRow(
+        leading: Mark.provider(model.provider, name: company, size: FcSpace.x8),
+        title: words.modelTitle(model, info),
+        subtitle: company,
+        trailing: ExcludeSemantics(
+          child: FcIconView(
+            FcIcon.unfold,
+            size: arrowSize(context, material: FcSpace.x5),
+            color: context.colors.textSecondary,
+          ),
+        ),
+        disclosure: false,
+        onTap: onTap,
+      ),
     );
   }
 }

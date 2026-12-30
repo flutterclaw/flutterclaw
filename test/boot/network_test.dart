@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:fc_client/fc_client.dart';
 import 'package:fc_native/fc_native.dart';
 import 'package:fc_native/testing.dart';
-import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/nearby_machines.dart';
 import 'package:flutterclaw/boot/life/reachability.dart';
@@ -11,8 +10,6 @@ import 'package:flutterclaw/boot/network/announcer.dart';
 import 'package:flutterclaw/boot/network/nearby.dart';
 import 'package:flutterclaw/host/phone_host.dart' show Availability;
 import 'package:flutterclaw/local/this_phone.dart';
-import 'package:flutterclaw/words/phone_formats.dart';
-import 'package:flutterclaw/words/words.dart';
 
 import '../support/fake_this_phone.dart';
 
@@ -158,61 +155,40 @@ void main() {
       expect(of('saving'), (NativeHold.never, 30));
     });
 
-    group('and the notification', () {
+    group('and the service', () {
       late FakeThisPhone phone;
       late List<Availability> modes;
       late List<NativeServiceUpkeep> upkeeps;
-      String? details;
-      late DateTime time;
-      late LiveValue<bool> served;
-      late List<String> texts;
       late List<bool> pauses;
-      final words = lookupWords(const Locale('en'));
 
-      Future<void> open({bool isAndroid = true}) async {
+      Future<void> open() async {
         modes = [];
         upkeeps = [];
-        texts = [];
-        details = null;
         pauses = [];
         final reachability = Reachability(
           phone,
-          isAndroid: isAndroid,
-          now: () => time,
-          words: () => words,
-          language: LiveValue(null),
           setAvailability: modes.add,
           setUpkeep: upkeeps.add,
-          served: served,
-          setText: (text, more) {
-            texts.add(text);
-            details = more;
-          },
           setPaused: pauses.add,
         )..start();
         addTearDown(reachability.close);
       }
 
       setUp(() {
-        time = DateTime(2026, 7, 14, 15);
-        served = LiveValue(false);
         phone = FakeThisPhone(state: const PhoneStarting());
         phone.connections.status.value = const GatewayStatus();
       });
 
-      test('says what is connected', () async {
+      test('begins with an agent that can think, or a messenger', () async {
         await open();
         // Whatever the system has started is left alone until that is known.
         expect(modes, isEmpty);
-        await phone.channels.setEnabled('telegram', enabled: true);
-        final channels = phone.channels.all.value;
         final accounts = phone.accounts.all.value;
         phone.channels.all.value = const [];
         phone.accounts.all.value = const [];
         phone.state.value = const PhoneReady();
         await pumpEventQueue();
         expect(modes.last, Availability.whenOpen);
-        expect(texts.last, words.noticeServiceNoLinks);
         // An agent that can think is worth being reached.
         phone.accounts.all.value = accounts;
         await pumpEventQueue();
@@ -220,79 +196,21 @@ void main() {
         phone.accounts.all.value = const [];
         await pumpEventQueue();
         expect(modes.last, Availability.whenOpen);
-        phone.connections
-          ..status.value = reachable()
-          ..online.value = {'a', 'b'};
-        phone.channels.all.value = channels;
-        await pumpEventQueue();
-        expect(modes.last, Availability.always);
-        expect(texts.last, contains(words.noticeServiceClients(2)));
-        final connected = [
-          for (final channel in channels)
-            if (channel.state == 'connected') channel.name,
+        phone.channels.all.value = const [
+          ChannelView(
+            id: 'telegram',
+            name: 'Telegram',
+            isConfigured: true,
+            isEnabled: true,
+            state: 'connected',
+          ),
         ];
-        expect(connected, isNotEmpty);
-        expect(connected.every(texts.last.contains), isTrue);
-      });
-
-      test('says more on Android when it is opened up', () async {
-        await PhoneFormats.of('en', is24Hours: true);
-        await open();
-        phone.connections.status.value = const GatewayStatus();
-        phone.state.value = const PhoneReady();
         await pumpEventQueue();
-        expect(details, isNull);
-
-        phone.connections.status.value = reachable();
-        served.value = true;
-        await pumpEventQueue();
-        final lines = details!.split('\n');
-        expect(lines, hasLength(3));
-        expect(lines.first, texts.last);
-        expect(lines[1], startsWith('In your network: http://'));
-        expect(lines[2], startsWith('On since Jul 14, 3:00'));
-
-        // Nothing in it moves with the clock.
-        final before = details;
-        time = DateTime(2026, 7, 16, 8);
-        phone.channels.all.value = [...phone.channels.all.value];
-        await pumpEventQueue();
-        expect(details, before);
-
-        served.value = false;
-        await pumpEventQueue();
-        expect(details, isNot(contains('On since')));
-      });
-
-      test('says on the lock screen of an iPhone what was last', () async {
-        await PhoneFormats.of('en', is24Hours: false);
-        await phone.channels.setEnabled('telegram', enabled: true);
-        final telegram = phone.channels.all.value.firstWhere(
-          (channel) => channel.id == 'telegram',
-        );
-        phone
-          ..channels.all.value = [
-            ChannelView(
-              id: telegram.id,
-              name: telegram.name,
-              isConfigured: true,
-              isEnabled: true,
-              state: 'connected',
-              lastActivityAt: DateTime(2026, 7, 14, 14, 2),
-            ),
-          ]
-          ..state.value = const PhoneReady();
-        await open(isAndroid: false);
         expect(modes.last, Availability.always);
-        expect(
-          texts.last,
-          endsWith('\nLast activity: Telegram · 2:02\u202fPM'),
-        );
         phone.channels.all.value = const [];
+        phone.connections.status.value = reachable();
         await pumpEventQueue();
-        expect(texts.last, words.noticeServiceNoLinks);
-        await open();
-        expect(texts.last, isNot(contains('\n')));
+        expect(modes.last, Availability.always);
       });
 
       test('stays while the agents are gone, and says so', () async {

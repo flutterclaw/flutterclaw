@@ -34,7 +34,8 @@ final Map<String, Place Function(TestApp app)> _places = {
   'what an agent can use': (_) =>
       _agent(const [AbilitiesSpot('phone', 'default')]),
   'when an agent asks': (_) => _agent(const [AskingSpot('phone', 'default')]),
-  'the server': (_) => _in(Destination.server, const []),
+  'connect': (_) => _in(Destination.server, const []),
+  'the server': (_) => _in(Destination.server, const [ThisPhoneSpot()]),
   'the test of the server': (_) =>
       _in(Destination.server, const [ServerTestSpot()]),
   'server mode': (_) => const Place(covers: [ServerModeCover()]),
@@ -96,7 +97,7 @@ final _tornCode = RegExp(r'^Torn word: .*(https?://|fc_[a-zA-Z0-9]|\w\.\w)');
 /// Where every color and surface of the app is met.
 const _colorful = [
   'chats', 'a chat', 'a chat that asks', 'inbox', 'routines', 'an agent', //
-  'the server', 'the test of the server', 'server mode',
+  'connect', 'the server', 'the test of the server', 'server mode',
   'settings', 'lending', 'usage', 'welcome', 'a new account', 'a new agent',
 ];
 

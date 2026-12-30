@@ -53,10 +53,8 @@
   "serverDimWhy": "Untuk ponsel yang diletakkan di meja: layar tetap menyala, hampir hitam, dengan jam dan keadaan agen Anda.",
   "serverNeedsYou": "Butuh Anda",
   "serverRequests": "{count, plural, other{{count} permintaan menunggu Anda}}",
-  "serverRequestsWhy": "Jawab di inbox",
   "serverBatteryHeld": "Android memperlambat aplikasi ini",
   "serverBatteryHeldWhy": "Pesan bisa terlambat sampai. Izinkan aplikasi berjalan di latar belakang.",
-  "serverMessengerProblem": "{name} perlu diperhatikan",
   "serverMessengers": "Perpesanan",
   "serverMessengersWhy": "Kirim pesan ke agen Anda dari aplikasi yang Anda pakai setiap hari.",
   "serverConnect": "Hubungkan aplikasi perpesanan",
@@ -138,5 +136,13 @@
   "serverSpaceFine": "{size} kosong",
   "serverSpaceLow": "Hanya {size} kosong",
   "serverSpaceFull": "Ruang habis. Agen tidak bisa bekerja.",
-  "serverSpaceUnknown": "Ponsel tidak memberitahukan"
+  "serverSpaceUnknown": "Ponsel tidak memberitahukan",
+  "serverAlways": "Agen Anda menjawab juga saat aplikasi ditutup.",
+  "serverAlwaysCharging": "Hanya saat ponsel sedang diisi daya.",
+  "serverAdvanced": "Lanjutan",
+  "serverAdvancedWhy": "Jaringan, akses, dan daya",
+  "serverStopped": "Agen Anda berhenti",
+  "serverStoppedWhy": "Agen hanya menjawab saat aplikasi terbuka. Ketuk untuk menjalankannya lagi.",
+  "serverOtherMessengers": "Aplikasi perpesanan lain",
+  "serverEmailNone": "Agen membaca dan membalas email Anda"
 }

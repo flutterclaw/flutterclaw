@@ -56,6 +56,43 @@ String? _chatTypeOf(SessionRecord session) =>
       _ => null,
     };
 
+/// Who is on the other side of [session]. Null where it is no private chat of a
+/// messenger.
+ChatStanding? _standingIn(
+  Kernel kernel,
+  SessionRecord session,
+  Principal audience,
+) {
+  final isStranger = isWithStranger(session);
+  if (session.chatId == null || isGroupChat(session) && !isStranger) {
+    return null;
+  }
+  final messenger = kernel.channels?.channels
+      .where((channel) => channel.id == session.source)
+      .firstOrNull;
+  return ChatStanding(
+    isOwner: originOf(kernel, audience, session.id).isOwner,
+    isStranger: isStranger,
+    isAsked:
+        kernel.channels?.requests.any(
+          (request) =>
+              request.channel == session.source &&
+              request.mayBeOwner &&
+              (request.senderId == session.chatId ||
+                  '${session.source}:${request.senderId}' == audience.id),
+        ) ??
+        false,
+    messenger: messenger?.name ?? session.source,
+  );
+}
+
+String? _standingDigest(ChatStanding? standing) => switch (standing) {
+  null => null,
+  ChatStanding(isOwner: true) => 'with the owner',
+  ChatStanding(isAsked: true) => 'with somebody the app asks about',
+  _ => 'with somebody else',
+};
+
 /// Reads the prompt a session froze, or builds and freezes it. It is built again
 /// when the user changed the agent since.
 FrozenPrompt freezePrompt(
@@ -67,6 +104,7 @@ FrozenPrompt freezePrompt(
 }) {
   final frame = kernel.store.sessions.frame(session.id);
   final audience = audienceOf(session, by);
+  final standing = _standingIn(kernel, session, audience);
   // The prompt names the model, and another one has no use for what is cached.
   // It names the language of the app as well.
   final agentDigest = digestOf(
@@ -77,6 +115,8 @@ FrozenPrompt freezePrompt(
       kernel.say.language,
       // It is about who asks, and others in a group have other tools.
       if (audience.isOwnerInGroup) 'owner',
+      // In a messenger the same person can become the owner, or stop being it.
+      ?_standingDigest(standing),
     ].join('\u0000'),
   );
   var system = frame.system;
@@ -101,6 +141,7 @@ FrozenPrompt freezePrompt(
         agent: agent,
         model: model,
         audience: audience,
+        standing: standing,
         toolNames: names.toSet(),
         memory: memory,
         skills: [
@@ -152,6 +193,7 @@ String _context(
   required AgentProfile agent,
   required ModelRef model,
   required Principal audience,
+  required ChatStanding? standing,
   required Set<String> toolNames,
   required String memory,
   required List<String> skills,
@@ -159,8 +201,8 @@ String _context(
   surfaceNote(
     session,
     isGroup: isGroupChat(session),
-    isStranger: isWithStranger(session),
     isForOwner: audience.isOwnerInGroup,
+    standing: standing,
   ),
   kernel.promptSources.contextOf(agent, maxChars: _maxContextChars).trim(),
   for (final name in skills)

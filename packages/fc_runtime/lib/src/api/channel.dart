@@ -133,8 +133,13 @@ final class SenderRequest {
     required this.code,
     required this.createdAt,
     this.senderName,
+    this.senderHandle,
     this.isGroup = false,
+    this.mayBeOwner = false,
+    this.isAnswered = false,
+    this.wasAsked = false,
     this.preview = '',
+    this.sentAt,
   });
 
   /// How long somebody waits for the decision.
@@ -154,10 +159,30 @@ final class SenderRequest {
   /// same name apart.
   final String code;
   final String? senderName;
+
+  /// What others write to reach them, such as `@ana`, where there is one.
+  final String? senderHandle;
   final bool isGroup;
+
+  /// Whether the owner has not said which account of that messenger is theirs, so
+  /// that this can be the one.
+  final bool mayBeOwner;
+
+  /// Whether they get answers already. Then nothing is asked but whether they are
+  /// the owner.
+  final bool isAnswered;
+
+  /// Whether the owner was asked before if this is them, and had not answered
+  /// when somebody else took the place. The app shows it and does not notify
+  /// again.
+  final bool wasAsked;
 
   /// Start of what they wrote. Untrusted.
   final String preview;
+
+  /// When they wrote it, as the messenger shows it to them too. With what they
+  /// wrote it tells the owner whether it is in their own chat.
+  final DateTime? sentAt;
   final DateTime createdAt;
 }
 
@@ -249,6 +274,8 @@ abstract interface class ChannelHub {
 
   List<SenderRequest> get requests;
 
-  /// Answers a [SenderRequest].
-  Future<void> decide(String requestId, {required bool allow});
+  /// Answers a [SenderRequest]. With [isOwner] the person becomes an owner of the
+  /// agent on that messenger, which only the user of the phone can say in the
+  /// app. False says that it is somebody else, and null nothing.
+  Future<void> decide(String requestId, {required bool allow, bool? isOwner});
 }

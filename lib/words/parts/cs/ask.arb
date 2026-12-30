@@ -18,7 +18,7 @@
   "askOffline": "Počítač {machine} není připojený. Odpovědět můžete, až se znovu připojí.",
   "askForChat": "Povolit pro tento chat",
   "askAlways": "Vždy povolit",
-  "askCoversAlways": "Od teď je povoleno: {what}. Odvolat to můžete na stránce agenta v části „Kdy se ptá“.",
+  "askCoversAlways": "Od teď je povoleno: {what}. Odvolat to můžete na stránce agenta v části „Pokročilé“ a pak „Kdy se ptá“.",
   "askCoversChat": "V tomto chatu je povoleno: {what}.",
   "askCoversAnything": "všechno tohoto druhu",
   "askRunsOn": "Běží na: {place}",

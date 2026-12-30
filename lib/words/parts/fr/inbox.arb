@@ -96,5 +96,11 @@
   "inboxSenderNo": "Pas cette personne",
   "inboxGroupNo": "Pas ce groupe",
   "inboxSenderDone": "{name} peut désormais écrire à vos agents",
-  "inboxGroupDone": "Le groupe peut désormais écrire à vos agents"
+  "inboxGroupDone": "Le groupe peut désormais écrire à vos agents",
+  "inboxSenderName": "Nom",
+  "inboxSenderSent": "Envoyé",
+  "inboxSenderFull": "Seules {count} personnes peuvent attendre en même temps. Si aucune d’elles n’est vous, répondez-leur d’abord, puis écrivez de nouveau à votre agent.",
+  "inboxSenderMeWho": "Si vous l’avez écrit vous-même, confirmez-le. Votre agent fera alors pour vous là-bas tout ce qu’il fait dans l’app, comme des rappels.",
+  "inboxSenderOther": "Non, quelqu’un d’autre",
+  "inboxSenderMeDone": "Votre agent vous connaît maintenant sur {messenger}. Redemandez-le-lui là-bas."
 }

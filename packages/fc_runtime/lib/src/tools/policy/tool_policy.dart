@@ -6,7 +6,7 @@ import '../../api/event.dart';
 import '../../api/interaction.dart';
 import '../../api/principal.dart';
 import '../../api/tool.dart';
-import '../../engine/system_prompt.dart' show isGroupChat;
+import '../../engine/system_prompt.dart' show isGroupChat, isWithStranger;
 import '../../kernel/kernel.dart';
 import '../addresses/given_addresses.dart';
 import '../addresses/own_requests.dart';
@@ -608,7 +608,10 @@ final class ToolPolicy {
     if (tool.isForOwnerOnly &&
         !origin.isOwner &&
         origin.surface != Surface.scheduled) {
-      return _notFromHere(tool.name, origin.surface);
+      return origin.surface == Surface.directMessage ||
+              _isWithStranger(sessionId)
+          ? _onlyForOwner(tool.name)
+          : _notFromHere(tool.name, origin.surface);
     }
     // A group stays a group whoever continues it from elsewhere. Only a message
     // that the owner's own account wrote there gets their tools.
@@ -617,7 +620,9 @@ final class ToolPolicy {
         (origin.surface == Surface.group ||
             {?sessionId, ?origin.sessionId}.any(_isGroupChat));
     if (isInGroup && !groupTools.contains(tool.name)) {
-      return _notFromHere(tool.name, Surface.group);
+      return _isWithStranger(sessionId)
+          ? _onlyForOwner(tool.name)
+          : _notFromHere(tool.name, Surface.group);
     }
     for (final id in {?sessionId, ?origin.sessionId}) {
       if (!_isNamed(tool, toolsetsOf(_kernel, id)) &&
@@ -633,6 +638,13 @@ final class ToolPolicy {
         final session? => isGroupChat(session),
         null => false,
       };
+
+  bool _isWithStranger(String? sessionId) => switch (sessionId == null
+      ? null
+      : _kernel.store.sessions.find(sessionId)) {
+    final session? => isWithStranger(session),
+    null => false,
+  };
 
   /// Whether [toolsets], unless they are null, include the tool. The tools that
   /// find others come with any toolset; they only show what is allowed.
@@ -650,6 +662,12 @@ final class ToolPolicy {
     scope,
     scope.split(' ').take(2).join(' '),
   };
+
+  /// The instructions of such a chat say what there is to do about it.
+  static String _onlyForOwner(String tool) =>
+      '$tool works only for your owner, and the account that writes here is not '
+      'known as theirs. Say so, with what your instructions tell you about whom '
+      'you are talking with. Do not look for a way around it.';
 
   static String _notFromHere(String tool, Surface surface) =>
       '$tool is not available ${switch (surface) {

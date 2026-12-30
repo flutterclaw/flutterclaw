@@ -53,10 +53,8 @@
   "serverDimWhy": "Pour un téléphone posé sur un bureau : l’écran reste allumé, presque noir, avec l’heure et l’état de vos agents.",
   "serverNeedsYou": "Vous attend",
   "serverRequests": "{count, plural, one{{count} demande vous attend} other{{count} demandes vous attendent}}",
-  "serverRequestsWhy": "Répondez-y dans la boîte de réception",
   "serverBatteryHeld": "Android ralentit cette app",
   "serverBatteryHeldWhy": "Les messages peuvent arriver en retard. Autorisez l’app à s’exécuter en arrière-plan.",
-  "serverMessengerProblem": "{name} est à vérifier",
   "serverMessengers": "Messageries",
   "serverMessengersWhy": "Écrivez à vos agents depuis une app que vous utilisez tous les jours.",
   "serverConnect": "Connecter une messagerie",
@@ -138,5 +136,13 @@
   "serverSpaceFine": "{size} libres",
   "serverSpaceLow": "Seulement {size} libres",
   "serverSpaceFull": "Plus d’espace. Les agents ne peuvent pas travailler.",
-  "serverSpaceUnknown": "Le téléphone ne l’indique pas"
+  "serverSpaceUnknown": "Le téléphone ne l’indique pas",
+  "serverAlways": "Vos agents répondent même quand l’app est fermée.",
+  "serverAlwaysCharging": "Seulement quand le téléphone est sur un chargeur.",
+  "serverAdvanced": "Avancé",
+  "serverAdvancedWhy": "Réseau, accès et énergie",
+  "serverStopped": "Vos agents se sont arrêtés",
+  "serverStoppedWhy": "Ils ne répondent que quand l’app est ouverte. Touchez pour les redémarrer.",
+  "serverOtherMessengers": "Autres messageries",
+  "serverEmailNone": "Les agents lisent vos e-mails et y répondent"
 }

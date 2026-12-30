@@ -53,10 +53,8 @@
   "serverDimWhy": "Für ein Telefon, das auf einem Schreibtisch steht: Der Bildschirm bleibt an, fast schwarz, mit der Uhrzeit und dem Zustand deiner Agenten.",
   "serverNeedsYou": "Braucht dich",
   "serverRequests": "{count, plural, one{{count} Anfrage wartet auf dich} other{{count} Anfragen warten auf dich}}",
-  "serverRequestsWhy": "Beantworte sie im Eingang",
   "serverBatteryHeld": "Android bremst diese App",
   "serverBatteryHeldWhy": "Nachrichten können verspätet ankommen. Erlaube der App, im Hintergrund zu laufen.",
-  "serverMessengerProblem": "{name}: bitte prüfen",
   "serverMessengers": "Messenger",
   "serverMessengersWhy": "Schreibe deinen Agenten aus einer App, die du jeden Tag nutzt.",
   "serverConnect": "Messenger verbinden",
@@ -138,5 +136,13 @@
   "serverSpaceFine": "{size} frei",
   "serverSpaceLow": "Nur noch {size} frei",
   "serverSpaceFull": "Kein Platz mehr. Agenten können nicht arbeiten.",
-  "serverSpaceUnknown": "Das Telefon sagt es nicht"
+  "serverSpaceUnknown": "Das Telefon sagt es nicht",
+  "serverAlways": "Deine Agenten antworten auch, wenn die App geschlossen ist.",
+  "serverAlwaysCharging": "Nur solange das Telefon am Ladegerät ist.",
+  "serverAdvanced": "Erweitert",
+  "serverAdvancedWhy": "Netzwerk, Zugriff und Strom",
+  "serverStopped": "Deine Agenten wurden angehalten",
+  "serverStoppedWhy": "Sie antworten nur, während die App geöffnet ist. Tippe, um sie wieder zu starten.",
+  "serverOtherMessengers": "Andere Messenger",
+  "serverEmailNone": "Agenten lesen und beantworten deine E-Mails"
 }

@@ -96,5 +96,11 @@
   "inboxSenderNo": "この人は拒否",
   "inboxGroupNo": "このグループは拒否",
   "inboxSenderDone": "{name}がエージェントにメッセージを送れるようになりました",
-  "inboxGroupDone": "グループがエージェントにメッセージを送れるようになりました"
+  "inboxGroupDone": "グループがエージェントにメッセージを送れるようになりました",
+  "inboxSenderName": "名前",
+  "inboxSenderSent": "送信日時",
+  "inboxSenderFull": "同時に待てるのは{count}人までです。この中に自分がいない場合は、先にこれらに回答してから、もう一度エージェントに書き込んでください。",
+  "inboxSenderMeWho": "自分で書いたものなら、確認してください。そうすればエージェントは、リマインダーなど、アプリでしていることをそこでもすべてしてくれます。",
+  "inboxSenderOther": "いいえ、別の人です",
+  "inboxSenderMeDone": "{messenger}でもエージェントがあなたを認識しました。そこでもう一度頼んでください。"
 }

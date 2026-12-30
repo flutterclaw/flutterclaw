@@ -275,6 +275,28 @@ void main() {
       expect(find.text('Trip to Lisbon'), findsOne);
     });
 
+    testWidgets('are not offered where there is nothing to sort out', (
+      tester,
+    ) async {
+      made = TestApp();
+      app().machine.addChat(title: 'Lunch');
+      await open(tester);
+      expect(find.byTooltip('Filter'), findsNothing);
+      // What is archived has to stay within reach.
+      await chooseInMenu(tester, 'Lunch', 'Archive');
+      expect(find.byTooltip('Filter'), findsOne);
+      await waitForNotice(tester);
+    });
+
+    testWidgets('are offered for many chats', (tester) async {
+      made = TestApp();
+      for (var i = 0; i < 7; i++) {
+        app().machine.addChat(title: 'Chat $i');
+      }
+      await open(tester);
+      expect(find.byTooltip('Filter'), findsOne);
+    });
+
     testWidgets('lead to the archive', (tester) async {
       await open(tester);
       await tapIt(tester, find.byTooltip('Filter'));

@@ -187,9 +187,7 @@ void main() {
   }
 
   for (final look in [AppLooks.glass, AppLooks.materialDark]) {
-    testWidgets('other machines end the settings, ${look.name}', (
-      tester,
-    ) async {
+    testWidgets('Advanced ends the settings, ${look.name}', (tester) async {
       final app = TestApp();
       _fill(app);
       await app.pump(
@@ -204,10 +202,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.text(shownWords.settingsOtherMachines).hitTestable(),
+        find.text(shownWords.settingsAdvanced).hitTestable(),
         findsOneWidget,
       );
-      expect(find.text(shownWords.phoneCanUse).hitTestable(), findsOneWidget);
+      expect(find.text(shownWords.settingsAbout).hitTestable(), findsOneWidget);
       await tester.shoot('settings/settings end ${look.name}');
     });
   }
@@ -235,6 +233,32 @@ void main() {
   }
 
   for (final look in [AppLooks.iPad, AppLooks.tablet]) {
+    testWidgets('settings with nothing chosen, ${look.name}', (tester) async {
+      final app = TestApp();
+      _fill(app);
+      await app.pump(
+        tester,
+        at: const Place().covered(const SettingsCover()),
+        look: look,
+        picture: true,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.shoot('settings/first ${look.name}');
+    });
+
+    testWidgets('settings with the server, ${look.name}', (tester) async {
+      final app = TestApp();
+      _fill(app);
+      await app.pump(
+        tester,
+        at: _at(const ThisPhoneSpot()),
+        look: look,
+        picture: true,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.shoot('settings/server beside ${look.name}');
+    });
+
     testWidgets('settings with detail, ${look.name}', (tester) async {
       final app = TestApp();
       _fill(app);

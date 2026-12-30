@@ -52,12 +52,17 @@
   "chatsDeleteTextHere": "تُحذف المحادثة كاملة. لا يمكن التراجع عن هذا.",
   "chatsArchiveEmpty": "لا شيء في الأرشيف",
   "chatsArchiveEmptyText": "أرشِف محادثة لإبعادها دون أن تفقدها.",
-  "chatsNewsTitle": "أصبح هاتفك خادمًا الآن",
-  "chatsNewsAlways": "يرد وكلاؤك في WhatsApp وتطبيقات المراسلة الأخرى، حتى والتطبيق مغلق.",
-  "chatsNewsAlwaysApple": "يرد وكلاؤك في WhatsApp وتطبيقات المراسلة الأخرى، أيضًا أثناء استخدامك تطبيقات أخرى أو عندما يكون الهاتف مقفلًا.",
+  "chatsNewsTitle": "ما الجديد",
+  "chatsNewsAlways": "صار وكلاؤك يردون أيضًا في WhatsApp وتطبيقات المراسلة الأخرى حتى والتطبيق مغلق.",
+  "chatsNewsAlwaysApple": "صار وكلاؤك يردون أيضًا في WhatsApp وتطبيقات المراسلة الأخرى أثناء استخدامك تطبيقات أخرى أو عندما يكون الهاتف مقفلًا.",
   "chatsNewsOpen": "يرد وكلاؤك في WhatsApp وتطبيقات المراسلة الأخرى ما دام التطبيق مفتوحًا.",
   "chatsNewsApps": "ويمكنهم أيضًا استخدام التطبيقات الأخرى على هاتفك، إذا سمحت بذلك.",
   "chatsNewsMoved": "وصلت بيانات أخرى من الإصدار 1. تجدها في «الوارد».",
-  "chatsNewsServer": "فتح «الخادم»",
-  "chatsNewsWhatsapp": "الاستمرار مع WhatsApp"
+  "chatsNewsServer": "فتح «ربط»",
+  "chatsNewsWhatsapp": "الاستمرار مع WhatsApp",
+  "chatsMoreTitle": "استفد أكثر من {agent}",
+  "chatsMoreMessengers": "الدردشة من WhatsApp وTelegram وغيرهما",
+  "chatsMoreApps": "السماح له باستخدام تطبيقاتك",
+  "chatsMoreNotices": "تفعيل الإشعارات",
+  "chatsMoreClose": "إخفاء هذه الاقتراحات"
 }

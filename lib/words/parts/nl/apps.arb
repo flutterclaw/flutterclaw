@@ -45,6 +45,6 @@
   "appsAway": "Als je er niet bent",
   "appsWake": "Het scherm wekken",
   "appsWakeMore": "Voor routines en berichten van jou terwijl de telefoon ergens ligt. Agents gebruiken andere apps dan alsof je de telefoon had ontgrendeld.",
-  "appsWakeOffMore": "Alleen een telefoon die altijd antwoordt kan dit. Dat zet je aan onder ‘Server’.",
+  "appsWakeOffMore": "Dit doet alleen een telefoon die altijd antwoordt. Je zet dat aan in ‘Koppelen’.",
   "appsWakeLock": "Een telefoon met een pincode, een patroon of een vingerafdruk blijft vergrendeld, en agents kunnen andere apps pas gebruiken als je hem ontgrendelt. Een vergrendeling die opengaat met vegen is geen belemmering."
 }

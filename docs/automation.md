@@ -6,14 +6,14 @@ The phone has an API server that speaks like the one of Hermes Agent and takes t
 OpenAI. Something that only has to start a [routine](#start-a-routine) gets a key that can do nothing else. Programs
 made for FlutterClaw 1 can go on as they are, see [below](#from-flutterclaw-1).
 
-The program has to reach the phone, so leave **Answer all the time** on the page **Server** on. When an iPhone has restarted or iOS has
+The program has to reach the phone, so leave **Answer all the time** on the page **Connect** on. When an iPhone has restarted or iOS has
 ended the app, open it once. A cloud service such as Zapier cannot reach a
 phone at home. Run your automation in the same network or the same Tailscale network, or put a tunnel on the phone. Its name
 is accepted for `/v1/tasks` and the addresses of routines; for the rest, add it to `gateway.allowed_hosts`.
 
 ## Get ready
 
-1. Open **Server**, **Who has access** and choose **Same Wi-Fi or VPN**. A program on the
+1. Open **Connect**, **Advanced**, **Who has access** and choose **Same Wi-Fi or VPN**. A program on the
    phone itself can use `127.0.0.1` without this.
 2. Make a key, on the same page.
 

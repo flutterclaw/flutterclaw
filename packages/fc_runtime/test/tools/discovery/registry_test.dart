@@ -235,13 +235,17 @@ void main() {
     });
 
     test(
-      'says how to go on when words of another language find nothing',
+      'shows what there is when words of another language find nothing',
       () async {
         final result = await fixture.call('tool_search', {
           'queries': ['avisarme cuando llegue'],
         }, here);
         expect(result.text, contains('in English'));
-        expect(result.text, contains('empty list'));
+        expect(result.text, contains('- web (2): http_request, web_download'));
+        final found = await fixture.call('tool_search', {
+          'queries': ['download'],
+        }, here);
+        expect(found.text, isNot(contains('- web (2)')));
         final search = fixture.tools
             .offer(fixture.agent, by: owner)
             .firstWhere((tool) => tool.name == 'tool_search');

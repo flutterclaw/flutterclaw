@@ -20,7 +20,7 @@ chats, and it holds no keys. With a password, all of it is encrypted, the keys t
 | What | To whom | When |
 |---|---|---|
 | Your messages, pictures and files, and what an agent reads or finds out while it works for you | The AI provider you chose, or your own model server | Each time an agent works |
-| Voice notes and recordings | The first company you connected that can write them down, or what you chose under **Settings, Models and accounts, Voice notes and pictures**. With **Only this phone** they stay here | When one comes with a message and the model cannot hear |
+| Voice notes and recordings | The first company you connected that can write them down, or what you chose under **Settings, AI account, Pictures and voice notes**. With **Only this phone** they stay here | When one comes with a message and the model cannot hear |
 | The description of a picture, and pictures to change | The first company you connected that makes pictures, or the one you chose there | When an agent makes a picture |
 | Search words | The search service: DuckDuckGo, or the one you set | When an agent searches the web |
 | The address of your connection and all that stands in the web address, as with any browser | Web pages an agent opens | When an agent reads the web |
@@ -28,7 +28,7 @@ chats, and it holds no keys. With a password, all of it is encrypted, the keys t
 | Messages of an agent | WhatsApp, Telegram, Signal, Discord or Slack | If you connect one of them |
 | Chats and answers | Your own Hermes and OpenClaw machines | If you connect them |
 | What you allowed a machine to use, such as your calendar | That machine and the AI provider it uses | If you lend the phone to it, for each ability |
-| Chats, agents, files and routines of this phone | The programs and devices you let in under **Server, Who has access** | While they are connected. There you see who has access, and can end it |
+| Chats, agents, files and routines of this phone | The programs and devices you let in under **Connect, Advanced, Who has access** | While they are connected. There you see who has access, and can end it |
 | What you say | The speech recognition of your phone. Apple or Google may process it on their servers | When you dictate, or talk without a live call. With **Settings, Voice, Recognize speech with TinyASR** the app does it itself, and the sound does not leave the phone |
 | The address of your connection, and which language you need | Hugging Face, which has the files of TinyASR | Once, when you turn TinyASR on, and again when you download another language |
 | The sound of your voice, and what the agent answers | The AI provider that holds the call, such as Google. By itself only the one the agent uses anyway; **Settings, Voice, Live calls** chooses another one or turns it off, and the phone does it then | In a live call, from its beginning to its end, unless you mute it. The app keeps the words in the chat and not the sound |

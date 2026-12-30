@@ -53,10 +53,8 @@
   "serverDimWhy": "Dla telefonu stojącego na biurku: ekran pozostaje włączony, prawie czarny, z godziną i stanem agentów.",
   "serverNeedsYou": "Czeka na Ciebie",
   "serverRequests": "{count, plural, one{{count} prośba czeka na Ciebie} few{{count} prośby czekają na Ciebie} many{{count} próśb czeka na Ciebie} other{{count} prośby czeka na Ciebie}}",
-  "serverRequestsWhy": "Odpowiedz na nie w skrzynce",
   "serverBatteryHeld": "Android spowalnia tę aplikację",
   "serverBatteryHeldWhy": "Wiadomości mogą przychodzić z opóźnieniem. Zezwól aplikacji na działanie w tle.",
-  "serverMessengerProblem": "{name} wymaga uwagi",
   "serverMessengers": "Komunikatory",
   "serverMessengersWhy": "Pisz do agentów z aplikacji, której używasz na co dzień.",
   "serverConnect": "Połącz komunikator",
@@ -138,5 +136,13 @@
   "serverSpaceFine": "Wolne: {size}",
   "serverSpaceLow": "Wolne tylko {size}",
   "serverSpaceFull": "Brak miejsca. Agenci nie mogą pracować.",
-  "serverSpaceUnknown": "Telefon tego nie podaje"
+  "serverSpaceUnknown": "Telefon tego nie podaje",
+  "serverAlways": "Agenci odpowiadają, nawet gdy aplikacja jest zamknięta.",
+  "serverAlwaysCharging": "Tylko gdy telefon się ładuje.",
+  "serverAdvanced": "Zaawansowane",
+  "serverAdvancedWhy": "Sieć, dostęp i zasilanie",
+  "serverStopped": "Twoi agenci przestali działać",
+  "serverStoppedWhy": "Odpowiadają tylko przy otwartej aplikacji. Stuknij, aby uruchomić ich ponownie.",
+  "serverOtherMessengers": "Inne komunikatory",
+  "serverEmailNone": "Agenci czytają Twoją pocztę i na nią odpowiadają"
 }

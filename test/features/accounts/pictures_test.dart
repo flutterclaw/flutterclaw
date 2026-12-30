@@ -64,15 +64,35 @@ Future<void> _show(
 void main() {
   for (final look in AppLooks.all) {
     testWidgets('accounts, ${look.name}', (tester) async {
-      await _show(tester, accountsApp(), _accounts, look, 'list');
+      await _show(tester, paintingApp(), _accounts, look, 'list');
     });
 
     testWidgets('account, ${look.name}', (tester) async {
-      await _show(tester, accountsApp(), _account('anthropic'), look, 'one');
+      await _show(tester, paintingApp(), _account('openai'), look, 'one');
     });
 
     testWidgets('add an account, ${look.name}', (tester) async {
       await _show(tester, accountsApp(), _add(), look, 'add');
+    });
+
+    testWidgets('the first account, ${look.name}', (tester) async {
+      await _show(tester, firstApp(), _add(), look, 'first');
+      final all = find.text(words.accountsAllProviders);
+      await tester.scrollUntilVisible(
+        all,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await Scrollable.ensureVisible(tester.element(all), alignment: 0.5);
+      await tester.pumpAndSettle();
+      await tester.tap(all);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.shoot('accounts/first all ${look.name}');
+    });
+
+    testWidgets('the first key, ${look.name}', (tester) async {
+      await _show(tester, firstApp(), _add('anthropic'), look, 'first key');
     });
   }
 
@@ -205,12 +225,34 @@ void main() {
       await tester.pumpAndSettle();
       final free = find.text(words.accountsUseFree, skipOffstage: false);
       if (free.evaluate().isEmpty) {
-        await tester.drag(find.byType(ModelCard), const Offset(0, -400));
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
         await tester.pumpAndSettle();
       }
       await tester.ensureVisible(free);
       await tester.pumpAndSettle();
       await tester.shoot('accounts/connected free ${look.name}');
+    });
+
+    testWidgets('the first account signs in, ${look.name}', (tester) async {
+      final app = firstApp();
+      app.thisPhone.accounts.modelsBy['openrouter'] = [
+        model('openrouter', 'z-ai/glm-5.3', 'GLM 5.3', input: 0.45, output: 2),
+        model('openrouter', 'z-ai/glm-5.3:free', 'GLM 5.3 (free)', input: 0),
+      ];
+      const place = Place(
+        covers: [WelcomeCover(), AddAccountCover('openrouter')],
+      );
+      await _show(tester, app, place, look, 'first sign in');
+      app.thisPhone.accounts.models.value = const DefaultModels(
+        model: ModelRef('openrouter', 'z-ai/glm-5.3'),
+      );
+      final signIn = find.text(words.accountsSignInWith('OpenRouter'));
+      await tester.ensureVisible(signIn);
+      await tester.pumpAndSettle();
+      await tester.tap(signIn);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.shoot('accounts/first connected ${look.name}');
     });
 
     testWidgets('voice notes and pictures, ${look.name}', (tester) async {
@@ -233,6 +275,30 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         await tester.shoot('accounts/$name sheet ${look.name}');
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('who makes pictures, ${look.name}', (tester) async {
+      for (final (name, id) in [('painters', 'openai'), ('plan', 'chatgpt')]) {
+        final app = paintingApp();
+        if (id == 'chatgpt') {
+          app.thisPhone.accounts.all.value = [
+            accountNamed('chatgpt', 'ChatGPT', isConnected: true),
+          ];
+          app.thisPhone.mediaWork.of(MediaTask.makeImages).value =
+              const MediaSetup();
+        }
+        await app.pump(tester, at: _account(id), look: look, picture: true);
+        await tester.scrollUntilVisible(
+          find.text(words.accountsPictures),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.tap(find.text(words.accountsPictures));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await tester.shoot('accounts/$name ${look.name}');
         await tester.pumpWidget(const SizedBox());
       }
     });
@@ -313,7 +379,11 @@ void main() {
       ];
       app.thisPhone.settings['providers.mac.context_window'] = 32768;
       await _show(tester, app, _account('mac'), look, 'one server');
-      await tester.ensureVisible(find.text(words.accountsMemory));
+      await tester.scrollUntilVisible(
+        find.text(words.accountsMemory),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text(words.accountsMemory));
       await tester.pumpAndSettle();
@@ -349,13 +419,15 @@ void main() {
   for (final (name, look) in _hard) {
     testWidgets('hard to fit, $name', (tester) async {
       for (final (page, at) in [
+        ('first', _add()),
         ('list', _accounts),
         ('one', _account('anthropic')),
         ('key', _add('anthropic')),
         ('both ways', _add('openrouter')),
         ('server', _add('ollama')),
       ]) {
-        await accountsApp().pump(tester, at: at, look: look, picture: true);
+        final app = page == 'first' ? firstApp() : accountsApp();
+        await app.pump(tester, at: at, look: look, picture: true);
         expect(tester.takeException(), isNull, reason: page);
         await tester.shoot('accounts/$page $name');
         await tester.pumpWidget(const SizedBox());

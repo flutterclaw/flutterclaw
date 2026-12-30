@@ -4,6 +4,7 @@ import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../app/navigation/app_navigator.dart';
+import '../../app/parts/advanced_fold.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/parts/loaded.dart';
 import '../../app/parts/mark.dart';
@@ -22,6 +23,7 @@ import 'check_now.dart';
 import 'context_window.dart';
 import 'health_words.dart';
 import 'key_words.dart';
+import 'media_choices.dart';
 
 /// One account: how it is connected, its models, and the way out of it.
 class AccountPage extends ConsumerWidget {
@@ -96,6 +98,9 @@ Future<bool> _isSure(
       else if (losses.agents.isNotEmpty)
         words.accountsDisconnectAgents(losses.agents.length),
       if (losses.fallbacks > 0) words.accountsDisconnectFallbacks,
+      if (phone.mediaWork.of(MediaTask.makeImages).value.chosen.id ==
+          account.id)
+        words.accountsDisconnectPictures,
     ].join('\n'),
     confirm: account.isConfigured ? words.accountsDisconnect : words.appRemove,
     destructive: true,
@@ -230,16 +235,13 @@ class _Account extends ConsumerStatefulWidget {
 }
 
 class _AccountState extends ConsumerState<_Account> with Acting, NameInBar {
-  final _query = TextEditingController();
   int _asked = 0;
 
-  Accounts get _accounts => ref.read(thisPhoneProvider).accounts;
+  /// Stays as it was when the page was opened: nothing moves away from under the
+  /// finger that adds or removes a key.
+  late final bool _hasSeveralKeys = widget.account.keys.length > 1;
 
-  @override
-  void dispose() {
-    _query.dispose();
-    super.dispose();
-  }
+  Accounts get _accounts => ref.read(thisPhoneProvider).accounts;
 
   Future<void> _refresh() => act(
     () async {
@@ -271,6 +273,8 @@ class _AccountState extends ConsumerState<_Account> with Acting, NameInBar {
     final health = healthOf(account);
     final settings = ref.watch(thisPhoneProvider).settings;
     settings.all.watch(context);
+    final hasKeys = account.keys.any((key) => !key.isSignedIn);
+    final hasOneKey = hasKeys && !_hasSeveralKeys;
     final replace = account.isCustom
         ? words.accountsChangeServer
         : hasSignedIn(account)
@@ -301,8 +305,26 @@ class _AccountState extends ConsumerState<_Account> with Acting, NameInBar {
           SliverToBoxAdapter(
             child: AccountProblem(account: account, health: health),
           ),
+        Loaded<List<ModelInfo>>.sliver(
+          about: (
+            account.id,
+            account.modelCount,
+            _asked,
+            contextWindowOf(settings, account.id),
+          ),
+          load: () => _accounts.modelsOf(account.id),
+          builder: (context, models, _) => SliverToBoxAdapter(
+            child: AccountModels(
+              account: account,
+              models: models,
+              isAsking: isBusy('models'),
+              onAsk: () => unawaited(_refresh()),
+            ),
+          ),
+        ),
+        SliverToBoxAdapter(child: MediaOfAccount(account.id)),
         SliverToBoxAdapter(child: CheckNow(account: account)),
-        if (account.keys.any((key) => !key.isSignedIn))
+        if (hasKeys && _hasSeveralKeys)
           SliverToBoxAdapter(child: AccountKeys(account: account)),
         SliverToBoxAdapter(
           child: FcSection(
@@ -326,26 +348,21 @@ class _AccountState extends ConsumerState<_Account> with Acting, NameInBar {
             ],
           ),
         ),
-        if (account.isCustom)
+        // Few people need another key, or have a server of their own.
+        if (hasOneKey || account.isCustom)
           SliverToBoxAdapter(
-            child: ContextWindowSection(providerId: account.id),
+            child: AdvancedFold(
+              about: [
+                if (hasOneKey) words.accountsKeys,
+                if (account.isCustom) words.accountsMemory,
+              ].join(' · '),
+              children: [
+                if (hasOneKey) AccountKeys(account: account),
+                if (account.isCustom)
+                  ContextWindowSection(providerId: account.id),
+              ],
+            ),
           ),
-        Loaded<List<ModelInfo>>.sliver(
-          about: (
-            account.id,
-            account.modelCount,
-            _asked,
-            contextWindowOf(settings, account.id),
-          ),
-          load: () => _accounts.modelsOf(account.id),
-          builder: (context, models, _) => AccountModels(
-            account: account,
-            models: models,
-            query: _query,
-            isAsking: isBusy('models'),
-            onAsk: () => unawaited(_refresh()),
-          ),
-        ),
         const SliverSafeArea(top: false, sliver: SliverToBoxAdapter()),
       ],
     );

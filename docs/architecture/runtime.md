@@ -222,6 +222,11 @@ them when several have a model of the name the agent gave. It makes at most
 four pictures for a call and eight for a turn.
 The model in `image_gen.model` may be one of any account whose server has the interface
 of OpenAI, and the agent may name another one of the user's models and a quality.
+When the only model that would be used is gone (`modelNotFound`, `modelEntitlement`), the next one of the same
+account makes the picture, and the result tells the agent to say so. When the account that was chosen is not
+connected, the tool is absent and says why. Disconnecting an account takes back the choice of it for pictures; one
+for recordings stays, because they go to nobody else than the user has said.
+`mediaModelsOf` tells the app the models of each account for both tasks, and `mediaModelsFor` those that are in use.
 A provider that refuses a picture is not followed by another one. The costs of both
 are booked on the chat like those of any call.
 
@@ -299,7 +304,7 @@ empty. `agent.json` keeps it as `is_new`, only as long as it is true.
 `beginFirstConversation` is called by the app when somebody looks at an empty chat with such an agent and has
 not begun to write. It checks the account, creates a session and submits a hidden prompt, `engine/first_conversation.dart`. What
 follows is a turn like any other and costs one small answer. The prompt says how such a conversation goes: greet in
-the language of the app, say what is possible on this phone, ask one or two things, keep what is learned with
+the language of the app, say in everyday words what is possible on this phone, ask one or two things, keep what is learned with
 `memory`, and change the name or, with a card, the personality with `agent_manage`. An errand comes first.
 
 - **Clients.** Hermes stores the prompt with `display_kind: hidden`, as it does for everything nobody
@@ -317,8 +322,8 @@ the language of the app, say what is possible on this phone, ask one or two thin
 
 The system prompt and the list of tools are built once per session and stored.
 Every later request repeats them byte for byte, so provider caches keep working;
-they are rebuilt only after a compaction or when the user changes the agent or the
-language of the app.
+they are rebuilt only after a compaction, when the user changes the agent or the
+language of the app, or when the person in the chat of a messenger becomes the owner or stops being it.
 
 | Tier | Content |
 |---|---|
@@ -566,7 +571,7 @@ which covers all a tool does there, and `allowSiteInRoutine` a `web_address` for
 asks for the apps it uses on the screen, and the answer is kept for each of them. It ends with the routine and, for a tool of an
 MCP server, when the server describes it differently. It [holds after text of others](security.md#what-a-routine-sends-after-text-of-others) for whom the user has chosen. When an agent changes the task
 of such a routine, the user is asked again. Some actions have no "always" at all, such as deleting an event or
-answering a notification. Rules are listed on the page of the agent, under *When it asks*, and can be taken back
+answering a notification. Rules are listed on the page of the agent, under *Advanced*, *When it asks*, and can be taken back
 there.
 
 ## Voice calls
@@ -795,7 +800,7 @@ reminder sounds then as well, because the user asked to be told at that time.
 
 "Remind me at 9 to call Ana" is no routine. The tool `notify` with a time (`at`, or `time` and `weekdays`) hands a finished
 notification to the phone, which keeps it and shows it by itself: no model, no network, no running app. `list` and `cancel`
-are actions of the same tool. The phone is the only place where reminders are, so nothing has to be kept in step:
+are actions of the same tool. `in_minutes` is for "in ten minutes", so that a small model has nothing to calculate.
 
 | | Kept by | Comes |
 |---|---|---|
@@ -805,6 +810,25 @@ are actions of the same tool. The phone is the only place where reminders are, s
 One that comes once is a moment, wherever the phone is then. One that repeats is a time on the clock of the phone. The app
 allows 50. The page of the routines lists them, also those that were set from a messenger, and a tap opens the chat they
 came from.
+
+What the owner asks for in their private chat with the agent on a messenger also comes there, as a finished message. The runtime does
+that part (`ChatReminderCalls`, `ChatReminders`), and the phone the other: the same reminder has the same id in both, and is listed, cancelled
+and deleted as one.
+
+- **Kept** in `chat_reminders` in `state.db`, before the agent hears that it is set. They are no routines: no list of those
+  shows them, and nothing that holds a routine back holds them, such as an empty battery or `cron.enabled`.
+- **On time** with the alarm of the routines, which is set for whichever comes first. So the app wakes for it on Android. On an iPhone
+  the message is on time only while the app is open, and else follows when it runs again. The notification does not depend on that,
+  and the agent is told to say so.
+- **Once.** That it is due and that it is handed to the delivery ledger is one transaction. From there it is a message like any
+  other: one that may have arrived is reported and never repeated, and one for a messenger that is off waits a day and is then
+  reported. One that repeats is left out while its messenger is off or removed, or it would be reported every day.
+- **To the owner only.** If the chat is not one of the owner any more when the time comes, nothing is sent there.
+- **Late** by more than ten minutes, it says for when it was. Of one that repeats, times that were missed are one message.
+- Where the phone may not show notifications, the message comes alone, and the agent says so.
+
+A reminder from the app, from a routine, from a subagent or from a group comes to the phone only: a group is no place for what one person
+wants to remember.
 
 ### Zones and exact times
 

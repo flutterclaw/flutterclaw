@@ -1,7 +1,8 @@
-import 'package:fc_llm/fc_llm.dart' show ModelInfo, ModelRef;
+import 'package:fc_llm/fc_llm.dart' show ModelInfo, ModelRef, priceLevelOf;
 
+import '../../app/parts/models/model_shelf.dart' show paysByPlan;
+import '../../app/parts/models/model_words.dart';
 import '../../words/words.dart';
-import 'free_model.dart';
 
 extension ModelWords on Words {
   /// The name for people, or the id where nothing else is known.
@@ -21,20 +22,13 @@ extension ModelWords on Words {
     if (!info.supportsTools) accountsModelNoTools,
   ].join(' · ');
 
-  /// Null when the price is not known.
-  String? modelCost(ModelInfo info) => switch (info.price) {
-    null => null,
-    _ when isFree(info) => accountsModelFree,
-    final price => accountsModelPrice(
-      dollars(price.input),
-      dollars(price.output),
-    ),
-  };
-
-  /// Both lines below the name of a model.
+  /// What it is good at, and about what it costs. Null when nothing is known.
   String? modelFacts(ModelInfo info) {
-    final lines = [modelTraits(info), ?modelCost(info)]
-      ..removeWhere((line) => line.isEmpty);
-    return lines.isEmpty ? null : lines.join('\n');
+    final facts = [
+      modelTraits(info),
+      if (info.price case final price? when !paysByPlan(info.ref.provider))
+        ?priceOf(priceLevelOf(price))?.spoken,
+    ]..removeWhere((fact) => fact.isEmpty);
+    return facts.isEmpty ? null : facts.join('\n');
   }
 }

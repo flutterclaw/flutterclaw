@@ -96,5 +96,11 @@
   "inboxSenderNo": "Bu kişi olmaz",
   "inboxGroupNo": "Bu grup olmaz",
   "inboxSenderDone": "{name} artık ajanlarınıza yazabilir",
-  "inboxGroupDone": "Grup artık ajanlarınıza yazabilir"
+  "inboxGroupDone": "Grup artık ajanlarınıza yazabilir",
+  "inboxSenderName": "Ad",
+  "inboxSenderSent": "Gönderilme",
+  "inboxSenderFull": "Aynı anda yalnızca {count} kişi bekleyebilir. Hiçbiri siz değilseniz önce bunları yanıtlayın, sonra ajanınıza yeniden yazın.",
+  "inboxSenderMeWho": "Bunu siz yazdıysanız onaylayın. Ajanınız o zaman uygulamada yaptığı her şeyi sizin için orada da yapar; örneğin anımsatıcılar.",
+  "inboxSenderOther": "Hayır, başka biri",
+  "inboxSenderMeDone": "Ajanınız artık sizi {messenger} uygulamasında tanıyor. Orada yeniden sorun."
 }

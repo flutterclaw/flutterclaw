@@ -53,10 +53,8 @@
   "serverDimWhy": "Voor een telefoon die op een bureau staat: het scherm blijft aan, bijna zwart, met de tijd en hoe het met je agents gaat.",
   "serverNeedsYou": "Heeft je nodig",
   "serverRequests": "{count, plural, one{{count} verzoek wacht op je} other{{count} verzoeken wachten op je}}",
-  "serverRequestsWhy": "Beantwoord ze in de inbox",
   "serverBatteryHeld": "Android remt deze app af",
   "serverBatteryHeldWhy": "Berichten kunnen te laat aankomen. Sta toe dat de app op de achtergrond draait.",
-  "serverMessengerProblem": "{name} vraagt aandacht",
   "serverMessengers": "Berichtenapps",
   "serverMessengersWhy": "Schrijf aan je agents vanuit een app die je elke dag gebruikt.",
   "serverConnect": "Een berichtenapp koppelen",
@@ -138,5 +136,13 @@
   "serverSpaceFine": "{size} vrij",
   "serverSpaceLow": "Nog maar {size} vrij",
   "serverSpaceFull": "Geen ruimte meer. Agents kunnen niet werken.",
-  "serverSpaceUnknown": "De telefoon zegt het niet"
+  "serverSpaceUnknown": "De telefoon zegt het niet",
+  "serverAlways": "Je agents antwoorden ook als de app gesloten is.",
+  "serverAlwaysCharging": "Alleen als de telefoon aan een oplader ligt.",
+  "serverAdvanced": "Geavanceerd",
+  "serverAdvancedWhy": "Netwerk, toegang en stroom",
+  "serverStopped": "Je agents zijn gestopt",
+  "serverStoppedWhy": "Ze antwoorden alleen zolang de app open is. Tik om ze weer te starten.",
+  "serverOtherMessengers": "Andere berichtenapps",
+  "serverEmailNone": "Agents lezen en beantwoorden je e-mail"
 }

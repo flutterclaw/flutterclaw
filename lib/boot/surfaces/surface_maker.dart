@@ -1,18 +1,21 @@
 import 'dart:ui' show Brightness, Color;
 
-import 'package:fc_client/fc_client.dart' show AgentSummary, Fleet, Routine;
+import 'package:fc_client/fc_client.dart'
+    show AgentSummary, Fleet, Routine, RunEvery, phoneMachineId;
 import 'package:fc_design/fc_design.dart' show FcTone;
 import 'package:fc_native/fc_native.dart';
 
 import '../../app/start_chat.dart';
 import '../../app/state/preferences.dart';
 import '../../host/notices/agent_faces.dart';
+import '../../host/work/standby.dart' show Standby;
 import '../../words/words.dart';
 import '../launch/agent_finder.dart';
 
 /// Everything the system shows for the app while it is not open.
 typedef Shown = ({
   NativeWidgetState widget,
+  Standby? standby,
   List<NativeShortcut> shortcuts,
   List<NativeAgentEntry> agents,
   List<NativeRoutineEntry> routines,
@@ -26,7 +29,9 @@ final class SurfaceMaker {
     required this._preferences,
     required this._faces,
     required this._showsContent,
+    required this._canAnswer,
     required this._words,
+    required this._now,
   });
 
   /// The menu of an app icon has room for a few, the share sheet for more.
@@ -34,13 +39,20 @@ final class SurfaceMaker {
   static const int _agentsInAll = 8;
   static const int _routinesInAll = 50;
 
+  /// What an agent does more often than that is nothing to look forward to.
+  static const Duration _often = Duration(hours: 1);
+
   final Fleet _fleet;
   final Preferences _preferences;
   final AgentFaces _faces;
 
   /// Whether the system may show what is in the app.
   final bool Function() _showsContent;
+
+  /// Whether this phone has an account with which its agents can think.
+  final bool Function() _canAnswer;
   final Words Function() _words;
+  final DateTime Function() _now;
 
   /// [waiting] is how many things need an answer. Null before there is any
   /// agent: what was shown before stays then, because the app has only just
@@ -51,6 +63,7 @@ final class SurfaceMaker {
     final routines = _routines();
     return (
       widget: _widget(agents.first, routines, waiting),
+      standby: _standby(agents, routines),
       shortcuts: _shortcuts(agents),
       agents: [for (final agent in agents) _entry(agent)],
       routines: [
@@ -110,6 +123,37 @@ final class SurfaceMaker {
       accent: _tint((brightness) => face.hue.colors(brightness).solid),
       attention: _tint((brightness) => FcTone.needsYou.colors(brightness).ink),
     );
+  }
+
+  /// The usual agent if it lives here, or the first that does: those of other
+  /// machines do not need this phone to answer.
+  Standby? _standby(List<AgentSummary> agents, List<Routine> routines) {
+    final agent = agents
+        .where((agent) => agent.machineId == phoneMachineId)
+        .firstOrNull;
+    if (agent == null) return null;
+    final face = _faceOf(agent);
+    final next = _showsContent()
+        ? routines.where(_isWorthTelling).firstOrNull
+        : null;
+    return (
+      agentId: phoneNameOf(agent),
+      name: face.name,
+      hue: face.hue,
+      next: next == null ? null : (name: next.name, at: next.nextRunAt!),
+      canAnswer: _canAnswer(),
+    );
+  }
+
+  bool _isWorthTelling(Routine routine) {
+    final next = routine.nextRunAt;
+    if (next == null || routine.machineId != phoneMachineId) return false;
+    if (!next.isAfter(_now())) return false;
+    if (routine.timing case RunEvery(:final interval) when interval < _often) {
+      return false;
+    }
+    final last = routine.lastRunAt;
+    return last == null || next.difference(last) >= _often;
   }
 
   static NativeTint _tint(Color Function(Brightness brightness) color) =>

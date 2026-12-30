@@ -53,10 +53,8 @@
   "serverDimWhy": "मेज़ पर रखे फ़ोन के लिए: स्क्रीन चालू रहती है, लगभग काली, जिस पर समय और आपके एजेंटों का हाल दिखता है।",
   "serverNeedsYou": "आपकी ज़रूरत है",
   "serverRequests": "{count, plural, one{{count} अनुरोध आपका इंतज़ार कर रहा है} other{{count} अनुरोध आपका इंतज़ार कर रहे हैं}}",
-  "serverRequestsWhy": "इनबॉक्स में इनका जवाब दें",
   "serverBatteryHeld": "Android इस ऐप को धीमा कर रहा है",
   "serverBatteryHeldWhy": "मैसेज देर से पहुँच सकते हैं। ऐप को बैकग्राउंड में चलने की अनुमति दें।",
-  "serverMessengerProblem": "{name} पर ध्यान देना ज़रूरी",
   "serverMessengers": "मैसेजिंग",
   "serverMessengersWhy": "रोज़ इस्तेमाल होने वाले किसी ऐप से अपने एजेंटों को लिखें।",
   "serverConnect": "मैसेजिंग ऐप कनेक्ट करें",
@@ -138,5 +136,13 @@
   "serverSpaceFine": "{size} खाली",
   "serverSpaceLow": "सिर्फ़ {size} खाली",
   "serverSpaceFull": "जगह नहीं बची। एजेंट काम नहीं कर सकते।",
-  "serverSpaceUnknown": "फ़ोन यह नहीं बताता"
+  "serverSpaceUnknown": "फ़ोन यह नहीं बताता",
+  "serverAlways": "ऐप बंद होने पर भी आपके एजेंट जवाब देते हैं।",
+  "serverAlwaysCharging": "सिर्फ़ फ़ोन के चार्जर पर होने पर।",
+  "serverAdvanced": "उन्नत",
+  "serverAdvancedWhy": "नेटवर्क, ऐक्सेस और बिजली की खपत",
+  "serverStopped": "आपके एजेंट रुक गए हैं",
+  "serverStoppedWhy": "वे सिर्फ़ ऐप खुला होने पर जवाब देते हैं। उन्हें फिर से शुरू करने के लिए टैप करें।",
+  "serverOtherMessengers": "दूसरे मैसेजिंग ऐप",
+  "serverEmailNone": "एजेंट आपके ईमेल पढ़ते हैं और जवाब देते हैं"
 }

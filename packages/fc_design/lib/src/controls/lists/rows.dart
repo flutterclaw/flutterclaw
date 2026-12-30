@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../foundation/icons.dart';
 import '../../foundation/large_text.dart';
+import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
 import '../button.dart';
@@ -86,6 +87,8 @@ class FcCheckRow extends StatelessWidget {
     this.leading,
     this.icon,
     this.iconTone,
+    this.detail,
+    this.semanticLabel,
     super.key,
   }) : multiple = false;
 
@@ -99,6 +102,8 @@ class FcCheckRow extends StatelessWidget {
     this.leading,
     this.icon,
     this.iconTone,
+    this.detail,
+    this.semanticLabel,
     super.key,
   }) : multiple = true;
 
@@ -108,6 +113,12 @@ class FcCheckRow extends StatelessWidget {
   final Widget? leading;
   final FcIcon? icon;
   final FcTone? iconTone;
+
+  /// Leads to more about the row without choosing it. Reachable on its own.
+  final FcIconButton? detail;
+
+  /// In place of the texts, for screen readers.
+  final String? semanticLabel;
   final bool selected;
 
   /// Null disables the row.
@@ -136,7 +147,20 @@ class FcCheckRow extends StatelessWidget {
       leading: leads ? mark : leading,
       icon: icon,
       iconTone: iconTone,
-      trailing: leads ? null : mark,
+      // An empty circle next to a button would leave little room for the text.
+      trailing: switch ((
+        leads || (detail != null && !selected) ? null : mark,
+        detail,
+      )) {
+        (final mark?, final detail?) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [mark, detail],
+        ),
+        (final mark, final detail) => mark ?? detail,
+      },
+      // Its sign is in the middle of a target that is far larger.
+      trailingOverhang: detail == null ? 0 : FcSpace.x3,
+      semanticLabel: semanticLabel,
       enabled: onTap != null,
       selected: !apple && selected,
       role: RowRole(checked: selected, exclusive: multiple ? null : true),
@@ -196,12 +220,17 @@ class FcFieldRow extends StatelessWidget {
     this.inputFormatters,
     this.textCapitalization = TextCapitalization.none,
     this.isValue = false,
+    this.hintCounts = false,
     super.key,
   });
 
   final String label;
   final TextEditingController? controller;
   final String? hint;
+
+  /// Whether an empty field stands for what the [hint] says. Then it is always
+  /// seen, also on Android, where the label otherwise covers it.
+  final bool hintCounts;
 
   /// Shown below the field and announced when it appears.
   final String? error;

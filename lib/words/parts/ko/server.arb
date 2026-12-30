@@ -53,10 +53,8 @@
   "serverDimWhy": "책상에 세워 둔 휴대폰용이에요. 화면이 거의 검은색으로 켜진 채 시간과 에이전트 상태를 보여 줘요.",
   "serverNeedsYou": "확인 필요",
   "serverRequests": "{count, plural, other{요청 {count}건이 나를 기다려요}}",
-  "serverRequestsWhy": "수신함에서 답하세요",
   "serverBatteryHeld": "Android가 이 앱을 제한하고 있어요",
   "serverBatteryHeldWhy": "메시지가 늦게 올 수 있어요. 앱이 백그라운드에서 실행되도록 허용하세요.",
-  "serverMessengerProblem": "{name}: 점검 필요",
   "serverMessengers": "메신저",
   "serverMessengersWhy": "매일 쓰는 앱에서 에이전트에게 메시지를 보내세요.",
   "serverConnect": "메신저 연결",
@@ -138,5 +136,13 @@
   "serverSpaceFine": "{size} 남음",
   "serverSpaceLow": "{size}만 남았어요",
   "serverSpaceFull": "저장 공간이 없어요. 에이전트가 작업할 수 없어요.",
-  "serverSpaceUnknown": "휴대폰에서 알려 주지 않아요"
+  "serverSpaceUnknown": "휴대폰에서 알려 주지 않아요",
+  "serverAlways": "앱을 닫아도 에이전트가 답해요.",
+  "serverAlwaysCharging": "휴대폰을 충전하는 동안에만요.",
+  "serverAdvanced": "고급",
+  "serverAdvancedWhy": "네트워크, 접근 권한, 전원",
+  "serverStopped": "에이전트가 멈췄어요",
+  "serverStoppedWhy": "앱이 열려 있을 때만 답해요. 탭하면 다시 시작해요.",
+  "serverOtherMessengers": "다른 메신저",
+  "serverEmailNone": "에이전트가 메일을 읽고 답해요"
 }

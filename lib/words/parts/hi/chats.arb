@@ -52,12 +52,17 @@
   "chatsDeleteTextHere": "पूरी चैट मिटा दी जाएगी। इसे वापस नहीं लाया जा सकता।",
   "chatsArchiveEmpty": "आर्काइव में कुछ नहीं",
   "chatsArchiveEmptyText": "किसी चैट को खोए बिना अलग रखने के लिए उसे आर्काइव करें।",
-  "chatsNewsTitle": "आपका फ़ोन अब एक सर्वर है",
-  "chatsNewsAlways": "आपके एजेंट WhatsApp और दूसरे मैसेजिंग ऐप में जवाब देते हैं, ऐप बंद होने पर भी।",
-  "chatsNewsAlwaysApple": "आपके एजेंट WhatsApp और दूसरे मैसेजिंग ऐप में जवाब देते हैं, तब भी जब आप दूसरे ऐप इस्तेमाल करते हैं या फ़ोन लॉक होता है।",
+  "chatsNewsTitle": "नया क्या है",
+  "chatsNewsAlways": "आपके एजेंट अब ऐप बंद होने पर भी WhatsApp और दूसरे मैसेजिंग ऐप में जवाब देते हैं।",
+  "chatsNewsAlwaysApple": "आपके एजेंट अब तब भी WhatsApp और दूसरे मैसेजिंग ऐप में जवाब देते हैं, जब आप दूसरे ऐप इस्तेमाल करते हैं या फ़ोन लॉक होता है।",
   "chatsNewsOpen": "ऐप खुला होने पर आपके एजेंट WhatsApp और दूसरे मैसेजिंग ऐप में जवाब देते हैं।",
   "chatsNewsApps": "आप अनुमति दें तो वे आपके फ़ोन के दूसरे ऐप भी इस्तेमाल कर सकते हैं।",
   "chatsNewsMoved": "वर्शन 1 का और डेटा आ गया है। यह आपको “इनबॉक्स” में मिलेगा।",
-  "chatsNewsServer": "“सर्वर” खोलें",
-  "chatsNewsWhatsapp": "WhatsApp के साथ जारी रखें"
+  "chatsNewsServer": "“कनेक्ट” खोलें",
+  "chatsNewsWhatsapp": "WhatsApp के साथ जारी रखें",
+  "chatsMoreTitle": "{agent} से और फ़ायदा लें",
+  "chatsMoreMessengers": "WhatsApp, Telegram और दूसरे ऐप से चैट करें",
+  "chatsMoreApps": "उसे अपने ऐप इस्तेमाल करने दें",
+  "chatsMoreNotices": "नोटिफ़िकेशन चालू करें",
+  "chatsMoreClose": "ये सुझाव छिपाएँ"
 }

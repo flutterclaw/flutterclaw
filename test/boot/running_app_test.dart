@@ -185,7 +185,6 @@ void main() {
       ..service = NativeServiceNotice(
         title: '',
         text: '',
-        stopLabel: '',
         usesMicrophone: false,
       )
       ..isUiAttached = false
@@ -206,7 +205,11 @@ void main() {
     system.emit(Woken(reason: NativeWakeReason.pulse));
     expect(await until(state, (it) => it is PhoneReady), isA<PhoneReady>());
     await eventually(() => system.triggers?.onBoot ?? false);
-    expect(system.service?.title, 'Your agents can be reached');
+    await eventually(
+      () => system.service?.title.endsWith(' is here for you') ?? false,
+    );
+    expect(system.service?.isLasting, isTrue);
+    expect(system.service?.stopLabel, isNull);
     expect(system.upkeep?.pulseMinutes, 10);
   });
 

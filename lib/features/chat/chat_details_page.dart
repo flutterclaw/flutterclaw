@@ -187,6 +187,7 @@ class _ChatDetailsPageState extends ConsumerState<ChatDetailsPage>
         machine: machine,
         agentId: _chat.agentId,
         modelId: details.modelId,
+        provider: details.modelProvider,
         effort: effort,
         onModel: (model) =>
             act(() => changeModel(context, handle, model), key: 'model'),

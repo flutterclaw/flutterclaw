@@ -18,7 +18,7 @@
   "askOffline": "{machine} bağlı değil. Yeniden bağlandığında yanıtlayabilirsiniz.",
   "askForChat": "Bu sohbette izin ver",
   "askAlways": "Her zaman izin ver",
-  "askCoversAlways": "Bundan sonra şuna izin veriliyor: {what}. Ajanın sayfasında “Ne zaman sorsun” bölümünden bunu geri alabilirsiniz.",
+  "askCoversAlways": "Bundan sonra şuna izin veriliyor: {what}. Bunu ajanın sayfasında “Gelişmiş”, ardından “Ne zaman sorsun” bölümünden geri alabilirsiniz.",
   "askCoversChat": "Bu sohbette şuna izin veriliyor: {what}.",
   "askCoversAnything": "bu türden her şey",
   "askRunsOn": "Çalıştığı yer: {place}",

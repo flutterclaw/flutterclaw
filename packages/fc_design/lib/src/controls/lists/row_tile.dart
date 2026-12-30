@@ -53,6 +53,7 @@ class RowTile extends StatelessWidget {
     this.tileRole = FcTileRole.accent,
     this.value,
     this.trailing,
+    this.trailingOverhang = 0,
     this.onTap,
     this.disclosure = false,
     this.selected = false,
@@ -78,6 +79,9 @@ class RowTile extends StatelessWidget {
   final FcTileRole tileRole;
   final String? value;
   final Widget? trailing;
+
+  /// See [RowLayout.trailingOverhang].
+  final double trailingOverhang;
   final VoidCallback? onTap;
   final bool disclosure;
   final bool selected;
@@ -206,6 +210,7 @@ class RowTile extends StatelessWidget {
           value: value,
           subtitle: subtitle,
           trailing: _trailing(context),
+          trailingOverhang: trailingOverhang,
         ),
       ),
     );

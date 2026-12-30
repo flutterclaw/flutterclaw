@@ -43,8 +43,12 @@ RingTime ringTimeOf(Arguments args, DateTime now) {
     throw const PhoneToolError('"weekdays" go with "time", not "at".');
   }
   if (at!.isDate) throw const PhoneToolError('"at" needs a time of day.');
-  if (!at.instant.isAfter(now) ||
-      at.instant.difference(now) > const Duration(days: 366)) {
+  if (!at.instant.isAfter(now)) {
+    throw PhoneToolError(
+      '"at" is over: it is ${args.zone.text(now)} now. Give a later time.',
+    );
+  }
+  if (at.instant.difference(now) > const Duration(days: 366)) {
     throw const PhoneToolError('"at" must be within the next year.');
   }
   return (at: at.instant, time: null, weekdays: const {});

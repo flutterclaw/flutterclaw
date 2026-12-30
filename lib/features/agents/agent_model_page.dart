@@ -7,6 +7,7 @@ import 'package:fc_llm/fc_llm.dart' show nearestEffort;
 import 'package:flutter/widgets.dart';
 
 import '../../app/navigation/app_navigator.dart';
+import '../../app/parts/advanced_fold.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/parts/model_sheet.dart';
 import '../../app/parts/stand_ins.dart';
@@ -17,6 +18,7 @@ import '../../words/words.dart';
 import 'parts/answer_settings.dart';
 import 'parts/changes.dart';
 import 'parts/efforts.dart';
+import 'parts/fallback_row.dart';
 import 'parts/known_agent.dart';
 import 'parts/model_names.dart';
 
@@ -74,6 +76,7 @@ class _ModelViewState extends ConsumerState<_ModelView> with Acting {
       context,
       machine: _machine,
       modelId: _profile.model?.toString(),
+      provider: _profile.model?.provider,
       agentId: _profile.id,
       onModel: (option) {
         final model = ModelRef.tryParse(option.id);
@@ -188,7 +191,10 @@ class _ModelViewState extends ConsumerState<_ModelView> with Acting {
     }
     final own = _profile.model?.toString();
     final shared = usualModel(context, ref)?.toString();
-    final used = menu.find(own ?? shared);
+    final used = menu.find(
+      own ?? shared,
+      provider: (_profile.model ?? usualModel(context, ref))?.provider,
+    );
     final usual = shared == null ? null : modelName(context, _machine, shared);
     final efforts = effortsOf(used);
     // Another model may have been chosen for all agents since.
@@ -203,6 +209,13 @@ class _ModelViewState extends ConsumerState<_ModelView> with Acting {
         .models
         .watch(context)
         .fallbacks;
+    // Its account is not connected any more.
+    final gone = fallbacks
+        .where(
+          (model) =>
+              menu.options.every((option) => option.provider != model.provider),
+        )
+        .firstOrNull;
     final steps = _steps ?? _profile.maxTurns.toDouble();
     return FcPage(
       title: words.agentsModel,
@@ -230,167 +243,104 @@ class _ModelViewState extends ConsumerState<_ModelView> with Acting {
                 ),
               ],
             ),
-            StandInSection(
-              header: words.agentsFallbacks,
-              models: _profile.fallbacks,
-              autoLabel: forAll == null ? null : words.agentsFallbacksShared,
-              autoText: switch (forAll) {
-                null => null,
-                [] => words.agentsFallbacksSharedNever,
-                final models => words.list([
-                  for (final model in models)
-                    modelName(context, _machine, '$model')!,
-                ]),
-              },
-              addLabel: words.agentsFallbackAdd,
-              busy: isBusy('fallbacks'),
-              onAuto: () => _decide(null),
-              onNever: () => _decide(const []),
-              onAdd: _addFallback,
-              rows: [
-                for (final (index, model) in fallbacks.indexed)
-                  _Fallback(
-                    key: ValueKey(model),
-                    position: index + 1,
-                    name: modelName(context, _machine, '$model')!,
-                    onUp: index == 0 ? null : () => _moveFallback(model, -1),
-                    onDown: index == fallbacks.length - 1
-                        ? null
-                        : () => _moveFallback(model, 1),
-                    onRemove: () => _removeFallback(model),
-                  ),
-              ],
-            ),
             if (efforts.isNotEmpty)
               FcSection(
-                header: words.pickEffort,
                 children: [
-                  FcCheckRow.single(
-                    title: words.agentsEffortAuto,
-                    subtitle: words.agentsEffortAutoMore,
-                    selected: effort == null,
-                    onTap: () => _change(
+                  AgentEffortRow(
+                    efforts: efforts,
+                    chosen: effort,
+                    onChosen: (effort) => _change(
                       'effort',
-                      (agent) => agent.copyWith(effort: null),
+                      (agent) => agent.copyWith(effort: effort),
                     ),
                   ),
-                  for (final level in efforts)
-                    FcCheckRow.single(
-                      title: words.effort(level.name),
-                      subtitle: words.aboutEffort(level),
-                      selected: level == effort,
-                      onTap: () => _change(
-                        'effort',
-                        (agent) => agent.copyWith(effort: level),
-                      ),
-                    ),
                 ],
               ),
-            FcSection(
-              header: words.agentsSteps,
-              footer: words.agentsStepsMore,
+            AdvancedFold(
+              about: words.agentsModelAdvanced,
+              problem: gone == null
+                  ? null
+                  : words.agentsFallbackGone(
+                      modelName(context, _machine, '$gone')!,
+                    ),
               children: [
-                FcRowSurface(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      WholeWords(
-                        words.agentsStepsCount(steps.round()),
-                        style: context.type.body,
+                StandInSection(
+                  header: words.agentsFallbacks,
+                  models: _profile.fallbacks,
+                  autoLabel: forAll == null
+                      ? null
+                      : words.agentsFallbacksShared,
+                  autoText: switch (forAll) {
+                    null => null,
+                    [] => words.agentsFallbacksSharedNever,
+                    final models => words.list([
+                      for (final model in models)
+                        modelName(context, _machine, '$model')!,
+                    ]),
+                  },
+                  addLabel: words.agentsFallbackAdd,
+                  busy: isBusy('fallbacks'),
+                  onAuto: () => _decide(null),
+                  onNever: () => _decide(const []),
+                  onAdd: _addFallback,
+                  rows: [
+                    for (final (index, model) in fallbacks.indexed)
+                      FallbackRow(
+                        key: ValueKey(model),
+                        position: index + 1,
+                        name: modelName(context, _machine, '$model')!,
+                        onUp: index == 0
+                            ? null
+                            : () => _moveFallback(model, -1),
+                        onDown: index == fallbacks.length - 1
+                            ? null
+                            : () => _moveFallback(model, 1),
+                        onRemove: () => _removeFallback(model),
                       ),
-                      FcSlider(
-                        label: words.agentsSteps,
-                        value: steps.clamp(_fewestSteps, _mostSteps),
-                        min: _fewestSteps,
-                        max: _mostSteps,
-                        divisions: (_mostSteps - _fewestSteps) ~/ 10,
-                        format: (value) =>
-                            words.agentsStepsCount(value.round()),
-                        onChanged: (value) => setState(() => _steps = value),
-                        onChangeEnd: (value) async {
-                          await _change(
-                            'steps',
-                            (agent) => agent.copyWith(maxTurns: value.round()),
-                          );
-                          if (mounted) setState(() => _steps = null);
-                        },
-                      ),
-                    ],
-                  ),
+                  ],
                 ),
+                FcSection(
+                  header: words.agentsSteps,
+                  footer: words.agentsStepsMore,
+                  children: [
+                    FcRowSurface(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          WholeWords(
+                            words.agentsStepsCount(steps.round()),
+                            style: context.type.body,
+                          ),
+                          FcSlider(
+                            label: words.agentsSteps,
+                            value: steps.clamp(_fewestSteps, _mostSteps),
+                            min: _fewestSteps,
+                            max: _mostSteps,
+                            divisions: (_mostSteps - _fewestSteps) ~/ 10,
+                            format: (value) =>
+                                words.agentsStepsCount(value.round()),
+                            onChanged: (value) =>
+                                setState(() => _steps = value),
+                            onChangeEnd: (value) async {
+                              await _change(
+                                'steps',
+                                (agent) =>
+                                    agent.copyWith(maxTurns: value.round()),
+                              );
+                              if (mounted) setState(() => _steps = null);
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                AnswerSettings(profile: _profile, onChange: _change),
               ],
             ),
-            // Last, because few people need it.
-            AnswerSettings(profile: _profile, onChange: _change),
           ],
         ),
       ],
-    );
-  }
-}
-
-/// A model that takes over. Its place is said by a number, and changed by a menu
-/// that everybody can reach.
-class _Fallback extends StatelessWidget {
-  const _Fallback({
-    required this.position,
-    required this.name,
-    required this.onUp,
-    required this.onDown,
-    required this.onRemove,
-    super.key,
-  });
-
-  final int position;
-  final String name;
-
-  /// Null at the ends of the list.
-  final VoidCallback? onUp;
-  final VoidCallback? onDown;
-  final VoidCallback onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final words = context.words;
-    final remove = FcAction(
-      label: words.appRemove,
-      icon: FcIcon.delete,
-      destructive: true,
-      section: 1,
-      onSelected: onRemove,
-    );
-    return FcSwipe(
-      trailing: [remove],
-      child: FcRow(
-        leading: WholeWords(
-          words.number(position),
-          style: context.type.headline.copyWith(
-            color: context.colors.textSecondary,
-          ),
-        ),
-        title: name,
-        trailing: FcIconButton(
-          icon: FcIcon.more,
-          quiet: true,
-          label: words.agentsFallbackChange(name),
-          onPressed: null,
-          menu: [
-            if (onUp != null)
-              FcAction(
-                label: words.agentsFallbackUp,
-                icon: FcIcon.moveUp,
-                onSelected: onUp,
-              ),
-            if (onDown != null)
-              FcAction(
-                label: words.agentsFallbackDown,
-                icon: FcIcon.down,
-                onSelected: onDown,
-              ),
-            remove,
-          ],
-        ),
-      ),
     );
   }
 }

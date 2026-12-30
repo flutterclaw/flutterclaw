@@ -2,13 +2,11 @@ import 'package:fc_client/fc_client.dart' show MachineKind;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../app/agent_look.dart';
 import '../../app/navigation/app_navigator.dart';
 import '../../app/services/app_services.dart';
 import '../../app/services/notices.dart';
 import '../../app/state/live_watch.dart';
 import '../../words/words.dart';
-import '../this_phone/parts/phone_state.dart';
 import 'attention_section.dart';
 import 'usage_summary.dart';
 import 'voice_preferences.dart';
@@ -59,32 +57,23 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       ],
       slivers: [
         const SliverToBoxAdapter(child: AttentionSection()),
-        const SliverToBoxAdapter(child: _PhoneCard()),
-        SliverToBoxAdapter(child: _models(context)),
+        SliverToBoxAdapter(child: _ai(context)),
         SliverToBoxAdapter(child: _app(context)),
         SliverToBoxAdapter(child: _data(context)),
         SliverToBoxAdapter(child: _more(context)),
-        SliverToBoxAdapter(child: _others(context)),
+        SliverToBoxAdapter(child: _advanced(context)),
         const SliverSafeArea(top: false, sliver: SliverToBoxAdapter()),
       ],
     );
   }
 
-  Widget _models(BuildContext context) {
+  Widget _ai(BuildContext context) {
     final words = context.words;
     final accounts = ref.watch(thisPhoneProvider).accounts.all.watch(context);
     final connected = [
       for (final account in accounts)
         if (account.isConfigured) account,
     ];
-    final book = ref.watch(lendingProvider).book;
-    final lentTo = ref
-        .watch(fleetProvider)
-        .machines
-        .watch(context)
-        .where((machine) => machine.kind != MachineKind.phone)
-        .where((machine) => book.isLent(machine.id))
-        .length;
     return FcSection(
       children: [
         _SettingsRow(
@@ -94,12 +83,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           value: connected.length == 1
               ? connected.single.name
               : words.settingsAccountsCount(connected.length),
-        ),
-        _SettingsRow(
-          spot: const LendingSpot(),
-          icon: FcIcon.approval,
-          title: words.settingsLending,
-          value: lentTo == 0 ? null : words.settingsLendingCount(lentTo),
         ),
         FutureBuilder(
           future: _cost,
@@ -115,25 +98,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               _ => null,
             },
           ),
-        ),
-      ],
-    );
-  }
-
-  /// Being a client of others is the smaller part of this app.
-  Widget _others(BuildContext context) {
-    final words = context.words;
-    final machines = ref.watch(fleetProvider).machines.watch(context);
-    return FcSection(
-      header: words.settingsOtherMachines,
-      children: [
-        _SettingsRow(
-          spot: const MachinesSpot(),
-          icon: FcIcon.computer,
-          title: words.settingsMachines,
-          value: machines.length > 1
-              ? words.settingsMachinesCount(machines.length)
-              : words.appThisPhone,
         ),
       ],
     );
@@ -179,6 +143,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   Widget _data(BuildContext context) {
     final words = context.words;
+    final book = ref.watch(lendingProvider).book;
+    final lentTo = ref
+        .watch(fleetProvider)
+        .machines
+        .watch(context)
+        .where((machine) => machine.kind != MachineKind.phone)
+        .where((machine) => book.isLent(machine.id))
+        .length;
     return FcSection(
       children: [
         _SettingsRow(
@@ -186,6 +158,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           icon: FcIcon.privacy,
           role: FcTileRole.second,
           title: words.settingsPrivacy,
+        ),
+        _SettingsRow(
+          spot: const LendingSpot(),
+          icon: FcIcon.approval,
+          role: FcTileRole.second,
+          title: words.settingsLending,
+          value: lentTo == 0 ? null : words.settingsLendingCount(lentTo),
         ),
         FutureBuilder(
           future: _space,
@@ -215,12 +194,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           title: words.settingsHelp,
         ),
         _SettingsRow(
-          spot: const AdvancedSpot(),
-          icon: FcIcon.advanced,
-          role: FcTileRole.plain,
-          title: words.settingsAdvanced,
-        ),
-        _SettingsRow(
           spot: const AboutSpot(),
           icon: FcIcon.info,
           role: FcTileRole.plain,
@@ -230,66 +203,33 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       ],
     );
   }
+
+  /// Alone and last: the server, other machines and what few people change.
+  Widget _advanced(BuildContext context) => FcSection(
+    children: [
+      _SettingsRow(
+        spot: const AdvancedSpot(),
+        icon: FcIcon.advanced,
+        role: FcTileRole.plain,
+        title: context.words.settingsAdvanced,
+      ),
+    ],
+  );
 }
 
-/// This phone, on top like the owner of an account: the agent that answers first,
-/// and how the agents here are.
-class _PhoneCard extends ConsumerWidget {
-  const _PhoneCard();
-
-  static const double _face = 52;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final words = context.words;
-    final state = PhoneLook.watch(context, ref);
-    final agents = ref
-        .watch(fleetProvider)
-        .machines
-        .watch(context)
-        .where((machine) => machine.kind == MachineKind.phone)
-        .expand((machine) => machine.agents.all.watch(context))
-        .toList();
-    final first =
-        agents.where((agent) => agent.isDefault).firstOrNull ??
-        agents.firstOrNull;
-    return FcSection(
-      children: [
-        FcRow(
-          leading: first == null ? null : OrbOf(first, size: _face),
-          icon: first == null ? FcIcon.phone : null,
-          title: words.settingsThisPhone,
-          subtitle: [
-            state.label,
-            if (state.tone == FcTone.success)
-              words.machinesAgents(agents.length),
-          ].join(' · '),
-          subtitleTone: state.tone,
-          selected: _wayTo(context.shownBeside) == const ThisPhoneSpot(),
-          onTap: () => context.open(const ThisPhoneSpot()),
-        ),
-      ],
-    );
-  }
-}
-
-/// Where the list leads to [spot]. The inbox and the search open pages that are
-/// further down.
+/// Where the list leads to [spot]. The inbox, the search and links open pages
+/// that are further down.
 Spot? _wayTo(Spot? spot) => switch (spot) {
   AccountSpot() => const AccountsSpot(),
-  MachineSpot() => const MachinesSpot(),
+  ThisPhoneSpot() ||
+  ServerTestSpot() ||
+  MachinesSpot() ||
+  MachineSpot() ||
   ConnectionsSpot() ||
   ConnectionSpot() ||
   HelperSpot() ||
-  ChannelsSpot() ||
-  ChannelSpot() ||
-  ChannelGroupSpot() ||
-  ServicesSpot() ||
-  ServiceSpot() ||
   WebSearchSpot() ||
-  EmailSpot() ||
-  EmailAccountSpot() ||
-  LinuxSpot() => const ThisPhoneSpot(),
+  LinuxSpot() => const AdvancedSpot(),
   LendingToSpot() ||
   LendingHistorySpot() ||
   OtherAppsSpot() => const LendingSpot(),

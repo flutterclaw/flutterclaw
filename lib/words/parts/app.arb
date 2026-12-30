@@ -2,7 +2,9 @@
   "appChats": "Chats",
   "@appChats": {"description": "Destination in the tab bar: the list of chats"},
   "appServer": "Server",
-  "@appServer": {"description": "Destination in the tab bar: this phone, which runs the agents and lets others reach them"},
+  "@appServer": {"description": "Title of the technical page about this phone, which runs the agents and lets others reach them"},
+  "appConnect": "Connect",
+  "@appConnect": {"description": "Destination in the tab bar and title of its page: connect messengers, email and services with the agents of this phone. Short, it stands below an icon"},
   "appInbox": "Inbox",
   "@appInbox": {"description": "Page: requests that wait for the user, and results"},
   "appInboxBadge": "{count, plural, one{1 needs you} other{{count} need you}}",
@@ -16,7 +18,7 @@
   },
   "appServerBadge": "{count, plural, one{1 problem} other{{count} problems}}",
   "@appServerBadge": {
-    "description": "What the badge of the server counts, for screen readers. Messengers and accounts that do not work until the user has looked at them",
+    "description": "What the badge of “Connect” counts, for screen readers. Messengers and accounts that do not work until the user has looked at them",
     "placeholders": {
       "count": {
         "type": "int"

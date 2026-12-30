@@ -107,6 +107,140 @@ void main() {
     expect(phone.model.media.imageRequests.last.model.model, 'draws');
   });
 
+  group('the model the user has chosen', () {
+    MediaModel model(String provider, String name) => MediaModel(
+      ref: ModelRef(provider, name),
+      task: MediaTask.makeImages,
+      name: name.toUpperCase(),
+      inputs: const {'image/png'},
+    );
+
+    Future<void> choose(String provider, String model) =>
+        phone.runtime.config.patch({
+          'image_gen': {'provider': provider, 'model': model},
+        });
+
+    List<String> asked() => [
+      for (final request in phone.model.media.imageRequests) '${request.model}',
+    ];
+
+    setUp(() {
+      phone.model.media.media = {
+        MediaTask.makeImages: [model('fake', 'paints'), model('fake', 'draws')],
+      };
+    });
+
+    test('makes the picture, and no other', () async {
+      await choose('fake', 'draws');
+      phone.model
+        ..calls('image_generate', {'prompt': 'A fox'})
+        ..says('Here.');
+      await phone.ask('Draw a fox');
+      expect(asked(), ['fake/draws']);
+      expect(resultOf(1), isNot(contains('not available')));
+      expect(
+        [
+          for (final model in phone.runtime.models.mediaModelsFor(
+            MediaTask.makeImages,
+          ))
+            model.name,
+        ],
+        ['DRAWS'],
+      );
+    });
+
+    test('also changes a picture, and so does the one in its place', () async {
+      await choose('fake', 'draws');
+      phone.model
+        ..calls('image_generate', {'prompt': 'A fox'})
+        ..says('Here.');
+      await phone.ask('Draw a fox');
+      final place = RegExp('- (.+)').firstMatch(resultOf(1))![1]!;
+      final make = phone.model.media.onMakeImages;
+      phone.model.media.onMakeImages = (request) async =>
+          request.model.model == 'draws' && asked().length > 2
+          ? throw const LlmException(LlmFailure.modelNotFound, 'No such model.')
+          : await make(request);
+      for (final color in ['blue', 'green']) {
+        phone.model
+          ..calls('image_generate', {'prompt': color, 'image_url': place})
+          ..says('Done.');
+        await phone.ask('Make it $color');
+      }
+      expect(asked(), [
+        'fake/draws',
+        'fake/draws',
+        'fake/draws',
+        'fake/paints',
+      ]);
+      for (final request in phone.model.media.imageRequests.skip(1)) {
+        expect(request.sources, hasLength(1));
+      }
+    });
+
+    test('is replaced by one of the same account when it is gone', () async {
+      await choose('fake', 'draws');
+      final make = phone.model.media.onMakeImages;
+      phone.model.media.onMakeImages = (request) async =>
+          request.model.model == 'draws'
+          ? throw const LlmException(LlmFailure.modelNotFound, 'No such model.')
+          : await make(request);
+      phone.model
+        ..calls('image_generate', {'prompt': 'A fox'})
+        ..says('Here.');
+      final end = await phone.ask('Draw a fox');
+      expect(asked(), ['fake/draws', 'fake/paints']);
+      expect(end.media, hasLength(1));
+      // Never in silence.
+      expect(resultOf(1), contains('draws is not available any more.'));
+      expect(resultOf(1), contains('PAINTS made this one'));
+    });
+
+    test('says what is wrong when it fails for another reason', () async {
+      await choose('fake', 'draws');
+      phone.model.media.onMakeImages = (_) =>
+          throw const LlmException(LlmFailure.billing, 'No credit left.');
+      phone.model
+        ..calls('image_generate', {'prompt': 'A fox'})
+        ..says('Sorry.');
+      await phone.ask('Draw a fox');
+      expect(asked(), ['fake/draws']);
+      expect(resultOf(1), contains('No credit left.'));
+    });
+
+    test('goes with its account, and the others make them then', () async {
+      await phone.runtime.models.connect(
+        'den',
+        baseUrl: Uri.parse('http://192.168.1.5:11434/v1'),
+      );
+      await choose('den', 'flux');
+      await phone.runtime.models.disconnect('den');
+      expect(phone.runtime.config.value('image_gen.provider'), isNot('den'));
+      expect(phone.runtime.config.value('image_gen.model'), isNull);
+      expect(
+        [
+          for (final model in phone.runtime.models.mediaModelsFor(
+            MediaTask.makeImages,
+          ))
+            '${model.ref}',
+        ],
+        ['fake/paints'],
+      );
+    });
+
+    test('of an account that is not there is said to be so', () async {
+      await choose('openai', 'gpt-image-2.6-flare');
+      final tool = phone.runtime.tools
+          .toolsOf(phone.runtime.agents.defaultAgent.id, by: Principal.owner)
+          .firstWhere((tool) => tool.descriptor.name == 'image_generate');
+      expect(tool.isAvailable, isFalse);
+      expect(
+        tool.unavailableReason,
+        'openai is chosen for making pictures and is not connected.',
+      );
+    });
+  });
+
   group('a server of the user that lists a model for pictures', () {
     late HttpServer server;
     final asked = <String>[];

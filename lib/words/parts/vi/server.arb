@@ -53,10 +53,8 @@
   "serverDimWhy": "Dành cho điện thoại đặt trên bàn: màn hình luôn bật, gần như đen, hiện giờ và tình trạng các trợ lý.",
   "serverNeedsYou": "Cần bạn",
   "serverRequests": "{count, plural, other{{count} yêu cầu đang chờ bạn}}",
-  "serverRequestsWhy": "Trả lời trong hộp thư",
   "serverBatteryHeld": "Android làm chậm ứng dụng này",
   "serverBatteryHeldWhy": "Tin nhắn có thể đến trễ. Hãy cho phép ứng dụng chạy nền.",
-  "serverMessengerProblem": "{name} cần chú ý",
   "serverMessengers": "Ứng dụng nhắn tin",
   "serverMessengersWhy": "Nhắn cho trợ lý từ ứng dụng bạn dùng hằng ngày.",
   "serverConnect": "Kết nối ứng dụng nhắn tin",
@@ -138,5 +136,13 @@
   "serverSpaceFine": "Còn trống {size}",
   "serverSpaceLow": "Chỉ còn trống {size}",
   "serverSpaceFull": "Hết dung lượng. Trợ lý không làm việc được.",
-  "serverSpaceUnknown": "Điện thoại không cho biết"
+  "serverSpaceUnknown": "Điện thoại không cho biết",
+  "serverAlways": "Các trợ lý trả lời cả khi ứng dụng đã đóng.",
+  "serverAlwaysCharging": "Chỉ khi điện thoại đang cắm sạc.",
+  "serverAdvanced": "Nâng cao",
+  "serverAdvancedWhy": "Mạng, quyền truy cập và pin",
+  "serverStopped": "Các trợ lý đã dừng",
+  "serverStoppedWhy": "Trợ lý chỉ trả lời khi ứng dụng đang mở. Chạm để khởi động lại.",
+  "serverOtherMessengers": "Ứng dụng nhắn tin khác",
+  "serverEmailNone": "Trợ lý đọc và trả lời thư của bạn"
 }

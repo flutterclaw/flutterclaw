@@ -57,5 +57,6 @@
   "appOwnerBackup": "Crée une sauvegarde de vos agents.",
   "appOwnerErase": "Supprime tout ce qui se trouve dans FlutterClaw.",
   "appOwnerAccess": "Permet à d’autres d’utiliser vos agents.",
-  "appOwnerRestore": "Remplace tout par une sauvegarde."
+  "appOwnerRestore": "Remplace tout par une sauvegarde.",
+  "appConnect": "Connecter"
 }

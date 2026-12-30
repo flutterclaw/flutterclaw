@@ -972,40 +972,73 @@ data class NativeLease (
 }
 
 /**
- * The permanent notification of the Android service.
+ * The permanent notification of the Android service, and the Live Activity that an
+ * iPhone has in its place.
  *
  * Generated class from Pigeon that represents data sent in messages.
  */
 data class NativeServiceNotice (
   val title: String,
   val text: String,
-  val stopLabel: String,
-  /**
-   * What it says in the place of [text] when the user opens it up. Not on the
-   * lock screen, and only on Android.
-   */
-  val details: String? = null,
   /** Only during a voice conversation, and only started from the foreground. */
-  val usesMicrophone: Boolean
+  val usesMicrophone: Boolean,
+  /**
+   * Whether it is still true when the process has ended. Android then shows it
+   * after a boot, until Dart runs.
+   */
+  val isLasting: Boolean,
+  /**
+   * What a lock screen that hides private things says in the place of [text].
+   * Null when there is nothing private in it.
+   */
+  val publicText: String? = null,
+  /** The button that ends it. Null for no such button. */
+  val stopLabel: String? = null,
+  /**
+   * The buttons that open the app to write to [agentId] and to talk with it. Null
+   * for no such button.
+   */
+  val askLabel: String? = null,
+  val talkLabel: String? = null,
+  /** As a launch names it. Null for the one used last. */
+  val agentId: String? = null,
+  /**
+   * The light side, the middle and the shadow side of the agent. Empty when it is
+   * not known, or when the words are about nobody in particular.
+   */
+  val orbColors: List<Long>,
+  val tint: NativeTint? = null
 )
  {
   companion object {
     fun fromList(pigeonVar_list: List<Any?>): NativeServiceNotice {
       val title = pigeonVar_list[0] as String
       val text = pigeonVar_list[1] as String
-      val stopLabel = pigeonVar_list[2] as String
-      val details = pigeonVar_list[3] as String?
-      val usesMicrophone = pigeonVar_list[4] as Boolean
-      return NativeServiceNotice(title, text, stopLabel, details, usesMicrophone)
+      val usesMicrophone = pigeonVar_list[2] as Boolean
+      val isLasting = pigeonVar_list[3] as Boolean
+      val publicText = pigeonVar_list[4] as String?
+      val stopLabel = pigeonVar_list[5] as String?
+      val askLabel = pigeonVar_list[6] as String?
+      val talkLabel = pigeonVar_list[7] as String?
+      val agentId = pigeonVar_list[8] as String?
+      val orbColors = pigeonVar_list[9] as List<Long>
+      val tint = pigeonVar_list[10] as NativeTint?
+      return NativeServiceNotice(title, text, usesMicrophone, isLasting, publicText, stopLabel, askLabel, talkLabel, agentId, orbColors, tint)
     }
   }
   fun toList(): List<Any?> {
     return listOf(
       title,
       text,
-      stopLabel,
-      details,
       usesMicrophone,
+      isLasting,
+      publicText,
+      stopLabel,
+      askLabel,
+      talkLabel,
+      agentId,
+      orbColors,
+      tint,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -1016,20 +1049,26 @@ data class NativeServiceNotice (
       return true
     }
     val other = other as NativeServiceNotice
-    return SystemPigeonUtils.deepEquals(this.title, other.title) && SystemPigeonUtils.deepEquals(this.text, other.text) && SystemPigeonUtils.deepEquals(this.stopLabel, other.stopLabel) && SystemPigeonUtils.deepEquals(this.details, other.details) && SystemPigeonUtils.deepEquals(this.usesMicrophone, other.usesMicrophone)
+    return SystemPigeonUtils.deepEquals(this.title, other.title) && SystemPigeonUtils.deepEquals(this.text, other.text) && SystemPigeonUtils.deepEquals(this.usesMicrophone, other.usesMicrophone) && SystemPigeonUtils.deepEquals(this.isLasting, other.isLasting) && SystemPigeonUtils.deepEquals(this.publicText, other.publicText) && SystemPigeonUtils.deepEquals(this.stopLabel, other.stopLabel) && SystemPigeonUtils.deepEquals(this.askLabel, other.askLabel) && SystemPigeonUtils.deepEquals(this.talkLabel, other.talkLabel) && SystemPigeonUtils.deepEquals(this.agentId, other.agentId) && SystemPigeonUtils.deepEquals(this.orbColors, other.orbColors) && SystemPigeonUtils.deepEquals(this.tint, other.tint)
   }
 
   override fun hashCode(): Int {
     var result = javaClass.hashCode()
     result = 31 * result + SystemPigeonUtils.deepHash(this.title)
     result = 31 * result + SystemPigeonUtils.deepHash(this.text)
-    result = 31 * result + SystemPigeonUtils.deepHash(this.stopLabel)
-    result = 31 * result + SystemPigeonUtils.deepHash(this.details)
     result = 31 * result + SystemPigeonUtils.deepHash(this.usesMicrophone)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.isLasting)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.publicText)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.stopLabel)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.askLabel)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.talkLabel)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.agentId)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.orbColors)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.tint)
     return result
   }
   override fun toString(): String {
-    return "NativeServiceNotice(title=$title, text=$text, stopLabel=$stopLabel, details=$details, usesMicrophone=$usesMicrophone)"
+    return "NativeServiceNotice(title=$title, text=$text, usesMicrophone=$usesMicrophone, isLasting=$isLasting, publicText=$publicText, stopLabel=$stopLabel, askLabel=$askLabel, talkLabel=$talkLabel, agentId=$agentId, orbColors=$orbColors, tint=$tint)"
   }
 }
 

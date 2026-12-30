@@ -127,6 +127,7 @@ abstract base class _FakeChatSheet {
   void update({
     String? title,
     String? modelId,
+    String? modelProvider,
     String? modelName,
     String? effort,
     int? contextUsed,
@@ -145,6 +146,7 @@ abstract base class _FakeChatSheet {
       ref: ref.isUnborn ? null : ref,
       title: title ?? now.title,
       modelId: modelId ?? now.modelId,
+      modelProvider: modelProvider ?? now.modelProvider,
       modelName: modelName ?? now.modelName,
       effort: effort ?? now.effort,
       contextUsed: contextUsed ?? now.contextUsed,

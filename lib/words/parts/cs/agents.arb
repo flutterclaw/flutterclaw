@@ -48,7 +48,6 @@
   "agentsRoutinePaused": "Pozastaveno",
   "agentsRoutineFailed": "Minule selhala",
   "agentsWho": "Kdo je {name}",
-  "agentsHow": "Jak {name} funguje",
   "agentsPersonality": "Osobnost",
   "agentsPersonalityNone": "Zatím nenapsána",
   "agentsPersonalityQuote": "„{text}“",
@@ -114,7 +113,7 @@
   "agentsCreate": "Vytvořit agenta {name}",
   "agentsSoulLater": "Všechno můžete později změnit.",
   "agentsModelMore": "Model rozhoduje o tom, jak dobře vám agent rozumí, jak je rychlý a kolik stojí.",
-  "agentsModelShared": "Výchozí model",
+  "agentsModelShared": "Stejný jako u všech agentů",
   "agentsModelOwn": "Vlastní model",
   "agentsModelOwnMore": "Vyberte model jen pro tohoto agenta",
   "agentsModelNoAccount": "{name} potřebuje účet u poskytovatele AI.",
@@ -339,5 +338,9 @@
   "agentsFileEmpty": "Tento soubor je prázdný",
   "agentsFileCut": "Tohle je jen začátek: {shown} z {size}.",
   "agentsFileLook": "Zobrazit {name} na celou obrazovku",
-  "agentsFileBroken": "Tento obrázek nelze zobrazit"
+  "agentsFileBroken": "Tento obrázek nelze zobrazit",
+  "agentsAdvanced": "Pokročilé",
+  "agentsAdvancedMore": "Soubory, model a co smí dělat",
+  "agentsModelAdvanced": "Jiné záložní modely, dlouhé úkoly, styl odpovědí",
+  "agentsFallbackGone": "Účet modelu {model} není připojený"
 }

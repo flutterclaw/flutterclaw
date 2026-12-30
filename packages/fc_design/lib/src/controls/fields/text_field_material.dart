@@ -376,6 +376,9 @@ class MaterialFieldRow extends StatelessWidget {
                 scrollPadding: fieldScrollPadding(context),
                 decoration: InputDecoration(
                   labelText: isAbove ? null : row.label,
+                  floatingLabelBehavior: row.hintCounts
+                      ? FloatingLabelBehavior.always
+                      : null,
                   alignLabelWithHint: !row.secret && row.lines > 1,
                   hintText: hintLines == null ? row.hint : null,
                   hint: hintLines == null || row.hint == null

@@ -271,4 +271,95 @@ void main() {
       findsNothing,
     );
   });
+
+  group('the model that makes the pictures', () {
+    Place account(String id) => Place(
+      covers: [
+        SettingsCover([const AccountsSpot(), AccountSpot(id)]),
+      ],
+    );
+
+    testWidgets('is named, and another one is chosen with the same key', (
+      tester,
+    ) async {
+      final app = paintingApp();
+      await app.pump(tester, at: _list, look: tall);
+      await _tap(tester, words.accountsPictures);
+      expect(
+        _says(words.accountsMediaNow('GPT Image 2.6 Flare', 'OpenAI')),
+        findsWidgets,
+      );
+      expect(find.text(words.accountsPerPicture(r'$0.04')), findsOneWidget);
+      // Not all of them at once.
+      expect(find.text('Other 5'), findsNothing);
+      await _tap(tester, words.accountsMediaMore);
+      expect(find.text('Other 5'), findsOneWidget);
+      await _tap(tester, 'GPT Image 2.6 Sunburst');
+      expect(_choices(app), [
+        'makeImages by openai with gpt-image-2.6-sunburst',
+      ]);
+      expect(
+        _says(words.accountsMediaNow('GPT Image 2.6 Sunburst', 'OpenAI')),
+        findsOneWidget,
+      );
+      await _tap(tester, words.accountsPictures);
+      final chosen = tester
+          .widgetList<FcCheckRow>(find.byType(FcCheckRow))
+          .where((row) => row.selected);
+      expect(chosen.single.title, 'GPT Image 2.6 Sunburst');
+    });
+
+    testWidgets('is on the page of its account', (tester) async {
+      final app = paintingApp();
+      await app.pump(tester, at: account('openai'), look: tall);
+      expect(find.text(words.accountsAlso), findsOneWidget);
+      expect(find.text('GPT Image 2.6 Flare'), findsOneWidget);
+      await _tap(tester, words.accountsPictures);
+      await _tap(tester, 'GPT Image 2.6 Sunburst');
+      expect(find.text('GPT Image 2.6 Sunburst'), findsOneWidget);
+    });
+
+    testWidgets('an account that could do it says so', (tester) async {
+      await paintingApp().pump(tester, at: account('xai'), look: tall);
+      expect(
+        find.text(words.accountsMediaCould('Grok Imagine Image 2.0')),
+        findsOneWidget,
+      );
+      expect(find.text(words.accountsVoiceNotes), findsNothing);
+    });
+
+    testWidgets('one that only chats says nothing of it', (tester) async {
+      await paintingApp().pump(tester, at: account('anthropic'), look: tall);
+      expect(find.text(words.accountsAlso), findsNothing);
+    });
+
+    testWidgets('a ChatGPT plan leads to a key', (tester) async {
+      final app = accountsApp();
+      app.thisPhone.accounts.all.value = [
+        accountNamed('chatgpt', 'ChatGPT', isConnected: true),
+      ];
+      await app.pump(tester, at: account('chatgpt'), look: tall);
+      expect(find.text(words.accountsNotInPlan), findsOneWidget);
+      await _tap(tester, words.accountsPictures);
+      expect(_says(words.accountsPicturesPlan), findsOneWidget);
+      await _tap(tester, words.accountsMediaKey);
+      expect(app.navigator.place.covers.last, const AddAccountCover('openai'));
+    });
+
+    testWidgets('disconnecting its account says who makes them then', (
+      tester,
+    ) async {
+      final app = paintingApp();
+      final setup = app.thisPhone.mediaWork.of(_pictures);
+      setup.value = MediaSetup(
+        chosen: const MediaChoice('openai'),
+        providers: const ['openai'],
+        offers: painters,
+        inUse: painters.last,
+      );
+      await app.pump(tester, at: account('openai'), look: tall);
+      await _tap(tester, words.accountsDisconnect);
+      expect(_says(words.accountsDisconnectPictures), findsOneWidget);
+    });
+  });
 }

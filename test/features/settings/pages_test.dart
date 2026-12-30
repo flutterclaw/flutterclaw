@@ -12,6 +12,11 @@ import 'package:flutterclaw/app/services/log_book.dart';
 import 'package:flutterclaw/app/services/notices.dart';
 import 'package:flutterclaw/app/services/speech.dart';
 import 'package:flutterclaw/app/state/preferences.dart' show LockAfter;
+import 'package:flutterclaw/features/accounts/accounts_page.dart';
+import 'package:flutterclaw/features/machines/machines_page.dart';
+import 'package:flutterclaw/features/server/server_page.dart';
+import 'package:flutterclaw/features/settings/log_page.dart';
+import 'package:flutterclaw/features/settings/settings_page.dart';
 import 'package:flutterclaw/features/settings/voice_preferences.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 import 'package:flutterclaw/words/words.dart' show MeasureWords;
@@ -707,14 +712,25 @@ void main() {
       final app = TestApp()..fillWithSamples();
       app.thisPhone.storage.data.value = const DataState(isFull: true);
       await app.pump(tester, at: const Place(covers: [SettingsCover()]));
-      // The symbol of the tone stands in front of the words, in the same text.
-      expect(find.textContaining('No space left'), findsOneWidget);
-      expect(find.textContaining('Ready'), findsNothing);
       await _tap(tester, 'This phone is full');
       expect((app.navigator.place.covers.single as SettingsCover).trail, const [
         StorageSpot(),
       ]);
     });
+  });
+
+  testWidgets('a full phone is not called ready by the row of the server', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      const AdvancedSpot(),
+      arrange: (app) =>
+          app.thisPhone.storage.data.value = const DataState(isFull: true),
+    );
+    // The symbol of the tone stands in front of the words, in the same text.
+    expect(find.textContaining('No space left'), findsOneWidget);
+    expect(find.textContaining('Ready'), findsNothing);
   });
 
   group('damaged chats', () {
@@ -1011,11 +1027,120 @@ void main() {
     expect(row.selected, isTrue);
   });
 
+  testWidgets('the settings stand in the order of what matters', (
+    tester,
+  ) async {
+    final app = TestApp()..fillWithSamples();
+    await app.pump(
+      tester,
+      at: const Place().covered(const SettingsCover()),
+      look: const FcLook(DesignLanguage.material, size: Size(412, 1800)),
+    );
+    expect(
+      tester.widgetList<FcRow>(find.byType(FcRow)).map((row) => row.title),
+      [
+        'AI account',
+        'Usage',
+        'Notifications',
+        'Voice',
+        'Appearance',
+        'Privacy',
+        'What agents can use',
+        'Storage and backup',
+        'Help',
+        'About',
+        'Advanced',
+      ],
+    );
+  });
+
+  testWidgets('beside the settings of a wide window stands the first row', (
+    tester,
+  ) async {
+    final app = TestApp()..fillWithSamples();
+    await app.pump(
+      tester,
+      at: const Place().covered(const SettingsCover()),
+      look: AppLooks.iPad,
+    );
+    expect(find.byType(AccountsPage), findsOneWidget);
+    final row = tester.widget<FcRow>(
+      find.ancestor(
+        of: find.text('AI account').first,
+        matching: find.byType(FcRow),
+      ),
+    );
+    expect(row.selected, isTrue);
+  });
+
+  group('Advanced begins with', () {
+    FcRow row(WidgetTester tester, String title) =>
+        tester.widget<FcRow>(find.widgetWithText(FcRow, title));
+
+    testWidgets('the server with its state, the machines and the log', (
+      tester,
+    ) async {
+      await _open(tester, const AdvancedSpot());
+      expect(row(tester, 'Server').subtitle, 'Ready · 3 agents');
+      expect(row(tester, 'Server').subtitleTone, FcTone.success);
+      expect(row(tester, 'Machines').value, '3 machines');
+      expect(find.widgetWithText(FcRow, 'Log'), findsOneWidget);
+    });
+
+    for (final (title, page) in [
+      ('Server', ServerPage),
+      ('Machines', MachinesPage),
+      ('Log', LogPage),
+    ]) {
+      testWidgets('a row for $title that leads there', (tester) async {
+        await _open(tester, const AdvancedSpot());
+        await _tap(tester, title);
+        expect(find.byType(page), findsOneWidget);
+      });
+    }
+
+    testWidgets('a server that does not work, which says so', (tester) async {
+      await _open(
+        tester,
+        const AdvancedSpot(),
+        arrange: (app) =>
+            app.thisPhone.state.value = const PhoneBroken('No key'),
+      );
+      expect(row(tester, 'Server').subtitleTone, FcTone.danger);
+      expect(row(tester, 'Server').subtitle, isNot(contains('agents')));
+    });
+
+    testWidgets('pages that the search of the page finds too', (tester) async {
+      await _open(tester, const AdvancedSpot());
+      await tester.enterText(find.byType(EditableText), 'machines');
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(FcRow, 'Machines'), findsOneWidget);
+      expect(find.widgetWithText(FcRow, 'Server'), findsNothing);
+      expect(find.text('No setting matches'), findsNothing);
+
+      await tester.enterText(find.byType(EditableText), 'no such thing');
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(FcRow, 'Machines'), findsNothing);
+      expect(find.text('No setting matches'), findsOneWidget);
+    });
+  });
+
+  testWidgets('a phone whose agents do not work leads to why', (tester) async {
+    final app = TestApp()..fillWithSamples();
+    app.thisPhone.state.value = const PhoneBroken('No key');
+    await app.pump(tester, at: const Place().covered(const SettingsCover()));
+    await _tap(tester, 'Tap to see what happened.');
+    expect(find.byType(ServerPage), findsOneWidget);
+  });
+
   for (final (spot, title) in const [
-    (ConnectionsSpot(), 'Server'),
-    (ChannelSpot('telegram'), 'Server'),
-    (ChannelGroupSpot('telegram', '-100'), 'Server'),
-    (AccountSpot('openai'), 'Models and accounts'),
+    (ThisPhoneSpot(), 'Advanced'),
+    (ServerTestSpot(), 'Advanced'),
+    (MachinesSpot(), 'Advanced'),
+    (ConnectionsSpot(), 'Advanced'),
+    (LinuxSpot(), 'Advanced'),
+    (OtherAppsSpot(), 'What agents can use'),
+    (AccountSpot('openai'), 'AI account'),
     (LogSpot(), 'Help'),
   ]) {
     testWidgets(
@@ -1034,6 +1159,25 @@ void main() {
       },
     );
   }
+
+  testWidgets('no row is marked for a page the settings do not lead to', (
+    tester,
+  ) async {
+    final app = TestApp()..fillWithSamples();
+    await app.pump(
+      tester,
+      at: const Place().covered(const SettingsCover([ChannelSpot('telegram')])),
+      look: AppLooks.iPad,
+    );
+    final rows = tester.widgetList<FcRow>(
+      find.descendant(
+        of: find.byType(SettingsPage),
+        matching: find.byType(FcRow, skipOffstage: false),
+      ),
+    );
+    expect(rows, isNotEmpty);
+    expect(rows.where((row) => row.selected), isEmpty);
+  });
 }
 
 LogLine _line(TestApp app, Level level, String text) =>

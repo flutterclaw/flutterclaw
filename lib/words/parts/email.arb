@@ -1,8 +1,6 @@
 {
   "emailTitle": "Email",
   "@emailTitle": {"description": "Title of the page with the email accounts the agents may use"},
-  "emailNone": "No account",
-  "@emailNone": {"description": "Below “Email” in a list of settings"},
   "emailCount": "{count, plural, one{1 account} other{{count} accounts}}",
   "@emailCount": {"placeholders": {"count": {"type": "int"}}},
   "emailEmpty": "Let your agents help with email",

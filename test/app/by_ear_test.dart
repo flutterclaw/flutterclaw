@@ -193,7 +193,10 @@ final Map<String, (Place, Future<void> Function(TestApp, _Listener))> _tasks = {
       // The button is there as soon as somebody writes.
       await listener.press('Ask Molty anything');
       await listener.press('Claude Sonnet 5.6');
-      expect(listener.heard.where((said) => said == 'Thinking'), hasLength(1));
+      expect(
+        listener.heard.where((said) => said.startsWith('Thinking')),
+        hasLength(1),
+      );
       await listener.press('Claude Haiku');
       expect(app.chatNamed('Trip to Lisbon').calls.first, contains('haiku'));
     },
@@ -337,15 +340,14 @@ void main() {
         look: look,
       );
       final listener = _Listener(tester);
-      await listener.press('Set up this phone');
+      await listener.press('Get started');
       await listener.press('Anthropic');
       await listener.write('API key', 'sk-ant-1234567890');
       await listener.press('Connect', exactly: true);
       await listener.press('Continue');
       await listener.press('Continue');
-      expect(listener.heard, contains('Your phone is now a server'));
-      await listener.press('Continue');
-      await listener.press('Write in the app');
+      expect(listener.heard, contains('Let your assistant help you any time'));
+      await listener.press('Start chatting');
       expect(listener.heard, contains(startsWith('Ask Molty anything')));
     });
   }

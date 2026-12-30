@@ -52,12 +52,17 @@
   "chatsDeleteTextHere": "Seluruh chat akan dihapus. Ini tidak bisa diurungkan.",
   "chatsArchiveEmpty": "Tidak ada arsip",
   "chatsArchiveEmptyText": "Arsipkan chat untuk menyingkirkannya dari daftar tanpa menghapusnya.",
-  "chatsNewsTitle": "Ponsel Anda kini sebuah server",
-  "chatsNewsAlways": "Agen Anda menjawab di WhatsApp dan aplikasi perpesanan lain, juga saat aplikasi ditutup.",
-  "chatsNewsAlwaysApple": "Agen Anda menjawab di WhatsApp dan aplikasi perpesanan lain, juga saat Anda memakai aplikasi lain atau ponsel terkunci.",
+  "chatsNewsTitle": "Yang baru",
+  "chatsNewsAlways": "Agen Anda sekarang juga menjawab di WhatsApp dan aplikasi perpesanan lain saat aplikasi ditutup.",
+  "chatsNewsAlwaysApple": "Agen Anda sekarang juga menjawab di WhatsApp dan aplikasi perpesanan lain saat Anda memakai aplikasi lain atau ponsel terkunci.",
   "chatsNewsOpen": "Agen Anda menjawab di WhatsApp dan aplikasi perpesanan lain selagi aplikasi terbuka.",
   "chatsNewsApps": "Agen juga bisa memakai aplikasi lain di ponsel Anda, jika Anda izinkan.",
   "chatsNewsMoved": "Data lain dari versi 1 sudah masuk. Anda menemukannya di “Inbox”.",
-  "chatsNewsServer": "Buka “Server”",
-  "chatsNewsWhatsapp": "Lanjutkan WhatsApp"
+  "chatsNewsServer": "Buka “Hubungkan”",
+  "chatsNewsWhatsapp": "Lanjutkan WhatsApp",
+  "chatsMoreTitle": "Manfaatkan {agent} lebih banyak",
+  "chatsMoreMessengers": "Chat dari WhatsApp, Telegram, dan lainnya",
+  "chatsMoreApps": "Izinkan memakai aplikasi Anda",
+  "chatsMoreNotices": "Aktifkan notifikasi",
+  "chatsMoreClose": "Sembunyikan saran ini"
 }

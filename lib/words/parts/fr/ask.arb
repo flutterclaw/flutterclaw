@@ -18,7 +18,7 @@
   "askOffline": "Pas de connexion avec {machine}. Vous pourrez répondre à son retour.",
   "askForChat": "Autoriser pour cette discussion",
   "askAlways": "Toujours autoriser",
-  "askCoversAlways": "Désormais, ceci est autorisé : {what}. Vous pouvez retirer cette autorisation sur la page de l’agent, sous « Demander l’autorisation ».",
+  "askCoversAlways": "Désormais, ceci est autorisé : {what}. Vous pouvez retirer cette autorisation sur la page de l’agent, sous « Avancé », puis « Demander l’autorisation ».",
   "askCoversChat": "Dans cette discussion, ceci est autorisé : {what}.",
   "askCoversAnything": "tout ce qui est de ce type",
   "askRunsOn": "S’exécute sur {place}",

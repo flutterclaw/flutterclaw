@@ -39,6 +39,7 @@ final class HermesModelProvider {
     this.apiUrl,
     this.capabilities = const {},
     this.visionModels = const {},
+    this.modelFacts,
   });
 
   factory HermesModelProvider.fromJson(JsonMap json) => HermesModelProvider(
@@ -63,6 +64,12 @@ final class HermesModelProvider {
               .entries)
         if (e.value case final bool sees) e.key: sees,
     },
+    modelFacts: switch (json.object('model_facts')) {
+      final facts? => {
+        for (final e in facts.entries) e.key: asJsonMap(e.value) ?? const {},
+      },
+      null => null,
+    },
   );
 
   /// The id sent as `provider`.
@@ -82,4 +89,8 @@ final class HermesModelProvider {
 
   /// Whether a model sees pictures, by model id. Only the phone says it.
   final Map<String, bool> visionModels;
+
+  /// Name, size and price of each model that the provider lists, by model id.
+  /// Only the phone says it; null from others.
+  final Map<String, JsonMap>? modelFacts;
 }

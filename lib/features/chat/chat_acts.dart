@@ -278,7 +278,10 @@ final class ChatActs {
         machine: machine,
         agentId: details.agent.id,
         modelId: details.modelId,
+        provider: details.modelProvider,
         effort: details.effort,
+        // After a failure, which may be about the lists themselves.
+        asksAgain: onChosen != null,
         onModel: (model) => _setModel(model, onChosen),
         onEffort: can(Ability.chooseEffort)
             ? (effort) => perform(() => handle.setEffort(effort))

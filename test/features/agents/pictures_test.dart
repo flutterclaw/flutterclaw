@@ -1,5 +1,7 @@
 import 'package:fc_design/fc_design.dart';
-import 'package:flutter/widgets.dart' show EditableText, Scrollable;
+import 'package:fc_llm/fc_llm.dart' show LlmException, LlmFailure;
+import 'package:flutter/widgets.dart'
+    show EdgeInsets, EditableText, Scrollable, TextDirection;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 
@@ -9,6 +11,47 @@ import 'help.dart';
 void main() {
   pictures('list', const Place(destination: Destination.agents));
   pictures('agent', at(const [AgentSpot('phone', 'default')]));
+  pictures(
+    'agent advanced',
+    at(const [AgentSpot('phone', 'default')]),
+    act: (tester, app) async {
+      await tester.reach(shownWords.agentsAdvanced);
+    },
+  );
+  pictures(
+    'agent advanced mirrored',
+    at(const [AgentSpot('phone', 'default')]),
+    looks: const [
+      FcLook(
+        DesignLanguage.glass,
+        direction: TextDirection.rtl,
+        padding: EdgeInsets.only(top: 59, bottom: 34),
+      ),
+    ],
+    act: (tester, app) => tester.reach(shownWords.agentsAdvanced),
+  );
+  pictures(
+    'agent model refused',
+    at(const [AgentSpot('phone', 'default')]),
+    looks: someLooks,
+    prepare: (app) => app.thisPhone.accounts.all.value = [
+      accountNamed(
+        'anthropic',
+        'Anthropic',
+        isConnected: true,
+        keyEnd: '3fA9',
+        problem: const LlmException(LlmFailure.auth, 'invalid x-api-key'),
+      ),
+    ],
+    act: (tester, app) async {
+      await tester.scrollUntilVisible(
+        find.text(shownWords.agentsAsking),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+    },
+  );
   pictures('personality', at(const [PersonalitySpot('phone', 'default')]));
   pictures(
     'personality empty',
@@ -485,7 +528,7 @@ void main() {
     at(const [AgentSpot('phone', 'default')]),
     looks: const [AppLooks.glass, AppLooks.materialDark],
     act: (tester, app) async {
-      await tester.drag(find.byType(Scrollable).last, const Offset(0, -900));
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -1600));
       await tester.pumpAndSettle();
     },
   );

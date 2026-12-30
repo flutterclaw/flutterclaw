@@ -85,9 +85,9 @@
   },
   "phoneFull": "No space left",
   "phoneSearchCannot": "Not set up completely",
-  "phoneServicesNone": "Notion, GitHub and others that speak MCP",
+  "phoneServicesNone": "Notion, GitHub and more",
   "@phoneServicesNone": {
-    "description": "MCP is the name of a protocol"
+    "description": "Below “Services” while none is connected: examples of what can be"
   },
   "phoneServicesOn": "{count, plural, one{1 service} other{{count} services}}",
   "@phoneServicesOn": {

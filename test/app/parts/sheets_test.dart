@@ -180,6 +180,9 @@ void main() {
     );
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
+    // How hard it thinks is one quiet row.
+    await tester.tap(find.text(shownWords.pickEffort));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('High'));
     await tester.pumpAndSettle();
     expect(chosen, ['high']);

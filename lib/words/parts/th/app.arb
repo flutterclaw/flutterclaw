@@ -57,5 +57,6 @@
   "appOwnerBackup": "สร้างข้อมูลสำรองของเอเจนต์ของคุณ",
   "appOwnerErase": "ลบทุกอย่างใน FlutterClaw",
   "appOwnerAccess": "ให้คนอื่นใช้เอเจนต์ของคุณได้",
-  "appOwnerRestore": "แทนที่ทุกอย่างด้วยข้อมูลสำรอง"
+  "appOwnerRestore": "แทนที่ทุกอย่างด้วยข้อมูลสำรอง",
+  "appConnect": "เชื่อมต่อ"
 }

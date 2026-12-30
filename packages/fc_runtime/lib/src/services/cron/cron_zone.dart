@@ -4,7 +4,7 @@ import 'schedule_times.dart';
 
 const String _zoneKey = 'cron.time_zone';
 
-/// Moves jobs without a zone of their own when the phone is in another one, so
+/// Moves jobs and reminders without a zone of their own when the phone is in another one, so
 /// that they keep their time on the clock. Also notices a journey that
 /// happened while the app was closed. Returns whether the zone was new.
 bool rescheduleForZone(Kernel kernel) {
@@ -35,6 +35,18 @@ bool rescheduleForZone(Kernel kernel) {
             ),
           ),
         );
+      }
+    }
+    final reminders = kernel.store.chatReminders;
+    for (final reminder in reminders.all()) {
+      if (reminder.schedule case RunOnCron(timeZone: null)
+          when reminder.nextAt.isAfter(now)) {
+        final next = times.next(
+          reminder.schedule,
+          after: now,
+          anchor: reminder.createdAt,
+        );
+        if (next != null) reminders.save(reminder.comingAt(next));
       }
     }
   });

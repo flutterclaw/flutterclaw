@@ -3,10 +3,10 @@
   "@settingsTitle": {
     "description": "Title of the page with all settings"
   },
-  "settingsAccounts": "Models and accounts",
+  "settingsAccounts": "AI account",
   "settingsAccountsCount": "{count, plural, =0{None} one{1 account} other{{count} accounts}}",
   "@settingsAccountsCount": {
-    "description": "Value of the row “Models and accounts”: how many accounts are connected. =0: no account",
+    "description": "Value of the row “AI account”: how many accounts are connected. =0: no account",
     "placeholders": {
       "count": {
         "type": "int"
@@ -27,11 +27,10 @@
       }
     }
   },
-  "settingsOtherMachines": "Other machines",
-  "@settingsOtherMachines": {
-    "description": "Header of the last group of the settings: computers and servers whose agents this app can use too"
-  },
   "settingsThisPhone": "Server",
+  "@settingsThisPhone": {
+    "description": "The page about this phone as a server: its address, network and power. A row on the page “Advanced” of the settings, and its name in the search"
+  },
   "settingsLending": "What agents can use",
   "settingsLendingCount": "{count, plural, one{1 other machine} other{{count} other machines}}",
   "@settingsLendingCount": {
@@ -77,9 +76,9 @@
   "settingsNoAccountTitle": "Connect an AI account",
   "settingsNoAccountText": "Agents on this phone can’t answer without one.",
   "settingsBrokenTitle": "Agents on this phone aren’t working",
-  "settingsBrokenText": "Open “Server” to see what happened.",
+  "settingsBrokenText": "Tap to see what happened.",
   "@settingsBrokenText": {
-    "description": "Quotes the name of the tab, appServer"
+    "description": "Below settingsBrokenTitle, on a row that leads to the page where the reason stands"
   },
   "settingsSignedOutTitle": "Sign in to {machine} again",
   "@settingsSignedOutTitle": {
@@ -314,7 +313,7 @@
     "description": "Switch: the Enter key of the keyboard sends the message"
   },
   "settingsLookLanguage": "Language",
-  "settingsPrivacyHeadline": "Your agents work on your devices. Only the model is elsewhere.",
+  "settingsPrivacyHeadline": "Your agents work on your devices. Only the AI itself is elsewhere.",
   "settingsPrivacyWhere": "Where your data goes",
   "settingsPrivacyPhone": "This phone",
   "@settingsPrivacyPhone": {

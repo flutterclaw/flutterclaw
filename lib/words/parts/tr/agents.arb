@@ -48,7 +48,6 @@
   "agentsRoutinePaused": "Duraklatıldı",
   "agentsRoutineFailed": "Son sefer başarısız oldu",
   "agentsWho": "{name} kimdir",
-  "agentsHow": "{name} nasıl çalışır",
   "agentsPersonality": "Kişilik",
   "agentsPersonalityNone": "Henüz yazılmadı",
   "agentsPersonalityQuote": "“{text}”",
@@ -114,7 +113,7 @@
   "agentsCreate": "{name} ajanını oluştur",
   "agentsSoulLater": "Bunların hepsini daha sonra değiştirebilirsiniz.",
   "agentsModelMore": "Ajanın sizi ne kadar iyi anladığını, ne kadar hızlı olduğunu ve ne kadara mal olduğunu model belirler.",
-  "agentsModelShared": "Varsayılan model",
+  "agentsModelShared": "Tüm ajanlarla aynı",
   "agentsModelOwn": "Kendine ait model",
   "agentsModelOwnMore": "Yalnızca bu ajan için bir model seçin",
   "agentsModelNoAccount": "{name} için bir yapay zekâ sağlayıcısında hesap gerekiyor.",
@@ -339,5 +338,9 @@
   "agentsFileEmpty": "Bu dosya boş",
   "agentsFileCut": "Yalnızca baş kısmı gösteriliyor: {shown} / {size}.",
   "agentsFileLook": "{name} dosyasını tam ekranda göster",
-  "agentsFileBroken": "Bu görsel gösterilemiyor"
+  "agentsFileBroken": "Bu görsel gösterilemiyor",
+  "agentsAdvanced": "Gelişmiş",
+  "agentsAdvancedMore": "Dosyalar, model ve neler yapabileceği",
+  "agentsModelAdvanced": "Devreye giren diğer modeller, uzun görevler, yanıt üslubu",
+  "agentsFallbackGone": "{model} modelinin hesabı bağlı değil"
 }

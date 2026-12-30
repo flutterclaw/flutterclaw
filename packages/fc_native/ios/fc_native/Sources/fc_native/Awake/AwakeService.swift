@@ -1,7 +1,7 @@
 import Foundation
 
 /// What the service of Android is on an iPhone: the app goes on behind other apps and while the
-/// phone is locked, and a Live Activity says so and can end it.
+/// phone is locked, and a Live Activity shows the agent that answers.
 @MainActor
 final class AwakeService {
   let hold: BackgroundHold

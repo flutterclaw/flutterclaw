@@ -1,23 +1,25 @@
 import 'dart:async';
 
+import 'package:fc_client/fc_client.dart' show ModelMenu, ModelOption;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../app/parts/model_sheet.dart';
+import '../../app/parts/models/model_rows.dart';
+import '../../app/parts/models/model_shelf.dart';
 import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import 'account_facts.dart';
 import 'choose_model.dart';
-import 'model_words.dart';
 
-/// The models of the account. The checked one is the default of the agents.
-class AccountModels extends ConsumerStatefulWidget {
+/// The models of the account: a few good ones, and the way to all of them. The
+/// checked one is the default of the agents.
+class AccountModels extends ConsumerWidget {
   const AccountModels({
     required this.account,
     required this.models,
-    required this.query,
     required this.isAsking,
     required this.onAsk,
     super.key,
@@ -25,137 +27,134 @@ class AccountModels extends ConsumerStatefulWidget {
 
   final ProviderView account;
   final List<ModelInfo> models;
-  final TextEditingController query;
   final bool isAsking;
   final VoidCallback onAsk;
 
-  @override
-  ConsumerState<AccountModels> createState() => _AccountModelsState();
-}
+  /// As many are shown without another list.
+  static const int _few = 6;
 
-class _AccountModelsState extends ConsumerState<AccountModels> {
-  List<ModelInfo> _found() {
-    final query = widget.query.text.toLowerCase().trim().split(' ');
-    return [
-      for (final model in widget.models)
-        if (query.every(
-          '${model.name ?? ''} ${model.ref.model}'.toLowerCase().contains,
-        ))
-          model,
-    ];
-  }
-
-  /// The model with the name that was [typed], unless the list has it. Companies
-  /// have models that they do not list, or not yet.
-  ModelRef? _typedModel(String typed) {
-    final id = widget.account.id;
-    final name = typed.startsWith('$id/')
-        ? typed.substring(id.length + 1)
-        : typed;
-    if (name.isEmpty || name.contains(RegExp(r'\s'))) return null;
-    final isListed = widget.models.any(
-      (info) => {
-        info.ref.model,
-        info.name,
-      }.any((listed) => listed?.toLowerCase() == name.toLowerCase()),
-    );
-    return isListed ? null : ModelRef(id, name);
-  }
-
-  void _use(ModelRef model) => unawaited(
-    saveModels(
-      context,
-      ref.read(thisPhoneProvider),
-      (now) => now.using(model),
-      done: context.words.accountsDefaultSaved,
-    ),
-  );
+  /// Fewer good ones than that are filled up with the first of the list.
+  static const int _shown = 4;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final words = context.words;
-    final accounts = ref.watch(thisPhoneProvider).accounts;
-    final chosen = accounts.models.watch(context);
-    final found = _found();
-    final typed = widget.query.text.trim();
-    final typedModel = _typedModel(typed);
-    final ask = FcIconButton(
-      icon: FcIcon.retry,
-      label: words.accountsLookForModels,
-      size: FcButtonSize.small,
-      busy: widget.isAsking,
-      onPressed: widget.onAsk,
-    );
-    final margin = FcWidth.of(context).margin;
-    return FcSliverGroup(
-      slivers: [
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(margin, FcSpace.x4, margin, 0),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: FcSpace.form),
-                child: FcSearchField(
-                  hint: words.pickModelHint,
-                  controller: widget.query,
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
-            ),
-          ),
+    final phone = ref.watch(thisPhoneProvider);
+    final chosen = phone.accounts.models.watch(context).model;
+    final menu = menuOf(account, models, used: chosen);
+    final shelf = ModelShelf.of(menu);
+    final all = shelf.accounts.firstOrNull?.models ?? const <ShelfModel>[];
+    void use(ModelOption option) {
+      final model = ModelRef.tryParse(option.id);
+      if (model == null) return;
+      unawaited(
+        saveModels(
+          context,
+          phone,
+          (now) => now.using(model),
+          done: words.accountsDefaultSaved,
         ),
-        if (found.isEmpty && typed.isNotEmpty)
-          SliverToBoxAdapter(
-            child: FcEmpty(
-              icon: FcIcon.search,
-              title: words.pickModelNone(typed),
-            ),
-          )
-        else if (found.isEmpty)
-          SliverToBoxAdapter(
-            child: FcSection(
-              header: words.accountsModels,
-              children: [
-                FcRow(title: words.accountsNoModels, icon: FcIcon.model),
-                FcButtonRow(
-                  label: words.accountsLookForModels,
-                  icon: FcIcon.retry,
-                  busy: widget.isAsking,
-                  onPressed: widget.onAsk,
-                ),
-              ],
-            ),
+      );
+    }
+
+    void showAll() => unawaited(
+      showModelList(
+        context,
+        title: account.name,
+        menu: menu,
+        modelId: chosen?.toString(),
+        provider: chosen?.provider,
+        onModel: use,
+      ),
+    );
+
+    if (all.isEmpty) {
+      return FcSection(
+        header: words.accountsModels,
+        children: [
+          FcRow(title: words.accountsNoModels, icon: FcIcon.model),
+          FcButtonRow(
+            label: words.accountsLookForModels,
+            icon: FcIcon.retry,
+            busy: isAsking,
+            onPressed: onAsk,
+          ),
+        ],
+      );
+    }
+    final used = all.where((model) => model.option.id == '$chosen').firstOrNull;
+    final shown = all.length <= _few
+        ? ModelShelf.inOrder(all)
+        : {
+            ?used,
+            ...shelf.picks(used: used),
+            ...ModelShelf.inOrder(all),
+          }.take(_shown);
+    return FcSection(
+      header: words.accountsModels,
+      trailing: FcIconButton(
+        icon: FcIcon.retry,
+        label: words.accountsLookForModels,
+        size: FcButtonSize.small,
+        busy: isAsking,
+        onPressed: onAsk,
+      ),
+      footer: used == null ? words.accountsModelsTap : words.accountsModelsText,
+      children: [
+        for (final model in shown)
+          ModelRow(
+            key: ValueKey(model.option.id),
+            model: model,
+            isChosen: model == used,
+            // One company has one sign, which is on top of the page.
+            hasMark: model.maker != null,
+            onTap: () => use(model.option),
+          ),
+        if (all.length > _few)
+          ModelsRow(
+            title: words.pickModelAll,
+            count: all.length,
+            onTap: showAll,
           )
         else
-          FcSliverSection(
-            header: words.accountsModels,
-            trailing: ask,
-            footer: words.accountsModelsText,
-            itemCount: found.length,
-            itemBuilder: (context, index) {
-              final model = found[index];
-              return FcCheckRow.single(
-                key: ValueKey(model.ref),
-                title: words.modelTitle(model.ref, model),
-                subtitle: words.modelFacts(model),
-                selected: chosen.model == model.ref,
-                onTap: () => _use(model.ref),
-              );
-            },
-          ),
-        if (typedModel != null)
-          SliverToBoxAdapter(
-            child: FcSection(
-              children: [
-                TypedModelRow(
-                  name: typedModel.model,
-                  company: widget.account.name,
-                  onTap: () => _use(typedModel),
-                ),
-              ],
-            ),
-          ),
+          FcRow(title: words.pickModelByName, onTap: showAll),
       ],
     );
   }
 }
+
+/// [models] as the lists of the app take them. They come from the account
+/// itself, so they are also there while the agents of the phone rest. [used] is
+/// among them if it is of this account, also when that does not list it.
+ModelMenu menuOf(
+  ProviderView account,
+  List<ModelInfo> models, {
+  ModelRef? used,
+}) => ModelMenu(
+  options: [
+    if (used != null &&
+        used.provider == account.id &&
+        models.isNotEmpty &&
+        models.every((info) => info.ref != used))
+      ModelOption(
+        id: '$used',
+        name: used.model,
+        provider: account.id,
+        providerName: account.name,
+        isListed: false,
+      ),
+    for (final info in models)
+      ModelOption(
+        id: '${info.ref}',
+        name: info.name ?? info.ref.model,
+        provider: account.id,
+        providerName: account.name,
+        seesImages: info.supportsImages,
+        contextWindow: info.isEstimate ? null : info.contextWindow,
+        price: switch (info.price) {
+          final price? => (input: price.input, output: price.output),
+          null => null,
+        },
+      ),
+  ],
+);

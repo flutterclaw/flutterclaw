@@ -113,6 +113,7 @@ class RowLayout
     this.value,
     this.subtitle,
     this.trailing,
+    this.trailingOverhang = 0,
     this.separator = BorderSide.none,
     super.key,
   });
@@ -123,6 +124,11 @@ class RowLayout
   final Widget? value;
   final Widget? subtitle;
   final Widget? trailing;
+
+  /// How far [trailing] reaches into the empty space at the end of the row. The
+  /// sign of a button then stands where a sign without a button does. More than
+  /// nothing says that [trailing] is made of signs only.
+  final double trailingOverhang;
 
   /// Drawn at the bottom, from the start of the text.
   final BorderSide separator;
@@ -142,6 +148,7 @@ class RowLayout
   @override
   RenderRowLayout createRenderObject(BuildContext context) => RenderRowLayout(
     metrics: metrics,
+    trailingOverhang: trailingOverhang,
     separator: separator,
     textDirection: Directionality.of(context),
     textScale: _scaleOf(context),
@@ -151,6 +158,7 @@ class RowLayout
   void updateRenderObject(BuildContext context, RenderRowLayout renderObject) =>
       renderObject
         ..metrics = metrics
+        ..trailingOverhang = trailingOverhang
         ..separator = separator
         ..textDirection = Directionality.of(context)
         ..textScale = _scaleOf(context);
@@ -186,6 +194,7 @@ class RenderRowLayout extends RenderBox
     with SlottedContainerRenderObjectMixin<RowSlot, RenderBox> {
   RenderRowLayout({
     required this._metrics,
+    required this._trailingOverhang,
     required this._separator,
     required this._textDirection,
     required this._textScale,
@@ -195,6 +204,13 @@ class RenderRowLayout extends RenderBox
   set metrics(RowMetrics value) {
     if (value == _metrics) return;
     _metrics = value;
+    markNeedsLayout();
+  }
+
+  double _trailingOverhang;
+  set trailingOverhang(double value) {
+    if (value == _trailingOverhang) return;
+    _trailingOverhang = value;
     markNeedsLayout();
   }
 
@@ -236,14 +252,22 @@ class RenderRowLayout extends RenderBox
   static const double _valueGap = 12;
   static const double _stackGap = 8;
 
-  /// Whether one of [texts] is longer than [room] and that is less than half of
-  /// [width], so that it would become a tall and narrow column.
-  static bool _isSqueezed(List<RenderBox?> texts, double room, double width) =>
+  /// Whether [room] is less than half of [width] and one of [texts] would become
+  /// a tall and narrow column in it. Beside signs alone two lines are none,
+  /// unless a word is torn: below the text they would stand by themselves.
+  static bool _isSqueezed(
+    List<RenderBox?> texts,
+    double room,
+    double width, {
+    required bool isBesideSigns,
+  }) =>
       room < width / 2 &&
-      texts.any(
-        (text) =>
-            text != null && text.getMaxIntrinsicWidth(double.infinity) > room,
-      );
+      texts.nonNulls.any((text) {
+        final wanted = text.getMaxIntrinsicWidth(double.infinity);
+        if (!isBesideSigns) return wanted > room;
+        return wanted > 2 * room ||
+            wanted > room && text.getMinIntrinsicWidth(double.infinity) > room;
+      });
 
   _Placed _place(
     BoxConstraints constraints,
@@ -270,10 +294,11 @@ class RenderRowLayout extends RenderBox
       start += slot + m.gap;
     }
     var end = width - m.end;
+    final overhang = _trailingOverhang;
     var trailingSize = Size.zero;
     if (trailing != null) {
       trailingSize = layout(trailing, BoxConstraints(maxWidth: width / 2));
-      end -= trailingSize.width;
+      end += overhang - trailingSize.width;
     }
     if (trailingSize.width > 0) end -= _valueGap;
 
@@ -302,7 +327,12 @@ class RenderRowLayout extends RenderBox
           trailing!.getMinIntrinsicWidth(double.infinity) > width / 2;
       if (isTorn ||
           isCut ||
-          _isSqueezed([title, value, subtitle], end - start, width)) {
+          _isSqueezed(
+            [title, value, subtitle],
+            end - start,
+            width,
+            isBesideSigns: overhang > 0,
+          )) {
         end = width - m.end;
         if (isCut) {
           trailingSize = layout(
@@ -413,7 +443,7 @@ class RenderRowLayout extends RenderBox
           RowSlot.subtitle: at(start, textTop + subtitleY, subtitleSize),
         if (trailing != null)
           RowSlot.trailing: at(
-            width - m.end - trailingSize.width,
+            width - m.end + overhang - trailingSize.width,
             below > 0
                 ? textTop + text + _stackGap
                 : besideLeading

@@ -53,10 +53,8 @@
   "serverDimWhy": "Для телефона, который стоит на столе: экран включён, почти чёрный, на нём время и состояние ваших агентов.",
   "serverNeedsYou": "Ждёт вас",
   "serverRequests": "{count, plural, one{{count} запрос ждёт вас} few{{count} запроса ждут вас} many{{count} запросов ждут вас} other{{count} запроса ждут вас}}",
-  "serverRequestsWhy": "Ответьте на них во входящих",
   "serverBatteryHeld": "Android сдерживает это приложение",
   "serverBatteryHeldWhy": "Сообщения могут приходить с опозданием. Разрешите приложению работать в фоне.",
-  "serverMessengerProblem": "{name}: требуется внимание",
   "serverMessengers": "Мессенджеры",
   "serverMessengersWhy": "Пишите своим агентам из приложения, которым пользуетесь каждый день.",
   "serverConnect": "Подключить мессенджер",
@@ -138,5 +136,13 @@
   "serverSpaceFine": "Свободно: {size}",
   "serverSpaceLow": "Свободно только {size}",
   "serverSpaceFull": "Нет свободного места. Агенты не могут работать.",
-  "serverSpaceUnknown": "Телефон этого не сообщает"
+  "serverSpaceUnknown": "Телефон этого не сообщает",
+  "serverAlways": "Агенты отвечают, даже когда приложение закрыто.",
+  "serverAlwaysCharging": "Только пока телефон на зарядке.",
+  "serverAdvanced": "Дополнительно",
+  "serverAdvancedWhy": "Сеть, доступ и питание",
+  "serverStopped": "Ваши агенты остановлены",
+  "serverStoppedWhy": "Они отвечают, только пока приложение открыто. Нажмите, чтобы запустить их снова.",
+  "serverOtherMessengers": "Другие мессенджеры",
+  "serverEmailNone": "Агенты читают вашу почту и отвечают на письма"
 }

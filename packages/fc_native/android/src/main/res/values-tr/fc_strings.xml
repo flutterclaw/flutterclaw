@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="fc_service_text">Ajanınız kullanılabilir</string>
-    <string name="fc_service_stop">Durdur</string>
     <string name="fc_topic_approvals">Yanıtınız gerekiyor</string>
     <string name="fc_topic_questions">Sorular</string>
     <string name="fc_topic_replies">Yanıtlar</string>

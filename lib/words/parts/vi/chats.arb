@@ -52,12 +52,17 @@
   "chatsDeleteTextHere": "Toàn bộ đoạn chat sẽ bị xóa. Không thể hoàn tác.",
   "chatsArchiveEmpty": "Chưa lưu trữ gì",
   "chatsArchiveEmptyText": "Lưu trữ đoạn chat để cất đi mà không mất.",
-  "chatsNewsTitle": "Điện thoại của bạn giờ là máy chủ",
-  "chatsNewsAlways": "Các trợ lý trả lời trong WhatsApp và các ứng dụng nhắn tin khác, cả khi ứng dụng đã đóng.",
-  "chatsNewsAlwaysApple": "Các trợ lý trả lời trên WhatsApp và các ứng dụng nhắn tin khác, cả khi bạn dùng ứng dụng khác hoặc khi điện thoại bị khóa.",
+  "chatsNewsTitle": "Có gì mới",
+  "chatsNewsAlways": "Giờ các trợ lý còn trả lời trong WhatsApp và các ứng dụng nhắn tin khác, cả khi ứng dụng đã đóng.",
+  "chatsNewsAlwaysApple": "Giờ các trợ lý còn trả lời trong WhatsApp và các ứng dụng nhắn tin khác, khi bạn dùng ứng dụng khác hoặc khi điện thoại bị khóa.",
   "chatsNewsOpen": "Các trợ lý trả lời trong WhatsApp và các ứng dụng nhắn tin khác khi ứng dụng đang mở.",
   "chatsNewsApps": "Trợ lý còn có thể dùng các ứng dụng khác trên điện thoại, nếu bạn cho phép.",
   "chatsNewsMoved": "Đã có thêm dữ liệu từ phiên bản 1. Bạn xem ở “Hộp thư”.",
-  "chatsNewsServer": "Mở “Máy chủ”",
-  "chatsNewsWhatsapp": "Tiếp tục dùng WhatsApp"
+  "chatsNewsServer": "Mở “Kết nối”",
+  "chatsNewsWhatsapp": "Tiếp tục dùng WhatsApp",
+  "chatsMoreTitle": "Khai thác thêm từ {agent}",
+  "chatsMoreMessengers": "Chat từ WhatsApp, Telegram và nhiều nơi khác",
+  "chatsMoreApps": "Cho trợ lý dùng ứng dụng của bạn",
+  "chatsMoreNotices": "Bật thông báo",
+  "chatsMoreClose": "Ẩn các gợi ý này"
 }

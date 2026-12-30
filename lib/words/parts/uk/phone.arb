@@ -20,7 +20,7 @@
   "phoneServices": "Сервіси",
   "phoneFull": "Немає місця",
   "phoneSearchCannot": "Налаштовано не повністю",
-  "phoneServicesNone": "Notion, GitHub та інші з підтримкою MCP",
+  "phoneServicesNone": "Notion, GitHub та інші",
   "phoneServicesOn": "{count, plural, one{{count} сервіс} few{{count} сервіси} many{{count} сервісів} other{{count} сервісу}}",
   "phoneReachHere": "Лише цей телефон",
   "phoneReachHereWhy": "Інші пристрої не можуть підключатися. Застосунки на цьому телефоні можуть просити доступ. Не витрачає заряд.",

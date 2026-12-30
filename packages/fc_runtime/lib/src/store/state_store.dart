@@ -3,6 +3,7 @@ import 'package:meta/meta.dart';
 
 import 'admission_store.dart';
 import 'attachment_store.dart';
+import 'chat_reminder_store.dart';
 import 'codec.dart';
 import 'cron_event_store.dart';
 import 'cron_store.dart';
@@ -36,6 +37,7 @@ final class StateStore {
       subagents = SubagentStore(_db),
       deliveries = DeliveryStore(_db, codec),
       cron = CronStore(_db),
+      chatReminders = ChatReminderStore(_db),
       cronEvents = CronEventStore(_db),
       rules = RuleStore(_db),
       usage = UsageStore(_db),
@@ -75,6 +77,7 @@ final class StateStore {
   final SubagentStore subagents;
   final DeliveryStore deliveries;
   final CronStore cron;
+  final ChatReminderStore chatReminders;
   final CronEventStore cronEvents;
   final RuleStore rules;
   final UsageStore usage;

@@ -57,5 +57,6 @@
   "appOwnerBackup": "لإنشاء نسخة احتياطية من وكلائك.",
   "appOwnerErase": "لحذف كل شيء في FlutterClaw.",
   "appOwnerAccess": "للسماح للآخرين باستخدام وكلائك.",
-  "appOwnerRestore": "لاستبدال كل شيء بنسخة احتياطية."
+  "appOwnerRestore": "لاستبدال كل شيء بنسخة احتياطية.",
+  "appConnect": "ربط"
 }

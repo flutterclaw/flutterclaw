@@ -1,6 +1,5 @@
 {
   "emailTitle": "이메일",
-  "emailNone": "계정 없음",
   "emailCount": "{count, plural, other{계정 {count}개}}",
   "emailEmpty": "에이전트가 이메일을 돕게 하기",
   "emailEmptyText": "에이전트가 이메일을 읽고, 정리하고, 답장을 작성할 수 있어요. 허용하지 않는 한, 내가 보기 전에는 아무것도 보내지 않아요.",

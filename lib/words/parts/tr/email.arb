@@ -1,6 +1,5 @@
 {
   "emailTitle": "E-posta",
-  "emailNone": "Hesap yok",
   "emailCount": "{count, plural, one{{count} hesap} other{{count} hesap}}",
   "emailEmpty": "Ajanlarınız e-postada size yardım etsin",
   "emailEmptyText": "E-postanızı okuyabilir, düzenleyebilir ve yanıt yazabilirler. Siz izin vermedikçe, siz görmeden hiçbir şey gönderilmez.",

@@ -119,7 +119,7 @@
   "machinesFindClosedWhy": "OpenClaw는 처음에 외부 접속이 막혀 있어요. Tailscale을 쓰면 내 사설 네트워크의 기기에서 접속할 수 있어요.",
   "machinesFindClosedServe": "컴퓨터에서 다음을 입력하세요.",
   "machinesFindClosedRestart": "OpenClaw를 다시 시작한 다음 코드를 만드세요.",
-  "machinesFindPhoneOpen": "다른 휴대폰에서 “서버”를 연 다음 “접근 권한이 있는 대상”을 여세요.",
+  "machinesFindPhoneOpen": "다른 휴대폰에서 “연결”을 연 다음 “고급”, “접근 권한이 있는 대상” 순서로 여세요.",
   "machinesFindPhoneReach": "“같은 Wi-Fi 또는 VPN”을 선택하세요.",
   "machinesFindPhoneScan": "표시되는 코드를 스캔하거나 주소를 입력하세요.",
   "machinesFindPasswordSet": "비밀번호를 정하세요. 따로 설정하지 않았다면 로그인 이름은 admin이에요."

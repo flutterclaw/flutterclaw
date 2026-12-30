@@ -53,10 +53,8 @@
   "serverDimWhy": "Para um celular que fica sobre uma mesa: a tela continua ligada, quase preta, com a hora e a situação dos seus agentes.",
   "serverNeedsYou": "Precisa de você",
   "serverRequests": "{count, plural, one{{count} pedido espera você} many{{count} de pedidos esperam você} other{{count} pedidos esperam você}}",
-  "serverRequestsWhy": "Responda a eles em “Entrada”",
   "serverBatteryHeld": "O Android deixa este app mais lento",
   "serverBatteryHeldWhy": "As mensagens podem chegar atrasadas. Permita que o app funcione em segundo plano.",
-  "serverMessengerProblem": "{name} requer atenção",
   "serverMessengers": "Apps de mensagens",
   "serverMessengersWhy": "Escreva para seus agentes por um app que você usa todos os dias.",
   "serverConnect": "Conectar um app de mensagens",
@@ -138,5 +136,13 @@
   "serverSpaceFine": "{size} livres",
   "serverSpaceLow": "Só {size} livres",
   "serverSpaceFull": "Sem espaço. Os agentes não conseguem trabalhar.",
-  "serverSpaceUnknown": "O celular não informa"
+  "serverSpaceUnknown": "O celular não informa",
+  "serverAlways": "Seus agentes respondem mesmo com o app fechado.",
+  "serverAlwaysCharging": "Só enquanto o celular está no carregador.",
+  "serverAdvanced": "Avançado",
+  "serverAdvancedWhy": "Rede, acesso e energia",
+  "serverStopped": "Seus agentes pararam",
+  "serverStoppedWhy": "Eles só respondem enquanto o app está aberto. Toque para iniciá-los de novo.",
+  "serverOtherMessengers": "Outros apps de mensagens",
+  "serverEmailNone": "Os agentes leem e respondem seus e-mails"
 }

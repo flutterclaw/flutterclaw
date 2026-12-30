@@ -17,7 +17,8 @@ import 'package:flutterclaw/app/state/preferences.dart';
 import 'package:flutterclaw/host/kept_events.dart';
 import 'package:flutterclaw/host/phone_host.dart';
 import 'package:flutterclaw/host/secrets/phone_secrets.dart';
-import 'package:flutterclaw/host/secrets/secret_vault.dart';
+
+import 'support.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -521,25 +522,6 @@ void main() {
       ..close()
       ..add(5);
   });
-}
-
-/// The keychain of a phone that works.
-final class MemoryVault implements SecretVault {
-  final Map<String, String> _values = {};
-
-  @override
-  Future<String?> read(String key) async => _values[key];
-
-  @override
-  Future<void> write(
-    String key,
-    String value, {
-    bool startsOver = false,
-  }) async => _values[key] = value;
-
-  @override
-  Future<void> delete(String key, {bool startsOver = false}) async =>
-      _values.remove(key);
 }
 
 /// Answers its first questions late, or not at all.

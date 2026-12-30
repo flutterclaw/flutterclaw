@@ -6,6 +6,7 @@ import 'package:fc_llm/fc_llm.dart';
 import 'agent.dart';
 import 'catalog.dart';
 import 'channel.dart';
+import 'chat_reminder.dart';
 import 'cron.dart';
 import 'mail.dart';
 import 'mcp_server.dart';
@@ -51,6 +52,14 @@ abstract interface class ModelService {
   /// Ids of the connected providers that can do [task]. The first one does it
   /// while the settings leave the choice to the agent.
   List<String> providersFor(MediaTask task);
+
+  /// The models that do [task] now, in the order in which they are tried: the one
+  /// of the settings, or one of each connected provider. Empty when none can.
+  List<MediaModel> mediaModelsFor(MediaTask task);
+
+  /// The models of the connected provider [providerId] for [task], best first.
+  /// None for a sign-in that does not cover it.
+  List<MediaModel> mediaModelsOf(String providerId, MediaTask task);
 
   /// Whether [providerId] itself has a model for pictures or recordings, whatever
   /// the settings name.
@@ -162,6 +171,16 @@ abstract interface class CronService {
 
   /// What starts routines apart from the time.
   CronTriggers get triggers;
+
+  /// The reminders that come as messages, the next one first.
+  List<ChatReminder> reminders({String? agentId});
+
+  /// Refused when there are too many.
+  void remind(ChatReminder reminder);
+
+  /// Nothing of the reminder [id] comes to a chat any more. Returns whether there
+  /// was one. The notification of the phone is not part of this.
+  bool forgetReminder(String id);
 
   /// The next [count] times the schedule matches, for a preview. Throws a
   /// `RuntimeRefusal` when it is not valid or never matches. Empty when nobody

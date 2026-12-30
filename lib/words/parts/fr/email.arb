@@ -1,6 +1,5 @@
 {
   "emailTitle": "E-mail",
-  "emailNone": "Aucun compte",
   "emailCount": "{count, plural, one{{count} compte} other{{count} comptes}}",
   "emailEmpty": "Laissez vos agents vous aider avec vos e-mails",
   "emailEmptyText": "Ils peuvent les lire, les trier et rédiger des réponses. Rien n’est envoyé avant que vous l’ayez vu, sauf si vous l’autorisez.",

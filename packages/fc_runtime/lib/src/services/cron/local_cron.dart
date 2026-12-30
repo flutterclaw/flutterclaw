@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 
+import '../../api/chat_reminder.dart';
 import '../../api/cron.dart';
 import '../../api/energy.dart';
 import '../../api/event.dart';
@@ -15,6 +16,7 @@ import '../../kernel/refuse.dart';
 import '../../tools/addresses/routine_pages.dart';
 import '../../tools/net/safe_http.dart';
 import '../../tools/policy/named_tools.dart';
+import 'chat_reminders.dart';
 import 'cron_alarm.dart';
 import 'cron_clock.dart';
 import 'cron_edit.dart';
@@ -67,6 +69,7 @@ final class LocalCron implements CronService, CronTriggerHost {
       _arm();
     },
   );
+  late final ChatReminders _reminders = ChatReminders(_kernel, onChanged: _arm);
   final List<StreamSubscription<void>> _subscriptions = [];
   bool _isStarted = false;
 
@@ -106,6 +109,7 @@ final class LocalCron implements CronService, CronTriggerHost {
     _runs.start();
     if (_kernel.store.isCopy) {
       skipPast(_kernel, this, onEvent: triggers.skipPast);
+      _reminders.skipPast();
     }
     triggers.start();
     _followZone();
@@ -128,6 +132,16 @@ final class LocalCron implements CronService, CronTriggerHost {
   @override
   List<CronJob> jobs({String? agentId}) =>
       _kernel.store.cron.jobs(agentId: agentId);
+
+  @override
+  List<ChatReminder> reminders({String? agentId}) =>
+      _kernel.store.chatReminders.all(agentId: agentId);
+
+  @override
+  void remind(ChatReminder reminder) => _reminders.add(reminder);
+
+  @override
+  bool forgetReminder(String id) => _reminders.forget(id);
 
   @override
   CronJob? find(String id) => _kernel.store.cron.find(id);
@@ -296,6 +310,9 @@ final class LocalCron implements CronService, CronTriggerHost {
   void _tick() {
     if (!_isStarted || _runs.isEnding) return;
     try {
+      _reminders
+        ..correctForClock()
+        ..sendDue();
       correctForClock(_kernel, next: _next).forEach(changed);
       final due = isEnabled ? _kernel.store.cron.due(_kernel.now) : <CronJob>[];
       final held = {
@@ -397,12 +414,13 @@ final class LocalCron implements CronService, CronTriggerHost {
   void _arm() {
     if (!_isStarted) return;
     final cron = _kernel.store.cron;
-    if (!isEnabled) return _alarm.set(null);
+    final reminder = _reminders.nextAt;
+    if (!isEnabled) return _alarm.set(reminder);
     final now = _kernel.now;
     final due = cron.due(now);
     if (due.isEmpty || due.any((job) => holdOf(_kernel, job) == null)) {
       _nextTime = null;
-      return _alarm.set(cron.nextRunAt());
+      return _alarm.set(_first(cron.nextRunAt(), reminder));
     }
     // A timer for a job that waits would fire at once, again and again.
     final next = cron.nextRunAt(after: now);
@@ -410,8 +428,11 @@ final class LocalCron implements CronService, CronTriggerHost {
     final look = known != null && known.isAfter(now)
         ? known
         : _nextTime = now.add(_lookAgain);
-    _alarm.set(next, wakeBy: look);
+    _alarm.set(_first(next, reminder), wakeBy: look);
   }
+
+  static DateTime? _first(DateTime? one, DateTime? other) =>
+      one == null || other != null && other.isBefore(one) ? other : one;
 
   @override
   bool isRunning(String jobId) => _runs.isRunning(jobId);

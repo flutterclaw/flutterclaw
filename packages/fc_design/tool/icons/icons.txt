@@ -56,7 +56,6 @@ undo             undo                  arrow_uturn_left                  arrow.u
 expand           open_in_full          arrow_up_left_arrow_down_right    arrow.up.left.and.arrow.down.right
 sort             sort                  arrow_up_arrow_down               arrow.up.arrow.down
 filter           filter_list           line_horizontal_3_decrease        line.3.horizontal.decrease
-adjust           tune                  slider_horizontal_3               slider.horizontal.3
 duplicate        library_add           plus_square_on_square             plus.square.on.square
 star             star                  star                              star
 play             play_arrow            play_fill                         play.fill
@@ -146,5 +145,5 @@ storage          hard_drive            rectangle_stack                   interna
 battery          battery_android_full  battery_100                       battery.100percent
 usage            bar_chart             chart_bar                         chart.bar
 history          history               time                              clock.arrow.circlepath
-advanced         data_object           hammer                            hammer
+advanced         tune                  slider_horizontal_3               slider.horizontal.3
 report           bug_report            ant                               ant

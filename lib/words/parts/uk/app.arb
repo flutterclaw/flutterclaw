@@ -57,5 +57,6 @@
   "appOwnerBackup": "Створює резервну копію ваших агентів.",
   "appOwnerErase": "Видаляє все у FlutterClaw.",
   "appOwnerAccess": "Дає іншим доступ до ваших агентів.",
-  "appOwnerRestore": "Замінює все резервною копією."
+  "appOwnerRestore": "Замінює все резервною копією.",
+  "appConnect": "Підключити"
 }

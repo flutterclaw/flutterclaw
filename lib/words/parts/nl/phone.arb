@@ -20,7 +20,7 @@
   "phoneServices": "Diensten",
   "phoneFull": "Geen ruimte meer",
   "phoneSearchCannot": "Niet helemaal ingesteld",
-  "phoneServicesNone": "Notion, GitHub en andere diensten met MCP",
+  "phoneServicesNone": "Notion, GitHub en meer",
   "phoneServicesOn": "{count, plural, one{{count} dienst} other{{count} diensten}}",
   "phoneReachHere": "Alleen deze telefoon",
   "phoneReachHereWhy": "Andere apparaten kunnen niet verbinden. Apps op deze telefoon kunnen om toegang vragen. Kost geen batterij.",

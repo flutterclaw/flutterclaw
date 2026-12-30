@@ -74,7 +74,8 @@ String tellSetupFailure(ShellSetupFailure failure, Phrases say) =>
         'the app is open.',
       ),
       ShellSetupProblem.broken => say(
-        'Linux could not be set up. Try it in the app under Server, Linux.',
+        'Linux could not be set up. Try it in the app under Connect, '
+        'Advanced, Linux.',
       ),
     };
 

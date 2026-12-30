@@ -299,9 +299,9 @@ and age are in [store-listing.md](store-listing.md).
   China asks for a permit of its own for services with an AI, and Apple once refused the app for offering companies
   that have none there (guideline 5). The app does not offer them on a phone whose region is China mainland or whose App
   Store account is Chinese; [models.md](models.md#in-mainland-china) lists them. Check it before you submit:
-  - On a phone without any account, set the first language to 简体中文 and the region to China mainland. **Models and
-    accounts** and **Connect an account** name none of those companies, **Settings → Voice** has no live calls, and a
-    search of the settings for “claude” finds nothing.
+  - On a phone without any account, set the first language to 简体中文 and the region to China mainland. The first
+    start, **Settings → AI account** and **Connect an account** name none of those companies, **Settings → Voice** has no
+    live calls, and a search of the settings for “claude” finds nothing.
   - On an iPhone with a sandbox account of the Chinese App Store the same is true whatever the language. Only a real
     phone shows this.
   - With an account that was connected before, that account is still there and answers.
@@ -383,7 +383,7 @@ The user asks an assistant to remind them at a time, for example "Remind me at 9
 **Foreground service: connectedDevice** ([help](https://support.google.com/googleplay/android-developer/answer/13392821))
 
 ```text
-The phone is the server of the user's own assistants. The service keeps the connections to the user's computers and messengers (WhatsApp, Telegram, Signal, Discord, Slack), so that a message to an assistant is answered while the app is closed. Without it, messages stay unanswered. A notice shows that it runs and has a button to stop it. The user chooses when it runs under Settings, When agents can be reached.
+The phone is the server of the user's own assistants. The service keeps the connections to the user's computers and messengers (WhatsApp, Telegram, Signal, Discord, Slack), so that a message to an assistant is answered while the app is closed. Without it, messages stay unanswered. A notice shows that it runs and has a button to stop it. The user turns it off with Answer all the time on the page Connect, and chooses when it runs under Settings, Advanced, When agents can be reached.
 ```
 
 Video: connect a computer with Hermes or OpenClaw in the app, then a messenger, leave the app, and write from another phone.

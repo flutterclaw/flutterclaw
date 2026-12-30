@@ -33,6 +33,22 @@
     "description": "Below serverSwitch while it is on, on an iPhone"
   },
   "serverSwitchOff": "Your agents answer only while the app is open.",
+  "serverAlways": "Your agents answer even when the app is closed.",
+  "@serverAlways": {
+    "description": "Below “Answer all the time” while it is on, on Android. One short sentence for people with little experience"
+  },
+  "serverAlwaysCharging": "Only while the phone is on a charger.",
+  "@serverAlwaysCharging": {
+    "description": "Below “Answer all the time” while it is on and “Only while charging” was chosen too"
+  },
+  "serverAdvanced": "Advanced",
+  "@serverAdvanced": {
+    "description": "Last row of the page “Connect”. Leads to the technical page “Server”"
+  },
+  "serverAdvancedWhy": "Network, access and power",
+  "@serverAdvancedWhy": {
+    "description": "Below “Advanced”: what is on that page, in plain words"
+  },
   "serverCharging": "Only while charging",
   "@serverCharging": {
     "description": "Switch below “Answer all the time”"
@@ -165,24 +181,23 @@
       }
     }
   },
-  "serverRequestsWhy": "Answer them in the inbox",
+  "serverStopped": "Your agents have stopped",
+  "@serverStopped": {
+    "description": "They should answer all the time, but somebody or the phone ended that. A tap starts them again"
+  },
+  "serverStoppedWhy": "They answer only while the app is open. Tap to start them again.",
   "serverBatteryHeld": "Android slows this app down",
   "@serverBatteryHeld": {
     "description": "A row that leads to the setting for battery use"
   },
   "serverBatteryHeldWhy": "Messages can arrive late. Allow the app to run in the background.",
-  "serverMessengerProblem": "{name} needs attention",
-  "@serverMessengerProblem": {
-    "description": "{name} is a messenger",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "serverMessengers": "Messengers",
   "serverMessengersWhy": "Write to your agents from an app you use every day.",
   "serverConnect": "Connect a messenger",
+  "serverOtherMessengers": "Other messengers",
+  "@serverOtherMessengers": {
+    "description": "Last row below WhatsApp and Telegram while no messenger is connected"
+  },
   "serverConnectWhy": "{names} and others",
   "@serverConnectWhy": {
     "description": "{names} are one or two messengers, such as “WhatsApp and Signal”",
@@ -191,6 +206,10 @@
         "type": "String"
       }
     }
+  },
+  "serverEmailNone": "Agents read and answer your mail",
+  "@serverEmailNone": {
+    "description": "Below “Email” while no account is connected: what it is good for"
   },
   "serverFacts": "{first} · {second}",
   "@serverFacts": {
