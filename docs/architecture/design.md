@@ -108,7 +108,11 @@ about them stands under *Advanced* in the settings, and no page sends anybody to
 something is missing here.
 
 - **Chats** is a list of chats of one machine or of all of them, with a composer at
-  the bottom, so that writing starts a new chat with one tap.
+  the bottom, so that writing starts a new chat with one tap. Above the list a card, *Get more
+  from* the assistant, offers what the first start leaves out (messengers, its use of other
+  apps, notifications), each only while it is not done, until it is closed; one row where text is
+  large or the window is low. The filter is in the bar only when there is something to sort out
+  or an archive to reach.
 - **Inbox**, a button in the bar of Chats, has *Needs you* (approvals, questions, people who
   want to write to an agent, sign-ins) and *Updates* (results of routines, failures). The badge
   counts only what waits for an answer, on that button and on the tab. iOS gives a window five

@@ -24,6 +24,9 @@ String chatTitle(Words words, ChatSummary chat) => switch (chat) {
 final class ChatDeeds {
   const ChatDeeds(this._page, this._ref);
 
+  /// The preference that says that a chat was archived here once.
+  static const String hasArchived = 'chats.hasArchived';
+
   /// Of the page with the list.
   final BuildContext _page;
   final WidgetRef _ref;
@@ -145,9 +148,15 @@ final class ChatDeeds {
     // The notice with the way back can outlive the page.
     final machine = _machineOf(chat);
     if (machine == null) return;
+    // From now on the list has to lead to the archive.
+    final hasArchived = _ref
+        .read(preferencesProvider)
+        .flag(ChatDeeds.hasArchived, or: false);
     Future<bool> put({required bool archived}) =>
         attempt(_page, () => machine.setArchived(chat.ref, archived: archived));
-    if (!await put(archived: archived) || !_page.mounted) return;
+    if (!await put(archived: archived)) return;
+    if (archived) hasArchived.value = true;
+    if (!_page.mounted) return;
     final words = _page.words;
     showFcNotice(
       _page,
