@@ -59,6 +59,41 @@ The rules of time zones come with the package `timezone`. Update it with
 `flutter pub upgrade timezone` when its changelog names a newer IANA release, and change `bundledZones` in
 `packages/fc_runtime/lib/src/kernel/zones.dart`; a test compares the two.
 
+## Without a computer of yours
+
+The workflow [`stores`](../.github/workflows/stores.yml) does steps 4 to 6 on GitHub and hands the app to the testers. Push a tag, and it
+builds, signs and sends what is in `pubspec.yaml` there:
+
+```sh
+git tag v2.0.0-beta.1
+git push origin v2.0.0-beta.1
+```
+
+| Where | What happens |
+|---|---|
+| TestFlight | The build goes to all groups of testers. Those from outside get it after Apple has reviewed it |
+| Google Play | The App Bundle goes to every test that is running. If Google refuses that, because a form about a new permission is missing, it stays in the Play Console as a draft: fill in the form and start it there |
+| GitHub | A release with the APK, the notes from `CHANGELOG.md` and the source of Linux. A tag with a hyphen makes a beta, which does not become "Latest" |
+
+It never sends anything to production or to the App Store. What testers read is in [what-to-test.txt](what-to-test.txt). The build number has to be
+new to both stores, and the workflow looks before it builds. When one part fails, *Re-run failed jobs* does only that part again.
+
+When something about the workflow changes on a branch, it rehearses: it builds everything, signs with a key made for the moment, and sends nothing.
+
+It needs these secrets once, under **Settings → Secrets and variables → Actions**:
+
+| Secret | What it is |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | The key of step 4, and what `android/key.properties` says about it |
+| `ASC_KEY_P8`, `ASC_KEY_ID`, `ASC_ISSUER_ID` | A key of App Store Connect: **Users and Access → Integrations → App Store Connect API → Team Keys**, with the role *Admin*, which signing without a certificate needs. The file can be downloaded only once |
+| `PLAY_SERVICE_ACCOUNT_JSON` | The key of a service account that may release to the tests. Without it, the App Bundle waits as a file of the run, and you upload it in the Play Console |
+
+The script takes the first four from the clone that has the key, and sets all of them without showing any:
+
+```sh
+scripts/store-secrets.sh ~/Downloads/AuthKey_ABCDE12345.p8 [~/Downloads/play.json]
+```
+
 ## 4. Sign
 
 **Android.** Use the key of version 1. Android updates an app only when both have the same key: with another one, everybody would

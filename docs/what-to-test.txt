@@ -1,0 +1,10 @@
+Version 2 is new from the ground up. This beta brings back what version 1 could do, and your agents, chats, accounts and routines move in by themselves.
+
+Please try:
+- Link WhatsApp or another messenger, leave the app, and write to your agent.
+- Lock the phone for some hours and write again.
+- Routines and reminders at a set time.
+- The Linux under Server.
+- Android: Settings, What agents can use, Use other apps.
+
+Tell us what is missing from version 1.

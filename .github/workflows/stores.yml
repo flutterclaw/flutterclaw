@@ -13,6 +13,7 @@ on:
       - scripts/build-release.sh
       - scripts/ci/check-ios-app.sh
       - scripts/ci/stores/**
+      - docs/what-to-test.txt
   workflow_dispatch:
 
 permissions:
@@ -82,6 +83,20 @@ jobs:
             echo "Nothing was built. docs/release.md says where these come from." >&2
             exit 1
           fi
+      - run: python3 scripts/ci/stores/test_stores.py
+      # Before the long part. A store refuses a number that it has seen.
+      - name: Is the build number new to Apple
+        if: env.SEND == 'true'
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: python3 scripts/ci/stores/testflight.py check "${{ steps.version.outputs.number }}"
+      - name: Is the build number new to Google
+        if: env.SEND == 'true' && steps.secrets.outputs.play == 'true'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: python3 scripts/ci/stores/play.py check "${{ steps.version.outputs.number }}"
 
   android:
     name: Android
@@ -95,19 +110,25 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: ./.github/actions/setup-flutter
-      - name: The key of version 1
-        if: env.SEND == 'true'
+      - name: The key
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          base64 --decode <<< "$KEYSTORE" > "$RUNNER_TEMP/release.keystore"
+          store=$RUNNER_TEMP/release.keystore
+          if [ "$SEND" = true ]; then
+            base64 --decode <<< "$KEYSTORE" > "$store"
+          else
+            export STORE_PASSWORD='for a #1 rehearsal=' KEY_PASSWORD='for a #1 rehearsal=' KEY_ALIAS=rehearsal
+            keytool -genkeypair -keystore "$store" -storepass:env STORE_PASSWORD -alias "$KEY_ALIAS" \
+              -dname CN=Rehearsal -keyalg RSA -validity 1
+          fi
           printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
-            "$RUNNER_TEMP/release.keystore" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
-      # Stops when this is not the key of version 1.
-      - run: scripts/build-release.sh android ${{ env.SEND != 'true' && '--debug-signing' || '' }}
+            "$store" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
+      # For a release it stops when this is not the key of version 1.
+      - run: scripts/build-release.sh android ${{ env.SEND != 'true' && '--new-key' || '' }}
       - name: Forget the key
         if: always()
         run: rm -f android/key.properties "$RUNNER_TEMP/release.keystore"
@@ -117,7 +138,7 @@ jobs:
           name: android
           path: build/release
           if-no-files-found: error
-          retention-days: 30
+          retention-days: ${{ env.SEND == 'true' && 30 || 3 }}
 
   ios:
     name: iPhone
@@ -147,3 +168,81 @@ jobs:
             -destination generic/platform=iOS -archivePath "$ARCHIVE" COMPILER_INDEX_STORE_ENABLE=NO \
             CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM="$TEAM_ID"
       - run: scripts/ci/check-ios-app.sh "$ARCHIVE/Products/Applications/Runner.app"
+      - name: Sign it and send it to Apple
+        if: env.SEND == 'true'
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: scripts/ci/stores/send-ios.sh "$ARCHIVE" build/ios/ipa
+      - uses: actions/upload-artifact@v7
+        if: env.SEND == 'true'
+        with:
+          name: ios
+          path: build/ios/ipa/*.ipa
+          retention-days: 30
+
+  testflight:
+    name: TestFlight
+    needs: [ready, ios]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: >-
+          python3 scripts/ci/stores/testflight.py give "${{ needs.ready.outputs.name }}"
+          "${{ needs.ready.outputs.number }}" docs/what-to-test.txt
+
+  play:
+    name: Google Play
+    needs: [ready, android]
+    if: startsWith(github.ref, 'refs/tags/v') && needs.ready.outputs.play == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: android
+          path: build/release
+      - env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: python3 scripts/ci/stores/play.py send build/release/*.aab docs/what-to-test.txt
+
+  github:
+    name: GitHub
+    needs: [ready, android]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: android
+          path: build/release
+      # The license of Linux wants its source beside the app, see docs/release.md.
+      - name: The notes and the source of Linux
+        run: |
+          awk '/^## /{n++; next} n==1' CHANGELOG.md > build/notes.md
+          [ -s build/notes.md ]
+          eval "$(grep -E '^LINUX(_SHA256)?=[0-9a-f.]+$' tool/iphone_linux/build.sh)"
+          source=build/release/linux-$LINUX.tar.xz
+          curl -fsSL --retry 5 -o "$source" "https://cdn.kernel.org/pub/linux/kernel/v${LINUX%%.*}.x/linux-$LINUX.tar.xz"
+          echo "$LINUX_SHA256  $source" | sha256sum --check
+          ls -l build/release
+      - name: Release
+        if: env.SEND == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A beta does not become "Latest".
+          case $GITHUB_REF_NAME in *-*) kind=--prerelease ;; *) kind=--latest ;; esac
+          gh release create "$GITHUB_REF_NAME" --verify-tag "$kind" --title "$GITHUB_REF_NAME" \
+            --notes-file build/notes.md build/release/*.apk build/release/linux-*.tar.xz
