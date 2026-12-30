@@ -140,6 +140,13 @@ final class Inbox {
         _desk.overheard.add(message);
       case Access.run:
         _lastActivityAt = _clock.now();
+        if (event.chat.kind == ChatKind.direct) {
+          if (rules.isOwner(event.sender)) {
+            await _takeAsOwn(event.chat, rules);
+          } else if (!rules.saysOwners && event is MessageReceived) {
+            _strangers.greet(event);
+          }
+        }
         final isStranger =
             event.chat.kind == ChatKind.direct && !rules.mayWrite(event.sender);
         await _accept(
@@ -153,6 +160,20 @@ final class Inbox {
     }
   }
 
+  /// Goes on with the conversation the owner had in [chat] before anybody knew
+  /// that it was them, when everybody could write. One that is there as the
+  /// owner's own, such as that of version 1, has more to say.
+  Future<void> _takeAsOwn(ChatRef chat, ChannelRules rules) async {
+    final agent = _agentFor(chat, rules);
+    if (agent == null) return;
+    final own = chatRouteOf(agent.id, _channel, chat);
+    if (_runtime.sessions.findByKey(own.key) != null) return;
+    await _runtime.sessions.moveChat(
+      chatRouteOf(agent.id, _channel, chat.withKind(ChatKind.stranger)),
+      to: own,
+    );
+  }
+
   /// Whether a message of somebody else is one too many. The parts of one count
   /// once. A friend can have an agent as well, so being let in is no exception.
   /// Where the owner has not said who they are, it could be them.
@@ -163,7 +184,7 @@ final class Inbox {
       !_brake.take(message.chat, message.sender);
 
   void _knock(MessageReceived message) {
-    final reply = _strangers.knock(message);
+    final reply = _strangers.knock(message, isOwnerKnown: _rules().saysOwners);
     if (reply == null) return;
     final target = _desk.targetFor(message);
     // Not through the ledger: a stranger who blocked the bot must not cause a

@@ -69,6 +69,7 @@ final class ToolRequest {
     required this.zone,
     required this.media,
     required this.askedBy,
+    this.messenger,
     this.say = const Phrases(),
   });
 
@@ -81,6 +82,9 @@ final class ToolRequest {
 
   /// The agent that asks, as the user knows it.
   final String askedBy;
+
+  /// As in [HostToolCall].
+  final String? messenger;
 
   /// The language of the user, for [PhoneTool.describe].
   final Phrases say;

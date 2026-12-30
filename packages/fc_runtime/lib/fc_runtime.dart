@@ -18,6 +18,7 @@ export 'src/api/catalog.dart';
 export 'src/api/channel.dart';
 export 'src/api/channel_fault.dart';
 export 'src/api/channel_linking.dart';
+export 'src/api/chat_reminder.dart';
 export 'src/api/cron.dart';
 export 'src/api/data.dart';
 export 'src/api/energy.dart';

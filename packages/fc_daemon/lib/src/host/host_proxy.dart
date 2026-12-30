@@ -331,7 +331,7 @@ final class _Tools implements HostToolProvider {
     HostToolCall call,
     Future<Object> Function(HostToolProvider tools, HostToolCall call) use,
   ) {
-    final HostToolCall(:name, :arguments, :context) = call;
+    final HostToolCall(:name, :arguments, :context, :messenger) = call;
     return _rebuilt((
       name: name,
       arguments: arguments,
@@ -341,6 +341,7 @@ final class _Tools implements HostToolProvider {
       sessionId: context.sessionId,
       callId: context.callId,
       turnId: context.turnId,
+      messenger: messenger,
     ), use);
   }
 
@@ -356,6 +357,7 @@ final class _Tools implements HostToolProvider {
       String? sessionId,
       String? callId,
       String? turnId,
+      String? messenger,
     })
     call,
     Future<Object> Function(HostToolProvider tools, HostToolCall call) use,
@@ -367,6 +369,7 @@ final class _Tools implements HostToolProvider {
             HostToolCall(
               name: call.name,
               arguments: call.arguments,
+              messenger: call.messenger,
               context: ToolContext(
                 agentId: call.agentId,
                 principal: call.principal,

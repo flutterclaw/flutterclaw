@@ -9,6 +9,7 @@ import 'package:logging/logging.dart';
 import '../this_phone.dart';
 import 'accounts.dart';
 import 'channels.dart';
+import 'chat_reminders.dart';
 import 'connections.dart';
 import 'mail.dart';
 import 'media_work.dart';
@@ -69,6 +70,7 @@ final class NodePhone implements ThisPhone {
       readLinuxBytes: readLinuxBytes,
     );
     triggers = NodeTriggers(link, places: places);
+    chatReminders = NodeChatReminders(link);
   }
 
   final PhoneStart _start;
@@ -101,6 +103,8 @@ final class NodePhone implements ThisPhone {
   late final NodeStorage storage;
   @override
   late final NodeTriggers triggers;
+  @override
+  late final NodeChatReminders chatReminders;
 
   final LiveValue<PhoneState> _state = LiveValue(const PhoneStarting());
   final LiveValue<NodeIsolate?> _node = LiveValue(null);
@@ -166,6 +170,7 @@ final class NodePhone implements ThisPhone {
     ...connections.mirrors,
     ...settings.mirrors,
     ...storage.mirrors,
+    ...chatReminders.mirrors,
   ];
 
   /// Starts the agent, or ends it and starts it again. [state] tells the

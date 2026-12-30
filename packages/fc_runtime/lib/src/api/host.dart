@@ -160,6 +160,7 @@ final class HostTool {
     this.actionRisks = const {},
     this.actions = const {},
     this.isOwnerOnly = false,
+    this.setsReminders = false,
     this.addressArgument,
     this.pageTextArgument,
     this.download,
@@ -185,6 +186,17 @@ final class HostTool {
   /// Whether the tool is about the owner alone. People the owner lets write to
   /// the agent do not get it, whatever its risk is.
   final bool isOwnerOnly;
+
+  /// Whether the tool keeps the reminders of the phone. What the owner sets from
+  /// their chat in a messenger then comes there too, which the runtime does: see
+  /// [HostToolCall.messenger].
+  ///
+  /// [ToolResult.data] of a call that set one has it as `reminder`, a call that
+  /// lists them has them as `reminders`: `id`, `title`, `message`, `comes_at`,
+  /// `silent`, and for one that repeats `time` and `weekdays`, such as `09:00` and
+  /// `mon`. The model reads the same. A call with the `action` `cancel` names the `id` and
+  /// the `title`.
+  final bool setsReminders;
 
   /// The argument with the web address the tool loads, if it does that. The
   /// server gets all of it, so the agent may not put anything into it unasked
@@ -292,11 +304,18 @@ final class HostToolCall {
     required this.name,
     required this.arguments,
     required this.context,
+    this.messenger,
   });
 
   final String name;
   final JsonMap arguments;
   final ToolContext context;
+
+  /// For a tool with [HostTool.setsReminders], the name of the messenger where a
+  /// reminder of this call also comes, because the owner asks from their chat
+  /// there. A reminder that the phone itself may not show is then set all the
+  /// same, without an `id`, and with the reason as `not_on_phone`.
+  final String? messenger;
 }
 
 /// Who runs commands. Each has a home, a `/tmp` and a `/dev/shm` in the sandbox

@@ -372,9 +372,15 @@ final class LocalChannelHub implements ChannelHub {
         ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
 
   @override
-  Future<void> decide(String requestId, {required bool allow}) async {
+  Future<void> decide(
+    String requestId, {
+    required bool allow,
+    bool? isOwner,
+  }) async {
     for (final channel in _channels.values) {
-      if (await channel.decide(requestId, allow: allow)) return;
+      if (await channel.decide(requestId, allow: allow, isOwner: isOwner)) {
+        return;
+      }
     }
     throw const RuntimeRefusal(
       RefusalReason.notFound,

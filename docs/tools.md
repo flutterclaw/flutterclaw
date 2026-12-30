@@ -216,7 +216,7 @@ descriptions are the ones the agent reads.
 | `host_status` | How the phone you run on does as your server: since when it runs, when and why it was off, whether messengers were connected, problems with AI accounts and battery saving. | runs | runs |  |
 | `media` | Sound on this phone. | runs / asks | runs / if allowed |  |
 | `notifications` | Notifications of other apps, such as new messages. | runs / asks | runs / if allowed / never | Android |
-| `notify` | Notifications and reminders on the phone of the user. | runs | runs |  |
+| `notify` | Reminders and notifications for the user, in any language: "Remind me in 10 minutes to take the laundry in". | runs | runs |  |
 | `open` | Show something to the user on the phone: url opens a web address or an app link, app an app by name, settings a page of the settings, map an address or place in the map. | runs / asks | runs / if allowed |  |
 | `phone_status` | Battery, network, free storage and memory, model, system, language and local time of this phone. | runs | runs |  |
 | `run_shortcut` | Run a shortcut of the user in Apple's Shortcuts app by its exact name, and get what it returns. | asks | if allowed | iOS |

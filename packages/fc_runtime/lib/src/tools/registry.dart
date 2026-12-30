@@ -21,6 +21,7 @@ import 'addresses/given_addresses.dart';
 import 'addresses/web_address.dart';
 import 'builtin_tools.dart';
 import 'call_resolver.dart';
+import 'chat_reminder_calls.dart';
 import 'discovery/batch_tool.dart';
 import 'host_tool.dart';
 import 'net/safe_http.dart';
@@ -159,6 +160,7 @@ final class LocalTools implements ToolService, ToolBox {
       http: _http,
       isMetered: () => _kernel.host.status.isMetered,
       words: WordsOfUser(_kernel),
+      reminders: ChatReminderCalls(_kernel),
     );
   }
 

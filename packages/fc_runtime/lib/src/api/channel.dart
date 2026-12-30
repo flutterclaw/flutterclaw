@@ -133,7 +133,10 @@ final class SenderRequest {
     required this.code,
     required this.createdAt,
     this.senderName,
+    this.senderHandle,
     this.isGroup = false,
+    this.mayBeOwner = false,
+    this.isAnswered = false,
     this.preview = '',
   });
 
@@ -154,7 +157,18 @@ final class SenderRequest {
   /// same name apart.
   final String code;
   final String? senderName;
+
+  /// What others write to reach them, such as `@ana`, where there is one.
+  final String? senderHandle;
   final bool isGroup;
+
+  /// Whether the owner has not said which account of that messenger is theirs, so
+  /// that this can be the one.
+  final bool mayBeOwner;
+
+  /// Whether they get answers already. Then nothing is asked but whether they are
+  /// the owner.
+  final bool isAnswered;
 
   /// Start of what they wrote. Untrusted.
   final String preview;
@@ -249,6 +263,8 @@ abstract interface class ChannelHub {
 
   List<SenderRequest> get requests;
 
-  /// Answers a [SenderRequest].
-  Future<void> decide(String requestId, {required bool allow});
+  /// Answers a [SenderRequest]. With [isOwner] the person becomes an owner of the
+  /// agent on that messenger, which only the user of the phone can say in the
+  /// app. False says that it is somebody else, and null nothing.
+  Future<void> decide(String requestId, {required bool allow, bool? isOwner});
 }

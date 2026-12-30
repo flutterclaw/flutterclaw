@@ -6,6 +6,7 @@ import 'package:fc_llm/fc_llm.dart';
 import 'agent.dart';
 import 'catalog.dart';
 import 'channel.dart';
+import 'chat_reminder.dart';
 import 'cron.dart';
 import 'mail.dart';
 import 'mcp_server.dart';
@@ -162,6 +163,16 @@ abstract interface class CronService {
 
   /// What starts routines apart from the time.
   CronTriggers get triggers;
+
+  /// The reminders that come as messages, the next one first.
+  List<ChatReminder> reminders({String? agentId});
+
+  /// Refused when there are too many.
+  void remind(ChatReminder reminder);
+
+  /// Nothing of the reminder [id] comes to a chat any more. Returns whether there
+  /// was one. The notification of the phone is not part of this.
+  bool forgetReminder(String id);
 
   /// The next [count] times the schedule matches, for a preview. Throws a
   /// `RuntimeRefusal` when it is not valid or never matches. Empty when nobody

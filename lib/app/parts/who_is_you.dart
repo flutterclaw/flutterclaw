@@ -83,17 +83,24 @@ class _WhoIsYouState extends ConsumerState<WhoIsYou> with Acting {
       return;
     }
     if (!mounted) return;
-    await act(
-      () => ref
-          .read(thisPhoneProvider)
-          .channels
-          .save(
-            channel.id,
-            settings: {
-              'owners': [?id],
-            },
-          ),
-    );
+    await act(() async {
+      final channels = ref.read(thisPhoneProvider).channels;
+      // The account of the agent itself can be there already.
+      final named = id == null
+          ? null
+          : (await channels.settingsOf(channel.id))['owners'];
+      await channels.save(
+        channel.id,
+        settings: {
+          'owners': [
+            if (named is List<Object?>)
+              for (final owner in named)
+                if ('$owner' != id) '$owner',
+            ?id,
+          ],
+        },
+      );
+    });
   }
 
   @override

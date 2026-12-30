@@ -117,7 +117,11 @@ final class FakeChannels implements ChannelHub {
   final Map<String, bool> decisions = {};
 
   @override
-  Future<void> decide(String requestId, {required bool allow}) async {
+  Future<void> decide(
+    String requestId, {
+    required bool allow,
+    bool? isOwner,
+  }) async {
     decisions[requestId] = allow;
     requests.removeWhere((request) => request.id == requestId);
     notifyChanged();

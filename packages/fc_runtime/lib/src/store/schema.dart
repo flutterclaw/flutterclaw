@@ -4,7 +4,7 @@
 ///
 /// Where a column means the same as in the `state.db` of Hermes, it has the
 /// same name.
-const List<List<String>> migrations = [_v1, _v2, _v3, _v4, _v5, _v6];
+const List<List<String>> migrations = [_v1, _v2, _v3, _v4, _v5, _v6, _v7];
 
 const List<String> _v1 = [
   '''
@@ -488,4 +488,23 @@ UPDATE cron_jobs SET toolsets = json_insert(toolsets, '\$[#]', 'all')
     WHERE value IN ('files', 'memory', 'skills', 'planning', 'terminal',
       'media', 'automation', 'discovery'))
   AND NOT EXISTS (SELECT 1 FROM json_each(toolsets) WHERE value = 'all')''',
+];
+
+/// Reminders that come as messages in the chat where they were asked for.
+const List<String> _v7 = [
+  '''
+CREATE TABLE chat_reminders (
+  id TEXT PRIMARY KEY,
+  agent_id TEXT NOT NULL,
+  session_id TEXT,
+  channel TEXT NOT NULL,
+  chat_id TEXT NOT NULL,
+  thread_id TEXT,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL DEFAULT '',
+  schedule TEXT NOT NULL,
+  next_at REAL NOT NULL,
+  is_silent INTEGER NOT NULL DEFAULT 0,
+  created_at REAL NOT NULL
+)''',
 ];

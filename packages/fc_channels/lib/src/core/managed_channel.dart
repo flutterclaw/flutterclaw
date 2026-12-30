@@ -179,13 +179,16 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
     fault: _problem?.fault,
     faultDetails: _problem?.details ?? const [],
     lastActivityAt: _latest(inbox.lastActivityAt, _lastSentAt),
-    pendingPairings: strangers.requests.length,
+    pendingPairings: strangers.requests
+        .where((request) => !request.isAnswered)
+        .length,
     names: _names.known,
     unclaimed: config.rules.saysOwners || !_isSetUp
         ? const []
         : [
             ...{...config.rules.allowFrom, ..._oldChats.people},
           ],
+    isOwnerKnown: config.rules.saysOwners,
     changes: kind.traits.changes,
     listsGroups: kind.traits.listsGroups,
   );
@@ -513,13 +516,19 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
 
   /// Answers the request of somebody unknown. False when it is not one of this
   /// channel.
-  Future<bool> decide(String requestId, {required bool allow}) async {
+  Future<bool> decide(
+    String requestId, {
+    required bool allow,
+    bool? isOwner,
+  }) async {
     final request = strangers.requests
         .where((request) => request.id == requestId)
         .firstOrNull;
     if (request == null) return false;
     // Whoever may write now is among those who could be the owner anyway.
-    _oldChats.forget(await strangers.decide(requestId, allow: allow));
+    _oldChats.forget(
+      await strangers.decide(requestId, allow: allow, isOwner: isOwner),
+    );
     _names.learnAll({request.senderId: request.senderName});
     return true;
   }
