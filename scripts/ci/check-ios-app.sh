@@ -1,16 +1,24 @@
 #!/usr/bin/env bash
 # Fails when an iOS app has something in it that the App Store would refuse.
 #
-#   scripts/ci/check-ios-app.sh <Runner.app|file.ipa>
+#   scripts/ci/check-ios-app.sh <Runner.app|Runner.xcarchive|file.ipa>
 set -euo pipefail
 
-app=${1:?usage: check-ios-app.sh <Runner.app|file.ipa>}
-if [ -f "$app" ]; then
-  work=$(mktemp -d)
-  trap 'rm -rf "$work"' EXIT
-  unzip -qq "$app" -d "$work"
-  app=$work
-fi
+app=${1:?usage: check-ios-app.sh <Runner.app|Runner.xcarchive|file.ipa>}
+signed=false
+case $app in
+  *.ipa)
+    signed=true
+    work=$(mktemp -d)
+    trap 'rm -rf "$work"' EXIT
+    unzip -qq "$app" -d "$work"
+    app=$work
+    ;;
+  *.xcarchive)
+    signed=true
+    app=$app/Products/Applications/Runner.app
+    ;;
+esac
 has() { LC_ALL=C grep -raqF "$1" "$app"; }
 
 # Without the call the app does make, this looked at the wrong files.
@@ -23,14 +31,14 @@ if has requestAlwaysAuthorization && ! has NSLocationAlwaysAndWhenInUseUsageDesc
 fi
 
 # What the app shares with its extensions and with version 1 lies in a group. An app that was signed without the
-# right to it starts, and has none of that.
-if command -v codesign > /dev/null; then
+# right to it starts, and has none of that. The export signs with the rights that it finds in the archive.
+if $signed; then
   while IFS= read -r bundle; do
-    rights=$(codesign -d --entitlements - --xml "$bundle" 2> /dev/null) || continue # Not signed yet.
+    rights=$(codesign -d --entitlements - --xml "$bundle" 2> /dev/null) || rights=
     case $rights in
       *group.ai.flutterclaw*) echo "$(basename "$bundle") may use the group" ;;
       *)
-        echo "FAIL: $(basename "$bundle") was signed without its rights" >&2
+        echo "FAIL: $(basename "$bundle") was signed without its rights, or not at all" >&2
         exit 1
         ;;
     esac
