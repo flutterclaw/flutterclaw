@@ -34,9 +34,12 @@ class ConnectMessengers extends ConsumerWidget {
     final all = offeredFirst(
       ref.watch(thisPhoneProvider).channels.all.watch(context),
     );
+    // What is broken stands on top. Its page says why, and what helps.
     final connected = [
       for (final channel in all)
-        if (channel.isConfigured) channel,
+        if (channel.isBroken) channel,
+      for (final channel in all)
+        if (channel.isConfigured && !channel.isBroken) channel,
     ];
     final others = [
       for (final channel in all)
@@ -59,8 +62,7 @@ class ConnectMessengers extends ConsumerWidget {
         for (final channel in offered) _Offer(channel),
         if (further.isNotEmpty)
           FcRow(
-            icon: offered.isEmpty ? FcIcon.add : FcIcon.more,
-            iconTile: true,
+            leading: Mark.icon(offered.isEmpty ? FcIcon.add : FcIcon.more),
             title: offered.isEmpty
                 ? words.serverConnect
                 : words.serverOtherMessengers,

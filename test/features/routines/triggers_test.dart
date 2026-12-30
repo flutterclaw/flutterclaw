@@ -373,7 +373,7 @@ void main() {
     testWidgets('has an example that replaces the heartbeat', (tester) async {
       final app = await showRoutines(tester, samples: false);
       expect(find.textContaining('48 times a day'), findsOneWidget);
-      await tapOn(tester, find.text('Look around every 30 minutes'));
+      await tapOn(tester, find.text(shownWords.routinesExampleLook));
       await tapOn(tester, buttonNamed('Add'));
       final routine = bookOf(app).all.value.single;
       expect(

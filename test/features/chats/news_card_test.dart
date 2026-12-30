@@ -1,5 +1,6 @@
 import 'package:fc_design/fc_design.dart' show FcButton;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/app/services/notices.dart' show NoticePermission;
 import 'package:flutterclaw/local/this_phone.dart';
 
 import '../../support/app_harness.dart';
@@ -67,12 +68,15 @@ void main() {
 
   testWidgets('says of an iPhone what is true there', (tester) async {
     final app = updated(isAndroid: false);
+    app.notices.permission.value = NoticePermission.denied;
     await app.pump(tester, look: AppLooks.glass);
     expect(find.text(shownWords.chatsNewsAlwaysApple), findsOneWidget);
     expect(button('Use other apps'), findsNothing);
     await tester.tap(button('Close'));
     await tester.pumpAndSettle();
     expect(find.text('What’s new'), findsNothing);
+    // Another card with the same things does not take its place.
+    expect(find.text(shownWords.chatsMoreTitle('Molty')), findsNothing);
   });
 
   testWidgets('says nothing where no agent can answer', (tester) async {

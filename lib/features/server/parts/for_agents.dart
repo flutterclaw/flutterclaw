@@ -20,7 +20,7 @@ class ConnectForAgents extends ConsumerWidget {
       header: words.phoneForAgents,
       children: [
         FcRow(
-          icon: FcIcon.privacy,
+          icon: FcIcon.approval,
           iconTile: true,
           title: words.phoneCanUse,
           subtitle: words.phoneCanUseWhy,

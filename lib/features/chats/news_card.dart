@@ -33,7 +33,12 @@ class NewsCard extends ConsumerWidget {
     final settings = phone.settings;
     settings.all.watch(context);
     final oldNumber = phone.channels.oldWhatsApp.watch(context);
-    void close() => preferences.knowsServer.value = true;
+    void close() {
+      preferences.knowsServer.value = true;
+      // It offers the same things, and would come up in the place of this one.
+      preferences.closedSuggestions.value = true;
+    }
+
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: FcSpace.x4,

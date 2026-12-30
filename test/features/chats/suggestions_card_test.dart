@@ -105,7 +105,7 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('waits until the news is read', (tester) async {
+  testWidgets('is not there together with the news', (tester) async {
     final app = TestApp(preferences: const {'welcomed': true})
       ..fillWithSamples();
     app.phone.setPermission(PhoneAbility.screen, PermissionState.denied);
