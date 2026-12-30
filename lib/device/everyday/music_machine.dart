@@ -104,7 +104,9 @@ final class PluginMusicMachine implements RecordingMachine {
             event.processingState == ProcessingState.completed ||
             event.errorCode != null,
       )
-      .map((event) {
+      // Not while the player is still telling it: who closes it at once gets a
+      // StateError from the plugin, and the player stays half closed.
+      .asyncMap((event) async {
         if (event.errorCode case final code?) {
           throw PlayerException(code, event.errorMessage, null);
         }

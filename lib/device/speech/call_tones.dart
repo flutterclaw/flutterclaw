@@ -101,11 +101,10 @@ final class TonePlayer {
     } on Exception catch (error) {
       _log.warning('playing a tone: ${kindOf(error)}');
     }
-    try {
-      await machine?.close();
-    } on Exception catch (error) {
+    // Nobody waits for that: a player can take for ever to close.
+    machine?.close().catchError((Object error) {
       _log.warning('closing: ${kindOf(error)}');
-    }
+    }).ignore();
     if (path != null) await discard(path);
   }
 }

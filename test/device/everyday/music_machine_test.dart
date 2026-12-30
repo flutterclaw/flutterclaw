@@ -16,14 +16,13 @@ final Map<String, Object?> _ready = {
 
 const String _name = 'com.ryanheise.just_audio';
 
-/// The plugin on Android: it answers a seek only when it can play from there,
-/// so for the end of a sound never.
-void main() {
-  final messenger =
-      TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
+/// The plugin with a platform that does what it is told. A seek it answers only
+/// when it can play from there, so on Android for the end of a sound never.
+final class _Platform {
+  final List<String> calls = [];
+  late MockStreamHandlerEventSink events;
 
-  test('nobody waits for the place that was asked for', () async {
-    final calls = <String>[];
+  void install(TestDefaultBinaryMessenger messenger) {
     void answer(String name, Future<Object?> Function(MethodCall) handler) {
       final channel = MethodChannel(name);
       messenger.setMockMethodCallHandler(channel, handler);
@@ -33,7 +32,6 @@ void main() {
     answer('$_name.methods', (call) async {
       if (call.method != 'init') return <Object?, Object?>{};
       final id = (call.arguments as Map)['id'] as String;
-      late final MockStreamHandlerEventSink events;
       for (final name in ['events', 'data']) {
         final channel = EventChannel('$_name.$name.$id');
         messenger.setMockStreamHandler(
@@ -57,14 +55,33 @@ void main() {
       });
       return null;
     });
+  }
+}
 
+void main() {
+  final messenger =
+      TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
+
+  test('nobody waits for the place that was asked for', () async {
+    final platform = _Platform()..install(messenger);
     final machine = PluginMusicMachine();
     await machine.load(Uri.parse('https://example.com/song.mp3'));
     const end = Duration(minutes: 10);
     await machine.seek(end).timeout(const Duration(seconds: 5));
     expect(machine.place, end);
     await pumpEventQueue();
-    expect(calls, contains('seek'));
+    expect(platform.calls, contains('seek'));
     await machine.close();
+  });
+
+  test('can be closed by who has just heard that it ended', () async {
+    final platform = _Platform()..install(messenger);
+    final machine = PluginMusicMachine();
+    await machine.load(Uri.parse('https://example.com/tone.wav'));
+    final closed = machine.ended.first.then((_) => machine.close());
+    await machine.play();
+    await pumpEventQueue();
+    platform.events.success({..._ready, 'processingState': 4});
+    await closed.timeout(const Duration(seconds: 5));
   });
 }

@@ -19,9 +19,10 @@ int _pitch(Uint8List samples, int fromMs, int toMs) {
 }
 
 final class _Machine implements MusicMachine {
-  _Machine({this.fails = false});
+  _Machine({this.fails = false, this.closing});
 
   final bool fails;
+  final Future<void> Function()? closing;
   final StreamController<void> _ended = StreamController.broadcast();
   Uint8List? loaded;
   bool isClosed = false;
@@ -39,7 +40,10 @@ final class _Machine implements MusicMachine {
   Future<void> play() async => _ended.add(null);
 
   @override
-  Future<void> close() async => isClosed = true;
+  Future<void> close() {
+    isClosed = true;
+    return closing?.call() ?? Future.value();
+  }
 
   @override
   Object? noSuchMethod(Invocation invocation) => null;
@@ -74,6 +78,20 @@ void main() {
         fails ? isNull : samplesOf(CallTone.ended),
       );
       expect(base.listSync(recursive: true).whereType<File>(), isEmpty);
+    });
+  }
+
+  for (final (name, closing) in [
+    ('does not close', () => Completer<void>().future),
+    ('breaks while closing', () => Future<void>.error(StateError('busy'))),
+  ]) {
+    test('no talk waits for a player that $name', () async {
+      final base = Directory.systemTemp.createTempSync('tones');
+      addTearDown(() => base.deleteSync(recursive: true));
+      await TonePlayer(
+        files: TemporaryFiles(base: () async => base),
+        create: () => _Machine(closing: closing),
+      ).play(CallTone.begun).timeout(const Duration(seconds: 1));
     });
   }
 }
