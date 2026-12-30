@@ -5,7 +5,8 @@
 
 chapter code of WhatsApp
 open
-tap Set up this phone
+tap Get started
+tap All AI providers
 tap Your own server
 tap Address
 ios: write http://127.0.0.1:8811/v1
@@ -14,12 +15,15 @@ tap API key
 write test-key
 tap Connect
 tap Continue
-see I’m Molty
+see Name your assistant
 tap Continue
-see Your phone is now a server
-tap Continue
-android: tap Not now
-see Where do you want to write to it?
+see Let your assistant help you any time
+tap Start chatting
+see What may I call you?
+# The first start asks for no messenger: the card above the chats offers one.
+link flutterclaw://chats
+see Inbox
+tap Chat from WhatsApp
 tap WhatsApp
 see Whose number is it?
 shot whatsapp-start

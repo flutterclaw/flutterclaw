@@ -76,8 +76,9 @@ battery that may cost is the user's choice, `energy.reliability`:
 
 **Battery optimization.** Android delays the network and the alarms of an app in Doze, and
 from version 12 on lets it start its service from the background only with an exception. So the
-app asks for one: after the setup, or when a messenger or the setting has made the agents
-reachable all the time, as soon as no page covers the app. Whoever says no is asked again
+app asks for one. The last step of the first start has the row **Run in the background**, which shows the question of the
+system at once. Whoever did not pass that step with the agents reachable, such as after restoring a backup, is asked
+when they are reachable all the time or while charging, as soon as no page covers the app. Whoever says no is asked again
 only after Android has ended the agents, and not within 14 days. *Continue* shows the question of the system
 (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), or on a phone without it the page with the switch. The row **Battery use** on *Server*
 does the same at any time.

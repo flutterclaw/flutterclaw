@@ -15,6 +15,23 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   waits for you.
 - **A new design.** Liquid Glass with the system's own bars on iOS 26 and later, Material 3 Expressive with dynamic color on
   Android. Layouts for foldables, tablets and iPad.
+- **A short first start.** Connect an AI account, name your assistant, allow what it needs while the app is closed, and chat.
+  While nothing is connected the app offers a few ways to get an account, the free sign-in without a key first. Messengers,
+  the other apps of the phone and notifications are offered above the chats afterwards, on a card that you can close.
+- **Connect.** One tab for what your agents are connected with: messengers, email, what they can use of the phone, services,
+  and one switch, **Answer all the time**. What is technical about the phone as a server is one step further, under
+  **Advanced**.
+- **Few settings in view.** **Settings** holds what most people change. **Server**, **Machines**, **Log** and everything else
+  are under **Advanced**. On the page of an agent, its files, its model, what it can use and when it asks are folded into
+  **Advanced** as well.
+- **Choosing a model** starts with the one in use, a few recommended ones with a reason each and those you used last, with
+  all others behind them, one search and prices from **$** to **$$$**. For pictures and voice notes you can choose the
+  account and the model, among all accounts you have connected.
+- **A Claude plan.** Where you connect Anthropic, the app says that the plans Max, Ultra and Team include monthly credits for
+  what your agents use, and that Free and Pro do not.
+- **A permanent notification that is about your agent.** It shows its name and what it does next, or a friendly line, with
+  **Ask** and **Talk** on Android, and says nothing of addresses or connections. On a locked screen that hides private things it
+  does not name the routine. Once you swipe it away it stays away.
 - **For everybody.** The screens work with a screen reader, a keyboard, very large text, right-to-left languages, without
   motion and in dark mode, in the same 20 languages as before.
 - **Approvals that say what will happen.** A card shows who gets a message, what changes in a file, how risky a command is and
@@ -26,13 +43,15 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **Routines** with a history of their runs, a pause after repeated failures, and delivery to a chat or a messenger.
 - **WhatsApp** as a linked device: with your own number the agent answers you in your chat with yourself, and the people and groups
   you add. Nobody else notices anything. It writes to anybody for you after you have seen the message. With a number of its own you decide who gets an answer.
-- **Email.** Version 1 announced it, but there was no way to enter an account. Now you add one under **Server, Email** with your
+- **Email.** Version 1 announced it, but there was no way to enter an account. Now you add one under **Connect**, **Email** with your
   address and a password, and the app finds the servers of your service. Agents search, read, sort and answer your mail and save
   the files in it. A card shows every word before something is sent. Gmail, iCloud, Yahoo and others want a password for apps, and
   the app says where to make it. Outlook.com and Microsoft 365 accept no passwords any more, so they cannot be added.
 - **Reminders to the minute.** "Remind me at 9 to call Ana", in the app or in a messenger: the phone does it by itself, without a
   model, without a network and while the app is closed, once or on days of the week. They are listed next to the routines,
-  and those of version 1 are taken over.
+  and those of version 1 are taken over. One that you ask for in your own chat on a messenger arrives in that chat as well.
+  While the app does not know which account there is yours, it asks **Is this you?** about whoever writes to the agent in
+  private, and only you can answer, in the app.
 - **Routines that wait for something:** a page or a file that changes, also in your own network, an email, a message, a place, the
   charger, another routine, or a program that calls.
   A routine knows what its last runs told you. After it has read a page or a mail it still sends to whom you have chosen: people
@@ -45,8 +64,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   direct chat. A voice note is answered aloud as well, a message gets an 👀
   when the agent has taken it on, several short messages get one answer, and what an agent writes on the way stays in the chat.
   An agent can react to a message with an emoji, and correct and delete what it sent.
-- **Your phone as a server.** It is on by itself once there is an agent and an account. The tab **Server** shows since when it
-  runs, what stopped it last, messengers, connections and power, and tests itself. On Android it comes back after a restart, an
+- **Your phone as a server.** It is on by itself once there is an agent and an account. The page **Server**, under **Connect**,
+  **Advanced**, shows since when it runs, what stopped it last, connections and power, and tests itself. On Android it comes back after a restart, an
   update and a crash, and a notice says from when to when the agents were off. Your agent can look that up too.
 - **Other apps on your phone** (Android). One card allows a task the apps it needs. An agent opens them, reads, taps,
   types, scrolls and drags, takes up to 12 steps at once, and works from a picture where an app says nothing about itself. You
@@ -64,8 +83,7 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   account or a site that forgets you. What you saved in version 1 comes along.
 - **Work above other apps** (Android). When you go to another app, a small bubble at the edge of the screen says what your agent
   does and did before, and shows a tick when it is done. Tap it to open the chat, drag it where you like, or swipe it away. A question of an
-  agent that uses your apps can be answered right there, also with a text. The permanent notification has the address of the
-  phone and since when it answers.
+  agent that uses your apps can be answered right there, also with a text.
 - **Starting other apps with data** (Android). An agent looks up what an app offers and starts it with an address, a text or
   other data. The card shows the app and everything it gets.
 - **Memory and skills** that can be read, changed and turned off one by one. Before a long chat is summarized, the agent keeps
@@ -99,7 +117,7 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **A new Linux on iPhone and iPad.** Agents install programs and run them there, as on Android. It is a small machine inside the
   app that sleeps when nobody needs it. What your agents kept in the old one moves in.
 - **Linux when it is needed.** The first command of an agent asks whether Linux may be set up, says how much that takes, sets it
-  up and runs. You can also do it under **Server**, **Linux**.
+  up and runs. You can also do it under **Connect**, **Advanced**, **Linux**.
 - **Devices at home without the browser.** Agents also read pages and save files from the devices you name under **Devices at home
   that agents may open**, after they have asked.
 - **A home for each agent in Linux.** Agents, and machines that borrow the phone, do not see what others keep in
@@ -151,7 +169,7 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   sign-in. Old tokens become an access key named "Version 1" that you can revoke.
 - Agents work without keeping the phone awake for nothing: no timers while nothing is due, one connection per service, and
   limits for low battery. An Android phone does stay awake on battery while WhatsApp, Discord, Slack or Signal is connected,
-  so that they answer at once. You can change that under **Server**. [energy.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/energy.md) has the details.
+  so that they answer at once. You can change that under **Connect**, **Advanced**. [energy.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/energy.md) has the details.
 - What you dictate is sent after three seconds of silence, as before. Turn off **Settings**, **Voice**, **Send what I dictate**, and
   it waits in the message field, where you can correct it.
 - Tables (CSV) are written with the same tool as all other files, which can also add lines to one.
