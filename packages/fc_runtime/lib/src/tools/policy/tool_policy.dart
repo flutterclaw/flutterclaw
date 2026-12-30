@@ -373,26 +373,19 @@ final class ToolPolicy {
               isByName && _hasNames(tool, agent.id, routineId))) {
         return const CallNeedsLookUp();
       }
-      return CallRefused(
-        'Nobody is here to allow ${tool.name}. The user can allow it for this '
-        'routine in its settings.',
-      );
+      return CallRefused(RoutineRecipients.notAllowed(tool.name));
     }
 
     final isForRoutine = isAllowedInRoutine || _isNamedForRoutine(tool, origin);
     final obstacle =
         isUntrusted && isForRoutine && isSensitiveAfterUntrusted(risk)
-        ? _obstacleInRoutine(
-            tool,
-            arguments,
-            context,
-            origin,
-            isAllowed: isAllowedInRoutine,
-          )
+        ? _obstacleInRoutine(tool, arguments, context, origin)
         : null;
+    // Naming the tools of a server says nothing about what they have become.
+    final isChanged = tool is HasChangingDefinition && !isAllowedInRoutine;
     final holdsInRoutine =
         isForRoutine &&
-        (keepsAnswer || _isForRoutines(tool) && obstacle == null);
+        (keepsAnswer || _isForRoutines(tool) && obstacle == null && !isChanged);
 
     final isNamedStanding = findings.any((finding) => finding.staysForever);
     final writesStanding =
@@ -480,7 +473,15 @@ final class ToolPolicy {
     if (freshReason == FreshReason.strangerInTurn &&
         routineId != null &&
         !_kernel.interactions.canAsk(by)) {
-      return CallRefused(RoutineRecipients.refusalOf(tool.name, obstacle));
+      return CallRefused(
+        isChanged && !isUserRule
+            ? RoutineRecipients.notAllowed(tool.name, isChanged: true)
+            : RoutineRecipients.refusalOf(
+                tool.name,
+                obstacle?.words,
+                site: obstacle?.site,
+              ),
+      );
     }
     final shown = switch (freshReason) {
       null => action,
@@ -701,26 +702,37 @@ final class ToolPolicy {
   static bool _isForRoutines(Tool tool) =>
       tool is NamesRecipients || tool is HasChangingDefinition;
 
-  /// What keeps a permission of a routine from holding after text of others, in
-  /// words for the model.
-  String? _obstacleInRoutine(
+  /// What keeps a permission of a routine from holding after text of others, if
+  /// there is something. Its words are null when nobody could be chosen for the
+  /// call. The user can allow its site instead of writing down who is meant.
+  ({String? words, String? site})? _obstacleInRoutine(
     Tool tool,
     JsonMap arguments,
     ToolContext context,
-    Origin origin, {
-    required bool isAllowed,
-  }) => switch (tool) {
-    final NamesRecipients sender => sender.strangeRecipient(
-      arguments,
-      RoutineRecipients(_kernel, _given, _ownRequests, context, origin),
-    ),
-    // Naming the tools of a server says nothing about what they have become.
-    HasChangingDefinition() when !isAllowed =>
-      '${tool.name} can only be used as the user has allowed it. It is new, or '
-          'its server has changed it. The user can allow it for this routine in '
-          'its settings.',
-    _ => null,
-  };
+    Origin origin,
+  ) {
+    if (tool is! NamesRecipients) return null;
+    final chosen = RoutineRecipients(
+      _kernel,
+      _given,
+      _ownRequests,
+      context,
+      origin,
+    );
+    final words = (tool as NamesRecipients).strangeRecipient(arguments, chosen);
+    if (words == null) return null;
+    if (tool is MayLackRecipient &&
+        (tool as MayLackRecipient).lacksRecipient(arguments)) {
+      return (words: null, site: null);
+    }
+    final address = tool is ReachesSites
+        ? (tool as ReachesSites).addressOf(arguments)
+        : null;
+    return (
+      words: words,
+      site: address == null ? null : chosen.missingSite(address),
+    );
+  }
 
   /// Whether the user named the toolset when setting up this routine.
   bool _isNamedForRoutine(Tool tool, Origin origin) =>

@@ -21,7 +21,8 @@ final class HttpRequestTool extends Tool
         NamesPaths,
         NamesRecipients,
         NamesTargets,
-        OpensAddresses {
+        OpensAddresses,
+        ReachesSites {
   HttpRequestTool(this._http, this._home);
 
   static const int _maxBytes = 2 * 1024 * 1024;
@@ -194,9 +195,12 @@ final class HttpRequestTool extends Tool
     if (url == null || chosen.gives(url)) return null;
     return 'this routine can only send something to addresses that stand in its '
         'task, and to sites the user has allowed for good. ${url.host} got '
-        'neither. The user can write the whole address into the task, on the '
-        'page of the routine.';
+        'neither. The user can allow the site for this routine or write the '
+        'whole address into the task, on the page of the routine.';
   }
+
+  @override
+  Uri? addressOf(JsonMap arguments) => webUrlIn(_addressOf(arguments));
 
   /// Only which kind of answer is wanted, in the words everybody uses. A header
   /// can hold anything else as well.

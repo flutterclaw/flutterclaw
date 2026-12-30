@@ -81,6 +81,19 @@ final class OwnRequestRule {
         ).every((request) => request.isAllowed);
   }
 
+  /// The site that keeps [url] from being open once its own is allowed: one whose
+  /// address was put into it.
+  String? siteBehind(Uri url, ToolContext context, Origin origin) =>
+      switch (context.sessionId) {
+        final sessionId? => ownRequests(
+          [WebRequest(url)],
+          given: _given,
+          sessionId: sessionId,
+          allows: (site) => _allows(site, context, origin),
+        ).firstOrNull?.beyond,
+        null => null,
+      };
+
   /// Whether the user has said that the agent may use [site] as it likes: by an
   /// answer to this question, or to one of a tool about that site.
   bool _allows(String site, ToolContext context, Origin origin) {

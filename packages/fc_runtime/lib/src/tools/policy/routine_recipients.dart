@@ -2,9 +2,11 @@ import '../../api/prompt.dart' show DeliveryTarget;
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../addresses/given_addresses.dart';
+import '../addresses/web_address.dart';
 import '../tool_traits.dart';
 import 'own_request_rule.dart';
 import 'surface_resolver.dart';
+import 'task_numbers.dart';
 
 /// Whom the user has chosen to hear from a routine.
 ///
@@ -42,15 +44,9 @@ final class RoutineRecipients implements ChosenRecipients {
       .any((text) => namesInTask(words.trim(), text));
 
   @override
-  bool namesNumber(String digits) =>
-      digits.length >= _shortestNumber &&
-      _kernel.store.transcript
-          .allSaid(_sessionId)
-          .any(
-            (text) => _number
-                .allMatches(text)
-                .any((match) => _isSameNumber(match[0]!, digits)),
-          );
+  bool namesNumber(String digits) => _kernel.store.transcript
+      .allSaid(_sessionId)
+      .any((text) => hasNumber(text, digits));
 
   @override
   bool gives(Uri url) =>
@@ -60,40 +56,40 @@ final class RoutineRecipients implements ChosenRecipients {
   @override
   bool isWritten(Uri url) => gives(url) || _given.isGiven(_sessionId, url);
 
-  /// Shorter ones are times, prices and dates.
-  static const int _shortestNumber = 7;
-  static final RegExp _number = RegExp(r'\+?\d[\d ()./\u00a0-]{5,}\d');
-
-  /// Whether [written] in a task is the number [digits]. People leave out the
-  /// code of their country, and some write a 0 instead of it.
-  static bool _isSameNumber(String written, String digits) {
-    final full = _digitsOf(digits);
-    if (_digitsOf(written) == full) return true;
-    final own = written.replaceAll(RegExp(r'\D'), '');
-    if (written.startsWith('+') || own.startsWith('00')) return false;
-    final local = own.replaceFirst(RegExp('^0'), '');
-    final code = full.length - local.length;
-    return local.length >= _shortestWithoutCode &&
-        code >= 1 &&
-        code <= 3 &&
-        full.endsWith(local);
+  /// The site the user would have to allow before [url] counts as chosen: its own,
+  /// or one whose address is a part of it. Null when that would not do.
+  String? missingSite(Uri url) {
+    final address = WebAddress.of(url);
+    if (address == null || !const {'https', 'http'}.contains(url.scheme)) {
+      return null;
+    }
+    final start = Uri.parse('https://${address.site}/');
+    if (!_ownRequests.isAllowedSite(start, _context, _origin)) {
+      return address.site;
+    }
+    return _ownRequests.siteBehind(url, _context, _origin);
   }
-
-  static const int _shortestWithoutCode = 8;
-
-  static String _digitsOf(String text) =>
-      text.replaceAll(RegExp(r'\D'), '').replaceFirst(RegExp('^00'), '');
 
   /// For the model, when [tool] does not go on after text of others: because of
   /// [obstacle], which is about whom it would reach, or because it never does.
-  /// `run_report.dart` of the app finds the tool in it.
-  static String refusalOf(String tool, String? obstacle) => obstacle == null
+  /// With [site] the user can allow that website instead. `run_report.dart` of
+  /// the app finds the tool and the site in it.
+  static String refusalOf(String tool, String? obstacle, {String? site}) =>
+      obstacle == null
       ? 'Nobody is here to look at $tool after text from others. Such text is '
             'in this conversation, so a routine does not do this any more in '
             'this run, and no permission changes that. Do the rest of the task, '
             'and say in your answer what was left out.'
-      : 'Nobody is here to let $tool reach somebody new. Text from others is in '
+      : 'Nobody is here to let $tool reach somebody new'
+            '${site == null ? '' : ' at $site'}. Text from others is in '
             'this conversation, so $obstacle';
+
+  /// For the model, when the user has not allowed [tool] for the routine, or
+  /// [isChanged] since. The app finds the tool in it as well.
+  static String notAllowed(String tool, {bool isChanged = false}) =>
+      'Nobody is here to allow $tool. The user can allow it for this routine in '
+      'its settings.${isChanged ? ' It is new, or its server has changed it, and '
+                'text from others is in this conversation.' : ''}';
 }
 
 /// Whether [task] has [words] as words of their own: "Ana" is not in "Canada".
