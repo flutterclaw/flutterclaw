@@ -88,6 +88,8 @@ final class MessageQuery {
     this.afterId,
     this.after,
     this.before,
+    this.roles,
+    this.onlySaid = false,
     this.offset = 0,
     this.newestFirstPage = true,
     this.includeCompacted = true,
@@ -103,6 +105,13 @@ final class MessageQuery {
   /// Only what was said at this time or later, or before that one.
   final DateTime? after;
   final DateTime? before;
+
+  /// Null means those of every role.
+  final Set<String>? roles;
+
+  /// Leaves out what says nothing to a reader: answers that only call tools, and
+  /// machinery.
+  final bool onlySaid;
   final int offset;
 
   /// Whether pages start at the end of the conversation.
@@ -118,6 +127,7 @@ final class SearchHit {
     required this.snippet,
     this.messageId,
     this.role,
+    this.authorName,
     this.at,
     this.isSummary = false,
   });
@@ -128,6 +138,9 @@ final class SearchHit {
   final String snippet;
   final int? messageId;
   final String? role;
+
+  /// See [MessageRecord.authorName].
+  final String? authorName;
   final DateTime? at;
 
   /// Whether this is in the summary of what was said, which has the role of the

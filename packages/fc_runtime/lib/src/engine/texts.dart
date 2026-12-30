@@ -28,6 +28,13 @@ abstract final class DisplayKind {
   static const Set<String> notForModel = {failedTurn, redirected, aside};
 }
 
+/// A name that somebody has chosen for themselves, harmless enough to stand in
+/// brackets. Empty when there is none.
+String authorLabel(String? name) {
+  final clean = (name ?? '').replaceAll(RegExp(r'[\[\]\s]+'), ' ').trim();
+  return String.fromCharCodes(clean.runes.take(60));
+}
+
 /// The whole answer when the agent has nothing to say.
 const String silentReply = '[SILENT]';
 

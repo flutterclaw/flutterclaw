@@ -289,6 +289,11 @@ INSERT INTO messages (
         ' AND $_order > (SELECT $_order FROM messages WHERE id = ?)',
       if (query.after != null) ' AND timestamp >= ?',
       if (query.before != null) ' AND timestamp < ?',
+      if (query.roles case final roles?)
+        ' AND role IN (${List.filled(roles.length, '?').join(', ')})',
+      if (query.onlySaid)
+        " AND COALESCE(display_kind, '') <> 'hidden' "
+            "AND (trim(content) <> '' OR media IS NOT NULL)",
     ].join();
     final rows = _db.select(
       'SELECT * FROM messages WHERE $visible$bounds '
@@ -299,6 +304,7 @@ INSERT INTO messages (
         ?query.afterId,
         ?query.after?.epochSeconds,
         ?query.before?.epochSeconds,
+        ...?query.roles,
         query.limit + 1,
         query.offset,
       ],
