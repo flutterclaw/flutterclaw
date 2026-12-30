@@ -13,7 +13,9 @@ final class WaitingSender {
     required this.isGroup,
     required this.mayBeOwner,
     required this.isAnswered,
+    required this.wasAsked,
     required this.preview,
+    required this.sentAt,
     required this.createdAt,
     required this.chatId,
     required this.threadId,
@@ -23,6 +25,7 @@ final class WaitingSender {
   static WaitingSender? tryParse(JsonMap json) {
     try {
       final repliedAt = json.integer('replied_at');
+      final sentAt = json.integer('sent_at');
       return WaitingSender(
         id: json.requireStr('id'),
         senderId: json.requireStr('sender'),
@@ -33,7 +36,9 @@ final class WaitingSender {
         isGroup: json.flag('group'),
         mayBeOwner: json.flag('may_be_owner'),
         isAnswered: json.flag('answered'),
+        wasAsked: json.flag('was_asked'),
         preview: json.str('preview') ?? '',
+        sentAt: sentAt == null ? null : _time(sentAt),
         createdAt: _time(json.requireInt('created_at')),
         chatId: json.requireStr('chat'),
         threadId: json.str('thread'),
@@ -61,9 +66,11 @@ final class WaitingSender {
   final bool isGroup;
 
   /// See [SenderRequest].
-  final bool mayBeOwner;
+  bool mayBeOwner;
   final bool isAnswered;
+  final bool wasAsked;
   final String preview;
+  final DateTime? sentAt;
   final DateTime createdAt;
   final String chatId;
   final String? threadId;
@@ -82,7 +89,9 @@ final class WaitingSender {
     isGroup: isGroup,
     mayBeOwner: mayBeOwner,
     isAnswered: isAnswered,
+    wasAsked: wasAsked,
     preview: preview,
+    sentAt: sentAt,
   );
 
   JsonMap toJson() => withoutNulls({
@@ -95,7 +104,9 @@ final class WaitingSender {
     'group': isGroup,
     'may_be_owner': mayBeOwner ? true : null,
     'answered': isAnswered ? true : null,
+    'was_asked': wasAsked ? true : null,
     'preview': preview,
+    'sent_at': sentAt?.millisecondsSinceEpoch,
     'created_at': createdAt.millisecondsSinceEpoch,
     'chat': chatId,
     'thread': threadId,

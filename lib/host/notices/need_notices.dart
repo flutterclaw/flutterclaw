@@ -199,7 +199,9 @@ final class NeedNotices {
       lending.request.borrower.machineId,
     ),
     // They want to come in to this phone.
-    SignInNeed() || PairingNeed() || HelperNeed() || SenderNeed() => true,
+    SignInNeed() || PairingNeed() || HelperNeed() => true,
+    // The inbox has the question, and about one person it is news once.
+    SenderNeed(:final request) => !request.wasAsked,
   };
 
   void _remember() {

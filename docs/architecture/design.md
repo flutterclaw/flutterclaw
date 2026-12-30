@@ -419,9 +419,10 @@ offline the buttons wait; an approval is never queued. A line stays in the chat:
 allowed it", with what it was about.
 
 A card of the same kind asks **Is this you?** when somebody writes to a messenger and nobody has said yet which account there is
-the user's ([security.md](security.md#channels)). It shows the name, the account and the first words, and one sentence on what
-the answer opens. **This is me** and **No, somebody else** are the two answers, and nothing is chosen beforehand. A notification
-with the same title leads to it.
+the user's ([security.md](security.md#channels)). It shows the name, the account and the first words, one sentence on what the
+answer opens, and one on what has to be in the user's own chat: the code, or this message with its time. **This is me** and **No,
+somebody else** are the two answers, and nothing is chosen beforehand. The first asks once more, with the same comparison. A
+notification with the same title leads to the card.
 
 ### Questions
 

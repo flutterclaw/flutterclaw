@@ -137,7 +137,9 @@ final class SenderRequest {
     this.isGroup = false,
     this.mayBeOwner = false,
     this.isAnswered = false,
+    this.wasAsked = false,
     this.preview = '',
+    this.sentAt,
   });
 
   /// How long somebody waits for the decision.
@@ -170,8 +172,17 @@ final class SenderRequest {
   /// the owner.
   final bool isAnswered;
 
+  /// Whether the owner was asked before if this is them, and had not answered
+  /// when somebody else took the place. The app shows it and does not notify
+  /// again.
+  final bool wasAsked;
+
   /// Start of what they wrote. Untrusted.
   final String preview;
+
+  /// When they wrote it, as the messenger shows it to them too. With what they
+  /// wrote it tells the owner whether it is in their own chat.
+  final DateTime? sentAt;
   final DateTime createdAt;
 }
 

@@ -11,8 +11,17 @@ const DeliveryTarget _chat = DeliveryTarget(channel: 'telegram', chatId: '7');
 /// the ledger stays there to be looked at.
 void main() {
   late Fixture f;
-  setUp(() {
+  const telegram = {
+    'channels': {
+      'telegram': {
+        'enabled': true,
+        'owners': ['7'],
+      },
+    },
+  };
+  setUp(() async {
     f = Fixture.create();
+    await f.config.patch(telegram);
     f.cron.start();
   });
 
@@ -113,6 +122,97 @@ void main() {
     await pass(const Duration(days: 3));
     expect(handedOver(), hasLength(2));
     expect(f.cron.reminders().single.nextAt, DateTime.utc(2027, 1, 8, 10));
+  });
+
+  group('one that repeats', () {
+    ChatReminder daily() => reminder(
+      schedule: const RunOnCron('0 10 * * *'),
+      within: const Duration(hours: 1),
+    );
+
+    for (final (what, settings) in <(String, Object?)>[
+      ('is off', {'enabled': false}),
+      ('was removed', null),
+    ]) {
+      test('is not reported every day when the messenger $what', () async {
+        f.cron.remind(daily());
+        await f.config.patch({
+          'channels': {'telegram': settings},
+        });
+        if (settings == null) {
+          // The settings go, and the owner is the same.
+          await f.config.patch({
+            'channels': {
+              'telegram': {
+                'owners': ['7'],
+              },
+            },
+          });
+        }
+        await pass(const Duration(hours: 1));
+        await pass(const Duration(days: 1));
+        expect(handedOver(), isEmpty);
+        expect(f.cron.reminders().single.nextAt, DateTime.utc(2027, 1, 6, 10));
+        // It comes again with the messenger.
+        await f.config.patch(telegram);
+        await pass(const Duration(days: 1));
+        expect(handedOver(), hasLength(1));
+      });
+    }
+
+    test('does not wait for the date of a clock that was wrong', () async {
+      f.clock.advance(const Duration(days: 400));
+      final late = f.clock.now();
+      f.cron.remind(
+        ChatReminder(
+          id: 'reminder:1',
+          agentId: 'default',
+          sessionId: 's1',
+          target: _chat,
+          title: 'Laundry',
+          body: '',
+          schedule: const RunOnCron('0 10 * * *'),
+          nextAt: DateTime.utc(late.year, late.month, late.day, 10),
+          createdAt: late,
+        ),
+      );
+      await f.settle();
+      f.clock.advance(const Duration(days: -400));
+      f.host.wakes.wake();
+      await f.settle();
+      expect(f.cron.reminders().single.nextAt, DateTime.utc(2027, 1, 4, 10));
+      expect(f.host.wakes.at, DateTime.utc(2027, 1, 4, 10));
+      await pass(const Duration(hours: 1));
+      expect(handedOver(), hasLength(1));
+    });
+  });
+
+  test('is not sent to a chat that is not the owner\'s any more', () async {
+    f.cron.remind(reminder());
+    f.cron.remind(
+      reminder(id: 'reminder:2', schedule: const RunOnCron('1 9 * * *')),
+    );
+    await f.config.patch({
+      'channels': {
+        'telegram': {
+          'owners': ['8'],
+        },
+      },
+    });
+    await pass(const Duration(minutes: 1));
+    expect(handedOver(), isEmpty);
+    expect(f.cron.reminders().single.id, 'reminder:2');
+  });
+
+  test('one for a messenger that is off is kept and reported', () async {
+    f.cron.remind(reminder());
+    await f.config.patch({
+      'channels': {
+        'telegram': {'enabled': false},
+      },
+    });
+    await pass(const Duration(minutes: 1));
+    expect(handedOver(), hasLength(1));
   });
 
   test('one that repeats follows the phone to another zone', () async {

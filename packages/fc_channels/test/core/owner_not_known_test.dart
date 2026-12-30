@@ -71,7 +71,7 @@ void main() {
     await say(bench, 'Remind me');
     expect(toolsOf(bench), contains('notify'));
     expect(promptOf(bench), contains('talking with your owner on telegram'));
-    expect(promptOf(bench), isNot(contains('is not known as one of')));
+    expect(promptOf(bench), isNot(contains('is not confirmed as one of')));
     expect(bench.hub.requests, isEmpty);
     expect(bench.view.isOwnerKnown, isTrue);
   });
@@ -83,7 +83,10 @@ void main() {
     expect(bench.view.isOwnerKnown, isFalse);
     final request = bench.hub.requests.single;
     expect((request.mayBeOwner, request.isAnswered), (true, false));
-    expect(bench.texts.single, contains('If I am your agent, open the app'));
+    expect(
+      bench.texts.single,
+      contains('If I am your own agent, open the app'),
+    );
     expect(bench.texts.single, contains(request.code));
 
     await bench.hub.decide(request.id, allow: true, isOwner: true);
@@ -106,19 +109,23 @@ void main() {
 
     await say(bench, 'Remind me');
     expect(toolsOf(bench), isNot(contains('notify')));
-    expect(promptOf(bench), contains('is not known as one of your owner'));
-    expect(promptOf(bench), contains('a card asks whether this account is'));
+    expect(promptOf(bench), contains('is not confirmed as one of your owner'));
+    expect(
+      promptOf(bench),
+      contains('answer the question whether this account is'),
+    );
     final request = bench.hub.requests.single;
     expect((request.mayBeOwner, request.isAnswered), (true, true));
     expect(request.preview, 'Remind me');
-    expect(notices(bench).single.kind, NoticeKind.sender);
-    expect(notices(bench).single.title, 'Is this you?');
+    // The phone has asked that already, when they knocked.
+    expect(request.wasAsked, isTrue);
+    expect(notices(bench), isEmpty);
     expect(bench.view.pendingPairings, 0, reason: 'nobody waits for an answer');
 
     // The question is there once, however much they write.
     await say(bench, 'Remind me at 9');
     expect(bench.hub.requests.single.id, request.id);
-    expect(bench.phone.host.notifier.history, hasLength(2));
+    expect(bench.phone.host.notifier.history, hasLength(1));
 
     await bench.hub.decide(request.id, allow: true, isOwner: true);
     await bench.until(
@@ -137,10 +144,15 @@ void main() {
     final bench = await open({'dm_policy': 'open'});
     await say(bench, 'Remind me');
     expect(toolsOf(bench), {'web_search', 'web_extract', 'clarify'});
-    expect(promptOf(bench), contains('a card asks whether this account is'));
+    expect(
+      promptOf(bench),
+      contains('answer the question whether this account is'),
+    );
     expect(chats(bench).single.chatType, 'stranger');
     final request = bench.hub.requests.single;
     expect((request.mayBeOwner, request.isAnswered), (true, true));
+    expect(notices(bench).single.kind, NoticeKind.sender);
+    expect(notices(bench).single.title, 'Is this you?');
 
     await bench.hub.decide(request.id, allow: true, isOwner: true);
     await say(bench, 'And now?');
@@ -188,6 +200,62 @@ void main() {
     expect(bench.phone.host.tools.calls, isEmpty);
   });
 
+  test('once the owner is known, nobody who waits is taken for them', () async {
+    final bench = await open();
+    await bench.channel.receive('Hello', from: 'eve');
+    await bench.channel.receive('Hello', from: 'me');
+    await bench.sent(2);
+    expect(bench.hub.requests.map((it) => it.mayBeOwner), [true, true]);
+    await bench.hub.decide(
+      bench.hub.requests.last.id,
+      allow: true,
+      isOwner: true,
+    );
+    await bench.until(() => !bench.hub.requests.single.mayBeOwner);
+    expect(bench.hub.requests.single.senderId, 'eve');
+    await bench.crash();
+    expect(bench.hub.requests.single.mayBeOwner, isFalse);
+  });
+
+  test('the prompt names the way that is there', () async {
+    final bench = await open({'dm_policy': 'open'});
+    await say(bench, 'Remind me', from: 'eve');
+    expect(promptOf(bench), contains('answer the question whether'));
+    await bench.hub.decide(
+      bench.hub.requests.single.id,
+      allow: false,
+      isOwner: false,
+    );
+    await say(bench, 'And now?', from: 'eve');
+    expect(promptOf(bench), isNot(contains('answer the question whether')));
+    expect(promptOf(bench), contains('choose "Add yourself"'));
+  });
+
+  test('nobody hears that the owner is not known', () async {
+    final said = <String>[];
+    final prompts = <String>[];
+    for (final owners in [
+      null,
+      ['me'],
+    ]) {
+      final asking = await open({'owners': owners});
+      await asking.channel.receive('Hello', from: 'eve');
+      await asking.sent(1);
+      said.add(
+        asking.texts.single.replaceAll(asking.hub.requests.single.code, ''),
+      );
+      final talking = await open({'owners': owners, 'dm_policy': 'open'});
+      await say(talking, 'Hello', from: 'eve');
+      prompts.add(promptOf(talking));
+    }
+    expect(said.first, said.last);
+    for (final prompt in prompts) {
+      expect(prompt, isNot(contains('has not said')));
+      expect(prompt, isNot(contains('may be your owner')));
+      expect(prompt, contains('Say nothing about who your owner is'));
+    }
+  });
+
   group('A real stranger', () {
     test('cannot become the owner by saying so', () async {
       final bench = await open({'dm_policy': 'open'});
@@ -220,7 +288,7 @@ void main() {
       expect(bench.hub.requests, isEmpty);
       expect(notices(bench), isEmpty);
       expect(promptOf(bench), contains('do it only for your owner'));
-      expect(promptOf(bench), isNot(contains('a card asks')));
+      expect(promptOf(bench), isNot(contains('answer the question')));
     });
 
     test('does not keep the phone busy or crowd out the owner', () async {
@@ -235,6 +303,44 @@ void main() {
       await say(bench, 'It is me');
       expect(bench.hub.requests, hasLength(SenderRequest.maxWaiting));
       expect(bench.hub.requests.last.senderId, 'me');
+    });
+
+    test('is news once, however often others take the place', () async {
+      final clock = ManualClock(DateTime.now().toUtc());
+      final bench = await open({'dm_policy': 'open'}, clock);
+      const names = ['a', 'b', 'c', 'd'];
+      final history = bench.phone.host.notifier.history;
+      for (var round = 0; round < 3; round++) {
+        for (final name in names) {
+          await say(bench, 'Round $round of $name', from: name);
+          clock.advance(const Duration(hours: 1));
+        }
+      }
+      expect(history, hasLength(names.length));
+      expect(bench.hub.requests.map((it) => it.wasAsked), [true, true, true]);
+      expect(bench.hub.requests.last.senderId, 'd');
+      await bench.crash();
+      await say(bench, 'Hello again', from: 'a');
+      expect(history, hasLength(names.length));
+    });
+
+    test('with a machine is stopped while the owner is not known', () async {
+      final bench = await open({
+        'allow_from': ['ana', 'me'],
+      });
+      bench.phone.runtime.storage.write(
+        'channels.${bench.channel.id}.silent',
+        canonicalJson({
+          'ana': DateTime.now()
+              .add(const Duration(hours: 1))
+              .millisecondsSinceEpoch,
+        }),
+      );
+      await bench.crash();
+      await bench.channel.receive('Hello', from: 'ana');
+      // Whoever else may be the owner goes on getting answers.
+      await say(bench, 'Hello', from: 'me');
+      expect(bench.texts, ['Answer to Hello']);
     });
   });
 

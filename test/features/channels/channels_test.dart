@@ -501,6 +501,8 @@ void main() {
       expect(find.text(words.channelsWhichOn('Telegram')), findsNothing);
       await tester.pump(const Duration(seconds: 2));
       await _tap(tester, find.text(words.channelsMe));
+      expect(app.thisPhone.calls, isEmpty);
+      await _tap(tester, find.text(words.channelsMe).last);
       expect(app.thisPhone.calls, ['sender sender-1 true me']);
       expect(find.text(words.channelsMeTitle), findsNothing);
       expect(find.text(words.channelsOwners), findsOneWidget);

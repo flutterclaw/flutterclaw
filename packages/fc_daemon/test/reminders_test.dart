@@ -162,7 +162,7 @@ void main() {
       ..says('Confirmá en la app que sos vos.');
     await way.says('recordame');
     expect(way.phone.plannedNotices.kept, isEmpty);
-    expect(way.prompt, contains('a card asks whether this account is theirs'));
+    expect(way.prompt, contains('answer the question whether this account is'));
 
     final asked = way.hub.requests.single;
     await way.hub.decide(asked.id, allow: true, isOwner: true);

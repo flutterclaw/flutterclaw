@@ -43,10 +43,23 @@ class _SenderCardState extends ConsumerState<SenderCard> with Outlives {
     final channels = ref.read(thisPhoneProvider).channels;
     final request = widget.request;
     final messenger = channelName(channels.all.value, request.channel);
+    // It also asks who holds the phone.
+    if (answering != null ||
+        !ref.read(answerGuardProvider).accepts(cardId) ||
+        !await confirmIsMe(
+          context,
+          ref,
+          messenger: messenger,
+          name: request.senderName,
+          id: request.senderId,
+          request: request,
+        ) ||
+        !mounted) {
+      return;
+    }
     final worked = await answer(
       FcDecision.allow,
       () => channels.decide(request.id, allow: true, isOwner: true),
-      givesAccess: true,
     );
     if (worked && page.mounted) {
       showFcNotice(
@@ -97,10 +110,17 @@ class _SenderCardState extends ConsumerState<SenderCard> with Outlives {
     final words = context.words;
     final request = widget.request;
     final isGroup = request.isGroup;
-    final channel = channelName(
-      ref.watch(thisPhoneProvider).channels.all.watch(context),
-      request.channel,
-    );
+    final channels = ref.watch(thisPhoneProvider).channels;
+    final channel = channelName(channels.all.watch(context), request.channel);
+    // The user may be one more, who gets neither a card nor an answer.
+    final isFull =
+        _asksWho &&
+        !request.isAnswered &&
+        channels.requests
+                .watch(context)
+                .where((it) => it.channel == request.channel && !it.isAnswered)
+                .length >=
+            SenderRequest.maxWaiting;
     final preview = words.revealed(request.preview.trim());
     return CardFrame(
       id: cardId,
@@ -119,7 +139,12 @@ class _SenderCardState extends ConsumerState<SenderCard> with Outlives {
               words.channelPerson(request.senderHandle, request.senderId),
             ),
             if (!request.isAnswered)
-              (words.inboxSenderCode, words.revealed(request.code)),
+              (words.inboxSenderCode, words.revealed(request.code))
+            else if (_asksWho)
+              (
+                words.inboxSenderSent,
+                When.of(context).full(request.sentAt ?? request.createdAt),
+              ),
           ]),
         ),
         if (preview.isNotEmpty) _Wrote(preview),
@@ -130,6 +155,12 @@ class _SenderCardState extends ConsumerState<SenderCard> with Outlives {
               ? words.inboxGroupWho
               : words.inboxSenderWho,
         ),
+        if (_asksWho) CardText(proofOfMe(context, request)),
+        if (isFull)
+          CardText(
+            words.inboxSenderFull(SenderRequest.maxWaiting),
+            isQuiet: true,
+          ),
       ],
       answers: (context, _) => _asksWho
           ? CardAnswers(

@@ -310,7 +310,9 @@ final class LocalCron implements CronService, CronTriggerHost {
   void _tick() {
     if (!_isStarted || _runs.isEnding) return;
     try {
-      _reminders.sendDue();
+      _reminders
+        ..correctForClock()
+        ..sendDue();
       correctForClock(_kernel, next: _next).forEach(changed);
       final due = isEnabled ? _kernel.store.cron.due(_kernel.now) : <CronJob>[];
       final held = {

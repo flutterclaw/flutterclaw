@@ -176,12 +176,18 @@ final class Inbox {
 
   /// Whether a message of somebody else is one too many. The parts of one count
   /// once. A friend can have an agent as well, so being let in is no exception.
-  /// Where the owner has not said who they are, it could be them.
+  /// Where the owner has not said who they are, it could be them, so it takes more.
   bool _isTooMuch(MessageReceived message, ChannelRules rules) =>
-      (message.chat.kind == ChatKind.stranger ||
-          rules.saysOwners && !rules.isOwner(message.sender)) &&
+      !rules.isOwner(message.sender) &&
       !_batcher.isContinuedBy(message) &&
-      !_brake.take(message.chat, message.sender);
+      !_brake.take(
+        message.chat,
+        message.sender,
+        mayBeOwner:
+            !rules.saysOwners &&
+            message.chat.kind != ChatKind.stranger &&
+            !_strangers.isSomebodyElse(message.sender),
+      );
 
   void _knock(MessageReceived message) {
     final reply = _strangers.knock(message, isOwnerKnown: _rules().saysOwners);
