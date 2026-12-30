@@ -1,9 +1,11 @@
 import 'dart:io';
 
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:path/path.dart' as p;
 
 import '../services/agents/agent_file.dart';
+import '../services/agents/agent_origins.dart';
 import '../services/agents/local_agents.dart';
 import '../services/shared/atomic_file.dart';
 import '../services/shared/names.dart';
@@ -14,6 +16,7 @@ import 'file_copy.dart';
 import 'legacy_config.dart';
 import 'legacy_files.dart';
 import 'memory_import.dart';
+import 'memory_limit.dart';
 import 'migration_journal.dart';
 import 'migration_report.dart';
 import 'new_home.dart';
@@ -51,9 +54,6 @@ final class AgentImport {
   final SkillImport _skills;
   final MigrationJournal _journal;
   final DateTime _now;
-
-  /// The standing instructions that were brought over.
-  final List<String> guides = [];
 
   /// Agents whose settings are lost, by their directories.
   static List<LegacyAgent> found(LegacyFiles files) => [
@@ -164,6 +164,13 @@ final class AgentImport {
     } else {
       _journal.unreadable(workspace);
     }
+    await _journal.guard(
+      workspace,
+      () => writeJsonAtomically(
+        p.join(home, AgentOrigins.fileName),
+        originsOf(agent.legacy, _files),
+      ),
+    );
     // Last, because a directory with this file counts as an agent.
     writeJsonAtomically(
       p.join(home, 'agent.json'),
@@ -198,7 +205,6 @@ final class AgentImport {
   void _guide(PlannedAgent agent, String home) {
     final text = guideIn(_files, agent.legacy.workspace);
     if (text == null) return;
-    guides.add(text);
     final target = p.join(home, 'workspace', 'AGENTS.md');
     _document(agent.id, 'AGENTS.md', [text], target);
   }
@@ -207,6 +213,21 @@ final class AgentImport {
   static String? guideIn(LegacyFiles files, String workspace) => guideOf(
     guide: files.readText('$workspace/AGENTS.md'),
     tools: files.readText('$workspace/TOOLS.md'),
+  );
+
+  /// Where [agent] and the texts come from that were in all its prompts.
+  static JsonMap originsOf(
+    LegacyAgent agent,
+    LegacyFiles files, {
+    List<String> alsoKnown = const [],
+  }) => AgentOrigins.ofVersion1(
+    folder: agent.workspace,
+    facts: [
+      for (final document in MemoryLimit.values)
+        ...factsOf(files, agent.workspace, document),
+      ...alsoKnown,
+    ],
+    guide: guideIn(files, agent.workspace) ?? '',
   );
 
   void _document(

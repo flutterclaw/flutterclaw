@@ -1,12 +1,15 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import '../../api/agent.dart';
 import '../../api/catalog.dart';
 import '../../api/runtime.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
 import '../../tools/files/workspace_path.dart';
+import '../agents/agent_origins.dart';
 import '../shared/trash.dart';
 
 /// The workspace of an agent for clients that show and edit files.
@@ -80,11 +83,21 @@ final class LocalFiles implements FileService {
     List<int> bytes, {
     List<int>? base,
   }) => _guard(() {
-    final paths = _paths(agentId);
+    final agent = requireAgent(_kernel, agentId);
+    final paths = WorkspacePaths(agent.workspace);
     final file = _resolve(paths, path);
     // Nothing waits between this and the writing.
     if (base != null && !_says(paths, file, base)) {
       throw changedMeanwhile(p.basename(file));
+    }
+    // Whoever knows what was there has the text before them. A file that is only
+    // put there can be from anywhere.
+    if (base != null &&
+        paths.relative(file) == AgentDocument.instructions.fileName) {
+      AgentOrigins(agent.home).addOfUser(
+        utf8.decode(bytes, allowMalformed: true),
+        before: utf8.decode(base, allowMalformed: true),
+      );
     }
     paths.replaceFile(file, bytes);
   });

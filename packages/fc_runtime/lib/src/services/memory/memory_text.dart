@@ -1,6 +1,5 @@
-import '../shared/old_texts.dart';
+import '../agents/agent_origins.dart';
 import '../shared/text.dart';
-import '../shared/threat_scan.dart';
 
 /// Separates the entries of `MEMORY.md` and `USER.md`, as in Hermes.
 const String entryDelimiter = '\n§\n';
@@ -40,10 +39,10 @@ bool containsSeparatorLine(String entry) =>
 String promptSafeEntry(
   String entry, {
   required String fileName,
-  required OldTexts old,
+  required AgentOrigins origins,
 }) {
   if (entry.startsWith('[BLOCKED:')) return entry;
-  final threats = old.threatsIn(entry, scope: ThreatScope.strict);
+  final threats = origins.threatsIn(entry);
   if (threats.isEmpty) return entry;
   final target = fileName == 'USER.md' ? 'user' : 'memory';
   return '[BLOCKED: $fileName entry contained threat pattern(s): '

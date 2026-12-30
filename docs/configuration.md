@@ -27,6 +27,7 @@ your screen lock, and leaves out pictures and recordings.
   media/                      pictures and files of messages, each stored once
   agents/<id>/                one folder for each agent
     agent.json                name, color, model and limits
+    origins.json              which of its texts are known to be yours
     SOUL.md                   personality
     memories/MEMORY.md        notes of the agent
     memories/USER.md          what it knows about you

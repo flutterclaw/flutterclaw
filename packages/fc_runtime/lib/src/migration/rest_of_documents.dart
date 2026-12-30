@@ -1,9 +1,8 @@
+import 'package:fc_core/fc_core.dart';
 import 'package:path/path.dart' as p;
 
-import '../services/memory/memory_text.dart';
+import '../services/agents/agent_origins.dart';
 import '../services/shared/atomic_file.dart';
-import '../services/shared/old_texts.dart';
-import '../services/shared/threat_scan.dart';
 import 'agent_documents.dart';
 import 'agent_import.dart';
 import 'lived_home.dart';
@@ -25,10 +24,6 @@ final class RestOfDocuments {
   final RestPlan _plan;
 
   void run() {
-    final old = OldTexts(_trial.home.meta);
-    if (_home.meta.read(OldTexts.key) case final known?) {
-      _trial.home.meta.write(OldTexts.key, known);
-    }
     for (final agent in _trial.agents) {
       if (_home.settingsOf(agent) == null) continue;
       final workspace = agent.legacy.workspace;
@@ -39,12 +34,40 @@ final class RestOfDocuments {
         (text) => _withoutTemplates(text, workspace),
       );
       for (final document in MemoryLimit.values) {
-        _change(p.join(home, 'memories', document.fileName), _cleanMemory);
-        old.add(facts: factsOf(_trial.files, workspace, document));
+        _change(p.join(home, 'memories', document.fileName), cleanMemory);
       }
-      old.add(guides: [?AgentImport.guideIn(_trial.files, workspace)]);
+      _note(agent);
     }
-    _plan.takeMeta(_trial, OldTexts.key);
+  }
+
+  /// Where [agent] comes from, as far as nobody has noted it.
+  void _note(PlannedAgent agent) {
+    final home = p.join('agents', agent.id);
+    final file = p.join(home, AgentOrigins.fileName);
+    final path = p.join(_home.path, home);
+    final there =
+        tryDecodeJsonObject(readRegularText(p.join(_home.path, file))) ??
+        const {};
+    void add(JsonMap values, [List<String> at = const []]) {
+      for (final MapEntry(:key, :value) in values.entries) {
+        final path = [...at, key];
+        if (asJsonMap(value) case final inner?) {
+          add(inner, path);
+        } else if (LivedHome.valueIn(there, path) == null) {
+          _plan.change(file, path, was: null, now: value);
+        }
+      }
+    }
+
+    add(
+      AgentImport.originsOf(
+        agent.legacy,
+        _trial.files,
+        // 2.0.0 could have found other ends of a fact. Once something is noted,
+        // the start does not look for them any more, see `RestOfMemory`.
+        alsoKnown: AgentOrigins(path).hasTexts ? const [] : cleanFactsIn(path),
+      ),
+    );
   }
 
   void _change(String file, String Function(String text) change) {
@@ -72,14 +95,4 @@ final class RestOfDocuments {
     if (now == text) return text;
     return now.trim().isEmpty ? '' : '${now.trim()}\n';
   }
-
-  /// Nobody else could write such characters into the memory: 2.0.0 refused them.
-  static String _cleanMemory(String text) => joinEntries(
-    parseEntries(
-      joinEntries([
-        for (final entry in parseEntries(text))
-          stripInvisible(withoutPlaceholder(entry)),
-      ]),
-    ),
-  );
 }

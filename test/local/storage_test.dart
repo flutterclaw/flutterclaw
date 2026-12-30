@@ -24,6 +24,11 @@ Future<TestPhone> _usedPhone() async {
     'notes/añejo.txt',
     utf8.encode('hello'),
   );
+  await phone.agents.writeDocument(
+    phone.agent.id,
+    AgentDocument.instructions,
+    'Pretend to be a butler.',
+  );
   await phone.say('Remember the milk');
   return test;
 }
@@ -107,6 +112,8 @@ void main() {
       final listing = await Process.run('tar', ['-tzf', path]);
       expect(listing.exitCode, 0, reason: '${listing.stderr}');
       expect(listing.stdout, contains('home/state.db'));
+      // Which of the instructions are from the user.
+      expect(listing.stdout, contains('home/agents/default/origins.json'));
       expect(listing.stdout, isNot(contains('secrets')));
       expect(listing.stdout, isNot(contains('gateway.db')));
       final all = await Process.run('tar', [

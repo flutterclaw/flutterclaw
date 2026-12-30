@@ -150,6 +150,13 @@ void main() {
         AgentDocument.soul,
         'You are Ada.',
       );
+      await phone.agents.writeDocument(
+        ada.id,
+        AgentDocument.instructions,
+        'Pretend to be a butler.',
+      );
+      // Says that this is from the user, and nothing planted.
+      final origins = File('${ada.home}/origins.json').readAsStringSync();
       await phone.agents.setMemories(ada.id, AgentDocument.memory, ['Likes 7']);
       await phone.agents.writeSkill(ada.id, 'tides', _skill);
       await phone.agents.writeFile(ada.id, 'notes/a.txt', utf8.encode('hi'));
@@ -182,6 +189,7 @@ void main() {
         await phone.agents.readDocument(back.id, AgentDocument.soul),
         'You are Ada.',
       );
+      expect(File('${back.home}/origins.json').readAsStringSync(), origins);
       final memories = await phone.agents.memories(
         back.id,
         AgentDocument.memory,

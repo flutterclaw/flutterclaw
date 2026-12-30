@@ -5,11 +5,11 @@ import '../../api/agent.dart';
 import '../../api/principal.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/ports.dart';
+import '../agents/agent_origins.dart';
 import '../agents/local_agents.dart';
 import '../memory/memory_text.dart';
 import '../memory/older_notes.dart';
 import '../shared/atomic_file.dart';
-import '../shared/old_texts.dart';
 import '../shared/text.dart';
 import '../shared/threat_scan.dart';
 import '../skills/skill_fit.dart';
@@ -29,7 +29,6 @@ final class LocalPromptSources implements PromptSources {
 
   final Kernel _kernel;
   final SkillLibrary _library = SkillLibrary();
-  late final OldTexts _old = OldTexts(_kernel.store.meta);
 
   @override
   String identityOf(AgentProfile agent) {
@@ -45,13 +44,39 @@ final class LocalPromptSources implements PromptSources {
     if (text.isEmpty) return '';
     // The agent's own tools can write this file, so what is in it may come
     // from a web page.
-    final threats = _old.threatsIn(text, scope: ThreatScope.context);
-    if (threats.isNotEmpty) {
-      _log.warning('AGENTS.md of ${agent.id} was left out: $threats');
-      return '[BLOCKED: AGENTS.md contained potential prompt injection '
-          '(${threats.join(', ')}). Content not loaded.]';
+    final lines = text.split('\n');
+    final threats = AgentOrigins(agent.home).threatsInLines(lines);
+    if (threats.isEmpty) return _cut(text, 'AGENTS.md', maxChars);
+    _log.warning(
+      '${threats.length} lines in AGENTS.md of ${agent.id} were left out: '
+      '${{for (final names in threats.values) ...names}}',
+    );
+    return _cut(_withoutLines(lines, threats), 'AGENTS.md', maxChars);
+  }
+
+  /// [lines] with a note in place of those that have [threats]. One of them does
+  /// not cost the user all their other instructions.
+  static String _withoutLines(
+    List<String> lines,
+    Map<int, Set<String>> threats,
+  ) {
+    final shown = <String>[];
+    final names = <String>{};
+    for (final (at, line) in lines.indexed) {
+      if (threats[at] case final found?) {
+        names.addAll(found);
+        if (threats.containsKey(at + 1)) continue;
+        shown.add(
+          '[BLOCKED: this part of AGENTS.md contained potential prompt injection '
+          '(${names.join(', ')}) and was not loaded. If the user misses it, they '
+          'can write it there again in the app, under Personality.]',
+        );
+        names.clear();
+      } else {
+        shown.add(line);
+      }
     }
-    return _cut(text, 'AGENTS.md', maxChars);
+    return shown.join('\n');
   }
 
   @override
@@ -133,9 +158,10 @@ final class LocalPromptSources implements PromptSources {
     AgentDocument document,
     String title,
   ) {
+    final origins = AgentOrigins(agent.home);
     final entries = [
       for (final entry in _kernel.memory.entries(agent.id, document))
-        promptSafeEntry(entry, fileName: document.fileName, old: _old),
+        promptSafeEntry(entry, fileName: document.fileName, origins: origins),
     ];
     if (entries.isEmpty) return '';
     final text = joinEntries(entries);

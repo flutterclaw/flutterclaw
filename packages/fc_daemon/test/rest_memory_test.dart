@@ -100,6 +100,22 @@ void main() {
     );
   });
 
+  test('what did not fit is still told when the app dies again', () async {
+    phone.change({
+      'memory': {'memory_char_limit': 2600},
+    });
+    await start();
+    final told = '${phone.report.notices.single}';
+    // It had died before the last of the notes was in its place.
+    Directory(file('memories/daily').path).createSync();
+    file('workspace/memory/2026-12-09.md')
+        .renameSync(file('memories/daily/2026-12-09.md').path);
+    await start();
+    expect('${phone.report.notices.singleOrNull}', told);
+    expect(notes(), containsAll(['imported-2026-12-10.md', '2026-12-09.md']));
+    expect(isPlaceEmpty(), isTrue);
+  });
+
   test('a smaller memory stays small', () async {
     phone.change({
       'memory': {'memory_char_limit': 1000},
@@ -125,6 +141,40 @@ void main() {
     expect(notes(), {'people.md', '2026-05-02.md', '2026-12-09.md'});
     expect(phone.settings.object('memory'), {'memory_char_limit': 5000});
     expect(phone.report.notices, isEmpty);
+  });
+
+  test('an agent that is taken back from the trash finds room', () async {
+    final trash = Directory('${phone.home}/agents/.trash')..createSync();
+    final nova = Directory('${phone.home}/agents/nova');
+    final gone = '${trash.path}/20261215T100000Z-0a1b2c-nova';
+    nova.renameSync(gone);
+    final knew = [
+      for (var n = 0; n < 90; n++)
+        'Fact $n of Nova: ${List.filled(12, 'word $n').join(' ')}',
+    ];
+    final left = File('$gone/memories/daily/imported-2026-12-10.md');
+    left.writeAsStringSync('# MEMORY.md\n\n${knew.join('\n\n')}');
+    await start();
+    // Whoever is in the trash stays as it is.
+    expect(left.existsSync(), isTrue);
+    Directory(gone).renameSync(nova.path);
+    await start();
+    expect(
+      File('${nova.path}/memories/MEMORY.md').readAsStringSync(),
+      endsWith(knew.join('\n§\n')),
+    );
+    expect(phone.report.notices, isEmpty);
+  });
+
+  test('an agent in the trash changes no setting by itself', () async {
+    final trash = Directory('${phone.home}/agents/.trash')..createSync();
+    Directory('${phone.home}/agents/default/memories/daily')
+        .renameSync('${trash.path}/daily');
+    final gone = '${trash.path}/20261215T100000Z-0a1b2c-luna';
+    Directory('$gone/memories').createSync(recursive: true);
+    Directory('${trash.path}/daily').renameSync('$gone/memories/daily');
+    await start();
+    expect(phone.settings.object('memory'), isNull);
   });
 
   test('a backup of 2.0.0 has it as well', () async {

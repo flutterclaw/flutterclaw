@@ -16,6 +16,7 @@ contracts themselves are documented in `packages/fc_runtime/lib/src/api`.
   cache/                      model catalog, models of own servers, skill hub; safe to delete
   agents/<id>/                one directory per agent, shaped like a Hermes home
     agent.json                name, color, model, limits
+    origins.json              its directory in version 1, and which of its texts are from there or from the user
     SOUL.md                   personality, written by the user
     memories/MEMORY.md        notes of the agent, entries separated by §
     memories/USER.md          what it knows about the user, same format

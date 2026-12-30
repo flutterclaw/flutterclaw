@@ -151,6 +151,9 @@ abstract interface class AgentService {
 
   /// Refused with `revision_conflict` when there is a [base] and the document says
   /// something else by now. Then nothing is written.
+  ///
+  /// Only for the user: what they write here counts as theirs, also a line of the
+  /// instructions that would look planted otherwise.
   Future<void> writeDocument(
     String id,
     AgentDocument document,

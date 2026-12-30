@@ -5,13 +5,13 @@ import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 
+import '../services/agents/agent_origins.dart';
 import '../services/config/json_tree.dart';
 import '../services/memory/memory_text.dart';
 import '../services/memory/older_notes.dart';
 import '../services/shared/atomic_file.dart';
-import '../services/shared/old_texts.dart';
-import '../store/ledger_store.dart';
 import 'imported_facts.dart';
+import 'memory_import.dart';
 import 'memory_limit.dart';
 import 'migration_report.dart';
 
@@ -19,22 +19,26 @@ final Logger _log = Logger('fc.migration');
 
 /// What agents knew in version 1 and 2.0.0 put into `memories/daily`, where
 /// neither they nor the user find it: the notes of single days, and the facts
-/// beyond the first few.
+/// beyond the first few. Of the others it left those out of the prompts that look
+/// like orders.
 ///
 /// The home has all of it, so the data of version 1 is not needed, and the home
 /// can also be a backup of 2.0.0. That is why this belongs to the start of the
 /// runtime, before anybody reads the settings or the memory. Whatever ends the app
 /// meanwhile, the next start goes on, until the place is empty.
 final class RestOfMemory {
-  RestOfMemory(this._home, this._meta);
+  RestOfMemory(this._home);
 
   final String _home;
-  final MetaStore _meta;
 
   /// Never prevents the start. What cannot be done now stays where it is.
   void bringBack() {
     try {
-      final agents = _agents();
+      final all = _agentsIn(p.join(_home, 'agents'));
+      for (final agent in all) {
+        _guarded(agent.id, agent.noteOrigins);
+      }
+      final agents = all.where((agent) => agent.hasRest).toList();
       if (agents.isEmpty) return;
       final path = p.join(_home, 'config.json');
       final text = readRegularText(path);
@@ -48,20 +52,17 @@ final class RestOfMemory {
       agents.removeWhere(
         (agent) => !_guarded(agent.id, () => agent.read(chosen)),
       );
-      final limits = {
-        for (final document in MemoryLimit.values)
-          if (chosen.integer(document.setting) == null)
-            document.setting: ?document.limitFor(
-              agents.map((agent) => agent.sizeOf(document)).fold(0, max),
-            ),
-      };
+      final limits = _limitsFor(agents, chosen);
       if (limits.isNotEmpty) {
         if (text != null) writeTextAtomically('$path.bak', text);
         writeJsonAtomically(path, mergePatch(config, {'memory': limits}));
       }
-      OldTexts(_meta).add(facts: agents.expand((agent) => agent.facts));
       agents.removeWhere((agent) => !_guarded(agent.id, agent.writeMemory));
-      _correctNotices({for (final agent in agents) agent.id: agent});
+      _correctNotices({
+        for (final agent in agents)
+          // Otherwise this was done before the app died.
+          if (agent.hasFacts) agent.id: agent,
+      });
       for (final agent in agents) {
         _guarded(agent.id, agent.moveNotes);
       }
@@ -70,14 +71,34 @@ final class RestOfMemory {
     }
   }
 
-  List<_Agent> _agents() {
-    final directory = Directory(p.join(_home, 'agents'));
-    if (!directory.existsSync()) return const [];
+  /// The settings with which [agents] get everything back, where nobody has
+  /// [chosen] others.
+  ///
+  /// Once a limit is there it passes for one that somebody has chosen. So whoever
+  /// is in the trash has to fit as well, and can be taken back later.
+  JsonMap _limitsFor(List<_Agent> agents, JsonMap chosen) {
+    final deleted = _agentsIn(p.join(_home, 'agents', '.trash'))
+        .where(
+          (agent) =>
+              agent.hasRest && _guarded(agent.id, () => agent.read(chosen)),
+        )
+        .toList();
+    int? limitOf(MemoryLimit document, Iterable<_Agent> agents) => document
+        .limitFor(agents.map((agent) => agent.sizeOf(document)).fold(0, max));
+    return {
+      for (final document in MemoryLimit.values)
+        if (chosen.integer(document.setting) == null &&
+            limitOf(document, agents) != null)
+          document.setting: limitOf(document, agents.followedBy(deleted)),
+    };
+  }
+
+  static List<_Agent> _agentsIn(String path) {
+    final directory = Directory(path);
+    if (!directory.existsSync()) return [];
     return [
       for (final entry in directory.listSync(followLinks: false))
-        if (entry is Directory &&
-            _isDirectory(p.join(entry.path, _Agent.place)))
-          _Agent(entry.path),
+        if (entry is Directory) _Agent(entry.path),
     ];
   }
 
@@ -110,8 +131,10 @@ final class RestOfMemory {
 
   static void _failed(String whose, Object error, StackTrace stack) {
     // The error itself could quote a fact.
-    _log.severe('Older notes of $whose stay behind: ${error.runtimeType}');
-    _log.fine('They stay behind at', null, stack);
+    _log.severe(
+      'Not all that $whose knew in version 1 is back: ${error.runtimeType}',
+    );
+    _log.fine('It is not all back because of', null, stack);
   }
 }
 
@@ -138,9 +161,27 @@ final class _Agent {
   String _file(MemoryLimit document) =>
       p.join(_home, 'memories', document.fileName);
 
-  Iterable<String> get facts => _imported.values
-      .expand((byDocument) => byDocument.values)
-      .expand((facts) => facts);
+  /// Whether something is still where 2.0.0 had put it.
+  bool get hasRest => _isDirectory(_place);
+  bool get hasFacts => _imported.isNotEmpty;
+
+  /// Neither 2.0.0 nor this version lets anybody write a fact that looks like an
+  /// order. So one that is there when this is noted for the first time had been
+  /// in every prompt of version 1.
+  void noteOrigins() {
+    final origins = AgentOrigins(_home);
+    if (origins.hasTexts || !File(p.join(_home, 'agent.json')).existsSync()) {
+      return;
+    }
+    for (final document in MemoryLimit.values) {
+      final text = readRegularText(_file(document));
+      if (text == null) continue;
+      final clean = cleanMemory(text);
+      if (clean != text) writeTextAtomically(_file(document), clean);
+    }
+    // Last, because this is what says that it has been done.
+    origins.addOfVersion1(cleanFactsIn(_home));
+  }
 
   /// How much of the limit [document] takes up, if something comes back into it.
   int sizeOf(MemoryLimit document) {
@@ -189,6 +230,11 @@ final class _Agent {
   }
 
   void writeMemory() {
+    AgentOrigins(_home).addOfVersion1(
+      _imported.values
+          .expand((byDocument) => byDocument.values)
+          .expand((facts) => facts),
+    );
     for (final MapEntry(key: document, value: (:before, :after))
         in _memory.entries) {
       if (after.length > before.length) {

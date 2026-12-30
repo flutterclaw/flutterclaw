@@ -25,8 +25,9 @@ final class MemoryImport {
 
   final Map<MemoryLimit, int> _longest = {};
 
-  /// All facts that were brought over, wherever they are now.
-  final List<String> facts = [];
+  /// How many facts were brought over, wherever they are now.
+  int get count => _count;
+  int _count = 0;
 
   /// The settings of the memory with which every agent keeps what it knew. Empty
   /// when the usual ones are enough.
@@ -58,7 +59,7 @@ final class MemoryImport {
     required String agentHome,
   }) {
     if (entries.isEmpty) return;
-    facts.addAll(entries);
+    _count += entries.length;
     // The order says what matters: once one does not fit, a later one does not
     // get its place.
     final fitting = fittingEntries(entries, MemoryLimit.most);
@@ -108,6 +109,27 @@ List<String> factsOf(
     if (files.readText(source) case final text? when !isUntouchedTemplate(text))
       ...memoryEntriesOf(stripInvisible(withoutPlaceholder(text))),
 }.toList();
+
+/// The [text] of a memory of 2.0.0 without what it had taken over with the facts of
+/// version 1: a line that nobody had written, and characters that nobody sees. Later
+/// ones cannot be there, because it refused them.
+String cleanMemory(String text) {
+  final entries = parseEntries(text);
+  final clean = parseEntries(
+    joinEntries([
+      for (final entry in entries) stripInvisible(withoutPlaceholder(entry)),
+    ]),
+  );
+  return joinEntries(clean) == joinEntries(entries) ? text : joinEntries(clean);
+}
+
+/// What the agent in the directory [home] knows, as it is after [cleanMemory].
+List<String> cleanFactsIn(String home) => [
+  for (final document in MemoryLimit.values)
+    if (readRegularText(p.join(home, 'memories', document.fileName))
+        case final text?)
+      ...parseEntries(cleanMemory(text)),
+];
 
 final RegExp _heading = RegExp(r'^#{1,6}\s+(.*?)\s*#*$');
 final RegExp _bullet = RegExp(r'^(?:[-*+]|\d{1,3}[.)])\s+(.*)$');

@@ -426,6 +426,9 @@ abstract interface class FileService {
   /// Creates the file or replaces what it says. With a [base] it is refused
   /// with `revision_conflict` when the file does not say that any more, and
   /// nothing is written. A file that is not there says nothing.
+  ///
+  /// With a [base] the user has edited it, and in the instructions of the agent
+  /// their words count as with [AgentService.writeDocument].
   Future<void> write(
     String agentId,
     String path,

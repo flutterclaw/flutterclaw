@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 
 import '../api/catalog.dart';
 import '../api/cron.dart';
+import '../services/agents/agent_origins.dart';
 import '../services/config/config_schema.dart';
 import '../services/config/json_tree.dart';
 import '../services/config/schema_check.dart';
@@ -254,8 +255,11 @@ final class RestOfFiles {
       final text = readRegularText(path);
       final before = tryDecodeJsonObject(text);
       final isConfig = name == LivedHome.configFile;
+      final canBeNew =
+          isConfig ||
+          p.basename(name) == AgentOrigins.fileName && _isFree(home, name);
       // An agent that is gone stays so, and a damaged file is for the runtime.
-      if (before == null && (text != null || !isConfig)) continue;
+      if (before == null && (text != null || !canBeNew)) continue;
       final after = _with(before ?? const {}, changes);
       if (canonicalJson(after) == canonicalJson(before)) continue;
       // Its copy as well, or a key that was in an address would stay there.
