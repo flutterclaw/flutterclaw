@@ -231,3 +231,27 @@ jobs:
           path: ios/Runner.xcodeproj/project.pbxproj
           if-no-files-found: ignore
           retention-days: 7
+
+  ios-release:
+    name: iOS release with the newest Xcode
+    # A release is made with the Xcode of the day, and each new one refuses code that the one before let pass.
+    concurrency:
+      group: ci-ios-release-${{ github.ref }}
+      cancel-in-progress: true
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      # As in scripts/build-release.sh, which says why.
+      BYPASS_PERMISSION_LOCATION_ALWAYS: 1
+    steps:
+      - uses: actions/checkout@v7
+      - name: The newest Xcode
+        run: |
+          newest=$(for xcode in /Applications/Xcode*.app; do
+            echo "$(defaults read "$xcode/Contents/version" CFBundleShortVersionString) $xcode"
+          done | sort -V | tail -n 1 | cut -d' ' -f2-)
+          sudo xcode-select --switch "$newest"
+          xcodebuild -version
+      - uses: ./.github/actions/setup-flutter
+      - run: flutter build ios --release --no-codesign --no-pub
+      - run: scripts/ci/check-ios-app.sh build/ios/iphoneos/Runner.app

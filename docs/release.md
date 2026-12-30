@@ -50,7 +50,8 @@ dart run tool/reference.dart --check  # tables in docs/
 scripts/ci/sandbox-conformance.sh     # Linux on x86_64 only
 ```
 
-CI also builds the Android app and runs the iOS tests on a Mac. The workflow `devices` walks through the app on simulators and
+CI also builds the Android app, runs the iOS tests on a Mac, and builds the release for the iPhone with the newest Xcode that GitHub
+has. The workflow `devices` walks through the app on simulators and
 emulators; look at the pictures of its last run, see [device-tests.md](device-tests.md). What only real phones prove is in
 [device-checks.md](device-checks.md).
 
