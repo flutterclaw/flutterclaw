@@ -10311,7 +10311,7 @@ class WordsId extends Words {
 
   @override
   String get routinesMayMail =>
-      'Rutinitas ini membaca dan memilah email Anda tanpa bertanya kepada Anda, dan bisa mengirim beberapa. Setelah membaca email dari orang lain, rutinitas ini tidak mengirim apa pun dalam eksekusi itu.';
+      'Rutinitas ini membaca dan memilah email Anda tanpa bertanya kepada Anda, dan bisa mengirim beberapa. Tidak ada yang memeriksa email sebelum dikirim. Setelah membaca teks dari orang lain, rutinitas ini hanya mengirim ke akun Anda sendiri dan ke alamat yang ada dalam tugasnya.';
 
   @override
   String get routinesMayMessages =>
@@ -10376,7 +10376,7 @@ class WordsId extends Words {
 
   @override
   String get routinesTaintedMail =>
-      'Terakhir kali, rutinitas tidak mengirim emailnya. Setelah membaca teks dari orang lain, rutinitas tidak mengirim email dalam eksekusi itu. Hasilnya bisa dikirim ke aplikasi pesan sebagai gantinya.';
+      'Terakhir kali, ada email yang tidak dikirim. Rutinitas sudah membaca teks dari orang lain, dan salah satu alamat yang ingin dikirimi tidak ada dalam tugasnya. Tulis alamat lengkapnya di bagian “Apa yang harus dilakukan?”.';
 
   @override
   String get routinesProblemNoMonths => 'Pilih setidaknya satu bulan.';

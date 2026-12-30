@@ -10315,7 +10315,7 @@ class WordsEn extends Words {
 
   @override
   String get routinesMayMail =>
-      'It reads and sorts your email without asking you, and can send some. Once it has read email from others, it sends nothing in that run.';
+      'It reads and sorts your email without asking you, and can send some. Nobody looks at an email before it is sent. Once it has read text from others, it sends only to your own accounts and to addresses in its task.';
 
   @override
   String get routinesMayMessages =>
@@ -10380,7 +10380,7 @@ class WordsEn extends Words {
 
   @override
   String get routinesTaintedMail =>
-      'The last run did not send its email. Once a routine has read text from others, it sends no email in that run. Its result can go to a messenger instead.';
+      'The last run did not send an email. It had read text from others, and an address it wanted to write to is not in its task. Write the whole address under “What should it do?”.';
 
   @override
   String get routinesProblemNoMonths => 'Choose at least one month.';

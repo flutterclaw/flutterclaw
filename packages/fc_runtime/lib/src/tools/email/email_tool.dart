@@ -24,6 +24,7 @@ final class EmailTool extends Tool
         OwnerOnly,
         ExplainsAbsence,
         NamesTargets,
+        NamesRecipients,
         HasVariableRisk,
         HasVariableNeeds,
         KeepsAnswers,
@@ -186,6 +187,30 @@ final class EmailTool extends Tool
         for (final one in _everybody(arguments)) [one.address],
       ],
   };
+
+  /// An answer goes to the addresses of the call as well, and to nobody from the
+  /// email it answers.
+  @override
+  String? strangeRecipient(JsonMap arguments, ChosenRecipients chosen) {
+    if (actionOf(arguments) != 'send') return null;
+    final everybody = _everybody(arguments);
+    // Nobody gets it. Running the tool explains what is wrong with it.
+    if (!everybody.every((one) => MailAddress.isUsable(one.address))) {
+      return null;
+    }
+    final own = {
+      for (final account in _kernel.mail.accounts)
+        MailAddress(account.address).key,
+    };
+    for (final one in everybody) {
+      if (own.contains(one.key) || chosen.namesMail(one.address)) continue;
+      return 'this routine can only send email to the accounts of the user and '
+          'to addresses that stand in its task. ${one.address} is neither. '
+          'Leave it out, or say in your answer that the user can write the '
+          'whole address into the task, on the page of the routine.';
+    }
+    return null;
+  }
 
   static Iterable<MailAddress> _everybody(JsonMap arguments) {
     final (:to, :cc, :bcc) = peopleOf(arguments);

@@ -9906,7 +9906,7 @@ class WordsZh extends Words {
 
   @override
   String get routinesMayMail =>
-      '它会不经询问就阅读和整理你的电子邮件，并可以发送一些邮件。一旦它读过别人发来的邮件，该次运行中就不会再发送任何内容。';
+      '它会不经询问就阅读和整理你的电子邮件，并可以发送一些邮件。邮件发送前没有人查看。一旦它读过别人写的内容，就只会发送到你自己的账户和任务中写明的地址。';
 
   @override
   String get routinesMayMessages => '它会通过你的通讯应用给别人发消息。消息发送前无人查看。';
@@ -9966,7 +9966,7 @@ class WordsZh extends Words {
 
   @override
   String get routinesTaintedMail =>
-      '上次运行没有发送电子邮件。定时任务一旦读过别人写的内容，该次运行中就不会再发送电子邮件。你可以改为把结果发送到聊天软件。';
+      '上次运行有一封电子邮件没有发送。它之前读过别人写的内容，而它想发送到的一个地址不在任务中。请把完整的地址写在“要它做什么？”中。';
 
   @override
   String get routinesProblemNoMonths => '请至少选择一个月份。';

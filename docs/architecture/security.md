@@ -643,6 +643,7 @@ comes from that text (`NamesRecipients`, for tools of the phone `HostTool.recipi
 | Tool | Goes on for |
 |---|---|
 | `send_message` | the chat its results go to, the chats with the user, people and groups that are let in (`allow_from`, `groups`), and whoever its task names: by id, by phone number, also without the code of the country, or by name together with the messenger (`telegram:Ana`). A name alone is not enough, because the others choose theirs and could be called "News" |
+| `email`, to send | the user's own accounts, and addresses that stand in its task as they are. This holds for everybody in `to`, `cc` and `bcc`, also of an answer: one other address, and nobody gets it. An address counts only as a whole, in any case (`mail_address_in_task.dart`), and what stands in the name next to it does not count |
 | `http_request`, to send | addresses that the user has given: in the task, in what the agent reads at the beginning or in a skill, and sites that are allowed for good or [for this routine](#addresses-the-agent-puts-together). A link on a page does not count here, although it may be opened |
 | `media`, `play_url` | addresses that anybody has written in this run, also a page: it only loads them, as reading a page does |
 | `open`, `url` | addresses and links into apps that the user has given or allowed as above. No intents: they can hold anything for any app |
@@ -650,9 +651,10 @@ comes from that text (`NamesRecipients`, for tools of the phone `HostTool.recipi
 | `browser_act` | sites of which an address stands in its task, and never those of messengers |
 | A tool of an MCP server | the tool as it was allowed, also one that destroys something. For a toolset on the card, that is as the server described it then |
 
-Everything else is refused as before, and so is [sending email](mail.md#the-tool). The answer tells the agent whom it may write to, and that the user can put the
+Everything else is refused as before. The answer tells the agent whom it may write to, and that the user can put the
 recipient into the task. The page of the routine shows what was left out and why, from fixed words at the beginning of the refusal
-(`RoutineRecipients.refusalOf`), and leads to the task. What is sent can still have the words of the stranger in it: the user has chosen that by allowing it.
+(`RoutineRecipients.refusalOf`), and leads to the task. What is sent can still have the words of the stranger in it, and files of the workspace that nobody asked for,
+in a message as in an email: the user has chosen that by allowing it. It reaches only the people the user has chosen.
 
 **What earlier runs told** is in the next run (`EarlierRuns`), as data. When one of them had read text of others, their words
 can be in it, so that sending, and changing what stays, are judged as after such text. For addresses that counts only on the

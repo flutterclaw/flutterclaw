@@ -75,22 +75,22 @@ class ResultSection extends StatelessWidget {
             sites: report.refusedSites,
             onEdit: canEdit ? onEdit : null,
           ),
-        if (report.strayed.isNotEmpty)
+        if (report.strayed.difference({_mail}) case final others
+            when others.isNotEmpty)
           RunBanner(
-            text: words.routinesStrayed(_namesOf(report.strayed, words)),
+            text: words.routinesStrayed(_namesOf(others, words)),
             action: words.routinesEditTitle,
             onAction: canEdit ? onEdit : null,
           ),
-        if (report.tainted.contains(_mail))
+        if (report.strayed.contains(_mail))
           RunBanner(
             text: words.routinesTaintedMail,
             action: words.routinesEditTitle,
             onAction: canEdit ? onEdit : null,
           ),
-        if (report.tainted.difference({_mail}) case final others
-            when others.isNotEmpty)
+        if (report.tainted.isNotEmpty)
           RunBanner(
-            text: words.routinesTainted(_namesOf(others, words)),
+            text: words.routinesTainted(_namesOf(report.tainted, words)),
             action: words.routinesEditTitle,
             onAction: canEdit ? onEdit : null,
           ),

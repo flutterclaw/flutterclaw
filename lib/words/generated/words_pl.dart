@@ -10455,7 +10455,7 @@ class WordsPl extends Words {
 
   @override
   String get routinesMayMail =>
-      'Czyta i porządkuje Twoją pocztę bez pytania Cię o zgodę i może coś wysłać. Po przeczytaniu e-maila od innych osób nic już nie wysyła w tym uruchomieniu.';
+      'Czyta i porządkuje Twoją pocztę bez pytania Cię o zgodę i może coś wysłać. Nikt nie sprawdza e-maila przed wysłaniem. Po przeczytaniu tekstu od innych osób wysyła tylko na Twoje własne konta i na adresy podane w zadaniu.';
 
   @override
   String get routinesMayMessages =>
@@ -10520,7 +10520,7 @@ class WordsPl extends Words {
 
   @override
   String get routinesTaintedMail =>
-      'Ostatnie uruchomienie nie wysłało swojego e-maila. Gdy rutyna przeczyta tekst od innych osób, w tym uruchomieniu nie wysyła już e-maili. Jej wynik może zamiast tego trafić do komunikatora.';
+      'Ostatnie uruchomienie nie wysłało e-maila. Wcześniej przeczytało tekst od innych osób, a adresu, na który chciało napisać, nie ma w zadaniu. Wpisz cały adres w polu „Co ma robić?”.';
 
   @override
   String get routinesProblemNoMonths => 'Wybierz co najmniej jeden miesiąc.';

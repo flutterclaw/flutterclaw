@@ -10399,7 +10399,7 @@ class WordsPt extends Words {
 
   @override
   String get routinesMayMail =>
-      'Lê e organiza seu e-mail sem perguntar a você e pode enviar e-mails. Depois de ler e-mails de outras pessoas, não envia nada nessa execução.';
+      'Lê e organiza seu e-mail sem perguntar a você e pode enviar e-mails. Ninguém confere um e-mail antes do envio. Depois de ler texto de outras pessoas, só envia para suas próprias contas e para endereços que estão na tarefa.';
 
   @override
   String get routinesMayMessages =>
@@ -10463,7 +10463,7 @@ class WordsPt extends Words {
 
   @override
   String get routinesTaintedMail =>
-      'A última execução não enviou o e-mail dela. Depois de ler texto de outras pessoas, uma rotina não envia e-mails nessa execução. O resultado pode ir para um app de mensagens.';
+      'A última execução não enviou um e-mail. Ela tinha lido texto de outras pessoas, e um endereço para o qual queria escrever não está na tarefa. Escreva o endereço completo em “O que ela deve fazer?”.';
 
   @override
   String get routinesProblemNoMonths => 'Escolha pelo menos um mês.';

@@ -95,7 +95,7 @@ Nobody is there to say yes, so a routine can do less than a chat.
 - After that it also sends only to whom you chose: the chat its results go to, you, people and groups you let in, and
   whoever you name in the task. Write the number or the messenger with the name, such as `telegram:Ana`, and the whole address
   of a web service, a link or a site on which it fills in something. So no page can have something sent to somebody else.
-  Email it does not send any more in that run.
+  Email goes to your own accounts and to addresses that stand whole in the task, such as `ana@example.com`.
 - Routines of version 1 may do what they did there, because that version never asked. You see it under **May do without
   asking** and can turn it off.
 - On Android it can use other apps, only those you choose under **Other apps it may use**, and it

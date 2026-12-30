@@ -10395,7 +10395,7 @@ class WordsFr extends Words {
 
   @override
   String get routinesMayMail =>
-      'Elle lit et trie vos e-mails sans vous demander, et peut en envoyer. Une fois qu’elle a lu des e-mails d’autres personnes, elle n’envoie plus rien pendant cette exécution.';
+      'Elle lit et trie vos e-mails sans vous demander, et peut en envoyer. Personne ne relit un e-mail avant son envoi. Une fois qu’elle a lu du texte d’autres personnes, elle n’envoie plus rien qu’à vos propres comptes et aux adresses indiquées dans sa tâche.';
 
   @override
   String get routinesMayMessages =>
@@ -10460,7 +10460,7 @@ class WordsFr extends Words {
 
   @override
   String get routinesTaintedMail =>
-      'La dernière exécution n’a pas envoyé son e-mail. Une fois qu’une routine a lu du texte d’autres personnes, elle n’envoie aucun e-mail pendant cette exécution. Son résultat peut aller dans une messagerie à la place.';
+      'Lors de la dernière exécution, un e-mail n’a pas été envoyé. La routine avait lu du texte d’autres personnes, et une adresse à laquelle elle voulait écrire n’est pas dans sa tâche. Écrivez l’adresse complète sous « Que doit-elle faire ? ».';
 
   @override
   String get routinesProblemNoMonths => 'Choisissez au moins un mois.';

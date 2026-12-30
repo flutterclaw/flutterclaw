@@ -10056,7 +10056,7 @@ class WordsKo extends Words {
 
   @override
   String get routinesMayMail =>
-      '나에게 묻지 않고 이메일을 읽고 정리하며, 일부를 보낼 수도 있어요. 다른 사람이 보낸 이메일을 읽은 뒤에는 그 실행에서 아무것도 보내지 않아요.';
+      '나에게 묻지 않고 이메일을 읽고 정리하며, 일부를 보낼 수도 있어요. 보내기 전에 이메일을 확인하는 사람은 없어요. 다른 사람이 쓴 글을 읽은 뒤에는 내 계정과 작업에 적힌 주소로만 보내요.';
 
   @override
   String get routinesMayMessages =>
@@ -10117,7 +10117,7 @@ class WordsKo extends Words {
 
   @override
   String get routinesTaintedMail =>
-      '지난 실행에서 이메일을 보내지 않았어요. 루틴은 다른 사람이 쓴 글을 읽고 나면 그 실행에서 이메일을 보내지 않아요. 대신 결과를 메신저로 보낼 수 있어요.';
+      '지난 실행에서 이메일을 보내지 않았어요. 다른 사람이 쓴 글을 읽은 뒤였고, 보내려던 주소가 작업에 적혀 있지 않았어요. 전체 주소를 “무엇을 해야 하나요?”에 적어 주세요.';
 
   @override
   String get routinesProblemNoMonths => '월을 하나 이상 선택하세요.';

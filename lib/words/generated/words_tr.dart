@@ -10343,7 +10343,7 @@ class WordsTr extends Words {
 
   @override
   String get routinesMayMail =>
-      'E-postanızı size sormadan okur ve düzenler, bazılarını gönderebilir. Başkalarından gelen e-postayı okuduktan sonra o çalıştırmada hiçbir şey göndermez.';
+      'E-postanızı size sormadan okur ve düzenler, bazılarını gönderebilir. Gönderilmeden önce bir e-postaya kimse bakmaz. Başkalarının yazdığı bir metni okuduktan sonra yalnızca kendi hesaplarınıza ve görevinde yazan adreslere gönderir.';
 
   @override
   String get routinesMayMessages =>
@@ -10407,7 +10407,7 @@ class WordsTr extends Words {
 
   @override
   String get routinesTaintedMail =>
-      'Son çalıştırma e-postasını göndermedi. Bir rutin başkalarının yazdığı bir metni okuduktan sonra o çalıştırmada e-posta göndermez. Sonucu bunun yerine bir mesajlaşma uygulamasına gidebilir.';
+      'Son çalıştırma bir e-postayı göndermedi. Başkalarının yazdığı bir metni okumuştu ve yazmak istediği bir adres görevinde yazmıyor. Adresin tamamını “Ne yapsın?” alanına yazın.';
 
   @override
   String get routinesProblemNoMonths => 'En az bir ay seçin.';

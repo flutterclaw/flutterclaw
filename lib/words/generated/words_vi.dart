@@ -10282,7 +10282,7 @@ class WordsVi extends Words {
 
   @override
   String get routinesMayMail =>
-      'Việc này đọc và sắp xếp email của bạn mà không hỏi bạn, và có thể gửi một số email. Một khi đã đọc email của người khác, nó không gửi gì thêm trong lần chạy đó.';
+      'Việc này đọc và sắp xếp email của bạn mà không hỏi bạn, và có thể gửi một số email. Không ai xem lại email trước khi gửi. Một khi đã đọc nội dung của người khác, nó chỉ gửi đến các tài khoản của chính bạn và các địa chỉ có trong nhiệm vụ.';
 
   @override
   String get routinesMayMessages =>
@@ -10346,7 +10346,7 @@ class WordsVi extends Words {
 
   @override
   String get routinesTaintedMail =>
-      'Lần chạy trước không gửi email. Một khi đã đọc nội dung của người khác, việc tự động không gửi email nào trong lần chạy đó. Thay vào đó, kết quả có thể gửi đến ứng dụng nhắn tin.';
+      'Lần chạy trước đã không gửi một email. Nó đã đọc nội dung của người khác, và một địa chỉ nó muốn gửi đến không có trong nhiệm vụ. Hãy ghi đầy đủ địa chỉ vào mục “Cần làm gì?”.';
 
   @override
   String get routinesProblemNoMonths => 'Chọn ít nhất một tháng.';

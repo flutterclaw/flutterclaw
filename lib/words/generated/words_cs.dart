@@ -10424,7 +10424,7 @@ class WordsCs extends Words {
 
   @override
   String get routinesMayMail =>
-      'Čte a třídí váš e-mail, aniž by se vás ptala, a může některé odeslat. Jakmile si přečte e-mail od jiných lidí, v tomto běhu už nic neodešle.';
+      'Čte a třídí váš e-mail, aniž by se vás ptala, a může některé odeslat. Nikdo e-mail před odesláním nezkontroluje. Jakmile si přečte text od jiných lidí, posílá jen na vaše vlastní účty a na adresy uvedené v úkolu.';
 
   @override
   String get routinesMayMessages =>
@@ -10488,7 +10488,7 @@ class WordsCs extends Words {
 
   @override
   String get routinesTaintedMail =>
-      'Poslední spuštění neodeslalo svůj e-mail. Jakmile si rutina přečte text od jiných lidí, v tomto běhu už žádný e-mail neodešle. Výsledek může místo toho jít do komunikační aplikace.';
+      'Poslední spuštění neodeslalo e-mail. Přečetlo si text od jiných lidí a adresa, na kterou chtělo napsat, není v úkolu. Napište celou adresu do pole „Co má dělat?“.';
 
   @override
   String get routinesProblemNoMonths => 'Vyberte alespoň jeden měsíc.';
