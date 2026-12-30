@@ -11,6 +11,8 @@ import '../../../app/services/linux_home.dart';
 import '../../../app/state/live_watch.dart';
 import '../../../local/this_phone.dart';
 import '../../../words/words.dart';
+import '../../accounts/account_facts.dart';
+import '../../accounts/health_words.dart';
 import 'approval_words.dart';
 import 'known_agent.dart';
 import 'model_names.dart';
@@ -19,7 +21,7 @@ import 'skill_shelf.dart';
 import 'traits.dart';
 
 /// What defines an agent of this phone. Each row says how it is now, and leads to
-/// the page that changes it.
+/// the page that changes it. Those that few people need are folded away.
 class OwnAgentRows extends ConsumerStatefulWidget {
   const OwnAgentRows(this.own, {super.key});
 
@@ -35,6 +37,13 @@ class _OwnAgentRowsState extends ConsumerState<OwnAgentRows> {
   late int _revision;
   int _run = 0;
   StreamSubscription<Object?>? _rules;
+
+  /// What the user chose about the folded rows. Null until then.
+  bool? _chosen;
+
+  /// Whether one of them had a problem to show. It stays so, or the rows would
+  /// vanish as soon as it is mended.
+  bool _hadTrouble = false;
 
   PhoneAgents get _home => widget.own.home;
   String get _id => widget.own.profile.id;
@@ -80,11 +89,50 @@ class _OwnAgentRowsState extends ConsumerState<OwnAgentRows> {
     if (mounted && run == _run) setState(() => _traits = traits);
   }
 
+  /// Opens or folds, and scrolls to what has come below the screen.
+  void _fold(BuildContext section, {required bool isOpen}) {
+    setState(() => _chosen = !isOpen);
+    if (isOpen) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!section.mounted) return;
+      final box = section.findRenderObject()! as RenderBox;
+      final motion = section.fc.motion;
+      // Also clear of what lies over the lower edge of the window.
+      final covered = MediaQuery.paddingOf(section).bottom;
+      box.showOnScreen(
+        rect: EdgeInsets.only(bottom: covered)
+            .inflateRect(Offset.zero & box.size),
+        duration: motion.duration(FcMove.regular),
+        curve: motion.curve,
+      );
+    });
+  }
+
+  /// Why the account of [model] cannot answer until the user does something.
+  AccountHealth? _troubleOf(ModelRef? model) {
+    final accounts = ref.watch(thisPhoneProvider).accounts.all.watch(context);
+    // None are known while the phone starts.
+    if (model == null || accounts.isEmpty) return null;
+    final account = accounts
+        .where((account) => account.id == model.provider)
+        .firstOrNull;
+    final health = account == null
+        ? AccountHealth.notConnected
+        : healthOf(account);
+    return health.needsUser || health == AccountHealth.notConnected
+        ? health
+        : null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final words = context.words;
     final (:agent, :profile, home: _) = widget.own;
     final machineId = agent.machineId;
+    final model = profile.model ?? usualModel(context, ref);
+    final trouble = _troubleOf(model);
+    if (trouble != null) _hadTrouble = true;
+    final isOpen = _chosen ?? _hadTrouble;
     Widget row(FcIcon icon, String title, String? value, Spot spot) => FcRow(
       icon: icon,
       title: title,
@@ -133,44 +181,65 @@ class _OwnAgentRowsState extends ConsumerState<OwnAgentRows> {
                   : _traits.skills?.let(words.agentsSkillsCount),
               SkillsSpot(machineId, _id),
             ),
-            row(
-              FcIcon.files,
-              words.agentsFiles,
-              _traits.files?.let(words.agentsFilesCount),
-              FilesSpot(machineId, _id),
-            ),
           ],
         ),
-        FcSection(
-          header: words.agentsHow(profile.name),
-          children: [
-            row(
-              FcIcon.model,
-              words.agentsModel,
-              modelName(
-                context,
-                agent.machine,
-                (profile.model ?? usualModel(context, ref))?.toString(),
+        Builder(
+          builder: (section) => FcSection(
+            children: [
+              FcRow(
+                icon: FcIcon.advanced,
+                title: words.agentsAdvanced,
+                subtitle: isOpen
+                    ? null
+                    : trouble == null
+                    ? words.agentsAdvancedMore
+                    : words.row([
+                        words.agentsModel,
+                        words.accountState(trouble),
+                      ]),
+                subtitleTone: !isOpen && trouble != null
+                    ? FcTone.needsYou
+                    : null,
+                trailing: FcRowArrow.fold(isOpen: isOpen),
+                disclosure: false,
+                onTap: () => _fold(section, isOpen: isOpen),
               ),
-              AgentModelSpot(machineId, _id),
-            ),
-            row(
-              FcIcon.tool,
-              words.agentsAbilities,
-              usable == null
-                  ? null
-                  : usable == sets!.length
-                  ? words.agentsAbilitiesAll
-                  : words.agentsAbilitiesSome(usable, sets.length),
-              AbilitiesSpot(machineId, _id),
-            ),
-            row(
-              FcIcon.approval,
-              words.agentsAsking,
-              words.approvalMode(profile.approvalMode),
-              AskingSpot(machineId, _id),
-            ),
-          ],
+              if (isOpen) ...[
+                row(
+                  FcIcon.files,
+                  words.agentsFiles,
+                  _traits.files?.let(words.agentsFilesCount),
+                  FilesSpot(machineId, _id),
+                ),
+                FcRow(
+                  icon: FcIcon.model,
+                  title: words.agentsModel,
+                  subtitle: trouble == null
+                      ? null
+                      : words.accountState(trouble),
+                  subtitleTone: trouble == null ? null : FcTone.needsYou,
+                  value: modelName(context, agent.machine, model?.toString()),
+                  onTap: () => context.open(AgentModelSpot(machineId, _id)),
+                ),
+                row(
+                  FcIcon.tool,
+                  words.agentsAbilities,
+                  usable == null
+                      ? null
+                      : usable == sets!.length
+                      ? words.agentsAbilitiesAll
+                      : words.agentsAbilitiesSome(usable, sets.length),
+                  AbilitiesSpot(machineId, _id),
+                ),
+                row(
+                  FcIcon.approval,
+                  words.agentsAsking,
+                  words.approvalMode(profile.approvalMode),
+                  AskingSpot(machineId, _id),
+                ),
+              ],
+            ],
+          ),
         ),
       ],
     );

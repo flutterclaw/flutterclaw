@@ -33,7 +33,7 @@ last, and both phones do them at the same time.
    belong to the other player again. Without *Show what agents say* the lock screen says only FlutterClaw.
 8. Settings, *Voice*: play the sample at 1x and 2x with a stopwatch, also with a voice of high quality. 2x takes about half as
    long. *Language you speak* opens within some seconds and has only languages in which dictating works.
-9. Send a voice note from Telegram. The agent answers what was said. Settings, *Models and accounts*, *Voice notes*: choose *Only
+9. Send a voice note from Telegram. The agent answers what was said. Settings, *AI account*, *Voice notes*: choose *Only
    this phone* and switch to flight mode once the note has arrived: the same happens, on Android from version 13 on. Send one of
    some minutes, write `/stop` and dictate at once: it works without a wait.
 10. On an iPhone, or an Android phone, where offline dictation is missing for the language: with *Only this phone* the agent

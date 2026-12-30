@@ -9,7 +9,7 @@ reminder or contact. One that looks at something private, sends something out, d
 spends money asks you.
 
 - **Allow** once, **Allow for this chat**, or **Always allow**. What you allowed for good is listed on the page of
-  the agent under **When it asks**, where you can take it back.
+  the agent under **Advanced**, **When it asks**, where you can take it back.
 - A purchase always asks, and there is no **Always** for it. The same holds for installing a skill. From a messenger an agent
   cannot buy on a web page at all: do that in the app.
 - After an agent has read text from strangers, such as a web page or a message, actions that reach the outside ask
@@ -19,13 +19,13 @@ spends money asks you.
   from pages and from search results open without a question, and **Always allow** holds for this one site.
 - A request that nobody answers is refused after five minutes (`approvals.timeout`).
 
-Under **When it asks** you choose **Always** (the default), **When in doubt** (a second model looks first at what would
-ask) or **Never**. With **Never**, a text on the internet could mislead your agent into sending your data away.
+Under **When it asks**, in **Advanced** on the page of an agent, you choose **Always** (the default), **When in
+doubt** (a second model looks first at what would ask) or **Never**. With **Never**, a text on the internet could mislead your agent into sending your data away.
 
 `health` can add entries, such as your weight, only on an iPhone. On Android it only reads.
 
 A picture your agent makes costs a few cents and does not ask. It can make eight for one message at most. If you do not
-want that, choose **Never** for **Making pictures** under **Settings**, **Models and accounts**.
+want that, choose **Never** for **Making pictures** under **Settings**, **AI account**.
 
 [Routines](routines.md#what-a-routine-may-do) have nobody to ask and may do less. In a group an agent can use
 almost nothing for others: web search, reading web pages and questions. For you it can do there what it does in your direct chat. Another agent that writes to yours can read what is not
@@ -33,7 +33,7 @@ private, needs your yes to write, and can do nothing else.
 
 ## Take tools away
 
-Open an agent, **What it can use**, and switch a group off. The headings below are the names of the groups.
+Open an agent, **Advanced**, **What it can use**, and switch a group off. The headings below are the names of the groups.
 **Connect**, **What agents can use** shows what your phone allows the app.
 
 For all agents at once, open **When it asks**, **Rules for all agents**, and choose for each group, or open a group and

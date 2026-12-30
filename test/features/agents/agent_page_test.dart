@@ -1,4 +1,5 @@
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_llm/fc_llm.dart' show LlmException, LlmFailure;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/linux_home.dart';
@@ -72,6 +73,20 @@ void main() {
       expect(find.text('Shelly'), findsOneWidget);
       expect(find.text('Molty'), findsNothing);
     });
+  });
+
+  testWidgets('a new agent is asked for its model last', (tester) async {
+    await app.pump(
+      tester,
+      at: const Place(covers: [NewAgentCover()]),
+      look: const FcLook(DesignLanguage.material, size: Size(412, 1800)),
+    );
+    await tester.reach(shownWords.agentsTypeResearcher);
+    await tester.reach(shownWords.agentsNext);
+    expect(
+      tester.getTopLeft(find.widgetWithText(FcRow, 'Model')).dy,
+      greaterThan(tester.getTopLeft(find.text('Personality')).dy),
+    );
   });
 
   group('before the phone has started', () {
@@ -298,6 +313,7 @@ void main() {
     testWidgets('what it can use leaves out what a rule forbids, and what this '
         'phone cannot have', (tester) async {
       await app.pump(tester, at: at(const [AgentSpot('phone', 'default')]));
+      await tester.reach('Advanced');
       await tester.scrollUntilVisible(
         find.text('What it can use'),
         200,
@@ -381,6 +397,124 @@ void main() {
       expect(find.text('Vera'), findsWidgets);
       expect(find.text('Personality'), findsNothing);
       expect(iconed(FcIcon.edit), findsNothing);
+    });
+  });
+
+  group('what few people change', () {
+    final page = at(const [AgentSpot('phone', 'default')]);
+    const tall = FcLook(DesignLanguage.material, size: Size(412, 1800));
+    const folded = ['Files', 'Model', 'What it can use', 'When it asks'];
+
+    void refuseKey() => app.thisPhone.accounts.all.value = [
+      accountNamed(
+        'anthropic',
+        'Anthropic',
+        isConnected: true,
+        keyEnd: '3fA9',
+        problem: const LlmException(LlmFailure.auth, 'invalid x-api-key'),
+      ),
+    ];
+
+    void expectRows(Matcher matcher) {
+      for (final title in folded) {
+        expect(find.widgetWithText(FcRow, title), matcher);
+      }
+    }
+
+    FcRow row(WidgetTester tester, String title) =>
+        tester.widget<FcRow>(find.widgetWithText(FcRow, title));
+
+    testWidgets('is folded, below who the agent is', (tester) async {
+      await app.pump(tester, at: page, look: tall);
+      expectRows(findsNothing);
+      for (final title in ['Personality', 'Memory', 'Skills']) {
+        expect(find.widgetWithText(FcRow, title), findsOneWidget);
+      }
+      expect(
+        row(tester, 'Advanced').subtitle,
+        'Files, model and what it may do',
+      );
+      expect(
+        tester.getTopLeft(find.text('Advanced')).dy,
+        greaterThan(tester.getTopLeft(find.text('Skills')).dy),
+      );
+    });
+
+    testWidgets('opens, leads to its pages and stays open', (tester) async {
+      await app.pump(tester, at: page, look: tall);
+      await tester.reach('Advanced');
+      expectRows(findsOneWidget);
+      expect(row(tester, 'Advanced').subtitle, isNull);
+      await tester.reach('Model');
+      expect(app.opened, const AgentModelSpot('phone', 'default'));
+      await app.leave(tester);
+      expectRows(findsOneWidget);
+
+      await tester.reach('Advanced');
+      expectRows(findsNothing);
+    });
+
+    testWidgets('comes into sight on a small screen', (tester) async {
+      await app.pump(tester, at: page, look: AppLooks.smallest);
+      // From the lower edge, where nothing of it would be seen.
+      await tester.scrollUntilVisible(
+        find.text('Advanced'),
+        100,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      final before = tester.getTopLeft(find.text('Advanced')).dy;
+      await tester.tap(find.text('Advanced'));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.text('Advanced')).dy, lessThan(before));
+      expect(find.text('Files').hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('is open while its model cannot answer, and says why', (
+      tester,
+    ) async {
+      refuseKey();
+      await app.pump(tester, at: page, look: tall);
+      expectRows(findsOneWidget);
+      expect(row(tester, 'Model').subtitle, 'Key not accepted');
+      expect(row(tester, 'Model').subtitleTone, FcTone.needsYou);
+
+      // Folded by hand, it stays folded and still says it.
+      await tester.reach('Advanced');
+      expectRows(findsNothing);
+      expect(row(tester, 'Advanced').subtitle, contains('Key not accepted'));
+      expect(row(tester, 'Advanced').subtitleTone, FcTone.needsYou);
+    });
+
+    testWidgets('opens when the account of its own model is not connected', (
+      tester,
+    ) async {
+      app.thisPhone.agents.all.value = [
+        app.thisPhone.agents.all.value.first.copyWith(
+          model: const ModelRef('openai', 'gpt-5'),
+        ),
+      ];
+      await app.pump(tester, at: page, look: tall);
+      expect(row(tester, 'Model').subtitle, 'Not connected');
+    });
+
+    testWidgets('stays as it was on the way back in a wide window', (
+      tester,
+    ) async {
+      await app.pump(tester, at: page, look: AppLooks.iPad);
+      await tester.reach('Advanced');
+      await tester.reach('When it asks');
+      await app.leave(tester);
+      expect(find.widgetWithText(FcRow, 'When it asks'), findsOneWidget);
+    });
+
+    testWidgets('stays open once its problem is mended', (tester) async {
+      refuseKey();
+      await app.pump(tester, at: page, look: tall);
+      app.thisPhone.accounts.all.value = sampleAccounts;
+      await tester.pumpAndSettle();
+      expectRows(findsOneWidget);
+      expect(row(tester, 'Model').subtitle, isNull);
     });
   });
 }

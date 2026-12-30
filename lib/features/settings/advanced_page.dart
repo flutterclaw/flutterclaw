@@ -11,8 +11,10 @@ import '../../words/words.dart';
 import 'advanced_editor.dart';
 import 'advanced_fields.dart';
 import 'advanced_look.dart';
+import 'advanced_places.dart';
 
-/// Settings few people need.
+/// What few people need: the pages about the server and other machines, and the
+/// settings that have no page of their own.
 class AdvancedPage extends ConsumerStatefulWidget {
   const AdvancedPage({super.key});
 
@@ -75,6 +77,10 @@ class _AdvancedPageState extends ConsumerState<AdvancedPage> {
       };
       group.add(field);
     }
+    final places = [
+      for (final place in AdvancedPlace.values)
+        if (place.matches(words, terms)) place,
+    ];
     final margin = FcWidth.of(context).margin;
     Widget row(SettingField field) =>
         _row(context, field, looks[field]!, settings);
@@ -87,6 +93,8 @@ class _AdvancedPageState extends ConsumerState<AdvancedPage> {
         onChanged: (_) => setState(() {}),
       ),
       slivers: [
+        if (places.isNotEmpty)
+          SliverToBoxAdapter(child: AdvancedPlaces(places)),
         for (final MapEntry(key: place, value: fields) in own.entries)
           FcSliverSection(
             header: switch (place) {
@@ -108,7 +116,7 @@ class _AdvancedPageState extends ConsumerState<AdvancedPage> {
               ),
             ),
           ),
-        if (looks.isEmpty)
+        if (looks.isEmpty && places.isEmpty)
           SliverFillRemaining(
             hasScrollBody: false,
             child: Center(

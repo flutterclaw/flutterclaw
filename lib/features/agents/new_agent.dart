@@ -268,19 +268,6 @@ class _Purpose extends ConsumerWidget {
               textCapitalization: TextCapitalization.sentences,
               maxLines: linesFor(context, 3),
             ),
-            // Only when there is a choice.
-            if (phone != null && models > 1)
-              FcRow(
-                title: words.agentsModel,
-                value: modelName(context, phone, model),
-                onTap: () => showModelSheet(
-                  context,
-                  machine: phone,
-                  modelId: model,
-                  onModel: (option) =>
-                      state.setModel(ModelRef.tryParse(option.id)),
-                ),
-              ),
           ],
         ),
         _Heading(words.agentsPersonality),
@@ -302,6 +289,24 @@ class _Purpose extends ConsumerWidget {
             ),
           ),
         ),
+        // Last, because few people need it, and only when there is a choice.
+        if (phone != null && models > 1)
+          FcSection(
+            children: [
+              FcRow(
+                icon: FcIcon.model,
+                title: words.agentsModel,
+                value: modelName(context, phone, model),
+                onTap: () => showModelSheet(
+                  context,
+                  machine: phone,
+                  modelId: model,
+                  onModel: (option) =>
+                      state.setModel(ModelRef.tryParse(option.id)),
+                ),
+              ),
+            ],
+          ),
         const SizedBox(height: FcSpace.x6),
       ],
     );

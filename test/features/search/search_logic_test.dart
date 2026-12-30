@@ -108,7 +108,7 @@ void main() {
     test('are found by their name first, then by what people call them', () {
       expect(first('usage'), 'Usage');
       expect(first('dark'), 'Appearance');
-      expect(first('api key'), 'Models and accounts');
+      expect(first('api key'), 'AI account');
       expect(first('telegram'), 'Messengers');
       expect(first('mcp'), 'Services');
       expect(first('backup'), 'Storage and backup');
@@ -126,11 +126,11 @@ void main() {
         settingsIndex(WordsEn(), isAndroid: true, isInMainlandChina: true),
         SearchWords(query),
       ).firstOrNull?.entry.title;
-      expect(first('claude'), 'Models and accounts');
+      expect(first('claude'), 'AI account');
       for (final name in ['claude', 'openai', 'gemini', 'google']) {
         expect(firstThere(name), isNull, reason: name);
       }
-      expect(firstThere('openrouter'), 'Models and accounts');
+      expect(firstThere('openrouter'), 'AI account');
     });
 
     test('each page is there once, with other words', () {

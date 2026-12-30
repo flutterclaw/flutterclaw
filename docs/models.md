@@ -4,7 +4,7 @@ At the end, your agents think with a model of your choice, and they keep answeri
 
 ## Connect an account
 
-Open **Settings**, **Models and accounts**, **Connect an account**.
+Open **Settings**, **AI account**, **Connect an account**.
 
 | Company | How you connect |
 |---|---|
@@ -73,15 +73,15 @@ Some servers take tools only when they are started for it, for example vLLM with
 `--tool-call-parser`.
 
 A server from version 1 whose address had a password in it, or something behind a question mark, is not connected after the
-update. Open it under **Models and accounts** and tap **Connect**: its name and its address are filled in already. If the
+update. Open it under **AI account** and tap **Connect**: its name and its address are filled in already. If the
 server wants a key, it goes into its own field. The agents that used the server then use it again. **Remove** deletes it
 together with its key.
 
 ## Choose models
 
-- **Default model**: under **Models and accounts**. Every agent uses it that has no model of its own. When you change it and
+- **Default model**: under **AI account**. Every agent uses it that has no model of its own. When you change it and
   some agents have one, the app names them and asks whether they shall use the new one too.
-- **One agent**: open the agent, **Model**, **A model of its own**.
+- **One agent**: open the agent, **Advanced**, **Model**, **A model of its own**.
 - **One chat**: tap **Model and thinking** where you type.
 - **Model for small tasks**: writes titles, summaries and reviews. Without one, the model of the agent does it. Set a
   cheap one under **Settings**, **Advanced** (`auxiliary.model`).
@@ -109,7 +109,7 @@ with.
 | Groq, Mistral | yes | no |
 | xAI | no | yes |
 
-A ChatGPT plan pays for chats only and can do neither. To choose yourself, open **Settings**, **Models and accounts**.
+A ChatGPT plan pays for chats only and can do neither. To choose yourself, open **Settings**, **AI account**.
 The choices are under **Voice notes and pictures**.
 
 A server of your own can do both, and comes after the accounts above, that of the agent's model first. When its list of

@@ -1,5 +1,5 @@
 {
-  "accountsTitle": "Models and accounts",
+  "accountsTitle": "AI account",
   "accountsPhoneBroken": "The agents on this phone can’t be used.",
   "accountsPhoneBrokenText": "Try again, or restart the app. Your chats and keys are still here.",
   "accountsEmpty": "Choose what your agents think with",
@@ -206,7 +206,7 @@
   "@accountsAgentsStillUse": {"description": "The same when the default model is still one of another account"},
   "accountsSwitchText": "Tap to switch to a model from {company}.",
   "@accountsSwitchText": {"description": "company is an AI provider, such as “OpenAI”, or a server the user named", "placeholders": {"company": {"type": "String"}}},
-  "accountsChangeLater": "You can change it at any time under “Models and accounts”.",
+  "accountsChangeLater": "You can change it at any time under “AI account”.",
   "@accountsChangeLater": {"description": "Quotes accountsTitle"},
   "accountsContinue": "Continue",
   "accountsStartChatting": "Start chatting",
