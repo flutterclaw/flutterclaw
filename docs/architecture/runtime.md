@@ -806,7 +806,7 @@ advice to give what must be on time to an agent on a machine that is always on.
 | `model.default` | none | `provider/model` for agents without their own |
 | `model.fallbacks` | none | Tried in order. Without it the other accounts take over by themselves; `[]` means never |
 | `auxiliary.model` | none | Titles, summaries and reviews; none uses the agent's model |
-| `providers.<id>` | | `base_url`, `name`, `wire`, `context_window`, `region`, `enabled`. The `region` of Bedrock decides the address when there is no `base_url`; an AWS address decides the region a request is signed for |
+| `providers.<id>` | | `base_url`, `name`, `wire`, `context_window`, `region`, `enabled`. The `region` of Bedrock decides the address when there is no `base_url`; an AWS address decides the region a request is signed for. One that is off is asked nothing, and is in the lists as not connected |
 | `agent.default` | `default` | Default agent. Ids are permanent; the first agent is called `default` |
 | `agent.max_turns` | 120 | Model calls per turn |
 | `agent.unattended_max_turns` | 120 | The same for jobs and subagents |

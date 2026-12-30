@@ -150,8 +150,8 @@ These are about Linux on an iPhone, with the oldest one there is and with a new 
 - Let an agent start `sleep 600` in the background and go to the home screen for ten minutes. The app is not ended by iOS, and the
   next command works.
 - Open a camera and a large game while a command runs. The app may be ended, but Linux still starts afterwards.
-- Update from version 1 with something in its Linux. "What moved in" says that Linux has to be installed again. After that
-  `ls ~/flutterclaw-1` shows the old files.
+- Update from version 1 with something in its Linux. **Settings**, **Storage and backup**, **Moved from version 1** says that Linux
+  has to be installed again. After that `ls ~/flutterclaw-1` shows the old files.
 - Look at *Battery* in the settings after a day on which nobody used Linux. Nothing of it shows.
 
 ## Only Android
@@ -221,7 +221,8 @@ These are about Linux on an iPhone, with the oldest one there is and with a new 
   has touched a switch. Do it once with an app from a file on Android 13 or later: no "restricted setting" appears. Restart the phone: it is
   still on. Repeat it from version 2.0.0 with the service switched on there.
 - After an update from version 1, the page for the notifications of FlutterClaw lists no channel twice.
-- Update from version 1 with something in its Linux. "What moved in" says that Linux has to be installed again.
+- Update from version 1 with something in its Linux. **Settings**, **Storage and backup**, **Moved from version 1** says that Linux
+  has to be installed again.
 
 ## With real accounts and computers
 

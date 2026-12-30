@@ -176,7 +176,9 @@ off. Servers without encryption go on as well, and the app names them. What you 
 
 Agents that could use other apps on Android still can: the switch in the settings stays on. Programs that send tasks to `/v1/tasks` are never
 turned away because others run, and those that used the WebSocket of version 1 can still sign in and send messages. If you had
-Linux on the phone, "What moved in" says that it has to be installed again.
+Linux on the phone, the notes about the update say that it has to be installed again. You find them under **Settings**,
+**Storage and backup**, **Moved from version 1**, and each goes when what it is about is put right. A server that is off, because its
+old address had a password in it, is in your list of accounts. Connect it again there, and the agents that used it go on with it.
 
 Shortcuts on iOS that open the `callbackUrl` of version 1 at the end go on working. New ones do not need that step.
 

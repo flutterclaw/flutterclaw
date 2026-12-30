@@ -72,6 +72,11 @@ A small model may not be able to use tools. Then your agent can talk but not act
 Some servers take tools only when they are started for it, for example vLLM with `--enable-auto-tool-choice` and
 `--tool-call-parser`.
 
+A server from version 1 whose address had a password in it, or something behind a question mark, is not connected after the
+update. Open it under **Models and accounts** and tap **Connect**: its name and its address are filled in already. If the
+server wants a key, it goes into its own field. The agents that used the server then use it again. **Remove** deletes it
+together with its key.
+
 ## Choose models
 
 - **Default model**: under **Models and accounts**. Every agent uses it that has no model of its own. When you change it and

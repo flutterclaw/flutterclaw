@@ -35,7 +35,18 @@ and until when it is better kept: 30 days after the migration. It can be deleted
 time, after a question that says what is lost. When the 30 days are over, the inbox offers
 it once. The app never deletes it by itself.
 
-Three things need the user, so "What moved in" does not only tell them:
+What was brought over and what was not stands on one page, at the first start and from then on under **Settings**,
+**Storage and backup**, **Moved from version 1**. The report is written once, and much of what it says is put right afterwards. So each
+note is judged by the phone as it is now (`openNotes` in `lib/app/parts/moved_open.dart`), whoever has put it right, the user or a later
+start:
+
+- One about an account, a service, a messenger, a routine, a permission or an access goes when that works again, is set in another
+  way or is deleted, and one about an agent goes with it. The news in the inbox goes with the last of its notes.
+- One that only tells what became of the old data stays: what was damaged, too long or
+  [not brought over](#what-is-not-brought-over).
+- A new key for the access named "Version 1" cannot be told from the short old one. That note stays until the access is removed.
+
+Some things need the user or are theirs to change, so that page does not only tell them:
 
 - Version 1 did not know which account of a messenger is the user's own. The people who
   were let in come over as people who may write, and `owners` stays unset. For each such
@@ -252,7 +263,10 @@ company becomes a server of one's own, and everything that got a key keeps it (`
   (`addressNotEncrypted`), see [security.md](security.md#secrets).
 
 Only an address that is none, or that has a password or something behind a question mark in it, turns an account off. The
-user is told what is wrong with it.
+user is told what is wrong with it. The account keeps its id, its name, its key and the rest of its address, and is in the list of
+accounts as not connected. So the agents and chats with a model there go on once it is connected again, from the note or from its
+page. One whose address is none is in no list, and its note leads to the accounts. It never answered, and whoever enters it again
+makes a new one.
 
 ## Shortcuts of Apple
 
@@ -298,7 +312,8 @@ its channels for notifications.
 - OAuth connections of version 1: they could not be created in the app and none of their
   code worked.
 - Rules, watchers and places that nothing here corresponds to: a page without an address that may be opened, a file
-  outside the workspace, a rule with a condition that no trigger has. "What moved in" names each with its reason.
+  outside the workspace, a rule with a condition that no trigger has. The page "Moved from version 1" names each with its
+  reason.
 - The action center, a list in which an agent put things aside for the user. What was not
   dismissed is written to `action-center.md` in the workspace of the agent, or to
   `action-center-version-1.md` if a file of that name is there.
@@ -370,6 +385,7 @@ The importers run once more, into a home beside the real one, and only these pie
 | `AGENTS.md` and `TOOLS.md` as the first releases of version 1 wrote them, and the line "Not yet defined" | they are still there word for word. 2.0.0 took them for the words of the user, so these go |
 | Entries and instructions that [look like orders](security.md#untrusted-text) | nobody has changed them. They are in the prompt again |
 | Accounts that 2.0.0 had turned off because of their address | it had said so, and they are still off and at the same one |
+| Why an account or a service is off, which 2.0.0 did not say or said wrong | it had said that it is off, and it still is. About one that the user has turned on, nothing is said any more |
 | Accounts of Zhipu, Volcengine and Qwen, and those without an address, with their keys | the empty entry of 2.0.0 is still there. Where the account is there already, only their keys come, behind those that the user has changed |
 | The key of the account for a server that a model named | the server has none yet, and the account still has this one |
 | The order of the keys | nobody has added, renamed, moved or paused one |
