@@ -2724,7 +2724,7 @@ class WordsCs extends Words {
 
   @override
   String get appsOffText =>
-      'Váš agent může otevřít aplikaci, číst ji, klepat a psát, jako to děláte vy prstem. Potřebuje k tomu oprávnění, které můžete dát jen vy.';
+      'Váš agent může otevřít aplikaci, číst ji, klepat a psát, jako to děláte vy prstem. Používá k tomu službu přístupnosti systému Android, kterou můžete zapnout jen vy. To, co je na obrazovce aplikací, které povolíte, jde k vašemu poskytovateli AI, dokud v nich agent pracuje.';
 
   @override
   String get appsBlockedTitle => 'Váš telefon to nedovoluje';
@@ -2760,7 +2760,7 @@ class WordsCs extends Words {
       'Vraťte se, klepněte na tlačítko ještě jednou a zapněte FlutterClaw.';
 
   @override
-  String get appsOpenSettings => 'Otevřít nastavení';
+  String get appsOpenSettings => 'Souhlasit a otevřít nastavení';
 
   @override
   String get appsTry => 'Vyzkoušet';
@@ -10851,7 +10851,7 @@ class WordsCs extends Words {
 
   @override
   String get routinesCostPlace =>
-      'Telefon si místa všimne sám, takže to spotřebuje málo baterie, ale může to trvat několik minut. Funguje to jen tehdy, když FlutterClaw smí vždy používat přesnou polohu. Telefon se zeptá při ukládání.';
+      'Telefon si místa všimne sám, takže to spotřebuje málo baterie, ale může to trvat několik minut. Funguje to jen tehdy, když FlutterClaw smí vždy používat přesnou polohu, i když je aplikace zavřená. Telefon se zeptá při ukládání.';
 
   @override
   String get routinesCostSmallPlace =>

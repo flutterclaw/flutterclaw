@@ -8,6 +8,8 @@ import 'package:fc_runtime/fc_runtime.dart'
     show HostToolCall, Principal, ToolContext, ToolResult;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/app/navigation/cover.dart';
+import 'package:flutterclaw/app/navigation/spot.dart';
 import 'package:flutterclaw/boot/core/old_keychain.dart';
 import 'package:flutterclaw/device/web/kept_sign_ins.dart';
 import 'package:flutterclaw/device/web/old_sign_ins.dart';
@@ -60,6 +62,16 @@ void main() {
         .createSync(recursive: true);
     await phone.open();
     expect(phone.core.services.facts.hasOldLinux, isTrue);
+  });
+
+  test('the page about other apps opens for an agent that needs it', () async {
+    final phone = AppPhone(llm: obedientModel);
+    await phone.open();
+    phone.setting.explainScreen();
+    expect(
+      phone.core.navigator.place.covers.last,
+      const SettingsCover([OtherAppsSpot()]),
+    );
   });
 
   test('the agents have the tools of the phone', () async {

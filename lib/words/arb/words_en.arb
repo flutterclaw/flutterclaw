@@ -2937,7 +2937,7 @@
   "@appsOffTitle": {
     "description": "State of the ability of agents to use other apps"
   },
-  "appsOffText": "Your agent can open an app, read it, tap and type, like you do with a finger. It needs a permission that only you can give.",
+  "appsOffText": "Your agent can open an app, read it, tap and type, like you do with a finger. For this it uses the accessibility service of Android, which only you can turn on. What is on the screen of the apps you allow goes to your AI provider while an agent works there.",
   "appsBlockedTitle": "Your phone doesn’t allow it",
   "appsBlockedText": "Advanced Protection is on. To let agents use other apps, turn it off in the settings of the phone. It also protects you in other ways.",
   "appsHow": "How to turn it on",
@@ -2950,7 +2950,7 @@
     "description": "The name in quotes is what Android calls it in this language"
   },
   "appsStepAgain": "Come back, tap the button once more, and turn FlutterClaw on.",
-  "appsOpenSettings": "Open the settings",
+  "appsOpenSettings": "Agree and open the settings",
   "appsTry": "Try it",
   "appsTryMore": "A new chat begins, and your agent looks into the clock app.",
   "appsTryMessage": "Open the clock app on my phone and tell me which alarms are set. Don’t change anything.",
@@ -11204,7 +11204,7 @@
   },
   "routinesCostLooks": "The phone looks by itself and asks the agent only when something new is there. Each look uses a little battery and data. While the app is closed, looks can come later.",
   "routinesCostMessage": "Messages from people who may write to your agents count. The agent is asked each time one fits, so be precise in a busy chat.",
-  "routinesCostPlace": "The phone itself notices the place, so this uses little battery, but it can take some minutes. It works only if FlutterClaw may always use the exact location. The phone asks when you save.",
+  "routinesCostPlace": "The phone itself notices the place, so this uses little battery, but it can take some minutes. It works only if FlutterClaw may always use the exact location, also when the app is closed. The phone asks when you save.",
   "routinesCostSmallPlace": "Within 50 m, the phone often notices it late.",
   "routinesCostAfter": "It runs when the other one ends well, and gets its answer. Up to 5 routines can follow one another.",
   "routinesCostCharger": "This uses no battery. While the app is closed, it is noticed when FlutterClaw runs again.",

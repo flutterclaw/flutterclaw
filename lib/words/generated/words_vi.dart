@@ -2694,7 +2694,7 @@ class WordsVi extends Words {
 
   @override
   String get appsOffText =>
-      'Trợ lý của bạn có thể mở một ứng dụng, đọc, chạm và gõ, giống như bạn làm bằng ngón tay. Việc này cần một quyền mà chỉ bạn mới cấp được.';
+      'Trợ lý của bạn có thể mở một ứng dụng, đọc, chạm và gõ, giống như bạn làm bằng ngón tay. Để làm vậy, trợ lý dùng dịch vụ hỗ trợ tiếp cận của Android mà chỉ bạn mới bật được. Những gì có trên màn hình của các ứng dụng bạn cho phép được gửi đến nhà cung cấp AI của bạn trong khi trợ lý làm việc ở đó.';
 
   @override
   String get appsBlockedTitle => 'Điện thoại của bạn không cho phép';
@@ -2730,7 +2730,7 @@ class WordsVi extends Words {
       'Quay lại, chạm vào nút thêm một lần và bật FlutterClaw.';
 
   @override
-  String get appsOpenSettings => 'Mở cài đặt';
+  String get appsOpenSettings => 'Đồng ý và mở cài đặt';
 
   @override
   String get appsTry => 'Dùng thử';
@@ -10702,7 +10702,7 @@ class WordsVi extends Words {
 
   @override
   String get routinesCostPlace =>
-      'Chính điện thoại nhận ra địa điểm, nên tốn ít pin, nhưng có thể mất vài phút. Chỉ hoạt động nếu FlutterClaw được luôn luôn dùng vị trí chính xác. Điện thoại sẽ hỏi khi bạn lưu.';
+      'Chính điện thoại nhận ra địa điểm, nên tốn ít pin, nhưng có thể mất vài phút. Chỉ hoạt động nếu FlutterClaw được luôn luôn dùng vị trí chính xác, cả khi ứng dụng đã đóng. Điện thoại sẽ hỏi khi bạn lưu.';
 
   @override
   String get routinesCostSmallPlace =>

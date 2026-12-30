@@ -85,6 +85,7 @@ final class PhoneOnDevice implements Phone {
     required this.screen,
     required this._readings,
     required this._permissions,
+    required this._explainScreen,
     required this._presence,
     required this._changes,
     required this._stage,
@@ -115,6 +116,7 @@ final class PhoneOnDevice implements Phone {
     required String Function(String agent) hiddenText,
     required ScreenBarLabels Function() screenLabels,
     required bool Function() mayWakeScreen,
+    required void Function() explainScreen,
     required BoardWords Function() soundLabels,
     Native? native,
     Clock clock = const SystemClock(),
@@ -317,6 +319,7 @@ final class PhoneOnDevice implements Phone {
         now: () => clock.now().toLocal(),
       ),
       permissions: permissions,
+      explainScreen: explainScreen,
       presence: presence,
       changes: changes,
       stage: stage,
@@ -376,6 +379,7 @@ final class PhoneOnDevice implements Phone {
 
   final Future<PhoneReadings> Function() _readings;
   final DevicePermissions _permissions;
+  final void Function() _explainScreen;
   final ScreenPresence _presence;
   final StreamController<void> _changes;
   final StageController _stage;
@@ -402,6 +406,17 @@ final class PhoneOnDevice implements Phone {
         requireAbility(abilities, ability);
         return _permissions.request(ability);
       });
+
+  /// Google Play wants the user to read what an agent does in other apps, and
+  /// where the content of the screen goes, before they come to that switch.
+  @override
+  Future<PermissionState> showWayTo(PhoneAbility ability) async {
+    if (ability != PhoneAbility.screen) return request(ability);
+    await _permissions.refresh();
+    final state = permission(ability);
+    if (state != PermissionState.granted) _explainScreen();
+    return state;
+  }
 
   @override
   Stream<void> get changes => _changes.stream;

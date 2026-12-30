@@ -82,6 +82,9 @@ final class FakePhone implements Phone {
   /// The permissions the user was asked for.
   final List<PhoneAbility> requested = [];
 
+  /// The switches that the user was led to for an agent.
+  final List<PhoneAbility> shownWays = [];
+
   PhoneReadings state = const PhoneReadings(
     network: PhoneNetwork.wifi,
     battery: 0.8,
@@ -176,6 +179,12 @@ final class FakePhone implements Phone {
     final answer = userAnswers[ability] ?? PermissionState.granted;
     setPermission(ability, answer);
     return answer;
+  }
+
+  @override
+  Future<PermissionState> showWayTo(PhoneAbility ability) async {
+    shownWays.add(ability);
+    return permission(ability);
   }
 
   @override

@@ -327,7 +327,7 @@
   "routinesKilometers": "{count} km",
   "routinesCostLooks": "Das Telefon sieht selbst nach und fragt den Agenten nur, wenn es etwas Neues gibt. Jedes Nachsehen braucht etwas Akku und Daten. Während die App geschlossen ist, kann es später passieren.",
   "routinesCostMessage": "Es zählen Nachrichten von Personen, die deinen Agenten schreiben dürfen. Der Agent wird jedes Mal gefragt, wenn eine passt, also sei in einem lebhaften Chat genau.",
-  "routinesCostPlace": "Das Telefon bemerkt den Ort selbst, das braucht also wenig Akku, kann aber einige Minuten dauern. Es funktioniert nur, wenn FlutterClaw immer den genauen Standort nutzen darf. Das Telefon fragt beim Speichern.",
+  "routinesCostPlace": "Das Telefon bemerkt den Ort selbst, das braucht also wenig Akku, kann aber einige Minuten dauern. Es funktioniert nur, wenn FlutterClaw immer den genauen Standort nutzen darf, auch wenn die App geschlossen ist. Das Telefon fragt beim Speichern.",
   "routinesCostSmallPlace": "Innerhalb von 50 m bemerkt das Telefon es oft spät.",
   "routinesCostAfter": "Sie läuft, wenn die andere gut endet, und bekommt deren Antwort. Bis zu 5 Routinen können aufeinander folgen.",
   "routinesCostCharger": "Das braucht keinen Akku. Während die App geschlossen ist, wird es bemerkt, sobald FlutterClaw wieder läuft.",

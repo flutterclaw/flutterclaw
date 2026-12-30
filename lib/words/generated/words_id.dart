@@ -2703,7 +2703,7 @@ class WordsId extends Words {
 
   @override
   String get appsOffText =>
-      'Agen Anda bisa membuka aplikasi, membacanya, mengetuk, dan mengetik, seperti Anda dengan jari. Untuk itu diperlukan izin yang hanya bisa Anda berikan.';
+      'Agen Anda bisa membuka aplikasi, membacanya, mengetuk, dan mengetik, seperti Anda dengan jari. Untuk itu agen memakai layanan aksesibilitas Android, yang hanya bisa Anda aktifkan sendiri. Isi layar aplikasi yang Anda izinkan dikirim ke penyedia AI Anda selama agen bekerja di sana.';
 
   @override
   String get appsBlockedTitle => 'Ponsel Anda tidak mengizinkannya';
@@ -2739,7 +2739,7 @@ class WordsId extends Words {
       'Kembali, ketuk tombolnya sekali lagi, lalu aktifkan FlutterClaw.';
 
   @override
-  String get appsOpenSettings => 'Buka setelan';
+  String get appsOpenSettings => 'Setuju dan buka setelan';
 
   @override
   String get appsTry => 'Coba';
@@ -10731,7 +10731,7 @@ class WordsId extends Words {
 
   @override
   String get routinesCostPlace =>
-      'Ponsel sendiri yang mengenali tempatnya, jadi baterai yang dipakai sedikit, tetapi bisa perlu beberapa menit. Hanya berfungsi jika FlutterClaw boleh selalu memakai lokasi akurat. Ponsel akan bertanya saat Anda menyimpan.';
+      'Ponsel sendiri yang mengenali tempatnya, jadi baterai yang dipakai sedikit, tetapi bisa perlu beberapa menit. Hanya berfungsi jika FlutterClaw boleh selalu memakai lokasi akurat, juga saat aplikasi ditutup. Ponsel akan bertanya saat Anda menyimpan.';
 
   @override
   String get routinesCostSmallPlace =>

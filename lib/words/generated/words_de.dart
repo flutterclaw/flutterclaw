@@ -2717,7 +2717,7 @@ class WordsDe extends Words {
 
   @override
   String get appsOffText =>
-      'Dein Agent kann eine App öffnen, sie lesen, tippen und schreiben, so wie du es mit dem Finger tust. Dafür braucht er eine Berechtigung, die nur du geben kannst.';
+      'Dein Agent kann eine App öffnen, sie lesen, tippen und schreiben, so wie du es mit dem Finger tust. Dafür nutzt er den Dienst für Bedienungshilfen von Android, den nur du einschalten kannst. Was auf dem Bildschirm der Apps steht, die du erlaubst, geht an deinen KI-Anbieter, solange ein Agent dort arbeitet.';
 
   @override
   String get appsBlockedTitle => 'Dein Telefon erlaubt es nicht';
@@ -2754,7 +2754,7 @@ class WordsDe extends Words {
       'Komm zurück, tippe noch einmal auf die Taste und aktiviere FlutterClaw.';
 
   @override
-  String get appsOpenSettings => 'Einstellungen öffnen';
+  String get appsOpenSettings => 'Zustimmen und Einstellungen öffnen';
 
   @override
   String get appsTry => 'Testen';
@@ -10806,7 +10806,7 @@ class WordsDe extends Words {
 
   @override
   String get routinesCostPlace =>
-      'Das Telefon bemerkt den Ort selbst, das braucht also wenig Akku, kann aber einige Minuten dauern. Es funktioniert nur, wenn FlutterClaw immer den genauen Standort nutzen darf. Das Telefon fragt beim Speichern.';
+      'Das Telefon bemerkt den Ort selbst, das braucht also wenig Akku, kann aber einige Minuten dauern. Es funktioniert nur, wenn FlutterClaw immer den genauen Standort nutzen darf, auch wenn die App geschlossen ist. Das Telefon fragt beim Speichern.';
 
   @override
   String get routinesCostSmallPlace =>

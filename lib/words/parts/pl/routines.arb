@@ -327,7 +327,7 @@
   "routinesKilometers": "{count} km",
   "routinesCostLooks": "Telefon sprawdza sam i pyta agenta tylko wtedy, gdy jest coś nowego. Każde sprawdzenie zużywa trochę baterii i danych. Gdy aplikacja jest zamknięta, sprawdzenia mogą się opóźniać.",
   "routinesCostMessage": "Liczą się wiadomości od osób, które mogą pisać do Twoich agentów. Agent jest pytany za każdym razem, gdy któraś pasuje, więc w ruchliwym czacie podaj dokładne warunki.",
-  "routinesCostPlace": "Telefon sam zauważa to miejsce, więc zużywa to mało baterii, ale może potrwać kilka minut. Działa tylko wtedy, gdy FlutterClaw może zawsze używać dokładnej lokalizacji. Telefon zapyta o to przy zapisywaniu.",
+  "routinesCostPlace": "Telefon sam zauważa to miejsce, więc zużywa to mało baterii, ale może potrwać kilka minut. Działa tylko wtedy, gdy FlutterClaw może zawsze używać dokładnej lokalizacji, także gdy aplikacja jest zamknięta. Telefon zapyta o to przy zapisywaniu.",
   "routinesCostSmallPlace": "W promieniu mniejszym niż 50 m telefon często zauważa to z opóźnieniem.",
   "routinesCostAfter": "Uruchamia się, gdy tamta zakończy się powodzeniem, i dostaje jej odpowiedź. Jedna po drugiej może następować do 5 rutyn.",
   "routinesCostCharger": "To nie zużywa baterii. Gdy aplikacja jest zamknięta, zostanie to zauważone, kiedy FlutterClaw znów będzie działać.",

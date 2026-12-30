@@ -19,12 +19,14 @@ void main() {
         .having((error) => error.message, 'message', contains(text)),
   );
 
-  test('the page opens and the agent hears that it can try again', () async {
+  test('a page opens and the agent hears that it can try again', () async {
     await expectLater(
       phone.ensure(PhoneAbility.screen),
       unavailable(Obstacle.switchedOff, 'try again when'),
     );
-    expect(phone.requested, [PhoneAbility.screen]);
+    // The app may explain it first, so it does not ask the system at once.
+    expect(phone.shownWays, [PhoneAbility.screen]);
+    expect(phone.requested, isEmpty);
   });
 
   test('a locked switch is explained', () async {
@@ -41,7 +43,7 @@ void main() {
       phone.ensure(PhoneAbility.screen),
       unavailable(Obstacle.needsScreen, 'under Accessibility'),
     );
-    expect(phone.requested, isEmpty);
+    expect(phone.shownWays, isEmpty);
   });
 
   test('what the phone blocks says so', () async {

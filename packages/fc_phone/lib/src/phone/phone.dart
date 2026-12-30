@@ -44,6 +44,11 @@ abstract interface class Phone {
   /// helps now, and does not wait for the user.
   Future<PermissionState> request(PhoneAbility ability);
 
+  /// Leads the user to the switch of [ability], because an agent needs it, and
+  /// does not wait for them. The app may show a page of its own first, which says
+  /// what the switch is for. Returns what is the case at the moment.
+  Future<PermissionState> showWayTo(PhoneAbility ability);
+
   /// Emits when [isOnScreen] or a [permission] changed. Broadcast.
   Stream<void> get changes;
 
@@ -206,11 +211,11 @@ extension PhoneAccess on Phone {
         '${ability.words} under "What agents can use".',
       );
     }
-    if (await request(ability) == PermissionState.granted) return;
+    if (await showWayTo(ability) == PermissionState.granted) return;
     throw PhoneUnavailable(
       Obstacle.switchedOff,
-      '$steps The page is open on the phone now. Tell them, and try again when '
-      'they say that it is on.',
+      '$steps The page that leads there is open on the phone now. Tell them, and '
+      'try again when they say that it is on.',
     );
   }
 

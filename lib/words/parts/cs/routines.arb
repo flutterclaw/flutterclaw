@@ -327,7 +327,7 @@
   "routinesKilometers": "{count} km",
   "routinesCostLooks": "Telefon kontroluje sám a agenta se ptá, jen když je tam něco nového. Každá kontrola spotřebuje trochu baterie a dat. Když je aplikace zavřená, kontroly se mohou opozdit.",
   "routinesCostMessage": "Počítají se zprávy od lidí, kteří smějí psát vašim agentům. Agent se ptá pokaždé, když některá vyhovuje, takže v rušném chatu buďte přesní.",
-  "routinesCostPlace": "Telefon si místa všimne sám, takže to spotřebuje málo baterie, ale může to trvat několik minut. Funguje to jen tehdy, když FlutterClaw smí vždy používat přesnou polohu. Telefon se zeptá při ukládání.",
+  "routinesCostPlace": "Telefon si místa všimne sám, takže to spotřebuje málo baterie, ale může to trvat několik minut. Funguje to jen tehdy, když FlutterClaw smí vždy používat přesnou polohu, i když je aplikace zavřená. Telefon se zeptá při ukládání.",
   "routinesCostSmallPlace": "V okruhu menším než 50 m si toho telefon často všimne pozdě.",
   "routinesCostAfter": "Spustí se, když ta druhá dobře skončí, a dostane její odpověď. Za sebou může následovat až 5 rutin.",
   "routinesCostCharger": "Nespotřebovává to baterii. Když je aplikace zavřená, všimne si toho, až FlutterClaw zase poběží.",

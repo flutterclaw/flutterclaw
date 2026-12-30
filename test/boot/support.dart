@@ -149,7 +149,11 @@ final class AppPhone {
   Exception? obstacle;
   void Function()? beforeObstacle;
 
+  /// What the app has told its phone.
+  late PhoneSetting setting;
+
   Future<PhoneParts> _makePhone(PhoneSetting setting) async {
+    this.setting = setting;
     if (obstacle case final obstacle?) {
       this.obstacle = null;
       beforeObstacle?.call();

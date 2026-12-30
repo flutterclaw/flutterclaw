@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="screen_label">FlutterClaw ekran denetimi</string>
-    <string name="screen_description">Ajanlarınızdan birinden başka bir uygulamada bir şey yapmasını istediğinizde, ajanın o uygulamada görünenleri görmesini ve bunlara dokunmasını sağlar. Ekranın kenarındaki çubukta bunu hangi ajanın yaptığı yazar ve ajanı durduran bir düğme bulunur; ekrana dokunduğunuzda da ajan duraklar. Ajanlar parolaları asla görmez; parola yöneticilerini, ödeme uygulamalarını ve sistemin izin sorularını kullanamaz.</string>
+    <string name="screen_description">Ajanlarınızdan birinden başka bir uygulamada bir şey yapmasını istediğinizde, ajanın o uygulamada görünenleri görmesini ve bunlara dokunmasını sağlar. Ekranın kenarındaki çubukta bunu hangi ajanın yaptığı yazar ve ajanı durduran bir düğme bulunur; ekrana dokunduğunuzda da ajan duraklar. Her uygulamaya adıyla siz izin verirsiniz. Ajan bu uygulamalarda çalışırken ekranda görünenler, seçtiğiniz yapay zekâ sağlayıcısına gider.</string>
     <string name="screen_summary">Bir ajan sizin için başka uygulamaları kullanabilir</string>
 </resources>

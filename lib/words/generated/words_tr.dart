@@ -2713,7 +2713,7 @@ class WordsTr extends Words {
 
   @override
   String get appsOffText =>
-      'Ajanınız, sizin parmağınızla yaptığınız gibi bir uygulamayı açabilir, okuyabilir, dokunabilir ve yazabilir. Bunun için yalnızca sizin verebileceğiniz bir izin gerekir.';
+      'Ajanınız, sizin parmağınızla yaptığınız gibi bir uygulamayı açabilir, okuyabilir, dokunabilir ve yazabilir. Bunun için Android’in erişilebilirlik hizmetini kullanır; bu hizmeti yalnızca siz açabilirsiniz. Bir ajan izin verdiğiniz uygulamalarda çalışırken ekranda görünenler yapay zekâ sağlayıcınıza gider.';
 
   @override
   String get appsBlockedTitle => 'Telefonunuz buna izin vermiyor';
@@ -2749,7 +2749,7 @@ class WordsTr extends Words {
       'Geri dönün, düğmeye bir kez daha dokunun ve FlutterClaw’u açın.';
 
   @override
-  String get appsOpenSettings => 'Ayarları aç';
+  String get appsOpenSettings => 'Kabul et ve ayarları aç';
 
   @override
   String get appsTry => 'Dene';
@@ -10765,7 +10765,7 @@ class WordsTr extends Words {
 
   @override
   String get routinesCostPlace =>
-      'Yeri telefonun kendisi fark eder, bu yüzden az pil harcar, ama birkaç dakika sürebilir. Yalnızca FlutterClaw’un kesin konumu her zaman kullanmasına izin varsa çalışır. Kaydettiğinizde telefon sorar.';
+      'Yeri telefonun kendisi fark eder, bu yüzden az pil harcar, ama birkaç dakika sürebilir. Yalnızca FlutterClaw’un kesin konumu, uygulama kapalıyken de, her zaman kullanmasına izin varsa çalışır. Kaydettiğinizde telefon sorar.';
 
   @override
   String get routinesCostSmallPlace =>

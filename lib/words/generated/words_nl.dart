@@ -2712,7 +2712,7 @@ class WordsNl extends Words {
 
   @override
   String get appsOffText =>
-      'Je agent kan een app openen, lezen, tikken en typen, zoals jij dat met een vinger doet. Daarvoor is een toestemming nodig die alleen jij kunt geven.';
+      'Je agent kan een app openen, lezen, tikken en typen, zoals jij dat met een vinger doet. Daarvoor gebruikt hij de toegankelijkheidsservice van Android, die alleen jij kunt aanzetten. Wat er op het scherm staat van de apps die je toestaat, gaat naar je AI-aanbieder zolang een agent daar werkt.';
 
   @override
   String get appsBlockedTitle => 'Je telefoon staat het niet toe';
@@ -2749,7 +2749,7 @@ class WordsNl extends Words {
       'Kom terug, tik nog een keer op de knop en zet FlutterClaw aan.';
 
   @override
-  String get appsOpenSettings => 'Instellingen openen';
+  String get appsOpenSettings => 'Akkoord en instellingen openen';
 
   @override
   String get appsTry => 'Uitproberen';
@@ -10784,7 +10784,7 @@ class WordsNl extends Words {
 
   @override
   String get routinesCostPlace =>
-      'De telefoon merkt de plek zelf op, dus dit kost weinig batterij, maar het kan enkele minuten duren. Het werkt alleen als FlutterClaw altijd de exacte locatie mag gebruiken. De telefoon vraagt dat als je opslaat.';
+      'De telefoon merkt de plek zelf op, dus dit kost weinig batterij, maar het kan enkele minuten duren. Het werkt alleen als FlutterClaw altijd de exacte locatie mag gebruiken, ook als de app gesloten is. De telefoon vraagt dat als je opslaat.';
 
   @override
   String get routinesCostSmallPlace =>

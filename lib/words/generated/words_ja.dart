@@ -2623,7 +2623,7 @@ class WordsJa extends Words {
 
   @override
   String get appsOffText =>
-      'エージェントは、指で操作するのと同じように、アプリを開き、内容を読み、タップや入力ができます。それには、あなただけが与えられる権限が必要です。';
+      'エージェントは、指で操作するのと同じように、アプリを開き、内容を読み、タップや入力ができます。それには、あなただけがオンにできるAndroidのユーザー補助サービスを使います。エージェントが操作している間、許可したアプリの画面の内容は、お使いのAIプロバイダに送られます。';
 
   @override
   String get appsBlockedTitle => 'お使いのスマートフォンでは許可されていません';
@@ -2657,7 +2657,7 @@ class WordsJa extends Words {
   String get appsStepAgain => '戻って、ボタンをもう一度タップし、FlutterClawをオンにします。';
 
   @override
-  String get appsOpenSettings => '設定を開く';
+  String get appsOpenSettings => '同意して設定を開く';
 
   @override
   String get appsTry => '試す';
@@ -10453,7 +10453,7 @@ class WordsJa extends Words {
 
   @override
   String get routinesCostPlace =>
-      '場所はスマートフォン自体が検知するため、バッテリーはあまり使いませんが、数分かかることがあります。FlutterClawが常に正確な位置情報を使える場合にのみ機能します。保存するときにスマートフォンが確認します。';
+      '場所はスマートフォン自体が検知するため、バッテリーはあまり使いませんが、数分かかることがあります。アプリを閉じている間も含めて、FlutterClawが常に正確な位置情報を使える場合にのみ機能します。保存するときにスマートフォンが確認します。';
 
   @override
   String get routinesCostSmallPlace => '50 m以内だと、スマートフォンの検知が遅れることがよくあります。';

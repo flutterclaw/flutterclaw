@@ -327,7 +327,7 @@
   "routinesKilometers": "{count} km",
   "routinesCostLooks": "De telefoon kijkt zelf en vraagt de agent alleen als er iets nieuws is. Elke keer kijken kost wat batterij en data. Terwijl de app gesloten is, kan het later gebeuren.",
   "routinesCostMessage": "Berichten van mensen die aan je agents mogen schrijven tellen mee. De agent wordt elke keer gevraagd als er een past, dus wees precies in een drukke chat.",
-  "routinesCostPlace": "De telefoon merkt de plek zelf op, dus dit kost weinig batterij, maar het kan enkele minuten duren. Het werkt alleen als FlutterClaw altijd de exacte locatie mag gebruiken. De telefoon vraagt dat als je opslaat.",
+  "routinesCostPlace": "De telefoon merkt de plek zelf op, dus dit kost weinig batterij, maar het kan enkele minuten duren. Het werkt alleen als FlutterClaw altijd de exacte locatie mag gebruiken, ook als de app gesloten is. De telefoon vraagt dat als je opslaat.",
   "routinesCostSmallPlace": "Binnen 50 m merkt de telefoon het vaak te laat.",
   "routinesCostAfter": "Deze draait als de andere goed eindigt, en krijgt het antwoord ervan. Tot 5 routines kunnen op elkaar volgen.",
   "routinesCostCharger": "Dit kost geen batterij. Terwijl de app gesloten is, wordt het opgemerkt zodra FlutterClaw weer draait.",

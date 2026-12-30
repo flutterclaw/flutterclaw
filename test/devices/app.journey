@@ -196,7 +196,7 @@ android: tap What agents can use
 android: tap Use other apps
 android: see Not turned on yet
 android: shot other-apps-off
-android: tap Open the settings
+android: tap Agree and open the settings
 android: shot other-apps-switch
 android: shell settings put secure enabled_accessibility_services ai.flutterclaw.flutterclaw/ai.flutterclaw.flutterclaw.FlutterClawAccessibilityService
 android: shell settings put secure accessibility_enabled 1

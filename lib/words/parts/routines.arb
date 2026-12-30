@@ -1310,7 +1310,7 @@
   },
   "routinesCostLooks": "The phone looks by itself and asks the agent only when something new is there. Each look uses a little battery and data. While the app is closed, looks can come later.",
   "routinesCostMessage": "Messages from people who may write to your agents count. The agent is asked each time one fits, so be precise in a busy chat.",
-  "routinesCostPlace": "The phone itself notices the place, so this uses little battery, but it can take some minutes. It works only if FlutterClaw may always use the exact location. The phone asks when you save.",
+  "routinesCostPlace": "The phone itself notices the place, so this uses little battery, but it can take some minutes. It works only if FlutterClaw may always use the exact location, also when the app is closed. The phone asks when you save.",
   "routinesCostSmallPlace": "Within 50 m, the phone often notices it late.",
   "routinesCostAfter": "It runs when the other one ends well, and gets its answer. Up to 5 routines can follow one another.",
   "routinesCostCharger": "This uses no battery. While the app is closed, it is noticed when FlutterClaw runs again.",

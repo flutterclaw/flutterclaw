@@ -326,7 +326,9 @@ language of the app.
 | Per turn, in the user message | Time, battery, channel, quoted message, link previews |
 
 A tool of the platform can have a sentence there (`HostTool.note`), also while it cannot be used: so an
-agent knows that it could use other apps, and tells its user how to turn that on. A session that began
+agent knows that it could use other apps, and tells its user how to turn that on. If it uses the tool all the
+same while the app is on the screen, the app shows its own page **Use other apps** (`Phone.showWayTo`), never the settings of Android
+at once: Google Play wants the user to read first what an agent sees there and where that goes, and to agree. A session that began
 before finds the tool with `tool_search` once it is on.
 
 The agent answers in the language of the message. The language of the app counts when that tells

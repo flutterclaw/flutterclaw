@@ -327,7 +327,7 @@
   "routinesKilometers": "{count} km",
   "routinesCostLooks": "Ponsel memeriksa sendiri dan baru bertanya ke agen kalau ada yang baru. Setiap pemeriksaan memakai sedikit baterai dan data. Saat aplikasi ditutup, pemeriksaan bisa tertunda.",
   "routinesCostMessage": "Pesan dari orang yang boleh mengirim pesan ke agen Anda ikut dihitung. Agen ditanya setiap kali ada yang cocok, jadi buat syaratnya spesifik untuk chat yang ramai.",
-  "routinesCostPlace": "Ponsel sendiri yang mengenali tempatnya, jadi baterai yang dipakai sedikit, tetapi bisa perlu beberapa menit. Hanya berfungsi jika FlutterClaw boleh selalu memakai lokasi akurat. Ponsel akan bertanya saat Anda menyimpan.",
+  "routinesCostPlace": "Ponsel sendiri yang mengenali tempatnya, jadi baterai yang dipakai sedikit, tetapi bisa perlu beberapa menit. Hanya berfungsi jika FlutterClaw boleh selalu memakai lokasi akurat, juga saat aplikasi ditutup. Ponsel akan bertanya saat Anda menyimpan.",
   "routinesCostSmallPlace": "Dalam jarak 50 m, ponsel sering terlambat menyadarinya.",
   "routinesCostAfter": "Berjalan saat rutinitas yang lain berakhir dengan baik, dan menerima jawabannya. Hingga 5 rutinitas bisa berurutan.",
   "routinesCostCharger": "Ini tidak memakai baterai. Saat aplikasi ditutup, hal ini baru dikenali ketika FlutterClaw berjalan lagi.",

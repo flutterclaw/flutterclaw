@@ -327,7 +327,7 @@
   "routinesKilometers": "{count} km",
   "routinesCostLooks": "Il telefono controlla da solo e chiede all’agente solo quando c’è qualcosa di nuovo. Ogni controllo consuma un po’ di batteria e di dati. Mentre l’app è chiusa, i controlli possono arrivare più tardi.",
   "routinesCostMessage": "Contano i messaggi delle persone che possono scrivere ai tuoi agenti. L’agente viene interpellato ogni volta che un messaggio corrisponde, quindi indica qualcosa di preciso se la chat è molto attiva.",
-  "routinesCostPlace": "È il telefono stesso ad accorgersi del luogo, quindi consuma poca batteria, ma può volerci qualche minuto. Funziona solo se FlutterClaw può usare sempre la posizione esatta. Il telefono lo chiede quando salvi.",
+  "routinesCostPlace": "È il telefono stesso ad accorgersi del luogo, quindi consuma poca batteria, ma può volerci qualche minuto. Funziona solo se FlutterClaw può usare sempre la posizione esatta, anche con l’app chiusa. Il telefono lo chiede quando salvi.",
   "routinesCostSmallPlace": "Entro 50 m, il telefono spesso se ne accorge tardi.",
   "routinesCostAfter": "Viene eseguita quando l’altra finisce bene, e ne riceve la risposta. Possono susseguirsi fino a 5 routine.",
   "routinesCostCharger": "Non consuma batteria. Se l’app è chiusa, viene rilevato quando FlutterClaw torna in funzione.",

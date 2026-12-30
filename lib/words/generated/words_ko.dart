@@ -2621,7 +2621,7 @@ class WordsKo extends Words {
 
   @override
   String get appsOffText =>
-      '에이전트는 손가락으로 하듯이 앱을 열고, 읽고, 탭하고, 입력할 수 있어요. 그러려면 나만 줄 수 있는 권한이 필요해요.';
+      '에이전트는 손가락으로 하듯이 앱을 열고, 읽고, 탭하고, 입력할 수 있어요. 그러려면 나만 켤 수 있는 Android 접근성 서비스를 사용해요. 에이전트가 작업하는 동안 내가 허용한 앱의 화면 내용은 내 AI 제공업체로 전송돼요.';
 
   @override
   String get appsBlockedTitle => '휴대폰에서 허용하지 않아요';
@@ -2655,7 +2655,7 @@ class WordsKo extends Words {
   String get appsStepAgain => '돌아와서 버튼을 한 번 더 탭하고 FlutterClaw를 켜세요.';
 
   @override
-  String get appsOpenSettings => '설정 열기';
+  String get appsOpenSettings => '동의하고 설정 열기';
 
   @override
   String get appsTry => '해 보기';
@@ -10456,7 +10456,7 @@ class WordsKo extends Words {
 
   @override
   String get routinesCostPlace =>
-      '장소는 휴대폰이 직접 알아차려서 배터리를 거의 쓰지 않지만, 몇 분 걸릴 수 있어요. FlutterClaw가 정확한 위치를 항상 사용할 수 있어야만 작동해요. 저장할 때 휴대폰이 물어봐요.';
+      '장소는 휴대폰이 직접 알아차려서 배터리를 거의 쓰지 않지만, 몇 분 걸릴 수 있어요. 앱이 닫혀 있을 때도 FlutterClaw가 정확한 위치를 항상 사용할 수 있어야만 작동해요. 저장할 때 휴대폰이 물어봐요.';
 
   @override
   String get routinesCostSmallPlace => '50 m 이내에서는 휴대폰이 늦게 알아차리는 경우가 많아요.';

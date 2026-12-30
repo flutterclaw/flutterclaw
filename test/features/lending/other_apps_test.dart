@@ -46,9 +46,17 @@ void main() {
     final app = TestApp()..fillWithSamples();
     off(app);
     await app.pump(tester, at: _page, look: _tall);
+    // Google Play wants this said, and agreed to, before the switch.
+    expect(
+      find.textContaining(
+        'accessibility service of Android, which only you can turn on. What is '
+        'on the screen of the apps you allow goes to your AI provider',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Not turned on yet'), findsOneWidget);
     expect(find.textContaining('Allow restricted settings'), findsNothing);
-    await _tap(tester, 'Open the settings');
+    await _tap(tester, 'Agree and open the settings');
     expect(app.phone.requested, [PhoneAbility.screen]);
     app.phone.setPermission(PhoneAbility.screen, PermissionState.granted);
     await tester.pumpAndSettle();
@@ -67,7 +75,7 @@ void main() {
     off(app, SwitchState.blocked);
     await app.pump(tester, at: _page, look: _tall);
     expect(find.textContaining('Advanced Protection'), findsOneWidget);
-    expect(find.text('Open the settings'), findsNothing);
+    expect(find.text('Agree and open the settings'), findsNothing);
   });
 
   testWidgets('shows what is allowed and takes it back', (tester) async {

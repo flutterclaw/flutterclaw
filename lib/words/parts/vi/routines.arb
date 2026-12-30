@@ -327,7 +327,7 @@
   "routinesKilometers": "{count} km",
   "routinesCostLooks": "Điện thoại tự kiểm tra và chỉ hỏi trợ lý khi có gì mới. Mỗi lần kiểm tra tốn một ít pin và dữ liệu. Khi ứng dụng đã đóng, việc kiểm tra có thể trễ hơn.",
   "routinesCostMessage": "Tính cả tin nhắn từ những người được nhắn cho trợ lý của bạn. Trợ lý được hỏi mỗi khi có tin phù hợp, nên hãy đặt điều kiện thật cụ thể nếu cuộc trò chuyện đông tin.",
-  "routinesCostPlace": "Chính điện thoại nhận ra địa điểm, nên tốn ít pin, nhưng có thể mất vài phút. Chỉ hoạt động nếu FlutterClaw được luôn luôn dùng vị trí chính xác. Điện thoại sẽ hỏi khi bạn lưu.",
+  "routinesCostPlace": "Chính điện thoại nhận ra địa điểm, nên tốn ít pin, nhưng có thể mất vài phút. Chỉ hoạt động nếu FlutterClaw được luôn luôn dùng vị trí chính xác, cả khi ứng dụng đã đóng. Điện thoại sẽ hỏi khi bạn lưu.",
   "routinesCostSmallPlace": "Trong phạm vi 50 m, điện thoại thường nhận ra muộn.",
   "routinesCostAfter": "Việc này chạy khi việc kia kết thúc tốt, và nhận câu trả lời của việc đó. Có thể nối tiếp tối đa 5 việc tự động.",
   "routinesCostCharger": "Việc này không tốn pin. Khi ứng dụng đã đóng, việc này được nhận ra khi FlutterClaw chạy lại.",

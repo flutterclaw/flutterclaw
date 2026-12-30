@@ -188,6 +188,8 @@ final class AppCore {
         agentOf: _agentCalled,
         words: () => host.words,
         mayWakeScreen: () => ScreenWaking.isOn(phone, preferences),
+        explainScreen: () =>
+            navigator.cover(const SettingsCover([OtherAppsSpot()])),
       ),
     );
     _closers.add(parts.close);

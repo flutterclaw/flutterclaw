@@ -93,6 +93,7 @@ final class PhoneSetting {
     required this.agentOf,
     required this.words,
     required this.mayWakeScreen,
+    required this.explainScreen,
   });
 
   final Preferences preferences;
@@ -112,6 +113,10 @@ final class PhoneSetting {
 
   /// Whether an agent may switch on the screen for an errand in other apps.
   final bool Function() mayWakeScreen;
+
+  /// Shows the page that says what an agent does in other apps, and has the way
+  /// to the switch.
+  final void Function() explainScreen;
 }
 
 typedef PhoneMaker = Future<PhoneParts> Function(PhoneSetting setting);
@@ -213,6 +218,7 @@ PhoneMaker realPhone({
       );
     },
     mayWakeScreen: setting.mayWakeScreen,
+    explainScreen: setting.explainScreen,
     soundLabels: () {
       final words = setting.words();
       return (

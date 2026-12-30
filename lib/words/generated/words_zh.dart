@@ -2586,7 +2586,8 @@ class WordsZh extends Words {
   String get appsOffTitle => '尚未开启';
 
   @override
-  String get appsOffText => '你的智能体可以打开应用、读取内容、点按和输入，就像你用手指操作一样。这需要一项只有你能授予的权限。';
+  String get appsOffText =>
+      '你的智能体可以打开应用、读取内容、点按和输入，就像你用手指操作一样。为此它使用 Android 的无障碍服务，只有你能开启。智能体在你允许的应用中操作时，屏幕上的内容会发送给你的 AI 提供商。';
 
   @override
   String get appsBlockedTitle => '你的手机不允许';
@@ -2617,7 +2618,7 @@ class WordsZh extends Words {
   String get appsStepAgain => '回来后再点一次按钮，然后开启 FlutterClaw。';
 
   @override
-  String get appsOpenSettings => '打开设置';
+  String get appsOpenSettings => '同意并打开设置';
 
   @override
   String get appsTry => '试一下';
@@ -10293,7 +10294,7 @@ class WordsZh extends Words {
 
   @override
   String get routinesCostPlace =>
-      '地点由手机自己感知，因此耗电很少，但可能需要几分钟。只有当 FlutterClaw 可以始终使用精确位置时才有效。保存时手机会询问你。';
+      '地点由手机自己感知，因此耗电很少，但可能需要几分钟。只有当 FlutterClaw 可以始终使用精确位置时才有效，应用关闭时也一样。保存时手机会询问你。';
 
   @override
   String get routinesCostSmallPlace => '范围在 50 米以内时，手机常常会较晚察觉。';

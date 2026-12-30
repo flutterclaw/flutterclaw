@@ -4393,7 +4393,7 @@ abstract class Words {
   /// No description provided for @appsOffText.
   ///
   /// In en, this message translates to:
-  /// **'Your agent can open an app, read it, tap and type, like you do with a finger. It needs a permission that only you can give.'**
+  /// **'Your agent can open an app, read it, tap and type, like you do with a finger. For this it uses the accessibility service of Android, which only you can turn on. What is on the screen of the apps you allow goes to your AI provider while an agent works there.'**
   String get appsOffText;
 
   /// No description provided for @appsBlockedTitle.
@@ -4453,7 +4453,7 @@ abstract class Words {
   /// No description provided for @appsOpenSettings.
   ///
   /// In en, this message translates to:
-  /// **'Open the settings'**
+  /// **'Agree and open the settings'**
   String get appsOpenSettings;
 
   /// No description provided for @appsTry.
@@ -17137,7 +17137,7 @@ abstract class Words {
   /// No description provided for @routinesCostPlace.
   ///
   /// In en, this message translates to:
-  /// **'The phone itself notices the place, so this uses little battery, but it can take some minutes. It works only if FlutterClaw may always use the exact location. The phone asks when you save.'**
+  /// **'The phone itself notices the place, so this uses little battery, but it can take some minutes. It works only if FlutterClaw may always use the exact location, also when the app is closed. The phone asks when you save.'**
   String get routinesCostPlace;
 
   /// No description provided for @routinesCostSmallPlace.
