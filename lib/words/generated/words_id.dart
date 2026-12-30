@@ -11540,11 +11540,6 @@ class WordsId extends Words {
       'Pesan bisa terlambat sampai. Izinkan aplikasi berjalan di latar belakang.';
 
   @override
-  String serverMessengerProblem(String name) {
-    return '$name perlu diperhatikan';
-  }
-
-  @override
   String get serverMessengers => 'Perpesanan';
 
   @override

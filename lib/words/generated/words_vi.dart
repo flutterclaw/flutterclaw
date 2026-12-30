@@ -11509,11 +11509,6 @@ class WordsVi extends Words {
       'Tin nhắn có thể đến trễ. Hãy cho phép ứng dụng chạy nền.';
 
   @override
-  String serverMessengerProblem(String name) {
-    return '$name cần chú ý';
-  }
-
-  @override
   String get serverMessengers => 'Ứng dụng nhắn tin';
 
   @override

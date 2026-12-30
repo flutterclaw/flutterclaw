@@ -2965,7 +2965,6 @@
   "serverRequests": "{count, plural, one{{count} Anfrage wartet auf dich} other{{count} Anfragen warten auf dich}}",
   "serverBatteryHeld": "Android bremst diese App",
   "serverBatteryHeldWhy": "Nachrichten können verspätet ankommen. Erlaube der App, im Hintergrund zu laufen.",
-  "serverMessengerProblem": "{name}: bitte prüfen",
   "serverMessengers": "Messenger",
   "serverMessengersWhy": "Schreibe deinen Agenten aus einer App, die du jeden Tag nutzt.",
   "serverConnect": "Messenger verbinden",

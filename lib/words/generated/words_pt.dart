@@ -11640,11 +11640,6 @@ class WordsPt extends Words {
       'As mensagens podem chegar atrasadas. Permita que o app funcione em segundo plano.';
 
   @override
-  String serverMessengerProblem(String name) {
-    return '$name requer atenção';
-  }
-
-  @override
   String get serverMessengers => 'Apps de mensagens';
 
   @override

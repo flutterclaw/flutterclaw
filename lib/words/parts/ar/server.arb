@@ -55,7 +55,6 @@
   "serverRequests": "{count, plural, zero{{count} طلب بانتظارك} one{طلب واحد بانتظارك} two{طلبان بانتظارك} few{{count} طلبات بانتظارك} many{{count} طلبًا بانتظارك} other{{count} طلب بانتظارك}}",
   "serverBatteryHeld": "Android يبطئ هذا التطبيق",
   "serverBatteryHeldWhy": "قد تصل الرسائل متأخرة. اسمح للتطبيق بالعمل في الخلفية.",
-  "serverMessengerProblem": "{name} يتطلب الانتباه",
   "serverMessengers": "المراسلة",
   "serverMessengersWhy": "راسل وكلاءك من تطبيق تستخدمه كل يوم.",
   "serverConnect": "ربط تطبيق مراسلة",

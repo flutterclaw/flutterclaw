@@ -2965,7 +2965,6 @@
   "serverRequests": "{count, plural, one{{count} verzoek wacht op je} other{{count} verzoeken wachten op je}}",
   "serverBatteryHeld": "Android remt deze app af",
   "serverBatteryHeldWhy": "Berichten kunnen te laat aankomen. Sta toe dat de app op de achtergrond draait.",
-  "serverMessengerProblem": "{name} vraagt aandacht",
   "serverMessengers": "Berichtenapps",
   "serverMessengersWhy": "Schrijf aan je agents vanuit een app die je elke dag gebruikt.",
   "serverConnect": "Een berichtenapp koppelen",

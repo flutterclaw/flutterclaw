@@ -55,7 +55,6 @@
   "serverRequests": "{count, plural, one{{count} žádost na vás čeká} few{{count} žádosti na vás čekají} many{{count} žádosti na vás čeká} other{{count} žádostí na vás čeká}}",
   "serverBatteryHeld": "Android tuto aplikaci zpomaluje",
   "serverBatteryHeldWhy": "Zprávy mohou přicházet se zpožděním. Povolte aplikaci běžet na pozadí.",
-  "serverMessengerProblem": "{name} vyžaduje pozornost",
   "serverMessengers": "Komunikační aplikace",
   "serverMessengersWhy": "Pište agentům z aplikace, kterou používáte každý den.",
   "serverConnect": "Připojit komunikační aplikaci",

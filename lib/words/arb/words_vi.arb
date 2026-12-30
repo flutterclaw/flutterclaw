@@ -2965,7 +2965,6 @@
   "serverRequests": "{count, plural, other{{count} yêu cầu đang chờ bạn}}",
   "serverBatteryHeld": "Android làm chậm ứng dụng này",
   "serverBatteryHeldWhy": "Tin nhắn có thể đến trễ. Hãy cho phép ứng dụng chạy nền.",
-  "serverMessengerProblem": "{name} cần chú ý",
   "serverMessengers": "Ứng dụng nhắn tin",
   "serverMessengersWhy": "Nhắn cho trợ lý từ ứng dụng bạn dùng hằng ngày.",
   "serverConnect": "Kết nối ứng dụng nhắn tin",

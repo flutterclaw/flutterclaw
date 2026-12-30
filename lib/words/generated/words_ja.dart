@@ -11237,11 +11237,6 @@ class WordsJa extends Words {
       'メッセージが遅れて届くことがあります。アプリのバックグラウンド実行を許可してください。';
 
   @override
-  String serverMessengerProblem(String name) {
-    return '$nameは対応が必要です';
-  }
-
-  @override
   String get serverMessengers => 'メッセージアプリ';
 
   @override

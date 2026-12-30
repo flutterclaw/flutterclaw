@@ -55,7 +55,6 @@
   "serverRequests": "{count, plural, other{{count} permintaan menunggu Anda}}",
   "serverBatteryHeld": "Android memperlambat aplikasi ini",
   "serverBatteryHeldWhy": "Pesan bisa terlambat sampai. Izinkan aplikasi berjalan di latar belakang.",
-  "serverMessengerProblem": "{name} perlu diperhatikan",
   "serverMessengers": "Perpesanan",
   "serverMessengersWhy": "Kirim pesan ke agen Anda dari aplikasi yang Anda pakai setiap hari.",
   "serverConnect": "Hubungkan aplikasi perpesanan",

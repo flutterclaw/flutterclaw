@@ -2965,7 +2965,6 @@
   "serverRequests": "{count, plural, one{{count} запит чекає на вас} few{{count} запити чекають на вас} many{{count} запитів чекають на вас} other{{count} запиту чекають на вас}}",
   "serverBatteryHeld": "Android стримує цей застосунок",
   "serverBatteryHeldWhy": "Повідомлення можуть надходити із запізненням. Дозвольте застосунку працювати у фоні.",
-  "serverMessengerProblem": "{name}: потребує уваги",
   "serverMessengers": "Месенджери",
   "serverMessengersWhy": "Пишіть своїм агентам із застосунку, яким користуєтеся щодня.",
   "serverConnect": "Підключити месенджер",

@@ -11744,15 +11744,18 @@
   "@routinesKeyLine": {
     "description": "Label of a header line that contains the key"
   },
-  "routinesExampleLook": "Look around every 30 minutes",
+  "routinesExampleLook": "Check for things to do",
   "@routinesExampleLook": {
-    "description": "Name of an example"
+    "description": "Name of an example. “Every 30 minutes” stands below it"
   },
   "routinesExampleLookPrompt": "Read HEARTBEAT.md in the workspace and do what it says, as far as it is time for it. If there is nothing to do or nothing I should know, reply with [SILENT].",
   "@routinesExampleLookPrompt": {
     "description": "Instruction for an agent. Keep “HEARTBEAT.md” and “[SILENT]”"
   },
-  "routinesExampleLookCost": "Looking around every 30 minutes asks the AI provider 48 times a day or more, also when there is nothing to do. A routine that waits for something asks only when it happens.",
+  "routinesExampleLookCost": "“Check for things to do” uses your AI account 48 times a day or more, even when nothing is due.",
+  "@routinesExampleLookCost": {
+    "description": "Quotes “routinesExampleLook”"
+  },
   "searchHint": "Chats, agents, settings",
   "@searchHint": {
     "description": "In the empty search field: what can be found"
@@ -12073,15 +12076,6 @@
     "description": "A row that leads to the setting for battery use"
   },
   "serverBatteryHeldWhy": "Messages can arrive late. Allow the app to run in the background.",
-  "serverMessengerProblem": "{name} needs attention",
-  "@serverMessengerProblem": {
-    "description": "{name} is a messenger",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "serverMessengers": "Messengers",
   "serverMessengersWhy": "Write to your agents from an app you use every day.",
   "serverConnect": "Connect a messenger",
@@ -13138,7 +13132,7 @@
     "description": "Switch: the Enter key of the keyboard sends the message"
   },
   "settingsLookLanguage": "Language",
-  "settingsPrivacyHeadline": "Your agents work on your devices. Only the model is elsewhere.",
+  "settingsPrivacyHeadline": "Your agents work on your devices. Only the AI itself is elsewhere.",
   "settingsPrivacyWhere": "Where your data goes",
   "settingsPrivacyPhone": "This phone",
   "@settingsPrivacyPhone": {

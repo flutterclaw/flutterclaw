@@ -11558,11 +11558,6 @@ class WordsHi extends Words {
       'मैसेज देर से पहुँच सकते हैं। ऐप को बैकग्राउंड में चलने की अनुमति दें।';
 
   @override
-  String serverMessengerProblem(String name) {
-    return '$name पर ध्यान देना ज़रूरी';
-  }
-
-  @override
   String get serverMessengers => 'मैसेजिंग';
 
   @override

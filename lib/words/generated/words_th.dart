@@ -11429,11 +11429,6 @@ class WordsTh extends Words {
       'ข้อความอาจมาช้า อนุญาตให้แอปทำงานในเบื้องหลัง';
 
   @override
-  String serverMessengerProblem(String name) {
-    return '$name ต้องตรวจสอบ';
-  }
-
-  @override
   String get serverMessengers => 'แอปส่งข้อความ';
 
   @override

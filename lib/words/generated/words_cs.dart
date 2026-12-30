@@ -11666,11 +11666,6 @@ class WordsCs extends Words {
       'Zprávy mohou přicházet se zpožděním. Povolte aplikaci běžet na pozadí.';
 
   @override
-  String serverMessengerProblem(String name) {
-    return '$name vyžaduje pozornost';
-  }
-
-  @override
   String get serverMessengers => 'Komunikační aplikace';
 
   @override

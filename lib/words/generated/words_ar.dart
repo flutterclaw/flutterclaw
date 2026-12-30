@@ -11708,11 +11708,6 @@ class WordsAr extends Words {
       'قد تصل الرسائل متأخرة. اسمح للتطبيق بالعمل في الخلفية.';
 
   @override
-  String serverMessengerProblem(String name) {
-    return '$name يتطلب الانتباه';
-  }
-
-  @override
   String get serverMessengers => 'المراسلة';
 
   @override

@@ -2965,7 +2965,6 @@
   "serverRequests": "{count, plural, one{1 solicitud te espera} other{{count} solicitudes te esperan}}",
   "serverBatteryHeld": "Android frena esta app",
   "serverBatteryHeldWhy": "Los mensajes pueden llegar tarde. Permite que la app funcione en segundo plano.",
-  "serverMessengerProblem": "{name} requiere atención",
   "serverMessengers": "Mensajería",
   "serverMessengersWhy": "Escribe a tus agentes desde una app que usas todos los días.",
   "serverConnect": "Conectar una app de mensajería",

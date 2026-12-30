@@ -11239,11 +11239,6 @@ class WordsKo extends Words {
   String get serverBatteryHeldWhy => '메시지가 늦게 올 수 있어요. 앱이 백그라운드에서 실행되도록 허용하세요.';
 
   @override
-  String serverMessengerProblem(String name) {
-    return '$name: 점검 필요';
-  }
-
-  @override
   String get serverMessengers => '메신저';
 
   @override

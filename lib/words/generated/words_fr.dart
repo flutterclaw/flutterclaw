@@ -11636,11 +11636,6 @@ class WordsFr extends Words {
       'Les messages peuvent arriver en retard. Autorisez l’app à s’exécuter en arrière-plan.';
 
   @override
-  String serverMessengerProblem(String name) {
-    return '$name est à vérifier';
-  }
-
-  @override
   String get serverMessengers => 'Messageries';
 
   @override

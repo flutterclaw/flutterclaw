@@ -2965,7 +2965,6 @@
   "serverRequests": "{count, plural, one{{count} अनुरोध आपका इंतज़ार कर रहा है} other{{count} अनुरोध आपका इंतज़ार कर रहे हैं}}",
   "serverBatteryHeld": "Android इस ऐप को धीमा कर रहा है",
   "serverBatteryHeldWhy": "मैसेज देर से पहुँच सकते हैं। ऐप को बैकग्राउंड में चलने की अनुमति दें।",
-  "serverMessengerProblem": "{name} पर ध्यान देना ज़रूरी",
   "serverMessengers": "मैसेजिंग",
   "serverMessengersWhy": "रोज़ इस्तेमाल होने वाले किसी ऐप से अपने एजेंटों को लिखें।",
   "serverConnect": "मैसेजिंग ऐप कनेक्ट करें",

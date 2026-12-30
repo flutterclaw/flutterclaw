@@ -2965,7 +2965,6 @@
   "serverRequests": "{count, plural, other{{count} 个请求在等你}}",
   "serverBatteryHeld": "Android 限制了本应用",
   "serverBatteryHeldWhy": "消息可能会迟到。请允许应用在后台运行。",
-  "serverMessengerProblem": "{name} 需要检查",
   "serverMessengers": "通讯应用",
   "serverMessengersWhy": "用你每天使用的应用给智能体发消息。",
   "serverConnect": "连接通讯应用",

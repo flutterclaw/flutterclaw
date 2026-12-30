@@ -11061,11 +11061,6 @@ class WordsZh extends Words {
   String get serverBatteryHeldWhy => '消息可能会迟到。请允许应用在后台运行。';
 
   @override
-  String serverMessengerProblem(String name) {
-    return '$name 需要检查';
-  }
-
-  @override
   String get serverMessengers => '通讯应用';
 
   @override

@@ -11704,11 +11704,6 @@ class WordsPl extends Words {
       'Wiadomości mogą przychodzić z opóźnieniem. Zezwól aplikacji na działanie w tle.';
 
   @override
-  String serverMessengerProblem(String name) {
-    return '$name wymaga uwagi';
-  }
-
-  @override
   String get serverMessengers => 'Komunikatory';
 
   @override

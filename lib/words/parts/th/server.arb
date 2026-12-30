@@ -55,7 +55,6 @@
   "serverRequests": "{count, plural, other{{count} คำขอรอคุณอยู่}}",
   "serverBatteryHeld": "Android ทำให้แอปนี้ช้าลง",
   "serverBatteryHeldWhy": "ข้อความอาจมาช้า อนุญาตให้แอปทำงานในเบื้องหลัง",
-  "serverMessengerProblem": "{name} ต้องตรวจสอบ",
   "serverMessengers": "แอปส่งข้อความ",
   "serverMessengersWhy": "ส่งข้อความถึงเอเจนต์ของคุณจากแอปที่คุณใช้ทุกวัน",
   "serverConnect": "เชื่อมต่อแอปส่งข้อความ",

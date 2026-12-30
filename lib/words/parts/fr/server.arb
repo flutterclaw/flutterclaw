@@ -55,7 +55,6 @@
   "serverRequests": "{count, plural, one{{count} demande vous attend} other{{count} demandes vous attendent}}",
   "serverBatteryHeld": "Android ralentit cette app",
   "serverBatteryHeldWhy": "Les messages peuvent arriver en retard. Autorisez l’app à s’exécuter en arrière-plan.",
-  "serverMessengerProblem": "{name} est à vérifier",
   "serverMessengers": "Messageries",
   "serverMessengersWhy": "Écrivez à vos agents depuis une app que vous utilisez tous les jours.",
   "serverConnect": "Connecter une messagerie",

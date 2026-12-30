@@ -11704,11 +11704,6 @@ class WordsRu extends Words {
       'Сообщения могут приходить с опозданием. Разрешите приложению работать в фоне.';
 
   @override
-  String serverMessengerProblem(String name) {
-    return '$name: требуется внимание';
-  }
-
-  @override
   String get serverMessengers => 'Мессенджеры';
 
   @override

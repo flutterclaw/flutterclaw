@@ -11576,11 +11576,6 @@ class WordsTr extends Words {
       'Mesajlar geç gelebilir. Uygulamanın arka planda çalışmasına izin verin.';
 
   @override
-  String serverMessengerProblem(String name) {
-    return '$name için ilgilenmeniz gerekiyor';
-  }
-
-  @override
   String get serverMessengers => 'Mesajlaşma';
 
   @override

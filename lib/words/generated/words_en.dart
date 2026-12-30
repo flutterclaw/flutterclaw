@@ -11142,7 +11142,7 @@ class WordsEn extends Words {
   String get routinesKeyLine => 'Line for the program';
 
   @override
-  String get routinesExampleLook => 'Look around every 30 minutes';
+  String get routinesExampleLook => 'Check for things to do';
 
   @override
   String get routinesExampleLookPrompt =>
@@ -11150,7 +11150,7 @@ class WordsEn extends Words {
 
   @override
   String get routinesExampleLookCost =>
-      'Looking around every 30 minutes asks the AI provider 48 times a day or more, also when there is nothing to do. A routine that waits for something asks only when it happens.';
+      '“Check for things to do” uses your AI account 48 times a day or more, even when nothing is due.';
 
   @override
   String get searchHint => 'Chats, agents, settings';
@@ -11547,11 +11547,6 @@ class WordsEn extends Words {
   @override
   String get serverBatteryHeldWhy =>
       'Messages can arrive late. Allow the app to run in the background.';
-
-  @override
-  String serverMessengerProblem(String name) {
-    return '$name needs attention';
-  }
 
   @override
   String get serverMessengers => 'Messengers';
@@ -12767,7 +12762,7 @@ class WordsEn extends Words {
 
   @override
   String get settingsPrivacyHeadline =>
-      'Your agents work on your devices. Only the model is elsewhere.';
+      'Your agents work on your devices. Only the AI itself is elsewhere.';
 
   @override
   String get settingsPrivacyWhere => 'Where your data goes';

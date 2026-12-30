@@ -11621,11 +11621,6 @@ class WordsDe extends Words {
       'Nachrichten können verspätet ankommen. Erlaube der App, im Hintergrund zu laufen.';
 
   @override
-  String serverMessengerProblem(String name) {
-    return '$name: bitte prüfen';
-  }
-
-  @override
   String get serverMessengers => 'Messenger';
 
   @override

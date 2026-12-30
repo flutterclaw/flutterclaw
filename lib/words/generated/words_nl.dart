@@ -11595,11 +11595,6 @@ class WordsNl extends Words {
       'Berichten kunnen te laat aankomen. Sta toe dat de app op de achtergrond draait.';
 
   @override
-  String serverMessengerProblem(String name) {
-    return '$name vraagt aandacht';
-  }
-
-  @override
   String get serverMessengers => 'Berichtenapps';
 
   @override

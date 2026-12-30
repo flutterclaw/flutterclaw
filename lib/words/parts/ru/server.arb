@@ -55,7 +55,6 @@
   "serverRequests": "{count, plural, one{{count} запрос ждёт вас} few{{count} запроса ждут вас} many{{count} запросов ждут вас} other{{count} запроса ждут вас}}",
   "serverBatteryHeld": "Android сдерживает это приложение",
   "serverBatteryHeldWhy": "Сообщения могут приходить с опозданием. Разрешите приложению работать в фоне.",
-  "serverMessengerProblem": "{name}: требуется внимание",
   "serverMessengers": "Мессенджеры",
   "serverMessengersWhy": "Пишите своим агентам из приложения, которым пользуетесь каждый день.",
   "serverConnect": "Подключить мессенджер",

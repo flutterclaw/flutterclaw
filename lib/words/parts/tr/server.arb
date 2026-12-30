@@ -55,7 +55,6 @@
   "serverRequests": "{count, plural, one{{count} istek sizi bekliyor} other{{count} istek sizi bekliyor}}",
   "serverBatteryHeld": "Android bu uygulamayı yavaşlatıyor",
   "serverBatteryHeldWhy": "Mesajlar geç gelebilir. Uygulamanın arka planda çalışmasına izin verin.",
-  "serverMessengerProblem": "{name} için ilgilenmeniz gerekiyor",
   "serverMessengers": "Mesajlaşma",
   "serverMessengersWhy": "Ajanlarınıza her gün kullandığınız bir uygulamadan yazın.",
   "serverConnect": "Mesajlaşma uygulaması bağla",

@@ -2965,7 +2965,6 @@
   "serverRequests": "{count, plural, other{요청 {count}건이 나를 기다려요}}",
   "serverBatteryHeld": "Android가 이 앱을 제한하고 있어요",
   "serverBatteryHeldWhy": "메시지가 늦게 올 수 있어요. 앱이 백그라운드에서 실행되도록 허용하세요.",
-  "serverMessengerProblem": "{name}: 점검 필요",
   "serverMessengers": "메신저",
   "serverMessengersWhy": "매일 쓰는 앱에서 에이전트에게 메시지를 보내세요.",
   "serverConnect": "메신저 연결",

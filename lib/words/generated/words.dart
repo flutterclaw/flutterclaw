@@ -17812,10 +17812,10 @@ abstract class Words {
   /// **'Line for the program'**
   String get routinesKeyLine;
 
-  /// Name of an example
+  /// Name of an example. “Every 30 minutes” stands below it
   ///
   /// In en, this message translates to:
-  /// **'Look around every 30 minutes'**
+  /// **'Check for things to do'**
   String get routinesExampleLook;
 
   /// Instruction for an agent. Keep “HEARTBEAT.md” and “[SILENT]”
@@ -17824,10 +17824,10 @@ abstract class Words {
   /// **'Read HEARTBEAT.md in the workspace and do what it says, as far as it is time for it. If there is nothing to do or nothing I should know, reply with [SILENT].'**
   String get routinesExampleLookPrompt;
 
-  /// No description provided for @routinesExampleLookCost.
+  /// Quotes “routinesExampleLook”
   ///
   /// In en, this message translates to:
-  /// **'Looking around every 30 minutes asks the AI provider 48 times a day or more, also when there is nothing to do. A routine that waits for something asks only when it happens.'**
+  /// **'“Check for things to do” uses your AI account 48 times a day or more, even when nothing is due.'**
   String get routinesExampleLookCost;
 
   /// In the empty search field: what can be found
@@ -18447,12 +18447,6 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Messages can arrive late. Allow the app to run in the background.'**
   String get serverBatteryHeldWhy;
-
-  /// {name} is a messenger
-  ///
-  /// In en, this message translates to:
-  /// **'{name} needs attention'**
-  String serverMessengerProblem(String name);
 
   /// No description provided for @serverMessengers.
   ///
@@ -20419,7 +20413,7 @@ abstract class Words {
   /// No description provided for @settingsPrivacyHeadline.
   ///
   /// In en, this message translates to:
-  /// **'Your agents work on your devices. Only the model is elsewhere.'**
+  /// **'Your agents work on your devices. Only the AI itself is elsewhere.'**
   String get settingsPrivacyHeadline;
 
   /// No description provided for @settingsPrivacyWhere.

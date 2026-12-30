@@ -11597,11 +11597,6 @@ class WordsIt extends Words {
       'I messaggi possono arrivare in ritardo. Consenti all’app di funzionare in background.';
 
   @override
-  String serverMessengerProblem(String name) {
-    return '$name: da controllare';
-  }
-
-  @override
   String get serverMessengers => 'Messaggistica';
 
   @override
