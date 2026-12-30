@@ -198,7 +198,9 @@ for recordings (`listed_media.dart`: by what the list says of a model, else by i
 asked with that model. Of the others nobody knows whether they can, so they are
 tried with `whisper-1` (`guessedEars`), and one that says no, also by refusing the key, is remembered in
 `DeafServers` until its key or address changes or the app starts again. One that cannot be reached is left out for ten
-minutes, or until the phone changes between a metered and an unmetered network. What a guess is answered never counts against the key
+minutes, or until the phone changes between a metered and an unmetered network. A server that is known to have the model
+is left out in the same way, but for good only when it has no such address (404, 405, 501), and any other refusal counts for
+ten minutes. One that the user has chosen is asked each time. What a guess is answered never counts against the key
 (`TranscriptionRequest.isGuess`), so conversations go on with that server. The last is the recognition of the phone (`HostServices.transcribe`; iOS, Android 13 and later, and
 never over the network), which needs to know the language: `stt.language`, or the one the
 user speaks with the app. When neither can, the agent is told that it cannot
@@ -208,9 +210,13 @@ too when nobody but the phone was to do it.
 `image_generate` uses the first account that makes pictures (`image_gen.*`) and is not
 offered without one. Servers the user added come after the accounts, that of the agent's model
 first, when their list of models has one for pictures. The list is kept with that of the
-models that chat, and a server that never told it is asked at the start (`learnServers`).
+models that chat. Each such server is asked for it once after a start of the app
+(`learnServers`); one that did not answer is asked again when the network changes, at most
+every five minutes. Pictures to change go to it as `multipart/form-data`. A request that is
+refused with 400 or 422 is sent once more without `response_format`.
 A picture that such a server answers with an address is loaded from its own origin or from a
-public one. The card names who gets the description and the pictures for it. It makes at most
+public one. The card names who gets the description and the pictures for it, and all of
+them when several have a model of the name the agent gave. It makes at most
 four pictures for a call and eight for a turn.
 The model in `image_gen.model` may be one of any account whose server has the interface
 of OpenAI, and the agent may name another one of the user's models and a quality.

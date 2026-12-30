@@ -329,6 +329,82 @@ void main() {
       expect(heard, hasLength(6));
     });
 
+    group('that list a model for it', () {
+      setUp(() {
+        phone.model.media.media = {
+          MediaTask.transcribe: const [
+            MediaModel(
+              ref: ModelRef('attic', 'large-ears'),
+              task: MediaTask.transcribe,
+              inputs: {'audio/ogg'},
+            ),
+          ],
+        };
+        phone.host.hears = 'By the phone.';
+      });
+
+      for (final (reason, error, isForGood) in const [
+        ('nothing answers', LlmException(LlmFailure.timeout, 'Away'), false),
+        (
+          'there is no credit',
+          LlmException(LlmFailure.billing, 'No', status: 402),
+          false,
+        ),
+        (
+          'the key is refused',
+          LlmException(LlmFailure.auth, 'No', status: 401),
+          false,
+        ),
+        (
+          'there is no such page',
+          LlmException(LlmFailure.unknown, 'No', status: 404),
+          true,
+        ),
+      ]) {
+        test('are left out ${isForGood ? 'for good' : 'for some minutes'} '
+            'when $reason', () async {
+          answer = (request) async => throw error;
+          Iterable<String> attic() =>
+              heard.where((model) => model.startsWith('attic'));
+          await speak();
+          await speak('OggS2');
+          expect(attic(), ['attic/large-ears']);
+          clock.advance(const Duration(minutes: 11));
+          await speak('OggS3');
+          expect(attic(), hasLength(isForGood ? 1 : 2));
+          // Another name may be the right one.
+          await phone.runtime.config.patch({
+            'stt': {
+              'attic': {'model': 'big-ears'},
+            },
+          });
+          await speak('OggS4');
+          expect(attic().last, 'attic/big-ears');
+        });
+      }
+
+      test('are set up all the same while they are left out', () async {
+        phone.host.hears = null;
+        answer = (_) async =>
+            throw const LlmException(LlmFailure.timeout, 'No');
+        await speak();
+        await speak('OggS2');
+        expect(heard.where((model) => model.startsWith('attic')), hasLength(1));
+        expect(told(), isNot(contains('Nothing is set up')));
+      });
+
+      test('are asked each time when the user has chosen them', () async {
+        await phone.runtime.config.patch({
+          'stt': {'provider': 'attic'},
+        });
+        answer = (_) async =>
+            throw const LlmException(LlmFailure.timeout, 'No');
+        await speak();
+        await speak('OggS2');
+        expect(heard, ['attic/large-ears', 'attic/large-ears']);
+      });
+    });
+
     test('are not held to be away while the phone has no network', () async {
       answer = (_) async =>
           throw const LlmException(LlmFailure.network, 'No network');

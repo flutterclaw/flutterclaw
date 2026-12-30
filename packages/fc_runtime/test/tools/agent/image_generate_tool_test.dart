@@ -247,6 +247,31 @@ void main() {
     };
     expect(await explained(), endsWith('cannot do it: Fake, Den.'));
     expect(await explained('den/flux'), endsWith(' go to Den.'));
+    // Which of the two it is depends on the agent.
+    expect(await explained('flux'), endsWith('cannot do it: Fake, Den.'));
+  });
+
+  test('changing one is offered only by a model that reads pictures', () async {
+    Future<String> told(Set<String> inputs) async {
+      phone.model.media.media = {
+        MediaTask.makeImages: [
+          MediaModel(
+            ref: const ModelRef('fake', 'paints'),
+            task: MediaTask.makeImages,
+            inputs: inputs,
+          ),
+        ],
+      };
+      final before = phone.model.requests.length;
+      phone.model
+        ..calls('image_generate', {'prompt': 'A fox'})
+        ..says('Here.');
+      await phone.ask('Draw a fox');
+      return resultOf(before + 1);
+    }
+
+    expect(await told(const {'image/png'}), contains('To change one'));
+    expect(await told(const {}), isNot(contains('To change one')));
   });
 
   test('a loop ends at the limit of one message', () async {

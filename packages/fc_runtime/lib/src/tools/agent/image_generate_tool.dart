@@ -116,11 +116,12 @@ final class ImageGenerateTool extends Tool
       );
 
   /// Says who gets the description and the pictures for it. When the first one
-  /// cannot, the next does.
+  /// cannot, the next does. A bare name can belong to several, and which one is
+  /// taken depends on the agent.
   String _explain(String? model, Phrases say) {
     final models = model == null || model.isEmpty
         ? mediaModelsFor(_kernel, MediaTask.makeImages)
-        : pictureModels(_kernel).where((it) => _isCalled(it, model)).take(1);
+        : pictureModels(_kernel).where((it) => _isCalled(it, model));
     final ids = {for (final it in models) it.ref.provider};
     final names = [
       for (final id in ids)
@@ -382,7 +383,8 @@ final class ImageGenerateTool extends Tool
       text: [
         'Made with ${model.ref.model}. The user gets to see:',
         for (final part in media) '- ${attachmentPlace(part)}',
-        'To change one, give its path as image_url.',
+        if (model.inputs.isNotEmpty)
+          'To change one, give its path as image_url.',
         if (others.isNotEmpty) 'Other models: ${others.join(', ')}.',
       ].join('\n'),
       media: media,

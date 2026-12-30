@@ -98,6 +98,11 @@ final class LocalModels
   List<String> providersFor(MediaTask task) => providersAbleTo(_kernel, task);
 
   @override
+  bool hasMediaModels(String providerId) => MediaTask.values.any(
+    (task) => _kernel.llm.mediaModels(providerId, task).isNotEmpty,
+  );
+
+  @override
   List<String> serversFor(MediaTask task) => serversToTry(_kernel, task);
 
   ProviderView? _view(String id) {
@@ -555,6 +560,7 @@ final class LocalModels
   /// `state.db` was lost. Called when the runtime starts.
   Future<void> refreshAccounts() async {
     _offering.watch(_changed);
+    _watchNetwork();
     var hasChanged = false;
     for (final id in _settings.addedIds) {
       try {
@@ -570,34 +576,69 @@ final class LocalModels
     if (hasChanged) _changed();
   }
 
-  /// Asks the servers the user added that never told what they have, as after
-  /// the update from version 1. Until then nobody knows whether one makes
-  /// pictures.
+  /// Asks each server the user added once for what it has. After the update from
+  /// version 1, and with a list that an earlier build kept, nobody knows
+  /// whether it makes pictures. Without a network it waits for one.
   Future<void> learnServers() =>
       _learning ??= _learnServers().whenComplete(() => _learning = null);
 
   Future<void>? _learning;
 
+  /// Whether a server that did not answer may do so now.
+  bool _isWorthAsking = false;
+  DateTime? _learnedAt;
+  StreamSubscription<void>? _statuses;
+  bool _isClosed = false;
+
+  static const Duration _learningPause = Duration(minutes: 5);
+
   Future<void> _learnServers() async {
+    if (!_kernel.host.status.isOnline) {
+      _isWorthAsking = true;
+      return;
+    }
+    _isWorthAsking = false;
+    _learnedAt = _kernel.now;
     for (final view in providers) {
-      if (!view.isCustom || !view.isConfigured) continue;
-      if (_asked.contains(view.id) || _hasList(view.id)) continue;
+      if (_isClosed) return;
+      if (!view.isCustom || !view.isConfigured || _asked.contains(view.id)) {
+        continue;
+      }
       try {
         await modelsOf(view.id);
       } on Object catch (error) {
-        // Such as a locked keychain. The next look at the models asks again.
+        // Such as a locked keychain.
+        _isWorthAsking = true;
         _log.info('No model list from ${view.id}: ${error.runtimeType}');
       }
     }
   }
 
-  bool _hasList(String providerId) =>
-      _kernel.llm.catalog.modelsOf(providerId).isNotEmpty ||
-      MediaTask.values.any(
-        (task) => _kernel.llm.mediaModels(providerId, task).isNotEmpty,
-      );
+  /// A server at home that was out of reach may be there on another network.
+  /// Those that have answered are not asked again.
+  void _watchNetwork() {
+    final first = _kernel.host.status;
+    var was = (first.isOnline, first.isMetered);
+    _statuses ??= _kernel.host.statusChanges.listen((status) {
+      final now = (status.isOnline, status.isMetered);
+      if (now != was) _isWorthAsking = true;
+      was = now;
+      if (!_isWorthAsking || !status.isOnline) return;
+      final last = _learnedAt;
+      if (last != null && _kernel.now.difference(last).abs() < _learningPause) {
+        // The next news of the phone comes back to it.
+        return;
+      }
+      unawaited(learnServers());
+    });
+  }
 
-  Future<void> close() => _offering.close();
+  Future<void> close() async {
+    _isClosed = true;
+    await _statuses?.cancel();
+    _statuses = null;
+    await _offering.close();
+  }
 
   /// Updates prices, windows and names of known models. Called by the
   /// housekeeping; the client decides whether it is time and the connection is

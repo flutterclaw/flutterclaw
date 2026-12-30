@@ -151,11 +151,13 @@ _Place? _placeOf(ProviderView? known, JsonMap stored) =>
       _ => null,
     };
 
-/// Whether the server listed models. A page that is not there means no; a server
+/// Whether the server listed models, also if they only make pictures or write
+/// down recordings. A page that is not there means no; a server
 /// that cannot be reached or refuses the key is an error.
 Future<bool> _hasModels(ModelService models, String id) async {
   try {
-    return (await models.modelsOf(id, refresh: true)).isNotEmpty;
+    return (await models.modelsOf(id, refresh: true)).isNotEmpty ||
+        models.hasMediaModels(id);
   } on LlmException catch (error) {
     const isElsewhere = {
       LlmFailure.modelNotFound,

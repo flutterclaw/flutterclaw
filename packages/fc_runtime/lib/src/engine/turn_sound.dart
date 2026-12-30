@@ -103,7 +103,12 @@ final class TurnSound {
         return done.text;
       } on LlmException catch (error) {
         if (_turn.cancel.isCancelled) throw const CancelledException();
-        if (guessed.contains(model)) noteDeafServer(kernel, model.ref, error);
+        noteDeafServer(
+          kernel,
+          model.ref,
+          error,
+          isGuess: guessed.contains(model),
+        );
         // The next account may do better.
         _log.info('A recording was not written down: $error');
       }
@@ -117,10 +122,16 @@ final class TurnSound {
       ),
     );
     if (onPhone == null) {
-      // A server that was only tried counts for nothing.
-      if (models.isEmpty) {
+      // A server that was only tried counts for nothing, and one that is left out
+      // for now is set up all the same.
+      final setUp = mediaModelsFor(
+        kernel,
+        MediaTask.transcribe,
+        withLeftOut: true,
+      );
+      if (setUp.isEmpty) {
         hint ??= _nothingSetUp;
-      } else if (!models.any((model) => model.reads(file))) {
+      } else if (!setUp.any((model) => model.reads(file))) {
         hint ??= _isUnfit(file);
       }
     }

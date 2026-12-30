@@ -55,6 +55,9 @@ final class FakeLlm with ScriptedLive implements LlmBackend {
   /// Ids of the providers that were asked for their models.
   final List<String> discoveries = [];
 
+  /// Runs when a provider is asked for its models, and can let it fail.
+  void Function()? onDiscover;
+
   /// Ids of the providers whose stored credentials were checked.
   final List<String> checks = [];
 
@@ -205,6 +208,7 @@ final class FakeLlm with ScriptedLive implements LlmBackend {
   @override
   Future<List<ModelInfo>> discoverModels(ProviderConfig provider) async {
     discoveries.add(provider.id);
+    onDiscover?.call();
     return catalog.modelsOf(provider.id);
   }
 
