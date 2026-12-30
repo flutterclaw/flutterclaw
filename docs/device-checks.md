@@ -236,6 +236,8 @@ These are about Linux on an iPhone, with the oldest one there is and with a new 
     ticks, no question arrives, and the message stays unread on the main phone. Add them: the next message is answered with the
     name of the agent above it. Add a group from the list and mention the number there. Ask the agent to write to somebody who is not
     added, and to a number that has no WhatsApp: a card names both, and the second one ends with the reason.
+    With a mobile number of Argentina, Mexico or Brazil, add the person and write to them with and without the digit that
+    marks it (`+54 9 11 …` and `+54 11 …`): both reach them, and they are answered.
 61. Search the web with Brave and with Tavily. Have pictures made by OpenAI, Gemini, OpenRouter and xAI, by xAI also from two
     pictures of yours. Have a voice note written down by each account that can.
 62. Connect Hermes Desktop and a client of OpenClaw to the phone, chat, answer a question for a permission and stop an answer. Then
