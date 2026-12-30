@@ -8,6 +8,7 @@ import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
 import 'controller.dart';
 import 'jump_button.dart';
+import 'keyboard_away.dart';
 import 'position.dart';
 import 'row.dart';
 import 'scroll.dart';
@@ -298,26 +299,16 @@ class _FcTranscriptState extends State<FcTranscript>
     });
   }
 
-  bool _onScroll(ScrollUpdateNotification notification) {
-    // Pulling the text down puts the keyboard away.
-    if (notification.depth == 0 &&
-        notification.dragDetails != null &&
-        notification.scrollDelta! < 0 &&
-        MediaQuery.viewInsetsOf(context).bottom > 0) {
-      FocusManager.instance.primaryFocus?.unfocus();
-    }
-    return false;
-  }
-
   @override
   Widget build(BuildContext context) {
     final insets = MediaQuery.paddingOf(context);
     _scroll.topInset = insets.top + FcSpace.x3;
     _position?.topInset = _scroll.topInset;
-    if (widget.ids.isEmpty) return widget.empty ?? const SizedBox.expand();
+    if (widget.ids.isEmpty) {
+      return KeyboardAway(child: widget.empty ?? const SizedBox.expand());
+    }
 
-    Widget list = NotificationListener<ScrollUpdateNotification>(
-      onNotification: _onScroll,
+    Widget list = KeyboardAway(
       child: Scrollable(
         controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),

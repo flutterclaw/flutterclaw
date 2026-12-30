@@ -293,7 +293,9 @@ user after `/sh` looks the same above the composer.
 
 **Streaming.** The first words appear at once, the rest at most eight times a second,
 with the same picture that moves the orb. Finished blocks are never laid out again. The view follows the end only when it is already there;
-otherwise a button takes the reader to it.
+otherwise a button takes the reader to it. Pulling the conversation
+down, or touching it where nothing else answers, puts the keyboard of the screen away; with
+only a hardware keyboard the text field keeps the focus.
 
 **Composer.** One capsule: plus, text, and one round button that means *talk*, *send* or
 *stop*, never two of them. After *send* the button ignores taps for 700 ms, so a double
