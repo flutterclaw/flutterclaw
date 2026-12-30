@@ -1362,7 +1362,6 @@
   "Answered.": "जवाब दे दिया गया।",
   "Nobody answered in time.": "समय पर किसी ने जवाब नहीं दिया।",
   "The question is closed.": "सवाल बंद हो चुका है।",
-  "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. Once you are allowed, I will tell you here.": "नमस्ते। मुझसे सिर्फ़ उन्हीं को जवाब मिलता है जिन्हें मेरे मालिक ने अनुमति दी है, और आपके बारे में पूछा गया है। आपका कोड {code} है। अनुमति मिलते ही आपको यहाँ बता दिया जाएगा।",
   "Is this you?": "क्या यह आप हैं?",
   "The agent was mentioned in a new group on {messenger}.": "{messenger} पर एक नए ग्रुप में एजेंट का ज़िक्र हुआ।",
   "Somebody new wrote to the agent on {messenger}.": "{messenger} पर किसी नए व्यक्ति ने एजेंट को लिखा।",

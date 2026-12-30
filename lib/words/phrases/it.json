@@ -1362,7 +1362,6 @@
   "Answered.": "Risposta data.",
   "Nobody answered in time.": "Nessuno ha risposto in tempo.",
   "The question is closed.": "La domanda è chiusa.",
-  "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. Once you are allowed, I will tell you here.": "Ciao. Rispondo solo alle persone autorizzate dal mio proprietario e ho chiesto di te. Il tuo codice è {code}. Quando avrai il permesso, te lo dirò qui.",
   "Is this you?": "Sei tu?",
   "The agent was mentioned in a new group on {messenger}.": "L’agente è stato menzionato in un nuovo gruppo su {messenger}.",
   "Somebody new wrote to the agent on {messenger}.": "Una persona nuova ha scritto all’agente su {messenger}.",

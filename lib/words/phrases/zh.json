@@ -1362,7 +1362,6 @@
   "Answered.": "已回答。",
   "Nobody answered in time.": "没有人及时回答。",
   "The question is closed.": "问题已关闭。",
-  "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. Once you are allowed, I will tell you here.": "你好。我只回复主人允许的人，已经向主人询问了你的情况。你的验证码是 {code}。获得允许后，我会在这里告诉你。",
   "Is this you?": "这是你吗？",
   "The agent was mentioned in a new group on {messenger}.": "有人在 {messenger} 的一个新群组中提及了智能体。",
   "Somebody new wrote to the agent on {messenger}.": "有新用户在 {messenger} 上给智能体发了消息。",

@@ -1362,7 +1362,6 @@
   "Answered.": "Yanıtlandı.",
   "Nobody answered in time.": "Zamanında kimse yanıtlamadı.",
   "The question is closed.": "Soru kapandı.",
-  "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. Once you are allowed, I will tell you here.": "Merhaba. Yalnızca sahibimin izin verdiği kişilere yanıt veriyorum; sizi ona sordum. Kodunuz {code}. İzin verildiğinde size buradan haber vereceğim.",
   "Is this you?": "Bu siz misiniz?",
   "The agent was mentioned in a new group on {messenger}.": "{messenger} üzerinde yeni bir grupta ajandan bahsedildi.",
   "Somebody new wrote to the agent on {messenger}.": "{messenger} üzerinde yeni biri ajana yazdı.",

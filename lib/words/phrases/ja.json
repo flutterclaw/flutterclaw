@@ -1362,7 +1362,6 @@
   "Answered.": "回答しました。",
   "Nobody answered in time.": "時間内に誰も回答しませんでした。",
   "The question is closed.": "この質問は締め切られました。",
-  "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. Once you are allowed, I will tell you here.": "こんにちは。返信できるのは、オーナーが許可した人だけです。あなたのことはオーナーに確認しています。あなたのコードは{code}です。許可されたら、ここでお知らせします。",
   "Is this you?": "ご本人ですか？",
   "The agent was mentioned in a new group on {messenger}.": "{messenger}の新しいグループでエージェントがメンションされました。",
   "Somebody new wrote to the agent on {messenger}.": "{messenger}で、新しい人からエージェントにメッセージが届きました。",

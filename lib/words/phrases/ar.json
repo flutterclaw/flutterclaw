@@ -1362,7 +1362,6 @@
   "Answered.": "تمت الإجابة.",
   "Nobody answered in time.": "لم يرد أحد في الوقت المحدد.",
   "The question is closed.": "أُغلق السؤال.",
-  "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. Once you are allowed, I will tell you here.": "مرحبًا. لا أرد إلا على من سمح لهم مالكي، وقد سألتُه عنك. رمزك هو {code}. عندما يُسمح لك سأخبرك هنا.",
   "Is this you?": "هل هذا أنت؟",
   "The agent was mentioned in a new group on {messenger}.": "ذُكر الوكيل في مجموعة جديدة على {messenger}.",
   "Somebody new wrote to the agent on {messenger}.": "راسل شخص جديد الوكيل على {messenger}.",

@@ -1362,7 +1362,6 @@
   "Answered.": "Đã trả lời.",
   "Nobody answered in time.": "Không ai trả lời kịp.",
   "The question is closed.": "Câu hỏi đã đóng.",
-  "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. Once you are allowed, I will tell you here.": "Xin chào. Tôi chỉ trả lời những người được chủ của tôi cho phép, và tôi đã hỏi chủ về bạn. Mã của bạn là {code}. Khi bạn được cho phép, tôi sẽ báo ở đây.",
   "Is this you?": "Đây có phải là bạn?",
   "The agent was mentioned in a new group on {messenger}.": "Trợ lý được nhắc đến trong một nhóm mới trên {messenger}.",
   "Somebody new wrote to the agent on {messenger}.": "Có người mới nhắn cho trợ lý trên {messenger}.",

@@ -1362,7 +1362,6 @@
   "Answered.": "Odpowiedź udzielona.",
   "Nobody answered in time.": "Nikt nie odpowiedział na czas.",
   "The question is closed.": "Pytanie jest zamknięte.",
-  "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. Once you are allowed, I will tell you here.": "Dzień dobry. Odpowiadam tylko osobom dopuszczonym przez mojego właściciela. Prośba w Twojej sprawie została już wysłana. Twój kod to {code}. Gdy będzie zgoda, dam Ci tu znać.",
   "Is this you?": "Czy to Ty?",
   "The agent was mentioned in a new group on {messenger}.": "Ktoś oznaczył agenta w nowej grupie w aplikacji {messenger}.",
   "Somebody new wrote to the agent on {messenger}.": "Ktoś nowy napisał do agenta w aplikacji {messenger}.",

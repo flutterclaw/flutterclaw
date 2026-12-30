@@ -1362,7 +1362,6 @@
   "Answered.": "Ответ получен.",
   "Nobody answered in time.": "Никто не ответил вовремя.",
   "The question is closed.": "Вопрос закрыт.",
-  "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. Once you are allowed, I will tell you here.": "Здравствуйте. Я отвечаю только тем, кому это разрешил мой владелец, и запрос о вас уже отправлен. Ваш код: {code}. Когда вам разрешат писать, я сообщу здесь.",
   "Is this you?": "Это вы?",
   "The agent was mentioned in a new group on {messenger}.": "В {messenger} агента упомянули в новой группе.",
   "Somebody new wrote to the agent on {messenger}.": "В {messenger} агенту написал кто-то новый.",

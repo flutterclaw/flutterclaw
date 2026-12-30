@@ -1362,7 +1362,6 @@
   "Answered.": "Відповідь отримано.",
   "Nobody answered in time.": "Ніхто не відповів вчасно.",
   "The question is closed.": "Запитання закрите.",
-  "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. Once you are allowed, I will tell you here.": "Вітаю. Я відповідаю лише тим, кому це дозволив мій власник, і запит щодо вас уже надіслано. Ваш код: {code}. Щойно вам дозволять писати, я повідомлю тут.",
   "Is this you?": "Це ви?",
   "The agent was mentioned in a new group on {messenger}.": "Агента згадали в новій групі в {messenger}.",
   "Somebody new wrote to the agent on {messenger}.": "Хтось новий написав агенту в {messenger}.",

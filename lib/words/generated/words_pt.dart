@@ -3751,6 +3751,16 @@ class WordsPt extends Words {
   }
 
   @override
+  String channelsMeCode(String code) {
+    return 'Anybody can choose any name. Look in your own chat with your agent: the code $code must be there too. If it isn’t, this is somebody else.';
+  }
+
+  @override
+  String channelsMeSent(String time) {
+    return 'Anybody can choose any name. Look in your own chat with your agent: this message must be there too, from $time. If it isn’t, this is somebody else.';
+  }
+
+  @override
   String get channelsWhich => 'Qual destes é você?';
 
   @override
@@ -7417,6 +7427,14 @@ class WordsPt extends Words {
   String get inboxSenderCode => 'Código';
 
   @override
+  String get inboxSenderSent => 'Sent';
+
+  @override
+  String inboxSenderFull(int count) {
+    return 'Only $count people can wait at a time. If none of them is you, answer these first and then write to your agent again.';
+  }
+
+  @override
   String get inboxSenderWrote => 'Mensagem';
 
   @override
@@ -7446,7 +7464,7 @@ class WordsPt extends Words {
 
   @override
   String get inboxSenderMeWho =>
-      'If you wrote this yourself, your agent does everything for you there that it does in the app, such as reminders. Say so only if the account is yours: its owner can also allow what your agent asks for.';
+      'If you wrote this yourself, confirm it. Your agent then does everything for you there that it does in the app, such as reminders.';
 
   @override
   String get inboxSenderOther => 'No, somebody else';

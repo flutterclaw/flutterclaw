@@ -3940,6 +3940,24 @@
       }
     }
   },
+  "channelsMeCode": "Anybody can choose any name. Look in your own chat with your agent: the code {code} must be there too. If it isn’t, this is somebody else.",
+  "@channelsMeCode": {
+    "description": "How the user can tell that a request is their own, on a card with the name of a person and below the question “Is this you?”. The agent has sent the code to that person",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsMeSent": "Anybody can choose any name. Look in your own chat with your agent: this message must be there too, from {time}. If it isn’t, this is somebody else.",
+  "@channelsMeSent": {
+    "description": "Like channelsMeCode, for somebody who has no code. this message: the one on the card. time: “today, 14:02”",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "channelsWhich": "Which of these is you?",
   "@channelsWhich": {
     "description": "Title of a list of people who may write to the agent"
@@ -7849,6 +7867,19 @@
   "@inboxSenderCode": {
     "description": "Label of a code that the other person sees too"
   },
+  "inboxSenderSent": "Sent",
+  "@inboxSenderSent": {
+    "description": "Label of a fact: when somebody sent the message that is shown"
+  },
+  "inboxSenderFull": "Only {count} people can wait at a time. If none of them is you, answer these first and then write to your agent again.",
+  "@inboxSenderFull": {
+    "description": "On the card “Is this you?” when no more people can wait, so that the user may be missing",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "inboxSenderWrote": "Message",
   "@inboxSenderWrote": {
     "description": "Label of the first message of somebody who wants to write to an agent"
@@ -7874,7 +7905,7 @@
       }
     }
   },
-  "inboxSenderMeWho": "If you wrote this yourself, your agent does everything for you there that it does in the app, such as reminders. Say so only if the account is yours: its owner can also allow what your agent asks for.",
+  "inboxSenderMeWho": "If you wrote this yourself, confirm it. Your agent then does everything for you there that it does in the app, such as reminders.",
   "@inboxSenderMeWho": {
     "description": "Below the question “Is this you?” (channelsMeTitle), with an account in a messenger and its message. there: in that messenger"
   },

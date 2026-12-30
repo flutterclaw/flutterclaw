@@ -6130,6 +6130,18 @@ abstract class Words {
   /// **'This account becomes an owner: {name} on {messenger}. Owners can allow what your agent asks for, so confirm only if the account is yours.'**
   String channelsMeText(String name, String messenger);
 
+  /// How the user can tell that a request is their own, on a card with the name of a person and below the question “Is this you?”. The agent has sent the code to that person
+  ///
+  /// In en, this message translates to:
+  /// **'Anybody can choose any name. Look in your own chat with your agent: the code {code} must be there too. If it isn’t, this is somebody else.'**
+  String channelsMeCode(String code);
+
+  /// Like channelsMeCode, for somebody who has no code. this message: the one on the card. time: “today, 14:02”
+  ///
+  /// In en, this message translates to:
+  /// **'Anybody can choose any name. Look in your own chat with your agent: this message must be there too, from {time}. If it isn’t, this is somebody else.'**
+  String channelsMeSent(String time);
+
   /// Title of a list of people who may write to the agent
   ///
   /// In en, this message translates to:
@@ -11914,6 +11926,18 @@ abstract class Words {
   /// **'Code'**
   String get inboxSenderCode;
 
+  /// Label of a fact: when somebody sent the message that is shown
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get inboxSenderSent;
+
+  /// On the card “Is this you?” when no more people can wait, so that the user may be missing
+  ///
+  /// In en, this message translates to:
+  /// **'Only {count} people can wait at a time. If none of them is you, answer these first and then write to your agent again.'**
+  String inboxSenderFull(int count);
+
   /// Label of the first message of somebody who wants to write to an agent
   ///
   /// In en, this message translates to:
@@ -11965,7 +11989,7 @@ abstract class Words {
   /// Below the question “Is this you?” (channelsMeTitle), with an account in a messenger and its message. there: in that messenger
   ///
   /// In en, this message translates to:
-  /// **'If you wrote this yourself, your agent does everything for you there that it does in the app, such as reminders. Say so only if the account is yours: its owner can also allow what your agent asks for.'**
+  /// **'If you wrote this yourself, confirm it. Your agent then does everything for you there that it does in the app, such as reminders.'**
   String get inboxSenderMeWho;
 
   /// Button next to channelsMe, below the question “Is this you?”

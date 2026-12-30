@@ -1362,7 +1362,6 @@
   "Answered.": "답했어요.",
   "Nobody answered in time.": "제때 아무도 답하지 않았어요.",
   "The question is closed.": "질문이 종료됐어요.",
-  "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. Once you are allowed, I will tell you here.": "안녕하세요. 저는 소유자가 허용한 사람에게만 답해요. 소유자에게 허용 여부를 물어봤어요. 코드: {code}. 허용되면 여기에서 알려 드릴게요.",
   "Is this you?": "본인인가요?",
   "The agent was mentioned in a new group on {messenger}.": "{messenger}의 새 그룹에서 에이전트가 멘션됐어요.",
   "Somebody new wrote to the agent on {messenger}.": "{messenger}에서 새로운 사람이 에이전트에게 메시지를 보냈어요.",

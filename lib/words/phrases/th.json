@@ -1362,7 +1362,6 @@
   "Answered.": "ตอบแล้ว",
   "Nobody answered in time.": "ไม่มีใครตอบทันเวลา",
   "The question is closed.": "คำถามปิดแล้ว",
-  "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. Once you are allowed, I will tell you here.": "สวัสดี ฉันตอบเฉพาะคนที่เจ้าของของฉันอนุญาต และฉันถามเรื่องคุณไปแล้ว รหัสของคุณคือ {code} เมื่อคุณได้รับอนุญาต ฉันจะบอกคุณที่นี่",
   "Is this you?": "นี่คือคุณใช่ไหม",
   "The agent was mentioned in a new group on {messenger}.": "เอเจนต์ถูกกล่าวถึงในกลุ่มใหม่บน {messenger}",
   "Somebody new wrote to the agent on {messenger}.": "มีคนใหม่ส่งข้อความถึงเอเจนต์บน {messenger}",
