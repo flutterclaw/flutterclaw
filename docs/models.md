@@ -114,13 +114,14 @@ The choices are under **Voice notes and pictures**.
 
 A server of your own can do both, and comes after the accounts above, that of the agent's model first. When its list of
 models has one for pictures (such as `dall-e-3`, `flux` or `stable-diffusion`) or for recordings (such as `whisper`), the app
-finds it by itself and offers the server on the page. The app reads the list when you add the server, and at the first start
-after the update from version 1.
+finds it by itself and offers the server on the page. The app reads the list when you add the server and once after each
+start, or when the phone is on another network if the server did not answer.
 
 Without such a model in its list, a server that has `/audio/transcriptions` is still tried with voice notes: after the others
 and before the phone, with the model `whisper-1`; `stt.<id>.model` in
 [the configuration](configuration.md) names another one. A server that answers that it cannot do it is not asked again until
-the app starts anew or you change its key or address, and one that cannot be reached is left out for ten minutes. For
+the app starts anew or you change its key or address, and one that cannot be reached is left out for ten minutes.
+A server whose list has a model for recordings is left out for ten minutes too when it refuses, unless you chose it. For
 pictures, name the model your server makes them with in `image_gen.model`.
 
 Choose **Only this phone** if recordings must not go to a company. The phone then writes them down itself, as it also does

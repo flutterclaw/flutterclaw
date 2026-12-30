@@ -212,6 +212,103 @@ void main() {
     }
   });
 
+  group('a conversation that a program named like a chat on Telegram', () {
+    const user = 'telegram:777';
+    const other = 'telegram:4711';
+
+    /// Everybody could write to the bot, unless there were people [letIn] by a
+    /// code. Those in [started] have pressed Start, which it got as a message.
+    Future<LocalRuntime> updateWith(
+      Map<String, String> channelTypes, {
+      Set<String> started = const {},
+      List<String> letIn = const [],
+    }) {
+      old
+        ..config({
+          'channels': {
+            'telegram': {
+              'enabled': true,
+              'token': 'token-of-a-test',
+              'dm_policy': letIn.isEmpty ? 'open' : 'pairing',
+              'allow_from': <String>[],
+            },
+          },
+        })
+        ..writeJson('credentials/telegram-allowFrom.json', [
+          for (final id in letIn) {'id': id, 'name': 'Name of $id'},
+        ])
+        ..writeJson('workspace/cron/jobs.json', [job]);
+      final chats = <JsonMap>[];
+      for (final MapEntry(key: key, value: channel) in channelTypes.entries) {
+        final chat = old.transcript(key, channelType: channel);
+        if (started.contains(key)) chat.user('/start');
+        chat.user('In $key');
+        chats.add(chat.entry(key));
+      }
+      old.index(chats);
+      return phone.update();
+    }
+
+    SessionRecord? chatOf(LocalRuntime runtime, String key) => runtime.sessions
+        .findByKey('agent:default:telegram:direct:${key.split(':').last}');
+
+    String? aliasOf(LocalRuntime runtime, String key) =>
+        runtime.storage.read('api.alias.\ndefault\n$key');
+
+    test('goes on for the program, and is no second person', () async {
+      final runtime = await updateWith(
+        {user: 'telegram', other: 'webhook'},
+        started: {user},
+      );
+      expect(runtime.config.value('channels.telegram.allow_from'), ['777']);
+      expect(runtime.storage.read('channels.telegram.old_people'), isNull);
+      expect(runtime.cron.find('word')!.deliver?.chatId, '777');
+      expect(aliasOf(runtime, other), chatOf(runtime, other)!.id);
+      expect(transcriptOf(runtime, aliasOf(runtime, other)!), [
+        'user: In $other',
+      ]);
+      expect(aliasOf(runtime, user), isNull);
+    });
+
+    test('can be the one of the user', () async {
+      final runtime = await updateWith({user: 'webhook'});
+      final chat = chatOf(runtime, user)!;
+      expect((chat.source, chat.chatId), ('telegram', '777'));
+      expect(runtime.config.value('channels.telegram.allow_from'), ['777']);
+      expect(runtime.cron.find('word')!.deliver?.chatId, '777');
+      expect(aliasOf(runtime, user), chat.id);
+    });
+
+    test('lets nobody else pass for the user who was there too', () async {
+      final runtime = await updateWith(
+        {user: 'webhook', other: 'telegram'},
+        started: {user, other},
+      );
+      expect(runtime.config.value('channels.telegram.allow_from'), isNull);
+      expect(
+        tryDecodeJsonObject(
+          runtime.storage.read('channels.telegram.old_people'),
+        ),
+        containsPair('people', unorderedEquals(['777', '4711'])),
+      );
+      expect(runtime.cron.find('word')!.deliver, isNull);
+    });
+
+    test('is with somebody if version 1 had let them in', () async {
+      // Its answer to their Start was a code, and it did not store any of that.
+      final runtime = await updateWith(
+        {user: 'webhook', other: 'telegram'},
+        letIn: ['777', '4711'],
+      );
+      expect(runtime.config.value('channels.telegram.allow_from'), [
+        '4711',
+        '777',
+      ]);
+      expect(runtime.cron.find('word')!.deliver, isNull);
+      expect(aliasOf(runtime, user), chatOf(runtime, user)!.id);
+    });
+  });
+
   test('what an agent gave another to do is no chat of the user', () async {
     old
       ..config({

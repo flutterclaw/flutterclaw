@@ -10,11 +10,14 @@ const String onThisPhone = 'local';
 /// Models that can do [task] with an account of the user, in the order in which
 /// they are to be tried: the one from the settings, or one of every connected
 /// provider that has any. Servers the user added come last, that of [own], the
-/// model of the agent, before the others.
+/// model of the agent, before the others. Without a choice of the user, one that
+/// was asked in vain lately is missing among those for recordings, unless
+/// [withLeftOut] is set.
 List<MediaModel> mediaModelsFor(
   Kernel kernel,
   MediaTask task, {
   ModelRef? own,
+  bool withLeftOut = false,
 }) {
   final section = switch (task) {
     MediaTask.transcribe => 'stt',
@@ -35,13 +38,20 @@ List<MediaModel> mediaModelsFor(
         if (task == MediaTask.makeImages) ..._named(kernel, modelOf('')),
         for (final provider in _inOrder(kernel, own))
           if (_hasKey(provider))
-            ?_modelOf(
-              kernel,
-              provider.id,
-              task,
-              // Its owner is one provider, which nobody chose here.
-              name: task == MediaTask.transcribe ? modelOf(provider.id) : null,
-            ),
+            if (_modelOf(
+                  kernel,
+                  provider.id,
+                  task,
+                  // Its owner is one provider, which nobody chose here.
+                  name: task == MediaTask.transcribe
+                      ? modelOf(provider.id)
+                      : null,
+                )
+                case final model?
+                when withLeftOut ||
+                    task != MediaTask.transcribe ||
+                    !_isLeftOut(kernel, provider, model))
+              model,
       ];
     default:
       return [
@@ -76,39 +86,51 @@ List<MediaModel> guessedEars(Kernel kernel, {ModelRef? own}) {
   }
   return [
     for (final server in _unprovenEars(kernel, own))
-      if (!kernel.deafServers.isLeftOut(
-        server.id,
-        server.baseUrl,
-        now: kernel.now,
-        isMetered: kernel.host.status.isMetered,
-      ))
-        ?kernel.llm.mediaModel(
-          ModelRef(server.id, _usualEars),
-          MediaTask.transcribe,
-        ),
+      if (kernel.llm.mediaModel(
+            ModelRef(server.id, _usualEars),
+            MediaTask.transcribe,
+          )
+          case final model? when !_isLeftOut(kernel, server, model))
+        model,
   ];
 }
 
+bool _isLeftOut(Kernel kernel, ProviderView server, MediaModel model) =>
+    server.isCustom &&
+    kernel.deafServers.isLeftOut(
+      model.ref,
+      server.baseUrl,
+      now: kernel.now,
+      isMetered: kernel.host.status.isMetered,
+    );
+
 /// Keeps in mind that the server of [model] cannot write down recordings, or
-/// cannot be reached, if [error] says so.
-void noteDeafServer(Kernel kernel, ModelRef model, LlmException error) {
+/// cannot be reached, if [error] says so and it is one the user added. Unless
+/// [isGuess], it is known to have the model: then a refusal, as of a key without
+/// credit, may be over soon.
+void noteDeafServer(
+  Kernel kernel,
+  ModelRef model,
+  LlmException error, {
+  required bool isGuess,
+}) {
   final status = kernel.host.status;
   // Without a network nothing is learned about the server.
   final isAway = DeafServers.isAway(error) && status.isOnline;
   if (!isAway && !DeafServers.isMeantBy(error)) return;
   final server = kernel.models.providers
-      .where((it) => it.id == model.provider)
+      .where((it) => it.id == model.provider && it.isCustom)
       .firstOrNull;
   if (server == null) return;
-  if (isAway) {
+  if (isAway || !isGuess && !DeafServers.isWithoutEars(error)) {
     kernel.deafServers.addAway(
-      server.id,
+      model,
       server.baseUrl,
       now: kernel.now,
       isMetered: status.isMetered,
     );
   } else {
-    kernel.deafServers.add(server.id, server.baseUrl);
+    kernel.deafServers.add(model, server.baseUrl);
   }
 }
 
@@ -192,10 +214,21 @@ List<String> providersAbleTo(Kernel kernel, MediaTask task) => [
         (kernel.llm.mediaModels(provider.id, task).isNotEmpty ||
             // The user has said with which model.
             provider.isCustom &&
-                task == MediaTask.transcribe &&
-                _earsOf(kernel, provider.id) != null))
+                switch (task) {
+                  MediaTask.transcribe => _earsOf(kernel, provider.id) != null,
+                  MediaTask.makeImages => _isPainter(kernel, provider.id),
+                }))
       provider.id,
 ];
+
+/// Whether the settings name [provider] and its model for pictures.
+bool _isPainter(Kernel kernel, String provider) {
+  final name = _nameAt(kernel, 'image_gen.model');
+  return name != null &&
+      _nameAt(kernel, 'image_gen.provider') == provider &&
+      kernel.llm.mediaModel(ModelRef(provider, name), MediaTask.makeImages) !=
+          null;
+}
 
 /// The model for recordings that the settings name for [provider].
 String? _earsOf(Kernel kernel, String provider) =>

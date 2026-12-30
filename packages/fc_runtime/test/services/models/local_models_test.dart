@@ -713,32 +713,94 @@ void main() {
     expect(discoveries, hasLength(3));
   });
 
-  test('an own server that never told its models is asked at the start, '
-      'once', () async {
-    final f = Fixture.create(llm: FakeLlm(catalog: const _NoModels()));
-    await f.models.connect(
-      'den',
-      baseUrl: Uri.parse('http://192.168.1.5:11434/v1'),
-    );
-    final llm = f.llm as FakeLlm;
-    llm.discoveries.clear();
-    // As after the update from version 1: an address, and nothing else.
-    final next = LocalModels(f.kernel);
-    await Future.wait([next.learnServers(), next.learnServers()]);
-    expect(llm.discoveries, ['den']);
-    await next.learnServers();
-    expect(llm.discoveries, ['den']);
+  group('an own server tells at the start what it has', () {
+    late FakeLlm llm;
+    late LocalModels next;
 
-    llm
-      ..discoveries.clear()
-      ..media = {
-        MediaTask.makeImages: const [
-          MediaModel(ref: ModelRef('den', 'flux'), task: MediaTask.makeImages),
-        ],
-      };
-    await LocalModels(f.kernel).learnServers();
-    expect(llm.discoveries, isEmpty);
+    setUp(() async {
+      await f.models.connect(
+        'den',
+        baseUrl: Uri.parse('http://192.168.1.5:11434/v1'),
+      );
+      llm = f.llm as FakeLlm;
+      llm.discoveries.clear();
+      // The models that chat are known, as from a list that an earlier build
+      // kept.
+      next = LocalModels(f.kernel);
+      addTearDown(next.close);
+      await next.refreshAccounts();
+    });
+
+    Future<void> online(bool isOnline, {bool isMetered = false}) async {
+      f.host.status = DeviceStatus(isOnline: isOnline, isMetered: isMetered);
+      await pumpEventQueue();
+    }
+
+    test('once', () async {
+      await Future.wait([next.learnServers(), next.learnServers()]);
+      expect(llm.discoveries, ['den']);
+      await next.learnServers();
+      f.clock.advance(const Duration(hours: 1));
+      await online(true, isMetered: true);
+      expect(llm.discoveries, ['den']);
+    });
+
+    test('or as soon as there is a network', () async {
+      await online(false);
+      await next.learnServers();
+      expect(llm.discoveries, isEmpty);
+      await online(true);
+      expect(llm.discoveries, ['den']);
+    });
+
+    test('or on another network, some minutes later', () async {
+      llm.onDiscover = () =>
+          throw const LlmException(LlmFailure.timeout, 'Away from home');
+      await next.learnServers();
+      await online(true, isMetered: true);
+      expect(llm.discoveries, hasLength(1));
+      f.clock.advance(const Duration(minutes: 6));
+      // Any news of the phone, such as that it was opened.
+      await online(true, isMetered: true);
+      expect(llm.discoveries, hasLength(2));
+      // Without another network nothing is asked again.
+      f.clock.advance(const Duration(hours: 1));
+      await online(true, isMetered: true);
+      expect(llm.discoveries, hasLength(2));
+      await next.close();
+      await online(true);
+      expect(llm.discoveries, hasLength(2));
+    });
   });
+
+  test(
+    'a server whose model for pictures the settings name can make them',
+    () async {
+      final f = Fixture.create(
+        llm: FakeLlm()
+          ..unlisted = const [
+            MediaModel(
+              ref: ModelRef('den', 'my-painter'),
+              task: MediaTask.makeImages,
+            ),
+          ],
+      );
+      await f.models.connect(
+        'den',
+        baseUrl: Uri.parse('http://192.168.1.5:11434/v1'),
+      );
+      await f.config.patch({
+        'image_gen': {'provider': 'den'},
+      });
+      expect(f.models.providersFor(MediaTask.makeImages), isEmpty);
+      await f.config.patch({
+        'image_gen': {'model': 'my-painter'},
+      });
+      expect(f.models.providersFor(MediaTask.makeImages), ['den']);
+      // The server itself has said nothing of it.
+      expect(f.models.hasMediaModels('den'), isFalse);
+    },
+  );
 
   test('the default model has to belong to a connected provider', () {
     expect(
@@ -753,17 +815,6 @@ void main() {
     expect(f.models, isA<CredentialStore>());
     expect(f.llm, isA<FakeLlm>());
   });
-}
-
-/// Knows no server's models.
-final class _NoModels implements ModelCatalog {
-  const _NoModels();
-
-  @override
-  ModelInfo info(ModelRef ref) => const FakeCatalog().info(ref);
-
-  @override
-  List<ModelInfo> modelsOf(String provider) => const [];
 }
 
 /// Offers a sign-in in the browser.

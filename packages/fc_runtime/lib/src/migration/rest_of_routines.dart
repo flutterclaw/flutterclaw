@@ -64,6 +64,7 @@ final class RestOfRoutines {
     _chats,
     channels: _messengers,
     isWith: (_, _) => false,
+    isOnlyByProgram: _trial.channels.chats.isOnlyByProgram,
   );
 
   late final RoutinePermissions _permissions = _trial.routines.permissions;

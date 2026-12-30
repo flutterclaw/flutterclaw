@@ -194,22 +194,32 @@ ORDER BY bm25($table), m.id DESC LIMIT 300''',
     return [for (final id in ids) ?hits[id]];
   }
 
-  /// The first thing one of [roles] said in each conversation of [agentId]
-  /// [after] one time, or at it, and [before] another one. The conversation that
-  /// goes on the latest comes first.
-  List<SearchHit> firstSaid({
+  /// The conversations of [agentId] in which one of [roles] said something
+  /// [after] one time, or at it, and [before] another one, with the id of the
+  /// first message. The latest come first, or those with [oldestFirst], but runs
+  /// of routines behind all others: with one each hour they would hide what
+  /// people have said.
+  List<({SessionRecord session, int messageId})> saidIn({
     required String agentId,
     required Set<String> roles,
     DateTime? after,
     DateTime? before,
+    Set<String> excludeIds = const {},
     Set<String> excludeSources = const {},
+    bool oldestFirst = false,
     int limit = 20,
   }) {
     final filters = <(String, Iterable<Object?>)>[
       ('(m.active = 1 OR m.compacted = 1)', const []),
-      ("m.display_kind IS NOT 'compaction'", const []),
+      (
+        "COALESCE(m.display_kind, '') "
+            "NOT IN ('hidden', 'compaction', 'failed_turn')",
+        const [],
+      ),
+      ("(trim(m.content) <> '' OR m.media IS NOT NULL)", const []),
       ('s.hidden = 0', const []),
       ('s.profile_name = ?', [agentId]),
+      ('m.session_id NOT IN (${_marks(excludeIds.length)})', excludeIds),
       ('s.source NOT IN (${_marks(excludeSources.length)})', excludeSources),
       ('m.role IN (${_marks(roles.length)})', roles),
       if (after != null) ('m.timestamp >= ?', [after.epochSeconds]),
@@ -218,21 +228,20 @@ ORDER BY bm25($table), m.id DESC LIMIT 300''',
     // Beside a single min() SQLite puts the other fields of the same row.
     final rows = _db.select(
       '''
-SELECT m.id AS message_id, m.role AS message_role,
-  substr(m.content, 1, 400) AS message_text, min(m.timestamp) AS message_at, s.*
+SELECT m.id AS message_id, m.timestamp AS message_at,
+  min(COALESCE(m.position, m.id)) AS message_place, s.*
 FROM messages m JOIN sessions s ON s.id = m.session_id
 WHERE ${[for (final (rule, _) in filters) rule].join(' AND ')}
-GROUP BY m.session_id ORDER BY s.last_activity_at DESC, s.id DESC LIMIT ?''',
+GROUP BY m.session_id
+ORDER BY s.source = '${SessionSource.cron}',
+  message_at ${oldestFirst ? 'ASC' : 'DESC'}, message_id LIMIT ?''',
       [for (final (_, values) in filters) ...values, limit],
     );
     return [
       for (final row in rows)
-        SearchHit(
+        (
           session: _codec.sessionFromRow(row),
-          snippet: row.str('message_text'),
           messageId: row.integer('message_id'),
-          role: row.str('message_role'),
-          at: row.time('message_at'),
         ),
     ];
   }
@@ -243,7 +252,7 @@ GROUP BY m.session_id ORDER BY s.last_activity_at DESC, s.id DESC LIMIT ?''',
     final rows = _db.select(
       '''
 SELECT m.id AS message_id, m.role AS message_role, m.timestamp AS message_at,
-  m.display_kind AS message_kind,
+  m.display_kind AS message_kind, m.author_name AS message_author,
   snippet($table, 0, '>>>', '<<<', '…', 24) AS snippet, s.*
 FROM $table
 JOIN messages m ON m.id = $table.rowid
@@ -258,6 +267,7 @@ WHERE $table MATCH ? AND +$table.rowid IN (${List.filled(ids.length, '?').join('
           snippet: row.str('snippet'),
           messageId: row.integer('message_id'),
           role: row.str('message_role'),
+          authorName: row.strOrNull('message_author'),
           at: row.time('message_at'),
           isSummary: row.strOrNull('message_kind') == 'compaction',
         ),

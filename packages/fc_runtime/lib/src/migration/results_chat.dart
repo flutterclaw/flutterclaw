@@ -16,11 +16,13 @@ import '../api/prompt.dart';
 /// known to be private and with a person, though it has another id than they
 /// have. On Discord and Slack that is always so, and version 1 did not write down
 /// who it was. On Signal and WhatsApp the settings can name them by another id
-/// than version 1 did.
+/// than version 1 did. [isOnlyByProgram] says whether nobody but a program seems
+/// to have written in a chat, which then is not the one of another person.
 DeliveryTarget? chatForResults(
   List<DeliveryTarget> chats, {
   required JsonMap channels,
   required bool Function(DeliveryTarget chat, String person) isWith,
+  bool Function(DeliveryTarget chat)? isOnlyByProgram,
 }) {
   // One for each person: version 1 could have two chats with somebody who has
   // two ids. They are in the one used last.
@@ -47,7 +49,7 @@ DeliveryTarget? chatForResults(
           possible.putIfAbsent((chat.channel, person), () => chat);
         }
       } else if (policy == 'open') {
-        hasOthers = true;
+        hasOthers |= !(isOnlyByProgram?.call(chat) ?? false);
       }
       continue;
     }

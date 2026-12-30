@@ -133,9 +133,10 @@ class _MediaRowState extends ConsumerState<_MediaRow> with Acting {
         .watch(context)
         .where((view) => view.id == chosen.id && view.isConfigured)
         .firstOrNull;
-    // A server of one's own may do it, although nobody can know that.
-    final isOwn = account?.isCustom ?? false;
     final isVoice = widget.task == MediaTask.transcribe;
+    // A server of one's own is asked to write down recordings, although nobody
+    // can know whether it does.
+    final isTried = isVoice && (account?.isCustom ?? false);
     final choice = words.mediaChoice(
       widget.task,
       chosen,
@@ -178,7 +179,7 @@ class _MediaRowState extends ConsumerState<_MediaRow> with Acting {
             false,
           ),
           MediaChoice.automatic => (words.accountsMediaNeeds, false),
-          _ when first != null || isOwn => (choice, false),
+          _ when first != null || isTried => (choice, false),
           _ => (
             account == null
                 ? words.accountsNotConnected(

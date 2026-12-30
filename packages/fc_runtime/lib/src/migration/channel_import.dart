@@ -25,7 +25,7 @@ final class ChannelImport {
     this._secrets,
     this._journal,
     this._home, {
-    required this._chats,
+    required this.chats,
     this._whatsAppLink,
   });
 
@@ -36,7 +36,7 @@ final class ChannelImport {
   final NewHome _home;
 
   /// Those with a conversation.
-  final MessengerChats _chats;
+  final MessengerChats chats;
 
   /// `whatsapp-auth` of version 1.
   final LegacyFiles? _whatsAppLink;
@@ -82,7 +82,7 @@ final class ChannelImport {
       _config,
       link: _whatsAppLink,
       people: _peopleOn('whatsapp'),
-      chats: _chats.privateOn('whatsapp'),
+      chats: chats.privateOn('whatsapp'),
     );
     if (found == null) {
       if (wasOn) _note(MigrationNoticeKind.channelUnsupported, 'whatsapp');
@@ -98,7 +98,7 @@ final class ChannelImport {
   /// The chats into which version 1 sent the results of routines, with the one
   /// used last first.
   late final List<DeliveryTarget> resultsWentTo = [
-    for (final chat in _chats.privateInUse)
+    for (final chat in chats.privateInUse)
       if (_config.section('channels').object(chat.channel) case final channel?
           when channel.flag('enabled'))
         chat,
@@ -150,10 +150,10 @@ final class ChannelImport {
     final known = {...listed, ...people.approved.keys}..remove('*');
     final (access, change) = accessOfVersion1(policy, listed);
     final open = isOpen
-        ? OpenAccess.of(id, chats: _chats.privateOn(id), known: known)
+        ? OpenAccess.of(id, chats: chats.privateOn(id), known: known)
         : null;
     final allowed = {...known, ?open?.letIn};
-    final groups = _chats.groupsOn(id);
+    final groups = chats.groupsOn(id);
     settings[id] = {
       'enabled': wasOn && isComplete,
       'dm_policy': access,

@@ -440,6 +440,90 @@ void main() {
         expect(sent, isNot(contains('response_format')));
       });
 
+      for (final (status, error) in const [
+        // As FastAPI says it.
+        (
+          422,
+          {
+            'detail': [
+              {
+                'loc': ['body', 'response_format'],
+                'msg': "Input should be 'url' or 'base64'",
+                'type': 'literal_error',
+              },
+            ],
+          },
+        ),
+        (
+          400,
+          {
+            'error': {
+              'message': 'Unsupported value.',
+              'param': 'response_format',
+            },
+          },
+        ),
+      ]) {
+        test('and again when $status does not name the word', () async {
+          server.replies.add(Reply.json(error, status: status));
+          final made = await ask('my-pictures');
+          expect(made.images, hasLength(1));
+          expect(server.seen, hasLength(2));
+          expect(server.seen.last.json, isNot(contains('response_format')));
+        });
+      }
+
+      test(
+        'and not again when the server stumbles or knows no such word',
+        () async {
+          server.fallback = (_) => Reply.json(const {
+            'error': {'message': 'Unsupported size.'},
+          }, status: 400);
+          await expectLater(ask('gpt-image-1'), fails(LlmFailure.formatError));
+          expect(server.seen, hasLength(1));
+          await expectLater(ask('flux'), fails(LlmFailure.formatError));
+          expect(server.seen, hasLength(3));
+        },
+      );
+
+      test('with the pictures to change in a form', () async {
+        Future<Seen> change(List<MediaPart> sources) async {
+          await harnessFor('custom').router.makeImages(
+            ImageRequest(
+              model: const ModelRef('custom', 'flux'),
+              prompt: 'Make it blue',
+              sources: sources,
+              cancel: CancelToken(),
+            ),
+          );
+          return server.seen.last;
+        }
+
+        final one = await change([picture()]);
+        expect(one.uri.path, '/v1/images/edits');
+        expect(one.headers['content-type'], startsWith('multipart/form-data'));
+        for (final part in const [
+          'name="model"\r\n\r\nflux',
+          'name="prompt"\r\n\r\nMake it blue',
+          'name="n"\r\n\r\n1',
+          'name="size"\r\n\r\n1024x1024',
+          'name="response_format"\r\n\r\nb64_json',
+          'name="image"; filename="picture-1.png"',
+          'content-type: image/png\r\n',
+          'PIXELS',
+        ]) {
+          expect(one.body, contains(part));
+        }
+
+        server.replies.add(
+          Reply.json(const {'detail': 'No such field.'}, status: 422),
+        );
+        final two = await change([picture(), picture()]);
+        expect(server.seen, hasLength(3));
+        expect('name="image[]"'.allMatches(two.body), hasLength(2));
+        expect(two.body, isNot(contains('response_format')));
+      });
+
       test('and again without a word the server refuses', () async {
         server.replies.add(
           Reply.json(const {

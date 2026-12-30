@@ -48,35 +48,23 @@ void main() {
   /// Version 1 called the conversation of [file] by the [key], and 2.0.0 took it
   /// for one of the user in the app.
   void wasNamed(String file, String key, {required String channelType}) {
-    final head = {'channelType': channelType, 'chatId': 'default'};
-    final lines = fileOf('$file.jsonl').readAsLinesSync();
-    fileOf('$file.jsonl').writeAsStringSync(
-      [
-        jsonEncode({
-          ...?tryDecodeJsonObject(lines.first),
-          ...head,
-          'sessionKey': key,
-        }),
-        ...lines.skip(1),
-        '',
-      ].join('\n'),
-    );
-    final list = readJson(fileOf('sessions.json').path);
-    fileOf('sessions.json').writeAsStringSync(
-      jsonEncode({
-        for (final MapEntry(key: name, :value) in list.entries)
-          if (asJsonMap(value)!['sessionId'] == file)
-            key: {...asJsonMap(value)!, ...head, 'key': key}
-          else
-            name: value,
-      }),
-    );
+    nameConversation(phone.old, file, key, channelType: channelType);
     phone.inHome(
       "UPDATE sessions SET source = 'gui', session_key = NULL, chat_id = NULL, "
       'chat_type = NULL WHERE id = ?',
       [ids[file]],
     );
   }
+
+  /// Somebody had written [text] last in the conversation of [file].
+  void hadSaid(String file, String text) => fileOf('$file.jsonl')
+      .writeAsStringSync(
+        '${jsonEncode({
+          'type': 'message', 'id': 'last', 'timestamp': 1795737610000, //
+          'role': 'user', 'content': text,
+        })}\n',
+        mode: FileMode.append,
+      );
 
   group('a task that /bg started in a messenger', () {
     const chats = ['100', '100_bg_1772323200000'];
@@ -134,13 +122,7 @@ void main() {
 
     test('but not in a chat that the user has deleted since', () async {
       wasStartedAnew();
-      fileOf('after.jsonl').writeAsStringSync(
-        '${jsonEncode({
-          'type': 'message', 'id': 'm1', 'timestamp': 1795737610000, //
-          'role': 'user', 'content': 'Hello',
-        })}\n',
-        mode: FileMode.append,
-      );
+      hadSaid('after', 'Hello');
       await phone.moveRest();
       expect(await morning(), endsWith('| null'));
     });
@@ -158,6 +140,66 @@ void main() {
       expect(phone.stored('app.api.alias.\ndefault\n$name'), ids[file]);
       expect(chatOf(file)['source'], 'api_server');
     }
+  });
+
+  group('a conversation that a program named like a chat on Telegram', () {
+    Object? of(String setting) =>
+        phone.settings.object('channels')!.object('telegram')![setting];
+
+    /// Everybody could write to version 1, in which a program was the first in
+    /// the chat [byProgram].
+    void hadTwo({required String byProgram, JsonMap now = asked}) {
+      const chats = {'100': 'session-2', '4711': 'session-6'};
+      phone.hadOnly(
+        'telegram',
+        then: everybody,
+        now: now,
+        chats: [...chats.keys],
+      );
+      nameConversation(
+        phone.old,
+        chats[byProgram]!,
+        'telegram:$byProgram',
+        channelType: 'webhook',
+      );
+    }
+
+    test('goes on for the program, and is no second person', () async {
+      // The user has opened it to everybody again.
+      hadTwo(byProgram: '4711', now: {...asked, 'dm_policy': 'open'});
+      // The one before it was started anew, and is gone from the home.
+      fileOf('before.jsonl').writeAsStringSync(
+        '${jsonEncode({
+          'type': 'session', 'id': 'before', 'timestamp': 1795000000000, //
+          'channelType': 'webhook', 'chatId': 'default',
+          'sessionKey': 'telegram:4711',
+        })}\n',
+      );
+      hadSaid('before', 'Two loaves');
+      await phone.moveRest();
+      expect(of('allow_from'), ['100']);
+      expect(phone.stored('app.channels.telegram.old_people'), isNull);
+      expect(await morning(), endsWith('| telegram'));
+      expect(
+        phone.stored('app.api.alias.\ndefault\ntelegram:4711'),
+        ids['session-6'],
+      );
+      expect(chatOf('session-6')['chat_id'], '4711');
+      expect(phone.stored('app.api.alias.\ndefault\ntelegram:100'), isNull);
+    });
+
+    test('lets nobody else pass for the user who was there too', () async {
+      hadTwo(byProgram: '100');
+      // Version 1 joined messages that waited for an answer.
+      hadSaid('session-2', 'Two loaves\n\n/start');
+      await phone.moveRest();
+      expect(of('allow_from'), isNull);
+      expect(
+        tryDecodeJsonObject(phone.stored('app.channels.telegram.old_people')),
+        containsPair('people', unorderedEquals(['100', '4711'])),
+      );
+      expect(await morning(), endsWith('| null'));
+    });
   });
 
   test('what an agent gave another to do leaves the chats', () async {

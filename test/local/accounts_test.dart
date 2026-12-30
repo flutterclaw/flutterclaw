@@ -114,7 +114,11 @@ LlmBackend _signing({
 }) => _SigningModel();
 
 /// A server of the user. Answers the list of models at [path] and nothing else.
-Future<(Uri, List<String>)> _serve(String path, {String? key}) async {
+Future<(Uri, List<String>)> _serve(
+  String path, {
+  String? key,
+  String? model = 'llama',
+}) async {
   final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
   addTearDown(() => server.close(force: true));
   final paths = <String>[];
@@ -133,7 +137,8 @@ Future<(Uri, List<String>)> _serve(String path, {String? key}) async {
         jsonEncode({
           'object': 'list',
           'data': [
-            {'id': 'llama', 'object': 'model', 'type': 'model'},
+            if (model != null)
+              {'id': model, 'object': 'model', 'type': 'model'},
           ],
         }),
       );
@@ -448,6 +453,37 @@ void main() {
       );
       expect(await ends(), ['abcd']);
       expect(secrets.readAsStringSync(), isNot(contains('sk-old')));
+    });
+
+    for (final (model, task) in const [
+      ('flux-dev', MediaTask.makeImages),
+      ('whisper-1', MediaTask.transcribe),
+    ]) {
+      test('may have nothing but $model', () async {
+        final test = await TestPhone.start(llm: null);
+        final (address, _) = await _serve('/v1/models', model: model);
+        final view = await test.now.accounts.connectOwn(
+          name: 'Tools',
+          address: address,
+        );
+        expect('${view.baseUrl}', '$address/v1');
+        final work = test.now.mediaWork.of(task);
+        await next(work, (setup) => setup.providers.contains(view.id));
+      });
+    }
+
+    test('is not taken for one that has a model because the settings name '
+        'it', () async {
+      final test = await TestPhone.start(llm: null);
+      final accounts = test.now.accounts;
+      final (address, _) = await _serve('/v1/models');
+      final view = await accounts.connectOwn(name: 'Mine', address: address);
+      await test.now.settings.set('stt.${view.id}.model', 'big-ears');
+      final (empty, _) = await _serve('/v1/models', model: null);
+      await expectLater(
+        accounts.connectOwn(id: view.id, name: 'Mine', address: empty),
+        throwsTrouble(TroubleKind.notFound),
+      );
     });
 
     test('that has no models is not kept', () async {

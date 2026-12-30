@@ -59,11 +59,19 @@ final class LegacyChat {
   /// The first versions had one JSON file for each chat.
   bool get isSingleDocument => path.endsWith('.json');
 
-  /// What version 1 called the chat, which is also at the beginning of its file
-  /// in [files]. Null when it cannot be found there without reading all of it.
-  String? keyIn(LegacyFiles files) =>
-      entry?.key ??
-      tryDecodeJsonObject(files.readFirstLine(path))?.text('sessionKey');
+  /// What version 1 called the chat, and by which way its first message came.
+  /// Both are also at the beginning of its file in [files], and null when they
+  /// cannot be found there without reading all of it.
+  ({String? key, String? channelType}) nameIn(LegacyFiles files) {
+    if (entry case LegacyChatEntry(:final key, :final channelType)) {
+      return (key: key, channelType: channelType);
+    }
+    final header = tryDecodeJsonObject(files.readFirstLine(path));
+    return (
+      key: header?.text('sessionKey'),
+      channelType: header?.text('channelType'),
+    );
+  }
 
   /// Whether nobody has written in it: its file has only the beginning.
   bool isEmptyIn(LegacyFiles files) => switch (files.readFirstLine(path)) {

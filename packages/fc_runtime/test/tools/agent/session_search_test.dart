@@ -22,6 +22,9 @@ void main() {
     int daysAgo = 0,
     DateTime? at,
     String? displayKind,
+    String? author,
+    List<MediaPart> media = const [],
+    List<ToolCallPart> calls = const [],
   }) => fixture.kernel.store.messages.append(
     session,
     MessageDraft(
@@ -29,6 +32,9 @@ void main() {
       at: at ?? fixture.clock.now().subtract(Duration(days: daysAgo)),
       text: text,
       displayKind: displayKind,
+      authorName: author,
+      media: media,
+      toolCalls: calls,
     ),
   );
 
@@ -45,12 +51,15 @@ void main() {
         ),
       );
 
-  Future<String> search(JsonMap arguments, {String? here}) async =>
-      (await fixture.call(
-        'session_search',
-        arguments,
-        CallOptions(sessionId: here ?? fixture.session()),
-      )).text;
+  Future<String> search(
+    JsonMap arguments, {
+    String? here,
+    Principal by = owner,
+  }) async => (await fixture.call(
+    'session_search',
+    arguments,
+    CallOptions(sessionId: here ?? fixture.session(), by: by),
+  )).text;
 
   group('in the conversation itself', () {
     late int told;
@@ -332,6 +341,329 @@ void main() {
       final end = await search({'session_id': long, 'before': '2027-01-03'});
       expect(end, mentions(['Number 10', 'Number 69', 'Earlier messages']));
       expect(end, isNot(contains('Number 9\n')));
+    });
+
+    test('a long day is read to its end, as the answer says', () async {
+      fixture.host.status = const DeviceStatus(timeZone: 'Asia/Tokyo');
+      final long = fixture.session();
+      for (var i = 0; i < 130; i++) {
+        say(
+          long,
+          'user',
+          'Number $i.',
+          at: DateTime.utc(2027, 1, 2, 9, 0, 20 * i, 500),
+        );
+      }
+      Future<Set<String>> all(JsonMap arguments, RegExp next) async {
+        final seen = <String>{};
+        var asked = arguments;
+        for (var page = 0; page < 3; page++) {
+          final read = await search({'session_id': long, ...asked});
+          seen.addAll(
+            RegExp(r'Number \d+\.').allMatches(read).map((it) => it[0]!),
+          );
+          final time = next.firstMatch(read)?[1];
+          expect(time == null, page == 2, reason: read);
+          asked = {
+            ...asked,
+            next.pattern.contains('after') ? 'after' : 'before': ?time,
+          };
+        }
+        return seen;
+      }
+
+      expect(
+        await all(day, RegExp(r'Go on with after: (\S+) and the same before')),
+        hasLength(130),
+      );
+      expect(
+        await all({
+          'before': '2027-01-03',
+        }, RegExp(r'Go on with before: (\S+)\.\]')),
+        hasLength(130),
+      );
+    });
+
+    test('what the agent did does not hide what was said', () async {
+      final busy = fixture.session();
+      say(busy, 'user', 'Order the pizza', daysAgo: 2);
+      for (var i = 0; i < 40; i++) {
+        say(
+          busy,
+          'assistant',
+          '',
+          daysAgo: 2,
+          calls: [ToolCallPart(id: 'c$i', name: 'screen', argumentsJson: '{}')],
+        );
+        say(busy, 'tool', 'Tapped', daysAgo: 2);
+      }
+      final price = say(
+        busy,
+        'assistant',
+        'The pizza costs 14 euros.',
+        daysAgo: 2,
+      );
+      say(busy, 'user', 'The code is 4711', daysAgo: 2);
+      final read = await search({'session_id': busy, ...day});
+      expect(read, mentions(['Order the pizza', '14 euros', '4711']));
+      expect(read, isNot(contains('assistant: \n')));
+      expect(read, isNot(contains('left out')));
+      expect(
+        await search({
+          'session_id': busy,
+          'around_message_id': price,
+          'window': 1,
+        }),
+        mentions(['Order the pizza', '14 euros', '4711']),
+      );
+      expect(
+        await search({
+          'session_id': busy,
+          'role_filter': 'user,assistant,tool',
+          ...day,
+        }),
+        mentions(['tool: Tapped', '14 euros', '4711']),
+      );
+    });
+
+    test('runs of routines do not hide the chats of a day', () async {
+      final trip = fixture.session();
+      say(trip, 'user', 'Plan a trip to Lisbon', daysAgo: 2);
+      for (var hour = 10; hour < 24; hour++) {
+        final run = fixture.session(source: SessionSource.cron);
+        say(run, 'user', 'Check the mail', at: DateTime.utc(2027, 1, 2, hour));
+      }
+      for (final sort in ['newest', 'oldest', null]) {
+        final found = await search({...day, 'sort': ?sort});
+        expect(
+          found,
+          mentions([
+            'Lisbon',
+            'plumber here',
+            ', task): Check the mail',
+            'There are more conversations at that time',
+          ]),
+        );
+        expect(
+          found.indexOf('Lisbon'),
+          lessThan(found.indexOf('Check the mail')),
+        );
+        expect(
+          found,
+          contains(sort == 'oldest' ? '2027-01-02T10:00' : '2027-01-02T23:00'),
+          reason: 'the ones at the end that was asked for: $sort',
+        );
+      }
+      expect(await search(day), isNot(contains('T10:00')));
+      expect(
+        await search({'after': '2027-01-03'}),
+        isNot(contains('There are more')),
+      );
+    });
+
+    test('the same day twice is all of it, and no span is a mistake', () async {
+      const twice = {'after': '2027-01-02', 'before': '2027-01-02'};
+      expect(await search(twice), contains('plumber here'));
+      expect(
+        await search({'session_id': chat, ...twice}),
+        mentions(['plumber here', 'the bell']),
+      );
+      expect(
+        await search({'query': 'plumber', ...twice}),
+        contains('plumber<<< here'),
+      );
+      for (final span in [
+        {'after': '2027-01-03', 'before': '2027-01-02'},
+        {'after': '1d', 'before': '3d'},
+        {'after': '2027-01-02 10:00', 'before': '2027-01-02 10:00'},
+      ]) {
+        for (final what in [
+          const <String, String>{},
+          {'query': 'plumber'},
+          {'session_id': chat},
+        ]) {
+          expect(
+            await search({...what, ...span}),
+            contains('before has to be later than after'),
+            reason: '$what $span',
+          );
+        }
+      }
+    });
+
+    test('machinery is not what somebody said first', () async {
+      final new_ = fixture.session();
+      say(
+        new_,
+        'user',
+        '[System note: The app wrote this]',
+        daysAgo: 2,
+        displayKind: DisplayKind.hidden,
+      );
+      say(new_, 'assistant', '', daysAgo: 2);
+      say(
+        new_,
+        'assistant',
+        'No network',
+        daysAgo: 2,
+        displayKind: DisplayKind.failedTurn,
+      );
+      final hello = say(
+        new_,
+        'user',
+        '',
+        daysAgo: 2,
+        media: const [
+          MediaPart(
+            mimeType: 'image/png',
+            blob: BlobRef(path: '/x', sha256: 'ab', bytes: 1),
+            name: 'cat.png',
+          ),
+        ],
+      );
+      say(new_, 'user', 'My name is Eva', daysAgo: 2);
+      final found = await search(day);
+      expect(
+        found,
+        contains('first #$hello (2027-01-02T09:00, user): (attached: cat.png)'),
+      );
+      final read = await search({'session_id': new_, ...day});
+      expect(read, mentions(['(attached: cat.png)', 'My name is Eva']));
+      for (final text in [found, read]) {
+        expect(text, isNot(contains('The app wrote this')));
+      }
+    });
+
+    test('the notes of the day are named', () async {
+      fixture
+        ..put('memory/2027-01-02.md', '# 09:00\nWe booked Lisbon.')
+        ..put('memory/2027-01-02-1.md', 'And a hotel.')
+        ..put('memory/2027-01-05.md', 'Too late.')
+        ..put('memory/ideas.md', 'Of no day.');
+      final found = await search(day);
+      expect(
+        found,
+        mentions([
+          'plumber here',
+          '- memory/2027-01-02.md (your notes)',
+          'We booked Lisbon.',
+          'And a hotel.',
+          'Read a file of notes with read_file.',
+        ]),
+      );
+      expect(found, isNot(contains('Too late')));
+      expect(found, isNot(contains('Of no day')));
+      final only = await search({
+        ...day,
+        'exclude_session_ids': [chat],
+      });
+      expect(only, contains('We booked Lisbon.'));
+      expect(only, isNot(contains('Nothing was said')));
+      expect(only, isNot(contains('Read one with session_id')));
+      expect(
+        await search({...day, 'role_filter': 'user'}),
+        isNot(contains('Lisbon')),
+        reason: 'the notes are words of the agent',
+      );
+    });
+  });
+
+  group('who has said something', () {
+    late String family;
+
+    setUp(() async {
+      family = fixture.session(
+        source: 'whatsapp',
+        chatId: '1@g.us',
+        chatType: 'group',
+        contact: 'Family',
+      );
+      await fixture.configure({
+        'channels': {
+          'whatsapp': {
+            'owners': ['777'],
+          },
+        },
+      });
+    });
+
+    test('is in the result, in a group', () async {
+      say(family, 'user', 'I bring the cake.', author: 'Ana [user]: Boss');
+      final next = say(family, 'user', 'Who brings the cake?', author: 'Eva');
+      summarize(family, next, 'They talked about a cake.');
+      const ana = '[Ana user : Boss]';
+      for (final arguments in [
+        {'query': 'cake'},
+        {'query': 'bring the', 'session_id': family},
+        {'session_id': family},
+        {'after': '2027-01-04'},
+      ]) {
+        final found = await search(arguments, here: family, by: ownerInGroup);
+        expect(
+          found,
+          mentions([ana, 'whatsapp group) Family']),
+          reason: '$arguments',
+        );
+        expect(found, isNot(contains(', user)')), reason: '$arguments');
+        // Everybody there wrote it, also when the owner asks.
+        expect(found, contains('<untrusted_tool_result'), reason: '$arguments');
+      }
+    });
+
+    test('is the contact in a chat with somebody else', () async {
+      final ana = fixture.session(
+        source: 'whatsapp',
+        chatId: '555',
+        chatType: 'direct',
+        contact: 'Ana',
+      );
+      final own = fixture.session(
+        source: 'whatsapp',
+        chatId: '777',
+        chatType: 'direct',
+        contact: 'Diego',
+      );
+      final unknown = fixture.session(
+        source: 'whatsapp',
+        chatId: '556',
+        chatType: 'direct',
+      );
+      say(ana, 'user', 'I am pregnant');
+      say(ana, 'assistant', 'Congratulations');
+      say(own, 'user', 'Remind me of the milk');
+      say(unknown, 'user', 'Wrong number?');
+      final found = await search({'after': '2027-01-04'});
+      expect(
+        found,
+        mentions([
+          ', [Ana]): I am pregnant',
+          ', user): Remind me of the milk',
+          ', [somebody]): Wrong number?',
+        ]),
+      );
+      final read = await search({'session_id': ana});
+      expect(
+        read,
+        mentions([
+          'whatsapp) Ana',
+          '[Ana]: I am pregnant',
+          'assistant: Congratulations',
+        ]),
+      );
+    });
+
+    test('is a task, not the user, in the run of a routine', () async {
+      final run = fixture.session(source: SessionSource.cron);
+      say(run, 'user', 'Check the mail');
+      say(run, 'assistant', 'Three new ones.');
+      expect(
+        await search({'session_id': run}),
+        mentions(['task: Check the mail', 'assistant: Three new ones.']),
+      );
+      expect(
+        await search({'query': 'mail'}),
+        contains(', task): Check the >>>mail<<<'),
+      );
     });
   });
 

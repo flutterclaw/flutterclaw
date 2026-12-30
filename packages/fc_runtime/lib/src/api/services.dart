@@ -52,6 +52,10 @@ abstract interface class ModelService {
   /// while the settings leave the choice to the agent.
   List<String> providersFor(MediaTask task);
 
+  /// Whether [providerId] itself has a model for pictures or recordings, whatever
+  /// the settings name.
+  bool hasMediaModels(String providerId);
+
   /// Ids of the user's own servers that are tried after those of [providersFor],
   /// although nobody knows whether they can do [task].
   List<String> serversFor(MediaTask task);

@@ -22,8 +22,14 @@ void main() {
   };
 
   /// Updates a phone with the messenger [id], on which people wrote in [chats],
-  /// one after the other. None of them is on the list of chats any more.
-  Future<void> update(String id, JsonMap settings, List<String> chats) async {
+  /// one after the other. None of them is on the list of chats any more. Those in
+  /// [byProgram] were begun by a program, which gave them that name.
+  Future<void> update(
+    String id,
+    JsonMap settings,
+    List<String> chats, {
+    Set<String> byProgram = const {},
+  }) async {
     phone.legacy.config({
       'channels': {
         id: {'enabled': true, ...usual[id]!, ...settings},
@@ -31,7 +37,11 @@ void main() {
     });
     for (final (index, chat) in chats.indexed) {
       phone.legacy
-          .transcript('$id:$chat', at: DateTime.utc(2026, 5, 1 + index))
+          .transcript(
+            '$id:$chat',
+            at: DateTime.utc(2026, 5, 1 + index),
+            channelType: byProgram.contains(chat) ? 'webhook' : null,
+          )
           .user('Hi');
     }
     runtime = await phone.update();
@@ -80,6 +90,52 @@ void main() {
       await update('whatsapp', open, ['888@lid', '34600000000@s.whatsapp.net']);
       expect(of('whatsapp', 'allow_from'), ['34611111111@s.whatsapp.net']);
       expect(leftOf('whatsapp'), isNull);
+    });
+  });
+
+  group('a conversation that a program had named', () {
+    test('as no chat can be called is with nobody', () async {
+      const name = 'orders';
+      for (final (id, settings, chat) in [
+        ('telegram', open, '100'),
+        ('signal', const <String, Object?>{}, '+15551234567'),
+        ('whatsapp', open, '34611111111@s.whatsapp.net'),
+        ('discord', open, '9001'),
+        ('slack', const <String, Object?>{}, 'D1'),
+      ]) {
+        for (final others in [
+          [chat],
+          <String>[],
+        ]) {
+          phone = UpdatedPhone();
+          phone.legacy.whatsAppLink('34600000000');
+          await update(id, settings, [...others, name], byProgram: {name});
+          final isAnybody = others.isNotEmpty;
+          final isKnown = id != 'discord' && id != 'slack';
+          expect(
+            of(id, 'allow_from'),
+            isAnybody && isKnown ? others : isNull,
+            reason: '$id $others',
+          );
+          expect(
+            leftOf(id),
+            isAnybody && !isKnown
+                ? {'people': <Object?>[], 'chats': others}
+                : isNull,
+            reason: '$id $others',
+          );
+        }
+      }
+    });
+
+    test('by a number is perhaps with the user', () async {
+      const chats = ['+15551234567', '+15557654321'];
+      await update('signal', const {}, chats, byProgram: {chats.first});
+      expect(of('signal', 'allow_from'), isNull);
+      expect(leftOf('signal'), {
+        'people': chats.reversed.toList(),
+        'chats': <Object?>[],
+      });
     });
   });
 

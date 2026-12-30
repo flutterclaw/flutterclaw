@@ -44,6 +44,7 @@ void main() {
     String key = oldKey,
     String path = '/v1/tasks',
     String? host,
+    String? session,
   }) => rawHttp(
     port,
     method: 'POST',
@@ -53,7 +54,7 @@ void main() {
       'Authorization': 'Bearer $key',
       'Host': ?host,
     },
-    body: jsonEncode({'message': 'Sum up'}),
+    body: jsonEncode({'message': 'Sum up', 'session_key': ?session}),
   );
 
   test('is open by default, at the old port and at its own', () async {
@@ -102,6 +103,25 @@ void main() {
     await task(openClaw);
     await phone.until(() => phone.runtime.sessions.active.isEmpty);
     expect(phone.runtime.sessions.find(old.id)!.messageCount, 2);
+  });
+
+  test('goes on in a chat on a messenger that a program had named', () async {
+    await start();
+    final chat = await phone.runtime.sessions.create(
+      const NewSession(
+        requestId: 'chat',
+        agentId: 'default',
+        source: 'telegram',
+        chatId: '123',
+        chatType: 'direct',
+      ),
+      by: Principal.owner,
+    );
+    phone.runtime.storage.write('api.alias.\ndefault\ntelegram:123', chat.id);
+    phone.model.says('One.');
+    await task(openClaw, session: 'telegram:123');
+    await phone.until(() => phone.runtime.sessions.active.isEmpty);
+    expect(phone.runtime.sessions.find(chat.id)!.messageCount, 2);
   });
 
   test('is closed with the API server', () async {
