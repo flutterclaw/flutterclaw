@@ -32,6 +32,7 @@ void main() {
 
     // An account.
     await tester.touch(find.text(englishWords.welcomeStart));
+    await tester.touch(find.text(englishWords.accountsAllProviders));
     await tester.write('zzz');
     await tester.touch(find.text(englishWords.accountsOwnServer));
     await tester.write(model.address);

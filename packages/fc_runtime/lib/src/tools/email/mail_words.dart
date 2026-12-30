@@ -17,7 +17,7 @@ ToolFailure mailFailure(MailFailure failure, MailAccount account) {
       wasExecuted: true,
     );
   }
-  const settings = 'the app, under Settings, Email';
+  const settings = 'the app, under Connect, Email';
   final address = account.address;
   return ToolFailure(switch (failure.problem) {
     MailProblem.unreachable =>

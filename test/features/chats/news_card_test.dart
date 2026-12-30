@@ -30,9 +30,7 @@ void main() {
     await tester.tap(button('Open Connect'));
     await tester.pumpAndSettle();
     expect(app.navigator.place.destination, Destination.server);
-    expect(app.navigator.place.trailOf(Destination.server), const [
-      ThisPhoneSpot(),
-    ]);
+    expect(app.navigator.place.trailOf(Destination.server), isEmpty);
     app.navigator.go(Destination.chats);
     await tester.pumpAndSettle();
     expect(find.text('What’s new'), findsNothing);

@@ -37,12 +37,16 @@ TestApp _newApp({
   bool isWelcomed = false,
   List<FakeMachine>? others,
   bool isAndroid = true,
+  DefaultModels models = const DefaultModels(
+    model: ModelRef('anthropic', 'claude-sonnet-5-6'),
+  ),
 }) => TestApp(
   isAndroid: isAndroid,
   preferences: {'welcomed': isWelcomed},
   others: others,
   thisPhone: FakeThisPhone(
     state: state,
+    models: models,
     agents: agents ?? [agentNamed('FlutterClaw', emoji: '')],
     accounts: [
       for (final account in sampleAccounts)
@@ -746,6 +750,23 @@ void main() {
       await app.thisPhone.accounts.connect('anthropic');
       await tester.pumpAndSettle();
       expect(find.text(shownWords.chatsNewsTitle), findsOneWidget);
+    });
+
+    testWidgets('whoever connects an account later names the assistant too', (
+      tester,
+    ) async {
+      final app = _newApp(models: const DefaultModels());
+      await app.pump(tester, at: _welcome);
+      await _begin(tester, 'Look around first');
+      await tester.tap(find.text(shownWords.chatsNoAccountAction));
+      await tester.pumpAndSettle();
+      expect(app.navigator.place.covers, const [WelcomeCover()]);
+      await tester.tap(find.text('Get started'));
+      await tester.pumpAndSettle();
+      await app.thisPhone.accounts.connect('anthropic');
+      app.navigator.uncover();
+      await tester.pumpAndSettle();
+      expect(find.text(shownWords.welcomeNameTitle), findsOneWidget);
     });
 
     testWidgets('coming back later can be taken back', (tester) async {

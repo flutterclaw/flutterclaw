@@ -14,6 +14,7 @@ import '../../app/start_chat.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
+import '../welcome/welcome_step.dart' show blankAgent;
 import 'chat_choice.dart';
 import 'chat_deeds.dart';
 import 'chat_feed_view.dart';
@@ -248,7 +249,12 @@ class _NoChats extends ConsumerWidget {
         title: words.chatsNoAccount(agent.name),
         text: words.chatsNoAccountText(agent.name),
         action: words.chatsNoAccountAction,
-        onAction: () => context.cover(const AddAccountCover()),
+        // Whoever looked around first has not named their assistant yet.
+        onAction: () => context.cover(
+          blankAgent(phone.agents.all.value) == null
+              ? const AddAccountCover()
+              : const WelcomeCover(),
+        ),
       );
     }
     return FcEmpty(

@@ -144,8 +144,8 @@ Future<CommandReply> _setUp(CommandCall call) async {
   if (setup == null) {
     return commandError(
       say(
-        'Linux is not installed yet. Install it in the app under Server, '
-        'Linux.',
+        'Linux is not installed yet. Install it in the app under '
+        'Connect, Advanced, Linux.',
       ),
     );
   }
