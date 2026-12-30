@@ -256,6 +256,16 @@ void main() {
       }
     });
 
+    test('goes to a group that is named by the digits of its id', () async {
+      fixture.kernel.channels = FakeChannels(id: 'whatsapp');
+      await begin(
+        'Send the news to the WhatsApp group 120363012345678901',
+        allowed: ['send_message'],
+      );
+      await goes('whatsapp:120363012345678901@g.us');
+      await stays('whatsapp:120363012345678902@g.us');
+    });
+
     test('is refused without any permission', () async {
       await begin('Send the news to Ana');
       expect(
