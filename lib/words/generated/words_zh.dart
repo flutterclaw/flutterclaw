@@ -9936,7 +9936,7 @@ class WordsZh extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return '上次运行没有打开 $what 的网址，因为这些网址是智能体自行拼出来的。只允许你了解的网站，或者把完整网址写在“要它做什么？”中。';
+    return '上次运行没有使用 $what 的网址，因为任务中没有写这些网址，当时也没有人可以查看。只允许你了解的网站，或者把完整网址写在“要它做什么？”中。';
   }
 
   @override
@@ -9944,7 +9944,7 @@ class WordsZh extends Words {
 
   @override
   String get routinesSitesMore =>
-      '允许后，此定时任务可以打开该网站的任何网址。智能体写进网址的内容会传给该网站，其中可能有私人信息。只允许你了解的网站。';
+      '允许后，此定时任务可以打开该网站的任何网址，并向它发送数据。智能体发送的内容会传给该网站，其中可能有私人信息。只允许你了解的网站。';
 
   @override
   String get routinesSitesAllow => '允许此网站';
@@ -9982,6 +9982,12 @@ class WordsZh extends Words {
 
   @override
   String get routinesMayShortcut => '它会运行你创建的快捷指令。';
+
+  @override
+  String get routinesMayScripts => '以你的身份在网页上运行自己编写的脚本。';
+
+  @override
+  String get routinesMayPlace => '向网页提供它自己选择的地点，而不是手机所在的位置。';
 
   @override
   String get routinesMayPages => '它会以你的身份在任务中写有地址的网站上填写表单并点按按钮。';

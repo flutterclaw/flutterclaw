@@ -143,11 +143,11 @@ void main() {
     );
     // The words are written there; nothing else ties the two together.
     final policy = File(
-      'packages/fc_runtime/lib/src/tools/policy/tool_policy.dart',
+      'packages/fc_runtime/lib/src/tools/policy/routine_recipients.dart',
     ).readAsStringSync().replaceAll(RegExp(r"'\s+'"), '');
     final said = RegExp(r'Nobody is here to allow [^;]*?settings\.')
         .firstMatch(policy)![0]!;
-    expect(refusedToolIn(said.replaceAll(r'${tool.name}', 'camera')), 'camera');
+    expect(refusedToolIn(said.replaceAll(r'$tool', 'camera')), 'camera');
   });
 
   test('so is the one about an address', () {
@@ -182,7 +182,15 @@ void main() {
         RegExp('$begin[^;]*')
             .firstMatch(rule)![0]!
             .replaceAll(r'$tool', 'send_message');
-    final strayed = said('Nobody is here to let ');
+    // With a site it is about that, and the page has one way to allow it.
+    const site = r"${site == null ? '' : ' at $site'}";
+    final both = said('Nobody is here to let ');
+    expect(both, contains(site));
+    final strayed = both.replaceAll(site, '');
+    final toSite = both.replaceAll(site, ' at news.example:8080');
+    expect(refusedSiteIn(toSite), 'news.example:8080');
+    expect(strayedToolIn(toSite), isNull);
+    expect(refusedSiteIn(strayed), isNull);
     final tainted = said('Nobody is here to look at ');
     expect(strayedToolIn(strayed), 'send_message');
     expect(taintedToolIn(tainted), 'send_message');
@@ -210,7 +218,7 @@ void main() {
       prepare: (app) => _lastRunSaid(app, siteRefusal),
     );
     final banner = find.textContaining(
-      'did not open addresses of news.example, because',
+      'did not use addresses of news.example, because they are not in',
     );
     expect(banner, findsOneWidget);
     expect(find.textContaining('had to do without'), findsNothing);
@@ -233,6 +241,70 @@ void main() {
     expect(banner, findsNothing);
     expect(rowNamed('Websites it may always open'), findsOneWidget);
     expect(find.text('news.example'), findsOneWidget);
+  });
+
+  testWidgets('a website something was sent to is allowed in the same way', (
+    tester,
+  ) async {
+    final app = await showRoutines(
+      tester,
+      at: pagePlace('phone', 'briefing'),
+      prepare: (app) => _lastRunSaid(
+        app,
+        'Nobody is here to let http_request reach somebody new at '
+        'api.todo.example. Text from others is in this conversation, so this '
+        'routine can only send something to addresses that stand in its task.',
+      ),
+    );
+    // No second advice beside it.
+    expect(find.textContaining('left something out'), findsNothing);
+    expect(buttonNamed('Edit routine'), findsNothing);
+    await tapOn(tester, buttonNamed('Allow this website'));
+    expect(find.textContaining('send data to it'), findsOneWidget);
+    await tapOn(tester, buttonNamed('Allow'));
+    expect(
+      app.thisPhone.calls,
+      contains('allow web_address open api.todo.example in briefing'),
+    );
+    expect(buttonNamed('Allow this website'), findsNothing);
+  });
+
+  testWidgets('whatever the routine may do is there to be taken back', (
+    tester,
+  ) async {
+    ApprovalRule of(String tool) => ApprovalRule(
+      id: tool,
+      agentId: 'default',
+      toolName: tool,
+      scope: '',
+      label: tool,
+      createdAt: DateTime(2026),
+      routineId: 'briefing',
+    );
+    final app = await showRoutines(
+      tester,
+      at: editorPlace('phone', 'briefing'),
+      prepare: (app) => app.thisPhone.agents
+        ..toolsOfAll = AgentTools(
+          sets: const [],
+          tools: [
+            ..._tools.tools,
+            _tool('browser_script', 'browser', ToolRisk.outbound),
+          ],
+        )
+        ..rules.value = [of('send_message'), of('browser_script')],
+    );
+    final script = mayRow('It runs scripts of its own on web pages, as you.');
+    expect(tester.widget<FcSwitchRow>(script).title, 'Browser');
+    expect(tester.widget<FcSwitchRow>(script).value, isTrue);
+    expect(find.textContaining('isn’t there at the moment'), findsNothing);
+    await tapOn(tester, script);
+    await tester.shoot('routines/may-by-toolset');
+    await tapOn(tester, buttonNamed('Save'));
+    expect(
+      [for (final rule in app.thisPhone.agents.rules.value) rule.toolName],
+      ['send_message'],
+    );
   });
 
   testWidgets('several websites are chosen one by one, and taken back', (

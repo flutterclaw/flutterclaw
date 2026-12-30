@@ -10316,7 +10316,7 @@ class WordsVi extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'Lần chạy trước không mở địa chỉ của $what, vì trợ lý đã tự ghép ra các địa chỉ đó. Chỉ cho phép những trang web bạn biết, hoặc ghi địa chỉ đầy đủ vào mục “Cần làm gì?”.';
+    return 'Lần chạy trước không dùng địa chỉ của $what, vì các địa chỉ đó không có trong nhiệm vụ và không có ai ở đó để xem lại. Chỉ cho phép những trang web bạn biết, hoặc ghi địa chỉ đầy đủ vào mục “Cần làm gì?”.';
   }
 
   @override
@@ -10324,7 +10324,7 @@ class WordsVi extends Words {
 
   @override
   String get routinesSitesMore =>
-      'Khi đó việc tự động có thể mở mọi địa chỉ ở trang web này. Những gì trợ lý viết trong địa chỉ sẽ đến trang web, và có thể là điều riêng tư. Chỉ cho phép những trang web bạn biết.';
+      'Khi đó việc tự động có thể mở mọi địa chỉ ở trang web này và gửi dữ liệu đến đó. Những gì trợ lý gửi sẽ đến trang web, và có thể là điều riêng tư. Chỉ cho phép những trang web bạn biết.';
 
   @override
   String get routinesSitesAllow => 'Cho phép trang web này';
@@ -10364,6 +10364,14 @@ class WordsVi extends Words {
 
   @override
   String get routinesMayShortcut => 'Chạy các phím tắt bạn đã tạo.';
+
+  @override
+  String get routinesMayScripts =>
+      'Chạy các tập lệnh của riêng nó trên trang web, thay mặt bạn.';
+
+  @override
+  String get routinesMayPlace =>
+      'Báo cho trang web một địa điểm do nó tự chọn, thay vì nơi điện thoại đang ở.';
 
   @override
   String get routinesMayPages =>

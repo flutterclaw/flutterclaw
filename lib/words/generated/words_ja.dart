@@ -10083,7 +10083,7 @@ class WordsJa extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return '前回の実行では、$whatのアドレスを開きませんでした。エージェントが自分で組み立てたアドレスだったためです。知っているウェブサイトだけを許可するか、「何をしてもらいますか？」にアドレス全体を書いてください。';
+    return '前回の実行では、$whatのアドレスを使いませんでした。タスクに書かれておらず、確認できる人もいなかったためです。知っているウェブサイトだけを許可するか、「何をしてもらいますか？」にアドレス全体を書いてください。';
   }
 
   @override
@@ -10091,7 +10091,7 @@ class WordsJa extends Words {
 
   @override
   String get routinesSitesMore =>
-      '許可すると、ルーティンはそのサイトのどのアドレスでも開けます。エージェントがアドレスに書いた内容はウェブサイトに届き、個人的な情報が含まれることもあります。知っているウェブサイトだけを許可してください。';
+      '許可すると、ルーティンはそのサイトのどのアドレスでも開き、データを送れます。エージェントが送った内容はウェブサイトに届き、個人的な情報が含まれることもあります。知っているウェブサイトだけを許可してください。';
 
   @override
   String get routinesSitesAllow => 'このウェブサイトを許可';
@@ -10129,6 +10129,12 @@ class WordsJa extends Words {
 
   @override
   String get routinesMayShortcut => 'あなたが作ったショートカットを実行します。';
+
+  @override
+  String get routinesMayScripts => 'あなたとして、ウェブページで独自のスクリプトを実行します。';
+
+  @override
+  String get routinesMayPlace => 'スマートフォンの現在地の代わりに、自分で選んだ場所をウェブページに伝えます。';
 
   @override
   String get routinesMayPages =>

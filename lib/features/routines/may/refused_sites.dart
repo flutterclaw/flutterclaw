@@ -11,9 +11,10 @@ import '../../../words/words.dart';
 import 'may_tool.dart';
 import 'run_banner.dart';
 
-/// That the last run did not open addresses the agent had put together itself,
-/// because nobody was there to look at them. They open once the user allows the
-/// website for this routine, or writes them into the task.
+/// That the last run did not use addresses the agent had put together itself, or
+/// did not send anything to one that is not in the task, because nobody was there
+/// to look at it. It does once the user allows the website for this routine, or
+/// writes the addresses into the task.
 ///
 /// A page can have led the agent to one of these websites. So nothing is allowed
 /// before the user has read what that means, and several are chosen one by one.

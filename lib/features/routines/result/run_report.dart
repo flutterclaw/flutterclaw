@@ -50,7 +50,8 @@ final class RunReport {
   /// The tools it wanted to use and that nobody was there to allow.
   final Set<String> refused;
 
-  /// Where it wanted to open addresses that it had put together itself.
+  /// Where it wanted to open addresses that it had put together itself, or to
+  /// send something to one that nobody had given it.
   final Set<String> refusedSites;
 
   /// The tools with which it wanted to reach somebody or something that its task
@@ -82,8 +83,14 @@ final RegExp _siteRefusal = RegExp(
   r'^Nobody is here to allow an address at (\S+) that you have put together',
 );
 
+/// Those of `RoutineRecipients.refusalOf`, when allowing a site is enough.
+final RegExp _strayedToSite = RegExp(
+  r'^Nobody is here to let \S+ reach somebody new at (\S+)\. ',
+);
+
 /// The site that [output] says a routine was not allowed to send something to.
-String? refusedSiteIn(String output) => _siteRefusal.firstMatch(output)?[1];
+String? refusedSiteIn(String output) =>
+    (_siteRefusal.firstMatch(output) ?? _strayedToSite.firstMatch(output))?[1];
 
 /// The words of `RoutineRecipients.refusalOf` in fc_runtime, at the beginning as
 /// well.
@@ -95,7 +102,8 @@ final RegExp _tainted = RegExp(
 );
 
 /// The tool that [output] says a routine did not use, because whom or what it
-/// would have reached is not in its task.
+/// would have reached is not in its task. Null for a site, of which
+/// [refusedSiteIn] knows.
 String? strayedToolIn(String output) => _strayed.firstMatch(output)?[1];
 
 /// The tool that [output] says a routine did not use, because it had read text of

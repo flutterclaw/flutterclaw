@@ -76,7 +76,8 @@ class _MaySectionState extends ConsumerState<MaySection> {
     final words = context.words;
     final tools = MayTool.among(
       all,
-      wanted: {...refused, ...widget.needed, ..._first, ...widget.may},
+      wanted: {...refused, ...widget.needed},
+      allowed: {..._first, ...widget.may},
     );
     final names = {for (final tool in tools) tool.name};
     final abilities = ref.watch(phoneProvider).abilities;

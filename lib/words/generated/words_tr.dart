@@ -10377,7 +10377,7 @@ class WordsTr extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'Son çalıştırma, ajan adresleri kendisi oluşturduğu için şu sitelerin adreslerini açmadı: $what. Yalnızca bildiğiniz web sitelerine izin verin veya adreslerin tamamını “Ne yapsın?” alanına yazın.';
+    return 'Son çalıştırma, görevinde yazmadığı ve bakacak kimse olmadığı için şu sitelerin adreslerini kullanmadı: $what. Yalnızca bildiğiniz web sitelerine izin verin veya adreslerin tamamını “Ne yapsın?” alanına yazın.';
   }
 
   @override
@@ -10385,7 +10385,7 @@ class WordsTr extends Words {
 
   @override
   String get routinesSitesMore =>
-      'Rutin o zaman bu sitedeki her adresi açabilir. Ajanın adrese yazdığı şey web sitesine ulaşır ve kişisel bir bilgi olabilir. Yalnızca bildiğiniz web sitelerine izin verin.';
+      'Rutin o zaman bu sitedeki her adresi açabilir ve oraya veri gönderebilir. Ajanın gönderdiği şey web sitesine ulaşır ve kişisel bir bilgi olabilir. Yalnızca bildiğiniz web sitelerine izin verin.';
 
   @override
   String get routinesSitesAllow => 'Bu web sitesine izin ver';
@@ -10425,6 +10425,14 @@ class WordsTr extends Words {
 
   @override
   String get routinesMayShortcut => 'Oluşturduğunuz kestirmeleri çalıştırır.';
+
+  @override
+  String get routinesMayScripts =>
+      'Web sayfalarında sizin adınıza kendi betiklerini çalıştırır.';
+
+  @override
+  String get routinesMayPlace =>
+      'Web sayfasına telefonun bulunduğu yer yerine kendi seçtiği bir yeri bildirir.';
 
   @override
   String get routinesMayPages =>

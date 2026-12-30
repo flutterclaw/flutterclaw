@@ -10346,7 +10346,7 @@ class WordsId extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'Terakhir kali, rutinitas tidak membuka alamat $what, karena agen menyusunnya sendiri. Izinkan hanya situs web yang Anda kenal, atau tulis alamat lengkapnya di bagian “Apa yang harus dilakukan?”.';
+    return 'Terakhir kali, rutinitas tidak memakai alamat $what, karena alamat itu tidak ada dalam tugasnya dan tidak ada orang yang bisa memeriksanya. Izinkan hanya situs web yang Anda kenal, atau tulis alamat lengkapnya di bagian “Apa yang harus dilakukan?”.';
   }
 
   @override
@@ -10354,7 +10354,7 @@ class WordsId extends Words {
 
   @override
   String get routinesSitesMore =>
-      'Rutinitas lalu boleh membuka alamat apa pun di sana. Yang ditulis agen dalam alamat akan sampai ke situs web itu, dan bisa berupa hal pribadi. Izinkan hanya situs web yang Anda kenal.';
+      'Rutinitas lalu boleh membuka alamat apa pun di sana dan mengirim data ke sana. Yang dikirim agen akan sampai ke situs web itu, dan bisa berupa hal pribadi. Izinkan hanya situs web yang Anda kenal.';
 
   @override
   String get routinesSitesAllow => 'Izinkan situs web ini';
@@ -10393,6 +10393,14 @@ class WordsId extends Words {
 
   @override
   String get routinesMayShortcut => 'Menjalankan pintasan yang Anda buat.';
+
+  @override
+  String get routinesMayScripts =>
+      'Menjalankan skrip buatannya sendiri di halaman web, atas nama Anda.';
+
+  @override
+  String get routinesMayPlace =>
+      'Memberi tahu halaman web tempat yang dipilihnya sendiri, bukan lokasi ponsel.';
 
   @override
   String get routinesMayPages =>

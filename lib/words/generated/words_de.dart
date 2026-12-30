@@ -10416,7 +10416,7 @@ class WordsDe extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'Die letzte Ausführung hat Adressen von $what nicht geöffnet, weil der Agent sie selbst zusammengesetzt hatte. Erlaube nur Websites, die du kennst, oder schreib die ganzen Adressen unter „Was soll sie tun?“.';
+    return 'Die letzte Ausführung hat Adressen von $what nicht benutzt, weil sie nicht in der Aufgabe stehen und niemand da war, um sie anzusehen. Erlaube nur Websites, die du kennst, oder schreib die ganzen Adressen unter „Was soll sie tun?“.';
   }
 
   @override
@@ -10424,7 +10424,7 @@ class WordsDe extends Words {
 
   @override
   String get routinesSitesMore =>
-      'Die Routine darf dann jede Adresse dort öffnen. Was der Agent in eine Adresse schreibt, bekommt die Website, und das kann etwas Persönliches sein. Erlaube nur Websites, die du kennst.';
+      'Die Routine darf dann jede Adresse dort öffnen und Daten dorthin senden. Was der Agent sendet, bekommt die Website, und das kann etwas Persönliches sein. Erlaube nur Websites, die du kennst.';
 
   @override
   String get routinesSitesAllow => 'Diese Website erlauben';
@@ -10465,6 +10465,14 @@ class WordsDe extends Words {
   @override
   String get routinesMayShortcut =>
       'Sie führt die Kurzbefehle aus, die du erstellt hast.';
+
+  @override
+  String get routinesMayScripts =>
+      'Sie führt auf Webseiten eigene Skripte aus, in deinem Namen.';
+
+  @override
+  String get routinesMayPlace =>
+      'Sie nennt einer Webseite einen Ort, den sie selbst wählt, statt den des Telefons.';
 
   @override
   String get routinesMayPages =>

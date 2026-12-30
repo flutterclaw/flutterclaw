@@ -10458,7 +10458,7 @@ class WordsCs extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'Poslední spuštění neotevřelo adresy $what, protože je agent sestavil sám. Povolte jen weby, které znáte, nebo napište celé adresy do pole „Co má dělat?“.';
+    return 'Poslední spuštění nepoužilo adresy $what, protože nejsou v jeho úkolu a nikdo tam nebyl, aby je zkontroloval. Povolte jen weby, které znáte, nebo napište celé adresy do pole „Co má dělat?“.';
   }
 
   @override
@@ -10466,7 +10466,7 @@ class WordsCs extends Words {
 
   @override
   String get routinesSitesMore =>
-      'Rutina pak smí na webu otevřít jakoukoli adresu. Co agent do adresy napíše, dostane web, a může to být něco osobního. Povolte jen weby, které znáte.';
+      'Rutina pak smí na webu otevřít jakoukoli adresu a posílat tam data. Co agent pošle, dostane web, a může to být něco osobního. Povolte jen weby, které znáte.';
 
   @override
   String get routinesSitesAllow => 'Povolit tento web';
@@ -10505,6 +10505,14 @@ class WordsCs extends Words {
 
   @override
   String get routinesMayShortcut => 'Spouští zkratky, které jste vytvořili.';
+
+  @override
+  String get routinesMayScripts =>
+      'Spouští na webových stránkách vlastní skripty, vaším jménem.';
+
+  @override
+  String get routinesMayPlace =>
+      'Sdělí webové stránce místo, které si sám zvolí, místo skutečné polohy telefonu.';
 
   @override
   String get routinesMayPages =>

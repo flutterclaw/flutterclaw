@@ -10087,7 +10087,7 @@ class WordsKo extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return '지난 실행에서는 $what 사이트의 주소를 열지 않았어요. 에이전트가 스스로 만들어 낸 주소였기 때문이에요. 아는 웹사이트만 허용하거나, “무엇을 해야 하나요?”에 전체 주소를 적어 주세요.';
+    return '지난 실행에서는 $what 사이트의 주소를 사용하지 않았어요. 작업에 없는 주소였고 확인해 줄 사람이 없었기 때문이에요. 아는 웹사이트만 허용하거나, “무엇을 해야 하나요?”에 전체 주소를 적어 주세요.';
   }
 
   @override
@@ -10095,7 +10095,7 @@ class WordsKo extends Words {
 
   @override
   String get routinesSitesMore =>
-      '허용하면 루틴이 그 사이트의 모든 주소를 열 수 있어요. 에이전트가 주소에 쓴 내용은 웹사이트로 전달되며, 개인적인 내용일 수도 있어요. 아는 웹사이트만 허용하세요.';
+      '허용하면 루틴이 그 사이트의 모든 주소를 열고 데이터를 보낼 수 있어요. 에이전트가 보낸 내용은 웹사이트로 전달되며, 개인적인 내용일 수도 있어요. 아는 웹사이트만 허용하세요.';
 
   @override
   String get routinesSitesAllow => '이 웹사이트 허용';
@@ -10133,6 +10133,12 @@ class WordsKo extends Words {
 
   @override
   String get routinesMayShortcut => '내가 만든 단축어를 실행해요.';
+
+  @override
+  String get routinesMayScripts => '사용자 대신 웹페이지에서 직접 만든 스크립트를 실행해요.';
+
+  @override
+  String get routinesMayPlace => '휴대전화의 실제 위치 대신 스스로 고른 장소를 웹페이지에 알려요.';
 
   @override
   String get routinesMayPages => '작업에 주소가 적힌 웹사이트에서 내 이름으로 양식을 채우고 버튼을 탭해요.';

@@ -10433,7 +10433,7 @@ class WordsPt extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'A última execução não abriu endereços de $what, porque o próprio agente os montou. Permita apenas sites que você conhece ou escreva os endereços completos em “O que ela deve fazer?”.';
+    return 'A última execução não usou endereços de $what, porque eles não estão na tarefa e não havia ninguém para verificá-los. Permita apenas sites que você conhece ou escreva os endereços completos em “O que ela deve fazer?”.';
   }
 
   @override
@@ -10441,7 +10441,7 @@ class WordsPt extends Words {
 
   @override
   String get routinesSitesMore =>
-      'A rotina pode então abrir qualquer endereço desse site. O que o agente escreve em um endereço chega ao site e pode ser algo pessoal. Permita apenas sites que você conhece.';
+      'A rotina pode então abrir qualquer endereço desse site e enviar dados para ele. O que o agente envia chega ao site e pode ser algo pessoal. Permita apenas sites que você conhece.';
 
   @override
   String get routinesSitesAllow => 'Permitir este site';
@@ -10480,6 +10480,14 @@ class WordsPt extends Words {
 
   @override
   String get routinesMayShortcut => 'Executa os atalhos que você criou.';
+
+  @override
+  String get routinesMayScripts =>
+      'Ela executa scripts próprios em páginas da web, em seu nome.';
+
+  @override
+  String get routinesMayPlace =>
+      'Ela informa a uma página da web um lugar que ela mesma escolhe, em vez de onde o telefone está.';
 
   @override
   String get routinesMayPages =>
