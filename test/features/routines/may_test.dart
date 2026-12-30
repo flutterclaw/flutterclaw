@@ -48,8 +48,9 @@ const _refusal =
     'Nobody is here to allow calendar. The user can allow it for this routine '
     'in its settings. Do not try it again.';
 
-/// Lets the last run of the briefing end with [output] of a tool.
-void _lastRunSaid(TestApp app, String output) {
+/// Lets the last run of the briefing end with [output] of a tool, and with [more]
+/// of others.
+void _lastRunSaid(TestApp app, String output, [List<String> more = const []]) {
   app.fleet
       .find('phone')!
       .addChat(
@@ -59,12 +60,13 @@ void _lastRunSaid(TestApp app, String output) {
           Work(
             id: 'w',
             entries: [
-              ToolStep(
-                id: 's',
-                tool: 'calendar',
-                state: StepState.failed,
-                output: output,
-              ),
+              for (final (index, output) in [output, ...more].indexed)
+                ToolStep(
+                  id: 's$index',
+                  tool: 'calendar',
+                  state: StepState.failed,
+                  output: output,
+                ),
             ],
           ),
           const AgentReply(
@@ -143,27 +145,136 @@ void main() {
     );
   });
 
-  testWidgets('addresses the agent has put together are on the page', (
+  test('and those about a recipient, and about email', () {
+    final rule = File(
+      'packages/fc_runtime/lib/src/tools/policy/routine_recipients.dart',
+    ).readAsStringSync().replaceAll(RegExp(r"'\s+'"), '');
+    String said(String begin) =>
+        RegExp('$begin[^;]*')
+            .firstMatch(rule)![0]!
+            .replaceAll(r'$tool', 'send_message');
+    final strayed = said('Nobody is here to let ');
+    final tainted = said('Nobody is here to look at ');
+    expect(strayedToolIn(strayed), 'send_message');
+    expect(taintedToolIn(tainted), 'send_message');
+    for (final other in [_refusal, tainted]) {
+      expect(strayedToolIn(other), isNull);
+    }
+    for (final other in [_refusal, strayed]) {
+      expect(taintedToolIn(other), isNull);
+    }
+    const opening = '<untrusted_tool_result source="web_extract">\n';
+    expect(strayedToolIn('$opening$strayed'), isNull);
+    expect(taintedToolIn('$opening$tainted'), isNull);
+  });
+
+  const siteRefusal =
+      'Nobody is here to allow an address at news.example that you have put '
+      'together yourself. Text from others is in this conversation.';
+
+  testWidgets('a website is allowed on the page, after a question', (
     tester,
   ) async {
-    await showRoutines(
+    final app = await showRoutines(
       tester,
       at: pagePlace('phone', 'briefing'),
-      prepare: (app) => _lastRunSaid(
-        app,
-        'Nobody is here to allow an address at news.example that you have put '
-        'together yourself. Text from others is in this conversation.',
-      ),
+      prepare: (app) => _lastRunSaid(app, siteRefusal),
     );
-    expect(
-      find.textContaining('did not open addresses of news.example, because'),
-      findsOneWidget,
+    final banner = find.textContaining(
+      'did not open addresses of news.example, because',
     );
+    expect(banner, findsOneWidget);
     expect(find.textContaining('had to do without'), findsNothing);
     await tester.shoot('routines/refused-sites');
-    await tapOn(tester, buttonNamed('Edit routine'));
-    expect(find.text('Edit routine'), findsOneWidget);
+
+    await tapOn(tester, buttonNamed('Allow this website'));
+    expect(find.text('Let this routine open news.example?'), findsOneWidget);
+    expect(find.textContaining('something personal'), findsOneWidget);
+    await tester.shoot('routines/refused-sites-question');
+    await tapOn(tester, buttonNamed('Cancel'));
+    expect(app.thisPhone.calls, isNot(contains(startsWith('allow web_'))));
+    expect(banner, findsOneWidget);
+
+    await tapOn(tester, buttonNamed('Allow this website'));
+    await tapOn(tester, buttonNamed('Allow'));
+    expect(
+      app.thisPhone.calls,
+      contains('allow web_address open news.example in briefing'),
+    );
+    expect(banner, findsNothing);
+    expect(rowNamed('Websites it may always open'), findsOneWidget);
+    expect(find.text('news.example'), findsOneWidget);
   });
+
+  testWidgets('several websites are chosen one by one, and taken back', (
+    tester,
+  ) async {
+    final app = await showRoutines(
+      tester,
+      at: pagePlace('phone', 'briefing'),
+      prepare: (app) {
+        app.thisPhone.agents.rules.value = [
+          ApprovalRule(
+            id: 'old',
+            agentId: 'default',
+            toolName: ApprovalRule.ofSites,
+            scope: ApprovalRule.scopeOfSite('wttr.example'),
+            label: 'wttr.example',
+            createdAt: DateTime(2026),
+            routineId: 'briefing',
+          ),
+        ];
+        _lastRunSaid(app, siteRefusal, [
+          siteRefusal.replaceAll('news.example', 'evil.example'),
+        ]);
+      },
+    );
+    await tapOn(tester, buttonNamed('Choose what it may do'));
+    expect(isOn(tester, 'news.example'), isFalse);
+    expect(isOn(tester, 'evil.example'), isFalse);
+    expect(isOn(tester, 'wttr.example'), isTrue);
+    // It is no tool that has gone.
+    expect(find.textContaining('isn’t there at the moment'), findsNothing);
+    await tapOn(tester, mayRow('news.example'));
+    await tapOn(tester, mayRow('wttr.example'));
+    await tester.shoot('routines/may-sites');
+    await tapOn(tester, buttonNamed('Save'));
+    expect(
+      [for (final rule in app.thisPhone.agents.rules.value) rule.site],
+      ['news.example'],
+    );
+  });
+
+  for (final (tool, said, sentence) in const [
+    (
+      'send_message',
+      'Nobody is here to let send_message reach somebody new. Text from others '
+          'is in this conversation, so this routine can only write to you.',
+      'left something out: Messages. It had read text from others, and whom',
+    ),
+    (
+      'email',
+      'Nobody is here to look at email after text from others. Such text is.',
+      'did not send its email. Once a routine has read text from others',
+    ),
+    (
+      'mcp_notes_wipe',
+      'Nobody is here to look at mcp_notes_wipe after text from others. Such.',
+      'left something out: Notes: wipe. It had read text from others before',
+    ),
+  ]) {
+    testWidgets('what $tool left out leads to the task', (tester) async {
+      await showRoutines(
+        tester,
+        at: pagePlace('phone', 'briefing'),
+        prepare: (app) => _lastRunSaid(app, said),
+      );
+      expect(find.textContaining(sentence), findsOneWidget);
+      await tester.shoot('routines/left-out-$tool');
+      await tapOn(tester, buttonNamed('Edit routine'));
+      expect(find.text('What should it do?'), findsWidgets);
+    });
+  }
 
   testWidgets('what was refused is on the page, and first in the editor', (
     tester,

@@ -19,6 +19,7 @@ import 'form.dart';
 import 'may/choose_app.dart';
 import 'may/may_apps.dart';
 import 'may/may_section.dart';
+import 'may/may_sites.dart';
 import 'may/may_tool.dart';
 import 'result/run_report.dart';
 import 'schedule/draft.dart';
@@ -101,6 +102,11 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
       machine.kind != MachineKind.phone
       ? const {}
       : allowedIn(routine, ref.read(thisPhoneProvider).agents.rules.value);
+
+  /// Read once for both parts of the form that show it.
+  Future<RefusedLately> _refused(Machine machine, Routine routine) =>
+      _refusedLately ??= refusedLately(machine, routine);
+  Future<RefusedLately>? _refusedLately;
 
   /// The agent of the machine the user came from, or the usual one.
   AgentSummary? _firstAgent() {
@@ -368,9 +374,19 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
             ),
             needed: _needed,
             refused: () async => switch (form.original) {
-              final routine? => refusedLately(machine, routine),
+              final routine? => (await _refused(machine, routine)).tools,
               null => const {},
             },
+          ),
+        if (machine.kind == MachineKind.phone)
+          MaySites(
+            key: ValueKey(('sites', form.agentId)),
+            may: form.may,
+            refused: () async => switch (form.original) {
+              final routine? => (await _refused(machine, routine)).sites,
+              null => const {},
+            },
+            onChanged: (may) => _change(_form!.copyWith(may: may)),
           ),
         if (machine.kind == MachineKind.phone &&
             ref.watch(factsProvider).canControlScreen)

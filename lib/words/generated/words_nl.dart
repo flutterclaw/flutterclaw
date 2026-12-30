@@ -10381,8 +10381,37 @@ class WordsNl extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'De laatste uitvoering opende geen adressen van $what, omdat de agent ze zelf had samengesteld. Heeft de routine ze nodig, schrijf ze dan onder ‘Wat moet de routine doen?’.';
+    return 'De laatste uitvoering opende geen adressen van $what, omdat de agent ze zelf had samengesteld. Sta alleen websites toe die je kent, of schrijf de volledige adressen onder ‘Wat moet de routine doen?’.';
   }
+
+  @override
+  String get routinesSites => 'Websites die altijd geopend mogen worden';
+
+  @override
+  String get routinesSitesMore =>
+      'De routine mag dan elk adres daar openen. Wat de agent in een adres schrijft, gaat naar de website, en dat kan iets persoonlijks zijn. Sta alleen websites toe die je kent.';
+
+  @override
+  String get routinesSitesAllow => 'Deze website toestaan';
+
+  @override
+  String routinesSitesTitle(String site) {
+    return 'Mag deze routine $site openen?';
+  }
+
+  @override
+  String routinesStrayed(String what) {
+    return 'De laatste uitvoering heeft iets weggelaten: $what. Ze had tekst van anderen gelezen, en wie of wat ze wilde bereiken staat niet in de taak. Schrijf het exacte adres, het nummer of de naam onder ‘Wat moet de routine doen?’.';
+  }
+
+  @override
+  String routinesTainted(String what) {
+    return 'De laatste uitvoering heeft iets weggelaten: $what. Ze had daarvoor tekst van anderen gelezen, en er was niemand om ernaar te kijken.';
+  }
+
+  @override
+  String get routinesTaintedMail =>
+      'De laatste uitvoering heeft haar e-mail niet verstuurd. Zodra een routine tekst van anderen heeft gelezen, verstuurt ze in die uitvoering geen e-mail meer. Het resultaat kan in plaats daarvan naar een berichtenapp gaan.';
 
   @override
   String get routinesProblemNoMonths => 'Kies minstens één maand.';

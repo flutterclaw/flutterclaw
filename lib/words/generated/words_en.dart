@@ -10337,8 +10337,37 @@ class WordsEn extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'The last run did not open addresses of $what, because the agent had put them together itself. If the routine needs them, write them under “What should it do?”.';
+    return 'The last run did not open addresses of $what, because the agent had put them together itself. Allow only websites you know, or write the whole addresses under “What should it do?”.';
   }
+
+  @override
+  String get routinesSites => 'Websites it may always open';
+
+  @override
+  String get routinesSitesMore =>
+      'The routine may then open any address there. What the agent writes into an address goes to the website, and it can be something personal. Allow only websites you know.';
+
+  @override
+  String get routinesSitesAllow => 'Allow this website';
+
+  @override
+  String routinesSitesTitle(String site) {
+    return 'Let this routine open $site?';
+  }
+
+  @override
+  String routinesStrayed(String what) {
+    return 'The last run left something out: $what. It had read text from others, and whom or what it wanted to reach is not in its task. Write the exact address, number or name under “What should it do?”.';
+  }
+
+  @override
+  String routinesTainted(String what) {
+    return 'The last run left something out: $what. It had read text from others before, and nobody was there to look at it.';
+  }
+
+  @override
+  String get routinesTaintedMail =>
+      'The last run did not send its email. Once a routine has read text from others, it sends no email in that run. Its result can go to a messenger instead.';
 
   @override
   String get routinesProblemNoMonths => 'Choose at least one month.';

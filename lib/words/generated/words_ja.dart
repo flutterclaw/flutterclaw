@@ -10072,8 +10072,37 @@ class WordsJa extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return '前回の実行では、$whatのアドレスを開きませんでした。エージェントが自分で組み立てたアドレスだったためです。ルーティンに必要な場合は、「何をしてもらいますか？」に書いてください。';
+    return '前回の実行では、$whatのアドレスを開きませんでした。エージェントが自分で組み立てたアドレスだったためです。知っているウェブサイトだけを許可するか、「何をしてもらいますか？」にアドレス全体を書いてください。';
   }
+
+  @override
+  String get routinesSites => 'いつでも開けるウェブサイト';
+
+  @override
+  String get routinesSitesMore =>
+      '許可すると、ルーティンはそのサイトのどのアドレスでも開けます。エージェントがアドレスに書いた内容はウェブサイトに届き、個人的な情報が含まれることもあります。知っているウェブサイトだけを許可してください。';
+
+  @override
+  String get routinesSitesAllow => 'このウェブサイトを許可';
+
+  @override
+  String routinesSitesTitle(String site) {
+    return 'このルーティンに$siteを開かせますか？';
+  }
+
+  @override
+  String routinesStrayed(String what) {
+    return '前回の実行では、次のものを行いませんでした：$what。ほかの人が書いた文章を読んだ後で、連絡しようとした相手や宛先がタスクに書かれていなかったためです。正確なアドレス、番号、または名前を「何をしてもらいますか？」に書いてください。';
+  }
+
+  @override
+  String routinesTainted(String what) {
+    return '前回の実行では、次のものを行いませんでした：$what。その前にほかの人が書いた文章を読んでいて、確認できる人がいなかったためです。';
+  }
+
+  @override
+  String get routinesTaintedMail =>
+      '前回の実行では、メールを送信しませんでした。ルーティンはほかの人が書いた文章を読むと、その実行ではメールを送信しません。代わりに、結果をメッセンジャーに送ることができます。';
 
   @override
   String get routinesProblemNoMonths => '少なくとも1つの月を選んでください。';

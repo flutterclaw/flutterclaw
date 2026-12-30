@@ -750,6 +750,14 @@ final class FakePhoneAgents implements PhoneAgents {
   }
 
   @override
+  Future<ApprovalRule> allowSiteInRoutine(String routineId, String site) =>
+      allowInRoutine(
+        routineId,
+        ApprovalRule.ofSites,
+        only: (scope: ApprovalRule.scopeOfSite(site), label: site),
+      );
+
+  @override
   Future<void> removeRule(String ruleId) async {
     await _calls.check('remove rule $ruleId');
     rules.value = [

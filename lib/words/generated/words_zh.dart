@@ -9925,8 +9925,37 @@ class WordsZh extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return '上次运行没有打开 $what 的网址，因为这些网址是智能体自行拼出来的。如果此定时任务需要它们，请写在“要它做什么？”中。';
+    return '上次运行没有打开 $what 的网址，因为这些网址是智能体自行拼出来的。只允许你了解的网站，或者把完整网址写在“要它做什么？”中。';
   }
+
+  @override
+  String get routinesSites => '始终可以打开的网站';
+
+  @override
+  String get routinesSitesMore =>
+      '允许后，此定时任务可以打开该网站的任何网址。智能体写进网址的内容会传给该网站，其中可能有私人信息。只允许你了解的网站。';
+
+  @override
+  String get routinesSitesAllow => '允许此网站';
+
+  @override
+  String routinesSitesTitle(String site) {
+    return '允许此定时任务打开 $site 吗？';
+  }
+
+  @override
+  String routinesStrayed(String what) {
+    return '上次运行有内容没有完成：$what。它之前读过别人写的内容，而它想联系的对象不在任务中。请把准确的地址、号码或名称写在“要它做什么？”中。';
+  }
+
+  @override
+  String routinesTainted(String what) {
+    return '上次运行有内容没有完成：$what。它之前读过别人写的内容，而当时没有人可以查看。';
+  }
+
+  @override
+  String get routinesTaintedMail =>
+      '上次运行没有发送电子邮件。定时任务一旦读过别人写的内容，该次运行中就不会再发送电子邮件。你可以改为把结果发送到聊天软件。';
 
   @override
   String get routinesProblemNoMonths => '请至少选择一个月份。';

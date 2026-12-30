@@ -338,6 +338,12 @@ class _Details extends ConsumerWidget {
     final may = machine.kind == MachineKind.phone
         ? _may(context, ref.watch(thisPhoneProvider))
         : const <String>{};
+    final sites = machine.kind == MachineKind.phone
+        ? sitesIn(
+            routine,
+            ref.watch(thisPhoneProvider).agents.rules.watch(context),
+          )
+        : const <String>{};
     return FcSection(
       header: words.routinesDetails,
       children: [
@@ -376,6 +382,15 @@ class _Details extends ConsumerWidget {
             icon: FcIcon.approval,
             title: words.routinesMay,
             subtitle: may.isEmpty ? words.routinesMayNone : words.row([...may]),
+            onTap: onEdit,
+          ),
+        if (sites.isNotEmpty)
+          FcRow(
+            icon: FcIcon.web,
+            title: words.routinesSites,
+            subtitle: words.row([
+              for (final site in sites) words.revealed(site),
+            ]),
             onTap: onEdit,
           ),
       ],
