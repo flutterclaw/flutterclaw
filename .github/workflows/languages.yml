@@ -1,9 +1,9 @@
 name: languages
 
-# Every page in every language, to look at. Fails when something does not fit.
+# Every page in every language, to look at. Fails when something does not fit. For a branch, start it by hand.
 on:
   push:
-    branches: [master, "claude/**"]
+    branches: [master]
     paths:
       - .github/workflows/languages.yml
       - scripts/ci/language-pictures.sh
@@ -28,7 +28,6 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      max-parallel: 2
       matrix:
         languages: [de ru ar ja zh, th hi fr vi ko, es it pt nl pl, cs id tr uk en]
     steps:
