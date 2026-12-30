@@ -10213,6 +10213,9 @@ class WordsKo extends Words {
       '작업이 끝나기 전에 iOS가 중지했어요. 다시 실행하고 앱을 열어 두세요.';
 
   @override
+  String get routinesFailAgent => '에이전트가 이 작업을 끝내지 못했습니다. 이유는 아래에 있습니다.';
+
+  @override
   String get routinesFailAfter =>
       '에이전트의 답변은 아래에 있어요. 문제는 결과 전송처럼 답변한 뒤의 과정에서 생겼어요.';
 
@@ -10610,17 +10613,6 @@ class WordsKo extends Words {
 
   @override
   String get routinesKeyLine => '프로그램에 넣을 줄';
-
-  @override
-  String get routinesExampleLook => '30분마다 둘러보기';
-
-  @override
-  String get routinesExampleLookPrompt =>
-      '작업 공간의 HEARTBEAT.md를 읽고, 지금 할 때가 된 일을 적힌 대로 해 줘. 할 일도 없고 내가 알아야 할 것도 없으면 [SILENT]로 답해.';
-
-  @override
-  String get routinesExampleLookCost =>
-      '30분마다 둘러보면 할 일이 없어도 AI 제공업체에 하루 48번 이상 요청해요. 무언가를 기다리는 루틴은 그 일이 일어날 때만 요청해요.';
 
   @override
   String get searchHint => '채팅, 에이전트, 설정';

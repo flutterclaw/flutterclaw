@@ -10626,6 +10626,10 @@ class WordsUk extends Words {
       'iOS зупинив його до завершення. Запустіть знову й не закривайте застосунок.';
 
   @override
+  String get routinesFailAgent =>
+      'Агент не зміг виконати це завдання. Причину пояснено нижче.';
+
+  @override
   String get routinesFailAfter =>
       'Агент відповів, дивіться нижче. Помилка сталася після цього, наприклад під час надсилання результату.';
 
@@ -11042,17 +11046,6 @@ class WordsUk extends Words {
 
   @override
   String get routinesKeyLine => 'Рядок для програми';
-
-  @override
-  String get routinesExampleLook => 'Роззиратися кожні 30 хвилин';
-
-  @override
-  String get routinesExampleLookPrompt =>
-      'Прочитай HEARTBEAT.md у робочому просторі й зроби те, що там написано, якщо на це настав час. Якщо робити нічого й мені немає про що знати, відповідай [SILENT].';
-
-  @override
-  String get routinesExampleLookCost =>
-      'Якщо роззиратися кожні 30 хвилин, запити до постачальника ШІ йдуть 48 разів на день або частіше, навіть коли робити нічого. Сценарій, який на щось чекає, звертається до нього, лише коли це відбувається.';
 
   @override
   String get searchHint => 'Чати, агенти, налаштування';

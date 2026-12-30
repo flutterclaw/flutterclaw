@@ -29,14 +29,8 @@ final class CronResult {
   /// Reads the end of a turn.
   factory CronResult.ofTurn(TurnCompleted turn, Phrases say) =>
       switch (turn.status) {
-        TurnStatus.complete
-            when turn.text.trimLeft().startsWith(failureToken) =>
-          CronResult(
-            failed,
-            error: turn.text.trimLeft().substring(failureToken.length).trim(),
-          ),
         TurnStatus.complete when turn.isSilent => const CronResult(silent),
-        TurnStatus.complete => CronResult(ok, text: turn.text),
+        TurnStatus.complete => CronResult.ofAnswer(turn.text),
         TurnStatus.interrupted => CronResult.stopped(say),
         TurnStatus.error => CronResult(
           failed,
@@ -50,6 +44,14 @@ final class CronResult {
               _ofConnection.contains(turn.failure?.failure),
         ),
       };
+
+  /// Reads what a finished run has answered.
+  factory CronResult.ofAnswer(String text) {
+    final start = text.trimLeft();
+    return start.startsWith(failureToken)
+        ? CronResult(failed, error: start.substring(failureToken.length).trim())
+        : CronResult(ok, text: text);
+  }
 
   static const String ok = 'ok';
   static const String silent = 'silent';
@@ -215,6 +217,6 @@ final class CronRunWatch {
     final text = reply?.text ?? '';
     return const {'', '[SILENT]'}.contains(text.trim())
         ? const CronResult(CronResult.silent)
-        : CronResult(CronResult.ok, text: text);
+        : CronResult.ofAnswer(text);
   }
 }

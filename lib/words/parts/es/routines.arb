@@ -260,6 +260,7 @@
   "routinesFailSteps": "Dio todos los pasos que puede dar en una ejecución. Puedes dejar que continúe en su chat.",
   "routinesFailInterrupted": "Se interrumpió. Ejecútala de nuevo.",
   "routinesFailInterruptedIos": "iOS la detuvo antes de que terminara. Ejecútala de nuevo y deja la app abierta.",
+  "routinesFailAgent": "El agente no pudo completar esta tarea. Abajo explica por qué.",
   "routinesFailAfter": "El agente respondió, como ves abajo. Lo que falló vino después, por ejemplo al enviar el resultado.",
   "routinesOpenAccounts": "Abrir cuentas",
   "routinesChange": "Cambiar la rutina",
@@ -368,8 +369,5 @@
   "routinesKeyNew": "Nueva clave",
   "routinesKeyAsk": "¿Crear una clave nueva?",
   "routinesKeyWhy": "La clave anterior deja de funcionar. Dale la nueva al programa.",
-  "routinesKeyLine": "Línea para el programa",
-  "routinesExampleLook": "Echar un vistazo cada 30 minutos",
-  "routinesExampleLookPrompt": "Lee HEARTBEAT.md en el espacio de trabajo y haz lo que dice, en la medida en que toque ahora. Si no hay nada que hacer ni nada que yo deba saber, responde con [SILENT].",
-  "routinesExampleLookCost": "Echar un vistazo cada 30 minutos consulta al proveedor de IA 48 veces al día o más, también cuando no hay nada que hacer. Una rutina que espera a que pase algo solo consulta cuando pasa."
+  "routinesKeyLine": "Línea para el programa"
 }

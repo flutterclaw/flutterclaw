@@ -260,6 +260,7 @@
   "routinesFailSteps": "Wykonała tyle kroków, ile można w jednym uruchomieniu. Możesz pozwolić jej kontynuować w jej czacie.",
   "routinesFailInterrupted": "Została przerwana. Uruchom ją ponownie.",
   "routinesFailInterruptedIos": "iOS zatrzymał ją przed końcem. Uruchom ponownie i zostaw aplikację otwartą.",
+  "routinesFailAgent": "Agent nie mógł wykonać tego zadania. Poniżej wyjaśnia dlaczego.",
   "routinesFailAfter": "Agent odpowiedział, patrz niżej. Błąd wystąpił dopiero potem, na przykład przy wysyłaniu wyniku.",
   "routinesOpenAccounts": "Otwórz konta",
   "routinesChange": "Zmień rutynę",
@@ -368,8 +369,5 @@
   "routinesKeyNew": "Nowy klucz",
   "routinesKeyAsk": "Utworzyć nowy klucz?",
   "routinesKeyWhy": "Poprzedni klucz przestanie działać. Podaj programowi nowy.",
-  "routinesKeyLine": "Wiersz dla programu",
-  "routinesExampleLook": "Rozejrzyj się co 30 minut",
-  "routinesExampleLookPrompt": "Przeczytaj HEARTBEAT.md w przestrzeni roboczej i zrób to, co tam jest napisane, o ile już na to pora. Jeśli nie ma nic do zrobienia ani nic, o czym trzeba mnie powiadomić, odpowiedz [SILENT].",
-  "routinesExampleLookCost": "Rozglądanie się co 30 minut oznacza co najmniej 48 zapytań do dostawcy AI dziennie, także wtedy, gdy nie ma nic do zrobienia. Rutyna, która na coś czeka, pyta tylko wtedy, gdy to się wydarzy."
+  "routinesKeyLine": "Wiersz dla programu"
 }

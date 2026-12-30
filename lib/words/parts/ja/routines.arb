@@ -260,6 +260,7 @@
   "routinesFailSteps": "1回の実行で行えるステップ数の上限に達しました。そのチャットで続けさせることができます。",
   "routinesFailInterrupted": "中断されました。もう一度実行してください。",
   "routinesFailInterruptedIos": "完了する前にiOSが停止しました。アプリを開いたままにして、もう一度実行してください。",
+  "routinesFailAgent": "エージェントはこのタスクを完了できませんでした。理由は下に書かれています。",
   "routinesFailAfter": "エージェントは回答しています（下を参照）。問題は、結果の送信など、その後で起きました。",
   "routinesOpenAccounts": "アカウントを開く",
   "routinesChange": "ルーティンを変更",
@@ -368,8 +369,5 @@
   "routinesKeyNew": "新しいキー",
   "routinesKeyAsk": "新しいキーを作成しますか？",
   "routinesKeyWhy": "以前のキーは使えなくなります。新しいキーをプログラムに設定してください。",
-  "routinesKeyLine": "プログラム用の行",
-  "routinesExampleLook": "30分ごとに見回る",
-  "routinesExampleLookPrompt": "ワークスペースの HEARTBEAT.md を読み、その時点でやるべきことを、書かれているとおりに実行してください。やることも私が知っておくべきこともない場合は、[SILENT] と返信してください。",
-  "routinesExampleLookCost": "30分ごとの見回りでは、やることがなくても、AIプロバイダへの問い合わせが1日48回以上発生します。何かを待つルーティンは、それが起きたときだけ問い合わせます。"
+  "routinesKeyLine": "プログラム用の行"
 }

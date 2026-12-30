@@ -57,7 +57,7 @@ Paths without a beginning are below `packages/`.
 | | WhatsApp | Own way: a linked device, by a code or a QR code. With the number of the user the agent hears the chat with oneself, and the people and groups the user adds | `fc_channels/lib/src/whatsapp`, `fc_whatsapp` |
 | | Voice channels of Discord | Left out: no need yet | |
 | | Mail through plugins and Gmail hooks | Own way: IMAP and SMTP on the phone, with a tool and a trigger | [mail.md](mail.md) |
-| **Automations** | The heartbeat became an ordinary automation (8.1, 11.5) | Taken: a routine that reads `HEARTBEAT.md`, as an example that says what it costs. One that was on goes on | `migration/routine_import.dart` |
+| **Automations** | The heartbeat became an ordinary automation (8.1, 11.5) | Taken: a routine that reads `HEARTBEAT.md`. One that was on goes on. New ones are not offered as an example: they need a file that the user would have to write | `migration/routine_import.dart` |
 | | Missed runs, waiting after failures, pause after many of them (3.8, 4.x) | Taken in the form of Hermes: one run for all missed ones, pause after five failures | `services/cron` |
 | | Watchers and events as triggers (7.1, 10.10) | Own way: a routine can wait for a page, a file, an email, a message, a webhook, a place, the charger or another routine. Our code looks, at most every 5 minutes, and a model is asked only when something changed | `services/cron/local_cron_triggers.dart` |
 | **First start** | *Bootstrap*: a new agent asks who it is and who the user is, guided by `BOOTSTRAP.md` | Own way: the same conversation, which the agent begins after the setup, without a file. The app keeps in `agent.json` whether it is still to come | [runtime.md](runtime.md#the-first-conversation) |
@@ -133,7 +133,7 @@ The audit named these as well, as reasons not to ship:
 - **The Control UI.** It comes from a gateway on a computer and can be pointed at the phone.
 - **Worktrees, cloud workers, a terminal for clients, dashboards and canvas.** They belong to a computer.
 - **Asking a model for nothing.** What a routine waits for is noticed without one. Only a routine at set times, such as
-  the one that replaces the heartbeat, asks each time, and the app says so where it is made.
+  the one that replaces the heartbeat, asks each time.
 - **Access without a sign-in**, by a setting or through a proxy.
 
 For these, connect a machine that runs OpenClaw or Hermes. Its chats are in the same app, and it can use the phone.

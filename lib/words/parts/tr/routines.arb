@@ -260,6 +260,7 @@
   "routinesFailSteps": "Tek çalıştırmada atabileceği en fazla adım sayısına ulaştı. Sohbetinde devam etmesini sağlayabilirsiniz.",
   "routinesFailInterrupted": "Yarıda kesildi. Yeniden çalıştırın.",
   "routinesFailInterruptedIos": "iOS, bitmeden durdurdu. Yeniden çalıştırın ve uygulamayı açık bırakın.",
+  "routinesFailAgent": "Ajan bu görevi tamamlayamadı. Nedeni aşağıda açıklanıyor.",
   "routinesFailAfter": "Ajan yanıt verdi, aşağıya bakın. Sorun bundan sonra, örneğin sonucu gönderirken çıktı.",
   "routinesOpenAccounts": "Hesapları aç",
   "routinesChange": "Rutini değiştir",
@@ -368,8 +369,5 @@
   "routinesKeyNew": "Yeni anahtar",
   "routinesKeyAsk": "Yeni anahtar oluşturulsun mu?",
   "routinesKeyWhy": "Önceki anahtar artık çalışmaz. Yenisini programa verin.",
-  "routinesKeyLine": "Program için satır",
-  "routinesExampleLook": "30 dakikada bir göz at",
-  "routinesExampleLookPrompt": "Çalışma alanındaki HEARTBEAT.md dosyasını oku ve zamanı geldiği kadarıyla söylediklerini yap. Yapılacak bir şey ve bilmem gereken bir şey yoksa [SILENT] ile yanıtla.",
-  "routinesExampleLookCost": "30 dakikada bir göz atmak, yapılacak bir şey olmasa bile yapay zekâ sağlayıcısına günde 48 kez veya daha fazla sorar. Bir şeyi bekleyen rutin ise yalnızca o şey olduğunda sorar."
+  "routinesKeyLine": "Program için satır"
 }

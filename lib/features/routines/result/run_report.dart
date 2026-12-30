@@ -67,6 +67,9 @@ final class RunReport {
   final bool isRead;
 
   bool get isSilent => answer?.text.trim() == silence;
+
+  /// Whether the agent itself said that it did not get the task done.
+  bool get saidItFailed => saysItFailed(answer?.text ?? '');
 }
 
 /// The words of `ToolPolicy` in fc_runtime. They count only where a result

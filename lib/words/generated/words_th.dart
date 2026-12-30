@@ -10380,6 +10380,10 @@ class WordsTh extends Words {
       'iOS หยุดไว้ก่อนเสร็จ ลองทำอีกครั้งและเปิดแอปค้างไว้';
 
   @override
+  String get routinesFailAgent =>
+      'เอเจนต์ทำงานนี้ไม่สำเร็จ เหตุผลอธิบายไว้ด้านล่าง';
+
+  @override
   String get routinesFailAfter =>
       'เอเจนต์ตอบแล้ว ดูด้านล่าง ปัญหาเกิดหลังจากนั้น เช่น ตอนส่งผล';
 
@@ -10782,17 +10786,6 @@ class WordsTh extends Words {
 
   @override
   String get routinesKeyLine => 'บรรทัดสำหรับโปรแกรม';
-
-  @override
-  String get routinesExampleLook => 'ตรวจดูทุก 30 นาที';
-
-  @override
-  String get routinesExampleLookPrompt =>
-      'อ่าน HEARTBEAT.md ในพื้นที่ทำงานแล้วทำตามที่เขียนไว้ เท่าที่ถึงเวลาต้องทำ หากไม่มีอะไรต้องทำหรือไม่มีอะไรที่ฉันควรรู้ ให้ตอบว่า [SILENT]';
-
-  @override
-  String get routinesExampleLookCost =>
-      'การตรวจดูทุก 30 นาทีจะถามผู้ให้บริการ AI วันละ 48 ครั้งขึ้นไป แม้ไม่มีอะไรต้องทำ กิจวัตรที่รอบางอย่างจะถามเฉพาะเมื่อสิ่งนั้นเกิดขึ้น';
 
   @override
   String get searchHint => 'แชท เอเจนต์ การตั้งค่า';

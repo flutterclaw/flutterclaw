@@ -260,6 +260,7 @@
   "routinesFailSteps": "Bylo provedeno tolik kroků, kolik je na jedno spuštění dovoleno. V chatu rutiny ji můžete nechat pokračovat.",
   "routinesFailInterrupted": "Byla přerušena. Spusťte ji znovu.",
   "routinesFailInterruptedIos": "iOS ji zastavil dřív, než doběhla. Spusťte ji znovu a nechte aplikaci otevřenou.",
+  "routinesFailAgent": "Agent tento úkol nemohl dokončit. Důvod vysvětluje níže.",
   "routinesFailAfter": "Agent odpověděl, viz níže. To, co se pokazilo, přišlo až potom, například odeslání výsledku.",
   "routinesOpenAccounts": "Otevřít účty",
   "routinesChange": "Upravit rutinu",
@@ -368,8 +369,5 @@
   "routinesKeyNew": "Nový klíč",
   "routinesKeyAsk": "Vytvořit nový klíč?",
   "routinesKeyWhy": "Dřívější klíč přestane fungovat. Dejte programu nový.",
-  "routinesKeyLine": "Řádek pro program",
-  "routinesExampleLook": "Rozhlédnout se každých 30 minut",
-  "routinesExampleLookPrompt": "Přečti HEARTBEAT.md v pracovním prostoru a udělej, co v něm stojí, pokud už na to přišel čas. Pokud není co dělat ani nic, o čem je potřeba mi dát vědět, odpověz [SILENT].",
-  "routinesExampleLookCost": "Rozhlížení každých 30 minut znamená nejméně 48 dotazů na poskytovatele AI denně, i když není co dělat. Rutina, která na něco čeká, se ptá, jen když se to stane."
+  "routinesKeyLine": "Řádek pro program"
 }

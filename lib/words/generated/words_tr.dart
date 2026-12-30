@@ -10515,6 +10515,10 @@ class WordsTr extends Words {
       'iOS, bitmeden durdurdu. Yeniden çalıştırın ve uygulamayı açık bırakın.';
 
   @override
+  String get routinesFailAgent =>
+      'Ajan bu görevi tamamlayamadı. Nedeni aşağıda açıklanıyor.';
+
+  @override
   String get routinesFailAfter =>
       'Ajan yanıt verdi, aşağıya bakın. Sorun bundan sonra, örneğin sonucu gönderirken çıktı.';
 
@@ -10923,17 +10927,6 @@ class WordsTr extends Words {
 
   @override
   String get routinesKeyLine => 'Program için satır';
-
-  @override
-  String get routinesExampleLook => '30 dakikada bir göz at';
-
-  @override
-  String get routinesExampleLookPrompt =>
-      'Çalışma alanındaki HEARTBEAT.md dosyasını oku ve zamanı geldiği kadarıyla söylediklerini yap. Yapılacak bir şey ve bilmem gereken bir şey yoksa [SILENT] ile yanıtla.';
-
-  @override
-  String get routinesExampleLookCost =>
-      '30 dakikada bir göz atmak, yapılacak bir şey olmasa bile yapay zekâ sağlayıcısına günde 48 kez veya daha fazla sorar. Bir şeyi bekleyen rutin ise yalnızca o şey olduğunda sorar.';
 
   @override
   String get searchHint => 'Sohbet, ajan, ayar';

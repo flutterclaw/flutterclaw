@@ -10498,6 +10498,10 @@ class WordsHi extends Words {
       'iOS ने इसे पूरा होने से पहले रोक दिया। इसे फिर चलाएँ और ऐप खुला रखें।';
 
   @override
+  String get routinesFailAgent =>
+      'एजेंट यह काम पूरा नहीं कर सका। कारण नीचे बताया गया है।';
+
+  @override
   String get routinesFailAfter =>
       'एजेंट ने जवाब दे दिया है, नीचे देखें। गड़बड़ी उसके बाद हुई, जैसे नतीजा भेजते समय।';
 
@@ -10906,17 +10910,6 @@ class WordsHi extends Words {
 
   @override
   String get routinesKeyLine => 'प्रोग्राम के लिए लाइन';
-
-  @override
-  String get routinesExampleLook => 'हर 30 मिनट में नज़र डालें';
-
-  @override
-  String get routinesExampleLookPrompt =>
-      'वर्कस्पेस में HEARTBEAT.md पढ़ो और उसमें जो लिखा है वह करो, जहाँ तक उसका समय हो गया हो। अगर करने को कुछ न हो और मुझे बताने लायक कुछ न हो, तो [SILENT] से जवाब दो।';
-
-  @override
-  String get routinesExampleLookCost =>
-      'हर 30 मिनट में नज़र डालने पर AI प्रोवाइडर से दिन में 48 या ज़्यादा बार पूछा जाता है, तब भी जब करने को कुछ न हो। किसी बात का इंतज़ार करने वाला रूटीन तभी पूछता है जब वह हो।';
 
   @override
   String get searchHint => 'चैट, एजेंट, सेटिंग';

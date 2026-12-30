@@ -10569,6 +10569,10 @@ class WordsFr extends Words {
       'iOS l’a arrêtée avant la fin. Relancez-la et laissez l’app ouverte.';
 
   @override
+  String get routinesFailAgent =>
+      'L’agent n’a pas pu terminer cette tâche. Il explique pourquoi ci-dessous.';
+
+  @override
   String get routinesFailAfter =>
       'L’agent a répondu, voir ci-dessous. Le problème est survenu après, par exemple à l’envoi du résultat.';
 
@@ -10979,17 +10983,6 @@ class WordsFr extends Words {
 
   @override
   String get routinesKeyLine => 'Ligne pour le programme';
-
-  @override
-  String get routinesExampleLook => 'Faire un tour toutes les 30 minutes';
-
-  @override
-  String get routinesExampleLookPrompt =>
-      'Lis HEARTBEAT.md dans l’espace de travail et fais ce qu’il dit, dans la mesure où c’est le moment. S’il n’y a rien à faire ni rien que je devrais savoir, réponds avec [SILENT].';
-
-  @override
-  String get routinesExampleLookCost =>
-      'Faire un tour toutes les 30 minutes sollicite le fournisseur d’IA 48 fois par jour ou plus, même quand il n’y a rien à faire. Une routine qui attend quelque chose ne le sollicite que lorsque cela se produit.';
 
   @override
   String get searchHint => 'Discussions, agents, réglages';

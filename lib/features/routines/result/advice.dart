@@ -14,6 +14,7 @@ extension RunAdvice on Words {
     required bool isAndroid,
   }) {
     final (text, remedy) = switch (latest.kind) {
+      null when latest.saidSo => (routinesFailAgent, null),
       FailureKind.noAccount => (routinesFailNoAccount, RunRemedy.openAccounts),
       FailureKind.accountRefused => (
         routinesFailRefusedAccount,
@@ -52,4 +53,9 @@ extension RunAdvice on Words {
 }
 
 /// What is known about a run that failed.
-typedef LatestFailure = ({FailureKind? kind, bool hasAnswer, bool hasChat});
+typedef LatestFailure = ({
+  FailureKind? kind,
+  bool hasAnswer,
+  bool saidSo,
+  bool hasChat,
+});

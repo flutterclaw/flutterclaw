@@ -10628,6 +10628,10 @@ class WordsRu extends Words {
       'iOS остановила сценарий до завершения. Запустите снова и не закрывайте приложение.';
 
   @override
+  String get routinesFailAgent =>
+      'Агент не смог выполнить это задание. Причина объяснена ниже.';
+
+  @override
   String get routinesFailAfter =>
       'Агент ответил, см. ниже. Ошибка произошла уже после этого, например при отправке результата.';
 
@@ -11046,17 +11050,6 @@ class WordsRu extends Words {
 
   @override
   String get routinesKeyLine => 'Строка для программы';
-
-  @override
-  String get routinesExampleLook => 'Осматриваться каждые 30 минут';
-
-  @override
-  String get routinesExampleLookPrompt =>
-      'Прочитай HEARTBEAT.md в рабочей папке и сделай то, что там написано, если этому пришло время. Если делать нечего и мне не о чем знать, ответь [SILENT].';
-
-  @override
-  String get routinesExampleLookCost =>
-      'Если осматриваться каждые 30 минут, запросы к провайдеру ИИ идут 48 раз в день или чаще, даже когда делать нечего. Сценарий, который чего-то ждёт, обращается к нему, только когда это происходит.';
 
   @override
   String get searchHint => 'Чаты, агенты, настройки';

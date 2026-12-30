@@ -260,6 +260,7 @@
   "routinesFailSteps": "Trợ lý đã làm hết số bước được phép trong một lần chạy. Bạn có thể cho trợ lý làm tiếp trong đoạn chat của việc này.",
   "routinesFailInterrupted": "Bị ngắt giữa chừng. Hãy chạy lại.",
   "routinesFailInterruptedIos": "iOS đã dừng việc này trước khi làm xong. Hãy chạy lại và để ứng dụng mở.",
+  "routinesFailAgent": "Tác nhân không thể hoàn thành việc này. Lý do được giải thích bên dưới.",
   "routinesFailAfter": "Trợ lý đã trả lời, xem bên dưới. Lỗi xảy ra sau đó, chẳng hạn khi gửi kết quả.",
   "routinesOpenAccounts": "Mở tài khoản",
   "routinesChange": "Sửa việc tự động",
@@ -368,8 +369,5 @@
   "routinesKeyNew": "Khóa mới",
   "routinesKeyAsk": "Tạo khóa mới?",
   "routinesKeyWhy": "Khóa trước đó sẽ không dùng được nữa. Hãy đưa khóa mới cho chương trình.",
-  "routinesKeyLine": "Dòng cho chương trình",
-  "routinesExampleLook": "Xem qua mỗi 30 phút",
-  "routinesExampleLookPrompt": "Đọc HEARTBEAT.md trong không gian làm việc và làm theo nội dung trong đó, những việc đã đến lúc. Nếu không có gì phải làm hoặc không có gì tôi cần biết, hãy trả lời [SILENT].",
-  "routinesExampleLookCost": "Xem qua mỗi 30 phút sẽ hỏi nhà cung cấp AI từ 48 lần một ngày trở lên, kể cả khi không có gì để làm. Việc tự động chờ một sự việc chỉ hỏi khi sự việc đó xảy ra."
+  "routinesKeyLine": "Dòng cho chương trình"
 }

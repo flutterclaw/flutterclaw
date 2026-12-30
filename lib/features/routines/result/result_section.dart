@@ -54,7 +54,10 @@ class ResultSection extends StatelessWidget {
     final failed = run.result == RoutineResult.failed;
     final answer = report.isSilent
         ? null
-        : report.answer?.text.trim() ?? _spoken(run.summary);
+        : switch (report.answer?.text ?? _spoken(run.summary)) {
+            final text? => withoutFailureSign(text).trim(),
+            null => null,
+          };
     final canEdit = changesRoutines(machine) && routine.canEdit;
     // The card above says why there is none.
     final hasResult = answer != null || !failed;

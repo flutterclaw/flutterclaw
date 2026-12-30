@@ -10594,6 +10594,10 @@ class WordsCs extends Words {
       'iOS ji zastavil dřív, než doběhla. Spusťte ji znovu a nechte aplikaci otevřenou.';
 
   @override
+  String get routinesFailAgent =>
+      'Agent tento úkol nemohl dokončit. Důvod vysvětluje níže.';
+
+  @override
   String get routinesFailAfter =>
       'Agent odpověděl, viz níže. To, co se pokazilo, přišlo až potom, například odeslání výsledku.';
 
@@ -11009,17 +11013,6 @@ class WordsCs extends Words {
 
   @override
   String get routinesKeyLine => 'Řádek pro program';
-
-  @override
-  String get routinesExampleLook => 'Rozhlédnout se každých 30 minut';
-
-  @override
-  String get routinesExampleLookPrompt =>
-      'Přečti HEARTBEAT.md v pracovním prostoru a udělej, co v něm stojí, pokud už na to přišel čas. Pokud není co dělat ani nic, o čem je potřeba mi dát vědět, odpověz [SILENT].';
-
-  @override
-  String get routinesExampleLookCost =>
-      'Rozhlížení každých 30 minut znamená nejméně 48 dotazů na poskytovatele AI denně, i když není co dělat. Rutina, která na něco čeká, se ptá, jen když se to stane.';
 
   @override
   String get searchHint => 'Chaty, agenti, nastavení';

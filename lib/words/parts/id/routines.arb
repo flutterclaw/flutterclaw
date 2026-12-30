@@ -260,6 +260,7 @@
   "routinesFailSteps": "Rutinitas sudah mencapai batas jumlah langkah dalam sekali jalan. Anda bisa melanjutkannya di chatnya.",
   "routinesFailInterrupted": "Terputus. Jalankan lagi.",
   "routinesFailInterruptedIos": "iOS menghentikannya sebelum selesai. Jalankan lagi dan biarkan aplikasi terbuka.",
+  "routinesFailAgent": "Agen tidak dapat menyelesaikan tugas ini. Alasannya dijelaskan di bawah.",
   "routinesFailAfter": "Agen sudah menjawab, lihat di bawah. Masalahnya muncul setelah itu, misalnya saat mengirim hasil.",
   "routinesOpenAccounts": "Buka akun",
   "routinesChange": "Ubah rutinitas",
@@ -368,8 +369,5 @@
   "routinesKeyNew": "Kunci baru",
   "routinesKeyAsk": "Buat kunci baru?",
   "routinesKeyWhy": "Kunci sebelumnya tidak akan berfungsi lagi. Berikan yang baru ke program.",
-  "routinesKeyLine": "Baris untuk program",
-  "routinesExampleLook": "Periksa setiap 30 menit",
-  "routinesExampleLookPrompt": "Baca HEARTBEAT.md di ruang kerja dan lakukan yang tertulis di sana, sejauh sudah waktunya. Jika tidak ada yang perlu dilakukan atau tidak ada yang perlu saya ketahui, balas dengan [SILENT].",
-  "routinesExampleLookCost": "Memeriksa setiap 30 menit berarti bertanya ke penyedia AI 48 kali sehari atau lebih, juga saat tidak ada yang perlu dilakukan. Rutinitas yang menunggu sesuatu hanya bertanya saat hal itu terjadi."
+  "routinesKeyLine": "Baris untuk program"
 }

@@ -90,7 +90,7 @@ final class CronLauncher {
   /// addresses in them, and no model is asked for an empty document.
   String? _textFor(CronJob job, String? extraPrompt) {
     final extra = extraPrompt?.trim() ?? '';
-    final isHeartbeat = job.prompt == HeartbeatRoutine.prompt;
+    final isHeartbeat = HeartbeatRoutine.isOne(job.prompt);
     final tasks = isHeartbeat
         ? HeartbeatRoutine.tasksIn(requireAgent(_kernel, job.agentId).workspace)
         : null;

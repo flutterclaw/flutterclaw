@@ -10482,6 +10482,10 @@ class WordsId extends Words {
       'iOS menghentikannya sebelum selesai. Jalankan lagi dan biarkan aplikasi terbuka.';
 
   @override
+  String get routinesFailAgent =>
+      'Agen tidak dapat menyelesaikan tugas ini. Alasannya dijelaskan di bawah.';
+
+  @override
   String get routinesFailAfter =>
       'Agen sudah menjawab, lihat di bawah. Masalahnya muncul setelah itu, misalnya saat mengirim hasil.';
 
@@ -10888,17 +10892,6 @@ class WordsId extends Words {
 
   @override
   String get routinesKeyLine => 'Baris untuk program';
-
-  @override
-  String get routinesExampleLook => 'Periksa setiap 30 menit';
-
-  @override
-  String get routinesExampleLookPrompt =>
-      'Baca HEARTBEAT.md di ruang kerja dan lakukan yang tertulis di sana, sejauh sudah waktunya. Jika tidak ada yang perlu dilakukan atau tidak ada yang perlu saya ketahui, balas dengan [SILENT].';
-
-  @override
-  String get routinesExampleLookCost =>
-      'Memeriksa setiap 30 menit berarti bertanya ke penyedia AI 48 kali sehari atau lebih, juga saat tidak ada yang perlu dilakukan. Rutinitas yang menunggu sesuatu hanya bertanya saat hal itu terjadi.';
 
   @override
   String get searchHint => 'Chat, agen, pengaturan';

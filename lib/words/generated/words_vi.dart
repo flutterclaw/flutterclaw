@@ -10454,6 +10454,10 @@ class WordsVi extends Words {
       'iOS đã dừng việc này trước khi làm xong. Hãy chạy lại và để ứng dụng mở.';
 
   @override
+  String get routinesFailAgent =>
+      'Tác nhân không thể hoàn thành việc này. Lý do được giải thích bên dưới.';
+
+  @override
   String get routinesFailAfter =>
       'Trợ lý đã trả lời, xem bên dưới. Lỗi xảy ra sau đó, chẳng hạn khi gửi kết quả.';
 
@@ -10859,17 +10863,6 @@ class WordsVi extends Words {
 
   @override
   String get routinesKeyLine => 'Dòng cho chương trình';
-
-  @override
-  String get routinesExampleLook => 'Xem qua mỗi 30 phút';
-
-  @override
-  String get routinesExampleLookPrompt =>
-      'Đọc HEARTBEAT.md trong không gian làm việc và làm theo nội dung trong đó, những việc đã đến lúc. Nếu không có gì phải làm hoặc không có gì tôi cần biết, hãy trả lời [SILENT].';
-
-  @override
-  String get routinesExampleLookCost =>
-      'Xem qua mỗi 30 phút sẽ hỏi nhà cung cấp AI từ 48 lần một ngày trở lên, kể cả khi không có gì để làm. Việc tự động chờ một sự việc chỉ hỏi khi sự việc đó xảy ra.';
 
   @override
   String get searchHint => 'Đoạn chat, trợ lý, cài đặt';

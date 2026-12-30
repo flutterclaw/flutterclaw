@@ -260,6 +260,7 @@
   "routinesFailSteps": "Die Höchstzahl an Schritten pro Ausführung ist erreicht. Du kannst sie in ihrem Chat fortsetzen lassen.",
   "routinesFailInterrupted": "Sie wurde unterbrochen. Führe sie erneut aus.",
   "routinesFailInterruptedIos": "iOS hat sie gestoppt, bevor sie fertig war. Führe sie erneut aus und lass die App geöffnet.",
+  "routinesFailAgent": "Der Agent konnte diese Aufgabe nicht erledigen. Unten steht, warum.",
   "routinesFailAfter": "Der Agent hat geantwortet, siehe unten. Der Fehler kam danach, etwa beim Senden des Ergebnisses.",
   "routinesOpenAccounts": "Konten öffnen",
   "routinesChange": "Routine ändern",
@@ -368,8 +369,5 @@
   "routinesKeyNew": "Neuer Schlüssel",
   "routinesKeyAsk": "Neuen Schlüssel erstellen?",
   "routinesKeyWhy": "Der bisherige Schlüssel funktioniert dann nicht mehr. Gib dem Programm den neuen.",
-  "routinesKeyLine": "Zeile für das Programm",
-  "routinesExampleLook": "Alle 30 Minuten umsehen",
-  "routinesExampleLookPrompt": "Lies HEARTBEAT.md im Arbeitsordner und tu, was dort steht, soweit es an der Zeit ist. Wenn nichts zu tun ist und es nichts gibt, was ich wissen sollte, antworte mit [SILENT].",
-  "routinesExampleLookCost": "Alle 30 Minuten umsehen fragt den KI-Anbieter 48-mal am Tag oder öfter, auch wenn nichts zu tun ist. Eine Routine, die auf etwas wartet, fragt nur, wenn es passiert."
+  "routinesKeyLine": "Zeile für das Programm"
 }

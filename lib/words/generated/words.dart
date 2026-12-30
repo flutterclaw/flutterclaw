@@ -16732,6 +16732,12 @@ abstract class Words {
   /// **'iOS stopped it before it was done. Run it again and leave the app open.'**
   String get routinesFailInterruptedIos;
 
+  /// No description provided for @routinesFailAgent.
+  ///
+  /// In en, this message translates to:
+  /// **'The agent could not finish this task. Why is explained below.'**
+  String get routinesFailAgent;
+
   /// No description provided for @routinesFailAfter.
   ///
   /// In en, this message translates to:
@@ -17385,24 +17391,6 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Line for the program'**
   String get routinesKeyLine;
-
-  /// Name of an example
-  ///
-  /// In en, this message translates to:
-  /// **'Look around every 30 minutes'**
-  String get routinesExampleLook;
-
-  /// Instruction for an agent. Keep “HEARTBEAT.md” and “[SILENT]”
-  ///
-  /// In en, this message translates to:
-  /// **'Read HEARTBEAT.md in the workspace and do what it says, as far as it is time for it. If there is nothing to do or nothing I should know, reply with [SILENT].'**
-  String get routinesExampleLookPrompt;
-
-  /// No description provided for @routinesExampleLookCost.
-  ///
-  /// In en, this message translates to:
-  /// **'Looking around every 30 minutes asks the AI provider 48 times a day or more, also when there is nothing to do. A routine that waits for something asks only when it happens.'**
-  String get routinesExampleLookCost;
 
   /// In the empty search field: what can be found
   ///

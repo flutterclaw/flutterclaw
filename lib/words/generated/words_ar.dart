@@ -10632,6 +10632,10 @@ class WordsAr extends Words {
       'أوقفه iOS قبل أن ينتهي. شغّله مجددًا واترك التطبيق مفتوحًا.';
 
   @override
+  String get routinesFailAgent =>
+      'لم يتمكن الوكيل من إكمال هذه المهمة. السبب موضح أدناه.';
+
+  @override
   String get routinesFailAfter =>
       'أجاب الوكيل، وإجابته أدناه. أما الخطأ فحدث بعد ذلك، مثلًا عند إرسال النتيجة.';
 
@@ -11050,17 +11054,6 @@ class WordsAr extends Words {
 
   @override
   String get routinesKeyLine => 'السطر المخصص للبرنامج';
-
-  @override
-  String get routinesExampleLook => 'إلقاء نظرة كل 30 دقيقة';
-
-  @override
-  String get routinesExampleLookPrompt =>
-      'اقرأ HEARTBEAT.md في مساحة العمل وافعل ما يقوله، بقدر ما حان وقته. إذا لم يكن هناك ما تفعله ولا ما ينبغي أن أعرفه، فرُدّ بـ [SILENT].';
-
-  @override
-  String get routinesExampleLookCost =>
-      'إلقاء نظرة كل 30 دقيقة يسأل مزوّد الذكاء الاصطناعي 48 مرة في اليوم أو أكثر، حتى عندما لا يوجد ما يُفعل. أما الروتين الذي ينتظر شيئًا فلا يسأل إلا عند حدوثه.';
 
   @override
   String get searchHint => 'محادثات، وكلاء، إعدادات';

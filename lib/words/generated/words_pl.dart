@@ -10629,6 +10629,10 @@ class WordsPl extends Words {
       'iOS zatrzymał ją przed końcem. Uruchom ponownie i zostaw aplikację otwartą.';
 
   @override
+  String get routinesFailAgent =>
+      'Agent nie mógł wykonać tego zadania. Poniżej wyjaśnia dlaczego.';
+
+  @override
   String get routinesFailAfter =>
       'Agent odpowiedział, patrz niżej. Błąd wystąpił dopiero potem, na przykład przy wysyłaniu wyniku.';
 
@@ -11045,17 +11049,6 @@ class WordsPl extends Words {
 
   @override
   String get routinesKeyLine => 'Wiersz dla programu';
-
-  @override
-  String get routinesExampleLook => 'Rozejrzyj się co 30 minut';
-
-  @override
-  String get routinesExampleLookPrompt =>
-      'Przeczytaj HEARTBEAT.md w przestrzeni roboczej i zrób to, co tam jest napisane, o ile już na to pora. Jeśli nie ma nic do zrobienia ani nic, o czym trzeba mnie powiadomić, odpowiedz [SILENT].';
-
-  @override
-  String get routinesExampleLookCost =>
-      'Rozglądanie się co 30 minut oznacza co najmniej 48 zapytań do dostawcy AI dziennie, także wtedy, gdy nie ma nic do zrobienia. Rutyna, która na coś czeka, pyta tylko wtedy, gdy to się wydarzy.';
 
   @override
   String get searchHint => 'Czaty, agenci, ustawienia';

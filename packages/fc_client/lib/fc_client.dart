@@ -9,6 +9,7 @@ export 'src/api/agents.dart';
 export 'src/api/asks.dart';
 export 'src/api/chat.dart';
 export 'src/api/chat_handle.dart';
+export 'src/api/failure_sign.dart';
 export 'src/api/files.dart';
 export 'src/api/fleet.dart';
 export 'src/api/live.dart';

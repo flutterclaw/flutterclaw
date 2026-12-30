@@ -43,18 +43,9 @@ class RoutineExamples extends StatelessWidget {
           timing: const RunEvery(Duration(days: 3)),
         ),
       ),
-      (
-        FcIcon.show,
-        RoutineSeed(
-          name: words.routinesExampleLook,
-          prompt: words.routinesExampleLookPrompt,
-          timing: const RunEvery(Duration(minutes: 30)),
-        ),
-      ),
     ];
     return FcSection(
       header: words.routinesExamples,
-      footer: words.routinesExampleLookCost,
       children: [
         for (final (icon, seed) in examples)
           FcRow(

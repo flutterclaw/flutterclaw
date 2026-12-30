@@ -456,6 +456,44 @@ void main() {
       expect(last(job).error, 'The site is down');
     });
 
+    test('of the old example in another language asks no model when there is '
+        'nothing to do', () async {
+      f.cron.start();
+      final job = await f.cron.create(
+        const CronDraft(
+          agentId: 'default',
+          name: 'Revisar',
+          prompt:
+              'Lee HEARTBEAT.md en el espacio de trabajo y haz lo que dice, en '
+              'la medida en que toque ahora. Si no hay nada que hacer ni nada '
+              'que yo deba saber, responde con [SILENT].',
+          schedule: hourly,
+        ),
+        by: Principal.owner,
+      );
+      await pass(const Duration(hours: 1));
+      expect(f.prompts.submitted, isEmpty);
+      expect(last(job).status, 'silent');
+    });
+
+    test(
+      'that only names the file of the heartbeat is asked as ever',
+      () async {
+        f.cron.start();
+        await f.cron.create(
+          const CronDraft(
+            agentId: 'default',
+            name: 'Notes',
+            prompt: 'Add the news to HEARTBEAT.md, then reply with [SILENT].',
+            schedule: hourly,
+          ),
+          by: Principal.owner,
+        );
+        await pass(const Duration(hours: 1));
+        expect(f.prompts.submitted, hasLength(1));
+      },
+    );
+
     test('a refused prompt is a failure as well', () async {
       f.cron.start();
       final job = await create(hourly);

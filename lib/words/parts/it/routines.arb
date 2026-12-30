@@ -260,6 +260,7 @@
   "routinesFailSteps": "Ha fatto tutti i passaggi che può fare in una sola esecuzione. Puoi farla continuare nella sua chat.",
   "routinesFailInterrupted": "È stata interrotta. Eseguila di nuovo.",
   "routinesFailInterruptedIos": "iOS l’ha fermata prima che finisse. Eseguila di nuovo e lascia l’app aperta.",
+  "routinesFailAgent": "L’agente non è riuscito a completare questo compito. Sotto spiega perché.",
   "routinesFailAfter": "L’agente ha risposto, vedi sotto. Il problema è arrivato dopo, per esempio nell’invio del risultato.",
   "routinesOpenAccounts": "Apri account",
   "routinesChange": "Modifica la routine",
@@ -368,8 +369,5 @@
   "routinesKeyNew": "Nuova chiave",
   "routinesKeyAsk": "Creare una nuova chiave?",
   "routinesKeyWhy": "La chiave di prima smette di funzionare. Dai quella nuova al programma.",
-  "routinesKeyLine": "Riga per il programma",
-  "routinesExampleLook": "Dare un’occhiata ogni 30 minuti",
-  "routinesExampleLookPrompt": "Leggi HEARTBEAT.md nello spazio di lavoro e fai ciò che dice, per quanto sia il momento di farlo. Se non c’è niente da fare o niente che io debba sapere, rispondi con [SILENT].",
-  "routinesExampleLookCost": "Dare un’occhiata ogni 30 minuti interpella il fornitore di IA 48 volte al giorno o più, anche quando non c’è niente da fare. Una routine che aspetta qualcosa lo interpella solo quando succede."
+  "routinesKeyLine": "Riga per il programma"
 }

@@ -10209,6 +10209,9 @@ class WordsJa extends Words {
       '完了する前にiOSが停止しました。アプリを開いたままにして、もう一度実行してください。';
 
   @override
+  String get routinesFailAgent => 'エージェントはこのタスクを完了できませんでした。理由は下に書かれています。';
+
+  @override
   String get routinesFailAfter => 'エージェントは回答しています（下を参照）。問題は、結果の送信など、その後で起きました。';
 
   @override
@@ -10607,17 +10610,6 @@ class WordsJa extends Words {
 
   @override
   String get routinesKeyLine => 'プログラム用の行';
-
-  @override
-  String get routinesExampleLook => '30分ごとに見回る';
-
-  @override
-  String get routinesExampleLookPrompt =>
-      'ワークスペースの HEARTBEAT.md を読み、その時点でやるべきことを、書かれているとおりに実行してください。やることも私が知っておくべきこともない場合は、[SILENT] と返信してください。';
-
-  @override
-  String get routinesExampleLookCost =>
-      '30分ごとの見回りでは、やることがなくても、AIプロバイダへの問い合わせが1日48回以上発生します。何かを待つルーティンは、それが起きたときだけ問い合わせます。';
 
   @override
   String get searchHint => 'チャット、エージェント、設定';

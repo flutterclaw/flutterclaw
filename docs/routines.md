@@ -60,9 +60,9 @@ remembers it. The page of the routine shows the last look, the last time it happ
 - **Limits.** What comes together makes one run. A routine runs at most 50 times a day for what happened
   (`cron.event_runs_per_day`), and routines that set each other off stop after five in a row.
 
-**The heartbeat of version 1** is a routine too. Take the example **Look around every 30 minutes**: the agent does
-what is due in `HEARTBEAT.md` of its workspace, one task in each line. That asks your AI provider 48 times a day, also when there is
-nothing to do. Choose longer intervals to pay less. One that came from version 1 asks nothing while there is no task in the file.
+**The heartbeat of version 1** is a routine too: the agent does what is due in `HEARTBEAT.md` of its workspace, one task in
+each line. While there is no task in the file, it asks your AI provider nothing. A new routine says itself what to do, so no
+such file is needed.
 
 ## What "on time" means
 

@@ -725,7 +725,9 @@ goes to a messenger it is, because version 1 sent both there too.
 
 ### The heartbeat
 
-The routine whose task is `HeartbeatRoutine.prompt` does what is in `HEARTBEAT.md` of the agent. The lines of that file, without headings and
+The routine whose task is `HeartbeatRoutine.prompt` does what is in `HEARTBEAT.md` of the agent. So do those whose task is one of
+`heartbeatExamples`, the words in which 2.0 offered it as an example in the language of the app. No screen offers it any more, because
+it needs a file that the user would have to write. The lines of that file, without headings and
 comments, go into the message of the run: they are a task of the user, with all addresses in them. When there is
 none, the run ends as silent without asking a model. So the file is guarded like `AGENTS.md`, except that a run may always take
 [tasks out or tick them off](security.md#untrusted-text).

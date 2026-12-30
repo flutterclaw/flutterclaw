@@ -260,6 +260,7 @@
   "routinesFailSteps": "Er zijn zoveel stappen gedaan als in één uitvoering mag. Je kunt in de chat van de routine verdergaan.",
   "routinesFailInterrupted": "Onderbroken. Voer de routine opnieuw uit.",
   "routinesFailInterruptedIos": "iOS heeft de uitvoering gestopt voordat die klaar was. Voer de routine opnieuw uit en laat de app open.",
+  "routinesFailAgent": "De agent kon deze taak niet afmaken. Hieronder staat waarom.",
   "routinesFailAfter": "De agent heeft geantwoord, zie hieronder. Daarna ging er iets mis, zoals bij het versturen van het resultaat.",
   "routinesOpenAccounts": "Accounts openen",
   "routinesChange": "Routine wijzigen",
@@ -368,8 +369,5 @@
   "routinesKeyNew": "Nieuwe sleutel",
   "routinesKeyAsk": "Nieuwe sleutel maken?",
   "routinesKeyWhy": "De vorige sleutel werkt dan niet meer. Geef de nieuwe aan het programma.",
-  "routinesKeyLine": "Regel voor het programma",
-  "routinesExampleLook": "Elke 30 minuten rondkijken",
-  "routinesExampleLookPrompt": "Lees HEARTBEAT.md in de werkruimte en doe wat erin staat, voor zover het daar tijd voor is. Als er niets te doen is of niets dat ik moet weten, antwoord dan met [SILENT].",
-  "routinesExampleLookCost": "Elke 30 minuten rondkijken vraagt de AI-aanbieder 48 keer per dag of vaker, ook als er niets te doen is. Een routine die op iets wacht, vraagt alleen als het gebeurt."
+  "routinesKeyLine": "Regel voor het programma"
 }

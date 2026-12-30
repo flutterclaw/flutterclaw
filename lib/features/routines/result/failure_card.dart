@@ -55,6 +55,7 @@ class FailureCard extends ConsumerWidget {
             (
               kind: failure?.kind,
               hasAnswer: latest?.report.answer != null,
+              saidSo: latest?.report.saidItFailed ?? false,
               hasChat: latest?.run.chat != null,
             ),
             isPhone: machine.kind == MachineKind.phone,
@@ -65,6 +66,7 @@ class FailureCard extends ConsumerWidget {
         (routine.lastError ?? latest?.run.error ?? failure?.detail)?.trim() ??
         '';
     final said = readableError(error);
+    final saidSo = latest?.report.saidItFailed ?? false;
     final canEdit = changesRoutines(machine) && routine.canEdit;
     return FcCard(
       tone: FcTone.danger,
@@ -78,7 +80,10 @@ class FailureCard extends ConsumerWidget {
             label: words.routinesFailedTitle,
           ),
           if (advice != null) WholeWords(advice.text, style: context.type.body),
-          if (said != null)
+          // Its own explanation is the result below.
+          if (saidSo)
+            const SizedBox.shrink()
+          else if (said != null)
             NaturalText(
               said,
               maxLines: 6,
@@ -86,7 +91,7 @@ class FailureCard extends ConsumerWidget {
                 color: context.colors.textSecondary,
               ),
             ),
-          if (said == null && error.isNotEmpty)
+          if (!saidSo && said == null && error.isNotEmpty)
             FcButton(
               label: words.routinesDetails,
               kind: FcButtonKind.plain,

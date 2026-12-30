@@ -10533,6 +10533,10 @@ class WordsNl extends Words {
       'iOS heeft de uitvoering gestopt voordat die klaar was. Voer de routine opnieuw uit en laat de app open.';
 
   @override
+  String get routinesFailAgent =>
+      'De agent kon deze taak niet afmaken. Hieronder staat waarom.';
+
+  @override
   String get routinesFailAfter =>
       'De agent heeft geantwoord, zie hieronder. Daarna ging er iets mis, zoals bij het versturen van het resultaat.';
 
@@ -10941,17 +10945,6 @@ class WordsNl extends Words {
 
   @override
   String get routinesKeyLine => 'Regel voor het programma';
-
-  @override
-  String get routinesExampleLook => 'Elke 30 minuten rondkijken';
-
-  @override
-  String get routinesExampleLookPrompt =>
-      'Lees HEARTBEAT.md in de werkruimte en doe wat erin staat, voor zover het daar tijd voor is. Als er niets te doen is of niets dat ik moet weten, antwoord dan met [SILENT].';
-
-  @override
-  String get routinesExampleLookCost =>
-      'Elke 30 minuten rondkijken vraagt de AI-aanbieder 48 keer per dag of vaker, ook als er niets te doen is. Een routine die op iets wacht, vraagt alleen als het gebeurt.';
 
   @override
   String get searchHint => 'Chats, agents, instellingen';

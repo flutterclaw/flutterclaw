@@ -84,9 +84,10 @@ class AnswerView extends StatelessWidget {
       // What broke is said in a card of its own.
       ReplyEnd.failed || ReplyEnd.complete => _how(words, reply),
     };
+    final shown = withoutFailureSign(reply.text);
     final canContinue = reply.end == ReplyEnd.cut && line.isLast;
     return FcReply(
-      text: reply.text,
+      text: shown,
       agent: agent.name,
       showActions: line.isLast && reply.text.isNotEmpty,
       time: switch (reply.at) {
@@ -111,7 +112,7 @@ class AnswerView extends StatelessWidget {
           FcAction(
             label: isReading ? words.chatHush : words.chatListen,
             icon: isReading ? FcIcon.stop : FcIcon.speaker,
-            onSelected: () => acts.read(reply.id, reply.text),
+            onSelected: () => acts.read(reply.id, shown),
           ),
         if (line.isLast)
           FcAction(
@@ -131,14 +132,14 @@ class AnswerView extends StatelessWidget {
             label: words.appShare,
             icon: FcIcon.share,
             section: 1,
-            onSelected: () => acts.shareText(reply.text),
+            onSelected: () => acts.shareText(shown),
           ),
         if (reply.text.isNotEmpty)
           FcAction(
             label: words.chatReport,
             icon: FcIcon.warning,
             section: 1,
-            onSelected: () => acts.report(reply.text, model: reply.model),
+            onSelected: () => acts.report(shown, model: reply.model),
           ),
       ],
     );

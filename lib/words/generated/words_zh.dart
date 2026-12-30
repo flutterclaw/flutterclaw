@@ -10054,6 +10054,9 @@ class WordsZh extends Words {
   String get routinesFailInterruptedIos => 'iOS 在完成前停止了它。请重新运行，并保持应用打开。';
 
   @override
+  String get routinesFailAgent => '智能体未能完成这项任务。原因见下方。';
+
+  @override
   String get routinesFailAfter => '智能体已给出回答，见下方。问题出在之后，例如发送结果时。';
 
   @override
@@ -10443,17 +10446,6 @@ class WordsZh extends Words {
 
   @override
   String get routinesKeyLine => '给程序的那一行';
-
-  @override
-  String get routinesExampleLook => '每 30 分钟巡查一次';
-
-  @override
-  String get routinesExampleLookPrompt =>
-      '阅读工作区中的 HEARTBEAT.md，按其中所写，做现在到时间该做的事。如果没有要做的事，也没有我应该知道的事，请回复 [SILENT]。';
-
-  @override
-  String get routinesExampleLookCost =>
-      '每 30 分钟巡查一次，每天会向 AI 提供商请求 48 次或更多，即使没有事可做也一样。等待某事的定时任务只在事情发生时才请求。';
 
   @override
   String get searchHint => '对话、智能体、设置';

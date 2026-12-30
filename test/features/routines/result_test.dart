@@ -163,6 +163,30 @@ void main() {
     );
   });
 
+  testWidgets('an agent that says it could not do it is heard, without the '
+      'sign it uses for that', (tester) async {
+    await page(
+      tester,
+      const [AgentReply(id: '1', text: '[CRON_FAILURE] The site is down.')],
+      result: RoutineResult.failed,
+      error: 'The site is down.',
+    );
+    expect(
+      find.text(
+        'The agent could not finish this task. Why is explained below.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('CRON_FAILURE', findRichText: true),
+      findsNothing,
+    );
+    expect(
+      find.textContaining('The site is down.', findRichText: true),
+      findsWidgets,
+    );
+  });
+
   testWidgets('iOS says that it stopped the run', (tester) async {
     await page(
       tester,

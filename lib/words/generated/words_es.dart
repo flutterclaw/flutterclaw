@@ -10512,6 +10512,10 @@ class WordsEs extends Words {
       'iOS la detuvo antes de que terminara. Ejecútala de nuevo y deja la app abierta.';
 
   @override
+  String get routinesFailAgent =>
+      'El agente no pudo completar esta tarea. Abajo explica por qué.';
+
+  @override
   String get routinesFailAfter =>
       'El agente respondió, como ves abajo. Lo que falló vino después, por ejemplo al enviar el resultado.';
 
@@ -10921,17 +10925,6 @@ class WordsEs extends Words {
 
   @override
   String get routinesKeyLine => 'Línea para el programa';
-
-  @override
-  String get routinesExampleLook => 'Echar un vistazo cada 30 minutos';
-
-  @override
-  String get routinesExampleLookPrompt =>
-      'Lee HEARTBEAT.md en el espacio de trabajo y haz lo que dice, en la medida en que toque ahora. Si no hay nada que hacer ni nada que yo deba saber, responde con [SILENT].';
-
-  @override
-  String get routinesExampleLookCost =>
-      'Echar un vistazo cada 30 minutos consulta al proveedor de IA 48 veces al día o más, también cuando no hay nada que hacer. Una rutina que espera a que pase algo solo consulta cuando pasa.';
 
   @override
   String get searchHint => 'Chats, agentes, configuración';
