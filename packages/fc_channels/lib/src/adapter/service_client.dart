@@ -261,7 +261,7 @@ final class ServiceClient {
     Uint8List? body,
   ) {
     if (json != null) {
-      return ('application/json; charset=utf-8', utf8.encode(jsonEncode(json)));
+      return ('application/json; charset=utf-8', utf8.encode(encodeJson(json)));
     }
     if (files == null) {
       if (form == null) return (null, body);

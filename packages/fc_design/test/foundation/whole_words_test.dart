@@ -262,6 +262,32 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a text that was cut in the middle of an emoji is drawn', (
+    tester,
+  ) async {
+    for (final direction in TextDirection.values) {
+      await tester.pumpFc(
+        Directionality(
+          textDirection: direction,
+          child: Column(
+            children: [
+              const WholeWords('Trip \uD83D'),
+              const NaturalText('Garden \uDE00'),
+              Builder(
+                builder: (context) => Text.rich(
+                  wholeWordsIn(context, const TextStyle(), 'Bike \uD83D'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('Trip \uFFFD'), findsOneWidget);
+      expect(find.text('Garden \uFFFD'), findsOneWidget);
+    }
+  });
+
   testWidgets('a text is found by the words it was given', (tester) async {
     for (final text in [_korean, _japanese]) {
       await tester.pumpFc(Center(key: ValueKey(text), child: WholeWords(text)));

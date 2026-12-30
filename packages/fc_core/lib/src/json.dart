@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'text/whole_characters.dart';
+
 /// A decoded JSON object.
 typedef JsonMap = Map<String, Object?>;
 
@@ -79,11 +81,39 @@ JsonMap? asJsonMap(Object? value) => switch (value) {
   _ => null,
 };
 
+/// What the JSON [text] of another program says, [withoutHalves] of characters.
+Object? decodeJson(String text) {
+  final value = jsonDecode(text);
+  // Only such a code can stand for a half.
+  return text.contains(r'\ud') || text.contains(r'\uD')
+      ? _withoutHalves(value)
+      : value;
+}
+
+/// [value] as JSON for another program, [withoutHalves] of characters.
+String encodeJson(Object? value) {
+  final text = jsonEncode(value);
+  // A half is written as a code, and a whole character as it is.
+  return text.contains(r'\ud') ? jsonEncode(_withoutHalves(value)) : text;
+}
+
+Object? _withoutHalves(Object? value) => switch (value) {
+  final String text => withoutHalves(text),
+  final Map<Object?, Object?> map => <String, Object?>{
+    for (final MapEntry(:key, :value) in map.entries)
+      withoutHalves('$key'): _withoutHalves(value),
+  },
+  final Iterable<Object?> items => <Object?>[
+    for (final item in items) _withoutHalves(item),
+  ],
+  _ => value,
+};
+
 /// Decodes [source] if it is a JSON object, and returns null otherwise.
 JsonMap? tryDecodeJsonObject(String? source) {
   if (source == null || source.isEmpty) return null;
   try {
-    return asJsonMap(jsonDecode(source));
+    return asJsonMap(decodeJson(source));
   } on FormatException {
     return null;
   }

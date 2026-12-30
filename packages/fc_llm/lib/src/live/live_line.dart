@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:fc_core/fc_core.dart';
 
@@ -69,7 +68,7 @@ final class LiveLine {
       }
       line = LiveLine._(socket, request.secrets, core.clock.now);
       line._listen(onMessage, onLost);
-      socket.send(jsonEncode(setup));
+      socket.send(encodeJson(setup));
       await cancel.race(line._ready.future.timeout(_patience));
       return line;
     } on Object catch (error) {
@@ -137,7 +136,7 @@ final class LiveLine {
     );
   }
 
-  void send(JsonMap message) => _socket.send(jsonEncode(message));
+  void send(JsonMap message) => _socket.send(encodeJson(message));
 
   /// Leaves without a word to whoever listens.
   void close() {

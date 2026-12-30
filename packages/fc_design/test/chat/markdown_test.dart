@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:markdown/markdown.dart' as md;
 
 import 'samples.dart';
+import 'support.dart';
 
 String html(List<ParsedBlock> blocks) => [
   for (final parsed in blocks)
@@ -26,6 +27,13 @@ String open(String text) {
 }
 
 void main() {
+  testWidgets('a code for half of a character is drawn', (tester) async {
+    await tester.pumpChat(
+      const FcMarkdown(text: 'A &#xD83D; and `code &#xD83D;` and **b\uDE00**'),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   group('blocks', () {
     test('items count on, whatever number is written', () {
       final blocks = parse('1. a\n1. b\n\n   ```sh\n   ls\n   ```\n1. c\n');

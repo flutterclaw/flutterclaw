@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'direction.dart';
 import 'line_breaks.dart';
 import 'names_in_order.dart';
+import 'whole_characters.dart';
 
 /// [text] as it is shown in the direction [around]: its lines end where a reader
 /// expects it, and its signs stand where they belong. The same object if it is
@@ -36,17 +37,18 @@ TextSpan wholeWordsIn(
 }) {
   final direction = Directionality.of(context);
   final whole = around.merge(style);
+  final words = drawable(text);
   final shown = _shownAs(
-    inOwnOrder(text, direction),
+    inOwnOrder(words, direction),
     direction,
     size: _sizeOf(context, whole),
   );
-  if (identical(shown, text)) return TextSpan(text: text, style: style);
+  if (identical(shown, words)) return TextSpan(text: words, style: style);
   return TextSpan(
     text: shown,
-    semanticsLabel: text,
+    semanticsLabel: words,
     style: (style ?? const TextStyle()).copyWith(
-      letterSpacing: _spacingOf(text, shown, whole.letterSpacing),
+      letterSpacing: _spacingOf(words, shown, whole.letterSpacing),
     ),
   );
 }
@@ -105,27 +107,29 @@ class WholeWords extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final words = drawable(text);
+    final ordered = identical(_ordered, text) ? words : drawable(_ordered);
     final direction = textDirection ?? Directionality.of(context);
     final overflow = maxLines == null ? null : TextOverflow.ellipsis;
     final isPlain =
         SelectionContainer.maybeOf(context) != null ||
-        identical(_ordered, text) &&
+        identical(ordered, words) &&
             direction == TextDirection.ltr &&
-            !needsWholeWords(text);
-    if (isPlain) return _asItIs(overflow);
+            !needsWholeWords(words);
+    if (isPlain) return _asItIs(words, overflow);
     final whole = DefaultTextStyle.of(context).style.merge(style);
     final shown = _shownAs(
-      _ordered,
+      ordered,
       direction,
       size: _sizeOf(context, whole, textScaler),
     );
-    if (identical(shown, text)) return _asItIs(overflow);
+    if (identical(shown, words)) return _asItIs(words, overflow);
     // The words without joiners stay with the ones that are shown: screen readers
     // say them, and tests find them.
     return Text.rich(
-      TextSpan(text: shown, semanticsLabel: semanticsLabel ?? text),
+      TextSpan(text: shown, semanticsLabel: semanticsLabel ?? words),
       style: whole.copyWith(
-        letterSpacing: _spacingOf(text, shown, whole.letterSpacing),
+        letterSpacing: _spacingOf(words, shown, whole.letterSpacing),
       ),
       maxLines: maxLines,
       overflow: overflow,
@@ -137,8 +141,8 @@ class WholeWords extends StatelessWidget {
     );
   }
 
-  Widget _asItIs(TextOverflow? overflow) => Text(
-    text,
+  Widget _asItIs(String words, TextOverflow? overflow) => Text(
+    words,
     style: style,
     maxLines: maxLines,
     overflow: overflow,

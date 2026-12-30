@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:markdown/markdown.dart' as md;
 
 import '../../foundation/theme.dart';
+import '../../foundation/whole_characters.dart';
 import 'address.dart';
 import 'heal.dart';
 import 'math.dart';
@@ -140,13 +141,13 @@ final class _InlineBuilder {
   }
 
   InlineSpan? _node(md.Node node, TextStyle style) {
-    if (node is! md.Element) return _text(node.textContent, style);
+    if (node is! md.Element) return _text(drawable(node.textContent), style);
     final children = node.children ?? const <md.Node>[];
     switch (node.tag) {
       case 'br':
         return _text('\n', style);
       case 'code':
-        return _code(node.textContent, _codeStyle(style));
+        return _code(drawable(node.textContent), _codeStyle(style));
       case 'a':
         return _link(node, children, style);
       case 'img':

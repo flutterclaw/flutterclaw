@@ -23,6 +23,33 @@ void main() {
   };
 
   for (final MapEntry(key: id, value: model) in defaults.entries) {
+    test('$id: never gets half of a character', () async {
+      // As a server that cuts its texts describes a tool. Some companies refuse
+      // the whole request for it.
+      final sent = await encode(
+        callTo(
+          id,
+          model,
+          ask(
+            [ModelRef(id, model)],
+            messages: [
+              const LlmMessage(LlmRole.user, [TextPart('Cut \uD83D')]),
+            ],
+            tools: const [
+              ToolSpec(
+                name: 'cut',
+                description: 'Cut \uD83D',
+                parameters: {'type': 'object'},
+              ),
+            ],
+          ),
+        ),
+      );
+      final body = utf8.decode(sent.body!);
+      expect(body, isNot(contains(r'\ud')));
+      expect('Cut \uFFFD'.allMatches(body), hasLength(2));
+    });
+
     test('$id: the same history gives the same bytes', () async {
       final media = MediaPart(
         mimeType: 'image/png',

@@ -32,6 +32,17 @@ void main() {
     expect(got, [1, 'then', 2]);
   });
 
+  test('nothing with half of a character gets through', () async {
+    final got = <Object?>[];
+    final end = Completer<void>();
+    JsonLane((message) => got.add(asJsonMap(message.value)?['name']))
+      ..add(r'{"name":"cut \ud83d"}')
+      ..add('{"name":"cut \\ude00","text":"${'x' * _large}"}')
+      ..afterwards(end.complete);
+    await end.future;
+    expect(got, ['cut \uFFFD', 'cut \uFFFD']);
+  });
+
   test('a large message holds up nobody and keeps its place', () async {
     final got = <Object?>[];
     final end = Completer<void>();

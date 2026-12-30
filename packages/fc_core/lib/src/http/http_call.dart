@@ -32,7 +32,7 @@ final class HttpCall {
     path,
     query: query,
     headers: {'content-type': 'application/json', ...?headers},
-    body: utf8.encode(jsonEncode(body ?? const <String, Object?>{})),
+    body: utf8.encode(encodeJson(body ?? const <String, Object?>{})),
   );
 
   final String method;
@@ -70,7 +70,7 @@ final class HttpReply {
   }) => HttpReply(
     status,
     headers: {'content-type': 'application/json; charset=utf-8', ...?headers},
-    body: utf8.encode(jsonEncode(body)),
+    body: utf8.encode(encodeJson(body)),
   );
 
   factory HttpReply.text(
@@ -111,7 +111,7 @@ final class HttpReply {
   Object? get json {
     if (body.isEmpty) return null;
     try {
-      return jsonDecode(text);
+      return decodeJson(text);
     } on FormatException {
       return null;
     }

@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:collection';
-import 'dart:convert';
 import 'dart:isolate';
+
+import '../json.dart';
 
 /// Decodes the JSON messages of one connection and hands them over in the order
 /// in which they came.
@@ -80,7 +81,7 @@ final class JsonMessage {
 
   factory JsonMessage._decode(String text) {
     try {
-      return JsonMessage._(jsonDecode(text), text.length);
+      return JsonMessage._(decodeJson(text), text.length);
     } on FormatException {
       return JsonMessage._(null, text.length, isBroken: true);
     }

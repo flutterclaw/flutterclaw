@@ -27,7 +27,7 @@ final class WireRequest {
     this.secrets = const [],
   }) : method = 'POST',
        headers = {'content-type': 'application/json', ...headers},
-       body = utf8.encode(jsonEncode(json));
+       body = utf8.encode(encodeJson(json));
 
   final String method;
   final Uri uri;

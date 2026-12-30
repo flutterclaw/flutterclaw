@@ -92,7 +92,7 @@ final class HermesLine {
   /// isolate captures the bytes and nothing else.
   static Future<Object?> _decodeElsewhere(Uint8List body) => Isolate.run(() {
     try {
-      return jsonDecode(utf8.decode(body, allowMalformed: true));
+      return decodeJson(utf8.decode(body, allowMalformed: true));
     } on FormatException {
       return null;
     }
