@@ -296,7 +296,10 @@ void main() {
           scrollable: find.byType(Scrollable).first,
         );
         // In a long language the line can end just below the screen.
-        await tester.ensureVisible(find.text(words.accountsPictures));
+        await Scrollable.ensureVisible(
+          tester.element(find.text(words.accountsPictures)),
+          alignment: 0.5,
+        );
         await tester.pumpAndSettle();
         await tester.tap(find.text(words.accountsPictures));
         await tester.pumpAndSettle();
