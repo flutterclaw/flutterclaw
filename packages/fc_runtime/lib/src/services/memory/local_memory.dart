@@ -9,8 +9,8 @@ import '../../api/agent.dart';
 import '../../api/event.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
+import '../agents/agent_origins.dart';
 import '../shared/atomic_file.dart';
-import '../shared/old_texts.dart';
 import '../shared/text.dart';
 import '../shared/threat_scan.dart';
 import 'memory_batch.dart';
@@ -115,8 +115,10 @@ final class LocalMemory implements MemoryEditor {
       characters: size,
       limit: limit,
       entryCount: file.entries.length,
-      closestEntries: _shown(path, closest),
-      currentEntries: showEntries ? _shown(path, file.entries) : const [],
+      closestEntries: _shown(agentId, document, closest),
+      currentEntries: showEntries
+          ? _shown(agentId, document, file.entries)
+          : const [],
       backupPath: backupPath,
     );
 
@@ -160,14 +162,17 @@ final class LocalMemory implements MemoryEditor {
     );
   }
 
-  List<String> _shown(String path, List<String> entries) => [
-    for (final entry in entries)
-      promptSafeEntry(
-        entry,
-        fileName: p.basename(path),
-        old: OldTexts(_kernel.store.meta),
-      ),
-  ];
+  List<String> _shown(
+    String agentId,
+    AgentDocument document,
+    List<String> entries,
+  ) {
+    final origins = AgentOrigins(requireAgent(_kernel, agentId).home);
+    return [
+      for (final entry in entries)
+        promptSafeEntry(entry, fileName: document.fileName, origins: origins),
+    ];
+  }
 
   String _path(String agentId, AgentDocument document) {
     limitOf(document);

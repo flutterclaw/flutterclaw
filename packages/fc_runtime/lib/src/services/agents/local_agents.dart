@@ -16,6 +16,7 @@ import '../shared/copy_directory.dart';
 import '../shared/names.dart';
 import '../shared/trash.dart';
 import 'agent_file.dart';
+import 'agent_origins.dart';
 import 'agent_removal.dart';
 
 final Logger _log = Logger('fc.agents');
@@ -247,9 +248,13 @@ final class LocalAgents implements AgentService {
       case AgentDocument.soul || AgentDocument.instructions:
         _checkDocument(text);
         final path = documentPath(agent, document);
+        final before = readRegularText(path) ?? '';
         // Nothing waits between this and the writing.
-        if (base != null && base != (readRegularText(path) ?? '')) {
+        if (base != null && base != before) {
           throw changedMeanwhile(document.fileName);
+        }
+        if (document == AgentDocument.instructions) {
+          AgentOrigins(agent.home).addOfUser(text, before: before);
         }
         writeTextAtomically(path, text);
         _kernel.changed(Catalog.agents, agentId: agent.id);

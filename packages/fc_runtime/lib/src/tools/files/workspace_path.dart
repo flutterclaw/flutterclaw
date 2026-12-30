@@ -4,6 +4,8 @@ import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
 
+import '../../services/agents/agent_origins.dart';
+
 /// A path that must not be used, with a sentence the model can act on.
 final class WorkspacePathException implements Exception {
   const WorkspacePathException(this.message);
@@ -50,7 +52,7 @@ final class WorkspacePaths {
   /// exist. Throws a [WorkspacePathException] when it is outside the root.
   ///
   /// [path] is relative to the root, or absolute and below it. One that names the
-  /// workspace of version 1 stands for the same file in this one.
+  /// workspace this agent had in version 1 stands for the same file in this one.
   String resolve(String path) {
     _checkSpelling(path);
     final real = realRoot;
@@ -65,9 +67,10 @@ final class WorkspacePaths {
       inside = logical;
     } else if (_isInside(logicalRoot, logical)) {
       inside = p.posix.join(real, p.posix.relative(logical, from: logicalRoot));
-    } else if (_inVersion1.firstMatch(path) case final match?) {
+    } else if (_inVersion1.firstMatch(path) case final match?
+        when AgentOrigins(p.dirname(root)).wasIn(match[1]!)) {
       // What follows is judged like any other path.
-      return resolve(p.posix.join('.', match[1]));
+      return resolve(p.posix.join('.', match[2]));
     } else {
       throw _outside(path);
     }
@@ -188,7 +191,7 @@ final class WorkspacePaths {
   /// Where version 1 had the files of an agent. It named this directory in every
   /// prompt, so agents wrote it into their skills, notes and tasks.
   static final RegExp _inVersion1 = RegExp(
-    r'^/(?:.*?/)?flutterclaw/(?:workspace|agents/[0-9a-f-]{36})(?:/+(.*))?$',
+    r'^/(?:.*?/)?flutterclaw/(workspace|agents/[0-9a-f-]{36})(?:/+(.*))?$',
   );
 
   /// Control characters, and those that make a name look like another one.

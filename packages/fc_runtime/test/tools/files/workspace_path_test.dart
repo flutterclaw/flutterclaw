@@ -115,6 +115,70 @@ void main() {
     });
   });
 
+  group('the paths of several agents of version 1', () {
+    const old = '/data/user/0/app/flutterclaw';
+    String folder(int agent) =>
+        'agents/11111111-aaaa-4bbb-8ccc-00000000000$agent';
+    late String luna;
+    late String nova;
+    late String other;
+
+    /// The workspace of an agent that was in [folder].
+    String agent(String id, [String? folder]) {
+      final home = Directory('${base.path}/agents/$id')
+        ..createSync(recursive: true);
+      if (folder != null) {
+        File('${home.path}/origins.json')
+            .writeAsStringSync(jsonEncode({'version1_folder': folder}));
+      }
+      return '${home.path}/workspace';
+    }
+
+    setUp(() {
+      luna = agent('luna', folder(1));
+      nova = agent('nova', folder(2));
+      other = agent('other');
+    });
+
+    test('are for the agent that had them', () {
+      for (final (workspace, own) in [(luna, folder(1)), (nova, folder(2))]) {
+        expect(
+          WorkspacePaths(workspace).resolve('$old/$own/list.md'),
+          '$workspace/list.md',
+        );
+      }
+      for (final (workspace, foreign) in [
+        (luna, folder(2)),
+        (nova, folder(1)),
+        // An agent that was deleted.
+        (luna, folder(3)),
+        (other, folder(1)),
+        (other, folder(2)),
+      ]) {
+        expect(
+          () => WorkspacePaths(workspace).resolve('$old/$foreign/list.md'),
+          refuses('outside'),
+        );
+      }
+    });
+
+    test('count for whoever could have had them', () {
+      for (final (workspace, folder) in [
+        // 2.0.0 did not note it.
+        (other, folder(3)),
+        // Of the time before there were several agents.
+        (luna, 'workspace'),
+        (nova, 'workspace'),
+        (other, 'workspace'),
+      ]) {
+        expect(
+          WorkspacePaths(workspace).resolve('$old/$folder/list.md'),
+          '$workspace/list.md',
+        );
+      }
+    });
+  });
+
   group('symbolic links', () {
     test('may lead to another place inside', () {
       Link('$root/link').createSync('dir');

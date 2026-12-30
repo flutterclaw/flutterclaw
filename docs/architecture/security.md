@@ -627,11 +627,22 @@ new page, a message or the body of a webhook, counts as such text from the first
 all of this off, except for the last sentence.
 
 All of this is also looked through for words that give orders to a model, on the way into the memory and again for
-each prompt. A fact that has some is left out there, with a note in its place, and so is an `AGENTS.md`. What
-[came from version 1](migration.md#what-becomes-what) had been in every prompt, so an ordinary fact such as "Update SOUL.md when
-my name changes" goes on. `state.db` has the digests of these texts: one that is new or changed by a single letter is judged like
-any other, and what is suspicious in any text, or a key or password, is left out in any case. Characters that nobody sees count as
-suspicious, except where the writing needs them, as in Persian, Hindi and Khmer.
+each prompt. A fact that has some is left out there, with a note in its place. Of `AGENTS.md` only the lines that have some are left
+out (`threatsByLine`), and the others go on. Characters that nobody sees count as suspicious, except where the writing needs them, as
+in Persian, Hindi and Khmer.
+
+Ordinary texts look suspicious as well, such as "Update SOUL.md when my name changes". So two kinds go on whatever this scan says of
+them:
+
+- What [came from version 1](migration.md#what-becomes-what), where it had been in every prompt. Only what is suspicious in any text,
+  or a key or password, is left out all the same.
+- The lines that the user writes into `AGENTS.md` in the app. They count like the personality of the agent. A line that was there
+  before can be from somebody else, through the agent, and the user may not have noticed it. It stays out until they write it
+  themselves, also when they save something else.
+
+`agents/<id>/origins.json` has the digests of these texts (`AgentOrigins`), so one that is changed by a single letter is judged like
+any other. The file is beside the workspace, which is all that the tools for files and the commands see. Every backup has it, it goes
+into the trash with the agent and back, and it does not depend on `state.db`.
 
 ### What a routine sends after text of others
 

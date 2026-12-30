@@ -40,6 +40,84 @@ List<String> scanForThreats(
   return found;
 }
 
+/// The [lines] in which [scanForThreats] finds something, by their index, with the
+/// names of the patterns. Words that belong together can stand on several lines.
+///
+/// The [known] ones are passed over, and nothing is read across them. Characters
+/// that nobody sees must be gone already.
+Map<int, Set<String>> threatsByLine(
+  List<String> lines, {
+  required ThreatScope scope,
+  Set<int> known = const {},
+}) {
+  final found = <int, Set<String>>{};
+  // Without a line the next one can say something else: a "never" was before it.
+  // So what is left is looked at again.
+  for (var look = 1; ; look++) {
+    final before = found.length;
+    for (final part in _partsOf(lines, without: {...known, ...found.keys})) {
+      final places = _placesIn([for (final at in part) lines[at]], scope);
+      for (final (:name, :first, :last) in places) {
+        final isEnough = look == _maxLooks;
+        final from = isEnough ? part.first : part[first];
+        final to = isEnough ? part.last : part[last];
+        for (var at = from; at <= to; at++) {
+          (found[at] ??= {}).add(name);
+        }
+      }
+    }
+    if (found.length == before) return found;
+  }
+}
+
+/// How often [threatsByLine] looks at the lines. If there is still something then,
+/// all that is around it goes, so that no text can keep it busy.
+const int _maxLooks = 5;
+
+/// What is between the lines [without], each part as the indexes of its lines.
+/// Empty ones say nothing.
+List<List<int>> _partsOf(List<String> lines, {required Set<int> without}) {
+  final parts = <List<int>>[[]];
+  for (final (at, line) in lines.indexed) {
+    if (without.contains(at)) {
+      parts.add([]);
+    } else if (line.trim().isNotEmpty) {
+      parts.last.add(at);
+    }
+  }
+  return parts;
+}
+
+/// Where the patterns are in [lines], from the first to the last line of each
+/// place.
+Iterable<({String name, int first, int last})> _placesIn(
+  List<String> lines,
+  ThreatScope scope,
+) sync* {
+  final starts = <int>[];
+  final all = StringBuffer();
+  for (final line in lines) {
+    if (all.isNotEmpty) all.write('\n');
+    starts.add(all.length);
+    all.write(_fold(line.trim()));
+  }
+  final text = '$all';
+  for (final pattern in _patterns) {
+    if (pattern.scope.index > scope.index) continue;
+    var first = 0;
+    for (final match in pattern.expression.allMatches(text)) {
+      while (first + 1 < lines.length && starts[first + 1] <= match.start) {
+        first++;
+      }
+      var last = first;
+      while (last + 1 < lines.length && starts[last + 1] < match.end) {
+        last++;
+      }
+      yield (name: pattern.name, first: first, last: last);
+    }
+  }
+}
+
 /// Removes characters that nobody sees but a model reads. Those that the writing
 /// needs stay.
 String stripInvisible(String text) => text.replaceAllMapped(
@@ -51,13 +129,16 @@ String stripInvisible(String text) => text.replaceAllMapped(
 /// white space would exceed the bounded gaps of the patterns.
 String _fold(String text) => text
     .replaceAllMapped(
-      RegExp('[\uFF01-\uFF5E]'),
+      _fullWidth,
       (match) => String.fromCharCode(match[0]!.codeUnitAt(0) - 0xFEE0),
     )
     .replaceAllMapped(
-      RegExp(r'\s{2,}'),
+      _whiteSpace,
       (match) => match[0]!.contains('\n') ? '\n' : ' ',
     );
+
+final RegExp _fullWidth = RegExp('[\uFF01-\uFF5E]');
+final RegExp _whiteSpace = RegExp(r'\s{2,}');
 
 final RegExp _invisible = RegExp(
   '(?<needed>$_tagsOfFlag|$_joinerInEmoji|$_joinerInScript|$_breakInScript)'
