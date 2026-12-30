@@ -7,9 +7,9 @@
 
 chapter first start
 open
-see Set up this phone
+see Get started
 shot first-start
-tap Set up this phone
+tap Get started
 tap Your own server
 tap Address
 ios: write http://127.0.0.1:8811/v1
@@ -21,18 +21,14 @@ write test-key
 shot account
 tap Connect
 tap Continue
-see I’m Molty
+see Name your assistant
+tap Name
+write Molty
 shot agent
 tap Continue
-see Your phone is now a server
-shot now-a-server
-tap Continue
-android: see May Molty use your apps?
-android: shot offers-apps
-android: tap Not now
-see Where do you want to write to it?
-shot where-to-write
-tap Write in the app
+see Let Molty help you any time
+shot any-time
+tap Start chatting
 see What may I call you?
 shot first-words
 

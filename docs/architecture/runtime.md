@@ -298,7 +298,7 @@ empty. `agent.json` keeps it as `is_new`, only as long as it is true.
 `beginFirstConversation` is called by the app when somebody looks at an empty chat with such an agent and has
 not begun to write. It checks the account, creates a session and submits a hidden prompt, `engine/first_conversation.dart`. What
 follows is a turn like any other and costs one small answer. The prompt says how such a conversation goes: greet in
-the language of the app, say what is possible on this phone, ask one or two things, keep what is learned with
+the language of the app, say in everyday words what is possible on this phone, ask one or two things, keep what is learned with
 `memory`, and change the name or, with a card, the personality with `agent_manage`. An errand comes first.
 
 - **Clients.** Hermes stores the prompt with `display_kind: hidden`, as it does for everything nobody

@@ -10,32 +10,19 @@ final class Waking extends WelcomeStep {
   const Waking();
 }
 
-/// Nothing is set up. The main way is this phone.
-final class ChooseHome extends WelcomeStep {
-  const ChooseHome();
+/// Nothing is set up. What the app is, and the way to begin.
+final class GetStarted extends WelcomeStep {
+  const GetStarted();
 }
 
-/// An account is there. Who is the agent?
-final class MeetAgent extends WelcomeStep {
-  const MeetAgent();
+/// An account is there. What is the assistant called?
+final class NameAssistant extends WelcomeStep {
+  const NameAssistant();
 }
 
-/// The agent is there. What does the phone need to be its server?
-final class NowServer extends WelcomeStep {
-  const NowServer();
-}
-
-/// "Where do you want to write to it?"
-final class WriteWhere extends WelcomeStep {
-  const WriteWhere();
-}
-
-/// The agent is there, and could use the other apps of the phone.
-final class OfferApps extends WelcomeStep {
-  const OfferApps(this.agent);
-
-  /// Its name.
-  final String agent;
+/// The assistant is there. What does it need to help while the app is closed?
+final class AnyTime extends WelcomeStep {
+  const AnyTime();
 }
 
 final class MovingIn extends WelcomeStep {
@@ -72,12 +59,12 @@ WelcomeStep stepOf({
   PhoneMovingIn(:final done) => MovingIn(done),
   PhoneBroken() => CannotStart(phone),
   // Somebody who has been here before knows what they want, and does not wait.
-  PhoneStarting() => isWelcomed ? const ChooseHome() : const Waking(),
+  PhoneStarting() => isWelcomed ? const GetStarted() : const Waking(),
   PhoneReady() when after != null => after,
   PhoneReady(:final movedIn?) when !isWelcomed => MovedIn(movedIn.whole),
   PhoneReady() when hasAccount && (wantsPhone ?? !isWelcomed) =>
-    const MeetAgent(),
-  PhoneReady() => const ChooseHome(),
+    const NameAssistant(),
+  PhoneReady() => const GetStarted(),
 };
 
 /// The agent the phone made for itself, which nobody has changed yet. Null when

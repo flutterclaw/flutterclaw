@@ -417,23 +417,32 @@ changes its address; its chats stay.
 
 ## First start
 
-1. What the app is, with one main button: *Set up this phone*. Small ones below it: *Restore a
-   backup* · *Look around first* · *I have a Hermes or OpenClaw server*.
+It is made for somebody who has never used an assistant, and each step has a default that suits
+almost everybody. It says "assistant"; agent, server and model are words for later.
+
+1. What the assistant does for you, and one main button, *Get started*. Below it that an AI account is needed
+   and some are free, and a quiet *Other ways to start*: a sheet with *Restore a backup* · *I already have a
+   Hermes or OpenClaw server* · *Look around first*. A backup that is still being restored shows its progress
+   in the place of that button.
 2. Choose an account, sign in or paste a key, done. The model is chosen for you. Where that one
    costs money and the provider also has a free one, the last step offers it.
-3. Who the agent is. Everything has a good default.
-4. **"Your phone is now a server."** Two rows ask for what it needs: notifications, and on
-   Android that the system does not slow the app down. Nothing has to be allowed to go on, and
-   nobody is asked for the same again right after it. An iPhone says that it also answers behind
-   other apps, what to do when iOS has ended it, and shows server mode.
-5. **"Where do you want to write to it?"** The messengers, each with its page, or *Write in the
-   app*: the first chat.
-6. The agent has the first word. It says hello, what it can do, and asks what to call the user. Until it speaks, the empty chat
-   shows its orb at work and proposes nothing. If its account can hold calls, the chat asks first: *Write* or *Talk*. Whoever
+3. **"Name your assistant."** An empty field, whose hint *Assistant* is the name of those who give none, and four
+   ideas as chips. *Customize* is folded: color, character with an example of how it talks, and AI provider.
+   The agent gets the plain orb in that color. An emoji comes only when the user chooses one on its page.
+4. **"Let Nova help you any time."** Two rows ask for what it needs: notifications, and on
+   Android that the system does not slow the app down. Nothing has to be allowed to go on, so nothing here is amber,
+   and nobody is asked for the same again right after it. An iPhone says that it also answers behind
+   other apps, and that swiping the app away ends that. *Start chatting* opens the first chat.
+5. The agent has the first word. It says hello, what it can do in everyday words, and asks what to call the user. Until it
+   speaks, the empty chat shows its orb at work, says that it wants to get to know the user, and proposes nothing. If its
+   account can hold calls, the chat asks first: *Write* or *Talk*. Whoever
    writes before it speaks has their chat, and it does not begin. If nobody answers, the chat proposes what every empty chat does.
 
-Somebody who comes from version 1 sees what has arrived, then steps 4 and 5; the last one is left
-out when a messenger came along. For a server elsewhere there is one field that takes an address, a
+Messengers and the other apps of the phone are no steps of it: they are offered in the chats, once the
+assistant has shown what it is good for.
+
+Somebody who comes from version 1 sees what has arrived, then step 4, which has the switch *Answer all the time*
+for them, and then the list of their chats. For a server elsewhere there is one field that takes an address, a
 setup code or a scanned code; the app finds out whether it is Hermes or OpenClaw and asks only
 what is missing. Machines that announce themselves in the network (OpenClaw, and this app on
 another phone) are listed.

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fc_design/fc_design.dart';
@@ -7,7 +8,7 @@ import '../../../app/parts/winged_orb.dart';
 
 /// The page of the first start: one orb, which stays while what is said below it
 /// changes. In wide windows they stand next to each other.
-class Stage extends StatelessWidget {
+class Stage extends StatefulWidget {
   const Stage({
     required this.orb,
     required this.child,
@@ -32,17 +33,50 @@ class Stage extends StatelessWidget {
   /// Of the light behind the orb.
   final AgentHue light;
 
-  /// Buttons that stay at the bottom while [child] scrolls.
+  /// Buttons that stay at the bottom while [child] scrolls. They fade like it.
   final Widget? actions;
   final VoidCallback? onBack;
   final String? backLabel;
   final FcIcon backIcon;
 
+  @override
+  State<Stage> createState() => _StageState();
+}
+
+class _StageState extends State<Stage> {
+  final _scroll = ScrollController();
+
   static const double _smallestOrb = 72;
   static const double _largestOrb = 196;
 
   @override
+  void didUpdateWidget(Stage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.child.key == oldWidget.child.key) return;
+    // The next page begins with its title, wherever the last one was left.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients || _scroll.offset == 0) return;
+      final motion = context.fc.motion;
+      if (motion.reduced) return _scroll.jumpTo(0);
+      unawaited(
+        _scroll.animateTo(
+          0,
+          duration: motion.duration(FcMove.fade),
+          curve: motion.curve,
+        ),
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final Stage(:orb, :child, :light, :actions, :onBack) = widget;
     final fc = context.fc;
     final media = MediaQuery.of(context);
     final keyboard = media.viewInsets.bottom;
@@ -52,7 +86,7 @@ class Stage extends StatelessWidget {
     final textScale = media.textScaler.scale(1);
     final isHuge = textScale > 2;
     final share =
-        this.share *
+        widget.share *
         switch (textScale) {
           > 2 => 0.5,
           > 1.5 => 0.72,
@@ -82,14 +116,19 @@ class Stage extends StatelessWidget {
             mark = orb(sizeIn(width - 2 * (FcSpace.x2 + fc.target)));
           }
           final art = _Art(height: height, share: artShare, child: mark);
-          final content = AnimatedSwitcher(
+          Widget fading(Alignment alignment, Widget child) => AnimatedSwitcher(
             duration: fc.motion.duration(FcMove.fade),
             layoutBuilder: (current, previous) => Stack(
-              alignment: Alignment.topCenter,
-              children: [...previous, ?current],
+              alignment: alignment,
+              children: [
+                // The second of two quick taps is not for what goes away.
+                for (final gone in previous) IgnorePointer(child: gone),
+                ?current,
+              ],
             ),
             child: child,
           );
+          final content = fading(Alignment.topCenter, child);
           final margin = EdgeInsets.symmetric(
             horizontal: FcWidth.of(context).margin,
           );
@@ -106,12 +145,13 @@ class Stage extends StatelessWidget {
                   children: [
                     inColumn(content),
                     const SizedBox(height: FcSpace.x6),
-                    inColumn(actions!),
+                    inColumn(actions),
                   ],
                 )
               : inColumn(content);
           final bottom = math.max(padding.bottom, keyboard);
           final scroll = SingleChildScrollView(
+            controller: _scroll,
             padding: EdgeInsets.only(
               top: padding.top,
               bottom: fixed == null ? bottom + FcSpace.x4 : FcSpace.x4,
@@ -147,7 +187,11 @@ class Stage extends StatelessWidget {
                       top: FcSpace.x2,
                       bottom: bottom + FcSpace.x3,
                     ),
-                    child: inColumn(actions),
+                    child: SoftSize(
+                      alignment: Alignment.bottomCenter,
+                      clip: Clip.none,
+                      child: inColumn(fading(Alignment.bottomCenter, actions)),
+                    ),
                   ),
                 ),
             ],
@@ -175,8 +219,8 @@ class Stage extends StatelessWidget {
                   top: padding.top + FcSpace.x1,
                   start: FcSpace.x2,
                   child: FcIconButton(
-                    icon: backIcon,
-                    label: backLabel ?? context.strings.back,
+                    icon: widget.backIcon,
+                    label: widget.backLabel ?? context.strings.back,
                     kind: fc.isApple
                         ? FcButtonKind.secondary
                         : FcButtonKind.plain,
@@ -335,61 +379,4 @@ class _Light extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Lets the parts of a page appear one after the other, once.
-class Appearing extends StatefulWidget {
-  const Appearing({required this.index, required this.child, super.key});
-
-  /// Position in the order of appearance.
-  final int index;
-  final Widget child;
-
-  @override
-  State<Appearing> createState() => _AppearingState();
-}
-
-class _AppearingState extends State<Appearing>
-    with SingleTickerProviderStateMixin {
-  static const _step = Duration(milliseconds: 70);
-  static const _rise = Duration(milliseconds: 420);
-
-  late final _time = AnimationController(
-    vsync: this,
-    duration: _step * widget.index + _rise,
-  );
-  late final Animation<double> _shown = CurvedAnimation(
-    parent: _time,
-    curve: Interval(
-      (_step * widget.index).inMicroseconds / _time.duration!.inMicroseconds,
-      1,
-      curve: Curves.easeOutCubic,
-    ),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_time.status != AnimationStatus.dismissed) return;
-    context.fc.motion.reduced ? _time.value = 1 : _time.forward();
-  }
-
-  @override
-  void dispose() {
-    _time.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => FadeTransition(
-    opacity: _shown,
-    child: AnimatedBuilder(
-      animation: _shown,
-      builder: (context, child) => Transform.translate(
-        offset: Offset(0, FcSpace.x5 * (1 - _shown.value)),
-        child: child,
-      ),
-      child: widget.child,
-    ),
-  );
 }

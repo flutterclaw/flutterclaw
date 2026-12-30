@@ -214,11 +214,15 @@ class _EmptyChatState extends ConsumerState<EmptyChat> {
     final first = _first.step.watch(context);
 
     if (first == FirstStep.choosing) return _choice(words, agent);
+    final isBeginning = first == FirstStep.beginning;
 
     return FcChatEmpty(
       emoji: agent.emoji,
       greeting: words.chatGreeting(partOfDay(ref.watch(nowProvider)())),
-      detail: modelName == null
+      // Which model answers means nothing to somebody who is new here.
+      detail: isBeginning
+          ? words.chatFirstAskMore(agent.name)
+          : modelName == null
           ? agent.description
           : machine.kind == MachineKind.phone
           ? words.chatAnswersWith(agent.name, modelName)
@@ -228,11 +232,12 @@ class _EmptyChatState extends ConsumerState<EmptyChat> {
               modelName,
             ),
       onDetail:
-          modelName != null &&
+          !isBeginning &&
+              modelName != null &&
               machine.info.watch(context).can(Ability.chooseModel)
           ? widget.acts.chooseModel
           : null,
-      state: first == FirstStep.beginning ? OrbState.working : OrbState.idle,
+      state: isBeginning ? OrbState.working : OrbState.idle,
       suggestions: [
         if (first == FirstStep.none)
           for (final idea in ideasFor(

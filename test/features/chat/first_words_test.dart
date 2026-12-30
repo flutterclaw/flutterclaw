@@ -72,6 +72,9 @@ void main() {
     await open(tester);
     await tester.play(const Duration(seconds: 1));
     expect(find.byType(FcSuggestions), findsNothing);
+    // The name of a model tells somebody nothing who is new here.
+    expect(find.text('Molty wants to get to know you'), findsOne);
+    expect(find.textContaining('answers with'), findsNothing);
     await tester.enterText(field(), 'Before we');
     wait.complete();
     await tester.pumpAndSettle();

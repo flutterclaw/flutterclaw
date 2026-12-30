@@ -196,12 +196,17 @@ class FcFieldRow extends StatelessWidget {
     this.inputFormatters,
     this.textCapitalization = TextCapitalization.none,
     this.isValue = false,
+    this.hintCounts = false,
     super.key,
   });
 
   final String label;
   final TextEditingController? controller;
   final String? hint;
+
+  /// Whether an empty field stands for what the [hint] says. Then it is always
+  /// seen, also on Android, where the label otherwise covers it.
+  final bool hintCounts;
 
   /// Shown below the field and announced when it appears.
   final String? error;

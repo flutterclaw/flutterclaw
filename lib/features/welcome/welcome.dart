@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
-import 'package:fc_phone/fc_phone.dart' show PermissionState, PhoneAbility;
 import 'package:flutter/services.dart' show SystemNavigator;
 import 'package:flutter/widgets.dart';
 
@@ -22,12 +21,12 @@ import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import '../server/power_mode.dart';
 import 'parts/account_sheet.dart';
-import 'parts/choose_home.dart';
+import 'parts/any_time.dart';
 import 'parts/first_agent.dart';
-import 'parts/meet_agent.dart';
+import 'parts/get_started.dart';
 import 'parts/moving.dart';
-import 'parts/now_server.dart';
-import 'parts/offer_apps.dart';
+import 'parts/name_assistant.dart';
+import 'parts/other_ways.dart';
 import 'parts/stage.dart';
 import 'parts/step_look.dart';
 import 'welcome_step.dart';
@@ -106,8 +105,6 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // A name to accept or to change.
-    if (_navigator == null) _name.text = context.words.welcomeDefaultName;
     final navigator = AppNavigator.of(context);
     if (navigator == _navigator) return;
     _navigator?.removeListener(_look);
@@ -152,7 +149,7 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
       if (_phone.state.value case PhoneReady(movedIn: null)) {
         _preferences.isWelcomed.value
             ? _finishSoon(() => agentOnPhone(_fleet))
-            : setState(() => _after = const NowServer());
+            : setState(() => _after = const AnyTime());
       }
     }
   }
@@ -206,7 +203,8 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
     if (!mounted || _isOver) return;
     _isOver = true;
     // Whoever looks around first, or goes on with a backup, has not read that
-    // the phone is a server. The chats say it once an account is there.
+    // the agents work on while the app is closed. The chats say it once an
+    // account is there.
     if (_after != null) _preferences.knowsServer.value = true;
     _preferences.isWelcomed.value = true;
     if (agent == null) {
@@ -216,44 +214,14 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
     }
   }
 
-  /// The phone said that it is a server, and asked for what it needs.
-  void _goOnFromServer() {
+  /// The phone asked for what it needs.
+  void _goOnFromAnyTime() {
     if (_phone.settings[PowerMode.path] != PowerMode.off.setting) {
       // Whoever has just read about it is not asked once more at once.
       _preferences.askedToStayOn.value ??=
           '${ref.read(nowProvider)().millisecondsSinceEpoch}';
     }
-    // The other apps of a phone are what an agent there is good for, and nobody
-    // finds the switch for it alone. A messenger leads away from here, so it
-    // comes after them.
-    final canOffer =
-        ref.read(factsProvider).canControlScreen &&
-        ref.read(phoneProvider).permission(PhoneAbility.screen) !=
-            PermissionState.granted;
-    if (!canOffer) return _askWhere();
-    final name = (_agent ?? _usualAgent)?.name;
-    setState(() => _after = OfferApps(nameOrUsual(name ?? '', context.words)));
-  }
-
-  void _askWhere() {
-    final channels = _phone.channels.all.value;
-    if (channels.isEmpty || channels.any((channel) => channel.isConfigured)) {
-      return _finishOnPhone();
-    }
-    setState(() => _after = const WriteWhere());
-  }
-
-  AgentProfile? get _usualAgent {
-    final agents = _phone.agents.all.value;
-    return agents.where((agent) => agent.isDefault).firstOrNull ??
-        agents.firstOrNull;
-  }
-
-  /// What comes next opens below, so that it is there when the user comes back.
-  void _showApps() {
-    final navigator = AppNavigator.of(context);
-    _askWhere();
-    navigator.cover(const SettingsCover([OtherAppsSpot()]));
+    _finishOnPhone();
   }
 
   /// What came from version 1 is more than one agent, so the list is shown.
@@ -262,13 +230,20 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
     _ => agentOnPhone(_fleet, _agent),
   });
 
-  void _connect(ChannelView messenger) {
-    final navigator = AppNavigator.of(context);
-    _finish(null);
-    navigator.go(Destination.server, [
-      const ChannelsSpot(),
-      ChannelSpot(messenger.id),
-    ]);
+  /// The rare ways to begin.
+  Future<void> _chooseOther() async {
+    final way = await showOtherWays(context);
+    if (!mounted || _isOver) return;
+    switch (way) {
+      case null:
+        break;
+      case OtherWay.backup:
+        await _bringBack();
+      case OtherWay.machine:
+        _addMachine();
+      case OtherWay.lookAround:
+        _finish(null);
+    }
   }
 
   void _choosePhone() {
@@ -337,7 +312,7 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
     if (!isSaved || !mounted || _wantsPhone == false) return;
     setState(() {
       _agent = agent;
-      _after = const NowServer();
+      _after = const AnyTime();
     });
   }
 
@@ -349,12 +324,10 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
   /// On the first page Back leaves the app, as on the first page of any app.
   void _back(WelcomeStep step) {
     switch (step) {
-      case MeetAgent():
+      case NameAssistant():
         FocusManager.instance.primaryFocus?.unfocus();
         setState(() => _wantsPhone = false);
-      case OfferApps() || WriteWhere():
-        setState(() => _after = const NowServer());
-      case NowServer() when _preferences.isWelcomed.value:
+      case AnyTime() when _preferences.isWelcomed.value:
         _finishOnPhone();
       default:
         unawaited(SystemNavigator.pop());
@@ -377,12 +350,11 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
     );
     final step = _step = _isOver ? _step ?? next : next;
     final canLeave = isWelcomed && _arrived == null && !_isOver;
-    final isMeeting = step is MeetAgent;
+    final isNaming = step is NameAssistant;
     // The agent is there, in the color it got.
-    final isTheirs = isMeeting || (_agent != null && _after != null);
-    final hasBack = isMeeting || step is OfferApps || step is WriteWhere;
+    final isTheirs = isNaming || (_agent != null && _after != null);
     return PopScope(
-      canPop: canLeave && !isMeeting && _after == null,
+      canPop: canLeave && !isNaming && _after == null,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back(step);
       },
@@ -394,18 +366,23 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
           orb: (size) => WingedOrb(
             size: size,
             hue: isTheirs ? _hue : AgentHue.coral,
-            emoji: isTheirs ? firstEmoji : null,
             hasWings: !isTheirs && step is! CannotStart,
             state: step.orbState(isConnecting: _arrived != null),
           ),
-          onBack: hasBack
+          onBack: isNaming
               ? () => _back(step)
               : canLeave && _after == null
               ? context.leave
               : null,
-          backIcon: hasBack ? FcIcon.back : FcIcon.close,
-          backLabel: hasBack ? words.appBack : words.appClose,
-          actions: _actions(context, step),
+          backIcon: isNaming ? FcIcon.back : FcIcon.close,
+          backLabel: isNaming ? words.appBack : words.appClose,
+          actions: switch (_actions(context, step)) {
+            null => null,
+            final actions => KeyedSubtree(
+              key: ValueKey(step.runtimeType),
+              child: actions,
+            ),
+          },
           child: KeyedSubtree(
             key: ValueKey(step.runtimeType),
             child: _view(context, step),
@@ -417,30 +394,20 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
 
   Widget _view(BuildContext context, WelcomeStep step) => switch (step) {
     Waking() => WakingView(isSlow: _isSlow),
-    ChooseHome() => ChooseHomeView(
-      onPhone: _choosePhone,
-      onOther: _addMachine,
-      onLookAround: () => _finish(null),
-      onBringBack: () => unawaited(_bringBack()),
-      restore: _transfers.restore.value,
+    GetStarted() => GetStartedView(
       onPrivacy: () => context.cover(const SettingsCover([PrivacySpot()])),
       connecting: _arrived?.nameWithin(context),
     ),
-    MeetAgent() => MeetAgentView(
+    NameAssistant() => NameAssistantView(
       name: _name,
       hue: _hue,
-      onHue: (hue) {
-        FcHaptics.selection();
-        setState(() => _hue = hue);
-      },
+      onHue: (hue) => setState(() => _hue = hue),
       character: _character,
       onCharacter: (character) => setState(() => _character = character),
       provider: providerInUse(context, _phone.accounts),
       onProvider: () => unawaited(_chooseAccount()),
     ),
-    OfferApps(:final agent) => OfferAppsView(agent),
-    NowServer() => const NowServerView(),
-    WriteWhere() => WriteWhereView(onMessenger: _connect),
+    AnyTime() => AnyTimeView(name: _agent?.name),
     MovingIn(:final done) => MovingInView(done),
     MovedIn(:final report) => MovedInView(
       report,
@@ -459,20 +426,21 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
   Widget? _actions(BuildContext context, WelcomeStep step) {
     final words = context.words;
     return switch (step) {
-      Waking() || ChooseHome() || MovingIn() => null,
-      MeetAgent() => _button(words.welcomeNext, _start),
+      Waking() || MovingIn() => null,
+      GetStarted() =>
+        _arrived == null
+            ? GetStartedActions(
+                onStart: _choosePhone,
+                onOther: () => unawaited(_chooseOther()),
+                restore: _transfers.restore.value,
+              )
+            : null,
+      NameAssistant() => _button(words.welcomeNext, _start),
       MovedIn() => _button(
         words.welcomeNext,
-        () => setState(() => _after = const NowServer()),
+        () => setState(() => _after = const AnyTime()),
       ),
-      OfferApps() => OfferAppsActions(onHow: _showApps, onLater: _askWhere),
-      NowServer() => _button(words.welcomeNext, _goOnFromServer),
-      // Each of the messengers above is as good.
-      WriteWhere() => _button(
-        words.welcomeWriteHere,
-        _finishOnPhone,
-        kind: FcButtonKind.secondary,
-      ),
+      AnyTime() => _button(words.welcomeStartChatting, _goOnFromAnyTime),
       CannotStart(:final reason) => CannotStartActions(
         isBusy: isBusy(),
         onRetry: () => act(_phone.restart),
@@ -484,13 +452,8 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
     };
   }
 
-  Widget _button(
-    String label,
-    VoidCallback onPressed, {
-    FcButtonKind kind = FcButtonKind.primary,
-  }) => FcButton(
+  Widget _button(String label, VoidCallback onPressed) => FcButton(
     label: label,
-    kind: kind,
     size: FcButtonSize.large,
     expand: true,
     busy: isBusy(),

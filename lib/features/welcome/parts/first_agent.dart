@@ -35,11 +35,15 @@ extension CharacterWords on Words {
     return text.startsWith(parts.first) && text.endsWith(parts.last);
   });
 
+  /// Names a first agent could have.
+  List<String> get nameIdeas => [
+    // Translators may write the comma of their language.
+    for (final name in welcomeNameIdeas.split(RegExp('[,،、，]')))
+      if (name.trim().isNotEmpty) name.trim(),
+  ];
+
   static const _anyName = '\u0000';
 }
-
-/// The animal of the app, which the first agent wears until it gets another face.
-const String firstEmoji = '🦞';
 
 /// Gives the agent that the phone made for itself a name and a character, or
 /// creates one if there is none.
@@ -56,17 +60,13 @@ Future<AgentProfile> saveFirstAgent(
   required bool Function(String soul) isOurs,
 }) async {
   if (blank == null) {
-    return agents.create(
-      AgentDraft(name: name, emoji: firstEmoji, hue: hue.index, soul: soul),
-    );
+    return agents.create(AgentDraft(name: name, hue: hue.index, soul: soul));
   }
   final before = await agents.readDocument(blank.id, AgentDocument.soul);
   if (before.trim().isEmpty || isOurs(before)) {
     await agents.writeDocument(blank.id, AgentDocument.soul, soul);
   }
-  return agents.save(
-    blank.copyWith(name: name, emoji: firstEmoji, hue: hue.index),
-  );
+  return agents.save(blank.copyWith(name: name, hue: hue.index));
 }
 
 /// Takes the model of the agent from this account, unless it already does, or
@@ -100,6 +100,6 @@ AgentSummary? agentOnPhone(Fleet fleet, [AgentProfile? saved]) {
               machineId: machine.id,
               id: saved.id,
               name: saved.name,
-              emoji: saved.emoji,
+              emoji: saved.emoji.isEmpty ? null : saved.emoji,
             ));
 }

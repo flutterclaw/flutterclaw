@@ -3,41 +3,48 @@ import 'dart:async';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../../app/navigation/app_navigator.dart';
 import '../../../app/parts/attempt.dart';
-import '../../../app/parts/mark.dart';
 import '../../../app/services/app_services.dart';
 import '../../../app/services/notices.dart' show NoticePermission;
 import '../../../app/state/live_watch.dart';
-import '../../../local/this_phone.dart';
 import '../../../words/words.dart';
 import '../../server/background.dart';
-import '../../server/parts/messengers_section.dart' show offeredFirst;
 import '../../server/power_mode.dart';
 import 'moving.dart' show WelcomeHeading;
 
-/// This phone is a server from now on, and what it needs for that. Nothing here
-/// has to be allowed to go on.
-class NowServerView extends ConsumerWidget {
-  const NowServerView({super.key});
+/// What the assistant needs so that it can help while the app is closed. Nothing
+/// here has to be allowed to go on.
+class AnyTimeView extends ConsumerWidget {
+  const AnyTimeView({this.name, super.key});
+
+  /// Of the agent that was just named. Null when the user comes back to this
+  /// page, or from version 1 with one or several.
+  final String? name;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final words = context.words;
     final isAndroid = ref.watch(factsProvider).isAndroid;
-    final settings = ref.watch(thisPhoneProvider).settings;
+    final phone = ref.watch(thisPhoneProvider);
+    final settings = phone.settings;
     settings.all.watch(context);
     final isOn = PowerMode.of(settings).isOn;
+    final agents = phone.agents.all.watch(context);
+    final name = this.name ?? (agents.length == 1 ? agents.single.name : null);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         WelcomeHeading(
-          title: isOn ? words.welcomeServer : words.bootStayOnTitle,
+          title: !isOn || name == null
+              ? words.bootStayOnTitle
+              : name == words.welcomeDefaultName
+              ? words.welcomeAnyTimeUsual
+              : words.welcomeAnyTime(name),
           text: !isOn
               ? words.serverSwitchOff
               : isAndroid
-              ? words.welcomeServerAbout
-              : words.welcomeServerAboutApple,
+              ? words.welcomeAnyTimeAbout
+              : words.welcomeAnyTimeAboutApple,
         ),
         WithBackground(
           builder: (context, background) => FcSection(
@@ -64,8 +71,8 @@ class NowServerView extends ConsumerWidget {
               if (background.isFree case final isFree? when isOn)
                 _Permission(
                   icon: FcIcon.battery,
-                  title: words.welcomeServerBattery,
-                  why: words.welcomeServerBatteryWhy,
+                  title: words.welcomeAllowBackground,
+                  why: words.welcomeAllowBackgroundWhy,
                   isAllowed: isFree,
                   onAllow: () => unawaited(
                     attempt(
@@ -73,14 +80,6 @@ class NowServerView extends ConsumerWidget {
                       ref.read(outsideProvider).askForBackground,
                     ),
                   ),
-                ),
-              if (!isAndroid)
-                FcRow(
-                  icon: FcIcon.server,
-                  iconTone: FcTone.info,
-                  title: words.serverMode,
-                  subtitle: words.serverModeWhy,
-                  onTap: () => context.cover(const ServerModeCover()),
                 ),
             ],
           ),
@@ -100,8 +99,8 @@ class _Notices extends ConsumerWidget {
     final permission = notices.permission.watch(context);
     return _Permission(
       icon: FcIcon.notifications,
-      title: words.welcomeServerNotices,
-      why: words.welcomeServerNoticesWhy,
+      title: words.welcomeAllowNotices,
+      why: words.welcomeAllowNoticesWhy,
       isAllowed: permission == NoticePermission.granted,
       // Nobody is asked by the system a second time.
       onAllow: permission == NoticePermission.notAsked
@@ -129,44 +128,10 @@ class _Permission extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FcRow(
     icon: isAllowed ? FcIcon.done : icon,
-    iconTone: isAllowed ? FcTone.success : FcTone.needsYou,
+    iconTone: isAllowed ? FcTone.success : FcTone.info,
     title: title,
-    subtitle: isAllowed ? context.words.welcomeServerAllowed : why,
+    subtitle: isAllowed ? context.words.welcomeAllowed : why,
     subtitleTone: isAllowed ? FcTone.success : null,
     onTap: isAllowed ? null : onAllow,
   );
-}
-
-/// The messengers in which people can write to their agents. The app is the
-/// other way, on the button below.
-class WriteWhereView extends ConsumerWidget {
-  const WriteWhereView({required this.onMessenger, super.key});
-
-  final ValueChanged<ChannelView> onMessenger;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final words = context.words;
-    final all = ref.watch(thisPhoneProvider).channels.all.watch(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        WelcomeHeading(
-          title: words.welcomeWrite,
-          text: words.welcomeWriteAbout,
-        ),
-        FcSection(
-          margin: const EdgeInsets.only(top: FcSpace.x6),
-          children: [
-            for (final channel in offeredFirst(all))
-              FcRow(
-                leading: Mark.channel(channel.id, name: channel.name),
-                title: channel.name,
-                onTap: () => onMessenger(channel),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
 }
