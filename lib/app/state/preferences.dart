@@ -118,6 +118,12 @@ final class Preferences {
   /// the card above the chats when the app was set up before it could be one.
   late final Preference<bool> knowsServer = _flag('news.server', false);
 
+  /// The user has closed the card above the chats that offers more to set up.
+  late final Preference<bool> closedSuggestions = _flag(
+    'chats.suggestionsClosed',
+    false,
+  );
+
   /// When the user was asked to let the app work in the background, in
   /// milliseconds. Null when they were not, or may be asked again.
   late final Preference<String?> askedToStayOn = _text('boot.askedToStayOn');
