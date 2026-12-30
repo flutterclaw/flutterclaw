@@ -123,6 +123,17 @@ final class MovedPhone {
       ..writeAsStringSync(json is String ? json : jsonEncode(json));
   }
 
+  /// 2.0.0 also said [kind] about [values] when it moved in.
+  void hadSaid(MigrationNoticeKind kind, Map<String, Object> values) {
+    final path = '$home/migration.json';
+    patchJson(path, {
+      'notices': [
+        ...readJson(path).objects('notices'),
+        MigrationNotice(kind, values).toJson(),
+      ],
+    });
+  }
+
   /// What 2.0.0 made of a scheduled task [id], which nobody has touched since.
   void hadMoved(
     String id, {

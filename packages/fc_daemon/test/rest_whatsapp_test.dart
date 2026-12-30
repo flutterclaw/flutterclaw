@@ -77,6 +77,22 @@ void main() {
     }
   });
 
+  test('nobody hears that it has to be linked again, if the old link is '
+      'there', () async {
+    const kind = MigrationNoticeKind.channelUnsupported;
+    for (final isThere in [true, false]) {
+      final phone = MovedPhone('moved')
+        ..hadOnlyWhatsApp(account.number, names: [other])
+        ..hadSaid(kind, {'channel': 'whatsapp'});
+      if (!isThere) phone.whatsAppLink.deleteSync(recursive: true);
+      await phone.moveRest();
+      expect(
+        phone.report.whole.notices.where((it) => it.kind == kind),
+        hasLength(isThere ? 0 : 1),
+      );
+    }
+  });
+
   test('results go there again once the old link is taken up', () async {
     final phone = await moved();
     final node = await phone.startWithWhatsApp(client);

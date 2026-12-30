@@ -5,6 +5,7 @@ import 'package:fc_core/fc_core.dart';
 import '../mcp/mcp_address.dart';
 import '../mcp/mcp_moved_routines.dart';
 import '../mcp/mcp_settings.dart';
+import '../services/shared/names.dart';
 import 'lived_home.dart';
 import 'migration_report.dart';
 import 'rest_of_tools.dart';
@@ -44,6 +45,7 @@ final class RestOfServices {
         await _add(name);
       }
     }
+    _tellAddresses();
     RestOfTools(_trial, _home, _plan).ofServices(added);
   }
 
@@ -114,11 +116,12 @@ final class RestOfServices {
     final isAsLeft =
         isOff && (!isWanted || _home.wasTold(_off, 'server', name));
     if (!isAsLeft) {
+      if (!isOff) _plan.settle(_off, 'server', name);
       _hideKey(name, there, address);
       return _completeHeaders(name);
     }
     await _take(name, there: there);
-    if (!isWanted) return;
+    if (!isWanted) return _tellWhy(name);
     _plan
       ..settle(_off, 'server', name)
       ..addedServers += 1;
@@ -135,6 +138,33 @@ final class RestOfServices {
           values['server'] == name ||
           values['kind'] == 'mcp' && values['name'] == name;
       if (isAboutIt && !told.contains('$notice')) _plan.notices.add(notice);
+    }
+  }
+
+  /// Says why the server stays off that the notices call [server], if 2.0.0 had
+  /// another reason for it.
+  void _tellWhy(String server) {
+    bool isAboutIt(MigrationNotice notice) =>
+        notice.kind == _off && notice.values['server'] == server;
+    final before = _home.first.notices.where(isAboutIt).firstOrNull;
+    final now = _trial.journal.notices.where(isAboutIt).firstOrNull;
+    if (before == null || now == null || '$before' == '$now') return;
+    _plan
+      ..settle(_off, 'server', server)
+      ..notices.add(now);
+  }
+
+  /// Those without an address are in no settings, unless the user has made up for
+  /// it. 2.0.0 said that they had one, which is not encrypted.
+  void _tellAddresses() {
+    for (final MigrationNotice(:kind, :values) in _trial.journal.notices) {
+      if (kind != _off || values['reason'] != 'noAddress') continue;
+      final server = '${values['server']}';
+      if (_there.containsKey(idFromName(server, fallback: 'server'))) {
+        _plan.settle(_off, 'server', server);
+      } else {
+        _tellWhy(server);
+      }
     }
   }
 

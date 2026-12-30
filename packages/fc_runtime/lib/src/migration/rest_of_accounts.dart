@@ -36,7 +36,10 @@ final class RestOfAccounts {
     final ProviderImport(:foundSince200, :all) = _trial.providers;
     // These come first, because they can lend the others their keys.
     for (final provider in {...foundSince200.values, ...all}) {
-      if (provider.isOff) continue;
+      if (provider.isOff) {
+        _tellWhy(provider.id);
+        continue;
+      }
       await _repair(provider, [
         for (final MapEntry(key: company, :value) in foundSince200.entries)
           if (value == provider) ..._emptyOf(company),
@@ -49,6 +52,16 @@ final class RestOfAccounts {
       _drop(_all.keys.where((id) => _isEmpty(id) && !ofAccounts.contains(id)));
     }
     _dropRegions();
+  }
+
+  /// Says why the account [id] is off, if it still is since 2.0.0, which did not
+  /// say it.
+  void _tellWhy(String id) {
+    final isOff = asJsonMap(_all[id])?['enabled'] == false;
+    if (!isOff || !_home.wasTold(_off, 'name', id)) return;
+    _plan
+      ..settle(_off, 'name', id)
+      ..addNotices(_trial, _off, about: {'name': id});
   }
 
   /// Whether 2.0.0 wrote [id] down without an address and turned it off. A company

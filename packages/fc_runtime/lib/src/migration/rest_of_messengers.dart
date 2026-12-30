@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 
 import 'channel_import.dart';
 import 'lived_home.dart';
+import 'migration_report.dart';
 import 'open_access.dart';
 import 'rest_plan.dart';
 import 'rest_trial.dart';
@@ -58,8 +59,13 @@ final class RestOfMessengers {
       for (final MapEntry(key: id, :value) in _settings.entries)
         id: _withPeople(id, _withAddress(id, asJsonMap(value)!, plan), plan),
     };
+    const whatsApp = 'whatsapp';
     // Its settings are made when the user takes the old link up.
-    if (_home.messenger('whatsapp') == null) _offer('whatsapp', plan);
+    if (_home.messenger(whatsApp) == null) _offer(whatsApp, plan);
+    // For 2.0.0 it had to be linked again. This version offers to go on.
+    if (_of(whatsApp) != null) {
+      plan.settle(MigrationNoticeKind.channelUnsupported, 'channel', whatsApp);
+    }
   }
 
   JsonMap _withAddress(String id, JsonMap there, RestPlan plan) {
