@@ -6,7 +6,8 @@ import 'routine_recipients.dart' show joinedLetter;
 ///
 /// Nearly every sign may stand in an address. Those that people put around one
 /// or before it, such as quotation marks and bullets, count as that only where
-/// they are used like that. In doubt the address is not named.
+/// they are used like that, and so does the `=` behind the name of a field, as in
+/// `to=ana@example.com`. In doubt the address is not named.
 bool namesMailAddress(String address, String task) =>
     address.isNotEmpty &&
     RegExp(RegExp.escape(address), caseSensitive: false)
@@ -24,7 +25,8 @@ bool _isWhole(String before, String after) {
       // Some languages write the next word without a space.
       !joinedLetter.hasMatch(_first(after));
   if (goesOn) return false;
-  if (_beginsAfter(before)) return true;
+  final isCell = before.endsWith('|') && after.startsWith('|');
+  if (isCell || _beginsAfter(before)) return true;
   final marks = _marks.firstMatch(before)?[0];
   return marks != null &&
       after.startsWith(marks) &&
@@ -37,6 +39,7 @@ bool _beginsAfter(String before) {
   return !_partOfName.hasMatch(last) ||
       joinedLetter.hasMatch(last) ||
       _bullet.hasMatch(before) ||
+      _field.hasMatch(before) ||
       _otherAddress.hasMatch(before);
 }
 
@@ -59,6 +62,13 @@ final RegExp _marks = RegExp(r"(?:'|`+|\*+|_+)$");
 
 /// A sign at the beginning of a line of a list.
 final RegExp _bullet = RegExp(r'(?:^|\n)[ \t]*[-*+]$');
+
+/// How agents write down a call of a tool, also in the tasks they make.
+final RegExp _field = RegExp(
+  r'(?<![\p{L}\p{M}\p{N}.%+_-])(?:to|b?cc|e?mail|address|recipients?)=$',
+  unicode: true,
+  caseSensitive: false,
+);
 
 /// Another address and a sign between the two.
 final RegExp _otherAddress = RegExp(r'@[\p{L}\p{N}.\-]+[/|&]$', unicode: true);

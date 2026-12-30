@@ -95,6 +95,15 @@ void main() {
     },
   );
 
+  test('the id of a group is found without what follows it', () {
+    // Both forms that WhatsApp has. They are longer than any phone number.
+    const ids = ['120363012345678901', '34612345678-1612345678'];
+    for (final id in ids) {
+      expect(hasNumber('Send the news to the group $id', id), isTrue);
+      expect(hasNumber('Send the news to the group 9$id', id), isFalse);
+    }
+  });
+
   group('a date is no number', () {
     for (final date in ['2026-12-30', '2026.12.30', '2026/12/30']) {
       names('Ana until $date', '34620261230', isNamed: false);

@@ -6,7 +6,8 @@ import 'package:fc_core/fc_core.dart';
 /// country or as people write it at home.
 ///
 /// Other numbers can stand next to it, as in "1. 612 345 678 (2 lines)". So every
-/// row of groups of digits may be the one that is meant.
+/// row of groups of digits may be the one that is meant. The id of a group on
+/// WhatsApp is longer than a number, and has no country.
 bool hasNumber(String task, String wanted) {
   final full = wanted
       .replaceAll(RegExp(r'\D'), '')
@@ -70,7 +71,7 @@ bool _isAmong(List<_Group> groups, String full) {
     var row = '';
     for (final group in groups.skip(first)) {
       row += group.digits;
-      if (row.length > _longestNumber + 2) break;
+      if (row.length > max(_longestNumber, full.length) + 2) break;
       if (hasCode) {
         if (row.replaceFirst(RegExp('^00'), '') == full) return true;
       } else if ((withCode == null || withCode + row.length > _longestNumber) &&

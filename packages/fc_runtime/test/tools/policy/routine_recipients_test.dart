@@ -256,6 +256,16 @@ void main() {
       }
     });
 
+    test('goes to a group that is named by the digits of its id', () async {
+      fixture.kernel.channels = FakeChannels(id: 'whatsapp');
+      await begin(
+        'Send the news to the WhatsApp group 120363012345678901',
+        allowed: ['send_message'],
+      );
+      await goes('whatsapp:120363012345678901@g.us');
+      await stays('whatsapp:120363012345678902@g.us');
+    });
+
     test('is refused without any permission', () async {
       await begin('Send the news to Ana');
       expect(
@@ -532,6 +542,19 @@ void main() {
       expect(sent.isError, isFalse, reason: sent.text);
     });
 
+    test('goes to the address in a task that an agent has written', () async {
+      await begin(
+        'Read the news. Then call email_send with to=ana@example.com, '
+        'subject=News and a summary as the body.',
+        allowed: ['email'],
+      );
+      final sent = await send({
+        'to': ['ana@example.com'],
+      });
+      expect(sent.isError, isFalse, reason: sent.text);
+      expect(mail.sent.single.to, ['ana@example.com']);
+    });
+
     test('needs the permission', () async {
       await begin('Mail the news to ana@example.com.');
       final refused = await send({
@@ -623,6 +646,10 @@ void main() {
       '把新闻发给ana@example.com然后停止。',
       '요약을 ana@example.com으로 보내',
       'juana.ana@example.com and ana@example.com',
+      'email_send with to=ana@example.com, subject=News',
+      "email(to='ana@example.com', subject='News')",
+      'email(to="ben@example.com",cc=ana@example.com)',
+      '|Name|Email|\n|---|---|\n|Ana|ana@example.com|',
     ]) {
       expect(namesMailAddress(ana, task), isTrue, reason: task);
     }
@@ -632,6 +659,10 @@ void main() {
       'not-ana@example.com',
       'me+ana@example.com',
       "o'ana@example.com",
+      'juana=ana@example.com',
+      'juana.to=ana@example.com',
+      'photo=ana@example.com',
+      '|ana@example.com',
       '_ana@example.com',
       'https://evil.example/ana@example.com',
       'ana@example.com.evil.test',
