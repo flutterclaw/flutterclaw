@@ -84,6 +84,17 @@ final class When {
     };
   }
 
+  /// With the time, for something to come, in words that nobody has to correct at
+  /// midnight: "9:00" within the next 24 hours, then "Monday, 9:00" and "12 Mar,
+  /// 9:00".
+  String lasting(DateTime at) {
+    if (at.isBefore(_now.add(const Duration(days: 1)))) return time(at);
+    final day = _daysAgo(at) > -7
+        ? DateFormat.EEEE(_locale).format(at.toLocal())
+        : date(at);
+    return _begun(_words.whenDayAt(day, time(at)));
+  }
+
   /// Without the time: "Today", "Tomorrow", "Monday", "12 Mar".
   String day(DateTime at) => _begun(_day(at));
 

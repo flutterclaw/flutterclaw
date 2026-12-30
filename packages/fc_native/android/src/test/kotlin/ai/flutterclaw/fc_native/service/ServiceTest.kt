@@ -1,22 +1,15 @@
 package ai.flutterclaw.fc_native.service
 
 import ai.flutterclaw.fc_native.NativeError
-import ai.flutterclaw.fc_native.NativeServiceNotice
 import ai.flutterclaw.fc_native.NativeServiceStartReason
 import ai.flutterclaw.fc_native.NativeServiceStop
 import ai.flutterclaw.fc_native.NativeServiceTriggers
-import ai.flutterclaw.fc_native.NoticeAgent
-import ai.flutterclaw.fc_native.NoticeTint
-import ai.flutterclaw.fc_native.PhoneTest
-import ai.flutterclaw.fc_native.RunPhase
-import ai.flutterclaw.fc_native.RunSpec
 import ai.flutterclaw.fc_native.ServiceStopped
 import ai.flutterclaw.fc_native.background.SystemReceiver
 import ai.flutterclaw.fc_native.core.Settings
 import ai.flutterclaw.fc_native.notices.Channels
 import android.Manifest.permission.RECORD_AUDIO
 import android.app.Notification
-import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.ContextWrapper
 import android.content.Intent
@@ -41,50 +34,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @OptIn(DelicateCoroutinesApi::class, ExperimentalCoroutinesApi::class)
-class ServiceTest : PhoneTest() {
-    private val words = NativeServiceNotice("Lola", "Is there for you", "Stop", usesMicrophone = false)
-
-    /** Robolectric only writes down that a service was asked for. */
-    private fun start(notice: NativeServiceNotice = words): FcService {
-        val asked = GlobalScope.async(Dispatchers.Unconfined, CoroutineStart.UNDISPATCHED) {
-            native.service.start(notice)
-        }
-        val intent = assertNotNull(shadow.nextStartedService)
-        val service = buildService(FcService::class.java, intent).create().startCommand(0, 1).get()
-        settle()
-        asked.getCompletionExceptionOrNull()?.let { throw it }
-        assertTrue(asked.isCompleted)
-        return service
-    }
-
-    private val FcService.shown: Notification? get() = shadowOf(this).lastForegroundNotification
-
-    @Test
-    fun `it shows who works and how to stop it`() {
-        val service = start()
-        assertTrue(native.service.isRunning)
-        assertEquals(1, startedEngines)
-        assertEquals(FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE, service.foregroundServiceType)
-        val notice = assertNotNull(service.shown)
-        assertEquals("Lola", notice.extras.getString(Notification.EXTRA_TITLE))
-        assertEquals("Stop", notice.actions.single().title)
-        assertNotNull(notice.contentIntent)
-        assertTrue(notice.flags and Notification.FLAG_ONGOING_EVENT != 0)
-    }
-
-    @Test
-    fun `opened up it says more, but not on the lock screen and not after a restart`() {
-        val shown = assertNotNull(start(words.copy(details = "On since 5 Oct")).shown)
-        assertEquals("Is there for you", shown.extras.getString(Notification.EXTRA_TEXT))
-        assertEquals("On since 5 Oct", shown.extras.getString(Notification.EXTRA_BIG_TEXT))
-        assertEquals(Notification.VISIBILITY_PRIVATE, shown.visibility)
-        assertNull(shown.publicVersion.extras.getString(Notification.EXTRA_BIG_TEXT))
-        assertEquals("Lola", shown.publicVersion.extras.getString(Notification.EXTRA_TITLE))
-        newProcess()
-        val service = buildService(FcService::class.java, null).create().startCommand(0, 1).get()
-        assertNull(service.shown?.extras?.getString(Notification.EXTRA_BIG_TEXT))
-    }
-
+class ServiceTest : ServiceBench() {
     @Test
     fun `the user stops it from the notification`() {
         val events = listen(native.events.events)
@@ -108,16 +58,6 @@ class ServiceTest : PhoneTest() {
         val service = start()
         service.onTaskRemoved(null)
         assertTrue(native.service.isRunning)
-    }
-
-    @Test
-    fun `after the system ended the process it knows its words`() {
-        start()
-        newProcess()
-        val service = buildService(FcService::class.java, null).create().startCommand(0, 1).get()
-        assertEquals("Lola", service.shown?.extras?.getString(Notification.EXTRA_TITLE))
-        assertTrue(native.service.isRunning)
-        assertEquals(2, startedEngines)
     }
 
     @Test
@@ -230,8 +170,8 @@ class ServiceTest : PhoneTest() {
         val restricted = object : ContextWrapper(application) {
             override fun startForegroundService(service: Intent): ComponentName? = null
         }
-        val settings = Settings(application)
-        val notice = ServiceNotice(application, settings, native.openIntents, Channels(application))
+        val kept = KeptNotice(application, Settings(application), native.widget)
+        val notice = ServiceNotice(application, native.openIntents, Channels(application), kept)
         val service = ServiceController(
             restricted, notice, native.engine, native.ui, native.events, native.serviceLog,
         )
@@ -261,46 +201,4 @@ class ServiceTest : PhoneTest() {
         native.service.stop()
         assertTrue(shadowOf(service).isStoppedBySelf)
     }
-
-    @Test
-    fun `it shows the work of an agent, and nothing else does`() {
-        val manager = application.getSystemService(NotificationManager::class.java)
-        fun texts() = manager.activeNotifications
-            .associate { it.tag to it.notification.extras.getString(Notification.EXTRA_TEXT) }
-        // It began before the service did.
-        native.runs.show(run("a", "Reads"))
-        assertEquals(mapOf<String?, String?>("run:a" to "Reads"), texts())
-        val service = start()
-        assertEquals(mapOf<String?, String?>(null to "Reads"), texts())
-        val shown = manager.activeNotifications.single().notification
-        // A lock screen that hides what is private still says what the app does.
-        assertEquals("Is there for you", shown.publicVersion?.extras?.getString(Notification.EXTRA_TEXT))
-        // Another one has its own, and takes the place when the first is over.
-        native.runs.show(run("b", "Writes"))
-        assertEquals(mapOf(null to "Reads", "run:b" to "Writes"), texts())
-        native.runs.end(run("a", "Reads"), 0)
-        assertEquals(mapOf<String?, String?>(null to "Writes"), texts())
-        // New words of the service wait until nothing is going on.
-        native.service.update(words.copy(text = "Is still there"))
-        assertEquals(mapOf<String?, String?>(null to "Writes"), texts())
-        native.runs.end(run("b", "Writes"), 0)
-        assertEquals(mapOf<String?, String?>(null to "Is still there"), texts())
-        // The work goes on when the service ends.
-        native.runs.show(run("c", "Thinks"))
-        service.onStartCommand(Intent(FcService.ACTION_STOP), 0, 2)
-        assertEquals("Thinks", texts()["run:c"])
-    }
-
-    private fun run(id: String, step: String) = RunSpec(
-        id = id,
-        agent = NoticeAgent("lola", "Lola", null, 0xFF445566),
-        title = "Work",
-        step = step,
-        phase = RunPhase.WORKING,
-        startedAtMillis = 1,
-        tint = NoticeTint(0xFF112233, 0xFFAABBCC),
-        orbColors = emptyList(),
-        buttons = emptyList(),
-        payload = "",
-    )
 }

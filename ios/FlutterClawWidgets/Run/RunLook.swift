@@ -20,7 +20,7 @@ struct RunLook {
       symbol = "arrow.clockwise"
       word = "Open to update"
     case .answering:
-      symbol = "antenna.radiowaves.left.and.right"
+      symbol = "bubble.left.fill"
       // The app has said it in its own words, which are translated there.
       word = LocalizedStringResource(stringLiteral: state.title)
     case .needsYou:
@@ -59,9 +59,20 @@ struct RunStatus: View {
 }
 
 extension ActivityContext {
-  /// Opens the chat of the run.
+  /// Three ARGB colors.
+  var orb: [UInt32] { state.orb ?? attributes.orb }
+
+  /// Where a button leads that opens the app.
+  func link(of button: RunState.Button) -> URL {
+    guard state.phase == .answering else { return link }
+    let agentId = state.payload.isEmpty ? nil : state.payload
+    return OpenLink(button.id == RunState.talkId ? .talk : .ask, agentId: agentId)
+      .url(key: attributes.linkKey)
+  }
+
+  /// Opens the chat of the run, or just the app.
   var link: URL {
-    guard state.phase != .answering else { return OpenLink.server }
+    guard state.phase != .answering else { return OpenLink.home }
     return OpenLink(.run(id: attributes.runId, payload: state.payload), agentId: attributes.agentId)
       .url(key: attributes.linkKey)
   }

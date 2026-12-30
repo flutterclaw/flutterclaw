@@ -513,8 +513,38 @@ written there is a field. The keyboard comes with a touch on the field, and only
 the question is gone does the bar have the keys. An answer that did not arrive stands in the field again. Secrets are asked for only in the app.
 While the user writes, the other buttons make room, and the agent waits until the app below has the keys again.
 
-The permanent notification says what is connected. Opened up it also has the address in the network and since when the phone
-answers, with the date, so that no line has to be corrected later. The lock screen shows it without these.
+### The permanent notification
+
+Android insists on one while the agents can be reached, and an iPhone has a Live Activity in its place. The user sees it all day,
+so it is company and not a status report:
+
+```
+ FlutterClaw
+ Vera is here for you                       ◉
+ Next: 7:30 · Morning briefing
+ Ask     Talk                 (opened up)
+```
+
+- **Who**: the orb, the name and the color of the usual agent, if it lives on this phone, or of the first one that does.
+- **What**: the next routine of this phone. Those that run more often than once an hour do not count. Without one:
+  *Just ask, any time.* Nothing about a server, an address, connections or how long it has been running.
+- **When**: only the time within the next 24 hours, then the day of the week or the date. *Tomorrow* would be wrong after
+  midnight, and nothing wakes the phone to correct a line.
+- **Ask** and **Talk** open a new chat with that agent and a conversation. They are not there without an account with which it can
+  think. A tap on the rest opens the app.
+- **No Stop.** The switch for that is in the app. Only what the user may want to end has the button: a conversation with the
+  microphone on, and work that goes on after the app was left. These are about nobody in particular, so they have no orb.
+- **Paused** has the same face and says what is wrong and that the app tries again by itself.
+- With *Show what agents say* off it has no routine. A lock screen that hides private things shows it without one as well, also in
+  place of the work of an agent.
+- It is silent, has no time and no badge, and changes only when its words do. It uses the template of the system, which looks at
+  home on the phone of every maker. Its channel is that of the running work, with the lowest importance that Android accepts for a
+  service. A channel of its own would come back on phones where the user has turned this one off.
+- Swiped away, from Android 13 on, it stays away and the service goes on. It is there again when the service starts anew or the
+  microphone is needed. Work has notifications of its own until then.
+- After a boot the last words are there before Dart runs, without what comes next: the phone may have been off at that time.
+- On an iPhone the lock screen has the orb, the name and the line, and no buttons. *Ask* and *Talk* are in the Dynamic Island when
+  it is held.
 
 ## Lending the phone
 

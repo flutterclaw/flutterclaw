@@ -947,63 +947,102 @@ struct NativeLease: Hashable, CustomStringConvertible {
   }
 }
 
-/// The permanent notification of the Android service.
+/// The permanent notification of the Android service, and the Live Activity that an
+/// iPhone has in its place.
 ///
 /// Generated class from Pigeon that represents data sent in messages.
 struct NativeServiceNotice: Hashable, CustomStringConvertible {
   var title: String
   var text: String
-  var stopLabel: String
-  /// What it says in the place of [text] when the user opens it up. Not on the
-  /// lock screen, and only on Android.
-  var details: String? = nil
   /// Only during a voice conversation, and only started from the foreground.
   var usesMicrophone: Bool
+  /// Whether it is still true when the process has ended. Android then shows it
+  /// after a boot, until Dart runs.
+  var isLasting: Bool
+  /// What a lock screen that hides private things says in the place of [text].
+  /// Null when there is nothing private in it.
+  var publicText: String? = nil
+  /// The button that ends it. Null for no such button.
+  var stopLabel: String? = nil
+  /// The buttons that open the app to write to [agentId] and to talk with it. Null
+  /// for no such button.
+  var askLabel: String? = nil
+  var talkLabel: String? = nil
+  /// As a launch names it. Null for the one used last.
+  var agentId: String? = nil
+  /// The light side, the middle and the shadow side of the agent. Empty when it is
+  /// not known, or when the words are about nobody in particular.
+  var orbColors: [Int64]
+  var tint: NativeTint? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   static func fromList(_ pigeonVar_list: [Any?]) -> NativeServiceNotice? {
     let title = pigeonVar_list[0] as! String
     let text = pigeonVar_list[1] as! String
-    let stopLabel = pigeonVar_list[2] as! String
-    let details: String? = nilOrValue(pigeonVar_list[3])
-    let usesMicrophone = pigeonVar_list[4] as! Bool
+    let usesMicrophone = pigeonVar_list[2] as! Bool
+    let isLasting = pigeonVar_list[3] as! Bool
+    let publicText: String? = nilOrValue(pigeonVar_list[4])
+    let stopLabel: String? = nilOrValue(pigeonVar_list[5])
+    let askLabel: String? = nilOrValue(pigeonVar_list[6])
+    let talkLabel: String? = nilOrValue(pigeonVar_list[7])
+    let agentId: String? = nilOrValue(pigeonVar_list[8])
+    let orbColors = pigeonVar_list[9] as! [Int64]
+    let tint: NativeTint? = nilOrValue(pigeonVar_list[10])
 
     return NativeServiceNotice(
       title: title,
       text: text,
+      usesMicrophone: usesMicrophone,
+      isLasting: isLasting,
+      publicText: publicText,
       stopLabel: stopLabel,
-      details: details,
-      usesMicrophone: usesMicrophone
+      askLabel: askLabel,
+      talkLabel: talkLabel,
+      agentId: agentId,
+      orbColors: orbColors,
+      tint: tint
     )
   }
   func toList() -> [Any?] {
     return [
       title,
       text,
-      stopLabel,
-      details,
       usesMicrophone,
+      isLasting,
+      publicText,
+      stopLabel,
+      askLabel,
+      talkLabel,
+      agentId,
+      orbColors,
+      tint,
     ]
   }
   static func == (lhs: NativeServiceNotice, rhs: NativeServiceNotice) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return SystemPigeonInternal.deepEquals(lhs.title, rhs.title) && SystemPigeonInternal.deepEquals(lhs.text, rhs.text) && SystemPigeonInternal.deepEquals(lhs.stopLabel, rhs.stopLabel) && SystemPigeonInternal.deepEquals(lhs.details, rhs.details) && SystemPigeonInternal.deepEquals(lhs.usesMicrophone, rhs.usesMicrophone)
+    return SystemPigeonInternal.deepEquals(lhs.title, rhs.title) && SystemPigeonInternal.deepEquals(lhs.text, rhs.text) && SystemPigeonInternal.deepEquals(lhs.usesMicrophone, rhs.usesMicrophone) && SystemPigeonInternal.deepEquals(lhs.isLasting, rhs.isLasting) && SystemPigeonInternal.deepEquals(lhs.publicText, rhs.publicText) && SystemPigeonInternal.deepEquals(lhs.stopLabel, rhs.stopLabel) && SystemPigeonInternal.deepEquals(lhs.askLabel, rhs.askLabel) && SystemPigeonInternal.deepEquals(lhs.talkLabel, rhs.talkLabel) && SystemPigeonInternal.deepEquals(lhs.agentId, rhs.agentId) && SystemPigeonInternal.deepEquals(lhs.orbColors, rhs.orbColors) && SystemPigeonInternal.deepEquals(lhs.tint, rhs.tint)
   }
 
   func hash(into hasher: inout Hasher) {
     hasher.combine("NativeServiceNotice")
     SystemPigeonInternal.deepHash(value: title, hasher: &hasher)
     SystemPigeonInternal.deepHash(value: text, hasher: &hasher)
-    SystemPigeonInternal.deepHash(value: stopLabel, hasher: &hasher)
-    SystemPigeonInternal.deepHash(value: details, hasher: &hasher)
     SystemPigeonInternal.deepHash(value: usesMicrophone, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: isLasting, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: publicText, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: stopLabel, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: askLabel, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: talkLabel, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: agentId, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: orbColors, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: tint, hasher: &hasher)
   }
 
   public var description: String {
-    return "NativeServiceNotice(title: \(String(describing: title)), text: \(String(describing: text)), stopLabel: \(String(describing: stopLabel)), details: \(String(describing: details)), usesMicrophone: \(String(describing: usesMicrophone)))"
+    return "NativeServiceNotice(title: \(String(describing: title)), text: \(String(describing: text)), usesMicrophone: \(String(describing: usesMicrophone)), isLasting: \(String(describing: isLasting)), publicText: \(String(describing: publicText)), stopLabel: \(String(describing: stopLabel)), askLabel: \(String(describing: askLabel)), talkLabel: \(String(describing: talkLabel)), agentId: \(String(describing: agentId)), orbColors: \(String(describing: orbColors)), tint: \(String(describing: tint)))"
   }
 }
 

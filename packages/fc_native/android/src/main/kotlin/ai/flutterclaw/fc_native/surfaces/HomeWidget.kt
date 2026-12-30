@@ -44,16 +44,17 @@ internal class HomeWidget(
     }
 
     fun draw(ids: IntArray) {
-        val state = stored()
+        val state = state
         for (id in ids) widgets.updateAppWidget(id, views(id, state))
     }
 
     /** Null when Dart has not said anything yet, or only an older version of the app has. */
-    private fun stored(): NativeWidgetState? = try {
-        settings.preferences.getString(STATE, null)?.let { decode(JSONObject(it)) }
-    } catch (_: JSONException) {
-        null
-    }
+    val state: NativeWidgetState?
+        get() = try {
+            settings.preferences.getString(STATE, null)?.let { decode(JSONObject(it)) }
+        } catch (_: JSONException) {
+            null
+        }
 
     /** For the size the user chose. The launcher itself switches between them where it can. */
     private fun views(id: Int, state: NativeWidgetState?): RemoteViews {
@@ -105,7 +106,7 @@ internal class HomeWidget(
 
         if (state.orbColors.size == 3) {
             val size = (ORB_DP * context.resources.displayMetrics.density).toInt()
-            val ring = if (waits) color(state.attention) else null
+            val ring = if (waits) state.attention.now(context) else null
             views.setImageViewBitmap(R.id.fc_widget_orb, Orb.draw(size, state.orbColors.map { it.toInt() }, ring))
         }
 
@@ -134,13 +135,8 @@ internal class HomeWidget(
         if (Build.VERSION.SDK_INT >= 31) {
             views.setColorInt(id, method, tint.light.toInt(), tint.dark.toInt())
         } else {
-            views.setInt(id, method, color(tint))
+            views.setInt(id, method, tint.now(context))
         }
-    }
-
-    private fun color(tint: NativeTint): Int {
-        val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-        return (if (night == Configuration.UI_MODE_NIGHT_YES) tint.dark else tint.light).toInt()
     }
 
     private fun encode(state: NativeWidgetState) = JSONObject()
@@ -174,7 +170,7 @@ internal class HomeWidget(
 
     /** What the user calls talking to an agent, once Dart has said it. */
     val talkLabel: String?
-        get() = stored()?.talkLabel
+        get() = state?.talkLabel
 
     private companion object {
         const val STATE = "widget"
@@ -183,6 +179,12 @@ internal class HomeWidget(
         /** From here on there is room for the two buttons. */
         const val WIDE_DP = 250
     }
+}
+
+/** The color for the light or the dark appearance, whichever the phone has. */
+internal fun NativeTint.now(context: Context): Int {
+    val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+    return (if (night == Configuration.UI_MODE_NIGHT_YES) dark else light).toInt()
 }
 
 internal class HomeWidgetProvider : AppWidgetProvider() {

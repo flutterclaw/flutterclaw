@@ -61,8 +61,9 @@ internal class ServiceController(
         if (next.usesMicrophone && !hasMicrophone) checkMicrophone()
         notice.current = next
         service?.let { running ->
-            // The type can only change by going to the foreground again.
-            goToForeground(running)?.let { throw it }
+            // Going to the foreground again brings back what was swiped away. That is worth it
+            // only for the type, which cannot change in another way.
+            if (notice.isShown || next.usesMicrophone != hasMicrophone) renew(running)?.let { throw it }
             return
         }
         val started = requestStart(NativeServiceStartReason.APP)
@@ -105,11 +106,12 @@ internal class ServiceController(
     fun update(next: NativeServiceNotice) {
         val hadMicrophone = notice.current.usesMicrophone
         if (next.usesMicrophone && !hadMicrophone) checkMicrophone()
+        val isNews = next != notice.current
         notice.current = next
         val running = service ?: return
-        val failure = if (next.usesMicrophone != hadMicrophone) goToForeground(running) else null
+        val failure = if (next.usesMicrophone != hadMicrophone) renew(running) else null
         // Going to the foreground shows the new words, unless it failed.
-        if (failure != null || next.usesMicrophone == hadMicrophone) notice.refresh()
+        if (failure != null || next.usesMicrophone == hadMicrophone && isNews) notice.refresh()
         failure?.let { throw it }
     }
 
@@ -158,6 +160,12 @@ internal class ServiceController(
             events.send(ServiceStopped(NativeServiceStop.SYSTEM))
         }
     }
+
+    /** The user swiped the notification away. */
+    fun hidden() = notice.hidden()
+
+    /** For one that runs: its words, its type, and its notification if that was gone. */
+    private fun renew(running: Service): NativeError? = goToForeground(running).also { notice.isShown = true }
 
     private fun goToForeground(running: Service): NativeError? {
         val failure = show(running, notice.current.usesMicrophone)

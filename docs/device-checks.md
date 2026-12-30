@@ -198,9 +198,9 @@ These are about Linux on an iPhone, with the oldest one there is and with a new 
 52. Turn all speech engines off in the settings of the phone, then have something read. The app says that it cannot. Choose a voice
     that needs the network and go offline. It says why it does not read.
 53. With an agent, an account and a messenger, and nothing chosen under *When agents can be reached*, on phones with Android 12,
-    14, 15 and 16: restart the phone and unlock it without opening the app. The notice "Your agents can be reached" appears and the
+    14, 15 and 16: restart the phone and unlock it without opening the app. The notice "Vera is here for you" appears and the
     messenger is answered. The same after an update of the app, after `adb shell am kill ai.flutterclaw.flutterclaw`, and after
-    many large apps were opened one after the other. Press *Stop* in it, then connect the charger, wait for a routine and restart
+    many large apps were opened one after the other. Talk to an agent, press *Stop* in the notice, then connect the charger, wait for a routine and restart
     the phone: it stays off until the app is opened. Press *Stop* once more with the app open: *Server* says that it is not
     running, and *Start now* starts it. Do the same with *While the phone charges*.
 54. Choose *While the phone charges* and leave the app. Connect and disconnect the charger twice. The notice comes and goes each time,
@@ -288,7 +288,7 @@ These need a phone that moves, and nobody has tried them yet.
 
 Nobody has tried these on an iPhone yet. Set up an account and Telegram or WhatsApp, and touch nothing on the page *Server*.
 
-- Go to the home screen: the lock screen shows that the agents answer, what is connected and what was last. Lock the iPhone, wait
+- Go to the home screen: the lock screen shows the agent and the next routine, without a button. Lock the iPhone, wait
   ten minutes and write from another phone: the answer comes within some seconds. The same after a night, on battery and on a
   charger. Write down what the battery lost.
 - Play music in another app before and after leaving FlutterClaw. It goes on, just as loud, and its controls stay.
@@ -298,7 +298,7 @@ Nobody has tried these on an iPhone yet. Set up an account and Telegram or Whats
 - Hold a live call with an agent, let one play music, and have an answer read aloud, each with the iPhone locked. The sound is
   as it should be, and messages are answered afterwards.
 - Turn on Low Power Mode: messages are still answered.
-- Press *Stop* on the lock screen: it goes away and nothing is answered until the app is opened.
+- Turn off that the agents answer all the time, in the app: the lock screen shows nothing any more.
 - Swipe the app away: the Live Activity is gone within some seconds. Restart the iPhone: nothing is answered. Open the app once and
   leave it: messages are answered again.
 - Open an app that needs much memory, such as a game, and write down whether iOS ends FlutterClaw.
@@ -358,4 +358,7 @@ Nobody has tried these on an iPhone yet. Set up an account and Telegram or Whats
     the app has the keyboard again. Once more, and put the keyboard away with *Back* instead.
 87. TalkBack: the pill is one element with the step, a double tap opens the chat, and its menu has *Hide for this task* and *Move to
     the other side*.
-88. Open the permanent notification up: address, connections and since when. On the lock screen it has only the first line.
+88. The permanent notification has the orb and the name of the agent and the next routine with its time. Open it up: *Ask* opens a new
+    chat, *Talk* a conversation, also from the lock screen. Look at it light, dark, with the largest letters, and on a phone that
+    hides private things on the lock screen: there it does not name the routine. Swipe it away: messages are still answered, and it is
+    not back after ten minutes, after a routine, and after the app was opened and left.

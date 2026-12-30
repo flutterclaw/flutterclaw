@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="fc_service_text">Ваш агент доступен</string>
-    <string name="fc_service_stop">Остановить</string>
     <string name="fc_topic_approvals">Ждут вас</string>
     <string name="fc_topic_questions">Вопросы</string>
     <string name="fc_topic_replies">Ответы</string>

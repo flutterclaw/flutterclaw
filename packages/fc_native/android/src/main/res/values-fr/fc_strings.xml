@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="fc_service_text">Votre agent est disponible</string>
-    <string name="fc_service_stop">Arrêter</string>
     <string name="fc_topic_approvals">On a besoin de vous</string>
     <string name="fc_topic_questions">Questions</string>
     <string name="fc_topic_replies">Réponses</string>

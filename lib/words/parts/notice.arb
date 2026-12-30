@@ -50,36 +50,34 @@
     "description": "In the list of what runs on the lock screen"
   },
   "noticeRunFailed": "It didn’t finish",
-  "noticeServiceReachable": "Your agents can be reached",
-  "@noticeServiceReachable": {
-    "description": "The permanent notification of Android, and what the lock screen of an iPhone shows"
-  },
-  "noticeServiceReachableText": "You can stop this at any time.",
-  "noticeServiceLinks": "Connected: {names}",
-  "@noticeServiceLinks": {
-    "description": "names is a list of messengers and of how many other devices, separated by commas",
+  "noticeStandby": "{agent} is here for you",
+  "@noticeStandby": {
+    "description": "Title of the permanent notification of Android and of what the lock screen of an iPhone shows all day. Warm and calm: the agent can be asked at any time",
     "placeholders": {
-      "names": {
+      "agent": {
         "type": "String"
       }
     }
   },
-  "noticeServiceClients": "{count, plural, one{1 other device} other{{count} other devices}}",
-  "@noticeServiceClients": {
-    "description": "Part of the list of what is connected",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
+  "noticeStandbyAll": "Your agents are here for you",
+  "@noticeStandbyAll": {
+    "description": "The same, while the app has just started and does not know the agents yet"
   },
-  "noticeServiceNoLinks": "Nothing is connected right now.",
-  "noticeServiceAddress": "In your network: {address}",
-  "@noticeServiceAddress": {
-    "description": "In the permanent notification of Android when it is opened up: where other devices find this phone",
+  "noticeStandbyText": "Just ask, any time.",
+  "@noticeStandbyText": {
+    "description": "Below noticeStandby, when nothing is planned. Keep it under 30 characters, or it is cut off"
+  },
+  "noticeStandbyNext": "Next: {time} · {routine}",
+  "@noticeStandbyNext": {
+    "description": "Below noticeStandby: when the agent does something by itself next, and what. The time first: the end is cut off where there is little room",
     "placeholders": {
-      "address": {
-        "type": "String"
+      "routine": {
+        "type": "String",
+        "example": "Morning briefing"
+      },
+      "time": {
+        "type": "String",
+        "example": "7:30, or Monday, 7:30"
       }
     }
   },

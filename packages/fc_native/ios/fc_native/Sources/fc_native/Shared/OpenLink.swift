@@ -23,11 +23,11 @@ public struct OpenLink: Equatable, Sendable {
 
   public static let scheme = "flutterclaw"
 
-  /// The tab with the messengers and the switch to answer all the time. Everybody may open it, so it needs no key.
-  public static var server: URL {
+  /// The chats, with which the app begins. Everybody may open them, so it needs no key.
+  public static var home: URL {
     var parts = URLComponents()
     parts.scheme = scheme
-    parts.host = "server"
+    parts.host = "chats"
     guard let url = parts.url else { preconditionFailure("The parts above always make a URL") }
     return url
   }

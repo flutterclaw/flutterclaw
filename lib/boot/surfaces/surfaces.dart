@@ -5,6 +5,7 @@ import 'package:fc_native/fc_native.dart' show NativeException, NativeSystem;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:logging/logging.dart';
 
+import '../../host/work/standby.dart' show Standby;
 import 'surface_maker.dart';
 import 'watching.dart';
 
@@ -20,6 +21,7 @@ final class Surfaces {
     required this._maker,
     required this._waiting,
     required this._also,
+    required this._setStandby,
     required this._isAndroid,
   });
 
@@ -35,6 +37,9 @@ final class Surfaces {
 
   /// Settings and names that show there too.
   final List<Live<Object?>> _also;
+
+  /// For what the phone shows while its agents answer in the background.
+  final void Function(Standby? standby) _setStandby;
   final bool _isAndroid;
 
   final List<StreamSubscription<Object?>> _listening = [];
@@ -78,6 +83,7 @@ final class Surfaces {
     if (next == null) return;
     final last = _shown;
     _shown = next;
+    if (next.standby != last?.standby) _setStandby(next.standby);
     if (next.widget != last?.widget) {
       _tell(() => _system.updateWidget(next.widget));
     }

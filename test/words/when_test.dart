@@ -62,6 +62,15 @@ void main() {
     );
   });
 
+  test('to come, in words that stay true', () {
+    expect(when.lasting(DateTime(2026, 3, 18, 21)), '21:00');
+    // Tomorrow is a word for one day only.
+    expect(when.lasting(DateTime(2026, 3, 19, 9)), '09:00');
+    expect(when.lasting(DateTime(2026, 3, 19, 21)), 'Thursday, 21:00');
+    expect(when.lasting(DateTime(2026, 3, 24, 9)), 'Tuesday, 09:00');
+    expect(when.lasting(DateTime(2026, 3, 25, 9)), 'Mar 25, 09:00');
+  });
+
   test('inside a sentence', () {
     final said = when.within;
     expect(said.full(DateTime(2026, 3, 17, 9)), 'yesterday, 09:00');

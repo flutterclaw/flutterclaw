@@ -196,26 +196,52 @@ enum NativeWakeReason {
   pulse,
 }
 
-/// The permanent notification of the Android service.
+/// The permanent notification of the Android service, and the Live Activity that an
+/// iPhone has in its place.
 class NativeServiceNotice {
   NativeServiceNotice({
     required this.title,
     required this.text,
-    required this.stopLabel,
     required this.usesMicrophone,
-    this.details,
+    this.isLasting = false,
+    this.publicText,
+    this.stopLabel,
+    this.askLabel,
+    this.talkLabel,
+    this.agentId,
+    this.orbColors = const [],
+    this.tint,
   });
 
   String title;
   String text;
-  String stopLabel;
-
-  /// What it says in the place of [text] when the user opens it up. Not on the
-  /// lock screen, and only on Android.
-  String? details;
 
   /// Only during a voice conversation, and only started from the foreground.
   bool usesMicrophone;
+
+  /// Whether it is still true when the process has ended. Android then shows it
+  /// after a boot, until Dart runs.
+  bool isLasting;
+
+  /// What a lock screen that hides private things says in the place of [text].
+  /// Null when there is nothing private in it.
+  String? publicText;
+
+  /// The button that ends it. Null for no such button.
+  String? stopLabel;
+
+  /// The buttons that open the app to write to [agentId] and to talk with it. Null
+  /// for no such button.
+  String? askLabel;
+  String? talkLabel;
+
+  /// As a launch names it. Null for the one used last.
+  String? agentId;
+
+  /// The light side, the middle and the shadow side of the agent. Empty when it is
+  /// not known, or when the words are about nobody in particular.
+  List<int> orbColors;
+  NativeTint? tint;
 }
 
 enum NativeServiceStop { user, app, system }

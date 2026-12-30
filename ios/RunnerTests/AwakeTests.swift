@@ -277,7 +277,10 @@ final class AwakeServiceTests: XCTestCase {
 
   private func notice(_ text: String = "WhatsApp") -> NativeServiceNotice {
     NativeServiceNotice(
-      title: "Your agents can be reached", text: text, stopLabel: "Stop", usesMicrophone: false)
+      title: "Lola is here for you", text: text, usesMicrophone: false, isLasting: true,
+      askLabel: "Ask", talkLabel: "Talk", agentId: "phone/lola",
+      orbColors: [0xFF00_0001, 0xFF00_0002, 0xFF00_0003],
+      tint: NativeTint(light: 0xFF11_2233, dark: 0xFF44_5566))
   }
 
   @MainActor
@@ -340,10 +343,29 @@ final class AwakeServiceTests: XCTestCase {
     XCTAssertEqual(display.calls, [.endedAtOnce])
   }
 
-  func testTheServiceIsShownWithAButtonAndGrowsOld() {
-    let state = RunState(notice(), since: Date(timeIntervalSince1970: 1), tint: nil)
+  func testTheServiceShowsTheAgentWithoutAButtonToEndItAndGrowsOld() {
+    let state = RunState(notice(), since: Date(timeIntervalSince1970: 1), look: nil)
     XCTAssertEqual(state.phase, .answering)
-    XCTAssertEqual(state.buttons.map(\.label), ["Stop"])
+    XCTAssertEqual(state.buttons.map(\.label), ["Ask", "Talk"])
+    XCTAssertTrue(state.buttons.allSatisfy(\.opensApp))
+    XCTAssertEqual(state.orb, [0xFF00_0001, 0xFF00_0002, 0xFF00_0003])
+    XCTAssertEqual(state.tint, Tint(light: 0xFF11_2233, dark: 0xFF44_5566))
+    XCTAssertEqual(state.payload, "phone/lola")
     XCTAssertNotNil(state.staleDate)
+  }
+
+  /// Dart says that the agents are paused before it has met them.
+  func testAFaceThatIsNotKnownIsThatOfTheWidget() {
+    let tint = Tint(light: 1, dark: 2)
+    let look = WidgetSnapshot(
+      title: "Lola", line: "", waiting: 0, nextRoutine: nil, askLabel: "Ask", talkLabel: "Talk",
+      orb: [4, 5, 6], accent: tint, attention: tint)
+    let paused = NativeServiceNotice(
+      title: "Your agents are paused", text: "", usesMicrophone: false, isLasting: false,
+      orbColors: [])
+    let state = RunState(paused, since: Date(timeIntervalSince1970: 1), look: look)
+    XCTAssertEqual(state.orb, [4, 5, 6])
+    XCTAssertEqual(state.tint, tint)
+    XCTAssertEqual(state.buttons, [])
   }
 }

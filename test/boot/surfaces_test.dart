@@ -9,6 +9,7 @@ import 'package:flutterclaw/app/state/preferences.dart';
 import 'package:flutterclaw/boot/surfaces/surface_maker.dart';
 import 'package:flutterclaw/boot/surfaces/surfaces.dart';
 import 'package:flutterclaw/host/notices/agent_faces.dart';
+import 'package:flutterclaw/host/work/standby.dart' show Standby;
 import 'package:flutterclaw/words/words.dart';
 
 /// Counts what the system is asked to show.
@@ -61,18 +62,22 @@ final class HomeScreen {
         preferences: preferences,
         faces: faces,
         showsContent: () => showsContent.value,
+        canAnswer: () => canAnswer.value,
         words: () => lookupWords(const Locale('en')),
+        now: () => DateTime.utc(2027, 1, 4, 20),
       ),
+      setStandby: standbys.add,
       waiting: waiting,
-      also: [showsContent],
+      also: [showsContent, canAnswer, preferences.lastAgent],
       isAndroid: isAndroid,
     );
     addTearDown(surfaces.close);
   }
 
-  static FakeMachine phone() => FakeMachine(
+  static FakeMachine phone({List<Routine>? routines}) => FakeMachine(
     id: phoneMachineId,
     kind: MachineKind.phone,
+    routines: routines,
     agents: [
       const AgentSummary(
         machineId: phoneMachineId,
@@ -80,7 +85,26 @@ final class HomeScreen {
         name: 'Vera',
         isDefault: true,
       ),
+      if (routines != null)
+        const AgentSummary(machineId: phoneMachineId, id: 'milo', name: 'Milo'),
     ],
+  );
+
+  static Routine planned(
+    String name,
+    DateTime at, {
+    RoutineTiming timing = const RunByCron('30 7 * * *'),
+    DateTime? last,
+    bool isEnabled = true,
+  }) => Routine(
+    machineId: phoneMachineId,
+    agentId: 'default',
+    id: name,
+    name: name,
+    timing: timing,
+    nextRunAt: at,
+    lastRunAt: last,
+    isEnabled: isEnabled,
   );
 
   static final news = Routine(
@@ -97,6 +121,8 @@ final class HomeScreen {
   final FakeFleet fleet;
   final waiting = LiveValue<List<Object>>(const []);
   final showsContent = LiveValue(true);
+  final canAnswer = LiveValue(true);
+  final List<Standby?> standbys = [];
   late final Surfaces surfaces;
 
   FakeSystem get system => native.system;
@@ -191,5 +217,89 @@ void main() {
     final home = HomeScreen(isAndroid: true)..surfaces.start();
     await tester.pump(Surfaces.pause);
     expect(home.native.directories, 0);
+  });
+
+  group('who answers in the background', () {
+    final briefing = HomeScreen.planned(
+      'Morning briefing',
+      DateTime.utc(2027, 1, 5, 7, 30),
+      last: DateTime.utc(2027, 1, 4, 7, 30),
+    );
+
+    testWidgets('is the usual agent of this phone', (tester) async {
+      final home = HomeScreen(
+        machines: [
+          HomeScreen.phone(routines: const []),
+          FakeMachine(routines: [HomeScreen.news]),
+        ],
+      )..surfaces.start();
+      await tester.pump(Surfaces.pause);
+      expect(home.standbys.single?.name, 'Vera');
+      // What another machine does is not up to this phone.
+      expect(home.standbys.single?.next, isNull);
+      home.preferences.lastAgent.value = 'phone/milo';
+      await tester.pump(Surfaces.pause);
+      expect(home.standbys.last?.name, 'Milo');
+      expect(home.standbys.last?.agentId, 'phone/milo');
+      // It has nothing to do with the background either.
+      home.preferences.lastAgent.value = 'studio/default';
+      await tester.pump(Surfaces.pause);
+      expect(home.standbys.last?.name, 'Vera');
+    });
+
+    testWidgets('has the next routine that is worth it', (tester) async {
+      final soon = DateTime.utc(2027, 1, 4, 20, 5);
+      final home = HomeScreen(
+        machines: [
+          HomeScreen.phone(
+            routines: [
+              HomeScreen.planned('Late', DateTime.utc(2027, 1, 4, 19)),
+              HomeScreen.planned('Off', soon, isEnabled: false),
+              HomeScreen.planned(
+                'Mail',
+                soon,
+                timing: const RunEvery(Duration(minutes: 15)),
+              ),
+              HomeScreen.planned(
+                'Pulse',
+                soon,
+                timing: const RunByCron('*/10 * * * *'),
+                last: DateTime.utc(2027, 1, 4, 19, 55),
+              ),
+              briefing,
+              HomeScreen.planned('Holiday', DateTime.utc(2027, 3)),
+            ],
+          ),
+        ],
+      )..surfaces.start();
+      await tester.pump(Surfaces.pause);
+      expect(home.standbys.single?.next, (
+        name: 'Morning briefing',
+        at: DateTime.utc(2027, 1, 5, 7, 30),
+      ));
+    });
+
+    testWidgets('keeps private what the user wants to keep', (tester) async {
+      final home = HomeScreen(
+        machines: [
+          HomeScreen.phone(routines: [briefing]),
+        ],
+      )..showsContent.value = false;
+      home.surfaces.start();
+      await tester.pump(Surfaces.pause);
+      expect(home.standbys.single?.next, isNull);
+    });
+
+    testWidgets('is told only when it changes', (tester) async {
+      final home = HomeScreen()..surfaces.start();
+      await tester.pump(Surfaces.pause);
+      home.waiting.value = [1];
+      await tester.pump(Surfaces.pause);
+      expect(home.standbys, hasLength(1));
+      home.canAnswer.value = false;
+      await tester.pump(Surfaces.pause);
+      expect(home.standbys, hasLength(2));
+      expect(home.standbys.last?.canAnswer, isFalse);
+    });
   });
 }

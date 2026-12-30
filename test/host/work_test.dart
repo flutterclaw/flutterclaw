@@ -249,6 +249,7 @@ void main() {
     late int stops;
     late int refusals;
     late List<bool> running;
+    late String words;
 
     ReachableService create({bool isAndroid = true}) => ReachableService(
       system,
@@ -256,8 +257,8 @@ void main() {
       notice: ({required isWorking, required usesMicrophone}) =>
           NativeServiceNotice(
             title: isWorking ? 'Working' : 'Available',
-            text: '',
-            stopLabel: 'Stop',
+            text: words,
+            stopLabel: isWorking ? 'Stop' : null,
             usesMicrophone: usesMicrophone,
           ),
       isForeground: () => isForeground,
@@ -276,6 +277,7 @@ void main() {
       stops = 0;
       refusals = 0;
       running = [];
+      words = '';
       service = create();
       system.events.listen((event) {
         if (event is ServiceStopped) service.stopped(event.by);
@@ -340,7 +342,6 @@ void main() {
       system.service = NativeServiceNotice(
         title: 'Booted',
         text: '',
-        stopLabel: '',
         usesMicrophone: false,
       );
       service.review();
@@ -349,6 +350,39 @@ void main() {
       service.mode = Availability.whenOpen;
       await pumpEventQueue();
       expect(system.service, isNull);
+    });
+
+    test('what the system started keeps its words until there are better '
+        'ones', () async {
+      system.service = NativeServiceNotice(
+        title: 'Booted',
+        text: 'Next: Morning briefing',
+        usesMicrophone: false,
+      );
+      isForeground = false;
+      service
+        ..found(isRunning: true)
+        ..mode = Availability.always;
+      await pumpEventQueue();
+      expect(system.service?.title, 'Booted');
+      words = 'Next: Evening news';
+      service.wordsChanged();
+      await pumpEventQueue();
+      expect(system.service?.text, 'Next: Evening news');
+    });
+
+    test('words that came before it was found are not lost', () async {
+      system.service = NativeServiceNotice(
+        title: 'Booted',
+        text: '',
+        usesMicrophone: false,
+      );
+      service.wordsChanged();
+      await pumpEventQueue();
+      expect(system.service?.title, 'Booted');
+      service.found(isRunning: true);
+      await pumpEventQueue();
+      expect(system.service?.title, 'Available');
     });
 
     test('stop means stop, until the user opens the app', () async {

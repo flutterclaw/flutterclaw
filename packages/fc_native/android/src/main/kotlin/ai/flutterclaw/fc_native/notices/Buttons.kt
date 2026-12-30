@@ -36,6 +36,7 @@ internal object Buttons {
     private const val HIDDEN = "ai.flutterclaw.fc_native.HIDDEN"
     private const val BUTTON = "button"
     private const val REPLY = "reply"
+    private const val SERVICE = "service"
 
     /** [open] is what a tap on the notification does. */
     fun action(
@@ -77,6 +78,10 @@ internal object Buttons {
         }
     }
 
+    /** For the notification of the service, see `ServiceNotice.hidden`. */
+    fun serviceHidden(context: Context) =
+        hidden(context, NoticeRef(SERVICE, SERVICE, payload = "", isRun = false))
+
     /** For a notification that the user swipes away. */
     fun hidden(context: Context, ref: NoticeRef): PendingIntent {
         val address = Uri.Builder().scheme("fc-notice").appendPath(ref.tag).build()
@@ -92,9 +97,13 @@ internal object Buttons {
         val native = FcNative.of(context)
         val ref = NoticeRef.readFrom(intent)
         if (intent.action == HIDDEN) {
-            native.runs.hidden(ref.id)
-            native.noticeEvents.hidden(ref.id)
-            // Not worth starting Dart for: it hears of it when it runs the next time.
+            if (ref.isRun) {
+                native.runs.hidden(ref.id)
+                // Not worth starting Dart for: it hears of it when it runs the next time.
+                native.noticeEvents.hidden(ref.id)
+            } else {
+                native.service.hidden()
+            }
             pending?.finish()
             return
         }
