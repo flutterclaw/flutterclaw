@@ -10386,7 +10386,7 @@ class WordsDe extends Words {
 
   @override
   String get routinesMayMail =>
-      'Sie liest und sortiert deine E-Mails, ohne dich zu fragen, und kann welche senden. Sobald sie E-Mails von anderen gelesen hat, sendet sie in dieser Ausführung nichts mehr.';
+      'Sie liest und sortiert deine E-Mails, ohne dich zu fragen, und kann welche senden. Niemand prüft eine E-Mail, bevor sie gesendet wird. Sobald sie Text von anderen gelesen hat, sendet sie nur noch an deine eigenen Konten und an Adressen, die in ihrer Aufgabe stehen.';
 
   @override
   String get routinesMayMessages =>
@@ -10451,7 +10451,7 @@ class WordsDe extends Words {
 
   @override
   String get routinesTaintedMail =>
-      'Die letzte Ausführung hat ihre E-Mail nicht gesendet. Sobald eine Routine Text von anderen gelesen hat, sendet sie in dieser Ausführung keine E-Mail mehr. Ihr Ergebnis kann stattdessen an einen Messenger gehen.';
+      'Die letzte Ausführung hat eine E-Mail nicht gesendet. Sie hatte Text von anderen gelesen, und eine Adresse, an die sie schreiben wollte, steht nicht in ihrer Aufgabe. Schreib die ganze Adresse unter „Was soll sie tun?“.';
 
   @override
   String get routinesProblemNoMonths => 'Wähle mindestens einen Monat.';

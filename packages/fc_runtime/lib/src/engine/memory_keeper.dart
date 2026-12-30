@@ -12,8 +12,7 @@ import '../kernel/kernel.dart';
 import '../kernel/ports.dart';
 import '../store/message_store.dart';
 import '../tools/pipeline/untrusted.dart' show untrustedOpening;
-import '../tools/policy/session_state.dart'
-    show showsSecondHandText, showsUntrustedText;
+import '../tools/policy/session_state.dart' show hasReadStrangers;
 import '../tools/policy/surface_resolver.dart';
 import 'accounting.dart';
 import 'compaction_plan.dart';
@@ -184,12 +183,7 @@ final class MemoryKeeper {
   /// owner wrote: everything else could repeat what such a text wants to have
   /// remembered, and there is nobody to ask about it.
   List<HistoryRow> _sourceOf(SessionRecord session, List<HistoryRow> replaced) {
-    final hasStrangers =
-        showsUntrustedText(_kernel, session.id) ||
-        showsSecondHandText(_kernel, session.id) ||
-        _kernel.subagents
-            .of(session.id)
-            .any((child) => showsUntrustedText(_kernel, child.sessionId));
+    final hasStrangers = hasReadStrangers(_kernel, session.id);
     return [
       for (final row in replaced)
         if (!isMachinery(row) &&

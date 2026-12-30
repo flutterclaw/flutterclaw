@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:fc_llm/fc_llm.dart';
 import 'package:meta/meta.dart';
 
@@ -147,6 +149,24 @@ ORDER BY $_place LIMIT ?5''',
         if (tools.contains(call.name)) yield (row.realOrNull('place')!, call);
       }
     }
+  }
+
+  /// The place of the first text in [sessionId] that has one of [markers] in it:
+  /// in the result of a tool, or in what was added to a message. Null when there
+  /// is none.
+  double? firstWith(Iterable<String> markers, String sessionId) {
+    final places = [
+      for (final marker in markers)
+        ?_db
+            .selectOne(
+              'SELECT MIN($_place) AS place FROM messages WHERE session_id = ? '
+              "AND (role = 'tool' AND instr(content, ?) > 0 OR "
+              "role = 'user' AND instr(COALESCE(api_content, ''), ?) > 0)",
+              [sessionId, marker, marker],
+            )
+            ?.realOrNull('place'),
+    ];
+    return places.isEmpty ? null : places.reduce(min);
   }
 
   /// Whether one of [words] stands in a text of [sessionId] before [place], also

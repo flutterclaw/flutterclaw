@@ -67,6 +67,15 @@ bool showsUntrustedText(Kernel kernel, String sessionId) =>
 bool showsSecondHandText(Kernel kernel, String sessionId) =>
     kernel.store.messages.showsText(sessionId, marker: secondHandOpening);
 
+/// Whether something of a stranger can be behind what is said in [sessionId]: it
+/// stands there itself, or one of its subagents has read it.
+bool hasReadStrangers(Kernel kernel, String sessionId) =>
+    showsUntrustedText(kernel, sessionId) ||
+    showsSecondHandText(kernel, sessionId) ||
+    kernel.store.subagents
+        .below(sessionId)
+        .any((child) => showsUntrustedText(kernel, child.sessionId));
+
 /// The states by session id. The least recently used ones are dropped, which
 /// makes the agent ask again and read files again.
 ///

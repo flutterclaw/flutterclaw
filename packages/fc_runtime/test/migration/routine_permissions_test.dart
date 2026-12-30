@@ -169,6 +169,28 @@ void main() {
       expect(sitesOf('brief'), {'other.test', 'api.news.test'});
     });
 
+    test('are also those whose address stands in another one', () async {
+      await update(
+        (chat) => chat
+          ..call('c1', 'web_fetch', {
+            'url': 'https://reader.test/https://news.test/today',
+          }, 'News, and see led.test')
+          ..call('c2', 'web_fetch', {
+            'url':
+                'https://feeds.test/get?url=https%3A%2F%2Frss.test%2Fa%3Fd%3D1',
+          }, 'More')
+          ..call('c3', 'web_fetch', {
+            'url': 'https://reader.test/https://led.test/today',
+          }, 'Hello'),
+      );
+      expect(sitesOf('brief'), {
+        'reader.test',
+        'news.test',
+        'feeds.test',
+        'rss.test',
+      });
+    });
+
     test('are none where nothing was opened', () async {
       await update((chat) => chat.assistant('Look at https://wttr.test'));
       expect(sitesOf('brief'), isEmpty);

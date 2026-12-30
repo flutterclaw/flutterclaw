@@ -10364,7 +10364,7 @@ class WordsIt extends Words {
 
   @override
   String get routinesMayMail =>
-      'Legge e riordina la tua posta senza chiedertelo, e può inviare email. Dopo aver letto email di altri, non invia nulla in quell’esecuzione.';
+      'Legge e riordina la tua posta senza chiedertelo, e può inviare email. Nessuno controlla un’email prima che venga inviata. Dopo aver letto testo di altri, invia solo ai tuoi account e agli indirizzi indicati nella sua attività.';
 
   @override
   String get routinesMayMessages =>
@@ -10428,7 +10428,7 @@ class WordsIt extends Words {
 
   @override
   String get routinesTaintedMail =>
-      'L’ultima esecuzione non ha inviato la sua email. Dopo aver letto testo di altri, una routine non invia email in quell’esecuzione. Il risultato può invece andare a un’app di messaggistica.';
+      'L’ultima esecuzione non ha inviato un’email. Aveva letto testo di altri, e un indirizzo a cui voleva scrivere non è nella sua attività. Scrivi l’indirizzo completo in “Cosa deve fare?”.';
 
   @override
   String get routinesProblemNoMonths => 'Scegli almeno un mese.';

@@ -16,6 +16,11 @@ void main() {
         'pixel:9120',
         'pixel.local:9120',
         'pixel.tail1234.ts.net',
+        // Names that the routers of a home give.
+        'pixel.fritz.box:9120',
+        'pixel.lan',
+        'pixel.home',
+        'pixel.home.arpa',
         'phone.example.com:443',
       ]) {
         expect(rule.allows(host), isTrue, reason: host);
@@ -30,6 +35,8 @@ void main() {
         'evil.example:9120',
         'phone.example.com.evil.example',
         'ts.net.evil.example',
+        'fritz.box.evil.example',
+        'lan.example',
         'user@192.168.1.40',
         '192.168.1.40/path',
         '192.168.1.40.evil.example',

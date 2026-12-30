@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart' show isAtHome;
 
 /// The host of a `Host` header or an authority, in lower case and without port
 /// or brackets. Null when it is malformed.
@@ -38,8 +39,7 @@ final class HostRule {
     if (host == null) return false;
     return InternetAddress.tryParse(host) != null ||
         !host.contains('.') ||
-        host.endsWith('.local') ||
-        host.endsWith('.ts.net') ||
+        isAtHome(Uri(host: host)) ||
         _extra.contains(host);
   }
 }

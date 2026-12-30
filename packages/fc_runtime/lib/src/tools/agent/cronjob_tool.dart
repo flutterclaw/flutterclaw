@@ -7,6 +7,7 @@ import '../../api/prompt.dart';
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../../mcp/mcp_moved_routines.dart';
+import '../../services/cron/cron_notices.dart' show tellSwitchedByRun;
 import '../../services/cron/schedule_text.dart';
 import '../../services/cron/trigger_text.dart';
 import '../policy/surface_resolver.dart' show everyToolset, originOf;
@@ -121,6 +122,23 @@ final class CronjobTool extends Tool
           'Your final reply still arrives. The user can turn it on again.',
       summary: context.say('Ended: {name}', {'name': job.name}),
     );
+  }
+
+  /// Pauses [job], or turns it on again.
+  Future<CronJob> _switched(
+    CronJob job,
+    CronJobState state,
+    ToolContext context,
+  ) async {
+    final saved = await _kernel.cron.save(
+      job.copyWith(state: state),
+      by: _agentOf(context),
+    );
+    final top = originOf(_kernel, context.principal, context.sessionId);
+    if (top.sessionId case final run? when saved.state != job.state) {
+      tellSwitchedByRun(_kernel, saved, run);
+    }
+    return saved;
   }
 
   CronJob? _jobOf(JsonMap arguments) {
@@ -394,19 +412,13 @@ final class CronjobTool extends Tool
         );
       case 'pause':
         return _saved(
-          await _kernel.cron.save(
-            job.copyWith(state: CronJobState.paused),
-            by: by,
-          ),
+          await _switched(job, CronJobState.paused, context),
           'Paused',
           context.say('Paused: {name}', {'name': job.name}),
         );
       case 'resume':
         return _saved(
-          await _kernel.cron.save(
-            job.copyWith(state: CronJobState.active),
-            by: by,
-          ),
+          await _switched(job, CronJobState.active, context),
           'Resumed',
           context.say('Resumed: {name}', {'name': job.name}),
         );

@@ -10364,7 +10364,7 @@ class WordsNl extends Words {
 
   @override
   String get routinesMayMail =>
-      'De routine leest en sorteert je e-mail zonder het te vragen en kan er ook versturen. Zodra ze e-mail van anderen heeft gelezen, verstuurt ze in die uitvoering niets meer.';
+      'De routine leest en sorteert je e-mail zonder het te vragen en kan er ook versturen. Niemand bekijkt een e-mail voordat die wordt verstuurd. Zodra ze tekst van anderen heeft gelezen, verstuurt ze alleen nog naar je eigen accounts en naar adressen in de taak.';
 
   @override
   String get routinesMayMessages =>
@@ -10429,7 +10429,7 @@ class WordsNl extends Words {
 
   @override
   String get routinesTaintedMail =>
-      'De laatste uitvoering heeft haar e-mail niet verstuurd. Zodra een routine tekst van anderen heeft gelezen, verstuurt ze in die uitvoering geen e-mail meer. Het resultaat kan in plaats daarvan naar een berichtenapp gaan.';
+      'De laatste uitvoering heeft een e-mail niet verstuurd. Ze had tekst van anderen gelezen, en een adres waarnaar ze wilde schrijven staat niet in de taak. Schrijf het hele adres onder ‘Wat moet de routine doen?’.';
 
   @override
   String get routinesProblemNoMonths => 'Kies minstens één maand.';

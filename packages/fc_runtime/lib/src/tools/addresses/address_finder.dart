@@ -35,6 +35,24 @@ void findAddresses(
   }
 }
 
+/// The addresses with a scheme that are a part of [url], as they are or in codes.
+/// Some sites send a request on to the address they find in it.
+Set<Uri> addressesInside(Uri url) {
+  final found = <Uri>{};
+  var text = '$url'.split('://').skip(1).join('://');
+  for (var i = 0; i < 3; i++) {
+    findAddresses(text, onlyWithScheme: true, found.add);
+    if (!text.contains('%')) break;
+    try {
+      text = Uri.decodeQueryComponent(text);
+    } on ArgumentError {
+      // Not a code but a percent sign.
+      break;
+    }
+  }
+  return found;
+}
+
 /// Takes one step for each character and builds nothing where no address is.
 void _scan(
   String source,
