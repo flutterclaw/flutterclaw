@@ -53,7 +53,6 @@
   "serverDimWhy": "机の上に置くスマートフォン向けです。画面はほぼ真っ黒のまま点灯し、時刻とエージェントの状態を表示します。",
   "serverNeedsYou": "確認待ち",
   "serverRequests": "{count, plural, other{{count}件のリクエストがあなたを待っています}}",
-  "serverRequestsWhy": "受信箱で回答してください",
   "serverBatteryHeld": "Androidがこのアプリの動作を制限しています",
   "serverBatteryHeldWhy": "メッセージが遅れて届くことがあります。アプリのバックグラウンド実行を許可してください。",
   "serverMessengerProblem": "{name}は対応が必要です",

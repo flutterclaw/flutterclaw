@@ -53,7 +53,6 @@
   "serverDimWhy": "Для телефона, який стоїть на столі: екран увімкнений, майже чорний, на ньому час і стан ваших агентів.",
   "serverNeedsYou": "Чекає на вас",
   "serverRequests": "{count, plural, one{{count} запит чекає на вас} few{{count} запити чекають на вас} many{{count} запитів чекають на вас} other{{count} запиту чекають на вас}}",
-  "serverRequestsWhy": "Дайте відповідь у вхідних",
   "serverBatteryHeld": "Android стримує цей застосунок",
   "serverBatteryHeldWhy": "Повідомлення можуть надходити із запізненням. Дозвольте застосунку працювати у фоні.",
   "serverMessengerProblem": "{name}: потребує уваги",

@@ -1,6 +1,5 @@
 {
   "emailTitle": "Email",
-  "emailNone": "Chưa có tài khoản",
   "emailCount": "{count, plural, other{{count} tài khoản}}",
   "emailEmpty": "Để trợ lý giúp bạn với email",
   "emailEmptyText": "Trợ lý có thể đọc, sắp xếp và viết thư trả lời. Không có gì được gửi đi trước khi bạn xem, trừ khi bạn cho phép.",

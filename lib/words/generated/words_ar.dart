@@ -155,6 +155,47 @@ class WordsAr extends Words {
   String get accountsAdd => 'ربط حساب';
 
   @override
+  String get accountsFirstTitle => 'Connect an AI';
+
+  @override
+  String get accountsFirstText =>
+      'Your assistant needs an AI provider to think with. You pay the provider directly, and some are free to try.';
+
+  @override
+  String get accountsEasiest => 'Easiest';
+
+  @override
+  String get accountsOtherChoices => 'Other choices';
+
+  @override
+  String get accountsAllProviders => 'All AI providers';
+
+  @override
+  String get accountsAllProvidersText =>
+      'The whole list, or AI on your own computer';
+
+  @override
+  String get accountsFreeShort => 'Free to try';
+
+  @override
+  String get accountsNoKeyToCopy => 'No key to copy';
+
+  @override
+  String get accountsNeedsKey => 'Needs a key';
+
+  @override
+  String get accountsPaidByUse => 'Paid by use';
+
+  @override
+  String get accountsPaidByCredit => 'Paid with credit';
+
+  @override
+  String get accountsMakersChatgpt => 'The makers of ChatGPT';
+
+  @override
+  String get accountsMakersClaude => 'The makers of Claude';
+
+  @override
   String get accountsConnected => 'الحسابات';
 
   @override
@@ -527,6 +568,9 @@ class WordsAr extends Words {
   String get accountsOrKey => 'أو استخدم مفتاحًا';
 
   @override
+  String get accountsKeyInstead => 'Use a key instead';
+
+  @override
   String get accountsRegionLabel => 'المنطقة';
 
   @override
@@ -629,6 +673,15 @@ class WordsAr extends Words {
   String get accountsReady => 'يمكن لوكلائك الرد الآن.';
 
   @override
+  String get accountsReadyAssistant => 'Your assistant can answer now.';
+
+  @override
+  String get accountsThinksWith => 'Your assistant thinks with';
+
+  @override
+  String get accountsStillThinksWith => 'Your assistant still thinks with';
+
+  @override
   String get accountsAgentsUse => 'يستخدم وكلاؤك';
 
   @override
@@ -642,6 +695,10 @@ class WordsAr extends Words {
   @override
   String get accountsChangeLater =>
       'يمكنك تغييره في أي وقت من «النماذج والحسابات».';
+
+  @override
+  String get accountsChangeLaterSettings =>
+      'You can change this later in Settings.';
 
   @override
   String get accountsContinue => 'متابعة';
@@ -743,6 +800,13 @@ class WordsAr extends Words {
   @override
   String get accountsCostAnthropic =>
       'تدفع لشركة Anthropic مقابل ما يستخدمه وكلاؤك. اشتراك Claude لا يشمل ذلك.';
+
+  @override
+  String get accountsClaudeCredits => 'Do you have Claude Max, Ultra or Team?';
+
+  @override
+  String get accountsClaudeCreditsText =>
+      'Claim your monthly credits first, then create the key in the same organization.';
 
   @override
   String get accountsCostOpenai =>
@@ -1349,9 +1413,10 @@ class WordsAr extends Words {
   }
 
   @override
-  String agentsHow(String name) {
-    return 'كيف يعمل $name';
-  }
+  String get agentsAdvanced => 'Advanced';
+
+  @override
+  String get agentsAdvancedMore => 'Files, model and what it may do';
 
   @override
   String get agentsPersonality => 'الشخصية';
@@ -2506,6 +2571,9 @@ class WordsAr extends Words {
 
   @override
   String get appServer => 'الخادم';
+
+  @override
+  String get appConnect => 'Connect';
 
   @override
   String get appInbox => 'الوارد';
@@ -5703,6 +5771,23 @@ class WordsAr extends Words {
   String get chatsArchiveEmptyText => 'أرشِف محادثة لإبعادها دون أن تفقدها.';
 
   @override
+  String chatsMoreTitle(String agent) {
+    return 'Get more from $agent';
+  }
+
+  @override
+  String get chatsMoreMessengers => 'Chat from WhatsApp, Telegram and more';
+
+  @override
+  String get chatsMoreApps => 'Let it use your apps';
+
+  @override
+  String get chatsMoreNotices => 'Turn on notifications';
+
+  @override
+  String get chatsMoreClose => 'Hide these suggestions';
+
+  @override
   String get chatsNewsTitle => 'أصبح هاتفك خادمًا الآن';
 
   @override
@@ -6820,9 +6905,6 @@ class WordsAr extends Words {
 
   @override
   String get emailTitle => 'البريد الإلكتروني';
-
-  @override
-  String get emailNone => 'لا يوجد حساب';
 
   @override
   String emailCount(int count) {
@@ -11277,6 +11359,18 @@ class WordsAr extends Words {
   String get serverSwitchOff => 'لا يرد وكلاؤك إلا ما دام التطبيق مفتوحًا.';
 
   @override
+  String get serverAlways => 'Your agents answer even when the app is closed.';
+
+  @override
+  String get serverAlwaysCharging => 'Only while the phone is on a charger.';
+
+  @override
+  String get serverAdvanced => 'Advanced';
+
+  @override
+  String get serverAdvancedWhy => 'Network, access and power';
+
+  @override
   String get serverCharging => 'أثناء الشحن فقط';
 
   @override
@@ -11442,7 +11536,11 @@ class WordsAr extends Words {
   }
 
   @override
-  String get serverRequestsWhy => 'رُدّ عليها في الوارد';
+  String get serverStopped => 'Your agents have stopped';
+
+  @override
+  String get serverStoppedWhy =>
+      'They answer only while the app is open. Tap to start them again.';
 
   @override
   String get serverBatteryHeld => 'Android يبطئ هذا التطبيق';
@@ -11466,9 +11564,15 @@ class WordsAr extends Words {
   String get serverConnect => 'ربط تطبيق مراسلة';
 
   @override
+  String get serverOtherMessengers => 'Other messengers';
+
+  @override
   String serverConnectWhy(String names) {
     return '$names وغيرها';
   }
+
+  @override
+  String get serverEmailNone => 'Agents read and answer your mail';
 
   @override
   String serverFacts(String first, String second) {
@@ -12368,9 +12472,6 @@ class WordsAr extends Words {
     );
     return '$_temp0';
   }
-
-  @override
-  String get settingsOtherMachines => 'أجهزة أخرى';
 
   @override
   String get settingsThisPhone => 'الخادم';
@@ -14047,16 +14148,30 @@ class WordsAr extends Words {
       'يتذكر ما يهمك، ويستخدم أدواتك، وينجز الأمور. هذا الهاتف هو خادمه، لذا يمكنك أن تكتب إليه هنا وفي تطبيقات المراسلة لديك.';
 
   @override
-  String get welcomeSetUp => 'إعداد هذا الهاتف';
+  String get welcomeStart => 'Get started';
 
   @override
-  String get welcomeSetUpAbout => 'تحتاج إلى حساب ذكاء اصطناعي. بعضها مجاني.';
+  String get welcomeNeedsAccount => 'You need an AI account. Some are free.';
+
+  @override
+  String get welcomeOtherWays => 'Other ways to start';
+
+  @override
+  String get welcomeBackupAbout =>
+      'Continue where you left off, on this phone or another one';
 
   @override
   String get welcomeHaveServer => 'لدي خادم Hermes أو OpenClaw';
 
   @override
+  String get welcomeHaveServerAbout => 'Chat with the agents that run there';
+
+  @override
   String get welcomeLookAround => 'ألقِ نظرة أولًا';
+
+  @override
+  String get welcomeLookAroundAbout =>
+      'See the app without setting anything up';
 
   @override
   String welcomePrivacy(String privacy) {
@@ -14075,10 +14190,25 @@ class WordsAr extends Words {
   String get welcomeWaking => 'يستغرق التشغيل الأول وقتًا أطول قليلًا.';
 
   @override
+  String get welcomeNameTitle => 'Name your assistant';
+
+  @override
+  String get welcomeNameAbout => 'You can change this at any time.';
+
+  @override
   String get welcomeName => 'الاسم';
 
   @override
   String get welcomeDefaultName => 'سلطوع';
+
+  @override
+  String get welcomeNameIdeas => 'Nova, Luna, Milo, Max';
+
+  @override
+  String get welcomeCustomize => 'Customize';
+
+  @override
+  String get welcomeCustomizeAbout => 'Color, character and AI provider';
 
   @override
   String get welcomeCharacter => 'الطباع';
@@ -14128,58 +14258,39 @@ class WordsAr extends Words {
   String get welcomeNext => 'متابعة';
 
   @override
-  String get welcomeServer => 'أصبح هاتفك خادمًا الآن';
-
-  @override
-  String get welcomeServerAbout =>
-      'يعيش وكيلك هنا ويرد أيضًا والتطبيق مغلق. أبقِ الهاتف متصلًا بالإنترنت، وعلى الشاحن إن أمكن: فعلى البطارية قد تتأخر الردود بضع دقائق.';
-
-  @override
-  String get welcomeServerAboutApple =>
-      'يعيش وكيلك هنا ويرد أيضًا أثناء استخدامك تطبيقات أخرى أو عندما يكون الهاتف مقفلًا. إذا أنهى iOS التطبيق، فافتحه مرة واحدة. أبقِ الهاتف متصلًا بالإنترنت، وعلى الشاحن إن استطعت.';
-
-  @override
-  String get welcomeServerNotices => 'الإشعارات';
-
-  @override
-  String get welcomeServerNoticesWhy =>
-      'يستطيع وكيلك أن يسألك، وتعلم عندما يحدث خطأ. اضغط للسماح بها.';
-
-  @override
-  String get welcomeServerBattery => 'العمل في الخلفية';
-
-  @override
-  String get welcomeServerBatteryWhy =>
-      'كان Android سيبطئ التطبيق لتوفير البطارية. اضغط للسماح بذلك.';
-
-  @override
-  String get welcomeServerAllowed => 'مسموح';
-
-  @override
-  String get welcomeWrite => 'أين تريد أن تكتب إليه؟';
-
-  @override
-  String get welcomeWriteAbout =>
-      'استخدم تطبيق مراسلة لديك بالفعل. يمكنك ربط المزيد منها لاحقًا، في صفحة «الخادم».';
-
-  @override
-  String get welcomeWriteHere => 'الكتابة في التطبيق';
-
-  @override
-  String welcomeAppsTitle(String name) {
-    return 'هل يُسمح لـ $name باستخدام تطبيقاتك؟';
+  String welcomeAnyTime(String name) {
+    return 'Let $name help you any time';
   }
 
   @override
-  String welcomeAppsAbout(String name) {
-    return 'يستطيع $name فتح التطبيقات الأخرى على هذا الهاتف وقراءتها والنقر والكتابة فيها نيابةً عنك. أنت تسمح بكل تطبيق، وترى ذلك يحدث، ويمكنك إيقافه.';
-  }
+  String get welcomeAnyTimeUsual => 'Let your assistant help you any time';
 
   @override
-  String get welcomeAppsHow => 'أرِني كيف';
+  String get welcomeAnyTimeAbout =>
+      'It can answer and remind you while the app is closed. Allow what you like.';
 
   @override
-  String get welcomeAppsLater => 'ليس الآن';
+  String get welcomeAnyTimeAboutApple =>
+      'It can answer and remind you while you use other apps or the phone is locked. Swiping the app away stops it until you open it again.';
+
+  @override
+  String get welcomeAllowNotices => 'Notifications';
+
+  @override
+  String get welcomeAllowNoticesWhy => 'So it can reach you. Tap to allow.';
+
+  @override
+  String get welcomeAllowBackground => 'Run in the background';
+
+  @override
+  String get welcomeAllowBackgroundWhy =>
+      'So Android doesn’t stop it. Tap to allow.';
+
+  @override
+  String get welcomeAllowed => 'Allowed';
+
+  @override
+  String get welcomeStartChatting => 'Start chatting';
 
   @override
   String get welcomeAccount => 'مزوّد الذكاء الاصطناعي';

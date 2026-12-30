@@ -5,7 +5,6 @@
   "settingsUsage": "Pemakaian",
   "settingsMachines": "Mesin",
   "settingsMachinesCount": "{count, plural, other{{count} mesin}}",
-  "settingsOtherMachines": "Mesin lain",
   "settingsThisPhone": "Server",
   "settingsLending": "Yang boleh dipakai agen",
   "settingsLendingCount": "{count, plural, other{{count} mesin lain}}",

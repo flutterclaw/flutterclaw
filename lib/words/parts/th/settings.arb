@@ -5,7 +5,6 @@
   "settingsUsage": "การใช้งาน",
   "settingsMachines": "เครื่อง",
   "settingsMachinesCount": "{count, plural, other{{count} เครื่อง}}",
-  "settingsOtherMachines": "เครื่องอื่น",
   "settingsThisPhone": "เซิร์ฟเวอร์",
   "settingsLending": "สิ่งที่เอเจนต์ใช้ได้",
   "settingsLendingCount": "{count, plural, other{เครื่องอื่น {count} เครื่อง}}",

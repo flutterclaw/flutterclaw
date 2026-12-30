@@ -48,7 +48,6 @@
   "agentsRoutinePaused": "متوقف مؤقتًا",
   "agentsRoutineFailed": "فشل في المرة الأخيرة",
   "agentsWho": "من هو {name}",
-  "agentsHow": "كيف يعمل {name}",
   "agentsPersonality": "الشخصية",
   "agentsPersonalityNone": "لم تُكتب بعد",
   "agentsPersonalityQuote": "«{text}»",

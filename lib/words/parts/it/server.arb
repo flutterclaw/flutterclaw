@@ -53,7 +53,6 @@
   "serverDimWhy": "Per un telefono appoggiato su una scrivania: lo schermo resta acceso, quasi nero, con l’ora e lo stato dei tuoi agenti.",
   "serverNeedsYou": "Ha bisogno di te",
   "serverRequests": "{count, plural, one{{count} richiesta ti aspetta} other{{count} richieste ti aspettano}}",
-  "serverRequestsWhy": "Rispondi in “In arrivo”",
   "serverBatteryHeld": "Android rallenta questa app",
   "serverBatteryHeldWhy": "I messaggi possono arrivare in ritardo. Consenti all’app di funzionare in background.",
   "serverMessengerProblem": "{name}: da controllare",

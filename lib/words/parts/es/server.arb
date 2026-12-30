@@ -53,7 +53,6 @@
   "serverDimWhy": "Para un teléfono que está sobre un escritorio: la pantalla sigue encendida, casi negra, con la hora y el estado de tus agentes.",
   "serverNeedsYou": "Te necesita",
   "serverRequests": "{count, plural, one{1 solicitud te espera} other{{count} solicitudes te esperan}}",
-  "serverRequestsWhy": "Respóndelas en la bandeja",
   "serverBatteryHeld": "Android frena esta app",
   "serverBatteryHeldWhy": "Los mensajes pueden llegar tarde. Permite que la app funcione en segundo plano.",
   "serverMessengerProblem": "{name} requiere atención",

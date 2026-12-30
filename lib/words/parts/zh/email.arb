@@ -1,6 +1,5 @@
 {
   "emailTitle": "电子邮件",
-  "emailNone": "无账户",
   "emailCount": "{count, plural, other{{count} 个账户}}",
   "emailEmpty": "让智能体帮你处理电子邮件",
   "emailEmptyText": "它们可以阅读、整理邮件并撰写回复。除非你允许，否则在你看过之前不会发送任何内容。",

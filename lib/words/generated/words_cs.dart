@@ -160,6 +160,47 @@ class WordsCs extends Words {
   String get accountsAdd => 'Připojit účet';
 
   @override
+  String get accountsFirstTitle => 'Connect an AI';
+
+  @override
+  String get accountsFirstText =>
+      'Your assistant needs an AI provider to think with. You pay the provider directly, and some are free to try.';
+
+  @override
+  String get accountsEasiest => 'Easiest';
+
+  @override
+  String get accountsOtherChoices => 'Other choices';
+
+  @override
+  String get accountsAllProviders => 'All AI providers';
+
+  @override
+  String get accountsAllProvidersText =>
+      'The whole list, or AI on your own computer';
+
+  @override
+  String get accountsFreeShort => 'Free to try';
+
+  @override
+  String get accountsNoKeyToCopy => 'No key to copy';
+
+  @override
+  String get accountsNeedsKey => 'Needs a key';
+
+  @override
+  String get accountsPaidByUse => 'Paid by use';
+
+  @override
+  String get accountsPaidByCredit => 'Paid with credit';
+
+  @override
+  String get accountsMakersChatgpt => 'The makers of ChatGPT';
+
+  @override
+  String get accountsMakersClaude => 'The makers of Claude';
+
+  @override
   String get accountsConnected => 'Účty';
 
   @override
@@ -536,6 +577,9 @@ class WordsCs extends Words {
   String get accountsOrKey => 'Nebo použijte klíč';
 
   @override
+  String get accountsKeyInstead => 'Use a key instead';
+
+  @override
   String get accountsRegionLabel => 'Region';
 
   @override
@@ -639,6 +683,15 @@ class WordsCs extends Words {
   String get accountsReady => 'Vaši agenti teď mohou odpovídat.';
 
   @override
+  String get accountsReadyAssistant => 'Your assistant can answer now.';
+
+  @override
+  String get accountsThinksWith => 'Your assistant thinks with';
+
+  @override
+  String get accountsStillThinksWith => 'Your assistant still thinks with';
+
+  @override
   String get accountsAgentsUse => 'Vaši agenti používají';
 
   @override
@@ -652,6 +705,10 @@ class WordsCs extends Words {
   @override
   String get accountsChangeLater =>
       'Kdykoli to můžete změnit v části „Modely a účty“.';
+
+  @override
+  String get accountsChangeLaterSettings =>
+      'You can change this later in Settings.';
 
   @override
   String get accountsContinue => 'Pokračovat';
@@ -752,6 +809,13 @@ class WordsCs extends Words {
   @override
   String get accountsCostAnthropic =>
       'Za to, co agenti spotřebují, platíte společnosti Anthropic. Předplatné Claude to nezahrnuje.';
+
+  @override
+  String get accountsClaudeCredits => 'Do you have Claude Max, Ultra or Team?';
+
+  @override
+  String get accountsClaudeCreditsText =>
+      'Claim your monthly credits first, then create the key in the same organization.';
 
   @override
   String get accountsCostOpenai =>
@@ -1357,9 +1421,10 @@ class WordsCs extends Words {
   }
 
   @override
-  String agentsHow(String name) {
-    return 'Jak $name funguje';
-  }
+  String get agentsAdvanced => 'Advanced';
+
+  @override
+  String get agentsAdvancedMore => 'Files, model and what it may do';
 
   @override
   String get agentsPersonality => 'Osobnost';
@@ -2509,6 +2574,9 @@ class WordsCs extends Words {
 
   @override
   String get appServer => 'Server';
+
+  @override
+  String get appConnect => 'Connect';
 
   @override
   String get appInbox => 'Doručené';
@@ -5687,6 +5755,23 @@ class WordsCs extends Words {
       'Archivací chat uklidíte a nepřijdete o něj.';
 
   @override
+  String chatsMoreTitle(String agent) {
+    return 'Get more from $agent';
+  }
+
+  @override
+  String get chatsMoreMessengers => 'Chat from WhatsApp, Telegram and more';
+
+  @override
+  String get chatsMoreApps => 'Let it use your apps';
+
+  @override
+  String get chatsMoreNotices => 'Turn on notifications';
+
+  @override
+  String get chatsMoreClose => 'Hide these suggestions';
+
+  @override
   String get chatsNewsTitle => 'Váš telefon je teď server';
 
   @override
@@ -6804,9 +6889,6 @@ class WordsCs extends Words {
 
   @override
   String get emailTitle => 'E-mail';
-
-  @override
-  String get emailNone => 'Žádný účet';
 
   @override
   String emailCount(int count) {
@@ -11233,6 +11315,18 @@ class WordsCs extends Words {
       'Agenti odpovídají, jen když je aplikace otevřená.';
 
   @override
+  String get serverAlways => 'Your agents answer even when the app is closed.';
+
+  @override
+  String get serverAlwaysCharging => 'Only while the phone is on a charger.';
+
+  @override
+  String get serverAdvanced => 'Advanced';
+
+  @override
+  String get serverAdvancedWhy => 'Network, access and power';
+
+  @override
   String get serverCharging => 'Jen při nabíjení';
 
   @override
@@ -11398,7 +11492,11 @@ class WordsCs extends Words {
   }
 
   @override
-  String get serverRequestsWhy => 'Odpovězte na ně v doručených';
+  String get serverStopped => 'Your agents have stopped';
+
+  @override
+  String get serverStoppedWhy =>
+      'They answer only while the app is open. Tap to start them again.';
 
   @override
   String get serverBatteryHeld => 'Android tuto aplikaci zpomaluje';
@@ -11423,9 +11521,15 @@ class WordsCs extends Words {
   String get serverConnect => 'Připojit komunikační aplikaci';
 
   @override
+  String get serverOtherMessengers => 'Other messengers';
+
+  @override
   String serverConnectWhy(String names) {
     return '$names a další';
   }
+
+  @override
+  String get serverEmailNone => 'Agents read and answer your mail';
 
   @override
   String serverFacts(String first, String second) {
@@ -12319,9 +12423,6 @@ class WordsCs extends Words {
     );
     return '$_temp0';
   }
-
-  @override
-  String get settingsOtherMachines => 'Jiné počítače';
 
   @override
   String get settingsThisPhone => 'Server';
@@ -13982,16 +14083,30 @@ class WordsCs extends Words {
       'Pamatuje si, na čem vám záleží, používá vaše nástroje a dotahuje věci do konce. Tento telefon je jeho server, takže mu můžete psát tady i ve svých komunikačních aplikacích.';
 
   @override
-  String get welcomeSetUp => 'Nastavit tento telefon';
+  String get welcomeStart => 'Get started';
 
   @override
-  String get welcomeSetUpAbout => 'Potřebujete účet AI. Některé jsou zdarma.';
+  String get welcomeNeedsAccount => 'You need an AI account. Some are free.';
+
+  @override
+  String get welcomeOtherWays => 'Other ways to start';
+
+  @override
+  String get welcomeBackupAbout =>
+      'Continue where you left off, on this phone or another one';
 
   @override
   String get welcomeHaveServer => 'Mám server Hermes nebo OpenClaw';
 
   @override
+  String get welcomeHaveServerAbout => 'Chat with the agents that run there';
+
+  @override
   String get welcomeLookAround => 'Nejdřív se porozhlédnout';
+
+  @override
+  String get welcomeLookAroundAbout =>
+      'See the app without setting anything up';
 
   @override
   String welcomePrivacy(String privacy) {
@@ -14010,10 +14125,25 @@ class WordsCs extends Words {
   String get welcomeWaking => 'První spuštění trvá o něco déle.';
 
   @override
+  String get welcomeNameTitle => 'Name your assistant';
+
+  @override
+  String get welcomeNameAbout => 'You can change this at any time.';
+
+  @override
   String get welcomeName => 'Jméno';
 
   @override
   String get welcomeDefaultName => 'Molty';
+
+  @override
+  String get welcomeNameIdeas => 'Nova, Luna, Milo, Max';
+
+  @override
+  String get welcomeCustomize => 'Customize';
+
+  @override
+  String get welcomeCustomizeAbout => 'Color, character and AI provider';
 
   @override
   String get welcomeCharacter => 'Povaha';
@@ -14063,58 +14193,39 @@ class WordsCs extends Words {
   String get welcomeNext => 'Pokračovat';
 
   @override
-  String get welcomeServer => 'Váš telefon je teď server';
-
-  @override
-  String get welcomeServerAbout =>
-      'Váš agent žije tady a odpovídá, i když je aplikace zavřená. Nechte telefon připojený k internetu a pokud možno na nabíječce: na baterii se odpovědi mohou o několik minut opozdit.';
-
-  @override
-  String get welcomeServerAboutApple =>
-      'Váš agent žije tady a odpovídá, i když používáte jiné aplikace nebo je telefon zamčený. Pokud iOS aplikaci ukončí, jednou ji otevřete. Nechte telefon online a pokud možno na nabíječce.';
-
-  @override
-  String get welcomeServerNotices => 'Oznámení';
-
-  @override
-  String get welcomeServerNoticesWhy =>
-      'Agent se vás může zeptat a dozvíte se, když je něco špatně. Klepnutím je povolíte.';
-
-  @override
-  String get welcomeServerBattery => 'Běh na pozadí';
-
-  @override
-  String get welcomeServerBatteryWhy =>
-      'Android by aplikaci zpomaloval kvůli úspoře baterie. Klepnutím to povolíte.';
-
-  @override
-  String get welcomeServerAllowed => 'Povoleno';
-
-  @override
-  String get welcomeWrite => 'Kde mu chcete psát?';
-
-  @override
-  String get welcomeWriteAbout =>
-      'Použijte komunikační aplikaci, kterou už máte. Další můžete připojit později na stránce „Server“.';
-
-  @override
-  String get welcomeWriteHere => 'Psát v aplikaci';
-
-  @override
-  String welcomeAppsTitle(String name) {
-    return 'Smí $name používat vaše aplikace?';
+  String welcomeAnyTime(String name) {
+    return 'Let $name help you any time';
   }
 
   @override
-  String welcomeAppsAbout(String name) {
-    return '$name může v tomto telefonu otevírat jiné aplikace, číst je, klepat a psát za vás. Každou aplikaci povolujete zvlášť, vidíte, co se děje, a můžete to zastavit.';
-  }
+  String get welcomeAnyTimeUsual => 'Let your assistant help you any time';
 
   @override
-  String get welcomeAppsHow => 'Ukázat jak';
+  String get welcomeAnyTimeAbout =>
+      'It can answer and remind you while the app is closed. Allow what you like.';
 
   @override
-  String get welcomeAppsLater => 'Teď ne';
+  String get welcomeAnyTimeAboutApple =>
+      'It can answer and remind you while you use other apps or the phone is locked. Swiping the app away stops it until you open it again.';
+
+  @override
+  String get welcomeAllowNotices => 'Notifications';
+
+  @override
+  String get welcomeAllowNoticesWhy => 'So it can reach you. Tap to allow.';
+
+  @override
+  String get welcomeAllowBackground => 'Run in the background';
+
+  @override
+  String get welcomeAllowBackgroundWhy =>
+      'So Android doesn’t stop it. Tap to allow.';
+
+  @override
+  String get welcomeAllowed => 'Allowed';
+
+  @override
+  String get welcomeStartChatting => 'Start chatting';
 
   @override
   String get welcomeAccount => 'Poskytovatel AI';

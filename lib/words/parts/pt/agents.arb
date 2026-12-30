@@ -48,7 +48,6 @@
   "agentsRoutinePaused": "Pausada",
   "agentsRoutineFailed": "Falhou na última vez",
   "agentsWho": "Quem é {name}",
-  "agentsHow": "Como {name} funciona",
   "agentsPersonality": "Personalidade",
   "agentsPersonalityNone": "Ainda não foi escrita",
   "agentsPersonalityQuote": "“{text}”",

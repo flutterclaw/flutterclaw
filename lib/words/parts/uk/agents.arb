@@ -48,7 +48,6 @@
   "agentsRoutinePaused": "Призупинено",
   "agentsRoutineFailed": "Минулого разу — помилка",
   "agentsWho": "Про агента {name}",
-  "agentsHow": "Як працює {name}",
   "agentsPersonality": "Характер",
   "agentsPersonalityNone": "Ще не написано",
   "agentsPersonalityQuote": "«{text}»",

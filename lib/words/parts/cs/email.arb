@@ -1,6 +1,5 @@
 {
   "emailTitle": "E-mail",
-  "emailNone": "Žádný účet",
   "emailCount": "{count, plural, one{{count} účet} few{{count} účty} many{{count} účtu} other{{count} účtů}}",
   "emailEmpty": "Nechte agenty pomáhat s e-mailem",
   "emailEmptyText": "Mohou ho číst, třídit a psát odpovědi. Nic se neodešle, dokud to neuvidíte, pokud to nepovolíte.",

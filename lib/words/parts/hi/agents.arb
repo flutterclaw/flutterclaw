@@ -48,7 +48,6 @@
   "agentsRoutinePaused": "पॉज़ है",
   "agentsRoutineFailed": "पिछली बार विफल",
   "agentsWho": "{name} कौन है",
-  "agentsHow": "{name} के काम करने का तरीका",
   "agentsPersonality": "व्यक्तित्व",
   "agentsPersonalityNone": "अभी लिखा नहीं गया",
   "agentsPersonalityQuote": "“{text}”",

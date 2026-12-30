@@ -5,7 +5,6 @@
   "settingsUsage": "Consumo",
   "settingsMachines": "Equipos",
   "settingsMachinesCount": "{count, plural, one{{count} equipo} other{{count} equipos}}",
-  "settingsOtherMachines": "Otros equipos",
   "settingsThisPhone": "Servidor",
   "settingsLending": "Acceso de los agentes",
   "settingsLendingCount": "{count, plural, one{1 equipo más} other{{count} equipos más}}",

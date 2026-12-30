@@ -53,7 +53,6 @@
   "serverDimWhy": "适合立在桌上的手机：屏幕保持亮着，几乎全黑，显示时间和智能体的状态。",
   "serverNeedsYou": "等你回应",
   "serverRequests": "{count, plural, other{{count} 个请求在等你}}",
-  "serverRequestsWhy": "请在收件箱中回应",
   "serverBatteryHeld": "Android 限制了本应用",
   "serverBatteryHeldWhy": "消息可能会迟到。请允许应用在后台运行。",
   "serverMessengerProblem": "{name} 需要检查",

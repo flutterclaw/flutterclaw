@@ -48,7 +48,6 @@
   "agentsRoutinePaused": "หยุดชั่วคราว",
   "agentsRoutineFailed": "รอบล่าสุดล้มเหลว",
   "agentsWho": "{name} เป็นใคร",
-  "agentsHow": "{name} ทำงานอย่างไร",
   "agentsPersonality": "บุคลิก",
   "agentsPersonalityNone": "ยังไม่ได้เขียน",
   "agentsPersonalityQuote": "“{text}”",

@@ -53,7 +53,6 @@
   "serverDimWhy": "Para um celular que fica sobre uma mesa: a tela continua ligada, quase preta, com a hora e a situação dos seus agentes.",
   "serverNeedsYou": "Precisa de você",
   "serverRequests": "{count, plural, one{{count} pedido espera você} many{{count} de pedidos esperam você} other{{count} pedidos esperam você}}",
-  "serverRequestsWhy": "Responda a eles em “Entrada”",
   "serverBatteryHeld": "O Android deixa este app mais lento",
   "serverBatteryHeldWhy": "As mensagens podem chegar atrasadas. Permita que o app funcione em segundo plano.",
   "serverMessengerProblem": "{name} requer atenção",

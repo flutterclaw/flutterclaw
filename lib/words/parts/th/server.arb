@@ -53,7 +53,6 @@
   "serverDimWhy": "สำหรับโทรศัพท์ที่ตั้งบนโต๊ะ: หน้าจอเปิดค้างไว้เกือบมืดสนิท แสดงเวลาและสถานะของเอเจนต์ของคุณ",
   "serverNeedsYou": "รอคุณอยู่",
   "serverRequests": "{count, plural, other{{count} คำขอรอคุณอยู่}}",
-  "serverRequestsWhy": "ตอบในกล่องเข้า",
   "serverBatteryHeld": "Android ทำให้แอปนี้ช้าลง",
   "serverBatteryHeldWhy": "ข้อความอาจมาช้า อนุญาตให้แอปทำงานในเบื้องหลัง",
   "serverMessengerProblem": "{name} ต้องตรวจสอบ",

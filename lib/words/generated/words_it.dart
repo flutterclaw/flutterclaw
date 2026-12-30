@@ -162,6 +162,47 @@ class WordsIt extends Words {
   String get accountsAdd => 'Collega un account';
 
   @override
+  String get accountsFirstTitle => 'Connect an AI';
+
+  @override
+  String get accountsFirstText =>
+      'Your assistant needs an AI provider to think with. You pay the provider directly, and some are free to try.';
+
+  @override
+  String get accountsEasiest => 'Easiest';
+
+  @override
+  String get accountsOtherChoices => 'Other choices';
+
+  @override
+  String get accountsAllProviders => 'All AI providers';
+
+  @override
+  String get accountsAllProvidersText =>
+      'The whole list, or AI on your own computer';
+
+  @override
+  String get accountsFreeShort => 'Free to try';
+
+  @override
+  String get accountsNoKeyToCopy => 'No key to copy';
+
+  @override
+  String get accountsNeedsKey => 'Needs a key';
+
+  @override
+  String get accountsPaidByUse => 'Paid by use';
+
+  @override
+  String get accountsPaidByCredit => 'Paid with credit';
+
+  @override
+  String get accountsMakersChatgpt => 'The makers of ChatGPT';
+
+  @override
+  String get accountsMakersClaude => 'The makers of Claude';
+
+  @override
   String get accountsConnected => 'Account';
 
   @override
@@ -531,6 +572,9 @@ class WordsIt extends Words {
   String get accountsOrKey => 'Oppure usa una chiave';
 
   @override
+  String get accountsKeyInstead => 'Use a key instead';
+
+  @override
   String get accountsRegionLabel => 'Regione';
 
   @override
@@ -635,6 +679,15 @@ class WordsIt extends Words {
   String get accountsReady => 'Ora i tuoi agenti possono rispondere.';
 
   @override
+  String get accountsReadyAssistant => 'Your assistant can answer now.';
+
+  @override
+  String get accountsThinksWith => 'Your assistant thinks with';
+
+  @override
+  String get accountsStillThinksWith => 'Your assistant still thinks with';
+
+  @override
   String get accountsAgentsUse => 'I tuoi agenti usano';
 
   @override
@@ -648,6 +701,10 @@ class WordsIt extends Words {
   @override
   String get accountsChangeLater =>
       'Puoi cambiarlo in qualsiasi momento in “Modelli e account”.';
+
+  @override
+  String get accountsChangeLaterSettings =>
+      'You can change this later in Settings.';
 
   @override
   String get accountsContinue => 'Continua';
@@ -746,6 +803,13 @@ class WordsIt extends Words {
   @override
   String get accountsCostAnthropic =>
       'Paghi ad Anthropic ciò che usano i tuoi agenti. L’abbonamento Claude non lo include.';
+
+  @override
+  String get accountsClaudeCredits => 'Do you have Claude Max, Ultra or Team?';
+
+  @override
+  String get accountsClaudeCreditsText =>
+      'Claim your monthly credits first, then create the key in the same organization.';
 
   @override
   String get accountsCostOpenai =>
@@ -1353,9 +1417,10 @@ class WordsIt extends Words {
   }
 
   @override
-  String agentsHow(String name) {
-    return 'Come lavora $name';
-  }
+  String get agentsAdvanced => 'Advanced';
+
+  @override
+  String get agentsAdvancedMore => 'Files, model and what it may do';
 
   @override
   String get agentsPersonality => 'Personalità';
@@ -2500,6 +2565,9 @@ class WordsIt extends Words {
 
   @override
   String get appServer => 'Server';
+
+  @override
+  String get appConnect => 'Connect';
 
   @override
   String get appInbox => 'In arrivo';
@@ -5649,6 +5717,23 @@ class WordsIt extends Words {
       'Archivia una chat per metterla da parte senza perderla.';
 
   @override
+  String chatsMoreTitle(String agent) {
+    return 'Get more from $agent';
+  }
+
+  @override
+  String get chatsMoreMessengers => 'Chat from WhatsApp, Telegram and more';
+
+  @override
+  String get chatsMoreApps => 'Let it use your apps';
+
+  @override
+  String get chatsMoreNotices => 'Turn on notifications';
+
+  @override
+  String get chatsMoreClose => 'Hide these suggestions';
+
+  @override
   String get chatsNewsTitle => 'Ora il tuo telefono è un server';
 
   @override
@@ -6768,9 +6853,6 @@ class WordsIt extends Words {
 
   @override
   String get emailTitle => 'Email';
-
-  @override
-  String get emailNone => 'Nessun account';
 
   @override
   String emailCount(int count) {
@@ -11161,6 +11243,18 @@ class WordsIt extends Words {
       'I tuoi agenti rispondono solo mentre l’app è aperta.';
 
   @override
+  String get serverAlways => 'Your agents answer even when the app is closed.';
+
+  @override
+  String get serverAlwaysCharging => 'Only while the phone is on a charger.';
+
+  @override
+  String get serverAdvanced => 'Advanced';
+
+  @override
+  String get serverAdvancedWhy => 'Network, access and power';
+
+  @override
   String get serverCharging => 'Solo in carica';
 
   @override
@@ -11328,7 +11422,11 @@ class WordsIt extends Words {
   }
 
   @override
-  String get serverRequestsWhy => 'Rispondi in “In arrivo”';
+  String get serverStopped => 'Your agents have stopped';
+
+  @override
+  String get serverStoppedWhy =>
+      'They answer only while the app is open. Tap to start them again.';
 
   @override
   String get serverBatteryHeld => 'Android rallenta questa app';
@@ -11353,9 +11451,15 @@ class WordsIt extends Words {
   String get serverConnect => 'Collega un’app di messaggistica';
 
   @override
+  String get serverOtherMessengers => 'Other messengers';
+
+  @override
   String serverConnectWhy(String names) {
     return '$names e altre';
   }
+
+  @override
+  String get serverEmailNone => 'Agents read and answer your mail';
 
   @override
   String serverFacts(String first, String second) {
@@ -12240,9 +12344,6 @@ class WordsIt extends Words {
     );
     return '$_temp0';
   }
-
-  @override
-  String get settingsOtherMachines => 'Altre macchine';
 
   @override
   String get settingsThisPhone => 'Server';
@@ -13915,17 +14016,30 @@ class WordsIt extends Words {
       'Ricorda ciò che conta per te, usa i tuoi strumenti e porta a termine le cose. Questo telefono è il suo server, quindi puoi scrivergli qui e nelle tue app di messaggistica.';
 
   @override
-  String get welcomeSetUp => 'Configura questo telefono';
+  String get welcomeStart => 'Get started';
 
   @override
-  String get welcomeSetUpAbout =>
-      'Ti serve un account IA. Alcuni sono gratuiti.';
+  String get welcomeNeedsAccount => 'You need an AI account. Some are free.';
+
+  @override
+  String get welcomeOtherWays => 'Other ways to start';
+
+  @override
+  String get welcomeBackupAbout =>
+      'Continue where you left off, on this phone or another one';
 
   @override
   String get welcomeHaveServer => 'Ho un server Hermes o OpenClaw';
 
   @override
+  String get welcomeHaveServerAbout => 'Chat with the agents that run there';
+
+  @override
   String get welcomeLookAround => 'Prima dai un’occhiata';
+
+  @override
+  String get welcomeLookAroundAbout =>
+      'See the app without setting anything up';
 
   @override
   String welcomePrivacy(String privacy) {
@@ -13944,10 +14058,25 @@ class WordsIt extends Words {
   String get welcomeWaking => 'Il primo avvio richiede un po’ di più.';
 
   @override
+  String get welcomeNameTitle => 'Name your assistant';
+
+  @override
+  String get welcomeNameAbout => 'You can change this at any time.';
+
+  @override
   String get welcomeName => 'Nome';
 
   @override
   String get welcomeDefaultName => 'Molty';
+
+  @override
+  String get welcomeNameIdeas => 'Nova, Luna, Milo, Max';
+
+  @override
+  String get welcomeCustomize => 'Customize';
+
+  @override
+  String get welcomeCustomizeAbout => 'Color, character and AI provider';
 
   @override
   String get welcomeCharacter => 'Carattere';
@@ -13997,58 +14126,39 @@ class WordsIt extends Words {
   String get welcomeNext => 'Continua';
 
   @override
-  String get welcomeServer => 'Ora il tuo telefono è un server';
-
-  @override
-  String get welcomeServerAbout =>
-      'Il tuo agente vive qui e risponde anche con l’app chiusa. Tieni il telefono online e, se puoi, in carica: a batteria le risposte possono arrivare con qualche minuto di ritardo.';
-
-  @override
-  String get welcomeServerAboutApple =>
-      'Il tuo agente vive qui e risponde anche mentre usi altre app o il telefono è bloccato. Se iOS chiude l’app, aprila una volta. Tieni il telefono connesso a internet e, se puoi, in carica.';
-
-  @override
-  String get welcomeServerNotices => 'Notifiche';
-
-  @override
-  String get welcomeServerNoticesWhy =>
-      'Il tuo agente può farti domande e tu vieni a sapere quando qualcosa non va. Tocca per consentirle.';
-
-  @override
-  String get welcomeServerBattery => 'Funzionare in background';
-
-  @override
-  String get welcomeServerBatteryWhy =>
-      'Android rallenterebbe l’app per risparmiare batteria. Tocca per consentirlo.';
-
-  @override
-  String get welcomeServerAllowed => 'Consentito';
-
-  @override
-  String get welcomeWrite => 'Dove vuoi scrivergli?';
-
-  @override
-  String get welcomeWriteAbout =>
-      'Usa un’app di messaggistica che hai già. Potrai collegarne altre più tardi, nella pagina “Server”.';
-
-  @override
-  String get welcomeWriteHere => 'Scrivi nell’app';
-
-  @override
-  String welcomeAppsTitle(String name) {
-    return '$name può usare le tue app?';
+  String welcomeAnyTime(String name) {
+    return 'Let $name help you any time';
   }
 
   @override
-  String welcomeAppsAbout(String name) {
-    return '$name può aprire altre app su questo telefono, leggerle, toccare e scrivere per te. Tu consenti ogni app, vedi cosa succede e puoi fermare tutto.';
-  }
+  String get welcomeAnyTimeUsual => 'Let your assistant help you any time';
 
   @override
-  String get welcomeAppsHow => 'Mostrami come';
+  String get welcomeAnyTimeAbout =>
+      'It can answer and remind you while the app is closed. Allow what you like.';
 
   @override
-  String get welcomeAppsLater => 'Non ora';
+  String get welcomeAnyTimeAboutApple =>
+      'It can answer and remind you while you use other apps or the phone is locked. Swiping the app away stops it until you open it again.';
+
+  @override
+  String get welcomeAllowNotices => 'Notifications';
+
+  @override
+  String get welcomeAllowNoticesWhy => 'So it can reach you. Tap to allow.';
+
+  @override
+  String get welcomeAllowBackground => 'Run in the background';
+
+  @override
+  String get welcomeAllowBackgroundWhy =>
+      'So Android doesn’t stop it. Tap to allow.';
+
+  @override
+  String get welcomeAllowed => 'Allowed';
+
+  @override
+  String get welcomeStartChatting => 'Start chatting';
 
   @override
   String get welcomeAccount => 'Fornitore di IA';

@@ -48,7 +48,6 @@
   "agentsRoutinePaused": "Đã tạm dừng",
   "agentsRoutineFailed": "Lần trước không thành công",
   "agentsWho": "{name} là ai",
-  "agentsHow": "Cách {name} làm việc",
   "agentsPersonality": "Tính cách",
   "agentsPersonalityNone": "Chưa viết",
   "agentsPersonalityQuote": "“{text}”",

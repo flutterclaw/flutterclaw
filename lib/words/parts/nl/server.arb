@@ -53,7 +53,6 @@
   "serverDimWhy": "Voor een telefoon die op een bureau staat: het scherm blijft aan, bijna zwart, met de tijd en hoe het met je agents gaat.",
   "serverNeedsYou": "Heeft je nodig",
   "serverRequests": "{count, plural, one{{count} verzoek wacht op je} other{{count} verzoeken wachten op je}}",
-  "serverRequestsWhy": "Beantwoord ze in de inbox",
   "serverBatteryHeld": "Android remt deze app af",
   "serverBatteryHeldWhy": "Berichten kunnen te laat aankomen. Sta toe dat de app op de achtergrond draait.",
   "serverMessengerProblem": "{name} vraagt aandacht",

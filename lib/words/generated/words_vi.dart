@@ -160,6 +160,47 @@ class WordsVi extends Words {
   String get accountsAdd => 'Kết nối tài khoản';
 
   @override
+  String get accountsFirstTitle => 'Connect an AI';
+
+  @override
+  String get accountsFirstText =>
+      'Your assistant needs an AI provider to think with. You pay the provider directly, and some are free to try.';
+
+  @override
+  String get accountsEasiest => 'Easiest';
+
+  @override
+  String get accountsOtherChoices => 'Other choices';
+
+  @override
+  String get accountsAllProviders => 'All AI providers';
+
+  @override
+  String get accountsAllProvidersText =>
+      'The whole list, or AI on your own computer';
+
+  @override
+  String get accountsFreeShort => 'Free to try';
+
+  @override
+  String get accountsNoKeyToCopy => 'No key to copy';
+
+  @override
+  String get accountsNeedsKey => 'Needs a key';
+
+  @override
+  String get accountsPaidByUse => 'Paid by use';
+
+  @override
+  String get accountsPaidByCredit => 'Paid with credit';
+
+  @override
+  String get accountsMakersChatgpt => 'The makers of ChatGPT';
+
+  @override
+  String get accountsMakersClaude => 'The makers of Claude';
+
+  @override
   String get accountsConnected => 'Tài khoản';
 
   @override
@@ -526,6 +567,9 @@ class WordsVi extends Words {
   String get accountsOrKey => 'Hoặc dùng khóa';
 
   @override
+  String get accountsKeyInstead => 'Use a key instead';
+
+  @override
   String get accountsRegionLabel => 'Vùng';
 
   @override
@@ -629,6 +673,15 @@ class WordsVi extends Words {
   String get accountsReady => 'Trợ lý của bạn giờ đã có thể trả lời.';
 
   @override
+  String get accountsReadyAssistant => 'Your assistant can answer now.';
+
+  @override
+  String get accountsThinksWith => 'Your assistant thinks with';
+
+  @override
+  String get accountsStillThinksWith => 'Your assistant still thinks with';
+
+  @override
   String get accountsAgentsUse => 'Trợ lý của bạn dùng';
 
   @override
@@ -642,6 +695,10 @@ class WordsVi extends Words {
   @override
   String get accountsChangeLater =>
       'Bạn có thể đổi bất cứ lúc nào trong “Mô hình và tài khoản”.';
+
+  @override
+  String get accountsChangeLaterSettings =>
+      'You can change this later in Settings.';
 
   @override
   String get accountsContinue => 'Tiếp tục';
@@ -739,6 +796,13 @@ class WordsVi extends Words {
   @override
   String get accountsCostAnthropic =>
       'Bạn trả tiền cho Anthropic theo mức trợ lý dùng. Gói đăng ký Claude không bao gồm khoản này.';
+
+  @override
+  String get accountsClaudeCredits => 'Do you have Claude Max, Ultra or Team?';
+
+  @override
+  String get accountsClaudeCreditsText =>
+      'Claim your monthly credits first, then create the key in the same organization.';
 
   @override
   String get accountsCostOpenai =>
@@ -1345,9 +1409,10 @@ class WordsVi extends Words {
   }
 
   @override
-  String agentsHow(String name) {
-    return 'Cách $name làm việc';
-  }
+  String get agentsAdvanced => 'Advanced';
+
+  @override
+  String get agentsAdvancedMore => 'Files, model and what it may do';
 
   @override
   String get agentsPersonality => 'Tính cách';
@@ -2484,6 +2549,9 @@ class WordsVi extends Words {
 
   @override
   String get appServer => 'Máy chủ';
+
+  @override
+  String get appConnect => 'Connect';
 
   @override
   String get appInbox => 'Hộp thư';
@@ -5607,6 +5675,23 @@ class WordsVi extends Words {
       'Lưu trữ đoạn chat để cất đi mà không mất.';
 
   @override
+  String chatsMoreTitle(String agent) {
+    return 'Get more from $agent';
+  }
+
+  @override
+  String get chatsMoreMessengers => 'Chat from WhatsApp, Telegram and more';
+
+  @override
+  String get chatsMoreApps => 'Let it use your apps';
+
+  @override
+  String get chatsMoreNotices => 'Turn on notifications';
+
+  @override
+  String get chatsMoreClose => 'Hide these suggestions';
+
+  @override
   String get chatsNewsTitle => 'Điện thoại của bạn giờ là máy chủ';
 
   @override
@@ -6726,9 +6811,6 @@ class WordsVi extends Words {
 
   @override
   String get emailTitle => 'Email';
-
-  @override
-  String get emailNone => 'Chưa có tài khoản';
 
   @override
   String emailCount(int count) {
@@ -11076,6 +11158,18 @@ class WordsVi extends Words {
   String get serverSwitchOff => 'Các trợ lý chỉ trả lời khi ứng dụng đang mở.';
 
   @override
+  String get serverAlways => 'Your agents answer even when the app is closed.';
+
+  @override
+  String get serverAlwaysCharging => 'Only while the phone is on a charger.';
+
+  @override
+  String get serverAdvanced => 'Advanced';
+
+  @override
+  String get serverAdvancedWhy => 'Network, access and power';
+
+  @override
   String get serverCharging => 'Chỉ khi đang sạc';
 
   @override
@@ -11238,7 +11332,11 @@ class WordsVi extends Words {
   }
 
   @override
-  String get serverRequestsWhy => 'Trả lời trong hộp thư';
+  String get serverStopped => 'Your agents have stopped';
+
+  @override
+  String get serverStoppedWhy =>
+      'They answer only while the app is open. Tap to start them again.';
 
   @override
   String get serverBatteryHeld => 'Android làm chậm ứng dụng này';
@@ -11263,9 +11361,15 @@ class WordsVi extends Words {
   String get serverConnect => 'Kết nối ứng dụng nhắn tin';
 
   @override
+  String get serverOtherMessengers => 'Other messengers';
+
+  @override
   String serverConnectWhy(String names) {
     return '$names và ứng dụng khác';
   }
+
+  @override
+  String get serverEmailNone => 'Agents read and answer your mail';
 
   @override
   String serverFacts(String first, String second) {
@@ -12138,9 +12242,6 @@ class WordsVi extends Words {
     );
     return '$_temp0';
   }
-
-  @override
-  String get settingsOtherMachines => 'Máy khác';
 
   @override
   String get settingsThisPhone => 'Máy chủ';
@@ -13785,16 +13886,30 @@ class WordsVi extends Words {
       'Trợ lý nhớ những điều quan trọng với bạn, dùng công cụ của bạn và làm được việc. Điện thoại này là máy chủ của trợ lý, nên bạn có thể nhắn cho trợ lý ở đây và trong các ứng dụng nhắn tin.';
 
   @override
-  String get welcomeSetUp => 'Thiết lập điện thoại này';
+  String get welcomeStart => 'Get started';
 
   @override
-  String get welcomeSetUpAbout => 'Bạn cần một tài khoản AI. Có loại miễn phí.';
+  String get welcomeNeedsAccount => 'You need an AI account. Some are free.';
+
+  @override
+  String get welcomeOtherWays => 'Other ways to start';
+
+  @override
+  String get welcomeBackupAbout =>
+      'Continue where you left off, on this phone or another one';
 
   @override
   String get welcomeHaveServer => 'Tôi có máy chủ Hermes hoặc OpenClaw';
 
   @override
+  String get welcomeHaveServerAbout => 'Chat with the agents that run there';
+
+  @override
   String get welcomeLookAround => 'Xem qua trước';
+
+  @override
+  String get welcomeLookAroundAbout =>
+      'See the app without setting anything up';
 
   @override
   String welcomePrivacy(String privacy) {
@@ -13813,10 +13928,25 @@ class WordsVi extends Words {
   String get welcomeWaking => 'Lần khởi động đầu tiên lâu hơn một chút.';
 
   @override
+  String get welcomeNameTitle => 'Name your assistant';
+
+  @override
+  String get welcomeNameAbout => 'You can change this at any time.';
+
+  @override
   String get welcomeName => 'Tên';
 
   @override
   String get welcomeDefaultName => 'Tôm';
+
+  @override
+  String get welcomeNameIdeas => 'Nova, Luna, Milo, Max';
+
+  @override
+  String get welcomeCustomize => 'Customize';
+
+  @override
+  String get welcomeCustomizeAbout => 'Color, character and AI provider';
 
   @override
   String get welcomeCharacter => 'Tính cách';
@@ -13866,58 +13996,39 @@ class WordsVi extends Words {
   String get welcomeNext => 'Tiếp tục';
 
   @override
-  String get welcomeServer => 'Điện thoại của bạn giờ là máy chủ';
-
-  @override
-  String get welcomeServerAbout =>
-      'Trợ lý của bạn sống ở đây và trả lời cả khi ứng dụng đã đóng. Hãy để điện thoại luôn có mạng, và cắm sạc nếu được: khi dùng pin, câu trả lời có thể trễ vài phút.';
-
-  @override
-  String get welcomeServerAboutApple =>
-      'Trợ lý của bạn sống ở đây và vẫn trả lời khi bạn dùng ứng dụng khác hoặc khi điện thoại bị khóa. Nếu iOS đóng ứng dụng, hãy mở nó một lần. Giữ điện thoại có mạng, và cắm sạc nếu được.';
-
-  @override
-  String get welcomeServerNotices => 'Thông báo';
-
-  @override
-  String get welcomeServerNoticesWhy =>
-      'Trợ lý có thể hỏi bạn, và bạn biết khi có gì đó không ổn. Chạm để cho phép.';
-
-  @override
-  String get welcomeServerBattery => 'Chạy nền';
-
-  @override
-  String get welcomeServerBatteryWhy =>
-      'Android sẽ làm chậm ứng dụng để tiết kiệm pin. Chạm để cho phép.';
-
-  @override
-  String get welcomeServerAllowed => 'Được phép';
-
-  @override
-  String get welcomeWrite => 'Bạn muốn nhắn cho trợ lý ở đâu?';
-
-  @override
-  String get welcomeWriteAbout =>
-      'Dùng một ứng dụng nhắn tin bạn đã có. Sau này bạn có thể kết nối thêm, ở trang “Máy chủ”.';
-
-  @override
-  String get welcomeWriteHere => 'Nhắn trong ứng dụng';
-
-  @override
-  String welcomeAppsTitle(String name) {
-    return 'Cho phép $name dùng các ứng dụng của bạn?';
+  String welcomeAnyTime(String name) {
+    return 'Let $name help you any time';
   }
 
   @override
-  String welcomeAppsAbout(String name) {
-    return '$name có thể mở các ứng dụng khác trên điện thoại này, đọc, chạm và gõ thay bạn. Bạn cho phép từng ứng dụng, bạn thấy việc đang diễn ra, và bạn có thể dừng lại.';
-  }
+  String get welcomeAnyTimeUsual => 'Let your assistant help you any time';
 
   @override
-  String get welcomeAppsHow => 'Chỉ cách cho tôi';
+  String get welcomeAnyTimeAbout =>
+      'It can answer and remind you while the app is closed. Allow what you like.';
 
   @override
-  String get welcomeAppsLater => 'Để sau';
+  String get welcomeAnyTimeAboutApple =>
+      'It can answer and remind you while you use other apps or the phone is locked. Swiping the app away stops it until you open it again.';
+
+  @override
+  String get welcomeAllowNotices => 'Notifications';
+
+  @override
+  String get welcomeAllowNoticesWhy => 'So it can reach you. Tap to allow.';
+
+  @override
+  String get welcomeAllowBackground => 'Run in the background';
+
+  @override
+  String get welcomeAllowBackgroundWhy =>
+      'So Android doesn’t stop it. Tap to allow.';
+
+  @override
+  String get welcomeAllowed => 'Allowed';
+
+  @override
+  String get welcomeStartChatting => 'Start chatting';
 
   @override
   String get welcomeAccount => 'Nhà cung cấp AI';

@@ -53,7 +53,6 @@
   "serverDimWhy": "Für ein Telefon, das auf einem Schreibtisch steht: Der Bildschirm bleibt an, fast schwarz, mit der Uhrzeit und dem Zustand deiner Agenten.",
   "serverNeedsYou": "Braucht dich",
   "serverRequests": "{count, plural, one{{count} Anfrage wartet auf dich} other{{count} Anfragen warten auf dich}}",
-  "serverRequestsWhy": "Beantworte sie im Eingang",
   "serverBatteryHeld": "Android bremst diese App",
   "serverBatteryHeldWhy": "Nachrichten können verspätet ankommen. Erlaube der App, im Hintergrund zu laufen.",
   "serverMessengerProblem": "{name}: bitte prüfen",

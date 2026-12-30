@@ -5,7 +5,6 @@
   "settingsUsage": "Consumo",
   "settingsMachines": "Macchine",
   "settingsMachinesCount": "{count, plural, one{{count} macchina} other{{count} macchine}}",
-  "settingsOtherMachines": "Altre macchine",
   "settingsThisPhone": "Server",
   "settingsLending": "Cosa possono usare gli agenti",
   "settingsLendingCount": "{count, plural, one{{count} altra macchina} other{{count} altre macchine}}",

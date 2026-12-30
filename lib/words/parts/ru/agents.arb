@@ -48,7 +48,6 @@
   "agentsRoutinePaused": "На паузе",
   "agentsRoutineFailed": "Прошлый запуск не удался",
   "agentsWho": "Что представляет собой {name}",
-  "agentsHow": "Как работает {name}",
   "agentsPersonality": "Характер",
   "agentsPersonalityNone": "Пока не описан",
   "agentsPersonalityQuote": "«{text}»",

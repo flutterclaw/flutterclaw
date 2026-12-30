@@ -46,6 +46,24 @@ void main() {
     expect(title.didExceedMaxLines, isFalse);
   });
 
+  testWidgets('the owner of a Claude plan learns about its credits', (
+    tester,
+  ) async {
+    final app = firstApp();
+    await app.pump(tester, at: _add('anthropic'));
+    await _tap(tester, find.text(words.accountsClaudeCredits));
+    expect(
+      app.outside.calls.single,
+      'browse https://support.claude.com/en/articles/17154008',
+    );
+  });
+
+  testWidgets('other companies say nothing about Claude plans', (tester) async {
+    final app = firstApp();
+    await app.pump(tester, at: _add('openai'));
+    expect(find.text(words.accountsClaudeCredits), findsNothing);
+  });
+
   group('with nothing connected', () {
     double top(WidgetTester tester, String text) =>
         tester.getTopLeft(find.text(text)).dy;

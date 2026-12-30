@@ -53,7 +53,6 @@
   "serverDimWhy": "Pro telefon, který stojí na stole: obrazovka zůstane zapnutá, téměř černá, s časem a stavem agentů.",
   "serverNeedsYou": "Potřebuje vás",
   "serverRequests": "{count, plural, one{{count} žádost na vás čeká} few{{count} žádosti na vás čekají} many{{count} žádosti na vás čeká} other{{count} žádostí na vás čeká}}",
-  "serverRequestsWhy": "Odpovězte na ně v doručených",
   "serverBatteryHeld": "Android tuto aplikaci zpomaluje",
   "serverBatteryHeldWhy": "Zprávy mohou přicházet se zpožděním. Povolte aplikaci běžet na pozadí.",
   "serverMessengerProblem": "{name} vyžaduje pozornost",

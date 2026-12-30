@@ -48,7 +48,6 @@
   "agentsRoutinePaused": "일시 정지됨",
   "agentsRoutineFailed": "지난번 실패",
   "agentsWho": "{name} 소개",
-  "agentsHow": "{name} 작동 방식",
   "agentsPersonality": "성격",
   "agentsPersonalityNone": "아직 작성 안 됨",
   "agentsPersonalityQuote": "“{text}”",

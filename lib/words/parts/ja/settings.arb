@@ -5,7 +5,6 @@
   "settingsUsage": "使用量",
   "settingsMachines": "マシン",
   "settingsMachinesCount": "{count, plural, other{{count}台}}",
-  "settingsOtherMachines": "ほかのマシン",
   "settingsThisPhone": "サーバー",
   "settingsLending": "エージェントが使えるもの",
   "settingsLendingCount": "{count, plural, other{ほかのマシン{count}台}}",

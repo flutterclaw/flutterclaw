@@ -152,6 +152,47 @@ class WordsKo extends Words {
   String get accountsAdd => '계정 연결';
 
   @override
+  String get accountsFirstTitle => 'Connect an AI';
+
+  @override
+  String get accountsFirstText =>
+      'Your assistant needs an AI provider to think with. You pay the provider directly, and some are free to try.';
+
+  @override
+  String get accountsEasiest => 'Easiest';
+
+  @override
+  String get accountsOtherChoices => 'Other choices';
+
+  @override
+  String get accountsAllProviders => 'All AI providers';
+
+  @override
+  String get accountsAllProvidersText =>
+      'The whole list, or AI on your own computer';
+
+  @override
+  String get accountsFreeShort => 'Free to try';
+
+  @override
+  String get accountsNoKeyToCopy => 'No key to copy';
+
+  @override
+  String get accountsNeedsKey => 'Needs a key';
+
+  @override
+  String get accountsPaidByUse => 'Paid by use';
+
+  @override
+  String get accountsPaidByCredit => 'Paid with credit';
+
+  @override
+  String get accountsMakersChatgpt => 'The makers of ChatGPT';
+
+  @override
+  String get accountsMakersClaude => 'The makers of Claude';
+
+  @override
   String get accountsConnected => '계정';
 
   @override
@@ -507,6 +548,9 @@ class WordsKo extends Words {
   String get accountsOrKey => '또는 키 사용';
 
   @override
+  String get accountsKeyInstead => 'Use a key instead';
+
+  @override
   String get accountsRegionLabel => '리전';
 
   @override
@@ -605,6 +649,15 @@ class WordsKo extends Words {
   String get accountsReady => '이제 에이전트가 답할 수 있어요.';
 
   @override
+  String get accountsReadyAssistant => 'Your assistant can answer now.';
+
+  @override
+  String get accountsThinksWith => 'Your assistant thinks with';
+
+  @override
+  String get accountsStillThinksWith => 'Your assistant still thinks with';
+
+  @override
   String get accountsAgentsUse => '에이전트가 사용하는 모델';
 
   @override
@@ -617,6 +670,10 @@ class WordsKo extends Words {
 
   @override
   String get accountsChangeLater => '“모델 및 계정”에서 언제든지 바꿀 수 있어요.';
+
+  @override
+  String get accountsChangeLaterSettings =>
+      'You can change this later in Settings.';
 
   @override
   String get accountsContinue => '계속';
@@ -713,6 +770,13 @@ class WordsKo extends Words {
   @override
   String get accountsCostAnthropic =>
       '에이전트가 사용한 만큼 Anthropic에 요금을 내요. Claude 구독에는 포함되지 않아요.';
+
+  @override
+  String get accountsClaudeCredits => 'Do you have Claude Max, Ultra or Team?';
+
+  @override
+  String get accountsClaudeCreditsText =>
+      'Claim your monthly credits first, then create the key in the same organization.';
 
   @override
   String get accountsCostOpenai =>
@@ -1303,9 +1367,10 @@ class WordsKo extends Words {
   }
 
   @override
-  String agentsHow(String name) {
-    return '$name 작동 방식';
-  }
+  String get agentsAdvanced => 'Advanced';
+
+  @override
+  String get agentsAdvancedMore => 'Files, model and what it may do';
 
   @override
   String get agentsPersonality => '성격';
@@ -2412,6 +2477,9 @@ class WordsKo extends Words {
 
   @override
   String get appServer => '서버';
+
+  @override
+  String get appConnect => 'Connect';
 
   @override
   String get appInbox => '수신함';
@@ -5469,6 +5537,23 @@ class WordsKo extends Words {
   String get chatsArchiveEmptyText => '채팅을 보관하면 삭제하지 않고 목록에서 치워 둘 수 있어요.';
 
   @override
+  String chatsMoreTitle(String agent) {
+    return 'Get more from $agent';
+  }
+
+  @override
+  String get chatsMoreMessengers => 'Chat from WhatsApp, Telegram and more';
+
+  @override
+  String get chatsMoreApps => 'Let it use your apps';
+
+  @override
+  String get chatsMoreNotices => 'Turn on notifications';
+
+  @override
+  String get chatsMoreClose => 'Hide these suggestions';
+
+  @override
   String get chatsNewsTitle => '이제 내 휴대폰이 서버예요';
 
   @override
@@ -6582,9 +6667,6 @@ class WordsKo extends Words {
 
   @override
   String get emailTitle => '이메일';
-
-  @override
-  String get emailNone => '계정 없음';
 
   @override
   String emailCount(int count) {
@@ -10816,6 +10898,18 @@ class WordsKo extends Words {
   String get serverSwitchOff => '에이전트는 앱이 열려 있는 동안에만 답해요.';
 
   @override
+  String get serverAlways => 'Your agents answer even when the app is closed.';
+
+  @override
+  String get serverAlwaysCharging => 'Only while the phone is on a charger.';
+
+  @override
+  String get serverAdvanced => 'Advanced';
+
+  @override
+  String get serverAdvancedWhy => 'Network, access and power';
+
+  @override
   String get serverCharging => '충전 중에만';
 
   @override
@@ -10969,7 +11063,11 @@ class WordsKo extends Words {
   }
 
   @override
-  String get serverRequestsWhy => '수신함에서 답하세요';
+  String get serverStopped => 'Your agents have stopped';
+
+  @override
+  String get serverStoppedWhy =>
+      'They answer only while the app is open. Tap to start them again.';
 
   @override
   String get serverBatteryHeld => 'Android가 이 앱을 제한하고 있어요';
@@ -10992,9 +11090,15 @@ class WordsKo extends Words {
   String get serverConnect => '메신저 연결';
 
   @override
+  String get serverOtherMessengers => 'Other messengers';
+
+  @override
   String serverConnectWhy(String names) {
     return '$names 등';
   }
+
+  @override
+  String get serverEmailNone => 'Agents read and answer your mail';
 
   @override
   String serverFacts(String first, String second) {
@@ -11837,9 +11941,6 @@ class WordsKo extends Words {
     );
     return '$_temp0';
   }
-
-  @override
-  String get settingsOtherMachines => '다른 머신';
 
   @override
   String get settingsThisPhone => '서버';
@@ -13432,16 +13533,30 @@ class WordsKo extends Words {
       '나에게 중요한 것을 기억하고, 내 도구를 사용해 일을 해내요. 이 휴대폰이 서버라서 여기에서도, 내 메신저에서도 메시지를 보낼 수 있어요.';
 
   @override
-  String get welcomeSetUp => '이 휴대폰 설정하기';
+  String get welcomeStart => 'Get started';
 
   @override
-  String get welcomeSetUpAbout => 'AI 계정이 필요해요. 무료인 것도 있어요.';
+  String get welcomeNeedsAccount => 'You need an AI account. Some are free.';
+
+  @override
+  String get welcomeOtherWays => 'Other ways to start';
+
+  @override
+  String get welcomeBackupAbout =>
+      'Continue where you left off, on this phone or another one';
 
   @override
   String get welcomeHaveServer => 'Hermes 또는 OpenClaw 서버가 있어요';
 
   @override
+  String get welcomeHaveServerAbout => 'Chat with the agents that run there';
+
+  @override
   String get welcomeLookAround => '먼저 둘러보기';
+
+  @override
+  String get welcomeLookAroundAbout =>
+      'See the app without setting anything up';
 
   @override
   String welcomePrivacy(String privacy) {
@@ -13460,10 +13575,25 @@ class WordsKo extends Words {
   String get welcomeWaking => '처음 시작할 때는 조금 더 걸려요.';
 
   @override
+  String get welcomeNameTitle => 'Name your assistant';
+
+  @override
+  String get welcomeNameAbout => 'You can change this at any time.';
+
+  @override
   String get welcomeName => '이름';
 
   @override
   String get welcomeDefaultName => '몰티';
+
+  @override
+  String get welcomeNameIdeas => 'Nova, Luna, Milo, Max';
+
+  @override
+  String get welcomeCustomize => 'Customize';
+
+  @override
+  String get welcomeCustomizeAbout => 'Color, character and AI provider';
 
   @override
   String get welcomeCharacter => '성향';
@@ -13513,58 +13643,39 @@ class WordsKo extends Words {
   String get welcomeNext => '계속';
 
   @override
-  String get welcomeServer => '이제 내 휴대폰이 서버예요';
-
-  @override
-  String get welcomeServerAbout =>
-      '에이전트는 여기에 살며 앱이 닫혀 있어도 답해요. 휴대폰을 온라인 상태로 두고, 가능하면 충전기에 꽂아 두세요. 배터리로 사용할 때는 답변이 몇 분 늦어질 수 있어요.';
-
-  @override
-  String get welcomeServerAboutApple =>
-      '에이전트는 여기에 살면서, 다른 앱을 사용하거나 휴대폰이 잠겨 있는 동안에도 답해요. iOS가 앱을 종료하면 한 번 열어 주세요. 휴대폰을 온라인 상태로 두고, 가능하면 충전기에 연결해 두세요.';
-
-  @override
-  String get welcomeServerNotices => '알림';
-
-  @override
-  String get welcomeServerNoticesWhy =>
-      '에이전트가 나에게 물어볼 수 있고, 문제가 생기면 알 수 있어요. 탭해서 허용하세요.';
-
-  @override
-  String get welcomeServerBattery => '백그라운드에서 실행';
-
-  @override
-  String get welcomeServerBatteryWhy =>
-      'Android는 배터리를 아끼려고 앱을 느리게 해요. 탭해서 허용하세요.';
-
-  @override
-  String get welcomeServerAllowed => '허용됨';
-
-  @override
-  String get welcomeWrite => '어디에서 에이전트에게 메시지를 쓸까요?';
-
-  @override
-  String get welcomeWriteAbout =>
-      '이미 쓰고 있는 메신저를 사용하세요. 나중에 “서버” 페이지에서 더 연결할 수 있어요.';
-
-  @override
-  String get welcomeWriteHere => '앱에서 쓰기';
-
-  @override
-  String welcomeAppsTitle(String name) {
-    return '$name에게 내 앱 사용을 허용할까요?';
+  String welcomeAnyTime(String name) {
+    return 'Let $name help you any time';
   }
 
   @override
-  String welcomeAppsAbout(String name) {
-    return '$name은(는) 이 휴대폰의 다른 앱을 열고, 읽고, 나 대신 탭하고 입력할 수 있어요. 앱마다 내가 허용하고, 작업 과정을 볼 수 있으며, 언제든 중지할 수 있어요.';
-  }
+  String get welcomeAnyTimeUsual => 'Let your assistant help you any time';
 
   @override
-  String get welcomeAppsHow => '방법 보기';
+  String get welcomeAnyTimeAbout =>
+      'It can answer and remind you while the app is closed. Allow what you like.';
 
   @override
-  String get welcomeAppsLater => '나중에';
+  String get welcomeAnyTimeAboutApple =>
+      'It can answer and remind you while you use other apps or the phone is locked. Swiping the app away stops it until you open it again.';
+
+  @override
+  String get welcomeAllowNotices => 'Notifications';
+
+  @override
+  String get welcomeAllowNoticesWhy => 'So it can reach you. Tap to allow.';
+
+  @override
+  String get welcomeAllowBackground => 'Run in the background';
+
+  @override
+  String get welcomeAllowBackgroundWhy =>
+      'So Android doesn’t stop it. Tap to allow.';
+
+  @override
+  String get welcomeAllowed => 'Allowed';
+
+  @override
+  String get welcomeStartChatting => 'Start chatting';
 
   @override
   String get welcomeAccount => 'AI 제공업체';

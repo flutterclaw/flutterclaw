@@ -5,7 +5,6 @@
   "settingsUsage": "Mức sử dụng",
   "settingsMachines": "Máy",
   "settingsMachinesCount": "{count, plural, other{{count} máy}}",
-  "settingsOtherMachines": "Máy khác",
   "settingsThisPhone": "Máy chủ",
   "settingsLending": "Trợ lý được dùng gì",
   "settingsLendingCount": "{count, plural, other{{count} máy khác}}",

@@ -48,7 +48,6 @@
   "agentsRoutinePaused": "Gepauzeerd",
   "agentsRoutineFailed": "Laatste keer mislukt",
   "agentsWho": "Wie {name} is",
-  "agentsHow": "Hoe {name} werkt",
   "agentsPersonality": "Persoonlijkheid",
   "agentsPersonalityNone": "Nog niet geschreven",
   "agentsPersonalityQuote": "‘{text}’",

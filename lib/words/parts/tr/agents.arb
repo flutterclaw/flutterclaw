@@ -48,7 +48,6 @@
   "agentsRoutinePaused": "Duraklatıldı",
   "agentsRoutineFailed": "Son sefer başarısız oldu",
   "agentsWho": "{name} kimdir",
-  "agentsHow": "{name} nasıl çalışır",
   "agentsPersonality": "Kişilik",
   "agentsPersonalityNone": "Henüz yazılmadı",
   "agentsPersonalityQuote": "“{text}”",

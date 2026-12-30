@@ -53,7 +53,6 @@
   "serverDimWhy": "لهاتف موضوع على مكتب: تبقى الشاشة مضاءة، شبه سوداء، وعليها الوقت وحال وكلائك.",
   "serverNeedsYou": "بحاجة إليك",
   "serverRequests": "{count, plural, zero{{count} طلب بانتظارك} one{طلب واحد بانتظارك} two{طلبان بانتظارك} few{{count} طلبات بانتظارك} many{{count} طلبًا بانتظارك} other{{count} طلب بانتظارك}}",
-  "serverRequestsWhy": "رُدّ عليها في الوارد",
   "serverBatteryHeld": "Android يبطئ هذا التطبيق",
   "serverBatteryHeldWhy": "قد تصل الرسائل متأخرة. اسمح للتطبيق بالعمل في الخلفية.",
   "serverMessengerProblem": "{name} يتطلب الانتباه",

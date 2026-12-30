@@ -5,7 +5,6 @@
   "settingsUsage": "Расход",
   "settingsMachines": "Устройства",
   "settingsMachinesCount": "{count, plural, one{{count} устройство} few{{count} устройства} many{{count} устройств} other{{count} устройства}}",
-  "settingsOtherMachines": "Другие устройства",
   "settingsThisPhone": "Сервер",
   "settingsLending": "Что доступно агентам",
   "settingsLendingCount": "{count, plural, one{Другие устройства: {count}} few{Другие устройства: {count}} many{Другие устройства: {count}} other{Другие устройства: {count}}}",

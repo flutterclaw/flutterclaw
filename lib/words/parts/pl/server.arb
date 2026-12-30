@@ -53,7 +53,6 @@
   "serverDimWhy": "Dla telefonu stojącego na biurku: ekran pozostaje włączony, prawie czarny, z godziną i stanem agentów.",
   "serverNeedsYou": "Czeka na Ciebie",
   "serverRequests": "{count, plural, one{{count} prośba czeka na Ciebie} few{{count} prośby czekają na Ciebie} many{{count} próśb czeka na Ciebie} other{{count} prośby czeka na Ciebie}}",
-  "serverRequestsWhy": "Odpowiedz na nie w skrzynce",
   "serverBatteryHeld": "Android spowalnia tę aplikację",
   "serverBatteryHeldWhy": "Wiadomości mogą przychodzić z opóźnieniem. Zezwól aplikacji na działanie w tle.",
   "serverMessengerProblem": "{name} wymaga uwagi",

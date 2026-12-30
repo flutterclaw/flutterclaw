@@ -151,6 +151,47 @@ class WordsZh extends Words {
   String get accountsAdd => '连接账户';
 
   @override
+  String get accountsFirstTitle => 'Connect an AI';
+
+  @override
+  String get accountsFirstText =>
+      'Your assistant needs an AI provider to think with. You pay the provider directly, and some are free to try.';
+
+  @override
+  String get accountsEasiest => 'Easiest';
+
+  @override
+  String get accountsOtherChoices => 'Other choices';
+
+  @override
+  String get accountsAllProviders => 'All AI providers';
+
+  @override
+  String get accountsAllProvidersText =>
+      'The whole list, or AI on your own computer';
+
+  @override
+  String get accountsFreeShort => 'Free to try';
+
+  @override
+  String get accountsNoKeyToCopy => 'No key to copy';
+
+  @override
+  String get accountsNeedsKey => 'Needs a key';
+
+  @override
+  String get accountsPaidByUse => 'Paid by use';
+
+  @override
+  String get accountsPaidByCredit => 'Paid with credit';
+
+  @override
+  String get accountsMakersChatgpt => 'The makers of ChatGPT';
+
+  @override
+  String get accountsMakersClaude => 'The makers of Claude';
+
+  @override
   String get accountsConnected => '账户';
 
   @override
@@ -502,6 +543,9 @@ class WordsZh extends Words {
   String get accountsOrKey => '或使用密钥';
 
   @override
+  String get accountsKeyInstead => 'Use a key instead';
+
+  @override
   String get accountsRegionLabel => '区域';
 
   @override
@@ -599,6 +643,15 @@ class WordsZh extends Words {
   String get accountsReady => '你的智能体现在可以回答了。';
 
   @override
+  String get accountsReadyAssistant => 'Your assistant can answer now.';
+
+  @override
+  String get accountsThinksWith => 'Your assistant thinks with';
+
+  @override
+  String get accountsStillThinksWith => 'Your assistant still thinks with';
+
+  @override
   String get accountsAgentsUse => '你的智能体使用';
 
   @override
@@ -611,6 +664,10 @@ class WordsZh extends Words {
 
   @override
   String get accountsChangeLater => '你可以随时在“模型与账户”中更改。';
+
+  @override
+  String get accountsChangeLaterSettings =>
+      'You can change this later in Settings.';
 
   @override
   String get accountsContinue => '继续';
@@ -703,6 +760,13 @@ class WordsZh extends Words {
 
   @override
   String get accountsCostAnthropic => '智能体的用量由你向 Anthropic 付费。Claude 订阅不包含这部分。';
+
+  @override
+  String get accountsClaudeCredits => 'Do you have Claude Max, Ultra or Team?';
+
+  @override
+  String get accountsClaudeCreditsText =>
+      'Claim your monthly credits first, then create the key in the same organization.';
 
   @override
   String get accountsCostOpenai =>
@@ -1281,9 +1345,10 @@ class WordsZh extends Words {
   }
 
   @override
-  String agentsHow(String name) {
-    return '$name 如何工作';
-  }
+  String get agentsAdvanced => 'Advanced';
+
+  @override
+  String get agentsAdvancedMore => 'Files, model and what it may do';
 
   @override
   String get agentsPersonality => '性格';
@@ -2378,6 +2443,9 @@ class WordsZh extends Words {
 
   @override
   String get appServer => '服务器';
+
+  @override
+  String get appConnect => 'Connect';
 
   @override
   String get appInbox => '收件箱';
@@ -5382,6 +5450,23 @@ class WordsZh extends Words {
   String get chatsArchiveEmptyText => '归档对话可以把它收起来，而不会丢失。';
 
   @override
+  String chatsMoreTitle(String agent) {
+    return 'Get more from $agent';
+  }
+
+  @override
+  String get chatsMoreMessengers => 'Chat from WhatsApp, Telegram and more';
+
+  @override
+  String get chatsMoreApps => 'Let it use your apps';
+
+  @override
+  String get chatsMoreNotices => 'Turn on notifications';
+
+  @override
+  String get chatsMoreClose => 'Hide these suggestions';
+
+  @override
   String get chatsNewsTitle => '你的手机现在是服务器了';
 
   @override
@@ -6495,9 +6580,6 @@ class WordsZh extends Words {
 
   @override
   String get emailTitle => '电子邮件';
-
-  @override
-  String get emailNone => '无账户';
 
   @override
   String emailCount(int count) {
@@ -10644,6 +10726,18 @@ class WordsZh extends Words {
   String get serverSwitchOff => '你的智能体只在应用打开时回复。';
 
   @override
+  String get serverAlways => 'Your agents answer even when the app is closed.';
+
+  @override
+  String get serverAlwaysCharging => 'Only while the phone is on a charger.';
+
+  @override
+  String get serverAdvanced => 'Advanced';
+
+  @override
+  String get serverAdvancedWhy => 'Network, access and power';
+
+  @override
   String get serverCharging => '仅充电时';
 
   @override
@@ -10791,7 +10885,11 @@ class WordsZh extends Words {
   }
 
   @override
-  String get serverRequestsWhy => '请在收件箱中回应';
+  String get serverStopped => 'Your agents have stopped';
+
+  @override
+  String get serverStoppedWhy =>
+      'They answer only while the app is open. Tap to start them again.';
 
   @override
   String get serverBatteryHeld => 'Android 限制了本应用';
@@ -10814,9 +10912,15 @@ class WordsZh extends Words {
   String get serverConnect => '连接通讯应用';
 
   @override
+  String get serverOtherMessengers => 'Other messengers';
+
+  @override
   String serverConnectWhy(String names) {
     return '$names等';
   }
+
+  @override
+  String get serverEmailNone => 'Agents read and answer your mail';
 
   @override
   String serverFacts(String first, String second) {
@@ -11641,9 +11745,6 @@ class WordsZh extends Words {
     );
     return '$_temp0';
   }
-
-  @override
-  String get settingsOtherMachines => '其他主机';
 
   @override
   String get settingsThisPhone => '服务器';
@@ -13200,16 +13301,30 @@ class WordsZh extends Words {
       '它记得对你重要的事，会用你的工具，把事情办妥。本机就是它的服务器，所以你可以在这里和你的通讯应用中给它发消息。';
 
   @override
-  String get welcomeSetUp => '设置本机';
+  String get welcomeStart => 'Get started';
 
   @override
-  String get welcomeSetUpAbout => '你需要一个 AI 账户。有些是免费的。';
+  String get welcomeNeedsAccount => 'You need an AI account. Some are free.';
+
+  @override
+  String get welcomeOtherWays => 'Other ways to start';
+
+  @override
+  String get welcomeBackupAbout =>
+      'Continue where you left off, on this phone or another one';
 
   @override
   String get welcomeHaveServer => '我有 Hermes 或 OpenClaw 服务器';
 
   @override
+  String get welcomeHaveServerAbout => 'Chat with the agents that run there';
+
+  @override
   String get welcomeLookAround => '先随便看看';
+
+  @override
+  String get welcomeLookAroundAbout =>
+      'See the app without setting anything up';
 
   @override
   String welcomePrivacy(String privacy) {
@@ -13228,10 +13343,25 @@ class WordsZh extends Words {
   String get welcomeWaking => '首次启动会稍慢一些。';
 
   @override
+  String get welcomeNameTitle => 'Name your assistant';
+
+  @override
+  String get welcomeNameAbout => 'You can change this at any time.';
+
+  @override
   String get welcomeName => '名称';
 
   @override
   String get welcomeDefaultName => '小钳';
+
+  @override
+  String get welcomeNameIdeas => 'Nova, Luna, Milo, Max';
+
+  @override
+  String get welcomeCustomize => 'Customize';
+
+  @override
+  String get welcomeCustomizeAbout => 'Color, character and AI provider';
 
   @override
   String get welcomeCharacter => '性格';
@@ -13279,55 +13409,39 @@ class WordsZh extends Words {
   String get welcomeNext => '继续';
 
   @override
-  String get welcomeServer => '你的手机现在是服务器了';
-
-  @override
-  String get welcomeServerAbout =>
-      '你的智能体住在这里，应用关闭时也会回复。请让手机保持联网，最好插着充电器：用电池时，回复可能会晚几分钟。';
-
-  @override
-  String get welcomeServerAboutApple =>
-      '你的智能体住在这里，当你使用其他应用或手机锁定时也会回复。如果 iOS 结束了本应用，请打开一次。让手机保持联网，尽可能接上充电器。';
-
-  @override
-  String get welcomeServerNotices => '通知';
-
-  @override
-  String get welcomeServerNoticesWhy => '这样智能体可以向你询问，出问题时你也会得知。点按以允许。';
-
-  @override
-  String get welcomeServerBattery => '在后台运行';
-
-  @override
-  String get welcomeServerBatteryWhy => 'Android 会为省电而放慢应用。点按以允许。';
-
-  @override
-  String get welcomeServerAllowed => '已允许';
-
-  @override
-  String get welcomeWrite => '你想在哪里给它发消息？';
-
-  @override
-  String get welcomeWriteAbout => '用你已有的通讯应用。之后可以在“服务器”页面连接更多。';
-
-  @override
-  String get welcomeWriteHere => '在应用内发消息';
-
-  @override
-  String welcomeAppsTitle(String name) {
-    return '允许 $name 使用你的应用吗？';
+  String welcomeAnyTime(String name) {
+    return 'Let $name help you any time';
   }
 
   @override
-  String welcomeAppsAbout(String name) {
-    return '$name 可以打开本机上的其他应用，读取内容，替你点按和输入。每个应用都要你允许，你能看到它的操作，也可以随时停止。';
-  }
+  String get welcomeAnyTimeUsual => 'Let your assistant help you any time';
 
   @override
-  String get welcomeAppsHow => '告诉我怎么做';
+  String get welcomeAnyTimeAbout =>
+      'It can answer and remind you while the app is closed. Allow what you like.';
 
   @override
-  String get welcomeAppsLater => '以后再说';
+  String get welcomeAnyTimeAboutApple =>
+      'It can answer and remind you while you use other apps or the phone is locked. Swiping the app away stops it until you open it again.';
+
+  @override
+  String get welcomeAllowNotices => 'Notifications';
+
+  @override
+  String get welcomeAllowNoticesWhy => 'So it can reach you. Tap to allow.';
+
+  @override
+  String get welcomeAllowBackground => 'Run in the background';
+
+  @override
+  String get welcomeAllowBackgroundWhy =>
+      'So Android doesn’t stop it. Tap to allow.';
+
+  @override
+  String get welcomeAllowed => 'Allowed';
+
+  @override
+  String get welcomeStartChatting => 'Start chatting';
 
   @override
   String get welcomeAccount => 'AI 提供商';

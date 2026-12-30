@@ -53,7 +53,6 @@
   "serverDimWhy": "Untuk ponsel yang diletakkan di meja: layar tetap menyala, hampir hitam, dengan jam dan keadaan agen Anda.",
   "serverNeedsYou": "Butuh Anda",
   "serverRequests": "{count, plural, other{{count} permintaan menunggu Anda}}",
-  "serverRequestsWhy": "Jawab di inbox",
   "serverBatteryHeld": "Android memperlambat aplikasi ini",
   "serverBatteryHeldWhy": "Pesan bisa terlambat sampai. Izinkan aplikasi berjalan di latar belakang.",
   "serverMessengerProblem": "{name} perlu diperhatikan",

@@ -53,7 +53,6 @@
   "serverDimWhy": "Dành cho điện thoại đặt trên bàn: màn hình luôn bật, gần như đen, hiện giờ và tình trạng các trợ lý.",
   "serverNeedsYou": "Cần bạn",
   "serverRequests": "{count, plural, other{{count} yêu cầu đang chờ bạn}}",
-  "serverRequestsWhy": "Trả lời trong hộp thư",
   "serverBatteryHeld": "Android làm chậm ứng dụng này",
   "serverBatteryHeldWhy": "Tin nhắn có thể đến trễ. Hãy cho phép ứng dụng chạy nền.",
   "serverMessengerProblem": "{name} cần chú ý",

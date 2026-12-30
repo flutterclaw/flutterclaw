@@ -53,7 +53,6 @@
   "serverDimWhy": "Для телефона, который стоит на столе: экран включён, почти чёрный, на нём время и состояние ваших агентов.",
   "serverNeedsYou": "Ждёт вас",
   "serverRequests": "{count, plural, one{{count} запрос ждёт вас} few{{count} запроса ждут вас} many{{count} запросов ждут вас} other{{count} запроса ждут вас}}",
-  "serverRequestsWhy": "Ответьте на них во входящих",
   "serverBatteryHeld": "Android сдерживает это приложение",
   "serverBatteryHeldWhy": "Сообщения могут приходить с опозданием. Разрешите приложению работать в фоне.",
   "serverMessengerProblem": "{name}: требуется внимание",

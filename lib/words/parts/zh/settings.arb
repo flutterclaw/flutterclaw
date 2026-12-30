@@ -5,7 +5,6 @@
   "settingsUsage": "用量",
   "settingsMachines": "主机",
   "settingsMachinesCount": "{count, plural, other{{count} 台主机}}",
-  "settingsOtherMachines": "其他主机",
   "settingsThisPhone": "服务器",
   "settingsLending": "智能体权限",
   "settingsLendingCount": "{count, plural, other{另外 {count} 台主机}}",

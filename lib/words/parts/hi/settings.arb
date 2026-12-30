@@ -5,7 +5,6 @@
   "settingsUsage": "इस्तेमाल",
   "settingsMachines": "मशीनें",
   "settingsMachinesCount": "{count, plural, one{{count} मशीन} other{{count} मशीनें}}",
-  "settingsOtherMachines": "दूसरी मशीनें",
   "settingsThisPhone": "सर्वर",
   "settingsLending": "एजेंट क्या इस्तेमाल कर सकते हैं",
   "settingsLendingCount": "{count, plural, one{{count} दूसरी मशीन} other{{count} दूसरी मशीनें}}",

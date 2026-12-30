@@ -48,7 +48,6 @@
   "agentsRoutinePaused": "一時停止中",
   "agentsRoutineFailed": "前回は失敗",
   "agentsWho": "{name}はどんなエージェントか",
-  "agentsHow": "{name}の働き方",
   "agentsPersonality": "性格",
   "agentsPersonalityNone": "まだ書かれていません",
   "agentsPersonalityQuote": "「{text}」",

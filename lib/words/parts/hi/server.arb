@@ -53,7 +53,6 @@
   "serverDimWhy": "मेज़ पर रखे फ़ोन के लिए: स्क्रीन चालू रहती है, लगभग काली, जिस पर समय और आपके एजेंटों का हाल दिखता है।",
   "serverNeedsYou": "आपकी ज़रूरत है",
   "serverRequests": "{count, plural, one{{count} अनुरोध आपका इंतज़ार कर रहा है} other{{count} अनुरोध आपका इंतज़ार कर रहे हैं}}",
-  "serverRequestsWhy": "इनबॉक्स में इनका जवाब दें",
   "serverBatteryHeld": "Android इस ऐप को धीमा कर रहा है",
   "serverBatteryHeldWhy": "मैसेज देर से पहुँच सकते हैं। ऐप को बैकग्राउंड में चलने की अनुमति दें।",
   "serverMessengerProblem": "{name} पर ध्यान देना ज़रूरी",

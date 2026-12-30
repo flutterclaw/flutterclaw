@@ -53,7 +53,6 @@
   "serverDimWhy": "Masada duran bir telefon için: ekran neredeyse siyah hâlde açık kalır; saati ve ajanlarınızın durumunu gösterir.",
   "serverNeedsYou": "Yanıtınız gerekiyor",
   "serverRequests": "{count, plural, one{{count} istek sizi bekliyor} other{{count} istek sizi bekliyor}}",
-  "serverRequestsWhy": "Gelenler kutusunda yanıtlayın",
   "serverBatteryHeld": "Android bu uygulamayı yavaşlatıyor",
   "serverBatteryHeldWhy": "Mesajlar geç gelebilir. Uygulamanın arka planda çalışmasına izin verin.",
   "serverMessengerProblem": "{name} için ilgilenmeniz gerekiyor",

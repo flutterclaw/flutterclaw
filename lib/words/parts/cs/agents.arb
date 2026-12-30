@@ -48,7 +48,6 @@
   "agentsRoutinePaused": "Pozastaveno",
   "agentsRoutineFailed": "Minule selhala",
   "agentsWho": "Kdo je {name}",
-  "agentsHow": "Jak {name} funguje",
   "agentsPersonality": "Osobnost",
   "agentsPersonalityNone": "Zatím nenapsána",
   "agentsPersonalityQuote": "„{text}“",

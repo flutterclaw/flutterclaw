@@ -48,7 +48,6 @@
   "agentsRoutinePaused": "Dijeda",
   "agentsRoutineFailed": "Terakhir gagal",
   "agentsWho": "Siapa {name}",
-  "agentsHow": "Cara kerja {name}",
   "agentsPersonality": "Kepribadian",
   "agentsPersonalityNone": "Belum ditulis",
   "agentsPersonalityQuote": "“{text}”",

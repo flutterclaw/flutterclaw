@@ -1,6 +1,5 @@
 {
   "emailTitle": "Email",
-  "emailNone": "Belum ada akun",
   "emailCount": "{count, plural, other{{count} akun}}",
   "emailEmpty": "Biarkan agen Anda membantu soal email",
   "emailEmptyText": "Mereka bisa membacanya, memilahnya, dan menulis balasan. Tidak ada yang dikirim sebelum Anda melihatnya, kecuali Anda mengizinkannya.",
