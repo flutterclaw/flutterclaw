@@ -55,5 +55,9 @@
   "pickPriceLow": "低価格",
   "pickPriceMedium": "中価格",
   "pickPriceHigh": "高価格",
-  "pickAdvanced": "詳細設定"
+  "pickAdvanced": "詳細設定",
+  "pickModelFastPlan": "高速",
+  "pickModelCostsMore": "料金が高め",
+  "pickModelPlanMore": "プランの上限に早く達します",
+  "pickModelInPlan": "プランに含まれます"
 }

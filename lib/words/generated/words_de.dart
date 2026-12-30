@@ -502,6 +502,10 @@ class WordsDe extends Words {
       'Deine Agenten antworten mit dem Modell mit dem Häkchen.';
 
   @override
+  String get accountsModelsTap =>
+      'Tippe auf ein Modell, und deine Agenten antworten damit.';
+
+  @override
   String get accountsDisconnectPictures =>
       'Dann erzeugt ein anderes Konto deine Bilder, wenn eines das kann.';
 
@@ -9649,6 +9653,18 @@ class WordsDe extends Words {
 
   @override
   String get pickModelFast => 'Schnell und günstig';
+
+  @override
+  String get pickModelFastPlan => 'Schnell';
+
+  @override
+  String get pickModelCostsMore => 'Kostet mehr';
+
+  @override
+  String get pickModelPlanMore => 'Verbraucht dein Abo schneller';
+
+  @override
+  String get pickModelInPlan => 'Teil deines Abos';
 
   @override
   String get pickModelFree => 'Kostenlos';

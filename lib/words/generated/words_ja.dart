@@ -481,6 +481,9 @@ class WordsJa extends Words {
   String get accountsModelsText => 'エージェントは、チェックマークの付いたモデルで返事をします。';
 
   @override
+  String get accountsModelsTap => 'モデルをタップすると、エージェントはそのモデルで返事をします。';
+
+  @override
   String get accountsDisconnectPictures => 'その後は、画像を作れる別のアカウントがあれば、それが作ります。';
 
   @override
@@ -9353,6 +9356,18 @@ class WordsJa extends Words {
 
   @override
   String get pickModelFast => '高速で低価格';
+
+  @override
+  String get pickModelFastPlan => '高速';
+
+  @override
+  String get pickModelCostsMore => '料金が高め';
+
+  @override
+  String get pickModelPlanMore => 'プランの上限に早く達します';
+
+  @override
+  String get pickModelInPlan => 'プランに含まれます';
 
   @override
   String get pickModelFree => '無料';

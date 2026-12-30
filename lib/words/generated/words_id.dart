@@ -503,6 +503,10 @@ class WordsId extends Words {
       'Agen Anda menjawab dengan model yang bertanda centang.';
 
   @override
+  String get accountsModelsTap =>
+      'Ketuk sebuah model, dan agen Anda menjawab dengannya.';
+
+  @override
   String get accountsDisconnectPictures =>
       'Setelah itu akun lain membuat gambar Anda, jika ada yang bisa.';
 
@@ -9589,6 +9593,18 @@ class WordsId extends Words {
 
   @override
   String get pickModelFast => 'Cepat dan murah';
+
+  @override
+  String get pickModelFastPlan => 'Cepat';
+
+  @override
+  String get pickModelCostsMore => 'Lebih mahal';
+
+  @override
+  String get pickModelPlanMore => 'Paket Anda lebih cepat habis';
+
+  @override
+  String get pickModelInPlan => 'Termasuk paket Anda';
 
   @override
   String get pickModelFree => 'Gratis';

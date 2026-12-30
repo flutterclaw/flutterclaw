@@ -474,6 +474,9 @@ class WordsZh extends Words {
   String get accountsModelsText => '你的智能体用带对勾的模型回复。';
 
   @override
+  String get accountsModelsTap => '点按某个模型，你的智能体就会用它回复。';
+
+  @override
   String get accountsDisconnectPictures => '之后如果有其他账户能生成图片，就由它来生成。';
 
   @override
@@ -9211,6 +9214,18 @@ class WordsZh extends Words {
 
   @override
   String get pickModelFast => '快速又便宜';
+
+  @override
+  String get pickModelFastPlan => '速度快';
+
+  @override
+  String get pickModelCostsMore => '费用更高';
+
+  @override
+  String get pickModelPlanMore => '套餐额度消耗更快';
+
+  @override
+  String get pickModelInPlan => '包含在你的套餐中';
 
   @override
   String get pickModelFree => '免费';

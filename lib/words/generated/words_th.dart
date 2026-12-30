@@ -491,6 +491,10 @@ class WordsTh extends Words {
       'เอเจนต์ของคุณตอบด้วยโมเดลที่มีเครื่องหมายถูก';
 
   @override
+  String get accountsModelsTap =>
+      'แตะโมเดล แล้วเอเจนต์ของคุณจะตอบด้วยโมเดลนั้น';
+
+  @override
   String get accountsDisconnectPictures =>
       'จากนั้นบัญชีอื่นจะสร้างรูปภาพให้ หากมีบัญชีที่ทำได้';
 
@@ -9506,6 +9510,18 @@ class WordsTh extends Words {
 
   @override
   String get pickModelFast => 'เร็วและราคาถูก';
+
+  @override
+  String get pickModelFastPlan => 'เร็ว';
+
+  @override
+  String get pickModelCostsMore => 'ราคาสูงกว่า';
+
+  @override
+  String get pickModelPlanMore => 'ใช้โควตาแพ็กเกจหมดเร็วกว่า';
+
+  @override
+  String get pickModelInPlan => 'รวมในแพ็กเกจของคุณ';
 
   @override
   String get pickModelFree => 'ฟรี';

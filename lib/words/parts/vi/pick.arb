@@ -55,5 +55,9 @@
   "pickPriceLow": "Giá thấp",
   "pickPriceMedium": "Giá trung bình",
   "pickPriceHigh": "Giá cao",
-  "pickAdvanced": "Nâng cao"
+  "pickAdvanced": "Nâng cao",
+  "pickModelFastPlan": "Nhanh",
+  "pickModelCostsMore": "Tốn hơn",
+  "pickModelPlanMore": "Làm gói của bạn mau hết hơn",
+  "pickModelInPlan": "Thuộc gói của bạn"
 }

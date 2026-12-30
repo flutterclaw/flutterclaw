@@ -501,6 +501,9 @@ class WordsAr extends Words {
       'يرد وكلاؤك بالنموذج الذي عليه علامة الاختيار.';
 
   @override
+  String get accountsModelsTap => 'انقر نموذجًا ليرد به وكلاؤك.';
+
+  @override
   String get accountsDisconnectPictures =>
       'بعد ذلك ينشئ صورك حساب آخر، إن وُجد حساب يستطيع ذلك.';
 
@@ -9697,6 +9700,18 @@ class WordsAr extends Words {
 
   @override
   String get pickModelFast => 'سريع ورخيص';
+
+  @override
+  String get pickModelFastPlan => 'سريع';
+
+  @override
+  String get pickModelCostsMore => 'تكلفته أعلى';
+
+  @override
+  String get pickModelPlanMore => 'يستهلك خطتك أسرع';
+
+  @override
+  String get pickModelInPlan => 'ضمن خطتك';
 
   @override
   String get pickModelFree => 'مجاني';

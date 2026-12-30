@@ -55,5 +55,9 @@
   "pickPriceLow": "Harga rendah",
   "pickPriceMedium": "Harga sedang",
   "pickPriceHigh": "Harga tinggi",
-  "pickAdvanced": "Lanjutan"
+  "pickAdvanced": "Lanjutan",
+  "pickModelFastPlan": "Cepat",
+  "pickModelCostsMore": "Lebih mahal",
+  "pickModelPlanMore": "Paket Anda lebih cepat habis",
+  "pickModelInPlan": "Termasuk paket Anda"
 }

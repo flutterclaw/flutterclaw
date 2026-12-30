@@ -507,6 +507,10 @@ class WordsFr extends Words {
       'Vos agents répondent avec celui qui est coché.';
 
   @override
+  String get accountsModelsTap =>
+      'Touchez un modèle, et vos agents répondront avec lui.';
+
+  @override
   String get accountsDisconnectPictures =>
       'Un autre compte crée alors vos images, si l’un d’eux le peut.';
 
@@ -9662,6 +9666,18 @@ class WordsFr extends Words {
 
   @override
   String get pickModelFast => 'Rapide et peu cher';
+
+  @override
+  String get pickModelFastPlan => 'Rapide';
+
+  @override
+  String get pickModelCostsMore => 'Coûte plus cher';
+
+  @override
+  String get pickModelPlanMore => 'Épuise votre abonnement plus vite';
+
+  @override
+  String get pickModelInPlan => 'Inclus dans votre abonnement';
 
   @override
   String get pickModelFree => 'Gratuit';

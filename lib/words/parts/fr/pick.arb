@@ -55,5 +55,9 @@
   "pickPriceLow": "Prix bas",
   "pickPriceMedium": "Prix moyen",
   "pickPriceHigh": "Prix élevé",
-  "pickAdvanced": "Avancé"
+  "pickAdvanced": "Avancé",
+  "pickModelFastPlan": "Rapide",
+  "pickModelCostsMore": "Coûte plus cher",
+  "pickModelPlanMore": "Épuise votre abonnement plus vite",
+  "pickModelInPlan": "Inclus dans votre abonnement"
 }

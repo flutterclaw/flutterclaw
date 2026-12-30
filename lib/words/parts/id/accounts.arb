@@ -291,5 +291,6 @@
   "accountsNotInPlan": "Tidak termasuk paket ChatGPT",
   "accountsPerPicture": "{price} per gambar",
   "accountsPicturesPlan": "Di sini paket ChatGPT Anda hanya membayar chat. Untuk membuat gambar, hubungkan OpenAI dengan kunci atau pakai akun lain.",
-  "accountsVoicePlan": "Di sini paket ChatGPT Anda hanya membayar chat. Untuk pesan suara, hubungkan OpenAI dengan kunci atau pakai akun lain."
+  "accountsVoicePlan": "Di sini paket ChatGPT Anda hanya membayar chat. Untuk pesan suara, hubungkan OpenAI dengan kunci atau pakai akun lain.",
+  "accountsModelsTap": "Ketuk sebuah model, dan agen Anda menjawab dengannya."
 }

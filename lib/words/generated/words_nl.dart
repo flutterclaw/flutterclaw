@@ -503,6 +503,10 @@ class WordsNl extends Words {
       'Je agents antwoorden met het model met het vinkje.';
 
   @override
+  String get accountsModelsTap =>
+      'Tik op een model en je agents antwoorden ermee.';
+
+  @override
   String get accountsDisconnectPictures =>
       'Een ander account maakt dan je afbeeldingen, als er een is die dat kan.';
 
@@ -9626,6 +9630,18 @@ class WordsNl extends Words {
 
   @override
   String get pickModelFast => 'Snel en goedkoop';
+
+  @override
+  String get pickModelFastPlan => 'Snel';
+
+  @override
+  String get pickModelCostsMore => 'Kost meer';
+
+  @override
+  String get pickModelPlanMore => 'Verbruikt je abonnement sneller';
+
+  @override
+  String get pickModelInPlan => 'Onderdeel van je abonnement';
 
   @override
   String get pickModelFree => 'Gratis';

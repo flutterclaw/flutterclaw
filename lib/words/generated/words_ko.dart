@@ -481,6 +481,9 @@ class WordsKo extends Words {
   String get accountsModelsText => '에이전트는 체크 표시가 있는 모델로 답해요.';
 
   @override
+  String get accountsModelsTap => '모델을 탭하면 에이전트가 그 모델로 답해요.';
+
+  @override
   String get accountsDisconnectPictures =>
       '그다음에는 이미지를 만들 수 있는 다른 계정이 있으면 그 계정이 만들어요.';
 
@@ -9355,6 +9358,18 @@ class WordsKo extends Words {
 
   @override
   String get pickModelFast => '빠르고 저렴함';
+
+  @override
+  String get pickModelFastPlan => '빠름';
+
+  @override
+  String get pickModelCostsMore => '비용이 더 듦';
+
+  @override
+  String get pickModelPlanMore => '요금제 한도를 더 빨리 씀';
+
+  @override
+  String get pickModelInPlan => '요금제에 포함';
 
   @override
   String get pickModelFree => '무료';

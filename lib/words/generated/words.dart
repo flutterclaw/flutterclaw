@@ -958,6 +958,12 @@ abstract class Words {
   /// **'Your agents answer with the one that has the check mark.'**
   String get accountsModelsText;
 
+  /// Below a few models of an account when none of them is the one that answers now
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a model, and your agents answer with it.'**
+  String get accountsModelsTap;
+
   /// No description provided for @accountsDisconnectPictures.
   ///
   /// In en, this message translates to:
@@ -15441,6 +15447,30 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Fast and cheap'**
   String get pickModelFast;
+
+  /// Why a model is recommended, in an account with a plan, where nothing is paid for each use
+  ///
+  /// In en, this message translates to:
+  /// **'Fast'**
+  String get pickModelFastPlan;
+
+  /// Behind “Most capable”, when nobody says the exact price
+  ///
+  /// In en, this message translates to:
+  /// **'Costs more'**
+  String get pickModelCostsMore;
+
+  /// Behind “Most capable”, in an account with a plan such as that of ChatGPT, whose limit is reached sooner with this model
+  ///
+  /// In en, this message translates to:
+  /// **'Uses your plan up faster'**
+  String get pickModelPlanMore;
+
+  /// Fact about a model, below “Price”: a plan such as that of ChatGPT pays for it
+  ///
+  /// In en, this message translates to:
+  /// **'Part of your plan'**
+  String get pickModelInPlan;
 
   /// A model that costs nothing. Also a filter
   ///

@@ -291,5 +291,6 @@
   "accountsNotInPlan": "ChatGPT 요금제에 포함되지 않음",
   "accountsPerPicture": "이미지 한 장당 {price}",
   "accountsPicturesPlan": "여기서는 ChatGPT 요금제가 채팅 비용만 내요. 이미지를 만들려면 키로 OpenAI를 연결하거나 다른 계정을 쓰세요.",
-  "accountsVoicePlan": "여기서는 ChatGPT 요금제가 채팅 비용만 내요. 음성 메시지를 쓰려면 키로 OpenAI를 연결하거나 다른 계정을 쓰세요."
+  "accountsVoicePlan": "여기서는 ChatGPT 요금제가 채팅 비용만 내요. 음성 메시지를 쓰려면 키로 OpenAI를 연결하거나 다른 계정을 쓰세요.",
+  "accountsModelsTap": "모델을 탭하면 에이전트가 그 모델로 답해요."
 }

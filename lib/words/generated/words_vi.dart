@@ -499,6 +499,10 @@ class WordsVi extends Words {
       'Các trợ lý của bạn trả lời bằng mô hình có dấu chọn.';
 
   @override
+  String get accountsModelsTap =>
+      'Chạm vào một mô hình, các trợ lý của bạn sẽ trả lời bằng mô hình đó.';
+
+  @override
   String get accountsDisconnectPictures =>
       'Khi đó một tài khoản khác sẽ tạo ảnh cho bạn, nếu có tài khoản làm được.';
 
@@ -9568,6 +9572,18 @@ class WordsVi extends Words {
 
   @override
   String get pickModelFast => 'Nhanh và rẻ';
+
+  @override
+  String get pickModelFastPlan => 'Nhanh';
+
+  @override
+  String get pickModelCostsMore => 'Tốn hơn';
+
+  @override
+  String get pickModelPlanMore => 'Làm gói của bạn mau hết hơn';
+
+  @override
+  String get pickModelInPlan => 'Thuộc gói của bạn';
 
   @override
   String get pickModelFree => 'Miễn phí';

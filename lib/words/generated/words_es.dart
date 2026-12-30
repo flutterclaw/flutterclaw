@@ -499,6 +499,10 @@ class WordsEs extends Words {
       'Tus agentes responden con el que tiene la marca de verificación.';
 
   @override
+  String get accountsModelsTap =>
+      'Toca un modelo y tus agentes responderán con él.';
+
+  @override
   String get accountsDisconnectPictures =>
       'Entonces otra cuenta crea tus imágenes, si alguna puede.';
 
@@ -9611,6 +9615,18 @@ class WordsEs extends Words {
 
   @override
   String get pickModelFast => 'Rápido y barato';
+
+  @override
+  String get pickModelFastPlan => 'Rápido';
+
+  @override
+  String get pickModelCostsMore => 'Cuesta más';
+
+  @override
+  String get pickModelPlanMore => 'Gasta tu plan más rápido';
+
+  @override
+  String get pickModelInPlan => 'Incluido en tu plan';
 
   @override
   String get pickModelFree => 'Gratis';

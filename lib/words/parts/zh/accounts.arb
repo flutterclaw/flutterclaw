@@ -291,5 +291,6 @@
   "accountsNotInPlan": "不包含在 ChatGPT 套餐中",
   "accountsPerPicture": "每张图片 {price}",
   "accountsPicturesPlan": "在这里，你的 ChatGPT 套餐只支付对话费用。要生成图片，请用密钥连接 OpenAI，或使用其他账户。",
-  "accountsVoicePlan": "在这里，你的 ChatGPT 套餐只支付对话费用。要处理语音消息，请用密钥连接 OpenAI，或使用其他账户。"
+  "accountsVoicePlan": "在这里，你的 ChatGPT 套餐只支付对话费用。要处理语音消息，请用密钥连接 OpenAI，或使用其他账户。",
+  "accountsModelsTap": "点按某个模型，你的智能体就会用它回复。"
 }

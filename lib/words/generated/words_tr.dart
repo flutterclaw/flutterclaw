@@ -506,6 +506,10 @@ class WordsTr extends Words {
       'Ajanlarınız onay işareti olan modelle yanıt verir.';
 
   @override
+  String get accountsModelsTap =>
+      'Bir modele dokunun; ajanlarınız onunla yanıt verir.';
+
+  @override
   String get accountsDisconnectPictures =>
       'Bundan sonra görselleri, yapabilen başka bir hesap varsa o oluşturur.';
 
@@ -9621,6 +9625,18 @@ class WordsTr extends Words {
 
   @override
   String get pickModelFast => 'Hızlı ve ucuz';
+
+  @override
+  String get pickModelFastPlan => 'Hızlı';
+
+  @override
+  String get pickModelCostsMore => 'Daha pahalı';
+
+  @override
+  String get pickModelPlanMore => 'Planınızı daha hızlı tüketir';
+
+  @override
+  String get pickModelInPlan => 'Planınıza dahil';
 
   @override
   String get pickModelFree => 'Ücretsiz';

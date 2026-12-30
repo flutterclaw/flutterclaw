@@ -55,5 +55,9 @@
   "pickPriceLow": "ราคาต่ำ",
   "pickPriceMedium": "ราคาปานกลาง",
   "pickPriceHigh": "ราคาสูง",
-  "pickAdvanced": "ขั้นสูง"
+  "pickAdvanced": "ขั้นสูง",
+  "pickModelFastPlan": "เร็ว",
+  "pickModelCostsMore": "ราคาสูงกว่า",
+  "pickModelPlanMore": "ใช้โควตาแพ็กเกจหมดเร็วกว่า",
+  "pickModelInPlan": "รวมในแพ็กเกจของคุณ"
 }

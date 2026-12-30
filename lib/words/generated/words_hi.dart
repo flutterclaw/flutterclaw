@@ -499,6 +499,10 @@ class WordsHi extends Words {
       'जिस मॉडल पर सही का निशान है, आपके एजेंट उसी से जवाब देते हैं।';
 
   @override
+  String get accountsModelsTap =>
+      'किसी मॉडल पर टैप करें, और आपके एजेंट उसी से जवाब देंगे।';
+
+  @override
   String get accountsDisconnectPictures =>
       'तब आपकी तस्वीरें कोई दूसरा अकाउंट बनाता है, अगर कोई बना सकता हो।';
 
@@ -9602,6 +9606,18 @@ class WordsHi extends Words {
 
   @override
   String get pickModelFast => 'तेज़ और सस्ता';
+
+  @override
+  String get pickModelFastPlan => 'तेज़';
+
+  @override
+  String get pickModelCostsMore => 'ज़्यादा महँगा';
+
+  @override
+  String get pickModelPlanMore => 'आपका प्लान जल्दी खत्म करता है';
+
+  @override
+  String get pickModelInPlan => 'आपके प्लान में शामिल';
 
   @override
   String get pickModelFree => 'मुफ़्त';

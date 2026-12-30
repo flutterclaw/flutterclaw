@@ -291,5 +291,6 @@
   "accountsNotInPlan": "ChatGPTプランには含まれません",
   "accountsPerPicture": "画像1枚あたり{price}",
   "accountsPicturesPlan": "ここではChatGPTプランはチャットの分だけです。画像を作るには、キーでOpenAIを接続するか、別のアカウントを使ってください。",
-  "accountsVoicePlan": "ここではChatGPTプランはチャットの分だけです。ボイスメッセージには、キーでOpenAIを接続するか、別のアカウントを使ってください。"
+  "accountsVoicePlan": "ここではChatGPTプランはチャットの分だけです。ボイスメッセージには、キーでOpenAIを接続するか、別のアカウントを使ってください。",
+  "accountsModelsTap": "モデルをタップすると、エージェントはそのモデルで返事をします。"
 }

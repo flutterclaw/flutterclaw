@@ -55,5 +55,9 @@
   "pickPriceLow": "Düşük fiyat",
   "pickPriceMedium": "Orta fiyat",
   "pickPriceHigh": "Yüksek fiyat",
-  "pickAdvanced": "Gelişmiş"
+  "pickAdvanced": "Gelişmiş",
+  "pickModelFastPlan": "Hızlı",
+  "pickModelCostsMore": "Daha pahalı",
+  "pickModelPlanMore": "Planınızı daha hızlı tüketir",
+  "pickModelInPlan": "Planınıza dahil"
 }

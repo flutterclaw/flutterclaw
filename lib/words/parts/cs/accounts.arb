@@ -291,5 +291,6 @@
   "accountsNotInPlan": "Není součástí předplatného ChatGPT",
   "accountsPerPicture": "{price} za obrázek",
   "accountsPicturesPlan": "Předplatné ChatGPT tady platí jen chaty. Pro vytváření obrázků připojte OpenAI klíčem, nebo použijte jiný účet.",
-  "accountsVoicePlan": "Předplatné ChatGPT tady platí jen chaty. Pro hlasové zprávy připojte OpenAI klíčem, nebo použijte jiný účet."
+  "accountsVoicePlan": "Předplatné ChatGPT tady platí jen chaty. Pro hlasové zprávy připojte OpenAI klíčem, nebo použijte jiný účet.",
+  "accountsModelsTap": "Klepněte na model a vaši agenti s ním budou odpovídat."
 }

@@ -508,6 +508,10 @@ class WordsCs extends Words {
       'Vaši agenti odpovídají s tím, který má zaškrtnutí.';
 
   @override
+  String get accountsModelsTap =>
+      'Klepněte na model a vaši agenti s ním budou odpovídat.';
+
+  @override
   String get accountsDisconnectPictures =>
       'Obrázky pak bude vytvářet jiný účet, pokud to nějaký umí.';
 
@@ -9674,6 +9678,18 @@ class WordsCs extends Words {
 
   @override
   String get pickModelFast => 'Rychlý a levný';
+
+  @override
+  String get pickModelFastPlan => 'Rychlý';
+
+  @override
+  String get pickModelCostsMore => 'Stojí víc';
+
+  @override
+  String get pickModelPlanMore => 'Rychleji vyčerpá předplatné';
+
+  @override
+  String get pickModelInPlan => 'Součást předplatného';
 
   @override
   String get pickModelFree => 'Zdarma';

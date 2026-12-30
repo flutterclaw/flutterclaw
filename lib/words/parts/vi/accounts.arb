@@ -291,5 +291,6 @@
   "accountsNotInPlan": "Không thuộc gói ChatGPT",
   "accountsPerPicture": "{price} mỗi ảnh",
   "accountsPicturesPlan": "Ở đây gói ChatGPT của bạn chỉ trả cho việc chat. Để tạo ảnh, hãy kết nối OpenAI bằng khóa hoặc dùng tài khoản khác.",
-  "accountsVoicePlan": "Ở đây gói ChatGPT của bạn chỉ trả cho việc chat. Để dùng tin nhắn thoại, hãy kết nối OpenAI bằng khóa hoặc dùng tài khoản khác."
+  "accountsVoicePlan": "Ở đây gói ChatGPT của bạn chỉ trả cho việc chat. Để dùng tin nhắn thoại, hãy kết nối OpenAI bằng khóa hoặc dùng tài khoản khác.",
+  "accountsModelsTap": "Chạm vào một mô hình, các trợ lý của bạn sẽ trả lời bằng mô hình đó."
 }

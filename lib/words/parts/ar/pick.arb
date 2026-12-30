@@ -55,5 +55,9 @@
   "pickPriceMedium": "سعر متوسط",
   "pickPriceHigh": "سعر مرتفع",
   "pickAdvanced": "متقدم",
-  "pickModelCount": "{count, plural, zero{{count} نموذج} one{نموذج واحد} two{نموذجان} few{{count} نماذج} many{{count} نموذجًا} other{{count} نموذج}}"
+  "pickModelCount": "{count, plural, zero{{count} نموذج} one{نموذج واحد} two{نموذجان} few{{count} نماذج} many{{count} نموذجًا} other{{count} نموذج}}",
+  "pickModelFastPlan": "سريع",
+  "pickModelCostsMore": "تكلفته أعلى",
+  "pickModelPlanMore": "يستهلك خطتك أسرع",
+  "pickModelInPlan": "ضمن خطتك"
 }

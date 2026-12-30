@@ -55,5 +55,9 @@
   "pickPriceLow": "Nízká cena",
   "pickPriceMedium": "Střední cena",
   "pickPriceHigh": "Vysoká cena",
-  "pickAdvanced": "Pokročilé"
+  "pickAdvanced": "Pokročilé",
+  "pickModelFastPlan": "Rychlý",
+  "pickModelCostsMore": "Stojí víc",
+  "pickModelPlanMore": "Rychleji vyčerpá předplatné",
+  "pickModelInPlan": "Součást předplatného"
 }

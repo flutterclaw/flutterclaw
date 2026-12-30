@@ -513,6 +513,10 @@ class WordsPl extends Words {
       'Twoi agenci odpowiadają tym, który ma znacznik wyboru.';
 
   @override
+  String get accountsModelsTap =>
+      'Stuknij model, a Twoi agenci będą nim odpowiadać.';
+
+  @override
   String get accountsDisconnectPictures =>
       'Obrazy będzie wtedy tworzyć inne konto, jeśli któreś to potrafi.';
 
@@ -9702,6 +9706,18 @@ class WordsPl extends Words {
 
   @override
   String get pickModelFast => 'Szybki i tani';
+
+  @override
+  String get pickModelFastPlan => 'Szybki';
+
+  @override
+  String get pickModelCostsMore => 'Kosztuje więcej';
+
+  @override
+  String get pickModelPlanMore => 'Szybciej zużywa Twój plan';
+
+  @override
+  String get pickModelInPlan => 'W ramach Twojego planu';
 
   @override
   String get pickModelFree => 'Darmowy';

@@ -55,5 +55,9 @@
   "pickPriceLow": "Preço baixo",
   "pickPriceMedium": "Preço médio",
   "pickPriceHigh": "Preço alto",
-  "pickAdvanced": "Avançado"
+  "pickAdvanced": "Avançado",
+  "pickModelFastPlan": "Rápido",
+  "pickModelCostsMore": "Custa mais",
+  "pickModelPlanMore": "Consome seu plano mais rápido",
+  "pickModelInPlan": "Faz parte do seu plano"
 }

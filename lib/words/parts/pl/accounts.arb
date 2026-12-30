@@ -291,5 +291,6 @@
   "accountsNotInPlan": "Nie wchodzi w plan ChatGPT",
   "accountsPerPicture": "{price} za obraz",
   "accountsPicturesPlan": "Tutaj Twój plan ChatGPT opłaca tylko czaty. Aby tworzyć obrazy, połącz OpenAI kluczem albo użyj innego konta.",
-  "accountsVoicePlan": "Tutaj Twój plan ChatGPT opłaca tylko czaty. Do wiadomości głosowych połącz OpenAI kluczem albo użyj innego konta."
+  "accountsVoicePlan": "Tutaj Twój plan ChatGPT opłaca tylko czaty. Do wiadomości głosowych połącz OpenAI kluczem albo użyj innego konta.",
+  "accountsModelsTap": "Stuknij model, a Twoi agenci będą nim odpowiadać."
 }

@@ -55,5 +55,9 @@
   "pickPriceLow": "Lage prijs",
   "pickPriceMedium": "Gemiddelde prijs",
   "pickPriceHigh": "Hoge prijs",
-  "pickAdvanced": "Geavanceerd"
+  "pickAdvanced": "Geavanceerd",
+  "pickModelFastPlan": "Snel",
+  "pickModelCostsMore": "Kost meer",
+  "pickModelPlanMore": "Verbruikt je abonnement sneller",
+  "pickModelInPlan": "Onderdeel van je abonnement"
 }

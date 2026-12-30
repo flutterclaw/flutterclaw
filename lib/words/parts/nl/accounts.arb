@@ -291,5 +291,6 @@
   "accountsNotInPlan": "Niet inbegrepen bij een ChatGPT-abonnement",
   "accountsPerPicture": "{price} per afbeelding",
   "accountsPicturesPlan": "Je ChatGPT-abonnement betaalt hier alleen voor chats. Koppel OpenAI met een sleutel of gebruik een ander account om afbeeldingen te maken.",
-  "accountsVoicePlan": "Je ChatGPT-abonnement betaalt hier alleen voor chats. Koppel voor spraakberichten OpenAI met een sleutel of gebruik een ander account."
+  "accountsVoicePlan": "Je ChatGPT-abonnement betaalt hier alleen voor chats. Koppel voor spraakberichten OpenAI met een sleutel of gebruik een ander account.",
+  "accountsModelsTap": "Tik op een model en je agents antwoorden ermee."
 }

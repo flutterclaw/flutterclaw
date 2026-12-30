@@ -55,5 +55,9 @@
   "pickPriceLow": "낮은 가격",
   "pickPriceMedium": "중간 가격",
   "pickPriceHigh": "높은 가격",
-  "pickAdvanced": "고급"
+  "pickAdvanced": "고급",
+  "pickModelFastPlan": "빠름",
+  "pickModelCostsMore": "비용이 더 듦",
+  "pickModelPlanMore": "요금제 한도를 더 빨리 씀",
+  "pickModelInPlan": "요금제에 포함"
 }

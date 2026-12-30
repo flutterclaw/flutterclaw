@@ -55,5 +55,9 @@
   "pickPriceLow": "价格低",
   "pickPriceMedium": "价格中等",
   "pickPriceHigh": "价格高",
-  "pickAdvanced": "高级"
+  "pickAdvanced": "高级",
+  "pickModelFastPlan": "速度快",
+  "pickModelCostsMore": "费用更高",
+  "pickModelPlanMore": "套餐额度消耗更快",
+  "pickModelInPlan": "包含在你的套餐中"
 }

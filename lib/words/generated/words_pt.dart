@@ -500,6 +500,10 @@ class WordsPt extends Words {
       'Seus agentes respondem com o que tem a marca de seleção.';
 
   @override
+  String get accountsModelsTap =>
+      'Toque em um modelo e seus agentes passam a responder com ele.';
+
+  @override
   String get accountsDisconnectPictures =>
       'Então outra conta cria suas imagens, se alguma puder.';
 
@@ -9657,6 +9661,18 @@ class WordsPt extends Words {
 
   @override
   String get pickModelFast => 'Rápido e barato';
+
+  @override
+  String get pickModelFastPlan => 'Rápido';
+
+  @override
+  String get pickModelCostsMore => 'Custa mais';
+
+  @override
+  String get pickModelPlanMore => 'Consome seu plano mais rápido';
+
+  @override
+  String get pickModelInPlan => 'Faz parte do seu plano';
 
   @override
   String get pickModelFree => 'Grátis';

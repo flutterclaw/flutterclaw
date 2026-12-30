@@ -291,5 +291,6 @@
   "accountsNotInPlan": "Nicht Teil eines ChatGPT-Abos",
   "accountsPerPicture": "{price} pro Bild",
   "accountsPicturesPlan": "Hier bezahlt dein ChatGPT-Abo nur Chats. Um Bilder zu erzeugen, verbinde OpenAI mit einem Schlüssel oder nutze ein anderes Konto.",
-  "accountsVoicePlan": "Hier bezahlt dein ChatGPT-Abo nur Chats. Für Sprachnachrichten verbinde OpenAI mit einem Schlüssel oder nutze ein anderes Konto."
+  "accountsVoicePlan": "Hier bezahlt dein ChatGPT-Abo nur Chats. Für Sprachnachrichten verbinde OpenAI mit einem Schlüssel oder nutze ein anderes Konto.",
+  "accountsModelsTap": "Tippe auf ein Modell, und deine Agenten antworten damit."
 }

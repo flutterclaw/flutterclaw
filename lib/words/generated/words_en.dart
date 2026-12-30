@@ -495,6 +495,10 @@ class WordsEn extends Words {
       'Your agents answer with the one that has the check mark.';
 
   @override
+  String get accountsModelsTap =>
+      'Tap a model, and your agents answer with it.';
+
+  @override
   String get accountsDisconnectPictures =>
       'Another account makes your pictures then, if one can.';
 
@@ -9587,6 +9591,18 @@ class WordsEn extends Words {
 
   @override
   String get pickModelFast => 'Fast and cheap';
+
+  @override
+  String get pickModelFastPlan => 'Fast';
+
+  @override
+  String get pickModelCostsMore => 'Costs more';
+
+  @override
+  String get pickModelPlanMore => 'Uses your plan up faster';
+
+  @override
+  String get pickModelInPlan => 'Part of your plan';
 
   @override
   String get pickModelFree => 'Free';

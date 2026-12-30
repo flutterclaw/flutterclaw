@@ -291,5 +291,6 @@
   "accountsNotInPlan": "Non incluso in un piano ChatGPT",
   "accountsPerPicture": "{price} a immagine",
   "accountsPicturesPlan": "Qui il tuo piano ChatGPT paga solo le chat. Per creare immagini, collega OpenAI con una chiave o usa un altro account.",
-  "accountsVoicePlan": "Qui il tuo piano ChatGPT paga solo le chat. Per i messaggi vocali, collega OpenAI con una chiave o usa un altro account."
+  "accountsVoicePlan": "Qui il tuo piano ChatGPT paga solo le chat. Per i messaggi vocali, collega OpenAI con una chiave o usa un altro account.",
+  "accountsModelsTap": "Tocca un modello e i tuoi agenti risponderanno con quello."
 }

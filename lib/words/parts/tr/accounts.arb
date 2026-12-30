@@ -291,5 +291,6 @@
   "accountsNotInPlan": "ChatGPT planına dahil değil",
   "accountsPerPicture": "Görsel başına {price}",
   "accountsPicturesPlan": "ChatGPT planınız burada yalnızca sohbetleri karşılar. Görsel oluşturmak için OpenAI’ı anahtarla bağlayın veya başka bir hesap kullanın.",
-  "accountsVoicePlan": "ChatGPT planınız burada yalnızca sohbetleri karşılar. Sesli notlar için OpenAI’ı anahtarla bağlayın veya başka bir hesap kullanın."
+  "accountsVoicePlan": "ChatGPT planınız burada yalnızca sohbetleri karşılar. Sesli notlar için OpenAI’ı anahtarla bağlayın veya başka bir hesap kullanın.",
+  "accountsModelsTap": "Bir modele dokunun; ajanlarınız onunla yanıt verir."
 }

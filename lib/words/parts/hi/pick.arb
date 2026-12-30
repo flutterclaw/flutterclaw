@@ -55,5 +55,9 @@
   "pickPriceLow": "कम कीमत",
   "pickPriceMedium": "मध्यम कीमत",
   "pickPriceHigh": "ज़्यादा कीमत",
-  "pickAdvanced": "उन्नत"
+  "pickAdvanced": "उन्नत",
+  "pickModelFastPlan": "तेज़",
+  "pickModelCostsMore": "ज़्यादा महँगा",
+  "pickModelPlanMore": "आपका प्लान जल्दी खत्म करता है",
+  "pickModelInPlan": "आपके प्लान में शामिल"
 }

@@ -55,5 +55,9 @@
   "pickPriceLow": "Низкая цена",
   "pickPriceMedium": "Средняя цена",
   "pickPriceHigh": "Высокая цена",
-  "pickAdvanced": "Дополнительно"
+  "pickAdvanced": "Дополнительно",
+  "pickModelFastPlan": "Быстрая",
+  "pickModelCostsMore": "Стоит дороже",
+  "pickModelPlanMore": "Быстрее расходует ваш план",
+  "pickModelInPlan": "Входит в ваш план"
 }

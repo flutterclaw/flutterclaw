@@ -511,6 +511,10 @@ class WordsUk extends Words {
       'Ваші агенти відповідають із моделлю, позначеною галочкою.';
 
   @override
+  String get accountsModelsTap =>
+      'Торкніться моделі, і ваші агенти відповідатимуть із нею.';
+
+  @override
   String get accountsDisconnectPictures =>
       'Тоді зображення створюватиме інший обліковий запис, якщо якийсь це вміє.';
 
@@ -9703,6 +9707,18 @@ class WordsUk extends Words {
 
   @override
   String get pickModelFast => 'Швидка й дешева';
+
+  @override
+  String get pickModelFastPlan => 'Швидка';
+
+  @override
+  String get pickModelCostsMore => 'Коштує дорожче';
+
+  @override
+  String get pickModelPlanMore => 'Швидше витрачає ваш план';
+
+  @override
+  String get pickModelInPlan => 'Входить у ваш план';
 
   @override
   String get pickModelFree => 'Безкоштовно';

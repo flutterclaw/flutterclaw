@@ -291,5 +291,6 @@
   "accountsNotInPlan": "ليس ضمن خطة ChatGPT",
   "accountsPerPicture": "‏{price} لكل صورة",
   "accountsPicturesPlan": "خطة ChatGPT تدفع هنا ثمن المحادثات فقط. لإنشاء الصور، اربط OpenAI بمفتاح أو استخدم حسابًا آخر.",
-  "accountsVoicePlan": "خطة ChatGPT تدفع هنا ثمن المحادثات فقط. للملاحظات الصوتية، اربط OpenAI بمفتاح أو استخدم حسابًا آخر."
+  "accountsVoicePlan": "خطة ChatGPT تدفع هنا ثمن المحادثات فقط. للملاحظات الصوتية، اربط OpenAI بمفتاح أو استخدم حسابًا آخر.",
+  "accountsModelsTap": "انقر نموذجًا ليرد به وكلاؤك."
 }
