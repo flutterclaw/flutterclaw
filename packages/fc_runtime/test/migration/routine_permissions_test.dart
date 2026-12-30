@@ -191,6 +191,23 @@ void main() {
       });
     });
 
+    test('may have been opened with letters in an old encoding', () async {
+      await update(
+        (chat) => chat
+          ..call('c1', 'web_fetch', {
+            'url':
+                'https://reader.test/?q=caf%E9&of=https%3A%2F%2Fnews.test%2F',
+          }, 'News')
+          ..call('c2', 'web_fetch', {
+            'url': 'https://reader.test/https://caf%E9.test/',
+          }, 'Coffee'),
+      );
+      expect(
+        sitesOf('brief'),
+        containsAll(<String>['reader.test', 'news.test']),
+      );
+    });
+
     test('are none where nothing was opened', () async {
       await update((chat) => chat.assistant('Look at https://wttr.test'));
       expect(sitesOf('brief'), isEmpty);

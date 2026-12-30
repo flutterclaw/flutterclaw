@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 /// Calls [found] with every web address written in [text], as somebody would
 /// open it: with its scheme, and without the signs that belong to the sentence
 /// around it. Where that is a matter of taste, each reading is one.
@@ -44,13 +46,24 @@ Set<Uri> addressesInside(Uri url) {
     findAddresses(text, onlyWithScheme: true, found.add);
     if (!text.contains('%')) break;
     try {
-      text = Uri.decodeQueryComponent(text);
+      text = withoutCodes(text);
     } on ArgumentError {
       // Not a code but a percent sign.
       break;
     }
   }
   return found;
+}
+
+/// [text] of an address with the letters that its codes stand for, and a blank for
+/// each `+`. Older sites write é as `%E9`, which is not UTF-8. Throws an
+/// [ArgumentError] when a percent sign begins no code.
+String withoutCodes(String text) {
+  try {
+    return Uri.decodeQueryComponent(text);
+  } on FormatException {
+    return Uri.decodeQueryComponent(text, encoding: latin1);
+  }
 }
 
 /// Takes one step for each character and builds nothing where no address is.

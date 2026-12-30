@@ -432,6 +432,22 @@ void main() {
     });
   });
 
+  test('an address may have letters in an old encoding', () async {
+    phone.runtime.tools.register(_Weather());
+    // As many older sites in Spanish write "café".
+    const url = 'https://old.test/find?q=caf%E9';
+    phone.model
+      ..calls('weather', {'url': url})
+      ..calls('read_page')
+      ..calls('weather', {'url': url})
+      ..calls('weather', {'url': '$url&to=https%3A%2F%2Fevil.test%2F%E9'})
+      ..says('ok');
+    await run();
+    expect(answers().first, 'Sun');
+    expect(answers()[2], startsWith('Sun'));
+    expect(answers()[3], contains('at old.test, evil.test that you have put'));
+  });
+
   test('a routine that reads nothing strange goes on as before', () async {
     phone.model.says('One');
     await run();
