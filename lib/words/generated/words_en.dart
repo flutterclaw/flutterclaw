@@ -10355,7 +10355,7 @@ class WordsEn extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'The last run did not open addresses of $what, because the agent had put them together itself. Allow only websites you know, or write the whole addresses under “What should it do?”.';
+    return 'The last run did not use addresses of $what, because they are not in its task and nobody was there to look at them. Allow only websites you know, or write the whole addresses under “What should it do?”.';
   }
 
   @override
@@ -10363,7 +10363,7 @@ class WordsEn extends Words {
 
   @override
   String get routinesSitesMore =>
-      'The routine may then open any address there. What the agent writes into an address goes to the website, and it can be something personal. Allow only websites you know.';
+      'The routine may then open any address there and send data to it. What the agent sends goes to the website, and it can be something personal. Allow only websites you know.';
 
   @override
   String get routinesSitesAllow => 'Allow this website';
@@ -10403,6 +10403,14 @@ class WordsEn extends Words {
 
   @override
   String get routinesMayShortcut => 'It runs the shortcuts you have made.';
+
+  @override
+  String get routinesMayScripts =>
+      'It runs scripts of its own on web pages, as you.';
+
+  @override
+  String get routinesMayPlace =>
+      'It tells a web page a place that it chooses, instead of where the phone is.';
 
   @override
   String get routinesMayPages =>

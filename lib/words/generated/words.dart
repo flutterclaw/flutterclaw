@@ -16531,7 +16531,7 @@ abstract class Words {
   /// What is a list of sites on the internet: “example.com and example.org”. “What should it do?” is routinesPrompt
   ///
   /// In en, this message translates to:
-  /// **'The last run did not open addresses of {what}, because the agent had put them together itself. Allow only websites you know, or write the whole addresses under “What should it do?”.'**
+  /// **'The last run did not use addresses of {what}, because they are not in its task and nobody was there to look at them. Allow only websites you know, or write the whole addresses under “What should it do?”.'**
   String routinesRefusedSites(String what);
 
   /// Header above the websites on which a routine may open any address. Also a title with the names of these websites below
@@ -16540,10 +16540,10 @@ abstract class Words {
   /// **'Websites it may always open'**
   String get routinesSites;
 
-  /// Below the websites on which a routine may open any address, and the question before one is allowed
+  /// Below the websites on which a routine may open any address, also to send something there, and the question before one is allowed
   ///
   /// In en, this message translates to:
-  /// **'The routine may then open any address there. What the agent writes into an address goes to the website, and it can be something personal. Allow only websites you know.'**
+  /// **'The routine may then open any address there and send data to it. What the agent sends goes to the website, and it can be something personal. Allow only websites you know.'**
   String get routinesSitesMore;
 
   /// Button below routinesRefusedSites. Leads to the question routinesSitesTitle
@@ -16605,6 +16605,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'It runs the shortcuts you have made.'**
   String get routinesMayShortcut;
+
+  /// Below the switch “Browser”, for a tool that runs JavaScript
+  ///
+  /// In en, this message translates to:
+  /// **'It runs scripts of its own on web pages, as you.'**
+  String get routinesMayScripts;
+
+  /// Below the switch “Browser”, for a tool that sets the location a page sees
+  ///
+  /// In en, this message translates to:
+  /// **'It tells a web page a place that it chooses, instead of where the phone is.'**
+  String get routinesMayPlace;
 
   /// No description provided for @routinesMayPages.
   ///

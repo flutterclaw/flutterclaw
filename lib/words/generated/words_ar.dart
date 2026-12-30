@@ -10502,7 +10502,7 @@ class WordsAr extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'لم يفتح التشغيل الأخير عناوين من $what، لأن الوكيل كوّنها بنفسه. لا تسمح إلا بالمواقع التي تعرفها، أو اكتب العناوين كاملة ضمن «ماذا ينبغي أن يفعل؟».';
+    return 'لم يستخدم التشغيل الأخير عناوين من $what، لأنها ليست في مهمته ولم يكن أحد موجودًا لمراجعتها. لا تسمح إلا بالمواقع التي تعرفها، أو اكتب العناوين كاملة ضمن «ماذا ينبغي أن يفعل؟».';
   }
 
   @override
@@ -10510,7 +10510,7 @@ class WordsAr extends Words {
 
   @override
   String get routinesSitesMore =>
-      'عندها يمكن للروتين فتح أي عنوان فيها. ما يكتبه الوكيل في العنوان يصل إلى الموقع، وقد يكون شيئًا شخصيًا. لا تسمح إلا بالمواقع التي تعرفها.';
+      'عندها يمكن للروتين فتح أي عنوان فيها وإرسال بيانات إليها. ما يرسله الوكيل يصل إلى الموقع، وقد يكون شيئًا شخصيًا. لا تسمح إلا بالمواقع التي تعرفها.';
 
   @override
   String get routinesSitesAllow => 'السماح بهذا الموقع';
@@ -10548,6 +10548,14 @@ class WordsAr extends Words {
 
   @override
   String get routinesMayShortcut => 'يشغّل الاختصارات التي أنشأتها.';
+
+  @override
+  String get routinesMayScripts =>
+      'يشغّل نصوصًا برمجية من كتابته في صفحات الويب، باسمك.';
+
+  @override
+  String get routinesMayPlace =>
+      'يخبر صفحة الويب بمكان يختاره هو بدلًا من مكان الهاتف.';
 
   @override
   String get routinesMayPages =>

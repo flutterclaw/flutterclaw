@@ -10495,7 +10495,7 @@ class WordsPl extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'Ostatnie uruchomienie nie otworzyło adresów: $what, bo agent sam je złożył. Zezwalaj tylko na witryny, które znasz, albo wpisz całe adresy w polu „Co ma robić?”.';
+    return 'Ostatnie uruchomienie nie użyło adresów: $what, bo nie ma ich w zadaniu i nikt nie mógł ich sprawdzić. Zezwalaj tylko na witryny, które znasz, albo wpisz całe adresy w polu „Co ma robić?”.';
   }
 
   @override
@@ -10503,7 +10503,7 @@ class WordsPl extends Words {
 
   @override
   String get routinesSitesMore =>
-      'Rutyna może wtedy otworzyć tam dowolny adres. To, co agent wpisze w adresie, trafia do witryny i może być czymś osobistym. Zezwalaj tylko na witryny, które znasz.';
+      'Rutyna może wtedy otworzyć tam dowolny adres i wysyłać tam dane. To, co agent wyśle, trafia do witryny i może być czymś osobistym. Zezwalaj tylko na witryny, które znasz.';
 
   @override
   String get routinesSitesAllow => 'Zezwól na tę witrynę';
@@ -10543,6 +10543,14 @@ class WordsPl extends Words {
 
   @override
   String get routinesMayShortcut => 'Uruchamia utworzone przez Ciebie skróty.';
+
+  @override
+  String get routinesMayScripts =>
+      'Uruchamia własne skrypty na stronach internetowych, w Twoim imieniu.';
+
+  @override
+  String get routinesMayPlace =>
+      'Podaje stronie internetowej miejsce, które sama wybiera, zamiast położenia telefonu.';
 
   @override
   String get routinesMayPages =>

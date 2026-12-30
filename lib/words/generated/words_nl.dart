@@ -10399,7 +10399,7 @@ class WordsNl extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'De laatste uitvoering opende geen adressen van $what, omdat de agent ze zelf had samengesteld. Sta alleen websites toe die je kent, of schrijf de volledige adressen onder ‘Wat moet de routine doen?’.';
+    return 'De laatste uitvoering gebruikte geen adressen van $what, omdat ze niet in de taak staan en er niemand was om ze te bekijken. Sta alleen websites toe die je kent, of schrijf de volledige adressen onder ‘Wat moet de routine doen?’.';
   }
 
   @override
@@ -10407,7 +10407,7 @@ class WordsNl extends Words {
 
   @override
   String get routinesSitesMore =>
-      'De routine mag dan elk adres daar openen. Wat de agent in een adres schrijft, gaat naar de website, en dat kan iets persoonlijks zijn. Sta alleen websites toe die je kent.';
+      'De routine mag dan elk adres daar openen en er gegevens naartoe sturen. Wat de agent stuurt, gaat naar de website, en dat kan iets persoonlijks zijn. Sta alleen websites toe die je kent.';
 
   @override
   String get routinesSitesAllow => 'Deze website toestaan';
@@ -10448,6 +10448,14 @@ class WordsNl extends Words {
   @override
   String get routinesMayShortcut =>
       'Voert de opdrachten uit die je hebt gemaakt.';
+
+  @override
+  String get routinesMayScripts =>
+      'Ze voert eigen scripts uit op webpagina’s, namens jou.';
+
+  @override
+  String get routinesMayPlace =>
+      'Ze geeft een webpagina een plaats door die ze zelf kiest, in plaats van waar de telefoon is.';
 
   @override
   String get routinesMayPages =>

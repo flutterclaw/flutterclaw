@@ -10398,7 +10398,7 @@ class WordsIt extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'L’ultima esecuzione non ha aperto indirizzi di $what, perché li aveva composti l’agente stesso. Consenti solo siti web che conosci, oppure scrivi gli indirizzi completi in “Cosa deve fare?”.';
+    return 'L’ultima esecuzione non ha usato indirizzi di $what, perché non sono nella sua attività e non c’era nessuno a controllarli. Consenti solo siti web che conosci, oppure scrivi gli indirizzi completi in “Cosa deve fare?”.';
   }
 
   @override
@@ -10406,7 +10406,7 @@ class WordsIt extends Words {
 
   @override
   String get routinesSitesMore =>
-      'La routine può poi aprire qualsiasi indirizzo di quel sito. Quello che l’agente scrive in un indirizzo arriva al sito web, e può essere qualcosa di personale. Consenti solo siti web che conosci.';
+      'La routine può poi aprire qualsiasi indirizzo di quel sito e inviargli dati. Quello che l’agente invia arriva al sito web, e può essere qualcosa di personale. Consenti solo siti web che conosci.';
 
   @override
   String get routinesSitesAllow => 'Consenti questo sito web';
@@ -10445,6 +10445,14 @@ class WordsIt extends Words {
 
   @override
   String get routinesMayShortcut => 'Esegue i comandi rapidi che hai creato.';
+
+  @override
+  String get routinesMayScripts =>
+      'Esegue script propri nelle pagine web, a tuo nome.';
+
+  @override
+  String get routinesMayPlace =>
+      'Comunica a una pagina web un luogo scelto da lei, invece di dove si trova il telefono.';
 
   @override
   String get routinesMayPages =>
