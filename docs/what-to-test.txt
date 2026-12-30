@@ -4,7 +4,7 @@ Please try:
 - Link WhatsApp or another messenger, leave the app, and write to your agent.
 - Lock the phone for some hours and write again.
 - Routines and reminders at a set time.
-- The Linux under Server.
+- The Linux under Connect, Advanced.
 - Android: Settings, What agents can use, Use other apps.
 
 Tell us what is missing from version 1.

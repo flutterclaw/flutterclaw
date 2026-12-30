@@ -57,7 +57,9 @@ void main() {
     expect(find.semantics.byLabel('Chats, 1 needs you'), findsOne);
   });
 
-  testWidgets('the server counts what the owner has to mend', (tester) async {
+  testWidgets('the messengers count what the owner has to mend', (
+    tester,
+  ) async {
     final app = TestApp();
     await app.pump(tester, look: AppLooks.material);
     app.thisPhone.channels.put(
@@ -70,7 +72,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.semantics.byLabel('Server, 1 problem'), findsOne);
+    expect(find.semantics.byLabel('Connect, 1 problem'), findsOne);
   });
 
   testWidgets('settings cover everything and have pages', (tester) async {

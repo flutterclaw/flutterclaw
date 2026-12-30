@@ -5,12 +5,12 @@ Nothing connects until you allow it.
 
 ## Open your phone to others
 
-1. On the phone, open **Server**, **Who has access**.
+1. On the phone, open **Connect**, **Advanced**, **Who has access**.
 2. Choose **Same Wi-Fi or VPN**. The page shows **Address of this phone**, such as `http://192.168.1.20:9120`.
 3. Under **Connect an app**, choose what you connect. Each entry shows the lines to copy.
 
 A Wi-Fi network is not encrypted, so use it where you trust everybody, or use a VPN such as Tailscale. With
-**Answer all the time** on the page **Server** the connection stays when you leave the app. Android shows a notification for that, and an
+**Answer all the time** on the page **Connect** the connection stays when you leave the app. Android shows a notification for that, and an
 iPhone something on the lock screen. The phone never listens on its mobile network.
 
 **Has access** lists who got in. There you choose what each may do, and **End access** disconnects it.
@@ -93,7 +93,7 @@ Hermes, the time is `timeout: 360`, next to `url` in `mcp_servers`.
 
 A code works once, for ten minutes.
 
-The other device can also help your agents, with its camera for example. What it offers is under **Server**, **Who has access**, on the page of the device. Photos, recordings and changes stay off until you turn
+The other device can also help your agents, with its camera for example. What it offers is under **Connect**, **Advanced**, **Who has access**, on the page of the device. Photos, recordings and changes stay off until you turn
 them on there, for all devices that help.
 
 ### OpenClaw in the terminal

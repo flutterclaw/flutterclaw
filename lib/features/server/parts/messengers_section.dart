@@ -9,6 +9,10 @@ import '../../../local/this_phone.dart';
 import '../../../words/words.dart';
 import '../../channels/channel_words.dart';
 
+/// Connected in a few minutes, by anybody. Signal needs a computer that runs all
+/// the time, so it stands with the others.
+const List<String> _easy = ['whatsapp', 'telegram'];
+
 /// Most people have the first ones already.
 const List<String> _wellKnown = ['whatsapp', 'telegram', 'signal'];
 
@@ -19,9 +23,10 @@ List<ChannelView> offeredFirst(List<ChannelView> channels) => [
 ];
 
 /// Where people write to the agents of this phone, how each of the messengers
-/// is, and the way to connect another one.
-class ServerMessengers extends ConsumerWidget {
-  const ServerMessengers({super.key});
+/// is, and the way to connect another one. Until there is one, the easiest are
+/// offered right here.
+class ConnectMessengers extends ConsumerWidget {
+  const ConnectMessengers({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -37,21 +42,33 @@ class ServerMessengers extends ConsumerWidget {
       for (final channel in all)
         if (!channel.isConfigured) channel,
     ];
+    final offered = [
+      if (connected.isEmpty)
+        for (final channel in others)
+          if (_easy.contains(channel.id)) channel,
+    ];
+    final further = [
+      for (final channel in others)
+        if (!offered.contains(channel)) channel,
+    ];
     return FcSection(
       header: words.serverMessengers,
       footer: connected.isEmpty ? words.serverMessengersWhy : null,
       children: [
         for (final channel in connected) _Messenger(channel),
-        if (others.isNotEmpty)
+        for (final channel in offered) _Offer(channel),
+        if (further.isNotEmpty)
           FcRow(
-            icon: FcIcon.add,
+            icon: offered.isEmpty ? FcIcon.add : FcIcon.more,
             iconTile: true,
-            title: words.serverConnect,
-            subtitle: others.length > 2
+            title: offered.isEmpty
+                ? words.serverConnect
+                : words.serverOtherMessengers,
+            subtitle: further.length > 3
                 ? words.serverConnectWhy(
-                    words.row([others.first.name, others[1].name]),
+                    words.row([further.first.name, further[1].name]),
                   )
-                : words.row([for (final channel in others) channel.name]),
+                : words.row([for (final channel in further) channel.name]),
             selected: context.showsBeside(const ChannelsSpot()),
             onTap: () => context.open(const ChannelsSpot()),
           ),
@@ -82,6 +99,25 @@ class _Messenger extends StatelessWidget {
         _ => state,
       },
       subtitleTone: tone == FcTone.neutral ? null : tone,
+      selected: context.showsBeside(spot),
+      onTap: () => context.open(spot),
+    );
+  }
+}
+
+/// One that is not connected yet. Its page is the guide.
+class _Offer extends StatelessWidget {
+  const _Offer(this.channel);
+
+  final ChannelView channel;
+
+  @override
+  Widget build(BuildContext context) {
+    final spot = ChannelSpot(channel.id);
+    return FcRow(
+      leading: Mark.channel(channel.id, name: channel.name),
+      title: channel.name,
+      subtitle: context.words.channelAbout(channel.id),
       selected: context.showsBeside(spot),
       onTap: () => context.open(spot),
     );

@@ -51,7 +51,7 @@ last, and both phones do them at the same time.
     answer.
 13. Show the code of an OpenClaw computer as a picture and scan it with the camera app of the phone, with FlutterClaw closed and
     once with it open. The page that connects a machine opens, filled in, and connects nothing by itself.
-14. *Server*, *Who has access*, *Same Wi-Fi or VPN*, with mobile data on and Wi-Fi off. No address of the mobile
+14. *Connect*, *Advanced*, *Who has access*, *Same Wi-Fi or VPN*, with mobile data on and Wi-Fi off. No address of the mobile
     network is there. Turn on Wi-Fi: its address appears, and a client connects.
 15. Look for machines in the home network with two computers that announce themselves. Pull the network cable of one, then look
     again at once. The other one is found within half a minute, with its address. On Android use a phone before version 14, which cannot give up on
@@ -143,7 +143,7 @@ first start. Do it with iOS 16 and with a newer one.
 
 These are about Linux on an iPhone, with the oldest one there is and with a new one:
 
-- Install it under *Server*, *Linux*, once with the app in front and once leaving the app as soon as the first percents show. The
+- Install it under *Connect*, *Advanced*, *Linux*, once with the app in front and once leaving the app as soon as the first percents show. The
   second time it goes on behind other apps, or when the app is opened again, and ends with *Alpine* and its version.
 - Let an agent write a Python script and run it, install a program with `apk add`, and work with a file of its workspace. The
   files page shows what the command wrote.

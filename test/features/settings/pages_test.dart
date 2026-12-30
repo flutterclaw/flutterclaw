@@ -12,6 +12,7 @@ import 'package:flutterclaw/app/services/log_book.dart';
 import 'package:flutterclaw/app/services/notices.dart';
 import 'package:flutterclaw/app/services/speech.dart';
 import 'package:flutterclaw/app/state/preferences.dart' show LockAfter;
+import 'package:flutterclaw/features/settings/settings_page.dart';
 import 'package:flutterclaw/features/settings/voice_preferences.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 import 'package:flutterclaw/words/words.dart' show MeasureWords;
@@ -1013,8 +1014,8 @@ void main() {
 
   for (final (spot, title) in const [
     (ConnectionsSpot(), 'Server'),
-    (ChannelSpot('telegram'), 'Server'),
-    (ChannelGroupSpot('telegram', '-100'), 'Server'),
+    (LinuxSpot(), 'Server'),
+    (OtherAppsSpot(), 'What agents can use'),
     (AccountSpot('openai'), 'Models and accounts'),
     (LogSpot(), 'Help'),
   ]) {
@@ -1034,6 +1035,25 @@ void main() {
       },
     );
   }
+
+  testWidgets('no row is marked for a page the settings do not lead to', (
+    tester,
+  ) async {
+    final app = TestApp()..fillWithSamples();
+    await app.pump(
+      tester,
+      at: const Place().covered(const SettingsCover([ChannelSpot('telegram')])),
+      look: AppLooks.iPad,
+    );
+    final rows = tester.widgetList<FcRow>(
+      find.descendant(
+        of: find.byType(SettingsPage),
+        matching: find.byType(FcRow, skipOffstage: false),
+      ),
+    );
+    expect(rows, isNotEmpty);
+    expect(rows.where((row) => row.selected), isEmpty);
+  });
 }
 
 LogLine _line(TestApp app, Level level, String text) =>

@@ -7,7 +7,14 @@ import 'package:flutterclaw/local/this_phone.dart';
 import '../../support/app_harness.dart';
 import '../this_phone/worlds.dart';
 
-const _server = Place(destination: Destination.server);
+const _connect = Place(destination: Destination.server);
+
+const _server = Place(
+  destination: Destination.server,
+  trails: {
+    Destination.server: [ThisPhoneSpot()],
+  },
+);
 
 const _some = [
   AppLooks.glass,
@@ -64,6 +71,29 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  void noMessengers(TestApp app) {
+    app.thisPhone.channels.all.value = FakeThisPhone().channels.all.value;
+    app.outside.isFree = app.facts.isAndroid ? true : null;
+  }
+
+  picture('connect', [...AppLooks.all, _rtl], _connect);
+  picture(
+    'connect first',
+    [..._some, AppLooks.glassLargeText, AppLooks.smallest, AppLooks.iPad, _rtl],
+    _connect,
+    prepare: (app) {
+      noMessengers(app);
+      app.thisPhone.mail.all.value = const [];
+      app.thisPhone.services.all.value = const [];
+    },
+  );
+  picture(
+    'connect first below',
+    const [AppLooks.glass, AppLooks.materialLargeText, AppLooks.smallest],
+    _connect,
+    prepare: noMessengers,
+    then: (tester) => down(tester, 4000),
+  );
   picture('page', [...AppLooks.all, _rtl], _server);
   picture(
     'page below',
@@ -73,12 +103,13 @@ void main() {
   );
   picture('page end', _some, _server, then: (tester) => down(tester, 4000));
   picture(
-    'fresh',
+    'connect held back',
     _some,
-    _server,
+    _connect,
     prepare: (app) {
-      app.thisPhone.channels.all.value = FakeThisPhone().channels.all.value;
+      noMessengers(app);
       app.outside.isFree = app.facts.isAndroid ? false : null;
+      app.serverWatch.isServed.value = !app.facts.isAndroid;
     },
   );
   // WhatsApp comes first, whether it works or not.
@@ -123,17 +154,16 @@ void main() {
   picture(
     'five messengers',
     const [AppLooks.glass, AppLooks.materialDark],
-    _server,
+    _connect,
     prepare: allFive,
     then: (tester) async {
-      await down(tester, 260);
       inOrder(tester);
     },
   );
   picture(
     'link ended',
     const [AppLooks.glass, AppLooks.material, AppLooks.materialLargeText],
-    _server,
+    _connect,
     prepare: (app) => allFive(app, whatsApp: ChannelFault.linkEnded),
   );
   picture(
@@ -235,7 +265,7 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.ensureVisible(row);
+      await Scrollable.ensureVisible(tester.element(row), alignment: 0.5);
       await tester.pumpAndSettle();
       await tester.tap(row);
       await tester.pumpAndSettle();

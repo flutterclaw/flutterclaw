@@ -79,7 +79,7 @@ hours later, and not at all if Background App Refresh is off. A long task may no
 A missed routine runs once when it can, not once for every time missed. Below 5 percent battery, or when the
 phone is too hot, routines wait. The routine and the page **Server** say so.
 
-If it must be on time on an iPhone, open the app after each restart, or leave it on a charger with **Server**, **Server mode** open.
+If it must be on time on an iPhone, open the app after each restart, or leave it on a charger with **Connect**, **Advanced**, **Server mode** open.
 
 ## What a routine may do
 

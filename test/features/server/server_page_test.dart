@@ -11,7 +11,12 @@ import 'package:flutterclaw/local/this_phone.dart';
 import '../../support/app_harness.dart';
 import '../this_phone/worlds.dart';
 
-const _server = Place(destination: Destination.server);
+const _server = Place(
+  destination: Destination.server,
+  trails: {
+    Destination.server: [ThisPhoneSpot()],
+  },
+);
 
 void main() {
   late TestApp app;
@@ -33,6 +38,8 @@ void main() {
           )
           .first,
     );
+    // Not below the bar.
+    await Scrollable.ensureVisible(tester.element(found.last), alignment: 0.5);
     await tester.pumpAndSettle();
     return found.last;
   }
@@ -100,9 +107,10 @@ void main() {
   });
 
   group('nothing moves away under the finger', () {
-    final row = find.text('Connect a messenger');
+    final row = find.text('Reachable in your network');
 
-    setUp(() => app.outside.isFree = false);
+    // One more row above the others.
+    setUp(() => app.serverWatch.isServed.value = false);
 
     testWidgets('the rows come when the phone has answered', (tester) async {
       final answer = Completer<void>();
@@ -116,7 +124,6 @@ void main() {
       final place = tester.getTopLeft(row);
       await tester.pumpAndSettle();
       expect(tester.getTopLeft(row), place);
-      expect(find.text('Android slows this app down'), findsOneWidget);
     });
 
     testWidgets('and without its answer after a moment', (tester) async {
@@ -157,6 +164,7 @@ void main() {
     await tester.tap(await to(tester, 'Who has access'));
     await tester.pumpAndSettle();
     expect(app.navigator.place.trailOf(Destination.server), const [
+      ThisPhoneSpot(),
       ConnectionsSpot(),
     ]);
   });
@@ -170,21 +178,18 @@ void main() {
   });
 
   for (final (title, spot) in [
-    ('Telegram', const ChannelSpot('telegram') as Spot),
-    ('Connect a messenger', const ChannelsSpot()),
-    ('Test the server', const ServerTestSpot()),
-    ('Use other apps', const OtherAppsSpot()),
-    ('What agents can use', const LendingSpot()),
-    ('Services', const ServicesSpot()),
-    ('Email', const EmailSpot()),
+    ('Test the server', const ServerTestSpot() as Spot),
     ('Web search', const WebSearchSpot()),
     ('Linux', const LinuxSpot()),
   ]) {
-    testWidgets('$title opens beside or above it', (tester) async {
+    testWidgets('$title opens from it', (tester) async {
       await show(tester);
       await tester.tap(await to(tester, title));
       await tester.pumpAndSettle();
-      expect(app.navigator.place.trailOf(Destination.server), [spot]);
+      expect(app.navigator.place.trailOf(Destination.server), [
+        const ThisPhoneSpot(),
+        spot,
+      ]);
     });
   }
 
@@ -197,88 +202,36 @@ void main() {
         ],
       ),
     );
+    expect(find.text('Server'), findsWidgets);
     expect(find.text('Pixel 9'), findsOneWidget);
     expect(find.text('Answer all the time'), findsOneWidget);
   });
 
-  group('needs the owner', () {
-    testWidgets('when Android holds it back, until it does not', (
-      tester,
-    ) async {
-      app.outside.isFree = false;
-      await show(tester);
-      await tester.tap(await to(tester, 'Android slows this app down'));
-      expect(app.outside.calls, ['background']);
-
-      app.outside.isFree = true;
-      comeBack(tester);
-      await tester.pumpAndSettle();
-      expect(find.text('Android slows this app down'), findsNothing);
-      await tester.tap(await to(tester, 'Battery use'));
-      expect(app.outside.calls.last, 'system settings');
-    });
-
-    testWidgets('but not about the battery of a phone that is no server', (
-      tester,
-    ) async {
-      app.outside.isFree = false;
-      app.thisPhone.settings['energy.mode'] = 'open';
-      await show(tester);
-      expect(find.text('Android slows this app down'), findsNothing);
-    });
-
-    testWidgets('when WhatsApp ended the link, and leads to a new one', (
-      tester,
-    ) async {
-      app.thisPhone.channels.put(
-        const ChannelView(
-          id: 'whatsapp',
-          name: 'WhatsApp',
-          isConfigured: true,
-          isEnabled: true,
-          state: 'needs_attention',
-          fault: ChannelFault.linkEnded,
-        ),
-      );
-      await show(tester);
-      await tester.tap(
-        await to(tester, shownWords.channelsFaultLinkEnded('WhatsApp')),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(shownWords.channelsLinkAgain).first);
-      await tester.pumpAndSettle();
-      expect(find.text(shownWords.channelsWhatsappGetCode), findsOneWidget);
-    });
-
-    testWidgets('when a messenger does', (tester) async {
-      app.thisPhone.channels.put(
-        const ChannelView(
-          id: 'signal',
-          name: 'Signal',
-          isConfigured: true,
-          isEnabled: true,
-          state: 'needs_attention',
-        ),
-      );
-      await show(tester);
-      await tester.tap(
-        await to(tester, shownWords.serverMessengerProblem('Signal')),
-      );
-      await tester.pumpAndSettle();
-      expect(app.navigator.place.trailOf(Destination.server), const [
-        ChannelSpot('signal'),
-      ]);
-    });
+  testWidgets('leaves to the first page what everybody needs', (tester) async {
+    await show(tester);
+    await to(tester, 'Linux');
+    for (final title in [
+      'Telegram',
+      'Connect a messenger',
+      'Email',
+      'Services',
+      'What agents can use',
+    ]) {
+      expect(find.text(title), findsNothing, reason: title);
+    }
   });
 
-  testWidgets('a link of version 1 can be found here', (tester) async {
-    app.thisPhone.channels.oldWhatsApp.value = '34600000000';
+  testWidgets('says whether Android holds it back', (tester) async {
+    app.outside.isFree = false;
     await show(tester);
-    await tester.tap(await to(tester, shownWords.inboxOldWhatsapp));
+    await tester.tap(await to(tester, 'Battery use'));
+    expect(app.outside.calls, ['background']);
+
+    app.outside.isFree = true;
+    comeBack(tester);
     await tester.pumpAndSettle();
-    expect(app.navigator.place.trailOf(Destination.server), const [
-      ChannelSpot('whatsapp'),
-    ]);
+    await tester.tap(await to(tester, 'Battery use'));
+    expect(app.outside.calls.last, 'system settings');
   });
 
   testWidgets('its owner chooses how hard it tries', (tester) async {
@@ -398,7 +351,7 @@ void main() {
       expect(app.thisPhone.settings['energy.mode'], 'open');
       expect(find.text(shownWords.serverApple), findsNothing);
       expect(find.text(shownWords.serverSwitchOff), findsOneWidget);
-      await to(tester, 'Services');
+      await to(tester, 'Linux');
       expect(find.text('Battery use'), findsNothing);
     });
 

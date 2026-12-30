@@ -80,7 +80,8 @@ class NewsCard extends ConsumerWidget {
                       if (oldNumber != null) ...const [
                         ChannelsSpot(),
                         ChannelSpot('whatsapp'),
-                      ],
+                      ] else
+                        const ThisPhoneSpot(),
                     ]);
                   },
                 ),

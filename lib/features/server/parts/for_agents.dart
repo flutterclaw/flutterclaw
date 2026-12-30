@@ -1,17 +1,14 @@
 import 'package:fc_design/fc_design.dart';
-import 'package:fc_phone/fc_phone.dart' show PermissionState, PhoneAbility;
 import 'package:flutter/widgets.dart';
 
 import '../../../app/navigation/app_navigator.dart';
 import '../../../app/services/app_services.dart';
-import '../../../app/services/linux_home.dart';
 import '../../../app/state/live_watch.dart';
 import '../../../words/words.dart';
-import '../../services/web_search_words.dart';
 
-/// What the agents of this phone can use, each with its page.
-class ServerForAgents extends ConsumerWidget {
-  const ServerForAgents({super.key});
+/// What the agents of this phone work with, each with its page.
+class ConnectForAgents extends ConsumerWidget {
+  const ConnectForAgents({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -19,30 +16,9 @@ class ServerForAgents extends ConsumerWidget {
     final phone = ref.watch(thisPhoneProvider);
     final services = phone.services.all.watch(context).length;
     final mail = phone.mail.all.watch(context);
-    final search = phone.webSearch.state.watch(context).answering;
-    final linux = ref.watch(linuxProvider).state.watch(context);
-    final facts = ref.watch(factsProvider);
-    final host = ref.watch(phoneProvider);
     return FcSection(
       header: words.phoneForAgents,
       children: [
-        // iOS lets no app use another one.
-        if (facts.canControlScreen)
-          StreamBuilder(
-            stream: host.changes,
-            builder: (context, _) => FcRow(
-              icon: FcIcon.screen,
-              iconTile: true,
-              title: words.appsTitle,
-              subtitle:
-                  host.permission(PhoneAbility.screen) ==
-                      PermissionState.granted
-                  ? words.lendingAllowed
-                  : words.lendingSwitchOff,
-              selected: context.showsBeside(const OtherAppsSpot()),
-              onTap: () => context.open(const OtherAppsSpot()),
-            ),
-          ),
         FcRow(
           icon: FcIcon.privacy,
           iconTile: true,
@@ -56,7 +32,7 @@ class ServerForAgents extends ConsumerWidget {
           iconTile: true,
           title: words.emailTitle,
           subtitle: switch (mail) {
-            [] => words.emailNone,
+            [] => words.serverEmailNone,
             [final account] => account.address,
             _ => words.emailCount(mail.length),
           },
@@ -72,34 +48,6 @@ class ServerForAgents extends ConsumerWidget {
               : words.phoneServicesOn(services),
           selected: context.showsBeside(const ServicesSpot()),
           onTap: () => context.open(const ServicesSpot()),
-        ),
-        FcRow(
-          icon: FcIcon.search,
-          iconTile: true,
-          title: words.servicesSearch,
-          subtitle: search == null
-              ? words.phoneSearchCannot
-              : words.servicesSearchNow(words.searchService(search)),
-          subtitleTone: search == null ? FcTone.danger : null,
-          selected: context.showsBeside(const WebSearchSpot()),
-          onTap: () => context.open(const WebSearchSpot()),
-        ),
-        FcRow(
-          icon: FcIcon.terminal,
-          iconTile: true,
-          title: words.phoneLinux,
-          subtitle: switch (linux) {
-            LinuxUnsupported() => words.phoneLinuxCannot,
-            LinuxMissing() => words.phoneLinuxMissing,
-            LinuxInstalling(:final done) => words.phoneLinuxInstalling(
-              words.percent(done),
-            ),
-            LinuxReady(:final version) => version,
-            LinuxBroken() => words.phoneLinuxBroken,
-          },
-          subtitleTone: linux is LinuxBroken ? FcTone.danger : null,
-          selected: context.showsBeside(const LinuxSpot()),
-          onTap: () => context.open(const LinuxSpot()),
         ),
       ],
     );

@@ -67,8 +67,8 @@ class _AppShellState extends ConsumerState<AppShell> {
             ),
             Destination.server => FcDestination(
               id: destination.name,
-              label: words.appServer,
-              icon: FcIcon.server,
+              label: words.appConnect,
+              icon: FcIcon.link,
               badge: broken,
               badgeLabel: words.appServerBadge(broken),
             ),
@@ -181,7 +181,7 @@ class _DestinationView extends ConsumerWidget {
 }
 
 /// Beside the list of [destination] while nothing was chosen from it: a new chat,
-/// the agent the user writes with, or how to choose.
+/// the messengers, the agent the user writes with, or how to choose.
 class _Beside extends ConsumerWidget {
   const _Beside(this.destination);
 
@@ -209,7 +209,7 @@ class _Beside extends ConsumerWidget {
           agent.machineId,
           agent.id,
         ),
-        (Destination.server, _) => ConnectionsSpot.new,
+        (Destination.server, _) => ChannelsSpot.new,
         _ => null,
       },
       grouped: grouped,
@@ -223,7 +223,7 @@ class _Beside extends ConsumerWidget {
         },
         switch (destination) {
           Destination.chats => FcIcon.chats,
-          Destination.server => FcIcon.server,
+          Destination.server => FcIcon.link,
           Destination.routines => FcIcon.routines,
           Destination.agents => FcIcon.agents,
           Destination.search => FcIcon.search,

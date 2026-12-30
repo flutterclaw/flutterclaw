@@ -42,11 +42,11 @@ served, and `ServiceStopped` and `Woken` tell of it. It does not begin for work 
 | A live call | The silence rests: a call keeps the app awake by itself |
 | Low Power Mode | It goes on. The [policy](#one-policy) saves instead |
 | iOS needs the memory, the phone restarts, or the user swipes the app away | It is over until somebody opens the app, and the page *Server* says so. When iOS itself starts the app, such as for a routine, it is tried as well |
-| The user presses *Stop* in the Live Activity | It is over until the app is opened, or *Start now* on *Server* |
+| The user presses *Stop* in the Live Activity | It is over until the app is opened, or started again on *Connect* or with *Start now* on *Server* |
 | iOS refuses it in the background | A notification says once that the app has to be opened |
 
 The Live Activity says that the agents answer, what is connected, and which messenger was active last and when, without
-names of people and texts. A tap opens *Server*. iOS lets it begin only while the app is on the screen, and takes it away
+names of people and texts. A tap opens *Connect*. iOS lets it begin only while the app is on the screen, and takes it away
 after eight hours at most; the app goes on without it, and shows it again the next time it is opened. If the silence
 cannot be brought back it says that the app has to be opened, and it goes when the hold ends.
 
@@ -94,11 +94,11 @@ Nobody looks at a phone that lies on a shelf, so what stops there has to come ba
 | Android does not let the service start | Each wake is another chance, and the pulse comes once an hour. The user hears of it once until it runs again or the app was opened, however many processes try |
 | Android has no urgent time left for an alarm or a button of a notification | From version 12 on such a job is granted a few minutes a day. When they are used up, `WakeWindow` asks for an ordinary job. That one also starts at once while the phone is awake, and may wait while it sleeps |
 | The phone is unplugged in the mode *While the phone charges* | The service ends. When an agent still works or a call goes on, it stays until that is over, because Android would not let it begin again without the app on the screen |
-| The user presses *Stop* | Everything stops until the app is opened. A restart, an update, the charger and a routine do not undo it. Whoever has the app open starts it again with *Start now* on *Server* |
+| The user presses *Stop* | Everything stops until the app is opened. A restart, an update, the charger and a routine do not undo it. Whoever has the app open starts it again on *Connect*, or with *Start now* on *Server* |
 | The agent ends by itself | It starts again at once, but only once in ten minutes. The ports of the one before can still be taken for a moment, so the gateway tries five times within a quarter of an hour. What it left open on the phone ends with it: the control of other apps, and a question nobody waits for any more |
 | It cannot start, or has ended twice | The service stays, says that the agents are paused, and `Recovery` tries again after 1, 5 and 15 minutes and then every hour. The user hears of it once, until the agents have worked for ten minutes |
 | The app itself ended three times within ten seconds of its start | `StartGuard` starts it without the agents, so that the chats can be read. With nobody looking they get another chance after 15 minutes, 1 hour and then every 6 hours. An open app asks the user instead |
-| A messenger or an account cannot go on without the user | A notification for each, once until it works again. It leads to the page where it is mended, and stays when the app is only opened. The runtime tells of a link that is over and of a blocked number (`StopNotice`), and the app of every other messenger, a refused key and used up credit (`BrokenThings`). The tab *Server* counts them, and the inbox and *Server* say what to do |
+| A messenger or an account cannot go on without the user | A notification for each, once until it works again. It leads to the page where it is mended, and stays when the app is only opened. The runtime tells of a link that is over and of a blocked number (`StopNotice`), and the app of every other messenger, a refused key and used up credit (`BrokenThings`). The tab *Connect* counts them, and the inbox and *Connect* say what to do |
 | The agents were gone for 15 minutes or more | When they are back a notification says from when to when, and why. *Server* shows it as well |
 
 The service writes down that it is alive with each pulse and when the phone is turned off

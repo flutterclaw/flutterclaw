@@ -33,8 +33,8 @@ what is going to happen.
 Desktop, the Hermes TUI and command line, other Hermes agents (`hermes peer`), the OpenClaw Control UI, its TUI and command
 line connect to the phone as they connect to any server. A chat that began in one of them goes on in the others.
 
-**A server you can watch.** The tab **Server** turns it on and off, says since when it runs and what stopped it last, shows
-messengers, connections and power, and tests itself. An old phone on a charger is enough. Ask your agent why it did not answer last
+**A server you can watch.** The page **Server**, behind **Connect → Advanced**, turns it on and off, says since when it runs and
+what stopped it last, shows connections and power, and tests itself. An old phone on a charger is enough. Ask your agent why it did not answer last
 night, and it looks it up.
 
 **A client for the servers you have.** The app connects to Hermes and OpenClaw servers, shows their chats beside the phone's own,
@@ -66,7 +66,7 @@ Android; phones, foldables and tablets; screen readers, large text, right-to-lef
 
 ## Connect a Hermes or OpenClaw client
 
-1. In the app open **Server → Who has access** and choose **Same Wi-Fi or VPN**.
+1. In the app open **Connect → Advanced → Who has access** and choose **Same Wi-Fi or VPN**.
 2. Choose what you connect. The page shows the address or the line to copy: Hermes Desktop, Hermes in the browser or in a
    terminal, another Hermes, the OpenClaw app, `openclaw tui`.
 3. Allow it on the phone. Hermes Desktop opens a page with a number, and you choose the same number on the phone.

@@ -281,14 +281,7 @@ Spot? _wayTo(Spot? spot) => switch (spot) {
   ConnectionsSpot() ||
   ConnectionSpot() ||
   HelperSpot() ||
-  ChannelsSpot() ||
-  ChannelSpot() ||
-  ChannelGroupSpot() ||
-  ServicesSpot() ||
-  ServiceSpot() ||
   WebSearchSpot() ||
-  EmailSpot() ||
-  EmailAccountSpot() ||
   LinuxSpot() => const ThisPhoneSpot(),
   LendingToSpot() ||
   LendingHistorySpot() ||

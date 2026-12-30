@@ -29,7 +29,7 @@ works.
 |---|---|
 | Agent | Profile, bot, persona |
 | Chat | Session, thread, conversation |
-| Server: what this phone is, and the tab about it | Gateway, host, daemon |
+| Server: what this phone is, and the technical page about it. Not on the first page of a tab, and not in what a beginner reads | Gateway, host, daemon |
 | Machine: "This phone", "Studio Mac" | Gateway, node, host |
 | Routine | Cron job, automation, task |
 | Needs you: an agent waits for an answer. Waiting for you: a person or a result does | Pending approval |
@@ -42,7 +42,7 @@ works.
 | Service | MCP server, plugin, connector (once, as a subtitle) |
 | Default, default model, reset to default | Standard, usual |
 | Needs attention: something is wrong and stays wrong until the user looks at it | Needs a look, trouble |
-| Connect: a machine, a messenger, a service, an account | Add, link, pair |
+| Connect: a machine, a messenger, a service, an account; also the tab where that happens | Add, link, pair |
 | Turn on, turn off | Switch on, enable, activate |
 | Permission, allow | Approval, consent, "your yes" |
 | Right away: without waiting. At the same time: together | At once |
@@ -89,13 +89,21 @@ agents.
 ## Structure
 
 ```
-Chats (n)      Server            Routines      Agents            four destinations
+Chats (n)      Connect           Routines      Agents            four destinations
   ├ Inbox        ├ messengers      └ routine     └ agent
-  └ chat         ├ who has access                    profile button ▸ Settings
-                 └ test
+  └ chat         ├ email, services                   profile button ▸ Settings
+                 └ Advanced ▸ Server
+                     ├ who has access
+                     └ test
 ```
 
-This phone is a server first. Being a client of other machines is the smaller part, so what is
+What it is good for comes first, and how it works one level below. The first page of a tab
+has only what somebody without experience understands and needs: whom to write with, which
+messengers and mail to connect, one switch. That this phone is a server, with an address,
+access and power, is on a page of its own behind *Advanced*. Nothing is only there that a
+beginner has to do: what keeps the agents from answering is on *Connect* as well.
+
+This phone does its work alone. Being a client of other machines is the smaller part, so what is
 about them stands at the end of the settings, and no page sends anybody to a computer because
 something is missing here.
 
@@ -105,17 +113,25 @@ something is missing here.
   want to write to an agent, sign-ins) and *Updates* (results of routines, failures). The badge
   counts only what waits for an answer, on that button and on the tab. iOS gives a window five
   tabs, and search is one of them.
-- **Server** says whether the agents answer now, since when, and who or what started them. Below
-  it: the switch *Answer all the time* and *Only while charging* · what needs the owner, and
-  nothing when nothing does · messengers with their state and the way to connect one · the
+- **Connect** (`Destination.server`) is what the agents are connected with, in this order: what
+  keeps people from reaching them, and nothing when nothing does; what agents ask is not repeated
+  here, Chats counts it · *Messengers*, those connected with their state, or as long as there is
+  none WhatsApp and Telegram with their guides, which anybody finishes in minutes, and one row to
+  the others; Signal is among those, because it needs a computer that runs all the time ·
+  *For your agents*: what they can use, email, services · the switch *Answer all the time* with one
+  sentence · *Advanced*, which opens Server. Its badge counts messengers and accounts that do not
+  go on without the owner.
+- **Server** (`ThisPhoneSpot`), also opened from the settings and from *This phone* among the
+  machines, has all that is technical: whether the agents answer now, since when, and who or what
+  started them · the switches *Answer all the time* and *Only while charging* · the
   address with its code for a camera, the switch for the network, who has access and who is
   connected · the last turns, the next routine and the tokens of today · power, how hard the
-  phone tries, and advice for one that is always plugged in · the test · what agents can use.
+  phone tries, and advice for one that is always plugged in · the test · web search and Linux.
+  What is on Connect is not repeated.
   On an iPhone the page also says what ends it there. *Server mode* is below the switches on iOS, and *Dim the screen* below
   the power on Android: a black page that keeps the screen on, with the time and how the agents are,
   everything at another place every minute, so that nothing burns in
-  ([energy.md](energy.md#server-mode)). *This phone* in the settings opens the
-  same page.
+  ([energy.md](energy.md#server-mode)).
 - **The test** of the server looks at each part anew when the page opens: does the account
   answer, are the messengers connected, does the gateway answer at its own address in the
   network, does Android hold the app back, are notifications allowed, when did the phone wake up
@@ -167,7 +183,7 @@ The rail also holds the one floating button: the main action of the list that is
 
 Beside a list there is always a page. On iOS the rows of such a list have no arrows, as in the
 apps of the system: the chosen one says what is open. While nothing was chosen, Chats has a new
-chat there, with the only composer of the window, Server who has access, Agents the agent the
+chat there, with the only composer of the window, Connect the messengers, Agents the agent the
 user writes with, and the settings *This phone*. Such a page is nobody's choice (`AppNavigator.standIn`) until the
 user begins something in it: a window with one pane shows the list instead, and it does not
 come back after the app was ended.

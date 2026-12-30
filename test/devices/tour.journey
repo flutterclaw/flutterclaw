@@ -116,13 +116,17 @@ shot inbox
 
 chapter server
 open
-tap Server
-see Answer all the time
+tap Connect
+see Connect a messenger
+shot connect
+phone: drag up
+tablet: drag up What agents can use
+tap Advanced
+see Only while charging
 shot server
 phone: drag up
-# In a wide window the page stands on the left.
-tablet: drag up Answer all the time
-tablet: drag up Connect a messenger
+# In a wide window the other list is there too.
+tablet: drag up Only while charging
 shot server-more
 tablet: drag up Reachable in your network
 tablet: drag up Activity

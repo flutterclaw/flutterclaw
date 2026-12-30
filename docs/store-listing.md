@@ -152,7 +152,7 @@ FlutterClaw has no accounts of its own. People bring an account of an AI provide
 Audio in the background is for spoken conversations (Talk), for music and podcasts that an agent plays, and for answering: the phone is the server of the user's own assistants, and people write to them from their messengers while they use other apps or the phone is locked. The page Server says that it runs, and Settings, When agents can be reached, turns it off. With a Google Gemini key a conversation is a live call, which goes on while the phone is locked. Fetch and processing are for routines at set times.
 Location “always” is for routines that wait until the user arrives at or leaves a place: Routines, New routine, Repeat, When something happens, You arrive somewhere. It is asked when such a routine is saved. The place stays on the phone.
 The local network is used to find and reach computers of the user that run Hermes Agent or OpenClaw. Nothing there is needed to try the app.
-Linux, under Server, is a small computer of its own inside the app, on an iPhone an emulated one. Agents run commands in it after the user has allowed them. Its files come from Alpine Linux and are checked against a checksum. It cannot reach other apps.
+Linux, under Connect, Advanced, is a small computer of its own inside the app, on an iPhone an emulated one. Agents run commands in it after the user has allowed them. Its files come from Alpine Linux and are checked against a checksum. It cannot reach other apps.
 On Android: Settings, What agents can use, Use other apps turns on the accessibility service and has a test.
 Pages without https are allowed only in the browser of the agents, which opens any page the user asks for.
 ```

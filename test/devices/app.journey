@@ -121,7 +121,9 @@ chapter gateway
 open
 link flutterclaw://chats
 see Filter
-tap Server
+tap Connect
+shot connect
+tap Advanced
 shot server
 tap Who has access
 tap Same Wi-Fi or VPN
@@ -131,6 +133,8 @@ ask hermes/status
 # Every tab keeps the page that is open in it.
 back
 see Who has access
+back
+see Advanced
 
 chapter guest from a computer
 open
@@ -149,7 +153,8 @@ chapter guest with another phone
 open
 link flutterclaw://chats
 see Filter
-tap Server
+tap Connect
+tap Advanced
 tap Who has access
 tap OpenClaw app
 see Setup code

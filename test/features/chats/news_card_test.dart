@@ -30,6 +30,9 @@ void main() {
     await tester.tap(button('Open Server'));
     await tester.pumpAndSettle();
     expect(app.navigator.place.destination, Destination.server);
+    expect(app.navigator.place.trailOf(Destination.server), const [
+      ThisPhoneSpot(),
+    ]);
     app.navigator.go(Destination.chats);
     await tester.pumpAndSettle();
     expect(find.text('Your phone is a server now'), findsNothing);

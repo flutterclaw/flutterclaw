@@ -54,7 +54,7 @@ class MachinePage extends ConsumerWidget {
       );
     }
     return machine.kind == MachineKind.phone
-        ? const ServerPage(isDestination: false)
+        ? const ServerPage()
         : _MachineView(
             machine,
             // Another object takes its place when the address changes.
