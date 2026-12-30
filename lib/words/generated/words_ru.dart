@@ -1157,6 +1157,15 @@ class WordsRu extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return 'Записи сначала отправляются на $server. Не каждый сервер может превратить их в текст.';
+  }
+
+  @override
+  String get accountsVoiceServer =>
+      'Не каждый сервер может превратить записи в текст.';
+
+  @override
   String get accountsVoiceByPhone =>
       'Этот телефон расшифровывает их, если может.';
 
@@ -10473,6 +10482,10 @@ class WordsRu extends Words {
       'Отправляет что-то или меняет что-то в другом месте, не спрашивая вас.';
 
   @override
+  String get routinesMayDestroy =>
+      'Может навсегда изменить или удалить там что-то, не спрашивая вас.';
+
+  @override
   String routinesRefusedText(String what) {
     return 'Последнему запуску пришлось обойтись без этого: $what.';
   }
@@ -10482,8 +10495,37 @@ class WordsRu extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'Последний запуск не открывал адреса $what, потому что агент составил их сам. Если они нужны сценарию, впишите их в поле «Что нужно делать?».';
+    return 'Последний запуск не открывал адреса $what, потому что агент составил их сам. Разрешайте только те сайты, которые знаете, или впишите адреса целиком в поле «Что нужно делать?».';
   }
+
+  @override
+  String get routinesSites => 'Сайты, которые можно всегда открывать';
+
+  @override
+  String get routinesSitesMore =>
+      'Тогда сценарий сможет открыть там любой адрес. То, что агент пишет в адресе, попадает на сайт, и это может быть что-то личное. Разрешайте только те сайты, которые знаете.';
+
+  @override
+  String get routinesSitesAllow => 'Разрешить этот сайт';
+
+  @override
+  String routinesSitesTitle(String site) {
+    return 'Разрешить этому сценарию открывать $site?';
+  }
+
+  @override
+  String routinesStrayed(String what) {
+    return 'Последний запуск кое-что пропустил: $what. Перед этим он прочитал текст других людей, а того, к кому или чему он хотел обратиться, нет в задаче. Впишите точный адрес, номер или имя в поле «Что нужно делать?».';
+  }
+
+  @override
+  String routinesTainted(String what) {
+    return 'Последний запуск кое-что пропустил: $what. Перед этим он прочитал текст других людей, и проверить это было некому.';
+  }
+
+  @override
+  String get routinesTaintedMail =>
+      'Последний запуск не отправил письмо. Прочитав текст других людей, сценарий в этом запуске больше не отправляет писем. Вместо этого результат можно отправлять в мессенджер.';
 
   @override
   String get routinesProblemNoMonths => 'Выберите хотя бы один месяц.';

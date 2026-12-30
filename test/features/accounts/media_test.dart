@@ -112,6 +112,60 @@ void main() {
     expect(app.preferences.hasMissedVoice.value, isFalse);
   });
 
+  testWidgets('a server of the user is offered, without a promise', (
+    tester,
+  ) async {
+    final app = accountsApp()..speech.canWriteDown = false;
+    app.thisPhone.accounts.all.value = [
+      ...app.thisPhone.accounts.all.value,
+      accountNamed(
+        'den',
+        'Den',
+        isConnected: true,
+        isCustom: true,
+        baseUrl: Uri.parse('http://192.168.1.20:4000/v1'),
+      ),
+    ];
+    app.thisPhone.mediaWork.of(_sound).value = const MediaSetup(
+      servers: ['den'],
+      hasPhone: true,
+    );
+    await app.pump(tester, at: _list, look: tall);
+    expect(_says(words.accountsVoiceToServer('Den')), findsOneWidget);
+    // It comes after the server, which may do it.
+    expect(_says(words.accountsMediaPhoneLanguage), findsNothing);
+    await _tap(tester, words.accountsVoiceNotes);
+    expect(find.text(words.accountsVoiceServer), findsOneWidget);
+    await tester.shoot('accounts/voice_server');
+    await tester.tap(find.widgetWithText(FcCheckRow, 'Den'));
+    await tester.pumpAndSettle();
+    expect(_choices(app), ['transcribe by den']);
+    expect(_says(words.accountsMediaGone('Den')), findsNothing);
+  });
+
+  testWidgets('a server of the user can make the pictures', (tester) async {
+    final app = accountsApp();
+    app.thisPhone.accounts.all.value = [
+      ...app.thisPhone.accounts.all.value,
+      accountNamed(
+        'den',
+        'Den',
+        isConnected: true,
+        isCustom: true,
+        baseUrl: Uri.parse('http://192.168.1.20:4000/v1'),
+      ),
+    ];
+    app.thisPhone.mediaWork.of(_pictures).value = const MediaSetup(
+      providers: ['den'],
+    );
+    await app.pump(tester, at: _list, look: tall);
+    expect(_says(words.accountsPicturesBy('Den')), findsOneWidget);
+    await _tap(tester, words.accountsPictures);
+    await tester.tap(find.widgetWithText(FcCheckRow, 'Den'));
+    await tester.pumpAndSettle();
+    expect(_choices(app), ['makeImages by den']);
+  });
+
   testWidgets('without an account that can, one is added', (tester) async {
     final app = await _open(tester);
     expect(_says(words.accountsMediaNeeds), findsNWidgets(2));

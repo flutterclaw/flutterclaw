@@ -254,6 +254,8 @@
   "accountsVoiceNever": "Niet omzetten in tekst",
   "accountsPicturesNever": "Nooit",
   "accountsVoiceTo": "Opnames gaan eerst naar {company}, ook als de agent een andere AI-aanbieder gebruikt.",
+  "accountsVoiceToServer": "Opnames gaan eerst naar {server}. Niet elke server kan ze omzetten in tekst.",
+  "accountsVoiceServer": "Niet elke server kan opnames omzetten in tekst.",
   "accountsVoiceByPhone": "Deze telefoon zet ze om in tekst, als dat lukt.",
   "accountsPicturesBy": "{company} wordt eerst gevraagd.",
   "accountsMediaNeeds": "Vereist een ander account",

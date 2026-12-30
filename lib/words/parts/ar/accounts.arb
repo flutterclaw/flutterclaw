@@ -254,6 +254,8 @@
   "accountsVoiceNever": "عدم تحويلها إلى نص",
   "accountsPicturesNever": "أبدًا",
   "accountsVoiceTo": "تُرسل التسجيلات إلى {company} أولًا، حتى لو كان الوكيل يستخدم مزوّد ذكاء اصطناعي آخر.",
+  "accountsVoiceToServer": "تُرسل التسجيلات إلى {server} أولًا. لا يستطيع كل خادم تحويلها إلى نص.",
+  "accountsVoiceServer": "لا يستطيع كل خادم تحويل التسجيلات إلى نص.",
   "accountsVoiceByPhone": "يحوّلها هذا الهاتف إلى نص إن استطاع.",
   "accountsPicturesBy": "يُطلب من {company} أولًا.",
   "accountsMediaNeeds": "يتطلب حسابًا آخر",

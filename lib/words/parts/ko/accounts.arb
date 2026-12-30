@@ -254,6 +254,8 @@
   "accountsVoiceNever": "텍스트로 변환 안 함",
   "accountsPicturesNever": "만들지 않음",
   "accountsVoiceTo": "에이전트가 다른 AI 제공업체를 사용하더라도 녹음은 먼저 {company}에 전송돼요.",
+  "accountsVoiceToServer": "녹음은 먼저 {server}에 전송돼요. 모든 서버가 녹음을 텍스트로 바꿀 수 있는 것은 아니에요.",
+  "accountsVoiceServer": "모든 서버가 녹음을 텍스트로 바꿀 수 있는 것은 아니에요.",
   "accountsVoiceByPhone": "가능하면 이 휴대폰에서 텍스트로 변환해요.",
   "accountsPicturesBy": "{company}에 먼저 요청해요.",
   "accountsMediaNeeds": "다른 계정 필요",

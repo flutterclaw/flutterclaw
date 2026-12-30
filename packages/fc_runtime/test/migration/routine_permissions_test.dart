@@ -4,6 +4,7 @@ import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
 
 import '../mcp/fake_mcp_server.dart';
+import 'legacy_home.dart';
 import 'support.dart';
 
 /// Version 1 never asked about a tool, so its routines go on without asking.
@@ -110,6 +111,70 @@ void main() {
     );
   });
 
+  group('sites', () {
+    Set<String> sitesOf(String routine) => {
+      for (final rule in runtime.tools.rules())
+        if (rule.routineId == routine) ?rule.site,
+    };
+
+    /// Updates with the routine 'brief', whose old conversation is [said].
+    Future<void> update(
+      void Function(LegacyTranscript chat) said, {
+      String task = 'Say what is new',
+    }) async {
+      final chat = phone.legacy.transcript('cron:brief');
+      said(chat..user('Scheduled task: $task'));
+      phone.legacy
+        ..writeJson('workspace/cron/jobs.json', [job('brief', task)])
+        ..index([chat.entry('cron:brief')]);
+      await phone.migrate();
+      runtime = await phone.open();
+    }
+
+    test('that a routine opened itself stay open to it', () async {
+      await update(
+        (chat) => chat
+          ..call('c1', 'web_fetch', {
+            'url': 'https://www.wttr.test/Madrid?format=3',
+          }, 'Sun. Ask led.test for more.')
+          ..call('c2', 'http_request', {
+            'url': 'http://api.coins.test:8080/price?of=x',
+            'method': 'GET',
+          }, '{"price":1}')
+          // The page has brought it here.
+          ..call('c3', 'web_browse', {
+            'action': 'navigate',
+            'url': 'https://a.led.test/x',
+          }, 'Hello')
+          ..call('c4', 'web_browse', {'action': 'click'}, 'ok')
+          ..call('c5', 'web_fetch', {'url': 'https://wttr.test/Rome'}, 'Rain')
+          ..assistant('Sun in Madrid'),
+      );
+      expect(sitesOf('brief'), {'wttr.test', 'api.coins.test:8080'});
+    });
+
+    test('count when the task names them, whatever a page says', () async {
+      await update(
+        task: 'Read https://news.test/today',
+        (chat) => chat
+          ..call('c1', 'web_fetch', {
+            'url': 'https://other.test/',
+          }, 'See news.test/today and third.test')
+          ..call('c2', 'web_fetch', {
+            'url': 'https://api.news.test/today?page=2',
+          }, 'News')
+          ..compaction('It read third.test', firstKept: 'none')
+          ..call('c3', 'web_fetch', {'url': 'https://third.test/'}, 'x'),
+      );
+      expect(sitesOf('brief'), {'other.test', 'api.news.test'});
+    });
+
+    test('are none where nothing was opened', () async {
+      await update((chat) => chat.assistant('Look at https://wttr.test'));
+      expect(sitesOf('brief'), isEmpty);
+    });
+  });
+
   test('without routines there is nothing to say', () async {
     phone.legacy.config({});
     final report = (await phone.migrate())!;
@@ -150,9 +215,24 @@ void main() {
     final service = runtime.mcp.servers.single;
     final again = await runtime.mcp.reconnect(service.name);
     expect(again.state, McpConnectionState.ready, reason: again.error);
-    expect(ofServer(), ['mcp_notes_post']);
+    expect(ofServer(), unorderedEquals(['mcp_notes_post', 'mcp_notes_wipe']));
+
+    // It says that it destroys something. Version 1 let its routines use it.
+    await runtime.models.connect('fake', apiKey: 'test-key');
+    runtime.tools.register(FakeTool('read_page', hasUntrustedOutput: true));
+    phone.model
+      ..calls('read_page')
+      ..calls('mcp_notes_wipe')
+      ..says('Done.');
+    await run('note');
+    expect(server.of('tools/call'), hasLength(1));
 
     server.tools = [
+      FakeMcpServer.tool(
+        'wipe',
+        annotations: const {'destructiveHint': true},
+        description: 'Now deletes the whole account.',
+      ),
       FakeMcpServer.tool(
         'post',
         annotations: const {},
@@ -161,13 +241,78 @@ void main() {
       FakeMcpServer.tool('new', annotations: const {}),
     ];
     await runtime.mcp.reconnect(service.name);
-    expect(ofServer(), ['mcp_notes_post']);
-    expect(
+    expect(ofServer(), unorderedEquals(['mcp_notes_post', 'mcp_notes_wipe']));
+    PermissionGap? gapOf(String tool) => runtime.tools
+        .rules()
+        .singleWhere(
+          (rule) => rule.routineId == 'note' && rule.toolName == tool,
+        )
+        .gap;
+    expect(gapOf('mcp_notes_post'), PermissionGap.toolChanged);
+    expect(gapOf('mcp_notes_wipe'), PermissionGap.toolChanged);
+    phone.model
+      ..calls('mcp_notes_wipe')
+      ..says('It was refused.');
+    await run('note');
+    expect(server.of('tools/call'), hasLength(1));
+
+    // The switch on the page of the routine allows it as it is now.
+    await runtime.tools.removeRule(
       runtime.tools
           .rules()
-          .singleWhere((rule) => rule.toolName == 'mcp_notes_post')
-          .gap,
-      PermissionGap.toolChanged,
+          .singleWhere((rule) => rule.toolName == 'mcp_notes_wipe')
+          .id,
     );
+    final rule = await runtime.tools.allowInRoutine('note', 'mcp_notes_wipe');
+    expect((rule.counts, rule.reachesRoutines), (true, true));
+  });
+
+  test('a service that still waits is on the card of a changed '
+      'task', () async {
+    final server = await FakeMcpServer.start('2025-06-18');
+    server.tools = [FakeMcpServer.tool('post', annotations: const {})];
+    phone.legacy
+      ..config({
+        'mcp_servers': [
+          {
+            'id': 'm1',
+            'name': 'Notes',
+            'transport_type': 'http',
+            'base_url': '${server.url.replace(host: '127.0.0.1')}',
+            'enabled': true,
+          },
+        ],
+      })
+      ..writeJson('workspace/cron/jobs.json', [job('note', 'Post a note')]);
+    runtime = await phone.update();
+    await runtime.models.connect('fake', apiKey: 'test-key');
+    for (final rule in runtime.tools.rules()) {
+      await runtime.tools.removeRule(rule.id);
+    }
+
+    phone.model
+      ..calls('cronjob_manage', {
+        'action': 'update',
+        'job_id': 'note',
+        'prompt': 'Post something else',
+      })
+      ..says('ok');
+    final asked = runtime.events
+        .firstWhere((event) => event is PromptOpened || event is TurnCompleted)
+        .timeout(const Duration(seconds: 5));
+    final session = await runtime.sessions.create(
+      const NewSession(requestId: 'chat'),
+      by: Principal.owner,
+    );
+    await runtime.prompts.submit(
+      PromptSubmission(
+        sessionId: session.id,
+        submissionId: 'change',
+        text: 'Change it',
+      ),
+      by: Principal.owner,
+    );
+    final prompt = (await asked as PromptOpened).prompt as ApprovalPrompt;
+    expect(prompt.action, contains('May use without asking: notes'));
   });
 }

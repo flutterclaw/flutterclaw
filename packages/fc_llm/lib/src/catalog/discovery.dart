@@ -7,12 +7,17 @@ import '../error/error_classifier.dart';
 import '../error/provider_error.dart';
 import '../http/llm_http.dart';
 import '../model/error.dart';
+import '../model/media_work.dart';
 import '../provider/provider.dart';
 import '../transport/anthropic.dart';
 import '../transport/openai_chat.dart';
 import '../transport/route_call.dart';
 import 'discovery_parser.dart';
+import 'listed_media.dart';
 import 'own_server.dart';
+
+/// The models that chat, and those for media work.
+typedef ModelLists = ({List<ListedModel> models, ListedMedia media});
 
 /// Asks a provider which models it has.
 final class ModelDiscovery {
@@ -29,7 +34,7 @@ final class ModelDiscovery {
   /// [call] supplies provider and credential; its model is not used. Without
   /// [withDetails] a server of one's own is asked for nothing but the list,
   /// which is enough to check a key.
-  Future<List<ListedModel>?> list(
+  Future<ModelLists?> list(
     RouteCall call,
     CancelToken cancel, {
     bool withDetails = true,
@@ -56,9 +61,20 @@ final class ModelDiscovery {
     final isOwn =
         call.profile.id == 'ollama' ||
         provider.isCustom && provider.wire == WireFormat.openAiChat;
-    return isOwn && withDetails
+    final media = readListedMedia(json);
+    final described = isOwn && withDetails
         ? await OwnServer(call, send, cancel).describe(listed)
         : listed;
+    // What a server tells elsewhere can name them again.
+    final left = {...?media[MediaTask.makeImages]}
+        .difference({for (final model in listed) model.id});
+    return (
+      models: [
+        for (final model in described)
+          if (!left.contains(model.id)) model,
+      ],
+      media: media,
+    );
   }
 
   Uri _listUri(ProviderConfig provider) => switch (provider.wire) {

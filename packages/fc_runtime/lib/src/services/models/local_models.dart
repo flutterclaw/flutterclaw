@@ -98,6 +98,9 @@ final class LocalModels
   @override
   List<String> providersFor(MediaTask task) => providersAbleTo(_kernel, task);
 
+  @override
+  List<String> serversFor(MediaTask task) => serversToTry(_kernel, task);
+
   ProviderView? _view(String id) {
     final config = _settings.configFor(id);
     if (config == null) return null;
@@ -343,7 +346,7 @@ final class LocalModels
     }
     final hadProblem = _kernel.llm.problemOf(providerId)?.credentialId == keyId;
     await _vault.remove(providerId, keyId);
-    if (hadProblem) _kernel.llm.resetHealth(providerId);
+    if (hadProblem) _startAnew(providerId);
     _changed();
     return _view(providerId)!;
   }
@@ -398,6 +401,12 @@ final class LocalModels
     return _view(providerId)!;
   }
 
+  /// Forgets what the provider could not do, because something about it is new.
+  void _startAnew(String providerId) {
+    _kernel.llm.resetHealth(providerId);
+    _kernel.deafServers.forget(providerId);
+  }
+
   /// Stores an account that was checked and turns the provider on.
   Future<ProviderView> _adopt(
     ProviderConfig config, {
@@ -427,7 +436,7 @@ final class LocalModels
         },
       },
     });
-    _kernel.llm.resetHealth(id);
+    _startAnew(id);
     _asked.remove(id);
     if (defaultModel == null) await _chooseDefault(id);
     _changed();
@@ -516,7 +525,7 @@ final class LocalModels
     } finally {
       _leaving.remove(providerId);
     }
-    _kernel.llm.resetHealth(providerId);
+    _startAnew(providerId);
 
     final before = defaultFallbacks;
     final fallbacks = [
@@ -562,6 +571,33 @@ final class LocalModels
     if (hasChanged) _changed();
   }
 
+  /// Asks the servers the user added that never told what they have, as after
+  /// the update from version 1. Until then nobody knows whether one makes
+  /// pictures.
+  Future<void> learnServers() =>
+      _learning ??= _learnServers().whenComplete(() => _learning = null);
+
+  Future<void>? _learning;
+
+  Future<void> _learnServers() async {
+    for (final view in providers) {
+      if (!view.isCustom || !view.isConfigured) continue;
+      if (_asked.contains(view.id) || _hasList(view.id)) continue;
+      try {
+        await modelsOf(view.id);
+      } on Object catch (error) {
+        // Such as a locked keychain. The next look at the models asks again.
+        _log.info('No model list from ${view.id}: ${error.runtimeType}');
+      }
+    }
+  }
+
+  bool _hasList(String providerId) =>
+      _kernel.llm.catalog.modelsOf(providerId).isNotEmpty ||
+      MediaTask.values.any(
+        (task) => _kernel.llm.mediaModels(providerId, task).isNotEmpty,
+      );
+
   Future<void> close() => _offering.close();
 
   /// Updates prices, windows and names of known models. Called by the
@@ -569,6 +605,7 @@ final class LocalModels
   /// good enough.
   Future<void> refreshCatalog() async {
     await _kernel.llm.refreshCatalog();
+    await learnServers();
     _changed();
   }
 

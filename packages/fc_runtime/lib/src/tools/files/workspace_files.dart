@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:path/path.dart' as p;
 
 import '../../api/tool.dart';
+import '../../services/cron/heartbeat_routine.dart';
 import '../../services/shared/trash.dart';
 import '../pipeline/spill_store.dart';
 import '../tool_failure.dart';
@@ -56,6 +57,11 @@ final class WorkspaceFiles {
         }
       }) ??
       true;
+
+  /// Whether [path] is the list of tasks of the heartbeat.
+  bool isTaskList(String path) =>
+      relative(resolve(path)).toLowerCase() ==
+      HeartbeatRoutine.document.toLowerCase();
 
   /// The path shown to the model and the user.
   String relative(String resolved) => _paths.relative(resolved);

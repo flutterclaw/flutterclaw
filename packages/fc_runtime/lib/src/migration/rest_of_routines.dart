@@ -16,6 +16,7 @@ import 'rest_trial.dart';
 import 'results_chat.dart';
 import 'results_later.dart';
 import 'routine_permissions.dart';
+import 'routine_sites.dart';
 
 /// Routines of 2.0.0 that can do now what version 1 did, and those that come of
 /// its rules, watchers and places, of which 2.0.0 knew nothing.
@@ -112,7 +113,14 @@ final class RestOfRoutines {
   void _allow(CronJob job, {required CronJob now}) {
     if (!_permissions.routines.contains(job.id)) return;
     _goingOn.add(now.id);
-    _plan.rules.addAll(_permissions.forRoutine(now, now: _trial.now));
+    _plan.rules.addAll(
+      _permissions.forRoutine(
+        now,
+        // Its last conversation can be one of today by now.
+        sites: sitesOpenedBy(job, _home.db),
+        now: _trial.now,
+      ),
+    );
   }
 
   void _add(CronJob job) {

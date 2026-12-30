@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/testing.dart';
@@ -9,9 +10,11 @@ import 'package:test/test.dart';
 /// What becomes of sound that comes with a message.
 void main() {
   late TestRuntime phone;
+  late ManualClock clock;
 
   setUp(() async {
-    phone = await TestRuntime.open(tearDown: addTearDown);
+    clock = ManualClock();
+    phone = await TestRuntime.open(tearDown: addTearDown, clock: clock);
     phone.model.otherwise = ScriptedModel.saying('Fine.');
   });
 
@@ -158,6 +161,207 @@ void main() {
       attachments: [await sound(said: '\xff\xf1\x50\x81', type: 'audio/aac')],
     );
     expect(told(), contains('do not take a recording of this kind'));
+  });
+
+  group('servers of the user', () {
+    final heard = <String>[];
+    late Future<Transcription> Function(TranscriptionRequest) answer;
+
+    Future<void> add(String id) => phone.runtime.models.connect(
+      id,
+      baseUrl: Uri.parse('http://192.168.1.20:4000/$id'),
+      name: id,
+    );
+
+    setUp(() async {
+      heard.clear();
+      answer = (_) async => const Transcription('By the server.');
+      phone.model.media
+        ..unlisted = [
+          for (final (provider, model) in const [
+            ('den', 'whisper-1'),
+            ('attic', 'whisper-1'),
+            ('attic', 'big-ears'),
+          ])
+            MediaModel(
+              ref: ModelRef(provider, model),
+              task: MediaTask.transcribe,
+              inputs: const {'audio/ogg'},
+            ),
+        ]
+        ..onTranscribe = (request) {
+          heard.add('${request.model}');
+          return answer(request);
+        };
+      await add('attic');
+      await add('den');
+    });
+
+    Future<void> speak([String said = 'OggS']) async {
+      await phone.ask('', attachments: [await sound(said: said)]);
+    }
+
+    test('write it down, that of the model of the agent first', () async {
+      await phone.runtime.models.setDefault(const ModelRef('den', 'big'));
+      expect(phone.runtime.models.providersFor(MediaTask.transcribe), isEmpty);
+      expect(phone.runtime.models.serversFor(MediaTask.transcribe), [
+        'den',
+        'attic',
+      ]);
+      expect(phone.runtime.models.serversFor(MediaTask.makeImages), isEmpty);
+      await speak();
+      expect(told(), endsWith('By the server.'));
+      expect(heard, ['den/whisper-1']);
+    });
+
+    test('come after an account that is known for it', () async {
+      canWrite();
+      answer = (request) async => request.model.provider == 'fake'
+          ? throw const LlmException(LlmFailure.billing, 'No credit')
+          : const Transcription('By the server.');
+      await speak();
+      expect(heard, ['fake/hears', 'attic/whisper-1']);
+      expect(told(), endsWith('By the server.'));
+    });
+
+    test('are asked with the model that was named, and are then known for '
+        'it', () async {
+      await phone.runtime.config.patch({
+        'stt': {
+          'attic': {'model': 'big-ears'},
+        },
+      });
+      expect(phone.runtime.models.providersFor(MediaTask.transcribe), [
+        'attic',
+      ]);
+      await speak();
+      expect(heard, ['attic/big-ears']);
+    });
+
+    test('that list a model for it are known, and it is taken', () async {
+      phone.model.media.media = {
+        MediaTask.transcribe: [
+          for (final id in const ['attic', 'den'])
+            MediaModel(
+              ref: ModelRef(id, 'large-ears'),
+              task: MediaTask.transcribe,
+              inputs: const {'audio/ogg'},
+            ),
+        ],
+      };
+      await phone.runtime.models.setDefault(const ModelRef('den', 'big'));
+      expect(phone.runtime.models.providersFor(MediaTask.transcribe), [
+        'den',
+        'attic',
+      ]);
+      expect(phone.runtime.models.serversFor(MediaTask.transcribe), isEmpty);
+      await speak();
+      expect(heard, ['den/large-ears']);
+      // Also when it was chosen by hand.
+      await phone.runtime.config.patch({
+        'stt': {'provider': 'attic'},
+      });
+      await speak('OggS2');
+      expect(heard.last, 'attic/large-ears');
+    });
+
+    test('are left out where the phone alone is to listen', () async {
+      await phone.runtime.config.patch({
+        'stt': {'provider': 'local'},
+      });
+      phone.host.hears = 'By the phone.';
+      await speak();
+      expect(told(), endsWith('By the phone.'));
+      expect(heard, isEmpty);
+    });
+
+    for (final (reason, error) in const [
+      ('no such page', LlmException(LlmFailure.unknown, 'No', status: 404)),
+      ('no such model', LlmException(LlmFailure.modelNotFound, 'No')),
+      ('the key', LlmException(LlmFailure.auth, 'No', status: 401)),
+      ('no credit', LlmException(LlmFailure.billing, 'No', status: 402)),
+      ('the model', LlmException(LlmFailure.modelEntitlement, 'No')),
+      ('no text', LlmException(LlmFailure.incompleteResponse, 'No')),
+    ]) {
+      test('are not asked again after they said no: $reason', () async {
+        answer = (_) async => throw error;
+        phone.host.hears = 'By the phone.';
+        await speak();
+        expect(told(), endsWith('By the phone.'));
+        expect(heard, ['attic/whisper-1', 'den/whisper-1']);
+        await speak('OggS2');
+        expect(told(), endsWith('By the phone.'));
+        expect(heard, hasLength(2));
+
+        // It may be another program by now.
+        answer = (_) async => const Transcription('By the server.');
+        await add('den');
+        await speak('OggS3');
+        expect(told(), endsWith('By the server.'));
+        expect(heard.skip(2), ['den/whisper-1']);
+      });
+    }
+
+    test('are asked again after trouble that passes', () async {
+      answer = (_) async =>
+          throw const LlmException(LlmFailure.serverError, 'Oops', status: 500);
+      phone.host.hears = 'By the phone.';
+      await speak();
+      await speak('OggS2');
+      expect(heard, hasLength(4));
+    });
+
+    test('are left out for some minutes when nothing answers', () async {
+      answer = (_) async =>
+          throw const LlmException(LlmFailure.timeout, 'Away from home');
+      phone.host.hears = 'By the phone.';
+      await speak();
+      expect(heard, hasLength(2));
+      await speak('OggS2');
+      expect(told(), endsWith('By the phone.'));
+      expect(heard, hasLength(2));
+      clock.advance(const Duration(minutes: 11));
+      await speak('OggS3');
+      expect(heard, hasLength(4));
+      // On another network they may be there.
+      phone.host.status = const DeviceStatus(isMetered: true);
+      await speak('OggS4');
+      expect(heard, hasLength(6));
+    });
+
+    test('are not held to be away while the phone has no network', () async {
+      answer = (_) async =>
+          throw const LlmException(LlmFailure.network, 'No network');
+      phone.host
+        ..hears = 'By the phone.'
+        ..status = const DeviceStatus(isOnline: false);
+      await speak();
+      phone.host.status = const DeviceStatus();
+      await speak('OggS2');
+      expect(heard, hasLength(4));
+    });
+
+    test('are asked as a guess only when nobody named the model', () async {
+      canWrite();
+      answer = (request) async => request.model.provider == 'fake'
+          ? throw const LlmException(LlmFailure.billing, 'No credit')
+          : const Transcription('By the server.');
+      await speak();
+      expect(
+        [
+          for (final request in phone.model.media.transcriptions)
+            request.isGuess,
+        ],
+        [false, true],
+      );
+    });
+
+    test('that say no count as nothing that is set up', () async {
+      answer = (_) async =>
+          throw const LlmException(LlmFailure.unknown, 'No', status: 404);
+      await speak();
+      expect(told(), contains('Nothing is set up that can write down'));
+    });
   });
 
   test('settings choose the model and the language, or turn it off', () async {

@@ -254,6 +254,8 @@
   "accountsVoiceNever": "Не перетворювати на текст",
   "accountsPicturesNever": "Ніколи",
   "accountsVoiceTo": "Записи спершу надсилаються в {company}, навіть якщо агент користується іншим постачальником ШІ.",
+  "accountsVoiceToServer": "Записи спершу надсилаються на {server}. Не кожен сервер може перетворити їх на текст.",
+  "accountsVoiceServer": "Не кожен сервер може перетворити записи на текст.",
   "accountsVoiceByPhone": "Цей телефон перетворює їх на текст, якщо може.",
   "accountsPicturesBy": "Спочатку запит іде до {company}.",
   "accountsMediaNeeds": "Потрібен інший обліковий запис",

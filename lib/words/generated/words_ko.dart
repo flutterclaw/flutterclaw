@@ -1098,6 +1098,14 @@ class WordsKo extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return '녹음은 먼저 $server에 전송돼요. 모든 서버가 녹음을 텍스트로 바꿀 수 있는 것은 아니에요.';
+  }
+
+  @override
+  String get accountsVoiceServer => '모든 서버가 녹음을 텍스트로 바꿀 수 있는 것은 아니에요.';
+
+  @override
   String get accountsVoiceByPhone => '가능하면 이 휴대폰에서 텍스트로 변환해요.';
 
   @override
@@ -10072,6 +10080,9 @@ class WordsKo extends Words {
   String get routinesMaySend => '묻지 않고 무언가를 보내거나 다른 곳의 내용을 바꿔요.';
 
   @override
+  String get routinesMayDestroy => '묻지 않고 그곳의 내용을 바꾸거나 완전히 삭제할 수 있어요.';
+
+  @override
   String routinesRefusedText(String what) {
     return '지난 실행에서 다음을 사용하지 못했어요: $what.';
   }
@@ -10081,8 +10092,37 @@ class WordsKo extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return '지난 실행에서는 $what 사이트의 주소를 열지 않았어요. 에이전트가 스스로 만들어 낸 주소였기 때문이에요. 루틴에 필요한 주소라면 “무엇을 해야 하나요?”에 적어 주세요.';
+    return '지난 실행에서는 $what 사이트의 주소를 열지 않았어요. 에이전트가 스스로 만들어 낸 주소였기 때문이에요. 아는 웹사이트만 허용하거나, “무엇을 해야 하나요?”에 전체 주소를 적어 주세요.';
   }
+
+  @override
+  String get routinesSites => '언제나 열 수 있는 웹사이트';
+
+  @override
+  String get routinesSitesMore =>
+      '허용하면 루틴이 그 사이트의 모든 주소를 열 수 있어요. 에이전트가 주소에 쓴 내용은 웹사이트로 전달되며, 개인적인 내용일 수도 있어요. 아는 웹사이트만 허용하세요.';
+
+  @override
+  String get routinesSitesAllow => '이 웹사이트 허용';
+
+  @override
+  String routinesSitesTitle(String site) {
+    return '이 루틴이 $site 사이트를 열도록 허용할까요?';
+  }
+
+  @override
+  String routinesStrayed(String what) {
+    return '지난 실행에서 하지 않은 일이 있어요: $what. 다른 사람이 쓴 글을 읽은 뒤였고, 연락하려던 대상이 작업에 적혀 있지 않았어요. 정확한 주소, 번호 또는 이름을 “무엇을 해야 하나요?”에 적어 주세요.';
+  }
+
+  @override
+  String routinesTainted(String what) {
+    return '지난 실행에서 하지 않은 일이 있어요: $what. 그 전에 다른 사람이 쓴 글을 읽었고, 확인해 줄 사람이 없었어요.';
+  }
+
+  @override
+  String get routinesTaintedMail =>
+      '지난 실행에서 이메일을 보내지 않았어요. 루틴은 다른 사람이 쓴 글을 읽고 나면 그 실행에서 이메일을 보내지 않아요. 대신 결과를 메신저로 보낼 수 있어요.';
 
   @override
   String get routinesProblemNoMonths => '월을 하나 이상 선택하세요.';

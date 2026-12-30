@@ -85,6 +85,7 @@ class _MaySectionState extends ConsumerState<MaySection> {
       for (final name in {..._first, ...widget.may})
         if (!names.contains(name) &&
             appIn(name) == null &&
+            siteIn(name) == null &&
             MayTool.isPossible(name, abilities))
           MayTool.former(name, all),
     ];

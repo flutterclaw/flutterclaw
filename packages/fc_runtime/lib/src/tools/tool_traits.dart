@@ -107,6 +107,13 @@ abstract interface class WritesStandingText {
   bool writesStandingText(JsonMap arguments, ToolContext context);
 }
 
+/// A tool that can change the list of tasks in `HEARTBEAT.md`.
+abstract interface class TicksOffTasks {
+  /// Whether the call does nothing to standing text but take lines out of that
+  /// list or tick them off, which brings in no words of anybody.
+  bool onlyTicksOff(JsonMap arguments, ToolContext context);
+}
+
 /// A tool that sometimes returns text from strangers.
 abstract interface class HasVariableTrust {
   bool returnsUntrustedText(JsonMap arguments, ToolResult result);

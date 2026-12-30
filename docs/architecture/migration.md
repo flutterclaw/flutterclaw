@@ -146,9 +146,18 @@ none when all that did the same in version 1 was turned off, and where only a pa
 forbids that part. What the [table](security.md#what-each-surface-may-do) refuses in every routine stays refused, and apps to operate have to be named on
 the page of the routine.
 
+A routine that asks the same services each day, for the weather or for prices, makes their addresses itself, which it could not do
+any more after the first answer. So it may go on to open the sites that its old conversation (`cron:<id>`, `automation:<id>`,
+`heartbeat:main`) opened of its own accord (`sitesOpenedBy`): those in its task, and those that nothing in the conversation had named
+before, no page, no result and no summary. In that of a rule the messages count as text of others as well, because what set it off
+stands there. It is the site as [everywhere](security.md#addresses-the-agent-puts-together), host and port, and of more than 30 the
+last ones.
+
 What a routine may do with a tool of an MCP server is for the tool as the server describes it, which is not known before the server was asked. So
 the migration leaves a note (`app.mcp.routines.<name>` in `state.db`) with the address of the server and the routines. The first
-list of tools makes permissions of it (`McpMovedRoutines`) and removes it. What the server changes later has to be allowed again.
+list of tools makes permissions of it (`McpMovedRoutines`) and removes it. What the server changes later has to be allowed again. Tools that
+say that they destroy something are among them, as in version 1, which did not look at that. Until that first contact the card on which
+an agent changes the task of such a routine names the service under "May use without asking".
 
 ### Where results of routines go
 
@@ -161,6 +170,9 @@ its last message, `chatForResults` takes
 2. otherwise the only one with somebody who still may write. Where everybody may, a chat with a stranger could be the user's as well.
    Who is in a chat of Discord is known with its next message, and on Slack too, if there is more than one chat or person. Somebody
    who links WhatsApp anew with a number for the agent lets people in after the update, so there it must be a single person.
+
+The settings can name somebody by another id than version 1 had, such as the one of Signal without a number. A message of theirs
+tells that it is the same person (`ChannelHub.idsOf`). Two chats with one person count as one, the one used last.
 
 While nobody can tell, the results are in the app and the chats wait (`migration.results` in `state.db`). `ResultsLater` looks again
 after each change of a messenger and each message in one of these chats. A routine that somebody has changed since is left as it is.
@@ -192,19 +204,23 @@ copied. No more than one line of a transcript is in memory at a time.
 | `config.json`: `email_accounts` | `email_accounts.<id>`, always encrypted, with the password from the keychain. Version 1 had no page for them, so only who wrote them into the file has any. Without a password, or without usable servers, the user is told |
 | `workspace/sessions/*.jsonl` | Sessions and messages in `state.db`, chats without an index entry included |
 | `rewind` and `compaction` entries | Hidden and summarised rows, as in version 2. They are replayed in order: what was taken back stays away, and nothing else does. The numbers in them count what version 1 had in memory. After a restart or a summary that was not always the conversation, because it brought back messages that had been taken back and left out later ones, so the memory is replayed as well |
-| Web address `POST /v1/tasks` | The same address, port and key. A program goes on in the conversation it names, and none is refused because others run. Any name of the phone is taken there, as a tunnel needs it |
-| Conversations before a reset | Ended sessions that lead to the present one |
+| Web address `POST /v1/tasks` | The same address, port and key. A program goes on in the conversation it names, whatever the name is: version 1 noted by which way a message came (`channelType`). None is refused because others run. Any name of the phone is taken there, as a tunnel needs it |
+| Conversations before a reset | Ended sessions that lead to the present one, also when that is still empty because `/new` was the last thing in a messenger. The empty one keeps its model, is not counted, and is where the results of routines go on arriving |
+| `agent:<agent>:…`, and `…_bg_<time>` of a task that `/bg` started | Conversations of helpers, which are not among the chats of the user. In a messenger they are no chat: nobody has that id |
+| Tokens and cost in `sessions.json` | They stay with the conversation, for `/usage`. How many requests there were, and on which days, is not known |
 | Session key `telegram:123` | `agent:default:telegram:direct:123`, or `group` when the chat id is one. On WhatsApp a person has [their number](#whatsapp) there. Where version 1 knew less about a chat than this version, its conversation goes on [with the next message](#telegram-discord-slack-and-signal) |
 | Images and documents inside messages | `media/` |
 | The home directory in Linux | The home of `default` there, when Linux is installed again; on an iPhone its directory `flutterclaw-1`. All agents had one in version 1 |
 | `SOUL.md`, `IDENTITY.md` | `SOUL.md`; name and emoji go to `agent.json` |
-| `BOOTSTRAP.md` | Not copied. If it says something, the first conversation was not finished, and the agent [goes on with it](runtime.md#the-first-conversation) in the next empty chat. Version 1 had told it to empty the file at the end |
+| `BOOTSTRAP.md` | Not copied. If it says something, the first conversation was not finished, and the agent [goes on with it](runtime.md#the-first-conversation) in the next empty chat. Version 1 had told it to empty the file at the end. It had not told an agent that was made in the app, so its file, `Welcome! This is your first interaction with …`, stayed for ever and says nothing |
 | `USER.md`, `memory/MEMORY.md` | `memories/USER.md`, `memories/MEMORY.md`, split into entries. Version 1 put up to 20,000 characters of each into every prompt. So when one is longer than the usual limit, `memory.memory_char_limit` or `memory.user_char_limit` is raised, to what the agent with the longest needs and as much again as a new agent has, up to 20,000 |
+| Entries and instructions that [look like orders](security.md#untrusted-text) | They are in the prompt as before, as long as nobody changes them. Without the characters that nobody sees |
 | Entries beyond 20,000 characters | `workspace/memory/imported-<date>.md`, and the user is told how many |
 | `memory/YYYY-MM-DD.md` and all else there | `workspace/memory/`, where the agent finds [older notes](runtime.md#older-notes) |
-| `AGENTS.md`, `TOOLS.md` | `workspace/AGENTS.md`, with the tools as a section |
+| `AGENTS.md`, `TOOLS.md` | `workspace/AGENTS.md`, with the tools as a section. What one of its releases put into any of these documents by itself is left out |
 | Other files of the agent's workspace | `workspace/`, without the records version 1 kept there (`automation/rules.json` and the like, which become routines) and the copies of transcripts in `sessions/` |
 | `automation/rules.json`, `watcher/watchers.json`, `geofence/fences.json` | Routines that start [because something happened](runtime.md#what-starts-because-something-happened). A rule and the watcher or place that set it off become one, with the tasks of the rules it led to. A rule that waited for a scheduled task starts [after that routine](runtime.md#what-starts-because-something-happened), and results go where those of scheduled tasks go. What version 1 had copied to another agent comes once. What only noted that something happened is paused, because nobody said what to do then, and so is what waited for something that version 1 never told it. A watcher that looked more often than every 5 minutes looks every 5 minutes, one of a page in the home network goes on there, and of more than 20 places the rest are paused |
+| The path of the old workspace in skills, notes, tasks and conversations (`/data/user/0/…/flutterclaw/agents/<uuid>/list.csv`) | It stays in the text, and the tools for files take it for the same file in `workspace/`, on every phone. Version 1 had named this directory in each prompt |
 | Reminders that were planned (`schedule_reminder`) | [Reminders](runtime.md#reminders). On Android fc_native reads the list of the plugin that kept them, once; on iOS the system still has them |
 | `skills/<name>/` | `skills/<name>/`, unless a bundled skill replaces it |
 | `cron/jobs.json` | Routines. One that repeats goes on with its next time, and one with an interval keeps the minute at which it ran. A step larger than its field (`*/60`, `0 */24`) becomes the first value of the field, as version 1 read it, and weekdays that end before they begin (`5-1`) are written one by one. A single date that has passed runs once at the first start, late, as version 1 did it, unless version 1 stopped in the middle of it. A day of the month together with a weekday still has to match both, which cron says as `*/31,1-7 * 1`. Results [go to a messenger](#where-results-of-routines-go) as soon as it is known which chat there is the user's; until then they are in the app. A weekday or a day of the month now counts: version 1 ran `0 9 * * 1` every day, because it took the other field for a match. The user is told about each. They are paused if their schedule cannot be read or cannot be said in cron (`13 * 5`, only a Friday the 13th), if they belong to an agent that was not active and so never ran, or if they may have run already |
@@ -333,6 +349,7 @@ The importers run once more, into a home beside the real one, and only these pie
 | The heartbeat, and routines with a day and a weekday or a step larger than its field | 2.0.0 had paused the routine, and nobody has changed it |
 | [What routines may do](#what-routines-may-go-on-to-do) | nobody has changed the routine |
 | Conversations on WhatsApp under the number of the person | version 1 knew it |
+| Conversations of helpers and programs that 2.0.0 took for some of the user | nobody has written in them since. What `/bg` had started in a messenger leaves it anyway, and is a chat of the app if somebody has |
 | Results of a routine to a messenger | nobody has changed the routine, and it is the same bot or number. [Which chat](#where-results-of-routines-go) depends on who may write now. For WhatsApp, which 2.0.0 did not have, they wait until it is set up, with the old link or a new one, and somebody can write there |
 | Who wrote [where everybody could](#where-everybody-could-write) | it is the same bot or number, there is no fixed list, and the user has not said who they are. The only one is let in if nobody else has been since, nobody was taken off the list, and they were not turned down |
 | The address of a Signal server with a name and a password | 2.0.0 had left it out, and nobody has entered another one or another number since. Signal is turned on again if it was on |
@@ -349,6 +366,9 @@ The importers run once more, into a home beside the real one, and only these pie
 | A model whose name or account 2.0.0 wrote down wrong, or whose account it did not know, also in single conversations | it still says so, and the account is there |
 | The default model, in every agent that had it | the agent and `model.default` still have that model. 2.0.0 had written it into each, so that another default changed nothing for them |
 | Temperature, longest answer and steps of an agent | the agent has none, or the number of 2.0.0 |
+| Name and emoji of an agent that `IDENTITY.md` has as `**Name**: Luna` | the agent still has those that 2.0.0 had found instead. It keeps its id |
+| `AGENTS.md` and `TOOLS.md` as the first releases of version 1 wrote them, and the line "Not yet defined" | they are still there word for word. 2.0.0 took them for the words of the user, so these go |
+| Entries and instructions that [look like orders](security.md#untrusted-text) | nobody has changed them. They are in the prompt again |
 | Accounts that 2.0.0 had turned off because of their address | it had said so, and they are still off and at the same one |
 | Accounts of Zhipu, Volcengine and Qwen, and those without an address, with their keys | the empty entry of 2.0.0 is still there. Where the account is there already, only their keys come, behind those that the user has changed |
 | The key of the account for a server that a model named | the server has none yet, and the account still has this one |
@@ -361,10 +381,25 @@ What the user has done with 2.0.0 counts more. Nothing that they changed or dele
 nothing, nor does a messenger that was removed or has another bot. What acts by itself comes neither freer nor stricter than with
 the migration above.
 
+**What the agents knew** needs nothing of version 1. 2.0.0 had put the notes of single days, and all facts beyond 2,200 characters
+of `MEMORY.md` and 1,375 of `USER.md`, into `agents/<id>/memories/daily`, where neither the agent nor the user could open them. So
+`RestOfMemory` brings them back whenever the runtime starts and finds this directory, also without the old data and in a backup of
+2.0.0:
+
+- The facts go into the memory again, behind what is there now, and none comes twice. One that was deleted with 2.0.0 stays away.
+- While nobody has set `memory.memory_char_limit` or `memory.user_char_limit`, they are raised [as above](#what-becomes-what). A limit
+  that the user has raised counts, and only as many come back as fit. Whoever has made the memory smaller than usual gets nothing back into it.
+- The notes, and the facts that do not fit, go to `workspace/memory/`, where they are [older notes](runtime.md#older-notes). If the
+  agent has a file with the same name by now, they get another one.
+- The note about facts that did not fit says how many are left, or goes.
+
 Conversations on Telegram, Discord, Slack and Signal need nothing of this. They go on [with the next message](#telegram-discord-slack-and-signal),
 whichever version brought them over. But what happened with 2.0.0 stays:
 
 - A conversation that began with it, because the old one was not found, does not become one with the old one. The newer one goes on.
+- A conversation that somebody had ended with `/new` just before the update has gone on. The results of routines arrive in that chat
+  again, but the conversation is not ended a second time.
+- Tokens and cost of the time before 2.0.0 are not added. These conversations have counted anew since.
 - Results that were in the app instead of a messenger are not sent there afterwards.
 - What somebody wrote where 2.0.0 did not answer, such as in a channel of Discord, was not kept and gets no answer.
 - Whoever was turned down when it asked about them stays out, also if it was the user. The page of the messenger can add them.
@@ -385,7 +420,7 @@ The app can end at any point:
 4. One transaction stores the routines in `state.db`, with a note (`migration.rest`) of what is left to do in the files. After an
    interruption before this it begins again. After a later one the next start goes on from the note, also without the old data
    and after the third attempt.
-5. Each value in `config.json` and `agent.json` is changed only if it is still the one that was expected there. The note has only a
+5. Each value in `config.json` and `agent.json`, and each document, is changed only if it is still the one that was expected there. The note has only a
    digest of that one, and `config.json.bak` becomes the same as `config.json`: 2.0.0 had left keys readable in the addresses of
    services.
 6. `migration.json` gets its `version`, and under `later` what has come, if there is anything to tell.
@@ -397,6 +432,7 @@ sees the news about the server above the chats, that card says it as well. The f
 
 `packages/fc_daemon/test/fixtures/moved-2.0.0.tar.gz` has two homes that the real 2.0.0 made of the same data of version 1, which is in it
 too: one as it was left, and one with which somebody has lived. `accounts-2.0.0.tar.gz`, `keys-2.0.0.tar.gz` and `picked-2.0.0.tar.gz`
-are other phones, with the accounts, keys, models and services that 2.0.0 turned off or got wrong. `rest_test.dart` and
-`rest_accounts_test.dart` compare what 2.0.0 left with what this version makes of that data. So they fail when the migration learns
-something new, until it is decided whether these homes get that as well.
+are other phones, with the accounts, keys, models and services that 2.0.0 turned off or got wrong, and `knowing-2.0.0.tar.gz` is one
+whose agents know a lot. `rest_test.dart`, `rest_accounts_test.dart` and `rest_documents_test.dart` compare what 2.0.0 left with what
+this version makes of that data. So they fail when the migration learns something new, until it is decided whether these homes get
+that as well.

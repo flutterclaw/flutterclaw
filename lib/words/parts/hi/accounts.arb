@@ -254,6 +254,8 @@
   "accountsVoiceNever": "टेक्स्ट में न बदलें",
   "accountsPicturesNever": "कभी नहीं",
   "accountsVoiceTo": "रिकॉर्डिंग पहले {company} को जाती हैं, भले ही एजेंट किसी और AI प्रोवाइडर का इस्तेमाल करे।",
+  "accountsVoiceToServer": "रिकॉर्डिंग पहले {server} को जाती हैं। हर सर्वर उन्हें टेक्स्ट में नहीं बदल सकता।",
+  "accountsVoiceServer": "हर सर्वर रिकॉर्डिंग को टेक्स्ट में नहीं बदल सकता।",
   "accountsVoiceByPhone": "हो सके तो यह फ़ोन इन्हें टेक्स्ट में बदलता है।",
   "accountsPicturesBy": "पहले {company} से पूछा जाता है।",
   "accountsMediaNeeds": "दूसरा अकाउंट चाहिए",

@@ -146,6 +146,10 @@ final class FakeLlm with ScriptedLive implements LlmBackend {
   /// Models for media work that a provider is said to have, by task.
   Map<MediaTask, List<MediaModel>> media = {};
 
+  /// Models of a server that lists none for media work. They work for whoever
+  /// knows their name.
+  List<MediaModel> unlisted = [];
+
   /// Answers a transcription or fails it.
   Future<Transcription> Function(TranscriptionRequest request) onTranscribe = (
     _,
@@ -164,10 +168,10 @@ final class FakeLlm with ScriptedLive implements LlmBackend {
   ];
 
   @override
-  MediaModel? mediaModel(ModelRef ref, MediaTask task) => mediaModels(
-    ref.provider,
-    task,
-  ).where((model) => model.ref == ref).firstOrNull;
+  MediaModel? mediaModel(ModelRef ref, MediaTask task) => [
+    ...mediaModels(ref.provider, task),
+    ...unlisted.where((model) => model.task == task),
+  ].where((model) => model.ref == ref).firstOrNull;
 
   @override
   Future<Transcription> transcribe(TranscriptionRequest request) {

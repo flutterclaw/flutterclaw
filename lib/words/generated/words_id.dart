@@ -1139,6 +1139,15 @@ class WordsId extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return 'Rekaman dikirim ke $server lebih dulu. Tidak semua server bisa mengubahnya menjadi teks.';
+  }
+
+  @override
+  String get accountsVoiceServer =>
+      'Tidak semua server bisa mengubah rekaman menjadi teks.';
+
+  @override
   String get accountsVoiceByPhone =>
       'Ponsel ini mengubahnya jadi teks, jika bisa.';
 
@@ -10329,6 +10338,10 @@ class WordsId extends Words {
       'Mengirim sesuatu, atau mengubah sesuatu di tempat lain, tanpa bertanya kepada Anda.';
 
   @override
+  String get routinesMayDestroy =>
+      'Dapat mengubah atau menghapus sesuatu di sana secara permanen, tanpa bertanya kepada Anda.';
+
+  @override
   String routinesRefusedText(String what) {
     return 'Terakhir kali, rutinitas harus berjalan tanpa: $what.';
   }
@@ -10338,8 +10351,37 @@ class WordsId extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'Terakhir kali, rutinitas tidak membuka alamat $what, karena agen menyusunnya sendiri. Jika rutinitas membutuhkannya, tulis alamat itu di bagian “Apa yang harus dilakukan?”.';
+    return 'Terakhir kali, rutinitas tidak membuka alamat $what, karena agen menyusunnya sendiri. Izinkan hanya situs web yang Anda kenal, atau tulis alamat lengkapnya di bagian “Apa yang harus dilakukan?”.';
   }
+
+  @override
+  String get routinesSites => 'Situs web yang selalu boleh dibuka';
+
+  @override
+  String get routinesSitesMore =>
+      'Rutinitas lalu boleh membuka alamat apa pun di sana. Yang ditulis agen dalam alamat akan sampai ke situs web itu, dan bisa berupa hal pribadi. Izinkan hanya situs web yang Anda kenal.';
+
+  @override
+  String get routinesSitesAllow => 'Izinkan situs web ini';
+
+  @override
+  String routinesSitesTitle(String site) {
+    return 'Izinkan rutinitas ini membuka $site?';
+  }
+
+  @override
+  String routinesStrayed(String what) {
+    return 'Terakhir kali, ada yang tidak dilakukan: $what. Rutinitas sudah membaca teks dari orang lain, dan siapa atau apa yang ingin dihubungi tidak ada dalam tugasnya. Tulis alamat, nomor, atau nama yang tepat di bagian “Apa yang harus dilakukan?”.';
+  }
+
+  @override
+  String routinesTainted(String what) {
+    return 'Terakhir kali, ada yang tidak dilakukan: $what. Sebelumnya rutinitas sudah membaca teks dari orang lain, dan tidak ada orang yang memeriksanya.';
+  }
+
+  @override
+  String get routinesTaintedMail =>
+      'Terakhir kali, rutinitas tidak mengirim emailnya. Setelah membaca teks dari orang lain, rutinitas tidak mengirim email dalam eksekusi itu. Hasilnya bisa dikirim ke aplikasi pesan sebagai gantinya.';
 
   @override
   String get routinesProblemNoMonths => 'Pilih setidaknya satu bulan.';

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:fc_core/fc_core.dart';
 
+import '../catalog/listed_media.dart';
 import '../http/llm_http.dart';
 import '../model/error.dart';
 import '../model/media_work.dart';
@@ -33,16 +34,20 @@ final class ImageMaker {
     // make more.
     final isSingle =
         route == MediaRoute.geminiImages ||
-        route == MediaRoute.openRouterImages;
+        route == MediaRoute.openRouterImages ||
+        route == MediaRoute.openAiImages &&
+            tailOf(model.ref.model) == 'dall-e-3';
     final wire = switch (route) {
       MediaRoute.geminiImages => _gemini(provider, request, sources),
       MediaRoute.openRouterImages => _openRouter(provider, request, sources),
       MediaRoute.xaiImages => _xai(provider, request, sources),
       _ => _openAi(provider, request, sources),
     };
+    Future<JsonMap> ask() => route == MediaRoute.openAiImages
+        ? _askServer(provider, model, wire, request)
+        : _runner.send(provider, model.ref, wire, cancel: request.cancel);
     final answers = await Future.wait([
-      for (var i = 0; i < (isSingle ? request.count : 1); i++)
-        _runner.send(provider, model.ref, wire, cancel: request.cancel),
+      for (var i = 0; i < (isSingle ? request.count : 1); i++) ask(),
     ]);
     final images = <MadeImage>[];
     final addresses = <Uri>[];
@@ -74,6 +79,37 @@ final class ImageMaker {
     );
   }
 
+  /// Some servers do not know `response_format`, and nobody can tell from the
+  /// name under which one offers a model. They send an address without it.
+  Future<JsonMap> _askServer(
+    ProviderConfig provider,
+    MediaModel model,
+    WireRequest wire,
+    ImageRequest request,
+  ) async {
+    try {
+      return await _runner.send(
+        provider,
+        model.ref,
+        wire,
+        cancel: request.cancel,
+      );
+    } on LlmException catch (error) {
+      final body = tryDecodeJsonObject(utf8.decode(wire.body ?? const []));
+      if (error.failure != LlmFailure.formatError ||
+          !error.message.contains('response_format') ||
+          body?.remove('response_format') == null) {
+        rethrow;
+      }
+      return _runner.send(
+        provider,
+        model.ref,
+        WireRequest.postJson(wire.uri, body!),
+        cancel: request.cancel,
+      );
+    }
+  }
+
   static WireRequest _openAi(
     ProviderConfig provider,
     ImageRequest request,
@@ -86,22 +122,51 @@ final class ImageMaker {
     {
       'model': request.model.model,
       'prompt': request.prompt,
-      'n': request.count,
-      'size': switch (request.shape) {
-        ImageShape.square => '1024x1024',
-        ImageShape.tall => '1024x1536',
-        ImageShape.wide => '1536x1024',
-      },
-      'quality': ?request.quality?.name,
-      // OpenAI refuses the word, and sends pictures anyway. Others send only
-      // an address without it.
-      if (profileOf(provider).id != 'openai') 'response_format': 'b64_json',
+      ..._habitsOf(provider, request),
       if (sources.isNotEmpty)
         'images': [
           for (final source in sources) {'image_url': source},
         ],
     },
   );
+
+  /// What each family of models takes, wherever it runs. A word that one does not
+  /// know makes most servers refuse the request.
+  static JsonMap _habitsOf(ProviderConfig provider, ImageRequest request) {
+    final name = tailOf(request.model.model);
+    String size(String tall, String wide) => switch (request.shape) {
+      ImageShape.square => '1024x1024',
+      ImageShape.tall => tall,
+      ImageShape.wide => wide,
+    };
+    return switch (name) {
+      'dall-e-3' => {
+        'n': 1,
+        'size': size('1024x1792', '1792x1024'),
+        if (request.quality case final quality?)
+          'quality': quality == ImageQuality.high ? 'hd' : 'standard',
+        'response_format': 'b64_json',
+      },
+      // Only squares.
+      'dall-e-2' => {
+        'n': request.count,
+        'size': '1024x1024',
+        'response_format': 'b64_json',
+      },
+      // They refuse `response_format` and send the picture itself anyway.
+      _ when name.contains('gpt-image') || profileOf(provider).id == 'openai' =>
+        {
+          'n': request.count,
+          'size': size('1024x1536', '1536x1024'),
+          'quality': ?request.quality?.name,
+        },
+      _ => {
+        'n': request.count,
+        'size': size('1024x1536', '1536x1024'),
+        'response_format': 'b64_json',
+      },
+    };
+  }
 
   static WireRequest _xai(
     ProviderConfig provider,
@@ -189,10 +254,16 @@ final class ImageMaker {
   static List<MadeImage> _listed(JsonMap json) => [
     for (final item in json.objects('data'))
       ?_image(
-        item.str('b64_json'),
+        item.text('b64_json') ?? _dataIn(item.str('url')),
         item.str('media_type') ?? item.str('mime_type'),
       ),
   ];
+
+  /// The picture itself in a `data:` address, which some servers send.
+  static String? _dataIn(String? url) =>
+      url != null && url.startsWith('data:image/') && url.contains(';base64,')
+      ? url.substring(url.indexOf(',') + 1)
+      : null;
 
   static List<Uri> _addressesIn(JsonMap json) => [
     for (final item in json.objects('data'))

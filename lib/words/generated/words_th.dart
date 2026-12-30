@@ -1122,6 +1122,15 @@ class WordsTh extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return 'เสียงบันทึกจะส่งไปที่ $server ก่อน ไม่ใช่ทุกเซิร์ฟเวอร์ที่แปลงเป็นข้อความได้';
+  }
+
+  @override
+  String get accountsVoiceServer =>
+      'ไม่ใช่ทุกเซิร์ฟเวอร์ที่แปลงเสียงบันทึกเป็นข้อความได้';
+
+  @override
   String get accountsVoiceByPhone =>
       'โทรศัพท์เครื่องนี้จะถอดเป็นข้อความ ถ้าทำได้';
 
@@ -10229,6 +10238,10 @@ class WordsTh extends Words {
       'ส่งบางอย่าง หรือเปลี่ยนบางอย่างที่อื่น โดยไม่ถามคุณ';
 
   @override
+  String get routinesMayDestroy =>
+      'อาจเปลี่ยนหรือลบสิ่งต่างๆ ที่นั่นอย่างถาวร โดยไม่ถามคุณ';
+
+  @override
   String routinesRefusedText(String what) {
     return 'รอบล่าสุดต้องทำโดยไม่ได้ใช้: $what';
   }
@@ -10238,8 +10251,37 @@ class WordsTh extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'รอบล่าสุดไม่ได้เปิดที่อยู่ของ $what เพราะเอเจนต์สร้างที่อยู่นั้นขึ้นเอง ถ้ากิจวัตรต้องใช้ ให้เขียนที่อยู่ไว้ใน “ให้ทำอะไร”';
+    return 'รอบล่าสุดไม่ได้เปิดที่อยู่ของ $what เพราะเอเจนต์สร้างที่อยู่นั้นขึ้นเอง อนุญาตเฉพาะเว็บไซต์ที่คุณรู้จัก หรือเขียนที่อยู่แบบเต็มไว้ใน “ให้ทำอะไร”';
   }
+
+  @override
+  String get routinesSites => 'เว็บไซต์ที่เปิดได้เสมอ';
+
+  @override
+  String get routinesSitesMore =>
+      'จากนั้นกิจวัตรจะเปิดที่อยู่ใดก็ได้ในเว็บไซต์นั้น สิ่งที่เอเจนต์เขียนลงในที่อยู่จะไปถึงเว็บไซต์ และอาจเป็นเรื่องส่วนตัว อนุญาตเฉพาะเว็บไซต์ที่คุณรู้จัก';
+
+  @override
+  String get routinesSitesAllow => 'อนุญาตเว็บไซต์นี้';
+
+  @override
+  String routinesSitesTitle(String site) {
+    return 'ให้กิจวัตรนี้เปิด $site ไหม';
+  }
+
+  @override
+  String routinesStrayed(String what) {
+    return 'รอบล่าสุดมีสิ่งที่ไม่ได้ทำ: $what เพราะได้อ่านข้อความจากคนอื่นแล้ว และผู้รับหรือปลายทางที่ต้องการติดต่อไม่ได้อยู่ในงาน ให้เขียนที่อยู่ หมายเลข หรือชื่อที่ถูกต้องไว้ใน “ให้ทำอะไร”';
+  }
+
+  @override
+  String routinesTainted(String what) {
+    return 'รอบล่าสุดมีสิ่งที่ไม่ได้ทำ: $what เพราะก่อนหน้านั้นได้อ่านข้อความจากคนอื่น และไม่มีใครอยู่คอยตรวจดู';
+  }
+
+  @override
+  String get routinesTaintedMail =>
+      'รอบล่าสุดไม่ได้ส่งอีเมล เมื่อกิจวัตรได้อ่านข้อความจากคนอื่นแล้ว จะไม่ส่งอีเมลในการทำงานรอบนั้น ให้ส่งผลไปที่แอปส่งข้อความแทนได้';
 
   @override
   String get routinesProblemNoMonths => 'เลือกอย่างน้อยหนึ่งเดือน';

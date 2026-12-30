@@ -125,6 +125,20 @@ final class _ChatWriter {
 
   String get _legacyKey => _header.text('sessionKey') ?? _chat.entry?.key ?? '';
 
+  ChatAddress _findAddress() => _import._addresses.find(
+    _legacyKey,
+    channelType: _header.text('channelType') ?? _chat.entry?.channelType,
+  );
+
+  /// Whether the next message in a messenger goes to this chat, in which nobody
+  /// has written yet. That is so from `/new` until then, and the conversation
+  /// before it has ended.
+  bool get _isStartedAnew =>
+      !_hasContent &&
+      _header.isNotEmpty &&
+      _chat.entry != null &&
+      _findAddress().key != null;
+
   /// An entry that is not what it should be costs only itself.
   Future<void> safely(Future<void> Function() work) async {
     try {
@@ -296,7 +310,7 @@ final class _ChatWriter {
 
   String _create() {
     final startedAt = _firstAt!;
-    _address = _import._addresses.find(_legacyKey);
+    _address = _findAddress();
     final id = _import._idFor(_chat.id, startedAt);
     final entry = _chat.entry;
     final model = entry?.model ?? _header.text('modelOverride');
@@ -307,13 +321,7 @@ final class _ChatWriter {
         source: _address.source,
         title: title.isEmpty ? null : shorten(title, 200),
         model: model == null ? null : _import._modelOf(model),
-        effort: switch (entry?.thinking) {
-          'off' => ReasoningEffort.none,
-          'low' => ReasoningEffort.low,
-          'medium' => ReasoningEffort.medium,
-          'high' => ReasoningEffort.high,
-          _ => null,
-        },
+        effort: entry?.effort,
         chatId: _address.chatId,
         chatType: _address.chatType,
       ),
@@ -328,6 +336,7 @@ final class _ChatWriter {
 
   Future<ChatOutcome> finish() async {
     await _store();
+    if (_isStartedAnew) _sessionId = _create();
     final id = _sessionId;
     if (id == null) {
       return (
@@ -340,6 +349,15 @@ final class _ChatWriter {
     await _mark(_replay.summarized, isSummarized: true);
     await _mark(_replay.takenBack, isSummarized: false);
     final home = _import._home;
+    if (_chat.entry case LegacyChatEntry(:final usage, :final costUsd)) {
+      home.sessions.addUsage(
+        id,
+        usage,
+        // How full it is, is known with the next answer.
+        contextTokens: 0,
+        costUsd: costUsd > 0 ? costUsd : null,
+      );
+    }
     MessageRecord? at(int? row) =>
         row == null ? null : home.messages.find(id, row);
     final listed = _chat.entry?.lastActivity;
@@ -366,6 +384,7 @@ final class _ChatWriter {
         startedAt: session.startedAt,
         endedAt: session.lastActivityAt,
         isListed: _chat.entry != null,
+        isEmpty: !_hasContent,
       ),
       messages: _savedMessages,
       lostLines: _lostLines,

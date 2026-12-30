@@ -204,6 +204,7 @@ class _Rule extends StatelessWidget {
     final what =
         rule.label == rule.toolName ||
             rule.routineId != null &&
+                rule.site == null &&
                 ScreenPermission.of(rule.toolName, rule.scope) == null
         ? null
         : words.revealed(rule.label);

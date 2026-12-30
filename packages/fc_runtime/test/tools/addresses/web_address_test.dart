@@ -18,6 +18,21 @@ List<String> _found(String text, {bool onlyWithScheme = false}) {
 }
 
 void main() {
+  test('names below one name belong to the same people', () {
+    for (final (site, owner) in const [
+      ('evil.test', 'evil.test'),
+      ('main-street.a.evil.test:8080', 'evil.test'),
+      ('shop.example.co.uk', 'example.co.uk'),
+      ('news.example.de', 'example.de'),
+      ('example.de', 'example.de'),
+      ('10.0.0.7:81', '10.0.0.7'),
+      ('[2001:db8::1]:81', '[2001:db8::1]'),
+      ('localhost', 'localhost'),
+    ]) {
+      expect(ownerOf(site), owner);
+    }
+  });
+
   group('the same for a server is the same here:', () {
     const page = 'https://example.com/a/b?x=1&y=2';
     for (final other in [

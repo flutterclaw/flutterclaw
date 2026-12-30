@@ -86,6 +86,8 @@ final class MessageQuery {
     this.limit = 100,
     this.beforeId,
     this.afterId,
+    this.after,
+    this.before,
     this.offset = 0,
     this.newestFirstPage = true,
     this.includeCompacted = true,
@@ -97,6 +99,10 @@ final class MessageQuery {
   /// Only messages with a lower, or higher, row id.
   final int? beforeId;
   final int? afterId;
+
+  /// Only what was said at this time or later, or before that one.
+  final DateTime? after;
+  final DateTime? before;
   final int offset;
 
   /// Whether pages start at the end of the conversation.
@@ -113,6 +119,7 @@ final class SearchHit {
     this.messageId,
     this.role,
     this.at,
+    this.isSummary = false,
   });
 
   final SessionRecord session;
@@ -122,4 +129,8 @@ final class SearchHit {
   final int? messageId;
   final String? role;
   final DateTime? at;
+
+  /// Whether this is in the summary of what was said, which has the role of the
+  /// user.
+  final bool isSummary;
 }

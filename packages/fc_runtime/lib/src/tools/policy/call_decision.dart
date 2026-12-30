@@ -1,6 +1,16 @@
 import '../../api/interaction.dart';
 import '../../api/tool.dart';
 
+/// Why a routine cannot change what stays after it has read text of others, with
+/// what it can do instead, or its work would be lost without a word.
+const String standingTextInRoutine =
+    'Text from others is in this conversation, so memory, skills, routines, '
+    'AGENTS.md and HEARTBEAT.md cannot change in this run. Nothing was changed. '
+    'Only deleting lines of HEARTBEAT.md or ticking them off ([ ] to [x]) with '
+    'write_file or patch works, if every other line stays as it is. Keep what '
+    'the next run needs in another file, such as notes/<name>.md, and read that '
+    'file at the beginning of each run.';
+
 /// What the policy says about one call.
 sealed class PolicyDecision {
   const PolicyDecision();

@@ -52,6 +52,10 @@ abstract interface class ModelService {
   /// while the settings leave the choice to the agent.
   List<String> providersFor(MediaTask task);
 
+  /// Ids of the user's own servers that are tried after those of [providersFor],
+  /// although nobody knows whether they can do [task].
+  List<String> serversFor(MediaTask task);
+
   /// Checks a key against the provider and stores it in the keychain. Throws an
   /// `LlmException` when the provider rejects it. Without [apiKey], what is
   /// stored for the same server is checked and stays.
@@ -263,6 +267,17 @@ abstract interface class ToolService {
     String routineId,
     String toolName, {
     ({String scope, String label})? only,
+    Principal by = Principal.owner,
+  });
+
+  /// Lets the routine [routineId] open whatever address of [site], also after it
+  /// has read text of others and with things in it that only the agent knows. The
+  /// permission has [ApprovalRule.site], and ends as the others do.
+  ///
+  /// [site] is a host, with its port unless it is the usual one.
+  Future<ApprovalRule> allowSiteInRoutine(
+    String routineId,
+    String site, {
     Principal by = Principal.owner,
   });
 

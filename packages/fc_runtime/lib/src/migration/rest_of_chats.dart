@@ -1,5 +1,6 @@
 import 'package:sqlite3/sqlite3.dart' show Row;
 
+import '../api/session.dart';
 import '../store/codec.dart';
 import '../store/session_store.dart';
 import 'lived_home.dart';
@@ -8,6 +9,9 @@ import 'rest_trial.dart';
 
 /// Conversations on WhatsApp go on under the number of the person, by which this
 /// version knows them. 2.0.0 left them the id they had in version 1.
+///
+/// Those of helpers and programs leave the chats of the user. 2.0.0 knew only
+/// some of them, and took a helper of `/bg` in a messenger for another person.
 final class RestOfChats {
   RestOfChats(this._trial, this._home, this._plan);
 
@@ -16,6 +20,27 @@ final class RestOfChats {
   final RestPlan _plan;
 
   void run() {
+    _moveToNumbers();
+    for (final MapEntry(key: id, value: source)
+        in _trial.wrongSources.entries) {
+      final chat = _home.sessions.require(id);
+      final isUsedSince = chat.lastActivityAt.isAfter(_home.first.finishedAt);
+      final isInApp = chat.source == SessionSource.app;
+      // Where the user has gone on writing, it is one of their chats by now.
+      if (isUsedSince && isInApp) continue;
+      _plan.chats.add((
+        id: id,
+        columns: {
+          'source': isUsedSince ? SessionSource.app : source,
+          'session_key': null,
+          'chat_id': null,
+          'chat_type': null,
+        },
+      ));
+    }
+  }
+
+  void _moveToNumbers() {
     final chats = [
       for (final row in _home.db.select(
         'SELECT id, session_key, chat_id, last_activity_at, ended_at '

@@ -193,14 +193,25 @@ file is text of others and is marked as such, because the user may only have pas
 on. A messenger says what is a voice note; one that was forwarded does not count.
 
 Recordings are written down by the first connected account that can (`stt.*`), then
-by the recognition of the phone (`HostServices.transcribe`; iOS, Android 13 and later, and
+by the servers the user added, that of the agent's model first. One whose list of models has any
+for recordings (`listed_media.dart`: by what the list says of a model, else by its name) is known like an account and
+asked with that model. Of the others nobody knows whether they can, so they are
+tried with `whisper-1` (`guessedEars`), and one that says no, also by refusing the key, is remembered in
+`DeafServers` until its key or address changes or the app starts again. One that cannot be reached is left out for ten
+minutes, or until the phone changes between a metered and an unmetered network. What a guess is answered never counts against the key
+(`TranscriptionRequest.isGuess`), so conversations go on with that server. The last is the recognition of the phone (`HostServices.transcribe`; iOS, Android 13 and later, and
 never over the network), which needs to know the language: `stt.language`, or the one the
 user speaks with the app. When neither can, the agent is told that it cannot
 hear, and once in a chat what the user can do about it. The inbox of the app says so
 too when nobody but the phone was to do it.
 
 `image_generate` uses the first account that makes pictures (`image_gen.*`) and is not
-offered without one. It makes at most four pictures for a call and eight for a turn.
+offered without one. Servers the user added come after the accounts, that of the agent's model
+first, when their list of models has one for pictures. The list is kept with that of the
+models that chat, and a server that never told it is asked at the start (`learnServers`).
+A picture that such a server answers with an address is loaded from its own origin or from a
+public one. The card names who gets the description and the pictures for it. It makes at most
+four pictures for a call and eight for a turn.
 The model in `image_gen.model` may be one of any account whose server has the interface
 of OpenAI, and the agent may name another one of the user's models and a quality.
 A provider that refuses a picture is not followed by another one. The costs of both
@@ -537,7 +548,7 @@ Fields with * are our own; clients of Hermes ignore them.
 Telegram". The tool says how far it reaches, and one recipient, site or app never
 covers another. The rule `web_address` for a site is shared by all tools that open web
 addresses. `ToolService.allowInRoutine` stores a rule for one routine instead,
-which covers all a tool does there. With `apps` and `people` in `cronjob_manage` the card of the routine
+which covers all a tool does there, and `allowSiteInRoutine` a `web_address` for it. With `apps` and `people` in `cronjob_manage` the card of the routine
 asks for the apps it uses on the screen, and the answer is kept for each of them. It ends with the routine and, for a tool of an
 MCP server, when the server describes it differently. It [holds after text of others](security.md#what-a-routine-sends-after-text-of-others) for whom the user has chosen. When an agent changes the task
 of such a routine, the user is asked again. Some actions have no "always" at all, such as deleting an event or
@@ -588,7 +599,11 @@ in a new chat creates its session first, and a call without a word leaves none b
 Memory is small on purpose: 2,200 characters of notes and 1,375 about the user,
 the limits of Hermes. Only who brings more from version 1 [has higher ones](migration.md#what-becomes-what).
 The agent keeps it tidy instead of appending for ever; full
-conversations are found with `session_search`. The prompt of a group conversation never
+conversations are found with `session_search`, by when something was said and not by when its
+conversation began. A day there is one where the user is, as in the prompt, and each result names the zone of its times. Without
+words it tells what was said at a time: the conversations of that day, and in one of them the messages of it. Of the conversation it is
+called in it shows what a summary has replaced, which
+the model does not see any more. The prompt of a group conversation never
 has it, whoever writes there. A group has two prompts, one for its owner and one for everybody else
 (`Principal.isOwnerInGroup`), and a turn gets the one of the person it answers.
 
@@ -682,19 +697,29 @@ Each run has a conversation of its own, so its prompt says when the last one was
 told: their answers, and what they sent with `notify` or `send_message`, the latest first and about 4,000 characters in all. A
 task such as "a word that you never sent before" needs it. It is [data and not a task](security.md#what-a-routine-sends-after-text-of-others). A routine of
 version 1 begins with the conversation it had there, which `meta` remembers (`cron.before.<id>`) until ten runs have followed.
+Each prompt also says what a run cannot change once it has read text of others, and that notes belong in a file.
 When the task names tools of version 1, the prompt says what they are called now, and so does the answer to a call of one.
+
+A result that goes to no chat reaches the user as a notification. The prompt says that this is the notification the task may ask
+for, and that `notify` is not to be called for the result. Version 1 told its agent to end every scheduled task with a call of
+`send_notification`, and there would be two notifications for each run. So that name is not among the new ones then. Where the result
+goes to a messenger it is, because version 1 sent both there too.
 
 ### The heartbeat
 
 The routine whose task is `HeartbeatRoutine.prompt` does what is in `HEARTBEAT.md` of the agent. The lines of that file, without headings and
 comments, go into the message of the run: they are a task of the user, with all addresses in them. When there is
-none, the run ends as silent without asking a model. So the file is guarded like `AGENTS.md`.
+none, the run ends as silent without asking a model. So the file is guarded like `AGENTS.md`, except that a run may always take
+[tasks out or tick them off](security.md#untrusted-text).
 
 ### Runs and results
 
 A run can be stopped (`CronService.cancel`). A job says who changed it last, and its
 runs count as unread until somebody opens their session or calls `markRead`. A result
 that goes to a messenger is read there.
+
+A run that deletes its own routine with `cronjob_manage` completes it instead: `CronService.delete` stops the run, and its answer
+would be lost.
 
 `RunByHand` is the schedule of a job that never starts by itself. It is on, has no next
 run and is never over. In the protocols it is described in
@@ -804,7 +829,7 @@ advice to give what must be on time to an agent on a machine that is always on.
 | `stt.language` | empty | ISO 639-1; empty finds out |
 | `stt.<provider>.model` | none | Instead of the model the app would take |
 | `image_gen.provider` | `auto` | Id of a provider, or `off` |
-| `image_gen.model` | none | Only together with a provider |
+| `image_gen.model` | none | Without it, one that is known or that the server lists |
 | `skills.hub_url` | `https://clawhub.ai` | Where skills come from. The token of an account at ClawHub is in the keychain (`skills_hub_token`) and goes to `https://clawhub.ai` only. Nothing needs it: it raises the limits of the hub |
 | `cron.enabled` | true | |
 | `cron.event_runs_per_day` | 50 | How often what happened may start one job within 24 hours |
@@ -832,6 +857,14 @@ own:
 | `groups.<chat id>` | people who may write are answered when they mention the agent, the owner is asked about others | `enabled`, `require_mention` (true), `allow_from` (everybody), `agent` |
 | `show_progress` | on | Show in the chat what the agent writes while it works. What it says before it uses a tool stays as a message without sound. A message it takes on is marked with eyes, where the messenger has reactions |
 | `voice_replies` | on | A voice note is also answered with a voice message, spoken by the voice of the phone. Answers over 3000 characters, or with sound of their own, are only written |
+
+Somebody can have several ids, such as a number and one without it on Signal and WhatsApp, and on Discord and Slack a
+private chat has an id of its own. The settings may name them by any id that comes with their messages, and stay as they were
+typed. A channel learns from the messages what belongs together, and keeps it for whoever is in its settings (`KnownPeople`).
+`ChannelHub.idsOf` tells the runtime. So the chat with the user is known (`ownersChat`) before they write again, also after a
+restart: for `send_message` to the bare name of a messenger, `/handoff`, questions about something in a group, the results of
+routines and the home of Hermes clients. A routine knows in the same way whom it may write to because they are let in. Which ids
+count is in [security.md](security.md#channels).
 
 A messenger without a token is linked: its own app confirms this phone as another device.
 `ChannelHub.link` makes such a link and tells each step, first a `ShowLinkCode` or one

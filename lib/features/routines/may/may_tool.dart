@@ -31,7 +31,13 @@ enum MayLack {
 /// Something an agent on this phone may do in a routine only when the user has
 /// allowed it, because nobody is there to ask.
 final class MayTool {
-  const MayTool(this.name, {this.sends = false, this.lack, this.rule});
+  const MayTool(
+    this.name, {
+    this.sends = false,
+    this.destroys = false,
+    this.lack,
+    this.rule,
+  });
 
   /// What was allowed once and is not [among] the tools any more.
   factory MayTool.former(String name, AgentTools tools) {
@@ -60,6 +66,9 @@ final class MayTool {
           sends:
               tool.descriptor.risk != ToolRisk.readPrivate &&
               !_asksAtHome.contains(tool.descriptor.name),
+          destroys:
+              tool.descriptor.risk == ToolRisk.control &&
+              !_known.containsKey(tool.descriptor.name),
           lack: tool.isAvailable ? null : _lackOf(tool.descriptor.name),
           rule: tool.rule,
         ),
@@ -77,7 +86,11 @@ final class MayTool {
     if (_known.containsKey(tool.name)) return true;
     return !tool.needsForeground &&
         serviceOfToolset(tool.toolset) != null &&
-        (tool.risk == ToolRisk.readPrivate || tool.risk == ToolRisk.outbound);
+        const {
+          ToolRisk.readPrivate,
+          ToolRisk.outbound,
+          ToolRisk.control,
+        }.contains(tool.risk);
   }
 
   /// Whether a phone with [abilities] could ever have the tool [name]. Routines
@@ -117,6 +130,9 @@ final class MayTool {
 
   /// It can do more than look.
   final bool sends;
+
+  /// Its service says that it can delete things or change them for good.
+  final bool destroys;
 
   /// Null when it works.
   final MayLack? lack;
@@ -180,6 +196,7 @@ extension MayWords on Words {
     'send_message' => routinesMayMessages,
     'email' => routinesMayMail,
     'http_request' => routinesMayWebMore,
+    _ when tool.destroys => routinesMayDestroy,
     _ => tool.sends ? routinesMaySend : routinesMayRead,
   };
 }
@@ -191,11 +208,32 @@ Set<String> allowedIn(Routine? routine, Iterable<ApprovalRule> rules) => {
     if (routine != null &&
         rule.routineId == routine.id &&
         rule.gap != PermissionGap.toolChanged)
-      switch (ScreenPermission.of(rule.toolName, rule.scope)) {
-        final it? => nameOfApp(it),
-        null => rule.toolName,
-      },
+      _nameOf(rule),
 };
+
+String _nameOf(ApprovalRule rule) => switch (rule.site) {
+  final site? => nameOfSite(site),
+  null => switch (ScreenPermission.of(rule.toolName, rule.scope)) {
+    final it? => nameOfApp(it),
+    null => rule.toolName,
+  },
+};
+
+/// The websites whose addresses [routine] may open whatever stands in them, also
+/// those that its agent may always open.
+Set<String> sitesIn(Routine routine, Iterable<ApprovalRule> rules) => {
+  for (final rule in rules)
+    if (_countsIn(routine, rule)) ?rule.site,
+};
+
+/// What stands for [site] among the tools a routine may use.
+String nameOfSite(String site) => '$_ofSites$site';
+
+/// The website that [name] stands for, if it is not a tool.
+String? siteIn(String name) =>
+    name.startsWith(_ofSites) ? name.substring(_ofSites.length) : null;
+
+const _ofSites = '${ApprovalRule.ofSites} ';
 
 /// What stands for [permission] among the tools a routine may use: the tool
 /// alone would say nothing, because each app is allowed by itself.
@@ -209,17 +247,19 @@ ScreenPermission? appIn(String name) => name.startsWith(_ofApps)
 
 const _ofApps = '${ScreenPermission.tool} ';
 
-/// Everything [routine] does without asking at the moment: also what its agent may
-/// always do.
+/// The tools [routine] uses without asking at the moment: also those that its
+/// agent may always use.
 Set<String> effectiveIn(Routine routine, Iterable<ApprovalRule> rules) => {
   for (final rule in rules)
-    if (rule.counts &&
-        (rule.routineId == routine.id ||
-            rule.routineId == null &&
-                rule.agentId == routine.agentId &&
-                rule.reachesRoutines))
-      rule.toolName,
+    if (_countsIn(routine, rule) && rule.site == null) rule.toolName,
 };
+
+bool _countsIn(Routine routine, ApprovalRule rule) =>
+    rule.counts &&
+    (rule.routineId == routine.id ||
+        rule.routineId == null &&
+            rule.agentId == routine.agentId &&
+            rule.reachesRoutines);
 
 /// Makes the rules of the routine [routineId] the ones for [may]. The use of an
 /// app is kept with what [labelOf] says about it.
@@ -232,10 +272,7 @@ Future<void> allowOnly(
   final known = <String>{};
   for (final rule in agents.rules.value) {
     if (rule.routineId != routineId) continue;
-    final name = switch (ScreenPermission.of(rule.toolName, rule.scope)) {
-      final it? => nameOfApp(it),
-      null => rule.toolName,
-    };
+    final name = _nameOf(rule);
     if (may.contains(name) && rule.gap != PermissionGap.toolChanged) {
       known.add(name);
     } else {
@@ -249,6 +286,8 @@ Future<void> allowOnly(
         ScreenPermission.tool,
         only: (scope: app.scope, label: labelOf(app)),
       );
+    } else if (siteIn(tool) case final site?) {
+      await agents.allowSiteInRoutine(routineId, site);
     } else {
       await agents.allowInRoutine(routineId, tool);
     }

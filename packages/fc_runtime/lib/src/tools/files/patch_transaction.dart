@@ -11,6 +11,7 @@ import 'edit/replace_text.dart';
 import 'edit/text_file.dart';
 import 'edit/v4a.dart';
 import 'syntax_check.dart';
+import 'task_list.dart';
 import 'workspace_files.dart';
 
 /// Changes of several files that are computed completely before the first one
@@ -155,6 +156,26 @@ final class PatchTransaction {
     } else {
       _planned[target] = text;
     }
+  }
+
+  /// Whether [commit] does nothing to the instructions of the agent but take
+  /// tasks out of its list or tick them off.
+  bool get onlyTicksOff {
+    if (_moves.any((it) => _files.areInstructions([it.from, it.to]))) {
+      return false;
+    }
+    for (final MapEntry(key: resolved, value: file) in _planned.entries) {
+      if (!_files.areInstructions([resolved])) continue;
+      final bytes = _original[resolved];
+      final before = bytes == null ? null : TextFile.decode(bytes)?.text;
+      if (file == null ||
+          before == null ||
+          !_files.isTaskList(resolved) ||
+          !isTickedOff(before, file.text)) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /// What [commit] would do: the paths, and the changes in the format of git.

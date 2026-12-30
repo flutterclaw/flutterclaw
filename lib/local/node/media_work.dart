@@ -41,6 +41,7 @@ final class NodeMediaWork implements MediaWork {
           ? MediaChoice.automatic
           : MediaChoice(chosen),
       providers: models.providersFor(task),
+      servers: models.serversFor(task),
       hasPhone: isSound && _canListen(host.status),
     );
   }

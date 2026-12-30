@@ -9,6 +9,8 @@ final class RunReport {
     this.failure,
     this.refused = const {},
     this.refusedSites = const {},
+    this.strayed = const {},
+    this.tainted = const {},
     this.isRead = true,
   });
 
@@ -23,6 +25,8 @@ final class RunReport {
     },
     refused: {for (final said in _results(timeline)) ?refusedToolIn(said)},
     refusedSites: {for (final said in _results(timeline)) ?refusedSiteIn(said)},
+    strayed: {for (final said in _results(timeline)) ?strayedToolIn(said)},
+    tainted: {for (final said in _results(timeline)) ?taintedToolIn(said)},
   );
 
   static Iterable<String> _results(Timeline timeline) => [
@@ -49,6 +53,13 @@ final class RunReport {
   /// Where it wanted to open addresses that it had put together itself.
   final Set<String> refusedSites;
 
+  /// The tools with which it wanted to reach somebody or something that its task
+  /// does not name, after it had read text of others.
+  final Set<String> strayed;
+
+  /// The tools that no routine uses any more after that, such as `email`.
+  final Set<String> tainted;
+
   /// False when the chat could not be read.
   final bool isRead;
 
@@ -73,6 +84,23 @@ final RegExp _siteRefusal = RegExp(
 
 /// The site that [output] says a routine was not allowed to send something to.
 String? refusedSiteIn(String output) => _siteRefusal.firstMatch(output)?[1];
+
+/// The words of `RoutineRecipients.refusalOf` in fc_runtime, at the beginning as
+/// well.
+final RegExp _strayed = RegExp(
+  r'^Nobody is here to let (\S+) reach somebody new\. ',
+);
+final RegExp _tainted = RegExp(
+  r'^Nobody is here to look at (\S+) after text from others\. ',
+);
+
+/// The tool that [output] says a routine did not use, because whom or what it
+/// would have reached is not in its task.
+String? strayedToolIn(String output) => _strayed.firstMatch(output)?[1];
+
+/// The tool that [output] says a routine did not use, because it had read text of
+/// others before.
+String? taintedToolIn(String output) => _tainted.firstMatch(output)?[1];
 
 /// Reads [chat] once, as the machine has it now.
 Future<RunReport> readRun(Machine machine, ChatRef chat) async {
@@ -100,10 +128,12 @@ Future<RunReport> readRun(Machine machine, ChatRef chat) async {
   }
 }
 
-/// The tools that were refused in the last runs of [routine].
+typedef RefusedLately = ({Set<String> tools, Set<String> sites});
+
+/// The tools and sites that were refused in the last runs of [routine].
 ///
 /// Empty when that cannot be read: it only saves the user from searching.
-Future<Set<String>> refusedLately(
+Future<RefusedLately> refusedLately(
   Machine machine,
   Routine routine, {
   int runs = 3,
@@ -114,8 +144,11 @@ Future<Set<String>> refusedLately(
       for (final run in last)
         if (run.chat case final chat?) readRun(machine, chat),
     ]);
-    return {for (final report in reports) ...report.refused};
+    return (
+      tools: {for (final report in reports) ...report.refused},
+      sites: {for (final report in reports) ...report.refusedSites},
+    );
   } on Trouble {
-    return const {};
+    return (tools: const <String>{}, sites: const <String>{});
   }
 }

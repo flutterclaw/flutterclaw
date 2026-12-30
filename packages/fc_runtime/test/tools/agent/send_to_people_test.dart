@@ -68,6 +68,31 @@ void main() {
     expect(fixture.gate.requests.single.action.action, contains('Ana'));
   });
 
+  test('finds the user by any id of theirs', () async {
+    await fixture.configure({
+      'channels': {
+        'whatsapp': {
+          'owners': ['34600000000@s.whatsapp.net'],
+        },
+      },
+    });
+    for (final (chat, name) in [('111@lid', 'Me'), ('222@lid', 'Ana')]) {
+      fixture.session(
+        source: 'whatsapp',
+        chatId: chat,
+        chatType: 'direct',
+        contact: name,
+        key: 'agent:default:whatsapp:direct:$chat',
+      );
+    }
+    expect((await send('whatsapp')).text, contains('Say to whom'));
+    messenger.onIdsOf = (_) => {'34600000000@s.whatsapp.net', '111@lid'};
+    final result = await send('whatsapp');
+    expect(result.isError, isFalse, reason: result.text);
+    expect(fixture.gate.requests.last.action.action, contains('Me'));
+    expect(messenger.sent.single.target.chatId, '111@lid');
+  });
+
   test('says why a message did not go out', () async {
     messenger.onSend = (_, _) async =>
         const SendRefused('This number is not on WhatsApp.');

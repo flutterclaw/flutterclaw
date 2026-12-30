@@ -30,7 +30,7 @@ their direct chat, see [The owner in a group](#the-owner-in-a-group).
 | `write` | yes | yes | yes | no | ask the owner | yes |
 | `sandbox` | yes | yes | yes | no | no | yes |
 | `outbound` | ask | ask | ask the owner | no | no | only if allowed for the job |
-| `control` | ask | ask | ask the owner | no | no | no |
+| `control` | ask | ask | ask the owner | no | no | no; tools of MCP servers only if allowed for the job |
 | `spend` | ask | ask | ask the owner in their own chat | no | no | no |
 
 - "Ask" and "ask the owner" show a request with a deadline, on the phone and in every client
@@ -53,13 +53,20 @@ their direct chat, see [The owner in a group](#the-owner-in-a-group).
 - A tool whose permissions name one thing at a time (`HostTool.namingAction`), such as an
   app of the phone, is there for a routine that has been given a name, and only for what was
   named.
+- A tool of an MCP server that says that it destroys something is "only if allowed" in a
+  routine too. The user added the server, version 1 let every routine use such tools, and refusing them for good would take
+  that away. The switch on the page of the routine says that the tool can change or delete things for good. Tools of the app with
+  this risk stay out of routines.
+- `cronjob_manage remove` ends the routine that calls it: it is completed, its run goes on, and its last answer still arrives. That
+  is no more than pausing it. A routine cannot delete another one, and is told so.
 - `spend`, which is a button about money in an app or on a web page, asks in a chat with the owner too. In the
   chats of others the tools with such actions are not there, and nobody but the owner can answer.
 - A subagent has the limits of the turn that started it, and so have those it starts itself:
   for all of them the rights are looked up at the conversation or the routine at the top. The
   owner, and a routine, which only the owner sets up, can have it be another agent. It then
   works with that agent's memory and files, may use only what all agents above it have as well,
-  asks as often as the strictest of them, and an "Always" counts only if all have it.
+  asks as often as the strictest of them, and an "Always" counts only if all have it. What a
+  routine may do is allowed the routine and not an agent, so it holds for every agent that helps in it.
 - A subagent that is done goes on only for the conversation it worked for, or for a later one
   of the owner when it had worked for the owner. What somebody else had it do is among its
   instructions and never gets the rights of the owner.
@@ -358,6 +365,12 @@ administer: neither a message nor a member of a group can do it. When the app as
 these is you, compare the id, or the code of the request with the one in your own chat. After the
 update from version 1 that question can name people who are not let in, because everybody could write to it.
 
+Where a person has several ids, such as a number and one without it, each counts that the messenger gives with the message.
+A number can change hands, so a message is never judged by the ids of an earlier one. What the phone remembers of them
+(`KnownPeople`) only says where to find whoever is in the settings, such as the chat with the owner. There too an id belongs to the one
+who wrote with it last, and to nobody once they write without it. The @username of Telegram counts nowhere, because
+somebody else can have it tomorrow.
+
 A person who may write to the agent can still pass on the words of others. What they
 forward or quote reaches the model marked as text from elsewhere, and what the agent
 wants to do in such a turn is judged as after reading a web page.
@@ -606,9 +619,19 @@ write is a stranger here as well. A command of the sandbox that names one of the
 asked about; one that changes the file without naming it is undone. Two things are not
 covered: a command that goes on in the background and writes to the file later, and
 other files, which the agent reads as data. A routine that read text of strangers
-cannot change what stays, because nobody is there to ask. What started a routine, such as a
+cannot change what stays, because nobody is there to ask. It is told so, and to keep what the next run needs in another file, such as
+`notes/<name>.md`, which it reads as data. One change is left to it: taking lines out of `HEARTBEAT.md` or ticking them off
+(`[ ]` to `[x]`) with `write_file` or `patch`. Our code compares the old text with the new one (`isTickedOff`), and anything else in
+the same call has it refused, so no new words get in. A stranger can at most have a task taken off the list. What started a routine, such as a
 new page, a message or the body of a webhook, counts as such text from the first word. The mode "never ask" turns
 all of this off, except for the last sentence.
+
+All of this is also looked through for words that give orders to a model, on the way into the memory and again for
+each prompt. A fact that has some is left out there, with a note in its place, and so is an `AGENTS.md`. What
+[came from version 1](migration.md#what-becomes-what) had been in every prompt, so an ordinary fact such as "Update SOUL.md when
+my name changes" goes on. `state.db` has the digests of these texts: one that is new or changed by a single letter is judged like
+any other, and what is suspicious in any text, or a key or password, is left out in any case. Characters that nobody sees count as
+suspicious, except where the writing needs them, as in Persian, Hindi and Khmer.
 
 ### What a routine sends after text of others
 
@@ -619,20 +642,24 @@ comes from that text (`NamesRecipients`, for tools of the phone `HostTool.recipi
 
 | Tool | Goes on for |
 |---|---|
-| `send_message` | the chat its results go to, the chats with the user, people and groups that are let in (`allow_from`, `groups`), and whoever its task names: by id, by phone number, or by name together with the messenger (`telegram:Ana`). A name alone is not enough, because the others choose theirs and could be called "News" |
-| `http_request`, to send | addresses that the user has given: in the task, in what the agent reads at the beginning or in a skill, and sites that are allowed for good. A link on a page does not count here, although it may be opened |
+| `send_message` | the chat its results go to, the chats with the user, people and groups that are let in (`allow_from`, `groups`), and whoever its task names: by id, by phone number, also without the code of the country, or by name together with the messenger (`telegram:Ana`). A name alone is not enough, because the others choose theirs and could be called "News" |
+| `http_request`, to send | addresses that the user has given: in the task, in what the agent reads at the beginning or in a skill, and sites that are allowed for good or [for this routine](#addresses-the-agent-puts-together). A link on a page does not count here, although it may be opened |
 | `media`, `play_url` | addresses that anybody has written in this run, also a page: it only loads them, as reading a page does |
 | `open`, `url` | addresses and links into apps that the user has given or allowed as above. No intents: they can hold anything for any app |
 | `run_shortcut` | shortcuts whose name is in its task |
 | `browser_act` | sites of which an address stands in its task, and never those of messengers |
-| A tool of an MCP server | the tool as it was allowed. For a toolset on the card, that is as the server described it then |
+| A tool of an MCP server | the tool as it was allowed, also one that destroys something. For a toolset on the card, that is as the server described it then |
 
 Everything else is refused as before, and so is [sending email](mail.md#the-tool). The answer tells the agent whom it may write to, and that the user can put the
-recipient into the task. What is sent can still have the words of the stranger in it: the user has chosen that by allowing it.
+recipient into the task. The page of the routine shows what was left out and why, from fixed words at the beginning of the refusal
+(`RoutineRecipients.refusalOf`), and leads to the task. What is sent can still have the words of the stranger in it: the user has chosen that by allowing it.
 
 **What earlier runs told** is in the next run (`EarlierRuns`), as data. When one of them had read text of others, their words
-can be in it, so that sending, and changing what stays, are judged as after such text. Opening addresses is not: the run could
-not open those in its own files any more. An address or a person that stands only there was given by nobody.
+can be in it, so that sending, and changing what stays, are judged as after such text. For addresses that counts only on the
+sites that stand there, with every name below and beside theirs (`EarlierSites`): a page can have told one run what the next one
+should open, with a place for something the agent knows. There a routine opens what it was given in this run or an earlier one,
+and what stands in a file of the agent that nothing in this run can have written. All other addresses of its own stay open until it
+reads text of others itself. An address or a person that stands only there was given by nobody.
 
 What the agent [writes down before a summary](runtime.md#before-a-summary) is saved without a question. Where
 text of strangers is in the conversation, the model that decides about it therefore gets only the messages of the
@@ -787,6 +814,12 @@ something of the agent in it is not followed to another site, unless the address
 one of another site. Then the card names that site too. In a routine and in a group nobody
 can answer. The page whose changes a routine waits for counts as given in it. The agent is told to search or to follow a link instead, and the page of the
 routine names the site.
+
+There the user can allow the site for this routine (`ToolService.allowSiteInRoutine`, a rule `web_address` with a `routineId`),
+which services with a new address each time need. One tap is enough for one site, after a question that says what an address can
+give away: a page can have named the site to be allowed. Several are chosen one by one in the form, which also shows what is
+allowed and takes it back. It holds for every agent that helps in the routine, and the card of a changed task names the sites. A site is host and port here too, so another subdomain has to be allowed as well. A routine of version 1
+[keeps the sites it opened itself](migration.md#what-routines-may-go-on-to-do).
 
 **A page in the home network that a routine watches** (`home` in `when`), such as that of a router, is no public address, and
 all other private addresses stay closed to routines. The owner agrees to exactly that address for that routine: with a switch

@@ -1,5 +1,6 @@
 import 'package:fc_core/fc_core.dart';
 
+import '../../api/channel.dart';
 import '../../api/prompt.dart';
 import '../../api/session.dart';
 import '../../kernel/kernel.dart';
@@ -16,54 +17,56 @@ DeliveryTarget? chatOf(SessionRecord session) => session.chatId == null
 /// The latest direct chat on [channel] that is with the owner, of any agent or
 /// of [agentId]. Contacts the owner accepted have direct chats too, and must
 /// never receive something this way, so a chat counts only when it is known to
-/// be the owner's. [among] are the ids of one of the accounts of the owner, when
-/// it must be the chat with that one.
+/// be the owner's. [among] are ids of one of the accounts of the owner, when it
+/// must be the chat with that one.
 SessionRecord? ownersChat(
   Kernel kernel,
   String channel, {
   String? agentId,
   Set<String>? among,
 }) {
-  final settings = kernel.config.snapshot.values
-      .object('channels')
-      ?.object(channel);
-  final listed = settings?['owners'];
-  // A file written by hand can hold numbers for ids.
-  final owners =
-      among ??
-      {
-        if (listed is List<Object?>)
-          for (final id in listed) '$id'.trim(),
-      };
-  if (owners.isEmpty) return null;
+  final ids = idsOn(kernel, channel, people: among);
+  if (ids.isEmpty) return null;
   return kernel.sessions
       .list(SessionQuery(agentId: agentId, sources: {channel}, limit: 200))
       .sessions
       .where((session) => session.chatType == 'direct' && session.key != null)
-      .where((chat) => isChatWith(kernel, chat, owners))
+      .where((chat) => isChatWith(kernel, chat, ids))
       .firstOrNull;
 }
 
-/// Whether the direct chat [chat] is with one of the accounts [ids].
+/// Every id by which [people], or else the owner, are known on [channel]: see
+/// [ChannelHub.idsOf]. While the messengers are not there, it is what the
+/// settings say.
+Set<String> idsOn(Kernel kernel, String channel, {Set<String>? people}) =>
+    kernel.channels?.idsOf(channel, people: people) ??
+    people ??
+    listedOn(kernel, channel, 'owners');
+
+/// The people whom the settings of [channel] name under [key].
+Set<String> listedOn(Kernel kernel, String channel, String key) {
+  final settings = kernel.config.snapshot.values
+      .object('channels')
+      ?.object(channel);
+  final listed = settings?[key];
+  // A file written by hand can hold numbers for ids.
+  return {
+    if (listed is List<Object?>)
+      for (final id in listed) '$id'.trim(),
+  };
+}
+
+/// Whether the direct chat [chat] is with somebody who has one of [ids], which
+/// come from [idsOn].
 bool isChatWith(Kernel kernel, SessionRecord chat, Set<String> ids) {
   if (ids.contains(chat.chatId)) return true;
-  // Slack and Discord number their direct chats apart from the accounts, so
-  // there the sender of the latest prompt tells who it is.
-  final latest = kernel.sessions
-      .messages(chat.id, const MessageQuery(limit: 20))
-      .messages
-      .reversed
-      .map((message) => message.submissionId)
-      .nonNulls
-      .firstOrNull;
-  return latest != null &&
-      ids.any(
-        (id) =>
-            kernel.store.admissions.findSubmission(
-              sessionId: chat.id,
-              submissionId: latest,
-              principalId: '${chat.source}:$id',
-            ) !=
-            null,
-      );
+  // On Slack and Discord a direct chat has another id than the person. Whoever
+  // wrote there last tells who it is, also before their next message says it.
+  final prefix = '${chat.source}:';
+  final person = kernel.store.admissions
+      .speakersOf(chat.id)
+      .map((by) => by.id)
+      .where((id) => id.startsWith(prefix))
+      .lastOrNull;
+  return person != null && ids.contains(person.substring(prefix.length));
 }

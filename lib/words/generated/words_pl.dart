@@ -1156,6 +1156,15 @@ class WordsPl extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return 'Nagrania trafiają najpierw do $server. Nie każdy serwer potrafi zamienić je na tekst.';
+  }
+
+  @override
+  String get accountsVoiceServer =>
+      'Nie każdy serwer potrafi zamienić nagrania na tekst.';
+
+  @override
   String get accountsVoiceByPhone =>
       'Ten telefon zamienia je na tekst, jeśli potrafi.';
 
@@ -10473,6 +10482,10 @@ class WordsPl extends Words {
       'Wysyła coś lub zmienia coś gdzie indziej, nie pytając Cię o zgodę.';
 
   @override
+  String get routinesMayDestroy =>
+      'Może tam coś trwale zmienić lub usunąć, nie pytając Cię o zgodę.';
+
+  @override
   String routinesRefusedText(String what) {
     return 'Ostatnie uruchomienie musiało się obyć bez: $what.';
   }
@@ -10482,8 +10495,37 @@ class WordsPl extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'Ostatnie uruchomienie nie otworzyło adresów: $what, bo agent sam je złożył. Jeśli rutyna ich potrzebuje, wpisz je w polu „Co ma robić?”.';
+    return 'Ostatnie uruchomienie nie otworzyło adresów: $what, bo agent sam je złożył. Zezwalaj tylko na witryny, które znasz, albo wpisz całe adresy w polu „Co ma robić?”.';
   }
+
+  @override
+  String get routinesSites => 'Witryny, które może zawsze otwierać';
+
+  @override
+  String get routinesSitesMore =>
+      'Rutyna może wtedy otworzyć tam dowolny adres. To, co agent wpisze w adresie, trafia do witryny i może być czymś osobistym. Zezwalaj tylko na witryny, które znasz.';
+
+  @override
+  String get routinesSitesAllow => 'Zezwól na tę witrynę';
+
+  @override
+  String routinesSitesTitle(String site) {
+    return 'Pozwolić tej rutynie otwierać $site?';
+  }
+
+  @override
+  String routinesStrayed(String what) {
+    return 'Ostatnie uruchomienie coś pominęło: $what. Wcześniej przeczytało tekst od innych osób, a tego, z kim lub z czym chciało się połączyć, nie ma w zadaniu. Wpisz dokładny adres, numer lub nazwę w polu „Co ma robić?”.';
+  }
+
+  @override
+  String routinesTainted(String what) {
+    return 'Ostatnie uruchomienie coś pominęło: $what. Wcześniej przeczytało tekst od innych osób i nie było nikogo, kto mógłby to sprawdzić.';
+  }
+
+  @override
+  String get routinesTaintedMail =>
+      'Ostatnie uruchomienie nie wysłało swojego e-maila. Gdy rutyna przeczyta tekst od innych osób, w tym uruchomieniu nie wysyła już e-maili. Jej wynik może zamiast tego trafić do komunikatora.';
 
   @override
   String get routinesProblemNoMonths => 'Wybierz co najmniej jeden miesiąc.';

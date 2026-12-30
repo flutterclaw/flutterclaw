@@ -301,9 +301,34 @@ final class ApprovalRule {
     createdAt: createdAt,
   );
 
+  /// A permission of [routine] to open whatever address of [site].
+  factory ApprovalRule.forSite(
+    CronJob routine,
+    String site, {
+    required DateTime createdAt,
+  }) => ApprovalRule.inRoutine(
+    routine,
+    ofSites,
+    scope: scopeOfSite(site),
+    label: site,
+    createdAt: createdAt,
+  );
+
+  /// Stands instead of a tool in a permission to open whatever address of a site.
+  /// It counts for all tools that open addresses.
+  static const String ofSites = 'web_address';
+
+  static String scopeOfSite(String site) => '$_opening$site';
+  static const String _opening = 'open ';
+
   final String id;
   final String agentId;
   final String toolName;
+
+  /// The site this permission is for, if it is one of these.
+  String? get site => toolName == ofSites && scope.startsWith(_opening)
+      ? scope.substring(_opening.length)
+      : null;
 
   /// Matches `ToolActionSummary.scope` or one of its `grants`. Empty for a rule
   /// of a routine that covers everything the tool does there.

@@ -25,6 +25,7 @@ final class MediaSetup {
   const MediaSetup({
     this.chosen = MediaChoice.automatic,
     this.providers = const [],
+    this.servers = const [],
     this.hasPhone = false,
   });
 
@@ -34,11 +35,15 @@ final class MediaSetup {
   /// are tried.
   final List<String> providers;
 
+  /// Ids of the user's own servers that are tried after [providers]. Nobody knows
+  /// whether they can do it.
+  final List<String> servers;
+
   /// Whether the phone may be able to do it without a company. Its recognition
   /// can still lack the language or the permission for the microphone.
   final bool hasPhone;
 
-  /// Whether nobody but the phone itself does it.
+  /// Whether nobody but the phone itself is known to do it.
   bool get isByPhone =>
       hasPhone &&
       (chosen == MediaChoice.thisPhone ||
@@ -54,8 +59,10 @@ final class MediaSetup {
       other is MediaSetup &&
       other.chosen == chosen &&
       other.providers.join(' ') == providers.join(' ') &&
+      other.servers.join(' ') == servers.join(' ') &&
       other.hasPhone == hasPhone;
 
   @override
-  int get hashCode => Object.hash(chosen, providers.join(' '), hasPhone);
+  int get hashCode =>
+      Object.hash(chosen, providers.join(' '), servers.join(' '), hasPhone);
 }

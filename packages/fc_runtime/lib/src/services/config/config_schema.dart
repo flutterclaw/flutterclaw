@@ -410,9 +410,9 @@ JsonMap configSchemaIn(Phrases say) => {
           'type': 'string',
           'title': say('Who makes them'),
           'description': say(
-            'Id of an AI provider: openai, gemini, openrouter or xai. auto '
-            'takes the first connected account that can. off never makes '
-            'pictures.',
+            'Id of an AI provider: openai, gemini, openrouter or xai, or of a '
+            'server you added. auto takes the first connected account that '
+            'can. off never makes pictures.',
           ),
           'default': 'auto',
         },

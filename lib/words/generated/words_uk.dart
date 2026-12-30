@@ -1157,6 +1157,15 @@ class WordsUk extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return 'Записи спершу надсилаються на $server. Не кожен сервер може перетворити їх на текст.';
+  }
+
+  @override
+  String get accountsVoiceServer =>
+      'Не кожен сервер може перетворити записи на текст.';
+
+  @override
   String get accountsVoiceByPhone =>
       'Цей телефон перетворює їх на текст, якщо може.';
 
@@ -10472,6 +10481,10 @@ class WordsUk extends Words {
       'Щось надсилає чи змінює деінде, не питаючи вас.';
 
   @override
+  String get routinesMayDestroy =>
+      'Може назавжди змінити чи видалити там щось, не питаючи вас.';
+
+  @override
   String routinesRefusedText(String what) {
     return 'Останній запуск обійшовся без цього: $what.';
   }
@@ -10481,8 +10494,37 @@ class WordsUk extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'Останній запуск не відкрив адреси: $what, бо агент склав їх сам. Якщо вони потрібні сценарію, впишіть їх у полі «Що він має робити?».';
+    return 'Останній запуск не відкрив адреси: $what, бо агент склав їх сам. Дозволяйте лише ті сайти, які знаєте, або впишіть адреси повністю в полі «Що він має робити?».';
   }
+
+  @override
+  String get routinesSites => 'Сайти, які можна завжди відкривати';
+
+  @override
+  String get routinesSitesMore =>
+      'Тоді сценарій зможе відкрити там будь-яку адресу. Те, що агент пише в адресі, потрапляє на сайт, і це може бути щось особисте. Дозволяйте лише ті сайти, які знаєте.';
+
+  @override
+  String get routinesSitesAllow => 'Дозволити цей сайт';
+
+  @override
+  String routinesSitesTitle(String site) {
+    return 'Дозволити цьому сценарію відкривати $site?';
+  }
+
+  @override
+  String routinesStrayed(String what) {
+    return 'Останній запуск дещо пропустив: $what. Перед цим він прочитав текст інших людей, а того, до кого або чого він хотів звернутися, немає в завданні. Впишіть точну адресу, номер або ім’я в полі «Що він має робити?».';
+  }
+
+  @override
+  String routinesTainted(String what) {
+    return 'Останній запуск дещо пропустив: $what. Перед цим він прочитав текст інших людей, і перевірити це було нікому.';
+  }
+
+  @override
+  String get routinesTaintedMail =>
+      'Останній запуск не надіслав свого листа. Прочитавши текст інших людей, сценарій у цьому запуску більше не надсилає листів. Натомість результат можна надсилати в месенджер.';
 
   @override
   String get routinesProblemNoMonths => 'Виберіть хоча б один місяць.';

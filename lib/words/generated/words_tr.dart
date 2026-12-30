@@ -1147,6 +1147,14 @@ class WordsTr extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return 'Kayıtlar önce şuraya gider: $server. Her sunucu bunları metne dönüştüremez.';
+  }
+
+  @override
+  String get accountsVoiceServer => 'Her sunucu kayıtları metne dönüştüremez.';
+
+  @override
   String get accountsVoiceByPhone =>
       'Bu telefon, yapabiliyorsa onları yazıya döker.';
 
@@ -10361,6 +10369,10 @@ class WordsTr extends Words {
       'Size sormadan bir şey gönderir veya başka bir yerde bir şeyi değiştirir.';
 
   @override
+  String get routinesMayDestroy =>
+      'Size sormadan orada bir şeyleri kalıcı olarak değiştirebilir veya silebilir.';
+
+  @override
   String routinesRefusedText(String what) {
     return 'Son çalıştırma şunlar olmadan yapıldı: $what.';
   }
@@ -10370,8 +10382,37 @@ class WordsTr extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'Son çalıştırma, ajan adresleri kendisi oluşturduğu için şu sitelerin adreslerini açmadı: $what. Rutinin bunlara ihtiyacı varsa adresleri “Ne yapsın?” alanına yazın.';
+    return 'Son çalıştırma, ajan adresleri kendisi oluşturduğu için şu sitelerin adreslerini açmadı: $what. Yalnızca bildiğiniz web sitelerine izin verin veya adreslerin tamamını “Ne yapsın?” alanına yazın.';
   }
+
+  @override
+  String get routinesSites => 'Her zaman açabileceği web siteleri';
+
+  @override
+  String get routinesSitesMore =>
+      'Rutin o zaman bu sitedeki her adresi açabilir. Ajanın adrese yazdığı şey web sitesine ulaşır ve kişisel bir bilgi olabilir. Yalnızca bildiğiniz web sitelerine izin verin.';
+
+  @override
+  String get routinesSitesAllow => 'Bu web sitesine izin ver';
+
+  @override
+  String routinesSitesTitle(String site) {
+    return 'Bu rutin $site sitesini açabilsin mi?';
+  }
+
+  @override
+  String routinesStrayed(String what) {
+    return 'Son çalıştırma bir şeyi yapmadı: $what. Başkalarının yazdığı bir metni okumuştu ve ulaşmak istediği kişi veya yer görevinde yazmıyor. Tam adresi, numarayı veya adı “Ne yapsın?” alanına yazın.';
+  }
+
+  @override
+  String routinesTainted(String what) {
+    return 'Son çalıştırma bir şeyi yapmadı: $what. Daha önce başkalarının yazdığı bir metni okumuştu ve buna bakacak kimse yoktu.';
+  }
+
+  @override
+  String get routinesTaintedMail =>
+      'Son çalıştırma e-postasını göndermedi. Bir rutin başkalarının yazdığı bir metni okuduktan sonra o çalıştırmada e-posta göndermez. Sonucu bunun yerine bir mesajlaşma uygulamasına gidebilir.';
 
   @override
   String get routinesProblemNoMonths => 'En az bir ay seçin.';

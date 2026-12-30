@@ -1149,6 +1149,15 @@ class WordsFr extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return 'Les enregistrements vont d’abord à $server. Tous les serveurs ne savent pas les convertir en texte.';
+  }
+
+  @override
+  String get accountsVoiceServer =>
+      'Tous les serveurs ne savent pas convertir des enregistrements en texte.';
+
+  @override
   String get accountsVoiceByPhone =>
       'Ce téléphone les transcrit, s’il le peut.';
 
@@ -10413,6 +10422,10 @@ class WordsFr extends Words {
       'Elle envoie quelque chose, ou modifie quelque chose ailleurs, sans vous demander.';
 
   @override
+  String get routinesMayDestroy =>
+      'Elle peut y modifier ou y supprimer des choses définitivement, sans vous demander.';
+
+  @override
   String routinesRefusedText(String what) {
     return 'La dernière exécution a dû se passer de : $what.';
   }
@@ -10422,8 +10435,37 @@ class WordsFr extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'La dernière exécution n’a pas ouvert d’adresses sur $what, parce que l’agent les avait composées lui-même. Si la routine en a besoin, écrivez-les sous « Que doit-elle faire ? ».';
+    return 'La dernière exécution n’a pas ouvert d’adresses sur $what, parce que l’agent les avait composées lui-même. N’autorisez que des sites web que vous connaissez, ou écrivez les adresses complètes sous « Que doit-elle faire ? ».';
   }
+
+  @override
+  String get routinesSites => 'Sites web qu’elle peut toujours ouvrir';
+
+  @override
+  String get routinesSitesMore =>
+      'La routine peut alors y ouvrir n’importe quelle adresse. Ce que l’agent écrit dans une adresse est transmis au site web, et cela peut être personnel. N’autorisez que des sites web que vous connaissez.';
+
+  @override
+  String get routinesSitesAllow => 'Autoriser ce site web';
+
+  @override
+  String routinesSitesTitle(String site) {
+    return 'Autoriser cette routine à ouvrir $site ?';
+  }
+
+  @override
+  String routinesStrayed(String what) {
+    return 'La dernière exécution a laissé quelque chose de côté : $what. Elle avait lu du texte d’autres personnes, et le destinataire ou la cible n’est pas dans sa tâche. Écrivez l’adresse, le numéro ou le nom exact sous « Que doit-elle faire ? ».';
+  }
+
+  @override
+  String routinesTainted(String what) {
+    return 'La dernière exécution a laissé quelque chose de côté : $what. Elle avait lu auparavant du texte d’autres personnes, et personne n’était là pour vérifier.';
+  }
+
+  @override
+  String get routinesTaintedMail =>
+      'La dernière exécution n’a pas envoyé son e-mail. Une fois qu’une routine a lu du texte d’autres personnes, elle n’envoie aucun e-mail pendant cette exécution. Son résultat peut aller dans une messagerie à la place.';
 
   @override
   String get routinesProblemNoMonths => 'Choisissez au moins un mois.';

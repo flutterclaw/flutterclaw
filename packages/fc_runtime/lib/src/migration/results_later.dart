@@ -18,7 +18,8 @@ final Logger _log = Logger('fc.migration');
 /// Results of routines that version 1 sent into chats of which the update could
 /// not tell which one is the user's. They are in the app until that is known:
 ///
-/// - who is in a chat of Discord or Slack, with its next message,
+/// - who is in a chat of Discord or Slack, with its next message, and with which
+///   other id somebody writes on Signal or WhatsApp,
 /// - which of several people is the user, when they have said it,
 /// - who can read the chat on WhatsApp, once it is linked again.
 final class ResultsLater {
@@ -118,16 +119,19 @@ final class ResultsLater {
   }
 
   DeliveryTarget? _find() {
-    final known = <(String, String), String?>{};
+    final known = <(String, String), Set<String>>{};
     return chatForResults(
       _chats,
       channels: _kernel.config.snapshot.values.object('channels') ?? const {},
-      isWith: (chat, person) =>
-          chat.chatId ==
-          known.putIfAbsent((
-            chat.channel,
-            person,
-          ), () => ownersChat(_kernel, chat.channel, among: {person})?.chatId),
+      isWith: (chat, person) => known
+          .putIfAbsent((chat.channel, person), () => _chatsWith(chat, person))
+          .contains(chat.chatId),
     );
   }
+
+  /// The ids of the private chats with [person] on the messenger of [chat].
+  Set<String> _chatsWith(DeliveryTarget chat, String person) => {
+    ...idsOn(_kernel, chat.channel, people: {person}),
+    ?ownersChat(_kernel, chat.channel, among: {person})?.chatId,
+  };
 }

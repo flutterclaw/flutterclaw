@@ -70,6 +70,22 @@ final class WebAddress {
   static const int _and = 0x26;
 }
 
+/// Whoever [site] belongs to, by its name: `a.b.example.co.uk` is `example.co.uk`.
+/// They have every name below it, and each of them tells their server what stands
+/// in it. Sites that share a name with others, as those of a host for pages do,
+/// count as one here.
+String ownerOf(String site) {
+  final host = site.replaceFirst(RegExp(r':\d+$'), '');
+  final labels = host.split('.');
+  if (host.startsWith('[') || int.tryParse(labels.last) != null) return host;
+  final isBelowCountry =
+      labels.length > 2 &&
+      labels.last.length == 2 &&
+      labels[labels.length - 2].length <= 3;
+  final length = isBelowCountry ? 3 : 2;
+  return labels.skip(max(0, labels.length - length)).join('.');
+}
+
 /// Turns addresses into numbers, so that thousands of them take little space.
 ///
 /// They differ from process to process: nobody who writes a page can look for

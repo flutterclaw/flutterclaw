@@ -1144,6 +1144,15 @@ class WordsDe extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return 'Aufnahmen gehen zuerst an $server. Nicht jeder Server kann sie in Text umwandeln.';
+  }
+
+  @override
+  String get accountsVoiceServer =>
+      'Nicht jeder Server kann Aufnahmen in Text umwandeln.';
+
+  @override
   String get accountsVoiceByPhone =>
       'Dieses Telefon transkribiert sie, wenn es kann.';
 
@@ -10399,6 +10408,10 @@ class WordsDe extends Words {
       'Sie sendet etwas oder ändert anderswo etwas, ohne dich zu fragen.';
 
   @override
+  String get routinesMayDestroy =>
+      'Sie kann dort Dinge endgültig ändern oder löschen, ohne dich zu fragen.';
+
+  @override
   String routinesRefusedText(String what) {
     return 'Die letzte Ausführung musste ohne Folgendes auskommen: $what.';
   }
@@ -10408,8 +10421,37 @@ class WordsDe extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'Die letzte Ausführung hat Adressen von $what nicht geöffnet, weil der Agent sie selbst zusammengesetzt hatte. Wenn die Routine sie braucht, schreib sie unter „Was soll sie tun?“.';
+    return 'Die letzte Ausführung hat Adressen von $what nicht geöffnet, weil der Agent sie selbst zusammengesetzt hatte. Erlaube nur Websites, die du kennst, oder schreib die ganzen Adressen unter „Was soll sie tun?“.';
   }
+
+  @override
+  String get routinesSites => 'Websites, die sie immer öffnen darf';
+
+  @override
+  String get routinesSitesMore =>
+      'Die Routine darf dann jede Adresse dort öffnen. Was der Agent in eine Adresse schreibt, bekommt die Website, und das kann etwas Persönliches sein. Erlaube nur Websites, die du kennst.';
+
+  @override
+  String get routinesSitesAllow => 'Diese Website erlauben';
+
+  @override
+  String routinesSitesTitle(String site) {
+    return 'Darf diese Routine $site öffnen?';
+  }
+
+  @override
+  String routinesStrayed(String what) {
+    return 'Die letzte Ausführung hat etwas ausgelassen: $what. Sie hatte Text von anderen gelesen, und wen oder was sie erreichen wollte, steht nicht in ihrer Aufgabe. Schreib die genaue Adresse, die Nummer oder den Namen unter „Was soll sie tun?“.';
+  }
+
+  @override
+  String routinesTainted(String what) {
+    return 'Die letzte Ausführung hat etwas ausgelassen: $what. Sie hatte vorher Text von anderen gelesen, und niemand war da, um es sich anzusehen.';
+  }
+
+  @override
+  String get routinesTaintedMail =>
+      'Die letzte Ausführung hat ihre E-Mail nicht gesendet. Sobald eine Routine Text von anderen gelesen hat, sendet sie in dieser Ausführung keine E-Mail mehr. Ihr Ergebnis kann stattdessen an einen Messenger gehen.';
 
   @override
   String get routinesProblemNoMonths => 'Wähle mindestens einen Monat.';

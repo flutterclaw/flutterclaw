@@ -80,11 +80,13 @@ final class LegacyHome {
     String? id,
     DateTime? at,
     bool hasHeader = true,
+    String? channelType,
   }) {
     final transcript = LegacyTranscript._(
       this,
       id ?? 'session-${++_transcripts}',
       at ?? DateTime.utc(2026, 5, 1, 10),
+      channelType,
     );
     if (hasHeader) {
       final colon = key.indexOf(':');
@@ -92,8 +94,11 @@ final class LegacyHome {
         'type': 'session',
         'id': transcript.id,
         'timestamp': transcript._now,
-        'channelType': colon < 0 ? key : key.substring(0, colon),
-        'chatId': colon < 0 ? 'default' : key.substring(colon + 1),
+        'channelType':
+            channelType ?? (colon < 0 ? key : key.substring(0, colon)),
+        'chatId': colon < 0 || channelType != null
+            ? 'default'
+            : key.substring(colon + 1),
         'sessionKey': key,
       });
     }
@@ -117,11 +122,14 @@ final class LegacyHome {
 
 /// Writes one conversation. Entries are ten seconds apart.
 final class LegacyTranscript {
-  LegacyTranscript._(this._home, this.id, this._at);
+  LegacyTranscript._(this._home, this.id, this._at, this._channelType);
 
   final LegacyHome _home;
   final String id;
   DateTime _at;
+
+  /// Null for a chat whose key begins with it.
+  final String? _channelType;
   int _entries = 0;
   String? _last;
 
@@ -208,8 +216,11 @@ final class LegacyTranscript {
     return {
       'key': key,
       'sessionId': id,
-      'channelType': colon < 0 ? key : key.substring(0, colon),
-      'chatId': colon < 0 ? 'default' : key.substring(colon + 1),
+      'channelType':
+          _channelType ?? (colon < 0 ? key : key.substring(0, colon)),
+      'chatId': colon < 0 || _channelType != null
+          ? 'default'
+          : key.substring(colon + 1),
       'totalTokens': 1200,
       'inputTokens': 1000,
       'outputTokens': 200,

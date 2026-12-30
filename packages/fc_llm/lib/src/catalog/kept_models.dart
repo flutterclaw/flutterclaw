@@ -2,9 +2,12 @@ import 'dart:io';
 
 import 'package:logging/logging.dart';
 
+import '../model/media_work.dart';
 import '../model/model_info.dart';
 import '../model/request.dart';
 import '../provider/provider.dart';
+import 'estimates.dart';
+import 'listed_media.dart';
 import 'model_table.dart';
 
 final Logger _log = Logger('fc.llm.catalog');
@@ -28,16 +31,34 @@ final class KeptModels {
         : {for (final model in models) model.ref.model: model};
   }
 
-  void write(ProviderConfig provider, Iterable<ModelInfo> models) {
+  /// The models for media work that [provider] listed at this address.
+  ListedMedia readMedia(ProviderConfig provider) => {
+    for (final task in MediaTask.values)
+      task: [
+        for (final model in _all[_keyOf(provider, task)] ?? const <ModelInfo>[])
+          model.ref.model,
+      ],
+  };
+
+  void write(
+    ProviderConfig provider,
+    Iterable<ModelInfo> models, {
+    ListedMedia media = const {},
+  }) {
     final file = _file;
     if (file == null) return;
     final prefix = '${provider.id} ';
     _all
       ..removeWhere((key, _) => key.startsWith(prefix))
-      ..[_keyOf(provider)] = [
-        for (final model in models)
-          if (!model.ref.model.contains(RegExp(r'[|\n\r]'))) model,
-      ];
+      ..[_keyOf(provider)] = _writable(models);
+    for (final MapEntry(key: task, value: ids) in media.entries) {
+      if (ids.isEmpty) continue;
+      // Only their names count.
+      _all[_keyOf(provider, task)] = _writable([
+        for (final id in ids)
+          estimateModel(ModelRef(provider.id, id), isLocal: false),
+      ]);
+    }
     try {
       file.parent.createSync(recursive: true);
       File('${file.path}.new')
@@ -49,8 +70,13 @@ final class KeptModels {
   }
 
   // By the whole address: another path there may be nothing, or another server.
-  static String _keyOf(ProviderConfig provider) =>
-      '${provider.id} ${provider.baseUrl}';
+  static String _keyOf(ProviderConfig provider, [MediaTask? task]) =>
+      [provider.id, '${provider.baseUrl}', ?task?.name].join(' ');
+
+  static List<ModelInfo> _writable(Iterable<ModelInfo> models) => [
+    for (final model in models)
+      if (!model.ref.model.contains(RegExp(r'[|\n\r]'))) model,
+  ];
 
   Map<String, List<ModelInfo>> _load() {
     final String text;

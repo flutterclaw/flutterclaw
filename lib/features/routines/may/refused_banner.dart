@@ -1,5 +1,4 @@
 import 'package:fc_client/fc_client.dart';
-import 'package:fc_design/fc_design.dart';
 import 'package:fc_phone/fc_phone.dart' show ScreenPermission;
 import 'package:flutter/widgets.dart';
 
@@ -11,6 +10,7 @@ import '../../../local/this_phone.dart' show AgentTools, ToolView, Trouble;
 import '../../../words/words.dart';
 import '../support.dart';
 import 'may_tool.dart';
+import 'run_banner.dart';
 
 /// That the last run had to do without something, with the way to allow it.
 /// Gone as soon as it is allowed, or the user has decided about it for all agents.
@@ -66,47 +66,15 @@ class RefusedBanner extends ConsumerWidget {
               wanted: missing,
             ).any((tool) => missing.contains(tool.name)));
     final words = context.words;
-    final margin = FcWidth.of(context).margin;
     final canEdit = canChoose && changesRoutines(machine) && routine.canEdit;
-    return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(margin, FcSpace.x4, margin, 0),
-      child: FcBanner(
-        tone: FcTone.needsYou,
-        text: words.routinesRefusedText(
-          words.row([
-            for (final tool in missing) words.nameOfToolInRoutine(tool),
-          ]),
-        ),
-        action: canEdit ? words.routinesRefusedAllow : null,
-        onAction: canEdit ? onEdit : null,
+    return RunBanner(
+      text: words.routinesRefusedText(
+        words.row([
+          for (final tool in missing) words.nameOfToolInRoutine(tool),
+        ]),
       ),
-    );
-  }
-}
-
-/// That the last run did not open addresses the agent had put together itself,
-/// because nobody was there to look at them. They open once the user writes them
-/// into the instruction.
-class RefusedSites extends StatelessWidget {
-  const RefusedSites({required this.sites, this.onEdit, super.key});
-
-  final Set<String> sites;
-  final VoidCallback? onEdit;
-
-  @override
-  Widget build(BuildContext context) {
-    final words = context.words;
-    final margin = FcWidth.of(context).margin;
-    return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(margin, FcSpace.x4, margin, 0),
-      child: FcBanner(
-        tone: FcTone.needsYou,
-        text: words.routinesRefusedSites(
-          words.list([for (final site in sites) words.revealed(site)]),
-        ),
-        action: onEdit == null ? null : words.routinesEditTitle,
-        onAction: onEdit,
-      ),
+      action: words.routinesRefusedAllow,
+      onAction: canEdit ? onEdit : null,
     );
   }
 }

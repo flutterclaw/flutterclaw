@@ -1133,6 +1133,15 @@ class WordsVi extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return 'Bản ghi âm được gửi đến $server trước. Không phải máy chủ nào cũng chuyển được chúng thành văn bản.';
+  }
+
+  @override
+  String get accountsVoiceServer =>
+      'Không phải máy chủ nào cũng chuyển được bản ghi âm thành văn bản.';
+
+  @override
   String get accountsVoiceByPhone =>
       'Điện thoại này chuyển thành văn bản, nếu làm được.';
 
@@ -10299,6 +10308,10 @@ class WordsVi extends Words {
       'Gửi nội dung, hoặc thay đổi thứ gì đó ở nơi khác, mà không hỏi bạn.';
 
   @override
+  String get routinesMayDestroy =>
+      'Có thể thay đổi hoặc xóa vĩnh viễn nội dung ở đó mà không hỏi bạn.';
+
+  @override
   String routinesRefusedText(String what) {
     return 'Lần chạy trước không được dùng: $what.';
   }
@@ -10308,8 +10321,37 @@ class WordsVi extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'Lần chạy trước không mở địa chỉ của $what, vì trợ lý đã tự ghép ra các địa chỉ đó. Nếu việc tự động cần chúng, hãy ghi vào mục “Cần làm gì?”.';
+    return 'Lần chạy trước không mở địa chỉ của $what, vì trợ lý đã tự ghép ra các địa chỉ đó. Chỉ cho phép những trang web bạn biết, hoặc ghi địa chỉ đầy đủ vào mục “Cần làm gì?”.';
   }
+
+  @override
+  String get routinesSites => 'Trang web luôn được mở';
+
+  @override
+  String get routinesSitesMore =>
+      'Khi đó việc tự động có thể mở mọi địa chỉ ở trang web này. Những gì trợ lý viết trong địa chỉ sẽ đến trang web, và có thể là điều riêng tư. Chỉ cho phép những trang web bạn biết.';
+
+  @override
+  String get routinesSitesAllow => 'Cho phép trang web này';
+
+  @override
+  String routinesSitesTitle(String site) {
+    return 'Cho phép việc tự động này mở $site?';
+  }
+
+  @override
+  String routinesStrayed(String what) {
+    return 'Lần chạy trước đã bỏ qua: $what. Nó đã đọc nội dung của người khác, và người hoặc nơi nó muốn liên hệ không có trong nhiệm vụ. Hãy ghi chính xác địa chỉ, số hoặc tên vào mục “Cần làm gì?”.';
+  }
+
+  @override
+  String routinesTainted(String what) {
+    return 'Lần chạy trước đã bỏ qua: $what. Trước đó nó đã đọc nội dung của người khác, và không có ai ở đó để kiểm tra.';
+  }
+
+  @override
+  String get routinesTaintedMail =>
+      'Lần chạy trước không gửi email. Một khi đã đọc nội dung của người khác, việc tự động không gửi email nào trong lần chạy đó. Thay vào đó, kết quả có thể gửi đến ứng dụng nhắn tin.';
 
   @override
   String get routinesProblemNoMonths => 'Chọn ít nhất một tháng.';

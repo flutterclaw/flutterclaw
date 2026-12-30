@@ -1,5 +1,4 @@
 import 'package:fc_core/fc_core.dart';
-import 'package:timezone/timezone.dart' as tz;
 
 import '../../api/cron.dart';
 import '../../kernel/refuse.dart';
@@ -60,7 +59,7 @@ CronSchedule parseScheduleText(
         hour <= 23 &&
         minute <= 59) {
       return RunOnce(
-        at.isUtc ? at : _inZone(at, zoneOrUtc(timeZone ?? phoneZone)),
+        at.isUtc ? at : momentOf(at, zoneOrUtc(timeZone ?? phoneZone)),
       );
     }
   }
@@ -103,16 +102,6 @@ Duration? parseDuration(String text) {
 
 /// Wall-clock time [local] in [zone] as an instant. A time that a change of the
 /// clocks leaves out moves to the time after it.
-DateTime _inZone(DateTime local, tz.Location zone) => tz.TZDateTime(
-  zone,
-  local.year,
-  local.month,
-  local.day,
-  local.hour,
-  local.minute,
-  local.second,
-).toUtc();
-
 /// `monday 9am`, `weekdays at 18:30`, `day at noon` as a cron expression.
 String? _daysAndTime(String text) {
   final match = RegExp(

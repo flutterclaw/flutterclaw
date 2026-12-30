@@ -22,6 +22,10 @@ import 'rest_trial.dart';
 /// left keys in the addresses of services.
 typedef ValueChange = ({List<String> path, String was, Object? now});
 
+/// A text that takes the place of the one with the digest [was], in the same way.
+/// An empty one takes the file away.
+typedef TextChange = ({String was, String now});
+
 String _digestOf(Object? value) =>
     '${sha256.convert(utf8.encode(canonicalJson(value)))}';
 
@@ -42,6 +46,9 @@ final class RestPlan {
   /// By name in the keychain.
   final Map<String, String> secrets = {};
   final Map<String, List<ValueChange>> _values = {};
+
+  /// By their place in the home.
+  final Map<String, TextChange> _texts = {};
 
   /// New files, by their place in the home.
   final Map<String, String> documents = {};
@@ -69,6 +76,10 @@ final class RestPlan {
 
   void changeConfig(List<String> path, {Object? was, required Object? now}) =>
       change(LivedHome.configFile, path, was: was, now: now);
+
+  /// Makes [now] of the text in [file], if that still [was] there.
+  void changeText(String file, {required String was, required String now}) =>
+      _texts[file] = (was: _digestOf(was), now: now);
 
   bool changes(String file) => _values.containsKey(file);
 
@@ -117,6 +128,7 @@ final class RestPlan {
     for (final MapEntry(:key, :value) in part._values.entries) {
       (_values[key] ??= []).addAll(value);
     }
+    _texts.addAll(part._texts);
     documents.addAll(part.documents);
     notices.addAll(part.notices);
     _settled.addAll(part._settled);
@@ -148,6 +160,7 @@ final class RestPlan {
   RestOfFiles files(MigrationReport first, {required DateTime now}) =>
       RestOfFiles._(
         _values,
+        _texts,
         documents,
         MigrationReport(
           finishedAt: first.finishedAt,
@@ -184,7 +197,7 @@ final class RestPlan {
 /// The part of a [RestPlan] that comes after everything in `state.db`. It is
 /// kept there until it is done, whatever happens to the app meanwhile.
 final class RestOfFiles {
-  const RestOfFiles._(this._values, this._documents, this.report);
+  const RestOfFiles._(this._values, this._texts, this._documents, this.report);
 
   static RestOfFiles? tryParse(String? text) {
     final json = tryDecodeJsonObject(text);
@@ -203,12 +216,19 @@ final class RestOfFiles {
                 (path: path.cast<String>(), was: was, now: now),
           ],
       },
+      {
+        for (final MapEntry(:key, :value)
+            in (json.object('texts') ?? const {}).entries)
+          if (value case [final String was, final String now])
+            key: (was: was, now: now),
+      },
       (json.object('documents') ?? const {}).cast<String, String>(),
       MigrationReport.fromJson(json.object('report') ?? const {}),
     );
   }
 
   final Map<String, List<ValueChange>> _values;
+  final Map<String, TextChange> _texts;
   final Map<String, String> _documents;
   final MigrationReport report;
 
@@ -218,6 +238,10 @@ final class RestOfFiles {
         key: [
           for (final change in value) [change.path, change.was, change.now],
         ],
+    },
+    'texts': {
+      for (final MapEntry(key: file, value: (:was, :now)) in _texts.entries)
+        file: [was, now],
     },
     'documents': _documents,
     'report': report.toJson(),
@@ -237,6 +261,11 @@ final class RestOfFiles {
       // Its copy as well, or a key that was in an address would stay there.
       if (isConfig) writeJsonAtomically('$path.bak', after);
       writeJsonAtomically(path, after);
+    }
+    for (final MapEntry(key: name, value: (:was, :now)) in _texts.entries) {
+      final path = p.join(home, name);
+      if (_digestOf(readRegularText(path)) != was) continue;
+      now.isEmpty ? File(path).deleteSync() : writeTextAtomically(path, now);
     }
     for (final MapEntry(key: name, value: text) in _documents.entries) {
       if (_isFree(home, name)) writeTextAtomically(p.join(home, name), text);

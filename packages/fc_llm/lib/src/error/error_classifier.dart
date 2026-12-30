@@ -152,6 +152,7 @@ LlmFailure _status401(String text, String code) {
   if (_has(text, words.connectRefused) || _connectToUpstream.hasMatch(text)) {
     return LlmFailure.timeout;
   }
+  if (_has(text, words.modelEntitlement)) return LlmFailure.modelEntitlement;
   return LlmFailure.auth;
 }
 

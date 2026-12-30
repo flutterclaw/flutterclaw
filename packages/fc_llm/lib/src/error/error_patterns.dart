@@ -257,6 +257,8 @@ const List<String> modelEntitlement = [
   "you don't have access to the model",
   'do not have access to the model',
   'does not have access to model',
+  // LiteLLM, for a key, a team or a user. The key is good for other models.
+  'not allowed to access model',
   'must be verified to use the model',
 ];
 

@@ -56,6 +56,7 @@ final class TranscriptionRequest {
     required this.sound,
     required this.cancel,
     this.language,
+    this.isGuess = false,
   });
 
   final ModelRef model;
@@ -64,6 +65,10 @@ final class TranscriptionRequest {
   /// ISO 639-1 code of what is spoken, such as `de`. Null lets the model find
   /// out.
   final String? language;
+
+  /// Nobody said that the server can do this. A refusal then says nothing about
+  /// its key, which goes on with conversations.
+  final bool isGuess;
   final CancelToken cancel;
 }
 

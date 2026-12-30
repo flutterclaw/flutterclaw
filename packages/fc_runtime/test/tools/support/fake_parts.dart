@@ -38,7 +38,7 @@ final class FakeModels implements ModelService {
   final Map<ModelRef, Set<String>> others = {};
 
   @override
-  List<ProviderView> get providers => const [];
+  List<ProviderView> providers = const [];
 
   @override
   ModelRef? modelOf(AgentProfile agent) => ref;
@@ -268,6 +268,9 @@ final class SilentChannels implements ChannelHub {
 
   @override
   ({String id, String name})? chatMeant(String channel, String text) => null;
+
+  @override
+  Set<String>? idsOf(String channel, {Set<String>? people}) => null;
 
   @override
   Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

@@ -128,20 +128,37 @@ final class LlmRouter implements LlmBackend {
   @override
   List<MediaModel> mediaModels(String providerId, MediaTask task) {
     final provider = _core.providers.provider(providerId);
-    return provider == null ? const [] : knownMediaModels(provider, task);
+    if (provider == null) return const [];
+    final known = knownMediaModels(provider, task);
+    return [
+      ...known,
+      for (final id in _core.registry.listedFor(provider, task))
+        if (known.every((model) => model.ref.model != id))
+          ?_assumed(provider, ModelRef(providerId, id), task),
+    ];
   }
 
   @override
   MediaModel? mediaModel(ModelRef ref, MediaTask task) {
     final provider = _core.providers.provider(ref.provider);
     if (provider == null) return null;
-    final route = routeOf(provider, task, catalog.info(ref));
-    if (route == null) return null;
     return knownMediaModels(
           provider,
           task,
         ).where((model) => model.ref == ref).firstOrNull ??
-        MediaModel(ref: ref, task: task, inputs: assumedInputs(task, route));
+        _assumed(provider, ref, task);
+  }
+
+  /// A model that only the user or their server has named.
+  MediaModel? _assumed(ProviderConfig provider, ModelRef ref, MediaTask task) {
+    final route = routeOf(provider, task, catalog.info(ref));
+    return route == null
+        ? null
+        : MediaModel(
+            ref: ref,
+            task: task,
+            inputs: assumedInputs(task, route, ref.model),
+          );
   }
 
   @override
@@ -160,6 +177,7 @@ final class LlmRouter implements LlmBackend {
           model: request.model,
           sound: request.sound,
           language: request.language,
+          isGuess: request.isGuess,
           cancel: cancel,
         ),
       ),
@@ -259,7 +277,11 @@ final class LlmRouter implements LlmBackend {
       _closed,
     );
     if (listed == null) return catalog.modelsOf(provider.id);
-    return _core.registry.useDiscovered(provider, listed);
+    return _core.registry.useDiscovered(
+      provider,
+      listed.models,
+      media: listed.media,
+    );
   }
 
   @override

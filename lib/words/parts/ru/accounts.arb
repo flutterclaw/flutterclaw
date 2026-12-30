@@ -254,6 +254,8 @@
   "accountsVoiceNever": "Не расшифровывать",
   "accountsPicturesNever": "Никогда",
   "accountsVoiceTo": "Записи сначала отправляются в {company}, даже если агент использует другого провайдера ИИ.",
+  "accountsVoiceToServer": "Записи сначала отправляются на {server}. Не каждый сервер может превратить их в текст.",
+  "accountsVoiceServer": "Не каждый сервер может превратить записи в текст.",
   "accountsVoiceByPhone": "Этот телефон расшифровывает их, если может.",
   "accountsPicturesBy": "Сначала запрос идёт в {company}.",
   "accountsMediaNeeds": "Нужен другой аккаунт",

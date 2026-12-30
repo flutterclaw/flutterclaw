@@ -74,6 +74,7 @@ final class Transcriber {
       model.ref,
       WireRequest('POST', uri, headers: form.headers, body: body),
       cancel: request.cancel,
+      isGuess: request.isGuess,
     );
     final text = json.str('text');
     if (text == null) {
