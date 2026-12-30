@@ -1117,6 +1117,15 @@ class WordsTh extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return 'เสียงบันทึกจะส่งไปที่ $server ก่อน ไม่ใช่ทุกเซิร์ฟเวอร์ที่แปลงเป็นข้อความได้';
+  }
+
+  @override
+  String get accountsVoiceServer =>
+      'ไม่ใช่ทุกเซิร์ฟเวอร์ที่แปลงเสียงบันทึกเป็นข้อความได้';
+
+  @override
   String get accountsVoiceByPhone =>
       'โทรศัพท์เครื่องนี้จะถอดเป็นข้อความ ถ้าทำได้';
 
@@ -10222,6 +10231,10 @@ class WordsTh extends Words {
   @override
   String get routinesMaySend =>
       'ส่งบางอย่าง หรือเปลี่ยนบางอย่างที่อื่น โดยไม่ถามคุณ';
+
+  @override
+  String get routinesMayDestroy =>
+      'อาจเปลี่ยนหรือลบสิ่งต่างๆ ที่นั่นอย่างถาวร โดยไม่ถามคุณ';
 
   @override
   String routinesRefusedText(String what) {

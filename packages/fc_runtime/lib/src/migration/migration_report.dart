@@ -323,6 +323,23 @@ MigrationReport? readMigrationReport(String home) {
   return json == null ? null : MigrationReport.fromJson(json);
 }
 
+/// Puts what [now] makes of each notice into the report of [home], if there is one.
+/// Null takes a notice out.
+void changeNotices(
+  String home,
+  MigrationNotice? Function(MigrationNotice notice) now,
+) {
+  final json = tryDecodeJsonObject(readRegularText(_reportPath(home)));
+  if (json == null) return;
+  final before = MigrationReport.fromJson(json).notices;
+  final after = [for (final notice in before) ?now(notice)];
+  if (after.length == before.length && after.every(before.contains)) return;
+  writeJsonAtomically(_reportPath(home), {
+    ...json,
+    'notices': [for (final notice in after) notice.toJson()],
+  });
+}
+
 /// Whether 2.0.0 made [home] from version 1, and nobody has looked yet for what
 /// its migration left behind.
 bool isRestMissing(String home) {

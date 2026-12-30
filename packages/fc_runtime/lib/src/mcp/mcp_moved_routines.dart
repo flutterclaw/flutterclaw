@@ -30,6 +30,17 @@ final class McpMovedRoutines {
     'routines': [...routines],
   });
 
+  /// The servers whose tools the routine [id] may use as soon as they are
+  /// known, by the names the user reads.
+  List<String> waitingFor(String id) => [
+    for (final server in McpSettings(_kernel).servers)
+      if (tryDecodeJsonObject(_kernel.storage.read(keyOf(server.name)))
+          case final note?
+          when note.str('origin') == McpSettings.originOf(server) &&
+              note.strings('routines').contains(id))
+        server.title ?? server.name,
+  ];
+
   /// Turns the note about [server] into permissions for [tools].
   void allow(McpServer server, List<McpTool> tools) {
     final note = tryDecodeJsonObject(_kernel.storage.read(keyOf(server.name)));
@@ -45,9 +56,12 @@ final class McpMovedRoutines {
           continue;
         }
         for (final tool in tools) {
-          // Reading needs no permission, and what can destroy something gets
-          // none in a routine.
-          if (tool.descriptor.risk != ToolRisk.outbound ||
+          // Reading needs no permission. Version 1 did not ask whether a tool
+          // can destroy something, so those are among them.
+          if (!const {
+                ToolRisk.outbound,
+                ToolRisk.control,
+              }.contains(tool.descriptor.risk) ||
               rules.effectOn(tool.descriptor) == RuleEffect.deny) {
             continue;
           }

@@ -1095,6 +1095,14 @@ class WordsJa extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return '録音はまず$serverに送られます。テキストに変換できないサーバーもあります。';
+  }
+
+  @override
+  String get accountsVoiceServer => '録音をテキストに変換できないサーバーもあります。';
+
+  @override
   String get accountsVoiceByPhone => '可能な場合は、このスマートフォンで文字起こしします。';
 
   @override
@@ -10061,6 +10069,9 @@ class WordsJa extends Words {
 
   @override
   String get routinesMaySend => '確認せずに何かを送信したり、ほかの場所の内容を変更したりします。';
+
+  @override
+  String get routinesMayDestroy => '確認せずに、そこの内容を変更したり、完全に削除したりすることがあります。';
 
   @override
   String routinesRefusedText(String what) {

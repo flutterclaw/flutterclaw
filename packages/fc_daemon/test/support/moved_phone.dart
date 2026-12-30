@@ -23,7 +23,8 @@ export 'home_contents.dart';
 /// The others were opened once as well, and have what 2.0.0 turned off or got
 /// wrong: `accounts` has accounts and services, `keys` has the keys of accounts,
 /// and with `picked` somebody had picked one of several accounts for their models
-/// and had a key in reserve. `outside.json` is what the keychains held.
+/// and had a key in reserve. In `knowing` two agents know a lot. `outside.json` is
+/// what the keychains held.
 final class MovedPhone {
   MovedPhone(this.kind) {
     addTearDown(() => folder.deleteSync(recursive: true));

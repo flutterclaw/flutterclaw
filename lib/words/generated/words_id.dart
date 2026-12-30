@@ -1134,6 +1134,15 @@ class WordsId extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return 'Rekaman dikirim ke $server lebih dulu. Tidak semua server bisa mengubahnya menjadi teks.';
+  }
+
+  @override
+  String get accountsVoiceServer =>
+      'Tidak semua server bisa mengubah rekaman menjadi teks.';
+
+  @override
   String get accountsVoiceByPhone =>
       'Ponsel ini mengubahnya jadi teks, jika bisa.';
 
@@ -10322,6 +10331,10 @@ class WordsId extends Words {
   @override
   String get routinesMaySend =>
       'Mengirim sesuatu, atau mengubah sesuatu di tempat lain, tanpa bertanya kepada Anda.';
+
+  @override
+  String get routinesMayDestroy =>
+      'Dapat mengubah atau menghapus sesuatu di sana secara permanen, tanpa bertanya kepada Anda.';
 
   @override
   String routinesRefusedText(String what) {

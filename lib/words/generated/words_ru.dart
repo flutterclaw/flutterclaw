@@ -1152,6 +1152,15 @@ class WordsRu extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return 'Записи сначала отправляются на $server. Не каждый сервер может превратить их в текст.';
+  }
+
+  @override
+  String get accountsVoiceServer =>
+      'Не каждый сервер может превратить записи в текст.';
+
+  @override
   String get accountsVoiceByPhone =>
       'Этот телефон расшифровывает их, если может.';
 
@@ -10466,6 +10475,10 @@ class WordsRu extends Words {
   @override
   String get routinesMaySend =>
       'Отправляет что-то или меняет что-то в другом месте, не спрашивая вас.';
+
+  @override
+  String get routinesMayDestroy =>
+      'Может навсегда изменить или удалить там что-то, не спрашивая вас.';
 
   @override
   String routinesRefusedText(String what) {

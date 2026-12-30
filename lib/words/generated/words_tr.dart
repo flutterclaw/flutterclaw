@@ -1142,6 +1142,14 @@ class WordsTr extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return 'Kayıtlar önce şuraya gider: $server. Her sunucu bunları metne dönüştüremez.';
+  }
+
+  @override
+  String get accountsVoiceServer => 'Her sunucu kayıtları metne dönüştüremez.';
+
+  @override
   String get accountsVoiceByPhone =>
       'Bu telefon, yapabiliyorsa onları yazıya döker.';
 
@@ -10354,6 +10362,10 @@ class WordsTr extends Words {
   @override
   String get routinesMaySend =>
       'Size sormadan bir şey gönderir veya başka bir yerde bir şeyi değiştirir.';
+
+  @override
+  String get routinesMayDestroy =>
+      'Size sormadan orada bir şeyleri kalıcı olarak değiştirebilir veya silebilir.';
 
   @override
   String routinesRefusedText(String what) {

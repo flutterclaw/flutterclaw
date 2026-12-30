@@ -102,18 +102,15 @@ final class OwnRequestRule {
     );
   }
 
-  /// Whether the user has allowed [site] for the routine that runs. Only this
-  /// rule is about a site: that of a tool covers all the tool does.
+  /// Whether the user has allowed [site] for the routine that runs, whichever
+  /// agent works in it. Only this rule is about a site: that of a tool covers all
+  /// the tool does.
   bool _isAllowedInRoutine(String site, Origin origin) {
-    final cron = _kernel.store.cron;
     final sessionId = origin.sessionId;
     if (origin.surface != Surface.scheduled || sessionId == null) return false;
-    final jobId = cron.jobOf(sessionId);
-    final agentId = jobId == null ? null : cron.find(jobId)?.agentId;
+    final jobId = _kernel.store.cron.jobOf(sessionId);
     return jobId != null &&
-        agentId != null &&
         _kernel.store.rules.allowsInRoutine(
-          agentId: agentId,
           toolName: siteRuleName,
           jobId: jobId,
           scope: scopeOf(site),

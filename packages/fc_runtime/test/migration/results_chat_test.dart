@@ -6,7 +6,7 @@ import 'package:test/test.dart';
 /// Results of routines can hold anything the user asked for, so a chat gets them
 /// only when it is known whose it is.
 void main() {
-  /// Which of [chats] gets them. Discord and Slack know who is in [known].
+  /// Which of [chats] gets them. The messengers know who is in those of [known].
   String? chosen(
     List<String> chats,
     JsonMap channels, {
@@ -73,6 +73,44 @@ void main() {
       ),
       isNull,
     );
+  });
+
+  test('of somebody who has another id than their chat of version 1', () {
+    const chats = ['signal +34622222222', 'signal +34611111111'];
+    const known = {'+34611111111': 'uuid-1', '+34622222222': 'uuid-2'};
+    const letIn = {
+      'allow_from': ['uuid-1'],
+    };
+    const said = {
+      'allow_from': ['uuid-1', 'uuid-2'],
+      'owners': ['uuid-1'],
+    };
+    for (final settings in [letIn, said]) {
+      expect(chosen(chats, {'signal': settings}), isNull);
+      expect(
+        chosen(chats, {'signal': settings}, known: known),
+        'signal +34611111111',
+      );
+    }
+  });
+
+  test('two chats with one person are not two people', () {
+    const number = '34611111111@s.whatsapp.net';
+    const other = '99@lid';
+    const letIn = {
+      'allow_from': [number],
+    };
+    for (final chats in const [
+      ['whatsapp $other', 'whatsapp $number'],
+      ['whatsapp $number', 'whatsapp $other'],
+    ]) {
+      expect(chosen(chats, {'whatsapp': letIn}), 'whatsapp $number');
+      // The one used last.
+      expect(
+        chosen(chats, {'whatsapp': letIn}, known: {other: number}),
+        chats.first,
+      );
+    }
   });
 
   test('strangers get none, and nobody does while they may be the user', () {

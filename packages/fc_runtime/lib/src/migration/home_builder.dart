@@ -8,6 +8,7 @@ import '../services/agents/local_agents.dart';
 import '../services/config/config_schema.dart';
 import '../services/config/schema_check.dart';
 import '../services/shared/atomic_file.dart';
+import '../services/shared/old_texts.dart';
 import 'agent_import.dart';
 import 'channel_import.dart';
 import 'chat_address.dart';
@@ -127,6 +128,7 @@ final class HomeBuilder {
       );
       await _pace.breathe();
     }
+    OldTexts(_home.meta).add(facts: memory.facts, guides: importer.guides);
 
     final media = MediaWriter(_home.path, _pace);
     final chats = ChatsImport(
@@ -216,7 +218,7 @@ final class HomeBuilder {
       channels: channels.count,
       routines: routines.count,
       skills: skills.count,
-      memories: memory.count,
+      memories: memory.facts.length,
       mcpServers: settings.mcpServers,
     );
     await _pace.breathe();

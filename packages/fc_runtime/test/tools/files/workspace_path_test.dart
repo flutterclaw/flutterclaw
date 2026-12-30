@@ -74,6 +74,47 @@ void main() {
     });
   });
 
+  group('a path of version 1', () {
+    const agent = 'agents/11111111-aaaa-4bbb-8ccc-000000000001';
+    const old =
+        '/data/user/0/ai.flutterclaw.flutterclaw/app_flutter/flutterclaw';
+    const phone = '/var/mobile/Containers/Data/Application/0A1B/Documents';
+
+    test('is the same file here', () {
+      for (final (path, here) in [
+        ('$old/$agent/dir/a.txt', '$root/dir/a.txt'),
+        ('$old/$agent/new/list.csv', '$root/new/list.csv'),
+        ('$old/workspace/dir/a.txt', '$root/dir/a.txt'),
+        ('$phone/flutterclaw/$agent/dir', '$root/dir'),
+        ('$old/$agent', root),
+        ('$old/$agent/', root),
+        // The agent had a copy of this app among its files.
+        (
+          '$old/$agent/flutterclaw/workspace/a.txt',
+          '$root/flutterclaw/workspace/a.txt',
+        ),
+      ]) {
+        expect(paths.resolve(path), here, reason: path);
+      }
+    });
+
+    test('leads nowhere else', () {
+      Link('$root/out').createSync(base.path);
+      for (final path in [
+        '$old/$agent/../../../secret.txt',
+        '$old/$agent/..',
+        '$old/$agent/dir/../../secret.txt',
+        '$old/$agent/out/secret.txt',
+        '$old/$agent-evil/a.txt',
+        '$old/agents/nova/a.txt',
+        '$old/config.json',
+        '/data/other/$agent/a.txt',
+      ]) {
+        expect(() => paths.resolve(path), refuses('outside'), reason: path);
+      }
+    });
+  });
+
   group('symbolic links', () {
     test('may lead to another place inside', () {
       Link('$root/link').createSync('dir');

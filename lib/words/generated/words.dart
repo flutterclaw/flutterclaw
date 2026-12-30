@@ -1900,6 +1900,18 @@ abstract class Words {
   /// **'Recordings go to {company} first, even if the agent uses another AI provider.'**
   String accountsVoiceTo(String company);
 
+  /// Said of a server the user added, which may not be able to do it. server is the name the user gave it
+  ///
+  /// In en, this message translates to:
+  /// **'Recordings go to {server} first. Not every server can turn them into text.'**
+  String accountsVoiceToServer(String server);
+
+  /// Below the name of a server the user added, in the list of who turns voice notes into text
+  ///
+  /// In en, this message translates to:
+  /// **'Not every server can turn recordings into text.'**
+  String get accountsVoiceServer;
+
   /// No description provided for @accountsVoiceByPhone.
   ///
   /// In en, this message translates to:
@@ -16491,6 +16503,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'It sends something, or changes something elsewhere, without asking you.'**
   String get routinesMaySend;
+
+  /// Below the tool of a service that says of itself that it can delete things. “There” is that service; the subject is the routine
+  ///
+  /// In en, this message translates to:
+  /// **'It can change or delete things there for good, without asking you.'**
+  String get routinesMayDestroy;
 
   /// What is a list: “Calendar, Contacts”
   ///

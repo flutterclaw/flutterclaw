@@ -253,6 +253,8 @@
   "accountsVoiceNever": "不转为文字",
   "accountsPicturesNever": "从不",
   "accountsVoiceTo": "录音会先发送给 {company}，即使智能体使用的是另一家 AI 提供商。",
+  "accountsVoiceToServer": "录音会先发送给 {server}。并非每台服务器都能将其转成文字。",
+  "accountsVoiceServer": "并非每台服务器都能将录音转成文字。",
   "accountsVoiceByPhone": "如果本机支持，就由本机转为文字。",
   "accountsPicturesBy": "优先使用 {company}。",
   "accountsMediaNeeds": "需要另一个账户",

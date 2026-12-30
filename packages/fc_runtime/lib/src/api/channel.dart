@@ -202,6 +202,16 @@ abstract interface class ChannelHub {
   /// Null for something else, and where only the messenger has ids.
   ({String id, String name})? chatMeant(String channel, String text);
 
+  /// Every id by which [people] are known on [channel], with those of their
+  /// private chats. The settings may name somebody by another id than the one
+  /// they write under, such as their number. Their messages have told what
+  /// belongs together, also those from before a restart. An id is of nobody but
+  /// whoever wrote with it last.
+  ///
+  /// Without [people] it is about the owner, as the rules for who may write
+  /// there know them. Null for a channel that does not exist.
+  Set<String>? idsOf(String channel, {Set<String>? people});
+
   /// The groups that the account of [channel] is in, for a messenger that can
   /// say it. Refused with `execution_not_ready` while it is not connected.
   Future<List<ChannelGroup>> groupsOf(String channel);

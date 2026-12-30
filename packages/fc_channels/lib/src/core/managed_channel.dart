@@ -17,6 +17,7 @@ import 'chat_origin.dart';
 import 'event_memory.dart';
 import 'inbox.dart';
 import 'known_account.dart';
+import 'known_people.dart';
 import 'old_chats.dart';
 import 'open_adapter.dart';
 import 'overheard.dart';
@@ -53,7 +54,13 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
   late final ChannelNames _names = ChannelNames(
     _env.runtime.storage,
     kind.id,
-    ids: () => {...config.rules.ids, ..._oldChats.people},
+    ids: _named,
+    onChanged: _env.onChanged,
+  );
+  late final KnownPeople _people = KnownPeople(
+    _env.runtime.storage,
+    kind.id,
+    named: _named,
     onChanged: _env.onChanged,
   );
   final Overheard _overheard = Overheard();
@@ -70,7 +77,7 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
     isDenied: strangers.isDenied,
     isPrivate: _isPrivate,
     onMet: (message) {
-      _names.learn(message);
+      _learn(message);
       _env.onChanged();
     },
   );
@@ -220,6 +227,7 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
     _names
       ..learnAll(_titles)
       ..settle();
+    _people.settle();
   }
 
   /// Follows a change of the configuration, whoever made it.
@@ -425,6 +433,7 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
       _brake.clear();
       _oldChats.clear();
       _names.clear();
+      _people.clear();
     }
     _account.keep(account);
   }
@@ -464,9 +473,43 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
 
   @override
   Future<void> onEvent(ChannelEvent event, CancelToken cancel) async {
-    _names.learn(event);
+    _learn(event);
     await inbox.receive(event, cancel);
   }
+
+  void _learn(ChannelEvent event) {
+    _names.learn(event);
+    _people.learn(event);
+  }
+
+  /// Everybody the owner sees with this channel.
+  Set<String> _named() => {...config.rules.ids, ..._oldChats.people};
+
+  /// See `ChannelHub.chatMeant`.
+  ({String id, String name})? chatMeant(String text) => switch (kind) {
+    final NamesChats kind => kind.chatMeant(text),
+    _ => null,
+  };
+
+  /// See `ChannelHub.idsOf`.
+  Set<String> idsOf(Set<String>? people) {
+    final rules = config.rules;
+    final meant =
+        people ??
+        {
+          ...rules.owners,
+          // Their chat with themselves, also before they have written there.
+          if (config.settings[LinkedChannelKind.accountKey] case final account?
+              when rules.isOwnersAccount)
+            '$account',
+        };
+    return _people.idsOf({
+      for (final id in meant) ...{id, ?chatMeant(id)?.id},
+    });
+  }
+
+  /// The other ids of whoever writes as [sender].
+  Set<String> aliasesOf(String sender) => _people.aliasesOf(sender);
 
   /// Answers the request of somebody unknown. False when it is not one of this
   /// channel.

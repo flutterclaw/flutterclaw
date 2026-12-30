@@ -34,7 +34,8 @@ final class RuleStore {
 
   /// Whether a rule covers the action. Remembers that it was used. A rule for
   /// the routine [jobId] without a scope covers everything the tool does there;
-  /// those of other routines do not count.
+  /// those of other routines do not count. What a routine may do holds for every
+  /// agent that works in it, so [agentId] matters only for the other rules.
   bool allows({
     required String agentId,
     required String toolName,
@@ -44,17 +45,17 @@ final class RuleStore {
   }) =>
       _db.run(
         'UPDATE approval_rules SET last_used_at = ? '
-        'WHERE profile_name = ? AND tool_name = ? '
-        'AND (job_id IS NULL AND scope = ? '
+        'WHERE tool_name = ? '
+        'AND (profile_name = ? AND job_id IS NULL AND scope = ? '
         "OR job_id = ? AND scope IN ('', ?))",
-        [now.epochSeconds, agentId, toolName, scope, jobId, scope],
+        [now.epochSeconds, toolName, agentId, scope, jobId, scope],
       ) >
       0;
 
   /// Whether the user has allowed [toolName] for the routine [jobId]. [scope] is
-  /// `ToolPolicy.routineScopeOf` the tool, or `ApprovalRule.scopeOfSite`. Remembers that it was used.
+  /// `ToolPolicy.routineScopeOf` the tool, or `ApprovalRule.scopeOfSite`.
+  /// Remembers that it was used.
   bool allowsInRoutine({
-    required String agentId,
     required String toolName,
     required String jobId,
     required String scope,
@@ -62,9 +63,8 @@ final class RuleStore {
   }) =>
       _db.run(
         'UPDATE approval_rules SET last_used_at = ? '
-        'WHERE profile_name = ? AND tool_name = ? AND job_id = ? '
-        'AND scope = ?',
-        [now.epochSeconds, agentId, toolName, jobId, scope],
+        'WHERE tool_name = ? AND job_id = ? AND scope = ?',
+        [now.epochSeconds, toolName, jobId, scope],
       ) >
       0;
 

@@ -87,6 +87,8 @@ final class LocalChannelHub implements ChannelHub {
   late final ChatOrigins _origins = ChatOrigins(
     _runtime,
     isChannel: _channels.containsKey,
+    aliasesOf: (channel, sender) =>
+        _channels[channel]?.aliasesOf(sender) ?? const {},
   );
   late final Outlets _outlets = Outlets(
     (channel) => _channels[channel]?.supervisor,
@@ -312,10 +314,11 @@ final class LocalChannelHub implements ChannelHub {
 
   @override
   ({String id, String name})? chatMeant(String channel, String text) =>
-      switch (_channels[channel]?.kind) {
-        final NamesChats kind => kind.chatMeant(text),
-        _ => null,
-      };
+      _channels[channel]?.chatMeant(text);
+
+  @override
+  Set<String>? idsOf(String channel, {Set<String>? people}) =>
+      _channels[channel]?.idsOf(people);
 
   @override
   Future<List<ChannelGroup>> groupsOf(String channel) =>

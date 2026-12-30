@@ -1137,6 +1137,14 @@ class WordsAr extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return 'تُرسل التسجيلات إلى $server أولًا. لا يستطيع كل خادم تحويلها إلى نص.';
+  }
+
+  @override
+  String get accountsVoiceServer => 'لا يستطيع كل خادم تحويل التسجيلات إلى نص.';
+
+  @override
   String get accountsVoiceByPhone => 'يحوّلها هذا الهاتف إلى نص إن استطاع.';
 
   @override
@@ -10474,6 +10482,10 @@ class WordsAr extends Words {
   @override
   String get routinesMaySend =>
       'يرسل شيئًا، أو يغيّر شيئًا في مكان آخر، دون أن يسألك.';
+
+  @override
+  String get routinesMayDestroy =>
+      'يمكنه تغيير أشياء هناك أو حذفها نهائيًا، دون أن يسألك.';
 
   @override
   String routinesRefusedText(String what) {

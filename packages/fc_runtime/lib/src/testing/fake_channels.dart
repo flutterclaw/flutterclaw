@@ -71,6 +71,14 @@ final class FakeChannels implements ChannelHub {
   ({String id, String name})? chatMeant(String channel, String text) =>
       channel == id ? onChatMeant(text) : null;
 
+  /// What [idsOf] answers, such as the id under which the owner writes, whom the
+  /// settings name by their number. Null leaves it to the settings.
+  Set<String>? Function(Set<String>? people) onIdsOf = (_) => null;
+
+  @override
+  Set<String>? idsOf(String channel, {Set<String>? people}) =>
+      channel == id ? onIdsOf(people) : null;
+
   @override
   Future<List<ChannelGroup>> groupsOf(String channel) async => const [];
 

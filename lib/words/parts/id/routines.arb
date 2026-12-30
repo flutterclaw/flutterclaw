@@ -223,6 +223,7 @@
   "routinesMayWebMore": "Mengirim data ke alamat di internet dan bisa mengubah sesuatu di sana.",
   "routinesMayRead": "Melihat sesuatu yang pribadi tanpa bertanya kepada Anda.",
   "routinesMaySend": "Mengirim sesuatu, atau mengubah sesuatu di tempat lain, tanpa bertanya kepada Anda.",
+  "routinesMayDestroy": "Dapat mengubah atau menghapus sesuatu di sana secara permanen, tanpa bertanya kepada Anda.",
   "routinesRefusedText": "Terakhir kali, rutinitas harus berjalan tanpa: {what}.",
   "routinesRefusedAllow": "Pilih yang boleh dilakukan",
   "routinesRefusedSites": "Terakhir kali, rutinitas tidak membuka alamat {what}, karena agen menyusunnya sendiri. Izinkan hanya situs web yang Anda kenal, atau tulis alamat lengkapnya di bagian “Apa yang harus dilakukan?”.",

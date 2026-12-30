@@ -1071,6 +1071,14 @@ class WordsZh extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return '录音会先发送给 $server。并非每台服务器都能将其转成文字。';
+  }
+
+  @override
+  String get accountsVoiceServer => '并非每台服务器都能将录音转成文字。';
+
+  @override
   String get accountsVoiceByPhone => '如果本机支持，就由本机转为文字。';
 
   @override
@@ -9914,6 +9922,9 @@ class WordsZh extends Words {
 
   @override
   String get routinesMaySend => '它会不经询问发送内容，或更改别处的内容。';
+
+  @override
+  String get routinesMayDestroy => '它可以不经询问永久更改或删除那里的内容。';
 
   @override
   String routinesRefusedText(String what) {

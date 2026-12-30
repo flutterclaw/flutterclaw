@@ -1128,6 +1128,15 @@ class WordsVi extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return 'Bản ghi âm được gửi đến $server trước. Không phải máy chủ nào cũng chuyển được chúng thành văn bản.';
+  }
+
+  @override
+  String get accountsVoiceServer =>
+      'Không phải máy chủ nào cũng chuyển được bản ghi âm thành văn bản.';
+
+  @override
   String get accountsVoiceByPhone =>
       'Điện thoại này chuyển thành văn bản, nếu làm được.';
 
@@ -10292,6 +10301,10 @@ class WordsVi extends Words {
   @override
   String get routinesMaySend =>
       'Gửi nội dung, hoặc thay đổi thứ gì đó ở nơi khác, mà không hỏi bạn.';
+
+  @override
+  String get routinesMayDestroy =>
+      'Có thể thay đổi hoặc xóa vĩnh viễn nội dung ở đó mà không hỏi bạn.';
 
   @override
   String routinesRefusedText(String what) {

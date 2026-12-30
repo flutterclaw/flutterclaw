@@ -14,11 +14,12 @@ import 'edit/diff.dart';
 import 'edit/replace_text.dart';
 import 'edit/text_file.dart';
 import 'syntax_check.dart';
+import 'task_list.dart';
 import 'workspace_files.dart';
 
 /// `write_file`: replaces a whole file, or adds to its end.
 final class WriteFileTool extends Tool
-    implements LooksUpCalls, WritesStandingText {
+    implements LooksUpCalls, WritesStandingText, TicksOffTasks {
   WriteFileTool(this._states);
 
   static const int _maxBytes = 10 * 1024 * 1024;
@@ -123,6 +124,23 @@ final class WriteFileTool extends Tool
   @override
   bool writesStandingText(JsonMap arguments, ToolContext context) =>
       WorkspaceFiles(context).areInstructions([arguments.str('path') ?? '']);
+
+  @override
+  bool onlyTicksOff(JsonMap arguments, ToolContext context) {
+    final files = WorkspaceFiles(context);
+    try {
+      final resolved = files.resolveForWriting(arguments.str('path') ?? '');
+      return !_appends(arguments) &&
+          files.isTaskList(resolved) &&
+          files.exists(resolved) &&
+          isTickedOff(
+            files.readText(resolved).text,
+            arguments.str('content') ?? '',
+          );
+    } on ToolFailure {
+      return false;
+    }
+  }
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
