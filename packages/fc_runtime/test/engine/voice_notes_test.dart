@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/testing.dart';
@@ -9,9 +10,11 @@ import 'package:test/test.dart';
 /// What becomes of sound that comes with a message.
 void main() {
   late TestRuntime phone;
+  late ManualClock clock;
 
   setUp(() async {
-    phone = await TestRuntime.open(tearDown: addTearDown);
+    clock = ManualClock();
+    phone = await TestRuntime.open(tearDown: addTearDown, clock: clock);
     phone.model.otherwise = ScriptedModel.saying('Fine.');
   });
 
@@ -275,6 +278,9 @@ void main() {
     for (final (reason, error) in const [
       ('no such page', LlmException(LlmFailure.unknown, 'No', status: 404)),
       ('no such model', LlmException(LlmFailure.modelNotFound, 'No')),
+      ('the key', LlmException(LlmFailure.auth, 'No', status: 401)),
+      ('no credit', LlmException(LlmFailure.billing, 'No', status: 402)),
+      ('the model', LlmException(LlmFailure.modelEntitlement, 'No')),
       ('no text', LlmException(LlmFailure.incompleteResponse, 'No')),
     ]) {
       test('are not asked again after they said no: $reason', () async {
@@ -298,11 +304,56 @@ void main() {
 
     test('are asked again after trouble that passes', () async {
       answer = (_) async =>
-          throw const LlmException(LlmFailure.network, 'Away from home');
+          throw const LlmException(LlmFailure.serverError, 'Oops', status: 500);
       phone.host.hears = 'By the phone.';
       await speak();
       await speak('OggS2');
       expect(heard, hasLength(4));
+    });
+
+    test('are left out for some minutes when nothing answers', () async {
+      answer = (_) async =>
+          throw const LlmException(LlmFailure.timeout, 'Away from home');
+      phone.host.hears = 'By the phone.';
+      await speak();
+      expect(heard, hasLength(2));
+      await speak('OggS2');
+      expect(told(), endsWith('By the phone.'));
+      expect(heard, hasLength(2));
+      clock.advance(const Duration(minutes: 11));
+      await speak('OggS3');
+      expect(heard, hasLength(4));
+      // On another network they may be there.
+      phone.host.status = const DeviceStatus(isMetered: true);
+      await speak('OggS4');
+      expect(heard, hasLength(6));
+    });
+
+    test('are not held to be away while the phone has no network', () async {
+      answer = (_) async =>
+          throw const LlmException(LlmFailure.network, 'No network');
+      phone.host
+        ..hears = 'By the phone.'
+        ..status = const DeviceStatus(isOnline: false);
+      await speak();
+      phone.host.status = const DeviceStatus();
+      await speak('OggS2');
+      expect(heard, hasLength(4));
+    });
+
+    test('are asked as a guess only when nobody named the model', () async {
+      canWrite();
+      answer = (request) async => request.model.provider == 'fake'
+          ? throw const LlmException(LlmFailure.billing, 'No credit')
+          : const Transcription('By the server.');
+      await speak();
+      expect(
+        [
+          for (final request in phone.model.media.transcriptions)
+            request.isGuess,
+        ],
+        [false, true],
+      );
     });
 
     test('that say no count as nothing that is set up', () async {

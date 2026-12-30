@@ -87,6 +87,7 @@ final class TurnSound {
             model: model.ref,
             sound: file,
             language: language.isEmpty ? null : language,
+            isGuess: guessed.contains(model),
             cancel: _turn.cancel,
           ),
         );

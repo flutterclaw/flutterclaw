@@ -422,6 +422,16 @@ void main() {
       _openAi('tools param requires --jinja flag'),
       LlmFailure.toolsUnsupported,
     ),
+    for (final status in const [401, 403])
+      (
+        'LiteLLM, a key that is not for this model, $status',
+        status,
+        _openAi(
+          "key not allowed to access model. This key can only access models=['a"
+          "']. Tried to access b",
+        ),
+        LlmFailure.modelEntitlement,
+      ),
     (
       'Gemini, a model outside of the free plan',
       429,

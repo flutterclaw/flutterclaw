@@ -196,8 +196,10 @@ Recordings are written down by the first connected account that can (`stt.*`), t
 by the servers the user added, that of the agent's model first. One whose list of models has any
 for recordings (`listed_media.dart`: by what the list says of a model, else by its name) is known like an account and
 asked with that model. Of the others nobody knows whether they can, so they are
-tried with `whisper-1` (`guessedEars`), and one that says no is remembered in `DeafServers` until its key or
-address changes or the app starts again. The last is the recognition of the phone (`HostServices.transcribe`; iOS, Android 13 and later, and
+tried with `whisper-1` (`guessedEars`), and one that says no, also by refusing the key, is remembered in
+`DeafServers` until its key or address changes or the app starts again. One that cannot be reached is left out for ten
+minutes, or until the phone changes between a metered and an unmetered network. What a guess is answered never counts against the key
+(`TranscriptionRequest.isGuess`), so conversations go on with that server. The last is the recognition of the phone (`HostServices.transcribe`; iOS, Android 13 and later, and
 never over the network), which needs to know the language: `stt.language`, or the one the
 user speaks with the app. When neither can, the agent is told that it cannot
 hear, and once in a chat what the user can do about it. The inbox of the app says so

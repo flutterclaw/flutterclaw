@@ -67,7 +67,7 @@ const String _usualEars = 'whisper-1';
 /// Models that may be able to write down recordings on servers the user added.
 /// Nobody knows, so they are tried after those of [mediaModelsFor], that on the
 /// server of [own], the model of the agent, first. One that has answered that it
-/// cannot is left out.
+/// cannot, or that was not there a moment ago, is left out.
 List<MediaModel> guessedEars(Kernel kernel, {ModelRef? own}) {
   final choice = kernel.setting('stt.provider', 'auto').trim();
   if (!kernel.setting('stt.enabled', true) ||
@@ -76,7 +76,12 @@ List<MediaModel> guessedEars(Kernel kernel, {ModelRef? own}) {
   }
   return [
     for (final server in _unprovenEars(kernel, own))
-      if (!kernel.deafServers.contains(server.id, server.baseUrl))
+      if (!kernel.deafServers.isLeftOut(
+        server.id,
+        server.baseUrl,
+        now: kernel.now,
+        isMetered: kernel.host.status.isMetered,
+      ))
         ?kernel.llm.mediaModel(
           ModelRef(server.id, _usualEars),
           MediaTask.transcribe,
@@ -84,14 +89,27 @@ List<MediaModel> guessedEars(Kernel kernel, {ModelRef? own}) {
   ];
 }
 
-/// Keeps in mind that the server of [model] cannot write down recordings, if
-/// [error] says so.
+/// Keeps in mind that the server of [model] cannot write down recordings, or
+/// cannot be reached, if [error] says so.
 void noteDeafServer(Kernel kernel, ModelRef model, LlmException error) {
-  if (!DeafServers.isMeantBy(error)) return;
+  final status = kernel.host.status;
+  // Without a network nothing is learned about the server.
+  final isAway = DeafServers.isAway(error) && status.isOnline;
+  if (!isAway && !DeafServers.isMeantBy(error)) return;
   final server = kernel.models.providers
       .where((it) => it.id == model.provider)
       .firstOrNull;
-  if (server != null) kernel.deafServers.add(server.id, server.baseUrl);
+  if (server == null) return;
+  if (isAway) {
+    kernel.deafServers.addAway(
+      server.id,
+      server.baseUrl,
+      now: kernel.now,
+      isMetered: status.isMetered,
+    );
+  } else {
+    kernel.deafServers.add(server.id, server.baseUrl);
+  }
 }
 
 /// Ids of the servers the user added that may be able to do [task], in the order

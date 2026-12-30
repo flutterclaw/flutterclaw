@@ -177,6 +177,7 @@ final class LlmRouter implements LlmBackend {
           model: request.model,
           sound: request.sound,
           language: request.language,
+          isGuess: request.isGuess,
           cancel: cancel,
         ),
       ),

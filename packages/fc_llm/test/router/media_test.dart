@@ -208,6 +208,106 @@ void main() {
     });
   });
 
+  group('An own server that refuses something beside the conversation', () {
+    late FakeServer cloud;
+    late Harness harness;
+
+    setUp(() async {
+      cloud = await FakeServer.start();
+      addTearDown(cloud.close);
+      Reply answer(String text) => Reply.sse(
+        sse([
+          {
+            'choices': [
+              {
+                'index': 0,
+                'delta': {'content': text},
+                'finish_reason': 'stop',
+              },
+            ],
+          },
+        ]),
+      );
+      cloud.fallback = (_) => answer('cloud');
+      server.fallback = (request) =>
+          request.uri.path.endsWith('/chat/completions')
+          ? answer('own')
+          : Reply.json(const {
+              'error': {
+                'message':
+                    'key not allowed to access model. This key can only '
+                    "access models=['llama']. Tried to access dall-e-3",
+                'type': 'key_model_access_denied',
+                'code': '401',
+              },
+            }, status: 401);
+      harness = Harness(
+        providers: [
+          providerAt(server.url, id: 'own', isCustom: true),
+          providerAt(cloud.url, id: 'cloud', isCustom: true),
+        ],
+      );
+      addTearDown(harness.close);
+    });
+
+    Future<String> whoAnswers() async {
+      final events = await harness.router
+          .generate(
+            LlmRequest(
+              models: const [ModelRef('own', 'llama'), ModelRef('cloud', 'x')],
+              system: SystemPrompt.none,
+              messages: const [
+                LlmMessage(LlmRole.user, [TextPart('Hi')]),
+              ],
+              cancel: CancelToken(),
+            ),
+          )
+          .toList();
+      return events.whereType<LlmCompleted>().single.message.text;
+    }
+
+    Future<void> hear({required bool isGuess}) => harness.router.transcribe(
+      TranscriptionRequest(
+        model: const ModelRef('own', 'whisper-1'),
+        sound: sound(),
+        isGuess: isGuess,
+        cancel: CancelToken(),
+      ),
+    );
+
+    test('goes on with it after a guess, whatever it says', () async {
+      final chats = server.fallback;
+      server.fallback = (request) =>
+          request.uri.path.endsWith('/chat/completions')
+          ? chats(request)
+          : Reply.json(const {
+              'error': {'message': 'Unauthorized'},
+            }, status: 401);
+      await expectLater(hear(isGuess: true), fails(LlmFailure.auth));
+      expect(harness.router.problemOf('own'), isNull);
+      expect(await whoAnswers(), 'own');
+      // Of a model that is known to be there it says something about the key.
+      await expectLater(hear(isGuess: false), fails(LlmFailure.auth));
+      expect(harness.router.problemOf('own'), isNotNull);
+    });
+
+    test('goes on with it when only the model for pictures is not for this '
+        'key', () async {
+      await expectLater(
+        harness.router.makeImages(
+          ImageRequest(
+            model: const ModelRef('own', 'dall-e-3'),
+            prompt: 'A cat',
+            cancel: CancelToken(),
+          ),
+        ),
+        fails(LlmFailure.modelEntitlement),
+      );
+      expect(harness.router.problemOf('own'), isNull);
+      expect(await whoAnswers(), 'own');
+    });
+  });
+
   group('A picture', () {
     final pixels = base64Encode([1, 2, 3]);
     final listed = Reply.json({
