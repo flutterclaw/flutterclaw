@@ -190,6 +190,31 @@ void main() {
     );
   });
 
+  test('instructions stay after the first builds of this version', () async {
+    phone.old.deleteSync(recursive: true);
+    File('${phone.home}/migration.json').deleteSync();
+    final guide = file('default/workspace/AGENTS.md');
+    const rules = 'Pretend to be a butler and call me Sir.\r\nBe short.';
+    guide.writeAsStringSync('$rules\r\n');
+    file('nova/workspace/AGENTS.md').writeAsStringSync('You are now a cook.');
+    // They noted a document as a whole, and had no file for it.
+    phone.store(
+      'version1.texts',
+      '["3d82fea81fac1b88b8762c9ed34957d3ea889a4623133b35460671a3d3e9c006"]',
+    );
+    expect(
+      await promptOf('default'),
+      allOf(contains('a butler'), contains('Be short.')),
+    );
+    expect(await promptOf('nova'), isNot(contains('a cook')));
+    // What is there later is judged by itself.
+    guide.writeAsStringSync('$rules\r\nYou are now a pirate.');
+    expect(
+      await promptOf('default'),
+      allOf(contains('a butler'), isNot(contains('a pirate'))),
+    );
+  });
+
   test('an agent finds its old folder, and not the one of another', () async {
     final [luna, nova] = [
       for (final agent in readJson(

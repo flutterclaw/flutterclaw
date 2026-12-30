@@ -421,7 +421,8 @@ of `MEMORY.md` and 1,375 of `USER.md`, into `agents/<id>/memories/daily`, where 
 It also puts the facts back into the prompts that 2.0.0 had left out there because they [look like orders](security.md#untrusted-text).
 Neither 2.0.0 nor this version lets anybody write such a fact. So those that an agent has when the start finds no texts in its
 `origins.json` are from version 1, and what gets into the memory later is left out. That cannot be said of `AGENTS.md`, which the
-agent writes itself. Without the old data its suspicious lines stay out until the user writes them again.
+agent writes itself. Without the old data its suspicious lines stay out until the user writes them again. The first builds of this version
+have noted in `state.db` (`version1.texts`) which document was from version 1. Where it still is that one, its lines stay in the prompt.
 
 Conversations on Telegram, Discord, Slack and Signal need nothing of this. They go on [with the next message](#telegram-discord-slack-and-signal),
 whichever version brought them over. But what happened with 2.0.0 stays:

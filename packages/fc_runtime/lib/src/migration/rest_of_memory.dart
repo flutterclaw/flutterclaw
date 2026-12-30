@@ -1,15 +1,20 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:crypto/crypto.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 
+import '../api/agent.dart';
 import '../services/agents/agent_origins.dart';
 import '../services/config/json_tree.dart';
 import '../services/memory/memory_text.dart';
 import '../services/memory/older_notes.dart';
 import '../services/shared/atomic_file.dart';
+import '../services/shared/threat_scan.dart';
+import '../store/ledger_store.dart';
 import 'imported_facts.dart';
 import 'memory_import.dart';
 import 'memory_limit.dart';
@@ -27,16 +32,21 @@ final Logger _log = Logger('fc.migration');
 /// runtime, before anybody reads the settings or the memory. Whatever ends the app
 /// meanwhile, the next start goes on, until the place is empty.
 final class RestOfMemory {
-  RestOfMemory(this._home);
+  RestOfMemory(this._home, this._meta);
+
+  /// In `state.db`: a list of digests. The first builds of this version noted there
+  /// which instructions were from version 1, each as a whole.
+  static const String _earlierNote = 'version1.texts';
 
   final String _home;
+  final MetaStore _meta;
 
   /// Never prevents the start. What cannot be done now stays where it is.
   void bringBack() {
     try {
       final all = _agentsIn(p.join(_home, 'agents'));
       for (final agent in all) {
-        _guarded(agent.id, agent.noteOrigins);
+        _guarded(agent.id, () => agent.noteOrigins(_meta.read(_earlierNote)));
       }
       final agents = all.where((agent) => agent.hasRest).toList();
       if (agents.isEmpty) return;
@@ -167,8 +177,9 @@ final class _Agent {
 
   /// Neither 2.0.0 nor this version lets anybody write a fact that looks like an
   /// order. So one that is there when this is noted for the first time had been
-  /// in every prompt of version 1.
-  void noteOrigins() {
+  /// in every prompt of version 1. The instructions can be from anywhere, unless
+  /// their digest is in the [earlierNote].
+  void noteOrigins(String? earlierNote) {
     final origins = AgentOrigins(_home);
     if (origins.hasTexts || !File(p.join(_home, 'agent.json')).existsSync()) {
       return;
@@ -179,8 +190,16 @@ final class _Agent {
       final clean = cleanMemory(text);
       if (clean != text) writeTextAtomically(_file(document), clean);
     }
+    final guide = stripInvisible(
+      readRegularText(
+            p.join(_home, 'workspace', AgentDocument.instructions.fileName),
+          ) ??
+          '',
+    ).trim();
+    final digest = sha256.convert(utf8.encode(guide));
+    final isNoted = earlierNote?.contains('"$digest"') ?? false;
     // Last, because this is what says that it has been done.
-    origins.addOfVersion1(cleanFactsIn(_home));
+    origins.addOfVersion1(cleanFactsIn(_home), guide: isNoted ? guide : '');
   }
 
   /// How much of the limit [document] takes up, if something comes back into it.

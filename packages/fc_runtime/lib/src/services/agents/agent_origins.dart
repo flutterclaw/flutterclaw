@@ -52,9 +52,10 @@ final class AgentOrigins {
   /// Whether it is known which texts of the agent are from version 1.
   bool get hasTexts => _json.object(_texts) != null;
 
-  /// Notes [facts], which had been in every prompt of version 1.
-  void addOfVersion1(Iterable<String> facts) =>
-      _add(_ordinary(facts), _version1);
+  /// Notes [facts] and the instructions [guide], which had been in every prompt of
+  /// version 1.
+  void addOfVersion1(Iterable<String> facts, {String guide = ''}) =>
+      _add(_ordinary(facts).followedBy(_ordinaryLines(guide)), _version1);
 
   /// The user has made the instructions [text] of [before]. Whatever they have
   /// written counts, as in the personality of the agent. A line that was there
