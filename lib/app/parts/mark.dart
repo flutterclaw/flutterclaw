@@ -17,7 +17,8 @@ class Mark extends StatelessWidget {
         'openai' || 'chatgpt' => 'assets/providers/openai.svg',
         'ollama' || 'ollama-cloud' => 'assets/providers/ollama.svg',
         _ => null,
-      };
+      },
+      _icon = null;
 
   Mark.channel(String id, {required this.name, this.size = 40, super.key})
     : _asset = switch (id) {
@@ -27,15 +28,24 @@ class Mark extends StatelessWidget {
         'telegram' ||
         'whatsapp' => 'assets/channels/$id.svg',
         _ => null,
-      };
+      },
+      _icon = null;
 
   /// For everything without a sign that people know.
   const Mark.letter({required this.name, this.size = 40, super.key})
-    : _asset = null;
+    : _asset = null,
+      _icon = null;
+
+  /// For a row among others with a mark, so that all of them begin in line.
+  const Mark.icon(FcIcon icon, {this.size = 40, super.key})
+    : name = '',
+      _asset = null,
+      _icon = icon;
 
   final String name;
   final double size;
   final String? _asset;
+  final FcIcon? _icon;
 
   /// How much of the tile the sign takes. The ring of Signal is so fine that it
   /// needs more to be seen.
@@ -56,7 +66,9 @@ class Mark extends StatelessWidget {
             ),
           ),
           child: Center(
-            child: asset == null
+            child: _icon != null
+                ? FcIconView(_icon, size: size * _share, color: color)
+                : asset == null
                 ? Text(
                     context.words.begin(name.characters.firstOrNull ?? '?'),
                     textScaler: TextScaler.noScaling,

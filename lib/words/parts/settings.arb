@@ -267,7 +267,7 @@
     "description": "Switch: the Enter key of the keyboard sends the message"
   },
   "settingsLookLanguage": "Language",
-  "settingsPrivacyHeadline": "Your agents work on your devices. Only the model is elsewhere.",
+  "settingsPrivacyHeadline": "Your agents work on your devices. Only the AI itself is elsewhere.",
   "settingsPrivacyWhere": "Where your data goes",
   "settingsPrivacyPhone": "This phone",
   "@settingsPrivacyPhone": {

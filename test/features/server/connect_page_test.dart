@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/channels/channels_page.dart';
 import 'package:flutterclaw/features/server/connect_page.dart';
+import 'package:flutterclaw/features/server/parts/messengers_section.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 
 import '../../support/app_harness.dart';
@@ -243,21 +244,39 @@ void main() {
     ) async {
       broken('whatsapp', 'WhatsApp', fault: ChannelFault.linkEnded);
       await show(tester);
-      await tester.tap(
-        await to(tester, shownWords.channelsFaultLinkEnded('WhatsApp')),
-      );
+      await tester.tap(await to(tester, 'WhatsApp'));
       await tester.pumpAndSettle();
+      expect(
+        find.text(shownWords.channelsFaultLinkEnded('WhatsApp')),
+        findsOneWidget,
+      );
       await tester.tap(find.text(shownWords.channelsLinkAgain).first);
       await tester.pumpAndSettle();
       expect(find.text(shownWords.channelsWhatsappGetCode), findsOneWidget);
     });
 
-    testWidgets('when a messenger does', (tester) async {
+    testWidgets('when a messenger does, once and before the others', (
+      tester,
+    ) async {
       broken('signal', 'Signal');
       await show(tester);
-      await tester.tap(
-        await to(tester, shownWords.serverMessengerProblem('Signal')),
+      final names = [
+        for (final row in tester.widgetList<FcRow>(
+          find.descendant(
+            of: find.byType(ConnectMessengers),
+            matching: find.byType(FcRow),
+          ),
+        ))
+          row.title,
+      ];
+      expect(names.where((name) => name == 'Signal'), hasLength(1));
+      expect(
+        names.indexOf('Signal'),
+        lessThan(names.indexOf('Telegram')),
+        reason: 'Telegram works',
       );
+      expect(find.text(shownWords.serverNeedsYou), findsNothing);
+      await tester.tap(await to(tester, 'Signal'));
       await tester.pumpAndSettle();
       expect(trail(), const [ChannelSpot('signal')]);
     });

@@ -242,7 +242,8 @@ of its own, a connection or a lease while nothing happens. A phone without a net
 almost empty puts off looks and runs alike. What was noticed meanwhile is stored and runs later.
 
 The real price is the model. It is asked when something has changed, and 50 times a day at the most for one routine.
-"Look around every 30 minutes" is a routine at set times: 48 requests a day, whether or not there is something to do.
+"Check for things to do", every 30 minutes, is a routine at set times: 48 requests a day, whether or not there is
+something to do.
 
 ## When the app leaves the screen of an iPhone
 

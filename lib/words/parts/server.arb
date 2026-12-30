@@ -191,15 +191,6 @@
     "description": "A row that leads to the setting for battery use"
   },
   "serverBatteryHeldWhy": "Messages can arrive late. Allow the app to run in the background.",
-  "serverMessengerProblem": "{name} needs attention",
-  "@serverMessengerProblem": {
-    "description": "{name} is a messenger",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "serverMessengers": "Messengers",
   "serverMessengersWhy": "Write to your agents from an app you use every day.",
   "serverConnect": "Connect a messenger",

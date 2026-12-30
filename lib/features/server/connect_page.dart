@@ -55,7 +55,7 @@ class _AdvancedRow extends StatelessWidget {
   Widget build(BuildContext context) => FcSection(
     children: [
       FcRow(
-        icon: FcIcon.adjust,
+        icon: FcIcon.advanced,
         iconTone: FcTone.neutral,
         title: context.words.serverAdvanced,
         subtitle: context.words.serverAdvancedWhy,

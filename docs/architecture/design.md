@@ -111,7 +111,8 @@ something is missing here.
   the bottom, so that writing starts a new chat with one tap. Above the list a card, *Get more
   from* the assistant, offers what the first start leaves out (messengers, its use of other
   apps, notifications), each only while it is not done, until it is closed; one row where text is
-  large or the window is low. The filter is in the bar only when there is something to sort out
+  large or the window is low. It does not follow the card *What's new* of somebody who had the
+  app before, which has offered the same. The filter is in the bar only when there is something to sort out
   or an archive to reach.
 - **Inbox**, a button in the bar of Chats, has *Needs you* (approvals, questions, people who
   want to write to an agent, sign-ins) and *Updates* (results of routines, failures). The badge
@@ -123,7 +124,8 @@ something is missing here.
   none WhatsApp and Telegram with their guides, which anybody finishes in minutes, and one row to
   the others; Signal is among those, because it needs a computer that runs all the time ·
   *For your agents*: what they can use, email, services · the switch *Answer all the time* with one
-  sentence · *Advanced*, which opens Server. Its badge counts messengers and accounts that do not
+  sentence · *Advanced*, which opens Server. A messenger that is broken is the first of
+  the messengers, and its page says what helps. The badge counts messengers and accounts that do not
   go on without the owner.
 - **Server** (`ThisPhoneSpot`), also opened from the settings and from *This phone* among the
   machines, has all that is technical: whether the agents answer now, since when, and who or what

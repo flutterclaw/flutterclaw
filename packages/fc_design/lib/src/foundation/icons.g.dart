@@ -243,11 +243,6 @@ abstract final class _Symbols {
     fontFamily: 'FcSymbols',
     fontPackage: 'fc_design',
   );
-  static const adjust = IconData(
-    0xe429,
-    fontFamily: 'FcSymbols',
-    fontPackage: 'fc_design',
-  );
   static const duplicate = IconData(
     0xe02e,
     fontFamily: 'FcSymbols',
@@ -647,7 +642,7 @@ abstract final class _Symbols {
     fontPackage: 'fc_design',
   );
   static const advanced = IconData(
-    0xead3,
+    0xe429,
     fontFamily: 'FcSymbols',
     fontPackage: 'fc_design',
   );
@@ -769,11 +764,6 @@ enum FcIcon {
     _Symbols.filter,
     CupertinoIcons.line_horizontal_3_decrease,
     'line.3.horizontal.decrease',
-  ),
-  adjust(
-    _Symbols.adjust,
-    CupertinoIcons.slider_horizontal_3,
-    'slider.horizontal.3',
   ),
   duplicate(
     _Symbols.duplicate,
@@ -919,7 +909,11 @@ enum FcIcon {
   battery(_Symbols.battery, CupertinoIcons.battery_100, 'battery.100percent'),
   usage(_Symbols.usage, CupertinoIcons.chart_bar, 'chart.bar'),
   history(_Symbols.history, CupertinoIcons.time, 'clock.arrow.circlepath'),
-  advanced(_Symbols.advanced, CupertinoIcons.hammer, 'hammer'),
+  advanced(
+    _Symbols.advanced,
+    CupertinoIcons.slider_horizontal_3,
+    'slider.horizontal.3',
+  ),
   report(_Symbols.report, CupertinoIcons.ant, 'ant');
 
   const FcIcon(
