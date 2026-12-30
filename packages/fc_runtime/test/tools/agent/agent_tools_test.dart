@@ -932,11 +932,16 @@ void main() {
       final server = await TestServer.start();
       server
         ..bytes('/a.png', _png, type: 'image/png')
+        ..bytes('/ma%F1ana.png', _png, type: 'image/png')
         ..text('/fake.png', '<html>', type: 'image/png');
       final image = await call('vision_analyze', {
         'image_url': '${server.url('/a.png')}',
       });
       expect(image.media, hasLength(1));
+      final old = await call('vision_analyze', {
+        'image_url': '${server.url('/ma%F1ana.png')}',
+      });
+      expect(old.media, hasLength(1), reason: old.text);
       expect(image.text, contains('<untrusted_tool_result'));
       final fake = await call('vision_analyze', {
         'image_url': '${server.url('/fake.png')}',

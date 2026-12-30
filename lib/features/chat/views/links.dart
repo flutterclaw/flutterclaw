@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fc_client/fc_client.dart';
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -27,7 +28,8 @@ void followLink(
     unawaited(attempt(context, () => outside.browse(address)));
   } else if (!address.hasScheme) {
     // A file of the agent. Only this phone can show those.
-    final path = _decoded(address.path);
+    // Agents write addresses by hand, and a percent sign may only be one.
+    final path = decodedPart(address.path) ?? address.path;
     if (machine.kind == MachineKind.phone &&
         path.isNotEmpty &&
         !path.startsWith('/')) {
@@ -43,14 +45,5 @@ void followLink(
         if (!await outside.open(address) && context.mounted) cannot();
       }),
     );
-  }
-}
-
-/// Agents write addresses by hand, and a percent sign may only be one.
-String _decoded(String path) {
-  try {
-    return Uri.decodeFull(path);
-  } on ArgumentError {
-    return path;
   }
 }

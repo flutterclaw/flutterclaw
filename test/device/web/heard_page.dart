@@ -51,7 +51,7 @@ final class HeardPage implements PageListener {
   void onTitle(String title) {}
 
   @override
-  void onDownload(Uri? address, String name) {}
+  void onDownload(Uri? address, String name) => told.add('file $name');
 
   @override
   void onCrashed() {}

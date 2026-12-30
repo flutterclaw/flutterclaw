@@ -97,11 +97,7 @@ final class TranscriptReader {
       _find(text, _noteOwn);
       if (!text.contains('%')) continue;
       // One address can carry another one.
-      try {
-        _find(withoutCodes(text.replaceAll('+', '%2B')), _noteOwn);
-      } on ArgumentError {
-        // Not a code but a percent sign.
-      }
+      if (decodedPart(text) case final plain?) _find(plain, _noteOwn);
     }
   }
 

@@ -551,6 +551,20 @@ void main() {
       );
       expect(hits.single.url, 'https://dart.dev/a');
       expect(hits.single.title, 'Dart lang');
+      server.text('/html/', '''
+<div class="result"><a class="result__a"
+ href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fold.test%2F%3Fq%3Da%25F1o&rut=%F1">Old</a></div>
+<div class="result"><a class="result__a"
+ href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fdart.dev%2F">Dart</a></div>''');
+      expect(
+        [
+          for (final hit in await search(
+            DuckDuckGoSearch(endpoint: server.url('/html/')),
+          ))
+            hit.url,
+        ],
+        ['https://old.test/?q=a%F1o', 'https://dart.dev/'],
+      );
       server.text('/html/', '<form id="challenge-form">', status: 202);
       await expectLater(
         search(DuckDuckGoSearch(endpoint: server.url('/html/'))),

@@ -403,6 +403,25 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('opens a file whose name is written in an old encoding', (
+    tester,
+  ) async {
+    final chat = app.chatNamed('Trip to Lisbon')
+      ..show(
+        const Timeline(
+          state: TimelineState.current,
+          items: [AgentReply(id: 'link', text: '[Plan](notes/a%F1o.md)')],
+        ),
+      );
+    await app.pump(tester, at: chatAt(chat.ref));
+    await tester.tapOnText(find.textRange.ofSubstring('Plan'));
+    await tester.pumpAndSettle();
+    expect(
+      app.navigator.place.trailOf(Destination.chats).last,
+      FileSpot('phone', chat.ref.agentId, 'notes/año.md'),
+    );
+  });
+
   testWidgets('falls silent when the user leaves', (tester) async {
     app.speech.reading = Completer();
     await app.pump(tester, at: chatAt(app.chatNamed('Trip to Lisbon').ref));

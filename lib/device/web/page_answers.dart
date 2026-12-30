@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_phone/fc_phone.dart' show PageLoads;
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:logging/logging.dart';
@@ -184,10 +185,7 @@ final class PageAnswers {
     return DownloadStartResponse(handled: true);
   }
 
-  static String _nameOf(WebUri address) {
-    final parts = address.uriValue.pathSegments;
-    return parts.isEmpty ? '' : parts.last;
-  }
+  static String _nameOf(WebUri address) => lastPartOf(address.uriValue) ?? '';
 
   JsAlertResponse onAlert(InAppWebViewController _, JsAlertRequest request) =>
       JsAlertResponse(

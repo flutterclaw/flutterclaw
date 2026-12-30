@@ -1,3 +1,4 @@
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 
 import '../../api/tool.dart';
@@ -69,8 +70,7 @@ Future<MediaPart> loadImage(
       context,
       keepsToSite: context.keepsToSite,
     );
-    name =
-        url.pathSegments.where((part) => part.isNotEmpty).lastOrNull ?? 'image';
+    name = lastPartOf(url) ?? 'image';
   } else if (path.startsWith('data:')) {
     final data = UriData.fromUri(
       Uri.tryParse(path) ??

@@ -130,6 +130,19 @@ void main() {
       }),
       matches(RegExp('Chapter one.*Chapter two', dotAll: true)),
     );
+    expect(
+      read({
+        'mimetype': 'application/epub+zip',
+        'META-INF/container.xml':
+            '<container><rootfiles><rootfile full-path="b.opf"/>'
+            '</rootfiles></container>',
+        'b.opf':
+            '<package><manifest><item id="c1" href="cap%EDtulo.xhtml"/>'
+            '</manifest><spine><itemref idref="c1"/></spine></package>',
+        'capítulo.xhtml': '<html><body><p>Uno</p></body></html>',
+      }),
+      contains('Uno'),
+    );
   });
 
   test('RTF: characters in both spellings, no fonts and pictures', () {

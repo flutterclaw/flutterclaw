@@ -55,6 +55,13 @@ void main() {
     expect(result.text, startsWith('<untrusted_tool_result'));
   });
 
+  test('takes the name from an address in an old encoding', () async {
+    server.bytes('/Ley%20N%B0%2011.pdf', pdf, type: 'application/pdf');
+    final result = await download('/Ley%20N%B0%2011.pdf');
+    expect(result.isError, isFalse, reason: result.text);
+    expect(result.text, contains('downloads/Ley-N-11.pdf'));
+  });
+
   test('never replaces a file', () async {
     server.bytes('/a.pdf', pdf, type: 'application/pdf');
     fixture.put('downloads/a.pdf', 'mine');

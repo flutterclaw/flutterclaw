@@ -63,6 +63,20 @@ void main() {
     expect(linkLabel(Uri.parse('http://a.org/')), 'http://a.org');
   });
 
+  testWidgets('an address with letters in an old encoding is shown', (
+    tester,
+  ) async {
+    final address = Uri.parse('https://a.org/buscar?q=a%F1o');
+    expect(linkLabel(address), 'a.org/buscar?q=a%F1o');
+    await tester.pumpChat(
+      Center(
+        child: FcMarkdown(text: 'It is [here]($address).', onLink: (_) {}),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('It is here', findRichText: true), findsAny);
+  });
+
   Future<List<Uri>> show(WidgetTester tester, String text) async {
     final opened = <Uri>[];
     await tester.pumpChat(

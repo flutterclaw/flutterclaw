@@ -291,7 +291,10 @@ final class DuckDuckGoSearch implements SearchBackend {
     final url = Uri.tryParse(href.startsWith('//') ? 'https:$href' : href);
     if (url == null) return null;
     if (url.host.endsWith('duckduckgo.com')) {
-      return url.path.startsWith('/l/') ? url.queryParameters['uddg'] : null;
+      final target = RegExp('[?&]uddg=([^&#]*)').firstMatch(href)?[1];
+      return target == null || !url.path.startsWith('/l/')
+          ? null
+          : decodedPart(target.replaceAll('+', ' '));
     }
     return url.hasScheme ? href : null;
   }

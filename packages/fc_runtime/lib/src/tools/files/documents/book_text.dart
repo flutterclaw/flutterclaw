@@ -1,3 +1,4 @@
+import 'package:fc_core/fc_core.dart';
 import 'package:path/path.dart' as p;
 
 import 'document_problem.dart';
@@ -21,7 +22,9 @@ void readBook(ZipParts zip, PageWriter out) {
     if (event is! XmlOpen) continue;
     if (event.name == 'item') {
       if ((event['id'], event['href']) case (final id?, final href?)) {
-        files[id] = p.posix.normalize(p.posix.join(folder, _decoded(href)));
+        files[id] = p.posix.normalize(
+          p.posix.join(folder, decodedPart(href) ?? href),
+        );
       }
     } else if (event.name == 'itemref') {
       if (event['idref'] case final id?) order.add(id);
@@ -99,11 +102,3 @@ const Set<String> _blocks = {
   'p', 'div', 'section', 'article', 'blockquote', 'pre', 'li', 'ul', 'ol', //
   'tr', 'table', 'br', 'hr', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'dt', 'dd',
 };
-
-String _decoded(String href) {
-  try {
-    return Uri.decodeComponent(href);
-  } on ArgumentError {
-    return href;
-  }
-}

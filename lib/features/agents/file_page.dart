@@ -2,8 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
+import 'package:path/path.dart' as p;
 
 import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
@@ -301,16 +303,15 @@ class _FileViewState extends ConsumerState<_FileView> {
         attempt(context, () => ref.read(outsideProvider).browse(address)),
       );
     } else if (!address.hasScheme && address.path.isNotEmpty) {
-      final path = Uri(
-        path: '${folderOf(_path)}/${Uri.decodeFull(address.path)}',
-      ).normalizePath().path;
-      if (path.startsWith('..')) return;
-      context.open(
-        FileSpot(
-          widget.own.agent.machineId,
-          widget.own.profile.id,
-          path.startsWith('./') ? path.substring(2) : path,
+      final path = p.posix.normalize(
+        p.posix.join(
+          folderOf(_path),
+          decodedPart(address.path) ?? address.path,
         ),
+      );
+      if (path.startsWith('..') || path.startsWith('/')) return;
+      context.open(
+        FileSpot(widget.own.agent.machineId, widget.own.profile.id, path),
       );
     }
   }

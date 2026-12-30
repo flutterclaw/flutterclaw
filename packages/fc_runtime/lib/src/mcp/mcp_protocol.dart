@@ -26,7 +26,7 @@ sealed class McpException implements Exception {
   McpException without(List<String> secrets) {
     var text = message;
     for (final secret in secrets) {
-      for (final spelling in {secret, _plain(secret)}) {
+      for (final spelling in {secret, decodedPart(secret) ?? secret}) {
         // Something shorter is a part of ordinary words.
         if (spelling.length >= 4) text = text.replaceAll(spelling, '***');
       }
@@ -35,14 +35,6 @@ sealed class McpException implements Exception {
   }
 
   McpException _saying(String text);
-
-  static String _plain(String encoded) {
-    try {
-      return Uri.decodeComponent(encoded);
-    } on ArgumentError {
-      return encoded;
-    }
-  }
 
   @override
   String toString() => 'McpException: $message';

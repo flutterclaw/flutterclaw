@@ -129,13 +129,7 @@ String _readable(String text) => text
     .where((part) => part.isNotEmpty)
     .join(', ');
 
-String _decoded(String text) {
-  try {
-    return withoutCodes(text);
-  } on ArgumentError {
-    return text;
-  }
-}
+String _decoded(String text) => decodedPart(text.replaceAll('+', ' ')) ?? text;
 
 /// The card about [own], in words of ours. A site is named in the letters that
 /// go over the network, because others can look like those of a known name, and

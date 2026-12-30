@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:fc_core/fc_core.dart';
 import 'package:path/path.dart' as p;
 
 import '../../api/tool.dart';
@@ -145,8 +146,7 @@ String _nameFor(String? disposition, Uri url) {
               'filename="([^"]*)"|filename=([^;]+)',
               caseSensitive: false,
             ).firstMatch(disposition)?.groups([1, 2]).nonNulls.firstOrNull;
-  final last = url.pathSegments.where((part) => part.isNotEmpty).lastOrNull;
-  return safeFileName(given ?? last ?? '');
+  return safeFileName(given ?? lastPartOf(url) ?? '');
 }
 
 /// What can stay of a [name] that a stranger gave a file: characters that mean
@@ -172,14 +172,7 @@ String? _extendedName(String disposition) {
     r"filename\*=utf-8'[^']*'([^;\s]+)",
     caseSensitive: false,
   ).firstMatch(disposition);
-  if (match == null) return null;
-  try {
-    return Uri.decodeComponent(match[1]!);
-  } on ArgumentError {
-    return null;
-  } on FormatException {
-    return null;
-  }
+  return match == null ? null : decodedPart(match[1]!);
 }
 
 /// [name], with an ending that says what it is when it has none.

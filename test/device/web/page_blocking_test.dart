@@ -130,6 +130,22 @@ void main() {
       await pumpEventQueue();
       expect(heard.told, ['window asked', 'window null']);
     });
+
+    test('a file is named after the end of its address', () {
+      final page = answers();
+      for (final address in [
+        'https://a.test/x/a%C3%B1o.pdf?v=1',
+        // As older sites write it.
+        'https://a.test/Ley%20N%B0%2011.pdf',
+        'https://a.test/',
+      ]) {
+        page.onDownload(
+          controller,
+          DownloadStartRequest(contentLength: 1, url: WebUri(address)),
+        );
+      }
+      expect(heard.told, ['file año.pdf', 'file Ley N° 11.pdf', 'file ']);
+    });
   });
 
   test('says which browser it is, and not which app', () {

@@ -28,6 +28,9 @@ String linkLabel(Uri address) {
     return _hidden.hasMatch(decoded) ? short : decoded;
   } on ArgumentError {
     return short;
+  } on FormatException {
+    // Older sites write é as `%E9`, which is not UTF-8.
+    return short;
   }
 }
 

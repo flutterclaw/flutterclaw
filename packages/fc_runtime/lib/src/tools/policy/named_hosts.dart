@@ -1,3 +1,5 @@
+import 'package:fc_core/fc_core.dart';
+
 import '../net/host_kind.dart';
 import 'command_patterns.dart' show networkCode;
 import 'shell_syntax.dart';
@@ -32,11 +34,9 @@ String? _hostIn(String word) {
   if (end >= 0) rest = rest.substring(0, end);
   rest = rest.substring(rest.lastIndexOf('@') + 1);
   if (rest.contains('%') && !rest.contains(':')) {
-    try {
-      rest = Uri.decodeComponent(rest);
-    } on ArgumentError {
-      return null;
-    }
+    final plain = decodedPart(rest);
+    if (plain == null) return null;
+    rest = plain;
   }
   if (rest.startsWith('[')) {
     final close = rest.indexOf(']');

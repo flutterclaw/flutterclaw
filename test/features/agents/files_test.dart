@@ -164,6 +164,28 @@ void main() {
     expect(find.byType(FcCodeBlock), findsOneWidget);
   });
 
+  for (final (link, file) in [
+    ('d%C3%ADa%201.md', 'trips/día 1.md'),
+    ('../ma%F1ana.md', 'mañana.md'),
+    // Outside of what the agent has.
+    ('../../other.md', 'trips/plan.md'),
+  ]) {
+    testWidgets('the link $link in trips/plan.md leads to $file', (
+      tester,
+    ) async {
+      app.thisPhone.agents
+        ..addFile('default', 'trips/plan.md', 'Read [this]($link).')
+        ..addFile('default', file, 'Read [this]($link).');
+      await app.pump(
+        tester,
+        at: at(const [FileSpot('phone', 'default', 'trips/plan.md')]),
+      );
+      await tester.tapOnText(find.textRange.ofSubstring('this'));
+      await tester.pumpAndSettle();
+      expect(app.opened, FileSpot('phone', 'default', file));
+    });
+  }
+
   testWidgets('what is not text is not shown as text', (tester) async {
     app.thisPhone.agents.contents[('default', 'data.txt')] = [1, 0, 2, 0];
     await app.pump(
