@@ -83,6 +83,7 @@ void main() {
         at: at(const [AgentSpot('phone', 'default')]),
         look: const FcLook(DesignLanguage.material, size: Size(412, 1800)),
       );
+      await tester.reach('Advanced');
       expect(
         find.descendant(
           of: find.widgetWithText(FcRow, 'Model'),

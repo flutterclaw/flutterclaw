@@ -1044,7 +1044,7 @@
   "routinesFailAfter": "The agent has answered, see below. What went wrong came after that, such as sending the result.",
   "routinesOpenAccounts": "Open accounts",
   "@routinesOpenAccounts": {
-    "description": "Button. Opens the page “Models and accounts”"
+    "description": "Button. Opens the page “AI account”"
   },
   "routinesChange": "Change the routine",
   "routinesMayNone": "Nothing",

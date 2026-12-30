@@ -262,7 +262,8 @@ class CoverView extends StatelessWidget {
       ],
       empty: StandIn(
         from: Standing.inCover(index, 0),
-        open: ThisPhoneSpot.new,
+        // The first row of the list.
+        open: AccountsSpot.new,
         grouped: true,
         nothing: const SizedBox.shrink(),
       ),

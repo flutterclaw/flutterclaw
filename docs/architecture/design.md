@@ -96,8 +96,8 @@ Chats (n)      Server            Routines      Agents            four destinatio
 ```
 
 This phone is a server first. Being a client of other machines is the smaller part, so what is
-about them stands at the end of the settings, and no page sends anybody to a computer because
-something is missing here.
+about them stands under *Advanced* in the settings, and no page sends anybody to a computer
+because something is missing here.
 
 - **Chats** is a list of chats of one machine or of all of them, with a composer at
   the bottom, so that writing starts a new chat with one tap.
@@ -114,7 +114,7 @@ something is missing here.
   On an iPhone the page also says what ends it there. *Server mode* is below the switches on iOS, and *Dim the screen* below
   the power on Android: a black page that keeps the screen on, with the time and how the agents are,
   everything at another place every minute, so that nothing burns in
-  ([energy.md](energy.md#server-mode)). *This phone* in the settings opens the
+  ([energy.md](energy.md#server-mode)). *Server* under *Advanced* in the settings opens the
   same page.
 - **The test** of the server looks at each part anew when the page opens: does the account
   answer, are the messengers connected, does the gateway answer at its own address in the
@@ -122,8 +122,12 @@ something is missing here.
   last, is there space. Each problem opens the page or the question that mends it, and is looked
   at again when the user comes back.
 - **Routines** are grouped: needs attention, scheduled, paused, finished.
-- **Agents** are grouped by machine. An agent page has overview, personality, model,
-  skills, memory, files, what it can use, when it asks. *When it asks* lists
+- **Agents** are grouped by machine. An agent page has its orb and name, *New chat*, its
+  chats and routines, and under *Who … is* personality, memory and skills. Files, model,
+  what it can use and when it asks are what few people change: they are folded into one row,
+  *Advanced*, at the end. It opens by itself while the account of the model needs the user,
+  and the row of the model says why. On the second step of *New agent* the model stands last,
+  too. *When it asks* lists
   what the user has allowed this agent for good, and apart from that what one routine may do;
   each row names the thing ("Calendar"), what exactly is allowed, and how to take it back. It
   also leads to *Rules for all agents*: "No rule", "Allow", "Ask" or "Never" for each set of
@@ -139,9 +143,11 @@ something is missing here.
   The pages of memory and skills say when the tools for them are turned off, and lead there.
   In lists of what an agent may do, here and in routines, a tool has a name that tells of
   no time (`nameOfTool`: "Search the web"); "Searching the web" is said only while it does.
-- **Settings**: This phone · Models and accounts · What agents can use · Usage · Notifications ·
-  Voice · Appearance · Privacy · Storage and backup · Help · Advanced · About, and as the last group
-  *Other machines*: Machines.
+- **Settings** are short groups, what matters most first: what needs the user, only while there
+  is something · AI account, Usage · Notifications, Voice, Appearance · Privacy, What agents can
+  use, Storage and backup · Help, About · and last, alone, *Advanced*. That page begins with
+  *Server* (with its state), *Machines* and *Log*, and goes on with the settings that have no
+  page of their own. A page further down, opened from elsewhere, marks the row that leads to it.
 - Search is the trailing tab on iOS and the bar on top of each destination on Android. Before
   anything is typed iOS shows the agents there, like the apps that Spotlight proposes.
 - A page about an agent, a machine, a device, an account, a service or a messenger begins with
@@ -168,7 +174,7 @@ The rail also holds the one floating button: the main action of the list that is
 Beside a list there is always a page. On iOS the rows of such a list have no arrows, as in the
 apps of the system: the chosen one says what is open. While nothing was chosen, Chats has a new
 chat there, with the only composer of the window, Server who has access, Agents the agent the
-user writes with, and the settings *This phone*. Such a page is nobody's choice (`AppNavigator.standIn`) until the
+user writes with, and the settings *AI account*, their first row. Such a page is nobody's choice (`AppNavigator.standIn`) until the
 user begins something in it: a window with one pane shows the list instead, and it does not
 come back after the app was ended.
 

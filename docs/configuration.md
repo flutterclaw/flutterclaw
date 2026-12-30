@@ -4,7 +4,7 @@ At the end, you know where your data is and what every setting does.
 
 ## Change a setting
 
-Most of what you want has a page of its own: **Server**, **Models and accounts**, **Messengers**, **Services**,
+Most of what you want has a page of its own: **Server**, **AI account**, **Messengers**, **Services**,
 the page of an agent. For the rest, open **Settings**, **Advanced**. What many people change stands on top there and is
 called what it does, such as **When agents can be reached**; the others have the names that Hermes uses. The search
 finds both by the names below. A Hermes or OpenClaw client that may **Change agents and settings** can change many of

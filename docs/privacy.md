@@ -20,7 +20,7 @@ chats, and it holds no keys. With a password, all of it is encrypted, the keys t
 | What | To whom | When |
 |---|---|---|
 | Your messages, pictures and files, and what an agent reads or finds out while it works for you | The AI provider you chose, or your own model server | Each time an agent works |
-| Voice notes and recordings | The first company you connected that can write them down, or what you chose under **Settings, Models and accounts, Voice notes and pictures**. With **Only this phone** they stay here | When one comes with a message and the model cannot hear |
+| Voice notes and recordings | The first company you connected that can write them down, or what you chose under **Settings, AI account, Voice notes and pictures**. With **Only this phone** they stay here | When one comes with a message and the model cannot hear |
 | The description of a picture, and pictures to change | The first company you connected that makes pictures, or the one you chose there | When an agent makes a picture |
 | Search words | The search service: DuckDuckGo, or the one you set | When an agent searches the web |
 | The address of your connection and all that stands in the web address, as with any browser | Web pages an agent opens | When an agent reads the web |

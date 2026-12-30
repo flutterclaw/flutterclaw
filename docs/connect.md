@@ -125,7 +125,7 @@ gateway of the computer does not know the chat, and leads back to the phone.
 
 ## The phone to your machines
 
-Open **Settings**, **Machines**, **Connect a machine**. Type an address such as `192.168.1.20`, paste a link or a setup
+Open **Settings**, **Advanced**, **Machines**, **Connect a machine**. Type an address such as `192.168.1.20`, paste a link or a setup
 code, or choose **Scan a code**. You need no port unless you changed it. **How do I find this?** helps in the app.
 
 ### A Hermes machine
@@ -185,7 +185,7 @@ number on the other phone.
 
 ### Lend your phone to the agents there
 
-Open **Settings**, **Machines**, the machine, **Lend this phone**. Set each ability to **Off**, **Ask** or **On**.
+Open **Settings**, **Advanced**, **Machines**, the machine, **Lend this phone**. Set each ability to **Off**, **Ask** or **On**.
 **What happened** lists everything that was read or done, for 90 days.
 
 A Hermes machine can use calendar, reminders, contacts, location, health, alarms and Linux. For
