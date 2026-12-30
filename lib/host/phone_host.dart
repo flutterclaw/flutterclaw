@@ -32,6 +32,7 @@ import '../app/needs_you.dart';
 import '../app/services/lending_desk.dart';
 import '../app/services/linux_home.dart';
 import '../app/services/notices.dart';
+import '../app/services/own_recognition.dart' show OwnTranscriber;
 import '../app/state/preferences.dart';
 import '../local/this_phone.dart' show AgentProfile;
 import '../words/words.dart';
@@ -66,6 +67,7 @@ final class PhoneHost implements HostServices {
     required this._phrases,
     required this._isAndroid,
     required this._spokenLanguage,
+    required this._ownTranscriber,
     required this.speechSynthesis,
     required DateTime Function() now,
     required bool hasSandbox,
@@ -174,6 +176,7 @@ final class PhoneHost implements HostServices {
     PhoneSecrets? secrets,
     Future<void> Function()? closeTools,
     String? Function()? spokenLanguage,
+    OwnTranscriber? ownTranscriber,
     SpeechSynthesis? speechSynthesis,
     DateTime Function() now = DateTime.now,
     Duration patience = const Duration(seconds: 2),
@@ -195,6 +198,7 @@ final class PhoneHost implements HostServices {
       closeTools: closeTools,
       preferences: preferences,
       spokenLanguage: spokenLanguage,
+      ownTranscriber: ownTranscriber,
       speechSynthesis: speechSynthesis,
       phrases: phrases,
       isAndroid: isAndroid,
@@ -235,6 +239,9 @@ final class PhoneHost implements HostServices {
 
   /// The language the user speaks, if they have said so.
   final String? Function()? _spokenLanguage;
+
+  /// Asked before the system.
+  final OwnTranscriber? _ownTranscriber;
 
   @override
   final SpeechSynthesis? speechSynthesis;
@@ -297,6 +304,16 @@ final class PhoneHost implements HostServices {
     CancelToken? cancel,
   }) async {
     if (cancel?.isCancelled ?? false) return null;
+    final own = await _ownTranscriber?.call(
+      path,
+      language: language,
+      cancel: cancel,
+    );
+    if (cancel?.isCancelled ?? false) return null;
+    if (own != null) {
+      _preferences.hasMissedVoice.value = false;
+      return own;
+    }
     // The next recording waits until this one is done or given up.
     final stopListening = cancel?.onCancel((_) => unawaited(_giveUp(path)));
     String? said;

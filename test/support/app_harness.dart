@@ -116,6 +116,7 @@ final class TestApp {
   final FakeNotices notices = FakeNotices();
   final FakeLinux linux = FakeLinux();
   final FakeSpeech speech = FakeSpeech();
+  final FakeOwnRecognition ownRecognition = FakeOwnRecognition();
   final FakeCallLine line = FakeCallLine();
   final FakeRecordings recordings = FakeRecordings();
   final FakeWebPictures webPictures = FakeWebPictures();
@@ -140,6 +141,7 @@ final class TestApp {
     notices: notices,
     linux: linux,
     speech: speech,
+    ownRecognition: ownRecognition,
     line: line,
     recordings: recordings,
     webPictures: webPictures,

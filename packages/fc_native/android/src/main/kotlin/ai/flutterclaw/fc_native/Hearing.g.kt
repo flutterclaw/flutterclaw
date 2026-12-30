@@ -282,6 +282,17 @@ interface HearingHostApi {
    * know. On Android the player looks into the file by itself.
    */
   suspend fun playable(path: String): String?
+  /**
+   * Writes the sound of the file at [path] to a new file at [to], as TinyASR
+   * listens to it: 16000 samples per second for one ear, 16 bits, little endian.
+   * False for a kind of file that the phone does not know, and before Android 10.
+   */
+  suspend fun decode(path: String, to: String): Boolean
+  /**
+   * Where the functions of TinyASR are in memory, as `FcEar` lists them. Null on
+   * Android, which has them in a library of its own.
+   */
+  fun engine(): Long?
   /** Turns no microphone on and asks for no permission. */
   suspend fun languages(): HeardLanguages
 
@@ -346,6 +357,41 @@ interface HearingHostApi {
               }
               reply.reply(wrapped)
             }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.HearingHostApi.decode$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val pathArg = args[0] as String
+            val toArg = args[1] as String
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.decode(pathArg, toArg))
+              } catch (exception: Throwable) {
+                HearingPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.HearingHostApi.engine$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.engine())
+            } catch (exception: Throwable) {
+              HearingPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
           }
         } else {
           channel.setMessageHandler(null)

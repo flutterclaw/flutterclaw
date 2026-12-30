@@ -21,9 +21,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** Writes down recordings with the recognition that works on the phone itself. */
@@ -65,6 +67,26 @@ internal class Hearing(
 
     /** ExoPlayer looks into a file and does not go by its name. */
     override suspend fun playable(path: String): String? = path
+
+    override suspend fun decode(path: String, to: String): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+        return withContext(worker) {
+            try {
+                File(to).outputStream().buffered().use { SoundDecoder.decode(File(path), it) { isActive } }
+                true
+            } catch (error: IOException) {
+                Log.w(TAG, "A recording could not be read: ${error.message}")
+                false
+            } catch (error: RuntimeException) {
+                // As in `hear`.
+                Log.w(TAG, "A recording could not be decoded", error)
+                false
+            }
+        }
+    }
+
+    /** Dart opens `libtinyasr.so` itself. */
+    override fun engine(): Long? = null
 
     override suspend fun languages(): HeardLanguages = Languages(context).find()
 

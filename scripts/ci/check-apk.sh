@@ -55,7 +55,7 @@ done < <(sed -n 's/.*:foregroundServiceType([^)]*)=//p' "$work/manifest.txt" | s
   grep -vx -e 0x00000090 -e 0x00000002)
 
 for abi in $(cut -d/ -f2 <<< "$libraries" | sort -u); do
-  for name in libproot.so libproot-loader.so libfcproc.so; do
+  for name in libproot.so libproot-loader.so libfcproc.so libtinyasr.so; do
     grep -qx "lib/$abi/$name" <<< "$libraries" || fail "$name is missing for $abi"
   done
 done

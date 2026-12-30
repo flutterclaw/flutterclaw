@@ -73,9 +73,11 @@ class LineTest : PhoneTest() {
     }
 
     private val sounds = mutableListOf<Sound>()
+    private val kinds = mutableListOf<Boolean>()
     private var isAllowed = CompletableDeferred(true)
     private var refusal: NativeError? = null
-    private val line = Line(Handler(Looper.getMainLooper()), { isAllowed.await() }, Dispatchers.Unconfined) {
+    private val line = Line(Handler(Looper.getMainLooper()), { isAllowed.await() }, Dispatchers.Unconfined) { isCall ->
+        kinds += isCall
         refusal?.let { throw it }
         Sound().also(sounds::add)
     }
@@ -84,8 +86,8 @@ class LineTest : PhoneTest() {
     @After
     fun hangUp() = line.stop()
 
-    private fun starting(): Deferred<Unit> = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
-        .async { line.start() }
+    private fun starting(isCall: Boolean = true): Deferred<Unit> = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
+        .async { line.start(isCall) }
         .also { settle() }
 
     private fun start(): Sound {
@@ -112,6 +114,16 @@ class LineTest : PhoneTest() {
         val pieces = events.map { assertIs<LineHeard>(it).pcm }
         assertEquals(listOf<Byte>(1, 2), pieces.map { it.first() })
         assertEquals(LinePump.HEARD_BYTES, pieces.first().size)
+    }
+
+    @Test
+    fun `the microphone alone is no call`() {
+        starting(isCall = false).getCompleted()
+        sounds.single().spoken += ByteArray(LinePump.HEARD_BYTES) { 1 }
+        waitForEvents(1)
+        start()
+        assertEquals(listOf(false, true), kinds)
+        assertEquals(0, sounds.first().released.count)
     }
 
     @Test

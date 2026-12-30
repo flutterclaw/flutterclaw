@@ -631,7 +631,11 @@ protocol LineHostApi {
   /// with `permission` when the user does not allow it, with `background` when it
   /// cannot be asked for now, and with `failed` when something else holds the
   /// microphone. A call that is open already ends.
-  func start() async throws
+  ///
+  /// Without [isCall] only the microphone is needed: nothing is played, the sound
+  /// goes the way it went before, and what is heard is not made for the ears of
+  /// somebody else.
+  func start(isCall: Bool) async throws
   /// Plays [pcm], 24000 samples per second, after everything given before.
   func play(pcm: FlutterStandardTypedData) throws
   /// Silence at once. What was given before is not played.
@@ -665,12 +669,18 @@ class LineHostApiSetup {
     /// with `permission` when the user does not allow it, with `background` when it
     /// cannot be asked for now, and with `failed` when something else holds the
     /// microphone. A call that is open already ends.
+    ///
+    /// Without [isCall] only the microphone is needed: nothing is played, the sound
+    /// goes the way it went before, and what is heard is not made for the ears of
+    /// somebody else.
     let startChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.LineHostApi.start\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
-      startChannel.setMessageHandler { _, reply in
+      startChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let isCallArg = args[0] as! Bool
         Task { @MainActor in
           do {
-            try await api.start()
+            try await api.start(isCall: isCallArg)
             reply(wrapResult(nil))
           } catch {
             reply(wrapError(error))

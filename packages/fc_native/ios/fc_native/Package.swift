@@ -16,6 +16,7 @@ let package = Package(
     .target(
       name: "fc_native",
       dependencies: [
+        "FcEar",
         "FcVm",
         .product(name: "FlutterFramework", package: "FlutterFramework"),
       ],
@@ -25,6 +26,9 @@ let package = Package(
         .copy("Machine"),
       ]
     ),
+    // TinyASR, which turns speech into text. scripts/build-tinyasr.sh makes it.
+    .binaryTarget(name: "TinyAsr", path: "TinyAsr.xcframework"),
+    .target(name: "FcEar", dependencies: ["TinyAsr"]),
     // The machine for Linux, see tool/iphone_linux/README.md.
     .target(
       name: "FcVm",

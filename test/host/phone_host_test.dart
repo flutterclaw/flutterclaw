@@ -11,6 +11,8 @@ import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/testing.dart' show FakeHostTools;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/linux_home.dart';
+import 'package:flutterclaw/app/services/own_recognition.dart'
+    show OwnTranscriber;
 import 'package:flutterclaw/app/state/preferences.dart';
 import 'package:flutterclaw/host/kept_events.dart';
 import 'package:flutterclaw/host/phone_host.dart';
@@ -25,36 +27,41 @@ void main() {
   late bool areToolsClosed;
   late Preferences preferences;
 
-  Future<PhoneHost> start({bool isAndroid = true, NativeSystem? system}) =>
-      PhoneHost.create(
-        native: system == null
-            ? phone.native
-            : Native(
-                system: system,
-                notices: phone.notices,
-                lock: phone.lock,
-                device: phone.device,
-                posted: phone.posted,
-                places: phone.places,
-                papers: phone.papers,
-                hearing: phone.hearing,
-                voice: phone.voice,
-                line: phone.line,
-                playing: phone.playing,
-                speechFile: phone.speechFile,
-                sandbox: phone.sandbox,
-                screen: phone.screen,
-                pill: phone.pill,
-                intents: phone.intents,
-              ),
-        tools: tools,
-        closeTools: () async => areToolsClosed = true,
-        preferences: preferences,
-        spokenLanguage: () => 'ca-ES',
-        isAndroid: isAndroid,
-        secrets: PhoneSecrets(MemoryVault()),
-        patience: const Duration(milliseconds: 20),
-      );
+  Future<PhoneHost> start({
+    bool isAndroid = true,
+    NativeSystem? system,
+    OwnTranscriber? own,
+  }) => PhoneHost.create(
+    native: system == null
+        ? phone.native
+        : Native(
+            system: system,
+            notices: phone.notices,
+            lock: phone.lock,
+            device: phone.device,
+            posted: phone.posted,
+            places: phone.places,
+            papers: phone.papers,
+            hearing: phone.hearing,
+            ear: phone.ear,
+            voice: phone.voice,
+            line: phone.line,
+            playing: phone.playing,
+            speechFile: phone.speechFile,
+            sandbox: phone.sandbox,
+            screen: phone.screen,
+            pill: phone.pill,
+            intents: phone.intents,
+          ),
+    tools: tools,
+    closeTools: () async => areToolsClosed = true,
+    preferences: preferences,
+    spokenLanguage: () => 'ca-ES',
+    ownTranscriber: own,
+    isAndroid: isAndroid,
+    secrets: PhoneSecrets(MemoryVault()),
+    patience: const Duration(milliseconds: 20),
+  );
 
   /// A new state, as the system reports it.
   void become({bool isForeground = true, int battery = 80, bool? isCharging}) {
@@ -86,6 +93,19 @@ void main() {
     tools = FakeHostTools();
     areToolsClosed = false;
     preferences = Preferences.inMemory();
+  });
+
+  test('TinyASR writes a recording down before the system is asked', () async {
+    String? said = 'hola';
+    final host = await start(own: (path, {language, cancel}) async => said);
+    addTearDown(host.close);
+    phone.hearing.hears = 'Hello.';
+    preferences.hasMissedVoice.value = true;
+    expect(await host.transcribe('/a', mimeType: 'audio/ogg'), 'hola');
+    expect(phone.hearing.asked, isEmpty);
+    expect(preferences.hasMissedVoice.value, isFalse);
+    said = null;
+    expect(await host.transcribe('/a', mimeType: 'audio/ogg'), 'Hello.');
   });
 
   group('from the isolate of the agent', () {

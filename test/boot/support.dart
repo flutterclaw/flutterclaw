@@ -26,7 +26,7 @@ import 'package:flutterclaw/local/this_phone.dart';
 
 import '../support/fake_calls.dart';
 import '../support/fake_services.dart'
-    show FakeOutside, FakeRecordings, FakeSpeech;
+    show FakeOutside, FakeOwnRecognition, FakeRecordings, FakeSpeech;
 
 /// The keychain of a phone, which stays when the app is gone.
 final class MemoryVault implements SecretVault {
@@ -162,6 +162,7 @@ final class AppPhone {
     return PhoneParts(
       phone: phone,
       speech: speech,
+      ownRecognition: FakeOwnRecognition(),
       line: line,
       recordings: recordings,
       outside: outside,

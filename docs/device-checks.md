@@ -38,6 +38,10 @@ last, and both phones do them at the same time.
    some minutes, write `/stop` and dictate at once: it works without a wait.
 10. On an iPhone, or an Android phone, where offline dictation is missing for the language: with *Only this phone* the agent
     says that it cannot hear, and dictating without a network says that it needs the internet.
+    Then turn on *Recognize speech with TinyASR* on the page *Voice* with a network, wait for *Ready* and go to flight mode. Dictate, talk
+    with an agent and play it a voice note: all three work, the words appear while you speak, and with the oldest phone they keep up with
+    you. Do it with Bluetooth headphones too, and with music that plays: it comes back afterwards. Turn it off in the middle of
+    a download, and choose another language: the page offers its download, and the phone listens until then.
 
 ### Other apps, web and network
 

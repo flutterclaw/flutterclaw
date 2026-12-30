@@ -122,6 +122,19 @@ final class SoundDesk {
     return _mutex.run(() => _apply(isForced: use != SoundUse.talk));
   }
 
+  /// For a microphone of our own, while [SoundUse.hearing] is taken. Nobody else
+  /// sets up the sound for it.
+  Future<void> setUpHearing() => _mutex.run(() async {
+    if (!_uses.contains(SoundUse.hearing)) return;
+    try {
+      final session = await _opened();
+      _current = null;
+      if (await session.take(SoundUse.hearing)) _current = SoundUse.hearing;
+    } on Exception catch (error) {
+      _log.warning('setting up the microphone: ${kindOf(error)}');
+    }
+  });
+
   Future<void> release(SoundUse use) async {
     if (!_uses.remove(use)) return;
     _update();

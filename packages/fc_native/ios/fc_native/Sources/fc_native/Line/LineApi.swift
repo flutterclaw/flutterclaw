@@ -11,7 +11,7 @@ final class LineApi: @preconcurrency LineHostApi {
 
   func events() -> AsyncThrowingStream<any LineEvent, any Error> { line.events.stream() }
 
-  func start() async throws { try await line.start() }
+  func start(isCall: Bool) async throws { try await line.start(isCall: isCall) }
 
   func play(pcm: FlutterStandardTypedData) { line.play(pcm.data) }
 

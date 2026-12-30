@@ -6,6 +6,7 @@ import 'package:flutterclaw/app/services/linux_home.dart';
 import 'package:flutterclaw/app/services/nearby_machines.dart';
 import 'package:flutterclaw/app/services/notices.dart';
 import 'package:flutterclaw/app/services/outside.dart';
+import 'package:flutterclaw/app/services/own_recognition.dart';
 import 'package:flutterclaw/app/services/recordings.dart';
 import 'package:flutterclaw/app/services/server_watch.dart';
 import 'package:flutterclaw/app/services/speech.dart';
@@ -65,6 +66,26 @@ final class FakeLinux implements LinuxHome {
   Future<void> remove() async {
     calls.add('remove');
     state.value = const LinuxMissing(downloadBytes: 4 << 20);
+  }
+}
+
+final class FakeOwnRecognition implements OwnRecognition {
+  @override
+  final LiveValue<OwnRecognitionState> state = LiveValue(
+    const OwnRecognitionOff(32 * 1000 * 1000),
+  );
+  final List<String> calls = [];
+
+  @override
+  Future<void> turnOn() async {
+    calls.add('on');
+    state.value = const OwnRecognitionLoading(0.4);
+  }
+
+  @override
+  Future<void> turnOff() async {
+    calls.add('off');
+    state.value = const OwnRecognitionOff(32 * 1000 * 1000);
   }
 }
 

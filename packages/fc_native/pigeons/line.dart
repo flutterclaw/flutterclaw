@@ -1,4 +1,5 @@
-// The microphone and the loudspeaker for a live call with an agent. Generate with
+// The microphone and the loudspeaker for a live call with an agent, and the
+// microphone alone for TinyASR. Generate with
 // tool/gen_pigeon.sh.
 import 'package:pigeon/pigeon.dart';
 
@@ -30,8 +31,12 @@ abstract class LineHostApi {
   /// with `permission` when the user does not allow it, with `background` when it
   /// cannot be asked for now, and with `failed` when something else holds the
   /// microphone. A call that is open already ends.
+  ///
+  /// Without [isCall] only the microphone is needed: nothing is played, the sound
+  /// goes the way it went before, and what is heard is not made for the ears of
+  /// somebody else.
   @async
-  void start();
+  void start(bool isCall);
 
   /// Plays [pcm], 24000 samples per second, after everything given before.
   void play(Uint8List pcm);

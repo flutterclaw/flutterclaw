@@ -1,0 +1,4 @@
+module FcEar {
+  header "fc_ear.h"
+  export *
+}

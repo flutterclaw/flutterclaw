@@ -1,5 +1,6 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/app/services/own_recognition.dart';
 import 'package:flutterclaw/app/services/speech.dart';
 
 import 'accounts_world.dart';
@@ -73,6 +74,18 @@ void main() {
     expect(app.speech.isListening, isFalse);
     expect(_choices(app), ['transcribe by local']);
     expect(_says(words.accountsMediaPhone), findsOneWidget);
+  });
+
+  testWidgets('with TinyASR also a phone whose system cannot', (tester) async {
+    final app = await _open(
+      tester,
+      sound: const MediaSetup(providers: ['openai']),
+    );
+    app.ownRecognition.state.value = const OwnRecognitionReady();
+    await tester.pumpAndSettle();
+    await _tap(tester, words.accountsVoiceNotes);
+    await _tap(tester, words.accountsMediaPhone);
+    expect(_choices(app), ['transcribe by local']);
   });
 
   testWidgets('it is said when the phone lacks the language', (tester) async {

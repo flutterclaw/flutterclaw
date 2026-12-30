@@ -268,6 +268,13 @@ protocol HearingHostApi {
   /// file; whoever asks removes it. Null for a kind of file that the phone does not
   /// know. On Android the player looks into the file by itself.
   func playable(path: String) async throws -> String?
+  /// Writes the sound of the file at [path] to a new file at [to], as TinyASR
+  /// listens to it: 16000 samples per second for one ear, 16 bits, little endian.
+  /// False for a kind of file that the phone does not know, and before Android 10.
+  func decode(path: String, to: String) async throws -> Bool
+  /// Where the functions of TinyASR are in memory, as `FcEar` lists them. Null on
+  /// Android, which has them in a library of its own.
+  func engine() throws -> Int64?
   /// Turns no microphone on and asks for no permission.
   func languages() async throws -> HeardLanguages
 }
@@ -342,6 +349,42 @@ class HearingHostApiSetup {
       }
     } else {
       playableChannel.setMessageHandler(nil)
+    }
+    /// Writes the sound of the file at [path] to a new file at [to], as TinyASR
+    /// listens to it: 16000 samples per second for one ear, 16 bits, little endian.
+    /// False for a kind of file that the phone does not know, and before Android 10.
+    let decodeChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.HearingHostApi.decode\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      decodeChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let pathArg = args[0] as! String
+        let toArg = args[1] as! String
+        Task { @MainActor in
+          do {
+            let result = try await api.decode(path: pathArg, to: toArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      decodeChannel.setMessageHandler(nil)
+    }
+    /// Where the functions of TinyASR are in memory, as `FcEar` lists them. Null on
+    /// Android, which has them in a library of its own.
+    let engineChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.HearingHostApi.engine\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      engineChannel.setMessageHandler { _, reply in
+        do {
+          let result = try api.engine()
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      engineChannel.setMessageHandler(nil)
     }
     /// Turns no microphone on and asks for no permission.
     let languagesChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.HearingHostApi.languages\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)

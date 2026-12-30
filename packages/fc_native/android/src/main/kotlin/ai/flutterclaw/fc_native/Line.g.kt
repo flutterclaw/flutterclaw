@@ -570,8 +570,12 @@ interface LineHostApi {
    * with `permission` when the user does not allow it, with `background` when it
    * cannot be asked for now, and with `failed` when something else holds the
    * microphone. A call that is open already ends.
+   *
+   * Without [isCall] only the microphone is needed: nothing is played, the sound
+   * goes the way it went before, and what is heard is not made for the ears of
+   * somebody else.
    */
-  suspend fun start()
+  suspend fun start(isCall: Boolean)
   /** Plays [pcm], 24000 samples per second, after everything given before. */
   fun play(pcm: ByteArray)
   /** Silence at once. What was given before is not played. */
@@ -603,10 +607,12 @@ interface LineHostApi {
       run {
         val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.LineHostApi.start$separatedMessageChannelSuffix", codec)
         if (api != null) {
-          channel.setMessageHandler { _, reply ->
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val isCallArg = args[0] as Boolean
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                api.start()
+                api.start(isCallArg)
                 listOf(null)
               } catch (exception: Throwable) {
                 LinePigeonUtils.wrapError(exception)

@@ -12,6 +12,7 @@ import '../talk/talk_desk.dart';
 import 'choice_sheet.dart';
 import 'language_names.dart';
 import 'live_calls_section.dart';
+import 'own_recognition_section.dart';
 import 'voice_preferences.dart';
 
 /// How the app listens and speaks.
@@ -243,6 +244,7 @@ class _VoicePageState extends ConsumerState<VoicePage> {
             ],
           ),
         ),
+        const SliverToBoxAdapter(child: OwnRecognitionSection()),
         const SliverToBoxAdapter(child: LiveCallsSection()),
         const SliverSafeArea(top: false, sliver: SliverToBoxAdapter()),
       ],

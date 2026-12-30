@@ -12439,6 +12439,46 @@ class WordsHi extends Words {
   String get settingsVoiceSameAsPhone => 'फ़ोन वाली ही';
 
   @override
+  String get settingsHear => 'Recognize speech with TinyASR';
+
+  @override
+  String get settingsHearText =>
+      'TinyASR turns what you say into text in this app, also without the internet. It hears you when you dictate or talk, and voice messages when the phone writes them down. When you turn it off, the download is deleted.';
+
+  @override
+  String settingsHearSize(String size) {
+    return 'Downloads $size for the language you speak';
+  }
+
+  @override
+  String settingsHearLoading(String percent) {
+    return 'Downloading, $percent';
+  }
+
+  @override
+  String get settingsHearReady => 'Ready';
+
+  @override
+  String settingsHearOther(String size) {
+    return 'For the language you speak now, it needs a download of $size. Until then, the phone listens.';
+  }
+
+  @override
+  String get settingsHearNoConnection =>
+      'The download did not work. Check your connection. Until then, the phone listens.';
+
+  @override
+  String get settingsHearNoSpace =>
+      'The download could not be saved. Delete something from the phone. Until then, the phone listens.';
+
+  @override
+  String get settingsHearUnknown =>
+      'TinyASR does not know the language you speak. The phone listens.';
+
+  @override
+  String get settingsHearDownload => 'Download';
+
+  @override
   String get settingsCalls => 'लाइव कॉल';
 
   @override
@@ -12553,6 +12593,10 @@ class WordsHi extends Words {
   @override
   String get settingsPrivacySpeechAndroid =>
       'आपकी बोली हुई बात फ़ोन की स्पीच सेवा में टेक्स्ट बनती है, जो अक्सर Google की होती है। वह अपने सर्वर का इस्तेमाल कर सकती है।';
+
+  @override
+  String get settingsPrivacySpeechOwn =>
+      'Speech becomes text in this app, with TinyASR. The sound does not leave the phone.';
 
   @override
   String get settingsPrivacyMachines => 'आपकी मशीनें';

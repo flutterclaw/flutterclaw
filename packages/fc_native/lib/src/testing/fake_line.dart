@@ -22,6 +22,9 @@ final class FakeLine implements NativeLine {
   bool isOn = false;
   bool isMuted = false;
 
+  /// Whether the last [start] was for a call.
+  bool? isCall;
+
   bool get isHeard => _events.hasListener;
 
   /// The microphone hears [pcm].
@@ -42,9 +45,10 @@ final class FakeLine implements NativeLine {
   Stream<LineEvent> get events => _events.stream;
 
   @override
-  Future<void> start() async {
+  Future<void> start({bool isCall = true}) async {
     if (error case final error?) throw error;
     starts++;
+    this.isCall = isCall;
     isOn = true;
     isMuted = false;
   }

@@ -13,6 +13,7 @@ import 'log_book.dart';
 import 'nearby_machines.dart';
 import 'notices.dart';
 import 'outside.dart';
+import 'own_recognition.dart';
 import 'recordings.dart';
 import 'server_watch.dart';
 import 'speech.dart';
@@ -36,6 +37,7 @@ final class AppServices {
     required this.notices,
     required this.linux,
     required this.speech,
+    required this.ownRecognition,
     required this.line,
     required this.recordings,
     required this.webPictures,
@@ -56,6 +58,7 @@ final class AppServices {
   final Notices notices;
   final LinuxHome linux;
   final Speech speech;
+  final OwnRecognition ownRecognition;
   final CallLine line;
   final Recordings recordings;
   final WebPictures webPictures;
@@ -78,6 +81,7 @@ final class AppServices {
     noticesProvider.overrideWithValue(notices),
     linuxProvider.overrideWithValue(linux),
     speechProvider.overrideWithValue(speech),
+    ownRecognitionProvider.overrideWithValue(ownRecognition),
     lineProvider.overrideWithValue(line),
     recordingsProvider.overrideWithValue(recordings),
     webPicturesProvider.overrideWithValue(webPictures),
@@ -136,6 +140,9 @@ final lendingProvider = _given<LendingDesk>();
 final noticesProvider = _given<Notices>();
 final linuxProvider = _given<LinuxHome>();
 final speechProvider = _given<Speech>();
+
+/// TinyASR, which the user can turn on.
+final ownRecognitionProvider = _given<OwnRecognition>();
 
 /// The microphone and the loudspeaker of a live call.
 final lineProvider = _given<CallLine>();

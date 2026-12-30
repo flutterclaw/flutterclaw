@@ -19,6 +19,10 @@ extension type VoicePreferences(Preferences _all) {
   Preference<bool> get sendsDictated =>
       _all.flag('settings.voice.sendDictated', or: true);
 
+  /// Whether TinyASR turns speech into text where it can.
+  Preference<bool> get usesTinyAsr =>
+      _all.flag('settings.voice.tinyasr', or: false);
+
   double get speed => double.tryParse(speedText.value ?? '') ?? 1;
 
   set speed(double value) =>

@@ -15,6 +15,7 @@ import 'package:path/path.dart' as p;
 
 import '../../app/services/call_line.dart';
 import '../../app/services/outside.dart';
+import '../../app/services/own_recognition.dart';
 import '../../app/services/recordings.dart';
 import '../../app/services/speech.dart';
 import '../../app/state/preferences.dart';
@@ -33,6 +34,10 @@ import '../../device/speech/recognizer.dart';
 import '../../device/speech/sound.dart';
 import '../../device/speech/sound_session.dart';
 import '../../device/speech/system_voice.dart';
+import '../../device/speech/tinyasr/model_store.dart';
+import '../../device/speech/tinyasr/packs.dart';
+import '../../device/speech/tinyasr/tiny_asr.dart';
+import '../../device/speech/tinyasr/tiny_recognizer.dart';
 import '../../device/speech/voice_engine.dart';
 import '../../device/web/kept_sign_ins.dart';
 import '../../device/web/old_sign_ins.dart';
@@ -48,11 +53,13 @@ final class PhoneParts {
   const PhoneParts({
     required this.phone,
     required this.speech,
+    required this.ownRecognition,
     required this.line,
     required this.recordings,
     required this.outside,
     required this.files,
     required this.isInTalk,
+    this.transcribe,
     this.wrap = _asItIs,
     this.settle = _settled,
     this.close = _nothing,
@@ -60,6 +67,7 @@ final class PhoneParts {
 
   final Phone phone;
   final Speech speech;
+  final OwnRecognition ownRecognition;
   final CallLine line;
   final Recordings recordings;
   final Outside outside;
@@ -69,6 +77,10 @@ final class PhoneParts {
 
   /// Whether the user and an agent talk.
   final Live<bool> isInTalk;
+
+  /// Writes down what is said in a file with [ownRecognition]. Null when the
+  /// system has to.
+  final OwnTranscriber? transcribe;
 
   /// Lies around all pages. Agents take pictures there.
   final TransitionBuilder wrap;
@@ -160,6 +172,14 @@ PhoneMaker realPhone({
     voiceId: voice.voiceId.value,
     speed: voice.speed,
   );
+  final tiny = TinyAsr(
+    ear: native.ear,
+    store: ModelStore(paths.tinyAsr),
+    isOn: voice.usesTinyAsr,
+    language: () => choice().language,
+    languageChanges: voice.language.changes,
+    temporary: paths.temporary,
+  );
   final files = TemporaryFiles(
     base: () async => Directory(paths.temporary),
     clock: clock,
@@ -169,11 +189,23 @@ PhoneMaker realPhone({
       native.voice,
       nameOf: (number) => setting.words().bootVoice(number),
     ),
-    recognizer: SystemRecognizer(isAndroid: isAndroid),
+    recognizer: ChosenRecognizer(
+      system: SystemRecognizer(isAndroid: isAndroid),
+      tiny: tiny,
+      line: native.line,
+      sound: sound,
+    ),
     sound: sound,
     choice: choice,
-    languages: () async => (await native.hearing.languages()).all,
-    offline: () async => (await native.hearing.languages()).offline,
+    languages: () async => [
+      ...(await native.hearing.languages()).all,
+      // One that the system does not know can be chosen too, and downloaded.
+      if (tiny.state.value.isOn) ...tinyAsrLanguages,
+    ],
+    offline: () async {
+      final system = (await native.hearing.languages()).offline;
+      return tiny.isReady ? [...?system, ...tiny.languages] : system;
+    },
     keepAwake: ({required isOn}) => native.system.setKeepAwake(isOn),
     play: TonePlayer(files: files).play,
     clock: clock,
@@ -245,6 +277,8 @@ PhoneMaker realPhone({
   return PhoneParts(
     phone: phone,
     speech: speech,
+    ownRecognition: tiny,
+    transcribe: tiny.transcribe,
     line: line,
     recordings: recordings,
     outside: PhoneOutside(
@@ -277,6 +311,7 @@ PhoneMaker realPhone({
       await recordings.close();
       await line.close();
       await speech.close();
+      await tiny.close();
       await sound.close();
     },
   );

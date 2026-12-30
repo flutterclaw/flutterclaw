@@ -12066,6 +12066,46 @@ class WordsKo extends Words {
   String get settingsVoiceSameAsPhone => '휴대폰과 같음';
 
   @override
+  String get settingsHear => 'Recognize speech with TinyASR';
+
+  @override
+  String get settingsHearText =>
+      'TinyASR turns what you say into text in this app, also without the internet. It hears you when you dictate or talk, and voice messages when the phone writes them down. When you turn it off, the download is deleted.';
+
+  @override
+  String settingsHearSize(String size) {
+    return 'Downloads $size for the language you speak';
+  }
+
+  @override
+  String settingsHearLoading(String percent) {
+    return 'Downloading, $percent';
+  }
+
+  @override
+  String get settingsHearReady => 'Ready';
+
+  @override
+  String settingsHearOther(String size) {
+    return 'For the language you speak now, it needs a download of $size. Until then, the phone listens.';
+  }
+
+  @override
+  String get settingsHearNoConnection =>
+      'The download did not work. Check your connection. Until then, the phone listens.';
+
+  @override
+  String get settingsHearNoSpace =>
+      'The download could not be saved. Delete something from the phone. Until then, the phone listens.';
+
+  @override
+  String get settingsHearUnknown =>
+      'TinyASR does not know the language you speak. The phone listens.';
+
+  @override
+  String get settingsHearDownload => 'Download';
+
+  @override
   String get settingsCalls => '실시간 통화';
 
   @override
@@ -12176,6 +12216,10 @@ class WordsKo extends Words {
   @override
   String get settingsPrivacySpeechAndroid =>
       '음성은 휴대폰의 음성 서비스(대개 Google)에서 텍스트로 변환돼요. 이 서비스가 자체 서버를 사용할 수도 있어요.';
+
+  @override
+  String get settingsPrivacySpeechOwn =>
+      'Speech becomes text in this app, with TinyASR. The sound does not leave the phone.';
 
   @override
   String get settingsPrivacyMachines => '내 머신';

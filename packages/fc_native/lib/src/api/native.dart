@@ -1,6 +1,7 @@
 import 'package:meta/meta.dart';
 
 import 'native_device.dart';
+import 'native_ear.dart';
 import 'native_exception.dart';
 import 'native_hearing.dart';
 import 'native_intents.dart';
@@ -35,6 +36,7 @@ final class Native {
     required this.places,
     required this.papers,
     required this.hearing,
+    required this.ear,
     required this.voice,
     required this.line,
     required this.playing,
@@ -54,6 +56,7 @@ final class Native {
     places: PlatformPlaces(),
     papers: PlatformPapers(),
     hearing: PlatformHearing(),
+    ear: PlatformEar(),
     voice: PlatformSpeaker(),
     line: PlatformLine(),
     playing: PlatformPlaying(),
@@ -72,6 +75,7 @@ final class Native {
   final NativePlaces places;
   final NativePapers papers;
   final NativeHearing hearing;
+  final NativeEar ear;
   final NativeSpeaker voice;
   final NativeLine line;
   final NativePlaying playing;

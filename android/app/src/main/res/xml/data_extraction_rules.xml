@@ -22,6 +22,8 @@
         <exclude domain="file" path="flutterclaw/cache" />
         <!-- The sandbox of FlutterClaw 1. -->
         <exclude domain="file" path="sandbox" />
+        <!-- Large. TinyASR downloads it again. -->
+        <exclude domain="file" path="tinyasr/" />
     </cloud-backup>
     <device-transfer>
         <include domain="file" path="." />

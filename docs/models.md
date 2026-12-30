@@ -129,6 +129,11 @@ when no account can. That takes an iPhone or Android 13 or later, speech recogni
 and the permissions the phone asks for when you dictate for the first time. It listens for the language chosen under
 **Voice**. When the phone lacks that language or could not write down a recording, the app says so.
 
+**Settings**, **Voice**, **Recognize speech with TinyASR** does it without the recognition of the phone, from Android 10 on
+and without the internet. [TinyASR](https://github.com/dkaraush/tinyasr) is a small program inside the app. Turning it on
+downloads its model for the language you speak, about 30 to 40 MB; turning it off deletes that. It then hears you when you dictate
+and talk as well, but not in live calls. It knows about 75 languages. For others, and until the download is there, the phone does it.
+
 Both cost extra: a minute of speech well below one cent, a picture a few cents.
 
 ## Live calls

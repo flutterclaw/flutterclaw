@@ -12463,6 +12463,46 @@ class WordsEs extends Words {
   String get settingsVoiceSameAsPhone => 'El mismo del teléfono';
 
   @override
+  String get settingsHear => 'Reconocer la voz con TinyASR';
+
+  @override
+  String get settingsHearText =>
+      'TinyASR convierte lo que dices en texto dentro de esta app, también sin internet. Te escucha cuando dictas o hablas, y los mensajes de voz cuando los transcribe el teléfono. Si lo desactivas, se borra lo descargado.';
+
+  @override
+  String settingsHearSize(String size) {
+    return 'Descarga $size para el idioma en el que hablas';
+  }
+
+  @override
+  String settingsHearLoading(String percent) {
+    return 'Descargando, $percent';
+  }
+
+  @override
+  String get settingsHearReady => 'Listo';
+
+  @override
+  String settingsHearOther(String size) {
+    return 'Para el idioma en el que hablas ahora necesita descargar $size. Hasta entonces escucha el teléfono.';
+  }
+
+  @override
+  String get settingsHearNoConnection =>
+      'La descarga no ha funcionado. Revisa la conexión. Hasta entonces escucha el teléfono.';
+
+  @override
+  String get settingsHearNoSpace =>
+      'No se ha podido guardar la descarga. Borra algo del teléfono. Hasta entonces escucha el teléfono.';
+
+  @override
+  String get settingsHearUnknown =>
+      'TinyASR no conoce el idioma en el que hablas. Escucha el teléfono.';
+
+  @override
+  String get settingsHearDownload => 'Descargar';
+
+  @override
   String get settingsCalls => 'Llamadas en vivo';
 
   @override
@@ -12577,6 +12617,10 @@ class WordsEs extends Words {
   @override
   String get settingsPrivacySpeechAndroid =>
       'El servicio de voz de tu teléfono, a menudo el de Google, convierte la voz en texto. Puede usar sus servidores.';
+
+  @override
+  String get settingsPrivacySpeechOwn =>
+      'La voz se convierte en texto dentro de esta app, con TinyASR. El sonido no sale del teléfono.';
 
   @override
   String get settingsPrivacyMachines => 'Tus equipos';

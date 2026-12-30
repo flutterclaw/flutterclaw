@@ -57,6 +57,16 @@ abstract class HearingHostApi {
   @async
   String? playable(String path);
 
+  /// Writes the sound of the file at [path] to a new file at [to], as TinyASR
+  /// listens to it: 16000 samples per second for one ear, 16 bits, little endian.
+  /// False for a kind of file that the phone does not know, and before Android 10.
+  @async
+  bool decode(String path, String to);
+
+  /// Where the functions of TinyASR are in memory, as `FcEar` lists them. Null on
+  /// Android, which has them in a library of its own.
+  int? engine();
+
   /// Turns no microphone on and asks for no permission.
   @async
   HeardLanguages languages();

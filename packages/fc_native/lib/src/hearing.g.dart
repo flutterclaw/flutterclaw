@@ -263,6 +263,49 @@ class HearingHostApi {
     return pigeonVar_replyValue as String?;
   }
 
+  /// Writes the sound of the file at [path] to a new file at [to], as TinyASR
+  /// listens to it: 16000 samples per second for one ear, 16 bits, little endian.
+  /// False for a kind of file that the phone does not know, and before Android 10.
+  Future<bool> decode(String path, String to) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.HearingHostApi.decode$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[path, to],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
+
+  /// Where the functions of TinyASR are in memory, as `FcEar` lists them. Null on
+  /// Android, which has them in a library of its own.
+  Future<int?> engine() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.HearingHostApi.engine$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as int?;
+  }
+
   /// Turns no microphone on and asks for no permission.
   Future<HeardLanguages> languages() async {
     final pigeonVar_channelName =

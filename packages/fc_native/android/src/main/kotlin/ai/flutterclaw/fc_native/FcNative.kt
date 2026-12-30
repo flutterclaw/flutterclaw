@@ -21,6 +21,7 @@ import ai.flutterclaw.fc_native.engine.UiState
 import ai.flutterclaw.fc_native.engine.WindowFlags
 import ai.flutterclaw.fc_native.hearing.Hearing
 import ai.flutterclaw.fc_native.line.Line
+import ai.flutterclaw.fc_native.line.MicrophoneSound
 import ai.flutterclaw.fc_native.line.SystemLineSound
 import ai.flutterclaw.fc_native.lock.Absences
 import ai.flutterclaw.fc_native.lock.LockApi
@@ -277,7 +278,9 @@ internal class FcNative private constructor(private val context: Context) {
     private val lockApi by lazy { LockApi(Owner(context, ui, calls), absences, cover) }
     private val hearing by lazy { Hearing(context, permissions) }
     private val speaker = Speaker(main) { SystemVoiceMachine.open(context, it) }
-    private val line = Line(main, ::allowMicrophone) { SystemLineSound.open(context) }
+    private val line = Line(main, ::allowMicrophone) { isCall ->
+        if (isCall) SystemLineSound.open(context) else MicrophoneSound.open()
+    }
     private val speechFiles = SpeechFiles { SystemVoiceMachine.open(context, it) }
     private val deviceApi by lazy { DeviceApi(context, ui, calls, permissions, steps) }
 

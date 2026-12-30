@@ -1,7 +1,7 @@
 import AVFAudio
 import Flutter
 
-/// The microphone and the loudspeaker of a live call. Nothing is held between two calls.
+/// The microphone and the loudspeaker of a live call, or the microphone alone. Nothing is held between two calls.
 ///
 /// The audio session is the business of lib/device/speech, as for everything else that sounds.
 @MainActor
@@ -10,6 +10,7 @@ final class Line {
 
   private let allow: () async -> Bool
   private let makeSound: @MainActor () -> any LineSound
+  private let makeEar: @MainActor () -> any LineSound
   private var sound: (any LineSound)?
   private var isMuted = false
 
@@ -19,13 +20,15 @@ final class Line {
 
   init(
     allow: @escaping () async -> Bool = Line.allowMicrophone,
-    makeSound: @escaping @MainActor () -> any LineSound = { SystemLineSound() }
+    makeSound: @escaping @MainActor () -> any LineSound = { SystemLineSound() },
+    makeEar: @escaping @MainActor () -> any LineSound = { MicrophoneSound() }
   ) {
     self.allow = allow
     self.makeSound = makeSound
+    self.makeEar = makeEar
   }
 
-  func start() async throws {
+  func start(isCall: Bool = true) async throws {
     stop()
     let mine = run
     guard await allow() else {
@@ -34,7 +37,7 @@ final class Line {
     guard mine == run else {
       throw NativeError(code: "failed", message: "The call has ended", details: nil)
     }
-    let sound = makeSound()
+    let sound = isCall ? makeSound() : makeEar()
     sound.onHeard = { [weak self] pcm in
       guard let self, mine == self.run, !self.isMuted else { return }
       self.tell(LineHeard(pcm: FlutterStandardTypedData(bytes: pcm)))

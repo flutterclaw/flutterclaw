@@ -7,6 +7,7 @@ import 'package:logging/logging.dart';
 import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/services/app_services.dart';
+import '../../app/services/own_recognition.dart';
 import '../../app/services/speech.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
@@ -122,7 +123,7 @@ class _MediaRowState extends ConsumerState<_MediaRow> with Acting {
   Widget build(BuildContext context) {
     final words = context.words;
     final ThisPhone(:mediaWork, :accounts) = ref.watch(thisPhoneProvider);
-    final setup = mediaWork.of(widget.task).watch(context);
+    final setup = _setupOf(context, ref, widget.task);
     final chosen = setup.chosen;
     final first = setup.first;
     // Where nobody is known to do it, one's own server is asked first.
@@ -202,6 +203,23 @@ class _MediaRowState extends ConsumerState<_MediaRow> with Acting {
   }
 }
 
+/// With TinyASR also a phone can write down recordings whose system cannot.
+MediaSetup _setupOf(BuildContext context, WidgetRef ref, MediaTask task) {
+  final setup = ref.watch(thisPhoneProvider).mediaWork.of(task).watch(context);
+  final own = ref.watch(ownRecognitionProvider).state.watch(context);
+  if (task != MediaTask.transcribe || own is! OwnRecognitionReady) return setup;
+  final AppFacts(:isAndroid, :systemVersion) = ref.watch(factsProvider);
+  final version = int.tryParse(systemVersion.split('.').first) ?? 0;
+  // Older ones do not open the voice notes of messengers.
+  if (isAndroid && version < 10) return setup;
+  return MediaSetup(
+    chosen: setup.chosen,
+    providers: setup.providers,
+    servers: setup.servers,
+    hasPhone: true,
+  );
+}
+
 /// What the sheet ends with. Without a choice, the user wants to add an account.
 final class _Picked {
   const _Picked([this.choice]);
@@ -218,11 +236,7 @@ class _MediaSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final words = context.words;
-    final setup = ref
-        .watch(thisPhoneProvider)
-        .mediaWork
-        .of(task)
-        .watch(context);
+    final setup = _setupOf(context, ref, task);
     final isVoice = task == MediaTask.transcribe;
     FcCheckRow row(MediaChoice choice, {String? subtitle}) => FcCheckRow.single(
       title: words.mediaChoice(

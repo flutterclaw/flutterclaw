@@ -6,6 +6,8 @@ Guava
 Kotlin
 Kotlin coroutines
 ReLinker
+Rust
+TinyASR
 Tink
 swift-collections
 

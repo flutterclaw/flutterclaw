@@ -19810,6 +19810,66 @@ abstract class Words {
   /// **'Same as the phone'**
   String get settingsVoiceSameAsPhone;
 
+  /// Switch on the page about voice. TinyASR is the name of a program that turns speech into text
+  ///
+  /// In en, this message translates to:
+  /// **'Recognize speech with TinyASR'**
+  String get settingsHear;
+
+  /// Below the switch “Recognize speech with TinyASR”
+  ///
+  /// In en, this message translates to:
+  /// **'TinyASR turns what you say into text in this app, also without the internet. It hears you when you dictate or talk, and voice messages when the phone writes them down. When you turn it off, the download is deleted.'**
+  String get settingsHearText;
+
+  /// Below the switch while it is off. What happens when the user turns it on. size is such as “32 MB”
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads {size} for the language you speak'**
+  String settingsHearSize(String size);
+
+  /// percent is such as “40 %”
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading, {percent}'**
+  String settingsHearLoading(String percent);
+
+  /// Below the switch: TinyASR is on and can listen
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get settingsHearReady;
+
+  /// The user has chosen another language after the download. size is such as “32 MB”
+  ///
+  /// In en, this message translates to:
+  /// **'For the language you speak now, it needs a download of {size}. Until then, the phone listens.'**
+  String settingsHearOther(String size);
+
+  /// No description provided for @settingsHearNoConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'The download did not work. Check your connection. Until then, the phone listens.'**
+  String get settingsHearNoConnection;
+
+  /// No description provided for @settingsHearNoSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'The download could not be saved. Delete something from the phone. Until then, the phone listens.'**
+  String get settingsHearNoSpace;
+
+  /// No description provided for @settingsHearUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'TinyASR does not know the language you speak. The phone listens.'**
+  String get settingsHearUnknown;
+
+  /// Button and name of the progress: get what TinyASR needs for the language
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get settingsHearDownload;
+
   /// Section and sheet. Talking with an agent over an open connection to an AI model that itself hears and speaks
   ///
   /// In en, this message translates to:
@@ -20013,6 +20073,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Speech becomes text in the speech service of your phone, often Google’s. It may use its servers.'**
   String get settingsPrivacySpeechAndroid;
+
+  /// TinyASR is the name of a program that turns speech into text
+  ///
+  /// In en, this message translates to:
+  /// **'Speech becomes text in this app, with TinyASR. The sound does not leave the phone.'**
+  String get settingsPrivacySpeechOwn;
 
   /// Header: other machines of the user
   ///

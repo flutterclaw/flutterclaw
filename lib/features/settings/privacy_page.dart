@@ -8,6 +8,7 @@ import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/parts/owner.dart';
 import '../../app/services/app_services.dart';
+import '../../app/services/own_recognition.dart';
 import '../../app/state/live_watch.dart';
 import '../../words/words.dart';
 import 'links.dart';
@@ -68,6 +69,9 @@ class _PrivacyPageState extends ConsumerState<PrivacyPage> with Acting {
   Widget build(BuildContext context) {
     final words = context.words;
     final preferences = ref.watch(preferencesProvider);
+    final hearsItself =
+        ref.watch(ownRecognitionProvider).state.watch(context)
+            is OwnRecognitionReady;
     final companies = [
       for (final account
           in ref.watch(thisPhoneProvider).accounts.all.watch(context))
@@ -115,7 +119,9 @@ class _PrivacyPageState extends ConsumerState<PrivacyPage> with Acting {
               FcRow(
                 icon: FcIcon.mic,
                 title: words.settingsPrivacySpeech,
-                subtitle: context.fc.isApple
+                subtitle: hearsItself
+                    ? words.settingsPrivacySpeechOwn
+                    : context.fc.isApple
                     ? words.settingsPrivacySpeechApple
                     : words.settingsPrivacySpeechAndroid,
               ),

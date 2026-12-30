@@ -204,7 +204,8 @@ is left out in the same way, but for good only when it has no such address (404,
 ten minutes. One that the user has chosen is asked each time. What a guess is answered never counts against the key
 (`TranscriptionRequest.isGuess`), so conversations go on with that server. The last is the recognition of the phone (`HostServices.transcribe`; iOS, Android 13 and later, and
 never over the network), which needs to know the language: `stt.language`, or the one the
-user speaks with the app. When neither can, the agent is told that it cannot
+user speaks with the app. Where the user has turned on TinyASR and its model is there, `PhoneHost` asks that first, from Android 10 on
+and on every iPhone; see *TinyASR* in [design.md](design.md). When neither can, the agent is told that it cannot
 hear, and once in a chat what the user can do about it. The inbox of the app says so
 too when nobody but the phone was to do it.
 

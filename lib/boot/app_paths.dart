@@ -60,6 +60,9 @@ final class AppPaths {
   /// Saved sign-ins of the browser, encrypted.
   Directory get signIns => Directory(p.join(support, KeptSignIns.folder));
 
+  /// What TinyASR needs to know a language, while it is on.
+  Directory get tinyAsr => Directory(p.join(support, 'tinyasr'));
+
   String get oldVersion => p.join(documents, 'flutterclaw');
 
   /// The Linux of version 1 on Android. The native side deletes it when it has

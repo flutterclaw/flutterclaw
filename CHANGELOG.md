@@ -86,6 +86,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   card, writes what was said into the chat, and goes on while the phone is locked. A talk can be made small: a strip at the top shows
   who speaks and has *Mute* and *End*, while you scroll, open other chats, add pictures or write to the agent, who answers
   aloud. What both say appears in the chat at once. A tone tells you when a talk begins and when it ends.
+- **Speech recognition of its own.** Turn on **Settings**, **Voice**, **Recognize speech with TinyASR**, and the app turns speech into
+  text itself, without the internet and without Google or Apple. It downloads about 32 MB for your language then, and not before.
 - **Pictures, files and voice notes** with every model: attach them, or paste a picture or a file that you copied in another
   app. What a model cannot hear is written down first, by one of your accounts or on the phone. Agents read PDF and Office
   files, up to ten PDF files at once, and make pictures with OpenAI, Gemini, OpenRouter, xAI or a server with the interface of OpenAI.

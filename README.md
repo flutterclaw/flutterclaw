@@ -49,7 +49,7 @@ IMAP and SMTP. A card shows you every message before it is sent, until you allow
 **Routines.** Every morning, every two hours, on Monday at nine, or when a page changes, a message or an email comes or you arrive somewhere. They run while the app is closed as far as the system
 allows; [energy.md](docs/architecture/energy.md) says what that means on each platform.
 
-**Talk.** A conversation with your voice, on the phone's own speech recognition and voices with every model. With a Google Gemini
+**Talk.** A conversation with your voice, on the phone's own speech recognition and voices with every model. If you like, TinyASR recognizes speech inside the app, offline. With a Google Gemini
 account it is a live call: the model hears you and speaks by itself, you can interrupt it, and it uses the agent's tools. It goes
 on in a strip at the top while you read, write and look at other pages, and what is said appears in the chat.
 

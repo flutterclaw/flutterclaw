@@ -246,6 +246,7 @@ final class AppCore {
       isAndroid: _around.isAndroid,
       secrets: _around.secrets,
       spokenLanguage: () => VoicePreferences(preferences).language.value,
+      ownTranscriber: parts.transcribe,
       speechSynthesis: PhoneSpeechSynthesis(
         _around.native.speechFile,
         choice: () {
@@ -358,6 +359,7 @@ final class AppCore {
       notices: host.notices,
       linux: host.linux,
       speech: parts.speech,
+      ownRecognition: parts.ownRecognition,
       line: parts.line,
       recordings: parts.recordings,
       webPictures: _pictures,
@@ -415,6 +417,7 @@ final class AppCore {
       'borrowed files': _deleteBorrowed,
       'shared files': shared.clear,
       'pictures from the web': _pictures.clear,
+      'speech model': parts.ownRecognition.turnOff,
     };
     for (final MapEntry(key: name, value: forget) in steps.entries) {
       try {

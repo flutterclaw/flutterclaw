@@ -361,6 +361,14 @@ silent, and the microphone is off or not listened to meanwhile.
 field has already. Not when the user cancels, goes elsewhere or changes an earlier message, nor when something cut the sentence
 short: then the words stay in the field. With *Send what I dictate* off on the page *Voice* they always stay there to be corrected.
 
+**TinyASR** is a switch of its own on the page *Voice*, off at first (`OwnRecognition`). Its row says how large the download is before
+the user decides, then how far it is, and what is in the way. Dictating and talking look the same with it: `ChosenRecognizer` takes
+TinyASR when its model for the language is there, and the recognition of the system in every other case, so that turning it on never
+takes anything away. The code is part of the app, because the stores allow no app to download code; what is
+downloaded is data, from a pinned revision, and its SHA-256 is checked before it gets its name. It runs in an isolate of its
+own (`EarWorker`), with the microphone of live calls (`NativeLine`) but without their echo canceller. A phone whose library does
+not load does not show the switch.
+
 **Empty chat.** A large orb, a greeting that fits the time of day, and up to four
 suggestions that fit what this agent can use. An agent of this phone with nothing in its memory about the user
 begins with *Get to know me*: it asks a few questions and saves the answers in `USER.md`. Below bars of glass the orb throws a faint

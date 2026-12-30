@@ -4,6 +4,7 @@ library;
 
 import 'fc_native.dart';
 import 'src/testing/fake_device.dart';
+import 'src/testing/fake_ear.dart';
 import 'src/testing/fake_hearing.dart';
 import 'src/testing/fake_intents.dart';
 import 'src/testing/fake_line.dart';
@@ -21,6 +22,7 @@ import 'src/testing/fake_system.dart';
 import 'src/testing/fake_voice.dart';
 
 export 'src/testing/fake_device.dart';
+export 'src/testing/fake_ear.dart';
 export 'src/testing/fake_hearing.dart';
 export 'src/testing/fake_intents.dart';
 export 'src/testing/fake_line.dart';
@@ -47,6 +49,7 @@ final class FakeNative {
   final places = FakeNativePlaces();
   final papers = FakePapers();
   final hearing = FakeHearing();
+  final ear = FakeEar();
   final voice = FakeSpeaker();
   final line = FakeLine();
   final playing = FakePlaying();
@@ -65,6 +68,7 @@ final class FakeNative {
     places: places,
     papers: papers,
     hearing: hearing,
+    ear: ear,
     voice: voice,
     line: line,
     playing: playing,

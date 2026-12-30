@@ -232,6 +232,17 @@ know no such names: there the version stays `2.0.0`, and only the build number g
 
 It has two parts on Android and two on iOS.
 
+**TinyASR** turns speech into text inside the app. Its libraries are in the repository, under
+`packages/fc_native/android/src/main/jniLibs` and `packages/fc_native/ios/fc_native/TinyAsr.xcframework`. Its models are not: the app
+downloads them, and `lib/device/speech/tinyasr/packs.dart` pins their revision and checksums. To build the libraries again, on
+Linux or a Mac with rustup and the NDK, and to hear a recording with the result:
+
+```bash
+scripts/build-tinyasr.sh
+```
+
+`packages/fc_native/test/real_ear_test.dart` says how.
+
 **PRoot** runs the Linux programs on Android. Its binaries are in the repository, under `android/app/src/main/jniLibs`. To
 build them again:
 

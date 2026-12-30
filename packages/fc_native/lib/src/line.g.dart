@@ -502,7 +502,11 @@ class LineHostApi {
   /// with `permission` when the user does not allow it, with `background` when it
   /// cannot be asked for now, and with `failed` when something else holds the
   /// microphone. A call that is open already ends.
-  Future<void> start() async {
+  ///
+  /// Without [isCall] only the microphone is needed: nothing is played, the sound
+  /// goes the way it went before, and what is heard is not made for the ears of
+  /// somebody else.
+  Future<void> start(bool isCall) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.LineHostApi.start$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -510,7 +514,9 @@ class LineHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[isCall],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
       pigeonVar_replyList,

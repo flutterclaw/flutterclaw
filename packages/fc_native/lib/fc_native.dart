@@ -5,6 +5,7 @@ library;
 
 export 'src/api/native.dart';
 export 'src/api/native_device.dart';
+export 'src/api/native_ear.dart';
 export 'src/api/native_exception.dart' show NativeErrorCode, NativeException;
 export 'src/api/native_hearing.dart';
 export 'src/api/native_intents.dart';

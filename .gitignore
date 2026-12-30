@@ -48,6 +48,9 @@ app.*.map.json
 # PRoot build artifacts (rebuild with ./scripts/build-proot.sh)
 .proot-build/
 
+# TinyASR build artifacts (rebuild with ./scripts/build-tinyasr.sh)
+.tinyasr-build/
+
 # Local Firestore export cursor (scripts/export-play-closed-beta-signups.sh)
 scripts/.play-closed-beta-export-state.json
 

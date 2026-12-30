@@ -14,14 +14,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * The microphone and the loudspeaker of a live call. Nothing is held and no thread runs between two
+ * The microphone and the loudspeaker of a live call, or the microphone alone. Nothing is held and no thread runs between two
  * calls. Main thread only.
  */
 internal class Line(
     private val main: Handler,
     private val allow: suspend () -> Boolean,
     private val worker: CoroutineDispatcher = Dispatchers.IO,
-    private val open: () -> LineSound,
+    private val open: (isCall: Boolean) -> LineSound,
 ) : LineHostApi {
     private val outbox = EventOutbox<LineEvent>(keepsUnheard = false)
     private var pump: LinePump? = null
@@ -32,12 +32,12 @@ internal class Line(
 
     override fun events() = outbox.events
 
-    override suspend fun start() {
+    override suspend fun start(isCall: Boolean) {
         stop()
         val mine = run
         reporting {
             if (!allow()) throw Failures.permission("The microphone is not allowed")
-            val sound = withContext(worker) { open() }
+            val sound = withContext(worker) { open(isCall) }
             if (mine != run) {
                 sound.end()
                 sound.release()

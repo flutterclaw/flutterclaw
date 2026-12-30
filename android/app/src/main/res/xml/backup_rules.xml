@@ -12,4 +12,5 @@
     <exclude domain="file" path="flutterclaw/spill" />
     <exclude domain="file" path="flutterclaw/cache" />
     <exclude domain="file" path="sandbox" />
+    <exclude domain="file" path="tinyasr/" />
 </full-backup-content>
