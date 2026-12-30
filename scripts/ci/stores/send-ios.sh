@@ -1,12 +1,27 @@
 #!/usr/bin/env bash
 # Signs an archive of the iPhone app and sends it to App Store Connect. The certificate stays with Apple: a key of
-# App Store Connect with the role "Admin" is all that this computer needs.
+# App Store Connect with the role "Admin" is all that this Mac needs.
 #
-#   ASC_KEY_P8=… ASC_KEY_ID=… ASC_ISSUER_ID=… TEAM_ID=… send-ios.sh <Runner.xcarchive> <folder for the .ipa>
+#   send-ios.sh <Runner.xcarchive> <build> <folder for the .ipa>
+#
+# ASC_KEY_P8, ASC_KEY_ID and ASC_ISSUER_ID are the key, and TEAM_ID is the team that signs.
+#
+# When the folder has an .ipa already, an earlier try has sent it, and there is nothing to do.
 set -euo pipefail
 
-archive=${1:?usage: send-ios.sh <Runner.xcarchive> <folder>}
-out=${2:?usage: send-ios.sh <Runner.xcarchive> <folder>}
+usage="usage: send-ios.sh <Runner.xcarchive> <build> <folder>"
+archive=${1:?$usage}
+build=${2:?$usage}
+out=${3:?$usage}
+here=$(cd "$(dirname "$0")" && pwd)
+
+if [ -n "$(find "$out" -name '*.ipa' 2> /dev/null)" ]; then
+  echo "An earlier try has sent it."
+  exit
+fi
+# It also stops when a secret is missing.
+python3 "$here/testflight.py" check "$build"
+
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 key=$work/AuthKey_$ASC_KEY_ID.p8
@@ -22,6 +37,7 @@ export_archive() {
   <key>destination</key><string>$1</string>
   <key>signingStyle</key><string>automatic</string>
   <key>teamID</key><string>$TEAM_ID</string>
+  <key>uploadSymbols</key><true/>
   <key>manageAppVersionAndBuildNumber</key><false/>
 </dict>
 </plist>
@@ -32,7 +48,8 @@ PLIST
 }
 
 # Into a file first, to see that the signature took nothing away.
-rm -rf "$out"
-export_archive export "$out"
-"$(dirname "$0")/../check-ios-app.sh" "$out"/*.ipa
+export_archive export "$work/signed"
+"$here/../check-ios-app.sh" "$work"/signed/*.ipa
 export_archive upload "$work/sent"
+mkdir -p "$out"
+cp "$work"/signed/*.ipa "$out"

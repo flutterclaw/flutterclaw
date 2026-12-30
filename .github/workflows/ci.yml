@@ -246,13 +246,7 @@ jobs:
       BYPASS_PERMISSION_LOCATION_ALWAYS: 1
     steps:
       - uses: actions/checkout@v7
-      - name: The newest Xcode
-        run: |
-          newest=$(for xcode in /Applications/Xcode*.app; do
-            echo "$(defaults read "$xcode/Contents/version" CFBundleShortVersionString) $xcode"
-          done | sort -V | tail -n 1 | cut -d' ' -f2-)
-          sudo xcode-select --switch "$newest"
-          xcodebuild -version
+      - run: scripts/ci/newest-xcode.sh
       - uses: ./.github/actions/setup-flutter
       - run: flutter build ios --release --no-codesign --no-pub
       - run: scripts/ci/check-ios-app.sh build/ios/iphoneos/Runner.app

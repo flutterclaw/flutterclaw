@@ -4,7 +4,8 @@
     play.py check <build>                    fails when Google already has this build, or a later one
     play.py send <bundle.aab> <notes.txt>    puts it on every test that is running
 
-PLAY_SERVICE_ACCOUNT_JSON is the key of a service account. Production is never touched.
+PLAY_SERVICE_ACCOUNT_JSON is the key of a service account. Without it, both only say what is left to do by hand.
+Production is never touched.
 """
 import json
 import os
@@ -12,11 +13,15 @@ import sys
 import time
 import urllib.parse
 
-from api import Refused, call, notes, token
+from api import Refused, call, fail, notes, tell, token
 
 PACKAGE = "ai.flutterclaw.flutterclaw"
 API = os.environ.get("PLAY_API", "https://androidpublisher.googleapis.com")
 APP = f"/androidpublisher/v3/applications/{PACKAGE}"
+BY_HAND = (
+    'Take the App Bundle from "android", under Artifacts on the page of this run, and upload it in the Play Console, '
+    "under Test and release. docs/release.md has the texts for the forms."
+)
 
 
 class Play:
@@ -40,11 +45,14 @@ class Play:
             content_type="application/x-www-form-urlencoded",
         )
         self.bearer = answer["access_token"]
-        # Nothing in an edit counts before it is committed.
-        self.edit = f"{APP}/edits/" + self._call("POST", f"{APP}/edits", {})["id"]
+        self.open()
 
     def _call(self, method, path, body=None, **more):
         return call(method, API + path, self.bearer, body, **more)
+
+    def open(self):
+        """Begins an edit, which ends the one before. Nothing in it counts until it is committed."""
+        self.edit = f"{APP}/edits/" + self._call("POST", f"{APP}/edits", {})["id"]
 
     def tracks(self):
         return self._call("GET", f"{self.edit}/tracks").get("tracks", [])
@@ -55,27 +63,40 @@ class Play:
         released = [code for track in self.tracks() for release in _releases(track) for code in _codes(release)]
         return max([bundle["versionCode"] for bundle in bundles] + released, default=0)
 
-    def upload(self, path):
+    def offer(self, path, tests, text, status):
+        """Puts the bundle on the [tests] and returns its build number."""
         with open(path, "rb") as file:
             bundle = file.read()
-        answer = self._call(
+        code = self._call(
             "POST",
             f"/upload{self.edit}/bundles?uploadType=media",
             bundle,
             content_type="application/octet-stream",
-        )
-        return answer["versionCode"]
-
-    def release(self, track, code, text, status):
+        )["versionCode"]
+        # Google refuses notes in a language that the page of the app does not have.
+        language = self._call("GET", f"{self.edit}/details")["defaultLanguage"]
         release = {
             "versionCodes": [str(code)],
             "status": status,
-            "releaseNotes": [{"language": "en-US", "text": text}],
+            "releaseNotes": [{"language": language, "text": text}],
         }
-        self._call("PUT", f"{self.edit}/tracks/{track}", {"track": track, "releases": [release]})
+        for test in tests:
+            place = f"{self.edit}/tracks/{urllib.parse.quote(test, safe='')}"
+            self._call("PUT", place, {"track": test, "releases": [release]})
+        self._commit()
+        return code
 
-    def commit(self):
-        self._call("POST", f"{self.edit}:commit")
+    def _commit(self):
+        # Without this, Google would stop the review of a build that waits for it, and begin again.
+        address = f"{self.edit}:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW"
+        try:
+            self._call("POST", address)
+        except Refused as refusal:
+            # After Google has refused an app, a person has to send the changes to the review.
+            if "set the query parameter changesNotSentForReview to true" not in refusal.text:
+                raise
+            self._call("POST", f"{address}&changesNotSentForReview=true")
+            tell('Google Play waits for you: press "Send for review" in the Play Console, under Publishing overview.')
 
 
 def running_tests(tracks):
@@ -92,31 +113,23 @@ def running_tests(tracks):
 
 def send(play, path, text):
     tests = running_tests(play.tracks())
-    code = play.upload(path)
-    for test in tests:
-        play.release(test, code, text, "completed")
+    names = ", ".join(tests)
     try:
-        play.commit()
-        print(f"Build {code} is on: {', '.join(tests)}. Google may look at it before testers get it.")
-        return True
+        code = play.offer(path, tests, text, "completed")
+        tell(f"Google Play has build {code} for: {names}. Google may look at it before the testers get it.")
+        return
     except Refused as refusal:
-        print(f"Google did not take build {code}: {refusal}\n", file=sys.stderr)
-    # Most often a form about a permission is missing. The Play Console shows it once a build that needs it is there.
+        print(f"Google does not give it to testers yet: {refusal}\n", flush=True)
+    # Most often the form about a new permission is missing. The Play Console offers it when a draft needs it.
     try:
-        for test in tests:
-            play.release(test, code, text, "draft")
-        play.commit()
-        print(
-            f"Build {code} is in the Play Console as a draft for: {', '.join(tests)}. Fill in what is open under "
-            "Policy and programs, App content, and start it there. docs/release.md has the texts."
-        )
+        play.open()
+        code = play.offer(path, tests, text, "draft")
     except Refused as refusal:
-        print(
-            f"Not as a draft either: {refusal}\nUpload the App Bundle of this run in the Play Console, under Test and "
-            "release, and fill in what is open under Policy and programs, App content.",
-            file=sys.stderr,
-        )
-    return False
+        fail(f"Google Play did not take the build: {refusal}\n{BY_HAND}")
+    tell(
+        f"Google Play waits for you: build {code} is a draft for: {names}. Open it in the Play Console, fill in the "
+        "forms that it asks for, with the texts of docs/release.md, and start it."
+    )
 
 
 def _releases(track):
@@ -129,21 +142,24 @@ def _codes(release):
 
 def main(arguments):
     secret = os.environ.get("PLAY_SERVICE_ACCOUNT_JSON")
-    if not secret:
-        return "PLAY_SERVICE_ACCOUNT_JSON is missing. See docs/release.md."
     match arguments:
+        case ["check", _] if not secret:
+            print("There is no key for Google Play.")
+        case ["send", _, _] if not secret:
+            tell(f"Google Play waits for you, because there is no key for it. {BY_HAND}")
         case ["check", build]:
             newest = Play(json.loads(secret)).newest()
             print(f"The highest build at Google is {newest}.")
-            return None if int(build) > newest else f"Raise the build number in pubspec.yaml above {newest}."
+            if int(build) <= newest:
+                fail(f"Google Play has build {newest}. Raise the number in pubspec.yaml above it, and push a new tag.")
         case ["send", bundle, path]:
-            text = notes(path, other="iPhone", limit=500)
-            return None if send(Play(json.loads(secret)), bundle, text) else 1
-    return __doc__
+            send(Play(json.loads(secret)), bundle, notes(path, other="iPhone", limit=500))
+        case _:
+            raise SystemExit(__doc__)
 
 
 if __name__ == "__main__":
     try:
-        sys.exit(main(sys.argv[1:]))
+        main(sys.argv[1:])
     except Refused as refusal:
-        sys.exit(f"Google Play: {refusal}")
+        fail(f"Google Play: {refusal}")

@@ -41,7 +41,8 @@ certificate=175fac6a5c90659f9c44497699cb98d8124035dbd7ddc82c3c2a7669cb94b8b1
 
 # Stops when android/key.properties names a key with another certificate.
 check_key() {
-  value() { sed -n "s/^ *$1 *[=:] *//p" android/key.properties | tr -d '\r' | head -n 1; }
+  # As Gradle reads the file: a backslash only says that the next character counts as it is.
+  value() { sed -n "s/^ *$1 *[=:] *//p" android/key.properties | tr -d '\r' | head -n 1 | sed 's/\\\(.\)/\1/g'; }
   local store found
   store=$(value storeFile)
   # As Gradle reads it: from android/app.

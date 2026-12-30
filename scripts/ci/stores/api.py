@@ -4,6 +4,7 @@ Python alone is enough, with openssl for the signatures.
 """
 import base64
 import json
+import os
 import subprocess
 import tempfile
 import time
@@ -56,9 +57,26 @@ def notes(path, other, limit):
     """What testers read, without the lines that begin with the name of the [other] kind of phone."""
     with open(path, encoding="utf-8") as file:
         text = "".join(line for line in file if not line.startswith(f"- {other}:")).strip()
-    if len(text) > limit:
-        raise SystemExit(f"{path} has {len(text)} characters, and {limit} are allowed.")
+    size = len(text.encode("utf-16-le")) // 2  # As the stores count.
+    if size > limit:
+        fail(f"{path} has {size} characters, and {limit} are allowed.")
     return text
+
+
+def tell(text):
+    """Says what the owner of the app wants to know. On GitHub it stands on the page of the run too."""
+    print(text, flush=True)
+    if page := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(page, "a", encoding="utf-8") as file:
+            file.write(text + "\n\n")
+
+
+def fail(text):
+    """Ends the script, and says why on the page of the run too."""
+    if os.environ.get("GITHUB_ACTIONS"):
+        line = text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        print(f"::error::{line}", flush=True)
+    raise SystemExit(text)
 
 
 def _encode(data):

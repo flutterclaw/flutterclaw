@@ -62,37 +62,60 @@ The rules of time zones come with the package `timezone`. Update it with
 ## Without a computer of yours
 
 The workflow [`stores`](../.github/workflows/stores.yml) does steps 4 to 6 on GitHub and hands the app to the testers. Push a tag, and it
-builds, signs and sends what is in `pubspec.yaml` there:
+builds what is in `pubspec.yaml` there:
 
 ```sh
 git tag v2.0.0-beta.1
 git push origin v2.0.0-beta.1
 ```
 
+When both apps are built, GitHub writes to you and waits. Open the run, **Review deployments**, choose `stores`, **Approve and deploy**. Then
+it signs and sends:
+
 | Where | What happens |
 |---|---|
 | TestFlight | The build goes to all groups of testers. Those from outside get it after Apple has reviewed it |
-| Google Play | The App Bundle goes to every test that is running. If Google refuses that, because a form about a new permission is missing, it stays in the Play Console as a draft: fill in the form and start it there |
+| Google Play | The App Bundle goes to every test that is running. If Google refuses that, because a form about a new permission is missing, it stays in the Play Console as a draft: open it, fill in the form and start it there. Without a key for Google, you upload the App Bundle there yourself: it is in `android`, under **Artifacts** on the page of the run |
 | GitHub | A release with the APK, the notes from `CHANGELOG.md` and the source of Linux. A tag with a hyphen makes a beta, which does not become "Latest" |
 
-It never sends anything to production or to the App Store. What testers read is in [what-to-test.txt](what-to-test.txt). The build number has to be
-new to both stores, and the workflow looks before it builds. When one part fails, *Re-run failed jobs* does only that part again.
+The page of the run says what is left for you. Nothing goes to production or to the App Store. What testers read is in
+[what-to-test.txt](what-to-test.txt).
 
-When something about the workflow changes on a branch, it rehearses: it builds everything, signs with a key made for the moment, and sends nothing.
+When a part fails, or the iPhone is *cancelled* because GitHub had no Mac free, use **Re-run failed jobs**: what is done stays done. A second
+try takes the same commit. So when something has to change, because the number is taken or Apple refuses the build after the upload, raise the
+build number, commit, and push a new tag such as `v2.0.0-beta.2`.
 
-It needs these secrets once, under **Settings → Secrets and variables → Actions**:
+A push to a branch that changes something about this is a rehearsal. It builds the same, signs Android with a key made for the moment, and
+sends nothing.
+
+### What it needs once
+
+1. **A key of App Store Connect:** [Users and Access → Integrations → App Store Connect API → Team
+   Keys](https://appstoreconnect.apple.com/access/integrations/api), with the role *Admin*, which signing without a certificate needs. The file
+   can be downloaded only once. The *Issuer ID* is above the list.
+2. **The identifiers of step 4 with their group.** Xcode makes them when it signs the app once with your account, and a key cannot. To look, or to
+   do it by hand: [Identifiers](https://developer.apple.com/account/resources/identifiers/list), each of the three, **App Groups →
+   Configure**, `group.ai.flutterclaw`.
+3. **The secrets.** This takes the key of step 4 from the clone that has it, and shows nothing of it:
+
+   ```sh
+   scripts/store-secrets.sh ~/Downloads/AuthKey_ABCDE12345.p8
+   ```
+
+They lie in **Settings → Environments → stores**. Only a tag `v*` reaches them, and only after you agree, so neither another workflow nor
+somebody who can only push gets at them.
 
 | Secret | What it is |
 |---|---|
 | `ANDROID_KEYSTORE_BASE64`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | The key of step 4, and what `android/key.properties` says about it |
-| `ASC_KEY_P8`, `ASC_KEY_ID`, `ASC_ISSUER_ID` | A key of App Store Connect: **Users and Access → Integrations → App Store Connect API → Team Keys**, with the role *Admin*, which signing without a certificate needs. The file can be downloaded only once |
-| `PLAY_SERVICE_ACCOUNT_JSON` | The key of a service account that may release to the tests. Without it, the App Bundle waits as a file of the run, and you upload it in the Play Console |
+| `ASC_KEY_P8`, `ASC_KEY_ID`, `ASC_ISSUER_ID` | The key of App Store Connect |
+| `PLAY_SERVICE_ACCOUNT_JSON` | The key of a service account for Google Play. It can come later |
 
-The script takes the first four from the clone that has the key, and sets all of them without showing any:
-
-```sh
-scripts/store-secrets.sh ~/Downloads/AuthKey_ABCDE12345.p8 [~/Downloads/play.json]
-```
+**For Google Play** ([Google](https://developers.google.com/android-publisher/getting_started)): in a project of Google Cloud that no other
+developer account uses, enable the *Google Play Android Developer API*, create a service account, and a JSON key for it. Then in the Play
+Console, **Users and permissions → Invite new users**, enter the address of the account and give it for this app *View app information* and
+*Release apps to testing tracks*. Hand the file to the same script. Until the key works, which can take a day, the part for Android stops
+before it signs anything.
 
 ## 4. Sign
 
@@ -244,8 +267,8 @@ and age are in [store-listing.md](store-listing.md).
 - **Google Play:** Play Console → **Test and release → Internal testing → Create new release**, and upload the `.aab`. Install it from
   there over version 1, look whether everything moved in, and only then promote it: to the closed or open test, and later to
   production, first for a part of the users.
-  - A release with a permission that Google has not approved yet can only be made in the console, also for a test. The programming
-    interface [refuses it](https://support.google.com/googleplay/android-developer/answer/9214102).
+  - A release with a permission that Google has not approved yet can only be started in the console, also for a test. The programming
+    interface [refuses it](https://support.google.com/googleplay/android-developer/answer/9214102) and takes only a draft.
   - Fill in **Policy and programs → App content** first. While a declaration is missing, no change to the app goes out.
   - The internal test is there within minutes and is not reviewed before. The other tests are, and with a declaration that can take
     weeks. Do not replace a release that waits. Whoever joined the internal test does not get the versions of the others.

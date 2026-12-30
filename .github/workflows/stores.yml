@@ -1,17 +1,23 @@
 name: stores
 
-# Builds what is in pubspec.yaml, signs it, and hands it to the testers: TestFlight, the tests of Google Play and a
-# release on GitHub. Nothing goes to people who are no testers. docs/release.md says which secrets it needs.
+# Builds what is in pubspec.yaml and hands it to the testers: TestFlight, the tests of Google Play and a release on
+# GitHub. Nothing goes to people who are no testers. docs/release.md says what it needs.
+#
+# To build is to run the code of many others. So the jobs that build get no secret, and the ones that sign and send
+# run nothing but the scripts of this repository. The secrets lie in the environment "stores": only a tag reaches it,
+# and only after the owner has agreed on the page of the run.
 on:
   push:
     # Sends everything: v2.0.0-beta.1 for a beta, v2.0.0 for a finished version.
     tags: ["v*"]
-    # A rehearsal, when something about this changes: it builds the same and sends nothing.
+    # A rehearsal, when something about this changes: it builds the same, signs Android with a key for the moment, and
+    # sends nothing.
     branches: [master, "claude/**"]
     paths:
       - .github/workflows/stores.yml
       - scripts/build-release.sh
       - scripts/ci/check-ios-app.sh
+      - scripts/ci/newest-xcode.sh
       - scripts/ci/stores/**
       - docs/what-to-test.txt
   workflow_dispatch:
@@ -26,24 +32,20 @@ concurrency:
 
 env:
   SEND: ${{ startsWith(github.ref, 'refs/tags/v') }}
-  # The team of version 1. Only an app of the same team can read the keys which that one has stored.
-  TEAM_ID: 6YUUTPLNPS
   # Maven Central sometimes refuses the machines of GitHub for a moment. Gradle tries again for two minutes.
   GRADLE_OPTS: -Dorg.gradle.internal.repository.max.tentatives=8 -Dorg.gradle.internal.repository.initial.backoff=1000
 
 jobs:
-  ready:
-    name: What is set up
+  version:
+    name: Version
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       name: ${{ steps.version.outputs.name }}
       number: ${{ steps.version.outputs.number }}
-      play: ${{ steps.secrets.outputs.play }}
     steps:
       - uses: actions/checkout@v7
-      - name: The version
-        id: version
+      - id: version
         run: |
           version=$(sed -n 's/^version: *//p' pubspec.yaml)
           echo "name=${version%+*}" >> "$GITHUB_OUTPUT"
@@ -52,55 +54,14 @@ jobs:
           if [ "$SEND" = true ]; then
             case $GITHUB_REF_NAME in
               "v${version%+*}" | "v${version%+*}-"*) ;;
-              *) echo "The tag is $GITHUB_REF_NAME, and pubspec.yaml says ${version%+*}." >&2; exit 1 ;;
+              *) echo "::error::The tag is $GITHUB_REF_NAME, and pubspec.yaml says ${version%+*}."; exit 1 ;;
             esac
           fi
-      - name: Which secrets are there
-        id: secrets
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
-          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD != '' }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS != '' }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD != '' }}
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 != '' }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID != '' }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID != '' }}
-          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
-        run: |
-          missing=0
-          for name in ANDROID_KEYSTORE_BASE64 ANDROID_STORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD \
-            ASC_KEY_P8 ASC_KEY_ID ASC_ISSUER_ID; do
-            if [ "${!name}" = true ]; then echo "- $name is there"; else echo "- **$name is missing**"; missing=1; fi
-          done > secrets.md
-          if [ "$PLAY_SERVICE_ACCOUNT_JSON" = true ]; then
-            echo "- PLAY_SERVICE_ACCOUNT_JSON is there"
-          else
-            echo "- PLAY_SERVICE_ACCOUNT_JSON is missing: upload the App Bundle of this run in the Play Console"
-          fi >> secrets.md
-          echo "play=$PLAY_SERVICE_ACCOUNT_JSON" >> "$GITHUB_OUTPUT"
-          tee -a "$GITHUB_STEP_SUMMARY" < secrets.md
-          if [ "$SEND" = true ] && [ $missing = 1 ]; then
-            echo "Nothing was built. docs/release.md says where these come from." >&2
-            exit 1
-          fi
       - run: python3 scripts/ci/stores/test_stores.py
-      # Before the long part. A store refuses a number that it has seen.
-      - name: Is the build number new to Apple
-        if: env.SEND == 'true'
-        env:
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-        run: python3 scripts/ci/stores/testflight.py check "${{ steps.version.outputs.number }}"
-      - name: Is the build number new to Google
-        if: env.SEND == 'true' && steps.secrets.outputs.play == 'true'
-        env:
-          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-        run: python3 scripts/ci/stores/play.py check "${{ steps.version.outputs.number }}"
 
-  android:
-    name: Android
-    needs: ready
+  android-build:
+    name: "Android: build"
+    needs: version
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -110,139 +71,149 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: ./.github/actions/setup-flutter
-      - name: The key
-        env:
-          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          store=$RUNNER_TEMP/release.keystore
-          if [ "$SEND" = true ]; then
-            base64 --decode <<< "$KEYSTORE" > "$store"
-          else
-            export STORE_PASSWORD='for a #1 rehearsal=' KEY_PASSWORD='for a #1 rehearsal=' KEY_ALIAS=rehearsal
-            keytool -genkeypair -keystore "$store" -storepass:env STORE_PASSWORD -alias "$KEY_ALIAS" \
-              -dname CN=Rehearsal -keyalg RSA -validity 1
-          fi
-          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
-            "$store" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
-      # For a release it stops when this is not the key of version 1.
-      - run: scripts/build-release.sh android ${{ env.SEND != 'true' && '--new-key' || '' }}
-      - name: Forget the key
-        if: always()
-        run: rm -f android/key.properties "$RUNNER_TEMP/release.keystore"
-      - run: scripts/ci/check-apk.sh build/release/*.apk
+      - run: scripts/build-release.sh android --debug-signing
       - uses: actions/upload-artifact@v7
         with:
-          name: android
+          name: android-debug-signed
           path: build/release
           if-no-files-found: error
-          retention-days: ${{ env.SEND == 'true' && 30 || 3 }}
+          overwrite: true
+          retention-days: ${{ env.SEND == 'true' && 30 || 1 }}
 
-  ios:
-    name: iPhone
-    needs: ready
+  ios-build:
+    name: "iPhone: build"
+    needs: version
     runs-on: xcode-27
     timeout-minutes: 90
-    env:
-      # As in scripts/build-release.sh, which says why.
-      BYPASS_PERMISSION_LOCATION_ALWAYS: 1
-      ARCHIVE: build/ios/archive/Runner.xcarchive
     steps:
       - uses: actions/checkout@v7
-      - name: The newest Xcode
-        run: |
-          newest=$(for xcode in /Applications/Xcode*.app; do
-            echo "$(defaults read "$xcode/Contents/version" CFBundleShortVersionString) $xcode"
-          done | sort -V | tail -n 1 | cut -d' ' -f2-)
-          sudo xcode-select --switch "$newest"
-          xcodebuild -version
+      - run: scripts/ci/newest-xcode.sh
       - uses: ./.github/actions/setup-flutter
-      - run: flutter build ios --release --config-only --no-codesign --no-pub
-      # No certificate is needed here. The signature only keeps the rights of the app, and the export makes the
-      # one for Apple. Xcode Cloud does the same.
-      - name: Archive
+      - run: scripts/ci/stores/archive-ios.sh build/Runner.xcarchive
+      # In one file, because an artifact keeps neither links nor the rights of files.
+      - name: Pack it, and see that it comes out whole
         run: |
-          xcodebuild archive -quiet -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
-            -destination generic/platform=iOS -archivePath "$ARCHIVE" COMPILER_INDEX_STORE_ENABLE=NO \
-            CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM="$TEAM_ID"
-      - run: scripts/ci/check-ios-app.sh "$ARCHIVE/Products/Applications/Runner.app"
-      - name: Sign it and send it to Apple
-        if: env.SEND == 'true'
-        env:
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-        run: scripts/ci/stores/send-ios.sh "$ARCHIVE" build/ios/ipa
+          COPYFILE_DISABLE=1 tar -cf build/archive.tar -C build Runner.xcarchive
+          mkdir build/again
+          tar -xf build/archive.tar -C build/again
+          codesign --verify --deep --strict build/again/Runner.xcarchive/Products/Applications/Runner.app
+          scripts/ci/check-ios-app.sh build/again/Runner.xcarchive
       - uses: actions/upload-artifact@v7
-        if: env.SEND == 'true'
         with:
-          name: ios
-          path: build/ios/ipa/*.ipa
-          retention-days: 30
+          name: ios-archive
+          path: build/archive.tar
+          if-no-files-found: error
+          overwrite: true
+          retention-days: ${{ env.SEND == 'true' && 30 || 1 }}
 
-  testflight:
-    name: TestFlight
-    needs: [ready, ios]
-    if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@v7
-      - env:
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-        run: >-
-          python3 scripts/ci/stores/testflight.py give "${{ needs.ready.outputs.name }}"
-          "${{ needs.ready.outputs.number }}" docs/what-to-test.txt
-
-  play:
-    name: Google Play
-    needs: [ready, android]
-    if: startsWith(github.ref, 'refs/tags/v') && needs.ready.outputs.play == 'true'
+  # Both of these wait for both builds, so that the owner is asked only once, and when everything is ready.
+  android-send:
+    name: "Android: sign and send"
+    needs: [version, android-build, ios-build]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        with:
-          name: android
-          path: build/release
-      - env:
-          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-        run: python3 scripts/ci/stores/play.py send build/release/*.aab docs/what-to-test.txt
-
-  github:
-    name: GitHub
-    needs: [ready, android]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    environment:
+      name: ${{ startsWith(github.ref, 'refs/tags/v') && 'stores' || 'rehearsal' }}
+      deployment: false
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
+          name: android-debug-signed
+          path: build/built
+      # A store refuses a number that it has seen.
+      - name: Is the build number new to Google
+        if: env.SEND == 'true'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: python3 scripts/ci/stores/play.py check "${{ needs.version.outputs.number }}"
+      - name: Sign
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: scripts/ci/stores/sign-android.sh ${{ env.SEND != 'true' && '--rehearse' || '' }} build/built build/release
+      - run: scripts/ci/check-apk.sh build/release/*.apk
+      - uses: actions/upload-artifact@v7
+        with:
           name: android
           path: build/release
+          if-no-files-found: error
+          overwrite: true
+          retention-days: ${{ env.SEND == 'true' && 30 || 1 }}
       # The license of Linux wants its source beside the app, see docs/release.md.
       - name: The notes and the source of Linux
         run: |
           awk '/^## /{n++; next} n==1' CHANGELOG.md > build/notes.md
           [ -s build/notes.md ]
           eval "$(grep -E '^LINUX(_SHA256)?=[0-9a-f.]+$' tool/iphone_linux/build.sh)"
-          source=build/release/linux-$LINUX.tar.xz
+          source=build/linux-$LINUX.tar.xz
           curl -fsSL --retry 5 -o "$source" "https://cdn.kernel.org/pub/linux/kernel/v${LINUX%%.*}.x/linux-$LINUX.tar.xz"
           echo "$LINUX_SHA256  $source" | sha256sum --check
-          ls -l build/release
-      - name: Release
+      - name: Release on GitHub
         if: env.SEND == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then echo "An earlier try has made it."; exit; fi
           # A beta does not become "Latest".
           case $GITHUB_REF_NAME in *-*) kind=--prerelease ;; *) kind=--latest ;; esac
           gh release create "$GITHUB_REF_NAME" --verify-tag "$kind" --title "$GITHUB_REF_NAME" \
-            --notes-file build/notes.md build/release/*.apk build/release/linux-*.tar.xz
+            --notes-file build/notes.md build/release/*.apk build/linux-*.tar.xz
+      - name: Google Play
+        if: env.SEND == 'true'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: python3 scripts/ci/stores/play.py send build/release/*.aab docs/what-to-test.txt
+
+  ios-send:
+    name: "iPhone: sign and send"
+    needs: [version, android-build, ios-build]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: xcode-27
+    timeout-minutes: 150
+    environment:
+      name: stores
+      deployment: false
+    steps:
+      - uses: actions/checkout@v7
+      - run: scripts/ci/newest-xcode.sh
+      - uses: actions/download-artifact@v8
+        with:
+          name: ios-archive
+          path: build
+      # What an earlier try of this run has sent. Apple takes each number only once, so this one goes on from there.
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: ios
+          path: build/sent
+          merge-multiple: true
+      - name: Sign it and send it to Apple
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          # The team of version 1. Only an app of the same team can read the keys which that one has stored.
+          TEAM_ID: 6YUUTPLNPS
+        run: |
+          tar -xf build/archive.tar -C build
+          scripts/ci/stores/send-ios.sh build/Runner.xcarchive "${{ needs.version.outputs.number }}" build/sent
+      - uses: actions/upload-artifact@v7
+        # Apple has the app by now, whether this works or not.
+        continue-on-error: true
+        with:
+          name: ios
+          path: build/sent/*.ipa
+          overwrite: true
+          retention-days: 30
+      - name: TestFlight
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: >-
+          python3 scripts/ci/stores/testflight.py give "${{ needs.version.outputs.name }}"
+          "${{ needs.version.outputs.number }}" docs/what-to-test.txt

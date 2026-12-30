@@ -93,6 +93,7 @@ def run(script, *arguments, **environment):
 class PlayTest(unittest.TestCase):
     APP = "/androidpublisher/v3/applications/ai.flutterclaw.flutterclaw"
     EDIT = f"{APP}/edits/e1"
+    CLOSED = f"{EDIT}/tracks/Closed%20beta"
 
     @classmethod
     def setUpClass(cls):
@@ -104,11 +105,12 @@ class PlayTest(unittest.TestCase):
             {
                 ("POST", "/token"): {"access_token": "of-google"},
                 ("POST", f"{self.APP}/edits"): {"id": "e1"},
+                ("GET", f"{self.EDIT}/details"): {"defaultLanguage": "es-419"},
                 ("GET", f"{self.EDIT}/tracks"): {
                     "tracks": [
                         {"track": "production", "releases": [{"status": "completed", "versionCodes": ["20"]}]},
                         {"track": "alpha", "releases": [{"status": "completed", "versionCodes": ["21"]}]},
-                        {"track": "Friends", "releases": [{"status": "inProgress", "versionCodes": ["19"]}]},
+                        {"track": "Closed beta", "releases": [{"status": "inProgress", "versionCodes": ["19"]}]},
                         {"track": "beta", "releases": [{"status": "draft", "versionCodes": ["18"]}]},
                         {"track": "wear:beta", "releases": [{"status": "completed", "versionCodes": ["2"]}]},
                         {"track": "internal"},
@@ -117,7 +119,7 @@ class PlayTest(unittest.TestCase):
                 ("GET", f"{self.EDIT}/bundles"): {"bundles": [{"versionCode": 20}, {"versionCode": 23}]},
                 ("POST", f"/upload{self.EDIT}/bundles"): {"versionCode": 24},
                 ("PUT", f"{self.EDIT}/tracks/alpha"): {},
-                ("PUT", f"{self.EDIT}/tracks/Friends"): {},
+                ("PUT", self.CLOSED): {},
                 ("PUT", f"{self.EDIT}/tracks/internal"): {},
                 ("POST", f"{self.EDIT}:commit"): lambda _: self.commits.pop(0),
             }
@@ -126,8 +128,9 @@ class PlayTest(unittest.TestCase):
         self.addCleanup(self.store.shutdown)
 
     def run_play(self, *arguments):
-        account = {"client_email": "ci@example.com", "private_key": self.key, "token_uri": f"{self.store.address}/token"}
-        return run("play.py", *arguments, PLAY_API=self.store.address, PLAY_SERVICE_ACCOUNT_JSON=json.dumps(account))
+        address = self.store.address
+        account = {"client_email": "ci@example.com", "private_key": self.key, "token_uri": f"{address}/token"}
+        return run("play.py", *arguments, PLAY_API=address, PLAY_SERVICE_ACCOUNT_JSON=json.dumps(account))
 
     def send(self):
         with tempfile.NamedTemporaryFile(suffix=".aab") as bundle:
@@ -138,58 +141,100 @@ class PlayTest(unittest.TestCase):
     def test_signs_in_and_reaches_the_running_tests_only(self):
         done = self.send()
         self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertIn("Build 24 is on: alpha, Friends.", done.stdout)
+        self.assertIn("Google Play has build 24 for: alpha, Closed beta.", done.stdout)
         form = urllib.parse.parse_qs(self.store.bodies("POST", "/token")[0].decode())
         token = form["assertion"][0]
         self.assertEqual(json.loads(part(token, 1))["iss"], "ci@example.com")
         self.assertTrue(is_signed(token, self.key, part(token, 2)))
         self.assertEqual(self.store.bodies("POST", f"/upload{self.EDIT}/bundles"), [b"the app"])
-        [put] = self.store.bodies("PUT", f"{self.EDIT}/tracks/alpha")
+        [put] = self.store.bodies("PUT", self.CLOSED)
+        self.assertEqual(put["track"], "Closed beta")
         [release] = put["releases"]
         self.assertEqual((release["versionCodes"], release["status"]), (["24"], "completed"))
-        self.assertIn("Android: Settings", release["releaseNotes"][0]["text"])
+        [words] = release["releaseNotes"]
+        self.assertEqual(words["language"], "es-419")
+        self.assertIn("Android: Settings", words["text"])
         written = {path for method, path, _, _ in self.store.asked if method == "PUT"}
-        self.assertEqual(written, {f"{self.EDIT}/tracks/alpha", f"{self.EDIT}/tracks/Friends"})
+        self.assertEqual(written, {f"{self.EDIT}/tracks/alpha", self.CLOSED})
         inside = [headers for _, path, headers, _ in self.store.asked if path != "/token"]
         self.assertEqual({headers["Authorization"] for headers in inside}, {"Bearer of-google"})
 
     def test_the_first_one_goes_to_the_internal_test(self):
         self.store.answers[("GET", f"{self.EDIT}/tracks")] = {"tracks": [{"track": "production"}]}
-        self.assertIn("is on: internal.", self.send().stdout)
+        self.assertIn("build 24 for: internal.", self.send().stdout)
 
     def test_leaves_a_draft_when_a_form_is_missing(self):
-        self.commits = [(403, {"error": {"message": "You must complete the declaration."}}), {}]
+        message = "You must let us know whether your app uses any Foreground Service permissions."
+        self.commits = [(403, {"error": {"message": message}}), {}]
         done = self.send()
-        self.assertEqual(done.returncode, 1)
-        self.assertIn("You must complete the declaration.", done.stderr)
-        self.assertIn("as a draft for: alpha, Friends", done.stdout)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn(message, done.stdout)
+        self.assertIn("build 24 is a draft for: alpha, Closed beta.", done.stdout)
         puts = self.store.bodies("PUT", f"{self.EDIT}/tracks/alpha")
         self.assertEqual([put["releases"][0]["status"] for put in puts], ["completed", "draft"])
+        self.assertEqual(len(self.store.bodies("POST", f"{self.APP}/edits")), 2)
 
     def test_says_what_to_do_when_there_is_no_draft_either(self):
-        self.commits = [(403, {}), (403, {})]
+        self.commits = [(403, {}), (403, {"error": {"message": "The caller does not have permission"}})]
         done = self.send()
         self.assertEqual(done.returncode, 1)
-        self.assertIn("Upload the App Bundle of this run in the Play Console", done.stderr)
+        self.assertIn("The caller does not have permission", done.stderr)
+        self.assertIn("upload it in the Play Console", done.stderr)
+
+    def test_leaves_the_review_to_a_person_when_google_wants_that(self):
+        message = "Please set the query parameter changesNotSentForReview to true."
+        self.commits = [(400, {"error": {"message": message}}), {}]
+        done = self.send()
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn('press "Send for review"', done.stdout)
+        self.assertIn("Google Play has build 24", done.stdout)
+        queries = [headers["query"] for _, path, headers, _ in self.store.asked if path.endswith(":commit")]
+        self.assertEqual([query.get("changesNotSentForReview") for query in queries], [None, "true"])
+        self.assertEqual({query["changesInReviewBehavior"] for query in queries}, {"ERROR_IF_IN_REVIEW"})
 
     def test_knows_the_highest_build(self):
         self.assertEqual(self.run_play("check", "24").returncode, 0)
         late = self.run_play("check", "23")
         self.assertEqual(late.returncode, 1)
-        self.assertIn("above 23", late.stderr)
+        self.assertIn("Google Play has build 23.", late.stderr)
+
+    def test_says_what_to_do_without_a_key(self):
+        self.assertEqual(run("play.py", "check", "24").returncode, 0)
+        done = run("play.py", "send", "any.aab", NOTES)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("upload it in the Play Console", done.stdout)
 
 
 class TestFlightTest(unittest.TestCase):
+    ID = "ai.flutterclaw.flutterclaw"
+
     @classmethod
     def setUpClass(cls):
         cls.key = new_key("-algorithm", "EC", "-pkeyopt", "ec_paramgen_curve:P-256")
 
     def setUp(self):
         self.states = [None, "PROCESSING", "VALID"]
+        self.outside = ["PROCESSING", "READY_FOR_BETA_SUBMISSION"]
         self.store = Store(
             {
-                ("GET", "/v1/apps"): {"data": [{"id": "app1"}]},
+                ("GET", "/v1/apps"): {
+                    "data": [
+                        {"id": "app0", "attributes": {"bundleId": f"{self.ID}.old", "primaryLocale": "de-DE"}},
+                        {"id": "app1", "attributes": {"bundleId": self.ID, "primaryLocale": "es-MX"}},
+                    ]
+                },
+                ("GET", "/v1/bundleIds"): {
+                    "data": [
+                        {"id": name, "attributes": {"identifier": self.ID + end}}
+                        for name, end in (("i1", ""), ("i2", ".Share"), ("i3", ".FlutterClawWidgets"), ("i4", ".Old"))
+                    ]
+                },
+                ("GET", "/v1/bundleIds/i1/bundleIdCapabilities"): self.rights("APP_GROUPS"),
+                ("GET", "/v1/bundleIds/i2/bundleIdCapabilities"): self.rights("APP_GROUPS"),
+                ("GET", "/v1/bundleIds/i3/bundleIdCapabilities"): self.rights("APP_GROUPS"),
                 ("GET", "/v1/builds"): lambda _: self.next_state(),
+                ("GET", "/v1/builds/b22/buildBetaDetail"): lambda _: self.next_detail(),
+                ("PATCH", "/v1/buildBetaDetails/d22"): {},
                 ("GET", "/v1/builds/b22/betaBuildLocalizations"): {"data": []},
                 ("POST", "/v1/betaBuildLocalizations"): (201, {}),
                 ("PATCH", "/v1/betaBuildLocalizations/l1"): {},
@@ -209,13 +254,25 @@ class TestFlightTest(unittest.TestCase):
         self.addCleanup(self.store.shutdown)
 
     @staticmethod
+    def rights(*types):
+        return {"data": [{"attributes": {"capabilityType": type}} for type in ("HEALTHKIT", *types)]}
+
+    @staticmethod
     def group(id, name, inside, all_builds=False):
         attributes = {"name": name, "isInternalGroup": inside, "hasAccessToAllBuilds": all_builds}
         return {"id": id, "attributes": attributes}
 
+    @staticmethod
+    def next_of(states):
+        return states.pop(0) if len(states) > 1 else states[0]
+
     def next_state(self):
-        state = self.states.pop(0) if len(self.states) > 1 else self.states[0]
+        state = self.next_of(self.states)
         return {"data": state and [{"id": "b22", "attributes": {"processingState": state}}] or []}
+
+    def next_detail(self):
+        states = {"internalBuildState": "IN_BETA_TESTING", "externalBuildState": self.next_of(self.outside)}
+        return {"data": {"id": "d22", "attributes": states}}
 
     def run_testflight(self, *arguments):
         return run(
@@ -234,23 +291,51 @@ class TestFlightTest(unittest.TestCase):
     def test_waits_for_apple_and_gives_it_to_all_groups(self):
         done = self.give()
         self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertIn("Build 22: PROCESSING\nBuild 22: VALID\n", done.stdout)
+        self.assertIn("Build 22: PROCESSING\nBuild 22: VALID\nBuild 22 is ready\n", done.stdout)
         query = [headers["query"] for _, path, headers, _ in self.store.asked if path == "/v1/builds"][0]
         self.assertEqual(
             (query["filter[app]"], query["filter[version]"], query["filter[preReleaseVersion.version]"]),
             ("app1", "22", "2.0.0"),
         )
+        self.assertIn("INVALID", query["filter[processingState]"])
         [words] = self.store.bodies("POST", "/v1/betaBuildLocalizations")
-        self.assertEqual(words["data"]["attributes"]["locale"], "en-US")
+        self.assertEqual(words["data"]["attributes"]["locale"], "es-MX")
         self.assertIn("Link WhatsApp", words["data"]["attributes"]["whatsNew"])
         self.assertNotIn("Android", words["data"]["attributes"]["whatsNew"])
         self.assertEqual(words["data"]["relationships"]["build"]["data"], {"type": "builds", "id": "b22"})
         for group in ("g2", "g3"):
             [added] = self.store.bodies("POST", f"/v1/betaGroups/{group}/relationships/builds")
             self.assertEqual(added, {"data": [{"type": "builds", "id": "b22"}]})
-        self.assertIn("Team: gets every build by itself", done.stdout)
-        self.assertEqual(len(self.store.bodies("POST", "/v1/betaAppReviewSubmissions")), 1)
-        self.assertIn("Apple reviews it for: Everybody", done.stdout)
+        self.assertIn("TestFlight has it for: Team, Family.", done.stdout)
+        [detail] = self.store.bodies("PATCH", "/v1/buildBetaDetails/d22")
+        self.assertEqual(detail["data"]["attributes"], {"autoNotifyEnabled": True})
+        [review] = self.store.bodies("POST", "/v1/betaAppReviewSubmissions")
+        self.assertEqual(review["data"]["relationships"]["build"]["data"]["id"], "b22")
+        self.assertIn("Apple reviews it for: Everybody.", done.stdout)
+
+    def test_a_second_try_goes_on_where_the_first_one_stopped(self):
+        self.outside = ["WAITING_FOR_BETA_REVIEW"]
+        there = {"data": [{"id": "l1", "attributes": {"locale": "es-MX"}}]}
+        self.store.answers[("GET", "/v1/builds/b22/betaBuildLocalizations")] = there
+        done = self.give()
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("Apple is reviewing it already for: Everybody.", done.stdout)
+        [words] = self.store.bodies("PATCH", "/v1/betaBuildLocalizations/l1")
+        self.assertEqual(words["data"]["id"], "l1")
+        self.assertEqual(self.store.bodies("POST", "/v1/betaBuildLocalizations"), [])
+        self.assertEqual(self.store.bodies("POST", "/v1/betaAppReviewSubmissions"), [])
+
+    def test_tries_again_when_apple_does_not_find_the_new_build(self):
+        answers = [(404, {}), (404, {}), {}]
+        self.store.answers[("POST", "/v1/betaGroups/g2/relationships/builds")] = lambda _: answers.pop(0)
+        self.assertEqual(self.give().returncode, 0)
+        self.assertEqual(answers, [])
+
+    def test_says_when_apple_does_not_let_others_have_it(self):
+        self.outside = ["BETA_REJECTED"]
+        done = self.give()
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("It says BETA_REJECTED.", done.stderr)
 
     def test_signs_as_apple_wants_it(self):
         self.give()
@@ -269,14 +354,6 @@ class TestFlightTest(unittest.TestCase):
             )
             with open(f"{folder}/packed", "rb") as file:
                 self.assertTrue(is_signed(token, self.key, file.read()))
-
-    def test_writes_over_the_words_that_are_there(self):
-        there = {"data": [{"id": "l1", "attributes": {"locale": "en-US"}}]}
-        self.store.answers[("GET", "/v1/builds/b22/betaBuildLocalizations")] = there
-        self.assertEqual(self.give().returncode, 0)
-        [words] = self.store.bodies("PATCH", "/v1/betaBuildLocalizations/l1")
-        self.assertEqual(words["data"]["id"], "l1")
-        self.assertEqual(self.store.bodies("POST", "/v1/betaBuildLocalizations"), [])
 
     def test_says_when_apple_does_not_take_it(self):
         self.states = ["INVALID"]
@@ -299,7 +376,18 @@ class TestFlightTest(unittest.TestCase):
         self.assertEqual(self.run_testflight("check", "22").returncode, 0)
         late = self.run_testflight("check", "21")
         self.assertEqual(late.returncode, 1)
-        self.assertIn("above 21", late.stderr)
+        self.assertIn("Apple has build 21.", late.stderr)
+
+    def test_stops_before_signing_when_a_part_has_no_group(self):
+        self.store.answers[("GET", "/v1/bundleIds/i2/bundleIdCapabilities")] = self.rights()
+        done = self.run_testflight("check", "22")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn(f"missing at {self.ID}.Share.", done.stderr)
+
+    def test_names_the_secrets_that_are_missing(self):
+        done = run("testflight.py", "check", "22", ASC_KEY_ID="KEY1")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("ASC_KEY_P8 and ASC_ISSUER_ID", done.stderr)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gives a build that was uploaded to App Store Connect to the testers of TestFlight.
 
-    testflight.py check <build>                       fails when Apple already has this build, or a later one
+    testflight.py check <build>                       fails when Apple cannot take this build
     testflight.py give <version> <build> <notes.txt>  waits until Apple is done with it, and gives it to all groups
 
 ASC_KEY_P8, ASC_KEY_ID and ASC_ISSUER_ID are a key of App Store Connect. The App Store is never touched.
@@ -11,9 +11,10 @@ import sys
 import time
 import urllib.parse
 
-from api import Refused, call, notes, token
+from api import Refused, call, fail, notes, tell, token
 
 BUNDLE = "ai.flutterclaw.flutterclaw"
+PARTS = (BUNDLE, f"{BUNDLE}.Share", f"{BUNDLE}.FlutterClawWidgets")
 API = os.environ.get("ASC_API", "https://api.appstoreconnect.apple.com")
 PAUSE = float(os.environ.get("ASC_PAUSE", "30"))
 # Apple usually needs less than half an hour.
@@ -27,7 +28,12 @@ class Connect:
         self._issuer = issuer
         self._bearer = None
         self._until = 0
-        self.app = self.find("apps", {"filter[bundleId]": BUNDLE})[0]["id"]
+        apps = self.find("apps", {"filter[bundleId]": BUNDLE})
+        app = next((app for app in apps if app["attributes"]["bundleId"] == BUNDLE), None)
+        if not app:
+            fail(f"This key of App Store Connect does not see the app {BUNDLE}.")
+        self.app = app["id"]
+        self.language = app["attributes"]["primaryLocale"]
 
     def _call(self, method, path, body=None):
         now = int(time.time())
@@ -49,72 +55,104 @@ class Connect:
             path = after and after.removeprefix(API)
         return found
 
-    def write(self, method, path, kind, attributes=None, relationships=None, id=None):
+    def write(self, method, path, kind, attributes=None, id=None, build=None):
         data = {"type": kind}
         if id:
             data["id"] = id
         if attributes:
             data["attributes"] = attributes
-        if relationships:
-            data["relationships"] = {
-                name: {"data": {"type": other, "id": key}} for name, (other, key) in relationships.items()
-            }
+        if build:
+            data["relationships"] = {"build": {"data": {"type": "builds", "id": build}}}
         return self._call(method, f"/v1/{path}", {"data": data})
+
+    def builds(self, query):
+        # Apple says nothing of builds in some states when it is not asked for them.
+        states = "PROCESSING,FAILED,INVALID,VALID"
+        return self.find("builds", {"filter[app]": self.app, "filter[processingState]": states, **query})
 
     def newest(self):
         """The highest build number that Apple has."""
-        builds = self.find("builds", {"filter[app]": self.app, "fields[builds]": "version"})
-        numbers = [build["attributes"]["version"] for build in builds]
+        numbers = [build["attributes"]["version"] for build in self.builds({"fields[builds]": "version"})]
         return max((int(number) for number in numbers if number.isdigit()), default=0)
 
+    def without_group(self):
+        """The parts of the app that cannot share files yet, because their identifier has no group."""
+        known = self.find("bundleIds", {"filter[identifier]": ",".join(PARTS)})
+        ids = {each["attributes"]["identifier"]: each["id"] for each in known}
+        return [part for part in PARTS if part not in ids or not self._has_group(ids[part])]
+
+    def _has_group(self, id):
+        rights = self.find(f"bundleIds/{id}/bundleIdCapabilities", {})
+        return any(right["attributes"]["capabilityType"] == "APP_GROUPS" for right in rights)
+
     def finished(self, version, number):
-        """The build, once Apple has looked through it."""
-        query = {
-            "filter[app]": self.app,
-            "filter[version]": number,
-            "filter[preReleaseVersion.version]": version,
-        }
+        """The build once Apple has looked through it, and where it stands with testers."""
+        query = {"filter[version]": number, "filter[preReleaseVersion.version]": version}
         for left in reversed(range(TRIES)):
-            found = self.find("builds", query)
+            found = self.builds(query)
             state = found[0]["attributes"]["processingState"] if found else "not there yet"
-            print(f"Build {number}: {state}", flush=True)
             if state == "VALID":
-                return found[0]["id"]
+                build = found[0]["id"]
+                about = self._call("GET", f"/v1/builds/{build}/buildBetaDetail")["data"]
+                states = [about["attributes"][f"{side}BuildState"] for side in ("internal", "external")]
+                if "PROCESSING" not in states:
+                    print(f"Build {number} is ready", flush=True)
+                    return build, about
+            print(f"Build {number}: {state}", flush=True)
             if state in ("FAILED", "INVALID"):
                 break
             if left:
                 time.sleep(PAUSE)
-        raise SystemExit("Apple did not take the build. The mail to the account and App Store Connect say why.")
+        fail("Apple did not take the build. The mail to the account and App Store Connect say why.")
 
-    def tell(self, build, text):
+    def tell_testers(self, build, text):
         """Writes "What to Test"."""
-        there = self.find(f"builds/{build}/betaBuildLocalizations", {})
-        ours = [each["id"] for each in there if each["attributes"]["locale"] == "en-US"]
         kind = "betaBuildLocalizations"
+        there = self.find(f"builds/{build}/{kind}", {})
+        ours = [each["id"] for each in there if each["attributes"]["locale"] == self.language]
         if ours:
             self.write("PATCH", f"{kind}/{ours[0]}", kind, {"whatsNew": text}, id=ours[0])
         else:
-            words = {"locale": "en-US", "whatsNew": text}
-            self.write("POST", kind, kind, words, {"build": ("builds", build)})
+            self.write("POST", kind, kind, {"locale": self.language, "whatsNew": text}, build=build)
 
-    def give(self, build):
+    def give(self, build, about):
         """To all groups. Testers from outside wait until Apple has reviewed it."""
-        outside = []
+        inside, outside = [], []
         for group in self.find("betaGroups", {"filter[app]": self.app}):
-            about = group["attributes"]
-            if not about["isInternalGroup"]:
-                outside.append(about["name"])
-            elif about.get("hasAccessToAllBuilds"):
-                print(f"{about['name']}: gets every build by itself")
-                continue
-            path = f"/v1/betaGroups/{group['id']}/relationships/builds"
-            self._call("POST", path, {"data": [{"type": "builds", "id": build}]})
-            print(f"{about['name']}: has it")
+            what = group["attributes"]
+            (inside if what["isInternalGroup"] else outside).append(what["name"])
+            # A group that gets every build by itself takes none from us.
+            if not (what["isInternalGroup"] and what.get("hasAccessToAllBuilds")):
+                self._add(group["id"], build)
+        tell(f"TestFlight has it for: {', '.join(inside) or 'nobody of your team'}.")
         if outside:
-            self.write(
-                "POST", "betaAppReviewSubmissions", "betaAppReviewSubmissions", None, {"build": ("builds", build)}
-            )
-            print("Apple reviews it for: " + ", ".join(outside))
+            # Otherwise somebody would have to press a button after the review.
+            kind = "buildBetaDetails"
+            self.write("PATCH", f"{kind}/{about['id']}", kind, {"autoNotifyEnabled": True}, id=about["id"])
+            self._submit(build, about["attributes"]["externalBuildState"], ", ".join(outside))
+
+    def _add(self, group, build):
+        """Apple sometimes does not find a build that it has just shown."""
+        for left in reversed(range(5)):
+            try:
+                body = {"data": [{"type": "builds", "id": build}]}
+                return self._call("POST", f"/v1/betaGroups/{group}/relationships/builds", body)
+            except Refused as refusal:
+                if refusal.status != 404 or not left:
+                    raise
+                time.sleep(PAUSE)
+
+    def _submit(self, build, state, names):
+        if state == "READY_FOR_BETA_SUBMISSION":
+            kind = "betaAppReviewSubmissions"
+            self.write("POST", kind, kind, build=build)
+            tell(f"Apple reviews it for: {names}. They get it after that by themselves.")
+        elif state in ("WAITING_FOR_BETA_REVIEW", "IN_BETA_REVIEW"):
+            tell(f"Apple is reviewing it already for: {names}.")
+        elif state in ("BETA_APPROVED", "READY_FOR_BETA_TESTING", "IN_BETA_TESTING"):
+            tell(f"TestFlight has it for: {names}.")
+        else:
+            fail(f"Apple does not give it to: {names}. It says {state}. Look at the build in App Store Connect.")
 
 
 def _two_numbers(signature):
@@ -128,28 +166,38 @@ def _two_numbers(signature):
     return numbers
 
 
+def check(connect, number):
+    if parts := connect.without_group():
+        fail(
+            "Apple would not sign the app: the group group.ai.flutterclaw is missing at "
+            f"{', '.join(parts)}. No key can add it, so a person has to. docs/release.md says how."
+        )
+    newest = connect.newest()
+    print(f"The highest build at Apple is {newest}.")
+    if int(number) <= newest:
+        fail(f"Apple has build {newest}. Raise the number in pubspec.yaml above it, and push a new tag.")
+
+
 def main(arguments):
     names = ("ASC_KEY_P8", "ASC_KEY_ID", "ASC_ISSUER_ID")
     secrets = [os.environ.get(name) for name in names]
-    if not all(secrets):
-        return f"{' and '.join(n for n, s in zip(names, secrets) if not s)} missing. See docs/release.md."
+    if missing := [name for name, secret in zip(names, secrets) if not secret]:
+        fail(f"The secret {' and '.join(missing)} is missing. See docs/release.md.")
     match arguments:
         case ["check", number]:
-            newest = Connect(*secrets).newest()
-            print(f"The highest build at Apple is {newest}.")
-            return None if int(number) > newest else f"Raise the build number in pubspec.yaml above {newest}."
+            check(Connect(*secrets), number)
         case ["give", version, number, path]:
             text = notes(path, other="Android", limit=4000)
             connect = Connect(*secrets)
-            build = connect.finished(version, number)
-            connect.tell(build, text)
-            connect.give(build)
-            return None
-    return __doc__
+            build, about = connect.finished(version, number)
+            connect.tell_testers(build, text)
+            connect.give(build, about)
+        case _:
+            raise SystemExit(__doc__)
 
 
 if __name__ == "__main__":
     try:
-        sys.exit(main(sys.argv[1:]))
+        main(sys.argv[1:])
     except Refused as refusal:
-        sys.exit(f"App Store Connect: {refusal}")
+        fail(f"App Store Connect: {refusal}")
