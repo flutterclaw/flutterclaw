@@ -221,6 +221,38 @@ List<String> providersAbleTo(Kernel kernel, MediaTask task) => [
       provider.id,
 ];
 
+/// The models for [task] of the connected provider [id]: those that it is known
+/// for or lists, and the one that the settings name.
+List<MediaModel> mediaModelsOf(Kernel kernel, String id, MediaTask task) {
+  final provider = kernel.models.providers
+      .where((it) => it.id == id && _hasKey(it))
+      .firstOrNull;
+  if (provider == null) return const [];
+  final known = kernel.llm.mediaModels(id, task);
+  final name = switch (task) {
+    MediaTask.transcribe => _earsOf(kernel, id),
+    MediaTask.makeImages when _nameAt(kernel, 'image_gen.provider') == id =>
+      _nameAt(kernel, 'image_gen.model'),
+    MediaTask.makeImages => null,
+  };
+  return [
+    ...known,
+    if (name != null && known.every((model) => model.ref.model != name))
+      ?kernel.llm.mediaModel(ModelRef(id, name), task),
+  ];
+}
+
+/// The provider that the settings name for pictures although it is not connected,
+/// so that no other one makes them.
+String? missingPainter(Kernel kernel) {
+  final chosen = _nameAt(kernel, 'image_gen.provider');
+  if (chosen == null || const {'auto', 'off', onThisPhone}.contains(chosen)) {
+    return null;
+  }
+  final views = kernel.models.providers.where((it) => it.id == chosen);
+  return views.any(_hasKey) ? null : views.firstOrNull?.name ?? chosen;
+}
+
 /// Whether the settings name [provider] and its model for pictures.
 bool _isPainter(Kernel kernel, String provider) {
   final name = _nameAt(kernel, 'image_gen.model');

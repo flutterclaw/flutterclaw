@@ -1568,11 +1568,26 @@ final class FakeMediaWork implements MediaWork {
   LiveValue<MediaSetup> of(MediaTask task) => _setups[task]!;
 
   @override
-  Future<void> choose(MediaTask task, MediaChoice choice) async {
-    await _calls.check('${task.name} by ${choice.id}');
+  Future<void> choose(
+    MediaTask task,
+    MediaChoice choice, {
+    String? model,
+  }) async {
+    await _calls.check(
+      '${task.name} by ${choice.id}${model == null ? '' : ' with $model'}',
+    );
     final now = of(task).value;
     of(task).value = MediaSetup(
       chosen: choice,
+      offers: now.offers,
+      inUse: switch (choice) {
+        MediaChoice.automatic => now.offers.firstOrNull,
+        _ =>
+          now
+              .offersOf(choice.id)
+              .where((offer) => model == null || offer.id == model)
+              .firstOrNull,
+      },
       providers: now.providers,
       servers: now.servers,
       hasPhone: now.hasPhone,

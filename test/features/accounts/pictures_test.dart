@@ -64,11 +64,11 @@ Future<void> _show(
 void main() {
   for (final look in AppLooks.all) {
     testWidgets('accounts, ${look.name}', (tester) async {
-      await _show(tester, accountsApp(), _accounts, look, 'list');
+      await _show(tester, paintingApp(), _accounts, look, 'list');
     });
 
     testWidgets('account, ${look.name}', (tester) async {
-      await _show(tester, accountsApp(), _account('anthropic'), look, 'one');
+      await _show(tester, paintingApp(), _account('openai'), look, 'one');
     });
 
     testWidgets('add an account, ${look.name}', (tester) async {
@@ -279,6 +279,30 @@ void main() {
       }
     });
 
+    testWidgets('who makes pictures, ${look.name}', (tester) async {
+      for (final (name, id) in [('painters', 'openai'), ('plan', 'chatgpt')]) {
+        final app = paintingApp();
+        if (id == 'chatgpt') {
+          app.thisPhone.accounts.all.value = [
+            accountNamed('chatgpt', 'ChatGPT', isConnected: true),
+          ];
+          app.thisPhone.mediaWork.of(MediaTask.makeImages).value =
+              const MediaSetup();
+        }
+        await app.pump(tester, at: _account(id), look: look, picture: true);
+        await tester.scrollUntilVisible(
+          find.text(words.accountsPictures),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.tap(find.text(words.accountsPictures));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await tester.shoot('accounts/$name ${look.name}');
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
     testWidgets('several keys, ${look.name}', (tester) async {
       final app = accountsApp();
       putAccount(
@@ -355,7 +379,11 @@ void main() {
       ];
       app.thisPhone.settings['providers.mac.context_window'] = 32768;
       await _show(tester, app, _account('mac'), look, 'one server');
-      await tester.ensureVisible(find.text(words.accountsMemory));
+      await tester.scrollUntilVisible(
+        find.text(words.accountsMemory),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text(words.accountsMemory));
       await tester.pumpAndSettle();

@@ -139,6 +139,63 @@ TestApp firstApp() => TestApp(
   ),
 );
 
+/// What OpenAI makes pictures with.
+const List<MediaOffer> painters = [
+  MediaOffer(
+    provider: 'openai',
+    id: 'gpt-image-2.6-flare',
+    name: 'GPT Image 2.6 Flare',
+  ),
+  MediaOffer(
+    provider: 'openai',
+    id: 'gpt-image-2.6-sunburst',
+    name: 'GPT Image 2.6 Sunburst',
+  ),
+];
+
+/// The samples after a while: OpenAI makes the pictures, and other accounts
+/// could.
+TestApp paintingApp() {
+  final app = accountsApp();
+  app.thisPhone.accounts.all.value = [
+    ...app.thisPhone.accounts.all.value.where((view) => view.id != 'xai'),
+    accountNamed('xai', 'xAI', isConnected: true, modelCount: 6),
+  ];
+  app.thisPhone.mediaWork
+    ..of(MediaTask.makeImages).value = MediaSetup(
+      providers: const ['openai', 'xai'],
+      offers: [
+        ...painters,
+        const MediaOffer(
+          provider: 'xai',
+          id: 'grok-imagine-image-2.0',
+          name: 'Grok Imagine Image 2.0',
+          perImage: 0.04,
+        ),
+        for (var i = 1; i < 6; i++)
+          MediaOffer(provider: 'xai', id: 'other-$i', name: 'Other $i'),
+      ],
+      inUse: painters.first,
+    )
+    ..of(MediaTask.transcribe).value = const MediaSetup(
+      providers: ['openai'],
+      offers: [
+        MediaOffer(
+          provider: 'openai',
+          id: 'gpt-transcribe',
+          name: 'GPT Transcribe',
+        ),
+      ],
+      inUse: MediaOffer(
+        provider: 'openai',
+        id: 'gpt-transcribe',
+        name: 'GPT Transcribe',
+      ),
+      hasPhone: true,
+    );
+  return app;
+}
+
 /// The words of the app as the screens show them.
 final Words words = shownWords;
 

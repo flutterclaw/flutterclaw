@@ -89,6 +89,11 @@ void main() {
     );
     expect(find.text('Try again'), findsNothing);
     await tap(tester, 'Choose another model');
+    // What failed is above what can take its place, and the lists are asked for
+    // again: one of them may be what was wrong.
+    expect(find.text(shownWords.pickModelInUse), findsOneWidget);
+    expect(find.text(shownWords.pickModelOthers), findsOneWidget);
+    expect(app.machine.models.asked, 1);
     await tap(tester, 'Claude Haiku 5.5');
     await tap(tester, 'Try again');
     expect(chat.calls, contains('regenerate'));

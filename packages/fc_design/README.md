@@ -66,7 +66,7 @@ class _NotesPageState extends State<NotesPage> {
 | Groups of rows, on a page with `grouped: true` | `FcSection`, or `FcSliverSection` for more than a dozen, with `FcRow`, `FcSwitchRow`, `FcCheckRow`, `FcFieldRow`, `FcButtonRow`, and `FcRowSurface` around something of your own |
 | Rows without a group, such as chats | `FcPlainRow` |
 | Buttons | `FcButton`, `FcIconButton`; one `FcButtonKind.primary` on a page |
-| A choice | `FcChoice` for two to four, `FcCheckRow.single` for more, `FcMenu` for actions |
+| A choice | `FcChoice` for two to four, `FcCheckRow.single` for more, with `detail` for a button that tells more about one, `FcMenu` for actions |
 | A question that stops everything | `showFcConfirm`, `showFcPrompt`; `showFcNotice` for news that need no answer |
 | A task beside the page; nothing there; something wrong | `showFcSheet`; `FcEmpty`; `FcBanner` |
 | A chat | `FcTranscript` with `FcReply`, `FcUserBubble`, `FcWork` and the cards; `FcComposer` |

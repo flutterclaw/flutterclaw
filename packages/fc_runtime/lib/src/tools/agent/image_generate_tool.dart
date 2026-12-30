@@ -92,6 +92,12 @@ final class ImageGenerateTool extends Tool
 
   @override
   String? get absenceReason {
+    if (missingPainter(_kernel) case final company?) {
+      return _kernel.say(
+        '{company} is chosen for making pictures and is not connected.',
+        {'company': company},
+      );
+    }
     if (mediaModelsFor(_kernel, MediaTask.makeImages).isNotEmpty) return null;
     // Not all of them are offered in every country.
     return _kernel.host.status.isInMainlandChina
@@ -186,6 +192,16 @@ final class ImageGenerateTool extends Tool
     ];
     return _make(
       models,
+      // When the only one is gone, its account still has others. One that the
+      // agent was asked to use has nobody in its place.
+      reserve: identical(models, all) && all.length == 1
+          ? [
+              for (final other in pictureModels(_kernel, own: own))
+                if (other.ref != all.single.ref &&
+                    other.ref.provider == all.single.ref.provider)
+                  other,
+            ]
+          : const [],
       count: count,
       prompt: prompt,
       shape: switch (arguments.str('aspect_ratio')) {
@@ -225,6 +241,7 @@ final class ImageGenerateTool extends Tool
 
   Future<ToolResult> _make(
     List<MediaModel> models, {
+    required List<MediaModel> reserve,
     required int count,
     required String prompt,
     required ImageShape shape,
@@ -233,7 +250,9 @@ final class ImageGenerateTool extends Tool
     required ToolContext context,
   }) async {
     LlmException? first;
-    for (final model in models) {
+    MediaModel? gone;
+    for (final model in models.followedBy(reserve)) {
+      if (gone == null && reserve.contains(model)) break;
       if (!sources.every(model.reads)) continue;
       try {
         final made = await _kernel.llm.makeImages(
@@ -253,10 +272,15 @@ final class ImageGenerateTool extends Tool
           prompt,
           model,
           context,
+          insteadOf: reserve.contains(model) ? gone : null,
         );
       } on LlmException catch (error) {
         if (context.cancel.isCancelled) throw const CancelledException();
         first ??= error;
+        if (error.failure == LlmFailure.modelNotFound ||
+            error.failure == LlmFailure.modelEntitlement) {
+          gone ??= model;
+        }
         // Another account helps when this one is broken or empty, but what one
         // provider refuses to draw is not to be carried from door to door. A
         // picture that came too late may have been paid.
@@ -343,8 +367,9 @@ final class ImageGenerateTool extends Tool
     List<List<int>> images,
     String prompt,
     MediaModel model,
-    ToolContext context,
-  ) async {
+    ToolContext context, {
+    required MediaModel? insteadOf,
+  }) async {
     final shelf = AttachmentShelf(_kernel);
     final media = <MediaPart>[];
     for (final (index, bytes) in images.indexed) {
@@ -381,6 +406,10 @@ final class ImageGenerateTool extends Tool
     ];
     return ToolResult(
       text: [
+        if (insteadOf != null)
+          '${insteadOf.ref.model} is not available any more. Tell the user that '
+              '${model.name ?? model.ref.model} made this one, and that '
+              'another can be chosen in the app under Models and accounts.',
         'Made with ${model.ref.model}. The user gets to see:',
         for (final part in media) '- ${attachmentPlace(part)}',
         if (model.inputs.isNotEmpty)

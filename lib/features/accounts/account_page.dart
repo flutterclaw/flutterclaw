@@ -22,6 +22,7 @@ import 'check_now.dart';
 import 'context_window.dart';
 import 'health_words.dart';
 import 'key_words.dart';
+import 'media_choices.dart';
 
 /// One account: how it is connected, its models, and the way out of it.
 class AccountPage extends ConsumerWidget {
@@ -96,6 +97,9 @@ Future<bool> _isSure(
       else if (losses.agents.isNotEmpty)
         words.accountsDisconnectAgents(losses.agents.length),
       if (losses.fallbacks > 0) words.accountsDisconnectFallbacks,
+      if (phone.mediaWork.of(MediaTask.makeImages).value.chosen.id ==
+          account.id)
+        words.accountsDisconnectPictures,
     ].join('\n'),
     confirm: account.isConfigured ? words.accountsDisconnect : words.appRemove,
     destructive: true,
@@ -230,16 +234,9 @@ class _Account extends ConsumerStatefulWidget {
 }
 
 class _AccountState extends ConsumerState<_Account> with Acting, NameInBar {
-  final _query = TextEditingController();
   int _asked = 0;
 
   Accounts get _accounts => ref.read(thisPhoneProvider).accounts;
-
-  @override
-  void dispose() {
-    _query.dispose();
-    super.dispose();
-  }
 
   Future<void> _refresh() => act(
     () async {
@@ -301,6 +298,24 @@ class _AccountState extends ConsumerState<_Account> with Acting, NameInBar {
           SliverToBoxAdapter(
             child: AccountProblem(account: account, health: health),
           ),
+        Loaded<List<ModelInfo>>.sliver(
+          about: (
+            account.id,
+            account.modelCount,
+            _asked,
+            contextWindowOf(settings, account.id),
+          ),
+          load: () => _accounts.modelsOf(account.id),
+          builder: (context, models, _) => SliverToBoxAdapter(
+            child: AccountModels(
+              account: account,
+              models: models,
+              isAsking: isBusy('models'),
+              onAsk: () => unawaited(_refresh()),
+            ),
+          ),
+        ),
+        SliverToBoxAdapter(child: MediaOfAccount(account.id)),
         SliverToBoxAdapter(child: CheckNow(account: account)),
         if (account.keys.any((key) => !key.isSignedIn))
           SliverToBoxAdapter(child: AccountKeys(account: account)),
@@ -330,22 +345,6 @@ class _AccountState extends ConsumerState<_Account> with Acting, NameInBar {
           SliverToBoxAdapter(
             child: ContextWindowSection(providerId: account.id),
           ),
-        Loaded<List<ModelInfo>>.sliver(
-          about: (
-            account.id,
-            account.modelCount,
-            _asked,
-            contextWindowOf(settings, account.id),
-          ),
-          load: () => _accounts.modelsOf(account.id),
-          builder: (context, models, _) => AccountModels(
-            account: account,
-            models: models,
-            query: _query,
-            isAsking: isBusy('models'),
-            onAsk: () => unawaited(_refresh()),
-          ),
-        ),
         const SliverSafeArea(top: false, sliver: SliverToBoxAdapter()),
       ],
     );

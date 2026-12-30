@@ -12,7 +12,8 @@ import '../../words/words.dart';
 import 'follow_default.dart';
 
 /// Lets the user pick a model of any connected account. Nothing happens when
-/// they pick none.
+/// they pick none. [chosen] is the one in use, null when this is about another
+/// one.
 Future<void> chooseModel(
   BuildContext context,
   WidgetRef ref, {
@@ -29,7 +30,7 @@ Future<void> chooseModel(
   await showModelSheet(
     context,
     machine: phone,
-    modelId: chosen?.toString(),
+    modelId: chosen?.toString() ?? '',
     onModel: (option) {
       if (ModelRef.tryParse(option.id) case final model?) onChosen(model);
     },

@@ -24,7 +24,7 @@ void main() {
         'data': [
           {
             'id': 'lab/new',
-            'name': 'New',
+            'name': 'Lab: New',
             'context_length': 300000,
             'architecture': {
               'input_modalities': ['text', 'image', 'file'],
@@ -52,6 +52,8 @@ void main() {
     // The recommended model first, and only models that can use tools.
     expect(models.map((m) => m.ref.model), ['z-ai/glm-5.3', 'lab/new']);
     final model = models.last;
+    // The list groups them by maker, so the name need not repeat it.
+    expect(model.name, 'New');
     expect(model.contextWindow, 300000);
     expect(model.maxOutput, 9000);
     expect(model.inputs, {'text', 'image', 'pdf'});

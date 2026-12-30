@@ -23,6 +23,7 @@ final class MediaModel {
   const MediaModel({
     required this.ref,
     required this.task,
+    this.name,
     this.inputs = const {},
     this.maxBytes = 25 * 1024 * 1024,
     this.price,
@@ -32,6 +33,9 @@ final class MediaModel {
 
   final ModelRef ref;
   final MediaTask task;
+
+  /// For people. Null where only the id is known.
+  final String? name;
 
   /// MIME types of the files it reads: sound, or pictures to start from. Empty
   /// when it only reads words.

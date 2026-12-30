@@ -6,6 +6,7 @@ import '../model/model_info.dart';
 import '../model/request.dart';
 import 'estimates.dart';
 import 'listed_media.dart';
+import 'makers.dart';
 import 'model_table.dart';
 
 /// What a provider says about one of its models. Most say little; null means
@@ -105,12 +106,13 @@ ListedModel? _read(JsonMap entry) {
   final modalities =
       architecture?.strings('input_modalities') ??
       entry.strings('input_modalities');
+  final name =
+      entry.text('display_name') ??
+      entry.text('displayName') ??
+      (id == entry.str('name') ? null : entry.text('name'));
   return ListedModel(
     bare,
-    name:
-        entry.text('display_name') ??
-        entry.text('displayName') ??
-        (id == entry.str('name') ? null : entry.text('name')),
+    name: name == null ? null : nameWithoutMaker(bare, name),
     contextWindow: _positive([
       // LM Studio, next to what the model could do.
       entry.integer('loaded_context_length'),

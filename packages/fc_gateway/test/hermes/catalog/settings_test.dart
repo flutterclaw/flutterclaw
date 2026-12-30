@@ -173,6 +173,36 @@ void main() {
       expect(provider['vision_models'], {'fake-model': true});
     });
 
+    test('have a name and facts for people', () async {
+      final options = await catalog.call('model.options', {
+        'session_id': session.id,
+      });
+      final facts = options.objects('providers').first.object('model_facts')!;
+      final info = catalog.phone.runtime.models.info(
+        const ModelRef('fake', 'fake-model'),
+      );
+      expect(facts.object('fake-model'), {
+        'name': ?info.name,
+        'context_window': info.contextWindow,
+        if (info.price case final price?) ...{
+          'input_price': price.input,
+          'output_price': price.output,
+        },
+      });
+    });
+
+    test('stay when the provider does not answer', () async {
+      catalog.phone.model.media.onDiscover = () =>
+          throw const LlmException(LlmFailure.network, 'Nobody is there.');
+      final options = await catalog.call('model.options', {
+        'session_id': session.id,
+        'refresh': true,
+      });
+      final provider = options.objects('providers').first;
+      expect(provider.strings('models'), ['fake-model']);
+      expect(provider.containsKey('warning'), isFalse);
+    });
+
     test('of a server that is off are none, and it can be set up', () async {
       await catalog.phone.runtime.config.patch({
         'providers': {

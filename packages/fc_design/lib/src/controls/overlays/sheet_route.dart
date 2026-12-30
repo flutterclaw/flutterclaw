@@ -39,6 +39,9 @@ class SheetRoute<T> extends PopupRoute<T> {
   final Surroundings surroundings;
   final String closeLabel;
 
+  /// Its button or a pull is closing it, and not Back.
+  bool isClosing = false;
+
   // The sheet itself moves on a spring. This only keeps the route alive for as
   // long as it needs, and fades when nothing may move.
   @override
@@ -133,7 +136,9 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
   }
 
   Future<void> _close() async {
+    widget.route.isClosing = true;
     await Navigator.maybePop(context);
+    widget.route.isClosing = false;
     // The page inside may have refused.
     if (mounted && widget.route.isActive) _extent.stay();
   }
@@ -187,7 +192,7 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
       items: route.items,
       scrolls: route.scrolls,
       floats: floats,
-      onClose: () => Navigator.maybePop(context),
+      onClose: _close,
       child: MediaQuery(
         data: media.copyWith(
           viewInsets: media.viewInsets.copyWith(bottom: 0),

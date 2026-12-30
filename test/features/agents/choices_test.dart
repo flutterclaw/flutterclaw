@@ -33,13 +33,14 @@ void main() {
 
     testWidgets('the same as the others', (tester) async {
       await app.pump(tester, at: page);
-      await tester.reach('Default model');
+      await tester.reach(shownWords.agentsModelShared);
       expect(agent('otto').model, isNull);
       expect(app.asked, ['save otto']);
     });
 
     testWidgets('how varied and how long its answers are', (tester) async {
       await app.pump(tester, at: page);
+      await tester.reach(shownWords.pickAdvanced);
       expect(agent('otto').temperature, isNull);
       await tester.reach(shownWords.agentsVarietySteady);
       await tester.reach(shownWords.agentsLengthMedium);
@@ -68,7 +69,7 @@ void main() {
       expect(agent('otto').model, isNotNull);
       await app.pump(tester, at: page);
       final shared = tester.widget<FcCheckRow>(
-        find.widgetWithText(FcCheckRow, 'Default model'),
+        find.widgetWithText(FcCheckRow, shownWords.agentsModelShared),
       );
       expect((shared.subtitle, shared.selected), ('qwen3:8b', false));
     });
@@ -151,6 +152,7 @@ void main() {
       final accounts = app.thisPhone.accounts;
       accounts.models.value = DefaultModels(model: accounts.models.value.model);
       await app.pump(tester, at: page);
+      await tester.reach(shownWords.pickAdvanced);
       FcCheckRow row(String title) =>
           tester.widget(find.widgetWithText(FcCheckRow, title));
       expect(row(words.pickStandInAuto).selected, isTrue);
@@ -175,6 +177,7 @@ void main() {
 
     testWidgets('the model it already uses is no help', (tester) async {
       await app.pump(tester, at: page);
+      await tester.reach(shownWords.pickAdvanced);
       await tester.reach(shownWords.pickStandInList);
       await tester.reach(find.text('Claude Haiku 5.5').last);
       expect(find.text('It already uses this model.'), findsOneWidget);
@@ -195,25 +198,42 @@ void main() {
         agent('otto').copyWith(model: null, effort: ReasoningEffort.max),
       );
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('How long it works on one task'),
-        200,
+      expect(
+        find.descendant(
+          of: find.widgetWithText(FcRow, shownWords.pickEffort),
+          matching: find.text('High'),
+        ),
+        findsOneWidget,
       );
-      final chosen = [
-        for (final row in tester.widgetList<FcCheckRow>(
-          find.byType(FcCheckRow),
-        ))
-          if (row.selected) row.title,
-      ];
-      expect(chosen, contains('High'));
-      final automatic = tester.widget<FcCheckRow>(
-        find.widgetWithText(FcCheckRow, shownWords.agentsEffortAutoMore),
+      // What each of them means is said where one chooses.
+      await tester.reach(shownWords.pickEffort);
+      expect(find.text(shownWords.agentsEffortLowMore), findsOneWidget);
+      await tester.tap(find.text(shownWords.agentsEffortAuto).last);
+      await tester.pumpAndSettle();
+      expect(agent('otto').effort, isNull);
+    });
+
+    testWidgets('one that takes over and cannot shows itself', (tester) async {
+      await app.pump(tester, at: page);
+      expect(find.text(shownWords.agentsFallbacks), findsNothing);
+      await app.thisPhone.agents.save(
+        agent('otto')
+            .copyWith(fallbacks: const [ModelRef('mistral', 'mistral-large')]),
       );
-      expect(automatic.selected, isFalse);
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining(
+          shownWords.agentsFallbackGone('mistral-large'),
+          findRichText: true,
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(shownWords.agentsFallbacks), findsOneWidget);
     });
 
     testWidgets('how long it works', (tester) async {
       await app.pump(tester, at: page);
+      await tester.reach(shownWords.pickAdvanced);
       await tester.ensureVisible(find.byType(FcSlider));
       await tester.pumpAndSettle();
       await tester.tapAt(tester.getCenter(find.byType(FcSlider)));

@@ -356,6 +356,17 @@ of the system and has one *Paste*, in its usual place. For a text on an iPhone t
 of the system itself, which pastes without a question. When the file is gone or too large, or the
 user said no to iOS, a notice says so.
 
+**Choosing a model** is one sheet everywhere (`showModelSheet`). Its first view is about one screen however many models
+there are: the one in use with *Thinking* below it, at most five recommended ones with one reason each ("Best for most
+things", "Most capable", "Fast and cheap", "Free"), the last three used, and the way to all. Behind it are the accounts, the
+makers with a count where an account has more than a dozen models of several, and the models, those with a newer version
+folded. A model is only recommended when its account lists it, and only called older when the list has a higher version of
+the same family before it. The search field stays on top and searches everything. A price is "Free", "$", "$$" or "$$$"
+(`priceLevelOf`) and is read aloud in words; exact prices are behind the *i* of a row. On Android, Back goes one step back
+in the sheet. *Models and accounts* has the model in use, the accounts, and pictures and voice notes with the model that
+does it; what takes over when a model does not answer is under *Advanced*, which opens itself when something in it is
+broken. The page *Model* of an agent does the same.
+
 **Failures** are cards with the right remedy: *Open account*, *Choose another model*,
 *Open billing*, a countdown, *Continue*. What was already written stays.
 

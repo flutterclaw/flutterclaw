@@ -92,6 +92,8 @@ void main() {
     );
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text(shownWords.pickModelAll));
+    await tester.pumpAndSettle();
     expectFew(FcCheckRow);
     await tester.enterText(find.byType(EditableText), 'model 1');
     await tester.pumpAndSettle();

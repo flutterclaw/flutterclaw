@@ -1,6 +1,6 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
-import 'package:flutter/widgets.dart' show RichText, Size, TextSelection;
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/parts/winged_orb.dart';
 
@@ -22,6 +22,16 @@ void main() {
         'allow_from': ['5521000'],
       };
       await _open(tester, app, spot);
+      if (spot is AccountsSpot) {
+        final advanced = find.text(words.pickAdvanced);
+        await tester.scrollUntilVisible(
+          advanced,
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.tap(advanced);
+        await tester.pumpAndSettle();
+      }
       final more = tester.widgetList<FcIconButton>(
         find.byWidgetPredicate(
           (widget) => widget is FcIconButton && widget.icon == FcIcon.more,
