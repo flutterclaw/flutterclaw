@@ -7,7 +7,6 @@
   "pickModelEmpty": "अभी कोई मॉडल नहीं है।",
   "pickModelAccounts": "अकाउंट कनेक्ट करें",
   "pickModelDefault": "एजेंट का मॉडल",
-  "pickModelContext": "{size} तक पढ़ता है",
   "pickModelNoImages": "तस्वीरें नहीं देख सकता",
   "pickStandInAuto": "अपने आप",
   "pickStandInAutoMore": "आपके दूसरे अकाउंट उसकी जगह लेते हैं, सबसे मिलता-जुलता मॉडल पहले",

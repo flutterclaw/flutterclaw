@@ -7,7 +7,6 @@
   "pickModelEmpty": "Моделей ще немає.",
   "pickModelAccounts": "Підключити обліковий запис",
   "pickModelDefault": "Модель агента",
-  "pickModelContext": "Читає до {size}",
   "pickModelNoImages": "Не бачить зображень",
   "pickStandInAuto": "Автоматично",
   "pickStandInAutoMore": "Підміняють інші ваші облікові записи, спершу найбільш схожа модель",

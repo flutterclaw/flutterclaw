@@ -45,8 +45,6 @@
   "accountsModelShort": "Čte jen krátké chaty",
   "accountsModelThinks": "Před odpovědí přemýšlí",
   "accountsModelNoTools": "Neumí používat nástroje",
-  "accountsModelFree": "Zdarma",
-  "accountsModelPrice": "{input} vstup, {output} výstup za milion tokenů",
   "accountsAboutOpenrouter": "Jeden účet pro stovky modelů",
   "accountsAboutNous": "Od tvůrců Hermes, s modely od mnoha poskytovatelů",
   "accountsAboutChatgpt": "Využívá předplatné ChatGPT, které už máte",

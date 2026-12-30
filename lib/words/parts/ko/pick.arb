@@ -7,7 +7,6 @@
   "pickModelEmpty": "아직 모델이 없어요.",
   "pickModelAccounts": "계정 연결",
   "pickModelDefault": "에이전트 모델",
-  "pickModelContext": "최대 {size}까지 읽음",
   "pickModelNoImages": "이미지를 볼 수 없음",
   "pickStandInAuto": "자동",
   "pickStandInAutoMore": "가장 비슷한 모델부터 다른 계정이 대신해요",

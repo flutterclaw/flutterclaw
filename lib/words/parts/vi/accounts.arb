@@ -45,8 +45,6 @@
   "accountsModelShort": "Chỉ đọc được đoạn chat ngắn",
   "accountsModelThinks": "Suy nghĩ trước khi trả lời",
   "accountsModelNoTools": "Không dùng được công cụ",
-  "accountsModelFree": "Miễn phí",
-  "accountsModelPrice": "{input} đầu vào, {output} đầu ra cho mỗi triệu token",
   "accountsAboutOpenrouter": "Một tài khoản cho hàng trăm mô hình",
   "accountsAboutNous": "Của nhóm tạo ra Hermes, có mô hình của nhiều nhà cung cấp",
   "accountsAboutChatgpt": "Dùng gói ChatGPT bạn đã có",

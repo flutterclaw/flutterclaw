@@ -45,8 +45,6 @@
   "accountsModelShort": "짧은 채팅만 가능",
   "accountsModelThinks": "답하기 전에 생각함",
   "accountsModelNoTools": "도구 사용 불가",
-  "accountsModelFree": "무료",
-  "accountsModelPrice": "토큰 백만 개당 입력 {input}, 출력 {output}",
   "accountsAboutOpenrouter": "계정 하나로 수백 가지 모델",
   "accountsAboutNous": "Hermes 개발사, 여러 제공업체의 모델 제공",
   "accountsAboutChatgpt": "이미 쓰는 ChatGPT 요금제 사용",

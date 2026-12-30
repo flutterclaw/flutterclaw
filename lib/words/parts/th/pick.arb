@@ -7,7 +7,6 @@
   "pickModelEmpty": "ยังไม่มีโมเดล",
   "pickModelAccounts": "เชื่อมต่อบัญชี",
   "pickModelDefault": "โมเดลของเอเจนต์",
-  "pickModelContext": "อ่านได้สูงสุด {size}",
   "pickModelNoImages": "ดูรูปภาพไม่ได้",
   "pickStandInAuto": "อัตโนมัติ",
   "pickStandInAutoMore": "บัญชีอื่นของคุณจะทำแทน โดยเริ่มจากโมเดลที่ใกล้เคียงที่สุด",

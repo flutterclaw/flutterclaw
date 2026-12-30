@@ -45,8 +45,6 @@
   "accountsModelShort": "Legge solo chat brevi",
   "accountsModelThinks": "Ragiona prima di rispondere",
   "accountsModelNoTools": "Non usa strumenti",
-  "accountsModelFree": "Gratuito",
-  "accountsModelPrice": "{input} in entrata, {output} in uscita per milione di token",
   "accountsAboutOpenrouter": "Un solo account per centinaia di modelli",
   "accountsAboutNous": "Dai creatori di Hermes, con modelli di molti fornitori",
   "accountsAboutChatgpt": "Usa il piano ChatGPT che hai già",

@@ -45,8 +45,6 @@
   "accountsModelShort": "يقرأ محادثات قصيرة فقط",
   "accountsModelThinks": "يفكّر قبل الرد",
   "accountsModelNoTools": "لا يستطيع استخدام الأدوات",
-  "accountsModelFree": "مجاني",
-  "accountsModelPrice": "{input} للإدخال و{output} للإخراج لكل مليون توكن",
   "accountsAboutOpenrouter": "حساب واحد لمئات النماذج",
   "accountsAboutNous": "من صانعي Hermes، مع نماذج من مزوّدين كثيرين",
   "accountsAboutChatgpt": "يستخدم خطة ChatGPT التي لديك بالفعل",

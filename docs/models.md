@@ -173,7 +173,7 @@ Another one takes over by itself as soon as you have a second account: the model
 that is recommended. Models that can do about the same come first, those on the phone or in your home network last. A line below
 the answer says once which model answered and why. The next message goes to the model you chose again.
 
-Under **Models and accounts**, **Advanced**, **If it doesn’t answer** you decide this yourself: choose the models and their
+Under **AI account**, **Advanced**, **If it doesn’t answer** you decide this yourself: choose the models and their
 order, or **Never**. On the page **Model** of an agent you decide it for that agent alone.
 
 The app tries a model up to three times after a passing error, then takes the next. Offline, it waits for the

@@ -45,8 +45,6 @@
   "accountsModelShort": "Hanya membaca chat pendek",
   "accountsModelThinks": "Berpikir sebelum menjawab",
   "accountsModelNoTools": "Tidak bisa memakai alat",
-  "accountsModelFree": "Gratis",
-  "accountsModelPrice": "Input {input}, output {output} per satu juta token",
   "accountsAboutOpenrouter": "Satu akun untuk ratusan model",
   "accountsAboutNous": "Dari pembuat Hermes, dengan model dari banyak penyedia",
   "accountsAboutChatgpt": "Memakai paket ChatGPT yang sudah Anda punya",

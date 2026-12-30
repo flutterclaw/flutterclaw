@@ -7,7 +7,6 @@
   "pickModelEmpty": "Il n’y a pas encore de modèle.",
   "pickModelAccounts": "Connecter un compte",
   "pickModelDefault": "Modèle de l’agent",
-  "pickModelContext": "Lit jusqu’à {size}",
   "pickModelNoImages": "Ne voit pas les images",
   "pickStandInAuto": "Automatique",
   "pickStandInAutoMore": "Vos autres comptes prennent le relais, le modèle le plus proche d’abord",

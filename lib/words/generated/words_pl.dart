@@ -359,14 +359,6 @@ class WordsPl extends Words {
   String get accountsModelNoTools => 'Nie obsługuje narzędzi';
 
   @override
-  String get accountsModelFree => 'Darmowy';
-
-  @override
-  String accountsModelPrice(String input, String output) {
-    return '$input za wejście, $output za wyjście (za milion tokenów)';
-  }
-
-  @override
   String get accountsAboutOpenrouter => 'Jedno konto do setek modeli';
 
   @override
@@ -519,6 +511,10 @@ class WordsPl extends Words {
   @override
   String get accountsModelsText =>
       'Ten ze znacznikiem wyboru to model domyślny Twoich agentów.';
+
+  @override
+  String get accountsDisconnectPictures =>
+      'Another account makes your pictures then, if one can.';
 
   @override
   String get accountsNoModels => 'Nie znaleziono jeszcze modeli.';
@@ -1209,6 +1205,41 @@ class WordsPl extends Words {
       'Ten telefon nie potrafi samodzielnie zamieniać na tekst nagrań w Twoim języku.';
 
   @override
+  String accountsMediaNow(String model, String company) {
+    return '$model from $company';
+  }
+
+  @override
+  String accountsMediaCould(String model) {
+    return 'Possible with $model';
+  }
+
+  @override
+  String get accountsMediaMore => 'More models';
+
+  @override
+  String get accountsMediaKey => 'Connect OpenAI with a key';
+
+  @override
+  String get accountsAlso => 'Also included';
+
+  @override
+  String get accountsNotInPlan => 'Not part of a ChatGPT plan';
+
+  @override
+  String accountsPerPicture(String price) {
+    return '$price per picture';
+  }
+
+  @override
+  String get accountsPicturesPlan =>
+      'Here your ChatGPT plan pays for chats only. To make pictures, connect OpenAI with a key or use another account.';
+
+  @override
+  String get accountsVoicePlan =>
+      'Here your ChatGPT plan pays for chats only. For voice notes, connect OpenAI with a key or use another account.';
+
+  @override
   String get accountsVoiceNever => 'Nie zamieniaj na tekst';
 
   @override
@@ -1714,6 +1745,15 @@ class WordsPl extends Words {
   @override
   String agentsModelNoAccount(String name) {
     return '$name potrzebuje konta u dostawcy AI.';
+  }
+
+  @override
+  String get agentsModelAdvanced =>
+      'Other models that take over, long tasks, style of answers';
+
+  @override
+  String agentsFallbackGone(String model) {
+    return 'The account of $model is not connected';
   }
 
   @override
@@ -9569,15 +9609,118 @@ class WordsPl extends Words {
   String get pickModelAccounts => 'Połącz konto';
 
   @override
+  String get pickModelConnect => 'Connect another account';
+
+  @override
   String get pickModelDefault => 'Model agenta';
 
   @override
-  String pickModelContext(String size) {
-    return 'Czyta najwyżej $size';
+  String get pickModelInUse => 'In use';
+
+  @override
+  String get pickModelRecommended => 'Recommended';
+
+  @override
+  String get pickModelRecent => 'Recent';
+
+  @override
+  String get pickModelAll => 'All models';
+
+  @override
+  String get pickModelByName => 'Another one by its name';
+
+  @override
+  String get pickModelOthers => 'Other models';
+
+  @override
+  String get pickModelOlder => 'Older models';
+
+  @override
+  String get pickModelMakers => 'More makers';
+
+  @override
+  String pickModelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count models',
+      one: '$count model',
+    );
+    return '$_temp0';
   }
 
   @override
+  String pickModelVia(String company) {
+    return 'via $company';
+  }
+
+  @override
+  String pickModelUnlisted(String company) {
+    return '$company doesn’t list this model.';
+  }
+
+  @override
+  String pickModelAbout(String model) {
+    return 'About $model';
+  }
+
+  @override
+  String get pickModelAboutThis => 'About this model';
+
+  @override
+  String get pickModelUse => 'Use this model';
+
+  @override
+  String get pickModelPrice => 'Price';
+
+  @override
+  String pickModelPriceOf(String input, String output) {
+    return '$input in, $output out per million tokens';
+  }
+
+  @override
+  String get pickModelReads => 'Reads up to';
+
+  @override
+  String get pickModelId => 'Exact name';
+
+  @override
+  String get pickModelAccount => 'Account';
+
+  @override
+  String get pickModelBest => 'Best for most things';
+
+  @override
+  String pickModelBestOf(String company) {
+    return 'Best of $company';
+  }
+
+  @override
+  String get pickModelStrongest => 'Most capable';
+
+  @override
+  String get pickModelFast => 'Fast and cheap';
+
+  @override
+  String get pickModelFree => 'Free';
+
+  @override
+  String get pickModelSees => 'Sees pictures';
+
+  @override
+  String get pickPriceLow => 'Low price';
+
+  @override
+  String get pickPriceMedium => 'Medium price';
+
+  @override
+  String get pickPriceHigh => 'High price';
+
+  @override
   String get pickModelNoImages => 'Nie widzi obrazów';
+
+  @override
+  String get pickAdvanced => 'Advanced';
 
   @override
   String get pickStandInAuto => 'Automatycznie';

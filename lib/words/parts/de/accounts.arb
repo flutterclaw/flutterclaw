@@ -45,8 +45,6 @@
   "accountsModelShort": "Liest nur kurze Chats",
   "accountsModelThinks": "Denkt vor der Antwort nach",
   "accountsModelNoTools": "Kann keine Werkzeuge nutzen",
-  "accountsModelFree": "Kostenlos",
-  "accountsModelPrice": "{input} Eingabe, {output} Ausgabe pro Million Tokens",
   "accountsAboutOpenrouter": "Ein Konto für Hunderte Modelle",
   "accountsAboutNous": "Von den Machern von Hermes, mit Modellen vieler Anbieter",
   "accountsAboutChatgpt": "Nutzt dein vorhandenes ChatGPT-Abo",

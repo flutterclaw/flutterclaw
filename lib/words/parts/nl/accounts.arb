@@ -45,8 +45,6 @@
   "accountsModelShort": "Leest alleen korte chats",
   "accountsModelThinks": "Denkt na voordat het antwoordt",
   "accountsModelNoTools": "Kan geen tools gebruiken",
-  "accountsModelFree": "Gratis",
-  "accountsModelPrice": "{input} in, {output} uit per miljoen tokens",
   "accountsAboutOpenrouter": "Eén account voor honderden modellen",
   "accountsAboutNous": "Van de makers van Hermes, met modellen van veel aanbieders",
   "accountsAboutChatgpt": "Gebruikt het ChatGPT-abonnement dat je al hebt",

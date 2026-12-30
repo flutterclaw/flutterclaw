@@ -7,7 +7,6 @@
   "pickModelEmpty": "Моделей пока нет.",
   "pickModelAccounts": "Подключить аккаунт",
   "pickModelDefault": "Модель агента",
-  "pickModelContext": "Читает до {size}",
   "pickModelNoImages": "Не видит изображения",
   "pickStandInAuto": "Автоматически",
   "pickStandInAutoMore": "Подменяют другие ваши аккаунты, сначала самая похожая модель",

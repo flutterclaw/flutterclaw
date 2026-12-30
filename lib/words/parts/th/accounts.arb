@@ -45,8 +45,6 @@
   "accountsModelShort": "อ่านได้เฉพาะแชทสั้น",
   "accountsModelThinks": "คิดก่อนตอบ",
   "accountsModelNoTools": "ใช้เครื่องมือไม่ได้",
-  "accountsModelFree": "ฟรี",
-  "accountsModelPrice": "ขาเข้า {input} ขาออก {output} ต่อหนึ่งล้านโทเค็น",
   "accountsAboutOpenrouter": "บัญชีเดียวใช้ได้หลายร้อยโมเดล",
   "accountsAboutNous": "จากผู้สร้าง Hermes มีโมเดลจากผู้ให้บริการหลายราย",
   "accountsAboutChatgpt": "ใช้แพ็กเกจ ChatGPT ที่คุณมีอยู่แล้ว",

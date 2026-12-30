@@ -45,8 +45,6 @@
   "accountsModelShort": "Yalnızca kısa sohbetleri okur",
   "accountsModelThinks": "Yanıtlamadan önce düşünür",
   "accountsModelNoTools": "Araç kullanamaz",
-  "accountsModelFree": "Ücretsiz",
-  "accountsModelPrice": "Milyon token başına: girdi {input}, çıktı {output}",
   "accountsAboutOpenrouter": "Yüzlerce model için tek hesap",
   "accountsAboutNous": "Hermes’i yapanlardan, birçok sağlayıcının modelleriyle",
   "accountsAboutChatgpt": "Elinizdeki ChatGPT planını kullanır",

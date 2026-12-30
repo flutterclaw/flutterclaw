@@ -7,7 +7,6 @@
   "pickModelEmpty": "Zatím tu není žádný model.",
   "pickModelAccounts": "Připojit účet",
   "pickModelDefault": "Model agenta",
-  "pickModelContext": "Přečte až {size}",
   "pickModelNoImages": "Nevidí obrázky",
   "pickStandInAuto": "Automaticky",
   "pickStandInAutoMore": "Převezmou vaše další účty, nejdřív nejpodobnější model",

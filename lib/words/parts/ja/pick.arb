@@ -7,7 +7,6 @@
   "pickModelEmpty": "モデルはまだありません。",
   "pickModelAccounts": "アカウントを接続",
   "pickModelDefault": "エージェントのモデル",
-  "pickModelContext": "最大{size}を読み取り",
   "pickModelNoImages": "画像を認識できません",
   "pickStandInAuto": "自動",
   "pickStandInAutoMore": "ほかのアカウントが引き継ぎます。最も似たモデルから順に使います",

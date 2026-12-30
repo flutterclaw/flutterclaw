@@ -45,8 +45,6 @@
   "accountsModelShort": "Lit seulement de courtes discussions",
   "accountsModelThinks": "Réfléchit avant de répondre",
   "accountsModelNoTools": "Sans outils",
-  "accountsModelFree": "Gratuit",
-  "accountsModelPrice": "{input} en entrée, {output} en sortie par million de jetons",
   "accountsAboutOpenrouter": "Un seul compte pour des centaines de modèles",
   "accountsAboutNous": "Des créateurs de Hermes, avec des modèles de nombreux fournisseurs",
   "accountsAboutChatgpt": "Utilise l’abonnement ChatGPT que vous avez déjà",

@@ -45,8 +45,6 @@
   "accountsModelShort": "Читает только короткие чаты",
   "accountsModelThinks": "Думает перед ответом",
   "accountsModelNoTools": "Не поддерживает инструменты",
-  "accountsModelFree": "Бесплатная",
-  "accountsModelPrice": "{input} за ввод, {output} за вывод на миллион токенов",
   "accountsAboutOpenrouter": "Один аккаунт для сотен моделей",
   "accountsAboutNous": "От создателей Hermes, с моделями многих провайдеров",
   "accountsAboutChatgpt": "Использует вашу подписку ChatGPT",

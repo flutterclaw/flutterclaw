@@ -363,7 +363,7 @@ makers with a count where an account has more than a dozen models of several, an
 folded. A model is only recommended when its account lists it, and only called older when the list has a higher version of
 the same family before it. The search field stays on top and searches everything. A price is "Free", "$", "$$" or "$$$"
 (`priceLevelOf`) and is read aloud in words; exact prices are behind the *i* of a row. On Android, Back goes one step back
-in the sheet. *Models and accounts* has the model in use, the accounts, and pictures and voice notes with the model that
+in the sheet. *AI account* has the model in use, the accounts, and pictures and voice notes with the model that
 does it; what takes over when a model does not answer is under *Advanced*, which opens itself when something in it is
 broken. The page *Model* of an agent does the same.
 

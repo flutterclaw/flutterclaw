@@ -7,7 +7,6 @@
   "pickModelEmpty": "Henüz model yok.",
   "pickModelAccounts": "Hesap bağla",
   "pickModelDefault": "Ajanın modeli",
-  "pickModelContext": "En fazla {size} okur",
   "pickModelNoImages": "Görselleri göremez",
   "pickStandInAuto": "Otomatik",
   "pickStandInAutoMore": "Diğer hesaplarınız devreye girer, önce en benzer model",

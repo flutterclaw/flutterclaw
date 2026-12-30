@@ -7,7 +7,6 @@
   "pickModelEmpty": "Belum ada model.",
   "pickModelAccounts": "Hubungkan akun",
   "pickModelDefault": "Model agen",
-  "pickModelContext": "Membaca hingga {size}",
   "pickModelNoImages": "Tidak bisa melihat gambar",
   "pickStandInAuto": "Otomatis",
   "pickStandInAutoMore": "Akun Anda yang lain mengambil alih, dimulai dari model yang paling mirip",

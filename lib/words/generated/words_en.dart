@@ -200,11 +200,11 @@ class WordsEn extends Words {
   String get accountsConnected => 'Accounts';
 
   @override
-  String get accountsDefault => 'Default model';
+  String get accountsDefault => 'Model in use';
 
   @override
   String get accountsDefaultText =>
-      'Used by every agent that has no model of its own.';
+      'All your agents answer with it. You can give an agent another one on its page.';
 
   @override
   String get accountsChoose => 'Choose a model';
@@ -213,7 +213,7 @@ class WordsEn extends Words {
   String get accountsChangeModel => 'Change the model';
 
   @override
-  String get accountsDefaultSaved => 'Default model changed';
+  String get accountsDefaultSaved => 'Model changed';
 
   @override
   String accountsDefaultOthers(int count) {
@@ -344,14 +344,6 @@ class WordsEn extends Words {
 
   @override
   String get accountsModelNoTools => 'Can’t use tools';
-
-  @override
-  String get accountsModelFree => 'Free';
-
-  @override
-  String accountsModelPrice(String input, String output) {
-    return '$input in, $output out per million tokens';
-  }
 
   @override
   String get accountsAboutOpenrouter => 'One account for hundreds of models';
@@ -500,7 +492,11 @@ class WordsEn extends Words {
 
   @override
   String get accountsModelsText =>
-      'The one with the check mark is the default model of your agents.';
+      'Your agents answer with the one that has the check mark.';
+
+  @override
+  String get accountsDisconnectPictures =>
+      'Another account makes your pictures then, if one can.';
 
   @override
   String get accountsNoModels => 'No models found yet.';
@@ -1150,7 +1146,7 @@ class WordsEn extends Words {
   String get accountsKeyThere => 'This key is here already.';
 
   @override
-  String get accountsMedia => 'Voice notes and pictures';
+  String get accountsMedia => 'Pictures and voice notes';
 
   @override
   String get accountsMediaText =>
@@ -1182,6 +1178,41 @@ class WordsEn extends Words {
   @override
   String get accountsMediaPhoneLanguage =>
       'This phone can’t turn recordings in your language into text by itself.';
+
+  @override
+  String accountsMediaNow(String model, String company) {
+    return '$model from $company';
+  }
+
+  @override
+  String accountsMediaCould(String model) {
+    return 'Possible with $model';
+  }
+
+  @override
+  String get accountsMediaMore => 'More models';
+
+  @override
+  String get accountsMediaKey => 'Connect OpenAI with a key';
+
+  @override
+  String get accountsAlso => 'Also included';
+
+  @override
+  String get accountsNotInPlan => 'Not part of a ChatGPT plan';
+
+  @override
+  String accountsPerPicture(String price) {
+    return '$price per picture';
+  }
+
+  @override
+  String get accountsPicturesPlan =>
+      'Here your ChatGPT plan pays for chats only. To make pictures, connect OpenAI with a key or use another account.';
+
+  @override
+  String get accountsVoicePlan =>
+      'Here your ChatGPT plan pays for chats only. For voice notes, connect OpenAI with a key or use another account.';
 
   @override
   String get accountsVoiceNever => 'Don’t turn them into text';
@@ -1672,7 +1703,7 @@ class WordsEn extends Words {
       'The model decides how well an agent understands you, how fast it is, and what it costs.';
 
   @override
-  String get agentsModelShared => 'Default model';
+  String get agentsModelShared => 'The same as all agents';
 
   @override
   String get agentsModelOwn => 'A model of its own';
@@ -1683,6 +1714,15 @@ class WordsEn extends Words {
   @override
   String agentsModelNoAccount(String name) {
     return '$name needs an account at an AI provider.';
+  }
+
+  @override
+  String get agentsModelAdvanced =>
+      'Other models that take over, long tasks, style of answers';
+
+  @override
+  String agentsFallbackGone(String model) {
+    return 'The account of $model is not connected';
   }
 
   @override
@@ -9432,7 +9472,7 @@ class WordsEn extends Words {
   String get pickModel => 'Model';
 
   @override
-  String get pickModelHint => 'Search models';
+  String get pickModelHint => 'Search all models';
 
   @override
   String pickModelNone(String query) {
@@ -9456,15 +9496,118 @@ class WordsEn extends Words {
   String get pickModelAccounts => 'Connect an account';
 
   @override
+  String get pickModelConnect => 'Connect another account';
+
+  @override
   String get pickModelDefault => 'Model of the agent';
 
   @override
-  String pickModelContext(String size) {
-    return 'Reads up to $size';
+  String get pickModelInUse => 'In use';
+
+  @override
+  String get pickModelRecommended => 'Recommended';
+
+  @override
+  String get pickModelRecent => 'Recent';
+
+  @override
+  String get pickModelAll => 'All models';
+
+  @override
+  String get pickModelByName => 'Another one by its name';
+
+  @override
+  String get pickModelOthers => 'Other models';
+
+  @override
+  String get pickModelOlder => 'Older models';
+
+  @override
+  String get pickModelMakers => 'More makers';
+
+  @override
+  String pickModelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count models',
+      one: '$count model',
+    );
+    return '$_temp0';
   }
 
   @override
+  String pickModelVia(String company) {
+    return 'via $company';
+  }
+
+  @override
+  String pickModelUnlisted(String company) {
+    return '$company doesn’t list this model.';
+  }
+
+  @override
+  String pickModelAbout(String model) {
+    return 'About $model';
+  }
+
+  @override
+  String get pickModelAboutThis => 'About this model';
+
+  @override
+  String get pickModelUse => 'Use this model';
+
+  @override
+  String get pickModelPrice => 'Price';
+
+  @override
+  String pickModelPriceOf(String input, String output) {
+    return '$input in, $output out per million tokens';
+  }
+
+  @override
+  String get pickModelReads => 'Reads up to';
+
+  @override
+  String get pickModelId => 'Exact name';
+
+  @override
+  String get pickModelAccount => 'Account';
+
+  @override
+  String get pickModelBest => 'Best for most things';
+
+  @override
+  String pickModelBestOf(String company) {
+    return 'Best of $company';
+  }
+
+  @override
+  String get pickModelStrongest => 'Most capable';
+
+  @override
+  String get pickModelFast => 'Fast and cheap';
+
+  @override
+  String get pickModelFree => 'Free';
+
+  @override
+  String get pickModelSees => 'Sees pictures';
+
+  @override
+  String get pickPriceLow => 'Low price';
+
+  @override
+  String get pickPriceMedium => 'Medium price';
+
+  @override
+  String get pickPriceHigh => 'High price';
+
+  @override
   String get pickModelNoImages => 'Can’t see pictures';
+
+  @override
+  String get pickAdvanced => 'Advanced';
 
   @override
   String get pickStandInAuto => 'Automatic';

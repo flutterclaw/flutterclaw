@@ -499,13 +499,13 @@ abstract class Words {
   /// No description provided for @accountsDefault.
   ///
   /// In en, this message translates to:
-  /// **'Default model'**
+  /// **'Model in use'**
   String get accountsDefault;
 
-  /// Below “Default model”
+  /// Below “Model in use”
   ///
   /// In en, this message translates to:
-  /// **'Used by every agent that has no model of its own.'**
+  /// **'All your agents answer with it. You can give an agent another one on its page.'**
   String get accountsDefaultText;
 
   /// No description provided for @accountsChoose.
@@ -523,10 +523,10 @@ abstract class Words {
   /// No description provided for @accountsDefaultSaved.
   ///
   /// In en, this message translates to:
-  /// **'Default model changed'**
+  /// **'Model changed'**
   String get accountsDefaultSaved;
 
-  /// Below “Default model”, when some agents have another model. count is how many agents have a model of their own
+  /// Below “Model in use”, when some agents have another model. count is how many agents have a model of their own
   ///
   /// In en, this message translates to:
   /// **'{count, plural, one{Used by every agent that has no model of its own. {count} agent has one.} other{Used by every agent that has no model of its own. {count} agents have one.}}'**
@@ -729,18 +729,6 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Can’t use tools'**
   String get accountsModelNoTools;
-
-  /// A model that costs nothing
-  ///
-  /// In en, this message translates to:
-  /// **'Free'**
-  String get accountsModelFree;
-
-  /// Price of a model: for what it reads and for what it writes
-  ///
-  /// In en, this message translates to:
-  /// **'{input} in, {output} out per million tokens'**
-  String accountsModelPrice(String input, String output);
 
   /// No description provided for @accountsAboutOpenrouter.
   ///
@@ -967,8 +955,14 @@ abstract class Words {
   /// No description provided for @accountsModelsText.
   ///
   /// In en, this message translates to:
-  /// **'The one with the check mark is the default model of your agents.'**
+  /// **'Your agents answer with the one that has the check mark.'**
   String get accountsModelsText;
+
+  /// No description provided for @accountsDisconnectPictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Another account makes your pictures then, if one can.'**
+  String get accountsDisconnectPictures;
 
   /// No description provided for @accountsNoModels.
   ///
@@ -1951,7 +1945,7 @@ abstract class Words {
   /// No description provided for @accountsMedia.
   ///
   /// In en, this message translates to:
-  /// **'Voice notes and pictures'**
+  /// **'Pictures and voice notes'**
   String get accountsMedia;
 
   /// Cents of a US dollar
@@ -2007,6 +2001,60 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'This phone can’t turn recordings in your language into text by itself.'**
   String get accountsMediaPhoneLanguage;
+
+  /// Which model makes pictures or writes down voice notes now. company is an AI provider, such as “OpenAI”
+  ///
+  /// In en, this message translates to:
+  /// **'{model} from {company}'**
+  String accountsMediaNow(String model, String company);
+
+  /// Below “Making pictures” on the page of an account that could do it while another one does
+  ///
+  /// In en, this message translates to:
+  /// **'Possible with {model}'**
+  String accountsMediaCould(String model);
+
+  /// Row that unfolds further models of an account
+  ///
+  /// In en, this message translates to:
+  /// **'More models'**
+  String get accountsMediaMore;
+
+  /// Button for people with a ChatGPT plan, which does not cover pictures and voice notes
+  ///
+  /// In en, this message translates to:
+  /// **'Connect OpenAI with a key'**
+  String get accountsMediaKey;
+
+  /// Header on the page of an account, above what it does besides chats with the same key or sign-in: making pictures, voice notes
+  ///
+  /// In en, this message translates to:
+  /// **'Also included'**
+  String get accountsAlso;
+
+  /// No description provided for @accountsNotInPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Not part of a ChatGPT plan'**
+  String get accountsNotInPlan;
+
+  /// No description provided for @accountsPerPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} per picture'**
+  String accountsPerPicture(String price);
+
+  /// OpenAI does not let other apps make pictures with a ChatGPT plan
+  ///
+  /// In en, this message translates to:
+  /// **'Here your ChatGPT plan pays for chats only. To make pictures, connect OpenAI with a key or use another account.'**
+  String get accountsPicturesPlan;
+
+  /// OpenAI does not let other apps turn recordings into text with a ChatGPT plan
+  ///
+  /// In en, this message translates to:
+  /// **'Here your ChatGPT plan pays for chats only. For voice notes, connect OpenAI with a key or use another account.'**
+  String get accountsVoicePlan;
 
   /// No description provided for @accountsVoiceNever.
   ///
@@ -2782,10 +2830,10 @@ abstract class Words {
   /// **'The model decides how well an agent understands you, how fast it is, and what it costs.'**
   String get agentsModelMore;
 
-  /// Choice: the agent uses the model that is set for all agents. The same words as accountsDefault
+  /// Choice: the agent uses the model that is set for all agents. Its name follows
   ///
   /// In en, this message translates to:
-  /// **'Default model'**
+  /// **'The same as all agents'**
   String get agentsModelShared;
 
   /// Choice: the agent uses another model than the other agents
@@ -2805,6 +2853,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'{name} needs an account at an AI provider.'**
   String agentsModelNoAccount(String name);
+
+  /// Below “Advanced”: what it unfolds
+  ///
+  /// In en, this message translates to:
+  /// **'Other models that take over, long tasks, style of answers'**
+  String get agentsModelAdvanced;
+
+  /// A model that shall answer when the first one does not can’t
+  ///
+  /// In en, this message translates to:
+  /// **'The account of {model} is not connected'**
+  String agentsFallbackGone(String model);
 
   /// Header above models that are used when the first one does not answer
   ///
@@ -15199,7 +15259,7 @@ abstract class Words {
   /// No description provided for @pickModelHint.
   ///
   /// In en, this message translates to:
-  /// **'Search models'**
+  /// **'Search all models'**
   String get pickModelHint;
 
   /// No description provided for @pickModelNone.
@@ -15232,23 +15292,197 @@ abstract class Words {
   /// **'Connect an account'**
   String get pickModelAccounts;
 
+  /// Button below a search that found no model: another AI provider may have it
+  ///
+  /// In en, this message translates to:
+  /// **'Connect another account'**
+  String get pickModelConnect;
+
   /// Choice in a list of models: none of its own
   ///
   /// In en, this message translates to:
   /// **'Model of the agent'**
   String get pickModelDefault;
 
-  /// How much text a model can take in. size is “128K tokens” or “1M tokens”, as in measureTokens
+  /// Header above the model that answers now
   ///
   /// In en, this message translates to:
-  /// **'Reads up to {size}'**
-  String pickModelContext(String size);
+  /// **'In use'**
+  String get pickModelInUse;
+
+  /// Header above a few models that are a good choice
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get pickModelRecommended;
+
+  /// Header above the models that the user chose last
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get pickModelRecent;
+
+  /// Header above the accounts, and row that leads to every model
+  ///
+  /// In en, this message translates to:
+  /// **'All models'**
+  String get pickModelAll;
+
+  /// Row below the few models of an account: leads to a search field that also takes the name of a model that is not in the list
+  ///
+  /// In en, this message translates to:
+  /// **'Another one by its name'**
+  String get pickModelByName;
+
+  /// Header above the models that are not in use, when there are few, and row that leads to those without a known maker
+  ///
+  /// In en, this message translates to:
+  /// **'Other models'**
+  String get pickModelOthers;
+
+  /// Row that unfolds the models that a newer version has replaced
+  ///
+  /// In en, this message translates to:
+  /// **'Older models'**
+  String get pickModelOlder;
+
+  /// Row that unfolds the less known companies that make models
+  ///
+  /// In en, this message translates to:
+  /// **'More makers'**
+  String get pickModelMakers;
+
+  /// How many models an account has, or a company has made. Read aloud, the row shows only the number
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} model} other{{count} models}}'**
+  String pickModelCount(int count);
+
+  /// Behind a fact about a model, when it comes through another company than the one that made it. company is an AI provider, such as “OpenRouter”
+  ///
+  /// In en, this message translates to:
+  /// **'via {company}'**
+  String pickModelVia(String company);
+
+  /// Below the model in use, which the AI provider may no longer have. company is an AI provider, such as “OpenAI”
+  ///
+  /// In en, this message translates to:
+  /// **'{company} doesn’t list this model.'**
+  String pickModelUnlisted(String company);
+
+  /// Label of a button that shows the facts about a model
+  ///
+  /// In en, this message translates to:
+  /// **'About {model}'**
+  String pickModelAbout(String model);
+
+  /// Heading above the facts about one model, whose name follows
+  ///
+  /// In en, this message translates to:
+  /// **'About this model'**
+  String get pickModelAboutThis;
+
+  /// No description provided for @pickModelUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this model'**
+  String get pickModelUse;
+
+  /// Fact about a model
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get pickModelPrice;
+
+  /// Exact price of a model: for what it reads and for what it writes
+  ///
+  /// In en, this message translates to:
+  /// **'{input} in, {output} out per million tokens'**
+  String pickModelPriceOf(String input, String output);
+
+  /// Fact about a model: how much text it can take in. The value next to it is such as “1M tokens”
+  ///
+  /// In en, this message translates to:
+  /// **'Reads up to'**
+  String get pickModelReads;
+
+  /// Fact about a model: how its provider writes it, such as “claude-opus-5-6”
+  ///
+  /// In en, this message translates to:
+  /// **'Exact name'**
+  String get pickModelId;
+
+  /// Fact about a model: the AI provider through which it is used
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get pickModelAccount;
+
+  /// Why a model is recommended
+  ///
+  /// In en, this message translates to:
+  /// **'Best for most things'**
+  String get pickModelBest;
+
+  /// Why a model is recommended, when there are several accounts. company is an AI provider, such as “OpenAI”
+  ///
+  /// In en, this message translates to:
+  /// **'Best of {company}'**
+  String pickModelBestOf(String company);
+
+  /// Why a model is recommended
+  ///
+  /// In en, this message translates to:
+  /// **'Most capable'**
+  String get pickModelStrongest;
+
+  /// Why a model is recommended
+  ///
+  /// In en, this message translates to:
+  /// **'Fast and cheap'**
+  String get pickModelFast;
+
+  /// A model that costs nothing. Also a filter
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get pickModelFree;
+
+  /// Fact about a model. Also a filter
+  ///
+  /// In en, this message translates to:
+  /// **'Sees pictures'**
+  String get pickModelSees;
+
+  /// Read aloud in place of “$”, “$$” or “$$$” behind a model. So are the next two
+  ///
+  /// In en, this message translates to:
+  /// **'Low price'**
+  String get pickPriceLow;
+
+  /// No description provided for @pickPriceMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium price'**
+  String get pickPriceMedium;
+
+  /// No description provided for @pickPriceHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High price'**
+  String get pickPriceHigh;
 
   /// No description provided for @pickModelNoImages.
   ///
   /// In en, this message translates to:
   /// **'Can’t see pictures'**
   String get pickModelNoImages;
+
+  /// Row that unfolds what only few people need
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get pickAdvanced;
 
   /// Who answers when a model does not: a model of another account, without the user having to choose it
   ///

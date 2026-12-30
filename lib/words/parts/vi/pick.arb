@@ -7,7 +7,6 @@
   "pickModelEmpty": "Chưa có mô hình nào.",
   "pickModelAccounts": "Kết nối tài khoản",
   "pickModelDefault": "Mô hình của trợ lý",
-  "pickModelContext": "Đọc được tối đa {size}",
   "pickModelNoImages": "Không xem được hình ảnh",
   "pickStandInAuto": "Tự động",
   "pickStandInAutoMore": "Các tài khoản khác của bạn thay thế, mô hình giống nhất được thử trước",

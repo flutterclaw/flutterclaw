@@ -7,7 +7,6 @@
   "pickModelEmpty": "Er is nog geen model.",
   "pickModelAccounts": "Account koppelen",
   "pickModelDefault": "Model van de agent",
-  "pickModelContext": "Leest maximaal {size}",
   "pickModelNoImages": "Kan geen afbeeldingen zien",
   "pickStandInAuto": "Automatisch",
   "pickStandInAutoMore": "Je andere accounts nemen het over, het meest vergelijkbare model eerst",

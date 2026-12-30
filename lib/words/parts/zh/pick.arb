@@ -7,7 +7,6 @@
   "pickModelEmpty": "还没有模型。",
   "pickModelAccounts": "连接账户",
   "pickModelDefault": "智能体的模型",
-  "pickModelContext": "最多可读取 {size}",
   "pickModelNoImages": "看不了图片",
   "pickStandInAuto": "自动",
   "pickStandInAutoMore": "由你的其他账户接替，最相似的模型优先",

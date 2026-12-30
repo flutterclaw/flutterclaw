@@ -409,7 +409,7 @@ final class ImageGenerateTool extends Tool
         if (insteadOf != null)
           '${insteadOf.ref.model} is not available any more. Tell the user that '
               '${model.name ?? model.ref.model} made this one, and that '
-              'another can be chosen in the app under Models and accounts.',
+              'another can be chosen in the app under AI account.',
         'Made with ${model.ref.model}. The user gets to see:',
         for (final part in media) '- ${attachmentPlace(part)}',
         if (model.inputs.isNotEmpty)

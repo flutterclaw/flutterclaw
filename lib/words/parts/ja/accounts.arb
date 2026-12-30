@@ -45,8 +45,6 @@
   "accountsModelShort": "短いチャットのみ対応",
   "accountsModelThinks": "考えてから回答",
   "accountsModelNoTools": "ツール使用不可",
-  "accountsModelFree": "無料",
-  "accountsModelPrice": "100万トークンあたり入力{input}、出力{output}",
   "accountsAboutOpenrouter": "1つのアカウントで数百のモデルを利用可能",
   "accountsAboutNous": "Hermesの開発元が提供。多数のプロバイダのモデルを利用可能",
   "accountsAboutChatgpt": "お持ちのChatGPTプランを利用",

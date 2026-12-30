@@ -17,7 +17,7 @@ class SettingsScreen extends StatelessWidget {
           children: [
             FcSection(
               children: [
-                row(FcIcon.model, 'Models and accounts', '2'),
+                row(FcIcon.model, 'AI account', '2'),
                 row(FcIcon.computer, 'Machines', 'Studio Mac'),
                 row(FcIcon.phone, 'This phone', 'Always available'),
                 row(FcIcon.lock, 'What agents can use'),

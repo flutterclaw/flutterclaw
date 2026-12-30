@@ -7,7 +7,6 @@
   "pickModelEmpty": "لا يوجد نموذج بعد.",
   "pickModelAccounts": "ربط حساب",
   "pickModelDefault": "نموذج الوكيل",
-  "pickModelContext": "يقرأ حتى {size}",
   "pickModelNoImages": "لا يرى الصور",
   "pickStandInAuto": "تلقائي",
   "pickStandInAutoMore": "تحل حساباتك الأخرى محله، وأكثر النماذج شبهًا به أولًا",
