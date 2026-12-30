@@ -551,6 +551,8 @@ void main() {
       );
       expect(hits.single.url, 'https://dart.dev/a');
       expect(hits.single.title, 'Dart lang');
+      // It asks for a person when this client says it is a Mozilla browser.
+      expect(server.requests.single.headers['user-agent'], 'FlutterClaw');
       server.text('/html/', '''
 <div class="result"><a class="result__a"
  href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fold.test%2F%3Fq%3Da%25F1o&rut=%F1">Old</a></div>

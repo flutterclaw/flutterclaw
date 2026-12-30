@@ -248,6 +248,9 @@ final class DuckDuckGoSearch implements SearchBackend {
       _endpoint,
       cancel: cancel,
       headers: const {
+        // The plain name of the app: DuckDuckGo asks for a person when the
+        // client of Dart says it is a Mozilla browser, as other requests do.
+        'User-Agent': 'FlutterClaw',
         'Content-Type': 'application/x-www-form-urlencoded',
         'Accept': 'text/html',
         'Accept-Language': 'en-US,en;q=0.8',

@@ -432,6 +432,10 @@ schemas however many tools there are.
 | `nodes` | `nodes`, from the gateway: devices that help, which joined as nodes of OpenClaw |
 | `mcp-<server>` | Whatever the server offers |
 
+A search for pages at DuckDuckGo needs no account. It names the app as `FlutterClaw` and nothing more, unlike the
+other web requests, which begin with `Mozilla/5.0`: DuckDuckGo asks for a person when the client of Dart
+says it is a Mozilla browser.
+
 `send_message` also reacts to a message (`react`), corrects one (`edit`) and deletes one (`delete`). The
 model names a message by an id of ours: `m` and a number for what came in, ten characters of the
 delivery for what the agent sent. It hears them from the action `list` with a chat as target and from the
