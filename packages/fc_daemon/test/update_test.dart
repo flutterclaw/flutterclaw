@@ -148,8 +148,16 @@ void main() {
       {'fake': 2, 'other': 1},
     );
     expect(
-      runtime.tools.rules().map((rule) => (rule.scope, rule.routineId != null)),
-      unorderedEquals([('mail: send', false), ('', true)]),
+      runtime.tools.rules().map(
+        (rule) => (rule.toolName, rule.scope, rule.routineId != null),
+      ),
+      unorderedEquals([
+        ('mail', 'mail: send', false),
+        ('mail', '', true),
+        // The page of the routine that names the toolset "web" shows these now.
+        for (final tool in ['web_extract', 'web_download', 'http_request'])
+          (tool, '', true),
+      ]),
     );
     expect(runtime.mcp.servers.single.hasCredential, isTrue);
 
