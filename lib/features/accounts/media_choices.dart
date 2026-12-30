@@ -52,8 +52,11 @@ class MediaOfAccount extends ConsumerWidget {
           task,
     ];
     if (tasks.isEmpty) return const SizedBox.shrink();
+    final hasAny = tasks.any(
+      (task) => work.of(task).value.offersOf(accountId).isNotEmpty,
+    );
     return FcSection(
-      header: context.words.accountsAlso,
+      header: hasAny ? context.words.accountsAlso : null,
       children: [
         for (final task in tasks) _MediaRow(task, accountId: accountId),
       ],

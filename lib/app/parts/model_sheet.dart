@@ -18,8 +18,10 @@ export 'models/typed_models.dart';
 /// Lets the user choose one of the models of [machine], and how hard it thinks.
 ///
 /// [modelId] is the one in use: null for the usual one, empty when there is none,
-/// as for one more that takes over. A tap on a model is passed to [onModel] and
-/// closes the sheet; a tap on an effort is passed to [onEffort] and does not.
+/// as for one more that takes over. [provider] is its account, where that is
+/// known: several can have the same model. A tap on a model is passed to
+/// [onModel] and closes the sheet; a tap on an effort is passed to [onEffort]
+/// and does not.
 ///
 /// With [asksAgain] the lists are asked for in any case: something in them may
 /// just have turned out to be wrong.
@@ -28,6 +30,7 @@ Future<void> showModelSheet(
   required Machine machine,
   required String? modelId,
   required ValueChanged<ModelOption> onModel,
+  String? provider,
   String? agentId,
   String? effort,
   ValueChanged<String>? onEffort,
@@ -40,6 +43,7 @@ Future<void> showModelSheet(
   builder: (context) => _ModelSheet(
     machine: machine,
     modelId: modelId,
+    provider: provider,
     agentId: agentId,
     asksAgain: asksAgain,
     onModel: onModel,
@@ -56,6 +60,7 @@ Future<void> showModelList(
   required ModelMenu menu,
   required String? modelId,
   required ValueChanged<ModelOption> onModel,
+  String? provider,
 }) => showFcSheet(
   context,
   title: title,
@@ -63,6 +68,7 @@ Future<void> showModelList(
   builder: (context) => ModelBrowser(
     menu: menu,
     modelId: modelId ?? '',
+    provider: provider,
     isList: true,
     onModel: (model) {
       onModel(model);
@@ -78,6 +84,7 @@ class _ModelSheet extends ConsumerStatefulWidget {
   const _ModelSheet({
     required this.machine,
     required this.modelId,
+    required this.provider,
     required this.agentId,
     required this.asksAgain,
     required this.onModel,
@@ -88,6 +95,7 @@ class _ModelSheet extends ConsumerStatefulWidget {
 
   final Machine machine;
   final String? modelId;
+  final String? provider;
   final String? agentId;
   final bool asksAgain;
   final ValueChanged<ModelOption> onModel;
@@ -113,14 +121,23 @@ class _ModelSheetState extends ConsumerState<_ModelSheet> {
         .refresh(
           agentId: widget.agentId,
           now: ref.read(nowProvider)(),
+          isOnline: ref.read(serverWatchProvider).condition.value.isOnline,
           force: widget.asksAgain,
         )
         .ignore();
   }
 
   void _choose(ModelMenu menu, ModelOption model) {
-    if (model.id != widget.modelId) {
-      _recent.add(model, before: menu.find(widget.modelId ?? menu.defaultId));
+    final before = widget.modelId == null
+        ? menu.usual
+        : menu.find(widget.modelId, provider: widget.provider);
+    // The usual one can be chosen, so that it stays when the usual one changes.
+    final isSame =
+        widget.modelId != null &&
+        model.id == before?.id &&
+        model.provider == before?.provider;
+    if (!isSame) {
+      _recent.add(model, before: before);
       widget.onModel(model);
     }
     _close(context);
@@ -149,6 +166,7 @@ class _ModelSheetState extends ConsumerState<_ModelSheet> {
     return ModelBrowser(
       menu: menu,
       modelId: widget.modelId,
+      provider: widget.provider,
       recentIds: _recent.ids,
       effort: widget.effort,
       onEffort: widget.onEffort,

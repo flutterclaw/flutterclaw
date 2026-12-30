@@ -95,7 +95,12 @@ class OwnCommandStrip extends StatelessWidget {
 
 /// What answers in the chat of [details], as far as the machine tells.
 ModelOption? modelOf(ModelMenu menu, ChatDetails details) =>
-    menu.find(details.modelId ?? details.agent.model ?? menu.defaultId);
+    details.modelId == null && details.agent.model == null
+    ? menu.usual
+    : menu.find(
+        details.modelId ?? details.agent.model,
+        provider: details.modelId == null ? null : details.modelProvider,
+      );
 
 /// The name of the model as people know it. Null for the usual one of a machine
 /// that does not say which that is.

@@ -5,6 +5,7 @@ import '../../../words/words.dart';
 import '../mark.dart';
 import 'model_shelf.dart';
 import 'model_words.dart';
+import 'search_text.dart';
 
 /// One model that can be chosen: its name and one line of plain words.
 class ModelRow extends StatelessWidget {

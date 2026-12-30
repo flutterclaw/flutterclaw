@@ -29,6 +29,7 @@ class ModelAbout extends StatelessWidget {
     final words = context.words;
     final option = model.option;
     final facts = words.factsOf(model);
+    final isPlan = paysByPlan(option.provider);
     final price = option.price;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -44,7 +45,12 @@ class ModelAbout extends StatelessWidget {
                   ? null
                   : '${option.name}, ${facts.spoken}',
             ),
-            if (price != null)
+            if (isPlan)
+              FcRow(
+                title: words.pickModelPrice,
+                subtitle: words.pickModelInPlan,
+              )
+            else if (price != null)
               FcRow(
                 title: words.pickModelPrice,
                 subtitle: model.isFree

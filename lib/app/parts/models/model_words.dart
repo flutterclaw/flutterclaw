@@ -16,7 +16,8 @@ extension ModelShelfWords on Words {
         ),
         ModelRole.best => pickModelBest,
         ModelRole.strongest => pickModelStrongest,
-        ModelRole.fast => pickModelFast,
+        ModelRole.fast =>
+          paysByPlan(model.option.provider) ? pickModelFastPlan : pickModelFast,
         null => null,
       };
 
@@ -34,7 +35,10 @@ extension ModelShelfWords on Words {
     final reason = saysReason
         ? reasonOf(model, isOneOfMany: isOneOfMany)
         : null;
-    final price = priceOf(model.level);
+    // The most capable one costs the most, also where nobody says how much.
+    final price =
+        priceOf(model.level) ??
+        (model.role == ModelRole.strongest ? _more(option.provider) : null);
     // For a free one this is the reason to take it.
     final isFreeFirst = reason == null && model.isFree;
     final facts = [
@@ -57,6 +61,11 @@ extension ModelShelfWords on Words {
       shown: all(price?.shown).join(' · '),
       spoken: all(price?.spoken).join(', '),
     );
+  }
+
+  ModelLine _more(String provider) {
+    final more = paysByPlan(provider) ? pickModelPlanMore : pickModelCostsMore;
+    return (shown: more, spoken: more);
   }
 
   /// "Free" or up to three dollar signs, which a screen reader says in words.

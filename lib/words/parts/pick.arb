@@ -168,6 +168,22 @@
   "@pickModelFast": {
     "description": "Why a model is recommended"
   },
+  "pickModelFastPlan": "Fast",
+  "@pickModelFastPlan": {
+    "description": "Why a model is recommended, in an account with a plan, where nothing is paid for each use"
+  },
+  "pickModelCostsMore": "Costs more",
+  "@pickModelCostsMore": {
+    "description": "Behind “Most capable”, when nobody says the exact price"
+  },
+  "pickModelPlanMore": "Uses your plan up faster",
+  "@pickModelPlanMore": {
+    "description": "Behind “Most capable”, in an account with a plan such as that of ChatGPT, whose limit is reached sooner with this model"
+  },
+  "pickModelInPlan": "Part of your plan",
+  "@pickModelInPlan": {
+    "description": "Fact about a model, below “Price”: a plan such as that of ChatGPT pays for it"
+  },
   "pickModelFree": "Free",
   "@pickModelFree": {
     "description": "A model that costs nothing. Also a filter"

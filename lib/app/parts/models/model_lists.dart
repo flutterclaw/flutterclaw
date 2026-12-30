@@ -8,17 +8,17 @@ import 'model_shelf.dart';
 /// What the lists of a [ModelShelf] do with a model.
 final class ShelfActs {
   const ShelfActs({
-    required this.chosenId,
+    required this.chosen,
     required this.onChoose,
     required this.onAbout,
   });
 
   /// Null when none of them is in use.
-  final String? chosenId;
+  final ShelfModel? chosen;
   final ValueChanged<ShelfModel> onChoose;
   final ValueChanged<ShelfModel> onAbout;
 
-  bool isChosen(ShelfModel model) => model.option.id == chosenId;
+  bool isChosen(ShelfModel model) => model.key == chosen?.key;
 }
 
 /// Everything one account has: its makers with how many models each has, or the
@@ -140,7 +140,7 @@ class _ModelListState extends State<ModelList> {
         : ordered;
     final isOpen = _showsOlder ?? older.any(widget.acts.isChosen);
     Widget row(ShelfModel model) => ModelRow(
-      key: ValueKey(model.option.id),
+      key: ValueKey(model.key),
       model: model,
       isChosen: widget.acts.isChosen(model),
       hasMark: false,
@@ -201,7 +201,7 @@ class FoundModels extends StatelessWidget {
             itemBuilder: (context, index) {
               final model = models[index];
               return ModelRow(
-                key: ValueKey(model.option.id),
+                key: ValueKey(model.key),
                 model: model,
                 isChosen: acts.isChosen(model),
                 onTap: () => acts.onChoose(model),

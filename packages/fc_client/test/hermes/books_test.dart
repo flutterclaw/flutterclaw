@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:fc_client/src/api/models.dart';
 import 'package:fc_client/src/api/routine_triggers.dart';
 import 'package:fc_client/src/api/routines.dart';
 import 'package:fc_client/src/hermes/books/routine_codec.dart';
@@ -53,6 +54,22 @@ void main() {
     expect(agents.map((a) => a.name), ['Hermes', 'Work']);
     expect(agents.first.isDefault, isTrue);
     expect(agents.first.model, 'x/sonnet');
+  });
+
+  test('the model of an agent keeps its account', () async {
+    final server = FakeHermes()
+      ..profiles = [
+        {
+          'name': 'default',
+          'is_default': true,
+          'model': 'openai/sol',
+          'provider': 'openrouter',
+        },
+      ];
+    final rig = Rig(server: server);
+    await rig.connect();
+    // Without it, this would be the model of an account at OpenAI.
+    expect(rig.machine.agents.all.value.single.model, 'openrouter/openai/sol');
   });
 
   test('unchanged agents are not published again', () async {
@@ -159,6 +176,40 @@ void main() {
     expect(menu.defaultId, 'a/thinks');
     expect(menu.find('plain')?.id, 'a/plain');
     expect(server.paramsOf('model.options'), hasLength(1));
+  });
+
+  test('a model of several accounts is found through the right one', () {
+    ModelOption option(String provider, String id) =>
+        ModelOption(id: '$provider/$id', name: id, provider: provider);
+    final menu = ModelMenu(
+      options: [
+        option('router', 'openai/sol'),
+        option('plan', 'sol'),
+        option('openai', 'sol'),
+      ],
+      defaultId: 'openai/sol',
+      defaultProvider: 'openai',
+    );
+    // The name alone means the account whose own model it is.
+    expect(menu.find('sol')?.provider, 'plan');
+    expect(menu.find('openai/sol')?.provider, 'openai');
+    for (final provider in ['plan', 'openai']) {
+      expect(menu.find('sol', provider: provider)?.provider, provider);
+    }
+    expect(menu.find('openai/sol', provider: 'router')?.provider, 'router');
+    expect(menu.usual?.provider, 'openai');
+    // Nothing is said to be in use through another account.
+    final without = ModelMenu(
+      options: menu.options.take(2).toList(),
+      defaultId: menu.defaultId,
+      defaultProvider: menu.defaultProvider,
+    );
+    expect(without.usual, isNull);
+    // The menu of a server of others says "openai-api" for its "openai".
+    const others = ModelMenu(
+      options: [ModelOption(id: 'sol', name: 'Sol', provider: 'openai-api')],
+    );
+    expect(others.find('sol', provider: 'openai')?.name, 'Sol');
   });
 
   test('routines are read while somebody follows them', () async {

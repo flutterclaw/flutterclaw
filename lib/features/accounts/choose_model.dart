@@ -31,6 +31,7 @@ Future<void> chooseModel(
     context,
     machine: phone,
     modelId: chosen?.toString() ?? '',
+    provider: chosen?.provider,
     onModel: (option) {
       if (ModelRef.tryParse(option.id) case final model?) onChosen(model);
     },

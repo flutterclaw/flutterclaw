@@ -10,10 +10,13 @@ import 'package:fc_llm/fc_llm.dart'
         priceLevelOf,
         rolesOf;
 
+import 'search_text.dart';
+
 /// One model of a list, with what it is sorted and found by.
 final class ShelfModel {
   ShelfModel._(this.option, {required this.maker, required this.role})
     : level = switch (option.price) {
+        _ when paysByPlan(option.provider) => null,
         final price? => priceLevelOf(
           ModelPrice(input: price.input, output: price.output),
         ),
@@ -28,8 +31,11 @@ final class ShelfModel {
   /// What it is recommended for.
   final ModelRole? role;
 
-  /// Null when nobody says what it costs.
+  /// Null when nobody says what it costs, and with a plan.
   final PriceLevel? level;
+
+  /// Another account can have a model of the same id.
+  late final Object key = (option.provider, option.id);
 
   /// The list has a newer version of it.
   bool isOlder = false;
@@ -53,10 +59,10 @@ final class ShelfModel {
 String companyOf(ModelOption option) =>
     option.providerName ?? makerName(option.provider);
 
-/// [text] without what people leave out or write in another way: spaces, dots,
-/// hyphens and capital letters.
-String squashed(String text) =>
-    text.toLowerCase().replaceAll(RegExp(r'[^\p{L}\p{N}]', unicode: true), '');
+/// Whether the account [provider] pays with a plan, so that no single use has a
+/// price: that of ChatGPT, here and as Hermes calls it.
+bool paysByPlan(String provider) =>
+    const {'chatgpt', 'openai-codex'}.contains(provider);
 
 /// The models of one maker or, where they are few, of one provider.
 final class ShelfGroup {

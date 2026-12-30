@@ -18,9 +18,11 @@ final class LiveLists {
   final Machine _machine;
   DateTime? _askedAt;
 
-  /// Shows at once what is known, and then what the companies say.
+  /// Shows at once what is known, and then what the companies say. Without a
+  /// network nobody is asked: what the phone knows would look like their answer.
   Future<void> refresh({
     required DateTime now,
+    required bool isOnline,
     String? agentId,
     bool force = false,
   }) async {
@@ -28,7 +30,8 @@ final class LiveLists {
     final askedAt = _askedAt;
     final isOld = askedAt == null || now.difference(askedAt) >= maxAge;
     await models.refresh(agentId: agentId);
-    if (_machine.kind != MachineKind.phone || !(isOld || force)) return;
+    if (_machine.kind != MachineKind.phone || !isOnline) return;
+    if (!isOld && !force) return;
     _askedAt = now;
     try {
       await models.refresh(agentId: agentId, force: true);

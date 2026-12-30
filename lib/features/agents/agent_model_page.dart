@@ -76,6 +76,7 @@ class _ModelViewState extends ConsumerState<_ModelView> with Acting {
       context,
       machine: _machine,
       modelId: _profile.model?.toString(),
+      provider: _profile.model?.provider,
       agentId: _profile.id,
       onModel: (option) {
         final model = ModelRef.tryParse(option.id);
@@ -190,7 +191,10 @@ class _ModelViewState extends ConsumerState<_ModelView> with Acting {
     }
     final own = _profile.model?.toString();
     final shared = usualModel(context, ref)?.toString();
-    final used = menu.find(own ?? shared);
+    final used = menu.find(
+      own ?? shared,
+      provider: (_profile.model ?? usualModel(context, ref))?.provider,
+    );
     final usual = shared == null ? null : modelName(context, _machine, shared);
     final efforts = effortsOf(used);
     // Another model may have been chosen for all agents since.

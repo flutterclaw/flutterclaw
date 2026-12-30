@@ -45,6 +45,15 @@ JsonMap modelsDev({int count = 60, int context = 500000}) => {
 
 void main() {
   group('bundled data', () {
+    test('names a model without its maker', () {
+      final table = ModelTable(modelSnapshot);
+      for (final id in ['openrouter', 'nous']) {
+        for (final model in table.of(id).values) {
+          expect(model.name ?? '', isNot(contains(': ')), reason: '$id $model');
+        }
+      }
+    });
+
     test('is small and complete', () {
       expect(utf8.encode(modelSnapshot).length, lessThan(150 * 1024));
       final table = ModelTable(modelSnapshot);

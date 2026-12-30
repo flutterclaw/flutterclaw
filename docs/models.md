@@ -26,9 +26,9 @@ stays as it is, and a new account uses `us-east-1`. To change it, enter the key 
 Where a company also has a model that costs nothing, as OpenRouter does, the page that says that you are connected
 offers **Use a free model**. It allows fewer messages a day, and whoever runs it may use what you write.
 
-**Add another key** on the page of an account gives it one more for when the first has reached its limit or does not have the
-model. Each key can have a name, and **Pause** leaves one out without removing it. Below a key stands why it is resting and
-until when.
+**Add another key** on the page of an account, under **Advanced** while there is only one, gives it one more for when the
+first has reached its limit or does not have the model. Each key can have a name, and **Pause** leaves one out without
+removing it. Below a key stands why it is resting and until when.
 
 ## On an almost empty battery and without internet
 
@@ -91,7 +91,8 @@ account, and by maker where an account has many. The search looks through everyt
 `Claude Opus 5.6`.
 
 A price is **Free**, **$** (below $2.50), **$$** (below $7) or **$$$**, for a million tokens of which three quarters are read
-and one quarter is written. The exact prices are behind the **i** in the list of all models.
+and one quarter is written. The exact prices are behind the **i** in the list of all models. A
+ChatGPT plan has no prices: the list says there which model uses the plan up faster.
 
 A model that is not in the list, such as a new one, is used by its name: type it into the search of the list and tap
 **Use … with …** below what was found. In a chat it is `/model openai/some-model --exact`. The app then knows neither its

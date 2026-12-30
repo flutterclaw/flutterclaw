@@ -154,11 +154,12 @@ class FcCheckRow extends StatelessWidget {
       )) {
         (final mark?, final detail?) => Row(
           mainAxisSize: MainAxisSize.min,
-          spacing: FcSpace.x1,
           children: [mark, detail],
         ),
         (final mark, final detail) => mark ?? detail,
       },
+      // Its sign is in the middle of a target that is far larger.
+      trailingOverhang: detail == null ? 0 : FcSpace.x3,
       semanticLabel: semanticLabel,
       enabled: onTap != null,
       selected: !apple && selected,

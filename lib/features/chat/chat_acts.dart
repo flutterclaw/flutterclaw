@@ -278,6 +278,7 @@ final class ChatActs {
         machine: machine,
         agentId: details.agent.id,
         modelId: details.modelId,
+        provider: details.modelProvider,
         effort: details.effort,
         // After a failure, which may be about the lists themselves.
         asksAgain: onChosen != null,
