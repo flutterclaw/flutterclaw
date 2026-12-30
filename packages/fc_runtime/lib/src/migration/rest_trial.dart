@@ -22,6 +22,7 @@ import 'routine_permissions.dart';
 import 'secret_transfer.dart';
 import 'settings_import.dart';
 import 'transcript_import.dart';
+import 'transcript_reader.dart';
 import 'whatsapp_import.dart';
 
 /// What this version makes of version 1, in a [home] of its own beside the one
@@ -63,7 +64,8 @@ final class RestTrial {
     final agents = AgentImport.plan(config, files, as200: true);
     final numbers = numbersOfVersion1(whatsAppLink);
     final found = await LegacyChats.find(files, pace);
-    final chats = _OldChats(files, found, lived, agents, numbers);
+    final chats = _OldChats(files, TranscriptReader(files, pace));
+    await chats.read(found, lived, agents, numbers);
 
     final providers = ProviderImport(config, secrets, journal);
     await providers.run(files);
@@ -178,15 +180,19 @@ final class RestTrial {
 }
 
 /// The conversations of version 1 that are still in the home, without reading
-/// them again.
+/// them again but for a few.
 final class _OldChats {
-  _OldChats(
-    LegacyFiles files,
+  _OldChats(this._files, this._reader);
+
+  final LegacyFiles _files;
+  final TranscriptReader _reader;
+
+  Future<void> read(
     LegacyChats found,
     LivedHome home,
     List<PlannedAgent> agents,
     Map<String, String> numbers,
-  ) {
+  ) async {
     final kept = keptChats(home);
     final book = ChatAddressBook(
       agents: {for (final agent in agents.reversed) agent.legacy.id: agent.id},
@@ -195,55 +201,66 @@ final class _OldChats {
     );
     for (final chat in found.all) {
       final it = kept[TranscriptImport.endOfId(chat.id)];
-      final key = chat.keyIn(files);
+      final (:key, :channelType) = chat.nameIn(_files);
       final address = key == null
           ? null
-          : book.find(key, channelType: chat.entry?.channelType);
+          : book.find(key, channelType: channelType);
       if (it == null) {
-        if (address != null) _addMissing(chat, address, files);
+        if (address != null) await _addMissing(chat, address);
         continue;
       }
       if (chat.entry?.model case final model?) models[it.id] = model;
       final source = address?.source;
       final isHelper = source == SessionSource.subagent;
+      final isNowhere = address?.isNowhere ?? false;
       if (source != null &&
           it.source != source &&
           (isHelper || source == SessionSource.api)) {
         wrongSources[it.id] = source;
       }
-      if (numbers[it.chatId] ?? it.chatId case final id? when !isHelper) {
+      if (numbers[it.chatId] ?? it.chatId case final id?
+          when !isHelper && !isNowhere) {
         messengers.add(
           channel: it.source,
           chatId: id,
           isGroup: it.chatType == 'group',
           isInUse: chat.entry != null || !found.hasList,
+          isOnlyByProgram:
+              address != null && await _reader.isOnlyByProgram(chat, address),
           usedAt: it.usedAt,
         );
       }
       if (key != null && ChatsImport.isOfRoutine(key)) ofRoutines[key] = it.id;
       // Version 1 went on with those that were still on its list.
-      if (chat.entry != null && source == SessionSource.api) {
+      if (chat.entry != null &&
+          (source == SessionSource.api || address!.isNamedByProgram)) {
         webTasks['app.api.alias.\n${it.agentId}\n$key'] = it.id;
       }
     }
   }
 
   /// The user has deleted it since, or there was never anything in it.
-  void _addMissing(LegacyChat chat, ChatAddress address, LegacyFiles files) {
+  Future<void> _addMissing(LegacyChat chat, ChatAddress address) async {
     final ChatAddress(source: channel, :chatId, :chatType) = address;
-    if (chatId == null || chatType != 'direct') return;
+    if (chatId == null || chatType != 'direct' || address.isNowhere) return;
+    final isOnlyByProgram = await _reader.isOnlyByProgram(chat, address);
     final entry = chat.entry;
-    if (entry != null && chat.isEmptyIn(files)) {
+    if (entry != null && chat.isEmptyIn(_files)) {
       // `/new` was the last thing there, so the chat was in use.
       messengers.add(
         channel: channel,
         chatId: chatId,
         isGroup: false,
         isInUse: true,
+        isOnlyByProgram: isOnlyByProgram,
         usedAt: entry.lastActivity ?? DateTime.utc(1970),
       );
     } else {
-      messengers.addGone(channel: channel, chatId: chatId);
+      messengers.addGone(
+        channel: channel,
+        chatId: chatId,
+        isOnlyByProgram: isOnlyByProgram,
+      );
     }
   }
 

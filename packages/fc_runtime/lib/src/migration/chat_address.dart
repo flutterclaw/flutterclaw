@@ -9,6 +9,7 @@ final class ChatAddress {
     this.chatId,
     this.chatType,
     this.parentKey,
+    this.isNamedByProgram = false,
   });
 
   final String agentId;
@@ -22,6 +23,16 @@ final class ChatAddress {
 
   /// Key of version 1 of the conversation that started this one.
   final String? parentKey;
+
+  /// Whether a program began the conversation and named it like a chat on a
+  /// messenger. That can still be the chat of the user: version 1 noted by which
+  /// way the first message came, and nothing about the others.
+  final bool isNamedByProgram;
+
+  /// Whether no such chat can exist on the messenger.
+  bool get isNowhere =>
+      isNamedByProgram &&
+      !ChatAddressBook._messengers[source]!.hasMatch(chatId!);
 }
 
 /// Reads the keys of version 1, such as `telegram:123`.
@@ -42,12 +53,13 @@ final class ChatAddressBook {
   /// can have. See `numbersOfVersion1`.
   final Map<String, String> numbers;
 
-  static const Set<String> _channels = {
-    'telegram',
-    'discord',
-    'slack',
-    'signal',
-    'whatsapp',
+  /// With what the ids of their chats look like.
+  static final Map<String, RegExp> _messengers = {
+    'telegram': RegExp(r'^-?\d+$'),
+    'discord': RegExp(r'^\d+$'),
+    'slack': RegExp(r'^[CDG][A-Z0-9]+$'),
+    'signal': RegExp(r'^(?:\+\d+|[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})$'),
+    'whatsapp': RegExp(r'^[\d:-]+@'),
   };
 
   /// A copy somebody made of a conversation has the key of the original with
@@ -76,7 +88,7 @@ final class ChatAddressBook {
     final colon = key.indexOf(':');
     final kind = colon < 0 ? key : key.substring(0, colon);
     final rest = colon < 0 ? '' : key.substring(colon + 1);
-    if (_channels.contains(kind) && rest.isNotEmpty) {
+    if (_messengers.containsKey(kind) && rest.isNotEmpty) {
       final isFork = _fork.hasMatch(rest);
       final written = rest.replaceFirst(_fork, '');
       final chat = numbers[written] ?? written;
@@ -94,6 +106,7 @@ final class ChatAddressBook {
               ).key,
         chatId: chat,
         chatType: type,
+        isNamedByProgram: channelType != kind && _isOfProgram(channelType),
       );
     }
     return switch (kind) {
@@ -119,14 +132,15 @@ final class ChatAddressBook {
       ),
       _ => ChatAddress(
         agentId: activeAgent,
-        source:
-            kind == 'webhook' ||
-                channelType != null && !_ownChannels.contains(channelType)
+        source: kind == 'webhook' || _isOfProgram(channelType)
             ? SessionSource.api
             : SessionSource.app,
       ),
     };
   }
+
+  static bool _isOfProgram(String? channelType) =>
+      channelType != null && !_ownChannels.contains(channelType);
 
   /// `webchat:<agent>` and `agent:<agent>:…` name their agent, also after the
   /// prefix of a subagent.

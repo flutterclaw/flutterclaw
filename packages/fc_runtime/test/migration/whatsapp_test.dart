@@ -282,6 +282,9 @@ void main() {
       ]) {
         phone.legacy.transcript(chat).user('Hi');
       }
+      phone.legacy
+          .transcript('whatsapp:orders', channelType: 'webhook')
+          .user('Two loaves');
       expect((await read())!['allow_from'], ['$_ana@s.whatsapp.net']);
       phone.legacy.transcript('whatsapp:999@lid').user('Hi');
       expect((await read())!['allow_from'], isNull);

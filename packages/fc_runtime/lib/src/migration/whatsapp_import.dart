@@ -163,9 +163,11 @@ Future<List<String>> _privateChatsIn(LegacyFiles files) async {
   final found = await LegacyChats.find(files, Pace(const SystemClock(), null));
   return [
     for (final chat in found.all)
-      if (chat.keyIn(files) case final key?)
-        if (book.find(key) case final address
-            when address.source == 'whatsapp' && address.chatType == 'direct')
+      if (chat.nameIn(files) case (key: final key?, :final channelType))
+        if (book.find(key, channelType: channelType) case final address
+            when address.source == 'whatsapp' &&
+                address.chatType == 'direct' &&
+                !address.isNowhere)
           address.chatId!,
   ];
 }

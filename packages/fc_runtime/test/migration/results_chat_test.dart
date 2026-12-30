@@ -7,10 +7,12 @@ import 'package:test/test.dart';
 /// only when it is known whose it is.
 void main() {
   /// Which of [chats] gets them. The messengers know who is in those of [known].
+  /// Only a program seems to have written in those [byProgram].
   String? chosen(
     List<String> chats,
     JsonMap channels, {
     Map<String, String> known = const {},
+    Set<String> byProgram = const {},
   }) {
     final chat = chatForResults(
       [
@@ -23,6 +25,7 @@ void main() {
           key: {'enabled': true, ...asJsonMap(value)!},
       },
       isWith: (chat, person) => known[chat.chatId] == person,
+      isOnlyByProgram: (chat) => byProgram.contains(chat.chatId),
     );
     return chat == null ? null : '${chat.channel} ${chat.chatId}';
   }
@@ -234,6 +237,21 @@ void main() {
     expect(sentTo(user, [user], owners: [other]), isNull);
     // The number is the agent's, and not where the user looks.
     expect(sentTo(agents, [user]), isNull);
+  });
+
+  test('a chat that a program made up is with nobody else', () {
+    String? sentTo(JsonMap people, {required Set<String> byProgram}) => chosen(
+      ['telegram 2', 'telegram 1'],
+      {'telegram': people},
+      byProgram: byProgram,
+    );
+    const everybody = {...ana, 'dm_policy': 'open'};
+    expect(sentTo(everybody, byProgram: {}), isNull);
+    expect(sentTo(everybody, byProgram: {'2'}), 'telegram 1');
+    // It is no invention where somebody has let them in.
+    expect(sentTo(ana, byProgram: {'1'}), 'telegram 1');
+    expect(sentTo(both, byProgram: {'1'}), isNull);
+    expect(sentTo(both, byProgram: {'2'}), isNull);
   });
 
   test('on Discord and Slack once it is known who is in it', () {

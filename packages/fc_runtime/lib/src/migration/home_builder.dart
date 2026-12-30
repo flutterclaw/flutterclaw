@@ -131,11 +131,13 @@ final class HomeBuilder {
     OldTexts(_home.meta).add(facts: memory.facts, guides: importer.guides);
 
     final media = MediaWriter(_home.path, _pace);
+    final reader = TranscriptReader(_files, _pace);
     final chats = ChatsImport(
       _home,
+      reader,
       TranscriptImport(
         home: _home,
-        reader: TranscriptReader(_files, _pace),
+        reader: reader,
         media: media,
         addresses: ChatAddressBook(
           // Of two with the same id, version 1 found the first.
@@ -186,6 +188,7 @@ final class HomeBuilder {
       channels.resultsWentTo,
       channels: channels.settings,
       isWith: (_, _) => false,
+      isOnlyByProgram: channels.chats.isOnlyByProgram,
     );
     await routines.run(
       agents,

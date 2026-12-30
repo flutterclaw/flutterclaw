@@ -12,9 +12,11 @@ import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 
 import 'home_contents.dart';
+import 'old_conversation.dart';
 import 'version1_link.dart';
 
 export 'home_contents.dart';
+export 'old_conversation.dart';
 
 /// A phone on which 2.0.0 was, and now this version is.
 ///
@@ -224,19 +226,14 @@ final class MovedPhone {
       'channels': {...none, id: now},
     });
     const stands = [
-      ('session-2', 'telegram:100'),
-      ('session-6', 'discord:9001'),
-      ('session-7', 'discord:9002'),
+      ('session-2', '100'),
+      ('session-6', '9001'),
+      ('session-7', '9002'),
     ];
     for (final (index, chat) in chats.indexed) {
-      final (file, key) = stands[index];
-      _nameChat(key.split(':').last, id, chat);
-      for (final name in ['$file.jsonl', 'sessions.json']) {
-        final it = File('${old.path}/workspace/sessions/$name');
-        it.writeAsStringSync(
-          it.readAsStringSync().replaceAll('"$key"', '"$id:$chat"'),
-        );
-      }
+      final (file, before) = stands[index];
+      _nameChat(before, id, chat);
+      nameConversation(old, file, '$id:$chat', channelType: id);
     }
   }
 

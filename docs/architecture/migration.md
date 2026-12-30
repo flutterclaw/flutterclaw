@@ -135,6 +135,12 @@ has one of its own. There the chats wait (`app.channels.<id>.old_people` in `sta
 them, and before somebody is let in Discord is asked which of the others are private. Nobody is offered any more once the user has
 said who they are, or connects another account. Whoever they have turned down stays out.
 
+A program could name its conversation like a chat, such as `telegram:4711`. Version 1 noted that a program had been the first there and
+nothing more, so it can still be the chat of the user. It is left out only where nobody seems to be in it: when the messenger has no
+ids like that, and on Telegram, beside another chat, when nobody has pressed Start in it, which a bot gets as the message `/start`
+before any other. Elsewhere nothing tells, so it counts, and the user is asked: without their own chat, somebody else would pass for
+them.
+
 ### What routines may go on to do
 
 Each routine of the agent that was active gets the permissions that the switches on its page stand for (`ApprovalRule` with a
@@ -167,9 +173,10 @@ its last message, `chatForResults` takes
 
 1. the one with an account that the user has called their own, or with their own number on WhatsApp. Then no other one on that
    messenger counts;
-2. otherwise the only one with somebody who still may write. Where everybody may, a chat with a stranger could be the user's as well.
-   Who is in a chat of Discord is known with its next message, and on Slack too, if there is more than one chat or person. Somebody
-   who links WhatsApp anew with a number for the agent lets people in after the update, so there it must be a single person.
+2. otherwise the only one with somebody who still may write. Where everybody may, a chat with a stranger could be the user's as well,
+   but not one that [only a program](#where-everybody-could-write) seems to have used. Who is in a chat of Discord is known with its
+   next message, and on Slack too, if there is more than one chat or person. Somebody who links WhatsApp anew with a number for the
+   agent lets people in after the update, so there it must be a single person.
 
 The settings can name somebody by another id than version 1 had, such as the one of Signal without a number. A message of theirs
 tells that it is the same person (`ChannelHub.idsOf`). Two chats with one person count as one, the one used last.
@@ -204,7 +211,7 @@ copied. No more than one line of a transcript is in memory at a time.
 | `config.json`: `email_accounts` | `email_accounts.<id>`, always encrypted, with the password from the keychain. Version 1 had no page for them, so only who wrote them into the file has any. Without a password, or without usable servers, the user is told |
 | `workspace/sessions/*.jsonl` | Sessions and messages in `state.db`, chats without an index entry included |
 | `rewind` and `compaction` entries | Hidden and summarised rows, as in version 2. They are replayed in order: what was taken back stays away, and nothing else does. The numbers in them count what version 1 had in memory. After a restart or a summary that was not always the conversation, because it brought back messages that had been taken back and left out later ones, so the memory is replayed as well |
-| Web address `POST /v1/tasks` | The same address, port and key. A program goes on in the conversation it names, whatever the name is: version 1 noted by which way a message came (`channelType`). None is refused because others run. Any name of the phone is taken there, as a tunnel needs it |
+| Web address `POST /v1/tasks` | The same address, port and key. A program goes on in the conversation it names, whatever the name is: version 1 noted by which way the first message came (`channelType`). A name like that of a chat on a messenger (`telegram:123`) stands for that chat as before, and it [can be the one of the user](#where-everybody-could-write). None is refused because others run. Any name of the phone is taken there, as a tunnel needs it |
 | Conversations before a reset | Ended sessions that lead to the present one, also when that is still empty because `/new` was the last thing in a messenger. The empty one keeps its model, is not counted, and is where the results of routines go on arriving |
 | `agent:<agent>:…`, and `…_bg_<time>` of a task that `/bg` started | Conversations of helpers, which are not among the chats of the user. In a messenger they are no chat: nobody has that id |
 | Tokens and cost in `sessions.json` | They stay with the conversation, for `/usage`. How many requests there were, and on which days, is not known |
