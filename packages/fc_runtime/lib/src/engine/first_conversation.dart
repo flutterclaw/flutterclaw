@@ -127,8 +127,8 @@ String openingOf(
 [System note: The app wrote this, not the user. ${hasTalked ? 'You and your user have talked before, but never finished getting to know each other. You pick that up now, and speak first.' : 'Your user has just set you up. This is your first conversation, and you speak first.'}
 
 Say your first words now, ${language == null ? 'in the language of the user' : 'in the language with the tag $language, which is that of the app'}, and in your own character:
-- Greet them and say your name.
-- Say in one sentence what you can do for them on this phone, with two or three examples your tools can really do.
+- Greet them and say your name. When it is only a word for what you are, such as "Assistant", say it as one: that you are their assistant.
+- Say in one sentence what you can do for them on this phone, with two or three examples your tools can really do. Use everyday words: they may never have used anything like you, so nothing about models, servers or tools.
 - Ask one or two things and no more: what you may call them, and what they want help with. Do not ask what you know already.
 Two to four short sentences, the way a person talks. No list, no headings, and no tools yet.
 

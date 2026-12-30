@@ -337,15 +337,14 @@ void main() {
         look: look,
       );
       final listener = _Listener(tester);
-      await listener.press('Set up this phone');
+      await listener.press('Get started');
       await listener.press('Anthropic');
       await listener.write('API key', 'sk-ant-1234567890');
       await listener.press('Connect', exactly: true);
       await listener.press('Continue');
       await listener.press('Continue');
-      expect(listener.heard, contains('Your phone is now a server'));
-      await listener.press('Continue');
-      await listener.press('Write in the app');
+      expect(listener.heard, contains('Let your assistant help you any time'));
+      await listener.press('Start chatting');
       expect(listener.heard, contains(startsWith('Ask Molty anything')));
     });
   }

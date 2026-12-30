@@ -165,6 +165,17 @@ const _unusual = {
 String _nameOf(FcLook look) =>
     look == AppLooks.smallest ? 'smallest' : look.name;
 
+extension on WidgetTester {
+  /// Shows what can be chosen besides the name.
+  Future<void> unfold() async {
+    final row = find.text(shownWords.welcomeCustomize);
+    await ensureVisible(row);
+    await pumpAndSettle();
+    await tap(row);
+    await pumpAndSettle();
+  }
+}
+
 void main() {
   Future<void> shoot(WidgetTester tester, String name, FcLook look) async {
     expect(tester.takeException(), isNull);
@@ -191,26 +202,43 @@ void main() {
     AppLooks.glassLargestText,
     ..._mirrored,
   ]) {
-    testWidgets('server and where to write, ${_nameOf(look)} '
+    testWidgets('any time, ${_nameOf(look)} '
         '${look.direction.name}', (tester) async {
       final app = _newApp(hasAccount: true, isAndroid: !look.theme.isApple);
       app.notices.permission.value = NoticePermission.notAsked;
       app.outside.isFree = look.theme.isApple ? null : false;
       await app.pump(tester, at: _welcome, look: look, picture: true);
-      Future<void> goOn() async {
-        final button = find.text(shownWords.welcomeNext);
-        await tester.ensureVisible(button);
-        await tester.pumpAndSettle();
-        await tester.tap(button);
-        await tester.pumpAndSettle();
-      }
+      final button = find.text(shownWords.welcomeNext);
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.shoot('welcome/any time ${_nameOf(look)}');
+    });
 
-      await goOn();
-      expect(tester.takeException(), isNull);
-      await tester.shoot('welcome/server ${_nameOf(look)}');
-      await goOn();
-      expect(tester.takeException(), isNull);
-      await tester.shoot('welcome/write ${_nameOf(look)}');
+    testWidgets('other ways, ${_nameOf(look)} ${look.direction.name}', (
+      tester,
+    ) async {
+      await _newApp().pump(tester, at: _welcome, look: look, picture: true);
+      final button = find.text(shownWords.welcomeOtherWays);
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      await shoot(tester, 'other ways', look);
+    });
+
+    testWidgets('customized, ${_nameOf(look)} ${look.direction.name}', (
+      tester,
+    ) async {
+      await _newApp(hasAccount: true)
+          .pump(tester, at: _welcome, look: look, picture: true);
+      await tester.ensureVisible(find.text('Luna'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Luna'));
+      await tester.unfold();
+      await shoot(tester, 'customized', look);
     });
   }
 
@@ -218,6 +246,7 @@ void main() {
     testWidgets('accounts, ${_nameOf(look)}', (tester) async {
       await _newApp(hasAccount: true)
           .pump(tester, at: _welcome, look: look, picture: true);
+      await tester.unfold();
       final row = find.text(shownWords.welcomeAccount);
       await tester.ensureVisible(row);
       await tester.pumpAndSettle();
