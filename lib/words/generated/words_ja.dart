@@ -12063,44 +12063,43 @@ class WordsJa extends Words {
   String get settingsVoiceSameAsPhone => 'スマートフォンと同じ';
 
   @override
-  String get settingsHear => 'Recognize speech with TinyASR';
+  String get settingsHear => 'TinyASRで音声を認識';
 
   @override
   String get settingsHearText =>
-      'TinyASR turns what you say into text in this app, also without the internet. It hears you when you dictate or talk, and voice messages when the phone writes them down. When you turn it off, the download is deleted.';
+      'TinyASRは、話した内容をこのアプリの中で文字にします。インターネットがなくても使えます。音声入力や会話のときに聞き取り、ボイスメッセージはスマートフォンが文字起こしするときに聞き取ります。オフにすると、ダウンロードしたデータは削除されます。';
 
   @override
   String settingsHearSize(String size) {
-    return 'Downloads $size for the language you speak';
+    return '話す言語用に$sizeをダウンロードします';
   }
 
   @override
   String settingsHearLoading(String percent) {
-    return 'Downloading, $percent';
+    return 'ダウンロード中、$percent';
   }
 
   @override
-  String get settingsHearReady => 'Ready';
+  String get settingsHearReady => '準備完了';
 
   @override
   String settingsHearOther(String size) {
-    return 'For the language you speak now, it needs a download of $size. Until then, the phone listens.';
+    return '今話している言語には$sizeのダウンロードが必要です。それまではスマートフォンが聞き取ります。';
   }
 
   @override
   String get settingsHearNoConnection =>
-      'The download did not work. Check your connection. Until then, the phone listens.';
+      'ダウンロードできませんでした。接続を確認してください。それまではスマートフォンが聞き取ります。';
 
   @override
   String get settingsHearNoSpace =>
-      'The download could not be saved. Delete something from the phone. Until then, the phone listens.';
+      'ダウンロードを保存できませんでした。スマートフォンから何かを削除してください。それまではスマートフォンが聞き取ります。';
 
   @override
-  String get settingsHearUnknown =>
-      'TinyASR does not know the language you speak. The phone listens.';
+  String get settingsHearUnknown => 'TinyASRは話す言語に対応していません。スマートフォンが聞き取ります。';
 
   @override
-  String get settingsHearDownload => 'Download';
+  String get settingsHearDownload => 'ダウンロード';
 
   @override
   String get settingsCalls => 'ライブ通話';
@@ -12214,7 +12213,7 @@ class WordsJa extends Words {
 
   @override
   String get settingsPrivacySpeechOwn =>
-      'Speech becomes text in this app, with TinyASR. The sound does not leave the phone.';
+      '音声はこのアプリの中でTinyASRによって文字になります。音声がスマートフォンの外に出ることはありません。';
 
   @override
   String get settingsPrivacyMachines => 'お使いのマシン';
