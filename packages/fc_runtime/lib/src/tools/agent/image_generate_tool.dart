@@ -112,8 +112,47 @@ final class ImageGenerateTool extends Tool
   ToolActionSummary describe(JsonMap arguments, Phrases say) =>
       ToolActionSummary(
         action: arguments.str('prompt') ?? '',
-        explanation: say('Makes a picture.'),
+        explanation: _explain(arguments.text('model')?.trim(), say),
       );
+
+  /// Says who gets the description and the pictures for it. When the first one
+  /// cannot, the next does.
+  String _explain(String? model, Phrases say) {
+    final models = model == null || model.isEmpty
+        ? mediaModelsFor(_kernel, MediaTask.makeImages)
+        : pictureModels(_kernel).where((it) => _isCalled(it, model)).take(1);
+    final ids = {for (final it in models) it.ref.provider};
+    final names = [
+      for (final id in ids)
+        _kernel.models.providers
+                .where((view) => view.id == id)
+                .firstOrNull
+                ?.name ??
+            id,
+    ];
+    return switch (names) {
+      [] => say('Makes a picture.'),
+      [final name] => say(
+        'Makes a picture. The description and the pictures for it go to {name}.',
+        {'name': name},
+      ),
+      _ => say(
+        'Makes a picture. The description and the pictures for it go to one of '
+        'these, and to the next if it cannot do it: {names}.',
+        {'names': names.join(', ')},
+      ),
+    };
+  }
+
+  static bool _isCalled(MediaModel model, String name) =>
+      '${model.ref}' == name || model.ref.model == name;
+
+  /// The model the agent of [context] thinks with.
+  ModelRef? _ownOf(ToolContext context) =>
+      switch (_kernel.agents.find(context.agentId)) {
+        final agent? => _kernel.models.modelOf(agent),
+        null => _kernel.models.defaultModel,
+      };
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
@@ -132,11 +171,12 @@ final class ImageGenerateTool extends Tool
     if (addresses.length > _maxSources) {
       throw const ToolFailure('At most $_maxSources pictures can be given.');
     }
-    final all = mediaModelsFor(_kernel, MediaTask.makeImages);
+    final own = _ownOf(context);
+    final all = mediaModelsFor(_kernel, MediaTask.makeImages, own: own);
     if (all.isEmpty) throw ToolFailure(absenceReason ?? 'Not available.');
     final models = switch (arguments.text('model')?.trim()) {
       null || '' => all,
-      final name => [_chosen(name)],
+      final name => [_chosen(name, own)],
     };
     _count(context.turnId ?? context.agentId, count);
     final sources = [
@@ -159,11 +199,9 @@ final class ImageGenerateTool extends Tool
   }
 
   /// The model somebody has asked for, and no other in its place.
-  MediaModel _chosen(String name) {
-    final models = pictureModels(_kernel);
-    return models
-            .where((it) => '${it.ref}' == name || it.ref.model == name)
-            .firstOrNull ??
+  MediaModel _chosen(String name, ModelRef? own) {
+    final models = pictureModels(_kernel, own: own);
+    return models.where((it) => _isCalled(it, name)).firstOrNull ??
         (throw ToolFailure(
           'There is no model "${oneLine(name, 100)}" for pictures. There are: '
           '${models.map((it) => it.ref).join(', ')}.',
@@ -210,7 +248,7 @@ final class ImageGenerateTool extends Tool
         );
         _kernel.store.transaction(() => _book(model.ref, made, context));
         return await _result(
-          await _bytesOf(made, context),
+          await _bytesOf(made, model, context),
           prompt,
           model,
           context,
@@ -223,6 +261,12 @@ final class ImageGenerateTool extends Tool
         // picture that came too late may have been paid.
         if (!_isAboutAccount(error.failure)) break;
       }
+    }
+    if (first == null && models.every((model) => model.inputs.isEmpty)) {
+      throw const ToolFailure(
+        'The model for pictures makes them from words only. Describe the whole '
+        'picture, without image_url.',
+      );
     }
     throw first == null
         ? const ToolFailure(
@@ -273,12 +317,26 @@ final class ImageGenerateTool extends Tool
   /// The pictures of [made], also those that are still on a server.
   Future<List<List<int>>> _bytesOf(
     MadeImages made,
+    MediaModel model,
     ToolContext context,
-  ) async => [
-    for (final image in made.images) image.bytes,
-    for (final address in made.addresses)
-      await fetchImage(_http, address, context),
-  ];
+  ) async {
+    final server = _kernel.models.providers
+        .where((view) => view.id == model.ref.provider && view.isCustom)
+        .firstOrNull;
+    return [
+      for (final image in made.images) image.bytes,
+      for (final address in made.addresses)
+        await fetchImage(
+          _http,
+          address,
+          context,
+          // The user's own server may be at home, and only that one.
+          reach: server == null
+              ? const PublicReach()
+              : ConfiguredReach(server.baseUrl),
+        ),
+    ];
+  }
 
   Future<ToolResult> _result(
     List<List<int>> images,

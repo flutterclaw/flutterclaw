@@ -31,12 +31,14 @@ final class MediaRunner {
 
   /// The JSON a provider answers to what [build] makes. Tries every key, and
   /// once more after a failure that passes by itself. Only once: what was
-  /// answered too late may have been paid already.
+  /// answered too late may have been paid already. With [isGuess] a refusal is
+  /// not held against the key.
   Future<JsonMap> send(
     ProviderConfig provider,
     ModelRef model,
     WireRequest request, {
     required CancelToken cancel,
+    bool isGuess = false,
   }) async {
     final keys = [
       for (final credential in await _core.pool.usable(provider))
@@ -77,7 +79,8 @@ final class MediaRunner {
               LlmFailure.keyRestricted ||
               LlmFailure.billing:
             // A key that may not do this can still be good for conversations.
-            if (CredentialPool.needsUser(error) &&
+            if (!isGuess &&
+                CredentialPool.needsUser(error) &&
                 error.failure != LlmFailure.keyRestricted) {
               await _core.pool.failed(provider, credential, error);
             }

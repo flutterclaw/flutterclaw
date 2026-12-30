@@ -96,7 +96,7 @@ reachable once it has an agent and an account, a messenger, or is open to your n
 | `stt.provider` | `auto` | Id of an AI provider, such as openai, groq, mistral, gemini or openrouter. local uses only the speech recognition of the phone. auto takes the first connected account that can, and the phone after that. |
 | `stt.language` | empty | Two letters, such as en. If it is empty, the language is detected. |
 | `stt.<id>.model` |  | Which model of this AI provider turns recordings into text. Without it, a good one is chosen. |
-| `image_gen.provider` | `auto` | Id of an AI provider: openai, gemini, openrouter or xai. auto takes the first connected account that can. off never makes pictures. |
+| `image_gen.provider` | `auto` | Id of an AI provider: openai, gemini, openrouter or xai, or of a server you added. auto takes the first connected account that can. off never makes pictures. |
 | `image_gen.model` |  | Which model of this AI provider makes pictures. Without it, a good one is chosen. Any server with the interface of OpenAI can make them once its model is named here. |
 | `voice_call.provider` | `auto` | Id of an AI provider, such as gemini. auto uses the account of the agent, if it can hold calls. off never does: then the phone turns speech into text and reads answers aloud. |
 | `voice_call.model` |  | Which model of this AI provider holds the calls. Without it, a good one is chosen. |

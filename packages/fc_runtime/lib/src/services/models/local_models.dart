@@ -570,6 +570,33 @@ final class LocalModels
     if (hasChanged) _changed();
   }
 
+  /// Asks the servers the user added that never told what they have, as after
+  /// the update from version 1. Until then nobody knows whether one makes
+  /// pictures.
+  Future<void> learnServers() =>
+      _learning ??= _learnServers().whenComplete(() => _learning = null);
+
+  Future<void>? _learning;
+
+  Future<void> _learnServers() async {
+    for (final view in providers) {
+      if (!view.isCustom || !view.isConfigured) continue;
+      if (_asked.contains(view.id) || _hasList(view.id)) continue;
+      try {
+        await modelsOf(view.id);
+      } on Object catch (error) {
+        // Such as a locked keychain. The next look at the models asks again.
+        _log.info('No model list from ${view.id}: ${error.runtimeType}');
+      }
+    }
+  }
+
+  bool _hasList(String providerId) =>
+      _kernel.llm.catalog.modelsOf(providerId).isNotEmpty ||
+      MediaTask.values.any(
+        (task) => _kernel.llm.mediaModels(providerId, task).isNotEmpty,
+      );
+
   Future<void> close() => _offering.close();
 
   /// Updates prices, windows and names of known models. Called by the
@@ -577,6 +604,7 @@ final class LocalModels
   /// good enough.
   Future<void> refreshCatalog() async {
     await _kernel.llm.refreshCatalog();
+    await learnServers();
     _changed();
   }
 

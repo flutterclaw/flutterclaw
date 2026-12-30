@@ -1,3 +1,4 @@
+import '../catalog/listed_media.dart';
 import '../model/media_work.dart';
 import '../model/model_info.dart';
 import '../model/request.dart';
@@ -69,12 +70,15 @@ MediaRoute? routeOf(ProviderConfig provider, MediaTask task, ModelInfo info) {
   };
 }
 
-/// What a model takes that the user named and nobody listed.
-Set<String> assumedInputs(MediaTask task, MediaRoute route) => switch (task) {
-  MediaTask.transcribe =>
-    route == MediaRoute.chat ? _geminiSound : _commonSound,
-  MediaTask.makeImages => _pictures,
-};
+/// What [model] takes, when we do not list it ourselves.
+Set<String> assumedInputs(MediaTask task, MediaRoute route, String model) =>
+    switch (task) {
+      MediaTask.transcribe =>
+        route == MediaRoute.chat ? _geminiSound : _commonSound,
+      // It makes pictures from words only, or takes them in another way.
+      MediaTask.makeImages when tailOf(model).startsWith('dall-e-') => const {},
+      MediaTask.makeImages => _pictures,
+    };
 
 typedef _Known = ({
   String id,

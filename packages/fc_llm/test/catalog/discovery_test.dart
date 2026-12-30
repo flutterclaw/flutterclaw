@@ -384,6 +384,118 @@ void main() {
     );
   });
 
+  group('models for pictures and recordings of an own server', () {
+    ProviderConfig den() => providerAt(server.url, id: 'den', isCustom: true);
+
+    List<String> named(Harness h, MediaTask task) => [
+      for (final model in h.router.mediaModels('den', task)) model.ref.model,
+    ];
+
+    void lists(List<JsonMap> entries) => server.fallback = (request) =>
+        request.uri.path == '/v1/models'
+        ? Reply.json({'data': entries})
+        : const Reply(status: 404);
+
+    test('are known by their names, and do not chat', () async {
+      lists([
+        for (final id in const [
+          'gpt-5.5',
+          'dall-e-2',
+          'openai/dall-e-3',
+          'gpt-image-1',
+          'black-forest-labs/FLUX.1-schnell',
+          'whisper-large-v3',
+          'gpt-4o-transcribe',
+          'parakeet-tdt-0.6b',
+          'gpt-4o-mini-tts',
+          // These only look at pictures, or work on them.
+          'qwen3-vl-8b',
+          'llama-3.2-vision',
+          'flux-prompt-writer',
+          'stable-diffusion-inpainting',
+          'fluxion-7b',
+        ])
+          {'id': id},
+      ]);
+      final (h, models) = await discover(den());
+      expect(named(h, MediaTask.makeImages), [
+        'openai/dall-e-3',
+        'gpt-image-1',
+        'black-forest-labs/FLUX.1-schnell',
+        'dall-e-2',
+      ]);
+      expect(named(h, MediaTask.transcribe), [
+        'whisper-large-v3',
+        'gpt-4o-transcribe',
+        'parakeet-tdt-0.6b',
+      ]);
+      final chats = {for (final model in models) model.ref.model};
+      expect(chats, containsAll(['gpt-5.5', 'qwen3-vl-8b', 'fluxion-7b']));
+      expect(
+        chats.intersection({
+          ...named(h, MediaTask.makeImages),
+          ...named(h, MediaTask.transcribe),
+        }),
+        isEmpty,
+      );
+    });
+
+    test('are what the server says they are, whatever the name', () async {
+      lists([
+        {'id': 'my-painter', 'type': 'image'},
+        {'id': 'my-ears', 'type': 'transcribe'},
+        {'id': 'flux-chat', 'type': 'chat'},
+        {
+          'id': 'banana',
+          'supported_endpoint_types': ['image-generation', 'openai'],
+        },
+        {
+          'id': 'easel',
+          'architecture': {
+            'input_modalities': ['text'],
+            'output_modalities': ['image'],
+          },
+        },
+        {
+          'id': 'sdxl-describer',
+          'architecture': {
+            'input_modalities': ['image', 'text'],
+            'output_modalities': ['text'],
+          },
+        },
+      ]);
+      final (h, models) = await discover(den());
+      expect(named(h, MediaTask.makeImages), ['my-painter', 'banana', 'easel']);
+      expect(named(h, MediaTask.transcribe), ['my-ears']);
+      expect(
+        {for (final model in models) model.ref.model},
+        {'flux-chat', 'banana', 'sdxl-describer'},
+      );
+    });
+
+    test('are still known after a restart, without a request', () async {
+      lists([
+        {'id': 'flux-dev'},
+        {'id': 'whisper-1'},
+      ]);
+      final directory = Directory.systemTemp.createTempSync('own_media');
+      addTearDown(() => directory.deleteSync(recursive: true));
+      Harness start() {
+        final h = Harness(providers: [den()], cacheDirectory: directory.path);
+        addTearDown(h.close);
+        return h;
+      }
+
+      await start().router.discoverModels(den());
+      final asked = server.seen.length;
+      final h = start();
+      expect(named(h, MediaTask.makeImages), ['flux-dev']);
+      expect(named(h, MediaTask.transcribe), ['whisper-1']);
+      expect(h.router.catalog.modelsOf('den'), isEmpty);
+      expect(server.seen, hasLength(asked));
+    });
+  });
+
   test('a server at home loads less than a data center', () {
     final h = Harness(
       providers: [

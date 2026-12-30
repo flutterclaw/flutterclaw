@@ -76,8 +76,9 @@ final class TurnSound {
       return null;
     }
     final language = kernel.setting('stt.language', '').trim().toLowerCase();
-    final models = mediaModelsFor(kernel, MediaTask.transcribe);
-    final guessed = guessedEars(kernel, own: _turn.models.firstOrNull);
+    final own = _turn.models.firstOrNull;
+    final models = mediaModelsFor(kernel, MediaTask.transcribe, own: own);
+    final guessed = guessedEars(kernel, own: own);
     for (final model in [...models, ...guessed]) {
       if (!model.reads(file)) continue;
       try {
@@ -86,6 +87,7 @@ final class TurnSound {
             model: model.ref,
             sound: file,
             language: language.isEmpty ? null : language,
+            isGuess: guessed.contains(model),
             cancel: _turn.cancel,
           ),
         );

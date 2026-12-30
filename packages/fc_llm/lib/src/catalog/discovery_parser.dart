@@ -1,9 +1,11 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:meta/meta.dart';
 
+import '../model/media_work.dart';
 import '../model/model_info.dart';
 import '../model/request.dart';
 import 'estimates.dart';
+import 'listed_media.dart';
 import 'model_table.dart';
 
 /// What a provider says about one of its models. Most say little; null means
@@ -87,6 +89,12 @@ ListedModel? _read(JsonMap entry) {
   }
   final bare = isGoogle ? id.substring('models/'.length) : id;
   if (!writesText(bare)) return null;
+  // A model for pictures or for recordings only. Voxtral chats as well.
+  if (mediaTaskOf(id, entry) case final task?
+      when _kindOf(entry) == task ||
+          mediaTaskByName(id) == task && !tailOf(id).startsWith('voxtral')) {
+    return null;
+  }
   final architecture = entry.object('architecture');
   final outputs = architecture?.strings('output_modalities') ?? const [];
   if (outputs.isNotEmpty && !outputs.contains('text')) return null;
@@ -138,6 +146,12 @@ ListedModel? _read(JsonMap entry) {
     price: _price(entry.object('pricing')),
   );
 }
+
+/// What the server says the model is, without a look at its name.
+MediaTask? _kindOf(JsonMap entry) => mediaTaskOf('', {
+  for (final key in const ['type', 'model_type', 'mode', 'task'])
+    key: entry[key],
+});
 
 int? _positive(List<int?> candidates) =>
     candidates.nonNulls.where((n) => n > 0).firstOrNull;

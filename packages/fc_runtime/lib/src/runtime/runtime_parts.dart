@@ -120,6 +120,7 @@ final class RuntimeParts {
     // The keychain can be slow, or locked. Only the list of accounts after the
     // loss of the database depends on it.
     _accounts = _models.refreshAccounts();
+    unawaited(_models.learnServers());
   }
 
   /// Lets the running turns finish for up to [grace] and stops everything.

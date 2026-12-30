@@ -193,16 +193,25 @@ file is text of others and is marked as such, because the user may only have pas
 on. A messenger says what is a voice note; one that was forwarded does not count.
 
 Recordings are written down by the first connected account that can (`stt.*`), then
-by the servers the user added, that of the agent's model first. Nobody knows whether those can, so they are
-tried with `whisper-1` (`guessedEars`), and one that says no is remembered in `DeafServers` until its key or
-address changes or the app starts again. The last is the recognition of the phone (`HostServices.transcribe`; iOS, Android 13 and later, and
+by the servers the user added, that of the agent's model first. One whose list of models has any
+for recordings (`listed_media.dart`: by what the list says of a model, else by its name) is known like an account and
+asked with that model. Of the others nobody knows whether they can, so they are
+tried with `whisper-1` (`guessedEars`), and one that says no, also by refusing the key, is remembered in
+`DeafServers` until its key or address changes or the app starts again. One that cannot be reached is left out for ten
+minutes, or until the phone changes between a metered and an unmetered network. What a guess is answered never counts against the key
+(`TranscriptionRequest.isGuess`), so conversations go on with that server. The last is the recognition of the phone (`HostServices.transcribe`; iOS, Android 13 and later, and
 never over the network), which needs to know the language: `stt.language`, or the one the
 user speaks with the app. When neither can, the agent is told that it cannot
 hear, and once in a chat what the user can do about it. The inbox of the app says so
 too when nobody but the phone was to do it.
 
 `image_generate` uses the first account that makes pictures (`image_gen.*`) and is not
-offered without one. It makes at most four pictures for a call and eight for a turn.
+offered without one. Servers the user added come after the accounts, that of the agent's model
+first, when their list of models has one for pictures. The list is kept with that of the
+models that chat, and a server that never told it is asked at the start (`learnServers`).
+A picture that such a server answers with an address is loaded from its own origin or from a
+public one. The card names who gets the description and the pictures for it. It makes at most
+four pictures for a call and eight for a turn.
 The model in `image_gen.model` may be one of any account whose server has the interface
 of OpenAI, and the agent may name another one of the user's models and a quality.
 A provider that refuses a picture is not followed by another one. The costs of both
@@ -818,7 +827,7 @@ advice to give what must be on time to an agent on a machine that is always on.
 | `stt.language` | empty | ISO 639-1; empty finds out |
 | `stt.<provider>.model` | none | Instead of the model the app would take |
 | `image_gen.provider` | `auto` | Id of a provider, or `off` |
-| `image_gen.model` | none | Only together with a provider |
+| `image_gen.model` | none | Without it, one that is known or that the server lists |
 | `skills.hub_url` | `https://clawhub.ai` | Where skills come from. The token of an account at ClawHub is in the keychain (`skills_hub_token`) and goes to `https://clawhub.ai` only. Nothing needs it: it raises the limits of the hub |
 | `cron.enabled` | true | |
 | `cron.event_runs_per_day` | 50 | How often what happened may start one job within 24 hours |

@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:math';
 
+import '../model/media_work.dart';
 import '../model/model_info.dart';
 import '../model/request.dart';
 import '../provider/known_providers.dart';
@@ -10,6 +11,7 @@ import '../transport/media_rules.dart';
 import 'discovery_parser.dart';
 import 'estimates.dart';
 import 'kept_models.dart';
+import 'listed_media.dart';
 import 'model_snapshot.g.dart';
 import 'model_table.dart';
 
@@ -32,6 +34,9 @@ final class ModelRegistry implements ModelCatalog {
   /// server.
   final Map<(String, String), Map<String, ModelInfo>> _discovered = {};
 
+  /// The models for media work, in the same way.
+  final Map<(String, String), ListedMedia> _media = {};
+
   /// Uses [table] in place of the bundled data, provider by provider.
   void useRefreshed(ModelTable table) => _refreshed = table;
 
@@ -39,8 +44,10 @@ final class ModelRegistry implements ModelCatalog {
   /// is ignored where the catalog knows better.
   List<ModelInfo> useDiscovered(
     ProviderConfig provider,
-    List<ListedModel> listed,
-  ) {
+    List<ListedModel> listed, {
+    ListedMedia media = const {},
+  }) {
+    _media[(provider.id, '${provider.baseUrl}')] = media;
     final kind = profileOf(provider).id;
     if (listed.isEmpty && _table(kind).isNotEmpty) return modelsOf(provider.id);
     final models = {
@@ -72,10 +79,19 @@ final class ModelRegistry implements ModelCatalog {
     final sorted = {for (final id in ids) id: models[id]!};
     _discovered[(provider.id, '${provider.baseUrl}')] = sorted;
     if (provider.isCustom || provider.isLocal) {
-      _kept.write(provider, sorted.values);
+      _kept.write(provider, sorted.values, media: media);
     }
     return modelsOf(provider.id);
   }
+
+  /// Models for [task] in the list of a server the user added, which nobody but
+  /// the server itself can know.
+  List<String> listedFor(ProviderConfig provider, MediaTask task) =>
+      !provider.isCustom
+      ? const []
+      : (_media[(provider.id, '${provider.baseUrl}')] ??
+                _kept.readMedia(provider))[task] ??
+            const [];
 
   @override
   ModelInfo info(ModelRef ref) {

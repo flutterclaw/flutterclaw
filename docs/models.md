@@ -107,11 +107,16 @@ with.
 A ChatGPT plan pays for chats only and can do neither. To choose yourself, open **Settings**, **Models and accounts**.
 The choices are under **Voice notes and pictures**.
 
-A server of your own that has `/audio/transcriptions` can write down voice notes too. Without a choice of yours it is tried
-after the accounts above and before the phone, with the model `whisper-1`; `stt.<id>.model` in
+A server of your own can do both, and comes after the accounts above, that of the agent's model first. When its list of
+models has one for pictures (such as `dall-e-3`, `flux` or `stable-diffusion`) or for recordings (such as `whisper`), the app
+finds it by itself and offers the server on the page. The app reads the list when you add the server, and at the first start
+after the update from version 1.
+
+Without such a model in its list, a server that has `/audio/transcriptions` is still tried with voice notes: after the others
+and before the phone, with the model `whisper-1`; `stt.<id>.model` in
 [the configuration](configuration.md) names another one. A server that answers that it cannot do it is not asked again until
-the app starts anew or you change its key or address. For pictures, name the model your server makes them with in
-`image_gen.model`.
+the app starts anew or you change its key or address, and one that cannot be reached is left out for ten minutes. For
+pictures, name the model your server makes them with in `image_gen.model`.
 
 Choose **Only this phone** if recordings must not go to a company. The phone then writes them down itself, as it also does
 when no account can. That takes an iPhone or Android 13 or later, speech recognition that works offline in your language,

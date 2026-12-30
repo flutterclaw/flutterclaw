@@ -38,7 +38,7 @@ final class FakeModels implements ModelService {
   final Map<ModelRef, Set<String>> others = {};
 
   @override
-  List<ProviderView> get providers => const [];
+  List<ProviderView> providers = const [];
 
   @override
   ModelRef? modelOf(AgentProfile agent) => ref;
