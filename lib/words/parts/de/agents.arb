@@ -113,7 +113,7 @@
   "agentsCreate": "{name} erstellen",
   "agentsSoulLater": "Du kannst das alles später ändern.",
   "agentsModelMore": "Das Modell bestimmt, wie gut ein Agent dich versteht, wie schnell er ist und was er kostet.",
-  "agentsModelShared": "Standardmodell",
+  "agentsModelShared": "Dasselbe wie bei allen Agenten",
   "agentsModelOwn": "Ein eigenes Modell",
   "agentsModelOwnMore": "Wähle ein Modell nur für diesen Agenten",
   "agentsModelNoAccount": "{name} braucht ein Konto bei einem KI-Anbieter.",
@@ -338,5 +338,9 @@
   "agentsFileEmpty": "Diese Datei ist leer",
   "agentsFileCut": "Das ist nur der Anfang: {shown} von {size}.",
   "agentsFileLook": "{name} im Vollbild zeigen",
-  "agentsFileBroken": "Dieses Bild kann nicht angezeigt werden"
+  "agentsFileBroken": "Dieses Bild kann nicht angezeigt werden",
+  "agentsAdvanced": "Erweitert",
+  "agentsAdvancedMore": "Dateien, Modell und was er darf",
+  "agentsModelAdvanced": "Andere Modelle zum Einspringen, lange Aufgaben, Stil der Antworten",
+  "agentsFallbackGone": "Das Konto für {model} ist nicht verbunden"
 }

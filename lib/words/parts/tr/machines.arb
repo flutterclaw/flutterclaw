@@ -119,7 +119,7 @@
   "machinesFindClosedWhy": "OpenClaw başlangıçta dışarıya kapalıdır. Tailscale, özel ağınızdaki cihazlara açar.",
   "machinesFindClosedServe": "Bilgisayarda şunu yazın.",
   "machinesFindClosedRestart": "OpenClaw’u yeniden başlatın, sonra kodu oluşturun.",
-  "machinesFindPhoneOpen": "Diğer telefonda “Sunucu”yu, sonra “Kimin erişimi var” bölümünü açın.",
+  "machinesFindPhoneOpen": "Diğer telefonda “Bağla”, ardından “Gelişmiş” ve “Kimin erişimi var” bölümlerini açın.",
   "machinesFindPhoneReach": "“Aynı Wi-Fi veya VPN” seçeneğini seçin.",
   "machinesFindPhoneScan": "Gösterdiği kodu tarayın veya adresini yazın.",
   "machinesFindPasswordSet": "Bir parola seçin. Başka bir ad belirlemediyseniz oturum açma adı admin’dir."

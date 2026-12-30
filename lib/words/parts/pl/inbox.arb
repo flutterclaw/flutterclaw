@@ -96,5 +96,11 @@
   "inboxSenderNo": "Nie tej osobie",
   "inboxGroupNo": "Nie tej grupie",
   "inboxSenderDone": "{name} może teraz pisać do Twoich agentów",
-  "inboxGroupDone": "Grupa może teraz pisać do Twoich agentów"
+  "inboxGroupDone": "Grupa może teraz pisać do Twoich agentów",
+  "inboxSenderName": "Nazwa",
+  "inboxSenderSent": "Wysłano",
+  "inboxSenderFull": "Jednocześnie może czekać najwyżej tyle osób: {count}. Jeśli nie ma wśród nich Ciebie, najpierw odpowiedz im, a potem znów napisz do swojego agenta.",
+  "inboxSenderMeWho": "Jeśli to Twoja wiadomość, potwierdź to. Agent będzie tam wtedy robić dla Ciebie wszystko to, co w aplikacji, na przykład przypominać.",
+  "inboxSenderOther": "Nie, to ktoś inny",
+  "inboxSenderMeDone": "Agent zna Cię już w aplikacji {messenger}. Poproś go tam jeszcze raz."
 }

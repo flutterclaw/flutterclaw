@@ -35,5 +35,9 @@
   "noticeMessengerText": "जब तक आप इसे नहीं देखते, वहाँ किसी को जवाब नहीं मिलेगा। क्या गड़बड़ है, यह देखने के लिए FlutterClaw खोलें।",
   "noticeUnreachable": "आपके एजेंटों तक पहुँचा नहीं जा सकता",
   "noticeUnreachableText": "Android अभी FlutterClaw को अपने आप शुरू होने नहीं देता। वह बाद में फिर कोशिश करेगा। अगर आप एक बार ऐप खोल दें, तो आपके एजेंटों तक तुरंत पहुँचा जा सकेगा।",
-  "noticeUnreachableApple": "iOS अभी FlutterClaw को बैकग्राउंड में काम नहीं करने देता। ऐप एक बार खोलें, और आपके एजेंट फिर जवाब देने लगेंगे।"
+  "noticeUnreachableApple": "iOS अभी FlutterClaw को बैकग्राउंड में काम नहीं करने देता। ऐप एक बार खोलें, और आपके एजेंट फिर जवाब देने लगेंगे।",
+  "noticeStandby": "{agent} आपके लिए हाज़िर है",
+  "noticeStandbyAll": "आपके एजेंट आपके लिए हाज़िर हैं",
+  "noticeStandbyText": "बस पूछें, कभी भी।",
+  "noticeStandbyNext": "अगला: {time} · {routine}"
 }

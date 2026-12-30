@@ -45,6 +45,6 @@
   "appsAway": "Quand vous n’êtes pas là",
   "appsWake": "Allumer l’écran",
   "appsWakeMore": "Pour les routines et vos messages pendant que le téléphone traîne quelque part. Les agents utilisent alors d’autres apps comme si vous l’aviez déverrouillé.",
-  "appsWakeOffMore": "Seul un téléphone qui répond tout le temps peut le faire. Vous activez cela dans « Serveur ».",
+  "appsWakeOffMore": "Seul un téléphone qui répond tout le temps peut le faire. Vous activez cela dans « Connecter ».",
   "appsWakeLock": "Un téléphone avec un code, un schéma ou une empreinte reste verrouillé, et les agents ne peuvent pas utiliser d’autres apps tant que vous ne l’avez pas déverrouillé. Un verrouillage qui s’ouvre en balayant l’écran n’est pas un obstacle."
 }

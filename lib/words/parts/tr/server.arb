@@ -136,5 +136,13 @@
   "serverSpaceFine": "{size} boş",
   "serverSpaceLow": "Yalnızca {size} boş",
   "serverSpaceFull": "Yer kalmadı. Ajanlar çalışamaz.",
-  "serverSpaceUnknown": "Telefon bunu bildirmiyor"
+  "serverSpaceUnknown": "Telefon bunu bildirmiyor",
+  "serverAlways": "Ajanlarınız, uygulama kapalıyken de yanıt verir.",
+  "serverAlwaysCharging": "Yalnızca telefon şarjdayken.",
+  "serverAdvanced": "Gelişmiş",
+  "serverAdvancedWhy": "Ağ, erişim ve güç",
+  "serverStopped": "Ajanlarınız durdu",
+  "serverStoppedWhy": "Yalnızca uygulama açıkken yanıt veriyorlar. Yeniden başlatmak için dokunun.",
+  "serverOtherMessengers": "Diğer mesajlaşma uygulamaları",
+  "serverEmailNone": "Ajanlar e-postanızı okur ve yanıtlar"
 }

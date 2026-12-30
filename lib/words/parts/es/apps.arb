@@ -45,6 +45,6 @@
   "appsAway": "Cuando no estás",
   "appsWake": "Encender la pantalla",
   "appsWakeMore": "Para las rutinas y para tus mensajes mientras nadie usa el teléfono. Los agentes usan entonces otras apps como si tú lo hubieras desbloqueado.",
-  "appsWakeOffMore": "Solo lo hace un teléfono que responde siempre. Eso se activa en “Servidor”.",
+  "appsWakeOffMore": "Solo lo hace un teléfono que responde siempre. Eso se activa en “Conectar”.",
   "appsWakeLock": "Un teléfono con PIN, patrón o huella sigue bloqueado, y los agentes no pueden usar otras apps hasta que lo desbloquees. Un bloqueo que se abre deslizando no es un obstáculo."
 }

@@ -192,11 +192,11 @@
   "channelsRefusedSignIn": "サーバーがサインインを拒否しました。ユーザー名とパスワードを確認してください。",
   "channelsRefusedAddress": "このアドレスにsignal-cli-rest-apiがありません。ポートを確認してください。",
   "channelsFirst": "自分を知らせる",
-  "channelsFirstText": "{messenger}でボットに何かメッセージを送ってください。ここに表示されたら、横の「これは自分です」をタップします。",
-  "channelsFirstDiscord": "自分が参加しているサーバーにボットを追加して、ダイレクトメッセージを送ってください。ここに表示されたら、横の「これは自分です」をタップします。",
-  "channelsFirstSlack": "SlackのAppsでアプリを見つけてメッセージを送ってください。ここに表示されたら、横の「これは自分です」をタップします。",
-  "channelsFirstSignal": "サーバーの番号にメッセージを送ってください。自分の番号の場合は「自分用メモ」に書きます。ここに表示されたら、横の「これは自分です」をタップします。",
-  "channelsFirstWhatsapp": "自分のスマートフォンから、この番号に何かメッセージを送ってください。ここに表示されたら、横の「これは自分です」をタップします。",
+  "channelsFirstText": "{messenger}でボットに何かメッセージを送ってください。ここに表示されたら「これは自分です」をタップします。",
+  "channelsFirstDiscord": "自分が参加しているサーバーにボットを追加して、ダイレクトメッセージを送ってください。ここに表示されたら「これは自分です」をタップします。",
+  "channelsFirstSlack": "SlackのAppsでアプリを見つけてメッセージを送ってください。ここに表示されたら「これは自分です」をタップします。",
+  "channelsFirstSignal": "その番号にメッセージを送ってください。自分の番号の場合は「自分用メモ」に書きます。ここに表示されたら「これは自分です」をタップします。",
+  "channelsFirstWhatsapp": "自分のスマートフォンから、この番号に何かメッセージを送ってください。ここに表示されたら「これは自分です」をタップします。",
   "channelsFirstOpen": "{messenger}でボットを開く",
   "channelsFirstSelf": "エージェントに書く",
   "channelsFirstSelfText": "WhatsAppで自分自身とのチャットを開き、そこに書いてください。エージェントはそのチャットで返信します。ほかの人にも返答させたい場合は、下で追加してください。",
@@ -277,5 +277,7 @@
   "channelsFaultNetwork": "このネットワークでは、何かが{messenger}の代わりに応答しています。別のネットワークをお試しください。",
   "channelsOpenPage": "{messenger}を開く",
   "channelsNamed": "{name}（{id}）",
-  "channelsGroupSome": "{count, plural, =0{オーナーのみ送れます} other{オーナーと{count}人が送れます}}"
+  "channelsGroupSome": "{count, plural, =0{オーナーのみ送れます} other{オーナーと{count}人が送れます}}",
+  "channelsMeCode": "名前は誰でも自由に付けられます。エージェントとの自分のチャットを見てください。そこにもコード{code}があるはずです。なければ、別の人です。",
+  "channelsMeSent": "名前は誰でも自由に付けられます。エージェントとの自分のチャットを見てください。{time}に送ったこのメッセージがそこにもあるはずです。なければ、別の人です。"
 }

@@ -20,7 +20,7 @@
   "phoneServices": "服务",
   "phoneFull": "空间已满",
   "phoneSearchCannot": "尚未设置完整",
-  "phoneServicesNone": "Notion、GitHub 等支持 MCP 的服务",
+  "phoneServicesNone": "Notion、GitHub 等",
   "phoneServicesOn": "{count, plural, other{{count} 项服务}}",
   "phoneReachHere": "仅本机",
   "phoneReachHereWhy": "其他设备无法连接。本机上的应用可以申请访问。不耗电。",

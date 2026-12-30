@@ -18,7 +18,7 @@
   "askOffline": "{machine} tidak terhubung. Anda bisa menjawab setelah terhubung lagi.",
   "askForChat": "Izinkan untuk chat ini",
   "askAlways": "Selalu izinkan",
-  "askCoversAlways": "Mulai sekarang ini diizinkan: {what}. Anda bisa mencabutnya di halaman agen, di bagian “Saat agen meminta izin”.",
+  "askCoversAlways": "Mulai sekarang ini diizinkan: {what}. Anda bisa mencabutnya di halaman agen, di “Lanjutan”, lalu “Saat agen meminta izin”.",
   "askCoversChat": "Di chat ini hal berikut diizinkan: {what}.",
   "askCoversAnything": "semua hal sejenis ini",
   "askRunsOn": "Berjalan di {place}",

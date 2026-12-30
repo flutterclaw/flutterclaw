@@ -136,5 +136,13 @@
   "serverSpaceFine": "{size} kosong",
   "serverSpaceLow": "Hanya {size} kosong",
   "serverSpaceFull": "Ruang habis. Agen tidak bisa bekerja.",
-  "serverSpaceUnknown": "Ponsel tidak memberitahukan"
+  "serverSpaceUnknown": "Ponsel tidak memberitahukan",
+  "serverAlways": "Agen Anda menjawab juga saat aplikasi ditutup.",
+  "serverAlwaysCharging": "Hanya saat ponsel sedang diisi daya.",
+  "serverAdvanced": "Lanjutan",
+  "serverAdvancedWhy": "Jaringan, akses, dan daya",
+  "serverStopped": "Agen Anda berhenti",
+  "serverStoppedWhy": "Agen hanya menjawab saat aplikasi terbuka. Ketuk untuk menjalankannya lagi.",
+  "serverOtherMessengers": "Aplikasi perpesanan lain",
+  "serverEmailNone": "Agen membaca dan membalas email Anda"
 }

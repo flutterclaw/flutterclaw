@@ -136,5 +136,13 @@
   "serverSpaceFine": "ว่าง {size}",
   "serverSpaceLow": "ว่างเพียง {size}",
   "serverSpaceFull": "ไม่มีพื้นที่เหลือ เอเจนต์ทำงานไม่ได้",
-  "serverSpaceUnknown": "โทรศัพท์ไม่ได้บอก"
+  "serverSpaceUnknown": "โทรศัพท์ไม่ได้บอก",
+  "serverAlways": "เอเจนต์ของคุณตอบแม้ปิดแอปอยู่",
+  "serverAlwaysCharging": "เฉพาะขณะที่โทรศัพท์เสียบชาร์จอยู่",
+  "serverAdvanced": "ขั้นสูง",
+  "serverAdvancedWhy": "เครือข่าย การเข้าถึง และพลังงาน",
+  "serverStopped": "เอเจนต์ของคุณหยุดแล้ว",
+  "serverStoppedWhy": "ตอนนี้ตอบเฉพาะขณะเปิดแอป แตะเพื่อเริ่มอีกครั้ง",
+  "serverOtherMessengers": "แอปส่งข้อความอื่น",
+  "serverEmailNone": "เอเจนต์อ่านและตอบอีเมลของคุณ"
 }

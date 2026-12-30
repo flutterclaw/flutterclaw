@@ -243,8 +243,8 @@
   "routinesMayPlace": "向网页提供它自己选择的地点，而不是手机所在的位置。",
   "routinesMayPages": "它会以你的身份在任务中写有地址的网站上填写表单并点按按钮。",
   "routinesMayRefused": "本机不允许 FlutterClaw 这样做。请在手机的设置中允许。",
-  "routinesMayNoMail": "尚未连接电子邮件账户。请在“服务器”页面连接一个。",
-  "routinesMayNoMessenger": "尚未连接通讯应用。请在“服务器”页面连接一个。",
+  "routinesMayNoMail": "尚未连接电子邮件账户。你可以在“连接”中连接。",
+  "routinesMayNoMessenger": "尚未连接通讯应用。你可以在“连接”中连接。",
   "routinesMayNeeded": "此示例需要它",
   "routinesMayByRule": "适用于所有智能体的规则允许此操作。",
   "routinesMayOff": "{agent} 无法这样做，因为已在“可用功能”中关闭。",
@@ -369,7 +369,7 @@
   "routinesKeyAsk": "生成新密钥？",
   "routinesKeyWhy": "原来的密钥将失效。请把新密钥交给该程序。",
   "routinesKeyLine": "给程序的那一行",
-  "routinesExampleLook": "每 30 分钟巡查一次",
+  "routinesExampleLook": "查看有没有待办的事",
   "routinesExampleLookPrompt": "阅读工作区中的 HEARTBEAT.md，按其中所写，做现在到时间该做的事。如果没有要做的事，也没有我应该知道的事，请回复 [SILENT]。",
-  "routinesExampleLookCost": "每 30 分钟巡查一次，每天会向 AI 提供商请求 48 次或更多，即使没有事可做也一样。等待某事的定时任务只在事情发生时才请求。"
+  "routinesExampleLookCost": "即使没有任何事到期，“查看有没有待办的事”每天也会使用你的 AI 账户 48 次或更多。"
 }

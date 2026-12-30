@@ -96,5 +96,11 @@
   "inboxSenderNo": "Esta pessoa não",
   "inboxGroupNo": "Este grupo não",
   "inboxSenderDone": "{name} já pode escrever para seus agentes",
-  "inboxGroupDone": "O grupo já pode escrever para seus agentes"
+  "inboxGroupDone": "O grupo já pode escrever para seus agentes",
+  "inboxSenderName": "Nome",
+  "inboxSenderSent": "Enviada",
+  "inboxSenderFull": "Só {count} pessoas podem esperar ao mesmo tempo. Se nenhuma delas é você, responda primeiro a essas e depois escreva de novo ao seu agente.",
+  "inboxSenderMeWho": "Se foi você quem escreveu isto, confirme. Então seu agente faz lá tudo o que faz por você no app, como lembretes.",
+  "inboxSenderOther": "Não, é outra pessoa",
+  "inboxSenderMeDone": "Agora seu agente conhece você no {messenger}. Peça de novo por lá."
 }

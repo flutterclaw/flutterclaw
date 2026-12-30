@@ -142,7 +142,7 @@ class WordsTr extends Words {
   String get abilityOn => 'Açık';
 
   @override
-  String get accountsTitle => 'Modeller ve hesaplar';
+  String get accountsTitle => 'Yapay zekâ hesabı';
 
   @override
   String get accountsPhoneBroken => 'Bu telefondaki ajanlar kullanılamıyor.';
@@ -162,55 +162,55 @@ class WordsTr extends Words {
   String get accountsAdd => 'Hesap bağla';
 
   @override
-  String get accountsFirstTitle => 'Connect an AI';
+  String get accountsFirstTitle => 'Yapay zekâ bağlayın';
 
   @override
   String get accountsFirstText =>
-      'Your assistant needs an AI provider to think with. You pay the provider directly, and some are free to try.';
+      'Asistanınızın düşünmek için bir yapay zekâ sağlayıcısına ihtiyacı var. Ödemeyi doğrudan sağlayıcıya yaparsınız; bazıları ücretsiz denenebilir.';
 
   @override
-  String get accountsEasiest => 'Easiest';
+  String get accountsEasiest => 'En kolayı';
 
   @override
-  String get accountsOtherChoices => 'Other choices';
+  String get accountsOtherChoices => 'Diğer seçenekler';
 
   @override
-  String get accountsAllProviders => 'All AI providers';
+  String get accountsAllProviders => 'Tüm yapay zekâ sağlayıcıları';
 
   @override
   String get accountsAllProvidersText =>
-      'The whole list, or AI on your own computer';
+      'Listenin tamamı veya kendi bilgisayarınızdaki yapay zekâ';
 
   @override
-  String get accountsFreeShort => 'Free to try';
+  String get accountsFreeShort => 'Ücretsiz denenir';
 
   @override
-  String get accountsNoKeyToCopy => 'No key to copy';
+  String get accountsNoKeyToCopy => 'Anahtar kopyalamak gerekmez';
 
   @override
-  String get accountsNeedsKey => 'Needs a key';
+  String get accountsNeedsKey => 'Anahtar gerekir';
 
   @override
-  String get accountsPaidByUse => 'Paid by use';
+  String get accountsPaidByUse => 'Kullandıkça ödenir';
 
   @override
-  String get accountsPaidByCredit => 'Paid with credit';
+  String get accountsPaidByCredit => 'Bakiyeyle ödenir';
 
   @override
-  String get accountsMakersChatgpt => 'The makers of ChatGPT';
+  String get accountsMakersChatgpt => 'ChatGPT’nin yapımcıları';
 
   @override
-  String get accountsMakersClaude => 'The makers of Claude';
+  String get accountsMakersClaude => 'Claude’un yapımcıları';
 
   @override
   String get accountsConnected => 'Hesaplar';
 
   @override
-  String get accountsDefault => 'Varsayılan model';
+  String get accountsDefault => 'Kullanılan model';
 
   @override
   String get accountsDefaultText =>
-      'Kendi modeli olmayan her ajan bunu kullanır.';
+      'Tüm ajanlarınız bununla yanıt verir. Bir ajana kendi sayfasından başka bir model verebilirsiniz.';
 
   @override
   String get accountsChoose => 'Model seçin';
@@ -219,7 +219,7 @@ class WordsTr extends Words {
   String get accountsChangeModel => 'Modeli değiştir';
 
   @override
-  String get accountsDefaultSaved => 'Varsayılan model değiştirildi';
+  String get accountsDefaultSaved => 'Model değiştirildi';
 
   @override
   String accountsDefaultOthers(int count) {
@@ -503,11 +503,11 @@ class WordsTr extends Words {
 
   @override
   String get accountsModelsText =>
-      'Onay işareti olan, ajanlarınızın varsayılan modelidir.';
+      'Ajanlarınız onay işareti olan modelle yanıt verir.';
 
   @override
   String get accountsDisconnectPictures =>
-      'Another account makes your pictures then, if one can.';
+      'Bundan sonra görselleri, yapabilen başka bir hesap varsa o oluşturur.';
 
   @override
   String get accountsNoModels => 'Henüz model bulunamadı.';
@@ -571,7 +571,7 @@ class WordsTr extends Words {
   String get accountsOrKey => 'Veya bir anahtar kullanın';
 
   @override
-  String get accountsKeyInstead => 'Use a key instead';
+  String get accountsKeyInstead => 'Bunun yerine anahtar kullan';
 
   @override
   String get accountsRegionLabel => 'Bölge';
@@ -678,13 +678,14 @@ class WordsTr extends Words {
   String get accountsReady => 'Ajanlarınız artık yanıt verebilir.';
 
   @override
-  String get accountsReadyAssistant => 'Your assistant can answer now.';
+  String get accountsReadyAssistant => 'Asistanınız artık yanıt verebilir.';
 
   @override
-  String get accountsThinksWith => 'Your assistant thinks with';
+  String get accountsThinksWith =>
+      'Asistanınızın düşünmek için kullandığı model';
 
   @override
-  String get accountsStillThinksWith => 'Your assistant still thinks with';
+  String get accountsStillThinksWith => 'Asistanınızın kullandığı model hâlâ';
 
   @override
   String get accountsAgentsUse => 'Ajanlarınızın kullandığı model';
@@ -699,11 +700,11 @@ class WordsTr extends Words {
 
   @override
   String get accountsChangeLater =>
-      'Bunu istediğiniz zaman “Modeller ve hesaplar” bölümünden değiştirebilirsiniz.';
+      'Bunu istediğiniz zaman “Yapay zekâ hesabı” bölümünden değiştirebilirsiniz.';
 
   @override
   String get accountsChangeLaterSettings =>
-      'You can change this later in Settings.';
+      'Bunu daha sonra Ayarlar’dan değiştirebilirsiniz.';
 
   @override
   String get accountsContinue => 'Devam';
@@ -790,25 +791,26 @@ class WordsTr extends Words {
 
   @override
   String get accountsGetKeyText =>
-      'Orada oturum açın veya hesap oluşturun. Anahtar oluşturan düğmeye basın, sonra anahtarı kopyalayın. Çoğu yapay zekâ sağlayıcısı anahtarı yalnızca bir kez gösterir.';
+      'Orada oturum açın veya hesap oluşturun, yeni bir API anahtarı oluşturup kopyalayın. Çoğu yapay zekâ sağlayıcısı anahtarı yalnızca bir kez gösterir.';
 
   @override
   String get accountsPasteKey => 'Buraya yapıştırın';
 
   @override
   String get accountsPasteKeyText =>
-      'Anahtar, bu telefonun oradaki hesabınızı kullanmasını sağlar. Onu bir parola gibi koruyun.';
+      'Anahtar, bu telefonun hesabınızı kullanmasını sağlayan uzun bir koddur. Onu bir parola gibi koruyun.';
 
   @override
   String get accountsCostAnthropic =>
-      'Ajanlarınızın kullandığı kadar Anthropic’e ödeme yaparsınız. Claude aboneliği bunu kapsamaz.';
+      'Ajanlarınızın kullandığı kadar Anthropic’e ödeme yaparsınız. Max, Ultra ve Team planları bunun için aylık bakiye içerir, Free ve Pro içermez.';
 
   @override
-  String get accountsClaudeCredits => 'Do you have Claude Max, Ultra or Team?';
+  String get accountsClaudeCredits =>
+      'Claude Max, Ultra veya Team planınız var mı?';
 
   @override
   String get accountsClaudeCreditsText =>
-      'Claim your monthly credits first, then create the key in the same organization.';
+      'Önce aylık bakiyenizi alın, sonra anahtarı aynı organizasyonda oluşturun.';
 
   @override
   String get accountsCostOpenai =>
@@ -1162,7 +1164,7 @@ class WordsTr extends Words {
   String get accountsKeyThere => 'Bu anahtar zaten burada.';
 
   @override
-  String get accountsMedia => 'Sesli notlar ve görseller';
+  String get accountsMedia => 'Görseller ve sesli notlar';
 
   @override
   String get accountsMediaText =>
@@ -1197,38 +1199,38 @@ class WordsTr extends Words {
 
   @override
   String accountsMediaNow(String model, String company) {
-    return '$model from $company';
+    return '$company sağlayıcısından $model';
   }
 
   @override
   String accountsMediaCould(String model) {
-    return 'Possible with $model';
+    return '$model ile yapılabilir';
   }
 
   @override
-  String get accountsMediaMore => 'More models';
+  String get accountsMediaMore => 'Daha fazla model';
 
   @override
-  String get accountsMediaKey => 'Connect OpenAI with a key';
+  String get accountsMediaKey => 'OpenAI’ı anahtarla bağla';
 
   @override
-  String get accountsAlso => 'Also included';
+  String get accountsAlso => 'Ayrıca dahil';
 
   @override
-  String get accountsNotInPlan => 'Not part of a ChatGPT plan';
+  String get accountsNotInPlan => 'ChatGPT planına dahil değil';
 
   @override
   String accountsPerPicture(String price) {
-    return '$price per picture';
+    return 'Görsel başına $price';
   }
 
   @override
   String get accountsPicturesPlan =>
-      'Here your ChatGPT plan pays for chats only. To make pictures, connect OpenAI with a key or use another account.';
+      'ChatGPT planınız burada yalnızca sohbetleri karşılar. Görsel oluşturmak için OpenAI’ı anahtarla bağlayın veya başka bir hesap kullanın.';
 
   @override
   String get accountsVoicePlan =>
-      'Here your ChatGPT plan pays for chats only. For voice notes, connect OpenAI with a key or use another account.';
+      'ChatGPT planınız burada yalnızca sohbetleri karşılar. Sesli notlar için OpenAI’ı anahtarla bağlayın veya başka bir hesap kullanın.';
 
   @override
   String get accountsVoiceNever => 'Yazıya dökülmesin';
@@ -1452,10 +1454,10 @@ class WordsTr extends Words {
   }
 
   @override
-  String get agentsAdvanced => 'Advanced';
+  String get agentsAdvanced => 'Gelişmiş';
 
   @override
-  String get agentsAdvancedMore => 'Files, model and what it may do';
+  String get agentsAdvancedMore => 'Dosyalar, model ve neler yapabileceği';
 
   @override
   String get agentsPersonality => 'Kişilik';
@@ -1721,7 +1723,7 @@ class WordsTr extends Words {
       'Ajanın sizi ne kadar iyi anladığını, ne kadar hızlı olduğunu ve ne kadara mal olduğunu model belirler.';
 
   @override
-  String get agentsModelShared => 'Varsayılan model';
+  String get agentsModelShared => 'Tüm ajanlarla aynı';
 
   @override
   String get agentsModelOwn => 'Kendine ait model';
@@ -1736,11 +1738,11 @@ class WordsTr extends Words {
 
   @override
   String get agentsModelAdvanced =>
-      'Other models that take over, long tasks, style of answers';
+      'Devreye giren diğer modeller, uzun görevler, yanıt üslubu';
 
   @override
   String agentsFallbackGone(String model) {
-    return 'The account of $model is not connected';
+    return '$model modelinin hesabı bağlı değil';
   }
 
   @override
@@ -2607,7 +2609,7 @@ class WordsTr extends Words {
   String get appServer => 'Sunucu';
 
   @override
-  String get appConnect => 'Connect';
+  String get appConnect => 'Bağla';
 
   @override
   String get appInbox => 'Gelenler';
@@ -2983,7 +2985,7 @@ class WordsTr extends Words {
 
   @override
   String get appsWakeOffMore =>
-      'Bunu yalnızca her zaman yanıt veren bir telefon yapar. “Sunucu” bölümünden açarsınız.';
+      'Bunu yalnızca her zaman yanıt veren bir telefon yapar. “Bağla” bölümünden açarsınız.';
 
   @override
   String get appsWakeLock =>
@@ -3056,7 +3058,7 @@ class WordsTr extends Words {
 
   @override
   String askCoversAlways(String what) {
-    return 'Bundan sonra şuna izin veriliyor: $what. Ajanın sayfasında “Ne zaman sorsun” bölümünden bunu geri alabilirsiniz.';
+    return 'Bundan sonra şuna izin veriliyor: $what. Bunu ajanın sayfasında “Gelişmiş”, ardından “Ne zaman sorsun” bölümünden geri alabilirsiniz.';
   }
 
   @override
@@ -3787,12 +3789,12 @@ class WordsTr extends Words {
 
   @override
   String channelsMeCode(String code) {
-    return 'Anybody can choose any name. Look in your own chat with your agent: the code $code must be there too. If it isn’t, this is somebody else.';
+    return 'Herkes istediği adı seçebilir. Ajanınızla kendi sohbetinize bakın: $code kodu orada da olmalı. Yoksa bu başka biridir.';
   }
 
   @override
   String channelsMeSent(String time) {
-    return 'Anybody can choose any name. Look in your own chat with your agent: this message must be there too, from $time. If it isn’t, this is somebody else.';
+    return 'Herkes istediği adı seçebilir. Ajanınızla kendi sohbetinize bakın: bu mesaj ($time) orada da olmalı. Yoksa bu başka biridir.';
   }
 
   @override
@@ -4000,24 +4002,24 @@ class WordsTr extends Words {
 
   @override
   String channelsFirstText(String messenger) {
-    return '$messenger uygulamasında bota herhangi bir mesaj yazın. Mesaj burada görünür. Yanındaki “Bu benim” seçeneğine dokunun.';
+    return '$messenger uygulamasında bota herhangi bir mesaj yazın. Mesaj burada görünür. “Bu benim” seçeneğine dokunun.';
   }
 
   @override
   String get channelsFirstDiscord =>
-      'Botu üyesi olduğunuz bir sunucuya ekleyin, sonra ona özel mesaj gönderin. Mesaj burada görünür. Yanındaki “Bu benim” seçeneğine dokunun.';
+      'Botu üyesi olduğunuz bir sunucuya ekleyin, sonra ona özel mesaj gönderin. Mesaj burada görünür. “Bu benim” seçeneğine dokunun.';
 
   @override
   String get channelsFirstSlack =>
-      'Slack’te Apps altında uygulamayı bulup ona bir mesaj gönderin. Mesaj burada görünür. Yanındaki “Bu benim” seçeneğine dokunun.';
+      'Slack’te Apps altında uygulamayı bulup ona bir mesaj gönderin. Mesaj burada görünür. “Bu benim” seçeneğine dokunun.';
 
   @override
   String get channelsFirstSignal =>
-      'Numarasına yazın; numara sizinse Kendime Not sohbetine yazın. Mesaj burada görünürse yanındaki “Bu benim” seçeneğine dokunun.';
+      'Numarasına yazın; numara sizinse Kendime Not sohbetine yazın. Mesaj burada görünürse “Bu benim” seçeneğine dokunun.';
 
   @override
   String get channelsFirstWhatsapp =>
-      'Kendi telefonunuzdan bu numaraya herhangi bir mesaj yazın. Mesaj sonra burada görünür. Yanındaki “Bu benim”e dokunun.';
+      'Kendi telefonunuzdan bu numaraya herhangi bir mesaj yazın. Mesaj sonra burada görünür. “Bu benim” seçeneğine dokunun.';
 
   @override
   String channelsFirstOpen(String messenger) {
@@ -5765,31 +5767,32 @@ class WordsTr extends Words {
 
   @override
   String chatsMoreTitle(String agent) {
-    return 'Get more from $agent';
+    return '$agent ile daha fazlası';
   }
 
   @override
-  String get chatsMoreMessengers => 'Chat from WhatsApp, Telegram and more';
+  String get chatsMoreMessengers =>
+      'WhatsApp, Telegram ve diğerlerinden yazışın';
 
   @override
-  String get chatsMoreApps => 'Let it use your apps';
+  String get chatsMoreApps => 'Uygulamalarınızı kullanmasına izin verin';
 
   @override
-  String get chatsMoreNotices => 'Turn on notifications';
+  String get chatsMoreNotices => 'Bildirimleri açın';
 
   @override
-  String get chatsMoreClose => 'Hide these suggestions';
+  String get chatsMoreClose => 'Bu önerileri gizle';
 
   @override
-  String get chatsNewsTitle => 'Telefonunuz artık bir sunucu';
+  String get chatsNewsTitle => 'Yenilikler';
 
   @override
   String get chatsNewsAlways =>
-      'Ajanlarınız, uygulama kapalıyken de WhatsApp’ta ve diğer mesajlaşma uygulamalarında yanıt verir.';
+      'Ajanlarınız artık uygulama kapalıyken de WhatsApp’ta ve diğer mesajlaşma uygulamalarında yanıt veriyor.';
 
   @override
   String get chatsNewsAlwaysApple =>
-      'Ajanlarınız, siz başka uygulamaları kullanırken veya telefon kilitliyken de WhatsApp’ta ve diğer mesajlaşma uygulamalarında yanıt verir.';
+      'Ajanlarınız artık siz başka uygulamaları kullanırken veya telefon kilitliyken de WhatsApp’ta ve diğer mesajlaşma uygulamalarında yanıt veriyor.';
 
   @override
   String get chatsNewsOpen =>
@@ -5804,7 +5807,7 @@ class WordsTr extends Words {
       '1. sürümden başka veriler de geldi. Bunları “Gelenler” sayfasında bulabilirsiniz.';
 
   @override
-  String get chatsNewsServer => '“Sunucu”yu aç';
+  String get chatsNewsServer => '“Bağla”yı aç';
 
   @override
   String get chatsNewsWhatsapp => 'WhatsApp ile devam et';
@@ -7432,7 +7435,7 @@ class WordsTr extends Words {
   String get inboxSenderVia => 'Mesajlaşma uygulaması';
 
   @override
-  String get inboxSenderName => 'Name';
+  String get inboxSenderName => 'Ad';
 
   @override
   String get inboxSenderId => 'Hesap';
@@ -7444,11 +7447,11 @@ class WordsTr extends Words {
   String get inboxSenderCode => 'Kod';
 
   @override
-  String get inboxSenderSent => 'Sent';
+  String get inboxSenderSent => 'Gönderilme';
 
   @override
   String inboxSenderFull(int count) {
-    return 'Only $count people can wait at a time. If none of them is you, answer these first and then write to your agent again.';
+    return 'Aynı anda yalnızca $count kişi bekleyebilir. Hiçbiri siz değilseniz önce bunları yanıtlayın, sonra ajanınıza yeniden yazın.';
   }
 
   @override
@@ -7481,14 +7484,14 @@ class WordsTr extends Words {
 
   @override
   String get inboxSenderMeWho =>
-      'If you wrote this yourself, confirm it. Your agent then does everything for you there that it does in the app, such as reminders.';
+      'Bunu siz yazdıysanız onaylayın. Ajanınız o zaman uygulamada yaptığı her şeyi sizin için orada da yapar; örneğin anımsatıcılar.';
 
   @override
-  String get inboxSenderOther => 'No, somebody else';
+  String get inboxSenderOther => 'Hayır, başka biri';
 
   @override
   String inboxSenderMeDone(String messenger) {
-    return 'Your agent knows you on $messenger now. Ask it again there.';
+    return 'Ajanınız artık sizi $messenger uygulamasında tanıyor. Orada yeniden sorun.';
   }
 
   @override
@@ -8544,7 +8547,7 @@ class WordsTr extends Words {
 
   @override
   String get machinesFindPhoneOpen =>
-      'Diğer telefonda “Sunucu”yu, sonra “Kimin erişimi var” bölümünü açın.';
+      'Diğer telefonda “Bağla”, ardından “Gelişmiş” ve “Kimin erişimi var” bölümlerini açın.';
 
   @override
   String get machinesFindPhoneReach =>
@@ -8654,18 +8657,18 @@ class WordsTr extends Words {
 
   @override
   String noticeStandby(String agent) {
-    return '$agent is here for you';
+    return '$agent hizmetinizde';
   }
 
   @override
-  String get noticeStandbyAll => 'Your agents are here for you';
+  String get noticeStandbyAll => 'Ajanlarınız hizmetinizde';
 
   @override
-  String get noticeStandbyText => 'Just ask, any time.';
+  String get noticeStandbyText => 'İstediğiniz an sorun.';
 
   @override
   String noticeStandbyNext(String routine, String time) {
-    return 'Next: $time · $routine';
+    return 'Sıradaki: $time · $routine';
   }
 
   @override
@@ -8838,7 +8841,7 @@ class WordsTr extends Words {
   String get phoneSearchCannot => 'Tam olarak kurulmadı';
 
   @override
-  String get phoneServicesNone => 'Notion, GitHub ve MCP kullanan diğerleri';
+  String get phoneServicesNone => 'Notion, GitHub ve diğerleri';
 
   @override
   String phoneServicesOn(int count) {
@@ -9503,7 +9506,7 @@ class WordsTr extends Words {
   String get pickModel => 'Model';
 
   @override
-  String get pickModelHint => 'Model ara';
+  String get pickModelHint => 'Tüm modellerde ara';
 
   @override
   String pickModelNone(String query) {
@@ -9527,41 +9530,41 @@ class WordsTr extends Words {
   String get pickModelAccounts => 'Hesap bağla';
 
   @override
-  String get pickModelConnect => 'Connect another account';
+  String get pickModelConnect => 'Başka hesap bağla';
 
   @override
   String get pickModelDefault => 'Ajanın modeli';
 
   @override
-  String get pickModelInUse => 'In use';
+  String get pickModelInUse => 'Kullanımda';
 
   @override
-  String get pickModelRecommended => 'Recommended';
+  String get pickModelRecommended => 'Önerilen';
 
   @override
-  String get pickModelRecent => 'Recent';
+  String get pickModelRecent => 'Son kullanılanlar';
 
   @override
-  String get pickModelAll => 'All models';
+  String get pickModelAll => 'Tüm modeller';
 
   @override
-  String get pickModelByName => 'Another one by its name';
+  String get pickModelByName => 'Adıyla başka bir model';
 
   @override
-  String get pickModelOthers => 'Other models';
+  String get pickModelOthers => 'Diğer modeller';
 
   @override
-  String get pickModelOlder => 'Older models';
+  String get pickModelOlder => 'Eski modeller';
 
   @override
-  String get pickModelMakers => 'More makers';
+  String get pickModelMakers => 'Diğer yapımcılar';
 
   @override
   String pickModelCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count models',
+      other: '$count model',
       one: '$count model',
     );
     return '$_temp0';
@@ -9569,76 +9572,76 @@ class WordsTr extends Words {
 
   @override
   String pickModelVia(String company) {
-    return 'via $company';
+    return '$company üzerinden';
   }
 
   @override
   String pickModelUnlisted(String company) {
-    return '$company doesn’t list this model.';
+    return '$company bu modeli listelemiyor.';
   }
 
   @override
   String pickModelAbout(String model) {
-    return 'About $model';
+    return '$model hakkında';
   }
 
   @override
-  String get pickModelAboutThis => 'About this model';
+  String get pickModelAboutThis => 'Bu model hakkında';
 
   @override
-  String get pickModelUse => 'Use this model';
+  String get pickModelUse => 'Bu modeli kullan';
 
   @override
-  String get pickModelPrice => 'Price';
+  String get pickModelPrice => 'Fiyat';
 
   @override
   String pickModelPriceOf(String input, String output) {
-    return '$input in, $output out per million tokens';
+    return 'Milyon token başına giriş $input, çıkış $output';
   }
 
   @override
-  String get pickModelReads => 'Reads up to';
+  String get pickModelReads => 'Okuma sınırı';
 
   @override
-  String get pickModelId => 'Exact name';
+  String get pickModelId => 'Tam adı';
 
   @override
-  String get pickModelAccount => 'Account';
+  String get pickModelAccount => 'Hesap';
 
   @override
-  String get pickModelBest => 'Best for most things';
+  String get pickModelBest => 'Çoğu iş için en iyisi';
 
   @override
   String pickModelBestOf(String company) {
-    return 'Best of $company';
+    return '$company sağlayıcısının en iyisi';
   }
 
   @override
-  String get pickModelStrongest => 'Most capable';
+  String get pickModelStrongest => 'En yetenekli';
 
   @override
-  String get pickModelFast => 'Fast and cheap';
+  String get pickModelFast => 'Hızlı ve ucuz';
 
   @override
-  String get pickModelFree => 'Free';
+  String get pickModelFree => 'Ücretsiz';
 
   @override
-  String get pickModelSees => 'Sees pictures';
+  String get pickModelSees => 'Görselleri görür';
 
   @override
-  String get pickPriceLow => 'Low price';
+  String get pickPriceLow => 'Düşük fiyat';
 
   @override
-  String get pickPriceMedium => 'Medium price';
+  String get pickPriceMedium => 'Orta fiyat';
 
   @override
-  String get pickPriceHigh => 'High price';
+  String get pickPriceHigh => 'Yüksek fiyat';
 
   @override
   String get pickModelNoImages => 'Görselleri göremez';
 
   @override
-  String get pickAdvanced => 'Advanced';
+  String get pickAdvanced => 'Gelişmiş';
 
   @override
   String get pickStandInAuto => 'Otomatik';
@@ -10692,11 +10695,11 @@ class WordsTr extends Words {
 
   @override
   String get routinesMayNoMail =>
-      'Henüz bağlı e-posta hesabı yok. “Sunucu” sayfasından bir tane bağlayın.';
+      'Henüz bağlı e-posta hesabı yok. Bunu “Bağla” bölümünden yapabilirsiniz.';
 
   @override
   String get routinesMayNoMessenger =>
-      'Henüz bağlı mesajlaşma uygulaması yok. “Sunucu” sayfasından birini bağlayın.';
+      'Henüz bağlı mesajlaşma uygulaması yok. Bunu “Bağla” bölümünden yapabilirsiniz.';
 
   @override
   String get routinesMayNeeded => 'Bu örnek için gerekli';
@@ -11168,7 +11171,7 @@ class WordsTr extends Words {
   String get routinesKeyLine => 'Program için satır';
 
   @override
-  String get routinesExampleLook => '30 dakikada bir göz at';
+  String get routinesExampleLook => 'Yapılacak iş var mı bak';
 
   @override
   String get routinesExampleLookPrompt =>
@@ -11176,7 +11179,7 @@ class WordsTr extends Words {
 
   @override
   String get routinesExampleLookCost =>
-      '30 dakikada bir göz atmak, yapılacak bir şey olmasa bile yapay zekâ sağlayıcısına günde 48 kez veya daha fazla sorar. Bir şeyi bekleyen rutin ise yalnızca o şey olduğunda sorar.';
+      '“Yapılacak iş var mı bak”, sırada bir şey olmasa bile yapay zekâ hesabınızı günde 48 kez veya daha fazla kullanır.';
 
   @override
   String get searchHint => 'Sohbet, ajan, ayar';
@@ -11265,7 +11268,7 @@ class WordsTr extends Words {
 
   @override
   String get searchWordsAccounts =>
-      'sağlayıcı, API anahtarı, token, model, dil modeli, abonelik, oturum aç, giriş, Anthropic, OpenAI, Google, Claude, ChatGPT, Gemini, Ollama, OpenRouter, sesli notlar, yazıya dökme, transkripsiyon, görsel oluşturma, resim yapma, yapay zeka';
+      'hesaplar, sağlayıcı, API anahtarı, token, modeller, dil modeli, abonelik, oturum aç, giriş, Anthropic, OpenAI, Google, Claude, ChatGPT, Gemini, Ollama, OpenRouter, sesli notlar, yazıya dökme, transkripsiyon, görsel oluşturma, resim yapma, yapay zeka';
 
   @override
   String get searchWordsUsage =>
@@ -11277,7 +11280,7 @@ class WordsTr extends Words {
 
   @override
   String get searchWordsPhone =>
-      'gateway, port, ağ, bu telefondaki ajanlar, arka plan, her zaman açık, pil, mesajlaşma';
+      'gateway, port, ağ, bu telefondaki ajanlar, arka plan, her zaman açık, pil, şarj aleti, sunucu modu';
 
   @override
   String get searchWordsConnections =>
@@ -11385,16 +11388,16 @@ class WordsTr extends Words {
       'Ajanlarınız yalnızca uygulama açıkken yanıt verir.';
 
   @override
-  String get serverAlways => 'Your agents answer even when the app is closed.';
+  String get serverAlways => 'Ajanlarınız, uygulama kapalıyken de yanıt verir.';
 
   @override
-  String get serverAlwaysCharging => 'Only while the phone is on a charger.';
+  String get serverAlwaysCharging => 'Yalnızca telefon şarjdayken.';
 
   @override
-  String get serverAdvanced => 'Advanced';
+  String get serverAdvanced => 'Gelişmiş';
 
   @override
-  String get serverAdvancedWhy => 'Network, access and power';
+  String get serverAdvancedWhy => 'Ağ, erişim ve güç';
 
   @override
   String get serverCharging => 'Yalnızca şarj olurken';
@@ -11562,11 +11565,11 @@ class WordsTr extends Words {
   }
 
   @override
-  String get serverStopped => 'Your agents have stopped';
+  String get serverStopped => 'Ajanlarınız durdu';
 
   @override
   String get serverStoppedWhy =>
-      'They answer only while the app is open. Tap to start them again.';
+      'Yalnızca uygulama açıkken yanıt veriyorlar. Yeniden başlatmak için dokunun.';
 
   @override
   String get serverBatteryHeld => 'Android bu uygulamayı yavaşlatıyor';
@@ -11586,7 +11589,7 @@ class WordsTr extends Words {
   String get serverConnect => 'Mesajlaşma uygulaması bağla';
 
   @override
-  String get serverOtherMessengers => 'Other messengers';
+  String get serverOtherMessengers => 'Diğer mesajlaşma uygulamaları';
 
   @override
   String serverConnectWhy(String names) {
@@ -11594,7 +11597,7 @@ class WordsTr extends Words {
   }
 
   @override
-  String get serverEmailNone => 'Agents read and answer your mail';
+  String get serverEmailNone => 'Ajanlar e-postanızı okur ve yanıtlar';
 
   @override
   String serverFacts(String first, String second) {
@@ -12448,7 +12451,7 @@ class WordsTr extends Words {
   String get settingsTitle => 'Ayarlar';
 
   @override
-  String get settingsAccounts => 'Modeller ve hesaplar';
+  String get settingsAccounts => 'Yapay zekâ hesabı';
 
   @override
   String settingsAccountsCount(int count) {
@@ -12540,8 +12543,7 @@ class WordsTr extends Words {
   String get settingsBrokenTitle => 'Bu telefondaki ajanlar çalışmıyor';
 
   @override
-  String get settingsBrokenText =>
-      'Ne olduğunu görmek için “Sunucu” sayfasını açın.';
+  String get settingsBrokenText => 'Ne olduğunu görmek için dokunun.';
 
   @override
   String settingsSignedOutTitle(String machine) {
@@ -12795,7 +12797,7 @@ class WordsTr extends Words {
 
   @override
   String get settingsPrivacyHeadline =>
-      'Ajanlarınız sizin cihazlarınızda çalışır. Yalnızca model başka yerdedir.';
+      'Ajanlarınız sizin cihazlarınızda çalışır. Yalnızca yapay zekânın kendisi başka yerdedir.';
 
   @override
   String get settingsPrivacyWhere => 'Verileriniz nereye gider';
@@ -14132,37 +14134,38 @@ class WordsTr extends Words {
   }
 
   @override
-  String get welcomeTitle => 'Telefonunuzda yaşayan bir yapay zekâ ajanı';
+  String get welcomeTitle => 'Kişisel yapay zekâ asistanınız';
 
   @override
   String get welcomeAbout =>
-      'Sizin için önemli olanları hatırlar, araçlarınızı kullanır ve işleri halleder. Bu telefon onun sunucusudur; bu yüzden ona buradan ve mesajlaşma uygulamalarınızdan yazabilirsiniz.';
+      'Yanıt verir, plan yapar, hatırlatır ve işleri halleder; hem de doğrudan telefonunuzda.';
 
   @override
-  String get welcomeStart => 'Get started';
+  String get welcomeStart => 'Başlayın';
 
   @override
-  String get welcomeNeedsAccount => 'You need an AI account. Some are free.';
+  String get welcomeNeedsAccount =>
+      'Bir yapay zekâ hesabı gerekir. Bazıları ücretsiz.';
 
   @override
-  String get welcomeOtherWays => 'Other ways to start';
+  String get welcomeOtherWays => 'Başlamanın diğer yolları';
 
   @override
   String get welcomeBackupAbout =>
-      'Continue where you left off, on this phone or another one';
+      'Kaldığınız yerden bu telefonda veya başka birinde devam edin';
 
   @override
-  String get welcomeHaveServer => 'Bir Hermes veya OpenClaw sunucum var';
+  String get welcomeHaveServer => 'Zaten bir Hermes veya OpenClaw sunucum var';
 
   @override
-  String get welcomeHaveServerAbout => 'Chat with the agents that run there';
+  String get welcomeHaveServerAbout => 'Orada çalışan ajanlarla sohbet edin';
 
   @override
   String get welcomeLookAround => 'Önce etrafa göz at';
 
   @override
   String get welcomeLookAroundAbout =>
-      'See the app without setting anything up';
+      'Hiçbir şey kurmadan uygulamaya göz atın';
 
   @override
   String welcomePrivacy(String privacy) {
@@ -14181,25 +14184,26 @@ class WordsTr extends Words {
   String get welcomeWaking => 'İlk başlatma biraz daha uzun sürer.';
 
   @override
-  String get welcomeNameTitle => 'Name your assistant';
+  String get welcomeNameTitle => 'Asistanınıza ad verin';
 
   @override
-  String get welcomeNameAbout => 'You can change this at any time.';
+  String get welcomeNameAbout => 'Bunu istediğiniz zaman değiştirebilirsiniz.';
 
   @override
   String get welcomeName => 'Ad';
 
   @override
-  String get welcomeDefaultName => 'Molty';
+  String get welcomeDefaultName => 'Asistan';
 
   @override
   String get welcomeNameIdeas => 'Nova, Luna, Milo, Max';
 
   @override
-  String get welcomeCustomize => 'Customize';
+  String get welcomeCustomize => 'Özelleştir';
 
   @override
-  String get welcomeCustomizeAbout => 'Color, character and AI provider';
+  String get welcomeCustomizeAbout =>
+      'Renk, karakter ve yapay zekâ sağlayıcısı';
 
   @override
   String get welcomeCharacter => 'Karakter';
@@ -14225,7 +14229,7 @@ class WordsTr extends Words {
 
   @override
   String welcomeWittyHello(String name) {
-    return '“Ben $name: sekiz bacak, iki kıskaçla emrinizdeyim. Getiremediğim tek şey kahve.”';
+    return '“$name emrinizde. Getiremediğim tek şey kahve.”';
   }
 
   @override
@@ -14250,38 +14254,39 @@ class WordsTr extends Words {
 
   @override
   String welcomeAnyTime(String name) {
-    return 'Let $name help you any time';
+    return '$name her an yardım edebilsin';
   }
 
   @override
-  String get welcomeAnyTimeUsual => 'Let your assistant help you any time';
+  String get welcomeAnyTimeUsual => 'Asistanınız her an yardım edebilsin';
 
   @override
   String get welcomeAnyTimeAbout =>
-      'It can answer and remind you while the app is closed. Allow what you like.';
+      'Uygulama kapalıyken de yanıt verebilir ve hatırlatabilir. İstediklerinize izin verin.';
 
   @override
   String get welcomeAnyTimeAboutApple =>
-      'It can answer and remind you while you use other apps or the phone is locked. Swiping the app away stops it until you open it again.';
+      'Siz başka uygulamaları kullanırken veya telefon kilitliyken de yanıt verebilir ve hatırlatabilir. Uygulamayı kaydırıp kapatırsanız, yeniden açana kadar durur.';
 
   @override
-  String get welcomeAllowNotices => 'Notifications';
+  String get welcomeAllowNotices => 'Bildirimler';
 
   @override
-  String get welcomeAllowNoticesWhy => 'So it can reach you. Tap to allow.';
+  String get welcomeAllowNoticesWhy =>
+      'Size ulaşabilmesi için. İzin vermek için dokunun.';
 
   @override
-  String get welcomeAllowBackground => 'Run in the background';
+  String get welcomeAllowBackground => 'Arka planda çalışma';
 
   @override
   String get welcomeAllowBackgroundWhy =>
-      'So Android doesn’t stop it. Tap to allow.';
+      'Android uygulamayı durdurmasın diye. İzin vermek için dokunun.';
 
   @override
-  String get welcomeAllowed => 'Allowed';
+  String get welcomeAllowed => 'İzin verildi';
 
   @override
-  String get welcomeStartChatting => 'Start chatting';
+  String get welcomeStartChatting => 'Sohbete başla';
 
   @override
   String get welcomeAccount => 'Yapay zekâ sağlayıcısı';
@@ -14729,21 +14734,21 @@ class WordsTr extends Words {
 
   @override
   String get welcomeNoteReachAbout =>
-      'Daha önce diğer cihazlara açıktı ve anahtarı olanlar için hâlâ açık. Bunu “Sunucu” sayfasında, “Uygulamalar ve bilgisayarlar” altından değiştirebilirsiniz.';
+      'Daha önce diğer cihazlara açıktı ve anahtarı olanlar için hâlâ açık. Bunu “Ayarlar”, “Gelişmiş”, “Sunucu” yolunda, “Uygulamalar ve bilgisayarlar” altından değiştirebilirsiniz.';
 
   @override
   String get welcomeNoteReachAgain => 'Ağınız bu telefona yeniden ulaşabiliyor';
 
   @override
   String get welcomeNoteReachAgainAbout =>
-      '1. sürümde diğer cihazlara açıktı ve şimdi anahtarı olanlar için yeniden açık. Bunu “Sunucu” sayfasında, “Uygulamalar ve bilgisayarlar” altından değiştirebilirsiniz.';
+      '1. sürümde diğer cihazlara açıktı ve şimdi anahtarı olanlar için yeniden açık. Bunu “Ayarlar”, “Gelişmiş”, “Sunucu” yolunda, “Uygulamalar ve bilgisayarlar” altından değiştirebilirsiniz.';
 
   @override
   String get welcomeNoteGatewayKey => 'Bu telefonun anahtarı kısa';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'Programlar onu kullanmaya devam ediyor. Ağınızdaki başkaları onu tahmin edebilir. “Sunucu” sayfasında, “Uygulamalar ve bilgisayarlar” altından yenisini oluşturmanız daha iyi olur.';
+      'Programlar onu kullanmaya devam ediyor. Ağınızdaki başkaları onu tahmin edebilir; bu yüzden “Ayarlar”, “Gelişmiş”, “Sunucu” yolunda, “Uygulamalar ve bilgisayarlar” altından yenisini oluşturmanız daha iyi olur.';
 
   @override
   String get welcomeNoteSearch =>

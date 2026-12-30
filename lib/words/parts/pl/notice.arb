@@ -35,5 +35,9 @@
   "noticeMessengerText": "Nikt nie dostanie tam odpowiedzi, dopóki tego nie sprawdzisz. Otwórz FlutterClaw, aby zobaczyć, co jest nie tak.",
   "noticeUnreachable": "Twoi agenci są niedostępni",
   "noticeUnreachableText": "Android nie pozwala teraz, aby FlutterClaw uruchamiał się sam. Spróbuje później. Jeśli raz otworzysz aplikację, agenci od razu będą dostępni.",
-  "noticeUnreachableApple": "iOS nie pozwala teraz aplikacji FlutterClaw pracować w tle. Otwórz aplikację raz, a agenci znów będą odpowiadać."
+  "noticeUnreachableApple": "iOS nie pozwala teraz aplikacji FlutterClaw pracować w tle. Otwórz aplikację raz, a agenci znów będą odpowiadać.",
+  "noticeStandby": "{agent} jest tu dla Ciebie",
+  "noticeStandbyAll": "Twoi agenci są tu dla Ciebie",
+  "noticeStandbyText": "Zapytaj, kiedy chcesz.",
+  "noticeStandbyNext": "Następnie: {time} · {routine}"
 }

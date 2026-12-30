@@ -57,5 +57,6 @@
   "appOwnerBackup": "Tworzy kopię zapasową Twoich agentów.",
   "appOwnerErase": "Usuwa wszystko w aplikacji FlutterClaw.",
   "appOwnerAccess": "Pozwala innym korzystać z Twoich agentów.",
-  "appOwnerRestore": "Zastępuje wszystko kopią zapasową."
+  "appOwnerRestore": "Zastępuje wszystko kopią zapasową.",
+  "appConnect": "Połącz"
 }

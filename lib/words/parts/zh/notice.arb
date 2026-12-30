@@ -35,5 +35,9 @@
   "noticeMessengerText": "在你查看之前，那里的任何人都得不到回复。打开 FlutterClaw 查看出了什么问题。",
   "noticeUnreachable": "你的智能体已离线",
   "noticeUnreachableText": "Android 目前不允许 FlutterClaw 自行启动。它稍后会重试。如果你打开一次应用，智能体可以立即上线。",
-  "noticeUnreachableApple": "iOS 现在不让 FlutterClaw 在后台工作。打开一次应用，你的智能体就会重新回复。"
+  "noticeUnreachableApple": "iOS 现在不让 FlutterClaw 在后台工作。打开一次应用，你的智能体就会重新回复。",
+  "noticeStandby": "{agent}随时陪着你",
+  "noticeStandbyAll": "你的智能体随时陪着你",
+  "noticeStandbyText": "有事随时问我。",
+  "noticeStandbyNext": "下次：{time} · {routine}"
 }

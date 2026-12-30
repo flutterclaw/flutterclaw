@@ -35,5 +35,9 @@
   "noticeMessengerText": "Ніхто не отримає там відповіді, доки ви це не переглянете. Відкрийте FlutterClaw, щоб дізнатися, що не так.",
   "noticeUnreachable": "Ваші агенти недоступні",
   "noticeUnreachableText": "Android зараз не дає FlutterClaw запуститися самостійно. Він спробує ще раз пізніше. Якщо відкрити застосунок один раз, агенти одразу стануть доступні.",
-  "noticeUnreachableApple": "Зараз iOS не дає FlutterClaw працювати у фоні. Відкрийте застосунок один раз, і агенти знову відповідатимуть."
+  "noticeUnreachableApple": "Зараз iOS не дає FlutterClaw працювати у фоні. Відкрийте застосунок один раз, і агенти знову відповідатимуть.",
+  "noticeStandby": "{agent}: завжди поруч",
+  "noticeStandbyAll": "Ваші агенти завжди поруч",
+  "noticeStandbyText": "Просто запитайте.",
+  "noticeStandbyNext": "Далі: {time} · {routine}"
 }

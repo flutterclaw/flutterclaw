@@ -1491,5 +1491,14 @@
   "Run {command} on a connected device": "تنفيذ {command} على جهاز متصل",
   "Run {command} on {device}": "تنفيذ {command} على {device}",
   "Asks another device to run a command.": "يطلب من جهاز آخر تنفيذ أمر.",
-  "{command} on {device}": "{command} على {device}"
+  "{command} on {device}": "{command} على {device}",
+  "It comes as a notification on this phone and as a message in your chat on {messenger}.": "يصلك كإشعار على هذا الهاتف وكرسالة في محادثتك على {messenger}.",
+  "Linux is not installed yet. Install it in the app under Connect, Advanced, Linux.": "‏Linux غير مثبّت بعد. ثبّته من التطبيق ضمن «ربط»، «متقدم»، Linux.",
+  "Reminder: {title}": "تذكير: {title}",
+  "It was for {time}. The phone could not send it earlier.": "كان موعده {time}. لم يتمكن الهاتف من إرساله قبل ذلك.",
+  "{company} is chosen for making pictures and is not connected.": "‏{company} هي المختارة لإنشاء الصور، وهي غير مرتبطة.",
+  "Linux could not be set up. Try it in the app under Connect, Advanced, Linux.": "تعذّر إعداد Linux. جرّب ذلك من التطبيق ضمن «ربط»، «متقدم»، Linux.",
+  "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. If I am your own agent, open the app on your phone and confirm that it is you. If not, I will tell you here once you are allowed.": "مرحبًا. لا أرد إلا على من سمح لهم مالكي، وقد سألته عنك. رمزك هو {code}. إذا كنتُ وكيلك أنت، فافتح التطبيق على هاتفك وأكّد أنك أنت. وإلا فسأخبرك هنا عندما يُسمح لك.",
+  "Somebody writes to your agent on {messenger}. If it is you, say so in the app: then it can remind you of things there and do everything else for you.": "هناك من يكتب إلى وكيلك على {messenger}. إذا كنت أنت، فأكّد ذلك في التطبيق: عندها يستطيع أن يذكّرك بالأشياء هناك وأن يفعل كل ما عدا ذلك من أجلك.",
+  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "الآن أعرف أنك أنت. اطلب مني هنا أيضًا التذكيرات وتقويمك وكل ما عدا ذلك."
 }

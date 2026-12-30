@@ -96,5 +96,11 @@
   "inboxSenderNo": "Tuto osobu ne",
   "inboxGroupNo": "Tuto skupinu ne",
   "inboxSenderDone": "{name} teď může psát vašim agentům",
-  "inboxGroupDone": "Skupina teď může psát vašim agentům"
+  "inboxGroupDone": "Skupina teď může psát vašim agentům",
+  "inboxSenderName": "Jméno",
+  "inboxSenderSent": "Odesláno",
+  "inboxSenderFull": "Čekat může najednou jen tolik lidí: {count}. Pokud mezi nimi nejste, nejdřív odpovězte jim a pak agentovi napište znovu.",
+  "inboxSenderMeWho": "Pokud jste to napsali vy, potvrďte to. Váš agent tam pak pro vás udělá všechno, co dělá v aplikaci, třeba připomínky.",
+  "inboxSenderOther": "Ne, někdo jiný",
+  "inboxSenderMeDone": "Váš agent vás teď v aplikaci {messenger} zná. Zeptejte se ho tam znovu."
 }

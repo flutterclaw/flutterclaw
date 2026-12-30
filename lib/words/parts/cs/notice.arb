@@ -35,5 +35,9 @@
   "noticeMessengerText": "Nikdo tam nedostane odpověď, dokud se na to nepodíváte. Otevřete FlutterClaw a zjistěte, co je špatně.",
   "noticeUnreachable": "Vaši agenti nejsou dostupní",
   "noticeUnreachableText": "Android teď FlutterClaw nedovolí spustit se samotný. Zkusí to později. Když aplikaci jednou otevřete, agenti budou hned dostupní.",
-  "noticeUnreachableApple": "iOS teď nedovolí aplikaci FlutterClaw pracovat na pozadí. Jednou aplikaci otevřete a vaši agenti budou zase odpovídat."
+  "noticeUnreachableApple": "iOS teď nedovolí aplikaci FlutterClaw pracovat na pozadí. Jednou aplikaci otevřete a vaši agenti budou zase odpovídat.",
+  "noticeStandby": "{agent} je tu pro vás",
+  "noticeStandbyAll": "Vaši agenti jsou tu pro vás",
+  "noticeStandbyText": "Stačí se kdykoli zeptat.",
+  "noticeStandbyNext": "Další: {time} · {routine}"
 }

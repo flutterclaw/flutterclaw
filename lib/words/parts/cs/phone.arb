@@ -20,7 +20,7 @@
   "phoneServices": "Služby",
   "phoneFull": "Není místo",
   "phoneSearchCannot": "Není úplně nastaveno",
-  "phoneServicesNone": "Notion, GitHub a další, které umí MCP",
+  "phoneServicesNone": "Notion, GitHub a další",
   "phoneServicesOn": "{count, plural, one{{count} služba} few{{count} služby} many{{count} služby} other{{count} služeb}}",
   "phoneReachHere": "Jen tento telefon",
   "phoneReachHereWhy": "Jiná zařízení se nemohou připojit. Aplikace v tomto telefonu mohou požádat o přístup. Nespotřebovává baterii.",

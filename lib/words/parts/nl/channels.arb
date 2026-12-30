@@ -192,11 +192,11 @@
   "channelsRefusedSignIn": "De server heeft de inloggegevens geweigerd. Controleer de gebruiker en het wachtwoord.",
   "channelsRefusedAddress": "Op dit adres is geen signal-cli-rest-api. Controleer de poort.",
   "channelsFirst": "Laat zien wie je bent",
-  "channelsFirstText": "Schrijf een willekeurig bericht aan de bot in {messenger}. Het verschijnt dan hier. Tik ernaast op ‘Dit ben ik’.",
-  "channelsFirstDiscord": "Voeg de bot toe aan een server waar jij in zit en stuur hem dan een privébericht. Het verschijnt dan hier. Tik ernaast op ‘Dit ben ik’.",
-  "channelsFirstSlack": "Zoek de app onder Apps in Slack en stuur een bericht. Het verschijnt dan hier. Tik ernaast op ‘Dit ben ik’.",
-  "channelsFirstSignal": "Schrijf naar het nummer, of naar ‘Notitie aan mezelf’ als het je eigen nummer is. Verschijnt het bericht hier, tik er dan naast op ‘Dit ben ik’.",
-  "channelsFirstWhatsapp": "Schrijf vanaf je eigen telefoon een willekeurig bericht naar dit nummer. Het verschijnt dan hier. Tik ernaast op ‘Dit ben ik’.",
+  "channelsFirstText": "Schrijf een willekeurig bericht aan de bot in {messenger}. Het verschijnt dan hier. Tik op ‘Dit ben ik’.",
+  "channelsFirstDiscord": "Voeg de bot toe aan een server waar je in zit en stuur hem een privébericht. Het verschijnt dan hier. Tik op ‘Dit ben ik’.",
+  "channelsFirstSlack": "Zoek de app onder Apps in Slack en stuur een bericht. Het verschijnt dan hier. Tik op ‘Dit ben ik’.",
+  "channelsFirstSignal": "Schrijf naar het nummer, of naar ‘Notitie aan mezelf’ als het je eigen nummer is. Verschijnt het bericht hier, tik dan op ‘Dit ben ik’.",
+  "channelsFirstWhatsapp": "Stuur vanaf je eigen telefoon een willekeurig bericht naar dit nummer. Het verschijnt dan hier. Tik op ‘Dit ben ik’.",
   "channelsFirstOpen": "Bot openen in {messenger}",
   "channelsFirstSelf": "Schrijf aan je agent",
   "channelsFirstSelfText": "Open in WhatsApp de chat met jezelf en schrijf daar. Je agent antwoordt daarin. Moet de agent ook anderen antwoorden, voeg ze dan hieronder toe.",
@@ -277,5 +277,7 @@
   "channelsFaultNetwork": "Iets in dit netwerk antwoordt in plaats van {messenger}. Probeer een ander netwerk.",
   "channelsOpenPage": "{messenger} openen",
   "channelsNamed": "{name} ({id})",
-  "channelsGroupSome": "{count, plural, =0{Alleen eigenaren mogen schrijven} one{Alleen eigenaren en {count} persoon mogen schrijven} other{Alleen eigenaren en {count} mensen mogen schrijven}}"
+  "channelsGroupSome": "{count, plural, =0{Alleen eigenaren mogen schrijven} one{Alleen eigenaren en {count} persoon mogen schrijven} other{Alleen eigenaren en {count} mensen mogen schrijven}}",
+  "channelsMeCode": "Iedereen kan elke naam kiezen. Kijk in je eigen chat met je agent: daar moet de code {code} ook staan. Staat die er niet, dan is dit iemand anders.",
+  "channelsMeSent": "Iedereen kan elke naam kiezen. Kijk in je eigen chat met je agent: daar moet dit bericht ook staan, van {time}. Staat het er niet, dan is dit iemand anders."
 }

@@ -113,7 +113,7 @@
   "agentsCreate": "Criar {name}",
   "agentsSoulLater": "Você pode mudar tudo isso depois.",
   "agentsModelMore": "O modelo define o quanto o agente entende você, a rapidez dele e o custo.",
-  "agentsModelShared": "Modelo padrão",
+  "agentsModelShared": "O mesmo de todos os agentes",
   "agentsModelOwn": "Modelo próprio",
   "agentsModelOwnMore": "Escolher um modelo só para este agente",
   "agentsModelNoAccount": "{name} precisa de uma conta em um provedor de IA.",
@@ -338,5 +338,9 @@
   "agentsFileEmpty": "Este arquivo está vazio",
   "agentsFileCut": "Isto é só o começo: {shown} de {size}.",
   "agentsFileLook": "Mostrar {name} em tela cheia",
-  "agentsFileBroken": "Não é possível mostrar esta imagem"
+  "agentsFileBroken": "Não é possível mostrar esta imagem",
+  "agentsAdvanced": "Avançado",
+  "agentsAdvancedMore": "Arquivos, modelo e o que pode fazer",
+  "agentsModelAdvanced": "Outros modelos que assumem, tarefas longas, estilo das respostas",
+  "agentsFallbackGone": "A conta de {model} não está conectada"
 }

@@ -136,5 +136,13 @@
   "serverSpaceFine": "المساحة الفارغة: {size}",
   "serverSpaceLow": "المساحة الفارغة المتبقية: {size} فقط",
   "serverSpaceFull": "لم تبقَ مساحة. لا يستطيع الوكلاء العمل.",
-  "serverSpaceUnknown": "الهاتف لا يفصح عن ذلك"
+  "serverSpaceUnknown": "الهاتف لا يفصح عن ذلك",
+  "serverAlways": "يرد وكلاؤك حتى عندما يكون التطبيق مغلقًا.",
+  "serverAlwaysCharging": "فقط عندما يكون الهاتف على الشاحن.",
+  "serverAdvanced": "متقدم",
+  "serverAdvancedWhy": "الشبكة والوصول والطاقة",
+  "serverStopped": "توقّف وكلاؤك",
+  "serverStoppedWhy": "لا يردون إلا والتطبيق مفتوح. انقر لتشغيلهم من جديد.",
+  "serverOtherMessengers": "تطبيقات مراسلة أخرى",
+  "serverEmailNone": "يقرأ الوكلاء بريدك ويردون عليه"
 }

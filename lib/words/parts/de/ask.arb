@@ -18,7 +18,7 @@
   "askOffline": "Keine Verbindung zu {machine}. Du kannst antworten, wenn die Verbindung wieder da ist.",
   "askForChat": "Für diesen Chat erlauben",
   "askAlways": "Immer erlauben",
-  "askCoversAlways": "Ab jetzt ist Folgendes erlaubt: {what}. Du kannst es auf der Seite des Agenten unter „Wann er fragt“ zurücknehmen.",
+  "askCoversAlways": "Ab jetzt ist das erlaubt: {what}. Du kannst das auf der Seite des Agenten zurücknehmen, unter „Erweitert“, dann „Wann er fragt“.",
   "askCoversChat": "In diesem Chat ist Folgendes erlaubt: {what}.",
   "askCoversAnything": "alles dieser Art",
   "askRunsOn": "Läuft auf {place}",

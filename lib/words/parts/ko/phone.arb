@@ -20,7 +20,7 @@
   "phoneServices": "서비스",
   "phoneFull": "저장 공간 없음",
   "phoneSearchCannot": "설정이 완료되지 않음",
-  "phoneServicesNone": "Notion, GitHub 등 MCP를 지원하는 서비스",
+  "phoneServicesNone": "Notion, GitHub 등",
   "phoneServicesOn": "{count, plural, other{서비스 {count}개}}",
   "phoneReachHere": "이 휴대폰만",
   "phoneReachHereWhy": "다른 기기는 연결할 수 없어요. 이 휴대폰의 앱은 접근을 요청할 수 있어요. 배터리를 쓰지 않아요.",

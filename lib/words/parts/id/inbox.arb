@@ -96,5 +96,11 @@
   "inboxSenderNo": "Tolak orang ini",
   "inboxGroupNo": "Tolak grup ini",
   "inboxSenderDone": "{name} sekarang bisa mengirim pesan ke agen Anda",
-  "inboxGroupDone": "Grup sekarang bisa mengirim pesan ke agen Anda"
+  "inboxGroupDone": "Grup sekarang bisa mengirim pesan ke agen Anda",
+  "inboxSenderName": "Nama",
+  "inboxSenderSent": "Dikirim",
+  "inboxSenderFull": "Hanya {count} orang yang bisa menunggu sekaligus. Jika tidak satu pun dari mereka adalah Anda, jawab dulu yang ini, lalu kirim pesan lagi ke agen Anda.",
+  "inboxSenderMeWho": "Jika Anda yang menulis ini, konfirmasikan. Agen Anda lalu melakukan di sana semua yang dilakukannya di aplikasi, misalnya pengingat.",
+  "inboxSenderOther": "Bukan, orang lain",
+  "inboxSenderMeDone": "Agen Anda sekarang mengenali Anda di {messenger}. Minta lagi di sana."
 }

@@ -52,12 +52,17 @@
   "chatsDeleteTextHere": "Toute la discussion sera supprimée. Cette action est irréversible.",
   "chatsArchiveEmpty": "Aucune archive",
   "chatsArchiveEmptyText": "Archivez une discussion pour la ranger sans la perdre.",
-  "chatsNewsTitle": "Votre téléphone est maintenant un serveur",
-  "chatsNewsAlways": "Vos agents répondent dans WhatsApp et d’autres messageries, aussi quand l’app est fermée.",
-  "chatsNewsAlwaysApple": "Vos agents répondent dans WhatsApp et d’autres messageries, même pendant que vous utilisez d’autres apps ou que le téléphone est verrouillé.",
+  "chatsNewsTitle": "Nouveautés",
+  "chatsNewsAlways": "Vos agents répondent maintenant aussi dans WhatsApp et d’autres messageries quand l’app est fermée.",
+  "chatsNewsAlwaysApple": "Vos agents répondent maintenant aussi dans WhatsApp et d’autres messageries pendant que vous utilisez d’autres apps ou que le téléphone est verrouillé.",
   "chatsNewsOpen": "Vos agents répondent dans WhatsApp et d’autres messageries quand l’app est ouverte.",
   "chatsNewsApps": "Ils peuvent aussi utiliser les autres apps de votre téléphone, si vous l’autorisez.",
   "chatsNewsMoved": "D’autres données de la version 1 sont arrivées. Vous les trouverez dans « Réception ».",
-  "chatsNewsServer": "Ouvrir Serveur",
-  "chatsNewsWhatsapp": "Continuer avec WhatsApp"
+  "chatsNewsServer": "Ouvrir « Connecter »",
+  "chatsNewsWhatsapp": "Continuer avec WhatsApp",
+  "chatsMoreTitle": "Profitez davantage de {agent}",
+  "chatsMoreMessengers": "Discutez depuis WhatsApp, Telegram et d’autres",
+  "chatsMoreApps": "Laissez-le utiliser vos apps",
+  "chatsMoreNotices": "Activer les notifications",
+  "chatsMoreClose": "Masquer ces suggestions"
 }

@@ -1491,5 +1491,14 @@
   "Run {command} on a connected device": "कनेक्ट किए गए डिवाइस पर {command} चलाना",
   "Run {command} on {device}": "{device} पर {command} चलाना",
   "Asks another device to run a command.": "दूसरे डिवाइस से कमांड चलाने को कहा जाता है।",
-  "{command} on {device}": "{device} पर {command}"
+  "{command} on {device}": "{device} पर {command}",
+  "It comes as a notification on this phone and as a message in your chat on {messenger}.": "यह इस फ़ोन पर नोटिफ़िकेशन के रूप में और {messenger} पर आपकी चैट में मैसेज के रूप में आता है।",
+  "Linux is not installed yet. Install it in the app under Connect, Advanced, Linux.": "Linux अभी इंस्टॉल नहीं है। इसे ऐप में “कनेक्ट”, “उन्नत”, Linux के अंदर इंस्टॉल करें।",
+  "Reminder: {title}": "रिमाइंडर: {title}",
+  "It was for {time}. The phone could not send it earlier.": "इसका समय {time} था। फ़ोन इसे पहले नहीं भेज सका।",
+  "{company} is chosen for making pictures and is not connected.": "तस्वीरें बनाने के लिए {company} चुना गया है, पर वह कनेक्ट नहीं है।",
+  "Linux could not be set up. Try it in the app under Connect, Advanced, Linux.": "Linux सेट अप नहीं हो सका। ऐप में “कनेक्ट”, “उन्नत”, Linux के अंदर कोशिश करें।",
+  "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. If I am your own agent, open the app on your phone and confirm that it is you. If not, I will tell you here once you are allowed.": "नमस्ते। मेरी ओर से जवाब सिर्फ़ उन्हें मिलता है जिन्हें मेरे मालिक ने अनुमति दी है, और मैंने आपके बारे में पूछा है। आपका कोड {code} है। अगर मैं आपका अपना एजेंट हूँ, तो अपने फ़ोन पर ऐप खोलें और पुष्टि करें कि यह आप ही हैं। अगर नहीं, तो अनुमति मिलने पर आपको यहीं खबर मिलेगी।",
+  "Somebody writes to your agent on {messenger}. If it is you, say so in the app: then it can remind you of things there and do everything else for you.": "कोई {messenger} पर आपके एजेंट को लिख रहा है। अगर यह आप हैं, तो ऐप में बताएँ: फिर वह आपको वहाँ बातें याद दिला सकता है और आपके लिए बाकी सब कुछ कर सकता है।",
+  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "अब मुझे पता है कि यह आप हैं। रिमाइंडर, अपना कैलेंडर और बाकी सब कुछ मुझसे यहाँ भी माँगें।"
 }

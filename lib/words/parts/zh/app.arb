@@ -57,5 +57,6 @@
   "appOwnerBackup": "为你的智能体创建备份。",
   "appOwnerErase": "删除 FlutterClaw 中的所有内容。",
   "appOwnerAccess": "让其他人使用你的智能体。",
-  "appOwnerRestore": "用备份替换所有内容。"
+  "appOwnerRestore": "用备份替换所有内容。",
+  "appConnect": "连接"
 }

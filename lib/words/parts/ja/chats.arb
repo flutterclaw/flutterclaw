@@ -52,12 +52,17 @@
   "chatsDeleteTextHere": "チャット全体が削除されます。この操作は取り消せません。",
   "chatsArchiveEmpty": "アーカイブはありません",
   "chatsArchiveEmptyText": "チャットをアーカイブすると、削除せずに片づけられます。",
-  "chatsNewsTitle": "お使いのスマートフォンがサーバーになりました",
-  "chatsNewsAlways": "エージェントは、アプリを閉じている間も、WhatsAppなどのメッセージアプリで返信します。",
-  "chatsNewsAlwaysApple": "ほかのアプリを使っている間やスマートフォンがロックされている間も、エージェントはWhatsAppなどのメッセージアプリで返信します。",
+  "chatsNewsTitle": "新機能",
+  "chatsNewsAlways": "アプリを閉じていても、エージェントはWhatsAppなどのメッセージアプリで返事をするようになりました。",
+  "chatsNewsAlwaysApple": "ほかのアプリを使っている間やスマートフォンがロックされていても、エージェントはWhatsAppなどのメッセージアプリで返事をするようになりました。",
   "chatsNewsOpen": "エージェントは、アプリを開いている間、WhatsAppなどのメッセージアプリで返信します。",
   "chatsNewsApps": "許可すれば、スマートフォンのほかのアプリも使えます。",
   "chatsNewsMoved": "バージョン1のデータがさらに届きました。「受信箱」で確認できます。",
-  "chatsNewsServer": "「サーバー」を開く",
-  "chatsNewsWhatsapp": "WhatsAppを引き続き使う"
+  "chatsNewsServer": "「接続」を開く",
+  "chatsNewsWhatsapp": "WhatsAppを引き続き使う",
+  "chatsMoreTitle": "{agent}をもっと活用する",
+  "chatsMoreMessengers": "WhatsAppやTelegramなどからチャット",
+  "chatsMoreApps": "アプリを使えるようにする",
+  "chatsMoreNotices": "通知をオンにする",
+  "chatsMoreClose": "この提案を表示しない"
 }

@@ -52,12 +52,17 @@
   "chatsDeleteTextHere": "Celý chat se smaže. Tuto akci nelze vrátit zpět.",
   "chatsArchiveEmpty": "Nic v archivu",
   "chatsArchiveEmptyText": "Archivací chat uklidíte a nepřijdete o něj.",
-  "chatsNewsTitle": "Váš telefon je teď server",
-  "chatsNewsAlways": "Vaši agenti odpovídají ve WhatsApp a dalších komunikačních aplikacích, i když je aplikace zavřená.",
-  "chatsNewsAlwaysApple": "Vaši agenti odpovídají ve WhatsApp a dalších komunikačních aplikacích, i když používáte jiné aplikace nebo je telefon zamčený.",
+  "chatsNewsTitle": "Co je nového",
+  "chatsNewsAlways": "Vaši agenti teď odpovídají i ve WhatsApp a dalších komunikačních aplikacích, když je aplikace zavřená.",
+  "chatsNewsAlwaysApple": "Vaši agenti teď odpovídají i ve WhatsApp a dalších komunikačních aplikacích, když používáte jiné aplikace nebo je telefon zamčený.",
   "chatsNewsOpen": "Vaši agenti odpovídají ve WhatsApp a dalších komunikačních aplikacích, když je aplikace otevřená.",
   "chatsNewsApps": "Mohou také používat další aplikace v telefonu, pokud to povolíte.",
   "chatsNewsMoved": "Dorazila další data z verze 1. Najdete je na stránce „Doručené“.",
-  "chatsNewsServer": "Otevřít „Server“",
-  "chatsNewsWhatsapp": "Pokračovat s WhatsApp"
+  "chatsNewsServer": "Otevřít „Připojit“",
+  "chatsNewsWhatsapp": "Pokračovat s WhatsApp",
+  "chatsMoreTitle": "{agent}: co ještě jde nastavit",
+  "chatsMoreMessengers": "Chatujte z WhatsApp, Telegramu a dalších",
+  "chatsMoreApps": "Dovolte mu používat vaše aplikace",
+  "chatsMoreNotices": "Zapnout oznámení",
+  "chatsMoreClose": "Skrýt tyto návrhy"
 }

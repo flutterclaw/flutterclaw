@@ -1491,5 +1491,14 @@
   "Run {command} on a connected device": "Виконати {command} на підключеному пристрої",
   "Run {command} on {device}": "Виконати {command} на {device}",
   "Asks another device to run a command.": "Просить інший пристрій виконати команду.",
-  "{command} on {device}": "{command} на {device}"
+  "{command} on {device}": "{command} на {device}",
+  "It comes as a notification on this phone and as a message in your chat on {messenger}.": "Воно прийде сповіщенням на цей телефон і повідомленням у ваш чат у {messenger}.",
+  "Linux is not installed yet. Install it in the app under Connect, Advanced, Linux.": "Linux ще не встановлено. Встановіть його в застосунку: «Підключити», «Додатково», «Linux».",
+  "Reminder: {title}": "Нагадування: {title}",
+  "It was for {time}. The phone could not send it earlier.": "Призначений час: {time}. Телефон не зміг надіслати його раніше.",
+  "{company} is chosen for making pictures and is not connected.": "Для створення зображень вибрано постачальника {company}, але його не підключено.",
+  "Linux could not be set up. Try it in the app under Connect, Advanced, Linux.": "Не вдалося налаштувати Linux. Спробуйте в застосунку: «Підключити», «Додатково», «Linux».",
+  "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. If I am your own agent, open the app on your phone and confirm that it is you. If not, I will tell you here once you are allowed.": "Вітаю. Я відповідаю лише тим, кому дозволив мій власник, і запит про вас йому вже надіслано. Ваш код: {code}. Якщо я ваш власний агент, відкрийте застосунок на телефоні й підтвердьте, що це ви. Якщо ні, я повідомлю тут, коли вам дозволять.",
+  "Somebody writes to your agent on {messenger}. If it is you, say so in the app: then it can remind you of things there and do everything else for you.": "Хтось пише вашому агенту в {messenger}. Якщо це ви, підтвердьте це в застосунку: тоді він зможе там нагадувати вам про справи й робити для вас усе інше.",
+  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "Тепер я знаю, що це ви. Просіть мене й тут про нагадування, календар і все інше."
 }

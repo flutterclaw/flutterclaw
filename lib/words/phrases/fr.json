@@ -1491,5 +1491,14 @@
   "Run {command} on a connected device": "Exécuter {command} sur un appareil connecté",
   "Run {command} on {device}": "Exécuter {command} sur {device}",
   "Asks another device to run a command.": "Demande à un autre appareil d’exécuter une commande.",
-  "{command} on {device}": "exécuter {command} sur {device}"
+  "{command} on {device}": "exécuter {command} sur {device}",
+  "It comes as a notification on this phone and as a message in your chat on {messenger}.": "Il arrive sous forme de notification sur ce téléphone et de message dans votre discussion sur {messenger}.",
+  "Linux is not installed yet. Install it in the app under Connect, Advanced, Linux.": "Linux n’est pas encore installé. Installez-le dans l’app sous Connecter, Avancé, Linux.",
+  "Reminder: {title}": "Rappel : {title}",
+  "It was for {time}. The phone could not send it earlier.": "C’était prévu pour {time}. Le téléphone n’a pas pu l’envoyer plus tôt.",
+  "{company} is chosen for making pictures and is not connected.": "{company} est choisi pour créer des images et n’est pas connecté.",
+  "Linux could not be set up. Try it in the app under Connect, Advanced, Linux.": "Linux n’a pas pu être configuré. Essayez dans l’app sous Connecter, Avancé, Linux.",
+  "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. If I am your own agent, open the app on your phone and confirm that it is you. If not, I will tell you here once you are allowed.": "Bonjour. Je ne réponds qu’aux personnes que mon propriétaire a autorisées, et je lui ai posé la question à votre sujet. Votre code est {code}. Si je suis votre propre agent, ouvrez l’app sur votre téléphone et confirmez que c’est bien vous. Sinon, je vous le dirai ici dès que vous aurez l’autorisation.",
+  "Somebody writes to your agent on {messenger}. If it is you, say so in the app: then it can remind you of things there and do everything else for you.": "Quelqu’un écrit à votre agent sur {messenger}. Si c’est vous, dites-le dans l’app : il pourra alors vous y rappeler des choses et faire tout le reste pour vous.",
+  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "Je sais maintenant que c’est vous. Demandez-moi aussi ici des rappels, votre agenda et tout le reste."
 }

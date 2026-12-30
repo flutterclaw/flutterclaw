@@ -52,12 +52,17 @@
   "chatsDeleteTextHere": "Sohbetin tamamı silinir. Bu geri alınamaz.",
   "chatsArchiveEmpty": "Arşivde bir şey yok",
   "chatsArchiveEmptyText": "Bir sohbeti kaybetmeden kenara koymak için arşivleyin.",
-  "chatsNewsTitle": "Telefonunuz artık bir sunucu",
-  "chatsNewsAlways": "Ajanlarınız, uygulama kapalıyken de WhatsApp’ta ve diğer mesajlaşma uygulamalarında yanıt verir.",
-  "chatsNewsAlwaysApple": "Ajanlarınız, siz başka uygulamaları kullanırken veya telefon kilitliyken de WhatsApp’ta ve diğer mesajlaşma uygulamalarında yanıt verir.",
+  "chatsNewsTitle": "Yenilikler",
+  "chatsNewsAlways": "Ajanlarınız artık uygulama kapalıyken de WhatsApp’ta ve diğer mesajlaşma uygulamalarında yanıt veriyor.",
+  "chatsNewsAlwaysApple": "Ajanlarınız artık siz başka uygulamaları kullanırken veya telefon kilitliyken de WhatsApp’ta ve diğer mesajlaşma uygulamalarında yanıt veriyor.",
   "chatsNewsOpen": "Ajanlarınız, uygulama açıkken WhatsApp’ta ve diğer mesajlaşma uygulamalarında yanıt verir.",
   "chatsNewsApps": "İzin verirseniz telefonunuzdaki diğer uygulamaları da kullanabilirler.",
   "chatsNewsMoved": "1. sürümden başka veriler de geldi. Bunları “Gelenler” sayfasında bulabilirsiniz.",
-  "chatsNewsServer": "“Sunucu”yu aç",
-  "chatsNewsWhatsapp": "WhatsApp ile devam et"
+  "chatsNewsServer": "“Bağla”yı aç",
+  "chatsNewsWhatsapp": "WhatsApp ile devam et",
+  "chatsMoreTitle": "{agent} ile daha fazlası",
+  "chatsMoreMessengers": "WhatsApp, Telegram ve diğerlerinden yazışın",
+  "chatsMoreApps": "Uygulamalarınızı kullanmasına izin verin",
+  "chatsMoreNotices": "Bildirimleri açın",
+  "chatsMoreClose": "Bu önerileri gizle"
 }

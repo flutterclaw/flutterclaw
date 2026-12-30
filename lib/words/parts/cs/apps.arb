@@ -45,6 +45,6 @@
   "appsAway": "Když u toho nejste",
   "appsWake": "Probouzet obrazovku",
   "appsWakeMore": "Pro rutiny a zprávy od vás, když telefon jen tak leží. Agenti pak používají jiné aplikace, jako byste ho měli odemčený.",
-  "appsWakeOffMore": "To dělá jen telefon, který odpovídá pořád. Zapnete to v části „Server“.",
+  "appsWakeOffMore": "To dělá jen telefon, který odpovídá pořád. Zapnete to v části „Připojit“.",
   "appsWakeLock": "Telefon s kódem PIN, gestem nebo otiskem prstu zůstane zamčený a agenti nemohou používat jiné aplikace, dokud ho neodemknete. Zámek, který se otevírá přejetím, nevadí."
 }

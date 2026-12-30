@@ -243,8 +243,8 @@
   "routinesMayPlace": "휴대전화의 실제 위치 대신 스스로 고른 장소를 웹페이지에 알려요.",
   "routinesMayPages": "작업에 주소가 적힌 웹사이트에서 내 이름으로 양식을 채우고 버튼을 탭해요.",
   "routinesMayRefused": "이 휴대폰에서 FlutterClaw가 이 일을 하도록 허용되어 있지 않아요. 휴대폰 설정에서 허용하세요.",
-  "routinesMayNoMail": "아직 연결된 이메일 계정이 없어요. “서버” 페이지에서 하나 연결하세요.",
-  "routinesMayNoMessenger": "아직 연결된 메신저가 없어요. “서버” 페이지에서 연결하세요.",
+  "routinesMayNoMail": "아직 연결된 이메일 계정이 없어요. “연결”에서 연결할 수 있어요.",
+  "routinesMayNoMessenger": "아직 연결된 메신저가 없어요. “연결”에서 연결할 수 있어요.",
   "routinesMayNeeded": "이 예시에 필요해요",
   "routinesMayByRule": "모든 에이전트에 적용되는 규칙에서 허용된 일이에요.",
   "routinesMayOff": "“사용할 수 있는 항목”에서 꺼져 있어서 {agent} 에이전트가 할 수 없어요.",
@@ -369,7 +369,7 @@
   "routinesKeyAsk": "새 키를 만들까요?",
   "routinesKeyWhy": "이전 키는 더 이상 작동하지 않아요. 새 키를 프로그램에 알려 주세요.",
   "routinesKeyLine": "프로그램에 넣을 줄",
-  "routinesExampleLook": "30분마다 둘러보기",
+  "routinesExampleLook": "할 일이 있는지 확인",
   "routinesExampleLookPrompt": "작업 공간의 HEARTBEAT.md를 읽고, 지금 할 때가 된 일을 적힌 대로 해 줘. 할 일도 없고 내가 알아야 할 것도 없으면 [SILENT]로 답해.",
-  "routinesExampleLookCost": "30분마다 둘러보면 할 일이 없어도 AI 제공업체에 하루 48번 이상 요청해요. 무언가를 기다리는 루틴은 그 일이 일어날 때만 요청해요."
+  "routinesExampleLookCost": "“할 일이 있는지 확인”은 할 일이 없어도 내 AI 계정을 하루에 48번 이상 사용해요."
 }

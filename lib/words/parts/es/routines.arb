@@ -243,8 +243,8 @@
   "routinesMayPlace": "Le indica a una página web un lugar que ella elige, en vez de dónde está el teléfono.",
   "routinesMayPages": "Rellena formularios y toca botones en tu nombre, en los sitios web cuyas direcciones están en su tarea.",
   "routinesMayRefused": "Este teléfono no deja que FlutterClaw haga esto. Permítelo en los ajustes del teléfono.",
-  "routinesMayNoMail": "Aún no hay ninguna cuenta de correo conectada. Conecta una en la página “Servidor”.",
-  "routinesMayNoMessenger": "Aún no hay ninguna app de mensajería conectada. Conecta una en la página “Servidor”.",
+  "routinesMayNoMail": "Aún no hay ninguna cuenta de correo conectada. Puedes conectarla en “Conectar”.",
+  "routinesMayNoMessenger": "Aún no hay ninguna app de mensajería conectada. Puedes conectarla en “Conectar”.",
   "routinesMayNeeded": "Este ejemplo lo necesita",
   "routinesMayByRule": "Una regla para todos los agentes lo permite.",
   "routinesMayOff": "{agent} no puede hacerlo, porque está desactivado en “Lo que puede usar”.",
@@ -369,7 +369,7 @@
   "routinesKeyAsk": "¿Crear una clave nueva?",
   "routinesKeyWhy": "La clave anterior deja de funcionar. Dale la nueva al programa.",
   "routinesKeyLine": "Línea para el programa",
-  "routinesExampleLook": "Echar un vistazo cada 30 minutos",
+  "routinesExampleLook": "Revisar si hay algo que hacer",
   "routinesExampleLookPrompt": "Lee HEARTBEAT.md en el espacio de trabajo y haz lo que dice, en la medida en que toque ahora. Si no hay nada que hacer ni nada que yo deba saber, responde con [SILENT].",
-  "routinesExampleLookCost": "Echar un vistazo cada 30 minutos consulta al proveedor de IA 48 veces al día o más, también cuando no hay nada que hacer. Una rutina que espera a que pase algo solo consulta cuando pasa."
+  "routinesExampleLookCost": "“Revisar si hay algo que hacer” usa tu cuenta de IA 48 veces al día o más, aunque no haya nada pendiente."
 }

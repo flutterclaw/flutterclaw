@@ -243,8 +243,8 @@
   "routinesMayPlace": "Comunica a una pagina web un luogo scelto da lei, invece di dove si trova il telefono.",
   "routinesMayPages": "Compila moduli e tocca pulsanti a tuo nome, sui siti web i cui indirizzi sono nel suo compito.",
   "routinesMayRefused": "Questo telefono non permette a FlutterClaw di farlo. Consentilo nelle impostazioni del telefono.",
-  "routinesMayNoMail": "Nessun account email è ancora collegato. Collegane uno nella pagina “Server”.",
-  "routinesMayNoMessenger": "Nessuna app di messaggistica è ancora collegata. Collegane una nella pagina “Server”.",
+  "routinesMayNoMail": "Nessun account email è ancora collegato. Puoi farlo in “Collega”.",
+  "routinesMayNoMessenger": "Nessuna app di messaggistica è ancora collegata. Puoi farlo in “Collega”.",
   "routinesMayNeeded": "Serve a questo esempio",
   "routinesMayByRule": "Una regola per tutti gli agenti lo consente.",
   "routinesMayOff": "{agent} non può farlo, perché è disattivato in “Cosa può usare”.",
@@ -369,7 +369,7 @@
   "routinesKeyAsk": "Creare una nuova chiave?",
   "routinesKeyWhy": "La chiave di prima smette di funzionare. Dai quella nuova al programma.",
   "routinesKeyLine": "Riga per il programma",
-  "routinesExampleLook": "Dare un’occhiata ogni 30 minuti",
+  "routinesExampleLook": "Controllare se c’è da fare",
   "routinesExampleLookPrompt": "Leggi HEARTBEAT.md nello spazio di lavoro e fai ciò che dice, per quanto sia il momento di farlo. Se non c’è niente da fare o niente che io debba sapere, rispondi con [SILENT].",
-  "routinesExampleLookCost": "Dare un’occhiata ogni 30 minuti interpella il fornitore di IA 48 volte al giorno o più, anche quando non c’è niente da fare. Una routine che aspetta qualcosa lo interpella solo quando succede."
+  "routinesExampleLookCost": "“Controllare se c’è da fare” usa il tuo account IA 48 volte al giorno o più, anche quando non c’è niente in sospeso."
 }

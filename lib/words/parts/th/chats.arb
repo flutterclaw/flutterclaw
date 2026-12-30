@@ -52,12 +52,17 @@
   "chatsDeleteTextHere": "ระบบจะลบแชทนี้ทั้งแชท และเลิกทำไม่ได้",
   "chatsArchiveEmpty": "ไม่มีรายการที่เก็บถาวร",
   "chatsArchiveEmptyText": "เก็บแชทถาวรเพื่อซ่อนจากรายการ โดยที่แชทไม่หายไป",
-  "chatsNewsTitle": "ตอนนี้โทรศัพท์ของคุณเป็นเซิร์ฟเวอร์แล้ว",
-  "chatsNewsAlways": "เอเจนต์ของคุณตอบใน WhatsApp และแอปส่งข้อความอื่น แม้ขณะปิดแอปอยู่",
-  "chatsNewsAlwaysApple": "เอเจนต์ของคุณตอบใน WhatsApp และแอปส่งข้อความอื่น ๆ แม้ขณะที่คุณใช้แอปอื่นหรือล็อกโทรศัพท์อยู่",
+  "chatsNewsTitle": "มีอะไรใหม่",
+  "chatsNewsAlways": "ตอนนี้เอเจนต์ของคุณตอบใน WhatsApp และแอปส่งข้อความอื่นได้ด้วย แม้ปิดแอปอยู่",
+  "chatsNewsAlwaysApple": "ตอนนี้เอเจนต์ของคุณตอบใน WhatsApp และแอปส่งข้อความอื่นได้ด้วย ขณะที่คุณใช้แอปอื่นหรือล็อกโทรศัพท์อยู่",
   "chatsNewsOpen": "เอเจนต์ของคุณตอบใน WhatsApp และแอปส่งข้อความอื่นขณะเปิดแอปอยู่",
   "chatsNewsApps": "เอเจนต์ยังใช้แอปอื่นบนโทรศัพท์ของคุณได้ด้วย หากคุณอนุญาต",
   "chatsNewsMoved": "ข้อมูลจากเวอร์ชัน 1 มาถึงเพิ่มแล้ว ดูได้ที่ “กล่องเข้า”",
-  "chatsNewsServer": "เปิด “เซิร์ฟเวอร์”",
-  "chatsNewsWhatsapp": "ใช้ WhatsApp ต่อ"
+  "chatsNewsServer": "เปิด “เชื่อมต่อ”",
+  "chatsNewsWhatsapp": "ใช้ WhatsApp ต่อ",
+  "chatsMoreTitle": "ใช้ {agent} ได้มากขึ้น",
+  "chatsMoreMessengers": "แชทจาก WhatsApp, Telegram และอื่น ๆ",
+  "chatsMoreApps": "ให้ใช้แอปของคุณ",
+  "chatsMoreNotices": "เปิดการแจ้งเตือน",
+  "chatsMoreClose": "ซ่อนคำแนะนำเหล่านี้"
 }

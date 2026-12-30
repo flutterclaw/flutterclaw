@@ -35,5 +35,9 @@
   "noticeMessengerText": "لن يتلقى أحد ردًا هناك إلى أن تنظر في الأمر. افتح FlutterClaw لترى ما المشكلة.",
   "noticeUnreachable": "تعذّر الوصول إلى وكلائك",
   "noticeUnreachableText": "لا يسمح Android حاليًا لتطبيق FlutterClaw بأن يبدأ من تلقاء نفسه. سيعيد المحاولة لاحقًا. إذا فتحت التطبيق مرة واحدة، يمكن الوصول إلى وكلائك فورًا.",
-  "noticeUnreachableApple": "لا يسمح iOS لـ FlutterClaw بالعمل في الخلفية الآن. افتح التطبيق مرة واحدة، ويعود وكلاؤك إلى الرد."
+  "noticeUnreachableApple": "لا يسمح iOS لـ FlutterClaw بالعمل في الخلفية الآن. افتح التطبيق مرة واحدة، ويعود وكلاؤك إلى الرد.",
+  "noticeStandby": "‏{agent} هنا من أجلك",
+  "noticeStandbyAll": "وكلاؤك هنا من أجلك",
+  "noticeStandbyText": "اسأل فقط، في أي وقت.",
+  "noticeStandbyNext": "التالي: {time} · {routine}"
 }

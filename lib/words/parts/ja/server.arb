@@ -136,5 +136,13 @@
   "serverSpaceFine": "空き {size}",
   "serverSpaceLow": "空きは {size} だけです",
   "serverSpaceFull": "空き容量がありません。エージェントは動作できません。",
-  "serverSpaceUnknown": "スマートフォンから情報が得られません"
+  "serverSpaceUnknown": "スマートフォンから情報が得られません",
+  "serverAlways": "アプリを閉じていても、エージェントは返事をします。",
+  "serverAlwaysCharging": "スマートフォンの充電中のみです。",
+  "serverAdvanced": "詳細設定",
+  "serverAdvancedWhy": "ネットワーク、アクセス、電力",
+  "serverStopped": "エージェントが停止しました",
+  "serverStoppedWhy": "アプリを開いている間だけ返事をします。タップすると再開します。",
+  "serverOtherMessengers": "ほかのメッセージアプリ",
+  "serverEmailNone": "エージェントがメールを読んで返信します"
 }

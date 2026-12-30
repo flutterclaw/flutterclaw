@@ -243,8 +243,8 @@
   "routinesMayPlace": "スマートフォンの現在地の代わりに、自分で選んだ場所をウェブページに伝えます。",
   "routinesMayPages": "タスクにアドレスが書かれたウェブサイトで、あなたとしてフォームに入力し、ボタンをタップします。",
   "routinesMayRefused": "このスマートフォンでは、FlutterClawにこの操作が許可されていません。スマートフォンの設定で許可してください。",
-  "routinesMayNoMail": "メールアカウントはまだ接続されていません。「サーバー」ページで接続してください。",
-  "routinesMayNoMessenger": "メッセージアプリがまだ接続されていません。「サーバー」ページで接続してください。",
+  "routinesMayNoMail": "メールアカウントはまだ接続されていません。「接続」で接続できます。",
+  "routinesMayNoMessenger": "メッセージアプリはまだ接続されていません。「接続」で接続できます。",
   "routinesMayNeeded": "この例に必要です",
   "routinesMayByRule": "全エージェント共通のルールで許可されています。",
   "routinesMayOff": "「使えるもの」でオフになっているため、{agent}はこれを実行できません。",
@@ -369,7 +369,7 @@
   "routinesKeyAsk": "新しいキーを作成しますか？",
   "routinesKeyWhy": "以前のキーは使えなくなります。新しいキーをプログラムに設定してください。",
   "routinesKeyLine": "プログラム用の行",
-  "routinesExampleLook": "30分ごとに見回る",
+  "routinesExampleLook": "やることがないか確認",
   "routinesExampleLookPrompt": "ワークスペースの HEARTBEAT.md を読み、その時点でやるべきことを、書かれているとおりに実行してください。やることも私が知っておくべきこともない場合は、[SILENT] と返信してください。",
-  "routinesExampleLookCost": "30分ごとの見回りでは、やることがなくても、AIプロバイダへの問い合わせが1日48回以上発生します。何かを待つルーティンは、それが起きたときだけ問い合わせます。"
+  "routinesExampleLookCost": "「やることがないか確認」は、何もやることがなくても、AIアカウントを1日に48回以上使います。"
 }

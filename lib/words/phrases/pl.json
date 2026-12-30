@@ -1491,5 +1491,14 @@
   "Run {command} on a connected device": "Wykonanie {command} na połączonym urządzeniu",
   "Run {command} on {device}": "Wykonanie {command} na urządzeniu {device}",
   "Asks another device to run a command.": "Prosi inne urządzenie o wykonanie polecenia.",
-  "{command} on {device}": "{command} na urządzeniu {device}"
+  "{command} on {device}": "{command} na urządzeniu {device}",
+  "It comes as a notification on this phone and as a message in your chat on {messenger}.": "Przyjdzie jako powiadomienie na ten telefon i jako wiadomość na Twoim czacie w aplikacji {messenger}.",
+  "Linux is not installed yet. Install it in the app under Connect, Advanced, Linux.": "Linux nie jest jeszcze zainstalowany. Zainstaluj go w aplikacji: „Połącz”, „Zaawansowane”, „Linux”.",
+  "Reminder: {title}": "Przypomnienie: {title}",
+  "It was for {time}. The phone could not send it earlier.": "Termin: {time}. Telefon nie mógł wysłać go wcześniej.",
+  "{company} is chosen for making pictures and is not connected.": "Do tworzenia obrazów wybrano dostawcę {company}, ale nie jest połączony.",
+  "Linux could not be set up. Try it in the app under Connect, Advanced, Linux.": "Nie udało się skonfigurować systemu Linux. Spróbuj w aplikacji: „Połącz”, „Zaawansowane”, „Linux”.",
+  "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. If I am your own agent, open the app on your phone and confirm that it is you. If not, I will tell you here once you are allowed.": "Dzień dobry. Odpowiadam tylko osobom, którym pozwala na to mój właściciel, i pytanie w Twojej sprawie już do niego trafiło. Twój kod: {code}. Jeśli jestem Twoim własnym agentem, otwórz aplikację na telefonie i potwierdź, że to Ty. Jeśli nie, dam Ci tu znać, gdy dostaniesz pozwolenie.",
+  "Somebody writes to your agent on {messenger}. If it is you, say so in the app: then it can remind you of things there and do everything else for you.": "Ktoś pisze do Twojego agenta w aplikacji {messenger}. Jeśli to Ty, potwierdź to w aplikacji na telefonie: wtedy agent będzie mógł tam przypominać Ci o różnych sprawach i robić dla Ciebie całą resztę.",
+  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "Teraz wiem, że to Ty. Tutaj też proś mnie o przypomnienia, kalendarz i wszystko inne."
 }

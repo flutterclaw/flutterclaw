@@ -35,5 +35,9 @@
   "noticeMessengerText": "確認するまで、そこでは誰にも返信されません。FlutterClawを開いて、問題を確認してください。",
   "noticeUnreachable": "エージェントに接続できません",
   "noticeUnreachableText": "現在、AndroidはFlutterClawの自動起動を許可していません。後でもう一度試します。アプリを一度開くと、すぐにエージェントに接続できます。",
-  "noticeUnreachableApple": "現在、iOSはFlutterClawのバックグラウンドでの動作を許可していません。アプリを一度開くと、エージェントが再び応答します。"
+  "noticeUnreachableApple": "現在、iOSはFlutterClawのバックグラウンドでの動作を許可していません。アプリを一度開くと、エージェントが再び応答します。",
+  "noticeStandby": "{agent}はいつでもそばにいます",
+  "noticeStandbyAll": "エージェントはいつでもそばにいます",
+  "noticeStandbyText": "いつでも話しかけてください。",
+  "noticeStandbyNext": "次回：{time} · {routine}"
 }

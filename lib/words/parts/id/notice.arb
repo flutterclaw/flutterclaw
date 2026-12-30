@@ -35,5 +35,9 @@
   "noticeMessengerText": "Tidak ada yang mendapat jawaban di sana sampai Anda memeriksanya. Buka FlutterClaw untuk melihat apa yang salah.",
   "noticeUnreachable": "Agen Anda tidak bisa dihubungi",
   "noticeUnreachableText": "Saat ini Android tidak mengizinkan FlutterClaw berjalan sendiri. Aplikasi akan mencoba lagi nanti. Jika Anda membuka aplikasi sekali, agen Anda bisa langsung dihubungi.",
-  "noticeUnreachableApple": "Saat ini iOS tidak mengizinkan FlutterClaw bekerja di latar belakang. Buka aplikasi sekali, dan agen Anda menjawab lagi."
+  "noticeUnreachableApple": "Saat ini iOS tidak mengizinkan FlutterClaw bekerja di latar belakang. Buka aplikasi sekali, dan agen Anda menjawab lagi.",
+  "noticeStandby": "{agent} siap membantu",
+  "noticeStandbyAll": "Agen Anda siap membantu",
+  "noticeStandbyText": "Tanya saja, kapan pun.",
+  "noticeStandbyNext": "Berikutnya: {time} · {routine}"
 }

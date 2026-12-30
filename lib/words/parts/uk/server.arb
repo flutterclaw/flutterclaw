@@ -136,5 +136,13 @@
   "serverSpaceFine": "Вільно: {size}",
   "serverSpaceLow": "Вільно лише {size}",
   "serverSpaceFull": "Немає вільного місця. Агенти не можуть працювати.",
-  "serverSpaceUnknown": "Телефон цього не повідомляє"
+  "serverSpaceUnknown": "Телефон цього не повідомляє",
+  "serverAlways": "Агенти відповідають, навіть коли застосунок закритий.",
+  "serverAlwaysCharging": "Лише поки телефон на зарядці.",
+  "serverAdvanced": "Додатково",
+  "serverAdvancedWhy": "Мережа, доступ і живлення",
+  "serverStopped": "Ваші агенти зупинені",
+  "serverStoppedWhy": "Вони відповідають, лише поки застосунок відкритий. Торкніться, щоб запустити їх знову.",
+  "serverOtherMessengers": "Інші месенджери",
+  "serverEmailNone": "Агенти читають вашу пошту й відповідають на листи"
 }

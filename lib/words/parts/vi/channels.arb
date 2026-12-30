@@ -192,11 +192,11 @@
   "channelsRefusedSignIn": "Máy chủ từ chối đăng nhập. Kiểm tra tên người dùng và mật khẩu.",
   "channelsRefusedAddress": "Không có signal-cli-rest-api ở địa chỉ này. Kiểm tra cổng.",
   "channelsFirst": "Cho biết bạn là ai",
-  "channelsFirstText": "Nhắn một tin bất kỳ cho bot trong {messenger}. Tin sẽ hiện ở đây. Chạm “Đây là tôi” cạnh đó.",
-  "channelsFirstDiscord": "Thêm bot vào một máy chủ bạn đang ở, rồi nhắn trực tiếp cho bot. Tin sẽ hiện ở đây. Chạm “Đây là tôi” cạnh đó.",
-  "channelsFirstSlack": "Tìm ứng dụng trong mục Apps của Slack và nhắn cho nó. Tin sẽ hiện ở đây. Chạm “Đây là tôi” cạnh đó.",
-  "channelsFirstSignal": "Nhắn tới số của máy chủ, hoặc vào “Ghi chú” trong Signal nếu đó là số của bạn. Khi tin hiện ở đây, chạm “Đây là tôi” cạnh đó.",
-  "channelsFirstWhatsapp": "Từ điện thoại của chính bạn, nhắn bất kỳ điều gì đến số này. Tin nhắn sẽ hiện ở đây. Chạm “Đây là tôi” bên cạnh.",
+  "channelsFirstText": "Nhắn một tin bất kỳ cho bot trong {messenger}. Sau đó tin sẽ hiện ở đây. Chạm “Đây là tôi”.",
+  "channelsFirstDiscord": "Thêm bot vào một máy chủ bạn đang ở, rồi nhắn trực tiếp cho bot. Sau đó tin sẽ hiện ở đây. Chạm “Đây là tôi”.",
+  "channelsFirstSlack": "Tìm ứng dụng trong mục Apps của Slack và nhắn cho nó. Sau đó tin sẽ hiện ở đây. Chạm “Đây là tôi”.",
+  "channelsFirstSignal": "Nhắn tới số đó, hoặc vào “Ghi chú” nếu đó là số của bạn. Khi tin hiện ở đây, chạm “Đây là tôi”.",
+  "channelsFirstWhatsapp": "Từ điện thoại của chính bạn, nhắn bất kỳ điều gì đến số này. Sau đó tin sẽ hiện ở đây. Chạm “Đây là tôi”.",
   "channelsFirstOpen": "Mở bot trong {messenger}",
   "channelsFirstSelf": "Nhắn cho trợ lý của bạn",
   "channelsFirstSelfText": "Trong WhatsApp, mở đoạn chat với chính mình và viết ở đó. Trợ lý trả lời ngay trong đó. Nếu muốn trợ lý trả lời cả người khác, hãy thêm họ ở bên dưới.",
@@ -277,5 +277,7 @@
   "channelsFaultNetwork": "Có thứ gì đó trong mạng này đang trả lời thay cho {messenger}. Hãy thử mạng khác.",
   "channelsOpenPage": "Mở {messenger}",
   "channelsNamed": "{name} ({id})",
-  "channelsGroupSome": "{count, plural, =0{Chỉ chủ sở hữu được nhắn} other{Chỉ chủ sở hữu và {count} người được nhắn}}"
+  "channelsGroupSome": "{count, plural, =0{Chỉ chủ sở hữu được nhắn} other{Chỉ chủ sở hữu và {count} người được nhắn}}",
+  "channelsMeCode": "Ai cũng có thể chọn bất kỳ tên nào. Hãy xem trong đoạn chat của chính bạn với trợ lý: mã {code} cũng phải có ở đó. Nếu không có thì đây là người khác.",
+  "channelsMeSent": "Ai cũng có thể chọn bất kỳ tên nào. Hãy xem trong đoạn chat của chính bạn với trợ lý: tin nhắn này cũng phải có ở đó, lúc {time}. Nếu không có thì đây là người khác."
 }

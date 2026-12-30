@@ -243,8 +243,8 @@
   "routinesMayPlace": "Web sayfasına telefonun bulunduğu yer yerine kendi seçtiği bir yeri bildirir.",
   "routinesMayPages": "Adresi görevinde yazan web sitelerinde sizin adınıza formları doldurur ve düğmelere dokunur.",
   "routinesMayRefused": "Bu telefon, FlutterClaw’un bunu yapmasına izin vermiyor. Telefonun ayarlarından izin verin.",
-  "routinesMayNoMail": "Henüz bağlı e-posta hesabı yok. “Sunucu” sayfasından bir tane bağlayın.",
-  "routinesMayNoMessenger": "Henüz bağlı mesajlaşma uygulaması yok. “Sunucu” sayfasından birini bağlayın.",
+  "routinesMayNoMail": "Henüz bağlı e-posta hesabı yok. Bunu “Bağla” bölümünden yapabilirsiniz.",
+  "routinesMayNoMessenger": "Henüz bağlı mesajlaşma uygulaması yok. Bunu “Bağla” bölümünden yapabilirsiniz.",
   "routinesMayNeeded": "Bu örnek için gerekli",
   "routinesMayByRule": "Tüm ajanlar için geçerli bir kural buna izin veriyor.",
   "routinesMayOff": "{agent} bunu yapamaz, çünkü “Neleri kullanabilir” bölümünde kapalı.",
@@ -369,7 +369,7 @@
   "routinesKeyAsk": "Yeni anahtar oluşturulsun mu?",
   "routinesKeyWhy": "Önceki anahtar artık çalışmaz. Yenisini programa verin.",
   "routinesKeyLine": "Program için satır",
-  "routinesExampleLook": "30 dakikada bir göz at",
+  "routinesExampleLook": "Yapılacak iş var mı bak",
   "routinesExampleLookPrompt": "Çalışma alanındaki HEARTBEAT.md dosyasını oku ve zamanı geldiği kadarıyla söylediklerini yap. Yapılacak bir şey ve bilmem gereken bir şey yoksa [SILENT] ile yanıtla.",
-  "routinesExampleLookCost": "30 dakikada bir göz atmak, yapılacak bir şey olmasa bile yapay zekâ sağlayıcısına günde 48 kez veya daha fazla sorar. Bir şeyi bekleyen rutin ise yalnızca o şey olduğunda sorar."
+  "routinesExampleLookCost": "“Yapılacak iş var mı bak”, sırada bir şey olmasa bile yapay zekâ hesabınızı günde 48 kez veya daha fazla kullanır."
 }

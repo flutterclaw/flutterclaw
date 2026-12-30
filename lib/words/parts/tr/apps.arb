@@ -45,6 +45,6 @@
   "appsAway": "Siz başında değilken",
   "appsWake": "Ekranı uyandır",
   "appsWakeMore": "Telefon bir kenarda dururken rutinler ve sizden gelen mesajlar için. Ajanlar o zaman diğer uygulamaları, kilidi siz açmışsınız gibi kullanır.",
-  "appsWakeOffMore": "Bunu yalnızca her zaman yanıt veren bir telefon yapar. “Sunucu” bölümünden açarsınız.",
+  "appsWakeOffMore": "Bunu yalnızca her zaman yanıt veren bir telefon yapar. “Bağla” bölümünden açarsınız.",
   "appsWakeLock": "PIN, desen veya parmak iziyle korunan telefon kilitli kalır ve siz kilidi açana kadar ajanlar diğer uygulamaları kullanamaz. Kaydırarak açılan kilit engel değildir."
 }

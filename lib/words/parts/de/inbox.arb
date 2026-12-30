@@ -96,5 +96,11 @@
   "inboxSenderNo": "Diese Person nicht",
   "inboxGroupNo": "Diese Gruppe nicht",
   "inboxSenderDone": "{name} kann jetzt deinen Agenten schreiben",
-  "inboxGroupDone": "Die Gruppe kann jetzt deinen Agenten schreiben"
+  "inboxGroupDone": "Die Gruppe kann jetzt deinen Agenten schreiben",
+  "inboxSenderName": "Name",
+  "inboxSenderSent": "Gesendet",
+  "inboxSenderFull": "Nur {count} Personen können gleichzeitig warten. Wenn keine davon du bist, beantworte zuerst diese und schreib deinem Agenten dann noch einmal.",
+  "inboxSenderMeWho": "Wenn du das selbst geschrieben hast, bestätige es. Dann macht dein Agent dort alles für dich, was er auch in der App macht, zum Beispiel Erinnerungen.",
+  "inboxSenderOther": "Nein, jemand anderes",
+  "inboxSenderMeDone": "Dein Agent kennt dich jetzt in {messenger}. Frag ihn dort noch einmal."
 }

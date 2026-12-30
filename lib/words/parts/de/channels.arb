@@ -192,11 +192,11 @@
   "channelsRefusedSignIn": "Der Server hat die Anmeldung abgelehnt. Prüfe Benutzer und Passwort.",
   "channelsRefusedAddress": "Unter dieser Adresse gibt es kein signal-cli-rest-api. Prüfe den Port.",
   "channelsFirst": "Zeig, wer du bist",
-  "channelsFirstText": "Schreib dem Bot in {messenger} eine beliebige Nachricht. Sie erscheint dann hier. Tippe daneben auf „Das bin ich“.",
-  "channelsFirstDiscord": "Füge den Bot zu einem Server hinzu, auf dem du bist, und schick ihm eine Direktnachricht. Sie erscheint dann hier. Tippe daneben auf „Das bin ich“.",
-  "channelsFirstSlack": "Finde die App in Slack unter Apps und schick ihr eine Nachricht. Sie erscheint dann hier. Tippe daneben auf „Das bin ich“.",
-  "channelsFirstSignal": "Schreib an seine Nummer, oder an „Notiz an mich“, wenn es deine eigene ist. Erscheint die Nachricht hier, tippe daneben auf „Das bin ich“.",
-  "channelsFirstWhatsapp": "Schreibe von deinem eigenen Telefon irgendeine Nachricht an diese Nummer. Sie erscheint dann hier. Tippe daneben auf „Das bin ich“.",
+  "channelsFirstText": "Schreib dem Bot in {messenger} eine beliebige Nachricht. Sie erscheint dann hier. Tippe auf „Das bin ich“.",
+  "channelsFirstDiscord": "Füge den Bot einem Server hinzu, auf dem du bist, und schick ihm dann eine Direktnachricht. Sie erscheint dann hier. Tippe auf „Das bin ich“.",
+  "channelsFirstSlack": "Such die App in Slack unter Apps und schick ihr eine Nachricht. Sie erscheint dann hier. Tippe auf „Das bin ich“.",
+  "channelsFirstSignal": "Schreib an seine Nummer, oder an „Notiz an mich“, wenn es deine eigene ist. Erscheint die Nachricht hier, tippe auf „Das bin ich“.",
+  "channelsFirstWhatsapp": "Schreib von deinem eigenen Telefon eine beliebige Nachricht an diese Nummer. Sie erscheint dann hier. Tippe auf „Das bin ich“.",
   "channelsFirstOpen": "Bot in {messenger} öffnen",
   "channelsFirstSelf": "Schreibe deinem Agenten",
   "channelsFirstSelfText": "Öffne in WhatsApp den Chat mit dir selbst und schreibe dort. Dein Agent antwortet darin. Soll er auch anderen antworten, füge sie unten hinzu.",
@@ -277,5 +277,7 @@
   "channelsFaultNetwork": "Etwas in diesem Netzwerk antwortet anstelle von {messenger}. Versuche ein anderes Netzwerk.",
   "channelsOpenPage": "{messenger} öffnen",
   "channelsNamed": "{name} ({id})",
-  "channelsGroupSome": "{count, plural, =0{Nur Besitzer dürfen schreiben} one{Nur Besitzer und {count} Person dürfen schreiben} other{Nur Besitzer und {count} Personen dürfen schreiben}}"
+  "channelsGroupSome": "{count, plural, =0{Nur Besitzer dürfen schreiben} one{Nur Besitzer und {count} Person dürfen schreiben} other{Nur Besitzer und {count} Personen dürfen schreiben}}",
+  "channelsMeCode": "Jeder kann jeden beliebigen Namen wählen. Sieh in deinem eigenen Chat mit deinem Agenten nach: Der Code {code} muss auch dort stehen. Steht er nicht dort, ist es jemand anderes.",
+  "channelsMeSent": "Jeder kann jeden beliebigen Namen wählen. Sieh in deinem eigenen Chat mit deinem Agenten nach: Diese Nachricht muss auch dort stehen, von {time}. Steht sie nicht dort, ist es jemand anderes."
 }

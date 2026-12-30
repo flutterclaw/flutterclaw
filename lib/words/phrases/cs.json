@@ -1491,5 +1491,14 @@
   "Run {command} on a connected device": "Spustit {command} na připojeném zařízení",
   "Run {command} on {device}": "Spustit {command} na zařízení {device}",
   "Asks another device to run a command.": "Žádá jiné zařízení o spuštění příkazu.",
-  "{command} on {device}": "{command} na zařízení {device}"
+  "{command} on {device}": "{command} na zařízení {device}",
+  "It comes as a notification on this phone and as a message in your chat on {messenger}.": "Přijde jako oznámení v tomto telefonu a jako zpráva ve vašem chatu v aplikaci {messenger}.",
+  "Linux is not installed yet. Install it in the app under Connect, Advanced, Linux.": "Linux ještě není nainstalovaný. Nainstalujte ho v aplikaci v části Připojit, Pokročilé, Linux.",
+  "Reminder: {title}": "Připomínka: {title}",
+  "It was for {time}. The phone could not send it earlier.": "Mělo to přijít v tento čas: {time}. Telefon to nemohl poslat dřív.",
+  "{company} is chosen for making pictures and is not connected.": "Pro vytváření obrázků je zvolený poskytovatel {company}, ale není připojený.",
+  "Linux could not be set up. Try it in the app under Connect, Advanced, Linux.": "Linux se nepodařilo nastavit. Zkuste to v aplikaci v části Připojit, Pokročilé, Linux.",
+  "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. If I am your own agent, open the app on your phone and confirm that it is you. If not, I will tell you here once you are allowed.": "Dobrý den. Odpovídám jen lidem, které povolil můj vlastník, a na vás jsem se ho zeptal. Váš kód je {code}. Jestli jsem váš vlastní agent, otevřete aplikaci v telefonu a potvrďte, že jste to vy. Jestli ne, dám vám tady vědět, až budete mít povolení.",
+  "Somebody writes to your agent on {messenger}. If it is you, say so in the app: then it can remind you of things there and do everything else for you.": "Někdo píše vašemu agentovi v aplikaci {messenger}. Jestli jste to vy, potvrďte to v aplikaci: agent vám tam pak může věci připomínat a dělat pro vás i všechno ostatní.",
+  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "Teď už vím, že jste to vy. I tady si mě můžete říct o připomínky, kalendář a všechno ostatní."
 }

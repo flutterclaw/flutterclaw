@@ -35,5 +35,9 @@
   "noticeMessengerText": "내가 확인할 때까지 그곳에서는 아무도 답을 받지 못해요. FlutterClaw를 열어 무엇이 문제인지 확인하세요.",
   "noticeUnreachable": "에이전트에 연결할 수 없어요",
   "noticeUnreachableText": "지금은 Android에서 FlutterClaw의 자동 시작을 허용하지 않아요. 나중에 다시 시도해요. 앱을 한 번 열면 바로 에이전트에 연결할 수 있어요.",
-  "noticeUnreachableApple": "지금은 iOS가 FlutterClaw의 백그라운드 작동을 허용하지 않아요. 앱을 한 번 열면 에이전트가 다시 답해요."
+  "noticeUnreachableApple": "지금은 iOS가 FlutterClaw의 백그라운드 작동을 허용하지 않아요. 앱을 한 번 열면 에이전트가 다시 답해요.",
+  "noticeStandby": "{agent}, 여기 있어요",
+  "noticeStandbyAll": "에이전트가 여기 있어요",
+  "noticeStandbyText": "언제든 물어보세요.",
+  "noticeStandbyNext": "다음: {time} · {routine}"
 }

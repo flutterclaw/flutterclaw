@@ -113,7 +113,7 @@
   "agentsCreate": "{name} maken",
   "agentsSoulLater": "Je kunt dit later allemaal wijzigen.",
   "agentsModelMore": "Het model bepaalt hoe goed een agent je begrijpt, hoe snel die is en wat het kost.",
-  "agentsModelShared": "Standaardmodel",
+  "agentsModelShared": "Hetzelfde als alle agents",
   "agentsModelOwn": "Een eigen model",
   "agentsModelOwnMore": "Kies een model alleen voor deze agent",
   "agentsModelNoAccount": "{name} heeft een account bij een AI-aanbieder nodig.",
@@ -338,5 +338,9 @@
   "agentsFileEmpty": "Dit bestand is leeg",
   "agentsFileCut": "Dit is alleen het begin: {shown} van {size}.",
   "agentsFileLook": "{name} op volledig scherm tonen",
-  "agentsFileBroken": "Deze afbeelding kan niet worden getoond"
+  "agentsFileBroken": "Deze afbeelding kan niet worden getoond",
+  "agentsAdvanced": "Geavanceerd",
+  "agentsAdvancedMore": "Bestanden, model en wat hij mag doen",
+  "agentsModelAdvanced": "Andere modellen die het overnemen, lange taken, stijl van antwoorden",
+  "agentsFallbackGone": "Het account van {model} is niet gekoppeld"
 }

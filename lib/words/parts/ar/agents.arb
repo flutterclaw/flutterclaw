@@ -113,7 +113,7 @@
   "agentsCreate": "إنشاء {name}",
   "agentsSoulLater": "يمكنك تغيير كل هذا لاحقًا.",
   "agentsModelMore": "يحدد النموذج مدى فهم الوكيل لك وسرعته وتكلفته.",
-  "agentsModelShared": "النموذج الافتراضي",
+  "agentsModelShared": "مثل بقية الوكلاء",
   "agentsModelOwn": "نموذج خاص به",
   "agentsModelOwnMore": "اختر نموذجًا لهذا الوكيل وحده",
   "agentsModelNoAccount": "يحتاج {name} إلى حساب لدى مزوّد ذكاء اصطناعي.",
@@ -338,5 +338,9 @@
   "agentsFileEmpty": "هذا الملف فارغ",
   "agentsFileCut": "هذه بداية الملف فقط: {shown} من {size}.",
   "agentsFileLook": "عرض {name} بملء الشاشة",
-  "agentsFileBroken": "تعذّر عرض هذه الصورة"
+  "agentsFileBroken": "تعذّر عرض هذه الصورة",
+  "agentsAdvanced": "متقدم",
+  "agentsAdvancedMore": "الملفات والنموذج وما يمكنه فعله",
+  "agentsModelAdvanced": "نماذج أخرى تحل محلّه، المهام الطويلة، أسلوب الإجابات",
+  "agentsFallbackGone": "حساب {model} غير مرتبط"
 }

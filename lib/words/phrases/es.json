@@ -1491,5 +1491,14 @@
   "Run {command} on a connected device": "Ejecutar {command} en un dispositivo conectado",
   "Run {command} on {device}": "Ejecutar {command} en {device}",
   "Asks another device to run a command.": "Pide a otro dispositivo que ejecute un comando.",
-  "{command} on {device}": "{command} en {device}"
+  "{command} on {device}": "{command} en {device}",
+  "It comes as a notification on this phone and as a message in your chat on {messenger}.": "Te llega como notificación a este teléfono y como mensaje a tu chat en {messenger}.",
+  "Linux is not installed yet. Install it in the app under Connect, Advanced, Linux.": "Linux aún no está instalado. Instálalo en la app, en Conectar, Avanzado, Linux.",
+  "Reminder: {title}": "Recordatorio: {title}",
+  "It was for {time}. The phone could not send it earlier.": "Era para {time}. El teléfono no pudo enviarlo antes.",
+  "{company} is chosen for making pictures and is not connected.": "Elegiste {company} para crear imágenes, pero no hay conexión con esa cuenta.",
+  "Linux could not be set up. Try it in the app under Connect, Advanced, Linux.": "No se pudo configurar Linux. Inténtalo en la app, en Conectar, Avanzado, Linux.",
+  "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. If I am your own agent, open the app on your phone and confirm that it is you. If not, I will tell you here once you are allowed.": "Hola. Solo respondo a las personas que mi propietario ha permitido, y le he preguntado por ti. Tu código es {code}. Si soy tu propio agente, abre la app en tu teléfono y confirma que eres tú. Si no, te avisaré aquí cuando tengas permiso.",
+  "Somebody writes to your agent on {messenger}. If it is you, say so in the app: then it can remind you of things there and do everything else for you.": "Alguien escribe a tu agente en {messenger}. Si eres tú, dilo en la app: así podrá recordarte cosas allí y hacer todo lo demás por ti.",
+  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "Ahora sé que eres tú. Pídeme recordatorios, tu calendario y todo lo demás también aquí."
 }

@@ -1491,5 +1491,14 @@
   "Run {command} on a connected device": "Выполнить {command} на подключённом устройстве",
   "Run {command} on {device}": "Выполнить {command} на {device}",
   "Asks another device to run a command.": "Просит другое устройство выполнить команду.",
-  "{command} on {device}": "{command} на {device}"
+  "{command} on {device}": "{command} на {device}",
+  "It comes as a notification on this phone and as a message in your chat on {messenger}.": "Оно придёт уведомлением на этот телефон и сообщением в ваш чат в {messenger}.",
+  "Linux is not installed yet. Install it in the app under Connect, Advanced, Linux.": "Linux ещё не установлен. Установите его в приложении: «Подключить», «Дополнительно», «Linux».",
+  "Reminder: {title}": "Напоминание: {title}",
+  "It was for {time}. The phone could not send it earlier.": "Назначенное время: {time}. Телефон не смог отправить его раньше.",
+  "{company} is chosen for making pictures and is not connected.": "Для создания картинок выбран провайдер {company}, но он не подключён.",
+  "Linux could not be set up. Try it in the app under Connect, Advanced, Linux.": "Не удалось настроить Linux. Попробуйте в приложении: «Подключить», «Дополнительно», «Linux».",
+  "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. If I am your own agent, open the app on your phone and confirm that it is you. If not, I will tell you here once you are allowed.": "Здравствуйте. Я отвечаю только тем, кому разрешил мой владелец, и запрос о вас ему уже отправлен. Ваш код: {code}. Если я ваш собственный агент, откройте приложение на телефоне и подтвердите, что это вы. Если нет, я сообщу здесь, когда вам разрешат.",
+  "Somebody writes to your agent on {messenger}. If it is you, say so in the app: then it can remind you of things there and do everything else for you.": "Кто-то пишет вашему агенту в {messenger}. Если это вы, подтвердите это в приложении: тогда он сможет напоминать вам там о делах и делать для вас всё остальное.",
+  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "Теперь я знаю, что это вы. Просите меня и здесь о напоминаниях, календаре и обо всём остальном."
 }

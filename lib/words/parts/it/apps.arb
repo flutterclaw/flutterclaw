@@ -45,6 +45,6 @@
   "appsAway": "Quando non ci sei",
   "appsWake": "Accendere lo schermo",
   "appsWakeMore": "Per le routine e i tuoi messaggi mentre nessuno usa il telefono. Gli agenti usano allora le altre app come se lo avessi sbloccato tu.",
-  "appsWakeOffMore": "Lo fa solo un telefono che risponde sempre. Si attiva in “Server”.",
+  "appsWakeOffMore": "Lo fa solo un telefono che risponde sempre. Si attiva in “Collega”.",
   "appsWakeLock": "Un telefono con PIN, sequenza o impronta resta bloccato, e gli agenti non possono usare altre app finché non lo sblocchi. Un blocco che si apre scorrendo il dito non è un ostacolo."
 }

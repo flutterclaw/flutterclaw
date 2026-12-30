@@ -18,7 +18,7 @@
   "askOffline": "Manca il collegamento con {machine}. Potrai rispondere quando tornerà disponibile.",
   "askForChat": "Consenti in questa chat",
   "askAlways": "Consenti sempre",
-  "askCoversAlways": "D’ora in poi è consentito: {what}. Puoi revocare il permesso nella pagina dell’agente, in “Quando chiede il permesso”.",
+  "askCoversAlways": "D’ora in poi è consentito: {what}. Puoi revocare il permesso nella pagina dell’agente, in “Avanzate”, poi “Quando chiede il permesso”.",
   "askCoversChat": "In questa chat è consentito: {what}.",
   "askCoversAnything": "tutto ciò che è di questo tipo",
   "askRunsOn": "Viene eseguito su {place}",

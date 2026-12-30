@@ -57,5 +57,6 @@
   "appOwnerBackup": "Ajanlarınızın yedeğini alır.",
   "appOwnerErase": "FlutterClaw’daki her şeyi siler.",
   "appOwnerAccess": "Başkalarının ajanlarınızı kullanmasına izin verir.",
-  "appOwnerRestore": "Her şeyin yerine bir yedeği koyar."
+  "appOwnerRestore": "Her şeyin yerine bir yedeği koyar.",
+  "appConnect": "Bağla"
 }

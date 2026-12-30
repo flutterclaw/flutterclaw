@@ -243,8 +243,8 @@
   "routinesMayPlace": "Sdělí webové stránce místo, které si sám zvolí, místo skutečné polohy telefonu.",
   "routinesMayPages": "Vaším jménem vyplňuje formuláře a klepe na tlačítka na webech, jejichž adresy jsou v zadání.",
   "routinesMayRefused": "Tento telefon to aplikaci FlutterClaw nedovoluje. Povolte to v nastavení telefonu.",
-  "routinesMayNoMail": "Zatím není připojený žádný e-mailový účet. Připojte ho na stránce „Server“.",
-  "routinesMayNoMessenger": "Zatím není připojena žádná komunikační aplikace. Připojte ji na stránce „Server“.",
+  "routinesMayNoMail": "Zatím není připojený žádný e-mailový účet. Můžete to udělat v části „Připojit“.",
+  "routinesMayNoMessenger": "Zatím není připojená žádná komunikační aplikace. Můžete to udělat v části „Připojit“.",
   "routinesMayNeeded": "Tento příklad to potřebuje",
   "routinesMayByRule": "Povoluje to pravidlo pro všechny agenty.",
   "routinesMayOff": "{agent} to nemůže dělat, protože je to vypnuté v části „Co smí používat“.",
@@ -369,7 +369,7 @@
   "routinesKeyAsk": "Vytvořit nový klíč?",
   "routinesKeyWhy": "Dřívější klíč přestane fungovat. Dejte programu nový.",
   "routinesKeyLine": "Řádek pro program",
-  "routinesExampleLook": "Rozhlédnout se každých 30 minut",
+  "routinesExampleLook": "Zkontrolovat, co je potřeba udělat",
   "routinesExampleLookPrompt": "Přečti HEARTBEAT.md v pracovním prostoru a udělej, co v něm stojí, pokud už na to přišel čas. Pokud není co dělat ani nic, o čem je potřeba mi dát vědět, odpověz [SILENT].",
-  "routinesExampleLookCost": "Rozhlížení každých 30 minut znamená nejméně 48 dotazů na poskytovatele AI denně, i když není co dělat. Rutina, která na něco čeká, se ptá, jen když se to stane."
+  "routinesExampleLookCost": "„Zkontrolovat, co je potřeba udělat“ použije váš účet AI 48krát denně nebo víckrát, i když není nic na řadě."
 }

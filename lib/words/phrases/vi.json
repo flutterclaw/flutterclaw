@@ -1491,5 +1491,14 @@
   "Run {command} on a connected device": "Chạy {command} trên một thiết bị đã kết nối",
   "Run {command} on {device}": "Chạy {command} trên {device}",
   "Asks another device to run a command.": "Yêu cầu thiết bị khác chạy một lệnh.",
-  "{command} on {device}": "{command} trên {device}"
+  "{command} on {device}": "{command} trên {device}",
+  "It comes as a notification on this phone and as a message in your chat on {messenger}.": "Lời nhắc đến dưới dạng thông báo trên điện thoại này và tin nhắn trong đoạn chat của bạn trên {messenger}.",
+  "Linux is not installed yet. Install it in the app under Connect, Advanced, Linux.": "Chưa cài Linux. Hãy cài trong ứng dụng ở Kết nối, Nâng cao, Linux.",
+  "Reminder: {title}": "Lời nhắc: {title}",
+  "It was for {time}. The phone could not send it earlier.": "Lời nhắc này hẹn lúc {time}. Điện thoại không gửi sớm hơn được.",
+  "{company} is chosen for making pictures and is not connected.": "{company} được chọn để tạo ảnh nhưng chưa được kết nối.",
+  "Linux could not be set up. Try it in the app under Connect, Advanced, Linux.": "Không thiết lập được Linux. Hãy thử trong ứng dụng ở Kết nối, Nâng cao, Linux.",
+  "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. If I am your own agent, open the app on your phone and confirm that it is you. If not, I will tell you here once you are allowed.": "Xin chào. Tôi chỉ trả lời những người được chủ của tôi cho phép, và tôi đã hỏi về bạn. Mã của bạn là {code}. Nếu tôi là trợ lý của chính bạn, hãy mở ứng dụng trên điện thoại và xác nhận đó là bạn. Nếu không, tôi sẽ báo cho bạn ở đây khi bạn được cho phép.",
+  "Somebody writes to your agent on {messenger}. If it is you, say so in the app: then it can remind you of things there and do everything else for you.": "Có người đang nhắn cho trợ lý của bạn trên {messenger}. Nếu đó là bạn, hãy xác nhận trong ứng dụng: khi đó trợ lý có thể nhắc việc cho bạn ở đó và làm mọi việc khác cho bạn.",
+  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "Giờ tôi biết đó là bạn. Ở đây bạn cũng có thể nhờ tôi về lời nhắc, lịch và mọi việc khác."
 }

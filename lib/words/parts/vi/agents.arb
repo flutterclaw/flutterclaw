@@ -113,7 +113,7 @@
   "agentsCreate": "Tạo {name}",
   "agentsSoulLater": "Bạn có thể thay đổi tất cả những điều này sau.",
   "agentsModelMore": "Mô hình quyết định trợ lý hiểu bạn tốt đến đâu, nhanh chậm ra sao và tốn bao nhiêu.",
-  "agentsModelShared": "Mô hình mặc định",
+  "agentsModelShared": "Giống mọi trợ lý",
   "agentsModelOwn": "Mô hình riêng",
   "agentsModelOwnMore": "Chọn mô hình chỉ cho trợ lý này",
   "agentsModelNoAccount": "{name} cần một tài khoản ở nhà cung cấp AI.",
@@ -338,5 +338,9 @@
   "agentsFileEmpty": "Tệp này trống",
   "agentsFileCut": "Đây chỉ là phần đầu: {shown} trên {size}.",
   "agentsFileLook": "Xem {name} toàn màn hình",
-  "agentsFileBroken": "Không hiển thị được hình này"
+  "agentsFileBroken": "Không hiển thị được hình này",
+  "agentsAdvanced": "Nâng cao",
+  "agentsAdvancedMore": "Tệp, mô hình và những gì được làm",
+  "agentsModelAdvanced": "Mô hình khác thay thế, việc dài, kiểu trả lời",
+  "agentsFallbackGone": "Tài khoản của {model} chưa được kết nối"
 }

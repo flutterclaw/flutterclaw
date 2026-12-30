@@ -18,7 +18,7 @@
   "askOffline": "{machine}에 연결되어 있지 않아요. 다시 연결되면 답할 수 있어요.",
   "askForChat": "이 채팅에서 허용",
   "askAlways": "항상 허용",
-  "askCoversAlways": "이제부터 항상 허용되는 작업: {what}. 에이전트 페이지의 “먼저 물어보기”에서 허용을 취소할 수 있어요.",
+  "askCoversAlways": "이제부터 항상 허용되는 작업: {what}. 에이전트 페이지의 “고급”에서 “먼저 물어보기”로 가면 허용을 취소할 수 있어요.",
   "askCoversChat": "이 채팅에서 허용되는 작업: {what}.",
   "askCoversAnything": "이런 종류의 모든 작업",
   "askRunsOn": "{place}에서 실행",

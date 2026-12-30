@@ -136,5 +136,13 @@
   "serverSpaceFine": "可用 {size}",
   "serverSpaceLow": "仅剩 {size} 可用",
   "serverSpaceFull": "空间已满。智能体无法工作。",
-  "serverSpaceUnknown": "手机未提供信息"
+  "serverSpaceUnknown": "手机未提供信息",
+  "serverAlways": "即使应用已关闭，你的智能体也会回复。",
+  "serverAlwaysCharging": "仅在手机充电时。",
+  "serverAdvanced": "高级",
+  "serverAdvancedWhy": "网络、访问权限和耗电",
+  "serverStopped": "你的智能体已停止",
+  "serverStoppedWhy": "它们只在应用打开时回复。点按即可重新启动。",
+  "serverOtherMessengers": "其他通讯应用",
+  "serverEmailNone": "智能体阅读并回复你的邮件"
 }

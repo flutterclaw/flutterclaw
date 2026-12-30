@@ -1491,5 +1491,14 @@
   "Run {command} on a connected device": "연결된 기기에서 {command} 실행하기",
   "Run {command} on {device}": "{device}에서 {command} 실행하기",
   "Asks another device to run a command.": "다른 기기에 명령어 실행을 요청해요.",
-  "{command} on {device}": "{device}에서 {command}"
+  "{command} on {device}": "{device}에서 {command}",
+  "It comes as a notification on this phone and as a message in your chat on {messenger}.": "이 휴대폰의 알림과 {messenger}의 내 채팅 메시지로 와요.",
+  "Linux is not installed yet. Install it in the app under Connect, Advanced, Linux.": "아직 Linux가 설치되지 않았어요. 앱의 “연결”, “고급”, “Linux”에서 설치하세요.",
+  "Reminder: {title}": "미리 알림: {title}",
+  "It was for {time}. The phone could not send it earlier.": "원래 예정 시간: {time}. 휴대폰이 더 일찍 보낼 수 없었어요.",
+  "{company} is chosen for making pictures and is not connected.": "이미지 만들기에 선택된 제공업체({company})가 연결되어 있지 않아요.",
+  "Linux could not be set up. Try it in the app under Connect, Advanced, Linux.": "Linux를 설정하지 못했어요. 앱의 “연결”, “고급”, “Linux”에서 해 보세요.",
+  "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. If I am your own agent, open the app on your phone and confirm that it is you. If not, I will tell you here once you are allowed.": "안녕하세요. 저는 소유자가 허용한 사람에게만 답해요. 그래서 소유자에게 물어봤어요. 코드: {code}. 제가 직접 쓰는 에이전트라면 휴대폰에서 앱을 열고 본인임을 확인해 주세요. 그렇지 않다면 허용되는 대로 여기에서 알려 드릴게요.",
+  "Somebody writes to your agent on {messenger}. If it is you, say so in the app: then it can remind you of things there and do everything else for you.": "{messenger}에서 누군가 에이전트에게 메시지를 보내고 있어요. 본인이라면 앱에서 알려 주세요. 그러면 거기에서도 미리 알림을 주고 다른 모든 일도 해 줄 수 있어요.",
+  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "이제 본인인 걸 알았어요. 미리 알림, 캘린더 등 무엇이든 여기에서도 요청하세요."
 }

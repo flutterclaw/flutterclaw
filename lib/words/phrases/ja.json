@@ -1491,5 +1491,14 @@
   "Run {command} on a connected device": "接続されているデバイスで{command}を実行する",
   "Run {command} on {device}": "{device}で{command}を実行する",
   "Asks another device to run a command.": "別のデバイスにコマンドの実行を依頼します。",
-  "{command} on {device}": "{device}の{command}"
+  "{command} on {device}": "{device}の{command}",
+  "It comes as a notification on this phone and as a message in your chat on {messenger}.": "このスマートフォンの通知と、{messenger}のあなたのチャットへのメッセージで届きます。",
+  "Linux is not installed yet. Install it in the app under Connect, Advanced, Linux.": "Linuxはまだインストールされていません。アプリの「接続」「詳細設定」「Linux」でインストールしてください。",
+  "Reminder: {title}": "リマインダー：{title}",
+  "It was for {time}. The phone could not send it earlier.": "{time}の予定でした。スマートフォンはそれより早く送れませんでした。",
+  "{company} is chosen for making pictures and is not connected.": "画像作成には{company}が選ばれていますが、接続されていません。",
+  "Linux could not be set up. Try it in the app under Connect, Advanced, Linux.": "Linuxをセットアップできませんでした。アプリの「接続」「詳細設定」「Linux」で試してください。",
+  "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. If I am your own agent, open the app on your phone and confirm that it is you. If not, I will tell you here once you are allowed.": "こんにちは。私はオーナーが許可した人にだけ返事をします。あなたのことは確認中です。あなたのコードは{code}です。私があなた自身のエージェントなら、スマートフォンでアプリを開き、本人であることを確認してください。そうでない場合は、許可されたらここでお知らせします。",
+  "Somebody writes to your agent on {messenger}. If it is you, say so in the app: then it can remind you of things there and do everything else for you.": "{messenger}で誰かがあなたのエージェントにメッセージを送っています。あなた自身なら、アプリでそう伝えてください。そうすれば、そこでもリマインドやほかのすべてのことができるようになります。",
+  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "あなただと分かりました。リマインダーやカレンダーなど、何でもここでも頼んでください。"
 }

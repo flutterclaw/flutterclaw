@@ -113,7 +113,7 @@
   "agentsCreate": "สร้าง {name}",
   "agentsSoulLater": "คุณเปลี่ยนทั้งหมดนี้ได้ภายหลัง",
   "agentsModelMore": "โมเดลเป็นตัวกำหนดว่าเอเจนต์เข้าใจคุณได้ดีแค่ไหน เร็วแค่ไหน และมีค่าใช้จ่ายเท่าใด",
-  "agentsModelShared": "โมเดลเริ่มต้น",
+  "agentsModelShared": "เหมือนเอเจนต์ทุกตัว",
   "agentsModelOwn": "โมเดลของตัวเอง",
   "agentsModelOwnMore": "เลือกโมเดลสำหรับเอเจนต์นี้โดยเฉพาะ",
   "agentsModelNoAccount": "{name} ต้องมีบัญชีกับผู้ให้บริการ AI",
@@ -338,5 +338,9 @@
   "agentsFileEmpty": "ไฟล์นี้ว่างเปล่า",
   "agentsFileCut": "นี่เป็นเพียงส่วนต้น: {shown} จาก {size}",
   "agentsFileLook": "แสดง {name} เต็มหน้าจอ",
-  "agentsFileBroken": "แสดงรูปภาพนี้ไม่ได้"
+  "agentsFileBroken": "แสดงรูปภาพนี้ไม่ได้",
+  "agentsAdvanced": "ขั้นสูง",
+  "agentsAdvancedMore": "ไฟล์ โมเดล และสิ่งที่ทำได้",
+  "agentsModelAdvanced": "โมเดลอื่นที่ทำแทน งานที่ใช้เวลานาน รูปแบบคำตอบ",
+  "agentsFallbackGone": "ยังไม่ได้เชื่อมต่อบัญชีของ {model}"
 }

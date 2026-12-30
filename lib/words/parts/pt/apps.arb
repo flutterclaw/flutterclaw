@@ -45,6 +45,6 @@
   "appsAway": "Quando você não está",
   "appsWake": "Acender a tela",
   "appsWakeMore": "Para rotinas e para suas mensagens enquanto ninguém usa o celular. Os agentes então usam outros apps como se você tivesse desbloqueado o celular.",
-  "appsWakeOffMore": "Só um celular que responde o tempo todo faz isso. Você ativa essa opção em “Servidor”.",
+  "appsWakeOffMore": "Só um celular que responde o tempo todo faz isso. Você ativa essa opção em “Conectar”.",
   "appsWakeLock": "Um celular com PIN, padrão ou impressão digital continua bloqueado, e os agentes não podem usar outros apps até você desbloqueá-lo. Um bloqueio que abre ao deslizar não é obstáculo."
 }

@@ -1491,5 +1491,14 @@
   "Run {command} on a connected device": "Eseguire {command} su un dispositivo collegato",
   "Run {command} on {device}": "Eseguire {command} su {device}",
   "Asks another device to run a command.": "Chiede a un altro dispositivo di eseguire un comando.",
-  "{command} on {device}": "{command} su {device}"
+  "{command} on {device}": "{command} su {device}",
+  "It comes as a notification on this phone and as a message in your chat on {messenger}.": "Arriva come notifica su questo telefono e come messaggio nella tua chat su {messenger}.",
+  "Linux is not installed yet. Install it in the app under Connect, Advanced, Linux.": "Linux non è ancora installato. Installalo nell’app in Collega, Avanzate, Linux.",
+  "Reminder: {title}": "Promemoria: {title}",
+  "It was for {time}. The phone could not send it earlier.": "Era per {time}. Il telefono non ha potuto inviarlo prima.",
+  "{company} is chosen for making pictures and is not connected.": "Hai scelto {company} per creare immagini, ma l’account non è collegato.",
+  "Linux could not be set up. Try it in the app under Connect, Advanced, Linux.": "Non è stato possibile configurare Linux. Riprova nell’app in Collega, Avanzate, Linux.",
+  "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. If I am your own agent, open the app on your phone and confirm that it is you. If not, I will tell you here once you are allowed.": "Ciao. Rispondo solo alle persone consentite dal mio proprietario, e ho chiesto di te. Il tuo codice è {code}. Se sono il tuo agente, apri l’app sul telefono e conferma che sei tu. Altrimenti ti avviserò qui quando avrai il permesso.",
+  "Somebody writes to your agent on {messenger}. If it is you, say so in the app: then it can remind you of things there and do everything else for you.": "Qualcuno scrive al tuo agente su {messenger}. Se sei tu, dillo nell’app: così potrà ricordarti le cose lì e fare tutto il resto per te.",
+  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "Ora so che sei tu. Chiedimi promemoria, il calendario e tutto il resto anche qui."
 }

@@ -136,5 +136,13 @@
   "serverSpaceFine": "Wolne: {size}",
   "serverSpaceLow": "Wolne tylko {size}",
   "serverSpaceFull": "Brak miejsca. Agenci nie mogą pracować.",
-  "serverSpaceUnknown": "Telefon tego nie podaje"
+  "serverSpaceUnknown": "Telefon tego nie podaje",
+  "serverAlways": "Agenci odpowiadają, nawet gdy aplikacja jest zamknięta.",
+  "serverAlwaysCharging": "Tylko gdy telefon się ładuje.",
+  "serverAdvanced": "Zaawansowane",
+  "serverAdvancedWhy": "Sieć, dostęp i zasilanie",
+  "serverStopped": "Twoi agenci przestali działać",
+  "serverStoppedWhy": "Odpowiadają tylko przy otwartej aplikacji. Stuknij, aby uruchomić ich ponownie.",
+  "serverOtherMessengers": "Inne komunikatory",
+  "serverEmailNone": "Agenci czytają Twoją pocztę i na nią odpowiadają"
 }

@@ -57,5 +57,6 @@
   "appOwnerBackup": "Maakt een back-up van je agents.",
   "appOwnerErase": "Verwijdert alles in FlutterClaw.",
   "appOwnerAccess": "Laat anderen je agents gebruiken.",
-  "appOwnerRestore": "Vervangt alles door een back-up."
+  "appOwnerRestore": "Vervangt alles door een back-up.",
+  "appConnect": "Koppelen"
 }

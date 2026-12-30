@@ -243,8 +243,8 @@
   "routinesMayPlace": "Podaje stronie internetowej miejsce, które sama wybiera, zamiast położenia telefonu.",
   "routinesMayPages": "W Twoim imieniu wypełnia formularze i dotyka przycisków w witrynach, których adresy są w zadaniu.",
   "routinesMayRefused": "Ten telefon nie pozwala na to aplikacji FlutterClaw. Zezwól na to w ustawieniach telefonu.",
-  "routinesMayNoMail": "Nie połączono jeszcze żadnego konta e-mail. Połącz je na stronie „Serwer”.",
-  "routinesMayNoMessenger": "Żaden komunikator nie jest jeszcze połączony. Połącz go na stronie „Serwer”.",
+  "routinesMayNoMail": "Nie połączono jeszcze konta e-mail. Możesz to zrobić na stronie „Połącz”.",
+  "routinesMayNoMessenger": "Żaden komunikator nie jest jeszcze połączony. Możesz to zrobić na stronie „Połącz”.",
   "routinesMayNeeded": "Ten przykład tego wymaga",
   "routinesMayByRule": "Zezwala na to reguła dla wszystkich agentów.",
   "routinesMayOff": "{agent} nie może tego robić, bo jest to wyłączone w sekcji „Czego może używać”.",
@@ -369,7 +369,7 @@
   "routinesKeyAsk": "Utworzyć nowy klucz?",
   "routinesKeyWhy": "Poprzedni klucz przestanie działać. Podaj programowi nowy.",
   "routinesKeyLine": "Wiersz dla programu",
-  "routinesExampleLook": "Rozejrzyj się co 30 minut",
+  "routinesExampleLook": "Sprawdzaj, czy jest coś do zrobienia",
   "routinesExampleLookPrompt": "Przeczytaj HEARTBEAT.md w przestrzeni roboczej i zrób to, co tam jest napisane, o ile już na to pora. Jeśli nie ma nic do zrobienia ani nic, o czym trzeba mnie powiadomić, odpowiedz [SILENT].",
-  "routinesExampleLookCost": "Rozglądanie się co 30 minut oznacza co najmniej 48 zapytań do dostawcy AI dziennie, także wtedy, gdy nie ma nic do zrobienia. Rutyna, która na coś czeka, pyta tylko wtedy, gdy to się wydarzy."
+  "routinesExampleLookCost": "Rutyna „Sprawdzaj, czy jest coś do zrobienia” korzysta z Twojego konta AI co najmniej 48 razy dziennie, nawet gdy nie ma nic do zrobienia."
 }

@@ -96,5 +96,11 @@
   "inboxSenderNo": "이 사람 거절",
   "inboxGroupNo": "이 그룹 거절",
   "inboxSenderDone": "이제 {name} 님이 에이전트에게 메시지를 보낼 수 있어요",
-  "inboxGroupDone": "이제 이 그룹에서 에이전트에게 메시지를 보낼 수 있어요"
+  "inboxGroupDone": "이제 이 그룹에서 에이전트에게 메시지를 보낼 수 있어요",
+  "inboxSenderName": "이름",
+  "inboxSenderSent": "보낸 시각",
+  "inboxSenderFull": "한 번에 {count}명까지만 기다릴 수 있어요. 이 중에 내가 없다면 먼저 이 요청에 답한 다음 에이전트에게 다시 메시지를 보내세요.",
+  "inboxSenderMeWho": "직접 쓴 메시지라면 확인해 주세요. 그러면 에이전트가 미리 알림처럼 앱에서 하는 모든 일을 거기에서도 해 줘요.",
+  "inboxSenderOther": "아니요, 다른 사람이에요",
+  "inboxSenderMeDone": "이제 {messenger}에서도 에이전트가 나를 알아봐요. 거기에서 다시 요청하세요."
 }

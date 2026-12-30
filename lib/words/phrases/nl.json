@@ -1491,5 +1491,14 @@
   "Run {command} on a connected device": "{command} uitvoeren op een verbonden apparaat",
   "Run {command} on {device}": "{command} uitvoeren op {device}",
   "Asks another device to run a command.": "Vraagt een ander apparaat een commando uit te voeren.",
-  "{command} on {device}": "{command} op {device}"
+  "{command} on {device}": "{command} op {device}",
+  "It comes as a notification on this phone and as a message in your chat on {messenger}.": "Het komt als melding op deze telefoon en als bericht in je chat op {messenger}.",
+  "Linux is not installed yet. Install it in the app under Connect, Advanced, Linux.": "Linux is nog niet geïnstalleerd. Installeer het in de app onder Koppelen, Geavanceerd, Linux.",
+  "Reminder: {title}": "Herinnering: {title}",
+  "It was for {time}. The phone could not send it earlier.": "Het was bedoeld voor {time}. De telefoon kon het niet eerder sturen.",
+  "{company} is chosen for making pictures and is not connected.": "{company} is gekozen om afbeeldingen te maken en is niet gekoppeld.",
+  "Linux could not be set up. Try it in the app under Connect, Advanced, Linux.": "Linux kon niet worden ingesteld. Probeer het in de app onder Koppelen, Geavanceerd, Linux.",
+  "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. If I am your own agent, open the app on your phone and confirm that it is you. If not, I will tell you here once you are allowed.": "Hallo. Ik antwoord alleen mensen die mijn eigenaar heeft toegestaan, en ik heb naar jou gevraagd. Je code is {code}. Ben ik je eigen agent, open dan de app op je telefoon en bevestig dat jij het bent. Zo niet, dan laat ik het je hier weten zodra je toestemming hebt.",
+  "Somebody writes to your agent on {messenger}. If it is you, say so in the app: then it can remind you of things there and do everything else for you.": "Iemand schrijft je agent op {messenger}. Ben jij het, zeg dat dan in de app: dan kan hij je daar aan dingen herinneren en al het andere voor je doen.",
+  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "Nu weet ik dat jij het bent. Vraag me ook hier om herinneringen, je agenda en al het andere."
 }

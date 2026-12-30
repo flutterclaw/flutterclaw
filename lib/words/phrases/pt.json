@@ -1491,5 +1491,14 @@
   "Run {command} on a connected device": "Executar {command} em um dispositivo conectado",
   "Run {command} on {device}": "Executar {command} em {device}",
   "Asks another device to run a command.": "Pede a outro dispositivo que execute um comando.",
-  "{command} on {device}": "{command} em {device}"
+  "{command} on {device}": "{command} em {device}",
+  "It comes as a notification on this phone and as a message in your chat on {messenger}.": "Chega como notificação neste celular e como mensagem na sua conversa no {messenger}.",
+  "Linux is not installed yet. Install it in the app under Connect, Advanced, Linux.": "O Linux ainda não está instalado. Instale no app em Conectar, Avançado, Linux.",
+  "Reminder: {title}": "Lembrete: {title}",
+  "It was for {time}. The phone could not send it earlier.": "Era para {time}. O celular não conseguiu enviar antes.",
+  "{company} is chosen for making pictures and is not connected.": "Você escolheu {company} para criar imagens, mas essa conta não está conectada.",
+  "Linux could not be set up. Try it in the app under Connect, Advanced, Linux.": "Não foi possível configurar o Linux. Tente no app em Conectar, Avançado, Linux.",
+  "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. If I am your own agent, open the app on your phone and confirm that it is you. If not, I will tell you here once you are allowed.": "Olá. Só respondo a quem meu proprietário permitiu, e perguntei sobre você. Seu código é {code}. Se eu for o seu próprio agente, abra o app no seu celular e confirme que é você. Se não, aviso aqui quando você tiver permissão.",
+  "Somebody writes to your agent on {messenger}. If it is you, say so in the app: then it can remind you of things there and do everything else for you.": "Alguém está escrevendo para o seu agente no {messenger}. Se for você, diga isso no app: assim ele pode lembrar você de coisas por lá e fazer todo o resto para você.",
+  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "Agora sei que é você. Peça lembretes, sua agenda e todo o resto também por aqui."
 }

@@ -113,7 +113,7 @@
   "agentsCreate": "创建 {name}",
   "agentsSoulLater": "这些以后都可以更改。",
   "agentsModelMore": "模型决定智能体理解你的能力、速度和费用。",
-  "agentsModelShared": "默认模型",
+  "agentsModelShared": "与所有智能体相同",
   "agentsModelOwn": "专属模型",
   "agentsModelOwnMore": "单独为这个智能体选择模型",
   "agentsModelNoAccount": "{name} 需要一个 AI 提供商账户。",
@@ -338,5 +338,9 @@
   "agentsFileEmpty": "此文件为空",
   "agentsFileCut": "这只是开头部分：{shown}，共 {size}。",
   "agentsFileLook": "全屏显示 {name}",
-  "agentsFileBroken": "无法显示这张图片"
+  "agentsFileBroken": "无法显示这张图片",
+  "agentsAdvanced": "高级",
+  "agentsAdvancedMore": "文件、模型和它可以做什么",
+  "agentsModelAdvanced": "接替的其他模型、长任务、回答风格",
+  "agentsFallbackGone": "{model} 的账户未连接"
 }

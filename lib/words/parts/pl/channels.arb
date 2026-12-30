@@ -192,11 +192,11 @@
   "channelsRefusedSignIn": "Serwer odrzucił logowanie. Sprawdź nazwę użytkownika i hasło.",
   "channelsRefusedAddress": "Pod tym adresem nie ma signal-cli-rest-api. Sprawdź port.",
   "channelsFirst": "Pokaż, kim jesteś",
-  "channelsFirstText": "Napisz dowolną wiadomość do bota w aplikacji {messenger}. Pojawi się tutaj. Stuknij przy niej „To ja”.",
-  "channelsFirstDiscord": "Dodaj bota do serwera, na którym jesteś, i wyślij mu wiadomość prywatną. Pojawi się tutaj. Stuknij przy niej „To ja”.",
-  "channelsFirstSlack": "Znajdź aplikację w sekcji Apps w Slacku i wyślij jej wiadomość. Pojawi się tutaj. Stuknij przy niej „To ja”.",
-  "channelsFirstSignal": "Napisz na jego numer albo na czacie „Do siebie”, jeśli to Twój własny numer. Gdy wiadomość pojawi się tutaj, stuknij przy niej „To ja”.",
-  "channelsFirstWhatsapp": "Ze swojego telefonu napisz dowolną wiadomość na ten numer. Pojawi się ona tutaj. Dotknij obok niej „To ja”.",
+  "channelsFirstText": "Napisz dowolną wiadomość do bota w aplikacji {messenger}. Pojawi się tutaj. Stuknij „To ja”.",
+  "channelsFirstDiscord": "Dodaj bota do serwera, na którym jesteś, i wyślij mu wiadomość prywatną. Pojawi się tutaj. Stuknij „To ja”.",
+  "channelsFirstSlack": "Znajdź aplikację w sekcji Apps w Slacku i wyślij jej wiadomość. Pojawi się tutaj. Stuknij „To ja”.",
+  "channelsFirstSignal": "Napisz na jego numer albo na czacie „Do siebie”, jeśli to Twój własny numer. Gdy wiadomość pojawi się tutaj, stuknij „To ja”.",
+  "channelsFirstWhatsapp": "Ze swojego telefonu napisz dowolną wiadomość na ten numer. Pojawi się tutaj. Stuknij „To ja”.",
   "channelsFirstOpen": "Otwórz bota w aplikacji {messenger}",
   "channelsFirstSelf": "Napisz do agenta",
   "channelsFirstSelfText": "W WhatsApp otwórz czat z samym sobą i pisz tam. Twój agent odpowiada w tym czacie. Jeśli ma odpowiadać także innym osobom, dodaj je poniżej.",
@@ -277,5 +277,7 @@
   "channelsFaultNetwork": "Coś w tej sieci odpowiada zamiast komunikatora {messenger}. Spróbuj w innej sieci.",
   "channelsOpenPage": "Otwórz {messenger}",
   "channelsNamed": "{name} ({id})",
-  "channelsGroupSome": "{count, plural, =0{Tylko właściciele mogą pisać} one{Mogą pisać tylko właściciele i 1 osoba} few{Mogą pisać tylko właściciele i {count} osoby} many{Mogą pisać tylko właściciele i {count} osób} other{Mogą pisać tylko właściciele i {count} osoby}}"
+  "channelsGroupSome": "{count, plural, =0{Tylko właściciele mogą pisać} one{Mogą pisać tylko właściciele i 1 osoba} few{Mogą pisać tylko właściciele i {count} osoby} many{Mogą pisać tylko właściciele i {count} osób} other{Mogą pisać tylko właściciele i {count} osoby}}",
+  "channelsMeCode": "Każdy może przyjąć dowolną nazwę. Zajrzyj do swojego czatu z agentem: tam też musi być kod {code}. Jeśli go nie ma, to ktoś inny.",
+  "channelsMeSent": "Każdy może przyjąć dowolną nazwę. Zajrzyj do swojego czatu z agentem: tam też musi być ta wiadomość, wysłana: {time}. Jeśli jej nie ma, to ktoś inny."
 }

@@ -136,5 +136,13 @@
   "serverSpaceFine": "{size} vrij",
   "serverSpaceLow": "Nog maar {size} vrij",
   "serverSpaceFull": "Geen ruimte meer. Agents kunnen niet werken.",
-  "serverSpaceUnknown": "De telefoon zegt het niet"
+  "serverSpaceUnknown": "De telefoon zegt het niet",
+  "serverAlways": "Je agents antwoorden ook als de app gesloten is.",
+  "serverAlwaysCharging": "Alleen als de telefoon aan een oplader ligt.",
+  "serverAdvanced": "Geavanceerd",
+  "serverAdvancedWhy": "Netwerk, toegang en stroom",
+  "serverStopped": "Je agents zijn gestopt",
+  "serverStoppedWhy": "Ze antwoorden alleen zolang de app open is. Tik om ze weer te starten.",
+  "serverOtherMessengers": "Andere berichtenapps",
+  "serverEmailNone": "Agents lezen en beantwoorden je e-mail"
 }

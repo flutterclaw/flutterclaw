@@ -119,7 +119,7 @@
   "machinesFindClosedWhy": "OpenClawは最初は外部からの接続を受け付けません。Tailscaleを使うと、プライベートネットワーク内のデバイスに公開できます。",
   "machinesFindClosedServe": "コンピュータで次を入力します。",
   "machinesFindClosedRestart": "OpenClawを再起動してから、コードを作成します。",
-  "machinesFindPhoneOpen": "もう一方のスマートフォンで「サーバー」を開き、次に「アクセスできる相手」を開きます。",
+  "machinesFindPhoneOpen": "もう一方のスマートフォンで「接続」を開き、「詳細設定」、「アクセスできる相手」の順に開きます。",
   "machinesFindPhoneReach": "「同じWi-FiまたはVPN」を選びます。",
   "machinesFindPhoneScan": "表示されるコードをスキャンするか、アドレスを入力します。",
   "machinesFindPasswordSet": "パスワードを決めます。サインイン名は、別に設定していなければadminです。"

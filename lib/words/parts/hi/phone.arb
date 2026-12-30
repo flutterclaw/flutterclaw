@@ -20,7 +20,7 @@
   "phoneServices": "सेवाएँ",
   "phoneFull": "जगह नहीं बची",
   "phoneSearchCannot": "पूरी तरह सेट अप नहीं",
-  "phoneServicesNone": "Notion, GitHub और MCP वाली दूसरी सेवाएँ",
+  "phoneServicesNone": "Notion, GitHub और भी बहुत कुछ",
   "phoneServicesOn": "{count, plural, one{{count} सेवा} other{{count} सेवाएँ}}",
   "phoneReachHere": "सिर्फ़ यह फ़ोन",
   "phoneReachHereWhy": "दूसरे डिवाइस कनेक्ट नहीं हो सकते। इस फ़ोन के ऐप ऐक्सेस माँग सकते हैं। बैटरी खर्च नहीं होती।",

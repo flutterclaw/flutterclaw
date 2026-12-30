@@ -136,5 +136,13 @@
   "serverSpaceFine": "{size} liberi",
   "serverSpaceLow": "Solo {size} liberi",
   "serverSpaceFull": "Spazio esaurito. Gli agenti non possono lavorare.",
-  "serverSpaceUnknown": "Il telefono non lo dice"
+  "serverSpaceUnknown": "Il telefono non lo dice",
+  "serverAlways": "I tuoi agenti rispondono anche quando l’app è chiusa.",
+  "serverAlwaysCharging": "Solo mentre il telefono è in carica.",
+  "serverAdvanced": "Avanzate",
+  "serverAdvancedWhy": "Rete, accesso e consumo di energia",
+  "serverStopped": "I tuoi agenti si sono fermati",
+  "serverStoppedWhy": "Rispondono solo mentre l’app è aperta. Tocca per avviarli di nuovo.",
+  "serverOtherMessengers": "Altre app di messaggistica",
+  "serverEmailNone": "Gli agenti leggono la tua posta e rispondono"
 }

@@ -57,5 +57,6 @@
   "appOwnerBackup": "Vytvoří zálohu vašich agentů.",
   "appOwnerErase": "Smaže všechno ve FlutterClaw.",
   "appOwnerAccess": "Umožní ostatním používat vaše agenty.",
-  "appOwnerRestore": "Nahradí všechno zálohou."
+  "appOwnerRestore": "Nahradí všechno zálohou.",
+  "appConnect": "Připojit"
 }

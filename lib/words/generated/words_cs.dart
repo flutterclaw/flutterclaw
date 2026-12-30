@@ -140,7 +140,7 @@ class WordsCs extends Words {
   String get abilityOn => 'Zapnuto';
 
   @override
-  String get accountsTitle => 'Modely a účty';
+  String get accountsTitle => 'Účet AI';
 
   @override
   String get accountsPhoneBroken => 'Agenty v tomto telefonu nelze použít.';
@@ -160,55 +160,55 @@ class WordsCs extends Words {
   String get accountsAdd => 'Připojit účet';
 
   @override
-  String get accountsFirstTitle => 'Connect an AI';
+  String get accountsFirstTitle => 'Připojte AI';
 
   @override
   String get accountsFirstText =>
-      'Your assistant needs an AI provider to think with. You pay the provider directly, and some are free to try.';
+      'Váš asistent potřebuje k přemýšlení poskytovatele AI. Platíte přímo jemu a někteří se dají vyzkoušet zdarma.';
 
   @override
-  String get accountsEasiest => 'Easiest';
+  String get accountsEasiest => 'Nejjednodušší';
 
   @override
-  String get accountsOtherChoices => 'Other choices';
+  String get accountsOtherChoices => 'Další možnosti';
 
   @override
-  String get accountsAllProviders => 'All AI providers';
+  String get accountsAllProviders => 'Všichni poskytovatelé AI';
 
   @override
   String get accountsAllProvidersText =>
-      'The whole list, or AI on your own computer';
+      'Celý seznam, nebo AI na vašem vlastním počítači';
 
   @override
-  String get accountsFreeShort => 'Free to try';
+  String get accountsFreeShort => 'Zdarma na zkoušku';
 
   @override
-  String get accountsNoKeyToCopy => 'No key to copy';
+  String get accountsNoKeyToCopy => 'Klíč se nekopíruje';
 
   @override
-  String get accountsNeedsKey => 'Needs a key';
+  String get accountsNeedsKey => 'Potřebuje klíč';
 
   @override
-  String get accountsPaidByUse => 'Paid by use';
+  String get accountsPaidByUse => 'Platí se podle využití';
 
   @override
-  String get accountsPaidByCredit => 'Paid with credit';
+  String get accountsPaidByCredit => 'Platí se z kreditu';
 
   @override
-  String get accountsMakersChatgpt => 'The makers of ChatGPT';
+  String get accountsMakersChatgpt => 'Tvůrci ChatGPT';
 
   @override
-  String get accountsMakersClaude => 'The makers of Claude';
+  String get accountsMakersClaude => 'Tvůrci Claude';
 
   @override
   String get accountsConnected => 'Účty';
 
   @override
-  String get accountsDefault => 'Výchozí model';
+  String get accountsDefault => 'Používaný model';
 
   @override
   String get accountsDefaultText =>
-      'Používá ho každý agent, který nemá vlastní model.';
+      'Odpovídají s ním všichni vaši agenti. Agentovi můžete na jeho stránce dát jiný.';
 
   @override
   String get accountsChoose => 'Vybrat model';
@@ -217,7 +217,7 @@ class WordsCs extends Words {
   String get accountsChangeModel => 'Změnit model';
 
   @override
-  String get accountsDefaultSaved => 'Výchozí model změněn';
+  String get accountsDefaultSaved => 'Model změněn';
 
   @override
   String accountsDefaultOthers(int count) {
@@ -505,11 +505,11 @@ class WordsCs extends Words {
 
   @override
   String get accountsModelsText =>
-      'Model se zaškrtnutím je výchozím modelem vašich agentů.';
+      'Vaši agenti odpovídají s tím, který má zaškrtnutí.';
 
   @override
   String get accountsDisconnectPictures =>
-      'Another account makes your pictures then, if one can.';
+      'Obrázky pak bude vytvářet jiný účet, pokud to nějaký umí.';
 
   @override
   String get accountsNoModels => 'Zatím nebyly nalezeny žádné modely.';
@@ -573,7 +573,7 @@ class WordsCs extends Words {
   String get accountsOrKey => 'Nebo použijte klíč';
 
   @override
-  String get accountsKeyInstead => 'Use a key instead';
+  String get accountsKeyInstead => 'Použít raději klíč';
 
   @override
   String get accountsRegionLabel => 'Region';
@@ -679,13 +679,14 @@ class WordsCs extends Words {
   String get accountsReady => 'Vaši agenti teď mohou odpovídat.';
 
   @override
-  String get accountsReadyAssistant => 'Your assistant can answer now.';
+  String get accountsReadyAssistant => 'Váš asistent už může odpovídat.';
 
   @override
-  String get accountsThinksWith => 'Your assistant thinks with';
+  String get accountsThinksWith => 'Váš asistent přemýšlí pomocí modelu';
 
   @override
-  String get accountsStillThinksWith => 'Your assistant still thinks with';
+  String get accountsStillThinksWith =>
+      'Váš asistent dál přemýšlí pomocí modelu';
 
   @override
   String get accountsAgentsUse => 'Vaši agenti používají';
@@ -700,11 +701,11 @@ class WordsCs extends Words {
 
   @override
   String get accountsChangeLater =>
-      'Kdykoli to můžete změnit v části „Modely a účty“.';
+      'Kdykoli to můžete změnit v části „Účet AI“.';
 
   @override
   String get accountsChangeLaterSettings =>
-      'You can change this later in Settings.';
+      'Později to můžete změnit v Nastavení.';
 
   @override
   String get accountsContinue => 'Pokračovat';
@@ -793,25 +794,25 @@ class WordsCs extends Words {
 
   @override
   String get accountsGetKeyText =>
-      'Přihlaste se tam, nebo si vytvořte účet. Stiskněte tlačítko, které vytvoří klíč, a pak klíč zkopírujte. Většina poskytovatelů AI ho zobrazí jen jednou.';
+      'Přihlaste se tam nebo si vytvořte účet, vytvořte nový klíč API a zkopírujte ho. Většina poskytovatelů AI ho zobrazí jen jednou.';
 
   @override
   String get accountsPasteKey => 'Vložte ho sem';
 
   @override
   String get accountsPasteKeyText =>
-      'S klíčem může tento telefon používat váš tamní účet. Chraňte ho jako heslo.';
+      'Klíč je dlouhý kód, díky kterému může tento telefon používat váš účet. Chraňte ho jako heslo.';
 
   @override
   String get accountsCostAnthropic =>
-      'Za to, co agenti spotřebují, platíte společnosti Anthropic. Předplatné Claude to nezahrnuje.';
+      'Za to, co vaši agenti spotřebují, platíte společnosti Anthropic. Předplatná Max, Ultra a Team na to zahrnují měsíční kredit, Free a Pro ne.';
 
   @override
-  String get accountsClaudeCredits => 'Do you have Claude Max, Ultra or Team?';
+  String get accountsClaudeCredits => 'Máte Claude Max, Ultra nebo Team?';
 
   @override
   String get accountsClaudeCreditsText =>
-      'Claim your monthly credits first, then create the key in the same organization.';
+      'Nejdřív si vyzvedněte měsíční kredit a pak vytvořte klíč ve stejné organizaci.';
 
   @override
   String get accountsCostOpenai =>
@@ -1163,7 +1164,7 @@ class WordsCs extends Words {
   String get accountsKeyThere => 'Tento klíč tu už je.';
 
   @override
-  String get accountsMedia => 'Hlasové zprávy a obrázky';
+  String get accountsMedia => 'Obrázky a hlasové zprávy';
 
   @override
   String get accountsMediaText =>
@@ -1198,38 +1199,38 @@ class WordsCs extends Words {
 
   @override
   String accountsMediaNow(String model, String company) {
-    return '$model from $company';
+    return '$model od poskytovatele $company';
   }
 
   @override
   String accountsMediaCould(String model) {
-    return 'Possible with $model';
+    return 'Jde to s modelem $model';
   }
 
   @override
-  String get accountsMediaMore => 'More models';
+  String get accountsMediaMore => 'Další modely';
 
   @override
-  String get accountsMediaKey => 'Connect OpenAI with a key';
+  String get accountsMediaKey => 'Připojit OpenAI klíčem';
 
   @override
-  String get accountsAlso => 'Also included';
+  String get accountsAlso => 'Také v ceně';
 
   @override
-  String get accountsNotInPlan => 'Not part of a ChatGPT plan';
+  String get accountsNotInPlan => 'Není součástí předplatného ChatGPT';
 
   @override
   String accountsPerPicture(String price) {
-    return '$price per picture';
+    return '$price za obrázek';
   }
 
   @override
   String get accountsPicturesPlan =>
-      'Here your ChatGPT plan pays for chats only. To make pictures, connect OpenAI with a key or use another account.';
+      'Předplatné ChatGPT tady platí jen chaty. Pro vytváření obrázků připojte OpenAI klíčem, nebo použijte jiný účet.';
 
   @override
   String get accountsVoicePlan =>
-      'Here your ChatGPT plan pays for chats only. For voice notes, connect OpenAI with a key or use another account.';
+      'Předplatné ChatGPT tady platí jen chaty. Pro hlasové zprávy připojte OpenAI klíčem, nebo použijte jiný účet.';
 
   @override
   String get accountsVoiceNever => 'Nepřepisovat na text';
@@ -1452,10 +1453,10 @@ class WordsCs extends Words {
   }
 
   @override
-  String get agentsAdvanced => 'Advanced';
+  String get agentsAdvanced => 'Pokročilé';
 
   @override
-  String get agentsAdvancedMore => 'Files, model and what it may do';
+  String get agentsAdvancedMore => 'Soubory, model a co smí dělat';
 
   @override
   String get agentsPersonality => 'Osobnost';
@@ -1724,7 +1725,7 @@ class WordsCs extends Words {
       'Model rozhoduje o tom, jak dobře vám agent rozumí, jak je rychlý a kolik stojí.';
 
   @override
-  String get agentsModelShared => 'Výchozí model';
+  String get agentsModelShared => 'Stejný jako u všech agentů';
 
   @override
   String get agentsModelOwn => 'Vlastní model';
@@ -1739,11 +1740,11 @@ class WordsCs extends Words {
 
   @override
   String get agentsModelAdvanced =>
-      'Other models that take over, long tasks, style of answers';
+      'Jiné záložní modely, dlouhé úkoly, styl odpovědí';
 
   @override
   String agentsFallbackGone(String model) {
-    return 'The account of $model is not connected';
+    return 'Účet modelu $model není připojený';
   }
 
   @override
@@ -2616,7 +2617,7 @@ class WordsCs extends Words {
   String get appServer => 'Server';
 
   @override
-  String get appConnect => 'Connect';
+  String get appConnect => 'Připojit';
 
   @override
   String get appInbox => 'Doručené';
@@ -2994,7 +2995,7 @@ class WordsCs extends Words {
 
   @override
   String get appsWakeOffMore =>
-      'To dělá jen telefon, který odpovídá pořád. Zapnete to v části „Server“.';
+      'To dělá jen telefon, který odpovídá pořád. Zapnete to v části „Připojit“.';
 
   @override
   String get appsWakeLock =>
@@ -3068,7 +3069,7 @@ class WordsCs extends Words {
 
   @override
   String askCoversAlways(String what) {
-    return 'Od teď je povoleno: $what. Odvolat to můžete na stránce agenta v části „Kdy se ptá“.';
+    return 'Od teď je povoleno: $what. Odvolat to můžete na stránce agenta v části „Pokročilé“ a pak „Kdy se ptá“.';
   }
 
   @override
@@ -3801,12 +3802,12 @@ class WordsCs extends Words {
 
   @override
   String channelsMeCode(String code) {
-    return 'Anybody can choose any name. Look in your own chat with your agent: the code $code must be there too. If it isn’t, this is somebody else.';
+    return 'Jméno si může zvolit kdokoli. Podívejte se do svého chatu s agentem: kód $code tam musí být také. Pokud tam není, je to někdo jiný.';
   }
 
   @override
   String channelsMeSent(String time) {
-    return 'Anybody can choose any name. Look in your own chat with your agent: this message must be there too, from $time. If it isn’t, this is somebody else.';
+    return 'Jméno si může zvolit kdokoli. Podívejte se do svého chatu s agentem: tato zpráva ($time) tam musí být také. Pokud tam není, je to někdo jiný.';
   }
 
   @override
@@ -4015,24 +4016,24 @@ class WordsCs extends Words {
 
   @override
   String channelsFirstText(String messenger) {
-    return 'Napište botovi v aplikaci $messenger jakoukoli zprávu. Pak se objeví tady. Klepněte vedle ní na „To jsem já“.';
+    return 'Napište botovi v aplikaci $messenger jakoukoli zprávu. Ta se pak objeví tady. Klepněte na „To jsem já“.';
   }
 
   @override
   String get channelsFirstDiscord =>
-      'Přidejte bota na server, kde jste, a pošlete mu přímou zprávu. Pak se objeví tady. Klepněte vedle ní na „To jsem já“.';
+      'Přidejte bota na server, kde jste, a pošlete mu přímou zprávu. Ta se pak objeví tady. Klepněte na „To jsem já“.';
 
   @override
   String get channelsFirstSlack =>
-      'Najděte ve Slacku aplikaci v části Apps a pošlete jí zprávu. Pak se objeví tady. Klepněte vedle ní na „To jsem já“.';
+      'Najděte ve Slacku aplikaci v části Apps a pošlete jí zprávu. Ta se pak objeví tady. Klepněte na „To jsem já“.';
 
   @override
   String get channelsFirstSignal =>
-      'Napište na jeho číslo, nebo do Poznámky pro sebe, pokud je to vaše vlastní číslo. Když se tu zpráva objeví, klepněte vedle ní na „To jsem já“.';
+      'Napište na jeho číslo, nebo do Poznámky pro sebe, pokud je to vaše vlastní číslo. Když se tu zpráva objeví, klepněte na „To jsem já“.';
 
   @override
   String get channelsFirstWhatsapp =>
-      'Ze svého telefonu napište na toto číslo jakoukoli zprávu. Ta se pak objeví tady. Klepněte vedle ní na „To jsem já“.';
+      'Ze svého telefonu napište na toto číslo jakoukoli zprávu. Ta se pak objeví tady. Klepněte na „To jsem já“.';
 
   @override
   String channelsFirstOpen(String messenger) {
@@ -5806,31 +5807,31 @@ class WordsCs extends Words {
 
   @override
   String chatsMoreTitle(String agent) {
-    return 'Get more from $agent';
+    return '$agent: co ještě jde nastavit';
   }
 
   @override
-  String get chatsMoreMessengers => 'Chat from WhatsApp, Telegram and more';
+  String get chatsMoreMessengers => 'Chatujte z WhatsApp, Telegramu a dalších';
 
   @override
-  String get chatsMoreApps => 'Let it use your apps';
+  String get chatsMoreApps => 'Dovolte mu používat vaše aplikace';
 
   @override
-  String get chatsMoreNotices => 'Turn on notifications';
+  String get chatsMoreNotices => 'Zapnout oznámení';
 
   @override
-  String get chatsMoreClose => 'Hide these suggestions';
+  String get chatsMoreClose => 'Skrýt tyto návrhy';
 
   @override
-  String get chatsNewsTitle => 'Váš telefon je teď server';
+  String get chatsNewsTitle => 'Co je nového';
 
   @override
   String get chatsNewsAlways =>
-      'Vaši agenti odpovídají ve WhatsApp a dalších komunikačních aplikacích, i když je aplikace zavřená.';
+      'Vaši agenti teď odpovídají i ve WhatsApp a dalších komunikačních aplikacích, když je aplikace zavřená.';
 
   @override
   String get chatsNewsAlwaysApple =>
-      'Vaši agenti odpovídají ve WhatsApp a dalších komunikačních aplikacích, i když používáte jiné aplikace nebo je telefon zamčený.';
+      'Vaši agenti teď odpovídají i ve WhatsApp a dalších komunikačních aplikacích, když používáte jiné aplikace nebo je telefon zamčený.';
 
   @override
   String get chatsNewsOpen =>
@@ -5845,7 +5846,7 @@ class WordsCs extends Words {
       'Dorazila další data z verze 1. Najdete je na stránce „Doručené“.';
 
   @override
-  String get chatsNewsServer => 'Otevřít „Server“';
+  String get chatsNewsServer => 'Otevřít „Připojit“';
 
   @override
   String get chatsNewsWhatsapp => 'Pokračovat s WhatsApp';
@@ -7471,7 +7472,7 @@ class WordsCs extends Words {
   String get inboxSenderVia => 'Komunikační aplikace';
 
   @override
-  String get inboxSenderName => 'Name';
+  String get inboxSenderName => 'Jméno';
 
   @override
   String get inboxSenderId => 'Účet';
@@ -7483,11 +7484,11 @@ class WordsCs extends Words {
   String get inboxSenderCode => 'Kód';
 
   @override
-  String get inboxSenderSent => 'Sent';
+  String get inboxSenderSent => 'Odesláno';
 
   @override
   String inboxSenderFull(int count) {
-    return 'Only $count people can wait at a time. If none of them is you, answer these first and then write to your agent again.';
+    return 'Čekat může najednou jen tolik lidí: $count. Pokud mezi nimi nejste, nejdřív odpovězte jim a pak agentovi napište znovu.';
   }
 
   @override
@@ -7520,14 +7521,14 @@ class WordsCs extends Words {
 
   @override
   String get inboxSenderMeWho =>
-      'If you wrote this yourself, confirm it. Your agent then does everything for you there that it does in the app, such as reminders.';
+      'Pokud jste to napsali vy, potvrďte to. Váš agent tam pak pro vás udělá všechno, co dělá v aplikaci, třeba připomínky.';
 
   @override
-  String get inboxSenderOther => 'No, somebody else';
+  String get inboxSenderOther => 'Ne, někdo jiný';
 
   @override
   String inboxSenderMeDone(String messenger) {
-    return 'Your agent knows you on $messenger now. Ask it again there.';
+    return 'Váš agent vás teď v aplikaci $messenger zná. Zeptejte se ho tam znovu.';
   }
 
   @override
@@ -8593,7 +8594,7 @@ class WordsCs extends Words {
 
   @override
   String get machinesFindPhoneOpen =>
-      'Na druhém telefonu otevřete „Server“ a pak „Kdo má přístup“.';
+      'Na druhém telefonu otevřete „Připojit“, pak „Pokročilé“ a „Kdo má přístup“.';
 
   @override
   String get machinesFindPhoneReach => 'Zvolte „Stejná Wi-Fi nebo VPN“.';
@@ -8704,18 +8705,18 @@ class WordsCs extends Words {
 
   @override
   String noticeStandby(String agent) {
-    return '$agent is here for you';
+    return '$agent je tu pro vás';
   }
 
   @override
-  String get noticeStandbyAll => 'Your agents are here for you';
+  String get noticeStandbyAll => 'Vaši agenti jsou tu pro vás';
 
   @override
-  String get noticeStandbyText => 'Just ask, any time.';
+  String get noticeStandbyText => 'Stačí se kdykoli zeptat.';
 
   @override
   String noticeStandbyNext(String routine, String time) {
-    return 'Next: $time · $routine';
+    return 'Další: $time · $routine';
   }
 
   @override
@@ -8891,7 +8892,7 @@ class WordsCs extends Words {
   String get phoneSearchCannot => 'Není úplně nastaveno';
 
   @override
-  String get phoneServicesNone => 'Notion, GitHub a další, které umí MCP';
+  String get phoneServicesNone => 'Notion, GitHub a další';
 
   @override
   String phoneServicesOn(int count) {
@@ -9556,7 +9557,7 @@ class WordsCs extends Words {
   String get pickModel => 'Model';
 
   @override
-  String get pickModelHint => 'Hledat modely';
+  String get pickModelHint => 'Hledat ve všech modelech';
 
   @override
   String pickModelNone(String query) {
@@ -9580,41 +9581,43 @@ class WordsCs extends Words {
   String get pickModelAccounts => 'Připojit účet';
 
   @override
-  String get pickModelConnect => 'Connect another account';
+  String get pickModelConnect => 'Připojit další účet';
 
   @override
   String get pickModelDefault => 'Model agenta';
 
   @override
-  String get pickModelInUse => 'In use';
+  String get pickModelInUse => 'Používá se';
 
   @override
-  String get pickModelRecommended => 'Recommended';
+  String get pickModelRecommended => 'Doporučené';
 
   @override
-  String get pickModelRecent => 'Recent';
+  String get pickModelRecent => 'Nedávné';
 
   @override
-  String get pickModelAll => 'All models';
+  String get pickModelAll => 'Všechny modely';
 
   @override
-  String get pickModelByName => 'Another one by its name';
+  String get pickModelByName => 'Jiný podle názvu';
 
   @override
-  String get pickModelOthers => 'Other models';
+  String get pickModelOthers => 'Jiné modely';
 
   @override
-  String get pickModelOlder => 'Older models';
+  String get pickModelOlder => 'Starší modely';
 
   @override
-  String get pickModelMakers => 'More makers';
+  String get pickModelMakers => 'Další tvůrci';
 
   @override
   String pickModelCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count models',
+      other: '$count modelů',
+      many: '$count modelu',
+      few: '$count modely',
       one: '$count model',
     );
     return '$_temp0';
@@ -9622,76 +9625,76 @@ class WordsCs extends Words {
 
   @override
   String pickModelVia(String company) {
-    return 'via $company';
+    return 'přes $company';
   }
 
   @override
   String pickModelUnlisted(String company) {
-    return '$company doesn’t list this model.';
+    return 'Poskytovatel $company tento model neuvádí.';
   }
 
   @override
   String pickModelAbout(String model) {
-    return 'About $model';
+    return 'O modelu $model';
   }
 
   @override
-  String get pickModelAboutThis => 'About this model';
+  String get pickModelAboutThis => 'O tomto modelu';
 
   @override
-  String get pickModelUse => 'Use this model';
+  String get pickModelUse => 'Použít tento model';
 
   @override
-  String get pickModelPrice => 'Price';
+  String get pickModelPrice => 'Cena';
 
   @override
   String pickModelPriceOf(String input, String output) {
-    return '$input in, $output out per million tokens';
+    return 'vstup $input, výstup $output za milion tokenů';
   }
 
   @override
-  String get pickModelReads => 'Reads up to';
+  String get pickModelReads => 'Přečte až';
 
   @override
-  String get pickModelId => 'Exact name';
+  String get pickModelId => 'Přesný název';
 
   @override
-  String get pickModelAccount => 'Account';
+  String get pickModelAccount => 'Účet';
 
   @override
-  String get pickModelBest => 'Best for most things';
+  String get pickModelBest => 'Nejlepší na většinu věcí';
 
   @override
   String pickModelBestOf(String company) {
-    return 'Best of $company';
+    return 'Nejlepší od poskytovatele $company';
   }
 
   @override
-  String get pickModelStrongest => 'Most capable';
+  String get pickModelStrongest => 'Nejschopnější';
 
   @override
-  String get pickModelFast => 'Fast and cheap';
+  String get pickModelFast => 'Rychlý a levný';
 
   @override
-  String get pickModelFree => 'Free';
+  String get pickModelFree => 'Zdarma';
 
   @override
-  String get pickModelSees => 'Sees pictures';
+  String get pickModelSees => 'Vidí obrázky';
 
   @override
-  String get pickPriceLow => 'Low price';
+  String get pickPriceLow => 'Nízká cena';
 
   @override
-  String get pickPriceMedium => 'Medium price';
+  String get pickPriceMedium => 'Střední cena';
 
   @override
-  String get pickPriceHigh => 'High price';
+  String get pickPriceHigh => 'Vysoká cena';
 
   @override
   String get pickModelNoImages => 'Nevidí obrázky';
 
   @override
-  String get pickAdvanced => 'Advanced';
+  String get pickAdvanced => 'Pokročilé';
 
   @override
   String get pickStandInAuto => 'Automaticky';
@@ -10771,11 +10774,11 @@ class WordsCs extends Words {
 
   @override
   String get routinesMayNoMail =>
-      'Zatím není připojený žádný e-mailový účet. Připojte ho na stránce „Server“.';
+      'Zatím není připojený žádný e-mailový účet. Můžete to udělat v části „Připojit“.';
 
   @override
   String get routinesMayNoMessenger =>
-      'Zatím není připojena žádná komunikační aplikace. Připojte ji na stránce „Server“.';
+      'Zatím není připojená žádná komunikační aplikace. Můžete to udělat v části „Připojit“.';
 
   @override
   String get routinesMayNeeded => 'Tento příklad to potřebuje';
@@ -11253,7 +11256,7 @@ class WordsCs extends Words {
   String get routinesKeyLine => 'Řádek pro program';
 
   @override
-  String get routinesExampleLook => 'Rozhlédnout se každých 30 minut';
+  String get routinesExampleLook => 'Zkontrolovat, co je potřeba udělat';
 
   @override
   String get routinesExampleLookPrompt =>
@@ -11261,7 +11264,7 @@ class WordsCs extends Words {
 
   @override
   String get routinesExampleLookCost =>
-      'Rozhlížení každých 30 minut znamená nejméně 48 dotazů na poskytovatele AI denně, i když není co dělat. Rutina, která na něco čeká, se ptá, jen když se to stane.';
+      '„Zkontrolovat, co je potřeba udělat“ použije váš účet AI 48krát denně nebo víckrát, i když není nic na řadě.';
 
   @override
   String get searchHint => 'Chaty, agenti, nastavení';
@@ -11355,7 +11358,7 @@ class WordsCs extends Words {
 
   @override
   String get searchWordsAccounts =>
-      'poskytovatel, klíč API, token, model, jazykový model, předplatné, přihlásit se, přihlášení, účet, Anthropic, OpenAI, Google, Claude, ChatGPT, Gemini, Ollama, OpenRouter, hlasové zprávy, přepis, vytváření obrázků';
+      'účty, poskytovatel, klíč API, token, modely, jazykový model, předplatné, přihlásit se, přihlášení, Anthropic, OpenAI, Google, Claude, ChatGPT, Gemini, Ollama, OpenRouter, hlasové zprávy, přepis, vytváření obrázků, umělá inteligence';
 
   @override
   String get searchWordsUsage =>
@@ -11367,7 +11370,7 @@ class WordsCs extends Words {
 
   @override
   String get searchWordsPhone =>
-      'gateway, brána, port, síť, agenti v tomto telefonu, pozadí, vždy zapnuto, baterie, komunikační aplikace';
+      'gateway, brána, port, síť, agenti v tomto telefonu, pozadí, vždy zapnuto, baterie, nabíječka, režim serveru';
 
   @override
   String get searchWordsConnections =>
@@ -11475,16 +11478,17 @@ class WordsCs extends Words {
       'Agenti odpovídají, jen když je aplikace otevřená.';
 
   @override
-  String get serverAlways => 'Your agents answer even when the app is closed.';
+  String get serverAlways =>
+      'Vaši agenti odpovídají, i když je aplikace zavřená.';
 
   @override
-  String get serverAlwaysCharging => 'Only while the phone is on a charger.';
+  String get serverAlwaysCharging => 'Jen když je telefon na nabíječce.';
 
   @override
-  String get serverAdvanced => 'Advanced';
+  String get serverAdvanced => 'Pokročilé';
 
   @override
-  String get serverAdvancedWhy => 'Network, access and power';
+  String get serverAdvancedWhy => 'Síť, přístup a napájení';
 
   @override
   String get serverCharging => 'Jen při nabíjení';
@@ -11652,11 +11656,11 @@ class WordsCs extends Words {
   }
 
   @override
-  String get serverStopped => 'Your agents have stopped';
+  String get serverStopped => 'Vaši agenti se zastavili';
 
   @override
   String get serverStoppedWhy =>
-      'They answer only while the app is open. Tap to start them again.';
+      'Odpovídají, jen když je aplikace otevřená. Klepnutím je znovu spustíte.';
 
   @override
   String get serverBatteryHeld => 'Android tuto aplikaci zpomaluje';
@@ -11676,7 +11680,7 @@ class WordsCs extends Words {
   String get serverConnect => 'Připojit komunikační aplikaci';
 
   @override
-  String get serverOtherMessengers => 'Other messengers';
+  String get serverOtherMessengers => 'Další komunikační aplikace';
 
   @override
   String serverConnectWhy(String names) {
@@ -11684,7 +11688,7 @@ class WordsCs extends Words {
   }
 
   @override
-  String get serverEmailNone => 'Agents read and answer your mail';
+  String get serverEmailNone => 'Agenti čtou vaši poštu a odpovídají na ni';
 
   @override
   String serverFacts(String first, String second) {
@@ -12544,7 +12548,7 @@ class WordsCs extends Words {
   String get settingsTitle => 'Nastavení';
 
   @override
-  String get settingsAccounts => 'Modely a účty';
+  String get settingsAccounts => 'Účet AI';
 
   @override
   String settingsAccountsCount(int count) {
@@ -12642,7 +12646,7 @@ class WordsCs extends Words {
   String get settingsBrokenTitle => 'Agenti v tomto telefonu nefungují';
 
   @override
-  String get settingsBrokenText => 'Otevřete „Server“ a zjistěte, co se stalo.';
+  String get settingsBrokenText => 'Klepnutím zjistíte, co se stalo.';
 
   @override
   String settingsSignedOutTitle(String machine) {
@@ -12894,7 +12898,7 @@ class WordsCs extends Words {
 
   @override
   String get settingsPrivacyHeadline =>
-      'Vaši agenti pracují na vašich zařízeních. Jinde je jen model.';
+      'Vaši agenti pracují na vašich zařízeních. Jinde je jen samotná AI.';
 
   @override
   String get settingsPrivacyWhere => 'Kam jdou vaše data';
@@ -14231,37 +14235,37 @@ class WordsCs extends Words {
   }
 
   @override
-  String get welcomeTitle => 'Agent AI, který žije ve vašem telefonu';
+  String get welcomeTitle => 'Váš osobní asistent s AI';
 
   @override
   String get welcomeAbout =>
-      'Pamatuje si, na čem vám záleží, používá vaše nástroje a dotahuje věci do konce. Tento telefon je jeho server, takže mu můžete psát tady i ve svých komunikačních aplikacích.';
+      'Odpovídá, plánuje, připomíná a vyřizuje věci, přímo ve vašem telefonu.';
 
   @override
-  String get welcomeStart => 'Get started';
+  String get welcomeStart => 'Začít';
 
   @override
-  String get welcomeNeedsAccount => 'You need an AI account. Some are free.';
+  String get welcomeNeedsAccount => 'Potřebujete účet AI. Některé jsou zdarma.';
 
   @override
-  String get welcomeOtherWays => 'Other ways to start';
+  String get welcomeOtherWays => 'Jiné způsoby, jak začít';
 
   @override
   String get welcomeBackupAbout =>
-      'Continue where you left off, on this phone or another one';
+      'Pokračujte tam, kde jste skončili, v tomto nebo jiném telefonu';
 
   @override
-  String get welcomeHaveServer => 'Mám server Hermes nebo OpenClaw';
+  String get welcomeHaveServer => 'Už mám server Hermes nebo OpenClaw';
 
   @override
-  String get welcomeHaveServerAbout => 'Chat with the agents that run there';
+  String get welcomeHaveServerAbout => 'Chatujte s agenty, kteří tam běží';
 
   @override
   String get welcomeLookAround => 'Nejdřív se porozhlédnout';
 
   @override
   String get welcomeLookAroundAbout =>
-      'See the app without setting anything up';
+      'Prohlédněte si aplikaci bez jakéhokoli nastavování';
 
   @override
   String welcomePrivacy(String privacy) {
@@ -14280,25 +14284,25 @@ class WordsCs extends Words {
   String get welcomeWaking => 'První spuštění trvá o něco déle.';
 
   @override
-  String get welcomeNameTitle => 'Name your assistant';
+  String get welcomeNameTitle => 'Pojmenujte svého asistenta';
 
   @override
-  String get welcomeNameAbout => 'You can change this at any time.';
+  String get welcomeNameAbout => 'Kdykoli to můžete změnit.';
 
   @override
   String get welcomeName => 'Jméno';
 
   @override
-  String get welcomeDefaultName => 'Molty';
+  String get welcomeDefaultName => 'Asistent';
 
   @override
-  String get welcomeNameIdeas => 'Nova, Luna, Milo, Max';
+  String get welcomeNameIdeas => 'Nela, Mia, Oskar, Max';
 
   @override
-  String get welcomeCustomize => 'Customize';
+  String get welcomeCustomize => 'Přizpůsobit';
 
   @override
-  String get welcomeCustomizeAbout => 'Color, character and AI provider';
+  String get welcomeCustomizeAbout => 'Barva, povaha a poskytovatel AI';
 
   @override
   String get welcomeCharacter => 'Povaha';
@@ -14324,7 +14328,7 @@ class WordsCs extends Words {
 
   @override
   String welcomeWittyHello(String name) {
-    return '„$name, osm nohou a dvě klepeta k vašim službám. Jen to kafe vám nepřinesu.“';
+    return '„$name, k vašim službám. Jen to kafe vám nepřinesu.“';
   }
 
   @override
@@ -14349,38 +14353,39 @@ class WordsCs extends Words {
 
   @override
   String welcomeAnyTime(String name) {
-    return 'Let $name help you any time';
+    return '$name může pomáhat kdykoli';
   }
 
   @override
-  String get welcomeAnyTimeUsual => 'Let your assistant help you any time';
+  String get welcomeAnyTimeUsual => 'Váš asistent může pomáhat kdykoli';
 
   @override
   String get welcomeAnyTimeAbout =>
-      'It can answer and remind you while the app is closed. Allow what you like.';
+      'Může odpovídat a připomínat, i když je aplikace zavřená. Povolte, co chcete.';
 
   @override
   String get welcomeAnyTimeAboutApple =>
-      'It can answer and remind you while you use other apps or the phone is locked. Swiping the app away stops it until you open it again.';
+      'Může odpovídat a připomínat, i když používáte jiné aplikace nebo je telefon zamčený. Když aplikaci zavřete přejetím, přestane, dokud ji znovu neotevřete.';
 
   @override
-  String get welcomeAllowNotices => 'Notifications';
+  String get welcomeAllowNotices => 'Oznámení';
 
   @override
-  String get welcomeAllowNoticesWhy => 'So it can reach you. Tap to allow.';
+  String get welcomeAllowNoticesWhy =>
+      'Aby se vám mohl ozvat. Klepnutím povolíte.';
 
   @override
-  String get welcomeAllowBackground => 'Run in the background';
+  String get welcomeAllowBackground => 'Běh na pozadí';
 
   @override
   String get welcomeAllowBackgroundWhy =>
-      'So Android doesn’t stop it. Tap to allow.';
+      'Aby ji Android nezastavil. Klepnutím povolíte.';
 
   @override
-  String get welcomeAllowed => 'Allowed';
+  String get welcomeAllowed => 'Povoleno';
 
   @override
-  String get welcomeStartChatting => 'Start chatting';
+  String get welcomeStartChatting => 'Začít chatovat';
 
   @override
   String get welcomeAccount => 'Poskytovatel AI';
@@ -14854,7 +14859,7 @@ class WordsCs extends Words {
 
   @override
   String get welcomeNoteReachAbout =>
-      'Dřív byl otevřený jiným zařízením a pro ta, která mají klíč, stále je. Změnit to můžete na stránce „Server“ v části „Aplikace a počítače“.';
+      'Dřív byl otevřený jiným zařízením a pro ta, která mají klíč, stále je. Změnit to můžete v části „Nastavení“, „Pokročilé“, „Server“, pod „Aplikace a počítače“.';
 
   @override
   String get welcomeNoteReachAgain =>
@@ -14862,14 +14867,14 @@ class WordsCs extends Words {
 
   @override
   String get welcomeNoteReachAgainAbout =>
-      'Ve verzi 1 byl otevřený jiným zařízením a pro ta, která mají klíč, teď znovu je. Změnit to můžete na stránce „Server“ v části „Aplikace a počítače“.';
+      'Ve verzi 1 byl otevřený jiným zařízením a pro ta, která mají klíč, teď znovu je. Změnit to můžete v části „Nastavení“, „Pokročilé“, „Server“, pod „Aplikace a počítače“.';
 
   @override
   String get welcomeNoteGatewayKey => 'Klíč k tomuto telefonu je krátký';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'Programy ho používají dál. Ostatní ve vaší síti by ho mohli uhodnout, proto raději vytvořte nový na stránce „Server“ v části „Aplikace a počítače“.';
+      'Programy ho používají dál. Ostatní ve vaší síti by ho mohli uhodnout, proto raději vytvořte nový v části „Nastavení“, „Pokročilé“, „Server“, pod „Aplikace a počítače“.';
 
   @override
   String get welcomeNoteSearch =>

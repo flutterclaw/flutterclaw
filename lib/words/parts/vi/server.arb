@@ -136,5 +136,13 @@
   "serverSpaceFine": "Còn trống {size}",
   "serverSpaceLow": "Chỉ còn trống {size}",
   "serverSpaceFull": "Hết dung lượng. Trợ lý không làm việc được.",
-  "serverSpaceUnknown": "Điện thoại không cho biết"
+  "serverSpaceUnknown": "Điện thoại không cho biết",
+  "serverAlways": "Các trợ lý trả lời cả khi ứng dụng đã đóng.",
+  "serverAlwaysCharging": "Chỉ khi điện thoại đang cắm sạc.",
+  "serverAdvanced": "Nâng cao",
+  "serverAdvancedWhy": "Mạng, quyền truy cập và pin",
+  "serverStopped": "Các trợ lý đã dừng",
+  "serverStoppedWhy": "Trợ lý chỉ trả lời khi ứng dụng đang mở. Chạm để khởi động lại.",
+  "serverOtherMessengers": "Ứng dụng nhắn tin khác",
+  "serverEmailNone": "Trợ lý đọc và trả lời thư của bạn"
 }

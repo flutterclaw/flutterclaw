@@ -136,5 +136,13 @@
   "serverSpaceFine": "{size} frei",
   "serverSpaceLow": "Nur noch {size} frei",
   "serverSpaceFull": "Kein Platz mehr. Agenten können nicht arbeiten.",
-  "serverSpaceUnknown": "Das Telefon sagt es nicht"
+  "serverSpaceUnknown": "Das Telefon sagt es nicht",
+  "serverAlways": "Deine Agenten antworten auch, wenn die App geschlossen ist.",
+  "serverAlwaysCharging": "Nur solange das Telefon am Ladegerät ist.",
+  "serverAdvanced": "Erweitert",
+  "serverAdvancedWhy": "Netzwerk, Zugriff und Strom",
+  "serverStopped": "Deine Agenten wurden angehalten",
+  "serverStoppedWhy": "Sie antworten nur, während die App geöffnet ist. Tippe, um sie wieder zu starten.",
+  "serverOtherMessengers": "Andere Messenger",
+  "serverEmailNone": "Agenten lesen und beantworten deine E-Mails"
 }

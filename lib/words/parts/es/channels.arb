@@ -192,11 +192,11 @@
   "channelsRefusedSignIn": "El servidor rechazó el inicio de sesión. Revisa el usuario y la contraseña.",
   "channelsRefusedAddress": "En esta dirección no hay ningún signal-cli-rest-api. Revisa el puerto.",
   "channelsFirst": "Muestra quién eres",
-  "channelsFirstText": "Escribe cualquier mensaje al bot en {messenger}. Después aparecerá aquí. Toca “Soy yo” a su lado.",
-  "channelsFirstDiscord": "Agrega el bot a un servidor en el que estés y envíale un mensaje directo. Después aparecerá aquí. Toca “Soy yo” a su lado.",
-  "channelsFirstSlack": "Busca la app en Apps, dentro de Slack, y envíale un mensaje. Después aparecerá aquí. Toca “Soy yo” a su lado.",
-  "channelsFirstSignal": "Escribe a su número, o en Notas privadas si el número es el tuyo. Si el mensaje aparece aquí, toca “Soy yo” a su lado.",
-  "channelsFirstWhatsapp": "Desde tu propio teléfono, escribe cualquier mensaje a este número. Entonces aparece aquí. Toca “Soy yo” al lado.",
+  "channelsFirstText": "Escribe cualquier mensaje al bot en {messenger}. Después aparecerá aquí. Toca “Soy yo”.",
+  "channelsFirstDiscord": "Agrega el bot a un servidor en el que estés y envíale un mensaje directo. Después aparecerá aquí. Toca “Soy yo”.",
+  "channelsFirstSlack": "Busca la app en Apps, dentro de Slack, y envíale un mensaje. Después aparecerá aquí. Toca “Soy yo”.",
+  "channelsFirstSignal": "Escribe a su número, o en Notas privadas si el número es el tuyo. Si el mensaje aparece aquí, toca “Soy yo”.",
+  "channelsFirstWhatsapp": "Desde tu propio teléfono, escribe cualquier mensaje a este número. Entonces aparece aquí. Toca “Soy yo”.",
   "channelsFirstOpen": "Abrir el bot en {messenger}",
   "channelsFirstSelf": "Escribe a tu agente",
   "channelsFirstSelfText": "En WhatsApp, abre el chat contigo y escribe allí. Tu agente responde en él. Si también debe responder a otras personas, agrégalas abajo.",
@@ -277,5 +277,7 @@
   "channelsFaultNetwork": "Algo en esta red responde en lugar de {messenger}. Prueba con otra red.",
   "channelsOpenPage": "Abrir {messenger}",
   "channelsNamed": "{name} ({id})",
-  "channelsGroupSome": "{count, plural, =0{Solo los propietarios pueden escribir} one{Solo los propietarios y 1 persona pueden escribir} other{Solo los propietarios y {count} personas pueden escribir}}"
+  "channelsGroupSome": "{count, plural, =0{Solo los propietarios pueden escribir} one{Solo los propietarios y 1 persona pueden escribir} other{Solo los propietarios y {count} personas pueden escribir}}",
+  "channelsMeCode": "Cualquiera puede ponerse cualquier nombre. Mira en tu propio chat con tu agente: ahí también debe estar el código {code}. Si no está, es otra persona.",
+  "channelsMeSent": "Cualquiera puede ponerse cualquier nombre. Mira en tu propio chat con tu agente: ahí también debe estar este mensaje, de {time}. Si no está, es otra persona."
 }

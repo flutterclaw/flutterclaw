@@ -136,5 +136,13 @@
   "serverSpaceFine": "{size} 남음",
   "serverSpaceLow": "{size}만 남았어요",
   "serverSpaceFull": "저장 공간이 없어요. 에이전트가 작업할 수 없어요.",
-  "serverSpaceUnknown": "휴대폰에서 알려 주지 않아요"
+  "serverSpaceUnknown": "휴대폰에서 알려 주지 않아요",
+  "serverAlways": "앱을 닫아도 에이전트가 답해요.",
+  "serverAlwaysCharging": "휴대폰을 충전하는 동안에만요.",
+  "serverAdvanced": "고급",
+  "serverAdvancedWhy": "네트워크, 접근 권한, 전원",
+  "serverStopped": "에이전트가 멈췄어요",
+  "serverStoppedWhy": "앱이 열려 있을 때만 답해요. 탭하면 다시 시작해요.",
+  "serverOtherMessengers": "다른 메신저",
+  "serverEmailNone": "에이전트가 메일을 읽고 답해요"
 }

@@ -35,5 +35,9 @@
   "noticeMessengerText": "Siz bakana kadar orada kimse yanıt alamaz. Neyin yanlış olduğunu görmek için FlutterClaw’u açın.",
   "noticeUnreachable": "Ajanlarınıza ulaşılamıyor",
   "noticeUnreachableText": "Android şu anda FlutterClaw’un kendi başına başlamasına izin vermiyor. Daha sonra yeniden dener. Uygulamayı bir kez açarsanız ajanlarınıza hemen ulaşılabilir.",
-  "noticeUnreachableApple": "iOS şu anda FlutterClaw’un arka planda çalışmasına izin vermiyor. Uygulamayı bir kez açın, ajanlarınız yeniden yanıt versin."
+  "noticeUnreachableApple": "iOS şu anda FlutterClaw’un arka planda çalışmasına izin vermiyor. Uygulamayı bir kez açın, ajanlarınız yeniden yanıt versin.",
+  "noticeStandby": "{agent} hizmetinizde",
+  "noticeStandbyAll": "Ajanlarınız hizmetinizde",
+  "noticeStandbyText": "İstediğiniz an sorun.",
+  "noticeStandbyNext": "Sıradaki: {time} · {routine}"
 }

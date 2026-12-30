@@ -136,5 +136,13 @@
   "serverSpaceFine": "Volno: {size}",
   "serverSpaceLow": "Volno jen {size}",
   "serverSpaceFull": "Není místo. Agenti nemohou pracovat.",
-  "serverSpaceUnknown": "Telefon to neuvádí"
+  "serverSpaceUnknown": "Telefon to neuvádí",
+  "serverAlways": "Vaši agenti odpovídají, i když je aplikace zavřená.",
+  "serverAlwaysCharging": "Jen když je telefon na nabíječce.",
+  "serverAdvanced": "Pokročilé",
+  "serverAdvancedWhy": "Síť, přístup a napájení",
+  "serverStopped": "Vaši agenti se zastavili",
+  "serverStoppedWhy": "Odpovídají, jen když je aplikace otevřená. Klepnutím je znovu spustíte.",
+  "serverOtherMessengers": "Další komunikační aplikace",
+  "serverEmailNone": "Agenti čtou vaši poštu a odpovídají na ni"
 }

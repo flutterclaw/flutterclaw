@@ -243,8 +243,8 @@
   "routinesMayPlace": "Sie nennt einer Webseite einen Ort, den sie selbst wählt, statt den des Telefons.",
   "routinesMayPages": "Sie füllt in deinem Namen Formulare aus und tippt auf Tasten, auf den Websites, deren Adressen in ihrer Aufgabe stehen.",
   "routinesMayRefused": "Dieses Telefon erlaubt FlutterClaw das nicht. Erlaube es in den Einstellungen des Telefons.",
-  "routinesMayNoMail": "Noch ist kein E-Mail-Konto verbunden. Verbinde eines auf der Seite „Server“.",
-  "routinesMayNoMessenger": "Noch ist kein Messenger verbunden. Verbinde einen auf der Seite „Server“.",
+  "routinesMayNoMail": "Noch ist kein E-Mail-Konto verbunden. Das geht unter „Verbinden“.",
+  "routinesMayNoMessenger": "Noch ist kein Messenger verbunden. Das geht unter „Verbinden“.",
   "routinesMayNeeded": "Dieses Beispiel braucht das",
   "routinesMayByRule": "Eine Regel für alle Agenten erlaubt das.",
   "routinesMayOff": "{agent} kann das nicht tun, weil es unter „Was er nutzen darf“ deaktiviert ist.",
@@ -369,7 +369,7 @@
   "routinesKeyAsk": "Neuen Schlüssel erstellen?",
   "routinesKeyWhy": "Der bisherige Schlüssel funktioniert dann nicht mehr. Gib dem Programm den neuen.",
   "routinesKeyLine": "Zeile für das Programm",
-  "routinesExampleLook": "Alle 30 Minuten umsehen",
+  "routinesExampleLook": "Nachsehen, was zu tun ist",
   "routinesExampleLookPrompt": "Lies HEARTBEAT.md im Arbeitsordner und tu, was dort steht, soweit es an der Zeit ist. Wenn nichts zu tun ist und es nichts gibt, was ich wissen sollte, antworte mit [SILENT].",
-  "routinesExampleLookCost": "Alle 30 Minuten umsehen fragt den KI-Anbieter 48-mal am Tag oder öfter, auch wenn nichts zu tun ist. Eine Routine, die auf etwas wartet, fragt nur, wenn es passiert."
+  "routinesExampleLookCost": "„Nachsehen, was zu tun ist“ nutzt dein KI-Konto 48-mal am Tag oder öfter, auch wenn nichts ansteht."
 }

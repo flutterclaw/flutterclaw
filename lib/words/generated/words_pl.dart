@@ -144,7 +144,7 @@ class WordsPl extends Words {
   String get abilityOn => 'Wł.';
 
   @override
-  String get accountsTitle => 'Modele i konta';
+  String get accountsTitle => 'Konto AI';
 
   @override
   String get accountsPhoneBroken =>
@@ -165,55 +165,55 @@ class WordsPl extends Words {
   String get accountsAdd => 'Połącz konto';
 
   @override
-  String get accountsFirstTitle => 'Connect an AI';
+  String get accountsFirstTitle => 'Połącz AI';
 
   @override
   String get accountsFirstText =>
-      'Your assistant needs an AI provider to think with. You pay the provider directly, and some are free to try.';
+      'Twój asystent potrzebuje dostawcy AI, żeby myśleć. Płacisz bezpośrednio dostawcy, a niektórych można wypróbować za darmo.';
 
   @override
-  String get accountsEasiest => 'Easiest';
+  String get accountsEasiest => 'Najłatwiej';
 
   @override
-  String get accountsOtherChoices => 'Other choices';
+  String get accountsOtherChoices => 'Inne możliwości';
 
   @override
-  String get accountsAllProviders => 'All AI providers';
+  String get accountsAllProviders => 'Wszyscy dostawcy AI';
 
   @override
   String get accountsAllProvidersText =>
-      'The whole list, or AI on your own computer';
+      'Cała lista albo AI na własnym komputerze';
 
   @override
-  String get accountsFreeShort => 'Free to try';
+  String get accountsFreeShort => 'Można wypróbować za darmo';
 
   @override
-  String get accountsNoKeyToCopy => 'No key to copy';
+  String get accountsNoKeyToCopy => 'Bez kopiowania klucza';
 
   @override
-  String get accountsNeedsKey => 'Needs a key';
+  String get accountsNeedsKey => 'Wymaga klucza';
 
   @override
-  String get accountsPaidByUse => 'Paid by use';
+  String get accountsPaidByUse => 'Płatność za zużycie';
 
   @override
-  String get accountsPaidByCredit => 'Paid with credit';
+  String get accountsPaidByCredit => 'Płatność z kupionych środków';
 
   @override
-  String get accountsMakersChatgpt => 'The makers of ChatGPT';
+  String get accountsMakersChatgpt => 'Twórcy ChatGPT';
 
   @override
-  String get accountsMakersClaude => 'The makers of Claude';
+  String get accountsMakersClaude => 'Twórcy Claude';
 
   @override
   String get accountsConnected => 'Konta';
 
   @override
-  String get accountsDefault => 'Model domyślny';
+  String get accountsDefault => 'Używany model';
 
   @override
   String get accountsDefaultText =>
-      'Używa go każdy agent, który nie ma własnego modelu.';
+      'Odpowiadają nim wszyscy Twoi agenci. Wybranemu agentowi możesz dać inny na jego stronie.';
 
   @override
   String get accountsChoose => 'Wybierz model';
@@ -222,7 +222,7 @@ class WordsPl extends Words {
   String get accountsChangeModel => 'Zmień model';
 
   @override
-  String get accountsDefaultSaved => 'Zmieniono model domyślny';
+  String get accountsDefaultSaved => 'Zmieniono model';
 
   @override
   String accountsDefaultOthers(int count) {
@@ -510,11 +510,11 @@ class WordsPl extends Words {
 
   @override
   String get accountsModelsText =>
-      'Ten ze znacznikiem wyboru to model domyślny Twoich agentów.';
+      'Twoi agenci odpowiadają tym, który ma znacznik wyboru.';
 
   @override
   String get accountsDisconnectPictures =>
-      'Another account makes your pictures then, if one can.';
+      'Obrazy będzie wtedy tworzyć inne konto, jeśli któreś to potrafi.';
 
   @override
   String get accountsNoModels => 'Nie znaleziono jeszcze modeli.';
@@ -578,7 +578,7 @@ class WordsPl extends Words {
   String get accountsOrKey => 'Albo użyj klucza';
 
   @override
-  String get accountsKeyInstead => 'Use a key instead';
+  String get accountsKeyInstead => 'Użyj klucza';
 
   @override
   String get accountsRegionLabel => 'Region';
@@ -685,13 +685,13 @@ class WordsPl extends Words {
   String get accountsReady => 'Twoi agenci mogą teraz odpowiadać.';
 
   @override
-  String get accountsReadyAssistant => 'Your assistant can answer now.';
+  String get accountsReadyAssistant => 'Twój asystent może już odpowiadać.';
 
   @override
-  String get accountsThinksWith => 'Your assistant thinks with';
+  String get accountsThinksWith => 'Twój asystent myśli za pomocą';
 
   @override
-  String get accountsStillThinksWith => 'Your assistant still thinks with';
+  String get accountsStillThinksWith => 'Twój asystent nadal myśli za pomocą';
 
   @override
   String get accountsAgentsUse => 'Twoi agenci używają';
@@ -706,11 +706,11 @@ class WordsPl extends Words {
 
   @override
   String get accountsChangeLater =>
-      'Możesz to zmienić w każdej chwili w sekcji „Modele i konta”.';
+      'Możesz to w każdej chwili zmienić na stronie „Konto AI”.';
 
   @override
   String get accountsChangeLaterSettings =>
-      'You can change this later in Settings.';
+      'Możesz to później zmienić w ustawieniach.';
 
   @override
   String get accountsContinue => 'Dalej';
@@ -799,25 +799,25 @@ class WordsPl extends Words {
 
   @override
   String get accountsGetKeyText =>
-      'Zaloguj się tam albo utwórz konto. Naciśnij przycisk tworzenia klucza i skopiuj klucz. Większość dostawców AI pokazuje go tylko raz.';
+      'Zaloguj się tam albo utwórz konto, utwórz nowy klucz API i skopiuj go. Większość dostawców AI pokazuje go tylko raz.';
 
   @override
   String get accountsPasteKey => 'Wklej go tutaj';
 
   @override
   String get accountsPasteKeyText =>
-      'Klucz pozwala temu telefonowi korzystać z Twojego konta. Traktuj go jak hasło.';
+      'Klucz to długi kod, dzięki któremu ten telefon korzysta z Twojego konta. Traktuj go jak hasło.';
 
   @override
   String get accountsCostAnthropic =>
-      'Płacisz firmie Anthropic za to, co zużywają Twoi agenci. Subskrypcja Claude tego nie obejmuje.';
+      'Płacisz firmie Anthropic za to, co zużywają Twoi agenci. Plany Max, Ultra i Team obejmują na to miesięczne środki, a Free i Pro nie.';
 
   @override
-  String get accountsClaudeCredits => 'Do you have Claude Max, Ultra or Team?';
+  String get accountsClaudeCredits => 'Masz Claude Max, Ultra lub Team?';
 
   @override
   String get accountsClaudeCreditsText =>
-      'Claim your monthly credits first, then create the key in the same organization.';
+      'Najpierw odbierz miesięczne środki, a potem utwórz klucz w tej samej organizacji.';
 
   @override
   String get accountsCostOpenai =>
@@ -1171,7 +1171,7 @@ class WordsPl extends Words {
   String get accountsKeyThere => 'Ten klucz już tu jest.';
 
   @override
-  String get accountsMedia => 'Wiadomości głosowe i obrazy';
+  String get accountsMedia => 'Obrazy i wiadomości głosowe';
 
   @override
   String get accountsMediaText =>
@@ -1206,38 +1206,38 @@ class WordsPl extends Words {
 
   @override
   String accountsMediaNow(String model, String company) {
-    return '$model from $company';
+    return '$model od $company';
   }
 
   @override
   String accountsMediaCould(String model) {
-    return 'Possible with $model';
+    return 'Możliwe z $model';
   }
 
   @override
-  String get accountsMediaMore => 'More models';
+  String get accountsMediaMore => 'Więcej modeli';
 
   @override
-  String get accountsMediaKey => 'Connect OpenAI with a key';
+  String get accountsMediaKey => 'Połącz OpenAI kluczem';
 
   @override
-  String get accountsAlso => 'Also included';
+  String get accountsAlso => 'Również w zestawie';
 
   @override
-  String get accountsNotInPlan => 'Not part of a ChatGPT plan';
+  String get accountsNotInPlan => 'Nie wchodzi w plan ChatGPT';
 
   @override
   String accountsPerPicture(String price) {
-    return '$price per picture';
+    return '$price za obraz';
   }
 
   @override
   String get accountsPicturesPlan =>
-      'Here your ChatGPT plan pays for chats only. To make pictures, connect OpenAI with a key or use another account.';
+      'Tutaj Twój plan ChatGPT opłaca tylko czaty. Aby tworzyć obrazy, połącz OpenAI kluczem albo użyj innego konta.';
 
   @override
   String get accountsVoicePlan =>
-      'Here your ChatGPT plan pays for chats only. For voice notes, connect OpenAI with a key or use another account.';
+      'Tutaj Twój plan ChatGPT opłaca tylko czaty. Do wiadomości głosowych połącz OpenAI kluczem albo użyj innego konta.';
 
   @override
   String get accountsVoiceNever => 'Nie zamieniaj na tekst';
@@ -1461,10 +1461,10 @@ class WordsPl extends Words {
   }
 
   @override
-  String get agentsAdvanced => 'Advanced';
+  String get agentsAdvanced => 'Zaawansowane';
 
   @override
-  String get agentsAdvancedMore => 'Files, model and what it may do';
+  String get agentsAdvancedMore => 'Pliki, model i co mu wolno';
 
   @override
   String get agentsPersonality => 'Osobowość';
@@ -1734,7 +1734,7 @@ class WordsPl extends Words {
       'Model decyduje o tym, jak dobrze agent Cię rozumie, jak szybko działa i ile kosztuje.';
 
   @override
-  String get agentsModelShared => 'Model domyślny';
+  String get agentsModelShared => 'Taki jak u wszystkich agentów';
 
   @override
   String get agentsModelOwn => 'Własny model';
@@ -1749,11 +1749,11 @@ class WordsPl extends Words {
 
   @override
   String get agentsModelAdvanced =>
-      'Other models that take over, long tasks, style of answers';
+      'Inne modele w zastępstwie, długie zadania, styl odpowiedzi';
 
   @override
   String agentsFallbackGone(String model) {
-    return 'The account of $model is not connected';
+    return 'Konto modelu $model nie jest połączone';
   }
 
   @override
@@ -2632,7 +2632,7 @@ class WordsPl extends Words {
   String get appServer => 'Serwer';
 
   @override
-  String get appConnect => 'Connect';
+  String get appConnect => 'Połącz';
 
   @override
   String get appInbox => 'Skrzynka';
@@ -3010,7 +3010,7 @@ class WordsPl extends Words {
 
   @override
   String get appsWakeOffMore =>
-      'Robi to tylko telefon, który odpowiada cały czas. Włączysz to w sekcji „Serwer”.';
+      'Robi to tylko telefon, który odpowiada przez cały czas. Włączysz to na stronie „Połącz”.';
 
   @override
   String get appsWakeLock =>
@@ -3083,7 +3083,7 @@ class WordsPl extends Words {
 
   @override
   String askCoversAlways(String what) {
-    return 'Od teraz dozwolone jest: $what. Możesz to cofnąć na stronie agenta, w sekcji „Kiedy pyta”.';
+    return 'Od teraz jest to dozwolone: $what. Możesz to cofnąć na stronie agenta, w sekcji „Zaawansowane”, a potem „Kiedy pyta”.';
   }
 
   @override
@@ -3816,12 +3816,12 @@ class WordsPl extends Words {
 
   @override
   String channelsMeCode(String code) {
-    return 'Anybody can choose any name. Look in your own chat with your agent: the code $code must be there too. If it isn’t, this is somebody else.';
+    return 'Każdy może przyjąć dowolną nazwę. Zajrzyj do swojego czatu z agentem: tam też musi być kod $code. Jeśli go nie ma, to ktoś inny.';
   }
 
   @override
   String channelsMeSent(String time) {
-    return 'Anybody can choose any name. Look in your own chat with your agent: this message must be there too, from $time. If it isn’t, this is somebody else.';
+    return 'Każdy może przyjąć dowolną nazwę. Zajrzyj do swojego czatu z agentem: tam też musi być ta wiadomość, wysłana: $time. Jeśli jej nie ma, to ktoś inny.';
   }
 
   @override
@@ -4030,24 +4030,24 @@ class WordsPl extends Words {
 
   @override
   String channelsFirstText(String messenger) {
-    return 'Napisz dowolną wiadomość do bota w aplikacji $messenger. Pojawi się tutaj. Stuknij przy niej „To ja”.';
+    return 'Napisz dowolną wiadomość do bota w aplikacji $messenger. Pojawi się tutaj. Stuknij „To ja”.';
   }
 
   @override
   String get channelsFirstDiscord =>
-      'Dodaj bota do serwera, na którym jesteś, i wyślij mu wiadomość prywatną. Pojawi się tutaj. Stuknij przy niej „To ja”.';
+      'Dodaj bota do serwera, na którym jesteś, i wyślij mu wiadomość prywatną. Pojawi się tutaj. Stuknij „To ja”.';
 
   @override
   String get channelsFirstSlack =>
-      'Znajdź aplikację w sekcji Apps w Slacku i wyślij jej wiadomość. Pojawi się tutaj. Stuknij przy niej „To ja”.';
+      'Znajdź aplikację w sekcji Apps w Slacku i wyślij jej wiadomość. Pojawi się tutaj. Stuknij „To ja”.';
 
   @override
   String get channelsFirstSignal =>
-      'Napisz na jego numer albo na czacie „Do siebie”, jeśli to Twój własny numer. Gdy wiadomość pojawi się tutaj, stuknij przy niej „To ja”.';
+      'Napisz na jego numer albo na czacie „Do siebie”, jeśli to Twój własny numer. Gdy wiadomość pojawi się tutaj, stuknij „To ja”.';
 
   @override
   String get channelsFirstWhatsapp =>
-      'Ze swojego telefonu napisz dowolną wiadomość na ten numer. Pojawi się ona tutaj. Dotknij obok niej „To ja”.';
+      'Ze swojego telefonu napisz dowolną wiadomość na ten numer. Pojawi się tutaj. Stuknij „To ja”.';
 
   @override
   String channelsFirstOpen(String messenger) {
@@ -5826,31 +5826,31 @@ class WordsPl extends Words {
 
   @override
   String chatsMoreTitle(String agent) {
-    return 'Get more from $agent';
+    return 'Więcej możliwości: $agent';
   }
 
   @override
-  String get chatsMoreMessengers => 'Chat from WhatsApp, Telegram and more';
+  String get chatsMoreMessengers => 'Czatuj przez WhatsApp, Telegram i inne';
 
   @override
-  String get chatsMoreApps => 'Let it use your apps';
+  String get chatsMoreApps => 'Pozwól mu używać Twoich aplikacji';
 
   @override
-  String get chatsMoreNotices => 'Turn on notifications';
+  String get chatsMoreNotices => 'Włącz powiadomienia';
 
   @override
-  String get chatsMoreClose => 'Hide these suggestions';
+  String get chatsMoreClose => 'Ukryj te propozycje';
 
   @override
-  String get chatsNewsTitle => 'Twój telefon jest teraz serwerem';
+  String get chatsNewsTitle => 'Co nowego';
 
   @override
   String get chatsNewsAlways =>
-      'Twoi agenci odpowiadają w WhatsApp i innych komunikatorach, także gdy aplikacja jest zamknięta.';
+      'Twoi agenci odpowiadają teraz w WhatsApp i innych komunikatorach, także gdy aplikacja jest zamknięta.';
 
   @override
   String get chatsNewsAlwaysApple =>
-      'Twoi agenci odpowiadają w WhatsApp i innych komunikatorach także wtedy, gdy używasz innych aplikacji lub telefon jest zablokowany.';
+      'Twoi agenci odpowiadają teraz w WhatsApp i innych komunikatorach także wtedy, gdy używasz innych aplikacji lub telefon jest zablokowany.';
 
   @override
   String get chatsNewsOpen =>
@@ -5865,7 +5865,7 @@ class WordsPl extends Words {
       'Dotarło więcej danych z wersji 1. Znajdziesz je na stronie „Skrzynka”.';
 
   @override
-  String get chatsNewsServer => 'Otwórz „Serwer”';
+  String get chatsNewsServer => 'Otwórz „Połącz”';
 
   @override
   String get chatsNewsWhatsapp => 'Korzystaj dalej z WhatsApp';
@@ -7493,7 +7493,7 @@ class WordsPl extends Words {
   String get inboxSenderVia => 'Komunikator';
 
   @override
-  String get inboxSenderName => 'Name';
+  String get inboxSenderName => 'Nazwa';
 
   @override
   String get inboxSenderId => 'Konto';
@@ -7505,11 +7505,11 @@ class WordsPl extends Words {
   String get inboxSenderCode => 'Kod';
 
   @override
-  String get inboxSenderSent => 'Sent';
+  String get inboxSenderSent => 'Wysłano';
 
   @override
   String inboxSenderFull(int count) {
-    return 'Only $count people can wait at a time. If none of them is you, answer these first and then write to your agent again.';
+    return 'Jednocześnie może czekać najwyżej tyle osób: $count. Jeśli nie ma wśród nich Ciebie, najpierw odpowiedz im, a potem znów napisz do swojego agenta.';
   }
 
   @override
@@ -7542,14 +7542,14 @@ class WordsPl extends Words {
 
   @override
   String get inboxSenderMeWho =>
-      'If you wrote this yourself, confirm it. Your agent then does everything for you there that it does in the app, such as reminders.';
+      'Jeśli to Twoja wiadomość, potwierdź to. Agent będzie tam wtedy robić dla Ciebie wszystko to, co w aplikacji, na przykład przypominać.';
 
   @override
-  String get inboxSenderOther => 'No, somebody else';
+  String get inboxSenderOther => 'Nie, to ktoś inny';
 
   @override
   String inboxSenderMeDone(String messenger) {
-    return 'Your agent knows you on $messenger now. Ask it again there.';
+    return 'Agent zna Cię już w aplikacji $messenger. Poproś go tam jeszcze raz.';
   }
 
   @override
@@ -8620,7 +8620,7 @@ class WordsPl extends Words {
 
   @override
   String get machinesFindPhoneOpen =>
-      'Na drugim telefonie otwórz „Serwer”, a potem „Kto ma dostęp”.';
+      'Na drugim telefonie otwórz „Połącz”, potem „Zaawansowane” i „Kto ma dostęp”.';
 
   @override
   String get machinesFindPhoneReach => 'Wybierz „Ta sama sieć Wi-Fi lub VPN”.';
@@ -8730,18 +8730,18 @@ class WordsPl extends Words {
 
   @override
   String noticeStandby(String agent) {
-    return '$agent is here for you';
+    return '$agent jest tu dla Ciebie';
   }
 
   @override
-  String get noticeStandbyAll => 'Your agents are here for you';
+  String get noticeStandbyAll => 'Twoi agenci są tu dla Ciebie';
 
   @override
-  String get noticeStandbyText => 'Just ask, any time.';
+  String get noticeStandbyText => 'Zapytaj, kiedy chcesz.';
 
   @override
   String noticeStandbyNext(String routine, String time) {
-    return 'Next: $time · $routine';
+    return 'Następnie: $time · $routine';
   }
 
   @override
@@ -8917,7 +8917,7 @@ class WordsPl extends Words {
   String get phoneSearchCannot => 'Konfiguracja niepełna';
 
   @override
-  String get phoneServicesNone => 'Notion, GitHub i inne z obsługą MCP';
+  String get phoneServicesNone => 'Notion, GitHub i inne';
 
   @override
   String phoneServicesOn(int count) {
@@ -9585,7 +9585,7 @@ class WordsPl extends Words {
   String get pickModel => 'Model';
 
   @override
-  String get pickModelHint => 'Szukaj modeli';
+  String get pickModelHint => 'Szukaj wśród wszystkich modeli';
 
   @override
   String pickModelNone(String query) {
@@ -9609,41 +9609,43 @@ class WordsPl extends Words {
   String get pickModelAccounts => 'Połącz konto';
 
   @override
-  String get pickModelConnect => 'Connect another account';
+  String get pickModelConnect => 'Połącz inne konto';
 
   @override
   String get pickModelDefault => 'Model agenta';
 
   @override
-  String get pickModelInUse => 'In use';
+  String get pickModelInUse => 'W użyciu';
 
   @override
-  String get pickModelRecommended => 'Recommended';
+  String get pickModelRecommended => 'Polecane';
 
   @override
-  String get pickModelRecent => 'Recent';
+  String get pickModelRecent => 'Ostatnie';
 
   @override
-  String get pickModelAll => 'All models';
+  String get pickModelAll => 'Wszystkie modele';
 
   @override
-  String get pickModelByName => 'Another one by its name';
+  String get pickModelByName => 'Inny model według nazwy';
 
   @override
-  String get pickModelOthers => 'Other models';
+  String get pickModelOthers => 'Inne modele';
 
   @override
-  String get pickModelOlder => 'Older models';
+  String get pickModelOlder => 'Starsze modele';
 
   @override
-  String get pickModelMakers => 'More makers';
+  String get pickModelMakers => 'Więcej twórców';
 
   @override
   String pickModelCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count models',
+      other: '$count modelu',
+      many: '$count modeli',
+      few: '$count modele',
       one: '$count model',
     );
     return '$_temp0';
@@ -9651,76 +9653,76 @@ class WordsPl extends Words {
 
   @override
   String pickModelVia(String company) {
-    return 'via $company';
+    return 'przez $company';
   }
 
   @override
   String pickModelUnlisted(String company) {
-    return '$company doesn’t list this model.';
+    return '$company: tego modelu nie ma na liście.';
   }
 
   @override
   String pickModelAbout(String model) {
-    return 'About $model';
+    return 'O modelu $model';
   }
 
   @override
-  String get pickModelAboutThis => 'About this model';
+  String get pickModelAboutThis => 'O tym modelu';
 
   @override
-  String get pickModelUse => 'Use this model';
+  String get pickModelUse => 'Użyj tego modelu';
 
   @override
-  String get pickModelPrice => 'Price';
+  String get pickModelPrice => 'Cena';
 
   @override
   String pickModelPriceOf(String input, String output) {
-    return '$input in, $output out per million tokens';
+    return 'Za milion tokenów: $input za wejściowe, $output za wyjściowe';
   }
 
   @override
-  String get pickModelReads => 'Reads up to';
+  String get pickModelReads => 'Czyta do';
 
   @override
-  String get pickModelId => 'Exact name';
+  String get pickModelId => 'Dokładna nazwa';
 
   @override
-  String get pickModelAccount => 'Account';
+  String get pickModelAccount => 'Konto';
 
   @override
-  String get pickModelBest => 'Best for most things';
+  String get pickModelBest => 'Najlepszy do większości zadań';
 
   @override
   String pickModelBestOf(String company) {
-    return 'Best of $company';
+    return 'Najlepszy od $company';
   }
 
   @override
-  String get pickModelStrongest => 'Most capable';
+  String get pickModelStrongest => 'Najbardziej zaawansowany';
 
   @override
-  String get pickModelFast => 'Fast and cheap';
+  String get pickModelFast => 'Szybki i tani';
 
   @override
-  String get pickModelFree => 'Free';
+  String get pickModelFree => 'Darmowy';
 
   @override
-  String get pickModelSees => 'Sees pictures';
+  String get pickModelSees => 'Widzi obrazy';
 
   @override
-  String get pickPriceLow => 'Low price';
+  String get pickPriceLow => 'Niska cena';
 
   @override
-  String get pickPriceMedium => 'Medium price';
+  String get pickPriceMedium => 'Średnia cena';
 
   @override
-  String get pickPriceHigh => 'High price';
+  String get pickPriceHigh => 'Wysoka cena';
 
   @override
   String get pickModelNoImages => 'Nie widzi obrazów';
 
   @override
-  String get pickAdvanced => 'Advanced';
+  String get pickAdvanced => 'Zaawansowane';
 
   @override
   String get pickStandInAuto => 'Automatycznie';
@@ -10803,11 +10805,11 @@ class WordsPl extends Words {
 
   @override
   String get routinesMayNoMail =>
-      'Nie połączono jeszcze żadnego konta e-mail. Połącz je na stronie „Serwer”.';
+      'Nie połączono jeszcze konta e-mail. Możesz to zrobić na stronie „Połącz”.';
 
   @override
   String get routinesMayNoMessenger =>
-      'Żaden komunikator nie jest jeszcze połączony. Połącz go na stronie „Serwer”.';
+      'Żaden komunikator nie jest jeszcze połączony. Możesz to zrobić na stronie „Połącz”.';
 
   @override
   String get routinesMayNeeded => 'Ten przykład tego wymaga';
@@ -11288,7 +11290,7 @@ class WordsPl extends Words {
   String get routinesKeyLine => 'Wiersz dla programu';
 
   @override
-  String get routinesExampleLook => 'Rozejrzyj się co 30 minut';
+  String get routinesExampleLook => 'Sprawdzaj, czy jest coś do zrobienia';
 
   @override
   String get routinesExampleLookPrompt =>
@@ -11296,7 +11298,7 @@ class WordsPl extends Words {
 
   @override
   String get routinesExampleLookCost =>
-      'Rozglądanie się co 30 minut oznacza co najmniej 48 zapytań do dostawcy AI dziennie, także wtedy, gdy nie ma nic do zrobienia. Rutyna, która na coś czeka, pyta tylko wtedy, gdy to się wydarzy.';
+      'Rutyna „Sprawdzaj, czy jest coś do zrobienia” korzysta z Twojego konta AI co najmniej 48 razy dziennie, nawet gdy nie ma nic do zrobienia.';
 
   @override
   String get searchHint => 'Czaty, agenci, ustawienia';
@@ -11390,7 +11392,7 @@ class WordsPl extends Words {
 
   @override
   String get searchWordsAccounts =>
-      'dostawca, klucz API, token, model, model językowy, subskrypcja, abonament, logowanie, konto, Anthropic, OpenAI, Google, Claude, ChatGPT, Gemini, Ollama, OpenRouter, wiadomości głosowe, notatki głosowe, transkrypcja, tworzenie obrazów, tworzenie zdjęć';
+      'konta, konto, dostawca, klucz API, token, modele, model językowy, subskrypcja, abonament, logowanie, zaloguj, Anthropic, OpenAI, Google, Claude, ChatGPT, Gemini, Ollama, OpenRouter, wiadomości głosowe, notatki głosowe, transkrypcja, tworzenie obrazów';
 
   @override
   String get searchWordsUsage =>
@@ -11402,7 +11404,7 @@ class WordsPl extends Words {
 
   @override
   String get searchWordsPhone =>
-      'brama, gateway, port, sieć, agenci na tym telefonie, tło, zawsze włączony, bateria, komunikatory';
+      'brama, gateway, port, sieć, agenci na tym telefonie, tło, zawsze włączony, bateria, akumulator, ładowarka, tryb serwera';
 
   @override
   String get searchWordsConnections =>
@@ -11511,16 +11513,17 @@ class WordsPl extends Words {
       'Agenci odpowiadają tylko wtedy, gdy aplikacja jest otwarta.';
 
   @override
-  String get serverAlways => 'Your agents answer even when the app is closed.';
+  String get serverAlways =>
+      'Agenci odpowiadają, nawet gdy aplikacja jest zamknięta.';
 
   @override
-  String get serverAlwaysCharging => 'Only while the phone is on a charger.';
+  String get serverAlwaysCharging => 'Tylko gdy telefon się ładuje.';
 
   @override
-  String get serverAdvanced => 'Advanced';
+  String get serverAdvanced => 'Zaawansowane';
 
   @override
-  String get serverAdvancedWhy => 'Network, access and power';
+  String get serverAdvancedWhy => 'Sieć, dostęp i zasilanie';
 
   @override
   String get serverCharging => 'Tylko podczas ładowania';
@@ -11690,11 +11693,11 @@ class WordsPl extends Words {
   }
 
   @override
-  String get serverStopped => 'Your agents have stopped';
+  String get serverStopped => 'Twoi agenci przestali działać';
 
   @override
   String get serverStoppedWhy =>
-      'They answer only while the app is open. Tap to start them again.';
+      'Odpowiadają tylko przy otwartej aplikacji. Stuknij, aby uruchomić ich ponownie.';
 
   @override
   String get serverBatteryHeld => 'Android spowalnia tę aplikację';
@@ -11714,7 +11717,7 @@ class WordsPl extends Words {
   String get serverConnect => 'Połącz komunikator';
 
   @override
-  String get serverOtherMessengers => 'Other messengers';
+  String get serverOtherMessengers => 'Inne komunikatory';
 
   @override
   String serverConnectWhy(String names) {
@@ -11722,7 +11725,8 @@ class WordsPl extends Words {
   }
 
   @override
-  String get serverEmailNone => 'Agents read and answer your mail';
+  String get serverEmailNone =>
+      'Agenci czytają Twoją pocztę i na nią odpowiadają';
 
   @override
   String serverFacts(String first, String second) {
@@ -12587,7 +12591,7 @@ class WordsPl extends Words {
   String get settingsTitle => 'Ustawienia';
 
   @override
-  String get settingsAccounts => 'Modele i konta';
+  String get settingsAccounts => 'Konto AI';
 
   @override
   String settingsAccountsCount(int count) {
@@ -12685,8 +12689,7 @@ class WordsPl extends Words {
   String get settingsBrokenTitle => 'Agenci na tym telefonie nie działają';
 
   @override
-  String get settingsBrokenText =>
-      'Otwórz „Serwer”, aby zobaczyć, co się stało.';
+  String get settingsBrokenText => 'Stuknij, aby zobaczyć, co się stało.';
 
   @override
   String settingsSignedOutTitle(String machine) {
@@ -12940,7 +12943,7 @@ class WordsPl extends Words {
 
   @override
   String get settingsPrivacyHeadline =>
-      'Agenci pracują na Twoich urządzeniach. Tylko model jest gdzie indziej.';
+      'Agenci pracują na Twoich urządzeniach. Tylko samo AI jest gdzie indziej.';
 
   @override
   String get settingsPrivacyWhere => 'Dokąd trafiają Twoje dane';
@@ -14286,37 +14289,38 @@ class WordsPl extends Words {
   }
 
   @override
-  String get welcomeTitle => 'Agent AI, który mieszka w Twoim telefonie';
+  String get welcomeTitle => 'Twój osobisty asystent AI';
 
   @override
   String get welcomeAbout =>
-      'Pamięta to, co dla Ciebie ważne, korzysta z Twoich narzędzi i załatwia sprawy. Ten telefon jest jego serwerem, więc możesz do niego pisać tutaj i w swoich komunikatorach.';
+      'Odpowiada, planuje, przypomina i załatwia sprawy prosto na Twoim telefonie.';
 
   @override
-  String get welcomeStart => 'Get started';
+  String get welcomeStart => 'Rozpocznij';
 
   @override
-  String get welcomeNeedsAccount => 'You need an AI account. Some are free.';
+  String get welcomeNeedsAccount =>
+      'Potrzebujesz konta AI. Niektóre są darmowe.';
 
   @override
-  String get welcomeOtherWays => 'Other ways to start';
+  String get welcomeOtherWays => 'Inne sposoby na start';
 
   @override
   String get welcomeBackupAbout =>
-      'Continue where you left off, on this phone or another one';
+      'Wróć do tego, co było, na tym lub innym telefonie';
 
   @override
-  String get welcomeHaveServer => 'Mam serwer Hermes lub OpenClaw';
+  String get welcomeHaveServer => 'Mam już serwer Hermes lub OpenClaw';
 
   @override
-  String get welcomeHaveServerAbout => 'Chat with the agents that run there';
+  String get welcomeHaveServerAbout => 'Czatuj z agentami, którzy tam działają';
 
   @override
   String get welcomeLookAround => 'Najpierw się rozejrzyj';
 
   @override
   String get welcomeLookAroundAbout =>
-      'See the app without setting anything up';
+      'Zobacz aplikację bez konfigurowania czegokolwiek';
 
   @override
   String welcomePrivacy(String privacy) {
@@ -14335,25 +14339,25 @@ class WordsPl extends Words {
   String get welcomeWaking => 'Pierwsze uruchomienie trwa trochę dłużej.';
 
   @override
-  String get welcomeNameTitle => 'Name your assistant';
+  String get welcomeNameTitle => 'Nazwij swojego asystenta';
 
   @override
-  String get welcomeNameAbout => 'You can change this at any time.';
+  String get welcomeNameAbout => 'Możesz to zmienić w każdej chwili.';
 
   @override
   String get welcomeName => 'Imię';
 
   @override
-  String get welcomeDefaultName => 'Szczypek';
+  String get welcomeDefaultName => 'Asystent';
 
   @override
-  String get welcomeNameIdeas => 'Nova, Luna, Milo, Max';
+  String get welcomeNameIdeas => 'Nova, Luna, Mila, Max';
 
   @override
-  String get welcomeCustomize => 'Customize';
+  String get welcomeCustomize => 'Dostosuj';
 
   @override
-  String get welcomeCustomizeAbout => 'Color, character and AI provider';
+  String get welcomeCustomizeAbout => 'Kolor, charakter i dostawca AI';
 
   @override
   String get welcomeCharacter => 'Charakter';
@@ -14379,7 +14383,7 @@ class WordsPl extends Words {
 
   @override
   String welcomeWittyHello(String name) {
-    return '„Tu $name: osiem nóg i dwoje szczypiec do usług. Tylko kawy nie przyniosę.”';
+    return '„$name do usług. Kawa to jedyne, czego nie przyniosę.”';
   }
 
   @override
@@ -14404,38 +14408,39 @@ class WordsPl extends Words {
 
   @override
   String welcomeAnyTime(String name) {
-    return 'Let $name help you any time';
+    return '$name: pomoc o każdej porze';
   }
 
   @override
-  String get welcomeAnyTimeUsual => 'Let your assistant help you any time';
+  String get welcomeAnyTimeUsual => 'Niech asystent pomaga Ci o każdej porze';
 
   @override
   String get welcomeAnyTimeAbout =>
-      'It can answer and remind you while the app is closed. Allow what you like.';
+      'Może odpowiadać i przypominać, gdy aplikacja jest zamknięta. Zezwól, na co chcesz.';
 
   @override
   String get welcomeAnyTimeAboutApple =>
-      'It can answer and remind you while you use other apps or the phone is locked. Swiping the app away stops it until you open it again.';
+      'Może odpowiadać i przypominać, gdy używasz innych aplikacji lub telefon jest zablokowany. Po przesunięciu aplikacji, by ją zamknąć, przestaje działać, aż otworzysz ją ponownie.';
 
   @override
-  String get welcomeAllowNotices => 'Notifications';
+  String get welcomeAllowNotices => 'Powiadomienia';
 
   @override
-  String get welcomeAllowNoticesWhy => 'So it can reach you. Tap to allow.';
+  String get welcomeAllowNoticesWhy =>
+      'Żeby mógł się z Tobą skontaktować. Stuknij, aby zezwolić.';
 
   @override
-  String get welcomeAllowBackground => 'Run in the background';
+  String get welcomeAllowBackground => 'Działanie w tle';
 
   @override
   String get welcomeAllowBackgroundWhy =>
-      'So Android doesn’t stop it. Tap to allow.';
+      'Żeby Android nie zatrzymywał aplikacji. Stuknij, aby zezwolić.';
 
   @override
-  String get welcomeAllowed => 'Allowed';
+  String get welcomeAllowed => 'Dozwolone';
 
   @override
-  String get welcomeStartChatting => 'Start chatting';
+  String get welcomeStartChatting => 'Zacznij czatować';
 
   @override
   String get welcomeAccount => 'Dostawca AI';
@@ -14912,7 +14917,7 @@ class WordsPl extends Words {
 
   @override
   String get welcomeNoteReachAbout =>
-      'Wcześniej był otwarty dla innych urządzeń i nadal jest dla tych, które mają klucz. Możesz to zmienić na stronie „Serwer”, w sekcji „Aplikacje i komputery”.';
+      'Wcześniej był otwarty dla innych urządzeń i nadal jest dla tych, które mają klucz. Możesz to zmienić: „Ustawienia”, „Zaawansowane”, „Serwer”, sekcja „Aplikacje i komputery”.';
 
   @override
   String get welcomeNoteReachAgain =>
@@ -14920,14 +14925,14 @@ class WordsPl extends Words {
 
   @override
   String get welcomeNoteReachAgainAbout =>
-      'W wersji 1 był otwarty dla innych urządzeń, a teraz znów jest dla tych, które mają klucz. Możesz to zmienić na stronie „Serwer”, w sekcji „Aplikacje i komputery”.';
+      'W wersji 1 był otwarty dla innych urządzeń, a teraz znów jest dla tych, które mają klucz. Możesz to zmienić: „Ustawienia”, „Zaawansowane”, „Serwer”, sekcja „Aplikacje i komputery”.';
 
   @override
   String get welcomeNoteGatewayKey => 'Klucz do tego telefonu jest krótki';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'Programy nadal go używają. Inni w Twojej sieci mogliby go odgadnąć, więc lepiej utwórz nowy na stronie „Serwer”, w sekcji „Aplikacje i komputery”.';
+      'Programy nadal go używają. Inni w Twojej sieci mogliby go odgadnąć, więc lepiej utwórz nowy: „Ustawienia”, „Zaawansowane”, „Serwer”, sekcja „Aplikacje i komputery”.';
 
   @override
   String get welcomeNoteSearch =>

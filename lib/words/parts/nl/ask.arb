@@ -18,7 +18,7 @@
   "askOffline": "{machine} is niet verbonden. Je kunt antwoorden zodra de verbinding terug is.",
   "askForChat": "Voor deze chat toestaan",
   "askAlways": "Altijd toestaan",
-  "askCoversAlways": "Vanaf nu is dit toegestaan: {what}. Je kunt dit intrekken op de pagina van de agent, onder ‘Toestemming vragen’.",
+  "askCoversAlways": "Vanaf nu is dit toegestaan: {what}. Je kunt dat intrekken op de pagina van de agent, onder ‘Geavanceerd’ en dan ‘Toestemming vragen’.",
   "askCoversChat": "In deze chat is dit toegestaan: {what}.",
   "askCoversAnything": "alles van deze soort",
   "askRunsOn": "Wordt uitgevoerd op {place}",

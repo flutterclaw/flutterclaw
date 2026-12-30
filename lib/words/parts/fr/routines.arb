@@ -243,8 +243,8 @@
   "routinesMayPlace": "Elle indique à une page web un lieu qu’elle choisit, au lieu de celui du téléphone.",
   "routinesMayPages": "Elle remplit des formulaires et touche des boutons en votre nom, sur les sites dont l’adresse est dans sa tâche.",
   "routinesMayRefused": "Ce téléphone ne permet pas à FlutterClaw de le faire. Autorisez-le dans les réglages du téléphone.",
-  "routinesMayNoMail": "Aucun compte e-mail n’est encore connecté. Connectez-en un sur la page « Serveur ».",
-  "routinesMayNoMessenger": "Aucune messagerie n’est encore connectée. Connectez-en une sur la page « Serveur ».",
+  "routinesMayNoMail": "Aucun compte e-mail n’est encore connecté. Vous pouvez le faire sous « Connecter ».",
+  "routinesMayNoMessenger": "Aucune messagerie n’est encore connectée. Vous pouvez le faire sous « Connecter ».",
   "routinesMayNeeded": "Cet exemple en a besoin",
   "routinesMayByRule": "Une règle pour tous les agents l’autorise.",
   "routinesMayOff": "{agent} ne peut pas le faire : c’est désactivé sous « Ce que l’agent peut utiliser ».",
@@ -369,7 +369,7 @@
   "routinesKeyAsk": "Créer une nouvelle clé ?",
   "routinesKeyWhy": "L’ancienne clé cesse de fonctionner. Donnez la nouvelle au programme.",
   "routinesKeyLine": "Ligne pour le programme",
-  "routinesExampleLook": "Faire un tour toutes les 30 minutes",
+  "routinesExampleLook": "Voir ce qu’il y a à faire",
   "routinesExampleLookPrompt": "Lis HEARTBEAT.md dans l’espace de travail et fais ce qu’il dit, dans la mesure où c’est le moment. S’il n’y a rien à faire ni rien que je devrais savoir, réponds avec [SILENT].",
-  "routinesExampleLookCost": "Faire un tour toutes les 30 minutes sollicite le fournisseur d’IA 48 fois par jour ou plus, même quand il n’y a rien à faire. Une routine qui attend quelque chose ne le sollicite que lorsque cela se produit."
+  "routinesExampleLookCost": "« Voir ce qu’il y a à faire » utilise votre compte d’IA 48 fois par jour ou plus, même quand rien n’est prévu."
 }

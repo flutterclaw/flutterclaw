@@ -243,8 +243,8 @@
   "routinesMayPlace": "Ze geeft een webpagina een plaats door die ze zelf kiest, in plaats van waar de telefoon is.",
   "routinesMayPages": "Vult namens jou formulieren in en tikt op knoppen, op de websites waarvan het adres in de taak staat.",
   "routinesMayRefused": "Deze telefoon staat dit niet toe aan FlutterClaw. Sta het toe in de instellingen van de telefoon.",
-  "routinesMayNoMail": "Er is nog geen e-mailaccount gekoppeld. Koppel er een op de pagina ‘Server’.",
-  "routinesMayNoMessenger": "Er is nog geen berichtenapp gekoppeld. Koppel er een op de pagina ‘Server’.",
+  "routinesMayNoMail": "Er is nog geen e-mailaccount gekoppeld. Dat kan onder ‘Koppelen’.",
+  "routinesMayNoMessenger": "Er is nog geen berichtenapp gekoppeld. Dat kan onder ‘Koppelen’.",
   "routinesMayNeeded": "Dit voorbeeld heeft dit nodig",
   "routinesMayByRule": "Een regel voor alle agents staat dit toe.",
   "routinesMayOff": "{agent} kan dit niet, omdat het uitstaat onder ‘Wat de agent mag gebruiken’.",
@@ -369,7 +369,7 @@
   "routinesKeyAsk": "Nieuwe sleutel maken?",
   "routinesKeyWhy": "De vorige sleutel werkt dan niet meer. Geef de nieuwe aan het programma.",
   "routinesKeyLine": "Regel voor het programma",
-  "routinesExampleLook": "Elke 30 minuten rondkijken",
+  "routinesExampleLook": "Kijken wat er te doen is",
   "routinesExampleLookPrompt": "Lees HEARTBEAT.md in de werkruimte en doe wat erin staat, voor zover het daar tijd voor is. Als er niets te doen is of niets dat ik moet weten, antwoord dan met [SILENT].",
-  "routinesExampleLookCost": "Elke 30 minuten rondkijken vraagt de AI-aanbieder 48 keer per dag of vaker, ook als er niets te doen is. Een routine die op iets wacht, vraagt alleen als het gebeurt."
+  "routinesExampleLookCost": "‘Kijken wat er te doen is’ gebruikt je AI-account 48 keer per dag of vaker, ook als er niets te doen is."
 }

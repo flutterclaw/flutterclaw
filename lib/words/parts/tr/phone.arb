@@ -20,7 +20,7 @@
   "phoneServices": "Hizmetler",
   "phoneFull": "Yer kalmadı",
   "phoneSearchCannot": "Tam olarak kurulmadı",
-  "phoneServicesNone": "Notion, GitHub ve MCP kullanan diğerleri",
+  "phoneServicesNone": "Notion, GitHub ve diğerleri",
   "phoneServicesOn": "{count, plural, one{1 hizmet} other{{count} hizmet}}",
   "phoneReachHere": "Yalnızca bu telefon",
   "phoneReachHereWhy": "Diğer cihazlar bağlanamaz. Bu telefondaki uygulamalar erişim isteyebilir. Pil harcamaz.",
