@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:fc_core/fc_core.dart';
 
+import 'chat_address.dart';
 import 'legacy_chats.dart';
 import 'legacy_files.dart';
 import 'legacy_lines.dart';
@@ -23,6 +24,10 @@ final class TranscriptReader {
   /// parts of a message have a type as well, but no id behind it.
   static final RegExp _start = RegExp(r'\{"type":"[a-z]+","id":"');
 
+  /// What a bot on Telegram gets when somebody presses Start. It can stand behind
+  /// other messages: version 1 joined those that waited for an answer.
+  static final RegExp _pressedStart = RegExp('^/start', multiLine: true);
+
   final LegacyFiles _files;
   final Pace _pace;
   final LegacyLines _lines;
@@ -38,6 +43,28 @@ final class TranscriptReader {
           onLine: (line) => _readLine(line, onRecord),
           onRead: onRead,
         );
+
+  /// Whether nobody but the program that named [chat] seems to have written in it.
+  /// [address] is where it is.
+  ///
+  /// Only Telegram tells: nobody can write to a bot there before they have pressed
+  /// Start. Elsewhere the chat looks the same if it is the one of the user, and
+  /// whoever else wrote would pass for them.
+  Future<bool> isOnlyByProgram(LegacyChat chat, ChatAddress address) async {
+    if (!address.isNamedByProgram || address.source != 'telegram') return false;
+    var isStarted = false;
+    await read(
+      chat,
+      onRecord: (record) async => isStarted |= switch (record?.json) {
+        // It could be in a line that is damaged.
+        null => true,
+        {'role': 'user', 'content': final String text} =>
+          _pressedStart.hasMatch(text),
+        _ => false,
+      },
+    );
+    return !isStarted;
+  }
 
   Future<void> _readLine(
     Uint8List? line,

@@ -7,12 +7,20 @@ import 'migration_progress.dart';
 import 'migration_report.dart';
 import 'new_home.dart';
 import 'transcript_import.dart';
+import 'transcript_reader.dart';
 
 /// Imports all conversations and connects those that belong together.
 final class ChatsImport {
-  ChatsImport(this._home, this._transcripts, this._journal, this._pace);
+  ChatsImport(
+    this._home,
+    this._reader,
+    this._transcripts,
+    this._journal,
+    this._pace,
+  );
 
   final NewHome _home;
+  final TranscriptReader _reader;
   final TranscriptImport _transcripts;
   final MigrationJournal _journal;
   final Pace _pace;
@@ -59,7 +67,7 @@ final class ChatsImport {
         _messages += outcome.messages;
         if (outcome.chat case final done?) {
           _done.add(done);
-          _noteMessenger(done, hasList: chats.hasList);
+          await _noteMessenger(chat, done, hasList: chats.hasList);
         }
         _noteDamage(outcome);
       });
@@ -67,16 +75,21 @@ final class ChatsImport {
     await _connect();
   }
 
-  void _noteMessenger(ImportedChat chat, {required bool hasList}) {
-    final address = chat.address;
+  Future<void> _noteMessenger(
+    LegacyChat chat,
+    ImportedChat done, {
+    required bool hasList,
+  }) async {
+    final address = done.address;
     final id = address.chatId;
-    if (id == null) return;
+    if (id == null || address.isNowhere) return;
     messengers.add(
       channel: address.source,
       chatId: id,
       isGroup: address.chatType == 'group',
-      isInUse: chat.isListed || !hasList,
-      usedAt: chat.endedAt,
+      isInUse: done.isListed || !hasList,
+      isOnlyByProgram: await _reader.isOnlyByProgram(chat, address),
+      usedAt: done.endedAt,
     );
   }
 
@@ -114,7 +127,8 @@ final class ChatsImport {
     for (final MapEntry(:key, value: chat) in byLegacyKey.entries) {
       if (isOfRoutine(key)) sessionOfRoutine[key] = chat.sessionId;
       // Who starts a task over the web goes on under the name it used.
-      if (chat.address.source == SessionSource.api) {
+      if (chat.address.source == SessionSource.api ||
+          chat.address.isNamedByProgram) {
         _home.meta.write(
           'app.api.alias.\n${chat.address.agentId}\n$key',
           chat.sessionId,
