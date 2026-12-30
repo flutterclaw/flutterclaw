@@ -73,7 +73,7 @@ final class SystemRecognizer implements Recognizer {
   @override
   Future<SpeechObstacle?> prepare() async {
     try {
-      final isReady = await unlessLost(
+      final answer = unlessLost(
         _plugin.initialize(
           onStatus: _onStatus,
           onError: _onError,
@@ -83,6 +83,16 @@ final class SystemRecognizer implements Recognizer {
         ),
         orElse: () => false,
         grace: _patience,
+      );
+      final isReady = await answer.timeout(
+        _patience,
+        // Only a question to the user may take as long as they like.
+        onTimeout: () async {
+          if (await _plugin.hasPermission.timeout(_patience)) {
+            throw TimeoutException(null);
+          }
+          return answer;
+        },
       );
       if (isReady) return null;
       return await _plugin.hasPermission
@@ -95,6 +105,9 @@ final class SystemRecognizer implements Recognizer {
           : SpeechObstacle.unsupported;
     } on MissingPluginException {
       return SpeechObstacle.unsupported;
+    } on TimeoutException {
+      _log.warning('preparing: the recognition does not answer');
+      return SpeechObstacle.busy;
     }
   }
 
@@ -179,7 +192,9 @@ final class SystemRecognizer implements Recognizer {
 
   Future<void> _quietly(Future<void> Function() call) async {
     try {
-      await call();
+      await call().timeout(_patience);
+    } on TimeoutException {
+      _log.warning('ending: the recognition does not answer');
     } on PlatformException catch (error) {
       _log.warning('ending: ${error.code}');
     } on MissingPluginException {

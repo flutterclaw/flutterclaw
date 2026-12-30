@@ -121,6 +121,19 @@ void main() {
     expect(world.speech.tones, isEmpty);
   });
 
+  test('a microphone that fails unexpectedly can be tried again', () async {
+    final world = _World();
+    world.speech.failure = StateError('broken');
+    await world.start();
+    expect(
+      world.phase,
+      isA<Blocked>().having((p) => p.obstacle, 'obstacle', SpeechObstacle.busy),
+    );
+    world.speech.failure = null;
+    await world.tap();
+    expect(world.phase, isA<Hearing>());
+  });
+
   group('hears, sends, answers', () {
     test('and hears again', () async {
       final world = _World();

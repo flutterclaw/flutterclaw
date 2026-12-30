@@ -1,12 +1,15 @@
 import 'dart:async';
 
 import 'package:fc_client/fc_client.dart';
+import 'package:logging/logging.dart';
 
 import '../../app/services/call_line.dart';
 import '../../app/services/speech.dart';
 import '../../local/this_phone.dart' hide Live;
 import 'talk_state.dart';
 import 'turn.dart';
+
+final Logger _log = Logger('app.talk');
 
 /// A conversation in which a model itself hears the user and speaks, so that
 /// both can take the word at any time.
@@ -123,6 +126,11 @@ final class LiveTalk implements Talking {
       if (run == _run) _rest(Blocked(error.obstacle));
     } on Trouble catch (trouble) {
       _giveUp(run, trouble);
+    } on Object catch (error, stack) {
+      _log.warning('A call did not begin', error, stack);
+      // Not yet the one that [_hangUp] closes, when it failed early.
+      if (line != _sound) unawaited(line?.close());
+      if (run == _run) _rest(const Blocked(SpeechObstacle.busy));
     }
   }
 

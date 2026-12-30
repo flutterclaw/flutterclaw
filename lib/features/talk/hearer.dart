@@ -1,8 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:logging/logging.dart';
 
 import '../../app/services/speech.dart';
+
+final Logger _log = Logger('app.talk');
 
 /// Hears one thing after the other that the user says. Keeps what was
 /// interrupted, so that nobody has to begin again.
@@ -74,6 +77,12 @@ final class Hearer {
         if (run != _run) return;
         stop();
         return onObstacle(error.obstacle);
+      } on Object catch (error, stack) {
+        // Whatever it was, the user has to be able to try again.
+        _log.warning('The microphone did not come on', error, stack);
+        if (run != _run) return;
+        stop();
+        return onObstacle(SpeechObstacle.busy);
       }
       _hasBegun = true;
       if (run != _run) return listening.cancel();

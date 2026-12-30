@@ -12,6 +12,9 @@ import 'fake_this_phone.dart' show CallLog;
 final class FakeCallLine implements CallLine {
   SpeechObstacle? obstacle;
 
+  /// What [open] throws that nobody expects.
+  Error? failure;
+
   /// The lines so far.
   final List<FakeOpenLine> lines = [];
 
@@ -20,6 +23,7 @@ final class FakeCallLine implements CallLine {
   @override
   Future<OpenLine> open() async {
     if (obstacle case final obstacle?) throw SpeechUnavailable(obstacle);
+    if (failure case final failure?) throw failure;
     final line = FakeOpenLine();
     lines.add(line);
     return line;

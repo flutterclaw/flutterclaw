@@ -604,7 +604,9 @@ servers hear the voice of the user is not for the app to choose. `off` leaves th
 phone.
 
 In the app, `TalkDesk` (`lib/features/talk`) holds the one conversation by voice, whatever page is open: a `LiveTalk`, which has the call, or
-a `Talk`, which takes over when there is none. What the owner writes in the chat of a call becomes a part of it. The
+a `Talk`, which takes over when there is none. Neither stays on "Connecting": a start that fails in a way nobody expects ends
+where the user can try again. Without a call, taking the sound and turning the microphone off have a limit of 15 seconds, and
+the recognition of the system has one of its own; a question of the system to the user has none. What the owner writes in the chat of a call becomes a part of it. The
 sound goes from `NativeLine` of `fc_native`, which takes the echo out, through the isolate of the app to the runtime and back. A call
 in a new chat creates its session first, and a call without a word leaves none behind.
 

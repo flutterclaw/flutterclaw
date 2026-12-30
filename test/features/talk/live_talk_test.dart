@@ -64,6 +64,19 @@ void _life(WidgetTester tester, List<AppLifecycleState> states) {
 CallSound _sound(int length) => CallSound(Uint8List(length));
 
 void main() {
+  testWidgets('a line that fails unexpectedly can be tried again', (
+    tester,
+  ) async {
+    final scene = _Scene()..app.line.failure = StateError('broken');
+    await scene.pump(tester);
+    expect(find.text('Try again'), findsOneWidget);
+    scene.app.line.failure = null;
+    await tester.tap(find.text('Try again'));
+    await _pass(tester);
+    expect(scene.line.isOpen, isTrue);
+    expect(find.text('Try again'), findsNothing);
+  });
+
   testWidgets('both sides speak over one line', (tester) async {
     final scene = _Scene()..app.preferences.language.value = const Locale('de');
     await scene.pump(tester);

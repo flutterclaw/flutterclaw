@@ -91,6 +91,9 @@ final class FakeOwnRecognition implements OwnRecognition {
 
 final class FakeSpeech implements Speech {
   SpeechObstacle? obstacle;
+
+  /// What [listen] throws that nobody expects.
+  Error? failure;
   FakeListening? listening;
   final List<String> said = [];
   final List<CallTone> tones = [];
@@ -137,6 +140,7 @@ final class FakeSpeech implements Speech {
   }) async {
     if (starting case final starting?) await starting.future;
     if (obstacle case final obstacle?) throw SpeechUnavailable(obstacle);
+    if (failure case final failure?) throw failure;
     if (opensCall) tones.add(CallTone.begun);
     listenings++;
     return listening = FakeListening();

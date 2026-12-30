@@ -42,6 +42,9 @@ final class FakeRecognizer implements Recognizer {
   final List<String> calls = [];
   Completer<void>? starting;
 
+  /// What [cancel] waits for. Null takes no time.
+  Completer<void>? cancelling;
+
   int get starts => calls.where((call) => call.startsWith('start')).length;
 
   /// Whether the microphone would be on.
@@ -73,6 +76,7 @@ final class FakeRecognizer implements Recognizer {
   Future<void> cancel() async {
     isOn = false;
     calls.add('cancel');
+    await cancelling?.future;
   }
 }
 
@@ -84,6 +88,9 @@ final class FakeSession implements SoundSession {
   bool allows = true;
   bool hasCall = false;
   bool isQuiet = false;
+
+  /// What [isInCall] waits for. Null takes no time.
+  Completer<void>? asking;
 
   @override
   Stream<SoundEvent> get events => controller.stream;
@@ -98,7 +105,10 @@ final class FakeSession implements SoundSession {
   Future<void> giveBack() async => calls.add('back');
 
   @override
-  Future<bool> isInCall() async => hasCall;
+  Future<bool> isInCall() async {
+    await asking?.future;
+    return hasCall;
+  }
 
   @override
   Future<bool> isSilent() async => isQuiet;

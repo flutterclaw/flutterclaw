@@ -208,7 +208,8 @@ final class Hearing implements Listening {
 
   Future<void> _release() async {
     // Or the microphone goes on right after it was turned off.
-    await _starting;
+    // Who started it hears when that failed.
+    await _starting?.catchError((Object _) => false);
     await _recognizer.cancel();
     _released.complete();
     _text.close();

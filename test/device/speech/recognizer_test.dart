@@ -13,6 +13,8 @@ final class _Hanging extends SpeechToText {
   bool isReady = true;
   final Completer<void> began = Completer();
   int cancelled = 0;
+  bool isAllowed = false;
+  bool hangsAtEnd = false;
 
   @override
   Future<bool> initialize({
@@ -24,7 +26,7 @@ final class _Hanging extends SpeechToText {
   }) => isReady ? Future.value(true) : Completer<bool>().future;
 
   @override
-  Future<bool> get hasPermission async => false;
+  Future<bool> get hasPermission async => isAllowed;
 
   @override
   Future<void> listen({
@@ -42,7 +44,10 @@ final class _Hanging extends SpeechToText {
   }) => began.future;
 
   @override
-  Future<void> cancel() async => cancelled++;
+  Future<void> cancel() {
+    cancelled++;
+    return hangsAtEnd ? Completer<void>().future : Future.value();
+  }
 }
 
 final class _Stretch implements StretchListener {
@@ -82,6 +87,19 @@ void main() {
       AppLifecycleState.resumed,
     ].forEach(binding.handleAppLifecycleStateChanged);
     expect(await preparing, SpeechObstacle.notAllowed);
+  });
+
+  test('a recognition that never gets ready is given up', () async {
+    plugin
+      ..isReady = false
+      ..isAllowed = true;
+    expect(await recognizer.prepare(), SpeechObstacle.busy);
+  });
+
+  test('nobody waits for ever for the microphone to go off', () async {
+    plugin.hangsAtEnd = true;
+    await recognizer.cancel();
+    expect(plugin.cancelled, 1);
   });
 
   test('a microphone that comes too late is turned off', () async {

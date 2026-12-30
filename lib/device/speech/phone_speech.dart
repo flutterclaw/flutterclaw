@@ -82,6 +82,10 @@ final class PhoneSpeech implements Speech {
   /// Other sounds would jump up and down between two sentences.
   static const Duration _between = Duration(milliseconds: 400);
 
+  /// So long turning the microphone on or off may take. A part of the system that
+  /// never answers would keep the ear from everybody until the app is closed.
+  static const Duration _patience = Duration(seconds: 15);
+
   @override
   Live<bool> get isSpeaking => _box.isSpeaking;
 
@@ -100,15 +104,16 @@ final class PhoneSpeech implements Speech {
     bool opensCall = false,
   }) => _ear.run(() async {
     _isTurning = _box.isHeld = true;
+    var isGivenUp = false;
     try {
       await _finish();
+      // No limit here, nor on [Hearing.begin]: the user may be reading what the
+      // system asks. The recognizers limit what nobody has to answer.
       final obstacle = await _recognizer.prepare();
       if (obstacle != null) throw SpeechUnavailable(obstacle);
-      if (await _sound.isInCall()) {
-        throw const SpeechUnavailable(SpeechObstacle.busy);
-      }
-      if (opensCall) await _ring(CallTone.begun);
-      await _sound.take(SoundUse.hearing);
+      await _within(
+        _takeSound(opensCall: opensCall, isGivenUp: () => isGivenUp),
+      );
       final hearing = Hearing(
         _recognizer,
         language: _choice().language,
@@ -126,11 +131,69 @@ final class PhoneSpeech implements Speech {
         throw SpeechUnavailable(obstacle);
       }
       return hearing;
+    } on Object {
+      isGivenUp = true;
+      _drop();
+      rethrow;
     } finally {
       _isTurning = false;
       if (_hearing == null) _box.isHeld = false;
     }
   });
+
+  Future<void> _takeSound({
+    required bool opensCall,
+    required bool Function() isGivenUp,
+  }) async {
+    if (await _sound.isInCall() || isGivenUp()) {
+      throw const SpeechUnavailable(SpeechObstacle.busy);
+    }
+    if (opensCall) await _ring(CallTone.begun);
+    if (!isGivenUp()) await _sound.take(SoundUse.hearing);
+  }
+
+  /// Forgets a microphone that did not do what it was told. Nothing waits for it.
+  void _drop() {
+    final hearing = _hearing;
+    _hearing = null;
+    if (!_isTurning) _box.isHeld = false;
+    hearing?.cancel().ignore();
+    _sound.release(SoundUse.hearing).ignore();
+  }
+
+  /// [work], or a [SpeechUnavailable] when it takes longer than [_patience].
+  Future<T> _within<T>(Future<T> work) {
+    final result = Completer<T>();
+    final timer = _timers(
+      _patience,
+      () => result.completeError(
+        const SpeechUnavailable(SpeechObstacle.busy),
+        StackTrace.current,
+      ),
+    );
+    work.then(
+      (value) {
+        if (result.isCompleted) return;
+        timer.cancel();
+        result.complete(value);
+      },
+      onError: (Object error, StackTrace stack) {
+        if (result.isCompleted) return;
+        timer.cancel();
+        result.completeError(error, stack);
+      },
+    );
+    return result.future;
+  }
+
+  /// Like [_within], for what ends something: what comes after goes on either way.
+  Future<void> _patiently(Future<void> work) async {
+    try {
+      await _within(work);
+    } on Object catch (error) {
+      _log.warning('ending: ${kindOf(error)}');
+    }
+  }
 
   @override
   Future<void> closeCall() {
@@ -138,13 +201,17 @@ final class PhoneSpeech implements Speech {
     return _ear.run(() async {
       try {
         await _finish();
-        if (await _sound.isInCall()) return;
-        if (await _sound.take(SoundUse.talk)) await _ring(CallTone.ended);
+        await _patiently(_farewell());
       } finally {
         _isClosingCall = false;
-        if (!_isInTalk) await _sound.release(SoundUse.talk);
+        if (!_isInTalk) await _patiently(_sound.release(SoundUse.talk));
       }
     });
+  }
+
+  Future<void> _farewell() async {
+    if (await _sound.isInCall()) return;
+    if (await _sound.take(SoundUse.talk)) await _ring(CallTone.ended);
   }
 
   Future<void> _ring(CallTone tone) async {
@@ -153,9 +220,12 @@ final class PhoneSpeech implements Speech {
 
   /// The words of a dictation are not lost because something else begins.
   Future<void> _finish() async {
-    await _hearing?.finish();
-    await _hearing?.released;
-    await _box.stop();
+    final hearing = _hearing;
+    if (hearing != null) {
+      await _patiently(hearing.finish().then((_) => hearing.released));
+      if (identical(_hearing, hearing)) _drop();
+    }
+    await _patiently(_box.stop());
   }
 
   /// Ends what is heard or read aloud, and leaves the sound to somebody else.
@@ -163,7 +233,7 @@ final class PhoneSpeech implements Speech {
     await _finish();
     if (_givingBack case final timer? when timer.isActive) {
       timer.cancel();
-      await _sound.release(SoundUse.voice);
+      await _patiently(_sound.release(SoundUse.voice));
     }
   });
 
