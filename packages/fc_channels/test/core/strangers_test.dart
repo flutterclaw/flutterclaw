@@ -119,6 +119,20 @@ void main() {
       expect(notices, hasLength(1));
     });
 
+    test('takes longer to stop who may be the owner, and is stopped', () {
+      bool take() => brake.take(
+        const ChatRef(id: 'zoe', kind: ChatKind.direct),
+        const SenderRef(id: 'zoe', name: 'Zoe'),
+        mayBeOwner: true,
+      );
+      const most = StrangerBrake.mostInAnHour * StrangerBrake.patienceWithOwner;
+      for (var i = 0; i < most; i++) {
+        expect(take(), isTrue);
+      }
+      expect(take(), isFalse);
+      expect(phone.host.notifier.history, hasLength(1));
+    });
+
     test('does not silence the others in a group', () {
       const group = ChatRef(id: 'g', kind: ChatKind.group, title: 'Family');
       bool take(String id, String name) =>

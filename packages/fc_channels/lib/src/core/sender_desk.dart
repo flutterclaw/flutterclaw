@@ -35,13 +35,14 @@ final class SenderDesk {
       if (value is int) _deniedUntil[key] = value;
     }
     _others.addAll(json.strings('others'));
+    _asked.addAll(json.strings('asked'));
   }
 
   static const Duration silence = Duration(days: 30);
   static const Duration _betweenReplies = Duration(days: 1);
   static const Duration _betweenQuestions = Duration(hours: 1);
   static const int _maxDenied = 200;
-  static const int _maxOthers = 200;
+  static const int _maxPeople = 200;
   static const int _previewLength = 120;
   static const int _nameLength = 80;
 
@@ -62,6 +63,9 @@ final class SenderDesk {
   /// Of whom the owner has said that it is somebody else.
   final Set<String> _others = {};
 
+  /// About whom the owner has been asked with a notification whether it is them.
+  final Set<String> _asked = {};
+
   /// Oldest first.
   List<SenderRequest> get requests => [
     for (final stranger in _waiting)
@@ -71,6 +75,10 @@ final class SenderDesk {
   /// Whether the owner has turned down the person or group [id] not long ago.
   bool isDenied(String id) =>
       (_deniedUntil[id] ?? 0) > _clock.now().millisecondsSinceEpoch;
+
+  /// Whether the owner has said that [sender] is somebody else.
+  bool isSomebodyElse(SenderRef sender) =>
+      {sender.id, ...sender.aliases}.any(_others.contains);
 
   bool _isExpired(WaitingSender stranger) =>
       _clock.now().difference(stranger.createdAt) >= SenderRequest.keptFor;
@@ -106,17 +114,13 @@ final class SenderDesk {
     _save();
     return isGroup
         ? null
-        : stranger.mayBeOwner
-        ? _runtime.say(
-            'Hello. I do not know who you are yet. If I am your agent, open the '
-            'app on your phone and confirm that it is you. Otherwise my owner '
-            'decides about it there. Your code is {code}.',
-            {'code': stranger.code},
-          )
+        // The same words whether the owner is known or not. Somebody who wants to
+        // pass for them must not hear that it would be worth a try.
         : _runtime.say(
             'Hello. I only answer people my owner has allowed, and I have '
-            'asked about you. Your code is {code}. Once you are allowed, I '
-            'will tell you here.',
+            'asked about you. Your code is {code}. If I am your own agent, open '
+            'the app on your phone and confirm that it is you. If not, I will '
+            'tell you here once you are allowed.',
             {'code': stranger.code},
           );
   }
@@ -125,7 +129,7 @@ final class SenderDesk {
   /// is said to them.
   void greet(MessageReceived event) {
     final ids = {event.sender.id, ...event.sender.aliases};
-    if (ids.any(_others.contains)) return;
+    if (isSomebodyElse(event.sender)) return;
     _removeWhere(_isExpired);
     if (_waiting.any((waiting) => ids.contains(waiting.senderId))) return;
     final asked = _waiting.where((waiting) => waiting.isAnswered).toList();
@@ -140,7 +144,8 @@ final class SenderDesk {
     }
     final stranger = _strangerOf(event, mayBeOwner: true, isAnswered: true);
     _waiting.add(stranger);
-    _tellOwner(stranger);
+    // Regular writers take turns, and the phone must not go on about them.
+    if (!stranger.wasAsked) _tellOwner(stranger);
     _save();
   }
 
@@ -163,7 +168,10 @@ final class SenderDesk {
       isGroup: isGroup,
       mayBeOwner: mayBeOwner,
       isAnswered: isAnswered,
+      wasAsked:
+          isAnswered && {sender.id, ...sender.aliases}.any(_asked.contains),
       preview: label(event.shownText, _previewLength),
+      sentAt: event.at,
       createdAt: _clock.now(),
       chatId: chat.id,
       threadId: chat.threadId,
@@ -172,30 +180,40 @@ final class SenderDesk {
 
   /// Says that somebody waits. What they wrote is left for the app, where it is
   /// clear that a stranger wrote it.
-  void _tellOwner(WaitingSender stranger) => _runtime.host.notifier.show(
-    HostNotice(
-      kind: NoticeKind.sender,
-      id: _noticeOf(stranger),
-      agentId: '',
-      title: stranger.isAnswered
-          ? _runtime.say('Is this you?')
-          : stranger.name ?? stranger.senderId,
-      body: stranger.isAnswered
-          ? _runtime.say(
-              'Somebody writes to your agent on {messenger}. If it is you, say '
-              'so in the app: then it can remind you of things there and do '
-              'everything else for you.',
-              {'messenger': _name},
-            )
-          : stranger.isGroup
-          ? _runtime.say(
-              'The agent was mentioned in a new group on {messenger}.',
-              {'messenger': _name},
-            )
-          : _runtime.say('Somebody new wrote to the agent on {messenger}.', {
-              'messenger': _name,
-            }),
-    ),
+  void _tellOwner(WaitingSender stranger) {
+    if (stranger.mayBeOwner) _remember(_asked, stranger.ids);
+    _runtime.host.notifier.show(_noticeAbout(stranger));
+  }
+
+  static void _remember(Set<String> people, Set<String> ids) {
+    people.addAll(ids);
+    while (people.length > _maxPeople) {
+      people.remove(people.first);
+    }
+  }
+
+  HostNotice _noticeAbout(WaitingSender stranger) => HostNotice(
+    kind: NoticeKind.sender,
+    id: _noticeOf(stranger),
+    agentId: '',
+    title: stranger.isAnswered
+        ? _runtime.say('Is this you?')
+        : stranger.name ?? stranger.senderId,
+    body: stranger.isAnswered
+        ? _runtime.say(
+            'Somebody writes to your agent on {messenger}. If it is you, say '
+            'so in the app: then it can remind you of things there and do '
+            'everything else for you.',
+            {'messenger': _name},
+          )
+        : stranger.isGroup
+        ? _runtime.say(
+            'The agent was mentioned in a new group on {messenger}.',
+            {'messenger': _name},
+          )
+        : _runtime.say('Somebody new wrote to the agent on {messenger}.', {
+            'messenger': _name,
+          }),
   );
 
   static String _noticeOf(WaitingSender stranger) => 'sender:${stranger.id}';
@@ -250,10 +268,7 @@ final class SenderDesk {
       });
     }
     if (isOwner == false || stranger.isAnswered && !becomesOwner) {
-      _others.addAll(stranger.ids);
-      while (_others.length > _maxOthers) {
-        _others.remove(_others.first);
-      }
+      _remember(_others, stranger.ids);
     }
     if (!allow && !stranger.isAnswered) {
       _deniedUntil[stranger.senderId] = _clock
@@ -315,9 +330,19 @@ final class SenderDesk {
     };
   }
 
-  /// Forgets requests the owner answered by changing the settings.
+  /// Forgets requests the owner answered by changing the settings. Once they have
+  /// said which account is theirs, nobody else is taken for them any more.
   void settle(ChannelRules rules) {
     final before = _waiting.length;
+    var isChanged = false;
+    if (rules.saysOwners) {
+      isChanged = _asked.isNotEmpty;
+      _asked.clear();
+      for (final stranger in _waiting) {
+        isChanged |= stranger.mayBeOwner;
+        stranger.mayBeOwner = false;
+      }
+    }
     bool isAnswered(WaitingSender stranger) => rules.mayWrite(
       SenderRef(id: stranger.senderId, aliases: stranger.aliases),
     );
@@ -329,27 +354,35 @@ final class SenderDesk {
                 rules.directPolicy != DirectPolicy.open && !isAnswered(stranger)
           : isAnswered(stranger),
     );
-    if (_waiting.length != before) _save();
+    if (isChanged || _waiting.length != before) _save();
   }
 
   /// For another account: nobody who waits has written to that one.
   void clear() {
-    if (_waiting.isEmpty && _deniedUntil.isEmpty && _others.isEmpty) return;
+    if (_isEmpty) return;
     _removeWhere((_) => true);
     _deniedUntil.clear();
     _others.clear();
+    _asked.clear();
     _save();
   }
+
+  bool get _isEmpty =>
+      _waiting.isEmpty &&
+      _deniedUntil.isEmpty &&
+      _others.isEmpty &&
+      _asked.isEmpty;
 
   void _save() {
     _runtime.storage.write(
       _key,
-      _waiting.isEmpty && _deniedUntil.isEmpty && _others.isEmpty
+      _isEmpty
           ? null
           : canonicalJson({
               'waiting': [for (final stranger in _waiting) stranger.toJson()],
               'denied': _deniedUntil,
               if (_others.isNotEmpty) 'others': [..._others],
+              if (_asked.isNotEmpty) 'asked': [..._asked],
             }),
     );
     _onChanged();

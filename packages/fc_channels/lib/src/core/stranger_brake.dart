@@ -9,7 +9,8 @@ import 'text.dart';
 
 final Logger _log = Logger('fc.channels');
 
-/// Ends conversations with others than the owner that no person would have.
+/// Ends conversations with others than the owner that no person would have. While
+/// nobody has said who that is, everybody can be such a machine.
 ///
 /// Another machine can be the one who writes: where everybody gets an answer, and
 /// also with a friend who has an agent too. Two of them never stop, and the owner
@@ -31,6 +32,10 @@ final class StrangerBrake {
   /// The same for one person in a group, where a lively evening has more short
   /// messages and the agent keeps quiet about many of them.
   static const int mostInAnHourInGroup = 120;
+
+  /// How many times as many it takes to silence somebody who may be the owner. A
+  /// person types that much on a busy evening, and two machines are soon there.
+  static const int patienceWithOwner = 3;
   static const Duration silence = Duration(hours: 6);
 
   /// How long the owner knows of a chat without being told again.
@@ -56,8 +61,9 @@ final class StrangerBrake {
       chat.kind == ChatKind.group ? '${chat.id} ${sender.id}' : chat.id;
 
   /// Counts a message of [sender] in [chat] that wants an answer.
-  /// False when it gets none.
-  bool take(ChatRef chat, SenderRef sender) {
+  /// False when it gets none. While nobody has said who the owner is,
+  /// [mayBeOwner] says that it could be them.
+  bool take(ChatRef chat, SenderRef sender, {bool mayBeOwner = false}) {
     final now = _clock.now();
     final key = _keyOf(chat, sender);
     if (_silentUntil[key] case final until?
@@ -71,9 +77,10 @@ final class StrangerBrake {
     times.removeWhere(
       (time) => now.difference(time) >= const Duration(hours: 1),
     );
-    final most = chat.kind == ChatKind.group
+    final usual = chat.kind == ChatKind.group
         ? mostInAnHourInGroup
         : mostInAnHour;
+    final most = mayBeOwner ? usual * patienceWithOwner : usual;
     if (times.length < most) {
       times.add(now);
       return true;

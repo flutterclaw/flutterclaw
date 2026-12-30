@@ -352,7 +352,8 @@ the update takes them for the user and [lets them in](migration.md#where-everybo
 which they had before, and not those of an owner.
 
 Another machine can be the one who writes, also in the name of somebody whom the owner let in. `StrangerBrake` takes at most 60
-messages in an hour from one person who is not the owner, and 120 from one person in a group. Then that chat gets nothing for
+messages in an hour from one person who is not the owner, and 120 from one person in a group. While nobody has said who
+the owner is, it is three times as many for somebody who may be them. Then that chat gets nothing for
 six hours, in a group only that person, and the owner is told, once in 30 days for each of them.
 
 Letting somebody write is a big permission. They talk to the same agent as the owner: its
@@ -374,19 +375,25 @@ account and what they wrote. It asks about whoever knocks, and also about whoeve
 because everybody may write (`SenderRequest.isAnswered`). In a messenger nothing is asked, and nobody becomes an owner by saying that
 they are.
 
-- **This is me** needs what an approval needs on this phone, and makes the account an owner. The tools and the prompt of the chat are
-  made anew with the next message.
+- **This is me** asks once more, needs what an approval needs on this phone, and makes the account an owner. The tools and the
+  prompt of the chat are made anew with the next message.
+- **How to tell.** Anybody can take the name of the owner. So the card names what only the owner has in their own chat: the code
+  that was sent there or, for somebody who gets answers already and has no code, the message with the time at which it was sent.
 - **No, somebody else** changes nothing for somebody who gets answers, and they are not asked about again. For somebody who knocks,
   the question follows whether they may write.
 - With a number of the agent on WhatsApp the account itself is in `owners` from the beginning. It says nothing about the user, so
   the app asks all the same.
-- At most three wait for that answer at a time. Where everybody may write, the oldest makes room after an hour, so the user is found
-  among many and the phone stays quiet.
+- At most three who knock can wait, and three who get answers. When three knock, the card says that the owner may be missing and
+  can write again after an answer. A code in a chat has to stay good, so nobody takes a place from them. Of those who get
+  answers, the oldest makes room after an hour, so the owner is found among many. The phone notifies about each of them once.
+- As soon as the owner is known, nobody who waits is taken for them (`SenderDesk.settle`).
 - A client of the [gateway](#the-gateway) sees only those who get no answer yet, and lets them in as contacts.
 
-The agent is told in its prompt with whom it is talking (`ChatStanding`): that this account is not known as the owner's, that reminders,
-the calendar and the rest are off for that reason and no other, and where in the app it is changed. It says so once, when somebody asks for
-such a thing. To a real stranger it tells nothing that is private: the name of the messenger and that there is an app.
+The agent is told in its prompt that this account is not confirmed as one of its owner's (`ChatStanding`), that reminders, the
+calendar and the rest are off for that reason and no other, and how the owner confirms an account: with the question, if it is open,
+and else with **Add yourself** on the page of the messenger. It says so once, when somebody asks for such a thing. Neither the agent nor
+the answer to somebody who knocks says whether the owner is known there, because that would tell a stranger that it is worth
+passing for them.
 
 Where a person has several ids, such as a number and one without it, each counts that the messenger gives with the message.
 A number can change hands, so a message is never judged by the ids of an earlier one. What the phone remembers of them

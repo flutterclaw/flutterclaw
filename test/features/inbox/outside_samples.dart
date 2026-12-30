@@ -54,8 +54,12 @@ NodeSummary helperSample({
 );
 
 /// Somebody who may be the user. With [isAnswered] they get answers already.
-SenderRequest maybeMeSample({bool isAnswered = false}) => SenderRequest(
-  id: 'sender-3',
+SenderRequest maybeMeSample({
+  bool isAnswered = false,
+  String id = 'sender-3',
+  bool wasAsked = false,
+}) => SenderRequest(
+  id: id,
   channel: 'telegram',
   senderId: '99102',
   code: 'M3Q8',
@@ -63,6 +67,8 @@ SenderRequest maybeMeSample({bool isAnswered = false}) => SenderRequest(
   senderHandle: '@anap',
   mayBeOwner: true,
   isAnswered: isAnswered,
+  wasAsked: wasAsked,
+  sentAt: _now.subtract(const Duration(minutes: 2)),
   preview: 'Can you remind me in a minute to take the laundry in?',
   createdAt: _now.subtract(const Duration(minutes: 1)),
 );

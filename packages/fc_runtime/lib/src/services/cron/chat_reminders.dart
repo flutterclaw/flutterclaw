@@ -1,12 +1,19 @@
 import 'package:fc_core/fc_core.dart';
+import 'package:logging/logging.dart';
 
 import '../../api/channel.dart';
 import '../../api/chat_reminder.dart';
+import '../../api/cron.dart';
 import '../../api/event.dart';
+import '../../api/prompt.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
 import '../../kernel/zones.dart';
+import '../delivery/owners_chat.dart';
+import 'cron_clock.dart';
 import 'schedule_times.dart';
+
+final Logger _log = Logger('fc.cron');
 
 /// Reminders that come as messages, next to the notifications of the phone.
 ///
@@ -57,14 +64,17 @@ final class ChatReminders {
   }
 
   /// Hands what is due to the ledger. That it is due and that it is sent change
-  /// together, so a crash neither loses nor repeats one.
+  /// together, so a crash neither loses nor repeats one. The notification of the
+  /// phone does not depend on any of this.
   void sendDue() {
     final now = _kernel.now;
     final due = _due(now);
     if (due.isEmpty) return;
     for (final reminder in due) {
       _kernel.store.durable(() {
+        final isWanted = _isWanted(reminder);
         _moveOn(reminder, now);
+        if (!isWanted) return;
         _kernel.deliveries.enqueueNow(
           OutgoingMessage(
             target: reminder.target,
@@ -79,6 +89,53 @@ final class ChatReminders {
       _kernel.changed(Catalog.cron, agentId: reminder.agentId);
     }
     _kernel.deliveries.flush();
+  }
+
+  /// Whether [reminder] can still go to its chat. If the chat is not the owner's
+  /// any more, what they wanted to remember is no business of whoever reads it.
+  /// One that repeats would be reported as not sent every day while the owner has
+  /// the messenger off.
+  bool _isWanted(ChatReminder reminder) {
+    final channel = reminder.target.channel;
+    final isOwners = _isOwners(reminder);
+    final isOn =
+        _kernel.config.snapshot.values
+            .object('channels')
+            ?.object(channel)
+            ?.flag('enabled') ??
+        false;
+    if (isOwners && (isOn || reminder.schedule is RunOnce)) return true;
+    _log.info(
+      'A reminder was not sent on $channel: '
+      '${isOwners ? 'it is off' : 'it is not the chat of the owner'}',
+    );
+    return false;
+  }
+
+  bool _isOwners(ChatReminder reminder) {
+    final DeliveryTarget(:channel, :chatId) = reminder.target;
+    final ids = idsOn(_kernel, channel);
+    if (ids.contains(chatId)) return true;
+    final session = switch (reminder.sessionId) {
+      final id? => _kernel.store.sessions.find(id),
+      null => null,
+    };
+    return session != null &&
+        session.chatId == chatId &&
+        isChatWith(_kernel, session, ids);
+  }
+
+  /// Brings those back that were planned by a clock that was ahead, as is done
+  /// with routines.
+  void correctForClock() {
+    final now = _kernel.now;
+    for (final reminder in _kernel.store.chatReminders.all()) {
+      if (reminder.schedule is RunOnce) continue;
+      final regular = _nextOf(reminder, now);
+      if (!isPlannedTooLate(reminder.nextAt, regular)) continue;
+      _kernel.store.chatReminders.save(reminder.comingAt(regular!));
+      _kernel.changed(Catalog.cron, agentId: reminder.agentId);
+    }
   }
 
   /// Leaves out what was due in a copy: it may have come where that was made.
@@ -97,20 +154,24 @@ final class ChatReminders {
       .toList();
 
   void _moveOn(ChatReminder reminder, DateTime now) {
-    DateTime? next;
+    final next = _nextOf(reminder, now);
+    final store = _kernel.store.chatReminders;
+    next == null
+        ? store.delete(reminder.id)
+        : store.save(reminder.comingAt(next));
+  }
+
+  /// Null for one that comes this once, also because nobody can read its times.
+  DateTime? _nextOf(ChatReminder reminder, DateTime now) {
     try {
-      next = _times.next(
+      return _times.next(
         reminder.schedule,
         after: now,
         anchor: reminder.createdAt,
       );
     } on FormatException {
-      // It comes this once.
+      return null;
     }
-    final store = _kernel.store.chatReminders;
-    next == null
-        ? store.delete(reminder.id)
-        : store.save(reminder.comingAt(next));
   }
 
   String _textOf(ChatReminder reminder, DateTime now) {

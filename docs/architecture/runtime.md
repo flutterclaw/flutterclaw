@@ -805,7 +805,8 @@ and deleted as one.
   and the agent is told to say so.
 - **Once.** That it is due and that it is handed to the delivery ledger is one transaction. From there it is a message like any
   other: one that may have arrived is reported and never repeated, and one for a messenger that is off waits a day and is then
-  reported.
+  reported. One that repeats is left out while its messenger is off or removed, or it would be reported every day.
+- **To the owner only.** If the chat is not one of the owner any more when the time comes, nothing is sent there.
 - **Late** by more than ten minutes, it says for when it was. Of one that repeats, times that were missed are one message.
 - Where the phone may not show notifications, the message comes alone, and the agent says so.
 

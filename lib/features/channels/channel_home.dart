@@ -101,6 +101,7 @@ class _ChannelHomeState extends ConsumerState<ChannelHome>
           messenger: channel.name,
           name: request.senderName,
           id: request.senderId,
+          request: request,
         ) ||
         !mounted) {
       return;

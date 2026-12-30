@@ -73,7 +73,15 @@ ChatStanding? _standingIn(
   return ChatStanding(
     isOwner: originOf(kernel, audience, session.id).isOwner,
     isStranger: isStranger,
-    isOwnerKnown: messenger?.isOwnerKnown ?? true,
+    isAsked:
+        kernel.channels?.requests.any(
+          (request) =>
+              request.channel == session.source &&
+              request.mayBeOwner &&
+              (request.senderId == session.chatId ||
+                  '${session.source}:${request.senderId}' == audience.id),
+        ) ??
+        false,
     messenger: messenger?.name ?? session.source,
   );
 }
@@ -81,8 +89,8 @@ ChatStanding? _standingIn(
 String? _standingDigest(ChatStanding? standing) => switch (standing) {
   null => null,
   ChatStanding(isOwner: true) => 'with the owner',
-  ChatStanding(isOwnerKnown: true) => 'with somebody else',
-  _ => 'with nobody knows whom',
+  ChatStanding(isAsked: true) => 'with somebody the app asks about',
+  _ => 'with somebody else',
 };
 
 /// Reads the prompt a session froze, or builds and freezes it. It is built again
