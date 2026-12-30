@@ -186,7 +186,12 @@ void main() {
     eva.phone.say(eva.address, 'Is anybody there?');
     eva.phone.say(benjamin.address, 'And there?');
     benjamin.phone.say(benjamin.address, 'Hello');
-    await _until(() => benjamin.phone.received.length == 2);
+    // The mark at his message and the answer arrive within moments.
+    await _until(
+      () => benjamin.phone.received.any(
+        (one) => one.message.content.text?.contains('Hello Benjamin.') ?? false,
+      ),
+    );
     expect(eva.phone.received, isEmpty);
     expect(model.requests, hasLength(1));
     expect(
