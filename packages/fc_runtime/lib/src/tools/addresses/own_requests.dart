@@ -22,7 +22,7 @@ final class OwnRequest {
     this.site,
     this.beyond,
     this.isInPage = false,
-    this.isAllowed = false,
+    this.isSiteAllowed = false,
   });
 
   /// Null when only the tool knows which page is open.
@@ -31,15 +31,21 @@ final class OwnRequest {
   /// The part nobody has given, as people read it. Empty when it is the site.
   final String words;
 
-  /// Another site whose address is a part of this one, and that was not given
-  /// either. Some sites send a request on to the address they find in it.
+  /// Another site whose address is a part of this one, see [addressesInside]. It
+  /// was not given either, nor allowed.
   final String? beyond;
 
   /// Whether it goes into the page that is open, instead of opening one.
   final bool isInPage;
 
-  /// Whether the site may get such things without a question.
-  final bool isAllowed;
+  /// Whether the user has allowed [site] to get such things.
+  final bool isSiteAllowed;
+
+  /// Whether it may go out without a question.
+  bool get isAllowed => isSiteAllowed && beyond == null;
+
+  /// The sites the user has to allow before that.
+  Iterable<String> get missing => [if (!isSiteAllowed) ?site, ?beyond];
 }
 
 /// Finds in [requests] what nobody but the agent itself can have come up with.
@@ -84,13 +90,25 @@ OwnRequest? _ownRequest(
       site: site,
       words: request.additions.join('\n'),
       isInPage: request.isInPage,
-      isAllowed: site != null && allows(site),
+      isSiteAllowed: site != null && allows(site),
     );
   }
   final length = given.givenLength(sessionId, address);
   final isGiven = length == address.text.length;
   if (isGiven && request.additions.isEmpty) return null;
-  final beyond = isGiven ? null : _beyond(address, given, sessionId, allows);
+  final beyond = isGiven
+      ? null
+      : addressesInside(request.address!)
+            .map(WebAddress.of)
+            .nonNulls
+            .where(
+              (inner) =>
+                  inner.site != address.site &&
+                  !allows(inner.site) &&
+                  given.givenLength(sessionId, inner) != inner.text.length,
+            )
+            .firstOrNull
+            ?.site;
   return OwnRequest(
     site: address.site,
     words: [
@@ -99,33 +117,8 @@ OwnRequest? _ownRequest(
       ...request.additions,
     ].where((text) => text.isNotEmpty).join('\n'),
     beyond: beyond,
-    isAllowed: beyond == null && allows(address.site),
+    isSiteAllowed: allows(address.site),
   );
-}
-
-/// The site of an address inside of [address] that was not given and is not
-/// allowed.
-String? _beyond(
-  WebAddress address,
-  GivenAddresses given,
-  String sessionId,
-  bool Function(String site) allows,
-) {
-  String? found;
-  final rest = address.text.substring(address.start);
-  for (final text in {rest, _decoded(rest), _decoded(_decoded(rest))}) {
-    findAddresses(text, onlyWithScheme: true, (url) {
-      final inner = WebAddress.of(url);
-      if (inner == null ||
-          inner.site == address.site ||
-          allows(inner.site) ||
-          given.givenLength(sessionId, inner) == inner.text.length) {
-        return;
-      }
-      found ??= inner.site;
-    });
-  }
-  return found;
 }
 
 /// The end of an address without the codes, each parameter on its own.

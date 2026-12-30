@@ -16477,7 +16477,7 @@ abstract class Words {
   /// No description provided for @routinesMayMail.
   ///
   /// In en, this message translates to:
-  /// **'It reads and sorts your email without asking you, and can send some. Once it has read email from others, it sends nothing in that run.'**
+  /// **'It reads and sorts your email without asking you, and can send some. Nobody looks at an email before it is sent. Once it has read text from others, it sends only to your own accounts and to addresses in its task.'**
   String get routinesMayMail;
 
   /// No description provided for @routinesMayMessages.
@@ -16570,10 +16570,10 @@ abstract class Words {
   /// **'The last run left something out: {what}. It had read text from others before, and nobody was there to look at it.'**
   String routinesTainted(String what);
 
-  /// No description provided for @routinesTaintedMail.
+  /// “What should it do?” is routinesPrompt
   ///
   /// In en, this message translates to:
-  /// **'The last run did not send its email. Once a routine has read text from others, it sends no email in that run. Its result can go to a messenger instead.'**
+  /// **'The last run did not send an email. It had read text from others, and an address it wanted to write to is not in its task. Write the whole address under “What should it do?”.'**
   String get routinesTaintedMail;
 
   /// No description provided for @routinesProblemNoMonths.

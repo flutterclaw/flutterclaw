@@ -24,7 +24,9 @@ final class RunReport {
       _ => null,
     },
     refused: {for (final said in _results(timeline)) ?refusedToolIn(said)},
-    refusedSites: {for (final said in _results(timeline)) ?refusedSiteIn(said)},
+    refusedSites: {
+      for (final said in _results(timeline)) ...refusedSitesIn(said),
+    },
     strayed: {for (final said in _results(timeline)) ?strayedToolIn(said)},
     tainted: {for (final said in _results(timeline)) ?taintedToolIn(said)},
   );
@@ -79,11 +81,13 @@ String? refusedToolIn(String output) => _refusal.firstMatch(output)?[1];
 
 /// The words of `OwnRequestRule` in fc_runtime, at the beginning as well.
 final RegExp _siteRefusal = RegExp(
-  r'^Nobody is here to allow an address at (\S+) that you have put together',
+  r'^Nobody is here to allow an address at (\S+(?:, \S+)*) that you have put '
+  'together',
 );
 
-/// The site that [output] says a routine was not allowed to send something to.
-String? refusedSiteIn(String output) => _siteRefusal.firstMatch(output)?[1];
+/// The sites that [output] says a routine was not allowed to send something to.
+List<String> refusedSitesIn(String output) =>
+    _siteRefusal.firstMatch(output)?[1]?.split(', ') ?? const [];
 
 /// The words of `RoutineRecipients.refusalOf` in fc_runtime, at the beginning as
 /// well.

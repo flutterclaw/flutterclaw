@@ -6,10 +6,14 @@ import '../../api/channel.dart';
 import '../../api/cron.dart';
 import '../../api/host.dart';
 import '../../kernel/kernel.dart';
+import '../../tools/policy/session_state.dart' show hasReadStrangers;
 
 final Logger _log = Logger('fc.cron');
 
 String cronNoticeId(String jobId) => 'cron-$jobId';
+
+/// That something else has switched a job on or off, next to its last result.
+String cronStateNoticeId(String jobId) => '${cronNoticeId(jobId)}#state';
 
 /// Shows a notification about [job]; it replaces the one before.
 void showCronNotice(Kernel kernel, NoticeKind kind, CronJob job, String body) =>
@@ -23,6 +27,36 @@ void showCronNotice(Kernel kernel, NoticeKind kind, CronJob job, String body) =>
         sessionId: job.lastSessionId,
       ),
     );
+
+/// Says that the run in [sessionId] has paused [job] or turned it on again, if
+/// that run belongs to another job and has read what others wrote. A page can be
+/// behind it then, and a reminder that stays away is noticed by nobody.
+void tellSwitchedByRun(Kernel kernel, CronJob job, String sessionId) {
+  final own = kernel.store.cron.jobOf(sessionId);
+  if (own == null || own == job.id || !hasReadStrangers(kernel, sessionId)) {
+    return;
+  }
+  final name = {'name': kernel.store.cron.find(own)?.name ?? ''};
+  kernel.host.notifier.show(
+    HostNotice(
+      kind: NoticeKind.routine,
+      id: cronStateNoticeId(job.id),
+      agentId: job.agentId,
+      title: job.name,
+      body: job.state == CronJobState.paused
+          ? kernel.say(
+              'The routine “{name}” paused this one after reading what others '
+              'wrote. If you did not want that, turn it on again.',
+              name,
+            )
+          : kernel.say(
+              'The routine “{name}” turned this one on after reading what '
+              'others wrote. If you did not want that, pause it.',
+              name,
+            ),
+    ),
+  );
+}
 
 /// Whether the results of [job] go to a chat that the owner chose. Whoever may
 /// write to an agent can make routines for their own chat, which is no word of

@@ -746,7 +746,8 @@ JsonMap configSchemaIn(Phrases say) => {
           'title': say('Names of this phone'),
           'description': say(
             'Host names under which clients reach the phone, besides its '
-            'addresses, *.local and *.ts.net.',
+            'addresses, its names at home such as phone.local or phone.lan, and '
+            '*.ts.net.',
           ),
           'items': {'type': 'string'},
           'default': const <Object?>[],

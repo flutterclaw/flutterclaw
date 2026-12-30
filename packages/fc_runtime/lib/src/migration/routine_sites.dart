@@ -36,19 +36,22 @@ List<String> sitesOpenedBy(CronJob routine, StateDb db) {
     if (url == null || !(url.isScheme('https') || url.isScheme('http'))) {
       continue;
     }
-    final site = WebAddress.of(url)?.site;
-    if (site == null) continue;
-    final owner = ownerOf(site);
-    final isItsOwn = isOwn[owner] ??=
-        inTask.contains(owner) ||
-        !transcript.isNamedBefore(sessionId, place, {
-          owner,
-          ?readableHost(owner),
-        }, alsoByUser: routine.schedule is RunWhen);
-    if (!isItsOwn) continue;
-    sites
-      ..remove(site)
-      ..add(site);
+    // A service that turns pages into text gets the address of one in its own.
+    for (final address in [url, ...addressesInside(url)].map(WebAddress.of)) {
+      final site = address?.site;
+      if (site == null) continue;
+      final owner = ownerOf(site);
+      final isItsOwn = isOwn[owner] ??=
+          inTask.contains(owner) ||
+          !transcript.isNamedBefore(sessionId, place, {
+            owner,
+            ?readableHost(owner),
+          }, alsoByUser: routine.schedule is RunWhen);
+      if (!isItsOwn) continue;
+      sites
+        ..remove(site)
+        ..add(site);
+    }
   }
   return [...sites.skip(sites.length > _most ? sites.length - _most : 0)];
 }

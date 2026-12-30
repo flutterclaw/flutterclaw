@@ -81,10 +81,29 @@ String ownerOf(String site) {
   final isBelowCountry =
       labels.length > 2 &&
       labels.last.length == 2 &&
-      labels[labels.length - 2].length <= 3;
+      _belowCountries.contains(labels[labels.length - 2]);
   final length = isBelowCountry ? 3 : 2;
   return labels.skip(max(0, labels.length - length)).join('.');
 }
+
+/// What stands between a name and the ending of its country in many of them, as in
+/// `co.uk`. One that is missing here only has more sites count as one, but any
+/// other name there is somebody's own: `abc.io` has all names below it.
+const Set<String> _belowCountries = {
+  'ac',
+  'asso',
+  'co',
+  'com',
+  'edu',
+  'go',
+  'gob',
+  'gouv',
+  'gov',
+  'govt',
+  'gub', //
+  'gv', 'idv', 'ltd', 'mil', 'ne', 'net', 'nhs', 'nom', 'or', 'org', 'plc', //
+  'sch', 'web', //
+};
 
 /// Turns addresses into numbers, so that thousands of them take little space.
 ///

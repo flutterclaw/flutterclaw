@@ -1,7 +1,6 @@
 import '../kernel/kernel.dart';
 import '../store/message_store.dart';
-import '../tools/policy/session_state.dart'
-    show showsSecondHandText, showsUntrustedText;
+import '../tools/policy/session_state.dart' show hasReadStrangers;
 import 'texts.dart';
 
 /// Which pictures from the web that [text], an answer in the session
@@ -14,14 +13,18 @@ import 'texts.dart';
 List<String> safePictures(Kernel kernel, String sessionId, String text) {
   final shown = _picturesIn(text);
   if (shown.isEmpty) return const [];
-  if (!showsUntrustedText(kernel, sessionId) &&
-      !showsSecondHandText(kernel, sessionId)) {
-    return shown;
-  }
-  final messages = kernel.store.messages;
+  if (!hasReadStrangers(kernel, sessionId)) return shown;
+  final store = kernel.store;
+  final sessions = [
+    sessionId,
+    for (final helper in store.subagents.below(sessionId)) helper.sessionId,
+  ];
   return [
     for (final address in shown)
-      if (messages.hasFound(sessionId, address, tools: _finders)) address,
+      if (sessions.any(
+        (id) => store.messages.hasFound(id, address, tools: _finders),
+      ))
+        address,
   ];
 }
 

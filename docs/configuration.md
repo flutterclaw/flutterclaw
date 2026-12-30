@@ -138,7 +138,7 @@ reachable once it has an agent and an account, a messenger, or is open to your n
 | `gateway.lan` | `false` | Lets devices in the same network connect, which have to sign in first. What they send and read is not encrypted there. |
 | `gateway.port` | `9120` | Where Hermes clients connect. 1024 to 65535. |
 | `gateway.openclaw_port` | `18789` | OpenClaw apps try port 18789 by themselves. 1024 to 65535. |
-| `gateway.allowed_hosts` | empty | Host names under which clients reach the phone, besides its addresses, *.local and *.ts.net. |
+| `gateway.allowed_hosts` | empty | Host names under which clients reach the phone, besides its addresses, its names at home such as phone.local or phone.lan, and *.ts.net. |
 | `gateway.allowed_origins` | empty | Their addresses, such as https://chat.example.com. All other web pages are refused. |
 | `gateway.peer_api` | `true` | Lets other programs give your agents tasks and talk to them as if they were a server of OpenAI. Each needs a key of its own. |
 | `gateway.peer_api_port` | `8642` | Programs made for Hermes try port 8642 by themselves. 1024 to 65535. |

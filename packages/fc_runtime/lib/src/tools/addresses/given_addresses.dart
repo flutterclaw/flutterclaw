@@ -6,7 +6,10 @@ import '../../api/cron.dart';
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../net/host_name.dart';
+import '../tool_traits.dart' show OpensAddresses, RunsShellCommands;
 import 'address_finder.dart';
+import 'command_requests.dart';
+import 'noted_calls.dart';
 import 'transcript_reader.dart';
 import 'web_address.dart';
 
@@ -92,6 +95,37 @@ final class GivenAddresses {
         !address.text.contains('#') &&
             _numbers.ofPages(address).any(site.isOfPeople) ||
         _ofPrompt(id).contains(end);
+  }
+
+  /// What the agent has opened in [sessionId] itself in calls that stand [before]
+  /// a place there, whoever came up with the addresses.
+  Iterable<Uri> openedIn(String sessionId, {required double before}) sync* {
+    final store = _kernel.store;
+    final agentId = store.sessions.find(sessionId)?.agentId;
+    if (agentId == null) return;
+    final tools = _toolsOf(agentId);
+    final names = {
+      for (final MapEntry(:key, :value) in tools.entries)
+        if (value is OpensAddresses || value is RunsShellCommands) key,
+      'tool_call',
+    };
+    for (final (place, part) in store.transcript.callsOf(sessionId, names)) {
+      if (place >= before) return;
+      final wasExecuted = store.transcript.wasExecuted(
+        sessionId,
+        part.id,
+        place,
+      );
+      if (!(wasExecuted ?? false)) continue;
+      for (final call in callsIn(part)) {
+        if (tools[call.name] case final tool?) {
+          yield* requestsIn(
+            tool,
+            call.arguments,
+          ).map((request) => request.address).nonNulls;
+        }
+      }
+    }
   }
 
   /// Whether the user has written [words] in this conversation, one after the

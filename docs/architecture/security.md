@@ -439,7 +439,7 @@ user can answer what it asks. `/stop` and a card at the composer end it.
 | `gateway.enabled` | true | Accept programs on this phone |
 | `gateway.lan` | false | Also accept machines on the same network or VPN |
 | `gateway.port`, `gateway.openclaw_port` | 9120, 18789 | |
-| `gateway.allowed_hosts` | `[]` | Names under which the phone is reached, besides its addresses, `*.local` and `*.ts.net` |
+| `gateway.allowed_hosts` | `[]` | Names under which the phone is reached, besides its addresses, `*.ts.net` and the names that routers give at home, such as `*.local`, `*.lan` and `*.fritz.box` (`isAtHome`) |
 | `gateway.allowed_origins` | `[]` | Web pages from elsewhere that may connect |
 | `gateway.peer_api`, `gateway.peer_api_port` | true, 8642 | The API server. Without it nothing takes tasks from programs |
 
@@ -452,7 +452,7 @@ question, unless it says that it is a phone app, and the command line client nee
 pairing at all.
 
 Every request has to name the phone as it is known, so that a web page whose own name is turned to the phone
-gets nothing. `POST /v1/tasks` and `POST /v1/hooks/…` are answered under any name, because a tunnel
+gets nothing. A name at home is no danger there: nobody can have a web page under one. `POST /v1/tasks` and `POST /v1/hooks/…` are answered under any name, because a tunnel
 brings one of its own: both need a key, which such a page does not have, and say only that they took the task.
 Tasks are not limited to two at once like other requests. Each is stored, and the runtime runs as many conversations as the phone can bear.
 
@@ -620,9 +620,13 @@ asked about; one that changes the file without naming it is undone. Two things a
 covered: a command that goes on in the background and writes to the file later, and
 other files, which the agent reads as data. A routine that read text of strangers
 cannot change what stays, because nobody is there to ask. It is told so, and to keep what the next run needs in another file, such as
-`notes/<name>.md`, which it reads as data. One change is left to it: taking lines out of `HEARTBEAT.md` or ticking them off
+`notes/<name>.md`, which it reads as data. One change is left to it: taking tasks out of `HEARTBEAT.md` or ticking them off
 (`[ ]` to `[x]`) with `write_file` or `patch`. Our code compares the old text with the new one (`isTickedOff`), and anything else in
-the same call has it refused, so no new words get in. A stranger can at most have a task taken off the list. What started a routine, such as a
+the same call has it refused, so no new words get in. What stands below a line goes only together with it, such as "but ask me
+before you send money", and no line that stays may lose the task or the heading above it. Marks of comments and code stay too. A
+stranger can at most have a whole task taken off the list, or a rule that is an entry of its own; the conversation of the run shows
+what went. Pausing another routine or turning one on again also stays possible, because some routines are there for that. After
+text of others a notification then names both of them (`tellSwitchedByRun`). What started a routine, such as a
 new page, a message or the body of a webhook, counts as such text from the first word. The mode "never ask" turns
 all of this off, except for the last sentence.
 
@@ -667,12 +671,21 @@ recipient into the task. The page of the routine shows what was left out and why
 (`RoutineRecipients.refusalOf`), and leads to the task. What is sent can still have the words of the stranger in it, and files of the workspace that nobody asked for,
 in a message as in an email: the user has chosen that by allowing it. It reaches only the people the user has chosen.
 
-**What earlier runs told** is in the next run (`EarlierRuns`), as data. When one of them had read text of others, their words
-can be in it, so that sending, and changing what stays, are judged as after such text. For addresses that counts only on the
-sites that stand there, with every name below and beside theirs (`EarlierSites`): a page can have told one run what the next one
-should open, with a place for something the agent knows. There a routine opens what it was given in this run or an earlier one,
-and what stands in a file of the agent that nothing in this run can have written. All other addresses of its own stay open until it
-reads text of others itself. An address or a person that stands only there was given by nobody.
+**What earlier runs told** is in the next run (`EarlierRuns`), as data. When one of them or a helper of it had read text of
+others, their words can be in it, so that sending, and changing what stays, are judged as after such text. For addresses that counts
+only on the sites these runs have named (`EarlierSites`), with every name below and beside theirs: in what they told, or in what they
+wrote after such text with `write_file` or `patch`. A page can have told one run what the next one should open, with a place for
+something the agent knows. There a routine opens what it was given in this run or an earlier one, and what stands in a file of the
+agent that nothing in this run can have written.
+
+It also goes on with the services it uses of its own accord (`RoutinePages`): pages that a run opened before it had read anything of
+others, when no earlier run had named their site yet. Such a page may come back with other parameters, with another date in its path,
+or below the same folder. The rest of the site can belong to somebody else, as with forms and documents, and stays closed. These
+pages are noted for each routine, because soon their site stands in everything a run begins with.
+
+All other addresses of its own stay open until it reads text of others itself. An address or a person that stands only in what was
+told was given by nobody. Two things are not covered: what a run before the last ten has written, and files that a command or
+another conversation of the agent has written.
 
 What the agent [writes down before a summary](runtime.md#before-a-summary) is saved without a question. Where
 text of strangers is in the conversation, the model that decides about it therefore gets only the messages of the
@@ -829,7 +842,8 @@ can answer. The page whose changes a routine waits for counts as given in it. Th
 routine names the site.
 
 There the user can allow the site for this routine (`ToolService.allowSiteInRoutine`, a rule `web_address` with a `routineId`),
-which services with a new address each time need. One tap is enough for one site, after a question that says what an address can
+which services with a new address each time need. An address with another one inside, as for a service that turns pages into text, needs both, and
+the answer names all that are missing. One tap is enough for one site, after a question that says what an address can
 give away: a page can have named the site to be allowed. Several are chosen one by one in the form, which also shows what is
 allowed and takes it back. It holds for every agent that helps in the routine, and the card of a changed task names the sites. A site is host and port here too, so another subdomain has to be allowed as well. A routine of version 1
 [keeps the sites it opened itself](migration.md#what-routines-may-go-on-to-do).

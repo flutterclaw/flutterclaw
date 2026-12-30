@@ -25,6 +25,11 @@ void main() {
       ('shop.example.co.uk', 'example.co.uk'),
       ('news.example.de', 'example.de'),
       ('example.de', 'example.de'),
+      ('ministry.gouv.fr', 'ministry.gouv.fr'),
+      // These are the names of somebody, not a part of the ending.
+      ('abc.io', 'abc.io'),
+      ('main-street-5.abc.io', 'abc.io'),
+      ('a.b.xyz.me:81', 'xyz.me'),
       ('10.0.0.7:81', '10.0.0.7'),
       ('[2001:db8::1]:81', '[2001:db8::1]'),
       ('localhost', 'localhost'),

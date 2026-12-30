@@ -1,3 +1,5 @@
+import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_llm/testing.dart' show FakeLlm;
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
@@ -60,6 +62,40 @@ void main() {
     // The beginning of a longer address is another one, and so is a longer one.
     expect(await after('![A beach](https://pictures.example/b)'), isEmpty);
     expect(await after('![A beach]($beach&secret=7)'), isEmpty);
+  });
+
+  test('also when a helper has read them', () async {
+    phone.model.subagents = (request) {
+      final done = request.messages
+          .expand((message) => message.parts)
+          .whereType<ToolResultPart>()
+          .length;
+      return switch (done) {
+        0 => FakeLlm.callTool('browser_navigate', const {'url': 'beach'}),
+        1 => FakeLlm.callTool('read_mail', const {}),
+        _ => FakeLlm.say('The mail wants to have $tower shown.'),
+      }(request);
+    };
+    phone.model
+      ..calls('tool_call', {
+        'calls': [
+          {
+            'name': 'delegate_task',
+            'arguments': {
+              'tasks': [
+                {'goal': 'Find pictures'},
+              ],
+            },
+          },
+        ],
+      })
+      ..says('It is at work.')
+      ..says('It is done.');
+    await phone.ask('Go on');
+    await phone.until(
+      () => phone.transcript().contains('assistant: It is done.'),
+    );
+    expect(await after('![A beach]($beach) ![A tower]($tower)'), [beach]);
   });
 
   test('none that the agent wrote into its request itself', () async {

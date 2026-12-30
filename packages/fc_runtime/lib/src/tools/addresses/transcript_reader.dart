@@ -10,6 +10,7 @@ import '../pipeline/untrusted.dart';
 import 'address_finder.dart';
 import 'command_requests.dart';
 import 'given_addresses.dart';
+import 'noted_calls.dart';
 import 'web_address.dart';
 
 /// Goes through the rows of one session and tells apart which addresses of a
@@ -83,7 +84,7 @@ final class TranscriptReader {
       return;
     }
     _noteCall(call);
-    final calls = _callsIn(call);
+    final calls = callsIn(call);
     if (wasExecuted && calls.length == 1) _noteOpened(calls.single);
   }
 
@@ -92,7 +93,7 @@ final class TranscriptReader {
   /// asked, or in the message of an error.
   void _noteCall(ToolCallPart call) {
     final arguments = decodeArguments(call.argumentsJson).arguments;
-    for (final text in _textsIn(arguments)) {
+    for (final text in textsIn(arguments)) {
       _find(text, _noteOwn);
       if (!text.contains('%')) continue;
       // One address can carry another one.
@@ -133,7 +134,7 @@ final class TranscriptReader {
   }
 
   /// A server knows the addresses it was already asked for.
-  void _noteOpened(_Call call) {
+  void _noteOpened(NotedCall call) {
     final tool = toolOf(call.name);
     if (tool == null) return;
     for (final request in requestsIn(tool, call.arguments)) {
@@ -150,7 +151,7 @@ final class TranscriptReader {
     };
     final before = _transcript
         .callsBefore(sessionId, row.place)
-        .expand(_callsIn);
+        .expand(callsIn);
     if (SpillStore.isSpillPath(path)) {
       final name = path.split('/').last;
       final source = before
@@ -180,7 +181,7 @@ final class TranscriptReader {
     return name.isNotEmpty &&
         !_transcript
             .callsBefore(sessionId, row.place)
-            .expand(_callsIn)
+            .expand(callsIn)
             .any(
               (call) =>
                   _runsPrograms.contains(call.name) ||
@@ -229,51 +230,12 @@ final class TranscriptReader {
   }
 
   /// The calls whose results are in [row].
-  List<_Call> _callsOf(TranscriptRow row) {
+  List<NotedCall> _callsOf(TranscriptRow row) {
     final call = _transcript
         .callsBefore(sessionId, row.place)
         .where((call) => call.id == row.callId)
         .firstOrNull;
-    return call == null ? const [] : _callsIn(call);
-  }
-
-  /// The calls in one call: `tool_call` can hold several.
-  static List<_Call> _callsIn(ToolCallPart part) {
-    final arguments = decodeArguments(part.argumentsJson).arguments ?? const {};
-    if (part.name != 'tool_call') {
-      return [(id: part.id, name: part.name, arguments: arguments)];
-    }
-    final calls = switch (arguments['calls']) {
-      final List<Object?> list => [for (final item in list) ?asJsonMap(item)],
-      final Map<Object?, Object?> one => [?asJsonMap(one)],
-      _ => [arguments],
-    };
-    return [
-      for (final (index, call) in calls.indexed)
-        (
-          id: calls.length == 1 ? part.id : '${part.id}-${index + 1}',
-          name: call.str('name') ?? '',
-          arguments: switch (call['arguments']) {
-            final String text => decodeArguments(text).arguments ?? const {},
-            final other => asJsonMap(other) ?? const {},
-          },
-        ),
-    ];
-  }
-
-  static Iterable<String> _textsIn(Object? value) sync* {
-    switch (value) {
-      case final String text:
-        yield text;
-      case final List<Object?> list:
-        for (final item in list) {
-          yield* _textsIn(item);
-        }
-      case final Map<Object?, Object?> map:
-        for (final item in map.values) {
-          yield* _textsIn(item);
-        }
-    }
+    return call == null ? const [] : callsIn(call);
   }
 
   /// The parts of [text] that were marked as text of others, each with where it
@@ -311,5 +273,3 @@ final class TranscriptReader {
   static const Set<String> _runsPrograms = {'terminal', 'process'};
   static const Set<String> _changesFiles = {'write_file', 'patch'};
 }
-
-typedef _Call = ({String id, String name, JsonMap arguments});

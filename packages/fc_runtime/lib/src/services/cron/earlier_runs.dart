@@ -6,8 +6,7 @@ import '../../api/session.dart';
 import '../../kernel/kernel.dart';
 import '../../tools/pipeline/arguments.dart';
 import '../../tools/pipeline/untrusted.dart';
-import '../../tools/policy/session_state.dart'
-    show showsSecondHandText, showsUntrustedText;
+import '../../tools/policy/session_state.dart' show hasReadStrangers;
 import '../shared/text.dart';
 import 'cron_run_watch.dart';
 
@@ -27,8 +26,7 @@ final class EarlierRuns {
         // Nobody can say any more what was in a chat that is deleted.
         sessionId == null ||
         kernel.store.sessions.find(sessionId) == null ||
-        showsUntrustedText(kernel, sessionId) ||
-        showsSecondHandText(kernel, sessionId);
+        hasReadStrangers(kernel, sessionId);
     final runs = kernel.store.cron
         .runs(job.id, limit: _mostRuns * 3)
         .where((run) => _ended.contains(run.status))

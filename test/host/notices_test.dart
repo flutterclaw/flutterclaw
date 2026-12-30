@@ -913,6 +913,23 @@ void main() {
       ]);
     });
 
+    test('or when another one has paused it', () async {
+      office.center.show(
+        const HostNotice(
+          kind: NoticeKind.routine,
+          id: 'cron-42#state',
+          agentId: 'default',
+          title: 'Morning news',
+          body: 'Paused',
+        ),
+      );
+      await pumpEventQueue();
+      final place = NoticeLoad.decode(office.shown.values.single.payload).place;
+      expect(place.trailOf(Destination.routines), [
+        const RoutineSpot(phoneMachineId, '42'),
+      ]);
+    });
+
     test('about a messenger that has stopped leads to its page', () async {
       office.center.show(
         const HostNotice(

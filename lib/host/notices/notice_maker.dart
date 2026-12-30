@@ -254,7 +254,11 @@ final class NoticeMaker {
       destination: Destination.routines,
       trails: {
         Destination.routines: [
-          RoutineSpot(_phoneId, notice.id.substring('cron-'.length)),
+          // Behind the sign stands which of its notices it is.
+          RoutineSpot(
+            _phoneId,
+            notice.id.substring('cron-'.length).split('#').first,
+          ),
         ],
       },
     ),

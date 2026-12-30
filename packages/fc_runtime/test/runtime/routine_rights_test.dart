@@ -135,6 +135,120 @@ void main() {
     });
   });
 
+  group('another routine that a run switches on or off', () {
+    late CronJob job;
+    late CronJob other;
+
+    setUp(() async {
+      job = await create();
+      other = await create('Pills');
+    });
+
+    Future<void> switches(
+      String action, {
+      String? id,
+      bool reads = true,
+    }) async {
+      if (reads) phone.model.calls('read_page');
+      phone.model
+        ..calls('cronjob_manage', {'action': action, 'job_id': id ?? other.id})
+        ..says('ok');
+      await run(job);
+    }
+
+    Iterable<HostNotice> notices() => phone.host.notifier.history.where(
+      (notice) => notice.id.endsWith('#state'),
+    );
+
+    test('is told when a page may be behind it', () async {
+      await switches('pause');
+      expect(cron().find(other.id)!.state, CronJobState.paused);
+      final notice = notices().single;
+      expect(notice.id, 'cron-${other.id}#state');
+      expect(notice.title, 'Pills');
+      expect(notice.body, contains('“News” paused this one'));
+
+      await switches('resume');
+      expect(cron().find(other.id)!.state, CronJobState.active);
+      expect(notices().last.body, contains('“News” turned this one on'));
+
+      // Whoever looks at the routine has seen it.
+      await cron().markRead(other.id);
+      expect(
+        phone.host.notifier.visible.keys,
+        isNot(contains('cron-${other.id}#state')),
+      );
+    });
+
+    test('also when a helper of the run has read it', () async {
+      phone.model.subagents = (request) {
+        final hasRead = request.messages
+            .expand((message) => message.parts)
+            .any((part) => part is ToolResultPart);
+        return hasRead
+            ? FakeLlm.say('Read.')(request)
+            : FakeLlm.callTool('read_page', const {})(request);
+      };
+      phone.model
+        ..calls('tool_call', {
+          'calls': [
+            {
+              'name': 'delegate_task',
+              'arguments': {
+                'tasks': [
+                  {'goal': 'Read it'},
+                ],
+              },
+            },
+          ],
+        })
+        ..says('I wait.');
+      await switches('pause', reads: false);
+      expect(notices(), hasLength(1));
+    });
+
+    test('is nothing to tell when it was the own idea of the run', () async {
+      await switches('pause', reads: false);
+      expect(cron().find(other.id)!.state, CronJobState.paused);
+      expect(notices(), isEmpty);
+    });
+
+    test('nor when nothing changes, or it is the run itself', () async {
+      await switches('resume');
+      await switches('pause', id: job.id);
+      expect(cron().find(job.id)!.state, CronJobState.paused);
+      expect(notices(), isEmpty);
+    });
+  });
+
+  test('an address in another one needs a yes for both websites', () async {
+    final site = await TestServer.start();
+    final outer = site.url('/get', host: 'site.test');
+    final job = await create();
+    Future<String> open(String day) async {
+      final inner = Uri.encodeComponent('https://news.test/rss?day=$day');
+      phone.model
+        ..calls('read_page')
+        ..calls('web_extract', {
+          'urls': ['$outer?u=$inner'],
+        })
+        ..says('ok');
+      await run(job);
+      return answers().last;
+    }
+
+    // The app reads from the beginning what the user can allow.
+    String asks(String sites) =>
+        'Nobody is here to allow an address at $sites that you have put '
+        'together yourself.';
+    final tools = phone.runtime.tools;
+    expect(await open('a'), startsWith(asks('${outer.authority}, news.test')));
+    await tools.allowSiteInRoutine(job.id, outer.authority);
+    expect(await open('b'), startsWith(asks('news.test')));
+    await tools.allowSiteInRoutine(job.id, 'news.test');
+    expect(await open('c'), isNot(contains('Nobody is here')));
+  });
+
   group('another agent that helps a routine', () {
     late CronJob job;
     late AgentProfile helper;

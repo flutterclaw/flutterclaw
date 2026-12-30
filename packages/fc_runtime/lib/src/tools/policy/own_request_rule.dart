@@ -19,8 +19,8 @@ import 'surface_resolver.dart';
 /// So as long as such text is in anything the model still sees, the agent opens
 /// only what somebody has given to it, and asks about everything it has put
 /// together itself. What the person it talks to writes does not start that: they
-/// can ask for what the agent knows. What earlier runs of a routine have told
-/// starts it only for the sites that stand there ([EarlierSites]).
+/// can ask for what the agent knows. What earlier runs of a routine have told or
+/// written down starts it only for the sites that stand there ([EarlierSites]).
 final class OwnRequestRule {
   const OwnRequestRule(
     this._kernel,
@@ -49,7 +49,6 @@ final class OwnRequestRule {
     var requests = requestsIn(tool, arguments);
     if (requests.isEmpty) return const [];
     if (!_strangers.wasRead(context, origin)) {
-      if (!_strangers.isSecondHand(context, origin)) return const [];
       requests = EarlierSites(
         _kernel,
         _given,
@@ -143,11 +142,14 @@ final class OwnRequestRule {
   ];
 
   /// For the model when nobody can be asked. `run_report.dart` of the app finds
-  /// the site in it.
-  static String refusalOf(List<OwnRequest> own) =>
-      'Nobody is here to allow an address at ${own.first.site ?? 'this site'} '
-      'that you have put together yourself. Text from others is in this '
-      'conversation, so without a yes only addresses work that were given to '
-      'you: in the task or a message, or as a link on a page or in a search '
-      'result. Search for what you need, or follow a link from a page.';
+  /// in it which sites the user can allow.
+  static String refusalOf(List<OwnRequest> own) {
+    final sites = {for (final request in own) ...request.missing};
+    return 'Nobody is here to allow an address at '
+        '${sites.isEmpty ? 'this site' : sites.join(', ')} '
+        'that you have put together yourself. Text from others is in this '
+        'conversation, so without a yes only addresses work that were given to '
+        'you: in the task or a message, or as a link on a page or in a search '
+        'result. Search for what you need, or follow a link from a page.';
+  }
 }

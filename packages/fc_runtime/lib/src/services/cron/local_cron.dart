@@ -12,6 +12,7 @@ import '../../api/runtime.dart';
 import '../../api/session.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
+import '../../tools/addresses/routine_pages.dart';
 import '../../tools/net/safe_http.dart';
 import 'cron_alarm.dart';
 import 'cron_clock.dart';
@@ -185,7 +186,9 @@ final class LocalCron implements CronService, CronTriggerHost {
   Future<void> delete(String id) async {
     final job = _require(id);
     _kernel.store.cron.delete(id);
-    _kernel.store.meta.write(EarlierRuns.keyOf(id), null);
+    _kernel.store.meta
+      ..write(EarlierRuns.keyOf(id), null)
+      ..write(RoutinePages.keyOf(id), null);
     triggers.edited(job, startsOver: true);
     changed(job);
     _arm();
@@ -217,7 +220,9 @@ final class LocalCron implements CronService, CronTriggerHost {
       );
     }
     if (_kernel.store.cron.markRead(id)) changed(job);
-    _kernel.host.notifier.dismiss(cronNoticeId(id));
+    _kernel.host.notifier
+      ..dismiss(cronNoticeId(id))
+      ..dismiss(cronStateNoticeId(id));
   }
 
   @override
