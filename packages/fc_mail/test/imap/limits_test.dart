@@ -59,8 +59,14 @@ void main() {
     );
     final gone = await DialogServer.start('S: * OK ready\nEND');
     await expectLater(signIn(gone), fails(MailProblem.noAnswer));
-    await gone.close();
-    await expectLater(signIn(gone), fails(MailProblem.unreachable));
+    // The port of a server that has stopped can belong to another one already.
+    final nobody = MailNetwork(
+      dial: (_, _, _) => throw const SocketException('Connection refused'),
+    );
+    await expectLater(
+      signIn(gone, network: nobody),
+      fails(MailProblem.unreachable),
+    );
   });
 
   test('a goodbye says why', () async {
