@@ -17,6 +17,7 @@ export 'src/json.dart';
 export 'src/redact.dart';
 export 'src/retry/backoff.dart';
 export 'src/text/local_formats.dart';
+export 'src/text/phone_numbers.dart';
 export 'src/text/phrases.dart';
 export 'src/text/revealed.dart';
 export 'src/text/sentences.dart';

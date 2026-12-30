@@ -24,6 +24,7 @@ final class OwnIds {
       _all = {
         account.id,
         WaChatId.ofNumber(account.number),
+        ?WaChatId.ofNumber(account.number).otherForm,
         ...account.aliases,
       };
 
@@ -53,6 +54,13 @@ WaChatId? chatIdOf(String text) {
       ? WaChatId.ofNumber(digits)
       : null;
 }
+
+/// What the settings can name [person] by besides the id.
+Set<String> numbersOf(WaChatId person) => {
+  ?person.number,
+  ?person.otherForm?.value,
+  ?person.otherForm?.number,
+};
 
 final RegExp _address = RegExp(r'^[\d-]{3,40}@(s\.whatsapp\.net|lid|g\.us)$');
 

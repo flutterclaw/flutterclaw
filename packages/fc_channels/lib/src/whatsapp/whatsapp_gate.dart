@@ -54,5 +54,5 @@ final class WhatsAppGate {
 
   /// Somebody of whom only the [chat] with them is known.
   static SenderRef personOf(WaChatId chat) =>
-      SenderRef(id: chat.value, aliases: {?chat.number});
+      SenderRef(id: chat.value, aliases: numbersOf(chat));
 }

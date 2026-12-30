@@ -82,6 +82,19 @@ void main() {
     names('+34 91 123 45 67', '34911234567');
   });
 
+  group(
+    'a mobile number is known with and without the digit that marks it',
+    () {
+      names('+54 11 2345 6789', '5491123456789');
+      names('+54 9 11 2345 6789', '541123456789');
+      names('+52 55 1234 5678', '5215512345678');
+      names('+55 11 8765-4321', '5511987654321');
+      names('11 8765-4321', '5511987654321');
+      // This is the phone in a house.
+      names('+55 11 3123-4567', '5511931234567', isNamed: false);
+    },
+  );
+
   group('a date is no number', () {
     for (final date in ['2026-12-30', '2026.12.30', '2026/12/30']) {
       names('Ana until $date', '34620261230', isNamed: false);

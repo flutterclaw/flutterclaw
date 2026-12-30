@@ -331,7 +331,13 @@ final class WhatsAppAdapter
   ) async {
     try {
       final client = await _open();
-      await client.send(chat, message, cancel: cancel);
+      try {
+        await client.send(chat, message, cancel: cancel);
+      } on WaNotSent catch (problem) {
+        final other = chat.otherForm;
+        if (problem.why != WaRefusal.noRecipient || other == null) rethrow;
+        await client.send(other, message, cancel: cancel);
+      }
       return null;
     } on WaNotSent catch (problem) {
       _log.info('A message was not sent: $problem');

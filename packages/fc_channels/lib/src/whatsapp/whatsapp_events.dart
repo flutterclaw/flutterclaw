@@ -130,7 +130,7 @@ SenderRef _somebody(WaMessage message) {
     aliases: {
       for (final other in ids)
         if (other != id) other.value,
-      ?id.number,
+      ...numbersOf(id),
     },
   );
 }

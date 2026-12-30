@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:fc_core/fc_core.dart';
+
 /// Whether [task] has the phone number [wanted] in it, with the code of its
 /// country or as people write it at home.
 ///
@@ -10,10 +12,12 @@ bool hasNumber(String task, String wanted) {
       .replaceAll(RegExp(r'\D'), '')
       .replaceFirst(RegExp('^00'), '');
   if (full.length < _shortestNumber) return false;
+  final forms = [full, ?otherFormOfNumber(full)];
   final text = task.replaceAll(_date, ',');
-  return _run
-      .allMatches(text)
-      .any((run) => _isAmong(_groupsOf(text, run), full));
+  return _run.allMatches(text).any((run) {
+    final groups = _groupsOf(text, run);
+    return forms.any((form) => _isAmong(groups, form));
+  });
 }
 
 /// Shorter ones are times, prices and dates.

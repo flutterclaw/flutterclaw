@@ -82,6 +82,35 @@ void main() {
       expect(await agent.send('Hello', to: 'Ana'), isA<SendRefused>());
     });
 
+    test('finds an account that WhatsApp keeps under the other form', () async {
+      final asked = <String>[];
+      agent.client.onSend = (chat, _) async {
+        asked.add(chat.value);
+        if (chat.number != '5491123456789') {
+          throw const WaNotSent(WaRefusal.noRecipient);
+        }
+      };
+      expect(
+        await agent.send('Hello', to: '+54 11 2345-6789'),
+        isA<SendSucceeded>(),
+      );
+      expect(agent.client.sent.single.chat.number, '5491123456789');
+
+      asked.clear();
+      expect(await agent.send('Hello'), isA<SendRefused>());
+      expect(asked, [anaId]);
+      agent.client.onSend = (chat, _) async {
+        asked.add(chat.value);
+        throw const WaNotSent(WaRefusal.offline);
+      };
+      asked.clear();
+      expect(
+        await agent.send('Hello', to: '+54 11 2345-6789'),
+        isA<SendDeferred>(),
+      );
+      expect(asked, hasLength(1));
+    });
+
     test('says what became of a message', () async {
       Future<SendOutcome> after(WaRefusal why) {
         agent.client.onSend = (_, _) async => throw WaNotSent(why);

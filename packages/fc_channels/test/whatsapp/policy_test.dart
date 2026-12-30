@@ -158,6 +158,18 @@ void main() {
       expect(await own.send('Hi'), isA<SendSucceeded>());
     });
 
+    test('answers a mobile number that was added without its mark', () async {
+      const written = '541123456789@s.whatsapp.net';
+      const theirs = '5491123456789@s.whatsapp.net';
+      people = {
+        'dm_policy': 'allowlist',
+        'allow_from': [written],
+      };
+      await own.client.receive('Hello', from: '5491123456789');
+      expect(own.link.events.single.chat.id, theirs);
+      expect(await own.send('Hi', to: theirs), isA<SendSucceeded>());
+    });
+
     test('stops answering when somebody is taken from the list', () async {
       people = {
         'dm_policy': 'allowlist',

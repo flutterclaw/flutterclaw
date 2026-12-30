@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:fc_core/fc_core.dart';
 import 'package:meta/meta.dart';
 
 /// A person or a group, as `34600000000@s.whatsapp.net` or `1203…@g.us`.
@@ -17,6 +18,12 @@ extension type const WaChatId(String value) {
   String? get number => value.endsWith('@s.whatsapp.net')
       ? value.substring(0, value.indexOf('@'))
       : null;
+
+  /// The same phone, if its number can be written in another way.
+  WaChatId? get otherForm => switch (otherFormOfNumber(number ?? '')) {
+    final other? => WaChatId.ofNumber(other),
+    null => null,
+  };
 }
 
 /// An id for a new message, as WhatsApp Web makes them.

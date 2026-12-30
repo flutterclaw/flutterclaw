@@ -110,6 +110,10 @@ way. The store learns pairs from stanzas, device lists and groups. Sessions alwa
 LID when it is known, so that there is one with each device. The rest of the app gets the
 number when it is known, and the other name as an alias.
 
+Argentina, Mexico and Brazil mark mobile numbers with a digit that people write or leave out, and an account
+has only one of both forms. So the other one is an alias as well (`otherFormOfNumber`), and a message for which WhatsApp finds
+no account under one goes to the other.
+
 ## Sending
 
 Each device of the other side and each other device of the owner gets its own copy, in groups
