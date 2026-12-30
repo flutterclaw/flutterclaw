@@ -44,6 +44,18 @@ DateTime wallClock(DateTime instant, tz.Location zone) =>
       isUtc: true,
     );
 
+/// The moment at which a clock in [zone] shows the fields of [local], whatever
+/// zone that is in. The reverse of [wallClock].
+DateTime momentOf(DateTime local, tz.Location zone) => tz.TZDateTime(
+  zone,
+  local.year,
+  local.month,
+  local.day,
+  local.hour,
+  local.minute,
+  local.second,
+).toUtc();
+
 /// The calendar day of [instant] on a phone in the zone [zoneName], such as
 /// `2026-12-26`. The key of the usage statistics.
 String localDay(DateTime instant, String? zoneName) =>

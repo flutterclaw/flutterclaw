@@ -287,6 +287,8 @@ INSERT INTO messages (
         ' AND $_order < (SELECT $_order FROM messages WHERE id = ?)',
       if (query.afterId != null)
         ' AND $_order > (SELECT $_order FROM messages WHERE id = ?)',
+      if (query.after != null) ' AND timestamp >= ?',
+      if (query.before != null) ' AND timestamp < ?',
     ].join();
     final rows = _db.select(
       'SELECT * FROM messages WHERE $visible$bounds '
@@ -295,6 +297,8 @@ INSERT INTO messages (
         sessionId,
         ?query.beforeId,
         ?query.afterId,
+        ?query.after?.epochSeconds,
+        ?query.before?.epochSeconds,
         query.limit + 1,
         query.offset,
       ],

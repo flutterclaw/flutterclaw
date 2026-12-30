@@ -591,7 +591,9 @@ Memory is small on purpose: 2,200 characters of notes and 1,375 about the user,
 the limits of Hermes. Only who brings more from version 1 [has higher ones](migration.md#what-becomes-what).
 The agent keeps it tidy instead of appending for ever; full
 conversations are found with `session_search`, by when something was said and not by when its
-conversation began. Of the conversation it is called in it shows what a summary has replaced, which
+conversation began. A day there is one where the user is, as in the prompt, and each result names the zone of its times. Without
+words it tells what was said at a time: the conversations of that day, and in one of them the messages of it. Of the conversation it is
+called in it shows what a summary has replaced, which
 the model does not see any more. The prompt of a group conversation never
 has it, whoever writes there. A group has two prompts, one for its owner and one for everybody else
 (`Principal.isOwnerInGroup`), and a turn gets the one of the person it answers.
