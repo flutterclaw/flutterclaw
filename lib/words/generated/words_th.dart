@@ -731,7 +731,7 @@ class WordsTh extends Words {
 
   @override
   String get accountsCostOpenai =>
-      'คุณจ่ายให้ OpenAI ตามที่เอเจนต์ใช้ แพ็กเกจ ChatGPT ไม่รวมส่วนนี้ ให้เชื่อมต่อแพ็กเกจนั้นเป็น “ChatGPT plan”';
+      'คุณจ่ายให้ OpenAI ตามที่เอเจนต์ใช้ แพ็กเกจ ChatGPT ไม่รวมส่วนนี้';
 
   @override
   String get accountsCostOpenrouter =>

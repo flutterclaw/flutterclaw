@@ -718,7 +718,7 @@ class WordsJa extends Words {
 
   @override
   String get accountsCostOpenai =>
-      'エージェントが使った分の料金はOpenAIに支払います。ChatGPTのプランには含まれません。プランは「ChatGPT plan」として接続してください。';
+      'エージェントが使った分の料金はOpenAIに支払います。ChatGPTのプランには含まれません。';
 
   @override
   String get accountsCostOpenrouter => 'OpenRouterでクレジットを購入します。一部のモデルは無料です。';

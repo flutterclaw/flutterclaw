@@ -33,10 +33,12 @@ class _CompanyListState extends ConsumerState<CompanyList> {
     super.dispose();
   }
 
-  bool _fits(ProviderView company) {
+  bool _fits(ProviderView company, {ProviderView? also}) {
     final words = context.words;
-    final text = '${company.name} ${words.companySummary(company) ?? ''}'
-        .toLowerCase();
+    final text =
+        '${company.name} ${words.companySummary(company) ?? ''} '
+                '${also?.name ?? ''}'
+            .toLowerCase();
     return _query.text.toLowerCase().trim().split(' ').every(text.contains);
   }
 
@@ -49,10 +51,15 @@ class _CompanyListState extends ConsumerState<CompanyList> {
     final browser = <ProviderView>[];
     final key = <ProviderView>[];
     final home = <ProviderView>[];
+    final pair = planAndKeyOf(all);
     for (final company in all) {
-      if (company.isCustom || !_fits(company)) continue;
+      // Its key is asked for on the page of the plan.
+      if (company.isCustom || company.id == pair?.byKey.id) continue;
+      final also = company.id == pair?.plan.id ? pair?.byKey : null;
+      if (!_fits(company, also: also)) continue;
       if (canSignIn(company)) {
-        browser.add(company);
+        // The account that most people have already.
+        browser.insert(company.id == 'chatgpt' ? 0 : browser.length, company);
       } else if (company.auth.contains(ProviderAuth.none)) {
         home.add(company);
       } else {

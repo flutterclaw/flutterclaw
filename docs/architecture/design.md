@@ -430,7 +430,9 @@ changes its address; its chats stay.
 1. What the app is, with one main button: *Set up this phone*. Small ones below it: *Restore a
    backup* · *Look around first* · *I have a Hermes or OpenClaw server*.
 2. Choose an account, sign in or paste a key, done. The model is chosen for you. Where that one
-   costs money and the provider also has a free one, the last step offers it.
+   costs money and the provider also has a free one, the last step offers it. A ChatGPT plan is
+   the first in the list. While neither it nor a key of OpenAI is connected, the two are one
+   entry and one page: *Sign in with ChatGPT* is the main button, and the key comes below it.
 3. Who the agent is. Everything has a good default.
 4. **"Your phone is now a server."** Two rows ask for what it needs: notifications, and on
    Android that the system does not slow the app down. Nothing has to be allowed to go on, and

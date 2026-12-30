@@ -199,7 +199,7 @@
   "accountsPasteKey": "粘贴到这里",
   "accountsPasteKeyText": "有了密钥，本机才能使用你在那里的账户。请像对待密码一样保管。",
   "accountsCostAnthropic": "智能体的用量由你向 Anthropic 付费。Claude 订阅不包含这部分。",
-  "accountsCostOpenai": "智能体的用量由你向 OpenAI 付费。ChatGPT 套餐不包含这部分：套餐请通过“ChatGPT plan”连接。",
+  "accountsCostOpenai": "智能体的用量由你向 OpenAI 付费。ChatGPT 套餐不包含这部分。",
   "accountsCostOpenrouter": "需要先在 OpenRouter 充值。部分模型免费。",
   "accountsCostByUse": "智能体的用量由你向 {company} 付费。",
   "accountsCostCredit": "需要先在 {company} 充值，智能体的用量从余额中扣除。",

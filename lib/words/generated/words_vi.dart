@@ -742,7 +742,7 @@ class WordsVi extends Words {
 
   @override
   String get accountsCostOpenai =>
-      'Bạn trả tiền cho OpenAI theo mức trợ lý dùng. Gói ChatGPT không bao gồm khoản này: hãy kết nối gói đó ở mục “ChatGPT plan”.';
+      'Bạn trả tiền cho OpenAI theo mức trợ lý dùng. Gói ChatGPT không bao gồm khoản này.';
 
   @override
   String get accountsCostOpenrouter =>

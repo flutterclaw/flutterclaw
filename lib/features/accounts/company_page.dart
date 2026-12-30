@@ -80,14 +80,25 @@ class _CompanyPageState extends ConsumerState<CompanyPage> with Acting {
       FcHaptics.failed();
       announceOnApple(
         context,
-        context.words.signInRefusal(trouble, _company?.name ?? '').text,
+        context.words
+            .signInRefusal(
+              trouble,
+              _sides(_accounts.all.value).signIn?.name ?? '',
+            )
+            .text,
       );
     }
   }
 
-  ProviderView? get _company => _accounts.all.value
-      .where((view) => view.id == widget.providerId)
-      .firstOrNull;
+  /// The company that is signed in to and the one a key is for. They differ
+  /// only where a ChatGPT plan and OpenAI share this page.
+  ({ProviderView? signIn, ProviderView? byKey}) _sides(List<ProviderView> all) {
+    final own = all.where((view) => view.id == widget.providerId).firstOrNull;
+    final pair = planAndKeyOf(all);
+    return own != null && (own.id == pair?.plan.id || own.id == pair?.byKey.id)
+        ? (signIn: pair?.plan, byKey: pair?.byKey)
+        : (signIn: own, byKey: own);
+  }
 
   /// Not for an address of the user's own, which the choice would replace.
   bool _asksRegion(ProviderView company) =>
@@ -95,7 +106,7 @@ class _CompanyPageState extends ConsumerState<CompanyPage> with Acting {
 
   Future<void> _connect() async {
     final text = _key.text.trim();
-    final company = _company;
+    final company = _sides(_accounts.all.value).byKey;
     if (isBusy() || company == null || !mayBeKey(company, text)) return;
     final asks = _asksRegion(company);
     if (asks && !isGoodRegion(_region)) return;
@@ -103,7 +114,7 @@ class _CompanyPageState extends ConsumerState<CompanyPage> with Acting {
     await act(() async {
       try {
         await _accounts.connect(
-          widget.providerId,
+          company.id,
           key: text,
           region: asks ? typedRegion(_region) : null,
         );
@@ -120,20 +131,16 @@ class _CompanyPageState extends ConsumerState<CompanyPage> with Acting {
       if (!mounted) return;
       _key.clear();
       FcHaptics.finished();
-      widget.onConnected(widget.providerId);
+      widget.onConnected(company.id);
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final words = context.words;
-    final company = ref
-        .watch(thisPhoneProvider)
-        .accounts
-        .all
-        .watch(context)
-        .where((view) => view.id == widget.providerId)
-        .firstOrNull;
+    final (signIn: company, :byKey) = _sides(
+      ref.watch(thisPhoneProvider).accounts.all.watch(context),
+    );
     final close = widget.onClose;
     final leading = close == null
         ? null
@@ -143,7 +150,7 @@ class _CompanyPageState extends ConsumerState<CompanyPage> with Acting {
             icon: FcIcon.close,
             onPressed: close,
           );
-    if (company == null) {
+    if (company == null || byKey == null) {
       return FcPage(
         title: words.accountsAdd,
         grouped: true,
@@ -157,12 +164,12 @@ class _CompanyPageState extends ConsumerState<CompanyPage> with Acting {
       );
     }
     final signsIn = canSignIn(company);
-    final takesKey = company.auth.contains(ProviderAuth.apiKey);
+    final takesKey = byKey.auth.contains(ProviderAuth.apiKey);
     final waiting = _signIn.isUnderWay;
     final typed = _key.text.trim().isNotEmpty;
     final refusal = switch (_trouble) {
       null => null,
-      final trouble => words.keyRefusal(trouble, company.name, key: _refused),
+      final trouble => words.keyRefusal(trouble, byKey.name, key: _refused),
     };
     return FcPage(
       title: company.name,
@@ -172,15 +179,15 @@ class _CompanyPageState extends ConsumerState<CompanyPage> with Acting {
           ? BottomAction(
               trouble: refusal == null || refusal.isAboutKey
                   ? null
-                  : _textOf(refusal, company.name),
+                  : _textOf(refusal, byKey.name),
               child: FcButton(
                 label: words.accountsConnect,
                 size: FcButtonSize.large,
                 expand: true,
                 busy: isBusy(),
                 onPressed:
-                    mayBeKey(company, _key.text) &&
-                        (!_asksRegion(company) || isGoodRegion(_region))
+                    mayBeKey(byKey, _key.text) &&
+                        (!_asksRegion(byKey) || isGoodRegion(_region))
                     ? () => unawaited(_connect())
                     : null,
               ),
@@ -191,7 +198,7 @@ class _CompanyPageState extends ConsumerState<CompanyPage> with Acting {
           child: StepHeader(
             providerId: company.id,
             name: company.name,
-            title: words.accountsConnectCompany(company.name),
+            title: words.accountsConnectCompany(signInNameOf(company)),
             text: words.companySummary(company),
           ),
         ),
@@ -204,7 +211,8 @@ class _CompanyPageState extends ConsumerState<CompanyPage> with Acting {
             ),
           )
         else ...[
-          SliverToBoxAdapter(child: _WhatIsSent(company.name)),
+          // OpenAI reads the chats of either way of its shared page.
+          SliverToBoxAdapter(child: _WhatIsSent(byKey.name)),
           if (_signIn.value case SignInDidNotWork(:final trouble))
             SliverToBoxAdapter(
               child: Inset(
@@ -222,6 +230,8 @@ class _CompanyPageState extends ConsumerState<CompanyPage> with Acting {
             SliverToBoxAdapter(
               child: _SignIn(
                 company: company,
+                // Where a key can be had as well, its steps say what it costs.
+                saysCost: !takesKey || byKey.id != company.id,
                 isMain: !typed,
                 onPressed: isBusy()
                     ? null
@@ -233,15 +243,12 @@ class _CompanyPageState extends ConsumerState<CompanyPage> with Acting {
           if (takesKey)
             SliverToBoxAdapter(
               child: KeySteps(
-                company: company,
+                company: byKey,
                 controller: _key,
-                problem: words.keyProblem(
-                  checkKey(company, _key.text),
-                  company,
-                ),
+                problem: words.keyProblem(checkKey(byKey, _key.text), byKey),
                 refusal: refusal?.isAboutKey ?? false ? refusal : null,
                 onSubmitted: () => unawaited(_connect()),
-                region: _asksRegion(company) ? _region : null,
+                region: _asksRegion(byKey) ? _region : null,
               ),
             ),
           const SliverToBoxAdapter(child: SizedBox(height: FcSpace.x6)),
@@ -285,11 +292,13 @@ class _WhatIsSent extends StatelessWidget {
 class _SignIn extends StatelessWidget {
   const _SignIn({
     required this.company,
+    required this.saysCost,
     required this.isMain,
     required this.onPressed,
   });
 
   final ProviderView company;
+  final bool saysCost;
 
   /// Nothing was typed into the field of the key.
   final bool isMain;
@@ -298,10 +307,7 @@ class _SignIn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final words = context.words;
-    // Where a key can be had as well, its steps say what it costs.
-    final cost = company.auth.contains(ProviderAuth.apiKey)
-        ? null
-        : words.companyCost(company.id, company.name);
+    final cost = saysCost ? words.companyCost(company.id, company.name) : null;
     return Inset(
       top: FcSpace.x6,
       child: Center(
@@ -311,7 +317,7 @@ class _SignIn extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               FcButton(
-                label: words.accountsSignInWith(company.name),
+                label: words.accountsSignInWith(signInNameOf(company)),
                 size: FcButtonSize.large,
                 kind: isMain ? FcButtonKind.primary : FcButtonKind.secondary,
                 expand: true,

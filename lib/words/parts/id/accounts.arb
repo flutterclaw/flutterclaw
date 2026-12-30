@@ -157,7 +157,7 @@
   "accountsPasteKey": "Tempel di sini",
   "accountsPasteKeyText": "Kunci ini memungkinkan ponsel ini memakai akun Anda di sana. Perlakukan seperti kata sandi.",
   "accountsCostAnthropic": "Anda membayar pemakaian agen Anda kepada Anthropic. Langganan Claude tidak mencakupnya.",
-  "accountsCostOpenai": "Anda membayar pemakaian agen Anda kepada OpenAI. Paket ChatGPT tidak mencakupnya: hubungkan paket itu sebagai “ChatGPT plan”.",
+  "accountsCostOpenai": "Anda membayar pemakaian agen Anda kepada OpenAI. Paket ChatGPT tidak mencakupnya.",
   "accountsCostOpenrouter": "Anda membeli saldo di OpenRouter. Beberapa modelnya gratis.",
   "accountsCostByUse": "Anda membayar pemakaian agen Anda kepada {company}.",
   "accountsCostCredit": "Anda membeli saldo di {company}, dan pemakaian agen Anda dibayar dari saldo itu.",

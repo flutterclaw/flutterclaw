@@ -1,5 +1,6 @@
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
+import 'account_facts.dart';
 
 /// How a company is paid for what the agents use.
 enum Billing { byUse, credit, freeWithinLimits, plan, aws, unknown }
@@ -73,6 +74,24 @@ Company companyOf(String id) => switch (id) {
   ),
   _ => Company._(id),
 };
+
+/// A ChatGPT plan and a key of OpenAI, which are one company to whoever has
+/// neither connected. They then share one entry and one page, where signing in
+/// comes first. Null once one of them is connected, or where the plan is not
+/// offered.
+({ProviderView plan, ProviderView byKey})? planAndKeyOf(
+  Iterable<ProviderView> all,
+) {
+  final plan = all.where((view) => view.id == 'chatgpt').firstOrNull;
+  final byKey = all.where((view) => view.id == 'openai').firstOrNull;
+  if (plan == null || byKey == null || !canSignIn(plan)) return null;
+  if (plan.isConfigured || byKey.isConfigured) return null;
+  return (plan: plan, byKey: byKey);
+}
+
+/// What the button of the sign-in calls [company].
+String signInNameOf(ProviderView company) =>
+    company.id == 'chatgpt' ? 'ChatGPT' : company.name;
 
 /// The characters every key of [company] starts with. Null where that varies.
 String? keyStartOf(ProviderView company) => companyOf(company.id).isStrict

@@ -157,7 +157,7 @@
   "accountsPasteKey": "Вставте його тут",
   "accountsPasteKeyText": "Ключ дає цьому телефону змогу користуватися вашим обліковим записом там. Бережіть його як пароль.",
   "accountsCostAnthropic": "Ви платите Anthropic за те, що використовують агенти. Підписка Claude цього не покриває.",
-  "accountsCostOpenai": "Ви платите OpenAI за те, що використовують агенти. План ChatGPT цього не покриває: підключіть його як «ChatGPT plan».",
+  "accountsCostOpenai": "Ви платите OpenAI за те, що використовують агенти. План ChatGPT цього не покриває.",
   "accountsCostOpenrouter": "Ви поповнюєте баланс в OpenRouter. Деякі його моделі безкоштовні.",
   "accountsCostByUse": "Ви платите {company} за те, що використовують агенти.",
   "accountsCostCredit": "Ви поповнюєте баланс у {company}, і з нього оплачується те, що використовують агенти.",

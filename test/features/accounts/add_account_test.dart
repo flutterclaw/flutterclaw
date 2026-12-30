@@ -15,6 +15,18 @@ Place _add([String? id]) => Place(covers: [AddAccountCover(id)]);
 
 TestApp _app() => accountsApp();
 
+/// Somebody who has neither a ChatGPT plan nor a key of OpenAI connected yet.
+TestApp _appWithoutOpenai() {
+  final app = _app();
+  app.thisPhone.accounts.all.value = [
+    for (final account in app.thisPhone.accounts.all.value)
+      if (account.id != 'openai' && account.id != 'chatgpt') account,
+    accountNamed('chatgpt', 'ChatGPT plan', auth: {ProviderAuth.browser}),
+    accountNamed('openai', 'OpenAI'),
+  ];
+  return app;
+}
+
 Finder get _connect => find.widgetWithText(FcButton, words.accountsConnect);
 
 bool _canConnect(WidgetTester tester) =>
@@ -391,6 +403,48 @@ void main() {
     listed.complete();
     await tester.pumpAndSettle();
     expect(find.text(words.accountsNoModels), findsNothing);
+  });
+
+  testWidgets('ChatGPT is offered once, first, and with the account', (
+    tester,
+  ) async {
+    await _appWithoutOpenai().pump(tester, at: _add(), look: tall);
+    expect(find.text('OpenAI'), findsNothing);
+    final plan = tester.getTopLeft(find.text('ChatGPT plan')).dy;
+    expect(plan, lessThan(tester.getTopLeft(find.text('OpenRouter')).dy));
+    await _type(tester, 'openai');
+    expect(find.text('ChatGPT plan'), findsOneWidget);
+  });
+
+  for (final id in ['chatgpt', 'openai']) {
+    testWidgets('signing in comes before the key, opened as $id', (
+      tester,
+    ) async {
+      final app = _appWithoutOpenai();
+      await app.pump(tester, at: _add(id), look: tall);
+      final signIn = find.widgetWithText(
+        FcButton,
+        words.accountsSignInWith('ChatGPT'),
+      );
+      expect(tester.widget<FcButton>(signIn).kind, FcButtonKind.primary);
+      expect(
+        tester.getTopLeft(signIn).dy,
+        lessThan(tester.getTopLeft(find.byType(EditableText)).dy),
+      );
+      expect(_connect, findsNothing);
+      await _tap(tester, signIn);
+      expect(app.thisPhone.calls, contains('sign in chatgpt'));
+    });
+  }
+
+  testWidgets('a key of OpenAI is still taken on the same page', (
+    tester,
+  ) async {
+    final app = _appWithoutOpenai();
+    await app.pump(tester, at: _add('chatgpt'), look: tall);
+    await _type(tester, 'sk-proj-abcdefgh');
+    await _tap(tester, _connect);
+    expect(app.thisPhone.calls, contains('connect openai'));
   });
 
   testWidgets('a company that is not in the list has a way', (tester) async {

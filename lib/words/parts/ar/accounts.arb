@@ -157,7 +157,7 @@
   "accountsPasteKey": "الصقه هنا",
   "accountsPasteKeyText": "يتيح المفتاح لهذا الهاتف استخدام حسابك هناك. تعامل معه مثل كلمة المرور.",
   "accountsCostAnthropic": "تدفع لشركة Anthropic مقابل ما يستخدمه وكلاؤك. اشتراك Claude لا يشمل ذلك.",
-  "accountsCostOpenai": "تدفع لشركة OpenAI مقابل ما يستخدمه وكلاؤك. خطة ChatGPT لا تشمل ذلك: اربطها باختيار «ChatGPT plan».",
+  "accountsCostOpenai": "تدفع لشركة OpenAI مقابل ما يستخدمه وكلاؤك. خطة ChatGPT لا تشمل ذلك.",
   "accountsCostOpenrouter": "تشتري رصيدًا في OpenRouter. بعض نماذجه مجانية.",
   "accountsCostByUse": "تدفع إلى {company} مقابل ما يستخدمه وكلاؤك.",
   "accountsCostCredit": "تشتري رصيدًا لدى {company}، ويُدفع منه ثمن ما يستخدمه وكلاؤك.",

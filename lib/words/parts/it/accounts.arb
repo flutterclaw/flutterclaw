@@ -157,7 +157,7 @@
   "accountsPasteKey": "Incollala qui",
   "accountsPasteKeyText": "La chiave permette a questo telefono di usare il tuo account lì. Trattala come una password.",
   "accountsCostAnthropic": "Paghi ad Anthropic ciò che usano i tuoi agenti. L’abbonamento Claude non lo include.",
-  "accountsCostOpenai": "Paghi a OpenAI ciò che usano i tuoi agenti. Il piano ChatGPT non lo include: collega quello come “Piano ChatGPT”.",
+  "accountsCostOpenai": "Paghi a OpenAI ciò che usano i tuoi agenti. Il piano ChatGPT non lo include.",
   "accountsCostOpenrouter": "Acquisti credito su OpenRouter. Alcuni dei suoi modelli sono gratuiti.",
   "accountsCostByUse": "Paghi a {company} ciò che usano i tuoi agenti.",
   "accountsCostCredit": "Acquisti credito presso {company} e da lì si paga ciò che usano i tuoi agenti.",

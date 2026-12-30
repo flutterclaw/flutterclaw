@@ -749,7 +749,7 @@ class WordsId extends Words {
 
   @override
   String get accountsCostOpenai =>
-      'Anda membayar pemakaian agen Anda kepada OpenAI. Paket ChatGPT tidak mencakupnya: hubungkan paket itu sebagai “ChatGPT plan”.';
+      'Anda membayar pemakaian agen Anda kepada OpenAI. Paket ChatGPT tidak mencakupnya.';
 
   @override
   String get accountsCostOpenrouter =>

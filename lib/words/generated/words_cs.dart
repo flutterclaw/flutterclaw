@@ -755,7 +755,7 @@ class WordsCs extends Words {
 
   @override
   String get accountsCostOpenai =>
-      'Za to, co agenti spotřebují, platíte společnosti OpenAI. Předplatné ChatGPT to nezahrnuje: to připojte jako „ChatGPT plan“.';
+      'Za to, co agenti spotřebují, platíte společnosti OpenAI. Předplatné ChatGPT to nezahrnuje.';
 
   @override
   String get accountsCostOpenrouter =>

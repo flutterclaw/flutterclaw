@@ -157,7 +157,7 @@
   "accountsPasteKey": "Hier einfügen",
   "accountsPasteKeyText": "Mit dem Schlüssel kann dieses Telefon dein Konto dort nutzen. Behandle ihn wie ein Passwort.",
   "accountsCostAnthropic": "Du bezahlst Anthropic für das, was deine Agenten verbrauchen. Ein Claude-Abo deckt das nicht ab.",
-  "accountsCostOpenai": "Du bezahlst OpenAI für das, was deine Agenten verbrauchen. Ein ChatGPT-Abo deckt das nicht ab: Verbinde es als „ChatGPT-Abo“.",
+  "accountsCostOpenai": "Du bezahlst OpenAI für das, was deine Agenten verbrauchen. Ein ChatGPT-Abo deckt das nicht ab.",
   "accountsCostOpenrouter": "Du kaufst Guthaben bei OpenRouter. Einige Modelle dort sind kostenlos.",
   "accountsCostByUse": "Du bezahlst {company} für das, was deine Agenten verbrauchen.",
   "accountsCostCredit": "Du kaufst Guthaben bei {company}, und davon wird bezahlt, was deine Agenten verbrauchen.",

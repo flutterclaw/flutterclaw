@@ -199,7 +199,7 @@
   "accountsPasteKey": "Wklej go tutaj",
   "accountsPasteKeyText": "Klucz pozwala temu telefonowi korzystać z Twojego konta. Traktuj go jak hasło.",
   "accountsCostAnthropic": "Płacisz firmie Anthropic za to, co zużywają Twoi agenci. Subskrypcja Claude tego nie obejmuje.",
-  "accountsCostOpenai": "Płacisz firmie OpenAI za to, czego używają Twoi agenci. Plan ChatGPT tego nie obejmuje: połącz go jako „ChatGPT plan”.",
+  "accountsCostOpenai": "Płacisz firmie OpenAI za to, czego używają Twoi agenci. Plan ChatGPT tego nie obejmuje.",
   "accountsCostOpenrouter": "Kupujesz środki w OpenRouter. Niektóre modele są tam darmowe.",
   "accountsCostByUse": "Płacisz dostawcy {company} za to, co zużywają Twoi agenci.",
   "accountsCostCredit": "Kupujesz środki u dostawcy {company}, a z nich opłacane jest to, co zużywają Twoi agenci.",

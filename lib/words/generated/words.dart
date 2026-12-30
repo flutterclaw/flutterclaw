@@ -1324,10 +1324,10 @@ abstract class Words {
   /// **'You pay Anthropic for what your agents use. A Claude subscription does not include it.'**
   String get accountsCostAnthropic;
 
-  /// Plan: a subscription. “ChatGPT plan” is the name of another entry in the list of AI providers
+  /// Plan: a subscription.
   ///
   /// In en, this message translates to:
-  /// **'You pay OpenAI for what your agents use. A ChatGPT plan does not include it: connect that one as “ChatGPT plan”.'**
+  /// **'You pay OpenAI for what your agents use. A ChatGPT plan does not include it.'**
   String get accountsCostOpenai;
 
   /// No description provided for @accountsCostOpenrouter.

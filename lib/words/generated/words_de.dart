@@ -749,7 +749,7 @@ class WordsDe extends Words {
 
   @override
   String get accountsCostOpenai =>
-      'Du bezahlst OpenAI für das, was deine Agenten verbrauchen. Ein ChatGPT-Abo deckt das nicht ab: Verbinde es als „ChatGPT-Abo“.';
+      'Du bezahlst OpenAI für das, was deine Agenten verbrauchen. Ein ChatGPT-Abo deckt das nicht ab.';
 
   @override
   String get accountsCostOpenrouter =>

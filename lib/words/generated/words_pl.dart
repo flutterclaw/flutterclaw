@@ -761,7 +761,7 @@ class WordsPl extends Words {
 
   @override
   String get accountsCostOpenai =>
-      'Płacisz firmie OpenAI za to, czego używają Twoi agenci. Plan ChatGPT tego nie obejmuje: połącz go jako „ChatGPT plan”.';
+      'Płacisz firmie OpenAI za to, czego używają Twoi agenci. Plan ChatGPT tego nie obejmuje.';
 
   @override
   String get accountsCostOpenrouter =>

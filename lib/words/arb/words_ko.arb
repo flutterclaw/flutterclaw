@@ -199,7 +199,7 @@
   "accountsPasteKey": "여기에 붙여넣기",
   "accountsPasteKeyText": "이 키가 있으면 이 휴대폰에서 내 계정을 사용할 수 있어요. 비밀번호처럼 다루세요.",
   "accountsCostAnthropic": "에이전트가 사용한 만큼 Anthropic에 요금을 내요. Claude 구독에는 포함되지 않아요.",
-  "accountsCostOpenai": "에이전트가 사용한 만큼 OpenAI에 요금을 내요. ChatGPT 요금제에는 포함되지 않아요. 요금제를 쓰려면 “ChatGPT plan”으로 연결하세요.",
+  "accountsCostOpenai": "에이전트가 사용한 만큼 OpenAI에 요금을 내요. ChatGPT 요금제에는 포함되지 않아요.",
   "accountsCostOpenrouter": "OpenRouter에서 크레딧을 구매해요. 일부 모델은 무료예요.",
   "accountsCostByUse": "에이전트가 사용한 만큼 {company}에 요금을 내요.",
   "accountsCostCredit": "{company}에서 크레딧을 구매하고, 에이전트가 사용한 만큼 크레딧에서 차감돼요.",

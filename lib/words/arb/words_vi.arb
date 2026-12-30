@@ -199,7 +199,7 @@
   "accountsPasteKey": "Dán khóa vào đây",
   "accountsPasteKeyText": "Khóa cho điện thoại này dùng tài khoản của bạn ở đó. Hãy giữ khóa như mật khẩu.",
   "accountsCostAnthropic": "Bạn trả tiền cho Anthropic theo mức trợ lý dùng. Gói đăng ký Claude không bao gồm khoản này.",
-  "accountsCostOpenai": "Bạn trả tiền cho OpenAI theo mức trợ lý dùng. Gói ChatGPT không bao gồm khoản này: hãy kết nối gói đó ở mục “ChatGPT plan”.",
+  "accountsCostOpenai": "Bạn trả tiền cho OpenAI theo mức trợ lý dùng. Gói ChatGPT không bao gồm khoản này.",
   "accountsCostOpenrouter": "Bạn nạp tiền trước tại OpenRouter. Một số mô hình ở đó miễn phí.",
   "accountsCostByUse": "Bạn trả tiền cho {company} theo mức trợ lý dùng.",
   "accountsCostCredit": "Bạn nạp tiền trước tại {company}, và những gì trợ lý dùng được trừ vào đó.",

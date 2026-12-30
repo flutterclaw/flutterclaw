@@ -746,7 +746,7 @@ class WordsAr extends Words {
 
   @override
   String get accountsCostOpenai =>
-      'تدفع لشركة OpenAI مقابل ما يستخدمه وكلاؤك. خطة ChatGPT لا تشمل ذلك: اربطها باختيار «ChatGPT plan».';
+      'تدفع لشركة OpenAI مقابل ما يستخدمه وكلاؤك. خطة ChatGPT لا تشمل ذلك.';
 
   @override
   String get accountsCostOpenrouter =>

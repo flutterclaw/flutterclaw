@@ -157,7 +157,7 @@
   "accountsPasteKey": "ここにペースト",
   "accountsPasteKeyText": "このキーがあると、このスマートフォンからあなたのアカウントを使えます。パスワードと同じように扱ってください。",
   "accountsCostAnthropic": "エージェントが使った分の料金はAnthropicに支払います。Claudeのサブスクリプションには含まれません。",
-  "accountsCostOpenai": "エージェントが使った分の料金はOpenAIに支払います。ChatGPTのプランには含まれません。プランは「ChatGPT plan」として接続してください。",
+  "accountsCostOpenai": "エージェントが使った分の料金はOpenAIに支払います。ChatGPTのプランには含まれません。",
   "accountsCostOpenrouter": "OpenRouterでクレジットを購入します。一部のモデルは無料です。",
   "accountsCostByUse": "エージェントが使った分の料金は{company}に支払います。",
   "accountsCostCredit": "{company}でクレジットを購入し、エージェントが使った分はそこから支払われます。",

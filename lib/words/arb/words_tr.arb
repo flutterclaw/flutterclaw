@@ -199,7 +199,7 @@
   "accountsPasteKey": "Buraya yapıştırın",
   "accountsPasteKeyText": "Anahtar, bu telefonun oradaki hesabınızı kullanmasını sağlar. Onu bir parola gibi koruyun.",
   "accountsCostAnthropic": "Ajanlarınızın kullandığı kadar Anthropic’e ödeme yaparsınız. Claude aboneliği bunu kapsamaz.",
-  "accountsCostOpenai": "Ajanlarınızın kullandığı kadar OpenAI’ye ödeme yaparsınız. ChatGPT planı bunu kapsamaz: onu “ChatGPT plan” olarak bağlayın.",
+  "accountsCostOpenai": "Ajanlarınızın kullandığı kadar OpenAI’ye ödeme yaparsınız. ChatGPT planı bunu kapsamaz.",
   "accountsCostOpenrouter": "OpenRouter’dan bakiye satın alırsınız. Modellerinin bazıları ücretsizdir.",
   "accountsCostByUse": "Ajanlarınızın kullandığı kadar ödeme yaparsınız. Ödemeyi alan: {company}.",
   "accountsCostCredit": "Bakiyeyi {company} üzerinden satın alırsınız, ajanlarınızın kullandıkları bu bakiyeden ödenir.",

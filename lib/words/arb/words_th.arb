@@ -199,7 +199,7 @@
   "accountsPasteKey": "วางที่นี่",
   "accountsPasteKeyText": "คีย์ทำให้โทรศัพท์เครื่องนี้ใช้บัญชีของคุณที่นั่นได้ เก็บรักษาเหมือนรหัสผ่าน",
   "accountsCostAnthropic": "คุณจ่ายให้ Anthropic ตามที่เอเจนต์ใช้ การสมัครสมาชิก Claude ไม่รวมส่วนนี้",
-  "accountsCostOpenai": "คุณจ่ายให้ OpenAI ตามที่เอเจนต์ใช้ แพ็กเกจ ChatGPT ไม่รวมส่วนนี้ ให้เชื่อมต่อแพ็กเกจนั้นเป็น “ChatGPT plan”",
+  "accountsCostOpenai": "คุณจ่ายให้ OpenAI ตามที่เอเจนต์ใช้ แพ็กเกจ ChatGPT ไม่รวมส่วนนี้",
   "accountsCostOpenrouter": "คุณซื้อเครดิตที่ OpenRouter โมเดลบางตัวใช้ฟรี",
   "accountsCostByUse": "คุณจ่ายให้ {company} ตามที่เอเจนต์ใช้",
   "accountsCostCredit": "คุณซื้อเครดิตที่ {company} และหักค่าใช้งานของเอเจนต์จากเครดิตนั้น",

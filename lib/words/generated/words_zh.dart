@@ -705,8 +705,7 @@ class WordsZh extends Words {
   String get accountsCostAnthropic => '智能体的用量由你向 Anthropic 付费。Claude 订阅不包含这部分。';
 
   @override
-  String get accountsCostOpenai =>
-      '智能体的用量由你向 OpenAI 付费。ChatGPT 套餐不包含这部分：套餐请通过“ChatGPT plan”连接。';
+  String get accountsCostOpenai => '智能体的用量由你向 OpenAI 付费。ChatGPT 套餐不包含这部分。';
 
   @override
   String get accountsCostOpenrouter => '需要先在 OpenRouter 充值。部分模型免费。';

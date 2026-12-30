@@ -199,7 +199,7 @@
   "accountsPasteKey": "Plak hem hier",
   "accountsPasteKeyText": "Met de sleutel kan deze telefoon je account daar gebruiken. Behandel hem als een wachtwoord.",
   "accountsCostAnthropic": "Je betaalt Anthropic voor wat je agents gebruiken. Een Claude-abonnement dekt dit niet.",
-  "accountsCostOpenai": "Je betaalt OpenAI voor wat je agents gebruiken. Een ChatGPT-abonnement dekt dit niet: koppel dat als ‘ChatGPT-abonnement’.",
+  "accountsCostOpenai": "Je betaalt OpenAI voor wat je agents gebruiken. Een ChatGPT-abonnement dekt dit niet.",
   "accountsCostOpenrouter": "Je koopt tegoed bij OpenRouter. Sommige modellen daar zijn gratis.",
   "accountsCostByUse": "Je betaalt {company} voor wat je agents gebruiken.",
   "accountsCostCredit": "Je koopt tegoed bij {company}, en wat je agents gebruiken wordt daarvan betaald.",
