@@ -95,7 +95,7 @@ final class LocalRuntime implements ClawRuntime {
       undo.add(claim.release);
       final store = _openStore(claim.path);
       undo.add(store.close);
-      RestOfMemory(claim.path).bringBack();
+      RestOfMemory(claim.path, store.meta).bringBack();
       final ownedHttp = httpClient == null ? _newHttpClient() : null;
       if (ownedHttp != null) undo.add(ownedHttp.close);
 
