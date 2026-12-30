@@ -86,6 +86,8 @@ final class MessageQuery {
     this.limit = 100,
     this.beforeId,
     this.afterId,
+    this.after,
+    this.before,
     this.offset = 0,
     this.newestFirstPage = true,
     this.includeCompacted = true,
@@ -97,6 +99,10 @@ final class MessageQuery {
   /// Only messages with a lower, or higher, row id.
   final int? beforeId;
   final int? afterId;
+
+  /// Only what was said at this time or later, or before that one.
+  final DateTime? after;
+  final DateTime? before;
   final int offset;
 
   /// Whether pages start at the end of the conversation.
