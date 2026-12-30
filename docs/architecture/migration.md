@@ -380,8 +380,9 @@ of `MEMORY.md` and 1,375 of `USER.md`, into `agents/<id>/memories/daily`, where 
 2.0.0:
 
 - The facts go into the memory again, behind what is there now, and none comes twice. One that was deleted with 2.0.0 stays away.
-- While nobody has set `memory.memory_char_limit` or `memory.user_char_limit`, they are raised [as above](#what-becomes-what). A limit
-  that the user has raised counts, and only as many come back as fit. Whoever has made the memory smaller than usual gets nothing back into it.
+- While nobody has set `memory.memory_char_limit` or `memory.user_char_limit`, they are raised [as above](#what-becomes-what). Agents
+  in the trash count too, so there is room for one that is taken back later. A limit that the user has raised counts, and only as many
+  come back as fit. Whoever has made the memory smaller than usual gets nothing back into it.
 - The notes, and the facts that do not fit, go to `workspace/memory/`, where they are [older notes](runtime.md#older-notes). If the
   agent has a file with the same name by now, they get another one.
 - The note about facts that did not fit says how many are left, or goes.

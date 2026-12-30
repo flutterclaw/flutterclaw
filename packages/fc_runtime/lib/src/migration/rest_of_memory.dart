@@ -34,7 +34,7 @@ final class RestOfMemory {
   /// Never prevents the start. What cannot be done now stays where it is.
   void bringBack() {
     try {
-      final agents = _agents();
+      final agents = _agentsIn(p.join(_home, 'agents'));
       if (agents.isEmpty) return;
       final path = p.join(_home, 'config.json');
       final text = readRegularText(path);
@@ -48,20 +48,18 @@ final class RestOfMemory {
       agents.removeWhere(
         (agent) => !_guarded(agent.id, () => agent.read(chosen)),
       );
-      final limits = {
-        for (final document in MemoryLimit.values)
-          if (chosen.integer(document.setting) == null)
-            document.setting: ?document.limitFor(
-              agents.map((agent) => agent.sizeOf(document)).fold(0, max),
-            ),
-      };
+      final limits = _limitsFor(agents, chosen);
       if (limits.isNotEmpty) {
         if (text != null) writeTextAtomically('$path.bak', text);
         writeJsonAtomically(path, mergePatch(config, {'memory': limits}));
       }
       OldTexts(_meta).add(facts: agents.expand((agent) => agent.facts));
       agents.removeWhere((agent) => !_guarded(agent.id, agent.writeMemory));
-      _correctNotices({for (final agent in agents) agent.id: agent});
+      _correctNotices({
+        for (final agent in agents)
+          // Otherwise this was done before the app died.
+          if (agent.hasFacts) agent.id: agent,
+      });
       for (final agent in agents) {
         _guarded(agent.id, agent.moveNotes);
       }
@@ -70,9 +68,27 @@ final class RestOfMemory {
     }
   }
 
-  List<_Agent> _agents() {
-    final directory = Directory(p.join(_home, 'agents'));
-    if (!directory.existsSync()) return const [];
+  /// The settings with which [agents] get everything back, where nobody has
+  /// [chosen] others.
+  ///
+  /// Once a limit is there it passes for one that somebody has chosen. So whoever
+  /// is in the trash has to fit as well, and can be taken back later.
+  JsonMap _limitsFor(List<_Agent> agents, JsonMap chosen) {
+    final deleted = _agentsIn(p.join(_home, 'agents', '.trash'))
+      ..removeWhere((agent) => !_guarded(agent.id, () => agent.read(chosen)));
+    int? limitOf(MemoryLimit document, Iterable<_Agent> agents) => document
+        .limitFor(agents.map((agent) => agent.sizeOf(document)).fold(0, max));
+    return {
+      for (final document in MemoryLimit.values)
+        if (chosen.integer(document.setting) == null &&
+            limitOf(document, agents) != null)
+          document.setting: limitOf(document, agents.followedBy(deleted)),
+    };
+  }
+
+  static List<_Agent> _agentsIn(String path) {
+    final directory = Directory(path);
+    if (!directory.existsSync()) return [];
     return [
       for (final entry in directory.listSync(followLinks: false))
         if (entry is Directory &&
@@ -138,6 +154,7 @@ final class _Agent {
   String _file(MemoryLimit document) =>
       p.join(_home, 'memories', document.fileName);
 
+  bool get hasFacts => _imported.isNotEmpty;
   Iterable<String> get facts => _imported.values
       .expand((byDocument) => byDocument.values)
       .expand((facts) => facts);
