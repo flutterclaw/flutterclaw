@@ -11867,44 +11867,41 @@ class WordsZh extends Words {
   String get settingsVoiceSameAsPhone => '跟随手机';
 
   @override
-  String get settingsHear => 'Recognize speech with TinyASR';
+  String get settingsHear => '使用 TinyASR 识别语音';
 
   @override
   String get settingsHearText =>
-      'TinyASR turns what you say into text in this app, also without the internet. It hears you when you dictate or talk, and voice messages when the phone writes them down. When you turn it off, the download is deleted.';
+      'TinyASR 在本应用内将你说的话转为文字，没有互联网也能用。你听写或对话时由它聆听；语音消息由手机转写时，也由它聆听。关闭后，下载的内容会被删除。';
 
   @override
   String settingsHearSize(String size) {
-    return 'Downloads $size for the language you speak';
+    return '将为你说的语言下载 $size';
   }
 
   @override
   String settingsHearLoading(String percent) {
-    return 'Downloading, $percent';
+    return '正在下载，$percent';
   }
 
   @override
-  String get settingsHearReady => 'Ready';
+  String get settingsHearReady => '已就绪';
 
   @override
   String settingsHearOther(String size) {
-    return 'For the language you speak now, it needs a download of $size. Until then, the phone listens.';
+    return '你现在说的语言需要下载 $size。在此之前由手机聆听。';
   }
 
   @override
-  String get settingsHearNoConnection =>
-      'The download did not work. Check your connection. Until then, the phone listens.';
+  String get settingsHearNoConnection => '下载失败。请检查网络连接。在此之前由手机聆听。';
 
   @override
-  String get settingsHearNoSpace =>
-      'The download could not be saved. Delete something from the phone. Until then, the phone listens.';
+  String get settingsHearNoSpace => '无法保存下载内容。请删除手机上的一些内容。在此之前由手机聆听。';
 
   @override
-  String get settingsHearUnknown =>
-      'TinyASR does not know the language you speak. The phone listens.';
+  String get settingsHearUnknown => 'TinyASR 不支持你说的语言。由手机聆听。';
 
   @override
-  String get settingsHearDownload => 'Download';
+  String get settingsHearDownload => '下载';
 
   @override
   String get settingsCalls => '实时通话';
@@ -12015,8 +12012,7 @@ class WordsZh extends Words {
       '语音由手机的语音服务转为文字，通常是 Google 的服务。它可能会使用其服务器。';
 
   @override
-  String get settingsPrivacySpeechOwn =>
-      'Speech becomes text in this app, with TinyASR. The sound does not leave the phone.';
+  String get settingsPrivacySpeechOwn => '语音在本应用内由 TinyASR 转为文字。声音不会离开手机。';
 
   @override
   String get settingsPrivacyMachines => '你的主机';

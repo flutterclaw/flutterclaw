@@ -12066,44 +12066,43 @@ class WordsKo extends Words {
   String get settingsVoiceSameAsPhone => '휴대폰과 같음';
 
   @override
-  String get settingsHear => 'Recognize speech with TinyASR';
+  String get settingsHear => 'TinyASR로 음성 인식';
 
   @override
   String get settingsHearText =>
-      'TinyASR turns what you say into text in this app, also without the internet. It hears you when you dictate or talk, and voice messages when the phone writes them down. When you turn it off, the download is deleted.';
+      'TinyASR는 말하는 내용을 이 앱에서 텍스트로 변환해요. 인터넷이 없어도 돼요. 받아쓰기나 대화를 할 때 듣고, 음성 메시지는 휴대폰이 텍스트로 변환할 때 들어요. 끄면 다운로드한 데이터가 삭제돼요.';
 
   @override
   String settingsHearSize(String size) {
-    return 'Downloads $size for the language you speak';
+    return '내가 말하는 언어용으로 $size 다운로드';
   }
 
   @override
   String settingsHearLoading(String percent) {
-    return 'Downloading, $percent';
+    return '다운로드 중, $percent';
   }
 
   @override
-  String get settingsHearReady => 'Ready';
+  String get settingsHearReady => '준비됨';
 
   @override
   String settingsHearOther(String size) {
-    return 'For the language you speak now, it needs a download of $size. Until then, the phone listens.';
+    return '지금 말하는 언어를 쓰려면 $size를 다운로드해야 해요. 그때까지는 휴대폰이 들어요.';
   }
 
   @override
   String get settingsHearNoConnection =>
-      'The download did not work. Check your connection. Until then, the phone listens.';
+      '다운로드하지 못했어요. 연결을 확인하세요. 그때까지는 휴대폰이 들어요.';
 
   @override
   String get settingsHearNoSpace =>
-      'The download could not be saved. Delete something from the phone. Until then, the phone listens.';
+      '다운로드를 저장하지 못했어요. 휴대폰에서 무언가를 삭제하세요. 그때까지는 휴대폰이 들어요.';
 
   @override
-  String get settingsHearUnknown =>
-      'TinyASR does not know the language you speak. The phone listens.';
+  String get settingsHearUnknown => 'TinyASR는 내가 말하는 언어를 몰라요. 휴대폰이 들어요.';
 
   @override
-  String get settingsHearDownload => 'Download';
+  String get settingsHearDownload => '다운로드';
 
   @override
   String get settingsCalls => '실시간 통화';
@@ -12219,7 +12218,7 @@ class WordsKo extends Words {
 
   @override
   String get settingsPrivacySpeechOwn =>
-      'Speech becomes text in this app, with TinyASR. The sound does not leave the phone.';
+      '음성은 이 앱에서 TinyASR로 텍스트로 변환돼요. 소리는 휴대폰 밖으로 나가지 않아요.';
 
   @override
   String get settingsPrivacyMachines => '내 머신';

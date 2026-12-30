@@ -55,6 +55,11 @@ has. The workflow `devices` walks through the app on simulators and
 emulators; look at the pictures of its last run, see [device-tests.md](device-tests.md). What only real phones prove is in
 [device-checks.md](device-checks.md).
 
+On a branch CI leaves out the slow jobs for one platform when nothing changes that they are about: the tests on a Mac, the release for the
+iPhone, the Kotlin tests and the machine for Linux (`scripts/ci/plan.py`). On `master` it runs everything that has not passed for the same
+commit yet. So wait for `master` to be green before a release, and not only for a branch. The pictures of all languages are taken on
+`master`; for a branch, start the workflow `languages` by hand.
+
 The rules of time zones come with the package `timezone`. Update it with
 `flutter pub upgrade timezone` when its changelog names a newer IANA release, and change `bundledZones` in
 `packages/fc_runtime/lib/src/kernel/zones.dart`; a test compares the two.

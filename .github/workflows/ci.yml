@@ -22,8 +22,36 @@ env:
   GRADLE_OPTS: -Dorg.gradle.internal.repository.max.tentatives=8 -Dorg.gradle.internal.repository.initial.backoff=1000
 
 jobs:
+  # What has passed for this commit does not run again, and on a branch the slow jobs for one platform only run when
+  # something changes that they are about. On master nothing stays unchecked.
+  plan:
+    name: What has to run
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      packages: ${{ steps.plan.outputs.packages }}
+      app: ${{ steps.plan.outputs.app }}
+      app_tests: ${{ steps.plan.outputs.app_tests }}
+      android: ${{ steps.plan.outputs.android }}
+      android_tests: ${{ steps.plan.outputs.android_tests }}
+      iphone_linux: ${{ steps.plan.outputs.iphone_linux }}
+      ios: ${{ steps.plan.outputs.ios }}
+      ios_release: ${{ steps.plan.outputs.ios_release }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 scripts/ci/test_plan.py
+      - id: plan
+        run: python3 scripts/ci/plan.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
   packages:
     name: "Packages: ${{ matrix.group.name }}"
+    needs: plan
+    if: needs.plan.outputs.packages == 'true'
     concurrency:
       group: ci-${{ matrix.group.name }}-${{ github.ref }}
       cancel-in-progress: true
@@ -50,6 +78,8 @@ jobs:
 
   app:
     name: "App: format, analysis, texts"
+    needs: plan
+    if: needs.plan.outputs.app == 'true'
     concurrency:
       group: ci-app-${{ github.ref }}
       cancel-in-progress: true
@@ -69,7 +99,9 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
 
   app-tests:
-    name: "App: tests ${{ matrix.part }} of 3"
+    name: "App: tests ${{ matrix.part }} of 6"
+    needs: plan
+    if: needs.plan.outputs.app_tests == 'true'
     # A run that has begun may end; of those that wait, only the newest stays.
     concurrency:
       group: ci-app-tests-${{ matrix.part }}-${{ github.ref }}
@@ -79,15 +111,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3]
+        part: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-flutter
       - name: Tests
-        run: flutter test --no-pub -r failures-only --total-shards 3 --shard-index $(( ${{ matrix.part }} - 1 ))
+        run: scripts/ci/app-tests.sh ${{ matrix.part }} 6
 
   android:
     name: "Android: app"
+    needs: plan
+    if: needs.plan.outputs.android == 'true'
     concurrency:
       group: ci-android-${{ github.ref }}
       cancel-in-progress: true
@@ -117,6 +151,8 @@ jobs:
 
   android-tests:
     name: "Android: Kotlin tests, lint and sandbox"
+    needs: plan
+    if: needs.plan.outputs.android_tests == 'true'
     concurrency:
       group: ci-android-tests-${{ github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -162,6 +198,8 @@ jobs:
 
   iphone-linux:
     name: "iPhone: the machine for Linux"
+    needs: plan
+    if: needs.plan.outputs.iphone_linux == 'true'
     concurrency:
       group: ci-iphone-linux-${{ github.ref }}
       cancel-in-progress: true
@@ -180,6 +218,8 @@ jobs:
 
   ios:
     name: iOS build and tests
+    needs: plan
+    if: needs.plan.outputs.ios == 'true'
     # It takes long, so on a branch the one that has begun may end. Of those that wait, only the newest stays.
     concurrency:
       group: ci-ios-${{ github.ref }}
@@ -235,6 +275,8 @@ jobs:
 
   ios-release:
     name: iOS release with the newest Xcode
+    needs: plan
+    if: needs.plan.outputs.ios_release == 'true'
     # A release is made with the Xcode of the day, and each new one refuses code that the one before let pass.
     concurrency:
       group: ci-ios-release-${{ github.ref }}

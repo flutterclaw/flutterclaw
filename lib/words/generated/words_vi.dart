@@ -12377,44 +12377,44 @@ class WordsVi extends Words {
   String get settingsVoiceSameAsPhone => 'Giống điện thoại';
 
   @override
-  String get settingsHear => 'Recognize speech with TinyASR';
+  String get settingsHear => 'Nhận dạng giọng nói bằng TinyASR';
 
   @override
   String get settingsHearText =>
-      'TinyASR turns what you say into text in this app, also without the internet. It hears you when you dictate or talk, and voice messages when the phone writes them down. When you turn it off, the download is deleted.';
+      'TinyASR chuyển lời bạn nói thành văn bản ngay trong ứng dụng này, kể cả khi không có internet. TinyASR nghe khi bạn đọc chính tả hoặc trò chuyện, và nghe tin nhắn thoại khi điện thoại chuyển chúng thành văn bản. Khi bạn tắt, phần đã tải xuống sẽ bị xóa.';
 
   @override
   String settingsHearSize(String size) {
-    return 'Downloads $size for the language you speak';
+    return 'Tải xuống $size cho ngôn ngữ bạn nói';
   }
 
   @override
   String settingsHearLoading(String percent) {
-    return 'Downloading, $percent';
+    return 'Đang tải xuống, $percent';
   }
 
   @override
-  String get settingsHearReady => 'Ready';
+  String get settingsHearReady => 'Sẵn sàng';
 
   @override
   String settingsHearOther(String size) {
-    return 'For the language you speak now, it needs a download of $size. Until then, the phone listens.';
+    return 'Với ngôn ngữ bạn đang nói, cần tải xuống $size. Cho đến lúc đó, điện thoại sẽ nghe.';
   }
 
   @override
   String get settingsHearNoConnection =>
-      'The download did not work. Check your connection. Until then, the phone listens.';
+      'Không tải xuống được. Hãy kiểm tra kết nối. Cho đến lúc đó, điện thoại sẽ nghe.';
 
   @override
   String get settingsHearNoSpace =>
-      'The download could not be saved. Delete something from the phone. Until then, the phone listens.';
+      'Không lưu được phần tải xuống. Hãy xóa bớt thứ gì đó trên điện thoại. Cho đến lúc đó, điện thoại sẽ nghe.';
 
   @override
   String get settingsHearUnknown =>
-      'TinyASR does not know the language you speak. The phone listens.';
+      'TinyASR không biết ngôn ngữ bạn nói. Điện thoại sẽ nghe.';
 
   @override
-  String get settingsHearDownload => 'Download';
+  String get settingsHearDownload => 'Tải xuống';
 
   @override
   String get settingsCalls => 'Cuộc gọi trực tiếp';
@@ -12533,7 +12533,7 @@ class WordsVi extends Words {
 
   @override
   String get settingsPrivacySpeechOwn =>
-      'Speech becomes text in this app, with TinyASR. The sound does not leave the phone.';
+      'Ứng dụng này chuyển lời nói thành văn bản bằng TinyASR. Âm thanh không rời khỏi điện thoại.';
 
   @override
   String get settingsPrivacyMachines => 'Các máy của bạn';

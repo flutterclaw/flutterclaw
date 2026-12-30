@@ -12510,44 +12510,44 @@ class WordsDe extends Words {
   String get settingsVoiceSameAsPhone => 'Wie das Telefon';
 
   @override
-  String get settingsHear => 'Recognize speech with TinyASR';
+  String get settingsHear => 'Sprache mit TinyASR erkennen';
 
   @override
   String get settingsHearText =>
-      'TinyASR turns what you say into text in this app, also without the internet. It hears you when you dictate or talk, and voice messages when the phone writes them down. When you turn it off, the download is deleted.';
+      'TinyASR wandelt in dieser App in Text um, was du sagst, auch ohne Internet. Es hört dich, wenn du diktierst oder sprichst, und Sprachnachrichten, wenn das Telefon sie transkribiert. Wenn du es ausschaltest, wird der Download gelöscht.';
 
   @override
   String settingsHearSize(String size) {
-    return 'Downloads $size for the language you speak';
+    return 'Lädt $size für die Sprache, die du sprichst';
   }
 
   @override
   String settingsHearLoading(String percent) {
-    return 'Downloading, $percent';
+    return 'Wird geladen, $percent';
   }
 
   @override
-  String get settingsHearReady => 'Ready';
+  String get settingsHearReady => 'Bereit';
 
   @override
   String settingsHearOther(String size) {
-    return 'For the language you speak now, it needs a download of $size. Until then, the phone listens.';
+    return 'Für die Sprache, die du jetzt sprichst, braucht es einen Download von $size. Bis dahin hört das Telefon zu.';
   }
 
   @override
   String get settingsHearNoConnection =>
-      'The download did not work. Check your connection. Until then, the phone listens.';
+      'Der Download hat nicht geklappt. Prüfe deine Verbindung. Bis dahin hört das Telefon zu.';
 
   @override
   String get settingsHearNoSpace =>
-      'The download could not be saved. Delete something from the phone. Until then, the phone listens.';
+      'Der Download konnte nicht gespeichert werden. Lösche etwas vom Telefon. Bis dahin hört das Telefon zu.';
 
   @override
   String get settingsHearUnknown =>
-      'TinyASR does not know the language you speak. The phone listens.';
+      'TinyASR kennt die Sprache nicht, die du sprichst. Das Telefon hört zu.';
 
   @override
-  String get settingsHearDownload => 'Download';
+  String get settingsHearDownload => 'Herunterladen';
 
   @override
   String get settingsCalls => 'Live-Anrufe';
@@ -12667,7 +12667,7 @@ class WordsDe extends Words {
 
   @override
   String get settingsPrivacySpeechOwn =>
-      'Speech becomes text in this app, with TinyASR. The sound does not leave the phone.';
+      'Diese App wandelt Sprache mit TinyASR in Text um. Der Ton verlässt das Telefon nicht.';
 
   @override
   String get settingsPrivacyMachines => 'Deine Rechner';

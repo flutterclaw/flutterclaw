@@ -12289,44 +12289,44 @@ class WordsTh extends Words {
   String get settingsVoiceSameAsPhone => 'เหมือนโทรศัพท์';
 
   @override
-  String get settingsHear => 'Recognize speech with TinyASR';
+  String get settingsHear => 'รู้จำเสียงพูดด้วย TinyASR';
 
   @override
   String get settingsHearText =>
-      'TinyASR turns what you say into text in this app, also without the internet. It hears you when you dictate or talk, and voice messages when the phone writes them down. When you turn it off, the download is deleted.';
+      'TinyASR แปลงสิ่งที่คุณพูดเป็นข้อความในแอปนี้ แม้ไม่มีอินเทอร์เน็ต โดยจะฟังเมื่อคุณพูดเพื่อพิมพ์หรือสนทนา และฟังข้อความเสียงเมื่อโทรศัพท์เป็นผู้ถอดข้อความ เมื่อคุณปิด ระบบจะลบสิ่งที่ดาวน์โหลดไว้';
 
   @override
   String settingsHearSize(String size) {
-    return 'Downloads $size for the language you speak';
+    return 'ดาวน์โหลด $size สำหรับภาษาที่คุณพูด';
   }
 
   @override
   String settingsHearLoading(String percent) {
-    return 'Downloading, $percent';
+    return 'กำลังดาวน์โหลด $percent';
   }
 
   @override
-  String get settingsHearReady => 'Ready';
+  String get settingsHearReady => 'พร้อมใช้งาน';
 
   @override
   String settingsHearOther(String size) {
-    return 'For the language you speak now, it needs a download of $size. Until then, the phone listens.';
+    return 'ภาษาที่คุณพูดตอนนี้ต้องดาวน์โหลด $size ระหว่างนี้โทรศัพท์จะเป็นผู้ฟัง';
   }
 
   @override
   String get settingsHearNoConnection =>
-      'The download did not work. Check your connection. Until then, the phone listens.';
+      'ดาวน์โหลดไม่สำเร็จ ตรวจสอบการเชื่อมต่อของคุณ ระหว่างนี้โทรศัพท์จะเป็นผู้ฟัง';
 
   @override
   String get settingsHearNoSpace =>
-      'The download could not be saved. Delete something from the phone. Until then, the phone listens.';
+      'บันทึกสิ่งที่ดาวน์โหลดไม่ได้ ลบบางอย่างออกจากโทรศัพท์ ระหว่างนี้โทรศัพท์จะเป็นผู้ฟัง';
 
   @override
   String get settingsHearUnknown =>
-      'TinyASR does not know the language you speak. The phone listens.';
+      'TinyASR ไม่รู้จักภาษาที่คุณพูด โทรศัพท์จะเป็นผู้ฟัง';
 
   @override
-  String get settingsHearDownload => 'Download';
+  String get settingsHearDownload => 'ดาวน์โหลด';
 
   @override
   String get settingsCalls => 'การโทรสด';
@@ -12445,7 +12445,7 @@ class WordsTh extends Words {
 
   @override
   String get settingsPrivacySpeechOwn =>
-      'Speech becomes text in this app, with TinyASR. The sound does not leave the phone.';
+      'แอปนี้แปลงเสียงพูดเป็นข้อความด้วย TinyASR เสียงไม่ออกจากโทรศัพท์';
 
   @override
   String get settingsPrivacyMachines => 'เครื่องของคุณ';
