@@ -115,13 +115,17 @@ if $build_android; then
 fi
 
 if $build_ios; then
+  # Flutter also ends well when the app is built and only its signing failed. So that no older file is taken
+  # for the new one, there is none before.
+  rm -rf build/ios/ipa
   # The package of geolocator reads this and leaves out its call that asks for the location
   # "always". Only our own code asks for that, when a routine waits for a place.
   BYPASS_PERMISSION_LOCATION_ALWAYS=1 flutter build ipa --release
-  for ipa in build/ios/ipa/*.ipa; do
-    scripts/ci/check-ios-app.sh "$ipa"
-    cp "$ipa" "$out/flutterclaw-$name-$number.ipa"
-  done
+  ipa=$(find build/ios/ipa -name '*.ipa' 2> /dev/null | head -n 1) || true
+  [ -n "$ipa" ] || fail "the app was built but not signed. What Xcode said is above, below" \
+    "\"Encountered error while creating the IPA\"."
+  scripts/ci/check-ios-app.sh "$ipa"
+  cp "$ipa" "$out/flutterclaw-$name-$number.ipa"
 fi
 
 ls -l "$out"

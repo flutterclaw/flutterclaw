@@ -120,7 +120,8 @@ The files are in `build/release/`.
 | `flutterclaw-<version>-<build>.ipa` | App Store Connect |
 
 Without `android/key.properties` the script stops. `--debug-signing` builds anyway, for tests only, and marks the
-files `debug-signed`.
+files `debug-signed`. When Xcode cannot sign the app for the iPhone, the script stops too; the reason stands above, below “Encountered
+error while creating the IPA”. The build number counts for both stores, so look for the highest one in both before you raise it.
 
 To try a release beside the app that is installed, without touching its data:
 
@@ -163,7 +164,10 @@ awk '/^## /{n++; next} n==1' CHANGELOG.md > build/notes.md    # only the newest 
 gh release create v2.0.0 --title "v2.0.0" --notes-file build/notes.md build/release/flutterclaw-2.0.0-21.apk
 ```
 
-Add `--draft` to look at it first.
+Add `--draft` to look at it first, and the archive of the Linux source, see step 7.
+
+A **beta** gets a tag such as `v2.0.0-beta.1` and `--prerelease`, so that the last finished version stays the newest one. The stores
+know no such names: there the version stays `2.0.0`, and only the build number grows.
 
 ## 7. The Linux sandbox
 
@@ -203,10 +207,20 @@ Store rules change. Read the current pages before you submit. The texts, the pic
 and age are in [store-listing.md](store-listing.md).
 
 - **Google Play:** Play Console → **Test and release → Internal testing → Create new release**, and upload the `.aab`. Install it from
-  there over version 1, look whether everything moved in, and only then promote it to production, first for a part of the users.
-- **App Store:** upload the `.ipa` with [Transporter](https://apps.apple.com/app/transporter/id1450874784). After some minutes it is
+  there over version 1, look whether everything moved in, and only then promote it: to the closed or open test, and later to
+  production, first for a part of the users.
+  - A release with a permission that Google has not approved yet can only be made in the console, also for a test. The programming
+    interface [refuses it](https://support.google.com/googleplay/android-developer/answer/9214102).
+  - Fill in **Policy and programs → App content** first. While a declaration is missing, no change to the app goes out.
+  - The internal test is there within minutes and is not reviewed before. The other tests are, and with a declaration that can take
+    weeks. Do not replace a release that waits. Whoever joined the internal test does not get the versions of the others.
+- **App Store:** upload the `.ipa` with [Transporter](https://apps.apple.com/app/transporter/id1450874784), or the archive in
+  `build/ios/archive` with the account of Xcode (*Organizer → Distribute App → App Store Connect*). *TestFlight Internal Only* there
+  makes a build that can never go to others. After some minutes it is
   in App Store Connect under **TestFlight**. Install it from there over version 1, then choose the build in the version you submit,
   with a phased release.
+  - Testers from outside get a build after a review. It wants the page **Test Information**: a description, an address for feedback, a
+    contact, and [notes for the reviewers](store-listing.md#notes-for-the-reviewers) with a key to try the app.
   China asks for a permit of its own for services with an AI, and Apple once refused the app for offering companies
   that have none there (guideline 5). The app does not offer them on a phone whose region is China mainland or whose App
   Store account is Chinese; [models.md](models.md#in-mainland-china) lists them. Check it before you submit:
@@ -225,7 +239,8 @@ picture, so that Liquid Glass can work with it.
 
 The Play Console finds the permissions in the App Bundle and shows a form for some of them under **Policy and programs → App content**.
 "Before" says whether version 1 had the permission in its manifest. Look at what was answered then, and change it where it is not
-true any more.
+true any more. As long as version 1 is on a track, leave what was answered only for it: `FOREGROUND_SERVICE_DATA_SYNC`,
+`FOREGROUND_SERVICE_REMOTE_MESSAGING` and writing steps.
 
 | Permission or service | Before | What Play shows |
 |---|---|---|
@@ -255,7 +270,13 @@ Texts to paste. Each says what the app really does; change them with the app.
 FlutterClaw is an AI assistant that runs on the phone. With the accessibility service, an assistant does in other apps what its user asks for, such as opening an app, reading what is there, tapping and typing. The user turns the service on in the settings, after a page that explains it, and allows each app by name. A bar shows which assistant works, with a button to stop it, and touching the screen pauses it. Paying, and writing to somebody new, is asked each time. Apps about money, passwords, permissions and installing are allowed by name on the phone itself, and each step there that pays, installs, removes, gives a permission or shows a secret is asked each time. The assistant cannot use this app itself or the lock of the phone. Texts and pictures of the screen go only to the AI provider that the user has chosen, while a task runs. The app is not made only for people with disabilities, and says so (isAccessibilityTool is false).
 ```
 
-Video: **Settings → What agents can use → Use other apps**, the switch in the settings, *Try it*, the card, the bar and *Stop*.
+Video: **Settings → What agents can use → Use other apps** with its text. Leave it once without agreeing. Then *Agree and open the
+settings*, the switch, *Try it*, the card, the bar and *Stop*.
+
+The [rules for this service](https://support.google.com/googleplay/android-developer/answer/10964491) forbid that an app “autonomously”
+starts, plans and carries out actions with it, so Google may refuse the app for this even when the form is complete. Say the truth:
+the user gives the task, allows each app by name, watches, and is asked before anything that counts. If Google refuses it,
+[one entry of the manifest](#if-a-store-ever-complains) decides about it, and the app on GitHub keeps it.
 
 **All apps (QUERY_ALL_PACKAGES)**
 
@@ -269,7 +290,8 @@ The assistant opens and operates the apps that its user names, whichever they ar
 The user can make a routine that runs when they arrive at or leave a place, for example "When I leave work, tell me what to buy". Android has to report the place while the app is closed. The permission is asked for only when such a routine is saved, after the app has said what it is for. The places stay on the phone; the AI provider learns only the name the user gave the place and whether they came or went.
 ```
 
-Video: **Routines → New routine → Repeat → When something happens → You arrive somewhere**, then the question.
+Video, at most 30 seconds: **Routines → New routine → Repeat → When something happens → You arrive somewhere** with its text, the question,
+and the routine that runs while the app is closed.
 
 **Photos**
 
@@ -289,7 +311,7 @@ The user asks an assistant to remind them at a time, for example "Remind me at 9
 The phone is the server of the user's own assistants. The service keeps the connections to the user's computers and messengers (WhatsApp, Telegram, Signal, Discord, Slack), so that a message to an assistant is answered while the app is closed. Without it, messages stay unanswered. A notice shows that it runs and has a button to stop it. The user chooses when it runs under Settings, When agents can be reached.
 ```
 
-Video: set up an agent with an account, connect a messenger, leave the app, write from another phone.
+Video: connect a computer with Hermes or OpenClaw in the app, then a messenger, leave the app, and write from another phone.
 
 **Foreground service: microphone**
 
