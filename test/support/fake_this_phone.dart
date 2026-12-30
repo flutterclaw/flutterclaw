@@ -56,6 +56,7 @@ final class FakeThisPhone implements ThisPhone {
     settings = FakePhoneSettings(_calls);
     storage = FakeStorage(_calls);
     triggers = FakeTriggers(_calls);
+    chatReminders = FakeChatReminders(_calls);
     this.agents.onThrownAway = storage.throwAway;
     settings.onChanged = () =>
         this.agents.followRules(settings['approvals.tools']);
@@ -116,6 +117,9 @@ final class FakeThisPhone implements ThisPhone {
 
   @override
   late final FakeTriggers triggers;
+
+  @override
+  late final FakeChatReminders chatReminders;
 
   @override
   Future<void> restart() async {
@@ -1185,8 +1189,40 @@ final class FakeChannels implements Channels {
   }
 
   @override
-  Future<void> decide(String requestId, {required bool allow}) async {
-    await _calls.check('sender $requestId $allow');
+  Future<void> decide(
+    String requestId, {
+    required bool allow,
+    bool? isOwner,
+  }) async {
+    await _calls.check(
+      'sender $requestId $allow${switch (isOwner) {
+        true => ' me',
+        false => ' other',
+        null => '',
+      }}',
+    );
+    final decided = requests.value.where((it) => it.id == requestId).first;
+    if (isOwner ?? false) {
+      final before = settings[decided.channel] ?? const {};
+      settings[decided.channel] = {
+        ...before,
+        'owners': [
+          if (before['owners'] case final List<Object?> owners) ...owners,
+          decided.senderId,
+        ],
+      };
+      final old = _of(decided.channel);
+      put(
+        ChannelView(
+          id: old.id,
+          name: old.name,
+          isConfigured: old.isConfigured,
+          isEnabled: old.isEnabled,
+          state: old.state,
+          accountName: old.accountName,
+        ),
+      );
+    }
     requests.value = [
       for (final request in requests.value)
         if (request.id != requestId) request,
@@ -1481,6 +1517,24 @@ final class FakeTriggers implements PhoneTriggers {
   Future<String> newKey(String routineId) async {
     await _calls.check('new key for $routineId');
     return 'key-${++_keys}-of-$routineId';
+  }
+}
+
+final class FakeChatReminders implements ChatReminders {
+  FakeChatReminders(this._calls);
+
+  final CallLog _calls;
+
+  @override
+  final LiveValue<List<ChatReminder>> all = LiveValue(const []);
+
+  @override
+  Future<void> forget(String id) async {
+    await _calls.check('forget $id');
+    all.value = [
+      for (final reminder in all.value)
+        if (reminder.id != id) reminder,
+    ];
   }
 }
 

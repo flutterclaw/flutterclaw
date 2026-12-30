@@ -108,11 +108,16 @@ final class NoticeMaker {
           words.revealed(name),
         ),
         null when request.isGroup => words.inboxGroupUnnamed,
+        _ when request.mayBeOwner => words.channelsMeTitle,
         final name => words.inboxSender(
           words.revealed(name ?? request.senderId),
         ),
       },
-      body: request.isGroup ? words.inboxGroupWho : words.inboxSenderWho,
+      body: request.mayBeOwner
+          ? words.inboxSenderMeWho
+          : request.isGroup
+          ? words.inboxGroupWho
+          : words.inboxSenderWho,
       isSilent: isSilent,
     ),
   };

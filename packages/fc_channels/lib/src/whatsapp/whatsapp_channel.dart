@@ -192,6 +192,13 @@ final class WhatsAppChannel implements LinkedChannelKind, NamesChats {
       : null;
 
   @override
+  Set<String> ownIdsIn(JsonMap settings) => {
+    OwnIds.sender,
+    if (settings[LinkedChannelKind.accountKey] case final account?)
+      WaChatId.ofNumber('$account').value,
+  };
+
+  @override
   ({String id, String name})? chatMeant(String text) {
     final chat = chatIdOf(text);
     if (chat == null) return null;

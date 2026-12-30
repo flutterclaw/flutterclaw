@@ -1,5 +1,9 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_phone/fc_phone.dart';
+import 'package:fc_runtime/fc_runtime.dart' show ChatReminder, DeliveryTarget;
+import 'package:fc_runtime/fc_runtime.dart'
+    as runtime
+    show CronSchedule, RunOnCron, RunOnce;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/app_harness.dart';
@@ -64,6 +68,52 @@ void main() {
     await tester.pumpAndSettle();
     expect(app.phone.plannedNotices.kept, isEmpty);
     expect(find.text('Reminders'), findsNothing);
+  });
+
+  testWidgets('one that comes to a chat is one with that of the phone', (
+    tester,
+  ) async {
+    final app = TestApp();
+    app.phone.plannedNotices.kept.add(samples().first);
+    ChatReminder inChat(
+      String id,
+      String title,
+      runtime.CronSchedule schedule,
+    ) => ChatReminder(
+      id: id,
+      agentId: 'default',
+      sessionId: 'c1',
+      target: const DeliveryTarget(channel: 'telegram', chatId: '7'),
+      title: title,
+      schedule: schedule,
+      nextAt: DateTime(2026, 3, 19, 18),
+      createdAt: DateTime(2026, 3, 18),
+    );
+    app.thisPhone.chatReminders.all.value = [
+      inChat('a', 'Call Ana', runtime.RunOnce(DateTime(2026, 3, 19, 9))),
+      inChat(
+        '${ChatReminder.chatOnly}1',
+        'Laundry',
+        const runtime.RunOnCron('0 18 * * 0,6'),
+      ),
+    ];
+    await app.pump(tester, at: listPlace);
+    expect(find.text('Call Ana'), findsOneWidget);
+    expect(find.text('Weekends at 6:00\u202fPM · Molty'), findsOneWidget);
+
+    for (final (title, calls) in [
+      ('Call Ana', 'forget a'),
+      ('Laundry', 'forget ${ChatReminder.chatOnly}1'),
+    ]) {
+      await tester.longPress(find.text(title));
+      await tester.pumpAndSettle();
+      await tapOn(tester, buttonNamed('Delete'));
+      await tester.tap(find.text('Delete').last);
+      await tester.pumpAndSettle();
+      expect(app.thisPhone.calls.last, calls);
+      expect(find.text(title), findsNothing);
+    }
+    expect(app.phone.plannedNotices.kept, isEmpty);
   });
 
   testWidgets('a tap opens the chat it came from', (tester) async {

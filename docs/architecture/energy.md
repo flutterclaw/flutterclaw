@@ -179,7 +179,7 @@ nothing of each other: the phone sleeps when both are gone, and letting go of on
 
 "Every day at eight" means eight, so there is one exact alarm for the next routine. A [reminder](runtime.md#reminders)
 has one of its own, which shows a finished notification without starting the agent, so it costs next
-to nothing. Something that must ring on a silent phone belongs in the clock app; the tool `alarm`
+to nothing. One that also comes to a chat uses the alarm of the routines, and needs the network and no model. Something that must ring on a silent phone belongs in the clock app; the tool `alarm`
 puts it there.
 
 | | A routine starts |

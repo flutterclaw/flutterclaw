@@ -234,9 +234,11 @@ void main() {
         expect(bench.settings['allow_from'], ['eve']);
         expect(at('direct:9001')!.id, id);
         expect(at('stranger:9001'), isNull);
-        expect(bench.hub.requests, isEmpty);
         expect(stored('old_people'), isNull);
         // And the app asks whether that is the owner, whose name is known now.
+        final question = bench.hub.requests.single;
+        expect((question.senderId, question.isAnswered), ('eve', true));
+        expect(question.mayBeOwner, isTrue);
         expect(bench.view.unclaimed, ['eve']);
         expect(bench.view.names, {'eve': 'Name of eve'});
       });

@@ -6,11 +6,16 @@ import 'package:fc_runtime/fc_runtime.dart';
 import '../adapter/channel_event.dart';
 import 'channel_rules.dart';
 import 'text.dart';
+import 'waiting_sender.dart';
 
 /// Where strangers wait until the owner has decided about them.
 ///
 /// What they wrote is shown to the owner only. It never reaches the agent and
 /// is never logged.
+///
+/// While the owner has not said which account is theirs, everybody could be them.
+/// Then also those are here who get answers already: without this question the
+/// owner would be treated like anybody else in their own chat, and never know why.
 final class SenderDesk {
   SenderDesk(
     this._runtime, {
@@ -22,16 +27,21 @@ final class SenderDesk {
   }) : _key = 'channels.$channel.requests' {
     final json = tryDecodeJsonObject(_runtime.storage.read(_key));
     if (json == null) return;
-    _waiting.addAll(json.objects('waiting').map(_Stranger.tryParse).nonNulls);
+    _waiting.addAll(
+      json.objects('waiting').map(WaitingSender.tryParse).nonNulls,
+    );
     for (final MapEntry(:key, :value)
         in (json.object('denied') ?? const {}).entries) {
       if (value is int) _deniedUntil[key] = value;
     }
+    _others.addAll(json.strings('others'));
   }
 
   static const Duration silence = Duration(days: 30);
   static const Duration _betweenReplies = Duration(days: 1);
+  static const Duration _betweenQuestions = Duration(hours: 1);
   static const int _maxDenied = 200;
+  static const int _maxOthers = 200;
   static const int _previewLength = 120;
   static const int _nameLength = 80;
 
@@ -44,10 +54,13 @@ final class SenderDesk {
   final Random _random;
   final void Function() _onChanged;
   final String _key;
-  final List<_Stranger> _waiting = [];
+  final List<WaitingSender> _waiting = [];
 
   /// Epoch milliseconds, by sender or group.
   final Map<String, int> _deniedUntil = {};
+
+  /// Of whom the owner has said that it is somebody else.
+  final Set<String> _others = {};
 
   /// Oldest first.
   List<SenderRequest> get requests => [
@@ -59,14 +72,16 @@ final class SenderDesk {
   bool isDenied(String id) =>
       (_deniedUntil[id] ?? 0) > _clock.now().millisecondsSinceEpoch;
 
-  bool _isExpired(_Stranger stranger) =>
+  bool _isExpired(WaitingSender stranger) =>
       _clock.now().difference(stranger.createdAt) >= SenderRequest.keptFor;
 
   /// Notes that somebody unknown wrote, or that the bot was addressed in an
   /// unknown group. Returns the answer they get, or null when they get none:
   /// they had one today, they were turned down, or the list is full. A group is
   /// never answered, because everybody in it would read it.
-  String? knock(MessageReceived event) {
+  ///
+  /// Where [isOwnerKnown] is false they can be the owner, who is asked that too.
+  String? knock(MessageReceived event, {bool isOwnerKnown = true}) {
     final isGroup = event.chat.kind == ChatKind.group;
     final ids = isGroup
         ? {event.chat.id}
@@ -79,24 +94,9 @@ final class SenderDesk {
         .where((waiting) => ids.contains(waiting.senderId))
         .firstOrNull;
     if (stranger == null) {
-      if (_waiting.length >= SenderRequest.maxWaiting) return null;
-      stranger = _Stranger(
-        id: newUuidHex(),
-        senderId: isGroup ? event.chat.id : event.sender.id,
-        aliases: isGroup ? const {} : event.sender.aliases,
-        name: switch (isGroup
-            ? event.chat.title
-            : event.sender.name ?? event.sender.handle) {
-          null => null,
-          final name => label(name, _nameLength),
-        },
-        code: _newCode(),
-        isGroup: isGroup,
-        preview: label(event.shownText, _previewLength),
-        createdAt: now,
-        chatId: event.chat.id,
-        threadId: event.chat.threadId,
-      );
+      final others = _waiting.where((waiting) => !waiting.isAnswered);
+      if (others.length >= SenderRequest.maxWaiting) return null;
+      stranger = _strangerOf(event, mayBeOwner: !isGroup && !isOwnerKnown);
       _waiting.add(stranger);
       _tellOwner(stranger);
     } else if (isGroup || !_mayReply(stranger, now)) {
@@ -106,6 +106,13 @@ final class SenderDesk {
     _save();
     return isGroup
         ? null
+        : stranger.mayBeOwner
+        ? _runtime.say(
+            'Hello. I do not know who you are yet. If I am your agent, open the '
+            'app on your phone and confirm that it is you. Otherwise my owner '
+            'decides about it there. Your code is {code}.',
+            {'code': stranger.code},
+          )
         : _runtime.say(
             'Hello. I only answer people my owner has allowed, and I have '
             'asked about you. Your code is {code}. Once you are allowed, I '
@@ -114,15 +121,73 @@ final class SenderDesk {
           );
   }
 
+  /// Asks whether the sender of [event], who gets an answer, is the owner. Nothing
+  /// is said to them.
+  void greet(MessageReceived event) {
+    final ids = {event.sender.id, ...event.sender.aliases};
+    if (ids.any(_others.contains)) return;
+    _removeWhere(_isExpired);
+    if (_waiting.any((waiting) => ids.contains(waiting.senderId))) return;
+    final asked = _waiting.where((waiting) => waiting.isAnswered).toList();
+    if (asked.length >= SenderRequest.maxWaiting) {
+      // The owner may be the one who writes now, and whoever goes comes back
+      // with their next message. Where many people write, the phone must not ask
+      // about each of them.
+      if (_clock.now().difference(asked.first.createdAt) < _betweenQuestions) {
+        return;
+      }
+      _removeWhere((waiting) => identical(waiting, asked.first));
+    }
+    final stranger = _strangerOf(event, mayBeOwner: true, isAnswered: true);
+    _waiting.add(stranger);
+    _tellOwner(stranger);
+    _save();
+  }
+
+  WaitingSender _strangerOf(
+    MessageReceived event, {
+    required bool mayBeOwner,
+    bool isAnswered = false,
+  }) {
+    final MessageReceived(:chat, :sender) = event;
+    final isGroup = chat.kind == ChatKind.group;
+    String? shown(String? name) =>
+        name == null ? null : label(name, _nameLength);
+    return WaitingSender(
+      id: newUuidHex(),
+      senderId: isGroup ? chat.id : sender.id,
+      aliases: isGroup ? const {} : sender.aliases,
+      name: shown(isGroup ? chat.title : sender.name ?? sender.handle),
+      handle: isGroup || sender.name == null ? null : shown(sender.handle),
+      code: _newCode(),
+      isGroup: isGroup,
+      mayBeOwner: mayBeOwner,
+      isAnswered: isAnswered,
+      preview: label(event.shownText, _previewLength),
+      createdAt: _clock.now(),
+      chatId: chat.id,
+      threadId: chat.threadId,
+    );
+  }
+
   /// Says that somebody waits. What they wrote is left for the app, where it is
   /// clear that a stranger wrote it.
-  void _tellOwner(_Stranger stranger) => _runtime.host.notifier.show(
+  void _tellOwner(WaitingSender stranger) => _runtime.host.notifier.show(
     HostNotice(
       kind: NoticeKind.sender,
       id: _noticeOf(stranger),
       agentId: '',
-      title: stranger.name ?? stranger.senderId,
-      body: stranger.isGroup
+      title: stranger.isAnswered
+          ? _runtime.say('Is this you?')
+          : stranger.name ?? stranger.senderId,
+      body: stranger.isAnswered
+          ? _runtime.say(
+              'Somebody writes to your agent on {messenger}. If it is you, say '
+              'so in the app: then it can remind you of things there and do '
+              'everything else for you.',
+              {'messenger': _name},
+            )
+          : stranger.isGroup
           ? _runtime.say(
               'The agent was mentioned in a new group on {messenger}.',
               {'messenger': _name},
@@ -133,16 +198,16 @@ final class SenderDesk {
     ),
   );
 
-  static String _noticeOf(_Stranger stranger) => 'sender:${stranger.id}';
+  static String _noticeOf(WaitingSender stranger) => 'sender:${stranger.id}';
 
-  void _removeWhere(bool Function(_Stranger stranger) test) =>
+  void _removeWhere(bool Function(WaitingSender stranger) test) =>
       _waiting.removeWhere((stranger) {
         final isOver = test(stranger);
         if (isOver) _runtime.host.notifier.dismiss(_noticeOf(stranger));
         return isOver;
       });
 
-  static bool _mayReply(_Stranger stranger, DateTime now) =>
+  static bool _mayReply(WaitingSender stranger, DateTime now) =>
       switch (stranger.repliedAt) {
         null => true,
         final last => now.difference(last) >= _betweenReplies,
@@ -157,21 +222,40 @@ final class SenderDesk {
     ]);
   }
 
-  _Stranger? _find(String requestId) => _waiting
+  WaitingSender? _find(String requestId) => _waiting
       .where((stranger) => stranger.id == requestId && !_isExpired(stranger))
       .firstOrNull;
 
   /// Lets them write from now on and says so, or keeps them silent for 30 days.
   /// Nothing is removed when the configuration cannot be written. Returns all ids
   /// of whoever it was about.
-  Future<Set<String>> decide(String requestId, {required bool allow}) async {
+  ///
+  /// [isOwner] is as in `ChannelHub.decide`. Whoever gets answers already goes on
+  /// getting them, whatever is decided.
+  Future<Set<String>> decide(
+    String requestId, {
+    required bool allow,
+    bool? isOwner,
+  }) async {
     final stranger = _find(requestId);
     if (stranger == null) return const {};
-    if (allow) {
+    final becomesOwner = allow && isOwner == true && !stranger.isGroup;
+    if (becomesOwner || allow && !stranger.isAnswered) {
       await _runtime.config.patch({
-        'channels': {channel: _permissionFor(stranger)},
+        'channels': {
+          channel: becomesOwner
+              ? _withOwner(stranger)
+              : _permissionFor(stranger),
+        },
       });
-    } else {
+    }
+    if (isOwner == false || stranger.isAnswered && !becomesOwner) {
+      _others.addAll(stranger.ids);
+      while (_others.length > _maxOthers) {
+        _others.remove(_others.first);
+      }
+    }
+    if (!allow && !stranger.isAnswered) {
       _deniedUntil[stranger.senderId] = _clock
           .now()
           .add(silence)
@@ -182,7 +266,7 @@ final class SenderDesk {
     }
     _removeWhere((waiting) => waiting == stranger);
     _save();
-    if (!allow) return stranger.ids;
+    if (!allow || stranger.isAnswered && !becomesOwner) return stranger.ids;
     await _runtime.deliveries.enqueue(
       OutgoingMessage(
         target: DeliveryTarget(
@@ -190,7 +274,12 @@ final class SenderDesk {
           chatId: stranger.chatId,
           threadId: stranger.threadId,
         ),
-        text: stranger.isGroup
+        text: becomesOwner
+            ? _runtime.say(
+                'Now I know that it is you. Ask me for reminders, your calendar '
+                'and everything else here too.',
+              )
+            : stranger.isGroup
             ? _runtime.say(
                 'I can answer in this group now. Mention me when you need me.',
               )
@@ -200,7 +289,20 @@ final class SenderDesk {
     return stranger.ids;
   }
 
-  JsonMap _permissionFor(_Stranger stranger) {
+  JsonMap _withOwner(WaitingSender stranger) => {
+    'owners': {..._listed('owners'), stranger.senderId}.toList(),
+  };
+
+  /// The people that the settings name under [key].
+  Iterable<String> _listed(String key) =>
+      (_runtime.config.snapshot.values
+                  .object('channels')
+                  ?.object(channel)
+                  ?.list(key) ??
+              const [])
+          .map((id) => '$id');
+
+  JsonMap _permissionFor(WaitingSender stranger) {
     if (stranger.isGroup) {
       return {
         'groups': {
@@ -208,132 +310,48 @@ final class SenderDesk {
         },
       };
     }
-    final settings = _runtime.config.snapshot.values
-        .object('channels')
-        ?.object(channel);
     return {
-      'allow_from': {
-        ...?settings?.list('allow_from').map((id) => '$id'),
-        stranger.senderId,
-      }.toList(),
+      'allow_from': {..._listed('allow_from'), stranger.senderId}.toList(),
     };
   }
 
   /// Forgets requests the owner answered by changing the settings.
   void settle(ChannelRules rules) {
     final before = _waiting.length;
+    bool isAnswered(WaitingSender stranger) => rules.mayWrite(
+      SenderRef(id: stranger.senderId, aliases: stranger.aliases),
+    );
     _removeWhere(
       (stranger) => stranger.isGroup
           ? rules.groups.containsKey(stranger.senderId)
-          : rules.mayWrite(
-              SenderRef(id: stranger.senderId, aliases: stranger.aliases),
-            ),
+          : stranger.isAnswered
+          ? rules.saysOwners ||
+                rules.directPolicy != DirectPolicy.open && !isAnswered(stranger)
+          : isAnswered(stranger),
     );
     if (_waiting.length != before) _save();
   }
 
   /// For another account: nobody who waits has written to that one.
   void clear() {
-    if (_waiting.isEmpty && _deniedUntil.isEmpty) return;
+    if (_waiting.isEmpty && _deniedUntil.isEmpty && _others.isEmpty) return;
     _removeWhere((_) => true);
     _deniedUntil.clear();
+    _others.clear();
     _save();
   }
 
   void _save() {
     _runtime.storage.write(
       _key,
-      _waiting.isEmpty && _deniedUntil.isEmpty
+      _waiting.isEmpty && _deniedUntil.isEmpty && _others.isEmpty
           ? null
           : canonicalJson({
               'waiting': [for (final stranger in _waiting) stranger.toJson()],
               'denied': _deniedUntil,
+              if (_others.isNotEmpty) 'others': [..._others],
             }),
     );
     _onChanged();
   }
-}
-
-final class _Stranger {
-  _Stranger({
-    required this.id,
-    required this.senderId,
-    required this.aliases,
-    required this.name,
-    required this.code,
-    required this.isGroup,
-    required this.preview,
-    required this.createdAt,
-    required this.chatId,
-    required this.threadId,
-    this.repliedAt,
-  });
-
-  static _Stranger? tryParse(JsonMap json) {
-    try {
-      final repliedAt = json.integer('replied_at');
-      return _Stranger(
-        id: json.requireStr('id'),
-        senderId: json.requireStr('sender'),
-        aliases: {...json.strings('aliases')},
-        name: json.str('name'),
-        code: json.requireStr('code'),
-        isGroup: json.flag('group'),
-        preview: json.str('preview') ?? '',
-        createdAt: _time(json.requireInt('created_at')),
-        chatId: json.requireStr('chat'),
-        threadId: json.str('thread'),
-        repliedAt: repliedAt == null ? null : _time(repliedAt),
-      );
-    } on JsonShapeError {
-      // They can write again.
-      return null;
-    }
-  }
-
-  static DateTime _time(int milliseconds) =>
-      DateTime.fromMillisecondsSinceEpoch(milliseconds, isUtc: true);
-
-  final String id;
-
-  /// The sender, or the chat of a group.
-  final String senderId;
-
-  /// Other ids of the sender, which the owner may know them by.
-  final Set<String> aliases;
-  final String? name;
-  final String code;
-  final bool isGroup;
-  final String preview;
-  final DateTime createdAt;
-  final String chatId;
-  final String? threadId;
-  DateTime? repliedAt;
-
-  Set<String> get ids => {senderId, ...aliases};
-
-  SenderRequest request(String channel) => SenderRequest(
-    id: id,
-    channel: channel,
-    senderId: senderId,
-    code: code,
-    createdAt: createdAt,
-    senderName: name,
-    isGroup: isGroup,
-    preview: preview,
-  );
-
-  JsonMap toJson() => withoutNulls({
-    'id': id,
-    'sender': senderId,
-    'aliases': aliases.isEmpty ? null : [...aliases],
-    'name': name,
-    'code': code,
-    'group': isGroup,
-    'preview': preview,
-    'created_at': createdAt.millisecondsSinceEpoch,
-    'chat': chatId,
-    'thread': threadId,
-    'replied_at': repliedAt?.millisecondsSinceEpoch,
-  });
 }

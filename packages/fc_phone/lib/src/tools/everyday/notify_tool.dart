@@ -5,6 +5,7 @@ import '../../phone/ability.dart';
 import '../../phone/clock_app.dart';
 import '../../phone/everyday.dart';
 import '../../phone/phone.dart';
+import '../../phone/phone_error.dart';
 import '../../phone/planned_notices.dart';
 import '../phone_tool.dart';
 import '../support/alarm_words.dart';
@@ -20,6 +21,7 @@ final class NotifyTool extends PhoneTool {
 
   static const int _maxTitle = 100;
   static const int _maxMessage = 1000;
+  static const int _mostMinutes = 366 * 24 * 60;
   static const List<String> _actions = ['show', 'list', 'cancel'];
 
   @override
@@ -27,6 +29,7 @@ final class NotifyTool extends PhoneTool {
     if (!phone.abilities.contains(PhoneAbility.notices)) return null;
     return HostTool(
       isOwnerOnly: true,
+      setsReminders: true,
       actionRisks: const {
         'show': ToolRisk.write,
         'list': ToolRisk.read,
@@ -43,20 +46,25 @@ final class NotifyTool extends PhoneTool {
         risk: ToolRisk.write,
         isEager: true,
         description:
-            'Notifications and reminders on the phone of the user. show without '
-            'a time shows one now: something they must not miss. They are told '
-            'about your answers anyway, so do not repeat one. show with "at" or '
-            '"time" is a reminder ("Remind me at 9 to call Ana"), kept by the '
-            'phone: it comes to the minute without you, a model or a network. '
-            '"at" is once at a date and time; "time" at the next such time, or '
-            'on weekdays, all seven for every day. A tap opens this '
-            'conversation. list and cancel are for reminders. Make a routine '
-            'only when you have to do or look up something at that time, and an '
-            'alarm only when it must ring on a silent phone.',
+            'Reminders and notifications for the user, in any language: '
+            '"Remind me in 10 minutes to take the laundry in". '
+            'A reminder is show with a time, and one call is all it needs: '
+            '"in_minutes" for in a while, "at" for a date and time, "time" for '
+            'the next such time or, with weekdays, for each of those days, all '
+            'seven for every day. It comes to the minute, without you, as a '
+            'notification on the phone. When the user asks in their own chat '
+            'on a messenger, it comes there as a message too. show without a '
+            'time shows a notification now: something they must not miss, not '
+            'your answer again. list and cancel are for reminders. Take a '
+            'routine instead only when you have to do or look up something at '
+            'that time, and an alarm only when it must ring on a silent phone.',
         parameters: schema({
           'action': choice(_actions, 'show when missing'),
           'title': string('show: a few words. cancel: the one it has'),
-          'message': string('show: what it is about, in a sentence or two'),
+          'message': string('show: more about it, if there is more to say'),
+          'in_minutes': integer(
+            'show: minutes from now, 1 or more. 90 is in an hour and a half',
+          ),
           'at': string('show: date and time'),
           'time': string('show: HH:MM'),
           'weekdays': weekdaysSchema('show with time'),
@@ -76,16 +84,19 @@ final class NotifyTool extends PhoneTool {
         _ => _show(request),
       };
 
-  static bool _isLater(Arguments args) => args.has('at') || args.has('time');
+  static bool _isLater(Arguments args) =>
+      args.has('at') || args.has('time') || args.has('in_minutes');
 
+  /// A model that gives only one of the two has said all there is.
   static ({String title, String body}) _textOf(Arguments args) {
     if (args.has('weekdays') && !_isLater(args)) {
       throw const PhoneToolError('"weekdays" go with "time".');
     }
-    return (
-      title: args.require('title', max: _maxTitle),
-      body: args.text('message', max: _maxMessage) ?? '',
-    );
+    final body = args.text('message', max: _maxMessage) ?? '';
+    if (!args.has('title') && body.isNotEmpty && body.length <= _maxTitle) {
+      return (title: body, body: '');
+    }
+    return (title: args.require('title', max: _maxTitle), body: body);
   }
 
   /// The conversation of a helper is not one the user opens.
@@ -120,7 +131,21 @@ final class NotifyTool extends PhoneTool {
   /// phone may be in another zone by then.
   static RingTime _timeOf(ToolRequest request) {
     final now = request.clock.now();
-    final given = ringTimeOf(request.arguments, now);
+    final args = request.arguments;
+    final minutes = args.integer('in_minutes', min: 1, max: _mostMinutes);
+    if (minutes != null) {
+      if (args.has('at') || args.has('time')) {
+        throw const PhoneToolError(
+          'Give only one of "in_minutes", "at" and "time".',
+        );
+      }
+      return (
+        at: now.add(Duration(minutes: minutes)),
+        time: null,
+        weekdays: const {},
+      );
+    }
+    final given = ringTimeOf(args, now);
     final time = given.time;
     if (time == null || given.weekdays.isNotEmpty) return given;
     final wall = request.zone.wallAt(now);
@@ -144,31 +169,73 @@ final class NotifyTool extends PhoneTool {
     final (:title, :body) = _textOf(args);
     final (:at, :time, :weekdays) = _timeOf(request);
     final isSilent = args.flag('silent') ?? false;
-    await request.need(PhoneAbility.notices);
     final notices = request.phone.plannedNotices;
-    final kept = await request.wait(
-      notices.add(
-        NoticePlan(
-          askedBy: request.askedBy,
-          title: title,
-          body: body,
-          at: at,
-          time: time,
-          weekdays: weekdays,
-          isSilent: isSilent,
-          about: _aboutOf(request.context),
+    final PlannedNotice kept;
+    try {
+      await request.need(PhoneAbility.notices);
+      kept = await request.wait(
+        notices.add(
+          NoticePlan(
+            askedBy: request.askedBy,
+            title: title,
+            body: body,
+            at: at,
+            time: time,
+            weekdays: weekdays,
+            isSilent: isSilent,
+            about: _aboutOf(request.context),
+          ),
         ),
-      ),
-    );
+      );
+    } on PhoneUnavailable catch (error) {
+      if (request.messenger == null) rethrow;
+      // The user reads it in their chat all the same.
+      return answer({
+        'reminder': {
+          'title': title,
+          'message': ?present(body),
+          'comes_at': request.zone.text(
+            at ?? _nextOf(time!, weekdays, request),
+          ),
+          if (time != null) ...{
+            'time': clockText(time),
+            'weekdays': dayNames(weekdays),
+          },
+          if (isSilent) 'silent': true,
+        },
+        'not_on_phone': error.message,
+      });
+    }
     final isExact = await request.wait(notices.areExact());
     return answer({
-      'reminder': _json(kept, request.zone),
+      'reminder': {..._json(kept, request.zone), if (isSilent) 'silent': true},
       if (!isExact)
         'note':
             'The user does not let this app set alarms to the minute, so it '
             'can come some minutes late. They can change that in the settings '
             'of the phone, under FlutterClaw, "Alarms and reminders".',
     });
+  }
+
+  /// The next [time] on one of [weekdays].
+  static DateTime _nextOf(
+    ClockTime time,
+    Set<int> weekdays,
+    ToolRequest request,
+  ) {
+    final now = request.clock.now();
+    final wall = request.zone.wallAt(now);
+    return [
+      for (var days = 0; days <= 7; days++)
+        if (weekdays.contains((wall.weekday - 1 + days) % 7 + 1))
+          request.zone.instant(
+            wall.year,
+            wall.month,
+            wall.day + days,
+            time.hour,
+            time.minute,
+          ),
+    ].firstWhere((at) => at.isAfter(now));
   }
 
   Future<ToolResult> _list(ToolRequest request) async {
@@ -185,8 +252,10 @@ final class NotifyTool extends PhoneTool {
     final notices = request.phone.plannedNotices;
     final found = _named(await request.wait(notices.all()), id);
     if (found == null) {
-      throw const PhoneToolError(
+      return const ToolResult.error(
         'There is no reminder with that id. List the reminders again.',
+        wasExecuted: false,
+        data: {'gone': true},
       );
     }
     checkMeant(title, found.title);
@@ -266,7 +335,14 @@ final class NotifyTool extends PhoneTool {
       say,
       say('Remind you of something'),
       operation: args.text('action'),
-      explanation: say('The phone does it by itself, also without a network.'),
+      explanation: switch (request.messenger) {
+        final messenger? => say(
+          'It comes as a notification on this phone and as a message in your '
+          'chat on {messenger}.',
+          {'messenger': messenger},
+        ),
+        null => say('The phone does it by itself, also without a network.'),
+      },
       lines: [_when(say, at, time, weekdays, request), ...lines],
       canBeUndone: true,
       always: (scope: 'remind', label: say('setting reminders')),

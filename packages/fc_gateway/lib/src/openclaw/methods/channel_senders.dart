@@ -28,7 +28,7 @@ JsonMap _list(MethodCall call) {
   }
   // What strangers call themselves is for those who decide.
   final requests = call.isByAdministrator
-      ? hub?.requests ?? const <SenderRequest>[]
+      ? _waitingIn(hub)
       : const <SenderRequest>[];
   return {
     'accounts': [for (final channel in accounts) _accountOf(channel)],
@@ -46,6 +46,13 @@ JsonMap _list(MethodCall call) {
     },
   };
 }
+
+/// Those who get no answer yet. Whether somebody else is the owner is only for
+/// the phone to ask, and no client can say it.
+List<SenderRequest> _waitingIn(ChannelHub? hub) => [
+  for (final request in hub?.requests ?? const <SenderRequest>[])
+    if (!request.isAnswered) request,
+];
 
 JsonMap _accountOf(ChannelView channel) => {
   'channel': channel.id,
@@ -98,7 +105,7 @@ Future<SenderRequest> _decide(MethodCall call, {required bool allow}) async {
   final id = params.requireStr('requestId');
   final channel = params.requireStr('channel');
   final hub = call.runtime.channels;
-  final request = hub?.requests
+  final request = _waitingIn(hub)
       .where((request) => request.id == id && request.channel == channel)
       .firstOrNull;
   if (hub == null || request == null) throw const OpenClawError.invalid(_gone);

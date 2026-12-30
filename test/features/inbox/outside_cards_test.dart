@@ -308,6 +308,20 @@ void main() {
       );
     });
 
+    testWidgets('only the owner says that it is them', (tester) async {
+      app().thisPhone.channels.requests.value = [
+        maybeMeSample(isAnswered: true),
+      ];
+      await hold(
+        tester,
+        app().thisPhone.channels.requests,
+        SenderCard.new,
+        yes: 'This is me',
+        no: 'No, somebody else',
+        allowed: 'sender sender-3 true me',
+      );
+    });
+
     testWidgets('a group gets in without', (tester) async {
       app().thisPhone.channels.requests.value = [groupSample(name: null)];
       app().lockAgainst(NativeUnlock.cancelled);
@@ -360,6 +374,58 @@ void main() {
       await showSender(tester);
       await tapIt(tester, 'Not this person');
       expect(app().thisPhone.calls, ['sender sender-1 false']);
+    });
+
+    testWidgets('may be the user, who says so in one tap', (tester) async {
+      app().thisPhone.channels.requests.value = [
+        maybeMeSample(isAnswered: true),
+      ];
+      await showSender(tester);
+      expect(find.text('Is this you?'), findsOne);
+      expect(find.text('Ana Paula'), findsOne);
+      expect(find.text('@anap (99102)'), findsOne);
+      expect(find.text('M3Q8'), findsNothing, reason: 'nobody told them one');
+      await tapIt(tester, 'This is me');
+      expect(app().thisPhone.calls, ['sender sender-3 true me']);
+      expect(
+        find.text('Your agent knows you on Telegram now. Ask it again there.'),
+        findsOne,
+      );
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+    });
+
+    testWidgets('is somebody else, who goes on getting answers', (
+      tester,
+    ) async {
+      app().thisPhone.channels.requests.value = [
+        maybeMeSample(isAnswered: true),
+      ];
+      await showSender(tester);
+      await tapIt(tester, 'No, somebody else');
+      expect(app().thisPhone.calls, ['sender sender-3 false other']);
+      expect(find.text('Is this you?'), findsNothing);
+    });
+
+    testWidgets('is somebody else, who may write or not', (tester) async {
+      for (final (answer, call) in [
+        ('Let them write', 'sender sender-3 true other'),
+        ('Not this person', 'sender sender-3 false other'),
+      ]) {
+        app().thisPhone.channels.requests.value = [maybeMeSample()];
+        await showSender(tester);
+        expect(find.text('M3Q8'), findsOne);
+        await tapIt(tester, 'No, somebody else');
+        expect(find.text('Is this you?'), findsNothing);
+        expect(find.text('Ana Paula wants to write to your agents'), findsOne);
+        // The next question does not take a tap that was meant for the first.
+        tester.binding.scheduleFrame();
+        await tester.pump(const Duration(seconds: 2));
+        await tapIt(tester, answer);
+        expect(app().thisPhone.calls.last, call);
+        await tester.pumpAndSettle(const Duration(seconds: 5));
+        await tester.pumpWidget(const SizedBox());
+        made = null;
+      }
     });
 
     testWidgets('a group is called one, with a name or without', (

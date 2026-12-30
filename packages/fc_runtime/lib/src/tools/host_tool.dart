@@ -6,6 +6,7 @@ import 'package:logging/logging.dart';
 import '../api/host.dart';
 import '../api/principal.dart';
 import '../api/tool.dart';
+import 'chat_reminder_calls.dart';
 import 'net/safe_http.dart';
 import 'text_window.dart';
 import 'tool_failure.dart';
@@ -37,6 +38,7 @@ final class HostToolAdapter extends Tool
     this._http,
     this._isMetered,
     this._words,
+    this._reminders,
     this._patience = const Duration(seconds: 3),
   });
 
@@ -49,6 +51,16 @@ final class HostToolAdapter extends Tool
 
   /// For [HostTool.wordsOfUser].
   final WordsOfUser? _words;
+
+  /// For [HostTool.setsReminders].
+  final ChatReminderCalls? _reminders;
+
+  ChatReminderCalls? get _inChat => tool.setsReminders ? _reminders : null;
+
+  String? _messengerOf(ToolContext context) {
+    final chat = _inChat?.chatFor(context);
+    return chat == null ? null : _inChat!.nameOf(chat);
+  }
 
   /// The address this call wants downloaded, or null.
   String? _downloadOf(JsonMap arguments) => switch (tool.download) {
@@ -287,6 +299,7 @@ final class HostToolAdapter extends Tool
       final call = HostToolCall(
         name: name,
         arguments: _handedOver(arguments, context),
+        messenger: _messengerOf(context),
         context: ToolContext(
           agentId: context.agentId,
           sessionId: context.sessionId,
@@ -343,12 +356,15 @@ final class HostToolAdapter extends Tool
     );
   }
 
-  Future<ToolResult> _run(JsonMap arguments, ToolContext context) =>
-      _provider.run(
-        HostToolCall(
-          name: name,
-          arguments: _handedOver(arguments, context),
-          context: context,
-        ),
-      );
+  Future<ToolResult> _run(JsonMap arguments, ToolContext context) {
+    Future<ToolResult> onPhone() => _provider.run(
+      HostToolCall(
+        name: name,
+        arguments: _handedOver(arguments, context),
+        context: context,
+        messenger: _messengerOf(context),
+      ),
+    );
+    return _inChat?.run(arguments, context, onPhone) ?? onPhone();
+  }
 }

@@ -28,6 +28,10 @@ final class ChannelConfig {
         final LinkedChannelKind kind => kind.ownersIdIn(settings),
         _ => null,
       },
+      ownIds: switch (kind) {
+        final LinkedChannelKind kind => kind.ownIdsIn(settings),
+        _ => const {},
+      },
     );
   }
 

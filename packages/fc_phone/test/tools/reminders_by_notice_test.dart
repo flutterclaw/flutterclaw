@@ -1,4 +1,5 @@
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_phone/fc_phone.dart' show PermissionState, PhoneAbility;
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:test/test.dart';
 
@@ -60,6 +61,65 @@ void main() {
     expect(h.phone.plannedNotices.plans.last.weekdays, {2, 7});
   });
 
+  test('"in a minute" needs no arithmetic', () async {
+    final h = Harness();
+    for (final minutes in <Object>[1, '1', 1.0]) {
+      final data = await h.ok('notify', {
+        'title': 'sacar la ropa',
+        'in_minutes': minutes,
+      });
+      expect(reminderOf(data)['comes_at'], '2027-01-04T10:01:00+01:00');
+    }
+    // Only one of the two texts is enough.
+    final data = await h.ok('notify', {'message': 'Tea', 'in_minutes': 90});
+    expect(reminderOf(data)['title'], 'Tea');
+    expect(reminderOf(data)['message'], isNull);
+    expect(reminderOf(data)['comes_at'], '2027-01-04T11:30:00+01:00');
+    // Whoever has miscounted learns what time it is.
+    expect(
+      await h.refused('notify', {'title': 'x', 'at': '2027-01-04T09:59'}),
+      contains('it is 2027-01-04T10:00:00+01:00 now'),
+    );
+  });
+
+  test('from a messenger it says where it comes, and needs no phone', () async {
+    final h = Harness();
+    HostToolCall call(Map<String, Object?> arguments, {String? messenger}) =>
+        HostToolCall(
+          name: 'notify',
+          arguments: arguments,
+          messenger: messenger,
+          context: ToolContext(
+            agentId: 'main',
+            principal: Principal.owner,
+            workspace: h.workspace.path,
+            cancel: CancelToken(),
+          ),
+        );
+    const weekly = {
+      'title': 'Bins',
+      'time': '9:00',
+      'weekdays': ['mon', 'tue'],
+      'silent': true,
+    };
+    final card = await h.tools.describe(call(weekly, messenger: 'Telegram'));
+    expect(card.explanation, contains('your chat on Telegram'));
+
+    h.phone.setPermission(PhoneAbility.notices, PermissionState.denied);
+    final result = await h.tools.run(call(weekly, messenger: 'Telegram'));
+    expect(result.isError, isFalse);
+    expect(result.data['not_on_phone'], isNotEmpty);
+    expect(result.data['reminder'], {
+      'title': 'Bins',
+      // Nine is over today.
+      'comes_at': '2027-01-05T09:00:00+01:00',
+      'time': '09:00',
+      'weekdays': ['mon', 'tue'],
+      'silent': true,
+    });
+    expect((await h.tools.run(call(weekly))).isError, isTrue);
+  });
+
   test('what cannot come is refused before anybody is asked', () async {
     final h = Harness();
     for (final arguments in <Map<String, Object?>>[
@@ -69,6 +129,9 @@ void main() {
       {'title': 'x', 'at': '2029-01-05T09:00'},
       {'title': 'x', 'at': '2027-01-05T09:00', 'time': '09:00'},
       {'title': 'x', 'time': '24:30'},
+      {'title': 'x', 'in_minutes': 0},
+      {'title': 'x', 'in_minutes': 5, 'time': '09:00'},
+      {'title': 'x', 'in_minutes': 5, 'at': '2027-01-05T09:00'},
       {
         'title': 'x',
         'weekdays': ['mon'],

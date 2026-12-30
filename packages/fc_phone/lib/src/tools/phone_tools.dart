@@ -132,6 +132,7 @@ final class PhoneTools implements HostToolProvider {
   ToolRequest _requestOf(HostToolCall call) => ToolRequest(
     phone: phone,
     context: call.context,
+    messenger: call.messenger,
     arguments: Arguments(call.arguments, _zone),
     clock: _clock,
     zone: _zone,

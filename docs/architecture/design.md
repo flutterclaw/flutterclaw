@@ -418,6 +418,11 @@ machine has confirmed, and says who answered if it was somebody else. If the mac
 offline the buttons wait; an approval is never queued. A line stays in the chat: "You
 allowed it", with what it was about.
 
+A card of the same kind asks **Is this you?** when somebody writes to a messenger and nobody has said yet which account there is
+the user's ([security.md](security.md#channels)). It shows the name, the account and the first words, and one sentence on what
+the answer opens. **This is me** and **No, somebody else** are the two answers, and nothing is chosen beforehand. A notification
+with the same title leads to it.
+
 ### Questions
 
 One tap answers a single choice. Several questions share a card and are sent together.

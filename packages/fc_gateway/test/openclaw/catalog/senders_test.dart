@@ -66,6 +66,28 @@ void main() {
     expect(error['message'], 'unknown pairing channel: whatsapp');
   });
 
+  test('who the owner is remains a question of the phone', () async {
+    channels.requests
+      ..clear()
+      ..add(
+        SenderRequest(
+          id: 'q2',
+          channel: 'telegram',
+          senderId: '4712',
+          code: 'ABC235',
+          mayBeOwner: true,
+          isAnswered: true,
+          createdAt: DateTime.utc(2026, 12, 1, 8),
+        ),
+      );
+    final wire = await lab.operator();
+    final list = await wire.call('channels.pairing.list');
+    expect(list['requests'], isEmpty);
+    final error = await wire.refusal('channels.pairing.approve', answer('q2'));
+    expect(error['message'], contains('no longer exists'));
+    expect(channels.decisions, isEmpty);
+  });
+
   test('and lets them in or turns them down, once', () async {
     final wire = await lab.operator();
     expect(await wire.call('channels.pairing.approve', answer('q1')), {

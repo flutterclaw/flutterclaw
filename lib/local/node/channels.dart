@@ -229,6 +229,9 @@ final class NodeChannels implements Channels {
   };
 
   @override
-  Future<void> decide(String requestId, {required bool allow}) =>
-      _link.change((node) => node.channels.decide(requestId, allow: allow));
+  Future<void> decide(String requestId, {required bool allow, bool? isOwner}) =>
+      _link.change(
+        (node) =>
+            node.channels.decide(requestId, allow: allow, isOwner: isOwner),
+      );
 }

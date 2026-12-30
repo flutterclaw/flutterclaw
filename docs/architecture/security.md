@@ -345,7 +345,7 @@ is turned on. Whoever is not in `allow_from` or `owners` is then a stranger stil
 no files and no approval. The personality and the instructions of the agent (`SOUL.md` and `AGENTS.md`) apply there as in a
 group, so nothing private belongs in them. All that a stranger writes is marked as text from elsewhere. Their messages start no
 routine. When the owner adds the person, a new conversation begins with the rights of a contact, or the one goes on that they had
-in version 1.
+in version 1. When it turns out to be the owner, the same conversation goes on with their rights, unless they have one already.
 
 Only the owner lets somebody in, with one exception: where version 1 answered everybody and only one person ever wrote in private,
 the update takes them for the user and [lets them in](migration.md#where-everybody-could-write). That gives the rights of a contact,
@@ -367,6 +367,26 @@ so can the name of a group. An owner is made only in the app, or by a client tha
 administer: neither a message nor a member of a group can do it. When the app asks which of
 these is you, compare the id, or the code of the request with the one in your own chat. After the
 update from version 1 that question can name people who are not let in, because everybody could write to it.
+
+Until the owner has said which account is theirs (`ChannelRules.saysOwners`), they are treated like anybody else, and would not
+know why their agent sets no reminder. So the app asks, with the card of a stranger: **Is this you?** It names the person, their
+account and what they wrote. It asks about whoever knocks, and also about whoever gets answers already, because they are let in or
+because everybody may write (`SenderRequest.isAnswered`). In a messenger nothing is asked, and nobody becomes an owner by saying that
+they are.
+
+- **This is me** needs what an approval needs on this phone, and makes the account an owner. The tools and the prompt of the chat are
+  made anew with the next message.
+- **No, somebody else** changes nothing for somebody who gets answers, and they are not asked about again. For somebody who knocks,
+  the question follows whether they may write.
+- With a number of the agent on WhatsApp the account itself is in `owners` from the beginning. It says nothing about the user, so
+  the app asks all the same.
+- At most three wait for that answer at a time. Where everybody may write, the oldest makes room after an hour, so the user is found
+  among many and the phone stays quiet.
+- A client of the [gateway](#the-gateway) sees only those who get no answer yet, and lets them in as contacts.
+
+The agent is told in its prompt with whom it is talking (`ChatStanding`): that this account is not known as the owner's, that reminders,
+the calendar and the rest are off for that reason and no other, and where in the app it is changed. It says so once, when somebody asks for
+such a thing. To a real stranger it tells nothing that is private: the name of the messenger and that there is an app.
 
 Where a person has several ids, such as a number and one without it, each counts that the messenger gives with the message.
 A number can change hands, so a message is never judged by the ids of an earlier one. What the phone remembers of them

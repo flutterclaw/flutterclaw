@@ -51,7 +51,8 @@ Some things need the user or are theirs to change, so that page does not only te
 - Version 1 did not know which account of a messenger is the user's own. The people who
   were let in come over as people who may write, and `owners` stays unset. For each such
   messenger the app asks which of them is the user, and the page of the messenger asks as
-  well until there is an answer, even if that is "none of these". Where version 1 answered
+  well until there is an answer. Whoever writes meanwhile is asked about with a [card](security.md#channels),
+  in the inbox and as a notification. All of this ends with the answer, even if that is "none of these". Where version 1 answered
   everybody, [those who wrote](#where-everybody-could-write) are in that question too.
 - Routines that ran every day and now run only on the days in their schedule are named,
   and a tap opens them.

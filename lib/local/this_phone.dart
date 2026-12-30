@@ -11,6 +11,7 @@ import 'package:fc_runtime/fc_runtime.dart' show MigrationReport;
 import 'api/accounts.dart';
 import 'api/agents.dart';
 import 'api/channels.dart';
+import 'api/chat_reminders.dart';
 import 'api/commands.dart';
 import 'api/connections.dart';
 import 'api/energy.dart';
@@ -35,6 +36,7 @@ export 'package:fc_runtime/fc_runtime.dart'
 export 'api/accounts.dart';
 export 'api/agents.dart';
 export 'api/channels.dart';
+export 'api/chat_reminders.dart';
 export 'api/commands.dart';
 export 'api/connections.dart';
 export 'api/energy.dart';
@@ -67,6 +69,7 @@ abstract interface class ThisPhone {
   PhoneSettings get settings;
   Storage get storage;
   PhoneTriggers get triggers;
+  ChatReminders get chatReminders;
 
   /// Tries again after [PhoneBroken].
   Future<void> restart();

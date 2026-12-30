@@ -558,6 +558,7 @@ final class ChannelView {
     this.pendingPairings = 0,
     this.names = const {},
     this.unclaimed = const [],
+    this.isOwnerKnown = true,
     this.changes = const {},
     this.listsGroups = false,
   });
@@ -593,8 +594,12 @@ final class ChannelView {
 
   /// Those who could be the owner, while nobody has said who it is: the people who
   /// may write, and whoever wrote to version 1 where it answered everybody. Empty
-  /// once `owners` is in the settings, also if it names nobody.
+  /// once [isOwnerKnown].
   final List<String> unclaimed;
+
+  /// Whether the owner has said which accounts there are theirs, maybe none. Until
+  /// then the agent takes them for somebody else.
+  final bool isOwnerKnown;
 
   /// What can be done there with a message after it was sent.
   final Set<MessageAct> changes;

@@ -106,8 +106,7 @@ class _ChannelHomeState extends ConsumerState<ChannelHome>
       return;
     }
     await act(() async {
-      await channels.decide(request.id, allow: true);
-      await change((now) => now.withOwner(request.senderId));
+      await channels.decide(request.id, allow: true, isOwner: true);
     }, key: 'me');
   }
 
@@ -175,7 +174,9 @@ class _ChannelHomeState extends ConsumerState<ChannelHome>
               ],
             ),
           ),
-        if (channel.unclaimed.isNotEmpty)
+        // One question at a time.
+        if (channel.unclaimed.isNotEmpty &&
+            !requests.any((request) => request.mayBeOwner))
           SliverToBoxAdapter(child: FcSection(children: [WhoIsYou(channel)])),
         accessSliver(
           (context, settings) => FcSliverGroup(
@@ -186,8 +187,10 @@ class _ChannelHomeState extends ConsumerState<ChannelHome>
                     key: ValueKey(request.id),
                     request: request,
                     isBusy: isBusy('me'),
-                    // Nobody else writes with the number of the user.
-                    onMe: _isLinked && isOwnNumber(settings)
+                    // Nobody else writes with the number of the user, and the
+                    // card itself asks while nobody has said who it is.
+                    onMe:
+                        request.mayBeOwner || _isLinked && isOwnNumber(settings)
                         ? null
                         : () => unawaited(_thisIsMe(request)),
                   ),

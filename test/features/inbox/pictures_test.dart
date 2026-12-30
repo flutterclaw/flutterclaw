@@ -111,6 +111,7 @@ void main() {
         'sender',
         (app) => SenderCard(app.thisPhone.channels.requests.value.single),
       ),
+      ('sender me', (_) => SenderCard(maybeMeSample(isAnswered: true))),
       ('group', (_) => SenderCard(groupSample())),
     ]) {
       testWidgets('$name, ${look.name}', (tester) async {

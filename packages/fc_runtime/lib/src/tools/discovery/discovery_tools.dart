@@ -74,18 +74,27 @@ final class ToolSearchTool extends Tool {
     if (queries.isEmpty) return ToolResult(text: _overview(tools));
     final limit = (arguments.integer('limit') ?? 5).clamp(1, 20);
     final out = StringBuffer();
+    var isAnyMissing = false;
     for (final query in queries) {
       if (out.isNotEmpty) out.writeln();
       out.writeln('Matches for "${oneLine(query, 100)}":');
       final found = rankTools(tools, query, limit: limit);
       if (found.isEmpty) {
-        out.writeln(
-          '(none; try other words in English, or an empty list of queries)',
-        );
+        isAnyMissing = true;
+        out.writeln('(none by these words)');
       }
       for (final tool in found) {
         out.writeln('- ${tool.name}: ${oneLine(tool.description, 300)}');
       }
+    }
+    if (isAnyMissing) {
+      // The descriptions are English and the words of the user may not be. A
+      // model that finds nothing says that it cannot do it.
+      out.write(
+        '\nYou may know it by another word. Look through the names before you '
+        'say that there is none, or search again in English. '
+        '${_overview(tools)}',
+      );
     }
     out.write(
       '\nLoad the arguments with tool_describe, then run them with tool_call.',
