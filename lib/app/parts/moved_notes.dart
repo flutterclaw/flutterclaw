@@ -1,4 +1,5 @@
 import 'package:fc_client/fc_client.dart' show Routine;
+import 'package:fc_core/fc_core.dart' show joinSentences;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/foundation.dart' show immutable;
 
@@ -15,7 +16,6 @@ final class MovedNote {
     this.title,
     this.text, {
     this.providerId,
-    this.channelId,
     this.routineId,
     this.settings = const [],
   });
@@ -26,9 +26,6 @@ final class MovedNote {
 
   /// The account that needs its key again.
   final String? providerId;
-
-  /// The messenger that needs its key again.
-  final String? channelId;
 
   /// The routine to look at.
   final String? routineId;
@@ -50,7 +47,12 @@ NameOf namesOn(ThisPhone phone, List<Routine> routines) => (kind, id) {
     Named.agent =>
       phone.agents.all.value.where((a) => a.id == id).firstOrNull?.name,
     Named.provider =>
-      phone.accounts.all.value.where((a) => a.id == id).firstOrNull?.name,
+      phone.accounts.all.value.where((a) => a.id == id).firstOrNull?.name ??
+          // One without an address is in no list.
+          switch (phone.settings['providers.$id.name']) {
+            final String name => name,
+            _ => null,
+          },
     Named.channel =>
       phone.channels.all.value.where((c) => c.id == id).firstOrNull?.name,
     Named.routine => routines.where((r) => r.id == id).firstOrNull?.name,
@@ -66,6 +68,7 @@ List<MovedNote> movedNotes(
   Words words,
   NameOf nameOf, {
   bool canWatchPlaces = true,
+  bool canControlScreen = true,
 }) {
   final groups = <(MigrationNoticeKind, Object?), List<MigrationNotice>>{};
   for (final notice in notices) {
@@ -73,7 +76,13 @@ List<MovedNote> movedNotes(
   }
   return [
     for (final group in groups.values)
-      ?_noteOf(group, words, nameOf, canWatchPlaces: canWatchPlaces),
+      ?_noteOf(
+        group,
+        words,
+        nameOf,
+        canWatchPlaces: canWatchPlaces,
+        canControlScreen: canControlScreen,
+      ),
   ];
 }
 
@@ -98,6 +107,7 @@ MovedNote? _noteOf(
   Words words,
   NameOf nameOf, {
   required bool canWatchPlaces,
+  required bool canControlScreen,
 }) {
   final MigrationNotice(:kind, :values) = group.first;
   String text(String key) => '${values[key] ?? ''}';
@@ -194,7 +204,10 @@ MovedNote? _noteOf(
     MigrationNoticeKind.routinesMayGoOn => MovedNote(
       FcIcon.unlock,
       words.welcomeNoteGoOn,
-      words.welcomeNoteGoOnAbout,
+      joinSentences([
+        words.welcomeNoteGoOnAbout,
+        if (canControlScreen) words.welcomeNoteGoOnApps,
+      ]),
     ),
     MigrationNoticeKind.channelNowAsks => MovedNote(
       FcIcon.approval,
@@ -238,10 +251,14 @@ MovedNote? _noteOf(
       switch (values['reason']) {
         'headers' => words.welcomeNoteOffHeaders,
         'noAddress' => words.channelsNotAddress,
-        // From 2.0.0, about one that the user has changed or deleted since.
+        // From 2.0.0, about one that the user has changed since.
         _ => words.welcomeNoteOffAddress,
       },
-      settings: const [ServicesSpot()],
+      settings: [
+        const ServicesSpot(),
+        // One without an address was not stored.
+        if (values['reason'] != 'noAddress') ServiceSpot(text('server')),
+      ],
     ),
     // The key of the gateway is made anew, for whoever connects.
     MigrationNoticeKind.secretMissing when values['kind'] == 'gateway' => null,
@@ -262,7 +279,6 @@ MovedNote? _noteOf(
       }),
       words.welcomeNoteKeyAbout,
       providerId: values['kind'] == 'provider' ? text('name') : null,
-      channelId: values['kind'] == 'channel' ? text('name') : null,
       settings: switch (values['kind']) {
         'channel' => [ChannelSpot(text('name'))],
         'mcp' => const [ServicesSpot()],
@@ -283,10 +299,16 @@ MovedNote? _noteOf(
         'password' => words.accountsAddressPassword,
         'query' => words.servicesSearchOnlyServer,
         'noAddress' => words.channelsNotAddress,
-        // 2.0.0 did not say why. Mostly it was this.
+        // From 2.0.0, about one that the user has changed since.
         _ => words.welcomeNoteOffAddress,
       },
-      settings: [AccountSpot(text('name'))],
+      settings: [
+        // There is no page for one without an address.
+        if (values['reason'] == 'noAddress')
+          const AccountsSpot()
+        else
+          AccountSpot(text('name')),
+      ],
     ),
     MigrationNoticeKind.addressNotEncrypted when values['kind'] == 'mcp' =>
       MovedNote(

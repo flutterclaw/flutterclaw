@@ -35,6 +35,49 @@ TestApp _newApp({
   ),
 );
 
+/// A phone on which nobody has put anything right yet.
+TestApp _movedIn() {
+  final app = _newApp(state: PhoneReady(movedIn: _report));
+  app.machine.routines!.all.value = [
+    for (final job in ['a', 'b'])
+      Routine(
+        id: job,
+        machineId: 'phone',
+        agentId: 'default',
+        name: job,
+        timing: const RunByCron('0 9 13 * 5'),
+        isEnabled: false,
+      ),
+  ];
+  app.thisPhone.accounts.all.value = [
+    ...app.thisPhone.accounts.all.value,
+    accountNamed(
+      'llm-example-com',
+      'Studio',
+      isCustom: true,
+      auth: const {ProviderAuth.none, ProviderAuth.apiKey},
+      baseUrl: Uri.https('llm.example.com', '/v1'),
+    ),
+  ];
+  app.thisPhone.services.all.value = [
+    McpServer(
+      name: 'notes',
+      url: Uri.https('notes.example.com', '/mcp'),
+      isEnabled: false,
+    ),
+  ];
+  app.thisPhone.channels.put(
+    const ChannelView(
+      id: 'telegram',
+      name: 'Telegram',
+      isConfigured: true,
+      isEnabled: true,
+      state: 'connected',
+    ),
+  );
+  return app;
+}
+
 final _report = MigrationReport(
   finishedAt: DateTime(2026, 3, 18),
   counts: const MigrationCounts(
@@ -52,13 +95,25 @@ final _report = MigrationReport(
       'kind': 'provider',
       'name': 'openai',
     }),
+    MigrationNotice(MigrationNoticeKind.providerOff, const {
+      'name': 'llm-example-com',
+      'reason': 'password',
+    }),
+    MigrationNotice(MigrationNoticeKind.mcpServerOff, const {
+      'server': 'notes',
+      'reason': 'headers',
+    }),
+    MigrationNotice(MigrationNoticeKind.channelUnsupported, const {
+      'channel': 'whatsapp',
+    }),
     MigrationNotice(MigrationNoticeKind.channelNowAsks, const {
       'channel': 'telegram',
     }),
+    MigrationNotice(MigrationNoticeKind.routinesMayGoOn),
     for (final job in ['a', 'b'])
       MigrationNotice(MigrationNoticeKind.routinePaused, {
         'job': job,
-        'agent': 'main',
+        'agent': 'default',
         'reason': 'dayAndWeekday',
       }),
     MigrationNotice(MigrationNoticeKind.chatDamaged, const {
@@ -172,8 +227,7 @@ void main() {
     });
 
     testWidgets('moved in, ${_nameOf(look)}', (tester) async {
-      await _newApp(state: PhoneReady(movedIn: _report))
-          .pump(tester, at: _welcome, look: look, picture: true);
+      await _movedIn().pump(tester, at: _welcome, look: look, picture: true);
       await shoot(tester, 'moved in', look);
     });
 
@@ -237,7 +291,7 @@ void main() {
       for (final (step, app) in [
         ('where', _newApp()),
         ('who', _newApp(hasAccount: true)),
-        ('moved in', _newApp(state: PhoneReady(movedIn: _report))),
+        ('moved in', _movedIn()),
         ('broken', _newApp(state: const PhoneBroken('The agent has ended.'))),
       ]) {
         await app.pump(tester, at: _welcome, look: look, picture: true);

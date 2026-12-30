@@ -5,13 +5,12 @@ import 'package:fc_runtime/fc_runtime.dart' show SecretStore;
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 
+import '../api/connections.dart' show oldKeyLabel;
+
 final Logger _log = Logger('app.phone');
 
 /// Where the migration leaves the token of the gateway of version 1.
 const String oldKeyName = 'gateway_version1_token';
-
-/// The name of its access key in the list of those who may connect.
-const String oldKeyLabel = 'Version 1';
 
 /// Makes an access key of the token of version 1, so that programs which were
 /// connected to it still get in. They may talk to the agents and answer them,

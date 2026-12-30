@@ -5,8 +5,15 @@ import 'package:flutterclaw/app/services/linux_home.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 import 'package:flutterclaw/words/generated/words_en.dart';
 
-List<MovedNote> _notes(List<MigrationNotice> notices) =>
-    movedNotes(notices, WordsEn(), (kind, id) => '<$id>');
+List<MovedNote> _notes(
+  List<MigrationNotice> notices, {
+  bool canControlScreen = true,
+}) => movedNotes(
+  notices,
+  WordsEn(),
+  (kind, id) => '<$id>',
+  canControlScreen: canControlScreen,
+);
 
 MigrationNotice _notice(
   MigrationNoticeKind kind, [
@@ -85,6 +92,13 @@ void main() {
       // From 2.0.0.
       startsWith('Its address is not encrypted'),
     ]);
+    expect(notes.map((note) => note.settings), const [
+      [AccountSpot('mine')],
+      [AccountSpot('mine')],
+      // There is no page for one without an address.
+      [AccountsSpot()],
+      [AccountSpot('mine')],
+    ]);
   });
 
   test('a service that is off says why', () {
@@ -97,11 +111,26 @@ void main() {
     ]);
     expect({for (final note in notes) note.title}, {'notes is off'});
     expect(notes.map((note) => note.text), [
-      startsWith('It needs a sign-in'),
+      startsWith('One of its headers can’t be sent'),
       'That is not an address.',
       // From 2.0.0.
       startsWith('Its address is not encrypted'),
     ]);
+    expect(notes.map((note) => note.settings), const [
+      [ServicesSpot(), ServiceSpot('notes')],
+      // It was not stored.
+      [ServicesSpot()],
+      [ServicesSpot(), ServiceSpot('notes')],
+    ]);
+  });
+
+  test('apps are named only where a routine can operate them', () {
+    final notice = _notice(MigrationNoticeKind.routinesMayGoOn);
+    for (final can in [true, false]) {
+      final note = _notes([notice], canControlScreen: can).single;
+      expect(note.text, startsWith(WordsEn().welcomeNoteGoOnAbout));
+      expect(note.text.contains(WordsEn().welcomeNoteGoOnApps), can);
+    }
   });
 
   test('the same about several things is said once', () {

@@ -23,6 +23,9 @@ export 'package:fc_gateway/fc_gateway.dart'
         PortStatus,
         SignInRequest;
 
+/// The name of the access key of version 1 in [Connections.clients].
+const String oldKeyLabel = 'Version 1';
+
 /// Who can use the agents of this phone from outside: Hermes Desktop, the
 /// terminal, OpenClaw apps, other agents.
 abstract interface class Connections {

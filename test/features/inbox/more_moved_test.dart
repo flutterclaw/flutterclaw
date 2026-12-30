@@ -12,6 +12,16 @@ void main() {
     MigrationCounts counts = const MigrationCounts(routines: 3, mcpServers: 1),
   }) async {
     final app = TestApp();
+    app.thisPhone.connections.status.value = const GatewayStatus(
+      reach: GatewayReach.network,
+    );
+    app.thisPhone.services.all.value = const [
+      McpServer.program(
+        name: 'files',
+        program: McpProgram(command: 'npx'),
+        state: McpConnectionState.needsConsent,
+      ),
+    ];
     app.thisPhone.state.value = PhoneReady(
       movedIn: MigrationReport(
         finishedAt: app.now.subtract(const Duration(days: 20)),
@@ -54,10 +64,19 @@ void main() {
     ]);
   });
 
-  testWidgets('without a number says the first thing to know', (tester) async {
-    await open(tester, counts: const MigrationCounts());
+  testWidgets('without a number says the first thing to know, until all is put '
+      'right', (tester) async {
+    final app = await open(tester, counts: const MigrationCounts());
     expect(find.text('More from version 1 has arrived'), findsOne);
     expect(find.text('Your network can reach this phone again'), findsOne);
+
+    await app.thisPhone.connections.setReach(GatewayReach.loopback);
+    await tester.pumpAndSettle();
+    expect(find.text('The service files waits for you'), findsOne);
+
+    app.thisPhone.services.all.value = const [];
+    await tester.pumpAndSettle();
+    expect(find.text('More from version 1 has arrived'), findsNothing);
   });
 
   testWidgets('is cleared away like other news', (tester) async {

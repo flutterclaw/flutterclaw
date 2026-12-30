@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:fc_client/fc_client.dart' show MachineKind, Routine;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -10,6 +9,8 @@ import '../navigation/app_navigator.dart';
 import '../services/app_services.dart';
 import '../state/live_watch.dart';
 import 'moved_notes.dart';
+import 'moved_open.dart';
+import 'phone_gate.dart';
 import 'who_is_you.dart';
 
 /// Shows [report] in a sheet. What can be done about it leads to its place.
@@ -70,12 +71,17 @@ List<(FcIcon, String)> arrivedOf(MigrationCounts counts, Words words) => [
 ];
 
 /// [report] in one line: how much has arrived, or the first thing to know about
-/// it. Null when there is nothing to say.
-String? movedInShort(MigrationReport report, Words words, NameOf nameOf) =>
-    switch (arrivedOf(report.counts, words)) {
-      [] => movedNotes(report.notices, words, nameOf).firstOrNull?.title,
-      final arrived => words.row([for (final (_, text) in arrived) text]),
-    };
+/// it. Null when there is nothing to say, or not any more.
+///
+/// Only for use while building, like [openNotes].
+String? movedInShort(
+  BuildContext context,
+  WidgetRef ref,
+  MigrationReport report,
+) => switch (arrivedOf(report.counts, context.words)) {
+  [] => openNotes(context, ref, report.notices).firstOrNull?.title,
+  final arrived => context.words.row([for (final (_, text) in arrived) text]),
+};
 
 /// What has arrived from version 1, and what is different now.
 class MovedInView extends ConsumerWidget {
@@ -101,54 +107,18 @@ class MovedInView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final words = context.words;
-    final phone = ref.watch(thisPhoneProvider);
-    // What was said about these is settled. A server that asks for no key works
-    // without the one that is missing, or does not.
-    final accounts = {
-      for (final account in phone.accounts.all.watch(context))
-        if (account.isConfigured &&
-            (account.accountLabel != null ||
-                !account.auth.contains(ProviderAuth.none)))
-          account.id,
-    };
-    final channels = [
-      for (final channel in phone.channels.all.watch(context))
-        if (channel.isConfigured) channel,
-    ];
-    final connected = {for (final channel in channels) channel.id};
-    final machine = ref
-        .watch(fleetProvider)
-        .machines
-        .watch(context)
-        .where((machine) => machine.kind == MachineKind.phone)
-        .firstOrNull;
-    final routines = machine?.routines?.all.watch(context) ?? const <Routine>[];
-    final running = {for (final routine in routines) routine.id};
-    final facts = ref.watch(factsProvider);
+    final channels = ref.watch(thisPhoneProvider).channels.all.watch(context);
     final notes = [
-      ...movedNotes(
-        report.notices,
-        words,
-        namesOn(phone, routines),
-        canWatchPlaces:
-            phone.triggers.places.access.watch(context) !=
-            PlaceAccess.unsupported,
-      ).where(
-        (note) =>
-            !accounts.contains(note.providerId) &&
-            !connected.contains(note.channelId) &&
-            // Nothing has to be said about one that is gone or not here yet.
-            (note.routineId == null || running.contains(note.routineId)),
-      ),
+      ...openNotes(context, ref, report.notices),
       ?linuxNote(
         words,
-        isOldThere: facts.hasOldLinux,
+        isOldThere: ref.watch(factsProvider).hasOldLinux,
         linux: ref.watch(linuxProvider).state.watch(context),
       ),
     ];
     final unclaimed = [
       for (final channel in channels)
-        if (channel.unclaimed.isNotEmpty) channel,
+        if (channel.isConfigured && channel.unclaimed.isNotEmpty) channel,
     ];
     final arrived = arrivedOf(report.counts, words);
     return Column(
@@ -179,7 +149,7 @@ class MovedInView extends ConsumerWidget {
                       providerId,
                     ),
                     MovedNote(:final routineId?) => () => onRoutine(
-                      RoutineSpot(machine!.id, routineId),
+                      RoutineSpot(phoneMachineId(ref), routineId),
                     ),
                     MovedNote(:final settings) when settings.isNotEmpty =>
                       () => onSettings(settings),

@@ -953,6 +953,15 @@ void main() {
         ),
       ),
     );
+    app.thisPhone.channels.put(
+      const ChannelView(
+        id: 'telegram',
+        name: 'Telegram',
+        isConfigured: true,
+        isEnabled: true,
+        state: 'connected',
+      ),
+    );
     await app.pump(tester, at: _welcome);
     expect(find.text('2 services'), findsOneWidget);
     await tester.tap(find.text('New people on Telegram need your permission'));
@@ -1046,21 +1055,42 @@ void main() {
     expect(app.preferences.isWelcomed.value, isTrue);
   });
 
-  testWidgets('what routines may go on to do is said', (tester) async {
-    final app = _newApp(
-      state: PhoneReady(
-        movedIn: MigrationReport(
-          finishedAt: DateTime(2026, 3, 18),
-          counts: const MigrationCounts(agents: 1, routines: 2),
-          notices: [MigrationNotice(MigrationNoticeKind.routinesMayGoOn)],
+  for (final isAndroid in [true, false]) {
+    testWidgets('what routines may go on to do is said on '
+        '${isAndroid ? 'Android' : 'an iPhone'}', (tester) async {
+      final app = _newApp(
+        isAndroid: isAndroid,
+        state: PhoneReady(
+          movedIn: MigrationReport(
+            finishedAt: DateTime(2026, 3, 18),
+            counts: const MigrationCounts(agents: 1, routines: 2),
+            notices: [MigrationNotice(MigrationNoticeKind.routinesMayGoOn)],
+          ),
         ),
-      ),
-    );
-    await app.pump(tester, at: _welcome);
-    expect(find.text(shownWords.welcomeNoteGoOn), findsOneWidget);
-    expect(find.text(shownWords.welcomeNoteGoOnAbout), findsOneWidget);
-    await tester.shoot('welcome/moved_permissions');
-  });
+      );
+      app.machine.routines!.all.value = const [
+        Routine(
+          id: 'briefing',
+          machineId: 'phone',
+          agentId: 'default',
+          name: 'Morning briefing',
+          timing: RunByCron('30 7 * * *'),
+        ),
+      ];
+      await app.pump(tester, at: _welcome);
+      expect(find.text(shownWords.welcomeNoteGoOn), findsOneWidget);
+      expect(
+        find.textContaining(shownWords.welcomeNoteGoOnAbout),
+        findsOneWidget,
+      );
+      // No app may operate another one on an iPhone.
+      expect(
+        find.textContaining(shownWords.welcomeNoteGoOnApps),
+        isAndroid ? findsOneWidget : findsNothing,
+      );
+      if (isAndroid) await tester.shoot('welcome/moved_permissions');
+    });
+  }
 
   group('broken', () {
     testWidgets('help is one tap away', (tester) async {

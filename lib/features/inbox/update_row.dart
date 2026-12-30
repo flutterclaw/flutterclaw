@@ -11,7 +11,6 @@ import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/parts/mark.dart';
 import '../../app/parts/moved_in.dart';
-import '../../app/parts/moved_notes.dart';
 import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
 import '../../words/words.dart';
@@ -148,11 +147,7 @@ class UpdateRow extends ConsumerWidget {
         MoreMovedUpdate(:final report) => row(
           leading: const NeedSign(FcIcon.history, tone: FcTone.neutral),
           title: words.inboxMoreMoved,
-          text: movedInShort(
-            report,
-            words,
-            namesOn(ref.watch(thisPhoneProvider), const []),
-          ),
+          text: movedInShort(context, ref, report),
           onTap: () => unawaited(
             showMovedIn(context, report, title: words.inboxMoreMoved),
           ),
