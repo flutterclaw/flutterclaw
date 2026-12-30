@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="screen_label">FlutterClaw-schermbediening</string>
-    <string name="screen_description">Hiermee kan een van je agents andere apps zien en aanraken als je vraagt daar iets te doen. Een balk aan de rand van het scherm toont welke agent dat doet en heeft een knop om die te stoppen, en het scherm aanraken pauzeert die. Je staat elke app bij naam toe. Wat er op het scherm van die apps staat, gaat naar de AI-aanbieder die je hebt gekozen, zolang de agent daar werkt.</string>
+    <string name="screen_description">Hiermee kan een van je agents andere apps zien en aanraken als je vraagt daar iets te doen. Een balk aan de rand van het scherm toont welke agent dat doet en heeft een knop om die te stoppen, en het scherm aanraken pauzeert die. Je staat elke app bij naam toe. Terwijl de agent in die apps werkt, gaat wat er op het scherm staat naar de AI-aanbieder die je hebt gekozen.</string>
     <string name="screen_summary">Een agent kan andere apps voor je gebruiken</string>
 </resources>

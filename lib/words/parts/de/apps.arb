@@ -3,7 +3,7 @@
   "appsOnTitle": "Agenten können andere Apps nutzen",
   "appsOnText": "Ein Agent fragt, bevor er eine App zum ersten Mal nutzt. Während er arbeitet, zeigt eine Leiste, welcher Agent es ist. Tippe auf der Leiste auf „Stoppen“, um es zu beenden, oder berühre den Bildschirm, um selbst zu übernehmen.",
   "appsOffTitle": "Noch nicht aktiviert",
-  "appsOffText": "Dein Agent kann eine App öffnen, sie lesen, tippen und schreiben, so wie du es mit dem Finger tust. Dafür nutzt er den Dienst für Bedienungshilfen von Android, den nur du einschalten kannst. Was auf dem Bildschirm der Apps steht, die du erlaubst, geht an deinen KI-Anbieter, solange ein Agent dort arbeitet.",
+  "appsOffText": "Dein Agent kann eine App öffnen, sie lesen, tippen und schreiben, so wie du es mit dem Finger tust. Dafür nutzt er den Dienst für Bedienungshilfen von Android, den nur du einschalten kannst. Was auf dem Bildschirm der Apps steht, die du erlaubst, geht an deinen KI-Anbieter, solange ein Agent darin arbeitet.",
   "appsBlockedTitle": "Dein Telefon erlaubt es nicht",
   "appsBlockedText": "„Erweiterter Schutz“ ist eingeschaltet. Damit Agenten andere Apps nutzen können, schalte ihn in den Einstellungen des Telefons aus. Er schützt dich auch auf andere Weise.",
   "appsHow": "So aktivierst du es",

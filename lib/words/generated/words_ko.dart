@@ -2621,7 +2621,7 @@ class WordsKo extends Words {
 
   @override
   String get appsOffText =>
-      '에이전트는 손가락으로 하듯이 앱을 열고, 읽고, 탭하고, 입력할 수 있어요. 그러려면 나만 켤 수 있는 Android 접근성 서비스를 사용해요. 에이전트가 작업하는 동안 내가 허용한 앱의 화면 내용은 내 AI 제공업체로 전송돼요.';
+      '에이전트는 손가락으로 하듯이 앱을 열고, 읽고, 탭하고, 입력할 수 있어요. 이를 위해 에이전트는 나만 켤 수 있는 Android 접근성 서비스를 사용해요. 내가 허용한 앱에서 에이전트가 작업하는 동안 그 앱의 화면 내용은 내 AI 제공업체로 전송돼요.';
 
   @override
   String get appsBlockedTitle => '휴대폰에서 허용하지 않아요';

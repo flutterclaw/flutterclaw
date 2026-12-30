@@ -2694,7 +2694,7 @@ class WordsVi extends Words {
 
   @override
   String get appsOffText =>
-      'Trợ lý của bạn có thể mở một ứng dụng, đọc, chạm và gõ, giống như bạn làm bằng ngón tay. Để làm vậy, trợ lý dùng dịch vụ hỗ trợ tiếp cận của Android mà chỉ bạn mới bật được. Những gì có trên màn hình của các ứng dụng bạn cho phép được gửi đến nhà cung cấp AI của bạn trong khi trợ lý làm việc ở đó.';
+      'Trợ lý của bạn có thể mở một ứng dụng, đọc, chạm và gõ, giống như bạn làm bằng ngón tay. Để làm vậy, trợ lý dùng dịch vụ hỗ trợ tiếp cận của Android mà chỉ bạn mới bật được. Trong khi trợ lý làm việc trong các ứng dụng bạn cho phép, những gì có trên màn hình sẽ được gửi đến nhà cung cấp AI của bạn.';
 
   @override
   String get appsBlockedTitle => 'Điện thoại của bạn không cho phép';

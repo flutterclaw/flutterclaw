@@ -10294,7 +10294,7 @@ class WordsZh extends Words {
 
   @override
   String get routinesCostPlace =>
-      '地点由手机自己感知，因此耗电很少，但可能需要几分钟。只有当 FlutterClaw 可以始终使用精确位置时才有效，应用关闭时也一样。保存时手机会询问你。';
+      '地点由手机自己感知，因此耗电很少，但可能需要几分钟。只有当 FlutterClaw 可以始终（包括应用关闭时）使用精确位置时才有效。保存时手机会询问你。';
 
   @override
   String get routinesCostSmallPlace => '范围在 50 米以内时，手机常常会较晚察觉。';

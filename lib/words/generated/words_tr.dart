@@ -10765,7 +10765,7 @@ class WordsTr extends Words {
 
   @override
   String get routinesCostPlace =>
-      'Yeri telefonun kendisi fark eder, bu yüzden az pil harcar, ama birkaç dakika sürebilir. Yalnızca FlutterClaw’un kesin konumu, uygulama kapalıyken de, her zaman kullanmasına izin varsa çalışır. Kaydettiğinizde telefon sorar.';
+      'Yeri telefonun kendisi fark eder, bu yüzden az pil harcar, ama birkaç dakika sürebilir. Yalnızca FlutterClaw’un kesin konumu her zaman, uygulama kapalıyken bile kullanmasına izin varsa çalışır. Kaydettiğinizde telefon sorar.';
 
   @override
   String get routinesCostSmallPlace =>

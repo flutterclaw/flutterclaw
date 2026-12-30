@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="screen_label">Điều khiển màn hình của FlutterClaw</string>
-    <string name="screen_description">Cho phép một trợ lý của bạn xem và chạm vào ứng dụng khác khi bạn yêu cầu trợ lý làm gì đó ở đó. Một thanh ở mép màn hình cho biết trợ lý nào đang làm và có nút để dừng, và chạm vào màn hình sẽ tạm dừng trợ lý. Bạn cho phép từng ứng dụng theo tên. Những gì có trên màn hình của các ứng dụng này được gửi đến nhà cung cấp AI mà bạn đã chọn trong khi trợ lý làm việc ở đó.</string>
+    <string name="screen_description">Cho phép một trợ lý của bạn xem và chạm vào ứng dụng khác khi bạn yêu cầu trợ lý làm gì đó ở đó. Một thanh ở mép màn hình cho biết trợ lý nào đang làm và có nút để dừng, và chạm vào màn hình sẽ tạm dừng trợ lý. Bạn cho phép từng ứng dụng theo tên. Trong khi trợ lý làm việc trong các ứng dụng này, những gì có trên màn hình sẽ được gửi đến nhà cung cấp AI mà bạn đã chọn.</string>
     <string name="screen_summary">Trợ lý có thể dùng ứng dụng khác thay bạn</string>
 </resources>

@@ -3,7 +3,7 @@
   "appsOnTitle": "Agents kunnen andere apps gebruiken",
   "appsOnText": "Een agent vraagt het voordat die een app voor het eerst gebruikt. Terwijl de agent werkt, toont een balk welke agent het is. Tik op Stoppen op de balk om het te beëindigen, of raak het scherm aan om het over te nemen.",
   "appsOffTitle": "Nog niet aangezet",
-  "appsOffText": "Je agent kan een app openen, lezen, tikken en typen, zoals jij dat met een vinger doet. Daarvoor gebruikt je agent de toegankelijkheidsservice van Android, die alleen jij kunt aanzetten. Wat er op het scherm staat van de apps die je toestaat, gaat naar je AI-aanbieder zolang een agent daar werkt.",
+  "appsOffText": "Je agent kan een app openen, lezen, tikken en typen, zoals jij dat met een vinger doet. Daarvoor gebruikt je agent de toegankelijkheidsservice van Android, die alleen jij kunt aanzetten. Wat er op het scherm staat van de apps die je toestaat, gaat naar je AI-aanbieder zolang een agent in die apps werkt.",
   "appsBlockedTitle": "Je telefoon staat het niet toe",
   "appsBlockedText": "Geavanceerde beveiliging staat aan. Zet die uit in de instellingen van de telefoon om agents andere apps te laten gebruiken. Ze beschermt je ook op andere manieren.",
   "appsHow": "Zo zet je het aan",

@@ -2834,7 +2834,7 @@
   "routinesKilometers": "{count} 公里",
   "routinesCostLooks": "手机自行查看，只有出现新内容时才询问智能体。每次查看会消耗少量电量和流量。应用关闭时，查看可能会延后。",
   "routinesCostMessage": "可给你的智能体发消息的人发来的消息才算数。每有一条符合条件的消息就会询问一次智能体，所以在消息频繁的对话中请把条件设得精确一些。",
-  "routinesCostPlace": "地点由手机自己感知，因此耗电很少，但可能需要几分钟。只有当 FlutterClaw 可以始终使用精确位置时才有效，应用关闭时也一样。保存时手机会询问你。",
+  "routinesCostPlace": "地点由手机自己感知，因此耗电很少，但可能需要几分钟。只有当 FlutterClaw 可以始终（包括应用关闭时）使用精确位置时才有效。保存时手机会询问你。",
   "routinesCostSmallPlace": "范围在 50 米以内时，手机常常会较晚察觉。",
   "routinesCostAfter": "当另一个任务成功结束时运行，并获得它的回答。最多可连续衔接 5 个定时任务。",
   "routinesCostCharger": "这不耗电。应用关闭时，要等 FlutterClaw 再次运行时才会察觉。",

@@ -2703,7 +2703,7 @@ class WordsId extends Words {
 
   @override
   String get appsOffText =>
-      'Agen Anda bisa membuka aplikasi, membacanya, mengetuk, dan mengetik, seperti Anda dengan jari. Untuk itu agen memakai layanan aksesibilitas Android, yang hanya bisa Anda aktifkan sendiri. Isi layar aplikasi yang Anda izinkan dikirim ke penyedia AI Anda selama agen bekerja di sana.';
+      'Agen Anda bisa membuka aplikasi, membacanya, mengetuk, dan mengetik, seperti Anda dengan jari. Untuk itu agen memakai layanan aksesibilitas Android, yang hanya bisa Anda aktifkan sendiri. Selama agen bekerja di aplikasi yang Anda izinkan, isi layarnya dikirim ke penyedia AI Anda.';
 
   @override
   String get appsBlockedTitle => 'Ponsel Anda tidak mengizinkannya';

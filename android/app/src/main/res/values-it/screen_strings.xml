@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="screen_label">Controllo dello schermo di FlutterClaw</string>
-    <string name="screen_description">Permette a uno dei tuoi agenti di vedere e toccare altre app quando gli chiedi di fare qualcosa al loro interno. Una barra sul bordo dello schermo mostra quale agente lo sta facendo e ha un pulsante per fermarlo; se tocchi lo schermo, va in pausa. Sei tu a consentire ogni app per nome. Ciò che appare sullo schermo di queste app va al fornitore di IA che hai scelto, mentre l’agente ci lavora.</string>
+    <string name="screen_description">Permette a uno dei tuoi agenti di vedere e toccare altre app quando gli chiedi di fare qualcosa al loro interno. Una barra sul bordo dello schermo mostra quale agente lo sta facendo e ha un pulsante per fermarlo; se tocchi lo schermo, va in pausa. Sei tu a consentire ogni app per nome. Mentre l’agente lavora in queste app, ciò che appare sullo schermo va al fornitore di IA che hai scelto.</string>
     <string name="screen_summary">Un agente può usare altre app per te</string>
 </resources>

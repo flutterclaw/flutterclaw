@@ -2711,7 +2711,7 @@ class WordsIt extends Words {
 
   @override
   String get appsOffText =>
-      'Il tuo agente può aprire un’app, leggerla, toccare e scrivere, come fai tu con il dito. Per farlo usa il servizio di accessibilità di Android, che solo tu puoi attivare. Ciò che appare sullo schermo delle app che consenti va al tuo fornitore di IA mentre un agente ci lavora.';
+      'Il tuo agente può aprire un’app, leggerla, toccare e scrivere, come fai tu con il dito. Per farlo, l’agente usa il servizio di accessibilità di Android, che solo tu puoi attivare. Ciò che appare sullo schermo delle app che consenti va al tuo fornitore di IA mentre un agente lavora in queste app.';
 
   @override
   String get appsBlockedTitle => 'Il tuo telefono non lo consente';

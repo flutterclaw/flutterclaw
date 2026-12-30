@@ -710,7 +710,7 @@
   "appsOnTitle": "Gli agenti possono usare altre app",
   "appsOnText": "Un agente chiede prima di usare un’app per la prima volta. Mentre lavora, una barra mostra quale agente è. Tocca Ferma sulla barra per interromperlo, oppure tocca lo schermo per prendere il controllo.",
   "appsOffTitle": "Non ancora attivato",
-  "appsOffText": "Il tuo agente può aprire un’app, leggerla, toccare e scrivere, come fai tu con il dito. Per farlo usa il servizio di accessibilità di Android, che solo tu puoi attivare. Ciò che appare sullo schermo delle app che consenti va al tuo fornitore di IA mentre un agente ci lavora.",
+  "appsOffText": "Il tuo agente può aprire un’app, leggerla, toccare e scrivere, come fai tu con il dito. Per farlo, l’agente usa il servizio di accessibilità di Android, che solo tu puoi attivare. Ciò che appare sullo schermo delle app che consenti va al tuo fornitore di IA mentre un agente lavora in queste app.",
   "appsBlockedTitle": "Il tuo telefono non lo consente",
   "appsBlockedText": "La Protezione avanzata è attiva. Perché gli agenti possano usare altre app, disattivala nelle impostazioni del telefono. Ti protegge anche in altri modi.",
   "appsHow": "Come attivarlo",

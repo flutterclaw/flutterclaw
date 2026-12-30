@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="screen_label">FlutterClaw-Bildschirmsteuerung</string>
-    <string name="screen_description">Damit kann einer deiner Agenten andere Apps sehen und berühren, wenn du ihn bittest, dort etwas zu tun. Eine Leiste am Bildschirmrand zeigt, welcher Agent das tut, und hat eine Taste, um ihn zu stoppen, und eine Berührung des Bildschirms pausiert ihn. Du erlaubst jede App einzeln mit Namen. Was auf dem Bildschirm dieser Apps steht, geht an den KI-Anbieter, den du gewählt hast, solange der Agent dort arbeitet.</string>
+    <string name="screen_description">Damit kann einer deiner Agenten andere Apps sehen und berühren, wenn du ihn bittest, dort etwas zu tun. Eine Leiste am Bildschirmrand zeigt, welcher Agent das tut, und hat eine Taste, um ihn zu stoppen, und eine Berührung des Bildschirms pausiert ihn. Du erlaubst jede App einzeln mit Namen. Was auf dem Bildschirm dieser Apps steht, geht an den KI-Anbieter, den du gewählt hast, solange der Agent darin arbeitet.</string>
     <string name="screen_summary">Ein Agent kann andere Apps für dich benutzen</string>
 </resources>

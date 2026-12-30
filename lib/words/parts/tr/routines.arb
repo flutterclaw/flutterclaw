@@ -327,7 +327,7 @@
   "routinesKilometers": "{count} km",
   "routinesCostLooks": "Telefon kendisi kontrol eder ve ajana yalnızca yeni bir şey olduğunda sorar. Her kontrol biraz pil ve veri harcar. Uygulama kapalıyken kontroller gecikebilir.",
   "routinesCostMessage": "Ajanlarınıza yazabilen kişilerden gelen mesajlar sayılır. Ajana her uyan mesajda sorulur; bu yüzden yoğun bir sohbette koşulu net belirtin.",
-  "routinesCostPlace": "Yeri telefonun kendisi fark eder, bu yüzden az pil harcar, ama birkaç dakika sürebilir. Yalnızca FlutterClaw’un kesin konumu, uygulama kapalıyken de, her zaman kullanmasına izin varsa çalışır. Kaydettiğinizde telefon sorar.",
+  "routinesCostPlace": "Yeri telefonun kendisi fark eder, bu yüzden az pil harcar, ama birkaç dakika sürebilir. Yalnızca FlutterClaw’un kesin konumu her zaman, uygulama kapalıyken bile kullanmasına izin varsa çalışır. Kaydettiğinizde telefon sorar.",
   "routinesCostSmallPlace": "50 m içinde telefon bunu çoğu zaman geç fark eder.",
   "routinesCostAfter": "Diğeri başarıyla bitince çalışır ve onun yanıtını alır. En fazla 5 rutin art arda gelebilir.",
   "routinesCostCharger": "Bu pil harcamaz. Uygulama kapalıyken, FlutterClaw yeniden çalıştığında fark edilir.",

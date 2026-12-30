@@ -710,7 +710,7 @@
   "appsOnTitle": "Agen bisa memakai aplikasi lain",
   "appsOnText": "Agen bertanya sebelum memakai suatu aplikasi untuk pertama kalinya. Selagi agen bekerja, sebuah bilah menunjukkan agen yang mana. Ketuk “Hentikan” di bilah itu untuk mengakhirinya, atau sentuh layar untuk mengambil alih.",
   "appsOffTitle": "Belum diaktifkan",
-  "appsOffText": "Agen Anda bisa membuka aplikasi, membacanya, mengetuk, dan mengetik, seperti Anda dengan jari. Untuk itu agen memakai layanan aksesibilitas Android, yang hanya bisa Anda aktifkan sendiri. Isi layar aplikasi yang Anda izinkan dikirim ke penyedia AI Anda selama agen bekerja di sana.",
+  "appsOffText": "Agen Anda bisa membuka aplikasi, membacanya, mengetuk, dan mengetik, seperti Anda dengan jari. Untuk itu agen memakai layanan aksesibilitas Android, yang hanya bisa Anda aktifkan sendiri. Selama agen bekerja di aplikasi yang Anda izinkan, isi layarnya dikirim ke penyedia AI Anda.",
   "appsBlockedTitle": "Ponsel Anda tidak mengizinkannya",
   "appsBlockedText": "Perlindungan Lanjutan aktif. Agar agen bisa memakai aplikasi lain, nonaktifkan di setelan ponsel. Perlindungan Lanjutan juga melindungi Anda dengan cara lain.",
   "appsHow": "Cara mengaktifkannya",

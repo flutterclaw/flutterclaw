@@ -3,7 +3,7 @@
   "appsOnTitle": "Trợ lý được dùng ứng dụng khác",
   "appsOnText": "Trợ lý sẽ hỏi trước khi dùng một ứng dụng lần đầu. Khi trợ lý đang làm, một thanh cho biết đó là trợ lý nào. Chạm “Dừng” trên thanh để kết thúc, hoặc chạm vào màn hình để tự điều khiển.",
   "appsOffTitle": "Chưa được bật",
-  "appsOffText": "Trợ lý của bạn có thể mở một ứng dụng, đọc, chạm và gõ, giống như bạn làm bằng ngón tay. Để làm vậy, trợ lý dùng dịch vụ hỗ trợ tiếp cận của Android mà chỉ bạn mới bật được. Những gì có trên màn hình của các ứng dụng bạn cho phép được gửi đến nhà cung cấp AI của bạn trong khi trợ lý làm việc ở đó.",
+  "appsOffText": "Trợ lý của bạn có thể mở một ứng dụng, đọc, chạm và gõ, giống như bạn làm bằng ngón tay. Để làm vậy, trợ lý dùng dịch vụ hỗ trợ tiếp cận của Android mà chỉ bạn mới bật được. Trong khi trợ lý làm việc trong các ứng dụng bạn cho phép, những gì có trên màn hình sẽ được gửi đến nhà cung cấp AI của bạn.",
   "appsBlockedTitle": "Điện thoại của bạn không cho phép",
   "appsBlockedText": "Bảo vệ nâng cao đang bật. Để trợ lý dùng được ứng dụng khác, hãy tắt tính năng này trong cài đặt của điện thoại. Tính năng này còn bảo vệ bạn theo những cách khác.",
   "appsHow": "Cách bật",

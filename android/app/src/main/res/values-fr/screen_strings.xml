@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="screen_label">Contrôle de l’écran par FlutterClaw</string>
-    <string name="screen_description">Permet à l’un de vos agents de voir et de toucher d’autres apps lorsque vous lui demandez d’y faire quelque chose. Une barre au bord de l’écran indique quel agent agit et comporte un bouton pour l’arrêter, et toucher l’écran le met en pause. Vous autorisez chaque app par son nom. Ce qui est à l’écran de ces apps est envoyé au fournisseur d’IA que vous avez choisi, pendant que l’agent y travaille.</string>
+    <string name="screen_description">Permet à l’un de vos agents de voir et de toucher d’autres apps lorsque vous lui demandez d’y faire quelque chose. Une barre au bord de l’écran indique quel agent agit et comporte un bouton pour l’arrêter, et toucher l’écran le met en pause. Vous autorisez chaque app par son nom. Pendant que l’agent travaille dans ces apps, ce qui est à l’écran est envoyé au fournisseur d’IA que vous avez choisi.</string>
     <string name="screen_summary">Un agent peut utiliser d’autres apps pour vous</string>
 </resources>

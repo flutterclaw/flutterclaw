@@ -2717,7 +2717,7 @@ class WordsDe extends Words {
 
   @override
   String get appsOffText =>
-      'Dein Agent kann eine App öffnen, sie lesen, tippen und schreiben, so wie du es mit dem Finger tust. Dafür nutzt er den Dienst für Bedienungshilfen von Android, den nur du einschalten kannst. Was auf dem Bildschirm der Apps steht, die du erlaubst, geht an deinen KI-Anbieter, solange ein Agent dort arbeitet.';
+      'Dein Agent kann eine App öffnen, sie lesen, tippen und schreiben, so wie du es mit dem Finger tust. Dafür nutzt er den Dienst für Bedienungshilfen von Android, den nur du einschalten kannst. Was auf dem Bildschirm der Apps steht, die du erlaubst, geht an deinen KI-Anbieter, solange ein Agent darin arbeitet.';
 
   @override
   String get appsBlockedTitle => 'Dein Telefon erlaubt es nicht';
