@@ -3,6 +3,7 @@ import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../addresses/given_addresses.dart';
 import '../tool_traits.dart';
+import 'mail_address_in_task.dart';
 import 'own_request_rule.dart';
 import 'surface_resolver.dart';
 
@@ -40,6 +41,11 @@ final class RoutineRecipients implements ChosenRecipients {
   bool names(String words) => _kernel.store.transcript
       .allSaid(_sessionId)
       .any((text) => namesInTask(words.trim(), text));
+
+  @override
+  bool namesMail(String address) => _kernel.store.transcript
+      .allSaid(_sessionId)
+      .any((text) => namesMailAddress(address, text));
 
   @override
   bool namesNumber(String digits) =>
@@ -100,8 +106,8 @@ final class RoutineRecipients implements ChosenRecipients {
 /// Some languages write the next word without a space.
 bool namesInTask(String words, String task) {
   if (words.isEmpty) return false;
-  final before = _isJoined.hasMatch(words[0]) ? '' : r'(?<![\p{L}\p{N}])';
-  final after = _isJoined.hasMatch(words[words.length - 1])
+  final before = joinedLetter.hasMatch(words[0]) ? '' : r'(?<![\p{L}\p{N}])';
+  final after = joinedLetter.hasMatch(words[words.length - 1])
       ? ''
       : r'(?![\p{L}\p{N}])';
   return RegExp(
@@ -111,7 +117,9 @@ bool namesInTask(String words, String task) {
   ).hasMatch(task);
 }
 
-final RegExp _isJoined = RegExp(
+/// A letter of a language that writes words without a space between them, or with
+/// endings that have none.
+final RegExp joinedLetter = RegExp(
   r'[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}'
   r'\p{Script=Thai}]',
   unicode: true,

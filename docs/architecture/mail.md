@@ -62,8 +62,10 @@ password, and only for the owner: in the app, from a connected client, in their 
   megabyte. HTML is turned into text in an isolate that can be stopped, without what a reader would not see. Files are saved
   only when asked for, in `email/` of the workspace, under names of ours and never over another file.
 - **Sending** is `outbound`. The card shows the account, everybody who gets it, hidden copies too, the subject, the files and the text.
-  "Always" counts for exactly these people. After the agent has read text of others it asks again, whatever was allowed, so a routine
-  that has read mail sends nothing in that run.
+  "Always" counts for exactly these people. After the agent has read text of others it asks again, whatever was allowed. A routine, where nobody
+  can be asked, then sends only to the user's own accounts and to addresses that stand in its task, with
+  [the same rule](security.md#what-a-routine-sends-after-text-of-others) as for messages. So "send me my inbox every morning" works, and an
+  email cannot have anything sent to its author.
 - **HTML** (`html` of `send`) is reduced to what its reader sees before it is shown or sent: scripts, style sheets, comments,
   hidden parts and attributes without a use are left out. The card shows the rest as text, with the addresses of links and
   pictures, and the same text goes along for programs that show no HTML.

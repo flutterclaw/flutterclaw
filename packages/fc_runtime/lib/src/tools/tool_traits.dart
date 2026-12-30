@@ -72,6 +72,9 @@ abstract interface class ChosenRecipients {
   /// Whether the task has [words] in it, such as a name.
   bool names(String words);
 
+  /// Whether the task has the email [address] in it, as a whole.
+  bool namesMail(String address);
+
   /// Whether the task has the phone number [digits] in it, however it is written.
   bool namesNumber(String digits);
 

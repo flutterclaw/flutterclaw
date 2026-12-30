@@ -7,6 +7,7 @@ import 'package:fc_runtime/src/migration/routine_permissions.dart';
 import 'package:flutter/widgets.dart' show EditableText;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/routines/may/may_tool.dart';
+import 'package:flutterclaw/features/routines/may/run_banner.dart';
 import 'package:flutterclaw/features/routines/result/run_report.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 
@@ -283,8 +284,9 @@ void main() {
     ),
     (
       'email',
-      'Nobody is here to look at email after text from others. Such text is.',
-      'did not send its email. Once a routine has read text from others',
+      'Nobody is here to let email reach somebody new. Text from others is in '
+          'this conversation, so this routine can only send email to the user.',
+      'did not send an email. It had read text from others, and an address it',
     ),
     (
       'mcp_notes_wipe',
@@ -299,6 +301,7 @@ void main() {
         prepare: (app) => _lastRunSaid(app, said),
       );
       expect(find.textContaining(sentence), findsOneWidget);
+      expect(find.byType(RunBanner), findsOneWidget);
       await tester.shoot('routines/left-out-$tool');
       await tapOn(tester, buttonNamed('Edit routine'));
       expect(find.text('What should it do?'), findsWidgets);

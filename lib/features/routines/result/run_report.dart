@@ -57,7 +57,7 @@ final class RunReport {
   /// does not name, after it had read text of others.
   final Set<String> strayed;
 
-  /// The tools that no routine uses any more after that, such as `email`.
+  /// The tools that no routine uses any more after that.
   final Set<String> tainted;
 
   /// False when the chat could not be read.
