@@ -88,6 +88,7 @@ final class OwnRequestRule {
       for (final id in {?context.sessionId, ?origin.sessionId}) _states.of(id),
     ];
     final hasRules = origin.isOwner || origin.surface == Surface.scheduled;
+    if (_isAllowedInRoutine(site, origin)) return true;
     return _permissionsFor(site).any(
       (rule) =>
           states.any((state) => state.isGranted(rule.$1, rule.$2)) ||
@@ -99,6 +100,25 @@ final class OwnRequestRule {
                 now: _kernel.now,
               ),
     );
+  }
+
+  /// Whether the user has allowed [site] for the routine that runs. Only this
+  /// rule is about a site: that of a tool covers all the tool does.
+  bool _isAllowedInRoutine(String site, Origin origin) {
+    final cron = _kernel.store.cron;
+    final sessionId = origin.sessionId;
+    if (origin.surface != Surface.scheduled || sessionId == null) return false;
+    final jobId = cron.jobOf(sessionId);
+    final agentId = jobId == null ? null : cron.find(jobId)?.agentId;
+    return jobId != null &&
+        agentId != null &&
+        _kernel.store.rules.allowsInRoutine(
+          agentId: agentId,
+          toolName: siteRuleName,
+          jobId: jobId,
+          scope: scopeOf(site),
+          now: _kernel.now,
+        );
   }
 
   /// Whether an answer kept for [scope] under [name] would settle the question

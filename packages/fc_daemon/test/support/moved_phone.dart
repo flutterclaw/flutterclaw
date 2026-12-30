@@ -154,8 +154,50 @@ final class MovedPhone {
       'SELECT tool_name FROM approval_rules WHERE job_id = ?',
       [id],
     ))
-      row['tool_name']! as String,
+      if (row['tool_name'] != ApprovalRule.ofSites) row['tool_name']! as String,
   };
+
+  /// The sites that are allowed in the routine [id].
+  Set<String> sitesOf(String id) => {
+    for (final row in inHome(
+      'SELECT label FROM approval_rules WHERE job_id = ? AND tool_name = ?',
+      [id, ApprovalRule.ofSites],
+    ))
+      row['label']! as String,
+  };
+
+  /// The conversation of the routine [id] in version 1, which 2.0.0 brought over,
+  /// has these [calls] at its end: the tool, the address and what it brought.
+  void hadOpened(String id, List<(String, String, String)> calls) {
+    const key = 'webchat:11111111-aaaa-4bbb-8ccc-000000000001';
+    for (final name in ['session-1.jsonl', 'sessions.json']) {
+      final it = File('${old.path}/workspace/sessions/$name');
+      it.writeAsStringSync(
+        it.readAsStringSync().replaceAll('"$key"', '"cron:$id"'),
+      );
+    }
+    final session = inHome("SELECT id FROM sessions WHERE source = 'gui'")
+        .single['id'];
+    for (final (index, (tool, url, result)) in calls.indexed) {
+      final toolCalls = jsonEncode([
+        {
+          'id': 'old$index',
+          'name': tool,
+          'arguments': jsonEncode({'url': url}),
+        },
+      ]);
+      inHome(
+        'INSERT INTO messages (session_id, role, timestamp, tool_calls) '
+        "VALUES (?, 'assistant', 1793491200, ?)",
+        [session, toolCalls],
+      );
+      inHome(
+        'INSERT INTO messages (session_id, role, timestamp, content, '
+        "tool_name, tool_call_id) VALUES (?, 'tool', 1793491200, ?, ?, ?)",
+        [session, result, tool, 'old$index'],
+      );
+    }
+  }
 
   /// What is at [key] in `state.db`.
   String? stored(String key) =>

@@ -537,7 +537,7 @@ Fields with * are our own; clients of Hermes ignore them.
 Telegram". The tool says how far it reaches, and one recipient, site or app never
 covers another. The rule `web_address` for a site is shared by all tools that open web
 addresses. `ToolService.allowInRoutine` stores a rule for one routine instead,
-which covers all a tool does there. With `apps` and `people` in `cronjob_manage` the card of the routine
+which covers all a tool does there, and `allowSiteInRoutine` a `web_address` for it. With `apps` and `people` in `cronjob_manage` the card of the routine
 asks for the apps it uses on the screen, and the answer is kept for each of them. It ends with the routine and, for a tool of an
 MCP server, when the server describes it differently. It [holds after text of others](security.md#what-a-routine-sends-after-text-of-others) for whom the user has chosen. When an agent changes the task
 of such a routine, the user is asked again. Some actions have no "always" at all, such as deleting an event or

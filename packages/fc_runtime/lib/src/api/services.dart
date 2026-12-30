@@ -266,6 +266,17 @@ abstract interface class ToolService {
     Principal by = Principal.owner,
   });
 
+  /// Lets the routine [routineId] open whatever address of [site], also after it
+  /// has read text of others and with things in it that only the agent knows. The
+  /// permission has [ApprovalRule.site], and ends as the others do.
+  ///
+  /// [site] is a host, with its port unless it is the usual one.
+  Future<ApprovalRule> allowSiteInRoutine(
+    String routineId,
+    String site, {
+    Principal by = Principal.owner,
+  });
+
   Future<void> removeRule(String id);
 }
 

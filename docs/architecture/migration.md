@@ -146,6 +146,13 @@ none when all that did the same in version 1 was turned off, and where only a pa
 forbids that part. What the [table](security.md#what-each-surface-may-do) refuses in every routine stays refused, and apps to operate have to be named on
 the page of the routine.
 
+A routine that asks the same services each day, for the weather or for prices, makes their addresses itself, which it could not do
+any more after the first answer. So it may go on to open the sites that its old conversation (`cron:<id>`, `automation:<id>`,
+`heartbeat:main`) opened of its own accord (`sitesOpenedBy`): those in its task, and those that nothing in the conversation had named
+before, no page, no result and no summary. In that of a rule the messages count as text of others as well, because what set it off
+stands there. It is the site as [everywhere](security.md#addresses-the-agent-puts-together), host and port, and of more than 30 the
+last ones.
+
 What a routine may do with a tool of an MCP server is for the tool as the server describes it, which is not known before the server was asked. So
 the migration leaves a note (`app.mcp.routines.<name>` in `state.db`) with the address of the server and the routines. The first
 list of tools makes permissions of it (`McpMovedRoutines`) and removes it. What the server changes later has to be allowed again.
