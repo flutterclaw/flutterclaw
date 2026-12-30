@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:fc_core/fc_core.dart';
+import 'package:http/http.dart' as http;
 
 import '../catalog/listed_media.dart';
 import '../http/llm_http.dart';
@@ -37,15 +38,16 @@ final class ImageMaker {
         route == MediaRoute.openRouterImages ||
         route == MediaRoute.openAiImages &&
             tailOf(model.ref.model) == 'dall-e-3';
-    final wire = switch (route) {
-      MediaRoute.geminiImages => _gemini(provider, request, sources),
-      MediaRoute.openRouterImages => _openRouter(provider, request, sources),
-      MediaRoute.xaiImages => _xai(provider, request, sources),
-      _ => _openAi(provider, request, sources),
+    Future<JsonMap> send(WireRequest wire) =>
+        _runner.send(provider, model.ref, wire, cancel: request.cancel);
+    Future<JsonMap> ask() => switch (route) {
+      MediaRoute.geminiImages => send(_gemini(provider, request, sources)),
+      MediaRoute.openRouterImages => send(
+        _openRouter(provider, request, sources),
+      ),
+      MediaRoute.xaiImages => send(_xai(provider, request, sources)),
+      _ => _askServer(provider, request, sources, send),
     };
-    Future<JsonMap> ask() => route == MediaRoute.openAiImages
-        ? _askServer(provider, model, wire, request)
-        : _runner.send(provider, model.ref, wire, cancel: request.cancel);
     final answers = await Future.wait([
       for (var i = 0; i < (isSingle ? request.count : 1); i++) ask(),
     ]);
@@ -79,56 +81,76 @@ final class ImageMaker {
     );
   }
 
-  /// Some servers do not know `response_format`, and nobody can tell from the
-  /// name under which one offers a model. They send an address without it.
-  Future<JsonMap> _askServer(
-    ProviderConfig provider,
-    MediaModel model,
-    WireRequest wire,
-    ImageRequest request,
-  ) async {
-    try {
-      return await _runner.send(
-        provider,
-        model.ref,
-        wire,
-        cancel: request.cancel,
-      );
-    } on LlmException catch (error) {
-      final body = tryDecodeJsonObject(utf8.decode(wire.body ?? const []));
-      if (error.failure != LlmFailure.formatError ||
-          !error.message.contains('response_format') ||
-          body?.remove('response_format') == null) {
-        rethrow;
-      }
-      return _runner.send(
-        provider,
-        model.ref,
-        WireRequest.postJson(wire.uri, body!),
-        cancel: request.cancel,
-      );
-    }
-  }
-
-  static WireRequest _openAi(
+  /// Some servers do not know `response_format`, or not this one, and send an
+  /// address without it. Nobody can tell from the name of a model, and what they
+  /// say about it differs. Nothing was made by then, so a second try is free.
+  static Future<JsonMap> _askServer(
     ProviderConfig provider,
     ImageRequest request,
     List<String> sources,
-  ) => WireRequest.postJson(
-    apiUri(provider.baseUrl, [
-      'images',
-      if (sources.isEmpty) 'generations' else 'edits',
-    ]),
-    {
+    Future<JsonMap> Function(WireRequest wire) send,
+  ) async {
+    final fields = <String, Object?>{
       'model': request.model.model,
       'prompt': request.prompt,
       ..._habitsOf(provider, request),
-      if (sources.isNotEmpty)
+    };
+    try {
+      return await send(await _openAi(provider, request, sources, fields));
+    } on LlmException catch (error) {
+      if (error.failure != LlmFailure.formatError ||
+          !const {400, 422}.contains(error.status) ||
+          fields.remove('response_format') == null) {
+        rethrow;
+      }
+      return send(await _openAi(provider, request, sources, fields));
+    }
+  }
+
+  static Future<WireRequest> _openAi(
+    ProviderConfig provider,
+    ImageRequest request,
+    List<String> sources,
+    JsonMap fields,
+  ) async {
+    if (sources.isEmpty) {
+      return WireRequest.postJson(
+        apiUri(provider.baseUrl, const ['images', 'generations']),
+        fields,
+      );
+    }
+    final uri = apiUri(provider.baseUrl, const ['images', 'edits']);
+    if (profileOf(provider).id == 'openai') {
+      return WireRequest.postJson(uri, {
+        ...fields,
         'images': [
           for (final source in sources) {'image_url': source},
         ],
-    },
-  );
+      });
+    }
+    // Only OpenAI itself reads JSON here.
+    final form = http.MultipartRequest('POST', uri)
+      ..fields.addAll({
+        for (final MapEntry(:key, :value) in fields.entries) key: '$value',
+      });
+    for (final (index, source) in request.sources.indexed) {
+      final bytes = await bytesOf(source);
+      form.files.add(
+        http.MultipartFile.fromBytes(
+          sources.length == 1 ? 'image' : 'image[]',
+          bytes,
+          filename: 'picture-${index + 1}.${source.mimeType.split('/').last}',
+          // Without its type a picture is refused by some.
+          contentType: http.MultipartFile.fromBytes(
+            '',
+            const [],
+          ).contentType.change(mimeType: source.mimeType),
+        ),
+      );
+    }
+    final body = await form.finalize().toBytes();
+    return WireRequest('POST', uri, headers: form.headers, body: body);
+  }
 
   /// What each family of models takes, wherever it runs. A word that one does not
   /// know makes most servers refuse the request.

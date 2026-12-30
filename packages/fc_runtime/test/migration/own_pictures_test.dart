@@ -16,9 +16,7 @@ void main() {
       'update', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => server.close(force: true));
-    final asked = <String>[];
     server.listen((request) {
-      asked.add(request.uri.path);
       final isList = request.uri.path == '/v1/models';
       request.response
         ..statusCode = isList ? 200 : 404
@@ -84,11 +82,10 @@ void main() {
     ]);
     await first.close(grace: Duration.zero);
 
-    // Kept: the next start asks for nothing.
-    asked.clear();
+    // Kept: the next start knows it before the server has answered.
+    await server.close(force: true);
     final next = await open();
     expect(isOffered(next), isTrue);
     await next.close(grace: Duration.zero);
-    expect(asked, isEmpty);
   });
 }

@@ -166,6 +166,35 @@ void main() {
     expect(_choices(app), ['makeImages by den']);
   });
 
+  testWidgets('it is said when a chosen server can make none any more', (
+    tester,
+  ) async {
+    final app = accountsApp();
+    app.thisPhone.accounts.all.value = [
+      ...app.thisPhone.accounts.all.value,
+      accountNamed(
+        'den',
+        'Den',
+        isConnected: true,
+        isCustom: true,
+        baseUrl: Uri.parse('http://192.168.1.20:4000/v1'),
+      ),
+    ];
+    final setup = app.thisPhone.mediaWork.of(_pictures);
+    setup.value = const MediaSetup(
+      chosen: MediaChoice('den'),
+      providers: ['openai'],
+    );
+    await app.pump(tester, at: _list, look: tall);
+    expect(_says(words.accountsMediaGone('Den')), findsOneWidget);
+    setup.value = const MediaSetup(
+      chosen: MediaChoice('den'),
+      providers: ['openai', 'den'],
+    );
+    await tester.pumpAndSettle();
+    expect(_says(words.accountsMediaGone('Den')), findsNothing);
+  });
+
   testWidgets('without an account that can, one is added', (tester) async {
     final app = await _open(tester);
     expect(_says(words.accountsMediaNeeds), findsNWidgets(2));
