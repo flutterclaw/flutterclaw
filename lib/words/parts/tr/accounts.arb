@@ -68,6 +68,7 @@
   "accountsChangeServer": "Sunucu ayarlarını değiştir",
   "accountsDisconnect": "Bağlantıyı kes",
   "accountsDisconnectTitle": "{company} bağlantısı kesilsin mi?",
+  "accountsRemoveTitle": "{server} kaldırılsın mı?",
   "accountsDisconnectKey": "Anahtar bu telefondan silinir. Sohbetleriniz kalır.",
   "accountsDisconnectServer": "Sunucu ve anahtarı bu telefondan kaldırılır. Sohbetleriniz kalır.",
   "accountsDisconnectDefault": "Varsayılan modeliniz bunun modellerinden biri. Başka bir model seçene kadar ajanlarınız yanıt veremez.",

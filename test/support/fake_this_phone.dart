@@ -983,7 +983,14 @@ final class FakeAccounts implements Accounts {
   @override
   Future<void> disconnect(String providerId) async {
     await _calls.check('disconnect $providerId');
-    _set(providerId, isConnected: false);
+    if (_of(providerId).isCustom) {
+      all.value = [
+        for (final account in all.value)
+          if (account.id != providerId) account,
+      ];
+    } else {
+      _set(providerId, isConnected: false);
+    }
   }
 }
 

@@ -68,6 +68,7 @@
   "accountsChangeServer": "Servereinstellungen ändern",
   "accountsDisconnect": "Trennen",
   "accountsDisconnectTitle": "Verbindung zu {company} trennen?",
+  "accountsRemoveTitle": "{server} entfernen?",
   "accountsDisconnectKey": "Der Schlüssel wird von diesem Telefon gelöscht. Deine Chats bleiben.",
   "accountsDisconnectServer": "Der Server und sein Schlüssel werden von diesem Telefon entfernt. Deine Chats bleiben.",
   "accountsDisconnectDefault": "Dein Standardmodell läuft über dieses Konto. Deine Agenten können erst wieder antworten, wenn du ein anderes wählst.",

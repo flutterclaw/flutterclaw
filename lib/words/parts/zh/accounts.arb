@@ -68,6 +68,7 @@
   "accountsChangeServer": "更改服务器设置",
   "accountsDisconnect": "断开连接",
   "accountsDisconnectTitle": "断开与 {company} 的连接？",
+  "accountsRemoveTitle": "移除 {server}？",
   "accountsDisconnectKey": "密钥将从本机删除。你的对话会保留。",
   "accountsDisconnectServer": "该服务器及其密钥将从本机移除。你的对话会保留。",
   "accountsDisconnectDefault": "你的默认模型是它的模型之一。在你另选模型之前，智能体无法回答。",

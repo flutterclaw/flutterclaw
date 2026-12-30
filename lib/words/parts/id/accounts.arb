@@ -68,6 +68,7 @@
   "accountsChangeServer": "Ubah pengaturan server",
   "accountsDisconnect": "Putuskan",
   "accountsDisconnectTitle": "Putuskan koneksi ke {company}?",
+  "accountsRemoveTitle": "Hapus {server}?",
   "accountsDisconnectKey": "Kunci dihapus dari ponsel ini. Chat Anda tetap ada.",
   "accountsDisconnectServer": "Server dan kuncinya dihapus dari ponsel ini. Chat Anda tetap ada.",
   "accountsDisconnectDefault": "Model bawaan Anda berasal dari akun ini. Agen tidak bisa menjawab sampai Anda memilih model lain.",

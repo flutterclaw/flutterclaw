@@ -390,6 +390,11 @@ class WordsId extends Words {
   }
 
   @override
+  String accountsRemoveTitle(String server) {
+    return 'Hapus $server?';
+  }
+
+  @override
   String get accountsDisconnectKey =>
       'Kunci dihapus dari ponsel ini. Chat Anda tetap ada.';
 
@@ -14230,7 +14235,11 @@ class WordsId extends Words {
 
   @override
   String get welcomeNoteGoOnAbout =>
-      'Versi lama tidak pernah bertanya. Anda dapat mengubahnya di halaman setiap rutinitas. Di sana Anda juga dapat menentukan aplikasi yang boleh dijalankan rutinitas.';
+      'Versi lama tidak pernah bertanya. Anda dapat mengubahnya di halaman setiap rutinitas.';
+
+  @override
+  String get welcomeNoteGoOnApps =>
+      'Di sana Anda juga dapat menentukan aplikasi yang boleh dijalankan rutinitas.';
 
   @override
   String welcomeNoteAsks(String channel) {
@@ -14297,7 +14306,7 @@ class WordsId extends Words {
 
   @override
   String get welcomeNoteOffHeaders =>
-      'Butuh cara masuk yang tidak dimiliki versi ini.';
+      'Salah satu header-nya tidak dapat dikirim seperti yang tertulis. Buka layanan ini dan masukkan lagi header itu.';
 
   @override
   String welcomeNoteKey(String name) {

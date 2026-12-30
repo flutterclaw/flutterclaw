@@ -378,6 +378,11 @@ class WordsTh extends Words {
   }
 
   @override
+  String accountsRemoveTitle(String server) {
+    return 'เอา $server ออกใช่ไหม';
+  }
+
+  @override
   String get accountsDisconnectKey =>
       'คีย์จะถูกลบออกจากโทรศัพท์เครื่องนี้ แชทของคุณยังอยู่';
 
@@ -14086,7 +14091,11 @@ class WordsTh extends Words {
 
   @override
   String get welcomeNoteGoOnAbout =>
-      'เวอร์ชันเก่าไม่เคยถาม คุณเปลี่ยนได้ในหน้าของแต่ละกิจวัตร และระบุแอปที่กิจวัตรใช้งานได้ที่นั่นด้วย';
+      'เวอร์ชันเก่าไม่เคยถาม คุณเปลี่ยนได้ในหน้าของแต่ละกิจวัตร';
+
+  @override
+  String get welcomeNoteGoOnApps =>
+      'คุณยังระบุแอปที่กิจวัตรใช้งานได้ที่นั่นด้วย';
 
   @override
   String welcomeNoteAsks(String channel) {
@@ -14152,7 +14161,7 @@ class WordsTh extends Words {
 
   @override
   String get welcomeNoteOffHeaders =>
-      'ต้องมีการลงชื่อเข้าใช้ซึ่งเวอร์ชันนี้ไม่รองรับ';
+      'ส่งส่วนหัว (header) รายการหนึ่งตามที่เขียนไว้ไม่ได้ เปิดบริการแล้วป้อนส่วนหัวนั้นอีกครั้ง';
 
   @override
   String welcomeNoteKey(String name) {

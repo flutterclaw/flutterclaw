@@ -68,6 +68,7 @@
   "accountsChangeServer": "Serverinstellingen wijzigen",
   "accountsDisconnect": "Ontkoppelen",
   "accountsDisconnectTitle": "{company} ontkoppelen?",
+  "accountsRemoveTitle": "{server} verwijderen?",
   "accountsDisconnectKey": "De sleutel wordt van deze telefoon verwijderd. Je chats blijven.",
   "accountsDisconnectServer": "De server en de sleutel ervan worden van deze telefoon verwijderd. Je chats blijven.",
   "accountsDisconnectDefault": "Je standaardmodel is een van deze modellen. Je agents kunnen niet antwoorden tot je een ander kiest.",

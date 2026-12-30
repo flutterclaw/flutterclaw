@@ -68,6 +68,7 @@
   "accountsChangeServer": "Cambiar datos del servidor",
   "accountsDisconnect": "Desconectar",
   "accountsDisconnectTitle": "¿Desconectar {company}?",
+  "accountsRemoveTitle": "¿Quitar {server}?",
   "accountsDisconnectKey": "La clave se elimina de este teléfono. Tus chats se conservan.",
   "accountsDisconnectServer": "El servidor y su clave se quitan de este teléfono. Tus chats se conservan.",
   "accountsDisconnectDefault": "Tu modelo predeterminado es uno de los suyos. Tus agentes no podrán responder hasta que elijas otro.",

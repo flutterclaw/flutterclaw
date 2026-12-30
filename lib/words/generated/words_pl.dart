@@ -397,6 +397,11 @@ class WordsPl extends Words {
   }
 
   @override
+  String accountsRemoveTitle(String server) {
+    return 'Usunąć: $server?';
+  }
+
+  @override
   String get accountsDisconnectKey =>
       'Klucz zostanie usunięty z tego telefonu. Twoje czaty zostaną.';
 
@@ -14479,7 +14484,11 @@ class WordsPl extends Words {
 
   @override
   String get welcomeNoteGoOnAbout =>
-      'Stara wersja nigdy nie pytała. Możesz to zmienić na stronie każdej rutyny. Tam możesz też wskazać aplikacje, które rutyna może obsługiwać.';
+      'Stara wersja nigdy nie pytała. Możesz to zmienić na stronie każdej rutyny.';
+
+  @override
+  String get welcomeNoteGoOnApps =>
+      'Tam możesz też wskazać aplikacje, które rutyna może obsługiwać.';
 
   @override
   String welcomeNoteAsks(String channel) {
@@ -14546,7 +14555,7 @@ class WordsPl extends Words {
 
   @override
   String get welcomeNoteOffHeaders =>
-      'Wymaga logowania, którego ta wersja nie obsługuje.';
+      'Jednego z nagłówków nie można wysłać w postaci, w jakiej jest zapisany. Otwórz usługę i wpisz ten nagłówek ponownie.';
 
   @override
   String welcomeNoteKey(String name) {

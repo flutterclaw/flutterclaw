@@ -68,6 +68,7 @@
   "accountsChangeServer": "تغيير إعدادات الخادم",
   "accountsDisconnect": "إلغاء الربط",
   "accountsDisconnectTitle": "إلغاء ربط {company}؟",
+  "accountsRemoveTitle": "إزالة {server}؟",
   "accountsDisconnectKey": "يُحذف المفتاح من هذا الهاتف. تبقى محادثاتك.",
   "accountsDisconnectServer": "يُزال الخادم ومفتاحه من هذا الهاتف. تبقى محادثاتك.",
   "accountsDisconnectDefault": "نموذجك الافتراضي من نماذجه. لن يتمكن وكلاؤك من الرد حتى تختار نموذجًا آخر.",

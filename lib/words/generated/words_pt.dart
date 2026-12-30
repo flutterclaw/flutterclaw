@@ -384,6 +384,11 @@ class WordsPt extends Words {
   }
 
   @override
+  String accountsRemoveTitle(String server) {
+    return 'Remover $server?';
+  }
+
+  @override
   String get accountsDisconnectKey =>
       'A chave é excluída deste celular. Suas conversas ficam.';
 
@@ -14390,7 +14395,11 @@ class WordsPt extends Words {
 
   @override
   String get welcomeNoteGoOnAbout =>
-      'A versão antiga nunca perguntava. Você pode mudar isso na página de cada rotina. Lá você também pode indicar os apps que uma rotina pode operar.';
+      'A versão antiga nunca perguntava. Você pode mudar isso na página de cada rotina.';
+
+  @override
+  String get welcomeNoteGoOnApps =>
+      'Lá você também pode indicar os apps que uma rotina pode operar.';
 
   @override
   String welcomeNoteAsks(String channel) {
@@ -14456,7 +14465,8 @@ class WordsPt extends Words {
       'O endereço não é criptografado, então outras pessoas poderiam ler o que você envia.';
 
   @override
-  String get welcomeNoteOffHeaders => 'Exige um login que esta versão não tem.';
+  String get welcomeNoteOffHeaders =>
+      'Um dos cabeçalhos não pode ser enviado como está escrito. Abra o serviço e digite esse cabeçalho de novo.';
 
   @override
   String welcomeNoteKey(String name) {

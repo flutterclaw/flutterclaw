@@ -68,6 +68,7 @@
   "accountsChangeServer": "Modifier le serveur",
   "accountsDisconnect": "Déconnecter",
   "accountsDisconnectTitle": "Déconnecter {company} ?",
+  "accountsRemoveTitle": "Retirer {server} ?",
   "accountsDisconnectKey": "La clé est supprimée de ce téléphone. Vos discussions restent.",
   "accountsDisconnectServer": "Le serveur et sa clé sont retirés de ce téléphone. Vos discussions restent.",
   "accountsDisconnectDefault": "Votre modèle par défaut est l’un de ses modèles. Vos agents ne pourront pas répondre tant que vous n’en aurez pas choisi un autre.",

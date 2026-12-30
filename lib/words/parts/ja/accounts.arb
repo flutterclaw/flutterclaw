@@ -68,6 +68,7 @@
   "accountsChangeServer": "サーバー設定を変更",
   "accountsDisconnect": "接続を解除",
   "accountsDisconnectTitle": "{company}の接続を解除しますか？",
+  "accountsRemoveTitle": "{server}を削除しますか？",
   "accountsDisconnectKey": "キーはこのスマートフォンから削除されます。チャットは残ります。",
   "accountsDisconnectServer": "サーバーとそのキーはこのスマートフォンから削除されます。チャットは残ります。",
   "accountsDisconnectDefault": "デフォルトのモデルはこのアカウントのものです。別のモデルを選ぶまで、エージェントは応答できません。",

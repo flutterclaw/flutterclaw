@@ -68,6 +68,7 @@
   "accountsChangeServer": "เปลี่ยนการตั้งค่าเซิร์ฟเวอร์",
   "accountsDisconnect": "ยกเลิกการเชื่อมต่อ",
   "accountsDisconnectTitle": "ยกเลิกการเชื่อมต่อ {company} ใช่ไหม",
+  "accountsRemoveTitle": "เอา {server} ออกใช่ไหม",
   "accountsDisconnectKey": "คีย์จะถูกลบออกจากโทรศัพท์เครื่องนี้ แชทของคุณยังอยู่",
   "accountsDisconnectServer": "เซิร์ฟเวอร์และคีย์จะถูกเอาออกจากโทรศัพท์เครื่องนี้ แชทของคุณยังอยู่",
   "accountsDisconnectDefault": "โมเดลเริ่มต้นเป็นหนึ่งในโมเดลของบัญชีนี้ เอเจนต์จะตอบไม่ได้จนกว่าคุณจะเลือกโมเดลอื่น",

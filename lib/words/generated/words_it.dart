@@ -389,6 +389,11 @@ class WordsIt extends Words {
   }
 
   @override
+  String accountsRemoveTitle(String server) {
+    return 'Rimuovere $server?';
+  }
+
+  @override
   String get accountsDisconnectKey =>
       'La chiave viene eliminata da questo telefono. Le chat restano.';
 
@@ -14331,7 +14336,11 @@ class WordsIt extends Words {
 
   @override
   String get welcomeNoteGoOnAbout =>
-      'La vecchia versione non chiedeva mai. Puoi cambiarlo nella pagina di ogni routine. Lì puoi anche indicare le app che una routine può usare.';
+      'La vecchia versione non chiedeva mai. Puoi cambiarlo nella pagina di ogni routine.';
+
+  @override
+  String get welcomeNoteGoOnApps =>
+      'Lì puoi anche indicare le app che una routine può usare.';
 
   @override
   String welcomeNoteAsks(String channel) {
@@ -14398,7 +14407,7 @@ class WordsIt extends Words {
 
   @override
   String get welcomeNoteOffHeaders =>
-      'Richiede un accesso che questa versione non ha.';
+      'Uno dei suoi header non può essere inviato così com’è scritto. Apri il servizio e inserisci di nuovo quell’header.';
 
   @override
   String welcomeNoteKey(String name) {

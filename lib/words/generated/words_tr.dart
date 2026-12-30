@@ -392,6 +392,11 @@ class WordsTr extends Words {
   }
 
   @override
+  String accountsRemoveTitle(String server) {
+    return '$server kaldırılsın mı?';
+  }
+
+  @override
   String get accountsDisconnectKey =>
       'Anahtar bu telefondan silinir. Sohbetleriniz kalır.';
 
@@ -14296,7 +14301,11 @@ class WordsTr extends Words {
 
   @override
   String get welcomeNoteGoOnAbout =>
-      'Eski sürüm hiç sormazdı. Bunu her rutinin sayfasında değiştirebilirsiniz. Bir rutinin kullanabileceği uygulamaları da orada belirtebilirsiniz.';
+      'Eski sürüm hiç sormazdı. Bunu her rutinin sayfasında değiştirebilirsiniz.';
+
+  @override
+  String get welcomeNoteGoOnApps =>
+      'Bir rutinin kullanabileceği uygulamaları da orada belirtebilirsiniz.';
 
   @override
   String welcomeNoteAsks(String channel) {
@@ -14363,7 +14372,7 @@ class WordsTr extends Words {
 
   @override
   String get welcomeNoteOffHeaders =>
-      'Bu sürümde bulunmayan bir oturum açma yöntemi gerektiriyor.';
+      'Header’larından biri yazıldığı gibi gönderilemiyor. Hizmeti açın ve o header’ı yeniden girin.';
 
   @override
   String welcomeNoteKey(String name) {

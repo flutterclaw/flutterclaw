@@ -68,6 +68,7 @@
   "accountsChangeServer": "Zmień ustawienia serwera",
   "accountsDisconnect": "Odłącz",
   "accountsDisconnectTitle": "Odłączyć {company}?",
+  "accountsRemoveTitle": "Usunąć: {server}?",
   "accountsDisconnectKey": "Klucz zostanie usunięty z tego telefonu. Twoje czaty zostaną.",
   "accountsDisconnectServer": "Serwer i jego klucz zostaną usunięte z tego telefonu. Twoje czaty zostaną.",
   "accountsDisconnectDefault": "Twój model domyślny to jeden z modeli tego konta. Agenci nie będą mogli odpowiadać, dopóki nie wybierzesz innego.",

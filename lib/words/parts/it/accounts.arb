@@ -68,6 +68,7 @@
   "accountsChangeServer": "Modifica impostazioni server",
   "accountsDisconnect": "Scollega",
   "accountsDisconnectTitle": "Scollegare {company}?",
+  "accountsRemoveTitle": "Rimuovere {server}?",
   "accountsDisconnectKey": "La chiave viene eliminata da questo telefono. Le chat restano.",
   "accountsDisconnectServer": "Il server e la sua chiave vengono rimossi da questo telefono. Le chat restano.",
   "accountsDisconnectDefault": "Il tuo modello predefinito è uno dei suoi modelli. I tuoi agenti non possono rispondere finché non ne scegli un altro.",

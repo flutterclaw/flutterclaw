@@ -371,6 +371,11 @@ class WordsZh extends Words {
   }
 
   @override
+  String accountsRemoveTitle(String server) {
+    return '移除 $server？';
+  }
+
+  @override
   String get accountsDisconnectKey => '密钥将从本机删除。你的对话会保留。';
 
   @override
@@ -13576,8 +13581,10 @@ class WordsZh extends Words {
   String get welcomeNoteGoOn => '你的定时任务可以继续做以前做的事';
 
   @override
-  String get welcomeNoteGoOnAbout =>
-      '旧版本从不询问。你可以在每个定时任务的页面上更改。也可以在那里指定定时任务可以操作的应用。';
+  String get welcomeNoteGoOnAbout => '旧版本从不询问。你可以在每个定时任务的页面上更改。';
+
+  @override
+  String get welcomeNoteGoOnApps => '你也可以在那里指定定时任务可以操作的应用。';
 
   @override
   String welcomeNoteAsks(String channel) {
@@ -13638,7 +13645,7 @@ class WordsZh extends Words {
   String get welcomeNoteOffAddress => '它的地址未加密，别人可能读到你发送的内容。';
 
   @override
-  String get welcomeNoteOffHeaders => '它需要本版本不支持的登录方式。';
+  String get welcomeNoteOffHeaders => '它的一个请求头无法按现在的写法发送。请打开该服务，重新输入这个请求头。';
 
   @override
   String welcomeNoteKey(String name) {

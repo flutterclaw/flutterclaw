@@ -372,6 +372,11 @@ class WordsJa extends Words {
   }
 
   @override
+  String accountsRemoveTitle(String server) {
+    return '$serverを削除しますか？';
+  }
+
+  @override
   String get accountsDisconnectKey => 'キーはこのスマートフォンから削除されます。チャットは残ります。';
 
   @override
@@ -13813,8 +13818,10 @@ class WordsJa extends Words {
   String get welcomeNoteGoOn => 'ルーティンはこれまでと同じことを続けられます';
 
   @override
-  String get welcomeNoteGoOnAbout =>
-      '旧バージョンは確認しませんでした。各ルーティンのページで変更できます。ルーティンが操作してよいアプリもそこで指定できます。';
+  String get welcomeNoteGoOnAbout => '旧バージョンは確認しませんでした。各ルーティンのページで変更できます。';
+
+  @override
+  String get welcomeNoteGoOnApps => 'ルーティンが操作してよいアプリもそこで指定できます。';
 
   @override
   String welcomeNoteAsks(String channel) {
@@ -13876,7 +13883,8 @@ class WordsJa extends Words {
   String get welcomeNoteOffAddress => '接続が暗号化されないアドレスのため、送る内容を他人に読まれるおそれがあります。';
 
   @override
-  String get welcomeNoteOffHeaders => 'このバージョンにはないサインイン方法が必要です。';
+  String get welcomeNoteOffHeaders =>
+      'ヘッダーの1つが、今の書き方のままでは送信できません。サービスを開いて、そのヘッダーを入力し直してください。';
 
   @override
   String welcomeNoteKey(String name) {

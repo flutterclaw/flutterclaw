@@ -68,6 +68,7 @@
   "accountsChangeServer": "Đổi cài đặt máy chủ",
   "accountsDisconnect": "Ngắt kết nối",
   "accountsDisconnectTitle": "Ngắt kết nối {company}?",
+  "accountsRemoveTitle": "Gỡ {server}?",
   "accountsDisconnectKey": "Khóa sẽ bị xóa khỏi điện thoại này. Đoạn chat vẫn còn.",
   "accountsDisconnectServer": "Máy chủ và khóa của máy chủ sẽ bị gỡ khỏi điện thoại này. Đoạn chat vẫn còn.",
   "accountsDisconnectDefault": "Mô hình mặc định là một mô hình của tài khoản này. Trợ lý không trả lời được cho đến khi bạn chọn mô hình khác.",

@@ -38,18 +38,140 @@ class AccountPage extends ConsumerWidget {
         .watch(context)
         .where((view) => view.id == providerId)
         .firstOrNull;
+    // From here, because this context outlives the connection.
+    void leave() {
+      if (context.mounted) context.leave();
+    }
+
     return PhoneGate(
       title: account?.name ?? context.words.accountsTitle,
-      child: account == null || !account.isConfigured
-          ? _NotConnected(account: account)
-          : _Account(
-              key: ValueKey(account.id),
-              account: account,
-              // From here, because this context outlives the connection.
-              onDisconnected: () {
-                if (context.mounted) context.leave();
-              },
+      child: switch (account) {
+        final account? when account.isConfigured => _Account(
+          key: ValueKey(account.id),
+          account: account,
+          onDisconnected: leave,
+        ),
+        final account? when account.isCustom => _ServerOff(
+          account: account,
+          onRemoved: leave,
+        ),
+        _ => _NotConnected(account: account),
+      },
+    );
+  }
+}
+
+/// Asks before [account] goes from this phone, and says what no longer works
+/// then.
+Future<bool> _isSure(
+  BuildContext context,
+  ThisPhone phone,
+  ProviderView account,
+) {
+  final words = context.words;
+  final losses = Losses(
+    account.id,
+    phone.accounts.models.value,
+    phone.agents.all.value,
+    hasOther: phone.accounts.all.value.any(
+      (view) => view.isConfigured && view.id != account.id,
+    ),
+  );
+  return showFcConfirm(
+    context,
+    title: account.isConfigured
+        ? words.accountsDisconnectTitle(account.name)
+        : words.accountsRemoveTitle(account.name),
+    message: [
+      if (account.isCustom)
+        words.accountsDisconnectServer
+      else
+        words.accountsDisconnectKey,
+      if (losses.isDefault)
+        losses.hasOther
+            ? words.accountsDisconnectNext
+            : words.accountsDisconnectDefault,
+      if (losses.agents case [final agent])
+        words.accountsDisconnectAgent(agent)
+      else if (losses.agents.isNotEmpty)
+        words.accountsDisconnectAgents(losses.agents.length),
+      if (losses.fallbacks > 0) words.accountsDisconnectFallbacks,
+    ].join('\n'),
+    confirm: account.isConfigured ? words.accountsDisconnect : words.appRemove,
+    destructive: true,
+  );
+}
+
+/// A server of one's own that is off, such as one whose address of version 1 this
+/// version does not take. It has kept its name, its key and the agents that use
+/// it.
+class _ServerOff extends ConsumerStatefulWidget {
+  const _ServerOff({required this.account, required this.onRemoved});
+
+  final ProviderView account;
+  final VoidCallback onRemoved;
+
+  @override
+  ConsumerState<_ServerOff> createState() => _ServerOffState();
+}
+
+class _ServerOffState extends ConsumerState<_ServerOff> with Acting, NameInBar {
+  Future<void> _remove() async {
+    final account = widget.account;
+    final phone = ref.read(thisPhoneProvider);
+    if (!await _isSure(context, phone, account) || !mounted) return;
+    final onRemoved = widget.onRemoved;
+    await act(() async {
+      await phone.accounts.disconnect(account.id);
+      onRemoved();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.words;
+    final account = widget.account;
+    const health = AccountHealth.notConnected;
+    return FcPage(
+      title: inBar(account.name),
+      grouped: true,
+      controller: scroll,
+      slivers: [
+        SliverToBoxAdapter(
+          child: PageHead(
+            key: headKey,
+            nameKey: nameKey,
+            art: Mark.provider(
+              account.id,
+              name: account.name,
+              size: PageHead.artSize,
             ),
+            title: account.name,
+            state: words.accountState(health),
+            tone: toneOf(health),
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: FcSection(
+            footer: '${account.baseUrl}',
+            children: [
+              FcButtonRow(
+                label: words.accountsConnect,
+                icon: FcIcon.key,
+                onPressed: () => context.cover(AddAccountCover(account.id)),
+              ),
+              FcButtonRow(
+                label: words.appRemove,
+                icon: FcIcon.delete,
+                destructive: true,
+                busy: isBusy(),
+                onPressed: () => unawaited(_remove()),
+              ),
+            ],
+          ),
+        ),
+        const SliverSafeArea(top: false, sliver: SliverToBoxAdapter()),
+      ],
     );
   }
 }
@@ -132,42 +254,12 @@ class _AccountState extends ConsumerState<_Account> with Acting, NameInBar {
       context.words.companyTrouble(trouble, widget.account.name);
 
   Future<void> _disconnect() async {
-    final words = context.words;
     final account = widget.account;
     final phone = ref.read(thisPhoneProvider);
-    final losses = Losses(
-      account.id,
-      phone.accounts.models.value,
-      phone.agents.all.value,
-      hasOther: phone.accounts.all.value.any(
-        (view) => view.isConfigured && view.id != account.id,
-      ),
-    );
-    final sure = await showFcConfirm(
-      context,
-      title: words.accountsDisconnectTitle(account.name),
-      message: [
-        if (account.isCustom)
-          words.accountsDisconnectServer
-        else
-          words.accountsDisconnectKey,
-        if (losses.isDefault)
-          losses.hasOther
-              ? words.accountsDisconnectNext
-              : words.accountsDisconnectDefault,
-        if (losses.agents case [final agent])
-          words.accountsDisconnectAgent(agent)
-        else if (losses.agents.isNotEmpty)
-          words.accountsDisconnectAgents(losses.agents.length),
-        if (losses.fallbacks > 0) words.accountsDisconnectFallbacks,
-      ].join('\n'),
-      confirm: words.accountsDisconnect,
-      destructive: true,
-    );
-    if (!sure || !mounted) return;
+    if (!await _isSure(context, phone, account) || !mounted) return;
     final onDisconnected = widget.onDisconnected;
     await act(() async {
-      await _accounts.disconnect(account.id);
+      await phone.accounts.disconnect(account.id);
       onDisconnected();
     }, key: 'disconnect');
   }

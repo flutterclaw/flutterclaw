@@ -68,6 +68,7 @@
   "accountsChangeServer": "Změnit nastavení serveru",
   "accountsDisconnect": "Odpojit",
   "accountsDisconnectTitle": "Odpojit účet {company}?",
+  "accountsRemoveTitle": "Odebrat {server}?",
   "accountsDisconnectKey": "Klíč se smaže z tohoto telefonu. Vaše chaty zůstanou.",
   "accountsDisconnectServer": "Server a jeho klíč se odeberou z tohoto telefonu. Vaše chaty zůstanou.",
   "accountsDisconnectDefault": "Váš výchozí model je jedním z jeho modelů. Agenti nebudou moct odpovídat, dokud nevyberete jiný.",

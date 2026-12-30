@@ -385,6 +385,11 @@ class WordsHi extends Words {
   }
 
   @override
+  String accountsRemoveTitle(String server) {
+    return '$server को हटाएँ?';
+  }
+
+  @override
   String get accountsDisconnectKey =>
       'कुंजी इस फ़ोन से मिटा दी जाती है। आपकी चैट बनी रहती हैं।';
 
@@ -14265,7 +14270,11 @@ class WordsHi extends Words {
 
   @override
   String get welcomeNoteGoOnAbout =>
-      'पुराना वर्शन कभी नहीं पूछता था। आप इसे हर रूटीन के पेज पर बदल सकते हैं। वहाँ आप यह भी बता सकते हैं कि रूटीन कौन से ऐप चला सकता है।';
+      'पुराना वर्शन कभी नहीं पूछता था। आप इसे हर रूटीन के पेज पर बदल सकते हैं।';
+
+  @override
+  String get welcomeNoteGoOnApps =>
+      'वहाँ आप यह भी बता सकते हैं कि रूटीन कौन से ऐप चला सकता है।';
 
   @override
   String welcomeNoteAsks(String channel) {
@@ -14331,7 +14340,7 @@ class WordsHi extends Words {
 
   @override
   String get welcomeNoteOffHeaders =>
-      'इसे ऐसे साइन इन की ज़रूरत है जो इस वर्शन में नहीं है।';
+      'इसका एक हेडर जैसा लिखा है, वैसा भेजा नहीं जा सकता। सेवा खोलें और वह हेडर फिर से डालें।';
 
   @override
   String welcomeNoteKey(String name) {

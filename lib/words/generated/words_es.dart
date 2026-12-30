@@ -385,6 +385,11 @@ class WordsEs extends Words {
   }
 
   @override
+  String accountsRemoveTitle(String server) {
+    return '¿Quitar $server?';
+  }
+
+  @override
   String get accountsDisconnectKey =>
       'La clave se elimina de este teléfono. Tus chats se conservan.';
 
@@ -14305,7 +14310,11 @@ class WordsEs extends Words {
 
   @override
   String get welcomeNoteGoOnAbout =>
-      'La versión anterior nunca preguntaba. Puedes cambiarlo en la página de cada rutina. Allí también puedes indicar las apps que una rutina puede manejar.';
+      'La versión anterior nunca preguntaba. Puedes cambiarlo en la página de cada rutina.';
+
+  @override
+  String get welcomeNoteGoOnApps =>
+      'Allí también puedes indicar las apps que una rutina puede manejar.';
 
   @override
   String welcomeNoteAsks(String channel) {
@@ -14372,7 +14381,7 @@ class WordsEs extends Words {
 
   @override
   String get welcomeNoteOffHeaders =>
-      'Necesita un inicio de sesión que esta versión no tiene.';
+      'Uno de sus encabezados no se puede enviar tal como está escrito. Abre el servicio y vuelve a escribir ese encabezado.';
 
   @override
   String welcomeNoteKey(String name) {

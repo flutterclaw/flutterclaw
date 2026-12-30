@@ -395,6 +395,11 @@ class WordsRu extends Words {
   }
 
   @override
+  String accountsRemoveTitle(String server) {
+    return 'Убрать сервер $server?';
+  }
+
+  @override
   String get accountsDisconnectKey =>
       'Ключ будет удалён с этого телефона. Чаты останутся.';
 
@@ -14473,7 +14478,11 @@ class WordsRu extends Words {
 
   @override
   String get welcomeNoteGoOnAbout =>
-      'Старая версия никогда не спрашивала. Это можно изменить на странице каждого сценария. Там же можно указать приложения, которыми сценарий может управлять.';
+      'Старая версия никогда не спрашивала. Это можно изменить на странице каждого сценария.';
+
+  @override
+  String get welcomeNoteGoOnApps =>
+      'Там же можно указать приложения, которыми сценарий может управлять.';
 
   @override
   String welcomeNoteAsks(String channel) {
@@ -14540,7 +14549,7 @@ class WordsRu extends Words {
 
   @override
   String get welcomeNoteOffHeaders =>
-      'Нужен способ входа, которого в этой версии нет.';
+      'Один из заголовков нельзя отправить в том виде, в котором он записан. Откройте сервис и введите этот заголовок заново.';
 
   @override
   String welcomeNoteKey(String name) {

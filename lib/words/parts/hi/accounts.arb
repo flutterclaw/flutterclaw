@@ -68,6 +68,7 @@
   "accountsChangeServer": "सर्वर की सेटिंग बदलें",
   "accountsDisconnect": "डिस्कनेक्ट करें",
   "accountsDisconnectTitle": "{company} को डिस्कनेक्ट करें?",
+  "accountsRemoveTitle": "{server} को हटाएँ?",
   "accountsDisconnectKey": "कुंजी इस फ़ोन से मिटा दी जाती है। आपकी चैट बनी रहती हैं।",
   "accountsDisconnectServer": "सर्वर और उसकी कुंजी इस फ़ोन से हटा दी जाती हैं। आपकी चैट बनी रहती हैं।",
   "accountsDisconnectDefault": "आपका डिफ़ॉल्ट मॉडल इसी के मॉडल में से है। जब तक आप दूसरा नहीं चुनते, आपके एजेंट जवाब नहीं दे सकते।",

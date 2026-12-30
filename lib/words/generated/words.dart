@@ -790,6 +790,12 @@ abstract class Words {
   /// **'Disconnect {company}?'**
   String accountsDisconnectTitle(String company);
 
+  /// server is one of the user’s own, by the name they gave it. It is not connected
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {server}?'**
+  String accountsRemoveTitle(String server);
+
   /// No description provided for @accountsDisconnectKey.
   ///
   /// In en, this message translates to:
@@ -22699,8 +22705,14 @@ abstract class Words {
   /// No description provided for @welcomeNoteGoOnAbout.
   ///
   /// In en, this message translates to:
-  /// **'The old version never asked. You can change it on the page of each routine. There you can also name the apps a routine may operate.'**
+  /// **'The old version never asked. You can change it on the page of each routine.'**
   String get welcomeNoteGoOnAbout;
+
+  /// Comes right after welcomeNoteGoOnAbout, on phones where an agent can operate other apps. “There” is the page of the routine
+  ///
+  /// In en, this message translates to:
+  /// **'There you can also name the apps a routine may operate.'**
+  String get welcomeNoteGoOnApps;
 
   /// {channel} is a messenger, such as Telegram
   ///
@@ -22786,10 +22798,10 @@ abstract class Words {
   /// **'Its address is not encrypted, so others could read what you send.'**
   String get welcomeNoteOffAddress;
 
-  /// No description provided for @welcomeNoteOffHeaders.
+  /// Below welcomeNoteOff, about a service. Headers are those of HTTP, as in servicesHeaders. “It” in the second sentence is the header
   ///
   /// In en, this message translates to:
-  /// **'It needs a sign-in that this version doesn’t have.'**
+  /// **'One of its headers can’t be sent as it is written. Open the service and enter it again.'**
   String get welcomeNoteOffHeaders;
 
   /// {name} is an AI provider, a messenger or a service

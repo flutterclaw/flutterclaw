@@ -107,6 +107,8 @@
   "accountsDisconnect": "Disconnect",
   "accountsDisconnectTitle": "Disconnect {company}?",
   "@accountsDisconnectTitle": {"description": "company is an AI provider, such as “OpenAI”, or a server the user named", "placeholders": {"company": {"type": "String"}}},
+  "accountsRemoveTitle": "Remove {server}?",
+  "@accountsRemoveTitle": {"description": "server is one of the user’s own, by the name they gave it. It is not connected", "placeholders": {"server": {"type": "String"}}},
   "accountsDisconnectKey": "The key is deleted from this phone. Your chats stay.",
   "accountsDisconnectServer": "The server and its key are removed from this phone. Your chats stay.",
   "accountsDisconnectDefault": "Your default model is one of its models. Your agents can’t answer until you choose another one.",

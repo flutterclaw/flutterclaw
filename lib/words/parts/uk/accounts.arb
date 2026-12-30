@@ -68,6 +68,7 @@
   "accountsChangeServer": "Змінити налаштування сервера",
   "accountsDisconnect": "Відключити",
   "accountsDisconnectTitle": "Відключити {company}?",
+  "accountsRemoveTitle": "Прибрати {server}?",
   "accountsDisconnectKey": "Ключ буде видалено з цього телефона. Чати лишаться.",
   "accountsDisconnectServer": "Сервер і його ключ буде прибрано з цього телефона. Чати лишаться.",
   "accountsDisconnectDefault": "Ваша модель за замовчуванням — із цього облікового запису. Агенти не зможуть відповідати, доки ви не виберете іншу.",

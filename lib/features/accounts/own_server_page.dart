@@ -164,7 +164,9 @@ class _OwnServerPageState extends ConsumerState<OwnServerPage> with Acting {
       bottom: BottomAction(
         trouble: isAboutKey ? null : refused,
         child: FcButton(
-          label: isNew ? words.accountsConnect : words.appSave,
+          label: _old?.isConfigured ?? false
+              ? words.appSave
+              : words.accountsConnect,
           size: FcButtonSize.large,
           expand: true,
           busy: isBusy(),
@@ -183,9 +185,11 @@ class _OwnServerPageState extends ConsumerState<OwnServerPage> with Acting {
                     color: context.colors.textSecondary,
                   )
                 : null,
-            title: isNew
-                ? words.accountsConnectOwnServer
-                : words.accountsChangeServer,
+            title: switch (_old) {
+              null => words.accountsConnectOwnServer,
+              ProviderView(isConfigured: true) => words.accountsChangeServer,
+              ProviderView(:final name) => words.accountsConnectCompany(name),
+            },
           ),
         ),
         if (isNew)

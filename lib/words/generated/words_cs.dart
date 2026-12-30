@@ -393,6 +393,11 @@ class WordsCs extends Words {
   }
 
   @override
+  String accountsRemoveTitle(String server) {
+    return 'Odebrat $server?';
+  }
+
+  @override
   String get accountsDisconnectKey =>
       'Klíč se smaže z tohoto telefonu. Vaše chaty zůstanou.';
 
@@ -14421,7 +14426,11 @@ class WordsCs extends Words {
 
   @override
   String get welcomeNoteGoOnAbout =>
-      'Stará verze se nikdy neptala. Změnit to můžete na stránce každé rutiny. Tam také můžete určit aplikace, které smí rutina ovládat.';
+      'Stará verze se nikdy neptala. Změnit to můžete na stránce každé rutiny.';
+
+  @override
+  String get welcomeNoteGoOnApps =>
+      'Tam také můžete určit aplikace, které smí rutina ovládat.';
 
   @override
   String welcomeNoteAsks(String channel) {
@@ -14487,7 +14496,7 @@ class WordsCs extends Words {
 
   @override
   String get welcomeNoteOffHeaders =>
-      'Vyžaduje přihlášení, které tato verze nemá.';
+      'Jednu z hlaviček nelze odeslat tak, jak je zapsaná. Otevřete službu a zadejte hlavičku znovu.';
 
   @override
   String welcomeNoteKey(String name) {

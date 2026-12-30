@@ -68,6 +68,7 @@
   "accountsChangeServer": "Mudar ajustes do servidor",
   "accountsDisconnect": "Desconectar",
   "accountsDisconnectTitle": "Desconectar {company}?",
+  "accountsRemoveTitle": "Remover {server}?",
   "accountsDisconnectKey": "A chave é excluída deste celular. Suas conversas ficam.",
   "accountsDisconnectServer": "O servidor e a chave dele são removidos deste celular. Suas conversas ficam.",
   "accountsDisconnectDefault": "Seu modelo padrão é um dos modelos desta conta. Seus agentes não conseguem responder até você escolher outro.",

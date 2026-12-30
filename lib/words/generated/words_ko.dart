@@ -372,6 +372,11 @@ class WordsKo extends Words {
   }
 
   @override
+  String accountsRemoveTitle(String server) {
+    return '$server 서버를 제거할까요?';
+  }
+
+  @override
   String get accountsDisconnectKey => '키가 이 휴대폰에서 삭제돼요. 채팅은 그대로 남아요.';
 
   @override
@@ -13819,8 +13824,10 @@ class WordsKo extends Words {
   String get welcomeNoteGoOn => '루틴은 하던 일을 계속할 수 있어요';
 
   @override
-  String get welcomeNoteGoOnAbout =>
-      '이전 버전은 묻지 않았어요. 각 루틴의 페이지에서 바꿀 수 있어요. 루틴이 조작해도 되는 앱도 거기에서 정할 수 있어요.';
+  String get welcomeNoteGoOnAbout => '이전 버전은 묻지 않았어요. 각 루틴의 페이지에서 바꿀 수 있어요.';
+
+  @override
+  String get welcomeNoteGoOnApps => '루틴이 조작해도 되는 앱도 거기에서 정할 수 있어요.';
 
   @override
   String welcomeNoteAsks(String channel) {
@@ -13883,7 +13890,8 @@ class WordsKo extends Words {
       '주소가 암호화되지 않아서 내가 보내는 내용을 다른 사람이 읽을 수 있어요.';
 
   @override
-  String get welcomeNoteOffHeaders => '이 버전에 없는 로그인 방식이 필요해요.';
+  String get welcomeNoteOffHeaders =>
+      '헤더 하나를 지금 적힌 그대로는 보낼 수 없어요. 서비스를 열고 그 헤더를 다시 입력하세요.';
 
   @override
   String welcomeNoteKey(String name) {

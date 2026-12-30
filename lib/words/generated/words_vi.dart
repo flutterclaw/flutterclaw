@@ -386,6 +386,11 @@ class WordsVi extends Words {
   }
 
   @override
+  String accountsRemoveTitle(String server) {
+    return 'Gỡ $server?';
+  }
+
+  @override
   String get accountsDisconnectKey =>
       'Khóa sẽ bị xóa khỏi điện thoại này. Đoạn chat vẫn còn.';
 
@@ -14183,7 +14188,11 @@ class WordsVi extends Words {
 
   @override
   String get welcomeNoteGoOnAbout =>
-      'Phiên bản cũ không bao giờ hỏi. Bạn có thể thay đổi điều này trên trang của từng việc. Ở đó bạn cũng có thể chỉ định những ứng dụng mà việc đó được điều khiển.';
+      'Phiên bản cũ không bao giờ hỏi. Bạn có thể thay đổi điều này trên trang của từng việc.';
+
+  @override
+  String get welcomeNoteGoOnApps =>
+      'Ở đó bạn cũng có thể chỉ định những ứng dụng mà việc đó được điều khiển.';
 
   @override
   String welcomeNoteAsks(String channel) {
@@ -14250,7 +14259,7 @@ class WordsVi extends Words {
 
   @override
   String get welcomeNoteOffHeaders =>
-      'Cần một kiểu đăng nhập mà phiên bản này không có.';
+      'Một header của dịch vụ này không gửi được theo cách đã ghi. Hãy mở dịch vụ và nhập lại header đó.';
 
   @override
   String welcomeNoteKey(String name) {

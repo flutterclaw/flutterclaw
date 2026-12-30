@@ -68,6 +68,7 @@
   "accountsChangeServer": "서버 설정 변경",
   "accountsDisconnect": "연결 해제",
   "accountsDisconnectTitle": "{company} 연결을 해제할까요?",
+  "accountsRemoveTitle": "{server} 서버를 제거할까요?",
   "accountsDisconnectKey": "키가 이 휴대폰에서 삭제돼요. 채팅은 그대로 남아요.",
   "accountsDisconnectServer": "서버와 서버의 키가 이 휴대폰에서 제거돼요. 채팅은 그대로 남아요.",
   "accountsDisconnectDefault": "기본 모델이 이 계정의 모델이에요. 다른 모델을 선택하기 전까지 에이전트가 답할 수 없어요.",

@@ -40,8 +40,15 @@ class _Accounts extends ConsumerWidget {
       for (final account in all)
         if (account.isConfigured) account,
     ];
+    // Those that are off come last. A company that is not connected is only in
+    // the list to choose from.
+    final shown = [
+      ...connected,
+      for (final account in all)
+        if (account.isCustom && !account.isConfigured) account,
+    ];
     void add() => context.cover(const AddAccountCover());
-    if (connected.isEmpty) {
+    if (shown.isEmpty) {
       return FcPage(
         title: words.accountsTitle,
         grouped: true,
@@ -68,21 +75,24 @@ class _Accounts extends ConsumerWidget {
         SliverToBoxAdapter(
           child: _DefaultProblem(models: models, accounts: all),
         ),
-        SliverToBoxAdapter(child: _Default(models: models)),
-        if (models.model != null)
-          SliverToBoxAdapter(child: _Fallbacks(models: models)),
+        if (connected.isNotEmpty) ...[
+          SliverToBoxAdapter(child: _Default(models: models)),
+          if (models.model != null)
+            SliverToBoxAdapter(child: _Fallbacks(models: models)),
+        ],
         FcSliverSection(
           header: words.accountsConnected,
-          itemCount: connected.length + 1,
-          itemBuilder: (context, index) => index == connected.length
+          itemCount: shown.length + 1,
+          itemBuilder: (context, index) => index == shown.length
               ? FcButtonRow(
                   label: words.accountsAdd,
                   icon: FcIcon.add,
                   onPressed: add,
                 )
-              : _AccountRow(connected[index]),
+              : _AccountRow(shown[index]),
         ),
-        const SliverToBoxAdapter(child: MediaChoices()),
+        if (connected.isNotEmpty)
+          const SliverToBoxAdapter(child: MediaChoices()),
         const SliverSafeArea(top: false, sliver: SliverToBoxAdapter()),
       ],
     );

@@ -383,6 +383,11 @@ class WordsAr extends Words {
   }
 
   @override
+  String accountsRemoveTitle(String server) {
+    return 'إزالة $server؟';
+  }
+
+  @override
   String get accountsDisconnectKey =>
       'يُحذف المفتاح من هذا الهاتف. تبقى محادثاتك.';
 
@@ -14514,7 +14519,11 @@ class WordsAr extends Words {
 
   @override
   String get welcomeNoteGoOnAbout =>
-      'لم يكن الإصدار القديم يسأل أبدًا. يمكنك تغيير ذلك في صفحة كل روتين. وهناك يمكنك أيضًا تحديد التطبيقات التي يجوز للروتين تشغيلها.';
+      'لم يكن الإصدار القديم يسأل أبدًا. يمكنك تغيير ذلك في صفحة كل روتين.';
+
+  @override
+  String get welcomeNoteGoOnApps =>
+      'يمكنك هناك أيضًا تحديد التطبيقات التي يجوز للروتين تشغيلها.';
 
   @override
   String welcomeNoteAsks(String channel) {
@@ -14580,7 +14589,7 @@ class WordsAr extends Words {
 
   @override
   String get welcomeNoteOffHeaders =>
-      'يحتاج إلى تسجيل دخول لا يتوفر في هذا الإصدار.';
+      'لا يمكن إرسال إحدى الترويسات كما هي مكتوبة. افتح الخدمة وأدخل الترويسة من جديد.';
 
   @override
   String welcomeNoteKey(String name) {
