@@ -419,8 +419,14 @@ changes its address; its chats stay.
 
 1. What the app is, with one main button: *Set up this phone*. Small ones below it: *Restore a
    backup* · *Look around first* · *I have a Hermes or OpenClaw server*.
-2. Choose an account, sign in or paste a key, done. The model is chosen for you. Where that one
-   costs money and the provider also has a free one, the last step offers it.
+2. *Connect an AI*: what it is for in two sentences, and a few ways. *Easiest* is the sign-in
+   without a key that is free to try; then at most three others, those that are free to try
+   before the names people know, and *All AI providers* with the whole list and its search,
+   which also has servers of one's own. Whoever has an account sees the whole list at once
+   (`suggestedCompanies` decides). Where a sign-in will do, the first account folds the way
+   with a key behind *Use a key instead*. What is sent where and who pays stand above and
+   below the button. The model is chosen for you: the last step only names it, without prices.
+   Where it costs money and the provider also has a free one, that is offered above it.
 3. Who the agent is. Everything has a good default.
 4. **"Your phone is now a server."** Two rows ask for what it needs: notifications, and on
    Android that the system does not slow the app down. Nothing has to be allowed to go on, and

@@ -46,6 +46,174 @@ void main() {
     expect(title.didExceedMaxLines, isFalse);
   });
 
+  group('with nothing connected', () {
+    double top(WidgetTester tester, String text) =>
+        tester.getTopLeft(find.text(text)).dy;
+
+    testWidgets('a few ways are offered, the easiest first', (tester) async {
+      final app = firstApp();
+      await app.pump(tester, at: _add(), look: tall);
+      expect(find.text(words.accountsFirstTitle), findsOneWidget);
+      expect(find.text(words.accountsFirstText), findsOneWidget);
+      expect(find.byType(EditableText), findsNothing);
+      final order = [
+        words.accountsEasiest,
+        'OpenRouter',
+        words.accountsOtherChoices,
+        'Google Gemini',
+        'OpenAI',
+        'Anthropic',
+        words.accountsAllProviders,
+      ];
+      for (var i = 1; i < order.length; i++) {
+        expect(top(tester, order[i]), greaterThan(top(tester, order[i - 1])));
+      }
+      for (final name in ['ChatGPT plan', 'xAI', 'Groq', 'Ollama']) {
+        expect(find.text(name), findsNothing);
+      }
+      expect(
+        find.text('${words.accountsFreeShort} · ${words.accountsNoKeyToCopy}'),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          [
+            words.accountsMakersClaude,
+            words.accountsPaidByUse,
+            words.accountsNeedsKey,
+          ].join(' · '),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('all of them are one tap away, and back', (tester) async {
+      final app = firstApp();
+      await app.pump(tester, at: _add(), look: tall);
+      await _tap(tester, find.text(words.accountsAllProviders));
+      expect(find.text('xAI'), findsOneWidget);
+      expect(find.text(words.accountsOwnServer), findsOneWidget);
+      await _type(tester, 'grok');
+      await _tap(tester, find.text('xAI'));
+      expect(find.text(words.accountsConnectCompany('xAI')), findsOneWidget);
+      for (final title in [
+        words.accountsAllProviders,
+        words.accountsFirstText,
+      ]) {
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.text(title), findsWidgets);
+      }
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(app.navigator.place.covers, isEmpty);
+    });
+
+    testWidgets('signing in is all there is to do, and says what it costs', (
+      tester,
+    ) async {
+      final app = firstApp();
+      await app.pump(tester, at: _add(), look: tall);
+      await _tap(tester, find.text('OpenRouter'));
+      expect(find.byType(EditableText), findsNothing);
+      expect(
+        find.text(words.settingsPrivacyCompanyNamed('OpenRouter')),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(
+          words.companyCost('openrouter', 'OpenRouter'),
+          findRichText: true,
+        ),
+        findsOneWidget,
+      );
+      await _tap(tester, find.text(words.accountsKeyInstead));
+      expect(find.byType(EditableText), findsOneWidget);
+      expect(find.text(words.accountsKeyInstead), findsNothing);
+      // Once, in the steps.
+      expect(
+        find.textContaining(
+          words.companyCost('openrouter', 'OpenRouter'),
+          findRichText: true,
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the first one that connects ends on the last step', (
+      tester,
+    ) async {
+      final app = firstApp();
+      await app.pump(tester, at: _add(), look: tall);
+      await _tap(tester, find.text('Anthropic'));
+      await _type(tester, 'sk-ant-api03-abcdefgh');
+      await _tap(tester, _connect);
+      expect(find.text(words.accountsIsConnected('Anthropic')), findsOneWidget);
+    });
+  });
+
+  testWidgets('whoever has an account sees the whole list at once', (
+    tester,
+  ) async {
+    await _app().pump(tester, at: _add(), look: tall);
+    expect(find.text(words.accountsFirstTitle), findsNothing);
+    expect(find.byType(EditableText), findsOneWidget);
+    expect(find.text(words.accountsOwnServer), findsOneWidget);
+  });
+
+  testWidgets(
+    'in the first start the model is only named, below what is free',
+    (tester) async {
+      final app = _app();
+      const used = ModelRef('openrouter', 'z-ai/glm-5.3');
+      app.thisPhone.accounts
+        ..models.value = const DefaultModels(model: used)
+        ..modelsBy['openrouter'] = [
+          model('openrouter', used.model, 'GLM 5.3', input: 0.45, output: 2),
+          model('openrouter', '${used.model}:free', 'GLM 5.3 (free)', input: 0),
+        ];
+      await app.pump(
+        tester,
+        at: const Place(
+          covers: [WelcomeCover(), AddAccountCover('openrouter')],
+        ),
+        look: tall,
+      );
+      await _tap(tester, find.text(words.accountsSignInWith('OpenRouter')));
+      expect(find.text(words.accountsThinksWith), findsOneWidget);
+      expect(find.text('GLM 5.3'), findsOneWidget);
+      expect(find.textContaining(r'$0.45', findRichText: true), findsNothing);
+      // What saves money stands above what is in use.
+      expect(
+        tester.getTopLeft(find.text(words.accountsUseFree)).dy,
+        lessThan(tester.getTopLeft(find.text('GLM 5.3')).dy),
+      );
+      // The name leads to the choice of another one.
+      await _tap(tester, find.text('GLM 5.3'));
+      expect(find.text(words.pickModel), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text(words.accountsUseFree));
+      expect(find.text(words.accountsReadyAssistant), findsOneWidget);
+      expect(find.text('GLM 5.3 (free)'), findsOneWidget);
+    },
+  );
+
+  testWidgets('in the first start a server is not asked for its memory', (
+    tester,
+  ) async {
+    await _app().pump(
+      tester,
+      at: const Place(covers: [WelcomeCover(), AddAccountCover('ollama')]),
+      look: tall,
+    );
+    await _type(tester, '192.168.1.20:11434/v1');
+    await _type(tester, 'Mac', field: 1);
+    await _tap(tester, _connect);
+    expect(find.text(words.accountsIsConnected('Mac')), findsOneWidget);
+    expect(find.text(words.accountsMemory), findsNothing);
+  });
+
   testWidgets('a company is found, chosen, and gone back from', (tester) async {
     final app = _app();
     await app.pump(tester, at: _add(), look: AppLooks.material);
@@ -617,8 +785,14 @@ void main() {
       (AppLooks.material, androidTapTargetGuideline),
       (AppLooks.glass, iOSTapTargetGuideline),
     ]) {
-      for (final at in [_add(), _add('openrouter'), _add('ollama')]) {
-        await _app().pump(tester, at: at, look: look);
+      for (final (app, at) in [
+        (_app(), _add()),
+        (firstApp(), _add()),
+        (_app(), _add('openrouter')),
+        (firstApp(), _add('openrouter')),
+        (_app(), _add('ollama')),
+      ]) {
+        await app.pump(tester, at: at, look: look);
         await expectLater(tester, meetsGuideline(guideline));
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
         expect(tester.binding.hasScheduledFrame, isFalse);

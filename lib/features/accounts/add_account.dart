@@ -7,14 +7,17 @@ import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
+import 'companies.dart';
 import 'company_list.dart';
 import 'company_page.dart';
 import 'connected_page.dart';
+import 'first_account.dart';
 import 'missing_models.dart';
 import 'own_server_page.dart';
 
 /// Connects an account: first which company, then how, then what the agents
-/// will think with. Without [providerId] the user chooses a company.
+/// will think with. Without [providerId] the user chooses a company: from a few
+/// while nothing is connected, and from all of them afterwards.
 class AddAccount extends ConsumerStatefulWidget {
   const AddAccount({this.providerId, super.key});
 
@@ -31,6 +34,13 @@ class _AddAccountState extends ConsumerState<AddAccount> {
   String? _chosen;
   String? _connected;
   SwappedModels? _swapped;
+
+  /// Whether nothing was connected when the accounts became known. Kept, so
+  /// that the pages below stay as they are while the first one connects.
+  bool? _isFirstAccount;
+
+  /// Whoever has nothing yet has asked for the whole list.
+  bool _wantsAll = false;
 
   void _onConnected(String providerId, [SwappedModels? swapped]) {
     FocusManager.instance.primaryFocus?.unfocus();
@@ -58,16 +68,17 @@ class _AddAccountState extends ConsumerState<AddAccount> {
                 account.auth.difference(const {ProviderAuth.apiKey}).length ==
                         1 &&
                     account.auth.contains(ProviderAuth.none)));
-    final isFirst = widget.providerId != null;
+    final opensHere = widget.providerId != null;
     return isServer
         ? OwnServerPage(
             account: account,
-            onClose: isFirst ? _close : null,
+            onClose: opensHere ? _close : null,
             onConnected: _onConnected,
           )
         : CompanyPage(
             providerId: id,
-            onClose: isFirst ? _close : null,
+            isFirstAccount: _isFirstAccount ?? false,
+            onClose: opensHere ? _close : null,
             onConnected: _onConnected,
           );
   }
@@ -78,6 +89,15 @@ class _AddAccountState extends ConsumerState<AddAccount> {
     ref.watch(thisPhoneProvider).state.watch(context);
     final chosen = widget.providerId ?? _chosen;
     final connected = _connected;
+    final all = ref.watch(thisPhoneProvider).accounts.all.watch(context);
+    if (all.isNotEmpty) {
+      _isFirstAccount ??= !all.any((account) => account.isConfigured);
+    }
+    final suggested = suggestedCompanies(all);
+    final isShort =
+        (_isFirstAccount ?? false) &&
+        (suggested.easiest != null || suggested.others.isNotEmpty);
+    void choose(String id) => setState(() => _chosen = id);
     return PhoneGate(
       title: context.words.accountsAdd,
       child: NavigatorPopHandler<Object?>(
@@ -95,14 +115,27 @@ class _AddAccountState extends ConsumerState<AddAccount> {
                 ),
               )
             else ...[
-              if (widget.providerId == null)
-                fcPage(
-                  key: const ValueKey('companies'),
-                  child: CompanyList(
-                    onClose: _close,
-                    onChosen: (id) => setState(() => _chosen = id),
+              if (widget.providerId == null) ...[
+                if (isShort)
+                  fcPage(
+                    key: const ValueKey('first'),
+                    child: FirstAccount(
+                      easiest: suggested.easiest,
+                      others: suggested.others,
+                      onChosen: choose,
+                      onAll: () => setState(() => _wantsAll = true),
+                      onClose: _close,
+                    ),
                   ),
-                ),
+                if (!isShort || _wantsAll)
+                  fcPage(
+                    key: const ValueKey('companies'),
+                    child: CompanyList(
+                      onClose: isShort ? null : _close,
+                      onChosen: choose,
+                    ),
+                  ),
+              ],
               if (chosen != null)
                 fcPage(
                   key: ValueKey('company $chosen'),
@@ -113,6 +146,8 @@ class _AddAccountState extends ConsumerState<AddAccount> {
           onDidRemovePage: (page) {
             if (page.key == ValueKey('company $_chosen')) {
               setState(() => _chosen = null);
+            } else if (page.key == const ValueKey('companies')) {
+              setState(() => _wantsAll = false);
             }
           },
         ),

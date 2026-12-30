@@ -83,6 +83,59 @@ void main() {
     });
   });
 
+  group('who is offered first', () {
+    ProviderView company(
+      String id, {
+      Set<ProviderAuth> auth = const {ProviderAuth.apiKey},
+    }) => accountNamed(id, id, auth: auth);
+    const browser = {ProviderAuth.browser, ProviderAuth.apiKey};
+    List<String> others(List<ProviderView> all) => [
+      for (final one in suggestedCompanies(all).others) one.id,
+    ];
+
+    test('the free sign-in, then free before known names', () {
+      final all = [
+        company('openrouter', auth: browser),
+        company('chatgpt', auth: {ProviderAuth.browser}),
+        company('anthropic'),
+        company('openai'),
+        company('gemini'),
+        company('groq'),
+        company('deepseek'),
+      ];
+      expect(suggestedCompanies(all).easiest?.id, 'openrouter');
+      expect(others(all), ['gemini', 'openai', 'anthropic']);
+    });
+
+    test('a name that is not offered leaves its place to others', () {
+      final all = [
+        company('openrouter', auth: browser),
+        company('xai'),
+        company('deepseek'),
+        company('groq'),
+      ];
+      expect(others(all), ['groq', 'deepseek']);
+    });
+
+    test('nothing without a price signs in: nobody is called easiest', () {
+      final all = [
+        company('chatgpt', auth: {ProviderAuth.browser}),
+        company('openai'),
+      ];
+      expect(suggestedCompanies(all).easiest, isNull);
+      expect(others(all), ['openai']);
+    });
+
+    test('a program on one’s own computer is never offered', () {
+      final all = [
+        company('ollama', auth: {ProviderAuth.none}),
+        accountNamed('mac', 'Mac', isCustom: true),
+      ];
+      expect(suggestedCompanies(all).easiest, isNull);
+      expect(others(all), isEmpty);
+    });
+  });
+
   group('addresses', () {
     Uri? good(String text) => switch (readAddress(text)) {
       GoodAddress(:final url) => url,
