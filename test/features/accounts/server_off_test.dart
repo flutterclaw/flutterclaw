@@ -1,3 +1,5 @@
+import 'package:fc_design/fc_design.dart' show DesignLanguage;
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'accounts_world.dart';
@@ -96,5 +98,36 @@ void main() {
       // Without an account there is no model to choose.
       expect(find.text(words.accountsFallbacks), findsNothing);
     });
+
+    for (final (name, look) in const [
+      ('glass', AppLooks.glass),
+      ('material dark', AppLooks.materialDark),
+      ('largest text', AppLooks.glassLargestText),
+      ('smallest', AppLooks.smallest),
+      (
+        'right to left',
+        FcLook(
+          DesignLanguage.material,
+          size: Size(412, 915),
+          direction: TextDirection.rtl,
+        ),
+      ),
+    ]) {
+      testWidgets('fits, $name', (tester) async {
+        await _app().pump(
+          tester,
+          at: const Place(
+            covers: [
+              SettingsCover([AccountsSpot(), AccountSpot('mine')]),
+            ],
+          ),
+          look: look,
+          picture: true,
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.text(words.accountsConnect), findsOneWidget);
+        await tester.shoot('accounts/turned off $name');
+      });
+    }
   });
 }
