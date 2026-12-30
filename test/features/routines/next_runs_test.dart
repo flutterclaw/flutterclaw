@@ -201,7 +201,12 @@ void main() {
     );
 
     test('follow the clock of the machine when it says the same', () {
-      final next = DateTime(2026, 3, 19, 7, 30);
+      // The next 7:30 of this computer, in whatever time zone it is.
+      final here = now.toLocal();
+      var next = DateTime(here.year, here.month, here.day, 7, 30);
+      if (!next.isAfter(here)) {
+        next = DateTime(here.year, here.month, here.day + 1, 7, 30);
+      }
       final upcoming = Upcoming.of(
         routine(const RunByCron('30 7 * * *'), next: next),
         now,

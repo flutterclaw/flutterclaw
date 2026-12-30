@@ -136,6 +136,37 @@ void main() {
       });
     });
 
+    test('pass over what they say in bytes that are no text', () async {
+      final record = [
+        ...ascii.encode('22 SCHILY.xattr.a='),
+        ...[0xff, 0x80, 0x00],
+        0x0a,
+      ];
+      Uint8List header(String name, int length, String type) {
+        final block = Uint8List(512);
+        void put(int at, String text) => block.setAll(at, ascii.encode(text));
+        put(0, name);
+        put(124, length.toRadixString(8).padLeft(11, '0'));
+        put(148, ' ' * 8);
+        put(156, type);
+        final sum = block.fold(0, (sum, byte) => sum + byte);
+        put(148, '${sum.toRadixString(8).padLeft(6, '0')}\u0000 ');
+        return block;
+      }
+
+      final tar = [
+        ...header('PaxHeader', record.length, 'x'),
+        ...record,
+        ...Uint8List(512 - record.length),
+        ...header('a', 0, '0'),
+        ...Uint8List(1024),
+      ];
+      final names = [
+        await for (final entry in readTar(ByteReader(_pieces(tar)))) entry.name,
+      ];
+      expect(names, ['a']);
+    });
+
     test('open with the tar of a computer, and the other way round', () async {
       final file = File('${root.path}/x.tar')
         ..writeAsBytesSync(await archive());
@@ -166,7 +197,11 @@ void main() {
           ))
             '${entry.name} ${(await _join(entry.chunks)).length}',
         ];
-        expect(names, ['a 70000', 'empty 0']);
+        // The tar of macOS puts what it knows of a file beside it, as `._a`.
+        expect(names.where((name) => !name.startsWith('._')), [
+          'a 70000',
+          'empty 0',
+        ]);
       }
     });
 

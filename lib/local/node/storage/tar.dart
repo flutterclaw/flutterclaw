@@ -208,10 +208,14 @@ Map<String, String> _facts(Uint8List body) {
     if (length <= space - at + 1 || at + length > body.length) {
       throw const FormatException('A header is damaged');
     }
-    final record = utf8.decode(body.sublist(space + 1, at + length - 1));
-    final equals = record.indexOf('=');
+    final record = body.sublist(space + 1, at + length - 1);
+    final equals = record.indexOf(0x3d);
     if (equals > 0) {
-      facts[record.substring(0, equals)] = record.substring(equals + 1);
+      final key = utf8.decode(record.sublist(0, equals));
+      // Others can hold any bytes, such as the attributes that macOS adds.
+      if (key == 'path' || key == 'size') {
+        facts[key] = utf8.decode(record.sublist(equals + 1));
+      }
     }
     at += length;
   }

@@ -152,7 +152,9 @@ void main() {
     });
     final result = await use(const {'action': 'look', 'picture': true});
     final picture = result.media.single.blob;
-    expect(picture.path, startsWith(phone.paths.support));
+    // The temporary folder of macOS is behind a link.
+    final support = Directory(phone.paths.support).resolveSymbolicLinksSync();
+    expect(picture.path, startsWith(support));
     phone.phone.dispose();
     final node = phone.core.phone.node.value!;
     final bytes = await NodeMedia(node).open(picture).expand((b) => b).toList();
