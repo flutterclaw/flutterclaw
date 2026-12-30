@@ -115,6 +115,30 @@ TestApp accountsApp() {
   return app;
 }
 
+/// What a new phone offers: companies with their ways in, and nothing connected.
+TestApp firstApp() => TestApp(
+  thisPhone: FakeThisPhone(
+    accounts: [
+      for (final (id, name, auth) in const [
+        (
+          'openrouter',
+          'OpenRouter',
+          {ProviderAuth.browser, ProviderAuth.apiKey},
+        ),
+        ('chatgpt', 'ChatGPT plan', {ProviderAuth.browser}),
+        ('anthropic', 'Anthropic', {ProviderAuth.apiKey}),
+        ('openai', 'OpenAI', {ProviderAuth.apiKey}),
+        ('gemini', 'Google Gemini', {ProviderAuth.apiKey}),
+        ('xai', 'xAI', {ProviderAuth.apiKey}),
+        ('groq', 'Groq', {ProviderAuth.apiKey}),
+        ('ollama', 'Ollama', {ProviderAuth.none}),
+      ])
+        accountNamed(id, name, auth: auth),
+    ],
+    models: const DefaultModels(),
+  ),
+);
+
 /// The words of the app as the screens show them.
 final Words words = shownWords;
 

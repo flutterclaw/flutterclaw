@@ -74,6 +74,26 @@ void main() {
     testWidgets('add an account, ${look.name}', (tester) async {
       await _show(tester, accountsApp(), _add(), look, 'add');
     });
+
+    testWidgets('the first account, ${look.name}', (tester) async {
+      await _show(tester, firstApp(), _add(), look, 'first');
+      final all = find.text(words.accountsAllProviders);
+      await tester.scrollUntilVisible(
+        all,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await Scrollable.ensureVisible(tester.element(all), alignment: 0.5);
+      await tester.pumpAndSettle();
+      await tester.tap(all);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.shoot('accounts/first all ${look.name}');
+    });
+
+    testWidgets('the first key, ${look.name}', (tester) async {
+      await _show(tester, firstApp(), _add('anthropic'), look, 'first key');
+    });
   }
 
   for (final look in _small) {
@@ -205,12 +225,34 @@ void main() {
       await tester.pumpAndSettle();
       final free = find.text(words.accountsUseFree, skipOffstage: false);
       if (free.evaluate().isEmpty) {
-        await tester.drag(find.byType(ModelCard), const Offset(0, -400));
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
         await tester.pumpAndSettle();
       }
       await tester.ensureVisible(free);
       await tester.pumpAndSettle();
       await tester.shoot('accounts/connected free ${look.name}');
+    });
+
+    testWidgets('the first account signs in, ${look.name}', (tester) async {
+      final app = firstApp();
+      app.thisPhone.accounts.modelsBy['openrouter'] = [
+        model('openrouter', 'z-ai/glm-5.3', 'GLM 5.3', input: 0.45, output: 2),
+        model('openrouter', 'z-ai/glm-5.3:free', 'GLM 5.3 (free)', input: 0),
+      ];
+      const place = Place(
+        covers: [WelcomeCover(), AddAccountCover('openrouter')],
+      );
+      await _show(tester, app, place, look, 'first sign in');
+      app.thisPhone.accounts.models.value = const DefaultModels(
+        model: ModelRef('openrouter', 'z-ai/glm-5.3'),
+      );
+      final signIn = find.text(words.accountsSignInWith('OpenRouter'));
+      await tester.ensureVisible(signIn);
+      await tester.pumpAndSettle();
+      await tester.tap(signIn);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.shoot('accounts/first connected ${look.name}');
     });
 
     testWidgets('voice notes and pictures, ${look.name}', (tester) async {
@@ -349,13 +391,15 @@ void main() {
   for (final (name, look) in _hard) {
     testWidgets('hard to fit, $name', (tester) async {
       for (final (page, at) in [
+        ('first', _add()),
         ('list', _accounts),
         ('one', _account('anthropic')),
         ('key', _add('anthropic')),
         ('both ways', _add('openrouter')),
         ('server', _add('ollama')),
       ]) {
-        await accountsApp().pump(tester, at: at, look: look, picture: true);
+        final app = page == 'first' ? firstApp() : accountsApp();
+        await app.pump(tester, at: at, look: look, picture: true);
         expect(tester.takeException(), isNull, reason: page);
         await tester.shoot('accounts/$page $name');
         await tester.pumpWidget(const SizedBox());

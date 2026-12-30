@@ -24,12 +24,17 @@ class CompanyPage extends ConsumerStatefulWidget {
   const CompanyPage({
     required this.providerId,
     required this.onConnected,
+    this.isFirstAccount = false,
     this.onClose,
     super.key,
   });
 
   final String providerId;
   final ValueChanged<String> onConnected;
+
+  /// Nothing else is connected. Where a sign-in will do, the way with a key is
+  /// then folded away, so that there is one thing to do.
+  final bool isFirstAccount;
 
   /// Set when this is the first page, which closes instead of going back.
   final VoidCallback? onClose;
@@ -42,6 +47,9 @@ class _CompanyPageState extends ConsumerState<CompanyPage> with Acting {
   final _key = TextEditingController();
   final _region = TextEditingController();
   final _signIn = BrowserSignIn();
+
+  /// The user wants the key although there is an easier way.
+  bool _wantsKey = false;
 
   /// Why the company did not take [_refused].
   Trouble? _trouble;
@@ -160,6 +168,7 @@ class _CompanyPageState extends ConsumerState<CompanyPage> with Acting {
     final takesKey = company.auth.contains(ProviderAuth.apiKey);
     final waiting = _signIn.isUnderWay;
     final typed = _key.text.trim().isNotEmpty;
+    final isFolded = widget.isFirstAccount && signsIn && takesKey && !_wantsKey;
     final refusal = switch (_trouble) {
       null => null,
       final trouble => words.keyRefusal(trouble, company.name, key: _refused),
@@ -223,14 +232,31 @@ class _CompanyPageState extends ConsumerState<CompanyPage> with Acting {
               child: _SignIn(
                 company: company,
                 isMain: !typed,
+                // Where a key can be had as well, its steps say what it costs.
+                cost: takesKey && !isFolded
+                    ? null
+                    : words.companyCost(company.id, company.name),
                 onPressed: isBusy()
                     ? null
                     : () => _signIn.start(_accounts.signIn(company.id)),
               ),
             ),
-          if (takesKey && signsIn)
+          if (isFolded)
+            SliverToBoxAdapter(
+              child: Inset(
+                top: FcSpace.x6,
+                child: Center(
+                  child: FcButton(
+                    label: words.accountsKeyInstead,
+                    kind: FcButtonKind.plain,
+                    onPressed: () => setState(() => _wantsKey = true),
+                  ),
+                ),
+              ),
+            )
+          else if (takesKey && signsIn)
             SliverToBoxAdapter(child: _Or(words.accountsOrKey)),
-          if (takesKey)
+          if (takesKey && !isFolded)
             SliverToBoxAdapter(
               child: KeySteps(
                 company: company,
@@ -287,6 +313,7 @@ class _SignIn extends StatelessWidget {
     required this.company,
     required this.isMain,
     required this.onPressed,
+    this.cost,
   });
 
   final ProviderView company;
@@ -295,13 +322,12 @@ class _SignIn extends StatelessWidget {
   final bool isMain;
   final VoidCallback? onPressed;
 
+  /// Who pays what, where nothing below says it.
+  final String? cost;
+
   @override
   Widget build(BuildContext context) {
     final words = context.words;
-    // Where a key can be had as well, its steps say what it costs.
-    final cost = company.auth.contains(ProviderAuth.apiKey)
-        ? null
-        : words.companyCost(company.id, company.name);
     return Inset(
       top: FcSpace.x6,
       child: Center(

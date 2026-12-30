@@ -446,8 +446,14 @@ almost everybody. It says "assistant"; agent, server and model are words for lat
    and some are free, and a quiet *Other ways to start*: a sheet with *Restore a backup* · *I already have a
    Hermes or OpenClaw server* · *Look around first*. A backup that is still being restored shows its progress
    in the place of that button.
-2. Choose an account, sign in or paste a key, done. The model is chosen for you. Where that one
-   costs money and the provider also has a free one, the last step offers it.
+2. *Connect an AI*: what it is for in two sentences, and a few ways. *Easiest* is the sign-in
+   without a key that is free to try; then at most three others, those that are free to try
+   before the names people know, and *All AI providers* with the whole list and its search,
+   which also has servers of one's own. Whoever has an account sees the whole list at once
+   (`suggestedCompanies` decides). Where a sign-in will do, the first account folds the way
+   with a key behind *Use a key instead*. What is sent where and who pays stand above and
+   below the button. The model is chosen for you: the last step only names it, without prices.
+   Where it costs money and the provider also has a free one, that is offered above it.
 3. **"Name your assistant."** An empty field, whose hint *Assistant* is the name of those who give none, and four
    ideas as chips. *Customize* is folded: color, character with an example of how it talks, and AI provider.
    The agent gets the plain orb in that color. An emoji comes only when the user chooses one on its page.
