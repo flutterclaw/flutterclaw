@@ -22,6 +22,21 @@ if has requestAlwaysAuthorization && ! has NSLocationAlwaysAndWhenInUseUsageDesc
   exit 1
 fi
 
+# What the app shares with its extensions and with version 1 lies in a group. An app that was signed without the
+# right to it starts, and has none of that.
+if command -v codesign > /dev/null; then
+  while IFS= read -r bundle; do
+    rights=$(codesign -d --entitlements - --xml "$bundle" 2> /dev/null) || continue # Not signed yet.
+    case $rights in
+      *group.ai.flutterclaw*) echo "$(basename "$bundle") may use the group" ;;
+      *)
+        echo "FAIL: $(basename "$bundle") was signed without its rights" >&2
+        exit 1
+        ;;
+    esac
+  done < <(find "$app" \( -name '*.app' -o -name '*.appex' \) -type d)
+fi
+
 # Linux starts from these two. Without them the app has none and only says so.
 for file in kernel initrd; do
   if [ -z "$(find "$app" -path "*/Machine/$file" -size +0 -print -quit)" ]; then
