@@ -28,6 +28,7 @@ import 'pipeline/arguments.dart';
 import 'pipeline/parallel.dart';
 import 'pipeline/result_shaper.dart';
 import 'pipeline/tool_executor.dart';
+import 'policy/named_tools.dart';
 import 'policy/session_state.dart';
 import 'policy/tool_policy.dart';
 import 'tool_traits.dart';
@@ -51,6 +52,7 @@ final class LocalTools implements ToolService, ToolBox {
   late final ResultShaper _shaper = ResultShaper(_kernel);
   late final GivenAddresses _given = GivenAddresses(_kernel, _toolsFor);
   late final ToolPolicy _policy = ToolPolicy(_kernel, _states, _given);
+  late final NamedTools _named = NamedTools(_kernel);
   late final ToolExecutor _executor = ToolExecutor(
     _kernel,
     _states,
@@ -83,9 +85,11 @@ final class LocalTools implements ToolService, ToolBox {
   /// Tells clients when the tools of the phone change, and the phone when a turn
   /// that used them is over. Everything else works without it.
   void start() {
-    _hostChanges ??= _kernel.host.tools.changes.listen(
-      (_) => _kernel.toolsChanged(),
-    );
+    _completeRoutines();
+    _hostChanges ??= _kernel.host.tools.changes.listen((_) {
+      _completeRoutines();
+      _kernel.toolsChanged();
+    });
     _turnEnds ??= _kernel.events.stream.listen((event) {
       if (event is TurnCompleted && _hostTurns.remove(event.turnId)) {
         unawaited(_tellTurnEnded(event.turnId));
@@ -305,6 +309,7 @@ final class LocalTools implements ToolService, ToolBox {
               other.scope == rule.scope,
         )
         .firstOrNull;
+    if (rule.site == null) _named.allowed(job.id, rule.toolName);
     if (known() case final there?) return there;
     _kernel.store.rules.add(rule);
     _kernel
@@ -317,42 +322,58 @@ final class LocalTools implements ToolService, ToolBox {
   Future<void> removeRule(String id) async {
     final rule = rules().where((rule) => rule.id == id).firstOrNull;
     if (rule == null) return;
-    _kernel.store.rules.remove(id);
+    _kernel.store.transaction(() {
+      _kernel.store.rules.remove(id);
+      if (_isWholeTool(rule)) {
+        if (_kernel.cron.find(rule.routineId!) case final job?) {
+          _named.takenAway(job, rule.toolName);
+        }
+      }
+    });
     _kernel.changed(Catalog.tools, agentId: rule.agentId);
     if (rule.routineId != null) {
       _kernel.changed(Catalog.cron, agentId: rule.agentId);
     }
   }
 
+  /// Whether [rule] lets a routine use a tool as it is. One that has changed is
+  /// off on the page already, so whoever removes it has decided nothing new.
+  bool _isWholeTool(ApprovalRule rule) =>
+      rule.routineId != null &&
+      rule.site == null &&
+      rule.gap != PermissionGap.toolChanged &&
+      _toolsFor(rule.agentId)[rule.toolName]?.namingAction == null;
+
   // For the engine
 
   @override
-  void keepNamedTools(CronJob job, {List<String>? before}) {
-    final rules = _kernel.store.rules;
-    final known = _toolsFor(job.agentId).values.toList();
-    bool isIn(List<String>? toolsets, Tool tool) =>
-        tool is HasChangingDefinition &&
-        (toolsets?.contains(tool.descriptor.toolset) ?? false);
-    final gone = {
-      for (final tool in known)
-        if (isIn(before, tool) && !isIn(job.toolsets, tool)) tool.name,
-    };
-    for (final rule in rules.all(agentId: job.agentId)) {
-      if (rule.routineId == job.id && gone.contains(rule.toolName)) {
-        rules.remove(rule.id);
+  void keepNamedTools(CronJob job, {List<String>? before}) =>
+      _named.keep(job, _namedFor(job), before: before);
+
+  @override
+  List<String> onCardOf(CronJob job, List<String> toolsets) {
+    final known = _toolsFor(job.agentId);
+    return [
+      for (final name in _named.onCard(job, toolsets, _namedFor(job)))
+        // What these may use is named one by one.
+        if (known[name]?.namingAction == null) name,
+    ];
+  }
+
+  /// The tools of [job] that need a permission, which naming a toolset is.
+  Iterable<Tool> _namedFor(CronJob job) =>
+      _toolsFor(job.agentId).values.where(NamedTools.isGivenBySet);
+
+  /// Shows what routines may do through their toolsets as permissions, those of
+  /// tools that were not there before too.
+  void _completeRoutines() {
+    for (final job in _kernel.store.cron.jobs()) {
+      if (job.toolsets == null || !_named.complete(job, _namedFor(job))) {
+        continue;
       }
-    }
-    for (final tool in known) {
-      if (isIn(job.toolsets, tool) && !isIn(before, tool)) {
-        rules.add(
-          ApprovalRule.inRoutine(
-            job,
-            tool.name,
-            scope: ToolPolicy.routineScopeOf(tool),
-            createdAt: _kernel.now,
-          ),
-        );
-      }
+      _kernel
+        ..changed(Catalog.tools, agentId: job.agentId)
+        ..changed(Catalog.cron, agentId: job.agentId);
     }
   }
 

@@ -73,10 +73,14 @@ abstract interface class ToolBox {
     void Function()? onStart,
   });
 
-  /// Notes for the routine [job] which tools of servers its toolsets name, as
-  /// they are now. What a server makes of them later was not meant. [before] are
+  /// Gives the routine [job] a permission for each tool that its toolsets name,
+  /// as it is now. What a server makes of them later was not meant. [before] are
   /// the toolsets it had.
   void keepNamedTools(CronJob job, {List<String>? before});
+
+  /// What a card says that [job] may use unasked if it names [toolsets]: these,
+  /// or single tools where the user has taken some away, and what else it has.
+  List<String> onCardOf(CronJob job, List<String> toolsets);
 
   /// Forgets what the tools remember of a session, such as "allowed for this
   /// session" and files already read.

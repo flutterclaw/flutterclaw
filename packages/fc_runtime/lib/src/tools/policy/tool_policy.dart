@@ -17,6 +17,7 @@ import 'call_decision.dart';
 import 'command_finding.dart';
 import 'command_floor.dart';
 import 'delegation.dart';
+import 'named_tools.dart';
 import 'own_request_rule.dart';
 import 'routine_recipients.dart';
 import 'session_state.dart';
@@ -44,6 +45,8 @@ final class ToolPolicy {
   final ToolSessionStates _states;
   final StrangerText _strangers;
   final OwnRequestRule _ownRequests;
+
+  late final NamedTools _named = NamedTools(_kernel);
 
   ToolRules get _rules =>
       ToolRules.parse(_kernel.config.value('approvals.tools'));
@@ -104,7 +107,7 @@ final class ToolPolicy {
             rules.mayAllow(descriptor) ||
             _hasStoredRule(agent.id, tool.name) ||
             _isAllowedIn(job, tool) ||
-            (toolsets?.contains(descriptor.toolset) ?? false) ||
+            job == null && (toolsets?.contains(descriptor.toolset) ?? false) ||
             _isNamedForRoutine(tool, origin);
       case PolicyAnswer.ask:
         if (_kernel.interactions.canAsk(by)) return true;
@@ -121,10 +124,11 @@ final class ToolPolicy {
     return !agent.disabledToolsets.contains(tool.descriptor.toolset) &&
         // Nobody can be asked there, so "ask" means no.
         const {null, RuleEffect.allow}.contains(ruleFor(tool)) &&
-        _reachesRoutines(tool);
+        reachesRoutines(tool);
   }
 
-  static bool _reachesRoutines(Tool tool) {
+  /// Whether there is anything at all a routine may do with [tool].
+  static bool reachesRoutines(Tool tool) {
     final descriptor = tool.descriptor;
     final risk = tool is HasVariableRisk
         ? (tool as HasVariableRisk).lowestRisk
@@ -174,7 +178,7 @@ final class ToolPolicy {
                       (tool as HasChangingDefinition).definitionScope
             ? PermissionGap.toolChanged
             : null,
-        reachesRoutines: _reachesRoutines(tool),
+        reachesRoutines: reachesRoutines(tool),
       );
 
   /// Decides about a call. After a [CallNeedsLookUp] it is asked again, with
@@ -734,12 +738,17 @@ final class ToolPolicy {
     );
   }
 
-  /// Whether the user named the toolset when setting up this routine.
+  /// Whether the user named the toolset when setting up this routine, and has not
+  /// taken the tool away since.
   bool _isNamedForRoutine(Tool tool, Origin origin) =>
       origin.surface == Surface.scheduled &&
       (toolsetsOf(
             _kernel,
             origin.sessionId,
           )?.contains(tool.descriptor.toolset) ??
-          false);
+          false) &&
+      switch (_routineOf(origin)) {
+        final jobId? => !_named.isTakenAway(jobId, tool.name),
+        null => true,
+      };
 }

@@ -13,6 +13,7 @@ import '../../api/session.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
 import '../../tools/net/safe_http.dart';
+import '../../tools/policy/named_tools.dart';
 import 'cron_alarm.dart';
 import 'cron_clock.dart';
 import 'cron_edit.dart';
@@ -185,7 +186,9 @@ final class LocalCron implements CronService, CronTriggerHost {
   Future<void> delete(String id) async {
     final job = _require(id);
     _kernel.store.cron.delete(id);
-    _kernel.store.meta.write(EarlierRuns.keyOf(id), null);
+    _kernel.store.meta
+      ..write(EarlierRuns.keyOf(id), null)
+      ..write(NamedTools.keyOf(id), null);
     triggers.edited(job, startsOver: true);
     changed(job);
     _arm();
