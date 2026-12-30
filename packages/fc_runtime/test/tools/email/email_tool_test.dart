@@ -500,7 +500,7 @@ void main() {
     test('a password that stopped working is for the owner to mend', () async {
       server.password = 'another';
       final result = await email({'action': 'search'});
-      expect(result.text, contains('Settings'));
+      expect(result.text, contains('Connect, Email'));
       expect(result.text, isNot(contains('test-password')));
       expect(fixture.kernel.mail.accounts.single.fault, isNotNull);
     });
