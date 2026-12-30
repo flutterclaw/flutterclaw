@@ -35,7 +35,34 @@ List<String> foundNotes(
   }
   return [
     for (final (:file, :text, isWhole: _) in found.take(limit))
-      '- ${oneLine('${OlderNotes.folder}/${file.name}', 120)} (your notes)\n'
-          '   ${oneLine(text, 450)}',
+      _entry(file, oneLine(text, 450)),
   ];
 }
+
+/// The notes [agent] has of the days from [after] on and before [before], with
+/// how each begins. The latest day comes first, or the earliest with
+/// [oldestFirst].
+List<String> notesOfDays(
+  AgentProfile agent, {
+  required int limit,
+  DateTime? after,
+  DateTime? before,
+  bool oldestFirst = false,
+}) {
+  final notes = OlderNotes(agent.workspace);
+  final files = [
+    for (final file in notes.files)
+      if (file.day case final day?)
+        if ((after == null || !day.isBefore(after)) &&
+            (before == null || day.isBefore(before)))
+          file,
+  ];
+  return [
+    for (final file in (oldestFirst ? files : files.reversed).take(limit))
+      _entry(file, oneLine(notes.read(file), 200)),
+  ];
+}
+
+String _entry(NotesFile file, String text) =>
+    '- ${oneLine('${OlderNotes.folder}/${file.name}', 120)} (your notes)\n'
+    '   $text';

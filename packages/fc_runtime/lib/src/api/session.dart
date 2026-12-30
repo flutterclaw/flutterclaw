@@ -165,6 +165,7 @@ final class MessageRecord {
     this.finish,
     this.submissionId,
     this.externalId,
+    this.authorName,
     this.turnId,
     this.usage,
   });
@@ -209,6 +210,9 @@ final class MessageRecord {
 
   /// The message id on its channel.
   final String? externalId;
+
+  /// Who wrote it, in a chat with several people. They choose the name.
+  final String? authorName;
 
   /// The turn that stored it. A turn that goes on after a restart keeps its id.
   final String? turnId;

@@ -26,7 +26,7 @@ MessageDraft userMessage(
   required String turnId,
 }) {
   final hasStrangers = isGroupChat(session) || by.surface == Surface.group;
-  final author = _authorOf(prompt.authorName);
+  final author = authorLabel(prompt.authorName);
   return MessageDraft(
     role: 'user',
     at: kernel.now,
@@ -65,12 +65,6 @@ MessageDraft userMessage(
     authorName: prompt.authorName,
     turnId: turnId,
   );
-}
-
-/// A name chosen by a stranger, made harmless enough to stand in brackets.
-String _authorOf(String? name) {
-  final clean = (name ?? '').replaceAll(RegExp(r'[\[\]\s]+'), ' ').trim();
-  return String.fromCharCodes(clean.runes.take(60));
 }
 
 String _facts(Kernel kernel) {
