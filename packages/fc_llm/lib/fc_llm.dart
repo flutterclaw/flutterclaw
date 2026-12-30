@@ -6,6 +6,9 @@
 /// exactly one [LlmCompleted] or with one [LlmException].
 library;
 
+export 'src/catalog/generations.dart';
+export 'src/catalog/makers.dart';
+export 'src/catalog/price_level.dart';
 export 'src/catalog/recommended.dart';
 export 'src/model/client.dart';
 export 'src/model/content.dart';

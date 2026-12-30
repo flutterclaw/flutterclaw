@@ -620,4 +620,17 @@ void main() {
       }
     }
   });
+
+  test('every model for media work has a name for people', () {
+    for (final id in ['openai', 'gemini', 'openrouter', 'xai', 'groq']) {
+      final harness = harnessFor(id);
+      for (final task in MediaTask.values) {
+        for (final model in harness.router.mediaModels(id, task)) {
+          expect(model.name, matches('^[A-Z]'), reason: '${model.ref}');
+          expect(model.name, isNot(contains('/')), reason: '${model.ref}');
+          expect(harness.router.mediaModel(model.ref, task)!.name, model.name);
+        }
+      }
+    }
+  });
 }

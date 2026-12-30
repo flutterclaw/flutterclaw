@@ -11,6 +11,7 @@ import '../auth/sign_in_manager.dart';
 import '../auth/token_renewer.dart';
 import '../catalog/catalog_updater.dart';
 import '../catalog/discovery.dart';
+import '../catalog/makers.dart';
 import '../catalog/model_registry.dart';
 import '../http/llm_http.dart';
 import '../live/live_call.dart';
@@ -131,7 +132,7 @@ final class LlmRouter implements LlmBackend {
     if (provider == null) return const [];
     final known = knownMediaModels(provider, task);
     return [
-      ...known,
+      for (final model in known) _named(model),
       for (final id in _core.registry.listedFor(provider, task))
         if (known.every((model) => model.ref.model != id))
           ?_assumed(provider, ModelRef(providerId, id), task),
@@ -142,12 +143,27 @@ final class LlmRouter implements LlmBackend {
   MediaModel? mediaModel(ModelRef ref, MediaTask task) {
     final provider = _core.providers.provider(ref.provider);
     if (provider == null) return null;
-    return knownMediaModels(
-          provider,
-          task,
-        ).where((model) => model.ref == ref).firstOrNull ??
-        _assumed(provider, ref, task);
+    final known = knownMediaModels(
+      provider,
+      task,
+    ).where((model) => model.ref == ref).firstOrNull;
+    return known == null ? _assumed(provider, ref, task) : _named(known);
   }
+
+  MediaModel _named(MediaModel model) => MediaModel(
+    ref: model.ref,
+    task: model.task,
+    name: _mediaName(model.ref),
+    inputs: model.inputs,
+    maxBytes: model.maxBytes,
+    price: model.price,
+    perSecond: model.perSecond,
+    perImage: model.perImage,
+  );
+
+  /// As a catalog calls it, or else as its id does.
+  String _mediaName(ModelRef ref) =>
+      catalog.info(ref).name ?? readableName(ref.model);
 
   /// A model that only the user or their server has named.
   MediaModel? _assumed(ProviderConfig provider, ModelRef ref, MediaTask task) {
@@ -157,6 +173,7 @@ final class LlmRouter implements LlmBackend {
         : MediaModel(
             ref: ref,
             task: task,
+            name: _mediaName(ref),
             inputs: assumedInputs(task, route, ref.model),
           );
   }

@@ -250,6 +250,38 @@ void main() {
     );
   });
 
+  onBoth('a choice can lead to more about it without being made', (
+    tester,
+    look,
+  ) async {
+    final taps = <String>[];
+    await tester.pumpFc(
+      FcSection(
+        children: [
+          for (final selected in [true, false])
+            FcCheckRow.single(
+              title: 'Row $selected',
+              subtitle: r'$$',
+              semanticLabel: 'Row $selected, medium price',
+              selected: selected,
+              onTap: () => taps.add('row'),
+              detail: FcIconButton(
+                icon: FcIcon.info,
+                label: 'About $selected',
+                onPressed: () => taps.add('about'),
+              ),
+            ),
+        ],
+      ),
+      look: look,
+    );
+    await tester.tap(find.bySemanticsLabel('About false'));
+    expect(taps, ['about']);
+    await tester.tap(find.text('Row false'));
+    expect(taps, ['about', 'row']);
+    expect(find.bySemanticsLabel('Row true, medium price'), findsOne);
+  });
+
   onBoth('a value moves below the title when it needs the room', (
     tester,
     look,

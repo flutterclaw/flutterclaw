@@ -1102,6 +1102,7 @@
   "Gives work to helpers.": "On the card of a step of the agent. In a sentence without a subject, the subject is the agent",
   "giving work to helpers": "What somebody allows for good. Stands after “Always” also allows:, as an entry of a list, and in the middle of a sentence. Use the same form in all texts that have this note",
   "Helpers started: {count}": "On the card of a step of the agent. In a sentence without a subject, the subject is the agent",
+  "{company} is chosen for making pictures and is not connected.": "",
   "Needs an account that makes pictures: OpenRouter.": "",
   "Needs an account that makes pictures: OpenAI, Google Gemini, OpenRouter or xAI.": "On the card of a step of the agent. In a sentence without a subject, the subject is the agent",
   "Makes a picture.": "On the card of a step of the agent. In a sentence without a subject, the subject is the agent",

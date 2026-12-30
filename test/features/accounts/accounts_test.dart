@@ -2,6 +2,7 @@ import 'package:fc_design/fc_design.dart';
 import 'package:fc_llm/fc_llm.dart' show LlmException, LlmFailure;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/app/parts/models/model_browser.dart';
 import 'package:flutterclaw/features/accounts/account_page.dart';
 import 'package:flutterclaw/features/accounts/model_card.dart';
 import 'package:flutterclaw/words/words.dart';
@@ -47,6 +48,16 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+/// Shows the models that take over.
+Future<void> _unfold(WidgetTester tester) =>
+    _tap(tester, find.text(words.pickAdvanced));
+
+/// Types into the list of all models.
+Future<void> _search(WidgetTester tester, String text) async {
+  await tester.enterText(find.byType(EditableText), text);
+  await tester.pumpAndSettle();
+}
+
 /// Below a row, also where a symbol stands in front of it.
 Finder _found(String text) => find.textContaining(text, findRichText: true);
 
@@ -58,6 +69,9 @@ void main() {
       final app = accountsApp();
       await app.pump(tester, at: _list, look: tall);
       expect(find.text('Claude Sonnet 5.6'), findsOneWidget);
+      // Who takes over is for those who look for it.
+      expect(find.text('GPT-6.2 Sol'), findsNothing);
+      await _unfold(tester);
       expect(find.text('GPT-6.2 Sol'), findsOneWidget);
       expect(
         find.textContaining(words.accountsConnectedWith(9)),
@@ -159,6 +173,7 @@ void main() {
           ),
         ];
         await app.pump(tester, at: _list, look: tall);
+        await _unfold(tester);
         await _tap(tester, find.text(words.pickStandInNever));
         expect(own(app).last, isNotNull);
         await _tap(tester, find.byType(ModelCard));
@@ -186,6 +201,7 @@ void main() {
     ) async {
       final app = accountsApp();
       await app.pump(tester, at: _list, look: tall);
+      await _unfold(tester);
       await _tap(
         tester,
         find.bySemanticsLabel(words.accountsFallbackMore('GPT-6.2 Sol')),
@@ -202,6 +218,7 @@ void main() {
     ) async {
       final app = accountsApp();
       await app.pump(tester, at: _list, look: tall);
+      await _unfold(tester);
       List<String> chosen() => [
         for (final row in tester.widgetList<FcCheckRow>(
           find.byType(FcCheckRow),
@@ -223,6 +240,7 @@ void main() {
     ) async {
       final app = accountsApp();
       await app.pump(tester, at: _list, look: tall);
+      await _unfold(tester);
       await _tap(
         tester,
         find.bySemanticsLabel(words.accountsFallbackMore('GPT-6.2 Sol')),
@@ -515,6 +533,11 @@ void main() {
       final app = accountsApp();
       putAccount(app, accountNamed('openai', 'OpenAI'));
       await app.pump(tester, at: _list, look: tall);
+      // It opens itself, and says what is wrong while it is closed too.
+      expect(
+        _found('OpenAI: ${words.accountsNotConnectedState}'),
+        findsOneWidget,
+      );
       expect(
         find.textContaining('OpenAI · ${words.accountsNotConnectedState}'),
         findsOneWidget,
@@ -526,6 +549,7 @@ void main() {
     ) async {
       final app = accountsApp();
       await app.pump(tester, at: _list, look: tall);
+      await _unfold(tester);
       await _tap(
         tester,
         find.bySemanticsLabel(words.accountsFallbackMore('GPT-6.2 Sol')),
@@ -550,6 +574,7 @@ void main() {
         accountNamed('openai', 'OpenAI', isConnected: true, keyEnd: '9xQ2'),
       );
       await app.pump(tester, at: _list, look: tall);
+      await _unfold(tester);
       expect(find.text('GPT-6.2 Sol'), findsNothing);
       app.thisPhone.accounts.modelsBy['openai'] = late;
       putAccount(
@@ -658,13 +683,17 @@ void main() {
           model('anthropic', 'model-$i', 'Model number $i'),
       ];
       await app.pump(tester, at: _one('anthropic'), look: tall);
-      expect(find.byType(FcCheckRow).evaluate().length, lessThan(40));
-      await tester.enterText(find.byType(EditableText), 'number 399');
-      await tester.pumpAndSettle();
+      expect(find.byType(FcCheckRow).evaluate().length, lessThan(6));
+      await _tap(tester, find.text(words.pickModelAll));
+      expect(find.byType(FcCheckRow).evaluate().length, lessThan(60));
+      await _search(tester, 'number 399');
       expect(find.text('Model number 399'), findsOneWidget);
-      await tester.enterText(find.byType(EditableText), 'zzz');
-      await tester.pumpAndSettle();
+      await _search(tester, 'zzz');
       expect(find.text(words.pickModelNone('zzz')), findsOneWidget);
+      await _search(tester, 'number 399');
+      await _tap(tester, find.text('Model number 399'));
+      expect(_models(app).model, const ModelRef('anthropic', 'model-399'));
+      expect(find.byType(EditableText), findsNothing);
     });
 
     testWidgets('a model that the company does not list is used by its name', (
@@ -672,8 +701,8 @@ void main() {
     ) async {
       final app = accountsApp();
       await app.pump(tester, at: _one('anthropic'), look: tall);
-      await tester.enterText(find.byType(EditableText), 'claude-next-1');
-      await tester.pumpAndSettle();
+      await _tap(tester, find.text(words.pickModelByName));
+      await _search(tester, 'claude-next-1');
       expect(find.text(words.pickModelTypedMore('Anthropic')), findsOneWidget);
       await tester.shoot('accounts/typed_model');
       await _tap(
@@ -681,6 +710,9 @@ void main() {
         find.text(words.pickModelTyped('claude-next-1', 'Anthropic')),
       );
       expect(_models(app).model, const ModelRef('anthropic', 'claude-next-1'));
+      // It is on the page from now on, without a promise.
+      expect(find.text('claude-next-1'), findsOneWidget);
+      expect(_found(words.pickModelUnlisted('Anthropic')), findsOneWidget);
     });
 
     testWidgets('a name is offered beside models that only look like it', (
@@ -688,14 +720,17 @@ void main() {
     ) async {
       final app = accountsApp();
       await app.pump(tester, at: _one('anthropic'), look: tall);
+      await _tap(tester, find.text(words.pickModelByName));
       final offer = find.text(words.pickModelTypedMore('Anthropic'));
-      await tester.enterText(find.byType(EditableText), 'claude-sonnet-5');
-      await tester.pumpAndSettle();
-      expect(find.text('Claude Sonnet 5.6'), findsOneWidget);
+      Finder row() => find.descendant(
+        of: find.byType(ModelBrowser),
+        matching: find.text('Claude Sonnet 5.6'),
+      );
+      await _search(tester, 'claude-sonnet-5');
+      expect(row(), findsOneWidget);
       expect(offer, findsOneWidget);
-      await tester.enterText(find.byType(EditableText), 'claude-sonnet-5-6');
-      await tester.pumpAndSettle();
-      expect(find.text('Claude Sonnet 5.6'), findsOneWidget);
+      await _search(tester, 'claude-sonnet-5-6');
+      expect(row(), findsOneWidget);
       expect(offer, findsNothing);
     });
 

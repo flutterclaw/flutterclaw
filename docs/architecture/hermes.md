@@ -94,6 +94,10 @@ otherwise.
 - **Which models see pictures.** `model.options` of Hermes does not say it. Ours is `vision_models` in the row of a provider,
   from model to yes or no, without the models where that would be a guess. It is not in `capabilities`, which the schema
   of Hermes closes. The app asks when a picture is attached, and says so before it is sent.
+- **What people choose a model by.** The names, sizes and prices that the phone knows are `model_facts` in the row of a
+  provider, from model to `name`, `context_window`, `input_price` and `output_price` (dollars for a million tokens). A
+  model in use that its provider does not list has none. The field is ours. From a server without it the app shows the
+  ids, and recommends what `featured_models` says.
 - **After a restart** no client can get the events it missed. A client that names a chat in
   `client.hello` whose events are gone is told `snapshot_required`, and gets `session.reclaimed`
   with the reason `lru_evict` as well. Desktop opens its chat again only after the second

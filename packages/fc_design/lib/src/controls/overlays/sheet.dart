@@ -38,3 +38,11 @@ Future<T?> showFcSheet<T>(
     ),
   );
 }
+
+/// Whether the sheet around [context] is being closed by its button or a pull.
+/// A [PopScope] in a sheet of several steps lets it go then, and takes only Back
+/// for one step.
+bool isFcSheetClosing(BuildContext context) => switch (ModalRoute.of(context)) {
+  final SheetRoute<Object?> route => route.isClosing,
+  _ => false,
+};

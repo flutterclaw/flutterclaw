@@ -19,6 +19,23 @@ LlmBackend _ableModel({
       task: [MediaModel(ref: ModelRef('fake', task.name), task: task)],
   };
 
+LlmBackend _twoPainters({
+  required ProviderDirectory providers,
+  required CredentialStore credentials,
+  required LlmEnvironment environment,
+}) => FakeLlm()
+  ..media = {
+    MediaTask.makeImages: const [
+      MediaModel(
+        ref: ModelRef('fake', 'paints'),
+        task: MediaTask.makeImages,
+        name: 'Paints Well',
+        perImage: 0.04,
+      ),
+      MediaModel(ref: ModelRef('fake', 'draws'), task: MediaTask.makeImages),
+    ],
+  };
+
 void main() {
   test('an account that can do it is offered once it is there', () async {
     final test = await TestPhone.start(llm: _ableModel);
@@ -35,6 +52,40 @@ void main() {
       expect(setup.chosen, MediaChoice.automatic);
       expect(setup.hasPhone, isFalse, reason: 'a computer cannot');
     }
+  });
+
+  test('the model of an account is chosen with it', () async {
+    final test = await TestPhone.start(llm: _twoPainters);
+    await test.now.accounts.connect('fake', key: 'sk-secret');
+    const pictures = MediaTask.makeImages;
+    final media = test.now.mediaWork;
+    final setup = await next(
+      media.of(pictures),
+      (setup) => setup.offers.isNotEmpty,
+    );
+    expect(setup.offers, const [
+      MediaOffer(
+        provider: 'fake',
+        id: 'paints',
+        name: 'Paints Well',
+        perImage: 0.04,
+      ),
+      MediaOffer(provider: 'fake', id: 'draws', name: 'Draws'),
+    ]);
+    expect(setup.inUse!.id, 'paints');
+    await media.choose(pictures, const MediaChoice('fake'), model: 'draws');
+    await next(media.of(pictures), (setup) => setup.inUse?.id == 'draws');
+    // What the tool of the agent reads.
+    final file = File('${test.files.home}/config.json');
+    final stored = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+    expect(stored['image_gen'], {'provider': 'fake', 'model': 'draws'});
+    // The key goes, and with it the choice.
+    await test.now.accounts.disconnect('fake');
+    final after = await next(
+      media.of(pictures),
+      (setup) => setup.chosen == MediaChoice.automatic,
+    );
+    expect(after.inUse, isNull);
   });
 
   test('a choice is a setting that outlives the app', () async {
@@ -59,12 +110,21 @@ void main() {
     const sound = MediaTask.transcribe;
     await choose(sound, const MediaChoice('fake'));
     expect(stored('stt'), {'provider': 'fake'});
+    await test.now.mediaWork.choose(
+      sound,
+      const MediaChoice('fake'),
+      model: 'hears',
+    );
+    expect(stored('stt'), {
+      'provider': 'fake',
+      'fake': {'model': 'hears'},
+    });
     await choose(sound, MediaChoice.never);
     expect(stored('stt'), containsPair('enabled', false));
     await choose(sound, MediaChoice.thisPhone);
-    expect(stored('stt'), {'provider': 'local'});
+    expect(stored('stt'), containsPair('provider', 'local'));
     await choose(sound, MediaChoice.automatic);
-    expect(stored('stt'), isEmpty);
+    expect(stored('stt').keys, ['fake'], reason: 'for when it is used again');
 
     const pictures = MediaTask.makeImages;
     await choose(pictures, const MediaChoice('openai'));

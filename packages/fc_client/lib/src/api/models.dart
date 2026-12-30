@@ -13,6 +13,9 @@ final class ModelOption {
     this.efforts = const [],
     this.seesImages,
     this.contextWindow,
+    this.price,
+    this.isFeatured = false,
+    this.isListed = true,
     this.warning,
   });
 
@@ -30,6 +33,17 @@ final class ModelOption {
   /// Null when unknown.
   final bool? seesImages;
   final int? contextWindow;
+
+  /// Dollars for a million tokens it reads, and for a million it writes. Null
+  /// when the machine does not say it.
+  final ({double input, double output})? price;
+
+  /// The machine recommends it.
+  final bool isFeatured;
+
+  /// False for one that is in use although its provider does not list it, or not
+  /// any more.
+  final bool isListed;
 
   /// Something the machine says about it, such as that the account is missing.
   final String? warning;

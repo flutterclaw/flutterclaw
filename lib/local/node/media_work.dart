@@ -1,4 +1,5 @@
 import 'package:fc_daemon/fc_daemon.dart';
+import 'package:fc_llm/fc_llm.dart' show MediaModel, readableName;
 import 'package:fc_runtime/fc_runtime.dart';
 
 import '../api/media_work.dart';
@@ -40,11 +41,28 @@ final class NodeMediaWork implements MediaWork {
           : chosen.isEmpty
           ? MediaChoice.automatic
           : MediaChoice(chosen),
+      offers: [
+        for (final provider in models.providers)
+          if (provider.isConfigured)
+            for (final model in models.mediaModelsOf(provider.id, task))
+              _offer(model),
+      ],
+      inUse: switch (models.mediaModelsFor(task).firstOrNull) {
+        final model? => _offer(model),
+        null => null,
+      },
       providers: models.providersFor(task),
       servers: models.serversFor(task),
       hasPhone: isSound && _canListen(host.status),
     );
   }
+
+  static MediaOffer _offer(MediaModel model) => MediaOffer(
+    provider: model.ref.provider,
+    id: model.ref.model,
+    name: model.name ?? readableName(model.ref.model),
+    perImage: model.perImage,
+  );
 
   static String _provider(MediaTask task) => switch (task) {
     MediaTask.transcribe => 'stt.provider',
@@ -62,12 +80,13 @@ final class NodeMediaWork implements MediaWork {
   Live<MediaSetup> of(MediaTask task) => _setups[task]!.live;
 
   @override
-  Future<void> choose(MediaTask task, MediaChoice choice) =>
-      _link.change(_choosing(task, choice.id));
+  Future<void> choose(MediaTask task, MediaChoice choice, {String? model}) =>
+      _link.change(_choosing(task, choice.id, model));
 
   static Future<void> Function(LocalNode node) _choosing(
     MediaTask task,
     String id,
+    String? model,
   ) => (node) async {
     final config = node.runtime.config;
     final provider = id == MediaChoice.automatic.id ? null : id;
@@ -77,11 +96,18 @@ final class NodeMediaWork implements MediaWork {
         'stt': {'enabled': false},
       },
       MediaTask.transcribe => {
-        'stt': {'enabled': null, 'provider': provider},
+        'stt': {
+          'enabled': null,
+          'provider': provider,
+          if (model != null) id: {'model': model},
+        },
       },
       // The model belongs to the provider that was chosen before.
       MediaTask.makeImages => {
-        'image_gen': {'provider': provider, if (isOther) 'model': null},
+        'image_gen': {
+          'provider': provider,
+          if (model != null || isOther) 'model': model,
+        },
       },
     });
   };

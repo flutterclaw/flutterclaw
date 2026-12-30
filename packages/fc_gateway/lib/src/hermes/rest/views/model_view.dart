@@ -93,12 +93,26 @@ Future<JsonMap> providerRow(
         if (info.supportsImages || !info.isEstimate)
           info.ref.model: info.supportsImages,
     },
+    // Ours: what people choose by. Prices are dollars per million tokens. The
+    // model in use has no entry when the provider does not list it.
+    'model_facts': {
+      for (final info in models)
+        info.ref.model: {
+          'name': ?info.name,
+          if (!info.isEstimate) 'context_window': info.contextWindow,
+          if (info.price case final price?) ...{
+            'input_price': price.input,
+            'output_price': price.output,
+          },
+        },
+    },
     if (provider.isCustom) 'api_url': providerAddress(provider),
     'warning': ?warning,
   };
 }
 
-/// The models of a configured provider, and what keeps it from working.
+/// The models of a configured provider, and what keeps it from working. A
+/// provider that does not answer now still has the models it had.
 Future<(List<ModelInfo>, String?)> _models(
   ClawRuntime runtime,
   ProviderView provider, {
@@ -109,7 +123,13 @@ Future<(List<ModelInfo>, String?)> _models(
     final models = await runtime.models.modelsOf(provider.id, refresh: refresh);
     return (models, provider.problem?.message);
   } on LlmException catch (error) {
-    return (<ModelInfo>[], error.message);
+    final known = refresh
+        ? await runtime.models.modelsOf(provider.id)
+        : const <ModelInfo>[];
+    return (
+      known,
+      provider.problem?.message ?? (known.isEmpty ? error.message : null),
+    );
   }
 }
 

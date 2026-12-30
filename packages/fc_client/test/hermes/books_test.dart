@@ -112,6 +112,15 @@ void main() {
           'unavailable_models': ['gone'],
           // Ours; only the phone sends it.
           'vision_models': {'thinks': true},
+          'model_facts': {
+            'thinks': {
+              'name': 'Thinks 2',
+              'context_window': 200000,
+              'input_price': 2,
+              'output_price': 10.5,
+            },
+          },
+          'featured_models': ['plain'],
           'capabilities': {
             'thinks': {
               'reasoning': true,
@@ -137,7 +146,13 @@ void main() {
     final menu = rig.machine.models.menu.value;
     // Agents of the phone keep a model together with its provider.
     expect(menu.options.map((o) => o.id), ['a/thinks', 'a/plain']);
-    expect(menu.options.map((o) => o.name), ['thinks', 'plain']);
+    expect(menu.options.map((o) => o.name), ['Thinks 2', 'plain']);
+    final [thinks, plain] = menu.options;
+    expect(thinks.price, (input: 2.0, output: 10.5));
+    expect(thinks.contextWindow, 200000);
+    expect((thinks.isFeatured, plain.isFeatured), (false, true));
+    // The phone has facts of every model that its provider lists.
+    expect((thinks.isListed, plain.isListed), (true, false));
     expect(menu.options.first.efforts, ['none', 'low', 'high']);
     expect(menu.options.map((o) => o.seesImages), [true, null]);
     expect(menu.options.last.efforts, isEmpty);

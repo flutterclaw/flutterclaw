@@ -252,4 +252,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(opener.hasFocus, isTrue);
   });
+
+  testWidgets('Back is one step in a sheet that has several, a pull is not', (
+    tester,
+  ) async {
+    var steps = 0;
+    await open(
+      tester,
+      const FcLook(DesignLanguage.material),
+      builder: (context) => PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop) return;
+          isFcSheetClosing(context) ? Navigator.pop(context) : steps++;
+        },
+        child: list(context),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(steps, 1);
+    expect(find.text('Agents'), findsOne);
+    await tester.fling(find.text('Agents'), const Offset(0, 600), 2000);
+    await tester.pumpAndSettle();
+    expect(steps, 1);
+    expect(find.text('Agents'), findsNothing);
+  });
 }

@@ -52,6 +52,14 @@ abstract interface class ModelService {
   /// while the settings leave the choice to the agent.
   List<String> providersFor(MediaTask task);
 
+  /// The models that do [task] now, in the order in which they are tried: the one
+  /// of the settings, or one of each connected provider. Empty when none can.
+  List<MediaModel> mediaModelsFor(MediaTask task);
+
+  /// The models of the connected provider [providerId] for [task], best first.
+  /// None for a sign-in that does not cover it.
+  List<MediaModel> mediaModelsOf(String providerId, MediaTask task);
+
   /// Whether [providerId] itself has a model for pictures or recordings, whatever
   /// the settings name.
   bool hasMediaModels(String providerId);

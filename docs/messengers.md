@@ -205,7 +205,7 @@ notification. Open the app and tap **Open the page**. That works for five minute
 ## Voice notes, files and pictures
 
 - **Voice notes** are written down, and your agent answers what you said. An
-  [account that can](models.md#voice-notes-and-pictures) does it, or else the phone, unless the model hears by itself.
+  [account that can](models.md#pictures-and-voice-notes) does it, or else the phone, unless the model hears by itself.
   With **Answer voice notes aloud** on the page of the messenger, a voice message with the answer follows the written
   one, in the voice this phone reads with. Very long answers are only written. On WhatsApp it arrives as a voice message
   from a phone with Android 10 or later, and as a sound file that plays in the chat from others.

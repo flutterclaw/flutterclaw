@@ -27,7 +27,9 @@ enum MediaRoute {
 /// The catalogs of models leave out those that do not chat, so the few that are
 /// used here are listed with what their providers document.
 List<MediaModel> knownMediaModels(ProviderConfig provider, MediaTask task) => [
-  // A ChatGPT plan pays for conversations only.
+  // OpenAI's limits of plan usage name image generation and the transcription API
+  // among what a ChatGPT plan does not cover in other apps:
+  // https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations
   if (provider.id != 'chatgpt')
     for (final model
         in _models[(profileOf(provider).id, task)] ?? const <_Known>[])
