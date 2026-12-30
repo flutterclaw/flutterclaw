@@ -5,8 +5,9 @@ import '../../../app/parts/loaded.dart';
 import '../../../words/words.dart';
 import 'may_tool.dart';
 
-/// The part of the form that says on which websites a routine may open addresses
-/// that its agent has put together itself, one by one. What it was refused lately
+/// The part of the form that says on which websites a routine may use addresses
+/// that its agent has put together itself, one by one: to read, and to send
+/// something with the tools it may use. What it was refused lately
 /// comes first. Not there as long as there is none.
 class MaySites extends StatefulWidget {
   const MaySites({

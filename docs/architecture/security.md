@@ -105,7 +105,10 @@ their direct chat, see [The owner in a group](#the-owner-in-a-group).
   for this agent, or the server has changed the tool, for which the permission was. One for a tool that no routine may
   use says that it is only for chats. The runtime tells all of this (`ApprovalRule`); no screen works it out.
 - "Only if allowed for the job" is a standing permission: one for a kind of action, a
-  toolset the user chose for the routine, or one that lets this routine use this tool. What
+  toolset the user chose for the routine, or one that lets this routine use this tool.
+  A toolset of a routine is noted as a permission for each of its tools that needs one (`NamedTools`), also for routines that
+  were there before, so that the page shows it. What the user takes away there is remembered and stays away, although the
+  toolset is still named; the card of a changed task then names the single tools. The use of other apps is not among them. What
   an agent names for a routine allows more and takes nothing away (`all`, as in Hermes); a client that
   names toolsets without `all` leaves the routine only these. An
   `allow` in `approvals.tools` is one too. None of them loosens a "no" in the table, and only
@@ -657,19 +660,28 @@ comes from that text (`NamesRecipients`, for tools of the phone `HostTool.recipi
 
 | Tool | Goes on for |
 |---|---|
-| `send_message` | the chat its results go to, the chats with the user, people and groups that are let in (`allow_from`, `groups`), and whoever its task names: by id, by phone number, also without the code of the country, or by name together with the messenger (`telegram:Ana`). A name alone is not enough, because the others choose theirs and could be called "News" |
+| `send_message` | the chat its results go to, the chats with the user, people and groups that are let in (`allow_from`, `groups`), and whoever its task names: by id, by phone number, or by name together with the messenger (`telegram:Ana`). A name alone is not enough, because the others choose theirs and could be called "News". A number counts wherever it stands between others, also without the code of its country (`hasNumber`): what is missing has to be exactly such a code, and a date is no number |
 | `email`, to send | the user's own accounts, and addresses that stand in its task as they are. This holds for everybody in `to`, `cc` and `bcc`, also of an answer: one other address, and nobody gets it. An address counts only as a whole, in any case (`mail_address_in_task.dart`), and what stands in the name next to it does not count |
 | `http_request`, to send | addresses that the user has given: in the task, in what the agent reads at the beginning or in a skill, and sites that are allowed for good or [for this routine](#addresses-the-agent-puts-together). A link on a page does not count here, although it may be opened |
 | `media`, `play_url` | addresses that anybody has written in this run, also a page: it only loads them, as reading a page does |
 | `open`, `url` | addresses and links into apps that the user has given or allowed as above. No intents: they can hold anything for any app |
 | `run_shortcut` | shortcuts whose name is in its task |
-| `browser_act` | sites of which an address stands in its task, and never those of messengers |
+| `browser_act` | sites of which an address stands in its task or that are allowed as above, and never those of messengers |
 | A tool of an MCP server | the tool as it was allowed, also one that destroys something. For a toolset on the card, that is as the server described it then |
 
 Everything else is refused as before. The answer tells the agent whom it may write to, and that the user can put the
 recipient into the task. The page of the routine shows what was left out and why, from fixed words at the beginning of the refusal
-(`RoutineRecipients.refusalOf`), and leads to the task. What is sent can still have the words of the stranger in it, and files of the workspace that nobody asked for,
-in a message as in an email: the user has chosen that by allowing it. It reaches only the people the user has chosen.
+(`RoutineRecipients`), and leads to what helps:
+
+| Why it was refused | What the page offers |
+|---|---|
+| whom it would reach is not in the task | the task |
+| the same for a website: `http_request`, `open` or `media` with an address, `browser_act` | the button that [allows this website](#addresses-the-agent-puts-together), or the task. An address inside of the address is named next, if its site is missing |
+| a tool of a server that is new or has changed | the switch of the tool |
+| nobody can be named in the call, such as an intent of `open` or an answer to a notification | nothing but the task: no permission holds for it |
+
+What is sent can still have the words of the stranger in it, and files of the workspace that nobody asked for, in a message as in an
+email: the user has chosen that by allowing it. It reaches only the people the user has chosen.
 
 **What earlier runs told** is in the next run (`EarlierRuns`), as data. When one of them or a helper of it had read text of
 others, their words can be in it, so that sending, and changing what stays, are judged as after such text. For addresses that counts
@@ -845,7 +857,7 @@ There the user can allow the site for this routine (`ToolService.allowSiteInRout
 which services with a new address each time need. An address with another one inside, as for a service that turns pages into text, needs both, and
 the answer names all that are missing. One tap is enough for one site, after a question that says what an address can
 give away: a page can have named the site to be allowed. Several are chosen one by one in the form, which also shows what is
-allowed and takes it back. It holds for every agent that helps in the routine, and the card of a changed task names the sites. A site is host and port here too, so another subdomain has to be allowed as well. A routine of version 1
+allowed and takes it back. What the routine may send with its tools can go there too, and both texts say so. It holds for every agent that helps in the routine, and the card of a changed task names the sites. A site is host and port here too, so another subdomain has to be allowed as well. A routine of version 1
 [keeps the sites it opened itself](migration.md#what-routines-may-go-on-to-do).
 
 **A page in the home network that a routine watches** (`home` in `when`), such as that of a router, is no public address, and

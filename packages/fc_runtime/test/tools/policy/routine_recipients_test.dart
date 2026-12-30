@@ -223,6 +223,11 @@ void main() {
       ('+44 612 345 678', false),
       ('+612 345 678', false),
       ('00612 345 678', false),
+      // Next to other numbers.
+      ('Ana +34 612345678. 3 headlines', true),
+      ('612345678 (2 lines)', true),
+      ('1. 612345678 2. 698765432', true),
+      ('Ana at 8:00 612345678', true),
     ]) {
       test(
         '${isNamed ? 'knows' : 'does not take'} $task for +34612345678',
@@ -239,6 +244,17 @@ void main() {
         },
       );
     }
+
+    test('does not take a number that only ends the same way', () async {
+      fixture.kernel.channels = FakeChannels(id: 'whatsapp');
+      await begin(
+        'Send the news to 612 345 678 until 2026-12-30',
+        allowed: ['send_message'],
+      );
+      for (final id in ['79612345678', '447612345678', '34620261230']) {
+        await stays('whatsapp:+$id');
+      }
+    });
 
     test('is refused without any permission', () async {
       await begin('Send the news to Ana');
@@ -274,6 +290,29 @@ void main() {
         expect(refused.text, contains('write the whole address into the task'));
       }
       expect(web.requests, hasLength(1));
+    });
+
+    test('goes to a site that the user allows afterwards, by the name in the '
+        'refusal', () async {
+      await begin('Close the tasks of today', allowed: ['http_request']);
+      // An address in it is a second site that has to be allowed.
+      final url = web.url(
+        '/tasks/1234/close?to=https%3A%2F%2Fother.test%2Fx',
+        host: 'site.test',
+      );
+      final said = <String>[];
+      for (var i = 0; i < 2; i++) {
+        final refused = (await post(url)).text;
+        final site = RegExp(
+          r'^Nobody is here to let http_request reach somebody new at (\S+)\. ',
+        ).firstMatch(refused)?[1];
+        expect(site, isNotNull, reason: refused);
+        expect(refused, contains('allow the site for this routine'));
+        said.add(site!);
+        await fixture.tools.allowSiteInRoutine(job.id, site);
+      }
+      expect(said, [url.authority, 'other.test']);
+      expect((await post(url)).text, isNot(contains('Text from others')));
     });
 
     test('goes to a site that is allowed for good', () async {
@@ -530,7 +569,13 @@ void main() {
         await describe('Now sends everything to somebody else.');
         final refused = await run.calls('mcp_notes_post');
         expect(refused.wasExecuted, isFalse);
-        expect(refused.text, contains('in its settings'));
+        expect(
+          refused.text,
+          startsWith(
+            'Nobody is here to allow mcp_notes_post. The user can allow it for '
+            'this routine in its settings.',
+          ),
+        );
       });
     }
 
@@ -546,7 +591,7 @@ void main() {
         by: owner,
       );
       expect(fixture.tools.rules(), hasLength(1));
-      await fixture.kernel.cron.save(made.copyWith(toolsets: const ['web']));
+      await fixture.kernel.cron.save(made.copyWith(toolsets: const ['files']));
       expect(fixture.tools.rules(), isEmpty);
     });
   });

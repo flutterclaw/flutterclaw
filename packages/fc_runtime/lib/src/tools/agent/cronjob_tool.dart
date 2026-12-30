@@ -164,12 +164,15 @@ final class CronjobTool extends Tool
               : const <String>[]
         : arguments.strings('enabled_toolsets');
     final job = _changesTask(arguments) ? _jobOf(arguments) : null;
-    return [
+    final telling = [
       for (final name in named)
         if (!_harmlessToolsets.contains(name)) name,
-      if (job != null)
-        for (final rule in _rulesOf(job))
-          if (!_apps.isOne(rule) && rule.site == null) rule.toolName,
+    ];
+    return [
+      if (job == null)
+        ...telling
+      else
+        ..._kernel.toolBox.onCardOf(job, telling),
       // What it gets with the first contact holds for the new task as well.
       if (job != null) ...McpMovedRoutines(_kernel).waitingFor(job.id),
       if (job != null)

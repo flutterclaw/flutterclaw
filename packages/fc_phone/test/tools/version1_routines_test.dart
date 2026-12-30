@@ -208,8 +208,21 @@ void main() {
       expect(answers[0], contains('"opened"'));
       expect(answers[1], contains('"opened"'));
       expect(answers[2], contains('write the whole address into the task'));
-      expect(answers[3], contains('nobody can look at what it would do'));
+      expect(
+        answers[2],
+        startsWith(
+          'Nobody is here to let open reach somebody new at evil.test.',
+        ),
+      );
+      // Nothing the user writes or allows would help.
+      expect(
+        answers[3],
+        startsWith('Nobody is here to look at open after text from others.'),
+      );
     }
+    await runtime.runtime.tools.allowSiteInRoutine(job.id, 'evil.test');
+    final (allowed, _) = await twice(job, 'open', [url('https://evil.test/x')]);
+    expect(allowed.last, contains('"opened"'));
   });
 
   test('only a shortcut that the task names is run', () async {
@@ -257,7 +270,13 @@ void main() {
         allOf(isNot(contains('Text from')), isNot(contains('Nobody is here'))),
       );
       expect(answers[1], contains('write its address into the task'));
-      expect(answers[2], contains('in a routine'));
+      expect(answers[1], contains('reach somebody new at evil.test. '));
+      expect(
+        answers[2],
+        startsWith(
+          'Nobody is here to look at browser_act after text from others.',
+        ),
+      );
       expect(answers[3], contains('not available in routines'));
     }
   });

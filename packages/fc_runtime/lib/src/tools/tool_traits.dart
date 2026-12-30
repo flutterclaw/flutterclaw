@@ -64,6 +64,20 @@ abstract interface class NamesRecipients {
   String? strangeRecipient(JsonMap arguments, ChosenRecipients chosen);
 }
 
+/// A tool of [NamesRecipients] that reaches websites. The user can allow one for
+/// a routine, instead of writing each address into its task.
+abstract interface class ReachesSites {
+  /// The address [arguments] are about, if a permission for its site would let
+  /// them go on.
+  Uri? addressOf(JsonMap arguments);
+}
+
+/// A tool of [NamesRecipients] with calls that name nobody the user could have
+/// chosen. No permission of a routine holds for them after text of others.
+abstract interface class MayLackRecipient {
+  bool lacksRecipient(JsonMap arguments);
+}
+
 /// What the user has chosen for the routine that wants to send something.
 abstract interface class ChosenRecipients {
   /// The chat its results go to.

@@ -17,6 +17,7 @@ import 'call_decision.dart';
 import 'command_finding.dart';
 import 'command_floor.dart';
 import 'delegation.dart';
+import 'named_tools.dart';
 import 'own_request_rule.dart';
 import 'routine_recipients.dart';
 import 'session_state.dart';
@@ -44,6 +45,8 @@ final class ToolPolicy {
   final ToolSessionStates _states;
   final StrangerText _strangers;
   final OwnRequestRule _ownRequests;
+
+  late final NamedTools _named = NamedTools(_kernel);
 
   ToolRules get _rules =>
       ToolRules.parse(_kernel.config.value('approvals.tools'));
@@ -104,7 +107,7 @@ final class ToolPolicy {
             rules.mayAllow(descriptor) ||
             _hasStoredRule(agent.id, tool.name) ||
             _isAllowedIn(job, tool) ||
-            (toolsets?.contains(descriptor.toolset) ?? false) ||
+            job == null && (toolsets?.contains(descriptor.toolset) ?? false) ||
             _isNamedForRoutine(tool, origin);
       case PolicyAnswer.ask:
         if (_kernel.interactions.canAsk(by)) return true;
@@ -121,10 +124,11 @@ final class ToolPolicy {
     return !agent.disabledToolsets.contains(tool.descriptor.toolset) &&
         // Nobody can be asked there, so "ask" means no.
         const {null, RuleEffect.allow}.contains(ruleFor(tool)) &&
-        _reachesRoutines(tool);
+        reachesRoutines(tool);
   }
 
-  static bool _reachesRoutines(Tool tool) {
+  /// Whether there is anything at all a routine may do with [tool].
+  static bool reachesRoutines(Tool tool) {
     final descriptor = tool.descriptor;
     final risk = tool is HasVariableRisk
         ? (tool as HasVariableRisk).lowestRisk
@@ -174,7 +178,7 @@ final class ToolPolicy {
                       (tool as HasChangingDefinition).definitionScope
             ? PermissionGap.toolChanged
             : null,
-        reachesRoutines: _reachesRoutines(tool),
+        reachesRoutines: reachesRoutines(tool),
       );
 
   /// Decides about a call. After a [CallNeedsLookUp] it is asked again, with
@@ -373,26 +377,19 @@ final class ToolPolicy {
               isByName && _hasNames(tool, agent.id, routineId))) {
         return const CallNeedsLookUp();
       }
-      return CallRefused(
-        'Nobody is here to allow ${tool.name}. The user can allow it for this '
-        'routine in its settings.',
-      );
+      return CallRefused(RoutineRecipients.notAllowed(tool.name));
     }
 
     final isForRoutine = isAllowedInRoutine || _isNamedForRoutine(tool, origin);
     final obstacle =
         isUntrusted && isForRoutine && isSensitiveAfterUntrusted(risk)
-        ? _obstacleInRoutine(
-            tool,
-            arguments,
-            context,
-            origin,
-            isAllowed: isAllowedInRoutine,
-          )
+        ? _obstacleInRoutine(tool, arguments, context, origin)
         : null;
+    // Naming the tools of a server says nothing about what they have become.
+    final isChanged = tool is HasChangingDefinition && !isAllowedInRoutine;
     final holdsInRoutine =
         isForRoutine &&
-        (keepsAnswer || _isForRoutines(tool) && obstacle == null);
+        (keepsAnswer || _isForRoutines(tool) && obstacle == null && !isChanged);
 
     final isNamedStanding = findings.any((finding) => finding.staysForever);
     final writesStanding =
@@ -480,7 +477,15 @@ final class ToolPolicy {
     if (freshReason == FreshReason.strangerInTurn &&
         routineId != null &&
         !_kernel.interactions.canAsk(by)) {
-      return CallRefused(RoutineRecipients.refusalOf(tool.name, obstacle));
+      return CallRefused(
+        isChanged && !isUserRule
+            ? RoutineRecipients.notAllowed(tool.name, isChanged: true)
+            : RoutineRecipients.refusalOf(
+                tool.name,
+                obstacle?.words,
+                site: obstacle?.site,
+              ),
+      );
     }
     final shown = switch (freshReason) {
       null => action,
@@ -701,33 +706,49 @@ final class ToolPolicy {
   static bool _isForRoutines(Tool tool) =>
       tool is NamesRecipients || tool is HasChangingDefinition;
 
-  /// What keeps a permission of a routine from holding after text of others, in
-  /// words for the model.
-  String? _obstacleInRoutine(
+  /// What keeps a permission of a routine from holding after text of others, if
+  /// there is something. Its words are null when nobody could be chosen for the
+  /// call. The user can allow its site instead of writing down who is meant.
+  ({String? words, String? site})? _obstacleInRoutine(
     Tool tool,
     JsonMap arguments,
     ToolContext context,
-    Origin origin, {
-    required bool isAllowed,
-  }) => switch (tool) {
-    final NamesRecipients sender => sender.strangeRecipient(
-      arguments,
-      RoutineRecipients(_kernel, _given, _ownRequests, context, origin),
-    ),
-    // Naming the tools of a server says nothing about what they have become.
-    HasChangingDefinition() when !isAllowed =>
-      '${tool.name} can only be used as the user has allowed it. It is new, or '
-          'its server has changed it. The user can allow it for this routine in '
-          'its settings.',
-    _ => null,
-  };
+    Origin origin,
+  ) {
+    if (tool is! NamesRecipients) return null;
+    final chosen = RoutineRecipients(
+      _kernel,
+      _given,
+      _ownRequests,
+      context,
+      origin,
+    );
+    final words = (tool as NamesRecipients).strangeRecipient(arguments, chosen);
+    if (words == null) return null;
+    if (tool is MayLackRecipient &&
+        (tool as MayLackRecipient).lacksRecipient(arguments)) {
+      return (words: null, site: null);
+    }
+    final address = tool is ReachesSites
+        ? (tool as ReachesSites).addressOf(arguments)
+        : null;
+    return (
+      words: words,
+      site: address == null ? null : chosen.missingSite(address),
+    );
+  }
 
-  /// Whether the user named the toolset when setting up this routine.
+  /// Whether the user named the toolset when setting up this routine, and has not
+  /// taken the tool away since.
   bool _isNamedForRoutine(Tool tool, Origin origin) =>
       origin.surface == Surface.scheduled &&
       (toolsetsOf(
             _kernel,
             origin.sessionId,
           )?.contains(tool.descriptor.toolset) ??
-          false);
+          false) &&
+      switch (_routineOf(origin)) {
+        final jobId? => !_named.isTakenAway(jobId, tool.name),
+        null => true,
+      };
 }

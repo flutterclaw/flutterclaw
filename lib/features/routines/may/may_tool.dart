@@ -51,14 +51,18 @@ final class MayTool {
   }
 
   /// Those of [tools] that ask outside of routines, and that no routine needs a
-  /// person for. [wanted] are those that were allowed or refused.
+  /// person for. [wanted] are those that were allowed or refused. What is
+  /// [allowed] is there whatever it is, so that it can be taken back: the tools
+  /// on the card of a routine become permissions as well.
   static List<MayTool> among(
     AgentTools tools, {
     Set<String> wanted = const {},
+    Set<String> allowed = const {},
   }) => [
     for (final tool in tools.tools)
       if ((tool.isEnabled || tool.rule == RuleEffect.deny) &&
           (_asks(tool.descriptor) ||
+              allowed.contains(tool.descriptor.name) ||
               _asksAtHome.contains(tool.descriptor.name) &&
                   wanted.contains(tool.descriptor.name)))
         MayTool(
@@ -193,6 +197,8 @@ extension MayWords on Words {
     'open' => routinesMayOpen,
     'run_shortcut' => routinesMayShortcut,
     'browser_act' => routinesMayPages,
+    'browser_script' => routinesMayScripts,
+    'browser_tabs' => routinesMayPlace,
     'send_message' => routinesMayMessages,
     'email' => routinesMayMail,
     'http_request' => routinesMayWebMore,

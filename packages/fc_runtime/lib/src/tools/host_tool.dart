@@ -25,9 +25,11 @@ final class HostToolAdapter extends Tool
         LooksUpCalls,
         MayBeDecidedOnPhone,
         MayBeOwnerOnly,
+        MayLackRecipient,
         NamesRecipients,
         NeedsConsent,
         OpensAddresses,
+        ReachesSites,
         UsesNamedThings {
   HostToolAdapter(
     this.tool,
@@ -164,6 +166,9 @@ final class HostToolAdapter extends Tool
     final address = _addressIn(said);
     final shown = oneLine(said, 200);
     const where = 'on the page of the routine.';
+    final orWrite = addressOf(arguments) == null
+        ? 'write'
+        : 'allow the site for this routine or write';
     switch (recipient.kind) {
       case HostRecipientKind.address:
         if (address == null ? chosen.names(said) : chosen.gives(address)) {
@@ -171,21 +176,17 @@ final class HostToolAdapter extends Tool
         }
         return '$name can only use addresses that stand in the task of this '
             'routine, and sites the user has allowed for good. $shown is none '
-            'of them. The user can write the whole address into the task, '
+            'of them. The user can $orWrite the whole address into the task, '
             '$where';
       case HostRecipientKind.source:
         if (address != null && chosen.isWritten(address)) return null;
         return '$name can only use addresses that stand in the task of this '
             'routine, on a page or in a search result of this run. $shown does '
-            'not. The user can write the whole address into the task, $where';
+            'not. The user can $orWrite the whole address into the task, '
+            '$where';
       case HostRecipientKind.site:
-        final host = (address?.host ?? '').toLowerCase().replaceFirst(
-          RegExp(r'\.$'),
-          '',
-        );
-        final isNever = recipient.never.any(
-          (name) => host == name || host.endsWith('.$name'),
-        );
+        final host = _hostOf(address);
+        final isNever = _isNever(recipient, address);
         if (address != null &&
             !isNever &&
             chosen.gives(
@@ -202,13 +203,46 @@ final class HostToolAdapter extends Tool
             ? '$name does nothing on $shown in a routine.'
             : '$name can only use sites of which an address stands in the task '
                   'of this routine, and sites the user has allowed for good. '
-                  '$shown is none of them. The user can write its address into '
-                  'the task, $where';
+                  '$shown is none of them. The user can $orWrite its address '
+                  'into the task, $where';
       case HostRecipientKind.name:
         if (chosen.names(said)) return null;
         return '$name can only use what the task of this routine names. $shown '
             'is not in it. The user can write the name into the task, $where';
     }
+  }
+
+  static String _hostOf(Uri? address) =>
+      (address?.host ?? '').toLowerCase().replaceFirst(RegExp(r'\.$'), '');
+
+  static bool _isNever(HostRecipient recipient, Uri? address) {
+    final host = _hostOf(address);
+    return recipient.never.any(
+      (name) => host == name || host.endsWith('.$name'),
+    );
+  }
+
+  @override
+  bool lacksRecipient(JsonMap arguments) {
+    final recipient = tool.recipients[arguments.str('action') ?? ''];
+    return recipient == null ||
+        recipient.never.isNotEmpty &&
+            _isNever(
+              recipient,
+              _addressIn(arguments.str(recipient.argument) ?? ''),
+            );
+  }
+
+  @override
+  Uri? addressOf(JsonMap arguments) {
+    final recipient = tool.recipients[arguments.str('action') ?? ''];
+    if (recipient == null || recipient.kind == HostRecipientKind.name) {
+      return null;
+    }
+    final url = webUrlIn(
+      _addressIn(arguments.str(recipient.argument) ?? '')?.toString(),
+    );
+    return url == null || _isNever(recipient, url) ? null : url;
   }
 
   /// With all that a page can read of its address, also behind the `#`.

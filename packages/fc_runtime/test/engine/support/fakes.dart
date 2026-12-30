@@ -144,6 +144,9 @@ final class FakeToolBox implements ToolBox {
   @override
   void keepNamedTools(CronJob job, {List<String>? before}) {}
 
+  @override
+  List<String> onCardOf(CronJob job, List<String> toolsets) => toolsets;
+
   FakeTool? _find(String name) =>
       tools.where((tool) => tool.name == name).firstOrNull;
 
