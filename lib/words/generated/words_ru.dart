@@ -14001,6 +14001,14 @@ class WordsRu extends Words {
   String get talkOfflineText => 'Здесь для распознавания речи нужен интернет.';
 
   @override
+  String get talkHearOffer => 'Попробуйте TinyASR';
+
+  @override
+  String talkHearOfferText(String size) {
+    return 'Он превращает вашу речь в текст прямо в этом приложении, даже без интернета. Размер загрузки — $size.';
+  }
+
+  @override
   String get toolsetFiles => 'Файлы';
 
   @override

@@ -123,10 +123,10 @@ class _LiveCallsSectionState extends ConsumerState<LiveCallsSection>
         footer: words.settingsCallsNone,
         children: [
           FcButtonRow(
-            label: words.accountsAdd,
+            label: words.accountsConnectCompany('Google Gemini'),
             icon: FcIcon.add,
             onPressed: () =>
-                AppNavigator.of(context).cover(const AddAccountCover()),
+                AppNavigator.of(context).cover(const AddAccountCover('gemini')),
           ),
         ],
       );

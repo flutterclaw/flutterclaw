@@ -3673,6 +3673,8 @@
   "talkBusyText": "通话或其他应用正在使用它。",
   "talkOffline": "本机处于离线状态",
   "talkOfflineText": "在这里识别语音需要联网。",
+  "talkHearOffer": "试试 TinyASR",
+  "talkHearOfferText": "它在本应用内把你说的话转成文字，没有网络也能用。下载大小为 {size}。",
   "toolsetFiles": "文件",
   "toolsetFilesMore": "读取、写入和搜索它自己的文件",
   "toolsetWeb": "联网搜索",

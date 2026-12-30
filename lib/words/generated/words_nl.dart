@@ -13884,6 +13884,14 @@ class WordsNl extends Words {
   String get talkOfflineText => 'Voor spraakherkenning is hier internet nodig.';
 
   @override
+  String get talkHearOffer => 'Probeer TinyASR';
+
+  @override
+  String talkHearOfferText(String size) {
+    return 'Het zet wat je zegt binnen deze app om in tekst, ook zonder internet. De download is $size.';
+  }
+
+  @override
   String get toolsetFiles => 'Bestanden';
 
   @override

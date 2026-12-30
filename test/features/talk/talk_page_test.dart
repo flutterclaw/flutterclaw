@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/app_lock.dart' show NativeUnlock;
 import 'package:flutterclaw/app/services/speech.dart';
+import 'package:flutterclaw/features/settings/voice_preferences.dart';
 
 import '../../support/app_harness.dart';
 
@@ -54,6 +55,29 @@ void _life(WidgetTester tester, List<AppLifecycleState> states) {
 }
 
 void main() {
+  testWidgets('offers TinyASR where the phone itself listens', (tester) async {
+    final scene = _Scene();
+    await scene.pump(tester);
+    await _pass(tester);
+    await tester.tap(find.text('Download'));
+    await _pass(tester);
+    expect(scene.app.ownRecognition.calls, ['on']);
+    expect(find.text('Try TinyASR'), findsNothing);
+  });
+
+  testWidgets('does not ask again about TinyASR', (tester) async {
+    final scene = _Scene();
+    await scene.pump(tester);
+    await _pass(tester);
+    await tester.tap(find.text('Not now'));
+    await _pass(tester);
+    expect(find.text('Try TinyASR'), findsNothing);
+    expect(
+      VoicePreferences(scene.app.preferences).declinedTinyAsr.value,
+      isTrue,
+    );
+  });
+
   testWidgets('a question and its answer', (tester) async {
     final scene = _Scene()
       ..chat.scripts = [

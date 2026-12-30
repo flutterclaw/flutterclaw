@@ -13412,6 +13412,14 @@ class WordsJa extends Words {
   String get talkOfflineText => 'ここでは音声認識にインターネットが必要です。';
 
   @override
+  String get talkHearOffer => 'TinyASRを使ってみる';
+
+  @override
+  String talkHearOfferText(String size) {
+    return '話した内容をこのアプリ内で文字にします。インターネットがなくても使えます。ダウンロードは$sizeです。';
+  }
+
+  @override
   String get toolsetFiles => 'ファイル';
 
   @override

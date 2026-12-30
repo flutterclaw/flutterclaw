@@ -3673,6 +3673,8 @@
   "talkBusyText": "Používá ho hovor nebo jiná aplikace.",
   "talkOffline": "Tento telefon je offline",
   "talkOfflineText": "Rozpoznávání řeči tady vyžaduje internet.",
+  "talkHearOffer": "Vyzkoušejte TinyASR",
+  "talkHearOfferText": "Převádí to, co říkáte, na text přímo v této aplikaci, i bez internetu. Stáhne se {size}.",
   "toolsetFiles": "Soubory",
   "toolsetFilesMore": "Číst, zapisovat a prohledávat vlastní soubory",
   "toolsetWeb": "Hledání na webu",

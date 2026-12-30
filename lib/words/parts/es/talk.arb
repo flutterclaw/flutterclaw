@@ -33,5 +33,7 @@
   "talkBusy": "El micrófono está en uso",
   "talkBusyText": "Lo usa una llamada u otra app.",
   "talkOffline": "Este teléfono no tiene conexión",
-  "talkOfflineText": "En este teléfono, el reconocimiento de voz necesita internet."
+  "talkOfflineText": "En este teléfono, el reconocimiento de voz necesita internet.",
+  "talkHearOffer": "Probá TinyASR",
+  "talkHearOfferText": "Convierte lo que decís en texto dentro de esta app, también sin internet. Es una descarga de {size}."
 }

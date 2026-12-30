@@ -33,5 +33,7 @@
   "talkBusy": "Mikrofon kullanımda",
   "talkBusyText": "Bir arama veya başka bir uygulama kullanıyor.",
   "talkOffline": "Bu telefon çevrimdışı",
-  "talkOfflineText": "Burada konuşma tanıma için internet gerekiyor."
+  "talkOfflineText": "Burada konuşma tanıma için internet gerekiyor.",
+  "talkHearOffer": "TinyASR'yi deneyin",
+  "talkHearOfferText": "Söylediklerinizi bu uygulamanın içinde, internet olmadan da yazıya çevirir. İndirme boyutu {size}."
 }

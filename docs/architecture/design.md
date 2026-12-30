@@ -412,6 +412,8 @@ takes anything away. The code is part of the app, because the stores allow no ap
 downloaded is data, from a pinned revision, and its SHA-256 is checked before it gets its name. It runs in an isolate of its
 own (`EarWorker`), with the microphone of live calls (`NativeLine`) but without their echo canceller. A phone whose library does
 not load does not show the switch.
+Where the phone listens itself in a talk and TinyASR is off, the talk offers it with the size of the download until the
+first words. *Not now* ends that for good. A live call hears by itself, so it offers nothing.
 
 **Empty chat.** A large orb, a greeting that fits the time of day, and up to four
 suggestions that fit what this agent can use. An agent of this phone with nothing in its memory about the user

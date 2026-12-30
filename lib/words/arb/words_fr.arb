@@ -3673,6 +3673,8 @@
   "talkBusyText": "Un appel ou une autre app l’utilise.",
   "talkOffline": "Ce téléphone est hors ligne",
   "talkOfflineText": "Ici, la reconnaissance vocale nécessite internet.",
+  "talkHearOffer": "Essayez TinyASR",
+  "talkHearOfferText": "Il transforme vos paroles en texte dans cette application, même sans internet. Le téléchargement pèse {size}.",
   "toolsetFiles": "Fichiers",
   "toolsetFilesMore": "Lire ses propres fichiers, en écrire et y chercher",
   "toolsetWeb": "Recherche web",

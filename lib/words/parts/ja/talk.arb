@@ -33,5 +33,7 @@
   "talkBusy": "マイクは使用中です",
   "talkBusyText": "通話か別のアプリが使用しています。",
   "talkOffline": "このスマートフォンはオフラインです",
-  "talkOfflineText": "ここでは音声認識にインターネットが必要です。"
+  "talkOfflineText": "ここでは音声認識にインターネットが必要です。",
+  "talkHearOffer": "TinyASRを使ってみる",
+  "talkHearOfferText": "話した内容をこのアプリ内で文字にします。インターネットがなくても使えます。ダウンロードは{size}です。"
 }

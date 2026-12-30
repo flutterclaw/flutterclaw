@@ -12765,7 +12765,7 @@ class WordsEn extends Words {
 
   @override
   String get settingsCallsNone =>
-      'With a Google Gemini account, the AI model hears your voice itself when you talk with an agent of this phone, and you can interrupt it.';
+      'With a Google Gemini account, the AI model hears your voice itself when you talk with an agent of this phone, and you can interrupt it. Other accounts, a ChatGPT plan too, cannot hold live calls yet.';
 
   @override
   String get settingsVoiceCannot => 'This phone can’t read aloud.';
@@ -13814,6 +13814,14 @@ class WordsEn extends Words {
 
   @override
   String get talkOfflineText => 'Recognizing speech needs the internet here.';
+
+  @override
+  String get talkHearOffer => 'Try TinyASR';
+
+  @override
+  String talkHearOfferText(String size) {
+    return 'It turns what you say into text inside this app, also without internet. It is a download of $size.';
+  }
 
   @override
   String get toolsetFiles => 'Files';

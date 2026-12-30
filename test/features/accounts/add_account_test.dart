@@ -191,6 +191,20 @@ void main() {
     expect(find.text(words.accountsOwnServer), findsOneWidget);
   });
 
+  testWidgets('a company that is connected opens its account, not a sign-in', (
+    tester,
+  ) async {
+    final app = _app();
+    await app.pump(tester, at: _add(), look: tall);
+    final connected = app.thisPhone.accounts.all.value.firstWhere(
+      (account) => account.isConfigured && !account.isCustom,
+    );
+    await _tap(tester, find.widgetWithText(FcRow, connected.name));
+    expect(app.navigator.place.covers, [
+      SettingsCover([const AccountsSpot(), AccountSpot(connected.id)]),
+    ]);
+  });
+
   testWidgets(
     'in the first start the model is only named, below what is free',
     (tester) async {

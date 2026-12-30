@@ -33,5 +33,7 @@
   "talkBusy": "Mikrofon je obsazený",
   "talkBusyText": "Používá ho hovor nebo jiná aplikace.",
   "talkOffline": "Tento telefon je offline",
-  "talkOfflineText": "Rozpoznávání řeči tady vyžaduje internet."
+  "talkOfflineText": "Rozpoznávání řeči tady vyžaduje internet.",
+  "talkHearOffer": "Vyzkoušejte TinyASR",
+  "talkHearOfferText": "Převádí to, co říkáte, na text přímo v této aplikaci, i bez internetu. Stáhne se {size}."
 }

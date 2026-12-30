@@ -23,6 +23,10 @@ extension type VoicePreferences(Preferences _all) {
   Preference<bool> get usesTinyAsr =>
       _all.flag('settings.voice.tinyasr', or: false);
 
+  /// The user does not want to be asked about TinyASR again.
+  Preference<bool> get declinedTinyAsr =>
+      _all.flag('settings.voice.tinyasr.declined', or: false);
+
   double get speed => double.tryParse(speedText.value ?? '') ?? 1;
 
   set speed(double value) =>

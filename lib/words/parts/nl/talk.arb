@@ -33,5 +33,7 @@
   "talkBusy": "De microfoon is in gebruik",
   "talkBusyText": "Een gesprek of een andere app gebruikt de microfoon.",
   "talkOffline": "Deze telefoon is offline",
-  "talkOfflineText": "Voor spraakherkenning is hier internet nodig."
+  "talkOfflineText": "Voor spraakherkenning is hier internet nodig.",
+  "talkHearOffer": "Probeer TinyASR",
+  "talkHearOfferText": "Het zet wat je zegt binnen deze app om in tekst, ook zonder internet. De download is {size}."
 }

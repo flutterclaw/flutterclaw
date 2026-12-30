@@ -3673,6 +3673,8 @@
   "talkBusyText": "Bir arama veya başka bir uygulama kullanıyor.",
   "talkOffline": "Bu telefon çevrimdışı",
   "talkOfflineText": "Burada konuşma tanıma için internet gerekiyor.",
+  "talkHearOffer": "TinyASR'yi deneyin",
+  "talkHearOfferText": "Söylediklerinizi bu uygulamanın içinde, internet olmadan da yazıya çevirir. İndirme boyutu {size}.",
   "toolsetFiles": "Dosyalar",
   "toolsetFilesMore": "Kendi dosyalarını okur, yazar ve içlerinde arama yapar",
   "toolsetWeb": "Web araması",

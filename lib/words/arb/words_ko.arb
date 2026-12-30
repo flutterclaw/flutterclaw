@@ -3673,6 +3673,8 @@
   "talkBusyText": "통화 중이거나 다른 앱에서 사용하고 있어요.",
   "talkOffline": "이 휴대폰이 오프라인이에요",
   "talkOfflineText": "이 휴대폰에서 음성을 인식하려면 인터넷이 필요해요.",
+  "talkHearOffer": "TinyASR 사용해 보기",
+  "talkHearOfferText": "말한 내용을 이 앱 안에서 글로 바꿉니다. 인터넷 없이도 됩니다. 다운로드 크기는 {size}입니다.",
   "toolsetFiles": "파일",
   "toolsetFilesMore": "자기 파일 읽기, 쓰기, 검색",
   "toolsetWeb": "웹 검색",

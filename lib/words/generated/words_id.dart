@@ -13803,6 +13803,14 @@ class WordsId extends Words {
   String get talkOfflineText => 'Di sini pengenalan ucapan butuh internet.';
 
   @override
+  String get talkHearOffer => 'Coba TinyASR';
+
+  @override
+  String talkHearOfferText(String size) {
+    return 'Ucapan Anda diubah menjadi teks di dalam aplikasi ini, juga tanpa internet. Unduhannya $size.';
+  }
+
+  @override
   String get toolsetFiles => 'File';
 
   @override

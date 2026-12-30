@@ -33,5 +33,7 @@
   "talkBusy": "Mikrofon jest zajęty",
   "talkBusyText": "Używa go połączenie lub inna aplikacja.",
   "talkOffline": "Ten telefon jest offline",
-  "talkOfflineText": "Rozpoznawanie mowy wymaga tu internetu."
+  "talkOfflineText": "Rozpoznawanie mowy wymaga tu internetu.",
+  "talkHearOffer": "Wypróbuj TinyASR",
+  "talkHearOfferText": "Zamienia to, co mówisz, na tekst w tej aplikacji, także bez internetu. Do pobrania jest {size}."
 }

@@ -3673,6 +3673,8 @@
   "talkBusyText": "Een gesprek of een andere app gebruikt de microfoon.",
   "talkOffline": "Deze telefoon is offline",
   "talkOfflineText": "Voor spraakherkenning is hier internet nodig.",
+  "talkHearOffer": "Probeer TinyASR",
+  "talkHearOfferText": "Het zet wat je zegt binnen deze app om in tekst, ook zonder internet. De download is {size}.",
   "toolsetFiles": "Bestanden",
   "toolsetFilesMore": "Eigen bestanden lezen, schrijven en doorzoeken",
   "toolsetWeb": "Zoeken op het web",

@@ -20407,7 +20407,7 @@ abstract class Words {
   /// No description provided for @settingsCallsNone.
   ///
   /// In en, this message translates to:
-  /// **'With a Google Gemini account, the AI model hears your voice itself when you talk with an agent of this phone, and you can interrupt it.'**
+  /// **'With a Google Gemini account, the AI model hears your voice itself when you talk with an agent of this phone, and you can interrupt it. Other accounts, a ChatGPT plan too, cannot hold live calls yet.'**
   String get settingsCallsNone;
 
   /// No description provided for @settingsVoiceCannot.
@@ -22167,6 +22167,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Recognizing speech needs the internet here.'**
   String get talkOfflineText;
+
+  /// No description provided for @talkHearOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Try TinyASR'**
+  String get talkHearOffer;
+
+  /// No description provided for @talkHearOfferText.
+  ///
+  /// In en, this message translates to:
+  /// **'It turns what you say into text inside this app, also without internet. It is a download of {size}.'**
+  String talkHearOfferText(String size);
 
   /// Something an agent can use. All keys without More are such names, and those with More say what the agent does with it; there, “you” is the user
   ///

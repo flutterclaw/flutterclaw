@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
@@ -9,9 +11,11 @@ import '../../app/parts/ask_card.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/parts/loaded.dart';
 import '../../app/services/app_services.dart';
+import '../../app/services/own_recognition.dart';
 import '../../app/services/speech.dart';
 import '../../app/state/live_watch.dart';
 import '../../words/words.dart';
+import '../settings/voice_preferences.dart';
 import 'talk_desk.dart';
 import 'talk_state.dart';
 import 'talk_words.dart';
@@ -130,6 +134,19 @@ class _TalkPageState extends ConsumerState<TalkPage> with Acting {
     );
     final phase = state.phase;
     final isBlocked = phase is Blocked;
+    // A live call hears by itself, so the offer is only for when the phone does.
+    final recognition = ref.watch(ownRecognitionProvider);
+    final own = recognition.state.watch(context);
+    final declined = VoicePreferences(ref.watch(preferencesProvider))
+        .declinedTinyAsr;
+    // Also only before anything is said, because it takes the place of the words.
+    final offered =
+        !state.isLive && state.lines.isEmpty && !declined.watch(context)
+        ? switch (own) {
+            OwnRecognitionOff(:final bytes?) => bytes,
+            _ => null,
+          }
+        : null;
     return FcBarePage(
       child: FcOverTopStrip(
         child: AgentTint(
@@ -181,6 +198,16 @@ class _TalkPageState extends ConsumerState<TalkPage> with Acting {
               ),
               _ => switch (state.ask) {
                 final item? => AskCard(item.ask, state: item.state),
+                null when offered != null => FcFailure(
+                  title: words.talkHearOffer,
+                  text: words.talkHearOfferText(words.bytes(offered)),
+                  icon: FcIcon.mic,
+                  tone: FcTone.neutral,
+                  action: words.settingsHearDownload,
+                  onAction: () => unawaited(recognition.turnOn()),
+                  other: words.bootStayOnLater,
+                  onOther: () => declined.value = true,
+                ),
                 null => null,
               },
             },

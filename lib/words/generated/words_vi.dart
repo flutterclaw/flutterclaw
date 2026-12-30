@@ -13762,6 +13762,14 @@ class WordsVi extends Words {
       'Trên điện thoại này, nhận dạng giọng nói cần có internet.';
 
   @override
+  String get talkHearOffer => 'Dùng thử TinyASR';
+
+  @override
+  String talkHearOfferText(String size) {
+    return 'Chuyển lời bạn nói thành văn bản ngay trong ứng dụng này, kể cả khi không có mạng. Dung lượng tải về là $size.';
+  }
+
+  @override
   String get toolsetFiles => 'Tệp';
 
   @override

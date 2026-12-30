@@ -3673,6 +3673,8 @@
   "talkBusyText": "Một cuộc gọi hoặc ứng dụng khác đang dùng micrô.",
   "talkOffline": "Điện thoại đang ngoại tuyến",
   "talkOfflineText": "Trên điện thoại này, nhận dạng giọng nói cần có internet.",
+  "talkHearOffer": "Dùng thử TinyASR",
+  "talkHearOfferText": "Chuyển lời bạn nói thành văn bản ngay trong ứng dụng này, kể cả khi không có mạng. Dung lượng tải về là {size}.",
   "toolsetFiles": "Tệp",
   "toolsetFilesMore": "Đọc, ghi và tìm trong tệp của riêng trợ lý",
   "toolsetWeb": "Tìm trên web",

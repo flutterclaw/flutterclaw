@@ -14007,6 +14007,14 @@ class WordsUk extends Words {
       'Тут для розпізнавання мовлення потрібен інтернет.';
 
   @override
+  String get talkHearOffer => 'Спробуйте TinyASR';
+
+  @override
+  String talkHearOfferText(String size) {
+    return 'Він перетворює ваше мовлення на текст прямо в цьому застосунку, навіть без інтернету. Розмір завантаження — $size.';
+  }
+
+  @override
   String get toolsetFiles => 'Файли';
 
   @override

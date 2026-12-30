@@ -3673,6 +3673,8 @@
   "talkBusyText": "कोई कॉल या दूसरा ऐप उसका इस्तेमाल कर रहा है।",
   "talkOffline": "यह फ़ोन ऑफ़लाइन है",
   "talkOfflineText": "यहाँ बोली पहचानने के लिए इंटरनेट चाहिए।",
+  "talkHearOffer": "TinyASR आज़माएँ",
+  "talkHearOfferText": "यह आपकी बात को इसी ऐप के भीतर टेक्स्ट में बदलता है, इंटरनेट के बिना भी। डाउनलोड {size} का है।",
   "toolsetFiles": "फ़ाइलें",
   "toolsetFilesMore": "अपनी फ़ाइलें पढ़ना, लिखना और खोजना",
   "toolsetWeb": "वेब खोज",

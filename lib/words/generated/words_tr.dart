@@ -13857,6 +13857,14 @@ class WordsTr extends Words {
       'Burada konuşma tanıma için internet gerekiyor.';
 
   @override
+  String get talkHearOffer => 'TinyASR\'yi deneyin';
+
+  @override
+  String talkHearOfferText(String size) {
+    return 'Söylediklerinizi bu uygulamanın içinde, internet olmadan da yazıya çevirir. İndirme boyutu $size.';
+  }
+
+  @override
   String get toolsetFiles => 'Dosyalar';
 
   @override

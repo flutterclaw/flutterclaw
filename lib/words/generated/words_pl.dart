@@ -14011,6 +14011,14 @@ class WordsPl extends Words {
   String get talkOfflineText => 'Rozpoznawanie mowy wymaga tu internetu.';
 
   @override
+  String get talkHearOffer => 'Wypróbuj TinyASR';
+
+  @override
+  String talkHearOfferText(String size) {
+    return 'Zamienia to, co mówisz, na tekst w tej aplikacji, także bez internetu. Do pobrania jest $size.';
+  }
+
+  @override
   String get toolsetFiles => 'Pliki';
 
   @override

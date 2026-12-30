@@ -13961,6 +13961,14 @@ class WordsCs extends Words {
   String get talkOfflineText => 'Rozpoznávání řeči tady vyžaduje internet.';
 
   @override
+  String get talkHearOffer => 'Vyzkoušejte TinyASR';
+
+  @override
+  String talkHearOfferText(String size) {
+    return 'Převádí to, co říkáte, na text přímo v této aplikaci, i bez internetu. Stáhne se $size.';
+  }
+
+  @override
   String get toolsetFiles => 'Soubory';
 
   @override

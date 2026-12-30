@@ -13671,6 +13671,14 @@ class WordsTh extends Words {
   String get talkOfflineText => 'การรู้จำเสียงพูดที่นี่ต้องใช้อินเทอร์เน็ต';
 
   @override
+  String get talkHearOffer => 'ลองใช้ TinyASR';
+
+  @override
+  String talkHearOfferText(String size) {
+    return 'เปลี่ยนสิ่งที่คุณพูดเป็นข้อความภายในแอปนี้ แม้ไม่มีอินเทอร์เน็ต ขนาดดาวน์โหลด $size';
+  }
+
+  @override
   String get toolsetFiles => 'ไฟล์';
 
   @override

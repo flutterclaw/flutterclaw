@@ -97,7 +97,18 @@ class _AddAccountState extends ConsumerState<AddAccount> {
     final isShort =
         (_isFirstAccount ?? false) &&
         (suggested.easiest != null || suggested.others.isNotEmpty);
-    void choose(String id) => setState(() => _chosen = id);
+    // One that is connected is not signed in to again: its page says what it
+    // does and lets the user change it.
+    void choose(String id) {
+      if (all.any((account) => account.id == id && account.isConfigured)) {
+        AppNavigator.of(context)
+          ..uncover()
+          ..cover(SettingsCover([const AccountsSpot(), AccountSpot(id)]));
+      } else {
+        setState(() => _chosen = id);
+      }
+    }
+
     return PhoneGate(
       title: context.words.accountsAdd,
       child: NavigatorPopHandler<Object?>(

@@ -94,7 +94,7 @@
   "settingsCallsOff": "Desactivado",
   "settingsCallsOffText": "El teléfono reconoce lo que dices y lee las respuestas en voz alta",
   "settingsCallsText": "Cuando hablas con un agente de este teléfono, el propio modelo de IA oye tu voz, y puedes interrumpirlo. La empresa de la cuenta recibe el sonido. Esto cuesta más que escribir.",
-  "settingsCallsNone": "Con una cuenta de Google Gemini, el propio modelo de IA oye tu voz cuando hablas con un agente de este teléfono, y puedes interrumpirlo.",
+  "settingsCallsNone": "Con una cuenta de Google Gemini, el propio modelo de IA oye tu voz cuando hablas con un agente de este teléfono, y puedes interrumpirlo. Otras cuentas, incluido el plan de ChatGPT, todavía no permiten llamadas en vivo.",
   "settingsVoiceCannot": "Este teléfono no puede leer en voz alta.",
   "settingsVoiceOffline": "Esta voz necesita internet. Conéctate o elige otra.",
   "settingsLookTheme": "Tema",

@@ -13419,6 +13419,14 @@ class WordsKo extends Words {
   String get talkOfflineText => '이 휴대폰에서 음성을 인식하려면 인터넷이 필요해요.';
 
   @override
+  String get talkHearOffer => 'TinyASR 사용해 보기';
+
+  @override
+  String talkHearOfferText(String size) {
+    return '말한 내용을 이 앱 안에서 글로 바꿉니다. 인터넷 없이도 됩니다. 다운로드 크기는 $size입니다.';
+  }
+
+  @override
   String get toolsetFiles => '파일';
 
   @override

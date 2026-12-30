@@ -53,5 +53,10 @@
   "talkBusy": "The microphone is in use",
   "talkBusyText": "A call or another app uses it.",
   "talkOffline": "This phone is offline",
-  "talkOfflineText": "Recognizing speech needs the internet here."
+  "talkOfflineText": "Recognizing speech needs the internet here.",
+  "talkHearOffer": "Try TinyASR",
+  "talkHearOfferText": "It turns what you say into text inside this app, also without internet. It is a download of {size}.",
+  "@talkHearOfferText": {
+    "placeholders": {"size": {"type": "String"}}
+  }
 }

@@ -13942,6 +13942,14 @@ class WordsFr extends Words {
       'Ici, la reconnaissance vocale nécessite internet.';
 
   @override
+  String get talkHearOffer => 'Essayez TinyASR';
+
+  @override
+  String talkHearOfferText(String size) {
+    return 'Il transforme vos paroles en texte dans cette application, même sans internet. Le téléchargement pèse $size.';
+  }
+
+  @override
   String get toolsetFiles => 'Fichiers';
 
   @override

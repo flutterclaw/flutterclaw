@@ -13838,6 +13838,14 @@ class WordsHi extends Words {
   String get talkOfflineText => 'यहाँ बोली पहचानने के लिए इंटरनेट चाहिए।';
 
   @override
+  String get talkHearOffer => 'TinyASR आज़माएँ';
+
+  @override
+  String talkHearOfferText(String size) {
+    return 'यह आपकी बात को इसी ऐप के भीतर टेक्स्ट में बदलता है, इंटरनेट के बिना भी। डाउनलोड $size का है।';
+  }
+
+  @override
   String get toolsetFiles => 'फ़ाइलें';
 
   @override

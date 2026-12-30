@@ -33,5 +33,7 @@
   "talkBusy": "Mikrofon sedang dipakai",
   "talkBusyText": "Panggilan atau aplikasi lain sedang memakainya.",
   "talkOffline": "Ponsel ini offline",
-  "talkOfflineText": "Di sini pengenalan ucapan butuh internet."
+  "talkOfflineText": "Di sini pengenalan ucapan butuh internet.",
+  "talkHearOffer": "Coba TinyASR",
+  "talkHearOfferText": "Ucapan Anda diubah menjadi teks di dalam aplikasi ini, juga tanpa internet. Unduhannya {size}."
 }

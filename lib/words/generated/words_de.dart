@@ -13911,6 +13911,14 @@ class WordsDe extends Words {
   String get talkOfflineText => 'Hier braucht die Spracherkennung Internet.';
 
   @override
+  String get talkHearOffer => 'TinyASR ausprobieren';
+
+  @override
+  String talkHearOfferText(String size) {
+    return 'Es macht in dieser App aus dem, was du sagst, Text, auch ohne Internet. Der Download hat $size.';
+  }
+
+  @override
   String get toolsetFiles => 'Dateien';
 
   @override

@@ -14031,6 +14031,14 @@ class WordsAr extends Words {
   String get talkOfflineText => 'يحتاج التعرّف على الكلام هنا إلى الإنترنت.';
 
   @override
+  String get talkHearOffer => 'جرّب TinyASR';
+
+  @override
+  String talkHearOfferText(String size) {
+    return 'يحوّل كلامك إلى نص داخل هذا التطبيق، حتى دون إنترنت. حجم التنزيل $size.';
+  }
+
+  @override
   String get toolsetFiles => 'الملفات';
 
   @override

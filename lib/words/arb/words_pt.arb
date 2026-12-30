@@ -3673,6 +3673,8 @@
   "talkBusyText": "Uma ligação ou outro app está usando.",
   "talkOffline": "Este celular está off-line",
   "talkOfflineText": "Aqui o reconhecimento de fala precisa de internet.",
+  "talkHearOffer": "Experimente o TinyASR",
+  "talkHearOfferText": "Ele transforma o que você diz em texto dentro deste app, também sem internet. O download tem {size}.",
   "toolsetFiles": "Arquivos",
   "toolsetFilesMore": "Ler, escrever e procurar nos próprios arquivos",
   "toolsetWeb": "Pesquisa na web",

@@ -13182,6 +13182,14 @@ class WordsZh extends Words {
   String get talkOfflineText => '在这里识别语音需要联网。';
 
   @override
+  String get talkHearOffer => '试试 TinyASR';
+
+  @override
+  String talkHearOfferText(String size) {
+    return '它在本应用内把你说的话转成文字，没有网络也能用。下载大小为 $size。';
+  }
+
+  @override
   String get toolsetFiles => '文件';
 
   @override

@@ -163,9 +163,10 @@ void main() {
   testWidgets('live calls need an account that can hold them', (tester) async {
     final app = await _open(tester, const VoiceSpot());
     expect(find.text('Account for calls'), findsNothing);
-    await tester.scrollUntilVisible(find.text('Connect an account'), 200);
-    await _tap(tester, 'Connect an account');
-    expect(app.navigator.place.covers.whereType<AddAccountCover>(), isNotEmpty);
+    await tester.scrollUntilVisible(find.text('Connect Google Gemini'), 200);
+    expect(find.textContaining('ChatGPT plan'), findsWidgets);
+    await _tap(tester, 'Connect Google Gemini');
+    expect(app.navigator.place.covers.last, const AddAccountCover('gemini'));
   });
 
   testWidgets('no live calls are offered in mainland China', (tester) async {
