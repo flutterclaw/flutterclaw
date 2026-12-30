@@ -268,7 +268,8 @@ List<JsonMap> objectsIn(Object? value) => [
 /// A time as version 1 wrote it: local, in ISO 8601, without an offset.
 DateTime? legacyTime(Object? value) => switch (value) {
   final String text => _plausible(DateTime.tryParse(text)?.toUtc()),
-  final num number when number.isFinite && number.abs() < 8e15 => _plausible(
+  // As a double, because the smallest integer has no positive one.
+  final num number when number.toDouble().abs() < 8e15 => _plausible(
     DateTime.fromMillisecondsSinceEpoch(number.toInt(), isUtc: true),
   ),
   _ => null,

@@ -97,13 +97,15 @@ void main() {
       });
     }
 
-    test('unless there was none', () async {
-      phone.legacy.writeJson('workspace/cron/jobs.json', [
-        job('daily', {'interval_seconds': 86400}),
-      ]);
-      final next = (await update())['daily']!.nextRunAt!.toLocal();
-      expect((next.hour, next.minute), (22, 47));
-    });
+    for (final none in [null, -9223372036854775808]) {
+      test('unless there was none ($none)', () async {
+        phone.legacy.writeJson('workspace/cron/jobs.json', [
+          job('daily', {'interval_seconds': 86400, 'next_run_at': ?none}),
+        ]);
+        final next = (await update())['daily']!.nextRunAt!.toLocal();
+        expect((next.hour, next.minute), (22, 47));
+      });
+    }
   });
 
   test('results of a rule go where those of scheduled tasks go', () async {

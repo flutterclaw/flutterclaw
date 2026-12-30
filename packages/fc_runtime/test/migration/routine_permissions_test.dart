@@ -1,5 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
+import 'package:fc_runtime/src/migration/routine_sites.dart';
+import 'package:fc_runtime/src/store/state_db.dart';
 import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
 
@@ -206,6 +208,21 @@ void main() {
         sitesOf('brief'),
         containsAll(<String>['reader.test', 'news.test']),
       );
+    });
+
+    test('never keep the phone from moving in', () {
+      final db = StateDb.memory()..run('DROP TABLE messages');
+      addTearDown(db.close);
+      final routine = CronJob(
+        id: 'brief',
+        agentId: 'default',
+        name: 'Brief',
+        prompt: 'Say what is new',
+        schedule: const RunEvery(Duration(days: 1)),
+        createdAt: updateTime,
+        lastSessionId: 'old',
+      );
+      expect(sitesOpenedBy(routine, db), isEmpty);
     });
 
     test('are none where nothing was opened', () async {
