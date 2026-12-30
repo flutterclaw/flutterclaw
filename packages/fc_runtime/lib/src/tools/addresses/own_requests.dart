@@ -131,7 +131,7 @@ String _readable(String text) => text
 
 String _decoded(String text) {
   try {
-    return Uri.decodeQueryComponent(text);
+    return withoutCodes(text);
   } on ArgumentError {
     return text;
   }

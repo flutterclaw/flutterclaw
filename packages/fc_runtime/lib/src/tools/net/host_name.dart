@@ -12,6 +12,9 @@ String asciiHost(String host) {
     name = letters.toLowerCase();
   } on ArgumentError {
     return host;
+  } on FormatException {
+    // Its codes are not UTF-8.
+    return host;
   }
   return [
     for (final label in name.split(_dots))
