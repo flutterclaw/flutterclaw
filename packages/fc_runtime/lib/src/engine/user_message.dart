@@ -75,8 +75,7 @@ bool _isForSmall(
   PromptSubmission prompt,
 ) {
   final model = prompt.model ?? session.model ?? kernel.models.modelOf(agent);
-  return model != null &&
-      isSmallWindow(kernel.models.info(model).contextWindow);
+  return model != null && isSmallModel(kernel.models.info(model));
 }
 
 String _facts(Kernel kernel, {required bool isForSmall}) {

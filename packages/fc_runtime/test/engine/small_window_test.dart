@@ -68,6 +68,15 @@ void main() {
     expect(large.system.stable, contains('# Finishing the job'));
   });
 
+  test('one on the phone gets short instructions in a large window too', () {
+    ModelInfo info(String provider, int window) =>
+        ModelInfo(ref: ModelRef(provider, 'm'), contextWindow: window);
+    expect(isSmallModel(info(downloadedProviderId, 32768)), isTrue);
+    expect(isSmallModel(info(phoneProviderId, 32768)), isTrue);
+    expect(isSmallModel(info('openai', 32768)), isFalse);
+    expect(isSmallModel(info('ollama', 4096)), isTrue);
+  });
+
   test('a small model gets the dates of the week to come', () async {
     final engine = _phone();
     final session = await engine.newSession();

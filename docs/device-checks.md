@@ -383,5 +383,7 @@ Nobody has tried these on an iPhone yet. Set up an account and Telegram or Whats
     have on Saturday?” and a question that needs the web, in the language of the phone. The right tool is used, with the right day.
 96. During a long answer, go to the home screen and come back: the app is still there, and the chat says why the answer ended. Open the
     camera and a large game, then ask again: the model is loaded again.
-97. Android with 8 GB or more: Qwen3.5 2B answers, also a message from a messenger while the app is closed.
-98. Delete a model that an agent uses: the storage of the phone is back, and the agent says that the model is not there.
+97. An iPhone with 12 GB, Gemma 4 E2B: go on with one chat until it is summarized. The app is not closed by iOS for
+    its memory, and the wait for the first word at the end is bearable. Note it.
+98. Android with 8 GB or more: Qwen3.5 2B answers, also a message from a messenger while the app is closed.
+99. Delete a model that an agent uses: the storage of the phone is back, and the agent says that the model is not there.

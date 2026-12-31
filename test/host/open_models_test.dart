@@ -70,8 +70,7 @@ void main() {
     file: 'small.litertlm',
     bytes: content.length,
     sha256: digest ?? sha256.convert(content).toString(),
-    memory: memory,
-    contextWindow: 4096,
+    windows: {memory: 4096, memory * 2: 9000},
     topK: 20,
     topP: 0.8,
     temperature: 0.7,
@@ -123,6 +122,16 @@ void main() {
     await others.look();
     expect(others.all.value, isEmpty);
     expect(others.states, isEmpty);
+  });
+
+  test('a phone with more memory lets it read more', () async {
+    phone.ability = OpenModelAbility(isPossible: true, memoryBytes: 17);
+    await models.look();
+    expect(models.states.single.contextWindow, 9000);
+    final [large, _, long] = openModelFiles;
+    expect(large.windowFor(8000000000), 0);
+    expect(long.windowFor(7700000000), 8192);
+    expect(long.windowFor(11900000000), 32768);
   });
 
   test('is downloaded, checked and there for the agents', () async {

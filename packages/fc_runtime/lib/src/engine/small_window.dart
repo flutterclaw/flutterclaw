@@ -13,6 +13,12 @@ const int smallWindow = 16000;
 
 bool isSmallWindow(int window) => window < smallWindow;
 
+/// Whether a model gets short instructions and few tools. One that works on the
+/// phone does, however much it can read: more would only confuse it, and the
+/// user would wait for it to read them.
+bool isSmallModel(ModelInfo info) =>
+    isSmallWindow(info.contextWindow) || isOnPhone(info.ref.provider);
+
 /// The tools a small window has room for, the most useful on a phone first.
 /// There is no `tool_search` among them: what it finds would not fit either.
 const List<String> _usefulTools = [

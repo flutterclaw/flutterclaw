@@ -54,6 +54,7 @@ final class PhoneOpenModels implements OpenModels {
   /// Downloads that broke off and can go on by themselves.
   final Set<String> _brokenOff = {};
   List<OpenModelFile> _able = const [];
+  int _memory = 0;
   bool _isClosed = false;
 
   @override
@@ -63,7 +64,7 @@ final class PhoneOpenModels implements OpenModels {
   List<PhoneModelState> get states => _states;
   List<PhoneModelState> _states = const [];
 
-  static PhoneModelState _toldOf(OpenModelFile file, OpenModelState state) =>
+  PhoneModelState _toldOf(OpenModelFile file, OpenModelState state) =>
       PhoneModelState(
         id: file.id,
         name: file.name,
@@ -72,7 +73,7 @@ final class PhoneOpenModels implements OpenModels {
           OpenModelMissing() => PhoneModelReadiness.missing,
           _ => PhoneModelReadiness.loading,
         },
-        contextWindow: file.contextWindow,
+        contextWindow: file.windowFor(_memory),
         provider: downloadedProviderId,
       );
 
@@ -81,9 +82,10 @@ final class PhoneOpenModels implements OpenModels {
     try {
       final ability = await _native.openModelAbility();
       if (_isClosed || !ability.isPossible) return;
+      _memory = ability.memoryBytes;
       _able = [
         for (final file in _files)
-          if (file.memory <= ability.memoryBytes) file,
+          if (file.windowFor(ability.memoryBytes) > 0) file,
       ];
       _show();
     } on NativeException catch (error) {
@@ -284,7 +286,7 @@ final class PhoneOpenModels implements OpenModels {
       openModel: OpenModel(
         path: _store.fileOf(file).path,
         cacheDirectory: prepared.path,
-        contextWindow: file.contextWindow,
+        contextWindow: file.windowFor(_memory),
         looksAhead: _isAndroid
             ? file.looksAheadOnAndroid
             : file.looksAheadOnApple,

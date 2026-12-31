@@ -99,7 +99,7 @@ final class Compactor {
     }
     final memory = _memory.start(
       turn.session,
-      replaced: _worthKeeping(plan, window),
+      replaced: _worthKeeping(plan, turn.models.first),
       models: turn.models,
       cancel: turn.cancel,
     );
@@ -137,9 +137,11 @@ final class Compactor {
   }
 
   /// What is looked through for the memory. The question alone is too long for a
-  /// small window.
-  static List<HistoryRow> _worthKeeping(CompactionPlan plan, int window) =>
-      isSmallWindow(window) ? const [] : plan.replaced;
+  /// small model.
+  List<HistoryRow> _worthKeeping(CompactionPlan plan, ModelRef? model) =>
+      model != null && isSmallModel(_kernel.models.info(model))
+      ? const []
+      : plan.replaced;
 
   /// Shows it the way the memory tool is shown when the model of the
   /// conversation uses it.
@@ -237,7 +239,7 @@ final class Compactor {
     await lease.take(cancel);
     final memory = _memory.start(
       session,
-      replaced: _worthKeeping(plan, window),
+      replaced: _worthKeeping(plan, models.firstOrNull),
       models: models,
       cancel: cancel,
     );

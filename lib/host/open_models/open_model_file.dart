@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 /// An open model as it lies at Hugging Face, for LiteRT-LM.
 final class OpenModelFile {
   const OpenModelFile({
@@ -9,8 +11,7 @@ final class OpenModelFile {
     required this.file,
     required this.bytes,
     required this.sha256,
-    required this.memory,
-    required this.contextWindow,
+    required this.windows,
     required this.topK,
     required this.topP,
     required this.temperature,
@@ -31,10 +32,10 @@ final class OpenModelFile {
   final int bytes;
   final String sha256;
 
-  /// What the phone needs in all. A phone tells somewhat less than it is sold
-  /// with.
-  final int memory;
-  final int contextWindow;
+  /// How many tokens it can read at a time on a phone with at least so much
+  /// memory in all. What it has read takes memory beside the model. A phone tells
+  /// somewhat less than it is sold with.
+  final Map<int, int> windows;
 
   /// How it chooses its words, as its maker recommends.
   final int topK;
@@ -45,6 +46,12 @@ final class OpenModelFile {
   /// words.
   final bool looksAheadOnApple;
   final bool looksAheadOnAndroid;
+
+  /// The largest window that a phone with [memory] bytes has room for.
+  int windowFor(int memory) => [
+    for (final MapEntry(key: needed, value: window) in windows.entries)
+      if (needed <= memory) window,
+  ].fold(0, max);
 
   Uri get uri => Uri.parse('$origin/$repository/resolve/$revision/$file');
 
@@ -66,8 +73,8 @@ const List<OpenModelFile> openModelFiles = [
     file: 'Qwen3.5-4B_mixed_int4_fp16_gpu_composite_v0200.litertlm',
     bytes: 2399256576,
     sha256: 'f691016e145a00610a0b640e2402c0cce7286aa5a46dacc47c260108e80a9845',
-    memory: 10 * _gigabyte,
-    contextWindow: 4096,
+    // Its file has room for no more, and that of the next one neither.
+    windows: {10 * _gigabyte: 4096},
     topK: 20,
     topP: 0.8,
     temperature: 0.7,
@@ -82,8 +89,7 @@ const List<OpenModelFile> openModelFiles = [
     file: 'Qwen3.5-2B_int8_gpu_lookahead_v0210.litertlm',
     bytes: 2012420592,
     sha256: 'e7b0ca5a8592579d40d18dbb673439f2f56d6d191152445530d57c1b52bf747b',
-    memory: 7 * _gigabyte,
-    contextWindow: 4032,
+    windows: {7 * _gigabyte: 4032},
     topK: 20,
     topP: 0.8,
     temperature: 0.7,
@@ -99,8 +105,12 @@ const List<OpenModelFile> openModelFiles = [
     file: 'gemma-4-E2B-it.litertlm',
     bytes: 2481831936,
     sha256: '3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415',
-    memory: 7 * _gigabyte,
-    contextWindow: 8192,
+    // 32,768 is the most that its maker names for this file.
+    windows: {
+      7 * _gigabyte: 8192,
+      10 * _gigabyte: 16384,
+      11 * _gigabyte: 32768,
+    },
     topK: 64,
     topP: 0.95,
     temperature: 1,

@@ -185,6 +185,9 @@ one answers. All that is said above is true of them, except:
 - **Which ones** (`open_model_file.dart`): a fixed list, each pinned to a revision and a checksum at Hugging Face. A phone is offered those
   that its memory is enough for. The number of bytes in the list is a little below what a phone is sold with, because the system
   reports less.
+- **Window** (`OpenModelFile.windows`). It follows the memory of the phone, up to what the file has room for: Gemma 4 E2B reads 8,192
+  tokens with 8 GB and 32,768 with 12 GB. The files of Qwen3.5 are made for 4,096. A model on the phone gets short instructions
+  and at most five tools whatever its window is (`isSmallModel`): the room is for the conversation.
 - **Download** (`open_model_store.dart`): only when the user asks, in an isolate of its own, with a lease for as long as it takes. A
   part keeps the ending `.part` and is continued with a range. The file gets its name only after its checksum is right, so
   what has its name is complete. Whatever broke off for the network goes on when the app is on the screen again.

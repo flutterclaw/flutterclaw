@@ -86,6 +86,8 @@ phone**. If it is not there, your phone does not have the memory.
 - The models come from Hugging Face. A download that you stop, or that breaks off, goes on where it was. On the phone a model
   can take twice as much room as its download, because the phone prepares it for its graphics chip at the first answer. That one takes
   longer.
+- The more memory your phone has, the more of a chat Gemma 4 E2B remembers: four times as much with 12 GB as with 8 GB. In a long
+  chat the first word then takes longer.
 - **Measure the speed** has the model write a few lines and says how many tokens it writes in a second.
 - What is said above about the AI of the phone is true of these too: they are smaller than the models of the companies, get at most
   five tools, see no pictures, and no other model takes over by itself.

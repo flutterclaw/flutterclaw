@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' show min;
 
 import 'package:crypto/crypto.dart';
 import 'package:fc_llm/fc_llm.dart';
@@ -106,8 +107,9 @@ FrozenPrompt freezePrompt(
   final frame = kernel.store.sessions.frame(session.id);
   final audience = audienceOf(session, by);
   final standing = _standingIn(kernel, session, audience);
-  final window = kernel.models.info(model).contextWindow;
-  final isSmall = isSmallWindow(window);
+  final info = kernel.models.info(model);
+  final isSmall = isSmallModel(info);
+  final window = min(info.contextWindow, smallWindow);
   // The prompt names the model, and another one has no use for what is cached.
   // It names the language of the app as well.
   final agentDigest = digestOf(
