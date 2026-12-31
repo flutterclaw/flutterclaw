@@ -42,7 +42,9 @@ for built in "$from"/*-debug-signed.*; do
     *.apk)
       "$tools/apksigner" sign --ks "$store" --ks-pass env:STORE_PASSWORD --ks-key-alias "$KEY_ALIAS" \
         --key-pass env:KEY_PASSWORD --v4-signing-enabled false --in "$built" --out "$signed"
-      found=$("$tools/apksigner" verify --print-certs "$signed" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+      # Each version of the tools names the signer in its own way. The source stamp is not the signature of the app.
+      found=$("$tools/apksigner" verify --print-certs "$signed" |
+        sed -n '/^Source Stamp/d; s/^.*certificate SHA-256 digest: //p' | sort -u)
       ;;
     *.aab)
       cp "$built" "$signed"

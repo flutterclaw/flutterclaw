@@ -58,6 +58,7 @@ jobs:
             esac
           fi
       - run: python3 scripts/ci/stores/test_stores.py
+      - run: python3 scripts/ci/stores/test_sign.py
 
   android-build:
     name: "Android: build"
