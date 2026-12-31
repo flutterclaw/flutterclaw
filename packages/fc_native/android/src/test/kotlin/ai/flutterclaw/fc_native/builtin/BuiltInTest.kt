@@ -10,7 +10,9 @@ import ai.flutterclaw.fc_native.BuiltInRequest
 import ai.flutterclaw.fc_native.BuiltInStatus
 import ai.flutterclaw.fc_native.BuiltInText
 import ai.flutterclaw.fc_native.NativeError
+import ai.flutterclaw.fc_native.OpenModelAbility
 import ai.flutterclaw.fc_native.PhoneTest
+import ai.flutterclaw.fc_native.openmodels.OpenModels
 import com.google.mlkit.genai.common.GenAiException
 import com.google.mlkit.genai.common.GenAiException.ErrorCode
 import java.time.Duration
@@ -49,7 +51,8 @@ class BuiltInTest : PhoneTest() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val model = Model()
-    private val builtIn = BuiltIn(scope) { model }
+    private val openModels = OpenModels(scope, OpenModelAbility(false, 0)) { error("Nothing here runs it") }
+    private val builtIn = BuiltIn(scope, openModels) { model }
     private val heard = mutableListOf<BuiltInEvent>()
 
     private fun listen() = scope.launch { builtIn.events().collect { heard += it } }

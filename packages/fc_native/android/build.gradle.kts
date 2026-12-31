@@ -86,6 +86,8 @@ dependencies {
     implementation("androidx.fragment:fragment:1.9.2")
     // Gemini Nano, the model that Android brings with it on some phones.
     implementation("com.google.mlkit:genai-prompt:1.0.0")
+    // Runs the open models that the user downloads.
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.21.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     testImplementation(kotlin("test-junit"))
     testImplementation("androidx.test:core-ktx:1.7.0")

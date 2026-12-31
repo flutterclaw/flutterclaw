@@ -355,5 +355,7 @@
   "settingsSetHomeText": "Názvy nebo adresy ve vaší vlastní síti, například nas.local nebo 192.168.1.20:8080. Agenti otevírají jejich stránky a stahují z nich soubory. K ostatním zařízením přístup nemají. Webová stránka může agenta lstí přimět, aby je otevřel, takže přidejte jen to, co smí být vidět.",
   "settingsPrivacyHeadlineAllHere": "Vaši agenti pracují na vašich zařízeních a jejich AI také.",
   "settingsPrivacyBuiltIn": "AI tohoto telefonu",
-  "settingsPrivacyBuiltInText": "{name} odpovídá přímo v telefonu. Žádný poskytovatel AI nečte vaše chaty."
+  "settingsPrivacyBuiltInText": "{name} odpovídá přímo v telefonu. Žádný poskytovatel AI nečte vaše chaty.",
+  "settingsPrivacyOpenModels": "Stažené modely",
+  "settingsPrivacyOpenModelsText": "Odpovídají přímo v telefonu. Žádný poskytovatel AI nečte vaše chaty."
 }

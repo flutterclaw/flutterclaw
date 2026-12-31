@@ -17,6 +17,9 @@ final class FakePhoneModel implements PhoneModel {
   @override
   PhoneModelState? state;
 
+  @override
+  List<PhoneModelState> downloadable = const [];
+
   /// What it was asked, in order.
   final List<PhoneModelRequest> requests = [];
 
@@ -36,7 +39,9 @@ final class FakePhoneModel implements PhoneModel {
 
   @override
   Stream<PhoneModelEvent> answer(PhoneModelRequest request) {
-    if (phoneModelTrouble(state) case final trouble?) {
+    final model = request.model;
+    if (phoneModelTrouble(stateOf(model), provider: model.provider)
+        case final trouble?) {
       return Stream.error(trouble);
     }
     requests.add(request);

@@ -1384,6 +1384,75 @@ class WordsRu extends Words {
       'Агенты перестанут его использовать. ИИ останется на телефоне, и чаты тоже.';
 
   @override
+  String get accountsAboutOpenModels =>
+      'Открытые модели, которые скачиваются один раз. Бесплатно и без аккаунта.';
+
+  @override
+  String get accountsOpenModelBest => 'Самая умная';
+
+  @override
+  String get accountsOpenModelFast => 'Самая быстрая';
+
+  @override
+  String get accountsOpenModelLong => 'Помнит больше из чата';
+
+  @override
+  String get accountsOpenModelResume => 'Продолжить скачивание';
+
+  @override
+  String accountsOpenModelPart(String percent) {
+    return 'На телефоне уже $percent';
+  }
+
+  @override
+  String get accountsOpenModelPause => 'Остановить скачивание';
+
+  @override
+  String get accountsOpenModelChecking => 'Проверка скачанного';
+
+  @override
+  String get accountsOpenModelNoConnection =>
+      'Скачивание прервалось. Проверьте подключение и попробуйте снова.';
+
+  @override
+  String get accountsOpenModelNoSpace =>
+      'На телефоне не хватает места. Удалите что-нибудь и попробуйте снова.';
+
+  @override
+  String get accountsOpenModelMeasure => 'Измерить скорость';
+
+  @override
+  String accountsOpenModelPace(String tokens, String seconds) {
+    return '$tokens в секунду · первое слово через $seconds с';
+  }
+
+  @override
+  String accountsOpenModelLoaded(String seconds) {
+    return 'подготовка $seconds с';
+  }
+
+  @override
+  String accountsOpenModelDelete(String name) {
+    return 'Удалить $name?';
+  }
+
+  @override
+  String get accountsOpenModelDeleteText =>
+      'Агенты, которые её используют, не смогут отвечать, пока вы не скачаете её снова или не выберете другую модель.';
+
+  @override
+  String get accountsOpenModelsFrom =>
+      'Модели берутся с Hugging Face. На телефоне модель может занять вдвое больше места, чем скачивается. Используйте Wi-Fi.';
+
+  @override
+  String get accountsOpenModelsOpen =>
+      'iOS останавливает его, когда вы выходите из приложения. Для сценариев и мессенджеров нужен другой ИИ.';
+
+  @override
+  String get accountsDisconnectOpenModels =>
+      'Агенты перестанут их использовать. Модели останутся на телефоне, пока вы их не удалите, и чаты тоже.';
+
+  @override
   String get agentsNew => 'Новый агент';
 
   @override
@@ -13101,6 +13170,13 @@ class WordsRu extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'То, что вы пишете, и то, что читают агенты, отправляется провайдеру ИИ, чья модель отвечает.';
+
+  @override
+  String get settingsPrivacyOpenModels => 'Скачанные модели';
+
+  @override
+  String get settingsPrivacyOpenModelsText =>
+      'Они отвечают на самом телефоне. Ни один провайдер ИИ не читает ваши чаты.';
 
   @override
   String get settingsPrivacyBuiltIn => 'ИИ этого телефона';

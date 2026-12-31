@@ -6,6 +6,7 @@ import 'package:flutterclaw/app/services/built_in_ai.dart';
 import 'package:flutterclaw/app/services/linux_home.dart';
 import 'package:flutterclaw/app/services/nearby_machines.dart';
 import 'package:flutterclaw/app/services/notices.dart';
+import 'package:flutterclaw/app/services/open_models.dart';
 import 'package:flutterclaw/app/services/outside.dart';
 import 'package:flutterclaw/app/services/own_recognition.dart';
 import 'package:flutterclaw/app/services/recordings.dart';
@@ -111,6 +112,56 @@ final class FakeLinux implements LinuxHome {
     calls.add('remove');
     state.value = const LinuxMissing(downloadBytes: 4 << 20);
   }
+}
+
+/// The models that can be downloaded, as a test wants them.
+final class FakeOpenModels implements OpenModels {
+  @override
+  final LiveValue<List<OpenModelView>> all = LiveValue(const []);
+  final List<String> calls = [];
+
+  static const Map<String, (String, String, int)> _known = {
+    'qwen3.5-4b': ('Qwen3.5 4B', 'Alibaba', 2399256576),
+    'qwen3.5-2b': ('Qwen3.5 2B', 'Alibaba', 2012420592),
+    'gemma-4-e2b': ('Gemma 4 E2B', 'Google', 2481831936),
+  };
+
+  /// All of them, missing where [states] says nothing.
+  void has([Map<String, OpenModelState> states = const {}]) => all.value = [
+    for (final MapEntry(key: id, value: (name, maker, bytes)) in _known.entries)
+      OpenModelView(
+        id: id,
+        name: name,
+        maker: maker,
+        bytes: bytes,
+        state: states[id] ?? const OpenModelMissing(),
+      ),
+  ];
+
+  @override
+  Future<void> fetch(String id) async {
+    calls.add('fetch $id');
+    has({id: const OpenModelLoading(0.4)});
+  }
+
+  @override
+  void pause(String id) {
+    calls.add('pause $id');
+    has({id: const OpenModelMissing(done: 0.4)});
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    calls.add('delete $id');
+    has();
+  }
+
+  @override
+  Future<OpenModelPace> measure(String id) async => const OpenModelPace(
+    loading: Duration(milliseconds: 1200),
+    first: Duration(milliseconds: 430),
+    tokensPerSecond: 40.2,
+  );
 }
 
 final class FakeOwnRecognition implements OwnRecognition {

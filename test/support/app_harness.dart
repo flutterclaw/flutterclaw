@@ -116,6 +116,7 @@ final class TestApp {
   final FakeNotices notices = FakeNotices();
   final FakeLinux linux = FakeLinux();
   final FakeBuiltInAi builtIn = FakeBuiltInAi();
+  final FakeOpenModels openModels = FakeOpenModels();
   final FakeSpeech speech = FakeSpeech();
   final FakeOwnRecognition ownRecognition = FakeOwnRecognition();
   final FakeCallLine line = FakeCallLine();
@@ -142,6 +143,7 @@ final class TestApp {
     notices: notices,
     linux: linux,
     builtIn: builtIn,
+    openModels: openModels,
     speech: speech,
     ownRecognition: ownRecognition,
     line: line,

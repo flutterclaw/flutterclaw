@@ -184,6 +184,30 @@ ProviderInfo phoneProviderInfo(PhoneModelState state) => ProviderInfo(
   isFreeToTry: true,
 );
 
+/// The phone itself, for the open models among [models] that the app runs.
+ProviderInfo downloadedProviderInfo(List<PhoneModelState> models) =>
+    ProviderInfo(
+      id: downloadedProviderId,
+      name: 'Models on this phone',
+      summary:
+          'Open models that you download once. They answer on the phone, and '
+          'nothing leaves it.',
+      baseUrl: Uri(scheme: 'phone', host: 'downloaded'),
+      wire: WireFormat.phone,
+      auth: const [AuthMethod.none],
+      // The best of those that are here.
+      defaultModel:
+          (models
+                      .where(
+                        (model) => model.readiness == PhoneModelReadiness.ready,
+                      )
+                      .firstOrNull ??
+                  models.first)
+              .id,
+      isLocal: true,
+      isFreeToTry: true,
+    );
+
 /// Whether the model [id], as somebody who sells the models of others names it,
 /// comes from a company that is not offered in mainland China, see
 /// [ProviderInfo.isOfferedInChina]. OpenRouter calls such a model

@@ -38,6 +38,7 @@ import ai.flutterclaw.fc_native.notices.NoticesApi
 import ai.flutterclaw.fc_native.notices.OldReminders
 import ai.flutterclaw.fc_native.notices.Reminders
 import ai.flutterclaw.fc_native.notices.Runs
+import ai.flutterclaw.fc_native.openmodels.OpenModels
 import ai.flutterclaw.fc_native.papers.Papers
 import ai.flutterclaw.fc_native.pill.OverApps
 import ai.flutterclaw.fc_native.pill.Pill
@@ -150,7 +151,10 @@ internal class FcNative private constructor(private val context: Context) {
 
     private val network = NetworkState(context)
     private val status = StatusMonitor(context, main, network, ui) { events.send(StatusChanged(it)) }
-    private val memory = MemoryWatch(context) { events.send(MemoryLow(it)) }
+    private val memory = MemoryWatch(context) {
+        openModels.memoryLow()
+        events.send(MemoryLow(it))
+    }
     val discovery = Discovery(context, main, events)
     private val steps = Steps(context, settings, permissions, scope)
 
@@ -288,7 +292,8 @@ internal class FcNative private constructor(private val context: Context) {
     private val line = Line(main, ::allowMicrophone) { isCall ->
         if (isCall) SystemLineSound.open(context) else MicrophoneSound.open()
     }
-    private val builtIn = BuiltIn(scope) { GeminiNano() }
+    private val openModels by lazy { OpenModels.of(context, scope) }
+    private val builtIn by lazy { BuiltIn(scope, openModels) { GeminiNano() } }
     private val speechFiles = SpeechFiles { SystemVoiceMachine.open(context, it) }
     private val deviceApi by lazy { DeviceApi(context, ui, calls, permissions, steps) }
 

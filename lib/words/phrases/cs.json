@@ -1506,5 +1506,6 @@
   "The AI of this phone is not downloaded yet. Download it under AI account, or choose another model.": "AI tohoto telefonu ještě není stažená. Stáhněte ji v části „Účet AI“, nebo vyberte jiný model.",
   "The phone is still downloading its AI. Try again in a few minutes.": "Telefon svou AI ještě stahuje. Zkuste to znovu za několik minut.",
   "The AI of this phone only answers while FlutterClaw is on the screen. Open the app, or choose another model for messages that come in the meantime.": "AI tohoto telefonu odpovídá, jen když je FlutterClaw na obrazovce. Otevřete aplikaci, nebo vyberte jiný model pro zprávy, které mezitím přijdou.",
-  "The AI of this phone does not speak this language. Choose another model.": "AI tohoto telefonu neumí tento jazyk. Vyberte jiný model."
+  "The AI of this phone does not speak this language. Choose another model.": "AI tohoto telefonu neumí tento jazyk. Vyberte jiný model.",
+  "Models on this phone": "Modely v tomto telefonu"
 }

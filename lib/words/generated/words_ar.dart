@@ -1365,6 +1365,75 @@ class WordsAr extends Words {
       'يتوقف وكلاؤك عن استخدامه. يبقى الذكاء الاصطناعي على هاتفك، وكذلك محادثاتك.';
 
   @override
+  String get accountsAboutOpenModels =>
+      'نماذج مفتوحة تنزّلها مرة واحدة. مجانية ومن دون حساب.';
+
+  @override
+  String get accountsOpenModelBest => 'الأذكى';
+
+  @override
+  String get accountsOpenModelFast => 'الأسرع';
+
+  @override
+  String get accountsOpenModelLong => 'يتذكّر قدرًا أكبر من المحادثة';
+
+  @override
+  String get accountsOpenModelResume => 'متابعة التنزيل';
+
+  @override
+  String accountsOpenModelPart(String percent) {
+    return 'الموجود على الهاتف: $percent';
+  }
+
+  @override
+  String get accountsOpenModelPause => 'إيقاف التنزيل';
+
+  @override
+  String get accountsOpenModelChecking => 'جارٍ فحص ما تم تنزيله';
+
+  @override
+  String get accountsOpenModelNoConnection =>
+      'انقطع التنزيل. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get accountsOpenModelNoSpace =>
+      'لا توجد مساحة كافية على هاتفك. احذف شيئًا ثم حاول مرة أخرى.';
+
+  @override
+  String get accountsOpenModelMeasure => 'قياس السرعة';
+
+  @override
+  String accountsOpenModelPace(String tokens, String seconds) {
+    return '$tokens في الثانية · أول كلمة بعد $seconds ث';
+  }
+
+  @override
+  String accountsOpenModelLoaded(String seconds) {
+    return '$seconds ث للاستعداد';
+  }
+
+  @override
+  String accountsOpenModelDelete(String name) {
+    return 'هل تريد حذف $name؟';
+  }
+
+  @override
+  String get accountsOpenModelDeleteText =>
+      'لا يستطيع الوكلاء الذين يستخدمونه الرد حتى تنزّله مرة أخرى أو تختار نموذجًا آخر.';
+
+  @override
+  String get accountsOpenModelsFrom =>
+      'تأتي النماذج من Hugging Face. قد يشغل النموذج على الهاتف ضعف حجم تنزيله. استخدم Wi-Fi.';
+
+  @override
+  String get accountsOpenModelsOpen =>
+      'يوقفه iOS عندما تغادر التطبيق. تحتاج الروتينات وتطبيقات المراسلة إلى ذكاء اصطناعي آخر.';
+
+  @override
+  String get accountsDisconnectOpenModels =>
+      'يتوقف وكلاؤك عن استخدامها. تبقى النماذج على هاتفك حتى تحذفها، وكذلك محادثاتك.';
+
+  @override
   String get agentsNew => 'وكيل جديد';
 
   @override
@@ -13107,6 +13176,13 @@ class WordsAr extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'ما تكتبه وما يقرؤه الوكلاء يُرسل إلى مزوّد الذكاء الاصطناعي الذي يجيب نموذجه.';
+
+  @override
+  String get settingsPrivacyOpenModels => 'النماذج التي تم تنزيلها';
+
+  @override
+  String get settingsPrivacyOpenModelsText =>
+      'تجيب على الهاتف نفسه. لا يقرأ أي مزوّد ذكاء اصطناعي محادثاتك.';
 
   @override
   String get settingsPrivacyBuiltIn => 'الذكاء الاصطناعي لهذا الهاتف';

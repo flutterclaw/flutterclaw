@@ -1357,6 +1357,75 @@ class WordsEn extends Words {
       'Your agents stop using it. The AI stays on your phone, and so do your chats.';
 
   @override
+  String get accountsAboutOpenModels =>
+      'Open models that you download once. Free, without an account.';
+
+  @override
+  String get accountsOpenModelBest => 'The cleverest of them';
+
+  @override
+  String get accountsOpenModelFast => 'The fastest of them';
+
+  @override
+  String get accountsOpenModelLong => 'Remembers more of a chat';
+
+  @override
+  String get accountsOpenModelResume => 'Go on with the download';
+
+  @override
+  String accountsOpenModelPart(String percent) {
+    return '$percent is on the phone';
+  }
+
+  @override
+  String get accountsOpenModelPause => 'Stop the download';
+
+  @override
+  String get accountsOpenModelChecking => 'Checking the download';
+
+  @override
+  String get accountsOpenModelNoConnection =>
+      'The download broke off. Check your connection and try again.';
+
+  @override
+  String get accountsOpenModelNoSpace =>
+      'There is not enough room on your phone. Delete something, then try again.';
+
+  @override
+  String get accountsOpenModelMeasure => 'Measure the speed';
+
+  @override
+  String accountsOpenModelPace(String tokens, String seconds) {
+    return '$tokens per second · first word after $seconds s';
+  }
+
+  @override
+  String accountsOpenModelLoaded(String seconds) {
+    return '$seconds s to get ready';
+  }
+
+  @override
+  String accountsOpenModelDelete(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get accountsOpenModelDeleteText =>
+      'Agents that use it can’t answer until you download it again or choose another model.';
+
+  @override
+  String get accountsOpenModelsFrom =>
+      'The models come from Hugging Face. On the phone, a model can take twice as much room as its download. Use Wi-Fi.';
+
+  @override
+  String get accountsOpenModelsOpen =>
+      'iOS stops it when you leave the app. Routines and messengers need another AI.';
+
+  @override
+  String get accountsDisconnectOpenModels =>
+      'Your agents stop using them. The models stay on your phone until you delete them, and so do your chats.';
+
+  @override
   String get agentsNew => 'New agent';
 
   @override
@@ -12924,6 +12993,13 @@ class WordsEn extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'What you write and what agents read is sent to the AI provider whose model answers.';
+
+  @override
+  String get settingsPrivacyOpenModels => 'Downloaded models';
+
+  @override
+  String get settingsPrivacyOpenModelsText =>
+      'They answer on the phone itself. No AI provider reads your chats.';
 
   @override
   String get settingsPrivacyBuiltIn => 'The AI of this phone';

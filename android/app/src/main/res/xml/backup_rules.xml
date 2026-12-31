@@ -13,4 +13,5 @@
     <exclude domain="file" path="flutterclaw/cache" />
     <exclude domain="file" path="sandbox" />
     <exclude domain="file" path="tinyasr/" />
+    <exclude domain="file" path="open_models/" />
 </full-backup-content>

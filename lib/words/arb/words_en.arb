@@ -1402,6 +1402,83 @@
     "description": "messengers are apps such as WhatsApp and Telegram"
   },
   "accountsDisconnectBuiltIn": "Your agents stop using it. The AI stays on your phone, and so do your chats.",
+  "accountsAboutOpenModels": "Open models that you download once. Free, without an account.",
+  "@accountsAboutOpenModels": {
+    "description": "Below the name of the entry, which is “Models on this phone”. Open models are AI models that anybody can download"
+  },
+  "accountsOpenModelBest": "The cleverest of them",
+  "@accountsOpenModelBest": {
+    "description": "About one of the models to download, after its maker and before its size. In a list with a dot between the parts, as are the next two"
+  },
+  "accountsOpenModelFast": "The fastest of them",
+  "accountsOpenModelLong": "Remembers more of a chat",
+  "accountsOpenModelResume": "Go on with the download",
+  "@accountsOpenModelResume": {
+    "description": "Button. A part of the model is on the phone already"
+  },
+  "accountsOpenModelPart": "{percent} is on the phone",
+  "@accountsOpenModelPart": {
+    "description": "Below accountsOpenModelResume. percent is such as “40%”",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsOpenModelPause": "Stop the download",
+  "@accountsOpenModelPause": {
+    "description": "Button. What was downloaded stays for later"
+  },
+  "accountsOpenModelChecking": "Checking the download",
+  "accountsOpenModelNoConnection": "The download broke off. Check your connection and try again.",
+  "accountsOpenModelNoSpace": "There is not enough room on your phone. Delete something, then try again.",
+  "accountsOpenModelMeasure": "Measure the speed",
+  "@accountsOpenModelMeasure": {
+    "description": "Button. Has the model write a few lines, to compare it with others"
+  },
+  "accountsOpenModelPace": "{tokens} per second · first word after {seconds} s",
+  "@accountsOpenModelPace": {
+    "description": "What the measurement found. tokens is such as “40 tokens”, seconds such as “0.4”",
+    "placeholders": {
+      "tokens": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsOpenModelLoaded": "{seconds} s to get ready",
+  "@accountsOpenModelLoaded": {
+    "description": "After accountsOpenModelPace: how long it took to bring the model into the memory. seconds is such as “1.2”",
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsOpenModelDelete": "Delete {name}?",
+  "@accountsOpenModelDelete": {
+    "description": "Title of a question. name is such as “Qwen3.5 4B”",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsOpenModelDeleteText": "Agents that use it can’t answer until you download it again or choose another model.",
+  "accountsOpenModelsFrom": "The models come from Hugging Face. On the phone, a model can take twice as much room as its download. Use Wi-Fi.",
+  "@accountsOpenModelsFrom": {
+    "description": "Below the list of models. Hugging Face is the company whose website has them"
+  },
+  "accountsOpenModelsOpen": "iOS stops it when you leave the app. Routines and messengers need another AI.",
+  "@accountsOpenModelsOpen": {
+    "description": "Below “Needs the app on the screen”, on an iPhone. messengers are apps such as WhatsApp and Telegram"
+  },
+  "accountsDisconnectOpenModels": "Your agents stop using them. The models stay on your phone until you delete them, and so do your chats.",
+  "@accountsDisconnectOpenModels": {
+    "description": "About the models that were downloaded"
+  },
   "agentsNew": "New agent",
   "agentsFirst": "Create your first agent",
   "agentsFirstMore": "It lives on this phone and works for you",
@@ -13298,6 +13375,11 @@
     }
   },
   "settingsPrivacyCompanyUnnamed": "What you write and what agents read is sent to the AI provider whose model answers.",
+  "settingsPrivacyOpenModels": "Downloaded models",
+  "@settingsPrivacyOpenModels": {
+    "description": "AI models that the user has downloaded and that work on the phone"
+  },
+  "settingsPrivacyOpenModelsText": "They answer on the phone itself. No AI provider reads your chats.",
   "settingsPrivacyBuiltIn": "The AI of this phone",
   "settingsPrivacyBuiltInText": "{name} answers on the phone itself. No AI provider reads your chats.",
   "@settingsPrivacyBuiltInText": {

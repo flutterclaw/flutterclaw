@@ -24,6 +24,7 @@
         <exclude domain="file" path="sandbox" />
         <!-- Large. TinyASR downloads it again. -->
         <exclude domain="file" path="tinyasr/" />
+        <exclude domain="file" path="open_models/" />
     </cloud-backup>
     <device-transfer>
         <include domain="file" path="." />

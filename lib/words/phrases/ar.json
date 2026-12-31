@@ -1506,5 +1506,6 @@
   "The AI of this phone is not downloaded yet. Download it under AI account, or choose another model.": "لم يُنزَّل الذكاء الاصطناعي لهذا الهاتف بعد. نزّله من «حساب الذكاء الاصطناعي»، أو اختر نموذجًا آخر.",
   "The phone is still downloading its AI. Try again in a few minutes.": "ما زال الهاتف ينزّل ذكاءه الاصطناعي. حاول مرة أخرى بعد بضع دقائق.",
   "The AI of this phone only answers while FlutterClaw is on the screen. Open the app, or choose another model for messages that come in the meantime.": "لا يجيب الذكاء الاصطناعي لهذا الهاتف إلا عندما يكون FlutterClaw على الشاشة. افتح التطبيق، أو اختر نموذجًا آخر للرسائل التي تصل في هذه الأثناء.",
-  "The AI of this phone does not speak this language. Choose another model.": "الذكاء الاصطناعي لهذا الهاتف لا يعرف هذه اللغة. اختر نموذجًا آخر."
+  "The AI of this phone does not speak this language. Choose another model.": "الذكاء الاصطناعي لهذا الهاتف لا يعرف هذه اللغة. اختر نموذجًا آخر.",
+  "Models on this phone": "النماذج على هذا الهاتف"
 }

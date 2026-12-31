@@ -1282,6 +1282,70 @@ class WordsZh extends Words {
   String get accountsDisconnectBuiltIn => '你的智能体将不再使用它。AI 会留在手机上，你的对话也会保留。';
 
   @override
+  String get accountsAboutOpenModels => '只需下载一次的开放模型。免费，无需账户。';
+
+  @override
+  String get accountsOpenModelBest => '最聪明';
+
+  @override
+  String get accountsOpenModelFast => '最快';
+
+  @override
+  String get accountsOpenModelLong => '能记住更多对话内容';
+
+  @override
+  String get accountsOpenModelResume => '继续下载';
+
+  @override
+  String accountsOpenModelPart(String percent) {
+    return '手机上已有 $percent';
+  }
+
+  @override
+  String get accountsOpenModelPause => '停止下载';
+
+  @override
+  String get accountsOpenModelChecking => '正在检查下载内容';
+
+  @override
+  String get accountsOpenModelNoConnection => '下载中断。请检查网络连接后重试。';
+
+  @override
+  String get accountsOpenModelNoSpace => '手机空间不足。请删除一些内容后重试。';
+
+  @override
+  String get accountsOpenModelMeasure => '测量速度';
+
+  @override
+  String accountsOpenModelPace(String tokens, String seconds) {
+    return '每秒 $tokens · $seconds 秒后出现第一个词';
+  }
+
+  @override
+  String accountsOpenModelLoaded(String seconds) {
+    return '准备用时 $seconds 秒';
+  }
+
+  @override
+  String accountsOpenModelDelete(String name) {
+    return '删除 $name？';
+  }
+
+  @override
+  String get accountsOpenModelDeleteText => '在你重新下载它或选择其他模型之前，使用它的智能体无法回答。';
+
+  @override
+  String get accountsOpenModelsFrom =>
+      '模型来自 Hugging Face。在手机上，模型占用的空间可能是下载大小的两倍。请使用 Wi-Fi。';
+
+  @override
+  String get accountsOpenModelsOpen => '离开应用后，iOS 会停止它。定时任务和通讯应用需要其他 AI。';
+
+  @override
+  String get accountsDisconnectOpenModels =>
+      '你的智能体将不再使用它们。模型会留在手机上，直到你删除它们，你的对话也会保留。';
+
+  @override
   String get agentsNew => '新建智能体';
 
   @override
@@ -12335,6 +12399,12 @@ class WordsZh extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       '你写的内容和智能体读取的内容会发送给负责回答的模型所属的 AI 提供商。';
+
+  @override
+  String get settingsPrivacyOpenModels => '已下载的模型';
+
+  @override
+  String get settingsPrivacyOpenModelsText => '它们直接在手机上回答。没有任何 AI 提供商会读取你的对话。';
 
   @override
   String get settingsPrivacyBuiltIn => '本机的 AI';

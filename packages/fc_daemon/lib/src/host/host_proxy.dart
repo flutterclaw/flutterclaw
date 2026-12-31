@@ -27,6 +27,7 @@ final class _HostState {
     required this.screenReach,
     required this.canSpeak,
     required this.phoneModel,
+    required this.downloadable,
   });
 
   factory _HostState.of(
@@ -46,6 +47,7 @@ final class _HostState {
     screenReach: host.tools.screenReach,
     canSpeak: host.speechSynthesis != null,
     phoneModel: host.phoneModel.state,
+    downloadable: host.phoneModel.downloadable,
   );
 
   final DeviceStatus status;
@@ -60,6 +62,7 @@ final class _HostState {
   final ScreenReach screenReach;
   final bool canSpeak;
   final PhoneModelState? phoneModel;
+  final List<PhoneModelState> downloadable;
 }
 
 /// What is said in a recording. Null when the phone cannot do it.
@@ -199,7 +202,9 @@ final class HostProxy implements HostServices {
     _phrases = state.phrases ?? _phrases;
     if (state.tools case final tools?) _tools._take(tools);
     _tools._reachesTo(state.screenReach);
-    _phoneModel.state = state.phoneModel;
+    _phoneModel
+      ..state = state.phoneModel
+      ..downloadable = state.downloadable;
     _shell
       ..isReady = state.isShellReady
       ..setup = state.shellSetup;
@@ -487,7 +492,7 @@ final class _Speech implements SpeechSynthesis {
       );
 }
 
-/// The model runs where the plugins are, and its words come over one by one.
+/// The models run where the plugins are, and its words come over one by one.
 final class _PhoneModel implements PhoneModel {
   _PhoneModel(this._host);
 
@@ -495,6 +500,9 @@ final class _PhoneModel implements PhoneModel {
 
   @override
   PhoneModelState? state;
+
+  @override
+  List<PhoneModelState> downloadable = const [];
 
   @override
   Stream<PhoneModelEvent> answer(PhoneModelRequest request) =>

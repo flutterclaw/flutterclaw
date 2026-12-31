@@ -50,7 +50,8 @@ public final class FcNative {
   let hearing = Hearing()
   let speaker = Speaker()
   let line = Line()
-  let builtIn = BuiltIn()
+  let builtIn = BuiltIn(
+    openModels: OpenModels(isInBackground: UIApplication.shared.applicationState == .background))
   let playing = Playing()
   let places = Places(
     journal: EventJournal(folder: FcNative.folder.appendingPathComponent("places")))
@@ -227,15 +228,18 @@ public final class FcNative {
       // First, because leases need no time of their own if this succeeds.
       $0.service.hold.didEnterBackground()
       $0.leases.didEnterBackground()
+      $0.builtIn.openModels.didEnterBackground()
     }
     observe(UIApplication.willEnterForegroundNotification) {
       $0.leases.willEnterForeground()
       $0.service.willEnterForeground()
+      $0.builtIn.openModels.willEnterForeground()
     }
     observe(UIApplication.didBecomeActiveNotification) {
       // The first window after a start in the background may come without the notification above.
       $0.leases.willEnterForeground()
       $0.service.didBecomeActive()
+      $0.builtIn.openModels.willEnterForeground()
       $0.launches.collectShares()
       $0.noticeCenter.removeExpired()
       $0.places.didBecomeActive()
@@ -290,6 +294,7 @@ public final class FcNative {
   }
 
   private func memoryLow(isCritical: Bool) {
+    builtIn.openModels.memoryLow()
     guard systemEvents.isListening else { return }
     systemEvents.send(MemoryLow(isCritical: isCritical))
   }

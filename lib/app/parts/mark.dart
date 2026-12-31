@@ -19,7 +19,12 @@ class Mark extends StatelessWidget {
         _ => null,
       },
       // The AI that the phone brings with it.
-      _icon = id == 'phone' ? FcIcon.phone : null;
+      _icon = switch (id) {
+        'phone' => FcIcon.phone,
+        // Those that the user has downloaded.
+        'downloaded' => FcIcon.download,
+        _ => null,
+      };
 
   Mark.channel(String id, {required this.name, this.size = 40, super.key})
     : _asset = switch (id) {

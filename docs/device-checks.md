@@ -377,3 +377,11 @@ Nobody has tried these on an iPhone yet. Set up an account and Telegram or Whats
     back. Then ask something, in English and in another language, and stop an answer in the middle.
 92. Android, with it as the only model: a routine that runs while the app is closed says that this AI needs the app on the screen.
 93. A phone without either: nothing about it is anywhere.
+94. An iPhone with 12 GB: under **Models on this phone**, download Qwen3.5 4B. Leave the app in the middle and come back, turn on airplane
+    mode for a moment, stop it and go on: it never begins again from nothing.
+95. With each of the three models: **Measure the speed** twice, the second time without loading. Then “remind me tomorrow at 9 to call Ana”, “what do I
+    have on Saturday?” and a question that needs the web, in the language of the phone. The right tool is used, with the right day.
+96. During a long answer, go to the home screen and come back: the app is still there, and the chat says why the answer ended. Open the
+    camera and a large game, then ask again: the model is loaded again.
+97. Android with 8 GB or more: Qwen3.5 2B answers, also a message from a messenger while the app is closed.
+98. Delete a model that an agent uses: the storage of the phone is back, and the agent says that the model is not there.

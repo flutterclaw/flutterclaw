@@ -660,6 +660,78 @@ data class BuiltInTool (
 }
 
 /**
+ * An open model in a file of LiteRT-LM.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class OpenModel (
+  val path: String,
+  /**
+   * Where the engine keeps what it has prepared for the graphics chip. It has to
+   * exist, and belongs to this model alone.
+   */
+  val cacheDirectory: String,
+  /** Tokens for a question and its answer together. */
+  val contextWindow: Long,
+  /** Whether the file has a second, small model that guesses the next words. */
+  val looksAhead: Boolean,
+  val topK: Long,
+  val topP: Double,
+  /** Unless the request has another one. */
+  val temperature: Double
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): OpenModel {
+      val path = pigeonVar_list[0] as String
+      val cacheDirectory = pigeonVar_list[1] as String
+      val contextWindow = pigeonVar_list[2] as Long
+      val looksAhead = pigeonVar_list[3] as Boolean
+      val topK = pigeonVar_list[4] as Long
+      val topP = pigeonVar_list[5] as Double
+      val temperature = pigeonVar_list[6] as Double
+      return OpenModel(path, cacheDirectory, contextWindow, looksAhead, topK, topP, temperature)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      path,
+      cacheDirectory,
+      contextWindow,
+      looksAhead,
+      topK,
+      topP,
+      temperature,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as OpenModel
+    return BuiltInPigeonUtils.deepEquals(this.path, other.path) && BuiltInPigeonUtils.deepEquals(this.cacheDirectory, other.cacheDirectory) && BuiltInPigeonUtils.deepEquals(this.contextWindow, other.contextWindow) && BuiltInPigeonUtils.deepEquals(this.looksAhead, other.looksAhead) && BuiltInPigeonUtils.deepEquals(this.topK, other.topK) && BuiltInPigeonUtils.deepEquals(this.topP, other.topP) && BuiltInPigeonUtils.deepEquals(this.temperature, other.temperature)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + BuiltInPigeonUtils.deepHash(this.path)
+    result = 31 * result + BuiltInPigeonUtils.deepHash(this.cacheDirectory)
+    result = 31 * result + BuiltInPigeonUtils.deepHash(this.contextWindow)
+    result = 31 * result + BuiltInPigeonUtils.deepHash(this.looksAhead)
+    result = 31 * result + BuiltInPigeonUtils.deepHash(this.topK)
+    result = 31 * result + BuiltInPigeonUtils.deepHash(this.topP)
+    result = 31 * result + BuiltInPigeonUtils.deepHash(this.temperature)
+    return result
+  }
+  override fun toString(): String {
+    return "OpenModel(path=$path, cacheDirectory=$cacheDirectory, contextWindow=$contextWindow, looksAhead=$looksAhead, topK=$topK, topP=$topP, temperature=$temperature)"
+  }
+}
+
+/**
  * The last of [turns] is what the model answers. [id] is made by the caller.
  *
  * Generated class from Pigeon that represents data sent in messages.
@@ -670,7 +742,9 @@ data class BuiltInRequest (
   val turns: List<BuiltInTurn>,
   val tools: List<BuiltInTool>,
   val temperature: Double? = null,
-  val maxOutputTokens: Long? = null
+  val maxOutputTokens: Long? = null,
+  /** Which one answers. Null for that of the system. */
+  val openModel: OpenModel? = null
 )
  {
   companion object {
@@ -681,7 +755,8 @@ data class BuiltInRequest (
       val tools = pigeonVar_list[3] as List<BuiltInTool>
       val temperature = pigeonVar_list[4] as Double?
       val maxOutputTokens = pigeonVar_list[5] as Long?
-      return BuiltInRequest(id, system, turns, tools, temperature, maxOutputTokens)
+      val openModel = pigeonVar_list[6] as OpenModel?
+      return BuiltInRequest(id, system, turns, tools, temperature, maxOutputTokens, openModel)
     }
   }
   fun toList(): List<Any?> {
@@ -692,6 +767,7 @@ data class BuiltInRequest (
       tools,
       temperature,
       maxOutputTokens,
+      openModel,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -702,7 +778,7 @@ data class BuiltInRequest (
       return true
     }
     val other = other as BuiltInRequest
-    return BuiltInPigeonUtils.deepEquals(this.id, other.id) && BuiltInPigeonUtils.deepEquals(this.system, other.system) && BuiltInPigeonUtils.deepEquals(this.turns, other.turns) && BuiltInPigeonUtils.deepEquals(this.tools, other.tools) && BuiltInPigeonUtils.deepEquals(this.temperature, other.temperature) && BuiltInPigeonUtils.deepEquals(this.maxOutputTokens, other.maxOutputTokens)
+    return BuiltInPigeonUtils.deepEquals(this.id, other.id) && BuiltInPigeonUtils.deepEquals(this.system, other.system) && BuiltInPigeonUtils.deepEquals(this.turns, other.turns) && BuiltInPigeonUtils.deepEquals(this.tools, other.tools) && BuiltInPigeonUtils.deepEquals(this.temperature, other.temperature) && BuiltInPigeonUtils.deepEquals(this.maxOutputTokens, other.maxOutputTokens) && BuiltInPigeonUtils.deepEquals(this.openModel, other.openModel)
   }
 
   override fun hashCode(): Int {
@@ -713,10 +789,57 @@ data class BuiltInRequest (
     result = 31 * result + BuiltInPigeonUtils.deepHash(this.tools)
     result = 31 * result + BuiltInPigeonUtils.deepHash(this.temperature)
     result = 31 * result + BuiltInPigeonUtils.deepHash(this.maxOutputTokens)
+    result = 31 * result + BuiltInPigeonUtils.deepHash(this.openModel)
     return result
   }
   override fun toString(): String {
-    return "BuiltInRequest(id=$id, system=$system, turns=$turns, tools=$tools, temperature=$temperature, maxOutputTokens=$maxOutputTokens)"
+    return "BuiltInRequest(id=$id, system=$system, turns=$turns, tools=$tools, temperature=$temperature, maxOutputTokens=$maxOutputTokens, openModel=$openModel)"
+  }
+}
+
+/**
+ * Whether this phone can run open models.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class OpenModelAbility (
+  val isPossible: Boolean,
+  /** All the memory of the phone. */
+  val memoryBytes: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): OpenModelAbility {
+      val isPossible = pigeonVar_list[0] as Boolean
+      val memoryBytes = pigeonVar_list[1] as Long
+      return OpenModelAbility(isPossible, memoryBytes)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      isPossible,
+      memoryBytes,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as OpenModelAbility
+    return BuiltInPigeonUtils.deepEquals(this.isPossible, other.isPossible) && BuiltInPigeonUtils.deepEquals(this.memoryBytes, other.memoryBytes)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + BuiltInPigeonUtils.deepHash(this.isPossible)
+    result = 31 * result + BuiltInPigeonUtils.deepHash(this.memoryBytes)
+    return result
+  }
+  override fun toString(): String {
+    return "OpenModelAbility(isPossible=$isPossible, memoryBytes=$memoryBytes)"
   }
 }
 
@@ -780,7 +903,9 @@ data class BuiltInAnswered (
   val calls: List<BuiltInCall>,
   val isCut: Boolean,
   val inputTokens: Long? = null,
-  val outputTokens: Long? = null
+  val outputTokens: Long? = null,
+  /** Only of open models. */
+  val speed: OpenModelSpeed? = null
 ) : BuiltInEvent()
  {
   companion object {
@@ -790,7 +915,8 @@ data class BuiltInAnswered (
       val isCut = pigeonVar_list[2] as Boolean
       val inputTokens = pigeonVar_list[3] as Long?
       val outputTokens = pigeonVar_list[4] as Long?
-      return BuiltInAnswered(id, calls, isCut, inputTokens, outputTokens)
+      val speed = pigeonVar_list[5] as OpenModelSpeed?
+      return BuiltInAnswered(id, calls, isCut, inputTokens, outputTokens, speed)
     }
   }
   fun toList(): List<Any?> {
@@ -800,6 +926,7 @@ data class BuiltInAnswered (
       isCut,
       inputTokens,
       outputTokens,
+      speed,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -810,7 +937,7 @@ data class BuiltInAnswered (
       return true
     }
     val other = other as BuiltInAnswered
-    return BuiltInPigeonUtils.deepEquals(this.id, other.id) && BuiltInPigeonUtils.deepEquals(this.calls, other.calls) && BuiltInPigeonUtils.deepEquals(this.isCut, other.isCut) && BuiltInPigeonUtils.deepEquals(this.inputTokens, other.inputTokens) && BuiltInPigeonUtils.deepEquals(this.outputTokens, other.outputTokens)
+    return BuiltInPigeonUtils.deepEquals(this.id, other.id) && BuiltInPigeonUtils.deepEquals(this.calls, other.calls) && BuiltInPigeonUtils.deepEquals(this.isCut, other.isCut) && BuiltInPigeonUtils.deepEquals(this.inputTokens, other.inputTokens) && BuiltInPigeonUtils.deepEquals(this.outputTokens, other.outputTokens) && BuiltInPigeonUtils.deepEquals(this.speed, other.speed)
   }
 
   override fun hashCode(): Int {
@@ -820,10 +947,67 @@ data class BuiltInAnswered (
     result = 31 * result + BuiltInPigeonUtils.deepHash(this.isCut)
     result = 31 * result + BuiltInPigeonUtils.deepHash(this.inputTokens)
     result = 31 * result + BuiltInPigeonUtils.deepHash(this.outputTokens)
+    result = 31 * result + BuiltInPigeonUtils.deepHash(this.speed)
     return result
   }
   override fun toString(): String {
-    return "BuiltInAnswered(id=$id, calls=$calls, isCut=$isCut, inputTokens=$inputTokens, outputTokens=$outputTokens)"
+    return "BuiltInAnswered(id=$id, calls=$calls, isCut=$isCut, inputTokens=$inputTokens, outputTokens=$outputTokens, speed=$speed)"
+  }
+}
+
+/**
+ * How fast an answer came.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class OpenModelSpeed (
+  /** To bring the model into memory. Zero when it was there. */
+  val loadMs: Long,
+  /** From the question to the first word, with the model in memory. */
+  val firstMs: Long,
+  /** Tokens. */
+  val readPerSecond: Double,
+  val writtenPerSecond: Double
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): OpenModelSpeed {
+      val loadMs = pigeonVar_list[0] as Long
+      val firstMs = pigeonVar_list[1] as Long
+      val readPerSecond = pigeonVar_list[2] as Double
+      val writtenPerSecond = pigeonVar_list[3] as Double
+      return OpenModelSpeed(loadMs, firstMs, readPerSecond, writtenPerSecond)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      loadMs,
+      firstMs,
+      readPerSecond,
+      writtenPerSecond,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as OpenModelSpeed
+    return BuiltInPigeonUtils.deepEquals(this.loadMs, other.loadMs) && BuiltInPigeonUtils.deepEquals(this.firstMs, other.firstMs) && BuiltInPigeonUtils.deepEquals(this.readPerSecond, other.readPerSecond) && BuiltInPigeonUtils.deepEquals(this.writtenPerSecond, other.writtenPerSecond)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + BuiltInPigeonUtils.deepHash(this.loadMs)
+    result = 31 * result + BuiltInPigeonUtils.deepHash(this.firstMs)
+    result = 31 * result + BuiltInPigeonUtils.deepHash(this.readPerSecond)
+    result = 31 * result + BuiltInPigeonUtils.deepHash(this.writtenPerSecond)
+    return result
+  }
+  override fun toString(): String {
+    return "OpenModelSpeed(loadMs=$loadMs, firstMs=$firstMs, readPerSecond=$readPerSecond, writtenPerSecond=$writtenPerSecond)"
   }
 }
 
@@ -958,25 +1142,40 @@ private open class BuiltInPigeonCodec : StandardMessageCodec() {
       }
       136.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          BuiltInRequest.fromList(it)
+          OpenModel.fromList(it)
         }
       }
       137.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          BuiltInText.fromList(it)
+          BuiltInRequest.fromList(it)
         }
       }
       138.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          BuiltInAnswered.fromList(it)
+          OpenModelAbility.fromList(it)
         }
       }
       139.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          BuiltInFailed.fromList(it)
+          BuiltInText.fromList(it)
         }
       }
       140.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          BuiltInAnswered.fromList(it)
+        }
+      }
+      141.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          OpenModelSpeed.fromList(it)
+        }
+      }
+      142.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          BuiltInFailed.fromList(it)
+        }
+      }
+      143.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           BuiltInDownloading.fromList(it)
         }
@@ -1014,24 +1213,36 @@ private open class BuiltInPigeonCodec : StandardMessageCodec() {
         stream.write(135)
         writeValue(stream, value.toList())
       }
-      is BuiltInRequest -> {
+      is OpenModel -> {
         stream.write(136)
         writeValue(stream, value.toList())
       }
-      is BuiltInText -> {
+      is BuiltInRequest -> {
         stream.write(137)
         writeValue(stream, value.toList())
       }
-      is BuiltInAnswered -> {
+      is OpenModelAbility -> {
         stream.write(138)
         writeValue(stream, value.toList())
       }
-      is BuiltInFailed -> {
+      is BuiltInText -> {
         stream.write(139)
         writeValue(stream, value.toList())
       }
-      is BuiltInDownloading -> {
+      is BuiltInAnswered -> {
         stream.write(140)
+        writeValue(stream, value.toList())
+      }
+      is OpenModelSpeed -> {
+        stream.write(141)
+        writeValue(stream, value.toList())
+      }
+      is BuiltInFailed -> {
+        stream.write(142)
+        writeValue(stream, value.toList())
+      }
+      is BuiltInDownloading -> {
+        stream.write(143)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -1059,6 +1270,12 @@ interface BuiltInHostApi {
    * the user has to do it.
    */
   suspend fun download()
+  fun openModelAbility(): OpenModelAbility
+  /**
+   * Frees the memory of the open model that answered last, which otherwise stays
+   * for some minutes, and returns when its files can be deleted.
+   */
+  suspend fun closeOpenModel()
 
   companion object {
     private val streamRegistry = BuiltInPigeonStreamRegistry()
@@ -1139,6 +1356,39 @@ interface BuiltInHostApi {
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
                 api.download()
+                listOf(null)
+              } catch (exception: Throwable) {
+                BuiltInPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.BuiltInHostApi.openModelAbility$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.openModelAbility())
+            } catch (exception: Throwable) {
+              BuiltInPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.BuiltInHostApi.closeOpenModel$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.closeOpenModel()
                 listOf(null)
               } catch (exception: Throwable) {
                 BuiltInPigeonUtils.wrapError(exception)

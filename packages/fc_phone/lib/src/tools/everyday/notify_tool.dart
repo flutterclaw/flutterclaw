@@ -62,10 +62,12 @@ final class NotifyTool extends PhoneTool {
           'action': choice(_actions, 'show when missing'),
           'title': string('show: a few words. cancel: the one it has'),
           'message': string('show: more about it, if there is more to say'),
+          // A small model takes the first that seems to fit, and does not
+          // calculate well.
+          'at': string('show: date and time, such as 2027-03-09T08:30'),
           'in_minutes': integer(
-            'show: minutes from now, 1 or more. 90 is in an hour and a half',
+            'show: only for "in 10 minutes". 90 is in an hour and a half',
           ),
-          'at': string('show: date and time'),
           'time': string('show: HH:MM'),
           'weekdays': weekdaysSchema('show with time'),
           'silent': boolean('show: no sound and no vibration'),

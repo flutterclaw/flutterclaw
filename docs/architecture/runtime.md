@@ -176,6 +176,28 @@ which is only there where the phone has one. Nothing is sent, so it has no key, 
 - **Android** answers only the app on the screen. A routine or a message from a messenger fails with a sentence that says so.
 - Text only. Pictures go the way of every model that sees none.
 
+### Models that were downloaded
+
+The app also runs open models itself, with LiteRT-LM on both platforms, on the graphics chip. For the agent they are the provider
+`downloaded`, through the same `PhoneModel`: `downloadable` lists those the phone could run, and `PhoneModelRequest.model` says which
+one answers. All that is said above is true of them, except:
+
+- **Which ones** (`open_model_file.dart`): a fixed list, each pinned to a revision and a checksum at Hugging Face. A phone is offered those
+  that its memory is enough for. The number of bytes in the list is a little below what a phone is sold with, because the system
+  reports less.
+- **Download** (`open_model_store.dart`): only when the user asks, in an isolate of its own, with a lease for as long as it takes. A
+  part keeps the ending `.part` and is continued with a range. The file gets its name only after its checksum is right, so
+  what has its name is complete. Whatever broke off for the network goes on when the app is on the screen again.
+- **Files.** `open_models/<id>/` has the model and `prepared/`, where the engine keeps what it made for the graphics chip. They are
+  deleted together and are in no backup.
+- **Memory** (`OpenModels` in fc_native). One engine at a time. It stays for three minutes after an answer, because
+  loading takes seconds, and is freed at once when the system runs low on memory, on iOS also when the app leaves the screen, where the
+  graphics chip may not be used. An answer that runs then ends with a sentence that says so.
+- **Looking ahead.** Some files have a second, tiny model that guesses the next words. It is used where the published measurements
+  of that file show that it is faster.
+- **Speed.** Each answer tells how long loading and the first word took and how many tokens came in a second. It goes to the log, without a
+  word of the chat, and to **Measure the speed**.
+
 ### Another model or effort for one turn
 
 - **Without a network or battery** (`stand_in.dart`) another model goes before the usual ones of a turn, which stay behind it. Not
@@ -819,7 +841,8 @@ reminder sounds then as well, because the user asked to be told at that time.
 
 "Remind me at 9 to call Ana" is no routine. The tool `notify` with a time (`at`, or `time` and `weekdays`) hands a finished
 notification to the phone, which keeps it and shows it by itself: no model, no network, no running app. `list` and `cancel`
-are actions of the same tool. `in_minutes` is for "in ten minutes", so that a small model has nothing to calculate.
+are actions of the same tool. `in_minutes` is for "in ten minutes", so that a small model has nothing to calculate. `at` stands before it, because a small
+model prefers what it reads first, and turns with a small window name the next days with their dates.
 
 | | Kept by | Comes |
 |---|---|---|

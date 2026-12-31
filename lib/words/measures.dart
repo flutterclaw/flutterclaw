@@ -64,6 +64,12 @@ extension MeasureWords on Words {
   }
 
   /// "42 %".
+  /// "0.4", for a wait that is felt.
+  String seconds(Duration time) => NumberFormat.decimalPatternDigits(
+    locale: localeName,
+    decimalDigits: 1,
+  ).format(time.inMilliseconds / 1000);
+
   String percent(double share) =>
       NumberFormat.percentPattern(localeName).format(share);
 }

@@ -1370,6 +1370,75 @@ class WordsNl extends Words {
       'Je agents gebruiken de AI niet meer. De AI blijft op je telefoon, en je chats ook.';
 
   @override
+  String get accountsAboutOpenModels =>
+      'Open modellen die je één keer downloadt. Gratis en zonder account.';
+
+  @override
+  String get accountsOpenModelBest => 'Het slimste';
+
+  @override
+  String get accountsOpenModelFast => 'Het snelste';
+
+  @override
+  String get accountsOpenModelLong => 'Onthoudt meer van een chat';
+
+  @override
+  String get accountsOpenModelResume => 'Verder downloaden';
+
+  @override
+  String accountsOpenModelPart(String percent) {
+    return '$percent staat op de telefoon';
+  }
+
+  @override
+  String get accountsOpenModelPause => 'Download stoppen';
+
+  @override
+  String get accountsOpenModelChecking => 'De download wordt gecontroleerd';
+
+  @override
+  String get accountsOpenModelNoConnection =>
+      'De download is afgebroken. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String get accountsOpenModelNoSpace =>
+      'Er is niet genoeg ruimte op je telefoon. Verwijder iets en probeer het dan opnieuw.';
+
+  @override
+  String get accountsOpenModelMeasure => 'Snelheid meten';
+
+  @override
+  String accountsOpenModelPace(String tokens, String seconds) {
+    return '$tokens per seconde · eerste woord na $seconds s';
+  }
+
+  @override
+  String accountsOpenModelLoaded(String seconds) {
+    return '$seconds s voorbereiding';
+  }
+
+  @override
+  String accountsOpenModelDelete(String name) {
+    return '$name verwijderen?';
+  }
+
+  @override
+  String get accountsOpenModelDeleteText =>
+      'Agents die dit model gebruiken, kunnen pas weer antwoorden als je het opnieuw downloadt of een ander model kiest.';
+
+  @override
+  String get accountsOpenModelsFrom =>
+      'De modellen komen van Hugging Face. Op de telefoon kan een model twee keer zoveel ruimte innemen als de download. Gebruik wifi.';
+
+  @override
+  String get accountsOpenModelsOpen =>
+      'iOS stopt de AI als je de app verlaat. Routines en berichtenapps hebben een andere AI nodig.';
+
+  @override
+  String get accountsDisconnectOpenModels =>
+      'Je agents gebruiken ze niet meer. De modellen blijven op je telefoon tot je ze verwijdert, en je chats ook.';
+
+  @override
   String get agentsNew => 'Nieuwe agent';
 
   @override
@@ -12982,6 +13051,13 @@ class WordsNl extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'Wat je schrijft en wat agents lezen, wordt gestuurd naar de AI-aanbieder van wie het model antwoordt.';
+
+  @override
+  String get settingsPrivacyOpenModels => 'Gedownloade modellen';
+
+  @override
+  String get settingsPrivacyOpenModelsText =>
+      'Ze antwoorden op de telefoon zelf. Geen AI-aanbieder leest je chats.';
 
   @override
   String get settingsPrivacyBuiltIn => 'De AI van deze telefoon';

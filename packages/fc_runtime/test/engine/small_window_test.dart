@@ -68,6 +68,21 @@ void main() {
     expect(large.system.stable, contains('# Finishing the job'));
   });
 
+  test('a small model gets the dates of the week to come', () async {
+    final engine = _phone();
+    final session = await engine.newSession();
+    await engine.ask(session.id, 'One');
+    engine.models.catalog = const FakeCatalog(contextWindow: 200000);
+    await engine.ask(session.id, 'Two');
+    final now = engine.kernel.now.toUtc();
+    final next = DateTime.utc(now.year, now.month, now.day + 7);
+    final last = next.toIso8601String().substring(0, 10);
+    final [small, large] = engine.llm.requests;
+    expect(messagesOf(small).last, contains('Tomorrow is '));
+    expect(messagesOf(small).last, contains('$last.'));
+    expect(messagesOf(large).last, isNot(contains('Tomorrow is ')));
+  });
+
   test('a long chat is summarized within the window', () async {
     final engine = _phone(
       llm: FakeLlm(

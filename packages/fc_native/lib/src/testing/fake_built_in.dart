@@ -36,6 +36,20 @@ final class FakeBuiltIn implements NativeBuiltIn {
   StreamController<double?>? downloading;
   NativeException? downloadError;
 
+  OpenModelAbility ability = OpenModelAbility(
+    isPossible: false,
+    memoryBytes: 0,
+  );
+
+  /// How often the memory of an open model was freed.
+  int closed = 0;
+
+  @override
+  Future<OpenModelAbility> openModelAbility() async => ability;
+
+  @override
+  Future<void> closeOpenModel() async => closed++;
+
   @override
   Future<BuiltInStatus> status() async {
     asked++;

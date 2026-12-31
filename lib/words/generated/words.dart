@@ -2278,6 +2278,114 @@ abstract class Words {
   /// **'Your agents stop using it. The AI stays on your phone, and so do your chats.'**
   String get accountsDisconnectBuiltIn;
 
+  /// Below the name of the entry, which is “Models on this phone”. Open models are AI models that anybody can download
+  ///
+  /// In en, this message translates to:
+  /// **'Open models that you download once. Free, without an account.'**
+  String get accountsAboutOpenModels;
+
+  /// About one of the models to download, after its maker and before its size. In a list with a dot between the parts, as are the next two
+  ///
+  /// In en, this message translates to:
+  /// **'The cleverest of them'**
+  String get accountsOpenModelBest;
+
+  /// No description provided for @accountsOpenModelFast.
+  ///
+  /// In en, this message translates to:
+  /// **'The fastest of them'**
+  String get accountsOpenModelFast;
+
+  /// No description provided for @accountsOpenModelLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Remembers more of a chat'**
+  String get accountsOpenModelLong;
+
+  /// Button. A part of the model is on the phone already
+  ///
+  /// In en, this message translates to:
+  /// **'Go on with the download'**
+  String get accountsOpenModelResume;
+
+  /// Below accountsOpenModelResume. percent is such as “40%”
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} is on the phone'**
+  String accountsOpenModelPart(String percent);
+
+  /// Button. What was downloaded stays for later
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the download'**
+  String get accountsOpenModelPause;
+
+  /// No description provided for @accountsOpenModelChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the download'**
+  String get accountsOpenModelChecking;
+
+  /// No description provided for @accountsOpenModelNoConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'The download broke off. Check your connection and try again.'**
+  String get accountsOpenModelNoConnection;
+
+  /// No description provided for @accountsOpenModelNoSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'There is not enough room on your phone. Delete something, then try again.'**
+  String get accountsOpenModelNoSpace;
+
+  /// Button. Has the model write a few lines, to compare it with others
+  ///
+  /// In en, this message translates to:
+  /// **'Measure the speed'**
+  String get accountsOpenModelMeasure;
+
+  /// What the measurement found. tokens is such as “40 tokens”, seconds such as “0.4”
+  ///
+  /// In en, this message translates to:
+  /// **'{tokens} per second · first word after {seconds} s'**
+  String accountsOpenModelPace(String tokens, String seconds);
+
+  /// After accountsOpenModelPace: how long it took to bring the model into the memory. seconds is such as “1.2”
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s to get ready'**
+  String accountsOpenModelLoaded(String seconds);
+
+  /// Title of a question. name is such as “Qwen3.5 4B”
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String accountsOpenModelDelete(String name);
+
+  /// No description provided for @accountsOpenModelDeleteText.
+  ///
+  /// In en, this message translates to:
+  /// **'Agents that use it can’t answer until you download it again or choose another model.'**
+  String get accountsOpenModelDeleteText;
+
+  /// Below the list of models. Hugging Face is the company whose website has them
+  ///
+  /// In en, this message translates to:
+  /// **'The models come from Hugging Face. On the phone, a model can take twice as much room as its download. Use Wi-Fi.'**
+  String get accountsOpenModelsFrom;
+
+  /// Below “Needs the app on the screen”, on an iPhone. messengers are apps such as WhatsApp and Telegram
+  ///
+  /// In en, this message translates to:
+  /// **'iOS stops it when you leave the app. Routines and messengers need another AI.'**
+  String get accountsOpenModelsOpen;
+
+  /// About the models that were downloaded
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents stop using them. The models stay on your phone until you delete them, and so do your chats.'**
+  String get accountsDisconnectOpenModels;
+
   /// No description provided for @agentsNew.
   ///
   /// In en, this message translates to:
@@ -20673,6 +20781,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'What you write and what agents read is sent to the AI provider whose model answers.'**
   String get settingsPrivacyCompanyUnnamed;
+
+  /// AI models that the user has downloaded and that work on the phone
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded models'**
+  String get settingsPrivacyOpenModels;
+
+  /// No description provided for @settingsPrivacyOpenModelsText.
+  ///
+  /// In en, this message translates to:
+  /// **'They answer on the phone itself. No AI provider reads your chats.'**
+  String get settingsPrivacyOpenModelsText;
 
   /// No description provided for @settingsPrivacyBuiltIn.
   ///

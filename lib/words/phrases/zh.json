@@ -1506,5 +1506,6 @@
   "The AI of this phone is not downloaded yet. Download it under AI account, or choose another model.": "本机的 AI 尚未下载。请在 “AI 账户” 中下载，或选择其他模型。",
   "The phone is still downloading its AI. Try again in a few minutes.": "手机仍在下载它的 AI。请几分钟后再试。",
   "The AI of this phone only answers while FlutterClaw is on the screen. Open the app, or choose another model for messages that come in the meantime.": "本机的 AI 只在 FlutterClaw 显示在屏幕上时回答。请打开应用，或为这期间收到的消息选择其他模型。",
-  "The AI of this phone does not speak this language. Choose another model.": "本机的 AI 不支持这种语言。请选择其他模型。"
+  "The AI of this phone does not speak this language. Choose another model.": "本机的 AI 不支持这种语言。请选择其他模型。",
+  "Models on this phone": "本机上的模型"
 }

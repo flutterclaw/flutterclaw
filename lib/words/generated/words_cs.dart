@@ -1374,6 +1374,75 @@ class WordsCs extends Words {
       'Agenti ji přestanou používat. AI zůstane ve vašem telefonu a vaše chaty také.';
 
   @override
+  String get accountsAboutOpenModels =>
+      'Otevřené modely, které stáhnete jednou. Zdarma a bez účtu.';
+
+  @override
+  String get accountsOpenModelBest => 'Nejchytřejší';
+
+  @override
+  String get accountsOpenModelFast => 'Nejrychlejší';
+
+  @override
+  String get accountsOpenModelLong => 'Pamatuje si z chatu víc';
+
+  @override
+  String get accountsOpenModelResume => 'Pokračovat ve stahování';
+
+  @override
+  String accountsOpenModelPart(String percent) {
+    return 'V telefonu je $percent';
+  }
+
+  @override
+  String get accountsOpenModelPause => 'Zastavit stahování';
+
+  @override
+  String get accountsOpenModelChecking => 'Kontrola stažených dat';
+
+  @override
+  String get accountsOpenModelNoConnection =>
+      'Stahování se přerušilo. Zkontrolujte připojení a zkuste to znovu.';
+
+  @override
+  String get accountsOpenModelNoSpace =>
+      'V telefonu není dost místa. Něco smažte a zkuste to znovu.';
+
+  @override
+  String get accountsOpenModelMeasure => 'Změřit rychlost';
+
+  @override
+  String accountsOpenModelPace(String tokens, String seconds) {
+    return '$tokens za sekundu · první slovo po $seconds s';
+  }
+
+  @override
+  String accountsOpenModelLoaded(String seconds) {
+    return 'příprava $seconds s';
+  }
+
+  @override
+  String accountsOpenModelDelete(String name) {
+    return 'Smazat $name?';
+  }
+
+  @override
+  String get accountsOpenModelDeleteText =>
+      'Agenti, kteří ho používají, nemohou odpovídat, dokud ho znovu nestáhnete nebo nevyberete jiný model.';
+
+  @override
+  String get accountsOpenModelsFrom =>
+      'Modely pocházejí z Hugging Face. V telefonu může model zabrat dvakrát tolik místa, než kolik se stahuje. Použijte Wi-Fi.';
+
+  @override
+  String get accountsOpenModelsOpen =>
+      'iOS ji zastaví, když aplikaci opustíte. Rutiny a messengery potřebují jinou AI.';
+
+  @override
+  String get accountsDisconnectOpenModels =>
+      'Agenti je přestanou používat. Modely zůstanou ve vašem telefonu, dokud je nesmažete, a vaše chaty také.';
+
+  @override
   String get agentsNew => 'Nový agent';
 
   @override
@@ -13060,6 +13129,13 @@ class WordsCs extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'Co píšete a co agenti čtou, se posílá poskytovateli AI, jehož model odpovídá.';
+
+  @override
+  String get settingsPrivacyOpenModels => 'Stažené modely';
+
+  @override
+  String get settingsPrivacyOpenModelsText =>
+      'Odpovídají přímo v telefonu. Žádný poskytovatel AI nečte vaše chaty.';
 
   @override
   String get settingsPrivacyBuiltIn => 'AI tohoto telefonu';

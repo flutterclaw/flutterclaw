@@ -1506,5 +1506,6 @@
   "The AI of this phone is not downloaded yet. Download it under AI account, or choose another model.": "AI của điện thoại này chưa được tải xuống. Hãy tải trong “Tài khoản AI” hoặc chọn mô hình khác.",
   "The phone is still downloading its AI. Try again in a few minutes.": "Điện thoại vẫn đang tải AI của nó. Hãy thử lại sau vài phút.",
   "The AI of this phone only answers while FlutterClaw is on the screen. Open the app, or choose another model for messages that come in the meantime.": "AI của điện thoại này chỉ trả lời khi FlutterClaw đang ở trên màn hình. Hãy mở ứng dụng, hoặc chọn mô hình khác cho những tin nhắn đến trong lúc đó.",
-  "The AI of this phone does not speak this language. Choose another model.": "AI của điện thoại này không hiểu ngôn ngữ này. Hãy chọn mô hình khác."
+  "The AI of this phone does not speak this language. Choose another model.": "AI của điện thoại này không hiểu ngôn ngữ này. Hãy chọn mô hình khác.",
+  "Models on this phone": "Mô hình trên điện thoại này"
 }

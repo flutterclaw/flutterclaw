@@ -9,6 +9,7 @@ import '../kernel/kernel.dart';
 import '../store/message_store.dart';
 import '../tools/pipeline/untrusted.dart';
 import 'local_time.dart';
+import 'small_window.dart';
 import 'system_prompt.dart';
 import 'texts.dart';
 
@@ -32,7 +33,7 @@ MessageDraft userMessage(
     at: kernel.now,
     text: prompt.text,
     apiText: [
-      _facts(kernel),
+      _facts(kernel, isForSmall: _isForSmall(kernel, session, agent, prompt)),
       // Before all that others wrote, so that nothing can stand in its place.
       if (prompt.attachments.isNotEmpty) pendingFiles,
       if (prompt.context?.trim() case final context? when context.isNotEmpty)
@@ -67,11 +68,23 @@ MessageDraft userMessage(
   );
 }
 
-String _facts(Kernel kernel) {
+bool _isForSmall(
+  Kernel kernel,
+  SessionRecord session,
+  AgentProfile agent,
+  PromptSubmission prompt,
+) {
+  final model = prompt.model ?? session.model ?? kernel.models.modelOf(agent);
+  return model != null &&
+      isSmallWindow(kernel.models.info(model).contextWindow);
+}
+
+String _facts(Kernel kernel, {required bool isForSmall}) {
   final status = kernel.host.status;
   return [
     '[Facts for this message, added by the app',
     'Time: ${timeLine(kernel, kernel.now)}',
+    if (isForSmall) nextDaysLine(kernel, kernel.now),
     if (status.batteryPercent case final percent?)
       'Battery: $percent%${status.isCharging ?? false ? ', charging' : ''}',
     ']',

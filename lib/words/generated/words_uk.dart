@@ -1384,6 +1384,75 @@ class WordsUk extends Words {
       'Агенти перестануть його використовувати. ШІ залишиться на телефоні, і чати теж.';
 
   @override
+  String get accountsAboutOpenModels =>
+      'Відкриті моделі, які завантажуються один раз. Безкоштовно й без облікового запису.';
+
+  @override
+  String get accountsOpenModelBest => 'Найрозумніша';
+
+  @override
+  String get accountsOpenModelFast => 'Найшвидша';
+
+  @override
+  String get accountsOpenModelLong => 'Пам’ятає більше з чату';
+
+  @override
+  String get accountsOpenModelResume => 'Продовжити завантаження';
+
+  @override
+  String accountsOpenModelPart(String percent) {
+    return 'На телефоні вже $percent';
+  }
+
+  @override
+  String get accountsOpenModelPause => 'Зупинити завантаження';
+
+  @override
+  String get accountsOpenModelChecking => 'Перевірка завантаженого';
+
+  @override
+  String get accountsOpenModelNoConnection =>
+      'Завантаження перервалося. Перевірте з’єднання і спробуйте ще раз.';
+
+  @override
+  String get accountsOpenModelNoSpace =>
+      'На телефоні бракує місця. Видаліть щось і спробуйте ще раз.';
+
+  @override
+  String get accountsOpenModelMeasure => 'Виміряти швидкість';
+
+  @override
+  String accountsOpenModelPace(String tokens, String seconds) {
+    return '$tokens за секунду · перше слово через $seconds с';
+  }
+
+  @override
+  String accountsOpenModelLoaded(String seconds) {
+    return 'підготовка $seconds с';
+  }
+
+  @override
+  String accountsOpenModelDelete(String name) {
+    return 'Видалити $name?';
+  }
+
+  @override
+  String get accountsOpenModelDeleteText =>
+      'Агенти, які її використовують, не зможуть відповідати, доки ви не завантажите її знову або не виберете іншу модель.';
+
+  @override
+  String get accountsOpenModelsFrom =>
+      'Моделі беруться з Hugging Face. На телефоні модель може зайняти вдвічі більше місця, ніж завантажується. Використовуйте Wi-Fi.';
+
+  @override
+  String get accountsOpenModelsOpen =>
+      'iOS зупиняє його, коли ви виходите з програми. Для сценаріїв і месенджерів потрібен інший ШІ.';
+
+  @override
+  String get accountsDisconnectOpenModels =>
+      'Агенти перестануть їх використовувати. Моделі залишаться на телефоні, доки ви їх не видалите, і чати теж.';
+
+  @override
   String get agentsNew => 'Новий агент';
 
   @override
@@ -13102,6 +13171,13 @@ class WordsUk extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'Те, що ви пишете й що читають агенти, надсилається постачальнику ШІ, чия модель відповідає.';
+
+  @override
+  String get settingsPrivacyOpenModels => 'Завантажені моделі';
+
+  @override
+  String get settingsPrivacyOpenModelsText =>
+      'Вони відповідають на самому телефоні. Жоден постачальник ШІ не читає ваші чати.';
 
   @override
   String get settingsPrivacyBuiltIn => 'ШІ цього телефона';

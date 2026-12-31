@@ -1318,6 +1318,74 @@ class WordsJa extends Words {
       'エージェントはこのAIを使わなくなります。AIもチャットもスマートフォンに残ります。';
 
   @override
+  String get accountsAboutOpenModels => '一度ダウンロードして使うオープンモデル。無料で、アカウントは不要です。';
+
+  @override
+  String get accountsOpenModelBest => 'いちばん賢い';
+
+  @override
+  String get accountsOpenModelFast => 'いちばん速い';
+
+  @override
+  String get accountsOpenModelLong => 'チャットをより長く覚えている';
+
+  @override
+  String get accountsOpenModelResume => 'ダウンロードを続ける';
+
+  @override
+  String accountsOpenModelPart(String percent) {
+    return '$percentがスマートフォンにあります';
+  }
+
+  @override
+  String get accountsOpenModelPause => 'ダウンロードを止める';
+
+  @override
+  String get accountsOpenModelChecking => 'ダウンロードを確認中';
+
+  @override
+  String get accountsOpenModelNoConnection =>
+      'ダウンロードが途切れました。接続を確認して、もう一度お試しください。';
+
+  @override
+  String get accountsOpenModelNoSpace =>
+      'スマートフォンの空き容量が足りません。何かを削除してから、もう一度お試しください。';
+
+  @override
+  String get accountsOpenModelMeasure => '速度を測る';
+
+  @override
+  String accountsOpenModelPace(String tokens, String seconds) {
+    return '毎秒$tokens · 最初の言葉まで$seconds秒';
+  }
+
+  @override
+  String accountsOpenModelLoaded(String seconds) {
+    return '準備に$seconds秒';
+  }
+
+  @override
+  String accountsOpenModelDelete(String name) {
+    return '$nameを削除しますか？';
+  }
+
+  @override
+  String get accountsOpenModelDeleteText =>
+      'もう一度ダウンロードするか別のモデルを選ぶまで、このモデルを使うエージェントは回答できません。';
+
+  @override
+  String get accountsOpenModelsFrom =>
+      'モデルはHugging Faceから届きます。スマートフォンでは、ダウンロードの2倍の容量を使うことがあります。Wi-Fiを使ってください。';
+
+  @override
+  String get accountsOpenModelsOpen =>
+      'アプリを離れるとiOSがAIを止めます。ルーティンとメッセージアプリには別のAIが必要です。';
+
+  @override
+  String get accountsDisconnectOpenModels =>
+      'エージェントはこれらのモデルを使わなくなります。モデルは削除するまでスマートフォンに残り、チャットも残ります。';
+
+  @override
   String get agentsNew => '新規エージェント';
 
   @override
@@ -12546,6 +12614,13 @@ class WordsJa extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'あなたが書いた内容とエージェントが読んだ内容は、回答するモデルのAIプロバイダに送信されます。';
+
+  @override
+  String get settingsPrivacyOpenModels => 'ダウンロードしたモデル';
+
+  @override
+  String get settingsPrivacyOpenModelsText =>
+      'スマートフォン上で回答します。AIプロバイダがチャットを読むことはありません。';
 
   @override
   String get settingsPrivacyBuiltIn => 'このスマートフォンのAI';

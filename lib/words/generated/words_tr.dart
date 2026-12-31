@@ -1374,6 +1374,75 @@ class WordsTr extends Words {
       'Ajanlarınız artık onu kullanmaz. Yapay zekâ telefonunuzda kalır, sohbetleriniz de.';
 
   @override
+  String get accountsAboutOpenModels =>
+      'Bir kez indirdiğiniz açık modeller. Ücretsiz ve hesapsız.';
+
+  @override
+  String get accountsOpenModelBest => 'En akıllısı';
+
+  @override
+  String get accountsOpenModelFast => 'En hızlısı';
+
+  @override
+  String get accountsOpenModelLong => 'Sohbetin daha fazlasını hatırlar';
+
+  @override
+  String get accountsOpenModelResume => 'İndirmeye devam et';
+
+  @override
+  String accountsOpenModelPart(String percent) {
+    return 'Telefonda olan: $percent';
+  }
+
+  @override
+  String get accountsOpenModelPause => 'İndirmeyi durdur';
+
+  @override
+  String get accountsOpenModelChecking => 'İndirilenler kontrol ediliyor';
+
+  @override
+  String get accountsOpenModelNoConnection =>
+      'İndirme yarıda kaldı. Bağlantınızı kontrol edip yeniden deneyin.';
+
+  @override
+  String get accountsOpenModelNoSpace =>
+      'Telefonunuzda yeterli yer yok. Bir şeyler silin, sonra yeniden deneyin.';
+
+  @override
+  String get accountsOpenModelMeasure => 'Hızı ölç';
+
+  @override
+  String accountsOpenModelPace(String tokens, String seconds) {
+    return 'Saniyede $tokens · ilk sözcük $seconds sn sonra';
+  }
+
+  @override
+  String accountsOpenModelLoaded(String seconds) {
+    return 'hazırlanma $seconds sn';
+  }
+
+  @override
+  String accountsOpenModelDelete(String name) {
+    return 'Silinsin mi: $name?';
+  }
+
+  @override
+  String get accountsOpenModelDeleteText =>
+      'Onu kullanan ajanlar, siz onu yeniden indirene veya başka bir model seçene kadar yanıt veremez.';
+
+  @override
+  String get accountsOpenModelsFrom =>
+      'Modeller Hugging Face’ten gelir. Bir model telefonda, indirme boyutunun iki katı yer kaplayabilir. Wi-Fi kullanın.';
+
+  @override
+  String get accountsOpenModelsOpen =>
+      'Uygulamadan çıktığınızda iOS onu durdurur. Rutinler ve mesajlaşma uygulamaları için başka bir yapay zekâ gerekir.';
+
+  @override
+  String get accountsDisconnectOpenModels =>
+      'Ajanlarınız artık onları kullanmaz. Modeller siz silene kadar telefonunuzda kalır, sohbetleriniz de.';
+
+  @override
   String get agentsNew => 'Yeni ajan';
 
   @override
@@ -12959,6 +13028,13 @@ class WordsTr extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'Yazdıklarınız ve ajanların okudukları, modeli yanıt veren yapay zekâ sağlayıcısına gönderilir.';
+
+  @override
+  String get settingsPrivacyOpenModels => 'İndirilen modeller';
+
+  @override
+  String get settingsPrivacyOpenModelsText =>
+      'Telefonun kendisinde yanıtlarlar. Hiçbir yapay zekâ sağlayıcısı sohbetlerinizi okumaz.';
 
   @override
   String get settingsPrivacyBuiltIn => 'Bu telefonun yapay zekâsı';

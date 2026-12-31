@@ -285,6 +285,13 @@ program computes, a core of the processor. So it is on only when somebody needs 
   goes on when the app is on the screen again; what was downloaded is still there.
 - The machine has 256 MB, or 512 MB to 1 GB on an iPhone with at least 8 or 12 GB. What it uses counts as memory of the app.
 
+## Models on the phone
+
+A model that was downloaded works on the graphics chip and takes about as much memory as its file. It is loaded for a question and
+leaves three minutes after the last answer, by a timer that fires once, and at once when memory runs low or an iPhone leaves the app.
+Nothing is loaded ahead. A download holds the app like other work that the user has begun with a tap, and what broke off goes on
+when the app is on the screen again.
+
 ## During a live call
 
 A call keeps the microphone, the loudspeaker and one connection open. It goes on without the screen: on Android with the
@@ -374,7 +381,7 @@ keeps the app in front, day and night. Android offers the same page as *Dim the 
 6. **Nothing moves by itself.** Endless animations stop when they are not visible, when
    the system asks to reduce motion, and on battery saver. The cursor of a field stands
    still ten seconds after the last letter: every blink is a picture.
-7. **Downloads that can wait** wait for Wi-Fi. The model built into an Android phone is downloaded only when the user
+7. **Downloads that can wait** wait for Wi-Fi. A model, the one built into an Android phone or an open one, is downloaded only when the user
    taps for it, and the system does it.
 8. **Nobody waits, nothing is connected.** In the background a machine is let go after
    half a minute with nothing to do, and at once when the system runs out of memory. A

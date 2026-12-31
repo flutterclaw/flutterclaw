@@ -18,6 +18,7 @@ let package = Package(
       dependencies: [
         "FcEar",
         "FcVm",
+        "CLiteRTLM",
         .product(name: "FlutterFramework", package: "FlutterFramework"),
       ],
       resources: [
@@ -29,6 +30,14 @@ let package = Package(
     // TinyASR, which turns speech into text. scripts/build-tinyasr.sh makes it.
     .binaryTarget(name: "TinyAsr", path: "TinyAsr.xcframework"),
     .target(name: "FcEar", dependencies: ["TinyAsr"]),
+    // LiteRT-LM of Google, which runs open language models on the graphics chip. Its part for Swift
+    // would bring the whole repository with it, so we use the one for C.
+    .binaryTarget(
+      name: "CLiteRTLM",
+      url:
+        "https://github.com/google-ai-edge/LiteRT-LM/releases/download/v0.21.0/CLiteRTLM.xcframework.zip",
+      checksum: "1bc82b9f478bd4dff4435adf8c23ebf499aa1891c44240a79476b916c7fa5ec5"
+    ),
     // The machine for Linux, see tool/iphone_linux/README.md.
     .target(
       name: "FcVm",

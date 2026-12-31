@@ -129,7 +129,9 @@ final class LocalModels
     final rests = _kernel.llm.restsOf(id);
     return ProviderView(
       id: id,
-      name: config.name,
+      name: id == downloadedProviderId
+          ? _kernel.say('Models on this phone')
+          : config.name,
       baseUrl: config.baseUrl,
       auth: auth,
       isConfigured:
@@ -649,13 +651,18 @@ final class LocalModels
     });
   }
 
-  /// What the phone says about its own model comes after the start, and changes
-  /// when the user turns it on or downloads it.
+  /// What the phone says about its own models comes after the start, and changes
+  /// when the user turns one on, downloads or deletes it.
   void _watchPhoneModel() {
-    var was = _kernel.host.phoneModel.state;
+    Set<PhoneModelState?> models() {
+      final phone = _kernel.host.phoneModel;
+      return {phone.state, ...phone.downloadable};
+    }
+
+    var was = models();
     _phoneModel ??= _kernel.host.statusChanges.listen((_) {
-      final now = _kernel.host.phoneModel.state;
-      if (now == was) return;
+      final now = models();
+      if (now.length == was.length && now.containsAll(was)) return;
       was = now;
       _changed();
     });

@@ -14,6 +14,7 @@ import 'company_page.dart';
 import 'connected_page.dart';
 import 'first_account.dart';
 import 'missing_models.dart';
+import 'open_models_page.dart';
 import 'own_server_page.dart';
 
 /// Connects an account: first which company, then how, then what the agents
@@ -56,6 +57,12 @@ class _AddAccountState extends ConsumerState<AddAccount> {
   Widget _stepFor(String id) {
     if (companyOf(id).isBuiltIn) {
       return BuiltInPage(
+        onClose: widget.providerId != null ? _close : null,
+        onConnected: _onConnected,
+      );
+    }
+    if (companyOf(id).isDownloaded) {
+      return OpenModelsPage(
         onClose: widget.providerId != null ? _close : null,
         onConnected: _onConnected,
       );

@@ -1506,5 +1506,6 @@
   "The AI of this phone is not downloaded yet. Download it under AI account, or choose another model.": "Bu telefonun yapay zekâsı henüz indirilmedi. “Yapay zekâ hesabı” bölümünden indirin veya başka bir model seçin.",
   "The phone is still downloading its AI. Try again in a few minutes.": "Telefon yapay zekâsını hâlâ indiriyor. Birkaç dakika sonra yeniden deneyin.",
   "The AI of this phone only answers while FlutterClaw is on the screen. Open the app, or choose another model for messages that come in the meantime.": "Bu telefonun yapay zekâsı yalnızca FlutterClaw ekrandayken yanıtlar. Uygulamayı açın veya bu arada gelen mesajlar için başka bir model seçin.",
-  "The AI of this phone does not speak this language. Choose another model.": "Bu telefonun yapay zekâsı bu dili bilmiyor. Başka bir model seçin."
+  "The AI of this phone does not speak this language. Choose another model.": "Bu telefonun yapay zekâsı bu dili bilmiyor. Başka bir model seçin.",
+  "Models on this phone": "Bu telefondaki modeller"
 }

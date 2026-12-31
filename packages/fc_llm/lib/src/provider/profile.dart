@@ -217,6 +217,7 @@ const List<ProviderProfile> _profiles = [
   ),
   ProviderProfile(id: 'ollama'),
   ProviderProfile(id: 'phone'),
+  ProviderProfile(id: 'downloaded'),
 ];
 
 const ProviderProfile _custom = ProviderProfile(

@@ -8,7 +8,7 @@ enum WireFormat {
   gemini,
   bedrock,
 
-  /// No format at all: the model built into the phone, see `PhoneModel`.
+  /// No format at all: a model that works on the phone, see `PhoneModel`.
   phone,
 }
 

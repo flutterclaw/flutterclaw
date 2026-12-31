@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:fc_client/fc_client.dart' show LiveValue, Trouble, TroubleKind;
-import 'package:fc_core/fc_core.dart' show randomHex;
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_native/fc_native.dart';
 import 'package:logging/logging.dart';
 
 import '../../app/services/built_in_ai.dart';
+import 'native_answer.dart';
 
 final Logger _log = Logger('host.builtin');
 
@@ -28,6 +28,9 @@ final class PhoneBuiltIn implements PhoneModel, BuiltInAi {
 
   @override
   PhoneModelState? get state => model.value;
+
+  @override
+  List<PhoneModelState> get downloadable => const [];
 
   @override
   final LiveValue<PhoneModelState?> model = LiveValue(null);
@@ -79,121 +82,15 @@ final class PhoneBuiltIn implements PhoneModel, BuiltInAi {
     // It may have become ready since the last look.
     if (phoneModelTrouble(state) != null) await review();
     if (phoneModelTrouble(state) case final trouble?) throw trouble;
-    try {
-      await for (final event in _native.answer(_requestOf(request))) {
-        switch (event) {
-          case BuiltInText(:final text):
-            yield PhoneModelText(text);
-          case BuiltInAnswered():
-            yield PhoneModelEnd(
-              calls: [
-                for (final call in event.calls)
-                  PhoneModelCall(
-                    id: call.id,
-                    name: call.name,
-                    argumentsJson: call.argumentsJson,
-                  ),
-              ],
-              isCut: event.isCut,
-              inputTokens: event.inputTokens ?? 0,
-              outputTokens: event.outputTokens ?? 0,
-            );
-          case BuiltInFailed() || BuiltInDownloading():
-        }
-      }
-    } on BuiltInException catch (error) {
-      if (error.failure == BuiltInFailure.unavailable) {
+    yield* answerOf(
+      _native,
+      request,
+      trouble: () async {
         await review();
-        if (phoneModelTrouble(state) case final trouble?) throw trouble;
-      }
-      throw _failureOf(error);
-    } on NativeException catch (error) {
-      throw _exception(LlmFailure.serverError, error.message);
-    }
+        return phoneModelTrouble(state);
+      },
+    );
   }
-
-  static BuiltInRequest _requestOf(PhoneModelRequest request) => BuiltInRequest(
-    id: randomHex(8),
-    system: request.system,
-    turns: [
-      for (final turn in request.turns)
-        BuiltInTurn(
-          role: switch (turn.role) {
-            LlmRole.user => BuiltInRole.user,
-            LlmRole.assistant => BuiltInRole.assistant,
-            LlmRole.tool => BuiltInRole.tool,
-          },
-          text: turn.text,
-          calls: [
-            for (final call in turn.calls)
-              BuiltInCall(
-                id: call.id,
-                name: call.name,
-                argumentsJson: call.argumentsJson,
-              ),
-          ],
-          callId: turn.callId,
-          toolName: turn.toolName,
-        ),
-    ],
-    tools: [
-      for (final tool in request.tools)
-        BuiltInTool(
-          name: tool.name,
-          purpose: tool.description,
-          parametersJson: tool.parametersJson,
-        ),
-    ],
-    temperature: request.temperature,
-    maxOutputTokens: request.maxOutputTokens,
-  );
-
-  LlmException _failureOf(BuiltInException error) => switch (error.failure) {
-    BuiltInFailure.tooLong => _exception(
-      LlmFailure.contextOverflow,
-      error.message,
-    ),
-    BuiltInFailure.refused => _exception(
-      LlmFailure.contentPolicy,
-      error.message,
-    ),
-    BuiltInFailure.language => _exception(
-      LlmFailure.notConfigured,
-      error.message,
-      code: phoneModelLanguageCode,
-    ),
-    BuiltInFailure.busy => _exception(
-      LlmFailure.overloaded,
-      error.message,
-      retryAfter: error.retryAfter,
-    ),
-    BuiltInFailure.quota => _exception(
-      LlmFailure.rateLimit,
-      error.message,
-      retryAfter: error.retryAfter,
-    ),
-    BuiltInFailure.background => _exception(
-      LlmFailure.notConfigured,
-      error.message,
-      code: phoneModelBackgroundCode,
-    ),
-    BuiltInFailure.unavailable ||
-    BuiltInFailure.failed => _exception(LlmFailure.serverError, error.message),
-  };
-
-  LlmException _exception(
-    LlmFailure failure,
-    String message, {
-    String? code,
-    Duration? retryAfter,
-  }) => LlmException(
-    failure,
-    message,
-    provider: phoneProviderId,
-    model: state?.id,
-    code: code,
-    retryAfter: retryAfter,
-  );
 
   Future<void>? _installing;
 

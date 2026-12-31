@@ -83,6 +83,7 @@ In a Wi-Fi network this connection is not encrypted. Use it where you trust ever
 | OpenRouter, ChatGPT | Anthropic, OpenAI, Google Gemini, Groq, DeepSeek, xAI, Mistral, AWS Bedrock, Nous, Ollama Cloud | Ollama, LM Studio, vLLM and every other server with an OpenAI or Anthropic interface |
 
 Phones with Apple Intelligence or Gemini Nano can also answer by themselves: free, without an account and without internet.
+Phones with 8 GB of memory or more can run an open model that you download, such as Qwen3.5 or Gemma 4.
 
 [models.md](docs/models.md) says how to connect each of them, and your own server.
 

@@ -1366,6 +1366,75 @@ class WordsHi extends Words {
       'आपके एजेंट इसका इस्तेमाल बंद कर देते हैं। AI आपके फ़ोन पर रहता है, और आपकी चैट भी।';
 
   @override
+  String get accountsAboutOpenModels =>
+      'खुले मॉडल, जिन्हें आप एक बार डाउनलोड करते हैं। मुफ़्त और बिना अकाउंट के।';
+
+  @override
+  String get accountsOpenModelBest => 'सबसे समझदार';
+
+  @override
+  String get accountsOpenModelFast => 'सबसे तेज़';
+
+  @override
+  String get accountsOpenModelLong => 'चैट का ज़्यादा हिस्सा याद रखता है';
+
+  @override
+  String get accountsOpenModelResume => 'डाउनलोड जारी रखें';
+
+  @override
+  String accountsOpenModelPart(String percent) {
+    return '$percent फ़ोन पर है';
+  }
+
+  @override
+  String get accountsOpenModelPause => 'डाउनलोड रोकें';
+
+  @override
+  String get accountsOpenModelChecking => 'डाउनलोड की जाँच हो रही है';
+
+  @override
+  String get accountsOpenModelNoConnection =>
+      'डाउनलोड बीच में रुक गया। अपना कनेक्शन जाँचें और फिर से कोशिश करें।';
+
+  @override
+  String get accountsOpenModelNoSpace =>
+      'आपके फ़ोन पर पर्याप्त जगह नहीं है। कुछ मिटाएँ, फिर दोबारा कोशिश करें।';
+
+  @override
+  String get accountsOpenModelMeasure => 'रफ़्तार मापें';
+
+  @override
+  String accountsOpenModelPace(String tokens, String seconds) {
+    return '$tokens प्रति सेकंड · पहला शब्द $seconds सेकंड बाद';
+  }
+
+  @override
+  String accountsOpenModelLoaded(String seconds) {
+    return 'तैयार होने में $seconds सेकंड';
+  }
+
+  @override
+  String accountsOpenModelDelete(String name) {
+    return '$name मिटाएँ?';
+  }
+
+  @override
+  String get accountsOpenModelDeleteText =>
+      'इसे इस्तेमाल करने वाले एजेंट तब तक जवाब नहीं दे सकते, जब तक आप इसे फिर से डाउनलोड न करें या दूसरा मॉडल न चुनें।';
+
+  @override
+  String get accountsOpenModelsFrom =>
+      'मॉडल Hugging Face से आते हैं। फ़ोन पर मॉडल अपने डाउनलोड से दोगुनी जगह ले सकता है। वाई-फ़ाई इस्तेमाल करें।';
+
+  @override
+  String get accountsOpenModelsOpen =>
+      'ऐप छोड़ने पर iOS इसे रोक देता है। रूटीन और मैसेंजर के लिए दूसरा AI चाहिए।';
+
+  @override
+  String get accountsDisconnectOpenModels =>
+      'आपके एजेंट इनका इस्तेमाल बंद कर देते हैं। मॉडल आपके मिटाने तक फ़ोन पर रहते हैं, और आपकी चैट भी।';
+
+  @override
   String get agentsNew => 'नया एजेंट';
 
   @override
@@ -12942,6 +13011,13 @@ class WordsHi extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'आप जो लिखते हैं और एजेंट जो पढ़ते हैं, वह उस AI प्रोवाइडर को भेजा जाता है जिसका मॉडल जवाब देता है।';
+
+  @override
+  String get settingsPrivacyOpenModels => 'डाउनलोड किए गए मॉडल';
+
+  @override
+  String get settingsPrivacyOpenModelsText =>
+      'ये फ़ोन पर ही जवाब देते हैं। कोई AI प्रदाता आपकी चैट नहीं पढ़ता।';
 
   @override
   String get settingsPrivacyBuiltIn => 'इस फ़ोन का AI';

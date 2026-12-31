@@ -1316,6 +1316,72 @@ class WordsKo extends Words {
       '에이전트가 더 이상 이 AI를 사용하지 않아요. AI와 채팅은 휴대폰에 그대로 남아요.';
 
   @override
+  String get accountsAboutOpenModels => '한 번 다운로드해서 쓰는 공개 모델. 무료이고 계정이 필요 없어요.';
+
+  @override
+  String get accountsOpenModelBest => '가장 똑똑함';
+
+  @override
+  String get accountsOpenModelFast => '가장 빠름';
+
+  @override
+  String get accountsOpenModelLong => '채팅을 더 많이 기억함';
+
+  @override
+  String get accountsOpenModelResume => '이어서 다운로드';
+
+  @override
+  String accountsOpenModelPart(String percent) {
+    return '휴대폰에 $percent 있음';
+  }
+
+  @override
+  String get accountsOpenModelPause => '다운로드 중지';
+
+  @override
+  String get accountsOpenModelChecking => '다운로드 확인 중';
+
+  @override
+  String get accountsOpenModelNoConnection => '다운로드가 끊겼어요. 연결을 확인하고 다시 시도하세요.';
+
+  @override
+  String get accountsOpenModelNoSpace => '휴대폰에 공간이 부족해요. 무언가를 삭제한 다음 다시 시도하세요.';
+
+  @override
+  String get accountsOpenModelMeasure => '속도 측정';
+
+  @override
+  String accountsOpenModelPace(String tokens, String seconds) {
+    return '초당 $tokens · 첫 단어까지 $seconds초';
+  }
+
+  @override
+  String accountsOpenModelLoaded(String seconds) {
+    return '준비 $seconds초';
+  }
+
+  @override
+  String accountsOpenModelDelete(String name) {
+    return '삭제할까요? $name';
+  }
+
+  @override
+  String get accountsOpenModelDeleteText =>
+      '다시 다운로드하거나 다른 모델을 선택할 때까지 이 모델을 쓰는 에이전트는 답할 수 없어요.';
+
+  @override
+  String get accountsOpenModelsFrom =>
+      '모델은 Hugging Face에서 받아요. 휴대폰에서는 모델이 다운로드 크기의 두 배를 차지할 수 있어요. Wi-Fi를 사용하세요.';
+
+  @override
+  String get accountsOpenModelsOpen =>
+      '앱을 벗어나면 iOS가 AI를 멈춰요. 루틴과 메신저에는 다른 AI가 필요해요.';
+
+  @override
+  String get accountsDisconnectOpenModels =>
+      '에이전트가 더 이상 이 모델들을 사용하지 않아요. 모델은 삭제할 때까지 휴대폰에 남고, 채팅도 남아요.';
+
+  @override
   String get agentsNew => '새 에이전트';
 
   @override
@@ -12552,6 +12618,13 @@ class WordsKo extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       '내가 쓴 글과 에이전트가 읽는 내용은 답하는 모델의 AI 제공업체에 전송돼요.';
+
+  @override
+  String get settingsPrivacyOpenModels => '다운로드한 모델';
+
+  @override
+  String get settingsPrivacyOpenModelsText =>
+      '휴대폰에서 직접 답해요. 어떤 AI 제공업체도 채팅을 읽지 않아요.';
 
   @override
   String get settingsPrivacyBuiltIn => '이 휴대폰의 AI';

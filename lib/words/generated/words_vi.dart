@@ -1359,6 +1359,75 @@ class WordsVi extends Words {
       'Trợ lý sẽ ngừng dùng AI này. AI vẫn ở trên điện thoại, và đoạn chat của bạn cũng vậy.';
 
   @override
+  String get accountsAboutOpenModels =>
+      'Các mô hình mở mà bạn tải xuống một lần. Miễn phí và không cần tài khoản.';
+
+  @override
+  String get accountsOpenModelBest => 'Thông minh nhất';
+
+  @override
+  String get accountsOpenModelFast => 'Nhanh nhất';
+
+  @override
+  String get accountsOpenModelLong => 'Nhớ được nhiều hơn trong đoạn chat';
+
+  @override
+  String get accountsOpenModelResume => 'Tải tiếp';
+
+  @override
+  String accountsOpenModelPart(String percent) {
+    return 'Đã có $percent trên điện thoại';
+  }
+
+  @override
+  String get accountsOpenModelPause => 'Dừng tải xuống';
+
+  @override
+  String get accountsOpenModelChecking => 'Đang kiểm tra phần đã tải';
+
+  @override
+  String get accountsOpenModelNoConnection =>
+      'Quá trình tải bị gián đoạn. Hãy kiểm tra kết nối rồi thử lại.';
+
+  @override
+  String get accountsOpenModelNoSpace =>
+      'Điện thoại không đủ chỗ trống. Hãy xóa bớt thứ gì đó rồi thử lại.';
+
+  @override
+  String get accountsOpenModelMeasure => 'Đo tốc độ';
+
+  @override
+  String accountsOpenModelPace(String tokens, String seconds) {
+    return '$tokens mỗi giây · từ đầu tiên sau $seconds giây';
+  }
+
+  @override
+  String accountsOpenModelLoaded(String seconds) {
+    return '$seconds giây để chuẩn bị';
+  }
+
+  @override
+  String accountsOpenModelDelete(String name) {
+    return 'Xóa $name?';
+  }
+
+  @override
+  String get accountsOpenModelDeleteText =>
+      'Trợ lý đang dùng mô hình này không thể trả lời cho đến khi bạn tải lại hoặc chọn mô hình khác.';
+
+  @override
+  String get accountsOpenModelsFrom =>
+      'Các mô hình đến từ Hugging Face. Trên điện thoại, một mô hình có thể chiếm chỗ gấp đôi dung lượng tải. Hãy dùng Wi-Fi.';
+
+  @override
+  String get accountsOpenModelsOpen =>
+      'iOS dừng AI này khi bạn rời ứng dụng. Tác vụ tự động và ứng dụng nhắn tin cần AI khác.';
+
+  @override
+  String get accountsDisconnectOpenModels =>
+      'Trợ lý sẽ ngừng dùng chúng. Các mô hình vẫn ở trên điện thoại cho đến khi bạn xóa, và đoạn chat của bạn cũng vậy.';
+
+  @override
   String get agentsNew => 'Trợ lý mới';
 
   @override
@@ -12876,6 +12945,13 @@ class WordsVi extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'Những gì bạn viết và trợ lý đọc được gửi đến nhà cung cấp AI có mô hình đang trả lời.';
+
+  @override
+  String get settingsPrivacyOpenModels => 'Mô hình đã tải';
+
+  @override
+  String get settingsPrivacyOpenModelsText =>
+      'Chúng trả lời ngay trên điện thoại. Không nhà cung cấp AI nào đọc đoạn chat của bạn.';
 
   @override
   String get settingsPrivacyBuiltIn => 'AI của điện thoại này';

@@ -17,6 +17,10 @@ final class BuiltInApi: @preconcurrency BuiltInHostApi {
 
   func cancel(id: String) { builtIn.cancel(id) }
 
+  func openModelAbility() -> OpenModelAbility { builtIn.openModels.ability() }
+
+  func closeOpenModel() async { await builtIn.openModels.close() }
+
   /// iOS gets the model by itself as soon as the user turns Apple Intelligence on.
   func download() async throws {
     throw NativeError(

@@ -51,6 +51,7 @@ func keepLinksOutOfBackups(
     support.appendingPathComponent("sign_ins", isDirectory: true),
     // Large, and downloaded again when it is needed.
     support.appendingPathComponent("tinyasr", isDirectory: true),
+    support.appendingPathComponent("open_models", isDirectory: true),
     documents.appendingPathComponent("flutterclaw/browser_profiles", isDirectory: true),
   ]
   var values = URLResourceValues()

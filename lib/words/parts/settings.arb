@@ -335,6 +335,9 @@
     }
   },
   "settingsPrivacyCompanyUnnamed": "What you write and what agents read is sent to the AI provider whose model answers.",
+  "settingsPrivacyOpenModels": "Downloaded models",
+  "@settingsPrivacyOpenModels": {"description": "AI models that the user has downloaded and that work on the phone"},
+  "settingsPrivacyOpenModelsText": "They answer on the phone itself. No AI provider reads your chats.",
   "settingsPrivacyBuiltIn": "The AI of this phone",
   "settingsPrivacyBuiltInText": "{name} answers on the phone itself. No AI provider reads your chats.",
   "@settingsPrivacyBuiltInText": {

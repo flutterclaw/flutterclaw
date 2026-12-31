@@ -1370,6 +1370,75 @@ class WordsDe extends Words {
       'Deine Agenten verwenden sie nicht mehr. Die KI bleibt auf deinem Telefon, und deine Chats auch.';
 
   @override
+  String get accountsAboutOpenModels =>
+      'Offene Modelle, die du einmal lädst. Kostenlos und ohne Konto.';
+
+  @override
+  String get accountsOpenModelBest => 'Das klügste';
+
+  @override
+  String get accountsOpenModelFast => 'Das schnellste';
+
+  @override
+  String get accountsOpenModelLong => 'Merkt sich mehr von einem Chat';
+
+  @override
+  String get accountsOpenModelResume => 'Weiter herunterladen';
+
+  @override
+  String accountsOpenModelPart(String percent) {
+    return '$percent sind auf dem Telefon';
+  }
+
+  @override
+  String get accountsOpenModelPause => 'Download anhalten';
+
+  @override
+  String get accountsOpenModelChecking => 'Der Download wird geprüft';
+
+  @override
+  String get accountsOpenModelNoConnection =>
+      'Der Download ist abgebrochen. Prüfe deine Verbindung und versuche es noch einmal.';
+
+  @override
+  String get accountsOpenModelNoSpace =>
+      'Auf deinem Telefon ist nicht genug Platz. Lösche etwas und versuche es dann noch einmal.';
+
+  @override
+  String get accountsOpenModelMeasure => 'Geschwindigkeit messen';
+
+  @override
+  String accountsOpenModelPace(String tokens, String seconds) {
+    return '$tokens pro Sekunde · erstes Wort nach $seconds s';
+  }
+
+  @override
+  String accountsOpenModelLoaded(String seconds) {
+    return '$seconds s zum Vorbereiten';
+  }
+
+  @override
+  String accountsOpenModelDelete(String name) {
+    return '$name löschen?';
+  }
+
+  @override
+  String get accountsOpenModelDeleteText =>
+      'Agenten, die es verwenden, können erst wieder antworten, wenn du es noch einmal lädst oder ein anderes Modell auswählst.';
+
+  @override
+  String get accountsOpenModelsFrom =>
+      'Die Modelle kommen von Hugging Face. Auf dem Telefon kann ein Modell doppelt so viel Platz brauchen wie sein Download. Nutze WLAN.';
+
+  @override
+  String get accountsOpenModelsOpen =>
+      'iOS hält sie an, wenn du die App verlässt. Routinen und Messenger brauchen eine andere KI.';
+
+  @override
+  String get accountsDisconnectOpenModels =>
+      'Deine Agenten verwenden sie nicht mehr. Die Modelle bleiben auf deinem Telefon, bis du sie löschst, und deine Chats auch.';
+
+  @override
   String get agentsNew => 'Neuer Agent';
 
   @override
@@ -13011,6 +13080,13 @@ class WordsDe extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'Was du schreibst und was Agenten lesen, wird an den KI-Anbieter gesendet, dessen Modell antwortet.';
+
+  @override
+  String get settingsPrivacyOpenModels => 'Geladene Modelle';
+
+  @override
+  String get settingsPrivacyOpenModelsText =>
+      'Sie antworten auf dem Telefon selbst. Kein KI-Anbieter liest deine Chats.';
 
   @override
   String get settingsPrivacyBuiltIn => 'Die KI dieses Telefons';

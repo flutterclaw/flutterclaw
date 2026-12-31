@@ -7,6 +7,17 @@ import '../support/harness.dart';
 
 const ModelRef _model = ModelRef(phoneProviderId, 'gemini-nano');
 
+PhoneModelState _open(
+  String id, [
+  PhoneModelReadiness readiness = PhoneModelReadiness.ready,
+]) => PhoneModelState(
+  id: id,
+  name: 'Open $id',
+  readiness: readiness,
+  contextWindow: 4096,
+  provider: downloadedProviderId,
+);
+
 ProviderConfig _phone(PhoneModel model) {
   final info = phoneProviderInfo(model.state!);
   return ProviderConfig(
@@ -47,6 +58,79 @@ PhoneModelState _state({
 );
 
 void main() {
+  group('models that were downloaded', () {
+    late ProviderConfig own;
+    late FakePhoneModel phone;
+    late Harness harness;
+    setUp(() {
+      phone = FakePhoneModel()
+        ..state = null
+        ..downloadable = [_open('a', PhoneModelReadiness.missing), _open('b')];
+      final info = downloadedProviderInfo(phone.downloadable);
+      own = ProviderConfig(
+        id: info.id,
+        name: info.name,
+        baseUrl: info.baseUrl,
+        wire: info.wire,
+        isLocal: true,
+      );
+      harness = Harness(
+        providers: [own],
+        credentials: [],
+        phoneModel: phone,
+        environment: TestEnvironment(isOnline: false),
+      );
+      addTearDown(harness.close);
+    });
+
+    test('answer by their name', () async {
+      const model = ModelRef(downloadedProviderId, 'b');
+      final outcome = await harness.run(ask([model]));
+      expect(outcome.completed.model, model);
+      expect(phone.requests.single.model, model);
+    });
+
+    test('are offered when they are here', () {
+      final info = harness.router.knownProviders.singleWhere(
+        (provider) => provider.id == downloadedProviderId,
+      );
+      expect(info.defaultModel, 'b');
+      expect(info.isLocal, isTrue);
+      final models = harness.router.catalog.modelsOf(downloadedProviderId);
+      expect([for (final model in models) model.ref.model], ['b']);
+      expect(models.single.contextWindow, 4096);
+      expect(models.single.name, 'Open b');
+    });
+
+    test('a missing or unknown one says so', () async {
+      for (final (id, code) in [
+        ('a', phoneModelMissingCode),
+        ('c', phoneModelNoneCode),
+      ]) {
+        final outcome = await harness.run(
+          ask([ModelRef(downloadedProviderId, id)]),
+        );
+        expect(outcome.error.code, code);
+        expect(outcome.error.provider, downloadedProviderId);
+      }
+    });
+
+    test('one of them is enough for the check', () async {
+      await harness.router.check(own);
+      phone.downloadable = [_open('a', PhoneModelReadiness.missing)];
+      await expectLater(
+        harness.router.check(own),
+        throwsA(
+          isA<LlmException>().having(
+            (error) => error.code,
+            'code',
+            phoneModelMissingCode,
+          ),
+        ),
+      );
+    });
+  });
+
   test('it answers without a network and without a key', () async {
     final phone = FakePhoneModel()
       ..answers = const [

@@ -1,4 +1,4 @@
-import 'package:fc_llm/fc_llm.dart' show phoneProviderId;
+import 'package:fc_llm/fc_llm.dart' show downloadedProviderId, phoneProviderId;
 
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
@@ -31,6 +31,12 @@ final class Company {
 
   /// The AI that the maker of the phone has built in.
   bool get isBuiltIn => id == phoneProviderId;
+
+  /// The models that the user has downloaded, or can download.
+  bool get isDownloaded => id == downloadedProviderId;
+
+  /// Nothing leaves the phone for it.
+  bool get isOnPhone => isBuiltIn || isDownloaded;
 }
 
 /// The company with [id]. One that is not known has no special traits.
@@ -162,6 +168,7 @@ extension CompanyWords on Words {
         'bedrock' => accountsAboutBedrock,
         'ollama' => accountsAboutOllama,
         phoneProviderId => accountsAboutBuiltIn,
+        downloadedProviderId => accountsAboutOpenModels,
         // In English, for a company that is newer than these words.
         _ => company.summary,
       };

@@ -5,7 +5,8 @@ import 'native_exception.dart';
 import 'shared_events.dart';
 
 /// The language model that the system brings with it: Apple Intelligence on iOS,
-/// Gemini Nano on Android. It works on the phone alone.
+/// Gemini Nano on Android. And open ones, which run inside the app. They work on
+/// the phone alone.
 abstract interface class NativeBuiltIn {
   /// Asks the system. Call it again when the user comes back to the app: nobody
   /// tells when it changes.
@@ -21,6 +22,12 @@ abstract interface class NativeBuiltIn {
   /// [NativeErrorCode.noSpace], and with [NativeErrorCode.unsupported] where the
   /// user has to do it. Goes on when nobody listens any more.
   Stream<double?> download();
+
+  Future<OpenModelAbility> openModelAbility();
+
+  /// Frees the memory of the open model that answered last, which otherwise stays
+  /// for some minutes, and ends when its files can be deleted.
+  Future<void> closeOpenModel();
 }
 
 /// Why the model did not answer. [message] is for the log.
@@ -107,6 +114,15 @@ final class PlatformBuiltIn implements NativeBuiltIn {
     );
     return answer.stream;
   }
+
+  @override
+  Future<OpenModelAbility> openModelAbility() => calling(
+    _api.openModelAbility,
+    absent: () => OpenModelAbility(isPossible: false, memoryBytes: 0),
+  );
+
+  @override
+  Future<void> closeOpenModel() => wishing(_api.closeOpenModel);
 
   @override
   Stream<double?> download() {

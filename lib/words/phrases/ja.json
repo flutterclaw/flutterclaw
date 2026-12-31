@@ -1506,5 +1506,6 @@
   "The AI of this phone is not downloaded yet. Download it under AI account, or choose another model.": "このスマートフォンのAIはまだダウンロードされていません。「AIアカウント」でダウンロードするか、別のモデルを選んでください。",
   "The phone is still downloading its AI. Try again in a few minutes.": "スマートフォンがまだAIをダウンロードしています。数分後にもう一度試してください。",
   "The AI of this phone only answers while FlutterClaw is on the screen. Open the app, or choose another model for messages that come in the meantime.": "このスマートフォンのAIは、FlutterClawが画面に表示されている間だけ回答します。アプリを開くか、その間に届くメッセージのために別のモデルを選んでください。",
-  "The AI of this phone does not speak this language. Choose another model.": "このスマートフォンのAIはこの言語に対応していません。別のモデルを選んでください。"
+  "The AI of this phone does not speak this language. Choose another model.": "このスマートフォンのAIはこの言語に対応していません。別のモデルを選んでください。",
+  "Models on this phone": "このスマートフォンのモデル"
 }

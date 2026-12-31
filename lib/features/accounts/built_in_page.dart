@@ -199,6 +199,29 @@ class BuiltInTraits extends ConsumerWidget {
       PhoneModelState(readiness: PhoneModelReadiness.ready) => model.takesTools,
       _ => null,
     };
+    return PhoneAiTraits(
+      hasTools: hasTools,
+      needsScreen: ref.watch(factsProvider).isAndroid
+          ? words.accountsBuiltInOpenText
+          : null,
+    );
+  }
+}
+
+/// What can be expected of any AI that works on the phone.
+class PhoneAiTraits extends StatelessWidget {
+  const PhoneAiTraits({required this.hasTools, this.needsScreen, super.key});
+
+  /// Null while nobody knows.
+  final bool? hasTools;
+
+  /// Why it only answers while the app is on the screen. Null when it always
+  /// does.
+  final String? needsScreen;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.words;
     return FcSection(
       header: words.accountsBuiltInExpect,
       children: [
@@ -212,7 +235,7 @@ class BuiltInTraits extends ConsumerWidget {
           title: words.accountsBuiltInSmall,
           subtitle: words.accountsBuiltInSmallText,
         ),
-        if (hasTools != null)
+        if (hasTools case final hasTools?)
           FcRow(
             icon: FcIcon.tool,
             title: hasTools
@@ -222,11 +245,11 @@ class BuiltInTraits extends ConsumerWidget {
                 ? words.accountsBuiltInToolsText
                 : words.accountsBuiltInNoToolsText,
           ),
-        if (ref.watch(factsProvider).isAndroid)
+        if (needsScreen case final reason?)
           FcRow(
             icon: FcIcon.screen,
             title: words.accountsBuiltInOpen,
-            subtitle: words.accountsBuiltInOpenText,
+            subtitle: reason,
           ),
       ],
     );

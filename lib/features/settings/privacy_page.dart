@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:fc_client/fc_client.dart' show MachineKind;
 import 'package:fc_design/fc_design.dart';
-import 'package:fc_llm/fc_llm.dart' show phoneProviderId;
+import 'package:fc_llm/fc_llm.dart'
+    show downloadedProviderId, isOnPhone, phoneProviderId;
 import 'package:flutter/widgets.dart';
 
 import '../../app/navigation/app_navigator.dart';
@@ -83,9 +84,12 @@ class _PrivacyPageState extends ConsumerState<PrivacyPage> with Acting {
         .firstOrNull;
     final companies = [
       for (final account in connected)
-        if (account != builtIn) account.name,
+        if (!isOnPhone(account.id)) account.name,
     ];
-    final isAllHere = builtIn != null && companies.isEmpty;
+    final hasDownloaded = connected.any(
+      (account) => account.id == downloadedProviderId,
+    );
+    final isAllHere = connected.isNotEmpty && companies.isEmpty;
     return FcPage(
       title: words.settingsPrivacy,
       grouped: true,
@@ -124,6 +128,13 @@ class _PrivacyPageState extends ConsumerState<PrivacyPage> with Acting {
                   icon: FcIcon.model,
                   title: words.settingsPrivacyBuiltIn,
                   subtitle: words.settingsPrivacyBuiltInText(builtIn.name),
+                  onTap: () => context.open(const AccountsSpot()),
+                ),
+              if (hasDownloaded)
+                FcRow(
+                  icon: FcIcon.download,
+                  title: words.settingsPrivacyOpenModels,
+                  subtitle: words.settingsPrivacyOpenModelsText,
                   onTap: () => context.open(const AccountsSpot()),
                 ),
               if (!isAllHere)

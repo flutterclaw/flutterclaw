@@ -1506,5 +1506,6 @@
   "The AI of this phone is not downloaded yet. Download it under AI account, or choose another model.": "ШІ цього телефона ще не завантажено. Завантажте його в розділі «Обліковий запис ШІ» або виберіть іншу модель.",
   "The phone is still downloading its AI. Try again in a few minutes.": "Телефон ще завантажує свій ШІ. Спробуйте знову за кілька хвилин.",
   "The AI of this phone only answers while FlutterClaw is on the screen. Open the app, or choose another model for messages that come in the meantime.": "ШІ цього телефона відповідає, лише поки FlutterClaw на екрані. Відкрийте програму або виберіть іншу модель для повідомлень, які надійдуть за цей час.",
-  "The AI of this phone does not speak this language. Choose another model.": "ШІ цього телефона не знає цієї мови. Виберіть іншу модель."
+  "The AI of this phone does not speak this language. Choose another model.": "ШІ цього телефона не знає цієї мови. Виберіть іншу модель.",
+  "Models on this phone": "Моделі на цьому телефоні"
 }

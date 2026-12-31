@@ -1348,6 +1348,75 @@ class WordsTh extends Words {
       'เอเจนต์ของคุณจะเลิกใช้ AI นี้ AI ยังอยู่ในโทรศัพท์ของคุณ และแชทของคุณก็เช่นกัน';
 
   @override
+  String get accountsAboutOpenModels =>
+      'โมเดลเปิดที่คุณดาวน์โหลดครั้งเดียว ฟรีและไม่ต้องมีบัญชี';
+
+  @override
+  String get accountsOpenModelBest => 'ฉลาดที่สุด';
+
+  @override
+  String get accountsOpenModelFast => 'เร็วที่สุด';
+
+  @override
+  String get accountsOpenModelLong => 'จำเนื้อหาในแชทได้มากกว่า';
+
+  @override
+  String get accountsOpenModelResume => 'ดาวน์โหลดต่อ';
+
+  @override
+  String accountsOpenModelPart(String percent) {
+    return 'อยู่ในโทรศัพท์แล้ว $percent';
+  }
+
+  @override
+  String get accountsOpenModelPause => 'หยุดดาวน์โหลด';
+
+  @override
+  String get accountsOpenModelChecking => 'กำลังตรวจสอบสิ่งที่ดาวน์โหลด';
+
+  @override
+  String get accountsOpenModelNoConnection =>
+      'การดาวน์โหลดขาดตอน ตรวจสอบการเชื่อมต่อของคุณแล้วลองอีกครั้ง';
+
+  @override
+  String get accountsOpenModelNoSpace =>
+      'พื้นที่ในโทรศัพท์ของคุณไม่พอ ลบบางอย่างแล้วลองอีกครั้ง';
+
+  @override
+  String get accountsOpenModelMeasure => 'วัดความเร็ว';
+
+  @override
+  String accountsOpenModelPace(String tokens, String seconds) {
+    return '$tokens ต่อวินาที · คำแรกหลังจาก $seconds วินาที';
+  }
+
+  @override
+  String accountsOpenModelLoaded(String seconds) {
+    return 'เตรียมพร้อม $seconds วินาที';
+  }
+
+  @override
+  String accountsOpenModelDelete(String name) {
+    return 'ลบ $name ไหม';
+  }
+
+  @override
+  String get accountsOpenModelDeleteText =>
+      'เอเจนต์ที่ใช้โมเดลนี้จะตอบไม่ได้จนกว่าคุณจะดาวน์โหลดอีกครั้งหรือเลือกโมเดลอื่น';
+
+  @override
+  String get accountsOpenModelsFrom =>
+      'โมเดลมาจาก Hugging Face ในโทรศัพท์ โมเดลอาจใช้พื้นที่เป็นสองเท่าของขนาดดาวน์โหลด ใช้ Wi-Fi';
+
+  @override
+  String get accountsOpenModelsOpen =>
+      'iOS จะหยุด AI นี้เมื่อคุณออกจากแอป กิจวัตรและแอปส่งข้อความต้องใช้ AI อื่น';
+
+  @override
+  String get accountsDisconnectOpenModels =>
+      'เอเจนต์ของคุณจะเลิกใช้โมเดลเหล่านี้ โมเดลยังอยู่ในโทรศัพท์จนกว่าคุณจะลบ และแชทของคุณก็เช่นกัน';
+
+  @override
   String get agentsNew => 'เอเจนต์ใหม่';
 
   @override
@@ -12789,6 +12858,13 @@ class WordsTh extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'สิ่งที่คุณเขียนและสิ่งที่เอเจนต์อ่านจะถูกส่งไปยังผู้ให้บริการ AI ของโมเดลที่ตอบ';
+
+  @override
+  String get settingsPrivacyOpenModels => 'โมเดลที่ดาวน์โหลด';
+
+  @override
+  String get settingsPrivacyOpenModelsText =>
+      'โมเดลตอบบนโทรศัพท์โดยตรง ไม่มีผู้ให้บริการ AI รายใดอ่านแชทของคุณ';
 
   @override
   String get settingsPrivacyBuiltIn => 'AI ของโทรศัพท์เครื่องนี้';

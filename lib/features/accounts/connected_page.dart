@@ -49,8 +49,14 @@ class ConnectedPage extends ConsumerWidget {
     final phone = ref.watch(thisPhoneProvider);
     final accounts = phone.accounts;
     final models = accounts.models.watch(context);
-    final company = companyName(context, ref, providerId);
     final model = models.model;
+    // Of those on the phone, it is the model that is new.
+    final company = companyOf(providerId).isDownloaded && model != null
+        ? words.modelTitle(
+            model,
+            offered.where((info) => info.ref == model).firstOrNull,
+          )
+        : companyName(context, ref, providerId);
     final account = accounts.all
         .watch(context)
         .where((view) => view.id == providerId)

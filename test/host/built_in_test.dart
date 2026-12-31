@@ -21,6 +21,7 @@ void main() {
       BuiltInStatus(readiness: readiness, contextWindow: 0, takesTools: false);
 
   const question = PhoneModelRequest(
+    model: ModelRef(phoneProviderId, 'gemini-nano'),
     system: 'Be kind.',
     turns: [
       PhoneModelTurn(LlmRole.user, 'Tea?'),

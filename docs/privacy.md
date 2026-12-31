@@ -19,7 +19,7 @@ chats, and it holds no keys. With a password, all of it is encrypted, the keys t
 
 | What | To whom | When |
 |---|---|---|
-| Your messages, pictures and files, and what an agent reads or finds out while it works for you | The AI provider you chose, or your own model server. Nobody if you chose Apple Intelligence or Gemini Nano, which answer on the phone | Each time an agent works |
+| Your messages, pictures and files, and what an agent reads or finds out while it works for you | The AI provider you chose, or your own model server. Nobody if you chose Apple Intelligence, Gemini Nano or a model that you downloaded, which answer on the phone | Each time an agent works |
 | Voice notes and recordings | The first company you connected that can write them down, or what you chose under **Settings, AI account, Pictures and voice notes**. With **Only this phone** they stay here | When one comes with a message and the model cannot hear |
 | The description of a picture, and pictures to change | The first company you connected that makes pictures, or the one you chose there | When an agent makes a picture |
 | Search words | The search service: DuckDuckGo, or the one you set | When an agent searches the web |
@@ -31,6 +31,7 @@ chats, and it holds no keys. With a password, all of it is encrypted, the keys t
 | Chats, agents, files and routines of this phone | The programs and devices you let in under **Connect, Advanced, Who has access** | While they are connected. There you see who has access, and can end it |
 | What you say | The speech recognition of your phone. Apple or Google may process it on their servers | When you dictate, or talk without a live call. With **Settings, Voice, Recognize speech with TinyASR** the app does it itself, and the sound does not leave the phone |
 | The address of your connection, and which language you need | Hugging Face, which has the files of TinyASR | Once, when you turn TinyASR on, and again when you download another language |
+| The address of your connection, and which model you want | Hugging Face, which has the models you can download | When you download a model to the phone |
 | The sound of your voice, and what the agent answers | The AI provider that holds the call, such as Google. By itself only the one the agent uses anyway; **Settings, Voice, Live calls** chooses another one or turns it off, and the phone does it then | In a live call, from its beginning to its end, unless you mute it. The app keeps the words in the chat and not the sound |
 | What a tool of a connected service needs | That service | If you connect it and an agent uses it |
 | What a program in Linux sends | Where that program connects | When an agent runs it |

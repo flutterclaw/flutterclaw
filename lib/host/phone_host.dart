@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Directory;
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:fc_client/fc_client.dart'
@@ -27,6 +28,7 @@ import 'package:fc_runtime/fc_runtime.dart'
         SpeechSynthesis,
         WorkKind;
 import 'package:logging/logging.dart';
+import 'package:path/path.dart' as p;
 
 import '../app/navigation/place.dart';
 import '../app/needs_you.dart';
@@ -37,10 +39,13 @@ import '../app/services/own_recognition.dart' show OwnTranscriber;
 import '../app/state/preferences.dart';
 import '../local/this_phone.dart' show AgentProfile;
 import '../words/words.dart';
+import 'built_in/models_on_phone.dart';
 import 'built_in/phone_built_in.dart';
 import 'kept_events.dart';
 import 'last_touch.dart';
 import 'notices/notice_center.dart';
+import 'open_models/open_model_store.dart';
+import 'open_models/phone_open_models.dart';
 import 'phone_phrases.dart';
 import 'places/phone_places.dart';
 import 'secrets/phone_secrets.dart';
@@ -69,6 +74,7 @@ final class PhoneHost implements HostServices {
     required this._preferences,
     required this._phrases,
     required this.builtIn,
+    required this.openModels,
     required this._isAndroid,
     required this._spokenLanguage,
     required this._ownTranscriber,
@@ -169,6 +175,10 @@ final class PhoneHost implements HostServices {
     builtIn
       ..onChanged = _status.announce
       ..isOnline = () => _status.value.isOnline;
+    openModels
+      ..onChanged = _status.announce
+      ..hold = (() => leases.start(WorkKind.transfer))
+      ..onProgress = ((done, total) => leases.report(done: done, total: total));
     _listening.add(_preferences.language.changes.listen((_) => _reword()));
   }
 
@@ -185,6 +195,7 @@ final class PhoneHost implements HostServices {
     String? Function()? spokenLanguage,
     OwnTranscriber? ownTranscriber,
     SpeechSynthesis? speechSynthesis,
+    Directory? openModels,
     DateTime Function() now = DateTime.now,
     Duration patience = const Duration(seconds: 2),
   }) async {
@@ -194,11 +205,26 @@ final class PhoneHost implements HostServices {
       locale: () => _wordsFor(preferences).localeName,
     );
     final builtIn = PhoneBuiltIn(native.builtIn, isAndroid: isAndroid);
-    final (known, current, _, _) = await (
+    final open = PhoneOpenModels(
+      native.builtIn,
+      store: OpenModelStore(
+        openModels ?? Directory(p.join(Directory.systemTemp.path, 'models')),
+      ),
+      freeSpace: () async {
+        try {
+          return (await native.system.resources()).freeStorage;
+        } on NativeException {
+          return null;
+        }
+      },
+      isAndroid: isAndroid,
+    );
+    final (known, current, _, _, _) = await (
       _within(info, patience),
       _within(status, patience),
       _within(phrases.review(), patience),
       _within(builtIn.review(), patience),
+      _within(open.look(), patience),
     ).wait;
     final host = PhoneHost._(
       native,
@@ -211,6 +237,7 @@ final class PhoneHost implements HostServices {
       speechSynthesis: speechSynthesis,
       phrases: phrases,
       builtIn: builtIn,
+      openModels: open,
       isAndroid: isAndroid,
       now: now,
       hasSandbox: known?.hasSandbox ?? isAndroid,
@@ -285,8 +312,11 @@ final class PhoneHost implements HostServices {
   /// The AI that the phone brings with it, for its pages.
   final PhoneBuiltIn builtIn;
 
+  /// The ones the user can download, for their pages.
+  final PhoneOpenModels openModels;
+
   @override
-  PhoneModel get phoneModel => builtIn;
+  late final PhoneModel phoneModel = ModelsOnPhone(builtIn, openModels);
 
   /// The permission to notify, for the settings and the first start.
   Notices get notices => notifier.permission;
@@ -517,6 +547,7 @@ final class PhoneHost implements HostServices {
         unawaited(places.review());
         // The user may have turned it on in the settings.
         unawaited(builtIn.review());
+        openModels.comeBack();
       }
       _service.foregroundChanged();
       notifier.foregroundChanged();
@@ -590,6 +621,7 @@ final class PhoneHost implements HostServices {
     wakes.close();
     places.close();
     builtIn.close();
+    openModels.close();
     await _closeTools?.call();
     await notifier.close();
     if (linux case final PhoneLinux linux) await linux.close();

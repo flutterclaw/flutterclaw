@@ -355,5 +355,7 @@
   "settingsSetHomeText": "Kendi ağınızdaki adlar veya adresler, örneğin nas.local ya da 192.168.1.20:8080. Ajanlar bunların sayfalarını açar ve dosyalarını indirir. Diğer tüm cihazlar onlara kapalı kalır. Bir web sayfası ajanı kandırıp bunları açtırabilir, bu yüzden yalnızca görülmesinde sakınca olmayanları ekleyin.",
   "settingsPrivacyHeadlineAllHere": "Ajanlarınız sizin cihazlarınızda çalışır, yapay zekâları da.",
   "settingsPrivacyBuiltIn": "Bu telefonun yapay zekâsı",
-  "settingsPrivacyBuiltInText": "{name} telefonun kendisinde yanıtlar. Hiçbir yapay zekâ sağlayıcısı sohbetlerinizi okumaz."
+  "settingsPrivacyBuiltInText": "{name} telefonun kendisinde yanıtlar. Hiçbir yapay zekâ sağlayıcısı sohbetlerinizi okumaz.",
+  "settingsPrivacyOpenModels": "İndirilen modeller",
+  "settingsPrivacyOpenModelsText": "Telefonun kendisinde yanıtlarlar. Hiçbir yapay zekâ sağlayıcısı sohbetlerinizi okumaz."
 }

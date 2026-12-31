@@ -24,10 +24,10 @@ final class StandIns {
   /// failure. So is one with a small window: the instructions of the turn were
   /// written for a larger one.
   ///
-  /// Nobody takes over from the model of the phone unless the user has said who.
+  /// Nobody takes over from a model on the phone unless the user has said who.
   /// Whoever chose it may have done so because nothing leaves the phone.
   List<ModelRef> of(ModelRef model, {int tokens = 0}) {
-    if (model.provider == phoneProviderId) return const [];
+    if (isOnPhone(model.provider)) return const [];
     final lastUsed = _lastUsed();
     final wanted = _kernel.models.info(model);
     final found = <_Candidate>[];

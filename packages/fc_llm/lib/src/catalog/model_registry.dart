@@ -102,7 +102,7 @@ final class ModelRegistry implements ModelCatalog {
   @override
   ModelInfo info(ModelRef ref) {
     final config = _providers.provider(ref.provider);
-    if (ref.provider == phoneProviderId) {
+    if (isOnPhone(ref.provider)) {
       if (_phoneInfo(ref) case final info?) return info;
     }
     final kind = _kindOf(ref.provider, config);
@@ -118,6 +118,13 @@ final class ModelRegistry implements ModelCatalog {
       // It has one model, which can be worth it for talking alone.
       return [?_phoneInfo(_phone.state?.ref)];
     }
+    if (provider == downloadedProviderId) {
+      return [
+        for (final model in _phone.downloadable)
+          if (model.readiness == PhoneModelReadiness.ready)
+            ?_phoneInfo(model.ref),
+      ];
+    }
     final config = _providers.provider(provider);
     final discovered = _listOf(config);
     final models =
@@ -132,18 +139,19 @@ final class ModelRegistry implements ModelCatalog {
     ];
   }
 
-  /// What the phone says about its model, whatever it was called on the phone
-  /// that the settings come from.
-  ModelInfo? _phoneInfo(ModelRef? ref) => switch (_phone.state) {
-    final state? when ref != null => ModelInfo(
-      ref: ref,
-      name: state.name,
-      contextWindow: state.contextWindow,
-      supportsTools: state.takesTools,
-      fileTypes: const {},
-    ),
-    _ => null,
-  };
+  /// What the phone says about its model.
+  ModelInfo? _phoneInfo(ModelRef? ref) {
+    final state = ref == null ? null : _phone.stateOf(ref);
+    return state == null
+        ? null
+        : ModelInfo(
+            ref: ref!,
+            name: state.name,
+            contextWindow: state.contextWindow,
+            supportsTools: state.takesTools,
+            fileTypes: const {},
+          );
+  }
 
   /// What the provider said, now or before the app was started.
   Map<String, ModelInfo>? _listOf(ProviderConfig? config) => config == null

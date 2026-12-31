@@ -355,5 +355,7 @@
   "settingsSetHomeText": "nas.localや192.168.1.20:8080のような、自分のネットワーク内の名前やアドレスです。エージェントはそのページを開き、ファイルをダウンロードできます。ほかの機器には一切アクセスできません。ウェブページがエージェントをだまして開かせることがあるため、見られてもよいものだけを追加してください。",
   "settingsPrivacyHeadlineAllHere": "エージェントもそのAIも、あなたのデバイスで働きます。",
   "settingsPrivacyBuiltIn": "このスマートフォンのAI",
-  "settingsPrivacyBuiltInText": "{name}はスマートフォン上で回答します。AIプロバイダがチャットを読むことはありません。"
+  "settingsPrivacyBuiltInText": "{name}はスマートフォン上で回答します。AIプロバイダがチャットを読むことはありません。",
+  "settingsPrivacyOpenModels": "ダウンロードしたモデル",
+  "settingsPrivacyOpenModelsText": "スマートフォン上で回答します。AIプロバイダがチャットを読むことはありません。"
 }

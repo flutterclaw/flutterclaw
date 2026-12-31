@@ -1381,6 +1381,75 @@ class WordsPl extends Words {
       'Agenci przestaną go używać. AI zostanie na telefonie, a Twoje czaty też.';
 
   @override
+  String get accountsAboutOpenModels =>
+      'Otwarte modele, które pobierasz raz. Bezpłatne i bez konta.';
+
+  @override
+  String get accountsOpenModelBest => 'Najmądrzejszy';
+
+  @override
+  String get accountsOpenModelFast => 'Najszybszy';
+
+  @override
+  String get accountsOpenModelLong => 'Pamięta więcej z czatu';
+
+  @override
+  String get accountsOpenModelResume => 'Wznów pobieranie';
+
+  @override
+  String accountsOpenModelPart(String percent) {
+    return 'Na telefonie jest $percent';
+  }
+
+  @override
+  String get accountsOpenModelPause => 'Zatrzymaj pobieranie';
+
+  @override
+  String get accountsOpenModelChecking => 'Sprawdzanie pobranych danych';
+
+  @override
+  String get accountsOpenModelNoConnection =>
+      'Pobieranie zostało przerwane. Sprawdź połączenie i spróbuj ponownie.';
+
+  @override
+  String get accountsOpenModelNoSpace =>
+      'Na telefonie jest za mało miejsca. Usuń coś i spróbuj ponownie.';
+
+  @override
+  String get accountsOpenModelMeasure => 'Zmierz szybkość';
+
+  @override
+  String accountsOpenModelPace(String tokens, String seconds) {
+    return '$tokens na sekundę · pierwsze słowo po $seconds s';
+  }
+
+  @override
+  String accountsOpenModelLoaded(String seconds) {
+    return '$seconds s na przygotowanie';
+  }
+
+  @override
+  String accountsOpenModelDelete(String name) {
+    return 'Usunąć $name?';
+  }
+
+  @override
+  String get accountsOpenModelDeleteText =>
+      'Agenci, którzy go używają, nie mogą odpowiadać, dopóki nie pobierzesz go ponownie lub nie wybierzesz innego modelu.';
+
+  @override
+  String get accountsOpenModelsFrom =>
+      'Modele pochodzą z Hugging Face. Na telefonie model może zająć dwa razy więcej miejsca niż jego pobieranie. Użyj Wi-Fi.';
+
+  @override
+  String get accountsOpenModelsOpen =>
+      'iOS zatrzymuje je, gdy opuścisz aplikację. Rutyny i komunikatory potrzebują innego AI.';
+
+  @override
+  String get accountsDisconnectOpenModels =>
+      'Agenci przestaną ich używać. Modele zostaną na telefonie, dopóki ich nie usuniesz, a Twoje czaty też.';
+
+  @override
   String get agentsNew => 'Nowy agent';
 
   @override
@@ -13105,6 +13174,13 @@ class WordsPl extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'To, co piszesz, i to, co czytają agenci, jest wysyłane do dostawcy AI, którego model odpowiada.';
+
+  @override
+  String get settingsPrivacyOpenModels => 'Pobrane modele';
+
+  @override
+  String get settingsPrivacyOpenModelsText =>
+      'Odpowiadają na samym telefonie. Żaden dostawca AI nie czyta Twoich czatów.';
 
   @override
   String get settingsPrivacyBuiltIn => 'AI tego telefonu';

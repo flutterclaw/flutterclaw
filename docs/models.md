@@ -12,6 +12,7 @@ Open **Settings**, **AI account**, **Connect an account**.
 | ChatGPT plan | Sign in with the browser |
 | Nous Portal, Anthropic, OpenAI, Google Gemini, xAI, DeepSeek, Groq, Mistral, Ollama Cloud | A key |
 | Apple Intelligence, Gemini Nano | Nothing to enter, see [below](#use-the-ai-of-your-phone) |
+| Models on this phone | Nothing to enter, only a download, see [below](#download-a-model-to-your-phone) |
 | Amazon Bedrock | A Bedrock API key, or an access key written as `ID:secret` |
 
 **Get a key from …** opens the right page of the company. The key you paste stays in the secure storage of the phone
@@ -69,6 +70,27 @@ It is much smaller than the models of the companies:
 
 When it cannot answer, no other model takes over by itself, because your words would then leave the phone. If you want that,
 choose one [yourself](#when-a-model-does-not-answer).
+
+## Download a model to your phone
+
+A phone with enough memory can run an open model inside the app. That is free, needs no account, and works without internet once the
+model is there; your chats go to no AI provider. Under **Connect an account**, **On this phone**, choose **Models on this
+phone**. If it is not there, your phone does not have the memory.
+
+| Model | Download | Memory of the phone | Good to know |
+|---|---|---|---|
+| Qwen3.5 4B | 2.4 GB | 12 GB | The cleverest of them |
+| Qwen3.5 2B | 2 GB | 8 GB | The fastest of them |
+| Gemma 4 E2B | 2.5 GB | 8 GB | Remembers more of a chat |
+
+- The models come from Hugging Face. A download that you stop, or that breaks off, goes on where it was. On the phone a model
+  can take twice as much room as its download, because the phone prepares it for its graphics chip at the first answer. That one takes
+  longer.
+- **Measure the speed** has the model write a few lines and says how many tokens it writes in a second.
+- What is said above about the AI of the phone is true of these too: they are smaller than the models of the companies, get at most
+  five tools, see no pictures, and no other model takes over by itself.
+- iOS lets one answer only while FlutterClaw is on the screen. On Android it also answers in the background.
+- **Delete** gives the room back. No backup has the models.
 
 ## Use a computer of your own
 

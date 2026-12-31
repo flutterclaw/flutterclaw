@@ -10,6 +10,7 @@ import ai.flutterclaw.fc_native.BuiltInRequest
 import ai.flutterclaw.fc_native.BuiltInStatus
 import ai.flutterclaw.fc_native.BuiltInText
 import ai.flutterclaw.fc_native.core.EventOutbox
+import ai.flutterclaw.fc_native.openmodels.OpenModels
 import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -28,10 +29,14 @@ internal interface BuiltInModel {
 }
 
 /**
- * Answers with the model that Android brings with it. Nothing is loaded and nothing runs until somebody asks. Main thread
- * only.
+ * Answers with the model that Android brings with it, or with an open one that the user has downloaded. Nothing is loaded
+ * and nothing runs until somebody asks. Main thread only.
  */
-internal class BuiltIn(private val scope: CoroutineScope, open: () -> BuiltInModel) : BuiltInHostApi {
+internal class BuiltIn(
+    private val scope: CoroutineScope,
+    private val openModels: OpenModels,
+    open: () -> BuiltInModel,
+) : BuiltInHostApi {
     private val model by lazy(open)
     private val outbox = EventOutbox<BuiltInEvent>()
     private val answers = mutableMapOf<String, Job>()
@@ -53,7 +58,8 @@ internal class BuiltIn(private val scope: CoroutineScope, open: () -> BuiltInMod
         val job = scope.launch {
             var isComplete = false
             try {
-                model.answer(request).collect {
+                val open = request.openModel
+                (if (open == null) model.answer(request) else openModels.answer(request, open)).collect {
                     if (it is BuiltInAnswered || it is BuiltInFailed) isComplete = true
                     outbox.send(it)
                 }
@@ -71,6 +77,10 @@ internal class BuiltIn(private val scope: CoroutineScope, open: () -> BuiltInMod
     override fun cancel(id: String) {
         answers.remove(id)?.cancel()
     }
+
+    override fun openModelAbility() = openModels.ability()
+
+    override suspend fun closeOpenModel() = openModels.close()
 
     override suspend fun download() {
         try {

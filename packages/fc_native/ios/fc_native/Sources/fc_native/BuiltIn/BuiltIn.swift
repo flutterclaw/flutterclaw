@@ -17,18 +17,23 @@ struct BuiltInTrouble: Error {
   var retryAfter: TimeInterval?
 }
 
-/// Answers with the model that iOS brings with it. Nothing is loaded and nothing runs until somebody
-/// asks.
+/// Answers with the model that iOS brings with it, or with an open one that the user has downloaded.
+/// Nothing is loaded and nothing runs until somebody asks.
 @MainActor
 final class BuiltIn {
   let events = EventHub<any BuiltInEvent>()
+
+  let openModels: OpenModels
 
   private let open: () -> (any BuiltInModel)?
   private lazy var model = open()
   private var answers: [String: Task<Void, Never>] = [:]
 
-  init(open: @escaping () -> (any BuiltInModel)? = BuiltIn.ofThisPhone) {
+  init(
+    open: @escaping () -> (any BuiltInModel)? = BuiltIn.ofThisPhone, openModels: OpenModels? = nil
+  ) {
     self.open = open
+    self.openModels = openModels ?? OpenModels()
   }
 
   nonisolated static func ofThisPhone() -> (any BuiltInModel)? {
@@ -46,15 +51,19 @@ final class BuiltIn {
 
   func answer(_ request: BuiltInRequest) {
     let id = request.id
-    answers[id] = Task { [weak self, model] in
+    answers[id] = Task { [weak self, model, openModels] in
       let end: any BuiltInEvent
       do {
-        guard let model else {
-          throw BuiltInTrouble(failure: .unavailable, message: "This phone has no model")
-        }
-        end = try await model.answer(request) { text in
+        let say: @MainActor (String) -> Void = { text in
           guard !Task.isCancelled, !text.isEmpty else { return }
           self?.events.send(BuiltInText(id: id, text: text))
+        }
+        if let open = request.openModel {
+          end = try await openModels.answer(request, open, say: say)
+        } else if let model {
+          end = try await model.answer(request, say: say)
+        } else {
+          throw BuiltInTrouble(failure: .unavailable, message: "This phone has no model")
         }
       } catch let trouble as BuiltInTrouble {
         end = BuiltInFailed(

@@ -57,6 +57,21 @@ String dayLine(Kernel kernel) {
   return '${_dayName(local)} (${_zone(kernel, now, local)})';
 }
 
+/// The week to come, for a model that calculates badly: it would take the wrong
+/// day for "on Saturday".
+String nextDaysLine(Kernel kernel, DateTime moment) {
+  final local = _localOf(kernel, moment);
+  String day(int ahead) {
+    // Of noon, because a day can have 23 hours.
+    final then = DateTime.utc(local.year, local.month, local.day + ahead, 12);
+    return '${_days[then.weekday - 1].substring(0, 3)} '
+        '${then.year}-${_two(then.month)}-${_two(then.day)}';
+  }
+
+  return 'Tomorrow is ${day(1)}. Then '
+      '${[for (var ahead = 2; ahead <= 7; ahead++) day(ahead)].join(', ')}.';
+}
+
 /// Day and time, for a single message.
 String timeLine(Kernel kernel, DateTime moment) {
   final local = _localOf(kernel, moment);

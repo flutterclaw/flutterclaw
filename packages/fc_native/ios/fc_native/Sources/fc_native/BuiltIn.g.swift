@@ -697,6 +697,78 @@ struct BuiltInTool: Hashable, CustomStringConvertible {
   }
 }
 
+/// An open model in a file of LiteRT-LM.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct OpenModel: Hashable, CustomStringConvertible {
+  var path: String
+  /// Where the engine keeps what it has prepared for the graphics chip. It has to
+  /// exist, and belongs to this model alone.
+  var cacheDirectory: String
+  /// Tokens for a question and its answer together.
+  var contextWindow: Int64
+  /// Whether the file has a second, small model that guesses the next words.
+  var looksAhead: Bool
+  var topK: Int64
+  var topP: Double
+  /// Unless the request has another one.
+  var temperature: Double
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> OpenModel? {
+    let path = pigeonVar_list[0] as! String
+    let cacheDirectory = pigeonVar_list[1] as! String
+    let contextWindow = pigeonVar_list[2] as! Int64
+    let looksAhead = pigeonVar_list[3] as! Bool
+    let topK = pigeonVar_list[4] as! Int64
+    let topP = pigeonVar_list[5] as! Double
+    let temperature = pigeonVar_list[6] as! Double
+
+    return OpenModel(
+      path: path,
+      cacheDirectory: cacheDirectory,
+      contextWindow: contextWindow,
+      looksAhead: looksAhead,
+      topK: topK,
+      topP: topP,
+      temperature: temperature
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      path,
+      cacheDirectory,
+      contextWindow,
+      looksAhead,
+      topK,
+      topP,
+      temperature,
+    ]
+  }
+  static func == (lhs: OpenModel, rhs: OpenModel) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return BuiltInPigeonInternal.deepEquals(lhs.path, rhs.path) && BuiltInPigeonInternal.deepEquals(lhs.cacheDirectory, rhs.cacheDirectory) && BuiltInPigeonInternal.deepEquals(lhs.contextWindow, rhs.contextWindow) && BuiltInPigeonInternal.deepEquals(lhs.looksAhead, rhs.looksAhead) && BuiltInPigeonInternal.deepEquals(lhs.topK, rhs.topK) && BuiltInPigeonInternal.deepEquals(lhs.topP, rhs.topP) && BuiltInPigeonInternal.deepEquals(lhs.temperature, rhs.temperature)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("OpenModel")
+    BuiltInPigeonInternal.deepHash(value: path, hasher: &hasher)
+    BuiltInPigeonInternal.deepHash(value: cacheDirectory, hasher: &hasher)
+    BuiltInPigeonInternal.deepHash(value: contextWindow, hasher: &hasher)
+    BuiltInPigeonInternal.deepHash(value: looksAhead, hasher: &hasher)
+    BuiltInPigeonInternal.deepHash(value: topK, hasher: &hasher)
+    BuiltInPigeonInternal.deepHash(value: topP, hasher: &hasher)
+    BuiltInPigeonInternal.deepHash(value: temperature, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "OpenModel(path: \(String(describing: path)), cacheDirectory: \(String(describing: cacheDirectory)), contextWindow: \(String(describing: contextWindow)), looksAhead: \(String(describing: looksAhead)), topK: \(String(describing: topK)), topP: \(String(describing: topP)), temperature: \(String(describing: temperature)))"
+  }
+}
+
 /// The last of [turns] is what the model answers. [id] is made by the caller.
 ///
 /// Generated class from Pigeon that represents data sent in messages.
@@ -707,6 +779,8 @@ struct BuiltInRequest: Hashable, CustomStringConvertible {
   var tools: [BuiltInTool]
   var temperature: Double? = nil
   var maxOutputTokens: Int64? = nil
+  /// Which one answers. Null for that of the system.
+  var openModel: OpenModel? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -717,6 +791,7 @@ struct BuiltInRequest: Hashable, CustomStringConvertible {
     let tools = pigeonVar_list[3] as! [BuiltInTool]
     let temperature: Double? = nilOrValue(pigeonVar_list[4])
     let maxOutputTokens: Int64? = nilOrValue(pigeonVar_list[5])
+    let openModel: OpenModel? = nilOrValue(pigeonVar_list[6])
 
     return BuiltInRequest(
       id: id,
@@ -724,7 +799,8 @@ struct BuiltInRequest: Hashable, CustomStringConvertible {
       turns: turns,
       tools: tools,
       temperature: temperature,
-      maxOutputTokens: maxOutputTokens
+      maxOutputTokens: maxOutputTokens,
+      openModel: openModel
     )
   }
   func toList() -> [Any?] {
@@ -735,13 +811,14 @@ struct BuiltInRequest: Hashable, CustomStringConvertible {
       tools,
       temperature,
       maxOutputTokens,
+      openModel,
     ]
   }
   static func == (lhs: BuiltInRequest, rhs: BuiltInRequest) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return BuiltInPigeonInternal.deepEquals(lhs.id, rhs.id) && BuiltInPigeonInternal.deepEquals(lhs.system, rhs.system) && BuiltInPigeonInternal.deepEquals(lhs.turns, rhs.turns) && BuiltInPigeonInternal.deepEquals(lhs.tools, rhs.tools) && BuiltInPigeonInternal.deepEquals(lhs.temperature, rhs.temperature) && BuiltInPigeonInternal.deepEquals(lhs.maxOutputTokens, rhs.maxOutputTokens)
+    return BuiltInPigeonInternal.deepEquals(lhs.id, rhs.id) && BuiltInPigeonInternal.deepEquals(lhs.system, rhs.system) && BuiltInPigeonInternal.deepEquals(lhs.turns, rhs.turns) && BuiltInPigeonInternal.deepEquals(lhs.tools, rhs.tools) && BuiltInPigeonInternal.deepEquals(lhs.temperature, rhs.temperature) && BuiltInPigeonInternal.deepEquals(lhs.maxOutputTokens, rhs.maxOutputTokens) && BuiltInPigeonInternal.deepEquals(lhs.openModel, rhs.openModel)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -752,10 +829,54 @@ struct BuiltInRequest: Hashable, CustomStringConvertible {
     BuiltInPigeonInternal.deepHash(value: tools, hasher: &hasher)
     BuiltInPigeonInternal.deepHash(value: temperature, hasher: &hasher)
     BuiltInPigeonInternal.deepHash(value: maxOutputTokens, hasher: &hasher)
+    BuiltInPigeonInternal.deepHash(value: openModel, hasher: &hasher)
   }
 
   public var description: String {
-    return "BuiltInRequest(id: \(String(describing: id)), system: \(String(describing: system)), turns: \(String(describing: turns)), tools: \(String(describing: tools)), temperature: \(String(describing: temperature)), maxOutputTokens: \(String(describing: maxOutputTokens)))"
+    return "BuiltInRequest(id: \(String(describing: id)), system: \(String(describing: system)), turns: \(String(describing: turns)), tools: \(String(describing: tools)), temperature: \(String(describing: temperature)), maxOutputTokens: \(String(describing: maxOutputTokens)), openModel: \(String(describing: openModel)))"
+  }
+}
+
+/// Whether this phone can run open models.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct OpenModelAbility: Hashable, CustomStringConvertible {
+  var isPossible: Bool
+  /// All the memory of the phone.
+  var memoryBytes: Int64
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> OpenModelAbility? {
+    let isPossible = pigeonVar_list[0] as! Bool
+    let memoryBytes = pigeonVar_list[1] as! Int64
+
+    return OpenModelAbility(
+      isPossible: isPossible,
+      memoryBytes: memoryBytes
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      isPossible,
+      memoryBytes,
+    ]
+  }
+  static func == (lhs: OpenModelAbility, rhs: OpenModelAbility) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return BuiltInPigeonInternal.deepEquals(lhs.isPossible, rhs.isPossible) && BuiltInPigeonInternal.deepEquals(lhs.memoryBytes, rhs.memoryBytes)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("OpenModelAbility")
+    BuiltInPigeonInternal.deepHash(value: isPossible, hasher: &hasher)
+    BuiltInPigeonInternal.deepHash(value: memoryBytes, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "OpenModelAbility(isPossible: \(String(describing: isPossible)), memoryBytes: \(String(describing: memoryBytes)))"
   }
 }
 
@@ -816,6 +937,8 @@ struct BuiltInAnswered: BuiltInEvent, Hashable, CustomStringConvertible {
   var isCut: Bool
   var inputTokens: Int64? = nil
   var outputTokens: Int64? = nil
+  /// Only of open models.
+  var speed: OpenModelSpeed? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -825,13 +948,15 @@ struct BuiltInAnswered: BuiltInEvent, Hashable, CustomStringConvertible {
     let isCut = pigeonVar_list[2] as! Bool
     let inputTokens: Int64? = nilOrValue(pigeonVar_list[3])
     let outputTokens: Int64? = nilOrValue(pigeonVar_list[4])
+    let speed: OpenModelSpeed? = nilOrValue(pigeonVar_list[5])
 
     return BuiltInAnswered(
       id: id,
       calls: calls,
       isCut: isCut,
       inputTokens: inputTokens,
-      outputTokens: outputTokens
+      outputTokens: outputTokens,
+      speed: speed
     )
   }
   func toList() -> [Any?] {
@@ -841,13 +966,14 @@ struct BuiltInAnswered: BuiltInEvent, Hashable, CustomStringConvertible {
       isCut,
       inputTokens,
       outputTokens,
+      speed,
     ]
   }
   static func == (lhs: BuiltInAnswered, rhs: BuiltInAnswered) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return BuiltInPigeonInternal.deepEquals(lhs.id, rhs.id) && BuiltInPigeonInternal.deepEquals(lhs.calls, rhs.calls) && BuiltInPigeonInternal.deepEquals(lhs.isCut, rhs.isCut) && BuiltInPigeonInternal.deepEquals(lhs.inputTokens, rhs.inputTokens) && BuiltInPigeonInternal.deepEquals(lhs.outputTokens, rhs.outputTokens)
+    return BuiltInPigeonInternal.deepEquals(lhs.id, rhs.id) && BuiltInPigeonInternal.deepEquals(lhs.calls, rhs.calls) && BuiltInPigeonInternal.deepEquals(lhs.isCut, rhs.isCut) && BuiltInPigeonInternal.deepEquals(lhs.inputTokens, rhs.inputTokens) && BuiltInPigeonInternal.deepEquals(lhs.outputTokens, rhs.outputTokens) && BuiltInPigeonInternal.deepEquals(lhs.speed, rhs.speed)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -857,10 +983,66 @@ struct BuiltInAnswered: BuiltInEvent, Hashable, CustomStringConvertible {
     BuiltInPigeonInternal.deepHash(value: isCut, hasher: &hasher)
     BuiltInPigeonInternal.deepHash(value: inputTokens, hasher: &hasher)
     BuiltInPigeonInternal.deepHash(value: outputTokens, hasher: &hasher)
+    BuiltInPigeonInternal.deepHash(value: speed, hasher: &hasher)
   }
 
   public var description: String {
-    return "BuiltInAnswered(id: \(String(describing: id)), calls: \(String(describing: calls)), isCut: \(String(describing: isCut)), inputTokens: \(String(describing: inputTokens)), outputTokens: \(String(describing: outputTokens)))"
+    return "BuiltInAnswered(id: \(String(describing: id)), calls: \(String(describing: calls)), isCut: \(String(describing: isCut)), inputTokens: \(String(describing: inputTokens)), outputTokens: \(String(describing: outputTokens)), speed: \(String(describing: speed)))"
+  }
+}
+
+/// How fast an answer came.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct OpenModelSpeed: Hashable, CustomStringConvertible {
+  /// To bring the model into memory. Zero when it was there.
+  var loadMs: Int64
+  /// From the question to the first word, with the model in memory.
+  var firstMs: Int64
+  /// Tokens.
+  var readPerSecond: Double
+  var writtenPerSecond: Double
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> OpenModelSpeed? {
+    let loadMs = pigeonVar_list[0] as! Int64
+    let firstMs = pigeonVar_list[1] as! Int64
+    let readPerSecond = pigeonVar_list[2] as! Double
+    let writtenPerSecond = pigeonVar_list[3] as! Double
+
+    return OpenModelSpeed(
+      loadMs: loadMs,
+      firstMs: firstMs,
+      readPerSecond: readPerSecond,
+      writtenPerSecond: writtenPerSecond
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      loadMs,
+      firstMs,
+      readPerSecond,
+      writtenPerSecond,
+    ]
+  }
+  static func == (lhs: OpenModelSpeed, rhs: OpenModelSpeed) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return BuiltInPigeonInternal.deepEquals(lhs.loadMs, rhs.loadMs) && BuiltInPigeonInternal.deepEquals(lhs.firstMs, rhs.firstMs) && BuiltInPigeonInternal.deepEquals(lhs.readPerSecond, rhs.readPerSecond) && BuiltInPigeonInternal.deepEquals(lhs.writtenPerSecond, rhs.writtenPerSecond)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("OpenModelSpeed")
+    BuiltInPigeonInternal.deepHash(value: loadMs, hasher: &hasher)
+    BuiltInPigeonInternal.deepHash(value: firstMs, hasher: &hasher)
+    BuiltInPigeonInternal.deepHash(value: readPerSecond, hasher: &hasher)
+    BuiltInPigeonInternal.deepHash(value: writtenPerSecond, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "OpenModelSpeed(loadMs: \(String(describing: loadMs)), firstMs: \(String(describing: firstMs)), readPerSecond: \(String(describing: readPerSecond)), writtenPerSecond: \(String(describing: writtenPerSecond)))"
   }
 }
 
@@ -983,14 +1165,20 @@ private class BuiltInPigeonCodecReader: FlutterStandardReader {
     case 135:
       return BuiltInTool.fromList(self.readValue() as! [Any?])
     case 136:
-      return BuiltInRequest.fromList(self.readValue() as! [Any?])
+      return OpenModel.fromList(self.readValue() as! [Any?])
     case 137:
-      return BuiltInText.fromList(self.readValue() as! [Any?])
+      return BuiltInRequest.fromList(self.readValue() as! [Any?])
     case 138:
-      return BuiltInAnswered.fromList(self.readValue() as! [Any?])
+      return OpenModelAbility.fromList(self.readValue() as! [Any?])
     case 139:
-      return BuiltInFailed.fromList(self.readValue() as! [Any?])
+      return BuiltInText.fromList(self.readValue() as! [Any?])
     case 140:
+      return BuiltInAnswered.fromList(self.readValue() as! [Any?])
+    case 141:
+      return OpenModelSpeed.fromList(self.readValue() as! [Any?])
+    case 142:
+      return BuiltInFailed.fromList(self.readValue() as! [Any?])
+    case 143:
       return BuiltInDownloading.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
@@ -1021,20 +1209,29 @@ private class BuiltInPigeonCodecWriter: FlutterStandardWriter {
     } else if let value = value as? BuiltInTool {
       super.writeByte(135)
       super.writeValue(value.toList())
-    } else if let value = value as? BuiltInRequest {
+    } else if let value = value as? OpenModel {
       super.writeByte(136)
       super.writeValue(value.toList())
-    } else if let value = value as? BuiltInText {
+    } else if let value = value as? BuiltInRequest {
       super.writeByte(137)
       super.writeValue(value.toList())
-    } else if let value = value as? BuiltInAnswered {
+    } else if let value = value as? OpenModelAbility {
       super.writeByte(138)
       super.writeValue(value.toList())
-    } else if let value = value as? BuiltInFailed {
+    } else if let value = value as? BuiltInText {
       super.writeByte(139)
       super.writeValue(value.toList())
-    } else if let value = value as? BuiltInDownloading {
+    } else if let value = value as? BuiltInAnswered {
       super.writeByte(140)
+      super.writeValue(value.toList())
+    } else if let value = value as? OpenModelSpeed {
+      super.writeByte(141)
+      super.writeValue(value.toList())
+    } else if let value = value as? BuiltInFailed {
+      super.writeByte(142)
+      super.writeValue(value.toList())
+    } else if let value = value as? BuiltInDownloading {
+      super.writeByte(143)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -1072,6 +1269,10 @@ protocol BuiltInHostApi {
   /// comes with the events. Fails with `noSpace`, and with `unsupported` where
   /// the user has to do it.
   func download() async throws
+  func openModelAbility() throws -> OpenModelAbility
+  /// Frees the memory of the open model that answered last, which otherwise stays
+  /// for some minutes, and returns when its files can be deleted.
+  func closeOpenModel() async throws
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
@@ -1158,6 +1359,36 @@ class BuiltInHostApiSetup {
       }
     } else {
       downloadChannel.setMessageHandler(nil)
+    }
+    let openModelAbilityChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.BuiltInHostApi.openModelAbility\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      openModelAbilityChannel.setMessageHandler { _, reply in
+        do {
+          let result = try api.openModelAbility()
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      openModelAbilityChannel.setMessageHandler(nil)
+    }
+    /// Frees the memory of the open model that answered last, which otherwise stays
+    /// for some minutes, and returns when its files can be deleted.
+    let closeOpenModelChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.BuiltInHostApi.closeOpenModel\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      closeOpenModelChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            try await api.closeOpenModel()
+            reply(wrapResult(nil))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      closeOpenModelChannel.setMessageHandler(nil)
     }
   }
 }

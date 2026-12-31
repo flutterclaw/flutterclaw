@@ -584,6 +584,94 @@ class BuiltInTool {
   }
 }
 
+/// An open model in a file of LiteRT-LM.
+class OpenModel {
+  OpenModel({
+    required this.path,
+    required this.cacheDirectory,
+    required this.contextWindow,
+    required this.looksAhead,
+    required this.topK,
+    required this.topP,
+    required this.temperature,
+  });
+
+  String path;
+
+  /// Where the engine keeps what it has prepared for the graphics chip. It has to
+  /// exist, and belongs to this model alone.
+  String cacheDirectory;
+
+  /// Tokens for a question and its answer together.
+  int contextWindow;
+
+  /// Whether the file has a second, small model that guesses the next words.
+  bool looksAhead;
+
+  int topK;
+
+  double topP;
+
+  /// Unless the request has another one.
+  double temperature;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      path,
+      cacheDirectory,
+      contextWindow,
+      looksAhead,
+      topK,
+      topP,
+      temperature,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static OpenModel decode(Object result) {
+    result as List<Object?>;
+    return OpenModel(
+      path: result[0]! as String,
+      cacheDirectory: result[1]! as String,
+      contextWindow: result[2]! as int,
+      looksAhead: result[3]! as bool,
+      topK: result[4]! as int,
+      topP: result[5]! as double,
+      temperature: result[6]! as double,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! OpenModel || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(path, other.path) &&
+        _deepEquals(cacheDirectory, other.cacheDirectory) &&
+        _deepEquals(contextWindow, other.contextWindow) &&
+        _deepEquals(looksAhead, other.looksAhead) &&
+        _deepEquals(topK, other.topK) &&
+        _deepEquals(topP, other.topP) &&
+        _deepEquals(temperature, other.temperature);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'OpenModel(path: $path, cacheDirectory: $cacheDirectory, contextWindow: $contextWindow, looksAhead: $looksAhead, topK: $topK, topP: $topP, temperature: $temperature)';
+  }
+}
+
 /// The last of [turns] is what the model answers. [id] is made by the caller.
 class BuiltInRequest {
   BuiltInRequest({
@@ -593,6 +681,7 @@ class BuiltInRequest {
     required this.tools,
     this.temperature,
     this.maxOutputTokens,
+    this.openModel,
   });
 
   String id;
@@ -607,8 +696,19 @@ class BuiltInRequest {
 
   int? maxOutputTokens;
 
+  /// Which one answers. Null for that of the system.
+  OpenModel? openModel;
+
   List<Object?> _toList() {
-    return <Object?>[id, system, turns, tools, temperature, maxOutputTokens];
+    return <Object?>[
+      id,
+      system,
+      turns,
+      tools,
+      temperature,
+      maxOutputTokens,
+      openModel,
+    ];
   }
 
   Object encode() {
@@ -624,6 +724,7 @@ class BuiltInRequest {
       tools: (result[3]! as List<Object?>).cast<BuiltInTool>(),
       temperature: result[4] as double?,
       maxOutputTokens: result[5] as int?,
+      openModel: result[6] as OpenModel?,
     );
   }
 
@@ -641,7 +742,8 @@ class BuiltInRequest {
         _deepEquals(turns, other.turns) &&
         _deepEquals(tools, other.tools) &&
         _deepEquals(temperature, other.temperature) &&
-        _deepEquals(maxOutputTokens, other.maxOutputTokens);
+        _deepEquals(maxOutputTokens, other.maxOutputTokens) &&
+        _deepEquals(openModel, other.openModel);
   }
 
   @override
@@ -650,7 +752,55 @@ class BuiltInRequest {
 
   @override
   String toString() {
-    return 'BuiltInRequest(id: $id, system: $system, turns: $turns, tools: $tools, temperature: $temperature, maxOutputTokens: $maxOutputTokens)';
+    return 'BuiltInRequest(id: $id, system: $system, turns: $turns, tools: $tools, temperature: $temperature, maxOutputTokens: $maxOutputTokens, openModel: $openModel)';
+  }
+}
+
+/// Whether this phone can run open models.
+class OpenModelAbility {
+  OpenModelAbility({required this.isPossible, required this.memoryBytes});
+
+  bool isPossible;
+
+  /// All the memory of the phone.
+  int memoryBytes;
+
+  List<Object?> _toList() {
+    return <Object?>[isPossible, memoryBytes];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static OpenModelAbility decode(Object result) {
+    result as List<Object?>;
+    return OpenModelAbility(
+      isPossible: result[0]! as bool,
+      memoryBytes: result[1]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! OpenModelAbility || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(isPossible, other.isPossible) &&
+        _deepEquals(memoryBytes, other.memoryBytes);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'OpenModelAbility(isPossible: $isPossible, memoryBytes: $memoryBytes)';
   }
 }
 
@@ -707,6 +857,7 @@ class BuiltInAnswered extends BuiltInEvent {
     required this.isCut,
     this.inputTokens,
     this.outputTokens,
+    this.speed,
   });
 
   String id;
@@ -719,8 +870,11 @@ class BuiltInAnswered extends BuiltInEvent {
 
   int? outputTokens;
 
+  /// Only of open models.
+  OpenModelSpeed? speed;
+
   List<Object?> _toList() {
-    return <Object?>[id, calls, isCut, inputTokens, outputTokens];
+    return <Object?>[id, calls, isCut, inputTokens, outputTokens, speed];
   }
 
   Object encode() {
@@ -735,6 +889,7 @@ class BuiltInAnswered extends BuiltInEvent {
       isCut: result[2]! as bool,
       inputTokens: result[3] as int?,
       outputTokens: result[4] as int?,
+      speed: result[5] as OpenModelSpeed?,
     );
   }
 
@@ -751,7 +906,8 @@ class BuiltInAnswered extends BuiltInEvent {
         _deepEquals(calls, other.calls) &&
         _deepEquals(isCut, other.isCut) &&
         _deepEquals(inputTokens, other.inputTokens) &&
-        _deepEquals(outputTokens, other.outputTokens);
+        _deepEquals(outputTokens, other.outputTokens) &&
+        _deepEquals(speed, other.speed);
   }
 
   @override
@@ -760,7 +916,70 @@ class BuiltInAnswered extends BuiltInEvent {
 
   @override
   String toString() {
-    return 'BuiltInAnswered(id: $id, calls: $calls, isCut: $isCut, inputTokens: $inputTokens, outputTokens: $outputTokens)';
+    return 'BuiltInAnswered(id: $id, calls: $calls, isCut: $isCut, inputTokens: $inputTokens, outputTokens: $outputTokens, speed: $speed)';
+  }
+}
+
+/// How fast an answer came.
+class OpenModelSpeed {
+  OpenModelSpeed({
+    required this.loadMs,
+    required this.firstMs,
+    required this.readPerSecond,
+    required this.writtenPerSecond,
+  });
+
+  /// To bring the model into memory. Zero when it was there.
+  int loadMs;
+
+  /// From the question to the first word, with the model in memory.
+  int firstMs;
+
+  /// Tokens.
+  double readPerSecond;
+
+  double writtenPerSecond;
+
+  List<Object?> _toList() {
+    return <Object?>[loadMs, firstMs, readPerSecond, writtenPerSecond];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static OpenModelSpeed decode(Object result) {
+    result as List<Object?>;
+    return OpenModelSpeed(
+      loadMs: result[0]! as int,
+      firstMs: result[1]! as int,
+      readPerSecond: result[2]! as double,
+      writtenPerSecond: result[3]! as double,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! OpenModelSpeed || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(loadMs, other.loadMs) &&
+        _deepEquals(firstMs, other.firstMs) &&
+        _deepEquals(readPerSecond, other.readPerSecond) &&
+        _deepEquals(writtenPerSecond, other.writtenPerSecond);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'OpenModelSpeed(loadMs: $loadMs, firstMs: $firstMs, readPerSecond: $readPerSecond, writtenPerSecond: $writtenPerSecond)';
   }
 }
 
@@ -894,20 +1113,29 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is BuiltInTool) {
       buffer.putUint8(135);
       writeValue(buffer, value.encode());
-    } else if (value is BuiltInRequest) {
+    } else if (value is OpenModel) {
       buffer.putUint8(136);
       writeValue(buffer, value.encode());
-    } else if (value is BuiltInText) {
+    } else if (value is BuiltInRequest) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
-    } else if (value is BuiltInAnswered) {
+    } else if (value is OpenModelAbility) {
       buffer.putUint8(138);
       writeValue(buffer, value.encode());
-    } else if (value is BuiltInFailed) {
+    } else if (value is BuiltInText) {
       buffer.putUint8(139);
       writeValue(buffer, value.encode());
-    } else if (value is BuiltInDownloading) {
+    } else if (value is BuiltInAnswered) {
       buffer.putUint8(140);
+      writeValue(buffer, value.encode());
+    } else if (value is OpenModelSpeed) {
+      buffer.putUint8(141);
+      writeValue(buffer, value.encode());
+    } else if (value is BuiltInFailed) {
+      buffer.putUint8(142);
+      writeValue(buffer, value.encode());
+    } else if (value is BuiltInDownloading) {
+      buffer.putUint8(143);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -935,14 +1163,20 @@ class _PigeonCodec extends StandardMessageCodec {
       case 135:
         return BuiltInTool.decode(readValue(buffer)!);
       case 136:
-        return BuiltInRequest.decode(readValue(buffer)!);
+        return OpenModel.decode(readValue(buffer)!);
       case 137:
-        return BuiltInText.decode(readValue(buffer)!);
+        return BuiltInRequest.decode(readValue(buffer)!);
       case 138:
-        return BuiltInAnswered.decode(readValue(buffer)!);
+        return OpenModelAbility.decode(readValue(buffer)!);
       case 139:
-        return BuiltInFailed.decode(readValue(buffer)!);
+        return BuiltInText.decode(readValue(buffer)!);
       case 140:
+        return BuiltInAnswered.decode(readValue(buffer)!);
+      case 141:
+        return OpenModelSpeed.decode(readValue(buffer)!);
+      case 142:
+        return BuiltInFailed.decode(readValue(buffer)!);
+      case 143:
         return BuiltInDownloading.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -1047,6 +1281,43 @@ class BuiltInHostApi {
   Future<void> download() async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.BuiltInHostApi.download$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  Future<OpenModelAbility> openModelAbility() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.BuiltInHostApi.openModelAbility$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as OpenModelAbility;
+  }
+
+  /// Frees the memory of the open model that answered last, which otherwise stays
+  /// for some minutes, and returns when its files can be deleted.
+  Future<void> closeOpenModel() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.BuiltInHostApi.closeOpenModel$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,

@@ -1,5 +1,5 @@
 // The language model that the system brings with it: Apple Intelligence on iOS,
-// Gemini Nano on Android.
+// Gemini Nano on Android. And open ones, which run inside the app.
 // Generate with tool/gen_pigeon.sh.
 import 'package:pigeon/pigeon.dart';
 
@@ -99,6 +99,36 @@ class BuiltInTool {
   final String parametersJson;
 }
 
+/// An open model in a file of LiteRT-LM.
+class OpenModel {
+  OpenModel({
+    required this.path,
+    required this.cacheDirectory,
+    required this.contextWindow,
+    required this.looksAhead,
+    required this.topK,
+    required this.topP,
+    required this.temperature,
+  });
+
+  final String path;
+
+  /// Where the engine keeps what it has prepared for the graphics chip. It has to
+  /// exist, and belongs to this model alone.
+  final String cacheDirectory;
+
+  /// Tokens for a question and its answer together.
+  final int contextWindow;
+
+  /// Whether the file has a second, small model that guesses the next words.
+  final bool looksAhead;
+  final int topK;
+  final double topP;
+
+  /// Unless the request has another one.
+  final double temperature;
+}
+
 /// The last of [turns] is what the model answers. [id] is made by the caller.
 class BuiltInRequest {
   BuiltInRequest({
@@ -108,6 +138,7 @@ class BuiltInRequest {
     required this.tools,
     this.temperature,
     this.maxOutputTokens,
+    this.openModel,
   });
 
   final String id;
@@ -116,6 +147,19 @@ class BuiltInRequest {
   final List<BuiltInTool> tools;
   final double? temperature;
   final int? maxOutputTokens;
+
+  /// Which one answers. Null for that of the system.
+  final OpenModel? openModel;
+}
+
+/// Whether this phone can run open models.
+class OpenModelAbility {
+  OpenModelAbility({required this.isPossible, required this.memoryBytes});
+
+  final bool isPossible;
+
+  /// All the memory of the phone.
+  final int memoryBytes;
 }
 
 /// Why there is no answer.
@@ -164,6 +208,13 @@ abstract class BuiltInHostApi {
   /// the user has to do it.
   @async
   void download();
+
+  OpenModelAbility openModelAbility();
+
+  /// Frees the memory of the open model that answered last, which otherwise stays
+  /// for some minutes, and returns when its files can be deleted.
+  @async
+  void closeOpenModel();
 }
 
 sealed class BuiltInEvent {}
@@ -184,6 +235,7 @@ class BuiltInAnswered extends BuiltInEvent {
     required this.isCut,
     this.inputTokens,
     this.outputTokens,
+    this.speed,
   });
 
   String id;
@@ -191,6 +243,29 @@ class BuiltInAnswered extends BuiltInEvent {
   bool isCut;
   int? inputTokens;
   int? outputTokens;
+
+  /// Only of open models.
+  OpenModelSpeed? speed;
+}
+
+/// How fast an answer came.
+class OpenModelSpeed {
+  OpenModelSpeed({
+    required this.loadMs,
+    required this.firstMs,
+    required this.readPerSecond,
+    required this.writtenPerSecond,
+  });
+
+  /// To bring the model into memory. Zero when it was there.
+  int loadMs;
+
+  /// From the question to the first word, with the model in memory.
+  int firstMs;
+
+  /// Tokens.
+  double readPerSecond;
+  double writtenPerSecond;
 }
 
 class BuiltInFailed extends BuiltInEvent {

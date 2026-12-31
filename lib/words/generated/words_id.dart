@@ -1366,6 +1366,75 @@ class WordsId extends Words {
       'Agen Anda berhenti menggunakannya. AI tetap ada di ponsel Anda, begitu juga chat Anda.';
 
   @override
+  String get accountsAboutOpenModels =>
+      'Model terbuka yang Anda unduh sekali. Gratis dan tanpa akun.';
+
+  @override
+  String get accountsOpenModelBest => 'Paling cerdas';
+
+  @override
+  String get accountsOpenModelFast => 'Paling cepat';
+
+  @override
+  String get accountsOpenModelLong => 'Mengingat lebih banyak dari chat';
+
+  @override
+  String get accountsOpenModelResume => 'Lanjutkan unduhan';
+
+  @override
+  String accountsOpenModelPart(String percent) {
+    return '$percent sudah ada di ponsel';
+  }
+
+  @override
+  String get accountsOpenModelPause => 'Hentikan unduhan';
+
+  @override
+  String get accountsOpenModelChecking => 'Memeriksa unduhan';
+
+  @override
+  String get accountsOpenModelNoConnection =>
+      'Unduhan terputus. Periksa koneksi Anda dan coba lagi.';
+
+  @override
+  String get accountsOpenModelNoSpace =>
+      'Ruang di ponsel Anda tidak cukup. Hapus sesuatu, lalu coba lagi.';
+
+  @override
+  String get accountsOpenModelMeasure => 'Ukur kecepatan';
+
+  @override
+  String accountsOpenModelPace(String tokens, String seconds) {
+    return '$tokens per detik · kata pertama setelah $seconds dtk';
+  }
+
+  @override
+  String accountsOpenModelLoaded(String seconds) {
+    return '$seconds dtk untuk bersiap';
+  }
+
+  @override
+  String accountsOpenModelDelete(String name) {
+    return 'Hapus $name?';
+  }
+
+  @override
+  String get accountsOpenModelDeleteText =>
+      'Agen yang menggunakannya tidak bisa menjawab sampai Anda mengunduhnya lagi atau memilih model lain.';
+
+  @override
+  String get accountsOpenModelsFrom =>
+      'Model berasal dari Hugging Face. Di ponsel, model bisa memakan ruang dua kali ukuran unduhannya. Gunakan Wi-Fi.';
+
+  @override
+  String get accountsOpenModelsOpen =>
+      'iOS menghentikannya saat Anda keluar dari aplikasi. Rutinitas dan aplikasi pesan memerlukan AI lain.';
+
+  @override
+  String get accountsDisconnectOpenModels =>
+      'Agen Anda berhenti menggunakannya. Model tetap ada di ponsel sampai Anda menghapusnya, begitu juga chat Anda.';
+
+  @override
   String get agentsNew => 'Agen baru';
 
   @override
@@ -12911,6 +12980,13 @@ class WordsId extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'Yang Anda tulis dan yang dibaca agen dikirim ke penyedia AI yang modelnya menjawab.';
+
+  @override
+  String get settingsPrivacyOpenModels => 'Model yang diunduh';
+
+  @override
+  String get settingsPrivacyOpenModelsText =>
+      'Model menjawab di ponsel itu sendiri. Tidak ada penyedia AI yang membaca chat Anda.';
 
   @override
   String get settingsPrivacyBuiltIn => 'AI ponsel ini';

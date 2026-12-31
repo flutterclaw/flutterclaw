@@ -10,7 +10,7 @@ import '../model/usage.dart';
 import '../transport/route_call.dart';
 import 'phone_model.dart';
 
-/// Asks the model of the phone, which is reached without a connection.
+/// Asks a model of the phone, which is reached without a connection.
 final class PhoneRunner {
   const PhoneRunner(this._phone, {this.silenceLimit});
 
@@ -98,6 +98,7 @@ final class PhoneRunner {
 PhoneModelRequest phoneRequestOf(RouteCall call) {
   final request = call.request;
   return PhoneModelRequest(
+    model: call.model.ref,
     system: request.system.full,
     turns: _turnsOf(request.messages),
     tools: [

@@ -126,6 +126,8 @@ final class LlmRouter implements LlmBackend {
   List<ProviderInfo> get knownProviders => [
     ...knownProviderInfos,
     if (_phone.state case final state?) phoneProviderInfo(state),
+    if (_phone.downloadable case final models when models.isNotEmpty)
+      downloadedProviderInfo(models),
   ];
 
   @override
@@ -326,7 +328,15 @@ final class LlmRouter implements LlmBackend {
   @override
   Future<void> check(ProviderConfig provider, {bool isTrial = false}) async {
     if (provider.wire == WireFormat.phone) {
-      if (phoneModelTrouble(_phone.state) case final trouble?) throw trouble;
+      // One of them is enough to be of use.
+      final models = provider.id == phoneProviderId
+          ? [_phone.state]
+          : [..._phone.downloadable, if (_phone.downloadable.isEmpty) null];
+      final troubles = [
+        for (final model in models)
+          phoneModelTrouble(model, provider: provider.id),
+      ];
+      if (!troubles.contains(null)) throw troubles.first!;
       return;
     }
     final check = CredentialCheck(

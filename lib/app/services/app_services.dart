@@ -13,6 +13,7 @@ import 'linux_home.dart';
 import 'log_book.dart';
 import 'nearby_machines.dart';
 import 'notices.dart';
+import 'open_models.dart';
 import 'outside.dart';
 import 'own_recognition.dart';
 import 'recordings.dart';
@@ -38,6 +39,7 @@ final class AppServices {
     required this.notices,
     required this.linux,
     required this.builtIn,
+    required this.openModels,
     required this.speech,
     required this.ownRecognition,
     required this.line,
@@ -60,6 +62,7 @@ final class AppServices {
   final Notices notices;
   final LinuxHome linux;
   final BuiltInAi builtIn;
+  final OpenModels openModels;
   final Speech speech;
   final OwnRecognition ownRecognition;
   final CallLine line;
@@ -84,6 +87,7 @@ final class AppServices {
     noticesProvider.overrideWithValue(notices),
     linuxProvider.overrideWithValue(linux),
     builtInProvider.overrideWithValue(builtIn),
+    openModelsProvider.overrideWithValue(openModels),
     speechProvider.overrideWithValue(speech),
     ownRecognitionProvider.overrideWithValue(ownRecognition),
     lineProvider.overrideWithValue(line),
@@ -146,6 +150,7 @@ final linuxProvider = _given<LinuxHome>();
 
 /// The AI that the phone brings with it.
 final builtInProvider = _given<BuiltInAi>();
+final openModelsProvider = _given<OpenModels>();
 final speechProvider = _given<Speech>();
 
 /// TinyASR, which the user can turn on.

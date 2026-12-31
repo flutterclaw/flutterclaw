@@ -355,5 +355,7 @@
   "settingsSetHomeText": "你自己网络中的名称或地址，例如 nas.local 或 192.168.1.20:8080。智能体会打开其页面、下载其文件。所有其他设备它们都无法访问。网页可能诱使智能体打开这些设备，因此请只添加允许被看到的设备。",
   "settingsPrivacyHeadlineAllHere": "你的智能体在你的设备上工作，它们的 AI 也是。",
   "settingsPrivacyBuiltIn": "本机的 AI",
-  "settingsPrivacyBuiltInText": "{name} 直接在手机上回答。没有任何 AI 提供商会读取你的对话。"
+  "settingsPrivacyBuiltInText": "{name} 直接在手机上回答。没有任何 AI 提供商会读取你的对话。",
+  "settingsPrivacyOpenModels": "已下载的模型",
+  "settingsPrivacyOpenModelsText": "它们直接在手机上回答。没有任何 AI 提供商会读取你的对话。"
 }

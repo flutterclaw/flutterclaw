@@ -4,14 +4,16 @@ import ai.flutterclaw.fc_native.BuiltInFailed
 import ai.flutterclaw.fc_native.BuiltInFailure
 import ai.flutterclaw.fc_native.NativeError
 import ai.flutterclaw.fc_native.core.Failures
+import ai.flutterclaw.fc_native.openmodels.TooLong
 import com.google.mlkit.genai.common.GenAiException
 import com.google.mlkit.genai.common.GenAiException.ErrorCode
 
-/** What the errors of ML Kit mean for Dart. */
+/** What the errors of ML Kit and of the engine for open models mean for Dart. */
 internal object NanoFailures {
     val unknown = BuiltInFailure.FAILED
 
     fun of(id: String, error: Exception): BuiltInFailed {
+        if (error is TooLong) return BuiltInFailed(id, BuiltInFailure.TOO_LONG, error.message.orEmpty(), null)
         val known = error as? GenAiException
         val failure = when (known?.errorCode) {
             ErrorCode.REQUEST_TOO_LARGE -> BuiltInFailure.TOO_LONG

@@ -63,6 +63,10 @@ final class AppPaths {
   /// What TinyASR needs to know a language, while it is on.
   Directory get tinyAsr => Directory(p.join(support, 'tinyasr'));
 
+  /// The language models that the user has downloaded. The name is known to the
+  /// native side, which keeps them out of the backup.
+  Directory get openModels => Directory(p.join(support, 'open_models'));
+
   String get oldVersion => p.join(documents, 'flutterclaw');
 
   /// The Linux of version 1 on Android. The native side deletes it when it has

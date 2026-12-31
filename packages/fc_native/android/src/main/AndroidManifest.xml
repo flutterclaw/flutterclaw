@@ -84,6 +84,14 @@
     </queries>
 
     <application>
+        <!-- What drivers of graphics chips offer to apps, for the open language models. A phone without
+             them runs the models on the processor. -->
+        <uses-native-library
+            android:name="libOpenCL.so"
+            android:required="false" />
+        <uses-native-library
+            android:name="libvndksupport.so"
+            android:required="false" />
         <service
             android:name=".service.FcService"
             android:exported="false"

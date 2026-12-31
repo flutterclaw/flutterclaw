@@ -163,7 +163,7 @@ Xcode makes the profiles by itself when you are signed in. Three identifiers bel
 
 | Identifier | What it needs beside the group |
 |---|---|
-| `ai.flutterclaw.flutterclaw` | HealthKit, Communication Notifications, Time Sensitive Notifications |
+| `ai.flutterclaw.flutterclaw` | HealthKit, Communication Notifications, Time Sensitive Notifications, Increased Memory Limit, Extended Virtual Addressing |
 | `ai.flutterclaw.flutterclaw.Share` | nothing |
 | `ai.flutterclaw.flutterclaw.FlutterClawWidgets` | nothing |
 

@@ -355,5 +355,7 @@
   "settingsSetHomeText": "Nomi o indirizzi nella tua rete, per esempio nas.local o 192.168.1.20:8080. Gli agenti aprono le loro pagine e scaricano i loro file. Tutti gli altri dispositivi restano chiusi per loro. Una pagina web può ingannare un agente e farglieli aprire, quindi aggiungi solo ciò che può essere visto.",
   "settingsPrivacyHeadlineAllHere": "I tuoi agenti lavorano sui tuoi dispositivi, e anche la loro IA.",
   "settingsPrivacyBuiltIn": "L’IA di questo telefono",
-  "settingsPrivacyBuiltInText": "{name} risponde sul telefono stesso. Nessun fornitore di IA legge le tue chat."
+  "settingsPrivacyBuiltInText": "{name} risponde sul telefono stesso. Nessun fornitore di IA legge le tue chat.",
+  "settingsPrivacyOpenModels": "Modelli scaricati",
+  "settingsPrivacyOpenModelsText": "Rispondono sul telefono stesso. Nessun fornitore di IA legge le tue chat."
 }

@@ -5,6 +5,7 @@ Gson
 Guava
 Kotlin
 Kotlin coroutines
+LiteRT-LM
 ReLinker
 Rust
 TinyASR

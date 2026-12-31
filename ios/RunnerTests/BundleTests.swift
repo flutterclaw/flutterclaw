@@ -36,6 +36,7 @@ final class BundleTests: XCTestCase {
       support.appendingPathComponent("flutterclaw/whatsapp", isDirectory: true),
       documents.appendingPathComponent("whatsapp-auth", isDirectory: true),
       support.appendingPathComponent("sign_ins", isDirectory: true),
+      support.appendingPathComponent("open_models", isDirectory: true),
       documents.appendingPathComponent("flutterclaw/browser_profiles", isDirectory: true),
     ]
     for folder in linked {

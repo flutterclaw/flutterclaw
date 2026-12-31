@@ -11,6 +11,14 @@ import 'package:test/test.dart';
 
 /// Both ends live in one isolate here. The messages between them are copied all
 /// the same, so what cannot travel is noticed.
+const PhoneModelState _open = PhoneModelState(
+  id: 'open',
+  name: 'Open',
+  readiness: PhoneModelReadiness.missing,
+  contextWindow: 4096,
+  provider: downloadedProviderId,
+);
+
 void main() {
   late FakeHost phone;
   late RemoteServer<HostServices> server;
@@ -121,6 +129,7 @@ void main() {
     expect(proxy.phoneModel.state, model.state);
 
     const request = PhoneModelRequest(
+      model: ModelRef(phoneProviderId, 'gemini-nano'),
       system: 'Be kind.',
       turns: [PhoneModelTurn(LlmRole.user, 'Hello')],
       tools: [
@@ -137,6 +146,11 @@ void main() {
     expect(end.inputTokens, 9);
     expect(model.requests.single.turns.single.text, 'Hello');
     expect(model.requests.single.tools.single.name, 'alarm');
+
+    model.downloadable = const [_open];
+    phone.status = phone.status;
+    await settle();
+    expect(proxy.phoneModel.downloadable, const [_open]);
 
     model.failure = const LlmException(
       LlmFailure.notConfigured,

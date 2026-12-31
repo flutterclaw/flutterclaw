@@ -4,11 +4,11 @@ import '../model/content.dart';
 import '../model/error.dart';
 import '../model/request.dart';
 
-/// Whether the model that is built into the phone can answer.
+/// Whether a model that works on the phone itself can answer.
 enum PhoneModelReadiness {
   ready,
 
-  /// The phone can have it, once the user lets it be downloaded.
+  /// The phone can have it, once the user has it downloaded.
   missing,
 
   /// The phone is getting it.
@@ -18,8 +18,9 @@ enum PhoneModelReadiness {
   off,
 }
 
-/// The model that the maker of the phone has built in, such as Apple
-/// Intelligence or Gemini Nano, as it is now.
+/// A model that works on the phone, as it is now: the one its maker has built in,
+/// such as Apple Intelligence or Gemini Nano, or an open one that the user can
+/// download.
 @immutable
 final class PhoneModelState {
   const PhoneModelState({
@@ -28,12 +29,13 @@ final class PhoneModelState {
     required this.readiness,
     required this.contextWindow,
     this.takesTools = true,
+    this.provider = phoneProviderId,
   });
 
   /// Name of the model in a [ModelRef], such as `gemini-nano`.
   final String id;
 
-  /// What the maker calls it.
+  /// What its maker calls it.
   final String name;
   final PhoneModelReadiness readiness;
 
@@ -41,7 +43,10 @@ final class PhoneModelState {
   final int contextWindow;
   final bool takesTools;
 
-  ModelRef get ref => ModelRef(phoneProviderId, id);
+  /// [phoneProviderId] or [downloadedProviderId].
+  final String provider;
+
+  ModelRef get ref => ModelRef(provider, id);
 
   @override
   bool operator ==(Object other) =>
@@ -50,11 +55,12 @@ final class PhoneModelState {
       other.name == name &&
       other.readiness == readiness &&
       other.contextWindow == contextWindow &&
-      other.takesTools == takesTools;
+      other.takesTools == takesTools &&
+      other.provider == provider;
 
   @override
   int get hashCode =>
-      Object.hash(id, name, readiness, contextWindow, takesTools);
+      Object.hash(id, name, readiness, contextWindow, takesTools, provider);
 
   @override
   String toString() => 'PhoneModelState($id, ${readiness.name})';
@@ -63,18 +69,39 @@ final class PhoneModelState {
 /// [ProviderInfo.id] of the phone itself.
 const String phoneProviderId = 'phone';
 
-/// The model of the phone. Everything it is given crosses to another isolate and
+/// [ProviderInfo.id] of the open models that the app runs itself, once the user
+/// has downloaded them.
+const String downloadedProviderId = 'downloaded';
+
+/// Whether the models of [providerId] work on the phone, without a connection.
+bool isOnPhone(String providerId) =>
+    providerId == phoneProviderId || providerId == downloadedProviderId;
+
+/// The models of the phone. Everything it is given crosses to another isolate and
 /// to native code, so it is plain data.
 abstract interface class PhoneModel {
-  /// Null on a phone without one. Reading it costs nothing.
+  /// The one its maker has built in. Null on a phone without one. Reading it
+  /// costs nothing.
   PhoneModelState? get state;
+
+  /// The open ones that this phone is able to run, whether they are here or not.
+  List<PhoneModelState> get downloadable;
 
   /// Text as it is written, and one [PhoneModelEnd] at the end, or an
   /// [LlmException]. Cancelling the subscription stops the model.
   ///
-  /// Asks again whether there is a model when [state] says that there is none.
+  /// Asks again whether there is a model when it does not seem ready.
   /// The model runs no tool: what it asks for is in [PhoneModelEnd.calls].
   Stream<PhoneModelEvent> answer(PhoneModelRequest request);
+}
+
+extension PhoneModels on PhoneModel {
+  /// Null when the phone does not have the model [ref]. A built-in one is what
+  /// this phone has, whatever it was called on the phone that the settings come
+  /// from.
+  PhoneModelState? stateOf(ModelRef ref) => ref.provider == phoneProviderId
+      ? state
+      : downloadable.where((model) => model.ref == ref).firstOrNull;
 }
 
 /// A phone, or a computer, without a model of its own.
@@ -85,6 +112,9 @@ final class NoPhoneModel implements PhoneModel {
   PhoneModelState? get state => null;
 
   @override
+  List<PhoneModelState> get downloadable => const [];
+
+  @override
   Stream<PhoneModelEvent> answer(PhoneModelRequest request) =>
       Stream.error(phoneModelTrouble(null)!);
 }
@@ -92,6 +122,7 @@ final class NoPhoneModel implements PhoneModel {
 @immutable
 final class PhoneModelRequest {
   const PhoneModelRequest({
+    required this.model,
     required this.system,
     required this.turns,
     this.tools = const [],
@@ -99,6 +130,7 @@ final class PhoneModelRequest {
     this.maxOutputTokens,
   });
 
+  final ModelRef model;
   final String system;
 
   /// Ends with what the user said or with what a tool returned.
@@ -211,10 +243,13 @@ const String phoneModelBackgroundCode = 'phone_model_background';
 const String phoneModelLanguageCode = 'phone_model_language';
 
 /// Why a model in [state] cannot answer, or null when it can.
-LlmException? phoneModelTrouble(PhoneModelState? state) {
+LlmException? phoneModelTrouble(
+  PhoneModelState? state, {
+  String provider = phoneProviderId,
+}) {
   final (code, message) = switch (state?.readiness) {
     PhoneModelReadiness.ready => (null, ''),
-    null => (phoneModelNoneCode, 'This phone has no model of its own.'),
+    null => (phoneModelNoneCode, 'This phone does not have the model.'),
     PhoneModelReadiness.off => (
       phoneModelOffCode,
       '${state!.name} is turned off in the settings of the phone.',
@@ -233,7 +268,7 @@ LlmException? phoneModelTrouble(PhoneModelState? state) {
       : LlmException(
           LlmFailure.notConfigured,
           message,
-          provider: phoneProviderId,
+          provider: state?.provider ?? provider,
           model: state?.id,
           code: code,
         );

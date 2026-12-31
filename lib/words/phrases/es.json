@@ -1506,5 +1506,6 @@
   "The AI of this phone is not downloaded yet. Download it under AI account, or choose another model.": "La IA de este teléfono aún no está descargada. Descárgala en “Cuenta de IA” o elige otro modelo.",
   "The phone is still downloading its AI. Try again in a few minutes.": "El teléfono aún está descargando su IA. Inténtalo de nuevo en unos minutos.",
   "The AI of this phone only answers while FlutterClaw is on the screen. Open the app, or choose another model for messages that come in the meantime.": "La IA de este teléfono solo responde mientras FlutterClaw está en pantalla. Abre la app o elige otro modelo para los mensajes que lleguen mientras tanto.",
-  "The AI of this phone does not speak this language. Choose another model.": "La IA de este teléfono no habla este idioma. Elige otro modelo."
+  "The AI of this phone does not speak this language. Choose another model.": "La IA de este teléfono no habla este idioma. Elige otro modelo.",
+  "Models on this phone": "Modelos en este teléfono"
 }
