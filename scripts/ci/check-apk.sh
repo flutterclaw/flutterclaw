@@ -9,7 +9,7 @@
 set -euo pipefail
 
 apk=${1:?usage: check-apk.sh <apk>}
-release=98
+release=145
 debug=175
 
 sdk=${ANDROID_HOME:-${ANDROID_SDK_ROOT:?ANDROID_HOME is not set}}
