@@ -184,6 +184,7 @@ extension PhoneAccess on Phone {
           Obstacle.needsScreen,
           'The user has not decided yet whether the app may use '
           '${ability.words}. Ask them to open FlutterClaw and try again.',
+          toAllow: ability,
         );
       }
       state = await request(ability);
@@ -209,6 +210,7 @@ extension PhoneAccess on Phone {
         Obstacle.needsScreen,
         '$steps FlutterClaw opens the right page when they tap '
         '${ability.words} under "What agents can use".',
+        toAllow: ability,
       );
     }
     if (await showWayTo(ability) == PermissionState.granted) return;

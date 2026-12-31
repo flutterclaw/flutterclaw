@@ -43,6 +43,9 @@ enum AppNews {
   /// They do not work any more, or could not start.
   stopped,
 
+  /// An agent needs a permission that only the app on the screen can ask for.
+  permission,
+
   /// Android does not let them be reached now.
   unreachable,
 
@@ -63,8 +66,9 @@ enum AppNews {
 /// Every notification of the app comes from here: those of the agents of this
 /// phone, those about other machines, and those that show work in progress.
 ///
-/// None appears while the app is on the screen. What the user should know then
-/// is on the screen too, and nothing may cover what they are doing.
+/// While the app is on the screen, only the end of a routine appears: it comes
+/// by itself, on no page the user looks at. Everything else they should know
+/// then is on the screen too, and nothing may cover what they are doing.
 final class NoticeCenter implements HostNotifier {
   NoticeCenter(
     NativeNotices native, {
@@ -235,7 +239,7 @@ final class NoticeCenter implements HostNotifier {
     if (notice.promptId != null || _isOfSender(notice.id)) {
       return _needs.show(notice);
     }
-    if (!_isForeground()) {
+    if (!_isForeground() || _isUnseenRoutine(notice)) {
       _board.show(_maker.ofHost(notice));
     } else if (notice.id.startsWith(NoticeMaker.channelNotice)) {
       _later[notice.id] = notice;
@@ -249,8 +253,19 @@ final class NoticeCenter implements HostNotifier {
   /// The user waits for an answer in [chat], and has no page of it open.
   void expectReply(ChatRef chat) => _replies.expect(chat);
 
-  /// The user is reading [chat], so there is nothing to tell about it.
-  void chatOpened(ChatRef chat) => _board.dismissThread('$chat');
+  /// The chat on the screen, if there is one.
+  ChatRef? _front;
+
+  /// The user is reading [chat], so there is nothing to tell about it. Null
+  /// when no chat is on the screen.
+  void chatInFront(ChatRef? chat) {
+    _front = chat;
+    if (chat != null) _board.dismissThread('$chat');
+  }
+
+  bool _isUnseenRoutine(HostNotice notice) =>
+      notice.id.startsWith(NoticeMaker.routineNotice) &&
+      (notice.sessionId == null || notice.sessionId != _front?.chatId);
 
   /// Nothing the notifications tell about exists any more.
   void clear() => _board.clear();

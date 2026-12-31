@@ -316,6 +316,10 @@
   "@accountsAboutNous": {
     "description": "One line about an AI provider. All keys with About are of this kind"
   },
+  "accountsAboutOpencode": "A monthly plan with many open models",
+  "@accountsAboutOpencode": {
+    "description": "One line about an AI provider"
+  },
   "accountsAboutChatgpt": "Uses the ChatGPT plan you already have",
   "@accountsAboutChatgpt": {
     "description": "Plan: a subscription."
@@ -7683,6 +7687,10 @@
       }
     }
   },
+  "emailGoogle": "Sign in with Google",
+  "emailGoogleText": "For Gmail: no password to copy. FlutterClaw can then read, sort and send your mail.",
+  "emailGoogleAgain": "Sign in with Google again",
+  "emailGoogleExpired": "Google no longer lets FlutterClaw into this account. Sign in with Google again.",
   "inboxNeedsYou": "Needs you",
   "@inboxNeedsYou": {
     "description": "Header above several requests and questions of agents and people that wait for the user"
@@ -9257,26 +9265,17 @@
     "description": "In the list of what runs on the lock screen"
   },
   "noticeRunFailed": "It didn’t finish",
-  "noticeStandby": "{agent} is here for you",
-  "@noticeStandby": {
-    "description": "Title of the permanent notification of Android and of what the lock screen of an iPhone shows all day. Warm and calm: the agent can be asked at any time",
-    "placeholders": {
-      "agent": {
-        "type": "String"
-      }
-    }
-  },
-  "noticeStandbyAll": "Your agents are here for you",
+  "noticeStandbyAll": "FlutterClaw is running",
   "@noticeStandbyAll": {
     "description": "The same, while the app has just started and does not know the agents yet"
   },
-  "noticeStandbyText": "Just ask, any time.",
+  "noticeStandbyText": "Your agents can answer.",
   "@noticeStandbyText": {
-    "description": "Below noticeStandby, when nothing is planned. Keep it under 30 characters, or it is cut off"
+    "description": "Below noticeStandbyAll, when nothing is planned. Keep it under 30 characters, or it is cut off"
   },
   "noticeStandbyNext": "Next: {time} · {routine}",
   "@noticeStandbyNext": {
-    "description": "Below noticeStandby: when the agent does something by itself next, and what. The time first: the end is cut off where there is little room",
+    "description": "Below noticeStandbyAll: when the agent does something by itself next, and what. The time first: the end is cut off where there is little room",
     "placeholders": {
       "routine": {
         "type": "String",
@@ -9425,6 +9424,16 @@
   "@noticeUnreachableApple": {
     "description": "Below noticeUnreachable, on an iPhone"
   },
+  "noticePermission": "Allow this on your phone",
+  "noticePermissionText": "An agent needs access to {what}. Open FlutterClaw to allow it.",
+  "@noticePermissionText": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeStandbyNoAccount": "No AI account is connected.",
   "phoneReady": "Ready",
   "@phoneReady": {
     "description": "State of this phone as a machine: its agents can be used"

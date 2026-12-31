@@ -36,8 +36,10 @@
   "noticeUnreachable": "Ваши агенты недоступны",
   "noticeUnreachableText": "Сейчас Android не даёт FlutterClaw запуститься самостоятельно. Он попробует снова позже. Если открыть приложение один раз, агенты сразу станут доступны.",
   "noticeUnreachableApple": "Сейчас iOS не даёт FlutterClaw работать в фоне. Откройте приложение один раз, и агенты снова будут отвечать.",
-  "noticeStandby": "{agent}: всегда на связи",
-  "noticeStandbyAll": "Ваши агенты всегда на связи",
-  "noticeStandbyText": "Просто спросите.",
-  "noticeStandbyNext": "Далее: {time} · {routine}"
+  "noticeStandbyAll": "FlutterClaw работает",
+  "noticeStandbyText": "Ваши агенты могут отвечать.",
+  "noticeStandbyNext": "Далее: {time} · {routine}",
+  "noticePermission": "Нужно ваше разрешение",
+  "noticePermissionText": "Агенту нужен доступ: {what}. Откройте FlutterClaw, чтобы разрешить.",
+  "noticeStandbyNoAccount": "Нет аккаунта ИИ."
 }

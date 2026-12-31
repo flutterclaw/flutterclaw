@@ -742,6 +742,12 @@ abstract class Words {
   /// **'From the makers of Hermes, with models of many providers'**
   String get accountsAboutNous;
 
+  /// One line about an AI provider
+  ///
+  /// In en, this message translates to:
+  /// **'A monthly plan with many open models'**
+  String get accountsAboutOpencode;
+
   /// Plan: a subscription.
   ///
   /// In en, this message translates to:
@@ -11698,6 +11704,30 @@ abstract class Words {
   /// **'It says: {text}'**
   String emailSays(String text);
 
+  /// No description provided for @emailGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google'**
+  String get emailGoogle;
+
+  /// No description provided for @emailGoogleText.
+  ///
+  /// In en, this message translates to:
+  /// **'For Gmail: no password to copy. FlutterClaw can then read, sort and send your mail.'**
+  String get emailGoogleText;
+
+  /// No description provided for @emailGoogleAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google again'**
+  String get emailGoogleAgain;
+
+  /// No description provided for @emailGoogleExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Google no longer lets FlutterClaw into this account. Sign in with Google again.'**
+  String get emailGoogleExpired;
+
   /// Header above several requests and questions of agents and people that wait for the user
   ///
   /// In en, this message translates to:
@@ -14086,25 +14116,19 @@ abstract class Words {
   /// **'It didn’t finish'**
   String get noticeRunFailed;
 
-  /// Title of the permanent notification of Android and of what the lock screen of an iPhone shows all day. Warm and calm: the agent can be asked at any time
-  ///
-  /// In en, this message translates to:
-  /// **'{agent} is here for you'**
-  String noticeStandby(String agent);
-
   /// The same, while the app has just started and does not know the agents yet
   ///
   /// In en, this message translates to:
-  /// **'Your agents are here for you'**
+  /// **'FlutterClaw is running'**
   String get noticeStandbyAll;
 
-  /// Below noticeStandby, when nothing is planned. Keep it under 30 characters, or it is cut off
+  /// Below noticeStandbyAll, when nothing is planned. Keep it under 30 characters, or it is cut off
   ///
   /// In en, this message translates to:
-  /// **'Just ask, any time.'**
+  /// **'Your agents can answer.'**
   String get noticeStandbyText;
 
-  /// Below noticeStandby: when the agent does something by itself next, and what. The time first: the end is cut off where there is little room
+  /// Below noticeStandbyAll: when the agent does something by itself next, and what. The time first: the end is cut off where there is little room
   ///
   /// In en, this message translates to:
   /// **'Next: {time} · {routine}'**
@@ -14247,6 +14271,24 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.'**
   String get noticeUnreachableApple;
+
+  /// No description provided for @noticePermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow this on your phone'**
+  String get noticePermission;
+
+  /// No description provided for @noticePermissionText.
+  ///
+  /// In en, this message translates to:
+  /// **'An agent needs access to {what}. Open FlutterClaw to allow it.'**
+  String noticePermissionText(String what);
+
+  /// No description provided for @noticeStandbyNoAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'No AI account is connected.'**
+  String get noticeStandbyNoAccount;
 
   /// State of this phone as a machine: its agents can be used
   ///

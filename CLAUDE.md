@@ -2,6 +2,14 @@
 
 Guidance for working in this repository.
 
+## This repository is public
+
+Anybody can read everything that is committed here, also in the history. Never commit, and never put into a commit message, a pull
+request or an issue: keys, tokens, passwords, client secrets, signing files, ids of private projects, accounts or devices,
+addresses of private servers, or personal data of anybody (names, addresses, messages, screenshots of a real phone). What a
+build needs and may not be public comes from a file that `.gitignore` lists, and the app works without it. Look at
+`git diff` before every commit. In doubt, leave it out and ask.
+
 ## What this is
 
 FlutterClaw is an AI agent that lives on a phone, for Android and iOS. The phone is also a gateway:

@@ -344,6 +344,9 @@ class WordsKo extends Words {
   String get accountsAboutNous => 'Hermes 개발사, 여러 제공업체의 모델 제공';
 
   @override
+  String get accountsAboutOpencode => '여러 공개 모델을 쓰는 월정액 요금제';
+
+  @override
   String get accountsAboutChatgpt => '이미 쓰는 ChatGPT 요금제 사용';
 
   @override
@@ -7072,6 +7075,20 @@ class WordsKo extends Words {
   }
 
   @override
+  String get emailGoogle => 'Google로 로그인';
+
+  @override
+  String get emailGoogleText =>
+      'Gmail용: 비밀번호를 복사할 필요가 없습니다. 로그인하면 FlutterClaw가 메일을 읽고, 정리하고, 보낼 수 있습니다.';
+
+  @override
+  String get emailGoogleAgain => 'Google로 다시 로그인';
+
+  @override
+  String get emailGoogleExpired =>
+      'Google이 더 이상 FlutterClaw의 이 계정 접속을 허용하지 않습니다. Google로 다시 로그인하세요.';
+
+  @override
   String get inboxNeedsYou => '확인 필요';
 
   @override
@@ -8574,15 +8591,10 @@ class WordsKo extends Words {
   String get noticeRunFailed => '끝내지 못함';
 
   @override
-  String noticeStandby(String agent) {
-    return '$agent, 여기 있어요';
-  }
+  String get noticeStandbyAll => 'FlutterClaw 작동 중';
 
   @override
-  String get noticeStandbyAll => '에이전트가 여기 있어요';
-
-  @override
-  String get noticeStandbyText => '언제든 물어보세요.';
+  String get noticeStandbyText => '에이전트가 답할 수 있습니다.';
 
   @override
   String noticeStandbyNext(String routine, String time) {
@@ -8675,6 +8687,17 @@ class WordsKo extends Words {
   @override
   String get noticeUnreachableApple =>
       '지금은 iOS가 FlutterClaw의 백그라운드 작동을 허용하지 않아요. 앱을 한 번 열면 에이전트가 다시 답해요.';
+
+  @override
+  String get noticePermission => '권한이 필요합니다';
+
+  @override
+  String noticePermissionText(String what) {
+    return '에이전트에 다음 접근 권한이 필요합니다: $what. FlutterClaw를 열어 허용하세요.';
+  }
+
+  @override
+  String get noticeStandbyNoAccount => '연결된 AI 계정이 없습니다.';
 
   @override
   String get phoneReady => '준비됨';

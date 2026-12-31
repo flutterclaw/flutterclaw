@@ -23,6 +23,13 @@ abstract interface class Mail {
   /// Otherwise [MailTrouble.mailFault] of the [Trouble] says why.
   Future<MailAccount> connect(MailSignUp entered);
 
+  /// Whether this build can sign in to Gmail with Google.
+  bool get offersGoogle;
+
+  /// Shows Google's page and adds the account that was chosen there, or renews
+  /// its sign-in. Null when the user closed the page. Fails like [connect].
+  Future<MailAccount?> signInWithGoogle({String name = ''});
+
   /// Changes how the owner is called in what is sent.
   Future<void> rename(String id, String name);
 

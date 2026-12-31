@@ -354,6 +354,9 @@ class WordsHi extends Words {
       'Hermes बनाने वालों की ओर से, कई प्रोवाइडर के मॉडल के साथ';
 
   @override
+  String get accountsAboutOpencode => 'कई खुले मॉडल वाला मासिक प्लान';
+
+  @override
   String get accountsAboutChatgpt =>
       'आपके पहले से मौजूद ChatGPT प्लान का इस्तेमाल';
 
@@ -7253,6 +7256,20 @@ class WordsHi extends Words {
   }
 
   @override
+  String get emailGoogle => 'Google से साइन इन करें';
+
+  @override
+  String get emailGoogleText =>
+      'Gmail के लिए: कोई पासवर्ड कॉपी नहीं करना। इसके बाद FlutterClaw आपके ईमेल पढ़, छाँट और भेज सकता है।';
+
+  @override
+  String get emailGoogleAgain => 'Google से फिर साइन इन करें';
+
+  @override
+  String get emailGoogleExpired =>
+      'Google अब FlutterClaw को इस खाते में नहीं आने देता। Google से फिर साइन इन करें।';
+
+  @override
   String get inboxNeedsYou => 'आपकी ज़रूरत है';
 
   @override
@@ -8800,15 +8817,10 @@ class WordsHi extends Words {
   String get noticeRunFailed => 'यह पूरा नहीं हुआ';
 
   @override
-  String noticeStandby(String agent) {
-    return '$agent आपके लिए हाज़िर है';
-  }
+  String get noticeStandbyAll => 'FlutterClaw चल रहा है';
 
   @override
-  String get noticeStandbyAll => 'आपके एजेंट आपके लिए हाज़िर हैं';
-
-  @override
-  String get noticeStandbyText => 'बस पूछें, कभी भी।';
+  String get noticeStandbyText => 'आपके एजेंट जवाब दे सकते हैं।';
 
   @override
   String noticeStandbyNext(String routine, String time) {
@@ -8903,6 +8915,17 @@ class WordsHi extends Words {
   @override
   String get noticeUnreachableApple =>
       'iOS अभी FlutterClaw को बैकग्राउंड में काम नहीं करने देता। ऐप एक बार खोलें, और आपके एजेंट फिर जवाब देने लगेंगे।';
+
+  @override
+  String get noticePermission => 'आपकी अनुमति चाहिए';
+
+  @override
+  String noticePermissionText(String what) {
+    return 'एक एजेंट को इस तक पहुँच चाहिए: $what. अनुमति देने के लिए FlutterClaw खोलें।';
+  }
+
+  @override
+  String get noticeStandbyNoAccount => 'कोई AI खाता नहीं जुड़ा है।';
 
   @override
   String get phoneReady => 'तैयार';

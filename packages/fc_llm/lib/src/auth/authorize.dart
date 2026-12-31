@@ -4,6 +4,7 @@ import '../provider/provider.dart';
 import '../transport/bedrock.dart';
 import '../transport/route_call.dart';
 import '../wire/sigv4.dart';
+import 'opencode_auth.dart';
 
 /// Adds the credential of [call] and the headers of its provider.
 ///
@@ -33,7 +34,11 @@ WireRequest authorize(WireRequest request, RouteCall call, DateTime now) {
   }
   return withProfile.withHeaders(switch (credential.kind) {
     CredentialKind.awsKeys => _signature(withProfile, call, credential, now),
-    CredentialKind.oauth => {'authorization': 'Bearer ${credential.secret}'},
+    CredentialKind.oauth => {
+      'authorization': 'Bearer ${credential.secret}',
+      // The workspace that was chosen at the sign-in, as its program sends it.
+      if (OpenCodeAuth.owns(credential)) 'x-org-id': ?credential.accountId,
+    },
     CredentialKind.apiKey => switch (call.provider.wire) {
       WireFormat.anthropicMessages => {'x-api-key': credential.secret},
       WireFormat.gemini => {'x-goog-api-key': credential.secret},

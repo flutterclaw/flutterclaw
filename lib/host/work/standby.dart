@@ -22,8 +22,8 @@ typedef Standby = ({
 });
 
 /// What the phone says about [standby] on its lock screen and among the
-/// notifications, all day long. So it speaks of the agent and of what comes, and
-/// neither of a server nor of connections.
+/// notifications, all day long. Above all it tells whether the app works, for
+/// whichever agent is asked, so it names none. Then it says what comes.
 ///
 /// Nothing corrects the words at midnight, see `When.lasting`. Without a
 /// [standby] the app has only just started and does not know its agents yet.
@@ -36,11 +36,14 @@ NativeServiceNotice noticeOfStandby(Standby? standby, Words words, When when) {
     );
   }
   final next = _nextOf(standby, words, when);
+  final about = standby.canAnswer
+      ? words.noticeStandbyText
+      : words.noticeStandbyNoAccount;
   return NativeServiceNotice(
-    title: words.noticeStandby(standby.name),
-    text: next ?? words.noticeStandbyText,
+    title: words.noticeStandbyAll,
+    text: next ?? about,
     // The name of a routine can tell a stranger more than its owner likes.
-    publicText: next == null ? null : words.noticeStandbyText,
+    publicText: next == null ? null : about,
     usesMicrophone: false,
     isLasting: true,
     askLabel: standby.canAnswer ? words.bootAsk : null,

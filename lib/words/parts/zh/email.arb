@@ -52,5 +52,9 @@
   "emailFaultRefused": "{server} 不接受。",
   "emailFaultStrange": "{server} 返回的内容不是电子邮件。请检查服务器的地址和端口。",
   "emailFaultSending": "可以收信，但无法发信。",
-  "emailSays": "服务器提示：{text}"
+  "emailSays": "服务器提示：{text}",
+  "emailGoogle": "使用 Google 账号登录",
+  "emailGoogleText": "适用于 Gmail：无需复制密码。登录后，FlutterClaw 可以读取、整理和发送你的邮件。",
+  "emailGoogleAgain": "重新使用 Google 账号登录",
+  "emailGoogleExpired": "Google 不再允许 FlutterClaw 访问此账号。请重新使用 Google 账号登录。"
 }

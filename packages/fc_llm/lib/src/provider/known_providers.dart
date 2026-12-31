@@ -30,6 +30,20 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
     defaultModel: 'z-ai/glm-5.3',
   ),
   ProviderInfo(
+    id: 'opencode-go',
+    name: 'OpenCode Go',
+    summary: 'A monthly plan with many open models for agents.',
+    baseUrl: Uri.parse('https://opencode.ai/inference/go/openai/v1'),
+    wire: WireFormat.openAiChat,
+    auth: const [AuthMethod.deviceCode, AuthMethod.apiKey],
+    keyUrl: Uri.parse('https://opencode.ai/console'),
+    billingUrl: Uri.parse('https://opencode.ai/console'),
+    keyHint: 'oc_sk_…',
+    defaultModel: 'glm-5.3',
+    // It passes on the models of American companies.
+    isOfferedInChina: false,
+  ),
+  ProviderInfo(
     id: 'chatgpt',
     name: 'ChatGPT plan',
     summary: 'Uses the ChatGPT plan you already have.',

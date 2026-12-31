@@ -36,8 +36,10 @@
   "noticeUnreachable": "Seus agentes não estão acessíveis",
   "noticeUnreachableText": "O Android não deixa o FlutterClaw iniciar sozinho agora. Ele tenta de novo mais tarde. Se você abrir o app uma vez, seus agentes voltam a ficar acessíveis na hora.",
   "noticeUnreachableApple": "O iOS não deixa o FlutterClaw trabalhar em segundo plano agora. Abra o app uma vez, e seus agentes voltam a responder.",
-  "noticeStandby": "{agent} está aqui para você",
-  "noticeStandbyAll": "Seus agentes estão aqui para você",
-  "noticeStandbyText": "É só pedir, a qualquer hora.",
-  "noticeStandbyNext": "Próxima: {time} · {routine}"
+  "noticeStandbyAll": "O FlutterClaw está funcionando",
+  "noticeStandbyText": "Seus agentes podem responder.",
+  "noticeStandbyNext": "Próxima: {time} · {routine}",
+  "noticePermission": "Falta a sua permissão",
+  "noticePermissionText": "Um agente precisa de acesso a: {what}. Abra o FlutterClaw para permitir.",
+  "noticeStandbyNoAccount": "Nenhuma conta de IA conectada."
 }

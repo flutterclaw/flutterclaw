@@ -128,6 +128,17 @@ void main() {
       expect(f.host.notifier.visible.values.single.body, 'Rain at noon');
     });
 
+    test('without a chat notifies when it has failed', () async {
+      f.cron.start();
+      final job = await create(hourly);
+      await pass(const Duration(hours: 1));
+      await finish(text: '[CRON_FAILURE] No calendar.');
+      expect(last(job).status, 'error');
+      final notice = f.host.notifier.visible.values.single;
+      expect(notice.kind, NoticeKind.failure);
+      expect(notice.body, last(job).error);
+    });
+
     test('does not start while the one before is going', () async {
       f.cron.start();
       final job = await create(hourly);

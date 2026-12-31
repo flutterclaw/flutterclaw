@@ -16,6 +16,7 @@ const Map<String, String> _names = {
   'groq': 'groq',
   'mistral': 'mistral',
   'ollama-cloud': 'ollama-cloud',
+  'opencode-go': 'opencode-go',
   'amazon-bedrock': 'bedrock',
 };
 

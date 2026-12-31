@@ -350,6 +350,9 @@ class WordsTh extends Words {
       'จากผู้สร้าง Hermes มีโมเดลจากผู้ให้บริการหลายราย';
 
   @override
+  String get accountsAboutOpencode => 'แพ็กเกจรายเดือนที่มีโมเดลเปิดมากมาย';
+
+  @override
   String get accountsAboutChatgpt => 'ใช้แพ็กเกจ ChatGPT ที่คุณมีอยู่แล้ว';
 
   @override
@@ -7185,6 +7188,20 @@ class WordsTh extends Words {
   }
 
   @override
+  String get emailGoogle => 'ลงชื่อเข้าใช้ด้วย Google';
+
+  @override
+  String get emailGoogleText =>
+      'สำหรับ Gmail: ไม่ต้องคัดลอกรหัสผ่าน จากนั้น FlutterClaw จะอ่าน จัดเรียง และส่งอีเมลของคุณได้';
+
+  @override
+  String get emailGoogleAgain => 'ลงชื่อเข้าใช้ด้วย Google อีกครั้ง';
+
+  @override
+  String get emailGoogleExpired =>
+      'Google ไม่ให้ FlutterClaw เข้าบัญชีนี้แล้ว โปรดลงชื่อเข้าใช้ด้วย Google อีกครั้ง';
+
+  @override
   String get inboxNeedsYou => 'รอคุณอยู่';
 
   @override
@@ -8711,15 +8728,10 @@ class WordsTh extends Words {
   String get noticeRunFailed => 'ทำไม่เสร็จ';
 
   @override
-  String noticeStandby(String agent) {
-    return '$agent พร้อมช่วยคุณ';
-  }
+  String get noticeStandbyAll => 'FlutterClaw กำลังทำงาน';
 
   @override
-  String get noticeStandbyAll => 'เอเจนต์ของคุณพร้อมช่วยคุณ';
-
-  @override
-  String get noticeStandbyText => 'ถามได้ทุกเมื่อ';
+  String get noticeStandbyText => 'เอเจนต์ของคุณตอบได้';
 
   @override
   String noticeStandbyNext(String routine, String time) {
@@ -8814,6 +8826,17 @@ class WordsTh extends Words {
   @override
   String get noticeUnreachableApple =>
       'ตอนนี้ iOS ไม่ให้ FlutterClaw ทำงานในเบื้องหลัง เปิดแอปหนึ่งครั้ง แล้วเอเจนต์ของคุณจะตอบได้อีก';
+
+  @override
+  String get noticePermission => 'ต้องการการอนุญาตจากคุณ';
+
+  @override
+  String noticePermissionText(String what) {
+    return 'เอเจนต์ต้องการเข้าถึง: $what เปิด FlutterClaw เพื่ออนุญาต';
+  }
+
+  @override
+  String get noticeStandbyNoAccount => 'ยังไม่มีบัญชี AI';
 
   @override
   String get phoneReady => 'พร้อม';

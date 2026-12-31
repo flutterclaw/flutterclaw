@@ -59,7 +59,7 @@ final List<(RegExp, String Function(Match))> _rules = [
   // Well-known token shapes, wherever they appear.
   (
     RegExp(
-      r'\b(?:sk-[A-Za-z0-9_-]{12,}|xai-[A-Za-z0-9_-]{20,}|xox[a-eprs]-[A-Za-z0-9-]{10,}|xapp-[A-Za-z0-9-]{10,}|'
+      r'\b(?:sk-[A-Za-z0-9_-]{12,}|oc_sk_[A-Za-z0-9_-]{16,}|xai-[A-Za-z0-9_-]{20,}|xox[a-eprs]-[A-Za-z0-9-]{10,}|xapp-[A-Za-z0-9-]{10,}|'
       r'gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AIza[0-9A-Za-z_-]{30,}|'
       r'gsk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,}|nvapi-[A-Za-z0-9_-]{20,}|'
       r'pplx-[A-Za-z0-9]{20,}|tvly-[A-Za-z0-9-]{12,}|glpat-[A-Za-z0-9_-]{15,}|'

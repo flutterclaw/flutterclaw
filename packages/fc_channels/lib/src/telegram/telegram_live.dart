@@ -54,13 +54,7 @@ final class TelegramLive {
         // The newest part is what the user is waiting for. No text shows
         // "Thinking…".
         final shown = parts.isEmpty ? const RichText('') : parts.last;
-        await _requests.must('sendMessageDraft', {
-          ..._requests.chat(target),
-          'draft_id': id,
-          'text': shown.text,
-          'entities': telegramEntities(shown),
-          'can_stop': true,
-        }, cancel);
+        await _draft(target, id, shown, cancel);
         return 'd:$id';
       }
       if (parts.isEmpty) return current;
@@ -94,6 +88,32 @@ final class TelegramLive {
         error.reason,
         fault: ChannelFault.unreachable,
       );
+    }
+  }
+
+  /// A frame of a draft may be lost: the next one has all of it. So a refused
+  /// one is tried without formatting, which half-written text can break, and
+  /// one that comes too soon is left out.
+  Future<void> _draft(
+    DeliveryTarget target,
+    int id,
+    RichText shown,
+    CancelToken cancel,
+  ) async {
+    Future<TelegramReply> frame({required bool isPlain}) =>
+        _requests.call('sendMessageDraft', {
+          ..._requests.chat(target),
+          'draft_id': id,
+          'text': shown.text,
+          if (!isPlain) 'entities': telegramEntities(shown),
+          'can_stop': true,
+        }, cancel);
+    var reply = await frame(isPlain: false);
+    if (reply is TelegramError && reply.problem.retryAfter == null) {
+      reply = await frame(isPlain: true);
+    }
+    if (reply is TelegramError && reply.problem.retryAfter == null) {
+      throw reply.problem;
     }
   }
 

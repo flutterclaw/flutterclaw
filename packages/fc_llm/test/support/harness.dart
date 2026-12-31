@@ -179,6 +179,7 @@ final class Harness {
         drainLimit: const Duration(milliseconds: 30),
         openRouterSite: authOrigin ?? 'http://127.0.0.1:9',
         chatGptIssuer: authOrigin ?? 'http://127.0.0.1:9',
+        openCodeOrigin: authOrigin ?? 'http://127.0.0.1:9',
         modelsUrl: modelsUrl ?? 'http://127.0.0.1:9/api.json',
       ),
     );

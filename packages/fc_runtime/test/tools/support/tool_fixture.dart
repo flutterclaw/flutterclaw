@@ -22,6 +22,7 @@ import 'package:fc_runtime/src/store/state_store.dart';
 import 'package:fc_runtime/src/store/subagent_store.dart';
 import 'package:fc_runtime/src/tools/registry.dart';
 import 'package:fc_runtime/testing.dart';
+import 'package:http/http.dart' show Client;
 import 'package:http/testing.dart';
 import 'package:test/test.dart';
 
@@ -90,6 +91,7 @@ final class ToolFixture {
     required this.models,
     required this.clock,
     MailNetwork network = const MailNetwork(),
+    Client? http,
   }) {
     kernel = Kernel(
       identity: RuntimeIdentity(
@@ -102,7 +104,9 @@ final class ToolFixture {
       ),
       store: StateStore.memory(home: '${directory.path}/home'),
       host: host,
-      http: MockClient((_) => throw StateError('Tools use their own client')),
+      http:
+          http ??
+          MockClient((_) => throw StateError('Tools use their own client')),
       clock: clock,
       random: Random(1),
     );
@@ -146,6 +150,7 @@ final class ToolFixture {
     FakeModels? models,
     ManualClock? clock,
     MailNetwork network = const MailNetwork(),
+    Client? http,
   }) {
     final directory = Directory.systemTemp.createTempSync('fc_tools_');
     addTearDown(() => directory.deleteSync(recursive: true));
@@ -158,6 +163,7 @@ final class ToolFixture {
       models: models ?? FakeModels(),
       clock: clock ?? ManualClock(DateTime.utc(2027, 1, 4, 9)),
       network: network,
+      http: http,
     );
     addTearDown(() async {
       await fixture.tools.close();

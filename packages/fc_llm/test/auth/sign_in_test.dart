@@ -60,6 +60,69 @@ void main() {
     return harness;
   }
 
+  group('OpenCode', () {
+    final provider = providerAt(
+      Uri.parse('https://opencode.ai/inference/go/openai/v1'),
+      id: 'opencode-go',
+    );
+    Reply asked() => Reply.json(const {
+      'device_code': 'dc1',
+      'user_code': 'ABCD-EFGH',
+      'verification_uri_complete': '/console/device?user_code=ABCD-EFGH',
+      'interval': 0,
+    });
+    Reply token(String access) => Reply.json({
+      'access_token': access,
+      'refresh_token': 'r-$access',
+      'expires_in': 3600,
+      'org_id': 'org1',
+    });
+    Reply said(String error) => Reply.json({'error': error}, status: 400);
+
+    test('shows a code and asks until the user approved', () async {
+      auth.replies.addAll([
+        asked(),
+        said('authorization_pending'),
+        token('a1'),
+      ]);
+      final h = harness(provider);
+      final signIn = await h.router.startSignIn(provider);
+      expect(signIn.userCode, 'ABCD-EFGH');
+      expect(
+        '${signIn.url}',
+        '${auth.origin}/console/device?user_code=ABCD-EFGH',
+      );
+
+      final credential = await h.router.finishSignIn(signIn.id);
+      expect(credential.secret, 'a1');
+      expect(credential.refreshToken, 'r-a1');
+      expect(credential.kind, CredentialKind.oauth);
+      expect(credential.host, 'opencode.ai');
+      expect(auth.seen.last.json['device_code'], 'dc1');
+    });
+
+    test('goes on asking when the service has a bad moment', () async {
+      auth.replies.addAll([
+        asked(),
+        Reply.json(const {}, status: 503),
+        token('a1'),
+      ]);
+      final h = harness(provider);
+      final signIn = await h.router.startSignIn(provider);
+      expect((await h.router.finishSignIn(signIn.id)).secret, 'a1');
+    });
+
+    test('says that the user declined', () async {
+      auth.replies.addAll([asked(), said('access_denied')]);
+      final h = harness(provider);
+      final signIn = await h.router.startSignIn(provider);
+      await expectLater(
+        h.router.finishSignIn(signIn.id),
+        failsWith(LlmFailure.cancelled),
+      );
+    });
+  });
+
   group('OpenRouter', () {
     final provider = providerAt(
       Uri.parse('https://openrouter.ai/api/v1'),
@@ -430,6 +493,44 @@ void main() {
       'access_token': accessToken(name),
       'refresh_token': 'refresh-2',
       'expires_in': 3600,
+    });
+
+    test('of OpenCode goes to OpenCode, with a key per conversation', () async {
+      final go = providerAt(
+        Uri.parse('https://opencode.ai/inference/go/openai/v1'),
+        id: 'opencode-go',
+      );
+      api.fallback = (_) => Reply.sse(sse(chatEvents, done: true));
+      auth.fallback = (_) => Reply.json(const {
+        'access_token': 'new',
+        'refresh_token': 'refresh-2',
+        'expires_in': 3600,
+      });
+      final h = harness(
+        go,
+        has: [
+          Credential(
+            id: 'opencode-1',
+            providerId: 'opencode-go',
+            host: go.host,
+            kind: CredentialKind.oauth,
+            secret: 'old',
+            refreshToken: 'refresh-1',
+            expiresAt: DateTime.utc(2027, 1, 4, 9, 1),
+            accountId: 'org1',
+          ),
+        ],
+        client: ReroutingClient('opencode.ai', api.url),
+      );
+      final outcome = await h.run(
+        ask(const [ModelRef('opencode-go', 'glm-5.3')]),
+      );
+      expect(outcome.errors, isEmpty);
+      expect(auth.seen.single.json['refresh_token'], 'refresh-1');
+      expect(api.seen.single.headers['authorization'], 'Bearer new');
+      expect(api.seen.single.headers['x-opencode-session'], isNotEmpty);
+      expect(api.seen.single.headers['x-org-id'], 'org1');
+      expect(h.store.saved.single.refreshToken, 'refresh-2');
     });
 
     test('happens once for many requests, before they are sent', () async {

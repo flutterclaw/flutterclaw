@@ -25,7 +25,9 @@ final class ShareTool extends PhoneTool {
       pathArguments: const ['paths'],
       description:
           'Open the share sheet with text and files of the workspace, for the '
-          'user to send or save them where they like.',
+          'user to send or save them where they like. It needs the app on the '
+          'screen: to give a file to somebody who writes from a messenger, '
+          'attach it to your answer with send_message instead.',
       parameters: schema({
         'text': string(),
         'subject': string('For apps that have one, such as e-mail'),

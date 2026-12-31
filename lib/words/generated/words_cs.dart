@@ -361,6 +361,9 @@ class WordsCs extends Words {
       'Od tvůrců Hermes, s modely od mnoha poskytovatelů';
 
   @override
+  String get accountsAboutOpencode => 'Měsíční tarif s mnoha otevřenými modely';
+
+  @override
   String get accountsAboutChatgpt =>
       'Využívá předplatné ChatGPT, které už máte';
 
@@ -7308,6 +7311,20 @@ class WordsCs extends Words {
   }
 
   @override
+  String get emailGoogle => 'Přihlásit se přes Google';
+
+  @override
+  String get emailGoogleText =>
+      'Pro Gmail: žádné kopírování hesla. FlutterClaw pak může číst, třídit a odesílat vaši poštu.';
+
+  @override
+  String get emailGoogleAgain => 'Znovu se přihlásit přes Google';
+
+  @override
+  String get emailGoogleExpired =>
+      'Google už FlutterClaw do tohoto účtu nepouští. Přihlaste se znovu přes Google.';
+
+  @override
   String get inboxNeedsYou => 'Potřebují vás';
 
   @override
@@ -8863,15 +8880,10 @@ class WordsCs extends Words {
   String get noticeRunFailed => 'Nedokončilo se';
 
   @override
-  String noticeStandby(String agent) {
-    return '$agent je tu pro vás';
-  }
+  String get noticeStandbyAll => 'FlutterClaw běží';
 
   @override
-  String get noticeStandbyAll => 'Vaši agenti jsou tu pro vás';
-
-  @override
-  String get noticeStandbyText => 'Stačí se kdykoli zeptat.';
+  String get noticeStandbyText => 'Vaši agenti mohou odpovídat.';
 
   @override
   String noticeStandbyNext(String routine, String time) {
@@ -8967,6 +8979,17 @@ class WordsCs extends Words {
   @override
   String get noticeUnreachableApple =>
       'iOS teď nedovolí aplikaci FlutterClaw pracovat na pozadí. Jednou aplikaci otevřete a vaši agenti budou zase odpovídat.';
+
+  @override
+  String get noticePermission => 'Je potřeba vaše povolení';
+
+  @override
+  String noticePermissionText(String what) {
+    return 'Agent potřebuje přístup: $what. Otevřete FlutterClaw a povolte ho.';
+  }
+
+  @override
+  String get noticeStandbyNoAccount => 'Není připojen žádný účet AI.';
 
   @override
   String get phoneReady => 'Připraveno';

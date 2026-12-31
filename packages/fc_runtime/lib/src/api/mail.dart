@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_mail/fc_mail.dart';
 import 'package:meta/meta.dart';
 
+import 'google_sign_in.dart';
 import 'refusal.dart';
 
 /// What keeps an email account from working, so that an app can say it in its
@@ -76,6 +77,7 @@ final class MailAccount {
     this.imapUser,
     this.smtpUser,
     this.hasPassword = false,
+    this.signsInWithGoogle = false,
     this.fault,
   });
 
@@ -93,6 +95,10 @@ final class MailAccount {
   final String? smtpUser;
   final bool hasPassword;
 
+  /// Google was asked in place of the owner: there is no password to enter, and
+  /// [hasPassword] says that the sign-in is stored.
+  final bool signsInWithGoogle;
+
   /// Why it did not work the last time, since the app was started.
   final MailFault? fault;
 
@@ -104,13 +110,18 @@ final class MailAccount {
 @immutable
 final class MailSignUp {
   const MailSignUp({
-    required this.address,
+    this.address = '',
     this.password,
     this.name = '',
     this.imap,
     this.smtp,
     this.user,
+    this.google,
   });
+
+  /// Signs in with Google, which also says what the address is. Everything but
+  /// [name] is then left empty.
+  final GoogleGrant? google;
 
   final String address;
 

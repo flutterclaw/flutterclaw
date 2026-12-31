@@ -52,5 +52,9 @@
   "emailFaultRefused": "{server}에서 받아들이지 않았어요.",
   "emailFaultStrange": "{server}에서 이메일이 아닌 응답을 보냈어요. 서버의 주소와 포트를 확인하세요.",
   "emailFaultSending": "받기는 되지만 보내기는 안 돼요.",
-  "emailSays": "서버 응답: {text}"
+  "emailSays": "서버 응답: {text}",
+  "emailGoogle": "Google로 로그인",
+  "emailGoogleText": "Gmail용: 비밀번호를 복사할 필요가 없습니다. 로그인하면 FlutterClaw가 메일을 읽고, 정리하고, 보낼 수 있습니다.",
+  "emailGoogleAgain": "Google로 다시 로그인",
+  "emailGoogleExpired": "Google이 더 이상 FlutterClaw의 이 계정 접속을 허용하지 않습니다. Google로 다시 로그인하세요."
 }

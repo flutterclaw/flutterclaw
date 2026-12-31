@@ -83,5 +83,9 @@
   "emailFaultSending": "Reading works, but sending does not.",
   "@emailFaultSending": {"description": "Stands before what is wrong with the server for outgoing mail"},
   "emailSays": "It says: {text}",
-  "@emailSays": {"description": "text is what a server answered, often in English", "placeholders": {"text": {"type": "String"}}}
+  "@emailSays": {"description": "text is what a server answered, often in English", "placeholders": {"text": {"type": "String"}}},
+  "emailGoogle": "Sign in with Google",
+  "emailGoogleText": "For Gmail: no password to copy. FlutterClaw can then read, sort and send your mail.",
+  "emailGoogleAgain": "Sign in with Google again",
+  "emailGoogleExpired": "Google no longer lets FlutterClaw into this account. Sign in with Google again."
 }

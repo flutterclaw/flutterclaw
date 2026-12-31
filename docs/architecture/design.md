@@ -544,21 +544,28 @@ written there is a field. The keyboard comes with a touch on the field, and only
 the question is gone does the bar have the keys. An answer that did not arrive stands in the field again. Secrets are asked for only in the app.
 While the user writes, the other buttons make room, and the agent waits until the app below has the keys again.
 
+### A permission that is asked for while the app is closed
+
+The system asks for a permission only while the app is in front. So what an agent needed and could not ask for is kept
+(`PermissionWishes`), also across a restart: a notification says what is waiting, the next time the app is in front it asks, and
+the agent is told the steps to pass on to the user, who may be writing from a messenger.
+
 ### The permanent notification
 
 Android insists on one while the agents can be reached, and an iPhone has a Live Activity in its place. The user sees it all day,
-so it is company and not a status report:
+and above all reads there whether the app works:
 
 ```
  FlutterClaw
- Vera is here for you                       ◉
+ FlutterClaw is running                     ◉
  Next: 7:30 · Morning briefing
  Ask     Talk                 (opened up)
 ```
 
-- **Who**: the orb, the name and the color of the usual agent, if it lives on this phone, or of the first one that does.
+- **Who**: the title names no agent, because there can be several. The orb and the color are those of the usual agent, if it lives
+  on this phone, or of the first one that does.
 - **What**: the next routine of this phone. Those that run more often than once an hour do not count. Without one:
-  *Just ask, any time.* Nothing about a server, an address, connections or how long it has been running.
+  *Your agents can answer*, or that no AI account is connected. Nothing about a server, an address, connections or how long it has been running.
 - **When**: only the time within the next 24 hours, then the day of the week or the date. *Tomorrow* would be wrong after
   midnight, and nothing wakes the phone to correct a line.
 - **Ask** and **Talk** open a new chat with that agent and a conversation. They are not there without an account with which it can

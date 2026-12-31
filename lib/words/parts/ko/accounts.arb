@@ -47,6 +47,7 @@
   "accountsModelNoTools": "도구 사용 불가",
   "accountsAboutOpenrouter": "계정 하나로 수백 가지 모델",
   "accountsAboutNous": "Hermes 개발사, 여러 제공업체의 모델 제공",
+  "accountsAboutOpencode": "여러 공개 모델을 쓰는 월정액 요금제",
   "accountsAboutChatgpt": "이미 쓰는 ChatGPT 요금제 사용",
   "accountsAboutAnthropic": "Claude 모델, 사용량만큼 과금",
   "accountsAboutOpenai": "GPT 모델, 사용량만큼 과금",

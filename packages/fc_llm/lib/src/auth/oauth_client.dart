@@ -16,6 +16,14 @@ final class OAuthClient {
   final LlmHttp _http;
   final Clock _clock;
 
+  /// Answers of a sign-in with a device code that is not decided, or over.
+  static const Set<String> _waiting = {
+    'authorization_pending',
+    'slow_down',
+    'access_denied',
+    'expired_token',
+  };
+
   /// The login is over and only a new one helps.
   static const Set<String> _ended = {
     'invalid_grant',
@@ -47,17 +55,21 @@ final class OAuthClient {
 
   Future<JsonMap> postJson(
     Uri uri,
-    Map<String, String> fields,
+    Map<String, Object> fields,
     CancelToken cancel,
   ) => _send(
     WireRequest.postJson(uri, fields, secrets: _secretsIn(fields)),
     cancel,
   );
 
-  List<String> _secretsIn(Map<String, String> fields) => [
-    ?fields['code'],
-    ?fields['code_verifier'],
-    ?fields['refresh_token'],
+  List<String> _secretsIn(Map<String, Object> fields) => [
+    for (final name in const [
+      'code',
+      'code_verifier',
+      'refresh_token',
+      'device_code',
+    ])
+      if (fields[name] case final String secret when secret.isNotEmpty) secret,
   ];
 
   Future<JsonMap> _send(WireRequest request, CancelToken cancel) async {
@@ -79,6 +91,14 @@ final class OAuthClient {
       final Object other => asJsonMap(other)?.str('code') ?? '',
       null => '',
     };
+    if (_waiting.contains(code)) {
+      throw LlmException(
+        LlmFailure.auth,
+        'The sign-in is not finished yet.',
+        status: response.status,
+        code: code,
+      );
+    }
     if (_ended.contains(code)) {
       throw LlmException(
         LlmFailure.authPermanent,

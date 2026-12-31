@@ -18,10 +18,11 @@ import 'package:fc_phone/fc_phone.dart'
         WebAddresses,
         browserTools,
         deviceTools;
-import 'package:fc_runtime/fc_runtime.dart' show ShellOwner;
+import 'package:fc_runtime/fc_runtime.dart' show GoogleSignIn, ShellOwner;
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderContainer;
 import 'package:logging/logging.dart';
 
+import '../../app/look/abilities.dart';
 import '../../app/navigation/app_navigator.dart';
 import '../../app/needs_you.dart';
 import '../../app/services/app_lock.dart';
@@ -34,13 +35,16 @@ import '../../device/error_kind.dart';
 import '../../device/speech/speech_synthesis.dart';
 import '../../device/speech/voice_engine.dart';
 import '../../device/web/picture_store.dart';
+import '../../device/web/sign_in_sheet.dart';
 import '../../features/settings/voice_preferences.dart';
 import '../../host/notices/agent_faces.dart';
-import '../../host/notices/notice_center.dart' show NoticeCenter;
+import '../../host/notices/notice_center.dart' show AppNews, NoticeCenter;
+import '../../host/permission_wishes.dart';
 import '../../host/phone_host.dart';
 import '../../host/server/host_report.dart';
 import '../../host/server/phone_server_watch.dart';
 import '../../host/shell/awake_shell.dart';
+import '../../local/node/mail.dart' show GoogleSetup;
 import '../../local/node/node_media.dart';
 import '../../local/node/node_phone.dart';
 import '../errors/start_guard.dart';
@@ -114,6 +118,7 @@ final class AppCore {
   late final AgentFaces faces = AgentFaces(preferences);
   late final PhoneParts parts;
   late final PhoneHost host;
+  late final PermissionWishes wishes;
   late final NodePhone phone;
   late final LocalFleet fleet;
   late final AppServices services;
@@ -237,6 +242,7 @@ final class AppCore {
       },
       agentName: (id) => faces.of(phoneMachineId, id).name,
       phrases: () => host.phrases,
+      onWanted: (ability) => wishes.add(ability),
     );
     host = await PhoneHost.create(
       native: _around.native,
@@ -264,6 +270,21 @@ final class AppCore {
       now: _around.now,
     );
     _closers.add(host.close);
+    wishes = PermissionWishes(
+      phone: parts.phone,
+      preferences: preferences,
+      status: host.system,
+      tell: (ability) {
+        final words = host.words;
+        host.notifier.tell(
+          AppNews.permission,
+          title: words.noticePermission,
+          text: words.noticePermissionText(words.ability(ability)),
+        );
+      },
+      takeBack: () => host.notifier.takeBack(AppNews.permission),
+    );
+    _closers.add(wishes.close);
   }
 
   /// Under what the messengers of the user show the agents of this phone. A bot
@@ -293,8 +314,22 @@ final class AppCore {
       readLinuxBytes: start.readLinuxBytes,
       clock: _around.clock,
       places: host.places,
+      google: _googleSetup(),
     );
     _closers.add(phone.close);
+  }
+
+  /// Signing in with Google needs a client id of whoever builds the app, see
+  /// docs/release.md. So far there is one for iPhone and iPad only.
+  GoogleSetup? _googleSetup() {
+    const id = String.fromEnvironment('GOOGLE_IOS_CLIENT_ID');
+    return Platform.isIOS && GoogleSignIn.isClientId(id)
+        ? (
+            clientId: id,
+            show: (page, scheme) =>
+                lock.signIn(() => showSignInSheet(page, scheme)),
+          )
+        : null;
   }
 
   void _openMachines() {

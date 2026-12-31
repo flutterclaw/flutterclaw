@@ -357,6 +357,10 @@ class WordsNl extends Words {
       'Van de makers van Hermes, met modellen van veel aanbieders';
 
   @override
+  String get accountsAboutOpencode =>
+      'Een maandabonnement met veel open modellen';
+
+  @override
   String get accountsAboutChatgpt =>
       'Gebruikt het ChatGPT-abonnement dat je al hebt';
 
@@ -7270,6 +7274,20 @@ class WordsNl extends Words {
   }
 
   @override
+  String get emailGoogle => 'Inloggen met Google';
+
+  @override
+  String get emailGoogleText =>
+      'Voor Gmail: geen wachtwoord om te kopiëren. Daarna kan FlutterClaw je e-mail lezen, sorteren en versturen.';
+
+  @override
+  String get emailGoogleAgain => 'Opnieuw inloggen met Google';
+
+  @override
+  String get emailGoogleExpired =>
+      'Google laat FlutterClaw niet meer in dit account. Log opnieuw in met Google.';
+
+  @override
   String get inboxNeedsYou => 'Je bent nodig';
 
   @override
@@ -8819,15 +8837,10 @@ class WordsNl extends Words {
   String get noticeRunFailed => 'Niet afgerond';
 
   @override
-  String noticeStandby(String agent) {
-    return '$agent staat voor je klaar';
-  }
+  String get noticeStandbyAll => 'FlutterClaw werkt';
 
   @override
-  String get noticeStandbyAll => 'Je agents staan voor je klaar';
-
-  @override
-  String get noticeStandbyText => 'Vraag het wanneer je wilt.';
+  String get noticeStandbyText => 'Je agenten kunnen antwoorden.';
 
   @override
   String noticeStandbyNext(String routine, String time) {
@@ -8922,6 +8935,17 @@ class WordsNl extends Words {
   @override
   String get noticeUnreachableApple =>
       'iOS laat FlutterClaw nu niet op de achtergrond werken. Open de app één keer en je agents antwoorden weer.';
+
+  @override
+  String get noticePermission => 'Je toestemming is nodig';
+
+  @override
+  String noticePermissionText(String what) {
+    return 'Een agent heeft toegang nodig tot: $what. Open FlutterClaw om dit toe te staan.';
+  }
+
+  @override
+  String get noticeStandbyNoAccount => 'Geen AI-account verbonden.';
 
   @override
   String get phoneReady => 'Klaar';

@@ -47,6 +47,7 @@
   "accountsModelNoTools": "ツール使用不可",
   "accountsAboutOpenrouter": "1つのアカウントで数百のモデルを利用可能",
   "accountsAboutNous": "Hermesの開発元が提供。多数のプロバイダのモデルを利用可能",
+  "accountsAboutOpencode": "多くのオープンモデルが使える月額プラン",
   "accountsAboutChatgpt": "お持ちのChatGPTプランを利用",
   "accountsAboutAnthropic": "Claudeモデル。従量課金",
   "accountsAboutOpenai": "GPTモデル。従量課金",

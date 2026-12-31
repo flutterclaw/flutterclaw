@@ -55,6 +55,7 @@ final class DeviceHealth implements HealthRecords {
       throw const PhoneUnavailable(
         Obstacle.needsScreen,
         'The app has to be open to ask for health data.',
+        toAllow: PhoneAbility.health,
       );
     }
     await _asking.run(() => _access.ask(read, log));
@@ -239,7 +240,9 @@ final class DeviceHealth implements HealthRecords {
     ),
     HealthErrorCode.deviceLocked => const PhoneUnavailable(
       Obstacle.needsScreen,
-      'Health data can only be read while the phone is unlocked.',
+      'Health data can only be read while the phone is unlocked. Ask the user '
+      'to unlock it and then to ask you again: you will not try again by '
+      'yourself.',
     ),
     HealthErrorCode.notSupported => PhoneUnavailable(
       Obstacle.unsupported,

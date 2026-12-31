@@ -52,5 +52,9 @@
   "emailFaultRefused": "{server} heeft het niet aangenomen.",
   "emailFaultStrange": "{server} antwoordde iets dat geen e-mail is. Controleer het adres en de poort van de server.",
   "emailFaultSending": "Lezen werkt, maar versturen niet.",
-  "emailSays": "Die meldt: {text}"
+  "emailSays": "Die meldt: {text}",
+  "emailGoogle": "Inloggen met Google",
+  "emailGoogleText": "Voor Gmail: geen wachtwoord om te kopiëren. Daarna kan FlutterClaw je e-mail lezen, sorteren en versturen.",
+  "emailGoogleAgain": "Opnieuw inloggen met Google",
+  "emailGoogleExpired": "Google laat FlutterClaw niet meer in dit account. Log opnieuw in met Google."
 }

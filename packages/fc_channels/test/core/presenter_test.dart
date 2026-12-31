@@ -82,6 +82,25 @@ void main() {
     expect(bench.channel.log, isNot(contains(startsWith('drop'))));
   });
 
+  test('a draft begins with the first words, not after a pause', () async {
+    final bench = await Bench.open(
+      channel: FakeChannel(
+        traits: const ChannelTraits(
+          directPreview: PreviewSupport.draft,
+          previewInterval: Duration(hours: 1),
+        ),
+      ),
+    );
+    bench.phone.model.says(
+      'One two three four five.',
+      chunk: 8,
+      pause: const Duration(milliseconds: 4),
+    );
+    await bench.channel.receive('Count');
+    await bench.until(() => bench.channel.previews.isNotEmpty);
+    expect(bench.channel.previews.first.text, 'One two ');
+  });
+
   test('a channel without previews gets it as a message too', () async {
     final bench = await Bench.open(
       channel: _channel(direct: PreviewSupport.none),

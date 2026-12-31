@@ -23,6 +23,7 @@ export 'src/api/cron.dart';
 export 'src/api/data.dart';
 export 'src/api/energy.dart';
 export 'src/api/event.dart';
+export 'src/api/google_sign_in.dart';
 export 'src/api/host.dart';
 export 'src/api/interaction.dart';
 export 'src/api/mail.dart';

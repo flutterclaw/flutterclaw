@@ -52,5 +52,9 @@
   "emailFaultRefused": "{server} tidak menerimanya.",
   "emailFaultStrange": "{server} menjawab dengan sesuatu yang bukan email. Periksa alamat dan port server.",
   "emailFaultSending": "Membaca berfungsi, tetapi mengirim tidak.",
-  "emailSays": "Server mengatakan: {text}"
+  "emailSays": "Server mengatakan: {text}",
+  "emailGoogle": "Login dengan Google",
+  "emailGoogleText": "Untuk Gmail: tidak perlu menyalin sandi. Setelah itu FlutterClaw bisa membaca, merapikan, dan mengirim email Anda.",
+  "emailGoogleAgain": "Login lagi dengan Google",
+  "emailGoogleExpired": "Google tidak lagi mengizinkan FlutterClaw masuk ke akun ini. Login lagi dengan Google."
 }

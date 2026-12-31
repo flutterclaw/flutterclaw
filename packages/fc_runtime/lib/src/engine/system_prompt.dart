@@ -284,9 +284,10 @@ String _phoneNotes(
   '- A denied request is an answer. Do not repeat it and do not look for a way '
       'around it; go on without it or say what you could not do.',
   if (tools.contains('tool_search'))
-    '- You have more tools than the ones listed, for the calendar, contacts, '
-        'messages, media, routines, connected services and more. Before you '
-        'say that you cannot do something, look for a tool with tool_search.',
+    '- Use a tool of your list by its name. You have more than those, for '
+        'contacts, messages, media, routines, connected services and more. '
+        'Before you say that you cannot do something, look in your list and '
+        'then with tool_search.',
   if (tools.contains('web_extract'))
     '- When the user sends or names a web address, read the page with '
         'web_extract before you answer, without asking first and without being '

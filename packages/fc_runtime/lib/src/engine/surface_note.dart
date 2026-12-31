@@ -140,5 +140,9 @@ String _messengerFormat(String source) {
   };
   return 'Write standard Markdown; it arrives as $can. Prefer short '
       'paragraphs, bullets or labeled lines; no tables and no formulas. A '
-      'picture in the text arrives only as its address.';
+      'picture in the text arrives only as its address.\n'
+      'A file, such as a photo you took, reaches the person only when you '
+      'attach it with send_message (action attach), which tool_search finds '
+      'if it is not in your list. Writing its name or path '
+      'sends nothing.';
 }

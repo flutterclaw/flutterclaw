@@ -82,6 +82,26 @@ class _AddEmailState extends ConsumerState<_AddEmail> with Acting {
     });
   }
 
+  Future<void> _google() => act(key: 'google', () async {
+    setState(() => _trouble = null);
+    final MailAccount? account;
+    try {
+      account = await ref
+          .read(thisPhoneProvider)
+          .mail
+          .signInWithGoogle(name: _name.text.trim());
+    } on Trouble catch (trouble) {
+      if (!mounted) return;
+      FcHaptics.failed();
+      setState(() {
+        _trouble = trouble;
+        _sent = '';
+      });
+      return;
+    }
+    if (mounted && account != null) Navigator.pop(context, account.id);
+  });
+
   Future<void> _connect() async {
     if (!_isReady || isBusy()) return;
     FocusManager.instance.primaryFocus?.unfocus();
@@ -128,10 +148,26 @@ class _AddEmailState extends ConsumerState<_AddEmail> with Acting {
     final words = context.words;
     final provider = _provider;
     final trouble = _trouble;
+    // Also while the address is still to be typed.
+    final offersGoogle =
+        ref.read(thisPhoneProvider).mail.offersGoogle &&
+        (provider == null || provider.id == 'gmail');
     return ListView(
       shrinkWrap: true,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       children: [
+        if (offersGoogle)
+          FcSection(
+            footer: words.emailGoogleText,
+            children: [
+              FcButtonRow(
+                label: words.emailGoogle,
+                icon: FcIcon.mail,
+                busy: isBusy('google'),
+                onPressed: isBusy('google') ? null : () => unawaited(_google()),
+              ),
+            ],
+          ),
         FcSection(
           footer: switch (provider?.access) {
             MailAccess.ownSignIn => words.emailMicrosoft,

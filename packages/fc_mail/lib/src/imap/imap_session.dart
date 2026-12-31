@@ -7,6 +7,7 @@ import '../mail_failure.dart';
 import '../message/mail_headers.dart';
 import '../net/mail_network.dart';
 import '../net/mail_server.dart';
+import '../net/xoauth2.dart';
 import '../sign_in_failure.dart';
 import 'imap_connection.dart';
 import 'imap_values.dart';
@@ -57,6 +58,7 @@ final class ImapSession {
     MailServer server, {
     required String user,
     required String password,
+    bool isToken = false,
     required CancelToken cancel,
     MailNetwork network = const MailNetwork(),
   }) async {
@@ -67,7 +69,9 @@ final class ImapSession {
     );
     final session = ImapSession._(connection, cancel);
     try {
-      await session._do(() => session._signIn(user, password));
+      await session._do(
+        () => session._signIn(user, password, isToken: isToken),
+      );
       return session;
     } on Object {
       session._stopListening();
@@ -88,13 +92,31 @@ final class ImapSession {
     }
   }
 
-  Future<void> _signIn(String user, String password) async {
+  Future<void> _signIn(
+    String user,
+    String password, {
+    required bool isToken,
+  }) async {
     final can = await _connection.abilities();
     final name = imapQuoted(user);
     final secret = imapQuoted(password);
     final mayPlain = can.contains('AUTH=PLAIN');
     final ImapReply reply;
-    if (!can.contains('LOGINDISABLED') && name != null && secret != null) {
+    if (isToken) {
+      final token = xoauth2(user, password);
+      // A refusal is explained in a challenge first, which wants an empty line.
+      var isSent = can.contains('SASL-IR');
+      reply = await _connection.run(
+        [isSent ? 'AUTHENTICATE XOAUTH2 $token' : 'AUTHENTICATE XOAUTH2'],
+        answer: (_) async {
+          if (isSent) return '';
+          isSent = true;
+          return token;
+        },
+      );
+    } else if (!can.contains('LOGINDISABLED') &&
+        name != null &&
+        secret != null) {
       reply = await _connection.run(['LOGIN', name, secret]);
     } else if (mayPlain) {
       final token = base64.encode(utf8.encode('\u0000$user\u0000$password'));

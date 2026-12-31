@@ -6,6 +6,7 @@ import 'package:logging/logging.dart';
 import '../provider/provider.dart';
 import '../router/credential_pool.dart';
 import 'chatgpt_auth.dart';
+import 'opencode_auth.dart';
 
 final Logger _log = Logger('fc.llm.auth');
 
@@ -14,12 +15,19 @@ final Logger _log = Logger('fc.llm.auth');
 /// A refresh token can be used once. Two requests that renew together would
 /// make the service think it was stolen, and end the sign-in.
 final class TokenRenewer {
-  TokenRenewer(this._auth, this._pool, this._store, this._clock);
+  TokenRenewer(
+    this._auth,
+    this._openCode,
+    this._pool,
+    this._store,
+    this._clock,
+  );
 
   /// Tokens this close to their end are renewed before they are used.
   static const Duration _margin = Duration(minutes: 2);
 
   final ChatGptAuth _auth;
+  final OpenCodeAuth _openCode;
   final CredentialPool _pool;
   final CredentialStore _store;
   final Clock _clock;
@@ -29,7 +37,8 @@ final class TokenRenewer {
   bool canRenew(Credential credential) =>
       credential.kind == CredentialKind.oauth &&
       credential.refreshToken != null &&
-      ChatGptAuth.clientOf(credential) != null;
+      (OpenCodeAuth.owns(credential) ||
+          ChatGptAuth.clientOf(credential) != null);
 
   bool isStale(Credential credential) {
     final end = credential.expiresAt;
@@ -61,7 +70,9 @@ final class TokenRenewer {
         if (!isStale(current)) return current;
       }
     }
-    final renewed = await _auth.renew(credential, _closed);
+    final renewed = OpenCodeAuth.owns(credential)
+        ? await _openCode.renew(credential, _closed)
+        : await _auth.renew(credential, _closed);
     _pool.rememberRenewed(renewed);
     try {
       await _store.save(renewed);

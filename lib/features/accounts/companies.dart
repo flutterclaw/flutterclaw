@@ -78,6 +78,11 @@ Company companyOf(String id) => switch (id) {
     billing: Billing.plan,
     answersCheck: true,
   ),
+  'opencode-go' => const Company._(
+    'opencode-go',
+    billing: Billing.plan,
+    answersCheck: true,
+  ),
   'bedrock' => const Company._(
     'bedrock',
     billing: Billing.aws,
@@ -169,6 +174,7 @@ extension CompanyWords on Words {
         'ollama' => accountsAboutOllama,
         phoneProviderId => accountsAboutBuiltIn,
         downloadedProviderId => accountsAboutOpenModels,
+        'opencode-go' => accountsAboutOpencode,
         // In English, for a company that is newer than these words.
         _ => company.summary,
       };

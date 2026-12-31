@@ -67,6 +67,7 @@ final class LocalTools implements ToolService, ToolBox {
       shaper: _shaper,
       http: _http,
       deferred: _deferredFor,
+      listed: _listedFor,
       mayLookAt: _policy.mayLookAt,
     ))
       tool.name: tool,
@@ -403,6 +404,30 @@ final class LocalTools implements ToolService, ToolBox {
   List<ToolDescriptor> described(List<String> names) {
     final tools = _toolsFor(null);
     return [for (final name in names) ?tools[name]?.descriptor];
+  }
+
+  /// The tools this conversation has in its list, without those that find
+  /// others.
+  List<ToolDescriptor> _listedFor(ToolContext context) {
+    final agent = _kernel.agents.find(context.agentId);
+    if (agent == null) return const [];
+    final sessionId = context.sessionId;
+    final names = sessionId == null
+        ? null
+        : _kernel.store.sessions.frame(sessionId).toolNames;
+    return [
+      for (final tool in _toolsFor(agent.id).values)
+        if (tool.descriptor.toolset != 'discovery' &&
+            (names?.contains(tool.name) ?? tool.descriptor.isEager) &&
+            tool.isAvailable(context.principal) &&
+            _policy.mayOffer(
+              tool,
+              agent,
+              context.principal,
+              sessionId: sessionId,
+            ))
+          tool.descriptor,
+    ];
   }
 
   /// What `tool_search` may show: everything that is not offered from the start

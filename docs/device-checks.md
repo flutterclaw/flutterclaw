@@ -202,7 +202,7 @@ These are about Linux on an iPhone, with the oldest one there is and with a new 
 52. Turn all speech engines off in the settings of the phone, then have something read. The app says that it cannot. Choose a voice
     that needs the network and go offline. It says why it does not read.
 53. With an agent, an account and a messenger, and nothing chosen under *Settings*, *Advanced*, *When agents can be reached*, on phones with Android 12,
-    14, 15 and 16: restart the phone and unlock it without opening the app. The notice "Vera is here for you" appears and the
+    14, 15 and 16: restart the phone and unlock it without opening the app. The notice "FlutterClaw is running" appears and the
     messenger is answered. The same after an update of the app, after `adb shell am kill ai.flutterclaw.flutterclaw`, and after
     many large apps were opened one after the other. Talk to an agent, press *Stop* in the notice, then connect the charger, wait for a routine and restart
     the phone: it stays off until the app is opened. Press *Stop* once more with the app open: *Server* says that it is not

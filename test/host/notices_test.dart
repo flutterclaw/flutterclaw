@@ -867,12 +867,12 @@ void main() {
         isSilent: false,
         atMillis: 0,
       );
-      office.center.chatOpened(
+      office.center.chatInFront(
         const ChatRef(machineId: 'x', agentId: 'default', chatId: 'c1'),
       );
       await pumpEventQueue();
       expect(office.shown, hasLength(2));
-      office.center.chatOpened(chat);
+      office.center.chatInFront(chat);
       await pumpEventQueue();
       expect(office.shown, isEmpty);
       // The same words can come again.
@@ -911,6 +911,38 @@ void main() {
       expect(place.trailOf(Destination.routines), [
         const RoutineSpot(phoneMachineId, '42'),
       ]);
+    });
+
+    test('with the result of a routine comes while the app is open', () async {
+      const result = HostNotice(
+        kind: NoticeKind.routine,
+        id: 'cron-42',
+        agentId: 'default',
+        sessionId: 'c1',
+        title: 'Morning news',
+        body: 'Rain at noon',
+      );
+      office
+        ..isOpen = true
+        ..center.show(result);
+      await pumpEventQueue();
+      expect(office.shown.values.single.body, 'Rain at noon');
+      office.center.clear();
+      const run = ChatRef(
+        machineId: phoneMachineId,
+        agentId: 'default',
+        chatId: 'c1',
+      );
+      office.center
+        ..chatInFront(run)
+        ..show(result);
+      await pumpEventQueue();
+      expect(office.shown, isEmpty, reason: 'It is read on the screen.');
+      office.center
+        ..chatInFront(null)
+        ..show(result);
+      await pumpEventQueue();
+      expect(office.shown, hasLength(1));
     });
 
     test('or when another one has paused it', () async {

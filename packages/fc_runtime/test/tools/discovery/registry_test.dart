@@ -9,6 +9,7 @@ HostTool hostTool(
   ToolRisk risk = ToolRisk.read,
   String description = 'A function of the phone.',
   Map<String, ToolRisk> actionRisks = const {},
+  bool isEager = false,
 }) => HostTool(
   descriptor: ToolDescriptor(
     name: name,
@@ -21,6 +22,7 @@ HostTool hostTool(
     },
     toolset: 'pim',
     risk: risk,
+    isEager: isEager,
   ),
   isAvailable: isAvailable,
   unavailableReason: reason,
@@ -224,6 +226,27 @@ void main() {
       final [meetings, people] = result.text.split('Matches for').sublist(1);
       expect(meetings, contains('calendar_events'));
       expect(people, contains('contacts_find'));
+    });
+
+    test('says which of them the model has in its list already', () async {
+      fixture.host.tools.tools.add(
+        hostTool(
+          'calendar',
+          description: 'Read calendar events.',
+          isEager: true,
+        ),
+      );
+      final found = await fixture.call('tool_search', {
+        'queries': ['calendar events'],
+      }, here);
+      expect(found.text, contains('- calendar: in your list'));
+      final described = await fixture.call('tool_describe', {
+        'names': ['calendar events', 'calendar'],
+      }, here);
+      final json = tryDecodeJsonObject(described.text)!;
+      expect(json.objects('tools').single['name'], 'calendar');
+      expect(json.strings('not_found').single, contains('similar: calendar'));
+      expect(json.strings('in_your_list'), ['calendar']);
     });
 
     test('lists everything by toolset for an empty query', () async {

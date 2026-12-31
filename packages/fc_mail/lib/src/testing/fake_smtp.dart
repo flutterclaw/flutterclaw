@@ -29,11 +29,19 @@ final class FakeSmtp {
             ..say('250-SIZE 36700160');
           if (!_peer.isEncrypted) _peer.say('250-STARTTLS');
           _peer.say(
-            _peer.isEncrypted ? '250 AUTH LOGIN PLAIN' : '250 8BITMIME',
+            _peer.isEncrypted ? '250 AUTH LOGIN PLAIN XOAUTH2' : '250 8BITMIME',
           );
         case 'STARTTLS':
           _peer.say('220 Go ahead');
           await _peer.encrypt();
+        case 'AUTH' when line.split(' ')[1].toUpperCase() == 'XOAUTH2':
+          if (_mail.takesToken(line.split(' ').last)) {
+            _peer.say('235 2.7.0 Accepted');
+          } else {
+            _peer.say('334 ${base64.encode(utf8.encode('{"status":"400"}'))}');
+            await _peer.readLine();
+            _peer.say('535 5.7.8 Username and Password not accepted');
+          }
         case 'AUTH':
           final given = utf8.decode(base64.decode(line.split(' ').last));
           final [_, user, password] = given.split('\u0000');

@@ -365,6 +365,10 @@ class WordsUk extends Words {
       'Від творців Hermes, з моделями багатьох постачальників';
 
   @override
+  String get accountsAboutOpencode =>
+      'Місячний план із багатьма відкритими моделями';
+
+  @override
   String get accountsAboutChatgpt => 'Використовує наявний у вас план ChatGPT';
 
   @override
@@ -7329,6 +7333,20 @@ class WordsUk extends Words {
   }
 
   @override
+  String get emailGoogle => 'Увійти через Google';
+
+  @override
+  String get emailGoogleText =>
+      'Для Gmail: не треба копіювати пароль. Після цього FlutterClaw зможе читати, сортувати й надсилати листи.';
+
+  @override
+  String get emailGoogleAgain => 'Знову увійти через Google';
+
+  @override
+  String get emailGoogleExpired =>
+      'Google більше не пускає FlutterClaw у цей обліковий запис. Увійдіть через Google ще раз.';
+
+  @override
   String get inboxNeedsYou => 'Чекають на вас';
 
   @override
@@ -8889,15 +8907,10 @@ class WordsUk extends Words {
   String get noticeRunFailed => 'Не завершено';
 
   @override
-  String noticeStandby(String agent) {
-    return '$agent: завжди поруч';
-  }
+  String get noticeStandbyAll => 'FlutterClaw працює';
 
   @override
-  String get noticeStandbyAll => 'Ваші агенти завжди поруч';
-
-  @override
-  String get noticeStandbyText => 'Просто запитайте.';
+  String get noticeStandbyText => 'Ваші агенти можуть відповідати.';
 
   @override
   String noticeStandbyNext(String routine, String time) {
@@ -8993,6 +9006,17 @@ class WordsUk extends Words {
   @override
   String get noticeUnreachableApple =>
       'Зараз iOS не дає FlutterClaw працювати у фоні. Відкрийте застосунок один раз, і агенти знову відповідатимуть.';
+
+  @override
+  String get noticePermission => 'Потрібен ваш дозвіл';
+
+  @override
+  String noticePermissionText(String what) {
+    return 'Агенту потрібен доступ: $what. Відкрийте FlutterClaw, щоб дозволити.';
+  }
+
+  @override
+  String get noticeStandbyNoAccount => 'Немає акаунта ШІ.';
 
   @override
   String get phoneReady => 'Готовий';

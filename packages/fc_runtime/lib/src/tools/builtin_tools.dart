@@ -41,6 +41,7 @@ List<Tool> builtInTools(
   required ResultShaper shaper,
   required SafeHttp http,
   required DeferredTools deferred,
+  required ListedTools listed,
   required bool Function(Tool tool, JsonMap arguments, ToolContext context)
   mayLookAt,
 }) {
@@ -74,8 +75,8 @@ List<Tool> builtInTools(
     TextToSpeechTool(kernel),
     TerminalTool(kernel, jobs, shaper),
     ProcessTool(kernel, jobs),
-    ToolSearchTool(deferred),
-    ToolDescribeTool(deferred),
+    ToolSearchTool(deferred, listed),
+    ToolDescribeTool(deferred, listed),
     const ToolCallTool(),
   ];
 }

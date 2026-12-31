@@ -11,6 +11,7 @@ final class RouterSeams {
     this.drainLimit = const Duration(seconds: 2),
     this.openRouterSite = 'https://openrouter.ai',
     this.chatGptIssuer = 'https://auth.openai.com',
+    this.openCodeOrigin = 'https://opencode.ai',
     this.modelsUrl = 'https://models.dev/api.json',
   });
 
@@ -28,6 +29,7 @@ final class RouterSeams {
   final Duration drainLimit;
   final String openRouterSite;
   final String chatGptIssuer;
+  final String openCodeOrigin;
   final String modelsUrl;
 
   static Future<void> _wait(Duration duration, CancelToken cancel) =>

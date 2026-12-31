@@ -355,6 +355,9 @@ class WordsVi extends Words {
       'Của nhóm tạo ra Hermes, có mô hình của nhiều nhà cung cấp';
 
   @override
+  String get accountsAboutOpencode => 'Gói hằng tháng với nhiều mô hình mở';
+
+  @override
   String get accountsAboutChatgpt => 'Dùng gói ChatGPT bạn đã có';
 
   @override
@@ -7227,6 +7230,20 @@ class WordsVi extends Words {
   }
 
   @override
+  String get emailGoogle => 'Đăng nhập bằng Google';
+
+  @override
+  String get emailGoogleText =>
+      'Dành cho Gmail: không cần sao chép mật khẩu. Sau đó FlutterClaw có thể đọc, sắp xếp và gửi thư của bạn.';
+
+  @override
+  String get emailGoogleAgain => 'Đăng nhập lại bằng Google';
+
+  @override
+  String get emailGoogleExpired =>
+      'Google không còn cho FlutterClaw vào tài khoản này. Hãy đăng nhập lại bằng Google.';
+
+  @override
   String get inboxNeedsYou => 'Cần bạn';
 
   @override
@@ -8766,15 +8783,10 @@ class WordsVi extends Words {
   String get noticeRunFailed => 'Chưa hoàn tất';
 
   @override
-  String noticeStandby(String agent) {
-    return '$agent luôn sẵn sàng giúp bạn';
-  }
+  String get noticeStandbyAll => 'FlutterClaw đang chạy';
 
   @override
-  String get noticeStandbyAll => 'Các trợ lý luôn sẵn sàng giúp bạn';
-
-  @override
-  String get noticeStandbyText => 'Cứ hỏi, bất cứ lúc nào.';
+  String get noticeStandbyText => 'Tác nhân của bạn có thể trả lời.';
 
   @override
   String noticeStandbyNext(String routine, String time) {
@@ -8870,6 +8882,17 @@ class WordsVi extends Words {
   @override
   String get noticeUnreachableApple =>
       'Hiện iOS không cho FlutterClaw chạy nền. Hãy mở ứng dụng một lần, các trợ lý sẽ trả lời lại.';
+
+  @override
+  String get noticePermission => 'Cần bạn cho phép';
+
+  @override
+  String noticePermissionText(String what) {
+    return 'Tác nhân cần quyền truy cập: $what. Mở FlutterClaw để cho phép.';
+  }
+
+  @override
+  String get noticeStandbyNoAccount => 'Chưa có tài khoản AI.';
 
   @override
   String get phoneReady => 'Sẵn sàng';

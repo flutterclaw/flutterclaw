@@ -47,6 +47,7 @@
   "accountsModelNoTools": "ใช้เครื่องมือไม่ได้",
   "accountsAboutOpenrouter": "บัญชีเดียวใช้ได้หลายร้อยโมเดล",
   "accountsAboutNous": "จากผู้สร้าง Hermes มีโมเดลจากผู้ให้บริการหลายราย",
+  "accountsAboutOpencode": "แพ็กเกจรายเดือนที่มีโมเดลเปิดมากมาย",
   "accountsAboutChatgpt": "ใช้แพ็กเกจ ChatGPT ที่คุณมีอยู่แล้ว",
   "accountsAboutAnthropic": "โมเดล Claude คิดค่าบริการตามการใช้งาน",
   "accountsAboutOpenai": "โมเดล GPT คิดค่าบริการตามการใช้งาน",

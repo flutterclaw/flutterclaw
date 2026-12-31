@@ -31,6 +31,7 @@ void main() {
       shaper: ResultShaper(fixture.kernel),
       http: testHttp(),
       deferred: (_) async => const [],
+      listed: (_) => const [],
       mayLookAt: (_, _, _) => true,
     );
     for (final tool in tools) {

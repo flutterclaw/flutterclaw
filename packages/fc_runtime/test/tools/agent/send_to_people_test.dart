@@ -109,4 +109,17 @@ void main() {
     expect(result.text, contains('as soon as whatsapp is connected'));
     expect(messenger.sent, isEmpty);
   });
+
+  test('attaches a file to the answer without sending or asking', () async {
+    fixture.file('a.jpg').writeAsStringSync('x');
+    final result = await fixture.call('send_message', {
+      'action': 'attach',
+      'files': ['a.jpg'],
+    });
+    expect(result.isError, isFalse, reason: result.text);
+    expect(result.isForUser, isTrue);
+    expect(result.media.single.name, 'a.jpg');
+    expect(messenger.sent, isEmpty);
+    expect(fixture.gate.requests, isEmpty);
+  });
 }

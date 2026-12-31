@@ -42,7 +42,8 @@ final class ShownText {
 /// Shows in a chat what one turn is doing: "typing…" until there is text, then
 /// the text while it is written.
 ///
-/// The first preview waits for one interval, so a short answer is simply sent.
+/// A message as a preview waits for one interval, so a short answer is simply
+/// sent. A draft begins at once.
 /// Showing progress is a courtesy: the first failure ends it for this turn, and
 /// the answer arrives all the same.
 final class TurnView {
@@ -126,6 +127,8 @@ final class TurnView {
       ..text = event.text;
     _rest?.cancel();
     _rest = null;
+    // What comes next is a new draft, as this one becomes a message.
+    _draft = null;
     _now = ShownText(-1);
     _type();
     return kept;
@@ -176,12 +179,21 @@ final class TurnView {
         !_isWorthShowing(_now)) {
       return;
     }
-    if (_now.isRipe || _now.isSealed) {
+    // A draft costs nothing and notifies nobody, so it begins with the first
+    // words.
+    final isBeginning =
+        _support == PreviewSupport.draft &&
+        !_now.isShown &&
+        _now.text.trim().length >= _firstDraft;
+    if (_now.isRipe || _now.isSealed || isBeginning) {
       unawaited(_update(_now));
     } else {
       _pauseBetween();
     }
   }
+
+  /// Fewer characters than these say nothing yet.
+  static const int _firstDraft = 4;
 
   static bool _isWorthShowing(ShownText now) =>
       now.text.trim().isNotEmpty &&

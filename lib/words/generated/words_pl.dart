@@ -366,6 +366,10 @@ class WordsPl extends Words {
       'Od twórców Hermesa, z modelami wielu dostawców';
 
   @override
+  String get accountsAboutOpencode =>
+      'Miesięczny plan z wieloma otwartymi modelami';
+
+  @override
   String get accountsAboutChatgpt => 'Korzysta z planu ChatGPT, który już masz';
 
   @override
@@ -7327,6 +7331,20 @@ class WordsPl extends Words {
   }
 
   @override
+  String get emailGoogle => 'Zaloguj się przez Google';
+
+  @override
+  String get emailGoogleText =>
+      'Dla Gmaila: bez kopiowania hasła. Potem FlutterClaw może czytać, porządkować i wysyłać pocztę.';
+
+  @override
+  String get emailGoogleAgain => 'Zaloguj się przez Google ponownie';
+
+  @override
+  String get emailGoogleExpired =>
+      'Google nie wpuszcza już FlutterClaw na to konto. Zaloguj się przez Google ponownie.';
+
+  @override
   String get inboxNeedsYou => 'Czeka na Ciebie';
 
   @override
@@ -8888,15 +8906,10 @@ class WordsPl extends Words {
   String get noticeRunFailed => 'Nie dokończono';
 
   @override
-  String noticeStandby(String agent) {
-    return '$agent jest tu dla Ciebie';
-  }
+  String get noticeStandbyAll => 'FlutterClaw działa';
 
   @override
-  String get noticeStandbyAll => 'Twoi agenci są tu dla Ciebie';
-
-  @override
-  String get noticeStandbyText => 'Zapytaj, kiedy chcesz.';
+  String get noticeStandbyText => 'Twoi agenci mogą odpowiadać.';
 
   @override
   String noticeStandbyNext(String routine, String time) {
@@ -8992,6 +9005,17 @@ class WordsPl extends Words {
   @override
   String get noticeUnreachableApple =>
       'iOS nie pozwala teraz aplikacji FlutterClaw pracować w tle. Otwórz aplikację raz, a agenci znów będą odpowiadać.';
+
+  @override
+  String get noticePermission => 'Potrzebna twoja zgoda';
+
+  @override
+  String noticePermissionText(String what) {
+    return 'Agent potrzebuje dostępu do: $what. Otwórz FlutterClaw, aby na to pozwolić.';
+  }
+
+  @override
+  String get noticeStandbyNoAccount => 'Brak konta AI.';
 
   @override
   String get phoneReady => 'Gotowy';

@@ -7,6 +7,7 @@ import '../mail_failure.dart';
 import '../net/mail_network.dart';
 import '../net/mail_server.dart';
 import '../net/mail_socket.dart';
+import '../net/xoauth2.dart';
 import '../sign_in_failure.dart';
 
 typedef _Reply = ({int code, List<String> lines});
@@ -35,6 +36,7 @@ final class SmtpSession {
     MailServer server, {
     required String user,
     required String password,
+    bool isToken = false,
     required CancelToken cancel,
     MailNetwork network = const MailNetwork(),
   }) async {
@@ -46,7 +48,7 @@ final class SmtpSession {
     try {
       await session._do(() async {
         await session._greet(server);
-        await session._signIn(user, password);
+        await session._signIn(user, password, isToken: isToken);
       });
       return session;
     } on Object {
@@ -103,10 +105,18 @@ final class SmtpSession {
     };
   }
 
-  Future<void> _signIn(String user, String password) async {
+  Future<void> _signIn(
+    String user,
+    String password, {
+    required bool isToken,
+  }) async {
     final ways = (_can['AUTH'] ?? '').split(' ');
-    final _Reply reply;
-    if (ways.contains('PLAIN')) {
+    var reply = (code: 0, lines: const <String>[]);
+    if (isToken) {
+      reply = await _ask('AUTH XOAUTH2 ${xoauth2(user, password)}');
+      // A refusal is explained first and wants an empty line.
+      if (reply.code == 334) reply = await _ask('');
+    } else if (ways.contains('PLAIN')) {
       reply = await _ask(
         'AUTH PLAIN '
         '${base64.encode(utf8.encode('\u0000$user\u0000$password'))}',

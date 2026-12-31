@@ -365,6 +365,10 @@ class WordsRu extends Words {
       'От создателей Hermes, с моделями многих провайдеров';
 
   @override
+  String get accountsAboutOpencode =>
+      'Месячный план со многими открытыми моделями';
+
+  @override
   String get accountsAboutChatgpt => 'Использует вашу подписку ChatGPT';
 
   @override
@@ -7331,6 +7335,20 @@ class WordsRu extends Words {
   }
 
   @override
+  String get emailGoogle => 'Войти через Google';
+
+  @override
+  String get emailGoogleText =>
+      'Для Gmail: не нужно копировать пароль. После этого FlutterClaw сможет читать, сортировать и отправлять письма.';
+
+  @override
+  String get emailGoogleAgain => 'Снова войти через Google';
+
+  @override
+  String get emailGoogleExpired =>
+      'Google больше не пускает FlutterClaw в этот аккаунт. Войдите через Google ещё раз.';
+
+  @override
   String get inboxNeedsYou => 'Ждут вас';
 
   @override
@@ -8890,15 +8908,10 @@ class WordsRu extends Words {
   String get noticeRunFailed => 'Не завершено';
 
   @override
-  String noticeStandby(String agent) {
-    return '$agent: всегда на связи';
-  }
+  String get noticeStandbyAll => 'FlutterClaw работает';
 
   @override
-  String get noticeStandbyAll => 'Ваши агенты всегда на связи';
-
-  @override
-  String get noticeStandbyText => 'Просто спросите.';
+  String get noticeStandbyText => 'Ваши агенты могут отвечать.';
 
   @override
   String noticeStandbyNext(String routine, String time) {
@@ -8994,6 +9007,17 @@ class WordsRu extends Words {
   @override
   String get noticeUnreachableApple =>
       'Сейчас iOS не даёт FlutterClaw работать в фоне. Откройте приложение один раз, и агенты снова будут отвечать.';
+
+  @override
+  String get noticePermission => 'Нужно ваше разрешение';
+
+  @override
+  String noticePermissionText(String what) {
+    return 'Агенту нужен доступ: $what. Откройте FlutterClaw, чтобы разрешить.';
+  }
+
+  @override
+  String get noticeStandbyNoAccount => 'Нет аккаунта ИИ.';
 
   @override
   String get phoneReady => 'Готов';

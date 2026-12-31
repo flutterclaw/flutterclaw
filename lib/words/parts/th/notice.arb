@@ -36,8 +36,10 @@
   "noticeUnreachable": "เข้าถึงเอเจนต์ของคุณไม่ได้",
   "noticeUnreachableText": "ตอนนี้ Android ไม่ยอมให้ FlutterClaw เริ่มทำงานเอง แอปจะลองอีกครั้งภายหลัง หากคุณเปิดแอปหนึ่งครั้ง จะเข้าถึงเอเจนต์ของคุณได้ทันที",
   "noticeUnreachableApple": "ตอนนี้ iOS ไม่ให้ FlutterClaw ทำงานในเบื้องหลัง เปิดแอปหนึ่งครั้ง แล้วเอเจนต์ของคุณจะตอบได้อีก",
-  "noticeStandby": "{agent} พร้อมช่วยคุณ",
-  "noticeStandbyAll": "เอเจนต์ของคุณพร้อมช่วยคุณ",
-  "noticeStandbyText": "ถามได้ทุกเมื่อ",
-  "noticeStandbyNext": "ครั้งถัดไป: {time} · {routine}"
+  "noticeStandbyAll": "FlutterClaw กำลังทำงาน",
+  "noticeStandbyText": "เอเจนต์ของคุณตอบได้",
+  "noticeStandbyNext": "ครั้งถัดไป: {time} · {routine}",
+  "noticePermission": "ต้องการการอนุญาตจากคุณ",
+  "noticePermissionText": "เอเจนต์ต้องการเข้าถึง: {what} เปิด FlutterClaw เพื่ออนุญาต",
+  "noticeStandbyNoAccount": "ยังไม่มีบัญชี AI"
 }

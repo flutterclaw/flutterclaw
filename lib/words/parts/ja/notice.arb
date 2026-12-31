@@ -36,8 +36,10 @@
   "noticeUnreachable": "エージェントに接続できません",
   "noticeUnreachableText": "現在、AndroidはFlutterClawの自動起動を許可していません。後でもう一度試します。アプリを一度開くと、すぐにエージェントに接続できます。",
   "noticeUnreachableApple": "現在、iOSはFlutterClawのバックグラウンドでの動作を許可していません。アプリを一度開くと、エージェントが再び応答します。",
-  "noticeStandby": "{agent}はいつでもそばにいます",
-  "noticeStandbyAll": "エージェントはいつでもそばにいます",
-  "noticeStandbyText": "いつでも話しかけてください。",
-  "noticeStandbyNext": "次回：{time} · {routine}"
+  "noticeStandbyAll": "FlutterClawは動作中です",
+  "noticeStandbyText": "エージェントが応答できます。",
+  "noticeStandbyNext": "次回：{time} · {routine}",
+  "noticePermission": "許可が必要です",
+  "noticePermissionText": "エージェントが次へのアクセスを必要としています: {what}。FlutterClawを開いて許可してください。",
+  "noticeStandbyNoAccount": "AIアカウントが未接続です。"
 }

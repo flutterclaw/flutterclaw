@@ -205,6 +205,7 @@ final class ToolResult {
     this.summary,
     this.data = const {},
     this.wasExecuted = true,
+    this.isForUser = false,
   });
 
   /// A successful result with structured content, encoded as compact JSON.
@@ -217,12 +218,17 @@ final class ToolResult {
     this.summary,
     this.data = const {},
   }) : isError = true,
-       media = const [];
+       media = const [],
+       isForUser = false;
 
   /// What the model reads.
   final String text;
   final bool isError;
   final List<MediaPart> media;
+
+  /// Whether [media] goes to the user with the answer. Otherwise only the model
+  /// looks at it, as at a photo it asked for.
+  final bool isForUser;
 
   /// One short line for the UI, such as "Found: 12", in the language of the user.
   final String? summary;

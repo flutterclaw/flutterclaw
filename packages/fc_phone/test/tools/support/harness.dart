@@ -16,6 +16,7 @@ final class Harness {
     PhrasesNow phrases = inEnglish,
     Uri Function(Uri address)? findSound,
     List<PhoneTool> more = const [],
+    void Function(PhoneAbility ability)? onWanted,
   }) : clock = ManualClock(now ?? DateTime.utc(2027, 1, 4, 9)),
        zone = zone ?? RuleZone.centralEurope() {
     phone = FakePhone(isAndroid: isAndroid, time: clock);
@@ -44,6 +45,7 @@ final class Harness {
       zone: this.zone,
       agentName: (id) => 'Ada',
       phrases: phrases,
+      onWanted: onWanted,
     );
     addTearDown(() async {
       await tools.close();

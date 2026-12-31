@@ -226,7 +226,7 @@ final class AppWorks {
     };
     if (chat == _read) return;
     _read = chat;
-    if (chat != null) _core.host.notifier.chatOpened(chat);
+    _core.host.notifier.chatInFront(chat);
   }
 
   void _hear(SystemEvent event) {

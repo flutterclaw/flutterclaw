@@ -174,7 +174,9 @@ final class ToolRound {
         plan.toolName,
       );
     }
-    if (match != null && !result.isError && _makers.contains(plan.toolName)) {
+    if (match != null &&
+        !result.isError &&
+        (result.isForUser || _makers.contains(plan.toolName))) {
       turn.deliverables.addAll(result.media);
     }
     turn.feed.toolCompleted(

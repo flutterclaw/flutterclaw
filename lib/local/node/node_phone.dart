@@ -48,13 +48,14 @@ final class NodePhone implements ThisPhone {
     Future<int?> Function()? readLinuxBytes,
     this._clock = const SystemClock(),
     PlacePermission? places,
+    GoogleSetup? google,
   }) {
     final link = NodeLink(node: _ready, isOnline: isOnline ?? () => true);
     agents = NodeAgents(link);
     accounts = NodeAccounts(link, browse: browse);
     channels = NodeChannels(link);
     services = NodeServices(link);
-    mail = NodeMail(link);
+    mail = NodeMail(link, google: google);
     webSearch = NodeWebSearch(link);
     mediaWork = NodeMediaWork(link);
     voiceCalls = NodeVoiceCalls(link);

@@ -36,8 +36,10 @@
   "noticeUnreachable": "你的智能体已离线",
   "noticeUnreachableText": "Android 目前不允许 FlutterClaw 自行启动。它稍后会重试。如果你打开一次应用，智能体可以立即上线。",
   "noticeUnreachableApple": "iOS 现在不让 FlutterClaw 在后台工作。打开一次应用，你的智能体就会重新回复。",
-  "noticeStandby": "{agent}随时陪着你",
-  "noticeStandbyAll": "你的智能体随时陪着你",
-  "noticeStandbyText": "有事随时问我。",
-  "noticeStandbyNext": "下次：{time} · {routine}"
+  "noticeStandbyAll": "FlutterClaw 正在运行",
+  "noticeStandbyText": "你的智能体可以回复。",
+  "noticeStandbyNext": "下次：{time} · {routine}",
+  "noticePermission": "需要你的授权",
+  "noticePermissionText": "智能体需要访问：{what}。打开 FlutterClaw 以允许。",
+  "noticeStandbyNoAccount": "尚未连接 AI 账号。"
 }

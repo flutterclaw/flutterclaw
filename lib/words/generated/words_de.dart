@@ -357,6 +357,10 @@ class WordsDe extends Words {
       'Von den Machern von Hermes, mit Modellen vieler Anbieter';
 
   @override
+  String get accountsAboutOpencode =>
+      'Ein Monatsabo mit vielen offenen Modellen';
+
+  @override
   String get accountsAboutChatgpt => 'Nutzt dein vorhandenes ChatGPT-Abo';
 
   @override
@@ -7285,6 +7289,20 @@ class WordsDe extends Words {
   }
 
   @override
+  String get emailGoogle => 'Mit Google anmelden';
+
+  @override
+  String get emailGoogleText =>
+      'Für Gmail: kein Passwort zum Kopieren. Danach kann FlutterClaw deine E-Mails lesen, sortieren und senden.';
+
+  @override
+  String get emailGoogleAgain => 'Erneut mit Google anmelden';
+
+  @override
+  String get emailGoogleExpired =>
+      'Google lässt FlutterClaw nicht mehr in dieses Konto. Melde dich erneut mit Google an.';
+
+  @override
   String get inboxNeedsYou => 'Braucht dich';
 
   @override
@@ -8838,15 +8856,10 @@ class WordsDe extends Words {
   String get noticeRunFailed => 'Nicht fertig geworden';
 
   @override
-  String noticeStandby(String agent) {
-    return '$agent ist für dich da';
-  }
+  String get noticeStandbyAll => 'FlutterClaw läuft';
 
   @override
-  String get noticeStandbyAll => 'Deine Agenten sind für dich da';
-
-  @override
-  String get noticeStandbyText => 'Frag einfach, jederzeit.';
+  String get noticeStandbyText => 'Deine Agenten können antworten.';
 
   @override
   String noticeStandbyNext(String routine, String time) {
@@ -8942,6 +8955,17 @@ class WordsDe extends Words {
   @override
   String get noticeUnreachableApple =>
       'iOS lässt FlutterClaw gerade nicht im Hintergrund arbeiten. Öffne die App einmal, und deine Agenten antworten wieder.';
+
+  @override
+  String get noticePermission => 'Deine Erlaubnis fehlt';
+
+  @override
+  String noticePermissionText(String what) {
+    return 'Ein Agent braucht Zugriff auf: $what. Öffne FlutterClaw, um es zu erlauben.';
+  }
+
+  @override
+  String get noticeStandbyNoAccount => 'Kein KI-Konto verbunden.';
 
   @override
   String get phoneReady => 'Bereit';

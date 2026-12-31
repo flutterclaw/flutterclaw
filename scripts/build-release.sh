@@ -15,6 +15,12 @@
 # See docs/release.md.
 set -euo pipefail
 
+# The Google client id of whoever builds, see docs/release.md.
+google_defines=()
+if [[ -f "$(dirname "${BASH_SOURCE[0]}")/../google.local.json" ]]; then
+  google_defines=(--dart-define-from-file=google.local.json)
+fi
+
 usage() { echo "usage: $0 [android|ios|all] [--bump] [--debug-signing] [--new-key]"; }
 fail() { echo "ERROR: $*" >&2; exit 1; }
 
@@ -121,7 +127,8 @@ if $build_ios; then
   rm -rf build/ios/ipa
   # The package of geolocator reads this and leaves out its call that asks for the location
   # "always". Only our own code asks for that, when a routine waits for a place.
-  BYPASS_PERMISSION_LOCATION_ALWAYS=1 flutter build ipa --release
+  BYPASS_PERMISSION_LOCATION_ALWAYS=1 flutter build ipa --release \
+    ${google_defines[@]+"${google_defines[@]}"}
   ipa=$(find build/ios/ipa -name '*.ipa' 2> /dev/null | head -n 1) || true
   [ -n "$ipa" ] || fail "the app was built but not signed. What Xcode said is above, below" \
     "\"Encountered error while creating the IPA\"."

@@ -458,3 +458,21 @@ Take the same names out of `scripts/ci/check-apk.sh` and of `ManifestTest.kt`, w
 - `ITSAppUsesNonExemptEncryption` is `false` in `Info.plist`. The app has encryption of its own, though:
   backups with a password (ChaCha20-Poly1305) and signatures (Ed25519), both standard. Go through Apple's questions about
   export compliance in App Store Connect once before you submit, and change the value if the answers say so.
+
+## Signing in with Google
+
+The email page offers "Sign in with Google" for Gmail when the app was built with a client id. It stands in
+`google.local.json` at the root, which is never committed:
+
+```json
+{ "GOOGLE_IOS_CLIENT_ID": "<number>-<letters>.apps.googleusercontent.com" }
+```
+
+`scripts/build-release.sh` passes it on; by hand, add `--dart-define-from-file=google.local.json`. To make one, in a
+Google Cloud project of your own: enable the Gmail API, fill in the consent screen (external), and create an OAuth client of
+type iOS with the bundle id. No secret belongs to it. Without it the app offers passwords for apps only.
+
+While the consent screen is in testing, only the test users listed there get in, and their sign-in ends after seven days.
+Opening it to everybody needs Google's verification, and for the scope of all mail a yearly security assessment. There is no
+client for Android yet.
+

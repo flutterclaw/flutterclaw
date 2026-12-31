@@ -47,6 +47,7 @@
   "accountsModelNoTools": "不能使用工具",
   "accountsAboutOpenrouter": "一个账户用数百种模型",
   "accountsAboutNous": "来自 Hermes 的开发团队，汇集多家提供商的模型",
+  "accountsAboutOpencode": "包含多种开放模型的月度套餐",
   "accountsAboutChatgpt": "使用你已有的 ChatGPT 套餐",
   "accountsAboutAnthropic": "Claude 模型，按用量计费",
   "accountsAboutOpenai": "GPT 模型，按用量计费",

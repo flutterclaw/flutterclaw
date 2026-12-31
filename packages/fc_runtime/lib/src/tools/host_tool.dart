@@ -351,6 +351,7 @@ final class HostToolAdapter extends Tool
           '${result.text}',
       isError: result.isError,
       media: result.media,
+      isForUser: result.isForUser,
       summary: result.summary,
       data: result.data,
     );

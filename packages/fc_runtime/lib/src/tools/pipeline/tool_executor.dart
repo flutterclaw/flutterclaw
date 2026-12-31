@@ -230,6 +230,7 @@ final class ToolExecutor {
             text: '${result.text}\n$note',
             isError: result.isError,
             media: result.media,
+            isForUser: result.isForUser,
             summary: result.summary,
             data: result.data,
             wasExecuted: result.wasExecuted,

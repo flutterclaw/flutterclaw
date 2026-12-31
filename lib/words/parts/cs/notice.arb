@@ -36,8 +36,10 @@
   "noticeUnreachable": "Vaši agenti nejsou dostupní",
   "noticeUnreachableText": "Android teď FlutterClaw nedovolí spustit se samotný. Zkusí to později. Když aplikaci jednou otevřete, agenti budou hned dostupní.",
   "noticeUnreachableApple": "iOS teď nedovolí aplikaci FlutterClaw pracovat na pozadí. Jednou aplikaci otevřete a vaši agenti budou zase odpovídat.",
-  "noticeStandby": "{agent} je tu pro vás",
-  "noticeStandbyAll": "Vaši agenti jsou tu pro vás",
-  "noticeStandbyText": "Stačí se kdykoli zeptat.",
-  "noticeStandbyNext": "Další: {time} · {routine}"
+  "noticeStandbyAll": "FlutterClaw běží",
+  "noticeStandbyText": "Vaši agenti mohou odpovídat.",
+  "noticeStandbyNext": "Další: {time} · {routine}",
+  "noticePermission": "Je potřeba vaše povolení",
+  "noticePermissionText": "Agent potřebuje přístup: {what}. Otevřete FlutterClaw a povolte ho.",
+  "noticeStandbyNoAccount": "Není připojen žádný účet AI."
 }

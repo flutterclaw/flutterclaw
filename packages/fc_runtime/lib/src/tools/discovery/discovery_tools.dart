@@ -13,13 +13,21 @@ typedef DeferredTools = Future<List<ToolDescriptor>> Function(
   ToolContext context,
 );
 
+/// The tools a conversation has in its list, which need no search.
+typedef ListedTools = List<ToolDescriptor> Function(ToolContext context);
+
+/// Said of a tool a model looks for and has already. Without it, a model that
+/// searches for one of these finds nothing and says that there is none.
+const String _inList = 'in your list already: call it directly';
+
 /// `tool_search`: finds the tools that are not offered from the start.
 final class ToolSearchTool extends Tool {
-  ToolSearchTool(this._deferred);
+  ToolSearchTool(this._deferred, this._listed);
 
   static const int maxChars = 16000;
 
   final DeferredTools _deferred;
+  final ListedTools _listed;
 
   /// The description names no tool, because it is part of the prompt that a
   /// provider caches: connecting a server must not change it.
@@ -63,7 +71,8 @@ final class ToolSearchTool extends Tool {
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
     final tools = await _deferred(context);
-    if (tools.isEmpty) {
+    final listed = _listed(context);
+    if (tools.isEmpty && listed.isEmpty) {
       return const ToolResult(text: 'There are no other tools right now.');
     }
     final queries = arguments
@@ -78,10 +87,14 @@ final class ToolSearchTool extends Tool {
     for (final query in queries) {
       if (out.isNotEmpty) out.writeln();
       out.writeln('Matches for "${oneLine(query, 100)}":');
+      final mine = rankTools(listed, query, limit: 3);
       final found = rankTools(tools, query, limit: limit);
+      for (final tool in mine) {
+        out.writeln('- ${tool.name}: $_inList.');
+      }
       if (found.isEmpty) {
         isAnyMissing = true;
-        out.writeln('(none by these words)');
+        if (mine.isEmpty) out.writeln('(none by these words)');
       }
       for (final tool in found) {
         out.writeln('- ${tool.name}: ${oneLine(tool.description, 300)}');
@@ -124,12 +137,13 @@ final class ToolSearchTool extends Tool {
 
 /// `tool_describe`: the schemas of deferred tools.
 final class ToolDescribeTool extends Tool implements PagesItsResults {
-  ToolDescribeTool(this._deferred);
+  ToolDescribeTool(this._deferred, this._listed);
 
   static const int _maxNames = 20;
   static const int _maxChars = 60000;
 
   final DeferredTools _deferred;
+  final ListedTools _listed;
 
   @override
   final ToolDescriptor descriptor = ToolDescriptor(
@@ -156,7 +170,9 @@ final class ToolDescribeTool extends Tool implements PagesItsResults {
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
+    final mine = {for (final tool in _listed(context)) tool.name: tool};
     final tools = {
+      ...mine,
       for (final tool in await _deferred(context)) tool.name: tool,
     };
     final names = arguments.strings('names').toSet().take(_maxNames);
@@ -168,6 +184,7 @@ final class ToolDescribeTool extends Tool implements PagesItsResults {
     }
     final found = <JsonMap>[];
     final missing = <String>[];
+    final listed = <String>[];
     var size = 0;
     for (final name in names) {
       final tool = tools[name];
@@ -191,10 +208,12 @@ final class ToolDescribeTool extends Tool implements PagesItsResults {
         continue;
       }
       found.add(entry);
+      if (mine.containsKey(name)) listed.add(name);
     }
     return ToolResult(
       text: canonicalJson({
         'tools': found,
+        if (listed.isNotEmpty) 'in_your_list': listed,
         if (missing.isNotEmpty) 'not_found': missing,
       }),
       isError: found.isEmpty,

@@ -102,6 +102,12 @@ class _AccountState extends ConsumerState<_Account> with Acting, NameInBar {
     );
   }
 
+  Future<void> _google() => act(
+    () => _mail.signInWithGoogle(name: _account.name),
+    key: 'google',
+    say: context.words.emailTrouble,
+  );
+
   Future<void> _enterName() async {
     final words = context.words;
     final name = await showFcPrompt(
@@ -134,6 +140,7 @@ class _AccountState extends ConsumerState<_Account> with Acting, NameInBar {
     final provider = account.provider;
     final margin = FcWidth.of(context).margin;
     final isWrong = fault != null || !account.hasPassword;
+    final isGoogle = account.signsInWithGoogle;
     return FcPage(
       title: inBar(account.address),
       grouped: true,
@@ -159,23 +166,35 @@ class _AccountState extends ConsumerState<_Account> with Acting, NameInBar {
               padding: EdgeInsets.fromLTRB(margin, FcSpace.x4, margin, 0),
               child: FcBanner(
                 tone: FcTone.danger,
-                text: words.emailFault(fault),
+                text: isGoogle && fault.problem == MailProblem.signInRefused
+                    ? words.emailGoogleExpired
+                    : words.emailFault(fault),
               ),
             ),
           ),
-        if (isWrong && provider != null)
+        if (isWrong && provider != null && !isGoogle)
           SliverToBoxAdapter(child: AccessNote(provider)),
         SliverToBoxAdapter(
           child: FcSection(
             children: [
-              FcButtonRow(
-                label: words.emailNewPassword,
-                icon: FcIcon.key,
-                busy: isBusy('password'),
-                onPressed: isBusy('password')
-                    ? null
-                    : () => unawaited(_enterPassword()),
-              ),
+              if (isGoogle && _mail.offersGoogle)
+                FcButtonRow(
+                  label: words.emailGoogleAgain,
+                  icon: FcIcon.key,
+                  busy: isBusy('google'),
+                  onPressed: isBusy('google')
+                      ? null
+                      : () => unawaited(_google()),
+                ),
+              if (!isGoogle)
+                FcButtonRow(
+                  label: words.emailNewPassword,
+                  icon: FcIcon.key,
+                  busy: isBusy('password'),
+                  onPressed: isBusy('password')
+                      ? null
+                      : () => unawaited(_enterPassword()),
+                ),
               if (account.hasPassword)
                 FcButtonRow(
                   label: words.emailCheck,

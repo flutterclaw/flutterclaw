@@ -13,8 +13,8 @@ Check memory for a line that starts with "Daily brief:". It says which parts the
 user wants, for which place, and which topics. Without one, use the first three
 parts and ask at the end what to change.
 
-1. **Today**: calendar events and reminders. Find the tools with `tool_search`
-   ("calendar events", "reminders").
+1. **Today**: calendar events and reminders, with `calendar` and `reminders`.
+   One that is not in your list is found with `tool_search`.
 2. **Weather**: only what changes a plan, such as rain at 17:00 or a frost.
 3. **Watch out**: a conflict between two events, travel time that does not fit,
    a deadline within two days, a birthday.
@@ -138,7 +138,7 @@ metadata:
 
 ## Before the meeting
 
-If asked to prepare: find the event (`tool_search` "calendar events"), earlier
+If asked to prepare: find the event with `calendar`, earlier
 notes in `meetings/`, and earlier conversations with `session_search`. Give the
 goal, the open points from last time and three questions worth asking.
 
@@ -236,8 +236,7 @@ Everything goes to one file that works without a connection:
 ## Start
 
 Ask in one message only for what you cannot find in memory: where, when, who,
-budget, and one thing that must happen. Check the calendar for conflicts
-(`tool_search` "calendar events").
+budget, and one thing that must happen. Check `calendar` for conflicts.
 
 ## Research
 

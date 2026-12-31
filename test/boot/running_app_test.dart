@@ -205,10 +205,8 @@ void main() {
     system.emit(Woken(reason: NativeWakeReason.pulse));
     expect(await until(state, (it) => it is PhoneReady), isA<PhoneReady>());
     await eventually(() => system.triggers?.onBoot ?? false);
-    await eventually(
-      () => system.service?.title.endsWith(' is here for you') ?? false,
-    );
-    expect(system.service?.isLasting, isTrue);
+    await eventually(() => system.service?.isLasting ?? false);
+    expect(system.service?.title, 'FlutterClaw is running');
     expect(system.service?.stopLabel, isNull);
     expect(system.upkeep?.pulseMinutes, 10);
   });

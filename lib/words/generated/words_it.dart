@@ -360,6 +360,10 @@ class WordsIt extends Words {
       'Dai creatori di Hermes, con modelli di molti fornitori';
 
   @override
+  String get accountsAboutOpencode =>
+      'Un abbonamento mensile con molti modelli aperti';
+
+  @override
   String get accountsAboutChatgpt => 'Usa il piano ChatGPT che hai già';
 
   @override
@@ -7269,6 +7273,20 @@ class WordsIt extends Words {
   }
 
   @override
+  String get emailGoogle => 'Accedi con Google';
+
+  @override
+  String get emailGoogleText =>
+      'Per Gmail: nessuna password da copiare. Poi FlutterClaw può leggere, ordinare e inviare la tua posta.';
+
+  @override
+  String get emailGoogleAgain => 'Accedi di nuovo con Google';
+
+  @override
+  String get emailGoogleExpired =>
+      'Google non lascia più entrare FlutterClaw in questo account. Accedi di nuovo con Google.';
+
+  @override
   String get inboxNeedsYou => 'Hanno bisogno di te';
 
   @override
@@ -8821,15 +8839,10 @@ class WordsIt extends Words {
   String get noticeRunFailed => 'Non è terminata';
 
   @override
-  String noticeStandby(String agent) {
-    return '$agent è qui per te';
-  }
+  String get noticeStandbyAll => 'FlutterClaw è attivo';
 
   @override
-  String get noticeStandbyAll => 'I tuoi agenti sono qui per te';
-
-  @override
-  String get noticeStandbyText => 'Chiedi pure, quando vuoi.';
+  String get noticeStandbyText => 'I tuoi agenti possono rispondere.';
 
   @override
   String noticeStandbyNext(String routine, String time) {
@@ -8925,6 +8938,17 @@ class WordsIt extends Words {
   @override
   String get noticeUnreachableApple =>
       'Al momento iOS non permette a FlutterClaw di lavorare in background. Apri l’app una volta e i tuoi agenti rispondono di nuovo.';
+
+  @override
+  String get noticePermission => 'Serve il tuo permesso';
+
+  @override
+  String noticePermissionText(String what) {
+    return 'Un agente ha bisogno di accedere a: $what. Apri FlutterClaw per consentirlo.';
+  }
+
+  @override
+  String get noticeStandbyNoAccount => 'Nessun account di IA collegato.';
 
   @override
   String get phoneReady => 'Pronto';

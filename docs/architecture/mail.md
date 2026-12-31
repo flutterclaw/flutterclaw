@@ -9,11 +9,11 @@ chat, and everything else stays with the mail service.
 
 `fc_mail` is plain Dart on `dart:io` without packages of others.
 
-- **IMAP4rev1** (RFC 3501): `LOGIN` or `AUTHENTICATE PLAIN`, `LIST` with the special folders of RFC 6154, `SELECT` and
+- **IMAP4rev1** (RFC 3501): `LOGIN`, `AUTHENTICATE PLAIN` or `XOAUTH2`, `LIST` with the special folders of RFC 6154, `SELECT` and
   `EXAMINE`, `UID SEARCH`, `UID FETCH`, `UID STORE`, `APPEND`. `UID MOVE` where the server has it; otherwise it copies, marks and
   takes away exactly those messages (`UID EXPUNGE`). Without that command it clears the folder only if nothing else in it is
   marked as deleted.
-- **SMTP** (RFC 5321) with `AUTH PLAIN` or `LOGIN`. A message goes to everybody it is for or to nobody: when one address
+- **SMTP** (RFC 5321) with `AUTH PLAIN`, `LOGIN` or `XOAUTH2`. A message goes to everybody it is for or to nobody: when one address
   is refused, it is not handed in.
 - **TLS always.** Ports 993 and 465 are encrypted from the start, 143 and 587 with `STARTTLS` before anything is
   signed in. A server that does not offer it, or that sends more before encryption begins, gets no password.
@@ -46,6 +46,12 @@ its own words with what to do:
 | GMX, web.de and others | That access by IMAP is allowed in their settings first |
 | Outlook.com, Hotmail, Microsoft 365 | Its own sign-in, for programs that Microsoft has registered. The app has none and says so. Nothing is tried |
 | Proton, Tuta | They let in no other program. The app says so |
+
+**Gmail can be signed in to with Google** instead, on a build that has a client id ([release](../release.md#signing-in-with-google)).
+The page of the system (`ASWebAuthenticationSession`) asks for `openid email profile https://mail.google.com/`, with PKCE and no
+secret; Google names the address and the sender, unless the owner has entered a name. IMAP and SMTP then use `XOAUTH2`. The keychain keeps the refresh token in place of the
+password, bound to the account the same way; access tokens stay in memory and are renewed when a call needs one. When
+Google takes the sign-in back, the account has a fault and its page offers to sign in again.
 
 A password belongs to the servers it was entered for. A change of the address or of a server in the
 configuration, by whomever, leaves the account without a password instead of sending it to the new one.

@@ -38,6 +38,7 @@ const Map<String, List<String>> recommendedModels = {
   'groq': ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
   'mistral': ['mistral-large-4', 'mistral-small-latest'],
   'ollama-cloud': ['deepseek-v4.1-flash', 'glm-5.4', 'gpt-oss:20b'],
+  'opencode-go': ['glm-5.3', 'kimi-k3', 'deepseek-v4.1-flash'],
   'bedrock': [
     'global.anthropic.claude-sonnet-5-6',
     'global.anthropic.claude-opus-5-6',

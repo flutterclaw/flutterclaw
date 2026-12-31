@@ -64,3 +64,6 @@ GoogleService-Info.plist
 
 # Kotlin compiler session data
 **/.kotlin/
+
+# The Google client ids of whoever builds, see docs/release.md.
+google.local.json

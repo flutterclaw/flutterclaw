@@ -52,5 +52,9 @@
   "emailFaultRefused": "{server}が受け付けませんでした。",
   "emailFaultStrange": "{server}から、メールではない応答がありました。サーバーのアドレスとポートを確認してください。",
   "emailFaultSending": "受信はできますが、送信はできません。",
-  "emailSays": "サーバーの応答：{text}"
+  "emailSays": "サーバーの応答：{text}",
+  "emailGoogle": "Google でログイン",
+  "emailGoogleText": "Gmail の場合、パスワードのコピーは不要です。ログインすると FlutterClaw がメールを読み、整理し、送信できます。",
+  "emailGoogleAgain": "Google でもう一度ログイン",
+  "emailGoogleExpired": "Google がこのアカウントへの FlutterClaw のアクセスを許可しなくなりました。Google でもう一度ログインしてください。"
 }

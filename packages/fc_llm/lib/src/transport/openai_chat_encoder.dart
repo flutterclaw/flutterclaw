@@ -39,6 +39,8 @@ final class OpenAiChatEncoder {
 
   Map<String, String> get headers => {
     if (_isGrok) 'x-grok-conv-id': ?affinityKey(_request.sessionId),
+    if (_profile.affinity == CacheAffinity.openCodeHeader)
+      'x-opencode-session': affinityKey(_request.sessionId) ?? 'flutterclaw',
   };
 
   bool get _isGrok =>

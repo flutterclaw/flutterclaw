@@ -341,6 +341,9 @@ class WordsZh extends Words {
   String get accountsAboutNous => '来自 Hermes 的开发团队，汇集多家提供商的模型';
 
   @override
+  String get accountsAboutOpencode => '包含多种开放模型的月度套餐';
+
+  @override
   String get accountsAboutChatgpt => '使用你已有的 ChatGPT 套餐';
 
   @override
@@ -6965,6 +6968,20 @@ class WordsZh extends Words {
   }
 
   @override
+  String get emailGoogle => '使用 Google 账号登录';
+
+  @override
+  String get emailGoogleText =>
+      '适用于 Gmail：无需复制密码。登录后，FlutterClaw 可以读取、整理和发送你的邮件。';
+
+  @override
+  String get emailGoogleAgain => '重新使用 Google 账号登录';
+
+  @override
+  String get emailGoogleExpired =>
+      'Google 不再允许 FlutterClaw 访问此账号。请重新使用 Google 账号登录。';
+
+  @override
   String get inboxNeedsYou => '等你回应';
 
   @override
@@ -8434,15 +8451,10 @@ class WordsZh extends Words {
   String get noticeRunFailed => '未能完成';
 
   @override
-  String noticeStandby(String agent) {
-    return '$agent随时陪着你';
-  }
+  String get noticeStandbyAll => 'FlutterClaw 正在运行';
 
   @override
-  String get noticeStandbyAll => '你的智能体随时陪着你';
-
-  @override
-  String get noticeStandbyText => '有事随时问我。';
+  String get noticeStandbyText => '你的智能体可以回复。';
 
   @override
   String noticeStandbyNext(String routine, String time) {
@@ -8534,6 +8546,17 @@ class WordsZh extends Words {
   @override
   String get noticeUnreachableApple =>
       'iOS 现在不让 FlutterClaw 在后台工作。打开一次应用，你的智能体就会重新回复。';
+
+  @override
+  String get noticePermission => '需要你的授权';
+
+  @override
+  String noticePermissionText(String what) {
+    return '智能体需要访问：$what。打开 FlutterClaw 以允许。';
+  }
+
+  @override
+  String get noticeStandbyNoAccount => '尚未连接 AI 账号。';
 
   @override
   String get phoneReady => '就绪';

@@ -66,7 +66,10 @@ final class SendMessageTool extends Tool
       description:
           'Send a message to somebody on a connected messenger'
           '${messengers.isEmpty ? '' : ' ($messengers)'}. Do not use it to '
-          'answer in the current conversation. '
+          'answer in the current conversation. To give the person you are '
+          'talking with a file, such as a photo you took or a document, use '
+          "'attach' with 'files': they go with your answer, also while the app "
+          'is closed. '
           '${withNumbers.isEmpty ? '' : _numberHelp(withNumbers)}'
           "'list' shows the messengers and "
           'chats, and with a target the latest messages there with their ids. '
@@ -75,7 +78,7 @@ final class SendMessageTool extends Tool
           'sent.',
       parameters: schema({
         'action': oneOf(
-          const ['send', 'list', 'react', 'edit', 'delete'],
+          const ['send', 'attach', 'list', 'react', 'edit', 'delete'],
           'What to do.',
           fallback: 'send',
         ),
@@ -128,8 +131,12 @@ final class SendMessageTool extends Tool
       _inUse.isEmpty ? 'No messaging channel is set up.' : null;
 
   @override
-  ToolRisk riskOf(JsonMap arguments) =>
-      arguments.str('action') == 'list' ? ToolRisk.read : ToolRisk.outbound;
+  ToolRisk riskOf(JsonMap arguments) => switch (arguments.str('action')) {
+    'list' => ToolRisk.read,
+    // It goes where the answer goes, like the words of the answer.
+    'attach' => ToolRisk.write,
+    _ => ToolRisk.outbound,
+  };
 
   /// What it does in the chat it answers in counts like the answer itself. That
   /// it stays there, [MessageChanges] makes sure of.
@@ -147,14 +154,15 @@ final class SendMessageTool extends Tool
 
   @override
   ArgumentNames namesIn(JsonMap arguments) => {
-    'target': [
-      namesOfTarget(
-        _kernel,
-        MessageChanges.actOf(arguments) == null
-            ? arguments.str('target') ?? ''
-            : _changes.named(arguments)?.chat.address ?? '',
-      ),
-    ],
+    if (arguments.str('action') != 'attach')
+      'target': [
+        namesOfTarget(
+          _kernel,
+          MessageChanges.actOf(arguments) == null
+              ? arguments.str('target') ?? ''
+              : _changes.named(arguments)?.chat.address ?? '',
+        ),
+      ],
   };
 
   @override
@@ -211,6 +219,13 @@ final class SendMessageTool extends Tool
     if (MessageChanges.actOf(arguments) case final act?) {
       return _changes.describe(act, arguments, say);
     }
+    if (arguments.str('action') == 'attach') {
+      final names = oneLine(arguments.strings('files').join(', '), 1000);
+      return ToolActionSummary(
+        action: say('Files: {names}', {'names': names}),
+        explanation: say('Sends files with the answer.'),
+      );
+    }
     final target = arguments.str('target') ?? '';
     KnownChat? chat;
     try {
@@ -256,6 +271,9 @@ final class SendMessageTool extends Tool
         final target? => _listChat(target, context),
         null => _list(context),
       };
+    }
+    if (arguments.str('action') == 'attach') {
+      return _attachToAnswer(arguments.strings('files'), context);
     }
     final target = arguments.text('target');
     if (target == null) throw const ToolFailure('A target is missing.');
@@ -313,6 +331,26 @@ final class SendMessageTool extends Tool
       isError: outcome.status == DeliveryStatus.failed,
       summary: context.say('Message to {name}', {'name': chat.name}),
       data: {'delivery_id': delivery.id, 'target': chat.address},
+    );
+  }
+
+  Future<ToolResult> _attachToAnswer(
+    List<String> files,
+    ToolContext context,
+  ) async {
+    if (files.isEmpty) throw const ToolFailure('Name the files to attach.');
+    if (files.length > _maxFiles) {
+      throw const ToolFailure('At most 10 files at a time.');
+    }
+    final media = <MediaPart>[
+      for (final path in files) await _attach(path, context),
+    ];
+    return ToolResult(
+      text:
+          'The files go to the person with your answer. Do not send them '
+          'again, and do not write where they are stored.',
+      media: media,
+      isForUser: true,
     );
   }
 

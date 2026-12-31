@@ -72,6 +72,17 @@ final class FakeMailServer {
   Set<String> users = {'me@example.com'};
   String password = 'test-password';
 
+  /// The access tokens that get in with XOAUTH2.
+  Set<String> tokens = {};
+
+  /// Whether [sent] is the XOAUTH2 answer of a user with one of the [tokens].
+  bool takesToken(String sent) {
+    final parts = utf8.decode(base64.decode(sent)).split('\u0001');
+    return parts.length > 1 &&
+        users.contains(parts[0].replaceFirst('user=', '')) &&
+        tokens.contains(parts[1].replaceFirst('auth=Bearer ', ''));
+  }
+
   /// What a wrong password is answered with, by IMAP and by SMTP.
   String imapRefusal = '[AUTHENTICATIONFAILED] Invalid credentials';
   String smtpRefusal = '535 5.7.8 Authentication failed';

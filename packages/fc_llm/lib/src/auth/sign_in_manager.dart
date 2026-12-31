@@ -12,6 +12,7 @@ import '../provider/provider.dart';
 import 'chatgpt_auth.dart';
 import 'loopback_listener.dart';
 import 'oauth_client.dart';
+import 'opencode_auth.dart';
 import 'pkce.dart';
 
 final Logger _log = Logger('fc.llm.auth');
@@ -27,6 +28,7 @@ final class SignInManager {
   SignInManager({
     required this._oauth,
     required this._chatGpt,
+    required this._openCode,
     required this._clock,
     required this._openRouterSite,
     required this._hostId,
@@ -36,6 +38,7 @@ final class SignInManager {
 
   final OAuthClient _oauth;
   final ChatGptAuth _chatGpt;
+  final OpenCodeAuth _openCode;
   final Clock _clock;
   final String _openRouterSite;
 
@@ -50,6 +53,7 @@ final class SignInManager {
     final begin = switch (profile.id) {
       'openrouter' => () => _openRouter(provider),
       'openai' => () => _chatGptPlan(provider, previous),
+      'opencode-go' => () => _openCodeDevice(provider),
       _ => null,
     };
     if (begin == null) {
@@ -167,14 +171,43 @@ final class SignInManager {
     );
   }
 
+  Future<SignIn> _openCodeDevice(ProviderConfig provider) async {
+    final asked = await _openCode.start(CancelToken());
+    return _add(
+      provider,
+      _Pending(
+        null,
+        (stop) =>
+            _openCode.approval(provider, asked.device, asked.interval, stop),
+      ),
+      asked.page,
+      userCode: asked.code,
+    );
+  }
+
   SignIn _wait(
     ProviderConfig provider,
     LoopbackListener listener,
     Uri url,
     _Exchange exchange,
   ) {
+    return _add(
+      provider,
+      _Pending(listener, (stop) async {
+        final answer = await stop.race<Uri>(listener.redirect);
+        return stop.race(exchange(answer, stop));
+      }),
+      url,
+    );
+  }
+
+  SignIn _add(
+    ProviderConfig provider,
+    _Pending pending,
+    Uri url, {
+    String? userCode,
+  }) {
     final id = randomHex(8);
-    final pending = _Pending(listener, exchange);
     pending.timer = Timer(
       _lifetime,
       () => _end(id, 'The sign-in took too long.'),
@@ -184,6 +217,7 @@ final class SignInManager {
       id: id,
       providerId: provider.id,
       url: url,
+      userCode: userCode,
       expiresAt: _clock.now().add(_lifetime),
     );
   }
@@ -200,21 +234,23 @@ final class SignInManager {
     }
     if (redirect != null) {
       bool has(String name) => redirect.queryParameters.containsKey(name);
-      if (!pending.listener.isOurs(redirect) || !has('code') && !has('error')) {
+      final listener = pending.listener;
+      if (listener == null ||
+          !listener.isOurs(redirect) ||
+          !has('code') && !has('error')) {
         throw const LlmException(
           LlmFailure.auth,
           'This address does not belong to this sign-in.',
         );
       }
-      pending.listener.take(redirect);
+      listener.take(redirect);
     }
     return pending.result ??= _finish(id, pending);
   }
 
   Future<Credential> _finish(String id, _Pending pending) async {
     try {
-      final answer = await pending.stop.race<Uri>(pending.listener.redirect);
-      return await pending.stop.race(pending.exchange(answer, pending.stop));
+      return await pending.wait(pending.stop);
     } on CancelledException catch (error) {
       throw LlmException(
         LlmFailure.cancelled,
@@ -238,17 +274,18 @@ final class SignInManager {
     if (pending == null) return;
     pending.timer?.cancel();
     pending.stop.cancel(reason);
-    unawaited(pending.listener.close());
+    unawaited(pending.listener?.close());
   }
 
   void close() => List.of(_pending.keys).forEach(cancel);
 }
 
 final class _Pending {
-  _Pending(this.listener, this.exchange);
+  _Pending(this.listener, this.wait);
 
-  final LoopbackListener listener;
-  final _Exchange exchange;
+  /// Null where the browser does not come back.
+  final LoopbackListener? listener;
+  final Future<Credential> Function(CancelToken stop) wait;
   final CancelToken stop = CancelToken();
   Timer? timer;
 

@@ -4,6 +4,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 
 import '../../phone/ability.dart';
 import '../../phone/phone.dart';
+import '../../phone/phone_error.dart';
 import '../phone_tool.dart';
 import '../support/card.dart';
 import '../support/output.dart';
@@ -132,7 +133,12 @@ final class HealthTool extends PhoneTool {
         await request.wait(records.request(read: missing));
         shared = await request.wait(records.shared());
       } else if (missing.length == possible.length) {
-        request.needScreen('Asking the user for health data');
+        throw const PhoneUnavailable(
+          Obstacle.needsScreen,
+          'The user has not decided yet whether the app may see this health '
+          'data.',
+          toAllow: PhoneAbility.health,
+        );
       }
     }
     final metrics = possible.intersection(shared);

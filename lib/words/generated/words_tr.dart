@@ -359,6 +359,9 @@ class WordsTr extends Words {
       'Hermes’i yapanlardan, birçok sağlayıcının modelleriyle';
 
   @override
+  String get accountsAboutOpencode => 'Pek çok açık model içeren aylık plan';
+
+  @override
   String get accountsAboutChatgpt => 'Elinizdeki ChatGPT planını kullanır';
 
   @override
@@ -7269,6 +7272,20 @@ class WordsTr extends Words {
   }
 
   @override
+  String get emailGoogle => 'Google ile oturum aç';
+
+  @override
+  String get emailGoogleText =>
+      'Gmail için: kopyalanacak parola yok. Sonrasında FlutterClaw e-postalarınızı okuyabilir, düzenleyebilir ve gönderebilir.';
+
+  @override
+  String get emailGoogleAgain => 'Google ile yeniden oturum aç';
+
+  @override
+  String get emailGoogleExpired =>
+      'Google artık FlutterClaw’un bu hesaba girmesine izin vermiyor. Google ile yeniden oturum açın.';
+
+  @override
   String get inboxNeedsYou => 'Yanıtınız gerekiyor';
 
   @override
@@ -8815,15 +8832,10 @@ class WordsTr extends Words {
   String get noticeRunFailed => 'Tamamlanmadı';
 
   @override
-  String noticeStandby(String agent) {
-    return '$agent hizmetinizde';
-  }
+  String get noticeStandbyAll => 'FlutterClaw çalışıyor';
 
   @override
-  String get noticeStandbyAll => 'Ajanlarınız hizmetinizde';
-
-  @override
-  String get noticeStandbyText => 'İstediğiniz an sorun.';
+  String get noticeStandbyText => 'Ajanlarınız yanıt verebilir.';
 
   @override
   String noticeStandbyNext(String routine, String time) {
@@ -8918,6 +8930,17 @@ class WordsTr extends Words {
   @override
   String get noticeUnreachableApple =>
       'iOS şu anda FlutterClaw’un arka planda çalışmasına izin vermiyor. Uygulamayı bir kez açın, ajanlarınız yeniden yanıt versin.';
+
+  @override
+  String get noticePermission => 'İzniniz gerekiyor';
+
+  @override
+  String noticePermissionText(String what) {
+    return 'Bir ajanın şuna erişmesi gerekiyor: $what. İzin vermek için FlutterClaw’ı açın.';
+  }
+
+  @override
+  String get noticeStandbyNoAccount => 'Bağlı yapay zekâ hesabı yok.';
 
   @override
   String get phoneReady => 'Hazır';

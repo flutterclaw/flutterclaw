@@ -1244,6 +1244,36 @@ final class FakeMail implements Mail {
   /// What is wrong with the next account that is connected or checked.
   MailFault? fault;
 
+  @override
+  bool offersGoogle = false;
+
+  /// What Google's page ends with. Null is closing it.
+  String? googleAddress;
+
+  @override
+  Future<MailAccount?> signInWithGoogle({String name = ''}) async {
+    await _calls.check('sign in with Google');
+    _throwFault();
+    final address = googleAddress;
+    if (address == null) return null;
+    final gmail = providerOf(address)!;
+    final account = MailAccount(
+      id: address.replaceAll(RegExp('[^a-z0-9]+'), '-'),
+      address: address,
+      name: name,
+      imap: gmail.imap!,
+      smtp: gmail.smtp!,
+      hasPassword: true,
+      signsInWithGoogle: true,
+    );
+    all.value = [
+      for (final other in all.value)
+        if (other.id != account.id) other,
+      account,
+    ];
+    return account;
+  }
+
   void _throwFault() {
     if (fault case final fault?) {
       throw Trouble(

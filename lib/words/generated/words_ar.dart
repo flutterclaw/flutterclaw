@@ -355,6 +355,9 @@ class WordsAr extends Words {
   String get accountsAboutNous => 'من صانعي Hermes، مع نماذج من مزوّدين كثيرين';
 
   @override
+  String get accountsAboutOpencode => 'اشتراك شهري بنماذج مفتوحة كثيرة';
+
+  @override
   String get accountsAboutChatgpt => 'يستخدم خطة ChatGPT التي لديك بالفعل';
 
   @override
@@ -7325,6 +7328,20 @@ class WordsAr extends Words {
   }
 
   @override
+  String get emailGoogle => 'تسجيل الدخول باستخدام Google';
+
+  @override
+  String get emailGoogleText =>
+      'لبريد Gmail: لا حاجة لنسخ كلمة مرور. بعدها يستطيع FlutterClaw قراءة بريدك وترتيبه وإرساله.';
+
+  @override
+  String get emailGoogleAgain => 'تسجيل الدخول باستخدام Google مجددًا';
+
+  @override
+  String get emailGoogleExpired =>
+      'لم يعد Google يسمح لـ FlutterClaw بالدخول إلى هذا الحساب. سجّل الدخول باستخدام Google مجددًا.';
+
+  @override
   String get inboxNeedsYou => 'بحاجة إليك';
 
   @override
@@ -8882,15 +8899,10 @@ class WordsAr extends Words {
   String get noticeRunFailed => 'لم يكتمل';
 
   @override
-  String noticeStandby(String agent) {
-    return '‏$agent هنا من أجلك';
-  }
+  String get noticeStandbyAll => 'FlutterClaw يعمل';
 
   @override
-  String get noticeStandbyAll => 'وكلاؤك هنا من أجلك';
-
-  @override
-  String get noticeStandbyText => 'اسأل فقط، في أي وقت.';
+  String get noticeStandbyText => 'يمكن لوكلائك الرد.';
 
   @override
   String noticeStandbyNext(String routine, String time) {
@@ -8985,6 +8997,17 @@ class WordsAr extends Words {
   @override
   String get noticeUnreachableApple =>
       'لا يسمح iOS لـ FlutterClaw بالعمل في الخلفية الآن. افتح التطبيق مرة واحدة، ويعود وكلاؤك إلى الرد.';
+
+  @override
+  String get noticePermission => 'مطلوب إذنك';
+
+  @override
+  String noticePermissionText(String what) {
+    return 'يحتاج أحد الوكلاء إلى الوصول إلى: $what. افتح FlutterClaw للسماح بذلك.';
+  }
+
+  @override
+  String get noticeStandbyNoAccount => 'لا يوجد حساب ذكاء اصطناعي.';
 
   @override
   String get phoneReady => 'جاهز';

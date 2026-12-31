@@ -43,7 +43,12 @@ final class FakeImap {
         await _peer.encrypt();
         continue;
       }
-      final end = _answer(verb, values.rest(), utf8.decode(pieces.first));
+      final rest = values.rest();
+      final end =
+          verb == 'AUTHENTICATE' &&
+              imapText(rest.first)!.toUpperCase() == 'XOAUTH2'
+          ? await _enterWithToken(rest)
+          : _answer(verb, rest, utf8.decode(pieces.first));
       _peer.say('$tag $end');
       if (verb == 'LOGOUT') return;
     }
@@ -125,6 +130,22 @@ final class FakeImap {
         return 'BAD Unknown command';
     }
     return 'OK Done';
+  }
+
+  /// As Google does it: a wrong token is explained in a challenge, and the
+  /// refusal comes after the empty answer.
+  Future<String> _enterWithToken(List<Object?> values) async {
+    var sent = values.length > 1 ? imapText(values[1]) : null;
+    if (sent == null) {
+      _peer.say('+ ');
+      sent = await _peer.readLine();
+    }
+    if (_mail.takesToken(sent ?? '')) {
+      return 'OK [CAPABILITY ${_mail.abilities.join(' ')}] Welcome';
+    }
+    _peer.say('+ ${base64.encode(utf8.encode('{"status":"400"}'))}');
+    await _peer.readLine();
+    return 'NO [AUTHENTICATIONFAILED] Invalid credentials (Failure)';
   }
 
   String _enter(String? user, String? password) =>

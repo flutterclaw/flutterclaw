@@ -360,6 +360,10 @@ class WordsFr extends Words {
       'Des créateurs de Hermes, avec des modèles de nombreux fournisseurs';
 
   @override
+  String get accountsAboutOpencode =>
+      'Un forfait mensuel avec de nombreux modèles ouverts';
+
+  @override
   String get accountsAboutChatgpt =>
       'Utilise l’abonnement ChatGPT que vous avez déjà';
 
@@ -7299,6 +7303,20 @@ class WordsFr extends Words {
   }
 
   @override
+  String get emailGoogle => 'Se connecter avec Google';
+
+  @override
+  String get emailGoogleText =>
+      'Pour Gmail : aucun mot de passe à copier. FlutterClaw peut ensuite lire, trier et envoyer vos e-mails.';
+
+  @override
+  String get emailGoogleAgain => 'Se reconnecter avec Google';
+
+  @override
+  String get emailGoogleExpired =>
+      'Google ne laisse plus FlutterClaw accéder à ce compte. Reconnectez-vous avec Google.';
+
+  @override
   String get inboxNeedsYou => 'On a besoin de vous';
 
   @override
@@ -8852,15 +8870,10 @@ class WordsFr extends Words {
   String get noticeRunFailed => 'Non abouti';
 
   @override
-  String noticeStandby(String agent) {
-    return '$agent est là pour vous';
-  }
+  String get noticeStandbyAll => 'FlutterClaw fonctionne';
 
   @override
-  String get noticeStandbyAll => 'Vos agents sont là pour vous';
-
-  @override
-  String get noticeStandbyText => 'Demandez quand vous voulez.';
+  String get noticeStandbyText => 'Vos agents peuvent répondre.';
 
   @override
   String noticeStandbyNext(String routine, String time) {
@@ -8956,6 +8969,17 @@ class WordsFr extends Words {
   @override
   String get noticeUnreachableApple =>
       'iOS ne laisse pas FlutterClaw travailler en arrière-plan pour le moment. Ouvrez l’app une fois, et vos agents répondront à nouveau.';
+
+  @override
+  String get noticePermission => 'Votre autorisation est requise';
+
+  @override
+  String noticePermissionText(String what) {
+    return 'Un agent a besoin d’accéder à : $what. Ouvrez FlutterClaw pour l’autoriser.';
+  }
+
+  @override
+  String get noticeStandbyNoAccount => 'Aucun compte d’IA connecté.';
 
   @override
   String get phoneReady => 'Prêt';

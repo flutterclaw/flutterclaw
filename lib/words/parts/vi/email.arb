@@ -52,5 +52,9 @@
   "emailFaultRefused": "{server} không nhận.",
   "emailFaultStrange": "{server} trả về thứ không phải email. Hãy kiểm tra địa chỉ và cổng của máy chủ.",
   "emailFaultSending": "Đọc được, nhưng gửi thì không.",
-  "emailSays": "Máy chủ báo: {text}"
+  "emailSays": "Máy chủ báo: {text}",
+  "emailGoogle": "Đăng nhập bằng Google",
+  "emailGoogleText": "Dành cho Gmail: không cần sao chép mật khẩu. Sau đó FlutterClaw có thể đọc, sắp xếp và gửi thư của bạn.",
+  "emailGoogleAgain": "Đăng nhập lại bằng Google",
+  "emailGoogleExpired": "Google không còn cho FlutterClaw vào tài khoản này. Hãy đăng nhập lại bằng Google."
 }

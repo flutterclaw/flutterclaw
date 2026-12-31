@@ -52,5 +52,9 @@
   "emailFaultRefused": "{server} to nepřijal.",
   "emailFaultStrange": "{server} odpověděl něčím, co není e-mail. Zkontrolujte adresu a port serveru.",
   "emailFaultSending": "Čtení funguje, ale odesílání ne.",
-  "emailSays": "Odpověď serveru: {text}"
+  "emailSays": "Odpověď serveru: {text}",
+  "emailGoogle": "Přihlásit se přes Google",
+  "emailGoogleText": "Pro Gmail: žádné kopírování hesla. FlutterClaw pak může číst, třídit a odesílat vaši poštu.",
+  "emailGoogleAgain": "Znovu se přihlásit přes Google",
+  "emailGoogleExpired": "Google už FlutterClaw do tohoto účtu nepouští. Přihlaste se znovu přes Google."
 }

@@ -1154,6 +1154,7 @@
   "Reaction for {name}": "",
   "Changed a message": "",
   "Does this without asking: {names}": "",
+  "Sends files with the answer.": "",
   "Sends a message to somebody.": "On the card of a step of the agent. In a sentence without a subject, the subject is the agent",
   "Message to {name}": "On the card of a step of the agent. In a sentence without a subject, the subject is the agent",
   "Looked at the chats": "On the card of a step of the agent. In a sentence without a subject, the subject is the agent",

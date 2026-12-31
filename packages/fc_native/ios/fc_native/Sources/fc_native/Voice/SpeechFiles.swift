@@ -34,7 +34,7 @@ final class SpeechFiles: @preconcurrency SpeechFileHostApi {
     }
     guard
       let voice = voiceId.flatMap(AVSpeechSynthesisVoice.init(identifier:))
-        ?? AVSpeechSynthesisVoice(language: language)
+        ?? Speaker.usual(for: language)
     else {
       throw NativeError(
         code: "unsupported", message: "There is no voice for \(language)", details: nil)

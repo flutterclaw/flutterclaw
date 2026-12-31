@@ -344,6 +344,9 @@ class WordsJa extends Words {
   String get accountsAboutNous => 'Hermesの開発元が提供。多数のプロバイダのモデルを利用可能';
 
   @override
+  String get accountsAboutOpencode => '多くのオープンモデルが使える月額プラン';
+
+  @override
   String get accountsAboutChatgpt => 'お持ちのChatGPTプランを利用';
 
   @override
@@ -7074,6 +7077,20 @@ class WordsJa extends Words {
   }
 
   @override
+  String get emailGoogle => 'Google でログイン';
+
+  @override
+  String get emailGoogleText =>
+      'Gmail の場合、パスワードのコピーは不要です。ログインすると FlutterClaw がメールを読み、整理し、送信できます。';
+
+  @override
+  String get emailGoogleAgain => 'Google でもう一度ログイン';
+
+  @override
+  String get emailGoogleExpired =>
+      'Google がこのアカウントへの FlutterClaw のアクセスを許可しなくなりました。Google でもう一度ログインしてください。';
+
+  @override
   String get inboxNeedsYou => '確認待ち';
 
   @override
@@ -8572,15 +8589,10 @@ class WordsJa extends Words {
   String get noticeRunFailed => '完了しませんでした';
 
   @override
-  String noticeStandby(String agent) {
-    return '$agentはいつでもそばにいます';
-  }
+  String get noticeStandbyAll => 'FlutterClawは動作中です';
 
   @override
-  String get noticeStandbyAll => 'エージェントはいつでもそばにいます';
-
-  @override
-  String get noticeStandbyText => 'いつでも話しかけてください。';
+  String get noticeStandbyText => 'エージェントが応答できます。';
 
   @override
   String noticeStandbyNext(String routine, String time) {
@@ -8673,6 +8685,17 @@ class WordsJa extends Words {
   @override
   String get noticeUnreachableApple =>
       '現在、iOSはFlutterClawのバックグラウンドでの動作を許可していません。アプリを一度開くと、エージェントが再び応答します。';
+
+  @override
+  String get noticePermission => '許可が必要です';
+
+  @override
+  String noticePermissionText(String what) {
+    return 'エージェントが次へのアクセスを必要としています: $what。FlutterClawを開いて許可してください。';
+  }
+
+  @override
+  String get noticeStandbyNoAccount => 'AIアカウントが未接続です。';
 
   @override
   String get phoneReady => '準備完了';

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_mail/fc_mail.dart' hide MailSettings;
 
+import '../../api/google_sign_in.dart';
 import '../../api/mail.dart';
 import '../../api/refusal.dart';
 import '../../api/services.dart';
@@ -10,6 +11,7 @@ import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
 import '../../tools/net/safe_http.dart';
 import '../shared/names.dart';
+import 'google_tokens.dart';
 import 'mail_settings.dart';
 import 'server_search.dart';
 
@@ -38,6 +40,10 @@ final class LocalMail implements MailService {
   late final SafeHttp _http = SafeHttp();
   late final MailSettings _settings = MailSettings(_kernel);
   final CancelToken _life = CancelToken();
+  late final GoogleTokens _google = GoogleTokens(
+    _kernel.http,
+    _kernel.clock.now,
+  );
 
   /// Why accounts did not work the last time, by id.
   final Map<String, MailFault> _faults = {};
@@ -66,6 +72,7 @@ final class LocalMail implements MailService {
             imapUser: account.imapUser,
             smtpUser: account.smtpUser,
             hasPassword: account.hasPassword,
+            signsInWithGoogle: account.signsInWithGoogle,
             fault: fault,
           );
   }
@@ -74,8 +81,12 @@ final class LocalMail implements MailService {
       _settings.find(id) ?? (throw notFound('id', 'No email account "$id".'));
 
   @override
-  Future<MailAccount> connect(MailSignUp entered) =>
-      _limited((limit) => _connect(entered, limit));
+  Future<MailAccount> connect(MailSignUp entered) => _limited(
+    (limit) => switch (entered.google) {
+      final grant? => _connectGoogle(grant, entered.name, limit),
+      null => _connect(entered, limit),
+    },
+  );
 
   /// Runs [work] until it takes too long.
   Future<T> _limited<T>(Future<T> Function(CancelToken limit) work) async {
@@ -92,6 +103,77 @@ final class LocalMail implements MailService {
     }
   }
 
+  Future<MailAccount> _connectGoogle(
+    GoogleGrant grant,
+    String name,
+    CancelToken limit,
+  ) async {
+    const provider = 'gmail.com';
+    final servers = providerOf('a@$provider')!;
+    final ({String address, String name, String secret, String token}) granted;
+    try {
+      granted = await _google.redeem(grant);
+    } on MailFailure catch (failure) {
+      throw _refusalOf(faultOf(failure, servers.imap!));
+    }
+    limit.throwIfCancelled();
+    final address = granted.address;
+    final known = _settings.accounts
+        .where((account) => _isSame(account.address, address))
+        .firstOrNull;
+    final id = _idFor(address, known);
+    final account = MailAccount(
+      id: id,
+      address: address,
+      // What the owner entered counts before what Google calls them.
+      name: [name, known?.name ?? '', granted.name]
+          .map((name) => name.trim())
+          .firstWhere((name) => name.isNotEmpty, orElse: () => ''),
+      imap: servers.imap!,
+      smtp: servers.smtp!,
+      signsInWithGoogle: true,
+    );
+    await _tryAll(
+      _serversOfAccount(account),
+      granted.token,
+      limit,
+      isToken: true,
+    );
+    _google.forget(id);
+    return _keep(account, granted.secret, isNew: known == null);
+  }
+
+  String _idFor(String address, MailAccount? known) {
+    if (known == null && _settings.accounts.length >= _maxAccounts) {
+      throw invalid('address', 'At most $_maxAccounts email accounts.');
+    }
+    return known?.id ??
+        uniqueId(
+          idFromName(address, fallback: 'mail'),
+          (id) => _settings.find(id) != null,
+        );
+  }
+
+  Future<MailAccount> _keep(
+    MailAccount account,
+    String secret, {
+    required bool isNew,
+  }) async {
+    // First the password: an account without one would look like it needs help.
+    await _settings.store(account, secret);
+    try {
+      await _kernel.config.patch({
+        MailSettings.section: {account.id: MailSettings.entryOf(account)},
+      });
+    } on Object {
+      if (isNew) await _settings.forget(account.id);
+      rethrow;
+    }
+    _faults.remove(account.id);
+    _kernel.toolsChanged();
+    return _find(account.id);
+  }
+
   Future<MailAccount> _connect(MailSignUp entered, CancelToken limit) async {
     final address = entered.address.trim();
     if (!MailAddress.isUsable(address)) {
@@ -100,16 +182,8 @@ final class LocalMail implements MailService {
     final known = _settings.accounts
         .where((account) => _isSame(account.address, address))
         .firstOrNull;
-    if (known == null && _settings.accounts.length >= _maxAccounts) {
-      throw invalid('address', 'At most $_maxAccounts email accounts.');
-    }
     final found = await _serversOf(entered, address, known, limit);
-    final id =
-        known?.id ??
-        uniqueId(
-          idFromName(address, fallback: 'mail'),
-          (id) => _settings.find(id) != null,
-        );
+    final id = _idFor(address, known);
     MailAccount accountWith(String imapUser) => MailAccount(
       id: id,
       address: address,
@@ -125,19 +199,7 @@ final class LocalMail implements MailService {
       accountWith(found.imapUsers.first),
     );
     final account = accountWith(await _tryAll(found, password, limit));
-    // First the password: an account without one would look like it needs help.
-    await _settings.store(account, password);
-    try {
-      await _kernel.config.patch({
-        MailSettings.section: {id: MailSettings.entryOf(account)},
-      });
-    } on Object {
-      if (known == null) await _settings.forget(id);
-      rethrow;
-    }
-    _faults.remove(id);
-    _kernel.toolsChanged();
-    return _find(id);
+    return _keep(account, password, isNew: known == null);
   }
 
   static bool _isSame(String a, String b) => a.toLowerCase() == b.toLowerCase();
@@ -202,6 +264,14 @@ final class LocalMail implements MailService {
     smtpUser: account.smtpUser ?? account.address,
   );
 
+  /// What [account] signs in with: its password, or a token of Google.
+  Future<String?> _secretFor(MailAccount account) async {
+    final stored = await _settings.passwordOf(account);
+    return stored == null || !account.signsInWithGoogle
+        ? stored
+        : _google.accessToken(account.id, stored);
+  }
+
   Future<String> _passwordFor(
     MailSignUp entered,
     MailAccount? known,
@@ -229,8 +299,9 @@ final class LocalMail implements MailService {
   Future<String> _tryAll(
     FoundServers found,
     String password,
-    CancelToken limit,
-  ) async {
+    CancelToken limit, {
+    bool isToken = false,
+  }) async {
     _throwWhenOffline(found.imap.host);
     String? user;
     for (final (index, name) in found.imapUsers.indexed) {
@@ -239,6 +310,7 @@ final class LocalMail implements MailService {
           found.imap,
           user: name,
           password: password,
+          isToken: isToken,
           cancel: limit,
           network: _network,
         );
@@ -260,6 +332,7 @@ final class LocalMail implements MailService {
         found.smtp,
         user: found.smtpUser,
         password: password,
+        isToken: isToken,
         cancel: limit,
         network: _network,
       );
@@ -308,14 +381,24 @@ final class LocalMail implements MailService {
   @override
   Future<MailAccount> check(String id) async {
     final account = _find(id);
-    final password = await _settings.passwordOf(account);
-    if (password == null) {
-      throw invalid('password', 'The password is missing.');
-    }
     try {
-      await _limited(
-        (limit) => _tryAll(_serversOfAccount(account), password, limit),
-      );
+      await _limited((limit) async {
+        final String? password;
+        try {
+          password = await _secretFor(account);
+        } on MailFailure catch (failure) {
+          throw _refusalOf(faultOf(failure, account.imap));
+        }
+        if (password == null) {
+          throw invalid('password', 'The password is missing.');
+        }
+        return _tryAll(
+          _serversOfAccount(account),
+          password,
+          limit,
+          isToken: account.signsInWithGoogle,
+        );
+      });
       _note(id, null);
     } on RuntimeRefusal catch (refusal) {
       _note(id, MailFault.of(refusal));
@@ -331,6 +414,7 @@ final class LocalMail implements MailService {
       MailSettings.section: {id: null},
     });
     await _settings.forget(id);
+    _google.forget(id);
     _faults.remove(id);
     for (final rule in _kernel.store.rules.all()) {
       if (rule.toolName == 'email' && rule.scope.endsWith(' $id')) {
@@ -362,6 +446,7 @@ final class LocalMail implements MailService {
       account.imap,
       user: account.imapUser ?? account.address,
       password: password,
+      isToken: account.signsInWithGoogle,
       cancel: cancel,
       network: _network,
     );
@@ -383,6 +468,7 @@ final class LocalMail implements MailService {
       account.smtp,
       user: account.smtpUser ?? account.address,
       password: password,
+      isToken: account.signsInWithGoogle,
       cancel: cancel,
       network: _network,
     );
@@ -401,11 +487,14 @@ final class LocalMail implements MailService {
     Future<T> Function(String password) body, {
     bool isSending = false,
   }) async {
-    final password = await _settings.passwordOf(account);
-    if (password == null) throw MailFailure(MailProblem.signInRefused);
     try {
+      final password = await _secretFor(account);
+      if (password == null) throw MailFailure(MailProblem.signInRefused);
       return await body(password);
     } on MailFailure catch (failure) {
+      if (failure.problem == MailProblem.signInRefused) {
+        _google.forget(account.id);
+      }
       if (_forTheOwner.contains(failure.problem)) {
         _note(account.id, faultOf(failure, server, isSending: isSending));
       }

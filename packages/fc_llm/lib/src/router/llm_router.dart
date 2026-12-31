@@ -7,6 +7,7 @@ import 'package:meta/meta.dart';
 
 import '../auth/chatgpt_auth.dart';
 import '../auth/oauth_client.dart';
+import '../auth/opencode_auth.dart';
 import '../auth/sign_in_manager.dart';
 import '../auth/token_renewer.dart';
 import '../catalog/catalog_updater.dart';
@@ -69,6 +70,7 @@ final class LlmRouter implements LlmBackend {
     final pool = CredentialPool(credentials, clock);
     final oauth = OAuthClient(sender, clock);
     final chatGpt = ChatGptAuth(oauth, clock, issuer: seams.chatGptIssuer);
+    final openCode = OpenCodeAuth(oauth, clock, origin: seams.openCodeOrigin);
     final runner = AttemptRunner(sender, clock, seams, phone: phoneModel);
     return LlmRouter._(
       http: sender,
@@ -76,7 +78,7 @@ final class LlmRouter implements LlmBackend {
       core: RouterCore(
         providers: providers,
         pool: pool,
-        renewer: TokenRenewer(chatGpt, pool, credentials, clock),
+        renewer: TokenRenewer(chatGpt, openCode, pool, credentials, clock),
         runner: runner,
         registry: registry,
         environment: environment,
@@ -96,6 +98,7 @@ final class LlmRouter implements LlmBackend {
       signIns: SignInManager(
         oauth: oauth,
         chatGpt: chatGpt,
+        openCode: openCode,
         clock: clock,
         openRouterSite: seams.openRouterSite,
         hostId: () => installationId(cacheDirectory),

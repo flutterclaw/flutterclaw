@@ -41,10 +41,10 @@ void main() {
     ({String name, DateTime at}) briefing(DateTime at) =>
         (name: 'Morning briefing', at: at);
 
-    test('the agent says that it is there', () {
+    test('it says that the app works, and names no agent', () {
       final notice = of(standby());
-      expect(notice.title, 'Lola is here for you');
-      expect(notice.text, 'Just ask, any time.');
+      expect(notice.title, 'FlutterClaw is running');
+      expect(notice.text, 'Your agents can answer.');
       expect(notice.publicText, isNull);
       expect(notice.orbColors, hasLength(3));
       expect(notice.tint, isNotNull);
@@ -77,7 +77,7 @@ void main() {
 
     test('a lock screen that hides things hides the routine', () {
       final notice = of(standby(next: briefing(DateTime(2026, 7, 15, 7, 30))));
-      expect(notice.publicText, 'Just ask, any time.');
+      expect(notice.publicText, 'Your agents can answer.');
       expect(notice.title, isNot(contains('briefing')));
     });
 
@@ -85,11 +85,12 @@ void main() {
       final notice = of(standby(canAnswer: false));
       expect(notice.askLabel, isNull);
       expect(notice.talkLabel, isNull);
+      expect(notice.text, 'No AI account is connected.');
     });
 
     test('before the agents are known, nothing is kept for later', () {
       final notice = of(null);
-      expect(notice.title, 'Your agents are here for you');
+      expect(notice.title, 'FlutterClaw is running');
       expect(notice.isLasting, isFalse);
       expect(notice.askLabel, isNull);
     });
@@ -121,13 +122,15 @@ void main() {
         ..availability = Availability.always;
       await pumpEventQueue();
       final first = shown();
-      expect(first.title, 'Lola is here for you');
+      expect(first.title, 'FlutterClaw is running');
       host.standby = standby();
       await pumpEventQueue();
       expect(shown(), same(first));
+      // Another agent changes the face, not the words.
       host.standby = standby(name: 'Vera');
       await pumpEventQueue();
-      expect(shown().title, 'Vera is here for you');
+      expect(shown(), isNot(same(first)));
+      expect(shown().title, 'FlutterClaw is running');
     });
 
     test('says plainly that the agents are paused, with the same face, and '
@@ -146,7 +149,7 @@ void main() {
       expect([shown().stopLabel, shown().askLabel], [null, null]);
       host.isPaused = false;
       await pumpEventQueue();
-      expect(shown().title, 'Lola is here for you');
+      expect(shown().title, 'FlutterClaw is running');
     });
 
     test('a conversation and work can be ended', () async {

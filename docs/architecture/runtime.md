@@ -461,6 +461,9 @@ more (`isEager`), because it is the usual way to do something on the phone. Thei
 of Hermes, so prompts and skills written for Hermes work here. Everything else is
 found through `tool_search`, which keeps the prompt below 3,500 tokens of
 schemas however many tools there are.
+A model also searches for what it has in its list already, and an empty answer
+reads as "there is none". So `tool_search` names those too, as to be called
+directly, and `tool_describe` loads them and lists them under `in_your_list`.
 
 | Toolset | Tools |
 |---|---|
@@ -560,6 +563,10 @@ never replaces a file or writes the instructions of the agent. A tool of the
 platform does not reach the web itself. It names in `HostTool.download` the
 argument that can be an address, and the runtime downloads the file by the same
 rules before the call: this is how `pdf` reads a PDF at an address.
+
+A file goes with an answer only when something made it for the user: a picture or speech that was generated, or a file that the
+agent attaches with `send_message` (`attach`), which counts as part of the answer and asks for nothing. A photo that a tool took
+for the model to look at stays with the model (`ToolResult.isForUser`).
 
 ## Approvals and questions
 
@@ -748,6 +755,10 @@ without a license there are not offered (`ProviderInfo.isOfferedInChina`): they 
 their models are left out of what other companies sell, clients of the gateway included. Accounts that exist, models that
 were chosen and servers of the user's own stay as they are.
 
+OpenCode Go is signed in to with a device code: the browser opens on the page of OpenCode with the code filled in, and the app asks
+until the user has decided. The access token is renewed with a refresh token that works once, so the new one is saved at once. Every
+request names its conversation in `x-opencode-session`, which OpenCode demands. A key of OpenCode works as well.
+
 ## Routines
 
 A job runs in a session of its own and its last answer is what gets delivered; an
@@ -767,7 +778,8 @@ version 1 begins with the conversation it had there, which `meta` remembers (`cr
 Each prompt also says what a run cannot change once it has read text of others, and that notes belong in a file.
 When the task names tools of version 1, the prompt says what they are called now, and so does the answer to a call of one.
 
-A result that goes to no chat reaches the user as a notification. The prompt says that this is the notification the task may ask
+A result that goes to no chat reaches the user as a notification. So does a run that has failed, with why. Both are shown
+also while the app is on the screen, unless the chat of that run is: a routine ends by itself, on no page the user looks at. The prompt says that this is the notification the task may ask
 for, and that `notify` is not to be called for the result. Version 1 told its agent to end every scheduled task with a call of
 `send_notification`, and there would be two notifications for each run. So that name is not among the new ones then. Where the result
 goes to a messenger it is, because version 1 sent both there too.

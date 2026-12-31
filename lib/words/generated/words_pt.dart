@@ -355,6 +355,10 @@ class WordsPt extends Words {
       'Dos criadores do Hermes, com modelos de vários provedores';
 
   @override
+  String get accountsAboutOpencode =>
+      'Um plano mensal com muitos modelos abertos';
+
+  @override
   String get accountsAboutChatgpt => 'Usa o plano do ChatGPT que você já tem';
 
   @override
@@ -7291,6 +7295,20 @@ class WordsPt extends Words {
   }
 
   @override
+  String get emailGoogle => 'Entrar com o Google';
+
+  @override
+  String get emailGoogleText =>
+      'Para o Gmail: sem senha para copiar. Depois o FlutterClaw pode ler, organizar e enviar seus e-mails.';
+
+  @override
+  String get emailGoogleAgain => 'Entrar com o Google de novo';
+
+  @override
+  String get emailGoogleExpired =>
+      'O Google não deixa mais o FlutterClaw entrar nesta conta. Entre com o Google de novo.';
+
+  @override
   String get inboxNeedsYou => 'Precisam de você';
 
   @override
@@ -8846,15 +8864,10 @@ class WordsPt extends Words {
   String get noticeRunFailed => 'Não terminou';
 
   @override
-  String noticeStandby(String agent) {
-    return '$agent está aqui para você';
-  }
+  String get noticeStandbyAll => 'O FlutterClaw está funcionando';
 
   @override
-  String get noticeStandbyAll => 'Seus agentes estão aqui para você';
-
-  @override
-  String get noticeStandbyText => 'É só pedir, a qualquer hora.';
+  String get noticeStandbyText => 'Seus agentes podem responder.';
 
   @override
   String noticeStandbyNext(String routine, String time) {
@@ -8950,6 +8963,17 @@ class WordsPt extends Words {
   @override
   String get noticeUnreachableApple =>
       'O iOS não deixa o FlutterClaw trabalhar em segundo plano agora. Abra o app uma vez, e seus agentes voltam a responder.';
+
+  @override
+  String get noticePermission => 'Falta a sua permissão';
+
+  @override
+  String noticePermissionText(String what) {
+    return 'Um agente precisa de acesso a: $what. Abra o FlutterClaw para permitir.';
+  }
+
+  @override
+  String get noticeStandbyNoAccount => 'Nenhuma conta de IA conectada.';
 
   @override
   String get phoneReady => 'Pronto';

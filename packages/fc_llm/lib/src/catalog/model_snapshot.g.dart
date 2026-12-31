@@ -453,6 +453,39 @@ nemotron-3-super|nemotron-3-super|262144|65536|nh|||0.015|0.6|0.015|
 nemotron-3-nano:30b|nemotron-3-nano:30b|1048576|131072|nh|||0.06|0.24||
 mistral-large-3:675b|mistral-large-3:675b|262144|262144|||i|0.5|1.5||
 gpt-oss:120b|gpt-oss:120b|131072|131072|lmh|||0.15|0.6|0.014|
+@opencode-go
+glm-5.3|GLM-5.3|1000000|131072|lhM|||1.4|4.4|0.26|
+kimi-k3|Kimi K3|1048576|1048576|M|t|iv|3|15|0.3|3
+deepseek-v4.1-flash|DeepSeek V4.1 Flash 1214|1000000|384000|lhM||i|0.15|0.6|0.003|
+kimi-k3.2-flash|Kimi K3.2 Flash|1048576|1048576|lhM|t|iv|0.3|1.2|0.006|0.3
+subq-savant-1.4|SubQ Savant 1.4|4194304|4194304|lhM|t|ip|0.1|0.5|0.01|
+subq-savant-1.5|SubQ Savant 1.5|4194304|4194304|lhM|t|ip|0.1|0.5|0.01|
+muse-ember-1.1|Muse Ember 1.1|1048576|270000|ilmhxM||ivp|0.07|0.35|0.002|
+deepseek-v4.1-flash-fast|DeepSeek V4.1 Flash 1214 Fast|1000000|384000|nlhM||i|0.3|1.2|0.006|
+glm-5.4|GLM-5.4|1000000|131072|lhM||ip|1.4|4.4|0.26|
+minimax-m4|MiniMax M4|1000000|262144|lmhxM|t|iv|0.8|3.1|0.05|
+beam-contributor|Beam Contributor|1048576|131072|lmhxM|||0|0|0|
+step-5|Step 5|1000000|65536|lmhxM||iv|1|2.7|0.1|
+hy4-flash|Hy4.1 flash|1048576|65536|nh||i|0.07|0.281|0.003|
+qwen4-max|Qwen4 Max|1000000|262144|nlmhx||iv|1.5|4.5|0.075|1.875
+hy4|Hy4|1048576|65536|nh||i|0.834|2.501|0.042|
+longcat-2.5|LongCat-2.5|1000000|262144|nh|t|i|0.3|1.2|0.006|0
+iceman-contributor-free|Iceman Contributor Free|1048576|131072||||0|0|0|
+kimi-k3.1-pro|Kimi K3.1 Pro|1048576|1048576|lhM|t|iv|2|10|0.2|2
+minimax-m3.1-flash|MiniMax M3.1 Flash|1000000|524288|lmhxM||iv|0.15|0.6|0.015|
+gemini-4-argon|Gemini 4 Argon|1048576|65536|lmh|t|iavp|4|20|0.2|
+claude-haiku-5-5|Claude Haiku 5.5|1000000|128000|nlmhxM|t|ip|0.1|0.5|0.01|0.125
+gpt-6-luna|GPT-6 Luna|1050000|128000|nlmhxM||ip|0.1|0.5|0.01|0.125
+mimo-v2.6-flash|MiMo-V2.6-Flash|1048576|131072|||iav|0.14|0.28|0.0028|
+mimo-v2.6-pro|MiMo-V2.6-Pro|1048576|131072|||iav|0.435|0.87|0.0036|
+grok-4.7|Grok 4.7|500000|500000|lmhx||i|2|6|0.5|
+glm-5.3-flash|GLM-5.3-Flash|1000000|131072|lhM||iv|0.15|0.5|0.03|
+qwen3.8-flash|Qwen3.8 Flash|1000000|131072|nlmhx||iv|0.15|0.47|0.016|0.2
+qwen3.8-max|Qwen3.8 Max|1000000|131072|nlmhx||iv|2|6|0.25|2.5
+gpt-5.6-luna|GPT-5.6 Luna|1050000|128000|nlmhxM||ip|0.2|1.2|0.02|0.25
+qwen3.7-plus|Qwen3.7 Plus|1000000|65536|nlmhx||iv|0.4|1.6|0.04|0.5
+minimax-m3|MiniMax-M3|1000000|131072|nh||iv|0.3|1.2|0.06|
+deepseek-v4-pro|DeepSeek V4 Pro|1000000|384000|hM|||0.66|1.98|0.022|
 @bedrock
 global.anthropic.claude-sonnet-5-6|Claude Sonnet 5.6 (Global)|1000000|128000|lmhxM|t|ip|2|10|0.1|2.5
 global.anthropic.claude-opus-5-6|Claude Opus 5.6 (Global)|1000000|128000|lmhxM|t|ip|4|20|0.2|5

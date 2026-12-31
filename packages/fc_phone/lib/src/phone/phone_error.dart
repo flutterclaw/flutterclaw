@@ -1,5 +1,7 @@
 import 'package:meta/meta.dart';
 
+import 'ability.dart';
+
 /// Why something is not possible now.
 enum Obstacle {
   /// This phone or its system cannot do it.
@@ -27,10 +29,13 @@ enum Obstacle {
 /// missing and what the user can do about it.
 @immutable
 final class PhoneUnavailable implements Exception {
-  const PhoneUnavailable(this.obstacle, this.message);
+  const PhoneUnavailable(this.obstacle, this.message, {this.toAllow});
 
   final Obstacle obstacle;
   final String message;
+
+  /// Set when the user can lift this once the app is on the screen.
+  final PhoneAbility? toAllow;
 
   @override
   String toString() => message;

@@ -52,5 +52,9 @@
   "emailFaultRefused": "{server} não aceitou.",
   "emailFaultStrange": "{server} respondeu algo que não é e-mail. Verifique o endereço e a porta do servidor.",
   "emailFaultSending": "A leitura funciona, mas o envio não.",
-  "emailSays": "Ele diz: {text}"
+  "emailSays": "Ele diz: {text}",
+  "emailGoogle": "Entrar com o Google",
+  "emailGoogleText": "Para o Gmail: sem senha para copiar. Depois o FlutterClaw pode ler, organizar e enviar seus e-mails.",
+  "emailGoogleAgain": "Entrar com o Google de novo",
+  "emailGoogleExpired": "O Google não deixa mais o FlutterClaw entrar nesta conta. Entre com o Google de novo."
 }

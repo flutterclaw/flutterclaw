@@ -52,5 +52,9 @@
   "emailFaultRefused": "{server} это не принял.",
   "emailFaultStrange": "{server} ответил чем-то, что не похоже на почту. Проверьте адрес и порт сервера.",
   "emailFaultSending": "Читать почту получается, а отправлять — нет.",
-  "emailSays": "Ответ сервера: {text}"
+  "emailSays": "Ответ сервера: {text}",
+  "emailGoogle": "Войти через Google",
+  "emailGoogleText": "Для Gmail: не нужно копировать пароль. После этого FlutterClaw сможет читать, сортировать и отправлять письма.",
+  "emailGoogleAgain": "Снова войти через Google",
+  "emailGoogleExpired": "Google больше не пускает FlutterClaw в этот аккаунт. Войдите через Google ещё раз."
 }

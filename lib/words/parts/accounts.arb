@@ -103,6 +103,8 @@
   "accountsAboutOpenrouter": "One account for hundreds of models",
   "accountsAboutNous": "From the makers of Hermes, with models of many providers",
   "@accountsAboutNous": {"description": "One line about an AI provider. All keys with About are of this kind"},
+  "accountsAboutOpencode": "A monthly plan with many open models",
+  "@accountsAboutOpencode": {"description": "One line about an AI provider"},
   "accountsAboutChatgpt": "Uses the ChatGPT plan you already have",
   "@accountsAboutChatgpt": {"description": "Plan: a subscription."},
   "accountsAboutAnthropic": "The Claude models, billed by use",

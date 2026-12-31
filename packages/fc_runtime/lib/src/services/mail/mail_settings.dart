@@ -41,6 +41,7 @@ final class MailSettings {
       smtp: smtp,
       imapUser: entry.object('imap')?.text('user'),
       smtpUser: entry.object('smtp')?.text('user'),
+      signsInWithGoogle: entry.str('signIn') == 'google',
     );
     return MailAccount(
       id: id,
@@ -50,6 +51,7 @@ final class MailSettings {
       smtp: smtp,
       imapUser: account.imapUser,
       smtpUser: account.smtpUser,
+      signsInWithGoogle: account.signsInWithGoogle,
       hasPassword: _kernel.storage.read(_bondKeyOf(id)) == bondOf(account),
     );
   }
@@ -71,6 +73,7 @@ final class MailSettings {
     'name': account.name.isEmpty ? null : account.name,
     'imap': _jsonOf(account.imap, account.imapUser),
     'smtp': _jsonOf(account.smtp, account.smtpUser),
+    'signIn': account.signsInWithGoogle ? 'google' : null,
   };
 
   static JsonMap _jsonOf(MailServer server, String? user) => {
@@ -88,7 +91,8 @@ final class MailSettings {
   static String storedBondKeyOf(String id) => 'app.${_bondKeyOf(id)}';
 
   static String bondOf(MailAccount account) =>
-      '${account.address} ${account.imap} ${account.smtp}';
+      '${account.address} ${account.imap} ${account.smtp}'
+      '${account.signsInWithGoogle ? ' google' : ''}';
 
   Future<String?> passwordOf(MailAccount account) async => account.hasPassword
       ? await _kernel.host.secrets.read(secretOf(account.id))

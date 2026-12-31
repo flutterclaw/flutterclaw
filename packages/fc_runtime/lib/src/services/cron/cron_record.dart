@@ -80,6 +80,13 @@ CronJob planWaiting(Kernel kernel, CronJob job) {
         tellCronFailure(kernel, saved, joinSentences([reason, ?result.error]));
       } else if (isForApp) {
         showCronNotice(kernel, NoticeKind.routine, saved, summary);
+      } else if (result.isFailure && !settled.isRetry && job.deliver == null) {
+        showCronNotice(
+          kernel,
+          NoticeKind.failure,
+          saved,
+          result.error ?? summary,
+        );
       }
     },
   );

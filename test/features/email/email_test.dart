@@ -83,6 +83,40 @@ void main() {
     );
   });
 
+  testWidgets('Gmail can be signed in to with Google, without typing', (
+    tester,
+  ) async {
+    final app = TestApp();
+    final mail = app.thisPhone.mail
+      ..offersGoogle = true
+      ..googleAddress = 'me@gmail.com';
+    await app.pump(tester, at: _list, look: tall);
+    await tester.tap(find.text('Add an email account').first);
+    await tester.pumpAndSettle();
+    await tester.shoot('email/add with google');
+
+    await tester.tap(find.text('Sign in with Google'));
+    await tester.pumpAndSettle();
+
+    expect(mail.all.value.single.signsInWithGoogle, isTrue);
+    expect(find.text('Sign in with Google again'), findsOneWidget);
+    expect(find.text('Enter a new password'), findsNothing);
+  });
+
+  testWidgets('closing the page of Google changes nothing', (tester) async {
+    final app = TestApp();
+    app.thisPhone.mail.offersGoogle = true;
+    await app.pump(tester, at: _list, look: tall);
+    await tester.tap(find.text('Add an email account').first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Sign in with Google'));
+    await tester.pumpAndSettle();
+
+    expect(app.thisPhone.mail.all.value, isEmpty);
+    expect(find.text('Sign in with Google'), findsOneWidget);
+  });
+
   testWidgets('Microsoft and closed services are said, not tried', (
     tester,
   ) async {

@@ -34,6 +34,9 @@ ToolFailure mailFailure(MailFailure failure, MailAccount account) {
     MailProblem.signInRefused when !account.hasPassword =>
       'The password of $address is missing. The user has to enter it in '
           '$settings.',
+    MailProblem.signInRefused when account.signsInWithGoogle =>
+      'Google no longer lets the app into $address. The user has to sign in '
+          'with Google again in $settings. Do not try it again.',
     MailProblem.signInRefused || MailProblem.passwordsRefused =>
       'The mail server does not accept the password of $address. The user '
           'has to look at it in $settings. Do not try it again.$says',

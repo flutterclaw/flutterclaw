@@ -243,6 +243,9 @@ final class NoticeMaker {
   /// The same for a messenger that has stopped, followed by its id.
   static const String channelNotice = 'channel-';
 
+  /// Those of routines, as the runtime names them.
+  static const String routineNotice = 'cron-';
+
   /// The page of a messenger, where it can be repaired.
   static Place placeOfChannel(String id) => Place(
     covers: [
@@ -255,14 +258,14 @@ final class NoticeMaker {
     // is set up.
     _ when chat != null && notice.kind != NoticeKind.failure =>
       NoticeLoad.placeOfChat(chat),
-    _ when notice.id.startsWith('cron-') => Place(
+    _ when notice.id.startsWith(routineNotice) => Place(
       destination: Destination.routines,
       trails: {
         Destination.routines: [
           // Behind the sign stands which of its notices it is.
           RoutineSpot(
             _phoneId,
-            notice.id.substring('cron-'.length).split('#').first,
+            notice.id.substring(routineNotice.length).split('#').first,
           ),
         ],
       },

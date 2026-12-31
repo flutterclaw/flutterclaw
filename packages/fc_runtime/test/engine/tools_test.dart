@@ -287,4 +287,38 @@ void main() {
     final delivery = engine.store.deliveries.due(engine.kernel.now).single;
     expect(delivery.message.media, hasLength(1));
   });
+
+  test('a file that a tool gives to the user goes with the answer', () async {
+    final engine = TestEngine(
+      tools: [
+        FakeTool(
+          'hand_over',
+          handler: (_, _) async => const ToolResult(
+            text: 'ok',
+            media: [
+              MediaPart(
+                mimeType: 'image/jpeg',
+                blob: BlobRef(path: '/data/blobs/b1', sha256: 'b1', bytes: 9),
+              ),
+            ],
+            isForUser: true,
+          ),
+        ),
+      ],
+      llm: FakeLlm(
+        replies: [
+          FakeLlm.callTool('hand_over', {}, id: 'a'),
+          FakeLlm.say('Here it is.'),
+        ],
+      ),
+    );
+    final session = await engine.newSession();
+    await engine.ask(
+      session.id,
+      'Send it',
+      deliver: const DeliveryTarget(channel: 'telegram', chatId: '7'),
+    );
+    final delivery = engine.store.deliveries.due(engine.kernel.now).single;
+    expect(delivery.message.media, hasLength(1));
+  });
 }

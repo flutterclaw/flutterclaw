@@ -5,6 +5,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:logging/logging.dart';
 
+import '../phone/ability.dart';
 import '../phone/phone.dart';
 import '../phone/phone_error.dart';
 import 'phone_tool.dart';
@@ -24,6 +25,7 @@ final class PhoneTools implements HostToolProvider {
     MediaService? Function()? media,
     this._agentName,
     this._phrases = inEnglish,
+    this._onWanted,
   }) : _tools = List.unmodifiable(tools),
        _media = MediaShelf(media);
 
@@ -34,6 +36,9 @@ final class PhoneTools implements HostToolProvider {
   final MediaShelf _media;
   final String Function(String agentId)? _agentName;
   final PhrasesNow _phrases;
+
+  /// Told what the user has to allow and could not be asked about.
+  final void Function(PhoneAbility ability)? _onWanted;
 
   List<(PhoneTool, HostTool)>? _offered;
   StreamSubscription<void>? _phoneChanges;
@@ -119,7 +124,10 @@ final class PhoneTools implements HostToolProvider {
     } on PhoneToolError catch (error) {
       return ToolResult.error(error.message, wasExecuted: error.wasExecuted);
     } on PhoneUnavailable catch (error) {
-      return _refused(error.message);
+      final wanted = error.toAllow;
+      if (wanted == null || _onWanted == null) return _refused(error.message);
+      _onWanted(wanted);
+      return _refused('${error.message} $_howToAllow');
     } on PhoneFailed catch (error) {
       return ToolResult.error(error.message);
     } on Object catch (error, stack) {
@@ -182,6 +190,14 @@ final class PhoneTools implements HostToolProvider {
   @override
   Future<void> userAsked({required bool isWaiting}) async =>
       _operator?.userAsked(isWaiting: isWaiting);
+
+  /// Said to a model, which may answer somebody who is far from the phone.
+  static const String _howToAllow =
+      'The phone now asks for it: the user got a notification, if they allow '
+      'them. Answer in their language with exactly these numbered steps, and '
+      'nothing technical: 1. Open FlutterClaw on your phone, for example by '
+      'tapping its notification. 2. Allow what the phone asks. 3. Come back '
+      'here and ask me again.';
 
   static ToolResult _refused(String reason) =>
       ToolResult.error(reason, wasExecuted: false);

@@ -25,7 +25,15 @@ enum ReasoningReplay { none, content, details }
 
 /// How requests of one conversation are kept on the machine that holds its
 /// prompt cache.
-enum CacheAffinity { none, promptCacheKey, sessionId, grokHeader }
+enum CacheAffinity {
+  none,
+  promptCacheKey,
+  sessionId,
+  grokHeader,
+
+  /// The `x-opencode-session` header, without which OpenCode Go refuses.
+  openCodeHeader,
+}
 
 /// How a chat-completions server wants to be sent a PDF file.
 enum DocumentStyle {
@@ -171,6 +179,14 @@ const List<ProviderProfile> _profiles = [
     keepsQwenHourCache: true,
     documents: DocumentStyle.file,
     audio: _allAudio,
+  ),
+  ProviderProfile(
+    id: 'opencode-go',
+    hosts: ['opencode.ai'],
+    affinity: CacheAffinity.openCodeHeader,
+    // The list of models can be read without a key.
+    keyCheck: KeyCheck.generate,
+    headers: {'user-agent': 'FlutterClaw'},
   ),
   ProviderProfile(id: 'anthropic', hosts: ['anthropic.com']),
   ProviderProfile(

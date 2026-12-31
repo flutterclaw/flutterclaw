@@ -32,6 +32,9 @@ final class TelegramChannel implements ChannelKind {
   ChannelTraits get traits => const ChannelTraits(
     directPreview: PreviewSupport.draft,
     groupPreview: PreviewSupport.message,
+    // How often a draft is redrawn. Messages of a group are edited less often,
+    // see `TelegramLive`.
+    previewInterval: Duration(milliseconds: 800),
     typingInterval: Duration(seconds: 4),
     hasButtons: true,
     canSync: true,

@@ -88,6 +88,13 @@ ListedModel? _read(JsonMap entry) {
   if (entry.containsKey('visibility') && entry.str('visibility') != 'list') {
     return null;
   }
+  // OpenCode says what kind each of its models is. Its free ones answer only
+  // in its own program.
+  final isOpenCode = entry.containsKey('recommended_api');
+  if (isOpenCode && (entry.str('type') != 'chat' || id.endsWith('-free'))) {
+    return null;
+  }
+  final limit = entry.object('limit');
   final bare = isGoogle ? id.substring('models/'.length) : id;
   if (!writesText(bare)) return null;
   // A model for pictures or for recordings only. Voxtral chats as well.
@@ -105,7 +112,9 @@ ListedModel? _read(JsonMap entry) {
   final capabilities = entry.object('capabilities');
   final modalities =
       architecture?.strings('input_modalities') ??
-      entry.strings('input_modalities');
+      (isOpenCode
+          ? _kinds(entry.object('modalities')?.strings('input') ?? const [])
+          : entry.strings('input_modalities'));
   final name =
       entry.text('display_name') ??
       entry.text('displayName') ??
@@ -118,6 +127,7 @@ ListedModel? _read(JsonMap entry) {
       entry.integer('loaded_context_length'),
       entry.integer('context_length'),
       top?.integer('context_length'),
+      limit?.integer('context'),
       entry.integer('context_window'),
       entry.integer('max_context_length'),
       entry.integer('max_model_len'),
@@ -131,10 +141,13 @@ ListedModel? _read(JsonMap entry) {
       entry.integer('max_completion_tokens'),
       entry.integer('max_tokens'),
       entry.integer('outputTokenLimit'),
+      limit?.integer('output'),
     ]),
     efforts: _efforts(entry, parameters, capabilities),
     supportsTools: hasParameters
         ? parameters.contains('tools')
+        : isOpenCode
+        ? capabilities?.object('tools')?.boolean('supported')
         : capabilities?.boolean('function_calling'),
     supportsTemperature: hasParameters
         ? parameters.contains('temperature')
@@ -145,7 +158,9 @@ ListedModel? _read(JsonMap entry) {
             'text',
             for (final input in modalities) input == 'file' ? 'pdf' : input,
           },
-    price: _price(entry.object('pricing')),
+    price: isOpenCode
+        ? _openCodePrice(entry.object('cost')?.object('text'))
+        : _price(entry.object('pricing')),
   );
 }
 
@@ -175,6 +190,8 @@ List<ReasoningEffort>? _efforts(
       ];
     }
   }
+  final thinking = capabilities?.object('reasoning');
+  if (thinking != null) return parseEfforts(thinking.list('effort'));
   final claude = capabilities?.object('effort');
   if (claude != null) {
     return parseEfforts([
@@ -190,6 +207,25 @@ List<ReasoningEffort>? _efforts(
     return const [];
   }
   return null;
+}
+
+/// `image/png` and `application/pdf` as the kinds of input we know.
+List<String> _kinds(List<String> types) => {
+  for (final type in types)
+    type == 'application/pdf' ? 'pdf' : type.split('/').first,
+}.toList();
+
+/// Per million tokens.
+ModelPrice? _openCodePrice(JsonMap? text) {
+  final input = text?.object('input');
+  final into = input?.number('price');
+  final out = text?.object('output')?.number('price');
+  if (into == null || out == null) return null;
+  return ModelPrice(
+    input: into.toDouble(),
+    output: out.toDouble(),
+    cacheRead: input?.object('cache')?.number('read')?.toDouble(),
+  );
 }
 
 /// Prices come per token and as text.

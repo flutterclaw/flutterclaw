@@ -358,6 +358,10 @@ class WordsId extends Words {
       'Dari pembuat Hermes, dengan model dari banyak penyedia';
 
   @override
+  String get accountsAboutOpencode =>
+      'Paket bulanan dengan banyak model terbuka';
+
+  @override
   String get accountsAboutChatgpt =>
       'Memakai paket ChatGPT yang sudah Anda punya';
 
@@ -7245,6 +7249,20 @@ class WordsId extends Words {
   }
 
   @override
+  String get emailGoogle => 'Login dengan Google';
+
+  @override
+  String get emailGoogleText =>
+      'Untuk Gmail: tidak perlu menyalin sandi. Setelah itu FlutterClaw bisa membaca, merapikan, dan mengirim email Anda.';
+
+  @override
+  String get emailGoogleAgain => 'Login lagi dengan Google';
+
+  @override
+  String get emailGoogleExpired =>
+      'Google tidak lagi mengizinkan FlutterClaw masuk ke akun ini. Login lagi dengan Google.';
+
+  @override
   String get inboxNeedsYou => 'Butuh Anda';
 
   @override
@@ -8788,15 +8806,10 @@ class WordsId extends Words {
   String get noticeRunFailed => 'Tidak selesai';
 
   @override
-  String noticeStandby(String agent) {
-    return '$agent siap membantu';
-  }
+  String get noticeStandbyAll => 'FlutterClaw berjalan';
 
   @override
-  String get noticeStandbyAll => 'Agen Anda siap membantu';
-
-  @override
-  String get noticeStandbyText => 'Tanya saja, kapan pun.';
+  String get noticeStandbyText => 'Agen Anda bisa menjawab.';
 
   @override
   String noticeStandbyNext(String routine, String time) {
@@ -8892,6 +8905,17 @@ class WordsId extends Words {
   @override
   String get noticeUnreachableApple =>
       'Saat ini iOS tidak mengizinkan FlutterClaw bekerja di latar belakang. Buka aplikasi sekali, dan agen Anda menjawab lagi.';
+
+  @override
+  String get noticePermission => 'Perlu izin Anda';
+
+  @override
+  String noticePermissionText(String what) {
+    return 'Agen memerlukan akses ke: $what. Buka FlutterClaw untuk mengizinkannya.';
+  }
+
+  @override
+  String get noticeStandbyNoAccount => 'Belum ada akun AI.';
 
   @override
   String get phoneReady => 'Siap';

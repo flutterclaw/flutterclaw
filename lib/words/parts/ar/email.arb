@@ -52,5 +52,9 @@
   "emailFaultRefused": "لم يقبله {server}.",
   "emailFaultStrange": "أجاب {server} بشيء ليس بريدًا إلكترونيًا. تحقق من عنوان الخادم ومنفذه.",
   "emailFaultSending": "القراءة تعمل، لكن الإرسال لا يعمل.",
-  "emailSays": "نصه: {text}"
+  "emailSays": "نصه: {text}",
+  "emailGoogle": "تسجيل الدخول باستخدام Google",
+  "emailGoogleText": "لبريد Gmail: لا حاجة لنسخ كلمة مرور. بعدها يستطيع FlutterClaw قراءة بريدك وترتيبه وإرساله.",
+  "emailGoogleAgain": "تسجيل الدخول باستخدام Google مجددًا",
+  "emailGoogleExpired": "لم يعد Google يسمح لـ FlutterClaw بالدخول إلى هذا الحساب. سجّل الدخول باستخدام Google مجددًا."
 }

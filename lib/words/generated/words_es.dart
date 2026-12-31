@@ -354,6 +354,10 @@ class WordsEs extends Words {
       'De los creadores de Hermes, con modelos de muchos proveedores';
 
   @override
+  String get accountsAboutOpencode =>
+      'Un abono mensual con muchos modelos abiertos';
+
+  @override
   String get accountsAboutChatgpt => 'Usa el plan de ChatGPT que ya tienes';
 
   @override
@@ -7257,6 +7261,20 @@ class WordsEs extends Words {
   }
 
   @override
+  String get emailGoogle => 'Acceder con Google';
+
+  @override
+  String get emailGoogleText =>
+      'Para Gmail: sin copiar ninguna contraseña. Después FlutterClaw puede leer, ordenar y enviar tu correo.';
+
+  @override
+  String get emailGoogleAgain => 'Volver a acceder con Google';
+
+  @override
+  String get emailGoogleExpired =>
+      'Google ya no deja entrar a FlutterClaw en esta cuenta. Vuelve a acceder con Google.';
+
+  @override
   String get inboxNeedsYou => 'Te necesitan';
 
   @override
@@ -8804,15 +8822,10 @@ class WordsEs extends Words {
   String get noticeRunFailed => 'No terminó';
 
   @override
-  String noticeStandby(String agent) {
-    return '$agent está aquí para ti';
-  }
+  String get noticeStandbyAll => 'FlutterClaw está funcionando';
 
   @override
-  String get noticeStandbyAll => 'Tus agentes están aquí para ti';
-
-  @override
-  String get noticeStandbyText => 'Pregunta cuando quieras.';
+  String get noticeStandbyText => 'Tus agentes pueden responder.';
 
   @override
   String noticeStandbyNext(String routine, String time) {
@@ -8908,6 +8921,17 @@ class WordsEs extends Words {
   @override
   String get noticeUnreachableApple =>
       'iOS no deja que FlutterClaw trabaje en segundo plano ahora mismo. Abre la app una vez y tus agentes vuelven a responder.';
+
+  @override
+  String get noticePermission => 'Falta tu permiso';
+
+  @override
+  String noticePermissionText(String what) {
+    return 'Un agente necesita acceso a: $what. Abrí FlutterClaw para permitirlo.';
+  }
+
+  @override
+  String get noticeStandbyNoAccount => 'No hay ninguna cuenta de IA.';
 
   @override
   String get phoneReady => 'Listo';

@@ -20,6 +20,17 @@ final class SpeakerTests: XCTestCase {
   /// iOS 26 can end the app when a synthesizer goes away.
   @MainActor private static var kept: [AVSpeechSynthesizer] = []
 
+  func testTakesABetterVoiceOfTheSameLanguageWhereOneIsInstalled() {
+    let small = (name: "small", language: "es-US", rank: 1)
+    let good = (name: "good", language: "es-US", rank: 3)
+    let other = (name: "other", language: "es-ES", rank: 3)
+    func pick(_ all: [(name: String, language: String, rank: Int)]) -> String {
+      Speaker.better(than: small, among: all, language: { $0.language }, rank: { $0.rank }).name
+    }
+    XCTAssertEqual(pick([other, small, good]), "good")
+    XCTAssertEqual(pick([other, small]), "small")
+  }
+
   func testRateSoundsAsFastAsTheNumberSays() {
     XCTAssertEqual(SpeechRate.of(speed: 1), AVSpeechUtteranceDefaultSpeechRate)
     XCTAssertEqual(SpeechRate.of(speed: 0.5), 0.25, accuracy: 0.001)

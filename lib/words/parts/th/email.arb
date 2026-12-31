@@ -52,5 +52,9 @@
   "emailFaultRefused": "{server} ไม่รับ",
   "emailFaultStrange": "{server} ตอบด้วยสิ่งที่ไม่ใช่อีเมล ตรวจที่อยู่และพอร์ตของเซิร์ฟเวอร์",
   "emailFaultSending": "อ่านได้ แต่ส่งไม่ได้",
-  "emailSays": "เซิร์ฟเวอร์แจ้งว่า: {text}"
+  "emailSays": "เซิร์ฟเวอร์แจ้งว่า: {text}",
+  "emailGoogle": "ลงชื่อเข้าใช้ด้วย Google",
+  "emailGoogleText": "สำหรับ Gmail: ไม่ต้องคัดลอกรหัสผ่าน จากนั้น FlutterClaw จะอ่าน จัดเรียง และส่งอีเมลของคุณได้",
+  "emailGoogleAgain": "ลงชื่อเข้าใช้ด้วย Google อีกครั้ง",
+  "emailGoogleExpired": "Google ไม่ให้ FlutterClaw เข้าบัญชีนี้แล้ว โปรดลงชื่อเข้าใช้ด้วย Google อีกครั้ง"
 }

@@ -69,9 +69,27 @@ final class Speaker: NSObject {
     if let chosen, chosen.id == id, chosen.language == language { return chosen.voice }
     let found =
       id.flatMap(AVSpeechSynthesisVoice.init(identifier:))
-      ?? AVSpeechSynthesisVoice(language: language)
+      ?? Self.usual(for: language)
     chosen = found.map { (id, language, $0) }
     return found
+  }
+
+  /// The voice for who has chosen none. The system answers with the small one that came with
+  /// it, also when the user has downloaded a better one.
+  nonisolated static func usual(for language: String) -> AVSpeechSynthesisVoice? {
+    guard let usual = AVSpeechSynthesisVoice(language: language) else { return nil }
+    return better(than: usual, among: offered(), language: \.language) {
+      $0.isNovelty ? 0 : $0.quality.rawValue
+    }
+  }
+
+  /// The best of [all] that speaks like [usual], or [usual] where none is better.
+  nonisolated static func better<Voice>(
+    than usual: Voice, among all: [Voice], language: (Voice) -> String, rank: (Voice) -> Int
+  ) -> Voice {
+    let best = all.filter { language($0) == language(usual) }.max { rank($0) < rank($1) }
+    guard let best, rank(best) > rank(usual) else { return usual }
+    return best
   }
 
   private nonisolated static func offered() -> [AVSpeechSynthesisVoice] {

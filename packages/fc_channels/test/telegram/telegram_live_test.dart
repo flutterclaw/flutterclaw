@@ -148,8 +148,32 @@ void main() {
       expect(closed.str('text')!.length, lessThan(2000));
     });
 
-    test('a preview that fails is a channel problem', () async {
+    test('a draft that is refused is tried without its formatting', () async {
       server.answer('sendMessageDraft', Answer.error(400, 'Bad Request: no'));
+      await adapter.showPreview(private, 'so **far**', cancel: CancelToken());
+      final drafts = server.of('sendMessageDraft');
+      expect(drafts, hasLength(2));
+      expect(drafts.last.params, isNot(contains('entities')));
+    });
+
+    test('a frame that comes too soon is left out', () async {
+      server.answer(
+        'sendMessageDraft',
+        Answer.error(429, 'Too Many Requests: retry after 3', retryAfter: 3),
+      );
+      final shown = await adapter.showPreview(
+        private,
+        'so far',
+        cancel: CancelToken(),
+      );
+      expect(shown, startsWith('d:'));
+      expect(server.of('sendMessageDraft'), hasLength(1));
+    });
+
+    test('a preview that fails is a channel problem', () async {
+      server
+        ..answer('sendMessageDraft', Answer.error(400, 'Bad Request: no'))
+        ..answer('sendMessageDraft', Answer.error(400, 'Bad Request: no'));
       await expectLater(
         adapter.showPreview(private, 'x', cancel: CancelToken()),
         throwsA(isA<ChannelProblem>()),

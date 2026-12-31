@@ -301,10 +301,10 @@ android: tap Send
 android: see I will remind you
 android: leave
 android: shell cmd statusbar expand-notifications
-android: see Molty is here for you
+android: see FlutterClaw is running
 android: shot notification
 android: shell cmd statusbar collapse
-android: gone Molty is here for you
+android: gone FlutterClaw is running
 android: shell input keyevent KEYCODE_APP_SWITCH
 android: shot recents
 android: drag up
