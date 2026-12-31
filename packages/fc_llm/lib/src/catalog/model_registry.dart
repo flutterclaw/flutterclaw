@@ -4,6 +4,7 @@ import 'dart:math';
 import '../model/media_work.dart';
 import '../model/model_info.dart';
 import '../model/request.dart';
+import '../phone/phone_model.dart';
 import '../provider/known_providers.dart';
 import '../provider/profile.dart';
 import '../provider/provider.dart';
@@ -21,13 +22,18 @@ import 'model_table.dart';
 final class ModelRegistry implements ModelCatalog {
   /// [ownModels] is a file that keeps the lists of servers of one's own, which
   /// no catalog knows, between starts of the app.
-  ModelRegistry(this._providers, {ModelTable? bundled, File? ownModels})
-    : _bundled = bundled ?? ModelTable(modelSnapshot),
-      _kept = KeptModels(ownModels);
+  ModelRegistry(
+    this._providers, {
+    ModelTable? bundled,
+    File? ownModels,
+    this._phone = const NoPhoneModel(),
+  }) : _bundled = bundled ?? ModelTable(modelSnapshot),
+       _kept = KeptModels(ownModels);
 
   final ProviderDirectory _providers;
   final ModelTable _bundled;
   final KeptModels _kept;
+  final PhoneModel _phone;
   ModelTable _refreshed = ModelTable.empty;
 
   /// By provider id and host, because the user may point a provider at another
@@ -96,6 +102,9 @@ final class ModelRegistry implements ModelCatalog {
   @override
   ModelInfo info(ModelRef ref) {
     final config = _providers.provider(ref.provider);
+    if (ref.provider == phoneProviderId) {
+      if (_phoneInfo(ref) case final info?) return info;
+    }
     final kind = _kindOf(ref.provider, config);
     final info =
         _listOf(config)?[ref.model] ??
@@ -105,6 +114,10 @@ final class ModelRegistry implements ModelCatalog {
 
   @override
   List<ModelInfo> modelsOf(String provider) {
+    if (provider == phoneProviderId) {
+      // It has one model, which can be worth it for talking alone.
+      return [?_phoneInfo(_phone.state?.ref)];
+    }
     final config = _providers.provider(provider);
     final discovered = _listOf(config);
     final models =
@@ -118,6 +131,19 @@ final class ModelRegistry implements ModelCatalog {
         if (model.supportsTools) _fitted(model, config),
     ];
   }
+
+  /// What the phone says about its model, whatever it was called on the phone
+  /// that the settings come from.
+  ModelInfo? _phoneInfo(ModelRef? ref) => switch (_phone.state) {
+    final state? when ref != null => ModelInfo(
+      ref: ref,
+      name: state.name,
+      contextWindow: state.contextWindow,
+      supportsTools: state.takesTools,
+      fileTypes: const {},
+    ),
+    _ => null,
+  };
 
   /// What the provider said, now or before the app was started.
   Map<String, ModelInfo>? _listOf(ProviderConfig? config) => config == null

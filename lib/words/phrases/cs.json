@@ -1500,5 +1500,11 @@
   "Linux could not be set up. Try it in the app under Connect, Advanced, Linux.": "Linux se nepodařilo nastavit. Zkuste to v aplikaci v části Připojit, Pokročilé, Linux.",
   "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. If I am your own agent, open the app on your phone and confirm that it is you. If not, I will tell you here once you are allowed.": "Dobrý den. Odpovídám jen lidem, které povolil můj vlastník, a na vás jsem se ho zeptal. Váš kód je {code}. Jestli jsem váš vlastní agent, otevřete aplikaci v telefonu a potvrďte, že jste to vy. Jestli ne, dám vám tady vědět, až budete mít povolení.",
   "Somebody writes to your agent on {messenger}. If it is you, say so in the app: then it can remind you of things there and do everything else for you.": "Někdo píše vašemu agentovi v aplikaci {messenger}. Jestli jste to vy, potvrďte to v aplikaci: agent vám tam pak může věci připomínat a dělat pro vás i všechno ostatní.",
-  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "Teď už vím, že jste to vy. I tady si mě můžete říct o připomínky, kalendář a všechno ostatní."
+  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "Teď už vím, že jste to vy. I tady si mě můžete říct o připomínky, kalendář a všechno ostatní.",
+  "This phone has no AI of its own. Choose another model.": "Tento telefon nemá vlastní AI. Vyberte jiný model.",
+  "The AI of this phone is turned off. Turn it on in the settings of the phone, or choose another model.": "AI tohoto telefonu je vypnutá. Zapněte ji v nastavení telefonu, nebo vyberte jiný model.",
+  "The AI of this phone is not downloaded yet. Download it under AI account, or choose another model.": "AI tohoto telefonu ještě není stažená. Stáhněte ji v části „Účet AI“, nebo vyberte jiný model.",
+  "The phone is still downloading its AI. Try again in a few minutes.": "Telefon svou AI ještě stahuje. Zkuste to znovu za několik minut.",
+  "The AI of this phone only answers while FlutterClaw is on the screen. Open the app, or choose another model for messages that come in the meantime.": "AI tohoto telefonu odpovídá, jen když je FlutterClaw na obrazovce. Otevřete aplikaci, nebo vyberte jiný model pro zprávy, které mezitím přijdou.",
+  "The AI of this phone does not speak this language. Choose another model.": "AI tohoto telefonu neumí tento jazyk. Vyberte jiný model."
 }

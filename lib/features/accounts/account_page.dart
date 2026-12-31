@@ -12,6 +12,7 @@ import '../../app/parts/name_in_bar.dart';
 import '../../app/parts/page_head.dart';
 import '../../app/parts/phone_gate.dart';
 import '../../app/services/app_services.dart';
+import '../../app/services/built_in_ai.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
@@ -19,7 +20,9 @@ import 'account_facts.dart';
 import 'account_keys.dart';
 import 'account_models.dart';
 import 'account_problem.dart';
+import 'built_in_page.dart';
 import 'check_now.dart';
+import 'companies.dart';
 import 'context_window.dart';
 import 'health_words.dart';
 import 'key_words.dart';
@@ -87,6 +90,8 @@ Future<bool> _isSure(
     message: [
       if (account.isCustom)
         words.accountsDisconnectServer
+      else if (companyOf(account.id).isBuiltIn)
+        words.accountsDisconnectBuiltIn
       else
         words.accountsDisconnectKey,
       if (losses.isDefault)
@@ -271,6 +276,12 @@ class _AccountState extends ConsumerState<_Account> with Acting, NameInBar {
     final words = context.words;
     final account = widget.account;
     final health = healthOf(account);
+    final isBuiltIn = companyOf(account.id).isBuiltIn;
+    // It is connected, and the user has turned it off in the settings since.
+    final waits =
+        isBuiltIn &&
+        ref.watch(builtInProvider).model.watch(context)?.readiness !=
+            PhoneModelReadiness.ready;
     final settings = ref.watch(thisPhoneProvider).settings;
     settings.all.watch(context);
     final hasKeys = account.keys.any((key) => !key.isSignedIn);
@@ -297,11 +308,13 @@ class _AccountState extends ConsumerState<_Account> with Acting, NameInBar {
             ),
             title: account.name,
             subtitle: words.accountProof(account),
-            state: words.accountState(health),
+            state: waits ? null : words.accountState(health),
             tone: toneOf(health),
           ),
         ),
-        if (health != AccountHealth.connected)
+        if (waits)
+          const SliverToBoxAdapter(child: BuiltInSetup())
+        else if (health != AccountHealth.connected)
           SliverToBoxAdapter(
             child: AccountProblem(account: account, health: health),
           ),
@@ -322,6 +335,7 @@ class _AccountState extends ConsumerState<_Account> with Acting, NameInBar {
             ),
           ),
         ),
+        if (isBuiltIn) const SliverToBoxAdapter(child: BuiltInTraits()),
         SliverToBoxAdapter(child: MediaOfAccount(account.id)),
         SliverToBoxAdapter(child: CheckNow(account: account)),
         if (hasKeys && _hasSeveralKeys)
@@ -331,7 +345,8 @@ class _AccountState extends ConsumerState<_Account> with Acting, NameInBar {
             footer: account.isCustom ? '${account.baseUrl}' : null,
             children: [
               // Where only this helps, the card above offers it already.
-              if (health != AccountHealth.keyRefused &&
+              if (!isBuiltIn &&
+                  health != AccountHealth.keyRefused &&
                   health != AccountHealth.signedOut)
                 FcButtonRow(
                   label: replace,

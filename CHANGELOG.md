@@ -24,6 +24,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **Few settings in view.** **Settings** holds what most people change. **Server**, **Machines**, **Log** and everything else
   are under **Advanced**. On the page of an agent, its files, its model, what it can use and when it asks are folded into
   **Advanced** as well.
+- **The AI of the phone.** Apple Intelligence and Gemini Nano can answer, on phones that have them: free, without an account,
+  and without your chats going to an AI provider. They are small, so the app says before what they cannot do.
 - **Choosing a model** starts with the one in use, a few recommended ones with a reason each and those you used last, with
   all others behind them, one search and prices from **$** to **$$$**. For pictures and voice notes you can choose the
   account and the model, among all accounts you have connected.

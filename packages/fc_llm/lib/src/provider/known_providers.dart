@@ -1,3 +1,4 @@
+import '../phone/phone_model.dart';
 import 'provider.dart';
 
 /// Providers FlutterClaw can connect to, most useful first.
@@ -169,6 +170,19 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
     isLocal: true,
   ),
 ]);
+
+/// The phone itself, for one whose maker has built in a model.
+ProviderInfo phoneProviderInfo(PhoneModelState state) => ProviderInfo(
+  id: phoneProviderId,
+  name: state.name,
+  summary: 'The model built into this phone. Nothing leaves it.',
+  baseUrl: Uri(scheme: 'phone', host: 'built-in'),
+  wire: WireFormat.phone,
+  auth: const [AuthMethod.none],
+  defaultModel: state.id,
+  isLocal: true,
+  isFreeToTry: true,
+);
 
 /// Whether the model [id], as somebody who sells the models of others names it,
 /// comes from a company that is not offered in mainland China, see

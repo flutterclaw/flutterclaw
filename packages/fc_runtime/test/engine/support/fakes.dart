@@ -279,6 +279,9 @@ final class TestHost implements HostServices {
   SpeechSynthesis? get speechSynthesis => null;
 
   @override
+  PhoneModel get phoneModel => _host.phoneModel;
+
+  @override
   WakeScheduler get wakes => _host.wakes;
 
   @override

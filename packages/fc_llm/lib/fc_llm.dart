@@ -19,6 +19,7 @@ export 'src/model/media_work.dart';
 export 'src/model/model_info.dart';
 export 'src/model/request.dart';
 export 'src/model/usage.dart';
+export 'src/phone/phone_model.dart';
 export 'src/provider/backend.dart';
 export 'src/provider/known_providers.dart';
 export 'src/provider/provider.dart';

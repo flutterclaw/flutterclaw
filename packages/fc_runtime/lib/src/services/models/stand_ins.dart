@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:fc_llm/fc_llm.dart';
 
+import '../../engine/small_window.dart';
 import '../../kernel/kernel.dart';
 import 'offering.dart';
 import 'provider_settings.dart';
@@ -20,8 +21,13 @@ final class StandIns {
   ///
   /// A model whose window is known to hold fewer than [tokens] is left out. For
   /// it the conversation would have to be summarized, which outlasts the
-  /// failure.
+  /// failure. So is one with a small window: the instructions of the turn were
+  /// written for a larger one.
+  ///
+  /// Nobody takes over from the model of the phone unless the user has said who.
+  /// Whoever chose it may have done so because nothing leaves the phone.
   List<ModelRef> of(ModelRef model, {int tokens = 0}) {
+    if (model.provider == phoneProviderId) return const [];
     final lastUsed = _lastUsed();
     final wanted = _kernel.models.info(model);
     final found = <_Candidate>[];
@@ -30,7 +36,10 @@ final class StandIns {
       final ref = lastUsed[provider.id] ?? _usual(provider.id);
       if (ref == null) continue;
       final info = _kernel.models.info(ref);
-      if (!info.isEstimate && info.contextWindow <= tokens) continue;
+      if (!info.isEstimate &&
+          (info.contextWindow <= tokens || isSmallWindow(info.contextWindow))) {
+        continue;
+      }
       found.add(
         _Candidate(
           ref,

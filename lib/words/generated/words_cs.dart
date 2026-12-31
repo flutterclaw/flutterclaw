@@ -1288,6 +1288,92 @@ class WordsCs extends Words {
   String get accountsPicturesWhoInChina => 'Funguje s OpenRouter.';
 
   @override
+  String get accountsOnThisPhone => 'V tomto telefonu';
+
+  @override
+  String get accountsAboutBuiltIn =>
+      'AI vestavěná v tomto telefonu. Zdarma a bez účtu.';
+
+  @override
+  String get accountsBuiltInInShort => 'Vestavěná · Zdarma · Bez účtu';
+
+  @override
+  String accountsBuiltInUse(String name) {
+    return 'Použít $name';
+  }
+
+  @override
+  String get accountsBuiltInOff =>
+      'Je vypnutá. Zapněte ji v nastavení telefonu a pak se sem vraťte.';
+
+  @override
+  String get accountsBuiltInOffApple =>
+      'Je vypnutá. V aplikaci Nastavení otevřete Apple Intelligence a Siri a zapněte ji. Pak se sem vraťte.';
+
+  @override
+  String get accountsBuiltInMissing =>
+      'Telefon ji musí jednou stáhnout. Je velká, použijte proto Wi-Fi.';
+
+  @override
+  String get accountsBuiltInLoading =>
+      'Telefon ji ještě stahuje. Může to chvíli trvat a tuto stránku můžete opustit.';
+
+  @override
+  String get accountsBuiltInDownload => 'Stáhnout';
+
+  @override
+  String accountsBuiltInDownloading(String name) {
+    return 'Stahování: $name';
+  }
+
+  @override
+  String accountsBuiltInDownloadingPart(String name, String percent) {
+    return 'Stahování: $name · $percent';
+  }
+
+  @override
+  String get accountsBuiltInExpect => 'Co čekat';
+
+  @override
+  String get accountsBuiltInPrivate => 'Odpovídá v telefonu';
+
+  @override
+  String get accountsBuiltInPrivateText =>
+      'Funguje bez internetu a žádný poskytovatel AI nečte vaše chaty.';
+
+  @override
+  String get accountsBuiltInSmall => 'Menší než jiné AI';
+
+  @override
+  String get accountsBuiltInSmallText =>
+      'Dělá víc chyb, pamatuje si jen poslední část chatu a nevidí obrázky.';
+
+  @override
+  String get accountsBuiltInTools => 'Používá několik nástrojů';
+
+  @override
+  String get accountsBuiltInToolsText =>
+      'Například připomínky, kalendář a hledání na webu. Pokud chcete víc, vyberte jinou AI.';
+
+  @override
+  String get accountsBuiltInNoTools => 'Jen mluví';
+
+  @override
+  String get accountsBuiltInNoToolsText =>
+      'Verze v tomto telefonu neumí vytvářet připomínky, hledat na webu ani používat jiné nástroje.';
+
+  @override
+  String get accountsBuiltInOpen => 'Potřebuje aplikaci na obrazovce';
+
+  @override
+  String get accountsBuiltInOpenText =>
+      'Android ji zastaví, když je aplikace zavřená. Rutiny a messengery potřebují jinou AI.';
+
+  @override
+  String get accountsDisconnectBuiltIn =>
+      'Agenti ji přestanou používat. AI zůstane ve vašem telefonu a vaše chaty také.';
+
+  @override
   String get agentsNew => 'Nový agent';
 
   @override
@@ -12950,6 +13036,10 @@ class WordsCs extends Words {
       'Vaši agenti pracují na vašich zařízeních. Jinde je jen samotná AI.';
 
   @override
+  String get settingsPrivacyHeadlineAllHere =>
+      'Vaši agenti pracují na vašich zařízeních a jejich AI také.';
+
+  @override
   String get settingsPrivacyWhere => 'Kam jdou vaše data';
 
   @override
@@ -12970,6 +13060,14 @@ class WordsCs extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'Co píšete a co agenti čtou, se posílá poskytovateli AI, jehož model odpovídá.';
+
+  @override
+  String get settingsPrivacyBuiltIn => 'AI tohoto telefonu';
+
+  @override
+  String settingsPrivacyBuiltInText(String name) {
+    return '$name odpovídá přímo v telefonu. Žádný poskytovatel AI nečte vaše chaty.';
+  }
 
   @override
   String get settingsPrivacySpeech => 'Co říkáte';

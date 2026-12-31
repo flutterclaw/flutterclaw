@@ -1500,5 +1500,11 @@
   "Linux could not be set up. Try it in the app under Connect, Advanced, Linux.": "Không thiết lập được Linux. Hãy thử trong ứng dụng ở Kết nối, Nâng cao, Linux.",
   "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. If I am your own agent, open the app on your phone and confirm that it is you. If not, I will tell you here once you are allowed.": "Xin chào. Tôi chỉ trả lời những người được chủ của tôi cho phép, và tôi đã hỏi về bạn. Mã của bạn là {code}. Nếu tôi là trợ lý của chính bạn, hãy mở ứng dụng trên điện thoại và xác nhận đó là bạn. Nếu không, tôi sẽ báo cho bạn ở đây khi bạn được cho phép.",
   "Somebody writes to your agent on {messenger}. If it is you, say so in the app: then it can remind you of things there and do everything else for you.": "Có người đang nhắn cho trợ lý của bạn trên {messenger}. Nếu đó là bạn, hãy xác nhận trong ứng dụng: khi đó trợ lý có thể nhắc việc cho bạn ở đó và làm mọi việc khác cho bạn.",
-  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "Giờ tôi biết đó là bạn. Ở đây bạn cũng có thể nhờ tôi về lời nhắc, lịch và mọi việc khác."
+  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "Giờ tôi biết đó là bạn. Ở đây bạn cũng có thể nhờ tôi về lời nhắc, lịch và mọi việc khác.",
+  "This phone has no AI of its own. Choose another model.": "Điện thoại này không có AI riêng. Hãy chọn mô hình khác.",
+  "The AI of this phone is turned off. Turn it on in the settings of the phone, or choose another model.": "AI của điện thoại này đang tắt. Hãy bật trong phần cài đặt của điện thoại hoặc chọn mô hình khác.",
+  "The AI of this phone is not downloaded yet. Download it under AI account, or choose another model.": "AI của điện thoại này chưa được tải xuống. Hãy tải trong “Tài khoản AI” hoặc chọn mô hình khác.",
+  "The phone is still downloading its AI. Try again in a few minutes.": "Điện thoại vẫn đang tải AI của nó. Hãy thử lại sau vài phút.",
+  "The AI of this phone only answers while FlutterClaw is on the screen. Open the app, or choose another model for messages that come in the meantime.": "AI của điện thoại này chỉ trả lời khi FlutterClaw đang ở trên màn hình. Hãy mở ứng dụng, hoặc chọn mô hình khác cho những tin nhắn đến trong lúc đó.",
+  "The AI of this phone does not speak this language. Choose another model.": "AI của điện thoại này không hiểu ngôn ngữ này. Hãy chọn mô hình khác."
 }

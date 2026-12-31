@@ -1279,6 +1279,92 @@ class WordsAr extends Words {
   String get accountsPicturesWhoInChina => 'ممكن مع OpenRouter.';
 
   @override
+  String get accountsOnThisPhone => 'على هذا الهاتف';
+
+  @override
+  String get accountsAboutBuiltIn =>
+      'الذكاء الاصطناعي المدمج في هذا الهاتف. مجاني ومن دون حساب.';
+
+  @override
+  String get accountsBuiltInInShort => 'مدمج · مجاني · من دون حساب';
+
+  @override
+  String accountsBuiltInUse(String name) {
+    return 'استخدام $name';
+  }
+
+  @override
+  String get accountsBuiltInOff =>
+      'إنه متوقف. شغّله من إعدادات هاتفك، ثم عُد إلى هنا.';
+
+  @override
+  String get accountsBuiltInOffApple =>
+      'إنه متوقف. في تطبيق الإعدادات، افتح Apple Intelligence وSiri وشغّله. ثم عُد إلى هنا.';
+
+  @override
+  String get accountsBuiltInMissing =>
+      'يجب أن ينزّله هاتفك مرة واحدة. حجمه كبير، لذا استخدم Wi-Fi.';
+
+  @override
+  String get accountsBuiltInLoading =>
+      'ما زال هاتفك ينزّله. قد يستغرق ذلك بعض الوقت، ويمكنك مغادرة هذه الصفحة.';
+
+  @override
+  String get accountsBuiltInDownload => 'تنزيل';
+
+  @override
+  String accountsBuiltInDownloading(String name) {
+    return 'جارٍ التنزيل: $name';
+  }
+
+  @override
+  String accountsBuiltInDownloadingPart(String name, String percent) {
+    return 'جارٍ التنزيل: $name · $percent';
+  }
+
+  @override
+  String get accountsBuiltInExpect => 'ما الذي تتوقعه';
+
+  @override
+  String get accountsBuiltInPrivate => 'يجيب على الهاتف';
+
+  @override
+  String get accountsBuiltInPrivateText =>
+      'يعمل من دون إنترنت، ولا يقرأ أي مزوّد ذكاء اصطناعي محادثاتك.';
+
+  @override
+  String get accountsBuiltInSmall => 'أصغر من غيره';
+
+  @override
+  String get accountsBuiltInSmallText =>
+      'يخطئ أكثر، ولا يتذكر إلا الجزء الأخير من المحادثة، ولا يستطيع رؤية الصور.';
+
+  @override
+  String get accountsBuiltInTools => 'يستخدم بضع أدوات';
+
+  @override
+  String get accountsBuiltInToolsText =>
+      'مثل التذكيرات والتقويم والبحث في الويب. للمزيد، اختر ذكاءً اصطناعيًا آخر.';
+
+  @override
+  String get accountsBuiltInNoTools => 'يتحدث فقط';
+
+  @override
+  String get accountsBuiltInNoToolsText =>
+      'الإصدار الموجود على هذا الهاتف لا يستطيع إنشاء تذكيرات أو البحث في الويب أو استخدام أدوات أخرى.';
+
+  @override
+  String get accountsBuiltInOpen => 'يحتاج إلى التطبيق على الشاشة';
+
+  @override
+  String get accountsBuiltInOpenText =>
+      'يوقفه Android عندما يكون التطبيق مغلقًا. تحتاج الروتينات وتطبيقات المراسلة إلى ذكاء اصطناعي آخر.';
+
+  @override
+  String get accountsDisconnectBuiltIn =>
+      'يتوقف وكلاؤك عن استخدامه. يبقى الذكاء الاصطناعي على هاتفك، وكذلك محادثاتك.';
+
+  @override
   String get agentsNew => 'وكيل جديد';
 
   @override
@@ -12997,6 +13083,10 @@ class WordsAr extends Words {
       'يعمل وكلاؤك على أجهزتك. وحده الذكاء الاصطناعي نفسه في مكان آخر.';
 
   @override
+  String get settingsPrivacyHeadlineAllHere =>
+      'يعمل وكلاؤك على أجهزتك، وكذلك ذكاؤهم الاصطناعي.';
+
+  @override
   String get settingsPrivacyWhere => 'أين تذهب بياناتك';
 
   @override
@@ -13017,6 +13107,14 @@ class WordsAr extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'ما تكتبه وما يقرؤه الوكلاء يُرسل إلى مزوّد الذكاء الاصطناعي الذي يجيب نموذجه.';
+
+  @override
+  String get settingsPrivacyBuiltIn => 'الذكاء الاصطناعي لهذا الهاتف';
+
+  @override
+  String settingsPrivacyBuiltInText(String name) {
+    return 'يجيب $name على الهاتف نفسه. لا يقرأ أي مزوّد ذكاء اصطناعي محادثاتك.';
+  }
 
   @override
   String get settingsPrivacySpeech => 'ما تقوله';

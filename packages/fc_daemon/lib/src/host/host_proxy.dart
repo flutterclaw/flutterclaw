@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart'
+    show PhoneModel, PhoneModelEvent, PhoneModelRequest, PhoneModelState;
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:logging/logging.dart';
 import 'package:meta/meta.dart';
@@ -24,6 +26,7 @@ final class _HostState {
     required this.shellSetup,
     required this.screenReach,
     required this.canSpeak,
+    required this.phoneModel,
   });
 
   factory _HostState.of(
@@ -42,6 +45,7 @@ final class _HostState {
     },
     screenReach: host.tools.screenReach,
     canSpeak: host.speechSynthesis != null,
+    phoneModel: host.phoneModel.state,
   );
 
   final DeviceStatus status;
@@ -55,6 +59,7 @@ final class _HostState {
   final ShellSetup? shellSetup;
   final ScreenReach screenReach;
   final bool canSpeak;
+  final PhoneModelState? phoneModel;
 }
 
 /// What is said in a recording. Null when the phone cannot do it.
@@ -136,6 +141,11 @@ final class HostProxy implements HostServices {
   late final SpeechSynthesis _speech = _Speech(_host);
 
   @override
+  PhoneModel get phoneModel => _phoneModel;
+
+  late final _PhoneModel _phoneModel = _PhoneModel(_host);
+
+  @override
   DeviceStatus get status => _state.status;
 
   @override
@@ -189,6 +199,7 @@ final class HostProxy implements HostServices {
     _phrases = state.phrases ?? _phrases;
     if (state.tools case final tools?) _tools._take(tools);
     _tools._reachesTo(state.screenReach);
+    _phoneModel.state = state.phoneModel;
     _shell
       ..isReady = state.isShellReady
       ..setup = state.shellSetup;
@@ -474,4 +485,24 @@ final class _Speech implements SpeechSynthesis {
           ),
         ),
       );
+}
+
+/// The model runs where the plugins are, and its words come over one by one.
+final class _PhoneModel implements PhoneModel {
+  _PhoneModel(this._host);
+
+  final Remote<HostServices> _host;
+
+  @override
+  PhoneModelState? state;
+
+  @override
+  Stream<PhoneModelEvent> answer(PhoneModelRequest request) =>
+      _host.watch(_answer(request));
+
+  /// Apart, so that the function that travels holds the request alone.
+  static Stream<PhoneModelEvent> Function(HostServices host) _answer(
+    PhoneModelRequest request,
+  ) =>
+      (host) => host.phoneModel.answer(request);
 }

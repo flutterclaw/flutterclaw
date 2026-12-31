@@ -216,6 +216,7 @@ const List<ProviderProfile> _profiles = [
     keyCheck: KeyCheck.generate,
   ),
   ProviderProfile(id: 'ollama'),
+  ProviderProfile(id: 'phone'),
 ];
 
 const ProviderProfile _custom = ProviderProfile(

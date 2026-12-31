@@ -1298,6 +1298,92 @@ class WordsRu extends Words {
   String get accountsPicturesWhoInChina => 'Возможно с OpenRouter.';
 
   @override
+  String get accountsOnThisPhone => 'На этом телефоне';
+
+  @override
+  String get accountsAboutBuiltIn =>
+      'ИИ, встроенный в этот телефон. Бесплатно и без аккаунта.';
+
+  @override
+  String get accountsBuiltInInShort => 'Встроен · Бесплатно · Без аккаунта';
+
+  @override
+  String accountsBuiltInUse(String name) {
+    return 'Использовать $name';
+  }
+
+  @override
+  String get accountsBuiltInOff =>
+      'Он выключен. Включите его в настройках телефона и вернитесь сюда.';
+
+  @override
+  String get accountsBuiltInOffApple =>
+      'Он выключен. В приложении «Настройки» откройте «Apple Intelligence и Siri» и включите его. Затем вернитесь сюда.';
+
+  @override
+  String get accountsBuiltInMissing =>
+      'Телефону нужно один раз его скачать. Он большой, поэтому используйте Wi-Fi.';
+
+  @override
+  String get accountsBuiltInLoading =>
+      'Телефон ещё скачивает его. Это может занять время, страницу можно закрыть.';
+
+  @override
+  String get accountsBuiltInDownload => 'Скачать';
+
+  @override
+  String accountsBuiltInDownloading(String name) {
+    return 'Скачивается: $name';
+  }
+
+  @override
+  String accountsBuiltInDownloadingPart(String name, String percent) {
+    return 'Скачивается: $name · $percent';
+  }
+
+  @override
+  String get accountsBuiltInExpect => 'Чего ожидать';
+
+  @override
+  String get accountsBuiltInPrivate => 'Отвечает на телефоне';
+
+  @override
+  String get accountsBuiltInPrivateText =>
+      'Работает без интернета, и ни один провайдер ИИ не читает ваши чаты.';
+
+  @override
+  String get accountsBuiltInSmall => 'Меньше других ИИ';
+
+  @override
+  String get accountsBuiltInSmallText =>
+      'Он чаще ошибается, помнит только последнюю часть чата и не видит изображения.';
+
+  @override
+  String get accountsBuiltInTools => 'Использует несколько инструментов';
+
+  @override
+  String get accountsBuiltInToolsText =>
+      'Например, напоминания, календарь и поиск в интернете. Если нужно больше, выберите другой ИИ.';
+
+  @override
+  String get accountsBuiltInNoTools => 'Только разговаривает';
+
+  @override
+  String get accountsBuiltInNoToolsText =>
+      'Версия на этом телефоне не может создавать напоминания, искать в интернете и использовать другие инструменты.';
+
+  @override
+  String get accountsBuiltInOpen => 'Нужно приложение на экране';
+
+  @override
+  String get accountsBuiltInOpenText =>
+      'Android останавливает его, когда приложение закрыто. Для сценариев и мессенджеров нужен другой ИИ.';
+
+  @override
+  String get accountsDisconnectBuiltIn =>
+      'Агенты перестанут его использовать. ИИ останется на телефоне, и чаты тоже.';
+
+  @override
   String get agentsNew => 'Новый агент';
 
   @override
@@ -12991,6 +13077,10 @@ class WordsRu extends Words {
       'Агенты работают на ваших устройствах. В другом месте — только сам ИИ.';
 
   @override
+  String get settingsPrivacyHeadlineAllHere =>
+      'Агенты работают на ваших устройствах, и их ИИ тоже.';
+
+  @override
   String get settingsPrivacyWhere => 'Куда попадают ваши данные';
 
   @override
@@ -13011,6 +13101,14 @@ class WordsRu extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'То, что вы пишете, и то, что читают агенты, отправляется провайдеру ИИ, чья модель отвечает.';
+
+  @override
+  String get settingsPrivacyBuiltIn => 'ИИ этого телефона';
+
+  @override
+  String settingsPrivacyBuiltInText(String name) {
+    return '$name отвечает на самом телефоне. Ни один провайдер ИИ не читает ваши чаты.';
+  }
 
   @override
   String get settingsPrivacySpeech => 'То, что вы говорите';

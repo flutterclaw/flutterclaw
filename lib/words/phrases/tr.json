@@ -1500,5 +1500,11 @@
   "Linux could not be set up. Try it in the app under Connect, Advanced, Linux.": "Linux kurulamadı. Uygulamada Bağla, Gelişmiş, Linux bölümünden deneyin.",
   "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. If I am your own agent, open the app on your phone and confirm that it is you. If not, I will tell you here once you are allowed.": "Merhaba. Yalnızca sahibimin izin verdiği kişilere yanıt veriyorum ve sizin için ona sordum. Kodunuz {code}. Sizin kendi ajanınızsam telefonunuzda uygulamayı açıp bunun siz olduğunuzu onaylayın. Değilsem, size izin verildiğinde buradan haber vereceğim.",
   "Somebody writes to your agent on {messenger}. If it is you, say so in the app: then it can remind you of things there and do everything else for you.": "{messenger} üzerinden biri ajanınıza yazıyor. Bu sizseniz uygulamada belirtin: o zaman orada size hatırlatma yapabilir ve diğer her şeyi de sizin için yapabilir.",
-  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "Artık bunun siz olduğunuzu biliyorum. Anımsatıcılar, takviminiz ve diğer her şey için burada da bana yazabilirsiniz."
+  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "Artık bunun siz olduğunuzu biliyorum. Anımsatıcılar, takviminiz ve diğer her şey için burada da bana yazabilirsiniz.",
+  "This phone has no AI of its own. Choose another model.": "Bu telefonun kendi yapay zekâsı yok. Başka bir model seçin.",
+  "The AI of this phone is turned off. Turn it on in the settings of the phone, or choose another model.": "Bu telefonun yapay zekâsı kapalı. Telefonun ayarlarından açın veya başka bir model seçin.",
+  "The AI of this phone is not downloaded yet. Download it under AI account, or choose another model.": "Bu telefonun yapay zekâsı henüz indirilmedi. “Yapay zekâ hesabı” bölümünden indirin veya başka bir model seçin.",
+  "The phone is still downloading its AI. Try again in a few minutes.": "Telefon yapay zekâsını hâlâ indiriyor. Birkaç dakika sonra yeniden deneyin.",
+  "The AI of this phone only answers while FlutterClaw is on the screen. Open the app, or choose another model for messages that come in the meantime.": "Bu telefonun yapay zekâsı yalnızca FlutterClaw ekrandayken yanıtlar. Uygulamayı açın veya bu arada gelen mesajlar için başka bir model seçin.",
+  "The AI of this phone does not speak this language. Choose another model.": "Bu telefonun yapay zekâsı bu dili bilmiyor. Başka bir model seçin."
 }

@@ -352,5 +352,8 @@
   "settingsSetSearxng": "SearXNG 주소",
   "settingsSetSearxngText": "직접 운영하는 검색 서버예요.",
   "settingsSetHome": "에이전트가 열 수 있는 집 안의 기기",
-  "settingsSetHomeText": "nas.local이나 192.168.1.20:8080처럼 내 네트워크에 있는 이름이나 주소예요. 에이전트가 이 기기의 페이지를 열고 파일을 내려받아요. 다른 기기는 모두 막혀 있어요. 웹페이지가 에이전트를 속여 이 기기를 열게 할 수 있으니, 보여도 괜찮은 기기만 추가하세요."
+  "settingsSetHomeText": "nas.local이나 192.168.1.20:8080처럼 내 네트워크에 있는 이름이나 주소예요. 에이전트가 이 기기의 페이지를 열고 파일을 내려받아요. 다른 기기는 모두 막혀 있어요. 웹페이지가 에이전트를 속여 이 기기를 열게 할 수 있으니, 보여도 괜찮은 기기만 추가하세요.",
+  "settingsPrivacyHeadlineAllHere": "에이전트도, 에이전트의 AI도 내 기기에서 작업해요.",
+  "settingsPrivacyBuiltIn": "이 휴대폰의 AI",
+  "settingsPrivacyBuiltInText": "{name}: 휴대폰에서 직접 답해요. 어떤 AI 제공업체도 채팅을 읽지 않아요."
 }

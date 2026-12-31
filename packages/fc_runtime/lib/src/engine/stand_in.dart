@@ -4,6 +4,8 @@ import 'package:fc_llm/fc_llm.dart';
 import '../api/event.dart';
 import '../api/principal.dart';
 import '../services/models/chosen_models.dart';
+import 'small_window.dart';
+import 'tokens.dart';
 import 'turn.dart';
 
 /// At this charge and below, without a charger, a cheaper model answers when
@@ -53,7 +55,14 @@ Future<ModelRef?> _atHome(Turn turn, ModelRef usual) async {
   ];
   if (servers.contains(usual.provider)) return null;
   final files = _filesOf(turn);
-  bool fits(ModelInfo info) => info.supportsTools && files.every(info.reads);
+  final said = estimateRows(turn.kernel.store.messages.history(turn.sessionId));
+  // A long conversation would be summarized for a small window, and the usual
+  // model would find the summary in its place.
+  bool fits(ModelInfo info) =>
+      info.supportsTools &&
+      files.every(info.reads) &&
+      (!isSmallWindow(info.contextWindow) ||
+          hasRoomFor(said, info.contextWindow));
   final chosen = {...turn.models, ...chosenModels(turn.kernel)};
   for (final id in servers) {
     final List<ModelInfo> offered;

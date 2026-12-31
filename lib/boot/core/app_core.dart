@@ -358,6 +358,7 @@ final class AppCore {
       lending: LendingDesk(book: _store.book, history: _store.history),
       notices: host.notices,
       linux: host.linux,
+      builtIn: host.builtIn,
       speech: parts.speech,
       ownRecognition: parts.ownRecognition,
       line: parts.line,

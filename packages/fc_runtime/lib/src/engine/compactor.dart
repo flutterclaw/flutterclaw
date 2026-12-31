@@ -19,6 +19,7 @@ import 'local_time.dart';
 import 'memory_keeper.dart';
 import 'parts.dart';
 import 'side_call.dart';
+import 'small_window.dart';
 import 'summary_text.dart';
 import 'texts.dart';
 import 'tokens.dart';
@@ -98,7 +99,7 @@ final class Compactor {
     }
     final memory = _memory.start(
       turn.session,
-      replaced: plan.replaced,
+      replaced: _worthKeeping(plan, window),
       models: turn.models,
       cancel: turn.cancel,
     );
@@ -125,6 +126,7 @@ final class Compactor {
       change: const CompactSession(),
       plan: plan,
       summary: summary,
+      window: window,
       openRequest: plan.takesOpenRequest ? _requestOf(turn) : null,
       turnId: turn.turnId,
       startsGeneration: false,
@@ -133,6 +135,11 @@ final class Compactor {
     turn.feed.clearWaiting();
     return true;
   }
+
+  /// What is looked through for the memory. The question alone is too long for a
+  /// small window.
+  static List<HistoryRow> _worthKeeping(CompactionPlan plan, int window) =>
+      isSmallWindow(window) ? const [] : plan.replaced;
 
   /// Shows it the way the memory tool is shown when the model of the
   /// conversation uses it.
@@ -230,7 +237,7 @@ final class Compactor {
     await lease.take(cancel);
     final memory = _memory.start(
       session,
-      replaced: plan.replaced,
+      replaced: _worthKeeping(plan, window),
       models: models,
       cancel: cancel,
     );
@@ -257,6 +264,7 @@ final class Compactor {
       change: change,
       plan: plan,
       summary: summary,
+      window: window,
       startsGeneration: true,
       onCommit: onCommit,
     );
@@ -287,6 +295,7 @@ final class Compactor {
     required SessionChange change,
     required CompactionPlan plan,
     required String summary,
+    required int window,
     required bool startsGeneration,
     String? openRequest,
     String? turnId,
@@ -308,6 +317,7 @@ final class Compactor {
             summary,
             openRequest: openRequest,
             todos: frame.todos,
+            isSmall: isSmallWindow(window),
           ),
           displayKind: DisplayKind.compaction,
           displayData: {
@@ -367,6 +377,7 @@ final class Compactor {
     required LeaseKeeper lease,
     required CancelToken cancel,
   }) async {
+    final isSmall = isSmallWindow(window);
     final budget = min(
       (estimateRows(source.rows) * 0.2).round().clamp(2000, 10000),
       max(500, window ~/ 10),
@@ -374,7 +385,8 @@ final class Compactor {
     final request = summaryRequest(
       source,
       budget: budget,
-      maxChars: min(160000, window * 2),
+      maxChars: min(160000, isSmall ? window : window * 2),
+      isSmall: isSmall,
     );
     while (true) {
       final awake = [
@@ -383,7 +395,9 @@ final class Compactor {
               _kernel.clock.elapsed())
             model,
       ];
-      if (awake.isEmpty) return fallbackSummary(source);
+      if (awake.isEmpty) {
+        return fallbackSummary(source, maxChars: min(8000, window ~/ 2));
+      }
       final token = lease.guard(cancel);
       try {
         final answer = await sideCall(

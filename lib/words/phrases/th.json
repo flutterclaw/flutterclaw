@@ -1500,5 +1500,11 @@
   "Linux could not be set up. Try it in the app under Connect, Advanced, Linux.": "ตั้งค่า Linux ไม่สำเร็จ ลองทำในแอปที่ เชื่อมต่อ, ขั้นสูง, Linux",
   "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. If I am your own agent, open the app on your phone and confirm that it is you. If not, I will tell you here once you are allowed.": "สวัสดี ฉันตอบเฉพาะคนที่เจ้าของอนุญาต และฉันได้ถามเจ้าของเกี่ยวกับคุณแล้ว รหัสของคุณคือ {code} ถ้าฉันเป็นเอเจนต์ของคุณเอง ให้เปิดแอปบนโทรศัพท์แล้วยืนยันว่าเป็นคุณ ถ้าไม่ใช่ ฉันจะบอกที่นี่เมื่อคุณได้รับอนุญาต",
   "Somebody writes to your agent on {messenger}. If it is you, say so in the app: then it can remind you of things there and do everything else for you.": "มีคนส่งข้อความถึงเอเจนต์ของคุณใน {messenger} ถ้าเป็นคุณ ให้ยืนยันในแอป จากนั้นเอเจนต์จะเตือนความจำคุณที่นั่นและทำอย่างอื่นทั้งหมดให้คุณได้",
-  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "ตอนนี้ฉันรู้แล้วว่าเป็นคุณ ขอให้ฉันเตือนความจำ ดูปฏิทิน และเรื่องอื่นทั้งหมดที่นี่ได้เลย"
+  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "ตอนนี้ฉันรู้แล้วว่าเป็นคุณ ขอให้ฉันเตือนความจำ ดูปฏิทิน และเรื่องอื่นทั้งหมดที่นี่ได้เลย",
+  "This phone has no AI of its own. Choose another model.": "โทรศัพท์เครื่องนี้ไม่มี AI ของตัวเอง เลือกโมเดลอื่น",
+  "The AI of this phone is turned off. Turn it on in the settings of the phone, or choose another model.": "AI ของโทรศัพท์เครื่องนี้ปิดอยู่ เปิดในการตั้งค่าของโทรศัพท์ หรือเลือกโมเดลอื่น",
+  "The AI of this phone is not downloaded yet. Download it under AI account, or choose another model.": "ยังไม่ได้ดาวน์โหลด AI ของโทรศัพท์เครื่องนี้ ดาวน์โหลดได้ใน “บัญชี AI” หรือเลือกโมเดลอื่น",
+  "The phone is still downloading its AI. Try again in a few minutes.": "โทรศัพท์ยังดาวน์โหลด AI อยู่ ลองอีกครั้งในอีกไม่กี่นาที",
+  "The AI of this phone only answers while FlutterClaw is on the screen. Open the app, or choose another model for messages that come in the meantime.": "AI ของโทรศัพท์เครื่องนี้ตอบเฉพาะเมื่อ FlutterClaw อยู่บนหน้าจอ เปิดแอป หรือเลือกโมเดลอื่นสำหรับข้อความที่เข้ามาในระหว่างนั้น",
+  "The AI of this phone does not speak this language. Choose another model.": "AI ของโทรศัพท์เครื่องนี้ไม่รองรับภาษานี้ เลือกโมเดลอื่น"
 }

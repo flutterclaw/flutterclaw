@@ -1,4 +1,5 @@
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart' show PhoneModel;
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/testing.dart' show LocalEnergy;
 
@@ -67,6 +68,8 @@ base class LockedHost implements HostServices, SecretStore {
   DeviceStatus get status => _real.status;
   @override
   Phrases get phrases => _real.phrases;
+  @override
+  PhoneModel get phoneModel => _real.phoneModel;
 
   @override
   Stream<DeviceStatus> get statusChanges => _real.statusChanges;

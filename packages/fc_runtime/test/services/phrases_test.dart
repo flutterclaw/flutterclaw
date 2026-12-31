@@ -178,6 +178,23 @@ void main() {
       expectSaid(modelTrouble(error, say), where: failure.name);
       expect(modelTrouble(error, const Phrases()), isNotEmpty);
     }
+    final ofPhone = {
+      for (final code in const [
+        phoneModelNoneCode,
+        phoneModelOffCode,
+        phoneModelMissingCode,
+        phoneModelLoadingCode,
+        phoneModelBackgroundCode,
+      ])
+        modelTrouble(
+          LlmException(LlmFailure.notConfigured, 'λεπτομέρεια', code: code),
+          say,
+        ),
+    };
+    expect(ofPhone, hasLength(5));
+    for (final text in ofPhone) {
+      expectSaid(text);
+    }
   });
 
   test('a stored trouble is said in the language of today', () {

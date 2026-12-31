@@ -575,6 +575,7 @@ final class LocalModels
   Future<void> refreshAccounts() async {
     _offering.watch(_changed);
     _watchNetwork();
+    _watchPhoneModel();
     var hasChanged = false;
     for (final id in _settings.addedIds) {
       try {
@@ -602,6 +603,7 @@ final class LocalModels
   bool _isWorthAsking = false;
   DateTime? _learnedAt;
   StreamSubscription<void>? _statuses;
+  StreamSubscription<void>? _phoneModel;
   bool _isClosed = false;
 
   static const Duration _learningPause = Duration(minutes: 5);
@@ -647,8 +649,22 @@ final class LocalModels
     });
   }
 
+  /// What the phone says about its own model comes after the start, and changes
+  /// when the user turns it on or downloads it.
+  void _watchPhoneModel() {
+    var was = _kernel.host.phoneModel.state;
+    _phoneModel ??= _kernel.host.statusChanges.listen((_) {
+      final now = _kernel.host.phoneModel.state;
+      if (now == was) return;
+      was = now;
+      _changed();
+    });
+  }
+
   Future<void> close() async {
     _isClosed = true;
+    await _phoneModel?.cancel();
+    _phoneModel = null;
     await _statuses?.cancel();
     _statuses = null;
     await _offering.close();

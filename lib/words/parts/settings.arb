@@ -314,6 +314,7 @@
   },
   "settingsLookLanguage": "Language",
   "settingsPrivacyHeadline": "Your agents work on your devices. Only the AI itself is elsewhere.",
+  "settingsPrivacyHeadlineAllHere": "Your agents work on your devices, and so does their AI.",
   "settingsPrivacyWhere": "Where your data goes",
   "settingsPrivacyPhone": "This phone",
   "@settingsPrivacyPhone": {
@@ -334,6 +335,12 @@
     }
   },
   "settingsPrivacyCompanyUnnamed": "What you write and what agents read is sent to the AI provider whose model answers.",
+  "settingsPrivacyBuiltIn": "The AI of this phone",
+  "settingsPrivacyBuiltInText": "{name} answers on the phone itself. No AI provider reads your chats.",
+  "@settingsPrivacyBuiltInText": {
+    "description": "name is “Apple Intelligence” or “Gemini Nano”",
+    "placeholders": {"name": {"type": "String"}}
+  },
   "settingsPrivacySpeech": "What you say",
   "@settingsPrivacySpeech": {
     "description": "Row: one of the places where the data of the user goes. What the user says to the phone"

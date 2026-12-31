@@ -13,6 +13,7 @@ class FirstAccount extends StatelessWidget {
   const FirstAccount({
     required this.easiest,
     required this.others,
+    this.builtIn,
     required this.onChosen,
     required this.onAll,
     required this.onClose,
@@ -21,6 +22,9 @@ class FirstAccount extends StatelessWidget {
 
   final ProviderView? easiest;
   final List<ProviderView> others;
+
+  /// The AI of the phone itself, if it has one.
+  final ProviderView? builtIn;
   final ValueChanged<String> onChosen;
 
   /// Shows all of them.
@@ -62,6 +66,8 @@ class FirstAccount extends StatelessWidget {
         ),
         if (easiest case final company?)
           group(words.accountsEasiest, [row(company)]),
+        if (builtIn case final own?)
+          group(words.accountsOnThisPhone, [row(own)]),
         if (others.isNotEmpty)
           group(words.accountsOtherChoices, [
             for (final one in others) row(one),

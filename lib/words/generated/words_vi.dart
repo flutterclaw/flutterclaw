@@ -1272,6 +1272,93 @@ class WordsVi extends Words {
   String get accountsPicturesWhoInChina => 'Dùng được với OpenRouter.';
 
   @override
+  String get accountsOnThisPhone => 'Trên điện thoại này';
+
+  @override
+  String get accountsAboutBuiltIn =>
+      'AI có sẵn trong điện thoại này. Miễn phí và không cần tài khoản.';
+
+  @override
+  String get accountsBuiltInInShort =>
+      'Có sẵn · Miễn phí · Không cần tài khoản';
+
+  @override
+  String accountsBuiltInUse(String name) {
+    return 'Dùng $name';
+  }
+
+  @override
+  String get accountsBuiltInOff =>
+      'AI này đang tắt. Hãy bật trong phần cài đặt của điện thoại rồi quay lại đây.';
+
+  @override
+  String get accountsBuiltInOffApple =>
+      'AI này đang tắt. Trong ứng dụng Cài đặt, mở Apple Intelligence & Siri và bật lên. Sau đó quay lại đây.';
+
+  @override
+  String get accountsBuiltInMissing =>
+      'Điện thoại phải tải AI này xuống một lần. Dung lượng lớn, nên hãy dùng Wi-Fi.';
+
+  @override
+  String get accountsBuiltInLoading =>
+      'Điện thoại vẫn đang tải xuống. Việc này có thể mất một lúc, và bạn có thể rời trang này.';
+
+  @override
+  String get accountsBuiltInDownload => 'Tải xuống';
+
+  @override
+  String accountsBuiltInDownloading(String name) {
+    return 'Đang tải $name';
+  }
+
+  @override
+  String accountsBuiltInDownloadingPart(String name, String percent) {
+    return 'Đang tải $name · $percent';
+  }
+
+  @override
+  String get accountsBuiltInExpect => 'Những gì bạn có thể mong đợi';
+
+  @override
+  String get accountsBuiltInPrivate => 'Trả lời ngay trên điện thoại';
+
+  @override
+  String get accountsBuiltInPrivateText =>
+      'AI này hoạt động không cần internet, và không nhà cung cấp AI nào đọc đoạn chat của bạn.';
+
+  @override
+  String get accountsBuiltInSmall => 'Nhỏ hơn các AI khác';
+
+  @override
+  String get accountsBuiltInSmallText =>
+      'AI này mắc nhiều lỗi hơn, chỉ nhớ phần gần nhất của đoạn chat và không xem được hình ảnh.';
+
+  @override
+  String get accountsBuiltInTools => 'Dùng được vài công cụ';
+
+  @override
+  String get accountsBuiltInToolsText =>
+      'Chẳng hạn lời nhắc, lịch và tìm kiếm trên web. Nếu cần thêm, hãy chọn AI khác.';
+
+  @override
+  String get accountsBuiltInNoTools => 'Chỉ trò chuyện';
+
+  @override
+  String get accountsBuiltInNoToolsText =>
+      'Phiên bản trên điện thoại này không thể đặt lời nhắc, tìm trên web hay dùng công cụ khác.';
+
+  @override
+  String get accountsBuiltInOpen => 'Cần ứng dụng trên màn hình';
+
+  @override
+  String get accountsBuiltInOpenText =>
+      'Android dừng AI này khi ứng dụng đóng. Tác vụ tự động và ứng dụng nhắn tin cần AI khác.';
+
+  @override
+  String get accountsDisconnectBuiltIn =>
+      'Trợ lý sẽ ngừng dùng AI này. AI vẫn ở trên điện thoại, và đoạn chat của bạn cũng vậy.';
+
+  @override
   String get agentsNew => 'Trợ lý mới';
 
   @override
@@ -12765,6 +12852,10 @@ class WordsVi extends Words {
       'Trợ lý làm việc trên thiết bị của bạn. Chỉ có bản thân AI ở nơi khác.';
 
   @override
+  String get settingsPrivacyHeadlineAllHere =>
+      'Trợ lý làm việc trên thiết bị của bạn, và AI của chúng cũng vậy.';
+
+  @override
   String get settingsPrivacyWhere => 'Dữ liệu của bạn đi đâu';
 
   @override
@@ -12785,6 +12876,14 @@ class WordsVi extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'Những gì bạn viết và trợ lý đọc được gửi đến nhà cung cấp AI có mô hình đang trả lời.';
+
+  @override
+  String get settingsPrivacyBuiltIn => 'AI của điện thoại này';
+
+  @override
+  String settingsPrivacyBuiltInText(String name) {
+    return '$name trả lời ngay trên điện thoại. Không nhà cung cấp AI nào đọc đoạn chat của bạn.';
+  }
 
   @override
   String get settingsPrivacySpeech => 'Những gì bạn nói';

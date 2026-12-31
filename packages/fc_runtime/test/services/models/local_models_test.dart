@@ -878,6 +878,9 @@ final class _LockedHost implements HostServices {
   SecretStore get secrets => const _LockedSecrets();
 
   @override
+  PhoneModel get phoneModel => const NoPhoneModel();
+
+  @override
   Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 

@@ -1500,5 +1500,11 @@
   "Linux could not be set up. Try it in the app under Connect, Advanced, Linux.": "Linux kon niet worden ingesteld. Probeer het in de app onder Koppelen, Geavanceerd, Linux.",
   "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. If I am your own agent, open the app on your phone and confirm that it is you. If not, I will tell you here once you are allowed.": "Hallo. Ik antwoord alleen mensen die mijn eigenaar heeft toegestaan, en ik heb naar jou gevraagd. Je code is {code}. Ben ik je eigen agent, open dan de app op je telefoon en bevestig dat jij het bent. Zo niet, dan laat ik het je hier weten zodra je toestemming hebt.",
   "Somebody writes to your agent on {messenger}. If it is you, say so in the app: then it can remind you of things there and do everything else for you.": "Iemand schrijft je agent op {messenger}. Ben jij het, zeg dat dan in de app: dan kan hij je daar aan dingen herinneren en al het andere voor je doen.",
-  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "Nu weet ik dat jij het bent. Vraag me ook hier om herinneringen, je agenda en al het andere."
+  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "Nu weet ik dat jij het bent. Vraag me ook hier om herinneringen, je agenda en al het andere.",
+  "This phone has no AI of its own. Choose another model.": "Deze telefoon heeft geen eigen AI. Kies een ander model.",
+  "The AI of this phone is turned off. Turn it on in the settings of the phone, or choose another model.": "De AI van deze telefoon staat uit. Zet deze aan in de instellingen van de telefoon of kies een ander model.",
+  "The AI of this phone is not downloaded yet. Download it under AI account, or choose another model.": "De AI van deze telefoon is nog niet gedownload. Download deze onder “AI-account” of kies een ander model.",
+  "The phone is still downloading its AI. Try again in a few minutes.": "De telefoon is de AI nog aan het downloaden. Probeer het over een paar minuten opnieuw.",
+  "The AI of this phone only answers while FlutterClaw is on the screen. Open the app, or choose another model for messages that come in the meantime.": "De AI van deze telefoon antwoordt alleen zolang FlutterClaw op het scherm staat. Open de app of kies een ander model voor berichten die intussen binnenkomen.",
+  "The AI of this phone does not speak this language. Choose another model.": "De AI van deze telefoon spreekt deze taal niet. Kies een ander model."
 }

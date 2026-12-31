@@ -9,6 +9,8 @@ import '../error/provider_error.dart';
 import '../http/llm_http.dart';
 import '../model/error.dart';
 import '../model/event.dart';
+import '../phone/phone_model.dart';
+import '../phone/phone_runner.dart';
 import '../provider/provider.dart';
 import '../transport/anthropic.dart';
 import '../transport/bedrock.dart';
@@ -28,15 +30,22 @@ LlmTransport transportFor(WireFormat wire) => switch (wire) {
   WireFormat.anthropicMessages => const AnthropicTransport(),
   WireFormat.gemini => const GeminiTransport(),
   WireFormat.bedrock => const BedrockTransport(),
+  WireFormat.phone => throw StateError('Nothing is sent to the phone itself.'),
 };
 
 /// Sends one request and follows its answer to the end.
 final class AttemptRunner {
-  AttemptRunner(this._http, this._clock, this._seams);
+  AttemptRunner(
+    this._http,
+    this._clock,
+    this._seams, {
+    PhoneModel phone = const NoPhoneModel(),
+  }) : _phone = PhoneRunner(phone, silenceLimit: _seams.silenceLimit);
 
   final LlmHttp _http;
   final Clock _clock;
   final RouterSeams _seams;
+  final PhoneRunner _phone;
 
   /// Reports progress through [emit] and returns the finished answer. Throws
   /// an [LlmException]; anything else is a bug.
@@ -45,6 +54,9 @@ final class AttemptRunner {
     void Function(LlmEvent) emit,
     CancelToken cancel,
   ) async {
+    if (call.provider.wire == WireFormat.phone) {
+      return _phone.run(call, emit, cancel);
+    }
     final transport = transportFor(call.provider.wire);
     final asked = _clock.now();
     Duration? silence;

@@ -8,6 +8,7 @@ import '../attachments/attachment_place.dart';
 import '../attachments/file_notes.dart';
 import '../store/message_store.dart';
 import 'compaction_plan.dart';
+import 'small_window.dart';
 import 'texts.dart';
 
 /// Everything a summary is made from.
@@ -45,22 +46,27 @@ final class SummarySource {
   SummarySource source, {
   required int budget,
   required int maxChars,
+  bool isSmall = false,
 }) {
   final previous = source.previous;
   final turns = transcriptOf(source.rows, maxChars: maxChars);
   return (
     system: SystemPrompt.plain(
       [
-        _preamble(hasUser: source.hasUser),
-        if (previous.isEmpty) _firstTime else _update,
-        _template(source, budget),
+        if (isSmall)
+          smallSummaryRules(budget)
+        else ...[
+          _preamble(hasUser: source.hasUser),
+          if (previous.isEmpty) _firstTime else _update,
+          _template(source, budget),
+        ],
         if (source.focus?.trim() case final focus? when focus.isNotEmpty)
           _focusRule(focus),
       ].join('\n\n'),
     ),
     source: [
       if (previous.isNotEmpty) ...[
-        'PREVIOUS SUMMARY:\n${_middleOut(previous, 40000)}',
+        'PREVIOUS SUMMARY:\n${_middleOut(previous, min(40000, maxChars ~/ 2))}',
         'NEW TURNS TO INCORPORATE:\n$turns',
       ] else
         'TURNS TO SUMMARIZE:\n$turns',
@@ -115,8 +121,9 @@ String summaryForModel(
   String summary, {
   String? openRequest,
   List<TodoItem> todos = const [],
+  bool isSmall = false,
 }) => [
-  summaryPrefix,
+  if (isSmall) smallSummaryPrefix else summaryPrefix,
   summary,
   if (todos.any((t) => t.status == 'pending' || t.status == 'in_progress'))
     [
@@ -131,7 +138,7 @@ String summaryForModel(
 
 /// A summary made without a model: what was asked, what was done, which files.
 /// Worse than a real one, but it costs nothing and cannot fail.
-String fallbackSummary(SummarySource source) {
+String fallbackSummary(SummarySource source, {int maxChars = 8000}) {
   final requests = [
     for (final row in source.rows)
       if (row.message.role == 'user') _line(_textOf(row), 300),
@@ -173,7 +180,7 @@ String fallbackSummary(SummarySource source) {
     if (source.previous.isNotEmpty)
       '## Previous Summary\n${_middleOut(source.previous, 3000)}',
   ].join('\n\n');
-  return _middleOut(redactSecrets(text), 8000);
+  return _middleOut(redactSecrets(text), maxChars);
 }
 
 String _line(String text, int max) {

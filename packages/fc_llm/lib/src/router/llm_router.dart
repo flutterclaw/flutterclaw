@@ -26,6 +26,7 @@ import '../model/live.dart';
 import '../model/media_work.dart';
 import '../model/model_info.dart';
 import '../model/request.dart';
+import '../phone/phone_model.dart';
 import '../provider/backend.dart';
 import '../provider/known_providers.dart';
 import '../provider/profile.dart';
@@ -54,6 +55,7 @@ final class LlmRouter implements LlmBackend {
     String? cacheDirectory,
     Clock clock = const SystemClock(),
     Random? random,
+    PhoneModel phoneModel = const NoPhoneModel(),
     @visibleForTesting RouterSeams seams = const RouterSeams(),
   }) {
     final sender = LlmHttp(http);
@@ -62,13 +64,15 @@ final class LlmRouter implements LlmBackend {
       ownModels: cacheDirectory == null
           ? null
           : File('$cacheDirectory/own_models.txt'),
+      phone: phoneModel,
     );
     final pool = CredentialPool(credentials, clock);
     final oauth = OAuthClient(sender, clock);
     final chatGpt = ChatGptAuth(oauth, clock, issuer: seams.chatGptIssuer);
-    final runner = AttemptRunner(sender, clock, seams);
+    final runner = AttemptRunner(sender, clock, seams, phone: phoneModel);
     return LlmRouter._(
       http: sender,
+      phone: phoneModel,
       core: RouterCore(
         providers: providers,
         pool: pool,
@@ -101,6 +105,7 @@ final class LlmRouter implements LlmBackend {
 
   LlmRouter._({
     required this._http,
+    required this._phone,
     required this._core,
     required this._updater,
     required this._discovery,
@@ -108,6 +113,7 @@ final class LlmRouter implements LlmBackend {
   });
 
   final LlmHttp _http;
+  final PhoneModel _phone;
   final RouterCore _core;
   final CatalogUpdater _updater;
   final ModelDiscovery _discovery;
@@ -117,7 +123,10 @@ final class LlmRouter implements LlmBackend {
   final CancelToken _closed = CancelToken();
 
   @override
-  List<ProviderInfo> get knownProviders => knownProviderInfos;
+  List<ProviderInfo> get knownProviders => [
+    ...knownProviderInfos,
+    if (_phone.state case final state?) phoneProviderInfo(state),
+  ];
 
   @override
   ModelCatalog get catalog => _core.registry;
@@ -288,6 +297,7 @@ final class LlmRouter implements LlmBackend {
 
   @override
   Future<List<ModelInfo>> discoverModels(ProviderConfig provider) async {
+    if (provider.wire == WireFormat.phone) return catalog.modelsOf(provider.id);
     final credential = (await _core.pool.usable(provider)).firstOrNull;
     final listed = await _discovery.list(
       await _probe(provider, credential),
@@ -315,6 +325,10 @@ final class LlmRouter implements LlmBackend {
 
   @override
   Future<void> check(ProviderConfig provider, {bool isTrial = false}) async {
+    if (provider.wire == WireFormat.phone) {
+      if (phoneModelTrouble(_phone.state) case final trouble?) throw trouble;
+      return;
+    }
     final check = CredentialCheck(
       _discovery,
       _core.runner,

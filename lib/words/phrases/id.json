@@ -1500,5 +1500,11 @@
   "Linux could not be set up. Try it in the app under Connect, Advanced, Linux.": "Linux tidak bisa disiapkan. Coba di aplikasi di bagian Hubungkan, Lanjutan, Linux.",
   "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. If I am your own agent, open the app on your phone and confirm that it is you. If not, I will tell you here once you are allowed.": "Halo. Saya hanya menjawab orang yang diizinkan pemilik saya, dan saya sudah menanyakan tentang Anda. Kode Anda {code}. Jika saya agen Anda sendiri, buka aplikasi di ponsel Anda dan konfirmasikan bahwa itu Anda. Jika bukan, saya akan memberi tahu Anda di sini setelah Anda diizinkan.",
   "Somebody writes to your agent on {messenger}. If it is you, say so in the app: then it can remind you of things there and do everything else for you.": "Seseorang mengirim pesan ke agen Anda di {messenger}. Jika itu Anda, nyatakan di aplikasi: lalu agen bisa mengingatkan Anda di sana dan melakukan semua hal lainnya untuk Anda.",
-  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "Sekarang saya tahu itu Anda. Minta juga pengingat, kalender Anda, dan hal lainnya kepada saya di sini."
+  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "Sekarang saya tahu itu Anda. Minta juga pengingat, kalender Anda, dan hal lainnya kepada saya di sini.",
+  "This phone has no AI of its own. Choose another model.": "Ponsel ini tidak punya AI sendiri. Pilih model lain.",
+  "The AI of this phone is turned off. Turn it on in the settings of the phone, or choose another model.": "AI ponsel ini nonaktif. Aktifkan di pengaturan ponsel, atau pilih model lain.",
+  "The AI of this phone is not downloaded yet. Download it under AI account, or choose another model.": "AI ponsel ini belum diunduh. Unduh di “Akun AI”, atau pilih model lain.",
+  "The phone is still downloading its AI. Try again in a few minutes.": "Ponsel masih mengunduh AI-nya. Coba lagi dalam beberapa menit.",
+  "The AI of this phone only answers while FlutterClaw is on the screen. Open the app, or choose another model for messages that come in the meantime.": "AI ponsel ini hanya menjawab selama FlutterClaw ada di layar. Buka aplikasi, atau pilih model lain untuk pesan yang masuk sementara itu.",
+  "The AI of this phone does not speak this language. Choose another model.": "AI ponsel ini tidak menguasai bahasa ini. Pilih model lain."
 }

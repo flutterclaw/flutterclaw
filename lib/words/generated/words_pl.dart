@@ -1295,6 +1295,92 @@ class WordsPl extends Words {
   String get accountsPicturesWhoInChina => 'Możliwe z OpenRouter.';
 
   @override
+  String get accountsOnThisPhone => 'Na tym telefonie';
+
+  @override
+  String get accountsAboutBuiltIn =>
+      'AI wbudowane w ten telefon. Bezpłatne i bez konta.';
+
+  @override
+  String get accountsBuiltInInShort => 'Wbudowane · Bezpłatne · Bez konta';
+
+  @override
+  String accountsBuiltInUse(String name) {
+    return 'Użyj $name';
+  }
+
+  @override
+  String get accountsBuiltInOff =>
+      'Jest wyłączone. Włącz je w ustawieniach telefonu, a potem wróć tutaj.';
+
+  @override
+  String get accountsBuiltInOffApple =>
+      'Jest wyłączone. W aplikacji Ustawienia otwórz Apple Intelligence i Siri i włącz je. Potem wróć tutaj.';
+
+  @override
+  String get accountsBuiltInMissing =>
+      'Telefon musi je raz pobrać. Jest duże, więc użyj Wi-Fi.';
+
+  @override
+  String get accountsBuiltInLoading =>
+      'Telefon wciąż je pobiera. To może chwilę potrwać, a tę stronę możesz opuścić.';
+
+  @override
+  String get accountsBuiltInDownload => 'Pobierz';
+
+  @override
+  String accountsBuiltInDownloading(String name) {
+    return 'Pobieranie: $name';
+  }
+
+  @override
+  String accountsBuiltInDownloadingPart(String name, String percent) {
+    return 'Pobieranie: $name · $percent';
+  }
+
+  @override
+  String get accountsBuiltInExpect => 'Czego się spodziewać';
+
+  @override
+  String get accountsBuiltInPrivate => 'Odpowiada na telefonie';
+
+  @override
+  String get accountsBuiltInPrivateText =>
+      'Działa bez internetu, a żaden dostawca AI nie czyta Twoich czatów.';
+
+  @override
+  String get accountsBuiltInSmall => 'Mniejsze niż inne AI';
+
+  @override
+  String get accountsBuiltInSmallText =>
+      'Popełnia więcej błędów, pamięta tylko ostatnią część czatu i nie widzi obrazów.';
+
+  @override
+  String get accountsBuiltInTools => 'Używa kilku narzędzi';
+
+  @override
+  String get accountsBuiltInToolsText =>
+      'Takich jak przypomnienia, kalendarz i wyszukiwanie w sieci. Jeśli chcesz więcej, wybierz inne AI.';
+
+  @override
+  String get accountsBuiltInNoTools => 'Tylko rozmawia';
+
+  @override
+  String get accountsBuiltInNoToolsText =>
+      'Wersja na tym telefonie nie może tworzyć przypomnień, szukać w sieci ani używać innych narzędzi.';
+
+  @override
+  String get accountsBuiltInOpen => 'Wymaga aplikacji na ekranie';
+
+  @override
+  String get accountsBuiltInOpenText =>
+      'Android zatrzymuje je, gdy aplikacja jest zamknięta. Rutyny i komunikatory potrzebują innego AI.';
+
+  @override
+  String get accountsDisconnectBuiltIn =>
+      'Agenci przestaną go używać. AI zostanie na telefonie, a Twoje czaty też.';
+
+  @override
   String get agentsNew => 'Nowy agent';
 
   @override
@@ -12995,6 +13081,10 @@ class WordsPl extends Words {
       'Agenci pracują na Twoich urządzeniach. Tylko samo AI jest gdzie indziej.';
 
   @override
+  String get settingsPrivacyHeadlineAllHere =>
+      'Agenci pracują na Twoich urządzeniach, a ich AI też.';
+
+  @override
   String get settingsPrivacyWhere => 'Dokąd trafiają Twoje dane';
 
   @override
@@ -13015,6 +13105,14 @@ class WordsPl extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'To, co piszesz, i to, co czytają agenci, jest wysyłane do dostawcy AI, którego model odpowiada.';
+
+  @override
+  String get settingsPrivacyBuiltIn => 'AI tego telefonu';
+
+  @override
+  String settingsPrivacyBuiltInText(String name) {
+    return '$name odpowiada na samym telefonie. Żaden dostawca AI nie czyta Twoich czatów.';
+  }
 
   @override
   String get settingsPrivacySpeech => 'To, co mówisz';

@@ -1288,6 +1288,92 @@ class WordsTr extends Words {
   String get accountsPicturesWhoInChina => 'OpenRouter ile mümkün.';
 
   @override
+  String get accountsOnThisPhone => 'Bu telefonda';
+
+  @override
+  String get accountsAboutBuiltIn =>
+      'Bu telefona yerleşik yapay zekâ. Ücretsiz ve hesapsız.';
+
+  @override
+  String get accountsBuiltInInShort => 'Yerleşik · Ücretsiz · Hesap gerekmez';
+
+  @override
+  String accountsBuiltInUse(String name) {
+    return 'Kullan: $name';
+  }
+
+  @override
+  String get accountsBuiltInOff =>
+      'Kapalı. Telefonunuzun ayarlarından açın, sonra buraya dönün.';
+
+  @override
+  String get accountsBuiltInOffApple =>
+      'Kapalı. Ayarlar uygulamasında Apple Intelligence ve Siri bölümünü açıp etkinleştirin. Sonra buraya dönün.';
+
+  @override
+  String get accountsBuiltInMissing =>
+      'Telefonunuzun bunu bir kez indirmesi gerekir. Boyutu büyük, bu yüzden Wi-Fi kullanın.';
+
+  @override
+  String get accountsBuiltInLoading =>
+      'Telefonunuz hâlâ indiriyor. Bu biraz sürebilir, bu sayfadan çıkabilirsiniz.';
+
+  @override
+  String get accountsBuiltInDownload => 'İndir';
+
+  @override
+  String accountsBuiltInDownloading(String name) {
+    return 'İndiriliyor: $name';
+  }
+
+  @override
+  String accountsBuiltInDownloadingPart(String name, String percent) {
+    return 'İndiriliyor: $name · $percent';
+  }
+
+  @override
+  String get accountsBuiltInExpect => 'Neler beklemeli';
+
+  @override
+  String get accountsBuiltInPrivate => 'Telefonda yanıtlar';
+
+  @override
+  String get accountsBuiltInPrivateText =>
+      'İnternet olmadan çalışır ve hiçbir yapay zekâ sağlayıcısı sohbetlerinizi okumaz.';
+
+  @override
+  String get accountsBuiltInSmall => 'Diğer yapay zekâlardan küçük';
+
+  @override
+  String get accountsBuiltInSmallText =>
+      'Daha çok hata yapar, sohbetin yalnızca son bölümünü hatırlar ve resimleri göremez.';
+
+  @override
+  String get accountsBuiltInTools => 'Birkaç araç kullanır';
+
+  @override
+  String get accountsBuiltInToolsText =>
+      'Anımsatıcılar, takvim ve web araması gibi. Daha fazlası için başka bir yapay zekâ seçin.';
+
+  @override
+  String get accountsBuiltInNoTools => 'Yalnızca konuşur';
+
+  @override
+  String get accountsBuiltInNoToolsText =>
+      'Bu telefondaki sürüm anımsatıcı kuramaz, web’de arama yapamaz ve başka araç kullanamaz.';
+
+  @override
+  String get accountsBuiltInOpen => 'Uygulamanın ekranda olması gerekir';
+
+  @override
+  String get accountsBuiltInOpenText =>
+      'Uygulama kapalıyken Android onu durdurur. Rutinler ve mesajlaşma uygulamaları için başka bir yapay zekâ gerekir.';
+
+  @override
+  String get accountsDisconnectBuiltIn =>
+      'Ajanlarınız artık onu kullanmaz. Yapay zekâ telefonunuzda kalır, sohbetleriniz de.';
+
+  @override
   String get agentsNew => 'Yeni ajan';
 
   @override
@@ -12849,6 +12935,10 @@ class WordsTr extends Words {
       'Ajanlarınız sizin cihazlarınızda çalışır. Yalnızca yapay zekânın kendisi başka yerdedir.';
 
   @override
+  String get settingsPrivacyHeadlineAllHere =>
+      'Ajanlarınız sizin cihazlarınızda çalışır, yapay zekâları da.';
+
+  @override
   String get settingsPrivacyWhere => 'Verileriniz nereye gider';
 
   @override
@@ -12869,6 +12959,14 @@ class WordsTr extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'Yazdıklarınız ve ajanların okudukları, modeli yanıt veren yapay zekâ sağlayıcısına gönderilir.';
+
+  @override
+  String get settingsPrivacyBuiltIn => 'Bu telefonun yapay zekâsı';
+
+  @override
+  String settingsPrivacyBuiltInText(String name) {
+    return '$name telefonun kendisinde yanıtlar. Hiçbir yapay zekâ sağlayıcısı sohbetlerinizi okumaz.';
+  }
 
   @override
   String get settingsPrivacySpeech => 'Söyledikleriniz';

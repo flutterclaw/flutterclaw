@@ -1234,6 +1234,90 @@ class WordsJa extends Words {
   String get accountsPicturesWhoInChina => 'OpenRouterで利用できます。';
 
   @override
+  String get accountsOnThisPhone => 'このスマートフォン';
+
+  @override
+  String get accountsAboutBuiltIn => 'このスマートフォンに内蔵されたAI。無料で、アカウントは不要です。';
+
+  @override
+  String get accountsBuiltInInShort => '内蔵 · 無料 · アカウント不要';
+
+  @override
+  String accountsBuiltInUse(String name) {
+    return '$nameを使う';
+  }
+
+  @override
+  String get accountsBuiltInOff => 'オフになっています。スマートフォンの設定でオンにしてから、ここに戻ってください。';
+
+  @override
+  String get accountsBuiltInOffApple =>
+      'オフになっています。設定アプリで「Apple IntelligenceとSiri」を開いてオンにしてから、ここに戻ってください。';
+
+  @override
+  String get accountsBuiltInMissing =>
+      'スマートフォンに一度ダウンロードする必要があります。サイズが大きいので、Wi-Fiを使ってください。';
+
+  @override
+  String get accountsBuiltInLoading =>
+      'スマートフォンがまだダウンロードしています。時間がかかることがあります。このページを離れてもかまいません。';
+
+  @override
+  String get accountsBuiltInDownload => 'ダウンロード';
+
+  @override
+  String accountsBuiltInDownloading(String name) {
+    return '$nameをダウンロード中';
+  }
+
+  @override
+  String accountsBuiltInDownloadingPart(String name, String percent) {
+    return '$nameをダウンロード中 · $percent';
+  }
+
+  @override
+  String get accountsBuiltInExpect => 'できることとできないこと';
+
+  @override
+  String get accountsBuiltInPrivate => 'スマートフォン上で回答';
+
+  @override
+  String get accountsBuiltInPrivateText =>
+      'インターネットなしで動き、AIプロバイダがチャットを読むことはありません。';
+
+  @override
+  String get accountsBuiltInSmall => 'ほかのAIより小型';
+
+  @override
+  String get accountsBuiltInSmallText =>
+      '間違いが多く、チャットの最近の部分しか覚えられず、画像を見ることはできません。';
+
+  @override
+  String get accountsBuiltInTools => 'いくつかのツールを使用';
+
+  @override
+  String get accountsBuiltInToolsText =>
+      'リマインダー、カレンダー、ウェブ検索などです。もっと使うには、別のAIを選んでください。';
+
+  @override
+  String get accountsBuiltInNoTools => '会話のみ';
+
+  @override
+  String get accountsBuiltInNoToolsText =>
+      'このスマートフォンのバージョンでは、リマインダーの設定、ウェブ検索、その他のツールの使用はできません。';
+
+  @override
+  String get accountsBuiltInOpen => 'アプリを画面に表示しておく必要あり';
+
+  @override
+  String get accountsBuiltInOpenText =>
+      'アプリを閉じるとAndroidがAIを止めます。ルーティンとメッセージアプリには別のAIが必要です。';
+
+  @override
+  String get accountsDisconnectBuiltIn =>
+      'エージェントはこのAIを使わなくなります。AIもチャットもスマートフォンに残ります。';
+
+  @override
   String get agentsNew => '新規エージェント';
 
   @override
@@ -12439,6 +12523,9 @@ class WordsJa extends Words {
   String get settingsPrivacyHeadline => 'エージェントはあなたのデバイスで働きます。外にあるのはAIだけです。';
 
   @override
+  String get settingsPrivacyHeadlineAllHere => 'エージェントもそのAIも、あなたのデバイスで働きます。';
+
+  @override
   String get settingsPrivacyWhere => 'データの送り先';
 
   @override
@@ -12459,6 +12546,14 @@ class WordsJa extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'あなたが書いた内容とエージェントが読んだ内容は、回答するモデルのAIプロバイダに送信されます。';
+
+  @override
+  String get settingsPrivacyBuiltIn => 'このスマートフォンのAI';
+
+  @override
+  String settingsPrivacyBuiltInText(String name) {
+    return '$nameはスマートフォン上で回答します。AIプロバイダがチャットを読むことはありません。';
+  }
 
   @override
   String get settingsPrivacySpeech => '話した内容';

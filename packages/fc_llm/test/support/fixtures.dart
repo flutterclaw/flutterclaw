@@ -439,7 +439,14 @@ List<int> answerBody(WireFormat wire) => switch (wire) {
   WireFormat.openAiResponses => utf8.encode(sse(responsesEvents)),
   WireFormat.gemini => utf8.encode(sse(geminiEvents, newline: '\r\n')),
   WireFormat.bedrock => awsFrames(bedrockEvents),
+  WireFormat.phone => throw ArgumentError('The phone has no wire'),
 };
+
+/// The formats of requests that travel to a server.
+final List<WireFormat> sentFormats = [
+  for (final wire in WireFormat.values)
+    if (wire != WireFormat.phone) wire,
+];
 
 String contentTypeOf(WireFormat wire) => wire == WireFormat.bedrock
     ? 'application/vnd.amazon.eventstream'

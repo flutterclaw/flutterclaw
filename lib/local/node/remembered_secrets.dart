@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_core/fc_core.dart' show CancelToken, Mutex, Phrases;
+import 'package:fc_llm/fc_llm.dart' show PhoneModel;
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:logging/logging.dart';
 
@@ -100,6 +101,9 @@ final class HostWithSecrets implements HostServices {
 
   @override
   SpeechSynthesis? get speechSynthesis => _host.speechSynthesis;
+
+  @override
+  PhoneModel get phoneModel => _host.phoneModel;
 
   @override
   Future<String?> transcribe(

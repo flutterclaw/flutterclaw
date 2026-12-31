@@ -84,6 +84,8 @@ dependencies {
     implementation("androidx.core:core-ktx:1.20.0")
     // FlutterFragmentActivity, which the plugins for health data and biometrics ask for.
     implementation("androidx.fragment:fragment:1.9.2")
+    // Gemini Nano, the model that Android brings with it on some phones.
+    implementation("com.google.mlkit:genai-prompt:1.0.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     testImplementation(kotlin("test-junit"))
     testImplementation("androidx.test:core-ktx:1.7.0")

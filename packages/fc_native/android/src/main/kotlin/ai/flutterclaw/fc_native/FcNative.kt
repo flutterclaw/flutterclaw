@@ -7,6 +7,8 @@ import ai.flutterclaw.fc_native.background.Pulse
 import ai.flutterclaw.fc_native.background.Triggers
 import ai.flutterclaw.fc_native.background.WakeAlarm
 import ai.flutterclaw.fc_native.background.WakeWindow
+import ai.flutterclaw.fc_native.builtin.BuiltIn
+import ai.flutterclaw.fc_native.builtin.GeminiNano
 import ai.flutterclaw.fc_native.core.EventOutbox
 import ai.flutterclaw.fc_native.core.Permissions
 import ai.flutterclaw.fc_native.core.Settings
@@ -224,6 +226,7 @@ internal class FcNative private constructor(private val context: Context) {
         HearingHostApi.setUp(messenger, hearing)
         VoiceHostApi.setUp(messenger, speaker)
         LineHostApi.setUp(messenger, line)
+        BuiltInHostApi.setUp(messenger, builtIn)
         PlayingHostApi.setUp(messenger, playing)
         SpeechFileHostApi.setUp(messenger, speechFiles)
         SandboxHostApi.setUp(messenger, sandbox.api)
@@ -251,6 +254,8 @@ internal class FcNative private constructor(private val context: Context) {
         speaker.end()
         LineHostApi.setUp(messenger, null)
         line.stop()
+        BuiltInHostApi.setUp(messenger, null)
+        builtIn.stop()
         PlayingHostApi.setUp(messenger, null)
         playing.hide()
         SandboxHostApi.setUp(messenger, null)
@@ -283,6 +288,7 @@ internal class FcNative private constructor(private val context: Context) {
     private val line = Line(main, ::allowMicrophone) { isCall ->
         if (isCall) SystemLineSound.open(context) else MicrophoneSound.open()
     }
+    private val builtIn = BuiltIn(scope) { GeminiNano() }
     private val speechFiles = SpeechFiles { SystemVoiceMachine.open(context, it) }
     private val deviceApi by lazy { DeviceApi(context, ui, calls, permissions, steps) }
 

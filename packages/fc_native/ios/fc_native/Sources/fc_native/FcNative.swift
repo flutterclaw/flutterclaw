@@ -50,6 +50,7 @@ public final class FcNative {
   let hearing = Hearing()
   let speaker = Speaker()
   let line = Line()
+  let builtIn = BuiltIn()
   let playing = Playing()
   let places = Places(
     journal: EventJournal(folder: FcNative.folder.appendingPathComponent("places")))
@@ -144,6 +145,8 @@ public final class FcNative {
     speaker.events.disconnect()
     line.stop()
     line.events.disconnect()
+    builtIn.stop()
+    builtIn.events.disconnect()
     sandbox.events.disconnect()
     playing.hide()
     playing.events.disconnect()

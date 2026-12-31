@@ -352,5 +352,8 @@
   "settingsSetSearxng": "Địa chỉ SearXNG",
   "settingsSetSearxngText": "Máy chủ tìm kiếm của riêng bạn.",
   "settingsSetHome": "Thiết bị ở nhà mà trợ lý được mở",
-  "settingsSetHomeText": "Tên hoặc địa chỉ trong mạng của bạn, chẳng hạn nas.local hoặc 192.168.1.20:8080. Trợ lý mở được trang và tải được tệp của các thiết bị này, còn mọi thiết bị khác thì không. Một trang web có thể lừa trợ lý mở các thiết bị này, nên chỉ thêm những gì được phép xem."
+  "settingsSetHomeText": "Tên hoặc địa chỉ trong mạng của bạn, chẳng hạn nas.local hoặc 192.168.1.20:8080. Trợ lý mở được trang và tải được tệp của các thiết bị này, còn mọi thiết bị khác thì không. Một trang web có thể lừa trợ lý mở các thiết bị này, nên chỉ thêm những gì được phép xem.",
+  "settingsPrivacyHeadlineAllHere": "Trợ lý làm việc trên thiết bị của bạn, và AI của chúng cũng vậy.",
+  "settingsPrivacyBuiltIn": "AI của điện thoại này",
+  "settingsPrivacyBuiltInText": "{name} trả lời ngay trên điện thoại. Không nhà cung cấp AI nào đọc đoạn chat của bạn."
 }

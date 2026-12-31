@@ -352,5 +352,8 @@
   "settingsSetSearxng": "Alamat SearXNG",
   "settingsSetSearxngText": "Server pencarian milik Anda.",
   "settingsSetHome": "Perangkat rumah yang boleh dibuka agen",
-  "settingsSetHomeText": "Nama atau alamat di jaringan Anda, misalnya nas.local atau 192.168.1.20:8080. Agen membuka halamannya dan mengunduh filenya. Perangkat lain tetap tertutup bagi agen. Halaman web bisa menipu agen agar membukanya, jadi tambahkan hanya yang boleh dilihat."
+  "settingsSetHomeText": "Nama atau alamat di jaringan Anda, misalnya nas.local atau 192.168.1.20:8080. Agen membuka halamannya dan mengunduh filenya. Perangkat lain tetap tertutup bagi agen. Halaman web bisa menipu agen agar membukanya, jadi tambahkan hanya yang boleh dilihat.",
+  "settingsPrivacyHeadlineAllHere": "Agen Anda bekerja di perangkat Anda, begitu juga AI-nya.",
+  "settingsPrivacyBuiltIn": "AI ponsel ini",
+  "settingsPrivacyBuiltInText": "{name} menjawab di ponsel itu sendiri. Tidak ada penyedia AI yang membaca chat Anda."
 }

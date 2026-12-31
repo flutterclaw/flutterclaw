@@ -1279,6 +1279,93 @@ class WordsHi extends Words {
   String get accountsPicturesWhoInChina => 'OpenRouter के साथ संभव है।';
 
   @override
+  String get accountsOnThisPhone => 'इस फ़ोन पर';
+
+  @override
+  String get accountsAboutBuiltIn =>
+      'इस फ़ोन में पहले से मौजूद AI। मुफ़्त और बिना अकाउंट के।';
+
+  @override
+  String get accountsBuiltInInShort =>
+      'पहले से मौजूद · मुफ़्त · अकाउंट नहीं चाहिए';
+
+  @override
+  String accountsBuiltInUse(String name) {
+    return '$name इस्तेमाल करें';
+  }
+
+  @override
+  String get accountsBuiltInOff =>
+      'यह बंद है। इसे अपने फ़ोन की सेटिंग में चालू करें, फिर यहाँ वापस आएँ।';
+
+  @override
+  String get accountsBuiltInOffApple =>
+      'यह बंद है। सेटिंग ऐप में Apple Intelligence और Siri खोलें और इसे चालू करें। फिर यहाँ वापस आएँ।';
+
+  @override
+  String get accountsBuiltInMissing =>
+      'आपके फ़ोन को इसे एक बार डाउनलोड करना होगा। यह बड़ा है, इसलिए वाई-फ़ाई इस्तेमाल करें।';
+
+  @override
+  String get accountsBuiltInLoading =>
+      'आपका फ़ोन इसे अभी डाउनलोड कर रहा है। इसमें कुछ समय लग सकता है, और आप यह पेज छोड़ सकते हैं।';
+
+  @override
+  String get accountsBuiltInDownload => 'डाउनलोड करें';
+
+  @override
+  String accountsBuiltInDownloading(String name) {
+    return '$name डाउनलोड हो रहा है';
+  }
+
+  @override
+  String accountsBuiltInDownloadingPart(String name, String percent) {
+    return '$name डाउनलोड हो रहा है · $percent';
+  }
+
+  @override
+  String get accountsBuiltInExpect => 'क्या उम्मीद करें';
+
+  @override
+  String get accountsBuiltInPrivate => 'फ़ोन पर ही जवाब देता है';
+
+  @override
+  String get accountsBuiltInPrivateText =>
+      'यह इंटरनेट के बिना काम करता है, और कोई AI प्रदाता आपकी चैट नहीं पढ़ता।';
+
+  @override
+  String get accountsBuiltInSmall => 'दूसरे AI से छोटा';
+
+  @override
+  String get accountsBuiltInSmallText =>
+      'यह ज़्यादा ग़लतियाँ करता है, चैट का सिर्फ़ सबसे नया हिस्सा याद रखता है और तस्वीरें नहीं देख सकता।';
+
+  @override
+  String get accountsBuiltInTools => 'कुछ टूल इस्तेमाल करता है';
+
+  @override
+  String get accountsBuiltInToolsText =>
+      'जैसे रिमाइंडर, कैलेंडर और वेब खोज। ज़्यादा के लिए कोई दूसरा AI चुनें।';
+
+  @override
+  String get accountsBuiltInNoTools => 'सिर्फ़ बात करता है';
+
+  @override
+  String get accountsBuiltInNoToolsText =>
+      'इस फ़ोन का वर्शन रिमाइंडर नहीं लगा सकता, वेब पर खोज नहीं सकता और दूसरे टूल इस्तेमाल नहीं कर सकता।';
+
+  @override
+  String get accountsBuiltInOpen => 'ऐप का स्क्रीन पर होना ज़रूरी है';
+
+  @override
+  String get accountsBuiltInOpenText =>
+      'ऐप बंद होने पर Android इसे रोक देता है। रूटीन और मैसेंजर के लिए दूसरा AI चाहिए।';
+
+  @override
+  String get accountsDisconnectBuiltIn =>
+      'आपके एजेंट इसका इस्तेमाल बंद कर देते हैं। AI आपके फ़ोन पर रहता है, और आपकी चैट भी।';
+
+  @override
   String get agentsNew => 'नया एजेंट';
 
   @override
@@ -12831,6 +12918,10 @@ class WordsHi extends Words {
       'आपके एजेंट आपके अपने डिवाइस पर काम करते हैं। सिर्फ़ AI खुद कहीं और है।';
 
   @override
+  String get settingsPrivacyHeadlineAllHere =>
+      'आपके एजेंट आपके अपने डिवाइस पर काम करते हैं, और उनका AI भी।';
+
+  @override
   String get settingsPrivacyWhere => 'आपका डेटा कहाँ जाता है';
 
   @override
@@ -12851,6 +12942,14 @@ class WordsHi extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'आप जो लिखते हैं और एजेंट जो पढ़ते हैं, वह उस AI प्रोवाइडर को भेजा जाता है जिसका मॉडल जवाब देता है।';
+
+  @override
+  String get settingsPrivacyBuiltIn => 'इस फ़ोन का AI';
+
+  @override
+  String settingsPrivacyBuiltInText(String name) {
+    return '$name फ़ोन पर ही जवाब देता है। कोई AI प्रदाता आपकी चैट नहीं पढ़ता।';
+  }
 
   @override
   String get settingsPrivacySpeech => 'आप जो बोलते हैं';

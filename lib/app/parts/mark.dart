@@ -18,7 +18,8 @@ class Mark extends StatelessWidget {
         'ollama' || 'ollama-cloud' => 'assets/providers/ollama.svg',
         _ => null,
       },
-      _icon = null;
+      // The AI that the phone brings with it.
+      _icon = id == 'phone' ? FcIcon.phone : null;
 
   Mark.channel(String id, {required this.name, this.size = 40, super.key})
     : _asset = switch (id) {

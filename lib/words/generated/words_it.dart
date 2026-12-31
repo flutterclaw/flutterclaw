@@ -1282,6 +1282,92 @@ class WordsIt extends Words {
   String get accountsPicturesWhoInChina => 'Possibile con OpenRouter.';
 
   @override
+  String get accountsOnThisPhone => 'Su questo telefono';
+
+  @override
+  String get accountsAboutBuiltIn =>
+      'L’IA integrata in questo telefono. Gratis e senza account.';
+
+  @override
+  String get accountsBuiltInInShort => 'Integrata · Gratis · Senza account';
+
+  @override
+  String accountsBuiltInUse(String name) {
+    return 'Usa $name';
+  }
+
+  @override
+  String get accountsBuiltInOff =>
+      'È disattivata. Attivala nelle impostazioni del telefono, poi torna qui.';
+
+  @override
+  String get accountsBuiltInOffApple =>
+      'È disattivata. Nell’app Impostazioni apri Apple Intelligence e Siri e attivala. Poi torna qui.';
+
+  @override
+  String get accountsBuiltInMissing =>
+      'Il telefono deve scaricarla una volta. È grande, quindi usa il Wi-Fi.';
+
+  @override
+  String get accountsBuiltInLoading =>
+      'Il telefono la sta ancora scaricando. Può volerci un po’, e puoi lasciare questa pagina.';
+
+  @override
+  String get accountsBuiltInDownload => 'Scarica';
+
+  @override
+  String accountsBuiltInDownloading(String name) {
+    return 'Download in corso: $name';
+  }
+
+  @override
+  String accountsBuiltInDownloadingPart(String name, String percent) {
+    return 'Download in corso: $name · $percent';
+  }
+
+  @override
+  String get accountsBuiltInExpect => 'Cosa aspettarsi';
+
+  @override
+  String get accountsBuiltInPrivate => 'Risponde sul telefono';
+
+  @override
+  String get accountsBuiltInPrivateText =>
+      'Funziona senza internet, e nessun fornitore di IA legge le tue chat.';
+
+  @override
+  String get accountsBuiltInSmall => 'Più piccola di altre IA';
+
+  @override
+  String get accountsBuiltInSmallText =>
+      'Fa più errori, ricorda solo l’ultima parte di una chat e non può vedere le immagini.';
+
+  @override
+  String get accountsBuiltInTools => 'Usa pochi strumenti';
+
+  @override
+  String get accountsBuiltInToolsText =>
+      'Come promemoria, calendario e ricerca web. Per averne di più, scegli un’altra IA.';
+
+  @override
+  String get accountsBuiltInNoTools => 'Parla soltanto';
+
+  @override
+  String get accountsBuiltInNoToolsText =>
+      'La versione su questo telefono non può creare promemoria, cercare sul web o usare altri strumenti.';
+
+  @override
+  String get accountsBuiltInOpen => 'Ha bisogno dell’app sullo schermo';
+
+  @override
+  String get accountsBuiltInOpenText =>
+      'Android la ferma quando l’app è chiusa. Le routine e le app di messaggistica hanno bisogno di un’altra IA.';
+
+  @override
+  String get accountsDisconnectBuiltIn =>
+      'I tuoi agenti smettono di usarla. L’IA resta sul telefono, e anche le tue chat.';
+
+  @override
   String get agentsNew => 'Nuovo agente';
 
   @override
@@ -12871,6 +12957,10 @@ class WordsIt extends Words {
       'I tuoi agenti lavorano sui tuoi dispositivi. Solo l’IA è altrove.';
 
   @override
+  String get settingsPrivacyHeadlineAllHere =>
+      'I tuoi agenti lavorano sui tuoi dispositivi, e anche la loro IA.';
+
+  @override
   String get settingsPrivacyWhere => 'Dove vanno i tuoi dati';
 
   @override
@@ -12891,6 +12981,14 @@ class WordsIt extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'Ciò che scrivi e ciò che gli agenti leggono viene inviato al fornitore di IA il cui modello risponde.';
+
+  @override
+  String get settingsPrivacyBuiltIn => 'L’IA di questo telefono';
+
+  @override
+  String settingsPrivacyBuiltInText(String name) {
+    return '$name risponde sul telefono stesso. Nessun fornitore di IA legge le tue chat.';
+  }
 
   @override
   String get settingsPrivacySpeech => 'Ciò che dici';

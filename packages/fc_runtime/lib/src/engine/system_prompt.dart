@@ -11,6 +11,7 @@ import '../tools/policy/surface_resolver.dart';
 import '../tools/terminal/linux_setup.dart';
 import 'language_name.dart';
 import 'local_time.dart';
+import 'small_window.dart';
 import 'surface_note.dart';
 import 'texts.dart';
 
@@ -105,6 +106,8 @@ FrozenPrompt freezePrompt(
   final frame = kernel.store.sessions.frame(session.id);
   final audience = audienceOf(session, by);
   final standing = _standingIn(kernel, session, audience);
+  final window = kernel.models.info(model).contextWindow;
+  final isSmall = isSmallWindow(window);
   // The prompt names the model, and another one has no use for what is cached.
   // It names the language of the app as well.
   final agentDigest = digestOf(
@@ -117,6 +120,7 @@ FrozenPrompt freezePrompt(
       if (audience.isOwnerInGroup) 'owner',
       // In a messenger the same person can become the owner, or stop being it.
       ?_standingDigest(standing),
+      if (isSmall) 'window of $window',
     ].join('\u0000'),
   );
   var system = frame.system;
@@ -131,25 +135,35 @@ FrozenPrompt freezePrompt(
           ? {for (final id in toolsets) '$id'}
           : null,
     );
-    names = [for (final tool in offered) tool.name]..sort();
+    final fitting = isSmall ? toolsForSmallWindow(offered, window) : offered;
+    names = [for (final tool in fitting) tool.name]..sort();
     final memory = kernel.promptSources.memoryOf(agent, audience);
-    system = SystemPrompt(
-      stable: _stable(kernel, agent, names.toSet(), audience),
-      context: _context(
-        kernel,
-        session: session,
-        agent: agent,
-        model: model,
-        audience: audience,
-        standing: standing,
-        toolNames: names.toSet(),
-        memory: memory,
-        skills: [
-          if (frame.options['skills'] case final List<Object?> skills)
-            for (final name in skills) '$name',
-        ],
-      ),
-    );
+    system = isSmall
+        ? smallPrompt(
+            identity: kernel.promptSources.identityOf(agent),
+            place: _placeOf(session, audience, standing, isSmall: true),
+            context: kernel.promptSources.contextOf(agent, maxChars: window),
+            memory: memory,
+            facts: _factsOf(kernel, session, agent, model),
+            window: window,
+          )
+        : SystemPrompt(
+            stable: _stable(kernel, agent, names.toSet(), audience),
+            context: _context(
+              kernel,
+              session: session,
+              agent: agent,
+              model: model,
+              audience: audience,
+              standing: standing,
+              toolNames: names.toSet(),
+              memory: memory,
+              skills: [
+                if (frame.options['skills'] case final List<Object?> skills)
+                  for (final name in skills) '$name',
+              ],
+            ),
+          );
     kernel.store.sessions.freeze(
       session.id,
       system: system,
@@ -163,7 +177,9 @@ FrozenPrompt freezePrompt(
     ..sort((a, b) => a.name.compareTo(b.name));
   return FrozenPrompt(
     system: system,
-    tools: [for (final tool in described) tool.spec],
+    tools: [
+      for (final tool in described) isSmall ? shortSpec(tool.spec) : tool.spec,
+    ],
     toolNames: names.toSet(),
   );
 }
@@ -198,12 +214,7 @@ String _context(
   required String memory,
   required List<String> skills,
 }) => [
-  surfaceNote(
-    session,
-    isGroup: isGroupChat(session),
-    isForOwner: audience.isOwnerInGroup,
-    standing: standing,
-  ),
+  _placeOf(session, audience, standing),
   kernel.promptSources.contextOf(agent, maxChars: _maxContextChars).trim(),
   for (final name in skills)
     if (kernel.promptSources.skillText(agent, name) case final text?)
@@ -211,14 +222,34 @@ String _context(
   kernel.promptSources.skillsOf(agent, toolNames: toolNames).trim(),
   memory.trim(),
   kernel.promptSources.notesOf(agent, audience, toolNames: toolNames),
-  [
-    'Active agent: ${agent.name} (${agent.id})',
-    'Conversation started: ${dayLine(kernel)}',
-    'Model: $model',
-    'Platform: ${session.source}',
-    _languageLine(kernel.say.language),
-  ].join('\n'),
+  _factsOf(kernel, session, agent, model).join('\n'),
 ].where((block) => block.isNotEmpty).join('\n\n');
+
+String _placeOf(
+  SessionRecord session,
+  Principal audience,
+  ChatStanding? standing, {
+  bool isSmall = false,
+}) => surfaceNote(
+  session,
+  isGroup: isGroupChat(session),
+  isForOwner: audience.isOwnerInGroup,
+  standing: standing,
+  isShort: isSmall,
+);
+
+List<String> _factsOf(
+  Kernel kernel,
+  SessionRecord session,
+  AgentProfile agent,
+  ModelRef model,
+) => [
+  'Active agent: ${agent.name} (${agent.id})',
+  'Conversation started: ${dayLine(kernel)}',
+  'Model: $model',
+  'Platform: ${session.source}',
+  _languageLine(kernel.say.language),
+];
 
 /// Every prompt has it, whatever the user wrote about the agent. Without it a
 /// routine is answered in the language of this prompt.

@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher draws this, and it knows nothing of app:tint. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/fc_widget"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/fc_widget_background"
     android:orientation="vertical"
     android:padding="16dp"
-    android:theme="@android:style/Theme.DeviceDefault">
+    android:theme="@android:style/Theme.DeviceDefault"
+    tools:ignore="UseAppTint">
 
     <LinearLayout
         android:layout_width="match_parent"

@@ -1313,6 +1313,95 @@
   "@accountsPicturesWhoInChina": {
     "description": "Takes the place of accountsPicturesWho on a phone in mainland China. Must not name other companies"
   },
+  "accountsOnThisPhone": "On this phone",
+  "@accountsOnThisPhone": {
+    "description": "Header above the AI that the maker of the phone has built in. Goes with “With your browser” and “On your own computer”"
+  },
+  "accountsAboutBuiltIn": "The AI built into this phone. Free and without an account.",
+  "@accountsAboutBuiltIn": {
+    "description": "Below the name of the AI, which is “Apple Intelligence” or “Gemini Nano”"
+  },
+  "accountsBuiltInInShort": "Built in · Free · No account",
+  "@accountsBuiltInInShort": {
+    "description": "For somebody choosing their first AI. Facts in a list, with a dot between them"
+  },
+  "accountsBuiltInUse": "Use {name}",
+  "@accountsBuiltInUse": {
+    "description": "Button. name is “Apple Intelligence” or “Gemini Nano”",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsBuiltInOff": "It is turned off. Turn it on in the settings of your phone, then come back here.",
+  "@accountsBuiltInOff": {
+    "description": "About Apple Intelligence or Gemini Nano"
+  },
+  "accountsBuiltInOffApple": "It is turned off. In the Settings app, open Apple Intelligence & Siri and turn it on. Then come back here.",
+  "@accountsBuiltInOffApple": {
+    "description": "Name the section as iOS does in this language"
+  },
+  "accountsBuiltInMissing": "Your phone has to download it once. It is large, so use Wi-Fi.",
+  "accountsBuiltInLoading": "Your phone is still getting it. That can take a while, and you can leave this page.",
+  "accountsBuiltInDownload": "Download",
+  "@accountsBuiltInDownload": {
+    "description": "Verb on a button"
+  },
+  "accountsBuiltInDownloading": "Downloading {name}",
+  "@accountsBuiltInDownloading": {
+    "description": "name is “Gemini Nano”",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsBuiltInDownloadingPart": "Downloading {name} · {percent}",
+  "@accountsBuiltInDownloadingPart": {
+    "description": "name is “Gemini Nano”, percent is such as “40%”",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsBuiltInExpect": "What to expect",
+  "@accountsBuiltInExpect": {
+    "description": "Header above what the AI of the phone can and cannot do"
+  },
+  "accountsBuiltInPrivate": "Answers on the phone",
+  "@accountsBuiltInPrivate": {
+    "description": "What the AI of the phone does well"
+  },
+  "accountsBuiltInPrivateText": "It works without the internet, and no AI provider reads your chats.",
+  "accountsBuiltInSmall": "Smaller than other AIs",
+  "@accountsBuiltInSmall": {
+    "description": "What the AI of the phone does less well"
+  },
+  "accountsBuiltInSmallText": "It makes more mistakes, remembers only the latest part of a chat and can’t see pictures.",
+  "accountsBuiltInTools": "Uses a few tools",
+  "@accountsBuiltInTools": {
+    "description": "The AI of the phone can use some abilities"
+  },
+  "accountsBuiltInToolsText": "Such as reminders, the calendar and web search. For more, choose another AI.",
+  "accountsBuiltInNoTools": "Only talks",
+  "@accountsBuiltInNoTools": {
+    "description": "The AI of the phone cannot use any abilities"
+  },
+  "accountsBuiltInNoToolsText": "The version on this phone can’t set reminders, search the web or use other tools.",
+  "accountsBuiltInOpen": "Needs the app on the screen",
+  "@accountsBuiltInOpen": {
+    "description": "A limit of the AI of an Android phone"
+  },
+  "accountsBuiltInOpenText": "Android stops it when the app is closed. Routines and messengers need another AI.",
+  "@accountsBuiltInOpenText": {
+    "description": "messengers are apps such as WhatsApp and Telegram"
+  },
+  "accountsDisconnectBuiltIn": "Your agents stop using it. The AI stays on your phone, and so do your chats.",
   "agentsNew": "New agent",
   "agentsFirst": "Create your first agent",
   "agentsFirstMore": "It lives on this phone and works for you",
@@ -13188,6 +13277,7 @@
   },
   "settingsLookLanguage": "Language",
   "settingsPrivacyHeadline": "Your agents work on your devices. Only the AI itself is elsewhere.",
+  "settingsPrivacyHeadlineAllHere": "Your agents work on your devices, and so does their AI.",
   "settingsPrivacyWhere": "Where your data goes",
   "settingsPrivacyPhone": "This phone",
   "@settingsPrivacyPhone": {
@@ -13208,6 +13298,16 @@
     }
   },
   "settingsPrivacyCompanyUnnamed": "What you write and what agents read is sent to the AI provider whose model answers.",
+  "settingsPrivacyBuiltIn": "The AI of this phone",
+  "settingsPrivacyBuiltInText": "{name} answers on the phone itself. No AI provider reads your chats.",
+  "@settingsPrivacyBuiltInText": {
+    "description": "name is “Apple Intelligence” or “Gemini Nano”",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "settingsPrivacySpeech": "What you say",
   "@settingsPrivacySpeech": {
     "description": "Row: one of the places where the data of the user goes. What the user says to the phone"

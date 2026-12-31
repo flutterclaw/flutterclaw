@@ -1500,5 +1500,11 @@
   "Linux could not be set up. Try it in the app under Connect, Advanced, Linux.": "Nie udało się skonfigurować systemu Linux. Spróbuj w aplikacji: „Połącz”, „Zaawansowane”, „Linux”.",
   "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. If I am your own agent, open the app on your phone and confirm that it is you. If not, I will tell you here once you are allowed.": "Dzień dobry. Odpowiadam tylko osobom, którym pozwala na to mój właściciel, i pytanie w Twojej sprawie już do niego trafiło. Twój kod: {code}. Jeśli jestem Twoim własnym agentem, otwórz aplikację na telefonie i potwierdź, że to Ty. Jeśli nie, dam Ci tu znać, gdy dostaniesz pozwolenie.",
   "Somebody writes to your agent on {messenger}. If it is you, say so in the app: then it can remind you of things there and do everything else for you.": "Ktoś pisze do Twojego agenta w aplikacji {messenger}. Jeśli to Ty, potwierdź to w aplikacji na telefonie: wtedy agent będzie mógł tam przypominać Ci o różnych sprawach i robić dla Ciebie całą resztę.",
-  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "Teraz wiem, że to Ty. Tutaj też proś mnie o przypomnienia, kalendarz i wszystko inne."
+  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "Teraz wiem, że to Ty. Tutaj też proś mnie o przypomnienia, kalendarz i wszystko inne.",
+  "This phone has no AI of its own. Choose another model.": "Ten telefon nie ma własnego AI. Wybierz inny model.",
+  "The AI of this phone is turned off. Turn it on in the settings of the phone, or choose another model.": "AI tego telefonu jest wyłączone. Włącz je w ustawieniach telefonu albo wybierz inny model.",
+  "The AI of this phone is not downloaded yet. Download it under AI account, or choose another model.": "AI tego telefonu nie jest jeszcze pobrane. Pobierz je w sekcji „Konto AI” albo wybierz inny model.",
+  "The phone is still downloading its AI. Try again in a few minutes.": "Telefon wciąż pobiera swoje AI. Spróbuj ponownie za kilka minut.",
+  "The AI of this phone only answers while FlutterClaw is on the screen. Open the app, or choose another model for messages that come in the meantime.": "AI tego telefonu odpowiada tylko wtedy, gdy FlutterClaw jest na ekranie. Otwórz aplikację albo wybierz inny model dla wiadomości, które przyjdą w międzyczasie.",
+  "The AI of this phone does not speak this language. Choose another model.": "AI tego telefonu nie zna tego języka. Wybierz inny model."
 }

@@ -29,6 +29,10 @@ class _CheckNowState extends ConsumerState<CheckNow> with Acting {
     setState(() => _found = null);
     final words = context.words;
     ({String text, FcTone? tone}) found;
+    if (companyOf(widget.account.id).isBuiltIn) {
+      await ref.read(builtInProvider).review();
+      if (!mounted) return;
+    }
     try {
       final account = await ref
           .read(thisPhoneProvider)

@@ -352,5 +352,8 @@
   "settingsSetSearxng": "Endereço do SearXNG",
   "settingsSetSearxngText": "Um servidor de busca próprio.",
   "settingsSetHome": "Dispositivos de casa que os agentes podem abrir",
-  "settingsSetHomeText": "Nomes ou endereços da sua própria rede, como nas.local ou 192.168.1.20:8080. Os agentes abrem as páginas desses dispositivos e baixam os arquivos deles. Todos os outros dispositivos continuam fechados para os agentes. Uma página da web pode enganar um agente e fazê-lo abrir os que estão aqui, então adicione só o que pode ser visto."
+  "settingsSetHomeText": "Nomes ou endereços da sua própria rede, como nas.local ou 192.168.1.20:8080. Os agentes abrem as páginas desses dispositivos e baixam os arquivos deles. Todos os outros dispositivos continuam fechados para os agentes. Uma página da web pode enganar um agente e fazê-lo abrir os que estão aqui, então adicione só o que pode ser visto.",
+  "settingsPrivacyHeadlineAllHere": "Seus agentes trabalham nos seus dispositivos, e a IA deles também.",
+  "settingsPrivacyBuiltIn": "A IA deste celular",
+  "settingsPrivacyBuiltInText": "{name} responde no próprio celular. Nenhum provedor de IA lê suas conversas."
 }

@@ -352,5 +352,8 @@
   "settingsSetSearxng": "Adresse von SearXNG",
   "settingsSetSearxngText": "Ein eigener Suchserver.",
   "settingsSetHome": "Geräte zu Hause, die Agenten öffnen dürfen",
-  "settingsSetHomeText": "Namen oder Adressen in deinem eigenen Netzwerk, etwa nas.local oder 192.168.1.20:8080. Agenten öffnen deren Seiten und laden deren Dateien herunter. Alle anderen Geräte bleiben für sie verschlossen. Eine Webseite kann einen Agenten dazu verleiten, sie zu öffnen. Füge deshalb nur hinzu, was gesehen werden darf."
+  "settingsSetHomeText": "Namen oder Adressen in deinem eigenen Netzwerk, etwa nas.local oder 192.168.1.20:8080. Agenten öffnen deren Seiten und laden deren Dateien herunter. Alle anderen Geräte bleiben für sie verschlossen. Eine Webseite kann einen Agenten dazu verleiten, sie zu öffnen. Füge deshalb nur hinzu, was gesehen werden darf.",
+  "settingsPrivacyHeadlineAllHere": "Deine Agenten arbeiten auf deinen Geräten, und ihre KI auch.",
+  "settingsPrivacyBuiltIn": "Die KI dieses Telefons",
+  "settingsPrivacyBuiltInText": "{name} antwortet auf dem Telefon selbst. Kein KI-Anbieter liest deine Chats."
 }

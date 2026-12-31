@@ -34,7 +34,8 @@ final class ResultShaper {
     final model = agent == null ? null : _kernel.models.modelOf(agent);
     if (model == null) return maxChars;
     final window = _kernel.models.info(model).contextWindow;
-    return (window * 4 * 0.15).floor().clamp(8000, maxChars);
+    // Never more than a quarter of a small window.
+    return (window * 4 * 0.15).floor().clamp(min(8000, window), maxChars);
   }
 
   /// Turns what [tool] returned into what the model reads.

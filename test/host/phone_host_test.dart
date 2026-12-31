@@ -5,6 +5,7 @@ import 'package:fc_core/fc_core.dart' show CancelToken, CancelledException;
 import 'package:fc_daemon/fc_daemon.dart' show Remote, RemoteServer;
 // ignore: implementation_imports
 import 'package:fc_daemon/src/host/host_proxy.dart';
+import 'package:fc_llm/fc_llm.dart' show PhoneModelReadiness;
 import 'package:fc_native/fc_native.dart';
 import 'package:fc_native/testing.dart';
 import 'package:fc_runtime/fc_runtime.dart';
@@ -53,6 +54,7 @@ void main() {
             screen: phone.screen,
             pill: phone.pill,
             intents: phone.intents,
+            builtIn: phone.builtIn,
           ),
     tools: tools,
     closeTools: () async => areToolsClosed = true,
@@ -392,6 +394,29 @@ void main() {
       expect(await isInChina(locale: 'zh-Hans-CN', store: 'USA'), isTrue);
     });
   });
+
+  test(
+    'the AI of the phone is known at the start, and looked at again when the '
+    'user comes back',
+    () async {
+      phone.builtIn.now = BuiltInStatus(
+        readiness: BuiltInReadiness.off,
+        contextWindow: 4096,
+        takesTools: true,
+      );
+      final host = await start(isAndroid: false);
+      addTearDown(host.close);
+      expect(host.phoneModel.state!.id, 'apple-intelligence');
+      expect(host.phoneModel.state!.readiness, PhoneModelReadiness.off);
+      become(isForeground: false);
+      phone.builtIn.now = FakeBuiltIn.ready;
+      final news = host.statusChanges.firstWhere(
+        (_) => host.phoneModel.state!.readiness == PhoneModelReadiness.ready,
+      );
+      become();
+      await news;
+    },
+  );
 
   test('an iPhone has a Linux like an Android phone', () async {
     final host = await start(isAndroid: false);

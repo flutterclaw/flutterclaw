@@ -120,4 +120,4 @@ app in between, and removes the mark last.
 5. **Refuse honestly.** What a phone cannot do is answered with the error the
    protocol defines for it, never with an invented success.
 6. **Nothing leaves the phone unasked.** No analytics, no telemetry, no server of
-   ours in between.
+   ours in between. The manifest takes out the part with which ML Kit of Google reports how it is used.

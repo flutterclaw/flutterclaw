@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fc_client/fc_client.dart' show MachineKind;
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_llm/fc_llm.dart' show phoneProviderId;
 import 'package:flutter/widgets.dart';
 
 import '../../app/navigation/app_navigator.dart';
@@ -72,11 +73,19 @@ class _PrivacyPageState extends ConsumerState<PrivacyPage> with Acting {
     final hearsItself =
         ref.watch(ownRecognitionProvider).state.watch(context)
             is OwnRecognitionReady;
-    final companies = [
+    final connected = [
       for (final account
           in ref.watch(thisPhoneProvider).accounts.all.watch(context))
-        if (account.isConfigured) account.name,
+        if (account.isConfigured) account,
     ];
+    final builtIn = connected
+        .where((account) => account.id == phoneProviderId)
+        .firstOrNull;
+    final companies = [
+      for (final account in connected)
+        if (account != builtIn) account.name,
+    ];
+    final isAllHere = builtIn != null && companies.isEmpty;
     return FcPage(
       title: words.settingsPrivacy,
       grouped: true,
@@ -92,7 +101,9 @@ class _PrivacyPageState extends ConsumerState<PrivacyPage> with Acting {
             child: Semantics(
               header: true,
               child: WholeWords(
-                words.settingsPrivacyHeadline,
+                isAllHere
+                    ? words.settingsPrivacyHeadlineAllHere
+                    : words.settingsPrivacyHeadline,
                 style: context.type.title,
               ),
             ),
@@ -108,14 +119,24 @@ class _PrivacyPageState extends ConsumerState<PrivacyPage> with Acting {
                 title: words.settingsPrivacyPhone,
                 subtitle: words.settingsPrivacyPhoneText,
               ),
-              FcRow(
-                icon: FcIcon.cloud,
-                title: words.settingsPrivacyCompany,
-                subtitle: companies.isEmpty
-                    ? words.settingsPrivacyCompanyUnnamed
-                    : words.settingsPrivacyCompanyNamed(words.list(companies)),
-                onTap: () => context.open(const AccountsSpot()),
-              ),
+              if (builtIn != null)
+                FcRow(
+                  icon: FcIcon.model,
+                  title: words.settingsPrivacyBuiltIn,
+                  subtitle: words.settingsPrivacyBuiltInText(builtIn.name),
+                  onTap: () => context.open(const AccountsSpot()),
+                ),
+              if (!isAllHere)
+                FcRow(
+                  icon: FcIcon.cloud,
+                  title: words.settingsPrivacyCompany,
+                  subtitle: companies.isEmpty
+                      ? words.settingsPrivacyCompanyUnnamed
+                      : words.settingsPrivacyCompanyNamed(
+                          words.list(companies),
+                        ),
+                  onTap: () => context.open(const AccountsSpot()),
+                ),
               FcRow(
                 icon: FcIcon.mic,
                 title: words.settingsPrivacySpeech,

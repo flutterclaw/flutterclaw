@@ -54,13 +54,16 @@ class _CompanyListState extends ConsumerState<CompanyList> {
     final browser = <ProviderView>[];
     final key = <ProviderView>[];
     final home = <ProviderView>[];
+    final builtIn = <ProviderView>[];
     final pair = planAndKeyOf(all);
     for (final company in all) {
       // Its key is asked for on the page of the plan.
       if (company.isCustom || company.id == pair?.byKey.id) continue;
       final also = company.id == pair?.plan.id ? pair?.byKey : null;
       if (!_fits(company, also: also)) continue;
-      if (canSignIn(company)) {
+      if (companyOf(company.id).isBuiltIn) {
+        builtIn.add(company);
+      } else if (canSignIn(company)) {
         // The account that most people have already.
         browser.insert(company.id == 'chatgpt' ? 0 : browser.length, company);
       } else if (company.auth.contains(ProviderAuth.none)) {
@@ -91,7 +94,8 @@ class _CompanyListState extends ConsumerState<CompanyList> {
         ],
       ),
     );
-    final foundNone = browser.isEmpty && key.isEmpty && home.isEmpty;
+    final foundNone =
+        browser.isEmpty && key.isEmpty && home.isEmpty && builtIn.isEmpty;
     final close = widget.onClose;
     return FcPage(
       title: close == null ? words.accountsAllProviders : words.accountsAdd,
@@ -135,6 +139,7 @@ class _CompanyListState extends ConsumerState<CompanyList> {
               ),
             ),
           ),
+        if (builtIn.isNotEmpty) group(words.accountsOnThisPhone, builtIn),
         if (browser.isNotEmpty) group(words.accountsBySignIn, browser),
         if (key.isNotEmpty) group(words.accountsByKey, key),
         group(words.accountsAtHome, home, withOwn: true),

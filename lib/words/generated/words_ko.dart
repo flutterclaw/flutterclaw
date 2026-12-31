@@ -1232,6 +1232,90 @@ class WordsKo extends Words {
   String get accountsPicturesWhoInChina => 'OpenRouter로 할 수 있어요.';
 
   @override
+  String get accountsOnThisPhone => '이 휴대폰';
+
+  @override
+  String get accountsAboutBuiltIn => '이 휴대폰에 내장된 AI. 무료이고 계정이 필요 없어요.';
+
+  @override
+  String get accountsBuiltInInShort => '내장 · 무료 · 계정 필요 없음';
+
+  @override
+  String accountsBuiltInUse(String name) {
+    return '$name 사용';
+  }
+
+  @override
+  String get accountsBuiltInOff => '꺼져 있어요. 휴대폰 설정에서 켠 다음 여기로 돌아오세요.';
+
+  @override
+  String get accountsBuiltInOffApple =>
+      '꺼져 있어요. 설정 앱에서 Apple Intelligence 및 Siri를 열고 켜세요. 그런 다음 여기로 돌아오세요.';
+
+  @override
+  String get accountsBuiltInMissing =>
+      '휴대폰에 한 번 다운로드해야 해요. 용량이 크니 Wi-Fi를 사용하세요.';
+
+  @override
+  String get accountsBuiltInLoading =>
+      '휴대폰이 아직 다운로드하고 있어요. 시간이 걸릴 수 있고, 이 페이지를 나가도 돼요.';
+
+  @override
+  String get accountsBuiltInDownload => '다운로드';
+
+  @override
+  String accountsBuiltInDownloading(String name) {
+    return '다운로드 중: $name';
+  }
+
+  @override
+  String accountsBuiltInDownloadingPart(String name, String percent) {
+    return '다운로드 중: $name · $percent';
+  }
+
+  @override
+  String get accountsBuiltInExpect => '알아둘 점';
+
+  @override
+  String get accountsBuiltInPrivate => '휴대폰에서 답해요';
+
+  @override
+  String get accountsBuiltInPrivateText =>
+      '인터넷 없이 작동하고, 어떤 AI 제공업체도 채팅을 읽지 않아요.';
+
+  @override
+  String get accountsBuiltInSmall => '다른 AI보다 작아요';
+
+  @override
+  String get accountsBuiltInSmallText =>
+      '실수가 더 많고, 채팅의 최근 부분만 기억하며, 이미지를 볼 수 없어요.';
+
+  @override
+  String get accountsBuiltInTools => '몇 가지 도구를 사용해요';
+
+  @override
+  String get accountsBuiltInToolsText =>
+      '미리 알림, 캘린더, 웹 검색 같은 도구예요. 더 많이 필요하면 다른 AI를 선택하세요.';
+
+  @override
+  String get accountsBuiltInNoTools => '대화만 해요';
+
+  @override
+  String get accountsBuiltInNoToolsText =>
+      '이 휴대폰의 버전은 미리 알림을 만들거나 웹을 검색하거나 다른 도구를 사용할 수 없어요.';
+
+  @override
+  String get accountsBuiltInOpen => '앱이 화면에 있어야 해요';
+
+  @override
+  String get accountsBuiltInOpenText =>
+      '앱이 닫히면 Android가 AI를 멈춰요. 루틴과 메신저에는 다른 AI가 필요해요.';
+
+  @override
+  String get accountsDisconnectBuiltIn =>
+      '에이전트가 더 이상 이 AI를 사용하지 않아요. AI와 채팅은 휴대폰에 그대로 남아요.';
+
+  @override
   String get agentsNew => '새 에이전트';
 
   @override
@@ -12445,6 +12529,9 @@ class WordsKo extends Words {
   String get settingsPrivacyHeadline => '에이전트는 내 기기에서 작업해요. AI만 다른 곳에 있어요.';
 
   @override
+  String get settingsPrivacyHeadlineAllHere => '에이전트도, 에이전트의 AI도 내 기기에서 작업해요.';
+
+  @override
   String get settingsPrivacyWhere => '내 데이터가 가는 곳';
 
   @override
@@ -12465,6 +12552,14 @@ class WordsKo extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       '내가 쓴 글과 에이전트가 읽는 내용은 답하는 모델의 AI 제공업체에 전송돼요.';
+
+  @override
+  String get settingsPrivacyBuiltIn => '이 휴대폰의 AI';
+
+  @override
+  String settingsPrivacyBuiltInText(String name) {
+    return '$name: 휴대폰에서 직접 답해요. 어떤 AI 제공업체도 채팅을 읽지 않아요.';
+  }
 
   @override
   String get settingsPrivacySpeech => '내가 하는 말';

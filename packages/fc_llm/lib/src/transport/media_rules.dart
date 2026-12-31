@@ -32,6 +32,7 @@ final class MediaRules {
           takesVideo: true,
           takesPdf: true,
         ),
+        WireFormat.phone => const MediaRules._(images: {}),
         WireFormat.openAiChat => MediaRules._(
           images: _commonImages,
           audio: profile.audio,

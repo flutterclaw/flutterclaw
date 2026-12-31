@@ -10,6 +10,7 @@ import 'src/testing/fake_live.dart';
 
 export 'src/router/seams.dart';
 export 'src/testing/fake_live.dart';
+export 'src/testing/fake_phone_model.dart';
 
 /// What the scripted model does with one request.
 typedef ScriptedReply = Stream<LlmEvent> Function(LlmRequest request);

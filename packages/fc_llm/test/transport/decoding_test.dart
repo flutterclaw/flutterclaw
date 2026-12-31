@@ -42,7 +42,7 @@ void expectWhole(Outcome outcome, WireFormat wire, {String? reason}) {
 }
 
 void main() {
-  for (final wire in WireFormat.values) {
+  for (final wire in sentFormats) {
     group(wire.name, () {
       final body = answerBody(wire);
 
@@ -92,6 +92,7 @@ void main() {
           WireFormat.openAiResponses => utf8.encode(
             sse(responsesEvents.sublist(0, responsesEvents.length - 1)),
           ),
+          WireFormat.phone => throw ArgumentError('The phone has no wire'),
         };
         for (var cut = 0; cut <= end.length; cut += 41) {
           final outcome = await play(wire, [end.sublist(0, cut)]);

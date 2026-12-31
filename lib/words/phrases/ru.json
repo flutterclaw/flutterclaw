@@ -1500,5 +1500,11 @@
   "Linux could not be set up. Try it in the app under Connect, Advanced, Linux.": "Не удалось настроить Linux. Попробуйте в приложении: «Подключить», «Дополнительно», «Linux».",
   "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. If I am your own agent, open the app on your phone and confirm that it is you. If not, I will tell you here once you are allowed.": "Здравствуйте. Я отвечаю только тем, кому разрешил мой владелец, и запрос о вас ему уже отправлен. Ваш код: {code}. Если я ваш собственный агент, откройте приложение на телефоне и подтвердите, что это вы. Если нет, я сообщу здесь, когда вам разрешат.",
   "Somebody writes to your agent on {messenger}. If it is you, say so in the app: then it can remind you of things there and do everything else for you.": "Кто-то пишет вашему агенту в {messenger}. Если это вы, подтвердите это в приложении: тогда он сможет напоминать вам там о делах и делать для вас всё остальное.",
-  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "Теперь я знаю, что это вы. Просите меня и здесь о напоминаниях, календаре и обо всём остальном."
+  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "Теперь я знаю, что это вы. Просите меня и здесь о напоминаниях, календаре и обо всём остальном.",
+  "This phone has no AI of its own. Choose another model.": "У этого телефона нет своего ИИ. Выберите другую модель.",
+  "The AI of this phone is turned off. Turn it on in the settings of the phone, or choose another model.": "ИИ этого телефона выключен. Включите его в настройках телефона или выберите другую модель.",
+  "The AI of this phone is not downloaded yet. Download it under AI account, or choose another model.": "ИИ этого телефона ещё не скачан. Скачайте его в разделе «Аккаунт ИИ» или выберите другую модель.",
+  "The phone is still downloading its AI. Try again in a few minutes.": "Телефон ещё скачивает свой ИИ. Попробуйте снова через несколько минут.",
+  "The AI of this phone only answers while FlutterClaw is on the screen. Open the app, or choose another model for messages that come in the meantime.": "ИИ этого телефона отвечает, только пока FlutterClaw на экране. Откройте приложение или выберите другую модель для сообщений, которые придут за это время.",
+  "The AI of this phone does not speak this language. Choose another model.": "ИИ этого телефона не знает этот язык. Выберите другую модель."
 }

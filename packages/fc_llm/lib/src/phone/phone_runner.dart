@@ -1,0 +1,168 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:fc_core/fc_core.dart';
+
+import '../model/content.dart';
+import '../model/error.dart';
+import '../model/event.dart';
+import '../model/usage.dart';
+import '../transport/route_call.dart';
+import 'phone_model.dart';
+
+/// Asks the model of the phone, which is reached without a connection.
+final class PhoneRunner {
+  const PhoneRunner(this._phone, {this.silenceLimit});
+
+  final PhoneModel _phone;
+  final Duration? silenceLimit;
+
+  /// It reads the whole request again before each answer, and a warm phone is
+  /// slow at it.
+  static const Duration _silence = Duration(seconds: 120);
+
+  /// Like `AttemptRunner.run`.
+  Future<LlmCompleted> run(
+    RouteCall call,
+    void Function(LlmEvent) emit,
+    CancelToken cancel,
+  ) async {
+    final limit = silenceLimit ?? _silence;
+    final events = StreamIterator(_phone.answer(phoneRequestOf(call)));
+    final text = StringBuffer();
+    var hasStarted = false;
+    try {
+      while (await cancel.race(events.moveNext().timeout(limit))) {
+        final event = events.current;
+        if (!hasStarted) emit(LlmStarted(call.model.ref));
+        hasStarted = true;
+        switch (event) {
+          case PhoneModelText(text: final piece):
+            if (piece.isEmpty) continue;
+            text.write(piece);
+            emit(TextDelta(piece));
+          case PhoneModelEnd():
+            return _completed(event, '$text', call, emit);
+        }
+      }
+    } on TimeoutException {
+      throw LlmException(
+        LlmFailure.timeout,
+        'The model of the phone said nothing for ${limit.inSeconds} s.',
+      );
+    } finally {
+      // The phone may take a moment to stop, and nobody has to wait for it.
+      unawaited(events.cancel());
+    }
+    throw const LlmException(
+      LlmFailure.incompleteResponse,
+      'The model of the phone stopped in the middle of the answer.',
+    );
+  }
+
+  static LlmCompleted _completed(
+    PhoneModelEnd end,
+    String text,
+    RouteCall call,
+    void Function(LlmEvent) emit,
+  ) {
+    for (final (index, call) in end.calls.indexed) {
+      emit(ToolCallStarted(index, call.name));
+    }
+    return LlmCompleted(
+      message: LlmMessage(LlmRole.assistant, [
+        if (text.isNotEmpty) TextPart(text),
+        for (final call in end.calls)
+          ToolCallPart(
+            id: call.id.isEmpty ? 'call-${randomHex(6)}' : call.id,
+            name: call.name,
+            argumentsJson: call.argumentsJson,
+          ),
+      ]),
+      finish: end.isCut
+          ? LlmFinish.length
+          : end.calls.isEmpty
+          ? LlmFinish.stop
+          : LlmFinish.toolCalls,
+      usage: LlmUsage(
+        input: end.inputTokens,
+        output: end.outputTokens,
+        calls: 1,
+      ),
+      model: call.model.ref,
+    );
+  }
+}
+
+/// What the phone is asked for [call].
+PhoneModelRequest phoneRequestOf(RouteCall call) {
+  final request = call.request;
+  return PhoneModelRequest(
+    system: request.system.full,
+    turns: _turnsOf(request.messages),
+    tools: [
+      for (final tool in request.tools)
+        PhoneModelTool(
+          name: tool.name,
+          description: tool.description,
+          parametersJson: jsonEncode(tool.parameters),
+        ),
+    ],
+    temperature: request.temperature,
+    maxOutputTokens: request.maxOutputTokens,
+  );
+}
+
+List<PhoneModelTurn> _turnsOf(List<LlmMessage> messages) {
+  final turns = <PhoneModelTurn>[];
+  for (final message in messages) {
+    switch (message.role) {
+      case LlmRole.user:
+        final text = _textOf(message.parts);
+        // The models of phones expect the two sides to take turns.
+        if (turns.lastOrNull case PhoneModelTurn(
+          role: LlmRole.user,
+          text: final before,
+        )) {
+          turns.last = PhoneModelTurn(LlmRole.user, '$before\n\n$text');
+        } else {
+          turns.add(PhoneModelTurn(LlmRole.user, text));
+        }
+      case LlmRole.assistant:
+        final calls = [
+          for (final call in message.toolCalls)
+            PhoneModelCall(
+              id: call.id,
+              name: call.name,
+              argumentsJson: call.argumentsJson.trim().isEmpty
+                  ? '{}'
+                  : call.argumentsJson,
+            ),
+        ];
+        if (message.text.isEmpty && calls.isEmpty) continue;
+        turns.add(
+          PhoneModelTurn(LlmRole.assistant, message.text, calls: calls),
+        );
+      case LlmRole.tool:
+        for (final result in message.parts.whereType<ToolResultPart>()) {
+          turns.add(
+            PhoneModelTurn(
+              LlmRole.tool,
+              _textOf(result.parts),
+              callId: result.callId,
+              toolName: result.toolName,
+            ),
+          );
+        }
+    }
+  }
+  return turns;
+}
+
+String _textOf(List<ContentPart> parts) => [
+  for (final part in parts)
+    if (part is TextPart)
+      part.text
+    else if (part is MediaPart)
+      '[A file you cannot open: ${part.name ?? part.mimeType}]',
+].join('\n');

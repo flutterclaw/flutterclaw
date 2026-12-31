@@ -122,10 +122,22 @@ final class Generation {
           _request.tools.isNotEmpty && !info.supportsTools && !info.isEstimate;
       final lacksVision =
           _endsWithImage && !info.supportsImages && !info.isEstimate;
-      if (!lacksTools && !lacksVision) return i;
+      final lacksRoom = _leastTokens > info.contextWindow && !info.isEstimate;
+      if (!lacksTools && !lacksVision && !lacksRoom) return i;
     }
     return null;
   }
+
+  /// How long the request is at the very least. What was built for a large model
+  /// has no place in that of a phone.
+  late final int _leastTokens =
+      [
+        _request.system.stable.length,
+        _request.system.context.length,
+        for (final message in _request.messages) message.text.length,
+        for (final tool in _request.tools) tool.description.length,
+      ].fold(0, (total, length) => total + length) ~/
+      5;
 
   late final bool _endsWithImage = _request.messages.reversed
       .takeWhile((message) => message.role != LlmRole.assistant)
@@ -269,9 +281,12 @@ final class Generation {
     Credential? credential,
   ) {
     final memory = _core.memory;
+    final model = _core.registry.info(ref);
+    // The phone says beforehand what its model takes.
     final takesNoTools =
         _request.tools.isNotEmpty &&
-        memory.leavesToolsOut(provider.host, ref.model, _core.clock.now());
+        (memory.leavesToolsOut(provider.host, ref.model, _core.clock.now()) ||
+            provider.wire == WireFormat.phone && !model.supportsTools);
     return RouteCall(
       request: takesNoTools ? withoutTools(_request) : _request,
       // Everything that depends on the format reads it from here.
@@ -281,7 +296,7 @@ final class Generation {
           ? provider.overChat()
           : provider,
       profile: profileOf(provider),
-      model: _core.registry.info(ref),
+      model: model,
       credential: credential,
       replayFrom: memory.replayFrom(
         provider.host,
@@ -357,6 +372,7 @@ final class Generation {
   }
 
   bool _sentReplay(RouteCall call) {
+    if (call.provider.wire == WireFormat.phone) return false;
     final format = transportFor(call.provider.wire).format;
     for (var i = call.replayFrom; i < call.request.messages.length; i++) {
       if (call.replayOf(i, format) != null) return true;

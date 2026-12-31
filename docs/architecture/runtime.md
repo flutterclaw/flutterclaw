@@ -157,6 +157,25 @@ answer keeps who gave it instead of whom, and why (`StandIn`). People read it on
 when another model or another reason came up. In a messenger the owner gets it as a message of its own, and
 others get nothing. Routines and helpers have the same list.
 
+### The model of the phone
+
+Recent phones bring a model with them: Apple Intelligence, reached through the Foundation Models of iOS 26 and later, and Gemini
+Nano, reached through the Prompt API of ML Kit. The host lends it as `PhoneModel`, and for the agent it is the provider `phone`,
+which is only there where the phone has one. Nothing is sent, so it has no key, no address and no price.
+
+- **State.** `PhoneModelState` says whether it is ready, turned off, not downloaded or being downloaded. The host asks at the
+  start, when the app comes back to the screen, after a download, and before an answer when it was not ready. Nothing polls.
+- **Tools.** The model only asks for a tool. The call goes through our runtime with its approvals like any other, also on iOS,
+  where the framework would run it by itself. Older versions of Gemini Nano take no tools.
+- **A small window.** It has about 4,000 tokens, less than our usual instructions. Below 16,000 (`small_window.dart`) a turn
+  gets short instructions, at most five tools with short descriptions, shorter results and shorter summaries, and what is
+  summarized is not looked through for the memory.
+- **Nobody takes over** from it unless the user has written `fallbacks`: whoever chose it may have done so because nothing leaves
+  the phone. It takes over from another model only when it has tools and room for the conversation; without internet this is so for
+  every model on the phone or at home. A turn that was built for a large window never goes to it.
+- **Android** answers only the app on the screen. A routine or a message from a messenger fails with a sentence that says so.
+- Text only. Pictures go the way of every model that sees none.
+
 ### Another model or effort for one turn
 
 - **Without a network or battery** (`stand_in.dart`) another model goes before the usual ones of a turn, which stay behind it. Not

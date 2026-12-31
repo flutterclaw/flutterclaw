@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fc_client/fc_client.dart' show ModelMenu, ModelOption;
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_llm/fc_llm.dart' show phoneProviderId;
 import 'package:flutter/widgets.dart';
 
 import '../../app/parts/model_sheet.dart';
@@ -116,7 +117,8 @@ class AccountModels extends ConsumerWidget {
             count: all.length,
             onTap: showAll,
           )
-        else
+        // The phone has the one that is there.
+        else if (account.id != phoneProviderId)
           FcRow(title: words.pickModelByName, onTap: showAll),
       ],
     );

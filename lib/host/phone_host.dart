@@ -4,6 +4,7 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:fc_client/fc_client.dart'
     show Fleet, Live, LiveValue, phoneMachineId;
 import 'package:fc_core/fc_core.dart' show CancelToken, Phrases, randomHex;
+import 'package:fc_llm/fc_llm.dart' show PhoneModel;
 import 'package:fc_native/fc_native.dart'
     show
         LeaseExpired,
@@ -36,6 +37,7 @@ import '../app/services/own_recognition.dart' show OwnTranscriber;
 import '../app/state/preferences.dart';
 import '../local/this_phone.dart' show AgentProfile;
 import '../words/words.dart';
+import 'built_in/phone_built_in.dart';
 import 'kept_events.dart';
 import 'last_touch.dart';
 import 'notices/notice_center.dart';
@@ -66,6 +68,7 @@ final class PhoneHost implements HostServices {
     required this._closeTools,
     required this._preferences,
     required this._phrases,
+    required this.builtIn,
     required this._isAndroid,
     required this._spokenLanguage,
     required this._ownTranscriber,
@@ -163,6 +166,9 @@ final class PhoneHost implements HostServices {
       linux = NoLinux();
     }
     _phrases.onChanged = _status.announce;
+    builtIn
+      ..onChanged = _status.announce
+      ..isOnline = () => _status.value.isOnline;
     _listening.add(_preferences.language.changes.listen((_) => _reword()));
   }
 
@@ -187,10 +193,12 @@ final class PhoneHost implements HostServices {
     final phrases = PhonePhrases(
       locale: () => _wordsFor(preferences).localeName,
     );
-    final (known, current, _) = await (
+    final builtIn = PhoneBuiltIn(native.builtIn, isAndroid: isAndroid);
+    final (known, current, _, _) = await (
       _within(info, patience),
       _within(status, patience),
       _within(phrases.review(), patience),
+      _within(builtIn.review(), patience),
     ).wait;
     final host = PhoneHost._(
       native,
@@ -202,6 +210,7 @@ final class PhoneHost implements HostServices {
       ownTranscriber: ownTranscriber,
       speechSynthesis: speechSynthesis,
       phrases: phrases,
+      builtIn: builtIn,
       isAndroid: isAndroid,
       now: now,
       hasSandbox: known?.hasSandbox ?? isAndroid,
@@ -272,6 +281,12 @@ final class PhoneHost implements HostServices {
 
   /// The Linux environment, for its page.
   late final LinuxHome linux;
+
+  /// The AI that the phone brings with it, for its pages.
+  final PhoneBuiltIn builtIn;
+
+  @override
+  PhoneModel get phoneModel => builtIn;
 
   /// The permission to notify, for the settings and the first start.
   Notices get notices => notifier.permission;
@@ -498,7 +513,11 @@ final class PhoneHost implements HostServices {
     if (now.isForeground != before.isForeground) {
       // The clock can be another one after a visit to the settings.
       unawaited(_phrases.review());
-      if (now.isForeground) unawaited(places.review());
+      if (now.isForeground) {
+        unawaited(places.review());
+        // The user may have turned it on in the settings.
+        unawaited(builtIn.review());
+      }
       _service.foregroundChanged();
       notifier.foregroundChanged();
     } else if (now.isCharging != before.isCharging) {
@@ -570,6 +589,7 @@ final class PhoneHost implements HostServices {
     await [for (final subscription in _listening) subscription.cancel()].wait;
     wakes.close();
     places.close();
+    builtIn.close();
     await _closeTools?.call();
     await notifier.close();
     if (linux case final PhoneLinux linux) await linux.close();

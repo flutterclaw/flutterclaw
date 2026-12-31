@@ -1,3 +1,5 @@
+import 'package:fc_runtime/src/store/message_store.dart';
+
 import 'support/engine.dart';
 
 const _friend = Principal(id: 'telegram:7', surface: Surface.directMessage);
@@ -25,6 +27,18 @@ final class _Prices implements ModelCatalog {
       _ => const ModelPrice(input: 1, output: 2),
     },
   );
+}
+
+/// The server at home has a model as small as that of a phone.
+final class _SmallHome implements ModelCatalog {
+  const _SmallHome();
+
+  @override
+  List<ModelInfo> modelsOf(String provider) => const [];
+
+  @override
+  ModelInfo info(ModelRef ref) =>
+      ModelInfo(ref: ref, contextWindow: ref == _home ? 4096 : 128000);
 }
 
 ProviderView _provider(String id, {bool isLocal = false}) => ProviderView(
@@ -151,6 +165,29 @@ void main() {
       final end = await ask(by: Principal.owner);
       expect(sent().first, fakeModel);
       expect(end.notes, isNull);
+    });
+
+    test('one with a small window does, while the chat is short', () async {
+      engine.models
+        ..catalog = const _SmallHome()
+        ..reachable['home'] = [const _SmallHome().info(_home)];
+      await ask();
+      expect(sent().first, _home);
+      expect(
+        engine.llm.requests.last.system.stable,
+        contains('You are a small model'),
+      );
+
+      engine.store.messages.append(
+        sessionId,
+        MessageDraft(role: 'user', at: engine.kernel.now, text: 'x' * 8000),
+      );
+      await ask();
+      expect(sent().first, fakeModel);
+      expect(
+        engine.llm.requests.last.system.stable,
+        isNot(contains('You are a small model')),
+      );
     });
 
     test('a model without tools does not', () async {

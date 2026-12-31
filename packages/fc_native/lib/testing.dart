@@ -3,6 +3,7 @@
 library;
 
 import 'fc_native.dart';
+import 'src/testing/fake_built_in.dart';
 import 'src/testing/fake_device.dart';
 import 'src/testing/fake_ear.dart';
 import 'src/testing/fake_hearing.dart';
@@ -21,6 +22,7 @@ import 'src/testing/fake_speech_file.dart';
 import 'src/testing/fake_system.dart';
 import 'src/testing/fake_voice.dart';
 
+export 'src/testing/fake_built_in.dart';
 export 'src/testing/fake_device.dart';
 export 'src/testing/fake_ear.dart';
 export 'src/testing/fake_hearing.dart';
@@ -58,6 +60,7 @@ final class FakeNative {
   final screen = FakeScreen();
   final pill = FakePill();
   final intents = FakeIntents();
+  final builtIn = FakeBuiltIn();
 
   late final native = Native(
     system: system,
@@ -77,5 +80,6 @@ final class FakeNative {
     screen: screen,
     pill: pill,
     intents: intents,
+    builtIn: builtIn,
   );
 }

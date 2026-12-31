@@ -367,3 +367,13 @@ Nobody has tried these on an iPhone yet. Set up an account and Telegram or Whats
     chat, *Talk* a conversation, also from the lock screen. Look at it light, dark, with the largest letters, and on a phone that
     hides private things on the lock screen: there it does not name the routine. Swipe it away: messages are still answered, and it is
     not back after ten minutes, after a routine, and after the app was opened and left.
+
+## The AI of the phone
+
+89. An iPhone with Apple Intelligence turned off: **On this phone** says where to turn it on. Do it and come back: the page has **Use
+    Apple Intelligence** without a tap. Ask something, then “remind me tomorrow at 9”: the card for the permission comes, and the reminder is there.
+90. A long chat with it, 30 messages: it goes on and is summarized. In airplane mode it still answers.
+91. A phone with Gemini Nano that has not downloaded it: **Download** shows how far it is, also after leaving the page and coming
+    back. Then ask something, in English and in another language, and stop an answer in the middle.
+92. Android, with it as the only model: a routine that runs while the app is closed says that this AI needs the app on the screen.
+93. A phone without either: nothing about it is anywhere.

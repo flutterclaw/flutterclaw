@@ -1500,5 +1500,11 @@
   "Linux could not be set up. Try it in the app under Connect, Advanced, Linux.": "Linux를 설정하지 못했어요. 앱의 “연결”, “고급”, “Linux”에서 해 보세요.",
   "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. If I am your own agent, open the app on your phone and confirm that it is you. If not, I will tell you here once you are allowed.": "안녕하세요. 저는 소유자가 허용한 사람에게만 답해요. 그래서 소유자에게 물어봤어요. 코드: {code}. 제가 직접 쓰는 에이전트라면 휴대폰에서 앱을 열고 본인임을 확인해 주세요. 그렇지 않다면 허용되는 대로 여기에서 알려 드릴게요.",
   "Somebody writes to your agent on {messenger}. If it is you, say so in the app: then it can remind you of things there and do everything else for you.": "{messenger}에서 누군가 에이전트에게 메시지를 보내고 있어요. 본인이라면 앱에서 알려 주세요. 그러면 거기에서도 미리 알림을 주고 다른 모든 일도 해 줄 수 있어요.",
-  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "이제 본인인 걸 알았어요. 미리 알림, 캘린더 등 무엇이든 여기에서도 요청하세요."
+  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "이제 본인인 걸 알았어요. 미리 알림, 캘린더 등 무엇이든 여기에서도 요청하세요.",
+  "This phone has no AI of its own. Choose another model.": "이 휴대폰에는 자체 AI가 없어요. 다른 모델을 선택하세요.",
+  "The AI of this phone is turned off. Turn it on in the settings of the phone, or choose another model.": "이 휴대폰의 AI가 꺼져 있어요. 휴대폰 설정에서 켜거나 다른 모델을 선택하세요.",
+  "The AI of this phone is not downloaded yet. Download it under AI account, or choose another model.": "이 휴대폰의 AI가 아직 다운로드되지 않았어요. ‘AI 계정’에서 다운로드하거나 다른 모델을 선택하세요.",
+  "The phone is still downloading its AI. Try again in a few minutes.": "휴대폰이 아직 AI를 다운로드하고 있어요. 몇 분 후에 다시 시도하세요.",
+  "The AI of this phone only answers while FlutterClaw is on the screen. Open the app, or choose another model for messages that come in the meantime.": "이 휴대폰의 AI는 FlutterClaw가 화면에 있을 때만 답해요. 앱을 열거나, 그동안 오는 메시지를 위해 다른 모델을 선택하세요.",
+  "The AI of this phone does not speak this language. Choose another model.": "이 휴대폰의 AI는 이 언어를 지원하지 않아요. 다른 모델을 선택하세요."
 }

@@ -11,6 +11,7 @@ Open **Settings**, **AI account**, **Connect an account**.
 | OpenRouter | Sign in with the browser, or a key |
 | ChatGPT plan | Sign in with the browser |
 | Nous Portal, Anthropic, OpenAI, Google Gemini, xAI, DeepSeek, Groq, Mistral, Ollama Cloud | A key |
+| Apple Intelligence, Gemini Nano | Nothing to enter, see [below](#use-the-ai-of-your-phone) |
 | Amazon Bedrock | A Bedrock API key, or an access key written as `ID:secret` |
 
 **Get a key from …** opens the right page of the company. The key you paste stays in the secure storage of the phone
@@ -47,6 +48,27 @@ On a phone whose region is China mainland, and on an iPhone whose App Store acco
 license there are not offered: the ChatGPT plan, OpenAI, Anthropic, Google Gemini, xAI and Amazon Bedrock. Their models
 are also left out of what the others list, such as OpenRouter and Groq. An account you have already goes on working, a model
 you chose stays chosen, and a server of your own is not touched.
+
+## Use the AI of your phone
+
+Many recent phones have an AI of their own. It is free, needs no account, and works without internet; your chats go to no AI provider.
+Under **Connect an account**, **On this phone**, choose **Apple Intelligence** or **Gemini Nano**. If neither is there,
+your phone does not offer one.
+
+- **iPhone and iPad**: iOS 26 or later on a device with Apple Intelligence. Turn it on in the Settings app under **Apple Intelligence &
+  Siri**; the system then downloads it by itself.
+- **Android**: a phone whose maker includes Gemini Nano for other apps. If it is not there yet, **Download** gets it.
+
+It is much smaller than the models of the companies:
+
+- It makes more mistakes and remembers only the latest part of a long chat.
+- It gets at most five tools, such as reminders, the calendar and web search. On some Android phones it can use none, and
+  your agent only talks. The page says which it is.
+- It cannot see pictures.
+- Android lets it answer only while FlutterClaw is on the screen. For routines and messengers, give the agent another model.
+
+When it cannot answer, no other model takes over by itself, because your words would then leave the phone. If you want that,
+choose one [yourself](#when-a-model-does-not-answer).
 
 ## Use a computer of your own
 

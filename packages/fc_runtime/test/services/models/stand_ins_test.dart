@@ -15,6 +15,7 @@ const _prices = {
   'brook/brook-nano': 0.2,
   'cedar/cedar-mini': 0.3,
   'dune/qwen': 1.0,
+  'elm/elm-mini': 0.1,
 };
 
 final class _Catalog implements ModelCatalog {
@@ -23,7 +24,11 @@ final class _Catalog implements ModelCatalog {
   @override
   ModelInfo info(ModelRef ref) => ModelInfo(
     ref: ref,
-    contextWindow: ref.provider == 'cedar' ? 32000 : 200000,
+    contextWindow: switch (ref.provider) {
+      'cedar' => 32000,
+      'elm' => 4000,
+      _ => 200000,
+    },
     inputs: const {'text', 'image'},
     price: switch (_prices['$ref']) {
       final price? => ModelPrice(input: price, output: price),
@@ -63,6 +68,7 @@ void main() {
           _company('anvil', 'anvil-pro'),
           _company('cedar', 'cedar-mini'),
           _company('brook', 'brook-pro'),
+          _company('elm', 'elm-mini'),
           _company('dune', 'openai/gpt-oss-120b'),
         ],
       ),
@@ -121,6 +127,33 @@ void main() {
   test('a conversation too long for a model is not cut for it', () async {
     await connectAll();
     expect(standIns(tokens: 100000), ['brook/brook-pro']);
+  });
+
+  test('nothing leaves the phone for its own model by itself', () async {
+    await connectAll();
+    expect(
+      f.models.standInsOf(
+        f.agents.defaultAgent,
+        const ModelRef(phoneProviderId, 'gemini-nano'),
+      ),
+      isEmpty,
+    );
+    // Whoever says so gets it.
+    await f.models.setFallbacks(const [ModelRef('cedar', 'cedar-mini')]);
+    expect(
+      f.models.standInsOf(
+        f.agents.defaultAgent,
+        const ModelRef(phoneProviderId, 'gemini-nano'),
+      ),
+      const [ModelRef('cedar', 'cedar-mini')],
+    );
+  });
+
+  test('a model with a small window does not step in by itself', () async {
+    await connectAll();
+    await f.models.connect('elm', apiKey: 'e');
+    expect(standIns(), isNot(contains('elm/elm-mini')));
+    expect(standIns(), contains('cedar/cedar-mini'));
   });
 
   test('each account answers with what was used last', () async {

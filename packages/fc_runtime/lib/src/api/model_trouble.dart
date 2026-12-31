@@ -84,7 +84,31 @@ String _troubleOf(
     'The AI provider did not want to answer this. Say it in other words, '
     'or ask another model.',
   ),
-  LlmFailure.notConfigured => say('No AI account is connected.'),
+  LlmFailure.notConfigured => switch (code) {
+    phoneModelNoneCode => say(
+      'This phone has no AI of its own. Choose another model.',
+    ),
+    phoneModelOffCode => say(
+      'The AI of this phone is turned off. Turn it on in the settings of the '
+      'phone, or choose another model.',
+    ),
+    phoneModelMissingCode => say(
+      'The AI of this phone is not downloaded yet. Download it under AI '
+      'account, or choose another model.',
+    ),
+    phoneModelLoadingCode => say(
+      'The phone is still downloading its AI. Try again in a few minutes.',
+    ),
+    phoneModelBackgroundCode => say(
+      'The AI of this phone only answers while FlutterClaw is on the screen. '
+      'Open the app, or choose another model for messages that come in the '
+      'meantime.',
+    ),
+    phoneModelLanguageCode => say(
+      'The AI of this phone does not speak this language. Choose another model.',
+    ),
+    _ => say('No AI account is connected.'),
+  },
   LlmFailure.incompleteResponse when code == stepLimitCode => say(
     'The agent used all its steps without giving an answer.',
   ),

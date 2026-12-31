@@ -1,3 +1,5 @@
+import 'package:fc_llm/fc_llm.dart' show phoneProviderId;
+
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import 'account_facts.dart';
@@ -26,6 +28,9 @@ final class Company {
   final bool answersCheck;
 
   bool get isAws => id == 'bedrock';
+
+  /// The AI that the maker of the phone has built in.
+  bool get isBuiltIn => id == phoneProviderId;
 }
 
 /// The company with [id]. One that is not known has no special traits.
@@ -156,6 +161,7 @@ extension CompanyWords on Words {
         'ollama-cloud' => accountsAboutOllamaCloud,
         'bedrock' => accountsAboutBedrock,
         'ollama' => accountsAboutOllama,
+        phoneProviderId => accountsAboutBuiltIn,
         // In English, for a company that is newer than these words.
         _ => company.summary,
       };
@@ -164,6 +170,7 @@ extension CompanyWords on Words {
   /// it takes to connect it.
   String companyInShort(ProviderView company) {
     final id = companyOf(company.id).id;
+    if (id == phoneProviderId) return accountsBuiltInInShort;
     return [
       if (id == 'openai') accountsMakersChatgpt,
       if (id == 'anthropic') accountsMakersClaude,

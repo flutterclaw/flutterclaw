@@ -352,5 +352,8 @@
   "settingsSetSearxng": "Adres van SearXNG",
   "settingsSetSearxngText": "Een eigen zoekserver.",
   "settingsSetHome": "Apparaten thuis die agents mogen openen",
-  "settingsSetHomeText": "Namen of adressen in je eigen netwerk, zoals nas.local of 192.168.1.20:8080. Agents openen de pagina’s daarvan en downloaden er bestanden. Alle andere apparaten blijven voor agents gesloten. Een webpagina kan een agent verleiden ze te openen, voeg dus alleen toe wat gezien mag worden."
+  "settingsSetHomeText": "Namen of adressen in je eigen netwerk, zoals nas.local of 192.168.1.20:8080. Agents openen de pagina’s daarvan en downloaden er bestanden. Alle andere apparaten blijven voor agents gesloten. Een webpagina kan een agent verleiden ze te openen, voeg dus alleen toe wat gezien mag worden.",
+  "settingsPrivacyHeadlineAllHere": "Je agents werken op je eigen apparaten, en hun AI ook.",
+  "settingsPrivacyBuiltIn": "De AI van deze telefoon",
+  "settingsPrivacyBuiltInText": "{name} antwoordt op de telefoon zelf. Geen AI-aanbieder leest je chats."
 }

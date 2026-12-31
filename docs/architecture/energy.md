@@ -374,7 +374,8 @@ keeps the app in front, day and night. Android offers the same page as *Dim the 
 6. **Nothing moves by itself.** Endless animations stop when they are not visible, when
    the system asks to reduce motion, and on battery saver. The cursor of a field stands
    still ten seconds after the last letter: every blink is a picture.
-7. **Downloads that can wait** wait for Wi-Fi.
+7. **Downloads that can wait** wait for Wi-Fi. The model built into an Android phone is downloaded only when the user
+   taps for it, and the system does it.
 8. **Nobody waits, nothing is connected.** In the background a machine is let go after
    half a minute with nothing to do, and at once when the system runs out of memory. A
    chat that was deleted there is not waited for.

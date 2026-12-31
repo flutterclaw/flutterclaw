@@ -4,6 +4,7 @@ import 'package:fc_llm/fc_llm.dart';
 
 import '../api/services.dart';
 import '../store/message_store.dart';
+import 'small_window.dart';
 import 'texts.dart';
 import 'tokens.dart';
 
@@ -69,7 +70,8 @@ CompactionPlan? planCompaction(
   final budget =
       [
         (window * 0.025).round().clamp(10000, 25000),
-        (window * 0.2).round(),
+        // Beside it a small window has to hold the instructions as well.
+        (window * (isSmallWindow(window) ? 0.1 : 0.2)).round(),
         trigger ~/ 2,
       ].reduce(min) >>
       round;

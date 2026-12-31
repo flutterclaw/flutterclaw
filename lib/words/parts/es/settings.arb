@@ -352,5 +352,8 @@
   "settingsSetSearxng": "Dirección de SearXNG",
   "settingsSetSearxngText": "Un servidor de búsqueda propio.",
   "settingsSetHome": "Dispositivos de casa que pueden abrir los agentes",
-  "settingsSetHomeText": "Nombres o direcciones de tu propia red, como nas.local o 192.168.1.20:8080. Los agentes abren sus páginas y descargan sus archivos. Los demás dispositivos siguen cerrados para ellos. Una página web puede engañar a un agente para que los abra, así que agrega solo lo que se pueda ver."
+  "settingsSetHomeText": "Nombres o direcciones de tu propia red, como nas.local o 192.168.1.20:8080. Los agentes abren sus páginas y descargan sus archivos. Los demás dispositivos siguen cerrados para ellos. Una página web puede engañar a un agente para que los abra, así que agrega solo lo que se pueda ver.",
+  "settingsPrivacyHeadlineAllHere": "Tus agentes trabajan en tus dispositivos, y su IA también.",
+  "settingsPrivacyBuiltIn": "La IA de este teléfono",
+  "settingsPrivacyBuiltInText": "{name} responde en el propio teléfono. Ningún proveedor de IA lee tus chats."
 }

@@ -1284,6 +1284,92 @@ class WordsNl extends Words {
   String get accountsPicturesWhoInChina => 'Mogelijk met OpenRouter.';
 
   @override
+  String get accountsOnThisPhone => 'Op deze telefoon';
+
+  @override
+  String get accountsAboutBuiltIn =>
+      'De AI die in deze telefoon is ingebouwd. Gratis en zonder account.';
+
+  @override
+  String get accountsBuiltInInShort => 'Ingebouwd · Gratis · Zonder account';
+
+  @override
+  String accountsBuiltInUse(String name) {
+    return '$name gebruiken';
+  }
+
+  @override
+  String get accountsBuiltInOff =>
+      'De AI staat uit. Zet deze aan in de instellingen van je telefoon en kom dan hier terug.';
+
+  @override
+  String get accountsBuiltInOffApple =>
+      'De AI staat uit. Open in de app Instellingen Apple Intelligence en Siri en zet deze aan. Kom dan hier terug.';
+
+  @override
+  String get accountsBuiltInMissing =>
+      'Je telefoon moet de AI één keer downloaden. Die is groot, dus gebruik wifi.';
+
+  @override
+  String get accountsBuiltInLoading =>
+      'Je telefoon is de AI nog aan het downloaden. Dat kan even duren, en je kunt deze pagina verlaten.';
+
+  @override
+  String get accountsBuiltInDownload => 'Downloaden';
+
+  @override
+  String accountsBuiltInDownloading(String name) {
+    return '$name wordt gedownload';
+  }
+
+  @override
+  String accountsBuiltInDownloadingPart(String name, String percent) {
+    return '$name wordt gedownload · $percent';
+  }
+
+  @override
+  String get accountsBuiltInExpect => 'Wat je kunt verwachten';
+
+  @override
+  String get accountsBuiltInPrivate => 'Antwoordt op de telefoon';
+
+  @override
+  String get accountsBuiltInPrivateText =>
+      'Werkt zonder internet, en geen AI-aanbieder leest je chats.';
+
+  @override
+  String get accountsBuiltInSmall => 'Kleiner dan andere AI’s';
+
+  @override
+  String get accountsBuiltInSmallText =>
+      'Maakt meer fouten, onthoudt alleen het laatste deel van een chat en kan geen afbeeldingen zien.';
+
+  @override
+  String get accountsBuiltInTools => 'Gebruikt een paar tools';
+
+  @override
+  String get accountsBuiltInToolsText =>
+      'Zoals herinneringen, de agenda en zoeken op het web. Kies voor meer een andere AI.';
+
+  @override
+  String get accountsBuiltInNoTools => 'Kan alleen praten';
+
+  @override
+  String get accountsBuiltInNoToolsText =>
+      'De versie op deze telefoon kan geen herinneringen maken, niet op het web zoeken en geen andere tools gebruiken.';
+
+  @override
+  String get accountsBuiltInOpen => 'Heeft de app op het scherm nodig';
+
+  @override
+  String get accountsBuiltInOpenText =>
+      'Android stopt de AI als de app gesloten is. Routines en berichtenapps hebben een andere AI nodig.';
+
+  @override
+  String get accountsDisconnectBuiltIn =>
+      'Je agents gebruiken de AI niet meer. De AI blijft op je telefoon, en je chats ook.';
+
+  @override
   String get agentsNew => 'Nieuwe agent';
 
   @override
@@ -12872,6 +12958,10 @@ class WordsNl extends Words {
       'Je agents werken op je eigen apparaten. Alleen de AI zelf zit ergens anders.';
 
   @override
+  String get settingsPrivacyHeadlineAllHere =>
+      'Je agents werken op je eigen apparaten, en hun AI ook.';
+
+  @override
   String get settingsPrivacyWhere => 'Waar je gegevens heen gaan';
 
   @override
@@ -12892,6 +12982,14 @@ class WordsNl extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'Wat je schrijft en wat agents lezen, wordt gestuurd naar de AI-aanbieder van wie het model antwoordt.';
+
+  @override
+  String get settingsPrivacyBuiltIn => 'De AI van deze telefoon';
+
+  @override
+  String settingsPrivacyBuiltInText(String name) {
+    return '$name antwoordt op de telefoon zelf. Geen AI-aanbieder leest je chats.';
+  }
 
   @override
   String get settingsPrivacySpeech => 'Wat je zegt';

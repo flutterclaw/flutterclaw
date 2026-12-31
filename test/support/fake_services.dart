@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fc_client/fc_client.dart' show LiveValue, Trouble;
 import 'package:flutter/widgets.dart';
+import 'package:flutterclaw/app/services/built_in_ai.dart';
 import 'package:flutterclaw/app/services/linux_home.dart';
 import 'package:flutterclaw/app/services/nearby_machines.dart';
 import 'package:flutterclaw/app/services/notices.dart';
@@ -41,6 +42,49 @@ final class FakeNotices implements Notices {
 
   @override
   void openAboveSettings() => calls.add('above settings');
+}
+
+/// A phone without an AI of its own, until a test gives it one.
+final class FakeBuiltInAi implements BuiltInAi {
+  @override
+  final LiveValue<PhoneModelState?> model = LiveValue(null);
+
+  @override
+  final LiveValue<BuiltInDownload?> download = LiveValue(null);
+  final List<String> calls = [];
+
+  /// What the next look finds.
+  PhoneModelReadiness? found;
+  Completer<void> downloaded = Completer();
+
+  void has(PhoneModelReadiness readiness, {bool isApple = false}) =>
+      model.value = PhoneModelState(
+        id: isApple ? 'apple-intelligence' : 'gemini-nano',
+        name: isApple ? 'Apple Intelligence' : 'Gemini Nano',
+        readiness: readiness,
+        contextWindow: 4000,
+        takesTools: isApple,
+      );
+
+  @override
+  Future<void> install() async {
+    calls.add('install');
+    download.value = const BuiltInDownload(0.4);
+    try {
+      await downloaded.future;
+      has(PhoneModelReadiness.ready);
+    } finally {
+      download.value = null;
+    }
+  }
+
+  @override
+  Future<void> review() async {
+    calls.add('review');
+    if (found case final found?) {
+      has(found, isApple: model.value?.id == 'apple-intelligence');
+    }
+  }
 }
 
 final class FakeLinux implements LinuxHome {

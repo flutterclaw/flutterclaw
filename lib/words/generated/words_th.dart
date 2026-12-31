@@ -1262,6 +1262,92 @@ class WordsTh extends Words {
   String get accountsPicturesWhoInChina => 'ทำได้กับ OpenRouter';
 
   @override
+  String get accountsOnThisPhone => 'บนโทรศัพท์เครื่องนี้';
+
+  @override
+  String get accountsAboutBuiltIn =>
+      'AI ที่มีอยู่ในโทรศัพท์เครื่องนี้ ฟรีและไม่ต้องมีบัญชี';
+
+  @override
+  String get accountsBuiltInInShort => 'มีในเครื่อง · ฟรี · ไม่ต้องมีบัญชี';
+
+  @override
+  String accountsBuiltInUse(String name) {
+    return 'ใช้ $name';
+  }
+
+  @override
+  String get accountsBuiltInOff =>
+      'AI นี้ปิดอยู่ เปิดในการตั้งค่าของโทรศัพท์ แล้วกลับมาที่นี่';
+
+  @override
+  String get accountsBuiltInOffApple =>
+      'AI นี้ปิดอยู่ ในแอปการตั้งค่า ให้เปิด Apple Intelligence และ Siri แล้วเปิดใช้งาน จากนั้นกลับมาที่นี่';
+
+  @override
+  String get accountsBuiltInMissing =>
+      'โทรศัพท์ต้องดาวน์โหลด AI นี้หนึ่งครั้ง ไฟล์มีขนาดใหญ่ จึงควรใช้ Wi-Fi';
+
+  @override
+  String get accountsBuiltInLoading =>
+      'โทรศัพท์ยังดาวน์โหลดอยู่ อาจใช้เวลาสักพัก และคุณออกจากหน้านี้ได้';
+
+  @override
+  String get accountsBuiltInDownload => 'ดาวน์โหลด';
+
+  @override
+  String accountsBuiltInDownloading(String name) {
+    return 'กำลังดาวน์โหลด $name';
+  }
+
+  @override
+  String accountsBuiltInDownloadingPart(String name, String percent) {
+    return 'กำลังดาวน์โหลด $name · $percent';
+  }
+
+  @override
+  String get accountsBuiltInExpect => 'สิ่งที่คาดหวังได้';
+
+  @override
+  String get accountsBuiltInPrivate => 'ตอบบนโทรศัพท์';
+
+  @override
+  String get accountsBuiltInPrivateText =>
+      'ทำงานได้โดยไม่ใช้อินเทอร์เน็ต และไม่มีผู้ให้บริการ AI รายใดอ่านแชทของคุณ';
+
+  @override
+  String get accountsBuiltInSmall => 'เล็กกว่า AI อื่น';
+
+  @override
+  String get accountsBuiltInSmallText =>
+      'ผิดพลาดบ่อยกว่า จำได้เฉพาะช่วงล่าสุดของแชท และดูรูปภาพไม่ได้';
+
+  @override
+  String get accountsBuiltInTools => 'ใช้เครื่องมือได้ไม่กี่อย่าง';
+
+  @override
+  String get accountsBuiltInToolsText =>
+      'เช่น การเตือนความจำ ปฏิทิน และการค้นหาเว็บ หากต้องการมากกว่านี้ ให้เลือก AI อื่น';
+
+  @override
+  String get accountsBuiltInNoTools => 'พูดคุยได้อย่างเดียว';
+
+  @override
+  String get accountsBuiltInNoToolsText =>
+      'เวอร์ชันบนโทรศัพท์เครื่องนี้ตั้งการเตือนความจำ ค้นหาเว็บ หรือใช้เครื่องมืออื่นไม่ได้';
+
+  @override
+  String get accountsBuiltInOpen => 'ต้องเปิดแอปไว้บนหน้าจอ';
+
+  @override
+  String get accountsBuiltInOpenText =>
+      'Android จะหยุด AI นี้เมื่อปิดแอป กิจวัตรและแอปส่งข้อความต้องใช้ AI อื่น';
+
+  @override
+  String get accountsDisconnectBuiltIn =>
+      'เอเจนต์ของคุณจะเลิกใช้ AI นี้ AI ยังอยู่ในโทรศัพท์ของคุณ และแชทของคุณก็เช่นกัน';
+
+  @override
   String get agentsNew => 'เอเจนต์ใหม่';
 
   @override
@@ -12679,6 +12765,10 @@ class WordsTh extends Words {
       'เอเจนต์ของคุณทำงานบนอุปกรณ์ของคุณ มีเพียงตัว AI ที่อยู่ที่อื่น';
 
   @override
+  String get settingsPrivacyHeadlineAllHere =>
+      'เอเจนต์ของคุณทำงานบนอุปกรณ์ของคุณ และ AI ของเอเจนต์ก็เช่นกัน';
+
+  @override
   String get settingsPrivacyWhere => 'ข้อมูลของคุณไปที่ใด';
 
   @override
@@ -12699,6 +12789,14 @@ class WordsTh extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'สิ่งที่คุณเขียนและสิ่งที่เอเจนต์อ่านจะถูกส่งไปยังผู้ให้บริการ AI ของโมเดลที่ตอบ';
+
+  @override
+  String get settingsPrivacyBuiltIn => 'AI ของโทรศัพท์เครื่องนี้';
+
+  @override
+  String settingsPrivacyBuiltInText(String name) {
+    return '$name ตอบบนโทรศัพท์โดยตรง ไม่มีผู้ให้บริการ AI รายใดอ่านแชทของคุณ';
+  }
 
   @override
   String get settingsPrivacySpeech => 'สิ่งที่คุณพูด';

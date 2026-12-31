@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart' show NoPhoneModel, PhoneModel;
 import 'package:fc_runtime/fc_runtime.dart';
 
 /// Stands in for the phone when the agent runs on a computer: no sensors, no
@@ -48,6 +49,9 @@ final class HeadlessHost implements HostServices {
 
   @override
   SpeechSynthesis? get speechSynthesis => null;
+
+  @override
+  PhoneModel get phoneModel => const NoPhoneModel();
 
   @override
   Future<String?> transcribe(

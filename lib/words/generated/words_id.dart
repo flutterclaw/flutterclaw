@@ -1280,6 +1280,92 @@ class WordsId extends Words {
   String get accountsPicturesWhoInChina => 'Bisa dengan OpenRouter.';
 
   @override
+  String get accountsOnThisPhone => 'Di ponsel ini';
+
+  @override
+  String get accountsAboutBuiltIn =>
+      'AI bawaan ponsel ini. Gratis dan tanpa akun.';
+
+  @override
+  String get accountsBuiltInInShort => 'Bawaan · Gratis · Tanpa akun';
+
+  @override
+  String accountsBuiltInUse(String name) {
+    return 'Gunakan $name';
+  }
+
+  @override
+  String get accountsBuiltInOff =>
+      'AI ini nonaktif. Aktifkan di pengaturan ponsel Anda, lalu kembali ke sini.';
+
+  @override
+  String get accountsBuiltInOffApple =>
+      'AI ini nonaktif. Di aplikasi Pengaturan, buka Apple Intelligence & Siri dan aktifkan. Lalu kembali ke sini.';
+
+  @override
+  String get accountsBuiltInMissing =>
+      'Ponsel Anda harus mengunduhnya satu kali. Ukurannya besar, jadi gunakan Wi-Fi.';
+
+  @override
+  String get accountsBuiltInLoading =>
+      'Ponsel Anda masih mengunduhnya. Ini bisa memakan waktu, dan Anda dapat meninggalkan halaman ini.';
+
+  @override
+  String get accountsBuiltInDownload => 'Unduh';
+
+  @override
+  String accountsBuiltInDownloading(String name) {
+    return 'Mengunduh $name';
+  }
+
+  @override
+  String accountsBuiltInDownloadingPart(String name, String percent) {
+    return 'Mengunduh $name · $percent';
+  }
+
+  @override
+  String get accountsBuiltInExpect => 'Apa yang bisa diharapkan';
+
+  @override
+  String get accountsBuiltInPrivate => 'Menjawab di ponsel';
+
+  @override
+  String get accountsBuiltInPrivateText =>
+      'Berfungsi tanpa internet, dan tidak ada penyedia AI yang membaca chat Anda.';
+
+  @override
+  String get accountsBuiltInSmall => 'Lebih kecil dari AI lain';
+
+  @override
+  String get accountsBuiltInSmallText =>
+      'AI ini lebih sering salah, hanya mengingat bagian terakhir chat, dan tidak bisa melihat gambar.';
+
+  @override
+  String get accountsBuiltInTools => 'Menggunakan beberapa alat';
+
+  @override
+  String get accountsBuiltInToolsText =>
+      'Seperti pengingat, kalender, dan pencarian web. Untuk lebih banyak, pilih AI lain.';
+
+  @override
+  String get accountsBuiltInNoTools => 'Hanya bisa mengobrol';
+
+  @override
+  String get accountsBuiltInNoToolsText =>
+      'Versi di ponsel ini tidak bisa membuat pengingat, mencari di web, atau menggunakan alat lain.';
+
+  @override
+  String get accountsBuiltInOpen => 'Perlu aplikasi di layar';
+
+  @override
+  String get accountsBuiltInOpenText =>
+      'Android menghentikannya saat aplikasi ditutup. Rutinitas dan aplikasi pesan memerlukan AI lain.';
+
+  @override
+  String get accountsDisconnectBuiltIn =>
+      'Agen Anda berhenti menggunakannya. AI tetap ada di ponsel Anda, begitu juga chat Anda.';
+
+  @override
   String get agentsNew => 'Agen baru';
 
   @override
@@ -12801,6 +12887,10 @@ class WordsId extends Words {
       'Agen Anda bekerja di perangkat Anda. Hanya AI-nya yang ada di tempat lain.';
 
   @override
+  String get settingsPrivacyHeadlineAllHere =>
+      'Agen Anda bekerja di perangkat Anda, begitu juga AI-nya.';
+
+  @override
   String get settingsPrivacyWhere => 'Ke mana data Anda pergi';
 
   @override
@@ -12821,6 +12911,14 @@ class WordsId extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'Yang Anda tulis dan yang dibaca agen dikirim ke penyedia AI yang modelnya menjawab.';
+
+  @override
+  String get settingsPrivacyBuiltIn => 'AI ponsel ini';
+
+  @override
+  String settingsPrivacyBuiltInText(String name) {
+    return '$name menjawab di ponsel itu sendiri. Tidak ada penyedia AI yang membaca chat Anda.';
+  }
 
   @override
   String get settingsPrivacySpeech => 'Yang Anda ucapkan';

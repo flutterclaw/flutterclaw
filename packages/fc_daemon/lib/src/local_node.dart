@@ -94,6 +94,7 @@ final class LocalNode {
               http: client,
               clock: clock,
               cacheDirectory: options.cacheDirectory ?? '${options.home}/cache',
+              phoneModel: host.phoneModel,
             ),
       );
       if (configure.isNotEmpty) await runtime.config.patch(configure);

@@ -2140,6 +2140,144 @@ abstract class Words {
   /// **'Possible with OpenRouter.'**
   String get accountsPicturesWhoInChina;
 
+  /// Header above the AI that the maker of the phone has built in. Goes with “With your browser” and “On your own computer”
+  ///
+  /// In en, this message translates to:
+  /// **'On this phone'**
+  String get accountsOnThisPhone;
+
+  /// Below the name of the AI, which is “Apple Intelligence” or “Gemini Nano”
+  ///
+  /// In en, this message translates to:
+  /// **'The AI built into this phone. Free and without an account.'**
+  String get accountsAboutBuiltIn;
+
+  /// For somebody choosing their first AI. Facts in a list, with a dot between them
+  ///
+  /// In en, this message translates to:
+  /// **'Built in · Free · No account'**
+  String get accountsBuiltInInShort;
+
+  /// Button. name is “Apple Intelligence” or “Gemini Nano”
+  ///
+  /// In en, this message translates to:
+  /// **'Use {name}'**
+  String accountsBuiltInUse(String name);
+
+  /// About Apple Intelligence or Gemini Nano
+  ///
+  /// In en, this message translates to:
+  /// **'It is turned off. Turn it on in the settings of your phone, then come back here.'**
+  String get accountsBuiltInOff;
+
+  /// Name the section as iOS does in this language
+  ///
+  /// In en, this message translates to:
+  /// **'It is turned off. In the Settings app, open Apple Intelligence & Siri and turn it on. Then come back here.'**
+  String get accountsBuiltInOffApple;
+
+  /// No description provided for @accountsBuiltInMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone has to download it once. It is large, so use Wi-Fi.'**
+  String get accountsBuiltInMissing;
+
+  /// No description provided for @accountsBuiltInLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone is still getting it. That can take a while, and you can leave this page.'**
+  String get accountsBuiltInLoading;
+
+  /// Verb on a button
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get accountsBuiltInDownload;
+
+  /// name is “Gemini Nano”
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {name}'**
+  String accountsBuiltInDownloading(String name);
+
+  /// name is “Gemini Nano”, percent is such as “40%”
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {name} · {percent}'**
+  String accountsBuiltInDownloadingPart(String name, String percent);
+
+  /// Header above what the AI of the phone can and cannot do
+  ///
+  /// In en, this message translates to:
+  /// **'What to expect'**
+  String get accountsBuiltInExpect;
+
+  /// What the AI of the phone does well
+  ///
+  /// In en, this message translates to:
+  /// **'Answers on the phone'**
+  String get accountsBuiltInPrivate;
+
+  /// No description provided for @accountsBuiltInPrivateText.
+  ///
+  /// In en, this message translates to:
+  /// **'It works without the internet, and no AI provider reads your chats.'**
+  String get accountsBuiltInPrivateText;
+
+  /// What the AI of the phone does less well
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller than other AIs'**
+  String get accountsBuiltInSmall;
+
+  /// No description provided for @accountsBuiltInSmallText.
+  ///
+  /// In en, this message translates to:
+  /// **'It makes more mistakes, remembers only the latest part of a chat and can’t see pictures.'**
+  String get accountsBuiltInSmallText;
+
+  /// The AI of the phone can use some abilities
+  ///
+  /// In en, this message translates to:
+  /// **'Uses a few tools'**
+  String get accountsBuiltInTools;
+
+  /// No description provided for @accountsBuiltInToolsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Such as reminders, the calendar and web search. For more, choose another AI.'**
+  String get accountsBuiltInToolsText;
+
+  /// The AI of the phone cannot use any abilities
+  ///
+  /// In en, this message translates to:
+  /// **'Only talks'**
+  String get accountsBuiltInNoTools;
+
+  /// No description provided for @accountsBuiltInNoToolsText.
+  ///
+  /// In en, this message translates to:
+  /// **'The version on this phone can’t set reminders, search the web or use other tools.'**
+  String get accountsBuiltInNoToolsText;
+
+  /// A limit of the AI of an Android phone
+  ///
+  /// In en, this message translates to:
+  /// **'Needs the app on the screen'**
+  String get accountsBuiltInOpen;
+
+  /// messengers are apps such as WhatsApp and Telegram
+  ///
+  /// In en, this message translates to:
+  /// **'Android stops it when the app is closed. Routines and messengers need another AI.'**
+  String get accountsBuiltInOpenText;
+
+  /// No description provided for @accountsDisconnectBuiltIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents stop using it. The AI stays on your phone, and so do your chats.'**
+  String get accountsDisconnectBuiltIn;
+
   /// No description provided for @agentsNew.
   ///
   /// In en, this message translates to:
@@ -20494,6 +20632,12 @@ abstract class Words {
   /// **'Your agents work on your devices. Only the AI itself is elsewhere.'**
   String get settingsPrivacyHeadline;
 
+  /// No description provided for @settingsPrivacyHeadlineAllHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents work on your devices, and so does their AI.'**
+  String get settingsPrivacyHeadlineAllHere;
+
   /// No description provided for @settingsPrivacyWhere.
   ///
   /// In en, this message translates to:
@@ -20529,6 +20673,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'What you write and what agents read is sent to the AI provider whose model answers.'**
   String get settingsPrivacyCompanyUnnamed;
+
+  /// No description provided for @settingsPrivacyBuiltIn.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI of this phone'**
+  String get settingsPrivacyBuiltIn;
+
+  /// name is “Apple Intelligence” or “Gemini Nano”
+  ///
+  /// In en, this message translates to:
+  /// **'{name} answers on the phone itself. No AI provider reads your chats.'**
+  String settingsPrivacyBuiltInText(String name);
 
   /// Row: one of the places where the data of the user goes. What the user says to the phone
   ///

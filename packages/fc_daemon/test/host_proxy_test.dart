@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_daemon/src/host/host_proxy.dart';
 import 'package:fc_daemon/src/isolate/remote.dart';
+import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_llm/testing.dart' show FakePhoneModel;
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
@@ -95,6 +97,69 @@ void main() {
     expect(isOgg(sound), isFalse);
     speech.isMute = true;
     expect(await proxy.speechSynthesis!.synthesize('Again'), isNull);
+  });
+
+  test('the model of the phone answers from there', () async {
+    expect(proxy.phoneModel.state, isNull);
+    final model = FakePhoneModel()
+      ..answers = const [
+        [
+          PhoneModelText('Hi'),
+          PhoneModelText(' there.'),
+          PhoneModelEnd(
+            calls: [
+              PhoneModelCall(id: 'a', name: 'alarm', argumentsJson: '{"n":1}'),
+            ],
+            inputTokens: 9,
+          ),
+        ],
+      ];
+    phone
+      ..phoneModel = model
+      ..status = phone.status;
+    await settle();
+    expect(proxy.phoneModel.state, model.state);
+
+    const request = PhoneModelRequest(
+      system: 'Be kind.',
+      turns: [PhoneModelTurn(LlmRole.user, 'Hello')],
+      tools: [
+        PhoneModelTool(name: 'alarm', description: '', parametersJson: '{}'),
+      ],
+    );
+    final events = await proxy.phoneModel.answer(request).toList();
+    expect(events.whereType<PhoneModelText>().map((e) => e.text), [
+      'Hi',
+      ' there.',
+    ]);
+    final end = events.last as PhoneModelEnd;
+    expect(end.calls.single.argumentsJson, '{"n":1}');
+    expect(end.inputTokens, 9);
+    expect(model.requests.single.turns.single.text, 'Hello');
+    expect(model.requests.single.tools.single.name, 'alarm');
+
+    model.failure = const LlmException(
+      LlmFailure.notConfigured,
+      'Not on the screen',
+      code: phoneModelBackgroundCode,
+    );
+    await expectLater(
+      proxy.phoneModel.answer(request),
+      emitsThrough(
+        emitsError(
+          isA<LlmException>().having(
+            (error) => error.code,
+            'code',
+            phoneModelBackgroundCode,
+          ),
+        ),
+      ),
+    );
+
+    model.isEndless = true;
+    await proxy.phoneModel.answer(request).first;
+    await settle();
+    expect(model.stopped, 1);
   });
 
   test('follows the language of the phone', () async {

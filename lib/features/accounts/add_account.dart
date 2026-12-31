@@ -7,6 +7,7 @@ import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
+import 'built_in_page.dart';
 import 'companies.dart';
 import 'company_list.dart';
 import 'company_page.dart';
@@ -53,6 +54,12 @@ class _AddAccountState extends ConsumerState<AddAccount> {
   void _close() => AppNavigator.of(context).uncover();
 
   Widget _stepFor(String id) {
+    if (companyOf(id).isBuiltIn) {
+      return BuiltInPage(
+        onClose: widget.providerId != null ? _close : null,
+        onConnected: _onConnected,
+      );
+    }
     final account = ref
         .read(thisPhoneProvider)
         .accounts
@@ -133,6 +140,9 @@ class _AddAccountState extends ConsumerState<AddAccount> {
                     child: FirstAccount(
                       easiest: suggested.easiest,
                       others: suggested.others,
+                      builtIn: all
+                          .where((view) => companyOf(view.id).isBuiltIn)
+                          .firstOrNull,
                       onChosen: choose,
                       onAll: () => setState(() => _wantsAll = true),
                       onClose: _close,

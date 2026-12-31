@@ -1297,6 +1297,93 @@ class WordsUk extends Words {
   String get accountsPicturesWhoInChina => 'Можливо з OpenRouter.';
 
   @override
+  String get accountsOnThisPhone => 'На цьому телефоні';
+
+  @override
+  String get accountsAboutBuiltIn =>
+      'ШІ, вбудований у цей телефон. Безкоштовно й без облікового запису.';
+
+  @override
+  String get accountsBuiltInInShort =>
+      'Вбудований · Безкоштовно · Без облікового запису';
+
+  @override
+  String accountsBuiltInUse(String name) {
+    return 'Використовувати $name';
+  }
+
+  @override
+  String get accountsBuiltInOff =>
+      'Його вимкнено. Увімкніть його в налаштуваннях телефона й поверніться сюди.';
+
+  @override
+  String get accountsBuiltInOffApple =>
+      'Його вимкнено. У програмі «Параметри» відкрийте «Apple Intelligence і Siri» та ввімкніть його. Потім поверніться сюди.';
+
+  @override
+  String get accountsBuiltInMissing =>
+      'Телефон має один раз його завантажити. Він великий, тож скористайтеся Wi-Fi.';
+
+  @override
+  String get accountsBuiltInLoading =>
+      'Телефон ще завантажує його. Це може тривати певний час, сторінку можна закрити.';
+
+  @override
+  String get accountsBuiltInDownload => 'Завантажити';
+
+  @override
+  String accountsBuiltInDownloading(String name) {
+    return 'Завантажується: $name';
+  }
+
+  @override
+  String accountsBuiltInDownloadingPart(String name, String percent) {
+    return 'Завантажується: $name · $percent';
+  }
+
+  @override
+  String get accountsBuiltInExpect => 'Чого очікувати';
+
+  @override
+  String get accountsBuiltInPrivate => 'Відповідає на телефоні';
+
+  @override
+  String get accountsBuiltInPrivateText =>
+      'Працює без інтернету, і жоден постачальник ШІ не читає ваші чати.';
+
+  @override
+  String get accountsBuiltInSmall => 'Менший за інші ШІ';
+
+  @override
+  String get accountsBuiltInSmallText =>
+      'Він частіше помиляється, пам’ятає лише останню частину чату й не бачить зображень.';
+
+  @override
+  String get accountsBuiltInTools => 'Використовує кілька інструментів';
+
+  @override
+  String get accountsBuiltInToolsText =>
+      'Наприклад, нагадування, календар і пошук в інтернеті. Якщо потрібно більше, виберіть інший ШІ.';
+
+  @override
+  String get accountsBuiltInNoTools => 'Лише розмовляє';
+
+  @override
+  String get accountsBuiltInNoToolsText =>
+      'Версія на цьому телефоні не може створювати нагадування, шукати в інтернеті й використовувати інші інструменти.';
+
+  @override
+  String get accountsBuiltInOpen => 'Потрібна програма на екрані';
+
+  @override
+  String get accountsBuiltInOpenText =>
+      'Android зупиняє його, коли програму закрито. Для сценаріїв і месенджерів потрібен інший ШІ.';
+
+  @override
+  String get accountsDisconnectBuiltIn =>
+      'Агенти перестануть його використовувати. ШІ залишиться на телефоні, і чати теж.';
+
+  @override
   String get agentsNew => 'Новий агент';
 
   @override
@@ -12991,6 +13078,10 @@ class WordsUk extends Words {
       'Агенти працюють на ваших пристроях. Деінде — лише сам ШІ.';
 
   @override
+  String get settingsPrivacyHeadlineAllHere =>
+      'Агенти працюють на ваших пристроях, і їхній ШІ теж.';
+
+  @override
   String get settingsPrivacyWhere => 'Куди йдуть ваші дані';
 
   @override
@@ -13011,6 +13102,14 @@ class WordsUk extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'Те, що ви пишете й що читають агенти, надсилається постачальнику ШІ, чия модель відповідає.';
+
+  @override
+  String get settingsPrivacyBuiltIn => 'ШІ цього телефона';
+
+  @override
+  String settingsPrivacyBuiltInText(String name) {
+    return '$name відповідає на самому телефоні. Жоден постачальник ШІ не читає ваші чати.';
+  }
 
   @override
   String get settingsPrivacySpeech => 'Що ви кажете';

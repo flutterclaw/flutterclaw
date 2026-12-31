@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart' show NoPhoneModel, PhoneModel;
 
 import '../api/host.dart';
 import '../api/shell_setup.dart';
@@ -71,6 +72,10 @@ final class FakeHost implements HostServices {
   /// Null, as on a computer, unless a test gives one.
   @override
   FakeSpeechSynthesis? speechSynthesis;
+
+  /// None, as on a computer, unless a test gives one.
+  @override
+  PhoneModel phoneModel = const NoPhoneModel();
 
   @override
   Future<String?> transcribe(

@@ -1,4 +1,5 @@
 import '../api/session.dart';
+import 'small_window.dart';
 import 'texts.dart';
 
 /// Who is on the other side of a private chat in a messenger.
@@ -42,12 +43,14 @@ Say it when it matters, once and in one or two sentences, not in every answer. N
 /// and what can be shown there.
 ///
 /// Belongs to the part of the prompt that each session has for itself. The one
-/// that is shared by all sessions must not depend on the place.
+/// that is shared by all sessions must not depend on the place. With [isShort]
+/// what the app itself can show is left at a line.
 String surfaceNote(
   SessionRecord session, {
   required bool isGroup,
   bool isForOwner = false,
   ChatStanding? standing,
+  bool isShort = false,
 }) => switch (session.source) {
   SessionSource.cron =>
     'You are running as a scheduled routine. There is no user present — '
@@ -106,7 +109,7 @@ String surfaceNote(
   SessionSource.cli || SessionSource.tui =>
     'The user reads your answers in a terminal: use Markdown sparingly, '
         'and give the address of a picture instead of the picture.',
-  _ => _chatFormat,
+  _ => isShort ? smallChatNote : _chatFormat,
 };
 
 const String _chatFormat = '''

@@ -7,6 +7,9 @@ enum WireFormat {
   anthropicMessages,
   gemini,
   bedrock,
+
+  /// No format at all: the model built into the phone, see `PhoneModel`.
+  phone,
 }
 
 /// How an account at a provider can be connected.

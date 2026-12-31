@@ -1206,6 +1206,82 @@ class WordsZh extends Words {
   String get accountsPicturesWhoInChina => '可通过 OpenRouter 实现。';
 
   @override
+  String get accountsOnThisPhone => '在本机上';
+
+  @override
+  String get accountsAboutBuiltIn => '本机内置的 AI。免费，无需账户。';
+
+  @override
+  String get accountsBuiltInInShort => '内置 · 免费 · 无需账户';
+
+  @override
+  String accountsBuiltInUse(String name) {
+    return '使用 $name';
+  }
+
+  @override
+  String get accountsBuiltInOff => '它已关闭。请在手机设置中打开它，然后回到这里。';
+
+  @override
+  String get accountsBuiltInOffApple =>
+      '它已关闭。请在“设置”App 中打开“Apple 智能与 Siri”并启用它，然后回到这里。';
+
+  @override
+  String get accountsBuiltInMissing => '手机需要下载一次。文件较大，请使用 Wi-Fi。';
+
+  @override
+  String get accountsBuiltInLoading => '手机仍在下载。这可能需要一段时间，你可以离开此页面。';
+
+  @override
+  String get accountsBuiltInDownload => '下载';
+
+  @override
+  String accountsBuiltInDownloading(String name) {
+    return '正在下载 $name';
+  }
+
+  @override
+  String accountsBuiltInDownloadingPart(String name, String percent) {
+    return '正在下载 $name · $percent';
+  }
+
+  @override
+  String get accountsBuiltInExpect => '可以期待什么';
+
+  @override
+  String get accountsBuiltInPrivate => '在手机上回答';
+
+  @override
+  String get accountsBuiltInPrivateText => '无需联网即可使用，没有任何 AI 提供商会读取你的对话。';
+
+  @override
+  String get accountsBuiltInSmall => '比其他 AI 小';
+
+  @override
+  String get accountsBuiltInSmallText => '它更容易出错，只记得对话最近的部分，也看不到图片。';
+
+  @override
+  String get accountsBuiltInTools => '会使用少量工具';
+
+  @override
+  String get accountsBuiltInToolsText => '例如提醒事项、日历和网页搜索。需要更多功能时，请选择其他 AI。';
+
+  @override
+  String get accountsBuiltInNoTools => '只能对话';
+
+  @override
+  String get accountsBuiltInNoToolsText => '本机上的版本不能设置提醒、搜索网页或使用其他工具。';
+
+  @override
+  String get accountsBuiltInOpen => '需要应用显示在屏幕上';
+
+  @override
+  String get accountsBuiltInOpenText => '应用关闭后，Android 会停止它。定时任务和通讯应用需要其他 AI。';
+
+  @override
+  String get accountsDisconnectBuiltIn => '你的智能体将不再使用它。AI 会留在手机上，你的对话也会保留。';
+
+  @override
   String get agentsNew => '新建智能体';
 
   @override
@@ -12237,6 +12313,9 @@ class WordsZh extends Words {
   String get settingsPrivacyHeadline => '你的智能体在你的设备上工作。只有 AI 本身在别处。';
 
   @override
+  String get settingsPrivacyHeadlineAllHere => '你的智能体在你的设备上工作，它们的 AI 也是。';
+
+  @override
   String get settingsPrivacyWhere => '你的数据去向';
 
   @override
@@ -12256,6 +12335,14 @@ class WordsZh extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       '你写的内容和智能体读取的内容会发送给负责回答的模型所属的 AI 提供商。';
+
+  @override
+  String get settingsPrivacyBuiltIn => '本机的 AI';
+
+  @override
+  String settingsPrivacyBuiltInText(String name) {
+    return '$name 直接在手机上回答。没有任何 AI 提供商会读取你的对话。';
+  }
 
   @override
   String get settingsPrivacySpeech => '你说的话';

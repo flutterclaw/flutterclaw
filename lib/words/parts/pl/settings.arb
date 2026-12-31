@@ -352,5 +352,8 @@
   "settingsSetSearxng": "Adres SearXNG",
   "settingsSetSearxngText": "Twój własny serwer wyszukiwania.",
   "settingsSetHome": "Urządzenia domowe, które agenci mogą otwierać",
-  "settingsSetHomeText": "Nazwy lub adresy w Twojej sieci, na przykład nas.local lub 192.168.1.20:8080. Agenci otwierają ich strony i pobierają z nich pliki. Wszystkie inne urządzenia pozostają dla nich zamknięte. Strona internetowa może podstępem nakłonić agenta do ich otwarcia, więc dodawaj tylko to, co może być widziane."
+  "settingsSetHomeText": "Nazwy lub adresy w Twojej sieci, na przykład nas.local lub 192.168.1.20:8080. Agenci otwierają ich strony i pobierają z nich pliki. Wszystkie inne urządzenia pozostają dla nich zamknięte. Strona internetowa może podstępem nakłonić agenta do ich otwarcia, więc dodawaj tylko to, co może być widziane.",
+  "settingsPrivacyHeadlineAllHere": "Agenci pracują na Twoich urządzeniach, a ich AI też.",
+  "settingsPrivacyBuiltIn": "AI tego telefonu",
+  "settingsPrivacyBuiltInText": "{name} odpowiada na samym telefonie. Żaden dostawca AI nie czyta Twoich czatów."
 }

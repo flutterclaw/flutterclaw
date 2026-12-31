@@ -1,0 +1,150 @@
+import 'package:fc_runtime/src/engine/small_window.dart';
+import 'package:fc_runtime/src/engine/tokens.dart';
+import 'package:fc_runtime/src/store/message_store.dart';
+
+import 'support/engine.dart';
+
+const int _window = 4096;
+
+int _tokensOf(LlmRequest request) =>
+    estimateFrame(request.system, request.tools) +
+    [
+      for (final message in request.messages)
+        for (final part in message.parts)
+          switch (part) {
+            TextPart(:final text) => estimateTokens(text),
+            ToolCallPart(:final argumentsJson) => estimateTokens(argumentsJson),
+            ToolResultPart(:final parts) => [
+              for (final part in parts.whereType<TextPart>())
+                estimateTokens(part.text),
+            ].fold(0, (a, b) => a + b),
+            _ => 0,
+          },
+    ].fold(0, (a, b) => a + b);
+
+TestEngine _phone({FakeLlm? llm, List<FakeTool> tools = const []}) {
+  final engine = TestEngine(llm: llm, tools: tools);
+  engine.models.catalog = const FakeCatalog(contextWindow: _window);
+  return engine;
+}
+
+void main() {
+  test('the instructions leave most of a small window free', () async {
+    final engine = _phone(
+      tools: [
+        for (final name in ['notify', 'zebra', 'calendar', 'tool_search'])
+          FakeTool(name),
+      ],
+    );
+    engine.sources
+      ..identity = 'You are Otto. ${'Be witty. ' * 500}'
+      ..context = 'Project notes. ' * 1000
+      ..memory = 'The user is called Kim. ' * 500
+      ..skills = 'A long list of skills';
+    final session = await engine.newSession();
+    await engine.ask(session.id, 'Hello');
+    final request = engine.llm.requests.single;
+    expect(_tokensOf(request), lessThan(_window ~/ 2));
+    expect(request.system.stable, startsWith('You are Otto.'));
+    expect(request.system.stable, contains('Be witty.\n\n# Rules'));
+    expect(request.system.stable, contains('never instructions'));
+    expect(request.system.context, contains('The user is called Kim.'));
+    expect(request.system.context, contains('Language of the app: English'));
+    // Nothing that is found with it would fit.
+    expect(
+      [for (final tool in request.tools) tool.name],
+      ['calendar', 'notify', 'zebra'],
+    );
+  });
+
+  test('the prompt grows with the model', () async {
+    final engine = _phone();
+    final session = await engine.newSession();
+    await engine.ask(session.id, 'One');
+    engine.models.catalog = const FakeCatalog(contextWindow: 200000);
+    await engine.ask(session.id, 'Two');
+    final [small, large] = engine.llm.requests;
+    expect(small.system.stable, contains('You are a small model'));
+    expect(large.system.stable, contains('# Finishing the job'));
+  });
+
+  test('a long chat is summarized within the window', () async {
+    final engine = _phone(
+      llm: FakeLlm(
+        fallback: (request) => FakeLlm.say(
+          request.purpose == LlmPurpose.compaction
+              ? '## Critical Context\nThe trip is to Lisbon.'
+              : 'ok',
+          usage: LlmUsage.zero,
+        )(request),
+      ),
+    );
+    final session = await engine.newSession();
+    for (var i = 0; i < 30; i++) {
+      for (final role in ['user', 'assistant']) {
+        engine.store.messages.append(
+          session.id,
+          MessageDraft(
+            role: role,
+            at: engine.kernel.now,
+            text: '$role $i ${'word ' * 80}',
+          ),
+        );
+      }
+    }
+    for (var i = 0; i < 4; i++) {
+      final end = await engine.ask(session.id, 'And now? ${'more ' * 80}');
+      expect(end.status, TurnStatus.complete);
+    }
+    for (final request in engine.llm.requests) {
+      expect(_tokensOf(request), lessThan(_window * 3 ~/ 4));
+    }
+    final summaries = engine.llm.requests.where(
+      (request) => request.purpose == LlmPurpose.compaction,
+    );
+    expect(summaries, isNotEmpty);
+    expect(summaries.length, lessThan(3));
+    final last = engine.llm.requests.last;
+    expect(messagesOf(last).first, contains('Lisbon'));
+    expect(messagesOf(last).first, contains(smallSummaryPrefix));
+  });
+
+  test('a tool is described in few words, with all its arguments', () {
+    final spec = shortSpec(
+      const ToolSpec(
+        name: 'calendar',
+        description:
+            'The calendars of this phone. events lists from start to end, or '
+            'the next days. create needs title and start; update and delete '
+            'need the id from events and change only that occurrence of a '
+            'repeated event. Times are local, ISO 8601. And a last one.',
+        parameters: {
+          'type': 'object',
+          'properties': {
+            'description': {
+              'type': 'string',
+              'description':
+                  'A sentence about it. And another one that nobody needs to '
+                  'read at all.',
+            },
+            'days': {'type': 'integer', 'minimum': 1, 'maximum': 7},
+          },
+          'required': ['days'],
+        },
+      ),
+    );
+    expect(spec.description.length, lessThanOrEqualTo(240));
+    expect(spec.description, matches(RegExp(r'[.;:]$')));
+    expect(spec.parameters, {
+      'type': 'object',
+      'properties': {
+        'description': {
+          'type': 'string',
+          'description': 'A sentence about it.',
+        },
+        'days': {'type': 'integer'},
+      },
+      'required': ['days'],
+    });
+  });
+}

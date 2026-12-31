@@ -1500,5 +1500,11 @@
   "Linux could not be set up. Try it in the app under Connect, Advanced, Linux.": "无法设置 Linux。请在应用的“连接”、“高级”、“Linux”中重试。",
   "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. If I am your own agent, open the app on your phone and confirm that it is you. If not, I will tell you here once you are allowed.": "你好。我只回复我的所有者允许的人，我已经就你的请求询问了所有者。你的代码是 {code}。如果我是你自己的智能体，请在手机上打开应用，确认是你本人。如果不是，一旦你获得允许，我会在这里告诉你。",
   "Somebody writes to your agent on {messenger}. If it is you, say so in the app: then it can remind you of things there and do everything else for you.": "有人在 {messenger} 上给你的智能体发消息。如果是你本人，请在应用中说明：之后它就能在那里提醒你，并为你做其他一切事情。",
-  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "现在我知道是你了。提醒、日历以及其他任何事，在这里也可以找我。"
+  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "现在我知道是你了。提醒、日历以及其他任何事，在这里也可以找我。",
+  "This phone has no AI of its own. Choose another model.": "本机没有自带的 AI。请选择其他模型。",
+  "The AI of this phone is turned off. Turn it on in the settings of the phone, or choose another model.": "本机的 AI 已关闭。请在手机设置中打开它，或选择其他模型。",
+  "The AI of this phone is not downloaded yet. Download it under AI account, or choose another model.": "本机的 AI 尚未下载。请在 “AI 账户” 中下载，或选择其他模型。",
+  "The phone is still downloading its AI. Try again in a few minutes.": "手机仍在下载它的 AI。请几分钟后再试。",
+  "The AI of this phone only answers while FlutterClaw is on the screen. Open the app, or choose another model for messages that come in the meantime.": "本机的 AI 只在 FlutterClaw 显示在屏幕上时回答。请打开应用，或为这期间收到的消息选择其他模型。",
+  "The AI of this phone does not speak this language. Choose another model.": "本机的 AI 不支持这种语言。请选择其他模型。"
 }

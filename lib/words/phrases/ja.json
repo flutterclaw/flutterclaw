@@ -1500,5 +1500,11 @@
   "Linux could not be set up. Try it in the app under Connect, Advanced, Linux.": "Linuxをセットアップできませんでした。アプリの「接続」「詳細設定」「Linux」で試してください。",
   "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. If I am your own agent, open the app on your phone and confirm that it is you. If not, I will tell you here once you are allowed.": "こんにちは。私はオーナーが許可した人にだけ返事をします。あなたのことは確認中です。あなたのコードは{code}です。私があなた自身のエージェントなら、スマートフォンでアプリを開き、本人であることを確認してください。そうでない場合は、許可されたらここでお知らせします。",
   "Somebody writes to your agent on {messenger}. If it is you, say so in the app: then it can remind you of things there and do everything else for you.": "{messenger}で誰かがあなたのエージェントにメッセージを送っています。あなた自身なら、アプリでそう伝えてください。そうすれば、そこでもリマインドやほかのすべてのことができるようになります。",
-  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "あなただと分かりました。リマインダーやカレンダーなど、何でもここでも頼んでください。"
+  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "あなただと分かりました。リマインダーやカレンダーなど、何でもここでも頼んでください。",
+  "This phone has no AI of its own. Choose another model.": "このスマートフォンには独自のAIがありません。別のモデルを選んでください。",
+  "The AI of this phone is turned off. Turn it on in the settings of the phone, or choose another model.": "このスマートフォンのAIはオフになっています。スマートフォンの設定でオンにするか、別のモデルを選んでください。",
+  "The AI of this phone is not downloaded yet. Download it under AI account, or choose another model.": "このスマートフォンのAIはまだダウンロードされていません。「AIアカウント」でダウンロードするか、別のモデルを選んでください。",
+  "The phone is still downloading its AI. Try again in a few minutes.": "スマートフォンがまだAIをダウンロードしています。数分後にもう一度試してください。",
+  "The AI of this phone only answers while FlutterClaw is on the screen. Open the app, or choose another model for messages that come in the meantime.": "このスマートフォンのAIは、FlutterClawが画面に表示されている間だけ回答します。アプリを開くか、その間に届くメッセージのために別のモデルを選んでください。",
+  "The AI of this phone does not speak this language. Choose another model.": "このスマートフォンのAIはこの言語に対応していません。別のモデルを選んでください。"
 }

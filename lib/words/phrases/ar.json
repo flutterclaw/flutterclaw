@@ -1500,5 +1500,11 @@
   "Linux could not be set up. Try it in the app under Connect, Advanced, Linux.": "تعذّر إعداد Linux. جرّب ذلك من التطبيق ضمن «ربط»، «متقدم»، Linux.",
   "Hello. I only answer people my owner has allowed, and I have asked about you. Your code is {code}. If I am your own agent, open the app on your phone and confirm that it is you. If not, I will tell you here once you are allowed.": "مرحبًا. لا أرد إلا على من سمح لهم مالكي، وقد سألته عنك. رمزك هو {code}. إذا كنتُ وكيلك أنت، فافتح التطبيق على هاتفك وأكّد أنك أنت. وإلا فسأخبرك هنا عندما يُسمح لك.",
   "Somebody writes to your agent on {messenger}. If it is you, say so in the app: then it can remind you of things there and do everything else for you.": "هناك من يكتب إلى وكيلك على {messenger}. إذا كنت أنت، فأكّد ذلك في التطبيق: عندها يستطيع أن يذكّرك بالأشياء هناك وأن يفعل كل ما عدا ذلك من أجلك.",
-  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "الآن أعرف أنك أنت. اطلب مني هنا أيضًا التذكيرات وتقويمك وكل ما عدا ذلك."
+  "Now I know that it is you. Ask me for reminders, your calendar and everything else here too.": "الآن أعرف أنك أنت. اطلب مني هنا أيضًا التذكيرات وتقويمك وكل ما عدا ذلك.",
+  "This phone has no AI of its own. Choose another model.": "ليس لهذا الهاتف ذكاء اصطناعي خاص به. اختر نموذجًا آخر.",
+  "The AI of this phone is turned off. Turn it on in the settings of the phone, or choose another model.": "الذكاء الاصطناعي لهذا الهاتف متوقف. شغّله من إعدادات الهاتف، أو اختر نموذجًا آخر.",
+  "The AI of this phone is not downloaded yet. Download it under AI account, or choose another model.": "لم يُنزَّل الذكاء الاصطناعي لهذا الهاتف بعد. نزّله من «حساب الذكاء الاصطناعي»، أو اختر نموذجًا آخر.",
+  "The phone is still downloading its AI. Try again in a few minutes.": "ما زال الهاتف ينزّل ذكاءه الاصطناعي. حاول مرة أخرى بعد بضع دقائق.",
+  "The AI of this phone only answers while FlutterClaw is on the screen. Open the app, or choose another model for messages that come in the meantime.": "لا يجيب الذكاء الاصطناعي لهذا الهاتف إلا عندما يكون FlutterClaw على الشاشة. افتح التطبيق، أو اختر نموذجًا آخر للرسائل التي تصل في هذه الأثناء.",
+  "The AI of this phone does not speak this language. Choose another model.": "الذكاء الاصطناعي لهذا الهاتف لا يعرف هذه اللغة. اختر نموذجًا آخر."
 }

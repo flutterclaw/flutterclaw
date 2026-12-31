@@ -1284,6 +1284,92 @@ class WordsDe extends Words {
   String get accountsPicturesWhoInChina => 'Möglich mit OpenRouter.';
 
   @override
+  String get accountsOnThisPhone => 'Auf diesem Telefon';
+
+  @override
+  String get accountsAboutBuiltIn =>
+      'Die KI, die in dieses Telefon eingebaut ist. Kostenlos und ohne Konto.';
+
+  @override
+  String get accountsBuiltInInShort => 'Eingebaut · Kostenlos · Ohne Konto';
+
+  @override
+  String accountsBuiltInUse(String name) {
+    return '$name verwenden';
+  }
+
+  @override
+  String get accountsBuiltInOff =>
+      'Sie ist ausgeschaltet. Schalte sie in den Einstellungen deines Telefons ein und komm dann hierher zurück.';
+
+  @override
+  String get accountsBuiltInOffApple =>
+      'Sie ist ausgeschaltet. Öffne in der App „Einstellungen“ den Bereich „Apple Intelligence & Siri“ und schalte sie ein. Komm dann hierher zurück.';
+
+  @override
+  String get accountsBuiltInMissing =>
+      'Dein Telefon muss sie einmal laden. Sie ist groß, nimm also WLAN.';
+
+  @override
+  String get accountsBuiltInLoading =>
+      'Dein Telefon lädt sie noch. Das kann eine Weile dauern, und du kannst diese Seite verlassen.';
+
+  @override
+  String get accountsBuiltInDownload => 'Laden';
+
+  @override
+  String accountsBuiltInDownloading(String name) {
+    return '$name wird geladen';
+  }
+
+  @override
+  String accountsBuiltInDownloadingPart(String name, String percent) {
+    return '$name wird geladen · $percent';
+  }
+
+  @override
+  String get accountsBuiltInExpect => 'Was dich erwartet';
+
+  @override
+  String get accountsBuiltInPrivate => 'Antwortet auf dem Telefon';
+
+  @override
+  String get accountsBuiltInPrivateText =>
+      'Sie funktioniert ohne Internet, und kein KI-Anbieter liest deine Chats.';
+
+  @override
+  String get accountsBuiltInSmall => 'Kleiner als andere KIs';
+
+  @override
+  String get accountsBuiltInSmallText =>
+      'Sie macht mehr Fehler, erinnert sich nur an den letzten Teil eines Chats und kann keine Bilder sehen.';
+
+  @override
+  String get accountsBuiltInTools => 'Nutzt ein paar Werkzeuge';
+
+  @override
+  String get accountsBuiltInToolsText =>
+      'Zum Beispiel Erinnerungen, den Kalender und die Websuche. Für mehr wähle eine andere KI.';
+
+  @override
+  String get accountsBuiltInNoTools => 'Kann nur reden';
+
+  @override
+  String get accountsBuiltInNoToolsText =>
+      'Die Version auf diesem Telefon kann keine Erinnerungen anlegen, nicht im Web suchen und keine anderen Werkzeuge nutzen.';
+
+  @override
+  String get accountsBuiltInOpen => 'Braucht die App auf dem Bildschirm';
+
+  @override
+  String get accountsBuiltInOpenText =>
+      'Android hält sie an, wenn die App geschlossen ist. Routinen und Messenger brauchen eine andere KI.';
+
+  @override
+  String get accountsDisconnectBuiltIn =>
+      'Deine Agenten verwenden sie nicht mehr. Die KI bleibt auf deinem Telefon, und deine Chats auch.';
+
+  @override
   String get agentsNew => 'Neuer Agent';
 
   @override
@@ -12901,6 +12987,10 @@ class WordsDe extends Words {
       'Deine Agenten arbeiten auf deinen Geräten. Nur die KI selbst ist woanders.';
 
   @override
+  String get settingsPrivacyHeadlineAllHere =>
+      'Deine Agenten arbeiten auf deinen Geräten, und ihre KI auch.';
+
+  @override
   String get settingsPrivacyWhere => 'Wohin deine Daten gehen';
 
   @override
@@ -12921,6 +13011,14 @@ class WordsDe extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'Was du schreibst und was Agenten lesen, wird an den KI-Anbieter gesendet, dessen Modell antwortet.';
+
+  @override
+  String get settingsPrivacyBuiltIn => 'Die KI dieses Telefons';
+
+  @override
+  String settingsPrivacyBuiltInText(String name) {
+    return '$name antwortet auf dem Telefon selbst. Kein KI-Anbieter liest deine Chats.';
+  }
 
   @override
   String get settingsPrivacySpeech => 'Was du sagst';

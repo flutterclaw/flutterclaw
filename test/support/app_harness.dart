@@ -115,6 +115,7 @@ final class TestApp {
   final ManualClock lendingClock = ManualClock(DateTime(2026, 3, 18, 9, 41));
   final FakeNotices notices = FakeNotices();
   final FakeLinux linux = FakeLinux();
+  final FakeBuiltInAi builtIn = FakeBuiltInAi();
   final FakeSpeech speech = FakeSpeech();
   final FakeOwnRecognition ownRecognition = FakeOwnRecognition();
   final FakeCallLine line = FakeCallLine();
@@ -140,6 +141,7 @@ final class TestApp {
     lending: lending,
     notices: notices,
     linux: linux,
+    builtIn: builtIn,
     speech: speech,
     ownRecognition: ownRecognition,
     line: line,

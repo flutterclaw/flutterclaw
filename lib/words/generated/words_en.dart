@@ -1271,6 +1271,92 @@ class WordsEn extends Words {
   String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
+  String get accountsOnThisPhone => 'On this phone';
+
+  @override
+  String get accountsAboutBuiltIn =>
+      'The AI built into this phone. Free and without an account.';
+
+  @override
+  String get accountsBuiltInInShort => 'Built in · Free · No account';
+
+  @override
+  String accountsBuiltInUse(String name) {
+    return 'Use $name';
+  }
+
+  @override
+  String get accountsBuiltInOff =>
+      'It is turned off. Turn it on in the settings of your phone, then come back here.';
+
+  @override
+  String get accountsBuiltInOffApple =>
+      'It is turned off. In the Settings app, open Apple Intelligence & Siri and turn it on. Then come back here.';
+
+  @override
+  String get accountsBuiltInMissing =>
+      'Your phone has to download it once. It is large, so use Wi-Fi.';
+
+  @override
+  String get accountsBuiltInLoading =>
+      'Your phone is still getting it. That can take a while, and you can leave this page.';
+
+  @override
+  String get accountsBuiltInDownload => 'Download';
+
+  @override
+  String accountsBuiltInDownloading(String name) {
+    return 'Downloading $name';
+  }
+
+  @override
+  String accountsBuiltInDownloadingPart(String name, String percent) {
+    return 'Downloading $name · $percent';
+  }
+
+  @override
+  String get accountsBuiltInExpect => 'What to expect';
+
+  @override
+  String get accountsBuiltInPrivate => 'Answers on the phone';
+
+  @override
+  String get accountsBuiltInPrivateText =>
+      'It works without the internet, and no AI provider reads your chats.';
+
+  @override
+  String get accountsBuiltInSmall => 'Smaller than other AIs';
+
+  @override
+  String get accountsBuiltInSmallText =>
+      'It makes more mistakes, remembers only the latest part of a chat and can’t see pictures.';
+
+  @override
+  String get accountsBuiltInTools => 'Uses a few tools';
+
+  @override
+  String get accountsBuiltInToolsText =>
+      'Such as reminders, the calendar and web search. For more, choose another AI.';
+
+  @override
+  String get accountsBuiltInNoTools => 'Only talks';
+
+  @override
+  String get accountsBuiltInNoToolsText =>
+      'The version on this phone can’t set reminders, search the web or use other tools.';
+
+  @override
+  String get accountsBuiltInOpen => 'Needs the app on the screen';
+
+  @override
+  String get accountsBuiltInOpenText =>
+      'Android stops it when the app is closed. Routines and messengers need another AI.';
+
+  @override
+  String get accountsDisconnectBuiltIn =>
+      'Your agents stop using it. The AI stays on your phone, and so do your chats.';
+
+  @override
   String get agentsNew => 'New agent';
 
   @override
@@ -12814,6 +12900,10 @@ class WordsEn extends Words {
       'Your agents work on your devices. Only the AI itself is elsewhere.';
 
   @override
+  String get settingsPrivacyHeadlineAllHere =>
+      'Your agents work on your devices, and so does their AI.';
+
+  @override
   String get settingsPrivacyWhere => 'Where your data goes';
 
   @override
@@ -12834,6 +12924,14 @@ class WordsEn extends Words {
   @override
   String get settingsPrivacyCompanyUnnamed =>
       'What you write and what agents read is sent to the AI provider whose model answers.';
+
+  @override
+  String get settingsPrivacyBuiltIn => 'The AI of this phone';
+
+  @override
+  String settingsPrivacyBuiltInText(String name) {
+    return '$name answers on the phone itself. No AI provider reads your chats.';
+  }
 
   @override
   String get settingsPrivacySpeech => 'What you say';

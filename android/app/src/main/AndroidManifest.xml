@@ -264,6 +264,16 @@
             android:name="com.baseflow.geolocator.GeolocatorLocationService"
             tools:node="remove" />
 
+        <!-- ML Kit, which finds codes in pictures and leads to Gemini Nano, counts how it is used and
+             sends that to Google. Without this part nothing is kept and nothing is sent. -->
+        <service
+            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+            android:exported="false">
+            <meta-data
+                android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
+                tools:node="remove" />
+        </service>
+
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />

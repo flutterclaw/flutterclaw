@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import '../../local/this_phone.dart';
 import '../state/preferences.dart';
 import 'app_lock.dart';
+import 'built_in_ai.dart';
 import 'call_line.dart';
 import 'lending_desk.dart';
 import 'linux_home.dart';
@@ -36,6 +37,7 @@ final class AppServices {
     required this.lending,
     required this.notices,
     required this.linux,
+    required this.builtIn,
     required this.speech,
     required this.ownRecognition,
     required this.line,
@@ -57,6 +59,7 @@ final class AppServices {
   final LendingDesk lending;
   final Notices notices;
   final LinuxHome linux;
+  final BuiltInAi builtIn;
   final Speech speech;
   final OwnRecognition ownRecognition;
   final CallLine line;
@@ -80,6 +83,7 @@ final class AppServices {
     lendingProvider.overrideWithValue(lending),
     noticesProvider.overrideWithValue(notices),
     linuxProvider.overrideWithValue(linux),
+    builtInProvider.overrideWithValue(builtIn),
     speechProvider.overrideWithValue(speech),
     ownRecognitionProvider.overrideWithValue(ownRecognition),
     lineProvider.overrideWithValue(line),
@@ -139,6 +143,9 @@ final phoneProvider = _given<Phone>();
 final lendingProvider = _given<LendingDesk>();
 final noticesProvider = _given<Notices>();
 final linuxProvider = _given<LinuxHome>();
+
+/// The AI that the phone brings with it.
+final builtInProvider = _given<BuiltInAi>();
 final speechProvider = _given<Speech>();
 
 /// TinyASR, which the user can turn on.

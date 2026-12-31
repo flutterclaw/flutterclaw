@@ -4,6 +4,7 @@
 library;
 
 export 'src/api/native.dart';
+export 'src/api/native_built_in.dart';
 export 'src/api/native_device.dart';
 export 'src/api/native_ear.dart';
 export 'src/api/native_exception.dart' show NativeErrorCode, NativeException;
@@ -22,6 +23,7 @@ export 'src/api/native_screen.dart';
 export 'src/api/native_speech_file.dart';
 export 'src/api/native_system.dart';
 export 'src/api/native_voice.dart';
+export 'src/built_in.g.dart' hide BuiltInHostApi;
 export 'src/device.g.dart' hide DeviceHostApi;
 export 'src/hearing.g.dart' hide HearingHostApi;
 export 'src/intents.g.dart' hide IntentsHostApi;

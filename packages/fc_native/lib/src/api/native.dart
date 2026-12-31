@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 
+import 'native_built_in.dart';
 import 'native_device.dart';
 import 'native_ear.dart';
 import 'native_exception.dart';
@@ -45,6 +46,7 @@ final class Native {
     required this.screen,
     required this.pill,
     required this.intents,
+    required this.builtIn,
   });
 
   factory Native.platform() => Native(
@@ -65,6 +67,7 @@ final class Native {
     screen: PlatformScreen(),
     pill: PlatformPill(),
     intents: PlatformIntents(),
+    builtIn: PlatformBuiltIn(),
   );
 
   final NativeSystem system;
@@ -84,4 +87,5 @@ final class Native {
   final NativeScreen screen;
   final NativePill pill;
   final NativeIntents intents;
+  final NativeBuiltIn builtIn;
 }

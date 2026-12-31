@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart' show PhoneModel;
 import 'package:meta/meta.dart';
 
 import 'tool.dart';
@@ -44,7 +45,11 @@ abstract interface class HostServices {
   /// The voice of the phone writing into files, null where there is none.
   SpeechSynthesis? get speechSynthesis;
 
-  /// Emits when [status] or [phrases] change. Broadcast, like every stream here: several
+  /// The model that is built into the phone. Its state is null where there is
+  /// none, and is news like that of [status].
+  PhoneModel get phoneModel;
+
+  /// Emits when [status], [phrases] or the state of [phoneModel] change. Broadcast, like every stream here: several
   /// parts of the runtime listen.
   Stream<DeviceStatus> get statusChanges;
 }

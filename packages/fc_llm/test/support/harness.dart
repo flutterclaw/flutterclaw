@@ -149,6 +149,7 @@ final class Harness {
     String? authOrigin,
     String? modelsUrl,
     bool realWaits = false,
+    PhoneModel phoneModel = const NoPhoneModel(),
   }) : store = MemoryStore(
          credentials ?? [for (final provider in providers) keyFor(provider)],
        ),
@@ -163,6 +164,7 @@ final class Harness {
       cacheDirectory: cacheDirectory,
       clock: clock,
       random: Random(1),
+      phoneModel: phoneModel,
       seams: RouterSeams(
         wait: realWaits
             ? (duration, cancel) => cancel.delay(duration)
