@@ -179,6 +179,11 @@ extension CompanyWords on Words {
         _ => company.summary,
       };
 
+  /// The one entry for everything that answers on the phone, when it has a model
+  /// built in and can also download others. It names both.
+  String onPhoneSummary(ProviderView builtIn, ProviderView downloaded) =>
+      '${builtIn.name} · ${companySummary(downloaded)}';
+
   /// For somebody choosing their first one: whose it is, what it costs and what
   /// it takes to connect it.
   String companyInShort(ProviderView company) {

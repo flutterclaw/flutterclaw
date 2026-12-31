@@ -59,9 +59,7 @@ class OpenModelsPage extends ConsumerWidget {
             text: words.accountsAboutOpenModels,
           ),
         ),
-        SliverToBoxAdapter(
-          child: OpenModelList(onUsed: () => onConnected(downloadedProviderId)),
-        ),
+        SliverToBoxAdapter(child: OpenModelList(onUsed: onConnected)),
         const SliverToBoxAdapter(child: OpenModelTraits()),
         const SliverSafeArea(top: false, sliver: SliverToBoxAdapter()),
       ],
@@ -85,8 +83,8 @@ class OpenModelTraits extends ConsumerWidget {
 class OpenModelList extends ConsumerWidget {
   const OpenModelList({this.onUsed, super.key});
 
-  /// Called when the agents have begun to use one.
-  final VoidCallback? onUsed;
+  /// Called when the agents have begun to use one, with its provider.
+  final ValueChanged<String>? onUsed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -94,6 +92,7 @@ class OpenModelList extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        BuiltInChoice(onUsed: onUsed),
         for (final model in models)
           _Model(
             key: ValueKey(model.id),
@@ -101,7 +100,7 @@ class OpenModelList extends ConsumerWidget {
             footer: model == models.last
                 ? context.words.accountsOpenModelsFrom
                 : null,
-            onUsed: onUsed,
+            onUsed: () => onUsed?.call(downloadedProviderId),
           ),
       ],
     );

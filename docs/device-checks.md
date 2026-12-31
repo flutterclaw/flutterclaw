@@ -370,7 +370,8 @@ Nobody has tried these on an iPhone yet. Set up an account and Telegram or Whats
 
 ## The AI of the phone
 
-89. An iPhone with Apple Intelligence turned off: **On this phone** says where to turn it on. Do it and come back: the page has **Use
+89. An iPhone with Apple Intelligence turned off: under **Models on this phone**, or under **On this phone** where nothing can be
+    downloaded, the app says where to turn it on. Do it and come back: the page has **Use
     Apple Intelligence** without a tap. Ask something, then “remind me tomorrow at 9”: the card for the permission comes, and the reminder is there.
 90. A long chat with it, 30 messages: it goes on and is summarized. In airplane mode it still answers.
 91. A phone with Gemini Nano that has not downloaded it: **Download** shows how far it is, also after leaving the page and coming

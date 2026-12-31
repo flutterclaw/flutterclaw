@@ -56,10 +56,20 @@ class _CompanyListState extends ConsumerState<CompanyList> {
     final home = <ProviderView>[];
     final onPhone = <ProviderView>[];
     final pair = planAndKeyOf(all);
+    final builtIn = all
+        .where((view) => companyOf(view.id).isBuiltIn)
+        .firstOrNull;
+    final hasDownloads = all.any((view) => companyOf(view.id).isDownloaded);
     for (final company in all) {
       // Its key is asked for on the page of the plan.
       if (company.isCustom || company.id == pair?.byKey.id) continue;
-      final also = company.id == pair?.plan.id ? pair?.byKey : null;
+      // The page of the downloaded models offers the built-in one as well.
+      if (companyOf(company.id).isBuiltIn && hasDownloads) continue;
+      final also = company.id == pair?.plan.id
+          ? pair?.byKey
+          : companyOf(company.id).isDownloaded
+          ? builtIn
+          : null;
       if (!_fits(company, also: also)) continue;
       if (companyOf(company.id).isOnPhone) {
         onPhone.add(company);
@@ -81,7 +91,11 @@ class _CompanyListState extends ConsumerState<CompanyList> {
         header: header,
         children: [
           for (final company in companies)
-            _CompanyRow(company, onTap: () => widget.onChosen(company.id)),
+            _CompanyRow(
+              company,
+              builtIn: companyOf(company.id).isDownloaded ? builtIn : null,
+              onTap: () => widget.onChosen(company.id),
+            ),
           if (withOwn)
             FcRow(
               title: words.accountsOwnServer,
@@ -173,15 +187,21 @@ class _Lede extends StatelessWidget {
 }
 
 class _CompanyRow extends StatelessWidget {
-  const _CompanyRow(this.company, {required this.onTap});
+  const _CompanyRow(this.company, {required this.onTap, this.builtIn});
 
   final ProviderView company;
   final VoidCallback onTap;
 
+  /// Set on the entry that stands for this one too.
+  final ProviderView? builtIn;
+
   @override
   Widget build(BuildContext context) {
     final words = context.words;
-    final summary = words.companySummary(company);
+    final summary = switch (builtIn) {
+      final own? => words.onPhoneSummary(own, company),
+      null => words.companySummary(company),
+    };
     return FcRow(
       leading: Mark.provider(company.id, name: company.name),
       title: company.name,

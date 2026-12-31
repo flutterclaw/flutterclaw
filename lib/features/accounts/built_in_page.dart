@@ -10,7 +10,10 @@ import '../../app/parts/step_header.dart';
 import '../../app/services/app_services.dart';
 import '../../app/services/built_in_ai.dart';
 import '../../app/state/live_watch.dart';
+import '../../local/this_phone.dart';
 import '../../words/words.dart';
+import 'account_facts.dart';
+import 'choose_model.dart';
 
 /// The second step for the AI that is built into the phone: what it is good for,
 /// and what is missing until it works.
@@ -94,6 +97,83 @@ class _BuiltInPageState extends ConsumerState<BuiltInPage> with Acting {
         if (!isReady) const SliverToBoxAdapter(child: BuiltInSetup()),
         const SliverToBoxAdapter(child: BuiltInTraits()),
         const SliverSafeArea(top: false, sliver: SliverToBoxAdapter()),
+      ],
+    );
+  }
+}
+
+/// The AI of the phone among the models that can be downloaded: the one that
+/// needs no download. Empty on a phone without one.
+class BuiltInChoice extends ConsumerStatefulWidget {
+  const BuiltInChoice({this.onUsed, super.key});
+
+  /// Called when the agents have begun to use it, with its provider.
+  final ValueChanged<String>? onUsed;
+
+  @override
+  ConsumerState<BuiltInChoice> createState() => _BuiltInChoiceState();
+}
+
+class _BuiltInChoiceState extends ConsumerState<BuiltInChoice> with Acting {
+  Future<void> _use(String model) => act(() async {
+    final phone = ref.read(thisPhoneProvider);
+    final isConnected = phone.accounts.all.value.any(
+      (account) => account.id == phoneProviderId && account.isConfigured,
+    );
+    if (!isConnected) await phone.accounts.connect(phoneProviderId);
+    if (!mounted) return;
+    await saveModels(
+      context,
+      phone,
+      (now) => now.using(ModelRef(phoneProviderId, model)),
+    );
+    if (!mounted) return;
+    FcHaptics.finished();
+    widget.onUsed?.call(phoneProviderId);
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.words;
+    final model = ref.watch(builtInProvider).model.watch(context);
+    if (model == null) return const SizedBox.shrink();
+    final isReady = model.readiness == PhoneModelReadiness.ready;
+    final isUsed =
+        ref.watch(thisPhoneProvider).accounts.models.watch(context).model ==
+        ModelRef(phoneProviderId, model.id);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FcSection(
+          footer: ref.watch(factsProvider).isAndroid
+              ? words.accountsBuiltInOpenText
+              : null,
+          children: [
+            FcRow(
+              title: model.name,
+              subtitle: [
+                words.accountsAboutBuiltIn,
+                if (isReady && !model.takesTools)
+                  words.accountsBuiltInNoToolsText,
+              ].join(' '),
+              icon: FcIcon.phone,
+            ),
+            if (isUsed && isReady)
+              FcRow(
+                title: words.pickModelInUse,
+                icon: FcIcon.check,
+                iconTone: FcTone.success,
+              )
+            else if (isReady)
+              FcButtonRow(
+                label: words.accountsBuiltInUse(model.name),
+                icon: FcIcon.check,
+                busy: isBusy(),
+                onPressed: () => unawaited(_use(model.id)),
+              ),
+          ],
+        ),
+        if (!isReady) const BuiltInSetup(),
       ],
     );
   }

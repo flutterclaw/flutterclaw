@@ -14,6 +14,7 @@ class FirstAccount extends StatelessWidget {
     required this.easiest,
     required this.others,
     this.builtIn,
+    this.downloaded,
     required this.onChosen,
     required this.onAll,
     required this.onClose,
@@ -25,6 +26,9 @@ class FirstAccount extends StatelessWidget {
 
   /// The AI of the phone itself, if it has one.
   final ProviderView? builtIn;
+
+  /// The models it can download. Their entry then stands for both.
+  final ProviderView? downloaded;
   final ValueChanged<String> onChosen;
 
   /// Shows all of them.
@@ -67,7 +71,17 @@ class FirstAccount extends StatelessWidget {
         if (easiest case final company?)
           group(words.accountsEasiest, [row(company)]),
         if (builtIn case final own?)
-          group(words.accountsOnThisPhone, [row(own)]),
+          group(words.accountsOnThisPhone, [
+            if (downloaded case final open?)
+              FcRow(
+                leading: Mark.provider(open.id, name: open.name),
+                title: open.name,
+                subtitle: words.onPhoneSummary(own, open),
+                onTap: () => onChosen(open.id),
+              )
+            else
+              row(own),
+          ]),
         if (others.isNotEmpty)
           group(words.accountsOtherChoices, [
             for (final one in others) row(one),

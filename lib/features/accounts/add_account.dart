@@ -150,6 +150,9 @@ class _AddAccountState extends ConsumerState<AddAccount> {
                       builtIn: all
                           .where((view) => companyOf(view.id).isBuiltIn)
                           .firstOrNull,
+                      downloaded: all
+                          .where((view) => companyOf(view.id).isDownloaded)
+                          .firstOrNull,
                       onChosen: choose,
                       onAll: () => setState(() => _wantsAll = true),
                       onClose: _close,

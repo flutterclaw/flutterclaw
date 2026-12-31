@@ -1,6 +1,7 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/app/services/built_in_ai.dart';
 import 'package:flutterclaw/app/services/open_models.dart';
 
 import 'accounts_world.dart';
@@ -109,6 +110,39 @@ void main() {
     await tester.tap(find.text(words.appDelete).last);
     await tester.pumpAndSettle();
     expect(app.openModels.calls, ['delete qwen3.5-4b']);
+  });
+
+  testWidgets('the AI built into the phone is one of them', (tester) async {
+    final app = _app({'qwen3.5-4b': const OpenModelReady()});
+    app.builtIn.has(PhoneModelReadiness.ready);
+    app.thisPhone.accounts.all.value = [
+      ...app.thisPhone.accounts.all.value,
+      accountNamed(
+        'phone',
+        'Gemini Nano',
+        auth: {ProviderAuth.none},
+        isConnected: false,
+        modelCount: 1,
+      ),
+    ];
+    await app.pump(tester, at: const Place(covers: [AddAccountCover()]));
+    // One entry for both.
+    expect(find.text('Gemini Nano'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text(_name),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text(_name));
+    await tester.pumpAndSettle();
+    expect(find.text('Qwen3.5 4B'), findsOneWidget);
+    await tester.shoot('accounts/open-models-built-in');
+    await tester.tap(find.text(words.accountsBuiltInUse('Gemini Nano')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(words.accountsForAllYes));
+    await tester.pumpAndSettle();
+    expect(app.thisPhone.calls, contains('connect phone'));
+    expect(app.thisPhone.accounts.models.value.model?.provider, 'phone');
   });
 
   testWidgets('an iPhone says that it needs the app on the screen', (
