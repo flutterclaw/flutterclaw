@@ -1364,7 +1364,7 @@ class WordsPl extends Words {
 
   @override
   String get accountsBuiltInToolsText =>
-      'Takich jak przypomnienia, kalendarz i wyszukiwanie w sieci. Jeśli chcesz więcej, wybierz inne AI.';
+      'Na przykład przypomnienia, kalendarz i wyszukiwanie w sieci, i często się w nich myli. Do tego wybierz inną AI.';
 
   @override
   String get accountsBuiltInNoTools => 'Tylko rozmawia';
@@ -1396,6 +1396,9 @@ class WordsPl extends Words {
 
   @override
   String get accountsOpenModelLong => 'Pamięta więcej z czatu';
+
+  @override
+  String get accountsOpenModelLarger => 'Większy niż E2B i wolniejszy';
 
   @override
   String get accountsOpenModelResume => 'Wznów pobieranie';
@@ -1440,6 +1443,14 @@ class WordsPl extends Words {
   @override
   String get accountsOpenModelDeleteText =>
       'Agenci, którzy go używają, nie mogą odpowiadać, dopóki nie pobierzesz go ponownie lub nie wybierzesz innego modelu.';
+
+  @override
+  String get accountsPhoneExperimental =>
+      'Wersja eksperymentalna. Modele w tym telefonie często mylą się przy działaniach, takich jak ustawienie przypomnienia czy szukanie w sieci. Telefon może się przy tym nagrzewać, więc trzymaj go w chłodnym i przewiewnym miejscu.';
+
+  @override
+  String get accountsOpenModelSmallText =>
+      'Popełnia więcej błędów i pamięta tylko ostatnią część czatu. Spośród nich tylko Gemma widzi obrazy.';
 
   @override
   String get accountsOpenModelsFrom =>

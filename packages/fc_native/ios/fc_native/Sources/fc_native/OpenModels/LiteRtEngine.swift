@@ -10,7 +10,9 @@
     init(_ model: OpenModel) throws {
       _ = litert_lm_set_min_log_level(kLiteRtLmLogSeverityError)
       var settings: OpaquePointer?
-      try Self.check(litert_lm_engine_settings_create(model.path, "gpu", nil, nil, &settings))
+      try Self.check(
+        litert_lm_engine_settings_create(
+          model.path, "gpu", model.seesImages ? "gpu" : nil, nil, &settings))
       defer { litert_lm_engine_settings_delete(settings) }
       try Self.check(
         litert_lm_engine_settings_set_max_num_tokens(settings, Int32(model.contextWindow)))

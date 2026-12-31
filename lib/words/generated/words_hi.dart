@@ -1348,7 +1348,7 @@ class WordsHi extends Words {
 
   @override
   String get accountsBuiltInToolsText =>
-      'जैसे रिमाइंडर, कैलेंडर और वेब खोज। ज़्यादा के लिए कोई दूसरा AI चुनें।';
+      'जैसे रिमाइंडर, कैलेंडर और वेब खोज, और इनमें अक्सर गलती करता है। इनके लिए दूसरा AI चुनें।';
 
   @override
   String get accountsBuiltInNoTools => 'सिर्फ़ बात करता है';
@@ -1380,6 +1380,9 @@ class WordsHi extends Words {
 
   @override
   String get accountsOpenModelLong => 'चैट का ज़्यादा हिस्सा याद रखता है';
+
+  @override
+  String get accountsOpenModelLarger => 'E2B से बड़ा और धीमा';
 
   @override
   String get accountsOpenModelResume => 'डाउनलोड जारी रखें';
@@ -1424,6 +1427,14 @@ class WordsHi extends Words {
   @override
   String get accountsOpenModelDeleteText =>
       'इसे इस्तेमाल करने वाले एजेंट तब तक जवाब नहीं दे सकते, जब तक आप इसे फिर से डाउनलोड न करें या दूसरा मॉडल न चुनें।';
+
+  @override
+  String get accountsPhoneExperimental =>
+      'प्रयोगात्मक। इस फ़ोन पर मौजूद मॉडल अक्सर काम गलत करते हैं, जैसे रिमाइंडर लगाना या वेब पर खोजना। इनके चलते समय फ़ोन गर्म हो सकता है, इसलिए इसे ठंडी और हवादार जगह पर रखें।';
+
+  @override
+  String get accountsOpenModelSmallText =>
+      'यह ज़्यादा गलतियाँ करता है और चैट का सिर्फ़ आख़िरी हिस्सा याद रखता है। इनमें से सिर्फ़ Gemma तस्वीरें देख सकता है।';
 
   @override
   String get accountsOpenModelsFrom =>

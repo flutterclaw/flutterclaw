@@ -1339,7 +1339,7 @@ class WordsEn extends Words {
 
   @override
   String get accountsBuiltInToolsText =>
-      'Such as reminders, the calendar and web search. For more, choose another AI.';
+      'Such as reminders, the calendar and web search, and often gets them wrong. For these, choose another AI.';
 
   @override
   String get accountsBuiltInNoTools => 'Only talks';
@@ -1371,6 +1371,9 @@ class WordsEn extends Words {
 
   @override
   String get accountsOpenModelLong => 'Remembers more of a chat';
+
+  @override
+  String get accountsOpenModelLarger => 'Larger than E2B, and slower';
 
   @override
   String get accountsOpenModelResume => 'Go on with the download';
@@ -1415,6 +1418,14 @@ class WordsEn extends Words {
   @override
   String get accountsOpenModelDeleteText =>
       'Agents that use it can’t answer until you download it again or choose another model.';
+
+  @override
+  String get accountsPhoneExperimental =>
+      'Experimental. Models on this phone often get actions wrong, such as setting a reminder or searching the web. The phone can get hot while they work, so keep it somewhere cool and airy.';
+
+  @override
+  String get accountsOpenModelSmallText =>
+      'It makes more mistakes and remembers only the latest part of a chat. Of these, only Gemma can see pictures.';
 
   @override
   String get accountsOpenModelsFrom =>

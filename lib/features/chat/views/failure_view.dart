@@ -180,7 +180,7 @@ class _FailureViewState extends ConsumerState<FailureView> {
       FailureKind.other => (
         words.chatFailOther(agent),
         switch (detail) {
-          final detail? when detail.isNotEmpty && detail.length <= 160 =>
+          final detail? when detail.isNotEmpty && detail.length <= 200 =>
             words.revealed(detail),
           _ => words.chatFailSafe,
         },

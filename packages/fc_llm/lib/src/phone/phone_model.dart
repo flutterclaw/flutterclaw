@@ -29,6 +29,7 @@ final class PhoneModelState {
     required this.readiness,
     required this.contextWindow,
     this.takesTools = true,
+    this.seesImages = false,
     this.provider = phoneProviderId,
   });
 
@@ -43,6 +44,12 @@ final class PhoneModelState {
   final int contextWindow;
   final bool takesTools;
 
+  /// Whether it can look at pictures, those of [pictureTypes].
+  final bool seesImages;
+
+  /// The formats its engine can open.
+  static const Set<String> pictureTypes = {'image/jpeg', 'image/png'};
+
   /// [phoneProviderId] or [downloadedProviderId].
   final String provider;
 
@@ -56,11 +63,19 @@ final class PhoneModelState {
       other.readiness == readiness &&
       other.contextWindow == contextWindow &&
       other.takesTools == takesTools &&
+      other.seesImages == seesImages &&
       other.provider == provider;
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, readiness, contextWindow, takesTools, provider);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    readiness,
+    contextWindow,
+    takesTools,
+    seesImages,
+    provider,
+  );
 
   @override
   String toString() => 'PhoneModelState($id, ${readiness.name})';
@@ -149,6 +164,7 @@ final class PhoneModelTurn {
     this.calls = const [],
     this.callId,
     this.toolName,
+    this.images = const [],
   });
 
   final LlmRole role;
@@ -160,6 +176,9 @@ final class PhoneModelTurn {
   /// Which call it is the result of, only in results.
   final String? callId;
   final String? toolName;
+
+  /// Files of the pictures that the user sent with it, for a model that sees.
+  final List<String> images;
 }
 
 @immutable

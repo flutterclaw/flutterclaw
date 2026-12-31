@@ -1330,7 +1330,7 @@ class WordsTh extends Words {
 
   @override
   String get accountsBuiltInToolsText =>
-      'เช่น การเตือนความจำ ปฏิทิน และการค้นหาเว็บ หากต้องการมากกว่านี้ ให้เลือก AI อื่น';
+      'เช่น การช่วยเตือน ปฏิทิน และการค้นหาเว็บ แต่มักทำผิดพลาด สำหรับงานเหล่านี้ให้เลือก AI อื่น';
 
   @override
   String get accountsBuiltInNoTools => 'พูดคุยได้อย่างเดียว';
@@ -1362,6 +1362,9 @@ class WordsTh extends Words {
 
   @override
   String get accountsOpenModelLong => 'จำเนื้อหาในแชทได้มากกว่า';
+
+  @override
+  String get accountsOpenModelLarger => 'ใหญ่กว่า E2B และช้ากว่า';
 
   @override
   String get accountsOpenModelResume => 'ดาวน์โหลดต่อ';
@@ -1406,6 +1409,14 @@ class WordsTh extends Words {
   @override
   String get accountsOpenModelDeleteText =>
       'เอเจนต์ที่ใช้โมเดลนี้จะตอบไม่ได้จนกว่าคุณจะดาวน์โหลดอีกครั้งหรือเลือกโมเดลอื่น';
+
+  @override
+  String get accountsPhoneExperimental =>
+      'อยู่ในขั้นทดลอง โมเดลบนโทรศัพท์นี้มักทำการดำเนินการผิดพลาด เช่น ตั้งการช่วยเตือนหรือค้นหาเว็บ โทรศัพท์อาจร้อนขณะโมเดลทำงาน ควรวางไว้ในที่เย็นและอากาศถ่ายเท';
+
+  @override
+  String get accountsOpenModelSmallText =>
+      'ผิดพลาดบ่อยกว่า และจำได้เฉพาะช่วงท้ายของแชท ในบรรดาโมเดลเหล่านี้ มีเพียง Gemma ที่มองเห็นรูปภาพได้';
 
   @override
   String get accountsOpenModelsFrom =>

@@ -69,6 +69,7 @@ BuiltInRequest _requestOf(PhoneModelRequest request, OpenModel? openModel) =>
             ],
             callId: turn.callId,
             toolName: turn.toolName,
+            images: turn.images,
           ),
       ],
       tools: [

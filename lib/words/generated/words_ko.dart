@@ -1298,7 +1298,7 @@ class WordsKo extends Words {
 
   @override
   String get accountsBuiltInToolsText =>
-      '미리 알림, 캘린더, 웹 검색 같은 도구예요. 더 많이 필요하면 다른 AI를 선택하세요.';
+      '리마인더, 캘린더, 웹 검색 등을 사용하지만 자주 틀립니다. 이런 작업에는 다른 AI를 선택하세요.';
 
   @override
   String get accountsBuiltInNoTools => '대화만 해요';
@@ -1329,6 +1329,9 @@ class WordsKo extends Words {
 
   @override
   String get accountsOpenModelLong => '채팅을 더 많이 기억함';
+
+  @override
+  String get accountsOpenModelLarger => 'E2B보다 크고 느림';
 
   @override
   String get accountsOpenModelResume => '이어서 다운로드';
@@ -1371,6 +1374,14 @@ class WordsKo extends Words {
   @override
   String get accountsOpenModelDeleteText =>
       '다시 다운로드하거나 다른 모델을 선택할 때까지 이 모델을 쓰는 에이전트는 답할 수 없어요.';
+
+  @override
+  String get accountsPhoneExperimental =>
+      '실험 단계입니다. 이 휴대전화의 모델은 리마인더 설정이나 웹 검색 같은 작업을 자주 틀립니다. 작동 중에 휴대전화가 뜨거워질 수 있으니 시원하고 통풍이 잘되는 곳에 두세요.';
+
+  @override
+  String get accountsOpenModelSmallText =>
+      '실수가 더 많고 채팅의 마지막 부분만 기억합니다. 이 중에서는 Gemma만 사진을 볼 수 있습니다.';
 
   @override
   String get accountsOpenModelsFrom =>

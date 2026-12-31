@@ -108,7 +108,7 @@ void main() {
   OpenModelState state() => models.all.value.single.state;
 
   test('what the catalog says fits together', () {
-    expect(openModelFiles.map((file) => file.id).toSet(), hasLength(3));
+    expect(openModelFiles.map((file) => file.id).toSet(), hasLength(4));
     for (final file in openModelFiles) {
       expect(file.sha256, hasLength(64));
       expect(file.uri.host, 'huggingface.co');
@@ -128,8 +128,10 @@ void main() {
     phone.ability = OpenModelAbility(isPossible: true, memoryBytes: 17);
     await models.look();
     expect(models.states.single.contextWindow, 9000);
-    final [large, _, long] = openModelFiles;
+    final [large, _, larger, long] = openModelFiles;
     expect(large.windowFor(8000000000), 0);
+    expect(larger.windowFor(7700000000), 0);
+    expect(larger.windowFor(11900000000), 16384);
     expect(long.windowFor(7700000000), 8192);
     expect(long.windowFor(11900000000), 32768);
   });

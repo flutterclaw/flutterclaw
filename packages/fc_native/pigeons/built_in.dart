@@ -60,6 +60,7 @@ class BuiltInTurn {
     required this.role,
     required this.text,
     required this.calls,
+    required this.images,
     this.callId,
     this.toolName,
   });
@@ -69,6 +70,9 @@ class BuiltInTurn {
   final List<BuiltInCall> calls;
   final String? callId;
   final String? toolName;
+
+  /// Files of pictures, only for an open model that sees them.
+  final List<String> images;
 }
 
 /// The model wants a tool to run. [argumentsJson] is an object.
@@ -106,6 +110,7 @@ class OpenModel {
     required this.cacheDirectory,
     required this.contextWindow,
     required this.looksAhead,
+    required this.seesImages,
     required this.topK,
     required this.topP,
     required this.temperature,
@@ -116,6 +121,9 @@ class OpenModel {
   /// Where the engine keeps what it has prepared for the graphics chip. It has to
   /// exist, and belongs to this model alone.
   final String cacheDirectory;
+
+  /// Whether the part of the model that looks at pictures is used.
+  final bool seesImages;
 
   /// Tokens for a question and its answer together.
   final int contextWindow;

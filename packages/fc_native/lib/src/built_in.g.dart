@@ -415,6 +415,7 @@ class BuiltInTurn {
     required this.calls,
     this.callId,
     this.toolName,
+    required this.images,
   });
 
   BuiltInRole role;
@@ -427,8 +428,11 @@ class BuiltInTurn {
 
   String? toolName;
 
+  /// Files of pictures, only for an open model that sees them.
+  List<String> images;
+
   List<Object?> _toList() {
-    return <Object?>[role, text, calls, callId, toolName];
+    return <Object?>[role, text, calls, callId, toolName, images];
   }
 
   Object encode() {
@@ -443,6 +447,7 @@ class BuiltInTurn {
       calls: (result[2]! as List<Object?>).cast<BuiltInCall>(),
       callId: result[3] as String?,
       toolName: result[4] as String?,
+      images: (result[5]! as List<Object?>).cast<String>(),
     );
   }
 
@@ -459,7 +464,8 @@ class BuiltInTurn {
         _deepEquals(text, other.text) &&
         _deepEquals(calls, other.calls) &&
         _deepEquals(callId, other.callId) &&
-        _deepEquals(toolName, other.toolName);
+        _deepEquals(toolName, other.toolName) &&
+        _deepEquals(images, other.images);
   }
 
   @override
@@ -468,7 +474,7 @@ class BuiltInTurn {
 
   @override
   String toString() {
-    return 'BuiltInTurn(role: $role, text: $text, calls: $calls, callId: $callId, toolName: $toolName)';
+    return 'BuiltInTurn(role: $role, text: $text, calls: $calls, callId: $callId, toolName: $toolName, images: $images)';
   }
 }
 
@@ -589,6 +595,7 @@ class OpenModel {
   OpenModel({
     required this.path,
     required this.cacheDirectory,
+    required this.seesImages,
     required this.contextWindow,
     required this.looksAhead,
     required this.topK,
@@ -601,6 +608,9 @@ class OpenModel {
   /// Where the engine keeps what it has prepared for the graphics chip. It has to
   /// exist, and belongs to this model alone.
   String cacheDirectory;
+
+  /// Whether the part of the model that looks at pictures is used.
+  bool seesImages;
 
   /// Tokens for a question and its answer together.
   int contextWindow;
@@ -619,6 +629,7 @@ class OpenModel {
     return <Object?>[
       path,
       cacheDirectory,
+      seesImages,
       contextWindow,
       looksAhead,
       topK,
@@ -636,11 +647,12 @@ class OpenModel {
     return OpenModel(
       path: result[0]! as String,
       cacheDirectory: result[1]! as String,
-      contextWindow: result[2]! as int,
-      looksAhead: result[3]! as bool,
-      topK: result[4]! as int,
-      topP: result[5]! as double,
-      temperature: result[6]! as double,
+      seesImages: result[2]! as bool,
+      contextWindow: result[3]! as int,
+      looksAhead: result[4]! as bool,
+      topK: result[5]! as int,
+      topP: result[6]! as double,
+      temperature: result[7]! as double,
     );
   }
 
@@ -655,6 +667,7 @@ class OpenModel {
     }
     return _deepEquals(path, other.path) &&
         _deepEquals(cacheDirectory, other.cacheDirectory) &&
+        _deepEquals(seesImages, other.seesImages) &&
         _deepEquals(contextWindow, other.contextWindow) &&
         _deepEquals(looksAhead, other.looksAhead) &&
         _deepEquals(topK, other.topK) &&
@@ -668,7 +681,7 @@ class OpenModel {
 
   @override
   String toString() {
-    return 'OpenModel(path: $path, cacheDirectory: $cacheDirectory, contextWindow: $contextWindow, looksAhead: $looksAhead, topK: $topK, topP: $topP, temperature: $temperature)';
+    return 'OpenModel(path: $path, cacheDirectory: $cacheDirectory, seesImages: $seesImages, contextWindow: $contextWindow, looksAhead: $looksAhead, topK: $topK, topP: $topP, temperature: $temperature)';
   }
 }
 

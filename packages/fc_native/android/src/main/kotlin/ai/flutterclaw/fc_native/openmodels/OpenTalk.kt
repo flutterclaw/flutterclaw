@@ -11,7 +11,7 @@ import org.json.JSONObject
 internal sealed interface OpenTalk {
     data class Rules(val text: String) : OpenTalk
 
-    data class Asked(val text: String) : OpenTalk
+    data class Asked(val text: String, val images: List<String> = emptyList()) : OpenTalk
 
     /** What the model said, and the tools it asked for with their arguments. */
     data class Said(val text: String, val calls: List<Pair<String, Map<String, Any?>>>) : OpenTalk
@@ -25,7 +25,7 @@ internal sealed interface OpenTalk {
             if (request.system.isNotEmpty()) add(Rules(request.system))
             for (turn in request.turns) {
                 when (turn.role) {
-                    BuiltInRole.USER -> add(Asked(turn.text))
+                    BuiltInRole.USER -> add(Asked(turn.text, turn.images))
 
                     BuiltInRole.ASSISTANT ->
                         add(Said(turn.text, turn.calls.map { it.name to plain(JSONObject(it.argumentsJson)) }))

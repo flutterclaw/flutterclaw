@@ -1,6 +1,7 @@
 import 'package:meta/meta.dart';
 
 import '../model/content.dart';
+import '../phone/phone_model.dart';
 import '../provider/profile.dart';
 import '../provider/provider.dart';
 
@@ -32,7 +33,10 @@ final class MediaRules {
           takesVideo: true,
           takesPdf: true,
         ),
-        WireFormat.phone => const MediaRules._(images: {}),
+        // Which of its models see is said by the phone, for each.
+        WireFormat.phone => const MediaRules._(
+          images: PhoneModelState.pictureTypes,
+        ),
         WireFormat.openAiChat => MediaRules._(
           images: _commonImages,
           audio: profile.audio,

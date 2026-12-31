@@ -1367,7 +1367,7 @@ class WordsUk extends Words {
 
   @override
   String get accountsBuiltInToolsText =>
-      'Наприклад, нагадування, календар і пошук в інтернеті. Якщо потрібно більше, виберіть інший ШІ.';
+      'Наприклад, нагадування, календар і пошук в інтернеті, але часто помиляється. Для цього виберіть інший ШІ.';
 
   @override
   String get accountsBuiltInNoTools => 'Лише розмовляє';
@@ -1399,6 +1399,9 @@ class WordsUk extends Words {
 
   @override
   String get accountsOpenModelLong => 'Пам’ятає більше з чату';
+
+  @override
+  String get accountsOpenModelLarger => 'Більша за E2B і повільніша';
 
   @override
   String get accountsOpenModelResume => 'Продовжити завантаження';
@@ -1443,6 +1446,14 @@ class WordsUk extends Words {
   @override
   String get accountsOpenModelDeleteText =>
       'Агенти, які її використовують, не зможуть відповідати, доки ви не завантажите її знову або не виберете іншу модель.';
+
+  @override
+  String get accountsPhoneExperimental =>
+      'Експериментально. Моделі на цьому телефоні часто помиляються в діях, наприклад коли створюють нагадування чи шукають в інтернеті. Під час їхньої роботи телефон може нагріватися, тож тримайте його в прохолодному провітрюваному місці.';
+
+  @override
+  String get accountsOpenModelSmallText =>
+      'Вона частіше помиляється й пам’ятає лише останню частину чату. З цих моделей бачити зображення вміє лише Gemma.';
 
   @override
   String get accountsOpenModelsFrom =>

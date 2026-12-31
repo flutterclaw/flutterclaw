@@ -1300,7 +1300,7 @@ class WordsJa extends Words {
 
   @override
   String get accountsBuiltInToolsText =>
-      'リマインダー、カレンダー、ウェブ検索などです。もっと使うには、別のAIを選んでください。';
+      'リマインダー、カレンダー、ウェブ検索などを使いますが、よく間違えます。これらには別のAIを選んでください。';
 
   @override
   String get accountsBuiltInNoTools => '会話のみ';
@@ -1331,6 +1331,9 @@ class WordsJa extends Words {
 
   @override
   String get accountsOpenModelLong => 'チャットをより長く覚えている';
+
+  @override
+  String get accountsOpenModelLarger => 'E2Bより大きく、動作は遅め';
 
   @override
   String get accountsOpenModelResume => 'ダウンロードを続ける';
@@ -1375,6 +1378,14 @@ class WordsJa extends Words {
   @override
   String get accountsOpenModelDeleteText =>
       'もう一度ダウンロードするか別のモデルを選ぶまで、このモデルを使うエージェントは回答できません。';
+
+  @override
+  String get accountsPhoneExperimental =>
+      '試験運用中です。このスマートフォン上のモデルは、リマインダーの設定やウェブ検索などの操作をよく間違えます。動作中はスマートフォンが熱くなることがあるため、涼しく風通しのよい場所に置いてください。';
+
+  @override
+  String get accountsOpenModelSmallText =>
+      '間違いが多めで、チャットの最後の部分しか覚えていません。この中で画像を見られるのは Gemma だけです。';
 
   @override
   String get accountsOpenModelsFrom =>

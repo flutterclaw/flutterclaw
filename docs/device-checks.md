@@ -386,5 +386,7 @@ Nobody has tried these on an iPhone yet. Set up an account and Telegram or Whats
     camera and a large game, then ask again: the model is loaded again.
 97. An iPhone with 12 GB, Gemma 4 E2B: go on with one chat until it is summarized. The app is not closed by iOS for
     its memory, and the wait for the first word at the end is bearable. Note it.
-98. Android with 8 GB or more: Qwen3.5 2B answers, also a message from a messenger while the app is closed.
-99. Delete a model that an agent uses: the storage of the phone is back, and the agent says that the model is not there.
+98. With Gemma 4 E2B: send a photo from the camera, held upright, and one from the library, and ask what is on them; then ask
+    one more question about the first. It answers about what is there, and iOS does not close the app for its memory.
+99. Android with 8 GB or more: Qwen3.5 2B answers, also a message from a messenger while the app is closed.
+100. Delete a model that an agent uses: the storage of the phone is back, and the agent says that the model is not there.

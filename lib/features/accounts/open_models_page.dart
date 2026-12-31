@@ -73,6 +73,7 @@ class OpenModelTraits extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => PhoneAiTraits(
     hasTools: true,
+    limits: context.words.accountsOpenModelSmallText,
     needsScreen: ref.watch(factsProvider).isAndroid
         ? null
         : context.words.accountsOpenModelsOpen,
@@ -92,6 +93,7 @@ class OpenModelList extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const PhoneAiWarning(),
         BuiltInChoice(onUsed: onUsed),
         for (final model in models)
           _Model(
@@ -180,6 +182,7 @@ class _ModelState extends ConsumerState<_Model> with Acting {
             switch (model.id) {
               'qwen3.5-4b' => words.accountsOpenModelBest,
               'qwen3.5-2b' => words.accountsOpenModelFast,
+              'gemma-4-e4b' => words.accountsOpenModelLarger,
               _ => words.accountsOpenModelLong,
             },
             words.bytes(model.bytes),

@@ -2251,7 +2251,7 @@ abstract class Words {
   /// No description provided for @accountsBuiltInToolsText.
   ///
   /// In en, this message translates to:
-  /// **'Such as reminders, the calendar and web search. For more, choose another AI.'**
+  /// **'Such as reminders, the calendar and web search, and often gets them wrong. For these, choose another AI.'**
   String get accountsBuiltInToolsText;
 
   /// The AI of the phone cannot use any abilities
@@ -2307,6 +2307,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Remembers more of a chat'**
   String get accountsOpenModelLong;
+
+  /// Under the name of the larger Gemma model
+  ///
+  /// In en, this message translates to:
+  /// **'Larger than E2B, and slower'**
+  String get accountsOpenModelLarger;
 
   /// Button. A part of the model is on the phone already
   ///
@@ -2373,6 +2379,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Agents that use it can’t answer until you download it again or choose another model.'**
   String get accountsOpenModelDeleteText;
+
+  /// A strip above the AI models that run on the phone itself
+  ///
+  /// In en, this message translates to:
+  /// **'Experimental. Models on this phone often get actions wrong, such as setting a reminder or searching the web. The phone can get hot while they work, so keep it somewhere cool and airy.'**
+  String get accountsPhoneExperimental;
+
+  /// What the downloaded models do less well. Gemma is the name of one of them
+  ///
+  /// In en, this message translates to:
+  /// **'It makes more mistakes and remembers only the latest part of a chat. Of these, only Gemma can see pictures.'**
+  String get accountsOpenModelSmallText;
 
   /// Below the list of models. Hugging Face is the company whose website has them
   ///

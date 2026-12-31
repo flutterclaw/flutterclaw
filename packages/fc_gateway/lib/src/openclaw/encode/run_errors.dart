@@ -17,7 +17,12 @@ String? errorKind(LlmFailure failure) => switch (failure) {
 JsonMap errorDetail(LlmException failure, {ModelRef? model}) => withoutNulls({
   'provider': failure.provider ?? model?.provider,
   'model': failure.model ?? model?.model,
-  'failoverReason': _reason(failure.failure),
+  // A model of the phone has no key and no sign-in that could be refused.
+  'failoverReason':
+      failure.failure == LlmFailure.notConfigured &&
+          isOnPhone(failure.provider ?? model?.provider ?? '')
+      ? 'unknown'
+      : _reason(failure.failure),
   'httpStatus': failure.status,
 });
 

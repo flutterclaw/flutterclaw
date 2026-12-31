@@ -77,7 +77,15 @@ String? _reason(MessageRecord? failure) {
   final name = failure?.displayData.str('failure');
   if (name == null) return null;
   final known = LlmFailure.values.where((value) => value.name == name);
-  return known.isEmpty ? name : failureCode(known.first);
+  return known.isEmpty
+      ? name
+      : failureCodeOf(
+          LlmException(
+            known.first,
+            '',
+            provider: failure?.displayData.str('provider'),
+          ),
+        );
 }
 
 /// The user message of the prompt and all up to the next one, oldest first.

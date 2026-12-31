@@ -94,6 +94,7 @@ class _BuiltInPageState extends ConsumerState<BuiltInPage> with Acting {
             text: words.accountsAboutBuiltIn,
           ),
         ),
+        const SliverToBoxAdapter(child: PhoneAiWarning()),
         if (!isReady) const SliverToBoxAdapter(child: BuiltInSetup()),
         const SliverToBoxAdapter(child: BuiltInTraits()),
         const SliverSafeArea(top: false, sliver: SliverToBoxAdapter()),
@@ -288,9 +289,36 @@ class BuiltInTraits extends ConsumerWidget {
   }
 }
 
+/// Said before somebody relies on an AI that works on the phone.
+class PhoneAiWarning extends StatelessWidget {
+  const PhoneAiWarning({super.key});
+
+  @override
+  Widget build(BuildContext context) => Inset(
+    top: FcSpace.x4,
+    child: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: FcSpace.form),
+        child: FcBanner(
+          tone: FcTone.info,
+          text: context.words.accountsPhoneExperimental,
+        ),
+      ),
+    ),
+  );
+}
+
 /// What can be expected of any AI that works on the phone.
 class PhoneAiTraits extends StatelessWidget {
-  const PhoneAiTraits({required this.hasTools, this.needsScreen, super.key});
+  const PhoneAiTraits({
+    required this.hasTools,
+    this.needsScreen,
+    this.limits,
+    super.key,
+  });
+
+  /// What it does less well, when not what a built-in one does.
+  final String? limits;
 
   /// Null while nobody knows.
   final bool? hasTools;
@@ -313,7 +341,7 @@ class PhoneAiTraits extends StatelessWidget {
         FcRow(
           icon: FcIcon.model,
           title: words.accountsBuiltInSmall,
-          subtitle: words.accountsBuiltInSmallText,
+          subtitle: limits ?? words.accountsBuiltInSmallText,
         ),
         if (hasTools case final hasTools?)
           FcRow(

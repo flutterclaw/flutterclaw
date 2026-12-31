@@ -176,7 +176,7 @@ JsonMap completePayload(
         providers: providers,
         model: turn.model,
       ),
-      'failure_reason': failureCode(failure.failure),
+      'failure_reason': failureCodeOf(failure, provider: turn.model?.provider),
       if (failure.partialText.isNotEmpty) 'partial': true,
     },
     'runtime_footer': ?standInLine(turn.standIn, say),

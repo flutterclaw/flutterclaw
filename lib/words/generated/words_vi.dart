@@ -1341,7 +1341,7 @@ class WordsVi extends Words {
 
   @override
   String get accountsBuiltInToolsText =>
-      'Chẳng hạn lời nhắc, lịch và tìm kiếm trên web. Nếu cần thêm, hãy chọn AI khác.';
+      'Như lời nhắc, lịch và tìm kiếm trên web, và thường làm sai. Với những việc này, hãy chọn AI khác.';
 
   @override
   String get accountsBuiltInNoTools => 'Chỉ trò chuyện';
@@ -1373,6 +1373,9 @@ class WordsVi extends Words {
 
   @override
   String get accountsOpenModelLong => 'Nhớ được nhiều hơn trong đoạn chat';
+
+  @override
+  String get accountsOpenModelLarger => 'Lớn hơn E2B và chậm hơn';
 
   @override
   String get accountsOpenModelResume => 'Tải tiếp';
@@ -1417,6 +1420,14 @@ class WordsVi extends Words {
   @override
   String get accountsOpenModelDeleteText =>
       'Trợ lý đang dùng mô hình này không thể trả lời cho đến khi bạn tải lại hoặc chọn mô hình khác.';
+
+  @override
+  String get accountsPhoneExperimental =>
+      'Đang thử nghiệm. Các mô hình trên điện thoại này thường làm sai thao tác, như đặt lời nhắc hoặc tìm trên web. Điện thoại có thể nóng lên khi các mô hình chạy, vì vậy hãy để máy ở nơi mát và thoáng.';
+
+  @override
+  String get accountsOpenModelSmallText =>
+      'Mắc nhiều lỗi hơn và chỉ nhớ phần mới nhất của cuộc trò chuyện. Trong số này, chỉ Gemma xem được hình ảnh.';
 
   @override
   String get accountsOpenModelsFrom =>

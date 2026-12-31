@@ -26,7 +26,7 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   **Advanced** as well.
 - **The AI of the phone.** Apple Intelligence and Gemini Nano can answer, on phones that have them: free, without an account,
   and without your chats going to an AI provider. They are small, so the app says before what they cannot do.
-- **Models on this phone.** Download Qwen3.5 4B, Qwen3.5 2B or Gemma 4 E2B, and your agents think with it on the phone itself:
+- **Models on this phone.** Download Qwen3.5 4B, Qwen3.5 2B, Gemma 4 E4B or Gemma 4 E2B, and your agents think with it on the phone itself:
   free, without an account and without internet. The app offers those your phone has the memory for, and measures how fast
   they are.
 - **Choosing a model** starts with the one in use, a few recommended ones with a reason each and those you used last, with

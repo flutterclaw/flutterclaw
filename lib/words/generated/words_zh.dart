@@ -1267,7 +1267,7 @@ class WordsZh extends Words {
   String get accountsBuiltInTools => '会使用少量工具';
 
   @override
-  String get accountsBuiltInToolsText => '例如提醒事项、日历和网页搜索。需要更多功能时，请选择其他 AI。';
+  String get accountsBuiltInToolsText => '例如提醒事项、日历和网页搜索，但经常出错。这些事请改用其他 AI。';
 
   @override
   String get accountsBuiltInNoTools => '只能对话';
@@ -1295,6 +1295,9 @@ class WordsZh extends Words {
 
   @override
   String get accountsOpenModelLong => '能记住更多对话内容';
+
+  @override
+  String get accountsOpenModelLarger => '比 E2B 更大，速度更慢';
 
   @override
   String get accountsOpenModelResume => '继续下载';
@@ -1336,6 +1339,14 @@ class WordsZh extends Words {
 
   @override
   String get accountsOpenModelDeleteText => '在你重新下载它或选择其他模型之前，使用它的智能体无法回答。';
+
+  @override
+  String get accountsPhoneExperimental =>
+      '实验性功能。这部手机上的模型在执行操作时经常出错，例如设置提醒或搜索网页。模型运行时手机可能发热，请把它放在阴凉通风的地方。';
+
+  @override
+  String get accountsOpenModelSmallText =>
+      '它出错更多，只记得聊天的最后一部分。这些模型中只有 Gemma 能看图片。';
 
   @override
   String get accountsOpenModelsFrom =>

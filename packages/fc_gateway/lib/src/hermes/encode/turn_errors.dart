@@ -32,6 +32,17 @@ String failureCode(LlmFailure failure) => switch (failure) {
   LlmFailure.cancelled || LlmFailure.unknown => 'unknown',
 };
 
+/// Like [failureCode]. A model of the phone has no key and no sign-in, so when
+/// it cannot answer, nobody has refused any.
+String failureCodeOf(LlmException failure, {String? provider}) {
+  final asked = failure.provider ?? provider;
+  return failure.failure == LlmFailure.notConfigured &&
+          asked != null &&
+          isOnPhone(asked)
+      ? 'unknown'
+      : failureCode(failure.failure);
+}
+
 /// Sending the same again would fail the same way.
 const Set<String> _isFinal = {
   'auth',
@@ -83,7 +94,7 @@ JsonMap errorSurface(
   required List<ProviderView> providers,
   ModelRef? model,
 }) {
-  final code = failureCode(failure.failure);
+  final code = failureCodeOf(failure, provider: model?.provider);
   final provider = failure.provider ?? model?.provider;
   final view = providers.where((view) => view.id == provider).firstOrNull;
   final name = failure.model ?? model?.model;

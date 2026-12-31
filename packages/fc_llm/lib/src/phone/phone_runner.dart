@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:fc_core/fc_core.dart';
 
@@ -100,7 +101,12 @@ PhoneModelRequest phoneRequestOf(RouteCall call) {
   return PhoneModelRequest(
     model: call.model.ref,
     system: request.system.full,
-    turns: _turnsOf(request.messages),
+    turns: _turnsOf(
+      request.messages,
+      seen: call.model.supportsImages
+          ? _latestPictures(request.messages)
+          : const {},
+    ),
     tools: [
       for (final tool in request.tools)
         PhoneModelTool(
@@ -114,20 +120,53 @@ PhoneModelRequest phoneRequestOf(RouteCall call) {
   );
 }
 
-List<PhoneModelTurn> _turnsOf(List<LlmMessage> messages) {
+/// How many pictures of a chat the model looks at. It reads them again before
+/// each answer, and each takes a part of its small window.
+const int _maxPictures = 2;
+
+/// The newest pictures the user sent.
+Set<MediaPart> _latestPictures(List<LlmMessage> messages) => Set.identity()
+  ..addAll(
+    [
+          for (final message in messages)
+            if (message.role == LlmRole.user)
+              for (final part in message.parts.whereType<MediaPart>())
+                if (PhoneModelState.pictureTypes.contains(part.mimeType)) part,
+        ].reversed
+        // A file that was deleted would fail the whole answer.
+        .where((part) => File(part.blob.path).existsSync())
+        .take(_maxPictures),
+  );
+
+List<PhoneModelTurn> _turnsOf(
+  List<LlmMessage> messages, {
+  required Set<MediaPart> seen,
+}) {
   final turns = <PhoneModelTurn>[];
   for (final message in messages) {
     switch (message.role) {
       case LlmRole.user:
-        final text = _textOf(message.parts);
+        final images = [
+          for (final part in message.parts.whereType<MediaPart>())
+            if (seen.contains(part)) part.blob.path,
+        ];
+        final text = _textOf([
+          for (final part in message.parts)
+            if (!seen.contains(part)) part,
+        ]);
         // The models of phones expect the two sides to take turns.
         if (turns.lastOrNull case PhoneModelTurn(
           role: LlmRole.user,
           text: final before,
+          images: final earlier,
         )) {
-          turns.last = PhoneModelTurn(LlmRole.user, '$before\n\n$text');
+          turns.last = PhoneModelTurn(
+            LlmRole.user,
+            [before, text].where((part) => part.isNotEmpty).join('\n\n'),
+            images: [...earlier, ...images],
+          );
         } else {
-          turns.add(PhoneModelTurn(LlmRole.user, text));
+          turns.add(PhoneModelTurn(LlmRole.user, text, images: images));
         }
       case LlmRole.assistant:
         final calls = [

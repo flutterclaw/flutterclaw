@@ -553,6 +553,8 @@ struct BuiltInTurn: Hashable, CustomStringConvertible {
   var calls: [BuiltInCall]
   var callId: String? = nil
   var toolName: String? = nil
+  /// Files of pictures, only for an open model that sees them.
+  var images: [String]
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -562,13 +564,15 @@ struct BuiltInTurn: Hashable, CustomStringConvertible {
     let calls = pigeonVar_list[2] as! [BuiltInCall]
     let callId: String? = nilOrValue(pigeonVar_list[3])
     let toolName: String? = nilOrValue(pigeonVar_list[4])
+    let images = pigeonVar_list[5] as! [String]
 
     return BuiltInTurn(
       role: role,
       text: text,
       calls: calls,
       callId: callId,
-      toolName: toolName
+      toolName: toolName,
+      images: images
     )
   }
   func toList() -> [Any?] {
@@ -578,13 +582,14 @@ struct BuiltInTurn: Hashable, CustomStringConvertible {
       calls,
       callId,
       toolName,
+      images,
     ]
   }
   static func == (lhs: BuiltInTurn, rhs: BuiltInTurn) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return BuiltInPigeonInternal.deepEquals(lhs.role, rhs.role) && BuiltInPigeonInternal.deepEquals(lhs.text, rhs.text) && BuiltInPigeonInternal.deepEquals(lhs.calls, rhs.calls) && BuiltInPigeonInternal.deepEquals(lhs.callId, rhs.callId) && BuiltInPigeonInternal.deepEquals(lhs.toolName, rhs.toolName)
+    return BuiltInPigeonInternal.deepEquals(lhs.role, rhs.role) && BuiltInPigeonInternal.deepEquals(lhs.text, rhs.text) && BuiltInPigeonInternal.deepEquals(lhs.calls, rhs.calls) && BuiltInPigeonInternal.deepEquals(lhs.callId, rhs.callId) && BuiltInPigeonInternal.deepEquals(lhs.toolName, rhs.toolName) && BuiltInPigeonInternal.deepEquals(lhs.images, rhs.images)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -594,10 +599,11 @@ struct BuiltInTurn: Hashable, CustomStringConvertible {
     BuiltInPigeonInternal.deepHash(value: calls, hasher: &hasher)
     BuiltInPigeonInternal.deepHash(value: callId, hasher: &hasher)
     BuiltInPigeonInternal.deepHash(value: toolName, hasher: &hasher)
+    BuiltInPigeonInternal.deepHash(value: images, hasher: &hasher)
   }
 
   public var description: String {
-    return "BuiltInTurn(role: \(String(describing: role)), text: \(String(describing: text)), calls: \(String(describing: calls)), callId: \(String(describing: callId)), toolName: \(String(describing: toolName)))"
+    return "BuiltInTurn(role: \(String(describing: role)), text: \(String(describing: text)), calls: \(String(describing: calls)), callId: \(String(describing: callId)), toolName: \(String(describing: toolName)), images: \(String(describing: images)))"
   }
 }
 
@@ -705,6 +711,8 @@ struct OpenModel: Hashable, CustomStringConvertible {
   /// Where the engine keeps what it has prepared for the graphics chip. It has to
   /// exist, and belongs to this model alone.
   var cacheDirectory: String
+  /// Whether the part of the model that looks at pictures is used.
+  var seesImages: Bool
   /// Tokens for a question and its answer together.
   var contextWindow: Int64
   /// Whether the file has a second, small model that guesses the next words.
@@ -719,15 +727,17 @@ struct OpenModel: Hashable, CustomStringConvertible {
   static func fromList(_ pigeonVar_list: [Any?]) -> OpenModel? {
     let path = pigeonVar_list[0] as! String
     let cacheDirectory = pigeonVar_list[1] as! String
-    let contextWindow = pigeonVar_list[2] as! Int64
-    let looksAhead = pigeonVar_list[3] as! Bool
-    let topK = pigeonVar_list[4] as! Int64
-    let topP = pigeonVar_list[5] as! Double
-    let temperature = pigeonVar_list[6] as! Double
+    let seesImages = pigeonVar_list[2] as! Bool
+    let contextWindow = pigeonVar_list[3] as! Int64
+    let looksAhead = pigeonVar_list[4] as! Bool
+    let topK = pigeonVar_list[5] as! Int64
+    let topP = pigeonVar_list[6] as! Double
+    let temperature = pigeonVar_list[7] as! Double
 
     return OpenModel(
       path: path,
       cacheDirectory: cacheDirectory,
+      seesImages: seesImages,
       contextWindow: contextWindow,
       looksAhead: looksAhead,
       topK: topK,
@@ -739,6 +749,7 @@ struct OpenModel: Hashable, CustomStringConvertible {
     return [
       path,
       cacheDirectory,
+      seesImages,
       contextWindow,
       looksAhead,
       topK,
@@ -750,13 +761,14 @@ struct OpenModel: Hashable, CustomStringConvertible {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return BuiltInPigeonInternal.deepEquals(lhs.path, rhs.path) && BuiltInPigeonInternal.deepEquals(lhs.cacheDirectory, rhs.cacheDirectory) && BuiltInPigeonInternal.deepEquals(lhs.contextWindow, rhs.contextWindow) && BuiltInPigeonInternal.deepEquals(lhs.looksAhead, rhs.looksAhead) && BuiltInPigeonInternal.deepEquals(lhs.topK, rhs.topK) && BuiltInPigeonInternal.deepEquals(lhs.topP, rhs.topP) && BuiltInPigeonInternal.deepEquals(lhs.temperature, rhs.temperature)
+    return BuiltInPigeonInternal.deepEquals(lhs.path, rhs.path) && BuiltInPigeonInternal.deepEquals(lhs.cacheDirectory, rhs.cacheDirectory) && BuiltInPigeonInternal.deepEquals(lhs.seesImages, rhs.seesImages) && BuiltInPigeonInternal.deepEquals(lhs.contextWindow, rhs.contextWindow) && BuiltInPigeonInternal.deepEquals(lhs.looksAhead, rhs.looksAhead) && BuiltInPigeonInternal.deepEquals(lhs.topK, rhs.topK) && BuiltInPigeonInternal.deepEquals(lhs.topP, rhs.topP) && BuiltInPigeonInternal.deepEquals(lhs.temperature, rhs.temperature)
   }
 
   func hash(into hasher: inout Hasher) {
     hasher.combine("OpenModel")
     BuiltInPigeonInternal.deepHash(value: path, hasher: &hasher)
     BuiltInPigeonInternal.deepHash(value: cacheDirectory, hasher: &hasher)
+    BuiltInPigeonInternal.deepHash(value: seesImages, hasher: &hasher)
     BuiltInPigeonInternal.deepHash(value: contextWindow, hasher: &hasher)
     BuiltInPigeonInternal.deepHash(value: looksAhead, hasher: &hasher)
     BuiltInPigeonInternal.deepHash(value: topK, hasher: &hasher)
@@ -765,7 +777,7 @@ struct OpenModel: Hashable, CustomStringConvertible {
   }
 
   public var description: String {
-    return "OpenModel(path: \(String(describing: path)), cacheDirectory: \(String(describing: cacheDirectory)), contextWindow: \(String(describing: contextWindow)), looksAhead: \(String(describing: looksAhead)), topK: \(String(describing: topK)), topP: \(String(describing: topP)), temperature: \(String(describing: temperature)))"
+    return "OpenModel(path: \(String(describing: path)), cacheDirectory: \(String(describing: cacheDirectory)), seesImages: \(String(describing: seesImages)), contextWindow: \(String(describing: contextWindow)), looksAhead: \(String(describing: looksAhead)), topK: \(String(describing: topK)), topP: \(String(describing: topP)), temperature: \(String(describing: temperature)))"
   }
 }
 

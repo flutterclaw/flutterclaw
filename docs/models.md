@@ -81,6 +81,7 @@ phone**. If it is not there, your phone does not have the memory.
 |---|---|---|---|
 | Qwen3.5 4B | 2.4 GB | 12 GB | The cleverest of them |
 | Qwen3.5 2B | 2 GB | 8 GB | The fastest of them |
+| Gemma 4 E4B | 3.5 GB | 12 GB | Larger than E2B, about half as fast |
 | Gemma 4 E2B | 2.5 GB | 8 GB | Remembers more of a chat |
 
 - The models come from Hugging Face. A download that you stop, or that breaks off, goes on where it was. On the phone a model
@@ -90,7 +91,8 @@ phone**. If it is not there, your phone does not have the memory.
   chat the first word then takes longer.
 - **Measure the speed** has the model write a few lines and says how many tokens it writes in a second.
 - What is said above about the AI of the phone is true of these too: they are smaller than the models of the companies, get at most
-  five tools, see no pictures, and no other model takes over by itself.
+  five tools, and no other model takes over by itself. Of them only Gemma sees pictures: the two newest JPEG or PNG ones you
+  sent. They are experimental: they often get actions wrong, such as setting a reminder or searching the web.
 - iOS lets one answer only while FlutterClaw is on the screen. On Android it also answers in the background.
 - **Delete** gives the room back. No backup has the models.
 

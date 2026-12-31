@@ -1391,7 +1391,7 @@
   "@accountsBuiltInTools": {
     "description": "The AI of the phone can use some abilities"
   },
-  "accountsBuiltInToolsText": "Such as reminders, the calendar and web search. For more, choose another AI.",
+  "accountsBuiltInToolsText": "Such as reminders, the calendar and web search, and often gets them wrong. For these, choose another AI.",
   "accountsBuiltInNoTools": "Only talks",
   "@accountsBuiltInNoTools": {
     "description": "The AI of the phone cannot use any abilities"
@@ -1416,6 +1416,10 @@
   },
   "accountsOpenModelFast": "The fastest of them",
   "accountsOpenModelLong": "Remembers more of a chat",
+  "accountsOpenModelLarger": "Larger than E2B, and slower",
+  "@accountsOpenModelLarger": {
+    "description": "Under the name of the larger Gemma model"
+  },
   "accountsOpenModelResume": "Go on with the download",
   "@accountsOpenModelResume": {
     "description": "Button. A part of the model is on the phone already"
@@ -1471,6 +1475,14 @@
     }
   },
   "accountsOpenModelDeleteText": "Agents that use it can’t answer until you download it again or choose another model.",
+  "accountsPhoneExperimental": "Experimental. Models on this phone often get actions wrong, such as setting a reminder or searching the web. The phone can get hot while they work, so keep it somewhere cool and airy.",
+  "@accountsPhoneExperimental": {
+    "description": "A strip above the AI models that run on the phone itself"
+  },
+  "accountsOpenModelSmallText": "It makes more mistakes and remembers only the latest part of a chat. Of these, only Gemma can see pictures.",
+  "@accountsOpenModelSmallText": {
+    "description": "What the downloaded models do less well. Gemma is the name of one of them"
+  },
   "accountsOpenModelsFrom": "The models come from Hugging Face. On the phone, a model can take twice as much room as its download. Use Wi-Fi.",
   "@accountsOpenModelsFrom": {
     "description": "Below the list of models. Hugging Face is the company whose website has them"

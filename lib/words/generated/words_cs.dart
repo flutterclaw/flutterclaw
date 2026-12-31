@@ -1356,7 +1356,7 @@ class WordsCs extends Words {
 
   @override
   String get accountsBuiltInToolsText =>
-      'Například připomínky, kalendář a hledání na webu. Pokud chcete víc, vyberte jinou AI.';
+      'Třeba připomínky, kalendář a hledání na webu, a často v nich chybuje. Na to zvolte jinou AI.';
 
   @override
   String get accountsBuiltInNoTools => 'Jen mluví';
@@ -1388,6 +1388,9 @@ class WordsCs extends Words {
 
   @override
   String get accountsOpenModelLong => 'Pamatuje si z chatu víc';
+
+  @override
+  String get accountsOpenModelLarger => 'Větší než E2B a pomalejší';
 
   @override
   String get accountsOpenModelResume => 'Pokračovat ve stahování';
@@ -1432,6 +1435,14 @@ class WordsCs extends Words {
   @override
   String get accountsOpenModelDeleteText =>
       'Agenti, kteří ho používají, nemohou odpovídat, dokud ho znovu nestáhnete nebo nevyberete jiný model.';
+
+  @override
+  String get accountsPhoneExperimental =>
+      'Experimentální. Modely v tomto telefonu často chybují při akcích, třeba když mají nastavit připomínku nebo hledat na webu. Telefon se při tom může zahřívat, nechte ho proto na chladném a vzdušném místě.';
+
+  @override
+  String get accountsOpenModelSmallText =>
+      'Dělá víc chyb a pamatuje si jen poslední část chatu. Obrázky z nich vidí jen Gemma.';
 
   @override
   String get accountsOpenModelsFrom =>

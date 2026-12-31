@@ -1347,7 +1347,7 @@ class WordsAr extends Words {
 
   @override
   String get accountsBuiltInToolsText =>
-      'مثل التذكيرات والتقويم والبحث في الويب. للمزيد، اختر ذكاءً اصطناعيًا آخر.';
+      'مثل التذكيرات والتقويم والبحث في الويب، وكثيرًا ما يخطئ فيها. لهذه الأمور اختر ذكاءً اصطناعيًا آخر.';
 
   @override
   String get accountsBuiltInNoTools => 'يتحدث فقط';
@@ -1379,6 +1379,9 @@ class WordsAr extends Words {
 
   @override
   String get accountsOpenModelLong => 'يتذكّر قدرًا أكبر من المحادثة';
+
+  @override
+  String get accountsOpenModelLarger => 'أكبر من E2B وأبطأ';
 
   @override
   String get accountsOpenModelResume => 'متابعة التنزيل';
@@ -1423,6 +1426,14 @@ class WordsAr extends Words {
   @override
   String get accountsOpenModelDeleteText =>
       'لا يستطيع الوكلاء الذين يستخدمونه الرد حتى تنزّله مرة أخرى أو تختار نموذجًا آخر.';
+
+  @override
+  String get accountsPhoneExperimental =>
+      'تجريبي. كثيرًا ما تخطئ النماذج على هذا الهاتف في تنفيذ الإجراءات، مثل ضبط تذكير أو البحث في الويب. قد يسخن الهاتف أثناء عملها، لذا أبقِه في مكان بارد وجيد التهوية.';
+
+  @override
+  String get accountsOpenModelSmallText =>
+      'يرتكب أخطاء أكثر ولا يتذكر سوى الجزء الأخير من المحادثة. من بين هذه النماذج، وحده Gemma يستطيع رؤية الصور.';
 
   @override
   String get accountsOpenModelsFrom =>

@@ -149,7 +149,10 @@ final class ModelRegistry implements ModelCatalog {
             name: state.name,
             contextWindow: state.contextWindow,
             supportsTools: state.takesTools,
-            fileTypes: const {},
+            inputs: {'text', if (state.seesImages) 'image'},
+            fileTypes: state.seesImages
+                ? PhoneModelState.pictureTypes
+                : const {},
           );
   }
 

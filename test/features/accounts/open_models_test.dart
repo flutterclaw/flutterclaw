@@ -45,6 +45,7 @@ void main() {
     final app = _app({});
     await app.pump(tester, at: _step);
     expect(find.text('Qwen3.5 4B'), findsOneWidget);
+    expect(find.text(words.accountsPhoneExperimental), findsOneWidget);
     await tester.shoot('accounts/open-models');
     await tester.tap(find.text(words.accountsBuiltInDownload).first);
     await tester.pump(const Duration(seconds: 1));

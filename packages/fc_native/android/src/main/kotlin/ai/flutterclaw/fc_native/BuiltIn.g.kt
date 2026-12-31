@@ -512,7 +512,9 @@ data class BuiltInTurn (
   val text: String,
   val calls: List<BuiltInCall>,
   val callId: String? = null,
-  val toolName: String? = null
+  val toolName: String? = null,
+  /** Files of pictures, only for an open model that sees them. */
+  val images: List<String>
 )
  {
   companion object {
@@ -522,7 +524,8 @@ data class BuiltInTurn (
       val calls = pigeonVar_list[2] as List<BuiltInCall>
       val callId = pigeonVar_list[3] as String?
       val toolName = pigeonVar_list[4] as String?
-      return BuiltInTurn(role, text, calls, callId, toolName)
+      val images = pigeonVar_list[5] as List<String>
+      return BuiltInTurn(role, text, calls, callId, toolName, images)
     }
   }
   fun toList(): List<Any?> {
@@ -532,6 +535,7 @@ data class BuiltInTurn (
       calls,
       callId,
       toolName,
+      images,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -542,7 +546,7 @@ data class BuiltInTurn (
       return true
     }
     val other = other as BuiltInTurn
-    return BuiltInPigeonUtils.deepEquals(this.role, other.role) && BuiltInPigeonUtils.deepEquals(this.text, other.text) && BuiltInPigeonUtils.deepEquals(this.calls, other.calls) && BuiltInPigeonUtils.deepEquals(this.callId, other.callId) && BuiltInPigeonUtils.deepEquals(this.toolName, other.toolName)
+    return BuiltInPigeonUtils.deepEquals(this.role, other.role) && BuiltInPigeonUtils.deepEquals(this.text, other.text) && BuiltInPigeonUtils.deepEquals(this.calls, other.calls) && BuiltInPigeonUtils.deepEquals(this.callId, other.callId) && BuiltInPigeonUtils.deepEquals(this.toolName, other.toolName) && BuiltInPigeonUtils.deepEquals(this.images, other.images)
   }
 
   override fun hashCode(): Int {
@@ -552,10 +556,11 @@ data class BuiltInTurn (
     result = 31 * result + BuiltInPigeonUtils.deepHash(this.calls)
     result = 31 * result + BuiltInPigeonUtils.deepHash(this.callId)
     result = 31 * result + BuiltInPigeonUtils.deepHash(this.toolName)
+    result = 31 * result + BuiltInPigeonUtils.deepHash(this.images)
     return result
   }
   override fun toString(): String {
-    return "BuiltInTurn(role=$role, text=$text, calls=$calls, callId=$callId, toolName=$toolName)"
+    return "BuiltInTurn(role=$role, text=$text, calls=$calls, callId=$callId, toolName=$toolName, images=$images)"
   }
 }
 
@@ -671,6 +676,8 @@ data class OpenModel (
    * exist, and belongs to this model alone.
    */
   val cacheDirectory: String,
+  /** Whether the part of the model that looks at pictures is used. */
+  val seesImages: Boolean,
   /** Tokens for a question and its answer together. */
   val contextWindow: Long,
   /** Whether the file has a second, small model that guesses the next words. */
@@ -685,18 +692,20 @@ data class OpenModel (
     fun fromList(pigeonVar_list: List<Any?>): OpenModel {
       val path = pigeonVar_list[0] as String
       val cacheDirectory = pigeonVar_list[1] as String
-      val contextWindow = pigeonVar_list[2] as Long
-      val looksAhead = pigeonVar_list[3] as Boolean
-      val topK = pigeonVar_list[4] as Long
-      val topP = pigeonVar_list[5] as Double
-      val temperature = pigeonVar_list[6] as Double
-      return OpenModel(path, cacheDirectory, contextWindow, looksAhead, topK, topP, temperature)
+      val seesImages = pigeonVar_list[2] as Boolean
+      val contextWindow = pigeonVar_list[3] as Long
+      val looksAhead = pigeonVar_list[4] as Boolean
+      val topK = pigeonVar_list[5] as Long
+      val topP = pigeonVar_list[6] as Double
+      val temperature = pigeonVar_list[7] as Double
+      return OpenModel(path, cacheDirectory, seesImages, contextWindow, looksAhead, topK, topP, temperature)
     }
   }
   fun toList(): List<Any?> {
     return listOf(
       path,
       cacheDirectory,
+      seesImages,
       contextWindow,
       looksAhead,
       topK,
@@ -712,13 +721,14 @@ data class OpenModel (
       return true
     }
     val other = other as OpenModel
-    return BuiltInPigeonUtils.deepEquals(this.path, other.path) && BuiltInPigeonUtils.deepEquals(this.cacheDirectory, other.cacheDirectory) && BuiltInPigeonUtils.deepEquals(this.contextWindow, other.contextWindow) && BuiltInPigeonUtils.deepEquals(this.looksAhead, other.looksAhead) && BuiltInPigeonUtils.deepEquals(this.topK, other.topK) && BuiltInPigeonUtils.deepEquals(this.topP, other.topP) && BuiltInPigeonUtils.deepEquals(this.temperature, other.temperature)
+    return BuiltInPigeonUtils.deepEquals(this.path, other.path) && BuiltInPigeonUtils.deepEquals(this.cacheDirectory, other.cacheDirectory) && BuiltInPigeonUtils.deepEquals(this.seesImages, other.seesImages) && BuiltInPigeonUtils.deepEquals(this.contextWindow, other.contextWindow) && BuiltInPigeonUtils.deepEquals(this.looksAhead, other.looksAhead) && BuiltInPigeonUtils.deepEquals(this.topK, other.topK) && BuiltInPigeonUtils.deepEquals(this.topP, other.topP) && BuiltInPigeonUtils.deepEquals(this.temperature, other.temperature)
   }
 
   override fun hashCode(): Int {
     var result = javaClass.hashCode()
     result = 31 * result + BuiltInPigeonUtils.deepHash(this.path)
     result = 31 * result + BuiltInPigeonUtils.deepHash(this.cacheDirectory)
+    result = 31 * result + BuiltInPigeonUtils.deepHash(this.seesImages)
     result = 31 * result + BuiltInPigeonUtils.deepHash(this.contextWindow)
     result = 31 * result + BuiltInPigeonUtils.deepHash(this.looksAhead)
     result = 31 * result + BuiltInPigeonUtils.deepHash(this.topK)
@@ -727,7 +737,7 @@ data class OpenModel (
     return result
   }
   override fun toString(): String {
-    return "OpenModel(path=$path, cacheDirectory=$cacheDirectory, contextWindow=$contextWindow, looksAhead=$looksAhead, topK=$topK, topP=$topP, temperature=$temperature)"
+    return "OpenModel(path=$path, cacheDirectory=$cacheDirectory, seesImages=$seesImages, contextWindow=$contextWindow, looksAhead=$looksAhead, topK=$topK, topP=$topP, temperature=$temperature)"
   }
 }
 

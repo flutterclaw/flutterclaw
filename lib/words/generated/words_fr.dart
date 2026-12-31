@@ -1360,7 +1360,7 @@ class WordsFr extends Words {
 
   @override
   String get accountsBuiltInToolsText =>
-      'Comme les rappels, le calendrier et la recherche web. Pour en avoir plus, choisissez une autre IA.';
+      'Comme les rappels, l’agenda et la recherche web, avec souvent des erreurs. Pour cela, choisissez une autre IA.';
 
   @override
   String get accountsBuiltInNoTools => 'Ne fait que parler';
@@ -1392,6 +1392,9 @@ class WordsFr extends Words {
 
   @override
   String get accountsOpenModelLong => 'Se souvient mieux d’une discussion';
+
+  @override
+  String get accountsOpenModelLarger => 'Plus grand qu’E2B et plus lent';
 
   @override
   String get accountsOpenModelResume => 'Reprendre le téléchargement';
@@ -1436,6 +1439,14 @@ class WordsFr extends Words {
   @override
   String get accountsOpenModelDeleteText =>
       'Les agents qui l’utilisent ne peuvent plus répondre tant que vous ne le téléchargez pas à nouveau ou ne choisissez pas un autre modèle.';
+
+  @override
+  String get accountsPhoneExperimental =>
+      'Expérimental. Les modèles sur ce téléphone se trompent souvent dans les actions, comme créer un rappel ou chercher sur le web. Le téléphone peut chauffer pendant qu’ils travaillent : laissez-le dans un endroit frais et aéré.';
+
+  @override
+  String get accountsOpenModelSmallText =>
+      'Il fait plus d’erreurs et ne retient que la dernière partie d’une discussion. Parmi ceux-ci, seul Gemma peut voir les images.';
 
   @override
   String get accountsOpenModelsFrom =>

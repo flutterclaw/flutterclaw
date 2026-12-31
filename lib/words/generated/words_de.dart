@@ -1353,7 +1353,7 @@ class WordsDe extends Words {
 
   @override
   String get accountsBuiltInToolsText =>
-      'Zum Beispiel Erinnerungen, den Kalender und die Websuche. Für mehr wähle eine andere KI.';
+      'Etwa Erinnerungen, Kalender und Websuche, oft aber fehlerhaft. Wähle dafür eine andere KI.';
 
   @override
   String get accountsBuiltInNoTools => 'Kann nur reden';
@@ -1385,6 +1385,9 @@ class WordsDe extends Words {
 
   @override
   String get accountsOpenModelLong => 'Merkt sich mehr von einem Chat';
+
+  @override
+  String get accountsOpenModelLarger => 'Größer als E2B und langsamer';
 
   @override
   String get accountsOpenModelResume => 'Weiter herunterladen';
@@ -1429,6 +1432,14 @@ class WordsDe extends Words {
   @override
   String get accountsOpenModelDeleteText =>
       'Agenten, die es verwenden, können erst wieder antworten, wenn du es noch einmal lädst oder ein anderes Modell auswählst.';
+
+  @override
+  String get accountsPhoneExperimental =>
+      'Experimentell. Modelle auf diesem Telefon machen bei Aktionen oft Fehler, etwa bei Erinnerungen oder der Websuche. Das Telefon kann dabei heiß werden. Lass es an einem kühlen, luftigen Ort.';
+
+  @override
+  String get accountsOpenModelSmallText =>
+      'Er macht mehr Fehler und merkt sich nur den letzten Teil eines Chats. Von diesen kann nur Gemma Bilder sehen.';
 
   @override
   String get accountsOpenModelsFrom =>

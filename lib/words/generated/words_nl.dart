@@ -1353,7 +1353,7 @@ class WordsNl extends Words {
 
   @override
   String get accountsBuiltInToolsText =>
-      'Zoals herinneringen, de agenda en zoeken op het web. Kies voor meer een andere AI.';
+      'Zoals herinneringen, de agenda en zoeken op het web, en dat gaat vaak fout. Kies daarvoor een andere AI.';
 
   @override
   String get accountsBuiltInNoTools => 'Kan alleen praten';
@@ -1385,6 +1385,9 @@ class WordsNl extends Words {
 
   @override
   String get accountsOpenModelLong => 'Onthoudt meer van een chat';
+
+  @override
+  String get accountsOpenModelLarger => 'Groter dan E2B, en langzamer';
 
   @override
   String get accountsOpenModelResume => 'Verder downloaden';
@@ -1429,6 +1432,14 @@ class WordsNl extends Words {
   @override
   String get accountsOpenModelDeleteText =>
       'Agents die dit model gebruiken, kunnen pas weer antwoorden als je het opnieuw downloadt of een ander model kiest.';
+
+  @override
+  String get accountsPhoneExperimental =>
+      'Experimenteel. Modellen op deze telefoon voeren acties vaak fout uit, zoals een herinnering instellen of op het web zoeken. De telefoon kan warm worden terwijl ze werken, dus leg hem op een koele, luchtige plek.';
+
+  @override
+  String get accountsOpenModelSmallText =>
+      'Het maakt meer fouten en onthoudt alleen het laatste deel van een chat. Hiervan kan alleen Gemma afbeeldingen zien.';
 
   @override
   String get accountsOpenModelsFrom =>

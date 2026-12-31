@@ -35,7 +35,7 @@ struct OpenTalk: Sendable, Equatable {
       addResults()
       messages.append(
         turn.role == .user
-          ? Self.message("user", Self.text(turn.text))
+          ? Self.message("user", Self.content(turn))
           : Self.message("assistant", Self.text(turn.text), calls: turn.calls))
     }
     addResults()
@@ -62,6 +62,13 @@ struct OpenTalk: Sendable, Equatable {
     }
     let ending = asked.isEmpty ? "" : ",\"tool_calls\":[\(asked.joined(separator: ","))]"
     return "{\"role\":\"\(role)\",\"content\":[\(content)]\(ending)}"
+  }
+
+  /// The pictures go first, as the models were taught.
+  private static func content(_ turn: BuiltInTurn) -> String {
+    (turn.images.map { "{\"type\":\"image\",\"path\":\(quoted($0))}" } + [text(turn.text)])
+      .filter { !$0.isEmpty }
+      .joined(separator: ",")
   }
 
   private static func text(_ text: String) -> String {

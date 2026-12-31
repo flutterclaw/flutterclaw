@@ -1347,7 +1347,7 @@ class WordsEs extends Words {
 
   @override
   String get accountsBuiltInToolsText =>
-      'Como recordatorios, el calendario y la búsqueda web. Para más, elige otra IA.';
+      'Como recordatorios, el calendario y la búsqueda web, y a menudo falla con ellas. Para eso, elige otra IA.';
 
   @override
   String get accountsBuiltInNoTools => 'Solo conversa';
@@ -1379,6 +1379,9 @@ class WordsEs extends Words {
 
   @override
   String get accountsOpenModelLong => 'Recuerda más de un chat';
+
+  @override
+  String get accountsOpenModelLarger => 'Más grande que E2B y más lento';
 
   @override
   String get accountsOpenModelResume => 'Seguir con la descarga';
@@ -1423,6 +1426,14 @@ class WordsEs extends Words {
   @override
   String get accountsOpenModelDeleteText =>
       'Los agentes que lo usan no pueden responder hasta que lo descargues de nuevo o elijas otro modelo.';
+
+  @override
+  String get accountsPhoneExperimental =>
+      'Experimental. Los modelos en este teléfono suelen fallar al hacer acciones, como crear un recordatorio o buscar en la web. El teléfono puede calentarse mientras trabajan, así que déjalo en un lugar fresco y ventilado.';
+
+  @override
+  String get accountsOpenModelSmallText =>
+      'Comete más errores y solo recuerda la última parte de un chat. De estos, solo Gemma puede ver imágenes.';
 
   @override
   String get accountsOpenModelsFrom =>

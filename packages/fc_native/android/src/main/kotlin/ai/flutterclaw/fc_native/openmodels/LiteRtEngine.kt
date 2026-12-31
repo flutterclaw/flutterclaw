@@ -51,6 +51,7 @@ internal class LiteRtEngine(model: OpenModel) : OpenEngine {
         EngineConfig(
             modelPath = model.path,
             backend = backend,
+            visionBackend = if (model.seesImages) backend else null,
             maxNumTokens = model.contextWindow.toInt(),
             cacheDir = model.cacheDirectory,
             // Guessing pays less in other languages than English. It stops where it does not pay.
@@ -130,7 +131,13 @@ internal class LiteRtEngine(model: OpenModel) : OpenEngine {
 private fun messageOf(part: OpenTalk) = when (part) {
     is OpenTalk.Rules -> Message.system(part.text)
 
-    is OpenTalk.Asked -> Message.user(part.text)
+    is OpenTalk.Asked -> Message.user(
+        // The pictures go first, as the models were taught.
+        Contents.of(
+            part.images.map { Content.ImageFile(it) } +
+                listOfNotNull(part.text.takeIf { it.isNotEmpty() || part.images.isEmpty() }?.let { Content.Text(it) }),
+        ),
+    )
 
     is OpenTalk.Said -> Message.model(
         if (part.text.isEmpty()) Contents.of(emptyList()) else Contents.of(part.text),

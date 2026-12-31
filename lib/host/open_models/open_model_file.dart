@@ -18,6 +18,7 @@ final class OpenModelFile {
     this.origin = 'https://huggingface.co',
     this.looksAheadOnApple = false,
     this.looksAheadOnAndroid = false,
+    this.seesImages = false,
   });
 
   final String id;
@@ -46,6 +47,10 @@ final class OpenModelFile {
   /// words.
   final bool looksAheadOnApple;
   final bool looksAheadOnAndroid;
+
+  /// Whether its file has the part that looks at pictures. Those of Qwen3.5
+  /// that we use have the part for text alone.
+  final bool seesImages;
 
   /// The largest window that a phone with [memory] bytes has room for.
   int windowFor(int memory) => [
@@ -97,6 +102,23 @@ const List<OpenModelFile> openModelFiles = [
     looksAheadOnAndroid: true,
   ),
   OpenModelFile(
+    id: 'gemma-4-e4b',
+    name: 'Gemma 4 E4B',
+    maker: 'Google',
+    repository: 'litert-community/gemma-4-E4B-it-litert-lm',
+    revision: 'b36a48015f01c40eb6f973fc4dd3b7e67d1f734e',
+    file: 'gemma-4-E4B-it.litertlm',
+    bytes: 3486040064,
+    sha256: '5fe10535721076d52470ace26f54952b1648fbbaf5e56f707e5432a74dc5bd1d',
+    // Its weights take twice the memory of those of E2B, so it reads half as
+    // much at a time.
+    windows: {11 * _gigabyte: 16384},
+    topK: 64,
+    topP: 0.95,
+    temperature: 1,
+    seesImages: true,
+  ),
+  OpenModelFile(
     id: 'gemma-4-e2b',
     name: 'Gemma 4 E2B',
     maker: 'Google',
@@ -115,5 +137,6 @@ const List<OpenModelFile> openModelFiles = [
     topP: 0.95,
     temperature: 1,
     looksAheadOnAndroid: true,
+    seesImages: true,
   ),
 ];

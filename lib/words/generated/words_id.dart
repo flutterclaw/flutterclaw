@@ -1349,7 +1349,7 @@ class WordsId extends Words {
 
   @override
   String get accountsBuiltInToolsText =>
-      'Seperti pengingat, kalender, dan pencarian web. Untuk lebih banyak, pilih AI lain.';
+      'Seperti pengingat, kalender, dan pencarian web, dan sering keliru. Untuk ini, pilih AI lain.';
 
   @override
   String get accountsBuiltInNoTools => 'Hanya bisa mengobrol';
@@ -1381,6 +1381,10 @@ class WordsId extends Words {
 
   @override
   String get accountsOpenModelLong => 'Mengingat lebih banyak dari chat';
+
+  @override
+  String get accountsOpenModelLarger =>
+      'Lebih besar dari E2B, dan lebih lambat';
 
   @override
   String get accountsOpenModelResume => 'Lanjutkan unduhan';
@@ -1425,6 +1429,14 @@ class WordsId extends Words {
   @override
   String get accountsOpenModelDeleteText =>
       'Agen yang menggunakannya tidak bisa menjawab sampai Anda mengunduhnya lagi atau memilih model lain.';
+
+  @override
+  String get accountsPhoneExperimental =>
+      'Eksperimental. Model di ponsel ini sering keliru saat melakukan tindakan, seperti membuat pengingat atau mencari di web. Ponsel bisa menjadi panas saat model bekerja, jadi letakkan di tempat yang sejuk dan berventilasi.';
+
+  @override
+  String get accountsOpenModelSmallText =>
+      'Lebih sering keliru dan hanya mengingat bagian terakhir obrolan. Dari semua ini, hanya Gemma yang bisa melihat gambar.';
 
   @override
   String get accountsOpenModelsFrom =>

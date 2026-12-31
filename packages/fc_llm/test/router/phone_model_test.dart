@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_llm/testing.dart';
@@ -128,6 +130,104 @@ void main() {
           ),
         ),
       );
+    });
+  });
+
+  group('pictures', () {
+    late Directory folder;
+    setUp(() {
+      folder = Directory.systemTemp.createTempSync('fc_pictures');
+      addTearDown(() => folder.deleteSync(recursive: true));
+    });
+
+    MediaPart file(String name, [String mimeType = 'image/jpeg']) {
+      final path = '${folder.path}/$name';
+      File(path).writeAsBytesSync([1]);
+      return MediaPart(
+        mimeType: mimeType,
+        name: name,
+        blob: BlobRef(path: path, sha256: name, bytes: 1),
+      );
+    }
+
+    Future<List<PhoneModelTurn>> asked(
+      List<LlmMessage> messages, {
+      bool sees = true,
+    }) async {
+      final phone = FakePhoneModel()
+        ..state = null
+        ..downloadable = [
+          PhoneModelState(
+            id: 'eyes',
+            name: 'Eyes',
+            readiness: PhoneModelReadiness.ready,
+            contextWindow: 8192,
+            seesImages: sees,
+            provider: downloadedProviderId,
+          ),
+        ];
+      final info = downloadedProviderInfo(phone.downloadable);
+      final harness = Harness(
+        providers: [
+          ProviderConfig(
+            id: info.id,
+            name: info.name,
+            baseUrl: info.baseUrl,
+            wire: info.wire,
+            isLocal: true,
+          ),
+        ],
+        credentials: [],
+        phoneModel: phone,
+      );
+      addTearDown(harness.close);
+      await harness.run(
+        ask([const ModelRef(downloadedProviderId, 'eyes')], messages: messages),
+      );
+      return phone.requests.single.turns;
+    }
+
+    test('go by their files to a model that sees', () async {
+      final photo = file('cat.jpg');
+      final turns = await asked([
+        LlmMessage(LlmRole.user, [const TextPart('What is this?'), photo]),
+      ]);
+      expect(turns.single.images, [photo.blob.path]);
+      expect(turns.single.text, 'What is this?');
+    });
+
+    test('are only named to a model that does not see', () async {
+      final turns = await asked([
+        LlmMessage(LlmRole.user, [file('cat.jpg')]),
+      ], sees: false);
+      expect(turns.single.images, isEmpty);
+      expect(turns.single.text, contains('cat.jpg'));
+    });
+
+    test('of another format, or gone, are only named', () async {
+      final gone = file('gone.jpg');
+      File(gone.blob.path).deleteSync();
+      final turns = await asked([
+        LlmMessage(LlmRole.user, [file('a.heic', 'image/heic'), gone]),
+      ]);
+      expect(turns.single.images, isEmpty);
+      expect(turns.single.text, contains('gone.jpg'));
+    });
+
+    test('only the newest two are looked at', () async {
+      final photos = [file('1.jpg'), file('2.jpg'), file('3.jpg')];
+      final turns = await asked([
+        for (final photo in photos) ...[
+          LlmMessage(LlmRole.user, [photo]),
+          const LlmMessage(LlmRole.assistant, [TextPart('Nice.')]),
+        ],
+        const LlmMessage(LlmRole.user, [TextPart('And now?')]),
+      ]);
+      expect(
+        [for (final turn in turns) ...turn.images],
+        [photos[1].blob.path, photos[2].blob.path],
+      );
+      expect(turns.first.text, contains('1.jpg'));
     });
   });
 

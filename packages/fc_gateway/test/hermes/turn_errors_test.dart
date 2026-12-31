@@ -56,6 +56,22 @@ void main() {
     );
   });
 
+  test('a model of the phone that cannot answer is no refused sign-in', () {
+    for (final id in [phoneProviderId, downloadedProviderId]) {
+      final away = LlmException(
+        LlmFailure.notConfigured,
+        'The app is not on the screen',
+        provider: id,
+      );
+      final surface = errorSurface(away, providers: const []);
+      expect(surface['layer'], 'provider');
+      expect(surface['code'], 'unknown');
+      expect(surface['retryable'], isTrue);
+      expect(failureCodeOf(away), 'unknown');
+    }
+    expect(failureCodeOf(refused), 'auth');
+  });
+
   test(
     'a chat that is loaded says the same about it as its event did',
     () async {

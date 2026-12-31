@@ -1356,7 +1356,7 @@ class WordsTr extends Words {
 
   @override
   String get accountsBuiltInToolsText =>
-      'Anımsatıcılar, takvim ve web araması gibi. Daha fazlası için başka bir yapay zekâ seçin.';
+      'Hatırlatıcılar, takvim ve web araması gibi, ama sıkça yanlış yapar. Bunlar için başka bir yapay zekâ seçin.';
 
   @override
   String get accountsBuiltInNoTools => 'Yalnızca konuşur';
@@ -1388,6 +1388,9 @@ class WordsTr extends Words {
 
   @override
   String get accountsOpenModelLong => 'Sohbetin daha fazlasını hatırlar';
+
+  @override
+  String get accountsOpenModelLarger => 'E2B’den büyük ve daha yavaş';
 
   @override
   String get accountsOpenModelResume => 'İndirmeye devam et';
@@ -1432,6 +1435,14 @@ class WordsTr extends Words {
   @override
   String get accountsOpenModelDeleteText =>
       'Onu kullanan ajanlar, siz onu yeniden indirene veya başka bir model seçene kadar yanıt veremez.';
+
+  @override
+  String get accountsPhoneExperimental =>
+      'Deneysel. Bu telefondaki modeller, hatırlatıcı kurmak veya web’de arama yapmak gibi işlemleri sıkça yanlış yapar. Çalışırlarken telefon ısınabilir; onu serin ve havadar bir yerde tutun.';
+
+  @override
+  String get accountsOpenModelSmallText =>
+      'Daha çok hata yapar ve bir sohbetin yalnızca son kısmını hatırlar. Bunlardan yalnızca Gemma resimleri görebilir.';
 
   @override
   String get accountsOpenModelsFrom =>

@@ -74,6 +74,7 @@ final class PhoneOpenModels implements OpenModels {
           _ => PhoneModelReadiness.loading,
         },
         contextWindow: file.windowFor(_memory),
+        seesImages: file.seesImages,
         provider: downloadedProviderId,
       );
 
@@ -287,6 +288,7 @@ final class PhoneOpenModels implements OpenModels {
         path: _store.fileOf(file).path,
         cacheDirectory: prepared.path,
         contextWindow: file.windowFor(_memory),
+        seesImages: file.seesImages,
         looksAhead: _isAndroid
             ? file.looksAheadOnAndroid
             : file.looksAheadOnApple,
