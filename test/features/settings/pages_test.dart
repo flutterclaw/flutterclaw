@@ -19,7 +19,7 @@ import 'package:flutterclaw/features/settings/log_page.dart';
 import 'package:flutterclaw/features/settings/settings_page.dart';
 import 'package:flutterclaw/features/settings/voice_preferences.dart';
 import 'package:flutterclaw/local/this_phone.dart';
-import 'package:flutterclaw/words/words.dart' show MeasureWords;
+import 'package:flutterclaw/words/words.dart' show MeasureWords, Words;
 import 'package:logging/logging.dart' show Level;
 
 import '../../support/app_harness.dart';
@@ -307,6 +307,19 @@ void main() {
       await tester.pumpAndSettle();
       expect(row('Ask for the fingerprint'), findsOneWidget);
     });
+  });
+
+  testWidgets('with only downloaded models, all of it is here', (tester) async {
+    final words = await Words.delegate.load(const Locale('en'));
+    await _open(
+      tester,
+      const PrivacySpot(),
+      arrange: (app) => app.thisPhone.accounts.all.value = [
+        accountNamed('downloaded', 'Models on this phone', isConnected: true),
+      ],
+    );
+    expect(find.text(words.settingsPrivacyHeadlineAllHere), findsOneWidget);
+    expect(find.text(words.settingsPrivacyOpenModels), findsOneWidget);
   });
 
   group('deleting everything', () {

@@ -230,6 +230,12 @@ final class PhoneOpenModels implements OpenModels {
     }
   }
 
+  Future<void> deleteAll() async {
+    for (final file in _able) {
+      await delete(file.id);
+    }
+  }
+
   @override
   Future<OpenModelPace> measure(String id) async {
     OpenModelSpeed? speed;

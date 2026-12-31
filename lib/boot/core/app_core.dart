@@ -421,6 +421,7 @@ final class AppCore {
       'shared files': shared.clear,
       'pictures from the web': _pictures.clear,
       'speech model': parts.ownRecognition.turnOff,
+      'open models': host.openModels.deleteAll,
     };
     for (final MapEntry(key: name, value: forget) in steps.entries) {
       try {

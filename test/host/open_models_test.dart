@@ -224,6 +224,13 @@ void main() {
     expect((state() as OpenModelMissing).done, 0);
   });
 
+  test('goes with everything else that is deleted', () async {
+    await models.fetch(id);
+    await models.deleteAll();
+    expect(directory.listSync(), isEmpty);
+    expect(state(), isA<OpenModelMissing>());
+  });
+
   group('an answer', () {
     ModelsOnPhone all() {
       final builtIn = PhoneBuiltIn(phone, isAndroid: false);
