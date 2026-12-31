@@ -265,10 +265,11 @@
             tools:node="remove" />
 
         <!-- ML Kit, which finds codes in pictures and leads to Gemini Nano, counts how it is used and
-             sends that to Google. Without this part nothing is kept and nothing is sent. -->
+             sends that to Google. Without this part nothing is kept and nothing is sent. The class is in a library of ML Kit. -->
         <service
             android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
-            android:exported="false">
+            android:exported="false"
+            tools:ignore="MissingClass">
             <meta-data
                 android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
                 tools:node="remove" />
