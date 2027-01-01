@@ -5,6 +5,7 @@ import 'package:fc_core/fc_core.dart';
 import '../api/refusal.dart';
 import '../api/session.dart';
 import 'codec.dart';
+import 'search_words.dart';
 import 'state_db.dart';
 
 /// Finds sessions and messages, by their traits or by their words.
@@ -44,14 +45,11 @@ final class SearchStore {
       args.add(query.minMessages);
     }
     if (query.text?.trim() case final text? when text.isNotEmpty) {
-      final match = _matchExpression(text);
-      where.add(
-        '(row IN (SELECT rowid FROM sessions_fts WHERE sessions_fts MATCH ?) '
-        r"OR preview LIKE ? ESCAPE '\')",
-      );
+      final (named, values) = _named(SearchWords.of(text));
+      where.add("($named OR preview LIKE ? ESCAPE '\\')");
       args
-        ..add(match)
-        ..add('%${_escapeLike(text)}%');
+        ..addAll(values)
+        ..add('%${escapeLike(text)}%');
     }
     final filter = where.join(' AND ');
     final total = _db
@@ -115,25 +113,61 @@ final class SearchStore {
     );
   }
 
-  /// Titles that match [text], best first.
-  List<SessionRecord> titles(String text, {String? agentId, int limit = 20}) =>
-      [
-        for (final row in _db.select(
-          '''
-SELECT s.* FROM sessions_fts f JOIN sessions s ON s.row = f.rowid
-WHERE sessions_fts MATCH ? AND s.hidden = 0 AND s.next_session_id IS NULL
+  /// None where looking for any of the words finds no more than for all.
+  static SearchWords _wordsOf(String text, {required bool anyWord}) {
+    final words = SearchWords.of(text);
+    return anyWord ? words.loose ?? const SearchWords.none() : words;
+  }
+
+  /// The condition for a session whose title has [words]. Without any nothing
+  /// fits, which is what a search for symbols finds.
+  static (String, List<String>) _named(SearchWords words) => words.isEmpty
+      ? ('0', const [])
+      : words.route == SearchRoute.words
+      ? (
+          'row IN (SELECT rowid FROM sessions_fts WHERE sessions_fts MATCH ?)',
+          [words.expression],
+        )
+      // A title is short, and there are few of them.
+      : words.conditionFor('title');
+
+  /// Titles that match [text], best first. With [anyWord] those with some of its
+  /// words count.
+  List<SessionRecord> titles(
+    String text, {
+    String? agentId,
+    bool anyWord = false,
+    int limit = 20,
+  }) {
+    final words = _wordsOf(text, anyWord: anyWord);
+    if (words.isEmpty) return const [];
+    final isIndexed = words.route == SearchRoute.words;
+    final (named, values) = isIndexed
+        ? ('sessions_fts MATCH ?', [words.expression])
+        : words.conditionFor('s.title');
+    final (rank, ranked) = isIndexed
+        ? ('bm25(sessions_fts)', const <String>[])
+        : words.countIn('s.title');
+    return [
+      for (final row in _db.select(
+        '''
+SELECT s.* FROM sessions s
+${isIndexed ? 'JOIN sessions_fts ON s.row = sessions_fts.rowid' : ''}
+WHERE $named AND s.hidden = 0 AND s.next_session_id IS NULL
   AND (? IS NULL OR s.profile_name = ?)
-ORDER BY bm25(sessions_fts), s.last_activity_at DESC LIMIT ?''',
-          [_matchExpression(text), agentId, agentId, limit],
-        ))
-          _codec.sessionFromRow(row),
-      ];
+ORDER BY $rank ${isIndexed ? 'ASC' : 'DESC'}, s.last_activity_at DESC
+LIMIT ?''',
+        [...values, agentId, agentId, ...ranked, limit],
+      ))
+        _codec.sessionFromRow(row),
+    ];
+  }
 
   /// Full-text search over what was said, best match first and at most one hit
   /// per session unless [sessionId] narrows it to one; [exceptSessionId] is left
   /// out. It was said [after] one time, or at it, and [before] another one, by
   /// one of [roles]. With [isReplaced] only what a summary has taken the place
-  /// of.
+  /// of, and with [anyWord] also what has only some of the words.
   List<SearchHit> messages(
     String text, {
     String? agentId,
@@ -145,18 +179,26 @@ ORDER BY bm25(sessions_fts), s.last_activity_at DESC LIMIT ?''',
     DateTime? after,
     DateTime? before,
     bool isReplaced = false,
+    bool anyWord = false,
     int limit = 20,
     int offset = 0,
   }) {
-    if (text.trim().isEmpty) return const [];
-    final table = _needsTrigrams(text)
-        ? 'messages_fts_trigram'
-        : 'messages_fts';
-    final match = table == 'messages_fts'
-        ? _matchExpression(text)
-        : '"${text.trim().replaceAll('"', '""')}"';
+    final words = _wordsOf(text, anyWord: anyWord);
+    if (words.isEmpty) return const [];
+    final table = switch (words.route) {
+      SearchRoute.words => 'messages_fts',
+      SearchRoute.parts => 'messages_fts_trigram',
+      SearchRoute.scan => null,
+    };
     final filters = <(String, Iterable<Object?>)>[
-      ('$table MATCH ?', [match]),
+      if (table != null)
+        ('$table MATCH ?', [words.expression])
+      else ...[
+        // What the index of parts has.
+        ("m.role IN ('user', 'assistant')", const []),
+        ("COALESCE(m.display_kind, '') <> 'hidden'", const []),
+        words.conditionFor('m.content'),
+      ],
       if (isReplaced)
         ('m.active = 0 AND m.compacted = 1', const [])
       else
@@ -172,17 +214,23 @@ ORDER BY bm25(sessions_fts), s.last_activity_at DESC LIMIT ?''',
       if (after != null) ('m.timestamp >= ?', [after.epochSeconds]),
       if (before != null) ('m.timestamp < ?', [before.epochSeconds]),
     ];
+    final (rank, ranks) = switch (table) {
+      final table? => ('bm25($table)', const <String>[]),
+      null => switch (words.countIn('m.content')) {
+        (final count, final values) => ('$count DESC', values),
+      },
+    };
     // Ranking looks at every match of a common word, so it must not build
     // snippets and read whole rows for them.
     final ranked = _db.select(
       '''
 SELECT m.id AS message_id, m.session_id AS session_id
-FROM $table
-JOIN messages m ON m.id = $table.rowid
+FROM messages m
+${table == null ? '' : 'JOIN $table ON m.id = $table.rowid'}
 JOIN sessions s ON s.id = m.session_id
 WHERE ${[for (final (rule, _) in filters) rule].join(' AND ')}
-ORDER BY bm25($table), m.id DESC LIMIT 300''',
-      [for (final (_, values) in filters) ...values],
+ORDER BY $rank, m.id DESC LIMIT 300''',
+      [for (final (_, values) in filters) ...values, ...ranks],
     );
     final seen = <String>{};
     final ids = [
@@ -190,7 +238,7 @@ ORDER BY bm25($table), m.id DESC LIMIT 300''',
         if (sessionId != null || seen.add(row.str('session_id')))
           row.integer('message_id'),
     ];
-    final hits = _hits(table, match, ids.skip(offset).take(limit).toList());
+    final hits = _hits(table, words, ids.skip(offset).take(limit).toList());
     return [for (final id in ids) ?hits[id]];
   }
 
@@ -246,25 +294,28 @@ ORDER BY s.source = '${SessionSource.cron}',
     ];
   }
 
-  Map<int, SearchHit> _hits(String table, String match, List<int> ids) {
+  Map<int, SearchHit> _hits(String? table, SearchWords words, List<int> ids) {
     if (ids.isEmpty) return const {};
     // The plus keeps FTS5 from evaluating the search once for each id.
     final rows = _db.select(
       '''
 SELECT m.id AS message_id, m.role AS message_role, m.timestamp AS message_at,
   m.display_kind AS message_kind, m.author_name AS message_author,
-  snippet($table, 0, '>>>', '<<<', '…', 24) AS snippet, s.*
-FROM $table
-JOIN messages m ON m.id = $table.rowid
+  ${table == null ? 'm.content' : "snippet($table, 0, '>>>', '<<<', '…', 24)"}
+  AS snippet, s.*
+FROM messages m
+${table == null ? '' : 'JOIN $table ON m.id = $table.rowid'}
 JOIN sessions s ON s.id = m.session_id
-WHERE $table MATCH ? AND +$table.rowid IN (${List.filled(ids.length, '?').join(', ')})''',
-      [match, ...ids],
+WHERE ${table == null ? 'm.id' : '$table MATCH ? AND +$table.rowid'} IN (${_marks(ids.length)})''',
+      [if (table != null) words.expression, ...ids],
     );
     return {
       for (final row in rows)
         row.integer('message_id'): SearchHit(
           session: _codec.sessionFromRow(row),
-          snippet: row.str('snippet'),
+          snippet: table == null
+              ? words.excerptOf(row.str('snippet'))
+              : row.str('snippet'),
           messageId: row.integer('message_id'),
           role: row.str('message_role'),
           authorName: row.strOrNull('message_author'),
@@ -273,32 +324,4 @@ WHERE $table MATCH ? AND +$table.rowid IN (${List.filled(ids.length, '?').join('
         ),
     };
   }
-
-  /// Chinese, Japanese and Korean have no spaces, so words cannot be indexed.
-  /// Trigrams need at least three characters.
-  static bool _needsTrigrams(String text) =>
-      text.trim().runes.length >= 3 && _unspaced.hasMatch(text);
-
-  static final RegExp _unspaced = RegExp(
-    r'[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}'
-    r'\p{Script=Hangul}\p{Script=Thai}]',
-    unicode: true,
-  );
 }
-
-/// Turns what a user typed into an FTS5 query: every word must occur, and the
-/// last one may be incomplete.
-String _matchExpression(String text) {
-  final words = [
-    for (final word in text.split(RegExp(r'[\s"]+')))
-      if (word.contains(_wordCharacter)) '"$word"',
-  ];
-  // An empty phrase matches nothing, which is what a query of symbols finds.
-  if (words.isEmpty) return '""';
-  return '${words.join(' ')}*';
-}
-
-final RegExp _wordCharacter = RegExp(r'[\p{L}\p{N}]', unicode: true);
-
-String _escapeLike(String text) =>
-    text.replaceAllMapped(RegExp(r'[\\%_]'), (m) => '\\${m[0]}');

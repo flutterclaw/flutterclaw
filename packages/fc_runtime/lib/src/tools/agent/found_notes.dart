@@ -5,12 +5,12 @@ import '../text_window.dart';
 
 /// What the older notes of [agent] say about [query], one entry for each file, for
 /// the result of `session_search`: a model that is asked about the past looks
-/// there. [sort] is `newest`, `oldest` or null for the best first.
+/// there. With [anyWord] some of its words are enough. [sort] is `newest`, `oldest` or null for the best first.
 List<String> foundNotes(
   AgentProfile agent,
   String query, {
   required int limit,
-  required bool isNothingElseFound,
+  required bool anyWord,
   DateTime? after,
   DateTime? before,
   String? sort,
@@ -21,12 +21,12 @@ List<String> foundNotes(
     after: after,
     before: before,
   );
-  final whole = [
-    for (final match in found)
-      if (match.isWhole) match,
-  ];
-  // A place with only some of the words is better than none.
-  if (whole.isNotEmpty || !isNothingElseFound) found = whole;
+  if (!anyWord) {
+    found = [
+      for (final match in found)
+        if (match.isWhole) match,
+    ];
+  }
   switch (sort) {
     case 'newest':
       found.sort((a, b) => dayOf(b.file).compareTo(dayOf(a.file)));

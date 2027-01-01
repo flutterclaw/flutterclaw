@@ -675,7 +675,9 @@ Memory is small on purpose: 2,200 characters of notes and 1,375 about the user,
 the limits of Hermes. Only who brings more from version 1 [has higher ones](migration.md#what-becomes-what).
 The agent keeps it tidy instead of appending for ever; full
 conversations are found with `session_search`, by when something was said and not by when its
-conversation began. A day there is one where the user is, as in the prompt, and each result names the zone of its times. Without
+conversation began. What has every word is looked for first. When there is none, what has some of them counts, and the result
+says so; `OR` and "exact phrases" work. Chinese, Japanese, Korean and Thai have an index of parts with three letters, and for
+shorter words all messages are read (`SearchWords`). A day there is one where the user is, as in the prompt, and each result names the zone of its times. Without
 words it tells what was said at a time: the conversations of that day and the notes of it, and in one of them its messages. Runs of
 routines come behind the chats, so that one each hour does not hide them. Only the owner is "user" in a result: others stand in
 brackets with the name they have chosen, as in the conversation itself, and what a routine was asked is its "task". Of the
@@ -704,7 +706,7 @@ gets that, one line says how many there are, from when to when, and with which t
 quotes only one that the app itself gives, because any other can come from a web page.
 
 `session_search` finds them as well (`searchNotes`), after the conversations: for each file the paragraph that says the
-most, without regard to capitals and accents. Notes with only some of the words are shown when nothing else was found. An
+most, without regard to capitals and accents. Notes with only some of the words are shown when nothing has all of them. An
 agent that looks into the conversations of another one does not see its notes. A folder or a file that is a link counts as
 absent.
 

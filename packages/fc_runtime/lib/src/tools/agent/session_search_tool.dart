@@ -36,7 +36,10 @@ final class SessionSearchTool extends Tool
         'of this conversation or of session_id. Only knows what was said, so when the user '
         'names a file, a page or an app, look there first.',
     parameters: schema({
-      'query': text('Words or an "exact phrase".'),
+      'query': text(
+        'Words or an "exact phrase"; a OR b. What has every word is looked for '
+        'first, then what has any.',
+      ),
       'session_id': text('A conversation from an earlier result.'),
       'around_message_id': integer('Message in the middle of what to show.'),
       'window': integer('Messages on each side.', min: 1, max: 20, fallback: 5),
