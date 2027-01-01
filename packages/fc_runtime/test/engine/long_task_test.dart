@@ -7,11 +7,12 @@ ScriptedReply _worker(
   Object? Function(int call) argument, {
   required bool Function(String last) isOver,
   String end = 'This is how far I got.',
+  String tool = 'step',
 }) {
   var calls = 0;
   return (request) => isOver(request.messages.last.text)
       ? FakeLlm.say(end)(request)
-      : FakeLlm.callTool('step', {'n': argument(++calls)}, id: 'call_$calls')(
+      : FakeLlm.callTool(tool, {'n': argument(++calls)}, id: 'call_$calls')(
           request,
         );
 }
@@ -76,4 +77,52 @@ void main() {
       expect(calls, 40);
     },
   );
+
+  test('commands may fail one after the other while each is new', () async {
+    Future<int> callsOf(Object? Function(int call) argument) async {
+      var calls = 0;
+      final engine = TestEngine(
+        tools: [
+          FakeTool(
+            'terminal',
+            handler: (arguments, context) async {
+              calls++;
+              return const ToolResult.error('[Exit code 2]');
+            },
+          ),
+        ],
+        llm: FakeLlm(
+          fallback: _worker(
+            argument,
+            tool: 'terminal',
+            isOver: (last) => last == Nudge.goingInCircles,
+          ),
+        ),
+      );
+      final session = await engine.newSession();
+      await engine.ask(session.id, 'Repair the build');
+      return calls;
+    }
+
+    // The same again is no progress, and even new failures end at some time.
+    expect(await callsOf((n) => n.isEven), 2 + 8);
+    expect(await callsOf((n) => n), 20 + 8);
+  });
+
+  test('a turn that ended early without an answer says why', () async {
+    final engine = TestEngine(
+      tools: [step((_) => 'Nothing found')],
+      llm: FakeLlm(
+        fallback: _worker(
+          (n) => n.isEven,
+          isOver: (last) => last == Nudge.goingInCircles,
+          end: '',
+        ),
+      ),
+    );
+    final session = await engine.newSession();
+    final end = await engine.ask(session.id, 'Find it');
+    expect(end.status, TurnStatus.error);
+    expect(end.failure?.message, contains('only repeated itself'));
+  });
 }

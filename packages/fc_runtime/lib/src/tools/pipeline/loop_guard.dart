@@ -5,6 +5,16 @@ import 'package:fc_core/fc_core.dart';
 
 import '../../api/tool.dart';
 
+/// Tools whose failures are a normal part of the work: a red test run, a dead
+/// link, a page that is blocked. Calls of them that differ may fail one after the
+/// other, because the next one can be what repairs it.
+const Set<String> toolsThatMayFail = {
+  'terminal',
+  'web_extract',
+  'http_request',
+  'browser_navigate',
+};
+
 /// Notices when a model repeats itself without getting anywhere.
 ///
 /// Counts are per turn: a new prompt is a reason to look again. They also start
@@ -51,7 +61,9 @@ final class LoopGuard {
       return 'The limit of ${_limits[tool]} $tool calls per turn is reached. '
           'Work with the results you have.';
     }
-    if (isUnattended && (_failures[tool] ?? 0) >= stopAtFailures) {
+    if (isUnattended &&
+        !toolsThatMayFail.contains(tool) &&
+        (_failures[tool] ?? 0) >= stopAtFailures) {
       return '$tool failed ${_failures[tool]} times in a row, so it is not '
           'available for the rest of this turn. Report the problem instead.';
     }

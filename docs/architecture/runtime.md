@@ -132,7 +132,8 @@ One state machine runs every turn, for every surface:
 | Cut off at the output limit | Continue up to four times; a cut-off tool call never runs |
 | Empty answer | Nudge once after tools, twice after thinking only, then retry and fall back |
 | The same call again with the same result | Warn at two, refuse at five |
-| Eight rounds of tools in a row that bring nothing new (`progress_watch.dart`) | Ask how far it got, without tools |
+| A tool fails eight times in a row and nobody can be asked | It is refused for the rest of the turn, except commands and pages (`toolsThatMayFail`): their failures are part of the work |
+| Eight rounds of tools in a row that bring nothing new (`progress_watch.dart`). A failed command or page with other arguments is new, up to twenty in a row | Ask how far it got, without tools |
 | 120 model calls | The same |
 | Failure | A visible note with the reason and a "Continue" action; the error text never reaches the model |
 
@@ -512,7 +513,9 @@ It names no address, no number and no text of an account, is offered to the owne
 memory only (`LinkGaps`), so they are gone after a new start.
 
 A result longer than 100,000 characters, or 15 % of the context window, is saved
-to `spill/` and replaced by a preview that says how to read the rest.
+to `spill/` and replaced by a preview that says how to read the rest. An error is cut to
+2,048 characters, except the output of a command that failed: it gets the same room as that of one that
+worked.
 
 **MCP servers** are reached over Streamable HTTP, and a server from before it over its
 event stream (the HTTP with SSE transport of 2024-11-05). That stream is opened for one
