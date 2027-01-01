@@ -126,13 +126,23 @@ String _routineOf(Kernel kernel, Delivery delivery) {
   return job == null ? '' : ', routine "${shorten(oneLine(job.name), 100)}"';
 }
 
-/// Nobody can say any more what was in a conversation that is deleted.
-bool _hasStrangers(Kernel kernel, Delivery delivery) =>
-    switch (delivery.sessionId) {
-      final id? =>
-        kernel.store.sessions.find(id) == null || hasReadStrangers(kernel, id),
-      null => true,
-    };
+/// Whether the words of others can be in [delivery]. Nobody can say any more what
+/// was in a conversation that is deleted.
+bool _hasStrangers(Kernel kernel, Delivery delivery) {
+  final id = delivery.sessionId;
+  if (id == null || kernel.store.sessions.find(id) == null) return true;
+  final root = kernel.store.sessions.find(kernel.store.subagents.rootOf(id));
+  return root == null ||
+      _isWithOthers(kernel, root) ||
+      hasReadStrangers(kernel, id);
+}
+
+/// Whether somebody else than the owner writes in [session]. Nothing marks their
+/// messages there, because they are what the agent answers.
+bool _isWithOthers(Kernel kernel, SessionRecord session) =>
+    isGroupChat(session) ||
+    session.chatId != null &&
+        !isChatWith(kernel, session, idsOn(kernel, session.source));
 
 /// Whether [quoted] has [text] in it already. Messengers give it back with other
 /// signs for what is bold, and only the beginning of a long one.

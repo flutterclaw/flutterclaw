@@ -739,7 +739,8 @@ What is sent can still have the words of the stranger in it, and files of the wo
 email: the user has chosen that by allowing it. It reaches only the people the user has chosen.
 
 **What was sent to a chat from elsewhere**, by a routine or another conversation, comes with the next message of a person there. When the
-sender had read text of others, or nobody can say any more what it was, it is marked as such text. An address in it was written by
+sender had read text of others, was in a group or in the chat with somebody else, also as a subagent, or nobody can say any more what
+it was, it is marked as such text. An address in it was written by
 an agent and counts as given by nobody: the routine may have put into it what it knows.
 
 **What earlier runs told** is in the next run (`EarlierRuns`), as data. When one of them or a helper of it had read text of

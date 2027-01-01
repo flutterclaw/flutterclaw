@@ -276,10 +276,28 @@ void main() {
       final job = await create(_hourly, chat: '8');
       await goOn(job);
       await fail(failure: LlmFailure.auth);
-      expect(sent().single, 'Report did not work this time.');
+      // The name often is the beginning of the task.
+      expect(
+        sent().single,
+        'A message that was planned for this chat did not come this time.',
+      );
       expect(
         f.host.notifier.visible.values.single.body,
         contains('does not accept the sign-in'),
+      );
+    });
+
+    test('without the name to other people when it is paused', () async {
+      final job = await create(
+        RunOnce(DateTime.utc(2027, 1, 4, 10)),
+        chat: '8',
+      );
+      await goOn(job);
+      await fail(failure: LlmFailure.auth);
+      expect(reload(job).state, CronJobState.paused);
+      expect(
+        sent().single,
+        'What was planned for this chat does not work and is paused.',
       );
     });
 
@@ -323,5 +341,30 @@ void main() {
     await f.settle();
     await answer('News');
     expect(reload(job).nextRunAt, DateTime.utc(2027, 1, 6, 9));
+  });
+
+  test('not even when it has no other date', () async {
+    final job = await create(RunOnce(DateTime.utc(2027, 1, 4, 10)), chat: '7');
+    await goOn(job);
+    await fail();
+    expect(reload(job).nextRunAt, isNotNull);
+    await f.cron.trigger(job.id, requestId: '1', by: Principal.owner);
+    await f.settle();
+    await answer('Done by hand');
+    expect(reload(job).state, CronJobState.completed);
+    expect(await goOn(job), isFalse);
+    expect(f.prompts.submitted, hasLength(2));
+  });
+
+  test('but it is when doing it by hand failed as well', () async {
+    final job = await create(RunOnce(DateTime.utc(2027, 1, 4, 10)));
+    await goOn(job);
+    await fail();
+    final next = reload(job).nextRunAt;
+    await f.cron.trigger(job.id, requestId: '1', by: Principal.owner);
+    await f.settle();
+    await fail();
+    expect(reload(job).state, CronJobState.active);
+    expect(reload(job).nextRunAt, next);
   });
 }

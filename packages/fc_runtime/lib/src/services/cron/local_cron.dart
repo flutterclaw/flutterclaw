@@ -24,6 +24,7 @@ import 'cron_edit.dart';
 import 'cron_hold.dart';
 import 'cron_notices.dart';
 import 'cron_past.dart';
+import 'cron_progress.dart';
 import 'cron_result.dart';
 import 'cron_runs.dart';
 import 'cron_trigger_host.dart';
@@ -185,8 +186,10 @@ final class LocalCron implements CronService, CronTriggerHost {
     }
     final saved = _kernel.store.transaction(() {
       if (edit.startsOver) _kernel.store.cron.setFailureStreak(job.id, 0);
+      final isAnotherTask = _isAnotherTask(before, job);
+      if (isAnotherTask) noteOtherTask(_kernel, job.id);
       final trouble = CronTrouble.of(_kernel, job.id);
-      if (trouble != null && (edit.startsOver || _isAnotherTask(before, job))) {
+      if (trouble != null && (edit.startsOver || isAnotherTask)) {
         CronTrouble.write(
           _kernel,
           job.id,
@@ -225,6 +228,7 @@ final class LocalCron implements CronService, CronTriggerHost {
       ..write(EarlierRuns.keyOf(id), null)
       ..write(NamedTools.keyOf(id), null)
       ..write(CronTrouble.keyOf(id), null)
+      ..write(otherTaskKeyOf(id), null)
       ..write(MissingPermissions.keyOf(id), null)
       ..write(RoutinePages.keyOf(id), null);
     triggers.edited(job, startsOver: true);

@@ -118,19 +118,23 @@ bool goesWhereOwnerChose(Kernel kernel, CronJob job) {
 }
 
 /// That something is wrong with [job], for the chat that waits for its results:
-/// nobody there would learn why nothing comes. Null when there is none. What the
-/// [reason] is matters to nobody but the owner.
+/// nobody there would learn why nothing comes. Null when there is none. Only the
+/// owner reads the [reason] and the name, which often is the beginning of the
+/// task.
 OutgoingMessage? failureMessage(Kernel kernel, CronJob job, String reason) {
   final target = job.deliver;
   if (target == null) return null;
-  final name = {'name': job.name};
   return OutgoingMessage(
     target: target,
     text: isOwnersTarget(kernel, target)
-        ? kernel.say('{name}: {text}', {...name, 'text': reason})
+        ? kernel.say('{name}: {text}', {'name': job.name, 'text': reason})
         : job.state == CronJobState.paused
-        ? kernel.say('{name} does not work and is paused.', name)
-        : kernel.say('{name} did not work this time.', name),
+        ? kernel.say(
+            'What was planned for this chat does not work and is paused.',
+          )
+        : kernel.say(
+            'A message that was planned for this chat did not come this time.',
+          ),
     isApproved: goesWhereOwnerChose(kernel, job),
   );
 }

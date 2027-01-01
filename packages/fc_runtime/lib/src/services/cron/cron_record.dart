@@ -61,7 +61,8 @@ CronJob planWaiting(Kernel kernel, CronJob job) {
     now: now,
     trouble: before,
     hasEvents: kernel.store.cronEvents.ofRun(run.id).isNotEmpty,
-    doneIn: isDoneInPart ? sessionId : null,
+    // The old chat knows only the old task, and has the old permissions.
+    doneIn: isDoneInPart && !hasOtherTaskSince(kernel, run) ? sessionId : null,
     say: kernel.say,
   );
   final summary = shorten(result.text.trim(), 500);
@@ -93,6 +94,7 @@ CronJob planWaiting(Kernel kernel, CronJob job) {
     );
     news.send(kernel, saved);
     CronTrouble.write(kernel, job.id, news.noted(settled.trouble));
+    kernel.store.meta.write(otherTaskKeyOf(job.id), null);
     if (!settled.isRetry) {
       missing = MissingPermissions(kernel).takeNew(saved);
       if (missing.isNotEmpty) {

@@ -176,6 +176,72 @@ void main() {
     expect(await read('Tell me more'), contains(untrustedOpening));
   });
 
+  group('what was said in a group is text of strangers', () {
+    const ownerInGroup = Principal(
+      id: 'telegram:7',
+      surface: Surface.group,
+      isOwnerInGroup: true,
+    );
+    late SessionRecord family;
+
+    setUp(() async => family = await chatWith('-5', type: 'group'));
+
+    /// The agent sends the briefing from the conversation [sessionId].
+    Future<void> send(String sessionId) async {
+      clock.advance(const Duration(minutes: 5));
+      await phone.runtime.deliveries.enqueue(
+        const OutgoingMessage(target: own, text: briefing, isApproved: true),
+        sessionId: sessionId,
+      );
+      await phone.until(() => phone.runtime.deliveries.open.isEmpty);
+      clock.advance(const Duration(minutes: 5));
+    }
+
+    test('because anybody can write there', () async {
+      await send(family.id);
+      final text = await read('Tell me more');
+      expect(text, contains('Lisbon'));
+      expect(text, contains(untrustedOpening));
+    });
+
+    test('also when a subagent of the group has sent it', () async {
+      phone.model
+        ..subagents = ScriptedModel.saying('Rain.')
+        ..calls('delegate_task', {
+          'tasks': [
+            {'goal': 'Look at the weather'},
+          ],
+        });
+      await read('What is the weather?', session: family, by: ownerInGroup);
+      await phone.until(
+        () => phone.events.whereType<SubagentChanged>().any(
+          (change) => change.status == 'completed',
+        ),
+      );
+      final child = phone.events
+          .whereType<SubagentChanged>()
+          .last
+          .childSessionId!;
+      await send(child);
+      final text = await read('Tell me more');
+      expect(text, contains('Lisbon'));
+      expect(text, contains(untrustedOpening));
+    });
+
+    test('and so is what came from the chat with somebody else', () async {
+      await send((await chatWith('8')).id);
+      expect(await read('Tell me more'), contains(untrustedOpening));
+    });
+
+    test('but not what came from another chat of the owner', () async {
+      channels.onIdsOf = (people) => people ?? {'7', 'D1'};
+      await send((await chatWith('D1')).id);
+      final text = await read('Tell me more');
+      expect(text, contains('Lisbon'));
+      expect(text, isNot(contains(untrustedOpening)));
+    });
+  });
+
   test('another chat hears nothing of it', () async {
     await tell(briefing);
     final ana = await chatWith('8');
