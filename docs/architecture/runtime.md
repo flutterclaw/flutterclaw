@@ -287,7 +287,9 @@ a computer, offer neither.
 ### Stop, send next, steer, redirect
 
 - **Stop** ends the turn and holds the queue. Text already shown is kept.
-  A tool that had started is reported as "interrupted, effects unknown".
+  A tool that had started is reported as "interrupted, effects unknown". Its helpers end with it. The command `/stop` also
+  ends those of earlier turns and drops results that nobody has read yet (`PromptService.stopHelpers`), like `/new` for
+  the old chat; any other stop leaves them alone.
 - **Send next** puts one waiting prompt before all others, stops the turn that runs and lets a held queue go on.
   The latest pick goes first. Only the rest of a turn that was cut off stays before it.
 - **Steer** adds a note after the current tool, in the envelope Hermes uses. It acts with the rights of the turn, so nobody

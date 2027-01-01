@@ -103,6 +103,7 @@ final class ChatCommands {
         );
       case 'stop':
         await _turns.stop();
+        await _turns.stopBackground();
       case 'retry':
         await _rewrites.regenerate();
       case 'undo':

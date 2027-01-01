@@ -223,6 +223,10 @@ abstract interface class SubagentRunner {
 
   /// Stops all that a session waits for. Nobody hears from them.
   Future<void> stopAll(String sessionId);
+
+  /// The same, and drops the results that the session has not read yet. False
+  /// when there was neither.
+  Future<bool> dropAll(String sessionId);
 }
 
 /// The part of the delivery ledger the turn engine needs.

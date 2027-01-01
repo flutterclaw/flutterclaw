@@ -298,6 +298,9 @@ final class FakePrompts implements PromptService {
   }
 
   @override
+  Future<bool> stopHelpers(String sessionId) async => false;
+
+  @override
   Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 

@@ -126,7 +126,9 @@ final class ChatCommands {
     switch (name) {
       // In a direct chat the runtime answers, and says what waits.
       case 'stop' when by.surface == Surface.group:
-        return await stop(message.chat, agent: agent)
+        final isStopped = await stop(message.chat, agent: agent);
+        final hadHelpers = await _stopHelpers(message.chat, agent: agent);
+        return isStopped || hadHelpers
             ? _runtime.say('Stopped.')
             : _runtime.say('Nothing is running.');
       case 'start':
@@ -182,6 +184,13 @@ final class ChatCommands {
       }
     }
     await stop(chat, agent: agent);
+  }
+
+  Future<bool> _stopHelpers(ChatRef chat, {required AgentProfile agent}) async {
+    final session = _runtime.sessions.findByKey(
+      sessionKeyOf(agent.id, _desk.channel, chat),
+    );
+    return session != null && await _runtime.prompts.stopHelpers(session.id);
   }
 
   /// Ends what the owner runs with `/sh`, whose answer the chat waits for:

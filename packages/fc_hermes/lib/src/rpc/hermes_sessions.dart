@@ -238,6 +238,11 @@ final class HermesSessions {
         build: (_) => {'process_id': processId},
       );
 
+  /// What `/stop` means besides [interrupt]: the processes and the subagents of
+  /// a session end as well, also those of earlier turns.
+  Future<void> stopBackground(String sessionId) =>
+      _connection.callSession('process.stop', sessionId);
+
   Future<void> interruptSubagent(String sessionId, String subagentId) =>
       _connection.callSession(
         'subagent.interrupt',

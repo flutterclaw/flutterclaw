@@ -185,12 +185,14 @@ final class LocalSubagents implements SubagentRunner {
   @override
   bool isAwaited(String sessionId) =>
       _kernel.store.subagents.isAwaited(sessionId) ||
-      _kernel.store.admissions
-          .open(sessionId)
-          .any(
-            (admission) =>
-                admission.submissionId.startsWith(SubagentTasks.reportPrefix),
-          );
+      _reportsTo(sessionId).isNotEmpty;
+
+  /// The results that [sessionId] has not read to the end.
+  List<Admission> _reportsTo(String sessionId) => [
+    for (final admission in _kernel.store.admissions.open(sessionId))
+      if (admission.submissionId.startsWith(SubagentTasks.reportPrefix))
+        admission,
+  ];
 
   SubagentHandle _handleOf(SubagentRow row) => SubagentHandle(
     id: row.id,
@@ -261,6 +263,25 @@ final class LocalSubagents implements SubagentRunner {
     for (final row in _kernel.store.subagents.of(sessionId)) {
       if (!row.isOver) await _stop(row, reason: reason);
     }
+  }
+
+  @override
+  Future<bool> dropAll(String sessionId) async {
+    if (!isAwaited(sessionId)) return false;
+    await stopAll(sessionId);
+    for (final row in _kernel.store.subagents.of(sessionId)) {
+      if (!row.wasReported) _kernel.store.subagents.markReported(row.id);
+    }
+    for (final report in _reportsTo(sessionId)) {
+      if (report.status != AdmissionStatus.queued) continue;
+      try {
+        await _kernel.prompts.cancel(report.id);
+      } on RuntimeRefusal catch (refusal) {
+        // It is being read by now.
+        _log.info('A result stays: ${refusal.reason.token}');
+      }
+    }
+    return true;
   }
 
   Future<void> _stop(
