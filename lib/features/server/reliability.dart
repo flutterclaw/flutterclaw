@@ -42,7 +42,7 @@ abstract final class Reliability {
   }) async {
     final next = await showChoiceSheet(
       context,
-      title: context.words.settingsSetReliability,
+      title: context.words.serverReliability,
       choices: choices(context.words),
       chosen: chosen,
     );

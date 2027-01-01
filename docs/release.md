@@ -383,7 +383,7 @@ The user asks an assistant to remind them at a time, for example "Remind me at 9
 **Foreground service: connectedDevice** ([help](https://support.google.com/googleplay/android-developer/answer/13392821))
 
 ```text
-The phone is the server of the user's own assistants. The service keeps the connections to the user's computers and messengers (WhatsApp, Telegram, Signal, Discord, Slack), so that a message to an assistant is answered while the app is closed. Without it, messages stay unanswered. A notice shows that it runs and has a button to stop it. The user turns it off with Answer all the time on the page Connect, and chooses when it runs under Settings, Advanced, When agents can be reached.
+The phone is the server of the user's own assistants. The service keeps the connections to the user's computers and messengers (WhatsApp, Telegram, Signal, Discord, Slack), so that a message to an assistant is answered while the app is closed. Without it, messages stay unanswered. A notice shows that it runs and has a button to stop it. The user turns it off with Answer all the time on the page Connect, and chooses on the page Server, under Settings, Advanced, whether it runs only while the phone charges.
 ```
 
 Video: connect a computer with Hermes or OpenClaw in the app, then a messenger, leave the app, and write from another phone.

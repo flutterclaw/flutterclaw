@@ -7,8 +7,9 @@ At the end, you know where your data is and what every setting does.
 Most of what you want has a page of its own: **Connect**, **Messengers** and **Services** there, **Server** behind
 **Advanced** there, **Settings**, **AI account**, and the page of an agent. For the rest, open **Settings**,
 **Advanced**. Below **Server**, **Machines** and **Log**, what many people change stands on top and is called what it
-does, such as **When agents can be reached**; the others have the names that Hermes uses. The search finds both by the
-names below. A Hermes or OpenClaw client that may **Change agents and settings** can change many of them too.
+does, such as **When agents ask you**; the others have the names that Hermes uses. One that also stands on another page
+has the same name there, and a tap opens that page. The search finds all of them by the names below. A Hermes or OpenClaw
+client that may **Change agents and settings** can change many of them too.
 
 The look of the app, voice and notifications are not in this list. They have their own pages under **Settings**.
 

@@ -96,27 +96,17 @@ final class SettingLook {
       title: words.settingsSetRoutines,
       description: words.settingsSetRoutinesText,
     ),
+    // The page of the server has both, with what they do now.
     'energy.mode' => SettingLook(
       place: SettingPlace.phone,
-      title: words.settingsSetReach,
+      title: words.serverSwitch,
       description: words.settingsSetReachText,
+      page: const ThisPhoneSpot(),
       options: [
-        (
-          value: 'auto',
-          title: words.settingsSystemDefault,
-          subtitle: words.settingsSetReachAuto,
-        ),
-        (value: 'open', title: words.settingsSetReachOpen, subtitle: null),
-        (
-          value: 'charging',
-          title: words.settingsSetReachCharging,
-          subtitle: null,
-        ),
-        (
-          value: 'always',
-          title: words.settingsSetReachAlways,
-          subtitle: words.settingsSetReachAlwaysMore,
-        ),
+        (value: 'auto', title: words.settingsOn, subtitle: null),
+        (value: 'open', title: words.settingsOff, subtitle: null),
+        (value: 'charging', title: words.serverCharging, subtitle: null),
+        (value: 'always', title: words.settingsOn, subtitle: null),
       ],
     ),
     'energy.cheaper_model' => SettingLook(
@@ -126,8 +116,9 @@ final class SettingLook {
     ),
     Reliability.path => SettingLook(
       place: SettingPlace.phone,
-      title: words.settingsSetReliability,
+      title: words.serverReliability,
       description: words.settingsSetReliabilityText,
+      page: const ThisPhoneSpot(),
       options: Reliability.choices(words),
     ),
     // Both belong to a page that also has the keys of the services.

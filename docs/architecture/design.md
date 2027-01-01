@@ -169,7 +169,8 @@ something is missing here.
   is something · AI account, Usage · Notifications, Voice, Appearance · Privacy, What agents can
   use, Storage and backup · Help, About · and last, alone, *Advanced*. That page begins with
   *Server* (with its state), *Machines* and *Log*, and goes on with the settings that have no
-  page of their own. A page further down, opened from elsewhere, marks the row that leads to it.
+  page of their own. One that also stands on another page, such as *Answer all the time*, has the
+  same name there, and a tap opens that page. A page further down, opened from elsewhere, marks the row that leads to it.
 - Search is the trailing tab on iOS and the bar on top of each destination on Android. Before
   anything is typed iOS shows the agents there, like the apps that Spotlight proposes.
 - A page about an agent, a machine, a device, an account, a service or a messenger begins with
