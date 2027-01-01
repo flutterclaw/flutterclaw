@@ -36,7 +36,7 @@ final class AskTexts {
   /// What an agent wants, shortened when it is too long.
   ({String title, String body}) textOf(Ask ask, String agent) => switch (ask) {
     final ApprovalAsk ask => (
-      title: ask.goesOnInApp
+      title: ask.goesOnInApp && deedOfAsk(ask) != Deed.addService
           ? _words.askNeedsYou(agent)
           : _words.wants(agent, deedOfAsk(ask), tool: ask.toolName),
       body: shortened(_whole(ask)),

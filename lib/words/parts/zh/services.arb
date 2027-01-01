@@ -1,8 +1,5 @@
 {
   "servicesTitle": "服务",
-  "servicesSubtitle": "MCP 服务器",
-  "servicesEmpty": "为智能体添加更多工具",
-  "servicesEmptyText": "连接通过 MCP 提供工具的服务，例如你的笔记或智能家居。",
   "servicesAdd": "连接服务",
   "servicesText": "你的智能体可以使用这些服务的工具。发送给服务的内容会离开本机。",
   "servicesOff": "已关闭",

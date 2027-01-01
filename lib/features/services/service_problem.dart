@@ -5,12 +5,14 @@ import 'package:flutter/widgets.dart';
 import '../../app/parts/said.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
+import 'service_words.dart';
 
 /// Why a service can't be used, and what helps.
 class ServiceProblem extends StatelessWidget {
   const ServiceProblem({
     required this.service,
     required this.isBusy,
+    required this.onSignIn,
     required this.onKey,
     required this.onAddress,
     required this.onAgain,
@@ -19,6 +21,9 @@ class ServiceProblem extends StatelessWidget {
 
   final McpServer service;
   final bool isBusy;
+
+  /// Opens the page of the service, where the user signs in.
+  final VoidCallback onSignIn;
   final VoidCallback onKey;
 
   /// Asks for the address, when the key belongs in there.
@@ -35,8 +40,19 @@ class ServiceProblem extends StatelessWidget {
           final url? => hasStars(url),
           null => false,
         };
+    // Most services work with an account. One that only takes keys says so then.
+    final canSignIn =
+        needsKey &&
+        !isInAddress &&
+        Connector.of(service)?.login != ConnectorLogin.key;
+    final hasEnded = service.signIn == McpSignIn.ended;
+    final name = words.serviceName(service);
     final details = said(service.error);
-    final text = isInAddress
+    final text = hasEnded
+        ? words.connectorEndedText
+        : canSignIn && !service.hasCredential
+        ? null
+        : isInAddress
         ? words.servicesAddressKeyText
         : details == null
         ? null
@@ -55,7 +71,11 @@ class ServiceProblem extends StatelessWidget {
                 Semantics(
                   header: true,
                   child: WholeWords(
-                    needsKey && service.hasCredential
+                    hasEnded
+                        ? words.connectorEnded(name)
+                        : canSignIn && !service.hasCredential
+                        ? words.connectorWants(name)
+                        : needsKey && service.hasCredential
                         ? words.servicesRefused
                         : isInAddress
                         ? words.servicesAddressKey
@@ -75,13 +95,19 @@ class ServiceProblem extends StatelessWidget {
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: FcButton(
-                    label: isInAddress
+                    label: canSignIn
+                        ? hasEnded
+                              ? words.connectorSignInAgain
+                              : words.connectorSignIn
+                        : isInAddress
                         ? words.servicesAddressChange
                         : needsKey
                         ? words.servicesEnterKey
                         : words.appTryAgain,
                     busy: isBusy,
-                    onPressed: isInAddress
+                    onPressed: canSignIn
+                        ? onSignIn
+                        : isInAddress
                         ? onAddress
                         : needsKey
                         ? onKey
@@ -89,7 +115,7 @@ class ServiceProblem extends StatelessWidget {
                   ),
                 ),
                 // Nobody can know which of the two the service has refused.
-                if (isInAddress) ...[
+                if (isInAddress || canSignIn && !hasEnded) ...[
                   const SizedBox(height: FcSpace.x2),
                   Align(
                     alignment: AlignmentDirectional.centerStart,

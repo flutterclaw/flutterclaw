@@ -34,7 +34,11 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 }
 
 Future<void> _type(WidgetTester tester, String text, int field) async {
-  await tester.enterText(find.byType(EditableText).at(field), text);
+  final fields = find.descendant(
+    of: find.byType(FcFieldRow),
+    matching: find.byType(EditableText),
+  );
+  await tester.enterText(fields.at(field), text);
   await tester.pumpAndSettle();
 }
 
@@ -47,7 +51,10 @@ Future<void> _openAdd(
   FcLook look = AppLooks.material,
 }) async {
   await app.pump(tester, at: _list, look: look);
-  await _tap(tester, find.bySemanticsLabel(words.servicesAdd));
+  // Below all that can be connected.
+  await tester.enterText(find.byType(EditableText), 'something rare');
+  await tester.pumpAndSettle();
+  await _tap(tester, find.text(words.connectorOwn));
 }
 
 Finder get _connect => find.widgetWithText(FcButton, words.servicesConnect);
@@ -74,13 +81,6 @@ void main() {
     expect(find.text('Notion'), findsOneWidget);
     expect(find.textContaining(words.servicesReady(14)), findsOneWidget);
     expect(find.textContaining(words.servicesNeedsKey), findsOneWidget);
-  });
-
-  testWidgets('with none there is one thing to do', (tester) async {
-    final app = TestApp();
-    await app.pump(tester, at: _list, look: tall);
-    await _tap(tester, find.text(words.servicesAdd));
-    expect(find.text(words.servicesAddress), findsOneWidget);
   });
 
   testWidgets('a service is added by its address and opened', (tester) async {
@@ -262,10 +262,10 @@ void main() {
     final app = _app();
     await app.pump(tester, at: _one('notion'), look: tall);
     await _tap(tester, find.text(words.servicesEdit));
-    await _type(tester, 'https://mcp.notion.example/v2', 0);
+    await _type(tester, 'https://mcp.notion.com/v2', 0);
     expect(find.text(words.servicesOther), findsNothing);
     // Whoever listens there could be somebody else.
-    await _type(tester, 'http://mcp.notion.example/v2', 0);
+    await _type(tester, 'http://mcp.notion.com/v2', 0);
     expect(
       find.text('${words.servicesOther}\n${words.servicesNotPrivate}'),
       findsOneWidget,
@@ -361,7 +361,7 @@ void main() {
     services.all.value = [
       McpServer(
         name: 'notion',
-        url: Uri.https('mcp.notion.example', '/mcp'),
+        url: Uri.https('mcp.notion.com', '/mcp'),
         state: McpConnectionState.ready,
         toolCount: 1,
         agentIds: const {},

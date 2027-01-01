@@ -140,7 +140,7 @@ List<SettingsEntry> settingsIndex(
       FcIcon.search,
       words.servicesSearch,
       words.searchWordsWebSearch,
-      within: words.settingsThisPhone,
+      within: words.appConnect,
     ),
     entry(
       const LinuxSpot(),

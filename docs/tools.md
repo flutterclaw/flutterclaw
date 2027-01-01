@@ -234,12 +234,16 @@ descriptions are the ones the agent reads.
 
 <!-- tools:end -->
 
-## More tools from MCP servers
+## More tools from connectors
 
-Open **Connect**, **Services**, **Connect a service**, and enter the address of an MCP server, with a
+Open **Connect**, **Connectors** and choose a service, such as Notion, Todoist, Canva or GitHub. You sign in on its page,
+and your agents can use it from then on. You can also just ask an agent: “Connect my Notion.” It shows you a card, and the page of the
+service opens after you agree. Email, and the calendar and contacts of the phone, need no connector.
+
+For any other service choose **Something else** at the end of the list, and enter the address of its MCP server, with a
 key if it wants one. Outside your own network, use `https`: without it, others could read the key and what your agents
-send. Its tools appear to your agents as `mcp_<server>_<tool>`. You can also ask an agent to connect one: a card shows you the address and what the server
-offers before anything is connected.
+send. Its tools appear to your agents as `mcp_<server>_<tool>`. You can also ask an agent to connect one: a card shows you the address
+before anything is connected.
 
 Many servers are started by a command instead. Paste it into the same field, for example
 `npx -y @modelcontextprotocol/server-memory`, or the JSON that the page of the server shows (`{"mcpServers": {…}}`). The app says what

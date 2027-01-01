@@ -101,7 +101,7 @@ class _AskCardState extends ConsumerState<AskCard> {
   ) {
     final words = context.words;
     final deed = deedOfAsk(ask);
-    final title = ask.goesOnInApp
+    final title = ask.goesOnInApp && deed != Deed.addService
         ? words.askNeedsYou(agent)
         : words.wants(agent, deed, tool: ask.toolName);
     if (widget.state case AskAnswered(:final choice, :final by, :final at)) {
@@ -135,7 +135,12 @@ class _AskCardState extends ConsumerState<AskCard> {
       count: widget.count,
       emoji: emoji,
       onReconnect: machine.retry,
-      allowLabel: ask.goesOnInApp ? words.askOpenPage : null,
+      allowLabel: switch (deed) {
+        // Whether there is a page to open or not, this is what it does.
+        Deed.addService => words.servicesConnect,
+        _ when ask.goesOnInApp => words.askOpenPage,
+        _ => null,
+      },
       onAllow: () => decide(ApprovalChoice.once),
       onDeny: () => decide(ApprovalChoice.deny),
       options: [

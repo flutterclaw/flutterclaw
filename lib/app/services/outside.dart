@@ -14,6 +14,10 @@ abstract interface class Outside {
   /// the user's browser. Completes when the sheet is closed.
   Future<void> browse(Uri page);
 
+  /// Closes the sheet of [browse], for a sign-in that is done. Does nothing when
+  /// it is closed already.
+  Future<void> closeBrowser();
+
   /// Opens [address] in the app made for it: a web page, a mail, a map. False
   /// when there is none.
   Future<bool> open(Uri address);

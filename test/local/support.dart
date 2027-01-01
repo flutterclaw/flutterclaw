@@ -76,6 +76,9 @@ final class TestPhone {
   Map<String, Object?>? config = const {};
   String version = '2.0.0';
   final List<Uri> opened = [];
+
+  /// How often the browser was to be closed.
+  int closedBrowsers = 0;
   Future<String?> Function(String key)? readOldSecret;
   int deletedOldSecrets = 0;
 
@@ -134,6 +137,7 @@ final class TestPhone {
       version: version,
       leases: computer.leases,
       browse: (page) async => opened.add(page),
+      closeBrowser: () async => closedBrowsers++,
     );
   }
 

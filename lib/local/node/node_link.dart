@@ -177,3 +177,22 @@ Stream<Object?> catalogChanges(LocalNode node, Set<Catalog> catalogs) =>
     node.runtime.events.where(
       (event) => event is CatalogChanged && catalogs.contains(event.catalog),
     );
+
+/// [steps], with [end] once they are over or nobody listens any more.
+Stream<T> withEnd<T>(Stream<T> steps, Future<void> Function() end) {
+  StreamSubscription<T>? subscription;
+  late final StreamController<T> passed;
+  return (passed = StreamController(
+    onListen: () => subscription = steps.listen(
+      passed.add,
+      onError: passed.addError,
+      onDone: () => unawaited(passed.close()),
+    ),
+    onPause: () => subscription?.pause(),
+    onResume: () => subscription?.resume(),
+    onCancel: () async {
+      await subscription?.cancel();
+      await end();
+    },
+  )).stream;
+}

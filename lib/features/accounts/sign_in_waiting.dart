@@ -110,7 +110,11 @@ class SignInWaitingView extends ConsumerWidget {
               ),
               if (progress case SignInWaiting(:final id, code: null)) ...[
                 const SizedBox(height: FcSpace.x6),
-                PastedAddress(signInId: id, company: company),
+                PastedAddress(
+                  company: company,
+                  onAddress: (address) =>
+                      ref.read(thisPhoneProvider).accounts.endedAt(id, address),
+                ),
               ],
             ],
           ),

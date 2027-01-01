@@ -62,7 +62,9 @@ void main() {
     ('Connect a messenger', const ChannelsSpot()),
     ('What agents can use', const LendingSpot()),
     ('Email', const EmailSpot()),
-    ('Services', const ServicesSpot()),
+    ('Other connectors', const ServicesSpot()),
+    ('Home', const ServiceSpot('home')),
+    ('Web search', const WebSearchSpot()),
     ('Advanced', const ThisPhoneSpot()),
   ]) {
     testWidgets('$title opens from it', (tester) async {
@@ -77,7 +79,7 @@ void main() {
     await show(tester);
     await to(tester, 'Advanced');
     for (final title in [
-      'Web search',
+      'MCP',
       'Linux',
       'Only while charging',
       'Reachable in your network',
@@ -118,12 +120,28 @@ void main() {
     });
   });
 
+  testWidgets('offers a few connectors while there is none', (tester) async {
+    app.thisPhone.services.all.value = const [];
+    await show(tester);
+    await to(tester, 'Todoist');
+    await tester.tap(await to(tester, 'All connectors'));
+    await tester.pumpAndSettle();
+    expect(trail(), const [ServicesSpot()]);
+  });
+
+  testWidgets('says so when nobody searches the web', (tester) async {
+    app.thisPhone.webSearch.state.value = const WebSearchState(
+      chosen: SearchService.brave,
+    );
+    await show(tester);
+    await tester.tap(await to(tester, shownWords.serverNoSearch));
+    await tester.pumpAndSettle();
+    expect(trail(), const [WebSearchSpot()]);
+  });
+
   testWidgets('one switch lets the agents answer all the time', (tester) async {
     await show(tester);
-    expect(
-      find.text('Your agents answer even when the app is closed.'),
-      findsOneWidget,
-    );
+    await to(tester, 'Your agents answer even when the app is closed.');
     await tester.tap(await to(tester, 'Answer all the time'));
     await tester.pumpAndSettle();
     expect(mode(), 'open');

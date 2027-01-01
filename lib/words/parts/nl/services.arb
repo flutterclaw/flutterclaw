@@ -1,8 +1,5 @@
 {
   "servicesTitle": "Diensten",
-  "servicesSubtitle": "MCP-servers",
-  "servicesEmpty": "Geef je agents meer tools",
-  "servicesEmptyText": "Koppel een dienst die tools via MCP aanbiedt, zoals je notities of je huis.",
   "servicesAdd": "Dienst koppelen",
   "servicesText": "Je agents kunnen de tools van deze diensten gebruiken. Wat ze ernaartoe sturen, verlaat deze telefoon.",
   "servicesOff": "Uit",

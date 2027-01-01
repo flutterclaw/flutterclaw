@@ -91,10 +91,12 @@ void main() {
       await app.pump(tester, at: _list, look: look, picture: true);
       expect(tester.takeException(), isNull);
       await tester.shoot('services/empty ${look.name}');
-      await tester.tap(find.text(words.servicesAdd));
+      await tester.enterText(find.byType(EditableText), 'something rare');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(words.connectorOwn));
       await tester.pumpAndSettle();
       await tester.enterText(
-        find.byType(EditableText).first,
+        find.byType(EditableText).at(1),
         '192.168.1.20:8123/mcp',
       );
       await tester.pumpAndSettle();
@@ -150,10 +152,12 @@ void main() {
     testWidgets('add a program ${look.name}', (tester) async {
       final app = TestApp();
       await app.pump(tester, at: _list, look: look, picture: true);
-      await tester.tap(find.text(words.servicesAdd));
+      await tester.enterText(find.byType(EditableText), 'something rare');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(words.connectorOwn));
       await tester.pumpAndSettle();
       await tester.enterText(
-        find.byType(EditableText).first,
+        find.byType(EditableText).at(1),
         'GITHUB_TOKEN=abc npx -y @modelcontextprotocol/server-github',
       );
       await tester.pumpAndSettle();

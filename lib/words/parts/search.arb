@@ -64,7 +64,7 @@
   "searchWordsConnections": "devices, access, access key, pair, pairing, browser, remote, Wi-Fi, VPN, Tailscale, port, reach",
   "searchWordsChannels": "channels, bot, Telegram, WhatsApp, Discord, Slack, Signal, chat apps, senders",
   "searchWordsEmail": "mail, Gmail, iCloud, Yahoo, GMX, Outlook, IMAP, SMTP, inbox, account, password",
-  "searchWordsServices": "MCP, tools, plugins, connectors, extensions, server",
+  "searchWordsServices": "MCP, tools, services, apps, plugins, integrations, extensions, Notion, Todoist, GitHub, Jira, Canva, PayPal",
   "searchWordsWebSearch": "internet, Google, Brave, Tavily, DuckDuckGo, SearXNG, search engine, API key",
   "searchWordsLinux": "terminal, shell, command line, sandbox, packages, Alpine",
   "searchWordsLending": "permissions, privacy, calendar, reminders, contacts, location, health, photos, camera, alarms, notifications, screen, clipboard",

@@ -398,7 +398,7 @@
   "@agentsToolsHeader": {"description": "Header above sets of tools an agent can use"},
   "agentsToolsPhone": "What {name} can use on this phone",
   "@agentsToolsPhone": {"description": "name is an agent.", "placeholders": {"name": {"type": "String"}}},
-  "agentsToolsServices": "Services",
+  "agentsToolsServices": "Connectors",
   "@agentsToolsServices": {"description": "Services on the internet, such as Notion"},
   "agentsToolsAsks": "{name} still asks before it looks at anything personal, unless you always allow it.",
   "@agentsToolsAsks": {"description": "name is an agent.", "placeholders": {"name": {"type": "String"}}},

@@ -15,13 +15,20 @@ final Logger _log = Logger('app.accounts');
 
 /// The accounts at the companies whose models the agents use.
 final class NodeAccounts implements Accounts {
-  NodeAccounts(this._link, {required this._browse});
+  NodeAccounts(
+    this._link, {
+    required this._browse,
+    required this._closeBrowser,
+  });
 
   final NodeLink _link;
 
   /// Shows a page in the browser of the system. May complete only when the user
   /// has closed it.
   final Future<void> Function(Uri page) _browse;
+
+  /// Closes that browser, if it is still open.
+  final Future<void> Function() _closeBrowser;
 
   /// Two servers added at the same time could otherwise get the same id.
   final Mutex _adding = Mutex();
@@ -191,11 +198,16 @@ final class NodeAccounts implements Accounts {
       _link.change((node) => node.runtime.models.check(providerId));
 
   @override
-  Stream<AccountSignIn> signIn(String providerId) =>
-      _link.watch(_signIn(providerId)).map((step) {
-        if (step case AccountInBrowser(:final page)) _open(page);
-        return step;
-      });
+  Stream<AccountSignIn> signIn(String providerId) => withEnd(
+    _link.watch(_signIn(providerId)).map((step) {
+      if (step case AccountInBrowser(:final page)) _open(page);
+      return step;
+    }),
+    // The page that says "you can go back" is behind the user.
+    () => _closeBrowser().catchError((Object error) {
+      _log.warning('The browser did not close: ${error.runtimeType}');
+    }),
+  );
 
   @override
   Future<void> endedAt(String signInId, Uri address) =>

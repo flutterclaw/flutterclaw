@@ -1,8 +1,5 @@
 {
   "servicesTitle": "Služby",
-  "servicesSubtitle": "Servery MCP",
-  "servicesEmpty": "Dejte agentům víc nástrojů",
-  "servicesEmptyText": "Připojte službu, která nabízí své nástroje přes MCP, například s poznámkami nebo k ovládání domácnosti.",
   "servicesAdd": "Připojit službu",
   "servicesText": "Vaši agenti mohou používat nástroje těchto služeb. Co jim pošlou, opustí tento telefon.",
   "servicesOff": "Vypnuto",

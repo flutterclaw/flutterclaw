@@ -255,7 +255,7 @@ Deed? _deedOf(String tool, Map<String, Object?> arguments) {
     },
     'agent_manage' => onlyReads ? Deed.readAgents : Deed.changeAgents,
     'mcp_manage' => switch (action) {
-      'add' => Deed.addService,
+      'add' || 'connect' => Deed.addService,
       'remove' => Deed.removeService,
       _ => Deed.readServices,
     },

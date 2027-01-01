@@ -1,8 +1,5 @@
 {
   "servicesTitle": "Serviços",
-  "servicesSubtitle": "Servidores MCP",
-  "servicesEmpty": "Dê mais ferramentas aos seus agentes",
-  "servicesEmptyText": "Conecte um serviço que ofereça ferramentas por MCP, como suas notas ou sua casa.",
   "servicesAdd": "Conectar um serviço",
   "servicesText": "Seus agentes podem usar as ferramentas destes serviços. O que enviam a um deles sai deste celular.",
   "servicesOff": "Desativado",

@@ -110,7 +110,8 @@ void main() {
       expect(first('dark'), 'Appearance');
       expect(first('api key'), 'AI account');
       expect(first('telegram'), 'Messengers');
-      expect(first('mcp'), 'Services');
+      expect(first('mcp'), 'Connectors');
+      expect(first('todoist'), 'Connectors');
       expect(first('backup'), 'Storage and backup');
       expect(first('xyzzy'), isNull);
     });

@@ -93,8 +93,10 @@ final class McpLogins {
     );
   }
 
-  Future<SignedIn> finish(String id, {Uri? redirect}) async {
-    final done = await _signIns.finish(id, redirect: redirect);
+  void take(String id, Uri redirect) => _signIns.take(id, redirect);
+
+  Future<SignedIn> finish(String id) async {
+    final done = await _signIns.finish(id);
     _wanted.remove(done.server.name);
     return done;
   }

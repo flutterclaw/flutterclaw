@@ -5,6 +5,7 @@ import '../../../app/navigation/app_navigator.dart';
 import '../../../app/services/app_services.dart';
 import '../../../app/state/live_watch.dart';
 import '../../../words/words.dart';
+import '../../services/web_search_words.dart';
 
 /// What the agents of this phone work with, each with its page.
 class ConnectForAgents extends ConsumerWidget {
@@ -14,7 +15,7 @@ class ConnectForAgents extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final words = context.words;
     final phone = ref.watch(thisPhoneProvider);
-    final services = phone.services.all.watch(context).length;
+    final search = phone.webSearch.state.watch(context).answering;
     final mail = phone.mail.all.watch(context);
     return FcSection(
       header: words.phoneForAgents,
@@ -40,14 +41,15 @@ class ConnectForAgents extends ConsumerWidget {
           onTap: () => context.open(const EmailSpot()),
         ),
         FcRow(
-          icon: FcIcon.connection,
+          icon: FcIcon.search,
           iconTile: true,
-          title: words.phoneServices,
-          subtitle: services == 0
-              ? words.phoneServicesNone
-              : words.phoneServicesOn(services),
-          selected: context.showsBeside(const ServicesSpot()),
-          onTap: () => context.open(const ServicesSpot()),
+          title: words.servicesSearch,
+          subtitle: search == null
+              ? words.phoneSearchCannot
+              : words.servicesSearchNow(words.searchService(search)),
+          subtitleTone: search == null ? FcTone.danger : null,
+          selected: context.showsBeside(const WebSearchSpot()),
+          onTap: () => context.open(const WebSearchSpot()),
         ),
       ],
     );

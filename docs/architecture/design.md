@@ -39,7 +39,7 @@ works.
 | AI provider: "OpenAI", "Your own server" | Company, vendor, model provider |
 | Account, connect an account | Login, add a provider |
 | Messenger | Channel, integration |
-| Service | MCP server, plugin, connector (once, as a subtitle) |
+| Connectors (the page), service (one of them) | MCP server, plugin, integration. “MCP” is named only where somebody adds a server of their own |
 | Default, default model, reset to default | Standard, usual |
 | Needs attention: something is wrong and stays wrong until the user looks at it | Needs a look, trouble |
 | Connect: a machine, a messenger, a service, an account; also the tab where that happens | Add, link, pair |
@@ -91,7 +91,8 @@ agents.
 ```
 Chats (n)      Connect           Routines      Agents            four destinations
   ├ Inbox        ├ messengers      └ routine     └ agent
-  └ chat         ├ email, services                   profile button ▸ Settings
+  └ chat         ├ connectors                        profile button ▸ Settings
+                 ├ email, web search
                  └ Advanced ▸ Server
                      ├ who has access
                      └ test
@@ -123,16 +124,27 @@ something is missing here.
   here, Chats counts it · *Messengers*, those connected with their state, or as long as there is
   none WhatsApp and Telegram with their guides, which anybody finishes in minutes, and one row to
   the others; Signal is among those, because it needs a computer that runs all the time ·
-  *For your agents*: what they can use, email, services · the switch *Answer all the time* with one
+  *Connectors*, those connected with their state, the broken ones first, or as long as there is none a few
+  that most people know, and one row to all of them ·
+  *For your agents*: what they can use, email, who searches the web · the switch *Answer all the time* with one
   sentence · *Advanced*, which opens Server. A messenger that is broken is the first of
   the messengers, and its page says what helps. The badge counts messengers and accounts that do not
   go on without the owner.
+- **Connectors** (`ServicesPage`) is a list of services by name, in the words of what people use them for, with
+  one search: what is connected, what can be (`connectors.dart` of `fc_runtime`), email and the calendar for
+  those who look for Gmail or Google Calendar there, and last *Something else* for the address of any MCP
+  server. A tap opens a sheet (`connect_sheet.dart`) with one button. It opens the page of the service in the
+  browser, which closes by itself when the user has signed in, and the sheet says that it is connected and offers a
+  first question to an agent. A service with a key leads to the page that makes it, and one without an account is
+  connected at once. What to do when the browser does not come back is behind *Nothing happens?*. When an agent
+  connects a service and the user has agreed on the card, the same sheet opens over the chat
+  (`asked_sign_in.dart`) and closes when the agent goes on.
 - **Server** (`ThisPhoneSpot`), also opened from the settings and from *This phone* among the
   machines, has all that is technical: whether the agents answer now, since when, and who or what
   started them · the switches *Answer all the time* and *Only while charging* · the
   address with its code for a camera, the switch for the network, who has access and who is
   connected · the last turns, the next routine and the tokens of today · power, how hard the
-  phone tries, and advice for one that is always plugged in · the test · web search and Linux.
+  phone tries, and advice for one that is always plugged in · the test · Linux.
   What is on Connect is not repeated.
   On an iPhone the page also says what ends it there. *Server mode* is below the switches on iOS, and *Dim the screen* below
   the power on Android: a black page that keeps the screen on, with the time and how the agents are,

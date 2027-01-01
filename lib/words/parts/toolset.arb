@@ -21,7 +21,7 @@
   "toolsetAutomationMore": "Remind you, and work at set times",
   "toolsetAgents": "Agents",
   "toolsetAgentsMore": "Make, change and delete agents",
-  "toolsetServices": "Services",
+  "toolsetServices": "Connectors",
   "@toolsetServices": {"description": "Services such as notes or a home server, whose tools the agent can use"},
   "toolsetServicesMore": "Connect services that bring more tools, and remove them",
   "toolsetMessaging": "Messages",

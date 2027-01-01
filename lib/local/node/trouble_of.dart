@@ -17,6 +17,19 @@ import '../api/mail.dart' show MailTrouble;
 Trouble troubleOf(Object error, {bool isOnline = true}) => switch (error) {
   final Trouble trouble => trouble,
   _ when isStorageFull(error) => storageFull(missingBytesOf(error)),
+  final RuntimeRefusal refusal when SignInProblem.of(refusal) != null =>
+    refused(refusal, switch (SignInProblem.of(refusal)!) {
+      SignInProblem.declined || SignInProblem.ended => TroubleKind.rejected,
+      SignInProblem.notOffered => TroubleKind.unsupported,
+      SignInProblem.unreachable =>
+        isOnline ? TroubleKind.unreachable : TroubleKind.offline,
+      SignInProblem.refused => TroubleKind.refusedByMachine,
+    }),
+  // Where a browser ended that had another sign-in open.
+  RuntimeRefusal(field: 'redirect') && final refusal => refused(
+    refusal,
+    TroubleKind.rejected,
+  ),
   final NotText refusal => refused(refusal, TroubleKind.unsupported),
   final RuntimeRefusal refusal => refused(
     refusal,
@@ -69,7 +82,7 @@ Trouble refused(RuntimeRefusal refusal, TroubleKind kind) {
   return Trouble(
     kind,
     detail: redactSecrets(refusal.detail ?? refusal.reason.token),
-    reason: channel?.fault.name,
+    reason: channel?.fault.name ?? SignInProblem.of(refusal)?.name,
     reasonDetails: channel?.details ?? const [],
   );
 }

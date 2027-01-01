@@ -56,6 +56,15 @@ class ConnectNeeds extends ConsumerWidget {
           ),
         ),
       for (final item in attention) attentionRow(context, item),
+      if (phone.webSearch.state.watch(context).answering == null)
+        FcRow(
+          icon: FcIcon.search,
+          iconTone: FcTone.needsYou,
+          title: words.serverNoSearch,
+          subtitle: words.serverNoSearchWhy,
+          selected: context.showsBeside(const WebSearchSpot()),
+          onTap: () => context.open(const WebSearchSpot()),
+        ),
       if (oldNumber != null)
         FcRow(
           icon: FcIcon.message,

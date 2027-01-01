@@ -41,8 +41,10 @@ void main() {
     expect(fixture.mcp.servers, isEmpty);
     expect(started.page.queryParameters['resource'], '${server.url}');
     final done = fixture.mcp.finishSignIn(started.id);
+    final other = fixture.mcp.finishSignIn(started.id);
     await service.agree(started.page);
     final saved = await done;
+    expect(await other, same(saved));
     expect(saved.state, McpConnectionState.ready, reason: saved.error);
     expect(saved.signIn, McpSignIn.active);
     expect(saved.hasCredential, isFalse);

@@ -4,7 +4,8 @@ import 'package:flutter/widgets.dart';
 
 import '../features/accounts/account_facts.dart';
 import '../features/chats/new_chat_bar.dart' show watchUsualAgent;
-import '../local/this_phone.dart' show BrokenChannel;
+import '../features/services/asked_sign_in.dart';
+import '../local/this_phone.dart' show BrokenChannel, McpSignIn;
 import '../words/words.dart';
 import 'navigation/app_navigator.dart';
 import 'navigation/stand_in.dart';
@@ -49,12 +50,16 @@ class _AppShellState extends ConsumerState<AppShell> {
         phone.accounts.all
             .watch(context)
             .where((it) => healthOf(it).needsUser)
+            .length +
+        phone.services.all
+            .watch(context)
+            .where((it) => it.isEnabled && it.signIn == McpSignIn.ended)
             .length;
     final destinations = [
       for (final destination in Destination.values)
         if (hasSearch || destination != Destination.search) destination,
     ];
-    return FcShell(
+    final shell = FcShell(
       destinations: [
         for (final destination in destinations)
           switch (destination) {
@@ -128,6 +133,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         ],
       ),
     );
+    return AskedSignIn(child: shell);
   }
 }
 

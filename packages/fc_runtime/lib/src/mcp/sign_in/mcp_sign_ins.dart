@@ -142,29 +142,28 @@ final class McpSignIns {
   static String _bare(String issuer) =>
       issuer.endsWith('/') ? issuer.substring(0, issuer.length - 1) : issuer;
 
-  /// Waits for the browser, or uses [redirect] when the caller already has the
-  /// address. All calls for one sign-in get the same answer.
-  Future<SignedIn> finish(String id, {Uri? redirect}) async {
-    final pending = _pending[id];
-    if (pending == null) {
-      throw SignInProblem.ended.refusal(
+  _Pending _of(String id) =>
+      _pending[id] ??
+      (throw SignInProblem.ended.refusal(
         'This sign-in is no longer active. Start again.',
+      ));
+
+  /// Uses [redirect], where the browser ended that could not come back.
+  void take(String id, Uri redirect) {
+    final listener = _of(id).listener;
+    bool has(String name) => redirect.queryParameters.containsKey(name);
+    if (!listener.isOurs(redirect) || !has('code') && !has('error')) {
+      throw invalid(
+        'redirect',
+        'This address does not belong to this sign-in.',
       );
     }
-    if (redirect != null) {
-      bool has(String name) => redirect.queryParameters.containsKey(name);
-      if (!pending.listener.isOurs(redirect) || !has('code') && !has('error')) {
-        throw invalid(
-          'redirect',
-          'This address does not belong to this sign-in.',
-        );
-      }
-      pending.listener.take(redirect);
-    }
-    return pending.result ??= _finish(id, pending);
+    listener.take(redirect);
   }
 
-  Future<SignedIn> _finish(String id, _Pending pending) async {
+  /// Waits for the browser. To be called once.
+  Future<SignedIn> finish(String id) async {
+    final pending = _of(id);
     try {
       final stop = pending.stop;
       final answer = await stop.race<Uri>(pending.listener.redirect);
@@ -214,7 +213,4 @@ final class _Pending {
   final CancelToken stop = CancelToken();
   Timer? timer;
   bool isLate = false;
-
-  /// Set as soon as somebody waits for the end.
-  Future<SignedIn>? result;
 }

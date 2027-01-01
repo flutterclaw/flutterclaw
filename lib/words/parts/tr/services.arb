@@ -1,8 +1,5 @@
 {
   "servicesTitle": "Hizmetler",
-  "servicesSubtitle": "MCP sunucuları",
-  "servicesEmpty": "Ajanlarınıza yeni araçlar kazandırın",
-  "servicesEmptyText": "Araçlarını MCP üzerinden sunan bir hizmet bağlayın, örneğin notlarınız veya eviniz.",
   "servicesAdd": "Hizmet bağla",
   "servicesText": "Ajanlarınız bu hizmetlerin araçlarını kullanabilir. Bir hizmete gönderdikleri, bu telefonun dışına çıkar.",
   "servicesOff": "Kapalı",

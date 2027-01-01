@@ -6,37 +6,17 @@ import '../../../app/services/app_services.dart';
 import '../../../app/services/linux_home.dart';
 import '../../../app/state/live_watch.dart';
 import '../../../words/words.dart';
-import '../../services/web_search_words.dart';
 
-/// What the agents work with and what works without anybody looking at it: who
-/// searches the web for them, and their Linux.
+/// What the agents work with and only some people need to know of: their Linux.
 class ServerTools extends ConsumerWidget {
   const ServerTools({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final words = context.words;
-    final search = ref
-        .watch(thisPhoneProvider)
-        .webSearch
-        .state
-        .watch(context)
-        .answering;
     final linux = ref.watch(linuxProvider).state.watch(context);
     return FcSection(
-      header: words.phoneForAgents,
       children: [
-        FcRow(
-          icon: FcIcon.search,
-          iconTile: true,
-          title: words.servicesSearch,
-          subtitle: search == null
-              ? words.phoneSearchCannot
-              : words.servicesSearchNow(words.searchService(search)),
-          subtitleTone: search == null ? FcTone.danger : null,
-          selected: context.showsBeside(const WebSearchSpot()),
-          onTap: () => context.open(const WebSearchSpot()),
-        ),
         FcRow(
           icon: FcIcon.terminal,
           iconTile: true,

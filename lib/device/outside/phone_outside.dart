@@ -130,7 +130,7 @@ final class PhoneOutside implements Outside {
     await back;
   });
 
-  /// Closes the sheet of [browse], for a sign-in that is done.
+  @override
   Future<void> closeBrowser() => _tried('close browser', _browser.close);
 
   static bool _isWeb(Uri address) =>

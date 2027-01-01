@@ -1,8 +1,5 @@
 {
   "servicesTitle": "Usługi",
-  "servicesSubtitle": "Serwery MCP",
-  "servicesEmpty": "Daj agentom więcej narzędzi",
-  "servicesEmptyText": "Połącz usługę, która udostępnia narzędzia przez MCP, na przykład Twoje notatki lub dom.",
   "servicesAdd": "Połącz usługę",
   "servicesText": "Twoi agenci mogą używać narzędzi tych usług. To, co do nich wysyłają, opuszcza ten telefon.",
   "servicesOff": "Wyłączona",

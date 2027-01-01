@@ -290,7 +290,7 @@ final class SamplePhone {
     phone.services.all.value = [
       McpServer(
         name: 'notion',
-        url: Uri.https('mcp.notion.example', '/mcp'),
+        url: Uri.https('mcp.notion.com', '/mcp'),
         hasCredential: true,
         state: McpConnectionState.ready,
         toolCount: 14,

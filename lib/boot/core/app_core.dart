@@ -310,6 +310,7 @@ final class AppCore {
       version: version,
       leases: host.leases,
       browse: (page) => lock.signIn(() => parts.outside.browse(page)),
+      closeBrowser: () => parts.outside.closeBrowser(),
       isOnline: () => host.system.value?.isOnline ?? true,
       readLinuxBytes: start.readLinuxBytes,
       clock: _around.clock,

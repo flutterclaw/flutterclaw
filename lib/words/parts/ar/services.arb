@@ -1,8 +1,5 @@
 {
   "servicesTitle": "الخدمات",
-  "servicesSubtitle": "خوادم MCP",
-  "servicesEmpty": "امنح وكلاءك أدوات أكثر",
-  "servicesEmptyText": "اربط خدمة تقدّم أدواتها عبر MCP، مثل ملاحظاتك أو منزلك.",
   "servicesAdd": "ربط خدمة",
   "servicesText": "يمكن لوكلائك استخدام أدوات هذه الخدمات. ما يرسلونه إليها يغادر هذا الهاتف.",
   "servicesOff": "متوقفة",

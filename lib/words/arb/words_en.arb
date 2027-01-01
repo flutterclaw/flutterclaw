@@ -2515,7 +2515,7 @@
       }
     }
   },
-  "agentsToolsServices": "Services",
+  "agentsToolsServices": "Connectors",
   "@agentsToolsServices": {
     "description": "Services on the internet, such as Notion"
   },
@@ -6444,6 +6444,433 @@
   "@chatsNewsWhatsapp": {
     "description": "Button. This phone is still linked to WhatsApp from version 1 of the app"
   },
+  "connectorSearch": "Search connectors",
+  "@connectorSearch": {
+    "description": "In the search field of the page Connectors"
+  },
+  "connectorConnected": "Connected",
+  "@connectorConnected": {
+    "description": "Header above the services that are connected already"
+  },
+  "connectorHere": "Already on this phone",
+  "@connectorHere": {
+    "description": "Header above email, and calendar and contacts, which need no service of their own"
+  },
+  "connectorMail": "Gmail, Outlook, iCloud and others",
+  "@connectorMail": {
+    "description": "Below Email, in the list of connectors"
+  },
+  "connectorCalendar": "Calendar and contacts",
+  "@connectorCalendar": {
+    "description": "Row in the list of connectors: agents can use those of the phone"
+  },
+  "connectorCalendarText": "Also those of your Google account, if they are on this phone",
+  "@connectorCalendarText": {
+    "description": "Below connectorCalendar"
+  },
+  "connectorMessengersText": "To write with your agents from there",
+  "@connectorMessengersText": {
+    "description": "Below Messengers, when somebody searches the connectors for a messenger such as Telegram"
+  },
+  "connectorKindNotes": "Notes and documents",
+  "@connectorKindNotes": {
+    "description": "Header above a group of services, such as Notion, Evernote"
+  },
+  "connectorKindTasks": "Tasks and projects",
+  "@connectorKindTasks": {
+    "description": "Header above a group of services, such as Todoist, Jira"
+  },
+  "connectorKindMeetings": "Meetings",
+  "@connectorKindMeetings": {
+    "description": "Header above a group of services, such as Granola"
+  },
+  "connectorKindDesign": "Design and websites",
+  "@connectorKindDesign": {
+    "description": "Header above a group of services, such as Canva, Wix"
+  },
+  "connectorKindBusiness": "Sales and customers",
+  "@connectorKindBusiness": {
+    "description": "Header above a group of services, such as PayPal, Mailchimp"
+  },
+  "connectorKindShopping": "Travel and shopping",
+  "@connectorKindShopping": {
+    "description": "Header above a group of services, such as flights, hotels"
+  },
+  "connectorKindDevelopment": "For developers",
+  "@connectorKindDevelopment": {
+    "description": "Header above a group of services, such as GitHub, Vercel"
+  },
+  "connectorKindEverything": "Many apps at once",
+  "@connectorKindEverything": {
+    "description": "Header above a group of services, such as Zapier, Make"
+  },
+  "connectorOwn": "Something else",
+  "@connectorOwn": {
+    "description": "Last row in the list of connectors: a service that is not in the list"
+  },
+  "connectorOwnText": "Any service with MCP, by its address",
+  "@connectorOwnText": {
+    "description": "Below connectorOwn. MCP is the name of a technology and stays as it is"
+  },
+  "connectorNone": "There is no connector with this name yet. Zapier reaches thousands of other apps.",
+  "@connectorNone": {
+    "description": "When a search finds nothing. Zapier is a service that is offered right below"
+  },
+  "connectorTitle": "Connect {service}",
+  "@connectorTitle": {
+    "description": "Title of the sheet that connects a service",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "connectorSignInText": "You sign in on the page of {service}. Your agents never see your password.",
+  "@connectorSignInText": {
+    "description": "In the sheet that connects a service, above the button Sign in",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "connectorOpenText": "It needs no account.",
+  "@connectorOpenText": {
+    "description": "In the sheet that connects a service that anybody may use"
+  },
+  "connectorLeaves": "Your agents can then use it. What they send there leaves this phone.",
+  "@connectorLeaves": {
+    "description": "Small print below the button that connects a service"
+  },
+  "connectorKeyText": "{service} works with a key. Make one on its page, copy it and paste it here.",
+  "@connectorKeyText": {
+    "description": "In the sheet that connects a service which has no sign-in",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "connectorKeyKept": "It stays in this phone’s secure storage.",
+  "@connectorKeyKept": {
+    "description": "Below the field for the key of a service"
+  },
+  "connectorKeyPage": "Open the page for keys",
+  "@connectorKeyPage": {
+    "description": "Button: opens the page of a service where the user makes a key"
+  },
+  "connectorSignIn": "Sign in",
+  "@connectorSignIn": {
+    "description": "Button: opens the page of the service, where the user signs in"
+  },
+  "connectorSignInAgain": "Sign in again",
+  "@connectorSignInAgain": {
+    "description": "Button, and the state of a service: its sign-in has ended, and the user has to sign in once more"
+  },
+  "connectorNeedsSignIn": "Waits for you to sign in",
+  "@connectorNeedsSignIn": {
+    "description": "State of a service that does not work before the user has signed in there"
+  },
+  "connectorSignOut": "Sign out",
+  "@connectorSignOut": {
+    "description": "Button: this phone forgets the sign-in at a service"
+  },
+  "connectorSignOutTitle": "Sign out of {service}?",
+  "@connectorSignOutTitle": {
+    "description": "Question before a sign-in is forgotten",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "connectorSignOutText": "Your agents can’t use it until you sign in again.",
+  "@connectorSignOutText": {
+    "description": "Below connectorSignOutTitle"
+  },
+  "connectorSignedIn": "Signed in",
+  "@connectorSignedIn": {
+    "description": "How this phone uses a service: with the account of the user"
+  },
+  "connectorEnded": "Your sign-in at {service} has ended",
+  "@connectorEnded": {
+    "description": "Title of a card about a service that stopped working",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "connectorEndedText": "Services do this from time to time. Sign in again and everything goes on.",
+  "@connectorEndedText": {
+    "description": "Below connectorEnded"
+  },
+  "connectorWants": "{service} wants you to sign in",
+  "@connectorWants": {
+    "description": "Title of a card about a service that does not work without an account",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "connectorStuck": "Nothing happens?",
+  "@connectorStuck": {
+    "description": "Small button below “Finish in your browser”: shows what to do when the browser does not come back"
+  },
+  "connectorDone": "{service} is connected",
+  "@connectorDone": {
+    "description": "Title, when a service was connected",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "connectorDoneText": "All your agents can use it now. Just ask, in any chat.",
+  "@connectorDoneText": {
+    "description": "Below connectorDone"
+  },
+  "connectorTry": "Try it",
+  "@connectorTry": {
+    "description": "Button below connectorDone: opens a chat and sends connectorTryText"
+  },
+  "connectorTryText": "What can you do for me with {service}? Show me a few examples.",
+  "@connectorTryText": {
+    "description": "Is sent to an agent in the name of the user, who taps on connectorTry",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "connectorDeclined": "{service} did not let you in. Nothing has changed.",
+  "@connectorDeclined": {
+    "description": "The user or the service has said no to a sign-in",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "connectorTooLong": "The sign-in took too long. Try again.",
+  "@connectorTooLong": {
+    "description": "A sign-in was not finished in time"
+  },
+  "connectorNotOffered": "{service} has no sign-in for this app. It may work with a key from your account there.",
+  "@connectorNotOffered": {
+    "description": "A service can’t be connected in the browser",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "connectorAll": "All connectors",
+  "@connectorAll": {
+    "description": "Row below a few services: opens the list of all that can be connected"
+  },
+  "connectorMore": "Other connectors",
+  "@connectorMore": {
+    "description": "Row below the services that are offered: opens the list of all that can be connected"
+  },
+  "connectorAllWhy": "{services} and more",
+  "@connectorAllWhy": {
+    "description": "Below connectorAll. The names of two or three services",
+    "placeholders": {
+      "services": {
+        "type": "String"
+      }
+    }
+  },
+  "connectorWhy": "Connect the apps you use, and your agents can work in them.",
+  "@connectorWhy": {
+    "description": "Below the connectors of the tab Connect, while none is connected"
+  },
+  "connectorNotionAbout": "Pages, notes and databases",
+  "@connectorNotionAbout": {
+    "description": "What the service notion is for, in a few words below its name"
+  },
+  "connectorEvernoteAbout": "Notes and notebooks",
+  "@connectorEvernoteAbout": {
+    "description": "What the service evernote is for, in a few words below its name"
+  },
+  "connectorAirtableAbout": "Tables and lists",
+  "@connectorAirtableAbout": {
+    "description": "What the service airtable is for, in a few words below its name"
+  },
+  "connectorCodaAbout": "Documents and tables",
+  "@connectorCodaAbout": {
+    "description": "What the service coda is for, in a few words below its name"
+  },
+  "connectorMemAbout": "Notes that sort themselves",
+  "@connectorMemAbout": {
+    "description": "What the service mem is for, in a few words below its name"
+  },
+  "connectorReadwiseAbout": "Highlights from books and articles",
+  "@connectorReadwiseAbout": {
+    "description": "What the service readwise is for, in a few words below its name"
+  },
+  "connectorRaindropAbout": "Saved links",
+  "@connectorRaindropAbout": {
+    "description": "What the service raindrop is for, in a few words below its name"
+  },
+  "connectorTodoistAbout": "To-do lists",
+  "@connectorTodoistAbout": {
+    "description": "What the service todoist is for, in a few words below its name"
+  },
+  "connectorTicktickAbout": "To-dos and habits",
+  "@connectorTicktickAbout": {
+    "description": "What the service ticktick is for, in a few words below its name"
+  },
+  "connectorClickupAbout": "Tasks and projects of a team",
+  "@connectorClickupAbout": {
+    "description": "What the service clickup is for, in a few words below its name"
+  },
+  "connectorMondayAbout": "Projects of a team",
+  "@connectorMondayAbout": {
+    "description": "What the service monday is for, in a few words below its name"
+  },
+  "connectorAtlassianAbout": "Tasks and pages of a team",
+  "@connectorAtlassianAbout": {
+    "description": "What the service atlassian is for, in a few words below its name"
+  },
+  "connectorLinearAbout": "Tasks of a software team",
+  "@connectorLinearAbout": {
+    "description": "What the service linear is for, in a few words below its name"
+  },
+  "connectorSuperlistAbout": "To-do lists and notes",
+  "@connectorSuperlistAbout": {
+    "description": "What the service superlist is for, in a few words below its name"
+  },
+  "connectorGranolaAbout": "Notes from your meetings",
+  "@connectorGranolaAbout": {
+    "description": "What the service granola is for, in a few words below its name"
+  },
+  "connectorFirefliesAbout": "What was said in your meetings",
+  "@connectorFirefliesAbout": {
+    "description": "What the service fireflies is for, in a few words below its name"
+  },
+  "connectorCalAbout": "People book time with you",
+  "@connectorCalAbout": {
+    "description": "What the service cal is for, in a few words below its name"
+  },
+  "connectorCanvaAbout": "Designs, posters and slides",
+  "@connectorCanvaAbout": {
+    "description": "What the service canva is for, in a few words below its name"
+  },
+  "connectorMiroAbout": "Boards for ideas and plans",
+  "@connectorMiroAbout": {
+    "description": "What the service miro is for, in a few words below its name"
+  },
+  "connectorWixAbout": "Your website at Wix",
+  "@connectorWixAbout": {
+    "description": "What the service wix is for, in a few words below its name"
+  },
+  "connectorWebflowAbout": "Your website at Webflow",
+  "@connectorWebflowAbout": {
+    "description": "What the service webflow is for, in a few words below its name"
+  },
+  "connectorMercadolibreAbout": "Search products and sell",
+  "@connectorMercadolibreAbout": {
+    "description": "What the service mercadolibre is for, in a few words below its name"
+  },
+  "connectorMercadopagoAbout": "Payments and sales",
+  "@connectorMercadopagoAbout": {
+    "description": "What the service mercadopago is for, in a few words below its name"
+  },
+  "connectorPaypalAbout": "Payments and invoices",
+  "@connectorPaypalAbout": {
+    "description": "What the service paypal is for, in a few words below its name"
+  },
+  "connectorStripeAbout": "Payments of your business",
+  "@connectorStripeAbout": {
+    "description": "What the service stripe is for, in a few words below its name"
+  },
+  "connectorSquareAbout": "Sales of your shop",
+  "@connectorSquareAbout": {
+    "description": "What the service square is for, in a few words below its name"
+  },
+  "connectorMailchimpAbout": "Newsletters and contacts",
+  "@connectorMailchimpAbout": {
+    "description": "What the service mailchimp is for, in a few words below its name"
+  },
+  "connectorJotformAbout": "Forms and their answers",
+  "@connectorJotformAbout": {
+    "description": "What the service jotform is for, in a few words below its name"
+  },
+  "connectorAttioAbout": "Customers and deals",
+  "@connectorAttioAbout": {
+    "description": "What the service attio is for, in a few words below its name"
+  },
+  "connectorIntercomAbout": "Questions from customers",
+  "@connectorIntercomAbout": {
+    "description": "What the service intercom is for, in a few words below its name"
+  },
+  "connectorKiwiAbout": "Find flights",
+  "@connectorKiwiAbout": {
+    "description": "What the service kiwi is for, in a few words below its name"
+  },
+  "connectorTrivagoAbout": "Find hotels",
+  "@connectorTrivagoAbout": {
+    "description": "What the service trivago is for, in a few words below its name"
+  },
+  "connectorInstacartAbout": "Shopping lists and recipes",
+  "@connectorInstacartAbout": {
+    "description": "What the service instacart is for, in a few words below its name"
+  },
+  "connectorGithubAbout": "Code, issues and pull requests",
+  "@connectorGithubAbout": {
+    "description": "What the service github is for, in a few words below its name"
+  },
+  "connectorGitlabAbout": "Code and merge requests",
+  "@connectorGitlabAbout": {
+    "description": "What the service gitlab is for, in a few words below its name"
+  },
+  "connectorVercelAbout": "Websites and their releases",
+  "@connectorVercelAbout": {
+    "description": "What the service vercel is for, in a few words below its name"
+  },
+  "connectorNetlifyAbout": "Websites and their releases",
+  "@connectorNetlifyAbout": {
+    "description": "What the service netlify is for, in a few words below its name"
+  },
+  "connectorCloudflareAbout": "Domains, sites and storage",
+  "@connectorCloudflareAbout": {
+    "description": "What the service cloudflare is for, in a few words below its name"
+  },
+  "connectorSupabaseAbout": "Databases of your apps",
+  "@connectorSupabaseAbout": {
+    "description": "What the service supabase is for, in a few words below its name"
+  },
+  "connectorNeonAbout": "Databases of your apps",
+  "@connectorNeonAbout": {
+    "description": "What the service neon is for, in a few words below its name"
+  },
+  "connectorSentryAbout": "Errors in your apps",
+  "@connectorSentryAbout": {
+    "description": "What the service sentry is for, in a few words below its name"
+  },
+  "connectorPosthogAbout": "How people use your apps",
+  "@connectorPosthogAbout": {
+    "description": "What the service posthog is for, in a few words below its name"
+  },
+  "connectorHuggingfaceAbout": "AI models and data",
+  "@connectorHuggingfaceAbout": {
+    "description": "What the service huggingface is for, in a few words below its name"
+  },
+  "connectorDeepwikiAbout": "Questions about open code",
+  "@connectorDeepwikiAbout": {
+    "description": "What the service deepwiki is for, in a few words below its name"
+  },
+  "connectorZapierAbout": "Thousands of other apps, such as Google Drive",
+  "@connectorZapierAbout": {
+    "description": "What the service zapier is for, in a few words below its name"
+  },
+  "connectorMakeAbout": "Your automations at Make",
+  "@connectorMakeAbout": {
+    "description": "What the service make is for, in a few words below its name"
+  },
   "deedReadFileNow": "Reading a file",
   "deedReadFileDone": "Read a file",
   "deedReadFileAsk": "{agent} wants to read a file",
@@ -9526,25 +9953,8 @@
   },
   "phoneCanUse": "What agents can use",
   "phoneCanUseWhy": "Calendar, location, camera and more",
-  "phoneServices": "Services",
-  "@phoneServices": {
-    "description": "Services on the internet whose tools agents use: MCP servers"
-  },
   "phoneFull": "No space left",
   "phoneSearchCannot": "Not set up completely",
-  "phoneServicesNone": "Notion, GitHub and more",
-  "@phoneServicesNone": {
-    "description": "Below “Services” while none is connected: examples of what can be"
-  },
-  "phoneServicesOn": "{count, plural, one{1 service} other{{count} services}}",
-  "@phoneServicesOn": {
-    "description": "How many services on the internet the agents can use",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "phoneReachHere": "Only this phone",
   "@phoneReachHere": {
     "description": "Choice, and answer to “Who has access”"
@@ -12065,7 +12475,7 @@
   "searchWordsConnections": "devices, access, access key, pair, pairing, browser, remote, Wi-Fi, VPN, Tailscale, port, reach",
   "searchWordsChannels": "channels, bot, Telegram, WhatsApp, Discord, Slack, Signal, chat apps, senders",
   "searchWordsEmail": "mail, Gmail, iCloud, Yahoo, GMX, Outlook, IMAP, SMTP, inbox, account, password",
-  "searchWordsServices": "MCP, tools, plugins, connectors, extensions, server",
+  "searchWordsServices": "MCP, tools, services, apps, plugins, integrations, extensions, Notion, Todoist, GitHub, Jira, Canva, PayPal",
   "searchWordsWebSearch": "internet, Google, Brave, Tavily, DuckDuckGo, SearXNG, search engine, API key",
   "searchWordsLinux": "terminal, shell, command line, sandbox, packages, Alpine",
   "searchWordsLending": "permissions, privacy, calendar, reminders, contacts, location, health, photos, camera, alarms, notifications, screen, clipboard",
@@ -12267,6 +12677,14 @@
     "description": "They should answer all the time, but somebody or the phone ended that. A tap starts them again"
   },
   "serverStoppedWhy": "They answer only while the app is open. Tap to start them again.",
+  "serverNoSearch": "Your agents can’t search the web",
+  "@serverNoSearch": {
+    "description": "On the page Connect: the search service that was chosen has no key or address yet"
+  },
+  "serverNoSearchWhy": "The search service is not set up completely. Choose another one or finish it.",
+  "@serverNoSearchWhy": {
+    "description": "Below serverNoSearch. A tap opens the page for it"
+  },
   "serverBatteryHeld": "Android slows this app down",
   "@serverBatteryHeld": {
     "description": "A row that leads to the setting for battery use"
@@ -12588,18 +13006,9 @@
   },
   "serverSpaceFull": "No space left. Agents can’t work.",
   "serverSpaceUnknown": "The phone does not tell",
-  "servicesTitle": "Services",
-  "servicesSubtitle": "MCP servers",
-  "@servicesSubtitle": {
-    "description": "The technical word, for people who follow manuals"
-  },
-  "servicesEmpty": "Give your agents more tools",
-  "@servicesEmpty": {
-    "description": "Title of the page while no service is connected"
-  },
-  "servicesEmptyText": "Connect a service that offers its tools through MCP, such as your notes or your home.",
-  "servicesAdd": "Connect a service",
-  "servicesText": "Your agents can use the tools of these services. What they send to one leaves this phone.",
+  "servicesTitle": "Connectors",
+  "servicesAdd": "Add a service",
+  "servicesText": "Your agents can use the connected ones. What they send to one leaves this phone.",
   "servicesOff": "Off",
   "@servicesOff": {
     "description": "State of a service that was turned off"
@@ -14183,7 +14592,7 @@
   "toolsetAutomationMore": "Remind you, and work at set times",
   "toolsetAgents": "Agents",
   "toolsetAgentsMore": "Make, change and delete agents",
-  "toolsetServices": "Services",
+  "toolsetServices": "Connectors",
   "@toolsetServices": {
     "description": "Services such as notes or a home server, whose tools the agent can use"
   },

@@ -4,7 +4,7 @@ At the end, you know where your data is and what every setting does.
 
 ## Change a setting
 
-Most of what you want has a page of its own: **Connect**, **Messengers** and **Services** there, **Server** behind
+Most of what you want has a page of its own: **Connect**, **Messengers** and **Connectors** there, **Server** behind
 **Advanced** there, **Settings**, **AI account**, and the page of an agent. For the rest, open **Settings**,
 **Advanced**. Below **Server**, **Machines** and **Log**, what many people change stands on top and is called what it
 does, such as **When agents can be reached**; the others have the names that Hermes uses. The search finds both by the

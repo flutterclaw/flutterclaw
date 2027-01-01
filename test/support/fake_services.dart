@@ -452,6 +452,9 @@ final class FakeOutside implements Outside {
   Future<void> browse(Uri page) => _check('browse $page');
 
   @override
+  Future<void> closeBrowser() async => calls.add('close browser');
+
+  @override
   Future<bool> open(Uri address) async {
     await _check('open $address');
     return canOpen;

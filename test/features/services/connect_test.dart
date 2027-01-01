@@ -1,0 +1,300 @@
+import 'package:fc_design/fc_design.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/features/services/connect_waiting.dart';
+
+import '../accounts/accounts_world.dart';
+
+const _list = Place(
+  covers: [
+    SettingsCover([ServicesSpot()]),
+  ],
+);
+
+Place _one(String name) => Place(
+  covers: [
+    SettingsCover([const ServicesSpot(), ServiceSpot(name)]),
+  ],
+);
+
+Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder.first);
+  await tester.pump(const Duration(seconds: 1));
+  await tester.tap(finder.first);
+  // A spinner never settles.
+  await _wait(tester);
+}
+
+Future<void> _wait(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+Future<void> _search(WidgetTester tester, String text) async {
+  await tester.enterText(find.byType(EditableText).first, text);
+  await tester.pumpAndSettle();
+}
+
+const _small = [
+  AppLooks.glass,
+  AppLooks.materialDark,
+  AppLooks.materialLargeText,
+];
+
+void main() {
+  testWidgets('a service is connected with one button', (tester) async {
+    final app = TestApp()..fillWithSamples();
+    final services = app.thisPhone.services;
+    await app.pump(tester, at: _list, look: tall);
+    await _search(tester, 'todoist');
+    await _tap(tester, find.text('Todoist'));
+    expect(find.text(words.connectorTitle('Todoist')), findsOneWidget);
+    expect(find.text(words.connectorSignInText('Todoist')), findsOneWidget);
+    await _tap(tester, find.text(words.connectorSignIn));
+    expect(app.thisPhone.calls, contains('sign in at todoist'));
+    services.showPage();
+    await _wait(tester);
+    expect(find.text(words.accountsFinishInBrowser), findsOneWidget);
+    await _tap(tester, find.text(words.accountsOpenAgain));
+    expect(app.thisPhone.calls, contains('open page of todoist'));
+    services.endSignIn();
+    await tester.pumpAndSettle();
+    expect(find.text(words.connectorDone('Todoist')), findsOneWidget);
+    await _tap(tester, find.text(words.appDone));
+    await tester.pumpAndSettle();
+    expect(find.text(words.connectorDone('Todoist')), findsNothing);
+    // It is with the others now, and is offered no more.
+    expect(find.text('Todoist'), findsOneWidget);
+    expect(find.textContaining(words.servicesReady(7)), findsOneWidget);
+  });
+
+  testWidgets('what it is good for is one tap away', (tester) async {
+    final app = TestApp()..fillWithSamples();
+    await app.pump(tester, at: _list, look: tall);
+    await _tap(tester, find.text('Todoist'));
+    await _tap(tester, find.text(words.connectorSignIn));
+    app.thisPhone.services
+      ..showPage()
+      ..endSignIn();
+    await tester.pumpAndSettle();
+    await _tap(tester, find.text(words.connectorTry));
+    expect(app.navigator.place.destination, Destination.chats);
+    expect(app.navigator.place.covers, isEmpty);
+    expect(
+      app.navigator.place.trailOf(Destination.chats).single,
+      isA<ChatSpot>(),
+    );
+  });
+
+  testWidgets('to cancel or to close the sheet gives the sign-in up', (
+    tester,
+  ) async {
+    for (final isClosed in [true, false]) {
+      final app = TestApp()..fillWithSamples();
+      await app.pump(tester, at: _list, look: tall);
+      await _tap(tester, find.text('Todoist'));
+      await _tap(tester, find.text(words.connectorSignIn));
+      app.thisPhone.services.showPage();
+      await _wait(tester);
+      if (isClosed) {
+        Navigator.of(tester.element(find.byType(ConnectWaiting))).pop();
+      } else {
+        await tester.tap(find.text(words.appCancel));
+      }
+      await tester.pumpAndSettle();
+      expect(app.thisPhone.calls, contains('sign-in is over'));
+      expect(
+        find.text(words.connectorSignIn),
+        isClosed ? findsNothing : findsOneWidget,
+      );
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('a sign-in that did not work says why and can be tried again', (
+    tester,
+  ) async {
+    final app = TestApp()..fillWithSamples();
+    await app.pump(tester, at: _list, look: tall);
+    await _tap(tester, find.text('Todoist'));
+    for (final (problem, text) in [
+      (SignInProblem.declined, words.connectorDeclined('Todoist')),
+      (SignInProblem.ended, words.connectorTooLong),
+    ]) {
+      await _tap(tester, find.text(words.connectorSignIn));
+      app.thisPhone.services
+        ..showPage()
+        ..endSignIn(Trouble(TroubleKind.rejected, reason: problem.name));
+      await tester.pumpAndSettle();
+      expect(find.text(text), findsOneWidget);
+    }
+    // One that only takes a key asks for it.
+    await _tap(tester, find.text(words.connectorSignIn));
+    app.thisPhone.services.endSignIn(
+      Trouble(TroubleKind.unsupported, reason: SignInProblem.notOffered.name),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(words.connectorNotOffered('Todoist')), findsOneWidget);
+    expect(find.text(words.servicesKey), findsOneWidget);
+  });
+
+  testWidgets('the browser that does not come back is helped', (tester) async {
+    final app = TestApp()..fillWithSamples();
+    await app.pump(tester, at: _list, look: tall);
+    await _tap(tester, find.text('Todoist'));
+    await _tap(tester, find.text(words.connectorSignIn));
+    app.thisPhone.services.showPage();
+    await _wait(tester);
+    await _tap(tester, find.text(words.connectorStuck));
+    await tester.enterText(
+      find.byType(EditableText).last,
+      'http://127.0.0.1:1234/callback?code=abc&state=xyz',
+    );
+    await _wait(tester);
+    await _tap(tester, find.text(words.accountsContinue));
+    expect(
+      app.thisPhone.calls,
+      contains(
+        'sign-in-todoist ended at '
+        'http://127.0.0.1:1234/callback?code=abc&state=xyz',
+      ),
+    );
+  });
+
+  testWidgets('a service with a key leads to the page that makes it', (
+    tester,
+  ) async {
+    final app = TestApp()..fillWithSamples();
+    await app.pump(tester, at: _list, look: tall);
+    await _search(tester, 'github');
+    await _tap(tester, find.text('GitHub'));
+    await _tap(tester, find.text(words.connectorKeyPage));
+    expect(app.outside.calls.single, startsWith('browse https://github.com/'));
+    await tester.enterText(find.byType(EditableText).last, ' secret-1 ');
+    await _wait(tester);
+    await _tap(tester, find.text(words.servicesConnect));
+    await tester.pumpAndSettle();
+    expect(app.thisPhone.calls, contains('save github'));
+    expect(find.text(words.connectorDone('GitHub')), findsOneWidget);
+  });
+
+  testWidgets('one that is open to anybody needs nothing', (tester) async {
+    final app = TestApp()..fillWithSamples();
+    await app.pump(tester, at: _list, look: tall);
+    await _search(tester, 'trivago');
+    await _tap(tester, find.text('trivago').last);
+    expect(find.text(words.connectorOpenText), findsOneWidget);
+    await _tap(tester, find.text(words.servicesConnect));
+    await tester.pumpAndSettle();
+    expect(app.thisPhone.calls, contains('save trivago'));
+    expect(find.text(words.connectorDone('trivago')), findsOneWidget);
+  });
+
+  testWidgets('what the phone has by itself is found as well', (tester) async {
+    final app = TestApp()..fillWithSamples();
+    await app.pump(tester, at: _list, look: tall);
+    for (final (typed, found) in [
+      ('gmail', words.emailTitle),
+      ('google calendar', words.connectorCalendar),
+      ('telegram', words.channelsTitle),
+      ('hotels', 'trivago'),
+    ]) {
+      await _search(tester, typed);
+      expect(find.text(found), findsWidgets, reason: typed);
+      expect(find.text(words.connectorNone), findsNothing, reason: typed);
+    }
+    await _search(tester, 'nothing like it');
+    expect(find.text(words.connectorNone), findsOneWidget);
+    expect(find.text('Zapier'), findsOneWidget);
+    await _tap(tester, find.text(words.connectorOwn));
+    expect(find.text(words.servicesAddress), findsOneWidget);
+  });
+
+  testWidgets('a sign-in that has ended is renewed from its page', (
+    tester,
+  ) async {
+    final app = TestApp();
+    app.thisPhone.services.all.value = [
+      Connector.find('notion')!.server.copyWith(
+        state: McpConnectionState.needsLogin,
+        signIn: McpSignIn.ended,
+      ),
+    ];
+    await app.pump(tester, at: _one('notion'), look: tall);
+    expect(find.text(words.connectorEnded('Notion')), findsOneWidget);
+    expect(find.text(words.servicesEnterKey), findsNothing);
+    await _tap(
+      tester,
+      find.widgetWithText(FcButton, words.connectorSignInAgain),
+    );
+    expect(app.thisPhone.calls, contains('sign in at notion'));
+    app.thisPhone.services
+      ..showPage()
+      ..endSignIn();
+    await tester.pumpAndSettle();
+    await _tap(tester, find.text(words.appDone));
+    await tester.pumpAndSettle();
+    expect(find.text(words.connectorSignedIn), findsOneWidget);
+    // And it can be given back.
+    await _tap(tester, find.text(words.connectorSignOut));
+    await tester.pumpAndSettle();
+    await _tap(tester, find.text(words.connectorSignOut).last);
+    await tester.pumpAndSettle();
+    expect(app.thisPhone.calls, contains('remove credential notion'));
+    expect(find.text(words.connectorWants('Notion')), findsOneWidget);
+  });
+
+  testWidgets('an agent that connects a service brings the page along', (
+    tester,
+  ) async {
+    final app = TestApp()..fillWithSamples();
+    final services = app.thisPhone.services;
+    await app.pump(tester, look: AppLooks.material);
+    final signIn = FakeServices.signInAt(Connector.find('canva')!.server);
+    services.asked.value = signIn;
+    await _wait(tester);
+    expect(find.byType(ConnectWaiting), findsOneWidget);
+    expect(app.thisPhone.calls, contains('open page of canva'));
+    // The user is done in the browser.
+    services.asked.value = null;
+    await tester.pumpAndSettle();
+    expect(find.byType(ConnectWaiting), findsNothing);
+    expect(app.thisPhone.calls, isNot(contains('cancel ${signIn.id}')));
+    // The next time they change their mind.
+    services.asked.value = signIn;
+    await _wait(tester);
+    await tester.tap(find.text(words.appCancel));
+    await tester.pumpAndSettle();
+    expect(app.thisPhone.calls, contains('cancel ${signIn.id}'));
+  });
+
+  for (final look in _small) {
+    testWidgets('pictures ${look.name}', (tester) async {
+      final app = TestApp()..fillWithSamples();
+      await app.pump(tester, at: _list, look: look, picture: true);
+      await _search(tester, 'todoist');
+      await _tap(tester, find.text('Todoist').last);
+      await tester.shoot('services/connect ${look.name}');
+      await _tap(tester, find.text(words.connectorSignIn));
+      app.thisPhone.services.showPage();
+      await _wait(tester);
+      expect(tester.takeException(), isNull);
+      await tester.shoot('services/connect waiting ${look.name}');
+      app.thisPhone.services.endSignIn();
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.shoot('services/connect done ${look.name}');
+    });
+
+    testWidgets('pictures of a key ${look.name}', (tester) async {
+      final app = TestApp()..fillWithSamples();
+      await app.pump(tester, at: _list, look: look, picture: true);
+      await _search(tester, 'github');
+      await _tap(tester, find.text('GitHub').last);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.shoot('services/connect key ${look.name}');
+    });
+  }
+}

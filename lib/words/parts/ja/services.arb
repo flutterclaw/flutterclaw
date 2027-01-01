@@ -1,8 +1,5 @@
 {
   "servicesTitle": "サービス",
-  "servicesSubtitle": "MCPサーバー",
-  "servicesEmpty": "エージェントのツールを増やしましょう",
-  "servicesEmptyText": "メモや家の機器など、MCPでツールを提供するサービスを接続します。",
   "servicesAdd": "サービスを接続",
   "servicesText": "エージェントはこれらのサービスのツールを使えます。サービスに送る内容は、このスマートフォンの外に出ます。",
   "servicesOff": "オフ",

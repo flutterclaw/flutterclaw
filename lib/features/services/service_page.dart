@@ -17,6 +17,7 @@ import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import '../agents/parts/changes.dart' show lastingContext;
+import 'connect_sheet.dart';
 import 'program_needs.dart';
 import 'program_settings.dart';
 import 'service_actions.dart';
@@ -158,6 +159,23 @@ class _ServiceState extends ConsumerState<_Service> with Acting, NameInBar {
     );
   }
 
+  Future<void> _signOut() async {
+    final words = context.words;
+    final sure = await showFcConfirm(
+      context,
+      title: words.connectorSignOutTitle(words.serviceName(widget.service)),
+      message: words.connectorSignOutText,
+      confirm: words.connectorSignOut,
+      destructive: true,
+    );
+    if (!sure || !mounted) return;
+    await act(
+      () => _services.removeCredential(widget.service.name),
+      key: 'key',
+      say: words.serviceTrouble,
+    );
+  }
+
   Future<void> _remove() async {
     final gone = await removeService(context, _services, widget.service);
     if (gone) widget.onRemoved();
@@ -208,6 +226,8 @@ class _ServiceState extends ConsumerState<_Service> with Acting, NameInBar {
             child: ServiceProblem(
               service: service,
               isBusy: isBusy('key') || isBusy('again'),
+              onSignIn: () =>
+                  unawaited(signInAt(context, serviceNow(_services, service))),
               onKey: () => unawaited(_enterKey()),
               onAddress: () => unawaited(_edit(service)),
               onAgain: () => unawaited(
@@ -230,7 +250,18 @@ class _ServiceState extends ConsumerState<_Service> with Acting, NameInBar {
                 onChanged: (value) =>
                     unawaited(_draft.want(service.copyWith(isEnabled: value))),
               ),
-              if (program == null)
+              if (service.signIn == McpSignIn.active)
+                FcRow(
+                  title: words.connectorSignedIn,
+                  busy: isBusy('key'),
+                  trailing: FcButton(
+                    label: words.connectorSignOut,
+                    kind: FcButtonKind.plain,
+                    size: FcButtonSize.small,
+                    onPressed: () => unawaited(_signOut()),
+                  ),
+                )
+              else if (program == null)
                 FcRow(
                   title: words.servicesKey,
                   value: service.hasCredential

@@ -376,7 +376,8 @@ abstract interface class McpService {
   /// Waits for the browser to come back, or takes [redirect], the address where
   /// it ended, when the browser could not reach this phone. Then the server is
   /// there, and its tools are listed. Refused with a [SignInProblem], or with
-  /// the field `redirect` for an address of something else.
+  /// the field `redirect` for an address of something else. Whoever waits for the
+  /// same sign-in gets the same answer.
   Future<McpServer> finishSignIn(String id, {Uri? redirect});
 
   /// Ends a sign-in that the user gave up. Nothing is changed.

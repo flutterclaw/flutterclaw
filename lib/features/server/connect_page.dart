@@ -7,12 +7,13 @@ import '../../words/words.dart';
 import '../this_phone/parts/phone_state.dart';
 import 'background.dart';
 import 'parts/always_switch.dart';
+import 'parts/connectors_section.dart';
 import 'parts/for_agents.dart';
 import 'parts/messengers_section.dart';
 import 'parts/needs_section.dart';
 
 /// What the agents of this phone are connected with: the messengers people write
-/// from, and what agents work with. Whatever needs technical knowledge is one
+/// from, the services agents work in, and what else they can use. Whatever needs technical knowledge is one
 /// level below, on `ServerPage`.
 class ConnectPage extends StatelessWidget {
   const ConnectPage({super.key});
@@ -32,6 +33,7 @@ class ConnectPage extends StatelessWidget {
             const PhoneObstacle(),
             ConnectNeeds(background),
             const ConnectMessengers(),
+            const ConnectConnectors(),
             const ConnectForAgents(),
             const AlwaysSwitch(),
             const _AdvancedRow(),

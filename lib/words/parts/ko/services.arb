@@ -1,8 +1,5 @@
 {
   "servicesTitle": "서비스",
-  "servicesSubtitle": "MCP 서버",
-  "servicesEmpty": "에이전트에게 더 많은 도구를 주세요",
-  "servicesEmptyText": "메모 앱이나 스마트홈처럼 MCP로 도구를 제공하는 서비스를 연결하세요.",
   "servicesAdd": "서비스 연결",
   "servicesText": "에이전트가 이 서비스들의 도구를 사용할 수 있어요. 에이전트가 서비스에 보내는 내용은 이 휴대폰 밖으로 나가요.",
   "servicesOff": "꺼짐",

@@ -5793,6 +5793,315 @@ class WordsKo extends Words {
   String get chatsNewsWhatsapp => 'WhatsApp 계속 쓰기';
 
   @override
+  String get connectorSearch => 'Search connectors';
+
+  @override
+  String get connectorConnected => 'Connected';
+
+  @override
+  String get connectorHere => 'Already on this phone';
+
+  @override
+  String get connectorMail => 'Gmail, Outlook, iCloud and others';
+
+  @override
+  String get connectorCalendar => 'Calendar and contacts';
+
+  @override
+  String get connectorCalendarText =>
+      'Also those of your Google account, if they are on this phone';
+
+  @override
+  String get connectorMessengersText => 'To write with your agents from there';
+
+  @override
+  String get connectorKindNotes => 'Notes and documents';
+
+  @override
+  String get connectorKindTasks => 'Tasks and projects';
+
+  @override
+  String get connectorKindMeetings => 'Meetings';
+
+  @override
+  String get connectorKindDesign => 'Design and websites';
+
+  @override
+  String get connectorKindBusiness => 'Sales and customers';
+
+  @override
+  String get connectorKindShopping => 'Travel and shopping';
+
+  @override
+  String get connectorKindDevelopment => 'For developers';
+
+  @override
+  String get connectorKindEverything => 'Many apps at once';
+
+  @override
+  String get connectorOwn => 'Something else';
+
+  @override
+  String get connectorOwnText => 'Any service with MCP, by its address';
+
+  @override
+  String get connectorNone =>
+      'There is no connector with this name yet. Zapier reaches thousands of other apps.';
+
+  @override
+  String connectorTitle(String service) {
+    return 'Connect $service';
+  }
+
+  @override
+  String connectorSignInText(String service) {
+    return 'You sign in on the page of $service. Your agents never see your password.';
+  }
+
+  @override
+  String get connectorOpenText => 'It needs no account.';
+
+  @override
+  String get connectorLeaves =>
+      'Your agents can then use it. What they send there leaves this phone.';
+
+  @override
+  String connectorKeyText(String service) {
+    return '$service works with a key. Make one on its page, copy it and paste it here.';
+  }
+
+  @override
+  String get connectorKeyKept => 'It stays in this phone’s secure storage.';
+
+  @override
+  String get connectorKeyPage => 'Open the page for keys';
+
+  @override
+  String get connectorSignIn => 'Sign in';
+
+  @override
+  String get connectorSignInAgain => 'Sign in again';
+
+  @override
+  String get connectorNeedsSignIn => 'Waits for you to sign in';
+
+  @override
+  String get connectorSignOut => 'Sign out';
+
+  @override
+  String connectorSignOutTitle(String service) {
+    return 'Sign out of $service?';
+  }
+
+  @override
+  String get connectorSignOutText =>
+      'Your agents can’t use it until you sign in again.';
+
+  @override
+  String get connectorSignedIn => 'Signed in';
+
+  @override
+  String connectorEnded(String service) {
+    return 'Your sign-in at $service has ended';
+  }
+
+  @override
+  String get connectorEndedText =>
+      'Services do this from time to time. Sign in again and everything goes on.';
+
+  @override
+  String connectorWants(String service) {
+    return '$service wants you to sign in';
+  }
+
+  @override
+  String get connectorStuck => 'Nothing happens?';
+
+  @override
+  String connectorDone(String service) {
+    return '$service is connected';
+  }
+
+  @override
+  String get connectorDoneText =>
+      'All your agents can use it now. Just ask, in any chat.';
+
+  @override
+  String get connectorTry => 'Try it';
+
+  @override
+  String connectorTryText(String service) {
+    return 'What can you do for me with $service? Show me a few examples.';
+  }
+
+  @override
+  String connectorDeclined(String service) {
+    return '$service did not let you in. Nothing has changed.';
+  }
+
+  @override
+  String get connectorTooLong => 'The sign-in took too long. Try again.';
+
+  @override
+  String connectorNotOffered(String service) {
+    return '$service has no sign-in for this app. It may work with a key from your account there.';
+  }
+
+  @override
+  String get connectorAll => 'All connectors';
+
+  @override
+  String get connectorMore => 'Other connectors';
+
+  @override
+  String connectorAllWhy(String services) {
+    return '$services and more';
+  }
+
+  @override
+  String get connectorWhy =>
+      'Connect the apps you use, and your agents can work in them.';
+
+  @override
+  String get connectorNotionAbout => 'Pages, notes and databases';
+
+  @override
+  String get connectorEvernoteAbout => 'Notes and notebooks';
+
+  @override
+  String get connectorAirtableAbout => 'Tables and lists';
+
+  @override
+  String get connectorCodaAbout => 'Documents and tables';
+
+  @override
+  String get connectorMemAbout => 'Notes that sort themselves';
+
+  @override
+  String get connectorReadwiseAbout => 'Highlights from books and articles';
+
+  @override
+  String get connectorRaindropAbout => 'Saved links';
+
+  @override
+  String get connectorTodoistAbout => 'To-do lists';
+
+  @override
+  String get connectorTicktickAbout => 'To-dos and habits';
+
+  @override
+  String get connectorClickupAbout => 'Tasks and projects of a team';
+
+  @override
+  String get connectorMondayAbout => 'Projects of a team';
+
+  @override
+  String get connectorAtlassianAbout => 'Tasks and pages of a team';
+
+  @override
+  String get connectorLinearAbout => 'Tasks of a software team';
+
+  @override
+  String get connectorSuperlistAbout => 'To-do lists and notes';
+
+  @override
+  String get connectorGranolaAbout => 'Notes from your meetings';
+
+  @override
+  String get connectorFirefliesAbout => 'What was said in your meetings';
+
+  @override
+  String get connectorCalAbout => 'People book time with you';
+
+  @override
+  String get connectorCanvaAbout => 'Designs, posters and slides';
+
+  @override
+  String get connectorMiroAbout => 'Boards for ideas and plans';
+
+  @override
+  String get connectorWixAbout => 'Your website at Wix';
+
+  @override
+  String get connectorWebflowAbout => 'Your website at Webflow';
+
+  @override
+  String get connectorMercadolibreAbout => 'Search products and sell';
+
+  @override
+  String get connectorMercadopagoAbout => 'Payments and sales';
+
+  @override
+  String get connectorPaypalAbout => 'Payments and invoices';
+
+  @override
+  String get connectorStripeAbout => 'Payments of your business';
+
+  @override
+  String get connectorSquareAbout => 'Sales of your shop';
+
+  @override
+  String get connectorMailchimpAbout => 'Newsletters and contacts';
+
+  @override
+  String get connectorJotformAbout => 'Forms and their answers';
+
+  @override
+  String get connectorAttioAbout => 'Customers and deals';
+
+  @override
+  String get connectorIntercomAbout => 'Questions from customers';
+
+  @override
+  String get connectorKiwiAbout => 'Find flights';
+
+  @override
+  String get connectorTrivagoAbout => 'Find hotels';
+
+  @override
+  String get connectorInstacartAbout => 'Shopping lists and recipes';
+
+  @override
+  String get connectorGithubAbout => 'Code, issues and pull requests';
+
+  @override
+  String get connectorGitlabAbout => 'Code and merge requests';
+
+  @override
+  String get connectorVercelAbout => 'Websites and their releases';
+
+  @override
+  String get connectorNetlifyAbout => 'Websites and their releases';
+
+  @override
+  String get connectorCloudflareAbout => 'Domains, sites and storage';
+
+  @override
+  String get connectorSupabaseAbout => 'Databases of your apps';
+
+  @override
+  String get connectorNeonAbout => 'Databases of your apps';
+
+  @override
+  String get connectorSentryAbout => 'Errors in your apps';
+
+  @override
+  String get connectorPosthogAbout => 'How people use your apps';
+
+  @override
+  String get connectorHuggingfaceAbout => 'AI models and data';
+
+  @override
+  String get connectorDeepwikiAbout => 'Questions about open code';
+
+  @override
+  String get connectorZapierAbout =>
+      'Thousands of other apps, such as Google Drive';
+
+  @override
+  String get connectorMakeAbout => 'Your automations at Make';
+
+  @override
   String get deedReadFileNow => '파일 읽는 중';
 
   @override
@@ -8780,26 +9089,10 @@ class WordsKo extends Words {
   String get phoneCanUseWhy => '캘린더, 위치, 카메라 등';
 
   @override
-  String get phoneServices => '서비스';
-
-  @override
   String get phoneFull => '저장 공간 없음';
 
   @override
   String get phoneSearchCannot => '설정이 완료되지 않음';
-
-  @override
-  String get phoneServicesNone => 'Notion, GitHub 등';
-
-  @override
-  String phoneServicesOn(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '서비스 $count개',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get phoneReachHere => '이 휴대폰만';
@@ -11419,6 +11712,13 @@ class WordsKo extends Words {
   String get serverStoppedWhy => '앱이 열려 있을 때만 답해요. 탭하면 다시 시작해요.';
 
   @override
+  String get serverNoSearch => 'Your agents can’t search the web';
+
+  @override
+  String get serverNoSearchWhy =>
+      'The search service is not set up completely. Choose another one or finish it.';
+
+  @override
   String get serverBatteryHeld => 'Android가 이 앱을 제한하고 있어요';
 
   @override
@@ -11744,15 +12044,6 @@ class WordsKo extends Words {
 
   @override
   String get servicesTitle => '서비스';
-
-  @override
-  String get servicesSubtitle => 'MCP 서버';
-
-  @override
-  String get servicesEmpty => '에이전트에게 더 많은 도구를 주세요';
-
-  @override
-  String get servicesEmptyText => '메모 앱이나 스마트홈처럼 MCP로 도구를 제공하는 서비스를 연결하세요.';
 
   @override
   String get servicesAdd => '서비스 연결';

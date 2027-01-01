@@ -3769,7 +3769,7 @@ abstract class Words {
   /// Services on the internet, such as Notion
   ///
   /// In en, this message translates to:
-  /// **'Services'**
+  /// **'Connectors'**
   String get agentsToolsServices;
 
   /// name is an agent.
@@ -9628,6 +9628,564 @@ abstract class Words {
   /// **'Go on with WhatsApp'**
   String get chatsNewsWhatsapp;
 
+  /// In the search field of the page Connectors
+  ///
+  /// In en, this message translates to:
+  /// **'Search connectors'**
+  String get connectorSearch;
+
+  /// Header above the services that are connected already
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get connectorConnected;
+
+  /// Header above email, and calendar and contacts, which need no service of their own
+  ///
+  /// In en, this message translates to:
+  /// **'Already on this phone'**
+  String get connectorHere;
+
+  /// Below Email, in the list of connectors
+  ///
+  /// In en, this message translates to:
+  /// **'Gmail, Outlook, iCloud and others'**
+  String get connectorMail;
+
+  /// Row in the list of connectors: agents can use those of the phone
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar and contacts'**
+  String get connectorCalendar;
+
+  /// Below connectorCalendar
+  ///
+  /// In en, this message translates to:
+  /// **'Also those of your Google account, if they are on this phone'**
+  String get connectorCalendarText;
+
+  /// Below Messengers, when somebody searches the connectors for a messenger such as Telegram
+  ///
+  /// In en, this message translates to:
+  /// **'To write with your agents from there'**
+  String get connectorMessengersText;
+
+  /// Header above a group of services, such as Notion, Evernote
+  ///
+  /// In en, this message translates to:
+  /// **'Notes and documents'**
+  String get connectorKindNotes;
+
+  /// Header above a group of services, such as Todoist, Jira
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks and projects'**
+  String get connectorKindTasks;
+
+  /// Header above a group of services, such as Granola
+  ///
+  /// In en, this message translates to:
+  /// **'Meetings'**
+  String get connectorKindMeetings;
+
+  /// Header above a group of services, such as Canva, Wix
+  ///
+  /// In en, this message translates to:
+  /// **'Design and websites'**
+  String get connectorKindDesign;
+
+  /// Header above a group of services, such as PayPal, Mailchimp
+  ///
+  /// In en, this message translates to:
+  /// **'Sales and customers'**
+  String get connectorKindBusiness;
+
+  /// Header above a group of services, such as flights, hotels
+  ///
+  /// In en, this message translates to:
+  /// **'Travel and shopping'**
+  String get connectorKindShopping;
+
+  /// Header above a group of services, such as GitHub, Vercel
+  ///
+  /// In en, this message translates to:
+  /// **'For developers'**
+  String get connectorKindDevelopment;
+
+  /// Header above a group of services, such as Zapier, Make
+  ///
+  /// In en, this message translates to:
+  /// **'Many apps at once'**
+  String get connectorKindEverything;
+
+  /// Last row in the list of connectors: a service that is not in the list
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get connectorOwn;
+
+  /// Below connectorOwn. MCP is the name of a technology and stays as it is
+  ///
+  /// In en, this message translates to:
+  /// **'Any service with MCP, by its address'**
+  String get connectorOwnText;
+
+  /// When a search finds nothing. Zapier is a service that is offered right below
+  ///
+  /// In en, this message translates to:
+  /// **'There is no connector with this name yet. Zapier reaches thousands of other apps.'**
+  String get connectorNone;
+
+  /// Title of the sheet that connects a service
+  ///
+  /// In en, this message translates to:
+  /// **'Connect {service}'**
+  String connectorTitle(String service);
+
+  /// In the sheet that connects a service, above the button Sign in
+  ///
+  /// In en, this message translates to:
+  /// **'You sign in on the page of {service}. Your agents never see your password.'**
+  String connectorSignInText(String service);
+
+  /// In the sheet that connects a service that anybody may use
+  ///
+  /// In en, this message translates to:
+  /// **'It needs no account.'**
+  String get connectorOpenText;
+
+  /// Small print below the button that connects a service
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents can then use it. What they send there leaves this phone.'**
+  String get connectorLeaves;
+
+  /// In the sheet that connects a service which has no sign-in
+  ///
+  /// In en, this message translates to:
+  /// **'{service} works with a key. Make one on its page, copy it and paste it here.'**
+  String connectorKeyText(String service);
+
+  /// Below the field for the key of a service
+  ///
+  /// In en, this message translates to:
+  /// **'It stays in this phone’s secure storage.'**
+  String get connectorKeyKept;
+
+  /// Button: opens the page of a service where the user makes a key
+  ///
+  /// In en, this message translates to:
+  /// **'Open the page for keys'**
+  String get connectorKeyPage;
+
+  /// Button: opens the page of the service, where the user signs in
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get connectorSignIn;
+
+  /// Button, and the state of a service: its sign-in has ended, and the user has to sign in once more
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get connectorSignInAgain;
+
+  /// State of a service that does not work before the user has signed in there
+  ///
+  /// In en, this message translates to:
+  /// **'Waits for you to sign in'**
+  String get connectorNeedsSignIn;
+
+  /// Button: this phone forgets the sign-in at a service
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get connectorSignOut;
+
+  /// Question before a sign-in is forgotten
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of {service}?'**
+  String connectorSignOutTitle(String service);
+
+  /// Below connectorSignOutTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents can’t use it until you sign in again.'**
+  String get connectorSignOutText;
+
+  /// How this phone uses a service: with the account of the user
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in'**
+  String get connectorSignedIn;
+
+  /// Title of a card about a service that stopped working
+  ///
+  /// In en, this message translates to:
+  /// **'Your sign-in at {service} has ended'**
+  String connectorEnded(String service);
+
+  /// Below connectorEnded
+  ///
+  /// In en, this message translates to:
+  /// **'Services do this from time to time. Sign in again and everything goes on.'**
+  String get connectorEndedText;
+
+  /// Title of a card about a service that does not work without an account
+  ///
+  /// In en, this message translates to:
+  /// **'{service} wants you to sign in'**
+  String connectorWants(String service);
+
+  /// Small button below “Finish in your browser”: shows what to do when the browser does not come back
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing happens?'**
+  String get connectorStuck;
+
+  /// Title, when a service was connected
+  ///
+  /// In en, this message translates to:
+  /// **'{service} is connected'**
+  String connectorDone(String service);
+
+  /// Below connectorDone
+  ///
+  /// In en, this message translates to:
+  /// **'All your agents can use it now. Just ask, in any chat.'**
+  String get connectorDoneText;
+
+  /// Button below connectorDone: opens a chat and sends connectorTryText
+  ///
+  /// In en, this message translates to:
+  /// **'Try it'**
+  String get connectorTry;
+
+  /// Is sent to an agent in the name of the user, who taps on connectorTry
+  ///
+  /// In en, this message translates to:
+  /// **'What can you do for me with {service}? Show me a few examples.'**
+  String connectorTryText(String service);
+
+  /// The user or the service has said no to a sign-in
+  ///
+  /// In en, this message translates to:
+  /// **'{service} did not let you in. Nothing has changed.'**
+  String connectorDeclined(String service);
+
+  /// A sign-in was not finished in time
+  ///
+  /// In en, this message translates to:
+  /// **'The sign-in took too long. Try again.'**
+  String get connectorTooLong;
+
+  /// A service can’t be connected in the browser
+  ///
+  /// In en, this message translates to:
+  /// **'{service} has no sign-in for this app. It may work with a key from your account there.'**
+  String connectorNotOffered(String service);
+
+  /// Row below a few services: opens the list of all that can be connected
+  ///
+  /// In en, this message translates to:
+  /// **'All connectors'**
+  String get connectorAll;
+
+  /// Row below the services that are offered: opens the list of all that can be connected
+  ///
+  /// In en, this message translates to:
+  /// **'Other connectors'**
+  String get connectorMore;
+
+  /// Below connectorAll. The names of two or three services
+  ///
+  /// In en, this message translates to:
+  /// **'{services} and more'**
+  String connectorAllWhy(String services);
+
+  /// Below the connectors of the tab Connect, while none is connected
+  ///
+  /// In en, this message translates to:
+  /// **'Connect the apps you use, and your agents can work in them.'**
+  String get connectorWhy;
+
+  /// What the service notion is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Pages, notes and databases'**
+  String get connectorNotionAbout;
+
+  /// What the service evernote is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Notes and notebooks'**
+  String get connectorEvernoteAbout;
+
+  /// What the service airtable is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Tables and lists'**
+  String get connectorAirtableAbout;
+
+  /// What the service coda is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Documents and tables'**
+  String get connectorCodaAbout;
+
+  /// What the service mem is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Notes that sort themselves'**
+  String get connectorMemAbout;
+
+  /// What the service readwise is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Highlights from books and articles'**
+  String get connectorReadwiseAbout;
+
+  /// What the service raindrop is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Saved links'**
+  String get connectorRaindropAbout;
+
+  /// What the service todoist is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'To-do lists'**
+  String get connectorTodoistAbout;
+
+  /// What the service ticktick is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'To-dos and habits'**
+  String get connectorTicktickAbout;
+
+  /// What the service clickup is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks and projects of a team'**
+  String get connectorClickupAbout;
+
+  /// What the service monday is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Projects of a team'**
+  String get connectorMondayAbout;
+
+  /// What the service atlassian is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks and pages of a team'**
+  String get connectorAtlassianAbout;
+
+  /// What the service linear is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks of a software team'**
+  String get connectorLinearAbout;
+
+  /// What the service superlist is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'To-do lists and notes'**
+  String get connectorSuperlistAbout;
+
+  /// What the service granola is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Notes from your meetings'**
+  String get connectorGranolaAbout;
+
+  /// What the service fireflies is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'What was said in your meetings'**
+  String get connectorFirefliesAbout;
+
+  /// What the service cal is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'People book time with you'**
+  String get connectorCalAbout;
+
+  /// What the service canva is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Designs, posters and slides'**
+  String get connectorCanvaAbout;
+
+  /// What the service miro is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Boards for ideas and plans'**
+  String get connectorMiroAbout;
+
+  /// What the service wix is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Your website at Wix'**
+  String get connectorWixAbout;
+
+  /// What the service webflow is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Your website at Webflow'**
+  String get connectorWebflowAbout;
+
+  /// What the service mercadolibre is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Search products and sell'**
+  String get connectorMercadolibreAbout;
+
+  /// What the service mercadopago is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Payments and sales'**
+  String get connectorMercadopagoAbout;
+
+  /// What the service paypal is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Payments and invoices'**
+  String get connectorPaypalAbout;
+
+  /// What the service stripe is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Payments of your business'**
+  String get connectorStripeAbout;
+
+  /// What the service square is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Sales of your shop'**
+  String get connectorSquareAbout;
+
+  /// What the service mailchimp is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Newsletters and contacts'**
+  String get connectorMailchimpAbout;
+
+  /// What the service jotform is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Forms and their answers'**
+  String get connectorJotformAbout;
+
+  /// What the service attio is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Customers and deals'**
+  String get connectorAttioAbout;
+
+  /// What the service intercom is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Questions from customers'**
+  String get connectorIntercomAbout;
+
+  /// What the service kiwi is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Find flights'**
+  String get connectorKiwiAbout;
+
+  /// What the service trivago is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Find hotels'**
+  String get connectorTrivagoAbout;
+
+  /// What the service instacart is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping lists and recipes'**
+  String get connectorInstacartAbout;
+
+  /// What the service github is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Code, issues and pull requests'**
+  String get connectorGithubAbout;
+
+  /// What the service gitlab is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Code and merge requests'**
+  String get connectorGitlabAbout;
+
+  /// What the service vercel is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Websites and their releases'**
+  String get connectorVercelAbout;
+
+  /// What the service netlify is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Websites and their releases'**
+  String get connectorNetlifyAbout;
+
+  /// What the service cloudflare is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Domains, sites and storage'**
+  String get connectorCloudflareAbout;
+
+  /// What the service supabase is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Databases of your apps'**
+  String get connectorSupabaseAbout;
+
+  /// What the service neon is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Databases of your apps'**
+  String get connectorNeonAbout;
+
+  /// What the service sentry is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Errors in your apps'**
+  String get connectorSentryAbout;
+
+  /// What the service posthog is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'How people use your apps'**
+  String get connectorPosthogAbout;
+
+  /// What the service huggingface is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'AI models and data'**
+  String get connectorHuggingfaceAbout;
+
+  /// What the service deepwiki is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Questions about open code'**
+  String get connectorDeepwikiAbout;
+
+  /// What the service zapier is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Thousands of other apps, such as Google Drive'**
+  String get connectorZapierAbout;
+
+  /// What the service make is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Your automations at Make'**
+  String get connectorMakeAbout;
+
   /// What an agent does at this moment, shown next to the time it takes: “Reading a file”. The agent is not named. All keys that end with Now are of this kind
   ///
   /// In en, this message translates to:
@@ -14416,12 +14974,6 @@ abstract class Words {
   /// **'Calendar, location, camera and more'**
   String get phoneCanUseWhy;
 
-  /// Services on the internet whose tools agents use: MCP servers
-  ///
-  /// In en, this message translates to:
-  /// **'Services'**
-  String get phoneServices;
-
   /// No description provided for @phoneFull.
   ///
   /// In en, this message translates to:
@@ -14433,18 +14985,6 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Not set up completely'**
   String get phoneSearchCannot;
-
-  /// Below “Services” while none is connected: examples of what can be
-  ///
-  /// In en, this message translates to:
-  /// **'Notion, GitHub and more'**
-  String get phoneServicesNone;
-
-  /// How many services on the internet the agents can use
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{1 service} other{{count} services}}'**
-  String phoneServicesOn(int count);
 
   /// Choice, and answer to “Who has access”
   ///
@@ -18313,7 +18853,7 @@ abstract class Words {
   /// No description provided for @searchWordsServices.
   ///
   /// In en, this message translates to:
-  /// **'MCP, tools, plugins, connectors, extensions, server'**
+  /// **'MCP, tools, services, apps, plugins, integrations, extensions, Notion, Todoist, GitHub, Jira, Canva, PayPal'**
   String get searchWordsServices;
 
   /// No description provided for @searchWordsWebSearch.
@@ -18759,6 +19299,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'They answer only while the app is open. Tap to start them again.'**
   String get serverStoppedWhy;
+
+  /// On the page Connect: the search service that was chosen has no key or address yet
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents can’t search the web'**
+  String get serverNoSearch;
+
+  /// Below serverNoSearch. A tap opens the page for it
+  ///
+  /// In en, this message translates to:
+  /// **'The search service is not set up completely. Choose another one or finish it.'**
+  String get serverNoSearchWhy;
 
   /// A row that leads to the setting for battery use
   ///
@@ -19279,37 +19831,19 @@ abstract class Words {
   /// No description provided for @servicesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Services'**
+  /// **'Connectors'**
   String get servicesTitle;
-
-  /// The technical word, for people who follow manuals
-  ///
-  /// In en, this message translates to:
-  /// **'MCP servers'**
-  String get servicesSubtitle;
-
-  /// Title of the page while no service is connected
-  ///
-  /// In en, this message translates to:
-  /// **'Give your agents more tools'**
-  String get servicesEmpty;
-
-  /// No description provided for @servicesEmptyText.
-  ///
-  /// In en, this message translates to:
-  /// **'Connect a service that offers its tools through MCP, such as your notes or your home.'**
-  String get servicesEmptyText;
 
   /// No description provided for @servicesAdd.
   ///
   /// In en, this message translates to:
-  /// **'Connect a service'**
+  /// **'Add a service'**
   String get servicesAdd;
 
   /// No description provided for @servicesText.
   ///
   /// In en, this message translates to:
-  /// **'Your agents can use the tools of these services. What they send to one leaves this phone.'**
+  /// **'Your agents can use the connected ones. What they send to one leaves this phone.'**
   String get servicesText;
 
   /// State of a service that was turned off
@@ -22627,7 +23161,7 @@ abstract class Words {
   /// Services such as notes or a home server, whose tools the agent can use
   ///
   /// In en, this message translates to:
-  /// **'Services'**
+  /// **'Connectors'**
   String get toolsetServices;
 
   /// No description provided for @toolsetServicesMore.

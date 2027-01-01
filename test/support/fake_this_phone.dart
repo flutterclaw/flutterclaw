@@ -1348,11 +1348,75 @@ final class FakeServices implements Services {
   Future<List<ToolDescriptor>> toolsOf(String name) async =>
       tools[name] ?? const [];
 
+  /// The sign-in that is under way. A test ends it with [endSignIn].
+  StreamController<ServiceStep>? signingIn;
+  McpServer? _signsIn;
+
+  @override
+  Stream<ServiceStep> signIn(McpServer service) {
+    _calls.all.add('sign in at ${service.name}');
+    _signsIn = service;
+    final steps = signingIn = StreamController(
+      onCancel: () => _calls.all.add('sign-in is over'),
+    );
+    return steps.stream;
+  }
+
+  /// The page of the service is open.
+  void showPage() => signingIn!.add(ServiceInBrowser(signInAt(_signsIn!)));
+
+  static ServiceSignIn signInAt(McpServer service) => ServiceSignIn(
+    id: 'sign-in-${service.name}',
+    server: service,
+    page: Uri.https('example.com', '/authorize'),
+    expiresAt: DateTime.utc(2026, 7, 18, 12),
+  );
+
+  /// The user has signed in, or [trouble] has come.
+  void endSignIn([Trouble? trouble]) {
+    if (trouble != null) {
+      signingIn!.addError(trouble);
+    } else {
+      final done = _put(
+        _signsIn!.copyWith(
+          state: McpConnectionState.ready,
+          signIn: McpSignIn.active,
+          toolCount: 7,
+        ),
+      );
+      signingIn!.add(ServiceSignedIn(done));
+    }
+    unawaited(signingIn!.close());
+  }
+
+  @override
+  Future<void> openPage(ServiceSignIn signIn) =>
+      _calls.check('open page of ${signIn.server.name}');
+
+  @override
+  Future<void> endedAt(String signInId, Uri address) =>
+      _calls.check('$signInId ended at $address');
+
+  @override
+  final LiveValue<ServiceSignIn?> asked = LiveValue(null);
+
+  @override
+  Future<void> cancelSignIn(String signInId) async {
+    await _calls.check('cancel $signInId');
+    asked.value = null;
+  }
+
   @override
   Future<McpServer> removeCredential(String name) async {
     await _calls.check('remove credential $name');
     final old = all.value.firstWhere((service) => service.name == name);
-    final next = old.copyWith(hasCredential: false);
+    final next = old.copyWith(
+      hasCredential: false,
+      signIn: McpSignIn.none,
+      state: old.signIn == McpSignIn.none
+          ? null
+          : McpConnectionState.needsLogin,
+    );
     all.value = [
       for (final service in all.value) service.name == name ? next : service,
     ];

@@ -1,8 +1,5 @@
 {
   "servicesTitle": "Dienste",
-  "servicesSubtitle": "MCP-Server",
-  "servicesEmpty": "Gib deinen Agenten mehr Werkzeuge",
-  "servicesEmptyText": "Verbinde einen Dienst, der seine Werkzeuge über MCP anbietet, etwa deine Notizen oder dein Zuhause.",
   "servicesAdd": "Dienst verbinden",
   "servicesText": "Deine Agenten können die Werkzeuge dieser Dienste nutzen. Was sie dorthin senden, verlässt dieses Telefon.",
   "servicesOff": "Aus",

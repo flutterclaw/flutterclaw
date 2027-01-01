@@ -44,6 +44,7 @@ final class NodePhone implements ThisPhone {
     required String version,
     required WorkLeases leases,
     required Future<void> Function(Uri page) browse,
+    required Future<void> Function() closeBrowser,
     bool Function()? isOnline,
     Future<int?> Function()? readLinuxBytes,
     this._clock = const SystemClock(),
@@ -52,9 +53,9 @@ final class NodePhone implements ThisPhone {
   }) {
     final link = NodeLink(node: _ready, isOnline: isOnline ?? () => true);
     agents = NodeAgents(link);
-    accounts = NodeAccounts(link, browse: browse);
+    accounts = NodeAccounts(link, browse: browse, closeBrowser: closeBrowser);
     channels = NodeChannels(link);
-    services = NodeServices(link);
+    services = NodeServices(link, browse: browse, closeBrowser: closeBrowser);
     mail = NodeMail(link, google: google);
     webSearch = NodeWebSearch(link);
     mediaWork = NodeMediaWork(link);

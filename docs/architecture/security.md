@@ -791,6 +791,20 @@ of strangers is in the chat, and never in the home network; otherwise the card s
 they are not known yet. A token goes to the server and into the keychain after the yes, and is on no
 card. One that is there already is never replaced.
 
+Signing in to such a server (`mcp/sign_in`) is OAuth 2.1 in the browser of the user, whose password neither the app nor an
+agent sees:
+
+- The app introduces itself to the service as it says in its metadata (RFC 9728, 8414 and 7591), and asks for a code with
+  PKCE (`S256`) and a `state`. The browser comes back to a server on the loopback address of the phone that exists for this
+  sign-in only, for at most 10 minutes. An answer with another `state` or from another issuer is refused.
+- The addresses of a sign-in are encrypted, except in the home network, and the token is asked for the address of the server
+  (`resource`, RFC 8707), so that no other can use it.
+- The tokens are in the keychain under the name of the server, with the origin they belong to. They go to that origin and to
+  nobody else, are in no configuration, log or error and only in a backup with a password, and are renewed by one request at a time, because many services accept the
+  token for that only once. To sign out or to remove the server gives them back where the service offers it.
+- An agent can ask to connect a service (`mcp_manage` with `connect`). The card names the service and its address, no mode or
+  rule answers it, and the page opens only after the yes. A routine can't.
+
 An MCP server that is started by a command is a program of a stranger on the phone:
 
 - Only the page in the app adds or changes one, after it has shown the command, where the program

@@ -1,8 +1,5 @@
 {
   "servicesTitle": "Dịch vụ",
-  "servicesSubtitle": "Máy chủ MCP",
-  "servicesEmpty": "Thêm công cụ cho trợ lý",
-  "servicesEmptyText": "Kết nối một dịch vụ cung cấp công cụ qua MCP, chẳng hạn ghi chú hoặc nhà thông minh của bạn.",
   "servicesAdd": "Kết nối dịch vụ",
   "servicesText": "Trợ lý có thể dùng công cụ của các dịch vụ này. Những gì trợ lý gửi đến dịch vụ sẽ rời khỏi điện thoại này.",
   "servicesOff": "Đã tắt",

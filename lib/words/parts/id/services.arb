@@ -1,8 +1,5 @@
 {
   "servicesTitle": "Layanan",
-  "servicesSubtitle": "Server MCP",
-  "servicesEmpty": "Beri agen lebih banyak alat",
-  "servicesEmptyText": "Hubungkan layanan yang menawarkan alatnya lewat MCP, misalnya catatan atau rumah Anda.",
   "servicesAdd": "Hubungkan layanan",
   "servicesText": "Agen Anda bisa memakai alat layanan ini. Apa pun yang mereka kirim ke layanan keluar dari ponsel ini.",
   "servicesOff": "Nonaktif",

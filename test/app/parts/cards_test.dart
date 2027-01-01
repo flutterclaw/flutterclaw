@@ -189,6 +189,31 @@ void main() {
     expect(mac.calls, ['decide once']);
   });
 
+  testWidgets('a service is connected from the card by its name', (
+    tester,
+  ) async {
+    const ask = ApprovalAsk(
+      id: 's1',
+      chat: _chat,
+      subject: ApprovalSubject.other,
+      toolName: 'mcp_manage',
+      toolAction: 'connect',
+      action: 'Connect: Notion\nAddress: https://mcp.notion.com/mcp',
+      site: 'mcp.notion.com',
+      explanation: 'You sign in on the page of the service.',
+      goesOnInApp: true,
+    );
+    final mac = _mac()..addAsk(ask);
+    final app = TestApp(others: [mac]);
+    await app.pump(tester, home: _page([const AskCard(ask)]), picture: true);
+    expect(find.text('Vera wants to connect a service'), findsOneWidget);
+    expect(find.textContaining('Notion'), findsOneWidget);
+    await tester.shoot('cards/connector');
+    await tester.tap(find.text('Connect'));
+    await tester.pumpAndSettle();
+    expect(mac.calls, ['decide once']);
+  });
+
   testWidgets('a long script opens to its end', (tester) async {
     final script = [
       for (var line = 0; line < 400; line++) 'const line$line = $line;',

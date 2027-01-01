@@ -186,6 +186,10 @@
     "description": "They should answer all the time, but somebody or the phone ended that. A tap starts them again"
   },
   "serverStoppedWhy": "They answer only while the app is open. Tap to start them again.",
+  "serverNoSearch": "Your agents can’t search the web",
+  "@serverNoSearch": {"description": "On the page Connect: the search service that was chosen has no key or address yet"},
+  "serverNoSearchWhy": "The search service is not set up completely. Choose another one or finish it.",
+  "@serverNoSearchWhy": {"description": "Below serverNoSearch. A tap opens the page for it"},
   "serverBatteryHeld": "Android slows this app down",
   "@serverBatteryHeld": {
     "description": "A row that leads to the setting for battery use"

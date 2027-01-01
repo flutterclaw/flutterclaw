@@ -5,7 +5,6 @@ import 'package:flutter/services.dart' show TextInputAction;
 import 'package:flutter/widgets.dart';
 
 import '../../app/parts/attempt.dart';
-import '../../app/services/app_services.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import 'key_words.dart';
@@ -26,21 +25,25 @@ Uri? endOfSignIn(String text) {
 
 /// The way out when the browser does not come back to the app: its last address
 /// has everything the sign-in needs.
-class PastedAddress extends ConsumerStatefulWidget {
+class PastedAddress extends StatefulWidget {
   const PastedAddress({
-    required this.signInId,
     required this.company,
+    required this.onAddress,
     super.key,
   });
 
-  final String signInId;
+  /// Whose sign-in this is.
   final String company;
 
+  /// Goes on with the address. Throws a [Trouble] when it belongs to another
+  /// sign-in.
+  final Future<void> Function(Uri address) onAddress;
+
   @override
-  ConsumerState<PastedAddress> createState() => _PastedAddressState();
+  State<PastedAddress> createState() => _PastedAddressState();
 }
 
-class _PastedAddressState extends ConsumerState<PastedAddress> with Acting {
+class _PastedAddressState extends State<PastedAddress> with Acting {
   final _address = TextEditingController();
   String? _refusal;
 
@@ -53,10 +56,7 @@ class _PastedAddressState extends ConsumerState<PastedAddress> with Acting {
   /// When it works, the page goes on by itself.
   Future<void> _finish(Uri address) => act(() async {
     try {
-      await ref
-          .read(thisPhoneProvider)
-          .accounts
-          .endedAt(widget.signInId, address);
+      await widget.onAddress(address);
       _address.clear();
     } on Trouble catch (trouble) {
       if (!mounted) return;

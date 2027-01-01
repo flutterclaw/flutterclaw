@@ -374,7 +374,18 @@ final class LocalMcp implements McpService, McpToolSource {
 
   @override
   Future<McpServer> finishSignIn(String id, {Uri? redirect}) async {
-    final (:server, :grant) = await _logins.finish(id, redirect: redirect);
+    if (redirect != null) _logins.take(id, redirect);
+    return _finishing[id] ??= _finishSignIn(id).whenComplete(() {
+      // Without a result, because the future would wait for itself.
+      _finishing.remove(id);
+    });
+  }
+
+  /// Everybody who waits for the same sign-in gets the same server.
+  final Map<String, Future<McpServer>> _finishing = {};
+
+  Future<McpServer> _finishSignIn(String id) async {
+    final (:server, :grant) = await _logins.finish(id);
     return _save(
       server.name,
       () {

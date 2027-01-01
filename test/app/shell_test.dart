@@ -12,7 +12,7 @@ import 'package:flutterclaw/features/chats/chats_page.dart';
 import 'package:flutterclaw/features/chats/new_chat_bar.dart';
 import 'package:flutterclaw/features/settings/about_page.dart';
 import 'package:flutterclaw/features/settings/settings_page.dart';
-import 'package:flutterclaw/local/this_phone.dart' show ChannelView;
+import 'package:flutterclaw/local/this_phone.dart';
 
 import '../support/app_harness.dart';
 
@@ -71,6 +71,22 @@ void main() {
         state: 'needs_attention',
       ),
     );
+    await tester.pumpAndSettle();
+    expect(find.semantics.byLabel('Connect, 1 problem'), findsOne);
+  });
+
+  testWidgets('a service that wants a new sign-in counts as well', (
+    tester,
+  ) async {
+    final app = TestApp();
+    await app.pump(tester, look: AppLooks.material);
+    final notion = Connector.find('notion')!.server;
+    app.thisPhone.services.all.value = [
+      notion.copyWith(
+        state: McpConnectionState.needsLogin,
+        signIn: McpSignIn.ended,
+      ),
+    ];
     await tester.pumpAndSettle();
     expect(find.semantics.byLabel('Connect, 1 problem'), findsOne);
   });

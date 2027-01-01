@@ -22,7 +22,14 @@ extension ServiceWords on Words {
       null => servicesConnecting,
     },
     McpConnectionState.ready => servicesReady(service.toolCount),
-    McpConnectionState.needsLogin => servicesNeedsKey,
+    McpConnectionState.needsLogin => switch (service.signIn) {
+      McpSignIn.ended => connectorSignInAgain,
+      _
+          when Connector.of(service)?.login == ConnectorLogin.key ||
+              service.hasCredential =>
+        servicesNeedsKey,
+      _ => connectorNeedsSignIn,
+    },
     McpConnectionState.needsConsent => servicesNeedsConsent,
     McpConnectionState.needsLinux => servicesNeedsLinux,
     McpConnectionState.failed =>

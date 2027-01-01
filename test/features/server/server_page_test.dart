@@ -179,7 +179,6 @@ void main() {
 
   for (final (title, spot) in [
     ('Test the server', const ServerTestSpot() as Spot),
-    ('Web search', const WebSearchSpot()),
     ('Linux', const LinuxSpot()),
   ]) {
     testWidgets('$title opens from it', (tester) async {

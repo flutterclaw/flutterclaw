@@ -18,9 +18,12 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **A short first start.** Connect an AI account, name your assistant, allow what it needs while the app is closed, and chat.
   While nothing is connected the app offers a few ways to get an account, the free sign-in without a key first. Messengers,
   the other apps of the phone and notifications are offered above the chats afterwards, on a card that you can close.
-- **Connect.** One tab for what your agents are connected with: messengers, email, what they can use of the phone, services,
+- **Connect.** One tab for what your agents are connected with: messengers, connectors, email, what they can use of the phone,
   and one switch, **Answer all the time**. What is technical about the phone as a server is one step further, under
   **Advanced**.
+- **Connectors.** Notion, Todoist, Canva, Jira, PayPal, GitHub and about 40 more, by name: tap one, sign in on its page, done. There
+  is no address to find and, except for GitHub, no key to copy. Or ask an agent to connect one, and the page opens in front of
+  the chat. Any other MCP server can be added by its address or its command, and signing in works there as well.
 - **Few settings in view.** **Settings** holds what most people change. **Server**, **Machines**, **Log** and everything else
   are under **Advanced**. On the page of an agent, its files, its model, what it can use and when it asks are folded into
   **Advanced** as well.

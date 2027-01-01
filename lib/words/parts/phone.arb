@@ -79,25 +79,8 @@
   },
   "phoneCanUse": "What agents can use",
   "phoneCanUseWhy": "Calendar, location, camera and more",
-  "phoneServices": "Services",
-  "@phoneServices": {
-    "description": "Services on the internet whose tools agents use: MCP servers"
-  },
   "phoneFull": "No space left",
   "phoneSearchCannot": "Not set up completely",
-  "phoneServicesNone": "Notion, GitHub and more",
-  "@phoneServicesNone": {
-    "description": "Below “Services” while none is connected: examples of what can be"
-  },
-  "phoneServicesOn": "{count, plural, one{1 service} other{{count} services}}",
-  "@phoneServicesOn": {
-    "description": "How many services on the internet the agents can use",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "phoneReachHere": "Only this phone",
   "@phoneReachHere": {
     "description": "Choice, and answer to “Who has access”"
