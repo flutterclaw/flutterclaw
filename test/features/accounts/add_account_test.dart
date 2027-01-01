@@ -6,10 +6,12 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/accounts/companies.dart';
-import 'package:flutterclaw/features/accounts/free_model.dart';
 import 'package:flutterclaw/words/words.dart';
 
 import 'accounts_world.dart';
+
+const _paid = ModelRef('openrouter', 'z-ai/glm-5.3');
+const _free = ModelRef('openrouter', 'z-ai/glm-5.3:free');
 
 Place _add([String? id]) => Place(covers: [AddAccountCover(id)]);
 
@@ -228,11 +230,129 @@ void main() {
     ]);
   });
 
+  group('in the first start', () {
+    /// Signs in to OpenRouter with an account that says [hasCredit] of itself.
+    Future<TestApp> signIn(
+      WidgetTester tester, {
+      bool? hasCredit,
+      ModelRef? use,
+      bool hasFree = true,
+    }) async {
+      final app = _app();
+      putAccount(
+        app,
+        accountNamed(
+          'openrouter',
+          'OpenRouter',
+          auth: {ProviderAuth.browser, ProviderAuth.apiKey},
+          hasCredit: hasCredit,
+        ),
+      );
+      app.thisPhone.accounts
+        ..models.value = DefaultModels(model: use ?? _paid)
+        ..modelsBy['openrouter'] = [
+          model('openrouter', _paid.model, 'GLM 5.3', input: 0.45, output: 2),
+          if (hasFree)
+            model('openrouter', _free.model, 'GLM 5.3 (free)', input: 0),
+        ];
+      await app.pump(
+        tester,
+        at: const Place(
+          covers: [WelcomeCover(), AddAccountCover('openrouter')],
+        ),
+        look: tall,
+      );
+      await _tap(tester, find.text(words.accountsSignInWith('OpenRouter')));
+      return app;
+    }
+
+    ModelRef? used(TestApp app) => app.thisPhone.accounts.models.value.model;
+    final goOn = find.widgetWithText(FcButton, words.accountsContinue);
+
+    testWidgets('going on without a choice ends with a free model', (
+      tester,
+    ) async {
+      final app = await signIn(tester);
+      // What it takes is said, as nobody has asked for it.
+      expect(
+        find.text(words.accountsUseFreeText('GLM 5.3 (free)')),
+        findsOneWidget,
+      );
+      expect(find.text(words.accountsReadyAssistant), findsOneWidget);
+      await _tap(tester, goOn);
+      expect(used(app), _free);
+      expect(app.navigator.place.covers.single, isA<WelcomeCover>());
+    });
+
+    testWidgets('closing the page or going back does too', (tester) async {
+      var app = await signIn(tester);
+      tester.widget<FcPage>(find.byType(FcPage).last).leading!.onPressed!();
+      await tester.pumpAndSettle();
+      expect(used(app), _free);
+      expect(app.navigator.place.covers.single, isA<WelcomeCover>());
+      await tester.pumpWidget(const SizedBox());
+
+      app = await signIn(tester);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(used(app), _free);
+      expect(app.navigator.place.covers.single, isA<WelcomeCover>());
+    });
+
+    testWidgets('the better model is one tap away, and where credit is sold', (
+      tester,
+    ) async {
+      final app = await signIn(tester, hasCredit: false, use: _free);
+      expect(find.text(words.accountsAddCredit), findsNothing);
+      await _tap(tester, find.text(words.accountsChoiceBetter));
+      expect(find.text(words.accountsNeedsCredit), findsOneWidget);
+      await _tap(tester, find.text(words.accountsAddCredit));
+      expect(app.outside.calls.single, 'browse https://openrouter.com/billing');
+      await _tap(tester, goOn);
+      expect(used(app), _paid);
+    });
+
+    testWidgets('a choice that is not saved keeps the page', (tester) async {
+      final app = await signIn(tester);
+      app.thisPhone.nextTrouble = const Trouble(TroubleKind.timeout);
+      await _tap(tester, goOn);
+      expect(used(app), _paid);
+      expect(goOn, findsOneWidget);
+      await _tap(tester, goOn);
+      expect(used(app), _free);
+    });
+
+    testWidgets('nobody with credit is asked or warned', (tester) async {
+      final app = await signIn(tester, hasCredit: true);
+      expect(find.text(words.accountsChoiceBetter), findsNothing);
+      expect(find.text(words.accountsReadyAssistant), findsOneWidget);
+      await _tap(tester, goOn);
+      expect(used(app), _paid);
+    });
+
+    testWidgets('an account without free models has no choice', (tester) async {
+      final app = await signIn(tester, hasFree: false);
+      expect(find.text(words.accountsChoiceFree), findsNothing);
+      expect(find.text(words.accountsNeedsCredit), findsOneWidget);
+      await _tap(tester, goOn);
+      expect(used(app), _paid);
+    });
+  });
+
   testWidgets(
     'in the first start the model is only named, below what is free',
     (tester) async {
       final app = _app();
-      const used = ModelRef('openrouter', 'z-ai/glm-5.3');
+      const used = _paid;
+      putAccount(
+        app,
+        accountNamed(
+          'openrouter',
+          'OpenRouter',
+          auth: {ProviderAuth.browser, ProviderAuth.apiKey},
+          hasCredit: true,
+        ),
+      );
       app.thisPhone.accounts
         ..models.value = const DefaultModels(model: used)
         ..modelsBy['openrouter'] = [
@@ -501,14 +621,34 @@ void main() {
     expect(find.text(words.accountsReady), findsOneWidget);
   });
 
-  test('a free model is only offered in place of one with a price', () {
-    final paid = model('a', 'big', null, input: 1, output: 2);
-    final free = model('a', 'tiny', null, input: 0);
-    final unknown = model('a', 'new', null);
-    expect(freeInsteadOf(paid.ref, [unknown, paid, free]), free);
-    expect(freeInsteadOf(paid.ref, [unknown, paid]), isNull);
-    expect(freeInsteadOf(free.ref, [paid, free]), isNull);
-    expect(freeInsteadOf(const ModelRef('b', 'big'), [paid, free]), isNull);
+  testWidgets('who begins with a free model hears what it takes', (
+    tester,
+  ) async {
+    final app = _app();
+    putAccount(
+      app,
+      accountNamed(
+        'openrouter',
+        'OpenRouter',
+        auth: {ProviderAuth.browser, ProviderAuth.apiKey},
+        hasCredit: false,
+      ),
+    );
+    app.thisPhone.accounts
+      ..models.value = const DefaultModels(model: _free)
+      ..modelsBy['openrouter'] = [
+        model('openrouter', _paid.model, 'GLM 5.3', input: 0.45, output: 2),
+        model('openrouter', _free.model, 'GLM 5.3 (free)', input: 0),
+      ];
+    await app.pump(tester, at: _add('openrouter'), look: tall);
+    await _tap(tester, find.text(words.accountsSignInWith('OpenRouter')));
+    expect(find.text(words.accountsReady), findsOneWidget);
+    expect(
+      find.textContaining(words.accountsUseFreeText('GLM 5.3 (free)')),
+      findsOneWidget,
+    );
+    await _tap(tester, find.text(words.accountsUseBetter));
+    expect(app.thisPhone.accounts.models.value.model, _paid);
   });
 
   testWidgets('the address where the browser ended finishes a sign-in', (

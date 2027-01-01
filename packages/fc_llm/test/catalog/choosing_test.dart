@@ -79,6 +79,36 @@ void main() {
     expect(level(4, 20), PriceLevel.high);
   });
 
+  test('a free model stands for one with a price, and the other way', () {
+    ModelInfo model(String id, {double? price, bool tools = true}) => ModelInfo(
+      ref: ModelRef('a', id),
+      contextWindow: 200000,
+      supportsTools: tools,
+      price: price == null ? null : ModelPrice(input: price, output: price),
+    );
+    final unknown = model('new');
+    final silent = model('silent', price: 0, tools: false);
+    final tiny = model('tiny', price: 0);
+    final big = model('big', price: 2);
+    final other = model('other', price: 1);
+    final bigFree = model('big:free', price: 0);
+    final all = [unknown, silent, other, tiny, big, bigFree];
+    expect(freeInsteadOf(big.ref, all), bigFree);
+    expect(paidInsteadOf(bigFree.ref, all), big);
+    // Not the same one: the best there is.
+    expect(freeInsteadOf(other.ref, all), tiny);
+    expect(paidInsteadOf(tiny.ref, all), other);
+
+    expect(freeInsteadOf(big.ref, [unknown, silent, big]), isNull);
+    expect(paidInsteadOf(tiny.ref, [unknown, tiny]), isNull);
+    expect(freeInsteadOf(tiny.ref, all), isNull);
+    expect(paidInsteadOf(big.ref, all), isNull);
+    for (final ref in [unknown.ref, const ModelRef('b', 'big')]) {
+      expect(paidInsteadOf(ref, all), isNull);
+    }
+    expect(freeInsteadOf(const ModelRef('b', 'big'), all), isNull);
+  });
+
   test('every role is that of a recommended model, the first is the best', () {
     for (final provider in recommendedModels.keys) {
       final roles = rolesOf(provider);

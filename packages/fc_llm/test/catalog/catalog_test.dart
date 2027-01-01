@@ -204,9 +204,34 @@ void main() {
       expect(server.seen.last.uri.path, '/v1/models');
     });
 
+    test('learns whether the account has ever bought credit', () async {
+      final provider = providerAt(server.url, id: 'openrouter');
+      for (final (said, hasCredit) in [(true, false), (false, true)]) {
+        server.fallback = (_) => Reply.json({
+          'data': {'label': 'phone', 'is_free_tier': said},
+        });
+        expect((await verify(provider)).hasCredit, hasCredit);
+      }
+      // It did not say, or said something else than yes or no.
+      for (final data in const [
+        {'label': 'phone'},
+        {'label': 'phone', 'is_free_tier': 'no'},
+        null,
+      ]) {
+        server.fallback = (_) => Reply.json({'data': data});
+        expect((await verify(provider)).hasCredit, isNull);
+      }
+      server.fallback = (_) => Reply.json(const {'data': <Object>[]});
+      expect(
+        (await verify(providerAt(server.url, id: 'openai'))).hasCredit,
+        isNull,
+      );
+    });
+
     test('asks for one short answer where lists are public', () async {
       server.fallback = (_) => Reply.sse(chatAnswer('Hi', finish: 'length'));
-      await verify(providerAt(server.url, id: 'nous'));
+      final checked = await verify(providerAt(server.url, id: 'nous'));
+      expect(checked.hasCredit, isTrue);
       final request = server.seen.single;
       expect(request.uri.path, '/v1/chat/completions');
       expect(request.json['max_tokens'], 16);
@@ -224,8 +249,13 @@ void main() {
       );
       server.fallback = (_) =>
           Reply.json(const {'error': 'Insufficient credits'}, status: 402);
-      expect((await verify(provider)).id, 'main');
+      final checked = await verify(provider);
+      expect(checked.id, 'main');
+      expect(checked.hasCredit, isFalse);
       expect(server.seen, hasLength(2));
+      server.fallback = (_) =>
+          Reply.json(const {'error': 'Too many requests'}, status: 429);
+      expect((await verify(provider)).hasCredit, isNull);
     });
 
     test('a server at home need not list its models', () async {

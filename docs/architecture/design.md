@@ -494,7 +494,9 @@ almost everybody. It says "assistant"; agent, server and model are words for lat
    below the button. A ChatGPT plan is the first in the list. While neither
    it nor a key of OpenAI is connected, the two are one entry, called *ChatGPT*, and one page: *Sign in with ChatGPT* is the main
    button, and the key comes below it. The model is chosen for you: the last step only names it, without prices.
-   Where it costs money and the provider also has a free one, that is offered above it.
+   Where that one costs money, the provider also has a free one and nobody knows that the account has credit, it is a
+   choice of two, *Free* and *Better*, which say what each takes. *Free* is chosen, and is saved however one leaves the page:
+   the assistant speaks first, and its first words must not be that there is no credit.
 3. **"Name your assistant."** An empty field, whose hint *Assistant* is the name of those who give none, and four
    ideas as chips. *Customize* is folded: color, character with an example of how it talks, and AI provider.
    The agent gets the plain orb in that color. An emoji comes only when the user chooses one on its page.

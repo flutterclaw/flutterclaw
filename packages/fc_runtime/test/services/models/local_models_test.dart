@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -540,6 +541,106 @@ void main() {
     });
   });
 
+  group('the first account', () {
+    late FakeLlm llm;
+    late Fixture f;
+    setUp(() {
+      llm = FakeLlm(
+        providers: [
+          ProviderInfo(
+            id: 'fake',
+            name: 'Fake',
+            baseUrl: Uri.parse('https://llm.test/v1'),
+            wire: WireFormat.openAiChat,
+            auth: const [AuthMethod.browser, AuthMethod.apiKey],
+            defaultModel: 'big',
+            isFreeToTry: true,
+          ),
+        ],
+        catalog: const _Priced({'tiny': 0, 'big': 2, 'big:free': 0}),
+      );
+      f = Fixture.create(llm: llm);
+    });
+
+    void accountSays(bool? hasCredit) =>
+        llm.onVerify = (credential) async =>
+            _saying(credential, hasCredit: hasCredit);
+
+    Future<ProviderView> signIn() async =>
+        f.models.finishLogin((await f.models.startLogin('fake')).id);
+
+    test('that never paid answers with a free model', () async {
+      accountSays(false);
+      final view = await signIn();
+      expect(view.hasCredit, isFalse);
+      expect(f.models.defaultModel, const ModelRef('fake', 'big:free'));
+
+      await f.models.disconnect('fake');
+      expect(f.models.defaultModel, isNull);
+      expect(f.models.providers.single.hasCredit, isNull);
+      await f.models.connect('fake', apiKey: _key);
+      expect(f.models.defaultModel, const ModelRef('fake', 'big:free'));
+    });
+
+    test('that paid before, or does not say, gets the best one', () async {
+      for (final hasCredit in [true, null]) {
+        accountSays(hasCredit);
+        expect((await signIn()).hasCredit, hasCredit);
+        expect(f.models.defaultModel, const ModelRef('fake', 'big'));
+        await f.models.disconnect('fake');
+      }
+    });
+
+    test('works also when nobody says what it is', () async {
+      llm.onVerify = (_) =>
+          throw const LlmException(LlmFailure.network, 'No network');
+      final view = await signIn();
+      expect(view.isConfigured, isTrue);
+      expect(view.hasCredit, isNull);
+      expect(f.models.defaultModel, const ModelRef('fake', 'big'));
+    });
+
+    test('takes no model away that was chosen before', () async {
+      accountSays(true);
+      await signIn();
+      accountSays(false);
+      await f.models.connect('fake', apiKey: _key);
+      expect(f.models.defaultModel, const ModelRef('fake', 'big'));
+    });
+
+    test('another key behind it says nothing about it', () async {
+      accountSays(false);
+      await signIn();
+      accountSays(true);
+      final view = await f.models.connect(
+        'fake',
+        apiKey: _key,
+        place: KeyPlace.reserve,
+      );
+      expect(view.hasCredit, isFalse);
+    });
+
+    test('is not stored when the user gives up at the last moment', () async {
+      final asked = Completer<void>();
+      final answer = Completer<void>();
+      llm.onVerify = (credential) async {
+        asked.complete();
+        await answer.future;
+        return credential;
+      };
+      final login = await f.models.startLogin('fake');
+      final end = expectLater(
+        f.models.finishLogin(login.id),
+        refusedWith(RefusalReason.notFound),
+      );
+      await asked.future;
+      await f.models.cancelLogin(login.id);
+      answer.complete();
+      await end;
+      expect(f.host.secrets.values, isEmpty);
+    });
+  });
+
   test('a provider with keys has no sign-in', () {
     expect(
       () => f.models.startLogin('fake'),
@@ -815,6 +916,39 @@ void main() {
     expect(f.models, isA<CredentialStore>());
     expect(f.llm, isA<FakeLlm>());
   });
+}
+
+/// What a company adds to [credential] when it is asked about the account.
+Credential _saying(Credential credential, {required bool? hasCredit}) =>
+    Credential(
+      id: credential.id,
+      providerId: credential.providerId,
+      host: credential.host,
+      kind: credential.kind,
+      secret: credential.secret,
+      hasCredit: hasCredit,
+    );
+
+/// Models that differ only in their price.
+final class _Priced implements ModelCatalog {
+  const _Priced(this.prices);
+
+  final Map<String, double> prices;
+
+  @override
+  ModelInfo info(ModelRef ref) => ModelInfo(
+    ref: ref,
+    contextWindow: 200000,
+    price: switch (prices[ref.model]) {
+      final price? => ModelPrice(input: price, output: price),
+      null => null,
+    },
+  );
+
+  @override
+  List<ModelInfo> modelsOf(String provider) => [
+    for (final model in prices.keys) info(ModelRef(provider, model)),
+  ];
 }
 
 /// Offers a sign-in in the browser.

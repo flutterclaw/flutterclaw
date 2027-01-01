@@ -216,6 +216,11 @@ final class FakeLlm with ScriptedLive implements LlmBackend {
   @override
   Future<void> refreshCatalog() async {}
 
+  /// What [verify] makes of a credential that it accepts.
+  Future<Credential> Function(Credential credential) onVerify = (
+    credential,
+  ) async => credential;
+
   /// Accepts every secret but `wrong`.
   @override
   Future<Credential> verify(
@@ -223,7 +228,7 @@ final class FakeLlm with ScriptedLive implements LlmBackend {
     Credential credential,
   ) async => credential.secret == 'wrong'
       ? throw const LlmException(LlmFailure.auth, 'The key was rejected')
-      : credential;
+      : onVerify(credential);
 
   @override
   Future<void> check(ProviderConfig provider, {bool isTrial = false}) async {

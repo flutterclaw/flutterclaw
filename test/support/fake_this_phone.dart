@@ -172,6 +172,7 @@ ProviderView accountNamed(
   Uri? baseUrl,
   LlmException? problem,
   List<ProviderKey>? keys,
+  bool? hasCredit,
 }) {
   final known = knownProviderInfos.where((info) => info.id == id).firstOrNull;
   return ProviderView(
@@ -198,6 +199,7 @@ ProviderView accountNamed(
     summary: known?.summary,
     keyHint: known?.keyHint,
     isFreeToTry: known?.isFreeToTry ?? false,
+    hasCredit: hasCredit,
     isLocal: known?.isLocal ?? isCustom,
     keys:
         keys ??
@@ -863,6 +865,7 @@ final class FakeAccounts implements Accounts {
         keyHint: old.keyHint,
         isLocal: old.isLocal,
         isFreeToTry: old.isFreeToTry,
+        hasCredit: old.hasCredit,
         modelCount: isConnected ? 5 : 0,
         problem: problem,
         keys: isConnected ? keys ?? old.keys : const [],

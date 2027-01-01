@@ -157,6 +157,7 @@ final class Credential {
     this.accountId,
     this.label,
     this.isPaused = false,
+    this.hasCredit,
   });
 
   /// Stable and harmless to log.
@@ -179,6 +180,12 @@ final class Credential {
 
   /// The user keeps it without using it. A store hands out no such credential.
   final bool isPaused;
+
+  /// Whether models with a price answer, as far as the check of the credential
+  /// could tell: false for an account that has never bought credit or has used
+  /// it up. Null when nothing was said about it. Nobody stores it, because
+  /// nothing announces that it has changed.
+  final bool? hasCredit;
 
   @override
   String toString() => 'Credential($id for $providerId at $host)';

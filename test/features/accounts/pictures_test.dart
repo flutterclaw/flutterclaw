@@ -223,7 +223,7 @@ void main() {
       );
       await tester.tap(find.text(words.accountsSignInWith('OpenRouter')));
       await tester.pumpAndSettle();
-      final free = find.text(words.accountsUseFree, skipOffstage: false);
+      final free = find.text(words.accountsChoiceFree, skipOffstage: false);
       if (free.evaluate().isEmpty) {
         await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
         await tester.pumpAndSettle();
@@ -231,6 +231,13 @@ void main() {
       await tester.ensureVisible(free);
       await tester.pumpAndSettle();
       await tester.shoot('accounts/connected free ${look.name}');
+      final better = find.text(words.accountsChoiceBetter);
+      await tester.ensureVisible(better);
+      await tester.pumpAndSettle();
+      await tester.tap(better);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.shoot('accounts/connected better ${look.name}');
     });
 
     testWidgets('the first account signs in, ${look.name}', (tester) async {
