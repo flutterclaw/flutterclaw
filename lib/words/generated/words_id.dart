@@ -192,7 +192,7 @@ class WordsId extends Words {
   String get accountsNeedsKey => 'Butuh kunci';
 
   @override
-  String get accountsPlanShort => 'With the ChatGPT plan you have';
+  String get accountsPlanShort => 'Dengan paket ChatGPT Anda';
 
   @override
   String get accountsPaidByUse => 'Bayar sesuai pemakaian';
@@ -962,17 +962,17 @@ class WordsId extends Words {
       'Jika akun Anda belum punya saldo, isi dulu sebelum mulai, atau pakai model gratis di bawah.';
 
   @override
-  String get accountsChoiceFree => 'Free';
+  String get accountsChoiceFree => 'Gratis';
 
   @override
-  String get accountsChoiceBetter => 'Better';
+  String get accountsChoiceBetter => 'Lebih bagus';
 
   @override
-  String get accountsUseBetter => 'Use the better model';
+  String get accountsUseBetter => 'Pakai model yang lebih bagus';
 
   @override
   String accountsModelNeedsCredit(String model, String company) {
-    return '$model needs credit at $company.';
+    return '$model butuh saldo di $company.';
   }
 
   @override
@@ -2337,7 +2337,7 @@ class WordsId extends Words {
   }
 
   @override
-  String get agentsToolsServices => 'Layanan';
+  String get agentsToolsServices => 'Konektor';
 
   @override
   String agentsToolsAsks(String name) {
@@ -4204,11 +4204,11 @@ class WordsId extends Words {
 
   @override
   String get channelsFirstTelegram =>
-      'Open the bot in Telegram and press Start there. Your agent then knows that it is you. If you use Telegram on another device, write any message to the bot there. It then appears here. Tap “This is me”.';
+      'Buka bot di Telegram dan tekan Mulai di sana. Dengan begitu, agen Anda tahu bahwa itu Anda. Jika Anda memakai Telegram di perangkat lain, kirim pesan apa saja ke bot dari sana. Pesan itu lalu muncul di sini. Ketuk “Ini saya”.';
 
   @override
   String channelsFirstLinkTitle(String messenger) {
-    return 'Is $messenger on this phone yours?';
+    return 'Apakah $messenger di ponsel ini milik Anda?';
   }
 
   @override
@@ -4216,10 +4216,9 @@ class WordsId extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: '$minutes minutes',
-      one: 'one minute',
+      other: '$minutes menit',
     );
-    return '$messenger opens with a link. Whoever presses Start with it becomes an owner, who can allow what your agent asks for. It works once and for $_temp0. Do not give it to anybody.';
+    return '$messenger dibuka lewat sebuah tautan. Siapa pun yang menekan Mulai lewat tautan itu menjadi pemilik dan bisa mengizinkan permintaan agen Anda. Tautan ini hanya berlaku sekali dan selama $_temp0. Jangan berikan kepada siapa pun.';
   }
 
   @override
@@ -6003,326 +6002,328 @@ class WordsId extends Words {
   String get chatsNewsWhatsapp => 'Lanjutkan WhatsApp';
 
   @override
-  String get connectorSearch => 'Search connectors';
+  String get connectorSearch => 'Cari konektor';
 
   @override
-  String get connectorConnected => 'Connected';
+  String get connectorConnected => 'Terhubung';
 
   @override
-  String get connectorHere => 'Already on this phone';
+  String get connectorHere => 'Sudah ada di ponsel ini';
 
   @override
-  String get connectorMail => 'Gmail, Outlook, iCloud and others';
+  String get connectorMail => 'Gmail, Outlook, iCloud, dan lainnya';
 
   @override
-  String get connectorCalendar => 'Calendar and contacts';
+  String get connectorCalendar => 'Kalender dan kontak';
 
   @override
   String get connectorCalendarText =>
-      'Also those of your Google account, if they are on this phone';
+      'Juga yang ada di akun Google Anda, jika tersedia di ponsel ini';
 
   @override
-  String get connectorMessengersText => 'To write with your agents from there';
+  String get connectorMessengersText =>
+      'Untuk mengirim pesan ke agen Anda dari sana';
 
   @override
-  String get connectorKindNotes => 'Notes and documents';
+  String get connectorKindNotes => 'Catatan dan dokumen';
 
   @override
-  String get connectorKindTasks => 'Tasks and projects';
+  String get connectorKindTasks => 'Tugas dan proyek';
 
   @override
-  String get connectorKindMeetings => 'Meetings';
+  String get connectorKindMeetings => 'Rapat';
 
   @override
-  String get connectorKindDesign => 'Design and websites';
+  String get connectorKindDesign => 'Desain dan situs web';
 
   @override
-  String get connectorKindBusiness => 'Sales and customers';
+  String get connectorKindBusiness => 'Penjualan dan pelanggan';
 
   @override
-  String get connectorKindShopping => 'Travel and shopping';
+  String get connectorKindShopping => 'Perjalanan dan belanja';
 
   @override
-  String get connectorKindDevelopment => 'For developers';
+  String get connectorKindDevelopment => 'Untuk pengembang';
 
   @override
-  String get connectorKindEverything => 'Many apps at once';
+  String get connectorKindEverything => 'Banyak aplikasi sekaligus';
 
   @override
-  String get connectorOwn => 'Something else';
+  String get connectorOwn => 'Yang lain';
 
   @override
-  String get connectorOwnText => 'Any service with MCP, by its address';
+  String get connectorOwnText => 'Layanan apa pun dengan MCP, lewat alamatnya';
 
   @override
   String get connectorNone =>
-      'There is no connector with this name yet. Zapier reaches thousands of other apps.';
+      'Belum ada konektor dengan nama ini. Lewat Zapier, Anda bisa menjangkau ribuan aplikasi lain.';
 
   @override
   String connectorTitle(String service) {
-    return 'Connect $service';
+    return 'Hubungkan $service';
   }
 
   @override
   String connectorSignInText(String service) {
-    return 'You sign in on the page of $service. Your agents never see your password.';
+    return 'Anda masuk di halaman $service. Agen Anda tidak pernah melihat kata sandi Anda.';
   }
 
   @override
-  String get connectorOpenText => 'It needs no account.';
+  String get connectorOpenText => 'Tidak perlu akun.';
 
   @override
   String get connectorLeaves =>
-      'Your agents can then use it. What they send there leaves this phone.';
+      'Setelah itu, agen Anda bisa memakainya. Apa pun yang mereka kirim ke sana akan keluar dari ponsel ini.';
 
   @override
   String connectorKeyText(String service) {
-    return '$service works with a key. Make one on its page, copy it and paste it here.';
+    return '$service memakai kunci. Buat kunci di halamannya, salin, lalu tempel di sini.';
   }
 
   @override
-  String get connectorKeyKept => 'It stays in this phone’s secure storage.';
+  String get connectorKeyKept =>
+      'Kunci disimpan di penyimpanan aman ponsel ini.';
 
   @override
-  String get connectorKeyPage => 'Open the page for keys';
+  String get connectorKeyPage => 'Buka halaman kunci';
 
   @override
-  String get connectorSignIn => 'Sign in';
+  String get connectorSignIn => 'Masuk';
 
   @override
-  String get connectorSignInAgain => 'Sign in again';
+  String get connectorSignInAgain => 'Masuk lagi';
 
   @override
-  String get connectorNeedsSignIn => 'Waits for you to sign in';
+  String get connectorNeedsSignIn => 'Menunggu Anda masuk';
 
   @override
-  String get connectorMoreAccess => 'Give it more access';
+  String get connectorMoreAccess => 'Beri akses lebih';
 
   @override
-  String get connectorSignOut => 'Sign out';
+  String get connectorSignOut => 'Keluar';
 
   @override
   String connectorSignOutTitle(String service) {
-    return 'Sign out of $service?';
+    return 'Keluar dari $service?';
   }
 
   @override
   String get connectorSignOutText =>
-      'Your agents can’t use it until you sign in again.';
+      'Agen Anda tidak bisa memakainya sampai Anda masuk lagi.';
 
   @override
-  String get connectorSignedIn => 'Signed in';
+  String get connectorSignedIn => 'Sudah masuk';
 
   @override
   String connectorEnded(String service) {
-    return 'Your sign-in at $service has ended';
+    return 'Sesi masuk Anda di $service sudah berakhir';
   }
 
   @override
   String get connectorEndedText =>
-      'Services do this from time to time. Sign in again and everything goes on.';
+      'Ini wajar terjadi dari waktu ke waktu. Masuk lagi dan semuanya berlanjut.';
 
   @override
   String connectorWants(String service) {
-    return '$service wants you to sign in';
+    return '$service meminta Anda masuk';
   }
 
   @override
-  String get connectorStuck => 'Nothing happens?';
+  String get connectorStuck => 'Tidak terjadi apa-apa?';
 
   @override
   String connectorDone(String service) {
-    return '$service is connected';
+    return '$service sudah terhubung';
   }
 
   @override
   String get connectorDoneText =>
-      'All your agents can use it now. Just ask, in any chat.';
+      'Semua agen Anda sekarang bisa memakainya. Cukup minta di chat mana pun.';
 
   @override
-  String get connectorTry => 'Try it';
+  String get connectorTry => 'Coba';
 
   @override
   String connectorTryText(String service) {
-    return 'What can you do for me with $service? Show me a few examples.';
+    return 'Apa yang bisa kamu lakukan untuk saya dengan $service? Tunjukkan beberapa contoh.';
   }
 
   @override
   String connectorDeclined(String service) {
-    return '$service did not let you in. Nothing has changed.';
+    return '$service tidak mengizinkan Anda masuk. Tidak ada yang berubah.';
   }
 
   @override
   String connectorNoAccess(String service) {
-    return 'You are signed in, but $service does not let your agents in. Your account or plan there may not include it.';
+    return 'Anda sudah masuk, tetapi $service tidak memberi akses kepada agen Anda. Mungkin akun atau paket Anda di sana tidak mencakupnya.';
   }
 
   @override
   String connectorSilent(String service) {
-    return 'You are signed in, but $service doesn’t answer right now. Your agents try again when they need it.';
+    return 'Anda sudah masuk, tetapi $service sedang tidak menjawab. Agen Anda akan mencoba lagi saat membutuhkannya.';
   }
 
   @override
-  String get connectorTooLong => 'The sign-in took too long. Try again.';
+  String get connectorTooLong => 'Proses masuk terlalu lama. Coba lagi.';
 
   @override
   String connectorNotOffered(String service) {
-    return '$service has no sign-in for this app. It may work with a key from your account there.';
+    return '$service tidak menyediakan cara masuk untuk aplikasi ini. Mungkin bisa dengan kunci dari akun Anda di sana.';
   }
 
   @override
-  String get connectorAll => 'All connectors';
+  String get connectorAll => 'Semua konektor';
 
   @override
-  String get connectorMore => 'Other connectors';
+  String get connectorMore => 'Konektor lain';
 
   @override
   String connectorAllWhy(String services) {
-    return '$services and more';
+    return '$services, dan lainnya';
   }
 
   @override
   String get connectorWhy =>
-      'Connect the apps you use, and your agents can work in them.';
+      'Hubungkan aplikasi yang Anda pakai, dan agen Anda bisa bekerja di dalamnya.';
 
   @override
-  String get connectorNotionAbout => 'Pages, notes and databases';
+  String get connectorNotionAbout => 'Halaman, catatan, dan database';
 
   @override
-  String get connectorEvernoteAbout => 'Notes and notebooks';
+  String get connectorEvernoteAbout => 'Catatan dan buku catatan';
 
   @override
-  String get connectorAirtableAbout => 'Tables and lists';
+  String get connectorAirtableAbout => 'Tabel dan daftar';
 
   @override
-  String get connectorCodaAbout => 'Documents and tables';
+  String get connectorCodaAbout => 'Dokumen dan tabel';
 
   @override
-  String get connectorMemAbout => 'Notes that sort themselves';
+  String get connectorMemAbout => 'Catatan yang tertata sendiri';
 
   @override
-  String get connectorReadwiseAbout => 'Highlights from books and articles';
+  String get connectorReadwiseAbout => 'Sorotan dari buku dan artikel';
 
   @override
-  String get connectorRaindropAbout => 'Saved links';
+  String get connectorRaindropAbout => 'Tautan tersimpan';
 
   @override
-  String get connectorTodoistAbout => 'To-do lists';
+  String get connectorTodoistAbout => 'Daftar tugas';
 
   @override
-  String get connectorTicktickAbout => 'To-dos and habits';
+  String get connectorTicktickAbout => 'Daftar tugas dan kebiasaan';
 
   @override
-  String get connectorClickupAbout => 'Tasks and projects of a team';
+  String get connectorClickupAbout => 'Tugas dan proyek tim';
 
   @override
-  String get connectorMondayAbout => 'Projects of a team';
+  String get connectorMondayAbout => 'Proyek tim';
 
   @override
-  String get connectorAtlassianAbout => 'Tasks and pages of a team';
+  String get connectorAtlassianAbout => 'Tugas dan halaman tim';
 
   @override
-  String get connectorLinearAbout => 'Tasks of a software team';
+  String get connectorLinearAbout => 'Tugas tim software';
 
   @override
-  String get connectorSuperlistAbout => 'To-do lists and notes';
+  String get connectorSuperlistAbout => 'Daftar tugas dan catatan';
 
   @override
-  String get connectorGranolaAbout => 'Notes from your meetings';
+  String get connectorGranolaAbout => 'Catatan dari rapat Anda';
 
   @override
-  String get connectorFirefliesAbout => 'What was said in your meetings';
+  String get connectorFirefliesAbout => 'Apa yang dibicarakan di rapat Anda';
 
   @override
-  String get connectorCalAbout => 'People book time with you';
+  String get connectorCalAbout => 'Orang lain menjadwalkan janji dengan Anda';
 
   @override
-  String get connectorCanvaAbout => 'Designs, posters and slides';
+  String get connectorCanvaAbout => 'Desain, poster, dan slide';
 
   @override
-  String get connectorMiroAbout => 'Boards for ideas and plans';
+  String get connectorMiroAbout => 'Papan untuk ide dan rencana';
 
   @override
-  String get connectorWixAbout => 'Your website at Wix';
+  String get connectorWixAbout => 'Situs web Anda di Wix';
 
   @override
-  String get connectorWebflowAbout => 'Your website at Webflow';
+  String get connectorWebflowAbout => 'Situs web Anda di Webflow';
 
   @override
-  String get connectorMercadolibreAbout => 'Search products and sell';
+  String get connectorMercadolibreAbout => 'Mencari produk dan berjualan';
 
   @override
-  String get connectorMercadopagoAbout => 'Payments and sales';
+  String get connectorMercadopagoAbout => 'Pembayaran dan penjualan';
 
   @override
-  String get connectorPaypalAbout => 'Payments and invoices';
+  String get connectorPaypalAbout => 'Pembayaran dan faktur';
 
   @override
-  String get connectorStripeAbout => 'Payments of your business';
+  String get connectorStripeAbout => 'Pembayaran bisnis Anda';
 
   @override
-  String get connectorSquareAbout => 'Sales of your shop';
+  String get connectorSquareAbout => 'Penjualan toko Anda';
 
   @override
-  String get connectorMailchimpAbout => 'Newsletters and contacts';
+  String get connectorMailchimpAbout => 'Newsletter dan kontak';
 
   @override
-  String get connectorJotformAbout => 'Forms and their answers';
+  String get connectorJotformAbout => 'Formulir dan jawabannya';
 
   @override
-  String get connectorAttioAbout => 'Customers and deals';
+  String get connectorAttioAbout => 'Pelanggan dan kesepakatan';
 
   @override
-  String get connectorIntercomAbout => 'Questions from customers';
+  String get connectorIntercomAbout => 'Pertanyaan dari pelanggan';
 
   @override
-  String get connectorKiwiAbout => 'Find flights';
+  String get connectorKiwiAbout => 'Mencari penerbangan';
 
   @override
-  String get connectorTrivagoAbout => 'Find hotels';
+  String get connectorTrivagoAbout => 'Mencari hotel';
 
   @override
-  String get connectorInstacartAbout => 'Shopping lists and recipes';
+  String get connectorInstacartAbout => 'Daftar belanja dan resep';
 
   @override
-  String get connectorGithubAbout => 'Code, issues and pull requests';
+  String get connectorGithubAbout => 'Kode, issue, dan pull request';
 
   @override
-  String get connectorGitlabAbout => 'Code and merge requests';
+  String get connectorGitlabAbout => 'Kode dan merge request';
 
   @override
-  String get connectorVercelAbout => 'Websites and their releases';
+  String get connectorVercelAbout => 'Situs web dan rilisnya';
 
   @override
-  String get connectorNetlifyAbout => 'Websites and their releases';
+  String get connectorNetlifyAbout => 'Situs web dan rilisnya';
 
   @override
-  String get connectorCloudflareAbout => 'Domains, sites and storage';
+  String get connectorCloudflareAbout => 'Domain, situs, dan penyimpanan';
 
   @override
-  String get connectorSupabaseAbout => 'Databases of your apps';
+  String get connectorSupabaseAbout => 'Database aplikasi Anda';
 
   @override
-  String get connectorNeonAbout => 'Databases of your apps';
+  String get connectorNeonAbout => 'Database aplikasi Anda';
 
   @override
-  String get connectorSentryAbout => 'Errors in your apps';
+  String get connectorSentryAbout => 'Error di aplikasi Anda';
 
   @override
-  String get connectorPosthogAbout => 'How people use your apps';
+  String get connectorPosthogAbout => 'Cara orang memakai aplikasi Anda';
 
   @override
-  String get connectorHuggingfaceAbout => 'AI models and data';
+  String get connectorHuggingfaceAbout => 'Model AI dan data';
 
   @override
-  String get connectorDeepwikiAbout => 'Questions about open code';
+  String get connectorDeepwikiAbout => 'Pertanyaan tentang kode open source';
 
   @override
   String get connectorZapierAbout =>
-      'Thousands of other apps, such as Google Drive';
+      'Ribuan aplikasi lain, seperti Google Drive';
 
   @override
-  String get connectorMakeAbout => 'Your automations at Make';
+  String get connectorMakeAbout => 'Otomatisasi Anda di Make';
 
   @override
   String get deedReadFileNow => 'Membaca file';
@@ -11785,7 +11786,7 @@ class WordsId extends Words {
 
   @override
   String get searchWordsPhone =>
-      'gateway, port, jaringan, agen di ponsel ini, latar belakang, selalu aktif, baterai, pengisi daya, mode server';
+      'gateway, port, jaringan, agen di ponsel ini, HP, latar belakang, selalu aktif, baterai, pengisi daya, cas, mode server, kapan agen bisa dijangkau, layar mati';
 
   @override
   String get searchWordsConnections =>
@@ -11801,7 +11802,7 @@ class WordsId extends Words {
 
   @override
   String get searchWordsServices =>
-      'MCP, alat, plugin, konektor, ekstensi, server';
+      'MCP, alat, layanan, aplikasi, plugin, integrasi, ekstensi, connector, Notion, Todoist, GitHub, Jira, Canva, PayPal';
 
   @override
   String get searchWordsWebSearch =>
@@ -12075,11 +12076,11 @@ class WordsId extends Words {
       'Agen hanya menjawab saat aplikasi terbuka. Ketuk untuk menjalankannya lagi.';
 
   @override
-  String get serverNoSearch => 'Your agents can’t search the web';
+  String get serverNoSearch => 'Agen Anda tidak bisa mencari di web';
 
   @override
   String get serverNoSearchWhy =>
-      'The search service is not set up completely. Choose another one or finish it.';
+      'Layanan pencarian belum selesai disiapkan. Pilih yang lain atau selesaikan penyiapannya.';
 
   @override
   String get serverBatteryHeld => 'Android memperlambat aplikasi ini';
@@ -12417,20 +12418,20 @@ class WordsId extends Words {
   String get serverSpaceUnknown => 'Ponsel tidak memberitahukan';
 
   @override
-  String get servicesTitle => 'Layanan';
+  String get servicesTitle => 'Konektor';
 
   @override
-  String get servicesAdd => 'Hubungkan layanan';
+  String get servicesAdd => 'Tambah layanan';
 
   @override
   String get servicesText =>
-      'Agen Anda bisa memakai alat layanan ini. Apa pun yang mereka kirim ke layanan keluar dari ponsel ini.';
+      'Agen Anda bisa memakai layanan yang terhubung. Apa pun yang mereka kirim ke suatu layanan akan keluar dari ponsel ini.';
 
   @override
   String get servicesOff => 'Nonaktif';
 
   @override
-  String get servicesNotYet => 'Not connected yet';
+  String get servicesNotYet => 'Belum terhubung';
 
   @override
   String get servicesConnecting => 'Menghubungkan…';
@@ -12795,7 +12796,7 @@ class WordsId extends Words {
 
   @override
   String get servicesSearchAutoText =>
-      'Server Anda, Brave, atau Tavily jika sudah disiapkan, jika tidak DuckDuckGo';
+      'Server Anda sendiri jika ada. Jika tidak ada, Brave atau Tavily setelah disiapkan, dan DuckDuckGo saat keduanya tidak berfungsi';
 
   @override
   String get servicesSearchFree =>
@@ -13286,7 +13287,7 @@ class WordsId extends Words {
 
   @override
   String get settingsCallsNone =>
-      'Dengan akun Google Gemini, model AI mendengar suara Anda secara langsung saat Anda berbicara dengan agen di ponsel ini, dan Anda bisa menyelanya.';
+      'Dengan akun Google Gemini, model AI mendengar suara Anda secara langsung saat Anda berbicara dengan agen di ponsel ini, dan Anda bisa menyelanya. Akun lain, termasuk paket ChatGPT, belum bisa dipakai untuk panggilan langsung.';
 
   @override
   String get settingsVoiceCannot => 'Ponsel ini tidak bisa membacakan.';
@@ -14144,7 +14145,7 @@ class WordsId extends Words {
 
   @override
   String get settingsSetReachText =>
-      'Dari aplikasi perpesanan dan perangkat Anda yang lain, selagi aplikasi tidak di layar.';
+      'Kapan agen bisa dijangkau dari aplikasi perpesanan dan perangkat Anda yang lain, selagi aplikasi tidak di layar.';
 
   @override
   String get settingsSetCheaper =>
@@ -14156,7 +14157,7 @@ class WordsId extends Words {
 
   @override
   String get settingsSetReliabilityText =>
-      'Ini tentang waktu saat layar mati. Tidak ada yang berubah jika agen hanya bisa dijangkau selagi aplikasi terbuka.';
+      'Seberapa baik agen bisa dijangkau saat layar mati.';
 
   @override
   String get settingsSetReliabilityAuto =>
@@ -14403,7 +14404,7 @@ class WordsId extends Words {
   String get toolsetAgentsMore => 'Membuat, mengubah, dan menghapus agen';
 
   @override
-  String get toolsetServices => 'Layanan';
+  String get toolsetServices => 'Konektor';
 
   @override
   String get toolsetServicesMore =>

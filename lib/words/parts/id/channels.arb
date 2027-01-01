@@ -138,6 +138,8 @@
   "channelsMe": "Ini saya",
   "channelsMeTitle": "Apakah ini Anda?",
   "channelsMeText": "Akun ini menjadi pemilik: {name} di {messenger}. Pemilik bisa mengizinkan permintaan agen Anda, jadi konfirmasi hanya jika akun itu milik Anda.",
+  "channelsMeCode": "Siapa saja bisa memilih nama apa pun. Lihat di chat Anda sendiri dengan agen Anda: kode {code} harus ada juga di sana. Jika tidak ada, ini orang lain.",
+  "channelsMeSent": "Siapa saja bisa memilih nama apa pun. Lihat di chat Anda sendiri dengan agen Anda: pesan ini ({time}) harus ada juga di sana. Jika tidak ada, ini orang lain.",
   "channelsWhich": "Yang mana Anda?",
   "channelsWhichOn": "Akun {messenger} mana yang milik Anda?",
   "channelsWhichText": "Sebelum Anda memberi tahu, agen memperlakukan Anda seperti semua orang lain di sana.",
@@ -197,6 +199,9 @@
   "channelsFirstSlack": "Temukan aplikasinya di bagian Apps di Slack dan kirim pesan. Pesan itu lalu muncul di sini. Ketuk “Ini saya”.",
   "channelsFirstSignal": "Kirim pesan ke nomornya, atau ke Catatan Pribadi jika nomor itu milik Anda. Jika pesan muncul di sini, ketuk “Ini saya”.",
   "channelsFirstWhatsapp": "Dari ponsel Anda sendiri, kirim pesan apa saja ke nomor ini. Pesan itu lalu muncul di sini. Ketuk “Ini saya”.",
+  "channelsFirstTelegram": "Buka bot di Telegram dan tekan Mulai di sana. Dengan begitu, agen Anda tahu bahwa itu Anda. Jika Anda memakai Telegram di perangkat lain, kirim pesan apa saja ke bot dari sana. Pesan itu lalu muncul di sini. Ketuk “Ini saya”.",
+  "channelsFirstLinkTitle": "Apakah {messenger} di ponsel ini milik Anda?",
+  "channelsFirstLinkText": "{messenger} dibuka lewat sebuah tautan. Siapa pun yang menekan Mulai lewat tautan itu menjadi pemilik dan bisa mengizinkan permintaan agen Anda. Tautan ini hanya berlaku sekali dan selama {minutes, plural, other{{minutes} menit}}. Jangan berikan kepada siapa pun.",
   "channelsFirstOpen": "Buka bot di {messenger}",
   "channelsFirstSelf": "Kirim pesan ke agen Anda",
   "channelsFirstSelfText": "Di WhatsApp, buka chat dengan diri sendiri dan tulis di sana. Agen Anda menjawab di situ. Jika agen juga perlu menjawab orang lain, tambahkan mereka di bawah.",
@@ -277,7 +282,5 @@
   "channelsFaultNetwork": "Ada sesuatu di jaringan ini yang menjawab menggantikan {messenger}. Coba jaringan lain.",
   "channelsOpenPage": "Buka {messenger}",
   "channelsNamed": "{name} ({id})",
-  "channelsGroupSome": "{count, plural, =0{Hanya pemilik yang boleh mengirim pesan} =1{Hanya pemilik dan 1 orang yang boleh mengirim pesan} other{Hanya pemilik dan {count} orang yang boleh mengirim pesan}}",
-  "channelsMeCode": "Siapa saja bisa memilih nama apa pun. Lihat di chat Anda sendiri dengan agen Anda: kode {code} harus ada juga di sana. Jika tidak ada, ini orang lain.",
-  "channelsMeSent": "Siapa saja bisa memilih nama apa pun. Lihat di chat Anda sendiri dengan agen Anda: pesan ini ({time}) harus ada juga di sana. Jika tidak ada, ini orang lain."
+  "channelsGroupSome": "{count, plural, =0{Hanya pemilik yang boleh mengirim pesan} =1{Hanya pemilik dan 1 orang yang boleh mengirim pesan} other{Hanya pemilik dan {count} orang yang boleh mengirim pesan}}"
 }

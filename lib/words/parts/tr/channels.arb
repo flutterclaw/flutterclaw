@@ -138,6 +138,8 @@
   "channelsMe": "Bu benim",
   "channelsMeTitle": "Bu siz misiniz?",
   "channelsMeText": "Bu hesap sahiplerden biri olur: {messenger} üzerinde {name}. Sahipler ajanınızın istediklerine izin verebilir, bu yüzden yalnızca hesap sizinse onaylayın.",
+  "channelsMeCode": "Herkes istediği adı seçebilir. Ajanınızla kendi sohbetinize bakın: {code} kodu orada da olmalı. Yoksa bu başka biridir.",
+  "channelsMeSent": "Herkes istediği adı seçebilir. Ajanınızla kendi sohbetinize bakın: bu mesaj ({time}) orada da olmalı. Yoksa bu başka biridir.",
   "channelsWhich": "Bunlardan hangisi sizsiniz?",
   "channelsWhichOn": "{messenger} üzerinde hangi hesap sizin?",
   "channelsWhichText": "Siz söyleyene kadar ajanınız size orada herkes gibi davranır.",
@@ -197,6 +199,9 @@
   "channelsFirstSlack": "Slack’te Apps altında uygulamayı bulup ona bir mesaj gönderin. Mesaj burada görünür. “Bu benim” seçeneğine dokunun.",
   "channelsFirstSignal": "Numarasına yazın; numara sizinse Kendime Not sohbetine yazın. Mesaj burada görünürse “Bu benim” seçeneğine dokunun.",
   "channelsFirstWhatsapp": "Kendi telefonunuzdan bu numaraya herhangi bir mesaj yazın. Mesaj sonra burada görünür. “Bu benim” seçeneğine dokunun.",
+  "channelsFirstTelegram": "Telegram’da botu açıp Başlat’a basın. Böylece ajanınız sizi tanır. Telegram’ı başka bir cihazda kullanıyorsanız oradan bota herhangi bir mesaj yazın. Mesaj burada görünür. “Bu benim” seçeneğine dokunun.",
+  "channelsFirstLinkTitle": "Bu telefondaki {messenger} sizin mi?",
+  "channelsFirstLinkText": "{messenger} bir bağlantıyla açılır. Bu bağlantıyla Başlat’a basan kişi sahiplerden biri olur ve ajanınızın istediklerine izin verebilir. Bağlantı yalnızca bir kez ve {minutes, plural, one{bir dakika} other{{minutes} dakika}} boyunca çalışır. Bağlantıyı kimseye vermeyin.",
   "channelsFirstOpen": "{messenger} uygulamasında botu aç",
   "channelsFirstSelf": "Ajanınıza yazın",
   "channelsFirstSelfText": "WhatsApp’ta kendinizle olan sohbeti açın ve oraya yazın. Ajanınız orada yanıt verir. Başkalarına da yanıt vermesi gerekiyorsa onları aşağıya ekleyin.",
@@ -277,7 +282,5 @@
   "channelsFaultNetwork": "Bu ağda {messenger} yerine başka bir şey yanıt veriyor. Başka bir ağ deneyin.",
   "channelsOpenPage": "{messenger} sayfasını aç",
   "channelsNamed": "{name} ({id})",
-  "channelsGroupSome": "{count, plural, =0{Yalnızca sahipler yazabilir} one{Yalnızca sahipler ve 1 kişi yazabilir} other{Yalnızca sahipler ve {count} kişi yazabilir}}",
-  "channelsMeCode": "Herkes istediği adı seçebilir. Ajanınızla kendi sohbetinize bakın: {code} kodu orada da olmalı. Yoksa bu başka biridir.",
-  "channelsMeSent": "Herkes istediği adı seçebilir. Ajanınızla kendi sohbetinize bakın: bu mesaj ({time}) orada da olmalı. Yoksa bu başka biridir."
+  "channelsGroupSome": "{count, plural, =0{Yalnızca sahipler yazabilir} one{Yalnızca sahipler ve 1 kişi yazabilir} other{Yalnızca sahipler ve {count} kişi yazabilir}}"
 }

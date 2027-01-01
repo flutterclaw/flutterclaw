@@ -48,6 +48,8 @@
   "agentsRoutinePaused": "หยุดชั่วคราว",
   "agentsRoutineFailed": "รอบล่าสุดล้มเหลว",
   "agentsWho": "{name} เป็นใคร",
+  "agentsAdvanced": "ขั้นสูง",
+  "agentsAdvancedMore": "ไฟล์ โมเดล และสิ่งที่ทำได้",
   "agentsPersonality": "บุคลิก",
   "agentsPersonalityNone": "ยังไม่ได้เขียน",
   "agentsPersonalityQuote": "“{text}”",
@@ -117,6 +119,8 @@
   "agentsModelOwn": "โมเดลของตัวเอง",
   "agentsModelOwnMore": "เลือกโมเดลสำหรับเอเจนต์นี้โดยเฉพาะ",
   "agentsModelNoAccount": "{name} ต้องมีบัญชีกับผู้ให้บริการ AI",
+  "agentsModelAdvanced": "โมเดลอื่นที่ทำแทน งานที่ใช้เวลานาน รูปแบบคำตอบ",
+  "agentsFallbackGone": "ยังไม่ได้เชื่อมต่อบัญชีของ {model}",
   "agentsFallbacks": "ถ้าโมเดลไม่ตอบ",
   "agentsFallbacksShared": "ตามที่ตั้งไว้สำหรับเอเจนต์ทั้งหมด",
   "agentsFallbacksSharedNever": "ไม่มีโมเดลอื่นมาทำแทน",
@@ -221,7 +225,7 @@
   "agentsRuleGone": "เอากฎออกแล้ว",
   "agentsToolsHeader": "เครื่องมือ",
   "agentsToolsPhone": "สิ่งที่ {name} ใช้ได้บนโทรศัพท์เครื่องนี้",
-  "agentsToolsServices": "บริการ",
+  "agentsToolsServices": "ตัวเชื่อมต่อ",
   "agentsToolsAsks": "{name} ยังถามก่อนดูข้อมูลส่วนตัวใด ๆ เว้นแต่คุณจะอนุญาตเสมอ",
   "agentsToolsLacking": "ต้องตั้งค่าบางอย่างก่อน",
   "agentsToolsConnect": "เชื่อมต่อบริการ",
@@ -338,9 +342,5 @@
   "agentsFileEmpty": "ไฟล์นี้ว่างเปล่า",
   "agentsFileCut": "นี่เป็นเพียงส่วนต้น: {shown} จาก {size}",
   "agentsFileLook": "แสดง {name} เต็มหน้าจอ",
-  "agentsFileBroken": "แสดงรูปภาพนี้ไม่ได้",
-  "agentsAdvanced": "ขั้นสูง",
-  "agentsAdvancedMore": "ไฟล์ โมเดล และสิ่งที่ทำได้",
-  "agentsModelAdvanced": "โมเดลอื่นที่ทำแทน งานที่ใช้เวลานาน รูปแบบคำตอบ",
-  "agentsFallbackGone": "ยังไม่ได้เชื่อมต่อบัญชีของ {model}"
+  "agentsFileBroken": "แสดงรูปภาพนี้ไม่ได้"
 }

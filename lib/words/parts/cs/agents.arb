@@ -48,6 +48,8 @@
   "agentsRoutinePaused": "Pozastaveno",
   "agentsRoutineFailed": "Minule selhala",
   "agentsWho": "Kdo je {name}",
+  "agentsAdvanced": "Pokročilé",
+  "agentsAdvancedMore": "Soubory, model a co smí dělat",
   "agentsPersonality": "Osobnost",
   "agentsPersonalityNone": "Zatím nenapsána",
   "agentsPersonalityQuote": "„{text}“",
@@ -117,6 +119,8 @@
   "agentsModelOwn": "Vlastní model",
   "agentsModelOwnMore": "Vyberte model jen pro tohoto agenta",
   "agentsModelNoAccount": "{name} potřebuje účet u poskytovatele AI.",
+  "agentsModelAdvanced": "Jiné záložní modely, dlouhé úkoly, styl odpovědí",
+  "agentsFallbackGone": "Účet modelu {model} není připojený",
   "agentsFallbacks": "Když neodpovídá",
   "agentsFallbacksShared": "Jako u všech agentů",
   "agentsFallbacksSharedNever": "Žádný jiný model nepřebírá",
@@ -221,7 +225,7 @@
   "agentsRuleGone": "Pravidlo odebráno",
   "agentsToolsHeader": "Nástroje",
   "agentsToolsPhone": "Co smí {name} používat v tomto telefonu",
-  "agentsToolsServices": "Služby",
+  "agentsToolsServices": "Konektory",
   "agentsToolsAsks": "{name} se i tak zeptá, než se podívá na cokoli osobního, pokud to nemáte vždy povolené.",
   "agentsToolsLacking": "Nejdřív je něco potřeba",
   "agentsToolsConnect": "Připojit službu",
@@ -338,9 +342,5 @@
   "agentsFileEmpty": "Tento soubor je prázdný",
   "agentsFileCut": "Tohle je jen začátek: {shown} z {size}.",
   "agentsFileLook": "Zobrazit {name} na celou obrazovku",
-  "agentsFileBroken": "Tento obrázek nelze zobrazit",
-  "agentsAdvanced": "Pokročilé",
-  "agentsAdvancedMore": "Soubory, model a co smí dělat",
-  "agentsModelAdvanced": "Jiné záložní modely, dlouhé úkoly, styl odpovědí",
-  "agentsFallbackGone": "Účet modelu {model} není připojený"
+  "agentsFileBroken": "Tento obrázek nelze zobrazit"
 }

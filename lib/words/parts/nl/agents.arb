@@ -48,6 +48,8 @@
   "agentsRoutinePaused": "Gepauzeerd",
   "agentsRoutineFailed": "Laatste keer mislukt",
   "agentsWho": "Wie {name} is",
+  "agentsAdvanced": "Geavanceerd",
+  "agentsAdvancedMore": "Bestanden, model en wat hij mag doen",
   "agentsPersonality": "Persoonlijkheid",
   "agentsPersonalityNone": "Nog niet geschreven",
   "agentsPersonalityQuote": "‘{text}’",
@@ -117,6 +119,8 @@
   "agentsModelOwn": "Een eigen model",
   "agentsModelOwnMore": "Kies een model alleen voor deze agent",
   "agentsModelNoAccount": "{name} heeft een account bij een AI-aanbieder nodig.",
+  "agentsModelAdvanced": "Andere modellen die het overnemen, lange taken, stijl van antwoorden",
+  "agentsFallbackGone": "Het account van {model} is niet gekoppeld",
   "agentsFallbacks": "Als het niet antwoordt",
   "agentsFallbacksShared": "Zoals voor alle agents",
   "agentsFallbacksSharedNever": "Geen ander model neemt het over",
@@ -221,7 +225,7 @@
   "agentsRuleGone": "Regel verwijderd",
   "agentsToolsHeader": "Tools",
   "agentsToolsPhone": "Wat {name} op deze telefoon mag gebruiken",
-  "agentsToolsServices": "Diensten",
+  "agentsToolsServices": "Connectors",
   "agentsToolsAsks": "{name} vraagt nog steeds eerst voordat iets persoonlijks wordt bekeken, tenzij je dat altijd toestaat.",
   "agentsToolsLacking": "Eerst iets instellen",
   "agentsToolsConnect": "Dienst koppelen",
@@ -338,9 +342,5 @@
   "agentsFileEmpty": "Dit bestand is leeg",
   "agentsFileCut": "Dit is alleen het begin: {shown} van {size}.",
   "agentsFileLook": "{name} op volledig scherm tonen",
-  "agentsFileBroken": "Deze afbeelding kan niet worden getoond",
-  "agentsAdvanced": "Geavanceerd",
-  "agentsAdvancedMore": "Bestanden, model en wat hij mag doen",
-  "agentsModelAdvanced": "Andere modellen die het overnemen, lange taken, stijl van antwoorden",
-  "agentsFallbackGone": "Het account van {model} is niet gekoppeld"
+  "agentsFileBroken": "Deze afbeelding kan niet worden getoond"
 }

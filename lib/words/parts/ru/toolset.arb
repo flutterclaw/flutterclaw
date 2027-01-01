@@ -17,7 +17,7 @@
   "toolsetAutomationMore": "Напоминать вам и работать в заданное время",
   "toolsetAgents": "Агенты",
   "toolsetAgentsMore": "Создавать, изменять и удалять агентов",
-  "toolsetServices": "Сервисы",
+  "toolsetServices": "Коннекторы",
   "toolsetServicesMore": "Подключать сервисы, которые дают новые инструменты, и убирать их",
   "toolsetMessaging": "Сообщения",
   "toolsetMessagingMore": "Писать вам и другим в мессенджерах",

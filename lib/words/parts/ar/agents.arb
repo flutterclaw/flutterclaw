@@ -48,6 +48,8 @@
   "agentsRoutinePaused": "متوقف مؤقتًا",
   "agentsRoutineFailed": "فشل في المرة الأخيرة",
   "agentsWho": "من هو {name}",
+  "agentsAdvanced": "متقدم",
+  "agentsAdvancedMore": "الملفات والنموذج وما يمكنه فعله",
   "agentsPersonality": "الشخصية",
   "agentsPersonalityNone": "لم تُكتب بعد",
   "agentsPersonalityQuote": "«{text}»",
@@ -117,6 +119,8 @@
   "agentsModelOwn": "نموذج خاص به",
   "agentsModelOwnMore": "اختر نموذجًا لهذا الوكيل وحده",
   "agentsModelNoAccount": "يحتاج {name} إلى حساب لدى مزوّد ذكاء اصطناعي.",
+  "agentsModelAdvanced": "نماذج أخرى تحل محلّه، المهام الطويلة، أسلوب الإجابات",
+  "agentsFallbackGone": "حساب {model} غير مرتبط",
   "agentsFallbacks": "إذا لم يرد",
   "agentsFallbacksShared": "كما هو لكل الوكلاء",
   "agentsFallbacksSharedNever": "لا يحل محله أي نموذج آخر",
@@ -221,7 +225,7 @@
   "agentsRuleGone": "تمت إزالة القاعدة",
   "agentsToolsHeader": "الأدوات",
   "agentsToolsPhone": "ما يمكن لـ {name} استخدامه على هذا الهاتف",
-  "agentsToolsServices": "الخدمات",
+  "agentsToolsServices": "الموصلات",
   "agentsToolsAsks": "يظل {name} يسألك قبل أن يطّلع على أي شيء شخصي، ما لم تسمح بذلك دائمًا.",
   "agentsToolsLacking": "يلزم شيء أولًا",
   "agentsToolsConnect": "ربط خدمة",
@@ -338,9 +342,5 @@
   "agentsFileEmpty": "هذا الملف فارغ",
   "agentsFileCut": "هذه بداية الملف فقط: {shown} من {size}.",
   "agentsFileLook": "عرض {name} بملء الشاشة",
-  "agentsFileBroken": "تعذّر عرض هذه الصورة",
-  "agentsAdvanced": "متقدم",
-  "agentsAdvancedMore": "الملفات والنموذج وما يمكنه فعله",
-  "agentsModelAdvanced": "نماذج أخرى تحل محلّه، المهام الطويلة، أسلوب الإجابات",
-  "agentsFallbackGone": "حساب {model} غير مرتبط"
+  "agentsFileBroken": "تعذّر عرض هذه الصورة"
 }

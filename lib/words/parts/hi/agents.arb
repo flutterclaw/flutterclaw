@@ -48,6 +48,8 @@
   "agentsRoutinePaused": "पॉज़ है",
   "agentsRoutineFailed": "पिछली बार विफल",
   "agentsWho": "{name} कौन है",
+  "agentsAdvanced": "उन्नत",
+  "agentsAdvancedMore": "फ़ाइलें, मॉडल और यह क्या कर सकता है",
   "agentsPersonality": "व्यक्तित्व",
   "agentsPersonalityNone": "अभी लिखा नहीं गया",
   "agentsPersonalityQuote": "“{text}”",
@@ -117,6 +119,8 @@
   "agentsModelOwn": "अपना अलग मॉडल",
   "agentsModelOwnMore": "सिर्फ़ इस एजेंट के लिए मॉडल चुनें",
   "agentsModelNoAccount": "{name} को किसी AI प्रोवाइडर का अकाउंट चाहिए।",
+  "agentsModelAdvanced": "ज़िम्मा सँभालने वाले दूसरे मॉडल, लंबे काम, जवाबों की शैली",
+  "agentsFallbackGone": "{model} का अकाउंट कनेक्ट नहीं है",
   "agentsFallbacks": "अगर वह जवाब न दे",
   "agentsFallbacksShared": "जैसा सभी एजेंटों के लिए है",
   "agentsFallbacksSharedNever": "कोई दूसरा मॉडल उसकी जगह नहीं लेता",
@@ -221,7 +225,7 @@
   "agentsRuleGone": "नियम हटा दिया गया",
   "agentsToolsHeader": "टूल",
   "agentsToolsPhone": "इस फ़ोन पर {name} के लिए क्या उपलब्ध है",
-  "agentsToolsServices": "सेवाएँ",
+  "agentsToolsServices": "कनेक्टर",
   "agentsToolsAsks": "निजी चीज़ देखने से पहले {name} को फिर भी पूछना होता है, जब तक आपने इसकी हमेशा के लिए अनुमति न दी हो।",
   "agentsToolsLacking": "पहले कुछ और चाहिए",
   "agentsToolsConnect": "सेवा कनेक्ट करें",
@@ -338,9 +342,5 @@
   "agentsFileEmpty": "यह फ़ाइल खाली है",
   "agentsFileCut": "यह सिर्फ़ शुरुआत है: {size} में से {shown}।",
   "agentsFileLook": "{name} को पूरी स्क्रीन पर दिखाएँ",
-  "agentsFileBroken": "यह तस्वीर दिखाई नहीं जा सकती",
-  "agentsAdvanced": "उन्नत",
-  "agentsAdvancedMore": "फ़ाइलें, मॉडल और यह क्या कर सकता है",
-  "agentsModelAdvanced": "ज़िम्मा सँभालने वाले दूसरे मॉडल, लंबे काम, जवाबों की शैली",
-  "agentsFallbackGone": "{model} का अकाउंट कनेक्ट नहीं है"
+  "agentsFileBroken": "यह तस्वीर दिखाई नहीं जा सकती"
 }

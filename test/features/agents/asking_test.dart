@@ -208,7 +208,7 @@ void main() {
     final settings = app.thisPhone.settings..['approvals.tools'] = rules;
     await app.pump(tester, at: at(const [AskingSpot('phone', 'nova')]));
     // The page says at once what they are.
-    expect(find.text('web_*: Never\nServices: Ask'), findsOneWidget);
+    expect(find.text('web_*: Never\nConnectors: Ask'), findsOneWidget);
     await tester.reach('Rules for all agents');
     expect(find.text('Asks every time'), findsOneWidget);
     expect(find.text('Never allowed'), findsOneWidget);

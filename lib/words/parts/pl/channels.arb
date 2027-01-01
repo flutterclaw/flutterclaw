@@ -138,6 +138,8 @@
   "channelsMe": "To ja",
   "channelsMeTitle": "Czy to Ty?",
   "channelsMeText": "To konto stanie się właścicielem: {name} ({messenger}). Właściciele mogą zezwalać na to, o co prosi Twój agent, więc potwierdź tylko, jeśli to Twoje konto.",
+  "channelsMeCode": "Każdy może przyjąć dowolną nazwę. Zajrzyj do swojego czatu z agentem: tam też musi być kod {code}. Jeśli go nie ma, to ktoś inny.",
+  "channelsMeSent": "Każdy może przyjąć dowolną nazwę. Zajrzyj do swojego czatu z agentem: tam też musi być ta wiadomość, wysłana: {time}. Jeśli jej nie ma, to ktoś inny.",
   "channelsWhich": "Która z tych osób to Ty?",
   "channelsWhichOn": "Które konto w aplikacji {messenger} jest Twoje?",
   "channelsWhichText": "Dopóki tego nie wskażesz, agent traktuje Cię tam jak wszystkich innych.",
@@ -197,6 +199,9 @@
   "channelsFirstSlack": "Znajdź aplikację w sekcji Apps w Slacku i wyślij jej wiadomość. Pojawi się tutaj. Stuknij „To ja”.",
   "channelsFirstSignal": "Napisz na jego numer albo na czacie „Do siebie”, jeśli to Twój własny numer. Gdy wiadomość pojawi się tutaj, stuknij „To ja”.",
   "channelsFirstWhatsapp": "Ze swojego telefonu napisz dowolną wiadomość na ten numer. Pojawi się tutaj. Stuknij „To ja”.",
+  "channelsFirstTelegram": "Otwórz bota w Telegramie i naciśnij tam „Rozpocznij”. Dzięki temu Twój agent będzie wiedzieć, że to Ty. Jeśli używasz Telegrama na innym urządzeniu, napisz stamtąd do bota dowolną wiadomość. Pojawi się tutaj. Stuknij „To ja”.",
+  "channelsFirstLinkTitle": "Czy {messenger} na tym telefonie należy do Ciebie?",
+  "channelsFirstLinkText": "{messenger} otworzy się przez link. Kto otworzy ten link i naciśnie „Rozpocznij”, stanie się właścicielem i będzie mógł zezwalać na to, o co prosi Twój agent. Link działa tylko raz i jest ważny przez {minutes, plural, one{{minutes} minutę} few{{minutes} minuty} many{{minutes} minut} other{{minutes} minuty}}. Nie przekazuj go nikomu.",
   "channelsFirstOpen": "Otwórz bota w aplikacji {messenger}",
   "channelsFirstSelf": "Napisz do agenta",
   "channelsFirstSelfText": "W WhatsApp otwórz czat z samym sobą i pisz tam. Twój agent odpowiada w tym czacie. Jeśli ma odpowiadać także innym osobom, dodaj je poniżej.",
@@ -277,7 +282,5 @@
   "channelsFaultNetwork": "Coś w tej sieci odpowiada zamiast komunikatora {messenger}. Spróbuj w innej sieci.",
   "channelsOpenPage": "Otwórz {messenger}",
   "channelsNamed": "{name} ({id})",
-  "channelsGroupSome": "{count, plural, =0{Tylko właściciele mogą pisać} one{Mogą pisać tylko właściciele i 1 osoba} few{Mogą pisać tylko właściciele i {count} osoby} many{Mogą pisać tylko właściciele i {count} osób} other{Mogą pisać tylko właściciele i {count} osoby}}",
-  "channelsMeCode": "Każdy może przyjąć dowolną nazwę. Zajrzyj do swojego czatu z agentem: tam też musi być kod {code}. Jeśli go nie ma, to ktoś inny.",
-  "channelsMeSent": "Każdy może przyjąć dowolną nazwę. Zajrzyj do swojego czatu z agentem: tam też musi być ta wiadomość, wysłana: {time}. Jeśli jej nie ma, to ktoś inny."
+  "channelsGroupSome": "{count, plural, =0{Tylko właściciele mogą pisać} one{Mogą pisać tylko właściciele i 1 osoba} few{Mogą pisać tylko właściciele i {count} osoby} many{Mogą pisać tylko właściciele i {count} osób} other{Mogą pisać tylko właściciele i {count} osoby}}"
 }

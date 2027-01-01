@@ -48,6 +48,8 @@
   "agentsRoutinePaused": "Duraklatıldı",
   "agentsRoutineFailed": "Son sefer başarısız oldu",
   "agentsWho": "{name} kimdir",
+  "agentsAdvanced": "Gelişmiş",
+  "agentsAdvancedMore": "Dosyalar, model ve neler yapabileceği",
   "agentsPersonality": "Kişilik",
   "agentsPersonalityNone": "Henüz yazılmadı",
   "agentsPersonalityQuote": "“{text}”",
@@ -117,6 +119,8 @@
   "agentsModelOwn": "Kendine ait model",
   "agentsModelOwnMore": "Yalnızca bu ajan için bir model seçin",
   "agentsModelNoAccount": "{name} için bir yapay zekâ sağlayıcısında hesap gerekiyor.",
+  "agentsModelAdvanced": "Devreye giren diğer modeller, uzun görevler, yanıt üslubu",
+  "agentsFallbackGone": "{model} modelinin hesabı bağlı değil",
   "agentsFallbacks": "Yanıt vermezse",
   "agentsFallbacksShared": "Tüm ajanlarda olduğu gibi",
   "agentsFallbacksSharedNever": "Yerine başka model geçmez",
@@ -221,7 +225,7 @@
   "agentsRuleGone": "Kural kaldırıldı",
   "agentsToolsHeader": "Araçlar",
   "agentsToolsPhone": "{name} bu telefonda neleri kullanabilir",
-  "agentsToolsServices": "Hizmetler",
+  "agentsToolsServices": "Bağlayıcılar",
   "agentsToolsAsks": "Her zaman izin vermediyseniz {name}, kişisel herhangi bir şeye bakmadan önce yine de sorar.",
   "agentsToolsLacking": "Önce bir şey gerekiyor",
   "agentsToolsConnect": "Hizmet bağla",
@@ -338,9 +342,5 @@
   "agentsFileEmpty": "Bu dosya boş",
   "agentsFileCut": "Yalnızca baş kısmı gösteriliyor: {shown} / {size}.",
   "agentsFileLook": "{name} dosyasını tam ekranda göster",
-  "agentsFileBroken": "Bu görsel gösterilemiyor",
-  "agentsAdvanced": "Gelişmiş",
-  "agentsAdvancedMore": "Dosyalar, model ve neler yapabileceği",
-  "agentsModelAdvanced": "Devreye giren diğer modeller, uzun görevler, yanıt üslubu",
-  "agentsFallbackGone": "{model} modelinin hesabı bağlı değil"
+  "agentsFileBroken": "Bu görsel gösterilemiyor"
 }

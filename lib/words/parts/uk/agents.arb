@@ -48,6 +48,8 @@
   "agentsRoutinePaused": "Призупинено",
   "agentsRoutineFailed": "Минулого разу — помилка",
   "agentsWho": "Про агента {name}",
+  "agentsAdvanced": "Додатково",
+  "agentsAdvancedMore": "Файли, модель і що йому можна",
   "agentsPersonality": "Характер",
   "agentsPersonalityNone": "Ще не написано",
   "agentsPersonalityQuote": "«{text}»",
@@ -117,6 +119,8 @@
   "agentsModelOwn": "Власна модель",
   "agentsModelOwnMore": "Виберіть модель лише для цього агента",
   "agentsModelNoAccount": "{name}: потрібен обліковий запис у постачальника ШІ.",
+  "agentsModelAdvanced": "Інші моделі на заміну, довгі завдання, стиль відповідей",
+  "agentsFallbackGone": "Обліковий запис моделі {model} не підключено",
   "agentsFallbacks": "Якщо вона не відповідає",
   "agentsFallbacksShared": "Як для всіх агентів",
   "agentsFallbacksSharedNever": "Інша модель не підміняє",
@@ -221,7 +225,7 @@
   "agentsRuleGone": "Правило прибрано",
   "agentsToolsHeader": "Інструменти",
   "agentsToolsPhone": "Що {name} може використовувати на телефоні",
-  "agentsToolsServices": "Сервіси",
+  "agentsToolsServices": "Конектори",
   "agentsToolsAsks": "{name} усе одно запитує, перш ніж переглянути щось особисте, якщо ви не дозволили це назавжди.",
   "agentsToolsLacking": "Спершу потрібно щось налаштувати",
   "agentsToolsConnect": "Підключити сервіс",
@@ -338,9 +342,5 @@
   "agentsFileEmpty": "Цей файл порожній",
   "agentsFileCut": "Це лише початок: {shown} з {size}.",
   "agentsFileLook": "Показати {name} на весь екран",
-  "agentsFileBroken": "Це зображення неможливо показати",
-  "agentsAdvanced": "Додатково",
-  "agentsAdvancedMore": "Файли, модель і що йому можна",
-  "agentsModelAdvanced": "Інші моделі на заміну, довгі завдання, стиль відповідей",
-  "agentsFallbackGone": "Обліковий запис моделі {model} не підключено"
+  "agentsFileBroken": "Це зображення неможливо показати"
 }

@@ -101,7 +101,7 @@ general. What your language calls it already is in its files; the Spanish word i
 | Model of the agent | Choice for a chat or a routine: no model of its own, it uses the one its agent has | modelo del agente |
 | token | The unit in which models count text; also a secret text of Telegram, Slack and others. Kept in both senses | token |
 | thinking / reasoning | How long a model thinks before it answers. A setting (noun), and as "Thinking" also what it does right now (verb) | razonamiento / pensando |
-| connect | Make an account, a machine, a messenger or a service usable here. "Add" is only for keys, models and files | conectar |
+| connect | Make an account, a machine, a messenger or a service usable here. "Add" is only for keys, models, files and a service that is given by its address | conectar |
 | messenger | An app such as Telegram or Signal through which people write to an agent. Not a person | app de mensajería; page: Mensajería |
 | service | Something on the internet whose tools agents use (an MCP server) | servicio |
 | Connectors (`servicesTitle`) | The page with all services that can be connected, and its name everywhere. One of them is called a service | Conectores |

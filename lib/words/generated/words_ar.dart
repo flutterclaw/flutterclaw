@@ -184,7 +184,7 @@ class WordsAr extends Words {
   String get accountsNeedsKey => 'يتطلب مفتاحًا';
 
   @override
-  String get accountsPlanShort => 'With the ChatGPT plan you have';
+  String get accountsPlanShort => 'ضمن خطة ChatGPT التي لديك';
 
   @override
   String get accountsPaidByUse => 'الدفع حسب الاستخدام';
@@ -958,17 +958,17 @@ class WordsAr extends Words {
       'إذا لم يكن في حسابك رصيد بعد، فأضف رصيدًا قبل أن تبدأ، أو استخدم النموذج المجاني أدناه.';
 
   @override
-  String get accountsChoiceFree => 'Free';
+  String get accountsChoiceFree => 'مجاني';
 
   @override
-  String get accountsChoiceBetter => 'Better';
+  String get accountsChoiceBetter => 'أفضل';
 
   @override
-  String get accountsUseBetter => 'Use the better model';
+  String get accountsUseBetter => 'استخدام النموذج الأفضل';
 
   @override
   String accountsModelNeedsCredit(String model, String company) {
-    return '$model needs credit at $company.';
+    return 'يحتاج $model إلى رصيد لدى $company.';
   }
 
   @override
@@ -2347,7 +2347,7 @@ class WordsAr extends Words {
   }
 
   @override
-  String get agentsToolsServices => 'الخدمات';
+  String get agentsToolsServices => 'الموصلات';
 
   @override
   String agentsToolsAsks(String name) {
@@ -4219,11 +4219,11 @@ class WordsAr extends Words {
 
   @override
   String get channelsFirstTelegram =>
-      'Open the bot in Telegram and press Start there. Your agent then knows that it is you. If you use Telegram on another device, write any message to the bot there. It then appears here. Tap “This is me”.';
+      'افتح البوت في Telegram واضغط على «بدء» هناك. عندها يعرف وكيلك أنك أنت. إذا كنت تستخدم Telegram على جهاز آخر، فاكتب من هناك أي رسالة إلى البوت. ستظهر هنا بعدها. انقر «هذا أنا».';
 
   @override
   String channelsFirstLinkTitle(String messenger) {
-    return 'Is $messenger on this phone yours?';
+    return 'هل $messenger على هذا الهاتف لك؟';
   }
 
   @override
@@ -4231,10 +4231,14 @@ class WordsAr extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: '$minutes minutes',
-      one: 'one minute',
+      other: '$minutes دقيقة',
+      many: '$minutes دقيقة',
+      few: '$minutes دقائق',
+      two: 'دقيقتين',
+      one: 'دقيقة واحدة',
+      zero: '$minutes دقيقة',
     );
-    return '$messenger opens with a link. Whoever presses Start with it becomes an owner, who can allow what your agent asks for. It works once and for $_temp0. Do not give it to anybody.';
+    return 'يُفتح $messenger عبر رابط. من يضغط على «بدء» من خلاله يصبح مالكًا يمكنه السماح بما يطلبه وكيلك. يعمل الرابط مرة واحدة، لمدة $_temp0. لا تعطِ الرابط لأحد.';
   }
 
   @override
@@ -6077,326 +6081,326 @@ class WordsAr extends Words {
   String get chatsNewsWhatsapp => 'الاستمرار مع WhatsApp';
 
   @override
-  String get connectorSearch => 'Search connectors';
+  String get connectorSearch => 'البحث في الموصلات';
 
   @override
-  String get connectorConnected => 'Connected';
+  String get connectorConnected => 'مرتبطة';
 
   @override
-  String get connectorHere => 'Already on this phone';
+  String get connectorHere => 'موجود بالفعل على هذا الهاتف';
 
   @override
-  String get connectorMail => 'Gmail, Outlook, iCloud and others';
+  String get connectorMail => 'Gmail وOutlook وiCloud وغيرها';
 
   @override
-  String get connectorCalendar => 'Calendar and contacts';
+  String get connectorCalendar => 'التقويم وجهات الاتصال';
 
   @override
   String get connectorCalendarText =>
-      'Also those of your Google account, if they are on this phone';
+      'وكذلك ما في حساب Google لديك، إذا كان موجودًا على هذا الهاتف';
 
   @override
-  String get connectorMessengersText => 'To write with your agents from there';
+  String get connectorMessengersText => 'لمراسلة وكلائك من هناك';
 
   @override
-  String get connectorKindNotes => 'Notes and documents';
+  String get connectorKindNotes => 'الملاحظات والمستندات';
 
   @override
-  String get connectorKindTasks => 'Tasks and projects';
+  String get connectorKindTasks => 'المهام والمشاريع';
 
   @override
-  String get connectorKindMeetings => 'Meetings';
+  String get connectorKindMeetings => 'الاجتماعات';
 
   @override
-  String get connectorKindDesign => 'Design and websites';
+  String get connectorKindDesign => 'التصميم والمواقع';
 
   @override
-  String get connectorKindBusiness => 'Sales and customers';
+  String get connectorKindBusiness => 'المبيعات والعملاء';
 
   @override
-  String get connectorKindShopping => 'Travel and shopping';
+  String get connectorKindShopping => 'السفر والتسوق';
 
   @override
-  String get connectorKindDevelopment => 'For developers';
+  String get connectorKindDevelopment => 'للمطورين';
 
   @override
-  String get connectorKindEverything => 'Many apps at once';
+  String get connectorKindEverything => 'تطبيقات كثيرة دفعة واحدة';
 
   @override
-  String get connectorOwn => 'Something else';
+  String get connectorOwn => 'خدمة أخرى';
 
   @override
-  String get connectorOwnText => 'Any service with MCP, by its address';
+  String get connectorOwnText => 'أي خدمة تدعم MCP، عبر عنوانها';
 
   @override
   String get connectorNone =>
-      'There is no connector with this name yet. Zapier reaches thousands of other apps.';
+      'لا يوجد موصل بهذا الاسم بعد. يصلك Zapier بآلاف التطبيقات الأخرى.';
 
   @override
   String connectorTitle(String service) {
-    return 'Connect $service';
+    return 'ربط $service';
   }
 
   @override
   String connectorSignInText(String service) {
-    return 'You sign in on the page of $service. Your agents never see your password.';
+    return 'تسجّل الدخول على صفحة $service. لا يرى وكلاؤك كلمة مرورك أبدًا.';
   }
 
   @override
-  String get connectorOpenText => 'It needs no account.';
+  String get connectorOpenText => 'لا حاجة إلى حساب.';
 
   @override
   String get connectorLeaves =>
-      'Your agents can then use it. What they send there leaves this phone.';
+      'بعد الربط، يمكن لوكلائك استخدام الخدمة. ما يرسلونه إليها يغادر هذا الهاتف.';
 
   @override
   String connectorKeyText(String service) {
-    return '$service works with a key. Make one on its page, copy it and paste it here.';
+    return 'يعمل $service بمفتاح. أنشئ مفتاحًا على صفحته وانسخه والصقه هنا.';
   }
 
   @override
-  String get connectorKeyKept => 'It stays in this phone’s secure storage.';
+  String get connectorKeyKept => 'يبقى في التخزين الآمن لهذا الهاتف.';
 
   @override
-  String get connectorKeyPage => 'Open the page for keys';
+  String get connectorKeyPage => 'فتح صفحة المفاتيح';
 
   @override
-  String get connectorSignIn => 'Sign in';
+  String get connectorSignIn => 'تسجيل الدخول';
 
   @override
-  String get connectorSignInAgain => 'Sign in again';
+  String get connectorSignInAgain => 'تسجيل الدخول مجددًا';
 
   @override
-  String get connectorNeedsSignIn => 'Waits for you to sign in';
+  String get connectorNeedsSignIn => 'بانتظار تسجيل دخولك';
 
   @override
-  String get connectorMoreAccess => 'Give it more access';
+  String get connectorMoreAccess => 'منح صلاحيات أكثر';
 
   @override
-  String get connectorSignOut => 'Sign out';
+  String get connectorSignOut => 'تسجيل الخروج';
 
   @override
   String connectorSignOutTitle(String service) {
-    return 'Sign out of $service?';
+    return 'تسجيل الخروج من $service؟';
   }
 
   @override
   String get connectorSignOutText =>
-      'Your agents can’t use it until you sign in again.';
+      'لن يتمكن وكلاؤك من استخدام الخدمة حتى تسجّل الدخول مجددًا.';
 
   @override
-  String get connectorSignedIn => 'Signed in';
+  String get connectorSignedIn => 'تم تسجيل الدخول';
 
   @override
   String connectorEnded(String service) {
-    return 'Your sign-in at $service has ended';
+    return 'انتهى تسجيل دخولك إلى $service';
   }
 
   @override
   String get connectorEndedText =>
-      'Services do this from time to time. Sign in again and everything goes on.';
+      'يحدث هذا مع الخدمات من وقت إلى آخر. سجّل الدخول مجددًا ليعود كل شيء كما كان.';
 
   @override
   String connectorWants(String service) {
-    return '$service wants you to sign in';
+    return 'يطلب $service أن تسجّل الدخول';
   }
 
   @override
-  String get connectorStuck => 'Nothing happens?';
+  String get connectorStuck => 'لا يحدث شيء؟';
 
   @override
   String connectorDone(String service) {
-    return '$service is connected';
+    return 'تم ربط $service';
   }
 
   @override
   String get connectorDoneText =>
-      'All your agents can use it now. Just ask, in any chat.';
+      'يمكن لكل وكلائك استخدام الخدمة الآن. اطلب ما تريد في أي محادثة.';
 
   @override
-  String get connectorTry => 'Try it';
+  String get connectorTry => 'تجربته';
 
   @override
   String connectorTryText(String service) {
-    return 'What can you do for me with $service? Show me a few examples.';
+    return 'ماذا يمكنك أن تفعل لي باستخدام $service؟ أعطني بعض الأمثلة.';
   }
 
   @override
   String connectorDeclined(String service) {
-    return '$service did not let you in. Nothing has changed.';
+    return 'لم يسمح لك $service بالدخول. لم يتغير شيء.';
   }
 
   @override
   String connectorNoAccess(String service) {
-    return 'You are signed in, but $service does not let your agents in. Your account or plan there may not include it.';
+    return 'تم تسجيل دخولك، لكن $service لا يسمح لوكلائك بالدخول. ربما لا يشمل حسابك أو خطتك هناك ذلك.';
   }
 
   @override
   String connectorSilent(String service) {
-    return 'You are signed in, but $service doesn’t answer right now. Your agents try again when they need it.';
+    return 'تم تسجيل دخولك، لكن $service لا يستجيب الآن. سيحاول وكلاؤك مجددًا عندما يحتاجون إليه.';
   }
 
   @override
-  String get connectorTooLong => 'The sign-in took too long. Try again.';
+  String get connectorTooLong =>
+      'استغرق تسجيل الدخول وقتًا طويلًا. حاول مجددًا.';
 
   @override
   String connectorNotOffered(String service) {
-    return '$service has no sign-in for this app. It may work with a key from your account there.';
+    return 'لا يتيح $service تسجيل الدخول من هذا التطبيق. قد يعمل بمفتاح من حسابك هناك.';
   }
 
   @override
-  String get connectorAll => 'All connectors';
+  String get connectorAll => 'كل الموصلات';
 
   @override
-  String get connectorMore => 'Other connectors';
+  String get connectorMore => 'موصلات أخرى';
 
   @override
   String connectorAllWhy(String services) {
-    return '$services and more';
+    return '$services وغير ذلك';
   }
 
   @override
   String get connectorWhy =>
-      'Connect the apps you use, and your agents can work in them.';
+      'اربط التطبيقات التي تستخدمها ليتمكن وكلاؤك من العمل فيها.';
 
   @override
-  String get connectorNotionAbout => 'Pages, notes and databases';
+  String get connectorNotionAbout => 'الصفحات والملاحظات وقواعد البيانات';
 
   @override
-  String get connectorEvernoteAbout => 'Notes and notebooks';
+  String get connectorEvernoteAbout => 'الملاحظات والدفاتر';
 
   @override
-  String get connectorAirtableAbout => 'Tables and lists';
+  String get connectorAirtableAbout => 'الجداول والقوائم';
 
   @override
-  String get connectorCodaAbout => 'Documents and tables';
+  String get connectorCodaAbout => 'المستندات والجداول';
 
   @override
-  String get connectorMemAbout => 'Notes that sort themselves';
+  String get connectorMemAbout => 'ملاحظات تنظّم نفسها';
 
   @override
-  String get connectorReadwiseAbout => 'Highlights from books and articles';
+  String get connectorReadwiseAbout => 'مقتطفات مميّزة من الكتب والمقالات';
 
   @override
-  String get connectorRaindropAbout => 'Saved links';
+  String get connectorRaindropAbout => 'الروابط المحفوظة';
 
   @override
-  String get connectorTodoistAbout => 'To-do lists';
+  String get connectorTodoistAbout => 'قوائم المهام';
 
   @override
-  String get connectorTicktickAbout => 'To-dos and habits';
+  String get connectorTicktickAbout => 'المهام والعادات';
 
   @override
-  String get connectorClickupAbout => 'Tasks and projects of a team';
+  String get connectorClickupAbout => 'مهام الفريق ومشاريعه';
 
   @override
-  String get connectorMondayAbout => 'Projects of a team';
+  String get connectorMondayAbout => 'مشاريع الفريق';
 
   @override
-  String get connectorAtlassianAbout => 'Tasks and pages of a team';
+  String get connectorAtlassianAbout => 'مهام الفريق وصفحاته';
 
   @override
-  String get connectorLinearAbout => 'Tasks of a software team';
+  String get connectorLinearAbout => 'مهام فريق البرمجة';
 
   @override
-  String get connectorSuperlistAbout => 'To-do lists and notes';
+  String get connectorSuperlistAbout => 'قوائم المهام والملاحظات';
 
   @override
-  String get connectorGranolaAbout => 'Notes from your meetings';
+  String get connectorGranolaAbout => 'ملاحظات من اجتماعاتك';
 
   @override
-  String get connectorFirefliesAbout => 'What was said in your meetings';
+  String get connectorFirefliesAbout => 'ما قيل في اجتماعاتك';
 
   @override
-  String get connectorCalAbout => 'People book time with you';
+  String get connectorCalAbout => 'ليحجز الآخرون مواعيد معك';
 
   @override
-  String get connectorCanvaAbout => 'Designs, posters and slides';
+  String get connectorCanvaAbout => 'التصاميم والملصقات وشرائح العرض';
 
   @override
-  String get connectorMiroAbout => 'Boards for ideas and plans';
+  String get connectorMiroAbout => 'لوحات للأفكار والخطط';
 
   @override
-  String get connectorWixAbout => 'Your website at Wix';
+  String get connectorWixAbout => 'موقعك على Wix';
 
   @override
-  String get connectorWebflowAbout => 'Your website at Webflow';
+  String get connectorWebflowAbout => 'موقعك على Webflow';
 
   @override
-  String get connectorMercadolibreAbout => 'Search products and sell';
+  String get connectorMercadolibreAbout => 'البحث عن المنتجات والبيع';
 
   @override
-  String get connectorMercadopagoAbout => 'Payments and sales';
+  String get connectorMercadopagoAbout => 'المدفوعات والمبيعات';
 
   @override
-  String get connectorPaypalAbout => 'Payments and invoices';
+  String get connectorPaypalAbout => 'المدفوعات والفواتير';
 
   @override
-  String get connectorStripeAbout => 'Payments of your business';
+  String get connectorStripeAbout => 'مدفوعات نشاطك التجاري';
 
   @override
-  String get connectorSquareAbout => 'Sales of your shop';
+  String get connectorSquareAbout => 'مبيعات متجرك';
 
   @override
-  String get connectorMailchimpAbout => 'Newsletters and contacts';
+  String get connectorMailchimpAbout => 'النشرات البريدية وجهات الاتصال';
 
   @override
-  String get connectorJotformAbout => 'Forms and their answers';
+  String get connectorJotformAbout => 'النماذج وإجاباتها';
 
   @override
-  String get connectorAttioAbout => 'Customers and deals';
+  String get connectorAttioAbout => 'العملاء والصفقات';
 
   @override
-  String get connectorIntercomAbout => 'Questions from customers';
+  String get connectorIntercomAbout => 'أسئلة العملاء';
 
   @override
-  String get connectorKiwiAbout => 'Find flights';
+  String get connectorKiwiAbout => 'البحث عن رحلات جوية';
 
   @override
-  String get connectorTrivagoAbout => 'Find hotels';
+  String get connectorTrivagoAbout => 'البحث عن فنادق';
 
   @override
-  String get connectorInstacartAbout => 'Shopping lists and recipes';
+  String get connectorInstacartAbout => 'قوائم التسوق والوصفات';
 
   @override
-  String get connectorGithubAbout => 'Code, issues and pull requests';
+  String get connectorGithubAbout => 'الشيفرة والمشكلات وطلبات السحب';
 
   @override
-  String get connectorGitlabAbout => 'Code and merge requests';
+  String get connectorGitlabAbout => 'الشيفرة وطلبات الدمج';
 
   @override
-  String get connectorVercelAbout => 'Websites and their releases';
+  String get connectorVercelAbout => 'المواقع ونشرها';
 
   @override
-  String get connectorNetlifyAbout => 'Websites and their releases';
+  String get connectorNetlifyAbout => 'المواقع ونشرها';
 
   @override
-  String get connectorCloudflareAbout => 'Domains, sites and storage';
+  String get connectorCloudflareAbout => 'النطاقات والمواقع والتخزين';
 
   @override
-  String get connectorSupabaseAbout => 'Databases of your apps';
+  String get connectorSupabaseAbout => 'قواعد بيانات تطبيقاتك';
 
   @override
-  String get connectorNeonAbout => 'Databases of your apps';
+  String get connectorNeonAbout => 'قواعد بيانات تطبيقاتك';
 
   @override
-  String get connectorSentryAbout => 'Errors in your apps';
+  String get connectorSentryAbout => 'الأخطاء في تطبيقاتك';
 
   @override
-  String get connectorPosthogAbout => 'How people use your apps';
+  String get connectorPosthogAbout => 'كيف يستخدم الناس تطبيقاتك';
 
   @override
-  String get connectorHuggingfaceAbout => 'AI models and data';
+  String get connectorHuggingfaceAbout => 'نماذج الذكاء الاصطناعي والبيانات';
 
   @override
-  String get connectorDeepwikiAbout => 'Questions about open code';
+  String get connectorDeepwikiAbout => 'أسئلة عن الشيفرة مفتوحة المصدر';
 
   @override
-  String get connectorZapierAbout =>
-      'Thousands of other apps, such as Google Drive';
+  String get connectorZapierAbout => 'آلاف التطبيقات الأخرى، مثل Google Drive';
 
   @override
-  String get connectorMakeAbout => 'Your automations at Make';
+  String get connectorMakeAbout => 'عملياتك المؤتمتة على Make';
 
   @override
   String get deedReadFileNow => 'يقرأ ملفًا';
@@ -11950,7 +11954,7 @@ class WordsAr extends Words {
 
   @override
   String get searchWordsPhone =>
-      'gateway, البوابة, منفذ, شبكة, وكلاء على هذا الهاتف, الخلفية, يعمل دائمًا, البطارية, الشاحن, وضع الخادم';
+      'gateway, البوابة, منفذ, شبكة, وكلاء على هذا الهاتف, الخلفية, يعمل دائمًا, البطارية, الشاحن, وضع الخادم, متى يمكن الوصول إلى الوكلاء, الشاشة مطفأة, إطفاء الشاشة';
 
   @override
   String get searchWordsConnections =>
@@ -11966,7 +11970,7 @@ class WordsAr extends Words {
 
   @override
   String get searchWordsServices =>
-      'MCP, أدوات, إضافات, مكوّنات إضافية, موصلات, امتدادات, خادم';
+      'MCP, أدوات, خدمات, تطبيقات, إضافات, مكوّنات إضافية, موصلات, ربط التطبيقات, تكامل, امتدادات, خادم, Notion, Todoist, GitHub, Jira, Canva, PayPal';
 
   @override
   String get searchWordsWebSearch =>
@@ -12241,11 +12245,11 @@ class WordsAr extends Words {
       'لا يردون إلا والتطبيق مفتوح. انقر لتشغيلهم من جديد.';
 
   @override
-  String get serverNoSearch => 'Your agents can’t search the web';
+  String get serverNoSearch => 'لا يستطيع وكلاؤك البحث في الويب';
 
   @override
   String get serverNoSearchWhy =>
-      'The search service is not set up completely. Choose another one or finish it.';
+      'لم يكتمل إعداد خدمة البحث. اختر خدمة أخرى أو أكمل الإعداد.';
 
   @override
   String get serverBatteryHeld => 'Android يبطئ هذا التطبيق';
@@ -12595,20 +12599,20 @@ class WordsAr extends Words {
   String get serverSpaceUnknown => 'الهاتف لا يفصح عن ذلك';
 
   @override
-  String get servicesTitle => 'الخدمات';
+  String get servicesTitle => 'الموصلات';
 
   @override
-  String get servicesAdd => 'ربط خدمة';
+  String get servicesAdd => 'إضافة خدمة';
 
   @override
   String get servicesText =>
-      'يمكن لوكلائك استخدام أدوات هذه الخدمات. ما يرسلونه إليها يغادر هذا الهاتف.';
+      'يمكن لوكلائك استخدام الخدمات المرتبطة. ما يرسلونه إلى أي منها يغادر هذا الهاتف.';
 
   @override
   String get servicesOff => 'متوقفة';
 
   @override
-  String get servicesNotYet => 'Not connected yet';
+  String get servicesNotYet => 'غير مرتبطة بعد';
 
   @override
   String get servicesConnecting => 'جارٍ الاتصال…';
@@ -12970,7 +12974,7 @@ class WordsAr extends Words {
 
   @override
   String get servicesSearchAutoText =>
-      'خادمك الخاص، أو Brave أو Tavily إذا أُعدّ أحدها، وإلا DuckDuckGo';
+      'خادمك الخاص إن كان لديك واحد. وإلا فيُستخدم Brave أو Tavily إذا أُعدّ أحدهما، وDuckDuckGo عندما لا يعملان';
 
   @override
   String get servicesSearchFree =>
@@ -13476,7 +13480,7 @@ class WordsAr extends Words {
 
   @override
   String get settingsCallsNone =>
-      'مع حساب Google Gemini، يسمع نموذج الذكاء الاصطناعي صوتك بنفسه عندما تتحدث مع وكيل على هذا الهاتف، ويمكنك مقاطعته.';
+      'مع حساب Google Gemini، يسمع نموذج الذكاء الاصطناعي صوتك بنفسه عندما تتحدث مع وكيل على هذا الهاتف، ويمكنك مقاطعته. الحسابات الأخرى، ومنها خطة ChatGPT، لا تدعم المكالمات الحية بعد.';
 
   @override
   String get settingsVoiceCannot => 'لا يستطيع هذا الهاتف القراءة بصوت عالٍ.';
@@ -14358,7 +14362,7 @@ class WordsAr extends Words {
 
   @override
   String get settingsSetReachText =>
-      'من تطبيقات المراسلة ومن أجهزتك الأخرى، عندما لا يكون التطبيق ظاهرًا على الشاشة.';
+      'متى يمكن الوصول إلى الوكلاء من تطبيقات المراسلة ومن أجهزتك الأخرى، عندما لا يكون التطبيق ظاهرًا على الشاشة.';
 
   @override
   String get settingsSetCheaper => 'نموذج أرخص عند قرب نفاد البطارية';
@@ -14369,7 +14373,7 @@ class WordsAr extends Words {
 
   @override
   String get settingsSetReliabilityText =>
-      'يتعلق هذا بالوقت الذي تكون فيه الشاشة مطفأة. ولا يغيّر شيئًا إذا كان لا يمكن الوصول إلى الوكلاء إلا ما دام التطبيق مفتوحًا.';
+      'مدى موثوقية الوصول إلى الوكلاء عندما تكون الشاشة مطفأة.';
 
   @override
   String get settingsSetReliabilityAuto =>
@@ -14620,7 +14624,7 @@ class WordsAr extends Words {
   String get toolsetAgentsMore => 'إنشاء الوكلاء وتغييرهم وحذفهم';
 
   @override
-  String get toolsetServices => 'الخدمات';
+  String get toolsetServices => 'الموصلات';
 
   @override
   String get toolsetServicesMore => 'ربط خدمات تضيف أدوات أكثر، وإزالتها';

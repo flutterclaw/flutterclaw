@@ -138,6 +138,8 @@
   "channelsMe": "To jsem já",
   "channelsMeTitle": "Jste to vy?",
   "channelsMeText": "Tento účet se stane vlastníkem: {name} v aplikaci {messenger}. Vlastníci mohou povolovat, o co agent žádá, takže potvrďte, jen pokud je účet váš.",
+  "channelsMeCode": "Jméno si může zvolit kdokoli. Podívejte se do svého chatu s agentem: kód {code} tam musí být také. Pokud tam není, je to někdo jiný.",
+  "channelsMeSent": "Jméno si může zvolit kdokoli. Podívejte se do svého chatu s agentem: tato zpráva ({time}) tam musí být také. Pokud tam není, je to někdo jiný.",
   "channelsWhich": "Který z nich jste vy?",
   "channelsWhichOn": "Který účet v aplikaci {messenger} je váš?",
   "channelsWhichText": "Dokud to neurčíte, agent s vámi zachází jako se všemi ostatními.",
@@ -197,6 +199,9 @@
   "channelsFirstSlack": "Najděte ve Slacku aplikaci v části Apps a pošlete jí zprávu. Ta se pak objeví tady. Klepněte na „To jsem já“.",
   "channelsFirstSignal": "Napište na jeho číslo, nebo do Poznámky pro sebe, pokud je to vaše vlastní číslo. Když se tu zpráva objeví, klepněte na „To jsem já“.",
   "channelsFirstWhatsapp": "Ze svého telefonu napište na toto číslo jakoukoli zprávu. Ta se pak objeví tady. Klepněte na „To jsem já“.",
+  "channelsFirstTelegram": "Otevřete bota v Telegramu a stiskněte tam Start. Váš agent pak bude vědět, že jste to vy. Pokud používáte Telegram na jiném zařízení, napište botovi odtamtud jakoukoli zprávu. Ta se pak objeví tady. Klepněte na „To jsem já“.",
+  "channelsFirstLinkTitle": "Je {messenger} v tomto telefonu váš?",
+  "channelsFirstLinkText": "{messenger} se otevře přes odkaz. Kdo ten odkaz otevře a stiskne Start, stane se vlastníkem a bude moct povolovat, o co váš agent žádá. Odkaz funguje jen jednou a platí {minutes, plural, one{{minutes} minutu} few{{minutes} minuty} many{{minutes} minuty} other{{minutes} minut}}. Nikomu ho nedávejte.",
   "channelsFirstOpen": "Otevřít bota v aplikaci {messenger}",
   "channelsFirstSelf": "Napište agentovi",
   "channelsFirstSelfText": "Ve WhatsApp otevřete chat sami se sebou a pište tam. Váš agent v něm odpovídá. Pokud má odpovídat i jiným lidem, přidejte je níže.",
@@ -277,7 +282,5 @@
   "channelsFaultNetwork": "Něco v této síti odpovídá místo aplikace {messenger}. Zkuste jinou síť.",
   "channelsOpenPage": "Otevřít {messenger}",
   "channelsNamed": "{name} ({id})",
-  "channelsGroupSome": "{count, plural, =0{Psát smějí jen vlastníci} one{Psát smějí jen vlastníci a {count} osoba} few{Psát smějí jen vlastníci a {count} osoby} many{Psát smějí jen vlastníci a {count} osoby} other{Psát smějí jen vlastníci a {count} osob}}",
-  "channelsMeCode": "Jméno si může zvolit kdokoli. Podívejte se do svého chatu s agentem: kód {code} tam musí být také. Pokud tam není, je to někdo jiný.",
-  "channelsMeSent": "Jméno si může zvolit kdokoli. Podívejte se do svého chatu s agentem: tato zpráva ({time}) tam musí být také. Pokud tam není, je to někdo jiný."
+  "channelsGroupSome": "{count, plural, =0{Psát smějí jen vlastníci} one{Psát smějí jen vlastníci a {count} osoba} few{Psát smějí jen vlastníci a {count} osoby} many{Psát smějí jen vlastníci a {count} osoby} other{Psát smějí jen vlastníci a {count} osob}}"
 }

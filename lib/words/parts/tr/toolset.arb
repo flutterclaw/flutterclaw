@@ -17,7 +17,7 @@
   "toolsetAutomationMore": "Size hatırlatır ve belirlenen saatlerde çalışır",
   "toolsetAgents": "Ajanlar",
   "toolsetAgentsMore": "Ajan oluşturma, değiştirme ve silme",
-  "toolsetServices": "Hizmetler",
+  "toolsetServices": "Bağlayıcılar",
   "toolsetServicesMore": "Daha fazla araç getiren hizmetleri bağlama ve kaldırma",
   "toolsetMessaging": "Mesajlar",
   "toolsetMessagingMore": "Mesajlaşma uygulamalarınızda size ve başkalarına yazar",

@@ -17,7 +17,7 @@
   "toolsetAutomationMore": "リマインドと、決まった時刻の作業",
   "toolsetAgents": "エージェント",
   "toolsetAgentsMore": "エージェントの作成、変更、削除",
-  "toolsetServices": "サービス",
+  "toolsetServices": "コネクタ",
   "toolsetServicesMore": "ツールが増えるサービスの接続と削除",
   "toolsetMessaging": "メッセージ",
   "toolsetMessagingMore": "メッセージアプリでの、あなたやほかの人への送信",

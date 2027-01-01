@@ -252,7 +252,7 @@ void main() {
         'Notion：search',
       );
       expect(words.aboutToolRule('*'), 'Everything');
-      expect(words.aboutToolRule('mcp-*'), 'Services');
+      expect(words.aboutToolRule('mcp-*'), 'Connectors');
     });
 
     test('from version 1 never show the name of a tool', () {

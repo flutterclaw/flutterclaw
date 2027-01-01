@@ -17,7 +17,7 @@
   "toolsetAutomationMore": "미리 알려 주고 정해진 시간에 작업",
   "toolsetAgents": "에이전트",
   "toolsetAgentsMore": "에이전트 만들기, 변경, 삭제",
-  "toolsetServices": "서비스",
+  "toolsetServices": "커넥터",
   "toolsetServicesMore": "도구를 더해 주는 서비스를 연결하고 제거하기",
   "toolsetMessaging": "메시지",
   "toolsetMessagingMore": "메신저로 나와 다른 사람에게 메시지 보내기",

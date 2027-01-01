@@ -48,6 +48,8 @@
   "agentsRoutinePaused": "Đã tạm dừng",
   "agentsRoutineFailed": "Lần trước không thành công",
   "agentsWho": "{name} là ai",
+  "agentsAdvanced": "Nâng cao",
+  "agentsAdvancedMore": "Tệp, mô hình và những gì được làm",
   "agentsPersonality": "Tính cách",
   "agentsPersonalityNone": "Chưa viết",
   "agentsPersonalityQuote": "“{text}”",
@@ -117,6 +119,8 @@
   "agentsModelOwn": "Mô hình riêng",
   "agentsModelOwnMore": "Chọn mô hình chỉ cho trợ lý này",
   "agentsModelNoAccount": "{name} cần một tài khoản ở nhà cung cấp AI.",
+  "agentsModelAdvanced": "Mô hình khác thay thế, việc dài, kiểu trả lời",
+  "agentsFallbackGone": "Tài khoản của {model} chưa được kết nối",
   "agentsFallbacks": "Khi mô hình không trả lời",
   "agentsFallbacksShared": "Theo cài đặt chung cho mọi trợ lý",
   "agentsFallbacksSharedNever": "Không có mô hình nào khác thay thế",
@@ -221,7 +225,7 @@
   "agentsRuleGone": "Đã gỡ quy tắc",
   "agentsToolsHeader": "Công cụ",
   "agentsToolsPhone": "{name} được dùng gì trên điện thoại này",
-  "agentsToolsServices": "Dịch vụ",
+  "agentsToolsServices": "Trình kết nối",
   "agentsToolsAsks": "{name} vẫn hỏi trước khi xem bất cứ nội dung cá nhân nào, trừ khi bạn chọn luôn cho phép.",
   "agentsToolsLacking": "Cần thiết lập trước",
   "agentsToolsConnect": "Kết nối dịch vụ",
@@ -338,9 +342,5 @@
   "agentsFileEmpty": "Tệp này trống",
   "agentsFileCut": "Đây chỉ là phần đầu: {shown} trên {size}.",
   "agentsFileLook": "Xem {name} toàn màn hình",
-  "agentsFileBroken": "Không hiển thị được hình này",
-  "agentsAdvanced": "Nâng cao",
-  "agentsAdvancedMore": "Tệp, mô hình và những gì được làm",
-  "agentsModelAdvanced": "Mô hình khác thay thế, việc dài, kiểu trả lời",
-  "agentsFallbackGone": "Tài khoản của {model} chưa được kết nối"
+  "agentsFileBroken": "Không hiển thị được hình này"
 }

@@ -48,6 +48,8 @@
   "agentsRoutinePaused": "일시 정지됨",
   "agentsRoutineFailed": "지난번 실패",
   "agentsWho": "{name} 소개",
+  "agentsAdvanced": "고급",
+  "agentsAdvancedMore": "파일, 모델, 할 수 있는 일",
   "agentsPersonality": "성격",
   "agentsPersonalityNone": "아직 작성 안 됨",
   "agentsPersonalityQuote": "“{text}”",
@@ -117,6 +119,8 @@
   "agentsModelOwn": "전용 모델",
   "agentsModelOwnMore": "이 에이전트만 쓸 모델 선택",
   "agentsModelNoAccount": "{name} 에이전트에는 AI 제공업체 계정이 필요해요.",
+  "agentsModelAdvanced": "대신 답할 다른 모델, 긴 작업, 답변 스타일",
+  "agentsFallbackGone": "{model} 모델의 계정이 연결되지 않았어요",
   "agentsFallbacks": "모델이 답하지 않을 때",
   "agentsFallbacksShared": "모든 에이전트와 동일",
   "agentsFallbacksSharedNever": "다른 모델로 넘기지 않음",
@@ -221,7 +225,7 @@
   "agentsRuleGone": "규칙을 제거했어요",
   "agentsToolsHeader": "도구",
   "agentsToolsPhone": "{name} 에이전트가 이 휴대폰에서 사용할 수 있는 항목",
-  "agentsToolsServices": "서비스",
+  "agentsToolsServices": "커넥터",
   "agentsToolsAsks": "“항상 허용”으로 설정하지 않았다면, {name} 에이전트는 개인적인 내용을 보기 전에 여전히 물어봐요.",
   "agentsToolsLacking": "먼저 설정이 필요한 항목",
   "agentsToolsConnect": "서비스 연결",
@@ -338,9 +342,5 @@
   "agentsFileEmpty": "빈 파일이에요",
   "agentsFileCut": "앞부분만 표시돼요: {size} 중 {shown}.",
   "agentsFileLook": "{name} 전체 화면으로 보기",
-  "agentsFileBroken": "이 이미지는 표시할 수 없어요",
-  "agentsAdvanced": "고급",
-  "agentsAdvancedMore": "파일, 모델, 할 수 있는 일",
-  "agentsModelAdvanced": "대신 답할 다른 모델, 긴 작업, 답변 스타일",
-  "agentsFallbackGone": "{model} 모델의 계정이 연결되지 않았어요"
+  "agentsFileBroken": "이 이미지는 표시할 수 없어요"
 }

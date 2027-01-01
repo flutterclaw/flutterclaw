@@ -48,6 +48,8 @@
   "agentsRoutinePaused": "已暂停",
   "agentsRoutineFailed": "上次失败",
   "agentsWho": "{name} 是谁",
+  "agentsAdvanced": "高级",
+  "agentsAdvancedMore": "文件、模型和它可以做什么",
   "agentsPersonality": "性格",
   "agentsPersonalityNone": "尚未填写",
   "agentsPersonalityQuote": "“{text}”",
@@ -117,6 +119,8 @@
   "agentsModelOwn": "专属模型",
   "agentsModelOwnMore": "单独为这个智能体选择模型",
   "agentsModelNoAccount": "{name} 需要一个 AI 提供商账户。",
+  "agentsModelAdvanced": "接替的其他模型、长任务、回答风格",
+  "agentsFallbackGone": "{model} 的账户未连接",
   "agentsFallbacks": "如果它没有回答",
   "agentsFallbacksShared": "与所有智能体相同",
   "agentsFallbacksSharedNever": "不使用其他模型接替",
@@ -221,7 +225,7 @@
   "agentsRuleGone": "规则已移除",
   "agentsToolsHeader": "工具",
   "agentsToolsPhone": "{name} 可以使用的本机功能",
-  "agentsToolsServices": "服务",
+  "agentsToolsServices": "连接器",
   "agentsToolsAsks": "{name} 查看任何个人信息前仍会询问，除非你设为始终允许。",
   "agentsToolsLacking": "需要先设置",
   "agentsToolsConnect": "连接服务",
@@ -338,9 +342,5 @@
   "agentsFileEmpty": "此文件为空",
   "agentsFileCut": "这只是开头部分：{shown}，共 {size}。",
   "agentsFileLook": "全屏显示 {name}",
-  "agentsFileBroken": "无法显示这张图片",
-  "agentsAdvanced": "高级",
-  "agentsAdvancedMore": "文件、模型和它可以做什么",
-  "agentsModelAdvanced": "接替的其他模型、长任务、回答风格",
-  "agentsFallbackGone": "{model} 的账户未连接"
+  "agentsFileBroken": "无法显示这张图片"
 }

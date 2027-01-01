@@ -138,6 +138,8 @@
   "channelsMe": "Đây là tôi",
   "channelsMeTitle": "Đây có phải là bạn?",
   "channelsMeText": "Tài khoản này sẽ thành chủ sở hữu: {name} trên {messenger}. Chủ sở hữu có thể cho phép những gì trợ lý xin, nên chỉ xác nhận nếu đúng là tài khoản của bạn.",
+  "channelsMeCode": "Ai cũng có thể chọn bất kỳ tên nào. Hãy xem trong đoạn chat của chính bạn với trợ lý: mã {code} cũng phải có ở đó. Nếu không có thì đây là người khác.",
+  "channelsMeSent": "Ai cũng có thể chọn bất kỳ tên nào. Hãy xem trong đoạn chat của chính bạn với trợ lý: tin nhắn này cũng phải có ở đó, lúc {time}. Nếu không có thì đây là người khác.",
   "channelsWhich": "Trong số này, ai là bạn?",
   "channelsWhichOn": "Tài khoản nào trên {messenger} là của bạn?",
   "channelsWhichText": "Khi bạn chưa chỉ ra, trợ lý coi bạn như mọi người khác ở đó.",
@@ -197,6 +199,9 @@
   "channelsFirstSlack": "Tìm ứng dụng trong mục Apps của Slack và nhắn cho nó. Sau đó tin sẽ hiện ở đây. Chạm “Đây là tôi”.",
   "channelsFirstSignal": "Nhắn tới số đó, hoặc vào “Ghi chú” nếu đó là số của bạn. Khi tin hiện ở đây, chạm “Đây là tôi”.",
   "channelsFirstWhatsapp": "Từ điện thoại của chính bạn, nhắn bất kỳ điều gì đến số này. Sau đó tin sẽ hiện ở đây. Chạm “Đây là tôi”.",
+  "channelsFirstTelegram": "Mở bot trong Telegram rồi nhấn “Bắt đầu” (START). Khi đó trợ lý biết đó là bạn. Nếu bạn dùng Telegram trên thiết bị khác, hãy nhắn một tin bất kỳ cho bot từ đó. Sau đó tin sẽ hiện ở đây. Chạm “Đây là tôi”.",
+  "channelsFirstLinkTitle": "{messenger} trên điện thoại này có phải của bạn không?",
+  "channelsFirstLinkText": "{messenger} sẽ mở bằng một liên kết. Ai nhấn “Bắt đầu” từ liên kết này sẽ thành chủ sở hữu và có thể cho phép những gì trợ lý xin. Liên kết chỉ dùng được một lần, trong {minutes, plural, other{{minutes} phút}}. Đừng đưa cho ai.",
   "channelsFirstOpen": "Mở bot trong {messenger}",
   "channelsFirstSelf": "Nhắn cho trợ lý của bạn",
   "channelsFirstSelfText": "Trong WhatsApp, mở đoạn chat với chính mình và viết ở đó. Trợ lý trả lời ngay trong đó. Nếu muốn trợ lý trả lời cả người khác, hãy thêm họ ở bên dưới.",
@@ -277,7 +282,5 @@
   "channelsFaultNetwork": "Có thứ gì đó trong mạng này đang trả lời thay cho {messenger}. Hãy thử mạng khác.",
   "channelsOpenPage": "Mở {messenger}",
   "channelsNamed": "{name} ({id})",
-  "channelsGroupSome": "{count, plural, =0{Chỉ chủ sở hữu được nhắn} other{Chỉ chủ sở hữu và {count} người được nhắn}}",
-  "channelsMeCode": "Ai cũng có thể chọn bất kỳ tên nào. Hãy xem trong đoạn chat của chính bạn với trợ lý: mã {code} cũng phải có ở đó. Nếu không có thì đây là người khác.",
-  "channelsMeSent": "Ai cũng có thể chọn bất kỳ tên nào. Hãy xem trong đoạn chat của chính bạn với trợ lý: tin nhắn này cũng phải có ở đó, lúc {time}. Nếu không có thì đây là người khác."
+  "channelsGroupSome": "{count, plural, =0{Chỉ chủ sở hữu được nhắn} other{Chỉ chủ sở hữu và {count} người được nhắn}}"
 }

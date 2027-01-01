@@ -138,6 +138,8 @@
   "channelsMe": "C’est moi",
   "channelsMeTitle": "Est-ce vous ?",
   "channelsMeText": "Ce compte devient propriétaire : {name} sur {messenger}. Les propriétaires peuvent autoriser ce que demande votre agent : confirmez seulement si ce compte est le vôtre.",
+  "channelsMeCode": "N’importe qui peut choisir n’importe quel nom. Regardez dans votre propre discussion avec votre agent : le code {code} doit aussi s’y trouver. S’il n’y est pas, c’est quelqu’un d’autre.",
+  "channelsMeSent": "N’importe qui peut choisir n’importe quel nom. Regardez dans votre propre discussion avec votre agent : ce message doit aussi s’y trouver ({time}). S’il n’y est pas, c’est quelqu’un d’autre.",
   "channelsWhich": "Lequel de ces comptes est le vôtre ?",
   "channelsWhichOn": "Quel compte {messenger} est le vôtre ?",
   "channelsWhichText": "Tant que vous ne le dites pas, votre agent vous traite comme n’importe qui d’autre.",
@@ -197,6 +199,9 @@
   "channelsFirstSlack": "Trouvez l’app sous Apps dans Slack et envoyez-lui un message. Il apparaît alors ici. Touchez « C’est moi ».",
   "channelsFirstSignal": "Écrivez à son numéro, ou dans « Notes perso » si c’est le vôtre. Si le message apparaît ici, touchez « C’est moi ».",
   "channelsFirstWhatsapp": "Depuis votre propre téléphone, écrivez n’importe quel message à ce numéro. Il apparaît alors ici. Touchez « C’est moi ».",
+  "channelsFirstTelegram": "Ouvrez le bot dans Telegram et touchez « Démarrer ». Votre agent sait alors que c’est vous. Si vous utilisez Telegram sur un autre appareil, écrivez-y n’importe quel message au bot. Il apparaît alors ici. Touchez « C’est moi ».",
+  "channelsFirstLinkTitle": "Le compte {messenger} de ce téléphone est-il le vôtre ?",
+  "channelsFirstLinkText": "{messenger} s’ouvre avec un lien. Toute personne qui touche « Démarrer » avec ce lien devient propriétaire et peut autoriser ce que demande votre agent. Le lien fonctionne une seule fois et pendant {minutes, plural, one{{minutes} minute} other{{minutes} minutes}}. Ne le donnez à personne.",
   "channelsFirstOpen": "Ouvrir le bot dans {messenger}",
   "channelsFirstSelf": "Écrivez à votre agent",
   "channelsFirstSelfText": "Dans WhatsApp, ouvrez la discussion avec vous-même et écrivez-y. Votre agent y répond. S’il doit aussi répondre à d’autres personnes, ajoutez-les ci-dessous.",
@@ -277,7 +282,5 @@
   "channelsFaultNetwork": "Quelque chose sur ce réseau répond à la place de {messenger}. Essayez un autre réseau.",
   "channelsOpenPage": "Ouvrir {messenger}",
   "channelsNamed": "{name} ({id})",
-  "channelsGroupSome": "{count, plural, =0{Seuls les propriétaires peuvent écrire} one{Les propriétaires et {count} personne peuvent écrire} other{Les propriétaires et {count} personnes peuvent écrire}}",
-  "channelsMeCode": "N’importe qui peut choisir n’importe quel nom. Regardez dans votre propre discussion avec votre agent : le code {code} doit aussi s’y trouver. S’il n’y est pas, c’est quelqu’un d’autre.",
-  "channelsMeSent": "N’importe qui peut choisir n’importe quel nom. Regardez dans votre propre discussion avec votre agent : ce message doit aussi s’y trouver ({time}). S’il n’y est pas, c’est quelqu’un d’autre."
+  "channelsGroupSome": "{count, plural, =0{Seuls les propriétaires peuvent écrire} one{Les propriétaires et {count} personne peuvent écrire} other{Les propriétaires et {count} personnes peuvent écrire}}"
 }

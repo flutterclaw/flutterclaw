@@ -48,6 +48,8 @@
   "agentsRoutinePaused": "En pausa",
   "agentsRoutineFailed": "Falló la última vez",
   "agentsWho": "Quién es {name}",
+  "agentsAdvanced": "Avanzado",
+  "agentsAdvancedMore": "Archivos, modelo y qué puede hacer",
   "agentsPersonality": "Personalidad",
   "agentsPersonalityNone": "Aún sin escribir",
   "agentsPersonalityQuote": "“{text}”",
@@ -117,6 +119,8 @@
   "agentsModelOwn": "Un modelo propio",
   "agentsModelOwnMore": "Elegir un modelo solo para este agente",
   "agentsModelNoAccount": "{name} necesita una cuenta en un proveedor de IA.",
+  "agentsModelAdvanced": "Otros modelos de relevo, tareas largas, estilo de las respuestas",
+  "agentsFallbackGone": "La cuenta de {model} no está conectada",
   "agentsFallbacks": "Si no responde",
   "agentsFallbacksShared": "Como para todos los agentes",
   "agentsFallbacksSharedNever": "Ningún otro modelo responde en su lugar",
@@ -221,7 +225,7 @@
   "agentsRuleGone": "Se quitó la regla",
   "agentsToolsHeader": "Herramientas",
   "agentsToolsPhone": "Lo que {name} puede usar en este teléfono",
-  "agentsToolsServices": "Servicios",
+  "agentsToolsServices": "Conectores",
   "agentsToolsAsks": "{name} te pregunta de todos modos antes de ver algo personal, salvo que lo permitas siempre.",
   "agentsToolsLacking": "Hace falta algo antes",
   "agentsToolsConnect": "Conectar un servicio",
@@ -338,9 +342,5 @@
   "agentsFileEmpty": "Este archivo está vacío",
   "agentsFileCut": "Esto es solo el principio: {shown} de {size}.",
   "agentsFileLook": "Mostrar {name} en pantalla completa",
-  "agentsFileBroken": "Esta imagen no se puede mostrar",
-  "agentsAdvanced": "Avanzado",
-  "agentsAdvancedMore": "Archivos, modelo y qué puede hacer",
-  "agentsModelAdvanced": "Otros modelos de relevo, tareas largas, estilo de las respuestas",
-  "agentsFallbackGone": "La cuenta de {model} no está conectada"
+  "agentsFileBroken": "Esta imagen no se puede mostrar"
 }

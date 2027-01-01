@@ -189,7 +189,7 @@ class WordsCs extends Words {
   String get accountsNeedsKey => 'Potřebuje klíč';
 
   @override
-  String get accountsPlanShort => 'With the ChatGPT plan you have';
+  String get accountsPlanShort => 'S vaším předplatným ChatGPT';
 
   @override
   String get accountsPaidByUse => 'Platí se podle využití';
@@ -968,17 +968,17 @@ class WordsCs extends Words {
       'Pokud na účtu ještě nemáte kredit, nejdřív ho dobijte, nebo použijte bezplatný model níže.';
 
   @override
-  String get accountsChoiceFree => 'Free';
+  String get accountsChoiceFree => 'Zdarma';
 
   @override
-  String get accountsChoiceBetter => 'Better';
+  String get accountsChoiceBetter => 'Lepší';
 
   @override
-  String get accountsUseBetter => 'Use the better model';
+  String get accountsUseBetter => 'Použít lepší model';
 
   @override
   String accountsModelNeedsCredit(String model, String company) {
-    return '$model needs credit at $company.';
+    return '$model potřebuje kredit u poskytovatele $company.';
   }
 
   @override
@@ -2350,7 +2350,7 @@ class WordsCs extends Words {
   }
 
   @override
-  String get agentsToolsServices => 'Služby';
+  String get agentsToolsServices => 'Konektory';
 
   @override
   String agentsToolsAsks(String name) {
@@ -4227,11 +4227,11 @@ class WordsCs extends Words {
 
   @override
   String get channelsFirstTelegram =>
-      'Open the bot in Telegram and press Start there. Your agent then knows that it is you. If you use Telegram on another device, write any message to the bot there. It then appears here. Tap “This is me”.';
+      'Otevřete bota v Telegramu a stiskněte tam Start. Váš agent pak bude vědět, že jste to vy. Pokud používáte Telegram na jiném zařízení, napište botovi odtamtud jakoukoli zprávu. Ta se pak objeví tady. Klepněte na „To jsem já“.';
 
   @override
   String channelsFirstLinkTitle(String messenger) {
-    return 'Is $messenger on this phone yours?';
+    return 'Je $messenger v tomto telefonu váš?';
   }
 
   @override
@@ -4239,10 +4239,12 @@ class WordsCs extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: '$minutes minutes',
-      one: 'one minute',
+      other: '$minutes minut',
+      many: '$minutes minuty',
+      few: '$minutes minuty',
+      one: '$minutes minutu',
     );
-    return '$messenger opens with a link. Whoever presses Start with it becomes an owner, who can allow what your agent asks for. It works once and for $_temp0. Do not give it to anybody.';
+    return '$messenger se otevře přes odkaz. Kdo ten odkaz otevře a stiskne Start, stane se vlastníkem a bude moct povolovat, o co váš agent žádá. Odkaz funguje jen jednou a platí $_temp0. Nikomu ho nedávejte.';
   }
 
   @override
@@ -6062,326 +6064,328 @@ class WordsCs extends Words {
   String get chatsNewsWhatsapp => 'Pokračovat s WhatsApp';
 
   @override
-  String get connectorSearch => 'Search connectors';
+  String get connectorSearch => 'Hledat konektory';
 
   @override
-  String get connectorConnected => 'Connected';
+  String get connectorConnected => 'Připojené';
 
   @override
-  String get connectorHere => 'Already on this phone';
+  String get connectorHere => 'Už v tomto telefonu';
 
   @override
-  String get connectorMail => 'Gmail, Outlook, iCloud and others';
+  String get connectorMail => 'Gmail, Outlook, iCloud a další';
 
   @override
-  String get connectorCalendar => 'Calendar and contacts';
+  String get connectorCalendar => 'Kalendář a kontakty';
 
   @override
   String get connectorCalendarText =>
-      'Also those of your Google account, if they are on this phone';
+      'I ty z vašeho účtu Google, pokud jsou v tomto telefonu';
 
   @override
-  String get connectorMessengersText => 'To write with your agents from there';
+  String get connectorMessengersText => 'Abyste mohli psát agentům odtamtud';
 
   @override
-  String get connectorKindNotes => 'Notes and documents';
+  String get connectorKindNotes => 'Poznámky a dokumenty';
 
   @override
-  String get connectorKindTasks => 'Tasks and projects';
+  String get connectorKindTasks => 'Úkoly a projekty';
 
   @override
-  String get connectorKindMeetings => 'Meetings';
+  String get connectorKindMeetings => 'Schůzky';
 
   @override
-  String get connectorKindDesign => 'Design and websites';
+  String get connectorKindDesign => 'Design a weby';
 
   @override
-  String get connectorKindBusiness => 'Sales and customers';
+  String get connectorKindBusiness => 'Prodej a zákazníci';
 
   @override
-  String get connectorKindShopping => 'Travel and shopping';
+  String get connectorKindShopping => 'Cestování a nákupy';
 
   @override
-  String get connectorKindDevelopment => 'For developers';
+  String get connectorKindDevelopment => 'Pro vývojáře';
 
   @override
-  String get connectorKindEverything => 'Many apps at once';
+  String get connectorKindEverything => 'Mnoho aplikací najednou';
 
   @override
-  String get connectorOwn => 'Something else';
+  String get connectorOwn => 'Něco jiného';
 
   @override
-  String get connectorOwnText => 'Any service with MCP, by its address';
+  String get connectorOwnText => 'Jakákoli služba s MCP podle její adresy';
 
   @override
   String get connectorNone =>
-      'There is no connector with this name yet. Zapier reaches thousands of other apps.';
+      'Konektor s tímto názvem tu zatím není. Přes Zapier se dostanete k tisícům dalších aplikací.';
 
   @override
   String connectorTitle(String service) {
-    return 'Connect $service';
+    return 'Připojit $service';
   }
 
   @override
   String connectorSignInText(String service) {
-    return 'You sign in on the page of $service. Your agents never see your password.';
+    return 'Přihlásíte se na stránce služby $service. Vaši agenti nikdy neuvidí vaše heslo.';
   }
 
   @override
-  String get connectorOpenText => 'It needs no account.';
+  String get connectorOpenText => 'Nepotřebuje žádný účet.';
 
   @override
   String get connectorLeaves =>
-      'Your agents can then use it. What they send there leaves this phone.';
+      'Vaši agenti ji pak mohou používat. Co tam pošlou, opustí tento telefon.';
 
   @override
   String connectorKeyText(String service) {
-    return '$service works with a key. Make one on its page, copy it and paste it here.';
+    return '$service funguje s klíčem. Vytvořte si ho na stránce služby, zkopírujte a vložte sem.';
   }
 
   @override
-  String get connectorKeyKept => 'It stays in this phone’s secure storage.';
+  String get connectorKeyKept =>
+      'Zůstává v zabezpečeném úložišti tohoto telefonu.';
 
   @override
-  String get connectorKeyPage => 'Open the page for keys';
+  String get connectorKeyPage => 'Otevřít stránku s klíči';
 
   @override
-  String get connectorSignIn => 'Sign in';
+  String get connectorSignIn => 'Přihlásit se';
 
   @override
-  String get connectorSignInAgain => 'Sign in again';
+  String get connectorSignInAgain => 'Přihlásit se znovu';
 
   @override
-  String get connectorNeedsSignIn => 'Waits for you to sign in';
+  String get connectorNeedsSignIn => 'Čeká na vaše přihlášení';
 
   @override
-  String get connectorMoreAccess => 'Give it more access';
+  String get connectorMoreAccess => 'Rozšířit přístup';
 
   @override
-  String get connectorSignOut => 'Sign out';
+  String get connectorSignOut => 'Odhlásit se';
 
   @override
   String connectorSignOutTitle(String service) {
-    return 'Sign out of $service?';
+    return 'Odhlásit se ze služby $service?';
   }
 
   @override
   String get connectorSignOutText =>
-      'Your agents can’t use it until you sign in again.';
+      'Dokud se znovu nepřihlásíte, vaši agenti ji nebudou moct používat.';
 
   @override
-  String get connectorSignedIn => 'Signed in';
+  String get connectorSignedIn => 'Přihlášeno';
 
   @override
   String connectorEnded(String service) {
-    return 'Your sign-in at $service has ended';
+    return 'Přihlášení ke službě $service vypršelo';
   }
 
   @override
   String get connectorEndedText =>
-      'Services do this from time to time. Sign in again and everything goes on.';
+      'Služby to čas od času dělají. Přihlaste se znovu a všechno poběží dál.';
 
   @override
   String connectorWants(String service) {
-    return '$service wants you to sign in';
+    return '$service chce, abyste se přihlásili';
   }
 
   @override
-  String get connectorStuck => 'Nothing happens?';
+  String get connectorStuck => 'Nic se neděje?';
 
   @override
   String connectorDone(String service) {
-    return '$service is connected';
+    return 'Služba $service je připojená';
   }
 
   @override
   String get connectorDoneText =>
-      'All your agents can use it now. Just ask, in any chat.';
+      'Teď ji mohou používat všichni vaši agenti. Stačí je požádat v kterémkoli chatu.';
 
   @override
-  String get connectorTry => 'Try it';
+  String get connectorTry => 'Vyzkoušet';
 
   @override
   String connectorTryText(String service) {
-    return 'What can you do for me with $service? Show me a few examples.';
+    return 'Co pro mě můžeš udělat se službou $service? Ukaž mi pár příkladů.';
   }
 
   @override
   String connectorDeclined(String service) {
-    return '$service did not let you in. Nothing has changed.';
+    return 'Služba $service vás nepřihlásila. Nic se nezměnilo.';
   }
 
   @override
   String connectorNoAccess(String service) {
-    return 'You are signed in, but $service does not let your agents in. Your account or plan there may not include it.';
+    return 'Jste přihlášeni, ale $service vašim agentům nepovoluje přístup. Váš účet nebo předplatné u této služby ho možná nezahrnuje.';
   }
 
   @override
   String connectorSilent(String service) {
-    return 'You are signed in, but $service doesn’t answer right now. Your agents try again when they need it.';
+    return 'Jste přihlášeni, ale $service teď neodpovídá. Vaši agenti to zkusí znovu, až ji budou potřebovat.';
   }
 
   @override
-  String get connectorTooLong => 'The sign-in took too long. Try again.';
+  String get connectorTooLong =>
+      'Přihlášení trvalo příliš dlouho. Zkuste to znovu.';
 
   @override
   String connectorNotOffered(String service) {
-    return '$service has no sign-in for this app. It may work with a key from your account there.';
+    return '$service přihlášení pro tuto aplikaci nenabízí. Možná to půjde s klíčem z vašeho účtu u této služby.';
   }
 
   @override
-  String get connectorAll => 'All connectors';
+  String get connectorAll => 'Všechny konektory';
 
   @override
-  String get connectorMore => 'Other connectors';
+  String get connectorMore => 'Další konektory';
 
   @override
   String connectorAllWhy(String services) {
-    return '$services and more';
+    return '$services a další';
   }
 
   @override
   String get connectorWhy =>
-      'Connect the apps you use, and your agents can work in them.';
+      'Připojte aplikace, které používáte, a vaši agenti v nich budou moct pracovat.';
 
   @override
-  String get connectorNotionAbout => 'Pages, notes and databases';
+  String get connectorNotionAbout => 'Stránky, poznámky a databáze';
 
   @override
-  String get connectorEvernoteAbout => 'Notes and notebooks';
+  String get connectorEvernoteAbout => 'Poznámky a zápisníky';
 
   @override
-  String get connectorAirtableAbout => 'Tables and lists';
+  String get connectorAirtableAbout => 'Tabulky a seznamy';
 
   @override
-  String get connectorCodaAbout => 'Documents and tables';
+  String get connectorCodaAbout => 'Dokumenty a tabulky';
 
   @override
-  String get connectorMemAbout => 'Notes that sort themselves';
+  String get connectorMemAbout => 'Poznámky, které se třídí samy';
 
   @override
-  String get connectorReadwiseAbout => 'Highlights from books and articles';
+  String get connectorReadwiseAbout => 'Zvýrazněné pasáže z knih a článků';
 
   @override
-  String get connectorRaindropAbout => 'Saved links';
+  String get connectorRaindropAbout => 'Uložené odkazy';
 
   @override
-  String get connectorTodoistAbout => 'To-do lists';
+  String get connectorTodoistAbout => 'Seznamy úkolů';
 
   @override
-  String get connectorTicktickAbout => 'To-dos and habits';
+  String get connectorTicktickAbout => 'Úkoly a návyky';
 
   @override
-  String get connectorClickupAbout => 'Tasks and projects of a team';
+  String get connectorClickupAbout => 'Úkoly a projekty týmu';
 
   @override
-  String get connectorMondayAbout => 'Projects of a team';
+  String get connectorMondayAbout => 'Projekty týmu';
 
   @override
-  String get connectorAtlassianAbout => 'Tasks and pages of a team';
+  String get connectorAtlassianAbout => 'Úkoly a stránky týmu';
 
   @override
-  String get connectorLinearAbout => 'Tasks of a software team';
+  String get connectorLinearAbout => 'Úkoly vývojářského týmu';
 
   @override
-  String get connectorSuperlistAbout => 'To-do lists and notes';
+  String get connectorSuperlistAbout => 'Seznamy úkolů a poznámky';
 
   @override
-  String get connectorGranolaAbout => 'Notes from your meetings';
+  String get connectorGranolaAbout => 'Poznámky z vašich schůzek';
 
   @override
-  String get connectorFirefliesAbout => 'What was said in your meetings';
+  String get connectorFirefliesAbout => 'Co zaznělo na vašich schůzkách';
 
   @override
-  String get connectorCalAbout => 'People book time with you';
+  String get connectorCalAbout => 'Lidé si u vás rezervují čas';
 
   @override
-  String get connectorCanvaAbout => 'Designs, posters and slides';
+  String get connectorCanvaAbout => 'Návrhy, plakáty a prezentace';
 
   @override
-  String get connectorMiroAbout => 'Boards for ideas and plans';
+  String get connectorMiroAbout => 'Tabule pro nápady a plány';
 
   @override
-  String get connectorWixAbout => 'Your website at Wix';
+  String get connectorWixAbout => 'Váš web na Wixu';
 
   @override
-  String get connectorWebflowAbout => 'Your website at Webflow';
+  String get connectorWebflowAbout => 'Váš web na Webflow';
 
   @override
-  String get connectorMercadolibreAbout => 'Search products and sell';
+  String get connectorMercadolibreAbout => 'Hledání zboží a prodej';
 
   @override
-  String get connectorMercadopagoAbout => 'Payments and sales';
+  String get connectorMercadopagoAbout => 'Platby a prodeje';
 
   @override
-  String get connectorPaypalAbout => 'Payments and invoices';
+  String get connectorPaypalAbout => 'Platby a faktury';
 
   @override
-  String get connectorStripeAbout => 'Payments of your business';
+  String get connectorStripeAbout => 'Platby vaší firmy';
 
   @override
-  String get connectorSquareAbout => 'Sales of your shop';
+  String get connectorSquareAbout => 'Prodeje vašeho obchodu';
 
   @override
-  String get connectorMailchimpAbout => 'Newsletters and contacts';
+  String get connectorMailchimpAbout => 'Newslettery a kontakty';
 
   @override
-  String get connectorJotformAbout => 'Forms and their answers';
+  String get connectorJotformAbout => 'Formuláře a odpovědi na ně';
 
   @override
-  String get connectorAttioAbout => 'Customers and deals';
+  String get connectorAttioAbout => 'Zákazníci a obchodní případy';
 
   @override
-  String get connectorIntercomAbout => 'Questions from customers';
+  String get connectorIntercomAbout => 'Dotazy zákazníků';
 
   @override
-  String get connectorKiwiAbout => 'Find flights';
+  String get connectorKiwiAbout => 'Hledání letů';
 
   @override
-  String get connectorTrivagoAbout => 'Find hotels';
+  String get connectorTrivagoAbout => 'Hledání hotelů';
 
   @override
-  String get connectorInstacartAbout => 'Shopping lists and recipes';
+  String get connectorInstacartAbout => 'Nákupní seznamy a recepty';
 
   @override
-  String get connectorGithubAbout => 'Code, issues and pull requests';
+  String get connectorGithubAbout => 'Kód, issues a pull requesty';
 
   @override
-  String get connectorGitlabAbout => 'Code and merge requests';
+  String get connectorGitlabAbout => 'Kód a merge requesty';
 
   @override
-  String get connectorVercelAbout => 'Websites and their releases';
+  String get connectorVercelAbout => 'Weby a jejich nasazení';
 
   @override
-  String get connectorNetlifyAbout => 'Websites and their releases';
+  String get connectorNetlifyAbout => 'Weby a jejich nasazení';
 
   @override
-  String get connectorCloudflareAbout => 'Domains, sites and storage';
+  String get connectorCloudflareAbout => 'Domény, weby a úložiště';
 
   @override
-  String get connectorSupabaseAbout => 'Databases of your apps';
+  String get connectorSupabaseAbout => 'Databáze vašich aplikací';
 
   @override
-  String get connectorNeonAbout => 'Databases of your apps';
+  String get connectorNeonAbout => 'Databáze vašich aplikací';
 
   @override
-  String get connectorSentryAbout => 'Errors in your apps';
+  String get connectorSentryAbout => 'Chyby ve vašich aplikacích';
 
   @override
-  String get connectorPosthogAbout => 'How people use your apps';
+  String get connectorPosthogAbout => 'Jak lidé používají vaše aplikace';
 
   @override
-  String get connectorHuggingfaceAbout => 'AI models and data';
+  String get connectorHuggingfaceAbout => 'Modely AI a data';
 
   @override
-  String get connectorDeepwikiAbout => 'Questions about open code';
+  String get connectorDeepwikiAbout => 'Dotazy k otevřenému kódu';
 
   @override
   String get connectorZapierAbout =>
-      'Thousands of other apps, such as Google Drive';
+      'Tisíce dalších aplikací, například Google Drive';
 
   @override
-  String get connectorMakeAbout => 'Your automations at Make';
+  String get connectorMakeAbout => 'Vaše automatizace v Make';
 
   @override
   String get deedReadFileNow => 'Čte soubor';
@@ -11908,7 +11912,7 @@ class WordsCs extends Words {
 
   @override
   String get searchWordsPhone =>
-      'gateway, brána, port, síť, agenti v tomto telefonu, pozadí, vždy zapnuto, baterie, nabíječka, režim serveru';
+      'gateway, brána, port, síť, agenti v tomto telefonu, pozadí, vždy zapnuto, baterie, nabíječka, režim serveru, kdy jsou agenti dosažitelní, vypnutá obrazovka';
 
   @override
   String get searchWordsConnections =>
@@ -11924,7 +11928,7 @@ class WordsCs extends Words {
 
   @override
   String get searchWordsServices =>
-      'MCP, nástroje, pluginy, konektory, rozšíření, server';
+      'MCP, nástroje, služby, aplikace, pluginy, integrace, rozšíření, doplňky, propojení, Notion, Todoist, GitHub, Jira, Canva, PayPal';
 
   @override
   String get searchWordsWebSearch =>
@@ -12201,11 +12205,11 @@ class WordsCs extends Words {
       'Odpovídají, jen když je aplikace otevřená. Klepnutím je znovu spustíte.';
 
   @override
-  String get serverNoSearch => 'Your agents can’t search the web';
+  String get serverNoSearch => 'Vaši agenti nemohou hledat na webu';
 
   @override
   String get serverNoSearchWhy =>
-      'The search service is not set up completely. Choose another one or finish it.';
+      'Vyhledávací služba není úplně nastavená. Vyberte jinou, nebo nastavení dokončete.';
 
   @override
   String get serverBatteryHeld => 'Android tuto aplikaci zpomaluje';
@@ -12552,20 +12556,20 @@ class WordsCs extends Words {
   String get serverSpaceUnknown => 'Telefon to neuvádí';
 
   @override
-  String get servicesTitle => 'Služby';
+  String get servicesTitle => 'Konektory';
 
   @override
-  String get servicesAdd => 'Připojit službu';
+  String get servicesAdd => 'Přidat službu';
 
   @override
   String get servicesText =>
-      'Vaši agenti mohou používat nástroje těchto služeb. Co jim pošlou, opustí tento telefon.';
+      'Vaši agenti mohou používat připojené služby. Co některé z nich pošlou, opustí tento telefon.';
 
   @override
   String get servicesOff => 'Vypnuto';
 
   @override
-  String get servicesNotYet => 'Not connected yet';
+  String get servicesNotYet => 'Zatím nepřipojeno';
 
   @override
   String get servicesConnecting => 'Připojování…';
@@ -12929,7 +12933,7 @@ class WordsCs extends Words {
 
   @override
   String get servicesSearchAutoText =>
-      'Vlastní server, Brave nebo Tavily, jakmile je některý nastaven, jinak DuckDuckGo';
+      'Váš vlastní server, pokud ho máte. Pokud ne, Brave nebo Tavily, jakmile je některý nastaven, a DuckDuckGo, když nefungují';
 
   @override
   String get servicesSearchFree =>
@@ -13430,7 +13434,7 @@ class WordsCs extends Words {
 
   @override
   String get settingsCallsNone =>
-      'S účtem Google Gemini slyší model AI přímo váš hlas, když mluvíte s agentem v tomto telefonu, a můžete ho přerušit.';
+      'S účtem Google Gemini slyší model AI přímo váš hlas, když mluvíte s agentem v tomto telefonu, a můžete ho přerušit. Jiné účty, ani předplatné ChatGPT, zatím živé hovory neumí.';
 
   @override
   String get settingsVoiceCannot => 'Tento telefon neumí číst nahlas.';
@@ -14293,7 +14297,7 @@ class WordsCs extends Words {
 
   @override
   String get settingsSetReachText =>
-      'Z komunikačních aplikací a z vašich dalších zařízení, když aplikace není na obrazovce.';
+      'Kdy jsou agenti dosažitelní z komunikačních aplikací a z vašich dalších zařízení, když aplikace není na obrazovce.';
 
   @override
   String get settingsSetCheaper => 'Levnější model při téměř vybité baterii';
@@ -14304,7 +14308,7 @@ class WordsCs extends Words {
 
   @override
   String get settingsSetReliabilityText =>
-      'Jde o dobu, kdy je obrazovka vypnutá. Nic to nemění, pokud jsou agenti dosažitelní jen při otevřené aplikaci.';
+      'Jak dobře jsou agenti dosažitelní, když je obrazovka vypnutá.';
 
   @override
   String get settingsSetReliabilityAuto =>
@@ -14555,7 +14559,7 @@ class WordsCs extends Words {
   String get toolsetAgentsMore => 'Vytvářet, měnit a mazat agenty';
 
   @override
-  String get toolsetServices => 'Služby';
+  String get toolsetServices => 'Konektory';
 
   @override
   String get toolsetServicesMore =>

@@ -48,6 +48,8 @@
   "agentsRoutinePaused": "En pause",
   "agentsRoutineFailed": "Échec la dernière fois",
   "agentsWho": "Qui est {name}",
+  "agentsAdvanced": "Avancé",
+  "agentsAdvancedMore": "Fichiers, modèle et ce qu’il a le droit de faire",
   "agentsPersonality": "Personnalité",
   "agentsPersonalityNone": "Pas encore écrite",
   "agentsPersonalityQuote": "« {text} »",
@@ -117,6 +119,8 @@
   "agentsModelOwn": "Un modèle à part",
   "agentsModelOwnMore": "Choisir un modèle rien que pour cet agent",
   "agentsModelNoAccount": "{name} a besoin d’un compte chez un fournisseur d’IA.",
+  "agentsModelAdvanced": "Autres modèles qui prennent le relais, longues tâches, style des réponses",
+  "agentsFallbackGone": "Le compte de {model} n’est pas connecté",
   "agentsFallbacks": "En l’absence de réponse",
   "agentsFallbacksShared": "Comme pour tous les agents",
   "agentsFallbacksSharedNever": "Aucun autre modèle ne prend le relais",
@@ -221,7 +225,7 @@
   "agentsRuleGone": "Règle supprimée",
   "agentsToolsHeader": "Outils",
   "agentsToolsPhone": "Ce que {name} peut utiliser sur ce téléphone",
-  "agentsToolsServices": "Services",
+  "agentsToolsServices": "Connecteurs",
   "agentsToolsAsks": "{name} demande quand même avant de consulter des données personnelles, sauf si vous l’autorisez toujours.",
   "agentsToolsLacking": "Il manque quelque chose",
   "agentsToolsConnect": "Connecter un service",
@@ -338,9 +342,5 @@
   "agentsFileEmpty": "Ce fichier est vide",
   "agentsFileCut": "Ceci n’est que le début : {shown} sur {size}.",
   "agentsFileLook": "Afficher {name} en plein écran",
-  "agentsFileBroken": "Impossible d’afficher cette image",
-  "agentsAdvanced": "Avancé",
-  "agentsAdvancedMore": "Fichiers, modèle et ce qu’il a le droit de faire",
-  "agentsModelAdvanced": "Autres modèles qui prennent le relais, longues tâches, style des réponses",
-  "agentsFallbackGone": "Le compte de {model} n’est pas connecté"
+  "agentsFileBroken": "Impossible d’afficher cette image"
 }

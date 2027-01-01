@@ -48,6 +48,8 @@
   "agentsRoutinePaused": "На паузе",
   "agentsRoutineFailed": "Прошлый запуск не удался",
   "agentsWho": "Что представляет собой {name}",
+  "agentsAdvanced": "Дополнительно",
+  "agentsAdvancedMore": "Файлы, модель и что ему можно",
   "agentsPersonality": "Характер",
   "agentsPersonalityNone": "Пока не описан",
   "agentsPersonalityQuote": "«{text}»",
@@ -117,6 +119,8 @@
   "agentsModelOwn": "Своя модель",
   "agentsModelOwnMore": "Выбрать модель только для этого агента",
   "agentsModelNoAccount": "{name}: нужен аккаунт у провайдера ИИ.",
+  "agentsModelAdvanced": "Другие модели на замену, долгие задачи, стиль ответов",
+  "agentsFallbackGone": "Аккаунт модели {model} не подключён",
   "agentsFallbacks": "Если она не отвечает",
   "agentsFallbacksShared": "Как для всех агентов",
   "agentsFallbacksSharedNever": "Другая модель не подменяет",
@@ -221,7 +225,7 @@
   "agentsRuleGone": "Правило убрано",
   "agentsToolsHeader": "Инструменты",
   "agentsToolsPhone": "Что доступно агенту {name} на этом телефоне",
-  "agentsToolsServices": "Сервисы",
+  "agentsToolsServices": "Коннекторы",
   "agentsToolsAsks": "{name} всё равно спрашивает, прежде чем посмотреть что-то личное, если вы не разрешили это навсегда.",
   "agentsToolsLacking": "Сначала нужно настроить",
   "agentsToolsConnect": "Подключить сервис",
@@ -338,9 +342,5 @@
   "agentsFileEmpty": "Этот файл пуст",
   "agentsFileCut": "Это только начало: {shown} из {size}.",
   "agentsFileLook": "Показать {name} на весь экран",
-  "agentsFileBroken": "Это изображение нельзя показать",
-  "agentsAdvanced": "Дополнительно",
-  "agentsAdvancedMore": "Файлы, модель и что ему можно",
-  "agentsModelAdvanced": "Другие модели на замену, долгие задачи, стиль ответов",
-  "agentsFallbackGone": "Аккаунт модели {model} не подключён"
+  "agentsFileBroken": "Это изображение нельзя показать"
 }

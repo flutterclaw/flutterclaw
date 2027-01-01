@@ -189,7 +189,7 @@ class WordsVi extends Words {
   String get accountsNeedsKey => 'Cần khóa';
 
   @override
-  String get accountsPlanShort => 'With the ChatGPT plan you have';
+  String get accountsPlanShort => 'Dùng gói ChatGPT bạn đang có';
 
   @override
   String get accountsPaidByUse => 'Trả theo mức dùng';
@@ -953,17 +953,17 @@ class WordsVi extends Words {
       'Nếu tài khoản chưa có số dư, hãy nạp tiền trước khi bắt đầu, hoặc dùng mô hình miễn phí bên dưới.';
 
   @override
-  String get accountsChoiceFree => 'Free';
+  String get accountsChoiceFree => 'Miễn phí';
 
   @override
-  String get accountsChoiceBetter => 'Better';
+  String get accountsChoiceBetter => 'Tốt hơn';
 
   @override
-  String get accountsUseBetter => 'Use the better model';
+  String get accountsUseBetter => 'Dùng mô hình tốt hơn';
 
   @override
   String accountsModelNeedsCredit(String model, String company) {
-    return '$model needs credit at $company.';
+    return '$model cần có số dư tại $company.';
   }
 
   @override
@@ -2326,7 +2326,7 @@ class WordsVi extends Words {
   }
 
   @override
-  String get agentsToolsServices => 'Dịch vụ';
+  String get agentsToolsServices => 'Trình kết nối';
 
   @override
   String agentsToolsAsks(String name) {
@@ -4187,11 +4187,11 @@ class WordsVi extends Words {
 
   @override
   String get channelsFirstTelegram =>
-      'Open the bot in Telegram and press Start there. Your agent then knows that it is you. If you use Telegram on another device, write any message to the bot there. It then appears here. Tap “This is me”.';
+      'Mở bot trong Telegram rồi nhấn “Bắt đầu” (START). Khi đó trợ lý biết đó là bạn. Nếu bạn dùng Telegram trên thiết bị khác, hãy nhắn một tin bất kỳ cho bot từ đó. Sau đó tin sẽ hiện ở đây. Chạm “Đây là tôi”.';
 
   @override
   String channelsFirstLinkTitle(String messenger) {
-    return 'Is $messenger on this phone yours?';
+    return '$messenger trên điện thoại này có phải của bạn không?';
   }
 
   @override
@@ -4199,10 +4199,9 @@ class WordsVi extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: '$minutes minutes',
-      one: 'one minute',
+      other: '$minutes phút',
     );
-    return '$messenger opens with a link. Whoever presses Start with it becomes an owner, who can allow what your agent asks for. It works once and for $_temp0. Do not give it to anybody.';
+    return '$messenger sẽ mở bằng một liên kết. Ai nhấn “Bắt đầu” từ liên kết này sẽ thành chủ sở hữu và có thể cho phép những gì trợ lý xin. Liên kết chỉ dùng được một lần, trong $_temp0. Đừng đưa cho ai.';
   }
 
   @override
@@ -5982,326 +5981,330 @@ class WordsVi extends Words {
   String get chatsNewsWhatsapp => 'Tiếp tục dùng WhatsApp';
 
   @override
-  String get connectorSearch => 'Search connectors';
+  String get connectorSearch => 'Tìm trình kết nối';
 
   @override
-  String get connectorConnected => 'Connected';
+  String get connectorConnected => 'Đã kết nối';
 
   @override
-  String get connectorHere => 'Already on this phone';
+  String get connectorHere => 'Có sẵn trên điện thoại này';
 
   @override
-  String get connectorMail => 'Gmail, Outlook, iCloud and others';
+  String get connectorMail => 'Gmail, Outlook, iCloud và các dịch vụ khác';
 
   @override
-  String get connectorCalendar => 'Calendar and contacts';
+  String get connectorCalendar => 'Lịch và danh bạ';
 
   @override
   String get connectorCalendarText =>
-      'Also those of your Google account, if they are on this phone';
+      'Cả lịch và danh bạ của tài khoản Google, nếu có trên điện thoại này';
 
   @override
-  String get connectorMessengersText => 'To write with your agents from there';
+  String get connectorMessengersText => 'Để nhắn với trợ lý từ đó';
 
   @override
-  String get connectorKindNotes => 'Notes and documents';
+  String get connectorKindNotes => 'Ghi chú và tài liệu';
 
   @override
-  String get connectorKindTasks => 'Tasks and projects';
+  String get connectorKindTasks => 'Công việc và dự án';
 
   @override
-  String get connectorKindMeetings => 'Meetings';
+  String get connectorKindMeetings => 'Cuộc họp';
 
   @override
-  String get connectorKindDesign => 'Design and websites';
+  String get connectorKindDesign => 'Thiết kế và trang web';
 
   @override
-  String get connectorKindBusiness => 'Sales and customers';
+  String get connectorKindBusiness => 'Bán hàng và khách hàng';
 
   @override
-  String get connectorKindShopping => 'Travel and shopping';
+  String get connectorKindShopping => 'Du lịch và mua sắm';
 
   @override
-  String get connectorKindDevelopment => 'For developers';
+  String get connectorKindDevelopment => 'Dành cho lập trình viên';
 
   @override
-  String get connectorKindEverything => 'Many apps at once';
+  String get connectorKindEverything => 'Nhiều ứng dụng cùng lúc';
 
   @override
-  String get connectorOwn => 'Something else';
+  String get connectorOwn => 'Dịch vụ khác';
 
   @override
-  String get connectorOwnText => 'Any service with MCP, by its address';
+  String get connectorOwnText =>
+      'Mọi dịch vụ hỗ trợ MCP, qua địa chỉ của dịch vụ';
 
   @override
   String get connectorNone =>
-      'There is no connector with this name yet. Zapier reaches thousands of other apps.';
+      'Chưa có trình kết nối nào có tên này. Zapier kết nối được với hàng nghìn ứng dụng khác.';
 
   @override
   String connectorTitle(String service) {
-    return 'Connect $service';
+    return 'Kết nối $service';
   }
 
   @override
   String connectorSignInText(String service) {
-    return 'You sign in on the page of $service. Your agents never see your password.';
+    return 'Bạn đăng nhập trên trang của $service. Trợ lý không bao giờ thấy mật khẩu của bạn.';
   }
 
   @override
-  String get connectorOpenText => 'It needs no account.';
+  String get connectorOpenText => 'Không cần tài khoản.';
 
   @override
   String get connectorLeaves =>
-      'Your agents can then use it. What they send there leaves this phone.';
+      'Sau khi kết nối, trợ lý dùng được dịch vụ này. Những gì trợ lý gửi đến đó sẽ rời khỏi điện thoại này.';
 
   @override
   String connectorKeyText(String service) {
-    return '$service works with a key. Make one on its page, copy it and paste it here.';
+    return '$service hoạt động bằng khóa. Tạo khóa trên trang của dịch vụ, sao chép rồi dán vào đây.';
   }
 
   @override
-  String get connectorKeyKept => 'It stays in this phone’s secure storage.';
+  String get connectorKeyKept =>
+      'Khóa được giữ trong bộ lưu trữ an toàn của điện thoại này.';
 
   @override
-  String get connectorKeyPage => 'Open the page for keys';
+  String get connectorKeyPage => 'Mở trang lấy khóa';
 
   @override
-  String get connectorSignIn => 'Sign in';
+  String get connectorSignIn => 'Đăng nhập';
 
   @override
-  String get connectorSignInAgain => 'Sign in again';
+  String get connectorSignInAgain => 'Đăng nhập lại';
 
   @override
-  String get connectorNeedsSignIn => 'Waits for you to sign in';
+  String get connectorNeedsSignIn => 'Đang chờ bạn đăng nhập';
 
   @override
-  String get connectorMoreAccess => 'Give it more access';
+  String get connectorMoreAccess => 'Cấp thêm quyền';
 
   @override
-  String get connectorSignOut => 'Sign out';
+  String get connectorSignOut => 'Đăng xuất';
 
   @override
   String connectorSignOutTitle(String service) {
-    return 'Sign out of $service?';
+    return 'Đăng xuất khỏi $service?';
   }
 
   @override
   String get connectorSignOutText =>
-      'Your agents can’t use it until you sign in again.';
+      'Trợ lý không dùng được dịch vụ này cho đến khi bạn đăng nhập lại.';
 
   @override
-  String get connectorSignedIn => 'Signed in';
+  String get connectorSignedIn => 'Đã đăng nhập';
 
   @override
   String connectorEnded(String service) {
-    return 'Your sign-in at $service has ended';
+    return 'Phiên đăng nhập vào $service đã kết thúc';
   }
 
   @override
   String get connectorEndedText =>
-      'Services do this from time to time. Sign in again and everything goes on.';
+      'Đôi khi dịch vụ kết thúc phiên đăng nhập như vậy. Đăng nhập lại là mọi thứ tiếp tục như cũ.';
 
   @override
   String connectorWants(String service) {
-    return '$service wants you to sign in';
+    return '$service cần bạn đăng nhập';
   }
 
   @override
-  String get connectorStuck => 'Nothing happens?';
+  String get connectorStuck => 'Không thấy gì xảy ra?';
 
   @override
   String connectorDone(String service) {
-    return '$service is connected';
+    return 'Đã kết nối $service';
   }
 
   @override
   String get connectorDoneText =>
-      'All your agents can use it now. Just ask, in any chat.';
+      'Giờ mọi trợ lý của bạn đều dùng được. Cứ nhờ trong bất kỳ đoạn chat nào.';
 
   @override
-  String get connectorTry => 'Try it';
+  String get connectorTry => 'Thử';
 
   @override
   String connectorTryText(String service) {
-    return 'What can you do for me with $service? Show me a few examples.';
+    return 'Bạn làm được gì cho tôi với $service? Cho tôi xem vài ví dụ.';
   }
 
   @override
   String connectorDeclined(String service) {
-    return '$service did not let you in. Nothing has changed.';
+    return '$service không cho phép truy cập. Không có gì thay đổi.';
   }
 
   @override
   String connectorNoAccess(String service) {
-    return 'You are signed in, but $service does not let your agents in. Your account or plan there may not include it.';
+    return 'Bạn đã đăng nhập, nhưng $service không cho trợ lý truy cập. Có thể tài khoản hoặc gói của bạn ở đó không bao gồm tính năng này.';
   }
 
   @override
   String connectorSilent(String service) {
-    return 'You are signed in, but $service doesn’t answer right now. Your agents try again when they need it.';
+    return 'Bạn đã đăng nhập, nhưng $service hiện không phản hồi. Trợ lý sẽ thử lại khi cần đến.';
   }
 
   @override
-  String get connectorTooLong => 'The sign-in took too long. Try again.';
+  String get connectorTooLong =>
+      'Việc đăng nhập mất quá nhiều thời gian. Hãy thử lại.';
 
   @override
   String connectorNotOffered(String service) {
-    return '$service has no sign-in for this app. It may work with a key from your account there.';
+    return '$service không hỗ trợ đăng nhập từ ứng dụng này. Có thể dùng được bằng khóa từ tài khoản của bạn ở đó.';
   }
 
   @override
-  String get connectorAll => 'All connectors';
+  String get connectorAll => 'Tất cả trình kết nối';
 
   @override
-  String get connectorMore => 'Other connectors';
+  String get connectorMore => 'Trình kết nối khác';
 
   @override
   String connectorAllWhy(String services) {
-    return '$services and more';
+    return '$services và nhiều dịch vụ khác';
   }
 
   @override
   String get connectorWhy =>
-      'Connect the apps you use, and your agents can work in them.';
+      'Kết nối các ứng dụng bạn dùng để trợ lý làm việc được trong đó.';
 
   @override
-  String get connectorNotionAbout => 'Pages, notes and databases';
+  String get connectorNotionAbout => 'Trang, ghi chú và cơ sở dữ liệu';
 
   @override
-  String get connectorEvernoteAbout => 'Notes and notebooks';
+  String get connectorEvernoteAbout => 'Ghi chú và sổ tay';
 
   @override
-  String get connectorAirtableAbout => 'Tables and lists';
+  String get connectorAirtableAbout => 'Bảng và danh sách';
 
   @override
-  String get connectorCodaAbout => 'Documents and tables';
+  String get connectorCodaAbout => 'Tài liệu và bảng';
 
   @override
-  String get connectorMemAbout => 'Notes that sort themselves';
+  String get connectorMemAbout => 'Ghi chú tự sắp xếp';
 
   @override
-  String get connectorReadwiseAbout => 'Highlights from books and articles';
+  String get connectorReadwiseAbout => 'Đoạn đánh dấu từ sách và bài viết';
 
   @override
-  String get connectorRaindropAbout => 'Saved links';
+  String get connectorRaindropAbout => 'Liên kết đã lưu';
 
   @override
-  String get connectorTodoistAbout => 'To-do lists';
+  String get connectorTodoistAbout => 'Danh sách việc cần làm';
 
   @override
-  String get connectorTicktickAbout => 'To-dos and habits';
+  String get connectorTicktickAbout => 'Việc cần làm và thói quen';
 
   @override
-  String get connectorClickupAbout => 'Tasks and projects of a team';
+  String get connectorClickupAbout => 'Công việc và dự án của nhóm';
 
   @override
-  String get connectorMondayAbout => 'Projects of a team';
+  String get connectorMondayAbout => 'Dự án của nhóm';
 
   @override
-  String get connectorAtlassianAbout => 'Tasks and pages of a team';
+  String get connectorAtlassianAbout => 'Công việc và trang của nhóm';
 
   @override
-  String get connectorLinearAbout => 'Tasks of a software team';
+  String get connectorLinearAbout => 'Công việc của nhóm phát triển phần mềm';
 
   @override
-  String get connectorSuperlistAbout => 'To-do lists and notes';
+  String get connectorSuperlistAbout => 'Danh sách việc cần làm và ghi chú';
 
   @override
-  String get connectorGranolaAbout => 'Notes from your meetings';
+  String get connectorGranolaAbout => 'Ghi chú từ các cuộc họp của bạn';
 
   @override
-  String get connectorFirefliesAbout => 'What was said in your meetings';
+  String get connectorFirefliesAbout =>
+      'Nội dung trao đổi trong các cuộc họp của bạn';
 
   @override
-  String get connectorCalAbout => 'People book time with you';
+  String get connectorCalAbout => 'Để người khác đặt lịch hẹn với bạn';
 
   @override
-  String get connectorCanvaAbout => 'Designs, posters and slides';
+  String get connectorCanvaAbout => 'Thiết kế, áp phích và trang trình chiếu';
 
   @override
-  String get connectorMiroAbout => 'Boards for ideas and plans';
+  String get connectorMiroAbout => 'Bảng cho ý tưởng và kế hoạch';
 
   @override
-  String get connectorWixAbout => 'Your website at Wix';
+  String get connectorWixAbout => 'Trang web của bạn trên Wix';
 
   @override
-  String get connectorWebflowAbout => 'Your website at Webflow';
+  String get connectorWebflowAbout => 'Trang web của bạn trên Webflow';
 
   @override
-  String get connectorMercadolibreAbout => 'Search products and sell';
+  String get connectorMercadolibreAbout => 'Tìm sản phẩm và bán hàng';
 
   @override
-  String get connectorMercadopagoAbout => 'Payments and sales';
+  String get connectorMercadopagoAbout => 'Thanh toán và doanh số';
 
   @override
-  String get connectorPaypalAbout => 'Payments and invoices';
+  String get connectorPaypalAbout => 'Thanh toán và hóa đơn';
 
   @override
-  String get connectorStripeAbout => 'Payments of your business';
+  String get connectorStripeAbout => 'Thanh toán cho việc kinh doanh của bạn';
 
   @override
-  String get connectorSquareAbout => 'Sales of your shop';
+  String get connectorSquareAbout => 'Doanh số của cửa hàng bạn';
 
   @override
-  String get connectorMailchimpAbout => 'Newsletters and contacts';
+  String get connectorMailchimpAbout => 'Bản tin và danh sách liên hệ';
 
   @override
-  String get connectorJotformAbout => 'Forms and their answers';
+  String get connectorJotformAbout => 'Biểu mẫu và câu trả lời';
 
   @override
-  String get connectorAttioAbout => 'Customers and deals';
+  String get connectorAttioAbout => 'Khách hàng và giao dịch';
 
   @override
-  String get connectorIntercomAbout => 'Questions from customers';
+  String get connectorIntercomAbout => 'Câu hỏi từ khách hàng';
 
   @override
-  String get connectorKiwiAbout => 'Find flights';
+  String get connectorKiwiAbout => 'Tìm chuyến bay';
 
   @override
-  String get connectorTrivagoAbout => 'Find hotels';
+  String get connectorTrivagoAbout => 'Tìm khách sạn';
 
   @override
-  String get connectorInstacartAbout => 'Shopping lists and recipes';
+  String get connectorInstacartAbout => 'Danh sách mua sắm và công thức nấu ăn';
 
   @override
-  String get connectorGithubAbout => 'Code, issues and pull requests';
+  String get connectorGithubAbout => 'Mã nguồn, issue và pull request';
 
   @override
-  String get connectorGitlabAbout => 'Code and merge requests';
+  String get connectorGitlabAbout => 'Mã nguồn và merge request';
 
   @override
-  String get connectorVercelAbout => 'Websites and their releases';
+  String get connectorVercelAbout => 'Trang web và các bản phát hành';
 
   @override
-  String get connectorNetlifyAbout => 'Websites and their releases';
+  String get connectorNetlifyAbout => 'Trang web và các bản phát hành';
 
   @override
-  String get connectorCloudflareAbout => 'Domains, sites and storage';
+  String get connectorCloudflareAbout => 'Tên miền, trang web và lưu trữ';
 
   @override
-  String get connectorSupabaseAbout => 'Databases of your apps';
+  String get connectorSupabaseAbout => 'Cơ sở dữ liệu cho ứng dụng của bạn';
 
   @override
-  String get connectorNeonAbout => 'Databases of your apps';
+  String get connectorNeonAbout => 'Cơ sở dữ liệu cho ứng dụng của bạn';
 
   @override
-  String get connectorSentryAbout => 'Errors in your apps';
+  String get connectorSentryAbout => 'Lỗi trong ứng dụng của bạn';
 
   @override
-  String get connectorPosthogAbout => 'How people use your apps';
+  String get connectorPosthogAbout => 'Mọi người dùng ứng dụng của bạn ra sao';
 
   @override
-  String get connectorHuggingfaceAbout => 'AI models and data';
+  String get connectorHuggingfaceAbout => 'Mô hình AI và dữ liệu';
 
   @override
-  String get connectorDeepwikiAbout => 'Questions about open code';
+  String get connectorDeepwikiAbout => 'Hỏi đáp về mã nguồn mở';
 
   @override
   String get connectorZapierAbout =>
-      'Thousands of other apps, such as Google Drive';
+      'Hàng nghìn ứng dụng khác, chẳng hạn Google Drive';
 
   @override
-  String get connectorMakeAbout => 'Your automations at Make';
+  String get connectorMakeAbout => 'Các quy trình tự động của bạn trên Make';
 
   @override
   String get deedReadFileNow => 'Đang đọc tệp';
@@ -11754,7 +11757,7 @@ class WordsVi extends Words {
 
   @override
   String get searchWordsPhone =>
-      'gateway, cổng, port, mạng, trợ lý trên điện thoại này, chạy nền, luôn bật, pin, sạc, bộ sạc, chế độ máy chủ';
+      'gateway, cổng, port, mạng, trợ lý trên điện thoại này, chạy nền, luôn bật, pin, sạc, bộ sạc, chế độ máy chủ, khi nào liên lạc được với trợ lý, tắt màn hình, màn hình tắt';
 
   @override
   String get searchWordsConnections =>
@@ -11770,7 +11773,7 @@ class WordsVi extends Words {
 
   @override
   String get searchWordsServices =>
-      'MCP, công cụ, plugin, trình kết nối, tiện ích, tiện ích mở rộng, máy chủ';
+      'MCP, công cụ, dịch vụ, ứng dụng, plugin, trình kết nối, kết nối ứng dụng, tích hợp, tiện ích, tiện ích mở rộng, máy chủ, Notion, Todoist, GitHub, Jira, Canva, PayPal';
 
   @override
   String get searchWordsWebSearch =>
@@ -12042,11 +12045,11 @@ class WordsVi extends Words {
       'Trợ lý chỉ trả lời khi ứng dụng đang mở. Chạm để khởi động lại.';
 
   @override
-  String get serverNoSearch => 'Your agents can’t search the web';
+  String get serverNoSearch => 'Trợ lý không tìm được trên web';
 
   @override
   String get serverNoSearchWhy =>
-      'The search service is not set up completely. Choose another one or finish it.';
+      'Dịch vụ tìm kiếm chưa được thiết lập xong. Chọn dịch vụ khác hoặc hoàn tất thiết lập.';
 
   @override
   String get serverBatteryHeld => 'Android làm chậm ứng dụng này';
@@ -12382,20 +12385,20 @@ class WordsVi extends Words {
   String get serverSpaceUnknown => 'Điện thoại không cho biết';
 
   @override
-  String get servicesTitle => 'Dịch vụ';
+  String get servicesTitle => 'Trình kết nối';
 
   @override
-  String get servicesAdd => 'Kết nối dịch vụ';
+  String get servicesAdd => 'Thêm dịch vụ';
 
   @override
   String get servicesText =>
-      'Trợ lý có thể dùng công cụ của các dịch vụ này. Những gì trợ lý gửi đến dịch vụ sẽ rời khỏi điện thoại này.';
+      'Trợ lý dùng được các dịch vụ đã kết nối. Những gì trợ lý gửi đến dịch vụ sẽ rời khỏi điện thoại này.';
 
   @override
   String get servicesOff => 'Đã tắt';
 
   @override
-  String get servicesNotYet => 'Not connected yet';
+  String get servicesNotYet => 'Chưa kết nối';
 
   @override
   String get servicesConnecting => 'Đang kết nối…';
@@ -12758,7 +12761,7 @@ class WordsVi extends Words {
 
   @override
   String get servicesSearchAutoText =>
-      'Máy chủ của bạn, Brave hoặc Tavily nếu đã thiết lập, nếu chưa thì DuckDuckGo';
+      'Máy chủ của riêng bạn nếu có. Nếu không thì Brave hoặc Tavily khi đã thiết lập, và DuckDuckGo khi những dịch vụ đó không hoạt động';
 
   @override
   String get servicesSearchFree =>
@@ -13250,7 +13253,7 @@ class WordsVi extends Words {
 
   @override
   String get settingsCallsNone =>
-      'Với tài khoản Google Gemini, mô hình AI nghe trực tiếp giọng của bạn khi bạn nói chuyện với một trợ lý của điện thoại này, và bạn có thể ngắt lời.';
+      'Với tài khoản Google Gemini, mô hình AI nghe trực tiếp giọng của bạn khi bạn nói chuyện với một trợ lý của điện thoại này, và bạn có thể ngắt lời. Các tài khoản khác, kể cả gói ChatGPT, chưa hỗ trợ cuộc gọi trực tiếp.';
 
   @override
   String get settingsVoiceCannot => 'Điện thoại này không đọc to được.';
@@ -14106,7 +14109,7 @@ class WordsVi extends Words {
 
   @override
   String get settingsSetReachText =>
-      'Từ ứng dụng nhắn tin và các thiết bị khác của bạn, khi ứng dụng không ở trên màn hình.';
+      'Khi nào liên lạc được với trợ lý từ ứng dụng nhắn tin và các thiết bị khác của bạn, trong lúc ứng dụng không ở trên màn hình.';
 
   @override
   String get settingsSetCheaper => 'Dùng mô hình rẻ hơn khi pin gần hết';
@@ -14117,7 +14120,7 @@ class WordsVi extends Words {
 
   @override
   String get settingsSetReliabilityText =>
-      'Đây là về khoảng thời gian màn hình tắt. Không thay đổi gì nếu chỉ liên lạc được với trợ lý khi ứng dụng đang mở.';
+      'Mức độ ổn định khi liên lạc với trợ lý trong lúc màn hình tắt.';
 
   @override
   String get settingsSetReliabilityAuto =>
@@ -14357,7 +14360,7 @@ class WordsVi extends Words {
   String get toolsetAgentsMore => 'Tạo, thay đổi và xóa trợ lý';
 
   @override
-  String get toolsetServices => 'Dịch vụ';
+  String get toolsetServices => 'Trình kết nối';
 
   @override
   String get toolsetServicesMore =>

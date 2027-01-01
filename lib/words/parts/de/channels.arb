@@ -138,6 +138,8 @@
   "channelsMe": "Das bin ich",
   "channelsMeTitle": "Bist du das?",
   "channelsMeText": "Dieses Konto wird Besitzer: {name} auf {messenger}. Besitzer können erlauben, worum dein Agent bittet. Bestätige also nur, wenn es dein Konto ist.",
+  "channelsMeCode": "Jeder kann jeden beliebigen Namen wählen. Sieh in deinem eigenen Chat mit deinem Agenten nach: Der Code {code} muss auch dort stehen. Steht er nicht dort, ist es jemand anderes.",
+  "channelsMeSent": "Jeder kann jeden beliebigen Namen wählen. Sieh in deinem eigenen Chat mit deinem Agenten nach: Diese Nachricht muss auch dort stehen, von {time}. Steht sie nicht dort, ist es jemand anderes.",
   "channelsWhich": "Wer davon bist du?",
   "channelsWhichOn": "Welches Konto auf {messenger} ist deines?",
   "channelsWhichText": "Solange du das nicht sagst, behandelt dich dein Agent dort wie alle anderen.",
@@ -197,6 +199,9 @@
   "channelsFirstSlack": "Such die App in Slack unter Apps und schick ihr eine Nachricht. Sie erscheint dann hier. Tippe auf „Das bin ich“.",
   "channelsFirstSignal": "Schreib an seine Nummer, oder an „Notiz an mich“, wenn es deine eigene ist. Erscheint die Nachricht hier, tippe auf „Das bin ich“.",
   "channelsFirstWhatsapp": "Schreib von deinem eigenen Telefon eine beliebige Nachricht an diese Nummer. Sie erscheint dann hier. Tippe auf „Das bin ich“.",
+  "channelsFirstTelegram": "Öffne den Bot in Telegram und tippe dort auf „Starten“. Dein Agent weiß dann, dass du es bist. Wenn du Telegram auf einem anderen Gerät nutzt, schreib dem Bot dort eine beliebige Nachricht. Sie erscheint dann hier. Tippe auf „Das bin ich“.",
+  "channelsFirstLinkTitle": "Gehört {messenger} auf diesem Telefon dir?",
+  "channelsFirstLinkText": "{messenger} öffnet sich über einen Link. Wer damit auf „Starten“ tippt, wird Besitzer und kann erlauben, worum dein Agent bittet. Der Link funktioniert einmal und {minutes, plural, one{eine Minute} other{{minutes} Minuten}} lang. Gib ihn an niemanden weiter.",
   "channelsFirstOpen": "Bot in {messenger} öffnen",
   "channelsFirstSelf": "Schreibe deinem Agenten",
   "channelsFirstSelfText": "Öffne in WhatsApp den Chat mit dir selbst und schreibe dort. Dein Agent antwortet darin. Soll er auch anderen antworten, füge sie unten hinzu.",
@@ -277,7 +282,5 @@
   "channelsFaultNetwork": "Etwas in diesem Netzwerk antwortet anstelle von {messenger}. Versuche ein anderes Netzwerk.",
   "channelsOpenPage": "{messenger} öffnen",
   "channelsNamed": "{name} ({id})",
-  "channelsGroupSome": "{count, plural, =0{Nur Besitzer dürfen schreiben} one{Nur Besitzer und {count} Person dürfen schreiben} other{Nur Besitzer und {count} Personen dürfen schreiben}}",
-  "channelsMeCode": "Jeder kann jeden beliebigen Namen wählen. Sieh in deinem eigenen Chat mit deinem Agenten nach: Der Code {code} muss auch dort stehen. Steht er nicht dort, ist es jemand anderes.",
-  "channelsMeSent": "Jeder kann jeden beliebigen Namen wählen. Sieh in deinem eigenen Chat mit deinem Agenten nach: Diese Nachricht muss auch dort stehen, von {time}. Steht sie nicht dort, ist es jemand anderes."
+  "channelsGroupSome": "{count, plural, =0{Nur Besitzer dürfen schreiben} one{Nur Besitzer und {count} Person dürfen schreiben} other{Nur Besitzer und {count} Personen dürfen schreiben}}"
 }

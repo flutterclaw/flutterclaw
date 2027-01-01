@@ -138,6 +138,8 @@
   "channelsMe": "这是我",
   "channelsMeTitle": "这是你吗？",
   "channelsMeText": "此账户将成为所有者：{messenger} 上的 {name}。所有者可以批准智能体的请求，因此请仅在这是你自己的账户时确认。",
+  "channelsMeCode": "任何人都可以取任意名字。请查看你自己与智能体的对话：那里也必须有代码 {code}。如果没有，对方就是别人。",
+  "channelsMeSent": "任何人都可以取任意名字。请查看你自己与智能体的对话：那里也必须有这条消息（{time}）。如果没有，对方就是别人。",
   "channelsWhich": "哪一个是你？",
   "channelsWhichOn": "{messenger} 上哪个账户是你的？",
   "channelsWhichText": "在你指明之前，智能体会像对待其他人一样对待你。",
@@ -197,6 +199,9 @@
   "channelsFirstSlack": "在 Slack 的 Apps 下找到该应用并给它发消息。消息随后会显示在这里。点按“这是我”。",
   "channelsFirstSignal": "给它的号码发消息；如果是你自己的号码，则发到“备忘录”。消息显示在这里后，点按“这是我”。",
   "channelsFirstWhatsapp": "用你自己的手机给这个号码发任意一条消息。它随后会显示在这里。点按“这是我”。",
+  "channelsFirstTelegram": "在 Telegram 中打开机器人，然后按“开始”（START）。这样你的智能体就知道是你了。如果你在另一台设备上使用 Telegram，请在那里给机器人发任意一条消息。它随后会显示在这里。点按“这是我”。",
+  "channelsFirstLinkTitle": "本机上的 {messenger} 是你的吗？",
+  "channelsFirstLinkText": "{messenger} 会通过一个链接打开。谁用这个链接按下“开始”，谁就会成为所有者，可以批准智能体的请求。链接只能使用一次，{minutes, plural, other{{minutes} 分钟}}内有效。不要把它交给任何人。",
   "channelsFirstOpen": "在 {messenger} 中打开机器人",
   "channelsFirstSelf": "给你的智能体发消息",
   "channelsFirstSelfText": "在 WhatsApp 中打开与自己的对话，在那里发消息。你的智能体会在其中回复。如果它还应该回复其他人，请在下面添加他们。",
@@ -277,7 +282,5 @@
   "channelsFaultNetwork": "此网络中有某个东西在冒充 {messenger} 作答。请换一个网络。",
   "channelsOpenPage": "打开 {messenger}",
   "channelsNamed": "{name}（{id}）",
-  "channelsGroupSome": "{count, plural, =0{仅所有者可发消息} other{仅所有者和 {count} 人可发消息}}",
-  "channelsMeCode": "任何人都可以取任意名字。请查看你自己与智能体的对话：那里也必须有代码 {code}。如果没有，对方就是别人。",
-  "channelsMeSent": "任何人都可以取任意名字。请查看你自己与智能体的对话：那里也必须有这条消息（{time}）。如果没有，对方就是别人。"
+  "channelsGroupSome": "{count, plural, =0{仅所有者可发消息} other{仅所有者和 {count} 人可发消息}}"
 }

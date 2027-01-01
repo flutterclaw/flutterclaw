@@ -48,6 +48,8 @@
   "agentsRoutinePaused": "In pausa",
   "agentsRoutineFailed": "Ultima volta non riuscita",
   "agentsWho": "Chi è {name}",
+  "agentsAdvanced": "Avanzate",
+  "agentsAdvancedMore": "File, modello e cosa può fare",
   "agentsPersonality": "Personalità",
   "agentsPersonalityNone": "Non ancora scritta",
   "agentsPersonalityQuote": "“{text}”",
@@ -117,6 +119,8 @@
   "agentsModelOwn": "Un modello proprio",
   "agentsModelOwnMore": "Scegli un modello solo per questo agente",
   "agentsModelNoAccount": "A {name} serve un account presso un fornitore di IA.",
+  "agentsModelAdvanced": "Altri modelli che subentrano, compiti lunghi, stile delle risposte",
+  "agentsFallbackGone": "L’account di {model} non è collegato",
   "agentsFallbacks": "Se non risponde",
   "agentsFallbacksShared": "Come per tutti gli agenti",
   "agentsFallbacksSharedNever": "Nessun altro modello risponde al suo posto",
@@ -221,7 +225,7 @@
   "agentsRuleGone": "Regola rimossa",
   "agentsToolsHeader": "Strumenti",
   "agentsToolsPhone": "Cosa può usare {name} su questo telefono",
-  "agentsToolsServices": "Servizi",
+  "agentsToolsServices": "Connettori",
   "agentsToolsAsks": "{name} chiede comunque prima di guardare qualsiasi dato personale, a meno che tu non lo consenta sempre.",
   "agentsToolsLacking": "Manca qualcosa",
   "agentsToolsConnect": "Collega un servizio",
@@ -338,9 +342,5 @@
   "agentsFileEmpty": "Questo file è vuoto",
   "agentsFileCut": "Questo è solo l’inizio: {shown} di {size}.",
   "agentsFileLook": "Mostra {name} a schermo intero",
-  "agentsFileBroken": "Impossibile mostrare questa immagine",
-  "agentsAdvanced": "Avanzate",
-  "agentsAdvancedMore": "File, modello e cosa può fare",
-  "agentsModelAdvanced": "Altri modelli che subentrano, compiti lunghi, stile delle risposte",
-  "agentsFallbackGone": "L’account di {model} non è collegato"
+  "agentsFileBroken": "Impossibile mostrare questa immagine"
 }

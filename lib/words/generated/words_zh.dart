@@ -178,7 +178,7 @@ class WordsZh extends Words {
   String get accountsNeedsKey => '需要密钥';
 
   @override
-  String get accountsPlanShort => 'With the ChatGPT plan you have';
+  String get accountsPlanShort => '使用你已有的 ChatGPT 套餐';
 
   @override
   String get accountsPaidByUse => '按用量付费';
@@ -905,17 +905,17 @@ class WordsZh extends Words {
   String get accountsNeedsCreditOrFree => '如果账户还没有余额，请先充值，或使用下方的免费模型。';
 
   @override
-  String get accountsChoiceFree => 'Free';
+  String get accountsChoiceFree => '免费';
 
   @override
-  String get accountsChoiceBetter => 'Better';
+  String get accountsChoiceBetter => '更强';
 
   @override
-  String get accountsUseBetter => 'Use the better model';
+  String get accountsUseBetter => '使用更强的模型';
 
   @override
   String accountsModelNeedsCredit(String model, String company) {
-    return '$model needs credit at $company.';
+    return '使用 $model 需要在 $company 有余额。';
   }
 
   @override
@@ -2216,7 +2216,7 @@ class WordsZh extends Words {
   }
 
   @override
-  String get agentsToolsServices => '服务';
+  String get agentsToolsServices => '连接器';
 
   @override
   String agentsToolsAsks(String name) {
@@ -3991,11 +3991,11 @@ class WordsZh extends Words {
 
   @override
   String get channelsFirstTelegram =>
-      'Open the bot in Telegram and press Start there. Your agent then knows that it is you. If you use Telegram on another device, write any message to the bot there. It then appears here. Tap “This is me”.';
+      '在 Telegram 中打开机器人，然后按“开始”（START）。这样你的智能体就知道是你了。如果你在另一台设备上使用 Telegram，请在那里给机器人发任意一条消息。它随后会显示在这里。点按“这是我”。';
 
   @override
   String channelsFirstLinkTitle(String messenger) {
-    return 'Is $messenger on this phone yours?';
+    return '本机上的 $messenger 是你的吗？';
   }
 
   @override
@@ -4003,10 +4003,9 @@ class WordsZh extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: '$minutes minutes',
-      one: 'one minute',
+      other: '$minutes 分钟',
     );
-    return '$messenger opens with a link. Whoever presses Start with it becomes an owner, who can allow what your agent asks for. It works once and for $_temp0. Do not give it to anybody.';
+    return '$messenger 会通过一个链接打开。谁用这个链接按下“开始”，谁就会成为所有者，可以批准智能体的请求。链接只能使用一次，$_temp0内有效。不要把它交给任何人。';
   }
 
   @override
@@ -5728,326 +5727,318 @@ class WordsZh extends Words {
   String get chatsNewsWhatsapp => '继续使用 WhatsApp';
 
   @override
-  String get connectorSearch => 'Search connectors';
+  String get connectorSearch => '搜索连接器';
 
   @override
-  String get connectorConnected => 'Connected';
+  String get connectorConnected => '已连接';
 
   @override
-  String get connectorHere => 'Already on this phone';
+  String get connectorHere => '本机已有';
 
   @override
-  String get connectorMail => 'Gmail, Outlook, iCloud and others';
+  String get connectorMail => 'Gmail、Outlook、iCloud 等';
 
   @override
-  String get connectorCalendar => 'Calendar and contacts';
+  String get connectorCalendar => '日历和通讯录';
 
   @override
-  String get connectorCalendarText =>
-      'Also those of your Google account, if they are on this phone';
+  String get connectorCalendarText => '也包括你 Google 账户中的，前提是已同步到本机';
 
   @override
-  String get connectorMessengersText => 'To write with your agents from there';
+  String get connectorMessengersText => '在通讯应用中和你的智能体对话';
 
   @override
-  String get connectorKindNotes => 'Notes and documents';
+  String get connectorKindNotes => '笔记和文档';
 
   @override
-  String get connectorKindTasks => 'Tasks and projects';
+  String get connectorKindTasks => '任务和项目';
 
   @override
-  String get connectorKindMeetings => 'Meetings';
+  String get connectorKindMeetings => '会议';
 
   @override
-  String get connectorKindDesign => 'Design and websites';
+  String get connectorKindDesign => '设计和网站';
 
   @override
-  String get connectorKindBusiness => 'Sales and customers';
+  String get connectorKindBusiness => '销售和客户';
 
   @override
-  String get connectorKindShopping => 'Travel and shopping';
+  String get connectorKindShopping => '旅行和购物';
 
   @override
-  String get connectorKindDevelopment => 'For developers';
+  String get connectorKindDevelopment => '面向开发者';
 
   @override
-  String get connectorKindEverything => 'Many apps at once';
+  String get connectorKindEverything => '一次连接多个应用';
 
   @override
-  String get connectorOwn => 'Something else';
+  String get connectorOwn => '其他服务';
 
   @override
-  String get connectorOwnText => 'Any service with MCP, by its address';
+  String get connectorOwnText => '通过地址连接任何支持 MCP 的服务';
 
   @override
-  String get connectorNone =>
-      'There is no connector with this name yet. Zapier reaches thousands of other apps.';
+  String get connectorNone => '还没有这个名称的连接器。通过 Zapier 可以连接数千款其他应用。';
 
   @override
   String connectorTitle(String service) {
-    return 'Connect $service';
+    return '连接 $service';
   }
 
   @override
   String connectorSignInText(String service) {
-    return 'You sign in on the page of $service. Your agents never see your password.';
+    return '你在 $service 的页面上登录。你的智能体绝不会看到你的密码。';
   }
 
   @override
-  String get connectorOpenText => 'It needs no account.';
+  String get connectorOpenText => '无需账户。';
 
   @override
-  String get connectorLeaves =>
-      'Your agents can then use it. What they send there leaves this phone.';
+  String get connectorLeaves => '连接后，你的智能体就能使用它。它们发送到那里的内容会离开本机。';
 
   @override
   String connectorKeyText(String service) {
-    return '$service works with a key. Make one on its page, copy it and paste it here.';
+    return '$service 需要使用密钥。请在它的页面上创建密钥，复制后粘贴到这里。';
   }
 
   @override
-  String get connectorKeyKept => 'It stays in this phone’s secure storage.';
+  String get connectorKeyKept => '密钥保存在本机的安全存储中。';
 
   @override
-  String get connectorKeyPage => 'Open the page for keys';
+  String get connectorKeyPage => '打开密钥页面';
 
   @override
-  String get connectorSignIn => 'Sign in';
+  String get connectorSignIn => '登录';
 
   @override
-  String get connectorSignInAgain => 'Sign in again';
+  String get connectorSignInAgain => '重新登录';
 
   @override
-  String get connectorNeedsSignIn => 'Waits for you to sign in';
+  String get connectorNeedsSignIn => '等你登录';
 
   @override
-  String get connectorMoreAccess => 'Give it more access';
+  String get connectorMoreAccess => '授予更多权限';
 
   @override
-  String get connectorSignOut => 'Sign out';
+  String get connectorSignOut => '退出登录';
 
   @override
   String connectorSignOutTitle(String service) {
-    return 'Sign out of $service?';
+    return '退出 $service 的登录？';
   }
 
   @override
-  String get connectorSignOutText =>
-      'Your agents can’t use it until you sign in again.';
+  String get connectorSignOutText => '在你重新登录之前，智能体无法使用它。';
 
   @override
-  String get connectorSignedIn => 'Signed in';
+  String get connectorSignedIn => '已登录';
 
   @override
   String connectorEnded(String service) {
-    return 'Your sign-in at $service has ended';
+    return '你在 $service 上的登录已失效';
   }
 
   @override
-  String get connectorEndedText =>
-      'Services do this from time to time. Sign in again and everything goes on.';
+  String get connectorEndedText => '服务偶尔会这样。重新登录后，一切照常。';
 
   @override
   String connectorWants(String service) {
-    return '$service wants you to sign in';
+    return '$service 需要你登录';
   }
 
   @override
-  String get connectorStuck => 'Nothing happens?';
+  String get connectorStuck => '没有反应？';
 
   @override
   String connectorDone(String service) {
-    return '$service is connected';
+    return '$service 已连接';
   }
 
   @override
-  String get connectorDoneText =>
-      'All your agents can use it now. Just ask, in any chat.';
+  String get connectorDoneText => '现在你的所有智能体都能使用它。在任意对话中直接提出即可。';
 
   @override
-  String get connectorTry => 'Try it';
+  String get connectorTry => '试一下';
 
   @override
   String connectorTryText(String service) {
-    return 'What can you do for me with $service? Show me a few examples.';
+    return '你能用 $service 帮我做什么？给我举几个例子。';
   }
 
   @override
   String connectorDeclined(String service) {
-    return '$service did not let you in. Nothing has changed.';
+    return '$service 未允许访问。没有任何更改。';
   }
 
   @override
   String connectorNoAccess(String service) {
-    return 'You are signed in, but $service does not let your agents in. Your account or plan there may not include it.';
+    return '你已登录，但 $service 不允许你的智能体访问。你在那里的账户或套餐可能不包含此功能。';
   }
 
   @override
   String connectorSilent(String service) {
-    return 'You are signed in, but $service doesn’t answer right now. Your agents try again when they need it.';
+    return '你已登录，但 $service 目前没有响应。智能体需要时会再次尝试。';
   }
 
   @override
-  String get connectorTooLong => 'The sign-in took too long. Try again.';
+  String get connectorTooLong => '登录超时。请重试。';
 
   @override
   String connectorNotOffered(String service) {
-    return '$service has no sign-in for this app. It may work with a key from your account there.';
+    return '$service 不支持从此应用登录。用你在那里的账户创建的密钥或许可以连接。';
   }
 
   @override
-  String get connectorAll => 'All connectors';
+  String get connectorAll => '所有连接器';
 
   @override
-  String get connectorMore => 'Other connectors';
+  String get connectorMore => '其他连接器';
 
   @override
   String connectorAllWhy(String services) {
-    return '$services and more';
+    return '$services 等';
   }
 
   @override
-  String get connectorWhy =>
-      'Connect the apps you use, and your agents can work in them.';
+  String get connectorWhy => '连接你常用的应用，智能体就能在其中工作。';
 
   @override
-  String get connectorNotionAbout => 'Pages, notes and databases';
+  String get connectorNotionAbout => '页面、笔记和数据库';
 
   @override
-  String get connectorEvernoteAbout => 'Notes and notebooks';
+  String get connectorEvernoteAbout => '笔记和笔记本';
 
   @override
-  String get connectorAirtableAbout => 'Tables and lists';
+  String get connectorAirtableAbout => '表格和列表';
 
   @override
-  String get connectorCodaAbout => 'Documents and tables';
+  String get connectorCodaAbout => '文档和表格';
 
   @override
-  String get connectorMemAbout => 'Notes that sort themselves';
+  String get connectorMemAbout => '自动整理的笔记';
 
   @override
-  String get connectorReadwiseAbout => 'Highlights from books and articles';
+  String get connectorReadwiseAbout => '书籍和文章中的划线摘录';
 
   @override
-  String get connectorRaindropAbout => 'Saved links';
+  String get connectorRaindropAbout => '收藏的链接';
 
   @override
-  String get connectorTodoistAbout => 'To-do lists';
+  String get connectorTodoistAbout => '待办清单';
 
   @override
-  String get connectorTicktickAbout => 'To-dos and habits';
+  String get connectorTicktickAbout => '待办和习惯';
 
   @override
-  String get connectorClickupAbout => 'Tasks and projects of a team';
+  String get connectorClickupAbout => '团队的任务和项目';
 
   @override
-  String get connectorMondayAbout => 'Projects of a team';
+  String get connectorMondayAbout => '团队的项目';
 
   @override
-  String get connectorAtlassianAbout => 'Tasks and pages of a team';
+  String get connectorAtlassianAbout => '团队的任务和页面';
 
   @override
-  String get connectorLinearAbout => 'Tasks of a software team';
+  String get connectorLinearAbout => '软件团队的任务';
 
   @override
-  String get connectorSuperlistAbout => 'To-do lists and notes';
+  String get connectorSuperlistAbout => '待办清单和笔记';
 
   @override
-  String get connectorGranolaAbout => 'Notes from your meetings';
+  String get connectorGranolaAbout => '你的会议笔记';
 
   @override
-  String get connectorFirefliesAbout => 'What was said in your meetings';
+  String get connectorFirefliesAbout => '会议上说过的内容';
 
   @override
-  String get connectorCalAbout => 'People book time with you';
+  String get connectorCalAbout => '让别人预约你的时间';
 
   @override
-  String get connectorCanvaAbout => 'Designs, posters and slides';
+  String get connectorCanvaAbout => '设计、海报和幻灯片';
 
   @override
-  String get connectorMiroAbout => 'Boards for ideas and plans';
+  String get connectorMiroAbout => '构思和规划用的白板';
 
   @override
-  String get connectorWixAbout => 'Your website at Wix';
+  String get connectorWixAbout => '你在 Wix 上的网站';
 
   @override
-  String get connectorWebflowAbout => 'Your website at Webflow';
+  String get connectorWebflowAbout => '你在 Webflow 上的网站';
 
   @override
-  String get connectorMercadolibreAbout => 'Search products and sell';
+  String get connectorMercadolibreAbout => '搜索商品和开店销售';
 
   @override
-  String get connectorMercadopagoAbout => 'Payments and sales';
+  String get connectorMercadopagoAbout => '付款和销售';
 
   @override
-  String get connectorPaypalAbout => 'Payments and invoices';
+  String get connectorPaypalAbout => '付款和账单';
 
   @override
-  String get connectorStripeAbout => 'Payments of your business';
+  String get connectorStripeAbout => '你的业务收款';
 
   @override
-  String get connectorSquareAbout => 'Sales of your shop';
+  String get connectorSquareAbout => '你店铺的销售';
 
   @override
-  String get connectorMailchimpAbout => 'Newsletters and contacts';
+  String get connectorMailchimpAbout => '邮件简报和联系人';
 
   @override
-  String get connectorJotformAbout => 'Forms and their answers';
+  String get connectorJotformAbout => '表单及其回复';
 
   @override
-  String get connectorAttioAbout => 'Customers and deals';
+  String get connectorAttioAbout => '客户和交易';
 
   @override
-  String get connectorIntercomAbout => 'Questions from customers';
+  String get connectorIntercomAbout => '客户的提问';
 
   @override
-  String get connectorKiwiAbout => 'Find flights';
+  String get connectorKiwiAbout => '查找航班';
 
   @override
-  String get connectorTrivagoAbout => 'Find hotels';
+  String get connectorTrivagoAbout => '查找酒店';
 
   @override
-  String get connectorInstacartAbout => 'Shopping lists and recipes';
+  String get connectorInstacartAbout => '购物清单和食谱';
 
   @override
-  String get connectorGithubAbout => 'Code, issues and pull requests';
+  String get connectorGithubAbout => '代码、议题和拉取请求';
 
   @override
-  String get connectorGitlabAbout => 'Code and merge requests';
+  String get connectorGitlabAbout => '代码和合并请求';
 
   @override
-  String get connectorVercelAbout => 'Websites and their releases';
+  String get connectorVercelAbout => '网站及其发布';
 
   @override
-  String get connectorNetlifyAbout => 'Websites and their releases';
+  String get connectorNetlifyAbout => '网站及其发布';
 
   @override
-  String get connectorCloudflareAbout => 'Domains, sites and storage';
+  String get connectorCloudflareAbout => '域名、网站和存储';
 
   @override
-  String get connectorSupabaseAbout => 'Databases of your apps';
+  String get connectorSupabaseAbout => '你的应用的数据库';
 
   @override
-  String get connectorNeonAbout => 'Databases of your apps';
+  String get connectorNeonAbout => '你的应用的数据库';
 
   @override
-  String get connectorSentryAbout => 'Errors in your apps';
+  String get connectorSentryAbout => '你的应用中的错误';
 
   @override
-  String get connectorPosthogAbout => 'How people use your apps';
+  String get connectorPosthogAbout => '用户如何使用你的应用';
 
   @override
-  String get connectorHuggingfaceAbout => 'AI models and data';
+  String get connectorHuggingfaceAbout => 'AI 模型和数据';
 
   @override
-  String get connectorDeepwikiAbout => 'Questions about open code';
+  String get connectorDeepwikiAbout => '关于开源代码的问题';
 
   @override
-  String get connectorZapierAbout =>
-      'Thousands of other apps, such as Google Drive';
+  String get connectorZapierAbout => '数千款其他应用，例如 Google 云端硬盘';
 
   @override
-  String get connectorMakeAbout => 'Your automations at Make';
+  String get connectorMakeAbout => '你在 Make 上的自动化流程';
 
   @override
   String get deedReadFileNow => '正在读取文件';
@@ -11311,7 +11302,7 @@ class WordsZh extends Words {
 
   @override
   String get searchWordsPhone =>
-      '网关, 端口, 网络, 本机上的智能体, 后台, 始终回复, 电池, 充电器, 服务器模式';
+      '网关, 端口, 网络, 本机上的智能体, 后台, 始终回复, 始终在线, 电池, 电量, 充电器, 服务器模式, 何时可访问智能体, 屏幕关闭, 熄屏, 锁屏';
 
   @override
   String get searchWordsConnections =>
@@ -11326,7 +11317,8 @@ class WordsZh extends Words {
       '邮件, 电子邮件, mail, Gmail, iCloud, Yahoo, GMX, Outlook, IMAP, SMTP, 收件箱, 账户, 密码';
 
   @override
-  String get searchWordsServices => 'MCP, 工具, 插件, 连接器, 扩展, 服务器';
+  String get searchWordsServices =>
+      'MCP, 工具, 服务, 应用, 插件, 连接器, 集成, 扩展, 第三方应用, 服务器, Notion, Todoist, GitHub, Jira, Canva, PayPal';
 
   @override
   String get searchWordsWebSearch =>
@@ -11569,11 +11561,10 @@ class WordsZh extends Words {
   String get serverStoppedWhy => '它们只在应用打开时回复。点按即可重新启动。';
 
   @override
-  String get serverNoSearch => 'Your agents can’t search the web';
+  String get serverNoSearch => '你的智能体无法联网搜索';
 
   @override
-  String get serverNoSearchWhy =>
-      'The search service is not set up completely. Choose another one or finish it.';
+  String get serverNoSearchWhy => '搜索服务尚未设置完成。请选择其他服务或完成设置。';
 
   @override
   String get serverBatteryHeld => 'Android 限制了本应用';
@@ -11895,19 +11886,19 @@ class WordsZh extends Words {
   String get serverSpaceUnknown => '手机未提供信息';
 
   @override
-  String get servicesTitle => '服务';
+  String get servicesTitle => '连接器';
 
   @override
-  String get servicesAdd => '连接服务';
+  String get servicesAdd => '添加服务';
 
   @override
-  String get servicesText => '你的智能体可以使用这些服务的工具。发送给服务的内容会离开本机。';
+  String get servicesText => '你的智能体可以使用已连接的服务。它们发送给服务的内容会离开本机。';
 
   @override
   String get servicesOff => '已关闭';
 
   @override
-  String get servicesNotYet => 'Not connected yet';
+  String get servicesNotYet => '尚未连接';
 
   @override
   String get servicesConnecting => '正在连接…';
@@ -12245,7 +12236,7 @@ class WordsZh extends Words {
 
   @override
   String get servicesSearchAutoText =>
-      '优先使用已设置的自有服务器、Brave 或 Tavily，否则用 DuckDuckGo';
+      '如有自己的服务器则优先使用，否则使用已设置的 Brave 或 Tavily；它们无法使用时改用 DuckDuckGo';
 
   @override
   String get servicesSearchFree => '无需密钥。智能体搜索频繁时可能被拒绝';
@@ -12710,7 +12701,7 @@ class WordsZh extends Words {
 
   @override
   String get settingsCallsNone =>
-      '使用 Google Gemini 账户时，当你与本机的智能体交谈，AI 模型会直接听到你的声音，你可以打断它。';
+      '使用 Google Gemini 账户时，当你与本机的智能体交谈，AI 模型会直接听到你的声音，你可以打断它。其他账户（包括 ChatGPT 套餐）暂不支持实时通话。';
 
   @override
   String get settingsVoiceCannot => '本机无法朗读。';
@@ -13517,7 +13508,7 @@ class WordsZh extends Words {
   String get settingsSetRoutinesText => '关闭后，本机上的定时任务不会自行启动。';
 
   @override
-  String get settingsSetReachText => '应用不在屏幕上时，通过通讯应用和你的其他设备访问。';
+  String get settingsSetReachText => '应用不在屏幕上时，何时可以通过通讯应用和你的其他设备访问智能体。';
 
   @override
   String get settingsSetCheaper => '电量即将耗尽时使用更便宜的模型';
@@ -13527,8 +13518,7 @@ class WordsZh extends Words {
       '电量为 10 % 及以下且未接充电器时，如果没有人在应用中等待，将由更便宜的模型回复消息和运行定时任务。它必须能做同样的事。';
 
   @override
-  String get settingsSetReliabilityText =>
-      '这里指屏幕关闭期间的情况。如果智能体只在应用打开时可访问，此项没有任何影响。';
+  String get settingsSetReliabilityText => '屏幕关闭时，能否稳定地访问智能体。';
 
   @override
   String get settingsSetReliabilityAuto =>
@@ -13758,7 +13748,7 @@ class WordsZh extends Words {
   String get toolsetAgentsMore => '创建、更改和删除智能体';
 
   @override
-  String get toolsetServices => '服务';
+  String get toolsetServices => '连接器';
 
   @override
   String get toolsetServicesMore => '连接带来更多工具的服务，以及移除它们';

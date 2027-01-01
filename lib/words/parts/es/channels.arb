@@ -138,6 +138,8 @@
   "channelsMe": "Soy yo",
   "channelsMeTitle": "¿Eres tú?",
   "channelsMeText": "Esta cuenta pasa a ser propietaria: {name} en {messenger}. Los propietarios pueden permitir lo que pide tu agente, así que confírmalo solo si la cuenta es tuya.",
+  "channelsMeCode": "Cualquiera puede ponerse cualquier nombre. Mira en tu propio chat con tu agente: ahí también debe estar el código {code}. Si no está, es otra persona.",
+  "channelsMeSent": "Cualquiera puede ponerse cualquier nombre. Mira en tu propio chat con tu agente: ahí también debe estar este mensaje, de {time}. Si no está, es otra persona.",
   "channelsWhich": "¿Cuál de estas personas eres tú?",
   "channelsWhichOn": "¿Qué cuenta de {messenger} es la tuya?",
   "channelsWhichText": "Hasta que lo digas, tu agente te trata como a todos los demás que escriben ahí.",
@@ -197,6 +199,9 @@
   "channelsFirstSlack": "Busca la app en Apps, dentro de Slack, y envíale un mensaje. Después aparecerá aquí. Toca “Soy yo”.",
   "channelsFirstSignal": "Escribe a su número, o en Notas privadas si el número es el tuyo. Si el mensaje aparece aquí, toca “Soy yo”.",
   "channelsFirstWhatsapp": "Desde tu propio teléfono, escribe cualquier mensaje a este número. Entonces aparece aquí. Toca “Soy yo”.",
+  "channelsFirstTelegram": "Abre el bot en Telegram y toca “Iniciar”. Así tu agente sabe que eres tú. Si usas Telegram en otro dispositivo, escríbele allí cualquier mensaje al bot. Después aparecerá aquí. Toca “Soy yo”.",
+  "channelsFirstLinkTitle": "¿Es tuya la cuenta de {messenger} de este teléfono?",
+  "channelsFirstLinkText": "{messenger} se abre con un enlace. Quien toque “Iniciar” con ese enlace pasa a ser propietario y puede permitir lo que pide tu agente. El enlace funciona una sola vez y durante {minutes, plural, one{un minuto} other{{minutes} minutos}}. No se lo des a nadie.",
   "channelsFirstOpen": "Abrir el bot en {messenger}",
   "channelsFirstSelf": "Escribe a tu agente",
   "channelsFirstSelfText": "En WhatsApp, abre el chat contigo y escribe allí. Tu agente responde en él. Si también debe responder a otras personas, agrégalas abajo.",
@@ -277,7 +282,5 @@
   "channelsFaultNetwork": "Algo en esta red responde en lugar de {messenger}. Prueba con otra red.",
   "channelsOpenPage": "Abrir {messenger}",
   "channelsNamed": "{name} ({id})",
-  "channelsGroupSome": "{count, plural, =0{Solo los propietarios pueden escribir} one{Solo los propietarios y 1 persona pueden escribir} other{Solo los propietarios y {count} personas pueden escribir}}",
-  "channelsMeCode": "Cualquiera puede ponerse cualquier nombre. Mira en tu propio chat con tu agente: ahí también debe estar el código {code}. Si no está, es otra persona.",
-  "channelsMeSent": "Cualquiera puede ponerse cualquier nombre. Mira en tu propio chat con tu agente: ahí también debe estar este mensaje, de {time}. Si no está, es otra persona."
+  "channelsGroupSome": "{count, plural, =0{Solo los propietarios pueden escribir} one{Solo los propietarios y 1 persona pueden escribir} other{Solo los propietarios y {count} personas pueden escribir}}"
 }

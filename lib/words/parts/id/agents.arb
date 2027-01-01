@@ -48,6 +48,8 @@
   "agentsRoutinePaused": "Dijeda",
   "agentsRoutineFailed": "Terakhir gagal",
   "agentsWho": "Siapa {name}",
+  "agentsAdvanced": "Lanjutan",
+  "agentsAdvancedMore": "File, model, dan apa yang boleh dilakukan",
   "agentsPersonality": "Kepribadian",
   "agentsPersonalityNone": "Belum ditulis",
   "agentsPersonalityQuote": "“{text}”",
@@ -117,6 +119,8 @@
   "agentsModelOwn": "Model sendiri",
   "agentsModelOwnMore": "Pilih model khusus untuk agen ini",
   "agentsModelNoAccount": "{name} butuh akun di penyedia AI.",
+  "agentsModelAdvanced": "Model pengganti lain, tugas panjang, gaya jawaban",
+  "agentsFallbackGone": "Akun untuk {model} tidak terhubung",
   "agentsFallbacks": "Jika model tidak menjawab",
   "agentsFallbacksShared": "Seperti untuk semua agen",
   "agentsFallbacksSharedNever": "Tidak ada model lain yang mengambil alih",
@@ -221,7 +225,7 @@
   "agentsRuleGone": "Aturan dihapus",
   "agentsToolsHeader": "Alat",
   "agentsToolsPhone": "Yang bisa dipakai {name} di ponsel ini",
-  "agentsToolsServices": "Layanan",
+  "agentsToolsServices": "Konektor",
   "agentsToolsAsks": "{name} tetap bertanya sebelum melihat hal pribadi, kecuali jika Anda selalu mengizinkannya.",
   "agentsToolsLacking": "Perlu disiapkan dulu",
   "agentsToolsConnect": "Hubungkan layanan",
@@ -338,9 +342,5 @@
   "agentsFileEmpty": "File ini kosong",
   "agentsFileCut": "Ini baru bagian awalnya: {shown} dari {size}.",
   "agentsFileLook": "Tampilkan {name} dalam layar penuh",
-  "agentsFileBroken": "Gambar ini tidak bisa ditampilkan",
-  "agentsAdvanced": "Lanjutan",
-  "agentsAdvancedMore": "File, model, dan apa yang boleh dilakukan",
-  "agentsModelAdvanced": "Model pengganti lain, tugas panjang, gaya jawaban",
-  "agentsFallbackGone": "Akun untuk {model} tidak terhubung"
+  "agentsFileBroken": "Gambar ini tidak bisa ditampilkan"
 }

@@ -180,7 +180,7 @@ class WordsKo extends Words {
   String get accountsNeedsKey => '키 필요';
 
   @override
-  String get accountsPlanShort => 'With the ChatGPT plan you have';
+  String get accountsPlanShort => '이미 쓰는 ChatGPT 요금제로 이용';
 
   @override
   String get accountsPaidByUse => '사용한 만큼 결제';
@@ -921,17 +921,17 @@ class WordsKo extends Words {
       '계정에 아직 크레딧이 없다면 시작하기 전에 충전하거나 아래의 무료 모델을 사용하세요.';
 
   @override
-  String get accountsChoiceFree => 'Free';
+  String get accountsChoiceFree => '무료';
 
   @override
-  String get accountsChoiceBetter => 'Better';
+  String get accountsChoiceBetter => '고성능';
 
   @override
-  String get accountsUseBetter => 'Use the better model';
+  String get accountsUseBetter => '고성능 모델 사용';
 
   @override
   String accountsModelNeedsCredit(String model, String company) {
-    return '$model needs credit at $company.';
+    return '$model 모델을 쓰려면 $company 크레딧이 필요해요.';
   }
 
   @override
@@ -2262,7 +2262,7 @@ class WordsKo extends Words {
   }
 
   @override
-  String get agentsToolsServices => '서비스';
+  String get agentsToolsServices => '커넥터';
 
   @override
   String agentsToolsAsks(String name) {
@@ -4074,11 +4074,11 @@ class WordsKo extends Words {
 
   @override
   String get channelsFirstTelegram =>
-      'Open the bot in Telegram and press Start there. Your agent then knows that it is you. If you use Telegram on another device, write any message to the bot there. It then appears here. Tap “This is me”.';
+      'Telegram에서 봇을 열고 “시작”을 누르세요. 그러면 에이전트가 나를 알아봐요. 다른 기기에서 Telegram을 쓴다면 그 기기에서 봇에게 아무 메시지나 보내세요. 그러면 여기에 표시돼요. “나예요”를 탭하세요.';
 
   @override
   String channelsFirstLinkTitle(String messenger) {
-    return 'Is $messenger on this phone yours?';
+    return '이 휴대폰의 $messenger 계정이 내 것인가요?';
   }
 
   @override
@@ -4086,10 +4086,9 @@ class WordsKo extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: '$minutes minutes',
-      one: 'one minute',
+      other: '$minutes분',
     );
-    return '$messenger opens with a link. Whoever presses Start with it becomes an owner, who can allow what your agent asks for. It works once and for $_temp0. Do not give it to anybody.';
+    return '$messenger 앱이 링크로 열려요. 이 링크로 “시작”을 누르는 사람은 소유자가 되고, 에이전트가 요청하는 일을 허용할 수 있어요. 링크는 $_temp0 동안 한 번만 쓸 수 있어요. 누구에게도 주지 마세요.';
   }
 
   @override
@@ -5830,326 +5829,320 @@ class WordsKo extends Words {
   String get chatsNewsWhatsapp => 'WhatsApp 계속 쓰기';
 
   @override
-  String get connectorSearch => 'Search connectors';
+  String get connectorSearch => '커넥터 검색';
 
   @override
-  String get connectorConnected => 'Connected';
+  String get connectorConnected => '연결됨';
 
   @override
-  String get connectorHere => 'Already on this phone';
+  String get connectorHere => '이미 이 휴대폰에 있음';
 
   @override
-  String get connectorMail => 'Gmail, Outlook, iCloud and others';
+  String get connectorMail => 'Gmail, Outlook, iCloud 등';
 
   @override
-  String get connectorCalendar => 'Calendar and contacts';
+  String get connectorCalendar => '캘린더 및 연락처';
 
   @override
-  String get connectorCalendarText =>
-      'Also those of your Google account, if they are on this phone';
+  String get connectorCalendarText => '이 휴대폰에 있다면 Google 계정의 캘린더와 연락처도 포함돼요';
 
   @override
-  String get connectorMessengersText => 'To write with your agents from there';
+  String get connectorMessengersText => '메신저에서 에이전트와 대화하기';
 
   @override
-  String get connectorKindNotes => 'Notes and documents';
+  String get connectorKindNotes => '메모 및 문서';
 
   @override
-  String get connectorKindTasks => 'Tasks and projects';
+  String get connectorKindTasks => '할 일 및 프로젝트';
 
   @override
-  String get connectorKindMeetings => 'Meetings';
+  String get connectorKindMeetings => '회의';
 
   @override
-  String get connectorKindDesign => 'Design and websites';
+  String get connectorKindDesign => '디자인 및 웹사이트';
 
   @override
-  String get connectorKindBusiness => 'Sales and customers';
+  String get connectorKindBusiness => '판매 및 고객';
 
   @override
-  String get connectorKindShopping => 'Travel and shopping';
+  String get connectorKindShopping => '여행 및 쇼핑';
 
   @override
-  String get connectorKindDevelopment => 'For developers';
+  String get connectorKindDevelopment => '개발자용';
 
   @override
-  String get connectorKindEverything => 'Many apps at once';
+  String get connectorKindEverything => '여러 앱을 한 번에';
 
   @override
-  String get connectorOwn => 'Something else';
+  String get connectorOwn => '다른 서비스';
 
   @override
-  String get connectorOwnText => 'Any service with MCP, by its address';
+  String get connectorOwnText => 'MCP를 지원하는 서비스를 주소로 연결';
 
   @override
   String get connectorNone =>
-      'There is no connector with this name yet. Zapier reaches thousands of other apps.';
+      '이 이름의 커넥터는 아직 없어요. Zapier를 쓰면 다른 앱 수천 개와 연결할 수 있어요.';
 
   @override
   String connectorTitle(String service) {
-    return 'Connect $service';
+    return '$service 연결';
   }
 
   @override
   String connectorSignInText(String service) {
-    return 'You sign in on the page of $service. Your agents never see your password.';
+    return '$service 페이지에서 로그인해요. 에이전트는 내 비밀번호를 절대 볼 수 없어요.';
   }
 
   @override
-  String get connectorOpenText => 'It needs no account.';
+  String get connectorOpenText => '계정이 필요 없어요.';
 
   @override
   String get connectorLeaves =>
-      'Your agents can then use it. What they send there leaves this phone.';
+      '연결하면 에이전트가 이 서비스를 사용할 수 있어요. 에이전트가 서비스에 보내는 내용은 이 휴대폰 밖으로 나가요.';
 
   @override
   String connectorKeyText(String service) {
-    return '$service works with a key. Make one on its page, copy it and paste it here.';
+    return '$service 연결에는 키가 필요해요. 해당 페이지에서 키를 만들어 복사한 다음 여기에 붙여넣으세요.';
   }
 
   @override
-  String get connectorKeyKept => 'It stays in this phone’s secure storage.';
+  String get connectorKeyKept => '키는 이 휴대폰의 보안 저장소에 보관돼요.';
 
   @override
-  String get connectorKeyPage => 'Open the page for keys';
+  String get connectorKeyPage => '키 페이지 열기';
 
   @override
-  String get connectorSignIn => 'Sign in';
+  String get connectorSignIn => '로그인';
 
   @override
-  String get connectorSignInAgain => 'Sign in again';
+  String get connectorSignInAgain => '다시 로그인';
 
   @override
-  String get connectorNeedsSignIn => 'Waits for you to sign in';
+  String get connectorNeedsSignIn => '로그인을 기다리는 중';
 
   @override
-  String get connectorMoreAccess => 'Give it more access';
+  String get connectorMoreAccess => '권한 더 주기';
 
   @override
-  String get connectorSignOut => 'Sign out';
+  String get connectorSignOut => '로그아웃';
 
   @override
   String connectorSignOutTitle(String service) {
-    return 'Sign out of $service?';
+    return '$service에서 로그아웃할까요?';
   }
 
   @override
-  String get connectorSignOutText =>
-      'Your agents can’t use it until you sign in again.';
+  String get connectorSignOutText => '다시 로그인할 때까지 에이전트가 이 서비스를 사용할 수 없어요.';
 
   @override
-  String get connectorSignedIn => 'Signed in';
+  String get connectorSignedIn => '로그인됨';
 
   @override
   String connectorEnded(String service) {
-    return 'Your sign-in at $service has ended';
+    return '$service 로그인이 만료됐어요';
   }
 
   @override
-  String get connectorEndedText =>
-      'Services do this from time to time. Sign in again and everything goes on.';
+  String get connectorEndedText => '서비스에서 가끔 있는 일이에요. 다시 로그인하면 전처럼 계속 쓸 수 있어요.';
 
   @override
   String connectorWants(String service) {
-    return '$service wants you to sign in';
+    return '$service에 로그인해야 해요';
   }
 
   @override
-  String get connectorStuck => 'Nothing happens?';
+  String get connectorStuck => '진행되지 않나요?';
 
   @override
   String connectorDone(String service) {
-    return '$service is connected';
+    return '$service 연결됨';
   }
 
   @override
-  String get connectorDoneText =>
-      'All your agents can use it now. Just ask, in any chat.';
+  String get connectorDoneText => '이제 모든 에이전트가 사용할 수 있어요. 어느 채팅에서든 요청해 보세요.';
 
   @override
-  String get connectorTry => 'Try it';
+  String get connectorTry => '써 보기';
 
   @override
   String connectorTryText(String service) {
-    return 'What can you do for me with $service? Show me a few examples.';
+    return '$service에서 나를 위해 뭘 해 줄 수 있어? 예를 몇 가지 보여 줘.';
   }
 
   @override
   String connectorDeclined(String service) {
-    return '$service did not let you in. Nothing has changed.';
+    return '$service에서 접근이 허용되지 않았어요. 바뀐 것은 없어요.';
   }
 
   @override
   String connectorNoAccess(String service) {
-    return 'You are signed in, but $service does not let your agents in. Your account or plan there may not include it.';
+    return '로그인했지만 $service에서 에이전트의 접근을 허용하지 않아요. 내 계정이나 요금제에 이 기능이 포함되지 않았을 수 있어요.';
   }
 
   @override
   String connectorSilent(String service) {
-    return 'You are signed in, but $service doesn’t answer right now. Your agents try again when they need it.';
+    return '로그인했지만 지금은 $service에서 응답이 없어요. 에이전트가 이 서비스를 써야 할 때 다시 시도해요.';
   }
 
   @override
-  String get connectorTooLong => 'The sign-in took too long. Try again.';
+  String get connectorTooLong => '로그인 시간이 너무 오래 걸렸어요. 다시 시도하세요.';
 
   @override
   String connectorNotOffered(String service) {
-    return '$service has no sign-in for this app. It may work with a key from your account there.';
+    return '$service에서는 이 앱으로 로그인할 수 없어요. 그곳의 내 계정에서 만든 키로는 연결될 수도 있어요.';
   }
 
   @override
-  String get connectorAll => 'All connectors';
+  String get connectorAll => '모든 커넥터';
 
   @override
-  String get connectorMore => 'Other connectors';
+  String get connectorMore => '다른 커넥터';
 
   @override
   String connectorAllWhy(String services) {
-    return '$services and more';
+    return '$services 등';
   }
 
   @override
-  String get connectorWhy =>
-      'Connect the apps you use, and your agents can work in them.';
+  String get connectorWhy => '자주 쓰는 앱을 연결하면 에이전트가 그 안에서 일할 수 있어요.';
 
   @override
-  String get connectorNotionAbout => 'Pages, notes and databases';
+  String get connectorNotionAbout => '페이지, 메모, 데이터베이스';
 
   @override
-  String get connectorEvernoteAbout => 'Notes and notebooks';
+  String get connectorEvernoteAbout => '노트 및 노트북';
 
   @override
-  String get connectorAirtableAbout => 'Tables and lists';
+  String get connectorAirtableAbout => '표 및 목록';
 
   @override
-  String get connectorCodaAbout => 'Documents and tables';
+  String get connectorCodaAbout => '문서 및 표';
 
   @override
-  String get connectorMemAbout => 'Notes that sort themselves';
+  String get connectorMemAbout => '저절로 정리되는 메모';
 
   @override
-  String get connectorReadwiseAbout => 'Highlights from books and articles';
+  String get connectorReadwiseAbout => '책과 글의 하이라이트';
 
   @override
-  String get connectorRaindropAbout => 'Saved links';
+  String get connectorRaindropAbout => '저장한 링크';
 
   @override
-  String get connectorTodoistAbout => 'To-do lists';
+  String get connectorTodoistAbout => '할 일 목록';
 
   @override
-  String get connectorTicktickAbout => 'To-dos and habits';
+  String get connectorTicktickAbout => '할 일 및 습관';
 
   @override
-  String get connectorClickupAbout => 'Tasks and projects of a team';
+  String get connectorClickupAbout => '팀의 작업과 프로젝트';
 
   @override
-  String get connectorMondayAbout => 'Projects of a team';
+  String get connectorMondayAbout => '팀의 프로젝트';
 
   @override
-  String get connectorAtlassianAbout => 'Tasks and pages of a team';
+  String get connectorAtlassianAbout => '팀의 작업과 페이지';
 
   @override
-  String get connectorLinearAbout => 'Tasks of a software team';
+  String get connectorLinearAbout => '소프트웨어 팀의 작업';
 
   @override
-  String get connectorSuperlistAbout => 'To-do lists and notes';
+  String get connectorSuperlistAbout => '할 일 목록 및 메모';
 
   @override
-  String get connectorGranolaAbout => 'Notes from your meetings';
+  String get connectorGranolaAbout => '내 회의 메모';
 
   @override
-  String get connectorFirefliesAbout => 'What was said in your meetings';
+  String get connectorFirefliesAbout => '회의에서 나온 이야기';
 
   @override
-  String get connectorCalAbout => 'People book time with you';
+  String get connectorCalAbout => '나와의 일정 예약받기';
 
   @override
-  String get connectorCanvaAbout => 'Designs, posters and slides';
+  String get connectorCanvaAbout => '디자인, 포스터, 슬라이드';
 
   @override
-  String get connectorMiroAbout => 'Boards for ideas and plans';
+  String get connectorMiroAbout => '아이디어와 계획을 위한 보드';
 
   @override
-  String get connectorWixAbout => 'Your website at Wix';
+  String get connectorWixAbout => 'Wix로 만든 내 웹사이트';
 
   @override
-  String get connectorWebflowAbout => 'Your website at Webflow';
+  String get connectorWebflowAbout => 'Webflow로 만든 내 웹사이트';
 
   @override
-  String get connectorMercadolibreAbout => 'Search products and sell';
+  String get connectorMercadolibreAbout => '상품 검색 및 판매';
 
   @override
-  String get connectorMercadopagoAbout => 'Payments and sales';
+  String get connectorMercadopagoAbout => '결제 및 매출';
 
   @override
-  String get connectorPaypalAbout => 'Payments and invoices';
+  String get connectorPaypalAbout => '결제 및 청구서';
 
   @override
-  String get connectorStripeAbout => 'Payments of your business';
+  String get connectorStripeAbout => '내 사업의 결제';
 
   @override
-  String get connectorSquareAbout => 'Sales of your shop';
+  String get connectorSquareAbout => '내 가게의 매출';
 
   @override
-  String get connectorMailchimpAbout => 'Newsletters and contacts';
+  String get connectorMailchimpAbout => '뉴스레터 및 연락처';
 
   @override
-  String get connectorJotformAbout => 'Forms and their answers';
+  String get connectorJotformAbout => '설문 양식 및 응답';
 
   @override
-  String get connectorAttioAbout => 'Customers and deals';
+  String get connectorAttioAbout => '고객 및 거래';
 
   @override
-  String get connectorIntercomAbout => 'Questions from customers';
+  String get connectorIntercomAbout => '고객 문의';
 
   @override
-  String get connectorKiwiAbout => 'Find flights';
+  String get connectorKiwiAbout => '항공편 찾기';
 
   @override
-  String get connectorTrivagoAbout => 'Find hotels';
+  String get connectorTrivagoAbout => '호텔 찾기';
 
   @override
-  String get connectorInstacartAbout => 'Shopping lists and recipes';
+  String get connectorInstacartAbout => '장보기 목록 및 레시피';
 
   @override
-  String get connectorGithubAbout => 'Code, issues and pull requests';
+  String get connectorGithubAbout => '코드, 이슈, 풀 리퀘스트';
 
   @override
-  String get connectorGitlabAbout => 'Code and merge requests';
+  String get connectorGitlabAbout => '코드 및 머지 리퀘스트';
 
   @override
-  String get connectorVercelAbout => 'Websites and their releases';
+  String get connectorVercelAbout => '웹사이트 및 배포';
 
   @override
-  String get connectorNetlifyAbout => 'Websites and their releases';
+  String get connectorNetlifyAbout => '웹사이트 및 배포';
 
   @override
-  String get connectorCloudflareAbout => 'Domains, sites and storage';
+  String get connectorCloudflareAbout => '도메인, 사이트, 저장 공간';
 
   @override
-  String get connectorSupabaseAbout => 'Databases of your apps';
+  String get connectorSupabaseAbout => '내 앱의 데이터베이스';
 
   @override
-  String get connectorNeonAbout => 'Databases of your apps';
+  String get connectorNeonAbout => '내 앱의 데이터베이스';
 
   @override
-  String get connectorSentryAbout => 'Errors in your apps';
+  String get connectorSentryAbout => '내 앱의 오류';
 
   @override
-  String get connectorPosthogAbout => 'How people use your apps';
+  String get connectorPosthogAbout => '사람들이 내 앱을 쓰는 방식';
 
   @override
-  String get connectorHuggingfaceAbout => 'AI models and data';
+  String get connectorHuggingfaceAbout => 'AI 모델 및 데이터';
 
   @override
-  String get connectorDeepwikiAbout => 'Questions about open code';
+  String get connectorDeepwikiAbout => '오픈소스 코드에 관한 질문';
 
   @override
-  String get connectorZapierAbout =>
-      'Thousands of other apps, such as Google Drive';
+  String get connectorZapierAbout => 'Google Drive 등 다른 앱 수천 개';
 
   @override
-  String get connectorMakeAbout => 'Your automations at Make';
+  String get connectorMakeAbout => 'Make에서 만든 내 자동화';
 
   @override
   String get deedReadFileNow => '파일 읽는 중';
@@ -11493,7 +11486,7 @@ class WordsKo extends Words {
 
   @override
   String get searchWordsPhone =>
-      '게이트웨이, 포트, 네트워크, 이 휴대폰의 에이전트, 백그라운드, 항상 켜기, 항상 답하기, 배터리, 충전기, 서버 모드';
+      '게이트웨이, 포트, 네트워크, 이 휴대폰의 에이전트, 백그라운드, 항상 켜기, 항상 답하기, 배터리, 충전기, 서버 모드, 에이전트에 연결할 수 있는 시간, 화면 꺼짐, 화면 끄기';
 
   @override
   String get searchWordsConnections =>
@@ -11508,7 +11501,8 @@ class WordsKo extends Words {
       '메일, 이메일, mail, Gmail, iCloud, Yahoo, GMX, Outlook, IMAP, SMTP, 받은편지함, 계정, 비밀번호';
 
   @override
-  String get searchWordsServices => 'MCP, 도구, 플러그인, 커넥터, 확장 프로그램, 서버';
+  String get searchWordsServices =>
+      'MCP, 도구, 서비스, 앱, 플러그인, 커넥터, 연동, 앱 연동, 통합, 확장 프로그램, 서버, Notion, 노션, Todoist, GitHub, 깃허브, Jira, 지라, Canva, 캔바, PayPal, 페이팔';
 
   @override
   String get searchWordsWebSearch =>
@@ -11762,11 +11756,11 @@ class WordsKo extends Words {
   String get serverStoppedWhy => '앱이 열려 있을 때만 답해요. 탭하면 다시 시작해요.';
 
   @override
-  String get serverNoSearch => 'Your agents can’t search the web';
+  String get serverNoSearch => '에이전트가 웹을 검색할 수 없어요';
 
   @override
   String get serverNoSearchWhy =>
-      'The search service is not set up completely. Choose another one or finish it.';
+      '검색 서비스 설정이 끝나지 않았어요. 다른 서비스를 선택하거나 설정을 마치세요.';
 
   @override
   String get serverBatteryHeld => 'Android가 이 앱을 제한하고 있어요';
@@ -12093,20 +12087,20 @@ class WordsKo extends Words {
   String get serverSpaceUnknown => '휴대폰에서 알려 주지 않아요';
 
   @override
-  String get servicesTitle => '서비스';
+  String get servicesTitle => '커넥터';
 
   @override
-  String get servicesAdd => '서비스 연결';
+  String get servicesAdd => '서비스 추가';
 
   @override
   String get servicesText =>
-      '에이전트가 이 서비스들의 도구를 사용할 수 있어요. 에이전트가 서비스에 보내는 내용은 이 휴대폰 밖으로 나가요.';
+      '에이전트는 연결된 서비스를 사용할 수 있어요. 에이전트가 서비스에 보내는 내용은 이 휴대폰 밖으로 나가요.';
 
   @override
   String get servicesOff => '꺼짐';
 
   @override
-  String get servicesNotYet => 'Not connected yet';
+  String get servicesNotYet => '아직 연결되지 않음';
 
   @override
   String get servicesConnecting => '연결 중…';
@@ -12453,7 +12447,7 @@ class WordsKo extends Words {
 
   @override
   String get servicesSearchAutoText =>
-      '내 서버, Brave, Tavily 중 설정된 것을 사용하고, 없으면 DuckDuckGo';
+      '내 서버가 있으면 내 서버를 사용하고, 없으면 설정된 Brave나 Tavily를 사용해요. 둘 다 안 되면 DuckDuckGo를 사용해요';
 
   @override
   String get servicesSearchFree => '키 필요 없음. 에이전트가 검색을 많이 하면 거절할 수 있어요';
@@ -12926,7 +12920,7 @@ class WordsKo extends Words {
 
   @override
   String get settingsCallsNone =>
-      'Google Gemini 계정이 있으면 이 휴대폰의 에이전트와 대화할 때 AI 모델이 내 목소리를 직접 듣고, 말을 끊을 수도 있어요.';
+      'Google Gemini 계정이 있으면 이 휴대폰의 에이전트와 대화할 때 AI 모델이 내 목소리를 직접 듣고, 말을 끊을 수도 있어요. ChatGPT 요금제를 포함한 다른 계정은 아직 실시간 통화를 지원하지 않아요.';
 
   @override
   String get settingsVoiceCannot => '이 휴대폰에서는 소리 내어 읽기를 사용할 수 없어요.';
@@ -13761,7 +13755,8 @@ class WordsKo extends Words {
   String get settingsSetRoutinesText => '끄면 이 휴대폰의 어떤 루틴도 자동으로 시작되지 않아요.';
 
   @override
-  String get settingsSetReachText => '앱이 화면에 없을 때 메신저나 다른 기기에서 연결할 수 있는 시간이에요.';
+  String get settingsSetReachText =>
+      '앱이 화면에 없을 때 메신저와 내 다른 기기에서 언제 에이전트에 연결할 수 있는지 정해요.';
 
   @override
   String get settingsSetCheaper => '배터리가 거의 없을 때 더 저렴한 모델';
@@ -13772,7 +13767,7 @@ class WordsKo extends Words {
 
   @override
   String get settingsSetReliabilityText =>
-      '화면이 꺼져 있는 동안에 관한 설정이에요. 앱이 열려 있는 동안에만 에이전트에 연결할 수 있는 경우에는 아무것도 달라지지 않아요.';
+      '화면이 꺼져 있는 동안 에이전트에 얼마나 안정적으로 연결할 수 있는지 정해요.';
 
   @override
   String get settingsSetReliabilityAuto =>
@@ -14006,7 +14001,7 @@ class WordsKo extends Words {
   String get toolsetAgentsMore => '에이전트 만들기, 변경, 삭제';
 
   @override
-  String get toolsetServices => '서비스';
+  String get toolsetServices => '커넥터';
 
   @override
   String get toolsetServicesMore => '도구를 더해 주는 서비스를 연결하고 제거하기';

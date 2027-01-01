@@ -48,6 +48,8 @@
   "agentsRoutinePaused": "Wstrzymana",
   "agentsRoutineFailed": "Ostatnio nieudana",
   "agentsWho": "Kim jest {name}",
+  "agentsAdvanced": "Zaawansowane",
+  "agentsAdvancedMore": "Pliki, model i co mu wolno",
   "agentsPersonality": "Osobowość",
   "agentsPersonalityNone": "Jeszcze nienapisana",
   "agentsPersonalityQuote": "„{text}”",
@@ -117,6 +119,8 @@
   "agentsModelOwn": "Własny model",
   "agentsModelOwnMore": "Wybierz model tylko dla tego agenta",
   "agentsModelNoAccount": "{name} potrzebuje konta u dostawcy AI.",
+  "agentsModelAdvanced": "Inne modele w zastępstwie, długie zadania, styl odpowiedzi",
+  "agentsFallbackGone": "Konto modelu {model} nie jest połączone",
   "agentsFallbacks": "Gdy nie odpowiada",
   "agentsFallbacksShared": "Tak jak dla wszystkich agentów",
   "agentsFallbacksSharedNever": "Żaden inny model nie przejmuje",
@@ -221,7 +225,7 @@
   "agentsRuleGone": "Usunięto regułę",
   "agentsToolsHeader": "Narzędzia",
   "agentsToolsPhone": "Czego {name} może używać na tym telefonie",
-  "agentsToolsServices": "Usługi",
+  "agentsToolsServices": "Łączniki",
   "agentsToolsAsks": "{name} nadal pyta, zanim zajrzy do czegokolwiek osobistego, chyba że zawsze na to zezwalasz.",
   "agentsToolsLacking": "Do skonfigurowania",
   "agentsToolsConnect": "Połącz usługę",
@@ -338,9 +342,5 @@
   "agentsFileEmpty": "Ten plik jest pusty",
   "agentsFileCut": "To tylko początek: {shown} z {size}.",
   "agentsFileLook": "Pokaż {name} na całym ekranie",
-  "agentsFileBroken": "Nie można wyświetlić tego obrazu",
-  "agentsAdvanced": "Zaawansowane",
-  "agentsAdvancedMore": "Pliki, model i co mu wolno",
-  "agentsModelAdvanced": "Inne modele w zastępstwie, długie zadania, styl odpowiedzi",
-  "agentsFallbackGone": "Konto modelu {model} nie jest połączone"
+  "agentsFileBroken": "Nie można wyświetlić tego obrazu"
 }

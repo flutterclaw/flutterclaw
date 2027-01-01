@@ -138,6 +138,8 @@
   "channelsMe": "나예요",
   "channelsMeTitle": "본인인가요?",
   "channelsMeText": "이 계정이 소유자가 돼요: {messenger}의 {name}. 소유자는 에이전트가 요청하는 일을 허용할 수 있으니, 내 계정이 맞을 때만 확인하세요.",
+  "channelsMeCode": "이름은 누구나 마음대로 지을 수 있어요. 에이전트와의 내 채팅을 확인하세요. 거기에도 이 코드가 있어야 해요: {code}. 없다면 다른 사람이에요.",
+  "channelsMeSent": "이름은 누구나 마음대로 지을 수 있어요. 에이전트와의 내 채팅을 확인하세요. 거기에도 이 메시지가 있어야 해요({time}). 없다면 다른 사람이에요.",
   "channelsWhich": "이 중 누가 본인인가요?",
   "channelsWhichOn": "{messenger}에서 내 계정은 어느 것인가요?",
   "channelsWhichText": "알려 주기 전까지 에이전트는 나를 그곳의 다른 사람들과 똑같이 대해요.",
@@ -197,6 +199,9 @@
   "channelsFirstSlack": "Slack의 Apps에서 앱을 찾아 메시지를 보내세요. 그러면 여기에 표시돼요. “나예요”를 탭하세요.",
   "channelsFirstSignal": "그 번호로 메시지를 보내거나, 내 번호라면 “개인 메모”에 보내세요. 메시지가 여기에 표시되면 “나예요”를 탭하세요.",
   "channelsFirstWhatsapp": "내 휴대폰에서 이 번호로 아무 메시지나 보내세요. 그러면 여기에 표시돼요. “나예요”를 탭하세요.",
+  "channelsFirstTelegram": "Telegram에서 봇을 열고 “시작”을 누르세요. 그러면 에이전트가 나를 알아봐요. 다른 기기에서 Telegram을 쓴다면 그 기기에서 봇에게 아무 메시지나 보내세요. 그러면 여기에 표시돼요. “나예요”를 탭하세요.",
+  "channelsFirstLinkTitle": "이 휴대폰의 {messenger} 계정이 내 것인가요?",
+  "channelsFirstLinkText": "{messenger} 앱이 링크로 열려요. 이 링크로 “시작”을 누르는 사람은 소유자가 되고, 에이전트가 요청하는 일을 허용할 수 있어요. 링크는 {minutes, plural, other{{minutes}분}} 동안 한 번만 쓸 수 있어요. 누구에게도 주지 마세요.",
   "channelsFirstOpen": "{messenger}에서 봇 열기",
   "channelsFirstSelf": "에이전트에게 메시지 쓰기",
   "channelsFirstSelfText": "WhatsApp에서 나와의 채팅을 열고 거기에 쓰세요. 에이전트가 그 채팅에서 답해요. 다른 사람에게도 답하게 하려면 아래에서 추가하세요.",
@@ -277,7 +282,5 @@
   "channelsFaultNetwork": "이 네트워크에서는 무언가가 {messenger} 대신 응답하고 있어요. 다른 네트워크를 써 보세요.",
   "channelsOpenPage": "{messenger} 열기",
   "channelsNamed": "{name} ({id})",
-  "channelsGroupSome": "{count, plural, =0{소유자만 메시지를 보낼 수 있음} other{소유자와 {count}명만 메시지를 보낼 수 있음}}",
-  "channelsMeCode": "이름은 누구나 마음대로 지을 수 있어요. 에이전트와의 내 채팅을 확인하세요. 거기에도 이 코드가 있어야 해요: {code}. 없다면 다른 사람이에요.",
-  "channelsMeSent": "이름은 누구나 마음대로 지을 수 있어요. 에이전트와의 내 채팅을 확인하세요. 거기에도 이 메시지가 있어야 해요({time}). 없다면 다른 사람이에요."
+  "channelsGroupSome": "{count, plural, =0{소유자만 메시지를 보낼 수 있음} other{소유자와 {count}명만 메시지를 보낼 수 있음}}"
 }

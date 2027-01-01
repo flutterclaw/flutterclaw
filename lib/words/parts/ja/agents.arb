@@ -48,6 +48,8 @@
   "agentsRoutinePaused": "一時停止中",
   "agentsRoutineFailed": "前回は失敗",
   "agentsWho": "{name}はどんなエージェントか",
+  "agentsAdvanced": "詳細設定",
+  "agentsAdvancedMore": "ファイル、モデル、できること",
   "agentsPersonality": "性格",
   "agentsPersonalityNone": "まだ書かれていません",
   "agentsPersonalityQuote": "「{text}」",
@@ -117,6 +119,8 @@
   "agentsModelOwn": "独自のモデル",
   "agentsModelOwnMore": "このエージェント専用のモデルを選びます",
   "agentsModelNoAccount": "{name}にはAIプロバイダのアカウントが必要です。",
+  "agentsModelAdvanced": "引き継ぐほかのモデル、長いタスク、回答のスタイル",
+  "agentsFallbackGone": "{model}のアカウントが接続されていません",
   "agentsFallbacks": "応答がない場合",
   "agentsFallbacksShared": "すべてのエージェントと同じ",
   "agentsFallbacksSharedNever": "ほかのモデルに交代しない",
@@ -221,7 +225,7 @@
   "agentsRuleGone": "ルールを削除しました",
   "agentsToolsHeader": "ツール",
   "agentsToolsPhone": "このスマートフォンで{name}が使えるもの",
-  "agentsToolsServices": "サービス",
+  "agentsToolsServices": "コネクタ",
   "agentsToolsAsks": "「常に許可」にしていない限り、{name}は個人的な情報を見る前に引き続き確認します。",
   "agentsToolsLacking": "準備が必要",
   "agentsToolsConnect": "サービスを接続",
@@ -338,9 +342,5 @@
   "agentsFileEmpty": "このファイルは空です",
   "agentsFileCut": "先頭部分のみ表示しています：{size}中{shown}。",
   "agentsFileLook": "{name}を全画面で表示",
-  "agentsFileBroken": "この画像は表示できません",
-  "agentsAdvanced": "詳細設定",
-  "agentsAdvancedMore": "ファイル、モデル、できること",
-  "agentsModelAdvanced": "引き継ぐほかのモデル、長いタスク、回答のスタイル",
-  "agentsFallbackGone": "{model}のアカウントが接続されていません"
+  "agentsFileBroken": "この画像は表示できません"
 }
