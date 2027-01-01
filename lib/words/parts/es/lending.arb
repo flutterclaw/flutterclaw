@@ -1,7 +1,7 @@
 {
-  "lendingTitle": "Acceso de los agentes",
+  "lendingTitle": "Lo que pueden usar los agentes",
   "lendingThisPhone": "Este teléfono",
-  "lendingOthers": "Otros equipos",
+  "lendingOthers": "Otros dispositivos",
   "lendingWho": "De quién son los agentes",
   "lendingOwnHeader": "Agentes de este teléfono",
   "lendingOwnNote": "Un agente pregunta antes de leer algo personal, enviar algo o eliminarlo, salvo que elijas otra cosa. Eventos, recordatorios y contactos los agrega sin preguntar.",
@@ -28,9 +28,9 @@
   "lendingToEvery": "{program} no dice cuál de sus agentes pregunta. Lo que elijas aquí vale para todos.",
   "lendingToUsesNote": "Los agentes no ven lo que está en “No”.",
   "lendingLacksHermes": "A Hermes no se le puede prestar más, como la cámara o las fotos: no tiene herramientas para eso.",
-  "lendingLacksOpenClaw": "A OpenClaw no se le pueden prestar los datos de salud ni las alarmas. Bloquea algunas cosas, como la cámara, hasta que se permiten en el equipo.",
+  "lendingLacksOpenClaw": "A OpenClaw no se le pueden prestar los datos de salud ni las alarmas. Bloquea algunas cosas, como la cámara, hasta que se permiten en el dispositivo.",
   "lendingPluginMissing": "A {machine} le falta un plugin para que sus agentes accedan a tu calendario, tus contactos y más. Hasta que lo agregues, no podrán usarlos.",
-  "lendingToGone": "Este equipo ya no está conectado",
+  "lendingToGone": "Este dispositivo ya no está conectado",
   "lendingLookAndChange": "Ver: {look} · Cambiar: {change}",
   "lendingLook": "Ver",
   "lendingChange": "Cambiar",
@@ -74,6 +74,6 @@
   "lendingHistoryClearText": "Se elimina la lista de lo que hicieron los agentes. Lo que tienen permitido hacer no cambia.",
   "lendingHistoryClearConfirm": "Borrar historial",
   "lendingHistoryEmpty": "Nada todavía",
-  "lendingHistoryEmptyText": "Cuando un agente de otro equipo usa este teléfono, aparece aquí durante 90 días.",
+  "lendingHistoryEmptyText": "Cuando un agente de otro dispositivo usa este teléfono, aparece aquí durante 90 días.",
   "lendingHistoryEarlier": "Mostrar anteriores"
 }

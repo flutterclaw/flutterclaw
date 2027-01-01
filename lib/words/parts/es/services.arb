@@ -109,7 +109,7 @@
   "servicesSearchHasKey": "La clave está guardada",
   "servicesSearchWantsKey": "Necesita una clave de {company}",
   "servicesSearchOwn": "Tu propio servidor",
-  "servicesSearchOwnText": "SearXNG, en un equipo tuyo",
+  "servicesSearchOwnText": "SearXNG, en una computadora tuya",
   "servicesSearchStored": "Configurado",
   "servicesSearchKeyOf": "Clave de {company}",
   "servicesSearchKey": "Clave",

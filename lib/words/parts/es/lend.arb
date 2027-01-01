@@ -41,8 +41,8 @@
   "lendStaysHere": "Esto cambia algo en este teléfono. {machine} sabrá si funcionó.",
   "lendBlocked": "El teléfono no permite que FlutterClaw haga esto. Puedes cambiarlo en la configuración del teléfono.",
   "lendCoversChat": "{half, select, change{Durante 8 horas, {agent} puede cambiar esto sin preguntar, solo en este chat: {what}.} other{Durante 8 horas, {agent} puede usar esto sin preguntar, solo en este chat: {what}.}}",
-  "lendCoversAlways": "{half, select, change{Desde ahora, {agent} puede cambiar esto sin preguntar: {what}. Puedes retirar este permiso en “Acceso de los agentes”.} other{Desde ahora, {agent} puede usar esto sin preguntar: {what}. Puedes retirar este permiso en “Acceso de los agentes”.}}",
+  "lendCoversAlways": "{half, select, change{Desde ahora, {agent} puede cambiar esto sin preguntar: {what}. Puedes retirar este permiso en “Lo que pueden usar los agentes”.} other{Desde ahora, {agent} puede usar esto sin preguntar: {what}. Puedes retirar este permiso en “Lo que pueden usar los agentes”.}}",
   "lendNever": "No permitir nunca",
-  "lendCoversNever": "{agent} ya no puede usar esto, y no volverá a preguntar: {what}. Puedes cambiarlo en “Acceso de los agentes”.",
+  "lendCoversNever": "{agent} ya no puede usar esto, y no volverá a preguntar: {what}. Puedes cambiarlo en “Lo que pueden usar los agentes”.",
   "lendSettings": "Abrir configuración"
 }

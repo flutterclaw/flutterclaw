@@ -150,7 +150,7 @@ class WordsEs extends Words {
 
   @override
   String get accountsEmptyText =>
-      'Inicia sesión en un proveedor de IA, pega una clave o usa un modelo de tu propio equipo.';
+      'Inicia sesión en un proveedor de IA, pega una clave o usa un modelo de tu propia computadora.';
 
   @override
   String get accountsAdd => 'Conectar una cuenta';
@@ -173,7 +173,7 @@ class WordsEs extends Words {
 
   @override
   String get accountsAllProvidersText =>
-      'La lista completa, o IA en tu propio equipo';
+      'La lista completa, o IA en tu propia computadora';
 
   @override
   String get accountsFreeShort => 'Prueba gratis';
@@ -391,7 +391,7 @@ class WordsEs extends Words {
 
   @override
   String get accountsAboutOllama =>
-      'Modelos en tu propio equipo. Nada sale de tu red.';
+      'Modelos en tu propia computadora. Nada sale de tu red.';
 
   @override
   String get accountsGone => 'Esta cuenta ya no existe.';
@@ -530,7 +530,7 @@ class WordsEs extends Words {
   String get accountsByKey => 'Con una clave';
 
   @override
-  String get accountsAtHome => 'En tu propio equipo';
+  String get accountsAtHome => 'En tu propia computadora';
 
   @override
   String get accountsOwnServer => 'Tu propio servidor';
@@ -650,7 +650,7 @@ class WordsEs extends Words {
 
   @override
   String get accountsAddressLoopback =>
-      'Eso es este mismo teléfono. Para un equipo de tu red, usa la dirección que tiene en ella.';
+      'Eso es este mismo teléfono. Para una computadora de tu red, usa la dirección que tiene en ella.';
 
   @override
   String get accountsAddressPlain =>
@@ -668,7 +668,7 @@ class WordsEs extends Words {
   String get accountsNameLabel => 'Nombre';
 
   @override
-  String get accountsNameHint => 'Mi equipo';
+  String get accountsNameHint => 'Mi computadora';
 
   @override
   String accountsIsConnected(String company) {
@@ -892,12 +892,12 @@ class WordsEs extends Words {
 
   @override
   String accountsServerOff(String host) {
-    return 'Nada responde en $host. ¿Está encendido el equipo, en la misma red y abierto a otros dispositivos?';
+    return 'Nada responde en $host. ¿Está encendida la computadora, en la misma red y abierta a otros dispositivos?';
   }
 
   @override
   String accountsServerUnknown(String host) {
-    return 'En esta red no hay ningún equipo con el nombre $host.';
+    return 'En esta red no hay ninguna computadora con el nombre $host.';
   }
 
   @override
@@ -919,7 +919,7 @@ class WordsEs extends Words {
 
   @override
   String get accountsServerOpenText =>
-      'De forma predeterminada, un programa de modelos solo responde al equipo en el que se ejecuta. En LM Studio, activa “Serve on Local Network”. En Ollama, asigna 0.0.0.0 a OLLAMA_HOST y vuelve a iniciarlo. Desde entonces, cualquiera de tu red puede usarlo.';
+      'De forma predeterminada, un programa de modelos solo responde a la computadora en la que se ejecuta. En LM Studio, activa “Serve on Local Network”. En Ollama, asigna 0.0.0.0 a OLLAMA_HOST y vuelve a iniciarlo. Desde entonces, cualquiera de tu red puede usarlo.';
 
   @override
   String accountsServerHow(String program) {
@@ -931,7 +931,7 @@ class WordsEs extends Words {
 
   @override
   String get accountsServerEnterText =>
-      'La dirección del equipo en tu red, con el puerto: 11434 para Ollama, 1234 para LM Studio.';
+      'La dirección de la computadora en tu red, con el puerto: 11434 para Ollama, 1234 para LM Studio.';
 
   @override
   String get accountsServerMore => 'Nombre y clave';
@@ -990,19 +990,19 @@ class WordsEs extends Words {
 
   @override
   String get accountsServerOpenOllama =>
-      'De forma predeterminada, Ollama solo responde al equipo en el que se ejecuta. Asigna allí 0.0.0.0 a OLLAMA_HOST y vuelve a iniciar Ollama. Desde entonces, cualquiera de tu red puede usarlo.';
+      'De forma predeterminada, Ollama solo responde a la computadora en la que se ejecuta. Asigna allí 0.0.0.0 a OLLAMA_HOST y vuelve a iniciar Ollama. Desde entonces, cualquiera de tu red puede usarlo.';
 
   @override
   String get accountsServerOpenStudio =>
-      'De forma predeterminada, LM Studio solo responde al equipo en el que se ejecuta. Activa allí “Serve on Local Network”. Desde entonces, cualquiera de tu red puede usarlo.';
+      'De forma predeterminada, LM Studio solo responde a la computadora en la que se ejecuta. Activa allí “Serve on Local Network”. Desde entonces, cualquiera de tu red puede usarlo.';
 
   @override
   String get accountsServerEnterOllama =>
-      'La dirección del equipo en tu red. Ollama suele usar el puerto 11434.';
+      'La dirección de la computadora en tu red. Ollama suele usar el puerto 11434.';
 
   @override
   String get accountsServerEnterStudio =>
-      'La dirección del equipo en tu red. LM Studio suele usar el puerto 1234.';
+      'La dirección de la computadora en tu red. LM Studio suele usar el puerto 1234.';
 
   @override
   String accountsSwapped(int count, String next) {
@@ -1485,7 +1485,8 @@ class WordsEs extends Words {
   String get agentsGone => 'Este agente ya no está aquí';
 
   @override
-  String get agentsGoneMore => 'Se eliminó o cambió de nombre en su equipo.';
+  String get agentsGoneMore =>
+      'Se eliminó o cambió de nombre en su dispositivo.';
 
   @override
   String agentsElsewhere(String name) {
@@ -2399,7 +2400,7 @@ class WordsEs extends Words {
 
   @override
   String get agentsSkillsForAll =>
-      'En este equipo, una habilidad está activada o desactivada para todos los agentes.';
+      'En este dispositivo, una habilidad está activada o desactivada para todos los agentes.';
 
   @override
   String get agentsSkillsInternet => 'De internet';
@@ -3147,7 +3148,7 @@ class WordsEs extends Words {
 
   @override
   String get appsWakeOffMore =>
-      'Solo lo hace un teléfono que responde siempre. Eso se activa en “Conectar”.';
+      'Solo lo hace un teléfono con “Disponible todo el tiempo” activado. Eso se activa en “Conectar”.';
 
   @override
   String get appsWakeLock =>
@@ -5334,7 +5335,7 @@ class WordsEs extends Words {
   }
 
   @override
-  String get chatMachineGone => 'Se quitó este equipo';
+  String get chatMachineGone => 'Se quitó este dispositivo';
 
   @override
   String get chatMachineGoneMore =>
@@ -5877,7 +5878,7 @@ class WordsEs extends Words {
 
   @override
   String get chatsUnknownText =>
-      'Puede que haya chats en un equipo que ahora no está conectado.';
+      'Puede que haya chats en un dispositivo que ahora no está conectado.';
 
   @override
   String get chatsPin => 'Fijar';
@@ -8132,9 +8133,9 @@ class WordsEs extends Words {
   String lendCoversAlways(String half, String agent, String what) {
     String _temp0 = intl.Intl.selectLogic(half, {
       'change':
-          'Desde ahora, $agent puede cambiar esto sin preguntar: $what. Puedes retirar este permiso en “Acceso de los agentes”.',
+          'Desde ahora, $agent puede cambiar esto sin preguntar: $what. Puedes retirar este permiso en “Lo que pueden usar los agentes”.',
       'other':
-          'Desde ahora, $agent puede usar esto sin preguntar: $what. Puedes retirar este permiso en “Acceso de los agentes”.',
+          'Desde ahora, $agent puede usar esto sin preguntar: $what. Puedes retirar este permiso en “Lo que pueden usar los agentes”.',
     });
     return '$_temp0';
   }
@@ -8144,20 +8145,20 @@ class WordsEs extends Words {
 
   @override
   String lendCoversNever(String agent, String what) {
-    return '$agent ya no puede usar esto, y no volverá a preguntar: $what. Puedes cambiarlo en “Acceso de los agentes”.';
+    return '$agent ya no puede usar esto, y no volverá a preguntar: $what. Puedes cambiarlo en “Lo que pueden usar los agentes”.';
   }
 
   @override
   String get lendSettings => 'Abrir configuración';
 
   @override
-  String get lendingTitle => 'Acceso de los agentes';
+  String get lendingTitle => 'Lo que pueden usar los agentes';
 
   @override
   String get lendingThisPhone => 'Este teléfono';
 
   @override
-  String get lendingOthers => 'Otros equipos';
+  String get lendingOthers => 'Otros dispositivos';
 
   @override
   String get lendingWho => 'De quién son los agentes';
@@ -8268,7 +8269,7 @@ class WordsEs extends Words {
 
   @override
   String get lendingLacksOpenClaw =>
-      'A OpenClaw no se le pueden prestar los datos de salud ni las alarmas. Bloquea algunas cosas, como la cámara, hasta que se permiten en el equipo.';
+      'A OpenClaw no se le pueden prestar los datos de salud ni las alarmas. Bloquea algunas cosas, como la cámara, hasta que se permiten en el dispositivo.';
 
   @override
   String lendingPluginMissing(String machine) {
@@ -8276,7 +8277,7 @@ class WordsEs extends Words {
   }
 
   @override
-  String get lendingToGone => 'Este equipo ya no está conectado';
+  String get lendingToGone => 'Este dispositivo ya no está conectado';
 
   @override
   String lendingLookAndChange(String look, String change) {
@@ -8478,7 +8479,7 @@ class WordsEs extends Words {
 
   @override
   String get lendingHistoryEmptyText =>
-      'Cuando un agente de otro equipo usa este teléfono, aparece aquí durante 90 días.';
+      'Cuando un agente de otro dispositivo usa este teléfono, aparece aquí durante 90 días.';
 
   @override
   String get lendingHistoryEarlier => 'Mostrar anteriores';
@@ -8558,21 +8559,21 @@ class WordsEs extends Words {
       'Ya hay espacio. Tus agentes pueden continuar.';
 
   @override
-  String get linkAllMachines => 'Todos los equipos';
+  String get linkAllMachines => 'Todos los dispositivos';
 
   @override
-  String get linkAddMachine => 'Conectar un equipo';
+  String get linkAddMachine => 'Conectar un dispositivo';
 
   @override
-  String get linkManageMachines => 'Administrar equipos';
+  String get linkManageMachines => 'Administrar dispositivos';
 
   @override
   String linkMachinesGone(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count equipos no están conectados.',
-      one: '1 equipo no está conectado.',
+      other: '$count dispositivos no están conectados.',
+      one: '1 dispositivo no está conectado.',
     );
     return '$_temp0';
   }
@@ -8581,17 +8582,17 @@ class WordsEs extends Words {
   String get linkMachinesShow => 'Mostrar';
 
   @override
-  String get machinesTitle => 'Equipos';
+  String get machinesTitle => 'Dispositivos';
 
   @override
-  String get machinesOthers => 'Otros equipos';
+  String get machinesOthers => 'Otros dispositivos';
 
   @override
-  String get machinesNone => 'Conecta tu equipo';
+  String get machinesNone => 'Conecta tu computadora';
 
   @override
   String get machinesNoneWhy =>
-      'Los agentes que funcionan con Hermes u OpenClaw en un equipo o un servidor aparecen aquí, junto a los de este teléfono.';
+      'Los agentes que funcionan con Hermes u OpenClaw en una computadora o un servidor aparecen aquí, junto a los de este teléfono.';
 
   @override
   String machinesAgents(int count) {
@@ -8623,7 +8624,7 @@ class WordsEs extends Words {
   String get machinesTrouble => 'Requiere atención';
 
   @override
-  String get machinesRename => 'Cambiar nombre del equipo';
+  String get machinesRename => 'Cambiar nombre del dispositivo';
 
   @override
   String get machinesRenameWhy => 'El nombre solo se usa en esta app.';
@@ -8635,7 +8636,7 @@ class WordsEs extends Words {
   String get machinesNameWhy => 'También puedes cambiarlo después.';
 
   @override
-  String get machinesRemove => 'Quitar equipo';
+  String get machinesRemove => 'Quitar dispositivo';
 
   @override
   String machinesRemoveAsk(String name) {
@@ -8657,7 +8658,7 @@ class WordsEs extends Words {
 
   @override
   String get machinesNotifyWhy =>
-      'Sobre respuestas, solicitudes y rutinas de este equipo.';
+      'Sobre respuestas, solicitudes y rutinas de este dispositivo.';
 
   @override
   String machinesWarningLending(String name) {
@@ -8665,7 +8666,7 @@ class WordsEs extends Words {
   }
 
   @override
-  String get machinesGone => 'Este equipo ya no está aquí';
+  String get machinesGone => 'Este dispositivo ya no está aquí';
 
   @override
   String get machinesGoneWhy => 'Se quitó de esta app.';
@@ -8722,11 +8723,11 @@ class WordsEs extends Words {
   }
 
   @override
-  String get machinesWhere => '¿Dónde está tu equipo?';
+  String get machinesWhere => '¿Dónde está tu dispositivo?';
 
   @override
   String get machinesWhereWhy =>
-      'Un equipo o un servidor con Hermes u OpenClaw, u otro teléfono con esta app.';
+      'Una computadora o un servidor con Hermes u OpenClaw, u otro teléfono con esta app.';
 
   @override
   String get machinesAddress => 'Dirección, enlace o código';
@@ -8787,7 +8788,7 @@ class WordsEs extends Words {
 
   @override
   String machinesMoveProve(String name) {
-    return 'Vuelve a iniciar sesión allí. Los chats de $name se conservan, y nada cambia si responde otro equipo.';
+    return 'Vuelve a iniciar sesión allí. Los chats de $name se conservan, y nada cambia si responde otro dispositivo.';
   }
 
   @override
@@ -8808,7 +8809,7 @@ class WordsEs extends Words {
   }
 
   @override
-  String get machinesRunThere => 'Escribe esto en el equipo';
+  String get machinesRunThere => 'Escribe esto en el dispositivo';
 
   @override
   String machinesCopyWhat(String what) {
@@ -8855,7 +8856,7 @@ class WordsEs extends Words {
 
   @override
   String get machinesKeyWhyHermes =>
-      'Escribe la clave de este equipo. Hermes la llama “session token”.';
+      'Escribe la clave de este dispositivo. Hermes la llama “session token”.';
 
   @override
   String get machinesKeyWhyOpenClaw =>
@@ -8872,11 +8873,11 @@ class WordsEs extends Words {
       'Se guarda en el almacenamiento seguro de este teléfono.';
 
   @override
-  String get machinesKeyRefused => 'El equipo no aceptó esta clave.';
+  String get machinesKeyRefused => 'El dispositivo no aceptó esta clave.';
 
   @override
   String get machinesApprovalWhy =>
-      'Aceptas este teléfono en el equipo. No hace falta ninguna clave.';
+      'Aceptas este teléfono en el dispositivo. No hace falta ninguna clave.';
 
   @override
   String get machinesAskForAccess => 'Solicitar acceso';
@@ -8900,7 +8901,7 @@ class WordsEs extends Words {
   String get machinesByKey => 'Usar una clave';
 
   @override
-  String get machinesByApproval => 'Aceptar en el equipo';
+  String get machinesByApproval => 'Aceptar en el dispositivo';
 
   @override
   String get machinesByAsking => 'Conectar sin clave';
@@ -8952,7 +8953,7 @@ class WordsEs extends Words {
   String get machinesSignedInAgain => 'Iniciaste sesión de nuevo';
 
   @override
-  String get machinesFindTitle => 'Encuentra tu equipo';
+  String get machinesFindTitle => 'Encuentra tu dispositivo';
 
   @override
   String get machinesFindWhich => 'Programa';
@@ -8966,7 +8967,7 @@ class WordsEs extends Words {
 
   @override
   String get machinesFindTailscale =>
-      'Instala Tailscale en el equipo y en este teléfono, e inicia sesión en la misma cuenta.';
+      'Instala Tailscale en la computadora y en este teléfono, e inicia sesión en la misma cuenta.';
 
   @override
   String get machinesFindHermesOpen =>
@@ -8981,7 +8982,7 @@ class WordsEs extends Words {
 
   @override
   String get machinesFindServe =>
-      'Dale al equipo una dirección segura. El comando la muestra; termina en ts.net.';
+      'Dale a la computadora una dirección segura. El comando la muestra; termina en ts.net.';
 
   @override
   String get machinesFindAccount =>
@@ -9000,7 +9001,7 @@ class WordsEs extends Words {
 
   @override
   String get machinesFindLanOpen =>
-      'Abre Hermes a tu red. Escribe aquí la dirección que muestra, o la dirección de Tailscale del equipo.';
+      'Abre Hermes a tu red. Escribe aquí la dirección que muestra, o la dirección de Tailscale de la computadora.';
 
   @override
   String get machinesFindCode => 'Con un código';
@@ -9010,7 +9011,8 @@ class WordsEs extends Words {
       'OpenClaw crea un código que lo contiene todo. Funciona una vez, durante 10 minutos.';
 
   @override
-  String get machinesFindQr => 'Abre una terminal en el equipo y escribe esto.';
+  String get machinesFindQr =>
+      'Abre una terminal en la computadora y escribe esto.';
 
   @override
   String get machinesFindScan =>
@@ -9018,14 +9020,14 @@ class WordsEs extends Words {
 
   @override
   String get machinesFindClosed =>
-      'Si solo se puede acceder desde el propio equipo';
+      'Si solo se puede acceder desde la propia computadora';
 
   @override
   String get machinesFindClosedWhy =>
       'Al principio, OpenClaw está cerrado al exterior. Tailscale lo abre a los dispositivos de tu red privada.';
 
   @override
-  String get machinesFindClosedServe => 'Escribe esto en el equipo.';
+  String get machinesFindClosedServe => 'Escribe esto en la computadora.';
 
   @override
   String get machinesFindClosedRestart =>
@@ -9319,7 +9321,7 @@ class WordsEs extends Words {
   String get phoneForAgents => 'Para tus agentes';
 
   @override
-  String get phoneCanUse => 'Acceso de los agentes';
+  String get phoneCanUse => 'Lo que pueden usar los agentes';
 
   @override
   String get phoneCanUseWhy => 'Calendario, ubicación, cámara y más';
@@ -9566,10 +9568,11 @@ class WordsEs extends Words {
 
   @override
   String get phoneDesktopAdd =>
-      'En el equipo, abre Hermes y ve a Settings, Machines, Saved connections. Elige “Add machine”. En versiones anteriores se llama “Add connection”.';
+      'En la computadora, abre Hermes y ve a Settings, Machines, Saved connections. Elige “Add machine”. En versiones anteriores se llama “Add connection”.';
 
   @override
-  String get phoneBrowserOpen => 'Escribe esto en un equipo que tenga Hermes.';
+  String get phoneBrowserOpen =>
+      'Escribe esto en una computadora que tenga Hermes.';
 
   @override
   String get phoneBrowserAdd =>
@@ -9592,7 +9595,7 @@ class WordsEs extends Words {
 
   @override
   String get phoneDesktopSave =>
-      'En el equipo, elige “Save connection” para terminar.';
+      'En la computadora, elige “Save connection” para terminar.';
 
   @override
   String phoneGotIn(String name) {
@@ -9604,7 +9607,7 @@ class WordsEs extends Words {
       'Lo encuentras en “Con acceso”, donde también puedes quitarle el acceso.';
 
   @override
-  String get phoneTerminalSystem => '¿Qué sistema tiene el equipo?';
+  String get phoneTerminalSystem => '¿Qué sistema tiene la computadora?';
 
   @override
   String get phoneMacLinux => 'macOS, Linux';
@@ -9623,10 +9626,11 @@ class WordsEs extends Words {
   String get phoneMakeCommand => 'Crear el comando';
 
   @override
-  String get phoneTerminalPaste => 'Pégalo en una terminal del equipo.';
+  String get phoneTerminalPaste => 'Pégalo en una terminal de la computadora.';
 
   @override
-  String get phoneTerminalPasteWindows => 'Pégalo en PowerShell, en el equipo.';
+  String get phoneTerminalPasteWindows =>
+      'Pégalo en PowerShell, en la computadora.';
 
   @override
   String get phoneTerminalLabel => 'Hermes en la terminal';
@@ -9688,7 +9692,7 @@ class WordsEs extends Words {
 
   @override
   String get phoneAgentHermes =>
-      'Si funciona con Hermes, escribe esto en su equipo.';
+      'Si funciona con Hermes, escribe esto en el dispositivo donde está.';
 
   @override
   String get phoneAgentOther =>
@@ -10349,7 +10353,7 @@ class WordsEs extends Words {
   }
 
   @override
-  String get routinesShowAll => 'Mostrar todos los equipos';
+  String get routinesShowAll => 'Mostrar todos los dispositivos';
 
   @override
   String routinesStale(String machine) {
@@ -10411,7 +10415,7 @@ class WordsEs extends Words {
   String get routinesGoneTitle => 'Esta rutina ya no existe';
 
   @override
-  String get routinesGoneText => 'Se eliminó, aquí o en el equipo.';
+  String get routinesGoneText => 'Se eliminó, aquí o en el dispositivo.';
 
   @override
   String routinesLimited(String machine) {
@@ -10908,7 +10912,7 @@ class WordsEs extends Words {
 
   @override
   String get routinesLateIos =>
-      'Una rutina es puntual mientras FlutterClaw está abierta o responde siempre. Si iOS cerró la app, puede empezar horas más tarde, o nunca.';
+      'Una rutina es puntual mientras FlutterClaw está abierta o con “Disponible todo el tiempo” activado. Si iOS cerró la app, puede empezar horas más tarde, o nunca.';
 
   @override
   String get routinesLateAndroid =>
@@ -11686,7 +11690,7 @@ class WordsEs extends Words {
 
   @override
   String get searchInviteText =>
-      'Busca en los chats de todos tus equipos, en tus agentes y rutinas, y en la configuración.';
+      'Busca en los chats de todos tus dispositivos, en tus agentes y rutinas, y en la configuración.';
 
   @override
   String get searchArchived => 'Chats archivados';
@@ -11861,7 +11865,7 @@ class WordsEs extends Words {
       'Tú o el teléfono lo detuvieron. Hasta que lo inicies, tus agentes solo responden mientras la app está abierta.';
 
   @override
-  String get serverSwitch => 'Responder siempre';
+  String get serverSwitch => 'Disponible todo el tiempo';
 
   @override
   String get serverSwitchOn =>
@@ -12103,7 +12107,7 @@ class WordsEs extends Words {
   }
 
   @override
-  String get serverConnections => 'Apps y equipos';
+  String get serverConnections => 'Apps y computadoras';
 
   @override
   String get serverLan => 'Disponible en tu red';
@@ -12808,7 +12812,7 @@ class WordsEs extends Words {
   String get servicesSearchOwn => 'Tu propio servidor';
 
   @override
-  String get servicesSearchOwnText => 'SearXNG, en un equipo tuyo';
+  String get servicesSearchOwnText => 'SearXNG, en una computadora tuya';
 
   @override
   String get servicesSearchStored => 'Configurado';
@@ -12963,15 +12967,15 @@ class WordsEs extends Words {
   String get settingsUsage => 'Consumo';
 
   @override
-  String get settingsMachines => 'Equipos';
+  String get settingsMachines => 'Dispositivos';
 
   @override
   String settingsMachinesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count equipos',
-      one: '$count equipo',
+      other: '$count dispositivos',
+      one: '$count dispositivo',
     );
     return '$_temp0';
   }
@@ -12980,15 +12984,15 @@ class WordsEs extends Words {
   String get settingsThisPhone => 'Servidor';
 
   @override
-  String get settingsLending => 'Acceso de los agentes';
+  String get settingsLending => 'Lo que pueden usar los agentes';
 
   @override
   String settingsLendingCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count equipos más',
-      one: '1 equipo más',
+      other: '$count dispositivos más',
+      one: '1 dispositivo más',
     );
     return '$_temp0';
   }
@@ -13392,11 +13396,11 @@ class WordsEs extends Words {
       'La voz se convierte en texto dentro de esta app, con TinyASR. El sonido no sale del teléfono.';
 
   @override
-  String get settingsPrivacyMachines => 'Tus equipos';
+  String get settingsPrivacyMachines => 'Tus dispositivos';
 
   @override
   String get settingsPrivacyMachinesText =>
-      'Los chats de otro equipo se quedan allí. Sus agentes solo usan este teléfono si lo permites.';
+      'Los chats de otro dispositivo se quedan allí. Sus agentes solo usan este teléfono si lo permites.';
 
   @override
   String get settingsPrivacyNoTracking =>
@@ -13506,14 +13510,14 @@ class WordsEs extends Words {
 
   @override
   String get settingsPrivacyEraseNote =>
-      'Quita de este teléfono todos los agentes, chats, archivos, claves y ajustes. Tus otros equipos conservan los suyos.';
+      'Quita de este teléfono todos los agentes, chats, archivos, claves y ajustes. Tus otros dispositivos conservan los suyos.';
 
   @override
   String get settingsPrivacyEraseTitle => '¿Eliminar todo de este teléfono?';
 
   @override
   String get settingsPrivacyEraseText =>
-      'Todos los agentes, chats, memoria, archivos, claves y ajustes. La app también cierra sesión en tus otros equipos, que lo conservan todo.';
+      'Todos los agentes, chats, memoria, archivos, claves y ajustes. La app también cierra sesión en tus otros dispositivos, que lo conservan todo.';
 
   @override
   String get settingsPrivacyEraseContinue => 'Continuar';
@@ -13837,14 +13841,14 @@ class WordsEs extends Words {
 
   @override
   String get settingsHelpComputerQ =>
-      '¿Cómo uso mis agentes desde otro equipo?';
+      '¿Cómo uso mis agentes desde mi computadora?';
 
   @override
   String get settingsHelpComputerA =>
-      'Las apps de Hermes y OpenClaw pueden conectarse a este teléfono por tu red o por una VPN como Tailscale. Permite el acceso desde tu red, inicia sesión en el otro equipo y confírmalo aquí. Nada se conecta sin tu permiso.';
+      'Las apps de Hermes y OpenClaw pueden conectarse a este teléfono por tu red o por una VPN como Tailscale. Permite el acceso desde tu red, inicia sesión en la computadora y confírmalo aquí. Nada se conecta sin tu permiso.';
 
   @override
-  String get settingsHelpComputerDo => 'Configurar un equipo';
+  String get settingsHelpComputerDo => 'Configurar una computadora';
 
   @override
   String get settingsHelpNoticeQ => '¿Por qué no recibo notificaciones?';
@@ -13866,10 +13870,10 @@ class WordsEs extends Words {
 
   @override
   String get settingsHelpSeeA =>
-      'Solo lo que permites. Los agentes de este teléfono preguntan antes de leer tu calendario o tus contactos, y el sistema también pide su propio permiso. Los agentes de otros equipos no reciben nada hasta que les prestes este teléfono.';
+      'Solo lo que permites. Los agentes de este teléfono preguntan antes de leer tu calendario o tus contactos, y el sistema también pide su propio permiso. Los agentes de otros dispositivos no reciben nada hasta que les prestes este teléfono.';
 
   @override
-  String get settingsHelpSeeDo => 'Ver el acceso de los agentes';
+  String get settingsHelpSeeDo => 'Ver lo que pueden usar los agentes';
 
   @override
   String get settingsHelpCostQ => '¿Cuánto cuesta?';
@@ -14081,7 +14085,7 @@ class WordsEs extends Words {
 
   @override
   String get settingsAdvancedLanText =>
-      'Lo que se envía por la red local no va cifrado. Las apps y los equipos siempre tienen que iniciar sesión. Una VPN como Tailscale protege la conexión.';
+      'Lo que se envía por la red local no va cifrado. Las apps y las computadoras siempre tienen que iniciar sesión. Una VPN como Tailscale protege la conexión.';
 
   @override
   String get settingsAdvancedLanConfirm => 'Permitir';
@@ -14568,28 +14572,28 @@ class WordsEs extends Words {
 
   @override
   String get troubleUnreachable =>
-      'Nada responde en esa dirección. ¿Está encendido el equipo y en la misma red?';
+      'Nada responde en esa dirección. ¿Está encendido el dispositivo y en la misma red?';
 
   @override
-  String get troubleUnknownHost => 'No hay ningún equipo con ese nombre.';
+  String get troubleUnknownHost => 'No hay ningún dispositivo con ese nombre.';
 
   @override
   String get troubleRefused =>
-      'El equipo está ahí, pero su programa no está en marcha.';
+      'El dispositivo está ahí, pero su programa no está en marcha.';
 
   @override
   String get troubleTimeout => 'Tardó demasiado.';
 
   @override
   String get troubleCertificate =>
-      'El certificado de este equipo no es de confianza.';
+      'El certificado de este dispositivo no es de confianza.';
 
   @override
   String get troubleNotAnAddress => 'Esto no es una dirección ni un código.';
 
   @override
   String get troubleCodeExpired =>
-      'Este código venció. Crea uno nuevo en el equipo.';
+      'Este código venció. Crea uno nuevo en el dispositivo.';
 
   @override
   String get troubleNotEncrypted =>
@@ -14601,11 +14605,11 @@ class WordsEs extends Words {
 
   @override
   String get troubleWrongPort =>
-      'Hermes u OpenClaw está en este equipo, pero en otro puerto.';
+      'Hermes u OpenClaw está en este dispositivo, pero en otro puerto.';
 
   @override
   String get troubleNotAllowed =>
-      'El equipo no acepta conexiones de este teléfono. Se puede cambiar en su configuración.';
+      'El dispositivo no acepta conexiones de este teléfono. Se puede cambiar en su configuración.';
 
   @override
   String get troubleSignInNeeded => 'Inicia sesión para continuar.';
@@ -14614,7 +14618,8 @@ class WordsEs extends Words {
   String get troubleSignedOut => 'Tu sesión está cerrada.';
 
   @override
-  String get troubleWaitingForApproval => 'Acepta este teléfono en el equipo.';
+  String get troubleWaitingForApproval =>
+      'Acepta este teléfono en el dispositivo.';
 
   @override
   String get troubleThisPhone =>
@@ -14622,18 +14627,18 @@ class WordsEs extends Words {
 
   @override
   String get troubleOtherMachine =>
-      'Allí responde otro equipo. No se cambió nada.';
+      'Allí responde otro dispositivo. No se cambió nada.';
 
   @override
   String get troubleRejected => 'No se aceptó.';
 
   @override
   String get troubleMachineTooOld =>
-      'El programa de este equipo es demasiado antiguo. Actualízalo allí.';
+      'El programa de este dispositivo es demasiado antiguo. Actualízalo allí.';
 
   @override
   String get troubleAppTooOld =>
-      'Este equipo necesita una versión más reciente de la app.';
+      'Este dispositivo necesita una versión más reciente de la app.';
 
   @override
   String get troubleNotReady => 'Aún se está iniciando. Tarda un momento.';
@@ -14653,7 +14658,7 @@ class WordsEs extends Words {
   String get troubleChanged => 'Alguien más cambió esto mientras tanto.';
 
   @override
-  String get troubleUnsupported => 'Este equipo no puede hacer eso.';
+  String get troubleUnsupported => 'Este dispositivo no puede hacer eso.';
 
   @override
   String get troubleTooLarge => 'Es demasiado grande.';
@@ -14668,7 +14673,7 @@ class WordsEs extends Words {
   }
 
   @override
-  String get troubleRefusedByMachine => 'El equipo rechazó la solicitud.';
+  String get troubleRefusedByMachine => 'El dispositivo rechazó la solicitud.';
 
   @override
   String get troubleBroken => 'Algo falló.';
@@ -15306,7 +15311,7 @@ class WordsEs extends Words {
 
   @override
   String get welcomeNoteReachAbout =>
-      'Antes estaba abierto a otros dispositivos, y lo sigue estando para quien tenga una clave. Puedes cambiarlo en “Configuración”, “Avanzado”, “Servidor”, en “Apps y equipos”.';
+      'Antes estaba abierto a otros dispositivos, y lo sigue estando para quien tenga una clave. Puedes cambiarlo en “Configuración”, “Avanzado”, “Servidor”, en “Apps y computadoras”.';
 
   @override
   String get welcomeNoteReachAgain =>
@@ -15314,14 +15319,14 @@ class WordsEs extends Words {
 
   @override
   String get welcomeNoteReachAgainAbout =>
-      'En la versión 1 estaba abierto a otros dispositivos, y ahora lo está otra vez para quien tenga una clave. Puedes cambiarlo en “Configuración”, “Avanzado”, “Servidor”, en “Apps y equipos”.';
+      'En la versión 1 estaba abierto a otros dispositivos, y ahora lo está otra vez para quien tenga una clave. Puedes cambiarlo en “Configuración”, “Avanzado”, “Servidor”, en “Apps y computadoras”.';
 
   @override
   String get welcomeNoteGatewayKey => 'La clave de este teléfono es corta';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'Los programas siguen usándola. Otras personas de tu red podrían adivinarla, así que es mejor crear una nueva en “Configuración”, “Avanzado”, “Servidor”, en “Apps y equipos”.';
+      'Los programas siguen usándola. Otras personas de tu red podrían adivinarla, así que es mejor crear una nueva en “Configuración”, “Avanzado”, “Servidor”, en “Apps y computadoras”.';
 
   @override
   String get welcomeNoteSearch =>

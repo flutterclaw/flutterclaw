@@ -19,9 +19,9 @@
   "linkLookAgain": "Comprobar de nuevo",
   "linkPhoneStillFull": "Sigue sin haber espacio.",
   "linkPhoneHasSpace": "Ya hay espacio. Tus agentes pueden continuar.",
-  "linkAllMachines": "Todos los equipos",
-  "linkAddMachine": "Conectar un equipo",
-  "linkManageMachines": "Administrar equipos",
-  "linkMachinesGone": "{count, plural, one{1 equipo no está conectado.} other{{count} equipos no están conectados.}}",
+  "linkAllMachines": "Todos los dispositivos",
+  "linkAddMachine": "Conectar un dispositivo",
+  "linkManageMachines": "Administrar dispositivos",
+  "linkMachinesGone": "{count, plural, one{1 dispositivo no está conectado.} other{{count} dispositivos no están conectados.}}",
   "linkMachinesShow": "Mostrar"
 }

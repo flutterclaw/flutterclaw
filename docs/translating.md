@@ -78,12 +78,12 @@ general. What your language calls it already is in its files; the Spanish word i
 |---|---|---|
 | agent | An AI assistant with a name, a color, a memory and tools. The user picks its name, so its gender is unknown: avoid adjectives and participles that must agree with it | agente |
 | chat | One written or spoken conversation with an agent. Never "session" | chat |
-| machine | Where agents live: this phone, a computer, a server, another phone. A thing, not a robot. Needs a word that covers a phone and a server | equipo |
+| machine | Where agents live: this phone, a computer, a server, another phone. A thing, not a robot. Needs a word that covers a phone and a server | dispositivo |
 | Connect (`appConnect`) | Tab where messengers, email and other services are connected with the agents. The same verb as on the buttons that do it; one word that fits below an icon | Conectar |
 | Server | Technical page about this phone as the place where agents live and answer. The usual word for a computer that serves others | Servidor |
 | This phone | The name of the phone in the list of machines; `appThisPhoneWithin` is the same inside a sentence | Este teléfono / este teléfono |
-| computer | A Mac or PC, always somebody's own. In Spanish the same word as machine, because the word for it differs by country | equipo |
-| device | Any phone, tablet or browser that connects, or lends its camera and so on. Not a synonym of machine | dispositivo |
+| computer | A Mac or PC, always somebody's own. Not the Spanish “equipo”, which is a team as well | computadora |
+| device | Any phone, tablet or browser that connects, or lends its camera and so on. Not a synonym of machine; in Spanish the same word, so say what it does where both stand together | dispositivo |
 | routine | Something an agent does by itself at set times. Never "task", "job" or "cron" | rutina |
 | run (noun) | One time that a routine did its work | ejecución |
 | skill | Written instructions for something special that an agent can follow; can be installed and turned off | habilidad |

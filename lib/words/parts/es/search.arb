@@ -4,7 +4,7 @@
   "searchForget": "Olvidar “{query}”",
   "searchForgetAll": "Borrar",
   "searchInvite": "Encuentra lo que sea",
-  "searchInviteText": "Busca en los chats de todos tus equipos, en tus agentes y rutinas, y en la configuración.",
+  "searchInviteText": "Busca en los chats de todos tus dispositivos, en tus agentes y rutinas, y en la configuración.",
   "searchArchived": "Chats archivados",
   "searchNothing": "No se encontró nada con “{query}”",
   "searchCount": "{count, plural, one{1 resultado} other{{count} resultados}}",

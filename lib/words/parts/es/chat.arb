@@ -211,7 +211,7 @@
   "chatContinueHere": "Continuar en un chat nuevo",
   "chatGone": "Este chat ya no existe",
   "chatGoneMore": "Se eliminó en {machine}.",
-  "chatMachineGone": "Se quitó este equipo",
+  "chatMachineGone": "Se quitó este dispositivo",
   "chatMachineGoneMore": "Sus chats siguen allí, pero esta app ya no los muestra.",
   "chatFailedLoad": "No se pudo cargar este chat",
   "chatOfflineEmpty": "{machine} no tiene conexión, y este teléfono no tiene una copia de este chat.",
