@@ -138,6 +138,53 @@ void main() {
     expect(lastMessage(), contains('Say what is new'));
   });
 
+  group('begins anew when the task is changed while it runs', () {
+    setUp(() {
+      // The user saves something else before the run is over.
+      phone.runtime.tools.register(
+        FakeTool(
+          'look_around',
+          handler: (_, _) async {
+            await cron().save(
+              now().copyWith(prompt: 'Write nothing to Ana', toolsets: null),
+            );
+            return const ToolResult(text: 'Nothing to see');
+          },
+        ),
+      );
+    });
+
+    Future<void> expectNewBeginning(CronRun before) async {
+      phone.model
+        ..calls('tell_ana')
+        ..says('The report.');
+      final next = await run();
+      expect(next.status, 'ok');
+      expect(next.sessionId, isNot(before.sessionId));
+      expect(lastMessage(), contains('Write nothing to Ana'));
+      expect(send.calls, hasLength(1), reason: 'it may not do so any more');
+    }
+
+    test('for the first time', () async {
+      phone.model
+        ..calls('tell_ana')
+        ..calls('look_around')
+        ..fails(LlmFailure.overloaded);
+      await expectNewBeginning(await run());
+    });
+
+    test('for the second time', () async {
+      phone.model
+        ..calls('tell_ana')
+        ..fails(LlmFailure.overloaded);
+      await run();
+      phone.model
+        ..calls('look_around')
+        ..fails(LlmFailure.overloaded);
+      await expectNewBeginning(await run());
+    });
+  });
+
   test('the rest is done by the model that the user has chosen', () async {
     phone.model
       ..calls('tell_ana')

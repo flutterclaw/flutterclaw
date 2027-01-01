@@ -78,15 +78,14 @@ CronSettlement settleJob(
     final isWaiting = trouble?.isWaiting ?? false;
     // What was going to be tried again is done now. What happened is not: the
     // user's run was not told of it.
-    final isDone =
-        result.isSuccess &&
-        isWaiting &&
-        regular != null &&
-        job.schedule is! RunWhen;
+    final isDone = result.isSuccess && isWaiting && job.schedule is! RunWhen;
     return (
-      job: isDone && summary.nextRunAt != null
+      job: !isDone || job.state != CronJobState.active
+          ? summary
+          : regular != null
           ? summary.copyWith(nextRunAt: regular)
-          : summary,
+          // It was the only date, or the last one.
+          : summary.copyWith(state: CronJobState.completed, nextRunAt: null),
       streak: result.isSuccess ? 0 : streak,
       pauseReason: null,
       isRetry: false,

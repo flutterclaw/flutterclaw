@@ -932,10 +932,13 @@ have failed. `cron.trouble.<id>` in `meta` keeps what a job knows of its failure
   before would use up more of it.
 - **What is done is not done again.** When the run had carried out a call that changes something, or may have,
   the next try goes on in the same chat, in which the call stands with its result. It gets a message of its own that says so, with the mark
-  of text of others if there is some. Otherwise it begins anew. So it does when the task was changed in the meantime.
+  of text of others if there is some. Otherwise it begins anew. So it does when the task, the skills or the tools were changed in the
+  meantime, also while the run went on (`cron.changed.<id>` in `meta` names that run). What the user has done by hand is not tried
+  again, except for something that happened.
 - **The user hears of it** in the app, and in the chat that waits for the result, in the transaction that ends the run. Not while another
   try follows within half an hour, once for each outage, and in the chat only when the reason is another one than
-  before. Other people than the owner only read that it did not work. `[CRON_FAILURE]` is a sign for us and never sent.
+  before. Other people than the owner only read that it did not work, without the reason and the name, which often is the beginning of the
+  task. `[CRON_FAILURE]` is a sign for us and never sent.
 - **A run that was cut off** by the end of the app or by heat is not tried again, because nobody knows what was done. It is told like a
   failure. What the user stops is not.
 
