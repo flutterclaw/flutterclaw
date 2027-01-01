@@ -1,3 +1,6 @@
+import 'package:fc_phone/fc_phone.dart' show PhoneTools, deviceTools;
+import 'package:fc_phone/testing.dart' show FakePhone;
+import 'package:fc_runtime/testing.dart' show FakeHost, TestRuntime;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/chat/empty/ideas.dart';
 import 'package:flutterclaw/features/chat/lines/presence.dart';
@@ -131,7 +134,7 @@ void main() {
       expect(
         ideasFor(
           info: all,
-          tools: {'calendar', 'web_search', 'cronjob'},
+          tools: {'calendar', 'web_search', 'cronjob_manage'},
           seesImages: true,
         ),
         [Idea.day, Idea.photo, Idea.search, Idea.remind],
@@ -141,6 +144,25 @@ void main() {
         Idea.write,
         Idea.can,
       ]);
+    });
+    test('know the tools by the names the runtime gives them', () async {
+      final phone = FakePhone();
+      final server = await TestRuntime.open(
+        tearDown: addTearDown,
+        host: FakeHost(tools: PhoneTools(phone, tools: deviceTools()).tools),
+      );
+      final names = {
+        for (final tool in server.runtime.tools.toolsOf('default'))
+          if (tool.isEnabled && tool.isAvailable) tool.descriptor.name,
+      };
+      List<Idea> ideas(Set<String> tools) =>
+          ideasFor(info: all, tools: tools, seesImages: false);
+      // Each of them is enough for a reminder.
+      for (final name in ['cronjob_manage', 'notify']) {
+        expect(names, contains(name));
+        expect(ideas({name}), contains(Idea.remind), reason: name);
+      }
+      expect(ideas(names), contains(Idea.remind));
     });
     test('begin with the user, if the agent knows nothing about them', () {
       List<Idea> ideas(Set<String> tools, {required bool knowsUser}) =>
