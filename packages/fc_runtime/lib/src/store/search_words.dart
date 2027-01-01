@@ -8,7 +8,7 @@ enum SearchRoute {
   words,
 
   /// The index of all parts with three letters, for scripts without spaces
-  /// between words.
+  /// between words and words with signs between their letters.
   parts,
 
   /// Every message. Such scripts have words of one or two letters, which are in
@@ -19,7 +19,11 @@ enum SearchRoute {
 /// What somebody typed into a search: words that all have to occur, "exact
 /// phrases", and OR between what may take the place of each other.
 final class SearchWords {
-  const SearchWords._(this.groups, {this.isLoose = false});
+  const SearchWords._(
+    this.groups, {
+    this.isLoose = false,
+    this.leftOut = const [],
+  });
 
   const SearchWords.none() : this._(const []);
 
@@ -48,6 +52,9 @@ final class SearchWords {
   /// Whether one word is enough.
   final bool isLoose;
 
+  /// The short words that [loose] does not look for.
+  final List<String> leftOut;
+
   bool get isEmpty => groups.isEmpty;
 
   /// The same for texts with only some of the words. Null when that finds no
@@ -64,22 +71,37 @@ final class SearchWords {
       for (final (index, word) in all.indexed)
         if (_isTelling(word, isFirst: index == 0)) word,
     ];
-    return SearchWords._([
-      for (final word in telling.isEmpty ? all : telling) [word],
-    ], isLoose: true);
+    return SearchWords._(
+      [
+        for (final word in telling.isEmpty ? all : telling) [word],
+      ],
+      isLoose: true,
+      leftOut: [
+        if (telling.isNotEmpty)
+          for (final word in all)
+            // A single letter is only the end of "mom's".
+            if (word.length > 1 && !telling.contains(word)) word,
+      ],
+    );
   }
 
   /// Short words, such as "is" and "my", are in every text. A name or a number
-  /// may be short as well.
+  /// may be short as well. Scripts that leave out vowels or write them as signs
+  /// have many telling words of three letters.
   static bool _isTelling(String word, {required bool isFirst}) =>
-      _lengthOf(word) > 3 ||
+      _lengthOf(word) > (word.contains(_wordy) ? 3 : 2) ||
       word.contains(_unspaced) ||
       word.contains(_digit) ||
       !isFirst && word.length > 1 && word.contains(_capital);
 
   Iterable<String> get _all => groups.expand((group) => group);
 
-  SearchRoute get route => !_all.any((word) => word.contains(_unspaced))
+  /// Whether one of them may be several words, written without a space.
+  bool get mayBeJoined =>
+      _all.any((word) => word.contains(_unspaced) && word.runes.length > 2);
+
+  SearchRoute get route =>
+      !_all.any((word) => word.contains(_unspaced) || word.contains(_sign))
       ? SearchRoute.words
       : _all.any((word) => word.runes.length < 3)
       ? SearchRoute.scan
@@ -165,10 +187,22 @@ final class SearchWords {
 
   static const int _around = 40;
 
-  static int _lengthOf(String word) => _letter.allMatches(word).length;
+  static int _lengthOf(String word) =>
+      _letter.allMatches(word).length + _sign.allMatches(word).length;
 
   static final RegExp _part = RegExp(r'"([^"]+)"|[^\s"、，。？！；：]+');
   static final RegExp _letter = RegExp(r'[\p{L}\p{N}]', unicode: true);
+
+  /// Vowels and the like as Hindi writes them. The index of words cuts a word at
+  /// each. Accents and what belongs to an emoji are no such signs.
+  static final RegExp _sign = RegExp(
+    r'(?![\u0300-\u036f\u20d0-\u20ff\ufe0f])\p{M}',
+    unicode: true,
+  );
+  static final RegExp _wordy = RegExp(
+    r'[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}]',
+    unicode: true,
+  );
   static final RegExp _digit = RegExp(r'\p{N}', unicode: true);
   static final RegExp _capital = RegExp(r'\p{Lu}', unicode: true);
   static final RegExp _joint = RegExp("['’]");

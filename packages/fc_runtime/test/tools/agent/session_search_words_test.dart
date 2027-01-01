@@ -35,6 +35,7 @@ void main() {
       ('plumber phone number', plumber, true),
       ("plumber's phone", plumber, true),
       ('who is my plumber?', plumber, true),
+      ('plumber❤️ number', plumber, false),
       ('plumber OR electrician', plumber, false),
       ('electrician OR plumber AND number', plumber, false),
       ('hotel reserva vacaciones Cádiz', hotel, true),
@@ -76,6 +77,73 @@ void main() {
   test('little words alone are no match', () async {
     say('This is my dog.');
     expect(await search('who is my plumber'), contains('No earlier'));
+  });
+
+  test('short words count where they are more than little words', () async {
+    final hebrew = say('הכלב ברח, כלב קטן ולבן.');
+    final arabic = say('أمي تسكن في القاهرة.');
+    final hindi = say('माँ का जन्म मार्च में हुआ');
+    final pet = say('मेरा कुत्ता पानी पीता है');
+    say('मैं घर में हूँ');
+    for (final (query, chat) in [
+      ('כלב וטרינר', hebrew),
+      ('أمي عنوان', arabic),
+      ('माँ जन्मदिन', hindi),
+      ('कुत्ता टीका', pet),
+    ]) {
+      final found = await search(query);
+      expect(found, contains(onlySome), reason: query);
+      expect(found, contains(chat), reason: query);
+      expect('match #'.allMatches(found), hasLength(1), reason: query);
+    }
+    // The signs of a word belong to it.
+    expect('match #'.allMatches(await search('माँ')), hasLength(1));
+  });
+
+  test('says which words it has not looked for', () async {
+    final chat = say('My mom was born on 4 March.');
+    for (final sessionId in [null, chat]) {
+      expect(
+        await search("mom's birthday", sessionId: sessionId),
+        contains(
+          'Short words were not looked for alone: "mom". Search for one of '
+          'them by itself if it matters.',
+        ),
+      );
+      expect(await search('mom', sessionId: sessionId), contains('#'));
+      // These were looked for.
+      for (final query in ['dad', 'his dad', 'wedding birthday']) {
+        expect(
+          await search(query, sessionId: sessionId),
+          isNot(contains('not looked for')),
+          reason: query,
+        );
+      }
+    }
+  });
+
+  test('asks for spaces where a language has none', () async {
+    const advice = 'Try single words with spaces between them.';
+    final plumber = say('我的水管工叫王伟');
+    final dentist = say('来週の歯医者の予約は火曜日です。');
+    for (final (query, spaced, chat) in [
+      ('水管工电话号码', '水管工 电话号码', plumber),
+      ('歯医者の電話番号', '歯医者 電話番号', dentist),
+    ]) {
+      for (final sessionId in [null, chat]) {
+        expect(
+          await search(query, sessionId: sessionId),
+          contains(advice),
+          reason: query,
+        );
+        final found = await search(spaced, sessionId: sessionId);
+        expect(found, contains(onlySome), reason: query);
+        expect(found, contains('#'), reason: query);
+      }
+    }
+    for (final query in ['submarine', '潜艇', '电话 号码']) {
+      expect(await search(query), isNot(contains(advice)), reason: query);
+    }
   });
 
   test('an exact phrase has to be there as it is', () async {

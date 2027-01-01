@@ -11,6 +11,7 @@ import '../text_window.dart';
 import '../tool_failure.dart';
 import 'found_notes.dart';
 import 'said_text.dart';
+import 'search_advice.dart';
 import 'search_span.dart';
 import 'session_status.dart';
 
@@ -265,7 +266,7 @@ final class SessionSearch {
       return ToolResult(
         text: [
           'No earlier conversation mentions "${oneLine(query, 200)}"$_atThatTime',
-          if (query.contains(' ')) 'Try other words for the same thing.',
+          ...adviceAfterNothing(query),
         ].join(' '),
         summary: _summaryOf(0),
       );
@@ -380,7 +381,10 @@ final class SessionSearch {
     _sort(hits);
     return ToolResult(
       text: hits.isEmpty
-          ? 'No matches in this conversation$_atThatTime'
+          ? [
+              'No matches in this conversation$_atThatTime',
+              ...adviceAfterNothing(query),
+            ].join(' ')
           : [
               if (isLoose) _onlySome,
               _said.heading(session),
