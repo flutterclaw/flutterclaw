@@ -192,6 +192,9 @@ class WordsId extends Words {
   String get accountsNeedsKey => 'Butuh kunci';
 
   @override
+  String get accountsPlanShort => 'With the ChatGPT plan you have';
+
+  @override
   String get accountsPaidByUse => 'Bayar sesuai pemakaian';
 
   @override
@@ -957,6 +960,20 @@ class WordsId extends Words {
   @override
   String get accountsNeedsCreditOrFree =>
       'Jika akun Anda belum punya saldo, isi dulu sebelum mulai, atau pakai model gratis di bawah.';
+
+  @override
+  String get accountsChoiceFree => 'Free';
+
+  @override
+  String get accountsChoiceBetter => 'Better';
+
+  @override
+  String get accountsUseBetter => 'Use the better model';
+
+  @override
+  String accountsModelNeedsCredit(String model, String company) {
+    return '$model needs credit at $company.';
+  }
 
   @override
   String get accountsUseFree => 'Pakai model gratis';
@@ -14126,27 +14143,8 @@ class WordsId extends Words {
       'Jika nonaktif, tidak ada rutinitas di ponsel ini yang berjalan sendiri.';
 
   @override
-  String get settingsSetReach => 'Kapan agen bisa dihubungi';
-
-  @override
   String get settingsSetReachText =>
       'Dari aplikasi perpesanan dan perangkat Anda yang lain, selagi aplikasi tidak di layar.';
-
-  @override
-  String get settingsSetReachAuto =>
-      'Terus-menerus, setelah agen dan akun disiapkan';
-
-  @override
-  String get settingsSetReachOpen => 'Selagi aplikasi terbuka';
-
-  @override
-  String get settingsSetReachCharging => 'Selagi ponsel diisi daya';
-
-  @override
-  String get settingsSetReachAlways => 'Terus-menerus';
-
-  @override
-  String get settingsSetReachAlwaysMore => 'Butuh lebih banyak baterai';
 
   @override
   String get settingsSetCheaper =>
@@ -14155,9 +14153,6 @@ class WordsId extends Words {
   @override
   String get settingsSetCheaperText =>
       'Pada 10 % atau kurang, tanpa pengisi daya, model yang lebih murah menjawab pesan dan rutinitas selagi tidak ada yang menunggu di aplikasi. Model itu harus bisa melakukan hal yang sama.';
-
-  @override
-  String get settingsSetReliability => 'Seberapa mudah agen dijangkau';
 
   @override
   String get settingsSetReliabilityText =>

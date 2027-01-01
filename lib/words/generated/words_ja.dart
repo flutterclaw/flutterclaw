@@ -180,6 +180,9 @@ class WordsJa extends Words {
   String get accountsNeedsKey => 'キーが必要';
 
   @override
+  String get accountsPlanShort => 'With the ChatGPT plan you have';
+
+  @override
   String get accountsPaidByUse => '使った分だけ支払い';
 
   @override
@@ -918,6 +921,20 @@ class WordsJa extends Words {
   @override
   String get accountsNeedsCreditOrFree =>
       'アカウントにまだクレジットがない場合は、始める前に追加するか、下の無料モデルを使ってください。';
+
+  @override
+  String get accountsChoiceFree => 'Free';
+
+  @override
+  String get accountsChoiceBetter => 'Better';
+
+  @override
+  String get accountsUseBetter => 'Use the better model';
+
+  @override
+  String accountsModelNeedsCredit(String model, String company) {
+    return '$model needs credit at $company.';
+  }
 
   @override
   String get accountsUseFree => '無料モデルを使う';
@@ -13739,26 +13756,8 @@ class WordsJa extends Words {
   String get settingsSetRoutinesText => 'オフの場合、このスマートフォンのルーティンは自動では始まりません。';
 
   @override
-  String get settingsSetReach => 'エージェントに連絡できる時間';
-
-  @override
   String get settingsSetReachText =>
       'アプリが画面に表示されていないときの、メッセージアプリやほかのデバイスからの接続です。';
-
-  @override
-  String get settingsSetReachAuto => 'エージェントとアカウントを設定したら常時';
-
-  @override
-  String get settingsSetReachOpen => 'アプリを開いている間';
-
-  @override
-  String get settingsSetReachCharging => '充電中';
-
-  @override
-  String get settingsSetReachAlways => '常時';
-
-  @override
-  String get settingsSetReachAlwaysMore => 'バッテリーをより多く使います';
 
   @override
   String get settingsSetCheaper => 'バッテリー残量がほとんどないときは安いモデル';
@@ -13766,9 +13765,6 @@ class WordsJa extends Words {
   @override
   String get settingsSetCheaperText =>
       '充電器につないでおらず残量が10 %以下の場合、アプリで誰も待っていないときは、安いモデルがメッセージとルーティンに応答します。そのモデルは同じことができる必要があります。';
-
-  @override
-  String get settingsSetReliability => 'エージェントへのつながりやすさ';
 
   @override
   String get settingsSetReliabilityText =>

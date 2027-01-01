@@ -189,6 +189,9 @@ class WordsCs extends Words {
   String get accountsNeedsKey => 'Potřebuje klíč';
 
   @override
+  String get accountsPlanShort => 'With the ChatGPT plan you have';
+
+  @override
   String get accountsPaidByUse => 'Platí se podle využití';
 
   @override
@@ -963,6 +966,20 @@ class WordsCs extends Words {
   @override
   String get accountsNeedsCreditOrFree =>
       'Pokud na účtu ještě nemáte kredit, nejdřív ho dobijte, nebo použijte bezplatný model níže.';
+
+  @override
+  String get accountsChoiceFree => 'Free';
+
+  @override
+  String get accountsChoiceBetter => 'Better';
+
+  @override
+  String get accountsUseBetter => 'Use the better model';
+
+  @override
+  String accountsModelNeedsCredit(String model, String company) {
+    return '$model needs credit at $company.';
+  }
 
   @override
   String get accountsUseFree => 'Použít bezplatný model';
@@ -14275,27 +14292,8 @@ class WordsCs extends Words {
       'Když je vypnuto, žádná rutina v tomto telefonu se sama nespustí.';
 
   @override
-  String get settingsSetReach => 'Kdy jsou agenti dostupní';
-
-  @override
   String get settingsSetReachText =>
       'Z komunikačních aplikací a z vašich dalších zařízení, když aplikace není na obrazovce.';
-
-  @override
-  String get settingsSetReachAuto =>
-      'Pořád, jakmile jsou nastaveny agent a účet';
-
-  @override
-  String get settingsSetReachOpen => 'Když je aplikace otevřená';
-
-  @override
-  String get settingsSetReachCharging => 'Když se telefon nabíjí';
-
-  @override
-  String get settingsSetReachAlways => 'Pořád';
-
-  @override
-  String get settingsSetReachAlwaysMore => 'Potřebuje víc baterie';
 
   @override
   String get settingsSetCheaper => 'Levnější model při téměř vybité baterii';
@@ -14303,9 +14301,6 @@ class WordsCs extends Words {
   @override
   String get settingsSetCheaperText =>
       'Při 10 % a méně, bez nabíječky, odpovídá na zprávy a rutiny levnější model, pokud v aplikaci nikdo nečeká. Musí umět totéž.';
-
-  @override
-  String get settingsSetReliability => 'Jak dobře jsou agenti dosažitelní';
 
   @override
   String get settingsSetReliabilityText =>

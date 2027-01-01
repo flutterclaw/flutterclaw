@@ -46,7 +46,8 @@ version: 2.0.0
 | Sign in to a service | **Connect** > **Connectors** |
 | Email | **Connect** > **Email** > **Add an email account** |
 | Calendar, contacts, location, camera | **Connect** > **What agents can use** |
-| Web search, Linux | **Connect** > **Advanced** > **Web search** or **Linux** |
+| Web search | **Connect** > **Web search** |
+| Linux | **Connect** > **Advanced** > **Linux** |
 | Answers while the phone is locked | **Connect** > **Answer all the time** |
 | Only on the charger; an iPhone left on a charger | **Connect** > **Advanced** > **Only while charging**; **Server mode** |
 | A computer or another app that uses these agents | **Connect** > **Advanced** > **Who has access** |

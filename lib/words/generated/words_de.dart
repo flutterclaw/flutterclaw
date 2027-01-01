@@ -188,6 +188,9 @@ class WordsDe extends Words {
   String get accountsNeedsKey => 'Braucht einen Schlüssel';
 
   @override
+  String get accountsPlanShort => 'With the ChatGPT plan you have';
+
+  @override
   String get accountsPaidByUse => 'Bezahlung nach Verbrauch';
 
   @override
@@ -958,6 +961,20 @@ class WordsDe extends Words {
   @override
   String get accountsNeedsCreditOrFree =>
       'Wenn dein Konto noch kein Guthaben hat, lade vor dem Start welches auf oder nutze das kostenlose Modell unten.';
+
+  @override
+  String get accountsChoiceFree => 'Free';
+
+  @override
+  String get accountsChoiceBetter => 'Better';
+
+  @override
+  String get accountsUseBetter => 'Use the better model';
+
+  @override
+  String accountsModelNeedsCredit(String model, String company) {
+    return '$model needs credit at $company.';
+  }
 
   @override
   String get accountsUseFree => 'Kostenloses Modell nutzen';
@@ -14232,27 +14249,8 @@ class WordsDe extends Words {
       'Ist das aus, startet keine Routine auf diesem Telefon von selbst.';
 
   @override
-  String get settingsSetReach => 'Wann Agenten erreichbar sind';
-
-  @override
   String get settingsSetReachText =>
       'Aus Messengern und von deinen anderen Geräten, während die App nicht auf dem Bildschirm ist.';
-
-  @override
-  String get settingsSetReachAuto =>
-      'Immer, sobald ein Agent und ein Konto eingerichtet sind';
-
-  @override
-  String get settingsSetReachOpen => 'Während die App geöffnet ist';
-
-  @override
-  String get settingsSetReachCharging => 'Während das Telefon lädt';
-
-  @override
-  String get settingsSetReachAlways => 'Immer';
-
-  @override
-  String get settingsSetReachAlwaysMore => 'Verbraucht mehr Akku';
 
   @override
   String get settingsSetCheaper => 'Günstigeres Modell bei fast leerem Akku';
@@ -14260,9 +14258,6 @@ class WordsDe extends Words {
   @override
   String get settingsSetCheaperText =>
       'Bei 10 % und weniger, ohne Ladegerät, beantwortet ein günstigeres Modell Nachrichten und Routinen, während niemand in der App wartet. Es muss dasselbe können.';
-
-  @override
-  String get settingsSetReliability => 'Wie gut Agenten erreichbar sind';
 
   @override
   String get settingsSetReliabilityText =>

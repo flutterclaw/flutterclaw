@@ -191,6 +191,9 @@ class WordsFr extends Words {
   String get accountsNeedsKey => 'Clé nécessaire';
 
   @override
+  String get accountsPlanShort => 'With the ChatGPT plan you have';
+
+  @override
   String get accountsPaidByUse => 'Payé à l’usage';
 
   @override
@@ -965,6 +968,20 @@ class WordsFr extends Words {
   @override
   String get accountsNeedsCreditOrFree =>
       'Si votre compte n’a pas encore de crédit, ajoutez-en avant de commencer, ou utilisez le modèle gratuit ci-dessous.';
+
+  @override
+  String get accountsChoiceFree => 'Free';
+
+  @override
+  String get accountsChoiceBetter => 'Better';
+
+  @override
+  String get accountsUseBetter => 'Use the better model';
+
+  @override
+  String accountsModelNeedsCredit(String model, String company) {
+    return '$model needs credit at $company.';
+  }
 
   @override
   String get accountsUseFree => 'Utiliser un modèle gratuit';
@@ -14259,27 +14276,8 @@ class WordsFr extends Words {
       'Si désactivé, aucune routine de ce téléphone ne démarre seule.';
 
   @override
-  String get settingsSetReach => 'Quand les agents sont joignables';
-
-  @override
   String get settingsSetReachText =>
       'Par les messageries et vos autres appareils, quand l’app n’est pas à l’écran.';
-
-  @override
-  String get settingsSetReachAuto =>
-      'Tout le temps, dès qu’un agent et un compte sont configurés';
-
-  @override
-  String get settingsSetReachOpen => 'Quand l’app est ouverte';
-
-  @override
-  String get settingsSetReachCharging => 'Pendant la charge du téléphone';
-
-  @override
-  String get settingsSetReachAlways => 'Tout le temps';
-
-  @override
-  String get settingsSetReachAlwaysMore => 'Consomme plus de batterie';
 
   @override
   String get settingsSetCheaper =>
@@ -14288,10 +14286,6 @@ class WordsFr extends Words {
   @override
   String get settingsSetCheaperText =>
       'À 10 % et moins, sans chargeur, un modèle moins cher répond aux messages et aux routines quand personne n’attend dans l’app. Il doit savoir faire la même chose.';
-
-  @override
-  String get settingsSetReliability =>
-      'À quel point les agents sont joignables';
 
   @override
   String get settingsSetReliabilityText =>

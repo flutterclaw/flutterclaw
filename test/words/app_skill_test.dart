@@ -7,9 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 /// The skill with which agents explain the app. A name that the app does not
 /// show sends people to a page that is not there.
 void main() {
-  /// Pages that are being added. Their words may not be there yet.
-  const coming = {'Connectors'};
-
   test('names only what stands in the app', () {
     final shown = {
       for (final file in Directory('lib/words/parts').listSync())
@@ -27,6 +24,6 @@ void main() {
     // Those with a full stop begin a paragraph.
     final names = named.where((name) => !name.endsWith('.'));
     expect(names, containsAll(['Messengers', 'When it asks', 'Help']));
-    expect({...names}.difference({...shown, ...coming}), isEmpty);
+    expect({...names}.difference(shown), isEmpty);
   });
 }

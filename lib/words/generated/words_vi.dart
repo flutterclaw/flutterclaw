@@ -189,6 +189,9 @@ class WordsVi extends Words {
   String get accountsNeedsKey => 'Cần khóa';
 
   @override
+  String get accountsPlanShort => 'With the ChatGPT plan you have';
+
+  @override
   String get accountsPaidByUse => 'Trả theo mức dùng';
 
   @override
@@ -948,6 +951,20 @@ class WordsVi extends Words {
   @override
   String get accountsNeedsCreditOrFree =>
       'Nếu tài khoản chưa có số dư, hãy nạp tiền trước khi bắt đầu, hoặc dùng mô hình miễn phí bên dưới.';
+
+  @override
+  String get accountsChoiceFree => 'Free';
+
+  @override
+  String get accountsChoiceBetter => 'Better';
+
+  @override
+  String get accountsUseBetter => 'Use the better model';
+
+  @override
+  String accountsModelNeedsCredit(String model, String company) {
+    return '$model needs credit at $company.';
+  }
 
   @override
   String get accountsUseFree => 'Dùng mô hình miễn phí';
@@ -14088,27 +14105,8 @@ class WordsVi extends Words {
       'Khi tắt, không việc tự động nào trên điện thoại này tự chạy.';
 
   @override
-  String get settingsSetReach => 'Khi nào kết nối được tới trợ lý';
-
-  @override
   String get settingsSetReachText =>
       'Từ ứng dụng nhắn tin và các thiết bị khác của bạn, khi ứng dụng không ở trên màn hình.';
-
-  @override
-  String get settingsSetReachAuto =>
-      'Mọi lúc, sau khi đã thiết lập trợ lý và tài khoản';
-
-  @override
-  String get settingsSetReachOpen => 'Khi ứng dụng đang mở';
-
-  @override
-  String get settingsSetReachCharging => 'Khi điện thoại đang sạc';
-
-  @override
-  String get settingsSetReachAlways => 'Luôn luôn';
-
-  @override
-  String get settingsSetReachAlwaysMore => 'Tốn pin hơn';
 
   @override
   String get settingsSetCheaper => 'Dùng mô hình rẻ hơn khi pin gần hết';
@@ -14116,9 +14114,6 @@ class WordsVi extends Words {
   @override
   String get settingsSetCheaperText =>
       'Khi pin còn 10 % trở xuống và không cắm sạc, một mô hình rẻ hơn trả lời tin nhắn và việc tự động trong lúc không ai đang chờ trong ứng dụng. Mô hình đó phải làm được những việc tương tự.';
-
-  @override
-  String get settingsSetReliability => 'Khả năng liên lạc với trợ lý';
 
   @override
   String get settingsSetReliabilityText =>

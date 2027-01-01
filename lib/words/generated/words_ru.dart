@@ -193,6 +193,9 @@ class WordsRu extends Words {
   String get accountsNeedsKey => 'Нужен ключ';
 
   @override
+  String get accountsPlanShort => 'With the ChatGPT plan you have';
+
+  @override
   String get accountsPaidByUse => 'Оплата за использование';
 
   @override
@@ -969,6 +972,20 @@ class WordsRu extends Words {
   @override
   String get accountsNeedsCreditOrFree =>
       'Если на балансе аккаунта пока нет средств, пополните его до начала работы или используйте бесплатную модель ниже.';
+
+  @override
+  String get accountsChoiceFree => 'Free';
+
+  @override
+  String get accountsChoiceBetter => 'Better';
+
+  @override
+  String get accountsUseBetter => 'Use the better model';
+
+  @override
+  String accountsModelNeedsCredit(String model, String company) {
+    return '$model needs credit at $company.';
+  }
 
   @override
   String get accountsUseFree => 'Использовать бесплатную модель';
@@ -14315,26 +14332,8 @@ class WordsRu extends Words {
       'Если выключено, ни один сценарий на этом телефоне не запускается сам.';
 
   @override
-  String get settingsSetReach => 'Когда агенты доступны';
-
-  @override
   String get settingsSetReachText =>
       'Из мессенджеров и с других ваших устройств, пока приложение не на экране.';
-
-  @override
-  String get settingsSetReachAuto => 'Всегда, когда настроены агент и аккаунт';
-
-  @override
-  String get settingsSetReachOpen => 'Пока приложение открыто';
-
-  @override
-  String get settingsSetReachCharging => 'Пока телефон заряжается';
-
-  @override
-  String get settingsSetReachAlways => 'Всегда';
-
-  @override
-  String get settingsSetReachAlwaysMore => 'Расходует больше заряда';
 
   @override
   String get settingsSetCheaper =>
@@ -14343,9 +14342,6 @@ class WordsRu extends Words {
   @override
   String get settingsSetCheaperText =>
       'При 10 % и ниже, без зарядного устройства, на сообщения и сценарии отвечает более дешёвая модель, пока никто не ждёт в приложении. Она должна уметь то же самое.';
-
-  @override
-  String get settingsSetReliability => 'Насколько доступны агенты';
 
   @override
   String get settingsSetReliabilityText =>

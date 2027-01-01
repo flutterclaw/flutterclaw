@@ -466,6 +466,12 @@ abstract class Words {
   /// **'Needs a key'**
   String get accountsNeedsKey;
 
+  /// One fact about ChatGPT, in a list with others: the plan that the user has pays for it. Plan: a subscription.
+  ///
+  /// In en, this message translates to:
+  /// **'With the ChatGPT plan you have'**
+  String get accountsPlanShort;
+
   /// One fact about an AI provider: one pays for what was used
   ///
   /// In en, this message translates to:
@@ -1648,13 +1654,37 @@ abstract class Words {
   /// **'If your account has no credit yet, add some before you start, or use the free model below.'**
   String get accountsNeedsCreditOrFree;
 
+  /// One of two to choose from, the other is accountsChoiceBetter: a model that costs nothing
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get accountsChoiceFree;
+
+  /// One of two to choose from, the other is accountsChoiceFree: a model that one pays for
+  ///
+  /// In en, this message translates to:
+  /// **'Better'**
+  String get accountsChoiceBetter;
+
+  /// Row for somebody who begins with a free model. Below it stands accountsModelNeedsCredit
+  ///
+  /// In en, this message translates to:
+  /// **'Use the better model'**
+  String get accountsUseBetter;
+
+  /// Below accountsChoiceBetter and accountsUseBetter. model is the name of a model that one pays for, company is an AI provider, such as “OpenRouter”
+  ///
+  /// In en, this message translates to:
+  /// **'{model} needs credit at {company}.'**
+  String accountsModelNeedsCredit(String model, String company);
+
   /// No description provided for @accountsUseFree.
   ///
   /// In en, this message translates to:
   /// **'Use a free model'**
   String get accountsUseFree;
 
-  /// Below accountsUseFree. model is the name of the free model
+  /// Below accountsUseFree and accountsChoiceFree. model is the name of the free model
   ///
   /// In en, this message translates to:
   /// **'{model} costs nothing. It allows fewer messages a day, and whoever runs it may use what you write.'**
@@ -18865,7 +18895,7 @@ abstract class Words {
   /// No description provided for @searchWordsPhone.
   ///
   /// In en, this message translates to:
-  /// **'gateway, port, network, agents on this phone, background, always on, battery, charger, server mode'**
+  /// **'gateway, port, network, agents on this phone, background, always on, battery, charger, server mode, when agents can be reached, screen off'**
   String get searchWordsPhone;
 
   /// No description provided for @searchWordsConnections.
@@ -22744,47 +22774,11 @@ abstract class Words {
   /// **'When off, no routine on this phone starts by itself.'**
   String get settingsSetRoutinesText;
 
-  /// Row and title. Reached by messengers and by other devices
+  /// About serverSwitch. It is not shown, but the search among the settings finds the row by its words
   ///
   /// In en, this message translates to:
-  /// **'When agents can be reached'**
-  String get settingsSetReach;
-
-  /// No description provided for @settingsSetReachText.
-  ///
-  /// In en, this message translates to:
-  /// **'From messengers and from your other devices, while the app is not on the screen.'**
+  /// **'When agents can be reached from messengers and from your other devices, while the app is not on the screen.'**
   String get settingsSetReachText;
-
-  /// No description provided for @settingsSetReachAuto.
-  ///
-  /// In en, this message translates to:
-  /// **'All the time, once an agent and an account are set up'**
-  String get settingsSetReachAuto;
-
-  /// No description provided for @settingsSetReachOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'While the app is open'**
-  String get settingsSetReachOpen;
-
-  /// No description provided for @settingsSetReachCharging.
-  ///
-  /// In en, this message translates to:
-  /// **'While the phone charges'**
-  String get settingsSetReachCharging;
-
-  /// No description provided for @settingsSetReachAlways.
-  ///
-  /// In en, this message translates to:
-  /// **'All the time'**
-  String get settingsSetReachAlways;
-
-  /// No description provided for @settingsSetReachAlwaysMore.
-  ///
-  /// In en, this message translates to:
-  /// **'Needs more battery'**
-  String get settingsSetReachAlwaysMore;
 
   /// Setting that is on or off
   ///
@@ -22798,16 +22792,10 @@ abstract class Words {
   /// **'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.'**
   String get settingsSetCheaperText;
 
-  /// Row and title. Whether the phone stays awake to answer at once, or saves battery
+  /// About serverReliability. It is not shown, but the search among the settings finds the row by its words
   ///
   /// In en, this message translates to:
-  /// **'How well agents can be reached'**
-  String get settingsSetReliability;
-
-  /// No description provided for @settingsSetReliabilityText.
-  ///
-  /// In en, this message translates to:
-  /// **'This is about the time while the screen is off. It changes nothing if agents can be reached only while the app is open.'**
+  /// **'How well agents can be reached while the screen is off.'**
   String get settingsSetReliabilityText;
 
   /// What happens without a choice

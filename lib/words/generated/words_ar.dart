@@ -184,6 +184,9 @@ class WordsAr extends Words {
   String get accountsNeedsKey => 'يتطلب مفتاحًا';
 
   @override
+  String get accountsPlanShort => 'With the ChatGPT plan you have';
+
+  @override
   String get accountsPaidByUse => 'الدفع حسب الاستخدام';
 
   @override
@@ -953,6 +956,20 @@ class WordsAr extends Words {
   @override
   String get accountsNeedsCreditOrFree =>
       'إذا لم يكن في حسابك رصيد بعد، فأضف رصيدًا قبل أن تبدأ، أو استخدم النموذج المجاني أدناه.';
+
+  @override
+  String get accountsChoiceFree => 'Free';
+
+  @override
+  String get accountsChoiceBetter => 'Better';
+
+  @override
+  String get accountsUseBetter => 'Use the better model';
+
+  @override
+  String accountsModelNeedsCredit(String model, String company) {
+    return '$model needs credit at $company.';
+  }
 
   @override
   String get accountsUseFree => 'استخدام نموذج مجاني';
@@ -14340,26 +14357,8 @@ class WordsAr extends Words {
       'عند إيقافه، لا يبدأ أي روتين على هذا الهاتف من تلقاء نفسه.';
 
   @override
-  String get settingsSetReach => 'متى يمكن الوصول إلى الوكلاء';
-
-  @override
   String get settingsSetReachText =>
       'من تطبيقات المراسلة ومن أجهزتك الأخرى، عندما لا يكون التطبيق ظاهرًا على الشاشة.';
-
-  @override
-  String get settingsSetReachAuto => 'طوال الوقت، بمجرد إعداد وكيل وحساب';
-
-  @override
-  String get settingsSetReachOpen => 'ما دام التطبيق مفتوحًا';
-
-  @override
-  String get settingsSetReachCharging => 'أثناء شحن الهاتف';
-
-  @override
-  String get settingsSetReachAlways => 'طوال الوقت';
-
-  @override
-  String get settingsSetReachAlwaysMore => 'يستهلك بطارية أكثر';
 
   @override
   String get settingsSetCheaper => 'نموذج أرخص عند قرب نفاد البطارية';
@@ -14367,9 +14366,6 @@ class WordsAr extends Words {
   @override
   String get settingsSetCheaperText =>
       'عند 10 % وأقل، ومن دون شاحن، يرد نموذج أرخص على الرسائل والروتينات ما دام لا أحد ينتظر في التطبيق. يجب أن يكون قادرًا على فعل الشيء نفسه.';
-
-  @override
-  String get settingsSetReliability => 'مدى إمكانية الوصول إلى الوكلاء';
 
   @override
   String get settingsSetReliabilityText =>

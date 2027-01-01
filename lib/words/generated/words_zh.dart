@@ -178,6 +178,9 @@ class WordsZh extends Words {
   String get accountsNeedsKey => '需要密钥';
 
   @override
+  String get accountsPlanShort => 'With the ChatGPT plan you have';
+
+  @override
   String get accountsPaidByUse => '按用量付费';
 
   @override
@@ -900,6 +903,20 @@ class WordsZh extends Words {
 
   @override
   String get accountsNeedsCreditOrFree => '如果账户还没有余额，请先充值，或使用下方的免费模型。';
+
+  @override
+  String get accountsChoiceFree => 'Free';
+
+  @override
+  String get accountsChoiceBetter => 'Better';
+
+  @override
+  String get accountsUseBetter => 'Use the better model';
+
+  @override
+  String accountsModelNeedsCredit(String model, String company) {
+    return '$model needs credit at $company.';
+  }
 
   @override
   String get accountsUseFree => '使用免费模型';
@@ -13500,25 +13517,7 @@ class WordsZh extends Words {
   String get settingsSetRoutinesText => '关闭后，本机上的定时任务不会自行启动。';
 
   @override
-  String get settingsSetReach => '智能体何时可访问';
-
-  @override
   String get settingsSetReachText => '应用不在屏幕上时，通过通讯应用和你的其他设备访问。';
-
-  @override
-  String get settingsSetReachAuto => '设置好智能体和账户后，始终可访问';
-
-  @override
-  String get settingsSetReachOpen => '应用打开时';
-
-  @override
-  String get settingsSetReachCharging => '手机充电时';
-
-  @override
-  String get settingsSetReachAlways => '始终';
-
-  @override
-  String get settingsSetReachAlwaysMore => '更耗电';
 
   @override
   String get settingsSetCheaper => '电量即将耗尽时使用更便宜的模型';
@@ -13526,9 +13525,6 @@ class WordsZh extends Words {
   @override
   String get settingsSetCheaperText =>
       '电量为 10 % 及以下且未接充电器时，如果没有人在应用中等待，将由更便宜的模型回复消息和运行定时任务。它必须能做同样的事。';
-
-  @override
-  String get settingsSetReliability => '智能体的可访问程度';
 
   @override
   String get settingsSetReliabilityText =>

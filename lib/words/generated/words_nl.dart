@@ -189,6 +189,9 @@ class WordsNl extends Words {
   String get accountsNeedsKey => 'Sleutel nodig';
 
   @override
+  String get accountsPlanShort => 'With the ChatGPT plan you have';
+
+  @override
   String get accountsPaidByUse => 'Betalen naar gebruik';
 
   @override
@@ -958,6 +961,20 @@ class WordsNl extends Words {
   @override
   String get accountsNeedsCreditOrFree =>
       'Heeft je account nog geen tegoed, voeg dan eerst wat toe of gebruik het gratis model hieronder.';
+
+  @override
+  String get accountsChoiceFree => 'Free';
+
+  @override
+  String get accountsChoiceBetter => 'Better';
+
+  @override
+  String get accountsUseBetter => 'Use the better model';
+
+  @override
+  String accountsModelNeedsCredit(String model, String company) {
+    return '$model needs credit at $company.';
+  }
 
   @override
   String get accountsUseFree => 'Een gratis model gebruiken';
@@ -14204,27 +14221,8 @@ class WordsNl extends Words {
       'Als dit uitstaat, start geen enkele routine op deze telefoon vanzelf.';
 
   @override
-  String get settingsSetReach => 'Wanneer agents bereikbaar zijn';
-
-  @override
   String get settingsSetReachText =>
       'Vanuit berichtenapps en je andere apparaten, terwijl de app niet op het scherm staat.';
-
-  @override
-  String get settingsSetReachAuto =>
-      'Altijd, zodra een agent en een account zijn ingesteld';
-
-  @override
-  String get settingsSetReachOpen => 'Zolang de app open is';
-
-  @override
-  String get settingsSetReachCharging => 'Terwijl de telefoon oplaadt';
-
-  @override
-  String get settingsSetReachAlways => 'Altijd';
-
-  @override
-  String get settingsSetReachAlwaysMore => 'Kost meer batterij';
 
   @override
   String get settingsSetCheaper =>
@@ -14233,9 +14231,6 @@ class WordsNl extends Words {
   @override
   String get settingsSetCheaperText =>
       'Bij 10% en minder, zonder oplader, beantwoordt een goedkoper model berichten en routines terwijl niemand in de app wacht. Het moet hetzelfde kunnen.';
-
-  @override
-  String get settingsSetReliability => 'Hoe goed agents bereikbaar zijn';
 
   @override
   String get settingsSetReliabilityText =>

@@ -191,6 +191,9 @@ class WordsTr extends Words {
   String get accountsNeedsKey => 'Anahtar gerekir';
 
   @override
+  String get accountsPlanShort => 'With the ChatGPT plan you have';
+
+  @override
   String get accountsPaidByUse => 'Kullandıkça ödenir';
 
   @override
@@ -962,6 +965,20 @@ class WordsTr extends Words {
   @override
   String get accountsNeedsCreditOrFree =>
       'Hesabınızda henüz bakiye yoksa başlamadan önce yükleyin veya aşağıdaki ücretsiz modeli kullanın.';
+
+  @override
+  String get accountsChoiceFree => 'Free';
+
+  @override
+  String get accountsChoiceBetter => 'Better';
+
+  @override
+  String get accountsUseBetter => 'Use the better model';
+
+  @override
+  String accountsModelNeedsCredit(String model, String company) {
+    return '$model needs credit at $company.';
+  }
 
   @override
   String get accountsUseFree => 'Ücretsiz bir model kullan';
@@ -14177,27 +14194,8 @@ class WordsTr extends Words {
       'Kapalıyken bu telefondaki hiçbir rutin kendiliğinden başlamaz.';
 
   @override
-  String get settingsSetReach => 'Ajanlara ne zaman ulaşılabilsin';
-
-  @override
   String get settingsSetReachText =>
       'Uygulama ekranda değilken mesajlaşma uygulamalarından ve diğer cihazlarınızdan.';
-
-  @override
-  String get settingsSetReachAuto =>
-      'Bir ajan ve bir hesap kurulduktan sonra her zaman';
-
-  @override
-  String get settingsSetReachOpen => 'Uygulama açıkken';
-
-  @override
-  String get settingsSetReachCharging => 'Telefon şarj olurken';
-
-  @override
-  String get settingsSetReachAlways => 'Her zaman';
-
-  @override
-  String get settingsSetReachAlwaysMore => 'Daha fazla pil harcar';
 
   @override
   String get settingsSetCheaper => 'Pil neredeyse boşken daha ucuz model';
@@ -14205,9 +14203,6 @@ class WordsTr extends Words {
   @override
   String get settingsSetCheaperText =>
       '%10 ve altında, şarj aleti takılı değilken, uygulamada kimse beklemiyorsa mesajları ve rutinleri daha ucuz bir model yanıtlar. O modelin aynı işi yapabilmesi gerekir.';
-
-  @override
-  String get settingsSetReliability => 'Ajanlara ne kadar iyi ulaşılabileceği';
 
   @override
   String get settingsSetReliabilityText =>

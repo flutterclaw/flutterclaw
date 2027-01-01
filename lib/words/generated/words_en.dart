@@ -185,6 +185,9 @@ class WordsEn extends Words {
   String get accountsNeedsKey => 'Needs a key';
 
   @override
+  String get accountsPlanShort => 'With the ChatGPT plan you have';
+
+  @override
   String get accountsPaidByUse => 'Paid by use';
 
   @override
@@ -946,6 +949,20 @@ class WordsEn extends Words {
   @override
   String get accountsNeedsCreditOrFree =>
       'If your account has no credit yet, add some before you start, or use the free model below.';
+
+  @override
+  String get accountsChoiceFree => 'Free';
+
+  @override
+  String get accountsChoiceBetter => 'Better';
+
+  @override
+  String get accountsUseBetter => 'Use the better model';
+
+  @override
+  String accountsModelNeedsCredit(String model, String company) {
+    return '$model needs credit at $company.';
+  }
 
   @override
   String get accountsUseFree => 'Use a free model';
@@ -11774,7 +11791,7 @@ class WordsEn extends Words {
 
   @override
   String get searchWordsPhone =>
-      'gateway, port, network, agents on this phone, background, always on, battery, charger, server mode';
+      'gateway, port, network, agents on this phone, background, always on, battery, charger, server mode, when agents can be reached, screen off';
 
   @override
   String get searchWordsConnections =>
@@ -14138,27 +14155,8 @@ class WordsEn extends Words {
       'When off, no routine on this phone starts by itself.';
 
   @override
-  String get settingsSetReach => 'When agents can be reached';
-
-  @override
   String get settingsSetReachText =>
-      'From messengers and from your other devices, while the app is not on the screen.';
-
-  @override
-  String get settingsSetReachAuto =>
-      'All the time, once an agent and an account are set up';
-
-  @override
-  String get settingsSetReachOpen => 'While the app is open';
-
-  @override
-  String get settingsSetReachCharging => 'While the phone charges';
-
-  @override
-  String get settingsSetReachAlways => 'All the time';
-
-  @override
-  String get settingsSetReachAlwaysMore => 'Needs more battery';
+      'When agents can be reached from messengers and from your other devices, while the app is not on the screen.';
 
   @override
   String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
@@ -14168,11 +14166,8 @@ class WordsEn extends Words {
       'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
 
   @override
-  String get settingsSetReliability => 'How well agents can be reached';
-
-  @override
   String get settingsSetReliabilityText =>
-      'This is about the time while the screen is off. It changes nothing if agents can be reached only while the app is open.';
+      'How well agents can be reached while the screen is off.';
 
   @override
   String get settingsSetReliabilityAuto =>

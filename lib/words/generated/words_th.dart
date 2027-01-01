@@ -184,6 +184,9 @@ class WordsTh extends Words {
   String get accountsNeedsKey => 'ต้องใช้คีย์';
 
   @override
+  String get accountsPlanShort => 'With the ChatGPT plan you have';
+
+  @override
   String get accountsPaidByUse => 'จ่ายตามการใช้';
 
   @override
@@ -939,6 +942,20 @@ class WordsTh extends Words {
   @override
   String get accountsNeedsCreditOrFree =>
       'ถ้าบัญชีของคุณยังไม่มีเครดิต ให้เติมก่อนเริ่มใช้ หรือใช้โมเดลฟรีด้านล่าง';
+
+  @override
+  String get accountsChoiceFree => 'Free';
+
+  @override
+  String get accountsChoiceBetter => 'Better';
+
+  @override
+  String get accountsUseBetter => 'Use the better model';
+
+  @override
+  String accountsModelNeedsCredit(String model, String company) {
+    return '$model needs credit at $company.';
+  }
 
   @override
   String get accountsUseFree => 'ใช้โมเดลฟรี';
@@ -13999,26 +14016,8 @@ class WordsTh extends Words {
       'เมื่อปิด กิจวัตรบนโทรศัพท์เครื่องนี้จะไม่เริ่มเอง';
 
   @override
-  String get settingsSetReach => 'ติดต่อเอเจนต์ได้เมื่อใด';
-
-  @override
   String get settingsSetReachText =>
       'จากแอปส่งข้อความและจากอุปกรณ์อื่นของคุณ ขณะที่แอปไม่ได้อยู่บนหน้าจอ';
-
-  @override
-  String get settingsSetReachAuto => 'ตลอดเวลา เมื่อตั้งค่าเอเจนต์และบัญชีแล้ว';
-
-  @override
-  String get settingsSetReachOpen => 'ขณะเปิดแอปอยู่';
-
-  @override
-  String get settingsSetReachCharging => 'ขณะชาร์จโทรศัพท์';
-
-  @override
-  String get settingsSetReachAlways => 'ตลอดเวลา';
-
-  @override
-  String get settingsSetReachAlwaysMore => 'ใช้แบตเตอรี่มากขึ้น';
 
   @override
   String get settingsSetCheaper => 'ใช้โมเดลที่ถูกกว่าเมื่อแบตเตอรี่เกือบหมด';
@@ -14026,9 +14025,6 @@ class WordsTh extends Words {
   @override
   String get settingsSetCheaperText =>
       'เมื่อแบตเตอรี่เหลือ 10 % หรือน้อยกว่าและไม่ได้เสียบที่ชาร์จ โมเดลที่ถูกกว่าจะตอบข้อความและกิจวัตรขณะไม่มีใครรออยู่ในแอป โมเดลนั้นต้องทำสิ่งเดียวกันได้';
-
-  @override
-  String get settingsSetReliability => 'การเข้าถึงเอเจนต์ได้ดีแค่ไหน';
 
   @override
   String get settingsSetReliabilityText =>

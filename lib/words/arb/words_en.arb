@@ -122,6 +122,10 @@
   "@accountsNeedsKey": {
     "description": "One fact about an AI provider. A key is a long secret code that one copies from its website"
   },
+  "accountsPlanShort": "With the ChatGPT plan you have",
+  "@accountsPlanShort": {
+    "description": "One fact about ChatGPT, in a list with others: the plan that the user has pays for it. Plan: a subscription."
+  },
   "accountsPaidByUse": "Paid by use",
   "@accountsPaidByUse": {
     "description": "One fact about an AI provider: one pays for what was used"
@@ -944,10 +948,34 @@
   "accountsServerMoved": "The new address replaces the old one, and your agents use it from now on. If a model is missing there, another one takes its place.",
   "accountsNeedsCredit": "If your account has no credit yet, add some before you start.",
   "accountsNeedsCreditOrFree": "If your account has no credit yet, add some before you start, or use the free model below.",
+  "accountsChoiceFree": "Free",
+  "@accountsChoiceFree": {
+    "description": "One of two to choose from, the other is accountsChoiceBetter: a model that costs nothing"
+  },
+  "accountsChoiceBetter": "Better",
+  "@accountsChoiceBetter": {
+    "description": "One of two to choose from, the other is accountsChoiceFree: a model that one pays for"
+  },
+  "accountsUseBetter": "Use the better model",
+  "@accountsUseBetter": {
+    "description": "Row for somebody who begins with a free model. Below it stands accountsModelNeedsCredit"
+  },
+  "accountsModelNeedsCredit": "{model} needs credit at {company}.",
+  "@accountsModelNeedsCredit": {
+    "description": "Below accountsChoiceBetter and accountsUseBetter. model is the name of a model that one pays for, company is an AI provider, such as “OpenRouter”",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "company": {
+        "type": "String"
+      }
+    }
+  },
   "accountsUseFree": "Use a free model",
   "accountsUseFreeText": "{model} costs nothing. It allows fewer messages a day, and whoever runs it may use what you write.",
   "@accountsUseFreeText": {
-    "description": "Below accountsUseFree. model is the name of the free model",
+    "description": "Below accountsUseFree and accountsChoiceFree. model is the name of the free model",
     "placeholders": {
       "model": {
         "type": "String"
@@ -12518,7 +12546,7 @@
   },
   "searchWordsUsage": "cost, price, money, budget, spending, tokens, limit, statistics",
   "searchWordsMachines": "server, computer, Hermes, OpenClaw, gateway, connection, connect, address, pair, QR code",
-  "searchWordsPhone": "gateway, port, network, agents on this phone, background, always on, battery, charger, server mode",
+  "searchWordsPhone": "gateway, port, network, agents on this phone, background, always on, battery, charger, server mode, when agents can be reached, screen off",
   "searchWordsConnections": "devices, access, access key, pair, pairing, browser, remote, Wi-Fi, VPN, Tailscale, port, reach",
   "searchWordsChannels": "channels, bot, Telegram, WhatsApp, Discord, Slack, Signal, chat apps, senders",
   "searchWordsEmail": "mail, Gmail, iCloud, Yahoo, GMX, Outlook, IMAP, SMTP, inbox, account, password",
@@ -14445,26 +14473,19 @@
     "description": "Setting that is on or off: routines run by themselves"
   },
   "settingsSetRoutinesText": "When off, no routine on this phone starts by itself.",
-  "settingsSetReach": "When agents can be reached",
-  "@settingsSetReach": {
-    "description": "Row and title. Reached by messengers and by other devices"
+  "settingsSetReachText": "When agents can be reached from messengers and from your other devices, while the app is not on the screen.",
+  "@settingsSetReachText": {
+    "description": "About serverSwitch. It is not shown, but the search among the settings finds the row by its words"
   },
-  "settingsSetReachText": "From messengers and from your other devices, while the app is not on the screen.",
-  "settingsSetReachAuto": "All the time, once an agent and an account are set up",
-  "settingsSetReachOpen": "While the app is open",
-  "settingsSetReachCharging": "While the phone charges",
-  "settingsSetReachAlways": "All the time",
-  "settingsSetReachAlwaysMore": "Needs more battery",
   "settingsSetCheaper": "Cheaper model on an almost empty battery",
   "@settingsSetCheaper": {
     "description": "Setting that is on or off"
   },
   "settingsSetCheaperText": "At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.",
-  "settingsSetReliability": "How well agents can be reached",
-  "@settingsSetReliability": {
-    "description": "Row and title. Whether the phone stays awake to answer at once, or saves battery"
+  "settingsSetReliabilityText": "How well agents can be reached while the screen is off.",
+  "@settingsSetReliabilityText": {
+    "description": "About serverReliability. It is not shown, but the search among the settings finds the row by its words"
   },
-  "settingsSetReliabilityText": "This is about the time while the screen is off. It changes nothing if agents can be reached only while the app is open.",
   "settingsSetReliabilityAuto": "The phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes.",
   "@settingsSetReliabilityAuto": {
     "description": "What happens without a choice"

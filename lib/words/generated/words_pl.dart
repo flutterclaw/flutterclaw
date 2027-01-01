@@ -194,6 +194,9 @@ class WordsPl extends Words {
   String get accountsNeedsKey => 'Wymaga klucza';
 
   @override
+  String get accountsPlanShort => 'With the ChatGPT plan you have';
+
+  @override
   String get accountsPaidByUse => 'Płatność za zużycie';
 
   @override
@@ -970,6 +973,20 @@ class WordsPl extends Words {
   @override
   String get accountsNeedsCreditOrFree =>
       'Jeśli na koncie nie ma jeszcze środków, doładuj je przed rozpoczęciem albo użyj darmowego modelu poniżej.';
+
+  @override
+  String get accountsChoiceFree => 'Free';
+
+  @override
+  String get accountsChoiceBetter => 'Better';
+
+  @override
+  String get accountsUseBetter => 'Use the better model';
+
+  @override
+  String accountsModelNeedsCredit(String model, String company) {
+    return '$model needs credit at $company.';
+  }
 
   @override
   String get accountsUseFree => 'Użyj darmowego modelu';
@@ -14324,27 +14341,8 @@ class WordsPl extends Words {
       'Gdy wyłączone, żadna rutyna na tym telefonie nie uruchamia się sama.';
 
   @override
-  String get settingsSetReach => 'Kiedy agenci są dostępni';
-
-  @override
   String get settingsSetReachText =>
       'Z komunikatorów i Twoich innych urządzeń, gdy aplikacji nie ma na ekranie.';
-
-  @override
-  String get settingsSetReachAuto =>
-      'Cały czas, gdy skonfigurowane są agent i konto';
-
-  @override
-  String get settingsSetReachOpen => 'Gdy aplikacja jest otwarta';
-
-  @override
-  String get settingsSetReachCharging => 'Gdy telefon się ładuje';
-
-  @override
-  String get settingsSetReachAlways => 'Cały czas';
-
-  @override
-  String get settingsSetReachAlwaysMore => 'Zużywa więcej baterii';
 
   @override
   String get settingsSetCheaper =>
@@ -14353,9 +14351,6 @@ class WordsPl extends Words {
   @override
   String get settingsSetCheaperText =>
       'Przy 10 % i mniej, bez ładowarki, na wiadomości i rutyny odpowiada tańszy model, gdy nikt nie czeka w aplikacji. Musi on umieć to samo.';
-
-  @override
-  String get settingsSetReliability => 'Jak łatwo dotrzeć do agentów';
 
   @override
   String get settingsSetReliabilityText =>

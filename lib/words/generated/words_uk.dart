@@ -192,6 +192,9 @@ class WordsUk extends Words {
   String get accountsNeedsKey => 'Потрібен ключ';
 
   @override
+  String get accountsPlanShort => 'With the ChatGPT plan you have';
+
+  @override
   String get accountsPaidByUse => 'Оплата за використання';
 
   @override
@@ -967,6 +970,20 @@ class WordsUk extends Words {
   @override
   String get accountsNeedsCreditOrFree =>
       'Якщо на балансі облікового запису ще немає коштів, поповніть його перед початком або скористайтеся безкоштовною моделлю нижче.';
+
+  @override
+  String get accountsChoiceFree => 'Free';
+
+  @override
+  String get accountsChoiceBetter => 'Better';
+
+  @override
+  String get accountsUseBetter => 'Use the better model';
+
+  @override
+  String accountsModelNeedsCredit(String model, String company) {
+    return '$model needs credit at $company.';
+  }
 
   @override
   String get accountsUseFree => 'Скористатися безкоштовною моделлю';
@@ -14319,27 +14336,8 @@ class WordsUk extends Words {
       'Коли вимкнено, жоден сценарій на цьому телефоні не запускається сам.';
 
   @override
-  String get settingsSetReach => 'Коли агенти доступні';
-
-  @override
   String get settingsSetReachText =>
       'З месенджерів та інших ваших пристроїв, поки застосунку немає на екрані.';
-
-  @override
-  String get settingsSetReachAuto =>
-      'Постійно, коли налаштовано агента й обліковий запис';
-
-  @override
-  String get settingsSetReachOpen => 'Поки застосунок відкритий';
-
-  @override
-  String get settingsSetReachCharging => 'Поки телефон заряджається';
-
-  @override
-  String get settingsSetReachAlways => 'Постійно';
-
-  @override
-  String get settingsSetReachAlwaysMore => 'Потребує більше заряду';
 
   @override
   String get settingsSetCheaper =>
@@ -14348,9 +14346,6 @@ class WordsUk extends Words {
   @override
   String get settingsSetCheaperText =>
       'При 10 % і нижче, без зарядного пристрою, на повідомлення та сценарії відповідає дешевша модель, поки ніхто не чекає в застосунку. Вона має вміти те саме.';
-
-  @override
-  String get settingsSetReliability => 'Наскільки доступні агенти';
 
   @override
   String get settingsSetReliabilityText =>

@@ -186,6 +186,9 @@ class WordsHi extends Words {
   String get accountsNeedsKey => 'कुंजी चाहिए';
 
   @override
+  String get accountsPlanShort => 'With the ChatGPT plan you have';
+
+  @override
   String get accountsPaidByUse => 'इस्तेमाल के हिसाब से भुगतान';
 
   @override
@@ -953,6 +956,20 @@ class WordsHi extends Words {
   @override
   String get accountsNeedsCreditOrFree =>
       'अगर आपके अकाउंट में अभी क्रेडिट नहीं है, तो शुरू करने से पहले जोड़ें, या नीचे दिया गया मुफ़्त मॉडल इस्तेमाल करें।';
+
+  @override
+  String get accountsChoiceFree => 'Free';
+
+  @override
+  String get accountsChoiceBetter => 'Better';
+
+  @override
+  String get accountsUseBetter => 'Use the better model';
+
+  @override
+  String accountsModelNeedsCredit(String model, String company) {
+    return '$model needs credit at $company.';
+  }
 
   @override
   String get accountsUseFree => 'मुफ़्त मॉडल इस्तेमाल करें';
@@ -14159,27 +14176,8 @@ class WordsHi extends Words {
       'बंद होने पर इस फ़ोन का कोई रूटीन अपने आप शुरू नहीं होता।';
 
   @override
-  String get settingsSetReach => 'एजेंटों तक कब पहुँचा जा सके';
-
-  @override
   String get settingsSetReachText =>
       'ऐप स्क्रीन पर न हो तब, मैसेजिंग ऐप और आपके दूसरे डिवाइस से।';
-
-  @override
-  String get settingsSetReachAuto =>
-      'हर समय, एक बार एजेंट और अकाउंट सेट अप हो जाने पर';
-
-  @override
-  String get settingsSetReachOpen => 'ऐप खुला होने पर';
-
-  @override
-  String get settingsSetReachCharging => 'फ़ोन चार्ज होते समय';
-
-  @override
-  String get settingsSetReachAlways => 'हर समय';
-
-  @override
-  String get settingsSetReachAlwaysMore => 'ज़्यादा बैटरी लगती है';
 
   @override
   String get settingsSetCheaper => 'बैटरी लगभग खत्म होने पर सस्ता मॉडल';
@@ -14187,10 +14185,6 @@ class WordsHi extends Words {
   @override
   String get settingsSetCheaperText =>
       '10 % और उससे कम पर, बिना चार्जर के, जब ऐप में कोई इंतज़ार नहीं कर रहा हो, तब मैसेज और रूटीन का जवाब एक सस्ता मॉडल देता है। उसका वही काम कर पाना ज़रूरी है।';
-
-  @override
-  String get settingsSetReliability =>
-      'एजेंटों तक कितनी अच्छी तरह पहुँचा जा सके';
 
   @override
   String get settingsSetReliabilityText =>
