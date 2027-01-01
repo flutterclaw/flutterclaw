@@ -14,7 +14,7 @@ final class TerminalText {
   final bool wasCut;
 }
 
-const int maxOutputBytes = 50000;
+const int maxOutputChars = 50000;
 const int maxOutputLines = 2000;
 const int maxLineLength = 2000;
 
@@ -49,7 +49,7 @@ final RegExp _escapes = RegExp(
 final RegExp _controls = RegExp('[\u0000-\u0008\u000b\u000c\u000e-\u001f]');
 
 /// Keeps the beginning and the end of long output.
-TerminalText fitOutput(String output) {
+TerminalText fitOutput(String output, {int maxChars = maxOutputChars}) {
   var wasCut = false;
   var lines = [
     for (final line in output.split('\n'))
@@ -75,9 +75,6 @@ TerminalText fitOutput(String output) {
     ];
   }
   final text = lines.join('\n');
-  if (text.length <= maxOutputBytes) return TerminalText(text, wasCut: wasCut);
-  return TerminalText(
-    middleCut(text, maxOutputBytes, headShare: 0.4),
-    wasCut: true,
-  );
+  if (text.length <= maxChars) return TerminalText(text, wasCut: wasCut);
+  return TerminalText(middleCut(text, maxChars, headShare: 0.4), wasCut: true);
 }

@@ -181,6 +181,33 @@ void main() {
     expect(late.text, contains('Stopped after 5 seconds'));
   });
 
+  test('a failing command shows as much as one that works', () async {
+    final output = [
+      for (var i = 0; i < 200; i++) 'step $i did something useful',
+      'ERROR in report.py line 42: column "total" is missing',
+      for (var i = 0; i < 60; i++) 'note $i: cleaning up',
+    ].join('\n');
+    answer(output, code: 1);
+    final failed = await terminal('python3 report.py');
+    expect(failed.isError, isTrue);
+    expect(failed.text, contains('line 42'));
+    expect(failed.text, endsWith('[Exit code 1]'));
+  });
+
+  test('a small model gets less output, and the rest in a file', () async {
+    fixture.models.window = 16000;
+    for (final code in [0, 1]) {
+      answer([for (var i = 0; i < 2000; i++) 'line $i'].join('\n'), code: code);
+      final result = await terminal('build $code');
+      expect(result.text.length, lessThan(10000), reason: '$code');
+      expect(
+        result.text,
+        mentions(['line 0', 'line 1999', '.spill/']),
+        reason: '$code',
+      );
+    }
+  });
+
   test('cleans output that was meant for a screen', () async {
     answer('\u001b[31mred\u001b[0m\n10%\r50%\r100%\ndone\u0007\r\n');
     expect((await terminal('x')).text, 'red\n100%\ndone');

@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../text_window.dart';
+import '../tool_traits.dart';
 import 'spill_store.dart';
 import 'untrusted.dart';
 
@@ -49,7 +50,7 @@ final class ResultShaper {
     bool isRepetition = false,
   }) {
     var text = result.text;
-    if (result.isError) {
+    if (result.isError && tool is! FitsItsFailures) {
       text = middleCut(text, maxErrorChars);
     } else if (isRepetition && text.length >= _worthReplacing) {
       text =

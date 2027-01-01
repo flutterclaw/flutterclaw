@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:fc_core/fc_core.dart';
 
 import '../../api/host.dart';
@@ -26,6 +28,7 @@ final class TerminalTool extends Tool
         HasVariableTrust,
         NamesTargets,
         PagesItsResults,
+        FitsItsFailures,
         NeedsSetUp,
         ExplainsAbsence {
   TerminalTool(this._kernel, this._jobs, this._shaper);
@@ -248,7 +251,10 @@ final class TerminalTool extends Tool
     }
     context.cancel.throwIfCancelled();
     final output = plainOutput(result.output).trimRight();
-    final fitted = fitOutput(output);
+    final fitted = fitOutput(
+      output,
+      maxChars: min(maxOutputChars, _shaper.budgetFor(context.agentId)),
+    );
     final path = fitted.wasCut && sessionId != null
         ? _shaper.spill.save(
             output,
