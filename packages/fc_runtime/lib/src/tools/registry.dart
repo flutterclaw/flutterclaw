@@ -69,6 +69,7 @@ final class LocalTools implements ToolService, ToolBox {
       deferred: _deferredFor,
       listed: _listedFor,
       mayLookAt: _policy.mayLookAt,
+      toolsOf: (agentId) => _toolsFor(agentId).values,
     ))
       tool.name: tool,
   };

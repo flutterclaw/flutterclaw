@@ -107,7 +107,9 @@ final class ToolPolicy {
             rules.mayAllow(descriptor) ||
             _hasStoredRule(agent.id, tool.name) ||
             _isAllowedIn(job, tool) ||
-            job == null && (toolsets?.contains(descriptor.toolset) ?? false) ||
+            job == null &&
+                toolsets != null &&
+                NamedTools.isNamedIn(toolsets, tool) ||
             _isNamedForRoutine(tool, origin);
       case PolicyAnswer.ask:
         if (_kernel.interactions.canAsk(by)) return true;
@@ -652,7 +654,7 @@ final class ToolPolicy {
     final toolset = tool.descriptor.toolset;
     return toolsets == null ||
         toolsets.contains(everyToolset) ||
-        toolsets.contains(toolset) ||
+        NamedTools.isNamedIn(toolsets, tool) ||
         (toolset == 'discovery' && toolsets.isNotEmpty);
   }
 
@@ -756,15 +758,14 @@ final class ToolPolicy {
     );
   }
 
-  /// Whether the user named the toolset when setting up this routine, and has not
-  /// taken the tool away since.
+  /// Whether the user named the tool or its toolset when setting up this routine,
+  /// and has not taken the tool away since.
   bool _isNamedForRoutine(Tool tool, Origin origin) =>
       origin.surface == Surface.scheduled &&
-      (toolsetsOf(
-            _kernel,
-            origin.sessionId,
-          )?.contains(tool.descriptor.toolset) ??
-          false) &&
+      NamedTools.isNamedIn(
+        toolsetsOf(_kernel, origin.sessionId) ?? const {},
+        tool,
+      ) &&
       switch (_routineOf(origin)) {
         final jobId? => !_named.isTakenAway(jobId, tool.name),
         null => true,

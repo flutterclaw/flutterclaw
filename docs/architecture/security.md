@@ -105,10 +105,14 @@ their direct chat, see [The owner in a group](#the-owner-in-a-group).
   for this agent, or the server has changed the tool, for which the permission was. One for a tool that no routine may
   use says that it is only for chats. The runtime tells all of this (`ApprovalRule`); no screen works it out.
 - "Only if allowed for the job" is a standing permission: one for a kind of action, a
-  toolset the user chose for the routine, or one that lets this routine use this tool.
+  toolset or a tool the user chose for the routine, or one that lets this routine use this tool.
+  Among the toolsets of a routine the name of a tool stands for that tool alone: `calendar` says nothing about `health`, which is in
+  the same toolset. What an agent names is read once (`RoutineNames`), for the card, the risk and what is stored: a toolset, a
+  tool, or a service by the name the user reads. Anything else is refused before the user is asked, with what there is. Apps
+  have a parameter of their own.
   A toolset of a routine is noted as a permission for each of its tools that needs one (`NamedTools`), also for routines that
   were there before, so that the page shows it. What the user takes away there is remembered and stays away, although the
-  toolset is still named; the card of a changed task then names the single tools. The use of other apps is not among them. What
+  toolset is still named; the card of a changed task then names the single tools. A card that names a tool gives it back. The use of other apps is not among them. What
   an agent names for a routine allows more and takes nothing away (`all`, as in Hermes); a client that
   names toolsets without `all` leaves the routine only these. An
   `allow` in `approvals.tools` is one too. None of them loosens a "no" in the table, and only

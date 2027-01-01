@@ -17,6 +17,7 @@ import '../tool_traits.dart';
 import 'cronjob_words.dart';
 import 'message_targets.dart';
 import 'routine_apps.dart';
+import 'routine_names.dart';
 
 /// `cronjob_manage`: routines.
 final class CronjobTool extends Tool
@@ -30,17 +31,13 @@ final class CronjobTool extends Tool
         HasVariableTrust,
         HasRiskByPlace,
         NeedsConsent {
-  CronjobTool(this._kernel) : _apps = RoutineApps(_kernel);
-
-  /// Toolsets that let a routine do no more than any routine may. Naming
-  /// another one is a permission for the time when nobody can be asked.
-  static const Set<String> _harmlessToolsets = {
-    'files', 'memory', 'skills', 'planning', 'terminal', 'media', //
-    'automation', 'discovery', everyToolset,
-  };
+  CronjobTool(this._kernel, Iterable<Tool> Function(String? agentId) toolsOf)
+    : _apps = RoutineApps(_kernel),
+      _names = RoutineNames(_kernel, toolsOf);
 
   final Kernel _kernel;
   final RoutineApps _apps;
+  final RoutineNames _names;
 
   @override
   final ToolDescriptor descriptor = ToolDescriptor(
@@ -158,26 +155,50 @@ final class CronjobTool extends Tool
   /// What the routine may do unasked after this call and the user has not agreed
   /// to for this task.
   List<String> _permissions(JsonMap arguments) {
-    final named = arguments['enabled_toolsets'] == null
-        ? _changesTask(arguments)
-              ? _jobOf(arguments)?.toolsets ?? const <String>[]
-              : const <String>[]
-        : arguments.strings('enabled_toolsets');
     final job = _changesTask(arguments) ? _jobOf(arguments) : null;
-    final telling = [
-      for (final name in named)
-        if (!_harmlessToolsets.contains(name)) name,
-    ];
+    final given = _namesIn(arguments, _jobOf(arguments))?.names;
+    final telling = RoutineNames.telling(given ?? job?.toolsets ?? const []);
     return [
       if (job == null)
         ...telling
-      else
+      else ...{
         ..._kernel.toolBox.onCardOf(job, telling),
+        if (given != null) ..._names.toolsIn(telling, job),
+      },
       // What it gets with the first contact holds for the new task as well.
       if (job != null) ...McpMovedRoutines(_kernel).waitingFor(job.id),
       if (job != null)
         for (final rule in _rulesOf(job)) ?rule.site,
     ];
+  }
+
+  /// What the call names for its routine, or null when it says nothing about it.
+  ({List<String> names, String? problem})? _namesIn(
+    JsonMap arguments,
+    CronJob? job, {
+    String? agentId,
+  }) =>
+      arguments['enabled_toolsets'] == null ||
+          !const {'create', 'update'}.contains(_actionOf(arguments))
+      ? null
+      : _names.read(
+          arguments.strings('enabled_toolsets'),
+          job: job,
+          agentId: agentId,
+        );
+
+  /// The same as it is stored. Null stands for what every routine has. Naming a
+  /// tool lets the routine use it unasked and must not take away the others, such
+  /// as searching the web.
+  List<String>? _toolsetsIn(
+    JsonMap arguments,
+    CronJob? job,
+    ToolContext context,
+  ) {
+    final read = _namesIn(arguments, job, agentId: context.agentId);
+    if (read == null) return job?.toolsets;
+    if (read.problem case final problem?) throw ToolFailure(problem);
+    return read.names.isEmpty ? null : {everyToolset, ...read.names}.toList();
   }
 
   /// In the same way the apps it may use, in words, unless the call names others.
@@ -207,6 +228,18 @@ final class CronjobTool extends Tool
     ToolContext context,
   ) async {
     final own = describe(arguments, context.say);
+    final named = _namesIn(
+      arguments,
+      _jobOf(arguments),
+      agentId: context.agentId,
+    );
+    if (named?.problem case final problem?) {
+      return ToolActionSummary(
+        action: own.action,
+        explanation: own.explanation,
+        obstacle: problem,
+      );
+    }
     if (!RoutineApps.areNamedIn(arguments)) return own;
     return _apps.shown(own, arguments, context);
   }
@@ -337,7 +370,7 @@ final class CronjobTool extends Tool
         },
         if (permissions.isNotEmpty)
           say('May use without asking: {names}', {
-            'names': oneLine(permissions.join(', '), 500),
+            'names': _names.shown(permissions, say),
           }),
         if (apps.isNotEmpty) shownApps(say, apps),
         if (arguments.strings('skills') case final skills
@@ -408,6 +441,7 @@ final class CronjobTool extends Tool
           by: by,
         );
         _apps.keep(saved, apps);
+        _giveAgain(saved, arguments);
         return _saved(
           saved,
           'Changed',
@@ -485,7 +519,6 @@ final class CronjobTool extends Tool
         'create needs a prompt, and either schedule or when.',
       );
     }
-    final toolsets = arguments.strings('enabled_toolsets');
     final job = await _kernel.cron.create(
       CronDraft(
         agentId: context.agentId,
@@ -493,7 +526,7 @@ final class CronjobTool extends Tool
         schedule: schedule,
         name: arguments.text('name'),
         deliver: _target(arguments, context),
-        toolsets: toolsets.isEmpty ? null : _withAll(toolsets),
+        toolsets: _toolsetsIn(arguments, null, context),
         skills: arguments.strings('skills'),
         repeatLimit: arguments.integer('repeat'),
         originSessionId: context.sessionId,
@@ -525,18 +558,24 @@ final class CronjobTool extends Tool
           : job.deliver,
       repeatLimit: arguments.integer('repeat') ?? job.repeatLimit,
       skills: arguments['skills'] == null ? null : arguments.strings('skills'),
-      toolsets: arguments['enabled_toolsets'] == null
-          ? job.toolsets
-          : arguments.strings('enabled_toolsets').isEmpty
-          ? null
-          : _withAll(arguments.strings('enabled_toolsets')),
+      toolsets: _toolsetsIn(arguments, job, context),
     );
   }
 
-  /// Naming a toolset lets the routine use it unasked. It must not take away
-  /// what every routine has, such as searching the web.
-  static List<String> _withAll(List<String> toolsets) =>
-      {everyToolset, ...toolsets}.toList();
+  /// The user has read the single tools of this call on its card, also one that
+  /// they took from the routine before.
+  void _giveAgain(CronJob job, JsonMap arguments) {
+    final given = _namesIn(arguments, job)?.names;
+    final tools = given == null ? const <String>[] : _names.toolsIn(given, job);
+    if (tools.isEmpty) return;
+    _kernel.toolBox.keepNamedTools(
+      job,
+      before: [
+        for (final name in job.toolsets ?? const <String>[])
+          if (!tools.contains(name)) name,
+      ],
+    );
+  }
 
   /// Null when the call says nothing about it.
   CronSchedule? _schedule(JsonMap arguments) {

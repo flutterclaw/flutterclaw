@@ -40,8 +40,11 @@ final JsonMap cronjobParameters = schema(
     'skills': list(text(), 'Skills to load before the prompt.'),
     'enabled_toolsets': list(
       text(),
-      'Toolsets the job may use without asking, such as messaging or '
-      'calendar. Name only what the prompt needs.',
+      'Tools or toolsets the job may use without asking, such as calendar, '
+      'contacts, location, send_message or email, or a connected service by its '
+      'name. A run cannot ask, so what it needs of these and does not find here '
+      'is refused. Name only what the prompt needs, and single tools where they '
+      'are enough.',
     ),
     'apps': list(
       text(),

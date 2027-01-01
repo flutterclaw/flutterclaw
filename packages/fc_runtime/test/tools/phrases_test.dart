@@ -33,6 +33,7 @@ void main() {
       deferred: (_) async => const [],
       listed: (_) => const [],
       mayLookAt: (_, _, _) => true,
+      toolsOf: (_) => const [],
     );
     for (final tool in tools) {
       for (final arguments in _calls(tool.descriptor.parameters)) {
