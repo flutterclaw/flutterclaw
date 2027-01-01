@@ -644,6 +644,88 @@ void main() {
       expect(engine.lastMessages.join(), isNot(contains('<media>')));
     });
 
+    group('because a picture is refused', () {
+      bool hasPicture(LlmRequest request) =>
+          messagesOf(request).join().contains('<media>');
+
+      for (final (name, error) in const [
+        (
+          'in words we know',
+          LlmException(LlmFailure.imageRefused, 'Too many images'),
+        ),
+        (
+          'in others',
+          LlmException(LlmFailure.formatError, 'Bad image in messages[0]'),
+        ),
+      ]) {
+        test('$name does not end the conversation', () async {
+          final engine = TestEngine(
+            llm: FakeLlm(
+              fallback: (request) => hasPicture(request)
+                  ? Stream.error(error)
+                  : FakeLlm.say('Hi.')(request),
+            ),
+          );
+          final session = await engine.newSession();
+          final first = await engine.ask(
+            session.id,
+            'Look',
+            attachments: [photo],
+          );
+          expect(first.status, TurnStatus.complete);
+          final next = await engine.ask(session.id, 'Never mind, say hi');
+          expect(next.status, TurnStatus.complete);
+          expect(engine.llm.requests, hasLength(3));
+        });
+      }
+
+      test('leaves out the older ones first', () async {
+        int picturesIn(LlmRequest request) =>
+            '<media>'.allMatches(messagesOf(request).join()).length;
+        final engine = TestEngine(
+          llm: FakeLlm(
+            fallback: (request) => picturesIn(request) > 1
+                ? FakeLlm.fail(LlmFailure.imageRefused)(request)
+                : FakeLlm.say('I see one.')(request),
+          ),
+        );
+        final session = await engine.newSession();
+        for (var i = 0; i < 3; i++) {
+          final end = await engine.ask(
+            session.id,
+            'Look at number $i',
+            attachments: [photo],
+          );
+          expect(end.status, TurnStatus.complete);
+          expect(picturesIn(engine.llm.requests.last), 1);
+          expect(
+            messagesOf(engine.llm.requests.last).last,
+            contains('<media>'),
+          );
+        }
+      });
+
+      test('keeps them when the refusal is about something else', () async {
+        final engine = TestEngine(
+          llm: FakeLlm(
+            replies: [
+              FakeLlm.fail(LlmFailure.formatError),
+              FakeLlm.say('I see it.'),
+            ],
+          ),
+        );
+        final session = await engine.newSession();
+        final first = await engine.ask(
+          session.id,
+          'Look',
+          attachments: [photo],
+        );
+        expect(first.status, TurnStatus.error);
+        await engine.ask(session.id, 'Again');
+        expect(hasPicture(engine.llm.requests.last), isTrue);
+      });
+    });
+
     test('without a model says so', () async {
       final engine = TestEngine();
       engine.models.model = null;

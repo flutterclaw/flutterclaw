@@ -189,6 +189,7 @@ final class ModelStep {
               LlmFailure.imageTooLarge ||
               LlmFailure.imageCorrupt
           when _omitMedia():
+      case LlmFailure.imageRefused when _omitRefusedPictures():
       case LlmFailure.contextOverflow || LlmFailure.payloadTooLarge
           when _compactor.mayTryAgain(turn) &&
               await _compactor.shrink(turn, isForced: true):
@@ -196,6 +197,11 @@ final class ModelStep {
       // provider is all in it that can be left out without a loss for the user.
       case LlmFailure.replayInvalid || LlmFailure.formatError
           when _dropReplay():
+      // A refusal in words we do not know. Left in, the pictures would make
+      // every later message of the chat fail as well.
+      case LlmFailure.formatError
+          when _aboutPictures.hasMatch(result.error.message) &&
+              _omitRefusedPictures():
         turn.modelCalls--;
         return const StepAgain();
       default:
@@ -219,6 +225,17 @@ final class ModelStep {
     if (_hasOmittedMedia) return false;
     _hasOmittedMedia = true;
     return omitMedia(_turn.kernel.store, _turn.sessionId);
+  }
+
+  static final RegExp _aboutPictures = RegExp(
+    r'\b(?:images?|image_url|pictures?|vision|multimodal|media)\b',
+    caseSensitive: false,
+  );
+
+  bool _omitRefusedPictures() {
+    final hadAny = omitRefusedPictures(_turn.kernel.store, _turn.sessionId);
+    if (hadAny) _log.info('The model refused pictures, so they are left out');
+    return hadAny;
   }
 
   bool _dropReplay() {

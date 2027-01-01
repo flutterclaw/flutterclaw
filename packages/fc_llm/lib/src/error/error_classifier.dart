@@ -81,6 +81,10 @@ LlmFailure? _anyStatus(ProviderError error, String text, String code) {
   }
   if (_rejectsReplay(text, code)) return LlmFailure.replayInvalid;
   if (_rejectsTools(error, text, code)) return LlmFailure.toolsUnsupported;
+  // Said with 400, 404, 422 and 500. With 429 it is about pictures a minute.
+  if (error.status != 429 && sizes.imageRefused.hasMatch(text)) {
+    return LlmFailure.imageRefused;
+  }
   return null;
 }
 

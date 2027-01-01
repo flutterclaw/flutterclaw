@@ -24,6 +24,7 @@ String failureCode(LlmFailure failure) => switch (failure) {
   LlmFailure.dataPolicy => 'data_policy_denied',
   LlmFailure.contentPolicy => 'content_policy_blocked',
   LlmFailure.formatError ||
+  LlmFailure.imageRefused ||
   LlmFailure.replayInvalid ||
   LlmFailure.toolsUnsupported => 'format_error',
   LlmFailure.reasoningMandatory => 'reasoning_mandatory',

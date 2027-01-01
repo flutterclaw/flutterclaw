@@ -42,6 +42,7 @@ String _reason(LlmFailure failure) => switch (failure) {
   LlmFailure.reasoningMandatory ||
   LlmFailure.toolsUnsupported ||
   LlmFailure.imageTooLarge ||
-  LlmFailure.imageCorrupt => 'format',
+  LlmFailure.imageCorrupt ||
+  LlmFailure.imageRefused => 'format',
   _ => 'unknown',
 };

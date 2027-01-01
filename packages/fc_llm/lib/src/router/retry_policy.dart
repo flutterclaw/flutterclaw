@@ -223,6 +223,7 @@ final class RetryPolicy {
           LlmFailure.payloadTooLarge ||
           LlmFailure.imageTooLarge ||
           LlmFailure.imageCorrupt ||
+          LlmFailure.imageRefused ||
           LlmFailure.dataPolicy ||
           LlmFailure.contentPolicy ||
           LlmFailure.formatError ||

@@ -22,6 +22,9 @@ enum LlmFailure {
   payloadTooLarge,
   imageTooLarge,
   imageCorrupt,
+
+  /// The model takes no pictures, or not so many in one request.
+  imageRefused,
   modelNotFound,
   modelEntitlement,
   dataPolicy,

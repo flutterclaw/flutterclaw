@@ -72,7 +72,8 @@ String _troubleOf(
   ),
   LlmFailure.payloadTooLarge ||
   LlmFailure.imageTooLarge => say('What was sent is too large for the model.'),
-  LlmFailure.imageCorrupt => say('The model cannot read a picture.'),
+  LlmFailure.imageCorrupt ||
+  LlmFailure.imageRefused => say('The model cannot read a picture.'),
   LlmFailure.modelNotFound || LlmFailure.modelEntitlement => say(
     'This model cannot be used. It does not exist any more, or the account may '
     'not use it.',

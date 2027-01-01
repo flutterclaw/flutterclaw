@@ -144,6 +144,22 @@ bool omitMedia(StateStore store, String sessionId) {
   return rows.isNotEmpty;
 }
 
+/// Replaces pictures by a line about them, for a model that does not take them
+/// or not so many: first all but the newest, then that one too. Returns whether
+/// there were any, so it ends by itself when it is asked again and again.
+bool omitRefusedPictures(StateStore store, String sessionId) {
+  final rows = [
+    for (final row in store.messages.history(sessionId))
+      if (row.sendsMedia &&
+          row.message.media.any((part) => part.isImage && isSentAsMedia(part)))
+        row.message.id,
+  ];
+  if (rows.isEmpty) return false;
+  final refused = rows.length == 1 ? rows : rows.take(rows.length - 1);
+  store.transaction(() => refused.forEach(store.messages.omitMedia));
+  return true;
+}
+
 /// How many pictures of the screen may be in a conversation, and how many of
 /// them stay when there are more.
 const int _mostScreens = 6;
