@@ -105,6 +105,12 @@ abstract final class Nudge {
       'narrate a plan or restate intent — issue the actual tool call now to '
       'continue the task.';
 
+  static const String announcedAction =
+      '[System: Your reply says what you are about to do, but it contained no '
+      'tool call, so nothing has happened. If something is left to do, do it '
+      'now with your tools. If everything is done, or if you are waiting for '
+      'the user, give your final answer instead.]';
+
   static const String callLimit =
       "You've reached the maximum number of tool-calling iterations allowed. "
       "Please provide a final response summarizing what you've found and "

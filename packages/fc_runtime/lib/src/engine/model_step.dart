@@ -6,6 +6,7 @@ import '../api/model_trouble.dart';
 import '../api/session.dart';
 import '../store/message_store.dart';
 import '../tools/pipeline/json_repair.dart';
+import 'announced_action.dart';
 import 'answer_rows.dart';
 import 'compactor.dart';
 import 'history.dart';
@@ -61,6 +62,7 @@ final class ModelStep {
 
   static const int _maxContinuations = 4;
   static const int _maxUnreadable = 4;
+  static const int _maxAnnouncements = 2;
 
   final Turn _turn;
   final Compactor _compactor;
@@ -70,6 +72,7 @@ final class ModelStep {
   int _unreadableAnswers = 0;
   int _thinkingNudges = 0;
   int _emptyAnswers = 0;
+  int _announcements = 0;
   bool _isNudgedAfterTools = false;
   bool _isNudgedForCall = false;
   bool _hasOmittedMedia = false;
@@ -274,8 +277,22 @@ final class ModelStep {
       return const StepAgain();
     }
     if (result.text.trim().isEmpty) return _empty(result);
+    if (_onlyAnnounces(result)) {
+      _announcements++;
+      _rows.closeAndAsk(result, Nudge.announcedAction);
+      return const StepAgain();
+    }
     return _final(result);
   }
+
+  /// Counted for the whole turn. A wrong guess costs a model call and shows one
+  /// more line, so it is not made where nobody asked for anything.
+  bool _onlyAnnounces(CallDone result) =>
+      _announcements < _maxAnnouncements &&
+      _turn.exchange == null &&
+      !_turn.prompt.isHidden &&
+      _turn.frozen.tools.isNotEmpty &&
+      announcesAction(_turn.shown + result.text);
 
   StepFinal _final(CallDone result) => StepFinal(
     text: result.text,
@@ -408,6 +425,9 @@ final class ModelStep {
     if (_saidBeforeChores(rows) case final said? when afterTools) {
       return StepFinal(text: said.text, storedRowId: said.id);
     }
+    if (_saidBeforeAsked(rows) case final said?) {
+      return StepFinal(text: said.text, storedRowId: said.id);
+    }
     if (afterTools && !_isNudgedAfterTools) {
       _isNudgedAfterTools = true;
       turn.appendNudge(Nudge.emptyAfterTools);
@@ -449,6 +469,18 @@ final class ModelStep {
         model: result.answer.model.model,
       ),
     );
+  }
+
+  /// The text that was taken for an announcement. When the model has nothing to
+  /// do and nothing to add, it was the reply after all.
+  static MessageRecord? _saidBeforeAsked(List<HistoryRow> rows) {
+    if (rows.length < 2) return null;
+    final said = rows[rows.length - 2].message;
+    return rows.last.message.text == Nudge.announcedAction &&
+            said.role == 'assistant' &&
+            said.text.trim().isNotEmpty
+        ? said
+        : null;
   }
 
   /// The text after which a turn that ends with [rows] did nothing but

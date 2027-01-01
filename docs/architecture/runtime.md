@@ -132,6 +132,7 @@ One state machine runs every turn, for every surface:
 | The model takes no tools | `fc_llm` asks it again without them, tells it that it can talk but not act, and offers them again after an hour |
 | The model refuses a picture, or so many of them | Leave out all but the newest, then that one too, and ask again. A line about each stays, so later messages of the chat work |
 | Cut off at the output limit | Continue up to four times; a cut-off tool call never runs |
+| The answer only says what comes next ("Let me now read the events.") | Say that nothing happened and ask to go on or to finish, at most twice a turn. `announced_action.dart` is narrow: the last sentence has to say that it happens now, and nothing may wait for the user |
 | Empty answer | Nudge once after tools, twice after thinking only, then retry and fall back |
 | The context window is full | Shorten old results, then summarize, as often as it takes. Three summaries in a row that make no room end the turn |
 | The same call again with the same result | Warn at two, refuse at five |

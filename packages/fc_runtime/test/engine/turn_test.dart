@@ -578,6 +578,69 @@ void main() {
     expect(engine.lastMessages.last, 'user: ${Nudge.missingToolCall}');
   });
 
+  group('an answer that only says what comes next', () {
+    const announcement =
+        "I'll check your calendar. Let me now read the events.";
+
+    TestEngine engineOf(List<ScriptedReply> replies) => TestEngine(
+      tools: [FakeTool('read')],
+      llm: FakeLlm(replies: replies, fallback: FakeLlm.say(announcement)),
+    );
+
+    test('is followed by the deed', () async {
+      final engine = engineOf([
+        FakeLlm.say(announcement),
+        FakeLlm.callTool('read', {'path': 'a'}),
+        FakeLlm.say('Two meetings.'),
+      ]);
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'What is on today?');
+      expect(end.text, 'Two meetings.');
+      expect(
+        messagesOf(engine.llm.requests[1]).last,
+        'user: ${Nudge.announcedAction}',
+      );
+      expect(engine.transcript(session.id), [
+        'user: What is on today?',
+        'assistant: $announcement',
+        'assistant: ',
+        'tool: done',
+        'assistant: Two meetings.',
+      ]);
+    });
+
+    test('is the answer after two reminders', () async {
+      final engine = engineOf([]);
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'What is on today?');
+      expect(end.status, TurnStatus.complete);
+      expect(end.text, announcement);
+      expect(engine.llm.requests, hasLength(3));
+    });
+
+    test('is the answer when the model has nothing to add', () async {
+      final engine = engineOf([FakeLlm.say(announcement), FakeLlm.say('')]);
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'What is on today?');
+      expect(end.status, TurnStatus.complete);
+      expect(end.text, announcement);
+      expect(engine.llm.requests, hasLength(2));
+      expect(engine.transcript(session.id), [
+        'user: What is on today?',
+        'assistant: $announcement',
+      ]);
+    });
+
+    test('is left alone when the agent has no tools', () async {
+      final engine = TestEngine(
+        llm: FakeLlm(fallback: FakeLlm.say(announcement)),
+      );
+      final session = await engine.newSession();
+      await engine.ask(session.id, 'What is on today?');
+      expect(engine.llm.requests, hasLength(1));
+    });
+  });
+
   test('a call that got lost on the way is asked for as well', () async {
     final tool = FakeTool('read');
     final engine = TestEngine(
