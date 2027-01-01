@@ -41,6 +41,13 @@ final class LeaveTools extends Recovery {
   const LeaveTools();
 }
 
+/// Send the request again for an answer of at most [tokens].
+final class ShortenAnswer extends Recovery {
+  const ShortenAnswer(this.tokens);
+
+  final int tokens;
+}
+
 /// Send the request again over chat completions.
 final class UseChat extends Recovery {
   const UseChat();
@@ -67,6 +74,7 @@ final class RouteProgress {
   bool replayDropped = false;
   bool reasoningLeft = false;
   bool toolsLeft = false;
+  bool answerShortened = false;
 }
 
 /// Decides how to recover. It has no state and does nothing itself, so every
@@ -135,6 +143,7 @@ final class RetryPolicy {
     required bool controlledReasoning,
     required bool offeredTools,
     required bool canUseChat,
+    required int? affordableTokens,
   }) {
     final limit = maxWait(isForeground: isForeground);
     final isPatient = isTurn && !hasOtherModel;
@@ -170,6 +179,11 @@ final class RetryPolicy {
             : const NextModel();
       case LlmFailure.keyRestricted when canUseChat:
         return const UseChat();
+      // What is left is enough for a shorter answer than the longest one.
+      case LlmFailure.billing
+          when affordableTokens != null && !progress.answerShortened:
+        progress.answerShortened = true;
+        return ShortenAnswer(affordableTokens);
       // Another key can belong to an organization that has the model.
       case LlmFailure.authPermanent ||
           LlmFailure.keyRestricted ||

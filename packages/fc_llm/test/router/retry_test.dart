@@ -347,6 +347,66 @@ void main() {
     });
   });
 
+  group('little credit', () {
+    Reply afford(String tokens) => _error(
+      402,
+      'This request requires more credits, or fewer max_tokens. You requested '
+      'up to 65536 tokens, but can only afford $tokens. To increase, add more '
+      'credits',
+    );
+    Object? limitOf(int index) => one.seen[index].json['max_tokens'];
+
+    test('is enough for a shorter answer, also for the calls after '
+        'it', () async {
+      one.replies.addAll([afford('7117'), _ok, _ok]);
+      final h = harness();
+      final outcome = await h.run(ask(const [_first, _second]));
+      expect(outcome.text, 'Hi');
+      expect(outcome.completed.model, _first);
+      expect([limitOf(0), limitOf(1)], [null, 7053]);
+      await h.run(ask(const [_first]));
+      expect(one.seen, hasLength(3));
+      expect(limitOf(2), 7053);
+
+      // By then somebody may have paid.
+      h.clock.advance(const Duration(minutes: 10));
+      await h.run(ask(const [_first]));
+      expect(limitOf(3), isNull);
+    });
+
+    test('that shrinks makes the answers shorter again', () async {
+      one.replies.addAll([afford('7,117'), _ok, afford('5000'), _ok]);
+      final h = harness();
+      await h.run(ask(const [_first]));
+      expect((await h.run(ask(const [_first]))).text, 'Hi');
+      expect(limitOf(3), 4936);
+    });
+
+    test('that is still refused is none', () async {
+      one.fallback = (_) => afford('7117');
+      final outcome = await harness().run(ask(const [_first]));
+      expect(outcome.error.failure, LlmFailure.billing);
+      expect(one.seen, hasLength(2));
+    });
+
+    test('that is too little to say anything is none', () async {
+      one.fallback = (_) => afford('200');
+      final outcome = await harness().run(ask(const [_first]));
+      expect(outcome.error.failure, LlmFailure.billing);
+      expect(one.seen, hasLength(1));
+    });
+
+    test('is no reason to ask for a longer answer', () async {
+      one.fallback = (_) => afford('7117');
+      final outcome = await harness().run(
+        ask(const [_first], maxOutputTokens: 1000),
+      );
+      expect(outcome.error.failure, LlmFailure.billing);
+      expect(one.seen, hasLength(1));
+      expect(limitOf(0), 1000);
+    });
+  });
+
   group('other models', () {
     test('are used in order, and the change is announced', () async {
       one.fallback = (_) => _error(402, 'Insufficient credits');

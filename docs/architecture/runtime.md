@@ -152,6 +152,9 @@ waited for.
 A key of OpenAI can be restricted. When it lacks only the Responses API (`Missing scopes: api.responses.write`), the same
 request goes out over chat completions, and `RouteMemory` keeps that for the key until the app starts again. A key that lacks
 more is `keyRestricted`: it is right, so nobody is told to look for a typing error.
+When a provider refuses because the credit does not cover the longest answer, but says what it covers ("can only afford 7117"),
+the same account is asked for a shorter one, also with the calls of the next ten minutes. Below some 500 tokens the credit
+counts as used up.
 
 | `fallbacks` of the agent, or else `model.fallbacks` | Who takes over |
 |---|---|

@@ -234,6 +234,14 @@ final class Generation {
             _core.clock.now(),
           );
           _announceRetry(progress, Duration.zero, error);
+        case ShortenAnswer(:final tokens):
+          _core.memory.shortenAnswers(
+            credential!,
+            ref.model,
+            tokens,
+            _core.clock.now(),
+          );
+          _announceRetry(progress, Duration.zero, error);
         case UseChat():
           _core.memory.useChat(credential!);
           _announceRetry(progress, Duration.zero, error);
@@ -289,8 +297,14 @@ final class Generation {
         _request.tools.isNotEmpty &&
         (memory.leavesToolsOut(provider.host, ref.model, _core.clock.now()) ||
             provider.wire == WireFormat.phone && !model.supportsTools);
+    final request = takesNoTools ? withoutTools(_request) : _request;
+    final longest = memory.longestAnswer(
+      credential,
+      ref.model,
+      _core.clock.now(),
+    );
     return RouteCall(
-      request: takesNoTools ? withoutTools(_request) : _request,
+      request: longest == null ? request : request.limitedTo(longest),
       // Everything that depends on the format reads it from here.
       provider:
           provider.wire == WireFormat.openAiResponses &&
@@ -357,6 +371,9 @@ final class Generation {
           call.provider.wire == WireFormat.openAiResponses &&
           call.credential?.kind == CredentialKind.apiKey &&
           lacksResponses(error),
+      affordableTokens: credential == null || call == null
+          ? null
+          : _shorterAnswer(error, call),
     );
     final isAboutAccount = switch (error.failure) {
       LlmFailure.auth ||
@@ -374,6 +391,15 @@ final class Generation {
       }
     }
     return recovery;
+  }
+
+  /// Null when the answer was not to be longer than that anyway.
+  static int? _shorterAnswer(LlmException error, RouteCall call) {
+    final affordable = affordableTokens(error);
+    final asked = call.request.maxOutputTokens;
+    return affordable != null && (asked == null || asked > affordable)
+        ? affordable
+        : null;
   }
 
   bool _sentReplay(RouteCall call) {

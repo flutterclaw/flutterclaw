@@ -20,6 +20,44 @@ final class RouteMemory {
       LinkedHashMap();
   final LinkedHashSet<(String, String, String)> _overChat = LinkedHashSet();
 
+  /// How long the credit of an account is taken to be as low as it was. The
+  /// calls of one turn follow each other faster, and the user may have paid
+  /// since.
+  static const Duration _littleCredit = Duration(minutes: 10);
+
+  final LinkedHashMap<
+    (String, String, String, String),
+    ({int tokens, DateTime since})
+  >
+  _answers = LinkedHashMap();
+
+  static (String, String, String, String) _answerKey(
+    Credential credential,
+    String model,
+  ) => (credential.providerId, credential.host, credential.id, model);
+
+  /// The longest answer of [model] that the credit of [credential] covers, as
+  /// far as its provider has said.
+  int? longestAnswer(Credential? credential, String model, DateTime now) {
+    if (credential == null) return null;
+    final known = _answers[_answerKey(credential, model)];
+    return known == null || now.difference(known.since) >= _littleCredit
+        ? null
+        : known.tokens;
+  }
+
+  void shortenAnswers(
+    Credential credential,
+    String model,
+    int tokens,
+    DateTime now,
+  ) {
+    final key = _answerKey(credential, model);
+    _answers.remove(key);
+    _answers[key] = (tokens: tokens, since: now);
+    if (_answers.length > _limit) _answers.remove(_answers.keys.first);
+  }
+
   /// Whether [credential] may use chat completions and not the Responses API.
   bool needsChat(Credential? credential) =>
       credential != null && _overChat.contains(_keyOf(credential));
@@ -33,8 +71,10 @@ final class RouteMemory {
   void forgetChat(Credential credential) =>
       _overChat.remove(_keyOf(credential));
 
-  void forgetKeysOf(String providerId) =>
-      _overChat.removeWhere((key) => key.$1 == providerId);
+  void forgetKeysOf(String providerId) {
+    _overChat.removeWhere((key) => key.$1 == providerId);
+    _answers.removeWhere((key, _) => key.$1 == providerId);
+  }
 
   static (String, String, String) _keyOf(Credential credential) =>
       (credential.providerId, credential.host, credential.id);
