@@ -138,4 +138,22 @@ final class LlmRequest {
   final double? temperature;
   final CachePacing pacing;
   final LlmPurpose purpose;
+
+  /// The same request for an answer of at most [tokens].
+  LlmRequest limitedTo(int tokens) => LlmRequest(
+    models: models,
+    system: system,
+    messages: messages,
+    cancel: cancel,
+    sessionId: sessionId,
+    tools: tools,
+    effort: effort,
+    maxOutputTokens: switch (maxOutputTokens) {
+      final wanted? when wanted < tokens => wanted,
+      _ => tokens,
+    },
+    temperature: temperature,
+    pacing: pacing,
+    purpose: purpose,
+  );
 }

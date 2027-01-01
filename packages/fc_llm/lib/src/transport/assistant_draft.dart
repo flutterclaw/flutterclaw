@@ -101,7 +101,13 @@ final class AssistantDraft {
     _emit(ToolCallStarted(_toolCount++, name));
   }
 
-  LlmCompleted complete(LlmFinish finish, LlmUsage usage) {
+  /// [lostCall] when the model wanted to call a tool and did it in a way that
+  /// cannot be used. The answer then says so, although it has no call.
+  LlmCompleted complete(
+    LlmFinish finish,
+    LlmUsage usage, {
+    bool lostCall = false,
+  }) {
     start();
     if (finish == LlmFinish.length) {
       // The limit cut a call in half: it can neither run nor stay in history.
@@ -152,8 +158,8 @@ final class AssistantDraft {
             : null,
       ),
       finish: switch (finish) {
-        LlmFinish.stop when calls => LlmFinish.toolCalls,
-        LlmFinish.toolCalls when !calls => LlmFinish.stop,
+        LlmFinish.stop when calls || lostCall => LlmFinish.toolCalls,
+        LlmFinish.toolCalls when !calls && !lostCall => LlmFinish.stop,
         _ => finish,
       },
       usage: usage,

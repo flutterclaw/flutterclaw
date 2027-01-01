@@ -5,6 +5,8 @@ import 'package:logging/logging.dart';
 import '../api/model_trouble.dart';
 import '../api/session.dart';
 import '../store/message_store.dart';
+import '../tools/pipeline/json_repair.dart';
+import 'announced_action.dart';
 import 'answer_rows.dart';
 import 'compactor.dart';
 import 'history.dart';
@@ -59,7 +61,8 @@ final class ModelStep {
   ModelStep(this._turn, this._compactor);
 
   static const int _maxContinuations = 4;
-  static const int _maxCompactions = 3;
+  static const int _maxUnreadable = 4;
+  static const int _maxAnnouncements = 2;
 
   final Turn _turn;
   final Compactor _compactor;
@@ -67,9 +70,9 @@ final class ModelStep {
 
   int _continuations = 0;
   int _unreadableAnswers = 0;
-  int _unreadableRounds = 0;
   int _thinkingNudges = 0;
   int _emptyAnswers = 0;
+  int _announcements = 0;
   bool _isNudgedAfterTools = false;
   bool _isNudgedForCall = false;
   bool _hasOmittedMedia = false;
@@ -190,13 +193,19 @@ final class ModelStep {
               LlmFailure.imageTooLarge ||
               LlmFailure.imageCorrupt
           when _omitMedia():
+      case LlmFailure.imageRefused when _omitRefusedPictures():
       case LlmFailure.contextOverflow || LlmFailure.payloadTooLarge
-          when turn.compactions < _maxCompactions &&
+          when _compactor.mayTryAgain(turn) &&
               await _compactor.shrink(turn, isForced: true):
       // A history that is refused once is refused for ever. The state of the
       // provider is all in it that can be left out without a loss for the user.
       case LlmFailure.replayInvalid || LlmFailure.formatError
           when _dropReplay():
+      // A refusal in words we do not know. Left in, the pictures would make
+      // every later message of the chat fail as well.
+      case LlmFailure.formatError
+          when _aboutPictures.hasMatch(result.error.message) &&
+              _omitRefusedPictures():
         turn.modelCalls--;
         return const StepAgain();
       default:
@@ -222,6 +231,17 @@ final class ModelStep {
     return omitMedia(_turn.kernel.store, _turn.sessionId);
   }
 
+  static final RegExp _aboutPictures = RegExp(
+    r'\b(?:images?|image_url|pictures?|vision|multimodal|media)\b',
+    caseSensitive: false,
+  );
+
+  bool _omitRefusedPictures() {
+    final hadAny = omitRefusedPictures(_turn.kernel.store, _turn.sessionId);
+    if (hadAny) _log.info('The model refused pictures, so they are left out');
+    return hadAny;
+  }
+
   bool _dropReplay() {
     if (_hasDroppedReplay) return false;
     _hasDroppedReplay = true;
@@ -235,6 +255,7 @@ final class ModelStep {
     turn.modelCalls++;
     turn.lease.madeProgress();
     final answer = result.answer;
+    _compactor.checkRoom(turn, answer);
     final calls = answer.message.toolCalls.toList();
     if (answer.finish == LlmFinish.contentFilter) {
       return _refused(result);
@@ -245,18 +266,33 @@ final class ModelStep {
       if (result.text.trim().isNotEmpty) return _cutText(result);
     }
     if (calls.isNotEmpty) {
-      return calls.every(_isReadable)
-          ? _runCalls(result, calls)
-          : _unreadableCalls(result, calls);
+      final readable = [for (final call in calls) _repaired(call)];
+      return readable.every(_isReadable)
+          ? _runCalls(result, readable)
+          : _unreadableCalls(result, readable);
     }
-    if (result.text.trim().isEmpty) return _empty(result);
     if (answer.finish == LlmFinish.toolCalls && !_isNudgedForCall) {
       _isNudgedForCall = true;
       _rows.closeAndAsk(result, Nudge.missingToolCall);
       return const StepAgain();
     }
+    if (result.text.trim().isEmpty) return _empty(result);
+    if (_onlyAnnounces(result)) {
+      _announcements++;
+      _rows.closeAndAsk(result, Nudge.announcedAction);
+      return const StepAgain();
+    }
     return _final(result);
   }
+
+  /// Counted for the whole turn. A wrong guess costs a model call and shows one
+  /// more line, so it is not made where nobody asked for anything.
+  bool _onlyAnnounces(CallDone result) =>
+      _announcements < _maxAnnouncements &&
+      _turn.exchange == null &&
+      !_turn.prompt.isHidden &&
+      _turn.frozen.tools.isNotEmpty &&
+      announcesAction(_turn.shown + result.text);
 
   StepFinal _final(CallDone result) => StepFinal(
     text: result.text,
@@ -328,9 +364,20 @@ final class ModelStep {
       call.argumentsJson.trim().isEmpty ||
       tryDecodeJsonObject(call.argumentsJson) != null;
 
+  /// What the model meant is stored, shown and sent back to it. A provider would
+  /// refuse the whole history for what it wrote.
+  static ToolCallPart _repaired(ToolCallPart call) {
+    if (_isReadable(call)) return call;
+    final text = repairedJsonObject(call.argumentsJson);
+    if (text == null) return call;
+    _log.info('The arguments of ${call.name} were repaired');
+    return ToolCallPart(id: call.id, name: call.name, argumentsJson: text);
+  }
+
+  /// The first time may be bad luck. After that, the model hears what is wrong.
   Step _unreadableCalls(CallDone result, List<ToolCallPart> calls) {
-    if (_unreadableAnswers < 3) {
-      _unreadableAnswers++;
+    _unreadableAnswers++;
+    if (_unreadableAnswers == 1) {
       if (AnswerRows.visibleTextOf(result).trim().isNotEmpty) {
         _rows.closeAndAsk(result, Nudge.invalidArguments);
         return const StepAgain();
@@ -338,10 +385,8 @@ final class ModelStep {
       _rows.bookOnly(result);
       return const StepAgain();
     }
-    _unreadableAnswers = 0;
-    _unreadableRounds++;
     _rows.addUnreadableCalls(result, calls, isReadable: _isReadable);
-    if (_unreadableRounds >= 2) {
+    if (_unreadableAnswers >= _maxUnreadable) {
       throw const TurnFailure(
         LlmException(
           LlmFailure.incompleteResponse,
@@ -378,6 +423,9 @@ final class ModelStep {
     }
     _rows.bookOnly(result);
     if (_saidBeforeChores(rows) case final said? when afterTools) {
+      return StepFinal(text: said.text, storedRowId: said.id);
+    }
+    if (_saidBeforeAsked(rows) case final said?) {
       return StepFinal(text: said.text, storedRowId: said.id);
     }
     if (afterTools && !_isNudgedAfterTools) {
@@ -421,6 +469,18 @@ final class ModelStep {
         model: result.answer.model.model,
       ),
     );
+  }
+
+  /// The text that was taken for an announcement. When the model has nothing to
+  /// do and nothing to add, it was the reply after all.
+  static MessageRecord? _saidBeforeAsked(List<HistoryRow> rows) {
+    if (rows.length < 2) return null;
+    final said = rows[rows.length - 2].message;
+    return rows.last.message.text == Nudge.announcedAction &&
+            said.role == 'assistant' &&
+            said.text.trim().isNotEmpty
+        ? said
+        : null;
   }
 
   /// The text after which a turn that ends with [rows] did nothing but

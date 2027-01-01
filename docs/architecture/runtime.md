@@ -126,11 +126,15 @@ One state machine runs every turn, for every surface:
 
 | Situation | Behavior |
 |---|---|
-| Arguments are not valid JSON | Ask again up to three times, then tell the model; two such rounds end the turn |
+| Arguments are not valid JSON | Read them as they were meant when there is only one way to (`json_repair.dart`): a real line break in a text, a comma too many, a code fence. What the model left open was cut off and never runs. Otherwise ask again once, then tell the model; the fourth such answer ends the turn |
+| A call comes as text, because the server does not read the markup of the model | `fc_llm` leaves it out of the answer (`call_tags.dart`) and the model is asked once to make the call properly. Such a text never runs: it could be quoted from a page. In a code block it stays |
 | Unknown tool | Tell the model which tools exist, three times |
 | The model takes no tools | `fc_llm` asks it again without them, tells it that it can talk but not act, and offers them again after an hour |
+| The model refuses a picture, or so many of them | Leave out all but the newest, then that one too, and ask again. A line about each stays, so later messages of the chat work |
 | Cut off at the output limit | Continue up to four times; a cut-off tool call never runs |
+| The answer only says what comes next ("Let me now read the events.") | Say that nothing happened and ask to go on or to finish, at most twice a turn. `announced_action.dart` is narrow: the last sentence has to say that it happens now, and nothing may wait for the user |
 | Empty answer | Nudge once after tools, twice after thinking only, then retry and fall back |
+| The context window is full | Shorten old results, then summarize, as often as it takes. Three summaries in a row that make no room end the turn |
 | The same call again with the same result | Warn at two, refuse at five |
 | Eight rounds of tools in a row that bring nothing new (`progress_watch.dart`) | Ask how far it got, without tools |
 | 120 model calls | The same |
@@ -140,9 +144,19 @@ One state machine runs every turn, for every surface:
 
 A model that does not answer, is overloaded or gone, whose key is refused or whose credit is used up is
 replaced by the next one of `modelsFor`. A refusal of the content is an answer and changes nothing.
+
+Each model gets three quick attempts. When nobody is left to take over, a turn waits (`RetryPolicy`): as long as the provider
+says, up to ten minutes, and otherwise five more times after 15, 30, 60, 60 and 60 seconds. That is for limits, an overloaded
+or broken provider and one that says nothing. It is the same with the app open or not, and the chat shows when it goes
+on. What a turn can do without, such as a title or the summary by a model, does not wait. With several accounts only the last model is
+waited for.
+
 A key of OpenAI can be restricted. When it lacks only the Responses API (`Missing scopes: api.responses.write`), the same
 request goes out over chat completions, and `RouteMemory` keeps that for the key until the app starts again. A key that lacks
 more is `keyRestricted`: it is right, so nobody is told to look for a typing error.
+When a provider refuses because the credit does not cover the longest answer, but says what it covers ("can only afford 7117"),
+the same account is asked for a shorter one, also with the calls of the next ten minutes. Below some 500 tokens the credit
+counts as used up.
 
 | `fallbacks` of the agent, or else `model.fallbacks` | Who takes over |
 |---|---|

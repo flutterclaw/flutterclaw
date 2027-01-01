@@ -41,6 +41,13 @@ final class LeaveTools extends Recovery {
   const LeaveTools();
 }
 
+/// Send the request again for an answer of at most [tokens].
+final class ShortenAnswer extends Recovery {
+  const ShortenAnswer(this.tokens);
+
+  final int tokens;
+}
+
 /// Send the request again over chat completions.
 final class UseChat extends Recovery {
   const UseChat();
@@ -67,6 +74,7 @@ final class RouteProgress {
   bool replayDropped = false;
   bool reasoningLeft = false;
   bool toolsLeft = false;
+  bool answerShortened = false;
 }
 
 /// Decides how to recover. It has no state and does nothing itself, so every
@@ -74,13 +82,39 @@ final class RouteProgress {
 final class RetryPolicy {
   const RetryPolicy();
 
-  /// Attempts at one model before moving on.
+  /// Attempts at one model that follow each other quickly.
   static const int maxAttempts = 3;
 
-  /// Longest wait for a provider's own limit. Nobody watches an app sleep for
-  /// longer than half a minute; a cron job can.
+  /// Longest wait for a provider's own limit while something else could be
+  /// tried instead. Nobody watches an app sleep for longer than half a minute
+  /// without a need; a cron job can.
   static Duration maxWait({required bool isForeground}) =>
-      isForeground ? const Duration(seconds: 30) : const Duration(minutes: 10);
+      isForeground ? const Duration(seconds: 30) : maxPatience;
+
+  /// Longest wait when nobody else can answer. The alternative is to break off
+  /// work that only needed a moment. After that long it is no moment any more.
+  static const Duration maxPatience = Duration(minutes: 10);
+
+  /// Waits after the quick attempts, for what passes within minutes. The user
+  /// sees when it goes on and can stop it.
+  static const List<Duration> patience = [
+    Duration(seconds: 15),
+    Duration(seconds: 30),
+    Duration(seconds: 60),
+    Duration(seconds: 60),
+    Duration(seconds: 60),
+  ];
+
+  /// Without an internet connection the request waits for it elsewhere, so a
+  /// network that fails nevertheless is a wrong address more often than not.
+  static bool _passesInMinutes(LlmFailure failure) => switch (failure) {
+    LlmFailure.rateLimit ||
+    LlmFailure.upstreamRateLimit ||
+    LlmFailure.overloaded ||
+    LlmFailure.serverError ||
+    LlmFailure.timeout => true,
+    _ => false,
+  };
 
   /// Backoff for failures that pass by themselves.
   static ({Duration base, Duration cap}) pace({required bool isForeground}) =>
@@ -91,9 +125,14 @@ final class RetryPolicy {
         )
       : (base: const Duration(seconds: 5), cap: const Duration(seconds: 120));
 
+  /// [isTurn] when somebody waits for the answer itself, and not for a title or
+  /// a summary that can be done without. [spent] is how long this model has been
+  /// asked already.
   Recovery decide(
     LlmException error,
     RouteProgress progress, {
+    required bool isTurn,
+    required Duration spent,
     required RetryBackoff backoff,
     required bool isForeground,
     required bool hasOtherModel,
@@ -104,13 +143,28 @@ final class RetryPolicy {
     required bool controlledReasoning,
     required bool offeredTools,
     required bool canUseChat,
+    required int? affordableTokens,
   }) {
     final limit = maxWait(isForeground: isForeground);
+    final isPatient = isTurn && !hasOtherModel;
     Recovery repeat() {
       final failures = ++progress.transientFailures;
-      if (failures >= maxAttempts) return const NextModel();
-      final wait = error.retryAfter ?? backoff.delayFor(failures);
-      return wait > limit ? const NextModel() : RepeatAfter(wait);
+      final stated = error.retryAfter;
+      if (failures < maxAttempts) {
+        final wait = stated ?? backoff.delayFor(failures);
+        return wait > (isPatient ? maxPatience : limit)
+            ? const NextModel()
+            : RepeatAfter(wait);
+      }
+      final step = failures - maxAttempts;
+      if (!isPatient ||
+          step >= patience.length ||
+          !_passesInMinutes(error.failure)) {
+        return const NextModel();
+      }
+      final least = patience[step];
+      final wait = stated != null && stated > least ? stated : least;
+      return spent + wait > maxPatience ? const NextModel() : RepeatAfter(wait);
     }
 
     switch (error.failure) {
@@ -125,6 +179,11 @@ final class RetryPolicy {
             : const NextModel();
       case LlmFailure.keyRestricted when canUseChat:
         return const UseChat();
+      // What is left is enough for a shorter answer than the longest one.
+      case LlmFailure.billing
+          when affordableTokens != null && !progress.answerShortened:
+        progress.answerShortened = true;
+        return ShortenAnswer(affordableTokens);
       // Another key can belong to an organization that has the model.
       case LlmFailure.authPermanent ||
           LlmFailure.keyRestricted ||
@@ -178,6 +237,7 @@ final class RetryPolicy {
           LlmFailure.payloadTooLarge ||
           LlmFailure.imageTooLarge ||
           LlmFailure.imageCorrupt ||
+          LlmFailure.imageRefused ||
           LlmFailure.dataPolicy ||
           LlmFailure.contentPolicy ||
           LlmFailure.formatError ||

@@ -159,6 +159,7 @@ final class Generation {
       );
     }
     final progress = RouteProgress();
+    final started = _core.clock.now();
     final tried = <String>{};
     // An access token the provider no longer takes. Another request may have
     // replaced it by the time it is this one's turn again.
@@ -192,6 +193,7 @@ final class Generation {
       final recovery = await _recover(
         error,
         progress,
+        spent: _core.clock.now().difference(started),
         provider: provider,
         credential: credential,
         hasOtherModel: !isLastModel,
@@ -229,6 +231,14 @@ final class Generation {
           _core.memory.leaveToolsOut(
             provider.host,
             ref.model,
+            _core.clock.now(),
+          );
+          _announceRetry(progress, Duration.zero, error);
+        case ShortenAnswer(:final tokens):
+          _core.memory.shortenAnswers(
+            credential!,
+            ref.model,
+            tokens,
             _core.clock.now(),
           );
           _announceRetry(progress, Duration.zero, error);
@@ -287,8 +297,14 @@ final class Generation {
         _request.tools.isNotEmpty &&
         (memory.leavesToolsOut(provider.host, ref.model, _core.clock.now()) ||
             provider.wire == WireFormat.phone && !model.supportsTools);
+    final request = takesNoTools ? withoutTools(_request) : _request;
+    final longest = memory.longestAnswer(
+      credential,
+      ref.model,
+      _core.clock.now(),
+    );
     return RouteCall(
-      request: takesNoTools ? withoutTools(_request) : _request,
+      request: longest == null ? request : request.limitedTo(longest),
       // Everything that depends on the format reads it from here.
       provider:
           provider.wire == WireFormat.openAiResponses &&
@@ -316,6 +332,7 @@ final class Generation {
   Future<Recovery> _recover(
     LlmException error,
     RouteProgress progress, {
+    required Duration spent,
     required ProviderConfig provider,
     required Credential? credential,
     required bool hasOtherModel,
@@ -334,6 +351,8 @@ final class Generation {
     final recovery = RouterCore.policy.decide(
       error,
       progress,
+      isTurn: _request.purpose == LlmPurpose.turn,
+      spent: spent,
       backoff: RetryBackoff(
         base: pace.base,
         cap: pace.cap,
@@ -352,6 +371,9 @@ final class Generation {
           call.provider.wire == WireFormat.openAiResponses &&
           call.credential?.kind == CredentialKind.apiKey &&
           lacksResponses(error),
+      affordableTokens: credential == null || call == null
+          ? null
+          : _shorterAnswer(error, call),
     );
     final isAboutAccount = switch (error.failure) {
       LlmFailure.auth ||
@@ -369,6 +391,15 @@ final class Generation {
       }
     }
     return recovery;
+  }
+
+  /// Null when the answer was not to be longer than that anyway.
+  static int? _shorterAnswer(LlmException error, RouteCall call) {
+    final affordable = affordableTokens(error);
+    final asked = call.request.maxOutputTokens;
+    return affordable != null && (asked == null || asked > affordable)
+        ? affordable
+        : null;
   }
 
   bool _sentReplay(RouteCall call) {

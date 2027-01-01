@@ -327,6 +327,78 @@ void main() {
     expect(_summaries(engine), lessThan(4));
   });
 
+  group('a long task is summarized as often as it takes', () {
+    const window = 32768;
+    const steps = 110;
+
+    /// What the window holds when [request] is sent, calls included.
+    int sizeOf(LlmRequest request) {
+      var size = request.system.stable.length + request.system.context.length;
+      for (final message in request.messages) {
+        for (final part in message.parts) {
+          size += switch (part) {
+            TextPart(:final text) => text.length,
+            ToolCallPart(:final argumentsJson) => argumentsJson.length,
+            ToolResultPart(:final parts) => parts.whereType<TextPart>().fold(
+              0,
+              (n, p) => n + p.text.length,
+            ),
+            _ => 0,
+          };
+        }
+      }
+      return size ~/ 4;
+    }
+
+    for (final countsTokens in [true, false]) {
+      test(
+        countsTokens ? 'with a count' : 'by a server that counts nothing',
+        () async {
+          var calls = 0;
+          final engine = TestEngine(
+            tools: [
+              FakeTool(
+                'read',
+                handler: (arguments, _) async =>
+                    ToolResult(text: '${arguments['n']} ${'x y ' * 1500}'),
+              ),
+            ],
+            llm: FakeLlm(
+              fallback: _split(
+                chat: (request) {
+                  final used = sizeOf(request);
+                  if (used > window) {
+                    return FakeLlm.fail(LlmFailure.contextOverflow)(request);
+                  }
+                  final usage = countsTokens
+                      ? LlmUsage(input: used, output: 20, calls: 1)
+                      : const LlmUsage(calls: 1);
+                  return ++calls <= steps
+                      ? FakeLlm.callTools([
+                          ToolCallPart(
+                            id: 'c$calls',
+                            name: 'read',
+                            argumentsJson: '{"n":$calls}',
+                          ),
+                        ], usage: usage)(request)
+                      : FakeLlm.say('Read them all.', usage: usage)(request);
+                },
+              ),
+            ),
+          );
+          engine.models.catalog = const FakeCatalog(contextWindow: window);
+          // The instructions of a real agent fill a good part of the window.
+          engine.sources.identity = 'You are Nova. ' * 2400;
+          final session = await engine.newSession();
+          final end = await engine.ask(session.id, 'Read the $steps pages');
+          expect(end.status, TurnStatus.complete);
+          expect(end.text, 'Read them all.');
+          expect(_summaries(engine), greaterThan(3));
+        },
+      );
+    }
+  });
+
   test('in the middle of a long turn the open request survives', () async {
     var calls = 0;
     final engine = _small(

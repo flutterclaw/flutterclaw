@@ -236,6 +236,25 @@ void main() {
       expect(outcome.text, 'c <think>');
     });
 
+    test('a call that comes as text is not shown, and is reported', () async {
+      for (final end in ['stop', null]) {
+        final outcome = await chat([
+          for (final piece in [
+            'I will look.\n<tool',
+            '_call>\n{"name": "read_file", "argu',
+            'ments": {"path": "a"}}\n</tool_call>',
+          ])
+            chatChunk({'content': piece}),
+          if (end != null) chatChunk({}, finish: end),
+        ]);
+        expect(outcome.errors, isEmpty);
+        expect(outcome.text, 'I will look.\n');
+        expect(outcome.completed.message.text, 'I will look.\n');
+        expect(outcome.completed.message.toolCalls, isEmpty);
+        expect(outcome.completed.finish, LlmFinish.toolCalls);
+      }
+    });
+
     test('an error inside the stream is classified', () async {
       final outcome = await chat([
         chatChunk({'content': 'Hi'}),

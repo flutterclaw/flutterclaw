@@ -185,6 +185,56 @@ void main() {
       ),
       LlmFailure.imageTooLarge,
     ),
+    for (final (status, message) in const [
+      (404, 'No endpoints found that support image input'),
+      (400, 'This model does not support image input'),
+      (400, 'Model does not support images.'),
+      (400, 'image_url is not supported by this model'),
+      (400, 'Vision is not supported'),
+      (400, 'llava-text is not a multimodal model'),
+      (
+        500,
+        'image input is not supported - hint: if this is unexpected, you may '
+            'need to provide the mmproj',
+      ),
+      (
+        422,
+        'Failed to deserialize the JSON body into the target type: '
+            'messages[0]: unknown variant `image_url`, expected `text`',
+      ),
+      (400, 'Too many images provided. This model supports up to 5 images'),
+      (400, 'At most 1 image(s) may be provided in one prompt.'),
+      (400, 'Exceeded limit on max data-uri per request: 250'),
+    ])
+      (
+        'pictures refused: $message',
+        status,
+        _openAi(message),
+        LlmFailure.imageRefused,
+      ),
+    (
+      'many pictures, each too large',
+      400,
+      _claude(
+        'invalid_request_error',
+        'messages.1.content.0.image.source.base64.data: At least one of the '
+            'image dimensions exceed max allowed size for many-image requests: '
+            '2000 pixels',
+      ),
+      LlmFailure.imageTooLarge,
+    ),
+    (
+      'pictures per minute',
+      429,
+      _openAi('Too many images per minute', code: 'rate_limit_exceeded'),
+      LlmFailure.rateLimit,
+    ),
+    (
+      'a model that makes no pictures',
+      400,
+      _openAi('This model does not support image generation'),
+      LlmFailure.formatError,
+    ),
     (
       'Claude, output limit too high',
       400,

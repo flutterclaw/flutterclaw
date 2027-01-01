@@ -3,13 +3,22 @@ import 'dart:convert';
 import 'package:fc_core/fc_core.dart';
 
 import 'json_limits.dart';
+import 'json_repair.dart';
 
 /// The arguments of a call after checking them, or what is wrong with them.
 typedef CheckedArguments = ({JsonMap? arguments, String? problem});
 
-/// Reads the text a model wrote as arguments. Blank text is an empty object.
+/// Reads the text a model wrote as arguments. Blank text is an empty object, and
+/// one with small mistakes is read as it was meant.
 CheckedArguments decodeArguments(String text) {
   if (text.trim().isEmpty) return (arguments: {}, problem: null);
+  final read = _decode(text);
+  if (read.arguments != null) return read;
+  final repaired = repairedJsonObject(text);
+  return repaired == null ? read : _decode(repaired);
+}
+
+CheckedArguments _decode(String text) {
   try {
     final decoded = jsonDecode(text);
     final problem = jsonProblem(decoded);

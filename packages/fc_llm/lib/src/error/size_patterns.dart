@@ -40,6 +40,33 @@ const List<String> imageCorrupt = [
   'does not contain a valid jpg, png, webp, or ico image',
 ];
 
+/// A model without eyes, or a limit for how many pictures one request may have.
+/// Size and count are told apart: "too many image tokens" is about the size.
+final RegExp imageRefused = RegExp(
+  r"(?:does not|doesn't|do not) support "
+  r'(?:image[ _](?:input|url|content)|images?\b(?! (?:gen|out|edit))|'
+  r'vision|multimodal)|'
+  r"\b(?:image[ _](?:input|url|content)|images|vision|multimodal)['`\x22]?"
+  r'(?: (?:input|content))? (?:is|are) not (?:supported|enabled|available)|'
+  // OpenRouter, for a model of which no server takes pictures.
+  'no endpoints found that support image input|'
+  // Servers that only know text say what they expected instead.
+  r"only ['`\x22]?text['`\x22]? content type is supported|"
+  r"unknown variant ['`\x22]?image(?:_url)?\b|image_url'\. expected|"
+  'unexpected item type in content|'
+  // vLLM, llama.cpp and Ollama.
+  'is not a multimodal model|mmproj|missing data required for image input|'
+  // Too many of them.
+  r'\btoo[ _]many[ _]images\b|'
+  r'\b(?:at most|no more than|up to) \d+ (?:images?\b|image\(s\))'
+  r'(?! (?:tokens|patches|pixels))|'
+  r'\bonly supports? (?:one|\d+) images?\b|'
+  r'\bnumber of (?:the )?(?:input )?images\b.{0,20}\bexceeds?\b|'
+  r'\bmax(?:imum)? (?:allowed )?(?:number|count) of images\b|'
+  r'\ba request may include (?:one|\d+) images?\b|'
+  r'\bdata-uri per request\b',
+);
+
 const List<String> tokenOverflow = [
   '`inputs` tokens + `max_new_tokens`',
   '`inputs` must have less than',

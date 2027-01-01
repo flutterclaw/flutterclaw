@@ -43,6 +43,22 @@ bool lacksResponses(LlmException error) =>
             ?.startsWith('api.responses.') ??
         false);
 
+/// OpenRouter: "You requested up to 65536 tokens, but can only afford 7117."
+final RegExp _affordable = RegExp(r'\bcan only afford (\d[\d,]*)');
+
+/// How long an answer may still be when the credit does not cover the longest
+/// one. Null when nothing is said about it, or when too little is left to say
+/// anything with.
+int? affordableTokens(LlmException error) {
+  final text = _affordable.firstMatch(error.message)?[1];
+  final tokens = text == null ? null : int.tryParse(text.replaceAll(',', ''));
+  if (tokens == null || error.failure != LlmFailure.billing) return null;
+  // The provider counts the prompt a little differently each time.
+  const margin = 64;
+  const least = 512;
+  return tokens - margin < least ? null : tokens - margin;
+}
+
 String _fallbackMessage(int? status) => status == null
     ? 'The provider reported an error without a description.'
     : 'The provider answered with HTTP status $status.';
@@ -81,6 +97,10 @@ LlmFailure? _anyStatus(ProviderError error, String text, String code) {
   }
   if (_rejectsReplay(text, code)) return LlmFailure.replayInvalid;
   if (_rejectsTools(error, text, code)) return LlmFailure.toolsUnsupported;
+  // Said with 400, 404, 422 and 500. With 429 it is about pictures a minute.
+  if (error.status != 429 && sizes.imageRefused.hasMatch(text)) {
+    return LlmFailure.imageRefused;
+  }
   return null;
 }
 
