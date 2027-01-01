@@ -131,6 +131,7 @@ One state machine runs every turn, for every surface:
 | The model takes no tools | `fc_llm` asks it again without them, tells it that it can talk but not act, and offers them again after an hour |
 | Cut off at the output limit | Continue up to four times; a cut-off tool call never runs |
 | Empty answer | Nudge once after tools, twice after thinking only, then retry and fall back |
+| The context window is full | Shorten old results, then summarize, as often as it takes. Three summaries in a row that make no room end the turn |
 | The same call again with the same result | Warn at two, refuse at five |
 | Eight rounds of tools in a row that bring nothing new (`progress_watch.dart`) | Ask how far it got, without tools |
 | 120 model calls | The same |

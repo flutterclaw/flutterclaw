@@ -109,6 +109,8 @@ final class Turn {
   /// Whether the agent has only repeated itself for a while. The next model
   /// call is then the last one.
   bool isStuck = false;
+
+  /// Summaries since there was last room in the context window.
   int compactions = 0;
 
   /// Whether the token count of the last call no longer describes the history.

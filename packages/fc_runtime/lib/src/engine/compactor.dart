@@ -34,7 +34,8 @@ final Logger _log = Logger('fc.engine.compaction');
 final class Compactor {
   Compactor(this._kernel);
 
-  static const int _maxPerTurn = 3;
+  /// Summaries in a row that may fail to make room.
+  static const int _maxInVain = 3;
 
   final Kernel _kernel;
   late final MemoryKeeper _memory = MemoryKeeper(_kernel);
@@ -51,10 +52,38 @@ final class Compactor {
     _kernel.setting<num>('compression.threshold', 0.5).toDouble(),
   );
 
+  /// Whether another summary could help [turn]. Without a limit, a conversation
+  /// that stays too long whatever is done would be summarized for ever.
+  bool mayTryAgain(Turn turn) => turn.compactions < _maxInVain;
+
+  /// Looks whether the last summary made room, after a model call that went
+  /// well. Then the turn may be as long as it likes: only what does not help is
+  /// counted.
+  void checkRoom(Turn turn, LlmCompleted answer) {
+    if (turn.compactions == 0) return;
+    final trigger = _triggerOf(
+      _kernel.models.info(turn.models.first).contextWindow,
+    );
+    final counted = answer.usage.contextTokens;
+    if (counted > 0) {
+      if (counted < trigger) turn.compactions = 0;
+      return;
+    }
+    // Some servers count nothing. An estimate has to be well below.
+    final frozen = turn.frozen;
+    final estimated = contextTokensOf(
+      _kernel.store.messages.history(turn.sessionId),
+      system: frozen.system,
+      tools: frozen.tools,
+      isCountStale: true,
+    );
+    if (estimated < trigger * 0.7) turn.compactions = 0;
+  }
+
   /// Makes room before a model call when the window is getting full.
   Future<void> beforeCall(Turn turn) async {
     if (!_isEnabled || turn.models.isEmpty) return;
-    if (turn.compactions >= _maxPerTurn) return;
+    if (!mayTryAgain(turn)) return;
     final window = _kernel.models.info(turn.models.first).contextWindow;
     // Asked for first, because it may be stored now. After that, the history is
     // still the one that was read when the request is made.

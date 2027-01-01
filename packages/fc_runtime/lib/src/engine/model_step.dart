@@ -59,7 +59,6 @@ final class ModelStep {
   ModelStep(this._turn, this._compactor);
 
   static const int _maxContinuations = 4;
-  static const int _maxCompactions = 3;
 
   final Turn _turn;
   final Compactor _compactor;
@@ -191,7 +190,7 @@ final class ModelStep {
               LlmFailure.imageCorrupt
           when _omitMedia():
       case LlmFailure.contextOverflow || LlmFailure.payloadTooLarge
-          when turn.compactions < _maxCompactions &&
+          when _compactor.mayTryAgain(turn) &&
               await _compactor.shrink(turn, isForced: true):
       // A history that is refused once is refused for ever. The state of the
       // provider is all in it that can be left out without a loss for the user.
@@ -235,6 +234,7 @@ final class ModelStep {
     turn.modelCalls++;
     turn.lease.madeProgress();
     final answer = result.answer;
+    _compactor.checkRoom(turn, answer);
     final calls = answer.message.toolCalls.toList();
     if (answer.finish == LlmFinish.contentFilter) {
       return _refused(result);
