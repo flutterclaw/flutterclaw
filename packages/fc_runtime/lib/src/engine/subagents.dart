@@ -274,20 +274,27 @@ final class LocalSubagents implements SubagentRunner {
   @override
   Future<bool> dropAll(String sessionId) async {
     if (!isAwaited(sessionId)) return false;
-    await stopAll(sessionId);
+    // The results come first: while the others stop, the queue may go on and
+    // somebody would read them.
     for (final row in _kernel.store.subagents.of(sessionId)) {
       if (!row.wasReported) _kernel.store.subagents.markReported(row.id);
     }
-    for (final report in _reportsTo(sessionId)) {
-      if (report.status != AdmissionStatus.queued) continue;
-      try {
-        await _kernel.prompts.cancel(report.id);
-      } on RuntimeRefusal catch (refusal) {
-        // It is being read by now.
-        _log.info('A result stays: ${refusal.reason.token}');
-      }
-    }
+    // All at once, or the next one starts in between.
+    await Future.wait([
+      for (final report in _reportsTo(sessionId))
+        if (report.status == AdmissionStatus.queued) _dropReport(report),
+    ]);
+    await stopAll(sessionId);
     return true;
+  }
+
+  Future<void> _dropReport(Admission report) async {
+    try {
+      await _kernel.prompts.cancel(report.id);
+    } on RuntimeRefusal catch (refusal) {
+      // It is being read by now.
+      _log.info('A result stays: ${refusal.reason.token}');
+    }
   }
 
   Future<void> _stop(

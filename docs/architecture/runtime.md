@@ -304,8 +304,8 @@ a computer, offer neither.
 
 - **Stop** ends the turn and holds the queue. Text already shown is kept.
   A tool that had started is reported as "interrupted, effects unknown". Its helpers end with it. The command `/stop` also
-  ends those of earlier turns and drops results that nobody has read yet (`PromptService.stopHelpers`), like `/new` for
-  the old chat; any other stop leaves them alone.
+  ends those of earlier turns. Before it does, it drops the results that nobody has read yet, because the queue may go on
+  meanwhile (`PromptService.stopHelpers`). `/new` does the same for the old chat; any other stop leaves them alone.
 - **Send next** puts one waiting prompt before all others, stops the turn that runs and lets a held queue go on.
   The latest pick goes first. Only the rest of a turn that was cut off stays before it.
 - **Steer** adds a note after the current tool, in the envelope Hermes uses. It acts with the rights of the turn, so nobody
@@ -759,8 +759,11 @@ the limits of Hermes. Only who brings more from version 1 [has higher ones](migr
 The agent keeps it tidy instead of appending for ever; full
 conversations are found with `session_search`, by when something was said and not by when its
 conversation began. What has every word is looked for first. When there is none, what has some of them counts, and the result
-says so; `OR` and "exact phrases" work. Chinese, Japanese, Korean and Thai have an index of parts with three letters, and for
-shorter words all messages are read (`SearchWords`). A day there is one where the user is, as in the prompt, and each result names the zone of its times. Without
+says so; `OR` and "exact phrases" work. Short words, which are mostly little ones such as "is", do not count alone; an empty
+result names those it has not looked for (`adviceAfterNothing`). In Hebrew, Arabic, Hindi and the like words of three letters do
+count. Chinese, Japanese, Korean and Thai, and words with signs between their letters as in Hindi, have an index of parts with
+three letters, and for shorter words all messages are read (`SearchWords`). Words that are written without spaces are looked for
+as one, and an empty result asks for spaces. A day there is one where the user is, as in the prompt, and each result names the zone of its times. Without
 words it tells what was said at a time: the conversations of that day and the notes of it, and in one of them its messages. Runs of
 routines come behind the chats, so that one each hour does not hide them. Only the owner is "user" in a result: others stand in
 brackets with the name they have chosen, as in the conversation itself, and what a routine was asked is its "task". Of the

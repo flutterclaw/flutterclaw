@@ -38,7 +38,8 @@ final class SessionSearchTool extends Tool
     parameters: schema({
       'query': text(
         'Words or an "exact phrase"; a OR b. What has every word is looked for '
-        'first, then what has any.',
+        'first, then what has any. Put spaces between words, also in Chinese, '
+        'Japanese and Thai.',
       ),
       'session_id': text('A conversation from an earlier result.'),
       'around_message_id': integer('Message in the middle of what to show.'),

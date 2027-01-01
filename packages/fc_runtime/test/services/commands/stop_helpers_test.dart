@@ -95,4 +95,42 @@ void main() {
     expect(await stop(chat), 'Stopped.');
     expect(waiting(), isEmpty);
   });
+
+  test('a result does not get read while the other helpers stop', () async {
+    final done = Completer<void>();
+    phone.model.subagents = (request) async* {
+      if (request.messages.first.text.contains('flights')) {
+        yield* FakeLlm.hang()(request);
+      }
+      await done.future;
+      yield* FakeLlm.say('Hotel Miramar')(request);
+    };
+    final chat = await phone.newSession();
+    phone.model
+      ..calls('delegate_task', {
+        'tasks': [
+          for (final what in ['hotels', 'trains', 'cars', 'maps', 'flights'])
+            {'goal': 'Find $what'},
+        ],
+      })
+      ..says('Helpers work on it.');
+    await phone.ask('Plan my trip', sessionId: chat.id);
+    phone.model.hangs();
+    await phone.submit('And now?', sessionId: chat.id);
+    await phone.until(() => phone.runtime.sessions.find(chat.id)!.isRunning);
+    done.complete();
+    Iterable<Admission> waiting() => phone.runtime.sessions
+        .snapshot(chat.id, messageLimit: 0)
+        .pending
+        .where((prompt) => prompt.status == AdmissionStatus.queued);
+    await phone.until(() => waiting().length == 4);
+    final asked = phone.model.requests.length;
+    // As in a group of a messenger, where the messages of others go on.
+    await phone.runtime.prompts.interrupt(chat.id, holdQueue: false);
+    expect(await phone.runtime.prompts.stopHelpers(chat.id), isTrue);
+    expect(isWorking(chat), isFalse);
+    await pumpEventQueue();
+    expect(phone.model.requests, hasLength(asked));
+    expect(phone.runtime.sessions.find(chat.id)!.isRunning, isFalse);
+  });
 }
