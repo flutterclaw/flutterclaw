@@ -15,6 +15,7 @@ import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
 import '../../tools/addresses/routine_pages.dart';
 import '../../tools/net/safe_http.dart';
+import '../../tools/policy/missing_permissions.dart';
 import '../../tools/policy/named_tools.dart';
 import 'chat_reminders.dart';
 import 'cron_alarm.dart';
@@ -23,9 +24,10 @@ import 'cron_edit.dart';
 import 'cron_hold.dart';
 import 'cron_notices.dart';
 import 'cron_past.dart';
-import 'cron_run_watch.dart';
+import 'cron_result.dart';
 import 'cron_runs.dart';
 import 'cron_trigger_host.dart';
+import 'cron_trouble.dart';
 import 'cron_zone.dart';
 import 'earlier_runs.dart';
 import 'local_cron_triggers.dart';
@@ -183,6 +185,14 @@ final class LocalCron implements CronService, CronTriggerHost {
     }
     final saved = _kernel.store.transaction(() {
       if (edit.startsOver) _kernel.store.cron.setFailureStreak(job.id, 0);
+      final trouble = CronTrouble.of(_kernel, job.id);
+      if (trouble != null && (edit.startsOver || _isAnotherTask(before, job))) {
+        CronTrouble.write(
+          _kernel,
+          job.id,
+          edit.startsOver ? null : trouble.forAnotherTask(),
+        );
+      }
       return _kernel.store.cron.save(edit.job);
     });
     _keepNamedTools(saved, before: before.toolsets);
@@ -191,6 +201,16 @@ final class LocalCron implements CronService, CronTriggerHost {
     _arm();
     return saved;
   }
+
+  /// Whether a chat that was set up for [before] is not right for [job].
+  static bool _isAnotherTask(CronJob before, CronJob job) =>
+      before.prompt != job.prompt.trim() ||
+      !_sameNames(before.skills, job.skills) ||
+      !_sameNames(before.toolsets, job.toolsets);
+
+  static bool _sameNames(List<String>? one, List<String>? other) =>
+      (one ?? const []).toSet().difference({...?other}).isEmpty &&
+      (other ?? const []).toSet().difference({...?one}).isEmpty;
 
   void _keepNamedTools(CronJob job, {List<String>? before}) {
     if (job.toolsets == null && before == null) return;
@@ -204,6 +224,8 @@ final class LocalCron implements CronService, CronTriggerHost {
     _kernel.store.meta
       ..write(EarlierRuns.keyOf(id), null)
       ..write(NamedTools.keyOf(id), null)
+      ..write(CronTrouble.keyOf(id), null)
+      ..write(MissingPermissions.keyOf(id), null)
       ..write(RoutinePages.keyOf(id), null);
     triggers.edited(job, startsOver: true);
     changed(job);
@@ -238,7 +260,8 @@ final class LocalCron implements CronService, CronTriggerHost {
     if (_kernel.store.cron.markRead(id)) changed(job);
     _kernel.host.notifier
       ..dismiss(cronNoticeId(id))
-      ..dismiss(cronStateNoticeId(id));
+      ..dismiss(cronStateNoticeId(id))
+      ..dismiss(cronMissingNoticeId(id));
   }
 
   @override

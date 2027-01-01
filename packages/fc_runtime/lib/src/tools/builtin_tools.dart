@@ -47,6 +47,7 @@ List<Tool> builtInTools(
   required ListedTools listed,
   required bool Function(Tool tool, JsonMap arguments, ToolContext context)
   mayLookAt,
+  required Iterable<Tool> Function(String? agentId) toolsOf,
 }) {
   final home = HomeHosts.of(kernel);
   return [
@@ -67,7 +68,7 @@ List<Tool> builtInTools(
     ClarifyTool(kernel),
     TodoListTool(kernel),
     DelegateTaskTool(kernel, http),
-    CronjobTool(kernel),
+    CronjobTool(kernel, toolsOf),
     AgentManageTool(kernel),
     McpManageTool(kernel, mayLookAt: mayLookAt),
     SendMessageTool(kernel),

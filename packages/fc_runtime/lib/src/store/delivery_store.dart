@@ -58,6 +58,25 @@ VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?)''',
   List<Delivery> sentTo(DeliveryTarget chat, {int limit = 200}) =>
       _in(chat, "status = 'sent'", 'IS NULL', limit);
 
+  /// What arrived in the chat that [chatIds] stand for [after] a moment, newest
+  /// first.
+  List<Delivery> arrivedIn(
+    String channel,
+    Set<String> chatIds, {
+    required DateTime after,
+    int limit = 30,
+  }) => [
+    for (final row in _db.select(
+      "SELECT * FROM deliveries WHERE status = 'sent' AND updated_at > ? "
+      "AND channel = ? AND json_extract(message_json, '\$.target.chat_id') "
+      'IN (${List.filled(chatIds.length, '?').join(', ')}) '
+      "AND json_extract(message_json, '\$.change') IS NULL "
+      'ORDER BY updated_at DESC, rowid DESC LIMIT ?',
+      [after.epochSeconds, channel, ...chatIds, limit],
+    ))
+      _codec.deliveryFromRow(row),
+  ];
+
   /// What was changed in a chat afterwards, newest first, or is going to be with
   /// [alsoWaiting].
   List<Delivery> changesIn(

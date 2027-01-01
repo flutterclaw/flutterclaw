@@ -34,10 +34,13 @@ final class CallAllowed extends PolicyDecision {
 }
 
 final class CallRefused extends PolicyDecision {
-  const CallRefused(this.reason);
+  const CallRefused(this.reason, {this.missing});
 
   /// A full sentence for the model.
   final String reason;
+
+  /// The tool that the user can allow for the routine that wanted it.
+  final String? missing;
 }
 
 /// The tool has to look up what the call does before anything can be decided,

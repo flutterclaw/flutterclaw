@@ -9,11 +9,13 @@ import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../host_tool.dart';
 import '../tool_traits.dart';
+import 'missing_permissions.dart';
 import 'surface_policy.dart';
 import 'tool_policy.dart';
 
-/// Turns the toolsets on the card of a routine into a permission for each tool,
-/// which is what its page shows and where the user takes one away.
+/// Turns what stands on the card of a routine, toolsets and single tools, into a
+/// permission for each tool, which is what its page shows and where the user takes
+/// one away.
 ///
 /// The toolset stays a permission too: a server can get new tools, and the phone
 /// may not have had all of its own yet. So it is noted what was taken away.
@@ -72,8 +74,15 @@ final class NamedTools {
       .all(agentId: job.agentId)
       .where((rule) => rule.routineId == job.id);
 
-  static bool _isIn(List<String>? toolsets, Tool tool) =>
-      toolsets?.contains(tool.descriptor.toolset) ?? false;
+  static bool _isIn(List<String>? names, Tool tool) =>
+      names != null && isNamedIn(names, tool);
+
+  /// Whether [names] have [tool] in them, by its toolset or by its own name. The
+  /// latter is a permission for the tool alone: whoever lets a routine read the
+  /// calendar has said nothing about their health.
+  static bool isNamedIn(Iterable<String> names, Tool tool) =>
+      names.contains(tool.descriptor.toolset) ||
+      names.contains(tool.name) && isGivenBySet(tool);
 
   /// Makes permissions of those of [tools] that [job] names. [before] are the
   /// toolsets it had: what the user has done about their tools since stays.
@@ -93,10 +102,13 @@ final class NamedTools {
             }
           }
         }
-        _give(job, [
+        final added = [
           for (final tool in tools)
             if (_isIn(job.toolsets, tool) && !_isIn(before, tool)) tool,
-        ], given);
+        ];
+        taken.removeAll([for (final tool in added) tool.name]);
+        _give(job, added, given);
+        if (added.isNotEmpty) MissingPermissions(_kernel).decided(job.id);
         _note(job.id, given, taken);
       });
 
@@ -166,12 +178,16 @@ final class NamedTools {
     final (:given, :taken) = _noteOf(job.id);
     final partly = {
       for (final tool in tools)
-        if (_isIn(job.toolsets, tool) && taken.contains(tool.name))
+        if (_isIn(job.toolsets, tool) && taken.contains(tool.name)) ...[
+          tool.name,
           tool.descriptor.toolset,
+        ],
     };
     final byName = {for (final tool in tools) tool.name: tool};
-    bool isCovered(Tool tool) =>
-        _isIn(toolsets, tool) && !partly.contains(tool.descriptor.toolset);
+    bool isCovered(Tool tool) => {
+      tool.name,
+      tool.descriptor.toolset,
+    }.any((name) => toolsets.contains(name) && !partly.contains(name));
     bool goes(Tool tool) =>
         _isIn(job.toolsets, tool) &&
         !_isIn(toolsets, tool) &&

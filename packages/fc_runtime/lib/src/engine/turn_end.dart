@@ -8,6 +8,7 @@ import '../api/principal.dart';
 import '../api/prompt.dart';
 import '../api/stand_in.dart';
 import '../kernel/kernel.dart';
+import '../services/cron/cron_result.dart' show CronResult;
 import '../store/message_store.dart';
 import '../store/stored_replay.dart';
 import 'model_step.dart';
@@ -184,7 +185,7 @@ final class TurnEnd {
       if (answer != null) turn.book(answer);
       _returnNotes();
       _settle(AdmissionOutcome.completed);
-      if (!isSilent) _deliver(_isInterim ? '' : whole, media);
+      if (!isSilent) _deliver(_isForAnswer(whole) ? whole : '', media);
       // Which model it was and why is nobody's business but the owner's.
       if (standIn != null &&
           standIn.isNews &&
@@ -336,11 +337,13 @@ final class TurnEnd {
     );
   }
 
-  /// Whether a routine still waits for its helpers. What it says meanwhile is
-  /// not its result, and a routine reports once.
-  bool get _isInterim =>
-      _turn.by.surface == Surface.scheduled &&
-      _kernel.subagents.isAwaited(_turn.sessionId);
+  /// Whether [text] is the answer that the chat waits for. What a routine says
+  /// while it waits for its helpers is not its result, and a routine reports
+  /// once. That it has failed is told with its run, in words for people.
+  bool _isForAnswer(String text) =>
+      _turn.by.surface != Surface.scheduled ||
+      !_kernel.subagents.isAwaited(_turn.sessionId) &&
+          !text.trimLeft().startsWith(CronResult.failureToken);
 
   /// Notes that came too late to be read become the next prompts.
   void _returnNotes() {

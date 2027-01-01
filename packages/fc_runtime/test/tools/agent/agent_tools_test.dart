@@ -699,6 +699,78 @@ void main() {
       expect(fixture.kernel.cron.jobs(), isEmpty);
     });
 
+    group('a long task', () {
+      final task = '${'Look at the news of today. ' * 20}End with a joke.';
+      late String id;
+
+      setUp(() async {
+        final created = await cron({
+          'action': 'create',
+          'schedule': '0 9 * * *',
+          'prompt': task,
+        });
+        id = created.data.requireStr('job_id');
+      });
+
+      JsonMap jobIn(ToolResult result) =>
+          tryDecodeJsonObject(result.text)!.objects('jobs').single;
+
+      test('is cut in the list, which says so, and whole on its own', () async {
+        final listed = jobIn(await cron({'action': 'list'}));
+        expect(listed.requireStr('prompt').length, lessThan(310));
+        expect(listed.requireStr('prompt_cut'), contains('${task.length}'));
+        expect(listed['prompt_id'], isNull);
+
+        final whole = jobIn(await cron({'action': 'list', 'job_id': id}));
+        expect(whole['prompt'], task);
+        expect(whole['prompt_cut'], isNull);
+        expect(whole['prompt_id'], isNotNull);
+      });
+
+      test('is replaced only by somebody who has read all of it', () async {
+        Future<ToolResult> replace([JsonMap more = const {}]) => cron({
+          'action': 'update',
+          'job_id': id,
+          'prompt': 'Say the weather too.',
+          ...more,
+        });
+        for (final refused in [
+          await replace(),
+          await replace({'prompt_id': 'made up'}),
+        ]) {
+          expect(refused.isError, isTrue);
+          expect(refused.wasExecuted, isFalse);
+          expect(refused.text, contains('"list"'));
+        }
+        expect(fixture.kernel.cron.find(id)!.prompt, task);
+
+        final whole = jobIn(await cron({'action': 'list', 'job_id': id}));
+        final read = whole.requireStr('prompt_id');
+        // Somebody else was faster.
+        await fixture.kernel.cron.save(
+          fixture.kernel.cron.find(id)!.copyWith(prompt: '$task Or two.'),
+        );
+        expect((await replace({'prompt_id': read})).isError, isTrue);
+
+        final again = jobIn(await cron({'action': 'list', 'job_id': id}));
+        final changed = await replace({'prompt_id': again['prompt_id']});
+        expect(changed.isError, isFalse, reason: changed.text);
+        expect(fixture.kernel.cron.find(id)!.prompt, 'Say the weather too.');
+        // What fits is known already.
+        expect((await replace()).isError, isFalse);
+      });
+
+      test('stays when something else is changed', () async {
+        final renamed = await cron({
+          'action': 'update',
+          'job_id': id,
+          'name': 'News',
+        });
+        expect(renamed.isError, isFalse, reason: renamed.text);
+        expect(fixture.kernel.cron.find(id)!.prompt, task);
+      });
+    });
+
     test('explains a schedule it cannot read', () async {
       final result = await cron({
         'action': 'create',

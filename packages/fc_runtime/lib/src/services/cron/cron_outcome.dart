@@ -1,36 +1,68 @@
-import 'dart:math' show min;
-
 import 'package:fc_core/fc_core.dart';
 
 import '../../api/cron.dart';
-import 'cron_run_watch.dart';
+import 'cron_result.dart';
+import 'cron_trouble.dart';
 
-/// Failures in a row after which a job is paused.
+/// Regular runs that fail one after the other before a job is paused.
 const int maxCronFailures = 5;
 
-/// Waiting times after the first, second and third failure in a row. After
-/// that the job waits for its next regular time.
+/// Waiting times after the first, second and third time the same work has
+/// failed. After that the job waits for its next regular time.
 const List<Duration> cronRetryDelays = [
   Duration(minutes: 1),
   Duration(minutes: 5),
   Duration(minutes: 30),
 ];
 
-/// What the end of a run means for its job. [streak] counts failures in a row
-/// before this run. Below zero it counts those that only had no connection:
-/// however long that lasts, the job is right, and the next failure of another
-/// kind is the first one.
+/// How often work that no regular run would do again is tried after that, while
+/// the provider has no answer for anybody. Without a connection that costs
+/// nothing, and it ends when there is one.
+const Duration _slowRetry = Duration(hours: 1);
+const Duration _slowRetryOffline = Duration(minutes: 30);
+
+/// How long it is tried when there is a connection.
+const Duration _patience = Duration(days: 1);
+
+/// The longest a provider is left alone because it wants to be. Some say when a
+/// month is over, and the user may have got more credit by then.
+const Duration maxCronHold = Duration(days: 1);
+
+/// What the end of a run means for its job.
+typedef CronSettlement = ({
+  CronJob job,
+
+  /// Regular runs in a row that have failed.
+  int streak,
+  String? pauseReason,
+
+  /// Whether the same work is done again, before or instead of the regular time.
+  bool isRetry,
+
+  /// Null when nothing is wrong any more.
+  CronTrouble? trouble,
+});
+
+/// Settles [run] of [job].
+///
+/// [streak] counts the regular runs that failed in a row before this one. Below
+/// zero it counts those that only got no answer from a provider: however long
+/// that lasts, the job is right, and the next failure of another kind is the
+/// first one. Another try of the same work does not count.
 ///
 /// [CronJob.nextRunAt] of [job] is the next regular time, which was stored when
-/// the run began.
-///
-/// [isRetry] in the result tells that the same work is done again.
-({CronJob job, int streak, String? pauseReason, bool isRetry}) settleJob(
+/// the run began. [hasEvents] tells that the run was about something that
+/// happened, which no later run would hear of. [doneIn] is the chat of the run
+/// if something in it is done and must not be done again.
+CronSettlement settleJob(
   CronJob job,
   CronRun run,
   CronResult result, {
   required int streak,
   required DateTime now,
+  CronTrouble? trouble,
+  bool hasEvents = false,
+  String? doneIn,
   Phrases say = const Phrases(),
 }) {
   final summary = job.copyWith(
@@ -39,11 +71,27 @@ const List<Duration> cronRetryDelays = [
     lastError: result.error,
     lastSessionId: run.sessionId ?? job.lastSessionId,
   );
-  final failures = result.isSuccess ? 0 : streak;
   // A run the user started by hand says something about the job, but does not
   // change its schedule.
   if (run.isManual) {
-    return (job: summary, streak: failures, pauseReason: null, isRetry: false);
+    final regular = trouble?.regularAt;
+    final isWaiting = trouble?.isWaiting ?? false;
+    // What was going to be tried again is done now. What happened is not: the
+    // user's run was not told of it.
+    final isDone =
+        result.isSuccess &&
+        isWaiting &&
+        regular != null &&
+        job.schedule is! RunWhen;
+    return (
+      job: isDone && summary.nextRunAt != null
+          ? summary.copyWith(nextRunAt: regular)
+          : summary,
+      streak: result.isSuccess ? 0 : streak,
+      pauseReason: null,
+      isRetry: false,
+      trouble: result.isSuccess && (isDone || !isWaiting) ? null : trouble,
+    );
   }
   // Something can always happen again.
   final goesOn = job.nextRunAt != null || job.schedule is RunWhen;
@@ -60,9 +108,10 @@ const List<Duration> cronRetryDelays = [
               nextRunAt: null,
             )
           : summary.copyWith(runCount: count),
-      streak: failures,
+      streak: 0,
       pauseReason: null,
       isRetry: false,
+      trouble: null,
     );
   }
 
@@ -71,29 +120,66 @@ const List<Duration> cronRetryDelays = [
     final isLost = !goesOn && job.state == CronJobState.active;
     return (
       job: isLost ? summary.copyWith(state: CronJobState.paused) : summary,
-      streak: failures,
+      streak: streak,
       pauseReason: isLost
           ? say('Paused, because it was interrupted and has no other date.')
           : null,
       isRetry: false,
+      trouble: null,
     );
   }
 
-  // A network without the internet looks like one.
-  final isConnection = result.isConnection;
-  final count = isConnection
+  final isAgain = trouble?.isTriedAgainBy(run, job.schedule) ?? false;
+  final tries = isAgain ? trouble!.tries + 1 : 1;
+  final workSince = isAgain ? trouble!.workSince : now;
+  final count = result.isOutage
       ? (streak < 0 ? streak - 1 : -1)
-      : (streak < 0 ? 1 : streak + 1);
+      : streak < 0
+      ? 1
+      : isAgain && streak > 0
+      ? streak
+      : streak + 1;
+  CronTrouble remembered({bool isWaiting = false, DateTime? heldUntil}) =>
+      CronTrouble(
+        since: trouble?.since ?? now,
+        workSince: workSince,
+        tries: tries,
+        isWaiting: isWaiting,
+        regularAt: job.nextRunAt,
+        heldUntil: heldUntil,
+        sessionId: isWaiting ? doneIn : null,
+        told: trouble?.told,
+        isOutageTold: trouble?.isOutageTold ?? false,
+      );
   if (job.state != CronJobState.active) {
-    return (job: summary, streak: count, pauseReason: null, isRetry: false);
+    return (
+      job: summary,
+      streak: count,
+      pauseReason: null,
+      isRetry: false,
+      trouble: remembered(),
+    );
   }
-  // The only date of a job is tried until there is a connection.
-  final isOnlyDate = isConnection && !goesOn;
-  final attempt = min(count.abs(), cronRetryDelays.length);
-  final retryAt = result.canRetry && (attempt == count.abs() || isOnlyDate)
-      ? now.add(cronRetryDelays[attempt - 1])
-      : null;
-  final pauseReason = count >= maxCronFailures
+
+  final regular = job.nextRunAt;
+  final heldUntil = switch (result.retryAfter) {
+    final wait? => now.add(wait < maxCronHold ? wait : maxCronHold),
+    null => null,
+  };
+  final delay = _delayAfter(
+    tries,
+    result,
+    isOnlyChance: hasEvents || !goesOn,
+    isPatient: now.difference(workSince) < _patience,
+    isOffline: result.isConnection && !hasEvents,
+  );
+  final retryAt = delay == null ? null : _later(now.add(delay), heldUntil);
+  // What happened is looked at with the next look, whichever comes first. For
+  // the others the regular time does the work of its own day.
+  final isRetry =
+      retryAt != null &&
+      (regular == null || job.schedule is RunWhen || retryAt.isBefore(regular));
+  final pauseReason = count >= maxCronFailures && !isRetry
       ? say('Paused, because it failed {count} times in a row.', {
           'count': maxCronFailures,
         })
@@ -106,15 +192,40 @@ const List<Duration> cronRetryDelays = [
       streak: count,
       pauseReason: pauseReason,
       isRetry: false,
+      trouble: null,
     );
   }
-  final isRetryFirst =
-      retryAt != null &&
-      (job.nextRunAt == null || retryAt.isBefore(job.nextRunAt!));
+  // To ask before that time would only use up more of what there is too little
+  // of.
+  final next = isRetry && (regular == null || retryAt.isBefore(regular))
+      ? retryAt
+      : regular;
   return (
-    job: isRetryFirst ? summary.copyWith(nextRunAt: retryAt) : summary,
+    job: summary.copyWith(
+      nextRunAt: next == null ? null : _later(next, heldUntil),
+    ),
     streak: count,
     pauseReason: null,
-    isRetry: retryAt != null,
+    isRetry: isRetry,
+    trouble: remembered(isWaiting: isRetry, heldUntil: heldUntil),
   );
 }
+
+/// How long to wait after the same work has failed [tries] times, or null when
+/// it is not tried again.
+Duration? _delayAfter(
+  int tries,
+  CronResult result, {
+  required bool isOnlyChance,
+  required bool isPatient,
+  required bool isOffline,
+}) {
+  if (!result.canRetry) return null;
+  if (tries <= cronRetryDelays.length) return cronRetryDelays[tries - 1];
+  if (!isOnlyChance || !result.isOutage) return null;
+  if (isOffline) return _slowRetryOffline;
+  return isPatient || result.isConnection ? _slowRetry : null;
+}
+
+DateTime _later(DateTime one, DateTime? other) =>
+    other != null && other.isAfter(one) ? other : one;

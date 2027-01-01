@@ -200,13 +200,16 @@ ORDER BY status = 'started' DESC, priority DESC, seq''',
   ];
 
   /// How the latest finished prompt of a session ended.
-  AdmissionOutcome? lastOutcomeOf(String sessionId) {
+  AdmissionOutcome? lastOutcomeOf(String sessionId) =>
+      lastEndedIn(sessionId)?.outcome;
+
+  Admission? lastEndedIn(String sessionId) {
     final row = _db.selectOne(
       'SELECT * FROM session_admissions WHERE target_session_id = ? '
       "AND status = 'terminal' ORDER BY finished_at DESC, seq DESC LIMIT 1",
       [sessionId],
     );
-    return row == null ? null : admissionFromRow(row).outcome;
+    return row == null ? null : admissionFromRow(row);
   }
 
   /// Sessions with something to run now, in the order in which they should get

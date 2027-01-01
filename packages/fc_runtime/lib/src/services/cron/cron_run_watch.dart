@@ -1,86 +1,12 @@
 import 'dart:async';
 
-import 'package:fc_core/fc_core.dart';
-import 'package:fc_llm/fc_llm.dart' show LlmFailure;
-import 'package:meta/meta.dart';
-
 import '../../api/event.dart';
-import '../../api/model_trouble.dart';
 import '../../api/principal.dart';
 import '../../api/prompt.dart';
 import '../../api/session.dart';
 import '../../engine/subagent_tasks.dart';
 import '../../kernel/kernel.dart';
-
-/// How a run ended.
-@immutable
-final class CronResult {
-  const CronResult(
-    this.status, {
-    this.text = '',
-    this.error,
-    this.canRetry = false,
-    this.isConnection = false,
-  });
-
-  CronResult.stopped(Phrases say)
-    : this(interrupted, error: say('The run was stopped.'));
-
-  /// Reads the end of a turn.
-  factory CronResult.ofTurn(TurnCompleted turn, Phrases say) =>
-      switch (turn.status) {
-        TurnStatus.complete when turn.isSilent => const CronResult(silent),
-        TurnStatus.complete => CronResult.ofAnswer(turn.text),
-        TurnStatus.interrupted => CronResult.stopped(say),
-        TurnStatus.error => CronResult(
-          failed,
-          error: switch (turn.failure) {
-            final failure? => modelTrouble(failure, say),
-            null => say('The run failed.'),
-          },
-          canRetry: !needsUser(turn.failure?.failure),
-          isConnection:
-              turn.usage.calls == 0 &&
-              _ofConnection.contains(turn.failure?.failure),
-        ),
-      };
-
-  /// Reads what a finished run has answered.
-  factory CronResult.ofAnswer(String text) {
-    final start = text.trimLeft();
-    return start.startsWith(failureToken)
-        ? CronResult(failed, error: start.substring(failureToken.length).trim())
-        : CronResult(ok, text: text);
-  }
-
-  static const String ok = 'ok';
-  static const String silent = 'silent';
-  static const String failed = 'error';
-  static const String interrupted = 'interrupted';
-  static const String missed = 'missed';
-
-  /// Hermes' sign that a run which produced an answer still failed.
-  static const String failureToken = '[CRON_FAILURE]';
-
-  /// `ok`, `silent`, `error`, `interrupted` or `missed`.
-  final String status;
-  final String text;
-  final String? error;
-  final bool canRetry;
-
-  /// Nothing was reached, which says something about the network and nothing
-  /// about the job. Not so when a model has answered before the connection was
-  /// lost: the run may have done something, which must not repeat without end.
-  final bool isConnection;
-
-  static const Set<LlmFailure?> _ofConnection = {
-    LlmFailure.network,
-    LlmFailure.tls,
-  };
-
-  bool get isFailure => status == failed;
-  bool get isSuccess => status == ok || status == silent;
-}
+import 'cron_result.dart';
 
 /// Waits for the end of one run: of its turn or, when that gave work to helpers,
 /// of the turn that reads the last of their results.
@@ -120,7 +46,9 @@ final class CronRunWatch {
       case TurnCompleted(:final submissionId)
           when submissionId == runId ||
               submissionId.startsWith(SubagentTasks.reportPrefix):
-        final result = CronResult.ofTurn(event, _kernel.say);
+        final result = event.status == TurnStatus.interrupted
+            ? CronResult.cutShort(_kernel, sessionId, event.turnId)
+            : CronResult.ofTurn(event, _kernel.say);
         _isWaiting = result.isSuccess && _kernel.subagents.isAwaited(sessionId);
         if (!_isWaiting) _complete(result);
       case SessionMutated(session: null):
@@ -176,9 +104,8 @@ final class CronRunWatch {
       null => CronResult.stopped(kernel.say),
       Admission(status: AdmissionStatus.queued || AdmissionStatus.started) =>
         null,
-      Admission(status: AdmissionStatus.unknown) => CronResult(
-        CronResult.interrupted,
-        error: kernel.say('The app was closed while a tool was working.'),
+      Admission(status: AdmissionStatus.unknown) => CronResult.cutOff(
+        kernel.say,
       ),
       Admission(outcome: AdmissionOutcome.completed)
           when kernel.subagents.isAwaited(sessionId) =>
@@ -186,26 +113,30 @@ final class CronRunWatch {
       // The last turn may be a later one, about what a helper reported.
       Admission(outcome: AdmissionOutcome.completed) => _ended(
         kernel,
-        sessionId,
-        kernel.store.admissions.lastOutcomeOf(sessionId),
+        kernel.store.admissions.lastEndedIn(sessionId) ?? admission,
       ),
-      Admission(:final outcome) => _ended(kernel, sessionId, outcome),
+      _ => _ended(kernel, admission),
     };
   }
 
-  static CronResult _ended(
-    Kernel kernel,
-    String sessionId,
-    AdmissionOutcome? outcome,
-  ) => switch (outcome) {
-    AdmissionOutcome.completed => _stored(kernel, sessionId),
-    AdmissionOutcome.failed => CronResult(
-      CronResult.failed,
-      error: kernel.say('The run failed.'),
-      canRetry: true,
-    ),
-    _ => CronResult.stopped(kernel.say),
-  };
+  static CronResult _ended(Kernel kernel, Admission admission) {
+    final sessionId = admission.sessionId;
+    String? turn() => kernel.store.admissions.turnIdOf(admission.id);
+    return switch (admission.outcome) {
+      AdmissionOutcome.completed => _stored(kernel, sessionId),
+      AdmissionOutcome.failed => CronResult.ofFailedTurn(
+        kernel,
+        sessionId,
+        turn(),
+      ),
+      AdmissionOutcome.interrupted => CronResult.cutShort(
+        kernel,
+        sessionId,
+        turn(),
+      ),
+      _ => CronResult.stopped(kernel.say),
+    };
+  }
 
   static CronResult _stored(Kernel kernel, String sessionId) {
     final messages = kernel.sessions

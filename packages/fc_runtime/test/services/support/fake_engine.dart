@@ -202,6 +202,7 @@ final class FakePrompts implements PromptService {
     String text = 'Done',
     TurnStatus status = TurnStatus.complete,
     LlmFailure? failure,
+    Duration? retryAfter,
     bool isSilent = false,
     LlmUsage usage = LlmUsage.zero,
   }) {
@@ -246,7 +247,11 @@ final class FakePrompts implements PromptService {
         duration: Duration.zero,
         failure: failure == null
             ? null
-            : LlmException(failure, 'The provider said ${failure.name}'),
+            : LlmException(
+                failure,
+                'The provider said ${failure.name}',
+                retryAfter: retryAfter,
+              ),
         isSilent: isSilent,
       ),
     );

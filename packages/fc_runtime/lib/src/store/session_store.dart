@@ -131,6 +131,17 @@ INSERT INTO sessions (
     return (session: require(id), wasCreated: true);
   });
 
+  /// The other conversations in the chat of [session], the last ones.
+  Set<String> inSameChat(SessionRecord session) => {
+    for (final row in _db.select(
+      'SELECT id FROM sessions WHERE source = ? AND chat_id = ? '
+      'AND thread_id IS ? AND id <> ? '
+      'ORDER BY last_activity_at DESC LIMIT 50',
+      [session.source, session.chatId, session.threadId, session.id],
+    ))
+      row.str('id'),
+  };
+
   /// Every directory the sessions of [agentId] work in.
   Set<String> workspacesOf(String agentId) => {
     for (final row in _db.select(

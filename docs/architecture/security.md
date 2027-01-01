@@ -105,10 +105,14 @@ their direct chat, see [The owner in a group](#the-owner-in-a-group).
   for this agent, or the server has changed the tool, for which the permission was. One for a tool that no routine may
   use says that it is only for chats. The runtime tells all of this (`ApprovalRule`); no screen works it out.
 - "Only if allowed for the job" is a standing permission: one for a kind of action, a
-  toolset the user chose for the routine, or one that lets this routine use this tool.
+  toolset or a tool the user chose for the routine, or one that lets this routine use this tool.
+  Among the toolsets of a routine the name of a tool stands for that tool alone: `calendar` says nothing about `health`, which is in
+  the same toolset. What an agent names is read once (`RoutineNames`), for the card, the risk and what is stored: a toolset, a
+  tool, or a service by the name the user reads. Anything else is refused before the user is asked, with what there is. Apps
+  have a parameter of their own.
   A toolset of a routine is noted as a permission for each of its tools that needs one (`NamedTools`), also for routines that
   were there before, so that the page shows it. What the user takes away there is remembered and stays away, although the
-  toolset is still named; the card of a changed task then names the single tools. The use of other apps is not among them. What
+  toolset is still named; the card of a changed task then names the single tools. A card that names a tool gives it back. The use of other apps is not among them. What
   an agent names for a routine allows more and takes nothing away (`all`, as in Hermes); a client that
   names toolsets without `all` leaves the routine only these. An
   `allow` in `approvals.tools` is one too. None of them loosens a "no" in the table, and only
@@ -709,6 +713,10 @@ recipient into the task. The page of the routine shows what was left out and why
 
 What is sent can still have the words of the stranger in it, and files of the workspace that nobody asked for, in a message as in an
 email: the user has chosen that by allowing it. It reaches only the people the user has chosen.
+
+**What was sent to a chat from elsewhere**, by a routine or another conversation, comes with the next message of a person there. When the
+sender had read text of others, or nobody can say any more what it was, it is marked as such text. An address in it was written by
+an agent and counts as given by nobody: the routine may have put into it what it knows.
 
 **What earlier runs told** is in the next run (`EarlierRuns`), as data. When one of them or a helper of it had read text of
 others, their words can be in it, so that sending, and changing what stays, are judged as after such text. For addresses that counts

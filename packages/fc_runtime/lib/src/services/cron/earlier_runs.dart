@@ -8,7 +8,7 @@ import '../../tools/pipeline/arguments.dart';
 import '../../tools/pipeline/untrusted.dart';
 import '../../tools/policy/session_state.dart' show hasReadStrangers;
 import '../shared/text.dart';
-import 'cron_run_watch.dart';
+import 'cron_result.dart';
 
 /// What earlier runs of a routine have told the user, for the next one: each run
 /// has a conversation of its own, and a task such as "one that you never sent
@@ -27,12 +27,13 @@ final class EarlierRuns {
         sessionId == null ||
         kernel.store.sessions.find(sessionId) == null ||
         hasReadStrangers(kernel, sessionId);
-    final runs = kernel.store.cron
-        .runs(job.id, limit: _mostRuns * 3)
-        .where((run) => _ended.contains(run.status))
-        .toList();
+    final runs = kernel.store.cron.runs(job.id, limit: _mostRuns * 3);
+    final chats = <String>{};
     for (final run in runs) {
       if (told.length == _mostRuns) break;
+      if (!_ended.contains(run.status)) continue;
+      // Several tries of the same work have one chat.
+      if (run.sessionId case final id? when !chats.add(id)) continue;
       final text = [
         if (run.sessionId case final id?)
           for (final call in kernel.store.transcript.doneCalls(id, _telling))
@@ -40,10 +41,25 @@ final class EarlierRuns {
         ?run.summary,
       ].where((part) => part.isNotEmpty).join('\n');
       if (text.isEmpty) continue;
-      told.add((at: run.startedAt ?? run.scheduledFor, text: text));
+      told.add((
+        at: run.startedAt ?? run.scheduledFor,
+        text: switch (run.status) {
+          CronResult.failed => 'The run failed after it had told this: $text',
+          CronResult.interrupted =>
+            'The run was cut short after it had told this: $text',
+          _ => text,
+        },
+      ));
       look(run.sessionId);
     }
-    final before = _chatBefore(kernel, job, hasRun: runs.isNotEmpty);
+    final before = _chatBefore(
+      kernel,
+      job,
+      // Also one that told nothing: then the last chat of the job is that one.
+      hasRun: runs.any(
+        (run) => run.status != 'running' && run.sessionId != null,
+      ),
+    );
     if (before != null && told.length < _mostRuns) {
       final old = _toldIn(kernel, before).take(_mostRuns - told.length);
       told.addAll(old);
@@ -55,7 +71,12 @@ final class EarlierRuns {
   static const int _mostRuns = 10;
   static const int _longest = 700;
   static const int _mostText = 4000;
-  static const Set<String> _ended = {CronResult.ok, CronResult.silent};
+  static const Set<String> _ended = {
+    CronResult.ok,
+    CronResult.silent,
+    CronResult.failed,
+    CronResult.interrupted,
+  };
 
   /// Tools that tell somebody something, with their names of version 1.
   static const Set<String> _telling = {

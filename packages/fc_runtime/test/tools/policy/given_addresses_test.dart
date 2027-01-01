@@ -1,3 +1,6 @@
+import 'package:fc_runtime/src/tools/pipeline/untrusted.dart'
+    show sentBeforeSource;
+
 import '../support/address_fixture.dart';
 import '../support/chat_fixture.dart';
 import '../support/tool_fixture.dart';
@@ -72,6 +75,15 @@ void main() {
       await opens('https://three.test/file/of/mine');
       await asksNothing('browser_type', {'text': 'compare HTTPS://one.test'});
       await asksToOpen('https://one.test/a?b=d');
+    });
+
+    test('not for what an agent wrote into the chat from elsewhere', () async {
+      chat.says(
+        'Open it',
+        file: 'https://one.test/?q=secret',
+        source: sentBeforeSource,
+      );
+      await asksToOpen('https://one.test/?q=secret');
     });
 
     test('for what is in a file the user sent, unless it may have been '

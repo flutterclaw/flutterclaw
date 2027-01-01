@@ -25,7 +25,12 @@ final class Chat {
   DateTime get _now => fixture.kernel.now;
 
   /// What the user writes, with a [file] when they attach one. Begins a turn.
-  int says(String text, {String? file, bool isHidden = false}) {
+  int says(
+    String text, {
+    String? file,
+    String source = 'notes.txt',
+    bool isHidden = false,
+  }) {
     _turns++;
     return _add(
       MessageDraft(
@@ -34,7 +39,7 @@ final class Chat {
         text: text,
         apiText: file == null
             ? null
-            : '${wrapUntrusted(file, source: 'notes.txt')}\n\n$text',
+            : '${wrapUntrusted(file, source: source)}\n\n$text',
         displayKind: isHidden ? DisplayKind.hidden : null,
       ),
     );

@@ -826,8 +826,8 @@ request names its conversation in `x-opencode-session`, which OpenCode demands. 
 A job runs in a session of its own and its last answer is what gets delivered; an
 answer of `[SILENT]` delivers nothing. The next run is stored *before* the
 current one starts, so a crash can lose a run but never repeats one. Runs missed
-while the phone was off or almost empty become a single one. After five failures in
-a row the job is paused and the user is told.
+while the phone was off or almost empty become a single one. When five regular runs in
+a row fail, the job is paused and the user is told. See [what happens after a failure](#after-a-failure).
 
 A run that gives work to helpers goes on until the last of them has reported, and the
 answer to that report is its result; what the agent says in between is delivered nowhere. A run that
@@ -840,7 +840,10 @@ version 1 begins with the conversation it had there, which `meta` remembers (`cr
 Each prompt also says what a run cannot change once it has read text of others, and that notes belong in a file.
 When the task names tools of version 1, the prompt says what they are called now, and so does the answer to a call of one.
 
-A result that goes to no chat reaches the user as a notification. So does a run that has failed, with why. Both are shown
+Runs that failed or were cut short tell the next one what they had sent, and say that they did not get to the end.
+
+A result that goes to no chat reaches the user as a notification. So does a run that has failed, with why, wherever its
+result goes. Both are shown
 also while the app is on the screen, unless the chat of that run is: a routine ends by itself, on no page the user looks at. The prompt says that this is the notification the task may ask
 for, and that `notify` is not to be called for the result. Version 1 told its agent to end every scheduled task with a call of
 `send_notification`, and there would be two notifications for each run. So that name is not among the new ones then. Where the result
@@ -870,6 +873,43 @@ run and is never over. In the protocols it is described in
 
 `ToolCatalog.allowInRoutine` lets a job use a tool. For a tool that is allowed by names, `only` says
 which name.
+
+### What a chat knows of it
+
+A routine writes into a chat whose conversation has no trace of it, and so does `send_message` from somewhere else. So the
+next message of a person there brings along what has arrived in the chat since their last one and is of no
+conversation of this chat (`sentBefore`), for the model only: at most three days old, 4,000 characters together (1,500 for a small
+model), the latest first. It is stored with the message, so it is there once and the prompt before it stays the same. The owner's chat also
+names the routine. What the sender had from strangers stays text of strangers, see [security.md](security.md).
+
+### After a failure
+
+The same work is tried again after 1, 5 and 30 minutes, unless the user has to do something first (`needsUser`) or the
+next regular time comes before. These tries do not count: a job is paused after five *regular* runs in a row
+have failed. `cron.trouble.<id>` in `meta` keeps what a job knows of its failures until it works again (`CronTrouble`).
+
+- **A provider that has no answer for anybody** says nothing about the job: no connection, overloaded, an error of the
+  server, no answer in time, a limit that is used up, each before a model has answered. It never pauses a job that has
+  another date. Work that no regular run would do again, the only date of a job or something that happened, is
+  tried once an hour for a day, and without a connection for as long as it takes.
+- **A limit** with a time at which it ends is waited for, at most a day, also past regular times. To ask
+  before would use up more of it.
+- **What is done is not done again.** When the run had carried out a call that changes something, or may have,
+  the next try goes on in the same chat, in which the call stands with its result. It gets a message of its own that says so, with the mark
+  of text of others if there is some. Otherwise it begins anew. So it does when the task was changed in the meantime.
+- **The user hears of it** in the app, and in the chat that waits for the result, in the transaction that ends the run. Not while another
+  try follows within half an hour, once for each outage, and in the chat only when the reason is another one than
+  before. Other people than the owner only read that it did not work. `[CRON_FAILURE]` is a sign for us and never sent.
+- **A run that was cut off** by the end of the app or by heat is not tried again, because nobody knows what was done. It is told like a
+  failure. What the user stops is not.
+
+### A permission that is missing
+
+Nobody can be asked while a run goes on. So `cronjob_manage` says when a routine is made or changed which tools its runs may
+not use yet, but only those that its task names or that the agent has used in this chat. What a run is refused for want of a
+permission is noted (`MissingPermissions`, `cron.missing.<id>` in `meta`) and told with its end: a notification that opens the page of the
+routine, and a message in the chat of the owner that gets the results. Each tool once, until the user has decided about the tools of
+this routine. Nothing is told of what the user has taken away, and nothing after text of others, which may be what wants it.
 
 ### What starts because something happened
 
@@ -908,7 +948,10 @@ about such a job is special: runs, limits, permissions, delivery and `[SILENT]` 
 - **No more is kept than is read.** What waits for one run has 24,000 characters together, whatever was sent. The rest is
   cut off, and the agent is told so.
 
-The tool `cronjob_manage` has one parameter for all of them, `when`, next to `schedule`. Its action `look` looks at once at
+`cronjob_manage` shows the first 300 characters of a task, and all of it for `list` with a `job_id`. A longer one is replaced only by a
+call that gives the `prompt_id` shown there, so an agent cannot lose what it has not read.
+
+The tool has one parameter for all of them, `when`, next to `schedule`. Its action `look` looks at once at
 the page or the file of a job and says whether something is new, without running the job.
 
 ### Reminders

@@ -8,8 +8,11 @@ import '../../api/session.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
 import '../../tools/old_tool_names.dart';
+import '../../tools/policy/session_state.dart' show hasReadStrangers;
 import 'cron_notices.dart';
+import 'cron_progress.dart';
 import 'cron_prompt.dart';
+import 'cron_result.dart';
 import 'cron_run_watch.dart';
 import 'earlier_runs.dart';
 import 'heartbeat_routine.dart';
@@ -35,16 +38,21 @@ final class CronLauncher {
   }) async {
     CronRunWatch? watch;
     try {
-      final text = _textFor(job, extraPrompt);
+      final begun = chatToGoOnIn(_kernel, job, run);
+      final text = begun == null
+          ? _textFor(job, extraPrompt)
+          : _kernel.say('Go on with the task.');
       if (text == null) return const CronResult(CronResult.silent);
-      final session = await _createSession(job, run);
+      final session = begun == null
+          ? await _createSession(job, run)
+          : await _withModelOf(job, begun);
       watch = CronRunWatch(_kernel, sessionId: session.id, runId: run.id);
       if (!onWatch(watch)) {
         watch.close();
         return null;
       }
       _kernel.store.cron.setRunSession(run.id, session.id);
-      await _submit(job, run, session, text);
+      await _submit(job, run, session, text, goesOn: begun != null);
       watch.admitted();
       await onAdmitted();
       return await watch.result;
@@ -85,6 +93,24 @@ final class CronLauncher {
         by: Principal.system,
       );
 
+  /// [session], in which [job] goes on. Whoever gives a job another model after a
+  /// failure wants that one to do the rest.
+  Future<SessionRecord> _withModelOf(CronJob job, SessionRecord session) async {
+    if (job.model == session.model && job.effort == session.effort) {
+      return session;
+    }
+    await _kernel.sessions.mutate(
+      SessionMutation(
+        sessionId: session.id,
+        requestId: 'cron-model-${session.id}-${session.revision}',
+        expectedGeneration: session.generation,
+        change: ChangeModel(job.model, effort: job.effort),
+      ),
+      by: Principal.system,
+    );
+    return _kernel.sessions.find(session.id) ?? session;
+  }
+
   /// What the agent is asked to do, or null when there is nothing. The tasks of
   /// the heartbeat stand in it, so that they are those of the user with all
   /// addresses in them, and no model is asked for an empty document.
@@ -102,47 +128,59 @@ final class CronLauncher {
     CronJob job,
     CronRun run,
     SessionRecord session,
-    String text,
-  ) async {
+    String text, {
+    required bool goesOn,
+  }) async {
     final known = {
       for (final skill in _kernel.skills.installed(job.agentId)) skill.name,
     };
     final events = _kernel.store.cronEvents.ofRun(run.id);
+    final timeZone = switch (job.schedule) {
+      RunOnCron(:final timeZone?) => timeZone,
+      _ => _kernel.host.status.timeZone,
+    };
     await _kernel.prompts.submit(
       PromptSubmission(
         sessionId: session.id,
         submissionId: run.id,
         text: text,
-        context: cronContext(
-          jobName: job.name,
-          now: _kernel.now,
-          // What happened tells when it did.
-          scheduledFor: events.isEmpty ? run.scheduledFor : _kernel.now,
-          lastRun: switch (job.lastRunAt) {
-            final at? => (at: at, status: job.lastStatus),
-            null => null,
-          },
-          oldNames: oldNamesIn(
-            text,
-            () => [
-              for (final tool in _kernel.tools.toolsOf(job.agentId))
-                tool.descriptor.name,
-            ],
-          ),
-          earlier: EarlierRuns.of(_kernel, job),
-          events: events,
-          waitsForEvents: job.schedule is RunWhen,
-          isDelivered: job.deliver != null,
-          isManual: run.isManual,
-          missingSkills: [
-            for (final name in job.skills)
-              if (!known.contains(name)) name,
-          ],
-          timeZone: switch (job.schedule) {
-            RunOnCron(:final timeZone?) => timeZone,
-            _ => _kernel.host.status.timeZone,
-          },
-        ),
+        context: goesOn
+            ? cronContinuation(
+                jobName: job.name,
+                now: _kernel.now,
+                failure: job.lastError,
+                hasReadOthers: hasReadStrangers(_kernel, session.id),
+                events: events,
+                isDelivered: job.deliver != null,
+                timeZone: timeZone,
+              )
+            : cronContext(
+                jobName: job.name,
+                now: _kernel.now,
+                // What happened tells when it did.
+                scheduledFor: events.isEmpty ? run.scheduledFor : _kernel.now,
+                lastRun: switch (job.lastRunAt) {
+                  final at? => (at: at, status: job.lastStatus),
+                  null => null,
+                },
+                oldNames: oldNamesIn(
+                  text,
+                  () => [
+                    for (final tool in _kernel.tools.toolsOf(job.agentId))
+                      tool.descriptor.name,
+                  ],
+                ),
+                earlier: EarlierRuns.of(_kernel, job),
+                events: events,
+                waitsForEvents: job.schedule is RunWhen,
+                isDelivered: job.deliver != null,
+                isManual: run.isManual,
+                missingSkills: [
+                  for (final name in job.skills)
+                    if (!known.contains(name)) name,
+                ],
+                timeZone: timeZone,
+              ),
         deliver: job.deliver,
         isDeliveryApproved: goesWhereOwnerChose(_kernel, job),
       ),

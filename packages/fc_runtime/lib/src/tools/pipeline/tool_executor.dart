@@ -14,6 +14,7 @@ import '../discovery/batch_tool.dart';
 import '../host_tool.dart';
 import '../net/safe_http.dart';
 import '../policy/call_decision.dart';
+import '../policy/missing_permissions.dart';
 import '../policy/session_state.dart';
 import '../policy/tool_policy.dart';
 import '../terminal/instructions_guard.dart';
@@ -90,8 +91,8 @@ final class ToolExecutor {
     }
 
     var decision = _policy.decide(tool, arguments, context, agent: agent);
-    if (decision case CallRefused(:final reason)) {
-      return _refused('$reason Do not try it again.');
+    if (decision case final CallRefused refusal) {
+      return _refusedBy(refusal, context);
     }
     final guard = _states.of(context.sessionId).guard;
     final repetition = guard.refusal(
@@ -114,8 +115,8 @@ final class ToolExecutor {
         agent: _kernel.agents.find(context.agentId) ?? agent,
         described: described,
       );
-      if (decision case CallRefused(:final reason)) {
-        return _refused('$reason Do not try it again.');
+      if (decision case final CallRefused refusal) {
+        return _refusedBy(refusal, context);
       }
     }
 
@@ -343,6 +344,13 @@ final class ToolExecutor {
       );
     }
     return batch.combine(results, context.say);
+  }
+
+  ToolResult _refusedBy(CallRefused refusal, ToolContext context) {
+    if (refusal.missing case final tool?) {
+      MissingPermissions(_kernel).refused(context, tool);
+    }
+    return _refused('${refusal.reason} Do not try it again.');
   }
 
   static ToolResult _refused(String text) =>

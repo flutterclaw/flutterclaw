@@ -35,6 +35,20 @@ SessionRecord? ownersChat(
       .firstOrNull;
 }
 
+/// Whether [target] is a direct chat with the owner.
+bool isOwnersTarget(Kernel kernel, DeliveryTarget target) {
+  final ids = idsOn(kernel, target.channel);
+  if (ids.contains(target.chatId)) return true;
+  if (ids.isEmpty) return false;
+  return kernel.sessions
+      .list(SessionQuery(sources: {target.channel}, limit: 200))
+      .sessions
+      .where(
+        (chat) => chat.chatType == 'direct' && chat.chatId == target.chatId,
+      )
+      .any((chat) => isChatWith(kernel, chat, ids));
+}
+
 /// Every id by which [people], or else the owner, are known on [channel]: see
 /// [ChannelHub.idsOf]. While the messengers are not there, it is what the
 /// settings say.

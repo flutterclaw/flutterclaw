@@ -6,7 +6,9 @@ import '../../api/channel.dart';
 import '../../api/cron.dart';
 import '../../api/host.dart';
 import '../../kernel/kernel.dart';
+import '../../tools/agent/routine_names.dart';
 import '../../tools/policy/session_state.dart' show hasReadStrangers;
+import '../delivery/owners_chat.dart';
 
 final Logger _log = Logger('fc.cron');
 
@@ -14,6 +16,9 @@ String cronNoticeId(String jobId) => 'cron-$jobId';
 
 /// That something else has switched a job on or off, next to its last result.
 String cronStateNoticeId(String jobId) => '${cronNoticeId(jobId)}#state';
+
+/// That a job may not use what it needs, next to its result.
+String cronMissingNoticeId(String jobId) => '${cronNoticeId(jobId)}#missing';
 
 /// Shows a notification about [job]; it replaces the one before.
 void showCronNotice(Kernel kernel, NoticeKind kind, CronJob job, String body) =>
@@ -58,6 +63,45 @@ void tellSwitchedByRun(Kernel kernel, CronJob job, String sessionId) {
   );
 }
 
+/// The message for the chat of the owner that [job] was refused [tools], or null
+/// when its results go elsewhere.
+OutgoingMessage? missingMessage(
+  Kernel kernel,
+  CronJob job,
+  List<String> tools,
+) {
+  final target = job.deliver;
+  if (target == null || !isOwnersTarget(kernel, target)) return null;
+  return OutgoingMessage(
+    target: target,
+    text: kernel.say(
+      '{name} needs your OK to use: {tools}. Allow it on the page of the routine '
+      'in the app, or write to me that it may.',
+      {'name': job.name, 'tools': _wordsFor(kernel, tools)},
+    ),
+    isApproved: goesWhereOwnerChose(kernel, job),
+  );
+}
+
+/// The same as a notification, which opens the page of the routine.
+void showMissing(Kernel kernel, CronJob job, List<String> tools) =>
+    kernel.host.notifier.show(
+      HostNotice(
+        kind: NoticeKind.failure,
+        id: cronMissingNoticeId(job.id),
+        agentId: job.agentId,
+        title: job.name,
+        body: kernel.say(
+          'It needs your OK to use: {tools}. Tap here to allow it.',
+          {'tools': _wordsFor(kernel, tools)},
+        ),
+      ),
+    );
+
+String _wordsFor(Kernel kernel, List<String> tools) => kernel.say.list([
+  for (final tool in tools) RoutineNames.wordFor(tool, kernel.say),
+]);
+
 /// Whether the results of [job] go to a chat that the owner chose. Whoever may
 /// write to an agent can make routines for their own chat, which is no word of
 /// the owner.
@@ -73,24 +117,29 @@ bool goesWhereOwnerChose(Kernel kernel, CronJob job) {
       : origin.source != target.channel || origin.chatId != target.chatId;
 }
 
-/// Says that a job was paused, also in the chat that gets its results: whoever
-/// waits for them there would never learn why they stopped.
+/// That something is wrong with [job], for the chat that waits for its results:
+/// nobody there would learn why nothing comes. Null when there is none. What the
+/// [reason] is matters to nobody but the owner.
+OutgoingMessage? failureMessage(Kernel kernel, CronJob job, String reason) {
+  final target = job.deliver;
+  if (target == null) return null;
+  final name = {'name': job.name};
+  return OutgoingMessage(
+    target: target,
+    text: isOwnersTarget(kernel, target)
+        ? kernel.say('{name}: {text}', {...name, 'text': reason})
+        : job.state == CronJobState.paused
+        ? kernel.say('{name} does not work and is paused.', name)
+        : kernel.say('{name} did not work this time.', name),
+    isApproved: goesWhereOwnerChose(kernel, job),
+  );
+}
+
+/// Says that a job was paused, also in the chat that gets its results.
 void tellCronFailure(Kernel kernel, CronJob job, String reason) {
   _log.warning('The job ${job.id} was paused.');
   showCronNotice(kernel, NoticeKind.failure, job, reason);
-  if (job.deliver case final target?) {
-    unawaited(
-      kernel.deliveries.enqueue(
-        OutgoingMessage(
-          target: target,
-          text: kernel.say('{name}: {text}', {
-            'name': job.name,
-            'text': reason,
-          }),
-          isApproved: goesWhereOwnerChose(kernel, job),
-        ),
-        sessionId: job.lastSessionId,
-      ),
-    );
+  if (failureMessage(kernel, job, reason) case final message?) {
+    unawaited(kernel.deliveries.enqueue(message, sessionId: job.lastSessionId));
   }
 }

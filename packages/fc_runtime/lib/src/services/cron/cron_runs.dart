@@ -8,6 +8,7 @@ import '../../api/runtime.dart';
 import '../../kernel/kernel.dart';
 import 'cron_launcher.dart';
 import 'cron_record.dart';
+import 'cron_result.dart';
 import 'cron_run_in_progress.dart';
 import 'cron_run_watch.dart';
 
