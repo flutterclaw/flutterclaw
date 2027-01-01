@@ -12,6 +12,7 @@ import 'channel_environment.dart';
 import 'chat_origin.dart';
 import 'managed_channel.dart';
 import 'outlets.dart';
+import 'owner_link.dart';
 import 'presenter.dart';
 import 'questions.dart';
 import 'spoken_answers.dart';
@@ -357,6 +358,15 @@ final class LocalChannelHub implements ChannelHub {
       return Stream.error(refusal);
     }
   }
+
+  /// Makes a code for a link to the bot of [channel]. Whoever begins the chat
+  /// with it, in the next [OwnerLink.lasts] and as the first, becomes an owner. Ask
+  /// for it only after the user has confirmed it on the phone, and give it to
+  /// nothing but that link.
+  ///
+  /// `ChannelHub` does not have this on purpose: neither a tool of an agent nor a
+  /// client of the gateway can make one.
+  String makeOwnerCode(String channel) => _require(channel).makeOwnerCode();
 
   ManagedChannel _require(String channel) =>
       _channels[channel] ??

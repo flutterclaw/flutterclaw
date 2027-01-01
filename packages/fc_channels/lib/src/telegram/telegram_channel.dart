@@ -39,6 +39,7 @@ final class TelegramChannel implements ChannelKind {
     hasButtons: true,
     canSync: true,
     changes: {...MessageAct.values},
+    canStartWithCode: true,
   );
 
   @override

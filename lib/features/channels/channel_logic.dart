@@ -153,11 +153,13 @@ Uri? discordInvite(String token) {
 }
 
 /// Where one writes to the bot. Only Telegram has a link that is made of its
-/// name.
-Uri? botChat(ChannelView channel) {
+/// name. With a [code], Telegram sends that when the user presses Start there.
+Uri? botChat(ChannelView channel, {String? code}) {
   if (channel.id != 'telegram') return null;
   final name = RegExp(r'^@(\w{4,})$').firstMatch(channel.accountName ?? '');
-  return name == null ? null : Uri.https('t.me', '/${name[1]}');
+  return name == null
+      ? null
+      : Uri.https('t.me', '/${name[1]}', code == null ? null : {'start': code});
 }
 
 /// The part of the settings that says who may write.

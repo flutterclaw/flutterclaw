@@ -244,6 +244,26 @@ final class SenderDesk {
       .where((stranger) => stranger.id == requestId && !_isExpired(stranger))
       .firstOrNull;
 
+  /// Makes [sender] an owner, who came with the link that only the owner has.
+  /// What was asked or said about them before is over. Nothing has changed when
+  /// the configuration cannot be written.
+  Future<void> recognize(SenderRef sender) async {
+    await _runtime.config.patch({
+      'channels': {channel: _withOwner(sender.id)},
+    });
+    final ids = {sender.id, ...sender.aliases};
+    _removeWhere((waiting) => waiting.ids.any(ids.contains));
+    _deniedUntil.removeWhere((id, _) => ids.contains(id));
+    _others.removeAll(ids);
+    _save();
+  }
+
+  /// The first words to somebody who has become an owner.
+  String get welcome => _runtime.say(
+    'Now I know that it is you. Ask me for reminders, your calendar '
+    'and everything else here too.',
+  );
+
   /// Lets them write from now on and says so, or keeps them silent for 30 days.
   /// Nothing is removed when the configuration cannot be written. Returns all ids
   /// of whoever it was about.
@@ -262,7 +282,7 @@ final class SenderDesk {
       await _runtime.config.patch({
         'channels': {
           channel: becomesOwner
-              ? _withOwner(stranger)
+              ? _withOwner(stranger.senderId)
               : _permissionFor(stranger),
         },
       });
@@ -290,10 +310,7 @@ final class SenderDesk {
           threadId: stranger.threadId,
         ),
         text: becomesOwner
-            ? _runtime.say(
-                'Now I know that it is you. Ask me for reminders, your calendar '
-                'and everything else here too.',
-              )
+            ? welcome
             : stranger.isGroup
             ? _runtime.say(
                 'I can answer in this group now. Mention me when you need me.',
@@ -304,8 +321,8 @@ final class SenderDesk {
     return stranger.ids;
   }
 
-  JsonMap _withOwner(WaitingSender stranger) => {
-    'owners': {..._listed('owners'), stranger.senderId}.toList(),
+  JsonMap _withOwner(String senderId) => {
+    'owners': {..._listed('owners'), senderId}.toList(),
   };
 
   /// The people that the settings name under [key].

@@ -1188,6 +1188,15 @@ final class FakeChannels implements Channels {
     );
   }
 
+  /// What [ownerCode] gives.
+  String code = 'AAAAAAAAAAAAAAAAAAAA-_';
+
+  @override
+  Future<String> ownerCode(String channelId) async {
+    await _calls.check('owner code of $channelId');
+    return code;
+  }
+
   @override
   Future<void> decide(
     String requestId, {

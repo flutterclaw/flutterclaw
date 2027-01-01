@@ -7,6 +7,7 @@ import '../../app/needs_you.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/parts/mark.dart';
 import '../../app/parts/need_card.dart';
+import '../../app/parts/owner.dart';
 import '../../app/parts/page_head.dart';
 import '../../app/services/app_services.dart';
 import '../../local/this_phone.dart';
@@ -173,7 +174,7 @@ class ChannelAttention extends ConsumerWidget {
 }
 
 /// Right after connecting: how the user shows the phone who they are.
-class ChannelFirstMessage extends ConsumerWidget {
+class ChannelFirstMessage extends ConsumerStatefulWidget {
   const ChannelFirstMessage({required this.channel, this.ownNumber, super.key});
 
   final ChannelView channel;
@@ -183,15 +184,52 @@ class ChannelFirstMessage extends ConsumerWidget {
   final String? ownNumber;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ChannelFirstMessage> createState() =>
+      _ChannelFirstMessageState();
+}
+
+class _ChannelFirstMessageState extends ConsumerState<ChannelFirstMessage>
+    with Acting {
+  /// Opens the bot with a link that shows it who the user is. The link lets in
+  /// whoever has it, so it is only made once the user has agreed to that, as
+  /// with “This is me”.
+  Future<void> _openAsOwner() async {
     final words = context.words;
-    final chat = ownNumber == null
-        ? botChat(channel)
-        : Uri.https('wa.me', '/$ownNumber');
+    final channel = widget.channel;
+    final isSure = await showFcConfirm(
+      context,
+      title: words.channelsFirstLinkTitle(channel.name),
+      message: words.channelsFirstLinkText(
+        channel.name,
+        OwnerLink.lasts.inMinutes,
+      ),
+      confirm: words.channelsFirstOpen(channel.name),
+    );
+    if (!isSure ||
+        !mounted ||
+        !await isOwner(context, ref, reason: words.appOwnerAccess) ||
+        !mounted) {
+      return;
+    }
+    final channels = ref.read(thisPhoneProvider).channels;
+    final outside = ref.read(outsideProvider);
+    await act(() async {
+      final code = await channels.ownerCode(channel.id);
+      await outside.open(botChat(channel, code: code)!);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.words;
+    final ChannelFirstMessage(:channel, :ownNumber) = widget;
+    final bot = botChat(channel);
+    final chat = ownNumber == null ? bot : Uri.https('wa.me', '/$ownNumber');
     return _Card(
       title: ownNumber == null ? words.channelsFirst : words.channelsFirstSelf,
       text: switch (channel.id) {
         _ when ownNumber != null => words.channelsFirstSelfText,
+        _ when bot != null => words.channelsFirstTelegram,
         'discord' => words.channelsFirstDiscord,
         'slack' => words.channelsFirstSlack,
         'signal' => words.channelsFirstSignal,
@@ -204,10 +242,11 @@ class ChannelFirstMessage extends ConsumerWidget {
             label: ownNumber == null
                 ? words.channelsFirstOpen(channel.name)
                 : words.channelsFirstSelfOpen,
+            busy: isBusy(),
             onPressed: () => unawaited(
-              attempt(context, () async {
-                await ref.read(outsideProvider).open(chat);
-              }),
+              ownNumber == null
+                  ? _openAsOwner()
+                  : act(() => ref.read(outsideProvider).open(chat)),
             ),
           ),
       ],

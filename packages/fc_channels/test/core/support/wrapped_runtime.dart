@@ -5,9 +5,14 @@ import 'package:fc_runtime/testing.dart' show LocalEnergy;
 
 /// A runtime of which a test replaces a part. Everything else is the real one.
 final class WrappedRuntime implements ClawRuntime {
-  WrappedRuntime(this._real, {HostServices? host, PromptService? prompts})
-    : host = host ?? _real.host,
-      prompts = prompts ?? _real.prompts;
+  WrappedRuntime(
+    this._real, {
+    HostServices? host,
+    PromptService? prompts,
+    ConfigService? config,
+  }) : host = host ?? _real.host,
+       prompts = prompts ?? _real.prompts,
+       config = config ?? _real.config;
 
   final ClawRuntime _real;
 
@@ -29,7 +34,7 @@ final class WrappedRuntime implements ClawRuntime {
   @override
   CommandService get commands => _real.commands;
   @override
-  ConfigService get config => _real.config;
+  final ConfigService config;
   @override
   CronService get cron => _real.cron;
   @override
@@ -132,6 +137,32 @@ final class RefusingPrompts implements PromptService {
     holdQueue: holdQueue,
     reason: reason,
   );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => _missing(invocation);
+}
+
+/// Refuses changes of the configuration as long as [isFull].
+final class FullDisk implements ConfigService {
+  FullDisk(this._real);
+
+  final ConfigService _real;
+  bool isFull = false;
+
+  @override
+  ConfigSnapshot get snapshot => _real.snapshot;
+
+  @override
+  Object? value(String path) => _real.value(path);
+
+  @override
+  Future<ConfigSnapshot> patch(
+    JsonMap patch, {
+    String? baseHash,
+    bool byOwner = false,
+  }) async => isFull
+      ? throw const RuntimeRefusal(RefusalReason.storageUnavailable)
+      : await _real.patch(patch, baseHash: baseHash, byOwner: byOwner);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => _missing(invocation);

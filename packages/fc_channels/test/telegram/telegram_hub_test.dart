@@ -68,6 +68,37 @@ void main() {
     expect(phone.model.requests, hasLength(1));
   });
 
+  test('a link of the phone shows who the owner is, in private only', () async {
+    final hub = await attach();
+    await hub.configure('telegram', secrets: {'token': token});
+    await until(() => server.of('getUpdates').isNotEmpty);
+    List<String> chats() => [
+      for (final call in server.of('sendMessage')) '${call.params['chat_id']}',
+    ];
+
+    // As the link https://t.me/claw_bot?startgroup=<code> would send it.
+    final seen = hub.makeOwnerCode('telegram');
+    server
+      ..push(
+        now(1, '/start@claw_bot $seen')
+          ..object('message')!['chat'] = {'id': -100, 'type': 'supergroup'},
+      )
+      ..push(now(2, '/start $seen'));
+    await phone.until(() => chats().isNotEmpty);
+    expect(hub.settingsOf('telegram')['owners'], isNull);
+    expect(hub.requests.map((it) => it.preview).toSet(), {'/start'});
+
+    server.push(now(3, '/start ${hub.makeOwnerCode('telegram')}'));
+    await phone.until(() => chats().length > 1);
+    expect(chats(), ['7', '7']);
+    expect(
+      server.of('sendMessage').last.params['text'],
+      startsWith('Now I know that it is you.'),
+    );
+    expect(hub.settingsOf('telegram')['owners'], ['7']);
+    expect(phone.model.requests, isEmpty);
+  });
+
   test('the optional switches can be set from the app', () async {
     final hub = await attach();
     server.answer('getWebhookInfo', Answer.ok({'url': 'https://x.test/h'}));

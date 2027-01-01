@@ -9,6 +9,7 @@ export 'src/adapter/channel_event.dart';
 export 'src/adapter/channel_linking.dart';
 export 'src/adapter/service_client.dart';
 export 'src/core/local_channel_hub.dart';
+export 'src/core/owner_link.dart' show OwnerLink;
 export 'src/core/stranger_brake.dart' show StrangerBrake;
 export 'src/discord/discord_channel.dart' show DiscordChannel;
 export 'src/signal/signal_channel.dart' show SignalChannel;

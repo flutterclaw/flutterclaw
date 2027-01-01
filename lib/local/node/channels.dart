@@ -229,6 +229,10 @@ final class NodeChannels implements Channels {
   };
 
   @override
+  Future<String> ownerCode(String channelId) =>
+      _link.change((node) => node.channels.makeOwnerCode(channelId));
+
+  @override
   Future<void> decide(String requestId, {required bool allow, bool? isOwner}) =>
       _link.change(
         (node) =>

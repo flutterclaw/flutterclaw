@@ -60,6 +60,9 @@ old link. A phone that had already moved to version 2 is asked whether to go on 
 1. In Telegram, open `@BotFather`, send `/newbot` and answer its two questions.
 2. Copy the token and paste it under **Bot token**. You can paste the whole message of BotFather.
 3. If another service used the bot, turn on **Use the bot only here**. That service stops getting its messages.
+4. Tap **Open the bot in Telegram**, agree, and press **Start** in Telegram. Your agent greets you and knows that you are its
+   owner. The link works once and for 10 minutes. Do not give it to anybody: whoever starts the bot with it becomes the
+   owner. If you use Telegram on another device, write any message to the bot there and tap **This is me** in FlutterClaw.
 
 In a group, a Telegram bot sees only commands, replies and mentions. If you turn **Only when mentioned** off, also
 send `/setprivacy` to BotFather, disable privacy for the bot, and add the bot to the group again.
@@ -106,6 +109,8 @@ A stranger gets a short reply with a code, and your phone shows a request in the
 - **This is me**, on the page of the messenger, makes the account an owner. Owners may always write, and in a
   direct chat they can answer approvals with `/approve` and `/deny` or with the buttons. While an agent uses a messenger on your
   phone, `/approve` needs the number that stands in the question, and while it uses a browser there, only the app can allow something.
+
+On Telegram, the button **Open the bot in Telegram** does the same, and there is no code to compare.
 
 Make yourself an owner first. Approvals that others cause are never shown to them.
 

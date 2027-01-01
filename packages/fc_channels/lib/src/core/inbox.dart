@@ -14,6 +14,7 @@ import 'file_intake.dart';
 import 'keyed_mutex.dart';
 import 'old_chats.dart';
 import 'outlets.dart';
+import 'owner_link.dart';
 import 'prompt_desk.dart';
 import 'questions.dart';
 import 'sender_desk.dart';
@@ -32,6 +33,8 @@ final class Inbox {
     this._runtime, {
     required this._desk,
     required this._strangers,
+    required this._ownerLink,
+    required this._onOwner,
     required this._brake,
     required this._oldChats,
     required this._questions,
@@ -48,6 +51,10 @@ final class Inbox {
   final ClawRuntime _runtime;
   final PromptDesk _desk;
   final SenderDesk _strangers;
+  final OwnerLink _ownerLink;
+
+  /// Hears of the message with which somebody has become an owner.
+  final void Function(MessageReceived message) _onOwner;
   final StrangerBrake _brake;
   final OldChats _oldChats;
   final Questions _questions;
@@ -109,8 +116,14 @@ final class Inbox {
     }
   }
 
-  Future<void> _sort(ChannelEvent event) async {
-    if (_desk.isHandled(event)) return;
+  Future<void> _sort(ChannelEvent arrived) async {
+    if (_desk.isHandled(arrived)) return;
+    final code = OwnerLink.codeIn(arrived);
+    // From here on nobody sees it, good or not: neither a model nor the card
+    // about a stranger.
+    final event = code == null
+        ? arrived
+        : (arrived as MessageReceived).saying('/start');
     await _oldChats.settle(event);
     final rules = _rules();
     final access = decideAccess(
@@ -120,6 +133,14 @@ final class Inbox {
       now: _clock.now(),
       agentName: _agentFor(event.chat, rules)?.name,
     );
+    // Spent wherever it turns up. Others can have read it in a group.
+    final proof = code == null ? null : _ownerLink.take(code);
+    if (proof != null &&
+        event is MessageReceived &&
+        event.chat.kind == ChatKind.direct &&
+        (access == Access.run || access == Access.askOwner)) {
+      return _recognize(event, proof);
+    }
     switch (access) {
       case Access.drop:
         // Only the first part of a long text or an album names the agent.
@@ -158,6 +179,20 @@ final class Inbox {
           rules,
         );
     }
+  }
+
+  /// The sender of [message] has the link that the phone made for its owner.
+  Future<void> _recognize(MessageReceived message, OwnerCode proof) async {
+    try {
+      await _strangers.recognize(message.sender);
+    } on Object {
+      _ownerLink.putBack(proof);
+      rethrow;
+    }
+    _lastActivityAt = _clock.now();
+    _desk.markHandled(message);
+    _onOwner(message);
+    await _desk.reply(message, _strangers.welcome);
   }
 
   /// Goes on with the conversation the owner had in [chat] before anybody knew
