@@ -6,6 +6,8 @@ import 'package:crypto/crypto.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 
+import '../text_window.dart';
+
 final Logger _log = Logger('fc.tools');
 
 /// Keeps results that are too long for the model in files, for a day.
@@ -26,7 +28,8 @@ final class SpillStore {
   final String _directory;
   final Clock _clock;
 
-  /// Stores [text] and returns the path the model can use.
+  /// Stores [text] and returns the path the model can use. Long lines go on in
+  /// the next one, because a file is read and searched by lines.
   String save(
     String text, {
     required String sessionId,
@@ -41,7 +44,7 @@ final class SpillStore {
     for (var i = 2; File('${folder.path}/$file').existsSync(); i++) {
       file = '$base-$i$suffix';
     }
-    var bytes = utf8.encode(text);
+    var bytes = utf8.encode(foldLongLines(text));
     if (bytes.length > maxFileBytes) {
       bytes = Uint8List.sublistView(bytes, 0, maxFileBytes);
     }

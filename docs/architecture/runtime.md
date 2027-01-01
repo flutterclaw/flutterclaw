@@ -513,7 +513,10 @@ It names no address, no number and no text of an account, is offered to the owne
 memory only (`LinkGaps`), so they are gone after a new start.
 
 A result longer than 100,000 characters, or 15 % of the context window, is saved
-to `spill/` and replaced by a preview that says how to read the rest. An error is cut to
+to `spill/` and replaced by a preview that says how to read the rest. Answers of services are often
+one line for everything, so a line over 2,000 characters goes on in the next one there. In a file of the workspace
+`read_file` shows the beginning of such a line and goes on with `column`; `FileLedger` knows the file once all
+parts were read, so that `write_file` may replace it. An error is cut to
 2,048 characters, except the output of a command that failed: it gets the same room as that of one that
 worked.
 

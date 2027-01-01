@@ -16,7 +16,6 @@ final class TerminalText {
 
 const int maxOutputChars = 50000;
 const int maxOutputLines = 2000;
-const int maxLineLength = 2000;
 
 /// Decodes output and removes what only a screen needs: colors, cursor
 /// movements, and the earlier states of progress bars.

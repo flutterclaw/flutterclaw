@@ -101,7 +101,9 @@ final class ResultShaper {
         'This tool result was too large (${text.length} characters).\n'
         'Full output saved to: $path\n'
         'Use the read_file tool with offset and limit to read specific parts of '
-        'it. Do not request the same data again.\n\n'
+        'it. Do not request the same data again.'
+        '${hasLongLines(text) ? ' Lines of more than $maxLineLength characters go on in the next one.' : ''}'
+        '\n\n'
         'Preview (first ${head.length} characters):\n$head\n...\n'
         'End (last ${tail.length} characters):\n$tail\n'
         '</persisted-output>';
