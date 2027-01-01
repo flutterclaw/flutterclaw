@@ -376,13 +376,19 @@ class ChatComposerState extends ConsumerState<ChatComposer>
   }) {
     final words = context.words;
     final machine = _acts.machine;
+    final isForRoutine = isNoticeDueFor(
+      context,
+      routine: pending.madeRoutine && machine.kind == MachineKind.phone,
+    );
     return [
       if (pending.helpers.isNotEmpty)
         HelpersStrip(pending.helpers, acts: _acts),
-      if (isNoticeDue)
+      if (isNoticeDue || isForRoutine)
         FcConnectionStrip(
           icon: FcIcon.notifications,
-          text: words.chatNotifyOffer(details.agent.name),
+          text: isForRoutine
+              ? words.chatNotifyRoutine
+              : words.chatNotifyOffer(details.agent.name),
           action: words.chatNotify,
           onAction: askForNotices,
         ),
