@@ -52,6 +52,7 @@ class ConnectedPage extends ConsumerStatefulWidget {
 class _ConnectedPageState extends ConsumerState<ConnectedPage>
     with Acting<ConnectedPage> {
   bool _wantsPaid = false;
+  bool _hasLeft = false;
 
   String get providerId => widget.providerId;
 
@@ -66,6 +67,10 @@ class _ConnectedPageState extends ConsumerState<ConnectedPage>
       );
       if (!mounted || !saved && !givesUp) return;
     }
+    // Who goes back again while it is being saved has left already, and another
+    // page would close.
+    if (_hasLeft) return;
+    _hasLeft = true;
     widget.onClose();
   }
 

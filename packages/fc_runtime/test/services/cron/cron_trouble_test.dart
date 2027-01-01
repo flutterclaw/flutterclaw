@@ -356,6 +356,20 @@ void main() {
     expect(f.prompts.submitted, hasLength(2));
   });
 
+  test('but it is when it got another task meanwhile', () async {
+    final job = await create(RunOnce(DateTime.utc(2027, 1, 4, 10)), chat: '7');
+    await goOn(job);
+    await fail();
+    final next = reload(job).nextRunAt;
+    await f.cron.trigger(job.id, requestId: '1', by: Principal.owner);
+    await f.settle();
+    await f.cron.save(reload(job).copyWith(prompt: 'Write to Ben as well'));
+    await answer('Done by hand');
+    expect(reload(job).state, CronJobState.active);
+    expect(reload(job).nextRunAt, next);
+    expect(await goOn(job), isTrue);
+  });
+
   test('but it is when doing it by hand failed as well', () async {
     final job = await create(RunOnce(DateTime.utc(2027, 1, 4, 10)));
     await goOn(job);

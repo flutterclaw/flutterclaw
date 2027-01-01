@@ -299,6 +299,22 @@ void main() {
       expect(app.navigator.place.covers.single, isA<WelcomeCover>());
     });
 
+    testWidgets('going back twice while it is saved closes one page', (
+      tester,
+    ) async {
+      final app = await signIn(tester);
+      final saving = Completer<void>();
+      app.thisPhone.delay = saving.future;
+      await tester.binding.handlePopRoute();
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.binding.handlePopRoute();
+      await tester.pump(const Duration(milliseconds: 50));
+      saving.complete();
+      await tester.pumpAndSettle();
+      expect(used(app), _free);
+      expect(app.navigator.place.covers.single, isA<WelcomeCover>());
+    });
+
     testWidgets('the better model is one tap away, and where credit is sold', (
       tester,
     ) async {

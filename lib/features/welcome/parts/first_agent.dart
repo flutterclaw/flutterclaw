@@ -3,6 +3,7 @@ import 'package:fc_design/fc_design.dart';
 
 import '../../../local/this_phone.dart';
 import '../../../words/words.dart';
+import '../../accounts/free_or_paid.dart';
 
 /// How the first agent talks. More than that is written on its personality page.
 enum Character { calm, warm, witty }
@@ -70,14 +71,19 @@ Future<AgentProfile> saveFirstAgent(
 }
 
 /// Takes the model of the agent from this account, unless it already does, or
-/// somebody chooses another model meanwhile.
+/// somebody chooses another model meanwhile. An account that may have no credit
+/// begins with a free one, as on the page where it was connected.
 Future<void> useForNewAgent(Accounts accounts, String providerId) async {
   final models = accounts.models;
   final model = models.value.model;
   if (model?.provider == providerId) return;
   final offered = await accounts.modelsOf(providerId);
   if (offered.firstOrNull case final best? when models.value.model == model) {
-    await accounts.setDefault(best.ref);
+    final account = accounts.all.value
+        .where((account) => account.id == providerId)
+        .firstOrNull;
+    final free = freeAndPaidOf(account, best.ref, offered)?.free;
+    await accounts.setDefault((free ?? best).ref);
   }
 }
 

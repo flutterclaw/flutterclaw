@@ -77,9 +77,11 @@ final RegExp _lasting = _any(const [
 /// What the agent does not do, or not yet: "I will not send anything now", "I'll
 /// pause here for now".
 final RegExp _notNow = _any(const [
-  r"\b(?:not|nothing|never|no|none|nobody|without|hold|skip|pause|postpone|later)\b|n't\b",
+  r"\b(?:not|nothing|never|none|nobody|without|hold|skip|pause|postpone|later)\b|n't\b",
   r'\b(?:for|until) (?:right )?now\b',
-  r'\b(?:no|nada|nadie|nunca|ning[uú]n|sin|omitir|pausar|más tarde|luego)(?![\p{L}])',
+  // Not the Portuguese "no", which is "in the": "Vou procurar no seu e-mail".
+  r'(?<!\b(?:vou|deixe-me|deixa eu)\b.*)\bno\b',
+  r'\b(?:nada|nadie|nunca|ning[uú]n|sin|omitir|pausar|más tarde|luego)(?![\p{L}])',
   r'\b(?:por|de) (?:ahora|momento|enquanto)\b|\bpor agora\b',
   r'(?:não|ninguém|nenhum|\bsem\b|mais tarde|depois)',
   r"\b(?:ne|pas|rien|jamais|aucun|sans|plus tard)\b|\bn'|pour (?:l'instant|le moment)",
@@ -89,7 +91,9 @@ final RegExp _notNow = _any(const [
 
 final RegExp _waitsForUser = _any(const [
   // Asks for a yes.
-  r'\bapprov|\bpermission\b|\bgo-ahead\b|\bgo ahead\b|\bsay the word\b|\bsay (?:yes|so)\b',
+  r'\bapprov|\bpermission\b|\bgo-ahead\b|\bsay the word\b|\bsay (?:yes|so)\b',
+  // That of the user, and not "I'll go ahead and create it now".
+  r"(?<!\b(?:i'll|i will|i'm going to|i am going to|let me)(?: now)? )\bgo ahead\b",
   r'(?:aprueb|aprob|permiso|autoriz|de acuerdo|luz verde)',
   r'(?:aprov|permissão|approuv|autoris|permesso|approva|zustimm|genehmig|freigeb|erlaub)',
   r"\b(?:if|when|once|until|unless|after|as soon as) (?:you|that's ok|this is ok)",

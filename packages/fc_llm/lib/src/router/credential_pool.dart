@@ -2,6 +2,7 @@ import 'package:crypto/crypto.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:meta/meta.dart';
 
+import '../error/error_classifier.dart';
 import '../model/error.dart';
 import '../provider/backend.dart';
 import '../provider/provider.dart';
@@ -163,6 +164,9 @@ final class CredentialPool {
             LlmFailure.auth ||
             LlmFailure.authPermanent ||
             LlmFailure.keyRestricted => _authRest,
+            // It can still give a short answer when the others fail.
+            LlmFailure.billing when affordableTokens(error) != null =>
+              _authRest,
             LlmFailure.billing => _billingRest,
             _ => _limitRest,
           };

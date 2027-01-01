@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_design/testing.dart';
+import 'package:fc_llm/fc_llm.dart' show ModelPrice;
 import 'package:fc_phone/fc_phone.dart' show PermissionState, PhoneAbility;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart';
@@ -361,6 +362,39 @@ void main() {
       expect(app.navigator.place, _welcome);
       expect(find.text('OpenAI'), findsOneWidget);
       expect(find.text('Anthropic'), findsNothing);
+    });
+
+    testWidgets('an account without credit begins with a free model, also when '
+        'it is chosen again', (tester) async {
+      final app = _newApp(accounts: ['openai']);
+      final accounts = app.thisPhone.accounts;
+      ModelInfo glm(String id, double price) => ModelInfo(
+        ref: ModelRef('openrouter', id),
+        contextWindow: 100000,
+        price: ModelPrice(input: price, output: price),
+      );
+      accounts.all.value = [
+        ...accounts.all.value.where((account) => account.id != 'openrouter'),
+        accountNamed(
+          'openrouter',
+          'OpenRouter',
+          isConnected: true,
+          hasCredit: false,
+        ),
+      ];
+      accounts.models.value = const DefaultModels(
+        model: ModelRef('openai', 'gpt-best'),
+      );
+      accounts.modelsBy['openrouter'] = [
+        glm('z-ai/glm-5.3', 1),
+        glm('z-ai/glm-5.3:free', 0),
+      ];
+      await app.pump(tester, at: _welcome);
+      await _unfold(tester);
+      await _tapShown(tester, find.text('AI provider'));
+      await tester.tap(find.text('OpenRouter'));
+      await tester.pumpAndSettle();
+      expect(accounts.models.value.model?.model, 'z-ai/glm-5.3:free');
     });
 
     testWidgets('the page of the account shows the new model at once, and a '

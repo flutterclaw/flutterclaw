@@ -78,6 +78,47 @@ void main() {
       for (final request in one.seen) request.headers['authorization'],
     ];
 
+    group('with credit for a shorter answer', () {
+      Reply afford(int tokens) => _error(
+        402,
+        'You requested up to 65536 tokens, but can only afford $tokens.',
+      );
+      // Key a can pay for [left] tokens, and key b answers with [other].
+      Future<List<String>> threeTexts(int left, Reply other) async {
+        one.fallback = (request) {
+          if (request.headers['authorization'] != 'Bearer secret-of-a') {
+            return other;
+          }
+          final asked = request.json['max_tokens'] as int?;
+          return asked == null || asked > left ? afford(left) : _ok;
+        };
+        final h = harness(credentials: [key('a'), key('b')]);
+        final texts = <String>[];
+        for (var i = 0; i < 3; i++) {
+          texts.add((await h.run(ask(const [_first]))).text);
+          h.clock.advance(const Duration(minutes: 1));
+        }
+        return texts;
+      }
+
+      test('answer, whatever the next one is like', () async {
+        for (final other in [
+          _error(402, 'Insufficient credits'),
+          _error(401, 'Invalid key'),
+          afford(600),
+        ]) {
+          one.seen.clear();
+          expect(await threeTexts(40000, other), ['Hi', 'Hi', 'Hi']);
+          expect(sentKeys(), everyElement('Bearer secret-of-a'));
+        }
+      });
+
+      test('are tried again soon, when the next one is refused', () async {
+        final texts = await threeTexts(2000, _error(401, 'Invalid key'));
+        expect(texts.skip(1), ['Hi', 'Hi']);
+      });
+    });
+
     test('rotate when one is refused, and the bad one rests', () async {
       one.fallback = (request) =>
           request.headers['authorization'] == 'Bearer secret-of-a'

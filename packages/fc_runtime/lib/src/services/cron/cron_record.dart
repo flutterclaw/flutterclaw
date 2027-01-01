@@ -53,6 +53,7 @@ CronJob planWaiting(Kernel kernel, CronJob job) {
       !run.isManual &&
       sessionId != null &&
       hasDoneSomething(kernel, job, sessionId);
+  final hasOtherTask = hasOtherTaskSince(kernel, run);
   final settled = settleJob(
     job,
     run,
@@ -61,8 +62,9 @@ CronJob planWaiting(Kernel kernel, CronJob job) {
     now: now,
     trouble: before,
     hasEvents: kernel.store.cronEvents.ofRun(run.id).isNotEmpty,
+    hasOtherTask: hasOtherTask,
     // The old chat knows only the old task, and has the old permissions.
-    doneIn: isDoneInPart && !hasOtherTaskSince(kernel, run) ? sessionId : null,
+    doneIn: isDoneInPart && !hasOtherTask ? sessionId : null,
     say: kernel.say,
   );
   final summary = shorten(result.text.trim(), 500);

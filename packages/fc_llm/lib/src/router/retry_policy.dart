@@ -184,12 +184,13 @@ final class RetryPolicy {
       case LlmFailure.keyRestricted when canUseChat:
         return const UseChat();
       // What is left is enough for a shorter answer than the longest one. Very
-      // short ones are for when nobody else can answer.
+      // short ones are for when nobody else can answer. Another key may be worse
+      // than this one, which only asking it would tell.
       case LlmFailure.billing
           when affordableTokens != null &&
               !progress.answerShortened &&
-              !hasOtherCredential &&
-              (!hasOtherModel || affordableTokens >= usefulAnswer):
+              (!hasOtherCredential && !hasOtherModel ||
+                  affordableTokens >= usefulAnswer):
         progress.answerShortened = true;
         return ShortenAnswer(affordableTokens);
       // Another key can belong to an organization that has the model.

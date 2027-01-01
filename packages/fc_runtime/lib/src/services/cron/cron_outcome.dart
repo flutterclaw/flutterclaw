@@ -62,6 +62,7 @@ CronSettlement settleJob(
   required DateTime now,
   CronTrouble? trouble,
   bool hasEvents = false,
+  bool hasOtherTask = false,
   String? doneIn,
   Phrases say = const Phrases(),
 }) {
@@ -77,8 +78,12 @@ CronSettlement settleJob(
     final regular = trouble?.regularAt;
     final isWaiting = trouble?.isWaiting ?? false;
     // What was going to be tried again is done now. What happened is not: the
-    // user's run was not told of it.
-    final isDone = result.isSuccess && isWaiting && job.schedule is! RunWhen;
+    // user's run was not told of it. Nor is a task that came meanwhile.
+    final isDone =
+        result.isSuccess &&
+        isWaiting &&
+        !hasOtherTask &&
+        job.schedule is! RunWhen;
     return (
       job: !isDone || job.state != CronJobState.active
           ? summary

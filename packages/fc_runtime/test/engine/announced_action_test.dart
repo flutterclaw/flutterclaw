@@ -18,6 +18,10 @@ void main() {
       'Ich schaue jetzt in deinen Kalender.',
       'Ich werde jetzt die Datei öffnen.',
       'Ora controllo il calendario.',
+      "I'll go ahead and create the file now.",
+      'Let me go ahead and check that now.',
+      'Vou procurar no seu calendário agora.',
+      'Agora vou procurar no Google.',
     ]) {
       test(text, () => expect(announcesAction(text), isTrue));
     }
@@ -52,6 +56,8 @@ void main() {
       'Soll ich? Ich werde jetzt alles löschen.',
       '¿Te parece bien? Voy a borrarlo ahora.',
       'No voy a enviar nada ahora.',
+      'No voy a borrarlo ahora.',
+      "Say go ahead and I'll send it now.",
       'Voy a dejarlo así por ahora.',
       'Não vou enviar agora.',
       'Je ne vais rien envoyer maintenant.',
