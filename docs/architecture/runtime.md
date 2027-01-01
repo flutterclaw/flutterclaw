@@ -376,9 +376,15 @@ language of the app, or when the person in the chat of a messenger becomes the o
 
 | Tier | Content |
 |---|---|
-| Stable, same for every session | `SOUL.md`, how to work, tool guidance, notes of the platform and its tools |
+| Stable, same for every session of one kind | `SOUL.md`, how to work, tool guidance, notes of the platform and its tools |
 | Context, fixed per session | Where the answers go and what can be shown there (`surface_note.dart`), `AGENTS.md`, skills index, memory, agent and date line (day precision), language of the app |
 | Per turn, in the user message | Time, battery, channel, quoted message, link previews |
+
+The stable part depends on what never changes in a session and is the same for many. Routines and helpers, where nobody
+can stop the agent, are told to do the task and not to widen it; in a chat, a complaint is a request to fix it. Models
+that work in silence (`gpt`, `codex`) are asked for short updates where one person reads along. What sends the agent to
+`session_search` and `cronjob_manage` is there only for those who may use these tools; an agent sets up at once what it was
+asked to tell or to remind of, and offers anything else. The texts are in `prompt_guidance.dart`.
 
 A tool of the platform can have a sentence there (`HostTool.note`), also while it cannot be used: so an
 agent knows that it could use other apps, and tells its user how to turn that on. If it uses the tool all the
@@ -693,6 +699,10 @@ Skills follow [agentskills.io](https://agentskills.io/specification). The prompt
 lists their names and one line each; the text is read when a task calls for it. What
 a skill lacks is told as `SkillInfo.need` (another system, Linux, or tools by name), so
 an app can lead there; `unavailableReason` says the same as a sentence.
+
+The skill `flutterclaw` tells where things are in the app, by the names of its pages (`test/words/app_skill_test.dart`
+compares them with the words of the app), and what to do when something does not work. While it is on, the index tells the
+agent to read it before it promises to change a setting. Whoever renames or moves a page changes the skill as well.
 
 The skill `use-the-phone` is bundled where the platform has the tool `screen`. What is special about a
 single app, such as where its search is, the tool adds itself when the app is opened
