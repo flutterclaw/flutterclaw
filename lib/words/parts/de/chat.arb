@@ -244,6 +244,7 @@
   "chatSpeechOffline": "Zum Diktieren ist Internet nötig.",
   "chatNotifyOffer": "Mitteilung erhalten, wenn {agent} fertig ist?",
   "chatNotify": "Benachrichtigen",
+  "chatNotifyRoutine": "Mitteilung erhalten, wenn diese Routine ein Ergebnis hat?",
   "chatSaveFile": "In Dateien speichern",
   "chatSaved": "Gespeichert",
   "chatFileCut": "Das ist der Anfang. Teile die Datei, um alles zu lesen.",

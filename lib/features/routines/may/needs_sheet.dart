@@ -51,7 +51,10 @@ class _Needs extends ConsumerStatefulWidget {
 }
 
 class _NeedsState extends ConsumerState<_Needs> with Acting {
-  final Set<MissingNeed> _off = {};
+  late final Set<MissingNeed> _off = {
+    for (final need in widget.missing)
+      if (!need.isLikely) need,
+  };
 
   bool _isRefused(MissingNeed need) => need.tools.any(
     (tool) => isRefusedBySystem(ref.read(phoneProvider), tool),
@@ -67,6 +70,9 @@ class _NeedsState extends ConsumerState<_Needs> with Acting {
     for (final need in wanted) {
       for (final tool in need.tools) {
         if (await systemAllows(phone, tool)) continue;
+        // The page for it in the settings has just opened. Nothing else can be
+        // asked now, and the next tap looks whether it was turned on there.
+        if (phone.switchOf(tool.ability!) != null) return;
         isWhole = false;
         // Or the next tap would ask for the same again.
         if (!_isRefused(need)) _off.add(need);

@@ -244,6 +244,7 @@
   "chatSpeechOffline": "音声入力にはインターネットが必要です。",
   "chatNotifyOffer": "{agent}が終わったら通知を受け取りますか？",
   "chatNotify": "通知を受け取る",
+  "chatNotifyRoutine": "このルーティンの結果が出たら通知を受け取りますか？",
   "chatSaveFile": "ファイルに保存",
   "chatSaved": "保存しました",
   "chatFileCut": "これは先頭部分です。全体を読むにはファイルを共有してください。",

@@ -5523,7 +5523,7 @@ class WordsTr extends Words {
 
   @override
   String get chatNotifyRoutine =>
-      'Get a notification when this routine has a result?';
+      'Bu rutin sonuç verdiğinde bildirim almak ister misiniz?';
 
   @override
   String get chatSaveFile => 'Dosyalara kaydet';
@@ -10397,38 +10397,38 @@ class WordsTr extends Words {
       'Bana hava durumunu, randevularımı ve dünden kalanları söyle. En fazla on satır.';
 
   @override
-  String get routinesExampleTomorrow => 'Tomorrow at a glance';
+  String get routinesExampleTomorrow => 'Yarına kısa bir bakış';
 
   @override
   String get routinesExampleTomorrowPrompt =>
-      'Tell me what is on tomorrow: my appointments with their times, what I should prepare, and the weather. At most eight lines.';
+      'Bana yarın neler olduğunu söyle: saatleriyle birlikte randevularım, neleri hazırlamam gerektiği ve hava durumu. En fazla sekiz satır.';
 
   @override
-  String get routinesExampleNews => 'News about a topic';
+  String get routinesExampleNews => 'Bir konudaki haberler';
 
   @override
   String get routinesExampleNewsPrompt =>
-      'Look on the web for news of the last day about my topic. Three lines, with links. If there is nothing new, send nothing.\n\nMy topic: ';
+      'Aşağıdaki konuyla ilgili son bir günün haberlerini internette ara. Üç satır yaz, bağlantıları da ekle. Yeni bir şey yoksa hiçbir şey gönderme.\n\nKonu: ';
 
   @override
-  String get routinesExampleNewsTopic => 'Write your topic at the end.';
+  String get routinesExampleNewsTopic => 'Konunuzu sona yazın.';
 
   @override
-  String get routinesExampleMail => 'Important email';
+  String get routinesExampleMail => 'Önemli e-postalar';
 
   @override
   String get routinesExampleMailPrompt =>
-      'Tell me about this email only if it is important: from a person I know, about money, or with a date I must not miss. One line for each. Otherwise send nothing.';
+      'Bu e-postayı bana yalnızca önemliyse bildir: tanıdığım birinden geldiyse, parayla ilgiliyse veya kaçırmamam gereken bir tarih içeriyorsa. Her biri için bir satır. Değilse hiçbir şey gönderme.';
 
   @override
-  String get routinesExampleMailConnect => 'Needs an email account';
+  String get routinesExampleMailConnect => 'E-posta hesabı gerekiyor';
 
   @override
-  String get routinesExamplePage => 'Watch a page or a price';
+  String get routinesExamplePage => 'Bir sayfayı veya fiyatı takip etme';
 
   @override
   String get routinesExamplePagePrompt =>
-      'Tell me in one or two sentences what changed on this page. For a price, say the old one and the new one.';
+      'Bu sayfada neyin değiştiğini bir iki cümleyle söyle. Değişen bir fiyatsa eskisini de yenisini de yaz.';
 
   @override
   String get routinesExampleReview => 'Haftalık değerlendirme';
@@ -10438,14 +10438,14 @@ class WordsTr extends Words {
       'Haftama bir bak: neleri bitirdim, neler hâlâ açık, sırada ne var.';
 
   @override
-  String get routinesExampleBills => 'Bills and renewals';
+  String get routinesExampleBills => 'Faturalar ve yenilemeler';
 
   @override
   String get routinesExampleBillsPrompt =>
-      'Look in my calendar, my reminders and my email for bills, subscriptions and contracts that are due or renew this month. A short list with dates and amounts.';
+      'Takvimime, anımsatıcılarıma ve e-postalarıma bak; bu ay ödenecek veya yenilenecek fatura, abonelik ve sözleşmeleri bul. Tarihleri ve tutarlarıyla kısa bir liste yap.';
 
   @override
-  String get routinesMoreIdeas => 'More ideas';
+  String get routinesMoreIdeas => 'Daha fazla fikir';
 
   @override
   String routinesUnable(String machine) {
@@ -10487,11 +10487,10 @@ class WordsTr extends Words {
   String get routinesResultTo => 'Sonucun gideceği yer';
 
   @override
-  String get routinesUnheard =>
-      'Its results can’t reach you: notifications are off.';
+  String get routinesUnheard => 'Sonuçları size ulaşmıyor: bildirimler kapalı.';
 
   @override
-  String get routinesUnheardTurnOn => 'Turn on';
+  String get routinesUnheardTurnOn => 'Aç';
 
   @override
   String get routinesModel => 'Model';
@@ -11304,73 +11303,70 @@ class WordsTr extends Words {
   String get routinesMayNeeded => 'Bu örnek için gerekli';
 
   @override
-  String get routinesMayProbably => 'Your task probably needs it';
+  String get routinesMayProbably => 'Göreviniz için büyük olasılıkla gerekli';
 
   @override
   String get routinesMayNothingYet =>
-      'So far it can’t see your calendar, email or messages.';
+      'Şimdilik takviminizi, e-postanızı ve mesajlarınızı göremez.';
 
   @override
-  String get routinesNeedsTitle => 'What may it do by itself?';
+  String get routinesNeedsTitle => 'Kendi başına neler yapabilsin?';
 
   @override
   String get routinesNeedsText =>
-      'The task seems to need this. Nobody can give permission while the routine runs.';
+      'Görev için bu gerekli görünüyor. Rutin çalışırken kimse izin veremez.';
 
   @override
-  String get routinesNeedsService =>
-      'It reads there without asking you. What it may change there, you can choose in the routine.';
+  String get routinesNeedsAdd => 'İzin ver ve ekle';
 
   @override
-  String get routinesNeedsAdd => 'Allow and add';
+  String get routinesNeedsSave => 'İzin ver ve kaydet';
 
   @override
-  String get routinesNeedsSave => 'Allow and save';
+  String get routinesNeedsAddWithout => 'İzin vermeden ekle';
 
   @override
-  String get routinesNeedsAddWithout => 'Add without';
-
-  @override
-  String get routinesNeedsSaveWithout => 'Save without';
+  String get routinesNeedsSaveWithout => 'İzin vermeden kaydet';
 
   @override
   String get routinesSignsCalendar =>
-      'calendar, calendars, appointment, appointments, meeting, meetings, agenda, my schedule, my day, my week';
+      'takvim*, randevu*, toplantı*, toplanti*, ajandam*, günüm, gunum, günümü, gunumu, günümün, gunumun, günümde, gunumde, haftam*, günlük programım*, gunluk programim*, bugünkü programım*, bugunku programim*, yarınki programım*, yarinki programim*, programımda, programimda, etkinliklerim*';
 
   @override
   String get routinesSignsReminders =>
-      'my reminders, reminders list, my tasks, open tasks, task list, to-do list, my to-dos';
+      'anımsatıcılarım*, animsaticilarim*, anımsatıcı listesi*, animsatici listesi*, anımsatıcı listem*, animsatici listem*, hatırlatıcılarım*, hatirlaticilarim*, hatırlatıcı listesi*, hatirlatici listesi*, hatırlatıcı listem*, hatirlatici listem*, hatırlatmalarım*, hatirlatmalarim*, görevlerim*, gorevlerim*, açık görevler*, acik gorevler*, bekleyen görevler*, bekleyen gorevler*, görev listesi*, gorev listesi*, görev listem*, gorev listem*, yapılacaklar listesi*, yapilacaklar listesi*, yapılacaklar listem*, yapilacaklar listem*, yapılacaklarım*, yapilacaklarim*, yapılacak işlerim*, yapilacak islerim*';
 
   @override
   String get routinesSignsContacts =>
-      'my contacts, address book, birthday, birthdays, phone number of';
+      'kişilerim*, kisilerim*, rehberim*, telefon rehberi*, adres defteri*, adres defterim*, doğum gün*, dogum gun*, doğumgünü*, dogumgunu*, telefon numarası, telefon numarasi, telefon numarasını, telefon numarasini';
 
   @override
   String get routinesSignsLocation =>
-      'weather, forecast, umbrella, near me, nearby, around me, where I am, my location, traffic';
+      'hava durumu*, hava nasıl*, hava nasil*, havalar nasıl*, havalar nasil*, hava tahmin*, yağmur*, yagmur*, şemsiye*, semsiye*, yakınımda*, yakinimda*, yakınlarımda*, yakinlarimda*, yakınlardaki*, yakinlardaki*, çevremde*, cevremde*, etrafımda*, etrafimda*, neredeyim, nerede olduğum*, nerede oldugum*, bulunduğum yer*, bulundugum yer*, konumum*, trafik durumu*, trafik nasıl*, trafik nasil*, trafik var, trafik yoğun*, trafik yogun*, trafikte, hava kaç derece, hava kac derece, bana yakın*, bana yakin*, bana en yakın*, bana en yakin*, buraya yakın*, buraya yakin*';
 
   @override
   String get routinesSignsHealth =>
-      'my sleep, slept, heart rate, blood pressure, my weight, my health';
+      'uykum*, uyudum*, uyuduğum*, uyudugum*, uyumuşum, uyumusum, kalp atış*, kalp atis*, nabzım*, nabzim*, nabız, nabiz, kilom, kilomu, kilomun, kilomda, sağlığım*, sagligim*, sağlık verilerim*, saglik verilerim*, tansiyonum*, tansiyon değer*, tansiyon deger*, tansiyon ölç*, tansiyon olc*, kan basıncı*, kan basinci*, kaç saat uyu*, kac saat uyu*';
 
   @override
   String get routinesSignsSteps =>
-      'my steps, steps today, steps I, how far I walked';
+      'adımlarım*, adimlarim*, adım sayım*, adim sayim*, adım sayısı*, adim sayisi*, kaç adım, kac adim, adım attım, adim attim, adım attığım*, adim attigim*, ne kadar yürüdüm, ne kadar yurudum, ne kadar yürüdüğüm*, ne kadar yurudugum*';
 
   @override
-  String get routinesSignsPhotos => 'my photos, latest photos, my pictures';
+  String get routinesSignsPhotos =>
+      'fotoğraflarım*, fotograflarim*, fotolarım*, fotolarim*, son fotoğraflar*, son fotograflar*, son fotolar*, son çektiğim*, son cektigim*, resimlerim*, görsellerim*, gorsellerim*';
 
   @override
   String get routinesSignsNotifications =>
-      'my notifications, notifications of other apps';
+      'bildirimlerim*, uygulamaların bildirim*, uygulamalarin bildirim*, uygulama bildirimleri*, telefonumdaki bildirim*, telefonuma gelen bildirim*';
 
   @override
   String get routinesSignsMail =>
-      'email, emails, e-mail, e-mails, mail, mails, inbox, mailbox';
+      'e-posta*, eposta*, e posta*, e-mail*, email*, mail*, gelen kutu*, posta kutu*';
 
   @override
   String get routinesSignsMessages =>
-      'message to, send a message, write to, WhatsApp, Telegram';
+      '*’ya mesaj, *\'ya mesaj, *’ye mesaj, *\'ye mesaj, *’a mesaj, *\'a mesaj, *’e mesaj, *\'e mesaj, *lara mesaj, *lere mesaj, gruba mesaj, WhatsApp*, Telegram*, *me mesaj, *ma mesaj, *me bir mesaj, *ma bir mesaj, *’ya bir mesaj, *\'ya bir mesaj, *’ye bir mesaj, *\'ye bir mesaj, *’a bir mesaj, *\'a bir mesaj, *’e bir mesaj, *\'e bir mesaj, *lara bir mesaj, *lere bir mesaj, gruba bir mesaj';
 
   @override
   String get routinesMayByRule =>
@@ -11444,7 +11440,7 @@ class WordsTr extends Words {
 
   @override
   String routinesModelChanged(String name, String model) {
-    return '“$name” uses $model now';
+    return '“$name” artık şu modeli kullanıyor: $model';
   }
 
   @override

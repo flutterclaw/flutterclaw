@@ -33,6 +33,11 @@ Future<bool> attempt(
   return true;
 }
 
+/// A context that is still there after the page at [context] was closed, for
+/// what has to be said about it then.
+BuildContext lastingContext(BuildContext context) =>
+    Navigator.of(context).context;
+
 /// What the user can be told about [error]. Anything but a [Trouble] is a mistake
 /// of this app, which goes to the log as well.
 Trouble troubleOf(Object error, [StackTrace? trace]) {

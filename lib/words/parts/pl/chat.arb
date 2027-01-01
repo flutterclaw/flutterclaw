@@ -244,6 +244,7 @@
   "chatSpeechOffline": "Dyktowanie wymaga internetu.",
   "chatNotifyOffer": "Powiadomić Cię, gdy {agent} skończy?",
   "chatNotify": "Powiadom mnie",
+  "chatNotifyRoutine": "Powiadamiać Cię o wynikach tej rutyny?",
   "chatSaveFile": "Zapisz w plikach",
   "chatSaved": "Zapisano",
   "chatFileCut": "To początek. Udostępnij plik, aby przeczytać całość.",

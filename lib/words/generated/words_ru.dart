@@ -5585,7 +5585,7 @@ class WordsRu extends Words {
 
   @override
   String get chatNotifyRoutine =>
-      'Get a notification when this routine has a result?';
+      'Уведомлять вас о результатах этого сценария?';
 
   @override
   String get chatSaveFile => 'Сохранить в файлы';
@@ -10484,38 +10484,38 @@ class WordsRu extends Words {
       'Расскажи, какая погода, какие у меня встречи и что осталось со вчерашнего дня. Не больше десяти строк.';
 
   @override
-  String get routinesExampleTomorrow => 'Tomorrow at a glance';
+  String get routinesExampleTomorrow => 'Планы на завтра';
 
   @override
   String get routinesExampleTomorrowPrompt =>
-      'Tell me what is on tomorrow: my appointments with their times, what I should prepare, and the weather. At most eight lines.';
+      'Расскажи, что у меня завтра: какие встречи и во сколько, что подготовить и какая будет погода. Не больше восьми строк.';
 
   @override
-  String get routinesExampleNews => 'News about a topic';
+  String get routinesExampleNews => 'Новости по теме';
 
   @override
   String get routinesExampleNewsPrompt =>
-      'Look on the web for news of the last day about my topic. Three lines, with links. If there is nothing new, send nothing.\n\nMy topic: ';
+      'Найди в интернете новости за последние сутки по моей теме. Три строки, со ссылками. Если ничего нового нет, ничего не отправляй.\n\nМоя тема: ';
 
   @override
-  String get routinesExampleNewsTopic => 'Write your topic at the end.';
+  String get routinesExampleNewsTopic => 'Напишите свою тему в конце.';
 
   @override
-  String get routinesExampleMail => 'Important email';
+  String get routinesExampleMail => 'Важные письма';
 
   @override
   String get routinesExampleMailPrompt =>
-      'Tell me about this email only if it is important: from a person I know, about money, or with a date I must not miss. One line for each. Otherwise send nothing.';
+      'Расскажи мне об этом письме, только если оно важное: от человека, которого я знаю, о деньгах или с датой, которую нельзя пропустить. По одной строке на письмо. Иначе ничего не отправляй.';
 
   @override
-  String get routinesExampleMailConnect => 'Needs an email account';
+  String get routinesExampleMailConnect => 'Нужен почтовый аккаунт';
 
   @override
-  String get routinesExamplePage => 'Watch a page or a price';
+  String get routinesExamplePage => 'Следить за страницей или ценой';
 
   @override
   String get routinesExamplePagePrompt =>
-      'Tell me in one or two sentences what changed on this page. For a price, say the old one and the new one.';
+      'Скажи в одном-двух предложениях, что изменилось на этой странице. Если это цена, назови старую и новую.';
 
   @override
   String get routinesExampleReview => 'Обзор недели';
@@ -10525,14 +10525,14 @@ class WordsRu extends Words {
       'Подведи итоги моей недели: что сделано, что осталось и что дальше.';
 
   @override
-  String get routinesExampleBills => 'Bills and renewals';
+  String get routinesExampleBills => 'Счета и продления';
 
   @override
   String get routinesExampleBillsPrompt =>
-      'Look in my calendar, my reminders and my email for bills, subscriptions and contracts that are due or renew this month. A short list with dates and amounts.';
+      'Посмотри в моём календаре, моих напоминаниях и моей почте, какие счета нужно оплатить в этом месяце и какие подписки и договоры продлеваются. Короткий список с датами и суммами.';
 
   @override
-  String get routinesMoreIdeas => 'More ideas';
+  String get routinesMoreIdeas => 'Ещё идеи';
 
   @override
   String routinesUnable(String machine) {
@@ -10575,10 +10575,10 @@ class WordsRu extends Words {
 
   @override
   String get routinesUnheard =>
-      'Its results can’t reach you: notifications are off.';
+      'Результаты до вас не дойдут: уведомления выключены.';
 
   @override
-  String get routinesUnheardTurnOn => 'Turn on';
+  String get routinesUnheardTurnOn => 'Включить';
 
   @override
   String get routinesModel => 'Модель';
@@ -11416,73 +11416,70 @@ class WordsRu extends Words {
   String get routinesMayNeeded => 'Нужно для этого примера';
 
   @override
-  String get routinesMayProbably => 'Your task probably needs it';
+  String get routinesMayProbably => 'Вероятно, нужно для вашего задания';
 
   @override
   String get routinesMayNothingYet =>
-      'So far it can’t see your calendar, email or messages.';
+      'Пока ему не видны ваш календарь, почта и сообщения.';
 
   @override
-  String get routinesNeedsTitle => 'What may it do by itself?';
+  String get routinesNeedsTitle => 'Что ему можно делать самому?';
 
   @override
   String get routinesNeedsText =>
-      'The task seems to need this. Nobody can give permission while the routine runs.';
+      'Похоже, для задания это нужно. Пока выполняется сценарий, никто не может дать разрешение.';
 
   @override
-  String get routinesNeedsService =>
-      'It reads there without asking you. What it may change there, you can choose in the routine.';
+  String get routinesNeedsAdd => 'Разрешить и добавить';
 
   @override
-  String get routinesNeedsAdd => 'Allow and add';
+  String get routinesNeedsSave => 'Разрешить и сохранить';
 
   @override
-  String get routinesNeedsSave => 'Allow and save';
+  String get routinesNeedsAddWithout => 'Добавить без этого';
 
   @override
-  String get routinesNeedsAddWithout => 'Add without';
-
-  @override
-  String get routinesNeedsSaveWithout => 'Save without';
+  String get routinesNeedsSaveWithout => 'Сохранить без этого';
 
   @override
   String get routinesSignsCalendar =>
-      'calendar, calendars, appointment, appointments, meeting, meetings, agenda, my schedule, my day, my week';
+      'календарь, календаря, календарю, календаре, календарём, календарем, календари, календарях, встреча, встречи, встреч, встречу, встречам, встречах, совещание, совещания, совещаний, совещаниях, созвон, созвоны, созвонов, созвонах, планёрка, планерка, планёрки, планерки, моё расписание, мое расписание, моего расписания, моём расписании, моем расписании, мой график, моём графике, моем графике, мой день, моего дня, моя неделя, мою неделю, моей недели, моей неделе, мои планы, моих планах, планы на сегодня, планы на завтра, планы на неделю, запись к врачу, встрече, встречей, встречами, собрание, собрании, собранием, записи к врачу, записью к врачу, расписание на сегодня, расписание на завтра, расписание на неделю, что у меня сегодня, что у меня завтра, что у меня на сегодня, что у меня на завтра, совещанием, совещанию, созвоном, планёркой, планеркой, календарями';
 
   @override
   String get routinesSignsReminders =>
-      'my reminders, reminders list, my tasks, open tasks, task list, to-do list, my to-dos';
+      'мои напоминания, моих напоминаний, моих напоминаниях, моим напоминаниям, в напоминаниях, список напоминаний, списке напоминаний, списка напоминаний, мои задачи, моих задач, моих задачах, моим задачам, список задач, списке задач, списка задач, открытые задачи, невыполненные задачи, незакрытые задачи, мои дела, моих дел, моих делах, моим делам, список дел, списке дел, списка дел';
 
   @override
   String get routinesSignsContacts =>
-      'my contacts, address book, birthday, birthdays, phone number of';
+      'мои контакты, моих контактов, моих контактах, моим контактам, в контактах, адресная книга, адресной книге, адресной книги, адресную книгу, телефонная книга, телефонной книге, телефонной книги, телефонную книгу, день рождения, дня рождения, дню рождения, днём рождения, днем рождения, дне рождения, дни рождения, дней рождения, дням рождения, днях рождения, именинник*, номер телефона';
 
   @override
   String get routinesSignsLocation =>
-      'weather, forecast, umbrella, near me, nearby, around me, where I am, my location, traffic';
+      'погода, погоды, погоде, погоду, погодой, прогноз погоды, зонт, зонтик, зонта, рядом со мной, возле меня, около меня, недалеко от меня, неподалёку, неподалеку, поблизости, вокруг меня, где я сейчас, где я нахожусь, моё местоположение, мое местоположение, моего местоположения, моём местоположении, моем местоположении, моя геопозиция, мою геопозицию, моей геопозиции, пробки, пробок, пробках, будет ли дождь, температура на улице, прогноз на сегодня, прогноз на завтра, прогноз на день, будет дождь, пойдёт дождь, пойдет дождь, зонте, зонтом';
 
   @override
   String get routinesSignsHealth =>
-      'my sleep, slept, heart rate, blood pressure, my weight, my health';
+      'мой сон, моего сна, моём сне, моем сне, как я спал, как я спала, сколько я спал, сколько я спала, я спал, я спала, пульс, пульса, артериальное давление, артериального давления, моё давление, мое давление, моего давления, моём давлении, моем давлении, мой вес, моего веса, моём весе, моем весе, моё здоровье, мое здоровье, моего здоровья, моём здоровье, моем здоровье, моём пульсе, моем пульсе';
 
   @override
   String get routinesSignsSteps =>
-      'my steps, steps today, steps I, how far I walked';
+      'мои шаги, моих шагов, моих шагах, моим шагам, сколько шагов, число шагов, количество шагов, шагов сегодня, шагов за день, шагов я, сколько я прошёл, сколько я прошел, сколько я прошла';
 
   @override
-  String get routinesSignsPhotos => 'my photos, latest photos, my pictures';
+  String get routinesSignsPhotos =>
+      'мои фото, моих фото, мои фотографии, моих фотографий, моих фотографиях, моим фотографиям, мои снимки, моих снимков, мои картинки, последние фото, последних фото, последние фотографии, последних фотографий, последние снимки, моя галерея, моей галерее';
 
   @override
   String get routinesSignsNotifications =>
-      'my notifications, notifications of other apps';
+      'мои уведомления, моих уведомлений, моих уведомлениях, моим уведомлениям, уведомления других приложений, уведомлений других приложений, уведомления от других приложений, уведомления из других приложений, уведомлений из других приложений, уведомления приложений, непрочитанные уведомления, непрочитанных уведомлений';
 
   @override
   String get routinesSignsMail =>
-      'email, emails, e-mail, e-mails, mail, mails, inbox, mailbox';
+      'моя почта, моей почты, моей почте, почту, в почте, электронная почта, электронной почты, электронной почте, e-mail*, email*, имейл*, емейл*, мейл*, письмо, письма, письме, письму, письмом, писем, письмам, письмах, почтовый ящик, почтовом ящике, почтового ящика, входящие, входящих, письмами';
 
   @override
   String get routinesSignsMessages =>
-      'message to, send a message, write to, WhatsApp, Telegram';
+      'сообщение для, отправь сообщение, отправляй сообщение, отправить сообщение, отправлять сообщение, пошли сообщение, послать сообщение, напиши сообщение, напиши маме, напиши папе, напиши жене, напиши мужу, пиши маме, WhatsApp, ватсап*, вотсап*, вацап*, Telegram, телеграм, телеграме, телеграмм, телеграмме, телеграму, в телегу, в телеге, отправь маме, отправь папе, отправь жене, отправь мужу, отправляй маме, пиши папе, пиши жене, пиши мужу, напиши ему, напиши ей, напиши им, напиши бабушке, напиши другу, напиши подруге, напиши коллегам';
 
   @override
   String get routinesMayByRule => 'Это разрешает правило для всех агентов.';
@@ -11555,7 +11552,7 @@ class WordsRu extends Words {
 
   @override
   String routinesModelChanged(String name, String model) {
-    return '“$name” uses $model now';
+    return '«$name»: теперь модель $model';
   }
 
   @override

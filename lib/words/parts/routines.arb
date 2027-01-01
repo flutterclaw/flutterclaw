@@ -1066,10 +1066,6 @@
     "description": "Title of the question before a routine is saved. “It” is the routine. Below are switches such as “Calendar”"
   },
   "routinesNeedsText": "The task seems to need this. Nobody can give permission while the routine runs.",
-  "routinesNeedsService": "It reads there without asking you. What it may change there, you can choose in the routine.",
-  "@routinesNeedsService": {
-    "description": "About a service on the internet such as Notion, whose name stands above"
-  },
   "routinesNeedsAdd": "Allow and add",
   "@routinesNeedsAdd": {
     "description": "Button: allows what is switched on above and adds the new routine"

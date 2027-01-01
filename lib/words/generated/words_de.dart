@@ -5541,7 +5541,7 @@ class WordsDe extends Words {
 
   @override
   String get chatNotifyRoutine =>
-      'Get a notification when this routine has a result?';
+      'Mitteilung erhalten, wenn diese Routine ein Ergebnis hat?';
 
   @override
   String get chatSaveFile => 'In Dateien speichern';
@@ -10425,38 +10425,38 @@ class WordsDe extends Words {
       'Sag mir, wie das Wetter wird, welche Termine ich habe und was von gestern übrig ist. Höchstens zehn Zeilen.';
 
   @override
-  String get routinesExampleTomorrow => 'Tomorrow at a glance';
+  String get routinesExampleTomorrow => 'Morgen auf einen Blick';
 
   @override
   String get routinesExampleTomorrowPrompt =>
-      'Tell me what is on tomorrow: my appointments with their times, what I should prepare, and the weather. At most eight lines.';
+      'Sag mir, was morgen ansteht: meine Termine mit Uhrzeit, was ich vorbereiten sollte, und das Wetter. Höchstens acht Zeilen.';
 
   @override
-  String get routinesExampleNews => 'News about a topic';
+  String get routinesExampleNews => 'Neues zu einem Thema';
 
   @override
   String get routinesExampleNewsPrompt =>
-      'Look on the web for news of the last day about my topic. Three lines, with links. If there is nothing new, send nothing.\n\nMy topic: ';
+      'Such im Internet nach Neuigkeiten aus den letzten 24 Stunden zu meinem Thema. Drei Zeilen, mit Links. Wenn es nichts Neues gibt, sende nichts.\n\nMein Thema: ';
 
   @override
-  String get routinesExampleNewsTopic => 'Write your topic at the end.';
+  String get routinesExampleNewsTopic => 'Schreib dein Thema ans Ende.';
 
   @override
-  String get routinesExampleMail => 'Important email';
+  String get routinesExampleMail => 'Wichtige E-Mails';
 
   @override
   String get routinesExampleMailPrompt =>
-      'Tell me about this email only if it is important: from a person I know, about money, or with a date I must not miss. One line for each. Otherwise send nothing.';
+      'Berichte mir nur dann von dieser E-Mail, wenn sie wichtig ist: wenn sie von jemandem kommt, den ich kenne, wenn es um Geld geht oder wenn ein Datum darin steht, das ich nicht verpassen darf. Eine Zeile pro E-Mail. Sonst sende nichts.';
 
   @override
-  String get routinesExampleMailConnect => 'Needs an email account';
+  String get routinesExampleMailConnect => 'Braucht ein E-Mail-Konto';
 
   @override
-  String get routinesExamplePage => 'Watch a page or a price';
+  String get routinesExamplePage => 'Eine Seite oder einen Preis beobachten';
 
   @override
   String get routinesExamplePagePrompt =>
-      'Tell me in one or two sentences what changed on this page. For a price, say the old one and the new one.';
+      'Sag mir in ein oder zwei Sätzen, was sich auf dieser Seite geändert hat. Bei einem Preis nenne den alten und den neuen.';
 
   @override
   String get routinesExampleReview => 'Wochenrückblick';
@@ -10466,14 +10466,14 @@ class WordsDe extends Words {
       'Schau auf meine Woche zurück: was ich geschafft habe, was noch offen ist und was als Nächstes kommt.';
 
   @override
-  String get routinesExampleBills => 'Bills and renewals';
+  String get routinesExampleBills => 'Rechnungen und Verlängerungen';
 
   @override
   String get routinesExampleBillsPrompt =>
-      'Look in my calendar, my reminders and my email for bills, subscriptions and contracts that are due or renew this month. A short list with dates and amounts.';
+      'Such in meinem Kalender, meinen Erinnerungen und meinen E-Mails nach Rechnungen, Abos und Verträgen, die diesen Monat fällig sind oder sich verlängern. Eine kurze Liste mit Datum und Betrag.';
 
   @override
-  String get routinesMoreIdeas => 'More ideas';
+  String get routinesMoreIdeas => 'Weitere Ideen';
 
   @override
   String routinesUnable(String machine) {
@@ -10516,10 +10516,10 @@ class WordsDe extends Words {
 
   @override
   String get routinesUnheard =>
-      'Its results can’t reach you: notifications are off.';
+      'Ihre Ergebnisse erreichen dich nicht: Mitteilungen sind aus.';
 
   @override
-  String get routinesUnheardTurnOn => 'Turn on';
+  String get routinesUnheardTurnOn => 'Aktivieren';
 
   @override
   String get routinesModel => 'Modell';
@@ -11341,73 +11341,70 @@ class WordsDe extends Words {
   String get routinesMayNeeded => 'Dieses Beispiel braucht das';
 
   @override
-  String get routinesMayProbably => 'Your task probably needs it';
+  String get routinesMayProbably => 'Deine Aufgabe braucht das wahrscheinlich';
 
   @override
   String get routinesMayNothingYet =>
-      'So far it can’t see your calendar, email or messages.';
+      'Bisher kann sie weder deinen Kalender noch deine E-Mails oder Nachrichten sehen.';
 
   @override
-  String get routinesNeedsTitle => 'What may it do by itself?';
+  String get routinesNeedsTitle => 'Was darf sie von selbst tun?';
 
   @override
   String get routinesNeedsText =>
-      'The task seems to need this. Nobody can give permission while the routine runs.';
+      'Die Aufgabe scheint das zu brauchen. Während die Routine läuft, kann niemand etwas erlauben.';
 
   @override
-  String get routinesNeedsService =>
-      'It reads there without asking you. What it may change there, you can choose in the routine.';
+  String get routinesNeedsAdd => 'Erlauben und hinzufügen';
 
   @override
-  String get routinesNeedsAdd => 'Allow and add';
+  String get routinesNeedsSave => 'Erlauben und speichern';
 
   @override
-  String get routinesNeedsSave => 'Allow and save';
+  String get routinesNeedsAddWithout => 'Nur hinzufügen';
 
   @override
-  String get routinesNeedsAddWithout => 'Add without';
-
-  @override
-  String get routinesNeedsSaveWithout => 'Save without';
+  String get routinesNeedsSaveWithout => 'Nur speichern';
 
   @override
   String get routinesSignsCalendar =>
-      'calendar, calendars, appointment, appointments, meeting, meetings, agenda, my schedule, my day, my week';
+      'Kalender, Kalenders, Kalendern, Terminkalender, Kalendereintrag, Kalendereinträge, Kalendereintraege, Termin, Termins, Termine, Terminen, Besprechung, Besprechungen, Meeting, Meetings, Agenda, mein Tag, meinen Tag, meinem Tag, meine Woche, meiner Woche, mein Zeitplan, meinen Zeitplan, meinem Zeitplan, mein Tagesplan, meinen Tagesplan, *arzttermin*, *arztbesuch*, Friseurtermin*, Kundentermin*, Geschäftstermin*, Geschaeftstermin*, Werkstatttermin*, Kalendertermin*, Kalendereinträgen, Terminplan, Terminübersicht, mein Stundenplan, meinen Stundenplan, meinem Stundenplan, steht heute an, steht morgen an, heute ansteht, morgen ansteht, diese Woche ansteht';
 
   @override
   String get routinesSignsReminders =>
-      'my reminders, reminders list, my tasks, open tasks, task list, to-do list, my to-dos';
+      'meine Erinnerungen, meinen Erinnerungen, meiner Erinnerungen, Erinnerungsliste, Liste der Erinnerungen, meine Aufgaben, meinen Aufgaben, meiner Aufgaben, offene Aufgaben, offenen Aufgaben, Aufgabenliste, To-do-Liste, To-do Liste, To do Liste, Todo-Liste, Todo Liste, Todoliste, meine To-dos, meinen To-dos, meine Todos, meinen Todos';
 
   @override
   String get routinesSignsContacts =>
-      'my contacts, address book, birthday, birthdays, phone number of';
+      'meine Kontakte, meinen Kontakten, meiner Kontakte, Kontaktliste, Adressbuch, Geburtstag*, Telefonnummer von, Handynummer von';
 
   @override
   String get routinesSignsLocation =>
-      'weather, forecast, umbrella, near me, nearby, around me, where I am, my location, traffic';
+      'Wetter*, *wetter, Vorhersage, Regenschirm, regnet, regnen, in meiner Nähe, in meiner Nahe, in meiner Naehe, in der Nähe, in der Nahe, in der Naehe, hier in der Gegend, um mich herum, wo ich bin, wo ich gerade bin, mein Standort, meinen Standort, meinem Standort, meines Standorts, Verkehr, Verkehrslage, Stau, Staus, Regen, regnet’s, in der Umgebung, Staumeldungen';
 
   @override
   String get routinesSignsHealth =>
-      'my sleep, slept, heart rate, blood pressure, my weight, my health';
+      'mein Schlaf, meinen Schlaf, meinem Schlaf, geschlafen, Herzfrequenz, Ruhepuls, mein Puls, meinen Puls, meinem Puls, Blutdruck*, mein Gewicht, meinem Gewicht, meine Gesundheit, meiner Gesundheit, Gesundheitsdaten';
 
   @override
   String get routinesSignsSteps =>
-      'my steps, steps today, steps I, how far I walked';
+      'meine Schritte, meinen Schritten, meiner Schritte, Schritte heute, wie viele Schritte, Schrittzahl, Schrittzähler, Schrittzahler, Schrittzaehler, ich gelaufen bin, bin ich gelaufen, ich gegangen bin, Schritte habe ich, Schritte bin ich, Schritte ich heute, Schritte ich gestern';
 
   @override
-  String get routinesSignsPhotos => 'my photos, latest photos, my pictures';
+  String get routinesSignsPhotos =>
+      'meine Fotos, meinen Fotos, meiner Fotos, letzte Fotos, letzten Fotos, neueste Fotos, neuesten Fotos, meine Bilder, meinen Bildern, meiner Bilder';
 
   @override
   String get routinesSignsNotifications =>
-      'my notifications, notifications of other apps';
+      'meine Mitteilungen, meinen Mitteilungen, meiner Mitteilungen, Mitteilungen anderer Apps, Mitteilungen der anderen Apps, Mitteilungen von anderen Apps, Mitteilungen von Apps, meine Benachrichtigungen, meinen Benachrichtigungen, meiner Benachrichtigungen, Benachrichtigungen anderer Apps, Benachrichtigungen der anderen Apps, Benachrichtigungen von anderen Apps, Benachrichtigungen von Apps';
 
   @override
   String get routinesSignsMail =>
-      'email, emails, e-mail, e-mails, mail, mails, inbox, mailbox';
+      'E-Mail, E-Mails, Email, Emails, Mail, Mails, Posteingang, Postfach, Mailbox';
 
   @override
   String get routinesSignsMessages =>
-      'message to, send a message, write to, WhatsApp, Telegram';
+      'Nachricht an, schreib an, schreibe an, schreib meiner, schreib meinem, schreib meinen, schreibe meiner, schreibe meinem, schreibe meinen, WhatsApp, WhatsApps, Telegram, Nachrichten an meine, Nachrichten an meinen';
 
   @override
   String get routinesMayByRule => 'Eine Regel für alle Agenten erlaubt das.';
@@ -11481,7 +11478,7 @@ class WordsDe extends Words {
 
   @override
   String routinesModelChanged(String name, String model) {
-    return '“$name” uses $model now';
+    return '„$name“ verwendet jetzt $model';
   }
 
   @override

@@ -116,14 +116,21 @@ class _RemedyButtonsState extends ConsumerState<RemedyButtons> with Acting {
       ),
     );
     if (!done || !mounted) return;
-    final actions = widget.actions;
+    // The notice can outlive the page.
+    final after = lastingContext(context);
     final entry = widget.entry;
     showFcNotice(
       context,
       words.routinesModelChanged(routine.name, name),
       icon: FcIcon.check,
       action: words.routinesRunAgain,
-      onAction: () => unawaited(actions.runRoutine(entry)),
+      onAction: () => unawaited(
+        attempt(
+          after,
+          () => machine.routines!.run(latestOf(entry)),
+          done: words.routinesStarted(routine.name),
+        ),
+      ),
     );
     widget.onTaken?.call();
   }

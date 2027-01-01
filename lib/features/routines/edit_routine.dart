@@ -167,8 +167,16 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
       .needsOf(form.prompt)
       .difference(words.needsOf(form.original?.prompt ?? ''));
 
-  void _change(RoutineForm form) {
-    if (!(_seed?.isIn(form.prompt) ?? true)) _seed = null;
+  void _change(RoutineForm changed) {
+    var form = changed;
+    if (_seed case final seed? when !seed.isIn(form.prompt)) {
+      // Its name would stand for another task, out of sight.
+      if (form.name == seed.name) {
+        form = form.copyWith(name: '');
+        _name.clear();
+      }
+      _seed = null;
+    }
     final schedule = form.schedule;
     // A routine follows only those of its own agent.
     final isMoved = form.agentId != _form?.agentId && schedule != null;

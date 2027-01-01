@@ -5564,7 +5564,7 @@ class WordsCs extends Words {
 
   @override
   String get chatNotifyRoutine =>
-      'Get a notification when this routine has a result?';
+      'Chcete oznámení, až bude mít tato rutina výsledek?';
 
   @override
   String get chatSaveFile => 'Uložit do souborů';
@@ -10453,38 +10453,38 @@ class WordsCs extends Words {
       'Řekni mi, jaké je počasí, jaké mám schůzky a co zbylo ze včerejška. Nejvýše deset řádků.';
 
   @override
-  String get routinesExampleTomorrow => 'Tomorrow at a glance';
+  String get routinesExampleTomorrow => 'Přehled na zítřek';
 
   @override
   String get routinesExampleTomorrowPrompt =>
-      'Tell me what is on tomorrow: my appointments with their times, what I should prepare, and the weather. At most eight lines.';
+      'Řekni mi, co mě zítra čeká: moje schůzky i s časem, co si mám připravit a jaké bude počasí. Nejvýše osm řádků.';
 
   @override
-  String get routinesExampleNews => 'News about a topic';
+  String get routinesExampleNews => 'Novinky k tématu';
 
   @override
   String get routinesExampleNewsPrompt =>
-      'Look on the web for news of the last day about my topic. Three lines, with links. If there is nothing new, send nothing.\n\nMy topic: ';
+      'Najdi na webu zprávy za poslední den k mému tématu. Tři řádky, s odkazy. Když nic nového není, nic neposílej.\n\nMoje téma: ';
 
   @override
-  String get routinesExampleNewsTopic => 'Write your topic at the end.';
+  String get routinesExampleNewsTopic => 'Na konec napište své téma.';
 
   @override
-  String get routinesExampleMail => 'Important email';
+  String get routinesExampleMail => 'Důležité e-maily';
 
   @override
   String get routinesExampleMailPrompt =>
-      'Tell me about this email only if it is important: from a person I know, about money, or with a date I must not miss. One line for each. Otherwise send nothing.';
+      'Řekni mi o tomto e-mailu, jen když je důležitý: od člověka, kterého znám, o penězích nebo s datem, které nesmím propásnout. Na každý jeden řádek. Jinak nic neposílej.';
 
   @override
-  String get routinesExampleMailConnect => 'Needs an email account';
+  String get routinesExampleMailConnect => 'Potřebuje e-mailový účet';
 
   @override
-  String get routinesExamplePage => 'Watch a page or a price';
+  String get routinesExamplePage => 'Hlídat stránku nebo cenu';
 
   @override
   String get routinesExamplePagePrompt =>
-      'Tell me in one or two sentences what changed on this page. For a price, say the old one and the new one.';
+      'Řekni mi jednou nebo dvěma větami, co se na této stránce změnilo. U ceny uveď starou i novou.';
 
   @override
   String get routinesExampleReview => 'Týdenní ohlédnutí';
@@ -10494,14 +10494,14 @@ class WordsCs extends Words {
       'Ohlédni se za mým týdnem: co je hotové, co je ještě otevřené a co přijde dál.';
 
   @override
-  String get routinesExampleBills => 'Bills and renewals';
+  String get routinesExampleBills => 'Platby a prodloužení';
 
   @override
   String get routinesExampleBillsPrompt =>
-      'Look in my calendar, my reminders and my email for bills, subscriptions and contracts that are due or renew this month. A short list with dates and amounts.';
+      'Podívej se do mého kalendáře, mých připomínek a mého e-mailu, které účty je potřeba tento měsíc zaplatit a které smlouvy a předplatné se obnovují. Krátký seznam s daty a částkami.';
 
   @override
-  String get routinesMoreIdeas => 'More ideas';
+  String get routinesMoreIdeas => 'Další nápady';
 
   @override
   String routinesUnable(String machine) {
@@ -10544,10 +10544,10 @@ class WordsCs extends Words {
 
   @override
   String get routinesUnheard =>
-      'Its results can’t reach you: notifications are off.';
+      'Její výsledky se k vám nedostanou: oznámení jsou vypnutá.';
 
   @override
-  String get routinesUnheardTurnOn => 'Turn on';
+  String get routinesUnheardTurnOn => 'Zapnout';
 
   @override
   String get routinesModel => 'Model';
@@ -11382,73 +11382,70 @@ class WordsCs extends Words {
   String get routinesMayNeeded => 'Tento příklad to potřebuje';
 
   @override
-  String get routinesMayProbably => 'Your task probably needs it';
+  String get routinesMayProbably => 'Váš úkol to nejspíš potřebuje';
 
   @override
   String get routinesMayNothingYet =>
-      'So far it can’t see your calendar, email or messages.';
+      'Zatím nevidí váš kalendář, e-maily ani zprávy.';
 
   @override
-  String get routinesNeedsTitle => 'What may it do by itself?';
+  String get routinesNeedsTitle => 'Co smí dělat sama?';
 
   @override
   String get routinesNeedsText =>
-      'The task seems to need this. Nobody can give permission while the routine runs.';
+      'Zdá se, že to úkol potřebuje. Zatímco rutina běží, nikdo nemůže dát povolení.';
 
   @override
-  String get routinesNeedsService =>
-      'It reads there without asking you. What it may change there, you can choose in the routine.';
+  String get routinesNeedsAdd => 'Povolit a přidat';
 
   @override
-  String get routinesNeedsAdd => 'Allow and add';
+  String get routinesNeedsSave => 'Povolit a uložit';
 
   @override
-  String get routinesNeedsSave => 'Allow and save';
+  String get routinesNeedsAddWithout => 'Přidat bez toho';
 
   @override
-  String get routinesNeedsAddWithout => 'Add without';
-
-  @override
-  String get routinesNeedsSaveWithout => 'Save without';
+  String get routinesNeedsSaveWithout => 'Uložit bez toho';
 
   @override
   String get routinesSignsCalendar =>
-      'calendar, calendars, appointment, appointments, meeting, meetings, agenda, my schedule, my day, my week';
+      'kalendář, kalendar, kalendáře, kalendare, kalendáři, kalendari, kalendářem, kalendarem, kalendářích, kalendarich, schůzka, schuzka, schůzky, schuzky, schůzek, schuzek, schůzku, schuzku, schůzce, schuzce, schůzkách, schuzkach, schůzkám, schuzkam, schůzkami, schuzkami, porada, porady, poradu, poradě, porade, poradách, poradach, meeting, meetingy, meetingů, meetingu, můj rozvrh, muj rozvrh, mého rozvrhu, meho rozvrhu, mém rozvrhu, mem rozvrhu, můj program, muj program, mého programu, meho programu, můj diář, muj diar, mého diáře, meho diare, v diáři, v diari, můj den, muj den, mého dne, meho dne, můj týden, muj tyden, mého týdne, meho tydne, mým týdnem, mym tydnem, mém týdnu, mem tydnu, moje plány, moje plany, plán na dnes, plan na dnes, plán na dnešek, plan na dnesek, plán na zítra, plan na zitra, plán na zítřek, plan na zitrek, co mě dnes čeká, co me dnes ceka, co mě zítra čeká, co me zitra ceka, schůzkou, schuzkou, poradou, můj plán, muj plan, můj plán na týden, muj plan na tyden, návštěva lékaře, navsteva lekare, návštěvu lékaře, navstevu lekare, kalendářů, kalendaru, meetingem';
 
   @override
   String get routinesSignsReminders =>
-      'my reminders, reminders list, my tasks, open tasks, task list, to-do list, my to-dos';
+      'moje připomínky, moje pripominky, mé připomínky, me pripominky, mých připomínek, mych pripominek, mých připomínkách, mych pripominkach, v připomínkách, v pripominkach, seznam připomínek, seznam pripominek, seznamu připomínek, seznamu pripominek, moje úkoly, moje ukoly, mé úkoly, me ukoly, mých úkolů, mych ukolu, mých úkolech, mych ukolech, seznam úkolů, seznam ukolu, seznamu úkolů, seznamu ukolu, otevřené úkoly, otevrene ukoly, otevřených úkolů, otevrenych ukolu, nesplněné úkoly, nesplnene ukoly, nedokončené úkoly, nedokoncene ukoly, to-do seznam, to-do list, to-do listu';
 
   @override
   String get routinesSignsContacts =>
-      'my contacts, address book, birthday, birthdays, phone number of';
+      'moje kontakty, mé kontakty, me kontakty, mých kontaktů, mych kontaktu, mých kontaktech, mych kontaktech, v kontaktech, můj adresář, muj adresar, mého adresáře, meho adresare, mém adresáři, mem adresari, telefonní seznam, telefonni seznam, telefonním seznamu, telefonnim seznamu, telefonního seznamu, telefonniho seznamu, narozeniny, narozenin, narozeninách, narozeninach, narozeninám, narozeninam, telefonní číslo, telefonni cislo';
 
   @override
   String get routinesSignsLocation =>
-      'weather, forecast, umbrella, near me, nearby, around me, where I am, my location, traffic';
+      'počasí, pocasi, počasím, pocasim, deštník, destnik, deštníku, destniku, v mém okolí, v mem okoli, v okolí, v okoli, poblízku, poblizku, blízko mě, blizko me, kolem mě, kolem me, nedaleko mě, nedaleko me, kde zrovna jsem, kde právě jsem, kde prave jsem, kde jsem teď, kde jsem ted, kde se nacházím, kde se nachazim, moje poloha, moji polohu, mou polohu, mé polohy, me polohy, mojí polohy, moji polohy, mé poloze, me poloze, dopravní situace, dopravni situace, dopravní situaci, dopravni situaci, dopravní zácpy, dopravni zacpy, kolony, bude pršet, bude prset, jestli prší, jestli prsi, předpověď na dnes, predpoved na dnes, předpověď na zítra, predpoved na zitra, má pršet, ma prset, bude déšť, bude dest, deštníkem, destnikem';
 
   @override
   String get routinesSignsHealth =>
-      'my sleep, slept, heart rate, blood pressure, my weight, my health';
+      'můj spánek, muj spanek, mého spánku, meho spanku, mém spánku, mem spanku, mým spánkem, mym spankem, jsem spal, jsem spala, spal jsem, spala jsem, tepová frekvence, tepova frekvence, tepovou frekvenci, tepové frekvence, tepove frekvence, srdeční tep, srdecni tep, srdečního tepu, srdecniho tepu, můj tep, muj tep, mého tepu, meho tepu, krevní tlak, krevni tlak, krevního tlaku, krevniho tlaku, můj tlak, muj tlak, mého tlaku, meho tlaku, moje váha, moje vaha, moji váhu, moji vahu, mou váhu, mou vahu, mé váhy, me vahy, mojí váhy, moji vahy, mé váze, me vaze, moje zdraví, moje zdravi, mé zdraví, me zdravi, mého zdraví, meho zdravi, mém zdraví, mem zdravi';
 
   @override
   String get routinesSignsSteps =>
-      'my steps, steps today, steps I, how far I walked';
+      'moje kroky, mé kroky, me kroky, mých kroků, mych kroku, mých krocích, mych krocich, kolik kroků, kolik kroku, počet kroků, pocet kroku, počtu kroků, poctu kroku, kroků dnes, kroku dnes, kroků jsem, kroku jsem, kolik jsem ušel, kolik jsem usel, kolik jsem ušla, kolik jsem usla, kolik jsem nachodil, kolik jsem nachodila';
 
   @override
-  String get routinesSignsPhotos => 'my photos, latest photos, my pictures';
+  String get routinesSignsPhotos =>
+      'moje fotky, mé fotky, me fotky, mých fotek, mych fotek, mých fotkách, mych fotkach, moje fotografie, mé fotografie, me fotografie, mých fotografií, mych fotografii, moje obrázky, moje obrazky, mé obrázky, me obrazky, mých obrázků, mych obrazku, poslední fotky, posledni fotky, posledních fotek, poslednich fotek, nejnovější fotky, nejnovejsi fotky, nejnovějších fotek, nejnovejsich fotek, moje galerie, mé galerii, me galerii';
 
   @override
   String get routinesSignsNotifications =>
-      'my notifications, notifications of other apps';
+      'moje oznámení, moje oznameni, mé oznámení, me oznameni, mých oznámení, mych oznameni, mých oznámeních, mych oznamenich, oznámení jiných aplikací, oznameni jinych aplikaci, oznámení z jiných aplikací, oznameni z jinych aplikaci, oznámení ostatních aplikací, oznameni ostatnich aplikaci, oznámení z ostatních aplikací, oznameni z ostatnich aplikaci, nepřečtená oznámení, neprectena oznameni, nepřečtených oznámení, neprectenych oznameni, moje notifikace, mé notifikace, me notifikace, mých notifikací, mych notifikaci, notifikace z jiných aplikací, notifikace z jinych aplikaci, notifikace jiných aplikací, notifikace jinych aplikaci, notifikací z jiných aplikací, notifikaci z jinych aplikaci';
 
   @override
   String get routinesSignsMail =>
-      'email, emails, e-mail, e-mails, mail, mails, inbox, mailbox';
+      'e-mail*, email*, mail, maily, mailu, mailů, mailem, mailech, mejl*, doručená pošta, dorucena posta, doručené pošty, dorucene posty, doručené poště, dorucene poste, doručenou poštu, dorucenou postu, moje pošta, moje posta, moji poštu, moji postu, mou poštu, mou postu, mojí poště, moji poste, mé poště, me poste, elektronická pošta, elektronicka posta, elektronickou poštu, elektronickou postu, zkontroluj poštu, zkontroluj postu, kontroluj poštu, kontroluj postu, novou poštu, novou postu, v poště, v poste';
 
   @override
   String get routinesSignsMessages =>
-      'message to, send a message, write to, WhatsApp, Telegram';
+      'zpráva pro, zprava pro, zprávu pro, zpravu pro, pošli zprávu, posli zpravu, posílej zprávu, posilej zpravu, poslat zprávu, poslat zpravu, posílat zprávu, posilat zpravu, odešli zprávu, odesli zpravu, napiš zprávu, napis zpravu, napiš mámě, napis mame, napiš mamce, napis mamce, napiš tátovi, napis tatovi, napiš manželce, napis manzelce, napiš manželovi, napis manzelovi, WhatsApp*, Telegram*, zprávu mámě, zpravu mame, zprávu mamce, zpravu mamce, pošli mámě, posli mame, pošli mamce, posli mamce, pošli tátovi, posli tatovi, pošli manželce, posli manzelce, pošli manželovi, posli manzelovi, napiš mu, napis mu, napiš jí, napiš jim, napis jim, napiš babičce, napis babicce, napiš kolegům, napis kolegum';
 
   @override
   String get routinesMayByRule => 'Povoluje to pravidlo pro všechny agenty.';
@@ -11521,7 +11518,7 @@ class WordsCs extends Words {
 
   @override
   String routinesModelChanged(String name, String model) {
-    return '“$name” uses $model now';
+    return 'Rutina „$name“ teď používá model $model';
   }
 
   @override

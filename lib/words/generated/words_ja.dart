@@ -5344,8 +5344,7 @@ class WordsJa extends Words {
   String get chatNotify => '通知を受け取る';
 
   @override
-  String get chatNotifyRoutine =>
-      'Get a notification when this routine has a result?';
+  String get chatNotifyRoutine => 'このルーティンの結果が出たら通知を受け取りますか？';
 
   @override
   String get chatSaveFile => 'ファイルに保存';
@@ -10110,38 +10109,38 @@ class WordsJa extends Words {
       '今日の天気、予定、昨日やり残したことを教えてください。10行以内でお願いします。';
 
   @override
-  String get routinesExampleTomorrow => 'Tomorrow at a glance';
+  String get routinesExampleTomorrow => '明日のまとめ';
 
   @override
   String get routinesExampleTomorrowPrompt =>
-      'Tell me what is on tomorrow: my appointments with their times, what I should prepare, and the weather. At most eight lines.';
+      '明日の予定と時間、準備しておくこと、天気を教えてください。8行以内でお願いします。';
 
   @override
-  String get routinesExampleNews => 'News about a topic';
+  String get routinesExampleNews => '気になるテーマのニュース';
 
   @override
   String get routinesExampleNewsPrompt =>
-      'Look on the web for news of the last day about my topic. Three lines, with links. If there is nothing new, send nothing.\n\nMy topic: ';
+      '下のテーマについて、過去1日のニュースをウェブで調べてください。リンク付きで、3行でお願いします。新しいものがなければ、何も送らないでください。\n\nテーマ： ';
 
   @override
-  String get routinesExampleNewsTopic => 'Write your topic at the end.';
+  String get routinesExampleNewsTopic => '最後にテーマを書いてください。';
 
   @override
-  String get routinesExampleMail => 'Important email';
+  String get routinesExampleMail => '大事なメール';
 
   @override
   String get routinesExampleMailPrompt =>
-      'Tell me about this email only if it is important: from a person I know, about money, or with a date I must not miss. One line for each. Otherwise send nothing.';
+      'このメールが大事なときだけ教えてください。知っている人からのもの、お金に関するもの、逃せない日付があるものです。1通につき1行でお願いします。それ以外は何も送らないでください。';
 
   @override
-  String get routinesExampleMailConnect => 'Needs an email account';
+  String get routinesExampleMailConnect => 'メールアカウントが必要です';
 
   @override
-  String get routinesExamplePage => 'Watch a page or a price';
+  String get routinesExamplePage => 'ページや価格の変化をチェック';
 
   @override
   String get routinesExamplePagePrompt =>
-      'Tell me in one or two sentences what changed on this page. For a price, say the old one and the new one.';
+      'このページで何が変わったか、1〜2文で教えてください。価格の場合は、前の価格と新しい価格を書いてください。';
 
   @override
   String get routinesExampleReview => '週の振り返り';
@@ -10151,14 +10150,14 @@ class WordsJa extends Words {
       '今週を振り返ってください。終わったこと、まだ残っていること、次にやることを教えてください。';
 
   @override
-  String get routinesExampleBills => 'Bills and renewals';
+  String get routinesExampleBills => '支払いと契約更新';
 
   @override
   String get routinesExampleBillsPrompt =>
-      'Look in my calendar, my reminders and my email for bills, subscriptions and contracts that are due or renew this month. A short list with dates and amounts.';
+      'カレンダー、リマインダー、メールを調べて、今月に支払いや更新がある請求、サブスクリプション、契約を教えてください。日付と金額を付けて、短いリストにしてください。';
 
   @override
-  String get routinesMoreIdeas => 'More ideas';
+  String get routinesMoreIdeas => 'ほかのアイデア';
 
   @override
   String routinesUnable(String machine) {
@@ -10200,11 +10199,10 @@ class WordsJa extends Words {
   String get routinesResultTo => '結果の送り先';
 
   @override
-  String get routinesUnheard =>
-      'Its results can’t reach you: notifications are off.';
+  String get routinesUnheard => '通知がオフのため、結果が届きません。';
 
   @override
-  String get routinesUnheardTurnOn => 'Turn on';
+  String get routinesUnheardTurnOn => 'オンにする';
 
   @override
   String get routinesModel => 'モデル';
@@ -10985,73 +10983,67 @@ class WordsJa extends Words {
   String get routinesMayNeeded => 'この例に必要です';
 
   @override
-  String get routinesMayProbably => 'Your task probably needs it';
+  String get routinesMayProbably => 'このタスクに必要と思われます';
 
   @override
-  String get routinesMayNothingYet =>
-      'So far it can’t see your calendar, email or messages.';
+  String get routinesMayNothingYet => '今はまだ、カレンダー、メール、メッセージを見ることができません。';
 
   @override
-  String get routinesNeedsTitle => 'What may it do by itself?';
+  String get routinesNeedsTitle => 'ルーティンが確認なしで実行してよいことは？';
 
   @override
-  String get routinesNeedsText =>
-      'The task seems to need this. Nobody can give permission while the routine runs.';
+  String get routinesNeedsText => 'このタスクにはこれが必要なようです。ルーティンの実行中は、誰も許可を出せません。';
 
   @override
-  String get routinesNeedsService =>
-      'It reads there without asking you. What it may change there, you can choose in the routine.';
+  String get routinesNeedsAdd => '許可して追加';
 
   @override
-  String get routinesNeedsAdd => 'Allow and add';
+  String get routinesNeedsSave => '許可して保存';
 
   @override
-  String get routinesNeedsSave => 'Allow and save';
+  String get routinesNeedsAddWithout => '許可せずに追加';
 
   @override
-  String get routinesNeedsAddWithout => 'Add without';
-
-  @override
-  String get routinesNeedsSaveWithout => 'Save without';
+  String get routinesNeedsSaveWithout => '許可せずに保存';
 
   @override
   String get routinesSignsCalendar =>
-      'calendar, calendars, appointment, appointments, meeting, meetings, agenda, my schedule, my day, my week';
+      '*カレンダー*, 予定, *今月の予定*, *私の予定*, *自分の予定*, *次の予定*, 予定を教え*, 予定を確認*, 予定をまとめ*, 予定を見*, 予定を知らせ*, *毎朝予定*, *予定一覧*, *予定表*, *今日のスケジュール*, *明日のスケジュール*, *今週のスケジュール*, *来週のスケジュール*, *私のスケジュール*, *自分のスケジュール*, *スケジュールを教え*, *スケジュールを確認*, *スケジュール帳*, *私の1日*, *私の一日*, *私の1週間*, *私の一週間*, *私の今週*, *今週を振り返*, *今日の会議*, *明日の会議*, *今週の会議*, *次の会議*, *会議の予定*, *会議の準備*, *会議の前*, *ミーティング*, *打ち合わせ*, *打合せ*, *アポイント*, *日の予定*, *週の予定*, *週末の予定*, *朝の予定*, *午前の予定*, *午後の予定*, *あしたの予定*, *きょうの予定*, *仕事の予定*, *予定と天気*, *天気と予定*, *会議がある*, *会議が始*, *会議の30分前*, *定例会議*, *歯医者の予約*, *病院の予約*';
 
   @override
   String get routinesSignsReminders =>
-      'my reminders, reminders list, my tasks, open tasks, task list, to-do list, my to-dos';
+      'リマインダー, *私のリマインダー*, *自分のリマインダー*, *リマインダーを調べ*, *リマインダーを確認*, *リマインダーを見て*, *リマインダーの一覧*, *リマインダーのリスト*, *リマインダー一覧*, *リマインダーリスト*, *リマインダーから*, *リマインダーにある*, *タスクリスト*, *タスク一覧*, *私のタスク*, *自分のタスク*, *未完了のタスク*, *残っているタスク*, *やることリスト*, *ToDoリスト*, *TODO*';
 
   @override
   String get routinesSignsContacts =>
-      'my contacts, address book, birthday, birthdays, phone number of';
+      '*私の連絡先*, *自分の連絡先*, *連絡先を調べ*, *連絡先から*, *連絡先にある*, *連絡先に登録*, *連絡先リスト*, *アドレス帳*, *電話帳*, *誕生日*, *の電話番号*';
 
   @override
   String get routinesSignsLocation =>
-      'weather, forecast, umbrella, near me, nearby, around me, where I am, my location, traffic';
+      '*天気*, *気温*, *降水確率*, *雨が降*, *雨は降*, *傘が*, *傘を*, *傘は*, *折りたたみ傘*, *近くの*, *この近く*, *近所の*, *この辺*, *周りにある*, *現在地*, *今いる場所*, *私のいる場所*, *私の位置*, *位置情報*, *渋滞*, *交通情報*, *道路状況*, *雨なら*, *雨の場合*, *雨になり*';
 
   @override
   String get routinesSignsHealth =>
-      'my sleep, slept, heart rate, blood pressure, my weight, my health';
+      '*私の睡眠*, *昨日の睡眠*, *昨夜の睡眠*, *睡眠時間*, *睡眠データ*, *睡眠の記録*, *よく眠れ*, *何時間寝*, *何時間眠*, *どれくらい寝*, *どのくらい寝*, *心拍*, *脈拍*, *血圧*, *私の体重*, *自分の体重*, *体重の変化*, *体重の記録*, *私の健康*, *自分の健康*, *健康データ*, *ヘルスケアデータ*';
 
   @override
-  String get routinesSignsSteps =>
-      'my steps, steps today, steps I, how far I walked';
+  String get routinesSignsSteps => '*歩数*, *何歩*, *どれくらい歩い*, *どのくらい歩い*, *どれだけ歩い*';
 
   @override
-  String get routinesSignsPhotos => 'my photos, latest photos, my pictures';
+  String get routinesSignsPhotos =>
+      '*私の写真*, *自分の写真*, *最近の写真*, *最新の写真*, *今日の写真*, *撮った写真*, *写真フォルダ*, *カメラロール*, *スマホの写真*, *私の画像*';
 
   @override
   String get routinesSignsNotifications =>
-      'my notifications, notifications of other apps';
+      '*私の通知*, *自分の通知*, *他のアプリの通知*, *ほかのアプリの通知*, *別のアプリの通知*, *アプリからの通知*, *届いた通知*, *来た通知*, *未読の通知*, *たまった通知*, *溜まった通知*, *通知をまとめ*, *通知を要約*, *通知の一覧*, *通知一覧*';
 
   @override
   String get routinesSignsMail =>
-      'email, emails, e-mail, e-mails, mail, mails, inbox, mailbox';
+      '*メール*, *受信トレイ*, *受信箱*, *受信ボックス*, *email*, *e-mail*';
 
   @override
   String get routinesSignsMessages =>
-      'message to, send a message, write to, WhatsApp, Telegram';
+      '*さんにメッセージ*, *ちゃんにメッセージ*, *くんにメッセージ*, *宛てのメッセージ*, *宛てにメッセージ*, *WhatsApp*, *ワッツアップ*, *Telegram*, *テレグラム*, *母にメッセージ*, *父にメッセージ*, *母さんにメッセージ*, *父さんにメッセージ*, *妻にメッセージ*, *夫にメッセージ*, *彼女にメッセージ*, *彼氏にメッセージ*, *彼にメッセージ*, *家族にメッセージ*, *子どもにメッセージ*, *息子にメッセージ*, *娘にメッセージ*, *友達にメッセージ*, *友だちにメッセージ*, *友人にメッセージ*, *同僚にメッセージ*, *上司にメッセージ*, *先生にメッセージ*, *全員にメッセージ*, *みんなにメッセージ*, *チームにメッセージ*, *グループにメッセージ*, *さんへメッセージ*, *ちゃんへメッセージ*, *くんへメッセージ*, *君にメッセージ*';
 
   @override
   String get routinesMayByRule => '全エージェント共通のルールで許可されています。';
@@ -11116,7 +11108,7 @@ class WordsJa extends Words {
 
   @override
   String routinesModelChanged(String name, String model) {
-    return '“$name” uses $model now';
+    return '「$name」のモデルを$modelに変更しました';
   }
 
   @override

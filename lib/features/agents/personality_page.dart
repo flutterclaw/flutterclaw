@@ -12,7 +12,6 @@ import '../../app/services/app_services.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import 'parts/archetypes.dart';
-import 'parts/changes.dart';
 import 'parts/conflict_card.dart';
 import 'parts/document_draft.dart';
 import 'parts/known_agent.dart';

@@ -5583,7 +5583,7 @@ class WordsAr extends Words {
 
   @override
   String get chatNotifyRoutine =>
-      'Get a notification when this routine has a result?';
+      'هل تريد إشعارًا عندما تكون لهذا الروتين نتيجة؟';
 
   @override
   String get chatSaveFile => 'حفظ في الملفات';
@@ -10477,38 +10477,38 @@ class WordsAr extends Words {
       'أخبرني بحالة الطقس ومواعيدي وما بقي من أمس. عشرة أسطر على الأكثر.';
 
   @override
-  String get routinesExampleTomorrow => 'Tomorrow at a glance';
+  String get routinesExampleTomorrow => 'الغد في لمحة';
 
   @override
   String get routinesExampleTomorrowPrompt =>
-      'Tell me what is on tomorrow: my appointments with their times, what I should prepare, and the weather. At most eight lines.';
+      'أخبرني بما لديّ غدًا: مواعيدي وأوقاتها، وما عليّ تحضيره، وحالة الطقس. ثمانية أسطر على الأكثر.';
 
   @override
-  String get routinesExampleNews => 'News about a topic';
+  String get routinesExampleNews => 'أخبار موضوع يهمّك';
 
   @override
   String get routinesExampleNewsPrompt =>
-      'Look on the web for news of the last day about my topic. Three lines, with links. If there is nothing new, send nothing.\n\nMy topic: ';
+      'ابحث على الويب عن أخبار آخر 24 ساعة حول موضوعي. ثلاثة أسطر مع روابط. إن لم يكن هناك جديد، فلا ترسل شيئًا.\n\nموضوعي: ';
 
   @override
-  String get routinesExampleNewsTopic => 'Write your topic at the end.';
+  String get routinesExampleNewsTopic => 'اكتب موضوعك في النهاية.';
 
   @override
-  String get routinesExampleMail => 'Important email';
+  String get routinesExampleMail => 'البريد المهم';
 
   @override
   String get routinesExampleMailPrompt =>
-      'Tell me about this email only if it is important: from a person I know, about money, or with a date I must not miss. One line for each. Otherwise send nothing.';
+      'أخبرني بهذه الرسالة الإلكترونية فقط إن كانت مهمة: من شخص أعرفه، أو عن المال، أو فيها تاريخ يجب ألا يفوتني. سطر واحد لكل رسالة. وإلا فلا ترسل شيئًا.';
 
   @override
-  String get routinesExampleMailConnect => 'Needs an email account';
+  String get routinesExampleMailConnect => 'يحتاج إلى حساب بريد إلكتروني';
 
   @override
-  String get routinesExamplePage => 'Watch a page or a price';
+  String get routinesExamplePage => 'متابعة صفحة أو سعر';
 
   @override
   String get routinesExamplePagePrompt =>
-      'Tell me in one or two sentences what changed on this page. For a price, say the old one and the new one.';
+      'أخبرني في جملة أو جملتين بما تغيّر في هذه الصفحة. إن كان سعرًا، فاذكر القديم والجديد.';
 
   @override
   String get routinesExampleReview => 'مراجعة أسبوعية';
@@ -10518,14 +10518,14 @@ class WordsAr extends Words {
       'راجِع أسبوعي: ما أنجزته، وما لم يكتمل بعد، وما يأتي بعد ذلك.';
 
   @override
-  String get routinesExampleBills => 'Bills and renewals';
+  String get routinesExampleBills => 'الفواتير والتجديدات';
 
   @override
   String get routinesExampleBillsPrompt =>
-      'Look in my calendar, my reminders and my email for bills, subscriptions and contracts that are due or renew this month. A short list with dates and amounts.';
+      'ابحث في تقويمي وتذكيراتي وبريدي الإلكتروني عن الفواتير والاشتراكات والعقود التي تُستحق أو تتجدد هذا الشهر. قائمة قصيرة بالتواريخ والمبالغ.';
 
   @override
-  String get routinesMoreIdeas => 'More ideas';
+  String get routinesMoreIdeas => 'المزيد من الأفكار';
 
   @override
   String routinesUnable(String machine) {
@@ -10567,11 +10567,10 @@ class WordsAr extends Words {
   String get routinesResultTo => 'تُرسل النتيجة إلى';
 
   @override
-  String get routinesUnheard =>
-      'Its results can’t reach you: notifications are off.';
+  String get routinesUnheard => 'لا يمكن أن تصلك نتائجه: الإشعارات متوقفة.';
 
   @override
-  String get routinesUnheardTurnOn => 'Turn on';
+  String get routinesUnheardTurnOn => 'تفعيل';
 
   @override
   String get routinesModel => 'النموذج';
@@ -11417,73 +11416,70 @@ class WordsAr extends Words {
   String get routinesMayNeeded => 'يحتاج هذا المثال إلى ذلك';
 
   @override
-  String get routinesMayProbably => 'Your task probably needs it';
+  String get routinesMayProbably => 'تحتاج مهمتك إلى هذا على الأرجح';
 
   @override
   String get routinesMayNothingYet =>
-      'So far it can’t see your calendar, email or messages.';
+      'لا يمكنه حتى الآن رؤية تقويمك أو بريدك الإلكتروني أو رسائلك.';
 
   @override
-  String get routinesNeedsTitle => 'What may it do by itself?';
+  String get routinesNeedsTitle => 'ما الذي يمكنه فعله من تلقاء نفسه؟';
 
   @override
   String get routinesNeedsText =>
-      'The task seems to need this. Nobody can give permission while the routine runs.';
+      'يبدو أن المهمة تحتاج إلى هذا. أثناء عمل الروتين لا يستطيع أحد منح إذن.';
 
   @override
-  String get routinesNeedsService =>
-      'It reads there without asking you. What it may change there, you can choose in the routine.';
+  String get routinesNeedsAdd => 'السماح والإضافة';
 
   @override
-  String get routinesNeedsAdd => 'Allow and add';
+  String get routinesNeedsSave => 'السماح والحفظ';
 
   @override
-  String get routinesNeedsSave => 'Allow and save';
+  String get routinesNeedsAddWithout => 'إضافة دون ذلك';
 
   @override
-  String get routinesNeedsAddWithout => 'Add without';
-
-  @override
-  String get routinesNeedsSaveWithout => 'Save without';
+  String get routinesNeedsSaveWithout => 'حفظ دون ذلك';
 
   @override
   String get routinesSignsCalendar =>
-      'calendar, calendars, appointment, appointments, meeting, meetings, agenda, my schedule, my day, my week';
+      '*تقويمي, *التقويم, *مواعيدي, موعدي, لدي موعد, عندي موعد, *اجتماعاتي, *الاجتماعات, *الإجتماعات, اجتماعات اليوم, اجتماعات الغد, اجتماع العمل, الاجتماع القادم, جدولي, *جدول أعمالي, *جدول اعمالي, جدول اليوم, جدول الغد, *أجندتي, *اجندتي, مفكرتي, راجع أسبوعي, راجِع أسبوعي, راجع اسبوعي, خطط اليوم, خطط الغد, ماذا لدي اليوم, ماذا لدي غدا, ماذا لدي غدًا, *موعد الطبيب, مواعيد الأسبوع, مواعيد الاسبوع, *اجتماع الفريق, قبل الاجتماع, قبل كل اجتماع, جدول الأسبوع, ماذا لدي غداً, ماذا لديّ اليوم, ماذا عندي اليوم, ماذا عندي غدا, ماذا عندي غدًا, ماذا عندي غداً, *مواعيد اليوم, *مواعيد الغد, *مواعيد غد, لدي اجتماع*, عندي اجتماع*, لديّ اجتماع*';
 
   @override
   String get routinesSignsReminders =>
-      'my reminders, reminders list, my tasks, open tasks, task list, to-do list, my to-dos';
+      '*تذكيراتي, *التذكيرات, *مهامي, *مهماتي, *قائمة المهام, المهام المفتوحة, المهام المتبقية, المهام غير المكتملة, المهام غير المنجزة';
 
   @override
   String get routinesSignsContacts =>
-      'my contacts, address book, birthday, birthdays, phone number of';
+      '*جهات اتصالي, *جهات الاتصال, *جهات الإتصال, *دفتر العناوين, *دفتر الهاتف, *عيد ميلاد*, أعياد ميلاد*, اعياد ميلاد*, بأعياد الميلاد, باعياد الميلاد, أعياد الميلاد اليوم, رقم هاتف*, رقم تلفون*, رقم جوال*, رقم موبايل*';
 
   @override
   String get routinesSignsLocation =>
-      'weather, forecast, umbrella, near me, nearby, around me, where I am, my location, traffic';
+      'طقس, *الطقس, بالطقس, حالة الجو, الجو اليوم, الجو غدا, الجو غدًا, مظلة, *المظلة, مظلتي, هل ستمطر, هل تمطر, بالقرب مني, قريب مني, قريبة مني, القريبة مني, القريب مني, من حولي, حولي, أين أنا, اين انا, مكان وجودي, مكاني الحالي, *موقعي الحالي, *موقعي الجغرافي, *ازدحام, *الازدحام, زحمة السير, زحمة الطريق, *حركة المرور, *حركة السير, الجو غداً, سينزل المطر, سينزل مطر, تمطر اليوم, ستمطر, كانت ستمطر, أمطار, *الأمطار, *الامطار';
 
   @override
   String get routinesSignsHealth =>
-      'my sleep, slept, heart rate, blood pressure, my weight, my health';
+      'عن نومي, ساعات نومي, جودة نومي, بيانات نومي, ملخص نومي, كم نمت, كيف نمت, كم ساعة نمت, *نبضي, نبض قلبي, *ضربات القلب, ضربات قلبي, نبضات القلب, نبضات قلبي, *ضغط الدم, ضغط دمي, ضغطي, وزني, ووزني, لوزني, صحتي, وصحتي, لصحتي, ونومي';
 
   @override
   String get routinesSignsSteps =>
-      'my steps, steps today, steps I, how far I walked';
+      '*خطواتي, كم خطوة, *عدد الخطوات, خطوات اليوم, كم مشيت, المسافة التي مشيتها';
 
   @override
-  String get routinesSignsPhotos => 'my photos, latest photos, my pictures';
+  String get routinesSignsPhotos =>
+      'صوري, وصوري, آخر صورة, ألبوم الصور, البوم الصور, الصور التي التقطتها, *أحدث صوري, *آخر الصور, *اخر الصور, *أحدث الصور, *احدث الصور, *آخر صوري, *اخر صوري';
 
   @override
   String get routinesSignsNotifications =>
-      'my notifications, notifications of other apps';
+      '*إشعاراتي, *اشعاراتي, إشعارات التطبيقات*, اشعارات التطبيقات*, إشعارات تطبيقات*, الإشعارات غير المقروءة, الاشعارات غير المقروءة, الإشعارات التي وصلتني';
 
   @override
   String get routinesSignsMail =>
-      'email, emails, e-mail, e-mails, mail, mails, inbox, mailbox';
+      'بريدي, *بريدي الإلكتروني, *بريدي الالكتروني, وبريدي, *بريد إلكتروني, *بريد الكتروني, *الرسالة الإلكترونية, *الرسائل الإلكترونية, رسالة إلكترونية, رسائل إلكترونية, *رسائلي الإلكترونية, *ايميل*, *إيميل*, *صندوق الوارد, email, emails, e-mail, *البريد الإلكتروني, *البريد الالكتروني, *البريد الوارد, *البريد الجديد, *البريد المهم, افحص البريد, تحقق من البريد, راجع البريد, اقرأ البريد, *رسائل البريد, لبريدي';
 
   @override
   String get routinesSignsMessages =>
-      'message to, send a message, write to, WhatsApp, Telegram';
+      'إرسال رسالة, ارسال رسالة, ابعث رسالة, رسالة لأمي, رسالة لأبي, رسالة لزوجتي, رسالة لزوجي, رسالة لصديقي, اكتب إلى, اكتب الى, WhatsApp, *واتساب*, *واتس اب*, *واتس آب*, Telegram, *تيليجرام*, *تيليغرام*, *تلغرام*, *تليجرام*, *تلجرام*, *تيلغرام*, *رسالة إلى, *رسالة الى, *أرسل رسالة, *ارسل رسالة';
 
   @override
   String get routinesMayByRule => 'تسمح بهذا قاعدة لكل الوكلاء.';
@@ -11556,7 +11552,7 @@ class WordsAr extends Words {
 
   @override
   String routinesModelChanged(String name, String model) {
-    return '“$name” uses $model now';
+    return 'يستخدم «$name» الآن $model';
   }
 
   @override

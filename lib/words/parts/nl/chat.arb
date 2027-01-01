@@ -244,6 +244,7 @@
   "chatSpeechOffline": "Voor dicteren is internet nodig.",
   "chatNotifyOffer": "Een melding krijgen als {agent} klaar is?",
   "chatNotify": "Laat het me weten",
+  "chatNotifyRoutine": "Een melding krijgen als deze routine een resultaat heeft?",
   "chatSaveFile": "Opslaan in bestanden",
   "chatSaved": "Opgeslagen",
   "chatFileCut": "Dit is het begin. Deel het bestand om alles te lezen.",

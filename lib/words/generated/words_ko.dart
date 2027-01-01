@@ -5343,8 +5343,7 @@ class WordsKo extends Words {
   String get chatNotify => '알림 받기';
 
   @override
-  String get chatNotifyRoutine =>
-      'Get a notification when this routine has a result?';
+  String get chatNotifyRoutine => '이 루틴의 결과가 나오면 알림을 받을까요?';
 
   @override
   String get chatSaveFile => '파일에 저장';
@@ -10112,38 +10111,38 @@ class WordsKo extends Words {
       '날씨, 내 약속, 어제 남은 일을 알려 줘. 열 줄 이내로.';
 
   @override
-  String get routinesExampleTomorrow => 'Tomorrow at a glance';
+  String get routinesExampleTomorrow => '내일 한눈에 보기';
 
   @override
   String get routinesExampleTomorrowPrompt =>
-      'Tell me what is on tomorrow: my appointments with their times, what I should prepare, and the weather. At most eight lines.';
+      '내일 일정을 알려 줘. 약속과 시간, 준비할 것, 날씨를 여덟 줄 이내로.';
 
   @override
-  String get routinesExampleNews => 'News about a topic';
+  String get routinesExampleNews => '관심 주제 뉴스';
 
   @override
   String get routinesExampleNewsPrompt =>
-      'Look on the web for news of the last day about my topic. Three lines, with links. If there is nothing new, send nothing.\n\nMy topic: ';
+      '내 주제에 관한 최근 하루 동안의 뉴스를 웹에서 찾아 줘. 링크를 넣어서 세 줄로. 새로운 소식이 없으면 아무것도 보내지 마.\n\n내 주제: ';
 
   @override
-  String get routinesExampleNewsTopic => 'Write your topic at the end.';
+  String get routinesExampleNewsTopic => '맨 끝에 주제를 적으세요.';
 
   @override
-  String get routinesExampleMail => 'Important email';
+  String get routinesExampleMail => '중요한 이메일';
 
   @override
   String get routinesExampleMailPrompt =>
-      'Tell me about this email only if it is important: from a person I know, about money, or with a date I must not miss. One line for each. Otherwise send nothing.';
+      '이 이메일이 중요할 때만 알려 줘. 내가 아는 사람이 보냈거나, 돈에 관한 내용이거나, 놓치면 안 되는 날짜가 있을 때야. 이메일마다 한 줄로. 아니면 아무것도 보내지 마.';
 
   @override
-  String get routinesExampleMailConnect => 'Needs an email account';
+  String get routinesExampleMailConnect => '이메일 계정이 필요해요';
 
   @override
-  String get routinesExamplePage => 'Watch a page or a price';
+  String get routinesExamplePage => '페이지나 가격 지켜보기';
 
   @override
   String get routinesExamplePagePrompt =>
-      'Tell me in one or two sentences what changed on this page. For a price, say the old one and the new one.';
+      '이 페이지에서 무엇이 바뀌었는지 한두 문장으로 알려 줘. 가격이면 이전 가격과 새 가격을 말해 줘.';
 
   @override
   String get routinesExampleReview => '한 주 돌아보기';
@@ -10153,14 +10152,14 @@ class WordsKo extends Words {
       '이번 주를 돌아보고 끝낸 일, 아직 남은 일, 다음에 할 일을 알려 줘.';
 
   @override
-  String get routinesExampleBills => 'Bills and renewals';
+  String get routinesExampleBills => '청구서와 갱신';
 
   @override
   String get routinesExampleBillsPrompt =>
-      'Look in my calendar, my reminders and my email for bills, subscriptions and contracts that are due or renew this month. A short list with dates and amounts.';
+      '내 캘린더와 이메일, 미리 알림에서 이번 달에 내야 하거나 갱신되는 청구서, 구독, 계약을 찾아 줘. 날짜와 금액을 넣어서 짧은 목록으로.';
 
   @override
-  String get routinesMoreIdeas => 'More ideas';
+  String get routinesMoreIdeas => '아이디어 더 보기';
 
   @override
   String routinesUnable(String machine) {
@@ -10202,11 +10201,10 @@ class WordsKo extends Words {
   String get routinesResultTo => '결과 전달';
 
   @override
-  String get routinesUnheard =>
-      'Its results can’t reach you: notifications are off.';
+  String get routinesUnheard => '알림이 꺼져 있어서 결과를 받을 수 없어요.';
 
   @override
-  String get routinesUnheardTurnOn => 'Turn on';
+  String get routinesUnheardTurnOn => '켜기';
 
   @override
   String get routinesModel => '모델';
@@ -10987,73 +10985,67 @@ class WordsKo extends Words {
   String get routinesMayNeeded => '이 예시에 필요해요';
 
   @override
-  String get routinesMayProbably => 'Your task probably needs it';
+  String get routinesMayProbably => '작업에 필요할 것 같아요';
 
   @override
-  String get routinesMayNothingYet =>
-      'So far it can’t see your calendar, email or messages.';
+  String get routinesMayNothingYet => '아직은 내 캘린더, 이메일, 메시지를 볼 수 없어요.';
 
   @override
-  String get routinesNeedsTitle => 'What may it do by itself?';
+  String get routinesNeedsTitle => '묻지 않고 무엇을 하도록 허용할까요?';
 
   @override
-  String get routinesNeedsText =>
-      'The task seems to need this. Nobody can give permission while the routine runs.';
+  String get routinesNeedsText => '작업에 필요한 것 같아요. 루틴이 실행되는 동안에는 허락해 줄 사람이 없어요.';
 
   @override
-  String get routinesNeedsService =>
-      'It reads there without asking you. What it may change there, you can choose in the routine.';
+  String get routinesNeedsAdd => '허용하고 추가';
 
   @override
-  String get routinesNeedsAdd => 'Allow and add';
+  String get routinesNeedsSave => '허용하고 저장';
 
   @override
-  String get routinesNeedsSave => 'Allow and save';
+  String get routinesNeedsAddWithout => '허용 없이 추가';
 
   @override
-  String get routinesNeedsAddWithout => 'Add without';
-
-  @override
-  String get routinesNeedsSaveWithout => 'Save without';
+  String get routinesNeedsSaveWithout => '허용 없이 저장';
 
   @override
   String get routinesSignsCalendar =>
-      'calendar, calendars, appointment, appointments, meeting, meetings, agenda, my schedule, my day, my week';
+      '*캘린더*, 달력*, 내 일정*, 오늘 일정*, 오늘의 일정*, 내일 일정*, 내일의 일정*, 이번 주 일정*, 이번주 일정*, 다음 주 일정*, 다음주 일정*, 주말 일정*, 일정 알려*, 일정을 알려*, 일정 확인*, 일정을 확인*, 일정 정리*, 일정을 정리*, 내 약속*, 오늘 약속*, 내일 약속*, 이번 주 약속*, 약속 있*, 약속이 있*, 약속 알려*, 약속과 시간*, 내 스케줄*, 오늘 스케줄*, 내일 스케줄*, 이번 주 스케줄*, 스케줄 알려*, 스케줄을 알려*, 내 하루*, 내 한 주*, 나의 한 주*, 이번 주를 돌아보*, 한 주를 돌아보*, 회의, 회의가, 회의를, 회의와, 회의는, 회의 일정*, 회의 준비*, 미팅*, 주간 일정*, 이번 달 일정*, 이번달 일정*, 월요일 일정*, 화요일 일정*, 수요일 일정*, 목요일 일정*, 금요일 일정*, 토요일 일정*, 일요일 일정*, 일정이 있*, 일정 있*, 일정과 날씨*, 날씨와 일정*, 일정 요약*, 일정을 요약*, 일정을 보내*, 회의에, 회의도, 병원 예약*';
 
   @override
   String get routinesSignsReminders =>
-      'my reminders, reminders list, my tasks, open tasks, task list, to-do list, my to-dos';
+      '내 미리 알림*, 내 미리알림*, 미리 알림에서*, 미리알림에서*, 미리 알림에 있는*, 미리알림에 있는*, 미리 알림 목록*, 미리알림 목록*, 미리 알림 앱*, 미리알림 앱*, 내 리마인더*, 리마인더 목록*, 내 할 일*, 내 할일*, 할 일 목록*, 할일 목록*, 할 일 리스트*, 할일 리스트*, 남은 할 일*, 밀린 할 일*, 투두리스트*, 투두 리스트*, to-do*, 오늘 할 일*, 오늘 할일*, 내일 할 일*, 내일 할일*, 오늘의 할 일*, 오늘의 할일*';
 
   @override
   String get routinesSignsContacts =>
-      'my contacts, address book, birthday, birthdays, phone number of';
+      '내 연락처*, 연락처에서*, 연락처에 있는*, 연락처 목록*, 주소록*, 전화번호부*, 생일*, 생신*, *전화번호*';
 
   @override
   String get routinesSignsLocation =>
-      'weather, forecast, umbrella, near me, nearby, around me, where I am, my location, traffic';
+      '*날씨*, 일기예보*, 일기 예보*, 기온*, 우산*, 비가 오*, 비 오는지*, 비 오면*, 비 올*, 내 주변*, 내 근처*, 이 근처*, 이 주변*, 근처에 있는*, 주변에 있는*, 근처 맛집*, 주변 맛집*, 내 위치*, 현재 위치*, 내가 있는 곳*, 교통 상황*, 교통상황*, 교통 정보*, 교통정보*, 길이 막히*, 길 막히*, 차가 막히*, 차 막히*, 비 예보*, 비가 올*, 비가 내리*';
 
   @override
   String get routinesSignsHealth =>
-      'my sleep, slept, heart rate, blood pressure, my weight, my health';
+      '내 수면*, 수면 시간*, 수면시간*, 수면 기록*, 수면 데이터*, 얼마나 잤*, 몇 시간 잤*, 잘 잤*, 심박*, 맥박*, 혈압*, 내 몸무게*, 내 체중*, 체중 변화*, 몸무게 변화*, 내 건강*, 건강 데이터*';
 
   @override
   String get routinesSignsSteps =>
-      'my steps, steps today, steps I, how far I walked';
+      '*걸음 수*, *걸음수*, 내 걸음*, 오늘 걸음*, 몇 걸음*, 얼마나 걸었*, 만보기*, 몇 보, 몇 보를, 몇 보나';
 
   @override
-  String get routinesSignsPhotos => 'my photos, latest photos, my pictures';
+  String get routinesSignsPhotos =>
+      '내 사진*, 최근 사진*, 최신 사진*, 오늘 사진*, 찍은 사진*, 사진첩*, 갤러리에 있는*, 갤러리에서*, 내 이미지*';
 
   @override
   String get routinesSignsNotifications =>
-      'my notifications, notifications of other apps';
+      '내 알림*, 다른 앱 알림*, 다른 앱의 알림*, 다른 앱들의 알림*, 다른 앱에서 온 알림*, 받은 알림*, 밀린 알림*, 쌓인 알림*, 읽지 않은 알림*, 안 읽은 알림*, 알림을 요약*, 알림 요약*, 알림을 정리*, 알림 정리*';
 
   @override
-  String get routinesSignsMail =>
-      'email, emails, e-mail, e-mails, mail, mails, inbox, mailbox';
+  String get routinesSignsMail => '*메일*, *편지함*, email*, e-mail*';
 
   @override
   String get routinesSignsMessages =>
-      'message to, send a message, write to, WhatsApp, Telegram';
+      '*에게 메시지*, *한테 메시지*, *께 메시지*, *에게 메세지*, *한테 메세지*, *에게 문자*, *한테 문자*, WhatsApp*, 왓츠앱*, 와츠앱*, Telegram*, 텔레그램*, *님께 메시지*, 단톡방에*, 그룹에 메시지*';
 
   @override
   String get routinesMayByRule => '모든 에이전트에 적용되는 규칙에서 허용된 일이에요.';
@@ -11121,7 +11113,7 @@ class WordsKo extends Words {
 
   @override
   String routinesModelChanged(String name, String model) {
-    return '“$name” uses $model now';
+    return '“$name” 루틴이 이제 $model 모델을 사용해요';
   }
 
   @override

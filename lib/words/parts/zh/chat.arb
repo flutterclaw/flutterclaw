@@ -244,6 +244,7 @@
   "chatSpeechOffline": "听写需要联网。",
   "chatNotifyOffer": "要在 {agent} 完成时通知你吗？",
   "chatNotify": "通知我",
+  "chatNotifyRoutine": "此定时任务有结果时，要通知你吗？",
   "chatSaveFile": "保存到文件",
   "chatSaved": "已保存",
   "chatFileCut": "这只是开头部分。分享此文件可阅读全文。",

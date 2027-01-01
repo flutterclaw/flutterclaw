@@ -5242,8 +5242,7 @@ class WordsZh extends Words {
   String get chatNotify => '通知我';
 
   @override
-  String get chatNotifyRoutine =>
-      'Get a notification when this routine has a result?';
+  String get chatNotifyRoutine => '此定时任务有结果时，要通知你吗？';
 
   @override
   String get chatSaveFile => '保存到文件';
@@ -9952,38 +9951,37 @@ class WordsZh extends Words {
   String get routinesExampleBriefingPrompt => '告诉我天气、我的日程安排和昨天遗留的事项。最多十行。';
 
   @override
-  String get routinesExampleTomorrow => 'Tomorrow at a glance';
+  String get routinesExampleTomorrow => '明日一览';
 
   @override
   String get routinesExampleTomorrowPrompt =>
-      'Tell me what is on tomorrow: my appointments with their times, what I should prepare, and the weather. At most eight lines.';
+      '告诉我明天有什么安排：我的日程和时间、需要准备什么，还有天气。最多八行。';
 
   @override
-  String get routinesExampleNews => 'News about a topic';
+  String get routinesExampleNews => '某个话题的新闻';
 
   @override
   String get routinesExampleNewsPrompt =>
-      'Look on the web for news of the last day about my topic. Three lines, with links. If there is nothing new, send nothing.\n\nMy topic: ';
+      '在网上查找过去一天里与我的话题有关的新闻。写三行，附上链接。如果没有新内容，就什么都不要发送。\n\n我的话题： ';
 
   @override
-  String get routinesExampleNewsTopic => 'Write your topic at the end.';
+  String get routinesExampleNewsTopic => '请在末尾写上你的话题。';
 
   @override
-  String get routinesExampleMail => 'Important email';
+  String get routinesExampleMail => '重要邮件';
 
   @override
   String get routinesExampleMailPrompt =>
-      'Tell me about this email only if it is important: from a person I know, about money, or with a date I must not miss. One line for each. Otherwise send nothing.';
+      '只有这封邮件重要时才告诉我：来自我认识的人、与钱有关，或者有我不能错过的日期。每封一行。否则什么都不要发送。';
 
   @override
-  String get routinesExampleMailConnect => 'Needs an email account';
+  String get routinesExampleMailConnect => '需要电子邮件账户';
 
   @override
-  String get routinesExamplePage => 'Watch a page or a price';
+  String get routinesExamplePage => '关注网页或价格';
 
   @override
-  String get routinesExamplePagePrompt =>
-      'Tell me in one or two sentences what changed on this page. For a price, say the old one and the new one.';
+  String get routinesExamplePagePrompt => '用一两句话告诉我这个网页有什么变化。如果是价格，请写出原价格和新价格。';
 
   @override
   String get routinesExampleReview => '每周回顾';
@@ -9992,14 +9990,14 @@ class WordsZh extends Words {
   String get routinesExampleReviewPrompt => '回顾我这一周：完成了什么、还有什么未完成、接下来是什么。';
 
   @override
-  String get routinesExampleBills => 'Bills and renewals';
+  String get routinesExampleBills => '账单与续费';
 
   @override
   String get routinesExampleBillsPrompt =>
-      'Look in my calendar, my reminders and my email for bills, subscriptions and contracts that are due or renew this month. A short list with dates and amounts.';
+      '查看我的日历、提醒事项和电子邮件，找出本月到期或续费的账单、订阅和合同。列一个简短的清单，写明日期和金额。';
 
   @override
-  String get routinesMoreIdeas => 'More ideas';
+  String get routinesMoreIdeas => '更多灵感';
 
   @override
   String routinesUnable(String machine) {
@@ -10041,11 +10039,10 @@ class WordsZh extends Words {
   String get routinesResultTo => '结果发送至';
 
   @override
-  String get routinesUnheard =>
-      'Its results can’t reach you: notifications are off.';
+  String get routinesUnheard => '你收不到它的结果：通知已关闭。';
 
   @override
-  String get routinesUnheardTurnOn => 'Turn on';
+  String get routinesUnheardTurnOn => '开启';
 
   @override
   String get routinesModel => '模型';
@@ -10818,73 +10815,68 @@ class WordsZh extends Words {
   String get routinesMayNeeded => '此示例需要它';
 
   @override
-  String get routinesMayProbably => 'Your task probably needs it';
+  String get routinesMayProbably => '你的任务可能需要它';
 
   @override
-  String get routinesMayNothingYet =>
-      'So far it can’t see your calendar, email or messages.';
+  String get routinesMayNothingYet => '目前它看不到你的日历、电子邮件或消息。';
 
   @override
-  String get routinesNeedsTitle => 'What may it do by itself?';
+  String get routinesNeedsTitle => '它可以自行做什么？';
 
   @override
-  String get routinesNeedsText =>
-      'The task seems to need this. Nobody can give permission while the routine runs.';
+  String get routinesNeedsText => '这项任务似乎需要这些。定时任务运行时无人能给出许可。';
 
   @override
-  String get routinesNeedsService =>
-      'It reads there without asking you. What it may change there, you can choose in the routine.';
+  String get routinesNeedsAdd => '允许并添加';
 
   @override
-  String get routinesNeedsAdd => 'Allow and add';
+  String get routinesNeedsSave => '允许并保存';
 
   @override
-  String get routinesNeedsSave => 'Allow and save';
+  String get routinesNeedsAddWithout => '不允许，仅添加';
 
   @override
-  String get routinesNeedsAddWithout => 'Add without';
-
-  @override
-  String get routinesNeedsSaveWithout => 'Save without';
+  String get routinesNeedsSaveWithout => '不允许，仅保存';
 
   @override
   String get routinesSignsCalendar =>
-      'calendar, calendars, appointment, appointments, meeting, meetings, agenda, my schedule, my day, my week';
+      '*日历*, *日曆*, *行事曆*, *我的日程*, *本周日程*, *本周的日程*, *这周的日程*, *日程安排*, *日程表*, *行程安排*, *我的行程*, *今天的行程*, *明天的行程*, *我的安排*, *今天的安排*, *明天的安排*, *今天有什么安排*, *明天有什么安排*, *今天有哪些安排*, *明天有哪些安排*, *本周安排*, *这周的安排*, *我的会议*, *今天的会议*, *明天的会议*, *本周的会议*, *会议安排*, *下一个会议*, *下个会议*, *有什么会议*, *有哪些会议*, *有什么会要开*, *有哪些会要开*, *我的约会*, *我的预约*, *我的一天*, *我的一周*, *今天的日程*, *明天的日程*, *今日日程*, *明日日程*, *今天日程*, *明天日程*, *下周日程*, *下周的日程*, *回顾我这*, *回顾一下我这*, *总结我这*, *总结一下我这*, *回顾我本周*, *总结我本周*, *日程和天气*, *天气和日程*, *有没有会议*, *有会议*, *会议前*, *开会前*, *我的會議*, *今天的會議*, *明天的會議*, *會議安排*, *行程表*, *今天的約會*, *看医生的预约*';
 
   @override
   String get routinesSignsReminders =>
-      'my reminders, reminders list, my tasks, open tasks, task list, to-do list, my to-dos';
+      '*我的提醒*, *提醒事项*, *提醒事項*, *提醒清单*, *提醒列表*, *待办*, *待辦*, *我的任务*, *我的任務*, *任务清单*, *任务列表*, *未完成的任务*, *没完成的任务*, *to-do*, *任務清單*';
 
   @override
   String get routinesSignsContacts =>
-      'my contacts, address book, birthday, birthdays, phone number of';
+      '*我的联系人*, *我的聯絡人*, *联系人里*, *联系人中*, *联系人列表*, *通讯录*, *通訊錄*, *电话簿*, *生日*, *的电话号码*, *的手机号*, *的電話號碼*';
 
   @override
   String get routinesSignsLocation =>
-      'weather, forecast, umbrella, near me, nearby, around me, where I am, my location, traffic';
+      '*天气*, *天氣*, *气温*, *下雨*, *雨伞*, *雨傘*, *带伞*, *帶傘*, *附近*, *我周围*, *我周圍*, *我身边的*, *我在哪*, *我所在*, *我的位置*, *当前位置*, *目前位置*, *路况*, *路況*, *堵车*, *塞车*, *塞車*, *交通状况*, *交通情况*, *降雨*, *天气预报*';
 
   @override
   String get routinesSignsHealth =>
-      'my sleep, slept, heart rate, blood pressure, my weight, my health';
+      '*我的睡眠*, *睡眠时间*, *睡眠质量*, *睡眠数据*, *我睡了*, *我睡得*, *睡了多久*, *心率*, *血压*, *血壓*, *我的体重*, *我的體重*, *体重变化*, *我的健康*, *健康数据*';
 
   @override
   String get routinesSignsSteps =>
-      'my steps, steps today, steps I, how far I walked';
+      '*步数*, *步數*, *走了几步*, *走了多远*, *走了多少路*, *走了多少步*, *今天多少步*, *昨天多少步*';
 
   @override
-  String get routinesSignsPhotos => 'my photos, latest photos, my pictures';
+  String get routinesSignsPhotos =>
+      '*我的照片*, *最近的照片*, *最新的照片*, *最新照片*, *今天的照片*, *我拍的照片*, *我的图片*, *我的相册*, *我的相簿*, *相册里*, *手机里的照片*';
 
   @override
   String get routinesSignsNotifications =>
-      'my notifications, notifications of other apps';
+      '*我的通知*, *其他应用的通知*, *其它应用的通知*, *别的应用的通知*, *其他软件的通知*, *其他App的通知*, *其他 App 的通知*, *未读通知*, *未读的通知*, *收到的通知*, *汇总通知*, *总结通知*, *通知栏*';
 
   @override
   String get routinesSignsMail =>
-      'email, emails, e-mail, e-mails, mail, mails, inbox, mailbox';
+      '*邮件*, *郵件*, *邮箱*, *郵箱*, *信箱*, *收件箱*, *收件匣*, *电邮*, *電郵*, *email*, *e-mail*';
 
   @override
   String get routinesSignsMessages =>
-      'message to, send a message, write to, WhatsApp, Telegram';
+      '*群发消息*, *WhatsApp*, *Telegram*, *给妈妈发消息*, *给妈妈发信息*, *给妈妈发条消息*, *发消息给妈妈*, *给爸爸发消息*, *给爸爸发信息*, *给爸爸发条消息*, *发消息给爸爸*, *给老婆发消息*, *给老婆发信息*, *给老婆发条消息*, *给老公发消息*, *给老公发信息*, *给老公发条消息*, *给男朋友发消息*, *给男朋友发信息*, *给男朋友发条消息*, *发消息给男朋友*, *给女朋友发消息*, *给女朋友发信息*, *给女朋友发条消息*, *发消息给女朋友*, *给家人发消息*, *给家人发信息*, *给家人发条消息*, *发消息给家人*, *给朋友发消息*, *给朋友发信息*, *给朋友发条消息*, *发消息给朋友*, *给同事发消息*, *给同事发信息*, *给同事发条消息*, *发消息给同事*, *给老板发消息*, *给老板发信息*, *给老板发条消息*, *给客户发消息*, *给客户发信息*, *给客户发条消息*, *发消息给客户*, *给他发消息*, *给他发信息*, *给他发条消息*, *发消息给他*, *给她发消息*, *给她发信息*, *给她发条消息*, *发消息给她*, *给他们发消息*, *给他们发信息*, *给他们发条消息*, *给大家发消息*, *给大家发信息*, *给大家发条消息*, *发消息给大家*, *发消息给小*, *发消息给老*, *在群里发*, *傳訊息給媽媽*, *傳訊息給爸爸*, *傳訊息給老婆*, *傳訊息給老公*, *傳訊息給家人*, *傳訊息給朋友*, *傳訊息給同事*, *傳訊息給小*';
 
   @override
   String get routinesMayByRule => '适用于所有智能体的规则允许此操作。';
@@ -10944,7 +10936,7 @@ class WordsZh extends Words {
 
   @override
   String routinesModelChanged(String name, String model) {
-    return '“$name” uses $model now';
+    return '“$name”现在使用 $model';
   }
 
   @override

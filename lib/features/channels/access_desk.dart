@@ -5,7 +5,6 @@ import '../../app/parts/draft.dart';
 import '../../app/parts/loaded.dart';
 import '../../app/services/app_services.dart';
 import '../../local/this_phone.dart';
-import '../agents/parts/changes.dart' show lastingContext;
 import 'channel_logic.dart';
 
 /// What to change in the settings, made from who may write at that moment.

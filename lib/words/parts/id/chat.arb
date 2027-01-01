@@ -244,6 +244,7 @@
   "chatSpeechOffline": "Dikte butuh internet.",
   "chatNotifyOffer": "Dapatkan notifikasi saat {agent} selesai?",
   "chatNotify": "Beri tahu saya",
+  "chatNotifyRoutine": "Dapatkan notifikasi saat rutinitas ini memberi hasil?",
   "chatSaveFile": "Simpan ke file",
   "chatSaved": "Disimpan",
   "chatFileCut": "Ini bagian awalnya. Bagikan file untuk membaca semuanya.",

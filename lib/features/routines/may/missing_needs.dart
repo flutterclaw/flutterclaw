@@ -2,7 +2,7 @@ import 'package:fc_design/fc_design.dart' show FcIcon;
 
 import '../../../app/look/tool_names.dart';
 import '../../../app/look/toolsets.dart';
-import '../../../local/this_phone.dart' show AgentTools;
+import '../../../local/this_phone.dart' show AgentTools, ToolRisk;
 import '../../../words/words.dart';
 import 'may_tool.dart';
 
@@ -13,6 +13,7 @@ final class MissingNeed {
     required this.icon,
     required this.about,
     required this.tools,
+    this.isLikely = true,
   });
 
   final String title;
@@ -21,8 +22,11 @@ final class MissingNeed {
   /// What happens when it is allowed.
   final String about;
 
-  /// One of the phone, or all with which a service is read.
+  /// One of the phone, or all with which a service is used.
   final List<MayTool> tools;
+
+  /// Whether the routine could hardly do its task without it.
+  final bool isLikely;
 
   /// Why allowing it is not enough: there is no account or messenger yet.
   MayLack? get lack => switch (tools) {
@@ -61,20 +65,28 @@ extension MissingNeeds on Words {
             tools: [tool],
           ),
       for (final service in services)
-        // What it may change there is chosen one by one, with its consequence.
+        // What deletes things there is chosen one by one, in the editor.
         if ([
               for (final tool in offered)
                 if (setOf[tool.name] == service &&
-                    !tool.sends &&
+                    !tool.destroys &&
                     tool.lack == null)
                   tool,
             ]
-            case final readers when readers.isNotEmpty)
+            case final wanted when wanted.isNotEmpty)
           MissingNeed(
             title: toolset(service),
             icon: iconOfToolset(service),
-            about: routinesNeedsService,
-            tools: readers,
+            about: routinesMaySend,
+            tools: wanted,
+            // What a service says is only for reading needs no permission, and
+            // many tasks need no more.
+            isLikely: !all.tools.any(
+              (tool) =>
+                  tool.isEnabled &&
+                  tool.descriptor.toolset == service &&
+                  tool.descriptor.risk == ToolRisk.read,
+            ),
           ),
     ];
   }

@@ -1,5 +1,6 @@
 import 'package:fc_design/fc_design.dart';
-import 'package:fc_phone/fc_phone.dart' show PermissionState, PhoneAbility;
+import 'package:fc_phone/fc_phone.dart'
+    show PermissionState, PhoneAbility, SwitchState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/routines/may/guessed_needs.dart';
 import 'package:flutterclaw/local/this_phone.dart';
@@ -26,11 +27,17 @@ AgentTools _tools({bool hasMail = true}) => AgentTools(
     _tool('calendar', 'personal', ToolRisk.control),
     _tool('reminders', 'personal', ToolRisk.control),
     _tool('location', 'personal', ToolRisk.readPrivate),
+    _tool('notifications', 'personal', ToolRisk.readPrivate),
     _tool('email', 'email', ToolRisk.outbound, works: hasMail),
     _tool('send_message', 'messaging', ToolRisk.outbound),
-    _tool('mcp_notion_search', 'mcp-notion', ToolRisk.readPrivate),
-    _tool('mcp_notion_fetch', 'mcp-notion', ToolRisk.readPrivate),
+    // As `McpTool` of the runtime rates them: what says that it only reads needs
+    // no permission, and what says nothing may change something.
+    _tool('mcp_notion_search', 'mcp-notion', ToolRisk.read),
+    _tool('mcp_notion_write', 'mcp-notion', ToolRisk.outbound),
     _tool('mcp_notion_wipe', 'mcp-notion', ToolRisk.control),
+    _tool('mcp_todoist_find', 'mcp-todoist', ToolRisk.outbound),
+    _tool('mcp_todoist_add', 'mcp-todoist', ToolRisk.outbound),
+    _tool('mcp_todoist_drop', 'mcp-todoist', ToolRisk.control),
   ],
 );
 
@@ -174,12 +181,63 @@ void main() {
       expect(allowed(app), isEmpty);
     });
 
-    testWidgets('only reads in a service it speaks of', (tester) async {
+    testWidgets('can use a service it speaks of, except what deletes there', (
+      tester,
+    ) async {
+      final app = await showNew(tester);
+      await write(tester, 'Add my ideas of the day to Todoist');
+      expect(
+        find.descendant(
+          of: mayRow('Todoist'),
+          matching: find.textContaining('without asking you'),
+        ),
+        findsOneWidget,
+      );
+      await tapOn(tester, buttonNamed('Allow and add'));
+      expect(allowed(app), {'mcp_todoist_find', 'mcp_todoist_add'});
+    });
+
+    testWidgets('changes something in a service that it can read anyway only '
+        'when the user turns it on', (tester) async {
       final app = await showNew(tester);
       await write(tester, 'Sum up what is new in Notion');
-      expect(mayRow('Notion'), findsOneWidget);
+      expect(tester.widget<FcSwitchRow>(mayRow('Notion')).value, isFalse);
+      await tapOn(tester, mayRow('Notion'));
       await tapOn(tester, buttonNamed('Allow and add'));
-      expect(allowed(app), {'mcp_notion_search', 'mcp_notion_fetch'});
+      expect(allowed(app), {'mcp_notion_write'});
+    });
+
+    testWidgets('waits for a switch in the settings of the phone', (
+      tester,
+    ) async {
+      const ability = PhoneAbility.notifications;
+      final app = await showNew(
+        tester,
+        prepare: (app) => app.phone
+          ..switches[ability] = SwitchState.off
+          ..setPermission(ability, PermissionState.notAsked)
+          ..userAnswers[ability] = PermissionState.notAsked,
+      );
+      await write(tester, 'Sum up my notifications and my appointments');
+      await tapOn(tester, buttonNamed('Allow and add'));
+      expect(bookOf(app).all.value, isEmpty);
+      final row = mayRow('Notifications of other apps');
+      expect(tester.widget<FcSwitchRow>(row).value, isTrue);
+
+      // The user has turned it on there and comes back.
+      app.phone.switches.remove(ability);
+      app.phone.setPermission(ability, PermissionState.granted);
+      await tester.pumpAndSettle();
+      await tapOn(tester, buttonNamed('Allow and add'));
+      expect(allowed(app), {'calendar', 'notifications'});
+    });
+
+    testWidgets('has no name of an idea that was given up', (tester) async {
+      final app = await showNew(tester, at: listPlace);
+      await tapOn(tester, find.text('Morning briefing'));
+      await typeInto(tester, 'What should it do?', '');
+      await write(tester, 'Water the plants');
+      expect(bookOf(app).all.value.single.name, 'Water the plants');
     });
 
     testWidgets('asks the system at once, and says when it refuses', (

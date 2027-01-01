@@ -36,11 +36,6 @@ extension AgentChanges on PhoneAgents {
   }
 }
 
-/// A context that is still there after the page at [context] was closed, for
-/// what has to be said about it then.
-BuildContext lastingContext(BuildContext context) =>
-    Navigator.of(context).context;
-
 /// Says that something was deleted, and takes it back if the user wants that.
 ///
 /// [trashId] is what the deletion returned: another thing of the same name may be

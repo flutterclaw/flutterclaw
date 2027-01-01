@@ -5499,7 +5499,7 @@ class WordsId extends Words {
 
   @override
   String get chatNotifyRoutine =>
-      'Get a notification when this routine has a result?';
+      'Dapatkan notifikasi saat rutinitas ini memberi hasil?';
 
   @override
   String get chatSaveFile => 'Simpan ke file';
@@ -10365,38 +10365,38 @@ class WordsId extends Words {
       'Beri tahu saya cuaca, janji temu saya, dan yang tersisa dari kemarin. Paling banyak sepuluh baris.';
 
   @override
-  String get routinesExampleTomorrow => 'Tomorrow at a glance';
+  String get routinesExampleTomorrow => 'Sekilas tentang besok';
 
   @override
   String get routinesExampleTomorrowPrompt =>
-      'Tell me what is on tomorrow: my appointments with their times, what I should prepare, and the weather. At most eight lines.';
+      'Beri tahu saya ada apa besok: janji temu saya beserta jamnya, apa yang perlu saya siapkan, dan cuaca. Paling banyak delapan baris.';
 
   @override
-  String get routinesExampleNews => 'News about a topic';
+  String get routinesExampleNews => 'Berita tentang suatu topik';
 
   @override
   String get routinesExampleNewsPrompt =>
-      'Look on the web for news of the last day about my topic. Three lines, with links. If there is nothing new, send nothing.\n\nMy topic: ';
+      'Cari di web berita sehari terakhir tentang topik saya. Tiga baris, dengan tautan. Jika tidak ada yang baru, jangan kirim apa pun.\n\nTopik saya: ';
 
   @override
-  String get routinesExampleNewsTopic => 'Write your topic at the end.';
+  String get routinesExampleNewsTopic => 'Tulis topik Anda di bagian akhir.';
 
   @override
-  String get routinesExampleMail => 'Important email';
+  String get routinesExampleMail => 'Email penting';
 
   @override
   String get routinesExampleMailPrompt =>
-      'Tell me about this email only if it is important: from a person I know, about money, or with a date I must not miss. One line for each. Otherwise send nothing.';
+      'Beri tahu saya tentang email ini hanya jika penting: dari orang yang saya kenal, tentang uang, atau berisi tanggal yang tidak boleh saya lewatkan. Satu baris untuk setiap email. Jika tidak penting, jangan kirim apa pun.';
 
   @override
-  String get routinesExampleMailConnect => 'Needs an email account';
+  String get routinesExampleMailConnect => 'Butuh akun email';
 
   @override
-  String get routinesExamplePage => 'Watch a page or a price';
+  String get routinesExamplePage => 'Pantau halaman atau harga';
 
   @override
   String get routinesExamplePagePrompt =>
-      'Tell me in one or two sentences what changed on this page. For a price, say the old one and the new one.';
+      'Beri tahu saya dalam satu atau dua kalimat apa yang berubah di halaman ini. Untuk harga, sebutkan yang lama dan yang baru.';
 
   @override
   String get routinesExampleReview => 'Tinjauan mingguan';
@@ -10406,14 +10406,14 @@ class WordsId extends Words {
       'Tinjau minggu saya: yang sudah selesai, yang belum selesai, dan yang berikutnya.';
 
   @override
-  String get routinesExampleBills => 'Bills and renewals';
+  String get routinesExampleBills => 'Tagihan dan perpanjangan';
 
   @override
   String get routinesExampleBillsPrompt =>
-      'Look in my calendar, my reminders and my email for bills, subscriptions and contracts that are due or renew this month. A short list with dates and amounts.';
+      'Cari di kalender saya, pengingat saya, dan email saya tagihan, langganan, dan kontrak yang jatuh tempo atau diperpanjang bulan ini. Buat daftar singkat dengan tanggal dan jumlahnya.';
 
   @override
-  String get routinesMoreIdeas => 'More ideas';
+  String get routinesMoreIdeas => 'Ide lainnya';
 
   @override
   String routinesUnable(String machine) {
@@ -10456,10 +10456,10 @@ class WordsId extends Words {
 
   @override
   String get routinesUnheard =>
-      'Its results can’t reach you: notifications are off.';
+      'Hasilnya tidak sampai ke Anda: notifikasi nonaktif.';
 
   @override
-  String get routinesUnheardTurnOn => 'Turn on';
+  String get routinesUnheardTurnOn => 'Aktifkan';
 
   @override
   String get routinesModel => 'Model';
@@ -11270,73 +11270,70 @@ class WordsId extends Words {
   String get routinesMayNeeded => 'Contoh ini membutuhkannya';
 
   @override
-  String get routinesMayProbably => 'Your task probably needs it';
+  String get routinesMayProbably =>
+      'Tugas Anda kemungkinan besar membutuhkannya';
 
   @override
   String get routinesMayNothingYet =>
-      'So far it can’t see your calendar, email or messages.';
+      'Sejauh ini rutinitas belum bisa melihat kalender, email, atau pesan Anda.';
 
   @override
-  String get routinesNeedsTitle => 'What may it do by itself?';
+  String get routinesNeedsTitle => 'Apa yang boleh dilakukannya sendiri?';
 
   @override
   String get routinesNeedsText =>
-      'The task seems to need this. Nobody can give permission while the routine runs.';
+      'Sepertinya tugas ini membutuhkannya. Selagi rutinitas berjalan, tidak ada yang bisa memberi izin.';
 
   @override
-  String get routinesNeedsService =>
-      'It reads there without asking you. What it may change there, you can choose in the routine.';
+  String get routinesNeedsAdd => 'Izinkan dan tambah';
 
   @override
-  String get routinesNeedsAdd => 'Allow and add';
+  String get routinesNeedsSave => 'Izinkan dan simpan';
 
   @override
-  String get routinesNeedsSave => 'Allow and save';
+  String get routinesNeedsAddWithout => 'Tambah saja';
 
   @override
-  String get routinesNeedsAddWithout => 'Add without';
-
-  @override
-  String get routinesNeedsSaveWithout => 'Save without';
+  String get routinesNeedsSaveWithout => 'Simpan saja';
 
   @override
   String get routinesSignsCalendar =>
-      'calendar, calendars, appointment, appointments, meeting, meetings, agenda, my schedule, my day, my week';
+      'kalender*, janji temu, janji saya, janji dengan, janji dokter, rapat, meeting, agenda, pertemuan saya, jadwal saya, jadwalku, jadwal hari ini, jadwal besok, acara saya, hariku, mingguku, jadwal harian saya, jadwal minggu ini, jadwal pekan ini, kegiatan saya, kegiatanku, tinjau minggu saya, rangkum minggu saya, ringkas minggu saya, minggu saya ke depan';
 
   @override
   String get routinesSignsReminders =>
-      'my reminders, reminders list, my tasks, open tasks, task list, to-do list, my to-dos';
+      'pengingat saya, pengingatku, daftar pengingat, tugas saya, tugasku, tugas-tugas saya, tugas yang belum selesai, daftar tugas, to-do list, to do list, todo list, daftar to-do, daftar kerjaan';
 
   @override
   String get routinesSignsContacts =>
-      'my contacts, address book, birthday, birthdays, phone number of';
+      'kontak saya, kontakku, daftar kontak, buku alamat, buku telepon, nomor HP, nomor WA, ulang tahun*, ultah*, nomor telepon';
 
   @override
   String get routinesSignsLocation =>
-      'weather, forecast, umbrella, near me, nearby, around me, where I am, my location, traffic';
+      'cuaca*, payung, hujan, dekat saya, sekitar saya, dekat sini, sekitar sini, di sekitarku, di dekatku, terdekat dari sini, tempat saya berada, di mana saya berada, di mana saya sekarang, lokasi saya, lokasiku, lalu lintas, kemacetan, jalan macet, jalanan macet, macet di, macet tidak, macet nggak, macet gak';
 
   @override
   String get routinesSignsHealth =>
-      'my sleep, slept, heart rate, blood pressure, my weight, my health';
+      'tidur saya, tidurku, lama saya tidur, jam saya tidur, saya tidur tadi malam, saya tidur semalam, detak jantung, tekanan darah, tensi saya, berat badan saya, berat badanku, kesehatan saya, kesehatanku, kualitas tidur';
 
   @override
   String get routinesSignsSteps =>
-      'my steps, steps today, steps I, how far I walked';
+      'langkah saya, langkahku, langkah kaki, langkah hari ini, jumlah langkah, berapa langkah, seberapa jauh saya berjalan, jauh saya berjalan';
 
   @override
-  String get routinesSignsPhotos => 'my photos, latest photos, my pictures';
+  String get routinesSignsPhotos =>
+      'foto saya, foto-foto saya, fotoku, foto terbaru, foto-foto terbaru, foto terakhir, gambar saya';
 
   @override
   String get routinesSignsNotifications =>
-      'my notifications, notifications of other apps';
+      'notifikasi saya, notifikasiku, notifikasi aplikasi lain, notifikasi dari aplikasi, notifikasi aplikasi';
 
   @override
-  String get routinesSignsMail =>
-      'email, emails, e-mail, e-mails, mail, mails, inbox, mailbox';
+  String get routinesSignsMail => 'email*, e-mail*, surel, kotak masuk, inbox';
 
   @override
   String get routinesSignsMessages =>
-      'message to, send a message, write to, WhatsApp, Telegram';
+      'pesan kepada, pesan WA, tulis kepada, WhatsApp, WA, Telegram, pesan ke ab*, pesan ke ad*, pesan ke ag*, pesan ke al*, pesan ke am*, pesan ke an*, pesan ke ar*, pesan ke as*, pesan ke at*, pesan ke ay*, pesan ke b*, pesan ke c*, pesan ke d*, pesan ke ek*, pesan ke el*, pesan ke er*, pesan ke ev*, pesan ke f*, pesan ke ga*, pesan ke gi*, pesan ke gr*, pesan ke ha*, pesan ke he*, pesan ke hi*, pesan ke hu*, pesan ke i*, pesan ke j*, pesan ke k*, pesan ke l*, pesan ke m*, pesan ke na*, pesan ke ni*, pesan ke no*, pesan ke nu*, pesan ke o*, pesan ke pa*, pesan ke pe*, pesan ke pi*, pesan ke pu*, pesan ke r*, pesan ke se*, pesan ke si*, pesan ke su*, pesan ke sh*, pesan ke sy*, pesan ke ta*, pesan ke te*, pesan ke ti*, pesan ke to*, pesan ke tu*, pesan ke u*, pesan ke v*, pesan ke w*, pesan ke y*, pesan ke z*, chat ke ibu, chat ke ayah, chat ke istri, chat ke suami, chat ke teman*, chat ke grup';
 
   @override
   String get routinesMayByRule => 'Aturan untuk semua agen mengizinkan ini.';
@@ -11409,7 +11406,7 @@ class WordsId extends Words {
 
   @override
   String routinesModelChanged(String name, String model) {
-    return '“$name” uses $model now';
+    return '“$name” sekarang memakai $model';
   }
 
   @override

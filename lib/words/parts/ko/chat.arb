@@ -244,6 +244,7 @@
   "chatSpeechOffline": "받아쓰기를 하려면 인터넷 연결이 필요해요.",
   "chatNotifyOffer": "{agent} 에이전트가 끝나면 알림을 받을까요?",
   "chatNotify": "알림 받기",
+  "chatNotifyRoutine": "이 루틴의 결과가 나오면 알림을 받을까요?",
   "chatSaveFile": "파일에 저장",
   "chatSaved": "저장됨",
   "chatFileCut": "앞부분이에요. 전체를 읽으려면 파일을 공유하세요.",

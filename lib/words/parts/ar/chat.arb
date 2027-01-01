@@ -244,6 +244,7 @@
   "chatSpeechOffline": "يحتاج الإملاء إلى الإنترنت.",
   "chatNotifyOffer": "هل تريد إشعارًا عندما ينتهي {agent}؟",
   "chatNotify": "أشعِرني",
+  "chatNotifyRoutine": "هل تريد إشعارًا عندما تكون لهذا الروتين نتيجة؟",
   "chatSaveFile": "حفظ في الملفات",
   "chatSaved": "تم الحفظ",
   "chatFileCut": "هذه بداية الملف. شاركه لقراءته كاملًا.",

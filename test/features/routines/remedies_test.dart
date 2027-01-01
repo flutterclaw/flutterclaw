@@ -130,6 +130,9 @@ void main() {
         find.text('“Prices to Lisbon” uses ${option.name} now'),
         findsOneWidget,
       );
+      // The notice stays when the user leaves the page.
+      app.navigator.go(Destination.routines);
+      await tester.pumpAndSettle();
       await tapOn(tester, find.text('Run again').last);
       expect(bookOf(app).started, ['flights']);
     });

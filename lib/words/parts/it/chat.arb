@@ -244,6 +244,7 @@
   "chatSpeechOffline": "La dettatura richiede internet.",
   "chatNotifyOffer": "Ricevere una notifica quando {agent} ha finito?",
   "chatNotify": "Avvisami",
+  "chatNotifyRoutine": "Ricevere una notifica quando questa routine ha un risultato?",
   "chatSaveFile": "Salva nei file",
   "chatSaved": "Salvato",
   "chatFileCut": "Questo è l’inizio. Condividi il file per leggerlo tutto.",

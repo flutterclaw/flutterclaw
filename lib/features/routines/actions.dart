@@ -24,7 +24,7 @@ mixin RoutineActing<W extends StatefulWidget> on State<W>, Acting<W> {
     bool undoable = true,
   }) async {
     final book = entry.machine.routines!;
-    final routine = _latest(entry);
+    final routine = latestOf(entry);
     final done = await act(
       () => book.setEnabled(routine, enabled: enabled),
       key: 'switch ${entry.key}',
@@ -33,19 +33,23 @@ mixin RoutineActing<W extends StatefulWidget> on State<W>, Acting<W> {
     FcHaptics.toggled();
     if (!undoable) return;
     final words = context.words;
+    // The notice can outlive the page.
+    final after = lastingContext(context);
     showFcNotice(
       context,
       enabled
           ? words.routinesResumedNotice(routine.name)
           : words.routinesPausedNotice(routine.name),
       action: words.appUndo,
-      onAction: () =>
-          setRoutineEnabled(entry, enabled: !enabled, undoable: false),
+      onAction: () => attempt(
+        after,
+        () => book.setEnabled(latestOf(entry), enabled: !enabled),
+      ),
     );
   }
 
   Future<void> runRoutine(RoutineEntry entry) async {
-    final routine = _latest(entry);
+    final routine = latestOf(entry);
     await act(
       () => entry.machine.routines!.run(routine),
       key: 'run ${entry.key}',
@@ -55,7 +59,7 @@ mixin RoutineActing<W extends StatefulWidget> on State<W>, Acting<W> {
 
   /// Ends the run in progress.
   Future<void> stopRoutine(RoutineEntry entry) async {
-    final routine = _latest(entry);
+    final routine = latestOf(entry);
     final words = context.words;
     var wasRunning = false;
     final done = await act(
@@ -78,7 +82,7 @@ mixin RoutineActing<W extends StatefulWidget> on State<W>, Acting<W> {
     final words = context.words;
     // The page may be gone by the time it turns out that it did not work.
     final notices = FcNotices.of(context);
-    final routine = _latest(entry);
+    final routine = latestOf(entry);
     final removal = entry.machine.routines!.remove(routine);
     AppLifecycleListener? life;
     Future<void> finish() async {
@@ -156,15 +160,15 @@ mixin RoutineActing<W extends StatefulWidget> on State<W>, Acting<W> {
         ),
     ];
   }
-
-  /// The routine as the machine says it is now.
-  Routine _latest(RoutineEntry entry) =>
-      entry.machine.routines!.all.value
-          .where(
-            (routine) =>
-                routine.id == entry.routine.id &&
-                routine.agentId == entry.routine.agentId,
-          )
-          .firstOrNull ??
-      entry.routine;
 }
+
+/// The routine as the machine says it is now.
+Routine latestOf(RoutineEntry entry) =>
+    entry.machine.routines!.all.value
+        .where(
+          (routine) =>
+              routine.id == entry.routine.id &&
+              routine.agentId == entry.routine.agentId,
+        )
+        .firstOrNull ??
+    entry.routine;

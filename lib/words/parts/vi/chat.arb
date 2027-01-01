@@ -244,6 +244,7 @@
   "chatSpeechOffline": "Đọc chính tả cần có internet.",
   "chatNotifyOffer": "Nhận thông báo khi {agent} làm xong?",
   "chatNotify": "Báo cho tôi",
+  "chatNotifyRoutine": "Nhận thông báo khi việc tự động này có kết quả?",
   "chatSaveFile": "Lưu vào Tệp",
   "chatSaved": "Đã lưu",
   "chatFileCut": "Đây là phần đầu. Chia sẻ tệp để đọc toàn bộ.",

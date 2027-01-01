@@ -18124,12 +18124,6 @@ abstract class Words {
   /// **'The task seems to need this. Nobody can give permission while the routine runs.'**
   String get routinesNeedsText;
 
-  /// About a service on the internet such as Notion, whose name stands above
-  ///
-  /// In en, this message translates to:
-  /// **'It reads there without asking you. What it may change there, you can choose in the routine.'**
-  String get routinesNeedsService;
-
   /// Button: allows what is switched on above and adds the new routine
   ///
   /// In en, this message translates to:

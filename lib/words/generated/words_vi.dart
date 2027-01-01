@@ -5481,7 +5481,7 @@ class WordsVi extends Words {
 
   @override
   String get chatNotifyRoutine =>
-      'Get a notification when this routine has a result?';
+      'Nhận thông báo khi việc tự động này có kết quả?';
 
   @override
   String get chatSaveFile => 'Lưu vào Tệp';
@@ -10344,38 +10344,38 @@ class WordsVi extends Words {
       'Cho tôi biết thời tiết, lịch hẹn của tôi và những việc còn dở từ hôm qua. Tối đa mười dòng.';
 
   @override
-  String get routinesExampleTomorrow => 'Tomorrow at a glance';
+  String get routinesExampleTomorrow => 'Ngày mai có gì';
 
   @override
   String get routinesExampleTomorrowPrompt =>
-      'Tell me what is on tomorrow: my appointments with their times, what I should prepare, and the weather. At most eight lines.';
+      'Cho tôi biết ngày mai có gì: lịch hẹn của tôi kèm giờ, những gì tôi nên chuẩn bị và thời tiết. Tối đa tám dòng.';
 
   @override
-  String get routinesExampleNews => 'News about a topic';
+  String get routinesExampleNews => 'Tin tức về một chủ đề';
 
   @override
   String get routinesExampleNewsPrompt =>
-      'Look on the web for news of the last day about my topic. Three lines, with links. If there is nothing new, send nothing.\n\nMy topic: ';
+      'Tìm trên mạng tin tức trong một ngày qua về chủ đề của tôi. Ba dòng, kèm liên kết. Nếu không có gì mới thì đừng gửi gì.\n\nChủ đề của tôi: ';
 
   @override
-  String get routinesExampleNewsTopic => 'Write your topic at the end.';
+  String get routinesExampleNewsTopic => 'Viết chủ đề của bạn ở cuối.';
 
   @override
-  String get routinesExampleMail => 'Important email';
+  String get routinesExampleMail => 'Email quan trọng';
 
   @override
   String get routinesExampleMailPrompt =>
-      'Tell me about this email only if it is important: from a person I know, about money, or with a date I must not miss. One line for each. Otherwise send nothing.';
+      'Chỉ báo cho tôi về email này nếu nó quan trọng: từ người tôi quen, về tiền bạc, hoặc có ngày tôi không được bỏ lỡ. Mỗi email một dòng. Nếu không thì đừng gửi gì.';
 
   @override
-  String get routinesExampleMailConnect => 'Needs an email account';
+  String get routinesExampleMailConnect => 'Cần có tài khoản email';
 
   @override
-  String get routinesExamplePage => 'Watch a page or a price';
+  String get routinesExamplePage => 'Theo dõi một trang hoặc mức giá';
 
   @override
   String get routinesExamplePagePrompt =>
-      'Tell me in one or two sentences what changed on this page. For a price, say the old one and the new one.';
+      'Cho tôi biết trang này đã thay đổi gì, trong một hoặc hai câu. Nếu là giá, hãy nêu giá cũ và giá mới.';
 
   @override
   String get routinesExampleReview => 'Tổng kết tuần';
@@ -10385,14 +10385,14 @@ class WordsVi extends Words {
       'Nhìn lại tuần của tôi: tôi đã làm xong gì, còn gì dở dang và sắp tới có gì.';
 
   @override
-  String get routinesExampleBills => 'Bills and renewals';
+  String get routinesExampleBills => 'Hóa đơn và gia hạn';
 
   @override
   String get routinesExampleBillsPrompt =>
-      'Look in my calendar, my reminders and my email for bills, subscriptions and contracts that are due or renew this month. A short list with dates and amounts.';
+      'Xem lịch của tôi, lời nhắc của tôi và email của tôi để tìm hóa đơn, gói đăng ký và hợp đồng đến hạn hoặc gia hạn trong tháng này. Lập danh sách ngắn kèm ngày và số tiền.';
 
   @override
-  String get routinesMoreIdeas => 'More ideas';
+  String get routinesMoreIdeas => 'Ý tưởng khác';
 
   @override
   String routinesUnable(String machine) {
@@ -10435,10 +10435,10 @@ class WordsVi extends Words {
 
   @override
   String get routinesUnheard =>
-      'Its results can’t reach you: notifications are off.';
+      'Kết quả không đến được với bạn: thông báo đang tắt.';
 
   @override
-  String get routinesUnheardTurnOn => 'Turn on';
+  String get routinesUnheardTurnOn => 'Bật';
 
   @override
   String get routinesModel => 'Mô hình';
@@ -11242,73 +11242,70 @@ class WordsVi extends Words {
   String get routinesMayNeeded => 'Ví dụ này cần quyền này';
 
   @override
-  String get routinesMayProbably => 'Your task probably needs it';
+  String get routinesMayProbably => 'Nhiệm vụ của bạn có lẽ cần quyền này';
 
   @override
   String get routinesMayNothingYet =>
-      'So far it can’t see your calendar, email or messages.';
+      'Hiện giờ việc này chưa xem được lịch, email hay tin nhắn của bạn.';
 
   @override
-  String get routinesNeedsTitle => 'What may it do by itself?';
+  String get routinesNeedsTitle => 'Việc này được tự làm những gì?';
 
   @override
   String get routinesNeedsText =>
-      'The task seems to need this. Nobody can give permission while the routine runs.';
+      'Có vẻ nhiệm vụ cần quyền này. Khi việc tự động đang chạy, không có ai để cho phép.';
 
   @override
-  String get routinesNeedsService =>
-      'It reads there without asking you. What it may change there, you can choose in the routine.';
+  String get routinesNeedsAdd => 'Cho phép và thêm';
 
   @override
-  String get routinesNeedsAdd => 'Allow and add';
+  String get routinesNeedsSave => 'Cho phép và lưu';
 
   @override
-  String get routinesNeedsSave => 'Allow and save';
+  String get routinesNeedsAddWithout => 'Chỉ thêm';
 
   @override
-  String get routinesNeedsAddWithout => 'Add without';
-
-  @override
-  String get routinesNeedsSaveWithout => 'Save without';
+  String get routinesNeedsSaveWithout => 'Chỉ lưu';
 
   @override
   String get routinesSignsCalendar =>
-      'calendar, calendars, appointment, appointments, meeting, meetings, agenda, my schedule, my day, my week';
+      'lịch hẹn, lich hen, lịch của tôi, lich cua toi, lịch làm việc, lich lam viec, lịch họp, lich hop, lịch hôm nay, lich hom nay, lịch ngày mai, lich ngay mai, lịch tuần này, lich tuan nay, lịch trình của tôi, lich trinh cua toi, cuộc hẹn, cuoc hen, cuộc họp, cuoc hop, buổi họp, buoi hop, họp hôm nay, họp ngày mai, cuộc gặp, cuoc gap, ngày của tôi, ngay cua toi, tuần của tôi, tuan cua toi, calendar, Google Calendar';
 
   @override
   String get routinesSignsReminders =>
-      'my reminders, reminders list, my tasks, open tasks, task list, to-do list, my to-dos';
+      'lời nhắc của tôi, loi nhac cua toi, các lời nhắc, cac loi nhac, danh sách lời nhắc, danh sach loi nhac, việc cần làm của tôi, viec can lam cua toi, việc cần làm hôm nay, viec can lam hom nay, việc chưa làm, viec chua lam, nhiệm vụ của tôi, nhiem vu cua toi, to-do list, to do list, danh sách việc cần làm, danh sach viec can lam, danh sách việc của tôi, danh sach viec cua toi, danh sách công việc của tôi, danh sach cong viec cua toi, danh sách công việc cần làm, danh sach cong viec can lam';
 
   @override
   String get routinesSignsContacts =>
-      'my contacts, address book, birthday, birthdays, phone number of';
+      'danh bạ, danh ba, liên hệ của tôi, lien he cua toi, sinh nhật, sinh nhat, số điện thoại của, so dien thoai cua, số di động của, so di dong cua';
 
   @override
   String get routinesSignsLocation =>
-      'weather, forecast, umbrella, near me, nearby, around me, where I am, my location, traffic';
+      'thời tiết, thoi tiet, trời mưa, troi mua, có mưa, mang ô, mang dù, gần tôi, gần chỗ tôi, quanh đây, quanh day, quanh tôi, quanh toi, xung quanh tôi, xung quanh toi, tôi đang ở đâu, toi dang o dau, nơi tôi đang ở, noi toi dang o, chỗ tôi đang ở, cho toi dang o, vị trí của tôi, vi tri cua toi, kẹt xe, ket xe, tắc đường, tac duong, mưa không, mua khong, sắp mưa, sap mua, tình hình giao thông, tinh hinh giao thong, giao thông hôm nay, giao thong hom nay, giao thông trên đường, giao thong tren duong';
 
   @override
   String get routinesSignsHealth =>
-      'my sleep, slept, heart rate, blood pressure, my weight, my health';
+      'giấc ngủ, giac ngu, tôi đã ngủ, toi da ngu, tôi ngủ được, toi ngu duoc, tôi ngủ bao lâu, toi ngu bao lau, tôi ngủ mấy tiếng, toi ngu may tieng, nhịp tim, nhip tim, huyết áp, huyet ap, cân nặng của tôi, can nang cua toi, sức khỏe của tôi, suc khoe cua toi, sức khoẻ của tôi';
 
   @override
   String get routinesSignsSteps =>
-      'my steps, steps today, steps I, how far I walked';
+      'bước chân, buoc chan, số bước, so buoc, bao nhiêu bước, bao nhieu buoc, tôi đi bộ được, toi di bo duoc, tôi đã đi bộ, toi da di bo, tôi đi bộ bao xa, toi di bo bao xa';
 
   @override
-  String get routinesSignsPhotos => 'my photos, latest photos, my pictures';
+  String get routinesSignsPhotos =>
+      'ảnh của tôi, hình của tôi, hinh cua toi, hình ảnh của tôi, hinh anh cua toi, ảnh mới nhất, ảnh gần đây, ảnh tôi chụp, ảnh tôi vừa chụp, hình mới nhất, hinh moi nhat, hình tôi chụp, hinh toi chup, ảnh trong máy';
 
   @override
   String get routinesSignsNotifications =>
-      'my notifications, notifications of other apps';
+      'thông báo của tôi, thong bao cua toi, thông báo của ứng dụng khác, thong bao cua ung dung khac, thông báo của các ứng dụng khác, thong bao cua cac ung dung khac, thông báo của các ứng dụng, thong bao cua cac ung dung, thông báo từ ứng dụng khác, thong bao tu ung dung khac, thông báo từ các ứng dụng, thong bao tu cac ung dung';
 
   @override
   String get routinesSignsMail =>
-      'email, emails, e-mail, e-mails, mail, mails, inbox, mailbox';
+      'email, emails, e-mail, mail, hộp thư, hop thu, thư điện tử, thu dien tu';
 
   @override
   String get routinesSignsMessages =>
-      'message to, send a message, write to, WhatsApp, Telegram';
+      'nhắn cho a*, nhắn cho á*, nhắn cho ba*, nhắn cho bà*, nhắn cho bá*, nhắn cho bé*, nhắn cho bố*, nhắn cho bạ*, nhắn cho bả*, nhắn cho bì*, nhắn cho bí*, nhắn cho c*, nhắn cho d*, nhắn cho đ*, nhắn cho g*, nhắn cho h*, nhắn cho k*, nhắn cho l*, nhắn cho n*, nhắn cho o*, nhắn cho ô*, nhắn cho ố*, nhắn cho p*, nhắn cho q*, nhắn cho s*, nhắn cho th*, nhắn cho tr*, nhắn cho tu*, nhắn cho tú*, nhắn cho tâ*, nhắn cho u*, nhắn cho ú*, nhắn cho v*, nhắn cho x*, nhắn cho y*, nhắn cho mẹ*, nhắn cho má*, nhắn cho mai*, nhắn cho mọi*, nhắn cho my*, nhắn tin cho a*, nhắn tin cho á*, nhắn tin cho ba*, nhắn tin cho bà*, nhắn tin cho bá*, nhắn tin cho bé*, nhắn tin cho bố*, nhắn tin cho bạ*, nhắn tin cho bả*, nhắn tin cho bì*, nhắn tin cho bí*, nhắn tin cho c*, nhắn tin cho d*, nhắn tin cho đ*, nhắn tin cho g*, nhắn tin cho h*, nhắn tin cho k*, nhắn tin cho l*, nhắn tin cho n*, nhắn tin cho o*, nhắn tin cho ô*, nhắn tin cho ố*, nhắn tin cho p*, nhắn tin cho q*, nhắn tin cho s*, nhắn tin cho th*, nhắn tin cho tr*, nhắn tin cho tu*, nhắn tin cho tú*, nhắn tin cho tâ*, nhắn tin cho u*, nhắn tin cho ú*, nhắn tin cho v*, nhắn tin cho x*, nhắn tin cho y*, nhắn tin cho mẹ*, nhắn tin cho má*, nhắn tin cho mai*, nhắn tin cho mọi*, nhắn tin cho my*, nhan tin cho me, nhan tin cho bo, nhan tin cho vo, nhan tin cho chong, nhan tin cho ban, nhan tin cho nhom, WhatsApp, Telegram';
 
   @override
   String get routinesMayByRule =>
@@ -11382,7 +11379,7 @@ class WordsVi extends Words {
 
   @override
   String routinesModelChanged(String name, String model) {
-    return '“$name” uses $model now';
+    return '“$name” giờ dùng $model';
   }
 
   @override

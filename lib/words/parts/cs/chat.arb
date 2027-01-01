@@ -244,6 +244,7 @@
   "chatSpeechOffline": "Diktování vyžaduje internet.",
   "chatNotifyOffer": "Chcete oznámení, až {agent} skončí?",
   "chatNotify": "Upozornit mě",
+  "chatNotifyRoutine": "Chcete oznámení, až bude mít tato rutina výsledek?",
   "chatSaveFile": "Uložit do souborů",
   "chatSaved": "Uloženo",
   "chatFileCut": "Tohle je jen začátek. Celý soubor si přečtete, když ho budete sdílet.",

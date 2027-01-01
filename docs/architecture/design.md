@@ -175,7 +175,8 @@ something is missing here.
   there to answer when the routine runs. What an example needs, or what the words of the task speak of (word lists in
   `routines.arb`, for each language), stands first there. If some of it is not allowed when the routine is saved, one
   question lists it with what each permission means: *Allow and add*, or *Add without*. Closing it saves nothing. The
-  words only decide what is asked, never what is allowed, and a service that is named is offered for reading alone.
+  words only decide what is asked, never what is allowed, and a service that is named is
+  offered without the tools that say they delete things. It is off when some of its tools only read, which needs no permission.
   The permission for notifications is asked for after the first routine is saved.
   *Files* shows the folder of an agent. A text that is shown as a whole can be written in; it is
   saved like the personality, when the user is done, leaves or puts the app away. The agent writes

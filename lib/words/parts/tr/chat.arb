@@ -244,6 +244,7 @@
   "chatSpeechOffline": "Dikte için internet gerekiyor.",
   "chatNotifyOffer": "{agent} işini bitirince bildirim almak ister misiniz?",
   "chatNotify": "Bana bildir",
+  "chatNotifyRoutine": "Bu rutin sonuç verdiğinde bildirim almak ister misiniz?",
   "chatSaveFile": "Dosyalara kaydet",
   "chatSaved": "Kaydedildi",
   "chatFileCut": "Yalnızca baş kısmı gösteriliyor. Tamamını okumak için dosyayı paylaşın.",
