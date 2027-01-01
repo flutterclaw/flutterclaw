@@ -6,6 +6,7 @@ import '../../api/channel.dart';
 import '../../api/cron.dart';
 import '../../api/host.dart';
 import '../../kernel/kernel.dart';
+import '../../tools/agent/routine_names.dart';
 import '../../tools/policy/session_state.dart' show hasReadStrangers;
 import '../delivery/owners_chat.dart';
 
@@ -15,6 +16,9 @@ String cronNoticeId(String jobId) => 'cron-$jobId';
 
 /// That something else has switched a job on or off, next to its last result.
 String cronStateNoticeId(String jobId) => '${cronNoticeId(jobId)}#state';
+
+/// That a job may not use what it needs, next to its result.
+String cronMissingNoticeId(String jobId) => '${cronNoticeId(jobId)}#missing';
 
 /// Shows a notification about [job]; it replaces the one before.
 void showCronNotice(Kernel kernel, NoticeKind kind, CronJob job, String body) =>
@@ -58,6 +62,45 @@ void tellSwitchedByRun(Kernel kernel, CronJob job, String sessionId) {
     ),
   );
 }
+
+/// The message for the chat of the owner that [job] was refused [tools], or null
+/// when its results go elsewhere.
+OutgoingMessage? missingMessage(
+  Kernel kernel,
+  CronJob job,
+  List<String> tools,
+) {
+  final target = job.deliver;
+  if (target == null || !isOwnersTarget(kernel, target)) return null;
+  return OutgoingMessage(
+    target: target,
+    text: kernel.say(
+      '{name} needs your OK to use: {tools}. Allow it on the page of the routine '
+      'in the app, or write to me that it may.',
+      {'name': job.name, 'tools': _wordsFor(kernel, tools)},
+    ),
+    isApproved: goesWhereOwnerChose(kernel, job),
+  );
+}
+
+/// The same as a notification, which opens the page of the routine.
+void showMissing(Kernel kernel, CronJob job, List<String> tools) =>
+    kernel.host.notifier.show(
+      HostNotice(
+        kind: NoticeKind.failure,
+        id: cronMissingNoticeId(job.id),
+        agentId: job.agentId,
+        title: job.name,
+        body: kernel.say(
+          'It needs your OK to use: {tools}. Tap here to allow it.',
+          {'tools': _wordsFor(kernel, tools)},
+        ),
+      ),
+    );
+
+String _wordsFor(Kernel kernel, List<String> tools) => kernel.say.list([
+  for (final tool in tools) RoutineNames.wordFor(tool, kernel.say),
+]);
 
 /// Whether the results of [job] go to a chat that the owner chose. Whoever may
 /// write to an agent can make routines for their own chat, which is no word of

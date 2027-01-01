@@ -9,6 +9,7 @@ import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../host_tool.dart';
 import '../tool_traits.dart';
+import 'missing_permissions.dart';
 import 'surface_policy.dart';
 import 'tool_policy.dart';
 
@@ -107,6 +108,7 @@ final class NamedTools {
         ];
         taken.removeAll([for (final tool in added) tool.name]);
         _give(job, added, given);
+        if (added.isNotEmpty) MissingPermissions(_kernel).decided(job.id);
         _note(job.id, given, taken);
       });
 

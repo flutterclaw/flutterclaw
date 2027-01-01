@@ -1,6 +1,7 @@
 import '../../api/cron.dart';
 import '../../api/host.dart';
 import '../../kernel/kernel.dart';
+import '../../tools/policy/missing_permissions.dart';
 import '../shared/text.dart';
 import 'cron_chain.dart';
 import 'cron_news.dart';
@@ -67,6 +68,7 @@ CronJob planWaiting(Kernel kernel, CronJob job) {
   // An answer that goes to a chat is read there.
   final isForApp = result.status == CronResult.ok && job.deliver == null;
   final news = CronNews.of(kernel, job, run, result, settled);
+  var missing = const <String>[];
   final saved = kernel.store.transaction(() {
     if (result.isFailure || result.isSuccess) cron.forgetFailures(job.id);
     cron
@@ -91,6 +93,14 @@ CronJob planWaiting(Kernel kernel, CronJob job) {
     );
     news.send(kernel, saved);
     CronTrouble.write(kernel, job.id, news.noted(settled.trouble));
+    if (!settled.isRetry) {
+      missing = MissingPermissions(kernel).takeNew(saved);
+      if (missing.isNotEmpty) {
+        if (missingMessage(kernel, saved, missing) case final message?) {
+          kernel.deliveries.enqueueNow(message, sessionId: saved.lastSessionId);
+        }
+      }
+    }
     return saved;
   });
   return (
@@ -100,6 +110,10 @@ CronJob planWaiting(Kernel kernel, CronJob job) {
         showCronNotice(kernel, NoticeKind.routine, saved, summary);
       } else {
         news.show(kernel, saved);
+      }
+      if (missing.isNotEmpty) {
+        showMissing(kernel, saved, missing);
+        if (saved.deliver != null) kernel.deliveries.flush();
       }
     },
   );

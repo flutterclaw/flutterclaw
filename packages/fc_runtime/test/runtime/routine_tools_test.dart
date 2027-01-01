@@ -202,4 +202,123 @@ void main() {
     expect(card, contains('May use without asking: My notes'));
     expect(cron().jobs().single.toolsets, ['all', 'mcp-notion_1']);
   });
+
+  group('a permission that was forgotten', () {
+    late FakeChannels channels;
+
+    setUp(() async {
+      phone.runtime.attachChannels(channels = FakeChannels());
+      await phone.runtime.config.patch({
+        'channels': {
+          'telegram': {
+            'owners': ['7'],
+          },
+        },
+      });
+    });
+
+    test('is named when the routine is made, if the task needs it', () async {
+      final (:card, :answer) = await manage({
+        'action': 'create',
+        'schedule': 'every day at 8am',
+        'prompt': 'Tell me what is in my Calendar',
+      });
+      expect(card, isNull);
+      expect(answer, contains('may not use calendar yet'));
+      expect(answer, contains('enabled_toolsets ["calendar"]'));
+      final id = cron().jobs().single.id;
+      final changed = await manage({
+        'action': 'update',
+        'job_id': id,
+        'enabled_toolsets': ['calendar'],
+      });
+      expect(changed.answer, isNot(contains('may not use')));
+    });
+
+    test('also when the agent has just used it in this chat', () async {
+      phone.model
+        ..calls('health')
+        ..says('You slept well.');
+      final asked = await phone.submit('How did I sleep?');
+      await phone.runtime.interactions.approve(
+        (await phone.next<PromptOpened>()).prompt.id,
+        ApprovalChoice.once,
+        by: Principal.owner,
+      );
+      await phone.endOf(asked);
+      final (card: _, :answer) = await manage({
+        'action': 'create',
+        'schedule': 'every day at 8am',
+        'prompt': 'Say how I slept',
+      });
+      expect(answer, contains('may not use health yet'));
+    });
+
+    Future<void> runOnce(CronJob job, {List<String> tools = const []}) async {
+      tools.forEach(phone.model.calls);
+      phone.model.says('I could not look.');
+      final run = await cron().trigger(
+        job.id,
+        requestId: 'x${requests++}',
+        by: Principal.owner,
+      );
+      await phone.until(
+        () =>
+            cron().runs(job.id).firstWhere((it) => it.id == run.id).status !=
+            'running',
+      );
+      await phone.until(() => phone.runtime.deliveries.open.isEmpty);
+    }
+
+    Future<CronJob> day() => cron().create(
+      const CronDraft(
+        agentId: 'default',
+        name: 'Day',
+        prompt: 'Tell me what comes',
+        schedule: RunEvery(Duration(days: 1)),
+        deliver: DeliveryTarget(channel: 'telegram', chatId: '7'),
+      ),
+      by: Principal.owner,
+    );
+    Iterable<String> sent() => channels.sent.map((message) => message.text);
+
+    test('is told once, with the way to allow it', () async {
+      final job = await day();
+      await runOnce(job, tools: ['calendar']);
+      expect(sent().last, startsWith('Day needs your OK to use: calendar.'));
+      final notice = phone.host.notifier.visible['cron-${job.id}#missing']!;
+      expect(notice.body, startsWith('It needs your OK to use: calendar.'));
+      expect(notice.sessionId, isNull, reason: 'it opens the routine');
+
+      await runOnce(job, tools: ['calendar']);
+      expect(sent().where((text) => text.contains('needs your OK')).length, 1);
+      await runOnce(job, tools: ['calendar', 'health']);
+      expect(sent().last, startsWith('Day needs your OK to use: health data.'));
+    });
+
+    test('is nothing that the user has taken away', () async {
+      final job = await day();
+      await cron().save(
+        cron().find(job.id)!.copyWith(toolsets: ['all', 'calendar']),
+      );
+      await phone.runtime.tools.removeRule(
+        phone.runtime.tools.rules().single.id,
+      );
+      await runOnce(job, tools: ['calendar']);
+      expect(sent(), ['I could not look.']);
+    });
+
+    test('is not asked for when a stranger may want it', () async {
+      phone.runtime.tools.register(
+        FakeTool('read_page', hasUntrustedOutput: true),
+      );
+      final job = await day();
+      await runOnce(job, tools: ['read_page', 'calendar']);
+      expect(sent(), ['I could not look.']);
+      expect(
+        phone.host.notifier.visible.keys,
+        isNot(contains('cron-${job.id}#missing')),
+      );
+    });
+  });
 }

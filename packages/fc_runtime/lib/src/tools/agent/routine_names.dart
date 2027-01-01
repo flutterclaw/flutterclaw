@@ -2,12 +2,15 @@ import 'package:fc_core/fc_core.dart';
 
 import '../../api/cron.dart';
 import '../../api/mcp_server.dart';
+import '../../api/principal.dart';
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../../mcp/mcp_settings.dart';
 import '../policy/named_tools.dart';
+import '../policy/routine_recipients.dart' show namesInTask;
 import '../policy/surface_resolver.dart' show everyToolset;
 import '../policy/tool_policy.dart';
+import '../policy/tool_rules.dart';
 import '../text_window.dart';
 import '../tool_traits.dart';
 
@@ -123,6 +126,44 @@ final class RoutineNames {
       if (names.contains(tool.name) && NamedTools.isGivenBySet(tool)) tool.name,
   ];
 
+  /// The tools that [job] most likely needs and may not use: those its task names,
+  /// and those the agent has used in [sessionId], where the user asked for it. All
+  /// the others are not worth a word, or an agent would ask for everything.
+  List<String> missingFor(CronJob job, String? sessionId, Phrases say) {
+    final agent = _kernel.agents.find(job.agentId);
+    final used = {
+      if (agent != null && sessionId != null)
+        for (final call in _kernel.store.transcript.begunCalls(sessionId))
+          ?_kernel.toolBox
+              .match(call, agent: agent, by: Principal.owner)
+              .match
+              ?.tool
+              .name,
+    };
+    final rules = ToolRules.parse(_kernel.config.value('approvals.tools'));
+    final allowed = {
+      for (final rule in _kernel.store.rules.all(agentId: job.agentId))
+        if (rule.routineId == null || rule.routineId == job.id) rule.toolName,
+    };
+    final named = NamedTools(_kernel);
+    return [
+      for (final tool in _toolsOf(job.agentId))
+        if (NamedTools.isGivenBySet(tool) &&
+            !allowed.contains(tool.name) &&
+            rules.effectOn(tool.descriptor) == null &&
+            !(agent?.disabledToolsets.contains(tool.descriptor.toolset) ??
+                false) &&
+            !NamedTools.isNamedIn(job.toolsets ?? const [], tool) &&
+            !named.isTakenAway(job.id, tool.name) &&
+            (used.contains(tool.name) ||
+                {
+                  tool.name,
+                  wordFor(tool.name, say),
+                }.any((word) => namesInTask(word, job.prompt))))
+          tool.name,
+    ]..sort();
+  }
+
   /// [names] in words for the card of a routine.
   String shown(List<String> names, Phrases say) {
     final titles = {
@@ -135,7 +176,7 @@ final class RoutineNames {
           if (titles[name] case final title?)
             title
           else
-            for (final part in _partsOf(name)) _wordFor(part, say),
+            for (final part in _partsOf(name)) wordFor(part, say),
       }.join(', '),
       500,
     );
@@ -151,7 +192,8 @@ final class RoutineNames {
               tool.name,
         ];
 
-  static String _wordFor(String name, Phrases say) => switch (name) {
+  /// What people call [name], the id of a tool or a toolset.
+  static String wordFor(String name, Phrases say) => switch (name) {
     'calendar' => say('calendar'),
     'contacts' => say('contacts'),
     'reminders' => say('reminders'),
@@ -160,6 +202,7 @@ final class RoutineNames {
     'activity' => say('steps and movement'),
     'messaging' || 'send_message' => say('messaging'),
     'email' => say('email'),
+    'screen' => say('other apps'),
     _ => name,
   };
 }

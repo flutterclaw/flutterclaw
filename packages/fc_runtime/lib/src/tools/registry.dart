@@ -29,6 +29,7 @@ import 'pipeline/arguments.dart';
 import 'pipeline/parallel.dart';
 import 'pipeline/result_shaper.dart';
 import 'pipeline/tool_executor.dart';
+import 'policy/missing_permissions.dart';
 import 'policy/named_tools.dart';
 import 'policy/session_state.dart';
 import 'policy/tool_policy.dart';
@@ -314,6 +315,7 @@ final class LocalTools implements ToolService, ToolBox {
         )
         .firstOrNull;
     if (rule.site == null) _named.allowed(job.id, rule.toolName);
+    MissingPermissions(_kernel).decided(job.id);
     if (known() case final there?) return there;
     _kernel.store.rules.add(rule);
     _kernel

@@ -379,7 +379,10 @@ final class ToolPolicy {
               isByName && _hasNames(tool, agent.id, routineId))) {
         return const CallNeedsLookUp();
       }
-      return CallRefused(RoutineRecipients.notAllowed(tool.name));
+      return CallRefused(
+        RoutineRecipients.notAllowed(tool.name),
+        missing: tool.name,
+      );
     }
 
     final isForRoutine = isAllowedInRoutine || _isNamedForRoutine(tool, origin);

@@ -446,6 +446,7 @@ final class CronjobTool extends Tool
           saved,
           'Changed',
           context.say('Changed: {name}', {'name': job.name}),
+          missing: _names.missingFor(saved, context.sessionId, context.say),
         );
       case 'pause':
         return _saved(
@@ -538,6 +539,7 @@ final class CronjobTool extends Tool
       job,
       'Created',
       context.say('Created: {name}', {'name': job.name}),
+      missing: _names.missingFor(job, context.sessionId, context.say),
     );
   }
 
@@ -617,15 +619,25 @@ final class CronjobTool extends Tool
           );
   }
 
-  static ToolResult _saved(CronJob job, String verb, String summary) =>
-      ToolResult(
-        text: [
-          '$verb: ${canonicalJson(cronjobView(job))}',
-          if (job.schedule case RunWhen(trigger: WebhookCame()))
-            'The address and the key for it are on the page of the routine in '
-                'the app. Only the user can see them.',
-        ].join('\n'),
-        summary: summary,
-        data: {'job_id': job.id},
-      );
+  static ToolResult _saved(
+    CronJob job,
+    String verb,
+    String summary, {
+    List<String> missing = const [],
+  }) => ToolResult(
+    text: [
+      '$verb: ${canonicalJson(cronjobView(job))}',
+      if (job.schedule case RunWhen(trigger: WebhookCame()))
+        'The address and the key for it are on the page of the routine in '
+            'the app. Only the user can see them.',
+      if (missing.isNotEmpty)
+        'A run may not use ${missing.join(', ')} yet, and nobody can be asked '
+            'then. If the task needs it, call update now with job_id '
+            '"${job.id}" and enabled_toolsets '
+            '${canonicalJson([...?job.toolsets, ...missing])}: the user '
+            'allows it on the card of that call.',
+    ].join('\n'),
+    summary: summary,
+    data: {'job_id': job.id},
+  );
 }

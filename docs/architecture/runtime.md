@@ -836,6 +836,14 @@ have failed. `cron.trouble.<id>` in `meta` keeps what a job knows of its failure
 - **A run that was cut off** by the end of the app or by heat is not tried again, because nobody knows what was done. It is told like a
   failure. What the user stops is not.
 
+### A permission that is missing
+
+Nobody can be asked while a run goes on. So `cronjob_manage` says when a routine is made or changed which tools its runs may
+not use yet, but only those that its task names or that the agent has used in this chat. What a run is refused for want of a
+permission is noted (`MissingPermissions`, `cron.missing.<id>` in `meta`) and told with its end: a notification that opens the page of the
+routine, and a message in the chat of the owner that gets the results. Each tool once, until the user has decided about the tools of
+this routine. Nothing is told of what the user has taken away, and nothing after text of others, which may be what wants it.
+
 ### What starts because something happened
 
 `RunWhen` is the schedule of a job that waits for a `CronTrigger`. `CronTriggers` notices what happens, and nothing else

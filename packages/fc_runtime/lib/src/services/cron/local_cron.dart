@@ -15,6 +15,7 @@ import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
 import '../../tools/addresses/routine_pages.dart';
 import '../../tools/net/safe_http.dart';
+import '../../tools/policy/missing_permissions.dart';
 import '../../tools/policy/named_tools.dart';
 import 'chat_reminders.dart';
 import 'cron_alarm.dart';
@@ -224,6 +225,7 @@ final class LocalCron implements CronService, CronTriggerHost {
       ..write(EarlierRuns.keyOf(id), null)
       ..write(NamedTools.keyOf(id), null)
       ..write(CronTrouble.keyOf(id), null)
+      ..write(MissingPermissions.keyOf(id), null)
       ..write(RoutinePages.keyOf(id), null);
     triggers.edited(job, startsOver: true);
     changed(job);
@@ -258,7 +260,8 @@ final class LocalCron implements CronService, CronTriggerHost {
     if (_kernel.store.cron.markRead(id)) changed(job);
     _kernel.host.notifier
       ..dismiss(cronNoticeId(id))
-      ..dismiss(cronStateNoticeId(id));
+      ..dismiss(cronStateNoticeId(id))
+      ..dismiss(cronMissingNoticeId(id));
   }
 
   @override
