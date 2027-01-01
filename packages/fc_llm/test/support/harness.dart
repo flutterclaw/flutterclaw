@@ -123,6 +123,7 @@ LlmRequest ask(
   int? maxOutputTokens,
   double? temperature,
   CachePacing pacing = CachePacing.machine,
+  LlmPurpose purpose = LlmPurpose.turn,
 }) => LlmRequest(
   models: models,
   system: system,
@@ -134,6 +135,7 @@ LlmRequest ask(
   maxOutputTokens: maxOutputTokens,
   temperature: temperature,
   pacing: pacing,
+  purpose: purpose,
 );
 
 /// A router whose waits take no time and are written down.

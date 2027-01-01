@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_llm/src/router/retry_policy.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:test/test.dart';
@@ -90,14 +92,100 @@ void main() {
       expect(h.waits.last, greaterThan(h.waits.first));
     });
 
-    test('end after three attempts', () async {
+    test('end after three attempts for what can be done without', () async {
       one.fallback = (_) => _overloaded;
-      final outcome = await harness().run(ask(const [_first]));
+      final outcome = await harness().run(
+        ask(const [_first], purpose: LlmPurpose.title),
+      );
       expect(outcome.error.failure, LlmFailure.overloaded);
       expect(outcome.error.provider, 'one');
       expect(outcome.error.model, 'model-a');
       expect(outcome.events.whereType<LlmCompleted>(), isEmpty);
       expect(one.seen, hasLength(3));
+    });
+
+    group('are waited out when nobody else can answer', () {
+      final cases = {
+        'a limit that says when it ends': _error(
+          429,
+          'Rate limit reached for tokens per minute',
+          headers: {'retry-after': '45'},
+        ),
+        'a limit that does not': _error(
+          429,
+          'Rate limit reached for tokens per minute',
+        ),
+        'an overloaded provider': _error(529, 'Overloaded'),
+        'a broken provider': _error(500, 'Oops'),
+      };
+      for (final MapEntry(key: name, value: reply) in cases.entries) {
+        for (final isForeground in [true, false]) {
+          test('$name, ${isForeground ? 'watched' : 'unwatched'}', () async {
+            final h = harness(
+              environment: TestEnvironment(isForeground: isForeground),
+            );
+            final start = h.clock.now();
+            one.fallback = (_) =>
+                h.clock.now().difference(start) >= const Duration(seconds: 40)
+                ? _ok
+                : reply;
+            final outcome = await h.run(ask(const [_first]));
+            expect(outcome.text, 'Hi');
+            expect(outcome.errors, isEmpty);
+            expect(outcome.retries.map((r) => r.wait), h.waits);
+          });
+        }
+      }
+
+      test('for a few minutes and not for ever', () async {
+        one.fallback = (_) => _overloaded;
+        final h = harness();
+        final outcome = await h.run(ask(const [_first]));
+        expect(outcome.error.failure, LlmFailure.overloaded);
+        expect(h.waits.skip(2), RetryPolicy.patience);
+        expect(one.seen, hasLength(8));
+      });
+
+      test('for ten minutes at most when it keeps asking for more', () async {
+        one.fallback = (_) =>
+            _error(429, 'Slow down', headers: {'retry-after': '200'});
+        final h = harness();
+        final outcome = await h.run(ask(const [_first]));
+        expect(outcome.error.failure, LlmFailure.rateLimit);
+        expect(h.waits, List.filled(3, const Duration(seconds: 200)));
+      });
+
+      test('unless it would take longer than that', () async {
+        one.fallback = (_) =>
+            _error(429, 'Slow down', headers: {'retry-after': '900'});
+        final h = harness();
+        final outcome = await h.run(ask(const [_first]));
+        expect(outcome.error.failure, LlmFailure.rateLimit);
+        expect(h.waits, isEmpty);
+      });
+
+      test('until the user stops it', () async {
+        one.fallback = (_) => _overloaded;
+        final cancel = CancelToken();
+        final h = harness();
+        h.onWait = (wait) async {
+          if (wait == RetryPolicy.patience.first) cancel.cancel('user');
+        };
+        final outcome = await h.run(ask(const [_first], cancel: cancel));
+        expect(outcome.errors.single, isA<Exception>());
+        expect(one.seen, hasLength(3));
+      });
+    });
+
+    test('of the chosen model move on, and the last model is waited '
+        'for', () async {
+      one.fallback = (_) => _overloaded;
+      two.fallback = (_) => _overloaded;
+      final outcome = await harness().run(ask(const [_first, _second]));
+      // Why the chosen one failed is what the user is told.
+      expect(outcome.error.provider, 'one');
+      expect(one.seen, hasLength(3));
+      expect(two.seen, hasLength(8));
     });
 
     test('a dropped connection before any text is one of them', () async {

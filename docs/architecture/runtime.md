@@ -141,6 +141,13 @@ One state machine runs every turn, for every surface:
 
 A model that does not answer, is overloaded or gone, whose key is refused or whose credit is used up is
 replaced by the next one of `modelsFor`. A refusal of the content is an answer and changes nothing.
+
+Each model gets three quick attempts. When nobody is left to take over, a turn waits (`RetryPolicy`): as long as the provider
+says, up to ten minutes, and otherwise five more times after 15, 30, 60, 60 and 60 seconds. That is for limits, an overloaded
+or broken provider and one that says nothing. It is the same with the app open or not, and the chat shows when it goes
+on. What a turn can do without, such as a title or the summary by a model, does not wait. With several accounts only the last model is
+waited for.
+
 A key of OpenAI can be restricted. When it lacks only the Responses API (`Missing scopes: api.responses.write`), the same
 request goes out over chat completions, and `RouteMemory` keeps that for the key until the app starts again. A key that lacks
 more is `keyRestricted`: it is right, so nobody is told to look for a typing error.

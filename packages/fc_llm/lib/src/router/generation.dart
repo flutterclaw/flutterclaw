@@ -159,6 +159,7 @@ final class Generation {
       );
     }
     final progress = RouteProgress();
+    final started = _core.clock.now();
     final tried = <String>{};
     // An access token the provider no longer takes. Another request may have
     // replaced it by the time it is this one's turn again.
@@ -192,6 +193,7 @@ final class Generation {
       final recovery = await _recover(
         error,
         progress,
+        spent: _core.clock.now().difference(started),
         provider: provider,
         credential: credential,
         hasOtherModel: !isLastModel,
@@ -316,6 +318,7 @@ final class Generation {
   Future<Recovery> _recover(
     LlmException error,
     RouteProgress progress, {
+    required Duration spent,
     required ProviderConfig provider,
     required Credential? credential,
     required bool hasOtherModel,
@@ -334,6 +337,8 @@ final class Generation {
     final recovery = RouterCore.policy.decide(
       error,
       progress,
+      isTurn: _request.purpose == LlmPurpose.turn,
+      spent: spent,
       backoff: RetryBackoff(
         base: pace.base,
         cap: pace.cap,
