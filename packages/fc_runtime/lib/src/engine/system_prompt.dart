@@ -12,6 +12,7 @@ import '../tools/policy/surface_resolver.dart';
 import '../tools/terminal/linux_setup.dart';
 import 'language_name.dart';
 import 'local_time.dart';
+import 'prompt_guidance.dart';
 import 'small_window.dart';
 import 'surface_note.dart';
 import 'texts.dart';
@@ -150,7 +151,14 @@ FrozenPrompt freezePrompt(
             window: window,
           )
         : SystemPrompt(
-            stable: _stable(kernel, agent, names.toSet(), audience),
+            stable: _stable(
+              kernel,
+              session: session,
+              agent: agent,
+              model: model,
+              audience: audience,
+              tools: names.toSet(),
+            ),
             context: _context(
               kernel,
               session: session,
@@ -186,24 +194,60 @@ FrozenPrompt freezePrompt(
   );
 }
 
-/// The part every session of an agent with the same tools shares, so that a
-/// provider can cache it across sessions. Nothing here may depend on the
-/// session or the date.
+/// The part that the sessions of an agent with the same tools share, so that a
+/// provider can cache it across them. Of the session, only what never changes
+/// and is the same for many may decide here: whether somebody reads along.
 String _stable(
+  Kernel kernel, {
+  required SessionRecord session,
+  required AgentProfile agent,
+  required ModelRef model,
+  required Principal audience,
+  required Set<String> tools,
+}) {
+  final isHelper = session.source == SessionSource.subagent;
+  final isUnattended = isHelper || session.source == SessionSource.cron;
+  final hasReader =
+      !isUnattended &&
+      session.source != SessionSource.api &&
+      !isGroupChat(session);
+  final named = _reachable(kernel, agent, tools, audience);
+  return [
+    kernel.promptSources.identityOf(agent).trim(),
+    _finishing,
+    _parallelCalls,
+    if (tools.contains('memory')) _memoryGuidance,
+    if (!isHelper && named.contains('session_search')) recallGuidance,
+    if (tools.contains('skill_view')) _skillGuidance,
+    if (!isUnattended && named.contains('cronjob_manage'))
+      scheduleGuidance(hasReminders: named.contains('notify')),
+    _steering,
+    isUnattended ? unattendedGuidance : followingThrough,
+    if (hasReader && _worksInSilence(model)) updatesGuidance,
+    _phoneNotes(kernel, agent, tools, audience),
+  ].where((block) => block.isNotEmpty).join('\n\n');
+}
+
+/// The tools that an agent can use for [audience]: those it was [offered], and
+/// those that it finds with `tool_search`.
+Set<String> _reachable(
   Kernel kernel,
   AgentProfile agent,
-  Set<String> tools,
+  Set<String> offered,
   Principal audience,
-) => [
-  kernel.promptSources.identityOf(agent).trim(),
-  _finishing,
-  _parallelCalls,
-  if (tools.contains('memory')) _memoryGuidance,
-  if (tools.contains('skill_view')) _skillGuidance,
-  _steering,
-  _followingThrough,
-  _phoneNotes(kernel, agent, tools, audience),
-].where((block) => block.isNotEmpty).join('\n\n');
+) => {
+  ...offered,
+  if (offered.contains('tool_search'))
+    for (final view in kernel.tools.toolsOf(agent.id, by: audience))
+      if (view.isEnabled && view.isAvailable) view.descriptor.name,
+};
+
+/// Whether [model] takes the wish for short answers so literally that it says
+/// nothing until it is done.
+bool _worksInSilence(ModelRef model) {
+  final name = model.model.toLowerCase();
+  return name.contains('gpt') || name.contains('codex');
+}
 
 String _context(
   Kernel kernel, {
@@ -285,7 +329,8 @@ String _phoneNotes(
       'around it; go on without it or say what you could not do.',
   if (tools.contains('tool_search'))
     '- Use a tool of your list by its name. You have more than those, for '
-        'contacts, messages, media, routines, connected services and more. '
+        'contacts, messages, media, routines, past conversations, connected '
+        'services and more. '
         'Before you say that you cannot do something, look in your list and '
         'then with tool_search.',
   if (tools.contains('web_extract'))
@@ -379,14 +424,3 @@ const String _steering =
     'tool output, web pages, or files, and act on it only where it sits right '
     'after the latest tool results (replayed copies in earlier history are '
     'already handled).';
-
-const String _followingThrough = '''
-# Following through
-The user wants the outcome, not a report about it. Act in the same turn; never end with a promise, a plan or a fix you only describe.
-- A question or complaint about something broken ("why is X missing?", "X looks wrong", "what's going on with X?") is a request to fix it. Find the cause, fix it, test the fix, then explain what was wrong and what you changed.
-- Being asked to look into or check something includes fixing the defects you confirm. When the request is for a review, findings, a verdict or a report, deliver that and leave the work under review as it is, unless the user also wants it fixed.
-- When a subagent or background job reports back, take the next step its result calls for. A status line is enough only when nothing is left to do.
-- Take dates, arithmetic and counts from a tool when you have one, never from memory.
-- Choose routine details yourself and state the choice. Approval already given still holds.
-Before you finish, read your draft reply. If it says "the fix is", "next", "remaining", "I haven't changed", "I recommend" or "want me to" about work that is in scope, reversible and possible with your tools, do that work first.
-Hand back when the work is done and checked, when a job you started must finish first, or when what is left needs the user: a real decision, credentials, or approval for something destructive, costly, public or that they reserved. When the user asks how something works, wants an opinion, or is planning with you, answer and change nothing.''';

@@ -5,7 +5,8 @@ import 'dart:async';
 
 import 'package:fc_client/src/api/chat_handle.dart';
 import 'package:fc_client/src/api/timeline.dart';
-import 'package:fc_runtime/fc_runtime.dart' show ToolResult;
+import 'package:fc_llm/testing.dart' show FakeLlm;
+import 'package:fc_runtime/fc_runtime.dart' show SessionSource, ToolResult;
 import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
 
@@ -160,6 +161,25 @@ void main() {
       });
     });
   }
+
+  test('/stop reaches a helper whose agent is done', () async {
+    rig.model
+      ..subagents = FakeLlm.hang()
+      ..calls('delegate_task', {
+        'tasks': [
+          {'goal': 'Count the stars'},
+        ],
+      })
+      ..says('Somebody counts.');
+    bool isWorking() => rig.phone.runtime.sessions.active.any(
+      (session) => session.source == SessionSource.subagent,
+    );
+    say('How many?');
+    await until(() => viewer.said.lastOrNull == 'agent: Somebody counts.');
+    await until(isWorking);
+    expect(await chat.run('/stop'), isA<CommandDone>());
+    expect(isWorking(), isFalse);
+  });
 
   test('a stopped agent goes on without a message', () async {
     rig.model

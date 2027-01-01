@@ -30,7 +30,14 @@ String modelTrouble(LlmException error, Phrases say) =>
     _troubleOf(error.failure, error.message, say, code: error.code);
 
 /// The same for a message of the kind `failed_turn`.
-String storedTrouble(MessageRecord row, Phrases say) {
+String storedTrouble(MessageRecord row, Phrases say) =>
+    _stored(row, say, details: row.text);
+
+/// The same for another agent, which gets nothing that the provider itself has
+/// said.
+String troubleForModel(MessageRecord row) => _stored(row, const Phrases());
+
+String _stored(MessageRecord row, Phrases say, {String? details}) {
   final name = row.displayData['failure'];
   if (name == 'interrupted') {
     return row.displayData['cause'] == 'thermal'
@@ -38,12 +45,12 @@ String storedTrouble(MessageRecord row, Phrases say) {
         : say('The app was closed before the answer was complete.');
   }
   final failure = LlmFailure.values.asNameMap()[name] ?? LlmFailure.unknown;
-  return _troubleOf(failure, row.text, say, code: row.displayData.str('code'));
+  return _troubleOf(failure, details, say, code: row.displayData.str('code'));
 }
 
 String _troubleOf(
   LlmFailure failure,
-  String details,
+  String? details,
   Phrases say, {
   String? code,
 }) => switch (failure) {
@@ -123,7 +130,8 @@ String _troubleOf(
   LlmFailure.reasoningMandatory ||
   LlmFailure.toolsUnsupported ||
   LlmFailure.cancelled ||
-  LlmFailure.unknown => say('Something went wrong. Details: {details}', {
-    'details': details,
-  }),
+  LlmFailure.unknown =>
+    details == null
+        ? 'Something went wrong.'
+        : say('Something went wrong. Details: {details}', {'details': details}),
 };

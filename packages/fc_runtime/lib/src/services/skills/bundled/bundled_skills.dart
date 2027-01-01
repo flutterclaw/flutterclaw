@@ -1,3 +1,4 @@
+import 'app_skill.dart';
 import 'everyday_skills.dart';
 import 'phone_skills.dart';
 import 'tool_skills.dart';
@@ -14,6 +15,7 @@ const Map<String, BundledSkill> bundledSkills = {
   'reading-list': (category: 'everyday', text: readingListSkill),
   'trip-planner': (category: 'everyday', text: tripPlannerSkill),
   'file-manager': (category: 'tools', text: fileManagerSkill),
+  appSkillName: (category: 'tools', text: appSkill),
   'health-analyst': (category: 'tools', text: healthAnalystSkill),
   'memory-manager': (category: 'tools', text: memoryManagerSkill),
   'use-the-phone': (category: 'tools', text: useThePhoneSkill),

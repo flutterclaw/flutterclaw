@@ -116,6 +116,56 @@ void main() {
     expect(first.system.context, isNot(contains('09:00')));
   });
 
+  test('work that nobody watches has a stable part of its own', () async {
+    final engine = TestEngine(tools: [FakeTool('read')]);
+    Future<String> stableIn(String source) async {
+      final session = await engine.newSession(source: source);
+      await engine.ask(session.id, 'Check the site');
+      return engine.llm.requests.last.system.stable;
+    }
+
+    final chat = await stableIn(SessionSource.app);
+    final routine = await stableIn(SessionSource.cron);
+    expect(chat, contains('includes fixing the defects'));
+    expect(routine, contains('Do not widen it'));
+    expect(routine, isNot(contains('includes fixing the defects')));
+    expect(await stableIn(SessionSource.subagent), routine);
+  });
+
+  test('a model that works in silence is asked to say what it does', () async {
+    final engine = TestEngine();
+    Future<String> stableOf(
+      String model, {
+      String source = SessionSource.app,
+      String type = 'direct',
+    }) async {
+      final session = await engine.newSession(
+        source: source,
+        model: ModelRef('test', model),
+        chatId: source == 'telegram' ? type : null,
+        chatType: source == 'telegram' ? type : null,
+      );
+      await engine.ask(session.id, 'Plan the trip');
+      return engine.llm.requests.last.system.stable;
+    }
+
+    final update = contains('send a short update');
+    expect(await stableOf('openai/gpt-9'), update);
+    expect(await stableOf('codex-2'), update);
+    expect(await stableOf('gpt-9', source: 'telegram'), update);
+    expect(await stableOf('other'), isNot(update));
+    // Nobody reads along there, or too many people do.
+    for (final source in [
+      SessionSource.cron,
+      SessionSource.subagent,
+      SessionSource.api,
+    ]) {
+      expect(await stableOf('gpt-9', source: source), isNot(update));
+    }
+    final group = await stableOf('gpt-9', source: 'telegram', type: 'group');
+    expect(group, isNot(update));
+  });
+
   test('the language of the app is named, whoever the agent is', () async {
     final engine = TestEngine();
     engine.sources.identity = 'You are Otto, a pirate.';

@@ -287,6 +287,12 @@ final class LocalPrompts implements PromptService, TurnHost {
     await slot.done;
   }
 
+  @override
+  Future<bool> stopHelpers(String sessionId) {
+    _kernel.store.sessions.require(sessionId);
+    return _kernel.subagents.dropAll(sessionId);
+  }
+
   void _checkGeneration(String sessionId, int? expected, int? running) {
     if (expected == null || expected == running) return;
     throw RuntimeRefusal(

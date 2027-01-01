@@ -364,6 +364,48 @@ void main() {
       expect(bench.hub.requests, isEmpty);
     });
 
+    test('/stop ends what helpers do for that group', () async {
+      final bench = await Bench.open(
+        rules: {
+          'groups': {
+            for (final group in ['g', 'h']) group: {'enabled': true},
+          },
+        },
+      );
+      bench.phone.model
+        ..subagents = FakeLlm.hang()
+        ..calls('tool_call', {
+          'calls': [
+            {
+              'name': 'delegate_task',
+              'arguments': {
+                'tasks': [
+                  {'goal': 'Count'},
+                ],
+              },
+            },
+          ],
+        })
+        ..says('Somebody counts.');
+      bool isWorking() => bench.phone.runtime.sessions.active.any(
+        (session) => session.source == SessionSource.subagent,
+      );
+      await bench.channel.receive('Count', group: 'g', from: 'me');
+      await bench.sent(1);
+      await bench.until(isWorking);
+      await bench.channel.receive('/stop', group: 'h', from: 'ben');
+      await bench.sent(2);
+      expect(isWorking(), isTrue);
+      await bench.channel.receive('/stop', group: 'g', from: 'ben');
+      await bench.sent(3);
+      expect(bench.texts, [
+        'Somebody counts.',
+        'Nothing is running.',
+        'Stopped.',
+      ]);
+      expect(isWorking(), isFalse);
+    });
+
     test('/stop works there although no other command does', () async {
       final bench = await Bench.open(rules: rules);
       bench.phone.model.hangs();

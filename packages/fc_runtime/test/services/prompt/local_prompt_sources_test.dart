@@ -225,6 +225,17 @@ void main() {
       );
     });
 
+    test('about the app is the first to read for its settings', () async {
+      String index() =>
+          f.sources.skillsOf(agent(), toolNames: {'skill_view', 'read_file'});
+      const guidance = "load skill_view(name='flutterclaw') first";
+      expect(index(), contains('- flutterclaw: This app'));
+      expect(index().replaceAll('\n', ' '), contains(guidance));
+      await f.skills.setEnabled('default', 'flutterclaw', enabled: false);
+      expect(index(), isNot(contains('flutterclaw')));
+      expect(f.skills.view('default', 'daily-brief'), isNotEmpty);
+    });
+
     test('are rendered in full on demand, which counts as a use', () async {
       await f.skills.write('default', 'tea', skillText('tea'));
       expect(f.sources.skillText(agent(), 'tea'), contains('Do it.'));

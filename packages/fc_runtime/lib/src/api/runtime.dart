@@ -277,6 +277,11 @@ abstract interface class PromptService {
     StopReason reason = StopReason.user,
   });
 
+  /// Ends what a conversation has given to helpers, also in turns that are over,
+  /// because somebody says stop in it. Nobody hears from them any more, and what
+  /// waits to be told is dropped. False when there was nothing.
+  Future<bool> stopHelpers(String sessionId);
+
   Future<void> resumeQueue(String sessionId);
 
   /// Hands a note to the running turn, which reads it after the current tool.

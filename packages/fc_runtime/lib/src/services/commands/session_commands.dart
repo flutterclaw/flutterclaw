@@ -90,6 +90,8 @@ Future<CommandOutcome> _new(CommandCall call) async {
   if (session.isRunning) {
     await call.kernel.prompts.interrupt(session.id);
   }
+  // What was begun for the old chat has no place in the new one.
+  await call.kernel.prompts.stopHelpers(session.id);
   final String id;
   if (session.key == null) {
     final created = await call.kernel.sessions.create(
@@ -239,25 +241,28 @@ Future<CommandOutcome> _compress(CommandCall call) async {
 }
 
 Future<CommandOutcome> _stop(CommandCall call) async {
-  final snapshot = call.kernel.sessions.snapshot(
-    call.session.id,
-    messageLimit: 0,
-  );
+  final id = call.session.id;
+  SessionSnapshot look() => call.kernel.sessions.snapshot(id, messageLimit: 0);
   final foreground = call.kernel.foreground;
   final own = [
-    for (final command in foreground.inSession(call.session.id))
+    for (final command in foreground.inSession(id))
       if (command.isOfUser) command,
   ];
   for (final command in own) {
     foreground.stop(command.id);
   }
-  if (!call.session.isRunning && snapshot.live == null) {
+  final isRunning = call.session.isRunning || look().live != null;
+  if (isRunning) await call.kernel.prompts.interrupt(id);
+  // They work on when the turn that started them is over.
+  final hadHelpers = await call.kernel.prompts.stopHelpers(id);
+  if (!isRunning) {
     return CommandReply(
-      own.isEmpty ? call.say('Nothing is running.') : call.say('Stopped.'),
+      own.isEmpty && !hadHelpers
+          ? call.say('Nothing is running.')
+          : call.say('Stopped.'),
     );
   }
-  await call.kernel.prompts.interrupt(call.session.id);
-  final waiting = snapshot.pending
+  final waiting = look().pending
       .where((admission) => admission.status == AdmissionStatus.queued)
       .length;
   return CommandReply(

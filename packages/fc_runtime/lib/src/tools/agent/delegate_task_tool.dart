@@ -335,7 +335,7 @@ final class DelegateTaskTool extends Tool implements OpensAddresses {
   static int? _minutesOf(JsonMap task) =>
       task.integer('time_limit')?.clamp(1, _maxMinutes);
 
-  static JsonMap _described(
+  JsonMap _described(
     SubagentHandle handle,
     ToolContext context,
     int maxResult,
@@ -343,6 +343,7 @@ final class DelegateTaskTool extends Tool implements OpensAddresses {
     'subagent_id': handle.id,
     if (handle.agentId != context.agentId) 'agent': handle.agentId,
     'status': handle.status,
+    'reason': ?_kernel.subagents.endingOf(handle.id),
     'goal': oneLine(handle.goal, 200),
     if (handle.text.isNotEmpty) 'result': middleCut(handle.text, maxResult),
   };

@@ -302,7 +302,9 @@ a computer, offer neither.
 ### Stop, send next, steer, redirect
 
 - **Stop** ends the turn and holds the queue. Text already shown is kept.
-  A tool that had started is reported as "interrupted, effects unknown".
+  A tool that had started is reported as "interrupted, effects unknown". Its helpers end with it. The command `/stop` also
+  ends those of earlier turns and drops results that nobody has read yet (`PromptService.stopHelpers`), like `/new` for
+  the old chat; any other stop leaves them alone.
 - **Send next** puts one waiting prompt before all others, stops the turn that runs and lets a held queue go on.
   The latest pick goes first. Only the rest of a turn that was cut off stays before it.
 - **Steer** adds a note after the current tool, in the envelope Hermes uses. It acts with the rights of the turn, so nobody
@@ -389,9 +391,15 @@ language of the app, or when the person in the chat of a messenger becomes the o
 
 | Tier | Content |
 |---|---|
-| Stable, same for every session | `SOUL.md`, how to work, tool guidance, notes of the platform and its tools |
+| Stable, same for every session of one kind | `SOUL.md`, how to work, tool guidance, notes of the platform and its tools |
 | Context, fixed per session | Where the answers go and what can be shown there (`surface_note.dart`), `AGENTS.md`, skills index, memory, agent and date line (day precision), language of the app |
 | Per turn, in the user message | Time, battery, channel, quoted message, link previews |
+
+The stable part depends on what never changes in a session and is the same for many. Routines and helpers, where nobody
+can stop the agent, are told to do the task and not to widen it; in a chat, a complaint is a request to fix it. Models
+that work in silence (`gpt`, `codex`) are asked for short updates where one person reads along. What sends the agent to
+`session_search` and `cronjob_manage` is there only for those who may use these tools; an agent sets up at once what it was
+asked to tell or to remind of, and offers anything else. The texts are in `prompt_guidance.dart`.
 
 A tool of the platform can have a sentence there (`HostTool.note`), also while it cannot be used: so an
 agent knows that it could use other apps, and tells its user how to turn that on. If it uses the tool all the
@@ -607,7 +615,8 @@ stopped takes everybody below along.
 
 A task can have a time limit. When it is over, running tools end, the model gets one
 more call without tools to say what there is, and a minute later the turn is
-interrupted. The parent reads what was said and that the time was over. A helper that
+interrupted. The parent reads what was said and that the time was over. It also reads why a helper failed, that it used up its
+steps or that the user stopped it, in words of ours and never in those of a provider (`subagentEnding`). A helper that
 is done can go on with another task in the same session (`continue`), also in a later
 conversation of the owner; `action: list` shows the last ones.
 
@@ -734,7 +743,9 @@ Memory is small on purpose: 2,200 characters of notes and 1,375 about the user,
 the limits of Hermes. Only who brings more from version 1 [has higher ones](migration.md#what-becomes-what).
 The agent keeps it tidy instead of appending for ever; full
 conversations are found with `session_search`, by when something was said and not by when its
-conversation began. A day there is one where the user is, as in the prompt, and each result names the zone of its times. Without
+conversation began. What has every word is looked for first. When there is none, what has some of them counts, and the result
+says so; `OR` and "exact phrases" work. Chinese, Japanese, Korean and Thai have an index of parts with three letters, and for
+shorter words all messages are read (`SearchWords`). A day there is one where the user is, as in the prompt, and each result names the zone of its times. Without
 words it tells what was said at a time: the conversations of that day and the notes of it, and in one of them its messages. Runs of
 routines come behind the chats, so that one each hour does not hide them. Only the owner is "user" in a result: others stand in
 brackets with the name they have chosen, as in the conversation itself, and what a routine was asked is its "task". Of the
@@ -747,6 +758,10 @@ Skills follow [agentskills.io](https://agentskills.io/specification). The prompt
 lists their names and one line each; the text is read when a task calls for it. What
 a skill lacks is told as `SkillInfo.need` (another system, Linux, or tools by name), so
 an app can lead there; `unavailableReason` says the same as a sentence.
+
+The skill `flutterclaw` tells where things are in the app, by the names of its pages (`test/words/app_skill_test.dart`
+compares them with the words of the app), and what to do when something does not work. While it is on, the index tells the
+agent to read it before it promises to change a setting. Whoever renames or moves a page changes the skill as well.
 
 The skill `use-the-phone` is bundled where the platform has the tool `screen`. What is special about a
 single app, such as where its search is, the tool adds itself when the app is opened
@@ -763,7 +778,7 @@ gets that, one line says how many there are, from when to when, and with which t
 quotes only one that the app itself gives, because any other can come from a web page.
 
 `session_search` finds them as well (`searchNotes`), after the conversations: for each file the paragraph that says the
-most, without regard to capitals and accents. Notes with only some of the words are shown when nothing else was found. An
+most, without regard to capitals and accents. Notes with only some of the words are shown when nothing has all of them. An
 agent that looks into the conversations of another one does not see its notes. A folder or a file that is a link counts as
 absent.
 

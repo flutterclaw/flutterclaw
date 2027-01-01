@@ -76,10 +76,9 @@ void addSubagentMethods(MethodTable table) {
       required: session,
       isOrdered: false,
       handler: (call) async {
-        final helpers = _working(call.runtime, call.session().id);
-        for (final helper in helpers) {
-          await _stop(call.runtime, helper.id);
-        }
+        final session = call.session();
+        final helpers = _working(call.runtime, session.id);
+        await call.runtime.prompts.stopHelpers(session.id);
         return {'killed': 0, 'delegations': helpers.length};
       },
     );

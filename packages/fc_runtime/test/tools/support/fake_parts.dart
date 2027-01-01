@@ -228,6 +228,9 @@ final class FakeSubagents implements SubagentRunner {
   List<SubagentHandle> earlier(ToolContext context, {int limit = 10}) =>
       const [];
 
+  @override
+  String? endingOf(String id) => null;
+
   /// Whether a helper may start others.
   bool hasRoomBelow = true;
 

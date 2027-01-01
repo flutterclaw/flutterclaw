@@ -8,12 +8,13 @@ const int _maxReport = 30000;
 
 /// What the parent of [row] reads when it is done. [deadline] is when its time
 /// was over, if it had a limit, and [othersWork] tells whether the parent waits
-/// for more.
+/// for more. [ending] says why it ended as it did.
 String reportOf(
   SubagentRow row, {
   required DateTime? deadline,
   required DateTime now,
   required bool othersWork,
+  String? ending,
 }) {
   final result = row.result.trim();
   final tag = 'subagent_result_${digestOf(row.id).substring(0, 8)}';
@@ -37,6 +38,7 @@ String reportOf(
         'you, not a message from the user. $next]',
     'Task: ${row.goal}',
     'Status: ${row.status}',
+    ?ending,
     if (deadline != null && !now.isBefore(deadline))
       'Its time was over, so this is what it had by then.',
     if (result.isEmpty)

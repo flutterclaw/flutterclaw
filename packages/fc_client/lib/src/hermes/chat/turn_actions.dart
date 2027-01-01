@@ -39,6 +39,22 @@ final class TurnActions {
     });
   }
 
+  /// Ends what the agent has left to helpers, which work on after its turn.
+  Future<void> stopBackground() async {
+    if (_chat.ref.isUnborn) return;
+    await _chat.now(() async {
+      try {
+        await _sessions.stopBackground(_id);
+      } on RpcError catch (error) {
+        // An older server cannot do it.
+        if (error.code != RpcError.methodNotFoundCode &&
+            error.reason != 'unknown_method') {
+          rethrow;
+        }
+      }
+    });
+  }
+
   /// Completes when the machine has everything that was said, except for what
   /// takes long.
   Future<void> _untilHandedOver() async {
