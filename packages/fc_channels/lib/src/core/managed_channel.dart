@@ -21,6 +21,7 @@ import 'known_people.dart';
 import 'old_chats.dart';
 import 'open_adapter.dart';
 import 'overheard.dart';
+import 'owner_link.dart';
 import 'prompt_desk.dart';
 import 'sender_desk.dart';
 import 'setup_check.dart';
@@ -81,6 +82,7 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
       _env.onChanged();
     },
   );
+  late final OwnerLink _ownerLink = OwnerLink(_env.clock);
   final Mutex _changes = Mutex();
   late final StopNotice _stopNotice = StopNotice(_env.runtime, kind);
   late final ChannelLinkRun _linking = ChannelLinkRun(this, _env.guard);
@@ -113,6 +115,9 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
       },
     ),
     strangers: strangers,
+    ownerLink: _ownerLink,
+    // Whose name is only kept now that the settings name them.
+    onOwner: _learn,
     brake: _brake,
     oldChats: _oldChats,
     questions: _env.questions,
@@ -224,6 +229,7 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
 
   void _settle() {
     strangers.settle(config.rules);
+    _ownerLink.settle(config.rules);
     // WhatsApp would be on the number of the owner without any settings.
     if (config.rules.saysOwners && _isSetUp) _oldChats.forgetPeople();
     // One of them may have been added.
@@ -433,6 +439,7 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
       _memo.clear();
       _memory.clear();
       strangers.clear();
+      _ownerLink.clear();
       _brake.clear();
       _oldChats.clear();
       _names.clear();
@@ -531,6 +538,18 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
     );
     _names.learnAll({request.senderId: request.senderName});
     return true;
+  }
+
+  /// See `LocalChannelHub.makeOwnerCode`.
+  String makeOwnerCode() {
+    if (!kind.traits.canStartWithCode) {
+      throw RuntimeRefusal(
+        RefusalReason.invalidParams,
+        field: 'channel',
+        detail: 'A link to ${kind.name} cannot hold a code.',
+      );
+    }
+    return _ownerLink.make(config.rules);
   }
 
   @override

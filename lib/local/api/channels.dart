@@ -9,7 +9,8 @@ import 'package:fc_runtime/fc_runtime.dart'
         LinkRequest,
         SenderRequest;
 
-export 'package:fc_channels/fc_channels.dart' show ChannelField, StrangerBrake;
+export 'package:fc_channels/fc_channels.dart'
+    show ChannelField, OwnerLink, StrangerBrake;
 export 'package:fc_runtime/fc_runtime.dart'
     show
         ChannelFault,
@@ -94,6 +95,13 @@ abstract interface class Channels {
 
   /// Forgets settings, secrets and who may write, and ends a link.
   Future<void> remove(String channelId);
+
+  /// A code for a link to the bot of a messenger: whoever begins the chat with that
+  /// link becomes an owner. It is good for one person and for
+  /// [OwnerLink.lasts]. Ask for
+  /// it only after the user has shown that it is them, put it into nothing but the
+  /// link, and never show or log it.
+  Future<String> ownerCode(String channelId);
 
   /// As `ChannelHub.decide`. Ask with [isOwner] only after the user has shown
   /// that it is them.

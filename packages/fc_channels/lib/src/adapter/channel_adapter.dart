@@ -85,6 +85,7 @@ final class ChannelTraits {
     this.needsOpus = false,
     this.changes = const {},
     this.listsGroups = false,
+    this.canStartWithCode = false,
   });
 
   final PreviewSupport directPreview;
@@ -111,6 +112,10 @@ final class ChannelTraits {
 
   /// Whether an adapter is a [ListsGroups].
   final bool listsGroups;
+
+  /// Whether a link to the chat can hold a code, which the messenger sends as
+  /// `/start <code>` when somebody begins to write there with that link.
+  final bool canStartWithCode;
 }
 
 /// Something the owner fills in to connect a channel.

@@ -365,7 +365,8 @@ run their commands in one Linux, see [The sandbox](#the-sandbox).
 
 Who somebody is, the id decides that the messenger gives. A name can be chosen by anybody, and
 so can the name of a group. An owner is made only in the app, or by a client that may
-administer: neither a message nor a member of a group can do it. When the app asks which of
+administer: no message and no member of a group can do it, except with [the link](#the-link-of-the-owner) that the app
+makes for that. When the app asks which of
 these is you, compare the id, or the code of the request with the one in your own chat. After the
 update from version 1 that question can name people who are not let in, because everybody could write to it.
 
@@ -373,7 +374,7 @@ Until the owner has said which account is theirs (`ChannelRules.saysOwners`), th
 know why their agent sets no reminder. So the app asks, with the card of a stranger: **Is this you?** It names the person, their
 account and what they wrote. It asks about whoever knocks, and also about whoever gets answers already, because they are let in or
 because everybody may write (`SenderRequest.isAnswered`). In a messenger nothing is asked, and nobody becomes an owner by saying that
-they are.
+they are. On Telegram the user can open the bot with [a link](#the-link-of-the-owner) instead, and is not asked.
 
 - **This is me** asks once more, needs what an approval needs on this phone, and makes the account an owner. The tools and the
   prompt of the chat are made anew with the next message.
@@ -455,6 +456,29 @@ in the sandbox only, never where the agent's tools for commands are turned off, 
 command from the list of those that never run or from `approvals.deny`, and the agent does
 not see the output. It may take 3 minutes, and 10 when it installs or fetches something or was written in the app, where its
 user can answer what it asks. `/stop` and a card at the composer end it.
+
+### The link of the owner
+
+On Telegram the app can open the bot with a link that holds a code, `https://t.me/<bot>?start=<code>`. When the user presses Start
+there, Telegram sends `/start <code>`, and the sender becomes an owner at once. **Whoever has the link and is the first to use
+it becomes the owner**: they can allow what the agent asks for. So the link is treated like a key:
+
+- **The user agrees first**, on the phone. The app says what the link does, and then needs what **This is me** needs. Only then is the
+  code made. It can be made only there: `LocalChannelHub.makeOwnerCode` is not part of `ChannelHub`, so no tool of an agent and no
+  client of the gateway has it.
+- **It is good for little.** The code is 128 random bits, compared in constant time (`OwnerLink`). It works once and for ten minutes. There
+  is one for a messenger at a time, and a new one ends the one before it. It is also over when the owners change, when the messenger is turned
+  off, and with another bot.
+- **Only in private, and it opens no closed door.** In a group, from a bot, or from somebody whom the settings ignore, the code proves
+  nothing. It is spent all the same, because others may have read it there.
+- **Nobody else sees it.** It is kept only in memory, so it does not survive the process. The app does not show it, and neither a log, a
+  model nor the card about a stranger gets it: the inbox makes `/start` of the message before anything else looks at it. Until the message
+  is taken care of, it is among the updates of Telegram on disk. What can be found there after a crash is worth nothing.
+- **Everybody else is a stranger.** A wrong, used or late code gives what a message without one gives, with the same words.
+
+What is left: another app on the phone that opens links of Telegram, or a browser with its history, sees the link and could be faster than
+the user. The user notices it, because their own Start is then answered as that of a stranger, and the page of the messenger names
+the other account under the owners, where it can be removed.
 
 ## The gateway
 

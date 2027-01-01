@@ -134,6 +134,14 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       await tester.shoot('channels/first $name');
+      final open = find.text(words.channelsFirstOpen('Telegram'));
+      // In the middle, where no bar lies above it.
+      await Scrollable.ensureVisible(tester.element(open), alignment: 0.5);
+      await tester.pumpAndSettle();
+      await tester.tap(open);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.shoot('channels/first link $name');
       await tester.pumpWidget(const SizedBox());
       final settled = channelsApp();
       settled.thisPhone.channels.requests.value = const [];

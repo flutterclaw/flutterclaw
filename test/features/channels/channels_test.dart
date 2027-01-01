@@ -7,6 +7,7 @@ import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/channels/channel_page.dart';
+import 'package:flutterclaw/words/trouble_words.dart';
 
 import 'channels_world.dart';
 
@@ -962,11 +963,61 @@ void main() {
       await _open(tester, app, channelPlace('telegram'));
       expect(find.text(words.channelsFirst), findsOneWidget);
       await _tap(tester, find.text(words.channelsFirstOpen('Telegram')));
-      expect(app.outside.calls.single, contains('https://t.me/molty_bot'));
+      // Nothing is made before the user has agreed.
+      expect(
+        find.text(words.channelsFirstLinkText('Telegram', 10)),
+        findsOneWidget,
+      );
+      expect(app.thisPhone.calls, isEmpty);
+      await _tap(tester, find.text(words.channelsFirstOpen('Telegram')).last);
+      expect(app.thisPhone.calls, ['owner code of telegram']);
+      expect(app.outside.calls, [
+        'open https://t.me/molty_bot?start=${app.thisPhone.channels.code}',
+      ]);
       // Nobody can show themselves when strangers get no answer.
       await _tap(tester, find.text(words.channelsPolicyList));
       expect(find.text(words.channelsFirst), findsNothing);
       expect(find.text(words.channelsNobody), findsOneWidget);
+    });
+
+    testWidgets('the link for the owner is made for nobody else', (
+      tester,
+    ) async {
+      final app = channelsApp();
+      app.thisPhone.channels.requests.value = const [];
+      app.lockAgainst(NativeUnlock.cancelled);
+      await _open(tester, app, channelPlace('telegram'));
+      final open = find.text(words.channelsFirstOpen('Telegram'));
+      await _tap(tester, open);
+      await _tap(tester, find.text(words.appCancel));
+      expect(app.owner.asked, isEmpty);
+      await _tap(tester, open);
+      await _tap(tester, open.last);
+      expect(app.owner.asked, hasLength(1));
+      expect(app.thisPhone.calls, isEmpty);
+      expect(app.outside.calls, isEmpty);
+
+      app.owner.person = NativeUnlock.yes;
+      await _tap(tester, open);
+      await _tap(tester, open.last);
+      expect(app.outside.calls.single, contains('?start='));
+    });
+
+    testWidgets('a link that cannot be made is said, and opens nothing', (
+      tester,
+    ) async {
+      final app = channelsApp();
+      app.thisPhone.channels.requests.value = const [];
+      await _open(tester, app, channelPlace('telegram'));
+      final open = find.text(words.channelsFirstOpen('Telegram'));
+      await _tap(tester, open);
+      app.thisPhone.nextTrouble = const Trouble(TroubleKind.unreachable);
+      await _tap(tester, open.last);
+      expect(app.outside.calls, isEmpty);
+      expect(
+        find.text(words.trouble(const Trouble(TroubleKind.unreachable))),
+        findsOneWidget,
+      );
     });
 
     testWidgets('it is paused', (tester) async {

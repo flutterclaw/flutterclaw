@@ -191,13 +191,18 @@ final class MessageReceived extends ChannelEvent {
   final bool isForUs;
 
   @override
-  MessageReceived inChat(ChatRef chat) => MessageReceived(
+  MessageReceived inChat(ChatRef chat) => _with(chat: chat);
+
+  /// The same with other words of the sender.
+  MessageReceived saying(String text) => _with(text: text);
+
+  MessageReceived _with({ChatRef? chat, String? text}) => MessageReceived(
     id: id,
-    chat: chat,
+    chat: chat ?? this.chat,
     sender: sender,
     at: at,
     messageId: messageId,
-    text: text,
+    text: text ?? this.text,
     files: files,
     quoted: quoted,
     forwarded: forwarded,

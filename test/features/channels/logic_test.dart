@@ -231,6 +231,10 @@ void main() {
       accountName: name,
     );
     expect('${botChat(named('@molty_bot'))}', 'https://t.me/molty_bot');
+    expect(
+      '${botChat(named('@molty_bot'), code: 'Ab-_9')}',
+      'https://t.me/molty_bot?start=Ab-_9',
+    );
     expect(botChat(named('@x/../y')), isNull);
     expect(botChat(named(null)), isNull);
   });
