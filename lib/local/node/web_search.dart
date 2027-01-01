@@ -1,6 +1,7 @@
 import 'package:fc_core/fc_core.dart' show JsonRead;
 import 'package:fc_daemon/fc_daemon.dart';
 import 'package:fc_runtime/fc_runtime.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:logging/logging.dart';
 
 import '../api/web_search.dart';
@@ -135,11 +136,19 @@ final class NodeWebSearch implements WebSearch {
       agentId: agent.id,
       by: Principal.owner,
     );
-    if (result.isError) {
+    return resultsIn(result);
+  }
+
+  /// How many results there are. That another service stepped in is a failure
+  /// here: the user wants to know whether the one they set up works.
+  @visibleForTesting
+  static int resultsIn(ToolResult result) {
+    final problem = result.data.str('problem');
+    if (result.isError || problem != null) {
       throw Trouble(
         TroubleKind.refusedByMachine,
         detail: result.text,
-        reason: result.data.str('problem'),
+        reason: problem,
       );
     }
     return switch (result.data['results']) {

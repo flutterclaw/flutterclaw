@@ -492,6 +492,12 @@ A search for pages at DuckDuckGo needs no account. It names the app as `FlutterC
 other web requests, which begin with `Mozilla/5.0`: DuckDuckGo asks for a person when the client of Dart
 says it is a Mozilla browser.
 
+`SearchServices` says who answers a search. With `auto` these are Brave and Tavily as far as they are set up, and DuckDuckGo
+after them: when one refuses its key, is at its limit or does not answer, the next one is asked, and the result says so and
+has the `problem` for the settings page. Words for a service the user picked go to nobody else, unless
+`web.search_fallback` allows DuckDuckGo, and words for an own SearXNG server never do. When a site answers 401, 403, 429,
+451 or 503, `web_extract` says that the page may open in the browser, if the agent has one.
+
 `send_message` also reacts to a message (`react`), corrects one (`edit`) and deletes one (`delete`). The
 model names a message by an id of ours: `m` and a number for what came in, ten characters of the
 delivery for what the agent sent. It hears them from the action `list` with a chat as target and from the
@@ -940,6 +946,7 @@ advice to give what must be on time to an agent on a machine that is always on.
 | `delegation.max_concurrent_children` | 2 | Of all levels together |
 | `delegation.max_depth` | 3 | 1 to 3; with 1, helpers start no others |
 | `web.search_backend` | `auto` | |
+| `web.search_fallback` | `false` | Whether DuckDuckGo may answer when a chosen Brave or Tavily does not work |
 | `web.searxng_url` | none | Address of a SearXNG server |
 | `web.local_hosts` | `[]` | Hosts of the home network, with or without a port, that the browser of the agents may reach, and `web_extract`, `web_download` and `http_request`, which ask before they read there. All other private addresses are refused |
 | `stt.enabled` | true | Whether recordings become text |

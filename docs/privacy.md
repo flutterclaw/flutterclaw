@@ -22,7 +22,7 @@ chats, and it holds no keys. With a password, all of it is encrypted, the keys t
 | Your messages, pictures and files, and what an agent reads or finds out while it works for you | The AI provider you chose, or your own model server. Nobody if you chose Apple Intelligence, Gemini Nano or a model that you downloaded, which answer on the phone | Each time an agent works |
 | Voice notes and recordings | The first company you connected that can write them down, or what you chose under **Settings, AI account, Pictures and voice notes**. With **Only this phone** they stay here | When one comes with a message and the model cannot hear |
 | The description of a picture, and pictures to change | The first company you connected that makes pictures, or the one you chose there | When an agent makes a picture |
-| Search words | The search service: DuckDuckGo, or the one you set | When an agent searches the web |
+| Search words | The search service: DuckDuckGo, or the one you set. With **Automatic**, and if you turned on **Let DuckDuckGo step in**, DuckDuckGo gets them too when Brave or Tavily does not work. Words for your own server go nowhere else | When an agent searches the web |
 | The address of your connection and all that stands in the web address, as with any browser | Web pages an agent opens | When an agent reads the web |
 | The address of your connection | Web pages that a routine watches | As often as you chose for that routine, also while nobody uses the phone |
 | Messages of an agent | WhatsApp, Telegram, Signal, Discord or Slack | If you connect one of them |

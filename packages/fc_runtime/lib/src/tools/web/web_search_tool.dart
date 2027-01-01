@@ -6,24 +6,30 @@ import '../net/safe_http.dart';
 import '../schema.dart';
 import '../text_window.dart';
 import '../tool_failure.dart';
+import 'browser_hint.dart';
 import 'search_backends.dart';
 import 'search_problem.dart';
+import 'search_services.dart';
 
-/// Names under which the keys of search services are kept in the keychain.
-abstract final class WebSecrets {
-  static const String brave = 'web_brave';
-  static const String tavily = 'web_tavily';
-}
+export 'search_services.dart' show WebSecrets;
 
 /// `web_search`.
 final class WebSearchTool extends Tool {
-  WebSearchTool(this._kernel, this._http, {this.backend});
+  WebSearchTool(this._kernel, this._http, {SearchEndpoints? endpoints})
+    : _services = SearchServices(_kernel, endpoints);
 
   final Kernel _kernel;
   final SafeHttp _http;
+  final SearchServices _services;
 
-  /// Used instead of the one from the settings.
-  final SearchBackend? backend;
+  /// What another service can do better.
+  static final Set<String> _passedOn = {
+    SearchProblem.keyRefused.name,
+    SearchProblem.limitReached.name,
+    SearchProblem.unreachable.name,
+    SearchProblem.badAnswer.name,
+    SearchProblem.personWanted.name,
+  };
 
   @override
   final ToolDescriptor descriptor = ToolDescriptor(
@@ -49,7 +55,8 @@ final class WebSearchTool extends Tool {
     isEager: true,
     isParallelSafe: true,
     hasUntrustedOutput: true,
-    timeout: const Duration(seconds: 60),
+    // Long enough for a second service after one that does not answer.
+    timeout: const Duration(seconds: 90),
   );
 
   @override
@@ -59,6 +66,18 @@ final class WebSearchTool extends Tool {
         explanation: say('Searches the web.'),
       );
 
+  static Future<T> _reached<T>(Future<T> Function() ask) async {
+    try {
+      return await ask();
+    } on SafeHttpException catch (error) {
+      throw ToolFailure(
+        error.message,
+        wasExecuted: error.wasSent,
+        problem: SearchProblem.unreachable.name,
+      );
+    }
+  }
+
   Future<ToolResult> _images(
     SearchBackend backend,
     String query,
@@ -67,11 +86,13 @@ final class WebSearchTool extends Tool {
   ) async {
     bool isWeb(String url) =>
         url.startsWith('https://') || url.startsWith('http://');
-    final found = await backend.images(
-      query,
-      limit: limit,
-      http: _http,
-      cancel: context.cancel,
+    final found = await _reached(
+      () => backend.images(
+        query,
+        limit: limit,
+        http: _http,
+        cancel: context.cancel,
+      ),
     );
     final hits = [
       for (final hit in found)
@@ -110,25 +131,72 @@ final class WebSearchTool extends Tool {
     if (query.isEmpty) throw const ToolFailure('The query is empty.');
     if (query.length > 1000) throw const ToolFailure('The query is too long.');
     final limit = (arguments.integer('limit') ?? 5).clamp(1, 20);
-    final backend = this.backend ?? await _configuredBackend();
-    final List<WebHit> found;
-    try {
-      if (arguments.str('kind')?.trim() == 'images') {
-        return await _images(backend, query, limit, context);
+    final find = arguments.str('kind')?.trim() == 'images' ? _images : _pages;
+    final failures = <String, ToolFailure>{};
+    for (final service in await _services.all()) {
+      try {
+        final result = await find(service, query, limit, context);
+        return failures.isEmpty
+            ? result
+            : _instead(result, service, failures.values.first);
+      } on ToolFailure catch (failure) {
+        if (!_passedOn.contains(failure.problem)) rethrow;
+        failures[service.name] = failure;
       }
-      found = await backend.search(
+    }
+    final first = failures.values.first;
+    final others = failures.keys.skip(1).join(' and ');
+    throw ToolFailure(
+      [
+        first.message,
+        if (others.isNotEmpty) '$others did not work either.',
+        if (_services.couldFallBack)
+          'In the settings the user can allow DuckDuckGo to step in '
+              '(web.search_fallback).',
+        if (failures.values.last.problem == SearchProblem.personWanted.name)
+          ?_inBrowser(query, context),
+      ].join(' '),
+      wasExecuted: failures.values.any((failure) => failure.wasExecuted),
+      problem: first.problem,
+    );
+  }
+
+  /// The results of [service], with why they are not from the one that should
+  /// have answered.
+  static ToolResult _instead(
+    ToolResult result,
+    SearchBackend service,
+    ToolFailure why,
+  ) => ToolResult(
+    text:
+        '[These results are from ${service.name}, because the search service '
+        'did not work: ${why.message}]\n\n${result.text}',
+    summary: result.summary,
+    data: {...result.data, 'problem': ?why.problem},
+  );
+
+  /// A way on where somebody can show that they are a person.
+  String? _inBrowser(String query, ToolContext context) =>
+      hasBrowser(_kernel, context) &&
+          _kernel.interactions.canAsk(context.principal)
+      ? 'The search may also open with $browserTool (find it with '
+            'tool_search): ${Uri.https('duckduckgo.com', '/', {'q': query})}'
+      : null;
+
+  Future<ToolResult> _pages(
+    SearchBackend backend,
+    String query,
+    int limit,
+    ToolContext context,
+  ) async {
+    final found = await _reached(
+      () => backend.search(
         query,
         limit: limit,
         http: _http,
         cancel: context.cancel,
-      );
-    } on SafeHttpException catch (error) {
-      throw ToolFailure(
-        error.message,
-        wasExecuted: error.wasSent,
-        problem: SearchProblem.unreachable.name,
-      );
-    }
+      ),
+    );
     final hits = [
       for (final hit in found)
         if (hit.url.startsWith('http')) hit,
@@ -156,64 +224,5 @@ final class WebSearchTool extends Tool {
         ],
       },
     );
-  }
-
-  Future<SearchBackend> _configuredBackend() async {
-    final secrets = _kernel.host.secrets;
-    Future<String?> key(String name) async {
-      final value = (await secrets.read(name))?.trim() ?? '';
-      return value.isEmpty ? null : value;
-    }
-
-    final server = Uri.tryParse(_kernel.setting('web.searxng_url', '').trim());
-    final hasServer =
-        server != null &&
-        server.host.isNotEmpty &&
-        (server.isScheme('http') || server.isScheme('https'));
-    final wanted = _kernel
-        .setting('web.search_backend', 'auto')
-        .trim()
-        .toLowerCase();
-    ToolFailure missing(String what, SearchProblem problem) => ToolFailure(
-      'The chosen search service needs $what. The user can enter it in the web '
-      'search settings.',
-      problem: problem.name,
-    );
-    switch (wanted) {
-      case 'brave' || 'brave-free':
-        final brave = await key(WebSecrets.brave);
-        return brave == null
-            ? throw missing('a key', SearchProblem.keyMissing)
-            : BraveSearch(brave);
-      case 'tavily':
-        final tavily = await key(WebSecrets.tavily);
-        return tavily == null
-            ? throw missing('a key', SearchProblem.keyMissing)
-            : TavilySearch(tavily);
-      case 'searxng':
-        return hasServer
-            ? SearxngSearch(server)
-            : throw missing(
-                'the address of the server',
-                SearchProblem.serverMissing,
-              );
-      case 'duckduckgo' || 'ddgs':
-        return DuckDuckGoSearch();
-      case 'auto' || '':
-        if (hasServer) return SearxngSearch(server);
-        if (await key(WebSecrets.brave) case final brave?) {
-          return BraveSearch(brave);
-        }
-        if (await key(WebSecrets.tavily) case final tavily?) {
-          return TavilySearch(tavily);
-        }
-        return DuckDuckGoSearch();
-      default:
-        throw ToolFailure(
-          'The search service "$wanted" in the settings is not known. Use '
-          'auto, brave, tavily, searxng or duckduckgo.',
-          problem: SearchProblem.serviceUnknown.name,
-        );
-    }
   }
 }
