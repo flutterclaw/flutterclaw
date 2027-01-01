@@ -4402,6 +4402,31 @@
   "@channelsFirstWhatsapp": {
     "description": "How the user shows who they are when the number belongs to the agent"
   },
+  "channelsFirstTelegram": "Open the bot in Telegram and press Start there. Your agent then knows that it is you. If you use Telegram on another device, write any message to the bot there. It then appears here. Tap “This is me”.",
+  "@channelsFirstTelegram": {
+    "description": "Quotes channelsMe. Start is the button that Telegram shows below a new chat with a bot. Use the name it has in your language"
+  },
+  "channelsFirstLinkTitle": "Is {messenger} on this phone yours?",
+  "@channelsFirstLinkTitle": {
+    "description": "Question before the app opens the bot with a link that makes the user an owner",
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsFirstLinkText": "{messenger} opens with a link. Whoever presses Start with it becomes an owner, who can allow what your agent asks for. It works once and for {minutes, plural, one{one minute} other{{minutes} minutes}}. Do not give it to anybody.",
+  "@channelsFirstLinkText": {
+    "description": "Below channelsFirstLinkTitle. Start is the button in Telegram. It: the link",
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "channelsFirstOpen": "Open the bot in {messenger}",
   "@channelsFirstOpen": {
     "placeholders": {

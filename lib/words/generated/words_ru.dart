@@ -4227,6 +4227,26 @@ class WordsRu extends Words {
       'Со своего телефона напишите на этот номер любое сообщение. Оно появится здесь. Нажмите «Это я».';
 
   @override
+  String get channelsFirstTelegram =>
+      'Open the bot in Telegram and press Start there. Your agent then knows that it is you. If you use Telegram on another device, write any message to the bot there. It then appears here. Tap “This is me”.';
+
+  @override
+  String channelsFirstLinkTitle(String messenger) {
+    return 'Is $messenger on this phone yours?';
+  }
+
+  @override
+  String channelsFirstLinkText(String messenger, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: 'one minute',
+    );
+    return '$messenger opens with a link. Whoever presses Start with it becomes an owner, who can allow what your agent asks for. It works once and for $_temp0. Do not give it to anybody.';
+  }
+
+  @override
   String channelsFirstOpen(String messenger) {
     return 'Открыть бота в $messenger';
   }

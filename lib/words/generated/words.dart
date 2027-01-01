@@ -6832,6 +6832,24 @@ abstract class Words {
   /// **'From your own phone, write any message to this number. It then appears here. Tap “This is me”.'**
   String get channelsFirstWhatsapp;
 
+  /// Quotes channelsMe. Start is the button that Telegram shows below a new chat with a bot. Use the name it has in your language
+  ///
+  /// In en, this message translates to:
+  /// **'Open the bot in Telegram and press Start there. Your agent then knows that it is you. If you use Telegram on another device, write any message to the bot there. It then appears here. Tap “This is me”.'**
+  String get channelsFirstTelegram;
+
+  /// Question before the app opens the bot with a link that makes the user an owner
+  ///
+  /// In en, this message translates to:
+  /// **'Is {messenger} on this phone yours?'**
+  String channelsFirstLinkTitle(String messenger);
+
+  /// Below channelsFirstLinkTitle. Start is the button in Telegram. It: the link
+  ///
+  /// In en, this message translates to:
+  /// **'{messenger} opens with a link. Whoever presses Start with it becomes an owner, who can allow what your agent asks for. It works once and for {minutes, plural, one{one minute} other{{minutes} minutes}}. Do not give it to anybody.'**
+  String channelsFirstLinkText(String messenger, int minutes);
+
   /// No description provided for @channelsFirstOpen.
   ///
   /// In en, this message translates to:
