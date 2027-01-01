@@ -228,12 +228,14 @@ final class CronjobTool extends Tool
     ToolContext context,
   ) async {
     final own = describe(arguments, context.say);
-    final named = _namesIn(
-      arguments,
-      _jobOf(arguments),
-      agentId: context.agentId,
-    );
-    if (named?.problem case final problem?) {
+    final job = _jobOf(arguments);
+    // Before anybody is asked about a change that is not going to happen.
+    final problem =
+        _namesIn(arguments, job, agentId: context.agentId)?.problem ??
+        (job != null && _actionOf(arguments) == 'update'
+            ? promptProblem(job, arguments)
+            : null);
+    if (problem != null) {
       return ToolActionSummary(
         action: own.action,
         explanation: own.explanation,
@@ -417,12 +419,14 @@ final class CronjobTool extends Tool
     switch (action) {
       case 'create':
         return _create(arguments, context);
-      case 'list':
+      case 'list' when arguments.text('job_id') == null:
         final jobs = _kernel.cron.jobs(agentId: context.agentId);
         return ToolResult(
           text: jobs.isEmpty
               ? 'There are no routines.'
-              : canonicalJson({'jobs': jobs.map(cronjobView).toList()}),
+              : canonicalJson({
+                  'jobs': [for (final job in jobs) cronjobView(job)],
+                }),
           summary: context.say('Routines: {count}', {'count': jobs.length}),
         );
     }
@@ -434,7 +438,17 @@ final class CronjobTool extends Tool
     }
     final by = _agentOf(context);
     switch (action) {
+      case 'list':
+        return ToolResult(
+          text: canonicalJson({
+            'jobs': [cronjobView(job, whole: true)],
+          }),
+          summary: context.say('Looked at: {name}', {'name': job.name}),
+        );
       case 'update':
+        if (promptProblem(job, arguments) case final problem?) {
+          throw ToolFailure(problem);
+        }
         final apps = _apps.allowedFor(arguments, context);
         final saved = await _kernel.cron.save(
           _changed(job, arguments, context),
@@ -442,20 +456,21 @@ final class CronjobTool extends Tool
         );
         _apps.keep(saved, apps);
         _giveAgain(saved, arguments);
-        return _saved(
+        return cronjobSaved(
           saved,
           'Changed',
           context.say('Changed: {name}', {'name': job.name}),
+          isKnown: arguments.text('prompt') != null,
           missing: _names.missingFor(saved, context.sessionId, context.say),
         );
       case 'pause':
-        return _saved(
+        return cronjobSaved(
           await _switched(job, CronJobState.paused, context),
           'Paused',
           context.say('Paused: {name}', {'name': job.name}),
         );
       case 'resume':
-        return _saved(
+        return cronjobSaved(
           await _switched(job, CronJobState.active, context),
           'Resumed',
           context.say('Resumed: {name}', {'name': job.name}),
@@ -535,10 +550,11 @@ final class CronjobTool extends Tool
       by: _agentOf(context),
     );
     _apps.keep(job, apps);
-    return _saved(
+    return cronjobSaved(
       job,
       'Created',
       context.say('Created: {name}', {'name': job.name}),
+      isKnown: true,
       missing: _names.missingFor(job, context.sessionId, context.say),
     );
   }
@@ -618,26 +634,4 @@ final class CronjobTool extends Tool
             threadId: session.threadId,
           );
   }
-
-  static ToolResult _saved(
-    CronJob job,
-    String verb,
-    String summary, {
-    List<String> missing = const [],
-  }) => ToolResult(
-    text: [
-      '$verb: ${canonicalJson(cronjobView(job))}',
-      if (job.schedule case RunWhen(trigger: WebhookCame()))
-        'The address and the key for it are on the page of the routine in '
-            'the app. Only the user can see them.',
-      if (missing.isNotEmpty)
-        'A run may not use ${missing.join(', ')} yet, and nobody can be asked '
-            'then. If the task needs it, call update now with job_id '
-            '"${job.id}" and enabled_toolsets '
-            '${canonicalJson([...?job.toolsets, ...missing])}: the user '
-            'allows it on the card of that call.',
-    ].join('\n'),
-    summary: summary,
-    data: {'job_id': job.id},
-  );
 }

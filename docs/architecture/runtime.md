@@ -881,7 +881,10 @@ about such a job is special: runs, limits, permissions, delivery and `[SILENT]` 
 - **No more is kept than is read.** What waits for one run has 24,000 characters together, whatever was sent. The rest is
   cut off, and the agent is told so.
 
-The tool `cronjob_manage` has one parameter for all of them, `when`, next to `schedule`. Its action `look` looks at once at
+`cronjob_manage` shows the first 300 characters of a task, and all of it for `list` with a `job_id`. A longer one is replaced only by a
+call that gives the `prompt_id` shown there, so an agent cannot lose what it has not read.
+
+The tool has one parameter for all of them, `when`, next to `schedule`. Its action `look` looks at once at
 the page or the file of a job and says whether something is new, without running the job.
 
 ### Reminders

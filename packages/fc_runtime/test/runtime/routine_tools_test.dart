@@ -203,6 +203,26 @@ void main() {
     expect(cron().jobs().single.toolsets, ['all', 'mcp-notion_1']);
   });
 
+  test('nobody is asked about a task that loses what was not read', () async {
+    final job = await cron().create(
+      CronDraft(
+        agentId: 'default',
+        prompt: 'Look at the news of today. ' * 20,
+        schedule: const RunEvery(Duration(days: 1)),
+      ),
+      by: Principal.owner,
+    );
+    final (:card, :answer) = await manage({
+      'action': 'update',
+      'job_id': job.id,
+      'prompt': 'Add the weather.',
+      'enabled_toolsets': ['calendar'],
+    });
+    expect(card, isNull);
+    expect(answer, contains('prompt_id'));
+    expect(cron().find(job.id)!.prompt, job.prompt);
+  });
+
   group('a permission that was forgotten', () {
     late FakeChannels channels;
 

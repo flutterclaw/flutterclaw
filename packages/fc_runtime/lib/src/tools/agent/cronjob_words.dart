@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:fc_core/fc_core.dart';
 
 import '../../api/cron.dart';
@@ -14,7 +17,8 @@ final JsonMap cronjobParameters = schema(
         'create', 'list', 'update', 'pause', 'resume', 'remove', 'run', //
         'stop', 'runs', 'look',
       ],
-      "What to do. create needs a prompt and schedule or when; 'run' starts a job "
+      "What to do. create needs a prompt and schedule or when; 'list' with a "
+      "job_id shows one job with its whole prompt; 'run' starts a job "
       "now and 'stop' ends its run; 'runs' shows how the last runs went; 'look' "
       'says whether what a job watches (page, file or mail) has changed since the '
       'last look, without running it.',
@@ -26,7 +30,14 @@ final JsonMap cronjobParameters = schema(
       "'manual' for only when the user starts it.",
     ),
     'when': whenParameter,
-    'prompt': text('The task. For run: something to add this time only.'),
+    'prompt': text(
+      'The task. In update it replaces the whole task, so read all of it first '
+      'and keep what should stay. For run: something to add this time only.',
+    ),
+    'prompt_id': text(
+      'For update with a prompt, when the present one is long: what list with '
+      'the job_id shows next to it.',
+    ),
     'name': text('A short name.'),
     'repeat': integer('Number of runs after which the job ends.', min: 1),
     'timezone': text(
@@ -132,23 +143,78 @@ String cronjobDeed(Phrases say, String action, String name) => switch (action) {
   _ => say('Look at the routines'),
 };
 
-/// What the model gets to know about [job].
-JsonMap cronjobView(CronJob job) => withoutNulls({
-  'job_id': job.id,
-  'name': job.name,
-  'prompt': oneLine(job.prompt, 300),
-  'schedule': job.schedule.toJson(),
-  'state': job.state.name,
-  'next_run_at': job.nextRunAt?.toIso8601String(),
-  'last_run_at': job.lastRunAt?.toIso8601String(),
-  'last_status': job.lastStatus,
-  'last_error': job.lastError,
-  'deliver': job.deliver == null ? 'local' : addressOf(job.deliver!),
-  'repeat': job.repeatLimit,
-  'runs': job.runCount,
-  'skills': job.skills.isEmpty ? null : job.skills,
-  'enabled_toolsets': job.toolsets,
-});
+/// How much of a task is shown where only one of many things is asked for.
+const int _shownPrompt = 300;
+
+/// Stands for the exact text of a task. Whoever gives it has read all of it.
+String _promptIdOf(CronJob job) =>
+    sha256.convert(utf8.encode(job.prompt)).toString().substring(0, 12);
+
+/// Why the task of [job] cannot be replaced by what [arguments] say, or null.
+///
+/// An agent that has only seen the beginning of a long task would write a new one
+/// without the rest, and nobody would notice.
+String? promptProblem(CronJob job, JsonMap arguments) =>
+    arguments.text('prompt') == null ||
+        job.prompt.length <= _shownPrompt ||
+        arguments.text('prompt_id')?.trim() == _promptIdOf(job)
+    ? null
+    : 'Nothing was changed. The task of "${job.name}" is '
+          '${job.prompt.length} characters long, and a new prompt replaces all '
+          'of it. Call "list" with job_id "${job.id}" to read it, then "update" '
+          'with the whole new prompt and the prompt_id that is shown there.';
+
+/// What the model gets to know about [job], with the [whole] task or only its
+/// beginning. [isKnown] says that the model has just written the task itself.
+JsonMap cronjobView(CronJob job, {bool whole = false, bool isKnown = false}) {
+  final isLong = job.prompt.length > _shownPrompt;
+  return withoutNulls({
+    'job_id': job.id,
+    'name': job.name,
+    'prompt': whole || !isLong ? job.prompt : oneLine(job.prompt, _shownPrompt),
+    if (isLong && !whole)
+      'prompt_cut':
+          'This is only the beginning of ${job.prompt.length} characters. '
+          'Call list with this job_id for all of it.',
+    if (isLong && (whole || isKnown)) 'prompt_id': _promptIdOf(job),
+    'schedule': job.schedule.toJson(),
+    'state': job.state.name,
+    'next_run_at': job.nextRunAt?.toIso8601String(),
+    'last_run_at': job.lastRunAt?.toIso8601String(),
+    'last_status': job.lastStatus,
+    'last_error': job.lastError,
+    'deliver': job.deliver == null ? 'local' : addressOf(job.deliver!),
+    'repeat': job.repeatLimit,
+    'runs': job.runCount,
+    'skills': job.skills.isEmpty ? null : job.skills,
+    'enabled_toolsets': job.toolsets,
+  });
+}
+
+/// What the model hears after [job] was stored. [missing] are tools that its
+/// task needs and that it may not use.
+ToolResult cronjobSaved(
+  CronJob job,
+  String verb,
+  String summary, {
+  bool isKnown = false,
+  List<String> missing = const [],
+}) => ToolResult(
+  text: [
+    '$verb: ${canonicalJson(cronjobView(job, isKnown: isKnown))}',
+    if (job.schedule case RunWhen(trigger: WebhookCame()))
+      'The address and the key for it are on the page of the routine in '
+          'the app. Only the user can see them.',
+    if (missing.isNotEmpty)
+      'A run may not use ${missing.join(', ')} yet, and nobody can be asked '
+          'then. If the task needs it, call update now with job_id '
+          '"${job.id}" and enabled_toolsets '
+          '${canonicalJson([...?job.toolsets, ...missing])}: the user '
+          'allows it on the card of that call.',
+  ].join('\n'),
+  summary: summary,
+  data: {'job_id': job.id},
+);
 
 /// The last [runs] of a job, as a model reads them.
 ToolResult cronjobRuns(List<CronRun> runs) => ToolResult(
