@@ -72,7 +72,11 @@ void main() {
       ),
     );
     // Only for the fake, which checks what the page was asked for.
-    unawaited(service.agree(started.page, answer: {'state': 'other'}));
+    // The phone stops listening as soon as it has the pasted one.
+    service
+        .agree(started.page, answer: {'state': 'other'})
+        .then<void>((_) {}, onError: (Object _) {})
+        .ignore();
     await pumpEventQueue();
     final saved = await fixture.mcp.finishSignIn(
       started.id,
