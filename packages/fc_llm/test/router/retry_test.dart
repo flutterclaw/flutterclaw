@@ -382,6 +382,24 @@ void main() {
       expect(limitOf(3), 4936);
     });
 
+    test('is left alone while somebody else can answer in full', () async {
+      one.replies.add(afford('600'));
+      final h = harness();
+      final outcome = await h.run(ask(const [_first, _second]));
+      expect(outcome.completed.model, _second);
+      expect(
+        one.seen.where((request) => request.json['max_tokens'] == 536),
+        isEmpty,
+      );
+    });
+
+    test('is used up when nobody else can answer', () async {
+      one.replies.addAll([afford('600'), _ok]);
+      final outcome = await harness().run(ask(const [_first]));
+      expect(outcome.text, 'Hi');
+      expect(limitOf(1), 536);
+    });
+
     test('that is still refused is none', () async {
       one.fallback = (_) => afford('7117');
       final outcome = await harness().run(ask(const [_first]));

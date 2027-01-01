@@ -112,6 +112,13 @@ abstract final class Nudge {
       'now with your tools. If everything is done, or if you are waiting for '
       'the user, give your final answer instead.]';
 
+  /// The same where only the last answer arrives, as with a routine.
+  static const String announcedActionUnseen =
+      '[System: Your reply says what you are about to do, but it contained no '
+      'tool call, so nothing has happened, and nobody has read the reply. If '
+      'something is left to do, do it now with your tools. Otherwise give your '
+      'complete final answer, with all that was worth telling in that reply.]';
+
   static const String callLimit =
       "You've reached the maximum number of tool-calling iterations allowed. "
       "Please provide a final response summarizing what you've found and "

@@ -14,7 +14,7 @@ import 'mcp_protocol.dart';
 String? reasonIn(String body, {required String mimeType}) {
   final json = mcpMessagesIn(body).firstOrNull;
   if (json == null) {
-    return mimeType == 'text/plain' ? _shown(body) : null;
+    return mimeType == 'text/plain' ? shownReason(body) : null;
   }
   final error = json['error'];
   final details = [
@@ -23,12 +23,14 @@ String? reasonIn(String body, {required String mimeType}) {
     json.text('message'),
     json.text('detail'),
   ].nonNulls.firstOrNull;
-  return _shown(
+  return shownReason(
     {if (error is String) error.trim(), ?details?.trim()}.join(': '),
   );
 }
 
-String? _shown(String text) {
+/// What may be shown of a reason that a server gives, or null when that is
+/// nothing.
+String? shownReason(String text) {
   final head = redactSecrets(safeHead(text, 4000));
   final shown = oneLine(neutralizeMarkers(head), 300);
   return shown.isEmpty ? null : shown;

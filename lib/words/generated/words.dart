@@ -9814,6 +9814,12 @@ abstract class Words {
   /// **'Waits for you to sign in'**
   String get connectorNeedsSignIn;
 
+  /// Button that signs in at a service again, because one of its tools needs more rights than were given
+  ///
+  /// In en, this message translates to:
+  /// **'Give it more access'**
+  String get connectorMoreAccess;
+
   /// Button: this phone forgets the sign-in at a service
   ///
   /// In en, this message translates to:
@@ -9891,6 +9897,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'{service} did not let you in. Nothing has changed.'**
   String connectorDeclined(String service);
+
+  /// The sign-in worked, and the service refuses all the same
+  ///
+  /// In en, this message translates to:
+  /// **'You are signed in, but {service} does not let your agents in. Your account or plan there may not include it.'**
+  String connectorNoAccess(String service);
+
+  /// The sign-in worked, and the service cannot be reached at the moment
+  ///
+  /// In en, this message translates to:
+  /// **'You are signed in, but {service} doesn’t answer right now. Your agents try again when they need it.'**
+  String connectorSilent(String service);
 
   /// A sign-in was not finished in time
   ///

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:fc_core/fc_core.dart';
 
 import '../../api/host.dart';
+import '../../attachments/attachment_place.dart';
 import '../../kernel/kernel.dart';
 import '../tool_failure.dart';
 import 'background_job.dart';
@@ -93,6 +94,7 @@ final class BackgroundJobs {
       command: command,
       startedAt: _kernel.now,
       takesInput: takesInput,
+      wasToldToFetch: isInAttachments(workdir ?? ''),
       notice: notice,
     );
     final directory = _directoryOf(job);

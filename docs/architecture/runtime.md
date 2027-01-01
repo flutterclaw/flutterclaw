@@ -132,7 +132,7 @@ One state machine runs every turn, for every surface:
 | The model takes no tools | `fc_llm` asks it again without them, tells it that it can talk but not act, and offers them again after an hour |
 | The model refuses a picture, or so many of them | Leave out all but the newest, then that one too, and ask again. A line about each stays, so later messages of the chat work |
 | Cut off at the output limit | Continue up to four times; a cut-off tool call never runs |
-| The answer only says what comes next ("Let me now read the events.") | Say that nothing happened and ask to go on or to finish, at most twice a turn. `announced_action.dart` is narrow: the last sentence has to say that it happens now, and nothing may wait for the user |
+| The answer only says what comes next ("Let me now read the events.") | Say that nothing happened and ask to go on or to finish, at most twice a turn. `announced_action.dart` is narrow: the last sentence has to say that it happens now and not that it does not, and nothing may ask or wait for the user. Where only the last answer arrives (routines, helpers, other agents), it is asked to repeat what was worth telling |
 | Empty answer | Nudge once after tools, twice after thinking only, then retry and fall back |
 | The context window is full | Shorten old results, then summarize, as often as it takes. Three summaries in a row that make no room end the turn |
 | The same call again with the same result | Warn at two, refuse at five |
@@ -156,7 +156,8 @@ A key of OpenAI can be restricted. When it lacks only the Responses API (`Missin
 request goes out over chat completions, and `RouteMemory` keeps that for the key until the app starts again. A key that lacks
 more is `keyRestricted`: it is right, so nobody is told to look for a typing error.
 When a provider refuses because the credit does not cover the longest answer, but says what it covers ("can only afford 7117"),
-the same account is asked for a shorter one, also with the calls of the next ten minutes. Below some 500 tokens the credit
+the same account is asked for a shorter one, also with the calls of the next ten minutes, unless another key can answer, or another
+model when less than 4,000 tokens are left. Below some 500 tokens the credit
 counts as used up.
 
 | `fallbacks` of the agent, or else `model.fallbacks` | Who takes over |

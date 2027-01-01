@@ -3,6 +3,7 @@ import 'package:fc_llm/fc_llm.dart';
 import 'package:logging/logging.dart';
 
 import '../api/model_trouble.dart';
+import '../api/principal.dart';
 import '../api/session.dart';
 import '../store/message_store.dart';
 import '../tools/pipeline/json_repair.dart';
@@ -277,9 +278,15 @@ final class ModelStep {
       return const StepAgain();
     }
     if (result.text.trim().isEmpty) return _empty(result);
+    if (result.text.trim() == silentReply) {
+      if (_saidBeforeAsked(_turnRows) case final said?) {
+        _rows.bookOnly(result);
+        return StepFinal(text: said.text, storedRowId: said.id);
+      }
+    }
     if (_onlyAnnounces(result)) {
       _announcements++;
-      _rows.closeAndAsk(result, Nudge.announcedAction);
+      _rows.closeAndAsk(result, _announcementNudge);
       return const StepAgain();
     }
     return _final(result);
@@ -293,6 +300,16 @@ final class ModelStep {
       !_turn.prompt.isHidden &&
       _turn.frozen.tools.isNotEmpty &&
       announcesAction(_turn.shown + result.text);
+
+  String get _announcementNudge => switch (_turn.by.surface) {
+    Surface.scheduled ||
+    Surface.subagent ||
+    Surface.peer => Nudge.announcedActionUnseen,
+    _ => Nudge.announcedAction,
+  };
+
+  List<HistoryRow> get _turnRows =>
+      _turn.kernel.store.messages.ofTurn(_turn.sessionId, _turn.turnId);
 
   StepFinal _final(CallDone result) => StepFinal(
     text: result.text,
@@ -417,7 +434,7 @@ final class ModelStep {
   Future<Step> _empty(CallDone result) async {
     final turn = _turn;
     if (turn.shown.trim().isNotEmpty) return _final(result);
-    final rows = turn.kernel.store.messages.ofTurn(turn.sessionId, turn.turnId);
+    final rows = _turnRows;
     final afterTools = rows.lastOrNull?.message.role == 'tool';
     if (turn.prompt.isHidden && !rows.any((r) => r.message.role == 'tool')) {
       // Nobody asked anything, and the agent has nothing to add.
@@ -478,11 +495,14 @@ final class ModelStep {
   }
 
   /// The text that was taken for an announcement. When the model has nothing to
-  /// do and nothing to add, it was the reply after all.
+  /// do and nothing to add, or has nothing to tell now, it was the reply after all.
   static MessageRecord? _saidBeforeAsked(List<HistoryRow> rows) {
     if (rows.length < 2) return null;
     final said = rows[rows.length - 2].message;
-    return rows.last.message.text == Nudge.announcedAction &&
+    return const {
+              Nudge.announcedAction,
+              Nudge.announcedActionUnseen,
+            }.contains(rows.last.message.text) &&
             said.role == 'assistant' &&
             said.text.trim().isNotEmpty
         ? said

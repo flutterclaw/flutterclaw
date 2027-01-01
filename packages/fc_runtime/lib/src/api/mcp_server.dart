@@ -109,6 +109,7 @@ final class McpServer {
     this.agentIds,
     this.hasCredential = false,
     this.signIn = McpSignIn.none,
+    this.wantsMore = false,
     this.state = McpConnectionState.off,
     this.toolCount = 0,
     this.error,
@@ -128,6 +129,7 @@ final class McpServer {
     this.step,
   }) : url = null,
        signIn = McpSignIn.none,
+       wantsMore = false,
        headers = const {};
 
   const McpServer._({
@@ -140,6 +142,7 @@ final class McpServer {
     required this.agentIds,
     required this.hasCredential,
     required this.signIn,
+    required this.wantsMore,
     required this.state,
     required this.toolCount,
     required this.error,
@@ -171,6 +174,10 @@ final class McpServer {
   /// variables.
   final bool hasCredential;
   final McpSignIn signIn;
+
+  /// Whether one of its tools needs more access than the user has given when
+  /// they signed in. The others work.
+  final bool wantsMore;
   final McpConnectionState state;
   final int toolCount;
   final String? error;
@@ -187,6 +194,7 @@ final class McpServer {
     McpProgram? program,
     bool? hasCredential,
     McpSignIn? signIn,
+    bool? wantsMore,
     McpConnectionState? state,
     int? toolCount,
     String? Function()? error,
@@ -201,6 +209,7 @@ final class McpServer {
     agentIds: agentIds == null ? this.agentIds : agentIds(),
     hasCredential: hasCredential ?? this.hasCredential,
     signIn: signIn ?? this.signIn,
+    wantsMore: wantsMore ?? this.wantsMore,
     state: state ?? this.state,
     toolCount: toolCount ?? this.toolCount,
     error: error == null ? this.error : error(),

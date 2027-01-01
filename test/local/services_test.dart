@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart' show McpService;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/local/node/service_sign_in_run.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 
 import 'support.dart';
@@ -88,6 +90,38 @@ final class _Service {
   };
 }
 
+/// Sign-ins that end when a test says so.
+final class _SignIns implements McpService {
+  final StreamController<ServiceSignIn> _asked = StreamController.broadcast();
+  final Map<String, Completer<McpServer>> ends = {};
+  final McpServer server = McpServer(
+    name: 'notes',
+    url: Uri.https('notes.example', '/mcp'),
+  );
+
+  void ask(String id) {
+    ends[id] = Completer();
+    _asked.add(
+      ServiceSignIn(
+        id: id,
+        server: server,
+        page: Uri.https('notes.example', '/authorize'),
+        expiresAt: DateTime.utc(2027),
+      ),
+    );
+  }
+
+  @override
+  Stream<ServiceSignIn> get signInsToShow => _asked.stream;
+
+  @override
+  Future<McpServer> finishSignIn(String id, {Uri? redirect}) =>
+      ends[id]!.future;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 /// What the page of the service does in the end.
 Uri _back(ServiceSignIn signIn, Map<String, String> answer) {
   final asked = signIn.page.queryParameters;
@@ -165,6 +199,29 @@ void main() {
     );
     await services.endedAt(signIn.id, _back(signIn, {'code': 'right'}));
     expect((await done.future).signIn, McpSignIn.active);
+  });
+
+  test('two that agents ask for come one after the other', () async {
+    final mcp = _SignIns();
+    final seen = <String?>[];
+    final subscription = signInsInTurn(mcp)
+        .listen((signIn) => seen.add(signIn?.id));
+    addTearDown(subscription.cancel);
+    ['a', 'b', 'c', 'd'].forEach(mcp.ask);
+    await pumpEventQueue();
+    expect(seen, [null, 'a']);
+    // One that has run out while it waited is never shown.
+    mcp.ends['b']!.completeError(SignInProblem.ended.refusal('Too late.'));
+    await pumpEventQueue();
+    expect(seen, [null, 'a']);
+    mcp.ends['a']!.complete(mcp.server);
+    await pumpEventQueue();
+    expect(seen.skip(2), ['c']);
+    // Whatever goes wrong, the page does not stay.
+    mcp.ends['c']!.completeError(const FileSystemException('full'));
+    mcp.ends['d']!.completeError(StateError('odd'));
+    await pumpEventQueue();
+    expect(seen.skip(3), ['d', null]);
   });
 
   test('whoever stops listening gives up', () async {

@@ -55,8 +55,13 @@ final class McpSignIns {
     try {
       // The address and not the name `localhost`, as RFC 8252 wants it.
       final redirect = 'http://127.0.0.1:${listener.port}$_path';
-      final app = await _tokens.register(authority, redirect, _life);
       final wanted = joinedScopes(authority.scope, scope);
+      final app = await _tokens.register(
+        authority,
+        redirect,
+        _life,
+        scope: wanted,
+      );
       final pending = _Pending(server, listener);
       pending.exchange = (answer) => _exchange(
         authority,

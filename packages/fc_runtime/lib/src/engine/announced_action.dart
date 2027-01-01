@@ -15,14 +15,16 @@ bool announcesAction(String text) {
       .replaceAll(RegExp('[*_`]'), '')
       .trim();
   if (_waitsForUser.hasMatch(plain)) return false;
+  // "Is that all right? I'll delete them now." asks first.
+  if (plain.contains(RegExp('[?？؟]'))) return false;
   final sentence = plain
       .split(_sentenceEnd)
       .lastWhere((part) => part.trim().isNotEmpty, orElse: () => '')
       .trim();
-  return !sentence.endsWith('?') &&
-      // "Now I'll sum it up: two meetings." has said it already.
-      !sentence.contains(': ') &&
+  return // "Now I'll sum it up: two meetings." has said it already.
+  !sentence.contains(': ') &&
       !_lasting.hasMatch(sentence) &&
+      !_notNow.hasMatch(sentence) &&
       _announcement.hasMatch(sentence);
 }
 
@@ -72,7 +74,24 @@ final RegExp _lasting = _any(const [
   r'(?:ricordar|ogni|aspettare|smettere|rispondere)',
 ]);
 
+/// What the agent does not do, or not yet: "I will not send anything now", "I'll
+/// pause here for now".
+final RegExp _notNow = _any(const [
+  r"\b(?:not|nothing|never|no|none|nobody|without|hold|skip|pause|postpone|later)\b|n't\b",
+  r'\b(?:for|until) (?:right )?now\b',
+  r'\b(?:no|nada|nadie|nunca|ning[uú]n|sin|omitir|pausar|más tarde|luego)(?![\p{L}])',
+  r'\b(?:por|de) (?:ahora|momento|enquanto)\b|\bpor agora\b',
+  r'(?:não|ninguém|nenhum|\bsem\b|mais tarde|depois)',
+  r"\b(?:ne|pas|rien|jamais|aucun|sans|plus tard)\b|\bn'|pour (?:l'instant|le moment)",
+  r'\b(?:nicht|nichts|nie|kein\w*|niemand\w*|ohne|vorerst|später|erstmal)\b',
+  r'\b(?:non|niente|nulla|nessun\w*|senza|più tardi|dopo)(?![\p{L}])|\bper (?:ora|adesso)\b',
+]);
+
 final RegExp _waitsForUser = _any(const [
+  // Asks for a yes.
+  r'\bapprov|\bpermission\b|\bgo-ahead\b|\bgo ahead\b|\bsay the word\b|\bsay (?:yes|so)\b',
+  r'(?:aprueb|aprob|permiso|autoriz|de acuerdo|luz verde)',
+  r'(?:aprov|permissão|approuv|autoris|permesso|approva|zustimm|genehmig|freigeb|erlaub)',
   r"\b(?:if|when|once|until|unless|after|as soon as) (?:you|that's ok|this is ok)",
   r'\blet me know\b|\btell me\b|\bconfirm\b',
   r'\b(?:cuando|si|apenas|en cuanto) (?:me|te|lo|quier|quer|est|pued|prefier)',

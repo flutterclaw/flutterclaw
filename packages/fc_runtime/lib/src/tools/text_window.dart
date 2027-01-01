@@ -11,25 +11,35 @@ bool hasLongLines(String text) =>
 /// that all of it can be read in pages of lines. Nothing is left out.
 String foldLongLines(String text) {
   final out = StringBuffer();
-  for (final (index, line) in text.split('\n').indexed) {
-    if (index > 0) out.write('\n');
-    var rest = line;
-    while (rest.length > maxLineLength) {
-      final piece = _untilGap(safeHead(rest, maxLineLength));
-      out.writeln(piece);
-      rest = rest.substring(piece.length);
+  var start = 0;
+  while (start <= text.length) {
+    final found = text.indexOf('\n', start);
+    final end = found < 0 ? text.length : found;
+    // Never a copy of the rest, or one line of many megabytes takes minutes.
+    while (end - start > maxLineLength) {
+      final cut = _cutIn(text, start);
+      out.writeln(text.substring(start, cut));
+      start = cut;
     }
-    out.write(rest);
+    out.write(text.substring(start, end));
+    if (found >= 0) out.write('\n');
+    start = end + 1;
   }
   return out.toString();
 }
 
-/// [piece] up to the last place between two words or values near its end, if
-/// there is one: a search finds only what is whole.
-String _untilGap(String piece) {
-  final gap = piece.lastIndexOf(RegExp(r'[\s,;}\]>]'));
-  return gap < piece.length * 3 ~/ 4 ? piece : piece.substring(0, gap + 1);
+/// Where the piece that begins at [start] ends: after the last gap between two
+/// words or values near its end, if there is one, because a search finds only
+/// what is whole.
+int _cutIn(String text, int start) {
+  final end = start + maxLineLength;
+  for (var at = end; at > start + maxLineLength * 3 ~/ 4; at--) {
+    if (_gaps.contains(text.codeUnitAt(at - 1))) return at;
+  }
+  return _isHighSurrogate(text.codeUnitAt(end - 1)) ? end - 1 : end;
 }
+
+final Set<int> _gaps = {...' \t\r,;}]>'.codeUnits};
 
 /// Shortens text without cutting a character in two. A lone half of a surrogate
 /// pair makes some providers reject the whole request.

@@ -81,7 +81,10 @@ final class FakeMcpServer {
 
   bool get isModern => protocol == '2026-07-28';
 
-  Uri get url => Uri.parse('http://mcp.test:${_server.port}/mcp');
+  Uri get url => Uri.parse('http://$host:${_server.port}/mcp');
+
+  /// On the internet, as far as the phone can tell.
+  String host = 'mcp.test';
 
   int get port => _server.port;
 

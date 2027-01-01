@@ -2,8 +2,12 @@ import 'dart:async';
 
 import 'package:fc_daemon/fc_daemon.dart';
 import 'package:fc_runtime/fc_runtime.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:logging/logging.dart';
 
 import '../api/services.dart';
+
+final Logger _log = Logger('app.services');
 
 /// One sign-in at a service, next to the agent.
 ///
@@ -56,22 +60,32 @@ final class ServiceSignInRun {
 }
 
 /// The sign-in that an agent has asked the user for, and null once it is over.
-Stream<ServiceSignIn?> askedSignIns(LocalNode node) {
-  final mcp = node.runtime.mcp;
+Stream<ServiceSignIn?> askedSignIns(LocalNode node) =>
+    signInsInTurn(node.runtime.mcp);
+
+@visibleForTesting
+Stream<ServiceSignIn?> signInsInTurn(McpService mcp) {
   StreamSubscription<ServiceSignIn>? subscription;
   late final StreamController<ServiceSignIn?> values;
-  // Of two at the same time the later one is shown.
-  String? shown;
+  // One after the other, because there is one browser.
+  final waiting = <ServiceSignIn>[];
+
+  void showFirst() {
+    if (values.hasListener) values.add(waiting.firstOrNull);
+  }
 
   Future<void> show(ServiceSignIn signIn) async {
-    shown = signIn.id;
-    values.add(signIn);
+    waiting.add(signIn);
+    if (waiting.length == 1) showFirst();
     try {
       await mcp.finishSignIn(signIn.id);
-    } on RuntimeRefusal {
+    } on Object catch (error) {
       // The agent hears of it as well, and tells the user.
+      _log.fine('A sign-in did not work: ${error.runtimeType}');
     }
-    if (shown == signIn.id && values.hasListener) values.add(null);
+    final wasShown = waiting.firstOrNull?.id == signIn.id;
+    waiting.removeWhere((other) => other.id == signIn.id);
+    if (wasShown) showFirst();
   }
 
   return (values = StreamController(

@@ -73,6 +73,7 @@ void main() {
 
   test('a sign-in that has ended is missed', () async {
     final service = FakeSignIn(server);
+    url = server.url;
     final started = await fixture.mcp.startSignIn(
       McpServer(name: 'fake', url: url),
     );

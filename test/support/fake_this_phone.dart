@@ -1382,13 +1382,16 @@ final class FakeServices implements Services {
   );
 
   /// The user has signed in, or [trouble] has come.
-  void endSignIn([Trouble? trouble]) {
+  void endSignIn([
+    Trouble? trouble,
+    McpConnectionState state = McpConnectionState.ready,
+  ]) {
     if (trouble != null) {
       signingIn!.addError(trouble);
     } else {
       final done = _put(
         _signsIn!.copyWith(
-          state: McpConnectionState.ready,
+          state: state,
           signIn: McpSignIn.active,
           toolCount: 7,
         ),

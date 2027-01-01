@@ -6,6 +6,7 @@ import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
 import '../../tools/net/address_guard.dart';
 import '../../tools/net/safe_http.dart';
+import '../mcp_protocol.dart' show McpLoginRequired;
 import '../mcp_server_check.dart';
 import '../mcp_settings.dart';
 import 'mcp_authority.dart';
@@ -68,10 +69,19 @@ final class McpLogins {
         await grants.replace(server, sent.substring(_bearer.length));
   }
 
-  /// The server [name] wants a login that covers [scope].
-  void wants(String name, String? scope) {
-    if (scope != null) _wanted[name] = scope;
+  /// The servers of which a tool needs more access than the user has given.
+  final Set<String> _wantsMore = {};
+
+  /// The server [name] wants another login, for the reason in [error].
+  void wants(String name, McpLoginRequired error) {
+    if (error.scope case final scope?) _wanted[name] = scope;
+    if (error.isForMore) _wantsMore.add(name);
   }
+
+  /// Whether a tool of [server] needs more access than the user has given. Its
+  /// other tools go on working, so their answers do not change that.
+  bool needsMore(McpServer server) =>
+      _wantsMore.contains(server.name) && of(server) == McpSignIn.active;
 
   Future<ServiceSignIn> start(McpServer server) async {
     final McpServer(:name, :url) = server;
@@ -80,13 +90,18 @@ final class McpLogins {
         ? 'A program has no sign-in of its own.'
         : refusalOfUrl(url, isTrusted: true);
     if (problem != null) throw invalid('url', problem);
+    if (!canSignInAt(url!)) {
+      throw SignInProblem.notOffered.refusal(
+        'The address is not encrypted, so others could take over the sign-in.',
+      );
+    }
     final before = _settings.find(name);
     final isSame =
         before != null &&
         McpSettings.originOf(before) == McpSettings.originOf(server);
     return _signIns.start(
       server,
-      isSame ? await _settings.addresses.of(before) : url!,
+      isSame ? await _settings.addresses.of(before) : url,
       scope: isSame
           ? joinedScopes(await grants.scopeOf(before), _wanted[name])
           : null,
@@ -98,6 +113,7 @@ final class McpLogins {
   Future<SignedIn> finish(String id) async {
     final done = await _signIns.finish(id);
     _wanted.remove(done.server.name);
+    _wantsMore.remove(done.server.name);
     return done;
   }
 

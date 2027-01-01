@@ -91,6 +91,10 @@ final class RetryPolicy {
   static Duration maxWait({required bool isForeground}) =>
       isForeground ? const Duration(seconds: 30) : maxPatience;
 
+  /// The tokens that are enough for an answer with real work in it, such as a
+  /// call that writes a file.
+  static const int usefulAnswer = 4000;
+
   /// Longest wait when nobody else can answer. The alternative is to break off
   /// work that only needed a moment. After that long it is no moment any more.
   static const Duration maxPatience = Duration(minutes: 10);
@@ -179,9 +183,13 @@ final class RetryPolicy {
             : const NextModel();
       case LlmFailure.keyRestricted when canUseChat:
         return const UseChat();
-      // What is left is enough for a shorter answer than the longest one.
+      // What is left is enough for a shorter answer than the longest one. Very
+      // short ones are for when nobody else can answer.
       case LlmFailure.billing
-          when affordableTokens != null && !progress.answerShortened:
+          when affordableTokens != null &&
+              !progress.answerShortened &&
+              !hasOtherCredential &&
+              (!hasOtherModel || affordableTokens >= usefulAnswer):
         progress.answerShortened = true;
         return ShortenAnswer(affordableTokens);
       // Another key can belong to an organization that has the model.

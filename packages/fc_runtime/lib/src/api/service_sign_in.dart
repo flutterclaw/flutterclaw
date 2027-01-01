@@ -46,12 +46,19 @@ enum SignInProblem {
   static SignInProblem? of(RuntimeRefusal refusal) =>
       values.asNameMap()[refusal.data.str(_key)];
 
-  RuntimeRefusal refusal(String detail) => RuntimeRefusal(
-    RefusalReason.invalidParams,
-    field: 'sign_in',
-    detail: detail,
-    data: {_key: name},
-  );
+  /// Whether the detail of [refusal] has words of the service, which count as
+  /// text of others.
+  static bool quotesService(RuntimeRefusal refusal) =>
+      refusal.data[_quotes] == true;
+
+  RuntimeRefusal refusal(String detail, {bool quotesService = false}) =>
+      RuntimeRefusal(
+        RefusalReason.invalidParams,
+        field: 'sign_in',
+        detail: detail,
+        data: {_key: name, if (quotesService) _quotes: true},
+      );
 
   static const String _key = 'sign_in_problem';
+  static const String _quotes = 'quotes_service';
 }

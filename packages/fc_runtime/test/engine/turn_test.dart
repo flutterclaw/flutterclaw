@@ -631,6 +631,20 @@ void main() {
       ]);
     });
 
+    test(
+      'is the answer when there is nothing worth telling after it',
+      () async {
+        final engine = engineOf([
+          FakeLlm.say(announcement),
+          FakeLlm.say(silentReply),
+        ]);
+        final session = await engine.newSession();
+        final end = await engine.ask(session.id, 'What is on today?');
+        expect(end.text, announcement);
+        expect(end.isSilent, isFalse);
+      },
+    );
+
     test('is left alone when the agent has no tools', () async {
       final engine = TestEngine(
         llm: FakeLlm(fallback: FakeLlm.say(announcement)),

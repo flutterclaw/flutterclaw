@@ -13,6 +13,8 @@ import 'fake_mcp_server.dart';
 final class FakeSignIn {
   FakeSignIn(this.server) {
     server
+      // Without encryption, people sign in at home only.
+      ..host = 'mcp.local'
       ..token = 'nobody has this'
       ..intercept = _answer;
   }
@@ -49,7 +51,7 @@ final class FakeSignIn {
   /// What the phone says when it gives a token back.
   Future<Map<String, String>> get givenBack => _givenBack.future;
 
-  String get origin => 'http://mcp.test:${server.port}';
+  String get origin => 'http://${server.host}:${server.port}';
 
   JsonMap _with(JsonMap plain, JsonMap changes) =>
       {...plain, ...changes}..removeWhere((_, value) => value == null);
@@ -114,7 +116,7 @@ final class FakeSignIn {
     final seen = server.seen.last;
     final form = Uri.splitQueryString(seen.body);
     if (path == '/revoke') {
-      _givenBack.complete(form);
+      if (!_givenBack.isCompleted) _givenBack.complete(form);
       return write({});
     }
     if (path != '/token') {

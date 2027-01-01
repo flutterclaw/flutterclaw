@@ -6,6 +6,7 @@ import '../../api/service_sign_in.dart';
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../../mcp/connectors.dart';
+import '../../mcp/sign_in/mcp_authority.dart' show canSignInAt;
 import '../net/host_kind.dart';
 import '../net/shown_address.dart';
 import '../text_window.dart';
@@ -63,10 +64,15 @@ final class McpConnecting {
       return 'This one is a program. What it needs is entered in the app, '
           'under Connectors.';
     }
-    if (server.state == McpConnectionState.ready) {
+    if (server.state == McpConnectionState.ready && !server.wantsMore) {
       return '${server.title ?? server.name} is connected already, and its '
           'tools are there. For another account, the user signs out in the '
           'app first, under Connectors.';
+    }
+    if (server.url case final url?
+        when !_needsNoLogin(server) && !canSignInAt(url)) {
+      return 'The address is not encrypted, so others could take over a '
+          'sign-in there. Use one that begins with https.';
     }
     final connector = Connector.of(server);
     return connector?.login != ConnectorLogin.key
@@ -189,10 +195,15 @@ final class McpConnecting {
   ) async {
     final mcp = _kernel.mcp;
     final ServiceSignIn signIn;
+    final starting = mcp.startSignIn(server);
     try {
-      signIn = await cancel.race(mcp.startSignIn(server));
+      signIn = await cancel.race(starting);
+    } on CancelledException {
+      // It goes on without us and would then wait for a browser.
+      starting.then((late) => mcp.cancelSignIn(late.id)).ignore();
+      rethrow;
     } on RuntimeRefusal catch (refusal) {
-      throw ToolFailure(_why(SignInProblem.of(refusal), title, refusal));
+      throw _failure(title, refusal);
     }
     if (!mcp.showSignIn(signIn)) {
       mcp.cancelSignIn(signIn.id);
@@ -205,11 +216,17 @@ final class McpConnecting {
     try {
       return await cancel.race(mcp.finishSignIn(signIn.id));
     } on RuntimeRefusal catch (refusal) {
-      throw ToolFailure(_why(SignInProblem.of(refusal), title, refusal));
+      throw _failure(title, refusal);
     } finally {
       remove();
     }
   }
+
+  static ToolFailure _failure(String title, RuntimeRefusal refusal) =>
+      ToolFailure(
+        _why(SignInProblem.of(refusal), title, refusal),
+        quotesOthers: SignInProblem.quotesService(refusal),
+      );
 
   static String _why(
     SignInProblem? problem,

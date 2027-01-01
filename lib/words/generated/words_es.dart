@@ -6091,6 +6091,9 @@ class WordsEs extends Words {
   String get connectorNeedsSignIn => 'Waits for you to sign in';
 
   @override
+  String get connectorMoreAccess => 'Give it more access';
+
+  @override
   String get connectorSignOut => 'Sign out';
 
   @override
@@ -6142,6 +6145,16 @@ class WordsEs extends Words {
   @override
   String connectorDeclined(String service) {
     return '$service did not let you in. Nothing has changed.';
+  }
+
+  @override
+  String connectorNoAccess(String service) {
+    return 'You are signed in, but $service does not let your agents in. Your account or plan there may not include it.';
+  }
+
+  @override
+  String connectorSilent(String service) {
+    return 'You are signed in, but $service doesn’t answer right now. Your agents try again when they need it.';
   }
 
   @override

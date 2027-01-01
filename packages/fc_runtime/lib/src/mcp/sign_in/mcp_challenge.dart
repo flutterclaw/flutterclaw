@@ -66,6 +66,9 @@ McpLoginRequired? loginWantedBy(SafeHttpResponse response) {
   if (response.status != 401 && response.status != 403) return null;
   final challenge = McpChallenge.parse(response.header('www-authenticate'));
   return response.status == 401 || challenge.isMissingScope
-      ? McpLoginRequired(scope: challenge.scope)
+      ? McpLoginRequired(
+          scope: challenge.scope,
+          isForMore: challenge.isMissingScope,
+        )
       : null;
 }

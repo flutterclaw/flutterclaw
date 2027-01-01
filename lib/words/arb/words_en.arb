@@ -6596,6 +6596,10 @@
   "@connectorNeedsSignIn": {
     "description": "State of a service that does not work before the user has signed in there"
   },
+  "connectorMoreAccess": "Give it more access",
+  "@connectorMoreAccess": {
+    "description": "Button that signs in at a service again, because one of its tools needs more rights than were given"
+  },
   "connectorSignOut": "Sign out",
   "@connectorSignOut": {
     "description": "Button: this phone forgets the sign-in at a service"
@@ -6672,6 +6676,24 @@
   "connectorDeclined": "{service} did not let you in. Nothing has changed.",
   "@connectorDeclined": {
     "description": "The user or the service has said no to a sign-in",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "connectorNoAccess": "You are signed in, but {service} does not let your agents in. Your account or plan there may not include it.",
+  "@connectorNoAccess": {
+    "description": "The sign-in worked, and the service refuses all the same",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "connectorSilent": "You are signed in, but {service} doesn’t answer right now. Your agents try again when they need it.",
+  "@connectorSilent": {
+    "description": "The sign-in worked, and the service cannot be reached at the moment",
     "placeholders": {
       "service": {
         "type": "String"

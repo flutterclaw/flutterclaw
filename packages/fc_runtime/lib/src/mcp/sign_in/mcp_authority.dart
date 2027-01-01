@@ -3,10 +3,15 @@ import 'dart:convert';
 import 'package:fc_core/fc_core.dart';
 
 import '../../api/service_sign_in.dart';
+import '../../tools/net/host_kind.dart';
 import '../../tools/net/safe_http.dart';
 import '../mcp_protocol.dart';
 import '../mcp_settings.dart' show originOfServer;
 import 'mcp_challenge.dart';
+
+/// Whether a sign-in at [server] is safe from others on the way: it is encrypted,
+/// or stays at home.
+bool canSignInAt(Uri server) => server.isScheme('https') || isAtHome(server);
 
 /// Who signs people in for a server, and how.
 final class McpAuthority {
@@ -256,6 +261,7 @@ final class McpDiscovery {
       url.userInfo.isEmpty &&
       (url.isScheme('https') ||
           url.isScheme('http') &&
+              canSignInAt(server) &&
               originOfServer(url) == originOfServer(server));
 
   /// Whether tokens for [resource] are for [server].

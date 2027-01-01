@@ -605,7 +605,7 @@ final class LocalMcp implements McpService, McpToolSource {
   }
 
   void _needsLogin(String name, McpLink link, McpLoginRequired error) {
-    _logins.wants(name, error.scope);
+    _logins.wants(name, error);
     _catalog.noteLogin(name, link.identity, isWanted: true);
     _setState(link, McpConnectionState.needsLogin, error: error.message);
   }
@@ -699,6 +699,7 @@ final class LocalMcp implements McpService, McpToolSource {
     return server.copyWith(
       hasCredential: _settings.hasCredential(server),
       signIn: signIn,
+      wantsMore: _logins.needsMore(server),
       state: state,
       toolCount: tools?.length ?? 0,
       error: () => link?.error,

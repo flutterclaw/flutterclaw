@@ -5,7 +5,7 @@ import 'package:fc_llm/fc_llm.dart' show Pkce;
 
 import '../../api/service_sign_in.dart';
 import '../../tools/net/safe_http.dart';
-import '../../tools/text_window.dart';
+import '../mcp_refusal.dart' show shownReason;
 import '../mcp_settings.dart' show originOfServer;
 import 'mcp_authority.dart';
 import 'mcp_grant.dart';
@@ -30,12 +30,14 @@ final class McpTokenClient {
   final Clock _clock;
 
   /// Introduces this app. That happens anew for each sign-in, because the
-  /// browser comes back to another port each time.
+  /// browser comes back to another port each time. [scope] is all that will be
+  /// asked for: some refuse a page that wants more than that.
   Future<McpAppId> register(
     McpAuthority authority,
     String redirect,
-    CancelToken cancel,
-  ) async {
+    CancelToken cancel, {
+    String? scope,
+  }) async {
     final endpoint = authority.register;
     if (endpoint == null) {
       throw SignInProblem.notOffered.refusal(
@@ -59,7 +61,7 @@ final class McpTokenClient {
       ...plain,
       'grant_types': ['authorization_code', 'refresh_token'],
       'application_type': 'native',
-      'scope': ?authority.scope,
+      'scope': ?scope,
     }, cancel);
     if (_errorIn(answer.json) == 'invalid_client_metadata') {
       // Some refuse what they do not know instead of leaving it out.
@@ -288,13 +290,13 @@ final class McpTokenClient {
 
   static Exception _refused(_Answer answer, String what) {
     final isTheirs = answer.status >= 500 || answer.status == 429;
-    final why = oneLine(
+    final why = shownReason(
       answer.json.text('error_description') ?? _errorIn(answer.json) ?? '',
-      200,
     );
     return (isTheirs ? SignInProblem.unreachable : SignInProblem.refused)
         .refusal(
-          why.isEmpty ? '$what (${answer.status})' : '$what It says: $why',
+          why == null ? '$what (${answer.status})' : '$what It says: $why',
+          quotesService: why != null,
         );
   }
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:fc_client/fc_client.dart' show ChatMessage;
+import 'package:fc_client/fc_client.dart'
+    show AgentSummary, ChatMessage, phoneMachineId;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -73,7 +74,7 @@ class _ConnectState extends ConsumerState<_Connect> with Acting {
   /// it up.
   StreamSubscription<ServiceStep>? _run;
   ServiceSignIn? _signIn;
-  bool _isDone = false;
+  McpServer? _saved;
 
   /// Why the last attempt did not work, in words.
   String? _problem;
@@ -101,8 +102,8 @@ class _ConnectState extends ConsumerState<_Connect> with Acting {
             switch (step) {
               case ServiceInBrowser(:final signIn):
                 _signIn = signIn;
-              case ServiceSignedIn():
-                _arrived();
+              case ServiceSignedIn(:final service):
+                _signedIn(service);
             }
           }),
           onError: (Object error) => _ended(troubleOf(error)),
@@ -110,9 +111,26 @@ class _ConnectState extends ConsumerState<_Connect> with Acting {
         );
   }
 
-  void _arrived() {
+  /// The sign-in is done, but the service may still not work with it.
+  void _signedIn(McpServer service) {
+    final words = context.words;
+    switch (service.state) {
+      case McpConnectionState.ready || McpConnectionState.connecting:
+        _arrived(service);
+      case McpConnectionState.needsLogin:
+        _signIn = null;
+        _run = null;
+        _problem = words.connectorNoAccess(_name);
+      default:
+        _signIn = null;
+        _run = null;
+        _problem = words.connectorSilent(_name);
+    }
+  }
+
+  void _arrived(McpServer service) {
     _signIn = null;
-    _isDone = true;
+    _saved = service;
     FcHaptics.finished();
   }
 
@@ -143,7 +161,7 @@ class _ConnectState extends ConsumerState<_Connect> with Acting {
       setState(() {
         switch (saved.state) {
           case McpConnectionState.ready || McpConnectionState.connecting:
-            _arrived();
+            _arrived(saved);
           case McpConnectionState.needsLogin when key == null:
             // It has changed its mind about accounts.
             _start();
@@ -180,8 +198,10 @@ class _ConnectState extends ConsumerState<_Connect> with Acting {
                     onCancel: _cancel,
                   ),
                 ),
-                null when _isDone => _Done(_name),
-                null => _offer(context),
+                null => switch (_saved) {
+                  final saved? => _Done(saved),
+                  null => _offer(context),
+                },
               },
             ),
           ),
@@ -264,13 +284,27 @@ class _ConnectState extends ConsumerState<_Connect> with Acting {
 
 /// It works, and what can be done with it.
 class _Done extends ConsumerWidget {
-  const _Done(this.name);
+  const _Done(this.service);
 
-  final String name;
+  final McpServer service;
+
+  /// The usual agent if it has the service, or the first one that does. Agents
+  /// of other machines never do.
+  AgentSummary? _agent(WidgetRef ref) {
+    bool has(AgentSummary agent) =>
+        agent.machineId == phoneMachineId &&
+        (service.agentIds?.contains(agent.id) ?? true);
+    final usual = usualAgent(ref);
+    if (usual != null && has(usual)) return usual;
+    final phone = ref.read(fleetProvider).find(phoneMachineId);
+    return phone?.agents.all.value.where(has).firstOrNull;
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final words = context.words;
+    final name = words.serviceName(service);
+    final agent = _agent(ref);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -284,19 +318,21 @@ class _Done extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: FcSpace.x6),
-        Inset(
-          child: FcButton(
-            label: words.connectorTry,
-            size: FcButtonSize.large,
-            expand: true,
-            // Closes the sheet as well.
-            onPressed: () => startChat(
-              context,
-              ref,
-              message: ChatMessage(text: words.connectorTryText(name)),
+        if (agent != null)
+          Inset(
+            child: FcButton(
+              label: words.connectorTry,
+              size: FcButtonSize.large,
+              expand: true,
+              // Closes the sheet as well.
+              onPressed: () => startChat(
+                context,
+                ref,
+                agent: agent,
+                message: ChatMessage(text: words.connectorTryText(name)),
+              ),
             ),
           ),
-        ),
         const SizedBox(height: FcSpace.x1),
         Inset(
           child: FcButton(

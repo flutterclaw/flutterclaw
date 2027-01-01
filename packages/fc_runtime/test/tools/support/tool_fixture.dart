@@ -67,7 +67,9 @@ const Principal routine = Principal.system;
 /// public server there, and 127.0.0.2 as something in the local network.
 Future<List<InternetAddress>> resolveTestHost(String host) async =>
     switch (host) {
-      _ when host.endsWith('.test') => [InternetAddress('127.0.0.1')],
+      _ when host.endsWith('.test') || host == 'mcp.local' => [
+        InternetAddress('127.0.0.1'),
+      ],
       'rebind.example' => [
         InternetAddress('127.0.0.1'),
         InternetAddress('127.0.0.2'),

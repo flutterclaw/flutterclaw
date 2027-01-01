@@ -87,6 +87,44 @@ void main() {
     );
   });
 
+  testWidgets('it is tried with an agent of this phone', (tester) async {
+    final app = TestApp()..fillWithSamples();
+    app.preferences.lastAgent.value = 'studio/default';
+    await app.pump(tester, at: _list, look: tall);
+    await _tap(tester, find.text('Todoist'));
+    await _tap(tester, find.text(words.connectorSignIn));
+    app.thisPhone.services
+      ..showPage()
+      ..endSignIn();
+    await tester.pumpAndSettle();
+    await _tap(tester, find.text(words.connectorTry));
+    final spot =
+        app.navigator.place.trailOf(Destination.chats).single as ChatSpot;
+    expect(spot.chat.machineId, phoneMachineId);
+  });
+
+  testWidgets(
+    'a service that does not work after all is not called connected',
+    (tester) async {
+      for (final (state, text) in [
+        (McpConnectionState.needsLogin, words.connectorNoAccess('Todoist')),
+        (McpConnectionState.failed, words.connectorSilent('Todoist')),
+      ]) {
+        final app = TestApp()..fillWithSamples();
+        await app.pump(tester, at: _list, look: tall);
+        await _tap(tester, find.text('Todoist'));
+        await _tap(tester, find.text(words.connectorSignIn));
+        app.thisPhone.services
+          ..showPage()
+          ..endSignIn(null, state);
+        await tester.pumpAndSettle();
+        expect(find.text(text), findsOneWidget);
+        expect(find.text(words.connectorTry), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+      }
+    },
+  );
+
   testWidgets('to cancel or to close the sheet gives the sign-in up', (
     tester,
   ) async {

@@ -5,6 +5,7 @@ import 'package:fc_core/fc_core.dart';
 import '../../api/host.dart' show ShellExecutor;
 import '../../api/principal.dart';
 import '../../api/tool.dart';
+import '../../attachments/attachment_place.dart' show attachmentsFolder;
 import '../../kernel/kernel.dart';
 import '../policy/shell_command.dart';
 import '../policy/shell_parser.dart';
@@ -87,9 +88,10 @@ final class ProcessTool extends Tool
   bool returnsUntrustedText(JsonMap arguments, ToolResult result) {
     final id = arguments.text('session_id')?.trim();
     if (id == null) return false;
-    return _jobs
-        .named(id)
-        .any((job) => job.wasToldToFetch || readsTextOfOthers(job.command));
+    return result.text.contains('$attachmentsFolder/') ||
+        _jobs
+            .named(id)
+            .any((job) => job.wasToldToFetch || readsTextOfOthers(job.command));
   }
 
   /// What is typed into a shell is a command like any other, and what another
@@ -186,7 +188,7 @@ final class ProcessTool extends Tool
             cancel: context.cancel,
             from: _seen[job.id] ?? 0,
           ),
-          context.say,
+          context,
           from: _seen[job.id] ?? 0,
         );
       case 'log':
@@ -199,7 +201,7 @@ final class ProcessTool extends Tool
         return _output(
           job,
           report,
-          context.say,
+          context,
           from: from ?? report.size - report.output.length,
         );
       case 'wait':
@@ -212,12 +214,12 @@ final class ProcessTool extends Tool
             seconds: (arguments.integer('timeout') ?? 60).clamp(1, _maxWait),
           ),
         );
-        return _output(job, report, context.say, from: from);
+        return _output(job, report, context, from: from);
       case 'write' || 'submit' || 'close':
         return _type(job, action, arguments, context);
       case 'kill':
         await _jobs.kill(job, cancel: context.cancel);
-        _jobs.markHeard(job);
+        _heard(job, context);
         return ToolResult(
           text: 'Stopped ${job.id}.',
           summary: context.say('Stopped: {name}', {
@@ -257,7 +259,7 @@ final class ProcessTool extends Tool
       from: from,
       wait: const Duration(seconds: 1),
     );
-    return _output(job, report, context.say, from: from);
+    return _output(job, report, context, from: from);
   }
 
   Future<ToolResult> _list(ToolContext context) async {
@@ -294,15 +296,22 @@ final class ProcessTool extends Tool
         }),
       };
 
+  /// The end of [job] was shown. Another conversation of the agent can look at
+  /// it too, but the news was promised to the one that started it.
+  void _heard(BackgroundJob job, ToolContext context) {
+    if (context.sessionId == job.sessionId) _jobs.markHeard(job);
+  }
+
   ToolResult _output(
     BackgroundJob job,
     JobReport report,
-    Phrases say, {
+    ToolContext context, {
     required int from,
   }) {
+    final say = context.say;
     final end = from + report.output.length;
     _seen[job.id] = end;
-    if (report.state != 'running') _jobs.markHeard(job);
+    if (report.state != 'running') _heard(job, context);
     final output = fitOutput(plainOutput(report.output).trimRight());
     return ToolResult(
       text: [

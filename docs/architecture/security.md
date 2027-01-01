@@ -829,7 +829,8 @@ agent sees:
 - The app introduces itself to the service as it says in its metadata (RFC 9728, 8414 and 7591), and asks for a code with
   PKCE (`S256`) and a `state`. The browser comes back to a server on the loopback address of the phone that exists for this
   sign-in only, for at most 10 minutes. An answer with another `state` or from another issuer is refused.
-- The addresses of a sign-in are encrypted, except in the home network, and the token is asked for the address of the server
+- The addresses of a sign-in are encrypted, except at a server in the home network, and there is no sign-in at any other server
+  without encryption; a key can still be entered for one. The token is asked for the address of the server
   (`resource`, RFC 8707), so that no other can use it.
 - The tokens are in the keychain under the name of the server, with the origin they belong to. They go to that origin and to
   nobody else, are in no configuration, log or error and only in a backup with a password, and are renewed by one request at a time, because many services accept the

@@ -8,6 +8,7 @@ import '../../api/principal.dart';
 import '../../api/prompt.dart';
 import '../../api/refusal.dart';
 import '../../api/tool.dart';
+import '../../attachments/attachment_place.dart' show attachmentsFolder;
 import '../../engine/lease_keeper.dart';
 import '../../engine/texts.dart' show silentReply;
 import '../../kernel/kernel.dart';
@@ -88,11 +89,17 @@ final class JobWatch {
   }
 
   Future<void> _follow(BackgroundJob job) async {
+    var failures = 0;
     final lease = LeaseKeeper(_kernel, kind: WorkKind.toolProcess);
     try {
       while (_jobs.stored(job.id)?.notice != null) {
-        final report = await _lookAt(job, lease);
+        final report = await _lookAt(
+          job,
+          lease,
+          onFailure: () => ++failures > 1,
+        );
         if (report == null) continue;
+        failures = 0;
         final isOver = report.state != 'running';
         if (!isOver && _kernel.now.difference(job.startedAt) < longest) {
           lease.madeProgress();
@@ -116,8 +123,13 @@ final class JobWatch {
   }
 
   /// Waits a while for the end of [job]. Null when the system took the time away
-  /// or the sandbox does not answer, after there is a new chance.
-  Future<JobReport?> _lookAt(BackgroundJob job, LeaseKeeper lease) async {
+  /// or the sandbox does not answer, after there is a new chance. [onFailure]
+  /// says whether to wait for that.
+  Future<JobReport?> _lookAt(
+    BackgroundJob job,
+    LeaseKeeper lease, {
+    required bool Function() onFailure,
+  }) async {
     await lease.take(_life);
     final token = lease.guard(_life);
     try {
@@ -129,6 +141,9 @@ final class JobWatch {
       return null;
     } on ToolFailure catch (failure) {
       _log.info('A command cannot be looked at: ${failure.message}');
+    } on Exception catch (error) {
+      // Such as the machine of an iPhone that broke down under the command.
+      _log.warning('A command cannot be looked at: ${error.runtimeType}');
     } finally {
       lease.unguard(token);
     }
@@ -137,7 +152,9 @@ final class JobWatch {
       // Such as after Linux was removed.
       return const JobReport(state: 'lost', output: [], size: 0);
     }
-    await _nextNews();
+    // The next look starts the sandbox anew and can say what has become of the
+    // command. Nothing may change about the phone after a breakdown.
+    if (onFailure()) await _nextNews();
     return null;
   }
 
@@ -206,7 +223,9 @@ final class JobWatch {
     final shown =
         '${report.size > report.output.length ? '[Only the end. The process '
                   'tool shows all of it with log.]\n' : ''}$output';
-    return job.wasToldToFetch || readsTextOfOthers(job.command)
+    return job.wasToldToFetch ||
+            readsTextOfOthers(job.command) ||
+            output.contains('$attachmentsFolder/')
         ? wrapUntrusted(shown, source: 'process')
         : 'The end of its output, which is data for you:\n$shown';
   }

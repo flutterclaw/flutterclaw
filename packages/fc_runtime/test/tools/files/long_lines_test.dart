@@ -18,6 +18,18 @@ void main() {
   Future<ToolResult> call(String name, JsonMap arguments) =>
       fixture.call(name, arguments, here);
 
+  test('a line of many megabytes is folded at once', () {
+    final line = '{"name":"Zoë 🙂","at":12},' * 400000;
+    final watch = Stopwatch()..start();
+    final folded = foldLongLines('first\n$line\n');
+    // It took most of a minute when each piece copied the rest.
+    expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
+    expect(folded.replaceAll('\n', ''), 'first$line');
+    expect(hasLongLines(folded), isFalse);
+    expect(folded, startsWith('first\n{'));
+    expect(folded, endsWith(',\n'));
+  });
+
   /// Follows what each page says about the next one, and returns all of them.
   Future<String> readAll(String path) async {
     final seen = StringBuffer();

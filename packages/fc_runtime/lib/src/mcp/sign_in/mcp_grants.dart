@@ -6,6 +6,7 @@ import 'package:logging/logging.dart';
 
 import '../../api/mcp_server.dart';
 import '../../api/refusal.dart';
+import '../../api/service_sign_in.dart';
 import '../../kernel/kernel.dart';
 import '../mcp_protocol.dart';
 import '../mcp_settings.dart' show originOfServer;
@@ -104,6 +105,8 @@ final class McpGrants {
   /// goes on when whoever asked for it does not wait any more.
   Future<McpGrant?> _renew(McpServer server, McpGrant grant) {
     final name = server.name;
+    // The user may have signed out since the grant was read.
+    if (of(server) != McpSignIn.active) return Future.value();
     final known = _renewals[name];
     if (known != null) return known.result;
     final renewal = _Renewal(_life.child());
@@ -122,7 +125,10 @@ final class McpGrants {
   ) async {
     try {
       final next = await _tokens.renew(grant, server.url!, cancel);
-      cancel.throwIfCancelled();
+      if (of(server) != McpSignIn.active) {
+        unawaited(_giveBack(next));
+        return null;
+      }
       // Before its first use, because the old one may be worth nothing now.
       await _write(server.name, next);
       return next;
@@ -138,6 +144,7 @@ final class McpGrants {
       throw McpTransportError(
         'The sign-in could not be renewed. ${error.detail ?? ''}'.trim(),
         wasExecuted: false,
+        quotesServer: SignInProblem.quotesService(error),
       );
     }
   }
@@ -162,10 +169,15 @@ final class McpGrants {
 
   /// Signs out of the server [name], on this phone and at the service.
   Future<void> forget(String name) async {
+    final note = _kernel.storage.read(_noteOf(name));
+    // Before anything is waited for, so that nobody uses or renews it any more.
+    if (note != null && !note.startsWith(_ended)) {
+      _kernel.storage.write(_noteOf(name), '$_ended$note');
+    }
     final renewal = _renewals.remove(name);
     renewal?.cancel.cancel('signed out');
     await renewal?.result.then<void>((_) {}, onError: (Object _) {});
-    if (_kernel.storage.read(_noteOf(name)) == null) return;
+    if (note == null) return;
     final grant = McpGrant.read(
       await _kernel.host.secrets.read(secretOf(name)),
     );

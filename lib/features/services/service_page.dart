@@ -260,8 +260,16 @@ class _ServiceState extends ConsumerState<_Service> with Acting, NameInBar {
                     size: FcButtonSize.small,
                     onPressed: () => unawaited(_signOut()),
                   ),
-                )
-              else if (program == null)
+                ),
+              if (service.wantsMore)
+                FcButtonRow(
+                  label: words.connectorMoreAccess,
+                  icon: FcIcon.key,
+                  onPressed: () => unawaited(
+                    signInAt(context, serviceNow(_services, service)),
+                  ),
+                ),
+              if (service.signIn != McpSignIn.active && program == null)
                 FcRow(
                   title: words.servicesKey,
                   value: service.hasCredential
