@@ -1077,6 +1077,10 @@
   "@chatNotify": {
     "description": "Button. The user speaks: tell me when the agent is done"
   },
+  "chatNotifyRoutine": "Get a notification when this routine has a result?",
+  "@chatNotifyRoutine": {
+    "description": "Offered below a chat in which the agent has just made a routine. The button beside it is chatNotify"
+  },
   "chatSaveFile": "Save to files",
   "chatSaved": "Saved",
   "@chatSaved": {

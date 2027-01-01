@@ -205,9 +205,11 @@ EdgeInsets focusScrollPadding(BuildContext context) {
   final isApple =
       context.getInheritedWidgetOfExactType<FcTheme>()?.data.isApple ?? true;
   if (isApple) return room;
-  // The mark around it may not be under the floating button nor fade out.
+  // The mark around it may not be under the floating button nor fade out, and the
+  // line around a field, whose label stands above the text, not under the bar.
   return room +
       EdgeInsets.only(
+        top: FcSpace.x2,
         bottom:
             math.max(covered?.float ?? 0, shadeAboveDock) +
             FcSpace.x2 -

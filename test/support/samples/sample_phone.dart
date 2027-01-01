@@ -207,7 +207,7 @@ final class SamplePhone {
             (say) => say('Needs the Linux sandbox.'),
           ),
         ),
-        tool('cronjob', 'automation', ToolRisk.write),
+        tool('cronjob_manage', 'automation', ToolRisk.write),
         tool('send_message', 'messaging', ToolRisk.outbound),
         tool('email', 'email', ToolRisk.outbound),
         tool('calendar', 'personal', ToolRisk.readPrivate),

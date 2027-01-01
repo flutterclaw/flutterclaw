@@ -29,6 +29,7 @@ class ScheduleSection extends StatefulWidget {
     required this.original,
     required this.showsProblem,
     this.others = const [],
+    this.beginsWithPage = false,
     super.key,
   });
 
@@ -47,6 +48,10 @@ class ScheduleSection extends StatefulWidget {
 
   /// The routines this one can run after.
   final List<Routine> others;
+
+  /// Whether the address of the page to watch is what the user has to write
+  /// first.
+  final bool beginsWithPage;
 
   @override
   State<ScheduleSection> createState() => _ScheduleSectionState();
@@ -138,6 +143,7 @@ class _ScheduleSectionState extends State<ScheduleSection> {
             draft: _draft.trigger,
             showsProblem: widget.showsProblem,
             others: widget.others,
+            beginsWithPage: widget.beginsWithPage,
             onChanged: (trigger) =>
                 widget.onChanged(_draft.copyWith(trigger: trigger)),
           ),

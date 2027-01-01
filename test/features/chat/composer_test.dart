@@ -385,6 +385,52 @@ void main() {
     expect(find.textContaining('accepts files of up to'), findsOneWidget);
   });
 
+  group('offers a notification for the results of a routine', () {
+    const offer = 'Get a notification when this routine has a result?';
+    TimelineItem made({Map<String, Object?> more = const {}}) => Work(
+      id: 'made',
+      entries: [
+        ToolStep(
+          id: 'step',
+          tool: 'cronjob_manage',
+          arguments: {'action': 'create', ...more},
+        ),
+      ],
+    );
+
+    Future<FakeChat> show(WidgetTester tester, TimelineItem item) async {
+      app.notices.permission.value = NoticePermission.notAsked;
+      final chat = app.chatNamed('Trip to Lisbon');
+      await app.pump(tester, at: chatAt(chat.ref));
+      expect(find.text(offer), findsNothing);
+      chat.add(item);
+      await tester.pumpAndSettle();
+      return chat;
+    }
+
+    testWidgets('as soon as the agent has made it', (tester) async {
+      await show(tester, made());
+      expect(find.text(offer), findsOneWidget);
+      await tester.shoot('chat/notify-routine');
+      await tester.tap(find.text('Notify me'));
+      await tester.pumpAndSettle();
+      expect(app.notices.calls, ['ask']);
+      expect(find.text(offer), findsNothing);
+    });
+
+    testWidgets('until the user goes on', (tester) async {
+      final chat = await show(tester, made());
+      chat.add(const UserMessage(id: 'next', text: 'Thanks'));
+      await tester.pumpAndSettle();
+      expect(find.text(offer), findsNothing);
+    });
+
+    testWidgets('but not when they go to a messenger', (tester) async {
+      await show(tester, made(more: {'deliver': 'telegram:12345'}));
+      expect(find.text(offer), findsNothing);
+    });
+  });
+
   testWidgets('offers a notification once, when an answer takes long', (
     tester,
   ) async {

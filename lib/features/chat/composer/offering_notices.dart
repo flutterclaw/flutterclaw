@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 import '../../../app/services/app_services.dart';
 import '../../../app/services/notices.dart';
+import '../../../app/state/live_watch.dart';
 
 /// Knows when it would help to tell the user that the agent is done: when an
 /// answer takes long and nobody has asked for the permission yet. Once is enough.
@@ -23,6 +25,13 @@ mixin OfferingNotices<W extends ConsumerStatefulWidget> on ConsumerState<W> {
 
   /// Whether to offer it now.
   bool isNoticeDue = false;
+
+  /// Whether to offer it because the agent has made a routine on this phone. Its
+  /// results come while nobody looks.
+  bool isNoticeDueFor(BuildContext context, {required bool routine}) =>
+      routine &&
+      ref.watch(noticesProvider).permission.watch(context) ==
+          NoticePermission.notAsked;
 
   /// To be called when the agent begins and when it stops.
   void onWorking({required bool isWorking}) {

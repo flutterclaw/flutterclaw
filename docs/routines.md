@@ -4,7 +4,7 @@ At the end, an agent does a task at the time you choose, or when something happe
 
 ## Make a routine
 
-Open **Routines** and tap **New routine**, or start with one of the examples. Or ask an agent in a chat: "Remind me
+Open **Routines** and tap **New routine**. Below the empty field are examples to start with. Or ask an agent in a chat: "Remind me
 every Monday at 9 to send the report."
 
 1. Under **What should it do?**, write the task. A routine starts with an empty chat and does not see your other
@@ -13,12 +13,13 @@ every Monday at 9 to send the report."
    **Cron expression**, **Only when I start it**, or on this phone [**When something happens**](#when-something-happens).
 3. Under **More options**, choose the agent, the model, the name and where the result goes: a chat of its own or a
    messenger. A routine that repeats can end after a number of runs.
-4. Tap **Add**.
+4. Tap **Add**. If the task seems to need something the routine may not use yet, such as your calendar or your email, the
+   app asks once. **Allow and add** allows what is switched on there, **Add without** adds the routine as it is.
 
 The page of a routine shows the next runs and the history. **Run now** tries it at once, and **Stop** ends the run
 that is under way, except on an OpenClaw machine. **Pause** keeps it from starting until you choose **Resume**. After
-**Delete**, you can still choose **Undo** while the notice is there. Turn on notifications for routines under
-**Settings**, **Notifications**.
+**Delete**, you can still choose **Undo** while the notice is there. The phone asks for notifications when you add your
+first routine, because without them no result reaches you. You can change that under **Settings**, **Notifications**.
 
 ## Reminders
 
@@ -115,7 +116,10 @@ reached its limit: then it goes on by itself.
 | Weekdays at 07:30 | Tell me the weather in `<your city>`, my appointments today and what is left over from yesterday. At most ten lines. |
 | Fridays at 17:00 | Look back at my week: what I finished, what is still open and what comes next. |
 | Every day at 18:00 | Search the web for news of the last day about `<your topic>`. Three lines, with links. If there is nothing new, reply with exactly [SILENT]. |
-| Every 3 days | Remind me to water the plants. |
+| Every day at 20:00 | Tell me what is on tomorrow: my appointments with their times, what I should prepare, and the weather. At most eight lines. |
+| The first of every month at 09:00 | Look in my calendar, my reminders and my email for bills, subscriptions and contracts that are due or renew this month. A short list with dates and amounts. |
+| When an email comes | Tell me about this email only if it is important: from a person I know, about money, or with a date I must not miss. One line for each. Otherwise reply with exactly [SILENT]. |
+| When a web page changes | Tell me in one or two sentences what changed on this page. For a price, say the old one and the new one. |
 
 The answer `[SILENT]` sends nothing. Use it for checks that should speak up only when there is something to say.
 
@@ -130,6 +134,7 @@ Cron expressions have five parts: minute, hour, day, month and weekday. `30 7 * 
 | The result says something was not allowed | Tap the notification about it, or allow it under **May do without asking**, as above. In your own chat you can also tell the agent that it may |
 | It was not allowed to write to somebody | Name them in the task, with the number, the address or `telegram:Ana` |
 | It does not know what you mean | Write the task again with all it needs to know |
+| The last run failed | The routine says why and what helps first: open the account, add credit, or choose another model. Then run it again |
 | It is paused | It failed five times. Open the history, fix the cause, choose **Resume** |
 | **Can't notice it right now** | Open the routine: its page says why, and for a place offers to allow the location |
-| Nothing arrives | Turn on notifications, and check where the result goes |
+| Nothing arrives | Turn on notifications, on the page of the routine, and check where the result goes |

@@ -3,52 +3,66 @@ import 'package:fc_client/fc_client.dart';
 import '../../../words/words.dart';
 
 /// What the user can do about a run that failed.
-enum RunRemedy { openAccounts, editRoutine }
+enum RunRemedy {
+  connectAccount,
+  openAccount,
+  openBilling,
+  chooseModel,
+  editRoutine,
+}
 
 extension RunAdvice on Words {
   /// Why the run [latest] failed and what helps, in the words of the app. Null
   /// before it is known.
-  ({String text, RunRemedy? remedy}) adviceFor(
+  ({String text, List<RunRemedy> remedies}) adviceFor(
     LatestFailure latest, {
     required bool isPhone,
     required bool isAndroid,
   }) {
-    final (text, remedy) = switch (latest.kind) {
-      null when latest.saidSo => (routinesFailAgent, null),
-      FailureKind.noAccount => (routinesFailNoAccount, RunRemedy.openAccounts),
+    final (text, remedies) = switch (latest.kind) {
+      null when latest.saidSo => (routinesFailAgent, const <RunRemedy>[]),
+      FailureKind.noAccount => (
+        routinesFailNoAccount,
+        const [RunRemedy.connectAccount],
+      ),
       FailureKind.accountRefused => (
         routinesFailRefusedAccount,
-        RunRemedy.openAccounts,
+        const [RunRemedy.openAccount],
       ),
-      FailureKind.noCredit => (routinesFailCredit, RunRemedy.editRoutine),
+      FailureKind.noCredit => (
+        routinesFailCredit,
+        const [RunRemedy.openBilling, RunRemedy.chooseModel],
+      ),
       FailureKind.rateLimited ||
-      FailureKind.overloaded => (routinesFailBusy, null),
+      FailureKind.overloaded => (routinesFailBusy, const <RunRemedy>[]),
       FailureKind.modelUnavailable => (
         routinesFailModel,
-        RunRemedy.editRoutine,
+        const [RunRemedy.chooseModel],
       ),
-      FailureKind.tooLong => (routinesFailTooLong, RunRemedy.editRoutine),
-      FailureKind.refused => (routinesFailDeclined, RunRemedy.editRoutine),
+      FailureKind.tooLong => (
+        routinesFailTooLong,
+        const [RunRemedy.editRoutine],
+      ),
+      FailureKind.refused => (
+        routinesFailDeclined,
+        const [RunRemedy.editRoutine],
+      ),
       FailureKind.noConnection ||
-      FailureKind.timeout => (routinesFailNetwork, null),
-      FailureKind.stepLimit => (routinesFailSteps, null),
+      FailureKind.timeout => (routinesFailNetwork, const <RunRemedy>[]),
+      FailureKind.stepLimit => (routinesFailSteps, const <RunRemedy>[]),
       FailureKind.interrupted when isPhone && !isAndroid => (
         routinesFailInterruptedIos,
-        null,
+        const <RunRemedy>[],
       ),
-      FailureKind.interrupted => (routinesFailInterrupted, null),
+      FailureKind.interrupted => (routinesFailInterrupted, const <RunRemedy>[]),
       FailureKind.other ||
-      null when latest.hasAnswer => (routinesFailAfter, null),
+      null when latest.hasAnswer => (routinesFailAfter, const <RunRemedy>[]),
       FailureKind.other || null => (
         latest.hasChat ? routinesFailedAgain : routinesFailedAgainOnly,
-        null,
+        const <RunRemedy>[],
       ),
     };
-    return (
-      text: text,
-      // The accounts of another machine are not here.
-      remedy: remedy == RunRemedy.openAccounts && !isPhone ? null : remedy,
-    );
+    return (text: text, remedies: remedies);
   }
 }
 

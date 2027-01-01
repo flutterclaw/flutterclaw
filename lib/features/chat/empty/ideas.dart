@@ -21,7 +21,9 @@ List<Idea> ideasFor({
     if (has.contains('calendar')) Idea.day,
     if (info.can(Ability.attachments) && (seesImages ?? false)) Idea.photo,
     if (has.contains('web_search')) Idea.search,
-    if (has.contains('cronjob') ||
+    // A reminder needs no routine, and a routine can remind as well.
+    if (has.contains('notify') ||
+        has.contains('cronjob_manage') ||
         (tools == null && info.can(Ability.routines)))
       Idea.remind,
     if (info.can(Ability.attachments)) Idea.file,

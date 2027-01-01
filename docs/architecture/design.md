@@ -155,7 +155,10 @@ something is missing here.
   network, does Android hold the app back, are notifications allowed, when did the phone wake up
   last, is there space. Each problem opens the page or the question that mends it, and is looked
   at again when the user comes back.
-- **Routines** are grouped: needs attention, scheduled, paused, finished.
+- **Routines** are grouped: needs attention, scheduled, paused, finished. Ideas stand below the empty field for the task of
+  a new routine, and the list leads there. A routine that failed offers what helps first, by what is known about its account:
+  the account itself, the page where one pays, another model at once; else *Run again*. Without notifications its page says
+  that its results cannot reach the user, unless they go to a messenger.
 - **Agents** are grouped by machine. An agent page has its orb and name, *New chat*, its
   chats and routines, and under *Who … is* personality, memory and skills. Files, model,
   what it can use and when it asks are what few people change: they are folded into one row,
@@ -169,7 +172,11 @@ something is missing here.
   would have no effect, shows what all agents may as switched on for good, and the page of a
   routine names all it does without asking, whoever has allowed it.
   Turning something on there asks for the permission of the system at once, because nobody is
-  there to answer when the routine runs. An example shows first what it needs.
+  there to answer when the routine runs. What an example needs, or what the words of the task speak of (word lists in
+  `routines.arb`, for each language), stands first there. If some of it is not allowed when the routine is saved, one
+  question lists it with what each permission means: *Allow and add*, or *Add without*. Closing it saves nothing. The
+  words only decide what is asked, never what is allowed, and a service that is named is offered for reading alone.
+  The permission for notifications is asked for after the first routine is saved.
   *Files* shows the folder of an agent. A text that is shown as a whole can be written in; it is
   saved like the personality, when the user is done, leaves or puts the app away. The agent writes
   there too: what it wrote meanwhile is not replaced before the user has chosen, and *Undo* brings
@@ -531,7 +538,7 @@ what is missing. Machines that announce themselves in the network (OpenClaw, and
 another phone) are listed.
 
 Whoever closed the app in the middle goes on at the same step. Who looked around first is offered
-notifications when the first answer takes longer than twenty seconds.
+notifications when the first answer takes longer than twenty seconds, or as soon as an agent has made a routine in a chat.
 
 ## Work above other apps
 

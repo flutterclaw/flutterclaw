@@ -9,23 +9,27 @@ final class Pending {
   factory Pending.of(Timeline timeline, List<Ask> asks) {
     final queued = <UserMessage>[];
     var helpers = const <Helper>[];
+    var madeRoutine = false;
     final open = {for (final ask in asks) ask.id: ask};
     for (final item in timeline.items) {
       switch (item) {
         case UserMessage(send: Queued()):
           queued.add(item);
-        case Work(isRunning: true, :final entries):
-          helpers = [
-            for (final entry in entries)
-              if (entry is Helper && entry.state == StepState.running) entry,
-          ];
+        case UserMessage():
+          madeRoutine = false;
+        case Work(:final entries, :final isRunning):
+          madeRoutine |= entries.any(_makesRoutine);
+          if (isRunning) {
+            helpers = [
+              for (final entry in entries)
+                if (entry is Helper && entry.state == StepState.running) entry,
+            ];
+          }
         case AskItem(:final ask, state: AskOpen()):
           open[ask.id] = ask;
         case AskItem(:final ask):
           open.remove(ask.id);
-        case UserMessage() ||
-            AgentReply() ||
-            Work() ||
+        case AgentReply() ||
             TodoList() ||
             ChatFailure() ||
             ChatNotice() ||
@@ -42,6 +46,7 @@ final class Pending {
         },
       ),
       helpers: helpers,
+      madeRoutine: madeRoutine,
       question: switch (open.values.toList()) {
         [final QuestionAsk ask]
             when ask.questions.length == 1 &&
@@ -58,6 +63,7 @@ final class Pending {
     required this.queued,
     required this.isHeld,
     required this.helpers,
+    required this.madeRoutine,
     required this.question,
   });
 
@@ -70,6 +76,10 @@ final class Pending {
   /// Other agents that work for this one right now.
   final List<Helper> helpers;
 
+  /// Whether the agent has made a routine since the user wrote last, whose results
+  /// come to this phone.
+  final bool madeRoutine;
+
   /// The only thing that is asked, if an answer in words is good enough.
   final QuestionAsk? question;
 
@@ -77,11 +87,26 @@ final class Pending {
   bool operator ==(Object other) =>
       other is Pending &&
       other.isHeld == isHeld &&
+      other.madeRoutine == madeRoutine &&
       other.question == question &&
       listEquals(other.queued, queued) &&
       listEquals(other.helpers, helpers);
 
   @override
   int get hashCode =>
-      Object.hash(isHeld, question, queued.length, helpers.length);
+      Object.hash(isHeld, madeRoutine, question, queued.length, helpers.length);
 }
+
+bool _makesRoutine(WorkEntry entry) => switch (entry) {
+  ToolStep(
+    tool: 'cronjob_manage',
+    state: StepState.done,
+    arguments: {'action': 'create'} && final arguments,
+  ) =>
+    switch (arguments['deliver']) {
+      null || '' || 'local' => true,
+      // It goes to a messenger, which tells of it.
+      _ => false,
+    },
+  _ => false,
+};
