@@ -284,7 +284,7 @@ final class McpProcess implements McpClient {
         'clientInfo': _clientInfo,
       });
       final version = result.str('protocolVersion') ?? '';
-      if (!_spoken.contains(version)) throw unknownVersion(version);
+      if (!handshakeVersions.contains(version)) throw unknownVersion(version);
       run.write(const {
         'jsonrpc': '2.0',
         'method': 'notifications/initialized',
@@ -304,12 +304,6 @@ final class McpProcess implements McpClient {
       return ModernEra(mutual);
     }
   }
-
-  /// The oldest version had another way over HTTP. Over lines it is the same.
-  static final Set<String> _spoken = {
-    ...handshakeVersions,
-    const StreamEra().version,
-  };
 
   Future<JsonMap> _ask(
     McpRun run,

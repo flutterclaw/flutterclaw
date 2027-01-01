@@ -23,6 +23,9 @@ final class _StreamServer {
   String endpoint = '/messages';
   String? token;
 
+  /// Why it does not run a tool.
+  String? refusal;
+
   /// Every request: its method, path, `Authorization` and what it carried.
   final List<(String, String, String?, JsonMap)> seen = [];
 
@@ -72,6 +75,11 @@ final class _StreamServer {
         'event: endpoint\ndata: $endpoint\n\n',
       );
       return;
+    } else if (refusal != null && json['method'] == 'tools/call') {
+      response
+        ..statusCode = 429
+        ..headers.contentType = ContentType.json
+        ..write(jsonEncode({'error': refusal}));
     } else if (request.method == 'POST' && request.uri.path == '/messages') {
       response.statusCode = 202;
       if (json['id'] case final Object id) _send(id, '${json['method']}');
@@ -169,5 +177,15 @@ void main() {
     expect(saved.state, McpConnectionState.failed);
     expect(other.seen, isEmpty);
     await server.allClosed();
+  });
+
+  test('the reason of a refusal is told', () async {
+    final server = await _StreamServer.start();
+    await fixture.mcp.save(McpServer(name: 'old', url: server.url));
+    server.refusal = 'Monthly quota exceeded';
+    final result = await fixture.call('mcp_old_echo', {}, here);
+    expect(result.text, contains('(429): Monthly quota exceeded'));
+    expect(result.text, contains('<untrusted_tool_result'));
+    expect(result.wasExecuted, isFalse);
   });
 }

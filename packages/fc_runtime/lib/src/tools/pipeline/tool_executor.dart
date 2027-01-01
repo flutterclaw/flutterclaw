@@ -174,13 +174,14 @@ final class ToolExecutor {
     context.cancel.throwIfCancelled();
 
     final isUntrusted =
+        result.quotesOthers ||
         result.wasExecuted &&
-        (tool.hasUntrustedOutputFor(arguments) ||
-            (tool is HasVariableTrust &&
-                (tool as HasVariableTrust).returnsUntrustedText(
-                  arguments,
-                  result,
-                )));
+            (tool.hasUntrustedOutputFor(arguments) ||
+                (tool is HasVariableTrust &&
+                    (tool as HasVariableTrust).returnsUntrustedText(
+                      arguments,
+                      result,
+                    )));
     if (isUntrusted && (result.text.isNotEmpty || result.media.isNotEmpty)) {
       _states.of(context.sessionId).markUntrusted(context.turnId);
     }
@@ -234,6 +235,7 @@ final class ToolExecutor {
             summary: result.summary,
             data: result.data,
             wasExecuted: result.wasExecuted,
+            quotesOthers: result.quotesOthers,
           );
   }
 
@@ -282,6 +284,7 @@ final class ToolExecutor {
       return ToolResult.error(
         failure.message,
         wasExecuted: failure.wasExecuted,
+        quotesOthers: failure.quotesOthers,
         data: {'problem': ?failure.problem},
       );
     } on SafeHttpException catch (error) {

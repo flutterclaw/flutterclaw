@@ -194,6 +194,7 @@ final class McpTool extends Tool
       throw ToolFailure(
         neutralizeMarkers(error.message),
         wasExecuted: error.wasExecuted,
+        quotesOthers: error.quotesServer,
       );
     }
     return _convert(result, context.say);

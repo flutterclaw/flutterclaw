@@ -519,6 +519,15 @@ event stream (the HTTP with SSE transport of 2024-11-05). That stream is opened 
 request and closed after it, so nothing stays open either way. The address the stream names
 for messages must be on the same server, or the token would leave it.
 
+The first question to a server is `server/discover` of the version without sessions. Whatever an older
+server answers to it, also a 500 or something that is no JSON-RPC, leads to the handshake with `initialize`, in which
+2024-11-05 is fine too. Only an outage (429, 502 and above, no answer) ends the attempt. A session that the server no
+longer knows is replaced and the call is sent again, once. That is so after a 404, and after a
+refused request that says it, as servers made with the TypeScript SDK do with a 400. The same words in an
+answer with 200 come from a tool and lead to nothing. A refusal without JSON-RPC (a quota, a plan, a missing right) gives its
+reason to the model, marked as text of others, and below 500 the call counts as not carried out (`mcp_refusal.dart`).
+A 403 without a reason is a server that wants a login only when no key was sent.
+
 A server that is started by a command (`npx`, `uvx`, `python`) runs in the Linux of the phone
 (`McpProcess`, `McpSandbox`), and in the headless program where that allows commands. JSON-RPC goes
 in lines over its input and output. Its error output goes to a file of 32 kB in its home, which the

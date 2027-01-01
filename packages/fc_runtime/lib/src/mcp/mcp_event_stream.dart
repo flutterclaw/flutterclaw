@@ -6,6 +6,7 @@ import 'package:fc_core/fc_core.dart';
 import '../tools/net/safe_http.dart';
 import '../tools/pipeline/json_limits.dart';
 import 'mcp_protocol.dart';
+import 'mcp_refusal.dart';
 import 'sign_in/mcp_challenge.dart';
 
 /// Sends a request to the server of a connection, with its token.
@@ -183,13 +184,8 @@ final class McpEventStream {
       cancel: cancel,
       message: message,
     );
+    if (!response.isOk) throw await refusalOf(response);
     response.discard();
-    if (response.isOk) return;
-    throw McpTransportError(
-      'The server answered with an error (${response.status}).',
-      status: response.status,
-      wasExecuted: response.status >= 500,
-    );
   }
 
   /// Sends a request and reads the stream up to its answer.
