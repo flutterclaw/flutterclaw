@@ -12,6 +12,7 @@ import '../memory/older_notes.dart';
 import '../shared/atomic_file.dart';
 import '../shared/text.dart';
 import '../shared/threat_scan.dart';
+import '../skills/bundled/app_skill.dart';
 import '../skills/skill_fit.dart';
 import '../skills/skill_library.dart';
 import '../skills/skill_state.dart';
@@ -179,6 +180,7 @@ final class LocalPromptSources implements PromptSources {
     if (!toolNames.contains('skill_view')) return '';
     final reach = toolsWithin(_kernel, agent.id, offered: toolNames);
     final byCategory = <String, List<String>>{};
+    var app = '';
     for (final skill in _library.all(p.join(agent.home, 'skills'))) {
       if (!skill.record.isEnabled ||
           needOf(_kernel, skill, reach) != null ||
@@ -188,6 +190,7 @@ final class LocalPromptSources implements PromptSources {
           )) {
         continue;
       }
+      if (skill.name == appSkillName) app = '\n$_appGuidance\n';
       final description = skill.document.description;
       byCategory
           .putIfAbsent(skill.category, () => [])
@@ -215,11 +218,17 @@ that apply here. Do not load skills that have nothing to do with the task.
 If a skill you used was wrong or incomplete, fix it with
 skill_manage(action='patch'). After a difficult task that is likely to come
 back, offer to save the way you solved it as a skill.
-
+$app
 <available_skills>
 ${lines.join('\n')}
 </available_skills>''';
   }
+
+  /// Without it a model agrees to what only a setting does, or invents a menu.
+  static const String _appGuidance =
+      'When the user wants to change how you or this app work, or asks how to '
+      "set something up, load skill_view(name='$appSkillName') first, even when "
+      'you could just agree: a promise or a memory note changes no setting.';
 
   @override
   String? skillText(AgentProfile agent, String name) {
