@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 
@@ -6,8 +7,12 @@ import 'package:fc_core/fc_core.dart';
 import 'package:path/path.dart' as p;
 
 import '../killable_work.dart';
-import 'content_type.dart';
+import '../text_window.dart';
 import 'gitignore.dart';
+import 'search_pattern.dart';
+import 'text_lines.dart';
+
+export 'text_lines.dart' show NoLines;
 
 enum SearchOutput { content, files, count }
 
@@ -51,6 +56,8 @@ final class SearchResult {
     required this.total,
     this.isPartial = false,
     this.problem,
+    this.hint,
+    this.skipped = const [],
   });
 
   /// Rows to show, already cut to offset and limit.
@@ -64,7 +71,16 @@ final class SearchResult {
 
   /// Why nothing could be searched, such as an invalid pattern.
   final String? problem;
+
+  /// What a pattern that found nothing would have found if it were written in
+  /// another way.
+  final String? hint;
+
+  /// Files whose text was not searched.
+  final List<SkippedFile> skipped;
 }
+
+typedef SkippedFile = ({String path, NoLines reason, int size});
 
 /// Searches in an isolate of its own, so that neither a large workspace nor a
 /// pattern that backtracks for ever holds up the app. It is killed when
@@ -106,8 +122,7 @@ SearchResult searchFilesSync(SearchRequest request) {
       lines: const [],
       total: 0,
       problem:
-          'The pattern is not a valid regular expression: ${error.message}. '
-          'Escape characters such as ( [ { with a backslash.',
+          'The pattern is not a valid regular expression: ${error.message}',
     );
   }
 }
@@ -115,7 +130,6 @@ SearchResult searchFilesSync(SearchRequest request) {
 final class _Search {
   _Search(this._request);
 
-  static const int _maxFileBytes = 4 * 1024 * 1024;
   static const int _maxLineLength = 400;
 
   /// Never searched, ignored by Git or not.
@@ -125,6 +139,7 @@ final class _Search {
   final Stopwatch _watch = Stopwatch()..start();
   int _seen = 0;
   bool _isPartial = false;
+  final List<SkippedFile> _skipped = [];
 
   bool get _isOver =>
       _seen >= _request.maxFiles || _watch.elapsed > _request.maxTime;
@@ -170,10 +185,10 @@ final class _Search {
   }
 
   SearchResult _byContent() {
-    final pattern = RegExp(_request.pattern, unicode: _isUnicode);
+    final pattern = searchPattern(_request.pattern);
+    final guesses = PatternGuesses(_request.pattern, pattern);
     final rows = <String>[];
     var total = 0;
-    final wanted = _request.offset + _request.limit;
     final glob = _request.fileGlob == null
         ? null
         : globPattern(_request.fileGlob!, ignoreCase: true);
@@ -184,81 +199,133 @@ final class _Search {
           !glob.hasMatch(onPath ? path : p.posix.basename(path))) {
         continue;
       }
-      final lines = _linesOf(file);
-      if (lines == null) continue;
-      final hits = <int>[];
-      for (var i = 0; i < lines.length; i++) {
-        if (pattern.hasMatch(lines[i])) hits.add(i);
-        if (i % 1000 == 999 && _watch.elapsed > _request.maxTime) {
-          _isPartial = true;
-          break;
-        }
-      }
-      if (hits.isEmpty) continue;
+      final hits = _hitsIn(
+        file,
+        path,
+        pattern,
+        rows: rows,
+        before: total,
+        guesses: total == 0 ? guesses : null,
+      );
+      if (hits == 0) continue;
       switch (_request.output) {
         case SearchOutput.files:
           total++;
           rows.add(path);
         case SearchOutput.count:
           total++;
-          rows.add('$path: ${hits.length}');
+          rows.add('$path: $hits');
         case SearchOutput.content:
-          _addHits(rows, path, lines, hits, total, wanted);
-          total += hits.length;
+          total += hits;
       }
-      if (total > wanted + 5000) {
+      if (total > _wanted + 5000) {
         _isPartial = true;
         break;
       }
     }
-    return _request.output == SearchOutput.content
-        ? SearchResult(lines: rows, total: total, isPartial: _isPartial)
-        : _page(rows, total);
+    final isPaged = _request.output != SearchOutput.content;
+    return SearchResult(
+      lines: isPaged
+          ? rows.skip(_request.offset).take(_request.limit).toList()
+          : rows,
+      total: total,
+      isPartial: _isPartial,
+      hint: total == 0 ? guesses.hint : null,
+      skipped: _skipped,
+    );
   }
 
-  /// `\p{…}` needs the Unicode mode, which on the other hand rejects escapes
-  /// that are harmless otherwise.
-  bool get _isUnicode => _request.pattern.contains(r'\p{');
+  int get _wanted => _request.offset + _request.limit;
 
-  void _addHits(
-    List<String> rows,
+  /// Counts the lines of [file] that match, and adds those on the wanted page to
+  /// [rows] with the lines around them. [before] is how many others had.
+  int _hitsIn(
+    File file,
     String path,
-    List<String> lines,
-    List<int> hits,
-    int before,
-    int wanted,
-  ) {
-    var lastShown = -1;
-    for (final (index, hit) in hits.indexed) {
-      final number = before + index;
-      if (number < _request.offset || number >= wanted) continue;
-      final from = (hit - _request.context).clamp(0, lines.length);
-      final to = (hit + _request.context + 1).clamp(0, lines.length);
-      if (_request.context > 0 && rows.isNotEmpty && from > lastShown + 1) {
-        rows.add('--');
-      }
-      for (var i = from > lastShown ? from : lastShown + 1; i < to; i++) {
-        final isHit = hits.contains(i);
-        final line = lines[i].length > _maxLineLength
-            ? '${lines[i].substring(0, _maxLineLength)}…'
-            : lines[i];
-        rows.add(isHit ? '$path:${i + 1}:$line' : '$path-${i + 1}-$line');
-        lastShown = i;
-      }
+    RegExp pattern, {
+    required List<String> rows,
+    required int before,
+    required PatternGuesses? guesses,
+  }) {
+    final TextLines text;
+    try {
+      text = TextLines.open(file);
+    } on NoLinesException catch (error) {
+      _skipped.add((path: path, reason: error.reason, size: error.size));
+      return 0;
     }
+    final isShowing = _request.output == SearchOutput.content;
+    // The last lines that were not shown, for a hit that may follow.
+    final earlier = ListQueue<String>();
+    var hits = 0;
+    var number = 0;
+    var lastShown = 0;
+    var toShow = 0;
+    try {
+      for (var piece = text.next(); piece != null; piece = text.next()) {
+        for (final line in piece) {
+          if (number % 1000 == 999 && _watch.elapsed > _request.maxTime) {
+            _isPartial = true;
+            return hits;
+          }
+          number++;
+          final isHit = pattern.hasMatch(line);
+          if (isHit) {
+            hits++;
+            if (_request.output == SearchOutput.files) return hits;
+          } else if (hits == 0) {
+            guesses?.look(line, path);
+          }
+          if (!isShowing) continue;
+          final order = before + hits - 1;
+          if (isHit && order >= _request.offset && order < _wanted) {
+            if (_request.context > 0 &&
+                rows.isNotEmpty &&
+                number - earlier.length > lastShown + 1) {
+              rows.add('--');
+            }
+            rows.addAll(earlier);
+            earlier.clear();
+            toShow = _request.context + 1;
+          }
+          if (toShow == 0 && _request.context == 0) continue;
+          final row = isHit
+              ? '$path:$number:${_shortened(line, pattern)}'
+              : '$path-$number-${_shortened(line, null)}';
+          if (toShow > 0) {
+            rows.add(row);
+            lastShown = number;
+            toShow--;
+          } else {
+            earlier.addLast(row);
+            if (earlier.length > _request.context) earlier.removeFirst();
+          }
+        }
+      }
+    } on FileSystemException {
+      // Deleted meanwhile. What was found until then was there.
+      _skipped.add((path: path, reason: NoLines.unreadable, size: 0));
+    } finally {
+      text.close();
+    }
+    return hits;
   }
 
-  List<String>? _linesOf(File file) {
-    try {
-      if (file.statSync().size > _maxFileBytes) return null;
-      final bytes = file.readAsBytesSync();
-      if (looksBinary(bytes)) return null;
-      return const LineSplitter().convert(
-        utf8.decode(bytes, allowMalformed: true),
-      );
-    } on FileSystemException {
-      return null; // Deleted meanwhile, or not readable.
-    }
+  /// [line], or of a long one the part around the first match of [pattern].
+  static String _shortened(String line, RegExp? pattern) {
+    if (line.length <= _maxLineLength) return line;
+    final at = pattern?.firstMatch(line)?.start ?? 0;
+    final from = (at - _maxLineLength ~/ 4).clamp(
+      0,
+      line.length - _maxLineLength,
+    );
+    final text = safeHead(safeTail(line, line.length - from), _maxLineLength);
+    return [
+      if (from > 0) '…',
+      text,
+      if (from + _maxLineLength < line.length) '…',
+      if (from > 0) ' [match at column ${at + 1}]',
+    ].join();
   }
 
   SearchResult _page(List<String> all, int total) => SearchResult(

@@ -517,6 +517,11 @@ to `spill/` and replaced by a preview that says how to read the rest. An error i
 2,048 characters, except the output of a command that failed: it gets the same room as that of one that
 worked.
 
+`search_files` reads files piece by piece in an isolate, up to 50 MB each, in every encoding `read_file` knows. It takes
+patterns as ripgrep does (`searchPattern`), and never says "no matches" about a file it did not look into: such files are
+named, pictures and the like only when nothing was found. A search without a match says when the case of the letters, or
+characters with a meaning in patterns, are the reason.
+
 **MCP servers** are reached over Streamable HTTP, and a server from before it over its
 event stream (the HTTP with SSE transport of 2024-11-05). That stream is opened for one
 request and closed after it, so nothing stays open either way. The address the stream names

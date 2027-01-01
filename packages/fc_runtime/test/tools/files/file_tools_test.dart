@@ -326,6 +326,117 @@ void main() {
       expect(none.text, contains('No '));
     });
 
+    Future<String> found(String pattern, [JsonMap more = const {}]) async =>
+        (await call('search_files', {'pattern': pattern, ...more})).text;
+
+    test('looks into large files and other encodings', () async {
+      fixture.put(
+        'chat.txt',
+        '${'some words of a chat\n' * 250000}the wifi password is tulip\n',
+      );
+      expect(
+        await found('tulip', {'path': 'chat.txt', 'context': 1}),
+        'chat.txt-250000-some words of a chat\n'
+        'chat.txt:250001:the wifi password is tulip',
+      );
+      List<int> twoBytes(String text) => [
+        for (final unit in text.codeUnits) ...[unit & 0xff, unit >> 8],
+      ];
+      fixture.file('old.txt').writeAsBytesSync([
+        0xff,
+        0xfe,
+        ...twoBytes('a\r\ntulip fields'),
+      ]);
+      expect(await found('tulip', {'path': 'old.txt'}), contains(':2:tulip f'));
+      fixture.file('big.txt').writeAsBytesSync([
+        0xff,
+        0xfe,
+        ...twoBytes('${'niño y perro\n' * 60000}último tulipán'),
+      ]);
+      expect(
+        await found('tulipán', {'path': 'big.txt'}),
+        contains(':60001:último tulipán'),
+      );
+    });
+
+    test('says which files it did not look into', () async {
+      fixture.put('scan.pdf', '%PDF-1.7 tulip');
+      fixture.file('a.png').writeAsBytesSync(png);
+      await fails('search_files', {
+        'pattern': 'tulip',
+        'path': 'scan.pdf',
+      }, 'the tool `pdf`');
+      await fails('search_files', {
+        'pattern': 'x',
+        'path': 'a.png',
+      }, 'not a text file');
+      expect(await found('tulip'), contains('not plain text: scan.pdf, a.png'));
+      // They are no news when there is something to show.
+      expect(await found('needle'), isNot(contains('a.png')));
+      fixture.put('huge.csv', 'text').openSync(mode: FileMode.append)
+        ..truncateSync(60 * 1024 * 1024)
+        ..closeSync();
+      fixture.file('huge.csv').openSync(mode: FileMode.append)
+        ..setPositionSync(0)
+        ..writeStringSync('a' * 10000)
+        ..closeSync();
+      expect(await found('needle'), contains('too large: huge.csv (60.0 MB)'));
+    });
+
+    test('takes patterns as ripgrep does', () async {
+      fixture.put('a.txt', 'Invoice 12\n');
+      for (final pattern in [
+        '(?i)invoice',
+        '(?i)(?-m)invoice',
+        '(?i)nothing|invoice',
+        '(?i:invoice)',
+        r'(?i)invoice[[:space:]]+\d+',
+        r'^[[:upper:]][[:lower:]]+ [^[:alpha:]]+$',
+        r'(?P<word>Inv\p{L}+)',
+      ]) {
+        expect(
+          await found(pattern, {'path': 'a.txt'}),
+          'a.txt:1:Invoice 12',
+          reason: pattern,
+        );
+      }
+      for (final (pattern, advice) in [
+        ('a(?i)b', 'only work at the beginning'),
+        ('a*+b', 'Possessive'),
+        ('(?x)a', 'not known here'),
+        ('[[:wrong:]]', 'not known here'),
+        ('a(b', 'a backslash'),
+      ]) {
+        await fails('search_files', {'pattern': pattern}, advice);
+      }
+    });
+
+    test('says what would be found if it were written otherwise', () async {
+      fixture.put('a.txt', 'Invoice 12\nf(x) = 1\n');
+      final none = await found('invoice');
+      expect(none, mentions(['upper and lower case', ': 1,', 'a.txt', '(?i)']));
+      expect(none, contains('in the workspace.'));
+      expect(
+        await found('f(x)'),
+        contains('plain text: 1, the first in a.txt'),
+      );
+      expect(await found('zebra'), isNot(contains('(?i)')));
+    });
+
+    test('shows the lines around each match once', () async {
+      fixture.put('n.txt', [for (var i = 1; i <= 20; i++) 'n$i'].join('\n'));
+      const more = {'path': 'n.txt', 'context': 1};
+      expect(
+        await found(r'n(2|3|9)$', more),
+        'n.txt-1-n1\nn.txt:2:n2\nn.txt:3:n3\nn.txt-4-n4\n--\n'
+        'n.txt-8-n8\nn.txt:9:n9\nn.txt-10-n10',
+      );
+      expect(
+        await found(r'n(2|3|9)$', {...more, 'offset': 1, 'limit': 1}),
+        startsWith('n.txt:2:n2\nn.txt:3:n3\nn.txt-4-n4\n\nShowing 2 to 2 of 3'),
+      );
+    });
+
     test('does not follow links out of the workspace', () async {
       File('${fixture.directory.path}/s.txt').writeAsStringSync('needle');
       Link('${fixture.workspace}/out').createSync(fixture.directory.path);
