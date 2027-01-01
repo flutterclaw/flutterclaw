@@ -5,6 +5,7 @@ import 'package:logging/logging.dart';
 import '../api/model_trouble.dart';
 import '../api/session.dart';
 import '../store/message_store.dart';
+import '../tools/pipeline/json_repair.dart';
 import 'answer_rows.dart';
 import 'compactor.dart';
 import 'history.dart';
@@ -59,6 +60,7 @@ final class ModelStep {
   ModelStep(this._turn, this._compactor);
 
   static const int _maxContinuations = 4;
+  static const int _maxUnreadable = 4;
 
   final Turn _turn;
   final Compactor _compactor;
@@ -66,7 +68,6 @@ final class ModelStep {
 
   int _continuations = 0;
   int _unreadableAnswers = 0;
-  int _unreadableRounds = 0;
   int _thinkingNudges = 0;
   int _emptyAnswers = 0;
   bool _isNudgedAfterTools = false;
@@ -262,9 +263,10 @@ final class ModelStep {
       if (result.text.trim().isNotEmpty) return _cutText(result);
     }
     if (calls.isNotEmpty) {
-      return calls.every(_isReadable)
-          ? _runCalls(result, calls)
-          : _unreadableCalls(result, calls);
+      final readable = [for (final call in calls) _repaired(call)];
+      return readable.every(_isReadable)
+          ? _runCalls(result, readable)
+          : _unreadableCalls(result, readable);
     }
     if (result.text.trim().isEmpty) return _empty(result);
     if (answer.finish == LlmFinish.toolCalls && !_isNudgedForCall) {
@@ -345,9 +347,20 @@ final class ModelStep {
       call.argumentsJson.trim().isEmpty ||
       tryDecodeJsonObject(call.argumentsJson) != null;
 
+  /// What the model meant is stored, shown and sent back to it. A provider would
+  /// refuse the whole history for what it wrote.
+  static ToolCallPart _repaired(ToolCallPart call) {
+    if (_isReadable(call)) return call;
+    final text = repairedJsonObject(call.argumentsJson);
+    if (text == null) return call;
+    _log.info('The arguments of ${call.name} were repaired');
+    return ToolCallPart(id: call.id, name: call.name, argumentsJson: text);
+  }
+
+  /// The first time may be bad luck. After that, the model hears what is wrong.
   Step _unreadableCalls(CallDone result, List<ToolCallPart> calls) {
-    if (_unreadableAnswers < 3) {
-      _unreadableAnswers++;
+    _unreadableAnswers++;
+    if (_unreadableAnswers == 1) {
       if (AnswerRows.visibleTextOf(result).trim().isNotEmpty) {
         _rows.closeAndAsk(result, Nudge.invalidArguments);
         return const StepAgain();
@@ -355,10 +368,8 @@ final class ModelStep {
       _rows.bookOnly(result);
       return const StepAgain();
     }
-    _unreadableAnswers = 0;
-    _unreadableRounds++;
     _rows.addUnreadableCalls(result, calls, isReadable: _isReadable);
-    if (_unreadableRounds >= 2) {
+    if (_unreadableAnswers >= _maxUnreadable) {
       throw const TurnFailure(
         LlmException(
           LlmFailure.incompleteResponse,

@@ -183,14 +183,67 @@ void main() {
   });
 
   group('unreadable arguments', () {
-    test('are asked for again three times without a trace', () async {
+    test('with small mistakes are read as they were meant', () async {
+      final tool = FakeTool('write');
+      const state = ReplayState(
+        format: 'chat',
+        host: 'example.org',
+        model: 'model',
+        items: [
+          {
+            'state': {'reasoning_content': 'Hm.'},
+          },
+          {'part': 0},
+        ],
+      );
+      final engine = TestEngine(
+        tools: [tool],
+        llm: FakeLlm(
+          replies: [
+            (request) => Stream.value(
+              LlmCompleted(
+                message: const LlmMessage(LlmRole.assistant, [
+                  ToolCallPart(
+                    id: 'a',
+                    name: 'write',
+                    argumentsJson:
+                        '{"path": "shopping.md", "content": "milk\nbread",}',
+                  ),
+                ], replay: state),
+                finish: LlmFinish.toolCalls,
+                usage: const LlmUsage(input: 1, output: 1, calls: 1),
+                model: request.models.first,
+              ),
+            ),
+            FakeLlm.say('Done.'),
+          ],
+        ),
+      );
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'Write my shopping list');
+      expect(end.status, TurnStatus.complete);
+      expect(tool.calls.single, {
+        'path': 'shopping.md',
+        'content': 'milk\nbread',
+      });
+      expect(engine.llm.requests, hasLength(2));
+      // The provider gets valid arguments back, and its own state with them.
+      final answer = engine.llm.requests.last.messages.firstWhere(
+        (message) => message.toolCalls.isNotEmpty,
+      );
+      expect(
+        tryDecodeJsonObject(answer.toolCalls.single.argumentsJson),
+        tool.calls.single,
+      );
+      expect(answer.replay?.items, state.items);
+    });
+
+    test('are asked for again once without a trace', () async {
       final tool = FakeTool('read');
       final engine = TestEngine(
         tools: [tool],
         llm: FakeLlm(
           replies: [
-            _badCall(),
-            _badCall(),
             _badCall(),
             FakeLlm.callTool('read', {'path': 'b'}),
             FakeLlm.say('Done.'),
@@ -214,7 +267,7 @@ void main() {
         tools: [FakeTool('read')],
         llm: FakeLlm(
           replies: [
-            for (var i = 0; i < 4; i++) _badCall(),
+            for (var i = 0; i < 2; i++) _badCall(),
             FakeLlm.say('I give up.'),
           ],
         ),
@@ -229,7 +282,7 @@ void main() {
       ]);
     });
 
-    test('end the turn after two such rounds', () async {
+    test('end the turn after four such answers', () async {
       final engine = TestEngine(
         tools: [FakeTool('read')],
         llm: FakeLlm(fallback: _badCall()),
@@ -238,7 +291,7 @@ void main() {
       final end = await engine.ask(session.id, 'Go');
       expect(end.status, TurnStatus.error);
       expect(end.failure!.failure, LlmFailure.incompleteResponse);
-      expect(engine.llm.requests, hasLength(8));
+      expect(engine.llm.requests, hasLength(4));
     });
 
     test('of one call keep its neighbour from running', () async {
@@ -247,7 +300,7 @@ void main() {
         tools: [read],
         llm: FakeLlm(
           replies: [
-            for (var i = 0; i < 4; i++)
+            for (var i = 0; i < 2; i++)
               FakeLlm.callTools(const [
                 ToolCallPart(id: 'a', name: 'read', argumentsJson: '{}'),
                 ToolCallPart(id: 'b', name: 'read', argumentsJson: '{"x'),

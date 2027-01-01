@@ -126,7 +126,7 @@ One state machine runs every turn, for every surface:
 
 | Situation | Behavior |
 |---|---|
-| Arguments are not valid JSON | Ask again up to three times, then tell the model; two such rounds end the turn |
+| Arguments are not valid JSON | Read them as they were meant when there is only one way to (`json_repair.dart`): a real line break in a text, a comma too many, a code fence. What the model left open was cut off and never runs. Otherwise ask again once, then tell the model; the fourth such answer ends the turn |
 | Unknown tool | Tell the model which tools exist, three times |
 | The model takes no tools | `fc_llm` asks it again without them, tells it that it can talk but not act, and offers them again after an hour |
 | The model refuses a picture, or so many of them | Leave out all but the newest, then that one too, and ask again. A line about each stays, so later messages of the chat work |
