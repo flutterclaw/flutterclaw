@@ -268,12 +268,12 @@ final class ModelStep {
           ? _runCalls(result, readable)
           : _unreadableCalls(result, readable);
     }
-    if (result.text.trim().isEmpty) return _empty(result);
     if (answer.finish == LlmFinish.toolCalls && !_isNudgedForCall) {
       _isNudgedForCall = true;
       _rows.closeAndAsk(result, Nudge.missingToolCall);
       return const StepAgain();
     }
+    if (result.text.trim().isEmpty) return _empty(result);
     return _final(result);
   }
 

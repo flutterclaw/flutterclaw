@@ -578,6 +578,35 @@ void main() {
     expect(engine.lastMessages.last, 'user: ${Nudge.missingToolCall}');
   });
 
+  test('a call that got lost on the way is asked for as well', () async {
+    final tool = FakeTool('read');
+    final engine = TestEngine(
+      tools: [tool],
+      llm: FakeLlm(
+        replies: [
+          (request) => Stream.value(
+            LlmCompleted(
+              message: const LlmMessage(LlmRole.assistant, []),
+              finish: LlmFinish.toolCalls,
+              usage: const LlmUsage(),
+              model: request.models.first,
+            ),
+          ),
+          FakeLlm.callTool('read', {'path': 'a'}),
+          FakeLlm.say('Found it.'),
+        ],
+      ),
+    );
+    final session = await engine.newSession();
+    final end = await engine.ask(session.id, 'Go');
+    expect(end.text, 'Found it.');
+    expect(tool.calls, hasLength(1));
+    expect(
+      messagesOf(engine.llm.requests[1]).last,
+      'user: ${Nudge.missingToolCall}',
+    );
+  });
+
   test('the limit of calls asks for a summary, and tools stop', () async {
     final tool = FakeTool('read');
     var calls = 0;

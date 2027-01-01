@@ -7,6 +7,7 @@ import '../model/event.dart';
 import '../model/usage.dart';
 import '../provider/profile.dart';
 import 'assistant_draft.dart';
+import 'call_tags.dart';
 import 'openai_chat.dart';
 import 'route_call.dart';
 import 'sse_events.dart';
@@ -27,6 +28,11 @@ final class OpenAiChatDecoder implements StreamDecoder {
   final AssistantDraft _draft;
   final ToolNames _names;
   final ThinkTagFilter _tags = ThinkTagFilter();
+
+  /// Null when the model was offered no tools: then such a text is no call.
+  late final CallTagFilter? _calls = _call.request.tools.isEmpty
+      ? null
+      : CallTagFilter();
   final Map<int, ToolSlot> _tools = {};
   final StringBuffer _reasoning = StringBuffer();
   final List<JsonMap> _details = [];
@@ -47,7 +53,9 @@ final class OpenAiChatDecoder implements StreamDecoder {
       // Some servers send nothing else to end an answer. An empty answer
       // without a reason is a failure, though.
       _sawDone = true;
-      _done = !_draft.isEmpty;
+      _done =
+          !_draft.isEmpty ||
+          _calls != null && (_calls.hasDropped || _calls.isInCall);
       return;
     }
     final json = eventJson(event);
@@ -112,13 +120,14 @@ final class OpenAiChatDecoder implements StreamDecoder {
     }
   }
 
-  void _readText(String text) {
-    for (final (isThought, piece) in _tags.add(text)) {
-      if (isThought) {
-        _addReasoning(piece);
-      } else {
-        _draft.text(piece);
-      }
+  void _readText(String text) => _tags.add(text).forEach(_addPiece);
+
+  void _addPiece((bool isThought, String text) piece) {
+    final (isThought, text) = piece;
+    if (isThought) {
+      _addReasoning(text);
+    } else {
+      _draft.text(_calls?.add(text) ?? text);
     }
   }
 
@@ -229,16 +238,15 @@ final class OpenAiChatDecoder implements StreamDecoder {
 
   @override
   LlmCompleted complete() {
-    for (final (isThought, piece) in _tags.finish()) {
-      if (isThought) {
-        _addReasoning(piece);
-      } else {
-        _draft.text(piece);
-      }
-    }
+    _tags.finish().forEach(_addPiece);
+    _draft.text(_calls?.finish() ?? '');
     final state = _replay();
     if (state != null) _draft.slots.insert(0, StateSlot(state));
-    return _draft.complete(_finish ?? LlmFinish.stop, _usage);
+    return _draft.complete(
+      _finish ?? LlmFinish.stop,
+      _usage,
+      lostCall: _calls?.hasDropped ?? false,
+    );
   }
 
   JsonMap? _replay() => switch (_call.profile.replay) {
