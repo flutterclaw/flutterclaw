@@ -43,7 +43,7 @@ class FirstAccount extends StatelessWidget {
     );
     Widget row(ProviderView company) => FcRow(
       leading: Mark.provider(company.id, name: company.name),
-      title: company.name,
+      title: signInNameOf(company),
       subtitle: words.companyInShort(company),
       onTap: () => onChosen(company.id),
     );

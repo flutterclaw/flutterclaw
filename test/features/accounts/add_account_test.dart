@@ -90,15 +90,15 @@ void main() {
         words.accountsEasiest,
         'OpenRouter',
         words.accountsOtherChoices,
+        'ChatGPT',
         'Google Gemini',
-        'OpenAI',
         'Anthropic',
         words.accountsAllProviders,
       ];
       for (var i = 1; i < order.length; i++) {
         expect(top(tester, order[i]), greaterThan(top(tester, order[i - 1])));
       }
-      for (final name in ['ChatGPT plan', 'xAI', 'Groq', 'Ollama']) {
+      for (final name in ['OpenAI', 'xAI', 'Groq', 'Ollama']) {
         expect(find.text(name), findsNothing);
       }
       expect(
@@ -115,6 +115,29 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('a ChatGPT plan is offered as what it is, not as a key', (
+      tester,
+    ) async {
+      final app = firstApp();
+      await app.pump(
+        tester,
+        at: const Place(covers: [WelcomeCover(), AddAccountCover()]),
+        look: tall,
+      );
+      final row = find.ancestor(
+        of: find.text('ChatGPT'),
+        matching: find.byType(FcRow),
+      );
+      expect(
+        tester.widget<FcRow>(row).subtitle,
+        '${words.accountsPlanShort} · ${words.accountsNoKeyToCopy}',
+      );
+      await _tap(tester, row);
+      expect(find.text(words.accountsSignInWith('ChatGPT')), findsOneWidget);
+      // Whoever has a key of OpenAI finds it here as well.
+      expect(find.text(words.accountsKeyInstead), findsOneWidget);
     });
 
     testWidgets('all of them are one tap away, and back', (tester) async {
@@ -610,10 +633,10 @@ void main() {
   ) async {
     await _appWithoutOpenai().pump(tester, at: _add(), look: tall);
     expect(find.text('OpenAI'), findsNothing);
-    final plan = tester.getTopLeft(find.text('ChatGPT plan')).dy;
+    final plan = tester.getTopLeft(find.text('ChatGPT')).dy;
     expect(plan, lessThan(tester.getTopLeft(find.text('OpenRouter')).dy));
     await _type(tester, 'openai');
-    expect(find.text('ChatGPT plan'), findsOneWidget);
+    expect(find.text('ChatGPT'), findsOneWidget);
   });
 
   for (final id in ['chatgpt', 'openai']) {

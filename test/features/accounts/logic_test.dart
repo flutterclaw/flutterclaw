@@ -11,6 +11,7 @@ import 'package:flutterclaw/features/accounts/missing_models.dart';
 import 'package:flutterclaw/features/accounts/pasted_address.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 
+import '../../support/app_harness.dart' show shownWords;
 import '../../support/fake_this_phone.dart';
 import 'accounts_world.dart' show model;
 
@@ -104,7 +105,7 @@ void main() {
         company('deepseek'),
       ];
       expect(suggestedCompanies(all).easiest?.id, 'openrouter');
-      expect(others(all), ['gemini', 'openai', 'anthropic']);
+      expect(others(all), ['chatgpt', 'gemini', 'anthropic']);
     });
 
     test('a name that is not offered leaves its place to others', () {
@@ -123,7 +124,21 @@ void main() {
         company('openai'),
       ];
       expect(suggestedCompanies(all).easiest, isNull);
-      expect(others(all), ['openai']);
+      // One entry for both: the plan, which needs no key.
+      expect(others(all), ['chatgpt']);
+    });
+
+    test('OpenAI stays with its key where the plan is not offered', () {
+      final all = [company('openai'), company('anthropic')];
+      expect(others(all), ['openai', 'anthropic']);
+      expect(
+        shownWords.companyInShort(all.first),
+        [
+          shownWords.accountsMakersChatgpt,
+          shownWords.accountsPaidByUse,
+          shownWords.accountsNeedsKey,
+        ].join(' · '),
+      );
     });
 
     test('a program on one’s own computer is never offered', () {

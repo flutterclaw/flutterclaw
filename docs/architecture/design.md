@@ -486,13 +486,13 @@ almost everybody. It says "assistant"; agent, server and model are words for lat
    Hermes or OpenClaw server* · *Look around first*. A backup that is still being restored shows its progress
    in the place of that button.
 2. *Connect an AI*: what it is for in two sentences, and a few ways. *Easiest* is the sign-in
-   without a key that is free to try; then at most three others, those that are free to try
-   before the names people know, and *All AI providers* with the whole list and its search,
-   which also has servers of one's own. Whoever has an account sees the whole list at once
+   without a key that is free to try; then at most three others: *ChatGPT* with the plan people
+   have already, those that are free to try and the names people know; and *All AI providers* with
+   the whole list and its search, which also has servers of one's own. Whoever has an account sees the whole list at once
    (`suggestedCompanies` decides). Where a sign-in will do, the first account folds the way
    with a key behind *Use a key instead*. What is sent where and who pays stand above and
    below the button. A ChatGPT plan is the first in the list. While neither
-   it nor a key of OpenAI is connected, the two are one entry and one page: *Sign in with ChatGPT* is the main
+   it nor a key of OpenAI is connected, the two are one entry, called *ChatGPT*, and one page: *Sign in with ChatGPT* is the main
    button, and the key comes below it. The model is chosen for you: the last step only names it, without prices.
    Where it costs money and the provider also has a free one, that is offered above it.
 3. **"Name your assistant."** An empty field, whose hint *Assistant* is the name of those who give none, and four

@@ -24,6 +24,8 @@
   "@accountsNoKeyToCopy": {"description": "One fact about an AI provider: one signs in instead. A key is a long secret code"},
   "accountsNeedsKey": "Needs a key",
   "@accountsNeedsKey": {"description": "One fact about an AI provider. A key is a long secret code that one copies from its website"},
+  "accountsPlanShort": "With the ChatGPT plan you have",
+  "@accountsPlanShort": {"description": "One fact about ChatGPT, in a list with others: the plan that the user has pays for it. Plan: a subscription."},
   "accountsPaidByUse": "Paid by use",
   "@accountsPaidByUse": {"description": "One fact about an AI provider: one pays for what was used"},
   "accountsPaidByCredit": "Paid with credit",
