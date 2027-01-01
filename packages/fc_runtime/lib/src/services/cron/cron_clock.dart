@@ -1,5 +1,7 @@
 import '../../api/cron.dart';
 import '../../kernel/kernel.dart';
+import 'cron_outcome.dart';
+import 'cron_trouble.dart';
 
 /// How far a stored time may lie behind the regular one before it is taken for
 /// a sign that the clock was wrong.
@@ -33,12 +35,23 @@ List<CronJob> correctForClock(
       // The job is paused with the reason when it is due.
       continue;
     }
-    // A retry is always earlier than the regular time, so it stays.
-    if (isPlannedTooLate(planned, regular)) {
+    // Another try comes before the regular time, so it stays. So does a start
+    // that waits for a provider.
+    if (isPlannedTooLate(planned, regular) && !_isHeld(kernel, job, planned)) {
       final corrected = job.copyWith(nextRunAt: regular);
       kernel.store.cron.save(corrected);
       moved.add(corrected);
     }
   }
   return moved;
+}
+
+/// Whether [job] starts only at [planned] because its provider wants to be left
+/// alone until then. No longer than that lasts at most: a clock that was ahead
+/// can be behind it too.
+bool _isHeld(Kernel kernel, CronJob job, DateTime planned) {
+  final held = CronTrouble.of(kernel, job.id)?.heldUntil;
+  return held != null &&
+      held.difference(planned).abs() < _slack &&
+      planned.difference(kernel.now) <= maxCronHold + _slack;
 }

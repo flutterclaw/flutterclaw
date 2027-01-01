@@ -103,8 +103,10 @@ Nobody is there to say yes, so a routine can do less than a chat.
   same time. For a bank, a password manager or a store you confirm what can happen there. A phone that is locked with a PIN has to be unlocked for this.
 - It cannot buy anything.
 
-A run that fails is repeated after 1, 5 and 30 minutes. After five failures in a row the routine pauses and tells
-you.
+A run that fails is repeated after 1, 5 and 30 minutes. It goes on where it was, so nothing is sent twice. When that does
+not help, you are told, in the app and in the chat that waits for the result. After five times in a row that the routine
+did not work it pauses and tells you. It does not pause because the AI provider cannot be reached, is too busy or has
+reached its limit: then it goes on by itself.
 
 ## Examples to copy
 

@@ -1,13 +1,14 @@
-import 'package:fc_core/fc_core.dart';
-
 import '../../api/cron.dart';
 import '../../api/host.dart';
 import '../../kernel/kernel.dart';
 import '../shared/text.dart';
 import 'cron_chain.dart';
+import 'cron_news.dart';
 import 'cron_notices.dart';
 import 'cron_outcome.dart';
-import 'cron_run_watch.dart';
+import 'cron_progress.dart';
+import 'cron_result.dart';
+import 'cron_trouble.dart';
 
 /// How long to wait for more after something happened: a file is written in
 /// several steps, and people send several messages for one thought.
@@ -34,8 +35,8 @@ CronJob planWaiting(Kernel kernel, CronJob job) {
 }
 
 /// Stores the end of [run] and what follows from it for [job]: failures in a
-/// row, a pause, and whether there is something to read. `tell` informs the
-/// user, once the change is announced.
+/// row, a pause, whether there is something to read, and what a chat has to hear
+/// of it. `tell` informs the user of the phone, once the change is announced.
 ({CronJob saved, void Function() tell}) recordCronRun(
   Kernel kernel,
   CronJob job,
@@ -44,17 +45,28 @@ CronJob planWaiting(Kernel kernel, CronJob job) {
 ) {
   final cron = kernel.store.cron;
   final now = kernel.now;
+  final before = CronTrouble.of(kernel, job.id);
+  final sessionId = run.sessionId;
+  final isDoneInPart =
+      result.canRetry &&
+      !run.isManual &&
+      sessionId != null &&
+      hasDoneSomething(kernel, job, sessionId);
   final settled = settleJob(
     job,
     run,
-    result,
+    isDoneInPart && result.isTooLong ? result.notAgain : result,
     streak: cron.failureStreak(job.id),
     now: now,
+    trouble: before,
+    hasEvents: kernel.store.cronEvents.ofRun(run.id).isNotEmpty,
+    doneIn: isDoneInPart ? sessionId : null,
     say: kernel.say,
   );
   final summary = shorten(result.text.trim(), 500);
   // An answer that goes to a chat is read there.
   final isForApp = result.status == CronResult.ok && job.deliver == null;
+  final news = CronNews.of(kernel, job, run, result, settled);
   final saved = kernel.store.transaction(() {
     if (result.isFailure || result.isSuccess) cron.forgetFailures(job.id);
     cron
@@ -64,30 +76,37 @@ CronJob planWaiting(Kernel kernel, CronJob job) {
         now: now,
         summary: summary.isEmpty ? null : summary,
         error: result.error,
-        isUnread: result.isFailure || isForApp,
+        isUnread: result.isFailure || result.isCutOff || isForApp,
       )
       ..setFailureStreak(job.id, settled.streak);
     if (settled.isRetry) kernel.store.cronEvents.giveBack(run.id);
     if (result.isSuccess) tellFollowers(kernel, job, run, result.text);
-    return cron.save(
-      settled.isRetry ? settled.job : planWaiting(kernel, settled.job),
+    final saved = cron.save(
+      settled.isRetry
+          ? settled.job
+          : _notBefore(
+              settled.trouble?.heldUntil,
+              planWaiting(kernel, settled.job),
+            ),
     );
+    news.send(kernel, saved);
+    CronTrouble.write(kernel, job.id, news.noted(settled.trouble));
+    return saved;
   });
   return (
     saved: saved,
     tell: () {
-      if (settled.pauseReason case final reason?) {
-        tellCronFailure(kernel, saved, joinSentences([reason, ?result.error]));
-      } else if (isForApp) {
+      if (isForApp) {
         showCronNotice(kernel, NoticeKind.routine, saved, summary);
-      } else if (result.isFailure && !settled.isRetry && job.deliver == null) {
-        showCronNotice(
-          kernel,
-          NoticeKind.failure,
-          saved,
-          result.error ?? summary,
-        );
+      } else {
+        news.show(kernel, saved);
       }
     },
   );
 }
+
+/// [job] without a start before [held], when its provider has an answer again.
+CronJob _notBefore(DateTime? held, CronJob job) =>
+    held != null && (job.nextRunAt?.isBefore(held) ?? false)
+    ? job.copyWith(nextRunAt: held)
+    : job;

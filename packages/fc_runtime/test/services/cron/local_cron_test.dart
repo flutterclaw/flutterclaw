@@ -424,7 +424,7 @@ void main() {
         f.clock.jumpTo(reload(job).nextRunAt!);
         f.host.wakes.wake();
         await f.settle();
-        await fail();
+        await finish(text: '[CRON_FAILURE] No calendar.');
       }
       expect(reload(job).state, CronJobState.paused);
       expect(reload(job).nextRunAt, isNull);

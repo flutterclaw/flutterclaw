@@ -162,10 +162,9 @@ once an hour, for a process that has ended.
 
 A routine that is due also waits while the phone has no network, unless its model, or one that may stand in for
 it, runs on the phone or in the network at home. A run that could not reach anything all the same,
-such as behind the sign-in page of a hotel, is tried again and never pauses the routine: the failure
-says nothing about it, and those after it are counted from the beginning. Five other failures in a
-row do. When a model had answered before the connection was lost, the run may have done something, and
-counts like any other failure.
+such as behind the sign-in page of a hotel, is tried again and never pauses the routine. The same holds while
+a provider is too busy or its limit is used up; when it says until when, nothing starts before.
+See [runtime.md](runtime.md#after-a-failure).
 
 Channels stay connected. A message to the phone is a person who asks.
 

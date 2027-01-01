@@ -117,15 +117,33 @@ ORDER BY $_place LIMIT ?5''',
   /// Whether the call [callId] that was made at [place] was carried out. Null
   /// while it has no result.
   bool? wasExecuted(String sessionId, String callId, double place) =>
-      switch (_db.selectOne(
-        'SELECT effect_disposition FROM messages '
-        'WHERE session_id = ? AND $_place > ? AND $_counts '
-        "AND role = 'tool' AND tool_call_id = ? ORDER BY $_place LIMIT 1",
-        [sessionId, place, callId],
-      )) {
-        final row? => row.strOrNull('effect_disposition') == 'executed',
+      switch (_resultOf(sessionId, callId, place)) {
+        (:final effect) => effect == 'executed',
         null => null,
       };
+
+  ({String? effect})? _resultOf(
+    String sessionId,
+    String callId,
+    double place,
+  ) => switch (_db.selectOne(
+    'SELECT effect_disposition FROM messages '
+    'WHERE session_id = ? AND $_place > ? AND $_counts '
+    "AND role = 'tool' AND tool_call_id = ? ORDER BY $_place LIMIT 1",
+    [sessionId, place, callId],
+  )) {
+    final row? => (effect: row.strOrNull('effect_disposition')),
+    null => null,
+  };
+
+  /// The calls in [sessionId] that were carried out, or may have been: the
+  /// process ended while they were under way.
+  Iterable<ToolCallPart> begunCalls(String sessionId) sync* {
+    for (final (place, call) in callsOf(sessionId)) {
+      final effect = _resultOf(sessionId, call.id, place)?.effect;
+      if (const {'executed', 'unknown'}.contains(effect)) yield call;
+    }
+  }
 
   /// The calls of [tools] in [sessionId] that did something, oldest first.
   List<ToolCallPart> doneCalls(String sessionId, Set<String> tools) => [
@@ -133,11 +151,12 @@ ORDER BY $_place LIMIT ?5''',
       if (wasExecuted(sessionId, call.id, place) ?? false) call,
   ];
 
-  /// The calls of [tools] in [sessionId] with their places, oldest first.
+  /// The calls of [tools] in [sessionId], or all of them, with their places,
+  /// oldest first.
   Iterable<(double, ToolCallPart)> callsOf(
-    String sessionId,
-    Set<String> tools,
-  ) sync* {
+    String sessionId, [
+    Set<String>? tools,
+  ]) sync* {
     final rows = _db.select(
       'SELECT $_place AS place, tool_calls FROM messages '
       "WHERE session_id = ? AND $_counts AND role = 'assistant' "
@@ -146,7 +165,9 @@ ORDER BY $_place LIMIT ?5''',
     );
     for (final row in rows) {
       for (final call in decodeToolCalls(row.strOrNull('tool_calls'))) {
-        if (tools.contains(call.name)) yield (row.realOrNull('place')!, call);
+        if (tools == null || tools.contains(call.name)) {
+          yield (row.realOrNull('place')!, call);
+        }
       }
     }
   }

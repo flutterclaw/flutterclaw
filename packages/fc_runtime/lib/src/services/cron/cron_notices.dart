@@ -7,6 +7,7 @@ import '../../api/cron.dart';
 import '../../api/host.dart';
 import '../../kernel/kernel.dart';
 import '../../tools/policy/session_state.dart' show hasReadStrangers;
+import '../delivery/owners_chat.dart';
 
 final Logger _log = Logger('fc.cron');
 
@@ -73,24 +74,29 @@ bool goesWhereOwnerChose(Kernel kernel, CronJob job) {
       : origin.source != target.channel || origin.chatId != target.chatId;
 }
 
-/// Says that a job was paused, also in the chat that gets its results: whoever
-/// waits for them there would never learn why they stopped.
+/// That something is wrong with [job], for the chat that waits for its results:
+/// nobody there would learn why nothing comes. Null when there is none. What the
+/// [reason] is matters to nobody but the owner.
+OutgoingMessage? failureMessage(Kernel kernel, CronJob job, String reason) {
+  final target = job.deliver;
+  if (target == null) return null;
+  final name = {'name': job.name};
+  return OutgoingMessage(
+    target: target,
+    text: isOwnersTarget(kernel, target)
+        ? kernel.say('{name}: {text}', {...name, 'text': reason})
+        : job.state == CronJobState.paused
+        ? kernel.say('{name} does not work and is paused.', name)
+        : kernel.say('{name} did not work this time.', name),
+    isApproved: goesWhereOwnerChose(kernel, job),
+  );
+}
+
+/// Says that a job was paused, also in the chat that gets its results.
 void tellCronFailure(Kernel kernel, CronJob job, String reason) {
   _log.warning('The job ${job.id} was paused.');
   showCronNotice(kernel, NoticeKind.failure, job, reason);
-  if (job.deliver case final target?) {
-    unawaited(
-      kernel.deliveries.enqueue(
-        OutgoingMessage(
-          target: target,
-          text: kernel.say('{name}: {text}', {
-            'name': job.name,
-            'text': reason,
-          }),
-          isApproved: goesWhereOwnerChose(kernel, job),
-        ),
-        sessionId: job.lastSessionId,
-      ),
-    );
+  if (failureMessage(kernel, job, reason) case final message?) {
+    unawaited(kernel.deliveries.enqueue(message, sessionId: job.lastSessionId));
   }
 }
