@@ -897,26 +897,19 @@
     "description": "Setting that is on or off: routines run by themselves"
   },
   "settingsSetRoutinesText": "When off, no routine on this phone starts by itself.",
-  "settingsSetReach": "When agents can be reached",
-  "@settingsSetReach": {
-    "description": "Row and title. Reached by messengers and by other devices"
+  "settingsSetReachText": "When agents can be reached from messengers and from your other devices, while the app is not on the screen.",
+  "@settingsSetReachText": {
+    "description": "About serverSwitch. It is not shown, but the search among the settings finds the row by its words"
   },
-  "settingsSetReachText": "From messengers and from your other devices, while the app is not on the screen.",
-  "settingsSetReachAuto": "All the time, once an agent and an account are set up",
-  "settingsSetReachOpen": "While the app is open",
-  "settingsSetReachCharging": "While the phone charges",
-  "settingsSetReachAlways": "All the time",
-  "settingsSetReachAlwaysMore": "Needs more battery",
   "settingsSetCheaper": "Cheaper model on an almost empty battery",
   "@settingsSetCheaper": {
     "description": "Setting that is on or off"
   },
   "settingsSetCheaperText": "At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.",
-  "settingsSetReliability": "How well agents can be reached",
-  "@settingsSetReliability": {
-    "description": "Row and title. Whether the phone stays awake to answer at once, or saves battery"
+  "settingsSetReliabilityText": "How well agents can be reached while the screen is off.",
+  "@settingsSetReliabilityText": {
+    "description": "About serverReliability. It is not shown, but the search among the settings finds the row by its words"
   },
-  "settingsSetReliabilityText": "This is about the time while the screen is off. It changes nothing if agents can be reached only while the app is open.",
   "settingsSetReliabilityAuto": "The phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes.",
   "@settingsSetReliabilityAuto": {
     "description": "What happens without a choice"

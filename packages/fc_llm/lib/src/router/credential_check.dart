@@ -1,6 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 
 import '../catalog/discovery.dart';
+import '../catalog/free_models.dart';
 import '../model/content.dart';
 import '../model/error.dart';
 import '../model/request.dart';
@@ -30,8 +31,8 @@ final class CredentialCheck {
     Credential credential,
     CancelToken cancel,
   ) async {
-    final name = await prove(call, cancel);
-    final label = credential.label ?? name;
+    final account = await prove(call, cancel);
+    final label = credential.label ?? account.name;
     final current = call.credential ?? credential;
     return Credential(
       id: current.id,
@@ -43,12 +44,16 @@ final class CredentialCheck {
       expiresAt: current.expiresAt,
       accountId: current.accountId,
       label: label ?? _masked(current),
+      hasCredit: account.hasCredit,
     );
   }
 
-  /// Asks with the credential of [call] and returns the name of the key, if the
-  /// provider tells it.
-  Future<String?> prove(RouteCall call, CancelToken cancel) async {
+  /// Asks with the credential of [call] and returns what the provider tells: the
+  /// name of the key, and [Credential.hasCredit].
+  Future<({String? name, bool? hasCredit})> prove(
+    RouteCall call,
+    CancelToken cancel,
+  ) async {
     switch (call.profile.keyCheck) {
       case KeyCheck.openRouterKey:
         final json = await _discovery.getJson(
@@ -56,13 +61,20 @@ final class CredentialCheck {
           apiUri(call.provider.baseUrl, const ['key']),
           cancel,
         );
-        return json.object('data')?.text('label');
+        final key = json.object('data');
+        // Free tier is an account that has never bought credit. Of one that has,
+        // this does not say whether any is left.
+        final isFreeTier = key?.boolean('is_free_tier');
+        return (
+          name: key?.text('label'),
+          hasCredit: isFreeTier == null ? null : !isFreeTier,
+        );
       case KeyCheck.models:
         await _listModels(call, cancel);
       case KeyCheck.generate:
-        await _generate(call, cancel);
+        return (name: null, hasCredit: await _generate(call, cancel));
     }
-    return null;
+    return (name: null, hasCredit: null);
   }
 
   Future<void> _listModels(RouteCall call, CancelToken cancel) async {
@@ -75,7 +87,8 @@ final class CredentialCheck {
     }
   }
 
-  Future<void> _generate(RouteCall call, CancelToken cancel) async {
+  /// Whether the account could pay for a word. Null when that stays open.
+  Future<bool?> _generate(RouteCall call, CancelToken cancel) async {
     final request = LlmRequest(
       models: call.request.models,
       system: SystemPrompt.none,
@@ -96,19 +109,21 @@ final class CredentialCheck {
         (_) {},
         cancel,
       );
+      return isFree(call.model) ? null : true;
     } on LlmException catch (error) {
       switch (error.failure) {
         case LlmFailure.billing when mindsBilling:
           rethrow;
         // The provider knew the account, which is all that was asked.
-        case LlmFailure.billing ||
-            LlmFailure.rateLimit ||
+        case LlmFailure.billing:
+          return false;
+        case LlmFailure.rateLimit ||
             LlmFailure.upstreamRateLimit ||
             LlmFailure.overloaded ||
             LlmFailure.modelNotFound ||
             LlmFailure.modelEntitlement ||
             LlmFailure.incompleteResponse:
-          return;
+          return null;
         default:
           rethrow;
       }

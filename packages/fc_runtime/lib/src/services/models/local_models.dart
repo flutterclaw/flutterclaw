@@ -42,6 +42,10 @@ final class LocalModels
   /// one.
   final Set<String> _asked = {};
 
+  /// By provider, what was learned when it was connected:
+  /// [ProviderView.hasCredit].
+  final Map<String, bool> _credit = {};
+
   late final StandIns _standIns = StandIns(_kernel, _settings, _offering);
 
   /// Providers that are being disconnected right now.
@@ -157,6 +161,7 @@ final class LocalModels
       keyHint: info?.keyHint,
       isLocal: config.isLocal,
       isFreeToTry: info?.isFreeToTry ?? false,
+      hasCredit: _credit[id],
       isSignedIn: account?.isSignIn ?? false,
       signedInAs: account == null || !account.isSignIn
           ? null
@@ -432,7 +437,14 @@ final class LocalModels
     KeyPlace place = KeyPlace.only,
   }) async {
     final id = config.id;
-    if (credential != null) await _vault.save(credential, place: place);
+    if (credential != null) {
+      await _vault.save(credential, place: place);
+      // What is in use stays the first one.
+      if (place != KeyPlace.reserve) {
+        _credit.remove(id);
+        if (credential.hasCredit case final hasCredit?) _credit[id] = hasCredit;
+      }
+    }
     final info = _settings.known(id);
     await _kernel.config.patch({
       'providers': {
@@ -459,7 +471,9 @@ final class LocalModels
     return _view(id)!;
   }
 
-  /// The first provider somebody connects should just work.
+  /// The first provider somebody connects should just work. An account without
+  /// credit gets a free model where there is one: any other would refuse the
+  /// very first message.
   Future<void> _chooseDefault(String providerId) async {
     var suggested = _settings.known(providerId)?.defaultModel;
     if (suggested != null && _offering.leavesOut(providerId, suggested)) {
@@ -469,8 +483,11 @@ final class LocalModels
         ? ModelRef(providerId, suggested)
         : (await modelsOf(providerId)).firstOrNull?.ref;
     if (model == null) return;
+    final free = _credit[providerId] ?? true
+        ? null
+        : freeInsteadOf(model, await modelsOf(providerId))?.ref;
     await _kernel.config.patch({
-      'model': {'default': '$model'},
+      'model': {'default': '${free ?? model}'},
     });
   }
 
@@ -500,6 +517,8 @@ final class LocalModels
   Future<ProviderView> finishLogin(String loginId, {Uri? redirect}) async {
     final login = _logins[loginId];
     if (login == null) throw _noLogin;
+    // Nothing is left to wait for in the browser.
+    if (login.account case final account?) return account;
     final Credential credential;
     try {
       credential = await _kernel.llm.finishSignIn(loginId, redirect: redirect);
@@ -508,11 +527,41 @@ final class LocalModels
       if (redirect == null) _logins.remove(loginId);
       rethrow;
     }
-    if (_logins.remove(loginId) == null && login.account == null) {
-      throw _noLogin;
-    }
-    return login.account ??= _adopt(login.config, credential: credential);
+    if (!_logins.containsKey(loginId) && login.account == null) throw _noLogin;
+    return login.account ??= _settle(loginId, login, credential);
   }
+
+  /// Ends a sign-in that the user is through with, unless they give up now.
+  Future<ProviderView> _settle(
+    String loginId,
+    _Login login,
+    Credential credential,
+  ) async {
+    final described = await _described(login.config, credential);
+    if (_logins.remove(loginId) == null) throw _noLogin;
+    return _adopt(login.config, credential: described);
+  }
+
+  /// [credential] with what the company says about its account. Asked only where
+  /// it decides which model comes first. The sign-in has worked, so it is as
+  /// good without an answer.
+  Future<Credential> _described(
+    ProviderConfig config,
+    Credential credential,
+  ) async {
+    if (!(_settings.known(config.id)?.isFreeToTry ?? false)) return credential;
+    try {
+      return await _kernel.llm.verify(config, credential).timeout(_patience);
+    } on Exception catch (error) {
+      _log.info(
+        '${config.id} says nothing of its account: ${error.runtimeType}',
+      );
+      return credential;
+    }
+  }
+
+  /// How long somebody who has just signed in is kept waiting for that.
+  static const Duration _patience = Duration(seconds: 5);
 
   static final _noLogin = notFound(
     'login',
@@ -542,6 +591,7 @@ final class LocalModels
       _leaving.remove(providerId);
     }
     _startAnew(providerId);
+    _credit.remove(providerId);
 
     final before = defaultFallbacks;
     final fallbacks = [

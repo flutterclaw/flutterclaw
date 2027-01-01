@@ -895,6 +895,40 @@ void main() {
       ]);
     });
 
+    for (final (path, value, title, shown) in [
+      (
+        'energy.mode',
+        'charging',
+        shownWords.serverSwitch,
+        shownWords.serverCharging,
+      ),
+      (
+        'energy.reliability',
+        'saving',
+        shownWords.serverReliability,
+        shownWords.settingsSetReliabilitySaving,
+      ),
+    ]) {
+      testWidgets('of the page Server are named as there: $title', (
+        tester,
+      ) async {
+        final app = await _open(tester, const AdvancedSpot(), isAndroid: true);
+        app.thisPhone.settings[path] = value;
+        app.thisPhone.settings.all.value = const ConfigSnapshot(
+          values: {},
+          hash: '1',
+        );
+        // Also for somebody who looks for it in other words.
+        await tester.enterText(find.byType(EditableText).first, 'reached');
+        await tester.pumpAndSettle();
+        expect(find.text(shown), findsOneWidget);
+        await _tap(tester, title);
+        final cover = app.navigator.place.covers.single as SettingsCover;
+        expect(cover.trail, const [AdvancedSpot(), ThisPhoneSpot()]);
+        await _tap(tester, title);
+      });
+    }
+
     testWidgets('that are on or off have one target, the switch', (
       tester,
     ) async {

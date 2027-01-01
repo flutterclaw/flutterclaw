@@ -8,6 +8,7 @@ library;
 
 export 'src/auth/loopback_listener.dart';
 export 'src/auth/pkce.dart';
+export 'src/catalog/free_models.dart';
 export 'src/catalog/generations.dart';
 export 'src/catalog/makers.dart';
 export 'src/catalog/price_level.dart';

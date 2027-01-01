@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_llm/fc_llm.dart' show freeInsteadOf, isFree;
 import 'package:flutter/widgets.dart';
 
 import '../../app/navigation/app_navigator.dart';
+import '../../app/parts/attempt.dart';
 import '../../app/parts/mark.dart';
 import '../../app/parts/page_head.dart' show Inset;
 import '../../app/parts/step_header.dart';
@@ -16,15 +18,20 @@ import 'account_facts.dart';
 import 'choose_model.dart';
 import 'companies.dart';
 import 'context_window.dart';
-import 'free_model.dart';
+import 'free_or_paid.dart';
 import 'missing_models.dart';
 import 'model_card.dart';
 import 'model_words.dart';
+import 'models_of_account.dart';
 
 /// The last step: it works, this is what the agents think with, and on we go.
 /// In the first start the model is only named. Its price for so much text and
 /// what else it can do are on the page of the account.
-class ConnectedPage extends ConsumerWidget {
+///
+/// Who may have no credit yet begins with a free model there, if the account has
+/// one, and can choose the better one: the assistant speaks first, and a refusal
+/// must not be the first thing it says.
+class ConnectedPage extends ConsumerStatefulWidget {
   const ConnectedPage({
     required this.providerId,
     required this.onClose,
@@ -39,12 +46,34 @@ class ConnectedPage extends ConsumerWidget {
   final VoidCallback onClose;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ModelsOfAccount(
-    providerId: providerId,
-    builder: (context, offered) => _page(context, ref, offered),
-  );
+  ConsumerState<ConnectedPage> createState() => _ConnectedPageState();
+}
 
-  Widget _page(BuildContext context, WidgetRef ref, List<ModelInfo> offered) {
+class _ConnectedPageState extends ConsumerState<ConnectedPage>
+    with Acting<ConnectedPage> {
+  bool _wantsPaid = false;
+
+  String get providerId => widget.providerId;
+
+  /// Goes on with [model], which is saved first unless it is in use already.
+  /// Whoever [givesUp] the page leaves it in any case.
+  Future<void> _goOn(ModelRef? model, {bool givesUp = false}) async {
+    if (model != null) {
+      final accounts = ref.read(thisPhoneProvider).accounts;
+      final next = accounts.models.value.using(model);
+      final saved = await act(
+        () => saveDefaults(accounts, model, next.fallbacks),
+      );
+      if (!mounted || !saved && !givesUp) return;
+    }
+    widget.onClose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      ModelsOfAccount(providerId: providerId, builder: _page);
+
+  Widget _page(BuildContext context, List<ModelInfo> offered) {
     final words = context.words;
     final phone = ref.watch(thisPhoneProvider);
     final accounts = phone.accounts;
@@ -65,7 +94,15 @@ class ConnectedPage extends ConsumerWidget {
     // The first start goes on by itself to the next question.
     final isWelcome = AppNavigator.watch(context).place.covers
         .any((cover) => cover is WelcomeCover);
+    final pair = freeAndPaidOf(account, model, offered);
+    final choice = isWelcome ? pair : null;
+    final chosen = _wantsPaid ? choice?.paid.ref : choice?.free.ref;
+    final unsaved = chosen == model ? null : chosen;
     final free = model == null ? null : freeInsteadOf(model, offered);
+    // The runtime has begun with a free one for an account without credit.
+    final better = account?.hasCredit == false && pair?.free.ref == model
+        ? pair?.paid
+        : null;
     final paysNothing = offered.any(
       (info) => info.ref == model && isFree(info),
     );
@@ -82,31 +119,43 @@ class ConnectedPage extends ConsumerWidget {
         ? words.accountsReadyAssistant
         : words.accountsReady;
     final isStill = model != null && model.provider != providerId;
-    final offer = free == null
-        ? null
-        : FcRow(
-            title: words.accountsUseFree,
-            subtitle: words.accountsUseFreeText(
-              words.modelTitle(free.ref, free),
+    FcRow offering(ModelInfo info, String title, String subtitle) => FcRow(
+      title: title,
+      subtitle: subtitle,
+      icon: FcIcon.model,
+      onTap: () => unawaited(
+        saveModels(
+          context,
+          phone,
+          (now) => now.using(info.ref),
+          done: words.accountsDefaultSaved,
+        ),
+      ),
+    );
+    final offer = free != null
+        ? offering(
+            free,
+            words.accountsUseFree,
+            words.accountsUseFreeText(words.modelTitle(free.ref, free)),
+          )
+        : better != null
+        ? offering(
+            better,
+            words.accountsUseBetter,
+            words.accountsModelNeedsCredit(
+              words.modelTitle(better.ref, better),
+              company,
             ),
-            icon: FcIcon.model,
-            onTap: () => unawaited(
-              saveModels(
-                context,
-                phone,
-                (now) => now.using(free.ref),
-                done: words.accountsDefaultSaved,
-              ),
-            ),
-          );
-    return FcPage(
+          )
+        : null;
+    final page = FcPage(
       title: '',
       grouped: true,
       leading: FcBarItem(
         id: 'close',
         label: words.appClose,
         icon: FcIcon.close,
-        onPressed: onClose,
+        onPressed: () => unawaited(_goOn(unsaved, givesUp: true)),
       ),
       bottom: BottomAction(
         child: Column(
@@ -118,14 +167,17 @@ class ConnectedPage extends ConsumerWidget {
                   : words.accountsStartChatting,
               size: FcButtonSize.large,
               expand: true,
-              onPressed: isWelcome ? onClose : () => startChat(context, ref),
+              busy: isBusy(),
+              onPressed: isWelcome
+                  ? () => unawaited(_goOn(unsaved))
+                  : () => startChat(context, ref),
             ),
             if (!isWelcome) ...[
               const SizedBox(height: FcSpace.x1),
               FcButton(
                 label: words.appDone,
                 kind: FcButtonKind.plain,
-                onPressed: onClose,
+                onPressed: widget.onClose,
               ),
             ],
           ],
@@ -144,7 +196,9 @@ class ConnectedPage extends ConsumerWidget {
                 // The count is known at once; the list may still be on its way.
                 _ when isOwnServer && account?.modelCount == 0 =>
                   words.accountsNoModels,
-                _ when paysNothing => ready,
+                _ when choice != null =>
+                  _wantsPaid ? words.accountsNeedsCredit : ready,
+                _ when paysNothing || (account?.hasCredit ?? false) => ready,
                 _ when free != null => words.accountsNeedsCreditOrFree,
                 Billing.credit || Billing.byUse => words.accountsNeedsCredit,
                 _ => ready,
@@ -152,7 +206,7 @@ class ConnectedPage extends ConsumerWidget {
             ),
           ),
         ),
-        if (swapped case SwappedModels(:final gone, :final next))
+        if (widget.swapped case SwappedModels(:final gone, :final next))
           SliverToBoxAdapter(
             child: Inset(
               top: FcSpace.x4,
@@ -165,42 +219,64 @@ class ConnectedPage extends ConsumerWidget {
             ),
           ),
         // It saves money, so it comes before what is in use.
-        if (isWelcome && offer != null)
+        if (isWelcome && choice == null && offer != null)
           SliverToBoxAdapter(child: FcSection(children: [offer])),
         SliverToBoxAdapter(
-          child: FcSection(
-            header: switch ((isWelcome, isStill)) {
-              (true, false) => words.accountsThinksWith,
-              (true, true) => words.accountsStillThinksWith,
-              (false, false) => words.accountsAgentsUse,
-              (false, true) => words.accountsAgentsStillUse,
-            },
-            footer: isStill
-                ? words.accountsSwitchText(company)
-                : isWelcome
-                ? words.accountsChangeLaterSettings
-                : words.accountsChangeLater,
-            children: [
-              if (model == null)
-                FcRow(
-                  title: words.accountsChoose,
-                  icon: FcIcon.model,
-                  iconTone: FcTone.needsYou,
-                  onTap: choose,
+          child: choice != null
+              ? FreeOrPaid(
+                  models: choice,
+                  account: account!,
+                  wantsPaid: _wantsPaid,
+                  onChanged: (next) => setState(() => _wantsPaid = next),
                 )
-              else if (isWelcome)
-                _ModelRow(model: model, onTap: choose)
-              else
-                ModelCard(model: model, onTap: choose),
-              if (!isWelcome) ?offer,
-            ],
-          ),
+              : FcSection(
+                  header: switch ((isWelcome, isStill)) {
+                    (true, false) => words.accountsThinksWith,
+                    (true, true) => words.accountsStillThinksWith,
+                    (false, false) => words.accountsAgentsUse,
+                    (false, true) => words.accountsAgentsStillUse,
+                  },
+                  footer: isStill
+                      ? words.accountsSwitchText(company)
+                      : isWelcome
+                      ? words.accountsChangeLaterSettings
+                      : [
+                          // What it takes has to be known, as nobody has chosen it.
+                          if (better != null)
+                            words.accountsUseFreeText(
+                              words.modelTitle(pair!.free.ref, pair.free),
+                            ),
+                          words.accountsChangeLater,
+                        ].join('\n'),
+                  children: [
+                    if (model == null)
+                      FcRow(
+                        title: words.accountsChoose,
+                        icon: FcIcon.model,
+                        iconTone: FcTone.needsYou,
+                        onTap: choose,
+                      )
+                    else if (isWelcome)
+                      _ModelRow(model: model, onTap: choose)
+                    else
+                      ModelCard(model: model, onTap: choose),
+                    if (!isWelcome) ?offer,
+                  ],
+                ),
         ),
         if (isOwnServer && !isWelcome)
           SliverToBoxAdapter(
             child: ContextWindowSection(providerId: providerId),
           ),
       ],
+    );
+    // Going back leaves the page as well, and what it shows is what is used.
+    return PopScope<Object?>(
+      canPop: unsaved == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_goOn(unsaved, givesUp: true));
+      },
+      child: page,
     );
   }
 }

@@ -204,7 +204,7 @@ class _CompanyRow extends StatelessWidget {
     };
     return FcRow(
       leading: Mark.provider(company.id, name: company.name),
-      title: company.name,
+      title: company.isConfigured ? company.name : signInNameOf(company),
       subtitle: company.isConfigured
           ? words.accountsConnectedState
           : summary != null && company.isFreeToTry

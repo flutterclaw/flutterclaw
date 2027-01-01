@@ -27,8 +27,8 @@ last, and both phones do them at the same time.
    time, and pictures are upright. Dictate while an agent wants to film with sound: the film is refused, the dictation goes on.
 7. Play music in another app, then talk with an agent and have a long answer read, also with Bluetooth headphones. There is no gap
    between sentences, the orb moves with the words, Stop is silent at once, and the music comes back at the end and after a call.
-   Then let an agent play a podcast from the web and lock the phone, on Android once with *While the app is open* and once with *All the
-   time*. Title, place and controls are there, also on headphones and a watch; it still plays after 20 minutes. Pause for five
+   Then let an agent play a podcast from the web and lock the phone, on Android once with *Answer all the time* off and once with it
+   on. Title, place and controls are there, also on headphones and a watch; it still plays after 20 minutes. Pause for five
    minutes and go on from the lock screen, take a call, have an answer read. After *Stop* nothing is left, and the keys of the headphones
    belong to the other player again. Without *Show what agents say* the lock screen says only FlutterClaw.
 8. Settings, *Voice*: play the sample at 1x and 2x with a stopwatch, also with a voice of high quality. 2x takes about half as
@@ -201,13 +201,13 @@ These are about Linux on an iPhone, with the oldest one there is and with a new 
     Android 13 on the preview of the system shows dots, and the clipboard of the keyboard does not keep the key.
 52. Turn all speech engines off in the settings of the phone, then have something read. The app says that it cannot. Choose a voice
     that needs the network and go offline. It says why it does not read.
-53. With an agent, an account and a messenger, and nothing chosen under *Settings*, *Advanced*, *When agents can be reached*, on phones with Android 12,
+53. With an agent, an account and a messenger, and nothing chosen at *Answer all the time* on the page *Server*, on phones with Android 12,
     14, 15 and 16: restart the phone and unlock it without opening the app. The notice "FlutterClaw is running" appears and the
     messenger is answered. The same after an update of the app, after `adb shell am kill ai.flutterclaw.flutterclaw`, and after
     many large apps were opened one after the other. Talk to an agent, press *Stop* in the notice, then connect the charger, wait for a routine and restart
     the phone: it stays off until the app is opened. Press *Stop* once more with the app open: *Server* says that it is not
-    running, and *Start now* starts it. Do the same with *While the phone charges*.
-54. Choose *While the phone charges* and leave the app. Connect and disconnect the charger twice. The notice comes and goes each time,
+    running, and *Start now* starts it. Do the same with *Only while charging*.
+54. Choose *Only while charging* and leave the app. Connect and disconnect the charger twice. The notice comes and goes each time,
     also after a restart and after an update of the app.
 55. Let an agent run `pkill -9 -f flutterclaw` in Linux. It may end other commands, and the app goes on.
 56. Install the app anew and set it up. The last step of the first start has *Run in the background*: a tap shows the question
@@ -275,7 +275,7 @@ These need a phone that moves, and nobody has tried them yet.
 
 ## The night
 
-64. Android, *All the time*: let a routine run every hour with the phone lying still. It is late by what
+64. Android, *Answer all the time*: let a routine run every hour with the phone lying still. It is late by what
     [energy.md](architecture/energy.md) says, and never missing.
 65. iPhone: set a routine for the night, leave the app without ending it, and put the iPhone on its charger with Wi-Fi. In the
     morning it has run once.
@@ -286,7 +286,7 @@ These need a phone that moves, and nobody has tried them yet.
     the evening, at some hour of the night and before anybody touches the phone. Do it four times: with and without the exception
     from battery optimization, on a charger and not. On the charger, and with the exception, answers come within a
     minute. Otherwise they come within a quarter of an hour, or an hour in deep sleep, and no message is lost.
-69. Repeat the night on battery with *How well agents can be reached* at *Save battery* and at *Always at once*, and write down what
+69. Repeat the night on battery with *When the screen is off* on the page *Server* at *Save battery* and at *Always at once*, and write down what
     the battery lost each time.
 
 ## An iPhone behind other apps

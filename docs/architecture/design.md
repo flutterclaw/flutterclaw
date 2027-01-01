@@ -181,7 +181,8 @@ something is missing here.
   is something · AI account, Usage · Notifications, Voice, Appearance · Privacy, What agents can
   use, Storage and backup · Help, About · and last, alone, *Advanced*. That page begins with
   *Server* (with its state), *Machines* and *Log*, and goes on with the settings that have no
-  page of their own. A page further down, opened from elsewhere, marks the row that leads to it.
+  page of their own. One that also stands on another page, such as *Answer all the time*, has the
+  same name there, and a tap opens that page. A page further down, opened from elsewhere, marks the row that leads to it.
 - Search is the trailing tab on iOS and the bar on top of each destination on Android. Before
   anything is typed iOS shows the agents there, like the apps that Spotlight proposes.
 - A page about an agent, a machine, a device, an account, a service or a messenger begins with
@@ -497,15 +498,17 @@ almost everybody. It says "assistant"; agent, server and model are words for lat
    Hermes or OpenClaw server* · *Look around first*. A backup that is still being restored shows its progress
    in the place of that button.
 2. *Connect an AI*: what it is for in two sentences, and a few ways. *Easiest* is the sign-in
-   without a key that is free to try; then at most three others, those that are free to try
-   before the names people know, and *All AI providers* with the whole list and its search,
-   which also has servers of one's own. Whoever has an account sees the whole list at once
+   without a key that is free to try; then at most three others: *ChatGPT* with the plan people
+   have already, those that are free to try and the names people know; and *All AI providers* with
+   the whole list and its search, which also has servers of one's own. Whoever has an account sees the whole list at once
    (`suggestedCompanies` decides). Where a sign-in will do, the first account folds the way
    with a key behind *Use a key instead*. What is sent where and who pays stand above and
    below the button. A ChatGPT plan is the first in the list. While neither
-   it nor a key of OpenAI is connected, the two are one entry and one page: *Sign in with ChatGPT* is the main
+   it nor a key of OpenAI is connected, the two are one entry, called *ChatGPT*, and one page: *Sign in with ChatGPT* is the main
    button, and the key comes below it. The model is chosen for you: the last step only names it, without prices.
-   Where it costs money and the provider also has a free one, that is offered above it.
+   Where that one costs money, the provider also has a free one and nobody knows that the account has credit, it is a
+   choice of two, *Free* and *Better*, which say what each takes. *Free* is chosen, and is saved however one leaves the page:
+   the assistant speaks first, and its first words must not be that there is no credit.
 3. **"Name your assistant."** An empty field, whose hint *Assistant* is the name of those who give none, and four
    ideas as chips. *Customize* is folded: color, character with an example of how it talks, and AI provider.
    The agent gets the plain orb in that color. An emoji comes only when the user chooses one on its page.

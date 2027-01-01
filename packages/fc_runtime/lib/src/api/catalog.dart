@@ -448,6 +448,7 @@ final class ProviderView {
     this.keyHint,
     this.isLocal = false,
     this.isFreeToTry = false,
+    this.hasCredit,
     this.isSignedIn = false,
     this.signedInAs,
     this.keyEnd,
@@ -490,6 +491,11 @@ final class ProviderView {
 
   /// Answers within limits before anybody pays.
   final bool isFreeToTry;
+
+  /// Whether models with a price answered when the account was connected: false
+  /// for one that has never bought credit or has used it up. Null when the
+  /// provider did not say, and after a restart.
+  final bool? hasCredit;
 
   /// Connected with a sign-in in the browser instead of a key.
   final bool isSignedIn;

@@ -105,7 +105,8 @@ Company companyOf(String id) => switch (id) {
   return (plan: plan, byKey: byKey);
 }
 
-/// What the button of the sign-in calls [company].
+/// What [company] is called where one signs in to it. The name of the plan says
+/// what a connected account is.
 String signInNameOf(ProviderView company) =>
     company.id == 'chatgpt' ? 'ChatGPT' : company.name;
 
@@ -114,9 +115,10 @@ String signInNameOf(ProviderView company) =>
 const _wellKnown = ['gemini', 'openai', 'anthropic', 'deepseek'];
 
 /// Who is offered to somebody who has nothing connected yet: the one without a
-/// key to copy that is free to try, and a few more. Of the others, those that
-/// are free to try come first. A program on one's own computer is never one of
-/// them.
+/// key to copy that is free to try, and a few more. Of the others, a ChatGPT
+/// plan comes first, which many have already and sign in to without a key, and
+/// stands for OpenAI as well. Then come those that are free to try. A program on
+/// one's own computer is never one of them.
 ({ProviderView? easiest, List<ProviderView> others}) suggestedCompanies(
   List<ProviderView> all,
 ) {
@@ -128,9 +130,10 @@ const _wellKnown = ['gemini', 'openai', 'anthropic', 'deepseek'];
   final easiest = offered
       .where((company) => canSignIn(company) && company.isFreeToTry)
       .firstOrNull;
+  final pair = planAndKeyOf(offered);
   final rest = [
     for (final company in offered)
-      if (company.id != easiest?.id) company,
+      if (company.id != easiest?.id && company.id != pair?.byKey.id) company,
   ];
   final known = [
     for (final id in _wellKnown)
@@ -138,14 +141,18 @@ const _wellKnown = ['gemini', 'openai', 'anthropic', 'deepseek'];
   ];
   // Where few of the names are offered, what is free to try fills their places.
   final few = {
+    ?pair?.plan,
     ...known,
     ...rest.where((company) => company.isFreeToTry),
   }.take(3).toList();
   return (
     easiest: easiest,
     others: [
+      ?pair?.plan,
       ...few.where((company) => company.isFreeToTry),
-      ...few.where((company) => !company.isFreeToTry),
+      ...few.where(
+        (company) => !company.isFreeToTry && company.id != pair?.plan.id,
+      ),
     ],
   );
 }
@@ -189,6 +196,7 @@ extension CompanyWords on Words {
   String companyInShort(ProviderView company) {
     final id = companyOf(company.id).id;
     if (id == phoneProviderId) return accountsBuiltInInShort;
+    if (id == 'chatgpt') return '$accountsPlanShort · $accountsNoKeyToCopy';
     return [
       if (id == 'openai') accountsMakersChatgpt,
       if (id == 'anthropic') accountsMakersClaude,

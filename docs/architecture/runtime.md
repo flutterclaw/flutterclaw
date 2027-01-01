@@ -838,6 +838,12 @@ and only since the start. `ModelService.check` asks. That is free where the prov
 has a request that needs the key and creates nothing. Such a request does not notice an
 empty balance, so a problem with the bill stays until an answer was paid.
 
+The first account that is connected brings the default model. `ProviderView.hasCredit` says whether one with a price will
+answer: OpenRouter tells at `/key` whether the account has ever bought credit (`is_free_tier`) and is asked after its
+sign-in as well, and where the check asks for a word, its bill tells. For an account without credit the default is a free
+model, if it has one. Nobody knows more than that: an account that has used up what it bought counts as one with credit,
+no answer within five seconds is an unknown one, and nothing of it is stored.
+
 A sign-in ends when the browser comes back to an address on the phone. If it cannot,
 the user copies that address, and `finishLogin` takes it while the first call still
 waits. An address of something else does not end the sign-in.

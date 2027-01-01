@@ -12,6 +12,7 @@ decides.
 | **All the time** | Foreground service of the type `connectedDevice` | [A sound that nobody hears](#an-iphone-behind-other-apps) | Channels, routines, clients that connect to the phone |
 | **While the phone charges** | The service starts with the charger | The same sound. The app has to be opened once after the charger was connected | Routines, maintenance |
 
+On the page Server these are the switch *Answer all the time* and, below it, *Only while charging*.
 `energy.mode` on `auto`, the default on both systems, means *All the time* as soon as the phone has an agent
 and an account, a messenger, or is open to the network. That is what a phone that
 answers is for, and the permanent notification of Android and the Live Activity of iOS show it. The user ends it in the app.

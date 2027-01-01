@@ -89,6 +89,7 @@ final class NodeAccounts implements Accounts {
           a.isSignedIn != b.isSignedIn ||
           _stateOf(a.keys) != _stateOf(b.keys) ||
           a.modelCount != b.modelCount ||
+          a.hasCredit != b.hasCredit ||
           a.auth.length != b.auth.length ||
           a.problem?.failure != b.problem?.failure ||
           a.problem?.message != b.problem?.message) {
