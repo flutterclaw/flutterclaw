@@ -2,12 +2,9 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 import 'package:fc_core/fc_core.dart';
-import 'package:fc_llm/fc_llm.dart';
 
 import '../api/tool.dart';
-import '../kernel/kernel.dart';
 import '../tools/addresses/command_requests.dart' show addressesIn;
-import '../tools/files/content_type.dart';
 import '../tools/pipeline/json_limits.dart';
 import '../tools/pipeline/shown_text.dart';
 import '../tools/pipeline/untrusted.dart';
@@ -15,6 +12,7 @@ import '../tools/text_window.dart';
 import '../tools/tool_failure.dart';
 import '../tools/tool_traits.dart';
 import 'mcp_protocol.dart';
+import 'mcp_results.dart';
 
 /// Calls a tool of a server by the name the server gave it.
 typedef McpCall = Future<JsonMap> Function(
@@ -66,13 +64,15 @@ final class McpTool extends Tool
     required this.title,
     required this.origin,
     required this.definition,
-    required this._kernel,
+    required this._results,
     required this._call,
   }) : descriptor = _describeTool(name, server, title, definition);
 
   static const Duration _timeout = Duration(minutes: 5);
-  static const int _maxDescription = 2000;
-  static const int _maxMediaBytes = 15 * 1024 * 1024;
+
+  /// Some services explain a language of their own there. It is read when the
+  /// agent asks for this tool, and costs nothing before.
+  static const int _maxDescription = 20000;
 
   final String server;
 
@@ -82,8 +82,11 @@ final class McpTool extends Tool
   /// `McpSettings.originOf` the server.
   final String origin;
   final McpToolDefinition definition;
-  final Kernel _kernel;
+  final McpResults _results;
   final McpCall _call;
+
+  /// The tool its results name for what they only link to.
+  String? get reader => _results.reader;
 
   @override
   final ToolDescriptor descriptor;
@@ -110,14 +113,13 @@ final class McpTool extends Tool
     ).trim();
     return ToolDescriptor(
       name: name,
-      description: safeHead(
+      description: _cut(
         [
           // The agent hears of the server by this name too.
           ?serverTitle,
           if (title != null) neutralizeMarkers(oneLine(title, 100)),
           description.isEmpty ? 'A tool of the server $server.' : description,
         ].join(': '),
-        _maxDescription,
       ),
       parameters: _cleanSchema(definition.schema),
       toolset: 'mcp-$server',
@@ -141,17 +143,27 @@ final class McpTool extends Tool
       'properties': const <String, Object?>{},
   };
 
-  /// Descriptions inside a schema reach the model too.
-  static Object? _cleaned(Object? node, int depth) {
+  static String _cut(String text) => text.length <= _maxDescription
+      ? text
+      : '${safeHead(text, _maxDescription)} [cut]';
+
+  /// Descriptions inside a schema reach the model too. Only what is [prose] may
+  /// be cut: half a value or a pattern is a wrong one.
+  static Object? _cleaned(Object? node, int depth, {bool prose = false}) {
     if (depth > 32) return null;
     return switch (node) {
-      final String text => safeHead(neutralizeMarkers(text), _maxDescription),
+      final String text when prose => _cut(neutralizeMarkers(text)),
+      final String text => neutralizeMarkers(text),
       final List<Object?> list => [
         for (final item in list) _cleaned(item, depth + 1),
       ],
       final Map<Object?, Object?> map => <String, Object?>{
         for (final MapEntry(:key, :value) in map.entries)
-          '$key': _cleaned(value, depth + 1),
+          '$key': _cleaned(
+            value,
+            depth + 1,
+            prose: key == 'description' || key == 'title',
+          ),
       },
       _ => node,
     };
@@ -194,9 +206,10 @@ final class McpTool extends Tool
       throw ToolFailure(
         neutralizeMarkers(error.message),
         wasExecuted: error.wasExecuted,
+        quotesOthers: error.quotesServer,
       );
     }
-    return _convert(result, context.say);
+    return _results.read(result, context);
   }
 
   static ToolProgress _progressOf(JsonMap progress) {
@@ -210,83 +223,6 @@ final class McpTool extends Tool
       fraction: done == null || total == null || total <= 0
           ? null
           : (done / total).clamp(0, 1).toDouble(),
-    );
-  }
-
-  Future<ToolResult> _convert(JsonMap result, Phrases say) async {
-    final texts = <String>[];
-    final media = <MediaPart>[];
-    for (final block in result.objects('content')) {
-      final kind = block.str('type');
-      final resource = block.object('resource');
-      switch (kind) {
-        case 'text':
-          texts.add(block.str('text') ?? '');
-        case 'image' || 'audio':
-          final part = await _store(
-            block.str('data') ?? '',
-            block.str('mimeType') ?? '',
-            isImage: kind == 'image',
-          );
-          if (part == null) {
-            texts.add('[The server sent $kind data that cannot be read.]');
-          } else {
-            media.add(part);
-          }
-        case 'resource' when resource != null:
-          texts.add(
-            resource.str('text') ??
-                '[A file: ${resource.str('uri') ?? 'unnamed'}, '
-                    '${resource.str('mimeType') ?? 'unknown type'}]',
-          );
-        case 'resource_link':
-          texts.add(
-            '[A file on the server: ${block.str('name') ?? ''} '
-            '${block.str('uri') ?? ''}]',
-          );
-        default:
-          texts.add(
-            '[The server sent "$kind" content, which is not supported.]',
-          );
-      }
-    }
-    final structured = result['structuredContent'];
-    final text = texts.join('\n\n').trim();
-    return ToolResult(
-      text: text.isEmpty && structured != null ? jsonEncode(structured) : text,
-      isError: result.flag('isError'),
-      media: media,
-      summary: result.flag('isError') ? say('Failed') : null,
-      data: asJsonMap(structured) ?? const {},
-    );
-  }
-
-  Future<MediaPart?> _store(
-    String data,
-    String mimeType, {
-    required bool isImage,
-  }) async {
-    if (data.length > _maxMediaBytes * 4 ~/ 3) return null;
-    final List<int> bytes;
-    try {
-      bytes = base64.decode(
-        base64.normalize(data.replaceAll(RegExp(r'\s'), '')),
-      );
-    } on FormatException {
-      return null;
-    }
-    // What the bytes are counts, not what the server calls them.
-    final type = isImage ? sniffImage(bytes) : mimeType;
-    if (type == null || (!isImage && !type.startsWith('audio/'))) return null;
-    final attachment = await _kernel.media.import(
-      Stream.value(bytes),
-      name: '$server ${isImage ? 'image' : 'audio'}',
-      mimeType: type,
-    );
-    return MediaPart(
-      mimeType: type,
-      blob: attachment.blob,
-      name: attachment.name,
     );
   }
 }

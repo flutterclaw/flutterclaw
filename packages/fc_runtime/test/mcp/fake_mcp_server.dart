@@ -62,6 +62,15 @@ final class FakeMcpServer {
     },
   };
 
+  /// The files it offers, by address, as `resources/read` returns them. Null for
+  /// a server without that.
+  Map<String, JsonMap>? resources;
+
+  JsonMap get _capabilities => {
+    'tools': {'listChanged': true},
+    if (resources != null) 'resources': const <String, Object?>{},
+  };
+
   /// Takes over a request completely when it returns true.
   FutureOr<bool> Function(HttpRequest request, JsonMap json)? intercept;
 
@@ -141,9 +150,9 @@ final class FakeMcpServer {
         });
       }
       if (message.headers['mcp-method'] != message.method ||
-          message.method == 'tools/call' &&
+          _named.containsKey(message.method) &&
               _decoded(message.headers['mcp-name']) !=
-                  message.json.object('params')?.str('name')) {
+                  message.json.object('params')?.str(_named[message.method]!)) {
         return fail(400, -32020, 'Header mismatch');
       }
     } else if (message.method == 'initialize') {
@@ -154,9 +163,7 @@ final class FakeMcpServer {
         'id': id,
         'result': {
           'protocolVersion': protocol,
-          'capabilities': {
-            'tools': {'listChanged': true},
-          },
+          'capabilities': _capabilities,
           'serverInfo': {'name': 'fake', 'version': '1'},
         },
       });
@@ -175,7 +182,26 @@ final class FakeMcpServer {
       'server/discover' when isModern => {
         'result': {
           'supportedVersions': [protocol],
+          'capabilities': _capabilities,
         },
+      },
+      'resources/list' when resources != null => {
+        'result': {
+          'resources': [
+            for (final MapEntry(:key, :value) in resources!.entries)
+              {'uri': key, 'name': 'File $key', 'mimeType': value['mimeType']},
+          ],
+        },
+      },
+      'resources/read' when resources?[params['uri']] != null => {
+        'result': {
+          'contents': [
+            {'uri': params['uri'], ...resources![params['uri']]!},
+          ],
+        },
+      },
+      'resources/read' => {
+        'error': {'code': -32602, 'message': 'Resource not found'},
       },
       'tools/list' => _page(int.parse(params.str('cursor') ?? '0')),
       'tools/call' => await onCall(params),
@@ -185,6 +211,12 @@ final class FakeMcpServer {
     };
     await _write(response, {'jsonrpc': '2.0', 'id': id, ...answer});
   }
+
+  /// What `Mcp-Name` repeats.
+  static const Map<String, String> _named = {
+    'tools/call': 'name',
+    'resources/read': 'uri',
+  };
 
   static String? _decoded(String? value) =>
       value != null && value.startsWith('=?base64?')

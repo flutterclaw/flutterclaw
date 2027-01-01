@@ -205,6 +205,7 @@ final class ToolResult {
     this.summary,
     this.data = const {},
     this.wasExecuted = true,
+    this.quotesOthers = false,
     this.isForUser = false,
   });
 
@@ -215,6 +216,7 @@ final class ToolResult {
   const ToolResult.error(
     this.text, {
     this.wasExecuted = true,
+    this.quotesOthers = false,
     this.summary,
     this.data = const {},
   }) : isError = true,
@@ -238,6 +240,10 @@ final class ToolResult {
 
   /// False when the call was refused before it could have any effect.
   final bool wasExecuted;
+
+  /// Whether [text] has words of others although the call was not carried out,
+  /// such as the reason a service gives for a refusal.
+  final bool quotesOthers;
 }
 
 /// What the user is asked to allow. Built from the arguments by the tool, so

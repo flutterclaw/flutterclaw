@@ -18,6 +18,10 @@ abstract interface class McpClient {
     void Function(JsonMap progress)? onProgress,
   });
 
+  /// Whether the server has said that it offers resources. Known after the first
+  /// request.
+  bool get hasResources;
+
   /// Ends the connection, and a program with it.
   Future<void> close();
 }

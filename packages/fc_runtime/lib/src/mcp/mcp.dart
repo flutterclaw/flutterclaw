@@ -20,6 +20,7 @@ import 'mcp_moved_routines.dart';
 import 'mcp_peek.dart';
 import 'mcp_process.dart';
 import 'mcp_protocol.dart';
+import 'mcp_resources.dart';
 import 'mcp_sandbox.dart';
 import 'mcp_server_check.dart';
 import 'mcp_settings.dart';
@@ -165,10 +166,23 @@ final class LocalMcp implements McpService, McpToolSource {
     checkServerName(name);
     final server = await _settings.lock.run(() async {
       final server = wish();
+      final before = _settings.find(name);
+      final hadLogin =
+          before != null &&
+          (_settings.hasCredential(before) ||
+              _logins.of(before) != McpSignIn.none);
       await (server.url == null
           ? _storeChoices(server, credential)
           : _store(server, credential, headers));
       if (grant != null) await _logins.grants.keep(name, grant);
+      if (server.url != null && (credential != null || headers.isNotEmpty)) {
+        final isOut = (credential?.trim().isEmpty ?? false) && grant == null;
+        _catalog.noteLogin(
+          name,
+          _settings.identityOf(_required(name)),
+          isWanted: isOut && hadLogin,
+        );
+      }
       return server;
     });
     if (server.url == null) {
@@ -505,19 +519,29 @@ final class LocalMcp implements McpService, McpToolSource {
       );
     }
     final link = _linkOf(server);
+    final isOurs = identical(definition, readResource);
     try {
-      final result = await link.client.request(
-        'tools/call',
-        {'name': definition.name, 'arguments': arguments},
-        headers: {
-          'Mcp-Name': encodeHeaderValue(definition.name),
-          ...parameterHeaders(definition.schema, arguments),
-        },
-        cancel: cancel,
-        // The time limit of the tool comes first.
-        timeout: const Duration(minutes: 6),
-        onProgress: onProgress,
-      );
+      // The time limit of the tool comes first.
+      const timeout = Duration(minutes: 6);
+      final result = isOurs
+          ? await readResources(
+              link.client,
+              arguments,
+              cancel: cancel,
+              timeout: timeout,
+            )
+          : await link.client.request(
+              'tools/call',
+              {'name': definition.name, 'arguments': arguments},
+              headers: {
+                'Mcp-Name': encodeHeaderValue(definition.name),
+                ...parameterHeaders(definition.schema, arguments),
+              },
+              cancel: cancel,
+              timeout: timeout,
+              onProgress: onProgress,
+            );
+      _catalog.noteLogin(name, link.identity, isWanted: false);
       _setState(link, McpConnectionState.ready);
       // It runs now, so its list costs nothing.
       if (server.program != null &&
@@ -526,12 +550,12 @@ final class LocalMcp implements McpService, McpToolSource {
       }
       return result;
     } on McpServerError catch (error) {
-      // The tool is gone or has other arguments by now.
-      if (error.code <= -32600) _catalog.expire(name);
+      // The tool is gone or has other arguments by now. For a file, the same
+      // errors mean that there is no such file.
+      if (error.code <= -32600 && !isOurs) _catalog.expire(name);
       rethrow;
     } on McpLoginRequired catch (error) {
-      _logins.wants(name, error.scope);
-      _setState(link, McpConnectionState.needsLogin, error: error.message);
+      _needsLogin(name, link, error);
       rethrow;
     } on McpTransportError catch (error) {
       _setState(link, McpConnectionState.failed, error: error.message);
@@ -562,15 +586,15 @@ final class LocalMcp implements McpService, McpToolSource {
       );
       if (!identical(_links[server.name], link)) return;
       link.failures = 0;
+      _catalog.noteLogin(server.name, link.identity, isWanted: false);
       final isChanged = _catalog.save(server.name, stored);
       _movedRoutines.allow(server, _tools.of([server]));
       if (!_setState(link, McpConnectionState.ready) && isChanged) {
         _kernel.toolsChanged();
       }
     } on McpLoginRequired catch (error) {
-      _logins.wants(server.name, error.scope);
       link.failed(_kernel.now);
-      _setState(link, McpConnectionState.needsLogin, error: error.message);
+      _needsLogin(server.name, link, error);
     } on McpException catch (error) {
       link.failed(_kernel.now);
       _log.info('Listing the tools of ${server.name} failed: ${error.message}');
@@ -578,6 +602,12 @@ final class LocalMcp implements McpService, McpToolSource {
     } on CancelledException {
       _setState(link, McpConnectionState.off);
     }
+  }
+
+  void _needsLogin(String name, McpLink link, McpLoginRequired error) {
+    _logins.wants(name, error.scope);
+    _catalog.noteLogin(name, link.identity, isWanted: true);
+    _setState(link, McpConnectionState.needsLogin, error: error.message);
   }
 
   // Connections
@@ -657,14 +687,14 @@ final class LocalMcp implements McpService, McpToolSource {
 
   McpServer _view(McpServer server) {
     final link = _links[server.name];
-    final tools = _known(server)?.tools;
+    final tools = _known(server)?.offered;
     final signIn = _logins.of(server);
     final state = !server.isEnabled
         ? McpConnectionState.off
         : signIn == McpSignIn.ended
         ? McpConnectionState.needsLogin
         : server.program == null
-        ? link?.state ?? McpConnectionState.off
+        ? _stateOfAddress(server, link)
         : _stateOfProgram(server, link);
     return server.copyWith(
       hasCredential: _settings.hasCredential(server),
@@ -676,13 +706,24 @@ final class LocalMcp implements McpService, McpToolSource {
     );
   }
 
+  McpConnectionState _stateOfAddress(McpServer server, McpLink? link) {
+    final state = link?.state ?? McpConnectionState.off;
+    return state == McpConnectionState.off &&
+            _catalog.wantsLogin(server.name, _settings.identityOf(server))
+        ? McpConnectionState.needsLogin
+        : _orReady(server, state);
+  }
+
+  /// Before its first request since the app has started, or after one that was
+  /// stopped, a server is as it was when it listed its tools.
+  McpConnectionState _orReady(McpServer server, McpConnectionState state) =>
+      state == McpConnectionState.off && _known(server) != null
+      ? McpConnectionState.ready
+      : state;
+
   McpConnectionState _stateOfProgram(McpServer server, McpLink? link) {
     if (!_settings.isAllowed(server)) return McpConnectionState.needsConsent;
     if (!_sandbox.isReady) return McpConnectionState.needsLinux;
-    return switch (link?.state) {
-      null || McpConnectionState.off when _known(server) != null =>
-        McpConnectionState.ready,
-      final state => state ?? McpConnectionState.off,
-    };
+    return _orReady(server, link?.state ?? McpConnectionState.off);
   }
 }

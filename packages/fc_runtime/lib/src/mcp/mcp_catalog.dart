@@ -4,6 +4,7 @@ import 'package:fc_core/fc_core.dart';
 
 import '../kernel/kernel.dart';
 import '../tools/net/shown_address.dart';
+import 'mcp_resources.dart';
 import 'mcp_tool.dart';
 
 /// The tools of a server as they were last listed.
@@ -11,16 +12,28 @@ import 'mcp_tool.dart';
 /// They are stored, so that a frozen conversation finds its tools after a
 /// restart without waiting for the network.
 final class StoredTools {
-  const StoredTools({
+  StoredTools({
     required this.identity,
     required this.tools,
     required this.listedAt,
     required this.ttl,
+    this.hasResources = false,
   });
 
   /// `McpSettings.identityOf` the server that has them.
   final String identity;
   final List<McpToolDefinition> tools;
+
+  /// Whether there is more to read there than what the tools return.
+  final bool hasResources;
+
+  /// The [tools], and ours for the rest. One of the server with its name does
+  /// the same.
+  late final List<McpToolDefinition> offered = [
+    ...tools,
+    if (hasResources && !tools.any((tool) => tool.name == readResource.name))
+      readResource,
+  ];
   final DateTime listedAt;
 
   /// How long the list counts as fresh.
@@ -33,10 +46,12 @@ final class StoredTools {
       now.difference(listedAt) > ttl || now.isBefore(listedAt);
 }
 
+/// What is known about the servers without asking them.
 final class McpCatalog {
   McpCatalog(this._kernel);
 
   static const String _prefix = 'mcp.tools.';
+  static const String _loginPrefix = 'mcp.wants_login.';
 
   final Kernel _kernel;
   final Map<String, StoredTools> _cache = {};
@@ -61,9 +76,11 @@ final class McpCatalog {
         'listed_at': tools.listedAt.toIso8601String(),
         'ttl_ms': tools.ttl.inMilliseconds,
         'tools': definitions,
+        if (tools.hasResources) 'resources': true,
       }),
     );
     return before == null ||
+        before.hasResources != tools.hasResources ||
         canonicalJson([for (final tool in before.tools) tool.json]) !=
             canonicalJson(definitions);
   }
@@ -75,6 +92,7 @@ final class McpCatalog {
     _cache[server] = StoredTools(
       identity: known.identity,
       tools: known.tools,
+      hasResources: known.hasResources,
       listedAt: known.listedAt,
       ttl: const Duration(microseconds: -1),
     );
@@ -83,6 +101,18 @@ final class McpCatalog {
   void forget(String server) {
     _cache.remove(server);
     _kernel.storage.write('$_prefix$server', null);
+    _kernel.storage.write('$_loginPrefix$server', null);
+  }
+
+  /// Whether [server] wanted a login that it did not get when it was asked last.
+  /// It is stored, because its tools are still known after a restart, and alone
+  /// they would look as if it worked.
+  bool wantsLogin(String server, String identity) =>
+      _kernel.storage.read('$_loginPrefix$server') == identity;
+
+  void noteLogin(String server, String identity, {required bool isWanted}) {
+    if (wantsLogin(server, identity) == isWanted) return;
+    _kernel.storage.write('$_loginPrefix$server', isWanted ? identity : null);
   }
 
   /// Takes keys out of the addresses that lists were stored with. Those that are
@@ -119,6 +149,7 @@ final class McpCatalog {
       tools: [
         for (final tool in json.objects('tools')) McpToolDefinition(tool),
       ],
+      hasResources: json.flag('resources'),
       listedAt: listedAt,
       ttl: Duration(milliseconds: json.integer('ttl_ms') ?? 0),
     );

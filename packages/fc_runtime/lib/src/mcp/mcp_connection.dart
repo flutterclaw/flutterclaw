@@ -9,6 +9,8 @@ import '../tools/net/shown_address.dart';
 import 'mcp_client.dart';
 import 'mcp_event_stream.dart';
 import 'mcp_protocol.dart';
+import 'mcp_refusal.dart';
+import 'mcp_resources.dart';
 import 'sign_in/mcp_challenge.dart';
 
 final Logger _log = Logger('fc.mcp');
@@ -64,6 +66,9 @@ final class McpConnection implements McpClient {
 
   final Reach _reach;
 
+  /// What was sent last to prove who asks.
+  List<String> _shownKeys = const [];
+
   Future<Uri> _whole() async => await _address?.call() ?? url;
 
   late final McpEventStream _stream = McpEventStream(
@@ -81,6 +86,10 @@ final class McpConnection implements McpClient {
     if (known != null) return known;
     return _opening.run(() async => _era ??= await _negotiate(cancel));
   }
+
+  @override
+  bool get hasResources =>
+      _era is StreamEra ? _stream.hasResources : _era?.hasResources ?? false;
 
   @override
   Future<JsonMap> request(
@@ -106,6 +115,7 @@ final class McpConnection implements McpClient {
       throw error.without([
         ...?behindStars(url, '$whole'),
         ...?behindStars(shownAddress(whole), '$whole'),
+        ..._shownKeys,
       ]);
     }
   }
@@ -196,7 +206,12 @@ final class McpConnection implements McpClient {
         );
         supported = found.strings('supportedVersions');
         final mutual = modernVersions.where(supported.contains).firstOrNull;
-        if (mutual != null) return ModernEra(mutual);
+        if (mutual != null) {
+          return ModernEra(
+            mutual,
+            hasResources: offersResources(found.object('capabilities')),
+          );
+        }
         return await _older(cancel);
       } on McpServerError catch (error) {
         if (error.code != unsupportedVersionCode) return _older(cancel);
@@ -217,9 +232,11 @@ final class McpConnection implements McpClient {
         );
       } on McpTransportError catch (error) {
         // An older server rejects a method it does not know, or a request
-        // without a session. An outage says nothing about the version.
+        // without a session, and some break over it. An outage, which often
+        // comes from a machine in front of the server, says nothing about the
+        // version, and asking again at once would only add to it.
         final status = error.status;
-        if (status == null || status >= 500 || status == 429) rethrow;
+        if (status == null || status > 501 || status == 429) rethrow;
         return _older(cancel);
       } on McpSessionExpired {
         return _older(cancel);
@@ -259,7 +276,11 @@ final class McpConnection implements McpClient {
     if (!handshakeVersions.contains(version)) {
       throw unknownVersion(version);
     }
-    final era = HandshakeEra(version, sessionId: sessionId);
+    final era = HandshakeEra(
+      version,
+      sessionId: sessionId,
+      hasResources: offersResources(result.object('capabilities')),
+    );
     final response = await _post(
       const {'jsonrpc': '2.0', 'method': 'notifications/initialized'},
       headers: _headersOf(era),
@@ -307,6 +328,11 @@ final class McpConnection implements McpClient {
     Future<SafeHttpResponse> Function(Map<String, String> credentials) send,
   ) async {
     final credentials = await _credentials();
+    _shownKeys = [
+      for (final value in credentials.values)
+        // Something short is a word rather than a key.
+        if (value.split(' ').last case final key when key.length >= 8) key,
+    ];
     final response = await send(credentials);
     if (response.status != 401 || !(await _renew?.call(credentials) ?? false)) {
       return response;
@@ -381,7 +407,7 @@ final class McpConnection implements McpClient {
         cancel: deadline,
         onProgress: onProgress,
       );
-      return resultOfAnswer(message);
+      return resultOfAnswer(message, status: response.status);
     } on SafeHttpException catch (error) {
       throw McpTransportError(error.message);
     } on CancelledException {
@@ -415,13 +441,12 @@ final class McpConnection implements McpClient {
       );
     }
     final status = response.status;
-    final login = loginWantedBy(response);
-    if (login != null || status == 403 && response.mimeType != _json) {
+    if (loginWantedBy(response) ?? await _loginMeantBy(response)
+        case final login?) {
       response.discard();
-      throw login ?? const McpLoginRequired();
+      throw login;
     }
-    final hasSession = era is HandshakeEra && era.sessionId != null;
-    if (status == 404 && hasSession) {
+    if (status == 404 && era is HandshakeEra && era.sessionId != null) {
       response.discard();
       throw const McpSessionExpired();
     }
@@ -430,26 +455,46 @@ final class McpConnection implements McpClient {
       timeout: quickTimeout,
     );
     if (wasCut) throw const McpTransportError('The answer is too large.');
-    for (final message in mcpMessagesIn(
-      utf8.decode(bytes, allowMalformed: true),
-    )) {
-      // Errors about the request as a whole may come without its id.
-      if (message['id'] == id ||
-          (message['id'] == null && message.containsKey('error'))) {
-        return message;
-      }
+    final body = utf8.decode(bytes, allowMalformed: true);
+    final mimeType = response.mimeType;
+    if (status >= 400 &&
+        status < 500 &&
+        era is HandshakeEra &&
+        endsSession(body, mimeType: mimeType, era: era)) {
+      throw const McpSessionExpired();
+    }
+    for (final message in mcpMessagesIn(body)) {
+      if (_isAnswer(message, id)) return message;
       _handle(message, era: era, onProgress: onProgress);
     }
+    if (!response.isOk) {
+      throw refusedWith(status, reasonIn(body, mimeType: mimeType));
+    }
     throw McpTransportError(
-      response.isOk
-          ? 'The server did not answer in the way MCP servers do.'
-          : 'The server answered with an error ($status).',
+      'The server did not answer in the way MCP servers do.',
       status: status,
-      wasExecuted: response.isOk || status >= 500,
     );
   }
 
-  static const String _json = 'application/json';
+  /// Errors about the request as a whole may come without its id. Whatever is
+  /// in front of a server has errors too, in forms of its own.
+  static bool _isAnswer(JsonMap message, int id) {
+    final isError = message.object('error') != null;
+    return message['id'] == id
+        ? isError || message.containsKey('result')
+        : message['id'] == null && isError && message.containsKey('jsonrpc');
+  }
+
+  /// A 403 is often a server that wants a login without saying so. With a key
+  /// it rather means that the key may not do this.
+  Future<McpLoginRequired?> _loginMeantBy(SafeHttpResponse response) async =>
+      response.status == 403 &&
+          (response.header('www-authenticate') != null ||
+              response.mimeType != 'application/json' &&
+                  _shownKeys.isEmpty &&
+                  await _whole() == url)
+      ? const McpLoginRequired()
+      : null;
 
   Future<JsonMap> _fromStream(
     int id,
@@ -487,8 +532,9 @@ final class McpConnection implements McpClient {
       if (lastEventId == null ||
           era is! HandshakeEra ||
           resumes >= _maxResumes) {
-        throw const McpTransportError(
+        throw McpTransportError(
           'The server ended the connection without an answer.',
+          status: first.status,
         );
       }
       await cancel.delay(resumeDelay);

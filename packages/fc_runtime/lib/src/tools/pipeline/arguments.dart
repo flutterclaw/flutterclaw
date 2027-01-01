@@ -43,7 +43,10 @@ CheckedArguments _decode(String text) {
 /// Checks [arguments] against the top level of [schema] and repairs what models
 /// commonly get wrong without changing the meaning: numbers and booleans
 /// written as text, one value where a list is expected, a nested object sent as
-/// a string, and `null` for an optional argument.
+/// a string, and `null` for an optional argument that cannot be that.
+///
+/// Where the tool takes `null`, it stays: for many services it means "remove
+/// this", and a call without it would change nothing and say that it went well.
 CheckedArguments checkArguments(JsonMap arguments, JsonMap schema) {
   final properties = schema.object('properties') ?? const {};
   final required = schema.strings('required').toSet();
@@ -52,7 +55,10 @@ CheckedArguments checkArguments(JsonMap arguments, JsonMap schema) {
   arguments.forEach((name, value) {
     final property = asJsonMap(properties[name]);
     if (value == null) {
-      if (_accepts(property, 'null')) checked[name] = null;
+      final allowsIt = property == null
+          ? _allowsOthersToBeNull(schema, properties)
+          : _allowsNull(property, schema);
+      if (allowsIt) checked[name] = null;
       return;
     }
     if (property == null) {
@@ -94,8 +100,67 @@ Set<String> _typesOf(JsonMap property) => switch (property['type']) {
   _ => const {},
 };
 
-bool _accepts(JsonMap? property, String type) =>
-    property != null && _typesOf(property).contains(type);
+bool _accepts(JsonMap property, String type) =>
+    _typesOf(property).contains(type);
+
+/// Whether [property] of [schema] can be null, as far as the schema says it.
+/// When it says nothing, the tool has to judge itself.
+///
+/// [known] has the answers for the definitions that were looked at, so that
+/// each of them is looked at once, however often a schema names it.
+bool _allowsNull(JsonMap property, JsonMap schema, [Map<String, bool>? known]) {
+  known ??= {};
+  bool allows(Object? part) => switch (asJsonMap(part)) {
+    final map? => _allowsNull(map, schema, known),
+    null => part != false,
+  };
+  if (_accepts(property, 'null') ||
+      property['nullable'] == true ||
+      property.containsKey('const') && property['const'] == null) {
+    return true;
+  }
+  final choices = property['enum'];
+  if (choices is List && choices.contains(null)) return true;
+  for (final name in const ['anyOf', 'oneOf']) {
+    if (property[name] case final List<Object?> branches) {
+      return branches.any(allows);
+    }
+  }
+  if (property['allOf'] case final List<Object?> parts) {
+    return parts.every(allows);
+  }
+  if (property[r'$ref'] case final String reference) {
+    if (known[reference] case final answer?) return answer;
+    // For one that leads back to itself.
+    known[reference] = true;
+    final found = _definition(reference, schema);
+    return known[reference] = found == null || allows(found);
+  }
+  return !const ['type', 'enum', 'const'].any(property.containsKey);
+}
+
+/// What a reference such as `#/$defs/Name` stands for.
+JsonMap? _definition(String reference, JsonMap schema) {
+  if (!reference.startsWith('#/')) return null;
+  Object? found = schema;
+  for (final part in reference.substring(2).split('/')) {
+    found = asJsonMap(found)?[part];
+  }
+  return asJsonMap(found);
+}
+
+/// Whether a name that [schema] does not have may be null. Tools of our own
+/// name all they know, and take a null for nothing.
+bool _allowsOthersToBeNull(JsonMap schema, JsonMap properties) =>
+    switch (schema['additionalProperties']) {
+      final Map<Object?, Object?> others => _allowsNull(
+        asJsonMap(others) ?? const {},
+        schema,
+      ),
+      true => true,
+      false => false,
+      _ => properties.isEmpty,
+    };
 
 /// The value in a type the schema accepts, or null when there is none.
 Object? _repair(Object value, JsonMap property) {

@@ -7,7 +7,7 @@ const List<String> modernVersions = ['2026-07-28'];
 
 /// Versions that begin with an `initialize` handshake, newest first.
 const List<String> handshakeVersions = [
-  '2025-11-25', '2025-06-18', '2025-03-26', //
+  '2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05', //
 ];
 
 const int unsupportedVersionCode = -32022;
@@ -21,6 +21,9 @@ sealed class McpException implements Exception {
 
   /// False when the server cannot have done anything.
   final bool wasExecuted;
+
+  /// Whether the server has worded a part of [message].
+  bool get quotesServer => false;
 
   /// The same without the [secrets] that a server may have repeated.
   McpException without(List<String> secrets) {
@@ -56,6 +59,9 @@ final class McpServerError extends McpException {
   final int code;
   final JsonMap data;
 
+  @override
+  bool get quotesServer => true;
+
   /// Protocol versions the server named when it refused ours.
   List<String> get supportedVersions => data.strings('supported');
 }
@@ -79,14 +85,26 @@ final class McpLoginRequired extends McpException {
 
 /// The server does not speak the protocol, or broke off.
 final class McpTransportError extends McpException {
-  const McpTransportError(super.message, {this.status, super.wasExecuted});
+  const McpTransportError(
+    super.message, {
+    this.status,
+    super.wasExecuted,
+    this.quotesServer = false,
+  });
 
-  /// The HTTP status that caused it.
+  /// The HTTP status of the answer that caused it. Null when there was none.
   final int? status;
 
   @override
-  McpException _saying(String text) =>
-      McpTransportError(text, status: status, wasExecuted: wasExecuted);
+  final bool quotesServer;
+
+  @override
+  McpException _saying(String text) => McpTransportError(
+    text,
+    status: status,
+    wasExecuted: wasExecuted,
+    quotesServer: quotesServer,
+  );
 }
 
 /// The server no longer knows the session. The request was not handled.
@@ -100,23 +118,27 @@ final class McpSessionExpired extends McpException {
 
 /// What was agreed on with a server.
 sealed class McpEra {
-  const McpEra(this.version);
+  const McpEra(this.version, {this.hasResources = false});
 
   final String version;
+
+  /// Whether the server said that it has files or documents to read.
+  final bool hasResources;
 }
 
 final class ModernEra extends McpEra {
-  const ModernEra(super.version);
+  const ModernEra(super.version, {super.hasResources});
 }
 
 final class HandshakeEra extends McpEra {
-  const HandshakeEra(super.version, {this.sessionId});
+  const HandshakeEra(super.version, {this.sessionId, super.hasResources});
 
   /// Null when the server keeps no sessions.
   final String? sessionId;
 }
 
-/// A server from before Streamable HTTP, with one event stream.
+/// A server from before Streamable HTTP, with one event stream. Others of that
+/// version answer plain requests, and count as [HandshakeEra].
 final class StreamEra extends McpEra {
   const StreamEra() : super('2024-11-05');
 }
@@ -142,8 +164,9 @@ JsonMap? requestMeta(McpEra? era, JsonMap clientInfo, {int? progressToken}) =>
         'progressToken': ?progressToken,
       };
 
-/// The result in the answer [message]. An error in it is thrown.
-JsonMap resultOfAnswer(JsonMap message) {
+/// The result in the answer [message], which came with the HTTP [status]. An
+/// error in it is thrown.
+JsonMap resultOfAnswer(JsonMap message, {int? status}) {
   final error = message.object('error');
   if (error != null) {
     throw McpServerError(
@@ -154,7 +177,10 @@ JsonMap resultOfAnswer(JsonMap message) {
   }
   final result = message.object('result');
   if (result == null) {
-    throw const McpTransportError('The server sent an invalid answer.');
+    throw McpTransportError(
+      'The server sent an invalid answer.',
+      status: status,
+    );
   }
   if (result.str('resultType') == 'input_required') {
     throw const McpTransportError(
