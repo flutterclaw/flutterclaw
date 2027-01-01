@@ -35,6 +35,15 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **Services that stay connected.** One that was restarted is connected again by itself, also during a routine. When a service
   refuses something, the agent hears the reason. It sees all the data a service returns, saves its files in its workspace,
   reads the documents it offers, and can clear a field such as a due date.
+- **Routines you can rely on.** A routine gets exactly what its card shows. When it needs your OK for something, it says so
+  once, and the notification opens the page for it. It no longer pauses because the AI provider is busy or cannot be reached, goes on
+  where it was when it failed halfway, so that nothing is sent twice, and tells you in the chat that waits for the result when it
+  did not work. You can answer what a routine sent you, in the same chat, and the agent knows what you mean.
+- **An agent that knows its app.** It tells you where a setting is and what to check when something does not work. It looks
+  into earlier chats before it asks you again, and finds them also when only some of the words match. `/stop` and `/new` end the
+  helpers of that chat as well, and when a helper ends early, the agent knows why.
+- **A first answer that works.** When an account at OpenRouter has no credit, your agent starts with a free model, and one tap
+  changes that. Signing in with the ChatGPT plan you have stands on the first page.
 - **Telegram knows you with one tap.** After you connect a bot, open it from the app and press Start: your agent knows that you
   are its owner. The link works once and for 10 minutes.
 - **Few settings in view.** **Settings** holds what most people change. **Server**, **Machines**, **Log** and everything else
