@@ -24,6 +24,19 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **Connectors.** Notion, Todoist, Canva, Jira, PayPal, GitHub and about 40 more, by name: tap one, sign in on its page, done. There
   is no address to find and, except for GitHub, no key to copy. Or ask an agent to connect one, and the page opens in front of
   the chat. Any other MCP server can be added by its address or its command, and signing in works there as well.
+- **Tasks that get finished.** An agent summarizes a long task as often as it takes, waits when its AI provider is overloaded
+  or at its limit and nobody else can take over, and goes on without a picture that a model refuses. Small mistakes of a model in a
+  call of a tool are put right, and a model that only says what it will do next is reminded to do it. With little credit left at
+  OpenRouter the answers get shorter instead of ending.
+- **Tools that say what happened.** An agent sees all the output of a command that failed, searches large files and says which ones
+  it could not search, and reads very long lines to their end. A command that needs more than ten minutes goes on in the
+  background, and the agent can tell you when it has ended. Web search goes on with another service when one does not
+  work, unless you chose one yourself. Where a website blocks programs, the agent knows that it can open it in the browser.
+- **Services that stay connected.** One that was restarted is connected again by itself, also during a routine. When a service
+  refuses something, the agent hears the reason. It sees all the data a service returns, saves its files in its workspace,
+  reads the documents it offers, and can clear a field such as a due date.
+- **Telegram knows you with one tap.** After you connect a bot, open it from the app and press Start: your agent knows that you
+  are its owner. The link works once and for 10 minutes.
 - **Few settings in view.** **Settings** holds what most people change. **Server**, **Machines**, **Log** and everything else
   are under **Advanced**. On the page of an agent, its files, its model, what it can use and when it asks are folded into
   **Advanced** as well.

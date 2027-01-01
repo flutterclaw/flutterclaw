@@ -586,6 +586,20 @@ Connections are made on first use, so after a start nobody has asked the servers
 as connected, as it was the last time, unless it wanted a login then. That is noted (`mcp.wants_login.<name>`), as the end of a
 sign-in is. One that never answered is not connected yet; only one that the user turned off is off.
 
+**Connectors** are servers that are known to work with this app (`mcp/connectors.dart`): a name, an address, what it is for
+and how the user connects it, by a sign-in, by a key or without either. The list is part of the app and is asked from nobody.
+A connector becomes an ordinary server under its own name as soon as it is connected, and not before. Only services are in it
+that let any app introduce itself and come back to the phone; others need a key, or are not in it.
+
+To sign in (`mcp/sign_in`, rules in [security.md](security.md)) is a step of its own: `startSignIn` finds who signs people in
+for the server and gives the page, and `finishSignIn` waits until the browser is back. Two that wait for the same one get the
+same answer. Nothing is stored until the service has given its token: whoever gives up, closes the app or waits for more than
+10 minutes leaves everything as it was. The token is renewed before it runs out or after a refusal. When the service does not
+renew it any more, the server wants a login, which the tab *Connect* counts, and no call is tried in vain.
+
+An agent finds connectors with `mcp_manage` (`search`) and asks for one with `connect`. After the yes of the user the app
+opens the page of the service, and the tool waits for the end, so that the agent can go on with the task in the same turn.
+
 A server that is started by a command (`npx`, `uvx`, `python`) runs in the Linux of the phone
 (`McpProcess`, `McpSandbox`), and in the headless program where that allows commands. JSON-RPC goes
 in lines over its input and output. Its error output goes to a file of 32 kB in its home, which the
