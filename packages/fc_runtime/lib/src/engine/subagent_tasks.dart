@@ -10,6 +10,7 @@ import '../kernel/refuse.dart';
 import '../store/subagent_store.dart';
 import 'compaction_plan.dart' show cutBefore;
 import 'parts.dart';
+import 'subagent_end.dart';
 import 'texts.dart';
 
 /// The tasks of subagents in the store: how they get there, and what came out.
@@ -211,17 +212,34 @@ final class SubagentTasks {
         : store.messages.ofTurn(row.sessionId, turnId).firstOrNull?.message;
   }
 
-  /// The latest thing it said about its present task. Why a turn failed is for
-  /// people and not in it.
-  String resultOf(SubagentRow row) {
+  /// The messages of the present task.
+  List<MessageRecord> _saidIn(SubagentRow row) {
     final first = _firstOf(row);
-    if (first == null) return '';
-    final last = _kernel.store.messages
-        .history(row.sessionId)
-        .map((row) => row.message)
+    return [
+      if (first != null)
+        for (final said in _kernel.store.messages.history(row.sessionId))
+          if (said.message.id >= first.id) said.message,
+    ];
+  }
+
+  /// Why [row] ended as it did, or null when it did its work. [isNews] tells
+  /// whether this is the report to whoever gave it the task.
+  String? endingOf(SubagentRow row, {required bool isNews}) => subagentEnding(
+    row.status,
+    _saidIn(row),
+    isNews: isNews,
+    wasOutOfTime: switch (deadlineOf(row)) {
+      final deadline? => !_kernel.now.isBefore(deadline),
+      null => false,
+    },
+  );
+
+  /// The latest thing it said about its present task. Why a turn failed is not
+  /// in it: [endingOf] tells it.
+  String resultOf(SubagentRow row) {
+    final last = _saidIn(row)
         .where(
           (message) =>
-              message.id >= first.id &&
               message.role == 'assistant' &&
               message.text.trim().isNotEmpty &&
               !DisplayKind.notForModel.contains(message.displayKind),

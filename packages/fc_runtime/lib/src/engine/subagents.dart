@@ -203,6 +203,12 @@ final class LocalSubagents implements SubagentRunner {
     text: row.result,
   );
 
+  @override
+  String? endingOf(String id) => switch (_kernel.store.subagents.find(id)) {
+    final row? when row.isOver => _tasks.endingOf(row, isNews: false),
+    _ => null,
+  };
+
   /// The subagent [id], if it belongs to the conversation that asks.
   SubagentRow? _mine(String id, ToolContext context) {
     final row = _kernel.store.subagents.find(id);
@@ -434,6 +440,7 @@ final class LocalSubagents implements SubagentRunner {
           text: reportOf(
             row,
             deadline: _tasks.deadlineOf(row),
+            ending: _tasks.endingOf(row, isNews: true),
             now: _kernel.now,
             othersWork: _kernel.store.subagents
                 .of(row.parentSessionId)

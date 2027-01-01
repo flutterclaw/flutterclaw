@@ -550,7 +550,8 @@ stopped takes everybody below along.
 
 A task can have a time limit. When it is over, running tools end, the model gets one
 more call without tools to say what there is, and a minute later the turn is
-interrupted. The parent reads what was said and that the time was over. A helper that
+interrupted. The parent reads what was said and that the time was over. It also reads why a helper failed, that it used up its
+steps or that the user stopped it, in words of ours and never in those of a provider (`subagentEnding`). A helper that
 is done can go on with another task in the same session (`continue`), also in a later
 conversation of the owner; `action: list` shows the last ones.
 

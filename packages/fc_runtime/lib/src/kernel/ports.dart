@@ -213,6 +213,10 @@ abstract interface class SubagentRunner {
   /// The latest subagents that other conversations of the same agent started.
   List<SubagentHandle> earlier(ToolContext context, {int limit = 10});
 
+  /// Why the subagent [id] failed, or ended before its work was done. Null for
+  /// any other.
+  String? endingOf(String id);
+
   /// Whether a session waits for subagents, or has not read all their results.
   bool isAwaited(String sessionId);
 
