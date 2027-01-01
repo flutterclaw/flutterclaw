@@ -91,7 +91,9 @@ open
 link flutterclaw://chats
 see Inbox
 tap Routines
-tap Water the plants
+tap New routine
+tap What should it do?
+write Remind me to water the plants
 shot routine-new
 tap Add
 tap Run now

@@ -22,6 +22,7 @@ class TriggerFields extends ConsumerStatefulWidget {
     required this.onChanged,
     required this.showsProblem,
     required this.others,
+    this.beginsWithPage = false,
     super.key,
   });
 
@@ -33,6 +34,9 @@ class TriggerFields extends ConsumerStatefulWidget {
 
   /// The user has tried to save.
   final bool showsProblem;
+
+  /// Whether to begin in the field for the address of a page.
+  final bool beginsWithPage;
 
   @override
   ConsumerState<TriggerFields> createState() => _TriggerFieldsState();
@@ -122,6 +126,7 @@ class _TriggerFieldsState extends ConsumerState<TriggerFields> {
               keyboardType: TextInputType.url,
               autocorrect: false,
               pasteButton: true,
+              autofocus: widget.beginsWithPage,
               error: _draft.url == null
                   ? _errorOf(_draft.address, words.routinesPageMissing)
                   : null,
@@ -227,7 +232,8 @@ class _TriggerFieldsState extends ConsumerState<TriggerFields> {
           icon: FcIcon.mail,
           title: words.emailAdd,
           subtitle: words.routinesMailMissing,
-          onTap: () => context.open(const EmailSpot()),
+          // The editor is a cover and has no pages of its own.
+          onTap: () => context.cover(const SettingsCover([EmailSpot()])),
         ),
       ];
     }

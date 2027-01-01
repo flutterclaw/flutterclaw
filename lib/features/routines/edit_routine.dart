@@ -1,7 +1,6 @@
 import 'package:fc_client/fc_client.dart';
 import 'package:fc_core/fc_core.dart' show joinSentences;
 import 'package:fc_design/fc_design.dart';
-import 'package:fc_phone/fc_phone.dart' show PhoneApp;
 import 'package:flutter/services.dart' show TextCapitalization;
 import 'package:flutter/widgets.dart';
 
@@ -9,19 +8,21 @@ import '../../app/agent_look.dart';
 import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/services/app_services.dart';
+import '../../app/services/notices.dart' show NoticePermission;
 import '../../app/start_chat.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart' show PlaceAccess;
 import '../../words/words.dart';
 import 'clock_place.dart';
 import 'edit_more.dart';
+import 'examples.dart';
 import 'form.dart';
-import 'may/choose_app.dart';
-import 'may/may_apps.dart';
-import 'may/may_section.dart';
-import 'may/may_sites.dart';
+import 'may/guessed_needs.dart';
+import 'may/keep_allowed.dart';
+import 'may/may_fields.dart';
 import 'may/may_tool.dart';
-import 'result/run_report.dart';
+import 'may/needs_question.dart';
+import 'result/notices_banner.dart' show needsNotices;
 import 'schedule/draft.dart';
 import 'schedule/trigger_draft.dart' show possiblyBefore;
 import 'seed.dart';
@@ -42,14 +43,19 @@ class EditRoutine extends ConsumerStatefulWidget {
 class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
   final _prompt = TextEditingController();
   final _name = TextEditingController();
+  final _promptFocus = FocusNode();
 
   /// Null until the routine or an agent for a new one is there.
   RoutineForm? _form;
   late RoutineForm _asOpened;
   bool _triedToSave = false;
 
-  /// What the example needs that the user has chosen.
-  Set<String> _needed = const {};
+  /// The example the user has chosen, as long as enough of its task is left.
+  RoutineSeed? _seed;
+
+  /// The one that the fields for the time begin with.
+  RoutineSeed? _begun;
+  final _needs = NeedsQuestion();
 
   bool get _isNew => widget.routineId == null;
 
@@ -57,6 +63,7 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
   void dispose() {
     _prompt.dispose();
     _name.dispose();
+    _promptFocus.dispose();
     super.dispose();
   }
 
@@ -84,8 +91,7 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
     }
     final agent = _firstAgent();
     if (agent == null) return null;
-    final seed = ref.read(routineSeedProvider).take();
-    _needed = seed?.needs ?? const {};
+    final seed = _begun = _seed = ref.read(routineSeedProvider).take();
     return RoutineForm(
       machineId: agent.machineId,
       agentId: agent.id,
@@ -102,11 +108,6 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
       machine.kind != MachineKind.phone
       ? const {}
       : allowedIn(routine, ref.read(thisPhoneProvider).agents.rules.value);
-
-  /// Read once for both parts of the form that show it.
-  Future<RefusedLately> _refused(Machine machine, Routine routine) =>
-      _refusedLately ??= refusedLately(machine, routine);
-  Future<RefusedLately>? _refusedLately;
 
   /// The agent of the machine the user came from, or the usual one.
   AgentSummary? _firstAgent() {
@@ -132,7 +133,42 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
     return null;
   }
 
+  void _begin(RoutineSeed seed) {
+    final form = _form!;
+    // A name that the user has typed stays.
+    final isNamed = form.name.isNotEmpty && form.name != _begun?.name;
+    final name = isNamed ? form.name : seed.name;
+    _name.text = name;
+    _prompt.text = seed.prompt;
+    _begun = _seed = seed;
+    _change(
+      form.copyWith(
+        name: name,
+        prompt: seed.prompt,
+        schedule: ScheduleDraft.of(seed.timing, ref.read(nowProvider)()),
+      ),
+    );
+    if (seed.incomplete != null) _promptFocus.requestFocus();
+  }
+
+  /// What is wrong with the task. Null when it can be saved.
+  String? _promptProblem(Words words, RoutineForm form) {
+    final prompt = form.prompt.trim();
+    return prompt.isEmpty
+        ? words.routinesPromptMissing
+        : prompt == _seed?.prompt.trim()
+        ? _seed?.incomplete
+        : null;
+  }
+
+  /// What the task speaks of. Of a routine that is changed only what is new: the
+  /// user has decided about the rest before.
+  Set<String> _guessed(Words words, RoutineForm form) => words
+      .needsOf(form.prompt)
+      .difference(words.needsOf(form.original?.prompt ?? ''));
+
   void _change(RoutineForm form) {
+    if (!(_seed?.isIn(form.prompt) ?? true)) _seed = null;
     final schedule = form.schedule;
     // A routine follows only those of its own agent.
     final isMoved = form.agentId != _form?.agentId && schedule != null;
@@ -165,11 +201,11 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
   }
 
   Future<void> _save() async {
-    final form = _form!;
+    var form = _form!;
     final machine = _machine(form.machineId);
     final now = ref.read(nowProvider)();
     final isValid =
-        form.prompt.trim().isNotEmpty &&
+        _promptProblem(context.words, form) == null &&
         (!form.isRescheduled || form.schedule?.problem(now) == null);
     if (!isValid || machine?.routines == null) {
       setState(() => _triedToSave = true);
@@ -182,9 +218,22 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
     final host = ref.read(phoneProvider);
     final phone = ref.read(thisPhoneProvider);
     final places = phone.triggers.places;
+    final notices = ref.read(noticesProvider);
     Routine? saved;
     final done = await act(
       () async {
+        if (machine.kind == MachineKind.phone) {
+          final allowed = await _needs.ask(
+            context,
+            phone.agents,
+            form,
+            agentName: agentOf(context, machine, form.agentId!).name,
+            needs: {...?_seed?.needs, ..._guessed(words, form)},
+          );
+          if (allowed == null || !mounted) return;
+          form = form.copyWith(may: form.may.union(allowed));
+          _change(form);
+        }
         final original = form.original;
         if (form.schedule
             case ScheduleDraft(kind: RepeatKind.event, :final trigger)
@@ -196,21 +245,12 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
             ? await book.create(form.draft)
             : await book.save(original, form.draft);
         if (machine.kind == MachineKind.phone) {
-          final named = form.may.any((name) => appIn(name) != null)
-              ? await appsById(host)
-              : const <String, PhoneApp>{};
-          await allowOnly(
-            phone.agents,
-            routine.id,
-            form.may,
-            labelOf: (it) {
-              final app = named[it.appId]?.name ?? it.appId;
-              return switch (it.person) {
-                null => words.routinesAppsUsing(app),
-                final person => words.routinesAppsWriting(person, app),
-              };
-            },
-          );
+          await keepAllowed(phone.agents, host, words, routine.id, form.may);
+        }
+        // Only now it is known that there will be results to tell of.
+        if (needsNotices(machine, routine) &&
+            notices.permission.value == NoticePermission.notAsked) {
+          await notices.ask();
         }
       },
       say: (trouble) => saved == null
@@ -330,18 +370,28 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
             label: words.routinesPrompt,
             hint: words.routinesPromptHint,
             help: words.routinesPromptHelp,
-            error: _triedToSave && form.prompt.trim().isEmpty
-                ? words.routinesPromptMissing
-                : null,
+            error: _triedToSave ? _promptProblem(words, form) : null,
             lines: 5,
             maxLines: 14,
-            autofocus: _isNew && form.prompt.isEmpty,
+            focusNode: _promptFocus,
+            // The end of it is still to be written.
+            autofocus: _seed?.incomplete != null,
             textCapitalization: TextCapitalization.sentences,
             onChanged: (value) => _change(form.copyWith(prompt: value)),
           ),
         ),
+        if (form.original == null && form.prompt.isEmpty)
+          RoutineExamples(
+            isPhone: machine.kind == MachineKind.phone,
+            onChosen: _begin,
+          ),
         if (schedule != null)
           ScheduleSection(
+            key: ObjectKey(_begun),
+            beginsWithPage: switch (_begun?.timing) {
+              RunOnEvent(trigger: PageChanges()) => true,
+              _ => false,
+            },
             draft: schedule,
             now: ref.watch(nowProvider)(),
             place: ClockPlace(
@@ -360,40 +410,11 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
             onChanged: (next) => _change(_form!.copyWith(schedule: next)),
           ),
         if (machine.kind == MachineKind.phone)
-          MaySection(
-            key: ValueKey(form.agentId),
-            agentId: form.agentId!,
-            agentName: agentOf(context, machine, form.agentId!).name,
-            may: form.may,
-            onChanged: (tool, {required may}) => _change(
-              _form!.copyWith(
-                may: may
-                    ? _form!.may.union({tool})
-                    : _form!.may.difference({tool}),
-              ),
-            ),
-            needed: _needed,
-            refused: () async => switch (form.original) {
-              final routine? => (await _refused(machine, routine)).tools,
-              null => const {},
-            },
-          ),
-        if (machine.kind == MachineKind.phone)
-          MaySites(
-            key: ValueKey(('sites', form.agentId)),
-            may: form.may,
-            refused: () async => switch (form.original) {
-              final routine? => (await _refused(machine, routine)).sites,
-              null => const {},
-            },
-            onChanged: (may) => _change(_form!.copyWith(may: may)),
-          ),
-        if (machine.kind == MachineKind.phone &&
-            ref.watch(factsProvider).canControlScreen)
-          MayApps(
-            key: ValueKey(('apps', form.agentId)),
-            agentId: form.agentId!,
-            may: form.may,
+          MayFields(
+            form: form,
+            machine: machine,
+            needed: _seed?.needs ?? const {},
+            guessed: _guessed(words, form),
             onChanged: (may) => _change(_form!.copyWith(may: may)),
           ),
         MoreSection(

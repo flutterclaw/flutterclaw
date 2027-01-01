@@ -129,6 +129,7 @@ void main() {
       );
       await typeInto(tester, 'What should it do?', 'Weather and appointments.');
       await tapOn(tester, buttonNamed('Save'));
+      await tapOn(tester, buttonNamed('Save without'));
       final saved = routineOf(app, 'briefing');
       expect(saved.prompt, 'Weather and appointments.');
       expect(saved.name, 'Morning briefing');

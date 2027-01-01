@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:fc_design/fc_design.dart';
-import 'package:fc_phone/fc_phone.dart' show PermissionState;
 import 'package:flutter/widgets.dart';
 
 import '../../../app/look/tool_names.dart';
@@ -11,7 +10,9 @@ import '../../../app/services/app_services.dart';
 import '../../../app/state/live_watch.dart';
 import '../../../local/this_phone.dart';
 import '../../../words/words.dart';
+import 'ask_system.dart';
 import 'may_tool.dart';
+import 'needs_sheet.dart' show OpenSettingsRow;
 
 /// The part of the form that says what a routine of this phone may do while
 /// nobody is there to ask. What it needs and was refused lately comes first.
@@ -23,6 +24,7 @@ class MaySection extends ConsumerStatefulWidget {
     required this.onChanged,
     required this.refused,
     this.needed = const {},
+    this.guessed = const {},
     super.key,
   });
 
@@ -38,6 +40,9 @@ class MaySection extends ConsumerStatefulWidget {
 
   /// The tools that the example the user began with cannot do without.
   final Set<String> needed;
+
+  /// The tools that the task speaks of.
+  final Set<String> guessed;
 
   @override
   ConsumerState<MaySection> createState() => _MaySectionState();
@@ -62,21 +67,31 @@ class _MaySectionState extends ConsumerState<MaySection> {
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(thisPhoneProvider).settings.all.watch(context);
-    return Loaded(
-      load: _load,
-      // The rules for all agents are among the settings.
-      about: (widget.agentId, settings.hash),
-      waiting: const FcSkeleton.rows(2),
-      builder: (context, found, _) =>
-          _rows(context, found.tools, found.refused),
+    final phone = ref.watch(phoneProvider);
+    return StreamBuilder(
+      // The user may come back from the settings of the phone.
+      stream: phone.changes,
+      builder: (context, _) => Loaded(
+        load: _load,
+        // The rules for all agents are among the settings.
+        about: (
+          widget.agentId,
+          settings.hash,
+          Object.hashAll(phone.abilities.map(phone.permission)),
+        ),
+        waiting: const FcSkeleton.rows(2),
+        builder: (context, found, _) =>
+            _rows(context, found.tools, found.refused),
+      ),
     );
   }
 
   Widget _rows(BuildContext context, AgentTools all, Set<String> refused) {
     final words = context.words;
+    final needed = {...widget.needed, ...widget.guessed};
     final tools = MayTool.among(
       all,
-      wanted: {...refused, ...widget.needed},
+      wanted: {...refused, ...needed},
       allowed: {..._first, ...widget.may},
     );
     final names = {for (final tool in tools) tool.name};
@@ -93,7 +108,7 @@ class _MaySectionState extends ConsumerState<MaySection> {
     bool isAllowed(MayTool tool) =>
         tool.isAllowedForAll || _first.contains(tool.name);
     bool isUrgent(MayTool tool) =>
-        (refused.contains(tool.name) || widget.needed.contains(tool.name)) &&
+        (refused.contains(tool.name) || needed.contains(tool.name)) &&
         !tool.isOverruled &&
         !isAllowed(tool);
     final urgent = tools.where(isUrgent);
@@ -112,19 +127,22 @@ class _MaySectionState extends ConsumerState<MaySection> {
       ].join('\n'),
       children: [
         for (final tool in urgent)
-          _row(
+          ..._rowsOf(
             context,
             tool,
             note: refused.contains(tool.name)
                 ? words.routinesMayWasRefused
-                : words.routinesMayNeeded,
+                : widget.needed.contains(tool.name)
+                ? words.routinesMayNeeded
+                : words.routinesMayProbably,
           ),
-        for (final tool in allowed) _row(context, tool),
+        for (final tool in allowed) ..._rowsOf(context, tool),
         if (_showsAll)
-          for (final tool in rest) _row(context, tool)
+          for (final tool in rest) ..._rowsOf(context, tool)
         else if (rest.isNotEmpty)
           FcRow(
             title: isBare ? words.routinesRefusedAllow : words.routinesMayMore,
+            subtitle: isBare ? words.routinesMayNothingYet : null,
             value: isBare ? words.routinesMayNone : null,
             trailing: const FcRowArrow.fold(isOpen: false),
             disclosure: false,
@@ -139,48 +157,41 @@ class _MaySectionState extends ConsumerState<MaySection> {
   bool _may(MayTool tool) =>
       tool.isAllowedForAll || widget.may.contains(tool.name);
 
-  /// The system asks for its permission only while somebody looks at the app, and
-  /// nobody does when a routine runs. So it asks now.
   Future<void> _allow(MayTool tool) async {
-    if (tool.ability case final ability?) {
-      final phone = ref.read(phoneProvider);
-      if (phone.permission(ability) == PermissionState.notAsked) {
-        if (!await attempt(context, () => phone.request(ability))) return;
-        if (!mounted) return;
-        // Says why the switch has stayed off.
-        setState(() {});
-        switch (phone.permission(ability)) {
-          case PermissionState.notAsked || PermissionState.denied:
-            return;
-          case PermissionState.limited || PermissionState.granted:
-        }
-      }
-    }
-    widget.onChanged(tool.name, may: true);
+    final phone = ref.read(phoneProvider);
+    var isAllowed = false;
+    await attempt(
+      context,
+      () async => isAllowed = await systemAllows(phone, tool),
+    );
+    if (!mounted) return;
+    if (isAllowed) return widget.onChanged(tool.name, may: true);
+    // Says why the switch has stayed off.
+    setState(() {});
   }
 
-  Widget _row(BuildContext context, MayTool tool, {String? note}) {
+  List<Widget> _rowsOf(BuildContext context, MayTool tool, {String? note}) {
     final words = context.words;
-    final isRefused = switch (tool.ability) {
-      final ability? =>
-        ref.watch(phoneProvider).permission(ability) == PermissionState.denied,
-      null => false,
-    };
-    return FcSwitchRow(
-      key: ValueKey(tool.name),
-      icon: tool.icon,
-      title: words.nameOfToolInRoutine(tool.name),
-      subtitle: [
-        ?note,
-        words.mayConsequence(tool),
-        ?words.mayObstacle(tool, widget.agentName, isRefused: isRefused),
-      ].join('\n'),
-      value: _may(tool),
-      onChanged: tool.isAllowedForAll
-          ? null
-          : (may) => may
-                ? unawaited(_allow(tool))
-                : widget.onChanged(tool.name, may: false),
-    );
+    final isRefused = isRefusedBySystem(ref.watch(phoneProvider), tool);
+    return [
+      FcSwitchRow(
+        key: ValueKey(tool.name),
+        icon: tool.icon,
+        title: words.nameOfToolInRoutine(tool.name),
+        subtitle: [
+          ?note,
+          words.mayConsequence(tool),
+          ?words.mayObstacle(tool, widget.agentName, isRefused: isRefused),
+        ].join('\n'),
+        value: _may(tool),
+        onChanged: tool.isAllowedForAll
+            ? null
+            : (may) => may
+                  ? unawaited(_allow(tool))
+                  : widget.onChanged(tool.name, may: false),
+      ),
+      if (isRefused && !tool.isOverruled && tool.lack != MayLack.off)
+        OpenSettingsRow(key: ValueKey('settings for ${tool.name}')),
+    ];
   }
 }

@@ -25,6 +25,7 @@ import 'loads.dart';
 import 'may/may_tool.dart';
 import 'result/failure_card.dart';
 import 'result/last_runs.dart';
+import 'result/notices_banner.dart';
 import 'result/result_section.dart';
 import 'routine_header.dart';
 import 'routine_history.dart';
@@ -151,15 +152,12 @@ class _RoutinePageState extends ConsumerState<RoutinePage>
             place: place,
             now: now,
             failure: hasFailed
-                ? FailureCard(
-                    machine: machine,
-                    routine: routine,
-                    runs: _runs,
-                    onEdit: () => editRoutine(entry),
-                  )
+                ? FailureCard(entry: entry, runs: _runs, actions: this)
                 : null,
           ),
         ),
+        if (needsNotices(machine, routine))
+          const SliverToBoxAdapter(child: NoticesBanner()),
         SliverToBoxAdapter(
           child: ResultSection(
             machine: machine,

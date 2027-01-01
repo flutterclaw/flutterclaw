@@ -175,15 +175,47 @@
   "@routinesExampleBriefingPrompt": {
     "description": "An instruction to the agent, written by the user"
   },
+  "routinesExampleTomorrow": "Tomorrow at a glance",
+  "routinesExampleTomorrowPrompt": "Tell me what is on tomorrow: my appointments with their times, what I should prepare, and the weather. At most eight lines.",
+  "@routinesExampleTomorrowPrompt": {
+    "description": "An instruction to the agent, written by the user"
+  },
+  "routinesExampleNews": "News about a topic",
+  "routinesExampleNewsPrompt": "Look on the web for news of the last day about my topic. Three lines, with links. If there is nothing new, send nothing.\n\nMy topic: ",
+  "@routinesExampleNewsPrompt": {
+    "description": "An instruction to the agent. The user writes the topic after the last words, so leave them at the end, with the space"
+  },
+  "routinesExampleNewsTopic": "Write your topic at the end.",
+  "@routinesExampleNewsTopic": {
+    "description": "Below the field with routinesExampleNewsPrompt, when the topic is missing"
+  },
+  "routinesExampleMail": "Important email",
+  "routinesExampleMailPrompt": "Tell me about this email only if it is important: from a person I know, about money, or with a date I must not miss. One line for each. Otherwise send nothing.",
+  "@routinesExampleMailPrompt": {
+    "description": "An instruction to the agent, written by the user"
+  },
+  "routinesExampleMailConnect": "Needs an email account",
+  "@routinesExampleMailConnect": {
+    "description": "Below “Important email”, when no email account is connected"
+  },
+  "routinesExamplePage": "Watch a page or a price",
+  "routinesExamplePagePrompt": "Tell me in one or two sentences what changed on this page. For a price, say the old one and the new one.",
+  "@routinesExamplePagePrompt": {
+    "description": "An instruction to the agent, written by the user"
+  },
   "routinesExampleReview": "Weekly review",
   "routinesExampleReviewPrompt": "Look back at my week: what I finished, what is still open and what comes next.",
   "@routinesExampleReviewPrompt": {
     "description": "An instruction to the agent, written by the user"
   },
-  "routinesExamplePlants": "Water the plants",
-  "routinesExamplePlantsPrompt": "Remind me to water the plants.",
-  "@routinesExamplePlantsPrompt": {
+  "routinesExampleBills": "Bills and renewals",
+  "routinesExampleBillsPrompt": "Look in my calendar, my reminders and my email for bills, subscriptions and contracts that are due or renew this month. A short list with dates and amounts.",
+  "@routinesExampleBillsPrompt": {
     "description": "An instruction to the agent, written by the user"
+  },
+  "routinesMoreIdeas": "More ideas",
+  "@routinesMoreIdeas": {
+    "description": "Row below the routines. Leads to examples of what an agent can do by itself"
   },
   "routinesUnable": "{machine} can’t run routines",
   "@routinesUnable": {
@@ -226,6 +258,14 @@
   "routinesNeverRan": "It hasn’t run yet.",
   "routinesDetails": "Details",
   "routinesResultTo": "Result goes to",
+  "routinesUnheard": "Its results can’t reach you: notifications are off.",
+  "@routinesUnheard": {
+    "description": "“It” is a routine, whose results the app announces with a notification"
+  },
+  "routinesUnheardTurnOn": "Turn on",
+  "@routinesUnheardTurnOn": {
+    "description": "Button: turns on the notifications that the sentence before it is about"
+  },
   "routinesModel": "Model",
   "routinesShowFull": "Show all",
   "@routinesShowFull": {
@@ -1013,6 +1053,79 @@
   "@routinesMayNeeded": {
     "description": "Below something a routine may do: the example that the user has chosen needs it"
   },
+  "routinesMayProbably": "Your task probably needs it",
+  "@routinesMayProbably": {
+    "description": "Below the name of something a routine may use, such as the calendar. The app has guessed it from the words of the task"
+  },
+  "routinesMayNothingYet": "So far it can’t see your calendar, email or messages.",
+  "@routinesMayNothingYet": {
+    "description": "“It” is the routine. Below “Choose what it may do”, as long as nothing is allowed"
+  },
+  "routinesNeedsTitle": "What may it do by itself?",
+  "@routinesNeedsTitle": {
+    "description": "Title of the question before a routine is saved. “It” is the routine. Below are switches such as “Calendar”"
+  },
+  "routinesNeedsText": "The task seems to need this. Nobody can give permission while the routine runs.",
+  "routinesNeedsService": "It reads there without asking you. What it may change there, you can choose in the routine.",
+  "@routinesNeedsService": {
+    "description": "About a service on the internet such as Notion, whose name stands above"
+  },
+  "routinesNeedsAdd": "Allow and add",
+  "@routinesNeedsAdd": {
+    "description": "Button: allows what is switched on above and adds the new routine"
+  },
+  "routinesNeedsSave": "Allow and save",
+  "@routinesNeedsSave": {
+    "description": "Button: allows what is switched on above and saves the routine"
+  },
+  "routinesNeedsAddWithout": "Add without",
+  "@routinesNeedsAddWithout": {
+    "description": "Button: adds the new routine and allows nothing of what is listed above"
+  },
+  "routinesNeedsSaveWithout": "Save without",
+  "@routinesNeedsSaveWithout": {
+    "description": "Button: saves the routine and allows nothing of what is listed above"
+  },
+  "routinesSignsCalendar": "calendar, calendars, appointment, appointments, meeting, meetings, agenda, my schedule, my day, my week",
+  "@routinesSignsCalendar": {
+    "description": "Words and groups of words with commas between them. When one of them stands in a task that the user writes, the app asks whether the routine may see the calendar. Nobody sees them. Translate the idea, not the words: what people would write in your language, also without accents. They count as whole words; write * at the end or the beginning where endings or prefixes change, and on both sides where your language has no spaces between words. Leave out words that often mean something else."
+  },
+  "routinesSignsReminders": "my reminders, reminders list, my tasks, open tasks, task list, to-do list, my to-dos",
+  "@routinesSignsReminders": {
+    "description": "Words and groups of words with commas between them. When one of them stands in a task that the user writes, the app asks whether the routine may see the list of reminders of the phone. “Remind me” does not mean that list. Nobody sees them. Translate the idea, not the words: what people would write in your language, also without accents. They count as whole words; write * at the end or the beginning where endings or prefixes change, and on both sides where your language has no spaces between words. Leave out words that often mean something else."
+  },
+  "routinesSignsContacts": "my contacts, address book, birthday, birthdays, phone number of",
+  "@routinesSignsContacts": {
+    "description": "Words and groups of words with commas between them. When one of them stands in a task that the user writes, the app asks whether the routine may see the address book. Nobody sees them. Translate the idea, not the words: what people would write in your language, also without accents. They count as whole words; write * at the end or the beginning where endings or prefixes change, and on both sides where your language has no spaces between words. Leave out words that often mean something else."
+  },
+  "routinesSignsLocation": "weather, forecast, umbrella, near me, nearby, around me, where I am, my location, traffic",
+  "@routinesSignsLocation": {
+    "description": "Words and groups of words with commas between them. When one of them stands in a task that the user writes, the app asks whether the routine may find out where the phone is. Nobody sees them. Translate the idea, not the words: what people would write in your language, also without accents. They count as whole words; write * at the end or the beginning where endings or prefixes change, and on both sides where your language has no spaces between words. Leave out words that often mean something else."
+  },
+  "routinesSignsHealth": "my sleep, slept, heart rate, blood pressure, my weight, my health",
+  "@routinesSignsHealth": {
+    "description": "Words and groups of words with commas between them. When one of them stands in a task that the user writes, the app asks whether the routine may see health values. Nobody sees them. Translate the idea, not the words: what people would write in your language, also without accents. They count as whole words; write * at the end or the beginning where endings or prefixes change, and on both sides where your language has no spaces between words. Leave out words that often mean something else."
+  },
+  "routinesSignsSteps": "my steps, steps today, steps I, how far I walked",
+  "@routinesSignsSteps": {
+    "description": "Words and groups of words with commas between them. When one of them stands in a task that the user writes, the app asks whether the routine may count steps. Nobody sees them. Translate the idea, not the words: what people would write in your language, also without accents. They count as whole words; write * at the end or the beginning where endings or prefixes change, and on both sides where your language has no spaces between words. Leave out words that often mean something else."
+  },
+  "routinesSignsPhotos": "my photos, latest photos, my pictures",
+  "@routinesSignsPhotos": {
+    "description": "Words and groups of words with commas between them. When one of them stands in a task that the user writes, the app asks whether the routine may see photos. Nobody sees them. Translate the idea, not the words: what people would write in your language, also without accents. They count as whole words; write * at the end or the beginning where endings or prefixes change, and on both sides where your language has no spaces between words. Leave out words that often mean something else."
+  },
+  "routinesSignsNotifications": "my notifications, notifications of other apps",
+  "@routinesSignsNotifications": {
+    "description": "Words and groups of words with commas between them. When one of them stands in a task that the user writes, the app asks whether the routine may read the notifications of other apps. Nobody sees them. Translate the idea, not the words: what people would write in your language, also without accents. They count as whole words; write * at the end or the beginning where endings or prefixes change, and on both sides where your language has no spaces between words. Leave out words that often mean something else."
+  },
+  "routinesSignsMail": "email, emails, e-mail, e-mails, mail, mails, inbox, mailbox",
+  "@routinesSignsMail": {
+    "description": "Words and groups of words with commas between them. When one of them stands in a task that the user writes, the app asks whether the routine may read and send email. Nobody sees them. Translate the idea, not the words: what people would write in your language, also without accents. They count as whole words; write * at the end or the beginning where endings or prefixes change, and on both sides where your language has no spaces between words. Leave out words that often mean something else."
+  },
+  "routinesSignsMessages": "message to, send a message, write to, WhatsApp, Telegram",
+  "@routinesSignsMessages": {
+    "description": "Words and groups of words with commas between them. When one of them stands in a task that the user writes, the app asks whether the routine may write to others in a messenger. Nobody sees them. Translate the idea, not the words: what people would write in your language, also without accents. They count as whole words; write * at the end or the beginning where endings or prefixes change, and on both sides where your language has no spaces between words. Leave out words that often mean something else."
+  },
   "routinesMayByRule": "A rule for all agents allows this.",
   "@routinesMayByRule": {
     "description": "Below something a routine may do, whose switch is on and cannot be changed here"
@@ -1048,6 +1161,18 @@
     "description": "Button. Opens the page “AI account”"
   },
   "routinesChange": "Change the routine",
+  "routinesModelChanged": "“{name}” uses {model} now",
+  "@routinesModelChanged": {
+    "description": "name is a routine, model is what an AI model is called",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      }
+    }
+  },
   "routinesMayNone": "Nothing",
   "@routinesMayNone": {
     "description": "What a routine may do without asking"

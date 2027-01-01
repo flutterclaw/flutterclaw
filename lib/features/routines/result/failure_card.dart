@@ -2,29 +2,34 @@ import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../../app/navigation/app_navigator.dart';
 import '../../../app/parts/loaded.dart';
 import '../../../app/services/app_services.dart';
+import '../../../local/this_phone.dart' show ProviderView;
 import '../../../words/words.dart';
-import '../support.dart';
+import '../../accounts/account_facts.dart';
+import '../actions.dart';
+import '../groups.dart';
+import 'account_behind.dart';
 import 'advice.dart';
 import 'last_runs.dart';
+import 'remedy_buttons.dart';
 import 'run_error.dart';
 
 /// That the last run failed, why, and what helps.
 class FailureCard extends ConsumerWidget {
   const FailureCard({
-    required this.machine,
-    required this.routine,
+    required this.entry,
     required this.runs,
-    required this.onEdit,
+    required this.actions,
     super.key,
   });
 
-  final Machine machine;
-  final Routine routine;
+  final RoutineEntry entry;
   final LastRuns runs;
-  final VoidCallback onEdit;
+  final RoutineActing<StatefulWidget> actions;
+
+  Machine get machine => entry.machine;
+  Routine get routine => entry.routine;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Loaded<LatestRun?>(
@@ -41,6 +46,20 @@ class FailureCard extends ConsumerWidget {
     waiting: _card(context, ref, null, isKnown: false),
     builder: (context, latest, _) => _card(context, ref, latest),
   );
+
+  /// The account that refused, when it is one of this phone. A run that does not
+  /// name it used the one of its model, which then is known not to work.
+  ProviderView? _account(
+    BuildContext context,
+    WidgetRef ref,
+    ChatFailure? failure,
+  ) {
+    if (failure == null || machine.kind != MachineKind.phone) return null;
+    final accounts = ref.watch(thisPhoneProvider).accounts;
+    final usual = accountBehind(context, accounts, machine, routine);
+    return accountCalled(context, accounts, failure.provider) ??
+        (usual != null && healthOf(usual).needsUser ? usual : null);
+  }
 
   Widget _card(
     BuildContext context,
@@ -67,7 +86,12 @@ class FailureCard extends ConsumerWidget {
         '';
     final said = readableError(error);
     final saidSo = latest?.report.saidItFailed ?? false;
-    final canEdit = changesRoutines(machine) && routine.canEdit;
+    final account = _account(context, ref, failure);
+    final remedies = possibleRemedies(
+      advice?.remedies ?? const [],
+      entry,
+      account,
+    );
     return FcCard(
       tone: FcTone.danger,
       child: Column(
@@ -98,22 +122,13 @@ class FailureCard extends ConsumerWidget {
               size: FcButtonSize.small,
               onPressed: () => showRunError(context, error),
             ),
-          if (advice?.remedy case final remedy?)
-            if (remedy == RunRemedy.openAccounts || canEdit)
-              FcButton(
-                label: switch (remedy) {
-                  RunRemedy.openAccounts => words.routinesOpenAccounts,
-                  RunRemedy.editRoutine => words.routinesChange,
-                },
-                kind: FcButtonKind.secondary,
-                size: FcButtonSize.small,
-                onPressed: switch (remedy) {
-                  RunRemedy.openAccounts => () => context.cover(
-                    const SettingsCover([AccountsSpot()]),
-                  ),
-                  RunRemedy.editRoutine => onEdit,
-                },
-              ),
+          if (remedies.isNotEmpty)
+            RemedyButtons(
+              remedies: remedies,
+              entry: entry,
+              actions: actions,
+              account: account,
+            ),
         ],
       ),
     );

@@ -13,6 +13,7 @@ import '../../app/state/link_mood.dart';
 import '../../app/state/live_watch.dart';
 import '../../words/words.dart';
 import 'actions.dart';
+import 'attention_section.dart';
 import 'examples.dart';
 import 'groups.dart';
 import 'loads.dart';
@@ -166,8 +167,24 @@ class _RoutinesPageState extends ConsumerState<RoutinesPage>
         else if (groups.isEmpty) ...[
           if (away.length + unread.length < machines.length)
             ..._empty(context, which, machines, isAlone: !showsReminders),
-        ] else
+        ] else ...[
           ..._groups(context, groups, shared),
+          if (machines.any(changesRoutines))
+            SliverToBoxAdapter(
+              child: FcSection(
+                children: [
+                  FcRow(
+                    icon: FcIcon.routines,
+                    title: words.routinesMoreIdeas,
+                    // They are below the empty field for the task.
+                    onTap: () => context.cover(
+                      RoutineCover(machineId: which.chosen?.id),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ],
     );
   }
@@ -179,6 +196,9 @@ class _RoutinesPageState extends ConsumerState<RoutinesPage>
     required bool isAlone,
   }) {
     final words = context.words;
+    final phone = machines
+        .where((machine) => machine.kind == MachineKind.phone)
+        .firstOrNull;
     return [
       if (isAlone)
         SliverToBoxAdapter(
@@ -191,9 +211,12 @@ class _RoutinesPageState extends ConsumerState<RoutinesPage>
       if (machines.any(changesRoutines))
         SliverToBoxAdapter(
           child: RoutineExamples(
+            isPhone: phone != null,
             onChosen: (seed) {
               ref.read(routineSeedProvider).leave(seed);
-              context.cover(RoutineCover(machineId: which.chosen?.id));
+              // Only this phone can wait for something.
+              final machine = seed.isForPhone ? phone : which.chosen;
+              context.cover(RoutineCover(machineId: machine?.id));
             },
           ),
         ),
