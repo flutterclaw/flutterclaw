@@ -168,6 +168,15 @@ final class ProcessTool extends Tool
     final id = arguments.text('session_id')?.trim();
     if (id == null) throw ToolFailure('$action needs a session_id.');
     final job = _jobs.find(context.agentId, id);
+    return _jobs.asking(job, () => _act(job, action, arguments, context));
+  }
+
+  Future<ToolResult> _act(
+    BackgroundJob job,
+    String action,
+    JsonMap arguments,
+    ToolContext context,
+  ) async {
     switch (action) {
       case 'poll':
         return _output(
@@ -208,6 +217,7 @@ final class ProcessTool extends Tool
         return _type(job, action, arguments, context);
       case 'kill':
         await _jobs.kill(job, cancel: context.cancel);
+        _jobs.markHeard(job);
         return ToolResult(
           text: 'Stopped ${job.id}.',
           summary: context.say('Stopped: {name}', {
@@ -292,6 +302,7 @@ final class ProcessTool extends Tool
   }) {
     final end = from + report.output.length;
     _seen[job.id] = end;
+    if (report.state != 'running') _jobs.markHeard(job);
     final output = fitOutput(plainOutput(report.output).trimRight());
     return ToolResult(
       text: [

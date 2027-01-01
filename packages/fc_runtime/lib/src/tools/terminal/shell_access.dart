@@ -75,6 +75,16 @@ const Set<String> _fetchers = {
   'socat', 'ssh', 'scp', 'sftp', 'rsync', 'ftp', 'telnet', 'http', 'yt-dlp',
 };
 
+/// The longest a call waits for a command, in seconds.
+const int longestCall = 600;
+
+/// Whether a command goes on after the call that starts it. One that is given more
+/// time than a call has would be stopped in the middle of its work otherwise.
+bool goesOnAlone(JsonMap arguments) =>
+    arguments.flag('background') ||
+    !arguments.flag('interactive') &&
+        (arguments.integer('timeout') ?? 0) > longestCall;
+
 /// The command as the user sees it in a request for approval.
 String shownCommand(JsonMap arguments, Phrases say) {
   final workdir = arguments.text('workdir');
@@ -82,7 +92,7 @@ String shownCommand(JsonMap arguments, Phrases say) {
   return [
     if (workdir != null)
       say('(in {folder})', {'folder': oneLine(workdir, 300)}),
-    if (arguments.flag('background')) say('(keeps running in the background)'),
+    if (goesOnAlone(arguments)) say('(keeps running in the background)'),
     command,
   ].join('\n');
 }

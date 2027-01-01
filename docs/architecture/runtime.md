@@ -456,6 +456,14 @@ in the background keeps its log in the home, so that it can still be read when t
 ended meanwhile. The number of its process is in `/tmp`, which is empty after a new start, when
 the same number can belong to another process.
 
+Nobody waits for such a command, unless the model sets `notify`. The same holds for one that is given more time than the
+600 seconds a call may take: it goes on in the background instead of being stopped in the middle (`goesOnAlone`).
+`JobWatch` then waits in the sandbox for the end, holds a lease meanwhile and tells the session in a hidden prompt with the
+exit code and the end of the output. Who is to hear of it is stored with the job until they have, and the prompt has a submission id made
+of the id of the job, so after a crash it is told once. What `process` has shown already is not told again. Two at most are
+waited for, each for two hours; then the session hears that the command still runs and that the phone is not kept awake for
+it any longer. A routine or a subagent is told to wait with `process` instead, because its result is made when its turn ends.
+
 What other surfaces may do is in [security.md](security.md).
 
 Twelve tools are offered from the start: `read_file`, `write_file`, `patch`,

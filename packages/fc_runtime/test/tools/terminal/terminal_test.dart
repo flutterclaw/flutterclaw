@@ -179,6 +179,12 @@ void main() {
     answer('part', code: 124);
     final late = await terminal('sleep 9', {'timeout': 5});
     expect(late.text, contains('Stopped after 5 seconds'));
+    expect(late.text, contains('Set a longer timeout, or use background'));
+    final latest = await terminal('sleep 999', {'timeout': 600});
+    expect(
+      latest.text,
+      contains('With a longer timeout it goes on in the background'),
+    );
   });
 
   test('a failing command shows as much as one that works', () async {

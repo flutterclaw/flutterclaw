@@ -5,6 +5,8 @@ import 'package:fc_runtime/src/tools/pipeline/shown_text.dart';
 import 'package:fc_runtime/src/tools/policy/command_finding.dart';
 import 'package:fc_runtime/src/tools/policy/session_state.dart';
 import 'package:fc_runtime/src/tools/policy/shown_action.dart';
+import 'package:fc_runtime/src/tools/terminal/background_jobs.dart';
+import 'package:fc_runtime/src/tools/terminal/job_watch.dart';
 
 import 'support/tool_fixture.dart';
 
@@ -25,11 +27,14 @@ void main() {
 
   test('every tool describes every action in the language of the user', () {
     final fixture = ToolFixture.create();
+    final jobs = BackgroundJobs(fixture.kernel);
     final tools = builtInTools(
       fixture.kernel,
       states: ToolSessionStates(fixture.kernel),
       shaper: ResultShaper(fixture.kernel),
       http: testHttp(),
+      jobs: jobs,
+      watch: JobWatch(fixture.kernel, jobs),
       deferred: (_) async => const [],
       listed: (_) => const [],
       mayLookAt: (_, _, _) => true,
