@@ -3,6 +3,7 @@ import '../../api/message_change.dart';
 import '../../api/prompt.dart';
 import '../../api/session.dart';
 import '../../kernel/kernel.dart';
+import '../../services/delivery/message_now.dart';
 import '../../services/delivery/owners_chat.dart';
 import '../tool_failure.dart';
 import 'message_targets.dart';
@@ -141,32 +142,15 @@ final class ChatMessages {
     }
   }
 
-  /// The message as people see it after [changes], which are those of its chat
-  /// with the newest first. Null when it was deleted.
-  ///
-  /// What was done before it was sent is about another one: a bot that takes the
-  /// place of another counts its messages from the beginning.
+  /// The message as people see it after [changes], as in [textNow].
   NamedMessage? _asItStands(Delivery delivery, List<Delivery> changes) {
-    String? text;
-    for (final Delivery(:message, :createdAt) in changes) {
-      if (createdAt.isBefore(delivery.createdAt) ||
-          !delivery.externalIds.any(message.change!.ids.contains)) {
-        continue;
-      }
-      switch (message.change!.act) {
-        case MessageAct.delete:
-          return null;
-        case MessageAct.edit:
-          text ??= message.text;
-        case MessageAct.react:
-          break;
-      }
-    }
+    final text = textNow(delivery, changes);
+    if (text == null) return null;
     return NamedMessage(
       id: idOf(delivery),
       chat: _known(delivery.message.target),
       externalIds: _isThere(delivery) ? delivery.externalIds : const [],
-      text: text ?? delivery.message.text,
+      text: text,
       at: delivery.updatedAt,
       isOwn: true,
       hasFiles: delivery.message.media.isNotEmpty,

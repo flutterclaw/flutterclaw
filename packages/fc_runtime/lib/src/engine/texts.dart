@@ -52,7 +52,8 @@ String steerEnvelope(String text) => '$steerOpen\n$text\n$steerClose';
 final RegExp _marker = RegExp(
   r'\[(?=\s*(?:/?\s*OUT-OF-BAND USER MESSAGE|CONTEXT COMPACTION|'
   r'CONTEXT SUMMARY|PRIOR CONTEXT|SYSTEM\s*[:\]]|System note:|Runtime note:|'
-  r'IMPORTANT:|Facts for this message|Files of this message|'
+  r'IMPORTANT:|Facts for this message|Sent to this chat by you|'
+  r'Files of this message|'
   r'End of the files))',
   caseSensitive: false,
 );

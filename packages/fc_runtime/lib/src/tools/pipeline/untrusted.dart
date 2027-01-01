@@ -41,6 +41,11 @@ final String unsureAuthor = wrapUntrusted(
 /// Whether what the model read with a message says that it had [unsureAuthor].
 bool hasUnsureAuthor(String apiText) => apiText.contains(unsureAuthorOpening);
 
+/// Where the messages come from that were sent to a chat from another conversation
+/// after text of strangers. The agent has worded them, so an address in them
+/// counts as given by nobody.
+const String sentBeforeSource = 'sent-to-this-chat';
+
 /// How [unsureAuthor] begins.
 const String unsureAuthorOpening = '$untrustedOpening"$_unsure">';
 const String _unsure = 'unsure-author';

@@ -714,6 +714,10 @@ recipient into the task. The page of the routine shows what was left out and why
 What is sent can still have the words of the stranger in it, and files of the workspace that nobody asked for, in a message as in an
 email: the user has chosen that by allowing it. It reaches only the people the user has chosen.
 
+**What was sent to a chat from elsewhere**, by a routine or another conversation, comes with the next message of a person there. When the
+sender had read text of others, or nobody can say any more what it was, it is marked as such text. An address in it was written by
+an agent and counts as given by nobody: the routine may have put into it what it knows.
+
 **What earlier runs told** is in the next run (`EarlierRuns`), as data. When one of them or a helper of it had read text of
 others, their words can be in it, so that sending, and changing what stays, are judged as after such text. For addresses that counts
 only on the sites these runs have named (`EarlierSites`), with every name below and beside theirs: in what they told, or in what they

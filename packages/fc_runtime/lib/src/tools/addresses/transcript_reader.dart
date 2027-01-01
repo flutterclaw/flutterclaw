@@ -60,8 +60,8 @@ final class TranscriptReader {
         if (!hasUnsureAuthor(row.apiText ?? '')) {
           _find(row.text, (url) => _give(url, isOfPeople: true));
         }
-        for (final (_, text) in _partsOfOthers(row.apiText ?? '')) {
-          _find(text, _give);
+        for (final (source, text) in _partsOfOthers(row.apiText ?? '')) {
+          if (source != sentBeforeSource) _find(text, _give);
         }
     }
   }

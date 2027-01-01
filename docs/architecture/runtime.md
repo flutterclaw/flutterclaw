@@ -815,6 +815,14 @@ run and is never over. In the protocols it is described in
 `ToolCatalog.allowInRoutine` lets a job use a tool. For a tool that is allowed by names, `only` says
 which name.
 
+### What a chat knows of it
+
+A routine writes into a chat whose conversation has no trace of it, and so does `send_message` from somewhere else. So the
+next message of a person there brings along what has arrived in the chat since their last one and is of no
+conversation of this chat (`sentBefore`), for the model only: at most three days old, 4,000 characters together (1,500 for a small
+model), the latest first. It is stored with the message, so it is there once and the prompt before it stays the same. The owner's chat also
+names the routine. What the sender had from strangers stays text of strangers, see [security.md](security.md).
+
 ### After a failure
 
 The same work is tried again after 1, 5 and 30 minutes, unless the user has to do something first (`needsUser`) or the

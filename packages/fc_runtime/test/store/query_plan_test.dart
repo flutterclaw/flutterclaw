@@ -55,6 +55,7 @@ void main() {
       )
       ..history('a')
       ..ofTurn('a', 't')
+      ..lastBegunWith('[', {'a'})
       ..find('a', second)
       ..findExternal('a', 'x')
       ..page('a', const MessageQuery())
@@ -95,6 +96,7 @@ void main() {
     store.sessions.reset('a', newId: 'c', now: now);
     admissions.moveQueued('a', 'c');
     store.deliveries
+      ..arrivedIn('telegram', {'1', '2'}, after: now)
       ..enqueue(
         const OutgoingMessage(
           target: DeliveryTarget(channel: 'telegram', chatId: '1'),

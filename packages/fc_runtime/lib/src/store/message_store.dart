@@ -374,6 +374,24 @@ INSERT INTO messages (
       ) !=
       null;
 
+  /// When the last message of a person in one of [sessionIds] was stored of which
+  /// the model read a text that begins with [opening]. Not one that was taken back.
+  DateTime? lastBegunWith(String opening, Set<String> sessionIds) {
+    DateTime? last;
+    for (final id in sessionIds) {
+      final at = _db
+          .selectOne(
+            'SELECT timestamp FROM messages WHERE session_id = ? '
+            "AND role = 'user' AND (active = 1 OR compacted = 1) "
+            'AND substr(api_content, 1, ?) = ? ORDER BY $_order DESC LIMIT 1',
+            [id, opening.length, opening],
+          )
+          ?.timeOrNull('timestamp');
+      if (at != null && (last == null || at.isAfter(last))) last = at;
+    }
+    return last;
+  }
+
   /// The latest answer people see that is not of the turn [exceptTurn].
   MessageRecord? lastAnswer(String sessionId, {String? exceptTurn}) {
     final row = _db.selectOne(

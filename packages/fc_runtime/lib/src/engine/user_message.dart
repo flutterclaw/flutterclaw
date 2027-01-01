@@ -9,6 +9,7 @@ import '../kernel/kernel.dart';
 import '../store/message_store.dart';
 import '../tools/pipeline/untrusted.dart';
 import 'local_time.dart';
+import 'sent_before.dart';
 import 'small_window.dart';
 import 'system_prompt.dart';
 import 'texts.dart';
@@ -28,14 +29,23 @@ MessageDraft userMessage(
 }) {
   final hasStrangers = isGroupChat(session) || by.surface == Surface.group;
   final author = authorLabel(prompt.authorName);
+  final isForSmall = _isForSmall(kernel, session, agent, prompt);
   return MessageDraft(
     role: 'user',
     at: kernel.now,
     text: prompt.text,
     apiText: [
-      _facts(kernel, isForSmall: _isForSmall(kernel, session, agent, prompt)),
+      _facts(kernel, isForSmall: isForSmall),
       // Before all that others wrote, so that nothing can stand in its place.
       if (prompt.attachments.isNotEmpty) pendingFiles,
+      if (by.surface != Surface.scheduled)
+        ?sentBefore(
+          kernel,
+          session: session,
+          by: by,
+          quoted: prompt.context,
+          room: isForSmall ? 1500 : 4000,
+        ),
       if (prompt.context?.trim() case final context? when context.isNotEmpty)
         // Text of others in it, such as the message being quoted, is wrapped by
         // whoever wrote it, and the tools find it there.
@@ -81,7 +91,7 @@ bool _isForSmall(
 String _facts(Kernel kernel, {required bool isForSmall}) {
   final status = kernel.host.status;
   return [
-    '[Facts for this message, added by the app',
+    factsOpening,
     'Time: ${timeLine(kernel, kernel.now)}',
     if (isForSmall) nextDaysLine(kernel, kernel.now),
     if (status.batteryPercent case final percent?)
