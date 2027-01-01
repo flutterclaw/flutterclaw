@@ -6,9 +6,10 @@ import '../tools/support/tool_fixture.dart';
 
 /// One JSON-RPC message a test server received.
 final class SeenMessage {
-  const SeenMessage(this.httpMethod, this.headers, this.json);
+  const SeenMessage(this.httpMethod, this.headers, this.json, this.body);
 
   final String httpMethod;
+  final String body;
   final Map<String, String> headers;
   final JsonMap json;
 
@@ -98,7 +99,7 @@ final class FakeMcpServer {
       request.headers.forEach(
         (name, values) => headers[name] = values.join(', '),
       );
-      final message = SeenMessage(request.method, headers, json);
+      final message = SeenMessage(request.method, headers, json, body);
       seen.add(message);
       if (await intercept?.call(request, json) ?? false) return;
       await _handle(request.response, message);

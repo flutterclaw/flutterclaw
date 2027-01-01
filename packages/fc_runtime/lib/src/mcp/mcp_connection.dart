@@ -9,6 +9,7 @@ import '../tools/net/shown_address.dart';
 import 'mcp_client.dart';
 import 'mcp_event_stream.dart';
 import 'mcp_protocol.dart';
+import 'sign_in/mcp_challenge.dart';
 
 final Logger _log = Logger('fc.mcp');
 
@@ -26,6 +27,7 @@ final class McpConnection implements McpClient {
     required this._appVersion,
     required this._onToolsChanged,
     this._address,
+    this._renew,
     this.resumeDelay = const Duration(seconds: 1),
     Reach? reach,
   }) : _reach = reach ?? ConfiguredReach(url);
@@ -42,6 +44,10 @@ final class McpConnection implements McpClient {
   /// The headers with the secrets of the owner. Read for every request, so a new
   /// one works at once.
   final Future<Map<String, String>> Function() _credentials;
+
+  /// Told when the server did not accept those. Returns whether there are others
+  /// by now.
+  final Future<bool> Function(Map<String, String> refused)? _renew;
   final String _appVersion;
   final void Function() _onToolsChanged;
 
@@ -276,22 +282,38 @@ final class McpConnection implements McpClient {
     Uri to, {
     required CancelToken cancel,
     JsonMap? message,
-  }) async => _http.send(
-    method,
-    to == url ? await _whole() : to,
-    cancel: cancel,
-    headers: {
-      if (message == null)
-        'Accept': 'text/event-stream'
-      else
-        'Content-Type': 'application/json',
-    },
-    credentials: await _credentials(),
-    body: message == null ? null : utf8.encode(jsonEncode(message)),
-    reach: _reach,
-    followRedirects: message == null,
-    timeout: quickTimeout,
+  }) => _withLogin(
+    (credentials) async => _http.send(
+      method,
+      to == url ? await _whole() : to,
+      cancel: cancel,
+      headers: {
+        if (message == null)
+          'Accept': 'text/event-stream'
+        else
+          'Content-Type': 'application/json',
+      },
+      credentials: credentials,
+      body: message == null ? null : utf8.encode(jsonEncode(message)),
+      reach: _reach,
+      followRedirects: message == null,
+      timeout: quickTimeout,
+    ),
   );
+
+  /// Sends again with a new login when the server does not take the one there
+  /// is. It has done nothing then.
+  Future<SafeHttpResponse> _withLogin(
+    Future<SafeHttpResponse> Function(Map<String, String> credentials) send,
+  ) async {
+    final credentials = await _credentials();
+    final response = await send(credentials);
+    if (response.status != 401 || !(await _renew?.call(credentials) ?? false)) {
+      return response;
+    }
+    response.discard();
+    return send(await _credentials());
+  }
 
   Future<SafeHttpResponse> _post(
     JsonMap message, {
@@ -300,15 +322,17 @@ final class McpConnection implements McpClient {
     required Duration timeout,
   }) async {
     try {
-      return await _http.send(
-        'POST',
-        await _whole(),
-        cancel: cancel,
-        headers: {'Content-Type': 'application/json', ...headers},
-        credentials: await _credentials(),
-        body: utf8.encode(jsonEncode(message)),
-        reach: _reach,
-        timeout: timeout,
+      return await _withLogin(
+        (credentials) async => _http.send(
+          'POST',
+          await _whole(),
+          cancel: cancel,
+          headers: {'Content-Type': 'application/json', ...headers},
+          credentials: credentials,
+          body: utf8.encode(jsonEncode(message)),
+          reach: _reach,
+          timeout: timeout,
+        ),
       );
     } on SafeHttpException catch (error) {
       throw McpTransportError(error.message, wasExecuted: error.wasSent);
@@ -391,9 +415,10 @@ final class McpConnection implements McpClient {
       );
     }
     final status = response.status;
-    if (status == 401 || status == 403 && response.mimeType != _json) {
+    final login = loginWantedBy(response);
+    if (login != null || status == 403 && response.mimeType != _json) {
       response.discard();
-      throw const McpLoginRequired();
+      throw login ?? const McpLoginRequired();
     }
     final hasSession = era is HandshakeEra && era.sessionId != null;
     if (status == 404 && hasSession) {

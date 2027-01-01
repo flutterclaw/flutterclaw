@@ -6,6 +6,7 @@ import 'package:fc_core/fc_core.dart';
 import '../tools/net/safe_http.dart';
 import '../tools/pipeline/json_limits.dart';
 import 'mcp_protocol.dart';
+import 'sign_in/mcp_challenge.dart';
 
 /// Sends a request to the server of a connection, with its token.
 typedef McpHttp = Future<SafeHttpResponse> Function(
@@ -114,9 +115,9 @@ final class McpEventStream {
     CancelToken cancel,
   ) async {
     final response = await _http('GET', url, cancel: cancel);
-    if (response.status == 401) {
+    if (loginWantedBy(response) case final login?) {
       response.discard();
-      throw const McpLoginRequired();
+      throw login;
     }
     if (!response.isOk || response.mimeType != 'text/event-stream') {
       response.discard();

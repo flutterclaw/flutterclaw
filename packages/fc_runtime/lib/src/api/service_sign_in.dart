@@ -1,0 +1,57 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:meta/meta.dart';
+
+import 'mcp_server.dart';
+import 'refusal.dart';
+
+/// A sign-in at a service that the user finishes in a browser on this phone.
+@immutable
+final class ServiceSignIn {
+  const ServiceSignIn({
+    required this.id,
+    required this.server,
+    required this.page,
+    required this.expiresAt,
+  });
+
+  final String id;
+
+  /// What is connected once it is done.
+  final McpServer server;
+
+  /// The page of the service to show.
+  final Uri page;
+  final DateTime expiresAt;
+}
+
+/// Why a sign-in at a service did not work.
+enum SignInProblem {
+  /// The service has no sign-in for apps. It may take a key instead.
+  notOffered,
+
+  /// The user said no on the page of the service, or gave up.
+  declined,
+
+  /// It took too long, or the service does not know it any more.
+  ended,
+
+  /// The service cannot be reached or has problems of its own.
+  unreachable,
+
+  /// The service does not accept this app or its request.
+  refused;
+
+  /// The problem that [refusal] tells about, or null when it is about something
+  /// else.
+  static SignInProblem? of(RuntimeRefusal refusal) =>
+      values.asNameMap()[refusal.data.str(_key)];
+
+  RuntimeRefusal refusal(String detail) => RuntimeRefusal(
+    RefusalReason.invalidParams,
+    field: 'sign_in',
+    detail: detail,
+    data: {_key: name},
+  );
+
+  static const String _key = 'sign_in_problem';
+}

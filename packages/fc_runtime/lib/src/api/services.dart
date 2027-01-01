@@ -12,6 +12,7 @@ import 'mail.dart';
 import 'mcp_server.dart';
 import 'principal.dart';
 import 'prompt.dart';
+import 'service_sign_in.dart';
 import 'tool.dart';
 
 abstract interface class ModelService {
@@ -362,8 +363,31 @@ abstract interface class McpService {
   /// wants a login, and with `url` when it cannot be asked.
   Future<List<String>> peek(Uri url, {CancelToken? cancel});
 
-  /// Deletes the stored token and connects without it.
+  /// Deletes the stored token or signs out, and connects without it.
   Future<McpServer> removeCredential(String name);
+
+  /// Starts a sign-in at the service behind [server], which the user finishes in
+  /// a browser on this phone. [server] is added once that worked. One that is
+  /// there already keeps what it has, and its key until then.
+  ///
+  /// Refused with a [SignInProblem].
+  Future<ServiceSignIn> startSignIn(McpServer server);
+
+  /// Waits for the browser to come back, or takes [redirect], the address where
+  /// it ended, when the browser could not reach this phone. Then the server is
+  /// there, and its tools are listed. Refused with a [SignInProblem], or with
+  /// the field `redirect` for an address of something else.
+  Future<McpServer> finishSignIn(String id, {Uri? redirect});
+
+  /// Ends a sign-in that the user gave up. Nothing is changed.
+  void cancelSignIn(String id);
+
+  /// Asks the app to show the page of [signIn], because an agent started it with
+  /// the consent of the user. Returns whether an app is there to do that.
+  bool showSignIn(ServiceSignIn signIn);
+
+  /// The sign-ins to show a page for; see [showSignIn].
+  Stream<ServiceSignIn> get signInsToShow;
 
   Future<void> remove(String name);
 

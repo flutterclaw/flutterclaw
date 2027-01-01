@@ -19,6 +19,16 @@ enum McpConnectionState {
   failed,
 }
 
+/// How the sign-in at a service is doing that the user did in a browser.
+enum McpSignIn {
+  /// There is none. The server needs no login, or has a key.
+  none,
+  active,
+
+  /// The service does not accept it any more, so the user has to sign in again.
+  ended,
+}
+
 /// What a server that is a program does before it can answer.
 enum McpStep {
   /// What its command needs is being installed in Linux.
@@ -98,6 +108,7 @@ final class McpServer {
     this.isEnabled = true,
     this.agentIds,
     this.hasCredential = false,
+    this.signIn = McpSignIn.none,
     this.state = McpConnectionState.off,
     this.toolCount = 0,
     this.error,
@@ -116,6 +127,7 @@ final class McpServer {
     this.error,
     this.step,
   }) : url = null,
+       signIn = McpSignIn.none,
        headers = const {};
 
   const McpServer._({
@@ -127,6 +139,7 @@ final class McpServer {
     required this.isEnabled,
     required this.agentIds,
     required this.hasCredential,
+    required this.signIn,
     required this.state,
     required this.toolCount,
     required this.error,
@@ -157,6 +170,7 @@ final class McpServer {
   /// Whether its token is in the keychain, or for a program the values of its
   /// variables.
   final bool hasCredential;
+  final McpSignIn signIn;
   final McpConnectionState state;
   final int toolCount;
   final String? error;
@@ -172,6 +186,7 @@ final class McpServer {
     Set<String>? Function()? agentIds,
     McpProgram? program,
     bool? hasCredential,
+    McpSignIn? signIn,
     McpConnectionState? state,
     int? toolCount,
     String? Function()? error,
@@ -185,6 +200,7 @@ final class McpServer {
     isEnabled: isEnabled ?? this.isEnabled,
     agentIds: agentIds == null ? this.agentIds : agentIds(),
     hasCredential: hasCredential ?? this.hasCredential,
+    signIn: signIn ?? this.signIn,
     state: state ?? this.state,
     toolCount: toolCount ?? this.toolCount,
     error: error == null ? this.error : error(),

@@ -110,8 +110,8 @@ void main() {
   test('says that a key is missing', () async {
     server.token = 'service-token-of-a-test';
     final result = await manage(add());
-    expect(card(), contains('It wants a key'));
-    expect(result.text, contains('wants a token'));
+    expect(card(), contains('It wants you to sign in or to enter a key'));
+    expect(result.text, contains('wants a login'));
     expect(fixture.mcp.servers.single.state, McpConnectionState.needsLogin);
   });
 
@@ -150,7 +150,10 @@ void main() {
   });
 
   test('lists and removes services', () async {
-    expect((await manage({'action': 'list'})).text, contains('There is none'));
+    expect(
+      (await manage({'action': 'list'})).text,
+      contains('None is connected'),
+    );
     await manage(add());
     fixture.gate.requests.clear();
 

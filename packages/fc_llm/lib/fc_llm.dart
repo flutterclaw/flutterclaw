@@ -6,6 +6,8 @@
 /// exactly one [LlmCompleted] or with one [LlmException].
 library;
 
+export 'src/auth/loopback_listener.dart';
+export 'src/auth/pkce.dart';
 export 'src/catalog/generations.dart';
 export 'src/catalog/makers.dart';
 export 'src/catalog/price_level.dart';

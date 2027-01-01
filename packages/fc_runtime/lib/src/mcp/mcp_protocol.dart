@@ -62,12 +62,16 @@ final class McpServerError extends McpException {
 
 /// The server wants a valid token.
 final class McpLoginRequired extends McpException {
-  const McpLoginRequired()
+  const McpLoginRequired({this.scope})
     : super(
-        'The server wants a login. The user can add an access token for it in '
-        'the settings.',
+        'The server wants the user to sign in. In a chat with them, mcp_manage '
+        'with connect and its name shows them a button for that. They can also '
+        'do it in the app, under Connectors.',
         wasExecuted: false,
       );
+
+  /// The access that the login must cover, when the one there is does not.
+  final String? scope;
 
   @override
   McpException _saying(String text) => this;

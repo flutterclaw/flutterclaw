@@ -6,6 +6,7 @@ import 'package:logging/logging.dart';
 
 import '../api/mcp_server.dart';
 import '../api/runtime.dart';
+import '../api/service_sign_in.dart';
 import '../api/tool.dart';
 import '../kernel/kernel.dart';
 import '../kernel/refuse.dart';
@@ -25,6 +26,8 @@ import 'mcp_settings.dart';
 import 'mcp_tool.dart';
 import 'mcp_tools.dart';
 import 'mcp_watch.dart';
+import 'sign_in/mcp_grant.dart';
+import 'sign_in/mcp_logins.dart';
 
 final Logger _log = Logger('fc.mcp');
 
@@ -54,6 +57,7 @@ final class LocalMcp implements McpService, McpToolSource {
       _givenHttp ??
       SafeHttp(userAgent: 'FlutterClaw/${_kernel.identity.version}');
   late final McpSettings _settings = McpSettings(_kernel);
+  late final McpLogins _logins = McpLogins(_kernel, _settings, _http);
   late final McpCatalog _catalog = McpCatalog(_kernel);
   late final McpSandbox _sandbox = McpSandbox(_kernel, _settings);
   late final McpMovedRoutines _movedRoutines = McpMovedRoutines(_kernel);
@@ -129,6 +133,7 @@ final class LocalMcp implements McpService, McpToolSource {
   Future<void> stop() async {
     await _watch.stop();
     await _hiding;
+    await _logins.close();
     await Future.wait([for (final link in _links.values) link.client.close()]);
     _links.clear();
     _life.cancel('The app is closing.');
@@ -154,14 +159,16 @@ final class LocalMcp implements McpService, McpToolSource {
     String name,
     McpServer Function() wish,
     String? credential,
-    Map<String, String> headers,
-  ) async {
+    Map<String, String> headers, {
+    McpGrant? grant,
+  }) async {
     checkServerName(name);
     final server = await _settings.lock.run(() async {
       final server = wish();
       await (server.url == null
           ? _storeChoices(server, credential)
           : _store(server, credential, headers));
+      if (grant != null) await _logins.grants.keep(name, grant);
       return server;
     });
     if (server.url == null) {
@@ -223,6 +230,8 @@ final class LocalMcp implements McpService, McpToolSource {
         },
       }),
     );
+    // A key that was given by hand takes the place of a sign-in.
+    if (token != null) await _logins.grants.forget(name);
     if (isSame) return;
     // It must not run any more when its files are deleted.
     if (before?.program != null) await _unlink(name);
@@ -243,6 +252,7 @@ final class LocalMcp implements McpService, McpToolSource {
   /// was allowed to a routine has no effect any more, and stays to say so.
   Future<void> _forgetOther(String name, McpServer? before) async {
     if (before == null) return;
+    await _logins.grants.forget(name);
     if (before.program != null) await _sandbox.forget(name);
     _forgetRules(name, andOfRoutines: false);
   }
@@ -346,6 +356,7 @@ final class LocalMcp implements McpService, McpToolSource {
       await _kernel.config.patch({
         'mcp_servers': {name: null},
       });
+      await _logins.grants.forget(name);
       await _settings.forget(name);
       _catalog.forget(name);
       _forgetRules(name);
@@ -357,6 +368,33 @@ final class LocalMcp implements McpService, McpToolSource {
   Future<McpServer> removeCredential(String name) async {
     return _save(name, () => _required(name), '', const {});
   }
+
+  @override
+  Future<ServiceSignIn> startSignIn(McpServer server) => _logins.start(server);
+
+  @override
+  Future<McpServer> finishSignIn(String id, {Uri? redirect}) async {
+    final (:server, :grant) = await _logins.finish(id, redirect: redirect);
+    return _save(
+      server.name,
+      () {
+        final now = _settings.find(server.name);
+        return (_isSame(now, server) ? now! : server).copyWith(isEnabled: true);
+      },
+      '',
+      const {},
+      grant: grant,
+    );
+  }
+
+  @override
+  void cancelSignIn(String id) => _logins.cancel(id);
+
+  @override
+  Stream<ServiceSignIn> get signInsToShow => _logins.toShow;
+
+  @override
+  bool showSignIn(ServiceSignIn signIn) => _logins.show(signIn);
 
   @override
   Future<McpServer> reconnect(String name) async {
@@ -424,6 +462,8 @@ final class LocalMcp implements McpService, McpToolSource {
   bool _isWorthAsking(McpServer server, DateTime now) {
     final url = server.url;
     if (url == null && !_isRunnable(server)) return false;
+    // Only the user can change that.
+    if (_logins.of(server) == McpSignIn.ended) return false;
     final known = _known(server);
     final needsNetwork = url == null ? known == null : !_isOnThisPhone(url);
     if (needsNetwork && !_kernel.host.status.isOnline) return false;
@@ -479,6 +519,7 @@ final class LocalMcp implements McpService, McpToolSource {
       if (error.code <= -32600) _catalog.expire(name);
       rethrow;
     } on McpLoginRequired catch (error) {
+      _logins.wants(name, error.scope);
       _setState(link, McpConnectionState.needsLogin, error: error.message);
       rethrow;
     } on McpTransportError catch (error) {
@@ -516,6 +557,7 @@ final class LocalMcp implements McpService, McpToolSource {
         _kernel.toolsChanged();
       }
     } on McpLoginRequired catch (error) {
+      _logins.wants(server.name, error.scope);
       link.failed(_kernel.now);
       _setState(link, McpConnectionState.needsLogin, error: error.message);
     } on McpException catch (error) {
@@ -542,7 +584,8 @@ final class LocalMcp implements McpService, McpToolSource {
         url: url,
         http: _http,
         address: () => _settings.addresses.of(server),
-        credentials: () => _settings.credentialsFor(server),
+        credentials: () => _logins.headersFor(server),
+        renew: (refused) => _logins.renew(server, refused),
         appVersion: _kernel.identity.version,
         onToolsChanged: onToolsChanged,
       ),
@@ -604,13 +647,17 @@ final class LocalMcp implements McpService, McpToolSource {
   McpServer _view(McpServer server) {
     final link = _links[server.name];
     final tools = _known(server)?.tools;
+    final signIn = _logins.of(server);
     final state = !server.isEnabled
         ? McpConnectionState.off
+        : signIn == McpSignIn.ended
+        ? McpConnectionState.needsLogin
         : server.program == null
         ? link?.state ?? McpConnectionState.off
         : _stateOfProgram(server, link);
     return server.copyWith(
       hasCredential: _settings.hasCredential(server),
+      signIn: signIn,
       state: state,
       toolCount: tools?.length ?? 0,
       error: () => link?.error,

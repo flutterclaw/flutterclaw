@@ -12,18 +12,26 @@ import '../schema.dart';
 import '../text_window.dart';
 import '../tool_failure.dart';
 import '../tool_traits.dart';
+import 'mcp_connecting.dart';
 
 /// `mcp_manage`: the services whose tools the agents use.
 ///
 /// From then on a service gets what the agents send to its tools, so each one is
-/// agreed to by itself, on a card with its address and its tools.
+/// agreed to by itself, on a card with its address and its tools. Where the user
+/// has to sign in, the card is the way to the page of the service.
 final class McpManageTool extends Tool
-    implements OwnerOnly, LooksUpCalls, NeedsConsent, OpensAddresses {
+    implements
+        OwnerOnly,
+        LooksUpCalls,
+        NeedsConsent,
+        OpensAddresses,
+        HasVariableNeeds {
   McpManageTool(this._kernel, {required this._mayLookAt});
 
   static const int _maxNames = 20;
 
   final Kernel _kernel;
+  late final McpConnecting _connecting = McpConnecting(_kernel);
 
   /// Whether a call tells nobody anything when its address is asked before the
   /// user has answered.
@@ -34,19 +42,38 @@ final class McpManageTool extends Tool
   final ToolDescriptor descriptor = ToolDescriptor(
     name: 'mcp_manage',
     description:
-        'The MCP servers whose tools you can use, for example of a notes or '
-        'project service. list shows them with their tools; add connects one '
-        'over HTTP; remove forgets one with its token. Each new one is shown '
-        'to the user first. Its tools are there from the next step on, under '
-        'mcp_<name>_<tool>. Only the user can add one that is started by a '
-        'command, such as npx or uvx: in the app, under Services.',
+        'Connects the apps and services of the user, such as Notion, Todoist, '
+        'Canva, GitHub or a shop, so that you can use them. Use it when they '
+        'want something done in a service you have no tool for, or ask to '
+        'connect one. search finds the ready ones; connect gives the user a '
+        'button to sign in to one, or to sign in again when a tool says so; '
+        'list shows what is connected, with the tools; remove forgets one. For '
+        'any other MCP server, connect takes its url, and add is for one '
+        'without a sign-in. New tools are there from the next step on, under '
+        'mcp_<name>_<tool>. Only the user can add a server that is started by '
+        'a command, such as npx or uvx: in the app, under Connectors.',
     parameters: schema(
       {
-        'action': oneOf(const ['list', 'add', 'remove'], 'What to do.'),
-        'name': text(
-          'add, remove: a short name in lowercase letters, digits and -.',
+        'action': oneOf(const [
+          'search',
+          'connect',
+          'list',
+          'add',
+          'remove',
+        ], 'What to do.'),
+        'query': text(
+          'search: the name of the service or what it is for, in English. All '
+          'ready ones without it.',
         ),
-        'url': text('add: the address of its MCP endpoint, usually https.'),
+        'name': text(
+          'connect: the name from search or list. With a url, and for add: a '
+          'short new name in lowercase letters, digits and -. remove: the name '
+          'from list.',
+        ),
+        'url': text(
+          'connect, add: the address of an MCP endpoint that search does not '
+          'have, usually https.',
+        ),
         'token': text(
           'add: its bearer token, only when the user gave you one. Without it '
           'the user can enter it in the app, which is safer.',
@@ -57,7 +84,10 @@ final class McpManageTool extends Tool
     toolset: 'services',
     risk: ToolRisk.read,
     hasUntrustedOutput: true,
-    timeout: const Duration(minutes: 1),
+    needsForeground: true,
+    waitsForUser: true,
+    // As long as a sign-in may take, and then its tools are listed.
+    timeout: const Duration(minutes: 11),
     surfaces: const {Surface.app, Surface.client, Surface.directMessage},
   );
 
@@ -66,19 +96,47 @@ final class McpManageTool extends Tool
 
   static bool _isAdd(JsonMap arguments) => _actionOf(arguments) == 'add';
 
-  @override
-  ToolRisk riskOf(JsonMap arguments) =>
-      _actionOf(arguments) == 'list' ? ToolRisk.read : ToolRisk.control;
+  static bool _isConnect(JsonMap arguments) =>
+      _actionOf(arguments) == 'connect';
+
+  /// What `connect` is about, or null when there is no such service.
+  McpServer? _toConnect(JsonMap arguments) => _isConnect(arguments)
+      ? _connecting.serverFor(
+          arguments.text('name')?.trim() ?? '',
+          _nameIn(arguments),
+          _addressIn(arguments),
+        )
+      : null;
 
   @override
-  bool needsConsent(JsonMap arguments) => _isAdd(arguments);
+  ToolRisk riskOf(JsonMap arguments) =>
+      const {'list', 'search'}.contains(_actionOf(arguments))
+      ? ToolRisk.read
+      : ToolRisk.control;
+
+  @override
+  bool needsConsent(JsonMap arguments) =>
+      _isAdd(arguments) || _isConnect(arguments);
+
+  @override
+  bool needsForegroundFor(JsonMap arguments) => switch (_toConnect(arguments)) {
+    final server? => McpConnecting.opensPage(server),
+    null => false,
+  };
+
+  @override
+  bool hasUntrustedOutputFor(JsonMap arguments) =>
+      _actionOf(arguments) != 'search';
+
+  @override
+  bool isParallelSafeFor(JsonMap arguments) => false;
 
   @override
   bool get looksUpScope => false;
 
   @override
   List<WebRequest> requestsOf(JsonMap arguments) => [
-    if (_isAdd(arguments))
+    if (_isAdd(arguments) || _isConnect(arguments))
       if (_addressIn(arguments) case final url?) WebRequest(url),
   ];
 
@@ -105,6 +163,7 @@ final class McpManageTool extends Tool
   ToolActionSummary describe(JsonMap arguments, Phrases say) =>
       switch (_actionOf(arguments)) {
         'add' => _card(arguments, say),
+        'connect' => _connectCard(arguments, say),
         'remove' => ToolActionSummary(
           action: say('Remove the service: {name}', {
             'name': oneLine(arguments.text('name') ?? '', 100),
@@ -115,10 +174,32 @@ final class McpManageTool extends Tool
           ),
           facts: const ActionFacts(operation: 'remove'),
         ),
+        'search' => ToolActionSummary(
+          action: say('Search for services'),
+          explanation: say('Shows the services that can be connected.'),
+          facts: const ActionFacts(operation: 'search'),
+        ),
         _ => ToolActionSummary(
           action: say('List the services'),
           explanation: say('Shows the services the agents can use.'),
           facts: const ActionFacts(operation: 'list'),
+        ),
+      };
+
+  ToolActionSummary _connectCard(JsonMap arguments, Phrases say) =>
+      switch (_toConnect(arguments)) {
+        final server? => _connecting.card(server, say),
+        null => ToolActionSummary(
+          action: say('Connect: {name}', {
+            'name': oneLine(arguments.text('name') ?? '', 100),
+          }),
+          explanation: '',
+          facts: const ActionFacts(operation: 'connect'),
+          obstacle: _addressIn(arguments) == null
+              ? 'There is no ready service with this name. search lists them, '
+                    'and url is for any other MCP server.'
+              : 'There is already another server with this name. Take another '
+                    'name.',
         ),
       };
 
@@ -182,8 +263,8 @@ final class McpManageTool extends Tool
       rethrow;
     } on RuntimeRefusal catch (refusal) {
       return refusal.field == 'credential' && !_hasToken(arguments)
-          ? '${say('It wants a key, which you can enter in the app under '
-            'Services.')}\n$unknown'
+          ? '${say('It wants you to sign in or to enter a key, which comes '
+            'after this.')}\n$unknown'
           : unknown;
     } on Object {
       return unknown;
@@ -204,6 +285,14 @@ final class McpManageTool extends Tool
     try {
       return await switch (_actionOf(arguments)) {
         'list' => Future.value(_list(context)),
+        'search' => Future.value(
+          _connecting.search(arguments.text('query') ?? '', context),
+        ),
+        'connect' => _connecting.connect(
+          _toConnect(arguments) ??
+              (throw const ToolFailure('There is no such service any more.')),
+          context,
+        ),
         'add' => _add(arguments, context),
         'remove' => _remove(arguments, context),
         final action => throw ToolFailure('The action "$action" is not known.'),
@@ -220,7 +309,7 @@ final class McpManageTool extends Tool
     final servers = _kernel.mcp.servers;
     return ToolResult(
       text: servers.isEmpty
-          ? 'There is none. add connects one.'
+          ? 'None is connected. search shows the ready ones.'
           : canonicalJson({'servers': servers.map(_row).toList()}),
       summary: context.say('Services: {count}', {'count': servers.length}),
     );
@@ -228,6 +317,7 @@ final class McpManageTool extends Tool
 
   JsonMap _row(McpServer server) => withoutNulls({
     'name': server.name,
+    'title': server.title,
     'url': switch (server.url) {
       final url? => redactSecrets('$url'),
       null => null,
@@ -268,8 +358,9 @@ final class McpManageTool extends Tool
           'tools': [for (final tool in _kernel.mcp.toolsFrom(name)) tool.name],
         }),
         McpConnectionState.needsLogin =>
-          'Added "$name", but it wants a token. The user can enter it in the '
-              'app under Services.',
+          'Added "$name", but it wants a login. connect with this name lets '
+              'the user sign in. If it takes only a key, they can enter it in '
+              'the app, under Connectors.',
         _ =>
           'Added "$name", but it could not be reached: '
               '${server.error ?? 'no answer yet'}. It is tried again when it '
