@@ -20,6 +20,7 @@ import 'mcp_moved_routines.dart';
 import 'mcp_peek.dart';
 import 'mcp_process.dart';
 import 'mcp_protocol.dart';
+import 'mcp_resources.dart';
 import 'mcp_sandbox.dart';
 import 'mcp_server_check.dart';
 import 'mcp_settings.dart';
@@ -494,19 +495,28 @@ final class LocalMcp implements McpService, McpToolSource {
       );
     }
     final link = _linkOf(server);
+    final isOurs = identical(definition, readResource);
     try {
-      final result = await link.client.request(
-        'tools/call',
-        {'name': definition.name, 'arguments': arguments},
-        headers: {
-          'Mcp-Name': encodeHeaderValue(definition.name),
-          ...parameterHeaders(definition.schema, arguments),
-        },
-        cancel: cancel,
-        // The time limit of the tool comes first.
-        timeout: const Duration(minutes: 6),
-        onProgress: onProgress,
-      );
+      // The time limit of the tool comes first.
+      const timeout = Duration(minutes: 6);
+      final result = isOurs
+          ? await readResources(
+              link.client,
+              arguments,
+              cancel: cancel,
+              timeout: timeout,
+            )
+          : await link.client.request(
+              'tools/call',
+              {'name': definition.name, 'arguments': arguments},
+              headers: {
+                'Mcp-Name': encodeHeaderValue(definition.name),
+                ...parameterHeaders(definition.schema, arguments),
+              },
+              cancel: cancel,
+              timeout: timeout,
+              onProgress: onProgress,
+            );
       _setState(link, McpConnectionState.ready);
       // It runs now, so its list costs nothing.
       if (server.program != null &&
@@ -515,8 +525,9 @@ final class LocalMcp implements McpService, McpToolSource {
       }
       return result;
     } on McpServerError catch (error) {
-      // The tool is gone or has other arguments by now.
-      if (error.code <= -32600) _catalog.expire(name);
+      // The tool is gone or has other arguments by now. For a file, the same
+      // errors mean that there is no such file.
+      if (error.code <= -32600 && !isOurs) _catalog.expire(name);
       rethrow;
     } on McpLoginRequired catch (error) {
       _logins.wants(name, error.scope);
@@ -646,7 +657,7 @@ final class LocalMcp implements McpService, McpToolSource {
 
   McpServer _view(McpServer server) {
     final link = _links[server.name];
-    final tools = _known(server)?.tools;
+    final tools = _known(server)?.offered;
     final signIn = _logins.of(server);
     final state = !server.isEnabled
         ? McpConnectionState.off

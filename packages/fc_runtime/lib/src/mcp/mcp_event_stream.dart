@@ -7,6 +7,7 @@ import '../tools/net/safe_http.dart';
 import '../tools/pipeline/json_limits.dart';
 import 'mcp_protocol.dart';
 import 'mcp_refusal.dart';
+import 'mcp_resources.dart';
 import 'sign_in/mcp_challenge.dart';
 
 /// Sends a request to the server of a connection, with its token.
@@ -40,6 +41,9 @@ final class McpEventStream {
   final JsonMap _clientInfo;
   final void Function() _onToolsChanged;
 
+  /// What the server said about that in the last handshake.
+  bool hasResources = false;
+
   /// Whether the server has such a stream at its address.
   Future<bool> isOffered(CancelToken cancel, Duration timeout) async {
     try {
@@ -68,7 +72,8 @@ final class McpEventStream {
         'capabilities': const <String, Object?>{},
         'clientInfo': _clientInfo,
       }, deadline);
-      _resultOf(hello, wasExecuted: false);
+      final about = _resultOf(hello, wasExecuted: false);
+      hasResources = offersResources(about.object('capabilities'));
       await _post(stream, {
         'jsonrpc': '2.0',
         'method': 'notifications/initialized',

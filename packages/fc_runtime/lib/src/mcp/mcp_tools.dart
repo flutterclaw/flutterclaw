@@ -4,6 +4,8 @@ import '../api/mcp_server.dart';
 import '../kernel/kernel.dart';
 import 'mcp_catalog.dart';
 import 'mcp_names.dart';
+import 'mcp_resources.dart';
+import 'mcp_results.dart';
 import 'mcp_settings.dart';
 import 'mcp_tool.dart';
 
@@ -45,20 +47,36 @@ final class McpTools {
     return [
       for (final server in servers)
         for (final definition in known[server.name]!)
-          _toolOf(server, definition, names[server.name]![definition.name]!),
+          _toolOf(
+            server,
+            definition,
+            names[server.name]![definition.name]!,
+            reader: _known(server)?.hasResources ?? false
+                ? names[server.name]![readResource.name]
+                : null,
+          ),
     ];
   }
 
   List<McpToolDefinition> _definitionsOf(McpServer server) =>
-      _catalog.of(server.name, _settings.identityOf(server))?.tools ?? const [];
+      _known(server)?.offered ?? const [];
 
-  McpTool _toolOf(McpServer server, McpToolDefinition definition, String name) {
+  StoredTools? _known(McpServer server) =>
+      _catalog.of(server.name, _settings.identityOf(server));
+
+  McpTool _toolOf(
+    McpServer server,
+    McpToolDefinition definition,
+    String name, {
+    required String? reader,
+  }) {
     final origin = McpSettings.originOf(server);
     final kept = _kept[name];
     if (kept != null &&
         kept.server == server.name &&
         kept.title == server.title &&
         kept.origin == origin &&
+        kept.reader == reader &&
         identical(kept.definition, definition)) {
       return kept;
     }
@@ -68,7 +86,7 @@ final class McpTools {
       title: server.title,
       origin: origin,
       definition: definition,
-      kernel: _kernel,
+      results: McpResults(_kernel, server.name, reader: reader),
       call: (arguments, {required cancel, onProgress}) => _call(
         server.name,
         definition,

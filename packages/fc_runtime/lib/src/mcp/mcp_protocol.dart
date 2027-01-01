@@ -118,17 +118,20 @@ final class McpSessionExpired extends McpException {
 
 /// What was agreed on with a server.
 sealed class McpEra {
-  const McpEra(this.version);
+  const McpEra(this.version, {this.hasResources = false});
 
   final String version;
+
+  /// Whether the server said that it has files or documents to read.
+  final bool hasResources;
 }
 
 final class ModernEra extends McpEra {
-  const ModernEra(super.version);
+  const ModernEra(super.version, {super.hasResources});
 }
 
 final class HandshakeEra extends McpEra {
-  const HandshakeEra(super.version, {this.sessionId});
+  const HandshakeEra(super.version, {this.sessionId, super.hasResources});
 
   /// Null when the server keeps no sessions.
   final String? sessionId;

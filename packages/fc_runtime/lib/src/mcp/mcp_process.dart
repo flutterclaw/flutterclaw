@@ -8,6 +8,7 @@ import 'mcp_client.dart';
 import 'mcp_event_stream.dart' show answerToServer, mcpMessagesIn;
 import 'mcp_lines.dart';
 import 'mcp_protocol.dart';
+import 'mcp_resources.dart';
 import 'mcp_sandbox.dart';
 
 final Logger _log = Logger('fc.mcp');
@@ -77,6 +78,9 @@ final class McpProcess implements McpClient {
 
   /// Forgets that it ended too often: something has changed.
   void forgive() => _crashes = 0;
+
+  @override
+  bool get hasResources => _era?.hasResources ?? false;
 
   @override
   Future<JsonMap> request(
@@ -289,19 +293,25 @@ final class McpProcess implements McpClient {
         'jsonrpc': '2.0',
         'method': 'notifications/initialized',
       });
-      return HandshakeEra(version);
+      return HandshakeEra(
+        version,
+        hasResources: offersResources(result.object('capabilities')),
+      );
     } on McpServerError catch (refusal) {
       final wanted = ModernEra(modernVersions.first);
-      final List<String> supported;
+      final JsonMap found;
       try {
-        final found = await ask('server/discover', const {}, era: wanted);
-        supported = found.strings('supportedVersions');
+        found = await ask('server/discover', const {}, era: wanted);
       } on McpServerError {
         throw refusal;
       }
+      final supported = found.strings('supportedVersions');
       final mutual = modernVersions.where(supported.contains).firstOrNull;
       if (mutual == null) throw unknownVersion(supported.firstOrNull ?? '');
-      return ModernEra(mutual);
+      return ModernEra(
+        mutual,
+        hasResources: offersResources(found.object('capabilities')),
+      );
     }
   }
 

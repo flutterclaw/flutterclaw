@@ -528,6 +528,13 @@ answer with 200 come from a tool and lead to nothing. A refusal without JSON-RPC
 reason to the model, marked as text of others, and below 500 the call counts as not carried out (`mcp_refusal.dart`).
 A 403 without a reason is a server that wants a login only when no key was sent.
 
+What a tool returns reaches the model whole (`mcp_results.dart`): its texts, and `structuredContent` too unless a text
+has the same data. A picture or a recording is shown. Any other file is saved in `attachments/` of the workspace under a free
+name, up to 15 MB, and counts as a file of others when it is read. A server that announces `resources` gets one more tool,
+`mcp_<server>_read_resource` (`mcp_resources.dart`), which lists them and reads one, also one that a result only links to.
+It goes through the same rules as the tools of the server. Prompts of servers are not used. The description of a tool is
+kept up to 20,000 characters, and says so where it was cut.
+
 A server that is started by a command (`npx`, `uvx`, `python`) runs in the Linux of the phone
 (`McpProcess`, `McpSandbox`), and in the headless program where that allows commands. JSON-RPC goes
 in lines over its input and output. Its error output goes to a file of 32 kB in its home, which the

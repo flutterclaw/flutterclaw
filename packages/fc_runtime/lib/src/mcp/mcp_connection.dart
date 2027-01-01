@@ -10,6 +10,7 @@ import 'mcp_client.dart';
 import 'mcp_event_stream.dart';
 import 'mcp_protocol.dart';
 import 'mcp_refusal.dart';
+import 'mcp_resources.dart';
 import 'sign_in/mcp_challenge.dart';
 
 final Logger _log = Logger('fc.mcp');
@@ -85,6 +86,10 @@ final class McpConnection implements McpClient {
     if (known != null) return known;
     return _opening.run(() async => _era ??= await _negotiate(cancel));
   }
+
+  @override
+  bool get hasResources =>
+      _era is StreamEra ? _stream.hasResources : _era?.hasResources ?? false;
 
   @override
   Future<JsonMap> request(
@@ -201,7 +206,12 @@ final class McpConnection implements McpClient {
         );
         supported = found.strings('supportedVersions');
         final mutual = modernVersions.where(supported.contains).firstOrNull;
-        if (mutual != null) return ModernEra(mutual);
+        if (mutual != null) {
+          return ModernEra(
+            mutual,
+            hasResources: offersResources(found.object('capabilities')),
+          );
+        }
         return await _older(cancel);
       } on McpServerError catch (error) {
         if (error.code != unsupportedVersionCode) return _older(cancel);
@@ -266,7 +276,11 @@ final class McpConnection implements McpClient {
     if (!handshakeVersions.contains(version)) {
       throw unknownVersion(version);
     }
-    final era = HandshakeEra(version, sessionId: sessionId);
+    final era = HandshakeEra(
+      version,
+      sessionId: sessionId,
+      hasResources: offersResources(result.object('capabilities')),
+    );
     final response = await _post(
       const {'jsonrpc': '2.0', 'method': 'notifications/initialized'},
       headers: _headersOf(era),

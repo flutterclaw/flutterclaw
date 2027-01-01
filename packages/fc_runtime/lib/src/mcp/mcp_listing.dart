@@ -50,5 +50,11 @@ Future<StoredTools> listTools(
     if (next == null || next == cursor || tools.length >= _maxTools) break;
     cursor = next;
   }
-  return StoredTools(identity: identity, tools: tools, listedAt: now, ttl: ttl);
+  return StoredTools(
+    identity: identity,
+    tools: tools,
+    hasResources: client.hasResources,
+    listedAt: now,
+    ttl: ttl,
+  );
 }
