@@ -114,6 +114,12 @@ descriptions are the ones the agent reads.
 | `process` | Watch or stop commands started with terminal in the background. | runs | runs |  |
 | `terminal` | Run a shell command in the Linux sandbox of the phone (Alpine). | runs | runs |  |
 
+### Connectors
+
+| Tool | What it does | In a chat | In a routine | Only on |
+|---|---|---|---|---|
+| `mcp_manage` | Connects the apps and services of the user, such as Notion, Todoist, Canva, GitHub or a shop, so that you can use them. | runs / asks | never |  |
+
 ### Discovery
 
 | Tool | What it does | In a chat | In a routine | Only on |
@@ -189,12 +195,6 @@ descriptions are the ones the agent reads.
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
 | `screen` | Operates other apps on the screen of this phone, for what no other tool can do. | runs / asks | runs / if allowed / never | Android |
-
-### Services
-
-| Tool | What it does | In a chat | In a routine | Only on |
-|---|---|---|---|---|
-| `mcp_manage` | The MCP servers whose tools you can use, for example of a notes or project service. | runs / asks | never |  |
 
 ### Skills
 

@@ -12487,6 +12487,9 @@ class WordsFr extends Words {
   String get servicesOff => 'Désactivé';
 
   @override
+  String get servicesNotYet => 'Not connected yet';
+
+  @override
   String get servicesConnecting => 'Connexion…';
 
   @override

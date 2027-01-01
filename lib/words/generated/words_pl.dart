@@ -12555,6 +12555,9 @@ class WordsPl extends Words {
   String get servicesOff => 'Wyłączona';
 
   @override
+  String get servicesNotYet => 'Not connected yet';
+
+  @override
   String get servicesConnecting => 'Łączenie…';
 
   @override

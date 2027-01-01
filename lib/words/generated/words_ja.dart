@@ -12054,6 +12054,9 @@ class WordsJa extends Words {
   String get servicesOff => 'オフ';
 
   @override
+  String get servicesNotYet => 'Not connected yet';
+
+  @override
   String get servicesConnecting => '接続中…';
 
   @override

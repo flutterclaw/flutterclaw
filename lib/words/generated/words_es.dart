@@ -12423,6 +12423,9 @@ class WordsEs extends Words {
   String get servicesOff => 'Desactivado';
 
   @override
+  String get servicesNotYet => 'Not connected yet';
+
+  @override
   String get servicesConnecting => 'Conectando…';
 
   @override

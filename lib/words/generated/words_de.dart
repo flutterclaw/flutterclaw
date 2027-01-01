@@ -12466,6 +12466,9 @@ class WordsDe extends Words {
   String get servicesOff => 'Aus';
 
   @override
+  String get servicesNotYet => 'Not connected yet';
+
+  @override
   String get servicesConnecting => 'Verbindet …';
 
   @override

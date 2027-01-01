@@ -12056,6 +12056,9 @@ class WordsKo extends Words {
   String get servicesOff => '꺼짐';
 
   @override
+  String get servicesNotYet => 'Not connected yet';
+
+  @override
   String get servicesConnecting => '연결 중…';
 
   @override

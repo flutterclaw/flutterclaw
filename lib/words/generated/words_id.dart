@@ -12380,6 +12380,9 @@ class WordsId extends Words {
   String get servicesOff => 'Nonaktif';
 
   @override
+  String get servicesNotYet => 'Not connected yet';
+
+  @override
   String get servicesConnecting => 'Menghubungkan…';
 
   @override

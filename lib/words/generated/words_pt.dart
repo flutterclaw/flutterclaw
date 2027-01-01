@@ -12489,6 +12489,9 @@ class WordsPt extends Words {
   String get servicesOff => 'Desativado';
 
   @override
+  String get servicesNotYet => 'Not connected yet';
+
+  @override
   String get servicesConnecting => 'Conectando…';
 
   @override

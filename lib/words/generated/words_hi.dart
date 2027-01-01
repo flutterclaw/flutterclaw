@@ -12402,6 +12402,9 @@ class WordsHi extends Words {
   String get servicesOff => 'बंद';
 
   @override
+  String get servicesNotYet => 'Not connected yet';
+
+  @override
   String get servicesConnecting => 'कनेक्ट हो रहा है…';
 
   @override

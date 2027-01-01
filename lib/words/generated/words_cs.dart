@@ -12515,6 +12515,9 @@ class WordsCs extends Words {
   String get servicesOff => 'Vypnuto';
 
   @override
+  String get servicesNotYet => 'Not connected yet';
+
+  @override
   String get servicesConnecting => 'Připojování…';
 
   @override

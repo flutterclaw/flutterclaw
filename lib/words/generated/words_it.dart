@@ -12441,6 +12441,9 @@ class WordsIt extends Words {
   String get servicesOff => 'Disattivato';
 
   @override
+  String get servicesNotYet => 'Not connected yet';
+
+  @override
   String get servicesConnecting => 'Connessione…';
 
   @override

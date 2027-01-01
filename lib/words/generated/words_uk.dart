@@ -12553,6 +12553,9 @@ class WordsUk extends Words {
   String get servicesOff => 'Вимкнено';
 
   @override
+  String get servicesNotYet => 'Not connected yet';
+
+  @override
   String get servicesConnecting => 'Підключення…';
 
   @override

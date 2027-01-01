@@ -11857,6 +11857,9 @@ class WordsZh extends Words {
   String get servicesOff => '已关闭';
 
   @override
+  String get servicesNotYet => 'Not connected yet';
+
+  @override
   String get servicesConnecting => '正在连接…';
 
   @override

@@ -12345,6 +12345,9 @@ class WordsVi extends Words {
   String get servicesOff => 'Đã tắt';
 
   @override
+  String get servicesNotYet => 'Not connected yet';
+
+  @override
   String get servicesConnecting => 'Đang kết nối…';
 
   @override

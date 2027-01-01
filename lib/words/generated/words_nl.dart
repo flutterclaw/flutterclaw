@@ -12439,6 +12439,9 @@ class WordsNl extends Words {
   String get servicesOff => 'Uit';
 
   @override
+  String get servicesNotYet => 'Not connected yet';
+
+  @override
   String get servicesConnecting => 'Verbinden…';
 
   @override

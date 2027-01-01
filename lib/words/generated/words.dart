@@ -19852,6 +19852,12 @@ abstract class Words {
   /// **'Off'**
   String get servicesOff;
 
+  /// State of a service that is turned on and was never reached
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected yet'**
+  String get servicesNotYet;
+
   /// No description provided for @servicesConnecting.
   ///
   /// In en, this message translates to:
@@ -20461,7 +20467,7 @@ abstract class Words {
   /// No description provided for @servicesSearchAutoText.
   ///
   /// In en, this message translates to:
-  /// **'Your own server, Brave or Tavily once one is set up, otherwise DuckDuckGo'**
+  /// **'Your own server if you have one. If not, Brave or Tavily once one is set up, and DuckDuckGo when they do not work'**
   String get servicesSearchAutoText;
 
   /// No description provided for @servicesSearchFree.

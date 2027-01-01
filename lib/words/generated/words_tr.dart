@@ -12421,6 +12421,9 @@ class WordsTr extends Words {
   String get servicesOff => 'Kapalı';
 
   @override
+  String get servicesNotYet => 'Not connected yet';
+
+  @override
   String get servicesConnecting => 'Bağlanıyor…';
 
   @override

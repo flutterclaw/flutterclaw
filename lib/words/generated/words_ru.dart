@@ -12554,6 +12554,9 @@ class WordsRu extends Words {
   String get servicesOff => 'Выключен';
 
   @override
+  String get servicesNotYet => 'Not connected yet';
+
+  @override
   String get servicesConnecting => 'Подключение…';
 
   @override

@@ -12388,6 +12388,9 @@ class WordsEn extends Words {
   String get servicesOff => 'Off';
 
   @override
+  String get servicesNotYet => 'Not connected yet';
+
+  @override
   String get servicesConnecting => 'Connecting…';
 
   @override
@@ -12750,7 +12753,7 @@ class WordsEn extends Words {
 
   @override
   String get servicesSearchAutoText =>
-      'Your own server, Brave or Tavily once one is set up, otherwise DuckDuckGo';
+      'Your own server if you have one. If not, Brave or Tavily once one is set up, and DuckDuckGo when they do not work';
 
   @override
   String get servicesSearchFree =>

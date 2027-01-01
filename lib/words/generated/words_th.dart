@@ -12265,6 +12265,9 @@ class WordsTh extends Words {
   String get servicesOff => 'ปิดอยู่';
 
   @override
+  String get servicesNotYet => 'Not connected yet';
+
+  @override
   String get servicesConnecting => 'กำลังเชื่อมต่อ…';
 
   @override
