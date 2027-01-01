@@ -36,8 +36,6 @@
   "routinesExampleBriefingPrompt": "Dime el pronóstico del tiempo, mis citas y lo que quedó pendiente de ayer. En diez líneas como máximo.",
   "routinesExampleReview": "Repaso de la semana",
   "routinesExampleReviewPrompt": "Repasa mi semana: qué terminé, qué sigue pendiente y qué viene después.",
-  "routinesExamplePlants": "Regar las plantas",
-  "routinesExamplePlantsPrompt": "Recuérdame regar las plantas.",
   "routinesUnable": "{machine} no puede ejecutar rutinas",
   "routinesShowAll": "Mostrar todos los dispositivos",
   "routinesStale": "{machine} no responde. Esto es lo último que dijo.",

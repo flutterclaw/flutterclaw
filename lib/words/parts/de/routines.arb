@@ -36,8 +36,6 @@
   "routinesExampleBriefingPrompt": "Sag mir, wie das Wetter wird, welche Termine ich habe und was von gestern übrig ist. Höchstens zehn Zeilen.",
   "routinesExampleReview": "Wochenrückblick",
   "routinesExampleReviewPrompt": "Schau auf meine Woche zurück: was ich geschafft habe, was noch offen ist und was als Nächstes kommt.",
-  "routinesExamplePlants": "Pflanzen gießen",
-  "routinesExamplePlantsPrompt": "Erinnere mich daran, die Pflanzen zu gießen.",
   "routinesUnable": "Auf {machine} können keine Routinen laufen",
   "routinesShowAll": "Alle Rechner anzeigen",
   "routinesStale": "Keine Antwort von {machine}. Das ist der letzte Stand.",

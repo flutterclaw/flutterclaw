@@ -8836,6 +8836,12 @@ abstract class Words {
   /// **'Notify me'**
   String get chatNotify;
 
+  /// Offered below a chat in which the agent has just made a routine. The button beside it is chatNotify
+  ///
+  /// In en, this message translates to:
+  /// **'Get a notification when this routine has a result?'**
+  String get chatNotifyRoutine;
+
   /// No description provided for @chatSaveFile.
   ///
   /// In en, this message translates to:
@@ -16744,6 +16750,66 @@ abstract class Words {
   /// **'Tell me the weather, my appointments and what is left over from yesterday. At most ten lines.'**
   String get routinesExampleBriefingPrompt;
 
+  /// No description provided for @routinesExampleTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow at a glance'**
+  String get routinesExampleTomorrow;
+
+  /// An instruction to the agent, written by the user
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me what is on tomorrow: my appointments with their times, what I should prepare, and the weather. At most eight lines.'**
+  String get routinesExampleTomorrowPrompt;
+
+  /// No description provided for @routinesExampleNews.
+  ///
+  /// In en, this message translates to:
+  /// **'News about a topic'**
+  String get routinesExampleNews;
+
+  /// An instruction to the agent. The user writes the topic after the last words, so leave them at the end, with the space
+  ///
+  /// In en, this message translates to:
+  /// **'Look on the web for news of the last day about my topic. Three lines, with links. If there is nothing new, send nothing.\n\nMy topic: '**
+  String get routinesExampleNewsPrompt;
+
+  /// Below the field with routinesExampleNewsPrompt, when the topic is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Write your topic at the end.'**
+  String get routinesExampleNewsTopic;
+
+  /// No description provided for @routinesExampleMail.
+  ///
+  /// In en, this message translates to:
+  /// **'Important email'**
+  String get routinesExampleMail;
+
+  /// An instruction to the agent, written by the user
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me about this email only if it is important: from a person I know, about money, or with a date I must not miss. One line for each. Otherwise send nothing.'**
+  String get routinesExampleMailPrompt;
+
+  /// Below “Important email”, when no email account is connected
+  ///
+  /// In en, this message translates to:
+  /// **'Needs an email account'**
+  String get routinesExampleMailConnect;
+
+  /// No description provided for @routinesExamplePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a page or a price'**
+  String get routinesExamplePage;
+
+  /// An instruction to the agent, written by the user
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me in one or two sentences what changed on this page. For a price, say the old one and the new one.'**
+  String get routinesExamplePagePrompt;
+
   /// No description provided for @routinesExampleReview.
   ///
   /// In en, this message translates to:
@@ -16756,17 +16822,23 @@ abstract class Words {
   /// **'Look back at my week: what I finished, what is still open and what comes next.'**
   String get routinesExampleReviewPrompt;
 
-  /// No description provided for @routinesExamplePlants.
+  /// No description provided for @routinesExampleBills.
   ///
   /// In en, this message translates to:
-  /// **'Water the plants'**
-  String get routinesExamplePlants;
+  /// **'Bills and renewals'**
+  String get routinesExampleBills;
 
   /// An instruction to the agent, written by the user
   ///
   /// In en, this message translates to:
-  /// **'Remind me to water the plants.'**
-  String get routinesExamplePlantsPrompt;
+  /// **'Look in my calendar, my reminders and my email for bills, subscriptions and contracts that are due or renew this month. A short list with dates and amounts.'**
+  String get routinesExampleBillsPrompt;
+
+  /// Row below the routines. Leads to examples of what an agent can do by itself
+  ///
+  /// In en, this message translates to:
+  /// **'More ideas'**
+  String get routinesMoreIdeas;
 
   /// No description provided for @routinesUnable.
   ///
@@ -16833,6 +16905,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Result goes to'**
   String get routinesResultTo;
+
+  /// “It” is a routine, whose results the app announces with a notification
+  ///
+  /// In en, this message translates to:
+  /// **'Its results can’t reach you: notifications are off.'**
+  String get routinesUnheard;
+
+  /// Button: turns on the notifications that the sentence before it is about
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get routinesUnheardTurnOn;
 
   /// No description provided for @routinesModel.
   ///
@@ -18016,6 +18100,120 @@ abstract class Words {
   /// **'This example needs it'**
   String get routinesMayNeeded;
 
+  /// Below the name of something a routine may use, such as the calendar. The app has guessed it from the words of the task
+  ///
+  /// In en, this message translates to:
+  /// **'Your task probably needs it'**
+  String get routinesMayProbably;
+
+  /// “It” is the routine. Below “Choose what it may do”, as long as nothing is allowed
+  ///
+  /// In en, this message translates to:
+  /// **'So far it can’t see your calendar, email or messages.'**
+  String get routinesMayNothingYet;
+
+  /// Title of the question before a routine is saved. “It” is the routine. Below are switches such as “Calendar”
+  ///
+  /// In en, this message translates to:
+  /// **'What may it do by itself?'**
+  String get routinesNeedsTitle;
+
+  /// No description provided for @routinesNeedsText.
+  ///
+  /// In en, this message translates to:
+  /// **'The task seems to need this. Nobody can give permission while the routine runs.'**
+  String get routinesNeedsText;
+
+  /// About a service on the internet such as Notion, whose name stands above
+  ///
+  /// In en, this message translates to:
+  /// **'It reads there without asking you. What it may change there, you can choose in the routine.'**
+  String get routinesNeedsService;
+
+  /// Button: allows what is switched on above and adds the new routine
+  ///
+  /// In en, this message translates to:
+  /// **'Allow and add'**
+  String get routinesNeedsAdd;
+
+  /// Button: allows what is switched on above and saves the routine
+  ///
+  /// In en, this message translates to:
+  /// **'Allow and save'**
+  String get routinesNeedsSave;
+
+  /// Button: adds the new routine and allows nothing of what is listed above
+  ///
+  /// In en, this message translates to:
+  /// **'Add without'**
+  String get routinesNeedsAddWithout;
+
+  /// Button: saves the routine and allows nothing of what is listed above
+  ///
+  /// In en, this message translates to:
+  /// **'Save without'**
+  String get routinesNeedsSaveWithout;
+
+  /// Words and groups of words with commas between them. When one of them stands in a task that the user writes, the app asks whether the routine may see the calendar. Nobody sees them. Translate the idea, not the words: what people would write in your language, also without accents. They count as whole words; write * at the end or the beginning where endings or prefixes change, and on both sides where your language has no spaces between words. Leave out words that often mean something else.
+  ///
+  /// In en, this message translates to:
+  /// **'calendar, calendars, appointment, appointments, meeting, meetings, agenda, my schedule, my day, my week'**
+  String get routinesSignsCalendar;
+
+  /// Words and groups of words with commas between them. When one of them stands in a task that the user writes, the app asks whether the routine may see the list of reminders of the phone. “Remind me” does not mean that list. Nobody sees them. Translate the idea, not the words: what people would write in your language, also without accents. They count as whole words; write * at the end or the beginning where endings or prefixes change, and on both sides where your language has no spaces between words. Leave out words that often mean something else.
+  ///
+  /// In en, this message translates to:
+  /// **'my reminders, reminders list, my tasks, open tasks, task list, to-do list, my to-dos'**
+  String get routinesSignsReminders;
+
+  /// Words and groups of words with commas between them. When one of them stands in a task that the user writes, the app asks whether the routine may see the address book. Nobody sees them. Translate the idea, not the words: what people would write in your language, also without accents. They count as whole words; write * at the end or the beginning where endings or prefixes change, and on both sides where your language has no spaces between words. Leave out words that often mean something else.
+  ///
+  /// In en, this message translates to:
+  /// **'my contacts, address book, birthday, birthdays, phone number of'**
+  String get routinesSignsContacts;
+
+  /// Words and groups of words with commas between them. When one of them stands in a task that the user writes, the app asks whether the routine may find out where the phone is. Nobody sees them. Translate the idea, not the words: what people would write in your language, also without accents. They count as whole words; write * at the end or the beginning where endings or prefixes change, and on both sides where your language has no spaces between words. Leave out words that often mean something else.
+  ///
+  /// In en, this message translates to:
+  /// **'weather, forecast, umbrella, near me, nearby, around me, where I am, my location, traffic'**
+  String get routinesSignsLocation;
+
+  /// Words and groups of words with commas between them. When one of them stands in a task that the user writes, the app asks whether the routine may see health values. Nobody sees them. Translate the idea, not the words: what people would write in your language, also without accents. They count as whole words; write * at the end or the beginning where endings or prefixes change, and on both sides where your language has no spaces between words. Leave out words that often mean something else.
+  ///
+  /// In en, this message translates to:
+  /// **'my sleep, slept, heart rate, blood pressure, my weight, my health'**
+  String get routinesSignsHealth;
+
+  /// Words and groups of words with commas between them. When one of them stands in a task that the user writes, the app asks whether the routine may count steps. Nobody sees them. Translate the idea, not the words: what people would write in your language, also without accents. They count as whole words; write * at the end or the beginning where endings or prefixes change, and on both sides where your language has no spaces between words. Leave out words that often mean something else.
+  ///
+  /// In en, this message translates to:
+  /// **'my steps, steps today, steps I, how far I walked'**
+  String get routinesSignsSteps;
+
+  /// Words and groups of words with commas between them. When one of them stands in a task that the user writes, the app asks whether the routine may see photos. Nobody sees them. Translate the idea, not the words: what people would write in your language, also without accents. They count as whole words; write * at the end or the beginning where endings or prefixes change, and on both sides where your language has no spaces between words. Leave out words that often mean something else.
+  ///
+  /// In en, this message translates to:
+  /// **'my photos, latest photos, my pictures'**
+  String get routinesSignsPhotos;
+
+  /// Words and groups of words with commas between them. When one of them stands in a task that the user writes, the app asks whether the routine may read the notifications of other apps. Nobody sees them. Translate the idea, not the words: what people would write in your language, also without accents. They count as whole words; write * at the end or the beginning where endings or prefixes change, and on both sides where your language has no spaces between words. Leave out words that often mean something else.
+  ///
+  /// In en, this message translates to:
+  /// **'my notifications, notifications of other apps'**
+  String get routinesSignsNotifications;
+
+  /// Words and groups of words with commas between them. When one of them stands in a task that the user writes, the app asks whether the routine may read and send email. Nobody sees them. Translate the idea, not the words: what people would write in your language, also without accents. They count as whole words; write * at the end or the beginning where endings or prefixes change, and on both sides where your language has no spaces between words. Leave out words that often mean something else.
+  ///
+  /// In en, this message translates to:
+  /// **'email, emails, e-mail, e-mails, mail, mails, inbox, mailbox'**
+  String get routinesSignsMail;
+
+  /// Words and groups of words with commas between them. When one of them stands in a task that the user writes, the app asks whether the routine may write to others in a messenger. Nobody sees them. Translate the idea, not the words: what people would write in your language, also without accents. They count as whole words; write * at the end or the beginning where endings or prefixes change, and on both sides where your language has no spaces between words. Leave out words that often mean something else.
+  ///
+  /// In en, this message translates to:
+  /// **'message to, send a message, write to, WhatsApp, Telegram'**
+  String get routinesSignsMessages;
+
   /// Below something a routine may do, whose switch is on and cannot be changed here
   ///
   /// In en, this message translates to:
@@ -18123,6 +18321,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Change the routine'**
   String get routinesChange;
+
+  /// name is a routine, model is what an AI model is called
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” uses {model} now'**
+  String routinesModelChanged(String name, String model);
 
   /// What a routine may do without asking
   ///

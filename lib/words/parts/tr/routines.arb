@@ -36,8 +36,6 @@
   "routinesExampleBriefingPrompt": "Bana hava durumunu, randevularımı ve dünden kalanları söyle. En fazla on satır.",
   "routinesExampleReview": "Haftalık değerlendirme",
   "routinesExampleReviewPrompt": "Haftama bir bak: neleri bitirdim, neler hâlâ açık, sırada ne var.",
-  "routinesExamplePlants": "Bitkileri sulama",
-  "routinesExamplePlantsPrompt": "Bitkileri sulamamı hatırlat.",
   "routinesUnable": "{machine} rutin çalıştıramıyor",
   "routinesShowAll": "Tüm makineleri göster",
   "routinesStale": "{machine} yanıt vermiyor. Burada en son bildirdiği bilgiler görünüyor.",

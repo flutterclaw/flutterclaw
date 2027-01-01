@@ -2771,8 +2771,6 @@
   "routinesExampleBriefingPrompt": "Beri tahu saya cuaca, janji temu saya, dan yang tersisa dari kemarin. Paling banyak sepuluh baris.",
   "routinesExampleReview": "Tinjauan mingguan",
   "routinesExampleReviewPrompt": "Tinjau minggu saya: yang sudah selesai, yang belum selesai, dan yang berikutnya.",
-  "routinesExamplePlants": "Siram tanaman",
-  "routinesExamplePlantsPrompt": "Ingatkan saya menyiram tanaman.",
   "routinesUnable": "{machine} tidak bisa menjalankan rutinitas",
   "routinesShowAll": "Tampilkan semua mesin",
   "routinesStale": "{machine} tidak merespons. Ini yang terakhir diketahui.",

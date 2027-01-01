@@ -2771,8 +2771,6 @@
   "routinesExampleBriefingPrompt": "告诉我天气、我的日程安排和昨天遗留的事项。最多十行。",
   "routinesExampleReview": "每周回顾",
   "routinesExampleReviewPrompt": "回顾我这一周：完成了什么、还有什么未完成、接下来是什么。",
-  "routinesExamplePlants": "给植物浇水",
-  "routinesExamplePlantsPrompt": "提醒我给植物浇水。",
   "routinesUnable": "{machine} 无法运行定时任务",
   "routinesShowAll": "显示所有主机",
   "routinesStale": "{machine} 没有响应。以下是它上次提供的内容。",

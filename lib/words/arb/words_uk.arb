@@ -2771,8 +2771,6 @@
   "routinesExampleBriefingPrompt": "Розкажи мені про погоду, мої зустрічі та що лишилося з учора. Щонайбільше десять рядків.",
   "routinesExampleReview": "Тижневий огляд",
   "routinesExampleReviewPrompt": "Переглянь мій тиждень: що зроблено, що ще відкрите і що далі.",
-  "routinesExamplePlants": "Полити квіти",
-  "routinesExamplePlantsPrompt": "Нагадай мені полити квіти.",
   "routinesUnable": "{machine}: сценарії недоступні",
   "routinesShowAll": "Показати всі пристрої",
   "routinesStale": "{machine}: немає відповіді. Ось що відомо з останнього разу.",

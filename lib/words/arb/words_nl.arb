@@ -2771,8 +2771,6 @@
   "routinesExampleBriefingPrompt": "Vertel me het weer, mijn afspraken en wat er van gisteren is blijven liggen. Maximaal tien regels.",
   "routinesExampleReview": "Weekoverzicht",
   "routinesExampleReviewPrompt": "Kijk terug op mijn week: wat ik heb afgemaakt, wat nog openstaat en wat er komt.",
-  "routinesExamplePlants": "Planten water geven",
-  "routinesExamplePlantsPrompt": "Herinner me eraan de planten water te geven.",
   "routinesUnable": "{machine} kan geen routines uitvoeren",
   "routinesShowAll": "Alle machines tonen",
   "routinesStale": "{machine} antwoordt niet. Dit is wat er het laatst is gemeld.",

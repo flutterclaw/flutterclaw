@@ -2771,8 +2771,6 @@
   "routinesExampleBriefingPrompt": "मुझे मौसम, मेरी अपॉइंटमेंट और बीते कल के बचे हुए काम बताएँ। ज़्यादा से ज़्यादा दस लाइन।",
   "routinesExampleReview": "हफ़्ते का जायज़ा",
   "routinesExampleReviewPrompt": "मेरे हफ़्ते पर एक नज़र डालें: क्या पूरा हुआ, क्या बाकी है और आगे क्या है।",
-  "routinesExamplePlants": "पौधों को पानी",
-  "routinesExamplePlantsPrompt": "मुझे पौधों को पानी देने की याद दिलाएँ।",
   "routinesUnable": "{machine} पर रूटीन नहीं चल सकते",
   "routinesShowAll": "सभी मशीनें दिखाएँ",
   "routinesStale": "{machine} से जवाब नहीं आ रहा। यह उसकी आखिरी जानकारी है।",

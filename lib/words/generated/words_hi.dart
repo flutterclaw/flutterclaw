@@ -5506,6 +5506,10 @@ class WordsHi extends Words {
   String get chatNotify => 'मुझे बताएँ';
 
   @override
+  String get chatNotifyRoutine =>
+      'Get a notification when this routine has a result?';
+
+  @override
   String get chatSaveFile => 'फ़ाइलों में सेव करें';
 
   @override
@@ -10372,6 +10376,40 @@ class WordsHi extends Words {
       'मुझे मौसम, मेरी अपॉइंटमेंट और बीते कल के बचे हुए काम बताएँ। ज़्यादा से ज़्यादा दस लाइन।';
 
   @override
+  String get routinesExampleTomorrow => 'Tomorrow at a glance';
+
+  @override
+  String get routinesExampleTomorrowPrompt =>
+      'Tell me what is on tomorrow: my appointments with their times, what I should prepare, and the weather. At most eight lines.';
+
+  @override
+  String get routinesExampleNews => 'News about a topic';
+
+  @override
+  String get routinesExampleNewsPrompt =>
+      'Look on the web for news of the last day about my topic. Three lines, with links. If there is nothing new, send nothing.\n\nMy topic: ';
+
+  @override
+  String get routinesExampleNewsTopic => 'Write your topic at the end.';
+
+  @override
+  String get routinesExampleMail => 'Important email';
+
+  @override
+  String get routinesExampleMailPrompt =>
+      'Tell me about this email only if it is important: from a person I know, about money, or with a date I must not miss. One line for each. Otherwise send nothing.';
+
+  @override
+  String get routinesExampleMailConnect => 'Needs an email account';
+
+  @override
+  String get routinesExamplePage => 'Watch a page or a price';
+
+  @override
+  String get routinesExamplePagePrompt =>
+      'Tell me in one or two sentences what changed on this page. For a price, say the old one and the new one.';
+
+  @override
   String get routinesExampleReview => 'हफ़्ते का जायज़ा';
 
   @override
@@ -10379,11 +10417,14 @@ class WordsHi extends Words {
       'मेरे हफ़्ते पर एक नज़र डालें: क्या पूरा हुआ, क्या बाकी है और आगे क्या है।';
 
   @override
-  String get routinesExamplePlants => 'पौधों को पानी';
+  String get routinesExampleBills => 'Bills and renewals';
 
   @override
-  String get routinesExamplePlantsPrompt =>
-      'मुझे पौधों को पानी देने की याद दिलाएँ।';
+  String get routinesExampleBillsPrompt =>
+      'Look in my calendar, my reminders and my email for bills, subscriptions and contracts that are due or renew this month. A short list with dates and amounts.';
+
+  @override
+  String get routinesMoreIdeas => 'More ideas';
 
   @override
   String routinesUnable(String machine) {
@@ -10423,6 +10464,13 @@ class WordsHi extends Words {
 
   @override
   String get routinesResultTo => 'नतीजा कहाँ जाता है';
+
+  @override
+  String get routinesUnheard =>
+      'Its results can’t reach you: notifications are off.';
+
+  @override
+  String get routinesUnheardTurnOn => 'Turn on';
 
   @override
   String get routinesModel => 'मॉडल';
@@ -11237,6 +11285,75 @@ class WordsHi extends Words {
   String get routinesMayNeeded => 'इस उदाहरण के लिए यह ज़रूरी है';
 
   @override
+  String get routinesMayProbably => 'Your task probably needs it';
+
+  @override
+  String get routinesMayNothingYet =>
+      'So far it can’t see your calendar, email or messages.';
+
+  @override
+  String get routinesNeedsTitle => 'What may it do by itself?';
+
+  @override
+  String get routinesNeedsText =>
+      'The task seems to need this. Nobody can give permission while the routine runs.';
+
+  @override
+  String get routinesNeedsService =>
+      'It reads there without asking you. What it may change there, you can choose in the routine.';
+
+  @override
+  String get routinesNeedsAdd => 'Allow and add';
+
+  @override
+  String get routinesNeedsSave => 'Allow and save';
+
+  @override
+  String get routinesNeedsAddWithout => 'Add without';
+
+  @override
+  String get routinesNeedsSaveWithout => 'Save without';
+
+  @override
+  String get routinesSignsCalendar =>
+      'calendar, calendars, appointment, appointments, meeting, meetings, agenda, my schedule, my day, my week';
+
+  @override
+  String get routinesSignsReminders =>
+      'my reminders, reminders list, my tasks, open tasks, task list, to-do list, my to-dos';
+
+  @override
+  String get routinesSignsContacts =>
+      'my contacts, address book, birthday, birthdays, phone number of';
+
+  @override
+  String get routinesSignsLocation =>
+      'weather, forecast, umbrella, near me, nearby, around me, where I am, my location, traffic';
+
+  @override
+  String get routinesSignsHealth =>
+      'my sleep, slept, heart rate, blood pressure, my weight, my health';
+
+  @override
+  String get routinesSignsSteps =>
+      'my steps, steps today, steps I, how far I walked';
+
+  @override
+  String get routinesSignsPhotos => 'my photos, latest photos, my pictures';
+
+  @override
+  String get routinesSignsNotifications =>
+      'my notifications, notifications of other apps';
+
+  @override
+  String get routinesSignsMail =>
+      'email, emails, e-mail, e-mails, mail, mails, inbox, mailbox';
+
+  @override
+  String get routinesSignsMessages =>
+      'message to, send a message, write to, WhatsApp, Telegram';
+
+  @override
   String get routinesMayByRule => 'सभी एजेंटों का एक नियम इसकी अनुमति देता है।';
 
   @override
@@ -11304,6 +11421,11 @@ class WordsHi extends Words {
 
   @override
   String get routinesChange => 'रूटीन बदलें';
+
+  @override
+  String routinesModelChanged(String name, String model) {
+    return '“$name” uses $model now';
+  }
 
   @override
   String get routinesMayNone => 'कुछ नहीं';

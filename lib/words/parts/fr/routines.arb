@@ -36,8 +36,6 @@
   "routinesExampleBriefingPrompt": "Donne-moi la météo, mes rendez-vous et ce qui reste d’hier. Dix lignes au maximum.",
   "routinesExampleReview": "Bilan de la semaine",
   "routinesExampleReviewPrompt": "Fais le bilan de ma semaine : ce que j’ai terminé, ce qui reste à faire et ce qui vient ensuite.",
-  "routinesExamplePlants": "Arroser les plantes",
-  "routinesExamplePlantsPrompt": "Rappelle-moi d’arroser les plantes.",
   "routinesUnable": "{machine} ne peut pas exécuter de routines",
   "routinesShowAll": "Afficher toutes les machines",
   "routinesStale": "{machine} ne répond pas. Voici ses dernières informations.",

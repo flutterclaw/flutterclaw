@@ -2771,8 +2771,6 @@
   "routinesExampleBriefingPrompt": "Me diga a previsão do tempo, meus compromissos e o que ficou de ontem. No máximo dez linhas.",
   "routinesExampleReview": "Balanço da semana",
   "routinesExampleReviewPrompt": "Relembre minha semana: o que terminei, o que ainda está em aberto e o que vem a seguir.",
-  "routinesExamplePlants": "Regar as plantas",
-  "routinesExamplePlantsPrompt": "Me lembre de regar as plantas.",
   "routinesUnable": "{machine} não consegue executar rotinas",
   "routinesShowAll": "Mostrar todas as máquinas",
   "routinesStale": "{machine} não está respondendo. Isto é o que foi informado por último.",

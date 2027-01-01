@@ -36,8 +36,6 @@
   "routinesExampleBriefingPrompt": "أخبرني بحالة الطقس ومواعيدي وما بقي من أمس. عشرة أسطر على الأكثر.",
   "routinesExampleReview": "مراجعة أسبوعية",
   "routinesExampleReviewPrompt": "راجِع أسبوعي: ما أنجزته، وما لم يكتمل بعد، وما يأتي بعد ذلك.",
-  "routinesExamplePlants": "سقي النباتات",
-  "routinesExamplePlantsPrompt": "ذكّرني بسقي النباتات.",
   "routinesUnable": "لا يستطيع {machine} تشغيل الروتينات",
   "routinesShowAll": "عرض كل الأجهزة",
   "routinesStale": "لا يرد {machine}. هذا آخر ما ذكره.",

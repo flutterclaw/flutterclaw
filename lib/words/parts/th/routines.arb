@@ -36,8 +36,6 @@
   "routinesExampleBriefingPrompt": "บอกสภาพอากาศ นัดหมาย และสิ่งที่ค้างจากเมื่อวาน ไม่เกินสิบบรรทัด",
   "routinesExampleReview": "ทบทวนประจำสัปดาห์",
   "routinesExampleReviewPrompt": "ทบทวนสัปดาห์ของฉัน ว่าทำอะไรเสร็จแล้ว อะไรยังค้าง และต่อไปมีอะไร",
-  "routinesExamplePlants": "รดน้ำต้นไม้",
-  "routinesExamplePlantsPrompt": "เตือนฉันให้รดน้ำต้นไม้",
   "routinesUnable": "{machine} เรียกใช้กิจวัตรไม่ได้",
   "routinesShowAll": "แสดงทุกเครื่อง",
   "routinesStale": "{machine} ไม่ตอบสนอง นี่คือข้อมูลล่าสุดที่ได้รับ",

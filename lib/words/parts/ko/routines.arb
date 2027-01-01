@@ -36,8 +36,6 @@
   "routinesExampleBriefingPrompt": "날씨, 내 약속, 어제 남은 일을 알려 줘. 열 줄 이내로.",
   "routinesExampleReview": "한 주 돌아보기",
   "routinesExampleReviewPrompt": "이번 주를 돌아보고 끝낸 일, 아직 남은 일, 다음에 할 일을 알려 줘.",
-  "routinesExamplePlants": "화분에 물 주기",
-  "routinesExamplePlantsPrompt": "화분에 물 주라고 알려 줘.",
   "routinesUnable": "{machine}에서는 루틴을 실행할 수 없어요",
   "routinesShowAll": "모든 머신 보기",
   "routinesStale": "{machine}의 응답이 없어요. 마지막으로 받은 내용이에요.",

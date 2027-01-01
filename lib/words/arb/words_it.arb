@@ -2771,8 +2771,6 @@
   "routinesExampleBriefingPrompt": "Dimmi il meteo, i miei appuntamenti e cosa è rimasto da ieri. Al massimo dieci righe.",
   "routinesExampleReview": "Bilancio settimanale",
   "routinesExampleReviewPrompt": "Ripercorri la mia settimana: cosa ho finito, cosa è ancora aperto e cosa viene dopo.",
-  "routinesExamplePlants": "Annaffiare le piante",
-  "routinesExamplePlantsPrompt": "Ricordami di annaffiare le piante.",
   "routinesUnable": "{machine} non può eseguire routine",
   "routinesShowAll": "Mostra tutte le macchine",
   "routinesStale": "{machine} non risponde. Questo è ciò che ha comunicato per ultimo.",

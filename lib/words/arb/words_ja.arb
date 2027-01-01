@@ -2771,8 +2771,6 @@
   "routinesExampleBriefingPrompt": "今日の天気、予定、昨日やり残したことを教えてください。10行以内でお願いします。",
   "routinesExampleReview": "週の振り返り",
   "routinesExampleReviewPrompt": "今週を振り返ってください。終わったこと、まだ残っていること、次にやることを教えてください。",
-  "routinesExamplePlants": "植物の水やり",
-  "routinesExamplePlantsPrompt": "植物に水をやるようにリマインドしてください。",
   "routinesUnable": "{machine}はルーティンを実行できません",
   "routinesShowAll": "すべてのマシンを表示",
   "routinesStale": "{machine}から応答がありません。最後に受け取った内容を表示しています。",

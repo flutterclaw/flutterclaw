@@ -39,6 +39,10 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   once, and the notification opens the page for it. It no longer pauses because the AI provider is busy or cannot be reached, goes on
   where it was when it failed halfway, so that nothing is sent twice, and tells you in the chat that waits for the result when it
   did not work. You can answer what a routine sent you, in the same chat, and the agent knows what you mean.
+- **A routine asks for what it needs.** When the task of a new routine needs your calendar, your email or something else it may
+  not use yet, the app asks once, and says what each of them means. More ideas to begin with, such as tomorrow at a glance, important
+  email or a page to watch, stand in every new routine. When one fails, its page leads to what helps first: the account that refused,
+  where to add credit, or another model. And the app says when its results cannot reach you.
 - **An agent that knows its app.** It tells you where a setting is and what to check when something does not work. It looks
   into earlier chats before it asks you again, and finds them also when only some of the words match. `/stop` and `/new` end the
   helpers of that chat as well, and when a helper ends early, the agent knows why.

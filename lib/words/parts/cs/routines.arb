@@ -36,8 +36,6 @@
   "routinesExampleBriefingPrompt": "Řekni mi, jaké je počasí, jaké mám schůzky a co zbylo ze včerejška. Nejvýše deset řádků.",
   "routinesExampleReview": "Týdenní ohlédnutí",
   "routinesExampleReviewPrompt": "Ohlédni se za mým týdnem: co je hotové, co je ještě otevřené a co přijde dál.",
-  "routinesExamplePlants": "Zalít květiny",
-  "routinesExamplePlantsPrompt": "Připomeň mi zalít květiny.",
   "routinesUnable": "{machine} neumí spouštět rutiny",
   "routinesShowAll": "Zobrazit vše",
   "routinesStale": "{machine} neodpovídá. Toto je poslední známý stav.",

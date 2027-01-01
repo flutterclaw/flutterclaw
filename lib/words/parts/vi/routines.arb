@@ -36,8 +36,6 @@
   "routinesExampleBriefingPrompt": "Cho tôi biết thời tiết, lịch hẹn của tôi và những việc còn dở từ hôm qua. Tối đa mười dòng.",
   "routinesExampleReview": "Tổng kết tuần",
   "routinesExampleReviewPrompt": "Nhìn lại tuần của tôi: tôi đã làm xong gì, còn gì dở dang và sắp tới có gì.",
-  "routinesExamplePlants": "Tưới cây",
-  "routinesExamplePlantsPrompt": "Nhắc tôi tưới cây.",
   "routinesUnable": "{machine} không chạy được việc tự động",
   "routinesShowAll": "Hiện mọi máy",
   "routinesStale": "{machine} không phản hồi. Đây là thông tin gần nhất.",

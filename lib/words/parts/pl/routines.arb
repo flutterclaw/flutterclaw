@@ -36,8 +36,6 @@
   "routinesExampleBriefingPrompt": "Podaj mi pogodę, moje spotkania i to, co zostało z wczoraj. Najwyżej dziesięć wierszy.",
   "routinesExampleReview": "Przegląd tygodnia",
   "routinesExampleReviewPrompt": "Podsumuj mój tydzień: co jest skończone, co jeszcze czeka i co dalej.",
-  "routinesExamplePlants": "Podlewanie roślin",
-  "routinesExamplePlantsPrompt": "Przypomnij mi o podlaniu roślin.",
   "routinesUnable": "{machine} nie może uruchamiać rutyn",
   "routinesShowAll": "Pokaż wszystkie maszyny",
   "routinesStale": "{machine} nie odpowiada. To ostatnie, co przekazała ta maszyna.",

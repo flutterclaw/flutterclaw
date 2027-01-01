@@ -5563,6 +5563,10 @@ class WordsCs extends Words {
   String get chatNotify => 'Upozornit mě';
 
   @override
+  String get chatNotifyRoutine =>
+      'Get a notification when this routine has a result?';
+
+  @override
   String get chatSaveFile => 'Uložit do souborů';
 
   @override
@@ -10449,6 +10453,40 @@ class WordsCs extends Words {
       'Řekni mi, jaké je počasí, jaké mám schůzky a co zbylo ze včerejška. Nejvýše deset řádků.';
 
   @override
+  String get routinesExampleTomorrow => 'Tomorrow at a glance';
+
+  @override
+  String get routinesExampleTomorrowPrompt =>
+      'Tell me what is on tomorrow: my appointments with their times, what I should prepare, and the weather. At most eight lines.';
+
+  @override
+  String get routinesExampleNews => 'News about a topic';
+
+  @override
+  String get routinesExampleNewsPrompt =>
+      'Look on the web for news of the last day about my topic. Three lines, with links. If there is nothing new, send nothing.\n\nMy topic: ';
+
+  @override
+  String get routinesExampleNewsTopic => 'Write your topic at the end.';
+
+  @override
+  String get routinesExampleMail => 'Important email';
+
+  @override
+  String get routinesExampleMailPrompt =>
+      'Tell me about this email only if it is important: from a person I know, about money, or with a date I must not miss. One line for each. Otherwise send nothing.';
+
+  @override
+  String get routinesExampleMailConnect => 'Needs an email account';
+
+  @override
+  String get routinesExamplePage => 'Watch a page or a price';
+
+  @override
+  String get routinesExamplePagePrompt =>
+      'Tell me in one or two sentences what changed on this page. For a price, say the old one and the new one.';
+
+  @override
   String get routinesExampleReview => 'Týdenní ohlédnutí';
 
   @override
@@ -10456,10 +10494,14 @@ class WordsCs extends Words {
       'Ohlédni se za mým týdnem: co je hotové, co je ještě otevřené a co přijde dál.';
 
   @override
-  String get routinesExamplePlants => 'Zalít květiny';
+  String get routinesExampleBills => 'Bills and renewals';
 
   @override
-  String get routinesExamplePlantsPrompt => 'Připomeň mi zalít květiny.';
+  String get routinesExampleBillsPrompt =>
+      'Look in my calendar, my reminders and my email for bills, subscriptions and contracts that are due or renew this month. A short list with dates and amounts.';
+
+  @override
+  String get routinesMoreIdeas => 'More ideas';
 
   @override
   String routinesUnable(String machine) {
@@ -10499,6 +10541,13 @@ class WordsCs extends Words {
 
   @override
   String get routinesResultTo => 'Kam jde výsledek';
+
+  @override
+  String get routinesUnheard =>
+      'Its results can’t reach you: notifications are off.';
+
+  @override
+  String get routinesUnheardTurnOn => 'Turn on';
 
   @override
   String get routinesModel => 'Model';
@@ -11333,6 +11382,75 @@ class WordsCs extends Words {
   String get routinesMayNeeded => 'Tento příklad to potřebuje';
 
   @override
+  String get routinesMayProbably => 'Your task probably needs it';
+
+  @override
+  String get routinesMayNothingYet =>
+      'So far it can’t see your calendar, email or messages.';
+
+  @override
+  String get routinesNeedsTitle => 'What may it do by itself?';
+
+  @override
+  String get routinesNeedsText =>
+      'The task seems to need this. Nobody can give permission while the routine runs.';
+
+  @override
+  String get routinesNeedsService =>
+      'It reads there without asking you. What it may change there, you can choose in the routine.';
+
+  @override
+  String get routinesNeedsAdd => 'Allow and add';
+
+  @override
+  String get routinesNeedsSave => 'Allow and save';
+
+  @override
+  String get routinesNeedsAddWithout => 'Add without';
+
+  @override
+  String get routinesNeedsSaveWithout => 'Save without';
+
+  @override
+  String get routinesSignsCalendar =>
+      'calendar, calendars, appointment, appointments, meeting, meetings, agenda, my schedule, my day, my week';
+
+  @override
+  String get routinesSignsReminders =>
+      'my reminders, reminders list, my tasks, open tasks, task list, to-do list, my to-dos';
+
+  @override
+  String get routinesSignsContacts =>
+      'my contacts, address book, birthday, birthdays, phone number of';
+
+  @override
+  String get routinesSignsLocation =>
+      'weather, forecast, umbrella, near me, nearby, around me, where I am, my location, traffic';
+
+  @override
+  String get routinesSignsHealth =>
+      'my sleep, slept, heart rate, blood pressure, my weight, my health';
+
+  @override
+  String get routinesSignsSteps =>
+      'my steps, steps today, steps I, how far I walked';
+
+  @override
+  String get routinesSignsPhotos => 'my photos, latest photos, my pictures';
+
+  @override
+  String get routinesSignsNotifications =>
+      'my notifications, notifications of other apps';
+
+  @override
+  String get routinesSignsMail =>
+      'email, emails, e-mail, e-mails, mail, mails, inbox, mailbox';
+
+  @override
+  String get routinesSignsMessages =>
+      'message to, send a message, write to, WhatsApp, Telegram';
+
+  @override
   String get routinesMayByRule => 'Povoluje to pravidlo pro všechny agenty.';
 
   @override
@@ -11400,6 +11518,11 @@ class WordsCs extends Words {
 
   @override
   String get routinesChange => 'Upravit rutinu';
+
+  @override
+  String routinesModelChanged(String name, String model) {
+    return '“$name” uses $model now';
+  }
 
   @override
   String get routinesMayNone => 'Nic';

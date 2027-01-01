@@ -36,8 +36,6 @@
   "routinesExampleBriefingPrompt": "Расскажи, какая погода, какие у меня встречи и что осталось со вчерашнего дня. Не больше десяти строк.",
   "routinesExampleReview": "Обзор недели",
   "routinesExampleReviewPrompt": "Подведи итоги моей недели: что сделано, что осталось и что дальше.",
-  "routinesExamplePlants": "Полив цветов",
-  "routinesExamplePlantsPrompt": "Напомни мне полить цветы.",
   "routinesUnable": "{machine}: сценарии здесь не запускаются",
   "routinesShowAll": "Показать все устройства",
   "routinesStale": "{machine} не отвечает. Показаны последние полученные данные.",
