@@ -76,6 +76,16 @@ void main() {
     expect(find.textContaining(words.servicesNeedsKey), findsOneWidget);
   });
 
+  testWidgets('one that is on is never called off', (tester) async {
+    final app = _app();
+    app.thisPhone.services.all.value = [
+      _server(app, 'notion').copyWith(state: McpConnectionState.off),
+    ];
+    await app.pump(tester, at: _list, look: tall);
+    expect(find.textContaining(words.servicesNotYet), findsOneWidget);
+    expect(find.textContaining(words.servicesOff), findsNothing);
+  });
+
   testWidgets('with none there is one thing to do', (tester) async {
     final app = TestApp();
     await app.pump(tester, at: _list, look: tall);

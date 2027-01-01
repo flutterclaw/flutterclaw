@@ -9,6 +9,8 @@
   "servicesText": "Your agents can use the tools of these services. What they send to one leaves this phone.",
   "servicesOff": "Off",
   "@servicesOff": {"description": "State of a service that was turned off"},
+  "servicesNotYet": "Not connected yet",
+  "@servicesNotYet": {"description": "State of a service that is turned on and was never reached"},
   "servicesConnecting": "Connecting…",
   "servicesReady": "{count, plural, =0{Connected} one{Connected · 1 tool} other{Connected · {count} tools}}",
   "@servicesReady": {"placeholders": {"count": {"type": "int"}}},

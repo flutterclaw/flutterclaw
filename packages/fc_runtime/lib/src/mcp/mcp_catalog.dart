@@ -46,10 +46,12 @@ final class StoredTools {
       now.difference(listedAt) > ttl || now.isBefore(listedAt);
 }
 
+/// What is known about the servers without asking them.
 final class McpCatalog {
   McpCatalog(this._kernel);
 
   static const String _prefix = 'mcp.tools.';
+  static const String _loginPrefix = 'mcp.wants_login.';
 
   final Kernel _kernel;
   final Map<String, StoredTools> _cache = {};
@@ -99,6 +101,18 @@ final class McpCatalog {
   void forget(String server) {
     _cache.remove(server);
     _kernel.storage.write('$_prefix$server', null);
+    _kernel.storage.write('$_loginPrefix$server', null);
+  }
+
+  /// Whether [server] wanted a login that it did not get when it was asked last.
+  /// It is stored, because its tools are still known after a restart, and alone
+  /// they would look as if it worked.
+  bool wantsLogin(String server, String identity) =>
+      _kernel.storage.read('$_loginPrefix$server') == identity;
+
+  void noteLogin(String server, String identity, {required bool isWanted}) {
+    if (wantsLogin(server, identity) == isWanted) return;
+    _kernel.storage.write('$_loginPrefix$server', isWanted ? identity : null);
   }
 
   /// Takes keys out of the addresses that lists were stored with. Those that are

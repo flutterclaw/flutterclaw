@@ -15,7 +15,7 @@ extension ServiceWords on Words {
   /// One line about how a service is doing.
   String serviceState(McpServer service) => switch (service.state) {
     _ when !service.isEnabled => servicesOff,
-    McpConnectionState.off => servicesOff,
+    McpConnectionState.off => servicesNotYet,
     McpConnectionState.connecting => switch (service.step) {
       McpStep.installing => servicesInstalling,
       McpStep.starting => servicesStarting,
