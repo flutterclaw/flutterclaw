@@ -175,7 +175,8 @@ final class WriteFileTool extends Tool
               ? '$shown changed since you read it, so nothing was written. '
                     'Read it again and merge the changes, or use patch.'
               : '$shown exists and you have not read all of it, so nothing was '
-                    'written. Read it first, or use patch to change a part.',
+                    'written. ${_howToRead(ledger.nextToRead(resolved, old))}, '
+                    'or use patch to change a part.',
         );
       }
       before = looksBinary(old) ? null : TextFile.decode(old)?.text;
@@ -209,6 +210,12 @@ final class WriteFileTool extends Tool
       }),
     );
   }
+
+  static String _howToRead(({int line, int column})? next) => switch (next) {
+    null => 'Read it first',
+    (:final line, column: 1) => 'Read on with offset=$line',
+    (:final line, :final column) => 'Read on with offset=$line, column=$column',
+  };
 
   /// [content] at the end of [file], on lines of its own.
   static TextFile _added(TextFile file, String content) {

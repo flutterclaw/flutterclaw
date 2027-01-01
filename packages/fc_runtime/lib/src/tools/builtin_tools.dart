@@ -27,6 +27,7 @@ import 'net/safe_http.dart';
 import 'pipeline/result_shaper.dart';
 import 'policy/session_state.dart';
 import 'terminal/background_jobs.dart';
+import 'terminal/job_watch.dart';
 import 'terminal/process_tool.dart';
 import 'terminal/terminal_tool.dart';
 import 'web/http_request_tool.dart';
@@ -40,12 +41,13 @@ List<Tool> builtInTools(
   required ToolSessionStates states,
   required ResultShaper shaper,
   required SafeHttp http,
+  required BackgroundJobs jobs,
+  required JobWatch watch,
   required DeferredTools deferred,
   required ListedTools listed,
   required bool Function(Tool tool, JsonMap arguments, ToolContext context)
   mayLookAt,
 }) {
-  final jobs = BackgroundJobs(kernel);
   final home = HomeHosts.of(kernel);
   return [
     ReadFileTool(kernel, states, shaper),
@@ -73,7 +75,7 @@ List<Tool> builtInTools(
     VisionTool(kernel, http),
     ImageGenerateTool(kernel, http),
     TextToSpeechTool(kernel),
-    TerminalTool(kernel, jobs, shaper),
+    TerminalTool(kernel, jobs, watch, shaper),
     ProcessTool(kernel, jobs),
     ToolSearchTool(deferred, listed),
     ToolDescribeTool(deferred, listed),

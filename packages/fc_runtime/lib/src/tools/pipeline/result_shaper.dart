@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../text_window.dart';
+import '../tool_traits.dart';
 import 'spill_store.dart';
 import 'untrusted.dart';
 
@@ -49,7 +50,7 @@ final class ResultShaper {
     bool isRepetition = false,
   }) {
     var text = result.text;
-    if (result.isError) {
+    if (result.isError && tool is! FitsItsFailures) {
       text = middleCut(text, maxErrorChars);
     } else if (isRepetition && text.length >= _worthReplacing) {
       text =
@@ -100,7 +101,9 @@ final class ResultShaper {
         'This tool result was too large (${text.length} characters).\n'
         'Full output saved to: $path\n'
         'Use the read_file tool with offset and limit to read specific parts of '
-        'it. Do not request the same data again.\n\n'
+        'it. Do not request the same data again.'
+        '${hasLongLines(text) ? ' Lines of more than $maxLineLength characters go on in the next one.' : ''}'
+        '\n\n'
         'Preview (first ${head.length} characters):\n$head\n...\n'
         'End (last ${tail.length} characters):\n$tail\n'
         '</persisted-output>';

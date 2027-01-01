@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_daemon/fc_daemon.dart';
-import 'package:fc_runtime/fc_runtime.dart' show WebSecrets;
+import 'package:fc_runtime/fc_runtime.dart' show ToolResult, WebSecrets;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/local/node/web_search.dart';
 import 'package:flutterclaw/local/this_phone.dart';
@@ -36,6 +36,31 @@ void main() {
       SearchService.brave: WebSecrets.brave,
       SearchService.tavily: WebSecrets.tavily,
     });
+  });
+
+  test('a service that another one had to stand in for does not work', () {
+    const results = {
+      'results': [<String, Object?>{}],
+    };
+    expect(
+      NodeWebSearch.resultsIn(const ToolResult(text: '1. A', data: results)),
+      1,
+    );
+    expect(
+      () => NodeWebSearch.resultsIn(
+        const ToolResult(
+          text: '1. A',
+          data: {...results, 'problem': 'limitReached'},
+        ),
+      ),
+      throwsA(
+        isA<Trouble>().having(
+          (trouble) => trouble.reason,
+          'reason',
+          'limitReached',
+        ),
+      ),
+    );
   });
 
   test('keys, the choice and the server outlive the app', () async {

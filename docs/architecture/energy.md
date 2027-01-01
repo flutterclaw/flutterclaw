@@ -281,6 +281,9 @@ program computes, a core of the processor. So it is on only when somebody needs 
   [held](#an-iphone-behind-other-apps) behind other apps is awake all the time.
 - When nothing holds the app any more, everything in the machine is ended, its disk is written and it is switched off
   before iOS suspends the app (`Leases.onFree`). A process that a command left in the background ends with it.
+- A command in the background has no lease, unless the agent asked to hear of its end. Then it has one until it ends, for
+  two hours at most and for two commands at a time, on every phone. On an iPhone that is not held such a lease lasts about half a minute
+  after the app has left the screen; the command ends with it, and the agent hears of that when the app is back.
 - An installation asks for the same time of its own as a turn that the user started with a tap. If iOS ends it all the same, it
   goes on when the app is on the screen again; what was downloaded is still there.
 - The machine has 256 MB, or 512 MB to 1 GB on an iPhone with at least 8 or 12 GB. What it uses counts as memory of the app.

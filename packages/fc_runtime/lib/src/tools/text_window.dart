@@ -1,5 +1,36 @@
 import 'package:fc_core/fc_core.dart' show Phrases;
 
+/// The longest line a model is shown without asking for more of it. What is
+/// longer is data or code for machines, and would fill a page by itself.
+const int maxLineLength = 2000;
+
+bool hasLongLines(String text) =>
+    text.split('\n').any((line) => line.length > maxLineLength);
+
+/// [text] with the rest of every line over [maxLineLength] on further lines, so
+/// that all of it can be read in pages of lines. Nothing is left out.
+String foldLongLines(String text) {
+  final out = StringBuffer();
+  for (final (index, line) in text.split('\n').indexed) {
+    if (index > 0) out.write('\n');
+    var rest = line;
+    while (rest.length > maxLineLength) {
+      final piece = _untilGap(safeHead(rest, maxLineLength));
+      out.writeln(piece);
+      rest = rest.substring(piece.length);
+    }
+    out.write(rest);
+  }
+  return out.toString();
+}
+
+/// [piece] up to the last place between two words or values near its end, if
+/// there is one: a search finds only what is whole.
+String _untilGap(String piece) {
+  final gap = piece.lastIndexOf(RegExp(r'[\s,;}\]>]'));
+  return gap < piece.length * 3 ~/ 4 ? piece : piece.substring(0, gap + 1);
+}
+
 /// Shortens text without cutting a character in two. A lone half of a surrogate
 /// pair makes some providers reject the whole request.
 String safeHead(String text, int maxLength) {

@@ -32,6 +32,8 @@ import 'pipeline/tool_executor.dart';
 import 'policy/named_tools.dart';
 import 'policy/session_state.dart';
 import 'policy/tool_policy.dart';
+import 'terminal/background_jobs.dart';
+import 'terminal/job_watch.dart';
 import 'tool_traits.dart';
 import 'words_of_user.dart';
 
@@ -53,6 +55,8 @@ final class LocalTools implements ToolService, ToolBox {
   late final ResultShaper _shaper = ResultShaper(_kernel);
   late final GivenAddresses _given = GivenAddresses(_kernel, _toolsFor);
   late final ToolPolicy _policy = ToolPolicy(_kernel, _states, _given);
+  late final BackgroundJobs _jobs = BackgroundJobs(_kernel);
+  late final JobWatch _watch = JobWatch(_kernel, _jobs);
   late final NamedTools _named = NamedTools(_kernel);
   late final ToolExecutor _executor = ToolExecutor(
     _kernel,
@@ -66,6 +70,8 @@ final class LocalTools implements ToolService, ToolBox {
       states: _states,
       shaper: _shaper,
       http: _http,
+      jobs: _jobs,
+      watch: _watch,
       deferred: _deferredFor,
       listed: _listedFor,
       mayLookAt: _policy.mayLookAt,
@@ -88,6 +94,7 @@ final class LocalTools implements ToolService, ToolBox {
   /// that used them is over. Everything else works without it.
   void start() {
     _completeRoutines();
+    _watch.start();
     _hostChanges ??= _kernel.host.tools.changes.listen((_) {
       _completeRoutines();
       _kernel.toolsChanged();
@@ -115,6 +122,7 @@ final class LocalTools implements ToolService, ToolBox {
     _hostChanges = null;
     await _turnEnds?.cancel();
     _turnEnds = null;
+    await _watch.close();
     _http.close();
     await Future.wait([..._invocations]);
     final turns = [..._hostTurns];

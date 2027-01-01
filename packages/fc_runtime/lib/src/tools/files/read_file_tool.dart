@@ -19,6 +19,7 @@ import '../tool_traits.dart';
 import 'content_type.dart';
 import 'documents/document_problem.dart';
 import 'documents/document_text.dart';
+import 'file_ledger.dart';
 import 'text_decoding.dart';
 import 'workspace_files.dart';
 
@@ -29,7 +30,9 @@ final class ReadFileTool extends Tool
   ReadFileTool(this._kernel, this._states, this._shaper);
 
   static const int _maxLines = 2000;
-  static const int _maxLineLength = 2000;
+
+  /// Of a line the model asks for more of.
+  static const int _maxPartLength = 20000;
   static const int _maxImageBytes = 15 * 1024 * 1024;
   static const int _maxEntries = 1000;
 
@@ -44,13 +47,18 @@ final class ReadFileTool extends Tool
         'Read a text file with line numbers, the text of an Office document '
         '(docx, xlsx, pptx, odt, ods, epub, rtf), look at an image, or list a '
         'directory. Use this instead of cat, head, tail or ls. Lines are '
-        "'NUMBER|TEXT'. Long files come in pages; go on with offset.",
+        "'NUMBER|TEXT'. Long files come in pages; go on with offset, and in a "
+        'long line with column.',
     parameters: schema(
       {
         'path': text('File or directory, relative to the workspace.'),
         'offset': integer(
           'First line to read, from 1; a negative number reads the last lines.',
           fallback: 1,
+        ),
+        'column': integer(
+          'First character to read of the line at offset, from 1.',
+          min: 1,
         ),
         'limit': integer('Most lines to read.', max: _maxLines, fallback: 2000),
       },
@@ -139,7 +147,7 @@ final class ReadFileTool extends Tool
           ? null
           : 'This file is stored as ${decoded.encoding}, so it cannot be '
                 'edited with patch. Write a new one instead.',
-      onShown: (first, last, count) => _states
+      onShown: (first, last, count, parts) => _states
           .of(context.sessionId)
           .files
           .sawLines(
@@ -148,6 +156,7 @@ final class ReadFileTool extends Tool
             first: first,
             last: last,
             lineCount: count,
+            parts: parts,
           ),
     );
   }
@@ -171,10 +180,11 @@ final class ReadFileTool extends Tool
     JsonMap arguments,
     ToolContext context, {
     String? note,
-    void Function(int first, int last, int count)? onShown,
+    void Function(int first, int last, int count, List<SeenPart> parts)?
+    onShown,
   }) {
     if (text.trim().isEmpty) {
-      onShown?.call(1, 0, 0);
+      onShown?.call(1, 0, 0, const []);
       return ToolResult(text: '$path is empty.', summary: path);
     }
     final lines = text.replaceAll('\r\n', '\n').split('\n');
@@ -186,28 +196,48 @@ final class ReadFileTool extends Tool
     if (first > count) {
       throw ToolFailure('$path has only $count lines.');
     }
+    final column = arguments.integer('column');
+    if (column != null && column > max(1, lines[first - 1].length)) {
+      throw ToolFailure(
+        'Line $first of $path has only ${lines[first - 1].length} characters.',
+      );
+    }
     final budget = min(_shaper.budgetFor(context.agentId), 100000);
     final out = StringBuffer();
+    final parts = <SeenPart>[];
     var last = first - 1;
-    var isCut = false;
-    while (last < count && last - first + 1 < limit) {
-      var line = lines[last];
-      if (line.length > _maxLineLength) {
-        isCut = true;
-        line =
-            '${safeHead(line, _maxLineLength)}… '
-            '[${line.length - _maxLineLength} more characters in this line]';
-      }
-      if (out.isNotEmpty && out.length + line.length + 10 > budget) break;
-      out.writeln('${last + 1}|$line');
+    var goesOn = false;
+    while (last < count && last - first + 1 < limit && !goesOn) {
+      final line = lines[last];
+      final isAsked = column != null && last == first - 1;
+      final shown = isAsked
+          ? safeHead(_from(line, column), min(_maxPartLength, budget ~/ 2))
+          : safeHead(line, maxLineLength);
+      final from = isAsked ? line.length - _from(line, column).length : 0;
+      final to = from + shown.length;
+      final rest = line.length - to;
+      // Whoever asks for a part wants the next one before the lines after it.
+      goesOn = isAsked && rest > 0;
+      final text = [
+        if (from > 0) '…',
+        shown,
+        if (rest > 0)
+          '… [$rest more characters in this line. Read on with '
+              'offset=${last + 1}, column=${to + 1}.]',
+      ].join();
+      if (out.isNotEmpty && out.length + text.length + 10 > budget) break;
+      out.writeln('${last + 1}|$text');
       last++;
+      if (shown.length < line.length) {
+        parts.add((line: last, from: from + 1, to: to, length: line.length));
+      }
     }
-    if (!isCut) onShown?.call(first, last, count);
-    if (last < count) {
+    onShown?.call(first, last, count, parts);
+    if (last < count && !goesOn) {
       out.write(
         '\n[Lines $first to $last of $count. Read on with offset=${last + 1}.]',
       );
-    } else if (first > 1) {
+    } else if (first > 1 && !goesOn) {
       out.write('\n[Lines $first to $last of $count.]');
     }
     if (note != null) out.write('\n[$note]');
@@ -226,6 +256,10 @@ final class ReadFileTool extends Tool
       data: {'path': path, 'first': first, 'last': last, 'lines': count},
     );
   }
+
+  /// [line] from [column] on, without half a character at the beginning.
+  static String _from(String line, int column) =>
+      safeTail(line, line.length - max(0, column - 1));
 
   Future<ToolResult> _image(String path, List<int> bytes, String type) async {
     if (bytes.length > _maxImageBytes) {

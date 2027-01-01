@@ -136,7 +136,8 @@ One state machine runs every turn, for every surface:
 | Empty answer | Nudge once after tools, twice after thinking only, then retry and fall back |
 | The context window is full | Shorten old results, then summarize, as often as it takes. Three summaries in a row that make no room end the turn |
 | The same call again with the same result | Warn at two, refuse at five |
-| Eight rounds of tools in a row that bring nothing new (`progress_watch.dart`) | Ask how far it got, without tools |
+| A tool fails eight times in a row and nobody can be asked | It is refused for the rest of the turn, except commands and pages (`toolsThatMayFail`): their failures are part of the work |
+| Eight rounds of tools in a row that bring nothing new (`progress_watch.dart`). A failed command or page with other arguments is new, up to twenty in a row | Ask how far it got, without tools |
 | 120 model calls | The same |
 | Failure | A visible note with the reason and a "Continue" action; the error text never reaches the model |
 
@@ -469,6 +470,14 @@ in the background keeps its log in the home, so that it can still be read when t
 ended meanwhile. The number of its process is in `/tmp`, which is empty after a new start, when
 the same number can belong to another process.
 
+Nobody waits for such a command, unless the model sets `notify`. The same holds for one that is given more time than the
+600 seconds a call may take: it goes on in the background instead of being stopped in the middle (`goesOnAlone`).
+`JobWatch` then waits in the sandbox for the end, holds a lease meanwhile and tells the session in a hidden prompt with the
+exit code and the end of the output. Who is to hear of it is stored with the job until they have, and the prompt has a submission id made
+of the id of the job, so after a crash it is told once. What `process` has shown already is not told again. Two at most are
+waited for, each for two hours; then the session hears that the command still runs and that the phone is not kept awake for
+it any longer. A routine or a subagent is told to wait with `process` instead, because its result is made when its turn ends.
+
 What other surfaces may do is in [security.md](security.md).
 
 Twelve tools are offered from the start: `read_file`, `write_file`, `patch`,
@@ -505,6 +514,12 @@ A search for pages at DuckDuckGo needs no account. It names the app as `FlutterC
 other web requests, which begin with `Mozilla/5.0`: DuckDuckGo asks for a person when the client of Dart
 says it is a Mozilla browser.
 
+`SearchServices` says who answers a search. With `auto` these are Brave and Tavily as far as they are set up, and DuckDuckGo
+after them: when one refuses its key, is at its limit or does not answer, the next one is asked, and the result says so and
+has the `problem` for the settings page. Words for a service the user picked go to nobody else, unless
+`web.search_fallback` allows DuckDuckGo, and words for an own SearXNG server never do. When a site answers 401, 403, 429,
+451 or 503, `web_extract` says that the page may open in the browser, if the agent has one.
+
 `send_message` also reacts to a message (`react`), corrects one (`edit`) and deletes one (`delete`). The
 model names a message by an id of ours: `m` and a number for what came in, ten characters of the
 delivery for what the agent sent. It hears them from the action `list` with a chat as target and from the
@@ -526,7 +541,17 @@ It names no address, no number and no text of an account, is offered to the owne
 memory only (`LinkGaps`), so they are gone after a new start.
 
 A result longer than 100,000 characters, or 15 % of the context window, is saved
-to `spill/` and replaced by a preview that says how to read the rest.
+to `spill/` and replaced by a preview that says how to read the rest. Answers of services are often
+one line for everything, so a line over 2,000 characters goes on in the next one there. In a file of the workspace
+`read_file` shows the beginning of such a line and goes on with `column`; `FileLedger` knows the file once all
+parts were read, so that `write_file` may replace it. An error is cut to
+2,048 characters, except the output of a command that failed: it gets the same room as that of one that
+worked.
+
+`search_files` reads files piece by piece in an isolate, up to 50 MB each, in every encoding `read_file` knows. It takes
+patterns as ripgrep does (`searchPattern`), and never says "no matches" about a file it did not look into: such files are
+named, pictures and the like only when nothing was found. A search without a match says when the case of the letters, or
+characters with a meaning in patterns, are the reason.
 
 **MCP servers** are reached over Streamable HTTP, and a server from before it over its
 event stream (the HTTP with SSE transport of 2024-11-05). That stream is opened for one
@@ -963,6 +988,7 @@ advice to give what must be on time to an agent on a machine that is always on.
 | `delegation.max_concurrent_children` | 2 | Of all levels together |
 | `delegation.max_depth` | 3 | 1 to 3; with 1, helpers start no others |
 | `web.search_backend` | `auto` | |
+| `web.search_fallback` | `false` | Whether DuckDuckGo may answer when a chosen Brave or Tavily does not work |
 | `web.searxng_url` | none | Address of a SearXNG server |
 | `web.local_hosts` | `[]` | Hosts of the home network, with or without a port, that the browser of the agents may reach, and `web_extract`, `web_download` and `http_request`, which ask before they read there. All other private addresses are refused |
 | `stt.enabled` | true | Whether recordings become text |

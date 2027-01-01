@@ -9,6 +9,7 @@ import '../schema.dart';
 import '../text_window.dart';
 import '../tool_failure.dart';
 import '../tool_traits.dart';
+import 'browser_hint.dart';
 import 'web_page.dart';
 
 /// `web_extract`: the readable text of web pages.
@@ -21,8 +22,6 @@ final class WebExtractTool extends Tool
 
   /// Less than this is what a page says while its scripts have not run.
   static const int _fewChars = 200;
-
-  static const String _browser = 'browser_navigate';
 
   final Kernel _kernel;
   final SafeHttp _http;
@@ -162,11 +161,11 @@ final class WebExtractTool extends Tool
         if (page.title.isNotEmpty) 'Title: ${oneLine(page.title, 300)}',
       ].join('\n');
       final hasFew = page.isHtml && page.text.length < _fewChars;
-      final canBrowse = hasFew && _hasBrowser(context);
+      final canBrowse = hasFew && hasBrowser(_kernel, context);
       if (page.text.isEmpty) {
         return ToolResult.error(
           '$heading\n\nThe page has no readable text. It probably needs '
-          'scripts.${canBrowse ? ' Open it with $_browser, which runs them.' : ''}',
+          'scripts.${canBrowse ? ' Open it with $browserTool, which runs them.' : ''}',
         );
       }
       return ToolResult(
@@ -175,13 +174,14 @@ final class WebExtractTool extends Tool
           _shortened(page, index, limit, context),
           if (canBrowse)
             '[This is little text. If the page needs scripts to show the rest, '
-                'open it with $_browser.]',
+                'open it with $browserTool.]',
         ].join('\n\n'),
         summary: page.title.isEmpty ? '${page.url}' : oneLine(page.title, 80),
       );
     } on ToolFailure catch (failure) {
       return ToolResult.error(
-        'URL: $url\n\n${failure.message}',
+        'URL: $url\n\n${failure.message}'
+        '${failure.problem == blockedPage && hasBrowser(_kernel, context) ? ' It may open with $browserTool (find it with tool_search).' : ''}',
         wasExecuted: failure.wasExecuted,
       );
     } on SafeHttpException catch (error) {
@@ -191,11 +191,6 @@ final class WebExtractTool extends Tool
       );
     }
   }
-
-  /// Whether the agent can open a page in a browser that runs scripts.
-  bool _hasBrowser(ToolContext context) => _kernel.tools
-      .toolsOf(context.agentId, by: context.principal)
-      .any((tool) => tool.isEnabled && tool.descriptor.name == _browser);
 
   String _shortened(
     FetchedPage page,

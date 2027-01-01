@@ -12,9 +12,10 @@ final Logger _log = Logger('fc.engine.lease');
 /// Holds the permission of the system to keep working, and gets it back after
 /// the system took it away.
 final class LeaseKeeper {
-  LeaseKeeper(this._kernel);
+  LeaseKeeper(this._kernel, {this.kind = WorkKind.turn});
 
   final Kernel _kernel;
+  final WorkKind kind;
 
   /// Called when the permission is lost, and when it is back.
   void Function({required bool isSuspended})? onChange;
@@ -48,7 +49,7 @@ final class LeaseKeeper {
   }
 
   Future<bool> _acquire(CancelToken cancel) async {
-    final request = _kernel.host.leases.acquire(WorkKind.turn);
+    final request = _kernel.host.leases.acquire(kind);
     final WorkLease lease;
     try {
       lease = await cancel.race(request);

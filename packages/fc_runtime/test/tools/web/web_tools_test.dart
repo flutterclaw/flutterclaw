@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:fc_runtime/src/tools/tool_failure.dart';
 import 'package:fc_runtime/src/tools/web/html_text.dart';
 import 'package:fc_runtime/src/tools/web/search_backends.dart';
+import 'package:fc_runtime/src/tools/web/web_search_tool.dart';
 
 import '../support/tool_fixture.dart';
 import '../support/web_server.dart';
@@ -117,6 +118,30 @@ void main() {
       final thin = await extract(['${server.url('/thin')}']);
       expect(thin.isError, isFalse);
       expect(thin.text, contains('open it with browser_navigate'));
+    });
+
+    test('names the browser for a site that blocks programs', () async {
+      Future<String> textFor(int status) async {
+        server.text('/$status', '<html>Just a moment</html>', status: status);
+        return (await extract(['${server.url('/$status')}'])).text;
+      }
+
+      expect(await textFor(403), isNot(contains('browser_navigate')));
+      fixture.tools.register(FakeTool('browser_navigate'));
+      for (final status in [401, 403, 429, 503]) {
+        final text = await textFor(status);
+        expect(
+          text,
+          contains('It may open with browser_navigate'),
+          reason: '$status',
+        );
+      }
+      // Waiting comes first where that is what helps.
+      expect(
+        await textFor(429),
+        stringContainsInOrder(['Try again later', 'browser_navigate']),
+      );
+      expect(await textFor(404), isNot(contains('browser_navigate')));
     });
 
     test('refuses PDF files and binary data', () async {
@@ -679,6 +704,131 @@ void main() {
       expect(result.isError, isFalse, reason: result.text);
       expect(result.text, contains('https://t.example'));
       expect(result.summary, 'Found with SearXNG: 1');
+    });
+
+    group('when a service does not work', () {
+      late WebSearchTool tool;
+
+      setUp(() async {
+        tool = WebSearchTool(
+          fixture.kernel,
+          testHttp(),
+          endpoints: (
+            brave: server.url('/brave/web/search'),
+            tavily: server.url('/tavily'),
+            duckDuckGo: server.url('/duck/'),
+            duckDuckGoPictures: server.url('/pictures/'),
+          ),
+        );
+        await fixture.host.secrets.write(WebSecrets.brave, 'key1');
+        server
+          ..text('/brave/web/search', '{}', status: 429)
+          ..text('/brave/images/search', '{}', status: 429)
+          ..text('/tavily', '{}', status: 401)
+          ..text(
+            '/duck/',
+            '<div class="result"><a class="result__a" '
+                'href="https://a.example">A</a></div>',
+          )
+          ..text('/pictures/', 'x(vqd="4-12345",1)')
+          ..text(
+            '/pictures/i.js',
+            '{"results":[{"title":"Fox","image":"https://img.example/f.jpg"}]}',
+            type: 'application/json',
+          );
+      });
+
+      Future<ToolResult> search([
+        JsonMap more = const {},
+        Principal by = Principal.owner,
+      ]) => tool.run(
+        {'query': 'news', ...more},
+        ToolContext(
+          agentId: 'default',
+          principal: by,
+          workspace: fixture.workspace,
+          cancel: CancelToken.never,
+        ),
+      );
+
+      List<String> asked() => [
+        for (final request in server.requests) request.uri.path,
+      ];
+
+      Future<ToolFailure> failure([Principal by = Principal.owner]) async {
+        try {
+          await search(const {}, by);
+        } on ToolFailure catch (failure) {
+          return failure;
+        }
+        fail('It worked.');
+      }
+
+      test('the next one that is set up answers, and it says so', () async {
+        await fixture.host.secrets.write(WebSecrets.tavily, 'key2');
+        final result = await search();
+        expect(asked(), ['/brave/web/search', '/tavily', '/duck/']);
+        expect(
+          result.text,
+          mentions(['from DuckDuckGo', 'limit of the Brave', 'a.example']),
+        );
+        expect(result.data['problem'], SearchProblem.limitReached.name);
+        expect(result.summary, 'Found with DuckDuckGo: 1');
+        final pictures = await search({'kind': 'images'});
+        expect(pictures.text, contains('https://img.example/f.jpg'));
+      });
+
+      test('one that was picked stands alone until the user allows '
+          'more', () async {
+        await fixture.configure({
+          'web': {'search_backend': 'brave'},
+        });
+        final alone = await failure();
+        expect(alone.problem, SearchProblem.limitReached.name);
+        expect(alone.message, contains('web.search_fallback'));
+        expect(asked(), isNot(contains('/duck/')));
+        await fixture.configure({
+          'web': {'search_fallback': true},
+        });
+        expect((await search()).text, contains('a.example'));
+      });
+
+      test('the words for an own server go nowhere else', () async {
+        await fixture.configure({
+          'web': {
+            'searxng_url': 'http://127.0.0.1:${server.port}/own',
+            'search_fallback': true,
+          },
+        });
+        server.text('/own/search', 'broken', status: 500);
+        for (final chosen in ['auto', 'searxng']) {
+          await fixture.configure({
+            'web': {'search_backend': chosen},
+          });
+          expect((await failure()).message, isNot(contains('DuckDuckGo')));
+        }
+        expect(asked().toSet(), {'/own/search'});
+      });
+
+      test('the first reason is told when none works', () async {
+        server.text('/duck/', '<form id="challenge-form">', status: 202);
+        fixture.tools.register(FakeTool('browser_navigate'));
+        final end = await failure();
+        expect(end.problem, SearchProblem.limitReached.name);
+        expect(
+          end.message,
+          mentions([
+            'limit of the Brave',
+            'DuckDuckGo did not work either',
+            'duckduckgo.com/?q=news',
+          ]),
+        );
+        // Nobody could show there that they are a person.
+        expect(
+          (await failure(routine)).message,
+          isNot(contains('browser_navigate')),
+        );
+      });
     });
 
     test('a chosen service without a key is explained', () async {

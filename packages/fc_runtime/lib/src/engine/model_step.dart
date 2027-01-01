@@ -325,8 +325,14 @@ final class ModelStep {
     throw TurnFailure(
       LlmException(
         LlmFailure.incompleteResponse,
-        'The agent used all ${_turn.maxCalls} steps of this turn without '
-        'giving an answer.',
+        _turn.isOutOfTime
+            ? 'The time for this turn was over before the agent gave an answer.'
+            // This call is counted already.
+            : _turn.modelCalls > _turn.maxCalls
+            ? 'The agent used all ${_turn.maxCalls} steps of this turn without '
+                  'giving an answer.'
+            : 'The agent only repeated itself and stopped without giving an '
+                  'answer.',
         code: stepLimitCode,
       ),
     );

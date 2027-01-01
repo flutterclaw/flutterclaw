@@ -111,7 +111,8 @@ String _troubleOf(
     _ => say('No AI account is connected.'),
   },
   LlmFailure.incompleteResponse when code == stepLimitCode => say(
-    'The agent used all its steps without giving an answer.',
+    'The agent stopped without an answer. It used all its steps, or only '
+    'repeated itself.',
   ),
   LlmFailure.incompleteResponse => say('The model did not finish its answer.'),
   LlmFailure.unknown when code == noSpaceCode => say(

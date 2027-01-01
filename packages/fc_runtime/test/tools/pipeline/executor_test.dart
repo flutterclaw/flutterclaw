@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:fc_runtime/src/tools/tool_failure.dart';
 
@@ -408,6 +409,29 @@ void main() {
       }
       expect(last.wasExecuted, isFalse);
       expect(last.text, contains('failed 8 times in a row'));
+    });
+
+    test('but different commands may fail while nobody is watching', () async {
+      final shell = FakeShell()
+        ..handler = (command, _) async => ShellResult(
+          output: utf8.encode('error'),
+          exitCode: command.command.contains('fix') ? 0 : 2,
+        );
+      fixture = ToolFixture.create(host: FakeHost(shell: shell));
+      final options = CallOptions(
+        sessionId: fixture.session(source: SessionSource.cron),
+        by: routine,
+      );
+      for (var i = 1; i <= 8; i++) {
+        final failed = await fixture.call('terminal', {
+          'command': 'make step$i',
+        }, options);
+        expect(failed.text, contains('Exit code 2'), reason: '$i');
+      }
+      final last = await fixture.call('terminal', {
+        'command': 'make fix',
+      }, options);
+      expect(last.isError, isFalse, reason: last.text);
     });
   });
 

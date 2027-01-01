@@ -156,7 +156,7 @@
   "servicesSearchWhoText": "What your agents search for goes to this service.",
   "servicesSearchAuto": "Automatic",
   "@servicesSearchAuto": {"description": "Choice of a search service: the phone takes the first one that is set up"},
-  "servicesSearchAutoText": "Your own server, Brave or Tavily once one is set up, otherwise DuckDuckGo",
+  "servicesSearchAutoText": "Your own server if you have one. If not, Brave or Tavily once one is set up, and DuckDuckGo when they do not work",
   "servicesSearchFree": "Needs no key. May refuse when agents search a lot",
   "servicesSearchHasKey": "The key is saved",
   "servicesSearchWantsKey": "Needs a key from {company}",

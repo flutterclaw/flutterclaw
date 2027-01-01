@@ -11,6 +11,10 @@ import '../pipeline/json_limits.dart';
 import '../tool_failure.dart';
 import 'html_text.dart';
 
+/// The [ToolFailure.problem] of a page that the site does not give to a program,
+/// or not now.
+const String blockedPage = 'blocked';
+
 /// What a URL held, as text.
 final class FetchedPage {
   const FetchedPage({
@@ -90,6 +94,9 @@ const Map<String, String> pageHeaders = {
   'Accept-Language': 'en-US,en;q=0.8',
 };
 
+/// What sites answer that look for a person, or for a login.
+const Set<int> _blocking = {401, 403, 429, 451, 503};
+
 /// The readable text of [response].
 Future<FetchedPage> pageOf(
   SafeHttpResponse response, {
@@ -109,14 +116,18 @@ Future<FetchedPage> pageOf(
   }
   final (:bytes, :wasCut) = await response.read(maxBytes: maxBytes);
   if (!response.isOk) {
-    throw ToolFailure(switch (response.status) {
-      401 || 403 =>
-        'The site does not allow access (${response.status}). It may need a '
-            'login or block programs.',
-      404 || 410 => 'The page does not exist (${response.status}).',
-      429 => 'The site gets too many requests (429). Try again later.',
-      _ => 'The site answered with an error (${response.status}).',
-    }, wasExecuted: true);
+    throw ToolFailure(
+      switch (response.status) {
+        401 || 403 =>
+          'The site does not allow access (${response.status}). It may need a '
+              'login or block programs.',
+        404 || 410 => 'The page does not exist (${response.status}).',
+        429 => 'The site gets too many requests (429). Try again later.',
+        _ => 'The site answered with an error (${response.status}).',
+      },
+      wasExecuted: true,
+      problem: _blocking.contains(response.status) ? blockedPage : null,
+    );
   }
   if (isPdf(bytes)) {
     throw const ToolFailure(_isPdfWords, wasExecuted: true);

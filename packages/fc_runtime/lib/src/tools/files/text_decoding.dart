@@ -25,7 +25,7 @@ DecodedText? decodeText(Uint8List bytes, {bool isCut = false}) {
   try {
     return (text: utf8.decode(whole), encoding: 'UTF-8');
   } on FormatException {
-    return (text: _western(bytes), encoding: 'Windows-1252');
+    return (text: decodeWestern(bytes), encoding: 'Windows-1252');
   }
 }
 
@@ -47,14 +47,26 @@ Uint8List _withoutHalfCharacter(Uint8List bytes) {
   return bytes;
 }
 
-String _utf16(Uint8List bytes, Endian order) {
+/// Decodes the pieces of a file in UTF-16, of which [first] is the first one and
+/// every other has an even number of bytes.
+String Function(Uint8List piece) utf16DecoderOf(Uint8List first) {
+  final order = first[0] == 0xff ? Endian.little : Endian.big;
+  var isFirst = true;
+  return (piece) {
+    final start = isFirst ? 2 : 0;
+    isFirst = false;
+    return _utf16(piece, order, start: start);
+  };
+}
+
+String _utf16(Uint8List bytes, Endian order, {int start = 2}) {
   final data = ByteData.sublistView(bytes);
   return String.fromCharCodes([
-    for (var i = 2; i + 1 < bytes.length; i += 2) data.getUint16(i, order),
+    for (var i = start; i + 1 < bytes.length; i += 2) data.getUint16(i, order),
   ]);
 }
 
-String _western(Uint8List bytes) {
+String decodeWestern(Uint8List bytes) {
   final out = StringBuffer();
   for (final byte in bytes) {
     out.write(westernCharacter(byte));

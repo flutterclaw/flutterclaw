@@ -169,6 +169,11 @@ abstract interface class OpensAddresses {
 /// to a file.
 abstract interface class PagesItsResults {}
 
+/// A tool whose failures are as long and as useful as its results, such as the
+/// output of a command that did not work. It fits them itself, and they are not
+/// cut like the error of another tool.
+abstract interface class FitsItsFailures {}
+
 /// A tool whose paths are not plain arguments.
 abstract interface class NamesPaths {
   /// Every path a call touches, or null when they cannot be told apart from

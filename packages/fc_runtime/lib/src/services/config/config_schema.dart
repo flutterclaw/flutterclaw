@@ -328,6 +328,16 @@ JsonMap configSchemaIn(Phrases say) => {
           ),
           'default': 'auto',
         },
+        'search_fallback': {
+          'type': 'boolean',
+          'title': say('Let DuckDuckGo step in'),
+          'description': say(
+            'When Brave or Tavily is chosen and does not work, DuckDuckGo gets '
+            'the search words instead. With auto it always does. Searches on '
+            'your own server never go anywhere else.',
+          ),
+          'default': false,
+        },
         'searxng_url': {
           'type': 'string',
           'title': say('Address of SearXNG'),
