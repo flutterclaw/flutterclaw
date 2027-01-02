@@ -80,6 +80,18 @@ void main() {
     expect(exact, isNot(contains(inside)));
   });
 
+  test('nothing found can be asked for in an order', () async {
+    final chat = say('The garden fence is green.');
+    for (final sessionId in [null, chat]) {
+      final found = await fixture.call('session_search', {
+        'query': 'bicycle',
+        'session_id': ?sessionId,
+        'sort': 'newest',
+      }, CallOptions(sessionId: fixture.session(), by: owner));
+      expect(found.isError, isFalse, reason: found.text);
+    }
+  });
+
   test('a message with every word stands alone', () async {
     final whole = say('The garden fence is green.');
     final some = say('The garden has apples.');

@@ -228,6 +228,8 @@ final class SessionSearch {
 
   /// In the order that was asked for, or as they are.
   void _sort(List<SearchHit> hits) {
+    // A list without any can be a constant one.
+    if (hits.length < 2) return;
     DateTime timeOf(SearchHit hit) => hit.at ?? hit.session.lastActivityAt;
     switch (_arguments.str('sort')) {
       case 'newest':
