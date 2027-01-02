@@ -507,6 +507,7 @@
   "The AI provider is overloaded. This usually passes within a minute.": "Why there is no answer, in the chat or in a messenger",
   "The AI provider took too long.": "Why there is no answer, in the chat or in a messenger",
   "The AI provider cannot be reached.": "Why there is no answer, in the chat or in a messenger",
+  "This is too long for the model, even without the older messages. Send less at once, or choose a model with a larger context window.": "",
   "This chat has become too long. Summarize the older messages, or continue in a new chat.": "Why there is no answer, in the chat or in a messenger",
   "What was sent is too large for the model.": "Why there is no answer, in the chat or in a messenger",
   "The model cannot read a picture.": "Why there is no answer, in the chat or in a messenger",
