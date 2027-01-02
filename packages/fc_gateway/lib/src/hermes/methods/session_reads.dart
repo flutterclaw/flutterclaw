@@ -48,6 +48,8 @@ void addSessionReadMethods(MethodTable table) {
       'session.control.read',
       family: MethodFamily.shared,
       required: {'session_id': Param.text},
+      // Clients ask it when they open a chat, also while a summary is written.
+      isOrdered: false,
       handler: (call) {
         call.session();
         // Goals, loops and heartbeats are not part of the phone's agent.

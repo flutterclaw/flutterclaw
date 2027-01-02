@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_gateway/src/hermes/encode/session_rows.dart';
+import 'package:fc_llm/fc_llm.dart';
 import 'package:test/test.dart';
 
 import '../support/hermes_lab.dart';
@@ -171,9 +174,22 @@ void main() {
       expect(refused.reason, reason, reason: words);
     }
     lab.model.says('## Goal\nA trip to Rome.');
-    final done = await lab.change(client, id, 'compress', {
+    final goesOn = Completer<void>();
+    final usual = lab.model.aside[LlmPurpose.compaction]!;
+    lab.model.aside[LlmPurpose.compaction] = (request) async* {
+      await goesOn.future;
+      yield* usual(request);
+    };
+    final writing = lab.change(client, id, 'compress', {
       'focus': 'the hotel',
     }, now);
+    // Whoever opens the chat meanwhile does not wait for it.
+    expect(
+      await client.call('session.control.read', {'session_id': id}),
+      contains('control'),
+    );
+    goesOn.complete();
+    final done = await writing;
     expect(done['summary'], {
       'noop': false,
       'headline': 'Messages summarized: 7',
