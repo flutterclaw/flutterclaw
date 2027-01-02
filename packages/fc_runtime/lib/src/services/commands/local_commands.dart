@@ -218,6 +218,14 @@ final class LocalCommands implements CommandService {
     }.contains(call.by.rulesOf)) {
       return const CommandUnknown();
     }
+    if (skill.isRevoked) {
+      return commandError(
+        call.say('The skill “{name}” is blocked: {reason}', {
+          'name': skill.name,
+          'reason': skill.warnings.first,
+        }),
+      );
+    }
     if (!skill.isEnabled) {
       return commandError(
         call.say('The skill “{name}” is turned off.', {'name': skill.name}),

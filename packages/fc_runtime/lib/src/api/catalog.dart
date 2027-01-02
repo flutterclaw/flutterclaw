@@ -111,6 +111,7 @@ final class SkillInfo {
     this.version = '',
     this.isEnabled = true,
     this.isPinned = false,
+    this.isRevoked = false,
     this.unavailableReason,
     this.need,
     this.sourceUrl,
@@ -132,6 +133,10 @@ final class SkillInfo {
 
   /// Never changed or archived by the agent.
   final bool isPinned;
+
+  /// It comes from a repository that is known for harmful skills. Then it is off
+  /// and cannot be turned on.
+  final bool isRevoked;
 
   /// Why it cannot work on this phone, such as "Needs the Linux sandbox".
   final String? unavailableReason;

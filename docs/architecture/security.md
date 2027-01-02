@@ -891,9 +891,18 @@ chats sent away, ways into the phone, things kept from the user, code that unpac
 before it runs or stands behind a long run of blanks (`hidden_code.dart`). A key that signs
 in, in a header or as the user of a request, is none of them.
 It finds the careless ones and proves nothing about the others. What it found stays with
-the skill, also when it is deleted and taken back. Nothing updates a skill
-by itself. When the user does, the new text comes from the same place and is searched
-again, but the app does not show what has changed. A skill from elsewhere cannot take the
+the skill, also when it is deleted and taken back.
+
+Repositories that are known for harmful skills are refused before anything is fetched from
+them, whatever the user says, and what is installed from one is off for good: the agent
+cannot read it, and its page says what to do (`revoked_skills.dart`). The list is that of Hermes. One comes with the app;
+a newer one is asked for at most once a day, and only on the way to a skill at GitHub that
+somebody wants, so the server of Nous Research sees the address of the phone then. Without
+an answer the lists that are there count. Skills that ClawHub keeps itself name no
+repository, so for them the verdict of the hub counts.
+
+Nothing updates a skill by itself. When the user does, the new text comes from the same
+place and is searched again, but the app does not show what has changed. A skill from elsewhere cannot take the
 name of one that is installed.
 
 ## Addresses the agent puts together

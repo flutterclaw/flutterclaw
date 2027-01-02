@@ -115,6 +115,14 @@ final class SkillHubTool extends Tool
       );
     } on CancelledException {
       rethrow;
+    } on SkillRevoked {
+      return _card(say, [
+        describe(arguments, say).action,
+        say(
+          'It comes from a place that is known for harmful skills, so nothing '
+          'will be installed.',
+        ),
+      ]);
     } on Object {
       return _card(say, [
         describe(arguments, say).action,

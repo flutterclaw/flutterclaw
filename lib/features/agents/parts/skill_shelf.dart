@@ -26,6 +26,7 @@ final class Skill {
     required this.id,
     required this.description,
     required this.isEnabled,
+    this.isRevoked = false,
     this.origin = SkillOrigin.machine,
     this.isByAgent = false,
     this.emoji,
@@ -45,6 +46,7 @@ final class Skill {
         id: info.name,
         description: info.description,
         isEnabled: info.isEnabled,
+        isRevoked: info.isRevoked,
         origin: switch (info.origin) {
           'bundled' => SkillOrigin.app,
           'hub' => SkillOrigin.internet,
@@ -74,6 +76,9 @@ final class Skill {
   final String id;
   final String description;
   final bool isEnabled;
+
+  /// It comes from a repository that is known for harmful skills, so it stays off.
+  final bool isRevoked;
   final SkillOrigin origin;
 
   /// The agent has written it, not the user.

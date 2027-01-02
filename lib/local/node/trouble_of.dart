@@ -30,6 +30,11 @@ Trouble troubleOf(Object error, {bool isOnline = true}) => switch (error) {
     refusal,
     TroubleKind.rejected,
   ),
+  SkillRevoked(:final detail) => Trouble(
+    TroubleKind.refusedByMachine,
+    detail: detail,
+    reason: SkillRevoked.name,
+  ),
   final NotText refusal => refused(refusal, TroubleKind.unsupported),
   final RuntimeRefusal refusal => refused(
     refusal,

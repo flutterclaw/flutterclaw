@@ -14,6 +14,7 @@ import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import 'hub_account.dart';
 import 'parts/revisions.dart';
+import 'parts/skill_needs.dart';
 import 'parts/skill_shelf.dart';
 
 /// Skills from the internet for an agent of this phone.
@@ -70,6 +71,7 @@ class _FindSkillsState extends ConsumerState<FindSkills> with Acting {
     await act(
       () async => installed = await _home.installSkill(widget.agentId, listing),
       key: listing.reference,
+      say: words.skillTrouble,
     );
     revisions.touch(widget.agentId);
     if (installed case final skill? when mounted) {

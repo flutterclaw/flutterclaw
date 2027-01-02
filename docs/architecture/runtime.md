@@ -14,6 +14,7 @@ contracts themselves are documented in `packages/fc_runtime/lib/src/api`.
   media/<ab>/<sha256>         attachments, stored once per content
   spill/<session>/<call>.txt  tool results too long for the model, kept for a day
   cache/                      model catalog, models of own servers, skill hub; safe to delete
+  revoked-skills.json         repositories of harmful skills, beyond those the app came with
   agents/<id>/                one directory per agent, shaped like a Hermes home
     agent.json                name, color, model, limits
     origins.json              its directory in version 1, and which of its texts are from there or from the user

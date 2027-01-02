@@ -9,12 +9,14 @@ import 'package:http/http.dart' as http;
 import 'package:meta/meta.dart';
 
 import '../../api/catalog.dart';
+import '../../api/event.dart';
 import '../../api/host.dart';
 import '../../api/refusal.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
 import '../../tools/net/address_guard.dart';
 import '../shared/text.dart';
+import 'revoked_skills.dart';
 import 'skill_hub_account.dart';
 import 'skill_package.dart';
 import 'skill_reference.dart';
@@ -28,6 +30,7 @@ final class SkillDownload {
     required this.sourceUrl,
     required this.revision,
     required this.fallbackName,
+    this.repository,
   });
 
   final SkillPackage package;
@@ -37,6 +40,9 @@ final class SkillDownload {
   /// Version of the hub, or commit.
   final String revision;
   final String fallbackName;
+
+  /// The repository at GitHub that has the files, as `owner/repo`.
+  final String? repository;
 }
 
 /// Finds and downloads skills from ClawHub and GitHub.
@@ -50,6 +56,7 @@ final class SkillDownloads {
 
   final Kernel _kernel;
   final SkillHubAccount account;
+  DateTime? _revokedTriedAt;
 
   Uri get _hub =>
       Uri.parse(_kernel.setting('skills.hub_url', 'https://clawhub.ai'));
@@ -162,6 +169,7 @@ final class SkillDownloads {
         sourceUrl: sourceUrl,
         revision: source.revision,
         fallbackName: skill.slug,
+        repository: source.repository,
       );
     }
     final archive = install.object('archive');
@@ -204,7 +212,50 @@ final class SkillDownloads {
     );
   }
 
+  /// Gets the list of harmful repositories when that of today is not there. This
+  /// is only done on the way to one of them, so that its server sees an address
+  /// when somebody wants a skill and not otherwise. Without an answer the list
+  /// stays as it is.
+  Future<void> _renewRevoked() async {
+    final now = _kernel.now;
+    final tried = _revokedTriedAt;
+    final known = RevokedSkills(_kernel.home);
+    if (known.isFresh(now) ||
+        tried != null &&
+            now.difference(tried).abs() < const Duration(hours: 1)) {
+      return;
+    }
+    _revokedTriedAt = now;
+    try {
+      final answer = await _get(
+        RevokedSkills.source,
+        maxBytes: _maxAnswerBytes,
+        accept: 'application/json',
+      ).timeout(const Duration(seconds: 10));
+      if (answer.status != 200) return;
+      final list = tryDecodeJsonObject(
+        utf8.decode(answer.bytes, allowMalformed: true),
+      );
+      if (list == null || !known.save(list, now: now)) return;
+    } on RuntimeRefusal {
+      return;
+    } on TimeoutException {
+      return;
+    } on FileSystemException {
+      return;
+    }
+    // It can be about skills that are installed.
+    for (final agent in _kernel.agents.all) {
+      _kernel.changed(Catalog.skills, agentId: agent.id);
+    }
+  }
+
   Future<SkillDownload> _fromGitHub(GitHubSkill skill) async {
+    final repository = '${skill.owner}/${skill.repo}';
+    await _renewRevoked();
+    if (RevokedSkills(_kernel.home).contains(repository)) {
+      throw const SkillRevoked();
+    }
     final zip = await _download(
       Uri.https(
         'codeload.github.com',
@@ -229,6 +280,7 @@ final class SkillDownloads {
       fallbackName:
           skill.path.lastOrNull ??
           (package.directoryName.isEmpty ? skill.repo : package.directoryName),
+      repository: repository,
     );
   }
 

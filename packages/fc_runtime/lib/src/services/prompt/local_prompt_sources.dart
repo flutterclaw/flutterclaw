@@ -13,6 +13,7 @@ import '../shared/atomic_file.dart';
 import '../shared/text.dart';
 import '../shared/threat_scan.dart';
 import '../skills/bundled/app_skill.dart';
+import '../skills/revoked_skills.dart';
 import '../skills/skill_fit.dart';
 import '../skills/skill_library.dart';
 import '../skills/skill_state.dart';
@@ -215,9 +216,11 @@ ${lines.join('\n')}
     required Set<String> toolNames,
   }) {
     final reach = toolsWithin(_kernel, agent.id, offered: toolNames);
+    final revoked = RevokedSkills(_kernel.home);
     return [
       for (final skill in _library.all(p.join(agent.home, 'skills')))
-        if (skill.record.isEnabled)
+        if (skill.record.isEnabled &&
+            !revoked.contains(skill.record.repository))
           (
             name: skill.name,
             category: skill.category,
@@ -252,7 +255,10 @@ ${lines.join('\n')}
         .all(root)
         .where((skill) => skill.name == name && skill.record.isEnabled)
         .firstOrNull;
-    if (skill == null) return null;
+    if (skill == null ||
+        RevokedSkills(_kernel.home).contains(skill.record.repository)) {
+      return null;
+    }
     SkillStateFile(root).countUse(name, at: _kernel.now);
     return skillForPrompt(skill);
   }

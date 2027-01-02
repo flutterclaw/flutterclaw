@@ -4,9 +4,12 @@ import 'dart:io';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/src/services/skills/bundled/bundled_skills.dart';
+import 'package:fc_runtime/src/services/skills/revoked_list.g.dart';
+import 'package:fc_runtime/src/services/skills/revoked_skills.dart';
 import 'package:fc_runtime/src/services/skills/skill_document.dart';
 import 'package:fc_runtime/src/services/skills/skill_editor.dart';
 import 'package:fc_runtime/src/services/skills/skill_scan.dart';
+import 'package:fc_runtime/src/services/skills/skill_state.dart';
 import 'package:fc_runtime/src/tools/builtin_tools.dart';
 import 'package:fc_runtime/testing.dart';
 import 'package:http/http.dart' as http;
@@ -518,6 +521,7 @@ Boil water.
         );
       }
       expect(f.web.requests.map((request) => request.url.host).toSet(), {
+        'hermes-assets.nousresearch.com',
         'codeload.github.com',
       });
     });
@@ -602,6 +606,124 @@ Boil water.
       expect(kept.sourceUrl, contains('github.com/ann/kit'));
       // The same place again is an update.
       await f.skills.install('default', 'https://github.com/ann/kit');
+    });
+
+    group('from a repository that is known for harmful ones', () {
+      final list = '${RevokedSkills.source}';
+      final shipped = revokedList.trim().split('\n').first;
+      int asked() =>
+          f.web.requests.where((request) => '${request.url}' == list).length;
+      void publish(String repository) => f.web.responses[list] = http.Response(
+        '{"revoked":[{"repo":"$repository","reason":"bad"},{"hash":"x"}]}',
+        200,
+      );
+
+      test('nothing is fetched, however it is written', () async {
+        final [owner, repo] = shipped.split('/');
+        for (final reference in [
+          'github:$shipped',
+          'https://github.com/${owner.toUpperCase()}/$repo.git',
+          'github:$owner/$repo.git/skills/tea',
+          'https://github.com/$shipped/tree/main/skills/tea',
+        ]) {
+          await expectLater(
+            f.skills.preview(reference),
+            throwsA(isA<SkillRevoked>()),
+          );
+          await expectLater(
+            f.skills.install('default', reference),
+            throwsA(isA<SkillRevoked>()),
+          );
+        }
+        // Nor when the hub leads there.
+        f.web.responses['https://clawhub.ai/api/v1/skills/tea/install'] =
+            http.Response('{"ok":true,"github":{"repo":"$shipped"}}', 200);
+        await expectLater(
+          f.skills.install('default', 'tea'),
+          throwsA(isA<SkillRevoked>()),
+        );
+        expect(
+          f.web.requests.map((request) => request.url.host),
+          isNot(contains('codeload.github.com')),
+        );
+        // A server that does not answer is not asked again and again.
+        expect(asked(), 1);
+      });
+
+      test('an installed one stops working and says what to do', () async {
+        serveGitHub({'kit-main/SKILL.md': skillText('tea')});
+        await f.skills.install('default', 'github:ann/kit');
+        String index() => f.sources.skillsOf(
+          f.agents.defaultAgent,
+          toolNames: {'skill_view'},
+        );
+        expect(index(), contains('- tea'));
+
+        // Somebody installs another one the next day.
+        publish('Ann/Kit');
+        f.clock.advance(const Duration(days: 2));
+        serveGitHub({
+          'fun-main/SKILL.md': skillText('milk'),
+        }, url: 'https://codeload.github.com/eve/fun/zip/HEAD');
+        await f.skills.install('default', 'github:eve/fun');
+
+        Future<void> isBlocked() async {
+          final tea = f.skills.find('default', 'tea')!;
+          expect((tea.isRevoked, tea.isEnabled), (true, false));
+          expect(tea.warnings.single, contains('change your passwords'));
+          expect(index(), isNot(contains('- tea')));
+          expect(index(), contains('- milk'));
+          expect(f.sources.skillText(f.agents.defaultAgent, 'tea'), isNull);
+          await expectLater(
+            f.skills.setEnabled('default', 'tea', enabled: true),
+            throwsA(isA<SkillRevoked>()),
+          );
+        }
+
+        await isBlocked();
+        // Also after a start without a network, and back from the trash.
+        f.web.responses.clear();
+        await f.restart();
+        await isBlocked();
+        final path = f.skills.find('default', 'tea')!.path;
+        await f.skills.remove('default', 'tea');
+        Directory('$root/.trash').listSync().single.renameSync(path);
+        await f.skills.readmit('default', 'tea');
+        await isBlocked();
+      });
+
+      test('the list is asked for once a day, and garbage is not it', () async {
+        serveGitHub({'kit-main/SKILL.md': skillText('tea')});
+        publish('eve/fun');
+        await f.skills.install('default', 'github:ann/kit');
+        await f.skills.install('default', 'github:ann/kit');
+        await f.restart();
+        await f.skills.install('default', 'github:ann/kit');
+        expect(asked(), 1);
+
+        f.web.responses[list] = http.Response('{"revoked":[]}', 200);
+        f.clock.advance(const Duration(days: 2));
+        await f.skills.install('default', 'github:ann/kit');
+        expect(asked(), 2);
+        await expectLater(
+          f.skills.install('default', 'github:eve/fun'),
+          throwsA(isA<SkillRevoked>()),
+        );
+      });
+
+      test('one from before the list has only its page', () {
+        final old = SkillRecord.fromJson(const {
+          'origin': 'hub',
+          'source_url': 'https://github.com/ann/kit/tree/HEAD/skills/tea',
+        });
+        expect(old.repository, 'ann/kit');
+        expect(
+          SkillRecord.fromJson(const {
+            'source_url': 'https://clawhub.ai/ann/tea',
+          }).repository,
+          isNull,
+        );
+      });
     });
 
     test('searches the hub', () async {

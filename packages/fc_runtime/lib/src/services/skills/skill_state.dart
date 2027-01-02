@@ -22,6 +22,7 @@ final class SkillRecord {
     this.lastUsedAt,
     this.sourceUrl,
     this.reference,
+    this.repository,
     this.revision,
     this.hash,
     this.findings = const [],
@@ -39,6 +40,7 @@ final class SkillRecord {
     },
     sourceUrl: json.str('source_url'),
     reference: json.str('reference'),
+    repository: json.str('repository') ?? _repositoryOf(json.str('source_url')),
     revision: json.str('revision'),
     hash: json.str('hash'),
     findings: [
@@ -63,6 +65,10 @@ final class SkillRecord {
 
   /// What was asked for, to find updates.
   final String? reference;
+
+  /// The repository at GitHub that has its files, as `owner/repo`. Null when they
+  /// are not from there.
+  final String? repository;
 
   /// Version or commit that was installed.
   final String? revision;
@@ -89,10 +95,19 @@ final class SkillRecord {
     lastUsedAt: lastUsedAt ?? this.lastUsedAt,
     sourceUrl: sourceUrl,
     reference: reference,
+    repository: repository,
     revision: revision,
     hash: hash,
     findings: findings,
   );
+
+  /// From the page of a skill, for records that do not name the repository.
+  static String? _repositoryOf(String? page) =>
+      switch (Uri.tryParse(page ?? '')) {
+        Uri(host: 'github.com', pathSegments: [final owner, final repo, ...]) =>
+          '$owner/$repo',
+        _ => null,
+      };
 
   JsonMap toJson() => withoutNulls({
     'origin': origin,
@@ -103,6 +118,7 @@ final class SkillRecord {
     'last_used_at': lastUsedAt?.epochSeconds,
     'source_url': sourceUrl,
     'reference': reference,
+    'repository': repository,
     'revision': revision,
     'hash': hash,
     'findings': findings.isEmpty

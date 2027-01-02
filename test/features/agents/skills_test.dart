@@ -1,8 +1,10 @@
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_runtime/fc_runtime.dart' show SkillRevoked;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/linux_home.dart';
 import 'package:flutterclaw/features/agents/skill_page.dart';
+import 'package:flutterclaw/local/node/trouble_of.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 import 'package:flutterclaw/words/words.dart';
 
@@ -86,6 +88,33 @@ void main() {
     await tester.tap(find.text('Turn on'));
     await tester.pumpAndSettle();
     expect(app.asked, ['skill spreadsheet-doctor true']);
+  });
+
+  testWidgets('a known harmful one cannot be turned on', (tester) async {
+    app.thisPhone.agents.skillsOf['default'] = const [
+      SkillInfo(
+        name: 'spreadsheet-doctor',
+        description: 'Repairs spreadsheets',
+        origin: 'hub',
+        isEnabled: false,
+        isRevoked: true,
+        unavailableReason: 'Made for macOS.',
+        need: SkillNeed(SkillNeedKind.platform, names: ['macos']),
+        warnings: ['It is blocked. Change your passwords.'],
+      ),
+    ];
+    await app.pump(tester, at: one('spreadsheet-doctor'));
+    await tester.shoot('agents/skill_blocked');
+    expect(find.text('It is blocked. Change your passwords.'), findsOneWidget);
+    expect(
+      find.text('Molty can’t use it any more. It is best to delete it.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('macOS'), findsNothing);
+    await tester.tap(find.byType(FcSwitch), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(app.asked, isEmpty);
+    expect(find.text('Turn on'), findsNothing);
   });
 
   testWidgets('nothing of a suspicious one stays hidden', (tester) async {
@@ -491,6 +520,19 @@ void main() {
       expect(app.navigator.place.covers, isEmpty);
       expect(app.opened, const SkillSpot('phone', 'default', 'recipe-box'));
       expect(find.byType(SkillPage), findsOneWidget);
+    });
+
+    testWidgets('a known harmful one is refused with the reason', (
+      tester,
+    ) async {
+      await app.pump(tester, at: cover);
+      app.thisPhone.nextTrouble = troubleOf(const SkillRevoked());
+      await tester.tap(find.text('Install').first);
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('known for harmful skills, so it was not'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('one that calls itself otherwise can be opened', (

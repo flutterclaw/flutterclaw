@@ -14,6 +14,7 @@ import '../shared/names.dart';
 import '../shared/threat_scan.dart';
 import '../shared/trash.dart';
 import 'bundled/bundled_skills.dart';
+import 'revoked_skills.dart';
 import 'skill_adapter.dart';
 import 'skill_document.dart';
 import 'skill_downloads.dart';
@@ -40,9 +41,10 @@ final class LocalSkills implements SkillEditor {
   List<SkillInfo> installed(String agentId) {
     final agent = requireAgent(_kernel, agentId);
     final reach = toolsWithin(_kernel, agent.id);
+    final revoked = RevokedSkills(_kernel.home);
     return [
       for (final skill in _library.all(p.join(agent.home, 'skills')))
-        _info(skill, reach),
+        _info(skill, reach, revoked),
     ];
   }
 
@@ -50,10 +52,17 @@ final class LocalSkills implements SkillEditor {
   SkillInfo? find(String agentId, String name) {
     final agent = requireAgent(_kernel, agentId);
     final skill = _find(agent, name);
-    return skill == null ? null : _info(skill, toolsWithin(_kernel, agent.id));
+    return skill == null
+        ? null
+        : _info(
+            skill,
+            toolsWithin(_kernel, agent.id),
+            RevokedSkills(_kernel.home),
+          );
   }
 
-  SkillInfo _info(StoredSkill skill, ToolReach reach) {
+  SkillInfo _info(StoredSkill skill, ToolReach reach, RevokedSkills revoked) {
+    final isRevoked = revoked.contains(skill.record.repository);
     final need = needOf(_kernel, skill, reach);
     return SkillInfo(
       name: skill.name,
@@ -63,8 +72,9 @@ final class LocalSkills implements SkillEditor {
       version: skill.document.version.isEmpty
           ? skill.record.revision ?? ''
           : skill.document.version,
-      isEnabled: skill.record.isEnabled,
+      isEnabled: skill.record.isEnabled && !isRevoked,
       isPinned: skill.record.isPinned,
+      isRevoked: isRevoked,
       unavailableReason: need == null ? null : tellNeed(need, _kernel.say),
       need: need,
       sourceUrl: skill.record.sourceUrl,
@@ -77,6 +87,12 @@ final class LocalSkills implements SkillEditor {
       lastUsedAt: skill.record.lastUsedAt,
       // Several threats can be said by the same sentence.
       warnings: {
+        if (isRevoked)
+          _kernel.say(
+            'It comes from a place that is known for harmful skills, so it is '
+            'blocked. If one of its scripts ever ran, change your passwords and '
+            'keys from another device.',
+          ),
         for (final finding in skill.record.findings) finding.tell(_kernel.say),
       }.toList(),
     );
@@ -265,7 +281,11 @@ final class LocalSkills implements SkillEditor {
     required bool enabled,
   }) async {
     final agent = requireAgent(_kernel, agentId);
-    _require(agent, name);
+    final skill = _require(agent, name);
+    if (enabled &&
+        RevokedSkills(_kernel.home).contains(skill.record.repository)) {
+      throw const SkillRevoked();
+    }
     SkillStateFile(p.join(agent.home, 'skills'))
         .update(name, (record) => record.copyWith(isEnabled: enabled));
     _changed(agent, name);
@@ -444,6 +464,7 @@ final class LocalSkills implements SkillEditor {
         lastUsedAt: record.lastUsedAt,
         sourceUrl: download.sourceUrl,
         reference: download.reference,
+        repository: download.repository,
         revision: download.revision,
         hash: download.package.hash,
         findings: findings,

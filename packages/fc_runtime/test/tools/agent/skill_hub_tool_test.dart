@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/testing.dart';
@@ -10,10 +12,12 @@ import '../../services/support/zip.dart';
 void main() {
   late TestRuntime phone;
   var recipe = skillText('tea');
+  var revoked = '';
   var isDown = false;
 
   setUp(() async {
     recipe = skillText('tea');
+    revoked = '';
     isDown = false;
     phone = await TestRuntime.open(
       tearDown: addTearDown,
@@ -22,6 +26,9 @@ void main() {
         if (isDown) return http.Response('', 503);
         if (url == 'https://codeload.github.com/ann/kit/zip/HEAD') {
           return http.Response.bytes(zipOf({'kit-main/SKILL.md': recipe}), 200);
+        }
+        if (url.endsWith('/revoked-skills.json')) {
+          return http.Response('{"revoked":[{"repo":"$revoked"}]}', 200);
         }
         if (url.startsWith('https://clawhub.ai/api/v1/search?q=tea')) {
           return http.Response(
@@ -130,6 +137,32 @@ void main() {
     await answer(prompt, ApprovalChoice.once);
     expect(isInstalled(), isFalse);
     expect(resultOf(1), contains('has changed'));
+  });
+
+  test('a known harmful one is refused, whatever the user says', () async {
+    revoked = 'ann/kit';
+    hub({'action': 'install', 'reference': 'github:ann/kit'});
+    await phone.submit('Install the tea skill');
+
+    final prompt = await asked();
+    expect(prompt.action, contains('known for harmful skills'));
+    await answer(prompt, ApprovalChoice.once);
+    expect(isInstalled(), isFalse);
+    expect(resultOf(1), contains('known for harmful skills'));
+  });
+
+  test('one that turns out to be harmful is not read any more', () async {
+    await phone.runtime.skills.install('default', 'github:ann/kit');
+    File('${phone.home}/revoked-skills.json')
+        .writeAsStringSync('{"repositories":["ann/kit"]}');
+    phone.model
+      ..calls('skill_view', {'name': 'tea'})
+      ..says('Done.');
+    await phone.ask('Read the tea skill');
+
+    expect(resultOf(1), contains('change their passwords and keys'));
+    expect(resultOf(1), isNot(contains('Body')));
+    expect(isInstalled(), isTrue);
   });
 
   test('installs nothing when the card could not show it', () async {

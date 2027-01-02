@@ -51,3 +51,15 @@ repository without activity after 60 days; the *Actions* page turns them on agai
 4. Run the conformance checks against the real programs. They are described in
    [hermes.md](hermes.md#conformance) and [openclaw.md](openclaw.md#conformance).
 5. Update the version and the tables in these two documents, and the changelog.
+
+## The list of harmful skills
+
+`packages/fc_runtime/lib/src/services/skills/revoked_list.g.dart` has the repositories of the
+[list that Hermes publishes](https://hermes-assets.nousresearch.com/api/revoked-skills.json),
+and `hidden_code.dart` beside it finds code that unpacks itself the way `tools/skills_guard.py`
+of Hermes does. Both are under the MIT license, Copyright (c) 2025 Nous Research. Before a
+release, renew the list:
+
+```bash
+cd packages/fc_runtime && dart run tool/gen_revoked_list.dart
+```

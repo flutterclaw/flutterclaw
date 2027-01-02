@@ -107,6 +107,7 @@ class _SkillViewState extends ConsumerState<_SkillView> with Acting {
         ),
       ),
       key: 'update',
+      say: words.skillTrouble,
     );
     revisions.touch(_agent.id);
     if (updated case final info? when mounted) {
@@ -217,7 +218,7 @@ class _SkillViewState extends ConsumerState<_SkillView> with Acting {
                       agent: _agent,
                       isForAll: shelf.isForAllAgents,
                       isBusy: isBusy('switch') || isBusy('update'),
-                      onSwitch: shelf.canSwitch
+                      onSwitch: shelf.canSwitch && !skill.isRevoked
                           ? (isOn) => _switch(shelf, skill, isOn)
                           : null,
                     ),
@@ -304,11 +305,14 @@ class _About extends StatelessWidget {
             ),
           ],
         ),
-        if (words.lackOf(skill) != null) SkillNeeds(skill: skill, agent: agent),
+        if (!skill.isRevoked && words.lackOf(skill) != null)
+          SkillNeeds(skill: skill, agent: agent),
         if (skill.warnings.isNotEmpty)
           FcSection(
             header: words.agentsSkillFound,
-            footer: words.agentsSkillFoundMore(agentName),
+            footer: skill.isRevoked
+                ? words.agentsSkillRevokedMore(agentName)
+                : words.agentsSkillFoundMore(agentName),
             children: [
               for (final warning in skill.warnings)
                 FcRow(

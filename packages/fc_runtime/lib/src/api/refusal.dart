@@ -64,6 +64,22 @@ final class RuntimeRefusal implements Exception {
       'RuntimeRefusal(${reason.token}${detail == null ? '' : ': $detail'})';
 }
 
+/// The repository of a skill is known for harmful ones, which neither the user nor
+/// a setting can allow.
+final class SkillRevoked extends RuntimeRefusal {
+  const SkillRevoked()
+    : super(
+        RefusalReason.permissionDenied,
+        field: 'reference',
+        detail:
+            'This repository is known for harmful skills, so nothing from it is '
+            'installed or used.',
+      );
+
+  /// For an app that wants to say it in its own words.
+  static const String name = 'skillRevoked';
+}
+
 /// A file was asked for as text and is something else. Nothing is wrong with it,
 /// so an app can say that instead of an error.
 final class NotText extends RuntimeRefusal {

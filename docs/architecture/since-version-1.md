@@ -72,7 +72,8 @@ the owner chooses otherwise, see [design.md](design.md).
 
 Version 1 lost work in ways that no repair of one function could end: two isolates wrote the same files, a routine that was
 interrupted never ran again, and a message could be answered twice. Hermes has rules against this, so we took the rules
-and wrote them in Dart. None of its code is in the app.
+and wrote them in Dart. Of its code only the search for harmful skills is
+in the app ([upstream.md](upstream.md#the-list-of-harmful-skills)).
 
 | What | Why |
 |---|---|

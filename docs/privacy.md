@@ -46,7 +46,7 @@ a price of another kind: whoever runs it may use what you write. The free plan o
 call.
 
 The app also fetches the public list of models from models.dev, skills from clawhub.ai or GitHub when you look for one (with your token, if you
-entered one for ClawHub), and, when you install Linux, the system and its programs from alpinelinux.org. When WhatsApp says that the app is too old for it,
+entered one for ClawHub), the public list of harmful skills from nousresearch.com when you want one from GitHub, and, when you install Linux, the system and its programs from alpinelinux.org. When WhatsApp says that the app is too old for it,
 the app looks up the present version at web.whatsapp.com. These requests say nothing about you except the address of your
 connection. On Android, the code that reads QR codes comes from Google (ML Kit) and may send figures about its own performance to
 Google, never the pictures.
