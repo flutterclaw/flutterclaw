@@ -40,7 +40,9 @@ final class BrowserClickTool extends BrowserTool {
         throw PhoneToolError('$what cannot be used at the moment.');
       }
       if (facts.isDownload) {
-        throw PhoneToolError('$what is a download. Files are not downloaded.');
+        throw PhoneToolError(
+          '$what is a download. ${fileHint(Uri.tryParse(facts.file))}',
+        );
       }
       if (Uri.tryParse(facts.frame) case final frame?
           when frame.host.isNotEmpty) {

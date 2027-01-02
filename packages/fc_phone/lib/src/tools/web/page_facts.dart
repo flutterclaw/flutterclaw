@@ -16,7 +16,11 @@ extension type PageFacts(JsonMap json) {
   /// Where a link leads, or empty.
   String get link => json.str('link') ?? '';
 
-  /// The same as it is written in the page.
+  /// Where a link leads that its page marks as a download, or empty. It has no
+  /// [link] then.
+  String get file => json.str('file') ?? '';
+
+  /// A [link] as it is written in the page.
   String get linkText => json.str('linkText') ?? '';
 
   /// A link that its page marks as a tab, a fold or a menu.

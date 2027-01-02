@@ -46,6 +46,7 @@ function facts(el) {
     host: location.host,
     address: location.href,
     link: link && link.href && !link.hasAttribute('download') ? '' + (link.href.baseVal || link.href) : '',
+    file: link && link.href && link.hasAttribute('download') ? '' + link.href : '',
     linkText: link ? attribute(link, 'href') : '',
     frame: frameAddress(el),
     opensWindow: !!link && opensWindow(link),

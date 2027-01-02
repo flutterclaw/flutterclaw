@@ -540,12 +540,22 @@ void main() {
           final get = await kit.call('browser_click', {
             'ref': refIn(page, 'link "Get"'),
           });
-          expect(get.text, contains('is a download'));
+          expect(
+            get.text,
+            allOf(
+              contains('is a download'),
+              contains('https://shop.test/a.bin'),
+              contains('web_download'),
+            ),
+          );
           expect(
             await kit.text('browser_click', {
               'ref': refIn(page, 'button "Load"'),
             }),
-            contains('wanted to download "a.bin"'),
+            allOf(
+              contains('wanted to download "a.bin"'),
+              contains('https://shop.test/a.bin'),
+            ),
           );
         });
 

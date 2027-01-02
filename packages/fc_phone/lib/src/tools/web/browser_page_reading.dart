@@ -287,7 +287,7 @@ extension PageReading on BrowserPage {
           ],
           WebNewsKind.download => [
             'The page wanted to download "${oneLineOf(news.text, 100)}". '
-                'Files are not downloaded here.',
+                '${fileHint(news.address)}',
           ],
           WebNewsKind.window => [
             'The page wanted to open a new window'

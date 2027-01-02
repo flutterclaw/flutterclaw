@@ -32,6 +32,16 @@ bool isMessenger(String site) =>
 /// [address] for a model, without the tokens that a login leaves in it.
 String shownAddress(Uri address) => oneLineOf(redactSecrets('$address'), 300);
 
+/// What to do about a file at [address] that a page leads to.
+String fileHint(Uri? address) => switch (address) {
+  Uri(scheme: 'http' || 'https') =>
+    'The browser does not save files. This one is at ${shownAddress(address)} '
+        'and web_download gets it if it is open to everybody.',
+  _ =>
+    'The browser does not save files, and this one has no address that '
+        'web_download could get it from.',
+};
+
 /// `site.com`, or `site.com:8080` where the port is not the usual one.
 String hostAndPort(Uri address) =>
     address.hasPort && address.port != (address.scheme == 'https' ? 443 : 80)
