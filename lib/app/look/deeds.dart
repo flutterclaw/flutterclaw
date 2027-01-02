@@ -221,7 +221,7 @@ Deed? _deedOf(String tool, Map<String, Object?> arguments) {
       _ => Deed.useBrowser,
     },
     'http_request' => Deed.callService,
-    'web_download' => Deed.downloadFile,
+    'web_download' || 'browser_download' => Deed.downloadFile,
     'vision_analyze' ||
     'video_analyze' ||
     'image' ||

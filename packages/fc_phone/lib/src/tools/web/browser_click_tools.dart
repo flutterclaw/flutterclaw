@@ -41,7 +41,7 @@ final class BrowserClickTool extends BrowserTool {
       }
       if (facts.isDownload) {
         throw PhoneToolError(
-          '$what is a download. ${fileHint(Uri.tryParse(facts.file))}',
+          '$what is a download. ${fileHint(Uri.tryParse(facts.file), how: 'site ${page.host} and ref $ref')}',
         );
       }
       if (Uri.tryParse(facts.frame) case final frame?

@@ -747,7 +747,7 @@ comes from that text (`NamesRecipients`, for tools of the phone `HostTool.recipi
 | `media`, `play_url` | addresses that anybody has written in this run, also a page: it only loads them, as reading a page does |
 | `open`, `url` | addresses and links into apps that the user has given or allowed as above. No intents: they can hold anything for any app |
 | `run_shortcut` | shortcuts whose name is in its task |
-| `browser_act` | sites of which an address stands in its task or that are allowed as above, and never those of messengers |
+| `browser_act`, `browser_download` | sites of which an address stands in its task or that are allowed as above, and never those of messengers |
 | A tool of an MCP server | the tool as it was allowed, also one that destroys something. For a toolset on the card, that is as the server described it then |
 
 Everything else is refused as before. The answer tells the agent whom it may write to, and that the user can put the
@@ -757,7 +757,7 @@ recipient into the task. The page of the routine shows what was left out and why
 | Why it was refused | What the page offers |
 |---|---|
 | whom it would reach is not in the task | the task |
-| the same for a website: `http_request`, `open` or `media` with an address, `browser_act` | the button that [allows this website](#addresses-the-agent-puts-together), or the task. An address inside of the address is named next, if its site is missing |
+| the same for a website: `http_request`, `open` or `media` with an address, `browser_act`, `browser_download` | the button that [allows this website](#addresses-the-agent-puts-together), or the task. An address inside of the address is named next, if its site is missing |
 | a tool of a server that is new or has changed | the switch of the tool |
 | nobody can be named in the call, such as an intent of `open` or an answer to a notification | nothing but the task: no permission holds for it |
 
@@ -835,7 +835,7 @@ must not show content (`settings.lockScreenContent`), it says only FlutterClaw. 
 File tools resolve every path, symbolic links included, and refuse whatever lies
 outside the workspace.
 
-A download (`web_download`, or `pdf` with an address) goes through the same client and
+A download (`web_download`, or `pdf` with an address; [with a sign-in](#the-browser-of-the-agents) there is more) goes through the same client and
 counts as writing, so a peer has to be allowed. The name the server gives is reduced to
 letters, digits and `.`, `_`, `-`, nothing is ever replaced, and `AGENTS.md` cannot be
 written this way. What was saved is text of others: the result is marked, and the
@@ -1063,6 +1063,7 @@ script in the page can tell what a button does. These always have one, and it sh
 | Reading cookies or storage | the site, and the name if it is only one | reading on this site |
 | Setting or deleting them | the site, the name and the value | changing them on this site |
 | Telling a site a place | the site and the place | telling this site one |
+| Saving a file of a page | the site, the name of the file, its address and where it goes | saving files from this site |
 
 **An order shows its sum.** The card for a purchase, a booking or an account (`commit` of `browser_act`)
 has the steps and, below them, what the page says around the last thing that is pressed: up to four sums, a total
@@ -1079,6 +1080,20 @@ shortened by us, so other clients get all of it too. More than 20,000 characters
 otherwise. The card says so. It means that a page of that site can talk the agent into another
 script there, with what the user can do on that site. In routines only what has been allowed in this
 way happens, and for `browser_act` [what its page allows](#what-a-routine-sends-after-text-of-others). On the pages of WhatsApp, Telegram, Discord, Slack and Signal there is no "Always".
+
+**A file is saved with the sign-in of the browser** (`browser_download`), such as an invoice. That is a request in the name of
+the user, so these rules hold:
+
+- The agent cannot name an address. It gives the reference of a link on the open page, or takes the file this page has just
+  offered. One that came because the agent itself opened its address does not count.
+- Only `https`, and each address is checked like a page (`PageFiles`). At every redirect the system is asked again which
+  cookies belong to that address, so none goes on to another site. The address of the page goes along only to its own server.
+  No cookie is in an answer, a card, an error or a log.
+- The card is for one address. When the link leads elsewhere by the time the user has agreed, nothing is saved.
+- There is no "Always" for a file at another site than the page, and for a link whose words are about money, an account or a
+  sign-in, because opening an address can do something too.
+- In a routine such links are refused, and only the site that was allowed, with what lies below it, gets its cookies.
+- A web page that comes instead of the file is not saved: that is how a site asks for a sign-in.
 
 **The agent reads and sets cookies for the open page only**, which includes those hidden from scripts. Keys and
 tokens of ours are never in a page.

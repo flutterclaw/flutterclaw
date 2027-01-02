@@ -850,7 +850,8 @@ a web page, an email or a call. It makes no PDF and says so.
 never replaces a file or writes the instructions of the agent. A tool of the
 platform does not reach the web itself. It names in `HostTool.download` the
 argument that can be an address, and the runtime downloads the file by the same
-rules before the call: this is how `pdf` reads a PDF at an address.
+rules before the call: this is how `pdf` reads a PDF at an address. The one exception is `browser_download`, because only the
+browser knows the sign-in of the user. It gets the file itself (`PageFiles`) and saves it with `saveDownload`, by the same rules.
 
 A file goes with an answer only when something made it for the user: a picture or speech that was generated, or a file that the
 agent attaches with `send_message` (`attach`), which counts as part of the answer and asks for nothing. A photo that a tool took

@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:fc_runtime/src/tools/tool_failure.dart';
-
 import '../support/tool_fixture.dart';
 
 void main() {

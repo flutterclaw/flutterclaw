@@ -33,6 +33,32 @@ Future<Download> downloadInto(
   String? path,
   bool isMetered = false,
   Reach reach = const PublicReach(),
+}) => saveDownload(
+  context,
+  url,
+  () => http.send(
+    'GET',
+    url,
+    cancel: context.cancel,
+    keepsToSite: context.keepsToSite,
+    reach: reach,
+    headers: const {'Accept': '*/*'},
+  ),
+  path: path,
+  isMetered: isMetered,
+);
+
+/// Saves what [fetch] gets from [url], by the rules of [downloadInto].
+///
+/// [noPage] is what to say when a web page comes instead of a file, which is
+/// then not saved. Without it a page is a file like all others.
+Future<Download> saveDownload(
+  ToolContext context,
+  Uri url,
+  Future<SafeHttpResponse> Function() fetch, {
+  String? path,
+  bool isMetered = false,
+  String? noPage,
 }) async {
   final files = WorkspaceFiles(context);
   // Before anything is asked of the server.
@@ -44,14 +70,7 @@ Future<Download> downloadInto(
     'Nothing was saved.',
     wasExecuted: true,
   );
-  final response = await http.send(
-    'GET',
-    url,
-    cancel: context.cancel,
-    keepsToSite: context.keepsToSite,
-    reach: reach,
-    headers: const {'Accept': '*/*'},
-  );
+  final response = await fetch();
   if (!response.isOk) {
     response.discard();
     throw ToolFailure(
@@ -77,10 +96,19 @@ Future<Download> downloadInto(
     0,
     bytes.length < 8192 ? bytes.length : 8192,
   );
+  final disposition = response.header('content-disposition');
+  if (noPage != null &&
+      !_isOffered(disposition) &&
+      !_pageName.hasMatch(url.path) &&
+      _pageTypes.contains(
+        sniffMimeType(head, declared: response.mimeType, name: ''),
+      )) {
+    throw ToolFailure(noPage, wasExecuted: true);
+  }
   final String resolved;
   final String mimeType;
   if (wanted == null) {
-    final name = _nameFor(response.header('content-disposition'), response.url);
+    final name = _nameFor(disposition, response.url);
     mimeType = sniffMimeType(head, declared: response.mimeType, name: name);
     resolved = _freePlace(files, withEnding(name, mimeType));
   } else {
@@ -100,6 +128,14 @@ Future<Download> downloadInto(
     url: response.url,
   );
 }
+
+/// Whether the server calls what it sends a file, whatever is in it.
+bool _isOffered(String? disposition) =>
+    disposition != null &&
+    disposition.trimLeft().toLowerCase().startsWith('attachment');
+
+final RegExp _pageName = RegExp(r'\.x?html?$', caseSensitive: false);
+const Set<String> _pageTypes = {'text/html', 'application/xhtml+xml'};
 
 /// The place [path] stands for, which must be new and must not be the
 /// instructions the agent follows.

@@ -286,8 +286,8 @@ extension PageReading on BrowserPage {
                 'with Cancel.',
           ],
           WebNewsKind.download => [
-            'The page wanted to download "${oneLineOf(news.text, 100)}". '
-                '${fileHint(news.address)}',
+            'The page offers the file "${oneLineOf(news.text, 100)}", which is '
+                'not saved yet. ${fileHint(news.address, how: news.address == _offer?.address ? 'site $host and without ref' : null)}',
           ],
           WebNewsKind.window => [
             'The page wanted to open a new window'

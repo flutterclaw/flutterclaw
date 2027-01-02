@@ -66,6 +66,7 @@ void main() {
       'browser_act act': ToolRisk.outbound,
       'browser_act sign_in': ToolRisk.outbound,
       'browser_act commit': ToolRisk.spend,
+      'browser_download': ToolRisk.outbound,
       'browser_script run': ToolRisk.outbound,
       'browser_script on_open': ToolRisk.outbound,
       'browser_script read': ToolRisk.outbound,

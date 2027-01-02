@@ -46,6 +46,12 @@ final class BrowserPage {
     _visits = _view.visits.listen(memory?.visit, onError: (Object _) {});
     _news = _view.news.listen((news) {
       if (news.kind == WebNewsKind.crashed) _isGone = true;
+      if (news.kind == WebNewsKind.download) {
+        _offer = switch (news.address) {
+          final address? => (address: address, name: news.text),
+          null => null,
+        };
+      }
       final others = _heard.where((other) => other.kind == news.kind);
       if (others.length < _mostOfAKind) _heard.add(news);
     }, onError: (Object _) {});
@@ -65,6 +71,7 @@ final class BrowserPage {
   late final StreamSubscription<Uri> _visits;
   final List<WebNews> _heard = [];
   final Mutex _mutex = Mutex();
+  ({Uri address, String name})? _offer;
   PageDress _dress = const PageDress();
 
   /// The site that got a user agent somebody made up.
@@ -80,6 +87,12 @@ final class BrowserPage {
 
   /// What the model saw last from the top of the page, and where.
   ({Uri? address, PageOutline outline})? _seen;
+
+  /// The file that the page has offered last, since it was opened or tapped.
+  ({Uri address, String name})? get offer => _offer;
+
+  /// What the browser says to sites that it is.
+  String get userAgent => _view.userAgent;
 
   Uri? get address => _view.address;
   String get host => address == null ? '' : hostAndPort(address!);
@@ -99,7 +112,14 @@ final class BrowserPage {
   }
 
   /// Opens [address] and throws what keeps it from being there.
-  Future<void> go(Uri address, CancelToken cancel) async {
+  ///
+  /// A file at an address that [isNamed] by the agent itself is no offer of a
+  /// page: it would be got in the name of the user.
+  Future<void> go(
+    Uri address,
+    CancelToken cancel, {
+    bool isNamed = false,
+  }) async {
     if (await _addresses.refusalOf(address) case final refusal?) {
       throw PhoneToolError(refusal);
     }
@@ -108,9 +128,17 @@ final class BrowserPage {
     if (_dressedFor case final host? when host != address.host) {
       await dress(_dress.asNormal);
     }
-    _heard.clear();
+    _forget();
+    final before = _view.address;
     await _view.go(address, cancel: cancel);
     await _view.settled();
+    // A file leaves the page that was open.
+    if (isNamed &&
+        (_view.address == before ||
+            _offer?.address == address ||
+            _offer?.address == _view.address)) {
+      _offer = null;
+    }
     final isRefused = _heard.any(
       (news) =>
           news.kind == WebNewsKind.refused &&
@@ -120,12 +148,18 @@ final class BrowserPage {
     await _checkAddress();
   }
 
+  /// What the page did before says nothing about what comes now.
+  void _forget() {
+    _heard.clear();
+    _offer = null;
+  }
+
   Future<bool> back() => _move(_view.back);
 
   Future<bool> forward() => _move(_view.forward);
 
   Future<bool> _move(Future<bool> Function() move) async {
-    _heard.clear();
+    _forget();
     final went = await move();
     if (went) await _view.settled();
     return went;
@@ -202,7 +236,7 @@ final class BrowserPage {
       );
     }
     cancel.throwIfCancelled();
-    _heard.clear();
+    _forget();
     await _view.tap(x, y);
     await _view.settled();
     // After a change of page there is nothing left to release.

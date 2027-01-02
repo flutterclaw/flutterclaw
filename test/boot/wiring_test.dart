@@ -89,6 +89,7 @@ void main() {
         'calendar',
         'compose',
         'browser_act',
+        'browser_download',
         'browser_sign_ins',
         'screen',
         'pdf',

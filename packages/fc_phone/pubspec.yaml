@@ -23,5 +23,6 @@ dependencies:
   sqlite3: ^3.9.4
 
 dev_dependencies:
+  fc_mail:
   lints: ^6.0.0
   test: ^1.31.0

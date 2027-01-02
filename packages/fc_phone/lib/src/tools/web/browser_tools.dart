@@ -1,3 +1,5 @@
+import 'dart:async' show TimeoutException;
+
 import 'package:collection/collection.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
@@ -15,6 +17,7 @@ import 'browser_page.dart';
 import 'browser_pages.dart';
 import 'browser_steps.dart';
 import 'page_code.dart';
+import 'page_files.dart';
 import 'page_judge.dart';
 import 'page_key.dart';
 import 'page_outline.dart';
@@ -26,6 +29,7 @@ import 'web_addresses.dart';
 
 part 'browser_click_tools.dart';
 part 'browser_deed_tools.dart';
+part 'browser_file_tool.dart';
 part 'browser_script_tool.dart';
 part 'browser_sign_ins_tool.dart';
 part 'browser_tab_tools.dart';
@@ -35,11 +39,14 @@ part 'browser_view_tools.dart';
 /// are made together.
 ///
 /// [addresses] decides what may be opened. The list may contain each tool once.
+/// Files come through [http], which only tests give.
 List<PhoneTool> browserTools({
   WebAddresses? addresses,
   Duration idle = const Duration(minutes: 10),
+  SafeHttp? http,
 }) {
-  final pages = BrowserPages(addresses ?? WebAddresses(), idle: idle);
+  final allowed = addresses ?? WebAddresses();
+  final pages = BrowserPages(allowed, idle: idle);
   return [
     BrowserNavigateTool._(pages),
     BrowserSnapshotTool._(pages),
@@ -50,6 +57,7 @@ List<PhoneTool> browserTools({
     BrowserWaitTool._(pages),
     BrowserTabsTool._(pages),
     BrowserActTool._(pages),
+    BrowserDownloadTool._(pages, PageFiles(allowed, http: http)),
     BrowserScriptTool._(pages),
     BrowserAskUserTool._(pages),
     BrowserSignInsTool._(pages),
@@ -111,17 +119,18 @@ sealed class BrowserTool extends PhoneTool {
   }
 
   /// A card about something at [site] in the name of the user, who can allow it
-  /// there for good, except where they talk to agents.
+  /// there for good if there is an [always], except where they talk to agents.
   static ToolActionSummary _atSite(
     ToolRequest request,
     String deed, {
     required String operation,
     required String site,
     required String explanation,
-    required Always always,
+    required Always? always,
     List<String?> lines = const [],
     String? body,
     bool isWhole = false,
+    String? obstacle,
   }) => card(
     request.say,
     deed,
@@ -134,6 +143,7 @@ sealed class BrowserTool extends PhoneTool {
     always: site.isEmpty || isMessenger(site) ? null : always,
     standsAfterStrangers: true,
     isWhole: isWhole,
+    obstacle: obstacle,
   );
 
   static ToolDescriptor _describe(
@@ -144,6 +154,7 @@ sealed class BrowserTool extends PhoneTool {
     bool needsForeground = false,
     bool waitsForUser = false,
     Duration timeout = const Duration(seconds: 90),
+    List<String> pathArguments = const [],
   }) => ToolDescriptor(
     name: name,
     toolset: 'browser',
@@ -154,6 +165,7 @@ sealed class BrowserTool extends PhoneTool {
     needsForeground: needsForeground,
     waitsForUser: waitsForUser,
     timeout: timeout,
+    pathArguments: pathArguments,
   );
 
   static String _conversation(ToolRequest request) =>
@@ -301,7 +313,7 @@ final class BrowserNavigateTool extends BrowserTool {
     final page = await _open(request, isNew: isNew);
     return _on(request, page, () async {
       try {
-        await page.go(url, request.cancel);
+        await page.go(url, request.cancel, isNamed: true);
       } on Exception {
         if (isNew) await _pages.closePage(conversation, page);
         rethrow;

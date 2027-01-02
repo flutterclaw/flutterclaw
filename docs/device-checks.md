@@ -138,7 +138,8 @@ first start. Do it with iOS 16 and with a newer one.
 44. Sign in on a site through `browser_ask_user`. Close the app and open it again: every agent of the phone is still signed in
     there. Let one save the sign-in under a name, then read the cookies of the site: the card names it, and the answer has those
     hidden from scripts too. Delete them, open the page again: you are signed out. Load the name and open the page again: you are
-    signed in, also on a site that keeps its sign-in in `localStorage`. Do it on Android and on an iPhone. Choose *Sign out of all
+    signed in, also on a site that keeps its sign-in in `localStorage`. Let it save an invoice from there (`browser_download`): the
+    card has its address, and the file is no page for signing in. Do it on Android and on an iPhone. Choose *Sign out of all
     websites* under *Privacy*: you are signed out, and the name is gone.
 45. Run a script on a page, and one on each page that opens. Both cards show the whole script. After *Always* neither is asked
     about on this site, and on another one it is.

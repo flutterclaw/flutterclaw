@@ -553,8 +553,9 @@ void main() {
               'ref': refIn(page, 'button "Load"'),
             }),
             allOf(
-              contains('wanted to download "a.bin"'),
+              contains('offers the file "a.bin"'),
               contains('https://shop.test/a.bin'),
+              contains('browser_download'),
             ),
           );
         });

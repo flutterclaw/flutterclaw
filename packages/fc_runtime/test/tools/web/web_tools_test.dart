@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:fc_runtime/src/tools/tool_failure.dart';
 import 'package:fc_runtime/src/tools/web/search_backends.dart';
 import 'package:fc_runtime/src/tools/web/web_search_tool.dart';
 
