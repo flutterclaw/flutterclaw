@@ -8,7 +8,6 @@ import 'package:fc_core/fc_core.dart';
 import 'package:meta/meta.dart';
 
 import '../../api/catalog.dart';
-import '../../api/event.dart';
 import '../../api/host.dart';
 import '../../api/refusal.dart';
 import '../../api/skill_fault.dart';
@@ -52,9 +51,14 @@ final class SkillDownload {
 
 /// Finds and downloads skills from ClawHub and GitHub.
 final class SkillDownloads {
-  SkillDownloads(this._kernel) : _http = SkillHttp(_kernel);
+  SkillDownloads(this._kernel, {required this._onRevoked})
+    : _http = SkillHttp(_kernel);
 
   final Kernel _kernel;
+
+  /// More repositories are known to be harmful, which can be about skills that
+  /// are installed.
+  final void Function() _onRevoked;
   final SkillHttp _http;
   DateTime? _revokedTriedAt;
 
@@ -316,10 +320,7 @@ final class SkillDownloads {
     } on FileSystemException {
       return;
     }
-    // It can be about skills that are installed.
-    for (final agent in _kernel.agents.all) {
-      _kernel.changed(Catalog.skills, agentId: agent.id);
-    }
+    _onRevoked();
   }
 
   /// With a [name] the folder that is called so, wherever it is.

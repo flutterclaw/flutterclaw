@@ -31,10 +31,13 @@ import 'skill_text.dart';
 
 /// Skills as directories below `skills/` of each agent, plus the bundled ones.
 final class LocalSkills implements SkillEditor {
-  LocalSkills(this._kernel) : _downloads = SkillDownloads(_kernel);
+  LocalSkills(this._kernel);
 
   final Kernel _kernel;
-  final SkillDownloads _downloads;
+  late final SkillDownloads _downloads = SkillDownloads(
+    _kernel,
+    onRevoked: _blockRevoked,
+  );
   final SkillLibrary _library = SkillLibrary();
 
   String _root(String agentId) =>
@@ -515,13 +518,7 @@ final class LocalSkills implements SkillEditor {
   /// left for, or one that is off or blocked now. Called by the housekeeping.
   void purgeTrash() {
     for (final agent in _kernel.agents.all) {
-      final usable = {
-        for (final skill in installed(agent.id))
-          if (skill.isEnabled) skill.name,
-      };
-      for (final copies in _copiesOf(agent)) {
-        copies.keepOnly(usable.contains);
-      }
+      _keepUsableCopies(agent);
       final root = Directory(p.join(agent.home, 'skills'));
       Trash(p.join(root.path, '.trash')).purge(now: _kernel.now);
       if (!root.existsSync()) continue;
@@ -533,6 +530,24 @@ final class LocalSkills implements SkillEditor {
           entry.deleteSync(recursive: true);
         }
       }
+    }
+  }
+
+  /// No command may run the scripts of a skill that was blocked a moment ago.
+  void _blockRevoked() {
+    for (final agent in _kernel.agents.all) {
+      _keepUsableCopies(agent);
+      _kernel.changed(Catalog.skills, agentId: agent.id);
+    }
+  }
+
+  void _keepUsableCopies(AgentProfile agent) {
+    final usable = {
+      for (final skill in installed(agent.id))
+        if (skill.isEnabled) skill.name,
+    };
+    for (final copies in _copiesOf(agent)) {
+      copies.keepOnly(usable.contains);
     }
   }
 

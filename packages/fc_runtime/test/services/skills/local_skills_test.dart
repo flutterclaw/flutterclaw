@@ -851,6 +851,26 @@ Boil water.
         await isBlocked();
       });
 
+      test('the copies of its scripts go at once', () async {
+        serveGitHub({
+          'kit-main/SKILL.md': skillText('tea'),
+          'kit-main/scripts/brew.py': 'print("tea")',
+        });
+        await f.skills.install('default', 'github:ann/kit');
+        final workspace = f.agents.defaultAgent.workspace;
+        f.skills.load('default', 'tea', workspace: workspace);
+        final copy = File('$workspace/.skills/default/tea/scripts/brew.py');
+        expect(copy.existsSync(), isTrue);
+
+        publish('ann/kit');
+        f.clock.advance(const Duration(days: 2));
+        serveGitHub({
+          'fun-main/SKILL.md': skillText('milk'),
+        }, url: 'https://codeload.github.com/eve/fun/zip/HEAD');
+        await f.skills.install('default', 'github:eve/fun');
+        expect(copy.existsSync(), isFalse);
+      });
+
       test('the list is asked for once a day, and garbage is not it', () async {
         serveGitHub({'kit-main/SKILL.md': skillText('tea')});
         publish('eve/fun');
