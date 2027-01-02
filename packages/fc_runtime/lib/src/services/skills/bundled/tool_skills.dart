@@ -46,7 +46,7 @@ const String healthAnalystSkill = r'''
 ---
 name: health-analyst
 description: Answer questions about steps, sleep, heart rate or weight from the phone's health data.
-version: 2.0.0
+version: 2.1.0
 platforms: [ios, android]
 metadata:
   hermes:
@@ -55,24 +55,15 @@ metadata:
 
 # Health analyst
 
-Health data is large: heart rate alone has over a thousand readings a day. Ask
-for little and for the right thing.
-
 ## Steps
 
-1. Find the health tools with `tool_search` ("health steps sleep") and read
-   their parameters with `tool_describe`.
-2. If the question has no period, use the last 7 days and say so.
-3. Ask for one kind of data at a time, and for daily totals or averages when the
-   tool offers them.
-
-| Data | Longest period per request |
-|---|---|
-| Heart rate, oxygen | 3 days |
-| Steps, energy, distance | 14 days |
-| Sleep | 30 days |
-| Weight, blood pressure | 1 year |
-
+1. The tool is `health`, with `action` "summary". If it is not in your list,
+   `tool_search` finds it.
+2. Ask one time for a whole period: all `metrics` the question is about, from
+   `start` to `end`. Leave `interval` out, or take "day", "week" or "month" when
+   the question is about one of them.
+3. If the question has no period, leave it out as well, and say which days the
+   answer is about.
 4. Compare with the same length of time before. A number alone says nothing.
 5. Answer in this order: the answer, the numbers behind it, one observation.
 
@@ -84,6 +75,8 @@ for little and for the right thing.
 - You are not a doctor. Do not diagnose. For chest pain, fainting or similar
   signs, say plainly that this needs medical help now.
 - Never send health data to anyone or put it in a file unless asked to.
+- To add a value, use `action` "log", only for what the tool says it can add, and
+  say what was added.
 ''';
 
 const String memoryManagerSkill = r'''

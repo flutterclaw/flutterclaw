@@ -140,6 +140,12 @@ Boil water.
       expect(expenses, isNot(contains('add up row by row')));
     });
 
+    test('the one for health leaves the limits to the tool', () {
+      final text = bundledSkills['health-analyst']!.text;
+      expect(text, isNot(contains(RegExp(r'\d+ (day|week|month|year)'))));
+      expect(text, contains('all `metrics`'));
+    });
+
     test('are there without files and can be turned off', () async {
       expect(f.skills.find('default', 'daily-brief')!.origin, 'bundled');
       expect(await f.skills.read('default', 'daily-brief'), contains('---'));
