@@ -27,6 +27,9 @@ final class Walker {
   private var answer = ""
   /// The last touch and the screen right before it, until something has come of it.
   private var touch: (place: CGPoint, before: UIImage)?
+  /// Where the finger moved a list last. A wide window has two of them, and somebody who looks for
+  /// something goes on in the same one, until they touch what they were looking for.
+  private var column: CGFloat?
   /// What was strange about the last step, although it went well.
   private(set) var remark: String?
 
@@ -49,6 +52,7 @@ final class Walker {
       // tour_main.dart reads it: Dart hides the variables of a process on iOS.
       try argument.write(toFile: "/tmp/flutterclaw-tour", atomically: true, encoding: .utf8)
       app.launch()
+      column = nil
     case "tap": try tap(argument)
     case "hold": try point(reach(argument).middle).press(forDuration: 1)
     case "see": _ = try find(argument)
@@ -66,6 +70,7 @@ final class Walker {
       let start = try words.count > 1 ? find(words[1]).middle : nil
       touch = nil
       drag(words.first == "up" ? -0.3 : 0.3, from: start)
+      if let start { column = start.x }
     case "turn":
       XCUIDevice.shared.orientation = argument == "landscape" ? .landscapeLeft : .portrait
     case "leave": try leave()
@@ -239,6 +244,7 @@ final class Walker {
   /// field has it: what is written next would go into the field that had it before.
   private func tap(_ name: String) throws {
     var thing = try reach(name)
+    column = nil
     touch = (thing.middle, XCUIScreen.main.screenshot().image)
     point(thing.middle).tap()
     guard thing.takesText else { return }
@@ -319,7 +325,7 @@ final class Walker {
   private func drag(_ part: CGFloat, from start: CGPoint? = nil) {
     let window = app.windows.firstMatch.frame
     let keyboard = app.keyboards.firstMatch
-    var x = window.midX
+    var x = column ?? window.midX
     var end = window.height * 0.65
     if keyboard.exists {
       // Above the keyboard are its words and often a button, which does not move the page.

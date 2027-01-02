@@ -54,6 +54,12 @@ class Walker(private val companion: String?) {
     /** The last touch, until something has come of it. */
     private var touch: Touch? = null
 
+    /**
+     * Where the finger moved a list last. A wide window has two of them, and somebody who looks for
+     * something goes on in the same one, until they touch what they were looking for.
+     */
+    private var column: Int? = null
+
     /** What was strange about the last step, although it went well. */
     var remark: String? = null
         private set
@@ -88,6 +94,7 @@ class Walker(private val companion: String?) {
                 shell("am force-stop $APP")
                 shell("setprop debug.flutterclaw.tour ${argument.ifEmpty { "samples" }}")
                 shell("am start -W -n $APP/.MainActivity")
+                column = null
             }
             "tap" -> tap(argument)
             "hold" -> reach(argument).middle.let { device.swipe(it.x, it.y, it.x, it.y, 200) }
@@ -107,6 +114,7 @@ class Walker(private val companion: String?) {
                 val start = words.getOrNull(1)?.let { find(it).middle }
                 touch = null
                 drag(if (words[0] == "up") -0.3 else 0.3, start)
+                start?.let { column = it.x }
             }
             "turn" ->
                 if (argument == "landscape") device.setOrientationLandscape()
@@ -250,6 +258,7 @@ class Walker(private val companion: String?) {
     /** The keyboard moves the page when it comes up, so the next step waits for it. */
     private fun tap(name: String) {
         val thing = reach(name)
+        column = null
         touch = Touch(thing.middle, automation.takeScreenshot())
         device.click(thing.middle.x, thing.middle.y)
         if (!thing.node.isEditable) return
@@ -348,7 +357,7 @@ class Walker(private val companion: String?) {
         val field =
             keyboard?.let { automation.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) }
                 ?.let { node -> Rect().also(node::getBoundsInScreen).left - 12 }
-        val x = start?.x ?: field?.coerceAtLeast(8) ?: (device.displayWidth / 2)
+        val x = start?.x ?: field?.coerceAtLeast(8) ?: column ?: (device.displayWidth / 2)
         // There can also be a bar with buttons above the keyboard.
         val end = keyboard?.let { it - height / 6 } ?: (height * 0.65).toInt()
         val from = start?.y ?: if (part < 0) end else maxOf(end - (part * height).toInt(), height / 6)
