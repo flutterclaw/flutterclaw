@@ -217,7 +217,7 @@ final class WriteFileTool extends Tool
     }
     files.write(resolved, bytes);
     versions.wrote(resolved, bytes);
-    ledger.wrote(resolved, bytes);
+    ledger.wrote(resolved, bytes, callId: context.callId);
     final diff = before == null
         ? ''
         : unifiedDiff(
@@ -303,7 +303,9 @@ final class WriteFileTool extends Tool
     // Whoever has not read the beginning must not replace it later.
     final isKnown = old.isEmpty || ledger.knows(resolved, old);
     files.write(resolved, bytes);
-    if (isKnown) ledger.wrote(resolved, bytes);
+    if (isKnown) {
+      ledger.wrote(resolved, bytes, callId: context.callId, isChange: true);
+    }
     final diff = unifiedDiff(
       before.text,
       after.text,

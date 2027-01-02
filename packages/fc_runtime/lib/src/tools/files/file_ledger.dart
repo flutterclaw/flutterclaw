@@ -20,33 +20,46 @@ final class FileLedger {
     required int last,
     required int lineCount,
     List<SeenPart> parts = const [],
+    String? callId,
   }) {
     final version = _versionOf(content);
     final known = _files.remove(path);
     final seen = known != null && known.version == version
         ? known
         : _Seen(version);
-    var next = first;
-    for (final part in parts) {
-      seen.lines.add(next, part.line - 1);
-      next = part.line + 1;
-      final columns = seen.parts[part.line] ??= _Ranges();
-      columns.add(part.from, part.to);
-      if (!columns.covers(part.length)) continue;
-      seen.lines.add(part.line, part.line);
-      seen.parts.remove(part.line);
-    }
-    seen.lines.add(next, last);
-    if (lineCount == 0) seen.lines.add(1, 1);
-    seen.isComplete = seen.isComplete || seen.lines.covers(lineCount);
+    seen.add((
+      callId: callId,
+      first: first,
+      last: last,
+      lineCount: lineCount,
+      parts: parts,
+    ));
     _files[path] = seen;
     if (_files.length > _limit) _files.remove(_files.keys.first);
   }
 
-  /// Records that the model wrote the whole file.
-  void wrote(String path, List<int> content) {
-    _files.remove(path);
-    _files[path] = _Seen(_versionOf(content))..isComplete = true;
+  /// Records that the model wrote the whole file, or changed one that it knew.
+  void wrote(
+    String path,
+    List<int> content, {
+    String? callId,
+    bool isChange = false,
+  }) {
+    final before = _files.remove(path);
+    _files[path] = _Seen(_versionOf(content))
+      ..isComplete = true
+      ..from = {callId, if (isChange) ...?before?.from};
+  }
+
+  /// Forgets what the model saw in calls whose results it cannot read any more.
+  /// That it knew a version stays, to tell it of changes.
+  void keepOnly(bool Function(String? callId) isWhole) {
+    for (final MapEntry(key: path, value: seen) in _files.entries.toList()) {
+      if (seen.from.every(isWhole)) continue;
+      final rest = _Seen(seen.version);
+      seen.views.where((view) => isWhole(view.callId)).forEach(rest.add);
+      _files[path] = rest;
+    }
   }
 
   void wroteInTurn(String? turnId, String path, List<int> content) {
@@ -79,7 +92,8 @@ final class FileLedger {
       return null;
     }
     final line = seen.lines.firstGap;
-    return (line: line, column: seen.parts[line]?.firstGap ?? 1);
+    final column = seen.parts[line]?.firstGap ?? 1;
+    return line == 1 && column == 1 ? null : (line: line, column: column);
   }
 
   /// Whether the model saw an earlier version.
@@ -96,11 +110,51 @@ final class FileLedger {
 /// [length] of them.
 typedef SeenPart = ({int line, int from, int to, int length});
 
+typedef _View = ({
+  String? callId,
+  int first,
+  int last,
+  int lineCount,
+  List<SeenPart> parts,
+});
+
 final class _Seen {
   _Seen(this.version);
 
   final String version;
   bool isComplete = false;
+
+  /// The calls it is known from.
+  Set<String?> from = {};
+  final List<_View> views = [];
+
+  void add(_View view) {
+    final (:callId, :first, :last, :lineCount, parts: shown) = view;
+    // The result of a repeated call only says that it is the same, so the model
+    // knows these lines from the first one alone.
+    if (views.any((other) => _isSame(other, view))) return;
+    views.add(view);
+    from.add(callId);
+    var next = first;
+    for (final part in shown) {
+      lines.add(next, part.line - 1);
+      next = part.line + 1;
+      final columns = parts[part.line] ??= _Ranges();
+      columns.add(part.from, part.to);
+      if (!columns.covers(part.length)) continue;
+      lines.add(part.line, part.line);
+      parts.remove(part.line);
+    }
+    lines.add(next, last);
+    if (lineCount == 0) lines.add(1, 1);
+    isComplete = isComplete || lines.covers(lineCount);
+  }
+
+  static bool _isSame(_View a, _View b) =>
+      a.first == b.first &&
+      a.last == b.last &&
+      a.parts.length == b.parts.length &&
+      a.parts.indexed.every((part) => part.$2 == b.parts[part.$1]);
 
   /// Lines that were shown as a whole.
   final _Ranges lines = _Ranges();

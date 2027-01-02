@@ -17,6 +17,7 @@ import 'receipt_codec.dart';
 import 'recovery.dart';
 import 'subagents.dart';
 import 'titles.dart';
+import 'tool_memory.dart';
 
 /// [path] as an absolute path inside the [root] of an agent. A relative path
 /// starts there. File tools check links again when they use it.
@@ -360,6 +361,7 @@ final class SessionMutations {
       events.add(() => _kernel.turns.announce(session.id));
     }
     final removed = _store.messages.rewind(session.id, message.id);
+    events.add(() => tellToolsOfHistory(_kernel, session.id));
     // A name of our making goes with the last thing it could be made of.
     final isNameless =
         session.titleIsAutomatic && !Titles(_kernel).hasOpening(session.id);

@@ -24,12 +24,14 @@ final class PatchTransaction {
     this._state,
     this._versions, {
     required this.now,
+    this.callId,
   });
 
   final WorkspaceFiles _files;
   final ToolSessionState _state;
   final EarlierVersions _versions;
   final DateTime now;
+  final String? callId;
 
   /// The planned content by resolved path; null for a file that goes away.
   final Map<String, TextFile?> _planned = {};
@@ -254,7 +256,12 @@ final class PatchTransaction {
         _files.write(resolved, bytes);
         _versions.wrote(resolved, bytes);
         if (wasKnown) {
-          _state.files.wrote(resolved, bytes);
+          _state.files.wrote(
+            resolved,
+            bytes,
+            callId: callId,
+            isChange: before != null,
+          );
         } else {
           _state.files.forget(resolved);
         }

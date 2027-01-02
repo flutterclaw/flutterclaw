@@ -518,6 +518,18 @@ final class LocalTools implements ToolService, ToolBox {
     }
   }
 
+  @override
+  void historyShortened(String sessionId, {required Set<String> whole}) {
+    // A call of a batch stands in the result of the batch.
+    bool isWhole(String? callId) =>
+        callId != null &&
+        (whole.contains(callId) ||
+            whole.any((id) => callId.startsWith('$id-')));
+    final state = _states.of(sessionId);
+    state.guard.forgetResults();
+    state.files.keepOnly(isWhole);
+  }
+
   // For clients
 
   @override

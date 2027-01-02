@@ -245,6 +245,9 @@ final class FakeToolBox implements ToolBox {
 
   @override
   void forgetSession(String sessionId) => forgotten.add(sessionId);
+
+  @override
+  void historyShortened(String sessionId, {required Set<String> whole}) {}
 }
 
 /// Leases that the test can refuse, and withdraw all at once.

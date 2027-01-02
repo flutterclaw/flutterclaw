@@ -9,6 +9,7 @@ import 'small_window.dart';
 import 'summary_text.dart';
 import 'texts.dart';
 import 'tokens.dart';
+import 'tool_memory.dart';
 
 /// Puts [summary] in the place of the messages that [plan] replaces.
 ///
@@ -83,6 +84,7 @@ MutationReceipt commitSummary(
     );
     onCommit?.call(receipt);
   });
+  tellToolsOfHistory(kernel, sessionId);
   kernel.events.emit(
     (cursor) => SessionMutated(
       cursor: cursor,

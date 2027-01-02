@@ -18,6 +18,7 @@ import 'summary_commit.dart';
 import 'summary_text.dart';
 import 'summary_writer.dart';
 import 'tokens.dart';
+import 'tool_memory.dart';
 import 'turn.dart';
 
 /// Keeps conversations inside the context window of their model.
@@ -170,6 +171,7 @@ final class Compactor {
     }
     turn
       ..compactions += 1
+      ..lostResults += 1
       ..isCountStale = true
       ..thaw();
     commitSummary(
@@ -251,7 +253,10 @@ final class Compactor {
         if (row.message.media.isNotEmpty) messages.omitMedia(row.message.id);
       }
     });
-    turn.isCountStale = true;
+    turn
+      ..isCountStale = true
+      ..lostResults += 1;
+    tellToolsOfHistory(_kernel, turn.sessionId);
     return saved;
   }
 

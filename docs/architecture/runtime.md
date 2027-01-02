@@ -144,10 +144,10 @@ One state machine runs every turn, for every surface:
 | Empty answer | Nudge once after tools, twice after thinking only, then retry and fall back |
 | The model only repeats itself | `repetition.dart` of `fc_llm` stops the stream from 16,000 characters on, and knows a loop in a text that was cut from 400 on. It is never continued: the turn fails and says why, people keep what was shown, and the model gets one round of it back. A call that ends in 4,096 blanks is asked for again. Rules and numbers are those of Hermes |
 | The output limit went into thinking | Ask once more without thinking, or with the least the model can do, for this one request. Where the window is full, make room instead. The second time the next model is asked, and without one the turn fails and says why |
-| The context window is full | Shorten old results, then summarize, as often as it takes. Three summaries in a row that make no room end the turn |
-| The same call again with the same result | Warn at two, refuse at five |
+| The context window is full | Shorten old results, then summarize, as often as it takes. Three summaries in a row that make no room end the turn. The tools are told which results the model still reads in full (`ToolBox.historyShortened`): what went out of the conversation can be read again, and a file that went out is not replaced as a whole before that |
+| The same call again with the same result | Warn at two, refuse at five. Counted anew when results were shortened or summarized |
 | A tool fails eight times in a row and nobody can be asked | It is refused for the rest of the turn, except commands and pages (`toolsThatMayFail`): their failures are part of the work |
-| Eight rounds of tools in a row that bring nothing new (`progress_watch.dart`). A failed command or page with other arguments is new, up to twenty in a row | Ask how far it got, without tools |
+| Eight rounds of tools in a row that bring nothing new (`progress_watch.dart`). A failed command or page with other arguments is new, up to twenty in a row. So is what was read before results were shortened or summarized, for the first three times in a turn | Ask how far it got, without tools |
 | 120 model calls | The same |
 | Failure | A visible note with the reason and a "Continue" action; the error text never reaches the model |
 

@@ -142,6 +142,7 @@ final class PatchTool extends Tool
       state,
       EarlierVersions(_kernel, context, files, state.files),
       now: _kernel.now,
+      callId: context.callId,
     );
     if (patch != null && !hasReplacement) {
       try {

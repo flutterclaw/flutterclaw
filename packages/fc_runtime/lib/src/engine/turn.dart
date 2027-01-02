@@ -116,6 +116,9 @@ final class Turn {
   /// Summaries since there was last room in the context window.
   int compactions = 0;
 
+  /// How often results of tools were shortened or went into a summary.
+  int lostResults = 0;
+
   /// Whether the token count of the last call no longer describes the history.
   bool isCountStale = false;
 

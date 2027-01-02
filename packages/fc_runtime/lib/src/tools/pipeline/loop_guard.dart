@@ -125,6 +125,13 @@ final class LoopGuard {
     return (note: null, isRepetition: false);
   }
 
+  /// For when the model cannot read earlier results any more. Asking for one of
+  /// them again is no repetition then. Failures and limits still count.
+  void forgetResults() {
+    _repeats.clear();
+    _history.clear();
+  }
+
   /// Waiting for a process or for the screen means asking the same thing again.
   static bool _isExempt(String tool, JsonMap arguments) => switch (tool) {
     'process' || 'clarify' => true,

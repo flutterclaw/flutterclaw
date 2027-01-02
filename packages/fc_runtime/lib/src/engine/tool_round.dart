@@ -28,6 +28,7 @@ final class ToolRound {
 
   final Turn _turn;
   final ProgressWatch _progress = ProgressWatch();
+  int _lostResults = 0;
   int _roundsWithUnknownTools = 0;
 
   /// Runs [calls], which are stored in the latest assistant message. Throws a
@@ -70,6 +71,10 @@ final class ToolRound {
     if (waiting.isNotEmpty) _skip(waiting, token.reason ?? '');
     turn.cancel.throwIfCancelled();
 
+    if (turn.lostResults != _lostResults) {
+      _lostResults = turn.lostResults;
+      _progress.forgetResults();
+    }
     _progress.round([
       for (final plan in plans)
         if (plan.result case final result?)

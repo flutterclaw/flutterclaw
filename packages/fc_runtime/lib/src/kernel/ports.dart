@@ -85,6 +85,12 @@ abstract interface class ToolBox {
   /// Forgets what the tools remember of a session, such as "allowed for this
   /// session" and files already read.
   void forgetSession(String sessionId);
+
+  /// The model reads less of [sessionId] than before: results were shortened,
+  /// or messages went into a summary or away. [whole] are the calls whose results
+  /// still stand there as they were. Of all others the tools forget that the
+  /// model knows them, or it could never read them again.
+  void historyShortened(String sessionId, {required Set<String> whole});
 }
 
 /// How an approval request ended.

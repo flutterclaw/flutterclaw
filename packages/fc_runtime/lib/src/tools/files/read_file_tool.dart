@@ -126,6 +126,7 @@ final class ReadFileTool extends Tool
           last: last,
           lineCount: count,
           parts: parts,
+          callId: context.callId,
         );
     final document = mayBeDocument(bytes)
         ? await _documentAt(resolved, shown, context)
