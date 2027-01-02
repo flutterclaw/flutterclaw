@@ -18,6 +18,9 @@ final class FakeSessions implements SessionService {
   RuntimeRefusal? refusal;
   int _ids = 0;
 
+  /// Why no model can write a summary.
+  LlmException? noSummary;
+
   String _id() => 's${kernel.identity.authorityEpoch}-${++_ids}';
 
   @override
@@ -123,6 +126,7 @@ final class FakeSessions implements SessionService {
       change: change,
       targetSessionId: target,
       removedMessages: removed,
+      failure: change is CompactSession ? noSummary : null,
     );
     kernel.events.emit(
       (cursor) => SessionMutated(

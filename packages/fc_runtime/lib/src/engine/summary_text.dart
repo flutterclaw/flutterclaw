@@ -17,7 +17,10 @@ final class SummarySource {
     : previous = [
         for (final row in replaced)
           if (row.message.displayKind == DisplayKind.compaction)
-            row.message.text,
+            if (row.message.displayData[crudeSummaryKey] == true)
+              _unmarked(row.message.text)
+            else
+              row.message.text,
       ].join('\n\n'),
       rows = [
         for (final row in replaced)
@@ -135,6 +138,17 @@ String summaryForModel(
         'word. It is still open.\n\n$request',
   if (openRequest == null) summaryEnd else summaryEndOpenRequest,
 ].join('\n\n');
+
+/// In the display data of a summary that no model has written.
+const String crudeSummaryKey = 'byRules';
+
+/// What people read of [summary], which [fallbackSummary] has made.
+String markCrude(String summary, Phrases say) =>
+    '${say('No model could write a summary, so this is only a list of what was '
+    'said and done. Your messages are still in the chat.')}\n\n'
+    '$summary';
+
+String _unmarked(String text) => text.substring(text.indexOf('\n\n') + 2);
 
 /// A summary made without a model: what was asked, what was done, which files.
 /// Worse than a real one, but it costs nothing and cannot fail.

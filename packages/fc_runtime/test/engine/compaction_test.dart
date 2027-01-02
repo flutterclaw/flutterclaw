@@ -631,7 +631,7 @@ void main() {
     });
 
     test('a short conversation stays as it is', () async {
-      final engine = TestEngine();
+      final engine = TestEngine(llm: FakeLlm(fallback: _split()));
       final session = await engine.newSession();
       await engine.ask(session.id, 'Hi');
       final receipt = await compact(engine, session.id);

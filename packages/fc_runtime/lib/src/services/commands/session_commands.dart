@@ -1,6 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 
 import '../../api/catalog.dart';
+import '../../api/model_trouble.dart';
 import '../../api/prompt.dart';
 import '../../api/session.dart';
 import '../shared/text.dart';
@@ -219,6 +220,9 @@ Future<CommandOutcome> _compress(CommandCall call) async {
       previewOnly: isPreview,
     ),
   );
+  if (receipt.failure case final failure?) {
+    return commandError(summaryTrouble(failure, call.say));
+  }
   final removed = receipt.removedMessages ?? 0;
   final text = switch (receipt.status) {
     MutationStatus.noop => call.say('There is nothing to summarize yet.'),

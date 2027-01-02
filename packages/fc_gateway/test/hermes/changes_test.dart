@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_gateway/src/hermes/encode/session_rows.dart';
 import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_llm/testing.dart' show FakeLlm;
 import 'package:test/test.dart';
 
 import '../support/hermes_lab.dart';
@@ -173,6 +174,23 @@ void main() {
       );
       expect(refused.reason, reason, reason: words);
     }
+    final writes = lab.model.aside[LlmPurpose.compaction]!;
+    lab.model.aside[LlmPurpose.compaction] = FakeLlm.fail(
+      LlmFailure.overloaded,
+    );
+    final failed = await lab.change(client, id, 'compress', {
+      'focus': 'the hotel',
+    }, now);
+    expect(failed['status'], 'noop');
+    expect(failed['message_count'], 8);
+    expect(failed['summary'], {
+      'noop': true,
+      'aborted': true,
+      'headline':
+          'Nothing was summarized, and the chat stays as it was. The AI '
+          'provider is overloaded. This usually passes within a minute.',
+    });
+    lab.model.aside[LlmPurpose.compaction] = writes;
     lab.model.says('## Goal\nA trip to Rome.');
     final goesOn = Completer<void>();
     final usual = lab.model.aside[LlmPurpose.compaction]!;

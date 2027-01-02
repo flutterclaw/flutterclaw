@@ -154,7 +154,8 @@ replaced by the next one of `modelsFor`. A refusal of the content is an answer a
 Each model gets three quick attempts, or two when it says nothing and another one could answer. When nobody is left to take over,
 a turn waits (`RetryPolicy`): as long as the provider says, up to ten minutes, and otherwise five more times after 15, 30, 60, 60
 and 60 seconds. That is for limits, an overloaded or broken provider and one that says nothing. It is the same with the app open
-or not, and the chat shows when it goes on. What a turn can do without, such as a title or the summary by a model, does not wait.
+or not, and the chat shows when it goes on. What a turn can do without, such as a title or the
+[summary](#when-no-model-can-write-a-summary) by a model, does not wait.
 With several accounts only the last model is waited for.
 
 A server may be silent for three minutes, and for up to ten when its model is known to think for long (`silenceLimit`). The
@@ -186,6 +187,14 @@ The rest of the turn stays with the model that answered; the next message begins
 answer keeps who gave it instead of whom, and why (`StandIn`). People read it once: with the next answers only
 when another model or another reason came up. In a messenger the owner gets it as a message of its own, and
 others get nothing. Routines and helpers have the same list.
+
+### When no model can write a summary
+
+A summary that fails replaces nothing. The messages stay, the turn goes on, and the models that failed are left alone for 1, 5
+and then 15 minutes, for one minute when they could not be reached, and for ten when the reason does not pass by itself.
+Only when more than 92 % of the window is in use, or the provider has refused the length, a list made by rules takes the
+place of the messages, and it says so to people. Never without a connection: then no answer could come either. `/compress`
+always tries, never uses the rules, and says why nothing was summarized.
 
 ### The model of the phone
 
@@ -878,7 +887,8 @@ A summary only lives as long as its conversation. So while it is made, `MemoryKe
 part it replaces to a model, with nothing but the memory tool, and what is saved is shown as a call of
 that tool. The model of the conversation does not read these rows; it gets the memory itself with the
 next prompt. The summary never waits: it is stored first, what is still looking then has ten seconds,
-and a failure is only logged. Nobody is asked, so what would need a question is not saved.
+and a failure is only logged. When there is no summary after all, it ends as well, and the next one does not look through
+the same messages again. Nobody is asked, so what would need a question is not saved.
 
 It happens in conversations of the owner and in routines, not in groups, with other people, other agents or
 helpers. Where text of strangers was read, see [security.md](security.md). It happens when at least six of the

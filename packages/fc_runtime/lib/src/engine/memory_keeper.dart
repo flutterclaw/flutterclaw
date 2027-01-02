@@ -40,6 +40,10 @@ final class MemoryKeeper {
 
   final Kernel _kernel;
 
+  /// The last message that was looked through in conversations whose summary
+  /// could not be made, so that nobody pays twice for the same messages.
+  final Map<String, int> _seen = {};
+
   /// Starts to look through [replaced]. The result never fails; it is empty
   /// when there was nothing to keep, or when this conversation has no say in the
   /// memory of the owner.
@@ -61,7 +65,12 @@ final class MemoryKeeper {
       }
       return const [];
     });
-    return MemoryWork._(work, token, _kernel.turns.timings.memoryGrace);
+    return MemoryWork._(
+      work,
+      token,
+      _kernel.turns.timings.memoryGrace,
+      () => _seen.remove(session.id),
+    );
   }
 
   Future<List<Remembered>> _keep(
@@ -86,7 +95,11 @@ final class MemoryKeeper {
         .where((tool) => tool.name == _tool)
         .firstOrNull;
     if (tool == null) return const [];
-    final rows = _sourceOf(session, replaced);
+    final seen = _seen[session.id] ?? 0;
+    final rows = [
+      for (final row in _sourceOf(session, replaced))
+        if (row.message.id > seen) row,
+    ];
     if (!rows.any((row) => row.message.role == 'user')) return const [];
 
     final memory = _kernel.promptSources.memoryOf(agent, by).trim();
@@ -120,7 +133,10 @@ final class MemoryKeeper {
         usage: answer.usage,
       ),
     );
-    return _run(session, agent, answer.message.toolCalls.toList(), token);
+    final calls = answer.message.toolCalls.toList();
+    final done = await _run(session, agent, calls, token);
+    if (!token.isCancelled) _seen[session.id] = replaced.last.message.id;
+    return done;
   }
 
   /// Runs the calls. They belong to no conversation and to nobody who could be
@@ -227,11 +243,14 @@ final class MemoryKeeper {
 
 /// Work of a [MemoryKeeper] that is still going on.
 final class MemoryWork {
-  MemoryWork._(this._work, this._token, this._grace);
+  MemoryWork._(this._work, this._token, this._grace, this._forget);
 
   final Future<List<Remembered>> _work;
   final CancelToken _token;
   final Duration _grace;
+
+  /// The messages are gone from the conversation, so nobody asks about them.
+  final void Function() _forget;
 
   /// What was remembered. Call it once the summary is stored: from then on the
   /// work only has a short time left.
@@ -242,10 +261,22 @@ final class MemoryWork {
     } finally {
       late.cancel();
       _token.dispose();
+      _forget();
     }
   }
 
-  /// Ends it, because there is no summary.
+  /// Ends it because there is no summary, and returns what was remembered by
+  /// then.
+  Future<List<Remembered>> stop() async {
+    _token.cancel('no summary');
+    try {
+      return await _work;
+    } finally {
+      _token.dispose();
+    }
+  }
+
+  /// Ends it with the work it belongs to.
   void drop() {
     _token.cancel('no summary');
     unawaited(_work.whenComplete(_token.dispose));

@@ -33,6 +33,12 @@ bool needsUser(LlmFailure? failure) => const {
 String modelTrouble(LlmException error, Phrases say) =>
     _troubleOf(error.failure, error.message, say, code: error.code);
 
+/// That a summary the user asked for could not be written, and why.
+String summaryTrouble(LlmException error, Phrases say) => say(
+  'Nothing was summarized, and the chat stays as it was. {reason}',
+  {'reason': modelTrouble(error, say)},
+);
+
 /// The same for a message of the kind `failed_turn`.
 String storedTrouble(MessageRecord row, Phrases say) =>
     _stored(row, say, details: row.text);

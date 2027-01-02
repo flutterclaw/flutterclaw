@@ -90,9 +90,14 @@ JsonMap _summary(MutationReceipt receipt, Phrases say) {
     final status => {
       'summary': {
         'noop': status == MutationStatus.noop,
-        'headline': status == MutationStatus.noop
-            ? say('There is nothing to summarize yet.')
-            : say('Messages summarized: {count}', {'count': replaced}),
+        if (receipt.failure != null) 'aborted': true,
+        'headline': switch (receipt.failure) {
+          final failure? => summaryTrouble(failure, say),
+          null when status == MutationStatus.noop => say(
+            'There is nothing to summarize yet.',
+          ),
+          null => say('Messages summarized: {count}', {'count': replaced}),
+        },
       },
     },
   };

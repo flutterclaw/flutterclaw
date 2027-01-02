@@ -7,8 +7,6 @@ import '../api/event.dart';
 import '../api/session.dart';
 import '../kernel/kernel.dart';
 import '../store/message_store.dart';
-import '../tools/policy/session_state.dart'
-    show showsSecondHandText, showsUntrustedText;
 import 'call_line.dart';
 import 'compaction_plan.dart';
 import 'history.dart';
@@ -16,9 +14,9 @@ import 'lease_keeper.dart';
 import 'local_time.dart';
 import 'memory_keeper.dart';
 import 'small_window.dart';
+import 'summary_commit.dart';
 import 'summary_text.dart';
 import 'summary_writer.dart';
-import 'texts.dart';
 import 'tokens.dart';
 import 'turn.dart';
 
@@ -31,6 +29,10 @@ final class Compactor {
 
   /// Summaries in a row that may fail to make room.
   static const int _maxInVain = 3;
+
+  /// The share of the window from which on a crude summary is better than none.
+  /// Below it the next call still fits, and a good one may be possible later.
+  static const double _fullShare = 0.92;
 
   final Kernel _kernel;
   late final MemoryKeeper _memory = MemoryKeeper(_kernel);
@@ -93,10 +95,19 @@ final class Compactor {
   /// Shortens old tool results and, if that is not enough, replaces the older
   /// messages by a summary. [isForced] is for a provider that refused the
   /// request as too long. Returns whether the next request is shorter.
+  ///
+  /// When no model can write the summary, the messages stay as they are for as
+  /// long as they fit. Only then rules make one.
   Future<bool> shrink(Turn turn, {required bool isForced, int? used}) async {
     if (!_isEnabled) return false;
     final window = _kernel.models.info(turn.models.first).contextWindow;
     final trigger = _triggerOf(window);
+    bool mayUseRules(LlmException reason, int saved) =>
+        !SummaryWriter.isOutOfReach(reason) &&
+        (isForced || (used ?? 0) - saved >= window * _fullShare);
+    final resting = _writer.restingFor(turn.models, hasAnswered: isForced);
+    // This is asked before every call, so there is nothing to tell.
+    if (!isForced && resting != null && !mayUseRules(resting, 0)) return false;
     turn.feed.status(
       'compacting',
       _kernel.say('Summarizing the older messages'),
@@ -105,6 +116,10 @@ final class Compactor {
     if (!isForced && used != null && used - saved < trigger * 0.7) {
       turn.feed.clearWaiting();
       return true;
+    }
+    if (resting != null && !mayUseRules(resting, saved)) {
+      turn.feed.clearWaiting();
+      return saved > 0;
     }
     final plan = planCompaction(
       _kernel.store.messages.history(turn.sessionId),
@@ -124,16 +139,27 @@ final class Compactor {
       models: turn.models,
       cancel: turn.cancel,
     );
-    final String summary;
+    final source = SummarySource(plan.replaced, today: today(_kernel));
+    String summary;
+    var isCrude = false;
     try {
       summary = await _writer.write(
         sessionId: turn.sessionId,
-        source: SummarySource(plan.replaced, today: today(_kernel)),
+        source: source,
         models: turn.models,
         window: window,
         lease: turn.lease,
         cancel: turn.cancel,
+        hasAnswered: isForced,
       );
+    } on LlmException catch (error) {
+      if (!mayUseRules(error, saved)) {
+        _showRemembered(turn, await memory.stop());
+        turn.feed.clearWaiting();
+        return saved > 0;
+      }
+      summary = fallbackSummary(source, maxChars: min(8000, window ~/ 2));
+      isCrude = true;
     } on Object {
       memory.drop();
       rethrow;
@@ -142,11 +168,13 @@ final class Compactor {
       ..compactions += 1
       ..isCountStale = true
       ..thaw();
-    _commit(
+    commitSummary(
+      _kernel,
       turn.sessionId,
       change: const CompactSession(),
       plan: plan,
       summary: summary,
+      isCrude: isCrude,
       window: window,
       openRequest: plan.takesOpenRequest ? _requestOf(turn) : null,
       turnId: turn.turnId,
@@ -225,7 +253,8 @@ final class Compactor {
 
   /// Compacts a session at the user's request. [onCommit] runs in the
   /// transaction that makes the change, and also when there was nothing to do,
-  /// but not for a preview.
+  /// but not for a preview, and not when no model could write the summary: the
+  /// same request may try that again.
   Future<MutationReceipt> compactNow(
     SessionRecord session,
     CompactSession change, {
@@ -277,12 +306,26 @@ final class Compactor {
         window: window,
         lease: lease,
         cancel: cancel,
+        skipsRest: true,
+      );
+    } on LlmException catch (error) {
+      _storeRemembered(session, await memory.stop());
+      final now = _kernel.store.sessions.require(session.id);
+      return MutationReceipt(
+        sessionId: now.id,
+        revision: now.revision,
+        generation: now.generation,
+        change: change,
+        status: MutationStatus.noop,
+        messageCount: rows.length,
+        failure: error,
       );
     } on Object {
       memory.drop();
       rethrow;
     }
-    final receipt = _commit(
+    final receipt = commitSummary(
+      _kernel,
       session.id,
       change: change,
       plan: plan,
@@ -291,103 +334,27 @@ final class Compactor {
       startsGeneration: true,
       onCommit: onCommit,
     );
-    final remembered = await memory.finish();
-    if (remembered.isNotEmpty) {
-      _kernel.store.transaction(() {
-        for (final row in _memory.rowsOf(remembered)) {
-          _kernel.store.messages.append(session.id, row);
-        }
-      });
-      _kernel.events.emit(
-        (cursor) => SessionStateChanged(
-          cursor: cursor,
-          at: _kernel.now,
-          agentId: session.agentId,
-          sessionId: session.id,
-          session: _kernel.store.sessions.require(session.id),
-          pending: _kernel.store.admissions.open(session.id),
-          queueHeld: _kernel.store.sessions.frame(session.id).queueHeld,
-        ),
-      );
-    }
+    _storeRemembered(session, await memory.finish());
     return receipt;
   }
 
-  MutationReceipt _commit(
-    String sessionId, {
-    required SessionChange change,
-    required CompactionPlan plan,
-    required String summary,
-    required int window,
-    required bool startsGeneration,
-    String? openRequest,
-    String? turnId,
-    void Function(MutationReceipt receipt)? onCommit,
-  }) {
-    final store = _kernel.store;
-    late final SessionRecord session;
-    late final MutationReceipt receipt;
-    store.transaction(() {
-      final frame = store.sessions.frame(sessionId);
-      store.messages.compact(
-        sessionId,
-        firstKeptId: plan.firstKeptId,
-        summary: MessageDraft(
-          role: 'user',
-          at: _kernel.now,
-          text: summary,
-          apiText: summaryForModel(
-            summary,
-            openRequest: openRequest,
-            todos: frame.todos,
-            isSmall: isSmallWindow(window),
-          ),
-          displayKind: DisplayKind.compaction,
-          displayData: {
-            'replaced': plan.replaced.length,
-            // What strangers wrote lives on in the summary.
-            if (showsUntrustedText(_kernel, sessionId) ||
-                showsSecondHandText(_kernel, sessionId))
-              MessageStore.untrustedKey: true,
-          },
-          turnId: turnId,
-        ),
-      );
-      final frameTokens = switch (frame.system) {
-        final system? => estimateFrame(system, [
-          for (final tool in _kernel.toolBox.described(
-            frame.toolNames ?? const [],
-          ))
-            tool.spec,
-        ]),
-        null => 0,
-      };
-      store.sessions.unfreeze(sessionId);
-      session = store.sessions.update(sessionId, {
-        'context_tokens':
-            frameTokens + estimateRows(store.messages.history(sessionId)),
-      }, rewritesHistory: startsGeneration);
-      receipt = MutationReceipt(
-        sessionId: sessionId,
-        revision: session.revision,
-        generation: session.generation,
-        change: change,
-        removedMessages: plan.replaced.length,
-        messageCount: plan.kept.length + 1,
-        summary: summary,
-      );
-      onCommit?.call(receipt);
+  void _storeRemembered(SessionRecord session, List<Remembered> remembered) {
+    if (remembered.isEmpty) return;
+    _kernel.store.transaction(() {
+      for (final row in _memory.rowsOf(remembered)) {
+        _kernel.store.messages.append(session.id, row);
+      }
     });
     _kernel.events.emit(
-      (cursor) => SessionMutated(
+      (cursor) => SessionStateChanged(
         cursor: cursor,
         at: _kernel.now,
         agentId: session.agentId,
-        sessionId: sessionId,
-        receipt: receipt,
-        session: session,
+        sessionId: session.id,
+        session: _kernel.store.sessions.require(session.id),
+        pending: _kernel.store.admissions.open(session.id),
+        queueHeld: _kernel.store.sessions.frame(session.id).queueHeld,
       ),
     );
-    return receipt;
   }
 }

@@ -374,6 +374,12 @@ void main() {
     expect((f.sessions.changes.last as CompactSession).focus, 'the budget');
     await reply('/compress --preview');
     expect((f.sessions.changes.last as CompactSession).previewOnly, isTrue);
+    f.sessions.noSummary = const LlmException(LlmFailure.billing, 'no');
+    expect(
+      await error('/compress'),
+      'Nothing was summarized, and the chat stays as it was. There is no '
+      'credit left at the AI provider.',
+    );
   });
 
   group('the running turn', () {

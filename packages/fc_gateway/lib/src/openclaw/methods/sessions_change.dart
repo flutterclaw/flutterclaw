@@ -227,14 +227,17 @@ final class _SessionChanges {
         ? null
         : await _calls.change(call, session, const CompactSession());
     final isDone = receipt?.status == MutationStatus.applied;
+    final failure = receipt?.failure;
     return {
-      'ok': true,
+      'ok': failure == null,
       'key': target.key,
       'compacted': isDone,
       if (!isDone)
-        'reason': receipt == null
-            ? 'No chat history to compact.'
-            : 'Nothing to compact.',
+        'reason': switch (receipt) {
+          null => 'No chat history to compact.',
+          _ when failure != null => summaryTrouble(failure, const Phrases()),
+          _ => 'Nothing to compact.',
+        },
     };
   }
 

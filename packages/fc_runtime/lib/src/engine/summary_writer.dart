@@ -15,17 +15,54 @@ import 'tokens.dart';
 
 final Logger _log = Logger('fc.engine.compaction');
 
+/// Why a model is left alone, and until when.
+typedef _Rest = ({Duration until, int failures, LlmException reason});
+
 /// Lets models write the summaries of a [Compactor].
 final class SummaryWriter {
   SummaryWriter(this._kernel);
 
   final Kernel _kernel;
 
-  /// Models that failed to summarise, and when they may try again.
-  final Map<ModelRef, Duration> _restingUntil = {};
-  final Map<ModelRef, int> _timeouts = {};
+  final Map<ModelRef, _Rest> _rests = {};
 
-  /// Never fails for lack of a model: then the summary is made by rules.
+  /// Why none of [models] can be asked now; null when one can. With
+  /// [hasAnswered] a provider has just been reached, so those that could not be
+  /// reached count as awake.
+  LlmException? restingFor(List<ModelRef> models, {bool hasAnswered = false}) {
+    final all = sideModels(_kernel, models);
+    if (_awake(all, hasAnswered: hasAnswered).isNotEmpty) return null;
+    final reasons = [for (final model in all) ?_rests[model]?.reason];
+    return reasons.where((reason) => !isOutOfReach(reason)).firstOrNull ??
+        reasons.firstOrNull ??
+        _noModel;
+  }
+
+  /// Whether nobody was reached. Then there is no answer to make room for
+  /// either.
+  static bool isOutOfReach(LlmException error) =>
+      error.failure == LlmFailure.network || error.failure == LlmFailure.tls;
+
+  static const LlmException _noModel = LlmException(
+    LlmFailure.notConfigured,
+    'No model is set up.',
+  );
+
+  List<ModelRef> _awake(List<ModelRef> all, {required bool hasAnswered}) {
+    final now = _kernel.clock.elapsed();
+    bool rests(ModelRef model) => switch (_rests[model]) {
+      final rest? =>
+        rest.until > now && !(hasAnswered && isOutOfReach(rest.reason)),
+      null => false,
+    };
+    return [
+      for (final model in all)
+        if (!rests(model)) model,
+    ];
+  }
+
+  /// Throws the [LlmException] of the last model that was asked, or why none
+  /// could be. [skipsRest] is for a user who asks for it now.
   Future<String> write({
     required String sessionId,
     required SummarySource source,
@@ -33,6 +70,8 @@ final class SummaryWriter {
     required int window,
     required LeaseKeeper lease,
     required CancelToken cancel,
+    bool hasAnswered = false,
+    bool skipsRest = false,
   }) async {
     final isSmall = isSmallWindow(window);
     final budget = min(
@@ -45,15 +84,18 @@ final class SummaryWriter {
       maxChars: min(160000, isSmall ? window : window * 2),
       isSmall: isSmall,
     );
+    final all = sideModels(_kernel, models);
+    final failed = <ModelRef>{};
     while (true) {
       final awake = [
-        for (final model in sideModels(_kernel, models))
-          if ((_restingUntil[model] ?? Duration.zero) <=
-              _kernel.clock.elapsed())
-            model,
+        for (final model
+            in skipsRest ? all : _awake(all, hasAnswered: hasAnswered))
+          if (!failed.contains(model)) model,
       ];
       if (awake.isEmpty) {
-        return fallbackSummary(source, maxChars: min(8000, window ~/ 2));
+        throw failed.isEmpty
+            ? restingFor(models) ?? _noModel
+            : _rests[failed.last]!.reason;
       }
       final token = lease.guard(cancel);
       try {
@@ -82,16 +124,27 @@ final class SummaryWriter {
         );
         final model = awake.contains(answer.model) ? answer.model : awake.first;
         if (isUsableSummary(answer)) {
-          _timeouts.remove(model);
+          _rests.remove(model);
           return redactSecrets(answer.message.text.trim());
         }
         _log.warning('The summary was not usable (${answer.finish.name})');
-        _rest(model, LlmFailure.incompleteResponse);
+        failed.add(model);
+        _rest(
+          model,
+          const LlmException(
+            LlmFailure.incompleteResponse,
+            'The model did not write a summary.',
+          ),
+        );
       } on LlmException catch (error) {
         cancel.throwIfCancelled();
         _log.warning('A summary failed: ${error.failure.name}');
+        final reason = _kernel.host.status.isOnline
+            ? error
+            : LlmException(LlmFailure.network, error.message);
+        failed.addAll(awake);
         for (final model in awake) {
-          _rest(model, error.failure);
+          _rest(model, reason);
         }
       } on CancelledException {
         cancel.throwIfCancelled();
@@ -104,16 +157,28 @@ final class SummaryWriter {
 
   /// A model that cannot summarise is left alone for a while, or every message
   /// would wait for it again.
-  void _rest(ModelRef model, LlmFailure failure) {
-    var pause = const Duration(minutes: 10);
-    if (failure == LlmFailure.timeout) {
-      final count = _timeouts[model] = (_timeouts[model] ?? 0) + 1;
-      pause = switch (count) {
+  void _rest(ModelRef model, LlmException reason) {
+    // A lost connection says nothing about the model, so it does not make the
+    // pauses longer.
+    final failures =
+        (_rests[model]?.failures ?? 0) + (isOutOfReach(reason) ? 0 : 1);
+    final pause = switch (reason.failure) {
+      LlmFailure.network || LlmFailure.tls => const Duration(minutes: 1),
+      LlmFailure.timeout ||
+      LlmFailure.overloaded ||
+      LlmFailure.serverError ||
+      LlmFailure.rateLimit ||
+      LlmFailure.upstreamRateLimit => switch (failures) {
         1 => const Duration(minutes: 1),
         2 => const Duration(minutes: 5),
         _ => const Duration(minutes: 15),
-      };
-    }
-    _restingUntil[model] = _kernel.clock.elapsed() + pause;
+      },
+      _ => const Duration(minutes: 10),
+    };
+    _rests[model] = (
+      until: _kernel.clock.elapsed() + pause,
+      failures: failures,
+      reason: reason,
+    );
   }
 }

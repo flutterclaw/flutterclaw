@@ -113,7 +113,8 @@ otherwise.
 - **Another model during a turn.** A model or an effort that is chosen while an answer comes is stored and answered with
   `status: deferred`: the turn that runs keeps what it began with, the next one takes the new choice.
 - **`/compress`.** The receipt says what became of it, in one sentence (`summary.headline`) without Hermes' line of token
-  counts. `--preview` is answered with `lines` and changes nothing. How many of the latest messages stay is the phone's
+  counts. When no model could write the summary, nothing has changed: `noop` and `aborted` are set, and the sentence says
+  why. `--preview` is answered with `lines` and changes nothing. How many of the latest messages stay is the phone's
   choice, so `here [N]` and `--keep N` are refused with `unsupported_control`.
 - **Beside the conversation.** `/btw` and `/background` have methods of their own, `prompt.btw` and
   `prompt.background`, because a server refuses them in `slash.exec`. The answer is an event (`btw.complete`,

@@ -159,6 +159,7 @@ final class MutationReceipt {
     this.messageCount,
     this.summary,
     this.confirmMessage,
+    this.failure,
   });
 
   final String sessionId;
@@ -180,4 +181,7 @@ final class MutationReceipt {
   final int? messageCount;
   final String? summary;
   final String? confirmMessage;
+
+  /// Why no model could write a summary. Nothing has changed then.
+  final LlmException? failure;
 }
