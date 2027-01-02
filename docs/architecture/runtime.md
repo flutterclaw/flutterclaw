@@ -668,6 +668,10 @@ done when its last one has reported. So it holds no place while it waits, all le
 share `delegation.max_concurrent_children`, and none can block another. Whoever is
 stopped takes everybody below along.
 
+A turn that begins with a result takes the others with it that wait for the same person and chat, up to the 30,000 characters
+that one may have (`withWhatFollows`). Each result says how many helpers still work, so that the agent can keep back what
+makes sense only as a whole.
+
 A task can have a time limit. When it is over, running tools end, the model gets one
 more call without tools to say what there is, and a minute later the turn is
 interrupted. The parent reads what was said and that the time was over. It also reads why a helper failed, that it used up its

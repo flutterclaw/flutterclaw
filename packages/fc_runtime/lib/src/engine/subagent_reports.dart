@@ -40,9 +40,10 @@ final class SubagentReports {
             deadline: _tasks.deadlineOf(row),
             ending: _tasks.endingOf(row, isNews: true),
             now: _kernel.now,
-            othersWork: _kernel.store.subagents
+            atWork: _kernel.store.subagents
                 .of(row.parentSessionId)
-                .any((other) => !other.isOver),
+                .where((other) => !other.isOver)
+                .length,
           ),
           isHidden: true,
           deliver: row.deliver,

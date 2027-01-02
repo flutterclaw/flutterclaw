@@ -2,6 +2,8 @@ import '../api/principal.dart';
 import '../api/prompt.dart';
 import '../kernel/kernel.dart';
 import '../store/admission_store.dart';
+import 'subagent_report.dart';
+import 'subagent_tasks.dart';
 
 /// More than anybody writes while they wait for one answer.
 const int _most = 30;
@@ -14,7 +16,9 @@ const int _most = 30;
 /// that stores the message of the user: they are part of it, or still wait.
 ClaimedPrompt withWhatFollows(Kernel kernel, ClaimedPrompt claim) {
   // What a turn has begun with does not change when it goes on.
-  if (claim.isResume || !_canBeJoined(claim.prompt, claim.by)) return claim;
+  if (claim.isResume) return claim;
+  if (_isReport(claim.prompt)) return _withOtherReports(kernel, claim);
+  if (!_canBeJoined(claim.prompt, claim.by)) return claim;
   final admissions = kernel.store.admissions;
   final prompts = [claim.prompt];
   for (final next in admissions.open(claim.admission.sessionId)) {
@@ -50,11 +54,49 @@ ClaimedPrompt withWhatFollows(Kernel kernel, ClaimedPrompt claim) {
   );
 }
 
+/// [claim], the report of a subagent, together with the others that wait for the
+/// same person. Each of them would wake the agent for a turn of its own, which
+/// reads the whole conversation again and tells the user a piece of the answer.
+ClaimedPrompt _withOtherReports(Kernel kernel, ClaimedPrompt claim) {
+  final admissions = kernel.store.admissions;
+  final reports = [claim.prompt];
+  var length = claim.prompt.text.length;
+  for (final next in admissions.open(claim.admission.sessionId)) {
+    if (next.status != AdmissionStatus.queued ||
+        next.principalId != claim.by.id ||
+        !SubagentTasks.isReport(next.submissionId) ||
+        // It had begun before the process ended, and goes on by itself.
+        admissions.turnIdOf(next.id) != null) {
+      continue;
+    }
+    final prompt = admissions.promptOf(next.id);
+    if (!_goesTo(prompt.deliver, claim.prompt.deliver) ||
+        admissions.principalOf(next.id).canApprove != claim.by.canApprove) {
+      continue;
+    }
+    length += prompt.text.length;
+    // Together they are no longer than one alone may be.
+    if (length > maxReport) break;
+    admissions.settle(next.id, AdmissionOutcome.completed, now: kernel.now);
+    reports.add(prompt);
+  }
+  return reports.length == 1
+      ? claim
+      : _with(
+          claim,
+          text: joinedReports([for (final report in reports) report.text]),
+          attachments: const [],
+          context: null,
+          last: reports.last,
+        );
+}
+
 /// [claim], which goes on, with the [request] that is stored in its turn. The
 /// prompt itself holds only the first of the messages that were put together,
 /// and the others count as completed.
 ClaimedPrompt asItBegan(ClaimedPrompt claim, String request) =>
-    request.isEmpty || !_canBeJoined(claim.prompt, claim.by)
+    request.isEmpty ||
+        !_isReport(claim.prompt) && !_canBeJoined(claim.prompt, claim.by)
     ? claim
     : _with(
         claim,
@@ -80,6 +122,7 @@ ClaimedPrompt _with(
     context: context,
     externalId: last.externalId,
     authorName: claim.prompt.authorName,
+    isHidden: claim.prompt.isHidden,
     deliver: last.deliver,
   ),
   by: claim.by,
@@ -98,6 +141,15 @@ bool _canBeJoined(PromptSubmission prompt, Principal by) =>
     prompt.effort == null &&
     prompt.maxTurns == null &&
     prompt.interruptAdmissionId == null;
+
+/// Whether two answers go to the same chat. What they quote there can differ.
+bool _goesTo(DeliveryTarget? one, DeliveryTarget? other) =>
+    one?.channel == other?.channel &&
+    one?.chatId == other?.chatId &&
+    one?.threadId == other?.threadId;
+
+bool _isReport(PromptSubmission prompt) =>
+    SubagentTasks.isReport(prompt.submissionId);
 
 bool _isSpoken(PromptSubmission prompt) =>
     prompt.attachments.any((file) => file.isVoiceNote);

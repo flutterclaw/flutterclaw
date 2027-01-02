@@ -4,6 +4,9 @@ import 'package:fc_runtime/src/kernel/ports.dart';
 
 import 'support/engine.dart';
 
+/// How a message with one result or several begins.
+final RegExp _report = RegExp('reports? back');
+
 /// Hands its goals to subagents, in the way the real tool does.
 FakeTool _delegate(TestEngine Function() engine) => FakeTool(
   'delegate_task',
@@ -37,7 +40,7 @@ ScriptedReply _team(
   final last = messagesOf(request).last;
   final goals = splits[goal];
   if (goals == null) return FakeLlm.say('$goal done')(request);
-  if (last.contains('reports back')) {
+  if (last.contains(_report)) {
     final found = RegExp(r'(\S+) (done|sums up)').firstMatch(last)?[1];
     return FakeLlm.say('$goal sums up $found')(request);
   }
@@ -342,7 +345,7 @@ void main() {
       // Both were reported, each once.
       final reports = [
         for (final request in engine.llm.requests)
-          if (messagesOf(request).last.contains('reports back'))
+          if (messagesOf(request).last.contains(_report))
             messagesOf(request).last,
       ];
       expect(reports, hasLength(2));
