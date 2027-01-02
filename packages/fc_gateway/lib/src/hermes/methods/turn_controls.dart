@@ -66,7 +66,7 @@ void stopTurn(
 JsonMap _interrupt(HermesCall call) {
   final session = call.session();
   final generation = call.whole('execution_generation');
-  if (session.generation != generation) throw refusal('stale_generation');
+  if (session.generation != generation) throw staleTurn(session);
   if (session.isRunning) {
     call.afterAnswer(() {
       call.client.letItRead();
@@ -81,6 +81,15 @@ JsonMap _interrupt(HermesCall call) {
   return sessionHandle(call.runtime, session);
 }
 
+/// The turn changed while the call was on its way. When only the turn is over,
+/// the number the client has is still the right one.
+RpcError _overtaken(HermesCall call, int generation) {
+  final session = call.session();
+  return session.generation == generation
+      ? refusal('stale_generation', field: 'execution_state')
+      : staleTurn(session);
+}
+
 Future<JsonMap> _correct(HermesCall call, {required bool isRedirect}) async {
   final session = call.session();
   final generation = call.whole('execution_generation');
@@ -91,7 +100,7 @@ Future<JsonMap> _correct(HermesCall call, {required bool isRedirect}) async {
     throw refusal('unsupported_control', field: 'attachments');
   }
   if (text.trim().isEmpty) throw invalidParams();
-  if (session.generation != generation) throw refusal('stale_generation');
+  if (session.generation != generation) throw staleTurn(session);
   final prompts = call.runtime.prompts;
   final receipt = await (isRedirect ? prompts.redirect : prompts.steer)(
     session.id,
@@ -101,7 +110,7 @@ Future<JsonMap> _correct(HermesCall call, {required bool isRedirect}) async {
   );
   if (!receipt.accepted) {
     if (receipt.detail == RefusalReason.staleGeneration.token) {
-      throw refusal('stale_generation');
+      throw _overtaken(call, generation);
     }
     if (receipt.detail == RefusalReason.permissionDenied.token) {
       throw permissionDenied();

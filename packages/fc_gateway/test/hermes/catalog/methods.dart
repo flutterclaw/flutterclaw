@@ -20,6 +20,9 @@ final class _Client implements HermesClient {
   @override
   bool isAttached(String sessionId) => false;
 
+  @override
+  bool get misreadsTurns => false;
+
   // Nothing in the catalog looks at the rest of a connection.
   @override
   Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

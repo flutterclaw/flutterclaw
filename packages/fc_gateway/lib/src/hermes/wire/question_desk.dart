@@ -226,7 +226,7 @@ final class QuestionDesk {
         .where((prompt) => prompt.id == promptId)
         .firstOrNull;
     if (open == null) return _gone(session, generation, promptId);
-    if (open.generation != generation) throw refusal('stale_generation');
+    if (open.generation != generation) throw staleTurn(session);
     if (open is! ApprovalPrompt) throw invalidParams(field: 'prompt_id');
     final wanted = ApprovalChoice.tryParse(choice);
     if (wanted == null || !open.choices.contains(wanted)) {
@@ -253,7 +253,7 @@ final class QuestionDesk {
       final question = clarify.questionOf(promptId);
       if (question == null) continue;
       if (clarify.prompt.generation != generation) {
-        throw refusal('stale_generation');
+        throw staleTurn(session);
       }
       if (clarify.answers.containsKey(question.id)) {
         return _answered(AnswerStatus.alreadyResolved, promptId);
@@ -377,7 +377,7 @@ final class QuestionDesk {
   /// A late answer: to the turn that runs it is harmless, to another one it is
   /// a mistake.
   static JsonMap _gone(SessionRecord session, int generation, String promptId) {
-    if (session.generation != generation) throw refusal('stale_generation');
+    if (session.generation != generation) throw staleTurn(session);
     return _answered(AnswerStatus.alreadyResolved, promptId);
   }
 

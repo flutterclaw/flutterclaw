@@ -52,6 +52,8 @@ final class HermesConnection implements LiveConnection, HermesClient, Viewer {
   ClientLabel? _label;
   bool _takesRequests = false;
   bool _namesFiles = false;
+  bool _isLocalDesktop = false;
+  bool _readsTurnsOfRefusals = false;
   int _openRequests = 0;
   bool _isOver = false;
 
@@ -84,6 +86,20 @@ final class HermesConnection implements LiveConnection, HermesClient, Viewer {
       _namesFiles || const {'desktop', 'webapp', 'tui'}.contains(_label?.kind);
 
   @override
+  bool get misreadsTurns =>
+      !_readsTurnsOfRefusals &&
+      (_isLocalDesktop ||
+          switch (_label) {
+            // Hermes Desktop says that it takes requests before it says who
+            // it is.
+            null || ClientLabel(kind: null) => _takesRequests,
+            ClientLabel(:final kind) => const {
+              'desktop',
+              'webapp',
+            }.contains(kind),
+          });
+
+  @override
   String get protocol => 'hermes';
 
   @override
@@ -108,9 +124,19 @@ final class HermesConnection implements LiveConnection, HermesClient, Viewer {
   }
 
   @override
-  void declare({ClientLabel? label, bool? takesRequests, bool? namesFiles}) {
+  void declare({
+    ClientLabel? label,
+    bool? takesRequests,
+    bool? namesFiles,
+    bool? isLocalDesktop,
+    bool? readsTurnsOfRefusals,
+  }) {
     if (takesRequests != null) _takesRequests = takesRequests;
     if (namesFiles != null) _namesFiles = namesFiles;
+    if (isLocalDesktop != null) _isLocalDesktop = isLocalDesktop;
+    if (readsTurnsOfRefusals != null) {
+      _readsTurnsOfRefusals = readsTurnsOfRefusals;
+    }
     if (label == null || label == _label) return;
     _label = label;
     if (_caller.client case final client?) {

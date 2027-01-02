@@ -12,7 +12,7 @@ final class ClientLabel {
   final String name;
   final String? version;
 
-  /// `desktop`, `webapp`, `tui`, `mobile` or something newer.
+  /// `desktop`, `webapp`, `tui`, `cli` or `mobile`. Null for any other.
   final String? kind;
 
   JsonMap toJson() => {'name': name, 'version': ?version, 'kind': ?kind};
@@ -40,6 +40,11 @@ abstract interface class HermesClient {
   /// Null until the client introduced itself.
   ClientLabel? get label;
 
+  /// Whether the client may take the turn that a refused control names for the
+  /// one it shows. Older builds of Hermes Desktop do, and then ignore the real
+  /// start of that turn, so they do not hear of it.
+  bool get misreadsTurns;
+
   /// Whether the client resumed the session on this connection. Only then it
   /// gets its events and may act on it.
   bool isAttached(String sessionId);
@@ -52,7 +57,13 @@ abstract interface class HermesClient {
   bool get namesFiles;
 
   /// Takes what the client says about itself. Null leaves a fact as it is.
-  void declare({ClientLabel? label, bool? takesRequests, bool? namesFiles});
+  void declare({
+    ClientLabel? label,
+    bool? takesRequests,
+    bool? namesFiles,
+    bool? isLocalDesktop,
+    bool? readsTurnsOfRefusals,
+  });
 
   /// Holds back what follows for [readingTime], so that the client has dealt
   /// with the answer it just got before it hears more.

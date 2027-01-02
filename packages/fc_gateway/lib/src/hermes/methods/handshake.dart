@@ -68,6 +68,7 @@ const ParamList _capabilityParams = ParamList(
     'desktop_local': Param.flag,
     'client': Param.any,
     'device': Param.any,
+    'control_refusal_generation': Param.flag,
   },
 );
 
@@ -87,6 +88,7 @@ const JsonMap _capabilities = {
   'device_bridge_profiles': false,
   'device_bridge_connections': false,
   'device_bridge_allowlist': false,
+  'control_refusal_generation': true,
 };
 
 /// Remembers what a client declares. Returns nothing; refuses before anything
@@ -101,6 +103,8 @@ void _declare(HermesCall call, JsonMap declared) {
   call.client.declare(
     label: raw == null ? null : _labelOf(asJsonMap(raw)!),
     takesRequests: declared.boolean('server_requests'),
+    isLocalDesktop: declared.boolean('desktop_local'),
+    readsTurnsOfRefusals: declared.boolean('control_refusal_generation'),
   );
 }
 
@@ -117,7 +121,7 @@ RpcError _clientRefusal(String message) => RpcError(
 
 final RegExp _clientName = RegExp(r'^[a-z0-9][a-z0-9._-]{0,63}$');
 final RegExp _clientVersion = RegExp(r'^[\x21-\x7e]{1,64}$');
-const Set<String> _clientKinds = {'desktop', 'webapp', 'tui', 'mobile'};
+const Set<String> _clientKinds = {'desktop', 'webapp', 'tui', 'cli', 'mobile'};
 
 /// Why [raw] is not the name of a client. Null when it is one.
 String? clientProblem(Object raw) {

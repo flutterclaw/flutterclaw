@@ -63,6 +63,16 @@ RpcError invalidParams({
 RpcError notFound({String? field, String? detail}) =>
     refusal('not_found', field: field, detail: detail);
 
+/// A control of a turn that is not the last one of [session] any more. It names
+/// the turn that is, so that a late Stop can be sent again without resuming.
+/// [MethodTable.dispatch] leaves that out for clients that misread it.
+RpcError staleTurn(SessionRecord session) => refusal(
+  RefusalReason.staleGeneration.token,
+  field: 'execution_generation',
+  detail: 'the session is at execution generation ${session.generation}',
+  data: {'execution_generation': session.generation},
+);
+
 /// "This server cannot do that". Clients hide the feature.
 RpcError unknownMethod(String method) => RpcError(
   RpcError.methodNotFoundCode,

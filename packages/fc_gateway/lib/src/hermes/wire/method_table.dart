@@ -217,7 +217,37 @@ final class MethodTable {
         ),
       );
     } on RuntimeRefusal catch (refused) {
-      throw wireRefusal(refused);
+      throw _readable(wireRefusal(refused), name, client);
+    } on RpcError catch (refused) {
+      throw _readable(refused, name, client);
     }
   }
+
+  /// See [HermesClient.misreadsTurns].
+  static RpcError _readable(
+    RpcError refused,
+    String name,
+    HermesClient client,
+  ) {
+    const turn = 'execution_generation';
+    final details = refused.details;
+    return details.containsKey(turn) &&
+            _turnControls.contains(name) &&
+            client.misreadsTurns
+        ? RpcError(
+            refused.code,
+            refused.message,
+            data: {...details}..remove(turn),
+          )
+        : refused;
+  }
+
+  static const Set<String> _turnControls = {
+    'session.interrupt',
+    'session.steer',
+    'session.redirect',
+    'approval.respond',
+    'clarify.respond',
+    'prompt.cancel',
+  };
 }

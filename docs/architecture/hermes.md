@@ -98,6 +98,10 @@ otherwise.
   provider, from model to `name`, `context_window`, `input_price` and `output_price` (dollars for a million tokens). A
   model in use that its provider does not list has none. The field is ours. From a server without it the app shows the
   ids, and recommends what `featured_models` says.
+- **A control that comes too late** is refused with `stale_generation` and names the turn that runs in
+  `execution_generation`, so that it can be sent again. A Desktop or web app that has not declared
+  `control_refusal_generation`, and a client that takes requests and has not said who it is, do not get the number:
+  older builds take it for the turn they show and then miss its start.
 - **After a restart** no client can get the events it missed. A client that names a chat in
   `client.hello` whose events are gone is told `snapshot_required`, and gets `session.reclaimed`
   with the reason `lru_evict` as well. Desktop opens its chat again only after the second

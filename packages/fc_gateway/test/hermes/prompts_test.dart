@@ -256,6 +256,64 @@ void main() {
   });
 
   group('session.interrupt', () {
+    test('names the turn that runs, except to apps that misread it', () async {
+      lab.model
+        ..says('One.')
+        ..hangs(first: 'Two');
+      await client.ask(id, 'one');
+      await client.submit(id, 'two');
+      await client.event(
+        'message.delta',
+        where: (event) => event.payload['text'] == 'Two',
+      );
+      Future<void> isNamedTo(Talk talk, bool isNamed, String why) async {
+        final late = <String, JsonMap>{
+          'session.interrupt': {},
+          'session.steer': {'text': 'x'},
+          'session.redirect': {'text': 'x'},
+          'approval.respond': {'prompt_id': 'gone', 'choice': 'once'},
+          'clarify.respond': {'prompt_id': 'gone', 'answer': 'x'},
+        };
+        await talk.call('session.resume', {'session_id': id});
+        for (final MapEntry(key: method, value: more) in late.entries) {
+          final refused = await talk.refusalOf(method, {
+            'session_id': id,
+            'execution_generation': 1,
+            ...more,
+          });
+          expect(refused.data['field'], 'execution_generation');
+          expect(
+            refused.data['execution_generation'],
+            isNamed ? 2 : isNull,
+            reason: '$why, $method',
+          );
+        }
+      }
+
+      await isNamedTo(client, true, 'said nothing');
+      for (final (kind, takesRequests, isNamed) in [
+        ('desktop', false, false),
+        ('webapp', true, false),
+        (null, true, false),
+        ('cli', true, true),
+        ('mobile', true, true),
+      ]) {
+        final talk = await lab.connect(
+          kind: kind,
+          takesRequests: takesRequests,
+        );
+        await isNamedTo(talk, isNamed, '$kind');
+        final hello = await talk.call('client.hello', {
+          'capabilities': {'control_refusal_generation': true},
+        });
+        expect(
+          hello.object('capabilities_result')!['control_refusal_generation'],
+          isTrue,
+        );
+        await isNamedTo(talk, true, '$kind that declared it');
+      }
+    });
+
     test('names the turn, so a late tap stops nothing', () async {
       lab.model
         ..says('One.')
