@@ -17,6 +17,9 @@ const Map<String, String> _leftOut = {
       'Only its action place needs one. It tells a page another place than '
       'where the phone is, which the task can say in words as well. For a site '
       'that the user always allows it works.',
+  'browser_download':
+      'Version 1 saved no files out of its browser. For a site that the user '
+      'always allows it works.',
   'browser_script':
       'A script can send anything anywhere, and every page it runs on is text '
       'of others. For a site that the user always allows it works.',

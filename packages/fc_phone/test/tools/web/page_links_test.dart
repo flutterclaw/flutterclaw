@@ -8,7 +8,10 @@ import 'package:test/test.dart';
 import 'chromium/chromium.dart';
 
 /// The addresses of links in the text of a page.
-void main() {
+void main() =>
+    group('In Chromium', _tests, skip: hasChromium ? false : skipReason);
+
+void _tests() {
   late Chromium chromium;
   late ChromiumPage page;
   late String site;

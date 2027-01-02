@@ -53,10 +53,11 @@ final class BrowserDownloadTool extends BrowserTool {
   Future<ToolActionSummary> describe(ToolRequest request) async {
     final (:site, :ref, :path) = _wishOf(request.arguments);
     final say = request.say;
-    final page = _page(request);
     _PageFile? file;
     String? obstacle;
     try {
+      // No page may be open.
+      final page = _page(request);
       file = await request.cancel
           .race(page.alone(() => _find(page, site, ref)))
           .timeout(const Duration(seconds: 2));

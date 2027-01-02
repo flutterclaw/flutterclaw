@@ -129,6 +129,12 @@ void main() {
     expect(saved('downloads/may.pdf'), '%PDF-1.7 May');
   });
 
+  test('says so when no page is open', () async {
+    final other = ToolKit(browserTools());
+    final card = await other.card('browser_download', wish());
+    expect(card.obstacle, contains('browser_navigate'));
+  });
+
   test('does not take an address that the agent has named itself', () async {
     // A file leaves the page that was open.
     final visits = view().visits.listen(

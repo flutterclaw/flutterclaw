@@ -294,6 +294,10 @@ void main() {
           ],
         },
       ),
+      (
+        'browser_download',
+        {'site': 'example.org', 'ref': 'e1', 'path': 'Ωμέγα.pdf'},
+      ),
       ('browser_ask_user', {'reason': 'Ωμέγα'}),
       for (final action in ['list', 'save', 'load', 'delete'])
         ('browser_sign_ins', {'action': action, 'name': '2'}),
