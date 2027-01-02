@@ -290,6 +290,22 @@ class Walker(private val companion: String?) {
             SystemClock.sleep(700)
             isDone && field.refresh() && field.holds(text)
         }
+        awaitRestOfKeyboard()
+    }
+
+    /**
+     * The keyboard of a busy phone can come up seconds after its field was touched. It pushes the buttons
+     * up, and a finger that was on its way to one of them would then press a key. Some phones show none.
+     */
+    private fun awaitRestOfKeyboard() {
+        val end = SystemClock.uptimeMillis() + PATIENCE / 3
+        var last: Int? = null
+        while (SystemClock.uptimeMillis() < end) {
+            val top = keyboardTop()
+            if (top != null && top == last) return
+            last = top
+            SystemClock.sleep(200)
+        }
     }
 
     /** Waits until the field that has the focus and the keyboard are there, one above the other. */

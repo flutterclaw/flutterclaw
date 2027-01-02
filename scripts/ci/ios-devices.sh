@@ -112,7 +112,7 @@ app() {
 
 # is_ill <journey>: whether the simulator itself broke down on the way.
 is_ill() {
-  grep -E "Failed to get screenshot|Timed out while (requesting screenshot|enabling automation mode)|Lost connection to testmanagerd" \
+  grep -E "Failed to get (screenshot|launch progress)|Timed out while (requesting screenshot|enabling automation mode)|Lost connection to testmanagerd" \
     "$out/$1/xcodebuild.log"
 }
 
