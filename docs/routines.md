@@ -21,6 +21,8 @@ that is under way, except on an OpenClaw machine. **Pause** keeps it from starti
 **Delete**, you can still choose **Undo** while the notice is there. The phone asks for notifications when you add your
 first routine, because without them no result reaches you. You can change that under **Settings**, **Notifications**.
 
+There can be 100 routines that are on or paused. Those under **Finished** do not count.
+
 ## Reminders
 
 "Remind me at 9 to call Ana" needs no routine. Ask an agent, in the app or in a messenger, and the phone reminds you by

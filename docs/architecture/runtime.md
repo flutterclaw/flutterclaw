@@ -1175,6 +1175,9 @@ about such a job is special: runs, limits, permissions, delivery and `[SILENT]` 
 `cronjob_manage` shows the first 300 characters of a task, and all of it for `list` with a `job_id`. A longer one is replaced only by a
 call that gives the `prompt_id` shown there, so an agent cannot lose what it has not read.
 
+There can be 100 routines that are on or paused (`LocalCron.maxJobs`). One that is finished does not count until it is turned on
+again. It stays until somebody deletes it; `list` of the tool has only the ten that ended last and says how many more there are.
+
 A routine in the time zone of another city stays there when its time is changed without a zone, and the answer of the tool says so,
 because the user may have meant their own clock. The card shows the zone. Every time the tool gives is one of the clock of the
 phone with its offset (`2027-01-05T08:00:00+01:00`, `times_in` names the zone), because small models repeat it as it is.

@@ -170,6 +170,23 @@ void main() {
     expect(routines, isNot(contains('alone')));
   });
 
+  test('routines that are finished leave room for those of rules', () async {
+    final phone = MovedPhone('moved')
+      ..writeOld('automation/rules.json', [
+        rule('follows', {'event_type': 'cron', 'source_pattern': 'morning'}),
+      ])
+      ..writeOld('cron/jobs.json', [job('morning', '0 8 * * *')]);
+    for (var made = 0; made < 100; made++) {
+      phone.hadMoved('flight-$made', task: 'Look at the flight');
+    }
+    phone.inHome(
+      "UPDATE cron_jobs SET state = 'completed' WHERE id LIKE 'flight-%'",
+    );
+    await phone.moveRest();
+    final routines = (await phone.contents()).routines;
+    expect(routines['follows'], contains('active'));
+  });
+
   test('what version 1 copied to another agent comes once', () async {
     final rules = [
       rule('read-news', {'event_type': 'watcher', 'source_pattern': 'news'}),

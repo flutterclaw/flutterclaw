@@ -184,18 +184,35 @@ JsonMap _shownSchedule(CronSchedule schedule, String? phoneZone) =>
       RunEvery() || RunByHand() || RunWhen() => schedule.toJson(),
     };
 
-/// The routines of an agent, as `list` shows them.
+/// How many of the routines that are finished `list` shows. They stay for the
+/// user to look at, so they become more and more.
+const int _shownFinished = 10;
+
+/// The routines of an agent, as `list` shows them: what is still to come, and
+/// of the rest what was last.
 String cronjobList(
   List<CronJob> jobs, {
   required String? phoneZone,
   bool whole = false,
-}) => canonicalJson({
-  'jobs': [
+}) {
+  DateTime endOf(CronJob job) => job.lastRunAt ?? job.createdAt;
+  final finished = [
     for (final job in jobs)
-      _cronjobView(job, phoneZone: phoneZone, whole: whole),
-  ],
-  ..._timesIn(phoneZone),
-});
+      if (job.state == CronJobState.completed) job,
+  ]..sort((a, b) => endOf(b).compareTo(endOf(a)));
+  final more = finished.length - _shownFinished;
+  return canonicalJson({
+    'jobs': [
+      for (final job
+          in jobs
+              .where((job) => job.state != CronJobState.completed)
+              .followedBy(finished.take(_shownFinished)))
+        _cronjobView(job, phoneZone: phoneZone, whole: whole),
+    ],
+    if (more > 0) 'not_shown': '$more older ones that are finished',
+    ..._timesIn(phoneZone),
+  });
+}
 
 /// What the model gets to know about [job], with the [whole] task or only its
 /// beginning. [isKnown] says that the model has just written the task itself.

@@ -48,6 +48,11 @@ final class RestOfRoutines {
   };
   late final List<CronJob> _there = _home.cron.jobs();
   late final Set<String> _ids = {for (final job in _there) job.id};
+
+  /// How many count for the limit, as in [LocalCron].
+  late int _taken = _there
+      .where((job) => job.state != CronJobState.completed)
+      .length;
   late int _places = _there
       .where((job) => job.state == CronJobState.active && _isPlace(job))
       .length;
@@ -133,10 +138,11 @@ final class RestOfRoutines {
     }
     final id = uniqueId(job.id, _ids.contains);
     final hasRoom =
-        _ids.length < LocalCron.maxJobs &&
+        _taken < LocalCron.maxJobs &&
         (!_isPlace(job) || _places < LocalCronTriggers.maxPlaces);
     final isOn = job.state == CronJobState.active && hasRoom;
     _ids.add(id);
+    _taken++;
     if (isOn && _isPlace(job)) _places++;
     final sentResults = _trial.routines.withResults.containsKey(job.id);
     if (sentResults && _chat == null) _waiting[id] = job.revision;

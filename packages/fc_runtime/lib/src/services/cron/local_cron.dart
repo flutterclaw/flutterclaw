@@ -44,6 +44,7 @@ final Logger _log = Logger('fc.cron');
 final class LocalCron implements CronService, CronTriggerHost {
   LocalCron(this._kernel, {this._givenHttp});
 
+  /// How many jobs can be on or paused. Those that are finished cost nothing.
   static const int maxJobs = 100;
 
   /// How long to leave jobs alone after the store refused a write.
@@ -156,9 +157,7 @@ final class LocalCron implements CronService, CronTriggerHost {
   Future<CronJob> create(CronDraft draft, {required Principal by}) async {
     checkMayManageJobs(by);
     final agent = requireAgent(_kernel, draft.agentId);
-    if (jobs().length >= maxJobs) {
-      throw invalid('schedule', 'There are already $maxJobs jobs.');
-    }
+    _checkRoom();
     triggers.check(draft.schedule, agentId: agent.id);
     final job = _kernel.store.cron.save(
       jobOfDraft(
@@ -177,10 +176,27 @@ final class LocalCron implements CronService, CronTriggerHost {
     return job;
   }
 
+  void _checkRoom() {
+    final taken = jobs().where((job) => job.state != CronJobState.completed);
+    if (taken.length < maxJobs) return;
+    throw invalid(
+      'schedule',
+      _kernel.say(
+        'There are already {count} routines that are on or paused. Delete one '
+        'of them to make room.',
+        {'count': taken.length},
+      ),
+    );
+  }
+
   @override
   Future<CronJob> save(CronJob job, {Principal by = Principal.owner}) async {
     final before = _require(job.id);
     final edit = editJob(before, job, now: _kernel.now, times: _times, by: by);
+    if (before.state == CronJobState.completed &&
+        edit.job.state != CronJobState.completed) {
+      _checkRoom();
+    }
     if (edit.startsOver) {
       triggers.check(job.schedule, agentId: edit.job.agentId, jobId: job.id);
     }
