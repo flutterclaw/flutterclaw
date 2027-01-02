@@ -52,42 +52,6 @@ function snapshot() {
   };
 }
 
-// The dialog that keeps the user from everything else, if one is open.
-function modalOnTop() {
-  const found = document.querySelectorAll('dialog[open],[aria-modal="true"]');
-  for (let i = found.length - 1; i >= 0; i--) {
-    const el = found[i];
-    if (el.localName === 'dialog' && !isModal(el) && el.getAttribute('aria-modal') !== 'true') continue;
-    const box = el.getBoundingClientRect();
-    if (box.width < 1 || box.height < 1) continue;
-    if (closest(el, (at) => at.getAttribute('aria-hidden') === 'true')) continue;
-    const style = styleOf(el);
-    if (style.visibility === 'visible' && style.display !== 'none' && style.opacity !== '0') return el;
-  }
-  return null;
-}
-
-function isModal(el) {
-  try {
-    return el.matches(':modal');
-  } catch (_) {
-    return false; // iOS 15 does not know the word.
-  }
-}
-
-// Dialogs that leave the rest of the page usable are often at its end, but they
-// lie on top of it.
-function buildOverlays(into, around, how) {
-  const found = document.querySelectorAll('dialog[open],[role=dialog],[role=alertdialog]');
-  for (let i = 0; i < found.length && i < 5; i++) {
-    const el = found[i];
-    if (how.overlays.has(el) || closest(el, (at) => styleIsNone(at) || at.getAttribute('aria-hidden') === 'true')) continue;
-    const before = into.kids.length;
-    build(el, into, around, how);
-    if (into.kids.length > before) how.overlays.add(el);
-  }
-}
-
 function buildKids(el, into, around, how) {
   const first = how.isWhole === el ? null : listStart(el);
   if (first) {
