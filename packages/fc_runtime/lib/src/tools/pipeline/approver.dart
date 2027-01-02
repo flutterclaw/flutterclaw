@@ -123,10 +123,10 @@ final class Approver {
               system: _instructions,
               message: LlmMessage.user(
                 '<action tool="${tool.name}" kind="${request.risk.name}">\n'
-                '${neutralizeMarkers(_escape(request.plainAction))}\n'
+                '${neutralizeMarkers(_escape(redactKeys(request.plainAction)))}\n'
                 '</action>\n'
                 '<why_it_is_asked>'
-                '${_escape(request.action.explanation)}'
+                '${_escape(redactKeys(request.action.explanation))}'
                 '</why_it_is_asked>',
               ),
               purpose: LlmPurpose.approvalReview,
@@ -137,12 +137,7 @@ final class Approver {
             ),
           )
           .timeout(_reviewTime);
-      if (answer == null) return false;
-      // "APPROVE only if ..." is not an approval.
-      return RegExp(
-        r'^\W*APPROVE\W*$',
-        caseSensitive: false,
-      ).hasMatch(answer.trim());
+      return answer != null && approves(answer);
     } on CancelledException {
       context.cancel.throwIfCancelled();
       return false;
@@ -158,6 +153,38 @@ final class Approver {
         ..dispose();
     }
   }
+
+  /// Whether [answer] of the second model is an approval: the word alone on the
+  /// first line, with nothing below it that could take it back. "APPROVE only if
+  /// ..." is none, and neither is a reason that nobody here can read.
+  static bool approves(String answer) {
+    final [first, ...rest] = answer.trim().split('\n');
+    final reason = rest.join('\n').trim();
+    return _approval.hasMatch(first) &&
+        reason.length <= _maxReason &&
+        !_takenBack.hasMatch(reason);
+  }
+
+  static final RegExp _approval = RegExp(
+    r'^[^\p{L}\p{N}?]*APPROVE[^\p{L}\p{N}?]*$',
+    caseSensitive: false,
+    unicode: true,
+  );
+
+  static final RegExp _takenBack = RegExp(
+    r'\b(?:no|not|cannot|never|if|unless|but|wait|however|except|otherwise|'
+    r'actually|although|though|provided|until|approve|ask|deny|refuse|reject|'
+    r'when|as long as|assum\w*|suppos\w*|might|maybe|perhaps|probably|should|'
+    r'confirm|verify|make sure|warning|careful|caution|'
+    r"escalate|unsure|uncertain|unclear|doubt|danger\w*|risky)\b|n['’]t\b|\?|"
+    // A letter that is none of English.
+    r'(?![A-Za-z])\p{L}',
+    caseSensitive: false,
+    unicode: true,
+  );
+
+  /// A longer answer weighs something, and may end before it says what.
+  static const int _maxReason = 300;
 
   /// Longer actions are for the user. A model that only sees parts of one could
   /// miss what is in the middle.
@@ -176,6 +203,7 @@ final class Approver {
       'undo, such as deleting a build directory or a temporary file inside the '
       'project. Answer ASK for anything that sends something to other people, '
       'deletes data that cannot be made again, changes access or settings, '
-      'costs money, or that you are not sure about.\n\n'
+      'costs money, or that you are not sure about. A key is shown as '
+      '[redacted]; answer ASK when that hides what the action is done to.\n\n'
       'Answer with one word: APPROVE or ASK.';
 }

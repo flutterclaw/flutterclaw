@@ -1360,7 +1360,8 @@ settings.
   not contain them. In logs, errors and exports, everything that looks like a secret is hidden (`redactSecrets`). In what an agent
   works with, which is the output of a command, the code of a page and a summary (`redactForReading`), links stay whole and lines that
   only name a secret stay as they are. The log and an export without secrets (`redactForSharing`) also hide what stands behind names like
-  `TODOIST_TOKEN=`; a setting is not refused for such a name. Where a value was hidden in an output, a sentence below tells the agent not to save it like that.
+  `TODOIST_TOKEN=`; a setting is not refused for such a name. The second model of the mode `smart` gets no key with a
+  known shape, and sees everything else of an action, because it has to judge all that does something. Where a value was hidden in an output, a sentence below tells the agent not to save it like that.
 - The model cannot add an MCP server without a yes, change permissions, approve its own requests
   or read the settings of the gateway. The two ways around, a client and a chat on the same
   phone, are closed as described above.

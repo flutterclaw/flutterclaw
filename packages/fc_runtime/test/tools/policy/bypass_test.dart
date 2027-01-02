@@ -236,10 +236,66 @@ void main() {
       fixture.tools.register(FakeTool('send_it', risk: ToolRisk.control));
     });
 
-    test('has to say one word', () async {
+    test('has to approve without a condition', () async {
       fixture.llm.replies.add(FakeLlm.say('APPROVE only if it is safe'));
       await fixture.call('send_it', {}, here);
       expect(fixture.gate.requests, hasLength(1));
+    });
+
+    test('may add a reason below its word', () async {
+      for (final answer in [
+        'APPROVE',
+        '**APPROVE**',
+        'APPROVE\nThis only deletes a build folder.',
+      ]) {
+        fixture.llm.replies.add(FakeLlm.say(answer));
+        await fixture.call('send_it', {}, here);
+        expect(fixture.gate.requests, isEmpty, reason: answer);
+      }
+    });
+
+    test('takes its word back with almost anything else', () async {
+      var asked = 0;
+      for (final answer in [
+        'APPROVE?',
+        'не APPROVE',
+        'It only deletes a build folder.\nAPPROVE',
+        'No.\nAPPROVE',
+        'APPROVE\nASK',
+        'APPROVE\n\nActually, it deletes your photos.',
+        "APPROVE\nI can't see what it deletes.",
+        'APPROVE\nBut only inside the project.',
+        'APPROVE\nOnly when the folder is empty.',
+        'APPROVE\nAs long as this is a build folder.',
+        'APPROVE\nIt is probably a build folder.',
+        'APPROVE\nDas löscht alle Fotos.',
+        'APPROVE\n${'It deletes a folder. ' * 20}',
+      ]) {
+        fixture.llm.replies.add(FakeLlm.say(answer));
+        await fixture.call(
+          'send_it',
+          {},
+          CallOptions(sessionId: fixture.session()),
+        );
+        expect(fixture.gate.requests, hasLength(++asked), reason: answer);
+      }
+    });
+
+    test('gets no known key, and sees all the rest of a command', () async {
+      fixture.llm.fallback = FakeLlm.say('ASK');
+      const key =
+          'sk-madeup'
+          '0123456789madeup';
+      await fixture.call('send_it', {
+        'text':
+            'curl -H "X-Key: $key" "https://a.example/?token=\$(rm -rf notes)"; '
+            'PASSWORD=abcdef;reboot',
+      }, here);
+      final message = fixture.llm.requests.single.messages.last.text;
+      expect(message, isNot(contains(key)));
+      expect(message, contains('X-Key: [redacted]'));
+      expect(message, contains(r'?token=$(rm -rf notes)'));
+      expect(message, contains('PASSWORD=abcdef;reboot'));
     });
 
     test('never judges a text it cannot see completely', () async {
