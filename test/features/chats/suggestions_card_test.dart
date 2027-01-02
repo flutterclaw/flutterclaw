@@ -169,6 +169,41 @@ void main() {
     expect(card(messengers), findsOne);
   });
 
+  testWidgets('comes only while nobody looks at the chats', (tester) async {
+    final ready = fresh().thisPhone;
+    // A start after which the card has never been seen.
+    final app = TestApp(
+      thisPhone: FakeThisPhone(state: const PhoneStarting()),
+      preferences: const {'welcomed': true, 'news.server': true},
+    )..fillWithSamples();
+    app.thisPhone
+      ..state.value = const PhoneStarting()
+      ..accounts.all.value = const []
+      ..agents.all.value = const []
+      ..channels.all.value = const [];
+    app.notices.permission.value = NoticePermission.notAsked;
+    app.phone.setPermission(PhoneAbility.screen, PermissionState.denied);
+    await show(tester, app);
+    final chat = find.byType(ChatRow).first;
+    final place = tester.getTopLeft(chat);
+
+    app.thisPhone
+      ..state.value = const PhoneReady()
+      ..agents.all.value = ready.agents.all.value
+      ..accounts.all.value = ready.accounts.all.value
+      ..channels.all.value = ready.channels.all.value;
+    await tester.rest();
+    expect(tester.getTopLeft(chat), place);
+    expect(find.text('Get more from Molty'), findsNothing);
+
+    await tester.tap(chat);
+    await tester.rest();
+    await tester.binding.handlePopRoute();
+    await tester.rest();
+    expect(card('Get more from Molty'), findsOne);
+    expect(card(messengers), findsOne);
+  });
+
   testWidgets('forgets what was done while the app was closed', (tester) async {
     final app = TestApp(
       preferences: const {

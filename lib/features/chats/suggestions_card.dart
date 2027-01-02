@@ -17,19 +17,40 @@ enum _Offer { messengers, apps, notices }
 /// What the first start leaves out, offered above the chats once the assistant
 /// can answer: a row for each thing that is not done yet, until the card is
 /// closed or nothing is left.
-class SuggestionsCard extends ConsumerWidget {
+class SuggestionsCard extends ConsumerStatefulWidget {
   const SuggestionsCard({super.key});
 
+  @override
+  ConsumerState<SuggestionsCard> createState() => _SuggestionsCardState();
+}
+
+class _SuggestionsCardState extends ConsumerState<SuggestionsCard> {
   /// Below this height three rows would leave no room for the chats.
   static const double _short = 700;
 
+  /// What may be there. Null until the card could be seen for the first time.
+  Set<_Offer>? _settled;
+
+  /// Rows only come while nobody sees the page, and in its first picture. Later
+  /// they would push the chats down below a finger that is on its way.
+  List<_Offer> _withoutLate(List<_Offer> offers, {required bool isInSight}) {
+    final settled = _settled;
+    if (!isInSight || settled == null) {
+      _settled = offers.toSet();
+      return offers;
+    }
+    return offers.where(settled.contains).toList();
+  }
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final isInSight = TickerMode.valuesOf(context).enabled;
     final preferences = ref.watch(preferencesProvider);
     // Who still has to hear the news has one card to read already.
     if (!preferences.isWelcomed.watch(context) ||
         !preferences.knowsServer.watch(context) ||
         preferences.closedSuggestions.watch(context)) {
+      _settled = null;
       return const SizedBox.shrink();
     }
     final phone = ref.watch(thisPhoneProvider);
@@ -78,10 +99,11 @@ class SuggestionsCard extends ConsumerWidget {
           final last = preferences.suggestions.value?.split(' ') ?? const [];
           offers.addAll(_Offer.values.where((it) => last.contains(it.name)));
         }
-        if (offers.isEmpty) return const SizedBox.shrink();
+        final ready = _withoutLate(offers, isInSight: isInSight);
+        if (ready.isEmpty) return const SizedBox.shrink();
         final isTight =
             hasLargeText(context) || MediaQuery.sizeOf(context).height < _short;
-        final shown = isTight ? offers.take(1).toList() : offers;
+        final shown = isTight ? ready.take(1).toList() : ready;
         return Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: FcSpace.x4,
@@ -135,7 +157,7 @@ class SuggestionsCard extends ConsumerWidget {
                     },
                     maxTitleLines: 2,
                     last: index == shown.length - 1,
-                    onTap: () => _open(context, offer, notices),
+                    onTap: () => _open(offer, notices),
                   ),
               ],
             ),
@@ -145,7 +167,7 @@ class SuggestionsCard extends ConsumerWidget {
     );
   }
 
-  void _open(BuildContext context, _Offer offer, Notices notices) {
+  void _open(_Offer offer, Notices notices) {
     switch (offer) {
       case _Offer.messengers:
         AppNavigator.of(context).go(Destination.server, const [ChannelsSpot()]);
