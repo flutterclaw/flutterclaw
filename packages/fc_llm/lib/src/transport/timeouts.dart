@@ -51,8 +51,29 @@ final List<(int, RegExp, Duration)> _rules = [
       ),
 ]..sort((a, b) => b.$1 - a.$1);
 
-/// How long [modelId] may be silent before the connection counts as dead.
-Duration silenceLimit(String modelId) {
+/// How long a server of one's own may take for the beginning of an answer. It
+/// loads the model first and reads the chat at the speed of a home computer.
+const Duration ownServerLimit = Duration(minutes: 15);
+
+/// How long a server of one's own is silent before somebody looks whether the
+/// computer is still there. It may have gone to sleep.
+const Duration ownServerCheck = Duration(minutes: 3);
+
+/// How long [modelId] may be silent before the connection counts as dead. A
+/// request of many [tokens] takes longer to read.
+Duration silenceLimit(String modelId, {int tokens = 0}) {
+  final usual = _usualLimit(modelId);
+  final least = Duration(
+    seconds: switch (tokens) {
+      > 100000 => 300,
+      > 50000 => 240,
+      _ => 0,
+    },
+  );
+  return usual > least ? usual : least;
+}
+
+Duration _usualLimit(String modelId) {
   var name = modelId.toLowerCase();
   name = name.substring(name.lastIndexOf('/') + 1);
   final vendor = name.lastIndexOf('anthropic.');

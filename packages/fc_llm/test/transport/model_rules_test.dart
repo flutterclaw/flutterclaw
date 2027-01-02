@@ -72,5 +72,11 @@ void main() {
     );
     // "o1" is not the beginning of every name with these letters.
     expect(silenceLimit('o1x-tiny'), const Duration(minutes: 3));
+    expect(silenceLimit('llama-4', tokens: 60000), const Duration(minutes: 4));
+    expect(silenceLimit('llama-4', tokens: 110000), const Duration(minutes: 5));
+    expect(
+      silenceLimit('gpt-6.2', tokens: 110000),
+      const Duration(minutes: 10),
+    );
   });
 }

@@ -122,11 +122,12 @@ final class LlmHttp {
   /// Sends [request] and completes when the response headers are there.
   ///
   /// Cancelling [cancel] closes the connection, now or while the body is being
-  /// read. Throws an [LlmException].
+  /// read. Throws an [LlmException]. Without a [timeout] only connecting has a
+  /// limit, which is that of the client.
   Future<WireResponse> send(
     WireRequest request, {
     required CancelToken cancel,
-    required Duration timeout,
+    Duration? timeout,
   }) async {
     if (cancel.isCancelled) throw _cancelled(cancel.reason);
     final abort = Completer<void>();
@@ -148,7 +149,9 @@ final class LlmHttp {
 
     final sending = _client.send(outgoing);
     try {
-      final response = await cancel.race(sending.timeout(timeout));
+      final response = await cancel.race(
+        timeout == null ? sending : sending.timeout(timeout),
+      );
       return WireResponse(response.statusCode, {
         for (final header in response.headers.entries)
           header.key.toLowerCase(): header.value,

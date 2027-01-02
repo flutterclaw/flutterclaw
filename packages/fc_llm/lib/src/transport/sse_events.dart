@@ -13,10 +13,10 @@ Stream<WireEvent> sseEvents(WireResponse response) async* {
   if (type == 'application/json') {
     yield (
       name: null,
-      // The router's limit for silence is shorter for nearly every model.
+      // The router ends the connection long before, when nothing arrives.
       data: await response.readText(
         maxBytes: 16 * 1024 * 1024,
-        limit: const Duration(minutes: 10),
+        limit: const Duration(hours: 1),
       ),
     );
     return;

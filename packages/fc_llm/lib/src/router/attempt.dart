@@ -4,6 +4,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 
 import '../auth/authorize.dart';
+import '../catalog/discovery.dart';
 import '../error/error_classifier.dart';
 import '../error/provider_error.dart';
 import '../http/llm_http.dart';
@@ -21,6 +22,7 @@ import '../transport/route_call.dart';
 import '../transport/timeouts.dart';
 import '../transport/transport.dart';
 import 'seams.dart';
+import 'silence_watch.dart';
 
 final Logger _log = Logger('fc.llm.answer');
 
@@ -61,27 +63,38 @@ final class AttemptRunner {
     final asked = _clock.now();
     Duration? silence;
     final request = authorize(await transport.encode(call), call, asked);
-    final limit = _seams.silenceLimit ?? silenceLimit(call.modelId);
     // Not a child of [cancel]: once the answer is complete, the connection
     // may outlive the request to be used again.
     final connection = CancelToken();
     final unlink = cancel.onCancel(connection.cancel);
+    final watch = _watch(call, request, connection);
     var isHandedOver = false;
     try {
-      final response = await _http.send(
-        request,
-        cancel: connection,
-        timeout: limit,
+      final response = await watch.wait(
+        _http.send(request, cancel: connection),
       );
+      watch.heard();
       if (!response.isSuccess) {
+        watch.close();
         throw await _refusal(response, request.secrets, call);
       }
-      final events = StreamIterator(transport.events(response));
+      final events = StreamIterator(
+        transport.events(
+          WireResponse(
+            response.status,
+            response.headers,
+            response.body.map((bytes) {
+              watch.heard();
+              return bytes;
+            }),
+          ),
+        ),
+      );
       final decoder = transport.decoder(call, (event) {
         silence ??= _clock.now().difference(asked);
         emit(event);
       });
-      final completed = await _follow(decoder, events, call, limit);
+      final completed = await _follow(decoder, events, watch);
       final took = _clock.now().difference(asked);
       _log.info(
         '${call.provider.id}/${call.modelId} began after '
@@ -94,9 +107,44 @@ final class AttemptRunner {
       }
       return completed;
     } finally {
+      watch.close();
       unlink();
       if (!isHandedOver) connection.cancel();
     }
+  }
+
+  SilenceWatch _watch(
+    RouteCall call,
+    WireRequest request,
+    CancelToken connection,
+  ) {
+    final provider = call.provider;
+    final limit =
+        _seams.silenceLimit ??
+        silenceLimit(call.modelId, tokens: (request.body?.length ?? 0) ~/ 4);
+    final isOwn = provider.isLocal && _seams.silenceLimit == null;
+    return SilenceWatch(
+      name: provider.name,
+      limit: limit,
+      first: isOwn && limit < ownServerLimit ? ownServerLimit : limit,
+      checkAfter: ownServerCheck,
+      check: isOwn ? () => _look(call, connection) : null,
+    );
+  }
+
+  /// Completes when the server of [call] answers anything at all, and throws
+  /// when its computer cannot be reached. One that accepts the connection but is
+  /// too busy to answer is there, so that has no limit but the request itself.
+  Future<void> _look(RouteCall call, CancelToken connection) async {
+    final response = await _http.send(
+      authorize(
+        WireRequest('GET', modelListUri(call.provider)),
+        call,
+        _clock.now(),
+      ),
+      cancel: connection,
+    );
+    await response.body.listen(null, onError: (_) {}).cancel();
   }
 
   Future<LlmException> _refusal(
@@ -128,22 +176,19 @@ final class AttemptRunner {
   Future<LlmCompleted> _follow(
     StreamDecoder decoder,
     StreamIterator<WireEvent> events,
-    RouteCall call,
-    Duration limit,
+    SilenceWatch watch,
   ) async {
     while (!decoder.isFinal) {
-      final next = events.moveNext().timeout(
-        decoder.isComplete ? _seams.finishGrace : limit,
-      );
+      final next = events.moveNext();
       try {
-        if (!await next) break;
+        final hasNext = decoder.isComplete
+            ? await next.timeout(_seams.finishGrace)
+            : await watch.wait(next);
+        if (!hasNext) break;
+        watch.event();
         decoder.add(events.current);
       } on TimeoutException {
-        if (decoder.isComplete) break;
-        throw LlmException(
-          LlmFailure.timeout,
-          '${call.provider.name} sent nothing for ${limit.inSeconds} s.',
-        );
+        break;
       } on LlmException catch (error) {
         if (error.isCancelled || !decoder.isComplete) rethrow;
         break;

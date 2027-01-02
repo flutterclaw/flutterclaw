@@ -82,6 +82,7 @@ void main() {
       'http://nas.home',
       'http://nas.localdomain/v1',
       'https://pc.tail1234.ts.net',
+      'http://100.101.102.103:11434/v1',
     ]) {
       expect(isHome(url), isTrue, reason: url);
     }

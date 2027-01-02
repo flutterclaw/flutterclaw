@@ -147,24 +147,25 @@ final class Harness {
     TestEnvironment? environment,
     String? cacheDirectory,
     DateTime? now,
-    Duration silenceLimit = const Duration(seconds: 5),
+    Duration? silenceLimit = const Duration(seconds: 5),
     String? authOrigin,
     String? modelsUrl,
     bool realWaits = false,
+    ManualClock? clock,
     PhoneModel phoneModel = const NoPhoneModel(),
   }) : store = MemoryStore(
          credentials ?? [for (final provider in providers) keyFor(provider)],
        ),
        environment = environment ?? TestEnvironment(),
        client = client ?? IOClient(),
-       clock = ManualClock(now) {
+       clock = clock ?? ManualClock(now) {
     router = LlmRouter(
       providers: Providers(providers),
       credentials: store,
       http: this.client,
       environment: this.environment,
       cacheDirectory: cacheDirectory,
-      clock: clock,
+      clock: this.clock,
       random: Random(1),
       phoneModel: phoneModel,
       seams: RouterSeams(
@@ -174,7 +175,7 @@ final class Harness {
                 waits.add(duration);
                 await onWait?.call(duration);
                 cancel.throwIfCancelled();
-                clock.advance(duration);
+                this.clock.advance(duration);
               },
         silenceLimit: silenceLimit,
         finishGrace: const Duration(milliseconds: 30),

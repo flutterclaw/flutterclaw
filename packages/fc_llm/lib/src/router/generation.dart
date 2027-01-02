@@ -10,6 +10,7 @@ import '../model/request.dart';
 import '../provider/profile.dart';
 import '../provider/provider.dart';
 import '../transport/route_call.dart';
+import '../transport/timeouts.dart';
 import '../transport/without_tools.dart';
 import 'attempt.dart';
 import 'connection_wait.dart';
@@ -174,6 +175,7 @@ final class Generation {
       progress.attempts++;
       RouteCall? call;
       LlmException error;
+      final asked = _core.clock.elapsed();
       try {
         if (credential != null &&
             (credential.secret == refused ||
@@ -194,6 +196,7 @@ final class Generation {
         error,
         progress,
         spent: _core.clock.now().difference(started),
+        waited: _core.clock.elapsed() - asked,
         provider: provider,
         credential: credential,
         hasOtherModel: !isLastModel,
@@ -333,6 +336,7 @@ final class Generation {
     LlmException error,
     RouteProgress progress, {
     required Duration spent,
+    required Duration waited,
     required ProviderConfig provider,
     required Credential? credential,
     required bool hasOtherModel,
@@ -345,6 +349,13 @@ final class Generation {
         error.failure == LlmFailure.timeout;
     if (isConnectionLost && !environment.isOnline && !provider.isLocal) {
       return const RepeatAfter(Duration.zero);
+    }
+    // The computer had all the time there is for it. It would begin anew, and
+    // the phone would stay awake for just as long again.
+    if (error.failure == LlmFailure.timeout &&
+        provider.isLocal &&
+        waited >= ownServerLimit) {
+      return const NextModel();
     }
     final isForeground = environment.isForeground;
     final pace = RetryPolicy.pace(isForeground: isForeground);

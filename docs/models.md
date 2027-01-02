@@ -116,6 +116,9 @@ see pictures. Where a server does not say, the app assumes 32,768 tokens. If you
 lose their beginning without a word. Set the window on the server to at least that (for Ollama,
 `OLLAMA_CONTEXT_LENGTH=32768`), or tell the app the right number on the page of the account.
 
+Your computer has 15 minutes for the first word of an answer, because it loads the model and reads the whole chat first. If it goes to
+sleep meanwhile, the app notices after about three minutes.
+
 A small model may not be able to use tools. Then your agent can talk but not act, and says so when you ask for more.
 Some servers take tools only when they are started for it, for example vLLM with `--enable-auto-tool-choice` and
 `--tool-call-parser`.

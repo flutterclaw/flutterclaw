@@ -19,6 +19,21 @@ import 'own_server.dart';
 /// The models that chat, and those for media work.
 typedef ModelLists = ({List<ListedModel> models, ListedMedia media});
 
+/// Where [provider] tells which models it has.
+Uri modelListUri(ProviderConfig provider) => switch (provider.wire) {
+  WireFormat.anthropicMessages => anthropicUri(
+    provider.baseUrl,
+    'models',
+    query: const {'limit': '1000'},
+  ),
+  WireFormat.gemini => apiUri(
+    provider.baseUrl,
+    const ['models'],
+    query: const {'pageSize': '1000'},
+  ),
+  _ => apiUri(provider.baseUrl, const ['models']),
+};
+
 /// Asks a provider which models it has.
 final class ModelDiscovery {
   const ModelDiscovery(this._http, this._clock);
@@ -41,7 +56,7 @@ final class ModelDiscovery {
   }) async {
     final provider = call.provider;
     if (provider.wire == WireFormat.bedrock) return null;
-    final uri = _listUri(provider);
+    final uri = modelListUri(provider);
     final JsonMap json;
     try {
       json = await getJson(call, uri, cancel);
@@ -76,20 +91,6 @@ final class ModelDiscovery {
       media: media,
     );
   }
-
-  Uri _listUri(ProviderConfig provider) => switch (provider.wire) {
-    WireFormat.anthropicMessages => anthropicUri(
-      provider.baseUrl,
-      'models',
-      query: const {'limit': '1000'},
-    ),
-    WireFormat.gemini => apiUri(
-      provider.baseUrl,
-      const ['models'],
-      query: const {'pageSize': '1000'},
-    ),
-    _ => apiUri(provider.baseUrl, const ['models']),
-  };
 
   Future<JsonMap> getJson(RouteCall call, Uri uri, CancelToken cancel) =>
       send(call, WireRequest('GET', uri), cancel);

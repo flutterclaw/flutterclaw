@@ -152,6 +152,13 @@ or broken provider and one that says nothing. It is the same with the app open o
 on. What a turn can do without, such as a title or the summary by a model, does not wait. With several accounts only the last model is
 waited for.
 
+A server may be silent for three minutes, and for up to ten when its model is known to think for long (`silenceLimit`). What counts is
+the next event of the answer. Other bytes, such as the comments of OpenRouter while a request waits for its turn, only say that the server is
+there: while they arrive the limit is four times as long, once for each request (`SilenceWatch`). A computer of one's own
+(`ProviderConfig.isLocal`: at home, or in a VPN such as Tailscale) first loads the model and reads the chat, so it has 15 minutes until the first event.
+After three minutes without a byte it gets one small `GET`, and when it cannot be reached any more, the request ends. After the 15 minutes the same
+server is not asked again.
+
 A key of OpenAI can be restricted. When it lacks only the Responses API (`Missing scopes: api.responses.write`), the same
 request goes out over chat completions, and `RouteMemory` keeps that for the key until the app starts again. A key that lacks
 more is `keyRestricted`: it is right, so nobody is told to look for a typing error.

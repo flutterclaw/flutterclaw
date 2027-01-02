@@ -366,6 +366,9 @@ keeps the app in front, day and night. Android offers the same page as *Dim the 
    The platform side ends them after a time limit, so a crash cannot leak one.
    A turn that [waits for its only model](runtime.md#when-another-model-answers) keeps its lease and its place among the
    sessions, for about four minutes, or ten when the provider asks for it.
+   One that waits for the first word of a computer of one's own keeps it for up to 15 minutes, and one whose provider only sends signs of life for
+   four times the usual limit: 12 minutes, or 40 with models that think for long
+   ([limits](runtime.md#when-another-model-answers)).
 3. **One reconnect policy** for every socket: random delays that grow to 15 seconds
    in the foreground and to minutes in the background, and none while there is no
    network. A connectivity change tries again at once, and connections that are open
