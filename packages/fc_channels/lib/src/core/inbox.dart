@@ -17,6 +17,7 @@ import 'outlets.dart';
 import 'owner_link.dart';
 import 'prompt_desk.dart';
 import 'questions.dart';
+import 'quoted_files.dart';
 import 'sender_desk.dart';
 import 'stranger_brake.dart';
 import 'work_guard.dart';
@@ -65,6 +66,11 @@ final class Inbox {
   final Clock _clock;
 
   late final FileIntake _files = FileIntake(_runtime);
+  late final QuotedFiles _quotedFiles = QuotedFiles(
+    _runtime,
+    _files,
+    channel: _channel,
+  );
   late final ChatCommands _commands = ChatCommands(_runtime, _desk, _questions);
   late final Batcher _batcher;
   final KeyedMutex<ChatKey> _chats = KeyedMutex();
@@ -400,6 +406,13 @@ final class Inbox {
           final fetched = files.isEmpty
               ? (attachments: const <Attachment>[], missing: const <String>[])
               : await _files.fetch(files, cancel: downloads);
+          // After those of the sender, which are what they ask about first.
+          final quoted = await _quotedFiles.fetch(
+            quotedIn(left),
+            messages: left,
+            agentId: agent.id,
+            cancel: downloads,
+          );
           await _desk.submit(
             left,
             agent: agent,
@@ -408,8 +421,9 @@ final class Inbox {
               for (final message in left)
                 if (message.text.trim().isNotEmpty) message.text,
             ].join('\n'),
-            attachments: fetched.attachments,
+            attachments: [...fetched.attachments, ...quoted.attachments],
             missingFiles: fetched.missing,
+            quotedFiles: quoted.notes,
             isWrittenToOwner: rules.isOwnersAccount && !rules.isOwner(sender),
           );
         } on CancelledException {

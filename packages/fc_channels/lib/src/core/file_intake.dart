@@ -3,6 +3,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 import 'package:logging/logging.dart';
 
 import '../adapter/channel_event.dart';
+import 'text.dart';
 
 final Logger _log = Logger('fc.channels.files');
 
@@ -19,9 +20,13 @@ final class FileIntake {
   /// `missing` for the model, so that the agent can say so. Throws a
   /// [CancelledException] when [cancel] fires, because the files are then still
   /// waiting on the service.
+  ///
+  /// Without [areByAuthor] they belong to a message that the author only
+  /// answers. What is said in them is then no message of theirs.
   Future<({List<Attachment> attachments, List<String> missing})> fetch(
     List<IncomingFile> files, {
     required CancelToken cancel,
+    bool areByAuthor = true,
   }) async {
     final attachments = <Attachment>[];
     final missing = <String>[];
@@ -43,7 +48,9 @@ final class FileIntake {
             mimeType: file.mimeType,
           ),
         );
-        attachments.add(file.isVoiceNote ? stored.asVoiceNote() : stored);
+        attachments.add(
+          file.isVoiceNote && areByAuthor ? stored.asVoiceNote() : stored,
+        );
       } on _TooLarge {
         missing.add(_describe(file, tooLarge));
       } on RuntimeRefusal catch (refusal) {
@@ -80,15 +87,19 @@ final class FileIntake {
     cancel.throwIfCancelled();
   }
 
-  static String _describe(IncomingFile file, String reason) {
-    final size = file.bytes;
-    return [
-      if (file.isVoiceNote) 'voice note ',
-      '"${file.name}" (${file.mimeType}',
-      if (size != null) ', ${(size / (1 << 20)).toStringAsFixed(1)} MB',
-      '): $reason',
-    ].join();
-  }
+  static String _describe(IncomingFile file, String reason) =>
+      '${describeFile(file)}: $reason';
+}
+
+/// Names [file] for the model.
+String describeFile(IncomingFile file) {
+  final size = file.bytes;
+  return [
+    if (file.isVoiceNote) 'voice note ',
+    '"${label(file.name, 100)}" (${file.mimeType}',
+    if (size != null) ', ${(size / (1 << 20)).toStringAsFixed(1)} MB',
+    ')',
+  ].join();
 }
 
 final class _TooLarge implements Exception {

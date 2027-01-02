@@ -14,6 +14,7 @@ final class RecentMessage {
     required this.sender,
     this.quote,
     this.expiration,
+    this.isByHand = false,
   });
 
   /// As the stanza had them, without a device.
@@ -23,6 +24,10 @@ final class RecentMessage {
   /// The bytes of a `Message`. Null when they are too many to keep.
   final Uint8List? quote;
   final int? expiration;
+
+  /// Whether the sender wrote it, and neither forwarded it nor left it to an
+  /// agent.
+  final bool isByHand;
 }
 
 /// The last messages of all chats.
@@ -46,6 +51,7 @@ final class RecentMessages {
       chat: message.chat,
       sender: message.sender,
       quote: quote == null || quote.length > _longestQuote ? null : quote,
+      isByHand: message.isByHand,
     );
     _expirations[key.chat] = message.expiration;
   }

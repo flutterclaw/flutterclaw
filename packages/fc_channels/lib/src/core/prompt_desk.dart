@@ -6,7 +6,12 @@ import 'chat_origin.dart';
 import 'event_memory.dart';
 import 'overheard.dart';
 import 'prompt_facts.dart';
+import 'quoted_files.dart';
 import 'turn_watch.dart';
+
+/// The message that [messages], which become one prompt, answer.
+QuotedMessage? quotedIn(List<MessageReceived> messages) =>
+    messages.map((message) => message.quoted).nonNulls.firstOrNull;
 
 /// Hands accepted messages to the agent.
 final class PromptDesk {
@@ -85,6 +90,7 @@ final class PromptDesk {
     String? displayText,
     List<Attachment> attachments = const [],
     List<String> missingFiles = const [],
+    QuotedFileNotes quotedFiles = const QuotedFileNotes(),
     bool isWrittenToOwner = false,
   }) async {
     final last = messages.last;
@@ -130,10 +136,8 @@ final class PromptDesk {
           context: promptFacts(
             channelName: channelName,
             message: last,
-            quoted: messages
-                .map((message) => message.quoted)
-                .nonNulls
-                .firstOrNull,
+            quoted: quotedIn(messages),
+            quotedFiles: quotedFiles,
             forwarded: forwarded,
             overheard: [for (final message in heard) quoteOf(message)],
             missingFiles: missingFiles,

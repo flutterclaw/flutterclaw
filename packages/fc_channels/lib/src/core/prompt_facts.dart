@@ -1,6 +1,7 @@
 import 'package:fc_runtime/fc_runtime.dart' show wrapUntrusted;
 
 import '../adapter/channel_event.dart';
+import 'quoted_files.dart';
 import 'text.dart';
 
 /// A message of a group that did not address the agent.
@@ -10,8 +11,8 @@ const int _quoteLength = 2000;
 const int _overheardLength = 500;
 
 /// What the model should know about a message besides its text: where it comes
-/// from, what it answers, what was forwarded with it, what was said before and
-/// which files are missing.
+/// from, what it answers and with which files, what was forwarded with it, what
+/// was said before and which files are missing.
 ///
 /// What others than the sender wrote goes into the block the runtime uses for
 /// text of strangers, which makes the agent ask before it acts on it. In a group
@@ -24,6 +25,7 @@ String promptFacts({
   required String channelName,
   required MessageReceived message,
   QuotedMessage? quoted,
+  QuotedFileNotes quotedFiles = const QuotedFileNotes(),
   List<ForwardedMessage> forwarded = const [],
   List<OverheardMessage> overheard = const [],
   List<String> missingFiles = const [],
@@ -36,17 +38,30 @@ String promptFacts({
   final quote = quoted == null
       ? null
       : [
-          'It answers a message ',
           if (quoted.isOurs)
-            'of yours'
+            'It answers a message of yours'
+          else if (quoted.isBySender)
+            'It answers an earlier message of the same person'
           else
-            'of ${_line(quoted.authorName ?? 'somebody')}',
+            'It answers a message of '
+                '${_line(quoted.authorName ?? 'somebody')}',
           if (quotedText.isEmpty)
             '.'
           else
             ':\n${_indent(shorten(quotedText, _quoteLength))}',
+          for (final (what, files) in [
+            (
+              'attached to this message, after those of the sender',
+              quotedFiles.attached,
+            ),
+            ('in this conversation already', quotedFiles.present),
+            ('not here', quotedFiles.missing),
+          ])
+            if (files.isNotEmpty)
+              '\nFiles of the message it answers, which are $what:\n'
+                  '${files.map((file) => '  ${oneLine(file)}').join('\n')}',
         ].join();
-  final isQuoteTrusted = quoted == null || quoted.isOurs;
+  final isQuoteTrusted = quoted == null || quoted.isOurs || quoted.isBySender;
   final missing = missingFiles.isEmpty
       ? null
       : [
@@ -57,8 +72,8 @@ String promptFacts({
     'Sender: ${_nameOf(sender)}',
     if (chat.title?.trim() case final title? when title.isNotEmpty)
       '${isGroup ? 'Group' : 'Chat'}: ${_line(title)}',
-    if (isQuoteTrusted) ?quote,
     if (forwarded.isEmpty) ?missing,
+    if (isQuoteTrusted) ?quote,
   ];
   final byOthers = [
     if (!isQuoteTrusted) ?quote,

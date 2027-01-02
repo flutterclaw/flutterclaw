@@ -103,6 +103,10 @@ to other chats only after the owner has agreed to it, like a message to somebody
 The inbox and the messages that were sent are encrypted on the disk like the keys. What a reply
 quotes is only kept in memory, for the last 400 messages.
 
+A reply repeats the message it answers, with the address and the key of its file, so that file can be loaded as long as the server has it.
+Where the reply leaves it out, it comes from those 400 messages, if it was in the same chat. They also say whether somebody
+wrote a message themselves, because clients leave the sign of a forwarded message out of a quote.
+
 ## Addresses
 
 People have a number and a second id without it, the LID, and a stanza may name them either

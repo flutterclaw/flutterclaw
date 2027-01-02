@@ -164,6 +164,39 @@ void main() {
     },
   );
 
+  test('a reply has the files of the message it answers', () async {
+    agent.client.files['/voice'] = Uint8List.fromList([1, 2, 3]);
+    WaQuoted quoted(String writer, {required bool isByHand}) => WaQuoted(
+      key: WaMessageKey(
+        chat: const WaChatId(anaId),
+        id: 'Q1',
+        sender: WaChatId(writer),
+      ),
+      files: [fileOf(WaFileKind.voice, mimeType: 'audio/ogg', path: '/voice')],
+      isByHand: isByHand,
+    );
+    for (final (writer, isByHand, isBySender) in [
+      (anaId, true, true),
+      (anaLid, true, true),
+      // It was forwarded, or nobody knows.
+      (anaId, false, false),
+      ('34622222222@s.whatsapp.net', true, false),
+    ]) {
+      await agent.client.receive(
+        'What does she say?',
+        from: anaNumber,
+        aliases: {const WaChatId(anaLid)},
+        quoted: quoted(writer, isByHand: isByHand),
+      );
+      final event = last();
+      expect(event.files, isEmpty);
+      expect(event.quoted!.isBySender, isBySender, reason: writer);
+      expect(event.quoted!.id, 'Q1:$writer');
+      final file = event.quoted!.files.single;
+      expect(await file.open(CancelToken()).first, [1, 2, 3]);
+    }
+  });
+
   test('two people can use the same id, and a long one is cut', () async {
     await agent.client.receive('1', from: anaNumber, id: 'X');
     await agent.client.receive('2', from: '34622222222', id: 'X');

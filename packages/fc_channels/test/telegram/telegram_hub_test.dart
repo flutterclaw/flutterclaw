@@ -68,6 +68,36 @@ void main() {
     expect(phone.model.requests, hasLength(1));
   });
 
+  test('a picture that is answered reaches the agent', () async {
+    server.files['docs/big'] = [0xff, 0xd8, 0xff, 1];
+    final hub = await attach();
+    await hub.configure(
+      'telegram',
+      settings: {
+        'allow_from': ['7'],
+      },
+      secrets: {'token': token},
+    );
+    await until(() => server.of('getUpdates').isNotEmpty);
+    final question = now(1, 'What does this sign say?');
+    question.object('message')!['reply_to_message'] = {
+      'message_id': 55,
+      'date': 1,
+      'chat': privateChat(7),
+      'from': user(999, isBot: true),
+      'photo': [
+        {'file_id': 'big', 'width': 900, 'height': 900, 'file_size': 4},
+      ],
+    };
+    server.push(question);
+    await phone.until(() => server.of('sendMessage').isNotEmpty);
+    expect(server.of('getFile'), hasLength(1));
+    expect(
+      phone.model.requests.single.messages.last.text,
+      contains('"photo.jpg" (image/jpeg'),
+    );
+  });
+
   test('a link of the phone shows who the owner is, in private only', () async {
     final hub = await attach();
     await hub.configure('telegram', secrets: {'token': token});

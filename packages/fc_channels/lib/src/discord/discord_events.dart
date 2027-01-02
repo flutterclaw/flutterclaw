@@ -42,35 +42,19 @@ final class DiscordEvents {
     final isMentioned =
         mentions.any((it) => it.str('id') == botId) ||
         (botRole != null && data.strings('mention_roles').contains(botRole));
-    final quoted = _quoted(data.object('referenced_message'), botId);
-
-    final isForwarded =
-        data.object('message_reference')?.integer('type') == _forwardReference;
-    final forwarded = isForwarded
-        ? [
-            for (final it in data.objects('message_snapshots'))
-              ?it.object('message'),
-          ]
-        : const <JsonMap>[];
+    final quoted = _quoted(
+      data.object('referenced_message'),
+      channelId: channelId,
+      authorId: data.str('webhook_id') == null ? author.str('id') : null,
+      botId: botId,
+    );
+    final forwarded = _forwarded(data);
     final content = data.str('content') ?? '';
     // Private messages and those that name the bot always come with the text.
     final tells = guildId != null && !isMentioned;
     if (tells && content.isNotEmpty) onSight?.call(hasText: true);
-    final isVoiceNote = (data.integer('flags') ?? 0) & _voiceMessageFlag != 0;
-    final files = [
-      for (final source in [data, ...forwarded])
-        for (final attachment in source.objects('attachments'))
-          _files.file(
-            attachment,
-            channelId: channelId,
-            messageId: id,
-            isVoiceNote: isVoiceNote,
-          ),
-    ];
-    final stickers = [
-      for (final sticker in data.objects('sticker_items'))
-        '[sticker: ${sticker.str('name') ?? '?'}]',
-    ];
+    final files = _filesOf(data, channelId: channelId, messageId: id);
+    final stickers = _stickers(data);
 
     if (content.isEmpty &&
         files.isEmpty &&
@@ -219,17 +203,84 @@ final class DiscordEvents {
     isBot: isWebhook || user.flag('bot'),
   );
 
-  static QuotedMessage? _quoted(JsonMap? message, String botId) {
+  /// What [message] forwards, which Discord calls snapshots.
+  static List<JsonMap> _forwarded(JsonMap message) => [
+    if (message.object('message_reference')?.integer('type') ==
+        _forwardReference)
+      for (final it in message.objects('message_snapshots'))
+        ?it.object('message'),
+  ];
+
+  static List<String> _stickers(JsonMap message) => [
+    for (final sticker in message.objects('sticker_items'))
+      '[sticker: ${sticker.str('name') ?? '?'}]',
+  ];
+
+  /// The files of [message], also of what it forwards.
+  List<IncomingFile> _filesOf(
+    JsonMap message, {
+    required String channelId,
+    required String messageId,
+  }) => [
+    for (final source in [message, ..._forwarded(message)])
+      for (final attachment in source.objects('attachments'))
+        _files.file(
+          attachment,
+          channelId: channelId,
+          messageId: messageId,
+          isVoiceNote: (message.integer('flags') ?? 0) & _voiceMessageFlag != 0,
+        ),
+  ];
+
+  /// The message that is answered by [authorId], which is null for a webhook.
+  QuotedMessage? _quoted(
+    JsonMap? message, {
+    required String channelId,
+    required String? authorId,
+    required String botId,
+  }) {
     final id = message?.str('id');
     if (message == null || id == null) return null;
     final author = message.object('author');
+    final writer = author?.str('id');
+    final forwarded = _forwarded(message);
+    final isOurs = writer == botId;
+    final isBySender =
+        writer != null &&
+        writer == authorId &&
+        message.str('webhook_id') == null &&
+        forwarded.isEmpty;
     return QuotedMessage(
       id: id,
-      text: message.str('content') ?? '',
+      text: [
+        message.str('content') ?? '',
+        ..._stickers(message),
+        for (final it in forwarded) it.str('content') ?? '',
+        // Below a link Discord shows words of the page, and those belong to
+        // nobody here.
+        if (!isOurs && !isBySender)
+          for (final it in [message, ...forwarded])
+            for (final embed in it.objects('embeds')) _wordsOf(embed),
+      ].where((words) => words.isNotEmpty).join('\n'),
+      files: _filesOf(
+        message,
+        channelId: message.str('channel_id') ?? channelId,
+        messageId: id,
+      ),
       authorName: author?.text('global_name') ?? author?.str('username'),
-      isOurs: author?.str('id') == botId,
+      isOurs: isOurs,
+      isBySender: isBySender,
     );
   }
+
+  /// A card, which is how many bots write.
+  static String _wordsOf(JsonMap embed) => [
+    ?embed.text('title'),
+    ?embed.text('description'),
+    for (final field in embed.objects('fields'))
+      '${field.str('name') ?? ''}: ${field.str('value') ?? ''}',
+    ?embed.object('footer')?.text('text'),
+  ].join('\n');
 
   /// Without the mentions of the bot, and with names instead of the ids of
   /// other people.

@@ -334,6 +334,55 @@ void main() {
       );
     });
 
+    test('a reply has the files of the message it answers', () async {
+      server.attachments['a.jpg'] = [1, 2, 3];
+      JsonMap reply(int timestamp, {required String author, String? group}) =>
+          incoming(
+            'What is this?',
+            timestamp: timestamp,
+            group: group,
+            extra: {
+              'quote': {
+                'id': 1000,
+                'author': author,
+                'authorUuid': author,
+                'text': '',
+                'attachments': [
+                  {'contentType': 'image/jpeg', 'filename': 'plant.jpg'},
+                ],
+              },
+            },
+          );
+      final events = await receive([
+        incoming(
+          '',
+          timestamp: 1000,
+          extra: {
+            'attachments': [
+              {'id': 'a.jpg', 'contentType': 'image/jpeg', 'size': 3},
+            ],
+          },
+        ),
+        reply(1001, author: friendUuid),
+        // Whoever quotes chooses the time, and this is another chat.
+        reply(1002, author: friendUuid, group: 'aGk='),
+        reply(1003, author: '11111111-2222-3333-4444-555555555555'),
+      ]);
+      final quoted = [for (final event in events.skip(1)) event.quoted!];
+      final [here, elsewhere, other] = quoted;
+      expect(
+        (await here.files.single.open(CancelToken()).toList()).expand((c) => c),
+        [1, 2, 3],
+      );
+      expect(here.isBySender, isTrue);
+      expect(elsewhere.files.single.name, 'plant.jpg');
+      await expectLater(
+        elsewhere.files.single.open(CancelToken()).drain<void>(),
+        throwsA(isA<Exception>()),
+      );
+      expect(other.isBySender, isFalse);
+    });
+
     test('view-once content is not opened', () async {
       final events = await receive([
         incoming(

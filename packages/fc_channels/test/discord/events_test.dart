@@ -144,6 +144,74 @@ void main() {
     expect(event.quoted!.isOurs, isTrue);
   });
 
+  test('a reply has the files and the card of what it answers', () async {
+    Future<QuotedMessage> quoted(String id, JsonMap more) async =>
+        (await receive(
+          discordMessage(
+            id: id,
+            content: 'What is this?',
+            referenced: {
+              'id': '400',
+              'channel_id': '42',
+              'content': '',
+              'author': {'id': '8', 'username': 'monitor'},
+              ...more,
+            },
+          ),
+        )).quoted!;
+    const dog = {
+      'id': '31',
+      'filename': 'dog.jpg',
+      'content_type': 'image/jpeg',
+      'size': 4,
+      'url': 'https://cdn.example/dog.jpg',
+    };
+    const card = {
+      'title': 'Server down',
+      'description': 'web-1',
+      'fields': [
+        {'name': 'Since', 'value': '10:02'},
+      ],
+    };
+    const me = {'id': '7', 'username': 'ada'};
+
+    final photo = await quoted('1', {
+      'attachments': [dog],
+    });
+    expect(photo.files.single.name, 'dog.jpg');
+    expect(photo.isBySender, isFalse);
+
+    final alert = await quoted('2', {
+      'embeds': [card],
+    });
+    expect(alert.text, 'Server down\nweb-1\nSince: 10:02');
+
+    // The card below a link of the sender shows the words of the page.
+    final own = await quoted('3', {
+      'author': me,
+      'content': 'https://example.org',
+      'embeds': [card],
+    });
+    expect(own.text, 'https://example.org');
+    expect(own.isBySender, isTrue);
+
+    final passedOn = await quoted('4', {
+      'author': me,
+      'message_reference': {'type': 1, 'message_id': '9'},
+      'message_snapshots': [
+        {
+          'message': {
+            'content': 'Look',
+            'attachments': [dog],
+          },
+        },
+      ],
+    });
+    expect(passedOn.text, 'Look');
+    expect(passedOn.files.single.name, 'dog.jpg');
+    expect(passedOn.isBySender, isFalse);
+  });
+
   test('a thread is a conversation of its own in its channel', () async {
     joinGuild();
 

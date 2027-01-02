@@ -94,16 +94,27 @@ final class QuotedMessage {
   const QuotedMessage({
     required this.id,
     this.text = '',
+    this.files = const [],
     this.authorName,
     this.isOurs = false,
+    this.isBySender = false,
   });
 
+  /// As in [MessageReceived.messageId], for a message of the same chat.
   final String id;
   final String text;
+
+  /// The files that came with it.
+  final List<IncomingFile> files;
   final String? authorName;
 
   /// Whether the agent wrote it.
   final bool isOurs;
+
+  /// Whether the sender of the reply wrote it, so that it is worth as much as
+  /// what they write now. False for what they had forwarded, and when that is
+  /// not known.
+  final bool isBySender;
 }
 
 /// Something the sender passed on without having written it, such as a

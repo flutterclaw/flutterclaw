@@ -309,11 +309,16 @@ final class TelegramUpdates {
     final selected = message.object('quote')?.str('text');
     final external = message.object('external_reply');
     if (external != null) {
-      // A message of another chat. Only the words that were selected come.
+      // A message of another chat. Of its words only the selected ones come,
+      // and its id means nothing here.
       final origin = external.object('origin');
+      final content = readContent(external, open: _open);
       return QuotedMessage(
-        id: '${external.integer('message_id') ?? ''}',
-        text: selected ?? '',
+        id:
+            '${external.object('chat')?.integer('id') ?? ''}:'
+            '${external.integer('message_id') ?? ''}',
+        text: selected ?? content?.text ?? '',
+        files: content?.files ?? const [],
         authorName: forwardedFrom(origin),
         isOurs: origin?.object('sender_user')?.integer('id') == bot.id,
       );
@@ -327,12 +332,22 @@ final class TelegramUpdates {
       return null;
     }
     final from = replied.object('from');
+    final author = from?.integer('id');
     final sender = replied.object('sender_chat');
+    final content = readContent(replied, open: _open);
     return QuotedMessage(
       id: '$id',
-      text: selected ?? replied.str('text') ?? replied.str('caption') ?? '',
+      text: selected ?? content?.text ?? '',
+      files: content?.files ?? const [],
       authorName: sender?.str('title') ?? _fullName(from ?? const {}),
-      isOurs: from?.integer('id') == bot.id,
+      isOurs: author == bot.id,
+      isBySender:
+          author != null &&
+          author != bot.id &&
+          author == message.object('from')?.integer('id') &&
+          sender == null &&
+          message['sender_chat'] == null &&
+          replied['forward_origin'] == null,
     );
   }
 

@@ -115,7 +115,9 @@ final class WaQuoted {
     required this.key,
     this.text = '',
     this.raw,
+    this.files = const [],
     this.isFromThisDevice = false,
+    this.isByHand = false,
   });
 
   final WaMessageKey key;
@@ -124,8 +126,16 @@ final class WaQuoted {
   /// What a reply has to repeat.
   final Uint8List? raw;
 
+  /// What came with it, by the word of whoever answers it.
+  final List<WaFile> files;
+
   /// Whether this client wrote it.
   final bool isFromThisDevice;
+
+  /// Whether its sender is known to have written it. A quote does not say that it
+  /// was forwarded, so this takes the message itself: it is false for one that
+  /// did not arrive lately.
+  final bool isByHand;
 }
 
 enum WaFileKind { image, video, audio, voice, document, sticker }

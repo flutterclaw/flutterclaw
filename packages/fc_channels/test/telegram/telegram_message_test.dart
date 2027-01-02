@@ -195,8 +195,62 @@ void main() {
       final quoted = events.single.quoted!;
       expect(
         (quoted.id, quoted.text, quoted.authorName, quoted.isOurs),
-        ('12', 'cats can fly', 'Bo', false),
+        (':12', 'cats can fly', 'Bo', false),
       );
+    });
+
+    test('a reply has the files of the message it answers', () async {
+      server.files['docs/big'] = [1, 2, 3];
+      JsonMap reply(
+        int id,
+        JsonMap replied, {
+        String field = 'reply_to_message',
+      }) => message(id, text: 'What is this?', extra: {field: replied});
+      JsonMap replied(int from, [JsonMap extra = const {}]) => {
+        'message_id': 55,
+        'date': 1,
+        'chat': privateChat(7),
+        'from': user(from),
+        'photo': [
+          {'file_id': 'small', 'width': 90, 'height': 90},
+          {'file_id': 'big', 'width': 900, 'height': 900, 'file_size': 3},
+        ],
+        ...extra,
+      };
+      final events = await receive([
+        reply(1, replied(7)),
+        reply(2, replied(999)),
+        reply(
+          3,
+          replied(7, {
+            'forward_origin': {
+              'type': 'hidden_user',
+              'sender_user_name': 'Eve',
+            },
+          }),
+        ),
+        reply(4, {
+          'origin': {'type': 'user', 'sender_user': user(7)},
+          'message_id': 55,
+          'voice': {'file_id': 'big', 'duration': 2},
+        }, field: 'external_reply'),
+      ]);
+      final quoted = [
+        for (final event in events.cast<MessageReceived>()) event.quoted!,
+      ];
+      expect(quoted.map((it) => it.files.single.name), [
+        'photo.jpg',
+        'photo.jpg',
+        'photo.jpg',
+        'voice.ogg',
+      ]);
+      expect(quoted.map((it) => it.isBySender), [true, false, false, false]);
+      expect(quoted.map((it) => it.isOurs), [false, true, false, false]);
+      expect(quoted.first.id, '55');
+      expect(quoted.last.id, isNot('55'));
+      expect(server.of('getFile'), isEmpty);
+      final content = await quoted.first.files.single.open(CancelToken()).first;
+      expect(content, [1, 2, 3]);
     });
 
     test('forwarded text is never the text of the sender', () async {

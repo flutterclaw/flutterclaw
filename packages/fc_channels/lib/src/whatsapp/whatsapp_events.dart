@@ -56,18 +56,18 @@ ChannelEvent? eventOf(
     at: message.at,
     text: message.isForwarded ? '' : text,
     forwarded: [if (message.isForwarded) ForwardedMessage(text: text)],
-    files: [
-      for (final file in message.files)
-        // A line of the text already says what it shows.
-        if (file.kind != WaFileKind.sticker)
-          _fileOf(file, client, isForwarded: message.isForwarded),
-    ],
+    files: _filesOf(message.files, client, isForwarded: message.isForwarded),
     quoted: switch (message.quoted) {
       final quoted? => QuotedMessage(
-        id: quoted.key.id,
+        id: replyIdOf(quoted.key),
         text: quoted.text,
+        files: _filesOf(quoted.files, client, isForwarded: false),
         authorName: _writerOf(quoted, message, own, sender),
         isOurs: quoted.isFromThisDevice,
+        isBySender:
+            quoted.isByHand &&
+            !quoted.isFromThisDevice &&
+            _isBySender(quoted, message),
       ),
       null => null,
     },
@@ -143,13 +143,16 @@ String? _writerOf(
 ) {
   final writer = quoted.key.sender;
   if (quoted.key.isOurs || own.contains(writer)) return '+${own.number}';
-  if (writer == message.key.sender || message.senderAliases.contains(writer)) {
-    return sender.name ?? sender.handle;
-  }
+  if (_isBySender(quoted, message)) return sender.name ?? sender.handle;
   return switch (writer.number) {
     final number? => '+$number',
     null => null,
   };
+}
+
+bool _isBySender(WaQuoted quoted, WaMessage message) {
+  final writer = quoted.key.sender;
+  return writer == message.key.sender || message.senderAliases.contains(writer);
 }
 
 /// Without the `@34600000000` that made the message one for us. The names of
@@ -163,6 +166,17 @@ String _withoutOwnMentions(WaMessage message, OwnIds own) {
   }
   return text.trim();
 }
+
+List<IncomingFile> _filesOf(
+  List<WaFile> files,
+  WhatsAppClient client, {
+  required bool isForwarded,
+}) => [
+  for (final file in files)
+    // A line of the text already says what it shows.
+    if (file.kind != WaFileKind.sticker)
+      _fileOf(file, client, isForwarded: isForwarded),
+];
 
 IncomingFile _fileOf(
   WaFile file,

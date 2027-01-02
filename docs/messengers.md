@@ -219,6 +219,9 @@ notification. Open the app and tap **Open the page**. That works for five minute
 - **Files**: your agent reads texts, tables, PDF and Office files. A forwarded file or recording counts as something
   another person wrote, not as your order.
 - **Pictures** go to the model if it can see. What your agent draws comes back as a picture.
+- **Replies**: answer a picture, a recording or a file with a question, such as "What does it say?", and your agent looks at it, no
+  matter who sent it. In a group it only knows the names of files until somebody does that. On Signal this works for messages that
+  arrived since the app was started, and on Slack you have to send the file again.
 
 ## In the background
 

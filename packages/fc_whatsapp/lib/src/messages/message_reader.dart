@@ -41,6 +41,9 @@ final class MessageReader {
       isOurs: _line.isOurs(sender),
     );
     final context = message.content.context;
+    final isForwarded =
+        (context?.isForwarded ?? false) || (context?.forwardingScore ?? 0) > 0;
+    final isFromAgent = isMarked(message);
     _recent.note(
       key,
       RecentMessage(
@@ -48,6 +51,7 @@ final class MessageReader {
         sender: sender.bare,
         quote: quoteOf(message),
         expiration: context?.expiration,
+        isByHand: !isForwarded && !isFromAgent,
       ),
     );
     final file = fileIn(message);
@@ -68,13 +72,11 @@ final class MessageReader {
           if (WaAddress.tryParse(jid) case final person? when person.isPerson)
             ..._idsOf(person),
       },
-      isForwarded:
-          (context?.isForwarded ?? false) ||
-          (context?.forwardingScore ?? 0) > 0,
+      isForwarded: isForwarded,
       isFromThisDevice:
           key.isOurs &&
           (_line.isThisDevice(sender) || _line.db.sent.contains(opened.id)),
-      isFromAgent: isMarked(message),
+      isFromAgent: isFromAgent,
       isOld: opened.isOld,
     );
   }
@@ -86,27 +88,43 @@ final class MessageReader {
       return null;
     }
     final isOurs = _line.isOurs(sender);
+    final key = WaMessageKey(
+      chat: chat,
+      id: id,
+      sender: _line.shown(sender).chatId,
+      isOurs: isOurs,
+    );
+    // The id is the word of whoever answers, and must not open what was said in
+    // another chat.
+    final known = switch (_recent.find(key)) {
+      final recent? when _line.shown(recent.chat).chatId == chat => recent,
+      _ => null,
+    };
     final raw = context.quotedMessage;
+    final quoted = _opened(raw);
+    final file =
+        (quoted == null ? null : fileIn(quoted)) ??
+        switch (_opened(known?.quote)) {
+          final original? => fileIn(original),
+          null => null,
+        };
     return WaQuoted(
-      key: WaMessageKey(
-        chat: chat,
-        id: id,
-        sender: _line.shown(sender).chatId,
-        isOurs: isOurs,
-      ),
-      text: _textOf(raw),
+      key: key,
+      text: quoted == null ? '' : wordsOf(quoted),
       raw: raw,
+      files: [?file],
       isFromThisDevice: isOurs && _line.db.sent.contains(id),
+      isByHand: known?.isByHand ?? false,
     );
   }
 
   /// The sender of a reply writes what it repeats, which can be anything.
-  static String _textOf(Uint8List? quote) {
-    if (quote == null) return '';
+  static Message? _opened(Uint8List? quote) {
+    if (quote == null) return null;
     try {
-      return wordsOf(Message.fromBytes(quote));
+      return Message.fromBytes(quote);
     } on FormatException {
-      return '';
+      return null;
     }
   }
 

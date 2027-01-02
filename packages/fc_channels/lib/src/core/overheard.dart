@@ -1,6 +1,7 @@
 import '../adapter/channel_event.dart';
 import 'batcher.dart';
 import 'chat_origin.dart';
+import 'file_intake.dart';
 import 'prompt_facts.dart';
 
 /// The latest messages of groups that did not address the agent. Kept in memory
@@ -14,7 +15,7 @@ final class Overheard {
   final Map<ChatKey, List<MessageReceived>> _chats = {};
 
   void add(MessageReceived message) {
-    if (message.shownText.isEmpty) return;
+    if (message.shownText.isEmpty && message.files.isEmpty) return;
     final key = keyOf(message.chat);
     final messages = _chats.remove(key) ?? [];
     _chats[key] = messages;
@@ -35,5 +36,13 @@ final class Overheard {
   }
 }
 
-OverheardMessage quoteOf(MessageReceived message) =>
-    (author: shortLabel(message.sender), text: message.shownText);
+/// The files are only named. Nobody asked the agent to look at them, and
+/// loading them would cost the data of the owner.
+OverheardMessage quoteOf(MessageReceived message) => (
+  author: shortLabel(message.sender),
+  text: [
+    for (final file in message.files)
+      '[a file you have not seen: ${describeFile(file)}]',
+    if (message.shownText.isNotEmpty) message.shownText,
+  ].join(' '),
+);

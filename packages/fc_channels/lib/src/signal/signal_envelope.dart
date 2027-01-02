@@ -4,6 +4,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
 import '../adapter/channel_event.dart';
+import '../adapter/service_client.dart';
 import 'signal_api.dart';
 import 'signal_memory.dart';
 
@@ -114,14 +115,22 @@ final class SignalEnvelopes {
     final files = viewOnce ? const <IncomingFile>[] : _files(data);
     final shown = viewOnce ? '[View-once message]' : text;
     if (shown.trim().isEmpty && files.isEmpty) return null;
-    _memory.noteText(timestamp, shown);
+    final chatId = groupId != null ? signalGroupChat(groupId) : author;
+    _memory
+      ..noteText(timestamp, shown)
+      ..noteFiles(chatId, timestamp, files);
 
-    final quoted = _quoted(data.object('quote'), isGroup: groupId != null);
+    final quoted = _quoted(
+      data.object('quote'),
+      chatId: chatId,
+      senderIds: {author, ...sender.aliases},
+      isGroup: groupId != null,
+    );
     final command = RegExp(r'^/([A-Za-z0-9_-]+)').firstMatch(shown)?[1];
     return MessageReceived(
       id: '${sender.id}:$timestamp',
       chat: ChatRef(
-        id: groupId != null ? signalGroupChat(groupId) : author,
+        id: chatId,
         kind: groupId != null ? ChatKind.group : ChatKind.direct,
         title: groupId != null
             ? group?.text('groupName') ?? group?.text('name')
@@ -219,7 +228,13 @@ final class SignalEnvelopes {
     );
   }
 
-  QuotedMessage? _quoted(JsonMap? quote, {required bool isGroup}) {
+  /// What [quote] repeats comes from the device that sends it.
+  QuotedMessage? _quoted(
+    JsonMap? quote, {
+    required String chatId,
+    required Set<String> senderIds,
+    required bool isGroup,
+  }) {
     final id = quote?.integer('id');
     if (quote == null || id == null) return null;
     final author =
@@ -233,7 +248,27 @@ final class SignalEnvelopes {
     return QuotedMessage(
       id: '$id:${author ?? ''}',
       text: quote.str('text') ?? '',
+      files:
+          _memory.filesOf(chatId, id) ??
+          [for (final it in quote.objects('attachments')) _named(it)],
       isOurs: ours,
+      isBySender:
+          !ours &&
+          (senderIds.contains(author) ||
+              senderIds.contains(quote.text('authorNumber'))),
     );
   }
+
+  /// A file of a message that was not seen here. The server has only a small
+  /// preview of it.
+  static IncomingFile _named(JsonMap attachment) => IncomingFile(
+    name: attachment.text('filename') ?? 'file',
+    mimeType: attachment.text('contentType') ?? 'application/octet-stream',
+    open: (_) => Stream.error(
+      const ServiceUnreachable(
+        'Signal does not give the files of older messages',
+        mayHaveArrived: true,
+      ),
+    ),
+  );
 }

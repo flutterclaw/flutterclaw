@@ -1,3 +1,5 @@
+import '../adapter/channel_event.dart';
+
 /// What the adapter remembers about recent messages while it lives.
 final class SignalMemory {
   static const _limit = 256;
@@ -7,6 +9,10 @@ final class SignalMemory {
 
   /// Text of recent messages by timestamp, to fill in quotes.
   final Map<int, String> _texts = {};
+
+  /// Files of recent messages by chat and timestamp. A quote only tells what they
+  /// were. The chat is part of it, because whoever quotes chooses the timestamp.
+  final Map<(String, int), List<IncomingFile>> _files = {};
 
   /// The account's own UUID, once something told it.
   String? uuid;
@@ -24,6 +30,15 @@ final class SignalMemory {
     _texts[timestamp] = text;
     if (_texts.length > _limit) _texts.remove(_texts.keys.first);
   }
+
+  void noteFiles(String chatId, int timestamp, List<IncomingFile> files) {
+    if (files.isEmpty) return;
+    _files[(chatId, timestamp)] = files;
+    if (_files.length > _limit) _files.remove(_files.keys.first);
+  }
+
+  List<IncomingFile>? filesOf(String chatId, int timestamp) =>
+      _files[(chatId, timestamp)];
 
   bool wasSent(int timestamp) => _sent.contains(timestamp);
 

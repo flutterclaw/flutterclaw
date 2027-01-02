@@ -408,7 +408,15 @@ somebody else can have it tomorrow.
 
 A person who may write to the agent can still pass on the words of others. What they
 forward or quote reaches the model marked as text from elsewhere, and what the agent
-wants to do in such a turn is judged as after reading a web page.
+wants to do in such a turn is judged as after reading a web page. The one exception is a quote of their own message in
+a direct chat (`QuotedMessage.isBySender`): that is worth as much as writing it again. The service has to say that they wrote it and did not
+forward it. On WhatsApp a quote never says that it was forwarded, so the phone must have received the message itself lately, and Signal
+marks no message as forwarded.
+
+The files of a message that is answered come with the answer (`QuotedFiles`): only once its sender was accepted, after their own
+files and within the same limits. What is said in a quoted recording is never an order of the sender. A file that somebody
+posts in a group is only named until somebody answers it with a question to the agent. Who answers names the message, so what the
+phone remembers of earlier messages counts only in the chat it came from.
 
 A device that is linked to WhatsApp receives everything the number receives. With the number of
 the user (`mode` `self`, the default) everybody they know writes there. `WhatsAppGate` drops what somebody writes who is not
