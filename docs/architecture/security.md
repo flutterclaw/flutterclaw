@@ -1347,9 +1347,9 @@ settings.
 
 | Where | What is in it |
 |---|---|
-| Backup of the app without a password | Chats, memory, files and settings, for everybody who gets the file. No keys |
+| Backup of the app without a password | Chats, memory, files and settings, for everybody who gets the file. No keys, and nothing of deleted chats, except for copies of their files that an agent still has in its workspace |
 | Backup of the app with a password | The same and the keys, encrypted (Argon2id, ChaCha20-Poly1305). A short password can be guessed |
-| Backup of the phone | Chats, memory, files and settings, no keys and no saved sign-ins of the browser. Android makes it only where it is encrypted with the lock of the phone. On iOS the settings for iCloud and the computer decide |
+| Backup of the phone | Chats, memory, files and settings, perhaps also text of deleted chats, no keys and no saved sign-ins of the browser. Android makes it only where it is encrypted with the lock of the phone. On iOS the settings for iCloud and the computer decide |
 | Copy of a damaged database | All chats, readable, also deleted ones. The app says so before it shares it. A backup that is made while the chats are damaged has it too, and the app says that |
 | Notices | The text of the agent, unless *Settings, Notifications* says otherwise or the system hides it on the locked screen |
 | App switcher | The page that was open, unless the lock or the private screen is on |

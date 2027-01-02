@@ -4,7 +4,8 @@ import 'dart:isolate';
 import 'package:fc_core/fc_core.dart' show CancelToken;
 
 /// Does [work] in an isolate of its own and passes on what it tells. [cancel]
-/// ends it at once, wherever it is; the stream then ends when it is gone.
+/// ends it at once, wherever it is; the stream then ends when it is gone, and so
+/// does cancelling the subscription, which comes after [cancel].
 ///
 /// [work] must be a function that captures only plain values.
 Stream<T> inBackground<T>(
@@ -18,12 +19,14 @@ Stream<T> inBackground<T>(
   Isolate? isolate;
   var isOver = false;
   var hasAnswer = false;
+  final gone = Completer<void>();
 
   void end() {
     if (isOver) return;
     isOver = true;
     forget();
     port.close();
+    gone.complete();
     unawaited(events.close());
   }
 
@@ -61,6 +64,8 @@ Stream<T> inBackground<T>(
         end();
       }
     },
+    // A call into SQLite ends before the isolate does, and uses its files.
+    onCancel: () => gone.future,
   );
   return events.stream;
 }

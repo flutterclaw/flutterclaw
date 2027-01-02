@@ -1,5 +1,6 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
+import 'package:sqlite3/sqlite3.dart' show ResultSet;
 
 import '../api/prompt.dart';
 import 'codec.dart';
@@ -14,10 +15,13 @@ final class AttachmentStore {
 
   /// Hashes of all content that a message, a waiting prompt or an unsent
   /// delivery needs. Attachments of prompts that were never sent do not count.
-  Set<String> get referencedHashes {
+  Set<String> get referencedHashes => hashesNeededIn(_db.select);
+
+  /// The same for any database of the runtime, such as a copy.
+  static Set<String> hashesNeededIn(ResultSet Function(String sql) select) {
     final hash = RegExp(r'"sha256":"([0-9a-f]{64})"');
     return {
-      for (final row in _db.select('''
+      for (final row in select('''
 SELECT media AS json FROM messages WHERE media IS NOT NULL
 UNION ALL SELECT payload_json FROM session_admissions
   WHERE status IN ('queued', 'started', 'unknown')

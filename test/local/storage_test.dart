@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_daemon/fc_daemon.dart' show LocalNode;
+import 'package:fc_runtime/fc_runtime.dart' hide DataState;
 // The limit of the database is nobody's business but that of a test.
 // ignore: implementation_imports
 import 'package:fc_runtime/src/local_runtime.dart' show kernelOf;
@@ -81,6 +82,60 @@ void _leavingNoSpace(LocalNode node) {
 
 void _leavingSpace(LocalNode node) =>
     kernelOf(node.runtime).store.execute('PRAGMA max_page_count = 100000');
+
+Future<SessionRecord> _sending(LocalNode node, String text) async {
+  final runtime = node.runtime;
+  final session = await runtime.sessions.create(
+    NewSession(requestId: text, source: SessionSource.app),
+    by: Principal.owner,
+  );
+  final end = runtime.events.firstWhere(
+    (event) => event is TurnCompleted && event.sessionId == session.id,
+  );
+  await runtime.prompts.submit(
+    PromptSubmission(
+      sessionId: session.id,
+      submissionId: text,
+      text: 'Words: $text',
+      attachments: [
+        await runtime.media.import(
+          Stream.value(utf8.encode('File: $text')),
+          name: '$text.txt',
+          mimeType: 'text/plain',
+        ),
+      ],
+    ),
+    by: Principal.owner,
+  );
+  await end;
+  return runtime.sessions.find(session.id)!;
+}
+
+/// Returns the hash of the file.
+Future<String> _sendingFile(LocalNode node) async {
+  final session = await _sending(node, 'shopping');
+  return node.runtime.sessions
+      .messages(session.id, const MessageQuery())
+      .messages
+      .expand((message) => message.media)
+      .single
+      .blob
+      .sha256;
+}
+
+Future<void> _sendingAndDeleting(LocalNode node) async {
+  final session = await _sending(node, 'zebracrossing');
+  await node.runtime.sessions.mutate(
+    SessionMutation(
+      sessionId: session.id,
+      requestId: 'delete',
+      change: const DeleteSession(),
+      expectedRevision: session.revision,
+      expectedGeneration: session.generation,
+    ),
+    by: Principal.owner,
+  );
+}
 
 void main() {
   test('tells what takes space, and what was used', () async {
@@ -238,6 +293,25 @@ void main() {
       ]);
       expect(results.map((step) => step.done), [1, 1]);
       expect(File(results.last.path!).existsSync(), isTrue);
+    });
+
+    test('has nothing of a deleted chat', () async {
+      final test = await _usedPhone();
+      await test.now.there(_sendingAndDeleting);
+      final kept = await test.now.there(_sendingFile);
+      final path = await _backUp(test);
+      final database = await Process.run('tar', [
+        '-xzOf',
+        path,
+        'home/state.db',
+      ], stdoutEncoding: latin1);
+      expect(database.stdout, contains('Remember the milk'));
+      expect(database.stdout, isNot(contains('zebracrossing')));
+      final listing = await Process.run('tar', ['-tzf', path]);
+      final media = (listing.stdout as String)
+          .split('\n')
+          .where((name) => name.startsWith('home/media/'));
+      expect(media, [endsWith('/$kept')]);
     });
 
     test('of damaged chats says so, and brings back the rest', () async {

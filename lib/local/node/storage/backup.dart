@@ -5,7 +5,7 @@ import 'dart:typed_data';
 
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart'
-    show isSoundDatabase, replaceDamagedCopy;
+    show isSoundDatabase, removeDeletedFrom, replaceDamagedCopy;
 import 'package:path/path.dart' as p;
 
 import '../../api/storage.dart';
@@ -47,7 +47,7 @@ const double _prepared = 0.1;
 /// Writes the backup. [PhoneFiles.snapshot] has a complete copy of the database.
 /// A damaged one could not be restored. Then the backup has an empty one in its
 /// place, which is what the runtime starts with after such damage, and the
-/// damaged one beside it.
+/// damaged one beside it. What was deleted in a sound one is not in the backup.
 ///
 /// The file gets its name when it is complete.
 Future<void> Function(void Function(StorageProgress progress) tell)
@@ -64,10 +64,13 @@ writingBackup({
   final damaged = isSoundDatabase(database)
       ? null
       : replaceDamagedCopy(database);
+  tell(const StorageProgress(_prepared / 2));
+  // Nobody can say which files the chats of a damaged one need.
+  final media = damaged == null ? removeDeletedFrom(database) : null;
   tell(const StorageProgress(_prepared));
   final sources = [
     TarSource.file('home/$_database', database),
-    ..._filesOf(files.home),
+    ..._filesOf(files.home, media: media),
     // Last, so that no file of its chats is newer where it is unpacked.
     if (damaged != null) TarSource.file('home/${p.basename(damaged)}', damaged),
   ];
@@ -107,8 +110,10 @@ int _sizeOf(TarSource source) {
   return stat.type == FileSystemEntityType.file ? stat.size : 0;
 }
 
-/// Links are left out: they could lead anywhere on the other phone.
-Iterable<TarSource> _filesOf(String home) sync* {
+/// Links are left out: they could lead anywhere on the other phone. Of the files
+/// of chats only those in [media] are taken, if that is known: the others belong
+/// to chats that were deleted.
+Iterable<TarSource> _filesOf(String home, {Set<String>? media}) sync* {
   Iterable<TarSource> visit(FileSystemEntity entry) sync* {
     final name = p.basename(entry.path);
     // What is half written.
@@ -123,6 +128,9 @@ Iterable<TarSource> _filesOf(String home) sync* {
       }
     } else if (entry is File) {
       final path = p.split(p.relative(entry.path, from: home));
+      if (media != null && path.first == 'media' && !media.contains(name)) {
+        return;
+      }
       yield TarSource.file(p.posix.joinAll(['home', ...path]), entry.path);
     }
   }

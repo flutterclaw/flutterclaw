@@ -453,6 +453,10 @@ asks `isSoundDatabase` first, which reads all of it. The app still makes a backu
 memory and files are sound: `replaceDamagedCopy` puts an empty database into it and the damaged one beside that, as
 `state.db.damaged-<time>`. The user is told that the chats are missing, and the phone that restores it shows the file.
 
+A copy also holds what was deleted: in free pages, and the words in the search indexes. For a backup,
+`removeDeletedFrom` merges the indexes and writes the copy anew, and the files below `media/` that no message, waiting
+prompt or unsent delivery of the copy needs stay out. In `state.db` itself the deleted text stays until its place is used again.
+
 What was under way in a copy has gone on where the copy was made, so the first start with
 one does none of it again. Turns end and offer "Continue", messages that waited in a chat
 are held until the user lets them go on, those from messengers are dropped, and answers that

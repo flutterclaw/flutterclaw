@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/src/local_runtime.dart' show kernelOf;
+import 'package:fc_runtime/src/store/state_db.dart' show StateDb;
 import 'package:fc_runtime/testing.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
@@ -120,6 +122,69 @@ void main() {
       );
       expect(
         db.select("SELECT 1 FROM messages WHERE content = 'Noted.'"),
+        hasLength(1),
+      );
+    });
+
+    test('has nothing of a deleted chat after it was cleaned', () async {
+      final media = phone.runtime.media;
+      Future<Attachment> file(String text, String name) => media.import(
+        Stream.value(utf8.encode(text)),
+        name: name,
+        mimeType: 'text/plain',
+      );
+      final kept = await file('kept', 'shopping.txt');
+      phone.model.says('Noted.');
+      await phone.ask('Remember the milk', attachments: [kept]);
+
+      final session = await phone.newSession();
+      phone.model.says('Of course. ${'filler ' * 3000}');
+      await phone.ask(
+        'My pin is zebracrossing',
+        sessionId: session.id,
+        attachments: [await file('gone', 'divorce.txt')],
+      );
+      await phone.until(
+        () => phone.runtime.sessions.find(session.id)!.title != null,
+      );
+      final now = phone.runtime.sessions.find(session.id)!;
+      await phone.runtime.sessions.mutate(
+        SessionMutation(
+          sessionId: session.id,
+          requestId: 'delete',
+          change: const DeleteSession(),
+          expectedRevision: now.revision,
+          expectedGeneration: now.generation,
+        ),
+        by: Principal.owner,
+      );
+
+      final target = Directory('${elsewhere.path}/home')..createSync();
+      final path = '${target.path}/state.db';
+      await data.copyTo(path);
+      String text() => latin1.decode(File(path).readAsBytesSync());
+      expect(text(), contains('zebracrossing'));
+      expect(removeDeletedFrom(path), {kept.blob.sha256});
+      expect(isSoundDatabase(path), isTrue);
+      expect(target.listSync(), hasLength(1));
+      // Words of three letters are in the index of parts.
+      for (final gone in ['zebra', 'divorce', 'zeb']) {
+        expect(text(), isNot(contains(gone)));
+      }
+
+      final db = sqlite3.open(path);
+      addTearDown(db.close);
+      expect(
+        db.select("SELECT 1 FROM messages_fts WHERE messages_fts MATCH 'milk'"),
+        isNotEmpty,
+      );
+      expect(
+        db.select('SELECT name FROM attachments').single['name'],
+        kept.name,
+      );
+      // The start settles what was under way where the copy was made.
+      expect(
+        db.select('SELECT 1 FROM state_meta WHERE key = ?', [StateDb.copyMark]),
         hasLength(1),
       );
     });
