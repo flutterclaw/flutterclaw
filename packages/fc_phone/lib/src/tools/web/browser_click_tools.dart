@@ -46,7 +46,7 @@ final class BrowserClickTool extends BrowserTool {
           when frame.host.isNotEmpty) {
         return _beside(request, page, frame);
       }
-      if (linkOf(facts) case final link?) {
+      if (linkOf(facts) case final link? when !opensPart(facts, link)) {
         if (!const {'http', 'https'}.contains(link.scheme)) {
           throw PhoneToolError(
             '$what leads to another app: ${shownAddress(link)}',
@@ -54,7 +54,13 @@ final class BrowserClickTool extends BrowserTool {
         }
         if (facts.opensWindow) return _beside(request, page, link);
         await page.go(link, request.cancel);
-        return page.changes();
+        return isPlaceInPage(facts, link)
+            ? page.changes(
+                hint:
+                    'If this is a control of the page, tap it with '
+                    'browser_act.',
+              )
+            : page.changes();
       }
       final (:deed, :reason) = judgeTap(facts);
       if (deed != Deed.look) {

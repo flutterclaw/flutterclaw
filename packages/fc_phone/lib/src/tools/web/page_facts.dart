@@ -10,11 +10,17 @@ extension type PageFacts(JsonMap json) {
   String get type => json.str('type') ?? '';
   String get host => oneLineOf(json.str('host') ?? '', 260);
 
+  /// The page the element is on.
+  Uri? get address => Uri.tryParse(json.str('address') ?? '');
+
   /// Where a link leads, or empty.
   String get link => json.str('link') ?? '';
 
   /// The same as it is written in the page.
   String get linkText => json.str('linkText') ?? '';
+
+  /// A link that its page marks as a tab, a fold or a menu.
+  bool get isSwitch => json.flag('isSwitch');
 
   /// Whether the link opens a window of its own.
   bool get opensWindow => json.flag('opensWindow');

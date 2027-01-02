@@ -63,7 +63,11 @@ extension PageReading on BrowserPage {
 
   /// What changed since the model looked last, or the page when that is shorter
   /// or when it is another one.
-  Future<String> changes() async {
+  ///
+  /// [hint] says what to do when nothing did.
+  Future<String> changes({
+    String hint = 'Some pages only react to the user: browser_ask_user.',
+  }) async {
     final before = _seen;
     final (:answer, :outline) = await _read({'most': _linesPerRead});
     _seen = (address: address, outline: outline);
@@ -77,8 +81,7 @@ extension PageReading on BrowserPage {
       if (changes == null)
         outline.part()
       else if (changes.isEmpty)
-        'Nothing on the page changed so far. Look again in a moment. Some '
-            'pages only react to the user: browser_ask_user.'
+        'Nothing on the page changed so far. Look again in a moment. $hint'
       else ...[
         'What changed on the page:',
         changes,

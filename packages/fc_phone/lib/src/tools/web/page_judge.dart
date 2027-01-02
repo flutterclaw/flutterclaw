@@ -29,7 +29,8 @@ typedef Judgement = ({Deed deed, String reason});
 /// calls something harmless what is not gains nothing: it could do it without
 /// being touched.
 ///
-/// Links are not judged here. They are opened by their address and not tapped.
+/// A link is opened by its address and not tapped, so it is judged only when it
+/// opens a part of its page, or when the user is asked about the tap.
 Judgement judgeTap(PageFacts it) {
   final label = it.name.toLowerCase();
   if (it.isText) return (deed: Deed.look, reason: 'It is a field.');
@@ -45,7 +46,7 @@ Judgement judgeTap(PageFacts it) {
   if (it.isAboutCookies && it.isInOverlay) {
     return (deed: Deed.look, reason: 'It answers a question about cookies.');
   }
-  if (it.opens || it.role == 'tab') {
+  if (it.opens || it.isSwitch || it.role == 'tab') {
     return (deed: Deed.look, reason: 'It opens or closes something.');
   }
   if (it.hasSecrets && (it.isSubmit || !it.hasForm)) {

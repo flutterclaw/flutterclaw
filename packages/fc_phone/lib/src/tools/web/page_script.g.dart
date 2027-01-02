@@ -808,6 +808,12 @@ function opensWindow(link) {
 const target = attribute(link, 'target') || attribute(link.ownerDocument.querySelector('base[target]') || link, 'target');
 return !!target && !/^_(self|top|parent)$/i.test(target) && !link.ownerDocument.defaultView.frames[target];
 }
+function isSwitch(link) {
+const around = parentOf(link);
+return attribute(link, 'role') === 'tab' || link.hasAttribute('aria-expanded') ||
+around && around.nodeType === 1 && attribute(around, 'role') === 'tab' && around.childElementCount === 1 ||
+/^(tab|pill|collapse|accordion|dropdown|modal)$/i.test(attribute(link, 'data-bs-toggle') || attribute(link, 'data-toggle'));
+}
 function facts(el) {
 const role = frameAddress(el) ? 'frame' : roleOf(el) || 'clickable';
 const tag = el.localName;
@@ -831,6 +837,7 @@ link: link && link.href && !link.hasAttribute('download') ? '' + (link.href.base
 linkText: link ? attribute(link, 'href') : '',
 frame: frameAddress(el),
 opensWindow: !!link && opensWindow(link),
+isSwitch: link === el && isSwitch(link),
 isDownload: !!link && link.hasAttribute('download'),
 isDisabled: el.disabled === true || attribute(el, 'aria-disabled') === 'true' || el.matches(':disabled'),
 isField: isField(el),

@@ -17,6 +17,14 @@ function opensWindow(link) {
   return !!target && !/^_(self|top|parent)$/i.test(target) && !link.ownerDocument.defaultView.frames[target];
 }
 
+// Whether a link is what sites open and close a part of the page with.
+function isSwitch(link) {
+  const around = parentOf(link);
+  return attribute(link, 'role') === 'tab' || link.hasAttribute('aria-expanded') ||
+    around && around.nodeType === 1 && attribute(around, 'role') === 'tab' && around.childElementCount === 1 ||
+    /^(tab|pill|collapse|accordion|dropdown|modal)$/i.test(attribute(link, 'data-bs-toggle') || attribute(link, 'data-toggle'));
+}
+
 // What an element is, for the rule that decides whether the user must be asked.
 function facts(el) {
   const role = frameAddress(el) ? 'frame' : roleOf(el) || 'clickable';
@@ -41,6 +49,7 @@ function facts(el) {
     linkText: link ? attribute(link, 'href') : '',
     frame: frameAddress(el),
     opensWindow: !!link && opensWindow(link),
+    isSwitch: link === el && isSwitch(link),
     isDownload: !!link && link.hasAttribute('download'),
     isDisabled: el.disabled === true || attribute(el, 'aria-disabled') === 'true' || el.matches(':disabled'),
     isField: isField(el),

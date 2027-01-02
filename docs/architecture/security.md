@@ -1049,7 +1049,10 @@ share it.
   then ends and puts nothing back.
 
 **What only looks needs no card.** That is the outline, tabs, forward and back, waiting, hovering,
-the code of a page, what it loaded, a picture, another size, and the page for a computer.
+the code of a page, what it loaded, a picture, another size, and the page for a computer. A link is opened by its address
+and not touched, so what the page has put on it does not happen. One that its page marks as a tab, a fold or a menu is tapped,
+unless its words are about money, an account or a sign-in. That a link leads to a place in the page says nothing: `#delete` can be a
+button.
 
 **What acts has one.** A click that sends or buys, an entry, a sign-in and a file, as far as our
 script in the page can tell what a button does. These always have one, and it shows all of it:

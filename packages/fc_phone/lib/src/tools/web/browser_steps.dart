@@ -163,6 +163,22 @@ Uri? linkOf(PageFacts facts) {
   return Uri.tryParse(facts.link);
 }
 
+/// Whether [link] leads to a place in the page that it is on.
+bool isPlaceInPage(PageFacts facts, Uri link) =>
+    link.hasFragment &&
+    link.removeFragment() == facts.address?.removeFragment();
+
+/// Whether [link] opens or closes a part of its page when it is tapped.
+///
+/// A place in the page says nothing by itself: `#delete` can be a button that
+/// deletes. So only what the page marks as a tab, a fold or a menu counts. What
+/// begins with a slash is an address for the scripts of the page.
+bool opensPart(PageFacts facts, Uri link) =>
+    facts.isSwitch &&
+    !facts.opensWindow &&
+    !link.fragment.startsWith('/') &&
+    (facts.linkText.trim().startsWith('#') || isPlaceInPage(facts, link));
+
 /// The action of browser_act that covers [deed].
 String actionFor(Deed deed) => switch (deed) {
   Deed.look || Deed.act => 'act',

@@ -44,6 +44,15 @@ void main() {
     expect(_tap('Sign in and pay'), Deed.commit);
   });
 
+  test('a link that its page marks as a tab only shows something', () {
+    const mark = {'role': 'link', 'isSwitch': true};
+    expect(_tap('Reviews', mark), Deed.look);
+    expect(_tap('Reviews', {'role': 'link'}), Deed.act);
+    expect(_tap('Pay now', mark), Deed.commit);
+    expect(_tap('Delete my account', mark), Deed.commit);
+    expect(_tap('Log in', mark), Deed.signIn);
+  });
+
   test('what we do not know is an action', () {
     for (final name in [
       'Send', 'Post', 'Like', 'Follow', 'Delete', 'Save', 'OK', 'Yes', //
