@@ -171,7 +171,8 @@ JsonMap completePayload(
     },
     'status': turn.status.name,
     // Nothing was said: clients make no sound and drop the thought they showed.
-    if (turn.isSilent) 'silent': true,
+    // A file that the agent gave is an answer, also without a word.
+    if (turn.isSilent && text.isEmpty) 'silent': true,
     'stop_reason': ?switch (turn.limit) {
       TurnLimit.output => 'max_tokens',
       TurnLimit.steps => 'max_turn_requests',

@@ -145,7 +145,7 @@ otherwise.
 - **The line of a wait.** `wait_notice` in the answer to `session.resume` and `session.create` is the last `thinking.delta`
   of the turn that runs, as long as nothing has happened since. It is for those who come in the middle of a wait.
 - **Why a turn ended early.** `stop_reason` of `message.complete` is `max_tokens` when the model ran into its output limit
-  again and again, and `max_turn_requests` when the agent used all its steps. `silent` says that it chose not to answer.
+  again and again, and `max_turn_requests` when the agent used all its steps. `silent` says that it chose not to answer, and did not give a file either.
 - **`hud_origin`** of a prompt is taken and has no effect: the small window of Desktop that it speaks of can only see the screen of
   a computer.
 - **Checkpoints** (`rollback.*`) are not served. They are states of a whole folder; the phone keeps only the earlier version of

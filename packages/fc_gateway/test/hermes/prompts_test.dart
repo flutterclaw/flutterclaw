@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
@@ -276,6 +277,32 @@ void main() {
       final end = await client.ask(id, 'x', more: {'display_kind': 'hidden'});
       expect(end.payload['text'], '');
       expect(end.payload['silent'], isTrue);
+    });
+
+    test('is not silent when the agent gave a file without a word', () async {
+      final file = await lab.phone.runtime.media.import(
+        Stream.value(utf8.encode('hello')),
+        name: 'notes.txt',
+        mimeType: 'text/plain',
+      );
+      final part = MediaPart(
+        mimeType: file.mimeType,
+        blob: file.blob,
+        name: file.name,
+      );
+      lab.phone.runtime.tools.register(
+        FakeTool(
+          'give',
+          handler: (_, _) async =>
+              ToolResult(text: 'sent', media: [part], isForUser: true),
+        ),
+      );
+      lab.model
+        ..calls('give')
+        ..says('[SILENT]');
+      final end = await client.ask(id, 'Send me the notes');
+      expect(end.payload['text'], contains('notes.txt'));
+      expect(end.payload, isNot(contains('silent')));
     });
   });
 
