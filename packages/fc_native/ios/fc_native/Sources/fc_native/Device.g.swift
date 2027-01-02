@@ -788,6 +788,9 @@ protocol DeviceHostApi {
   func requestPhotos() async throws -> DevicePermission
   /// The newest photos first. Their longer side has [maxSize] pixels at most.
   func latestPhotos(limit: Int64, maxSize: Int64, quality: Int64) async throws -> [PhotoData]
+  /// The picture in the file at [path] as a JPEG, upright and with [maxSize]
+  /// pixels at most on its longer side. Null when the system cannot read it.
+  func copyPicture(path: String, maxSize: Int64, quality: Int64) async throws -> FlutterStandardTypedData?
   func motionPermission() async throws -> DevicePermission
   func requestMotion() async throws -> DevicePermission
   /// How the user moved. `unsupported` on Android, which keeps no history.
@@ -1077,6 +1080,27 @@ class DeviceHostApiSetup {
       }
     } else {
       latestPhotosChannel.setMessageHandler(nil)
+    }
+    /// The picture in the file at [path] as a JPEG, upright and with [maxSize]
+    /// pixels at most on its longer side. Null when the system cannot read it.
+    let copyPictureChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.DeviceHostApi.copyPicture\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      copyPictureChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let pathArg = args[0] as! String
+        let maxSizeArg = args[1] as! Int64
+        let qualityArg = args[2] as! Int64
+        Task { @MainActor in
+          do {
+            let result = try await api.copyPicture(path: pathArg, maxSize: maxSizeArg, quality: qualityArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      copyPictureChannel.setMessageHandler(nil)
     }
     let motionPermissionChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.DeviceHostApi.motionPermission\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {

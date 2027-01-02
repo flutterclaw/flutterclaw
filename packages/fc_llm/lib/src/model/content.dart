@@ -30,6 +30,7 @@ final class MediaPart extends ContentPart {
     this.isVoiceNote = false,
     this.transcript,
     this.refusal,
+    this.modelCopy,
   });
 
   final String mimeType;
@@ -49,6 +50,16 @@ final class MediaPart extends ContentPart {
   /// it. Such a file is not sent again.
   final String? refusal;
 
+  /// A JPEG that models get in place of a picture that is large or in a format
+  /// few of them read. People and tools keep the file itself.
+  final BlobRef? modelCopy;
+
+  /// This file as a request has it.
+  MediaPart get forModel => switch (modelCopy) {
+    null => this,
+    final copy => MediaPart(mimeType: 'image/jpeg', blob: copy, name: name),
+  };
+
   MediaPart withTranscript(String text) => MediaPart(
     mimeType: mimeType,
     blob: blob,
@@ -56,6 +67,7 @@ final class MediaPart extends ContentPart {
     isVoiceNote: isVoiceNote,
     transcript: text,
     refusal: refusal,
+    modelCopy: modelCopy,
   );
 
   MediaPart withRefusal(String note) => MediaPart(
@@ -65,6 +77,17 @@ final class MediaPart extends ContentPart {
     isVoiceNote: isVoiceNote,
     transcript: transcript,
     refusal: note,
+    modelCopy: modelCopy,
+  );
+
+  MediaPart withModelCopy(BlobRef copy) => MediaPart(
+    mimeType: mimeType,
+    blob: blob,
+    name: name,
+    isVoiceNote: isVoiceNote,
+    transcript: transcript,
+    refusal: refusal,
+    modelCopy: copy,
   );
 
   bool get isImage => mimeType.startsWith('image/');

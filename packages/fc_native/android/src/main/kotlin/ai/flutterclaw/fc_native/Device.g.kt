@@ -829,6 +829,11 @@ interface DeviceHostApi {
   suspend fun requestPhotos(): DevicePermission
   /** The newest photos first. Their longer side has [maxSize] pixels at most. */
   suspend fun latestPhotos(limit: Long, maxSize: Long, quality: Long): List<PhotoData>
+  /**
+   * The picture in the file at [path] as a JPEG, upright and with [maxSize]
+   * pixels at most on its longer side. Null when the system cannot read it.
+   */
+  suspend fun copyPicture(path: String, maxSize: Long, quality: Long): ByteArray?
   suspend fun motionPermission(): DevicePermission
   suspend fun requestMotion(): DevicePermission
   /** How the user moved. `unsupported` on Android, which keeps no history. */
@@ -1145,6 +1150,27 @@ interface DeviceHostApi {
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
                 listOf(api.latestPhotos(limitArg, maxSizeArg, qualityArg))
+              } catch (exception: Throwable) {
+                DevicePigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.DeviceHostApi.copyPicture$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val pathArg = args[0] as String
+            val maxSizeArg = args[1] as Long
+            val qualityArg = args[2] as Long
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.copyPicture(pathArg, maxSizeArg, qualityArg))
               } catch (exception: Throwable) {
                 DevicePigeonUtils.wrapError(exception)
               }

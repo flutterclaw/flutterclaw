@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:fc_core/fc_core.dart' show CancelToken, Mutex, Phrases;
 import 'package:fc_llm/fc_llm.dart' show PhoneModel;
@@ -117,6 +118,13 @@ final class HostWithSecrets implements HostServices {
     language: language,
     cancel: cancel,
   );
+
+  @override
+  Future<Uint8List?> copyPicture(
+    String path, {
+    required int maxSide,
+    CancelToken? cancel,
+  }) => _host.copyPicture(path, maxSide: maxSide, cancel: cancel);
 
   @override
   Phrases get phrases => _host.phrases;

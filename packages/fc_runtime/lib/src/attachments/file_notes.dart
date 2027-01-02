@@ -86,6 +86,26 @@ String refusalNote(MediaPart file, {required bool canOpenPdf}) {
             'read it.]';
 }
 
+/// What the model reads in place of a picture in a format it does not know, of
+/// which the phone could make no copy. Nothing the agent has would show it.
+String unreadableNote(MediaPart file) =>
+    '[You cannot see "${shownNameOf(file)}": you do not read its format, '
+    '${file.mimeType}, and it could not be converted here. Tell the user, and '
+    'ask for it as a JPEG or as a screenshot.]';
+
+/// What the model reads from now on in place of a picture that was too large
+/// for the provider, [byItself] or together with the others.
+String tooLargeNote(MediaPart file, {required bool byItself}) {
+  final name = '"${shownNameOf(file)}"';
+  return byItself
+      ? '[You cannot see $name in this message, because it is too large for the '
+            'AI provider. Tell the user, and ask for a smaller one, such as a '
+            'screenshot.]'
+      : '[You cannot see $name in this message any more, because the pictures '
+            'of this conversation were too large together. Look at it with the '
+            'tool `vision_analyze`.]';
+}
+
 /// Like [unseenNote], for a file that nothing else in the conversation tells
 /// about: one a tool returned, or one of an imported conversation.
 String standaloneNote(MediaPart file) => [

@@ -6,8 +6,11 @@ import android.content.ContentUris
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.ImageDecoder
 import android.graphics.Matrix
+import android.media.ExifInterface
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -15,9 +18,11 @@ import android.provider.MediaStore.Images.Media
 import android.util.Log
 import androidx.annotation.RequiresApi
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.IOException
+import java.io.InputStream
 
-/** The newest pictures of the phone, small enough for a model. Does blocking work. */
+/** Pictures of the phone and in files, small enough for a model. Does blocking work. */
 internal class Photos(context: Context) {
     private class Entry(val uri: Uri, val takenMillis: Long?, val rotation: Int)
 
@@ -27,16 +32,69 @@ internal class Photos(context: Context) {
         val size = maxSize.coerceIn(16, 8192)
         return entries(limit.coerceIn(1, MOST)).mapNotNull { entry ->
             val bitmap = try {
-                if (Build.VERSION.SDK_INT >= 28) decode(entry, size) else decodeOld(entry, size)
+                if (Build.VERSION.SDK_INT >= 28) {
+                    decode(ImageDecoder.createSource(content, entry.uri), size)
+                } else {
+                    decodeOld(entry.rotation, size) { content.openInputStream(entry.uri) }
+                }
             } catch (error: IOException) {
                 // Deleted since, still in the cloud, or damaged. The others are worth having.
                 Log.w("Photos", "Cannot read a photo", error)
                 null
             } ?: return@mapNotNull null
-            val jpeg = ByteArrayOutputStream()
-            bitmap.compress(Bitmap.CompressFormat.JPEG, quality.coerceIn(1, 100), jpeg)
-            PhotoData(jpeg.toByteArray(), bitmap.width.toLong(), bitmap.height.toLong(), entry.takenMillis)
+            PhotoData(jpeg(bitmap, quality), bitmap.width.toLong(), bitmap.height.toLong(), entry.takenMillis)
                 .also { bitmap.recycle() }
+        }
+    }
+
+    /** The picture in a file, which anybody may have sent. Null when this phone cannot read it. */
+    fun copy(path: String, maxSize: Int, quality: Int): ByteArray? {
+        val file = File(path)
+        val size = maxSize.coerceIn(16, 8192)
+        return try {
+            val bitmap = if (Build.VERSION.SDK_INT >= 28) {
+                decode(ImageDecoder.createSource(file), size)
+            } else {
+                decodeOld(rotation(file), size) { file.inputStream() }
+            } ?: return null
+            val opaque = onWhite(bitmap)
+            jpeg(opaque, quality).also { opaque.recycle() }
+        } catch (error: IOException) {
+            Log.w("Photos", "Cannot read a picture", error)
+            null
+        } catch (error: OutOfMemoryError) {
+            Log.w("Photos", "No room for a picture", error)
+            null
+        }
+    }
+
+    private fun jpeg(bitmap: Bitmap, quality: Int): ByteArray {
+        val jpeg = ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.JPEG, quality.coerceIn(1, 100), jpeg)
+        return jpeg.toByteArray()
+    }
+
+    /** JPEG has no transparency. What is transparent would turn black, and dark text on it with it. */
+    private fun onWhite(bitmap: Bitmap): Bitmap {
+        if (!bitmap.hasAlpha()) return bitmap
+        val opaque = Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888)
+        Canvas(opaque).apply {
+            drawColor(Color.WHITE)
+            drawBitmap(bitmap, 0f, 0f, null)
+        }
+        bitmap.recycle()
+        return opaque
+    }
+
+    private fun rotation(file: File): Int {
+        val orientation = file.inputStream().buffered().use {
+            ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+        }
+        return when (orientation) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> 90
+            ExifInterface.ORIENTATION_ROTATE_180 -> 180
+            ExifInterface.ORIENTATION_ROTATE_270 -> 270
+            else -> 0
         }
     }
 
@@ -69,8 +127,8 @@ internal class Photos(context: Context) {
     }
 
     @RequiresApi(28)
-    private fun decode(entry: Entry, maxSize: Int): Bitmap =
-        ImageDecoder.decodeBitmap(ImageDecoder.createSource(content, entry.uri)) { decoder, info, _ ->
+    private fun decode(source: ImageDecoder.Source, maxSize: Int): Bitmap =
+        ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
             // It turns the picture itself.
             val (width, height) = info.size.width to info.size.height
@@ -83,18 +141,18 @@ internal class Photos(context: Context) {
             }
         }
 
-    private fun decodeOld(entry: Entry, maxSize: Int): Bitmap? {
+    private fun decodeOld(rotation: Int, maxSize: Int, open: () -> InputStream?): Bitmap? {
         val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        content.openInputStream(entry.uri)?.use { BitmapFactory.decodeStream(it, null, size) }
+        open()?.use { BitmapFactory.decodeStream(it, null, size) }
         val longer = maxOf(size.outWidth, size.outHeight)
         if (longer <= 0) return null
         val options = BitmapFactory.Options().apply { inSampleSize = (longer / maxSize).coerceAtLeast(1) }
-        val bitmap = content.openInputStream(entry.uri)?.use { BitmapFactory.decodeStream(it, null, options) }
+        val bitmap = open()?.use { BitmapFactory.decodeStream(it, null, options) }
             ?: return null
         val scale = minOf(1f, maxSize.toFloat() / maxOf(bitmap.width, bitmap.height))
         val matrix = Matrix().apply {
             postScale(scale, scale)
-            postRotate(entry.rotation.toFloat())
+            postRotate(rotation.toFloat())
         }
         return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
     }

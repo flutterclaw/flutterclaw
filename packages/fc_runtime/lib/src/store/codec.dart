@@ -215,6 +215,12 @@ final class StoreCodec {
     'voice': part.isVoiceNote ? true : null,
     'transcript': part.transcript,
     'refusal': part.refusal,
+    // With its hash under the same name as above, by which the housekeeping
+    // finds what is still needed.
+    'copy': switch (part.modelCopy) {
+      null => null,
+      final copy => {'sha256': copy.sha256, 'bytes': copy.bytes},
+    },
   });
 
   MediaPart mediaFromJson(JsonMap json) => MediaPart(
@@ -224,6 +230,10 @@ final class StoreCodec {
     isVoiceNote: json.flag('voice'),
     transcript: json.str('transcript'),
     refusal: json.str('refusal'),
+    modelCopy: switch (json.object('copy')) {
+      null => null,
+      final copy => _blob(copy),
+    },
   );
 
   String? encodeMedia(List<MediaPart> media) => media.isEmpty

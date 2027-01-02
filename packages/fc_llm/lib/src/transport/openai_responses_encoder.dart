@@ -224,6 +224,7 @@ JsonMap _media(MediaPart part, String base64) => part.isPdf
       }
     : {
         'type': 'input_image',
-        'detail': 'auto',
+        // With `auto` the newer models count a photo in its full size.
+        'detail': 'high',
         'image_url': dataUrl(part, base64),
       };

@@ -13,6 +13,9 @@ final List<int> _png = base64.decode(
   'R9awAAAABJRU5ErkJggg==',
 );
 
+/// The beginning of a photo as iPhones save it.
+final List<int> _heic = [0, 0, 0, 24, ...ascii.encode('ftypheic'), 0, 0, 0, 0];
+
 void main() {
   late ToolFixture fixture;
   late CallOptions here;
@@ -1051,6 +1054,36 @@ void main() {
     test('says so when no model can see', () async {
       final result = await call('vision_analyze', {'image_url': 'a.png'});
       expect(result.text, contains('No model that can see images'));
+    });
+
+    test('shows a copy of a picture in a format of cameras', () async {
+      fixture.models
+        ..inputs = {'text', 'image'}
+        ..fileTypes = {'image/jpeg', 'image/png'};
+      fixture.file('b.heic').writeAsBytesSync(_heic);
+      fixture.host.copiesPicture = (_, _) => const [0xff, 0xd8, 0xff, 1];
+      final result = await call('vision_analyze', {'image_url': 'b.heic'});
+      final image = result.media.single;
+      expect(image.mimeType, 'image/heic');
+      expect(image.forModel.mimeType, 'image/jpeg');
+      expect(image.forModel.blob.bytes, 4);
+    });
+
+    test('says what to do about a picture that nobody reads', () async {
+      await fixture.configure({
+        'auxiliary': {'model': 'test/eyes'},
+      });
+      fixture.models
+        ..inputs = {'text', 'image'}
+        ..fileTypes = {'image/jpeg', 'image/png'}
+        ..others[const ModelRef('test', 'eyes')] = {'text', 'image'};
+      fixture.file('b.heic').writeAsBytesSync(_heic);
+      final result = await call('vision_analyze', {'image_url': 'b.heic'});
+      expect(result.isError, isTrue);
+      expect(result.media, isEmpty);
+      expect(result.text, contains('image/heic'));
+      expect(result.text, contains('as a JPEG'));
+      expect(fixture.llm.requests, isEmpty);
     });
 
     test('takes images from the web, and nothing else', () async {

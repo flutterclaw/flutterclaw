@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:fc_core/fc_core.dart' show CancelToken, CancelledException;
 import 'package:fc_daemon/fc_daemon.dart' show Remote, RemoteServer;
@@ -109,6 +110,18 @@ void main() {
     expect(preferences.hasMissedVoice.value, isFalse);
     said = null;
     expect(await host.transcribe('/a', mimeType: 'audio/ogg'), 'Hello.');
+  });
+
+  test('a picture that the phone cannot copy is no error', () async {
+    final host = await start();
+    addTearDown(host.close);
+    expect(await host.copyPicture('/a', maxSide: 9), isNull);
+    phone.device.copiesPicture = (path, maxSize) =>
+        throw const NativeException(NativeErrorCode.failed, 'Broken');
+    expect(await host.copyPicture('/a', maxSide: 9), isNull);
+    phone.device.copiesPicture = (path, maxSize) =>
+        Uint8List.fromList([path.length, maxSize]);
+    expect(await host.copyPicture('/a', maxSide: 9), [2, 9]);
   });
 
   group('from the isolate of the agent', () {

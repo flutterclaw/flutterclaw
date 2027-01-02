@@ -320,11 +320,13 @@ final class FakeCatalog implements ModelCatalog {
       ReasoningEffort.medium,
       ReasoningEffort.high,
     ],
+    this.fileTypes,
   });
 
   final int contextWindow;
   final List<ReasoningEffort> efforts;
   final Set<String> inputs;
+  final Set<String>? fileTypes;
 
   @override
   ModelInfo info(ModelRef ref) => ModelInfo(
@@ -334,6 +336,7 @@ final class FakeCatalog implements ModelCatalog {
     maxOutput: 8192,
     efforts: efforts,
     inputs: inputs,
+    fileTypes: fileTypes,
     price: const ModelPrice(input: 1, output: 2),
     isEstimate: ref.model != 'fake-model',
   );

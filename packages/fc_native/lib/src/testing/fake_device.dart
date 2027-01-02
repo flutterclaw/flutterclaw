@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../api/native_device.dart';
 import '../api/native_exception.dart';
 import '../device.g.dart';
@@ -21,6 +23,9 @@ final class FakeDevice implements NativeDevice {
     ),
   ];
   List<PhotoData> photos = const [];
+
+  /// What the system makes of the picture at a path. It reads none by itself.
+  Uint8List? Function(String path, int maxSize)? copiesPicture;
   List<MotionPeriod> motions = const [];
   StepCount counted = StepCount();
 
@@ -179,6 +184,13 @@ final class FakeDevice implements NativeDevice {
     _check();
     return photos.take(limit).toList();
   }
+
+  @override
+  Future<Uint8List?> copyPicture(
+    String path, {
+    required int maxSize,
+    int quality = 85,
+  }) async => copiesPicture?.call(path, maxSize);
 
   @override
   Future<DevicePermission> motionPermission() async => allowed;

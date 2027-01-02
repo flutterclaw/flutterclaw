@@ -1067,6 +1067,28 @@ class DeviceHostApi {
     return (pigeonVar_replyValue! as List<Object?>).cast<PhotoData>();
   }
 
+  /// The picture in the file at [path] as a JPEG, upright and with [maxSize]
+  /// pixels at most on its longer side. Null when the system cannot read it.
+  Future<Uint8List?> copyPicture(String path, int maxSize, int quality) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.DeviceHostApi.copyPicture$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[path, maxSize, quality],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as Uint8List?;
+  }
+
   Future<DevicePermission> motionPermission() async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.DeviceHostApi.motionPermission$pigeonVar_messageChannelSuffix';

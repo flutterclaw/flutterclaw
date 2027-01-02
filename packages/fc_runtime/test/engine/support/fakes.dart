@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_llm/testing.dart';
@@ -320,6 +322,18 @@ final class TestHost implements HostServices {
     language: language,
     cancel: cancel,
   );
+
+  set copiesPicture(List<int>? Function(String path, int maxSide)? copies) =>
+      _host.copiesPicture = copies;
+
+  List<({String path, int maxSide})> get copied => _host.copied;
+
+  @override
+  Future<Uint8List?> copyPicture(
+    String path, {
+    required int maxSide,
+    CancelToken? cancel,
+  }) => _host.copyPicture(path, maxSide: maxSide, cancel: cancel);
 
   @override
   Phrases get phrases => _host.phrases;

@@ -121,6 +121,28 @@ void main() {
     ),
   );
 
+  test('OpenAI does not count a picture in its full size', () async {
+    final model = _all('openai');
+    final picture = MediaPart(
+      mimeType: 'image/png',
+      blob: blob('photo.png', 'photo'),
+    );
+    final sent = await body(
+      callTo(
+        'openai',
+        'some-model',
+        ask(
+          [model.ref],
+          messages: [
+            LlmMessage(LlmRole.user, [picture]),
+          ],
+        ),
+        knownAs: model,
+      ),
+    );
+    expect(jsonEncode(sent), contains('"detail":"high"'));
+  });
+
   test('Mistral gets a PDF as the address of a document', () async {
     final json = await sentTo(
       'mistral',

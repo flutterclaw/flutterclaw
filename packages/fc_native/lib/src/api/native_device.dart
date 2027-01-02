@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../device.g.dart';
 import 'native_exception.dart';
 
@@ -42,6 +44,14 @@ abstract interface class NativeDevice {
   Future<List<PhotoData>> latestPhotos({
     int limit = 1,
     int maxSize = 1600,
+    int quality = 85,
+  });
+
+  /// The picture in the file at [path] as a JPEG, upright and with [maxSize]
+  /// pixels at most on its longer side. Null when the system cannot read it.
+  Future<Uint8List?> copyPicture(
+    String path, {
+    required int maxSize,
     int quality = 85,
   });
 
@@ -155,6 +165,16 @@ final class PlatformDevice implements NativeDevice {
     int maxSize = 1600,
     int quality = 85,
   }) => calling(() => _api.latestPhotos(limit, maxSize, quality));
+
+  @override
+  Future<Uint8List?> copyPicture(
+    String path, {
+    required int maxSize,
+    int quality = 85,
+  }) => calling(
+    () => _api.copyPicture(path, maxSize, quality),
+    absent: () => null,
+  );
 
   @override
   Future<DevicePermission> motionPermission() => calling(

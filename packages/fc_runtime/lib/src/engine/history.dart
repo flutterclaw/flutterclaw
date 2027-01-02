@@ -63,6 +63,14 @@ List<LlmMessage> buildMessages(
   return messages;
 }
 
+/// Where the latest answer of the model is in [rows], or -1. What comes after
+/// it is new to the model.
+int lastAnswerIn(List<HistoryRow> rows) => rows.lastIndexWhere(
+  (row) =>
+      row.message.role == 'assistant' &&
+      !DisplayKind.notForModel.contains(row.message.displayKind),
+);
+
 /// Finds the result of a call among the rows after it. Ids can repeat in
 /// imported conversations, so each result is used once.
 final class _ToolResults {
@@ -107,7 +115,7 @@ LlmMessage _resultOf(
           ].join('\n\n'),
         ),
         for (final part in media)
-          if (isSentTo(model, part)) part,
+          if (isSentTo(model, part)) part.forModel,
       ],
     ),
   ]);
@@ -123,7 +131,10 @@ List<ContentPart> _userParts(
       if (isSentTo(model, part)) part,
   ];
   final text = _userText(row, row.sendsMedia ? media : row.message.media, seen);
-  return [...seen, if (text.isNotEmpty) TextPart(text)];
+  return [
+    for (final part in seen) part.forModel,
+    if (text.isNotEmpty) TextPart(text),
+  ];
 }
 
 String _userText(HistoryRow row, List<MediaPart> media, List<MediaPart> seen) {
@@ -146,7 +157,7 @@ String describeUserRow(HistoryRow row) =>
 
 /// Whether [model] gets [part] itself, and not only words about it.
 bool isSentTo(ModelInfo model, MediaPart part) =>
-    _isSent(part) && part.transcript == null && model.reads(part);
+    _isSent(part) && part.transcript == null && model.reads(part.forModel);
 
 bool _isSent(MediaPart part) => isSentAsMedia(part) && part.refusal == null;
 

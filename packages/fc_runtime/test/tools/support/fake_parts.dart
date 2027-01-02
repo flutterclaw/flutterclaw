@@ -34,6 +34,9 @@ final class FakeModels implements ModelService {
   int window;
   Set<String> inputs;
 
+  /// What the providers of all of them take. Null when that is not known.
+  Set<String>? fileTypes;
+
   /// Abilities of models other than [model].
   final Map<ModelRef, Set<String>> others = {};
 
@@ -52,6 +55,7 @@ final class FakeModels implements ModelService {
     contextWindow: window,
     inputs: ref == model ? inputs : others[ref] ?? const {'text'},
     efforts: efforts,
+    fileTypes: fileTypes,
   );
 
   @override

@@ -1,4 +1,5 @@
 import AudioToolbox
+import Flutter
 import Foundation
 import UIKit
 
@@ -77,6 +78,15 @@ final class DeviceApi: @preconcurrency DeviceHostApi {
   func latestPhotos(limit: Int64, maxSize: Int64, quality: Int64) async throws -> [PhotoData] {
     try await PhotoLibrary.latest(
       limit: Int(limit), maxSize: Int(maxSize), quality: Int(quality))
+  }
+
+  func copyPicture(
+    path: String, maxSize: Int64, quality: Int64
+  ) async -> FlutterStandardTypedData? {
+    let jpeg = await Task.detached(priority: .userInitiated) {
+      PictureCopy.jpeg(path: path, maxSize: Int(maxSize), quality: Int(quality))
+    }.value
+    return jpeg.map { FlutterStandardTypedData(bytes: $0) }
   }
 
   // MARK: Motion

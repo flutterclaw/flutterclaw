@@ -83,6 +83,12 @@ void main() {
     expect(await proxy.transcribe('/a', mimeType: 'audio/ogg'), 'Hello.');
   });
 
+  test('lets the phone make a copy of a picture', () async {
+    expect(await proxy.copyPicture('/a', maxSide: 9), isNull);
+    phone.copiesPicture = (path, maxSide) => [...path.codeUnits, maxSide];
+    expect(await proxy.copyPicture('/a', maxSide: 9), [47, 97, 9]);
+  });
+
   test('has the phone say something into a file', () async {
     expect(proxy.speechSynthesis, isNull);
     await proxy.close();

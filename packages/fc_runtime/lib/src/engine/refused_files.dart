@@ -5,7 +5,6 @@ import '../attachments/attachment_place.dart';
 import '../attachments/file_notes.dart';
 import '../store/message_store.dart';
 import 'history.dart';
-import 'texts.dart';
 import 'turn.dart';
 
 final Logger _log = Logger('fc.engine');
@@ -96,11 +95,7 @@ final class RefusedFiles {
     final kernel = _turn.kernel;
     final model = kernel.models.info(_turn.models.first);
     final rows = kernel.store.messages.history(_turn.sessionId);
-    final lastAnswer = rows.lastIndexWhere(
-      (row) =>
-          row.message.role == 'assistant' &&
-          !DisplayKind.notForModel.contains(row.message.displayKind),
-    );
+    final lastAnswer = lastAnswerIn(rows);
     return [
       for (final (at, row) in rows.indexed.toList().reversed)
         if (row.sendsMedia)

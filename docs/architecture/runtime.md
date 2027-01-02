@@ -135,6 +135,7 @@ One state machine runs every turn, for every surface:
 | Unknown tool | Tell the model which tools exist, three times |
 | The model takes no tools | `fc_llm` asks it again without them, tells it that it can talk but not act, and offers them again after an hour |
 | The model refuses a picture, or so many of them | Leave out all but the newest, then that one too, and ask again. A line about each stays, so later messages of the chat work |
+| The provider says that a picture or the whole request is too large (`turn_pictures.dart`) | Make the [copies](#files-and-recordings) that an older chat does not have, then copies of 1,024 pixels, and ask again each time. Only what is still too large is left out: of the whole request the oldest pictures first, or the one that is the largest. A line says why, and names `vision_analyze` where that helps |
 | The provider refuses a PDF, a recording or a video, or the request is too large or too long since one came (`refused_files.dart`) | Ask again without the newest one, then without the others: of the kinds that its words name, else of those that no answer came after. Only when it then answers, a note takes their place for good, which names `pdf` to an agent that has it; otherwise they stay in the chat. One that is too large goes at once |
 | Cut off at the output limit | Continue a text up to four times. A tool call that was cut off never runs: `fc_llm` only names it (`cutCalls`), and the model is told, four times, to make smaller calls. Then the next model is asked once, and without one the turn fails and says why |
 | The connection breaks in the middle of the answer | Continue up to four times. What the model then repeats of the last 300 characters, 32 or more, is left out, and otherwise the rest begins on a new line where two words would stick together (`AnswerSeam`). The row keeps what was shown as its text and what the model wrote as its `api_content` |
@@ -250,8 +251,8 @@ The app also runs open models itself, with LiteRT-LM on both platforms, on the g
 one answers. All that is said above is true of them, except:
 
 - **Pictures.** A model whose file has the part for them (`OpenModelFile.seesImages`, of ours Gemma 4 E2B and E4B) looks at the
-  newest two JPEG or PNG pictures the user sent; the engine gets their files. Older ones, other formats and pictures that a
-  tool returned are only named to it.
+  newest two pictures the user sent, as JPEG or PNG; the engine gets their files. Older ones and pictures that a tool returned are
+  only named to it.
 - **Which ones** (`open_model_file.dart`): a fixed list, each pinned to a revision and a checksum at Hugging Face. A phone is offered those
   that its memory is enough for. The number of bytes in the list is a little below what a phone is sold with, because the system
   reports less.
@@ -298,13 +299,20 @@ file is missing.
 |---|---|
 | Text, source code, tables, mail, calendar and contact files | The text, up to 15 % of the context window or 25,000 tokens for all files together, and where to read on |
 | Office files (docx, xlsx, xls, pptx, odt, ods, odp, epub, rtf) | Their text, in the same way |
-| Pictures, PDF files, videos | The file, if the model and its provider take it. If not, a line that names the tool to open it with |
+| Pictures | A JPEG copy of at most 2,048 pixels of those with more than 1 MB, and of those in a format that the model or most models do not read, such as HEIC. Small ones and moving GIFs go as they are |
+| PDF files, videos | The file, if the model and its provider take it. If not, a line that names the tool to open it with |
 | Voice notes and other recordings | The sound, if the model hears. If not, what is said in it |
 | Anything else | Its name, kind and size |
 
 Outside groups, a copy lies in `attachments/` of the workspace, under a name that
 follows from the content. It is made again when a tool names it, and deleted when no
 message refers to it any more.
+
+The copy of a picture is made by the phone (`HostServices.copyPicture`), once, before the first request that has the picture; the same
+holds for pictures that tools return. It lies in `media/` and is named inside the record of the message, so it lives as long as the
+original, and each request repeats the same bytes. People, `attachments/` and tools have the original. The program for a computer
+makes no copies: the model is told which format it cannot see and to ask for a JPEG, and not to look with a tool that could not show
+it either.
 
 What the author of a message spoke, a *voice note*, becomes the text of the message:
 the model, the search and all clients see it there. Every other recording and every

@@ -14,6 +14,7 @@ import 'package:fc_runtime/src/engine/sessions.dart';
 import 'package:fc_runtime/src/engine/subagents.dart';
 import 'package:fc_runtime/src/kernel/kernel.dart';
 import 'package:fc_runtime/src/services/files/local_storage.dart';
+import 'package:fc_runtime/src/services/media/local_media.dart';
 import 'package:fc_runtime/src/store/state_store.dart';
 import 'package:fc_runtime/testing.dart';
 import 'package:http/http.dart' show Response;
@@ -44,9 +45,14 @@ const EngineTimings _fast = EngineTimings(
 
 /// The turn engine with everything around it made of fakes.
 final class TestEngine {
-  TestEngine._(this.store, {FakeLlm? llm, ManualClock? clock, int seed = 1})
-    : llm = llm ?? FakeLlm(),
-      clock = clock ?? ManualClock() {
+  TestEngine._(
+    this.store, {
+    FakeLlm? llm,
+    ManualClock? clock,
+    int seed = 1,
+    String home = '/data',
+  }) : llm = llm ?? FakeLlm(),
+       clock = clock ?? ManualClock() {
     kernel = Kernel(
       identity: RuntimeIdentity(
         installId: 'install',
@@ -56,7 +62,7 @@ final class TestEngine {
             .epoch,
         version: '2.0.0',
         startedAt: this.clock.now(),
-        home: '/data',
+        home: home,
       ),
       store: store,
       host: host,
@@ -76,7 +82,8 @@ final class TestEngine {
       ..sessions = sessions = LocalSessions(kernel)
       ..prompts = prompts = LocalPrompts(kernel)
       ..subagents = subagents = LocalSubagents(kernel)
-      ..calls = LocalCalls(kernel);
+      ..calls = LocalCalls(kernel)
+      ..media = LocalMedia(kernel);
     interactions = LocalInteractions(kernel);
     kernel
       ..interactions = interactions
@@ -99,6 +106,7 @@ final class TestEngine {
       llm: llm,
       clock: clock,
       seed: seed,
+      home: home ?? '/data',
     );
     engine.toolBox.tools.addAll(tools);
     if (isStarted) engine.prompts.start();

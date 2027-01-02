@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart'
@@ -71,6 +72,14 @@ final class _Heard {
   const _Heard(this.text);
 
   final String? text;
+}
+
+/// A picture as a model gets it. Null when the phone cannot make one.
+@immutable
+final class _Copied {
+  const _Copied(this.jpeg);
+
+  final Uint8List? jpeg;
 }
 
 /// The sound of something said. Null when the phone could not say it.
@@ -179,6 +188,31 @@ final class HostProxy implements HostServices {
               language: language,
               cancel: cancel,
             ),
+          ),
+        ),
+      );
+
+  @override
+  Future<Uint8List?> copyPicture(
+    String path, {
+    required int maxSide,
+    CancelToken? cancel,
+  }) async {
+    final copied = await outcomeOf<_Copied>(
+      _host.watch(_copyPicture(path, maxSide)),
+      cancel: cancel,
+    );
+    return copied.jpeg;
+  }
+
+  static Stream<Object> Function(HostServices host) _copyPicture(
+    String path,
+    int maxSide,
+  ) =>
+      (host) => cancellable(
+        (cancel, emit) async => emit(
+          _Copied(
+            await host.copyPicture(path, maxSide: maxSide, cancel: cancel),
           ),
         ),
       );

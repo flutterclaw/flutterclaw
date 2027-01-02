@@ -57,8 +57,9 @@ Future<MediaPart> loadImage(
   Kernel kernel,
   SafeHttp http,
   String source,
-  ToolContext context,
-) async {
+  ToolContext context, {
+  int maxFileBytes = _maxBytes,
+}) async {
   final path = source.trim();
   final List<int> bytes;
   final String name;
@@ -84,7 +85,7 @@ Future<MediaPart> loadImage(
     if (!files.exists(resolved)) {
       throw ToolFailure('${files.relative(resolved)} does not exist.');
     }
-    bytes = files.read(resolved, maxBytes: _maxBytes);
+    bytes = files.read(resolved, maxBytes: maxFileBytes);
     name = files.relative(resolved).split('/').last;
   }
   final type = sniffImage(bytes);

@@ -18,6 +18,7 @@ import 'step.dart';
 import 'texts.dart';
 import 'thinking/asked_effort.dart';
 import 'turn.dart';
+import 'turn_pictures.dart';
 
 final Logger _log = Logger('fc.engine.model');
 
@@ -34,6 +35,7 @@ final class ModelStep {
   late final AnswerRows _rows = AnswerRows(_turn);
   late final RefusedFiles _files = RefusedFiles(_turn);
   late final EmptyAnswers _empty = EmptyAnswers(_turn, _rows, _compactor);
+  late final TurnPictures _pictures = TurnPictures(_turn);
 
   int _continuations = 0;
   int _cutCallAnswers = 0;
@@ -68,6 +70,7 @@ final class ModelStep {
     final info = kernel.models.info(turn.models.first);
     // The model of a call answers with its own voice and effort.
     turn.askedEffort = turn.exchange == null ? askedEffort(turn, info) : null;
+    await _pictures.copyNew();
     final token = turn.lease.guard(turn.cancel);
     turn.interruptibleCall = token;
     final CallResult result;
@@ -153,14 +156,22 @@ final class ModelStep {
     }
     final message = result.error.message;
     switch (failure) {
+      // Nothing is lost with a copy, so it comes before all that is left out.
+      case LlmFailure.payloadTooLarge
+          when _freshStart(await _pictures.copyOriginals()):
       // There was room until the newest files came. No summary makes up for a
       // PDF with hundreds of pages.
       case LlmFailure.contextOverflow || LlmFailure.payloadTooLarge
           when _files.dropTooLarge(onlyNew: true):
-      case LlmFailure.payloadTooLarge ||
-              LlmFailure.imageTooLarge ||
-              LlmFailure.imageCorrupt
-          when _omitMedia():
+      case LlmFailure.payloadTooLarge
+          when _freshStart(await _pictures.copySmaller()) ||
+              _freshStart(_pictures.leaveOut()) ||
+              _files.dropTooLarge():
+      case LlmFailure.imageTooLarge
+          when _freshStart(await _pictures.copyOriginals(isAboutOne: true)) ||
+              _freshStart(await _pictures.copySmaller()) ||
+              _freshStart(_pictures.leaveOut(isAboutOne: true)):
+      case LlmFailure.imageCorrupt when _omitMedia():
       case LlmFailure.imageRefused
           when _omitRefusedPictures() || _files.leaveOut():
       case LlmFailure.contextOverflow || LlmFailure.payloadTooLarge
@@ -202,6 +213,13 @@ final class ModelStep {
     if (_hasOmittedMedia) return false;
     _hasOmittedMedia = true;
     return omitMedia(_turn.kernel.store, _turn.sessionId);
+  }
+
+  /// Files that were left out on trial come back when the request [hasChanged]
+  /// in another way.
+  bool _freshStart(bool hasChanged) {
+    if (hasChanged) _files.bringBack();
+    return hasChanged;
   }
 
   static final RegExp _aboutPictures = RegExp(

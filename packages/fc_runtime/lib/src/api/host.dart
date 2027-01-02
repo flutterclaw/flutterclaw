@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart' show PhoneModel;
@@ -39,6 +40,15 @@ abstract interface class HostServices {
     String path, {
     required String mimeType,
     String? language,
+    CancelToken? cancel,
+  });
+
+  /// The picture in the file at [path] as a JPEG for a model: upright, and with
+  /// [maxSide] pixels at most on its longer side. Of a moving one it is the
+  /// first picture. Null when the phone cannot read it, and when [cancel] fires.
+  Future<Uint8List?> copyPicture(
+    String path, {
+    required int maxSide,
     CancelToken? cancel,
   });
 

@@ -126,6 +126,11 @@ internal class DeviceApi(
         }
     }
 
+    override suspend fun copyPicture(path: String, maxSize: Long, quality: Long): ByteArray? =
+        withContext(Dispatchers.IO) {
+            reporting { photos.copy(path, maxSize.toInt(), quality.toInt()) }
+        }
+
     // endregion
     // region Motion
 

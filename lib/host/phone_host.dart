@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io' show Directory;
+import 'dart:typed_data';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:fc_client/fc_client.dart'
@@ -379,6 +380,22 @@ final class PhoneHost implements HostServices {
     // The agent hears of it, but only the owner can do something about it.
     _preferences.hasMissedVoice.value = said == null;
     return said;
+  }
+
+  @override
+  Future<Uint8List?> copyPicture(
+    String path, {
+    required int maxSide,
+    CancelToken? cancel,
+  }) async {
+    if (cancel?.isCancelled ?? false) return null;
+    try {
+      final copy = await _native.device.copyPicture(path, maxSize: maxSide);
+      return cancel?.isCancelled ?? false ? null : copy;
+    } on NativeException catch (error) {
+      _log.info('The phone made no copy of a picture: $error');
+      return null;
+    }
   }
 
   Future<void> _giveUp(String recording) async {

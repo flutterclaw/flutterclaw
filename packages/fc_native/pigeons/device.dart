@@ -235,6 +235,11 @@ abstract class DeviceHostApi {
   @async
   List<PhotoData> latestPhotos(int limit, int maxSize, int quality);
 
+  /// The picture in the file at [path] as a JPEG, upright and with [maxSize]
+  /// pixels at most on its longer side. Null when the system cannot read it.
+  @async
+  Uint8List? copyPicture(String path, int maxSize, int quality);
+
   @async
   DevicePermission motionPermission();
 

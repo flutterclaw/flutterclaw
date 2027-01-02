@@ -61,6 +61,14 @@ final class HeadlessHost implements HostServices {
     CancelToken? cancel,
   }) async => null;
 
+  /// Nothing in plain Dart reads the formats of cameras.
+  @override
+  Future<Uint8List?> copyPicture(
+    String path, {
+    required int maxSide,
+    CancelToken? cancel,
+  }) async => null;
+
   @override
   Phrases get phrases => const Phrases();
 

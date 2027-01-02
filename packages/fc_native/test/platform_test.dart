@@ -46,6 +46,7 @@ void main() {
         DevicePermission.unsupported,
       );
       expect(await native.notices.permission(), NoticePermission.denied);
+      expect(await native.device.copyPicture('/a.jpg', maxSize: 9), isNull);
       expect(await native.hearing.transcribe('/a.ogg'), isNull);
       await native.hearing.cancel('/a.ogg');
       expect(await native.hearing.playable('/a.ogg'), '/a.ogg');
