@@ -2,6 +2,7 @@ import 'package:logging/logging.dart';
 import 'package:meta/meta.dart';
 
 import 'admission_store.dart';
+import 'asked_run_store.dart';
 import 'attachment_store.dart';
 import 'chat_reminder_store.dart';
 import 'codec.dart';
@@ -38,6 +39,7 @@ final class StateStore {
       deliveries = DeliveryStore(_db, codec),
       cron = CronStore(_db),
       chatReminders = ChatReminderStore(_db),
+      askedRuns = AskedRunStore(_db),
       cronEvents = CronEventStore(_db),
       rules = RuleStore(_db),
       usage = UsageStore(_db),
@@ -78,6 +80,7 @@ final class StateStore {
   final DeliveryStore deliveries;
   final CronStore cron;
   final ChatReminderStore chatReminders;
+  final AskedRunStore askedRuns;
   final CronEventStore cronEvents;
   final RuleStore rules;
   final UsageStore usage;

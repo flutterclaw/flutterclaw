@@ -146,6 +146,28 @@ INSERT INTO session_admissions (
         detail: 'No admission "$id".',
       ));
 
+  /// Where the answer of the turn that runs in [sessionId] goes besides the
+  /// session itself.
+  DeliveryTarget? deliverNowIn(String sessionId) {
+    final running = open(sessionId)
+        .where((admission) => admission.status == AdmissionStatus.started)
+        .firstOrNull;
+    return running == null ? null : promptOf(running.id).deliver;
+  }
+
+  /// How many prompts whose id begins with [prefix] came into [sessionId] since
+  /// anybody wrote there.
+  int countSinceWritten(String sessionId, String prefix) => _db
+      .selectOne(
+        'SELECT COUNT(*) AS n FROM session_admissions '
+        'WHERE target_session_id = ?1 AND substr(request_id, 1, ?3) = ?2 '
+        'AND seq > COALESCE((SELECT MAX(seq) FROM session_admissions '
+        'WHERE target_session_id = ?1 '
+        "AND json_extract(payload_json, '\$.hidden') IS NULL), 0)",
+        [sessionId, prefix, prefix.length],
+      )!
+      .integer('n');
+
   /// Everybody who wrote in [sessionId], the latest last, with the rights they
   /// had with their latest prompt.
   List<Principal> speakersOf(String sessionId) => [

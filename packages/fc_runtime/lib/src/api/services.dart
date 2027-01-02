@@ -147,12 +147,14 @@ abstract interface class CronService {
   Future<void> delete(String id);
 
   /// Runs the job now, besides its schedule. The same [requestId] never runs it
-  /// twice. Refused with `session_busy` while another run is going on.
+  /// twice. Refused with `session_busy` while another run is going on. [asker] is
+  /// told when it goes wrong, and otherwise with the next message there.
   Future<CronRun> trigger(
     String id, {
     required String requestId,
     String? extraPrompt,
     required Principal by,
+    RunAsker? asker,
   });
 
   /// Stops the run that is going on. Completes when it has ended, as

@@ -60,17 +60,10 @@ final class JobWatch {
   bool get isFull => _jobs.unheard.length >= mostAtOnce;
 
   /// Who is told when a command ends that is started now.
-  JobNotice noticeFor(ToolContext context) {
-    final admissions = _kernel.store.admissions;
-    final running = admissions
-        .open(context.sessionId!)
-        .where((admission) => admission.status == AdmissionStatus.started)
-        .firstOrNull;
-    return JobNotice(
-      by: context.principal,
-      deliver: running == null ? null : admissions.promptOf(running.id).deliver,
-    );
-  }
+  JobNotice noticeFor(ToolContext context) => JobNotice(
+    by: context.principal,
+    deliver: _kernel.store.admissions.deliverNowIn(context.sessionId!),
+  );
 
   /// Goes on with what the last process waited for.
   void start() => _jobs.unheard.forEach(watch);

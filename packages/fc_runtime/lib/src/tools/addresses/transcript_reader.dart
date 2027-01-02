@@ -61,7 +61,9 @@ final class TranscriptReader {
           _find(row.text, (url) => _give(url, isOfPeople: true));
         }
         for (final (source, text) in _partsOfOthers(row.apiText ?? '')) {
-          if (source != sentBeforeSource) _find(text, _give);
+          if (source != sentBeforeSource && source != routineRunSource) {
+            _find(text, _give);
+          }
         }
     }
   }

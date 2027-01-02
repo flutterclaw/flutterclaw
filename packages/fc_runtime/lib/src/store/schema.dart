@@ -5,7 +5,7 @@
 /// Where a column means the same as in the `state.db` of Hermes, it has the
 /// same name.
 const List<List<String>> migrations = [
-  _v1, _v2, _v3, _v4, _v5, _v6, _v7, _v8, _v9, //
+  _v1, _v2, _v3, _v4, _v5, _v6, _v7, _v8, _v9, _v10, //
 ];
 
 const List<String> _v1 = [
@@ -528,4 +528,13 @@ const List<String> _v9 = [
 UPDATE sessions SET last_read_at = last_reply_at
   WHERE marked_unread = 0 AND last_reply_at > COALESCE(last_read_at, 0)
   AND source IN ('whatsapp', 'telegram', 'signal', 'discord', 'slack')''',
+];
+
+/// The conversation that started a run by hand and wants to hear how it went,
+/// until it has.
+const List<String> _v10 = [
+  'ALTER TABLE cron_runs ADD COLUMN asked_in TEXT',
+  'ALTER TABLE cron_runs ADD COLUMN asked_json TEXT',
+  'CREATE INDEX cron_runs_asked ON cron_runs(asked_in) '
+      'WHERE asked_in IS NOT NULL',
 ];

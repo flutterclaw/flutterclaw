@@ -46,6 +46,10 @@ bool hasUnsureAuthor(String apiText) => apiText.contains(unsureAuthorOpening);
 /// counts as given by nobody.
 const String sentBeforeSource = 'sent-to-this-chat';
 
+/// Where the words come from that a routine has left when it was started from a
+/// conversation. They count like [sentBeforeSource].
+const String routineRunSource = 'routine-run';
+
 /// How [unsureAuthor] begins.
 const String unsureAuthorOpening = '$untrustedOpening"$_unsure">';
 const String _unsure = 'unsure-author';

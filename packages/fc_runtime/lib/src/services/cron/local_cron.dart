@@ -32,6 +32,7 @@ import 'cron_trouble.dart';
 import 'cron_zone.dart';
 import 'earlier_runs.dart';
 import 'local_cron_triggers.dart';
+import 'run_reports.dart';
 import 'schedule_times.dart';
 import 'unsent_answers.dart';
 
@@ -75,6 +76,7 @@ final class LocalCron implements CronService, CronTriggerHost {
     },
   );
   late final UnsentAnswers _unsent = UnsentAnswers(_kernel);
+  late final RunReports _reports = RunReports(_kernel, _unsent);
   late final ChatReminders _reminders = ChatReminders(_kernel, onChanged: _arm);
   final List<StreamSubscription<void>> _subscriptions = [];
   bool _isStarted = false;
@@ -106,13 +108,19 @@ final class LocalCron implements CronService, CronTriggerHost {
       )
       ..add(
         _kernel.events.stream.listen((event) {
-          if (event case CatalogChanged(catalog: Catalog.config)) {
-            triggers.configChanged();
-            _tick();
+          switch (event) {
+            case CatalogChanged(catalog: Catalog.config):
+              triggers.configChanged();
+              _tick();
+            // A run is over, or something became of its answer.
+            case CatalogChanged(catalog: Catalog.cron):
+              _reports.tell();
+            default:
           }
         }),
       );
     _runs.start();
+    _reports.start();
     if (_kernel.store.isCopy) {
       skipPast(_kernel, this, onEvent: triggers.skipPast);
       _reminders.skipPast();
@@ -302,6 +310,7 @@ final class LocalCron implements CronService, CronTriggerHost {
     required String requestId,
     String? extraPrompt,
     required Principal by,
+    RunAsker? asker,
   }) async {
     checkMayManageJobs(by);
     final job = _require(id);
@@ -315,14 +324,19 @@ final class LocalCron implements CronService, CronTriggerHost {
       );
     }
     final now = _kernel.now;
-    final run = _kernel.store.cron.beginRun(
-      id: randomHex(8),
-      jobId: id,
-      requestId: key,
-      scheduledFor: now,
-      now: now,
-      isManual: true,
-    )!;
+    final store = _kernel.store;
+    final run = store.transaction(() {
+      final run = store.cron.beginRun(
+        id: randomHex(8),
+        jobId: id,
+        requestId: key,
+        scheduledFor: now,
+        now: now,
+        isManual: true,
+      )!;
+      if (asker != null) store.askedRuns.note(run.id, asker);
+      return run;
+    });
     changed(job);
     _runs.launch(job, run, extraPrompt: extraPrompt);
     return run;

@@ -5,6 +5,7 @@ import 'package:meta/meta.dart';
 import 'channel.dart';
 import 'cron_trigger.dart';
 import 'energy.dart';
+import 'principal.dart';
 import 'prompt.dart';
 
 export 'cron_trigger.dart';
@@ -344,6 +345,16 @@ final class CronRun {
 
   /// See `CronJob.unreadCount`.
   final bool isUnread;
+}
+
+/// The conversation that started a run and hears how it went, in the name of
+/// whoever asked there and with the answer at the same place.
+final class RunAsker {
+  const RunAsker({required this.sessionId, required this.by, this.deliver});
+
+  final String sessionId;
+  final Principal by;
+  final DeliveryTarget? deliver;
 }
 
 /// That the messenger for the answer of a run does not have it, or that nobody

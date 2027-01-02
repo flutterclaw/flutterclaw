@@ -6,6 +6,7 @@ import '../api/prompt.dart';
 import '../api/session.dart';
 import '../attachments/file_notes.dart';
 import '../kernel/kernel.dart';
+import '../services/cron/run_reports.dart';
 import '../store/message_store.dart';
 import '../tools/pipeline/untrusted.dart';
 import 'local_time.dart';
@@ -51,6 +52,8 @@ MessageDraft userMessage(
           messageId: prompt.externalId,
           room: isForSmall ? 1500 : 4000,
         ),
+      if (!prompt.isHidden && by.surface != Surface.scheduled)
+        ?runsBefore(kernel, session: session, by: by),
       if (prompt.context?.trim() case final context? when context.isNotEmpty)
         // Text of others in it, such as the message being quoted, is wrapped by
         // whoever wrote it, and the tools find it there.

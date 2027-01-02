@@ -8,6 +8,7 @@ import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../../mcp/mcp_moved_routines.dart';
 import '../../services/cron/cron_notices.dart' show tellSwitchedByRun;
+import '../../services/cron/run_reports.dart';
 import '../../services/cron/trigger_text.dart';
 import '../policy/surface_resolver.dart' show everyToolset, originOf;
 import '../text_window.dart';
@@ -510,17 +511,27 @@ final class CronjobTool extends Tool
           summary: context.say('Deleted: {name}', {'name': job.name}),
         );
       case 'run':
+        final asker = RunReports.askerOf(_kernel, context);
+        final isTold =
+            asker != null && RunReports.leftFor(_kernel, asker.sessionId) > 0;
         final run = await _kernel.cron.trigger(
           id,
           requestId: context.callId ?? newUuidHex(),
           extraPrompt: arguments.text('prompt'),
           by: context.principal,
+          asker: asker,
         );
         return ToolResult(
           text:
               'The routine "${job.name}" runs in the background now '
               '(${run.status}). Its answer is delivered as usual; do not wait '
-              'for it.',
+              'for it.'
+              '${isTold
+                  ? ' You are told here when it fails or its result does not arrive, so end '
+                        'your turn after you have said that it runs.'
+                  : asker != null
+                  ? ' You hear how it went only with the next message of the user.'
+                  : ''}',
           summary: context.say('Started: {name}', {'name': job.name}),
         );
       case 'stop':

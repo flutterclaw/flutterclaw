@@ -1201,6 +1201,16 @@ run and is never over. In the protocols it is described in
 `ToolCatalog.allowInRoutine` lets a job use a tool. For a tool that is allowed by names, `only` says
 which name.
 
+### A run that was started in a chat
+
+`cronjob_manage` with `run` notes in the transaction that begins the run which conversation asked, and for whom (`RunAsker`). When
+the run fails, is cut short or its result does not arrive, `RunReports` puts a hidden prompt into that conversation, so that the
+agent can correct the routine at once. Its submission id is made of the id of the run, so it is told once, also over a restart.
+Each is a turn nobody has typed: after three of them without a word of the user the rest waits. What waits, a good run and one that
+the user has stopped are told with the next message of whoever asked, before it and for the model only (`runsBefore`).
+What a run has left after it read text of others stays such text. Nobody hears of runs that a routine, one of its helpers, *Run now* or
+another client has started.
+
 ### What a chat knows of it
 
 A routine writes into a chat whose conversation has no trace of it, and so does `send_message` from somewhere else. So the

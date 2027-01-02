@@ -100,6 +100,9 @@ CronJob planWaiting(Kernel kernel, CronJob job) {
         hasTold: EarlierRuns.hasTold(kernel, run, result.status),
       )
       ..setFailureStreak(job.id, settled.streak);
+    if (result.status == CronResult.interrupted && !result.isCutOff) {
+      kernel.store.askedRuns.keepQuiet(run.id);
+    }
     if (settled.isRetry) kernel.store.cronEvents.giveBack(run.id);
     if (result.isSuccess) tellFollowers(kernel, job, run, result.text);
     final saved = cron.save(
