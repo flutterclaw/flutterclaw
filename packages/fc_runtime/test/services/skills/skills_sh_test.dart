@@ -97,6 +97,13 @@ void main() {
     });
   });
 
+  test('one that the hub finds suspicious is installed turned off', () async {
+    serveEntry(status: 'suspicious');
+    final info = await f.skills.install('default', reference);
+    expect(info.isEnabled, isFalse);
+    expect(info.warnings.single, 'ClawHub finds this skill suspicious.');
+  });
+
   group('one that the hub does not know', () {
     test('is a skill of the repository, found by its name', () async {
       serveZip('HEAD', {

@@ -146,7 +146,7 @@ final class SkillHubTool extends Tool
       else ...[
         say('The check found this, so it will be installed turned off:'),
         for (final finding in preview.findings.take(8))
-          oneLine(finding.tell(say), 200),
+          oneLine(finding.tell(say), 400),
       ],
       if (preview.description.isNotEmpty)
         say('Its author says: {text}', {

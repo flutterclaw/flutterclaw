@@ -365,7 +365,7 @@ final class LocalSkills implements SkillEditor {
       sourceUrl: download.sourceUrl,
       files: files.length,
       hasScripts: files.keys.any((file) => file.startsWith('scripts/')),
-      findings: scanSkill(files),
+      findings: [...download.warnings, ...scanSkill(files)],
       hash: download.package.hash,
     );
   }
@@ -453,7 +453,10 @@ final class LocalSkills implements SkillEditor {
       if (left.existsSync()) left.deleteSync(recursive: true);
     }
     _library.forget(directory);
-    final findings = scanSkill(download.package.files);
+    final findings = [
+      ...download.warnings,
+      ...scanSkill(download.package.files),
+    ];
     SkillStateFile(root).update(
       name,
       (record) => SkillRecord(

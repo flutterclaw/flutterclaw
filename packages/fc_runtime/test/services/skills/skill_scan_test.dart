@@ -10,6 +10,21 @@ List<String> found(String text, {String file = 'SKILL.md'}) => [
 ];
 
 void main() {
+  test('findings are kept, also those without the words of a hub', () {
+    for (final finding in [
+      const SkillFinding('a.md', 'mining'),
+      SkillFinding.ofHub('x' * 400),
+    ]) {
+      expect(SkillFinding.fromJson(finding.toJson()), finding);
+    }
+    expect(const SkillFinding('a.md', 'mining').toJson(), {
+      'file': 'a.md',
+      'threat': 'mining',
+    });
+    expect(SkillFinding.ofHub('x' * 400).says, hasLength(300));
+    expect(SkillFinding.ofHub(' \n').says, isNull);
+  });
+
   group('finds', () {
     const harmful = {
       'runs_download': [

@@ -18,6 +18,7 @@ import 'skill_http.dart';
 import 'skill_hub_account.dart';
 import 'skill_package.dart';
 import 'skill_reference.dart';
+import 'skill_scan.dart';
 
 /// A downloaded skill and where it came from.
 @immutable
@@ -29,6 +30,7 @@ final class SkillDownload {
     required this.revision,
     required this.fallbackName,
     this.repository,
+    this.warnings = const [],
   });
 
   final SkillPackage package;
@@ -41,6 +43,9 @@ final class SkillDownload {
 
   /// The repository at GitHub that has the files, as `owner/repo`.
   final String? repository;
+
+  /// What the hub has against it.
+  final List<SkillFinding> warnings;
 }
 
 /// Finds and downloads skills from ClawHub and GitHub.
@@ -154,7 +159,7 @@ final class SkillDownloads {
         oneLine(install.text('message') ?? 'The hub refuses this skill.'),
       );
     }
-    await _checkVerdict(base, query);
+    final warnings = await _verdictOf(base, query);
 
     final sourceUrl = _hub
         .replace(pathSegments: [?skill.owner, skill.slug])
@@ -165,6 +170,7 @@ final class SkillDownloads {
         reference: '$skill',
         sourceUrl: sourceUrl,
         fallbackName: skill.slug,
+        warnings: warnings,
       );
     }
     final archive = install.object('archive');
@@ -186,6 +192,7 @@ final class SkillDownloads {
       sourceUrl: sourceUrl,
       revision: version,
       fallbackName: skill.slug,
+      warnings: warnings,
     );
   }
 
@@ -206,8 +213,9 @@ final class SkillDownloads {
         name: skill.slug,
       );
     }
-    final status = known.object('clawhubScan')?.text('status');
-    if (status != 'clean') {
+    final scan = known.object('clawhubScan');
+    final status = scan?.text('status');
+    if (!const {'clean', _suspicious}.contains(status)) {
       throw downloadFailed(
         'The hub has not found this skill to be clean'
         '${status == null ? '' : ' (${oneLine(status)})'}.',
@@ -235,6 +243,9 @@ final class SkillDownloads {
           .replace(pathSegments: ['skills-sh', ...address])
           .toString(),
       fallbackName: skill.slug,
+      warnings: [
+        if (status == _suspicious) SkillFinding.ofHub(scan?.text('summary')),
+      ],
     );
   }
 
@@ -244,6 +255,7 @@ final class SkillDownloads {
     required String reference,
     required String sourceUrl,
     required String fallbackName,
+    required List<SkillFinding> warnings,
   }) async {
     final [owner, repo] = switch (github.str('repo')?.split('/')) {
       [final owner, final repo] => [owner, repo],
@@ -266,25 +278,44 @@ final class SkillDownloads {
       sourceUrl: sourceUrl,
       revision: source.revision,
       fallbackName: fallbackName,
+      warnings: warnings,
       repository: source.repository,
     );
   }
 
-  /// Asks the hub whether its own review found the skill to be harmful.
-  Future<void> _checkVerdict(String base, Map<String, String> query) async {
+  static const String _suspicious = 'suspicious';
+
+  /// What the review of the hub has found. A harmful skill is refused, and so is
+  /// one about which the hub has not decided. One that it calls suspicious is
+  /// often no attack, so the user decides: this is then a finding, as of our own
+  /// check.
+  Future<List<SkillFinding>> _verdictOf(
+    String base,
+    Map<String, String> query,
+  ) async {
     final JsonMap verdict;
     try {
       verdict = await _http.askHub('$base/verify', query);
     } on RuntimeRefusal catch (refusal) {
       // Skills without a review have no such page.
-      if (refusal.reason == RefusalReason.notFound) return;
+      if (refusal.reason == RefusalReason.notFound) return const [];
       rethrow;
     }
-    if (verdict.str('decision') != 'fail') return;
-    final reasons = verdict.strings('reasons').map(oneLine).join(', ');
+    final isFailed = verdict.str('decision') == 'fail';
+    if (!isFailed && (verdict.boolean('ok') ?? true)) return const [];
+    final security = verdict.object('security');
+    final reasons = verdict.strings('reasons').map(oneLine);
+    // Any other reason, such as a block by a moderator, weighs more.
+    if (isFailed &&
+        security?.text('status') == _suspicious &&
+        reasons.every(
+          const {'security.status_not_clean', 'card.missing'}.contains,
+        )) {
+      return [SkillFinding.ofHub(security?.text('summary'))];
+    }
     throw downloadFailed(
       'The hub classifies this skill as unsafe'
-      '${reasons.isEmpty ? '' : ' ($reasons)'}.',
+      '${reasons.isEmpty ? '' : ' (${reasons.join(', ')})'}.',
     );
   }
 

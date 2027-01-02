@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:fc_core/fc_core.dart';
 import 'package:meta/meta.dart';
 
+import '../shared/text.dart';
 import '../shared/threat_scan.dart';
 import 'hidden_code.dart';
 import 'skill_patterns.dart';
@@ -13,27 +14,58 @@ import 'skill_patterns.dart';
 /// read it.
 @immutable
 final class SkillFinding {
-  const SkillFinding(this.file, this.threat);
+  const SkillFinding(this.file, this.threat, {this.says});
+
+  /// The hub warns about the skill. [summary] is how it explains that.
+  factory SkillFinding.ofHub(String? summary) {
+    // It quotes the skill, so it must not get out of its quotation marks or
+    // pass for a remark of the app.
+    final text = oneLine(
+      (summary ?? '').replaceAll(RegExp(r'["“”„«»\[\]]'), "'"),
+    );
+    return SkillFinding(
+      'SKILL.md',
+      _ofHub,
+      says: text.isEmpty ? null : shorten(text, 300),
+    );
+  }
+
+  static const String _ofHub = 'hub_suspicious';
 
   static SkillFinding? fromJson(JsonMap json) =>
       switch ((json.str('file'), json.str('threat'))) {
-        (final file?, final threat?) => SkillFinding(file, threat),
+        (final file?, final threat?) => SkillFinding(
+          file,
+          threat,
+          says: json.text('says'),
+        ),
         _ => null,
       };
 
   /// Relative to the skill.
   final String file;
 
-  /// One of `scanForThreats`, or of [scanSkill] itself.
+  /// One of `scanForThreats`, of [scanSkill] itself, or the warning of the hub.
   final String threat;
 
-  JsonMap toJson() => {'file': file, 'threat': threat};
+  /// What the hub says about it, in its words.
+  final String? says;
+
+  JsonMap toJson() =>
+      withoutNulls({'file': file, 'threat': threat, 'says': says});
 
   /// A sentence for the user. The name of the file comes from whoever made the
   /// skill.
   String tell(Phrases say) {
     final values = {'file': file};
     return switch (threat) {
+      _ofHub => switch (says) {
+        final text? => say(
+          'ClawHub finds this skill suspicious. It says: “{text}”',
+          {'text': text},
+        ),
+        null => say('ClawHub finds this skill suspicious.'),
+      },
       'binary' => say('{file} is no text and cannot be checked.', values),
       'invisible_characters' => say(
         '{file} contains invisible characters.',
@@ -125,10 +157,13 @@ final class SkillFinding {
 
   @override
   bool operator ==(Object other) =>
-      other is SkillFinding && other.file == file && other.threat == threat;
+      other is SkillFinding &&
+      other.file == file &&
+      other.threat == threat &&
+      other.says == says;
 
   @override
-  int get hashCode => Object.hash(file, threat);
+  int get hashCode => Object.hash(file, threat, says);
 
   @override
   String toString() => '$file: $threat';

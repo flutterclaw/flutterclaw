@@ -920,6 +920,11 @@ in, in a header or as the user of a request, is none of them.
 It finds the careless ones and proves nothing about the others. What it found stays with
 the skill, also when it is deleted and taken back.
 
+The review of ClawHub counts as well (`SkillDownloads._verdictOf`). What it calls malicious, what a moderator has
+blocked and what it has not decided about is refused. What it calls suspicious is often no attack, such as
+a skill that keeps bookings in plain files: that is a finding like those of our own check, with the
+explanation of the hub, which is shortened and stands in quotation marks as the words of somebody else.
+
 Repositories that are known for harmful skills are refused before anything is fetched from
 them, whatever the user says, and what is installed from one is off for good: the agent
 cannot read it, and its page says what to do (`revoked_skills.dart`). The list is that of Hermes. One comes with the app;
@@ -929,7 +934,7 @@ an answer the lists that are there count. Skills that ClawHub keeps itself name 
 repository, so for them the verdict of the hub counts.
 
 ClawHub also lists skills of skills.sh, which are at GitHub. The hub names the folder and the
-commit it has looked at, and that commit is installed, if its verdict is `clean`
+commit it has looked at, and that commit is installed, if its verdict allows it
 (`SkillDownloads._fromSkillsSh`). One the hub does not know is a skill of its repository like any
 other: it is found by the name of its folder if there is only one, and never replaces one that
 the hub has looked at. What the app could not install is not in the list.
