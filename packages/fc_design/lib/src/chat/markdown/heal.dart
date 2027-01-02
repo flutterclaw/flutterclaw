@@ -1,3 +1,5 @@
+import 'emphasis.dart';
+
 /// The target of a link whose address has not arrived yet.
 const pendingLink = 'fc:pending';
 
@@ -287,7 +289,7 @@ bool _closesAll(List<({String marker, int at})> open, String char, int run) {
 }
 
 /// Opens or closes emphasis for the run of markers from [start] to [end], by the
-/// flanking rules of CommonMark.
+/// flanking rules of CommonMark and [looseFlanks].
 void _emphasis(
   List<({String marker, int at})> open,
   String text,
@@ -305,14 +307,22 @@ void _emphasis(
       !spaceAfter && (!punctuationAfter || spaceBefore || punctuationBefore);
   final right =
       !spaceBefore && (!punctuationBefore || spaceAfter || punctuationAfter);
-  final canOpen = left && (char != '_' || !right || punctuationBefore);
+  final loose = char == '_'
+      ? (opens: false, closes: false)
+      : looseFlanks(text, start, end);
+  final canOpen =
+      loose.opens || left && (char != '_' || !right || punctuationBefore);
   final canClose = right && (char != '_' || !left || punctuationAfter);
 
   var rest = end - start;
-  if (canClose) {
+  if (canClose || loose.closes) {
     while (rest > 0) {
       final index = open.lastIndexWhere((entry) => entry.marker[0] == char);
       if (index < 0 || open[index].marker.length > rest) break;
+      // The parser does not let two signs end what one began either.
+      if (!canClose && end - start == 2 && open[index].marker.length == 1) {
+        break;
+      }
       rest -= open[index].marker.length;
       // What opened after it and never closed was text.
       open.removeRange(index, open.length);

@@ -204,14 +204,24 @@ final class _Delimiter extends _Item {
     this.count, {
     required this.canOpen,
     required this.canClose,
-  });
+  }) : run = count;
 
   final String char;
+
+  /// How many there were.
+  final int run;
 
   /// Characters not used by a pair yet; they are printed as they are.
   int count;
   final bool canOpen;
   final bool canClose;
+
+  /// Whether the text between this and [closer] can be a style. Where one of
+  /// them could both begin and end something, one sign does not go with two, so
+  /// that `**/*.dart` stays, and bold text can stand in italic text.
+  bool pairsWith(_Delimiter closer) =>
+      !(canOpen && canClose || closer.canOpen && closer.canClose) ||
+      run + closer.run != 3;
 
   /// Styles that start after this run and end before it.
   final List<TextStyleKind> opens = [];
@@ -228,14 +238,53 @@ _Delimiter _delimiter(String source, int start, int run) {
   final right =
       !isSpace(before) && (!isMark(before) || isSpace(after) || isMark(after));
   final underscore = source[start] == '_';
+  final loose = underscore || run < 2
+      ? (opens: false, closes: false)
+      : _looseFlanks(before, after);
   return _Delimiter(
     source[start],
     run,
     // An underscore inside a word, as in snake_case, is not formatting.
-    canOpen: underscore ? left && (!right || isMark(before)) : left,
-    canClose: underscore ? right && (!left || isMark(after)) : right,
+    canOpen: underscore
+        ? left && (!right || isMark(before))
+        : left || loose.opens,
+    canClose: underscore
+        ? right && (!left || isMark(after))
+        : right || loose.closes,
   );
 }
+
+/// Whether two or more signs between [before] and [after] can begin or end a
+/// style although the rule of CommonMark says no.
+///
+/// That rule tells the beginning from the end by the spaces around words, and
+/// Chinese, Japanese and Korean have none: in `**注意：**请` the second pair
+/// stands between a mark and a letter, and would begin something. Between ASCII
+/// characters this only changes what follows the mark at the end of a phrase, as
+/// in `**Note:**text`, so that `(x+1)**2` and `f(**a)` stay what they are.
+({bool opens, bool closes}) _looseFlanks(String before, String after) {
+  final around = '$before$after';
+  final isForeign = _foreign.hasMatch(around);
+  final hasSpace = before.trim().isEmpty || after.trim().isEmpty;
+  return switch ((_isWord(before), _isWord(after))) {
+    (true, false) when !hasSpace => (
+      opens: isForeign && !_closing.hasMatch(after),
+      closes: false,
+    ),
+    (false, true) when !hasSpace => (
+      opens: false,
+      closes:
+          (isForeign || _endOfPhrase.hasMatch(around)) &&
+          !_opening.hasMatch(before),
+    ),
+    _ => (opens: false, closes: false),
+  };
+}
+
+final _opening = RegExp(r'[\p{Ps}\p{Pi}]', unicode: true);
+final _closing = RegExp(r'[\p{Pe}\p{Pf}]', unicode: true);
+final _foreign = RegExp(r'[^\x00-\x7f]');
+final _endOfPhrase = RegExp(r'^(?:[:;!?]|[.,][a-zA-Z])');
 
 bool _isWord(String char) {
   final unit = char.codeUnitAt(0);
@@ -257,7 +306,8 @@ void _match(List<_Item> items) {
         final pairs = item.char == '~' || item.char == '|' ? 2 : 1;
         if (opener.char != item.char ||
             opener.count < pairs ||
-            item.count < pairs) {
+            item.count < pairs ||
+            !opener.pairsWith(item)) {
           i--;
           continue;
         }

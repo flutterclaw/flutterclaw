@@ -26,6 +26,17 @@ String open(String text) {
   return html([...document.closed, ...document.tail]);
 }
 
+/// Bold words without spaces around them, as these languages write them.
+const _unspaced = '''
+**注意：**请带雨伞。这是**“重点”**内容，**不是**别的。
+
+- **时间：**8点，*地点：**车站**和酒店*
+- **「重要」**です。**東京（とうきょう）**は晴れ、~~「雨」~~雪。
+- **서울(Seoul)**은 비가 옵니다.
+
+**Note:**text and ***注意：***请。
+''';
+
 void main() {
   testWidgets('a code for half of a character is drawn', (tester) async {
     await tester.pumpChat(
@@ -58,6 +69,43 @@ void main() {
         streaming: false,
       );
       expect(html(document.closed), contains('href="https://x.y"'));
+    });
+
+    test('bold words next to a mark need no space', () {
+      for (final (text, bold) in const [
+        ('**注意：**请带雨伞。', '注意：'),
+        ('**时间：**8点', '时间：'),
+        ('**「重要」**です。', '「重要」'),
+        ('**서울(Seoul)**은 비', '서울(Seoul)'),
+        ('这是**“重点”**内容', '“重点”'),
+        ('手机**（新）**很好', '（新）'),
+        ('**Note:**text', 'Note:'),
+        ('**Done.**Next', 'Done.'),
+        ('**Precio:** 10 €', 'Precio:'),
+      ]) {
+        expect(html(parse(text)), contains('<strong>$bold</strong>'));
+        expect(open(text), contains('<strong>$bold</strong>'));
+      }
+      expect(html(parse('~~「旧」~~新')), contains('<del>「旧」</del>'));
+      expect(
+        html(parse('*重要：**雨伞**也*带')),
+        contains('<em>重要：<strong>雨伞</strong>也</em>'),
+      );
+    });
+
+    test('two signs in code, sums and file names stay', () {
+      for (final text in const [
+        '(x+1)**2 + (y+1)**2',
+        'f(**a) and g(**b)',
+        '2**(x+1) and 3**(y+1)',
+        'x**2 and 2 ** 3',
+        '**/*.dart',
+        'lib/**a and test/**b',
+        '*注意：*请',
+      ]) {
+        expect(html(parse(text)), '<p>$text</p>');
+      }
+      expect(html(parse('`**注：**请`')), '<p><code>**注：**请</code></p>');
     });
 
     test('money is not a formula', () {
@@ -103,6 +151,7 @@ void main() {
       ('an answer', technicalAnswer),
       ('everything there is', markdownZoo),
       ('Arabic', arabicAnswer),
+      ('Chinese, Japanese and Korean', _unspaced),
     ]) {
       test('$name is complete at the end, however it was cut', () {
         final whole = html(parse(text));

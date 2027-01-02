@@ -2,6 +2,7 @@ import 'package:markdown/markdown.dart' as md;
 
 import 'address.dart';
 import 'blocks.dart';
+import 'emphasis.dart';
 import 'heal.dart';
 
 /// Elements that only we make, next to those of HTML.
@@ -190,6 +191,8 @@ final class MarkdownDocument {
       _MathSyntax(),
       _NoteSyntax(),
       _HtmlSyntax(),
+      LooseEmphasisSyntax.asterisk(),
+      LooseEmphasisSyntax.tilde(),
       md.StrikethroughSyntax(),
       md.AutolinkExtensionSyntax(),
     ],
