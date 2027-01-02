@@ -425,4 +425,7 @@ final class _Link implements ChannelLink {
 
   @override
   List<CommandInfo> get commands => _owner._listener.commands;
+
+  @override
+  List<CommandInfo> get allCommands => _owner._listener.allCommands;
 }

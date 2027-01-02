@@ -14,7 +14,6 @@ import 'channel_link_run.dart';
 import 'channel_memo.dart';
 import 'channel_names.dart';
 import 'channel_rules.dart';
-import 'chat_origin.dart';
 import 'event_memory.dart';
 import 'inbox.dart';
 import 'known_account.dart';
@@ -587,14 +586,23 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
   }
 
   @override
-  List<CommandInfo> get commands {
-    final rules = config.rules;
-    return _env.runtime.commands.commandsFor(
-      principalOf(kind.id, const SenderRef(id: ''), ChatKind.direct, rules),
-      agentId: switch (rules.agentId) {
-        null => _env.runtime.agents.defaultAgent.id,
-        final id => _env.runtime.agents.find(id)?.id,
-      },
-    );
-  }
+  List<CommandInfo> get commands => _commandsOf(canApprove: false);
+
+  @override
+  List<CommandInfo> get allCommands => _commandsOf(canApprove: true);
+
+  /// What somebody can use in a direct chat, who is the owner if they
+  /// [canApprove].
+  List<CommandInfo> _commandsOf({required bool canApprove}) =>
+      _env.runtime.commands.commandsFor(
+        Principal(
+          id: '${kind.id}:',
+          surface: Surface.directMessage,
+          canApprove: canApprove,
+        ),
+        agentId: switch (config.rules.agentId) {
+          null => _env.runtime.agents.defaultAgent.id,
+          final id => _env.runtime.agents.find(id)?.id,
+        },
+      );
 }

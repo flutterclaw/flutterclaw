@@ -31,6 +31,9 @@ final class RecordingLink implements ChannelLink {
     ),
   ];
 
+  @override
+  List<CommandInfo> get allCommands => commands;
+
   Future<void> get onConnected => _connected.future;
 
   @override

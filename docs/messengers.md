@@ -191,6 +191,10 @@ In a direct chat, `/help` lists the commands. `/new` starts a new conversation a
 such as `/memory` and `/cron`, work only in the app. `/whoami` says whether the agent takes you for the owner. In a
 group everybody has `/stop`, and you also have `/new`, `/compress`, `/help` and your skills.
 
+Slack knows only `/claw`, so write the command behind it: `/claw new`, `/claw doctor`, `/claw sh ls`. Anything else is a question to your
+agent, such as `/claw stop smoking tips`. If it takes a sentence for a command or the other way round, put a slash before the word:
+`/claw /title My trip to Rome`. In a thread Slack takes no slash, so begin with an exclamation mark there, as in `!stop` or `!new`.
+
 ## While the agent works
 
 You can correct your agent. What you write to it directly while it works for you, it reads before its next step. What it

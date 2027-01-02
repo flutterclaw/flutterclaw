@@ -132,6 +132,7 @@ final class SlackSocket {
     final events = await _context.history.missed(
       _places,
       me: _me,
+      commands: () => _link.allCommands,
       most: _placesToRead,
       now: _context.setup.clock.now(),
       cancel: _scope,
@@ -346,9 +347,14 @@ final class SlackSocket {
         if (event == null || (kind != 'message' && kind != 'app_mention')) {
           return null;
         }
-        return _context.events.message(event, me: _me, cancel: _scope);
+        return _context.events.message(
+          event,
+          me: _me,
+          commands: () => _link.allCommands,
+          cancel: _scope,
+        );
       case 'slash_commands':
-        final command = _context.events.command(payload, _link.commands);
+        final command = _context.events.command(payload, _link.allCommands);
         final url = Uri.tryParse(payload.str('response_url') ?? '');
         if (command != null && url != null && url.hasScheme) {
           _context.replies.add(command, url);

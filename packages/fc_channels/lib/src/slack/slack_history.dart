@@ -1,4 +1,5 @@
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart' show CommandInfo;
 import 'package:logging/logging.dart';
 
 import '../adapter/channel_adapter.dart';
@@ -50,10 +51,12 @@ final class SlackHistory {
     ];
   }
 
-  /// What was written in [places] since they were read, in its order.
+  /// What was written in [places] since they were read, in its order. [commands]
+  /// are those that can be meant in a thread.
   Future<List<MessageReceived>> missed(
     SeenPlaces places, {
     required SlackIdentity me,
+    required List<CommandInfo> Function() commands,
     required int most,
     required DateTime now,
     required CancelToken cancel,
@@ -66,7 +69,12 @@ final class SlackHistory {
     final events = <MessageReceived>[];
     for (final (_, json) in found) {
       try {
-        if (await _events.message(json, me: me, cancel: cancel)
+        if (await _events.message(
+              json,
+              me: me,
+              commands: commands,
+              cancel: cancel,
+            )
             case final event?) {
           events.add(event);
         }

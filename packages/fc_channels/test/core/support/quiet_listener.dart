@@ -18,6 +18,8 @@ final class QuietListener implements SupervisorListener {
   @override
   List<CommandInfo> get commands => const [];
   @override
+  List<CommandInfo> get allCommands => const [];
+  @override
   void onConnected(ChannelAccount account) => connected();
   @override
   void onEnding() => endings++;

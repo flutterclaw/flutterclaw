@@ -279,6 +279,11 @@ abstract interface class ChannelLink {
 
   /// Commands to offer in the menu of the channel.
   List<CommandInfo> get commands;
+
+  /// Every command that somebody can use here, also those of the owner. To tell
+  /// a command from a message and for nothing that people see; who may run it is
+  /// decided later.
+  List<CommandInfo> get allCommands;
 }
 
 @immutable

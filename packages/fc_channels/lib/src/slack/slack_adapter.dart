@@ -121,6 +121,7 @@ final class SlackAdapter
     final events = await _context.history.missed(
       places,
       me: me,
+      commands: () => link.allCommands,
       most: _placesToVisit,
       now: _context.setup.clock.now(),
       cancel: cancel,

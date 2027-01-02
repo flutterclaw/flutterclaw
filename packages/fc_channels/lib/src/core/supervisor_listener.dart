@@ -21,4 +21,5 @@ abstract interface class SupervisorListener {
   void onPhase();
 
   List<CommandInfo> get commands;
+  List<CommandInfo> get allCommands;
 }

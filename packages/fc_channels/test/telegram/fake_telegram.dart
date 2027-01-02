@@ -246,6 +246,9 @@ final class FakeLink implements ChannelLink {
       value == null ? memory.remove(key) : memory[key] = value;
 
   @override
+  List<CommandInfo> get allCommands => commands;
+
+  @override
   List<CommandInfo> commands = const [
     CommandInfo(name: 'new', description: 'Start over'),
     CommandInfo(name: 'daily-brief', description: 'The day in short'),

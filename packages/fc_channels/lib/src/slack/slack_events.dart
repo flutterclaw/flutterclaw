@@ -3,16 +3,13 @@ import 'package:fc_runtime/fc_runtime.dart';
 
 import '../adapter/channel_event.dart';
 import '../adapter/thread_history.dart';
+import 'slack_commands.dart';
 import 'slack_files.dart';
 import 'slack_names.dart';
 import 'slack_text.dart';
 
 /// The bot, as `auth.test` describes it.
 typedef SlackIdentity = ({String userId, String? botId, String name});
-
-/// The command of the app manifest. Its first word names a command of the
-/// agent, and anything else is a message.
-const slackCommand = '/claw';
 
 /// Prefix of the `action_id` of the buttons the app makes.
 const slackActionPrefix = 'fc_';
@@ -39,9 +36,12 @@ final class SlackEvents {
   ///
   /// The same message arrives as both events when it mentions the bot, so the
   /// id of the event is made of the channel and the time of the message.
+  ///
+  /// [commands] are those that can be meant in a thread.
   Future<MessageReceived?> message(
     JsonMap event, {
     required SlackIdentity me,
+    List<CommandInfo> Function()? commands,
     required CancelToken cancel,
   }) async {
     final channel = event.str('channel');
@@ -82,13 +82,14 @@ final class SlackEvents {
     final text = slackToText(raw, botUserId: me.userId, name: _names.nameOf);
     final isDirect = _isDirect(channel, event.str('channel_type'));
     final threadTs = event.str('thread_ts');
+    final isInThread = threadTs != null && threadTs != ts;
     return MessageReceived(
       id: '$channel:$ts',
       messageId: ts,
       chat: ChatRef(
         id: channel,
         kind: isDirect ? ChatKind.direct : ChatKind.group,
-        threadId: threadTs == ts ? null : threadTs,
+        threadId: isInThread ? threadTs : null,
       ),
       sender: SenderRef(
         id: senderId,
@@ -98,7 +99,11 @@ final class SlackEvents {
             botId != null || senderId == 'USLACKBOT' || (user?.isBot ?? false),
       ),
       at: _time(ts),
-      text: [text, ...unreachable].where((it) => it.isNotEmpty).join('\n'),
+      text:
+          (isInThread && text.startsWith('!')
+              ? markedLine(text, commands?.call() ?? const [])
+              : null) ??
+          [text, ...unreachable].where((it) => it.isNotEmpty).join('\n'),
       files: files,
       forwarded: shared,
       isForUs:
@@ -164,7 +169,7 @@ final class SlackEvents {
       // Slack does not say when a command was used.
       at: _clock.now(),
       text: name == slackCommand
-          ? _asCommand(input, commands)
+          ? lineOf(input, commands)
           : '$name $input'.trimRight(),
     );
   }
@@ -205,22 +210,6 @@ final class SlackEvents {
       value: value,
       messageId: messageTs,
     );
-  }
-
-  static String _asCommand(String input, List<CommandInfo> commands) {
-    if (input.isEmpty) return '/help';
-    final first = input.split(RegExp(r'\s')).first;
-    final word = first.startsWith('/') ? first.substring(1) : first;
-    final isKnown =
-        first.startsWith('/') ||
-        commands.any(
-          (command) => [
-            command.name,
-            ...command.aliases,
-          ].any((name) => name.toLowerCase() == word.toLowerCase()),
-        );
-    if (!isKnown) return input;
-    return '/$word${input.substring(first.length)}';
   }
 
   /// Messages the sender forwarded into the conversation.

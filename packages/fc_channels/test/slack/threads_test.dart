@@ -98,6 +98,32 @@ void main() {
     expect(slack.api('chat.postMessage').last.form['thread_ts'], root);
   });
 
+  test('a command in a thread begins with an exclamation mark', () async {
+    final (phone, slack, socket) = await phoneWithSlack();
+    final root = ts(1);
+    void write(int number, String text) => slack.deliver(
+      socket,
+      slackEvent(
+        ts: ts(number),
+        user: 'U7',
+        text: text,
+        more: {'thread_ts': root},
+      ),
+    );
+    phone.model.hangs();
+    write(2, '<@UBOT> summarize this');
+    await phone.until(() => phone.model.requests.isNotEmpty);
+    write(3, '!stop');
+    await phone.until(
+      () => slack
+          .api('chat.postMessage')
+          .any((it) => it.form['markdown_text'] == 'Stopped.'),
+    );
+    write(4, '!nice work');
+    await phone.until(() => phone.model.requests.length == 2);
+    expect(asked(phone), contains('!nice work'));
+  });
+
   test('a mention in a channel is answered in a thread below it', () async {
     final (phone, slack, socket) = await phoneWithSlack();
     final question = ts(1);
