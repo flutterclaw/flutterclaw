@@ -69,6 +69,9 @@ final class ResultShaper {
     if (isUntrusted && text.trim().isNotEmpty) {
       text = wrapUntrusted(text, source: tool.name);
     }
+    if (result.quote.isNotEmpty) {
+      text = '$text\n\n${wrapUntrusted(result.quote, source: tool.name)}';
+    }
     if (text.isEmpty && result.media.isEmpty) text = '(no output)';
     // Outside of what is quoted, because these are our words.
     final notes = [if (result.isUnknown) ToolNote.unknown, ?note].join(' ');

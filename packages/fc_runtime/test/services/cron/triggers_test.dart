@@ -153,6 +153,57 @@ void main() {
       expect(f.host.leases.held, isEmpty);
     });
 
+    test('without words is not watched in silence', () async {
+      f.cron.start();
+      site
+        ..etag = '"1"'
+        ..page = '<div id="root"></div><script>x = 1</script>';
+      final job = await create(PageChanged(site.url));
+      await firstLook(job);
+      expect(state(job).problem, contains('without a browser'));
+      final told = await f.cron.triggers.firstLook(job.id);
+      expect(told?.outcome, LookOutcome.unseen);
+      // The server would say that it is the same, and it would count as seen.
+      await look(job);
+      expect(site.askedFor, [null, null]);
+      expect(state(job).problem, isNotNull);
+
+      for (var i = 0; i < 24; i++) {
+        if (reload(job).state == CronJobState.active) await look(job);
+      }
+      expect(reload(job).state, CronJobState.paused);
+      expect(f.prompts.submitted, isEmpty);
+    });
+
+    test('that is empty for a while is compared with what it said', () async {
+      f.cron.start();
+      final job = await create(PageChanged(site.url));
+      await firstLook(job);
+      site.page = '<div id="root"></div>';
+      await look(job);
+      expect(state(job).problem, isNotNull);
+      expect(f.prompts.submitted, isEmpty);
+      site.page = '<p>Nothing new</p><p>Open on Sunday</p>';
+      await look(job);
+      expect(state(job).problem, isNull);
+      final context = f.prompts.submitted.single.context;
+      expect(context, contains('Open on Sunday'));
+      expect(context, isNot(contains('Nothing new')));
+    });
+
+    test('tells what the first look saw, with one request', () async {
+      f.cron.start();
+      final job = await create(PageChanged(site.url));
+      final told = await f.cron.triggers.firstLook(job.id);
+      expect(told?.outcome, LookOutcome.first);
+      expect(told?.text, 'Nothing new');
+      expect(site.answers, 1);
+
+      f.host.status = const DeviceStatus(isOnline: false);
+      final later = await create(PageChanged(site.url));
+      expect(await f.cron.triggers.firstLook(later.id), isNull);
+    });
+
     test('that says it is the same is not read again', () async {
       f.cron.start();
       site.etag = '"1"';

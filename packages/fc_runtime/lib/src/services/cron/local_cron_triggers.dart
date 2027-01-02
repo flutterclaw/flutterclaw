@@ -179,6 +179,9 @@ final class LocalCronTriggers implements CronTriggers {
     };
   }
 
+  @override
+  Future<LookAnswer?> firstLook(String jobId) => _looks.firstLook(jobId);
+
   // What comes from outside.
 
   @override

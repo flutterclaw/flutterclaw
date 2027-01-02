@@ -70,6 +70,8 @@ final class CronLooks {
   static const int _maxContent = 100000;
   static const int _maxFile = 5 * 1024 * 1024;
 
+  static final RegExp _words = RegExp(r'[\p{L}\p{N}]', unicode: true);
+
   void close() {
     if (_givenHttp == null) _http?.close();
     _http = null;
@@ -114,6 +116,15 @@ final class CronLooks {
         return const SameAsBefore();
       }
       final page = await pageOf(response, cancel: cancel);
+      // Nothing compared with nothing would never be news. What the server says
+      // to recognize this state is not kept, or it would count as seen.
+      if (page.sizes != null && !_words.hasMatch(page.text)) {
+        return NotSeen(
+          _kernel.say(
+            'The page has no text that can be read without a browser.',
+          ),
+        );
+      }
       return _seen(page.text, {
         'reader': pageReader,
         'etag': ?response.header(HttpHeaders.etagHeader),

@@ -186,7 +186,8 @@ final class ToolExecutor {
                       arguments,
                       result,
                     )));
-    if (isUntrusted && (result.text.isNotEmpty || result.media.isNotEmpty)) {
+    if (isUntrusted && (result.text.isNotEmpty || result.media.isNotEmpty) ||
+        result.quote.isNotEmpty) {
       _states.of(context.sessionId).markUntrusted(context.turnId);
     }
     final (:note, :isRepetition) = guard.record(
@@ -247,6 +248,7 @@ final class ToolExecutor {
             wasExecuted: result.wasExecuted,
             isUnknown: result.isUnknown,
             quotesOthers: result.quotesOthers,
+            quote: result.quote,
           );
   }
 

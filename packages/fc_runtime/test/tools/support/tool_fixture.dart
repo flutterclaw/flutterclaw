@@ -133,7 +133,7 @@ final class ToolFixture {
       ..llm = llm
       ..memory = LocalMemory(kernel)
       ..skills = LocalSkills(kernel)
-      ..cron = LocalCron(kernel)
+      ..cron = LocalCron(kernel, givenHttp: testHttp())
       ..deliveries = LocalDeliveries(kernel)
       ..media = LocalMedia(kernel)
       ..tools = tools = LocalTools(kernel, givenHttp: testHttp())

@@ -477,6 +477,7 @@ final class CronjobTool extends Tool
             ?staysOver(arguments, job),
           ],
           missing: _names.missingFor(saved, context.sessionId, context.say),
+          look: _hasSameSchedule(saved, job) ? null : await _firstLook(saved),
         );
       case 'pause':
         return cronjobSaved(
@@ -577,8 +578,29 @@ final class CronjobTool extends Tool
       phoneZone: _phoneZone,
       isKnown: true,
       missing: _names.missingFor(job, context.sessionId, context.say),
+      look: await _firstLook(job),
     );
   }
+
+  /// What the routine sees of the page or file that it watches from now on.
+  Future<({String text, String quote})?> _firstLook(CronJob job) async {
+    if (job case CronJob(
+      state: CronJobState.active,
+      schedule: RunWhen(trigger: PageChanged() || FileChanged()),
+    )) {
+      // The routine is stored already. A call that took too long would read as if
+      // it were not, and the model would make another one.
+      return firstLookWords(
+        await _kernel.cron.triggers
+            .firstLook(job.id)
+            .timeout(const Duration(seconds: 20), onTimeout: () => null),
+      );
+    }
+    return null;
+  }
+
+  static bool _hasSameSchedule(CronJob a, CronJob b) =>
+      canonicalJson(a.schedule.toJson()) == canonicalJson(b.schedule.toJson());
 
   CronJob _changed(CronJob job, JsonMap arguments, ToolContext context) {
     return job.copyWith(

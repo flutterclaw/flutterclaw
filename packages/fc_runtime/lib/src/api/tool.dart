@@ -216,6 +216,7 @@ final class ToolResult {
     this.wasExecuted = true,
     this.isUnknown = false,
     this.quotesOthers = false,
+    this.quote = '',
     this.isForUser = false,
   });
 
@@ -230,7 +231,8 @@ final class ToolResult {
     this.quotesOthers = false,
     this.summary,
     this.data = const {},
-  }) : isError = true,
+  }) : quote = '',
+       isError = true,
        media = const [],
        isForUser = false;
 
@@ -260,6 +262,10 @@ final class ToolResult {
   /// Whether [text] has words of others although the call was not carried out
   /// or its answer never came, such as the reason a service gives for a refusal.
   final bool quotesOthers;
+
+  /// Words of others that the model reads below [text], marked as data. [text]
+  /// stays our own, so that the model may follow what it says.
+  final String quote;
 }
 
 /// What the user is asked to allow. Built from the arguments by the tool, so

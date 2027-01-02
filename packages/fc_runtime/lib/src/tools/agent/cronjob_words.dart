@@ -294,7 +294,7 @@ String _toldOf(CronJob job, String? phoneZone, {required bool isKnown}) =>
     });
 
 /// What the model hears after [job] was stored. [missing] are tools that its
-/// task needs and that it may not use.
+/// task needs and that it may not use. [look] tells what the first look found.
 ToolResult cronjobSaved(
   CronJob job,
   String verb,
@@ -303,6 +303,7 @@ ToolResult cronjobSaved(
   bool isKnown = false,
   List<String> notes = const [],
   List<String> missing = const [],
+  ({String text, String quote})? look,
 }) => ToolResult(
   text: [
     '$verb: ${_toldOf(job, phoneZone, isKnown: isKnown)}',
@@ -316,7 +317,9 @@ ToolResult cronjobSaved(
           '"${job.id}" and enabled_toolsets '
           '${canonicalJson([...?job.toolsets, ...missing])}: the user '
           'allows it on the card of that call.',
+    ?look?.text,
   ].join('\n'),
+  quote: look?.quote ?? '',
   summary: summary,
   data: {'job_id': job.id},
 );
@@ -344,13 +347,47 @@ ToolResult cronjobRuns(List<CronRun> runs, {required String? phoneZone}) {
   );
 }
 
+/// Says at once whether the page or file that a new routine watches can be read,
+/// and what it is: otherwise the user would wait for a page that only asks to
+/// sign in.
+({String text, String quote}) firstLookWords(
+  LookAnswer? answer,
+) => switch (answer) {
+  null => (
+    text: 'It has not looked yet. The first look comes later.',
+    quote: '',
+  ),
+  LookAnswer(outcome: LookOutcome.unseen, :final text) => (
+    text:
+        'The first look could not read it: $text It tries again at every '
+        'look and pauses when that goes on for a day. Tell the user, or find '
+        'an address that can be read.',
+    quote: '',
+  ),
+  LookAnswer(text: '') => (
+    text: 'The first look found nothing in it yet.',
+    quote: '',
+  ),
+  LookAnswer(:final text) => (
+    text:
+        'The first look read ${text.length} characters. They begin as '
+        'below. If that is not what the user wants to be told about, such as '
+        'a login or a notice about cookies, say so or find another address.',
+    quote: safeHead(text, 600),
+  ),
+};
+
 /// What a look at what the job called [name] watches found.
 ToolResult cronjobLook(LookAnswer answer, String name, ToolContext context) {
   final names = {'name': name};
   return switch (answer.outcome) {
     LookOutcome.unseen => throw ToolFailure(answer.text),
     LookOutcome.first => ToolResult(
-      text: 'There is nothing to compare with yet.',
+      text: [
+        'There is nothing to compare with yet.',
+        if (answer.text.isNotEmpty)
+          'This is there now:\n\n${safeHead(answer.text, 600)}',
+      ].join(' '),
       summary: context.say('Nothing to compare with yet: {name}', names),
     ),
     LookOutcome.same => ToolResult(

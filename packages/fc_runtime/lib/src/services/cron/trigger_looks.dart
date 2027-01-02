@@ -23,7 +23,9 @@ final class TriggerLooks {
   final Kernel _kernel;
   final CronTriggerHost _host;
   final CronLooks _eyes;
-  final Set<String> _looking = {};
+
+  /// The looks that go on, by job.
+  final Map<String, Future<void>> _looking = {};
   CancelToken _life = CancelToken();
 
   CronEventStore get _events => _kernel.store.cronEvents;
@@ -35,14 +37,47 @@ final class TriggerLooks {
     _eyes.close();
   }
 
+  bool _isOffline(LooksAgain trigger) =>
+      trigger is! FileChanged && !_kernel.host.status.isOnline;
+
   /// Looks once and stores what it saw. A change is stored as something that
   /// happened, and the job is due at once.
   Future<void> look(CronJob job, LooksAgain trigger) async {
-    final isOffline = trigger is! FileChanged && !_kernel.host.status.isOnline;
-    if (isOffline || !_looking.add(job.id)) return;
+    if (_isOffline(trigger) || _looking.containsKey(job.id)) return;
     final life = _life;
+    final done = Completer<void>();
+    _looking[job.id] = done.future;
+    try {
+      var (watching, at) = (job, trigger);
+      while (true) {
+        await _lookOnce(watching, at, life);
+        if (life.isCancelled) return;
+        final now = _kernel.store.cron.find(job.id);
+        if (_isSame(watching, now)) return;
+        // Somebody changed what to look at meanwhile.
+        if (now
+            case CronJob(
+              state: CronJobState.active,
+              schedule: RunWhen(trigger: final LooksAgain next),
+            )
+            when !_isOffline(next)) {
+          (watching, at) = (now, next);
+        } else {
+          return;
+        }
+      }
+    } finally {
+      unawaited(_looking.remove(job.id));
+      done.complete();
+    }
+  }
+
+  Future<void> _lookOnce(
+    CronJob job,
+    LooksAgain trigger,
+    CancelToken life,
+  ) async {
     WorkLease? lease;
-    CronJob? current;
     try {
       lease = await _kernel.host.leases.acquire(WorkKind.transfer);
       final before = _events.watch(job.id);
@@ -53,33 +88,41 @@ final class TriggerLooks {
         cancel: life,
       );
       if (life.isCancelled) return;
-      current = _kernel.store.cron.find(job.id);
-      if (_isSame(job, current)) {
-        _noteLook(current!, trigger, before ?? const CronWatch(), result);
-        current = null;
+      final now = _kernel.store.cron.find(job.id);
+      if (_isSame(job, now)) {
+        _noteLook(now!, trigger, before ?? const CronWatch(), result);
       }
     } on CancelledException {
       return;
     } on Exception catch (error) {
       _log.warning('A look failed: ${error.runtimeType}');
     } finally {
-      _looking.remove(job.id);
       await lease?.release();
     }
-    // Somebody changed what to look at meanwhile.
-    if (current case CronJob(
-      state: CronJobState.active,
-      schedule: RunWhen(trigger: final LooksAgain now),
-    )) {
-      await look(current, now);
-    }
+  }
+
+  /// What the look found that began when [jobId] was made or changed.
+  Future<LookAnswer?> firstLook(String jobId) async {
+    await _looking[jobId];
+    final watch = _events.watch(jobId);
+    return switch (watch) {
+      CronWatch(:final problem?) => LookAnswer(
+        LookOutcome.unseen,
+        text: problem,
+      ),
+      CronWatch(:final content?) => LookAnswer(
+        LookOutcome.first,
+        text: content,
+      ),
+      _ => null,
+    };
   }
 
   /// Looks once for somebody who asks. Nothing is stored, so the next regular
   /// look finds the same change and runs the task. Only a first look is kept,
   /// because there is nothing else to compare later ones with.
   Future<LookAnswer> lookNow(CronJob job, LooksAgain trigger) async {
-    if (trigger is PageChanged && !_kernel.host.status.isOnline) {
+    if (trigger is PageChanged && _isOffline(trigger)) {
       return LookAnswer(
         LookOutcome.unseen,
         text: _kernel.say('The phone is offline.'),
@@ -99,7 +142,10 @@ final class TriggerLooks {
         if (_isSame(job, now) && _isFirst(_events.watch(job.id), result)) {
           _noteLook(now!, trigger, before ?? const CronWatch(), result);
         }
-        return const LookAnswer(LookOutcome.first);
+        return LookAnswer(
+          LookOutcome.first,
+          text: result is Seen ? result.content : '',
+        );
       }
       return switch (result) {
         NotSeen(:final reason) => LookAnswer(LookOutcome.unseen, text: reason),

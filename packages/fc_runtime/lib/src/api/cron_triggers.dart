@@ -69,7 +69,8 @@ final class LookAnswer {
 
   final LookOutcome outcome;
 
-  /// The changes, which are text of strangers, or why nothing could be seen.
+  /// The changes or what the first look saw, which are text of strangers, or why
+  /// nothing could be seen.
   final String text;
 }
 
@@ -115,4 +116,9 @@ abstract interface class CronTriggers {
   /// last look. The task does not run, and the next regular look finds the same
   /// change.
   Future<LookAnswer> lookNow(String jobId);
+
+  /// What the first look for [jobId] found, which begins by itself when a job is
+  /// made or watches something else. Waits for it while it goes on. Null when
+  /// nobody has looked yet, as without a connection.
+  Future<LookAnswer?> firstLook(String jobId);
 }

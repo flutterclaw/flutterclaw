@@ -50,7 +50,8 @@ page changes."
 | **A program calls** | Nothing. The page of the routine has [the address and the key](automation.md#start-a-routine) | At once, while the phone can be reached |
 
 The agent, and so your AI provider, is asked only when something really changed. The first look at a page only
-remembers it. The page of the routine shows the last look, the last time it happened, and what keeps it from noticing.
+remembers it. An agent that makes the routine tells you if it cannot read the page, for example because scripts make it or it
+asks to sign in. The page of the routine shows the last look, the last time it happened, and what keeps it from noticing.
 
 - **Pages in your own network**, such as those of a router or a home server, need your consent for exactly that address: turn
   on the switch below it, or answer the card when an agent makes the routine.

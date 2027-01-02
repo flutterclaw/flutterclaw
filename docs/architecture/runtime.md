@@ -1192,7 +1192,11 @@ about such a job is special: runs, limits, permissions, delivery and `[SILENT]` 
   others. All that waits by then makes one run. The rows are taken in the same transaction in which the run begins, so a
   crash loses neither.
 - **A model is asked only for something.** A look that finds nothing new, and one that fails, cost no request. After
-  five failures in a row over a day or longer the job is paused and the user is told why.
+  five failures in a row over a day or longer the job is paused and the user is told why. A page without any word, as
+  those that scripts make, counts as a failure; an empty file does not.
+- **The agent hears what the first look saw.** `firstLook` waits for the look that began with the job, 20 seconds at most,
+  and the result of `cronjob_manage` has the beginning of the text in the fence (`ToolResult.quote`), or why nothing could
+  be read.
 - **What it means is data.** The prompt of the run says in our words what happened. What was found, sent or written is
   put into the fence for [text from outside](security.md#untrusted-text).
 - **Routines cannot start each other for ever.** An event has the depth of the run that caused it, plus one. A file that a
