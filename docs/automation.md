@@ -49,7 +49,8 @@ you asked for a model, the one that wrote it.
 Programs made for OpenAI take `http://192.168.1.20:8642/v1` as the address and the key as the API key.
 
 To keep one conversation going, send the same name in the header `X-Hermes-Session-Id`, such as `orders`. With
-`/v1/responses` you can do the same with `"conversation"`.
+`/v1/responses` you can do the same with `"conversation"`. A program that serves several people
+and sends no such name can tell them apart with the header `X-Hermes-Session-Key`.
 
 ```sh
 curl "$PHONE/v1/responses" \

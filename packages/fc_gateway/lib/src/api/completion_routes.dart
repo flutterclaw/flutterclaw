@@ -16,6 +16,7 @@ import 'completion_stream.dart';
 import 'content_input.dart';
 import 'conversations.dart';
 import 'idempotency.dart';
+import 'past_message.dart';
 import 'path_scrubber.dart';
 import 'run_book.dart';
 import 'session_headers.dart';
@@ -76,9 +77,10 @@ final class CompletionRoutes {
         headers.id ??
         derivedSessionId(request.system, request.first, key: headers.key);
     final ApiTurn turn;
+    String? session;
     try {
       if (!claim.isReplay) _desk.requireRoom();
-      var session = claim.sessionId;
+      session = claim.sessionId;
       if (session == null) {
         final found = headers.id != null
             ? await _conversations.named(
@@ -92,6 +94,7 @@ final class CompletionRoutes {
                 past: request.past,
                 by: call.by,
                 agentId: call.agent.id,
+                nonce: claim.nonce,
               );
         session = found.id;
         _idempotency.bind(call.by, 'chat', key, session);
@@ -109,6 +112,8 @@ final class CompletionRoutes {
     } on Object {
       if (!claim.isReplay) _idempotency.release(call.by, 'chat', key);
       rethrow;
+    } finally {
+      if (session != null) _conversations.admitted(session);
     }
     final now = _context.clock.now();
     final frames = CompletionFrames(
@@ -216,7 +221,7 @@ final class _Request {
       past: past,
       input: input,
       first:
-          past.where((message) => message.role == 'user').firstOrNull?.text ??
+          past.where((message) => message.isUser).firstOrNull?.text ??
           input.text,
     );
   }

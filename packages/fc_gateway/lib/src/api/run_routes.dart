@@ -11,6 +11,7 @@ import 'api_streams.dart';
 import 'content_input.dart';
 import 'conversations.dart';
 import 'idempotency.dart';
+import 'past_message.dart';
 import 'run_book.dart';
 import 'run_control_routes.dart';
 import 'run_events.dart';
@@ -169,9 +170,7 @@ final class RunRoutes {
       ),
       by: call.by,
     );
-    if (past.isNotEmpty && session.messageCount == 0) {
-      await _conversations.seed(session.id, past);
-    }
+    await _conversations.seed(session.id, past);
     return session;
   }
 

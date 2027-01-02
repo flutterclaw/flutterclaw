@@ -44,6 +44,12 @@ final class SessionAccess {
     for (final MapEntry(:key, value: named) in aliases.entries) {
       if (named == sessionId) _runtime.storage.write(key, null);
     }
+    final opened = _runtime.storage.readAll(_openPrefix);
+    for (final MapEntry(:key, :value) in opened.entries) {
+      final ids = value.split('\n');
+      if (!ids.remove(sessionId)) continue;
+      _runtime.storage.write(key, ids.isEmpty ? null : ids.join('\n'));
+    }
   }
 
   Future<void> close() => _events.cancel();
@@ -65,6 +71,50 @@ final class SessionAccess {
     required Principal by,
     required String agentId,
   }) => _runtime.storage.write(_aliasKey(by, agentId, name), sessionId);
+
+  static const String _openPrefix = 'api.open.';
+
+  /// How many chats that began with the same words are told apart.
+  static const int _mostOpened = 8;
+
+  String _openKey(Principal by, String agentId, String name) =>
+      '$_openPrefix${by.id}\n$agentId\n$name';
+
+  /// The sessions that go by [name] because their chats began with the same
+  /// words, the one used last first.
+  List<SessionRecord> opened(
+    String name, {
+    required Principal by,
+    required String agentId,
+  }) {
+    final ids = _runtime.storage.read(_openKey(by, agentId, name));
+    final sessions = <String, SessionRecord>{};
+    // The alias is all there is for a chat from before there were several.
+    for (final id in [...?ids?.split('\n'), name]) {
+      final session = find(id, by: by, agentId: agentId);
+      if (session != null) sessions[session.id] ??= session;
+    }
+    return sessions.values.toList();
+  }
+
+  /// Notes that [sessionId] goes by [name] and was used last. A caller that says
+  /// [name] means this one from now on.
+  void open(
+    String name,
+    String sessionId, {
+    required Principal by,
+    required String agentId,
+  }) {
+    final before = opened(name, by: by, agentId: agentId);
+    final ids = {
+      sessionId,
+      for (final session in before) session.id,
+    }.take(_mostOpened).join('\n');
+    final key = _openKey(by, agentId, name);
+    if (_runtime.storage.read(key) == ids) return;
+    _runtime.storage.write(key, ids);
+    alias(name, sessionId, by: by, agentId: agentId);
+  }
 
   /// The session of [agentId] that [by] means by [id], or null when there is
   /// none it may see.

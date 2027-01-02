@@ -6,6 +6,9 @@ import 'package:fc_runtime/fc_runtime.dart';
 
 import 'api_error.dart';
 
+/// A picture inside a request.
+typedef InlineImage = ({String mimeType, Uint8List bytes});
+
 /// What a client wrote in one message: text, and the images that came with it.
 final class ContentInput {
   const ContentInput(this.text, [this.images = const []]);
@@ -24,7 +27,7 @@ final class ContentInput {
       );
     }
     final texts = <String>[];
-    final images = <({String mimeType, Uint8List bytes})>[];
+    final images = <InlineImage>[];
     for (final part in content) {
       if (part is String) {
         texts.add(part);
@@ -72,7 +75,7 @@ final class ContentInput {
   static const int maxImages = 20;
 
   final String text;
-  final List<({String mimeType, Uint8List bytes})> images;
+  final List<InlineImage> images;
 
   /// Whether there is nothing to answer.
   bool get isEmpty => text.trim().isEmpty && images.isEmpty;
@@ -87,10 +90,7 @@ final class ContentInput {
       ),
   ];
 
-  static ({String mimeType, Uint8List bytes}) _image(
-    Object? value,
-    String param,
-  ) {
+  static InlineImage _image(Object? value, String param) {
     final url = value is String ? value : asJsonMap(value)?.str('url');
     final match = url == null
         ? null
@@ -117,21 +117,3 @@ final class ContentInput {
   static ApiError _refused(String message, String code, String param) =>
       ApiError(400, message, code: code, param: param);
 }
-
-/// An earlier message a client sends along.
-typedef PastMessage = ({String role, String text});
-
-/// The messages of the user and the assistant in [messages], as text.
-List<PastMessage> pastMessages(Object? messages) => [
-  if (messages is List)
-    for (final (index, message) in messages.indexed)
-      if (asJsonMap(message) case final map?
-          when map['role'] == 'user' || map['role'] == 'assistant')
-        (
-          role: map['role']! as String,
-          text: ContentInput.parse(
-            map['content'],
-            param: 'messages[$index].content',
-          ).text,
-        ),
-];

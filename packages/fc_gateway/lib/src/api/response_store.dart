@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
-import 'content_input.dart';
+import 'past_message.dart';
 
 /// A response of `/v1/responses` kept to be read or built upon.
 final class StoredResponse {
@@ -19,7 +19,8 @@ final class StoredResponse {
   final JsonMap body;
   final String sessionId;
 
-  /// What was said up to and including this response.
+  /// What was said up to and including this response. Only the words are kept:
+  /// the session has the pictures.
   final List<PastMessage> history;
   final String? instructions;
 }
@@ -59,7 +60,8 @@ final class ResponseStore {
         'r': response.body,
         's': response.sessionId,
         'h': [
-          for (final message in response.history) [message.role, message.text],
+          for (final message in response.history)
+            [message.role, message.textWithout(message.images.length)],
         ],
         'i': ?response.instructions,
         't': _clock.now().millisecondsSinceEpoch,
@@ -84,7 +86,7 @@ final class ResponseStore {
       history: [
         for (final entry in json.list('h'))
           if (entry case [final String role, final String text])
-            (role: role, text: text),
+            PastMessage(role, text),
       ],
       instructions: json.str('i'),
     );

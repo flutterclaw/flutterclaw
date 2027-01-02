@@ -259,6 +259,22 @@ its words will be. This is how the app makes one chat of them. The code is in
 - **Deleting** cannot be taken back in either protocol. The app hides a routine first and
   deletes it when the notice with "Undo" is gone.
 
+## Chats of the API
+
+A program that uses `/v1/chat/completions` sends the whole conversation with each request. With
+`X-Hermes-Session-Id` it names the session, and the phone goes by what that session holds. Without it
+the history in the request decides, as in Hermes:
+
+- **Which session.** The instructions and the first message of the user give the chat a name, and so does
+  `X-Hermes-Session-Key`, with which a program keeps its people apart. Up to eight sessions go by one
+  name. The one goes on whose questions are the same and whose answers fit best. Of the answers only
+  letters and digits are compared, and a part is enough, because programs change what they send back.
+  If none fits, a new session begins with the history of the request.
+- **Two at once.** A session that is about to get a prompt, or has one waiting, is not given to another request.
+- **Pictures.** A session that begins with a history gets the pictures of the user too, the newest 20
+  of all messages together. `[picture]` stands for each of the others. The history of a stored response
+  has only words.
+
 ## Routes of our own
 
 The API server has two routes that Hermes does not have. Other clients never ask for them.

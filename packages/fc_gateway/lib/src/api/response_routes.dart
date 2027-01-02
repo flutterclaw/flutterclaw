@@ -12,6 +12,7 @@ import 'api_turn.dart';
 import 'content_input.dart';
 import 'conversations.dart';
 import 'idempotency.dart';
+import 'past_message.dart';
 import 'path_scrubber.dart';
 import 'response_items.dart';
 import 'response_store.dart';
@@ -134,8 +135,12 @@ final class ResponseRoutes {
           instructions: instructions,
           history: [
             ...past,
-            (role: 'user', text: request.input.text),
-            (role: 'assistant', text: reply),
+            PastMessage(
+              'user',
+              request.input.text,
+              images: request.input.images,
+            ),
+            PastMessage('assistant', reply),
           ],
         ),
       );
@@ -209,7 +214,7 @@ final class ResponseRoutes {
       ),
       by: call.by,
     );
-    if (session.messageCount == 0) await _conversations.seed(session.id, past);
+    await _conversations.seed(session.id, past);
     return session;
   }
 }
