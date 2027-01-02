@@ -178,6 +178,29 @@ void main() {
       expectSaid(modelTrouble(error, say), where: failure.name);
       expect(modelTrouble(error, const Phrases()), isNotEmpty);
     }
+    final now = DateTime.utc(2027, 1, 4, 22);
+    for (final failure in [LlmFailure.rateLimit, LlmFailure.billing]) {
+      final error = withLimitEnd(
+        LlmException(failure, '', retryAfter: const Duration(hours: 1)),
+        now,
+      );
+      final time = (now: now, zone: 'Europe/Berlin');
+      expectSaid(modelTrouble(error, say, time: time), where: failure.name);
+      // It is midnight there, and no longer the same day.
+      expect(
+        modelTrouble(error, const Phrases(), time: time),
+        contains('until Tue 5 Jan 2027, 00:00.'),
+      );
+      // When it is over, nothing is said about it.
+      expect(
+        modelTrouble(
+          error,
+          const Phrases(),
+          time: (now: now.add(const Duration(hours: 2)), zone: null),
+        ),
+        modelTrouble(LlmException(failure, ''), const Phrases()),
+      );
+    }
     final ofPhone = {
       for (final code in const [
         phoneModelNoneCode,

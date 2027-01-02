@@ -102,4 +102,51 @@ void main() {
       }
     },
   );
+
+  test('a limit that says when it ends tells it to clients', () async {
+    final lab = await Lab.open();
+    lab.model.otherwise = ScriptedModel.saying('Fine.');
+    await lab.phone.ask('Hello');
+    final client = await lab.connect();
+    final id = lab.phone.sessionId;
+    await client.call('session.resume', {'session_id': id});
+    Future<JsonMap> after(LlmFailure failure, Duration? wait) async {
+      lab.model.answers(
+        (_) => Stream.error(LlmException(failure, 'No', retryAfter: wait)),
+      );
+      await client.ask(id, 'Go on');
+      final told = client.events.lastWhere((e) => e.type == 'message.complete');
+      final answer = await client.call('session.history', {'session_id': id});
+      final row = answer.objects('messages').last;
+      final surface = told.payload.object('error_surface')!;
+      expect(row.object('display_metadata'), {
+        'error': told.payload['error'],
+        'error_surface': surface,
+      });
+      return surface;
+    }
+
+    const wait = Duration(hours: 3, minutes: 12);
+    final from = DateTime.now();
+    final end = from.add(wait).epochSeconds;
+    expect(
+      await after(LlmFailure.rateLimit, wait),
+      allOf(
+        containsPair('code', 'rate_limit'),
+        containsPair('resets_at', closeTo(end, 60)),
+      ),
+    );
+    expect(
+      await after(LlmFailure.billing, wait),
+      containsPair('resets_at', closeTo(end, 60)),
+    );
+    // The time explains only a limit.
+    for (final (failure, wait) in [
+      (LlmFailure.overloaded, wait),
+      (LlmFailure.rateLimit, null),
+      (LlmFailure.rateLimit, const Duration(seconds: -5)),
+    ]) {
+      expect(await after(failure, wait), isNot(contains('resets_at')));
+    }
+  });
 }

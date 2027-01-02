@@ -62,18 +62,31 @@ final class WayOut {
       FailureKind.other => (again, null),
     };
     if (isRepaired) {
-      return WayOut._(again, first == again ? second : first, null);
+      return WayOut._(again, first == again ? second : first);
     }
     final retryAt = failure.retryAt;
-    final waits = first == again && retryAt != null && retryAt.isAfter(now);
-    return WayOut._(first, second, waits ? retryAt : null);
+    if (retryAt == null || !retryAt.isAfter(now)) {
+      return WayOut._(first, second);
+    }
+    // From the moment of the failure, so that a long limit does not turn into a
+    // countdown near its end.
+    return retryAt.difference(failure.at ?? now) > _longestCountdown
+        ? WayOut._(first, second, endsAt: retryAt)
+        : WayOut._(first, second, retryAt: first == again ? retryAt : null);
   }
 
-  const WayOut._(this.first, this.second, this.retryAt);
+  const WayOut._(this.first, this.second, {this.retryAt, this.endsAt});
+
+  /// Nobody watches a longer one.
+  static const Duration _longestCountdown = Duration(minutes: 2);
 
   final Remedy? first;
   final Remedy? second;
 
-  /// [first] is of no use before.
+  /// [first] is of no use before, and it is not long.
   final DateTime? retryAt;
+
+  /// When a limit ends that lasts longer. It can end sooner, or credit can be
+  /// bought, so [first] stays.
+  final DateTime? endsAt;
 }

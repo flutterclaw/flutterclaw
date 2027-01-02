@@ -170,7 +170,7 @@ String _answer(ClawRuntime runtime, String sessionId, TurnResult result) {
     TurnOutcome.completed when result.text.isNotEmpty => result.text,
     TurnOutcome.completed => say('It is done. There was no answer.'),
     TurnOutcome.failed when last?.displayKind == 'failed_turn' =>
-      'error: ${storedTrouble(last!, say)}',
+      'error: ${last!.displayText ?? last.text}',
     _ => say('It was stopped before it was done.'),
   };
 }

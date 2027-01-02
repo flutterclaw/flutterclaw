@@ -1040,6 +1040,70 @@ void main() {
     expect(engine.ledger.flushes, 1);
   });
 
+  test('a limit says when it ends, and to others only when to try '
+      'again', () async {
+    Future<String> told(
+      LlmFailure failure,
+      Duration wait, {
+      required bool isOwner,
+    }) async {
+      final engine = TestEngine(
+        llm: FakeLlm(
+          fallback: (_) => Stream.error(
+            LlmException(failure, 'The plan is used up', retryAfter: wait),
+          ),
+        ),
+      );
+      final session = await engine.newSession(source: 'telegram');
+      await engine.ask(
+        session.id,
+        'Hi',
+        by: Principal(
+          id: 'telegram:7',
+          surface: Surface.directMessage,
+          label: 'Ana',
+          canApprove: isOwner,
+        ),
+        deliver: const DeliveryTarget(channel: 'telegram', chatId: '7'),
+      );
+      return engine.store.deliveries.due(engine.kernel.now).single.message.text;
+    }
+
+    const hours = Duration(hours: 3, minutes: 11, seconds: 30);
+    final asked = TestEngine().kernel.now;
+    final formats = const Phrases().formats;
+    final end = asked.add(const Duration(hours: 3, minutes: 12));
+    expect(end.day, asked.day);
+    expect(
+      await told(LlmFailure.rateLimit, hours, isOwner: true),
+      'The limit of the AI provider is reached. It lasts until '
+      '${formats.time(end)}.',
+    );
+    expect(
+      await told(LlmFailure.rateLimit, hours, isOwner: false),
+      'I cannot answer at the moment. Try again in 3 h 12 min.',
+    );
+    const days = Duration(days: 2, hours: 3, minutes: 5);
+    expect(
+      await told(LlmFailure.billing, days, isOwner: true),
+      'There is no credit left at the AI provider. Add some there, or wait '
+      'until ${const Phrases().moment(asked.add(days))}.',
+    );
+    expect(
+      await told(LlmFailure.billing, days, isOwner: false),
+      'I cannot answer at the moment. Try again in 2 d 4 h.',
+    );
+    // That is over before the message is read.
+    expect(
+      await told(
+        LlmFailure.rateLimit,
+        const Duration(seconds: 50),
+        isOwner: false,
+      ),
+      contains('Try again in a moment.'),
+    );
+  });
+
   test('somebody on a channel hears about a failure, and only the owner '
       'why', () async {
     Future<String> told(LlmFailure failure, {bool isOwner = false}) async {

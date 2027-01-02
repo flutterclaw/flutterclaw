@@ -121,7 +121,11 @@ final class _AgentRuns {
   }
 
   String _errorOf(TurnCompleted end) => _hub.relay.scrub(switch (end.failure) {
-    final failure? => modelTrouble(failure, _hub.context.runtime.say),
+    final failure? => modelTrouble(
+      failure,
+      _hub.context.runtime.say,
+      time: (now: end.at, zone: _hub.context.runtime.host.status.timeZone),
+    ),
     null => _hub.context.runtime.say('The run failed.'),
   });
 

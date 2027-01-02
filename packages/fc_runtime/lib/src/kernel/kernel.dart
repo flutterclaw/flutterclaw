@@ -8,6 +8,7 @@ import '../api/channel.dart';
 import '../api/energy.dart';
 import '../api/event.dart';
 import '../api/host.dart';
+import '../api/model_trouble.dart';
 import '../api/runtime.dart';
 import '../energy/local_energy.dart';
 import '../engine/call/local_calls.dart';
@@ -94,6 +95,9 @@ final class Kernel {
 
   /// Current time in UTC.
   DateTime get now => clock.now().toUtc();
+
+  /// [now] and what it is on the clock of the phone.
+  PhoneTime get time => (now: now, zone: host.status.timeZone);
 
   /// A setting, or [fallback] when it is missing or of another type.
   T setting<T extends Object>(String path, T fallback) =>

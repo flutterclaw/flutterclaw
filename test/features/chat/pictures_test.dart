@@ -390,7 +390,7 @@ void main() {
                   kind,
                   canContinue: kind == FailureKind.stepLimit,
                   retryAt: kind == FailureKind.rateLimited
-                      ? DateTime.now().add(const Duration(minutes: 12))
+                      ? app.now.add(const Duration(minutes: 12))
                       : null,
                 ),
               ],

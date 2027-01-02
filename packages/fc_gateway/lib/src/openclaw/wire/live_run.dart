@@ -45,6 +45,7 @@ final class LiveRun with _Calls {
     required this._scrub,
     required this._paths,
     required this._phrases,
+    required this._zone,
     required this._textInterval,
     this._model,
     String text = '',
@@ -73,6 +74,9 @@ final class LiveRun with _Calls {
   @override
   final PathStream Function() _paths;
   final PhrasesNow _phrases;
+
+  /// The time zone of the phone.
+  final String? Function() _zone;
   ModelRef? _model;
 
   /// The segment of the answer being written.
@@ -213,7 +217,9 @@ final class LiveRun with _Calls {
     if (event.status == TurnStatus.error) {
       final say = _phrases();
       final message = _scrub(
-        failure == null ? say('The run failed.') : modelTrouble(failure, say),
+        failure == null
+            ? say('The run failed.')
+            : modelTrouble(failure, say, time: (now: event.at, zone: _zone())),
       );
       _lifecycle({
         'phase': 'error',

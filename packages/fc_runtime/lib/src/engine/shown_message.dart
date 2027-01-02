@@ -6,7 +6,7 @@ import 'texts.dart';
 
 /// [row] as people see it. Why a turn failed is stored for developers and told
 /// in the language of today.
-MessageRecord shownMessage(MessageRecord row, Phrases say) =>
+MessageRecord shownMessage(MessageRecord row, Phrases say, PhoneTime time) =>
     row.displayKind != DisplayKind.failedTurn
     ? row
     : MessageRecord(
@@ -16,7 +16,7 @@ MessageRecord shownMessage(MessageRecord row, Phrases say) =>
         at: row.at,
         text: row.text,
         displayKind: row.displayKind,
-        displayText: storedTrouble(row, say),
+        displayText: storedTrouble(row, say, time: time),
         displayData: row.displayData,
         isActive: row.isActive,
         isCompacted: row.isCompacted,
@@ -28,9 +28,10 @@ MessageRecord shownMessage(MessageRecord row, Phrases say) =>
       );
 
 /// The same for all of [page].
-MessagePage shownPage(MessagePage page, Phrases say) => MessagePage(
-  messages: [for (final row in page.messages) shownMessage(row, say)],
-  total: page.total,
-  hasMore: page.hasMore,
-  nextCursor: page.nextCursor,
-);
+MessagePage shownPage(MessagePage page, Phrases say, PhoneTime time) =>
+    MessagePage(
+      messages: [for (final row in page.messages) shownMessage(row, say, time)],
+      total: page.total,
+      hasMore: page.hasMore,
+      nextCursor: page.nextCursor,
+    );

@@ -28,11 +28,11 @@ class _FailureViewState extends ConsumerState<FailureView> {
     final isPhone = acts.machine.kind == MachineKind.phone;
     // After a start they are known later than the chat.
     if (isPhone) ref.watch(thisPhoneProvider).accounts.all.watch(context);
-    final (title, text) = _said(words, agent.name, failure, isPhone: isPhone);
+    final (title, usual) = _said(words, agent.name, failure, isPhone: isPhone);
     // It is the only thing to say about an unknown failure, when it is short.
     final detail = switch (failure.detail?.trim()) {
       null || '' => null,
-      final detail when words.revealed(detail) == text => null,
+      final detail when words.revealed(detail) == usual => null,
       final detail => words.revealed(detail),
     };
     if (!widget.line.isLast) {
@@ -47,7 +47,10 @@ class _FailureViewState extends ConsumerState<FailureView> {
         final way = repairs.wayOutOf(failure, info);
         return FcFailure(
           title: title,
-          text: text,
+          text: switch (way.endsAt) {
+            final end? => _untilOf(failure.kind, context, end) ?? usual,
+            null => usual,
+          },
           detail: detail,
           id: failure.id,
           tone: _isNobodysFault(failure.kind) ? FcTone.neutral : FcTone.danger,
@@ -73,6 +76,19 @@ class _FailureViewState extends ConsumerState<FailureView> {
         );
       },
     );
+  }
+
+  static String? _untilOf(
+    FailureKind kind,
+    BuildContext context,
+    DateTime end,
+  ) {
+    final time = When.of(context).within.lasting(end);
+    return switch (kind) {
+      FailureKind.rateLimited => context.words.chatFailLimitUntil(time),
+      FailureKind.noCredit => context.words.chatFailCreditUntil(time),
+      _ => null,
+    };
   }
 
   /// It passes by itself, or was meant to happen.

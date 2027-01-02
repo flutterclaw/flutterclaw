@@ -174,13 +174,17 @@ final class LocalSessions implements SessionService {
   @override
   MessagePage messages(String id, MessageQuery query) {
     _kernel.store.sessions.require(id);
-    return shownPage(_kernel.store.messages.page(id, query), _kernel.say);
+    return shownPage(
+      _kernel.store.messages.page(id, query),
+      _kernel.say,
+      _kernel.time,
+    );
   }
 
   @override
   MessageRecord? message(String sessionId, int messageId) =>
       switch (_kernel.store.messages.find(sessionId, messageId)) {
-        final row? => shownMessage(row, _kernel.say),
+        final row? => shownMessage(row, _kernel.say, _kernel.time),
         null => null,
       };
 

@@ -173,6 +173,10 @@ answers. The whole key rests when the refusal says that the limit is one of the 
 requests of OpenRouter, and when one of more than an hour is not explained. Google names a wait of some seconds also when the requests
 of a day are used up: the id in its details tells, and they are back at 08:00 UTC.
 
+A turn that ends at a limit counts once when it is over (`withLimitEnd`), and its row keeps the moment in `limit_ends_at`. The chat,
+notices, routines and the owner in a messenger hear the time on the clock of the phone. Anybody else hears only in how many hours or
+minutes to try again, and never why.
+
 A key of OpenAI can be restricted. When it lacks only the Responses API (`Missing scopes: api.responses.write`), the same
 request goes out over chat completions, and `RouteMemory` keeps that for the key until the app starts again. A key that lacks
 more is `keyRestricted`: it is right, so nobody is told to look for a typing error.

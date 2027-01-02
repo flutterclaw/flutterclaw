@@ -25,6 +25,7 @@ void noticeTurnEnd(Kernel kernel, ClaimedPrompt claim, TurnCompleted end) {
     final failure? when kind == NoticeKind.failure => modelTrouble(
       failure,
       kernel.say,
+      time: kernel.time,
     ),
     _ => end.text,
   };

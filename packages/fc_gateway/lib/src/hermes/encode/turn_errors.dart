@@ -66,7 +66,7 @@ JsonMap storedFailure(
   required List<ProviderView> providers,
 }) {
   final data = message.displayData;
-  final failure = LlmFailure.values.asNameMap()[data.str('failure')];
+  final failure = storedFailureOf(message);
   return {
     'error': message.displayText ?? message.text,
     'error_surface': failure == null
@@ -76,15 +76,7 @@ JsonMap storedFailure(
             'code': data.str('failure') ?? 'unknown',
             'retryable': true,
           }
-        : errorSurface(
-            LlmException(
-              failure,
-              message.text,
-              provider: data.str('provider'),
-              model: data.str('model'),
-            ),
-            providers: providers,
-          ),
+        : errorSurface(failure, providers: providers),
   };
 }
 
@@ -110,6 +102,7 @@ JsonMap errorSurface(
     'provider': ?provider,
     'model': ?name,
     'provider_label': ?(view?.name ?? provider),
+    'resets_at': ?failure.limitEndsAt?.epochSeconds,
     // Leads to the field for the key. A login can only be renewed on the phone,
     // so clients are not told to offer that.
     if (code.startsWith('auth') &&

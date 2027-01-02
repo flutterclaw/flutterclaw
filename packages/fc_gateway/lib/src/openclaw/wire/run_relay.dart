@@ -153,6 +153,7 @@ final class RunRelay implements RunOutlet {
       scrub: scrub,
       paths: _scrubber.stream,
       phrases: () => _runtime.say,
+      zone: () => _runtime.host.status.timeZone,
       textInterval: _hub.context.runtime.energy.state.limits.textInterval,
       model: rows.modelOf(session)?.ref,
       text: text,

@@ -364,6 +364,7 @@ final class SessionReporter {
         event,
         _runtime.say,
         providers: _runtime.models.providers,
+        zone: _runtime.host.status.timeZone,
         usage: usageRow(
           usage: session?.usage ?? event.usage,
           model: model,

@@ -1,6 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 
+import '../kernel/zones.dart';
 import 'session.dart';
 
 /// [LlmException.code] of a turn that ended because it had taken too many steps.
@@ -27,11 +28,58 @@ bool needsUser(LlmFailure? failure) => const {
   LlmFailure.notConfigured,
 }.contains(failure);
 
+/// The time it is, and the zone of the phone. Without a zone that is UTC.
+typedef PhoneTime = ({DateTime now, String? zone});
+
+/// [error] with the moment at which its limit ends, when the provider has said
+/// one. An answer to something else can carry a time as well, which would
+/// explain nothing.
+LlmException withLimitEnd(LlmException error, DateTime now) {
+  final wait = error.retryAfter;
+  final isLimit = const {
+    LlmFailure.rateLimit,
+    LlmFailure.upstreamRateLimit,
+    LlmFailure.billing,
+  }.contains(error.failure);
+  if (!isLimit || wait == null || wait <= Duration.zero) return error;
+  // Whole seconds, and never too early.
+  final seconds = now.add(wait).epochSeconds.ceil();
+  return error.copyWith(limitEndsAt: dateTimeFromEpochSeconds(seconds));
+}
+
+/// How long the limit of [error] still lasts, in whole minutes. Null when nobody
+/// knows, and when it is over before anybody has read about it.
+Duration? limitLeft(LlmException error, DateTime now) {
+  final left = error.limitEndsAt?.difference(now);
+  if (left == null || left <= const Duration(minutes: 2)) return null;
+  return Duration(minutes: (left.inSeconds / 60).ceil());
+}
+
+/// When the limit of [error] ends, on the clock of the phone: `18:40`, and with
+/// the day when that is not today.
+String? _limitEnd(LlmException error, Phrases say, PhoneTime? time) {
+  if (time == null) return null;
+  final left = limitLeft(error, time.now);
+  if (left == null) return null;
+  final zone = zoneOrUtc(time.zone);
+  final now = wallClock(time.now, zone);
+  final end = wallClock(time.now.add(left), zone);
+  final isToday =
+      (now.year, now.month, now.day) == (end.year, end.month, end.day);
+  return isToday ? say.formats.time(end) : say.moment(end);
+}
+
 /// Why a model did not answer, for the user. What a provider says itself is in
 /// English and full of its own terms, so it is only passed on when nothing else
-/// is known.
-String modelTrouble(LlmException error, Phrases say) =>
-    _troubleOf(error.failure, error.message, say, code: error.code);
+/// is known. With [time] a limit says when it ends.
+String modelTrouble(LlmException error, Phrases say, {PhoneTime? time}) =>
+    _troubleOf(
+      error.failure,
+      error.message,
+      say,
+      code: error.code,
+      end: _limitEnd(error, say, time),
+    );
 
 /// That a summary the user asked for could not be written, and why.
 String summaryTrouble(LlmException error, Phrases say) => say(
@@ -40,22 +88,53 @@ String summaryTrouble(LlmException error, Phrases say) => say(
 );
 
 /// The same for a message of the kind `failed_turn`.
-String storedTrouble(MessageRecord row, Phrases say) =>
-    _stored(row, say, details: row.text);
+String storedTrouble(MessageRecord row, Phrases say, {PhoneTime? time}) =>
+    _stored(row, say, details: row.text, time: time);
+
+/// What a message of the kind `failed_turn` keeps of its failure, or null when
+/// nothing failed and the turn was cut off.
+LlmException? storedFailureOf(MessageRecord row) {
+  final data = row.displayData;
+  final failure = LlmFailure.values.asNameMap()[data.str('failure')];
+  return failure == null
+      ? null
+      : LlmException(
+          failure,
+          row.text,
+          provider: data.str('provider'),
+          model: data.str('model'),
+          code: data.str('code'),
+          limitEndsAt: switch (data.number('limit_ends_at')) {
+            null => null,
+            final seconds => dateTimeFromEpochSeconds(seconds),
+          },
+        );
+}
 
 /// The same for another agent, which gets nothing that the provider itself has
 /// said.
 String troubleForModel(MessageRecord row) => _stored(row, const Phrases());
 
-String _stored(MessageRecord row, Phrases say, {String? details}) {
+String _stored(
+  MessageRecord row,
+  Phrases say, {
+  String? details,
+  PhoneTime? time,
+}) {
   final name = row.displayData['failure'];
   if (name == 'interrupted') {
     return row.displayData['cause'] == 'thermal'
         ? say('The phone was too hot, so the agent stopped.')
         : say('The app was closed before the answer was complete.');
   }
-  final failure = LlmFailure.values.asNameMap()[name] ?? LlmFailure.unknown;
-  return _troubleOf(failure, details, say, code: row.displayData.str('code'));
+  final error = storedFailureOf(row);
+  return _troubleOf(
+    error?.failure ?? LlmFailure.unknown,
+    details,
+    say,
+    code: row.displayData.str('code'),
+    end: error == null ? null : _limitEnd(error, say, time),
+  );
 }
 
 String _troubleOf(
@@ -63,6 +142,7 @@ String _troubleOf(
   String? details,
   Phrases say, {
   String? code,
+  String? end,
 }) => switch (failure) {
   LlmFailure.auth || LlmFailure.authPermanent => say(
     'The AI provider does not accept the sign-in any more. The key may have '
@@ -72,7 +152,16 @@ String _troubleOf(
     'The key is not allowed to do this. Change its permissions at the AI '
     'provider, or use another key.',
   ),
+  LlmFailure.billing when end != null => say(
+    'There is no credit left at the AI provider. Add some there, or wait until '
+    '{time}.',
+    {'time': end},
+  ),
   LlmFailure.billing => say('There is no credit left at the AI provider.'),
+  LlmFailure.rateLimit || LlmFailure.upstreamRateLimit when end != null => say(
+    'The limit of the AI provider is reached. It lasts until {time}.',
+    {'time': end},
+  ),
   LlmFailure.rateLimit || LlmFailure.upstreamRateLimit => say(
     'The limit of the AI provider is reached. This passes by itself after some '
     'time.',

@@ -51,7 +51,7 @@ final class CronRunWatch {
             ? CronResult.cutShort(_kernel, sessionId, event.turnId)
             : event.isSilent
             ? _silent(event)
-            : CronResult.ofTurn(event, _kernel.say);
+            : CronResult.ofTurn(event, _kernel.say, zone: _kernel.time.zone);
         _isWaiting = result.isSuccess && _kernel.subagents.isAwaited(sessionId);
         if (!_isWaiting) _complete(result);
       case SessionMutated(session: null):

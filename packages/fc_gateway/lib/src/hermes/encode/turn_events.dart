@@ -136,15 +136,18 @@ String _cut(String text, int limit) {
 }
 
 /// `message.complete` of a turn. [usage] is the row of the whole session, and
-/// [providers] are those of the phone.
+/// [providers] are those of the phone, whose clock is in [zone].
 JsonMap completePayload(
   TurnCompleted turn,
   Phrases say, {
   required JsonMap usage,
   required List<ProviderView> providers,
+  required String? zone,
 }) {
   final failure = turn.failure;
-  final trouble = failure == null ? null : modelTrouble(failure, say);
+  final trouble = failure == null
+      ? null
+      : modelTrouble(failure, say, time: (now: turn.at, zone: zone));
   final text = withFileLines(_finalText(turn, trouble), [
     for (final part in turn.media)
       MediaPaths.reference(MediaPaths.ofPart(part), isImage: part.isImage),

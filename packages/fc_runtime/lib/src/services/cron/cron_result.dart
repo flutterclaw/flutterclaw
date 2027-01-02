@@ -42,7 +42,7 @@ final class CronResult {
 
   /// Reads the end of a turn. One that was interrupted says why only in its
   /// chat, see [CronResult.cutShort].
-  factory CronResult.ofTurn(TurnCompleted turn, Phrases say) =>
+  factory CronResult.ofTurn(TurnCompleted turn, Phrases say, {String? zone}) =>
       switch (turn.status) {
         TurnStatus.complete when turn.isSilent => const CronResult(silent),
         TurnStatus.complete => CronResult.ofAnswer(turn.text),
@@ -50,7 +50,11 @@ final class CronResult {
         TurnStatus.error => CronResult._failed(
           turn.failure?.failure,
           error: switch (turn.failure) {
-            final failure? => modelTrouble(failure, say),
+            final failure? => modelTrouble(
+              failure,
+              say,
+              time: (now: turn.at, zone: zone),
+            ),
             null => say('The run failed.'),
           },
           hasAnswer: turn.usage.calls > 0,
@@ -70,7 +74,7 @@ final class CronResult {
       LlmFailure.values.asNameMap()[note?.displayData.str('failure')],
       error: note == null
           ? kernel.say('The run failed.')
-          : storedTrouble(note, kernel.say),
+          : storedTrouble(note, kernel.say, time: kernel.time),
       hasAnswer:
           note == null ||
           rows.any(

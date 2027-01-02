@@ -177,7 +177,9 @@ its words will be. This is how the app makes one chat of them. The code is in
   are not shown yet.
 - **Failures.** The row of a failed turn (`failed_turn`) carries `error` and `error_surface` in
   `display_metadata`, as the event did. A chat that is loaded offers the same way out as one that was watched.
-  After a tool that is "continue" and never "send again".
+  After a tool that is "continue" and never "send again". A limit that the provider has given an end has it in `resets_at`, in
+  seconds, counted once when the turn failed. The app counts down a short one; a longer one says the time and can be tried
+  before, because it may end earlier.
 - **A message that no agent got.** Hermes keeps it as `content_refused` with a notice in `display_metadata`. When the turn
   was stopped before it began, the app shows a stopped answer, otherwise a refusal with that notice.
 - **The line below an answer.** With `display.runtime_footer` a server adds one such as `model · 5% · ~/dir`. The event has it

@@ -117,11 +117,37 @@ void main() {
     expect(way(FailureKind.refused, can: const {}).first, isNull);
   });
 
-  test('a limit counts down until it is over', () {
+  test('a short limit counts down until it is over', () {
     final later = now.add(const Duration(minutes: 1));
     expect(way(FailureKind.rateLimited, retryAt: later).retryAt, later);
     final before = now.subtract(const Duration(minutes: 1));
     expect(way(FailureKind.rateLimited, retryAt: before).retryAt, isNull);
+  });
+
+  test('a long limit says when it ends and does not take the way away', () {
+    final later = now.add(const Duration(hours: 3));
+    for (final kind in [FailureKind.rateLimited, FailureKind.noCredit]) {
+      final out = way(kind, retryAt: later);
+      expect((out.first, out.endsAt), (way(kind).first, later));
+      expect(out.retryAt, isNull);
+      expect(way(kind, retryAt: now).endsAt, isNull);
+    }
+    // Near its end it is still the same limit.
+    final old = ChatFailure(
+      id: 'old',
+      at: now.subtract(const Duration(hours: 3)),
+      kind: FailureKind.rateLimited,
+      canRetry: true,
+      retryAt: now.add(const Duration(seconds: 50)),
+    );
+    final out = WayOut.of(
+      old,
+      info: const MachineInfo(name: 'M', version: '1'),
+      isPhone: true,
+      hasBilling: true,
+      now: now,
+    );
+    expect((out.first, out.endsAt), (Remedy.tryAgain, old.retryAt));
   });
 
   group('ideas', () {

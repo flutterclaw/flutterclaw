@@ -756,6 +756,15 @@
   },
   "chatFailCreditUnnamed": "There is no credit left at the AI provider",
   "chatFailCreditMore": "Add credit there, or choose a model that is free or from another account.",
+  "chatFailCreditUntil": "Add credit there, choose another model, or wait until {time}.",
+  "@chatFailCreditUntil": {
+    "description": "Below chatFailCredit, when the AI provider says when the account can be used again. time is such as “18:40”, “Monday, 18:40” or “12 Mar, 9:00”",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "chatOpenBilling": "Open billing",
   "@chatOpenBilling": {
     "description": "Button: opens the page of the AI provider where one pays"
@@ -776,6 +785,15 @@
   "chatFailLimitMore": "This passes by itself after some time.",
   "@chatFailLimitMore": {
     "description": "Below chatFailLimit"
+  },
+  "chatFailLimitUntil": "It lasts until {time}. It can end earlier, so you can try again at any time.",
+  "@chatFailLimitUntil": {
+    "description": "Below chatFailLimit, when the AI provider says when its limit ends. time is such as “18:40”, “Monday, 18:40” or “12 Mar, 9:00”",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "chatFailBusy": "{provider} is overloaded",
   "@chatFailBusy": {

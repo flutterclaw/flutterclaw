@@ -1,4 +1,4 @@
-import 'package:fc_core/fc_core.dart' show EpochSeconds;
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:logging/logging.dart';
 
@@ -57,6 +57,7 @@ MessageDraft failureNote(
     'model': ?(error?.model ?? model?.model),
     'status': ?error?.status,
     'code': ?error?.code,
+    'limit_ends_at': ?error?.limitEndsAt?.epochSeconds,
   },
   turnId: turnId,
 );
@@ -267,8 +268,9 @@ final class TurnEnd {
     _finish();
   }
 
-  void failed(LlmException error) {
+  void failed(LlmException failure) {
     final turn = _turn;
+    final error = withLimitEnd(failure, _kernel.now);
     final replyId = _tryStore(() {
       final id = _storePartial('error');
       turn
@@ -300,14 +302,28 @@ final class TurnEnd {
     _finish();
   }
 
-  /// The reason is only for the owner. Others hear whether trying again helps.
-  String _apology(LlmException error) => _turn.by.canApprove
-      ? modelTrouble(error, _kernel.say)
-      : needsUser(error.failure)
-      ? _kernel.say('I cannot answer at the moment.')
-      : _kernel.say(
-          'Something went wrong and I could not answer. Try again in a moment.',
-        );
+  /// The reason is only for the owner. Others hear whether trying again helps,
+  /// and after how long: their clocks may be in another zone.
+  String _apology(LlmException error) {
+    final say = _kernel.say;
+    if (_turn.by.canApprove) {
+      return modelTrouble(error, say, time: _kernel.time);
+    }
+    if (limitLeft(error, _kernel.now) case final left?) {
+      final time = left < const Duration(days: 1)
+          ? left
+          : Duration(hours: (left.inMinutes / 60).ceil());
+      return say('I cannot answer at the moment. Try again in {time}.', {
+        'time': say.length(time),
+      });
+    }
+    return needsUser(error.failure)
+        ? say('I cannot answer at the moment.')
+        : say(
+            'Something went wrong and I could not answer. Try again in a '
+            'moment.',
+          );
+  }
 
   /// Stores the end and returns the row of the reply. A full disk must not keep
   /// the clients waiting for the end of the turn: then there is no such row, and

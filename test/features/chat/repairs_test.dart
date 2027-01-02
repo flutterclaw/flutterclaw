@@ -84,7 +84,7 @@ void main() {
       tester,
       failure(
         FailureKind.rateLimited,
-        retryAt: DateTime.now().add(const Duration(days: 1)),
+        retryAt: app.now.add(const Duration(seconds: 90)),
       ),
     );
     expect(find.text('Try again'), findsNothing);
@@ -95,6 +95,22 @@ void main() {
     expect(find.text(shownWords.pickModelOthers), findsOneWidget);
     expect(app.machine.models.asked, 1);
     await tap(tester, 'Claude Haiku 5.5');
+    await tap(tester, 'Try again');
+    expect(chat.calls, contains('regenerate'));
+  });
+
+  testWidgets('a limit of hours says its end and can be tried before', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      failure(
+        FailureKind.rateLimited,
+        retryAt: app.now.add(const Duration(hours: 3)),
+      ),
+    );
+    expect(find.textContaining('It lasts until'), findsOneWidget);
+    expect(find.textContaining('You can try again in'), findsNothing);
     await tap(tester, 'Try again');
     expect(chat.calls, contains('regenerate'));
   });

@@ -59,6 +59,7 @@ final class LlmException implements Exception {
     this.status,
     this.code,
     this.retryAfter,
+    this.limitEndsAt,
     this.limitScope,
     this.partialText = '',
   });
@@ -80,6 +81,10 @@ final class LlmException implements Exception {
   /// When the provider said it can be tried again.
   final Duration? retryAfter;
 
+  /// [retryAfter] as a moment, for a limit that ended a whole turn. Counted once,
+  /// so that everybody who tells it tells the same.
+  final DateTime? limitEndsAt;
+
   /// Null when the provider does not say, and for what is no limit.
   final LimitScope? limitScope;
 
@@ -93,6 +98,7 @@ final class LlmException implements Exception {
     String? provider,
     String? model,
     Duration? retryAfter,
+    DateTime? limitEndsAt,
     String? partialText,
   }) => LlmException(
     failure,
@@ -102,6 +108,7 @@ final class LlmException implements Exception {
     status: status,
     code: code,
     retryAfter: retryAfter ?? this.retryAfter,
+    limitEndsAt: limitEndsAt ?? this.limitEndsAt,
     limitScope: limitScope,
     partialText: partialText ?? this.partialText,
   );
