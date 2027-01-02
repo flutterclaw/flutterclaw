@@ -28,15 +28,48 @@ final class McpConnecting {
         .where((server) => server.name == given || server.name == name)
         .firstOrNull;
     if (url != null) {
-      return known == null || known.url == url
-          ? known ?? McpServer(name: name, url: url)
+      if (known != null) return known.url == url ? known : null;
+      // Without a name it is the one that is there, and not another account.
+      final same = given.isEmpty
+          ? servers.where((server) => server.url == url).firstOrNull
           : null;
+      return same ?? _newAt(url, name);
     }
     if (known != null) return known;
     final connector = connectorFor(given);
     return connector == null
         ? null
         : servers.where(connector.isBehind).firstOrNull ?? connector.server;
+  }
+
+  /// A new server at [url]. Next to others there it has a title of its own,
+  /// because the descriptions of its tools begin with that.
+  McpServer _newAt(Uri url, String name) {
+    final server = McpServer(name: name, url: url);
+    final connector = Connector.of(server);
+    final other = _otherAccount(server);
+    final title = connector?.title ?? other?.title ?? other?.name;
+    return title == null
+        ? server
+        : server.copyWith(
+            // Short enough that its end is kept, where they differ.
+            title: () => other == null
+                ? title
+                : '${oneLine(title, 57 - name.length)} ($name)',
+          );
+  }
+
+  /// A server at the address of [server], if that one is not there yet.
+  McpServer? _otherAccount(McpServer server) {
+    final servers = _kernel.mcp.servers;
+    if (servers.any((known) => known.name == server.name)) return null;
+    final connector = Connector.of(server);
+    return servers
+        .where(
+          (known) =>
+              known.url == server.url || (connector?.isBehind(known) ?? false),
+        )
+        .firstOrNull;
   }
 
   static Connector? connectorFor(String given) {
@@ -67,8 +100,7 @@ final class McpConnecting {
     }
     if (server.state == McpConnectionState.ready && !server.wantsMore) {
       return '${server.title ?? server.name} is connected already, and its '
-          'tools are there. For another account, the user signs out in the '
-          'app first, under Connectors.';
+          'tools are there.${_anotherAccount(server)}';
     }
     if (server.url case final url?
         when !_needsNoLogin(server) && !canSignInAt(url)) {
@@ -82,6 +114,21 @@ final class McpConnecting {
               'to open Connectors in the app and choose ${connector.title}: it '
               'shows them where to make the key, and they enter it there.';
   }
+
+  /// How the user gets a second account of [server].
+  static String _anotherAccount(McpServer server) =>
+      switch (Connector.of(server)?.login) {
+        ConnectorLogin.none => '',
+        ConnectorLogin.key =>
+          ' For another account, the user opens it in the app, under '
+              'Connectors, and adds the account there.',
+        // Who has the key in the address has the account.
+        _ when hasStars(server.url!) => '',
+        _ =>
+          ' For another account of the user, connect with the url '
+              '${redactSecrets('${server.url}')} and a new name, such as '
+              '${server.name}-work.',
+      };
 
   ToolActionSummary card(McpServer server, Phrases say) {
     final url = server.url;
@@ -101,10 +148,17 @@ final class McpConnecting {
               'All your agents can then use its tools. What they send to one '
               'goes to this address.',
             )
-          : say(
-              'You sign in on the page of the service, and the agents never '
-              'see your password. All of them can use the service then.',
-            ),
+          : [
+              say(
+                'You sign in on the page of the service, and the agents never '
+                'see your password. All of them can use the service then.',
+              ),
+              if (_otherAccount(server) != null)
+                say(
+                  'Your browser may still be signed in with the first account. '
+                  'Change to the other one there.',
+                ),
+            ].join(' '),
       facts: ActionFacts(
         operation: 'connect',
         site: url?.host,

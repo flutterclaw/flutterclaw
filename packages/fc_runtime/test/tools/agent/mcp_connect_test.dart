@@ -152,6 +152,71 @@ void main() {
     expect((await chat.calls('mcp_notes_find_note')).isError, isFalse);
   });
 
+  test('connects a second account next to the first one', () async {
+    fixture.mcp.signInsToShow.listen((signIn) => service.agree(signIn.page));
+    fixture.gate.answer(ApprovalChoice.once);
+    await manage(connect());
+    // The same one again, also when the name is forgotten.
+    for (final name in ['notes', null]) {
+      final needless = await manage({...connect(), 'name': ?name});
+      expect(
+        needless.text,
+        contains('the url ${server.url} and a new name, such as notes-work'),
+      );
+    }
+    fixture.gate.requests.clear();
+    final second = await manage({...connect(), 'name': 'notes-work'});
+    expect(second.isError, isFalse, reason: second.text);
+    expect(
+      fixture.gate.requests.single.action.explanation,
+      contains('may still be signed in with the first account'),
+    );
+    expect(
+      [for (final known in fixture.mcp.servers) (known.name, known.signIn)],
+      [('notes', McpSignIn.active), ('notes-work', McpSignIn.active)],
+    );
+    // A model knows the tools of one from those of the other.
+    expect(
+      fixture.mcp.toolsFrom('notes-work').single.description,
+      startsWith('notes (notes-work): '),
+    );
+
+    fixture.clock.advance(const Duration(minutes: 61));
+    for (final (tool, refresh) in [
+      ('mcp_notes_find_note', 'refresh-1'),
+      ('mcp_notes_work_find_note', 'refresh-2'),
+    ]) {
+      service
+        ..refresh = refresh
+        ..expireToken();
+      final result = await chat.calls(tool);
+      expect(result.isError, isFalse, reason: result.text);
+      expect(service.tokenRequests.last['refresh_token'], refresh);
+    }
+    await fixture.mcp.removeCredential('notes');
+    expect(
+      [for (final known in fixture.mcp.servers) known.signIn],
+      [McpSignIn.none, McpSignIn.active],
+    );
+    expect((await chat.calls('mcp_notes_work_find_note')).isError, isFalse);
+  });
+
+  test('a second account of a known service has a title of its own', () async {
+    final notion = Connector.find('notion')!;
+    fixture.gate.answer(ApprovalChoice.deny);
+    Future<String> askedFor(String name) async {
+      fixture.gate.requests.clear();
+      await manage({'action': 'connect', 'name': name, 'url': '${notion.url}'});
+      return fixture.gate.requests.single.action.action.split('\n').first;
+    }
+
+    expect(await askedFor('notion'), 'Connect: Notion');
+    await fixture.mcp.save(notion.server.copyWith(isEnabled: false));
+    expect(await askedFor('notion-work'), 'Connect: Notion (notion-work)');
+    // The first one keeps what it is called.
+    expect(await askedFor('notion'), 'Connect: Notion');
+  });
+
   test('says where a key is entered', () async {
     final result = await manage({'action': 'connect', 'name': 'GitHub'});
     expect(result.isError, isTrue);

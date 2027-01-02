@@ -51,10 +51,12 @@ final class McpManageTool extends Tool
         'app has those itself. search finds the ready ones; connect gives the user a '
         'button to sign in to one, or to sign in again when a tool says so; '
         'list shows what is connected, with the tools; remove forgets one. For '
-        'any other MCP server, connect takes its url, and add is for one '
-        'without a sign-in. New tools are there from the next step on, under '
-        'mcp_<name>_<tool>. Only the user can add a server that is started by '
-        'a command, such as npx or uvx: in the app, under Connectors.',
+        'a second account of the same service, connect takes its url from list '
+        'and a new name. For any other MCP server, connect takes its url, and '
+        'add is for one without a sign-in. New tools are there from the next '
+        'step on, under mcp_<name>_<tool>. Only the user can add a server that '
+        'is started by a command, such as npx or uvx: in the app, under '
+        'Connectors.',
     parameters: schema(
       {
         'action': oneOf(const [

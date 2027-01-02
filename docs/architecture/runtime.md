@@ -771,6 +771,10 @@ opens the page of the service, and the tool waits for the end, so that the agent
 Email, calendar, contacts and messengers are no services: for these, both answer with the tool of the app or the page where
 the user sets it up (`in_the_app.dart`), and no other company is named.
 
+A second account of a service is a server of its own at the same address, with a name, a token and permissions of its own. Its
+title differs, such as *Notion (Work)*, because the descriptions of its tools begin with that. The user adds it on the page of the
+first one, an agent with `connect`, the address and a new name. Without a name, `connect` means the server that is there.
+
 A server that is started by a command (`npx`, `uvx`, `python`) runs in the Linux of the phone
 (`McpProcess`, `McpSandbox`), and in the headless program where that allows commands. JSON-RPC goes
 in lines over its input and output. Its error output goes to a file of 32 kB in its home, which the
