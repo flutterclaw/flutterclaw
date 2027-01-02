@@ -35,6 +35,12 @@ abstract base class ShellRedirectReader extends ShellWordReader {
       position++;
     }
     final char = peek();
+    if ((char == '<' || char == '>') && peek(1) == '(') {
+      // `< <(…)`: the file stands for a command.
+      position += 2;
+      readCommands(')');
+      return '$unknownText$char(';
+    }
     if (char == null || '\n;|&()<>'.contains(char)) {
       if (char == '&' || char == '(') return unknownText;
       throw const ShellSyntaxException('a redirection has no target');

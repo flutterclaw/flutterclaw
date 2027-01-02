@@ -4,6 +4,8 @@ import '../../api/host.dart';
 import 'command_finding.dart';
 import 'command_patterns.dart';
 import 'home_network.dart';
+import 'nested_scripts.dart';
+import 'sandbox_files.dart';
 import 'shell_command.dart';
 import 'shell_parser.dart';
 
@@ -60,7 +62,7 @@ CommandVerdict judgeCommand(
   if (forbidden != null) return CommandForbidden(forbidden);
 
   final findings = {
-    ...riskyFindings(command, programs),
+    ...riskyFindings(command, programs, directory: _startOf(directory)),
     if (nearby.isMetadata) CommandFinding.cloudMetadata,
     if (nearby.devices.isNotEmpty) CommandFinding.homeNetwork,
   };
@@ -76,9 +78,7 @@ String? _forbidden(
 ) {
   if (_forkBomb.hasMatch(command)) return 'it is a fork bomb';
   // What relative paths refer to; null once the script went somewhere unknown.
-  String? directory = startDirectory.startsWith('~')
-      ? '$homeText${startDirectory.substring(1)}'
-      : startDirectory;
+  var directory = _startOf(startDirectory);
   for (final program in programs) {
     final ShellProgram(:name, :arguments, :call) = program;
     for (final redirect in call.redirects) {
@@ -87,7 +87,7 @@ String? _forbidden(
       }
     }
     if (name == 'cd' || name == 'pushd') {
-      directory = _joined(directory, program.operands.firstOrNull ?? homeText);
+      directory = directoryAfter(program, directory);
       continue;
     }
     if (name.startsWith('mkfs') || name == 'mke2fs' || name == 'wipefs') {
@@ -168,13 +168,10 @@ String? _criticalTarget(Iterable<String> targets, String? directory) {
   return null;
 }
 
-/// [path] as seen from [directory], or null when that cannot be known.
-String? _joined(String? directory, String path) {
-  if (path.startsWith('/') || path.startsWith(homeText)) return path;
-  return directory == null || path.startsWith(unknownText)
-      ? null
-      : '$directory/$path';
-}
+/// [directory] as the parser writes paths.
+String? _startOf(String directory) => directory.startsWith('~')
+    ? '$homeText${directory.substring(1)}'
+    : directory;
 
 /// The arguments `xargs` reads, when the script itself spells them out.
 List<String> _pipedWords(ShellCall call) {
@@ -201,7 +198,7 @@ bool _isFiltered(List<String> arguments) {
 }
 
 String? _criticalPath(String target, String? directory) {
-  final path = _joined(directory, target);
+  final path = joinedPath(directory, target);
   if (path == null) return null;
   if (path.startsWith(homeText)) {
     final rest = p.posix.normalize('/h${path.substring(homeText.length)}');
@@ -264,7 +261,11 @@ final RegExp _interpreters = RegExp(
 final RegExp _embeddedDeletion = RegExp(
   r'''\brm(?=[^;|&\n]{0,200}\s-\w{0,20}[rR])(?:\s{1,9}-\S{1,40}){1,9}\s{1,9}'''
   r'''(?:/|~/?|\$HOME/?)(?:\*|\s|['"`;)]|$)'''
-  r'''|(?:rmtree|rm_rf|rm_r|rmSync|removedirs)\s{0,9}\(?\s{0,9}['"](?:/|~/?)\*?['"]''',
+  r'''|(?:rmtree|remove_tree|rm_rf|rm_r|\brm|rmSync|rmdir|rmdirSync|removedirs)'''
+  r'''\s{0,9}\(?\s{0,9}(?:['"](?:/|~/?)\*?['"]'''
+  r'''|(?:os\.path\.expanduser\(\s{0,9}['"]~/?['"]\s{0,9}\)|(?:pathlib\.)?Path\.home\(\)'''
+  r'''|(?:os\.|require\(['"](?:node:)?os['"]\)\.)?homedir\(\)|process\.env\.HOME|Dir\.home'''
+  r'''|(?:os\.environ|ENV)\[\s{0,9}['"]HOME['"]\s{0,9}\])\s{0,9}[,);'"\n])''',
 );
 
 /// The programs in [command] with their arguments, one line each, as rules of

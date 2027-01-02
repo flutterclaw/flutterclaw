@@ -1,7 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 
 import '../net/host_kind.dart';
-import 'command_patterns.dart' show networkCode;
+import 'script_code.dart' show networkCode;
 import 'shell_syntax.dart';
 
 /// A word of a command that may have a host in it, and how sure that is.

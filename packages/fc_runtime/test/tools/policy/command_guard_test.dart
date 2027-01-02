@@ -218,7 +218,7 @@ void main() {
       'rm -rf build': 'recursive-delete',
       'rm build/ -rf': 'recursive-delete',
       r'rm -rf "$DIR"/*': 'recursive-delete',
-      'rm /tmp/file': 'delete-outside',
+      'rm /var/tmp/file': 'delete-outside',
       'ls | xargs rm': 'bulk-delete',
       "find . -name '*.tmp' -delete": 'bulk-delete',
       r'find . -exec rm {} \;': 'bulk-delete',
@@ -305,6 +305,9 @@ void main() {
       'python3 -c "rm -${'r' * 30000}"',
       'python3 -c "${'rm -r ' * 10000}"',
       'python3 -c "rm ${'-r ' * 20000}"',
+      'python3 -c "${'rmtree(a);' * 20000}"',
+      "python3 - <<'E'\n${'run([x, ' * 5000}\nE",
+      'echo x ${'| sh' * 50000}',
       r'rm ${X:-'
           '${' ' * 30000}x}',
     ]) {

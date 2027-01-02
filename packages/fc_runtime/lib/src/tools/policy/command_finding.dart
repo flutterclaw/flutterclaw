@@ -30,6 +30,7 @@ enum CommandFinding {
   chownRoot('chown-root'),
   kill('kill'),
   services('services'),
+  remoteChange('remote-change'),
   crontab('crontab'),
   instructions('instructions', onlyAfterUntrusted: true, staysForever: true),
   invisibleText('invisible-text');
@@ -112,6 +113,9 @@ enum CommandFinding {
     chownRoot => say('This command hands files over to the administrator.'),
     kill => say('This command forces programs to stop.'),
     services => say('This command stops system services.'),
+    remoteChange => say(
+      'This command deletes or changes something on another computer.',
+    ),
     crontab => say('This command schedules other commands.'),
     instructions => say(
       'This command can change the instructions the agent always follows.',
@@ -163,6 +167,9 @@ enum CommandFinding {
     chownRoot => say('commands that hand files over to the administrator'),
     kill => say('commands that force programs to stop'),
     services => say('commands that stop system services'),
+    remoteChange => say(
+      'commands that delete or change something on another computer',
+    ),
     crontab => say('commands that schedule other commands'),
     instructions => say(
       'commands that can change the instructions the agent always follows',

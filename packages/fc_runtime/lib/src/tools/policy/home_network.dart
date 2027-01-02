@@ -1,7 +1,8 @@
 import '../net/host_kind.dart';
-import 'command_patterns.dart' show scriptRunners;
 import 'named_hosts.dart';
+import 'nested_scripts.dart' show printedText;
 import 'program_arguments.dart';
+import 'script_code.dart' show scriptRunners;
 import 'shell_command.dart';
 import 'shell_parser.dart';
 import 'shell_text.dart';

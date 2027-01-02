@@ -31,6 +31,9 @@ const int _maxLength = 256 * 1024;
 /// More blocks inside each other than anybody writes.
 const int _maxBlocks = 64;
 
+/// More programs in one pipe than anybody writes.
+const int _maxStages = 256;
+
 final class _Parser extends ShellRedirectReader {
   _Parser(super.source, super.variables, super.depth);
 
@@ -55,6 +58,7 @@ final class _Parser extends ShellRedirectReader {
     ShellCall? previous;
     var isPiped = false;
     var openCases = 0;
+    var stages = 0;
     // The blocks such as `{ … }` that are open, and the group that has ended.
     final blocks = <({_Feed? around, _Feed fed, List<ShellCall> last})>[];
     ({ShellGroup group, _Feed fed})? ended;
@@ -62,6 +66,10 @@ final class _Parser extends ShellRedirectReader {
     _Feed feed() => isPiped ? _Feed(previous, null) : _Feed(fed?.call, fed);
 
     void finish({bool pipes = false}) {
+      stages = pipes ? stages + 1 : 0;
+      if (stages > _maxStages) {
+        throw const ShellSyntaxException('too many programs are in one pipe');
+      }
       final doc = heredoc;
       final text = hereString;
       final group = words.isEmpty ? ended : null;

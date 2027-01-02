@@ -73,6 +73,7 @@ final RegExp _address = RegExp(
 const Set<String> _fetchers = {
   'curl', 'wget', 'aria2c', 'lynx', 'w3m', 'links', 'nc', 'ncat', 'netcat', //
   'socat', 'ssh', 'scp', 'sftp', 'rsync', 'ftp', 'telnet', 'http', 'yt-dlp',
+  'https', 'xh', 'gh', 'glab', 'dig', 'himalaya', 'gallery-dl', 'lftp',
 };
 
 /// The longest a call waits for a command, in seconds.

@@ -1126,8 +1126,27 @@ levels below its own places for files, never the folder in which the machine its
 never a path that leads over a link (`SharedDirectories`). In both cases
 what protects the user is in front of it: the commands that never
 run, the question before a dangerous one and before anything that leaves the phone, and
-asking again after text of strangers. A script that was written to a file first and run
-afterwards is not looked into.
+asking again after text of strangers.
+
+The guard reads the command as a shell would: quotes, groups, loops, scripts inside of scripts, and what Python,
+Node.js and their like are told to run on the command line. It asks before a command that deletes folders, files
+outside of its folder or data of a database, throws away changes in Git, runs something from the internet or something nobody can read
+first, changes files that set up the system or who has access to it, stops services or plans other commands. What a
+command deletes below `/tmp` needs no question, and neither does a single file below `/workspace`. What is handed over to
+another computer with `ssh` or `sftp`, and `rsync --delete` to one, has a question of its own, and an "Always" for commands here never
+covers it. Nothing is forbidden there: it is the computer of the user.
+
+It is a reader and no wall. It does not see
+
+- what a script in a file does, also one that is piped to `ssh` from a file, and whether a downloaded archive, repository or package
+  brings a script that is run afterwards;
+- what is put together only when the command runs, such as the program in a variable, text that `grep` or `sed` passes on to a
+  shell, and a function that reads from a pipe;
+- commands inside of other programs: an editor (`vim -c`, `sed` with `e`), a `Makefile`, `--pre` of `rg`;
+- single files that are deleted by a relative path, overwritten with `>` or `mv`, or changed by the code of another language;
+- links that an earlier command has made: behind one, a path below `/tmp` can lead somewhere else;
+- what programs for a service delete there, such as `gh`, `aws`, `kubectl` or `curl -X DELETE`, and on another computer also
+  upgrades, restarts of containers and single files with a relative path.
 
 The programs use the network of the phone, so they
 reach the home network, a VPN and, on Android at 127.0.0.1, the phone itself. On an iPhone the machine

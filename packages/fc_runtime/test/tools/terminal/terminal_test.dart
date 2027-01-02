@@ -245,6 +245,22 @@ void main() {
     expect((await terminal('ls')).text, 'page');
   });
 
+  test('marks what other people wrote, whichever program fetches it', () async {
+    for (final command in [
+      'gh issue view 1',
+      'glab mr view 1',
+      'xh https://example.com',
+      'dig +short txt example.com',
+      'himalaya message read 1',
+      'gallery-dl -j https://example.com',
+      'lftp -e "cat a; bye" example.com',
+    ]) {
+      answer('text');
+      final result = await terminal(command);
+      expect(result.text, contains('<untrusted_tool_result'), reason: command);
+    }
+  });
+
   group('commands', () {
     test('that destroy everything never run, whatever the mode', () async {
       fixture.agent = AgentProfile(

@@ -1,8 +1,8 @@
 import 'package:fc_core/fc_core.dart';
 
 import '../../api/tool.dart';
-import '../policy/command_patterns.dart' show networkCode, scriptRunners;
 import '../policy/program_arguments.dart';
+import '../policy/script_code.dart' show networkCode, scriptRunners;
 import '../policy/shell_command.dart';
 import '../policy/shell_parser.dart';
 import '../tool_traits.dart';
