@@ -51,6 +51,10 @@ final class Resumption {
     }
     _turn
       ..modelCalls = _trace.modelCalls
+      ..answeredBy.addAll([
+        // Who it was is not stored. It is nearly always the first one.
+        if (_trace.modelCalls > 0) ?_turn.models.firstOrNull?.provider,
+      ])
       ..shown = _trace.shown
       ..shownReasoning = _trace.shownReasoning
       ..fragmentId = _trace.fragmentId

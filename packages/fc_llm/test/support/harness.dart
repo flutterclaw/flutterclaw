@@ -124,6 +124,7 @@ LlmRequest ask(
   double? temperature,
   CachePacing pacing = CachePacing.machine,
   LlmPurpose purpose = LlmPurpose.turn,
+  Set<String> answeredBy = const {},
 }) => LlmRequest(
   models: models,
   system: system,
@@ -136,6 +137,7 @@ LlmRequest ask(
   temperature: temperature,
   pacing: pacing,
   purpose: purpose,
+  answeredBy: answeredBy,
 );
 
 /// A router whose waits take no time and are written down.

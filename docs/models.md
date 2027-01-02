@@ -237,7 +237,8 @@ the answer says once which model answered and why. The next message goes to the 
 Under **AI account**, **Advanced**, **If it doesn’t answer** you decide this yourself: choose the models and their
 order, or **Never**. On the page **Model** of an agent you decide it for that agent alone.
 
-The app tries a model up to three times after a passing error, then takes the next. Offline, it waits for the
+The app tries a model up to three times after a passing error, then takes the next. When there is no other, it goes on
+trying for about four minutes, also through a dead spot in the middle of a task. Offline, it waits for the
 network: two minutes while you watch, ten in the background.
 
 Many companies count their limits for each model. When the free requests of one are used up for today, choose another model of

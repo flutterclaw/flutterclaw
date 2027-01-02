@@ -195,6 +195,34 @@ void main() {
       expect(outcome.retries.single.error.failure, LlmFailure.network);
     });
 
+    group('a connection that fails while the phone is online', () {
+      final dropped = Reply.sse('', end: ReplyEnd.drop);
+
+      test('is waited out at a server that has answered before', () async {
+        final h = harness();
+        one.fallback = (_) =>
+            h.waits.fold(Duration.zero, (sum, wait) => sum + wait) <
+                const Duration(seconds: 10)
+            ? dropped
+            : _ok;
+        final outcome = await h.run(
+          ask(const [_first], answeredBy: const {'one'}),
+        );
+        expect(outcome.errors, isEmpty);
+        expect(outcome.text, 'Hi');
+      });
+
+      test('soon ends at one that never has, which may be a typing '
+          'error', () async {
+        one.fallback = (_) => dropped;
+        final outcome = await harness().run(
+          ask(const [_first], answeredBy: const {'two'}),
+        );
+        expect(outcome.error.failure, LlmFailure.network);
+        expect(one.seen, hasLength(3));
+      });
+    });
+
     group('silence', () {
       /// Gives [first] to the first request and a good answer to the second.
       /// Without sockets, a busy machine cannot make the good one late.

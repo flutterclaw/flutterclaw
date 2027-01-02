@@ -84,6 +84,7 @@ final class ModelStep {
             silence: turn.silence,
             onModelChanged: (change) =>
                 turn.switchModel(change.from, change.to, change.error.failure),
+            onAnswer: (model) => turn.answeredBy.add(model.provider),
             generate: turn.exchange?.generate,
           ).run(
             LlmRequest(
@@ -103,6 +104,7 @@ final class ModelStep {
               temperature: turn.agent.temperature,
               maxOutputTokens: turn.agent.maxOutputTokens,
               pacing: turn.pacing,
+              answeredBy: {...turn.answeredBy},
             ),
           );
     } finally {

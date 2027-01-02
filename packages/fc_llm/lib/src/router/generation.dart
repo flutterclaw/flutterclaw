@@ -379,6 +379,7 @@ final class Generation {
       error,
       progress,
       isTurn: _request.purpose == LlmPurpose.turn,
+      hasAnswered: _request.answeredBy.contains(provider.id),
       spent: spent,
       backoff: RetryBackoff(
         base: pace.base,

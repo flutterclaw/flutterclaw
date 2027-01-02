@@ -114,6 +114,7 @@ final class LlmRequest {
     this.temperature,
     this.pacing = CachePacing.machine,
     this.purpose = LlmPurpose.turn,
+    this.answeredBy = const {},
   }) : assert(models.length > 0, 'At least one model');
 
   /// The model to use, followed by the fallbacks the user chose, in order.
@@ -139,6 +140,11 @@ final class LlmRequest {
   final CachePacing pacing;
   final LlmPurpose purpose;
 
+  /// The providers that have answered since the work began that this request
+  /// belongs to. Their addresses are right, so a connection to them that fails
+  /// is waited for.
+  final Set<String> answeredBy;
+
   /// The same request for an answer of at most [tokens].
   LlmRequest limitedTo(int tokens) => LlmRequest(
     models: models,
@@ -155,5 +161,6 @@ final class LlmRequest {
     temperature: temperature,
     pacing: pacing,
     purpose: purpose,
+    answeredBy: answeredBy,
   );
 }

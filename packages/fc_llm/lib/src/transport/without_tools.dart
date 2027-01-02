@@ -29,6 +29,7 @@ LlmRequest withoutTools(LlmRequest request) => LlmRequest(
   maxOutputTokens: request.maxOutputTokens,
   temperature: request.temperature,
   pacing: request.pacing,
+  answeredBy: request.answeredBy,
   purpose: request.purpose,
 );
 

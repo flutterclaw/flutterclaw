@@ -108,6 +108,9 @@ final class Turn {
   StopReason? stopReason;
   LlmUsage usage = LlmUsage.zero;
   ModelRef? lastModel;
+
+  /// The providers that have answered this turn.
+  final Set<String> answeredBy = {};
   int modelCalls = 0;
 
   /// Whether the agent has only repeated itself for a while. The next model

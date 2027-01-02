@@ -124,7 +124,13 @@ final class RetryPolicy {
 
   /// Without an internet connection the request waits for it elsewhere, so a
   /// network that fails nevertheless is a wrong address more often than not.
-  static bool _passesInMinutes(LlmFailure failure) => switch (failure) {
+  /// Not so at a server that [hasAnswered] a moment ago: there it is a tunnel, a
+  /// lift or the change from Wi-Fi to mobile data.
+  static bool _passesInMinutes(
+    LlmFailure failure, {
+    required bool hasAnswered,
+  }) => switch (failure) {
+    LlmFailure.network => hasAnswered,
     LlmFailure.rateLimit ||
     LlmFailure.upstreamRateLimit ||
     LlmFailure.overloaded ||
@@ -143,13 +149,15 @@ final class RetryPolicy {
       : (base: const Duration(seconds: 5), cap: const Duration(seconds: 120));
 
   /// [isTurn] when somebody waits for the answer itself, and not for a title or
-  /// a summary that can be done without. [spent] is how long this model has been
-  /// asked already. [addedLevel] when the request had a level of thinking that
-  /// nobody has chosen.
+  /// a summary that can be done without. [hasAnswered] when the provider has done
+  /// so since the work began. [spent] is how long this model has been asked
+  /// already. [addedLevel] when the request had a level of thinking that nobody
+  /// has chosen.
   Recovery decide(
     LlmException error,
     RouteProgress progress, {
     required bool isTurn,
+    required bool hasAnswered,
     required Duration spent,
     required RetryBackoff backoff,
     required bool hasOtherModel,
@@ -182,7 +190,7 @@ final class RetryPolicy {
       final step = failures - maxAttempts;
       if (!isPatient ||
           step >= patience.length ||
-          !_passesInMinutes(error.failure)) {
+          !_passesInMinutes(error.failure, hasAnswered: hasAnswered)) {
         return const NextModel();
       }
       final least = patience[step];

@@ -170,8 +170,9 @@ asked, and no key rests for it.
 
 Each model gets three quick attempts, or two when it says nothing and another one could answer. When nobody is left to take over,
 a turn waits (`RetryPolicy`): as long as the provider says, up to ten minutes, and otherwise five more times after 15, 30, 60, 60
-and 60 seconds. That is for limits, an overloaded or broken provider and one that says nothing. It is the same with the app open
-or not, and the chat shows when it goes on. What a turn can do without, such as a title or the
+and 60 seconds. That is for limits, an overloaded or broken provider and one that says nothing. It is also for a connection that
+fails while the phone is online, when the provider has answered since the turn began (`LlmRequest.answeredBy`); at an address that
+never has, a typing error is likelier, and the turn fails after the quick attempts. It is the same with the app open or not, and the chat shows when it goes on. What a turn can do without, such as a title or the
 [summary](#when-no-model-can-write-a-summary) by a model, does not wait.
 With several accounts only the last model is waited for.
 

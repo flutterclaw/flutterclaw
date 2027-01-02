@@ -52,6 +52,7 @@ final class ModelCall {
     bool wasCut = false,
     this.silence = SilenceRule.exact,
     this.onModelChanged,
+    this.onAnswer,
     Stream<LlmEvent> Function(LlmRequest request)? generate,
   }) : _seam = wasCut && before.isNotEmpty ? AnswerSeam(before) : null,
        _gate = SilenceGate(silence, before: before),
@@ -73,6 +74,9 @@ final class ModelCall {
 
   /// Told before the other model says anything.
   final void Function(LlmModelChanged change)? onModelChanged;
+
+  /// Told when a model begins to answer.
+  final void Function(ModelRef model)? onAnswer;
 
   final StringBuffer _text = StringBuffer();
 
@@ -181,7 +185,8 @@ final class ModelCall {
           'fallback',
           _kernel.say('Continuing with {model}', {'model': to.model}),
         );
-      case LlmStarted():
+      case LlmStarted(:final model):
+        onAnswer?.call(model);
         // The provider answers, though its first word can take long.
         _feed.clearWaiting();
       case LlmCompleted():
