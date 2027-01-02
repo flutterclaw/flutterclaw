@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
+import 'answer_files.dart';
 import 'api_turn.dart';
 import 'delta_joiner.dart';
 import 'path_scrubber.dart';
@@ -18,11 +19,11 @@ final class ResponseStream {
     required this.id,
     required this.createdAt,
     required this.model,
-    required ClawRuntime runtime,
-  }) : _scrub = PathScrubber(runtime) {
+    required this._runtime,
+  }) : _scrub = PathScrubber(_runtime) {
     _text = DeltaJoiner(
       _delta,
-      window: runtime.energy.state.limits.textInterval,
+      window: _runtime.energy.state.limits.textInterval,
       paths: _scrub.stream(),
     );
   }
@@ -31,6 +32,7 @@ final class ResponseStream {
   final String id;
   final int createdAt;
   final ModelLabel model;
+  final ClawRuntime _runtime;
   final PathScrubber _scrub;
   late final DeltaJoiner _text;
   final StringBuffer _said = StringBuffer();
@@ -138,6 +140,8 @@ final class ResponseStream {
     if (_said.isEmpty && result.text.isNotEmpty) {
       _delta(_scrub.text(result.text));
     }
+    final files = fileLines(_runtime, result.media);
+    if (files.isNotEmpty) _delta(_said.isEmpty ? files : '\n\n$files');
     _openMessage();
     final said = '$_said';
     _send('response.output_text.done', {

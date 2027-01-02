@@ -7,6 +7,7 @@ import '../../attachments/attachment_place.dart';
 import '../../attachments/attachment_shelf.dart';
 import '../../engine/accounting.dart';
 import '../../engine/local_time.dart';
+import '../../engine/user_files.dart';
 import '../../kernel/kernel.dart';
 import '../../services/media/media_models.dart';
 import '../files/content_type.dart';
@@ -412,7 +413,8 @@ final class ImageGenerateTool extends Tool
           '${insteadOf.ref.model} is not available any more. Tell the user that '
               '${model.name ?? model.ref.model} made this one, and that '
               'another can be chosen in the app under AI account.',
-        'Made with ${model.ref.model}. The user gets to see:',
+        'Made with ${model.ref.model}. '
+            '${filesForProgram(_kernel, context) ?? 'The user gets to see:'}',
         for (final part in media) '- ${attachmentPlace(part)}',
         if (model.inputs.isNotEmpty)
           'To change one, give its path as image_url.',

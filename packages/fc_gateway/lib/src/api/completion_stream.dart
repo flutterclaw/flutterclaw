@@ -3,6 +3,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 
 import '../path_stream.dart';
 
+import 'answer_files.dart';
 import 'api_turn.dart';
 import 'completion_frames.dart';
 import 'delta_joiner.dart';
@@ -18,13 +19,13 @@ final class CompletionStream {
     this._body,
     this._frames,
     this._run, {
-    required ClawRuntime runtime,
+    required this._runtime,
     required this._clock,
     required this._canApprove,
-  }) : _scrub = PathScrubber(runtime) {
+  }) : _scrub = PathScrubber(_runtime) {
     _text = DeltaJoiner(
       (delta) => _body.add(_frames.content(delta)),
-      window: runtime.energy.state.limits.textInterval,
+      window: _runtime.energy.state.limits.textInterval,
       paths: _scrub.stream(),
     );
     _thought = _scrub.stream();
@@ -33,6 +34,7 @@ final class CompletionStream {
   final SseBody _body;
   final CompletionFrames _frames;
   final Run _run;
+  final ClawRuntime _runtime;
   final Clock _clock;
   final bool _canApprove;
   final PathScrubber _scrub;
@@ -97,9 +99,13 @@ final class CompletionStream {
     _seal();
     // An answer that never streamed still has to reach the client.
     if (!_text.hasText && result.text.isNotEmpty) {
-      _text.add(replyText(result, _scrub), segment: 0);
+      _text.add(_scrub.text(result.text), segment: 0);
     }
     _text.seal();
+    final files = fileLines(_runtime, result.media);
+    if (files.isNotEmpty) {
+      _body.add(_frames.content(_text.hasText ? '\n\n$files' : files));
+    }
     _body.add(_frames.finish(result));
     _run.updatedAt = _clock.now();
     _text.dispose();

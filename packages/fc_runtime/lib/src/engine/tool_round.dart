@@ -16,15 +16,13 @@ import 'skill_news.dart';
 import 'system_prompt.dart';
 import 'texts.dart';
 import 'turn.dart';
+import 'user_files.dart';
 
 final Logger _log = Logger('fc.engine.tools');
 
 /// Runs the calls of one answer and stores each result as it arrives.
 final class ToolRound {
   ToolRound(this._turn);
-
-  /// Tools whose media are made for the user rather than for the model.
-  static const Set<String> _makers = {'image_generate', 'text_to_speech'};
 
   final Turn _turn;
   final ProgressWatch _progress = ProgressWatch();
@@ -180,9 +178,7 @@ final class ToolRound {
         plan.toolName,
       );
     }
-    if (match != null &&
-        !result.isError &&
-        (result.isForUser || _makers.contains(plan.toolName))) {
+    if (match != null && isForUser(plan.toolName, result)) {
       turn.deliverables.addAll(result.media);
     }
     turn.feed.toolCompleted(

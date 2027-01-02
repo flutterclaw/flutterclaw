@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
+import 'answer_files.dart';
 import 'api_call.dart';
 import 'path_scrubber.dart';
 import 'turn_result.dart';
@@ -108,7 +109,11 @@ String turnErrorText(TurnResult result) => switch (result.outcome) {
   TurnOutcome.cancelled => 'The turn was cancelled before it began',
 };
 
-/// The reply as it goes to a client: paths of the phone removed, and nothing at
-/// all when the agent chose to stay silent.
-String replyText(TurnResult result, PathScrubber scrub) =>
-    scrub.text(result.text);
+/// The reply as it goes to a client: paths of the phone removed, and no words
+/// when the agent chose to stay silent. Below it is what [files] says about the
+/// files of the reply.
+String replyText(
+  TurnResult result,
+  PathScrubber scrub, {
+  required String files,
+}) => withFiles(scrub.text(result.text), files);

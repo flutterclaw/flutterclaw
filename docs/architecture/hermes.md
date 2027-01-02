@@ -288,6 +288,8 @@ the history in the request decides, as in Hermes:
 - **Pictures.** A session that begins with a history gets the pictures of the user too, the newest 20
   of all messages together. `[picture]` stands for each of the others. The history of a stored response
   has only words.
+- **Files of an answer.** Below the text there is a line with name and size for each file that a program
+  does not get. Hermes leaves the path of the file in a stream.
 
 ## Routes of our own
 

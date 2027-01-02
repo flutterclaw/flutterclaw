@@ -1,6 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
+import 'answer_files.dart';
 import 'api_call.dart';
 import 'path_scrubber.dart';
 import 'run_book.dart';
@@ -54,7 +55,9 @@ JsonMap runStatus(
     'session_id': admission.sessionId,
     'model': agent?.name ?? '',
     'last_event': run.lastEvent,
-    'output': result == null ? '' : replyText(result, scrub),
+    'output': result == null
+        ? ''
+        : replyText(result, scrub, files: fileLines(runtime, result.media)),
     'usage': result == null
         ? const <String, Object?>{}
         : usageBlock(result.usage),

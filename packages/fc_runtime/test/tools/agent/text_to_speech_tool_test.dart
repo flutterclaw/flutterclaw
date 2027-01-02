@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
 
@@ -43,6 +44,20 @@ void main() {
     final place = RegExp(r'to hear it: (\S+)').firstMatch(resultOf(1))![1]!;
     final workspace = phone.runtime.agents.defaultAgent.workspace;
     expect(File('$workspace/$place').existsSync(), isTrue);
+  });
+
+  test('a program that asks over the API only gets its name', () async {
+    await open();
+    final made = await phone.runtime.sessions.create(
+      const NewSession(requestId: 'r', source: SessionSource.api),
+      by: Principal.owner,
+    );
+    phone.model
+      ..calls('text_to_speech', {'text': 'Good morning'})
+      ..says('There you are.');
+    await phone.ask('Say it for me', sessionId: made.id);
+    expect(resultOf(1), contains('gets only the name'));
+    expect(resultOf(1), isNot(contains('gets to hear')));
   });
 
   test('a phone that cannot say it, and a text that is too long', () async {

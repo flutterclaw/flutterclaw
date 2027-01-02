@@ -6,6 +6,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
 import '../context.dart';
+import 'answer_files.dart';
 import 'api_call.dart';
 import 'api_error.dart';
 import 'api_routes.dart';
@@ -162,7 +163,14 @@ final class CompletionRoutes {
       );
     }
     return HttpReply.json(
-      frames.completion(result, text: PathScrubber(_runtime).text(result.text)),
+      frames.completion(
+        result,
+        text: replyText(
+          result,
+          PathScrubber(_runtime),
+          files: fileLines(_runtime, result.media),
+        ),
+      ),
       headers: {
         ...answerHeaders,
         ...CompletionFrames.incompleteHeaders(result),

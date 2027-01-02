@@ -126,7 +126,8 @@ String surfaceNote(
         '${_messengerFormat(session.source)}',
   SessionSource.api =>
     'Another agent or program is talking to you over an API. Your final '
-        'response is returned to it.',
+        'response is returned to it as text: of a file it gets only the name, '
+        'and the file stays on this phone. So say in words what it needs.',
   SessionSource.cli || SessionSource.tui =>
     'The user reads your answers in a terminal: use Markdown sparingly, '
         'and give the address of a picture instead of the picture.',

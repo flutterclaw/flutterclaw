@@ -1,6 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
+import 'answer_files.dart';
 import 'api_call.dart';
 import 'api_turn.dart';
 import 'delta_joiner.dart';
@@ -16,13 +17,13 @@ final class RunFeed {
   RunFeed(
     this._run,
     this._log, {
-    required ClawRuntime runtime,
+    required this._runtime,
     required this._clock,
     required this._canApprove,
-  }) : _scrub = PathScrubber(runtime) {
+  }) : _scrub = PathScrubber(_runtime) {
     _text = DeltaJoiner(
       (delta) => _add('message.delta', {'delta': delta}),
-      window: runtime.energy.state.limits.textInterval,
+      window: _runtime.energy.state.limits.textInterval,
       paths: _scrub.stream(),
     );
   }
@@ -30,6 +31,7 @@ final class RunFeed {
   static const int _previewChars = 500;
 
   final Run _run;
+  final ClawRuntime _runtime;
   final RunLog _log;
   final Clock _clock;
   final bool _canApprove;
@@ -99,7 +101,11 @@ final class RunFeed {
       case TurnOutcome.completed:
         _add('run.completed', {
           ...flags,
-          'output': replyText(result, _scrub),
+          'output': replyText(
+            result,
+            _scrub,
+            files: fileLines(_runtime, result.media),
+          ),
           'usage': usageBlock(result.usage),
           'runtime': runtimeBlock(result.model),
         });

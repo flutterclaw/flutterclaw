@@ -6,6 +6,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 
 import '../path_stream.dart';
 
+import 'answer_files.dart';
 import 'api_call.dart';
 import 'api_turn.dart';
 import 'delta_joiner.dart';
@@ -120,6 +121,13 @@ final class SessionStream {
 
   void _end(TurnResult result) {
     _seal();
+    final files = fileLines(_runtime, result.media);
+    if (files.isNotEmpty) {
+      _send('assistant.delta', {
+        'message_id': _messageId,
+        'delta': _text.hasText ? '\n\n$files' : files,
+      });
+    }
     final flags = outcomeFlags(result);
     final model = runtimeBlock(result.model);
     if (result.outcome == TurnOutcome.failed) {
@@ -127,7 +135,7 @@ final class SessionStream {
     } else {
       _send('assistant.completed', {
         'message_id': _messageId,
-        'content': replyText(result, _scrub),
+        'content': replyText(result, _scrub, files: files),
         ...flags,
         'runtime': model,
       });

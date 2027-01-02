@@ -23,6 +23,7 @@ final class TurnResult {
     required this.outcome,
     this.text = '',
     this.reasoning = '',
+    this.media = const [],
     this.usage = LlmUsage.zero,
     this.model,
     this.failure,
@@ -39,6 +40,7 @@ final class TurnResult {
       },
       text: event.text.trim(),
       reasoning: event.reasoning,
+      media: event.media,
       usage: event.usage,
       model: event.model,
       failure: event.failure?.failure.name,
@@ -62,7 +64,8 @@ final class TurnResult {
     var usage = LlmUsage.zero;
     String? failure;
     var isTruncated = false;
-    for (final message in turnMessages(runtime, admission)) {
+    final messages = turnMessages(runtime, admission);
+    for (final message in messages) {
       if (message.role != 'assistant') continue;
       usage += message.usage ?? LlmUsage.zero;
       if (message.displayKind == 'failed_turn') {
@@ -77,6 +80,9 @@ final class TurnResult {
       outcome: outcome,
       text: text,
       reasoning: reasoning,
+      media: outcome == TurnOutcome.completed
+          ? filesForUser(messages)
+          : const [],
       usage: usage,
       failure: failure,
       isTruncated: isTruncated,
@@ -89,6 +95,9 @@ final class TurnResult {
   /// models put around it.
   final String text;
   final String reasoning;
+
+  /// The files that go with the reply.
+  final List<MediaPart> media;
   final LlmUsage usage;
   final ModelRef? model;
 

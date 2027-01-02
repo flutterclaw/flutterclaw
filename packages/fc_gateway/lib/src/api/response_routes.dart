@@ -4,6 +4,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
 import '../context.dart';
+import 'answer_files.dart';
 import 'api_call.dart';
 import 'api_error.dart';
 import 'api_routes.dart';
@@ -172,7 +173,7 @@ final class ResponseRoutes {
     final scrub = PathScrubber(_runtime);
     final text = result.text.isEmpty && !result.isOk
         ? turnErrorText(result)
-        : replyText(result, scrub);
+        : replyText(result, scrub, files: fileLines(_runtime, result.media));
     final response = responseBody(
       id: responseId,
       status: responseStatus(result),

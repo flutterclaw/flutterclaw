@@ -4,6 +4,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
 import '../context.dart';
+import 'answer_files.dart';
 import 'api_call.dart';
 import 'api_error.dart';
 import 'api_routes.dart';
@@ -61,7 +62,11 @@ final class SessionChatRoutes {
         'role': 'assistant',
         'content': result.outcome == TurnOutcome.failed && result.text.isEmpty
             ? turnErrorText(result)
-            : replyText(result, scrub),
+            : replyText(
+                result,
+                scrub,
+                files: fileLines(_runtime, result.media),
+              ),
       },
       'usage': usageBlock(result.usage),
       'runtime': runtimeBlock(result.model),

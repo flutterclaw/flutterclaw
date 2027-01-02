@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:fc_llm/fc_llm.dart';
 
 import '../../api/tool.dart';
+import '../../engine/user_files.dart';
 import '../../kernel/kernel.dart';
 import '../../services/media/mime_sniffer.dart';
 import '../files/workspace_files.dart';
@@ -31,8 +32,9 @@ final class MessageFiles {
     ];
     return ToolResult(
       text:
+          filesForProgram(_kernel, context) ??
           'The files go to the person with your answer. Do not send them '
-          'again, and do not write where they are stored.',
+              'again, and do not write where they are stored.',
       media: media,
       isForUser: true,
     );

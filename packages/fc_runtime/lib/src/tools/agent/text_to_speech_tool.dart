@@ -5,6 +5,7 @@ import '../../api/principal.dart';
 import '../../api/tool.dart';
 import '../../attachments/attachment_place.dart';
 import '../../attachments/attachment_shelf.dart';
+import '../../engine/user_files.dart';
 import '../../kernel/kernel.dart';
 import '../schema.dart';
 import '../text_window.dart';
@@ -97,7 +98,10 @@ final class TextToSpeechTool extends Tool implements ExplainsAbsence {
     await AttachmentShelf(_kernel)
         .place(part, workspace: context.workspace, cancel: context.cancel);
     return ToolResult(
-      text: 'The user gets to hear it: ${attachmentPlace(part)}',
+      text: switch (filesForProgram(_kernel, context)) {
+        final note? => 'Said in ${attachmentPlace(part)}. $note',
+        null => 'The user gets to hear it: ${attachmentPlace(part)}',
+      },
       media: [part],
       summary: oneLine(words, 80),
     );
