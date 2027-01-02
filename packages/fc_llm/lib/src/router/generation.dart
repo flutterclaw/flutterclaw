@@ -361,8 +361,7 @@ final class Generation {
         waited >= ownServerLimit) {
       return const NextModel();
     }
-    final isForeground = environment.isForeground;
-    final pace = RetryPolicy.pace(isForeground: isForeground);
+    final pace = RetryPolicy.pace(isForeground: environment.isForeground);
     final recovery = RouterCore.policy.decide(
       error,
       progress,
@@ -373,7 +372,6 @@ final class Generation {
         cap: pace.cap,
         random: _core.random,
       ),
-      isForeground: isForeground,
       hasOtherModel: hasOtherModel,
       hasOtherCredential: hasOtherCredential,
       credentialId: credential?.id,

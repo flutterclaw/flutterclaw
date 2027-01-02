@@ -92,10 +92,10 @@ final class RetryPolicy {
   static const int maxAttempts = 3;
 
   /// Longest wait for a provider's own limit while something else could be
-  /// tried instead. Nobody watches an app sleep for longer than half a minute
-  /// without a need; a cron job can.
-  static Duration maxWait({required bool isForeground}) =>
-      isForeground ? const Duration(seconds: 30) : maxPatience;
+  /// tried instead, or when what was asked for can be done without. Somebody who
+  /// writes from a messenger or has put the phone away waits for the answer just
+  /// like somebody who looks at the chat.
+  static const Duration maxWait = Duration(seconds: 30);
 
   /// The tokens that are enough for an answer with real work in it, such as a
   /// call that writes a file.
@@ -144,7 +144,6 @@ final class RetryPolicy {
     required bool isTurn,
     required Duration spent,
     required RetryBackoff backoff,
-    required bool isForeground,
     required bool hasOtherModel,
     required bool hasOtherCredential,
     required String? credentialId,
@@ -156,7 +155,6 @@ final class RetryPolicy {
     required bool canUseChat,
     required int? affordableTokens,
   }) {
-    final limit = maxWait(isForeground: isForeground);
     final isPatient = isTurn && !hasOtherModel;
     Recovery repeat() {
       final failures = ++progress.transientFailures;
@@ -167,7 +165,7 @@ final class RetryPolicy {
           : maxAttempts;
       if (failures < quick) {
         final wait = stated ?? backoff.delayFor(failures);
-        return wait > (isPatient ? maxPatience : limit)
+        return wait > (isPatient ? maxPatience : maxWait)
             ? const NextModel()
             : RepeatAfter(wait);
       }
@@ -217,7 +215,8 @@ final class RetryPolicy {
         // One more try with the same account, whose prompt cache is warm.
         final isFirst = progress.limited.add(credentialId ?? '');
         final wait = error.retryAfter;
-        if (hasOtherCredential && (!isFirst || wait != null && wait > limit)) {
+        if (hasOtherCredential &&
+            (!isFirst || wait != null && wait > maxWait)) {
           return const SwitchCredential();
         }
         return repeat();
