@@ -42,6 +42,9 @@ final class PatchTransaction {
   /// Where the files that are moved were at the beginning.
   final Map<String, String> _cameFrom = {};
   final Set<String> _binaryTargets = {};
+
+  /// The files that are deleted to make room for one that is moved there.
+  final Map<String, Uint8List> _madeRoom = {};
   final List<String> _done = [];
 
   /// The paths [commit] changed.
@@ -174,6 +177,10 @@ final class PatchTransaction {
     final bytes = _load(resolved);
     final planned = _planned[resolved];
     if (bytes != null) _moves.add((from: resolved, to: target));
+    if (_original[target] case final gone? when _files.exists(target)) {
+      _madeRoom[target] = gone;
+      _planned.remove(target);
+    }
     _original[target] = bytes;
     _cameFrom[target] = _cameFrom[resolved] ?? resolved;
     _original[resolved] = null;
@@ -211,6 +218,15 @@ final class PatchTransaction {
   ({String paths, String diff}) preview(Phrases say) {
     final paths = <String>{};
     final parts = <String>[];
+    _madeRoom.forEach((resolved, bytes) {
+      final shown = _files.relative(resolved);
+      final before = TextFile.decode(bytes)?.text;
+      parts.addAll([
+        'deleted file $shown',
+        if (before != null && before.isNotEmpty)
+          unifiedDiff(before, '', path: shown, say: say),
+      ]);
+    });
     for (final (:from, :to) in _moves) {
       final (old, now) = (_files.relative(from), _files.relative(to));
       paths.addAll([old, now]);
@@ -237,14 +253,15 @@ final class PatchTransaction {
     final done = _done;
     try {
       _keepVersions();
-      _delete(done);
+      _madeRoom.keys.forEach(_throwAway);
+      _delete();
       for (final (:from, :to) in _moves) {
         _files.move(from, to);
         _state.files.forget(from);
         _touched.add(_files.relative(to));
         done.add('Moved ${_files.relative(from)} to ${_files.relative(to)}');
       }
-      _delete(done);
+      _delete();
       for (final MapEntry(key: resolved, value: file) in _planned.entries) {
         final shown = _files.relative(resolved);
         final before = _original[resolved];
@@ -320,17 +337,20 @@ final class PatchTransaction {
 
   /// Deletes what is gone at the end. Called before the moves, which may need
   /// the place, and after them, for files that were moved first.
-  void _delete(List<String> done) {
+  void _delete() {
     for (final MapEntry(key: resolved, value: file) in _planned.entries) {
-      if (file != null ||
-          _original[resolved] == null ||
-          !_files.exists(resolved)) {
-        continue;
+      if (file == null &&
+          _original[resolved] != null &&
+          _files.exists(resolved)) {
+        _throwAway(resolved);
       }
-      _files.moveToTrash(resolved, now: now);
-      _state.files.forget(resolved);
-      _touched.add(_files.relative(resolved));
-      done.add('Deleted ${_files.relative(resolved)}');
     }
+  }
+
+  void _throwAway(String resolved) {
+    _files.moveToTrash(resolved, now: now);
+    _state.files.forget(resolved);
+    _touched.add(_files.relative(resolved));
+    _done.add('Deleted ${_files.relative(resolved)}');
   }
 }

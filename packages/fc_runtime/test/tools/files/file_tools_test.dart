@@ -304,6 +304,29 @@ void main() {
       expect(fixture.file('sub/to.txt').readAsStringSync(), 'move me\n');
     });
 
+    for (final (kind, old, now) in [
+      ('a picture', _png(1), _png(2)),
+      ('a text', utf8.encode('old\n'), utf8.encode('new\n')),
+    ]) {
+      test('puts $kind in the place of one that it deletes', () async {
+        fixture.file('a').writeAsBytesSync(now);
+        fixture.file('b').writeAsBytesSync(old);
+        final result = await fixture.call('patch', {
+          'patch':
+              '*** Begin Patch\n*** Delete File: b\n*** Move File: a -> b\n'
+              '*** End Patch',
+        }, here);
+        expect(result.isError, isFalse, reason: result.text);
+        expect(fixture.file('b').readAsBytesSync(), now);
+        expect(fixture.file('a').existsSync(), isFalse);
+        final thrownAway = [
+          for (final entry in Directory(fixture.file('.trash').path).listSync())
+            if (entry.path.endsWith('-b')) File(entry.path).readAsBytesSync(),
+        ];
+        expect(thrownAway, [old]);
+      });
+    }
+
     test('changes no file when one of them does not fit', () async {
       fixture
         ..put('one.txt', 'a\n')
@@ -506,3 +529,7 @@ void main() {
     });
   });
 }
+
+List<int> _png(int last) => [
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, last, //
+];
