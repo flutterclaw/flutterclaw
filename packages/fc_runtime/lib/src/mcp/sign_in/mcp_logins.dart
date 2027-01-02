@@ -142,6 +142,14 @@ final class McpLogins {
   bool needsMore(McpServer server) =>
       _wantsMore.contains(server.name) && of(server) == McpSignIn.active;
 
+  /// Signs out of the server [name]. What it wanted means nothing to the next
+  /// one with that name.
+  Future<void> forget(String name) {
+    _wanted.remove(name);
+    _wantsMore.remove(name);
+    return grants.forget(name);
+  }
+
   Future<ServiceSignIn> start(McpServer server) async {
     final McpServer(:name, :url) = server;
     checkServerName(name);

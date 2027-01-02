@@ -580,6 +580,18 @@ void main() {
     });
   });
 
+  test('a service that was removed is asked for access anew', () async {
+    service.tokens = {'scope': 'notes:read'};
+    await signIn();
+    wantMore();
+    await echo();
+    await fixture.mcp.remove('notes');
+    await signIn();
+    // Nobody has asked the user for the missing access yet.
+    expect((await echo()).text, contains('mcp_manage with connect'));
+    expect(fixture.mcp.servers.single.wantsMore, isTrue);
+  });
+
   test(
     'missing access to the whole server is a login that is missing',
     () async {

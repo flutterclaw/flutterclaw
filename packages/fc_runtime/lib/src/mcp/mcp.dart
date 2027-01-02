@@ -288,7 +288,7 @@ final class LocalMcp implements McpService, McpToolSource {
   /// was allowed to a routine has no effect any more, and stays to say so.
   Future<void> _forgetOther(String name, McpServer? before) async {
     if (before == null) return;
-    await _logins.grants.forget(name);
+    await _logins.forget(name);
     if (before.program != null) await _sandbox.forget(name);
     _forgetRules(name, andOfRoutines: false);
   }
@@ -392,7 +392,7 @@ final class LocalMcp implements McpService, McpToolSource {
       await _kernel.config.patch({
         'mcp_servers': {name: null},
       });
-      await _logins.grants.forget(name);
+      await _logins.forget(name);
       await _settings.forget(name);
       _catalog.forget(name);
       _forgetRules(name);
