@@ -323,6 +323,9 @@ a computer, offer neither.
   A tool that had started is reported as "interrupted, effects unknown". Its helpers end with it. The command `/stop` also
   ends those of earlier turns. Before it does, it drops the results that nobody has read yet, because the queue may go on
   meanwhile (`PromptService.stopHelpers`). `/new` does the same for the old chat; any other stop leaves them alone.
+  The agent reads once, in a hidden note with its next turn, that the user stopped them and that no result comes.
+- **Taking back.** `/undo`, `/retry` and an edited message end the helpers of the turns that go, and drop their results in the
+  same transaction (`SubagentReports.takeBack`). Helpers of turns that stay go on.
 - **Send next** puts one waiting prompt before all others, stops the turn that runs and lets a held queue go on.
   The latest pick goes first. Only the rest of a turn that was cut off stays before it.
 - **Steer** adds a note after the current tool, in the envelope Hermes uses. It acts with the rights of the turn, so nobody

@@ -90,6 +90,7 @@ final class SessionMutations {
     for (final emit in events) {
       emit();
     }
+    if (change is RewindSession) await _subagents?.stopDropped(session.id);
     return receipt;
   }
 
@@ -273,10 +274,15 @@ final class SessionMutations {
     );
   }
 
+  LocalSubagents? get _subagents => switch (_kernel.subagents) {
+    final LocalSubagents subagents => subagents,
+    _ => null,
+  };
+
   /// The subagents of a session are deleted with it, so they must not be in the
   /// middle of something.
   Future<void> _stopSubagents(String sessionId) async {
-    if (_kernel.subagents case final LocalSubagents subagents) {
+    if (_subagents case final subagents?) {
       await _kernel.turns.holding(
         sessionId,
         () => subagents.stopAll(sessionId, reason: StopReason.sessionDeleted),
@@ -343,7 +349,16 @@ final class SessionMutations {
     }
     final ended = Recovery(_kernel)
         .abandon(session.id, fromMessageId: message.id);
-    if (ended > 0) events.add(() => _kernel.turns.announce(session.id));
+    // What they have started answers nothing any more.
+    final dropped =
+        _subagents?.takeBack(
+          session.id,
+          _store.messages.turnsFrom(session.id, message.id),
+        ) ??
+        0;
+    if (ended + dropped > 0) {
+      events.add(() => _kernel.turns.announce(session.id));
+    }
     final removed = _store.messages.rewind(session.id, message.id);
     // A name of our making goes with the last thing it could be made of.
     final isNameless =

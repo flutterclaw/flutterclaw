@@ -278,13 +278,14 @@ final class LocalPrompts implements PromptService, TurnHost {
         _scheduler.holdQueue(sessionId);
       }
     }
-    if (reason == StopReason.user && turn != null) {
-      if (_kernel.subagents case final LocalSubagents subagents) {
-        subagents.stopAllOf(turn.turnId);
-      }
-    }
+    final subagents = switch (_kernel.subagents) {
+      final LocalSubagents all when reason == StopReason.user => all,
+      _ => null,
+    };
+    final stopped = turn == null ? null : subagents?.stopAllOf(turn.turnId);
     slot.stop(reason);
     await slot.done;
+    if (stopped != null) subagents?.tellStopped(sessionId, stopped);
   }
 
   @override

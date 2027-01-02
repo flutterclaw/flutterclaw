@@ -491,6 +491,20 @@ INSERT INTO messages (
     sendsMedia: row.flag('api_media'),
   );
 
+  /// The turns that [rewind] to [messageId] would take away, or a part of them.
+  Set<String> turnsFrom(String sessionId, int messageId) => {
+    for (final row in _db.select(
+      'SELECT DISTINCT turn_id FROM messages '
+      'WHERE session_id = ? AND turn_id IS NOT NULL '
+      'AND (active = 1 OR compacted = 1) '
+      // A summary is newer than the messages around it.
+      "AND COALESCE(display_kind, '') <> 'compaction' "
+      'AND $_order >= (SELECT $_order FROM messages WHERE id = ?)',
+      [sessionId, messageId],
+    ))
+      row.str('turn_id'),
+  };
+
   /// Takes the messages from [messageId] on out of the conversation. They stay
   /// in the database. Returns how many they were.
   int rewind(String sessionId, int messageId) => _db.transaction(() {

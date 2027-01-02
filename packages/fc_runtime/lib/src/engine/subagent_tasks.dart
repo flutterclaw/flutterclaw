@@ -188,6 +188,9 @@ final class SubagentTasks {
   /// What the submissions of all reports begin with.
   static const String reportPrefix = 'subagent:';
 
+  static bool isReport(String submissionId) =>
+      submissionId.startsWith(reportPrefix);
+
   /// When its time is over. Null while it waits for its first step, and without
   /// a limit.
   DateTime? deadlineOf(SubagentRow row) {

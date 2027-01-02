@@ -6,6 +6,9 @@ import 'texts.dart';
 
 const int _maxReport = 30000;
 
+/// Enough to know a task again.
+const int _maxGoal = 300;
+
 /// What the parent of [row] reads when it is done. [deadline] is when its time
 /// was over, if it had a limit, and [othersWork] tells whether the parent waits
 /// for more. [ending] says why it ended as it did.
@@ -49,3 +52,11 @@ String reportOf(
           '</$tag>',
   ].join('\n\n');
 }
+
+/// What an agent reads when the user has ended [stopped], which it had started.
+String stoppedNote(List<SubagentRow> stopped) => [
+  '[System note: The user stopped the subagents below. Their results do not '
+      'come. That is a decision and not a failure: do not start them again '
+      'unless the user asks for it.]',
+  for (final row in stopped) 'Task: ${cutBefore(row.goal, _maxGoal)}',
+].join('\n\n');
