@@ -345,8 +345,18 @@ void main() {
     at(const [SkillsSpot('phone', 'default')]),
     looks: someLooks,
     act: (tester, app) async {
-      await tester.pressBar('write', FcIcon.edit);
+      await tester.pressBar(
+        'write',
+        FcIcon.edit,
+        first: shownWords.agentsSkillWrite,
+      );
     },
+  );
+  pictures(
+    'skill who writes',
+    at(const [SkillsSpot('phone', 'default')]),
+    looks: someLooks,
+    act: (tester, app) => tester.pressBar('write', FcIcon.edit),
   );
   pictures('find skills', const Place(covers: [FindSkillsCover('default')]));
   pictures(

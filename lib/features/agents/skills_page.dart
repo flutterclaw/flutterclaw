@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/services/app_services.dart';
+import '../../app/start_chat.dart';
 import '../../words/words.dart';
 import 'parts/known_agent.dart';
 import 'parts/revisions.dart';
@@ -58,7 +59,24 @@ class _SkillsViewState extends ConsumerState<_SkillsView> with Acting {
             id: 'write',
             label: words.agentsSkillWrite,
             icon: FcIcon.edit,
-            onPressed: () => showSkillEditor(context, agent),
+            menu: [
+              FcAction(
+                label: words.agentsSkillWrite,
+                icon: FcIcon.edit,
+                onSelected: () => showSkillEditor(context, agent),
+              ),
+              FcAction(
+                label: words.agentsSkillLet(agent.name),
+                icon: FcIcon.skill,
+                onSelected: () => startChat(
+                  context,
+                  ref,
+                  agent: agent.summary,
+                  begun: words.agentsSkillLetSaid,
+                  isToWrite: true,
+                ),
+              ),
+            ],
           ),
       ],
       primaryAction: agent.isOurs

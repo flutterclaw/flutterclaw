@@ -67,7 +67,14 @@ extension Whereabouts on TestApp {
 extension Hands on WidgetTester {
   /// Presses the button [id] of the bar, which the system draws with
   /// [DesignLanguage.glass] and the app itself otherwise.
-  Future<void> pressBar(String id, FcIcon icon, {String? word}) async {
+  ///
+  /// [first] is the first entry of its menu, which is chosen then.
+  Future<void> pressBar(
+    String id,
+    FcIcon icon, {
+    String? word,
+    String? first,
+  }) async {
     if (element(find.byType(FcPage).first).fc.language ==
         DesignLanguage.glass) {
       const codec = StandardMethodCodec();
@@ -76,7 +83,11 @@ extension Hands on WidgetTester {
         await binding.defaultBinaryMessenger.handlePlatformMessage(
           'ai.flutterclaw/design/chrome',
           codec.encodeMethodCall(
-            MethodCall('item', {'page': page, 'id': id, 'path': <int>[]}),
+            MethodCall('item', {
+              'page': page,
+              'id': id,
+              'path': [if (first != null) 0],
+            }),
           ),
           (_) {},
         );
@@ -84,6 +95,10 @@ extension Hands on WidgetTester {
     } else {
       final text = word == null ? null : find.text(word);
       await tap(text == null || text.evaluate().isEmpty ? iconed(icon) : text);
+      if (first != null) {
+        await pumpAndSettle();
+        await tap(find.text(first));
+      }
     }
     await pumpAndSettle();
   }

@@ -23,6 +23,14 @@ void main() {
     SkillSpot('phone', 'default', name),
   ]);
 
+  /// Chooses who writes a new skill, by its words in the menu of the list.
+  Future<void> begin(WidgetTester tester, String who) async {
+    await tester.tap(iconed(FcIcon.edit));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(who));
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('one is turned off in the list', (tester) async {
     await app.pump(tester, at: list);
     // The first one needs a look and has no switch.
@@ -195,8 +203,7 @@ void main() {
     tester,
   ) async {
     await app.pump(tester, at: list);
-    await tester.tap(iconed(FcIcon.edit));
-    await tester.pumpAndSettle();
+    await begin(tester, 'Write a skill');
     await tester.enterText(find.byType(EditableText).first, 'Weekly report');
     await tester.enterText(find.byType(EditableText).last, 'Do this.');
     await tester.pumpAndSettle();
@@ -365,8 +372,7 @@ void main() {
 
   testWidgets('a new one is written', (tester) async {
     await app.pump(tester, at: list);
-    await tester.tap(iconed(FcIcon.edit));
-    await tester.pumpAndSettle();
+    await begin(tester, 'Write a skill');
     await tester.enterText(find.byType(EditableText).first, 'Meeting notes');
     await tester.enterText(find.byType(EditableText).last, 'Do this.');
     await tester.pumpAndSettle();
@@ -383,10 +389,27 @@ void main() {
     expect(app.opened, const SkillSpot('phone', 'default', 'weekly-report'));
   });
 
+  testWidgets('the agent writes a new one in a chat that is begun', (
+    tester,
+  ) async {
+    await app.pump(tester, at: list);
+    await begin(tester, 'Let Molty write it');
+    final ChatSpot(:chat) = app.opened! as ChatSpot;
+    expect((chat.machineId, chat.agentId), ('phone', 'default'));
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(
+      field.controller.text,
+      'Make a skill for yourself out of what follows, and ask me if something '
+      'is missing: ',
+    );
+    expect(field.focusNode.hasFocus, isTrue);
+    // The user says the rest first.
+    expect(app.machine.openChat(chat.agentId, chat.chatId).sent, isEmpty);
+  });
+
   testWidgets('a new one that is not saved is still there', (tester) async {
     await app.pump(tester, at: list);
-    await tester.tap(iconed(FcIcon.edit));
-    await tester.pumpAndSettle();
+    await begin(tester, 'Write a skill');
     await tester.enterText(find.byType(EditableText).first, 'Weekly report');
     await tester.enterText(find.byType(EditableText).last, 'Do this.');
     await tester.pumpAndSettle();
