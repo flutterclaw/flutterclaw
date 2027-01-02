@@ -278,6 +278,39 @@ void main() {
     expect(service.tokenLogins.last, isNull);
   });
 
+  test('a secret is shown the way the app asked for', () async {
+    // The service does not repeat how.
+    service.registration = {
+      'client_secret': 'made-up',
+      'token_endpoint_auth_method': null,
+    };
+    for (final (offered, isInBody) in [
+      ('client_secret_post', true),
+      ('client_secret_basic', false),
+      // No secret was asked for, so this is what the standard says.
+      ('none', false),
+    ]) {
+      service.metadata = {
+        'token_endpoint_auth_methods_supported': [offered],
+      };
+      await signIn();
+      expect(
+        service.tokenRequests.last['client_secret'],
+        isInBody ? 'made-up' : isNull,
+        reason: offered,
+      );
+      expect(
+        service.tokenLogins.last,
+        isInBody ? isNull : startsWith('Basic '),
+        reason: offered,
+      );
+    }
+    // Without a secret there is nothing to show.
+    service.registration = {'token_endpoint_auth_method': null};
+    await signIn();
+    expect(service.tokenLogins.last, isNull);
+  });
+
   group('a token', () {
     test('is renewed before it ends, once for everybody', () async {
       await signIn();

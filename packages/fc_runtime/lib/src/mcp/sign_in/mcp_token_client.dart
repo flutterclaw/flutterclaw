@@ -79,8 +79,9 @@ final class McpTokenClient {
       secret: secret,
       method: switch (answer.json.text('token_endpoint_auth_method')) {
         final told? => told,
-        // What the standard says for a secret without a word about it.
-        null => secret == null ? McpAppId.none : McpAppId.inHeader,
+        null when secret == null => McpAppId.none,
+        // What the standard says for a secret that nobody asked for.
+        null => method == McpAppId.none ? McpAppId.inHeader : method,
       },
     );
   }
