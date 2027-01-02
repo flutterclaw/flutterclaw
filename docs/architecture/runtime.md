@@ -132,6 +132,7 @@ One state machine runs every turn, for every surface:
 | The model takes no tools | `fc_llm` asks it again without them, tells it that it can talk but not act, and offers them again after an hour |
 | The model refuses a picture, or so many of them | Leave out all but the newest, then that one too, and ask again. A line about each stays, so later messages of the chat work |
 | Cut off at the output limit | Continue up to four times; a cut-off tool call never runs |
+| The connection breaks in the middle of the answer | Continue up to four times. What the model then repeats of the last 300 characters, 32 or more, is left out, and otherwise the rest begins on a new line where two words would stick together (`AnswerSeam`). The row keeps what was shown as its text and what the model wrote as its `api_content` |
 | The answer only says what comes next ("Let me now read the events.") | Say that nothing happened and ask to go on or to finish, at most twice a turn. `announced_action.dart` is narrow: the last sentence has to say that it happens now and not that it does not, and nothing may ask or wait for the user. Where only the last answer arrives (routines, helpers, other agents), it is asked to repeat what was worth telling |
 | Empty answer | Nudge once after tools, twice after thinking only, then retry and fall back |
 | The context window is full | Shorten old results, then summarize, as often as it takes. Three summaries in a row that make no room end the turn |

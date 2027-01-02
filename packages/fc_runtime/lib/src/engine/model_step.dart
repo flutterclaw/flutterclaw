@@ -40,13 +40,17 @@ final class StepTools extends Step {
 final class StepFinal extends Step {
   const StepFinal({
     required this.text,
+    String? came,
     this.reasoning = '',
     this.answer,
     this.storedRowId,
-  });
+  }) : came = came ?? text;
 
   /// Text of this call. What was shown before it is in [Turn.shown].
   final String text;
+
+  /// What the model wrote, see [CallResult.came].
+  final String came;
   final String reasoning;
 
   /// Null when the answer is stored already.
@@ -120,7 +124,8 @@ final class ModelStep {
           await ModelCall(
             kernel,
             turn.feed,
-            isContinuation: turn.shown.isNotEmpty,
+            shown: turn.shown,
+            wasCut: turn.wasCut,
             onModelChanged: (change) =>
                 turn.switchModel(change.from, change.to, change.error.failure),
             generate: turn.exchange?.generate,
@@ -179,7 +184,7 @@ final class ModelStep {
     final turn = _turn;
     turn.modelCalls++;
     final failure = result.error.failure;
-    if (result.text.isNotEmpty) {
+    if (result.came.isNotEmpty) {
       if (_isTransient(failure) && _continuations < _maxContinuations) {
         _continuations++;
         turn.lease.madeProgress();
@@ -264,7 +269,7 @@ final class ModelStep {
     if (_isLastCall) return _lastAnswer(result);
     if (answer.finish == LlmFinish.length) {
       if (calls.isNotEmpty) return _cutCalls(result, calls);
-      if (result.text.trim().isNotEmpty) return _cutText(result);
+      if (result.came.trim().isNotEmpty) return _cutText(result);
     }
     if (calls.isNotEmpty) {
       final readable = [for (final call in calls) _repaired(call)];
@@ -313,6 +318,7 @@ final class ModelStep {
 
   StepFinal _final(CallDone result) => StepFinal(
     text: result.text,
+    came: result.came,
     reasoning: result.reasoning,
     answer: result.answer,
   );

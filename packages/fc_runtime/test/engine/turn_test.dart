@@ -761,11 +761,11 @@ void main() {
       final session = await engine.newSession();
       final end = await engine.ask(session.id, 'Go');
       expect(end.status, TurnStatus.error);
-      expect(end.text, 'xxxxx');
+      expect(end.text, 'x\nx\nx\nx\nx');
       expect(engine.llm.requests, hasLength(5));
       expect(engine.transcript(session.id), [
         'user: Go',
-        'assistant: xxxxx',
+        'assistant: x\nx\nx\nx\nx',
         'failed_turn: Scripted network',
       ]);
     });

@@ -24,6 +24,10 @@ final class AnswerRows {
   static String visibleTextOf(CallResult result) =>
       result.text == silentReply ? '' : result.text;
 
+  /// The same as the model wrote it.
+  static String _cameFrom(CallResult result) =>
+      result.text == silentReply ? '' : result.came;
+
   static String? _orNull(String text) => text.isEmpty ? null : text;
 
   /// The current segment as a row that people see. The model gets only the last
@@ -41,7 +45,7 @@ final class AnswerRows {
       role: 'assistant',
       at: _turn.kernel.now,
       text: _turn.shown + text,
-      apiText: _turn.shown.isEmpty ? null : text,
+      apiText: _turn.shown.isEmpty ? null : _cameFrom(result),
       toolCalls: calls,
       reasoning: _orNull(_turn.shownReasoning + result.reasoning),
       replay: replay,
@@ -65,10 +69,11 @@ final class AnswerRows {
           role: 'assistant',
           at: turn.kernel.now,
           text: result.text,
+          apiText: result.came == result.text ? null : result.came,
           reasoning: _orNull(result.reasoning),
           replay: answer == null
               ? null
-              : StoredReplay.of(answer.message, text: result.text),
+              : StoredReplay.of(answer.message, text: result.came),
           finish: answer?.finish.name ?? 'interrupted',
           model: answer?.model,
           usage: answer?.usage,
@@ -83,7 +88,8 @@ final class AnswerRows {
       ..shown += result.text
       ..shownReasoning += result.reasoning
       ..fragmentId = id
-      ..fragmentText = result.text;
+      ..fragmentText = result.came
+      ..wasCut = answer == null;
     if (answer != null) turn.announceUsage(answer, isStored: false);
   }
 
@@ -129,7 +135,7 @@ final class AnswerRows {
           replay: identical(calls, original)
               ? StoredReplay.of(
                   result.answer.message,
-                  text: visibleTextOf(result),
+                  text: _cameFrom(result),
                   calls: calls,
                 )
               : null,

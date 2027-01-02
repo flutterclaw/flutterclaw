@@ -5,6 +5,7 @@ import 'package:fc_llm/fc_llm.dart';
 import 'package:logging/logging.dart';
 
 import '../kernel/kernel.dart';
+import 'answer_seam.dart';
 import 'feed.dart';
 import 'texts.dart';
 
@@ -13,27 +14,32 @@ final Logger _log = Logger('fc.engine.model');
 /// What a model call came to. [text] and [reasoning] are what was shown of this
 /// call.
 sealed class CallResult {
-  const CallResult(this.text, this.reasoning);
+  const CallResult(this.text, this.reasoning, {String? came})
+    : came = came ?? text;
 
   final String text;
   final String reasoning;
+
+  /// What the model wrote. It is another text than [text] only where an
+  /// [AnswerSeam] was in between.
+  final String came;
 }
 
 final class CallDone extends CallResult {
-  const CallDone(super.text, super.reasoning, this.answer);
+  const CallDone(super.text, super.reasoning, this.answer, {super.came});
 
   final LlmCompleted answer;
 }
 
 final class CallFailed extends CallResult {
-  const CallFailed(super.text, super.reasoning, this.error);
+  const CallFailed(super.text, super.reasoning, this.error, {super.came});
 
   final LlmException error;
 }
 
 /// The token of the request was cancelled.
 final class CallCut extends CallResult {
-  const CallCut(super.text, super.reasoning);
+  const CallCut(super.text, super.reasoning, {super.came});
 }
 
 /// Runs one request and shows what comes in.
@@ -41,22 +47,29 @@ final class ModelCall {
   ModelCall(
     this._kernel,
     this._feed, {
-    required this.isContinuation,
+    String shown = '',
+    bool wasCut = false,
     this.onModelChanged,
     Stream<LlmEvent> Function(LlmRequest request)? generate,
-  }) : _generate = generate ?? _kernel.llm.generate;
+  }) : _isContinuation = shown.isNotEmpty,
+       _seam = wasCut && shown.isNotEmpty ? AnswerSeam(shown) : null,
+       _generate = generate ?? _kernel.llm.generate;
 
   final Kernel _kernel;
   final TurnFeed _feed;
   final Stream<LlmEvent> Function(LlmRequest request) _generate;
 
   /// Whether this call goes on with a text that was shown already.
-  final bool isContinuation;
+  final bool _isContinuation;
+
+  /// Set when the connection broke in the middle of that text.
+  final AnswerSeam? _seam;
 
   /// Told before the other model says anything.
   final void Function(LlmModelChanged change)? onModelChanged;
 
   final StringBuffer _text = StringBuffer();
+  final StringBuffer _came = StringBuffer();
   final StringBuffer _reasoning = StringBuffer();
 
   /// The beginning of an answer that may turn out to be [silentReply], which
@@ -89,7 +102,14 @@ final class ModelCall {
     }
 
     removeListener = request.cancel.onCancel(
-      (_) => finish(() => CallCut('$_text', '$_reasoning')),
+      // What is still held back only repeats the text so far.
+      (_) => finish(
+        () => CallCut(
+          '$_text',
+          '$_reasoning',
+          came: _text.isEmpty ? '' : '$_came',
+        ),
+      ),
     );
     try {
       events = _generate(request).listen(
@@ -166,7 +186,11 @@ final class ModelCall {
   }
 
   void _say(String delta) {
-    if (_text.isEmpty && !isContinuation) {
+    if (_isOver) return;
+    _came.write(delta);
+    if (_seam case final seam?) {
+      _write(seam.add(delta));
+    } else if (_text.isEmpty && !_isContinuation) {
       _held += delta;
       final start = _held.trimLeft();
       if (silentReply.startsWith(start.trimRight())) return;
@@ -178,7 +202,7 @@ final class ModelCall {
   }
 
   void _write(String text) {
-    if (_isOver) return;
+    if (_isOver || text.isEmpty) return;
     _text.write(text);
     _feed.text(text);
   }
@@ -198,11 +222,14 @@ final class ModelCall {
     if (_held.isNotEmpty) _write(_held);
     // Text that was shown is never taken back, so it counts more than the
     // summary of the provider. Text that was not streamed is shown now.
-    final shown = '$_text';
-    if (whole.length > shown.length && whole.startsWith(shown)) {
-      _write(whole.substring(shown.length));
+    final came = '$_came';
+    if (whole.length > came.length && whole.startsWith(came)) {
+      final rest = whole.substring(came.length);
+      _came.write(rest);
+      _write(_seam?.add(rest) ?? rest);
     }
-    return CallDone('$_text', _readReasoning(event), event);
+    _write(_seam?.end() ?? '');
+    return CallDone('$_text', _readReasoning(event), event, came: '$_came');
   }
 
   String _readReasoning(LlmCompleted event) {
@@ -213,8 +240,9 @@ final class ModelCall {
   }
 
   CallFailed _failed(Object error, StackTrace stack) {
+    _write(_seam?.end() ?? '');
     if (error is LlmException) {
-      return CallFailed('$_text', '$_reasoning', error);
+      return CallFailed('$_text', '$_reasoning', error, came: '$_came');
     }
     _log.severe('The model client failed unexpectedly', error, stack);
     return CallFailed(
@@ -224,6 +252,7 @@ final class ModelCall {
         LlmFailure.unknown,
         'The connection to the model failed (${error.runtimeType}).',
       ),
+      came: '$_came',
     );
   }
 }

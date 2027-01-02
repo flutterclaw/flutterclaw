@@ -165,12 +165,12 @@ final class TurnEnd {
               role: 'assistant',
               at: _kernel.now,
               text: whole,
-              apiText: turn.shown.isEmpty ? null : step.text,
+              apiText: turn.shown.isEmpty ? null : step.came,
               media: ownMedia,
               reasoning: reasoning.isEmpty ? null : reasoning,
               replay: answer == null
                   ? null
-                  : StoredReplay.of(answer.message, text: step.text),
+                  : StoredReplay.of(answer.message, text: step.came),
               finish: answer?.finish.name,
               model: answer?.model,
               usage: answer?.usage,

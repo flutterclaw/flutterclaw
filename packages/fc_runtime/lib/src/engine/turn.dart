@@ -125,6 +125,9 @@ final class Turn {
   int? fragmentId;
   String fragmentText = '';
 
+  /// Whether the connection broke at the end of [shown], and not an output limit.
+  bool wasCut = false;
+
   /// What the call that was cut short by Stop, or that failed, had written.
   String partialText = '';
   String partialReasoning = '';
@@ -280,6 +283,7 @@ final class Turn {
     shownReasoning = '';
     fragmentId = null;
     fragmentText = '';
+    wasCut = false;
   }
 
   /// Hands the notes of the user to the model. Notes are read between two model

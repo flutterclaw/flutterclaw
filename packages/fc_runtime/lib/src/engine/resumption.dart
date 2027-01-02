@@ -51,7 +51,8 @@ final class Resumption {
       ..shown = _trace.shown
       ..shownReasoning = _trace.shownReasoning
       ..fragmentId = _trace.fragmentId
-      ..fragmentText = _trace.fragmentText;
+      ..fragmentText = _trace.fragmentText
+      ..wasCut = _trace.wasCut;
   }
 
   /// Tells the clients about the results [prepare] stored.

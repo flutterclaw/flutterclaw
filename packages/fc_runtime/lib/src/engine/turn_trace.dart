@@ -52,7 +52,10 @@ final class TurnTrace {
 
   int? get fragmentId => _pieces.lastOrNull?.message.id;
 
-  String get fragmentText => _pieces.lastOrNull?.message.text ?? '';
+  String get fragmentText => _pieces.lastOrNull?.modelText ?? '';
+
+  /// See `Turn.wasCut`.
+  bool get wasCut => _pieces.lastOrNull?.message.finish == 'interrupted';
 
   static MessageRecord? _userMessageOf(List<HistoryRow> rows) {
     for (final row in rows) {
