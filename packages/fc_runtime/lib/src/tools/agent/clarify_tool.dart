@@ -63,11 +63,17 @@ final class ClarifyTool extends Tool {
     },
   );
 
+  /// Small models often send a question without choices as plain text.
+  static List<JsonMap> _questionsIn(JsonMap arguments) => [
+    for (final item in arguments.list('questions'))
+      if (item is String) {'question': item} else ?asJsonMap(item),
+  ];
+
   @override
   ToolActionSummary describe(JsonMap arguments, Phrases say) =>
       ToolActionSummary(
         action: [
-          for (final item in arguments.objects('questions'))
+          for (final item in _questionsIn(arguments))
             item.str('question') ?? '',
         ].join('\n'),
         explanation: say('Asks you something.'),
@@ -76,7 +82,7 @@ final class ClarifyTool extends Tool {
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
     final questions = <ClarifyQuestion>[];
-    for (final item in arguments.objects('questions')) {
+    for (final item in _questionsIn(arguments)) {
       final question = item.text('question')?.trim();
       if (question == null) continue;
       questions.add(

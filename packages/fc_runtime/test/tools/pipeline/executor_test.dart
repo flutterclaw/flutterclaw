@@ -247,6 +247,49 @@ void main() {
       expect(fake.calls.single['count'], 3);
     });
 
+    test('with a name the tool does not have is told about it', () async {
+      fixture.put(
+        'notes.txt',
+        [for (var i = 1; i <= 3000; i++) 'line $i'].join('\n'),
+      );
+      final read = await fixture.call('read_file', {
+        'path': 'notes.txt',
+        'start_line': 2500,
+      }, here);
+      expect(
+        read.text,
+        contains(
+          '[Note: read_file ignored what it does not know: start_line. '
+          'Its arguments: path, offset, column, limit.]',
+        ),
+      );
+      final plain = await fixture.call('read_file', {
+        'path': 'notes.txt',
+        'limit': 1,
+        'start_line': null,
+      }, here);
+      expect(plain.text, isNot(contains('ignored')));
+      final odd = await fixture.call('read_file', {
+        'path': 'notes.txt',
+        'limit': 1,
+        'a]\n\nb ${'c' * 100}': 1,
+      }, here);
+      expect(odd.text, contains('know: a_b_ccc'));
+      expect(odd.text, isNot(contains('c' * 41)));
+    });
+
+    test('in a batch tells each of them what it ignored', () async {
+      fixture.put('a.txt', 'one');
+      final result = await fixture.call('tool_call', {
+        'calls': [
+          {'name': 'read_file', 'path': 'a.txt', 'start_line': 2},
+          {'name': 'read_file', 'path': 'a.txt', 'limit': 1},
+        ],
+      }, here);
+      expect('ignored'.allMatches(result.text), hasLength(1));
+      expect(result.text, contains('know: start_line'));
+    });
+
     test('of a tool that needs the screen says so in the background', () async {
       final host = fixture.host;
       host.tools.tools.add(

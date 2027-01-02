@@ -145,6 +145,46 @@ void main() {
       }
     });
 
+    test('takes the arguments that stand beside the name', () {
+      for (final arguments in [
+        '{"calls":[{"name":"session_search","query":"dentist","limit":"3"}]}',
+        '{"calls":[{"id":"c","type":"function","name":"session_search",'
+            '"arguments":{},"query":"dentist","limit":3}]}',
+        '{"name":"session_search","arguments":"","query":"dentist","limit":3}',
+      ]) {
+        expect(find('tool_call', arguments).match?.arguments, {
+          'query': 'dentist',
+          'limit': 3,
+        }, reason: arguments);
+      }
+      expect(
+        find(
+          'tool_call',
+          '{"calls":[{"name":"session_search","arguments":{"query":"a"},'
+              '"limit":3}]}',
+        ).match?.arguments,
+        {'query': 'a'},
+      );
+    });
+
+    test('does not guess what another name for the arguments means', () {
+      final found = find(
+        'tool_call',
+        '{"calls":[{"name":"todo_list","parameters":{"merge":true}}]}',
+      );
+      expect(found.miss, ToolMiss.invalidArguments);
+      expect(found.message, contains('Put "parameters" into "arguments"'));
+    });
+
+    test('says what is broken in a list that came as text', () {
+      final message = find(
+        'tool_call',
+        r'{"calls":"[{\"name\":\"todo_list\" \"arguments\":{}}]"}',
+      ).message;
+      expect(message, contains('"calls" is broken'));
+      expect(message, contains('not valid JSON'));
+    });
+
     test('cannot call itself, unknown tools or nothing', () {
       expect(find('tool_call', '{"calls":[]}').miss, isNotNull);
       expect(

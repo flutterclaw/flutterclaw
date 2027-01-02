@@ -172,4 +172,74 @@ void main() {
       expect(checkArguments({'x': null}, schema).arguments, isEmpty);
     });
   });
+
+  group('a blank text', () {
+    const number = {'type': 'integer'};
+    const choice = {
+      'type': 'string',
+      'enum': ['web', 'images'],
+    };
+    CheckedArguments blank(
+      JsonMap property, {
+      bool isRequired = false,
+      String text = '',
+    }) => checkArguments(
+      {'x': text},
+      {
+        'properties': {'x': property},
+        if (isRequired) 'required': ['x'],
+      },
+    );
+
+    test('counts as nothing for an optional argument that is no text', () {
+      for (final property in const [
+        number,
+        choice,
+        {'type': 'boolean'},
+        {'type': 'object'},
+        {
+          'type': 'array',
+          'items': {'type': 'string'},
+        },
+      ]) {
+        final checked = blank(property, text: ' ');
+        expect(checked.problem, isNull, reason: '$property');
+        expect(checked.arguments, isEmpty, reason: '$property');
+      }
+    });
+
+    test('stays where it is a value', () {
+      for (final property in const [
+        {'type': 'string'},
+        {
+          'enum': ['', 'a'],
+        },
+        {
+          'anyOf': [number, choice],
+        },
+      ]) {
+        expect(blank(property).arguments, {'x': ''}, reason: '$property');
+      }
+    });
+
+    test('is a problem for a required argument', () {
+      expect(blank(number, isRequired: true).problem, contains('an integer'));
+      expect(blank(choice, isRequired: true).problem, contains('one of web'));
+    });
+
+    test('is a problem where it could also mean to remove something', () {
+      for (final property in const [
+        {
+          'type': ['integer', 'null'],
+        },
+        {'type': 'integer', 'nullable': true},
+        {
+          'type': ['string', 'null'],
+          'enum': ['a', null],
+        },
+      ]) {
+        expect(blank(property).problem, isNotNull, reason: '$property');
+      }
+    });
+  });
 }

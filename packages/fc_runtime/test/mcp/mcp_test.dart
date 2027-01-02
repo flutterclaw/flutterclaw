@@ -64,6 +64,28 @@ void main() {
     }
   }
 
+  test('gets beside its name only what it says it knows', () async {
+    final server = await FakeMcpServer.start('2026-07-28');
+    server.tools = [
+      FakeMcpServer.tool(
+        'echo',
+        properties: const {
+          'a': {'type': 'string'},
+        },
+      ),
+    ];
+    await add(server);
+    final result = await fixture.call('tool_call', {
+      'calls': [
+        {'name': 'mcp_fake_echo', 'a': 'ü', 'thought': 'Echo it.'},
+      ],
+    }, here);
+    expect(result.text, contains('{"a":"ü"}'));
+    expect(result.text, isNot(contains('thought')));
+    final own = await fixture.call('mcp_fake_echo', {'other': 1}, here);
+    expect(own.text, isNot(contains('ignored')));
+  });
+
   test('clients hear when the state of a server changes', () async {
     final server = await FakeMcpServer.start('2026-07-28');
     await add(server);

@@ -10,6 +10,7 @@ import '../../api/tool.dart';
 import '../../attachments/attachment_shelf.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/ports.dart';
+import '../../mcp/mcp_tool.dart';
 import '../discovery/batch_tool.dart';
 import '../host_tool.dart';
 import '../net/safe_http.dart';
@@ -21,6 +22,7 @@ import '../terminal/instructions_guard.dart';
 import '../tool_failure.dart';
 import '../tool_traits.dart';
 import 'approver.dart';
+import 'arguments.dart';
 import 'result_shaper.dart';
 
 final Logger _log = Logger('fc.tools');
@@ -194,13 +196,19 @@ final class ToolExecutor {
       risk: risk,
       turnId: context.turnId,
     );
+    // Nobody but a model reads it, and a server judges its arguments itself.
+    final ignored = context.turnId == null || tool is McpTool
+        ? null
+        : unknownArguments(tool.name, arguments, descriptor.parameters);
     return _shaper.shape(
       result,
       tool: tool,
       context: context,
       isUntrusted: isUntrusted,
       pagesItself: tool is PagesItsResults,
-      note: note,
+      note: note == null && ignored == null
+          ? null
+          : [?ignored, ?note].join(' '),
       isRepetition: isRepetition,
     );
   }

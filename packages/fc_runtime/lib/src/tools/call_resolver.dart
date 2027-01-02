@@ -3,10 +3,12 @@ import 'package:fc_llm/fc_llm.dart' show ToolCallPart;
 
 import '../api/tool.dart';
 import '../kernel/ports.dart';
+import '../mcp/mcp_tool.dart';
 import 'discovery/batch_tool.dart';
 import 'discovery/tool_index.dart';
 import 'old_tool_names.dart';
 import 'pipeline/arguments.dart';
+import 'pipeline/call_entry.dart';
 import 'tool_traits.dart';
 
 typedef ResolvedCall = ({ToolMatch? match, ToolMiss? miss, String message});
@@ -63,6 +65,11 @@ ResolvedCall _unwrap(
   required Map<String, Tool> tools,
   required List<ToolDescriptor> Function() usable,
 }) {
+  if (arguments['calls'] case final String text) {
+    if (decodeArguments('{"calls": $text}').problem case final problem?) {
+      return _invalid(wrapper.name, '"calls" is broken. $problem');
+    }
+  }
   final calls = arguments['calls'] == null && arguments['name'] is String
       // Models often leave the list out when there is one call.
       ? [arguments]
@@ -90,14 +97,13 @@ ResolvedCall _unwrap(
     if (tool.name == wrapper.name) {
       return _invalid(wrapper.name, 'tool_call cannot call itself.');
     }
-    final given = switch (call['arguments']) {
-      null => (arguments: <String, Object?>{}, problem: null),
-      final String text => decodeArguments(text),
-      final other => (
-        arguments: asJsonMap(other),
-        problem: 'The arguments must be a JSON object.',
-      ),
-    };
+    final given = argumentsOfEntry(
+      call,
+      // A server may refuse a whole call for one name that it does not know.
+      // Our own tools ignore it, and the model is told.
+      takes: (name) =>
+          tool is! McpTool || takesArgument(name, tool.descriptor.parameters),
+    );
     if (given.arguments == null) return _invalid(tool.name, given.problem!);
     final checked = _check(
       ToolCallPart(

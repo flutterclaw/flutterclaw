@@ -471,6 +471,14 @@ void main() {
       expect(await answered('12'), ['12']);
     });
 
+    test('takes a question that is plain text', () async {
+      fixture.gate.answers = {'q1': 'Today'};
+      await call('clarify', {
+        'questions': ['When?', ' '],
+      });
+      expect(fixture.gate.questions.single.single.text, 'When?');
+    });
+
     test('tells no answer from a refusal to answer', () async {
       fixture.gate.answers = null;
       expect((await ask())['outcome'], 'timed_out');

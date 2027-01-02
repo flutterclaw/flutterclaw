@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart' show ToolCallPart;
 
 import '../pipeline/arguments.dart';
+import '../pipeline/call_entry.dart';
 
 /// A call of one tool, as the conversation has it.
 typedef NotedCall = ({String id, String name, JsonMap arguments});
@@ -22,10 +23,7 @@ List<NotedCall> callsIn(ToolCallPart part) {
       (
         id: calls.length == 1 ? part.id : '${part.id}-${index + 1}',
         name: call.str('name') ?? '',
-        arguments: switch (call['arguments']) {
-          final String text => decodeArguments(text).arguments ?? const {},
-          final other => asJsonMap(other) ?? const {},
-        },
+        arguments: argumentsOfEntry(call).arguments ?? const {},
       ),
   ];
 }

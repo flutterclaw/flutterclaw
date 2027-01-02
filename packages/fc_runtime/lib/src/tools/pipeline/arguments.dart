@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:fc_core/fc_core.dart';
 
+import '../text_window.dart';
 import 'json_limits.dart';
 import 'json_repair.dart';
 
@@ -43,10 +44,12 @@ CheckedArguments _decode(String text) {
 /// Checks [arguments] against the top level of [schema] and repairs what models
 /// commonly get wrong without changing the meaning: numbers and booleans
 /// written as text, one value where a list is expected, a nested object sent as
-/// a string, and `null` for an optional argument that cannot be that.
+/// a string, and `null` or a blank text for an optional argument that cannot be
+/// that.
 ///
 /// Where the tool takes `null`, it stays: for many services it means "remove
 /// this", and a call without it would change nothing and say that it went well.
+/// A blank text there could mean either, so it is a problem.
 CheckedArguments checkArguments(JsonMap arguments, JsonMap schema) {
   final properties = schema.object('properties') ?? const {};
   final required = schema.strings('required').toSet();
@@ -63,6 +66,13 @@ CheckedArguments checkArguments(JsonMap arguments, JsonMap schema) {
     }
     if (property == null) {
       checked[name] = value;
+      return;
+    }
+    if (!required.contains(name) &&
+        value is String &&
+        value.trim().isEmpty &&
+        !_allowsText(value, property) &&
+        !_allowsNull(property, schema)) {
       return;
     }
     final repaired = _repair(value, property);
@@ -92,6 +102,43 @@ CheckedArguments checkArguments(JsonMap arguments, JsonMap schema) {
     arguments: null,
     problem: '${problems.join('; ')}. Expected arguments: $expected.',
   );
+}
+
+/// Whether a tool with [schema] says that it has an argument called [name], or
+/// that it takes others than those it names.
+bool takesArgument(String name, JsonMap schema) {
+  final properties = schema.object('properties');
+  final others = schema['additionalProperties'];
+  return properties == null ||
+      properties.containsKey(name) ||
+      others == true ||
+      others is Map;
+}
+
+/// What to tell a model about names in [arguments] that one of our own tools
+/// does not have and has ignored. Null when there are none.
+String? unknownArguments(String tool, JsonMap arguments, JsonMap schema) {
+  final unknown = [
+    for (final name in arguments.keys)
+      if (!takesArgument(name, schema)) _plainName(name),
+  ];
+  final known = schema.object('properties') ?? const {};
+  // A tool without arguments does the same whatever it is given.
+  if (unknown.isEmpty || known.isEmpty) return null;
+  return '$tool ignored what it does not know: ${unknown.take(5).join(', ')}. '
+      'Its arguments: ${known.keys.join(', ')}.';
+}
+
+String _plainName(String name) =>
+    safeHead(name.replaceAll(RegExp('[^A-Za-z0-9_.-]+'), '_'), 40);
+
+/// Whether [value], a blank text, is something [property] can be. Without a
+/// plain type the tool has to judge itself.
+bool _allowsText(String value, JsonMap property) {
+  final choices = property.list('enum');
+  if (choices.isNotEmpty) return choices.contains(value);
+  final types = _typesOf(property);
+  return types.isEmpty || types.contains('string');
 }
 
 Set<String> _typesOf(JsonMap property) => switch (property['type']) {
