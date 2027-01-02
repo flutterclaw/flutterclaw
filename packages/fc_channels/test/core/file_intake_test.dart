@@ -44,7 +44,7 @@ void main() {
     () => FileIntake(
       phone.runtime,
       time,
-    ).fetch(files, cancel: cancel ?? CancelToken()),
+    ).fetch(files, cancel: cancel ?? CancelToken(), worthData: (_) => false),
   );
 
   const dropped = ServiceUnreachable('dropped', mayHaveArrived: true);

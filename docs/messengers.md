@@ -282,5 +282,5 @@ so "in 20 minutes" counts from then.
 | Messages are missing after the app was closed | On Discord and Slack the agent looks into the chats, channels and threads where somebody wrote to it last, and nowhere else: write again in a new chat or a new thread. Taps on buttons are lost. Signal in `json-rpc` mode does not keep messages for you |
 | No request for a new person | Three can wait at a time. Answer the others first |
 | The agent cannot hear a voice note | Connect an account that writes them down, see above |
-| A large file is not read | The limit is 25 MB, and 5 MB on mobile data. Telegram gives an agent at most 20 MB |
+| A large file is not read | The limit is 25 MB. Telegram gives an agent at most 20 MB. On mobile data it is 5 MB in groups, for people you have not let in and for videos that the model cannot watch, and with Data Saver or Low Data Mode for everybody. Send the file again on Wi-Fi |
 | The agent says that it cannot read this kind of message | Telegram has kinds that an agent cannot open, such as stories. Send the text or the file itself. In a private chat it says so once a day, in a group never |

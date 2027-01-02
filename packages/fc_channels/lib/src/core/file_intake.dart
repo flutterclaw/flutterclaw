@@ -7,9 +7,13 @@ import 'package:logging/logging.dart';
 
 import '../adapter/channel_event.dart';
 import '../adapter/service_client.dart';
+import 'channel_rules.dart';
 import 'text.dart';
 
 final Logger _log = Logger('fc.channels.files');
+
+/// Whether a file is fetched on mobile data as if it were Wi-Fi.
+typedef WorthData = bool Function(IncomingFile file);
 
 /// Downloads the files of messages that were accepted.
 final class FileIntake {
@@ -32,16 +36,45 @@ final class FileIntake {
   final ClawRuntime _runtime;
   final Clock _clock;
 
+  /// What the owner, or somebody who was let in, sends to [agent] in a chat of
+  /// their own is to be read now, wherever the phone is. That is not so for what
+  /// goes around in a group or comes from a stranger, nor for a video that the
+  /// model cannot watch.
+  WorthData worthData(
+    List<MessageReceived> messages, {
+    required AgentProfile agent,
+    required ChannelRules rules,
+  }) {
+    final isInvited = messages.every(
+      (message) =>
+          message.chat.kind == ChatKind.direct &&
+          rules.mayWrite(message.sender),
+    );
+    return (file) =>
+        isInvited &&
+        (!file.mimeType.startsWith('video/') || _watchesVideos(agent));
+  }
+
+  bool _watchesVideos(AgentProfile agent) =>
+      switch (_runtime.models.modelOf(agent)) {
+        final model? => _runtime.models.info(model).inputs.contains('video'),
+        null => false,
+      };
+
   /// Stores [files]. What is too large or cannot be fetched is described in
   /// `missing` for the model, so that the agent can say so. Throws a
   /// [CancelledException] when [cancel] fires, because the files are then still
   /// waiting on the service.
+  ///
+  /// On mobile data only files that are [worthData] may be large, and none while
+  /// the user saves data.
   ///
   /// Without [areByAuthor] they belong to a message that the author only
   /// answers. What is said in them is then no message of theirs.
   Future<({List<Attachment> attachments, List<String> missing})> fetch(
     List<IncomingFile> files, {
     required CancelToken cancel,
+    required WorthData worthData,
     bool areByAuthor = true,
   }) async {
     final attachments = <Attachment>[];
@@ -49,7 +82,7 @@ final class FileIntake {
     final latest = _clock.elapsed() + _patience;
     for (final file in files) {
       try {
-        final stored = await _import(file, cancel, latest);
+        final stored = await _import(file, cancel, latest, worthData);
         attachments.add(
           file.isVoiceNote && areByAuthor ? stored.asVoiceNote() : stored,
         );
@@ -78,9 +111,10 @@ final class FileIntake {
     IncomingFile file,
     CancelToken cancel,
     Duration latest,
+    WorthData worthData,
   ) async {
     for (var attempt = 0; ; attempt++) {
-      final limit = _limitOf(file);
+      final limit = _limitOf(file, worthData);
       if ((file.bytes ?? 0) > limit.bytes) throw limit;
       try {
         return await cancel.race(
@@ -105,18 +139,27 @@ final class FileIntake {
 
   /// What applies to [file] now. The limit of its service comes first when
   /// [file] is above it, because a better network would not help.
-  FileTooLarge _limitOf(IncomingFile file) {
-    final isMetered = _runtime.host.status.isMetered;
-    final bytes = isMetered ? maxBytesMetered : maxBytes;
+  FileTooLarge _limitOf(IncomingFile file, WorthData worthData) {
+    final status = _runtime.host.status;
+    final isSmall =
+        status.isConstrained || status.isMetered && !worthData(file);
+    final bytes = isSmall ? maxBytesMetered : maxBytes;
     final service = file.limit;
-    if (service != null &&
-        (service.bytes < bytes || (file.bytes ?? 0) > service.bytes)) {
+    final size = file.bytes ?? 0;
+    if (service != null && (service.bytes < bytes || size > service.bytes)) {
       return service;
+    }
+    if (!isSmall || size > maxBytes) {
+      return const FileTooLarge(
+        maxBytes,
+        'larger than the limit of ${maxBytes >> 20} MB',
+      );
     }
     return FileTooLarge(
       bytes,
-      'larger than the limit of ${bytes >> 20} MB'
-      '${isMetered ? ' on mobile data' : ''}',
+      'larger than the limit of ${bytes >> 20} MB '
+      '${status.isConstrained ? 'while the phone saves data' : 'on mobile data'}. '
+      'It can be sent again when the phone is on Wi-Fi',
     );
   }
 

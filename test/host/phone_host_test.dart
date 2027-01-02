@@ -197,6 +197,8 @@ void main() {
       expect(seen, [12]);
       // Data Saver counts as a metered connection.
       expect(proxy.status.isMetered, isTrue);
+      // On Wi-Fi it saves nothing.
+      expect(proxy.status.isConstrained, isFalse);
     });
 
     test('a place that is reached arrives once it is stored', () async {

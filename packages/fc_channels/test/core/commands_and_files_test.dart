@@ -209,20 +209,82 @@ void main() {
       expect(text, contains('"c.txt" (text/plain): the download failed'));
     });
 
-    test('have a lower limit on mobile data', () async {
-      final bench = await Bench.open();
-      bench.phone.host.status = const DeviceStatus(isMetered: true);
-      await bench.channel.receive(
-        '',
-        files: [
-          file('b.txt', [65], size: 6 << 20),
-        ],
-      );
-      await bench.sent(1);
-      expect(
-        bench.phone.model.requests.single.messages.last.text,
-        contains('limit of 5 MB on mobile data'),
-      );
+    group('of 6 MB on mobile data', () {
+      /// What the model reads about such a file, and what became of it.
+      Future<({String text, int attached})> receive({
+        bool isConstrained = false,
+        String from = 'ana',
+        String mimeType = 'text/plain',
+        String? group,
+        JsonMap rules = const {},
+      }) async {
+        final bench = await Bench.open(rules: rules);
+        bench.phone.host.status = DeviceStatus(
+          isMetered: true,
+          isConstrained: isConstrained,
+        );
+        await bench.channel.receive(
+          'Read',
+          from: from,
+          group: group,
+          files: [
+            IncomingFile(
+              name: 'b.txt',
+              mimeType: mimeType,
+              bytes: 6 << 20,
+              open: (_) => Stream.value([65]),
+            ),
+          ],
+        );
+        await bench.sent(1);
+        final started = await bench.phone.next<TurnStarted>();
+        return (
+          text: bench.phone.model.requests.single.messages.last.text,
+          attached: started.attachments.length,
+        );
+      }
+
+      const onWiFi = 'It can be sent again when the phone is on Wi-Fi';
+
+      test('are read when somebody who was let in sends them', () async {
+        for (final from in ['ana', 'me']) {
+          final got = await receive(from: from);
+          expect(got.attached, 1, reason: from);
+          expect(got.text, isNot(contains('limit of')), reason: from);
+        }
+      });
+
+      test('are left out for a stranger and in a group', () async {
+        for (final got in [
+          await receive(from: 'eve', rules: {'dm_policy': 'open'}),
+          await receive(
+            group: 'g',
+            rules: {
+              'groups': {
+                'g': {'enabled': true},
+              },
+            },
+          ),
+        ]) {
+          expect(got.attached, 0);
+          expect(got.text, contains('limit of 5 MB on mobile data. $onWiFi'));
+        }
+      });
+
+      test('are left out while the phone saves data', () async {
+        final got = await receive(isConstrained: true);
+        expect(got.attached, 0);
+        expect(
+          got.text,
+          contains('limit of 5 MB while the phone saves data. $onWiFi'),
+        );
+      });
+
+      test('are left out when they are videos that no model watches', () async {
+        final got = await receive(mimeType: 'video/mp4');
+        expect(got.attached, 0);
+        expect(got.text, contains(onWiFi));
+      });
     });
 
     test('are left on the service when the network goes away', () async {

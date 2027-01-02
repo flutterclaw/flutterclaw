@@ -632,6 +632,7 @@ final class DeviceStatus {
     this.thermal = ThermalLevel.nominal,
     this.isOnline = true,
     this.isMetered = false,
+    this.isConstrained = false,
     this.isForeground = true,
     this.placeAccess = PlaceAccess.unsupported,
     this.isInMainlandChina = false,
@@ -655,7 +656,13 @@ final class DeviceStatus {
   final bool isLowPowerMode;
   final ThermalLevel thermal;
   final bool isOnline;
+
+  /// Whether data costs something, or is to be saved.
   final bool isMetered;
+
+  /// Whether the user wants data to be saved on the network in use: Data Saver,
+  /// or Low Data Mode.
+  final bool isConstrained;
 
   /// Whether the app is on screen.
   final bool isForeground;

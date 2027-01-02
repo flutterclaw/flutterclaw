@@ -54,6 +54,7 @@ final class QuotedFiles {
     List<MessageReceived> messages, {
     required String agentId,
     required CancelToken cancel,
+    required WorthData worthData,
   }) async {
     final attachments = <Attachment>[];
     final notes = <String, QuotedFileNotes>{};
@@ -68,6 +69,7 @@ final class QuotedFiles {
         messages: messages,
         agentId: agentId,
         cancel: cancel,
+        worthData: worthData,
       );
       attachments.addAll(fetched.attachments);
       notes[quoted.id] = fetched.notes;
@@ -80,6 +82,7 @@ final class QuotedFiles {
     required List<MessageReceived> messages,
     required String agentId,
     required CancelToken cancel,
+    required WorthData worthData,
   }) async {
     final present =
         messages.any(
@@ -107,6 +110,7 @@ final class QuotedFiles {
         final fetched = await _files.fetch(
           [file],
           cancel: cancel,
+          worthData: worthData,
           areByAuthor: false,
         );
         attachments.addAll(fetched.attachments);

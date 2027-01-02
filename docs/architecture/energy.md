@@ -395,7 +395,9 @@ keeps the app in front, day and night. Android offers the same page as *Dim the 
 6. **Nothing moves by itself.** Endless animations stop when they are not visible, when
    the system asks to reduce motion, and on battery saver. The cursor of a field stands
    still ten seconds after the last letter: every blink is a picture.
-7. **Downloads that can wait** wait for Wi-Fi. A model, the one built into an Android phone or an open one, is downloaded only when the user
+7. **Downloads that can wait** wait for Wi-Fi. A file of a message does not: what the owner or somebody who was let in sends in a
+   private chat is fetched up to 25 MB on mobile data too. Files in groups, of strangers, and videos that the model cannot watch
+   have a limit of 5 MB there, and all files while Data Saver or Low Data Mode is on. A model, the one built into an Android phone or an open one, is downloaded only when the user
    taps for it, and the system does it.
 8. **Nobody waits, nothing is connected.** In the background a machine is let go after
    half a minute with nothing to do, and at once when the system runs out of memory. A

@@ -551,15 +551,17 @@ final class Inbox {
           message.forwarded.isEmpty ? file : file.asForwarded(),
     ];
     final downloads = _downloads[key] = connection.child();
+    final worthData = _files.worthData(left, agent: agent, rules: rules);
     try {
       final fetched = files.isEmpty
           ? (attachments: const <Attachment>[], missing: const <String>[])
-          : await _files.fetch(files, cancel: downloads);
+          : await _files.fetch(files, cancel: downloads, worthData: worthData);
       // After those of the sender, which are what they ask about first.
       final quoted = await _quotedFiles.fetch(
         left,
         agentId: agent.id,
         cancel: downloads,
+        worthData: worthData,
       );
       await _desk.submit(
         left,

@@ -97,6 +97,10 @@ final class PhoneStatus {
       // Who turns Data Saver on wants the same as somebody who pays by the
       // megabyte.
       isMetered: now.isMetered || now.isConstrained,
+      // Android says that Data Saver is on also where it saves nothing. An
+      // iPhone says it about the network in use.
+      isConstrained:
+          now.isConstrained && (now.isMetered || about.platform != 'android'),
       isForeground: now.isForeground,
       placeAccess: _placeAccess,
       isInMainlandChina: _isInMainlandChina(now.locale),
