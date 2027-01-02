@@ -52,6 +52,9 @@ final class EngineTimings {
 abstract final class PromptPriority {
   /// Work of subagents, which may wait for the user's.
   static const int subagent = -10;
+
+  /// The next turn of a goal, which the agent has given itself.
+  static const int ownWork = -5;
   static const int normal = 0;
 
   /// "Send now".

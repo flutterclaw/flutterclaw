@@ -14,6 +14,16 @@ import 'untrusted.dart';
 
 final Logger _log = Logger('fc.tools');
 
+const String _denied = 'The user did not allow this action';
+const String _unanswered = 'Nobody answered the request for approval in time';
+const String _notFromHere =
+    'This action needs the approval of the owner, who cannot be asked from here';
+
+/// Whether the [result] of a tool says that somebody had to allow the call and
+/// did not.
+bool wasNotAllowed(String result) =>
+    const [_denied, _unanswered, _notFromHere].any(result.startsWith);
+
 /// Gets an answer to a [CallNeedsApproval]: from a second model where the user
 /// wants that, otherwise from the user.
 final class Approver {
@@ -82,19 +92,18 @@ final class Approver {
   static ToolResult _notAllowed(ApprovalDecision decision) =>
       ToolResult.error(switch (decision.settledBy) {
         PromptSettledBy.answer =>
-          'The user did not allow this action, so it was not done. Do not try '
+          '$_denied, so it was not done. Do not try '
               'it again, and do not try to reach the same goal in another way. '
               'Go on without it or ask the user what they want.',
         PromptSettledBy.timeout =>
-          'Nobody answered the request for approval in time, so the action was '
+          '$_unanswered, so the action was '
               'not done. Do not try it again in this turn. Tell the user what '
               'is waiting for them.',
         PromptSettledBy.stop =>
           'The turn was stopped before the action was approved, so it was not '
               'done.',
         PromptSettledBy.policy =>
-          'This action needs the approval of the owner, who cannot be asked '
-              'from here, so it was not done. Do not try it again.',
+          '$_notFromHere, so it was not done. Do not try it again.',
       }, wasExecuted: false);
 
   /// Whether a second model is sure that the user would not mind. Any doubt or

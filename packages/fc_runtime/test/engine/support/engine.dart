@@ -13,6 +13,7 @@ import 'package:fc_runtime/src/engine/prompts.dart';
 import 'package:fc_runtime/src/engine/sessions.dart';
 import 'package:fc_runtime/src/engine/subagents.dart';
 import 'package:fc_runtime/src/kernel/kernel.dart';
+import 'package:fc_runtime/src/services/files/local_storage.dart';
 import 'package:fc_runtime/src/store/state_store.dart';
 import 'package:fc_runtime/testing.dart';
 import 'package:http/http.dart' show Response;
@@ -67,6 +68,7 @@ final class TestEngine {
       ..agents = agents
       ..models = models
       ..config = config
+      ..storage = LocalStorage(kernel)
       ..promptSources = sources
       ..llm = this.llm
       ..toolBox = toolBox = FakeToolBox(kernel)

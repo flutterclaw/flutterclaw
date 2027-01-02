@@ -7,6 +7,7 @@ import '../api/session.dart';
 import '../kernel/kernel.dart';
 import '../store/message_store.dart';
 import '../store/state_store.dart';
+import 'goals.dart';
 import 'texts.dart';
 import 'titles.dart';
 import 'turn_end.dart';
@@ -117,6 +118,7 @@ final class Recovery {
         end(orphan, isExplained: true);
       } else {
         admissions.markUnknown(orphan.id);
+        Goals(_kernel).lost(orphan, isTold: true);
         _tellWriter(orphan);
       }
       return;
@@ -251,6 +253,7 @@ final class Recovery {
         Titles(_kernel).nameByOpening(admission.sessionId);
       }
     }
+    Goals(_kernel).lost(admission, isTold: isExplained);
     return store.admissions.settle(
       admission.id,
       AdmissionOutcome.interrupted,

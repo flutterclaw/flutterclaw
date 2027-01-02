@@ -6,6 +6,7 @@ import '../../api/prompt.dart';
 import '../../api/session.dart';
 import '../delivery/owners_chat.dart';
 import '../shared/text.dart';
+import 'goal_command.dart';
 import 'slash_command.dart';
 
 /// Commands that start other conversations or move between them.
@@ -19,14 +20,7 @@ List<SlashCommand> conversationCommands(Phrases say) => [
     ),
     _branch,
   ),
-  SlashCommand(
-    CommandInfo(
-      name: 'goal',
-      description: say('Work on something until it is achieved'),
-      arguments: say('<goal>'),
-    ),
-    _goal,
-  ),
+  goalCommand(say),
   SlashCommand(
     CommandInfo(
       name: 'bg',
@@ -65,29 +59,6 @@ Future<CommandOutcome> _branch(CommandCall call) async {
   return CommandSession(
     receipt.targetSessionId ?? call.session.id,
     text: call.say('You are now in a copy of the chat.'),
-  );
-}
-
-Future<CommandOutcome> _goal(CommandCall call) async {
-  // Who knows Hermes writes these to ask for the state of a goal or to end it.
-  if (call.arguments.isEmpty ||
-      const {
-        'status',
-        'pause',
-        'resume',
-        'clear',
-        'stop',
-        'done',
-      }.contains(call.arguments.toLowerCase())) {
-    return commandError(call.say('Use /goal <goal>.'));
-  }
-  return CommandPrompt(
-    'Goal: ${call.arguments}\n\n'
-    'Work on this until it is achieved. First write down as todos how you will '
-    'know that it is done. Then work through them and check each result with '
-    'your tools. Stop before that only when you need a decision from me or '
-    'cannot go on, and say exactly what is missing.',
-    display: '/goal ${call.arguments}',
   );
 }
 

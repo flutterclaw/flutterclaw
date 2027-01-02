@@ -314,7 +314,8 @@ final class Scheduler {
         _ => AdmissionOutcome.failed,
       };
     }
-    noticeTurnEnd(_kernel, turn.claim, end);
+    // The last turn of a goal is the one to come back for.
+    if (!turn.goesOn) noticeTurnEnd(_kernel, turn.claim, end);
     if (end.status == TurnStatus.complete) {
       late final Future<void> errand;
       errand = _titles

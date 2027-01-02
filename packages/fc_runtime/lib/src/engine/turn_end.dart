@@ -12,6 +12,8 @@ import '../kernel/kernel.dart';
 import '../services/cron/cron_result.dart' show CronResult;
 import '../store/message_store.dart';
 import '../store/stored_replay.dart';
+import 'goal.dart';
+import 'goals.dart';
 import 'model_step.dart';
 import 'parts.dart';
 import 'safe_pictures.dart';
@@ -137,6 +139,7 @@ final class TurnEnd {
   final Turn _turn;
 
   Kernel get _kernel => _turn.kernel;
+  late final Goals _goals = Goals(_kernel);
 
   /// The reply, the end of the prompt and the message to the channel are stored
   /// together, so none of them can exist without the others.
@@ -213,6 +216,7 @@ final class TurnEnd {
           turn.by.surface == Surface.directMessage) {
         _deliver(standIn.describe(_kernel.say), const []);
       }
+      turn.goesOn = _goals.completed(turn, whole);
     });
     turn.isOver = true;
     if (answer != null) turn.announceUsage(answer, isStored: true);
@@ -257,6 +261,7 @@ final class TurnEnd {
         );
       }
       _settle(AdmissionOutcome.interrupted);
+      if (pauseAfter(reason) case final pause?) _goals.cutShort(turn, pause);
       return id;
     });
     turn.complete(
@@ -287,9 +292,11 @@ final class TurnEnd {
         );
       _settle(AdmissionOutcome.failed);
       // A person who wrote on a channel would otherwise wait for ever.
-      if (turn.by.surface == Surface.directMessage && !turn.prompt.isHidden) {
+      if (turn.by.surface == Surface.directMessage &&
+          (!turn.prompt.isHidden || Goals.isOwn(turn.prompt))) {
         _deliver(_apology(error), const []);
       }
+      _goals.cutShort(turn, GoalPause.failed);
       return id;
     });
     turn.complete(

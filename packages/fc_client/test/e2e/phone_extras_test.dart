@@ -42,6 +42,11 @@ Future<List<int>> _bytesOf(ChatFile file) async => [
   await for (final piece in file.open()) ...piece,
 ];
 
+/// What the machine tells when a goal begins.
+const String _goesOn =
+    'notice: message The agent goes on by itself while steps are open, for up '
+    'to 20 turns. Stop it with /goal pause.';
+
 void main() {
   late PhoneRig rig;
   late ChatHandle chat;
@@ -176,7 +181,7 @@ void main() {
         'me: /goal Learn Dart',
         'agent: I learn it.',
       ];
-      await viewer.sees(all);
+      await viewer.sees([...all.take(2), _goesOn, ...all.skip(2)]);
       expect(
         rig.model.requests.last.messages.last.text,
         contains('Goal: Learn Dart'),
@@ -196,11 +201,51 @@ void main() {
       rig.model.says('I learn it.');
       await chat.run('/goal Learn Dart');
       expect(viewer.said, ['me: /goal Learn Dart (sending)']);
-      await viewer.sees(['me: /goal Learn Dart', 'agent: I learn it.']);
+      await viewer.sees([
+        'me: /goal Learn Dart',
+        'agent: I learn it.',
+        _goesOn,
+      ]);
       expect(
         rig.model.requests.last.messages.last.text,
         contains('Goal: Learn Dart'),
       );
+    });
+
+    test('the agent goes on with a goal until its steps are done', () async {
+      Map<String, Object?> steps(String second) => {
+        'todos': [
+          {'id': '1', 'content': 'Recipe 1', 'status': 'completed'},
+          {'id': '2', 'content': 'Recipe 2', 'status': second},
+        ],
+      };
+      rig.model
+        ..calls('todo_list', steps('pending'))
+        ..says('I have written 1 of the 2 recipes. 1 is left.')
+        ..calls('todo_list', steps('completed'))
+        ..says('Both are written.');
+      await chat.run('/goal Write two recipes into files');
+      const end =
+          'agent: No step of the goal is open any more, so the agent stops here.';
+      await until(() => viewer.said.contains(end));
+      bool isSpoken(String line) =>
+          line.startsWith('me: ') || line.startsWith('agent: ');
+      const spoken = [
+        'me: /goal Write two recipes into files',
+        'agent: I have written 1 of the 2 recipes. 1 is left.',
+        'agent: Both are written.',
+        end,
+      ];
+      expect(viewer.said.where(isSpoken), spoken);
+      expect(viewer.said.last, _goesOn);
+      final ref = chat.details.value.ref!;
+      chat.close();
+      await rig.restartApp();
+      final again = Viewer(rig.openChat(ref));
+      await until(
+        () => again.chat.timeline.value.state == TimelineState.current,
+      );
+      expect(again.said.where(isSpoken), spoken);
     });
 
     test('a chat can begin with a command for the machine', () async {

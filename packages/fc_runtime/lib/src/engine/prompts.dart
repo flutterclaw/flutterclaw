@@ -13,6 +13,7 @@ import '../store/admission_store.dart';
 import '../tools/pipeline/untrusted.dart';
 import 'failed_helpers.dart';
 import 'first_conversation.dart';
+import 'goals.dart';
 import 'interactions.dart';
 import 'parts.dart';
 import 'recovery.dart';
@@ -270,7 +271,10 @@ final class LocalPrompts implements PromptService, TurnHost {
   }) async {
     final slot = _scheduler.slotOf(sessionId);
     final turn = slot?.turn;
-    if (slot == null || (turn?.isOver ?? false)) return;
+    if (slot == null || (turn?.isOver ?? false)) {
+      if (reason == StopReason.user) await Goals(_kernel).stop(sessionId);
+      return;
+    }
     _checkGeneration(sessionId, generation, turn?.claim.admission.generation);
     if (holdQueue) {
       if (turn == null) {
@@ -290,8 +294,10 @@ final class LocalPrompts implements PromptService, TurnHost {
   }
 
   @override
-  Future<bool> stopHelpers(String sessionId) {
+  Future<bool> stopHelpers(String sessionId) async {
     _kernel.store.sessions.require(sessionId);
+    // Before the results are gone that it waits for.
+    await Goals(_kernel).stop(sessionId);
     return _kernel.subagents.dropAll(sessionId);
   }
 

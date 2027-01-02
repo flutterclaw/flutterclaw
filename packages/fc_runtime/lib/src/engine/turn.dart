@@ -154,6 +154,9 @@ final class Turn {
     toolRound?.cancel(timeIsOver);
   }
 
+  /// Whether the agent goes on by itself after this turn.
+  bool goesOn = false;
+
   /// True from the moment the end is stored. No note can be read after that.
   bool isOver = false;
 

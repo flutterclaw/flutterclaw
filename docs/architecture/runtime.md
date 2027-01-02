@@ -361,6 +361,22 @@ a computer, offer neither.
   in a group adds one to the turn of somebody else, and a client that may not approve adds none to a turn of the owner.
 - **Redirect** drops the answer being written and continues with the note.
 
+### Goals
+
+`/goal <text>` of the owner sets a goal for the conversation (`engine/goals.dart`, among the options of the session). The agent
+writes down its steps with `todo_list` and goes on by itself while some are open: the transaction that ends a turn also stores the next
+one, as a hidden prompt `goal:<turn>`, so it exists once also after a crash. No model judges whether the goal is achieved, as
+one does in Hermes: open steps are a fact, and a judge is a paid call after each turn that can be wrong.
+
+- Before it goes on, it waits for what people have written, for its helpers and for commands it wants to hear of.
+- It pauses after Stop, a failure, an action that was not allowed, a question, two turns that left the steps as they were and 20
+  turns in all, when the battery is low and when the phone is too hot. An answer to the question or to the refusal lets it go
+  on. Everything else needs `/goal resume`, which also gives it 20 more turns.
+- Why it paused or ended stands in the chat as a row that no model reads, and goes to the messenger the goal came from.
+- `/goal` alone or with `status`, `pause`, `resume`, `clear`, `stop` or `done` is never a new goal and costs no call, except for
+  `resume`. For anybody but the owner `/goal <text>` is one task, as before.
+- If text of strangers is in the conversation, the next turn begins with the mark that it is, because no person came in between.
+
 ### After a crash
 
 Each start increases the *authority epoch*. Prompts that an older epoch had

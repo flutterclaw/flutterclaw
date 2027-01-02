@@ -13,6 +13,12 @@ import '../tool_failure.dart';
 final class ClarifyTool extends Tool {
   ClarifyTool(this._kernel);
 
+  static const String toolName = 'clarify';
+
+  /// Outcomes without an answer.
+  static const String timedOut = 'timed_out';
+  static const String cancelled = 'cancelled';
+
   static const int _maxQuestions = 5;
   static const int _maxChoices = 4;
 
@@ -20,7 +26,7 @@ final class ClarifyTool extends Tool {
 
   @override
   final ToolDescriptor descriptor = ToolDescriptor(
-    name: 'clarify',
+    name: toolName,
     description:
         'Ask the user when you need a decision. Put independent questions into '
         'one call. Give choices where you can, the one you recommend first, '
@@ -94,9 +100,9 @@ final class ClarifyTool extends Tool {
     }
     final answers = await _kernel.gate.askQuestions(context, questions);
     final outcome = answers == null
-        ? 'timed_out'
+        ? timedOut
         : answers.isEmpty
-        ? 'cancelled'
+        ? cancelled
         : 'submitted';
     return ToolResult(
       text: canonicalJson({

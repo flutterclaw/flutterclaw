@@ -645,20 +645,37 @@ void main() {
     await error('/help nope');
   });
 
-  test('/goal with one of its words is never a goal', () async {
-    for (final word in const [
-      '',
-      'status',
-      'Pause',
-      'resume',
-      'clear',
-      'stop',
-      'done',
-    ]) {
-      expect(await run('/goal $word'), isA<CommandReply>(), reason: word);
+  test('/goal knows its words, and they are never a goal', () async {
+    const words = ['', 'status', 'Pause', 'resume', 'clear', 'stop', 'done'];
+    for (final word in words) {
+      expect(await reply('/goal $word'), contains('has no goal'), reason: word);
+      expect(await error('/goal $word', by: _contact), contains('owner'));
     }
-    final outcome = await run('/goal Stop smoking') as CommandPrompt;
-    expect(outcome.text, startsWith('Goal: Stop smoking'));
+    final started = await run('/goal Stop smoking') as CommandPrompt;
+    expect(started.text, startsWith('Goal: Stop smoking'));
+    expect(started.notice, contains('up to 20 turns'));
+    f.kernel.store.sessions.saveTodos(session.id, const [
+      TodoItem(id: '1', text: 'Buy gum', status: 'pending'),
+    ]);
+    expect(
+      await reply('/goal'),
+      'Goal: Stop smoking\nTurn 1 of 20. Open steps: 1.',
+    );
+    expect(await reply('/goal pause'), contains('/goal resume'));
+    expect(await reply('/goal status'), contains('The goal is paused'));
+    final resumed = await run('/goal resume') as CommandPrompt;
+    expect(resumed.text, contains('Goal: Stop smoking'));
+    expect(resumed.text, contains('- Buy gum'));
+    expect(resumed.display, '/goal resume');
+    expect(await reply('/goal status'), contains('Turn 1 of 20'));
+    expect(await reply('/goal clear'), contains('does not go on'));
+    expect(await reply('/goal'), contains('has no goal'));
+  });
+
+  test('/goal of somebody else is one task', () async {
+    final outcome = await run('/goal Tidy up', by: _contact) as CommandPrompt;
+    expect(outcome.notice, isNull);
+    expect(await reply('/goal'), contains('has no goal'));
   });
 
   test('/goal is a prompt that shows as typed', () async {
