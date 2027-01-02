@@ -2,7 +2,7 @@
   "hermes": {
     "title": "Hermes Agent",
     "repository": "https://github.com/NousResearch/hermes-agent",
-    "commit": "d7af4140164f6b47963640148a13d3538e5b8b57",
+    "commit": "3b9478931e5571b938df72cfd929d7849acb7eeb",
     "version": "1.0.6",
     "sources": [
       "packages/fc_gateway/lib",
