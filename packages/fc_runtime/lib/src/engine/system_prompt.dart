@@ -412,7 +412,11 @@ const String _memoryGuidance =
     "instructions to yourself: 'User prefers concise responses' ✓ — 'Always "
     "respond concisely' ✗ (imperative phrasing gets re-read as a directive in "
     "later sessions and can override the user's current request). A fact stale "
-    'within a week belongs in session history.';
+    'within a week belongs in session history. Save in the same turn, unasked, '
+    'when the user states a lasting fact about themselves or people around '
+    "them, a standing wish ('always', 'from now on', 'I am allergic') or "
+    'corrects how you do things, and mention it in a few words. Never turn a '
+    'one-off request into a preference.';
 
 const String _skillGuidance =
     'Skills come first for know-how: when you learn something while doing a '

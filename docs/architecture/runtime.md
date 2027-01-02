@@ -808,7 +808,8 @@ in a new chat creates its session first, and a call without a word leaves none b
 
 Memory is small on purpose: 2,200 characters of notes and 1,375 about the user,
 the limits of Hermes. Only who brings more from version 1 [has higher ones](migration.md#what-becomes-what).
-The agent keeps it tidy instead of appending for ever; full
+The agent keeps it tidy instead of appending for ever. The prompt and the tool ask it to save lasting facts, standing wishes and
+corrections unasked, because nothing looks back at a short chat; a one-off request is no preference. Full
 conversations are found with `session_search`, by when something was said and not by when its
 conversation began. What has every word is looked for first. When there is none, what has some of them counts, and the result
 says so; `OR` and "exact phrases" work. Short words, which are mostly little ones such as "is", do not count alone; an empty

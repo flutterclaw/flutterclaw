@@ -29,6 +29,9 @@ final class MemoryTool extends Tool
         'old entries and add new ones.\n'
         "Targets: 'user' is who the user is (name, preferences, style); "
         "'memory' is your notes (environment, conventions, lessons).\n"
+        'Save unasked when the user states a lasting fact about themselves or '
+        'people around them, a standing wish or a correction, never a one-off '
+        'request.\n'
         'Save only what matters in every session. How to do a kind of task '
         'belongs in a skill. Do not save task progress, raw data, passwords or '
         'what is easy to find again; session_search finds old conversations.',
