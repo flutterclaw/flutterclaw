@@ -97,7 +97,7 @@ sent, you see it, unless you have allowed it for these people.
 You can delete chats, agents, files, accounts and machines, and everything at once under **Settings, Privacy, Delete everything**. A
 chat is gone at once; a copy of the files that came with it stays among the files of the agent for 30 days, where you can delete it
 yourself. Agents, skills and files that you delete stay in the trash for 30 days, unless you empty it under **Settings, Storage and
-backup**.
+backup**. What a file said before an agent changed it stays there as long, at most 20 versions of each file.
 
 Your agents share one browser, which keeps what you sign in to there, as any browser does. **Settings, Privacy, Sign out of all
 websites** empties it. An agent can save your sign-ins under a name, for example for a second account. They stay on this phone,

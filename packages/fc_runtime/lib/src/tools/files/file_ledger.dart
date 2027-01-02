@@ -7,6 +7,10 @@ final class FileLedger {
 
   final Map<String, _Seen> _files = {};
 
+  /// The versions that were written in the turn [_turn], by path.
+  final Map<String, String> _ofTurn = {};
+  String? _turn;
+
   /// Records that lines [first] to [last] (inclusive, from 1) of a file with
   /// [lineCount] lines were shown, [parts] of them not as a whole.
   void sawLines(
@@ -44,6 +48,16 @@ final class FileLedger {
     _files.remove(path);
     _files[path] = _Seen(_versionOf(content))..isComplete = true;
   }
+
+  void wroteInTurn(String? turnId, String path, List<int> content) {
+    if (turnId != _turn) _ofTurn.clear();
+    _turn = turnId;
+    _ofTurn[path] = _versionOf(content);
+  }
+
+  /// Whether the file says what was written into it earlier in the same turn.
+  bool isOfTurn(String? turnId, String path, List<int> content) =>
+      turnId != null && turnId == _turn && _ofTurn[path] == _versionOf(content);
 
   void forget(String path) => _files.remove(path);
 

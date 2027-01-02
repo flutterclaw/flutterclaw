@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
+import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
 import '../support/fixture.dart';
@@ -107,6 +108,33 @@ void main() {
     );
   });
 
+  test(
+    'a file takes the place of another one only when that is wanted',
+    () async {
+      await f.files.write('default', 'old.txt', utf8.encode('old'));
+      await f.files.write('default', 'dir/new.txt', utf8.encode('new'));
+      await expectLater(
+        f.files.move('default', 'old.txt', 'dir/new.txt'),
+        refusedWith(RefusalReason.invalidParams),
+      );
+      await f.files.move('default', 'old.txt', 'dir/new.txt', replace: true);
+      expect(utf8.decode(await f.files.read('default', 'dir/new.txt')), 'old');
+      final trash = Directory('$root/.trash');
+      final replaced = trash.listSync().singleWhere(
+        (entry) => entry.path.endsWith('-new.txt'),
+      );
+      expect(File(replaced.path).readAsStringSync(), 'new');
+      expect(TrashNotes(trash.path).read()[p.basename(replaced.path)], {
+        'from': 'dir/new.txt',
+        'version': true,
+      });
+      await expectLater(
+        f.files.move('default', 'dir/new.txt', 'dir', replace: true),
+        refusedWith(RefusalReason.invalidParams),
+      );
+    },
+  );
+
   test('deleted files stay in the trash for 30 days', () async {
     await f.files.write('default', 'a.txt', utf8.encode('one'));
     await f.files.delete('default', 'a.txt');
@@ -117,11 +145,13 @@ void main() {
         Directory('$root/.trash')
             .listSync(recursive: true)
             .whereType<File>()
+            .where((file) => !file.path.endsWith('.origins.json'))
             .length;
     expect(trashed(), 2);
     f.clock.advance(const Duration(days: 31));
     f.files.purgeTrash();
     expect(trashed(), 0);
+    expect(Directory('$root/.trash').listSync(), isEmpty);
   });
 
   test('a trash that is a link leads nothing away', () async {
@@ -137,8 +167,8 @@ void main() {
     await f.files.delete('default', 'a.txt');
     expect(outside.listSync(), hasLength(1));
     expect(
-      Directory('$workspace/.trash').listSync().single.path,
-      endsWith('-a.txt'),
+      Directory('$workspace/.trash').listSync().map((entry) => entry.path),
+      unorderedEquals([endsWith('-a.txt'), endsWith('.origins.json')]),
     );
   });
 

@@ -508,6 +508,47 @@ void main() {
     );
   });
 
+  test('an earlier version takes the place of the file it was, and the file is '
+      'kept', () async {
+    final test = await TestPhone.start();
+    final agents = test.now.agents;
+    final storage = test.now.storage;
+    final id = test.now.agent.id;
+    final workspace = await test.now.there(_workspaceOf(id));
+    await agents.writeFile(id, 'log/diary.txt', utf8.encode('short'));
+    // As the agent leaves it behind when it changes a file.
+    const name = '20270104T090000Z-abcdef-diary.txt';
+    Directory('$workspace/.trash').createSync();
+    File('$workspace/.trash/$name').writeAsStringSync('long');
+    TrashNotes('$workspace/.trash')
+        .add(name, {'from': 'log/diary.txt', 'version': true});
+    final version = (await storage.trash()).single;
+    expect(
+      (version.kind, version.name, version.replaces),
+      (TrashKind.version, 'log/diary.txt', true),
+    );
+    await storage.restore(version.id);
+    Future<String> says() async =>
+        utf8.decode(await agents.readFile(id, 'log/diary.txt'));
+    expect(await says(), 'long');
+    expect(await agents.files(id, 'log'), hasLength(1));
+
+    // And back again.
+    final other = (await storage.trash()).single;
+    expect((other.kind, other.replaces), (TrashKind.version, true));
+    await storage.restore(other.id);
+    expect(await says(), 'short');
+
+    // Where nothing is, nothing is replaced.
+    await agents.deleteFile(id, 'log');
+    final last = (await storage.trash()).singleWhere(
+      (item) => item.kind == TrashKind.version,
+    );
+    expect(last.replaces, isFalse);
+    await storage.restore(last.id);
+    expect(await says(), 'long');
+  });
+
   test('files go to the trash and come back', () async {
     final test = await TestPhone.start();
     final agents = test.now.agents;
@@ -840,3 +881,6 @@ Future<void> Function(LocalNode node) _halfRestored(String id) => (node) async {
   File('${agent.home}/.returning')
       .writeAsStringSync(entry.path.split('/').last);
 };
+
+String Function(LocalNode) _workspaceOf(String agentId) =>
+    (node) => node.runtime.agents.find(agentId)!.workspace;

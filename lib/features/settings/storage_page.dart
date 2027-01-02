@@ -8,7 +8,6 @@ import '../../app/parts/attempt.dart';
 import '../../app/parts/full_phone.dart';
 import '../../app/parts/loaded.dart';
 import '../../app/parts/moved_in.dart';
-import '../../app/parts/named_button.dart';
 import '../../app/parts/owner.dart';
 import '../../app/parts/restore_backup.dart';
 import '../../app/services/app_services.dart';
@@ -21,6 +20,7 @@ import 'backup_sheets.dart';
 import 'damaged_copy_section.dart';
 import 'old_version_section.dart';
 import 'storage_bar.dart';
+import 'trash_slivers.dart';
 
 /// The trash is null while the agents of this phone do not work: they keep it.
 typedef _Figures = ({StorageFacts facts, List<TrashItem>? trash});
@@ -62,9 +62,23 @@ class _StoragePageState extends ConsumerState<StoragePage> with Acting {
     if (mounted) await reload();
   }
 
-  Future<void> _restoreItem(TrashItem item, Future<void> Function() reload) {
-    final done = context.words.settingsStorageRestored(item.name);
-    return act(
+  Future<void> _restoreItem(
+    TrashItem item,
+    Future<void> Function() reload,
+  ) async {
+    final words = context.words;
+    if (item.replaces) {
+      final changed = When.of(context).within.full(item.deletedAt);
+      final sure = await showFcConfirm(
+        context,
+        title: words.settingsStorageVersionTitle,
+        message: words.settingsStorageVersionText(item.name, changed),
+        confirm: words.settingsStorageRestore,
+      );
+      if (!sure || !mounted) return;
+    }
+    final done = words.settingsStorageRestored(item.name);
+    await act(
       () async {
         await _storage.restore(item.id);
         await reload();
@@ -132,7 +146,14 @@ class _StoragePageState extends ConsumerState<StoragePage> with Acting {
               if (_storage.data.watch(context).damagedCopy case final copy?)
                 SliverToBoxAdapter(child: DamagedCopySection(copy)),
               if (figures.trash case final trash?)
-                _trash(context, trash, figures.facts.trash, reload),
+                ...trashSlivers(
+                  context,
+                  trash,
+                  isBusy: isBusy,
+                  onRestore: (item) => unawaited(_restoreItem(item, reload)),
+                  onEmpty: () =>
+                      unawaited(_emptyTrash(figures.facts.trash, reload)),
+                ),
               if (figures.facts.oldVersion case final bytes?
                   when isReady || figures.facts.isOldVersionWaiting)
                 SliverToBoxAdapter(
@@ -201,69 +222,6 @@ class _StoragePageState extends ConsumerState<StoragePage> with Acting {
           onTap: () => unawaited(_bringBack(reload)),
         ),
       ],
-    );
-  }
-
-  Widget _trash(
-    BuildContext context,
-    List<TrashItem> items,
-    int bytes,
-    Future<void> Function() reload,
-  ) {
-    final words = context.words;
-    final when = When.of(context);
-    if (items.isEmpty) {
-      return SliverToBoxAdapter(
-        child: FcSection(
-          header: words.settingsStorageTrash,
-          footer: words.settingsStorageTrashNote,
-          children: [
-            FcRow(icon: FcIcon.delete, title: words.settingsStorageTrashEmpty),
-          ],
-        ),
-      );
-    }
-    return FcSliverSection(
-      header: words.settingsStorageTrash,
-      footer: words.settingsStorageTrashNote,
-      itemCount: items.length + 1,
-      itemBuilder: (context, index) {
-        if (index == items.length) {
-          return FcButtonRow(
-            label: words.settingsStorageEmptyTrash,
-            icon: FcIcon.delete,
-            destructive: true,
-            busy: isBusy('empty'),
-            onPressed: () => unawaited(_emptyTrash(bytes, reload)),
-          );
-        }
-        final item = items[index];
-        final kind = switch (item.kind) {
-          TrashKind.agent => (FcIcon.agents, words.settingsStorageKindAgent),
-          TrashKind.skill => (FcIcon.skill, words.settingsStorageKindSkill),
-          TrashKind.file => (FcIcon.files, words.settingsStorageKindFile),
-        };
-        return FcRow(
-          key: ValueKey(item.id),
-          icon: kind.$1,
-          title: item.name,
-          subtitle: words.settingsStorageDeletedOn(
-            kind.$2,
-            when.date(item.deletedAt),
-            when.date(item.goneAt),
-          ),
-          trailing: NamedButton(
-            about: item.name,
-            child: FcButton(
-              label: words.settingsStorageRestore,
-              kind: FcButtonKind.plain,
-              size: FcButtonSize.small,
-              busy: isBusy(item.id),
-              onPressed: () => unawaited(_restoreItem(item, reload)),
-            ),
-          ),
-        );
-      },
     );
   }
 }

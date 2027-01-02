@@ -4,12 +4,14 @@ import 'dart:io';
 import 'package:fc_core/fc_core.dart';
 
 import '../../api/tool.dart';
+import '../../kernel/kernel.dart';
 import '../policy/session_state.dart';
 import '../schema.dart';
 import '../text_window.dart';
 import '../tool_failure.dart';
 import '../tool_traits.dart';
 import 'content_type.dart';
+import 'earlier_versions.dart';
 import 'edit/diff.dart';
 import 'edit/replace_text.dart';
 import 'edit/text_file.dart';
@@ -20,10 +22,11 @@ import 'workspace_files.dart';
 /// `write_file`: replaces a whole file, or adds to its end.
 final class WriteFileTool extends Tool
     implements LooksUpCalls, WritesStandingText, TicksOffTasks {
-  WriteFileTool(this._states);
+  WriteFileTool(this._kernel, this._states);
 
   static const int _maxBytes = 10 * 1024 * 1024;
 
+  final Kernel _kernel;
   final ToolSessionStates _states;
 
   @override
@@ -36,7 +39,8 @@ final class WriteFileTool extends Tool
         'has to be read. Otherwise an existing file must have been read '
         'completely with read_file before, and not have changed since, or '
         'nothing is written. There is no need to read the file again '
-        'afterwards.',
+        'afterwards. What a file said before you changed it with write_file or '
+        'patch is kept in .trash for up to 30 days.',
     parameters: schema(
       {
         'path': text('File to write, relative to the workspace.'),
@@ -162,7 +166,9 @@ final class WriteFileTool extends Tool
       );
     }
     final ledger = _states.of(context.sessionId).files;
+    final versions = EarlierVersions(_kernel, context, files, ledger);
     String? before;
+    String? kept;
     final type = files.typeOf(resolved);
     if (type == FileSystemEntityType.directory) {
       throw ToolFailure('$shown is a directory.');
@@ -180,8 +186,10 @@ final class WriteFileTool extends Tool
         );
       }
       before = looksBinary(old) ? null : TextFile.decode(old)?.text;
+      if (!isSameContent(old, bytes)) kept = versions.keep(resolved, old);
     }
     files.write(resolved, bytes);
+    versions.wrote(resolved, bytes);
     ledger.wrote(resolved, bytes);
     final diff = before == null
         ? ''
@@ -199,9 +207,12 @@ final class WriteFileTool extends Tool
     );
     final lines = content.isEmpty ? 0 : '\n'.allMatches(content).length + 1;
     return ToolResult(
-      text:
-          '${type == FileSystemEntityType.notFound ? 'Created' : 'Replaced'} $shown '
-          '($lines lines, ${formatBytes(bytes.length)}).${problem == null ? '' : '\n$problem'}',
+      text: [
+        '${type == FileSystemEntityType.notFound ? 'Created' : 'Replaced'} $shown '
+            '($lines lines, ${formatBytes(bytes.length)}).',
+        ?kept,
+        ?problem,
+      ].join('\n'),
       summary: shown,
       data: withoutNulls({
         'path': shown,

@@ -122,7 +122,8 @@ otherwise.
   those it does by itself. The phone says so only of `/btw`.
 - **`hud_origin`** of a prompt is taken and has no effect: the small window of Desktop that it speaks of can only see the screen of
   a computer.
-- **Versions of a file** (`rollback.*`) are not kept. Desktop says so in the history of a file.
+- **Checkpoints** (`rollback.*`) are not served. They are states of a whole folder; the phone keeps only the earlier version of
+  each file that an agent changes (`runtime.md`). Desktop says in the history of a file that there is none.
 - **`process.stop`**, which `/stop` of a client calls, ends the helpers of the chat and says how
   many in `delegations`. `killed` is always 0: programs of an agent end with its command.
 - **The official Hermes mobile app is closed source.** We never tested against it

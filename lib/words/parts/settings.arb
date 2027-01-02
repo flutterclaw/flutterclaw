@@ -472,6 +472,33 @@
       }
     }
   },
+  "settingsStorageVersions": "Earlier versions of files",
+  "@settingsStorageVersions": {
+    "description": "Title of a list: what files said before an agent changed them"
+  },
+  "settingsStorageVersionsNote": "What a file said before an agent changed it. It stays here for up to 30 days. Nothing is kept of files that commands in the terminal change.",
+  "settingsStorageAsUntil": "As it was until {date}",
+  "@settingsStorageAsUntil": {
+    "description": "Under the name of a file, of which this is an earlier version. date such as: yesterday, 14:02 or: Mar 4, 14:02",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsStorageVersionTitle": "Restore the earlier version?",
+  "settingsStorageVersionText": "{name} will be as it was until {date}. What it says now stays here too, so you can go back to it.",
+  "@settingsStorageVersionText": {
+    "description": "name is a file. date such as: yesterday, 14:02 or: Mar 4, 14:02",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "settingsStorageMoved": "Moved from version 1",
   "@settingsStorageMoved": {
     "description": "Row and title: what was moved from the old version of the app into this one"
@@ -493,7 +520,7 @@
     "description": "Button: a verb. Deletes everything in the trash for good"
   },
   "settingsStorageEmptyTrashTitle": "Empty the trash?",
-  "settingsStorageEmptyTrashText": "Everything in it is deleted for good. This frees {size}.",
+  "settingsStorageEmptyTrashText": "Everything in it is deleted for good, and so are the earlier versions of files. This frees {size}.",
   "@settingsStorageEmptyTrashText": {
     "description": "size such as 3 MB",
     "placeholders": {

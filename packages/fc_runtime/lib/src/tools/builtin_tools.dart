@@ -52,7 +52,7 @@ List<Tool> builtInTools(
   final home = HomeHosts.of(kernel);
   return [
     ReadFileTool(kernel, states, shaper),
-    WriteFileTool(states),
+    WriteFileTool(kernel, states),
     PatchTool(kernel, states),
     SearchFilesTool(shaper),
     WebSearchTool(kernel, http),

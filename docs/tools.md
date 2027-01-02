@@ -8,6 +8,10 @@ A tool that only reads, or writes where you can undo it, runs: files of the agen
 reminder or contact. One that looks at something private, sends something out, deletes, operates other apps or
 spends money asks you.
 
+What a file said before an agent changed it is kept for up to 30 days: ask the agent to put it back, or restore it under
+**Settings, Storage and backup**. Two things have no way back: files above 5 MB, and files that a command in the terminal changes.
+Of a file that a routine writes, one version a day is kept.
+
 - **Allow** once, **Allow for this chat**, or **Always allow**. What you allowed for good is listed on the page of
   the agent under **Advanced**, **When it asks**, where you can take it back.
 - A purchase always asks, and there is no **Always** for it. The same holds for installing a skill. From a messenger an agent

@@ -19,7 +19,7 @@ final class WorkspaceFiles {
 
   static const int maxTextBytes = 20 * 1024 * 1024;
 
-  /// Where deleted files wait, inside the workspace.
+  /// Where deleted files and earlier versions wait, inside the workspace.
   static const String trashName = '.trash';
 
   final WorkspacePaths _paths;
@@ -92,12 +92,14 @@ final class WorkspaceFiles {
   void write(String resolved, List<int> bytes) =>
       _explained(() => _paths.replaceFile(resolved, bytes));
 
+  Trash get trash => Trash(p.posix.join(_paths.realRoot, trashName));
+
   void moveToTrash(String resolved, {required DateTime now}) => _explained(() {
     final entity = switch (typeOf(resolved)) {
       FileSystemEntityType.directory => Directory(resolved),
       _ => File(resolved),
     };
-    Trash(p.posix.join(_paths.realRoot, trashName)).add(entity, now: now);
+    trash.add(entity, now: now, from: relative(resolved));
   });
 
   /// Moves a file or a directory with everything in it.
@@ -136,3 +138,11 @@ String formatBytes(int bytes) => switch (bytes) {
   < 1024 * 1024 => '${(bytes / 1024).toStringAsFixed(1)} KB',
   _ => '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB',
 };
+
+bool isSameContent(List<int> a, List<int> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}

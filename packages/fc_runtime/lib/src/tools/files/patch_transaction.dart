@@ -6,6 +6,7 @@ import 'package:fc_core/fc_core.dart' show Phrases;
 import '../../api/tool.dart';
 import '../policy/session_state.dart';
 import '../tool_failure.dart';
+import 'earlier_versions.dart';
 import 'edit/diff.dart';
 import 'edit/replace_text.dart';
 import 'edit/text_file.dart';
@@ -17,10 +18,16 @@ import 'workspace_files.dart';
 /// Changes of several files that are computed completely before the first one
 /// is written.
 final class PatchTransaction {
-  PatchTransaction(this._files, this._state, {required this.now});
+  PatchTransaction(
+    this._files,
+    this._state,
+    this._versions, {
+    required this.now,
+  });
 
   final WorkspaceFiles _files;
   final ToolSessionState _state;
+  final EarlierVersions _versions;
   final DateTime now;
 
   /// The planned content by resolved path; null for a file that goes away.
@@ -28,6 +35,9 @@ final class PatchTransaction {
   final Map<String, Uint8List?> _original = {};
   final List<String> _notes = [];
   final List<({String from, String to})> _moves = [];
+
+  /// Where the files that are moved were at the beginning.
+  final Map<String, String> _cameFrom = {};
   final Set<String> _binaryTargets = {};
   final List<String> _done = [];
 
@@ -148,6 +158,7 @@ final class PatchTransaction {
     final planned = _planned[resolved];
     if (bytes != null) _moves.add((from: resolved, to: target));
     _original[target] = bytes;
+    _cameFrom[target] = _cameFrom[resolved] ?? resolved;
     _original[resolved] = null;
     _planned[resolved] = null;
     final text = planned ?? (bytes == null ? null : TextFile.decode(bytes));
@@ -208,6 +219,7 @@ final class PatchTransaction {
   void commit() {
     final done = _done;
     try {
+      _keepVersions();
       _delete(done);
       for (final (:from, :to) in _moves) {
         _files.move(from, to);
@@ -222,9 +234,10 @@ final class PatchTransaction {
         if (file == null) continue;
         final old = before == null ? null : TextFile.decode(before);
         final bytes = file.encode();
-        if (before != null && _isSame(before, bytes)) continue;
+        if (before != null && isSameContent(before, bytes)) continue;
         final wasKnown = before == null || _state.files.knows(resolved, before);
         _files.write(resolved, bytes);
+        _versions.wrote(resolved, bytes);
         if (wasKnown) {
           _state.files.wrote(resolved, bytes);
         } else {
@@ -240,6 +253,17 @@ final class PatchTransaction {
         '${done.isEmpty ? ' No file was changed.' : ' Already done: ${done.join('; ')}.'}',
         wasExecuted: done.isNotEmpty,
       );
+    }
+  }
+
+  /// Before the first change, so that nothing has changed when it fails.
+  void _keepVersions() {
+    for (final MapEntry(key: resolved, value: file) in _planned.entries) {
+      final before = _original[resolved];
+      if (file == null || before == null) continue;
+      if (isSameContent(before, file.encode())) continue;
+      final kept = _versions.keep(resolved, before, from: _cameFrom[resolved]);
+      if (kept != null) _notes.add(kept);
     }
   }
 
@@ -286,13 +310,5 @@ final class PatchTransaction {
       _touched.add(_files.relative(resolved));
       done.add('Deleted ${_files.relative(resolved)}');
     }
-  }
-
-  static bool _isSame(Uint8List a, Uint8List b) {
-    if (a.length != b.length) return false;
-    for (var i = 0; i < a.length; i++) {
-      if (a[i] != b[i]) return false;
-    }
-    return true;
   }
 }

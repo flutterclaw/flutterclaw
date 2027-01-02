@@ -7,6 +7,7 @@ import '../schema.dart';
 import '../text_window.dart';
 import '../tool_failure.dart';
 import '../tool_traits.dart';
+import 'earlier_versions.dart';
 import 'edit/v4a.dart';
 import 'patch_transaction.dart';
 import 'workspace_files.dart';
@@ -135,9 +136,11 @@ final class PatchTool extends Tool
     final path = arguments.text('path');
     final hasReplacement = arguments.text('old_string') != null;
     final files = WorkspaceFiles(context);
+    final state = _states.of(context.sessionId);
     final transaction = PatchTransaction(
       files,
-      _states.of(context.sessionId),
+      state,
+      EarlierVersions(_kernel, context, files, state.files),
       now: _kernel.now,
     );
     if (patch != null && !hasReplacement) {

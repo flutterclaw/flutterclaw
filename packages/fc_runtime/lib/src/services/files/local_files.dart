@@ -125,7 +125,12 @@ final class LocalFiles implements FileService {
   });
 
   @override
-  Future<void> move(String agentId, String from, String to) => _guard(() {
+  Future<void> move(
+    String agentId,
+    String from,
+    String to, {
+    bool replace = false,
+  }) => _guard(() {
     final paths = _paths(agentId);
     final source = _existing(paths, from);
     final target = _resolve(paths, to);
@@ -139,20 +144,42 @@ final class LocalFiles implements FileService {
         FileSystemEntity.typeSync(target, followLinks: false) !=
             FileSystemEntityType.notFound &&
         !FileSystemEntity.identicalSync(source, target);
-    if (isTaken) throw invalid('to', 'There is already an entry "$to".');
-    Directory(p.dirname(target)).createSync(recursive: true);
-    _entity(source).renameSync(target);
+    if (!isTaken) {
+      Directory(p.dirname(target)).createSync(recursive: true);
+      _entity(source).renameSync(target);
+      return;
+    }
+    if (!replace || !_isFile(source) || !_isFile(target)) {
+      throw invalid('to', 'There is already an entry "$to".');
+    }
+    // Renamed and not copied, which works also when the phone is full.
+    final replaced = _trash(paths).add(
+      File(target),
+      now: _kernel.now,
+      from: paths.relative(target),
+      isVersion: true,
+    );
+    try {
+      File(source).renameSync(target);
+    } on FileSystemException {
+      File(replaced).renameSync(target);
+      rethrow;
+    }
   });
 
   @override
   Future<void> delete(String agentId, String path) => _guard(() {
     final paths = _paths(agentId);
     final source = _existing(paths, path);
-    final trash = Trash(p.join(paths.realRoot, trashName));
+    final trash = _trash(paths);
     if (source == trash.path || p.isWithin(trash.path, source)) {
       _entity(source).deleteSync(recursive: true);
     } else {
-      trash.add(_entity(source), now: _kernel.now);
+      trash.add(
+        _entity(source),
+        now: _kernel.now,
+        from: paths.relative(source),
+      );
     }
   });
 
@@ -163,6 +190,13 @@ final class LocalFiles implements FileService {
       Trash(p.join(agent.workspace, trashName)).purge(now: _kernel.now);
     }
   }
+
+  static Trash _trash(WorkspacePaths paths) =>
+      Trash(p.join(paths.realRoot, trashName));
+
+  static bool _isFile(String path) =>
+      FileSystemEntity.typeSync(path, followLinks: false) ==
+      FileSystemEntityType.file;
 
   static FileSystemEntity _entity(String path) =>
       switch (FileSystemEntity.typeSync(path, followLinks: false)) {

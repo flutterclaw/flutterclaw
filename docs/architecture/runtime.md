@@ -25,7 +25,7 @@ contracts themselves are documented in `packages/fc_runtime/lib/src/api`.
       AGENTS.md               standing instructions
       memory/                 older notes, such as those of version 1 for each day
       attachments/            copies of files that came with messages
-      .trash/                 deleted files, for 30 days
+      .trash/                 deleted files, and what files said before an agent changed them
 ```
 
 Secrets live in the Keychain or Keystore. `state.db` never stores absolute
@@ -56,7 +56,7 @@ The housekeeping runs at most once a day: 20 seconds after a start when it is
 due, or else when something woke the runtime anyway, such as the end of a turn,
 an alarm or a charger. It waits while prompts are open or the phone has to save
 energy. It removes old bookkeeping, stored tool results, files, agents and skills
-that were deleted 30 days ago, and attachments nothing refers to; then it refreshes
+that were deleted 30 days ago, versions of files as old as that, and attachments nothing refers to; then it refreshes
 the model catalog.
 
 ## What changed
@@ -438,7 +438,7 @@ A tool declares what it can do to the user, not just what it does:
 |---|---|---|
 | `read` | Workspace, web, harmless device state | runs |
 | `readPrivate` | Location, contacts, health, photos, screen | asks, can be remembered |
-| `write` | Changes on this phone that can be undone | runs |
+| `write` | Changes on this phone that can be undone, files with their [earlier version](#earlier-versions-of-files) | runs |
 | `sandbox` | Commands inside the Linux sandbox | runs, with a hard floor |
 | `outbound` | Messages, email, calls, requests that change remote state | asks |
 | `control` | Deleting, operating other apps, changing settings | asks |
@@ -676,6 +676,24 @@ rules before the call: this is how `pdf` reads a PDF at an address.
 A file goes with an answer only when something made it for the user: a picture or speech that was generated, or a file that the
 agent attaches with `send_message` (`attach`), which counts as part of the answer and asks for nothing. A photo that a tool took
 for the model to look at stays with the model (`ToolResult.isForUser`).
+
+### Earlier versions of files
+
+Before `write_file` or `patch` changes a file, `EarlierVersions` copies what it says into the `.trash` of the workspace, and the
+result tells the agent the path. `.origins.json` beside the entries knows the place of each, and which ones are versions and not
+deleted files.
+
+- One copy for each file and turn: what the agent has written itself in the same turn is not kept, what somebody else has
+  written in between is. Nothing is kept when text is added to the end or nothing changes.
+- All files of a patch are copied before the first one changes. When a copy cannot be made, for instance on a full phone, nothing
+  is written.
+- A routine, which may write its state every few minutes, keeps one version of each file a day.
+- Versions stay for 30 days, at most 20 of a file and 50 MB of all; the oldest go first. A file above 5 MB has none, and the
+  result says so.
+- Commands in the terminal write without this: what they replace is gone.
+
+In *Settings, Storage and backup* they are listed apart from deleted files. Restoring one puts it in the place of the file, which
+becomes a version itself.
 
 ## Approvals and questions
 

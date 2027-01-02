@@ -18,7 +18,7 @@ abstract interface class Storage {
 
   Future<StorageFacts> facts();
 
-  /// Things that were deleted and can still be taken back.
+  /// Things that were deleted or changed and can still be taken back.
   Future<List<TrashItem>> trash();
   Future<void> restore(String trashId);
   Future<void> emptyTrash();
@@ -100,8 +100,15 @@ final class StorageFacts {
   int get total => chats + files + media + linux + trash + (oldVersion ?? 0);
 }
 
-/// An agent comes with everything it had.
-enum TrashKind { agent, skill, file }
+enum TrashKind {
+  /// With everything it had.
+  agent,
+  skill,
+  file,
+
+  /// What a file said before an agent changed it. Nothing was deleted.
+  version,
+}
 
 final class TrashItem {
   const TrashItem({
@@ -110,15 +117,24 @@ final class TrashItem {
     required this.name,
     required this.deletedAt,
     required this.goneAt,
+    this.replaces = false,
   });
 
   final String id;
   final TrashKind kind;
+
+  /// Of a [TrashKind.version], the path of the file.
   final String name;
+
+  /// Of a [TrashKind.version], when the file was changed.
   final DateTime deletedAt;
 
   /// When it is deleted for good.
   final DateTime goneAt;
+
+  /// Whether a file is in its place, which goes to the trash when this is
+  /// restored.
+  final bool replaces;
 }
 
 final class StorageProgress {

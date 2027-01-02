@@ -443,6 +443,44 @@ void main() {
       expect(find.textContaining('is restored'), findsOneWidget);
     });
 
+    testWidgets('shows earlier versions apart, and says what restoring one '
+        'replaces', (tester) async {
+      final now = DateTime(2026, 3, 18, 9, 41);
+      final versions = [
+        TrashItem(
+          id: 'version',
+          kind: TrashKind.version,
+          name: 'notes/diary.txt',
+          deletedAt: now.subtract(const Duration(days: 1)),
+          goneAt: now.add(const Duration(days: 29)),
+          replaces: true,
+        ),
+      ];
+      final app = await _open(
+        tester,
+        const StorageSpot(),
+        arrange: (app) => app.thisPhone.storage.thrownAway = versions,
+      );
+      await tester.dragUntilVisible(
+        find.text('Empty trash'),
+        find.byType(Scrollable).last,
+        const Offset(0, -200),
+      );
+      expect(find.text('Earlier versions of files'), findsOneWidget);
+      expect(find.textContaining('As it was until yesterday'), findsOneWidget);
+      await tester.shoot('settings/storage-versions');
+      await _tap(tester, 'Restore');
+      expect(app.thisPhone.calls, isEmpty);
+      expect(
+        find.textContaining('What it says now stays here too'),
+        findsOneWidget,
+      );
+      await tester.shoot('settings/storage-version-question');
+      await tester.tap(find.text('Restore').last);
+      await tester.pumpAndSettle();
+      expect(app.thisPhone.calls, ['restore version']);
+    });
+
     testWidgets('is emptied only after asking', (tester) async {
       final app = await _open(tester, const StorageSpot());
       await _tap(tester, 'Empty trash');

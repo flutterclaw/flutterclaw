@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_core/fc_core.dart';
@@ -14,8 +13,8 @@ import 'deleted_agent.dart';
 final Logger _log = Logger('app.trash');
 
 /// Where the runtime puts what is deleted: a hidden folder next to where it was.
-/// Its name starts with the moment. See `Trash` in `fc_runtime`, which deletes
-/// it for good after [keep].
+/// Its name starts with the moment. See `Trash` in `fc_runtime`, which also keeps
+/// earlier versions of files there, and deletes all of it after [keep].
 const String trashName = '.trash';
 const Duration keep = Duration(days: 30);
 final RegExp _entryName = RegExp(r'^(\d{8}T\d{6}Z)-[0-9a-f]{6}-(.+)$');
@@ -29,6 +28,8 @@ final class TrashEntry {
     required this.deletedAt,
     required this.wasCalled,
     this.agentId,
+    this.place,
+    this.isTaken = false,
   });
 
   /// Path of the folder it is in.
@@ -43,12 +44,22 @@ final class TrashEntry {
   /// Whose skill or file it was.
   final String? agentId;
 
+  /// Where a file was in the workspace, if that is known, and whether there is a
+  /// file now.
+  final String? place;
+  final bool isTaken;
+
   String get path => p.join(trash, name);
 
   TrashItem toItem(String home) => TrashItem(
     id: p.relative(path, from: home),
     kind: kind,
-    name: kind == TrashKind.agent ? nameOfDeletedAgent(path) : wasCalled,
+    name: switch (kind) {
+      TrashKind.agent => nameOfDeletedAgent(path),
+      TrashKind.version => place ?? wasCalled,
+      TrashKind.skill || TrashKind.file => wasCalled,
+    },
+    replaces: kind == TrashKind.version && isTaken,
     deletedAt: deletedAt,
     goneAt: deletedAt.add(keep),
   );
@@ -66,11 +77,7 @@ List<TrashEntry> trashOf(ClawRuntime runtime) => [
       TrashKind.skill,
       agentId: agent.id,
     ),
-    ..._entriesOf(
-      p.join(agent.workspace, trashName),
-      TrashKind.file,
-      agentId: agent.id,
-    ),
+    ..._filesOf(agent),
   ],
 ]..sort((a, b) => b.deletedAt.compareTo(a.deletedAt));
 
@@ -97,8 +104,36 @@ List<TrashEntry> _entriesOf(String trash, TrashKind kind, {String? agentId}) {
   ];
 }
 
-/// Deletes a file or folder of an agent and notes where it was. Returns the
-/// `TrashItem.id` of it.
+/// What was deleted in the workspace of [agent], and what its files said before
+/// it changed them.
+Iterable<TrashEntry> _filesOf(AgentProfile agent) {
+  final trash = p.join(agent.workspace, trashName);
+  final entries = _entriesOf(trash, TrashKind.file, agentId: agent.id);
+  if (entries.isEmpty) return entries;
+  final notes = TrashNotes(trash).read();
+  return entries.map((entry) {
+    final note = notes.object(entry.name);
+    final place = note?.str('from');
+    return TrashEntry._(
+      trash: trash,
+      name: entry.name,
+      kind: (note?.flag('version') ?? false)
+          ? TrashKind.version
+          : TrashKind.file,
+      deletedAt: entry.deletedAt,
+      wasCalled: entry.wasCalled,
+      agentId: agent.id,
+      place: place,
+      isTaken: place != null && _isFile(p.join(agent.workspace, place)),
+    );
+  });
+}
+
+bool _isFile(String path) =>
+    FileSystemEntity.typeSync(path, followLinks: false) ==
+    FileSystemEntityType.file;
+
+/// Deletes a file or folder of an agent. Returns the `TrashItem.id` of it.
 Future<String?> deleteFileToTrash(
   ClawRuntime runtime,
   String agentId,
@@ -106,10 +141,10 @@ Future<String?> deleteFileToTrash(
 ) async {
   final agent = _agent(runtime, agentId);
   final trash = p.join(agent.workspace, trashName);
-  final before = _namesIn(trash);
+  final before = _entriesIn(trash);
   // Moves it before it first waits, so nothing else can be deleted in between.
   final deletion = runtime.files.delete(agentId, path);
-  final entry = _note(trash, before, {'from': p.posix.normalize(path)});
+  final entry = _entriesIn(trash).difference(before).lastOrNull;
   await deletion;
   return idOfEntry(runtime, trash, entry);
 }
@@ -148,7 +183,7 @@ Future<String?> removeSkillToTrash(
     // Of the others, the runtime keeps more than that.
     if (isBundled) 'enabled': skill.isEnabled,
   };
-  final before = _namesIn(trash);
+  final before = _entriesIn(trash);
   if (!isBundled) {
     final removal = runtime.skills.remove(agentId, name);
     final entry = _note(trash, before, note);
@@ -194,19 +229,25 @@ Future<void> restoreFromTrash(ClawRuntime runtime, String id) async {
       await restoreAgent(runtime, entry);
     case TrashKind.skill:
       await _restoreSkill(runtime, entry);
-    case TrashKind.file:
+    case TrashKind.file || TrashKind.version:
       await _restoreFile(runtime, entry);
   }
 }
 
 Future<void> _restoreFile(ClawRuntime runtime, TrashEntry entry) async {
   final agent = _agent(runtime, entry.agentId!);
-  final wanted =
-      _notes(entry.trash).object(entry.name)?.str('from') ?? entry.wasCalled;
+  final wanted = entry.place ?? entry.wasCalled;
   // The agent can write into its trash, so the runtime checks this path like
   // any other.
   final from = p.posix.join(trashName, entry.name);
-  await runtime.files.move(agent.id, from, _freeName(agent.workspace, wanted));
+  await runtime.files.move(
+    agent.id,
+    from,
+    entry.kind == TrashKind.version && entry.isTaken
+        ? wanted
+        : _freeName(agent.workspace, wanted),
+    replace: entry.kind == TrashKind.version,
+  );
   _forget(entry);
 }
 
@@ -227,7 +268,7 @@ String _freeName(String root, String path) {
 Future<void> _restoreSkill(ClawRuntime runtime, TrashEntry entry) async {
   final agent = _agent(runtime, entry.agentId!);
   final root = p.join(agent.home, 'skills');
-  final notes = _notes(entry.trash).object(entry.name);
+  final notes = TrashNotes(entry.trash).read().object(entry.name);
   final name = notes?.text('name') ?? entry.wasCalled;
   final place = p.normalize(
     p.join(root, notes?.text('from') ?? p.join('custom', name)),
@@ -258,15 +299,18 @@ Future<void> _restoreSkill(ClawRuntime runtime, TrashEntry entry) async {
 /// Deletes everything in every trash for good.
 Future<void> emptyTrashOf(ClawRuntime runtime) async {
   Object? failure;
-  for (final entry in trashOf(runtime)) {
+  final entries = trashOf(runtime);
+  for (final entry in entries) {
     try {
       await _entityAt(entry.path).delete(recursive: true);
-      _forget(entry);
     } on PathNotFoundException {
       // Its 30 days were over at this moment.
     } on FileSystemException catch (error) {
       failure = error;
     }
+  }
+  for (final trash in {for (final entry in entries) entry.trash}) {
+    _noting(TrashNotes(trash).tidy);
   }
   if (failure != null) throw troubleOf(failure);
 }
@@ -288,46 +332,22 @@ SkillInfo? _skill(ClawRuntime runtime, String agentId, String name) => runtime
     .where((skill) => skill.name == name)
     .firstOrNull;
 
-// What the runtime does not remember about an entry is in a file beside them.
-
-String _notesIn(String trash) => p.join(trash, '.origins.json');
-
-Set<String> _namesIn(String trash) => {
-  if (FileSystemEntity.typeSync(trash, followLinks: false) ==
-      FileSystemEntityType.directory)
-    for (final entry in Directory(trash).listSync(followLinks: false))
-      p.basename(entry.path),
-};
-
-JsonMap _notes(String trash) {
-  final path = _notesIn(trash);
-  if (FileSystemEntity.typeSync(path, followLinks: false) !=
-      FileSystemEntityType.file) {
-    return const {};
-  }
-  return tryDecodeJsonObject(
-        utf8.decode(File(path).readAsBytesSync(), allowMalformed: true),
-      ) ??
-      const {};
-}
-
-/// Adds [note] to what came into [trash] since it had only [before], and drops
-/// the notes of what is gone. Returns the name of what came.
+/// Adds [note] to what came into [trash] since it had only [before]. Returns the
+/// name of what came.
 String? _note(String trash, Set<String> before, JsonMap note) {
-  final now = _entriesIn(trash);
-  final added = now.difference(before);
-  if (added.isEmpty) return null;
-  _writeNotes(trash, {
-    for (final MapEntry(:key, :value) in _notes(trash).entries)
-      if (now.contains(key)) key: value,
-    for (final name in added) name: note,
-  });
-  return added.last;
+  final name = _entriesIn(trash).difference(before).lastOrNull;
+  if (name != null) _noting(() => TrashNotes(trash).add(name, note));
+  return name;
 }
 
 /// The names of everything that was thrown into [trash].
-Set<String> _entriesIn(String trash) =>
-    _namesIn(trash).where(_entryName.hasMatch).toSet();
+Set<String> _entriesIn(String trash) => {
+  if (FileSystemEntity.typeSync(trash, followLinks: false) ==
+      FileSystemEntityType.directory)
+    for (final entry in Directory(trash).listSync(followLinks: false))
+      if (p.basename(entry.path) case final name when _entryName.hasMatch(name))
+        name,
+};
 
 /// What [delete] has thrown into [trash]. Null when that is not clear.
 Future<String?> newEntryAfter(
@@ -340,24 +360,14 @@ Future<String?> newEntryAfter(
   return added.length == 1 ? added.single : null;
 }
 
-void _forget(TrashEntry entry) {
-  final notes = _notes(entry.trash);
-  if (!notes.containsKey(entry.name)) return;
-  _writeNotes(entry.trash, {...notes}..remove(entry.name));
-}
+void _forget(TrashEntry entry) =>
+    _noting(() => TrashNotes(entry.trash).remove(entry.name));
 
-/// Losing a note only means that a file comes back to the first folder, so
+/// Losing a note only means that something comes back to the first folder, so
 /// nothing fails because of it.
-///
-/// Commands of the agent can write into the folder. So the new file must not
-/// exist yet, not even as a link, which could lead out of the workspace.
-void _writeNotes(String trash, JsonMap notes) {
-  final next = File(p.join(trash, '.origins-${randomHex(8)}.new'));
+void _noting(void Function() change) {
   try {
-    next
-      ..createSync(exclusive: true)
-      ..writeAsStringSync(jsonEncode(notes), flush: true)
-      ..renameSync(_notesIn(trash));
+    change();
   } on FileSystemException catch (error) {
     _log.warning('A place was not noted: ${error.osError?.errorCode}');
   }

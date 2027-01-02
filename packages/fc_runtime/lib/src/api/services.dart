@@ -482,7 +482,14 @@ abstract interface class FileService {
 
   Future<void> createDirectory(String agentId, String path);
 
-  Future<void> move(String agentId, String from, String to);
+  /// Refused when there is something at [to]. With [replace] a file takes the
+  /// place of another one, which goes to the trash as an earlier version.
+  Future<void> move(
+    String agentId,
+    String from,
+    String to, {
+    bool replace = false,
+  });
 
   /// Moves the entry to the workspace trash, which keeps it for 30 days.
   Future<void> delete(String agentId, String path);
