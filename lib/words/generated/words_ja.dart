@@ -10235,6 +10235,14 @@ class WordsJa extends Words {
   String get routinesLastFailed => '前回は失敗';
 
   @override
+  String get routinesLastNotSent => 'Last result was not sent';
+
+  @override
+  String routinesSentAgain(String name) {
+    return 'Sending the result of “$name” again';
+  }
+
+  @override
   String get routinesLastSkipped => '前回はスキップ';
 
   @override
@@ -10404,6 +10412,9 @@ class WordsJa extends Words {
 
   @override
   String get routinesRunFailed => '失敗';
+
+  @override
+  String get routinesRunNotSent => 'Not sent';
 
   @override
   String get routinesRunSkipped => 'スキップ';

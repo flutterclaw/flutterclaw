@@ -16924,6 +16924,18 @@ abstract class Words {
   /// **'Last run failed'**
   String get routinesLastFailed;
 
+  /// The routine did its work, but the messenger did not take the result
+  ///
+  /// In en, this message translates to:
+  /// **'Last result was not sent'**
+  String get routinesLastNotSent;
+
+  /// Notice after the button “Send again” of a result that a messenger did not take
+  ///
+  /// In en, this message translates to:
+  /// **'Sending the result of “{name}” again'**
+  String routinesSentAgain(String name);
+
   /// No description provided for @routinesLastSkipped.
   ///
   /// In en, this message translates to:
@@ -17223,6 +17235,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Failed'**
   String get routinesRunFailed;
+
+  /// A past run that ended well, but whose result did not reach the messenger
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent'**
+  String get routinesRunNotSent;
 
   /// A past run. Agrees with “run”
   ///
@@ -23665,7 +23683,7 @@ abstract class Words {
   /// No description provided for @toolsetMessagingMore.
   ///
   /// In en, this message translates to:
-  /// **'Write to you and others in your messengers'**
+  /// **'Give you files, and write to you and others in your messengers'**
   String get toolsetMessagingMore;
 
   /// No description provided for @toolsetEmail.

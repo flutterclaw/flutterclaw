@@ -10578,6 +10578,14 @@ class WordsCs extends Words {
   String get routinesLastFailed => 'Poslední spuštění selhalo';
 
   @override
+  String get routinesLastNotSent => 'Last result was not sent';
+
+  @override
+  String routinesSentAgain(String name) {
+    return 'Sending the result of “$name” again';
+  }
+
+  @override
   String get routinesLastSkipped => 'Poslední spuštění bylo přeskočeno';
 
   @override
@@ -10750,6 +10758,9 @@ class WordsCs extends Words {
 
   @override
   String get routinesRunFailed => 'Selhalo';
+
+  @override
+  String get routinesRunNotSent => 'Not sent';
 
   @override
   String get routinesRunSkipped => 'Přeskočeno';

@@ -10609,6 +10609,14 @@ class WordsUk extends Words {
   String get routinesLastFailed => 'Останній запуск не вдався';
 
   @override
+  String get routinesLastNotSent => 'Last result was not sent';
+
+  @override
+  String routinesSentAgain(String name) {
+    return 'Sending the result of “$name” again';
+  }
+
+  @override
   String get routinesLastSkipped => 'Останній запуск пропущено';
 
   @override
@@ -10781,6 +10789,9 @@ class WordsUk extends Words {
 
   @override
   String get routinesRunFailed => 'Помилка';
+
+  @override
+  String get routinesRunNotSent => 'Not sent';
 
   @override
   String get routinesRunSkipped => 'Пропущено';

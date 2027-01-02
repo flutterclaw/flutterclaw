@@ -168,7 +168,7 @@ descriptions are the ones the agent reads.
 
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
-| `send_message` | Send a message to somebody on a connected messenger. | runs / asks | runs / if allowed |  |
+| `send_message` | Send a message to somebody on a connected messenger (such as Telegram). | runs / asks | runs / if allowed |  |
 
 ### Other devices
 

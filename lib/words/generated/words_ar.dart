@@ -10602,6 +10602,14 @@ class WordsAr extends Words {
   String get routinesLastFailed => 'فشل التشغيل الأخير';
 
   @override
+  String get routinesLastNotSent => 'Last result was not sent';
+
+  @override
+  String routinesSentAgain(String name) {
+    return 'Sending the result of “$name” again';
+  }
+
+  @override
   String get routinesLastSkipped => 'تم تخطي التشغيل الأخير';
 
   @override
@@ -10772,6 +10780,9 @@ class WordsAr extends Words {
 
   @override
   String get routinesRunFailed => 'فشل';
+
+  @override
+  String get routinesRunNotSent => 'Not sent';
 
   @override
   String get routinesRunSkipped => 'تم تخطيه';

@@ -10469,6 +10469,14 @@ class WordsVi extends Words {
   String get routinesLastFailed => 'Lần chạy trước không thành công';
 
   @override
+  String get routinesLastNotSent => 'Last result was not sent';
+
+  @override
+  String routinesSentAgain(String name) {
+    return 'Sending the result of “$name” again';
+  }
+
+  @override
   String get routinesLastSkipped => 'Lần chạy trước bị bỏ qua';
 
   @override
@@ -10641,6 +10649,9 @@ class WordsVi extends Words {
 
   @override
   String get routinesRunFailed => 'Không thành công';
+
+  @override
+  String get routinesRunNotSent => 'Not sent';
 
   @override
   String get routinesRunSkipped => 'Đã bỏ qua';

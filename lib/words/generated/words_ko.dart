@@ -10237,6 +10237,14 @@ class WordsKo extends Words {
   String get routinesLastFailed => '지난 실행 실패';
 
   @override
+  String get routinesLastNotSent => 'Last result was not sent';
+
+  @override
+  String routinesSentAgain(String name) {
+    return 'Sending the result of “$name” again';
+  }
+
+  @override
   String get routinesLastSkipped => '지난 실행 건너뜀';
 
   @override
@@ -10406,6 +10414,9 @@ class WordsKo extends Words {
 
   @override
   String get routinesRunFailed => '실패';
+
+  @override
+  String get routinesRunNotSent => 'Not sent';
 
   @override
   String get routinesRunSkipped => '건너뜀';

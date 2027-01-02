@@ -10522,6 +10522,14 @@ class WordsTr extends Words {
   String get routinesLastFailed => 'Son çalıştırma başarısız';
 
   @override
+  String get routinesLastNotSent => 'Last result was not sent';
+
+  @override
+  String routinesSentAgain(String name) {
+    return 'Sending the result of “$name” again';
+  }
+
+  @override
   String get routinesLastSkipped => 'Son çalıştırma atlandı';
 
   @override
@@ -10692,6 +10700,9 @@ class WordsTr extends Words {
 
   @override
   String get routinesRunFailed => 'Başarısız';
+
+  @override
+  String get routinesRunNotSent => 'Not sent';
 
   @override
   String get routinesRunSkipped => 'Atlandı';

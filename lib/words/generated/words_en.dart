@@ -10486,6 +10486,14 @@ class WordsEn extends Words {
   String get routinesLastFailed => 'Last run failed';
 
   @override
+  String get routinesLastNotSent => 'Last result was not sent';
+
+  @override
+  String routinesSentAgain(String name) {
+    return 'Sending the result of “$name” again';
+  }
+
+  @override
   String get routinesLastSkipped => 'Last run was skipped';
 
   @override
@@ -10657,6 +10665,9 @@ class WordsEn extends Words {
 
   @override
   String get routinesRunFailed => 'Failed';
+
+  @override
+  String get routinesRunNotSent => 'Not sent';
 
   @override
   String get routinesRunSkipped => 'Skipped';
@@ -14714,7 +14725,7 @@ class WordsEn extends Words {
 
   @override
   String get toolsetMessagingMore =>
-      'Write to you and others in your messengers';
+      'Give you files, and write to you and others in your messengers';
 
   @override
   String get toolsetEmail => 'Email';

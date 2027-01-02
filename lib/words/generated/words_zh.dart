@@ -10078,6 +10078,14 @@ class WordsZh extends Words {
   String get routinesLastFailed => '上次运行失败';
 
   @override
+  String get routinesLastNotSent => 'Last result was not sent';
+
+  @override
+  String routinesSentAgain(String name) {
+    return 'Sending the result of “$name” again';
+  }
+
+  @override
   String get routinesLastSkipped => '上次运行已跳过';
 
   @override
@@ -10244,6 +10252,9 @@ class WordsZh extends Words {
 
   @override
   String get routinesRunFailed => '失败';
+
+  @override
+  String get routinesRunNotSent => 'Not sent';
 
   @override
   String get routinesRunSkipped => '已跳过';

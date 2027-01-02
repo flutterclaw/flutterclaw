@@ -10534,6 +10534,14 @@ class WordsIt extends Words {
   String get routinesLastFailed => 'Ultima esecuzione non riuscita';
 
   @override
+  String get routinesLastNotSent => 'Last result was not sent';
+
+  @override
+  String routinesSentAgain(String name) {
+    return 'Sending the result of “$name” again';
+  }
+
+  @override
   String get routinesLastSkipped => 'Ultima esecuzione saltata';
 
   @override
@@ -10705,6 +10713,9 @@ class WordsIt extends Words {
 
   @override
   String get routinesRunFailed => 'Non riuscita';
+
+  @override
+  String get routinesRunNotSent => 'Not sent';
 
   @override
   String get routinesRunSkipped => 'Saltata';
