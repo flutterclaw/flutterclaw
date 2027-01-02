@@ -6728,6 +6728,17 @@ class WordsIt extends Words {
   }
 
   @override
+  String get deedCalculateNow => 'Calculating';
+
+  @override
+  String get deedCalculateDone => 'Calculated';
+
+  @override
+  String deedCalculateAsk(String agent) {
+    return '$agent wants to calculate something';
+  }
+
+  @override
   String get deedPlanNow => 'Sta pianificando';
 
   @override
@@ -14050,6 +14061,13 @@ class WordsIt extends Words {
       'Conservalo in un posto sicuro, non su questo telefono.';
 
   @override
+  String get settingsStorageBackupDamaged => 'Backup without your chats';
+
+  @override
+  String get settingsStorageBackupDamagedText =>
+      'The file with your chats and routines is damaged, so a restored phone begins without them. Your agents, memory and files are complete. The damaged file is in the backup too, also with chats that you deleted: somebody who knows databases may get chats out of it. Don’t erase this phone before you have what you need.';
+
+  @override
   String get settingsStorageShare => 'Condividi';
 
   @override
@@ -14820,6 +14838,9 @@ class WordsIt extends Words {
 
   @override
   String get toolsetDoFindFiles => 'Cercare tra i file';
+
+  @override
+  String get toolsetDoCalculate => 'Calculate';
 
   @override
   String get toolsetDoWatchCommands => 'Controllare i comandi in esecuzione';

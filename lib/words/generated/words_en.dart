@@ -1953,7 +1953,7 @@ class WordsEn extends Words {
   String get agentsEffortAuto => 'Automatic';
 
   @override
-  String get agentsEffortAutoMore => 'The model decides';
+  String get agentsEffortAutoMore => 'What suits the model';
 
   @override
   String get agentsEffortNoneMore => 'Answers right away';
@@ -6697,6 +6697,17 @@ class WordsEn extends Words {
   @override
   String deedInstallSkillAsk(String agent) {
     return '$agent wants to install a skill';
+  }
+
+  @override
+  String get deedCalculateNow => 'Calculating';
+
+  @override
+  String get deedCalculateDone => 'Calculated';
+
+  @override
+  String deedCalculateAsk(String agent) {
+    return '$agent wants to calculate something';
   }
 
   @override
@@ -13947,7 +13958,7 @@ class WordsEn extends Words {
 
   @override
   String get settingsStorageDamagedDeleteText =>
-      'After this, nobody can get the chats out of it any more.';
+      'After this, nobody can get the chats out of it any more, and pictures and files that only these chats had are deleted from this phone too.';
 
   @override
   String get settingsFullTitle => 'This phone is full';
@@ -13980,6 +13991,13 @@ class WordsEn extends Words {
   @override
   String get settingsStorageBackupKeep =>
       'Keep it somewhere safe, away from this phone.';
+
+  @override
+  String get settingsStorageBackupDamaged => 'Backup without your chats';
+
+  @override
+  String get settingsStorageBackupDamagedText =>
+      'The file with your chats and routines is damaged, so a restored phone begins without them. Your agents, memory and files are complete. The damaged file is in the backup too, also with chats that you deleted: somebody who knows databases may get chats out of it. Don’t erase this phone before you have what you need.';
 
   @override
   String get settingsStorageShare => 'Share';
@@ -14741,6 +14759,9 @@ class WordsEn extends Words {
 
   @override
   String get toolsetDoFindFiles => 'Search files';
+
+  @override
+  String get toolsetDoCalculate => 'Calculate';
 
   @override
   String get toolsetDoWatchCommands => 'Check running commands';

@@ -3241,7 +3241,7 @@ abstract class Words {
   /// No description provided for @agentsEffortAutoMore.
   ///
   /// In en, this message translates to:
-  /// **'The model decides'**
+  /// **'What suits the model'**
   String get agentsEffortAutoMore;
 
   /// No description provided for @agentsEffortNoneMore.
@@ -10845,6 +10845,24 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'{agent} wants to install a skill'**
   String deedInstallSkillAsk(String agent);
+
+  /// Works out a sum, or adds up a column of a file
+  ///
+  /// In en, this message translates to:
+  /// **'Calculating'**
+  String get deedCalculateNow;
+
+  /// No description provided for @deedCalculateDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculated'**
+  String get deedCalculateDone;
+
+  /// No description provided for @deedCalculateAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to calculate something'**
+  String deedCalculateAsk(String agent);
 
   /// Works on its to-do list
   ///
@@ -22399,7 +22417,7 @@ abstract class Words {
   /// No description provided for @settingsStorageDamagedDeleteText.
   ///
   /// In en, this message translates to:
-  /// **'After this, nobody can get the chats out of it any more.'**
+  /// **'After this, nobody can get the chats out of it any more, and pictures and files that only these chats had are deleted from this phone too.'**
   String get settingsStorageDamagedDeleteText;
 
   /// No description provided for @settingsFullTitle.
@@ -22455,6 +22473,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Keep it somewhere safe, away from this phone.'**
   String get settingsStorageBackupKeep;
+
+  /// Title, in place of “Your backup is ready”: the backup was made, but the chats on this phone are damaged
+  ///
+  /// In en, this message translates to:
+  /// **'Backup without your chats'**
+  String get settingsStorageBackupDamaged;
+
+  /// Shown after a backup was made while the chats on this phone are damaged
+  ///
+  /// In en, this message translates to:
+  /// **'The file with your chats and routines is damaged, so a restored phone begins without them. Your agents, memory and files are complete. The damaged file is in the backup too, also with chats that you deleted: somebody who knows databases may get chats out of it. Don’t erase this phone before you have what you need.'**
+  String get settingsStorageBackupDamagedText;
 
   /// No description provided for @settingsStorageShare.
   ///
@@ -23727,6 +23757,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Search files'**
   String get toolsetDoFindFiles;
+
+  /// No description provided for @toolsetDoCalculate.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculate'**
+  String get toolsetDoCalculate;
 
   /// No description provided for @toolsetDoWatchCommands.
   ///

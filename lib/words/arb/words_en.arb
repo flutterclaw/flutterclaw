@@ -2078,7 +2078,7 @@
   "@agentsEffortAuto": {
     "description": "How long the model thinks before it answers"
   },
-  "agentsEffortAutoMore": "The model decides",
+  "agentsEffortAutoMore": "What suits the model",
   "agentsEffortNoneMore": "Answers right away",
   "agentsEffortLowMore": "Fast, for simple things",
   "@agentsEffortLowMore": {
@@ -7357,6 +7357,19 @@
   "deedInstallSkillDone": "Installed a skill",
   "deedInstallSkillAsk": "{agent} wants to install a skill",
   "@deedInstallSkillAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedCalculateNow": "Calculating",
+  "@deedCalculateNow": {
+    "description": "Works out a sum, or adds up a column of a file"
+  },
+  "deedCalculateDone": "Calculated",
+  "deedCalculateAsk": "{agent} wants to calculate something",
+  "@deedCalculateAsk": {
     "placeholders": {
       "agent": {
         "type": "String"
@@ -14452,7 +14465,7 @@
   "settingsStorageDamagedShareText": "It holds your chats, and everybody who gets it can read them. Give it only to somebody you trust.",
   "settingsStorageDamagedDelete": "Delete the damaged file",
   "settingsStorageDamagedDeleteTitle": "Delete the damaged file?",
-  "settingsStorageDamagedDeleteText": "After this, nobody can get the chats out of it any more.",
+  "settingsStorageDamagedDeleteText": "After this, nobody can get the chats out of it any more, and pictures and files that only these chats had are deleted from this phone too.",
   "settingsFullTitle": "This phone is full",
   "settingsStoragePassword": "Password (optional)",
   "settingsStorageRepeatPassword": "Repeat password",
@@ -14473,6 +14486,14 @@
   },
   "settingsStorageBackupReady": "Your backup is ready",
   "settingsStorageBackupKeep": "Keep it somewhere safe, away from this phone.",
+  "settingsStorageBackupDamaged": "Backup without your chats",
+  "@settingsStorageBackupDamaged": {
+    "description": "Title, in place of “Your backup is ready”: the backup was made, but the chats on this phone are damaged"
+  },
+  "settingsStorageBackupDamagedText": "The file with your chats and routines is damaged, so a restored phone begins without them. Your agents, memory and files are complete. The damaged file is in the backup too, also with chats that you deleted: somebody who knows databases may get chats out of it. Don’t erase this phone before you have what you need.",
+  "@settingsStorageBackupDamagedText": {
+    "description": "Shown after a backup was made while the chats on this phone are damaged"
+  },
   "settingsStorageShare": "Share",
   "settingsStorageSave": "Save to a file",
   "settingsStorageSaved": "Backup saved",
@@ -15031,6 +15052,7 @@
   "toolsetDoWriteFiles": "Write files",
   "toolsetDoChangeFiles": "Change files",
   "toolsetDoFindFiles": "Search files",
+  "toolsetDoCalculate": "Calculate",
   "toolsetDoWatchCommands": "Check running commands",
   "toolsetDoRunCode": "Run code",
   "toolsetDoSearchWeb": "Search the web",

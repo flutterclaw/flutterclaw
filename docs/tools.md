@@ -149,6 +149,7 @@ descriptions are the ones the agent reads.
 
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
+| `calculate` | Calculate exactly: an expression, or the sum, average, count, min or max of a column in a CSV file. | runs | runs |  |
 | `make_document` | Make a Word document (.docx) or an Excel spreadsheet (.xlsx), such as a letter, a report or a table of expenses. | runs | runs |  |
 | `patch` | Change parts of files; use this instead of sed or awk. | runs | runs |  |
 | `read_file` | Read a text file with line numbers, the text of an Office document (docx, xlsx, xls, pptx, odt, ods, epub, rtf), look at an image, or list a directory. | runs | runs |  |
