@@ -25,6 +25,7 @@ final class SlackChannel implements ChannelKind {
 
   @override
   ChannelTraits get traits => const ChannelTraits(
+    canQuote: false,
     directPreview: PreviewSupport.message,
     groupPreview: PreviewSupport.message,
     // chat.update allows about fifty calls a minute.

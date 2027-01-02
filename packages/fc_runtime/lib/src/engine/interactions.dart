@@ -16,6 +16,7 @@ import '../kernel/ports.dart';
 import '../kernel/refuse.dart';
 import 'notices.dart';
 import 'parts.dart';
+import 'prompt_places.dart';
 import 'tied_hands.dart';
 
 final Logger _log = Logger('fc.engine.interactions');
@@ -32,6 +33,7 @@ final class LocalInteractions implements InteractionService, PromptGate {
   static const int _rememberedAnswers = 500;
 
   final Kernel _kernel;
+  late final PromptPlaces _places = PromptPlaces(_kernel.store);
 
   /// In the order in which they were opened. Changes when the event about it is
   /// delivered, so that snapshots and events agree.
@@ -57,7 +59,7 @@ final class LocalInteractions implements InteractionService, PromptGate {
     // Anyone can write in a group, so its requests do not reach the owner.
     Surface.group => by.isOwnerInGroup,
     Surface.scheduled => false,
-    Surface.subagent => switch (_parentOf(by)) {
+    Surface.subagent => switch (_places.parentOf(by)) {
       final parent? => canAsk(parent),
       null => false,
     },
@@ -70,13 +72,6 @@ final class LocalInteractions implements InteractionService, PromptGate {
     Surface.directMessage ||
     Surface.group => true,
     _ => false,
-  };
-
-  /// Whom a subagent works for in the end.
-  Principal? _parentOf(Principal by) => switch (by.subagentSessionId) {
-    final sessionId? =>
-      _kernel.store.subagents.chainOf(sessionId).lastOrNull?.parentPrincipal,
-    null => null,
   };
 
   @override
@@ -94,7 +89,7 @@ final class LocalInteractions implements InteractionService, PromptGate {
         PromptSettledBy.policy,
       );
     }
-    final place = _placeOf(context);
+    final place = _places.of(context);
     final outcome = await _ask(
       context,
       ({required isAtRest}) => ApprovalPrompt(
@@ -104,6 +99,7 @@ final class LocalInteractions implements InteractionService, PromptGate {
         generation: place.generation,
         createdAt: _kernel.now,
         deadline: _kernel.now.add(_patience),
+        origin: place.origin,
         toolName: tool.name,
         toolCallId: context.callId,
         action: action.action,
@@ -139,7 +135,7 @@ final class LocalInteractions implements InteractionService, PromptGate {
     List<ClarifyQuestion> questions,
   ) async {
     if (questions.isEmpty || !_canAnswer(context.principal)) return null;
-    final place = _placeOf(context);
+    final place = _places.of(context);
     final outcome = await _ask(
       context,
       ({required isAtRest}) => ClarifyPrompt(
@@ -149,6 +145,7 @@ final class LocalInteractions implements InteractionService, PromptGate {
         generation: place.generation,
         createdAt: _kernel.now,
         deadline: _kernel.now.add(_patience),
+        origin: place.origin,
         questions: List.unmodifiable(questions),
       ),
     );
@@ -159,18 +156,6 @@ final class LocalInteractions implements InteractionService, PromptGate {
     milliseconds: (_kernel.setting<num>('approvals.timeout', 300) * 1000)
         .round(),
   );
-
-  /// Where to ask. The user watches the conversation behind a subagent, not the
-  /// subagent's own.
-  ({String sessionId, int generation}) _placeOf(ToolContext context) {
-    final own = context.sessionId;
-    if (own == null) return (sessionId: '', generation: 0);
-    final id = _kernel.store.subagents.rootOf(own);
-    return (
-      sessionId: id,
-      generation: _kernel.store.sessions.find(id)?.generation ?? 0,
-    );
-  }
 
   @override
   Future<void Function()> takeScreen(CancelToken cancel) => _hands.take(cancel);
@@ -209,12 +194,7 @@ final class LocalInteractions implements InteractionService, PromptGate {
     if (context.cancel.isCancelled) {
       return Future.value(const _Outcome(PromptSettledBy.stop));
     }
-    final waiting = _Waiting(
-      prompt,
-      asker: context.principal.surface == Surface.subagent
-          ? _parentOf(context.principal) ?? context.principal
-          : context.principal,
-    );
+    final waiting = _Waiting(prompt);
     // Before anybody hears of the prompt: a listener may answer at once.
     waiting
       ..deadline = Timer(
@@ -446,12 +426,10 @@ final class _Outcome {
 }
 
 final class _Waiting {
-  _Waiting(this.prompt, {required this.asker});
+  _Waiting(this.prompt);
 
   final OpenPrompt prompt;
-
-  /// Whom the agent works for; for a subagent, the one its parent works for.
-  final Principal asker;
+  Principal get asker => prompt.origin!.asker;
   final Completer<_Outcome> outcome = Completer();
   Timer? deadline;
   void Function()? removeCancel;

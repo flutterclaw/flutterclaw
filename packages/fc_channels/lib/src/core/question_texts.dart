@@ -3,12 +3,25 @@ import 'package:fc_runtime/fc_runtime.dart';
 
 import 'text.dart';
 
+/// With which words in the chat a question is answered.
+enum ReplyBy {
+  nextMessage,
+
+  /// Only with a message that quotes the question: the others belong to the
+  /// conversation of the chat.
+  quote,
+
+  /// With none, because the messenger does not say what a message quotes.
+  neither,
+}
+
 /// What the owner reads before allowing something: exactly what will happen, in
 /// a code block so that nothing in it is taken for formatting.
 String approvalText(
   ApprovalPrompt prompt,
   Phrases say, {
   required bool hasButtons,
+  ReplyBy reply = ReplyBy.nextMessage,
 }) {
   // Reordered or invisible characters would show something else than what is
   // going to happen.
@@ -40,6 +53,13 @@ String approvalText(
         final code? => say('Answer with /approve {code} or /deny.', {
           'code': code,
         }),
+        null when reply == ReplyBy.neither => answerWithCommand(say),
+        null when reply == ReplyBy.quote => [
+          say(
+            'Reply to this message with yes or no, or write /approve or /deny.',
+          ),
+          if (offersAlways) say('/approve always allows it from now on.'),
+        ].join(' '),
         null when offersAlways => say(
           'Answer with yes or no. /approve always allows it from now on.',
         ),
@@ -54,6 +74,7 @@ String howToAnswer(
   ApprovalPrompt prompt,
   Phrases say, {
   required bool hasButtons,
+  bool isBeside = false,
 }) {
   if (!prompt.canBeAllowedInChats) {
     return '${whyNotHere(prompt, say)}\n${howToRefuse(say)}';
@@ -61,10 +82,17 @@ String howToAnswer(
   if (prompt.typedCode != null) {
     return hasButtons ? onlyButtons(say) : codeIsMissing(say);
   }
+  if (isBeside) {
+    return hasButtons
+        ? say('Press a button of the question, or write /approve or /deny.')
+        : answerWithCommand(say);
+  }
   return hasButtons
       ? say('Press a button of the question, or answer with yes or no.')
       : say('Answer with yes or no.');
 }
+
+String answerWithCommand(Phrases say) => say('Answer with /approve or /deny.');
 
 String howToRefuse(Phrases say) => say('To refuse, answer with /deny.');
 
@@ -131,6 +159,7 @@ String questionText(
   required int number,
   required int total,
   required bool hasButtons,
+  ReplyBy reply = ReplyBy.nextMessage,
 }) {
   final ClarifyQuestion(:text, :choices) = question;
   final isListed = !hasButtons || !fitButtons(choices);
@@ -145,10 +174,27 @@ String questionText(
     if (choices.isNotEmpty && isListed)
       [for (final (index, choice) in choices.indexed) '${index + 1}. $choice']
           .join('\n'),
-    if (choices.isNotEmpty && !hasButtons)
-      question.allowsSeveral
-          ? say('Answer with one or more numbers, or in your own words.')
-          : say('Answer with a number, or in your own words.'),
+    ?switch (reply) {
+      ReplyBy.nextMessage when choices.isEmpty || hasButtons => null,
+      ReplyBy.nextMessage =>
+        question.allowsSeveral
+            ? say('Answer with one or more numbers, or in your own words.')
+            : say('Answer with a number, or in your own words.'),
+      ReplyBy.quote when choices.isEmpty => say(
+        'To answer, reply to this message.',
+      ),
+      ReplyBy.quote when hasButtons => say(
+        'Press a button, or reply to this message in your own words.',
+      ),
+      ReplyBy.quote when question.allowsSeveral => say(
+        'Reply to this message with one or more numbers, or in your own words.',
+      ),
+      ReplyBy.quote => say(
+        'Reply to this message with a number, or in your own words.',
+      ),
+      ReplyBy.neither when hasButtons => null,
+      ReplyBy.neither => say('You can answer this in the FlutterClaw app.'),
+    },
   ].join('\n\n');
 }
 

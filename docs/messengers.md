@@ -212,6 +212,10 @@ This works for the last message you wrote to it, for 15 minutes, or longer while
 message has to address it. A changed message never counts as your answer to a question, and a command never runs again. In
 other messengers, write what should be different.
 
+Work that goes on beside the chat, by a helper or after `/bg` and a task, asks you in the chat you gave it from and names its task.
+Answer with a button, with `/approve` or `/deny`, or as a reply to that message, because anything else you write is for the chat.
+Slack does not tell the app which message you reply to: answer a question without buttons in the app there.
+
 Your message gets an 👀 as soon as the agent has taken it on. What the agent writes before it uses a tool stays in the
 chat, without a sound, so that a long task can be followed. **Show what it is doing** on the page of the messenger turns
 both off. On WhatsApp other people get the 👀 only with **Show what it has read**.

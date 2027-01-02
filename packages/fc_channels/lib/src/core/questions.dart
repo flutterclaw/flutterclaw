@@ -9,6 +9,7 @@ import '../adapter/channel_event.dart';
 import 'approval_desk.dart';
 import 'asked_prompt.dart';
 import 'chat_origin.dart';
+import 'closed_questions.dart';
 import 'outlets.dart';
 import 'question_texts.dart';
 
@@ -47,9 +48,7 @@ final class Questions {
     principalOf: _principalOf,
   );
 
-  /// Questions that are over, by the values of their buttons: people tap twice.
-  final Map<String, (DeliveryTarget, ShownQuestion)> _over = {};
-  static const int _maxOver = 100;
+  late final ClosedQuestions _over = ClosedQuestions(_runtime, _outlets);
 
   void on(RuntimeEvent event) {
     switch (event) {
@@ -80,10 +79,14 @@ final class Questions {
 
   void _opened(OpenPrompt prompt) {
     if (_runtime.sessions.find(prompt.sessionId) == null) return;
-    var origin = _origins.ofRunning(prompt.sessionId);
+    var origin = _origins.asking(prompt);
     if (origin != null && prompt is ApprovalPrompt) origin = _inPrivate(origin);
     if (origin == null) return;
-    final asked = _open[prompt.id] = AskedPrompt(prompt, origin);
+    final asked = _open[prompt.id] = AskedPrompt(
+      prompt,
+      origin,
+      task: _origins.taskBeside(prompt),
+    );
     unawaited(_ask(asked));
   }
 
@@ -107,11 +110,17 @@ final class Questions {
   Future<void> _ask(AskedPrompt asked) async {
     final shown = asked.shown = ShownQuestion();
     final target = asked.origin.target;
-    final hasButtons = _outlets.traitsOf(target.channel).hasButtons;
+    final ChannelTraits(:hasButtons, :canQuote) = _outlets.traitsOf(
+      target.channel,
+    );
     final buttons = hasButtons
         ? asked.makeButtons(_runtime.say)
         : const <ChannelButton>[];
-    shown.text = asked.textFor(_runtime.say, hasButtons: buttons.isNotEmpty);
+    shown.text = asked.textFor(
+      _runtime.say,
+      hasButtons: buttons.isNotEmpty,
+      canQuote: canQuote,
+    );
     try {
       if (buttons.isNotEmpty) {
         try {
@@ -129,12 +138,16 @@ final class Questions {
             return id;
           });
           // It may have been answered on the way.
-          await _closeMessage(target, shown);
+          await _over.show(target, shown);
           return;
         } on ChannelProblem catch (problem) {
           if (!_outlets.canSend(target.channel)) rethrow;
           _log.info('No buttons on ${target.channel}: ${problem.runtimeType}');
-          shown.text = asked.textFor(_runtime.say, hasButtons: false);
+          shown.text = asked.textFor(
+            _runtime.say,
+            hasButtons: false,
+            canQuote: canQuote,
+          );
         }
       }
       // The buttons stay valid: they may have arrived in spite of the problem.
@@ -214,16 +227,7 @@ final class Questions {
           (asked) => asked.shown?.buttons.containsKey(event.value) ?? false,
         )
         .firstOrNull;
-    if (asked == null) {
-      final messageId = event.messageId;
-      if (_over[event.value] case (final target, final shown)?) {
-        await _closeMessage(target, shown);
-      } else if (event.value.startsWith(ShownQuestion.buttonPrefix) &&
-          messageId != null) {
-        await _closeOld(event, channel, messageId);
-      }
-      return;
-    }
+    if (asked == null) return _over.press(event, channel: channel);
     if (!asked.isFor(event, channel)) return;
     switch (asked.shown!.buttons[event.value]) {
       case final ApprovalChoice choice:
@@ -238,45 +242,28 @@ final class Questions {
     }
   }
 
-  /// A button from before a restart.
-  Future<void> _closeOld(
-    ButtonPressed event,
-    String channel,
-    String messageId,
-  ) async {
-    final target = DeliveryTarget(
-      channel: channel,
-      chatId: event.chat.id,
-      threadId: event.chat.threadId,
-    );
-    try {
-      await _outlets.run(
-        target,
-        (adapter, cancel) => adapter.closeQuestion(
-          target,
-          messageId,
-          _runtime.say('This question is closed.'),
-          cancel: cancel,
-        ),
-      );
-    } on Exception catch (error) {
-      _log.info('An old question stays: ${error.runtimeType}');
-    }
-  }
-
   /// Whether the next message of the sender in this chat is an answer.
   bool isWaitingFor(ChannelEvent event, {required String channel}) =>
       _clarifyFor(event, channel) != null;
 
-  AskedPrompt? _clarifyFor(ChannelEvent event, String channel) => _open.values
-      .where(
-        (asked) =>
-            asked.prompt is ClarifyPrompt &&
-            asked.shown != null &&
-            asked.isFor(event, channel) &&
-            !asked.isNewerThan(event, isExact: _isInReach),
-      )
-      .firstOrNull;
+  /// The question that [event] quotes, or the one of the conversation here,
+  /// which takes every message.
+  AskedPrompt? _clarifyFor(ChannelEvent event, String channel) {
+    final quoted = event is MessageReceived ? event.quoted : null;
+    AskedPrompt? own;
+    for (final asked in _open.values) {
+      final shown = asked.shown;
+      if (asked.prompt is! ClarifyPrompt ||
+          shown == null ||
+          !asked.isFor(event, channel) ||
+          asked.isNewerThan(event, isExact: _isInReach)) {
+        continue;
+      }
+      if (quoted != null && shown.isQuotedBy(quoted)) return asked;
+      if (!asked.isBeside) own ??= asked;
+    }
+    return own;
+  }
 
   /// Whether an agent could have written what comes from the owner.
   bool get _isInReach => _runtime.host.tools.screenReach != ScreenReach.nobody;
@@ -299,7 +286,8 @@ final class Questions {
     required String channel,
   }) async {
     final asked = _clarifyFor(message, channel);
-    if (asked == null) return;
+    // Other work goes on with its question, whatever is written here.
+    if (asked == null || asked.isBeside) return;
     asked.isAnsweredHere = true;
     await _runtime.interactions.answer(
       asked.prompt.id,
@@ -326,7 +314,7 @@ final class Questions {
     asked
       ..index += 1
       ..isAnsweredHere = false;
-    if (shown != null) _finish(asked.origin.target, shown, answer);
+    if (shown != null) _over.add(asked.origin.target, shown, answer);
     unawaited(_ask(asked));
     return true;
   }
@@ -345,7 +333,7 @@ final class Questions {
         PromptSettledBy.policy => _runtime.say('Not needed any more.'),
       },
     };
-    _finish(asked.origin.target, shown, outcome);
+    _over.add(asked.origin.target, shown, outcome);
     // Without buttons there is nothing to close, but whoever still thinks about
     // an answer must know that it is over.
     if (shown.isText &&
@@ -353,19 +341,13 @@ final class Questions {
       unawaited(
         _tell(
           asked.origin.target,
-          '${_runtime.say('The question is closed.')}\n$outcome',
+          asked.named(
+            _runtime.say,
+            '${_runtime.say('The question is closed.')}\n$outcome',
+          ),
         ),
       );
     }
-  }
-
-  void _finish(DeliveryTarget target, ShownQuestion shown, String outcome) {
-    shown.outcome = outcome;
-    for (final value in shown.buttons.keys) {
-      if (_over.length >= _maxOver) _over.remove(_over.keys.first);
-      _over[value] = (target, shown);
-    }
-    unawaited(_closeMessage(target, shown));
   }
 
   Future<void> _tell(DeliveryTarget target, String text) async {
@@ -373,31 +355,6 @@ final class Questions {
       await _say(target, text);
     } on Exception catch (error) {
       _log.info('A word about a question was lost: ${error.runtimeType}');
-    }
-  }
-
-  /// Shows the outcome in place of the buttons, once. Does nothing while the
-  /// message is still on its way: [_ask] closes it then.
-  Future<void> _closeMessage(DeliveryTarget target, ShownQuestion shown) async {
-    final messageId = shown.messageId;
-    if (messageId == null || shown.outcome == null || shown.isClosed) return;
-    shown.isClosed = true;
-    try {
-      await _outlets.run(
-        target,
-        (adapter, cancel) => adapter.closeQuestion(
-          target,
-          messageId,
-          '${shown.text}\n\n${shown.outcome}',
-          cancel: cancel,
-        ),
-      );
-    } on Exception catch (error) {
-      // A tap on one of its buttons tries again.
-      shown.isClosed = false;
-      _log.info(
-        'A question on ${target.channel} stays open: ${error.runtimeType}',
-      );
     }
   }
 

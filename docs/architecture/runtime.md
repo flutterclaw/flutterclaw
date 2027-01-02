@@ -892,6 +892,11 @@ the exact command, the full URL. The model cannot word the request. Every client
 attached to the session sees it and the first answer wins. A request that nobody
 answers in five minutes is denied; when nobody can answer, it is denied at once.
 
+`OpenPrompt.origin` says for whom the agent asks, where the answer to the work goes, and which helper asks. With it a messenger
+asks for helpers after the turn and for a chat of `/bg`: in the chat the work came from, or in the owner's direct chat for a group.
+Such a question names its task, and only a button, `/approve`, `/deny` or a reply that quotes it answers it. Everything else
+written there belongs to the conversation of that chat. Work from the app is asked only in the app.
+
 A tool of the phone looks up what the arguments name: the request to delete an
 event shows the title and time the calendar has for that id, not those the agent
 wrote. It has three seconds for that and never asks for a permission. When it

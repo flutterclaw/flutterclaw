@@ -71,14 +71,7 @@ final class ApprovalDesk {
     final meant = _meant(open, chat, message.quoted, number, code);
     if (meant == null) {
       _countGuess(open, code);
-      return _list(
-        open,
-        chat,
-        _runtime.say(
-          'Your answer did not count, because I cannot tell which question it '
-          'was for.',
-        ),
-      );
+      return _unclear(open, chat);
     }
     if (choice == ApprovalChoice.deny) return _deny(meant);
     if (meant.length > 1) {
@@ -156,6 +149,12 @@ final class ApprovalDesk {
       return () async => _several(open, _chatOf(message, channel));
     }
     final asked = open.single;
+    if (asked.isBeside) {
+      // The conversation of this chat can have asked something, too. What it
+      // wrote below the question is what a yes is for.
+      if (asked.shown?.isBuried ?? false) return null;
+      return () async => _unclear(open, _chatOf(message, channel));
+    }
     final why =
         _whyNotPlain(asked, message, isYes: isYes) ??
         (asked.shown!.isBuried
@@ -200,8 +199,7 @@ final class ApprovalDesk {
         : null;
   }
 
-  String _didNotCount(String why) =>
-      '$why\n${_runtime.say('Answer with /approve or /deny.')}';
+  String _didNotCount(String why) => '$why\n${answerWithCommand(_runtime.say)}';
 
   /// What to say to the owner who writes something else while an approval waits,
   /// once for each. After a word that could have been an answer, always. Null
@@ -239,8 +237,22 @@ final class ApprovalDesk {
             !hasButtons &&
             asked.wrongCodes >= _attempts
         ? '${onlyForApp(_runtime.say)}\n${howToRefuse(_runtime.say)}'
-        : howToAnswer(prompt, _runtime.say, hasButtons: hasButtons);
+        : howToAnswer(
+            prompt,
+            _runtime.say,
+            hasButtons: hasButtons,
+            isBeside: asked.isBeside,
+          );
   }
+
+  String _unclear(List<AskedPrompt> open, _Chat chat) => _list(
+    open,
+    chat,
+    _runtime.say(
+      'Your answer did not count, because I cannot tell which question it '
+      'was for.',
+    ),
+  );
 
   String _several(List<AskedPrompt> open, _Chat chat) => _list(
     open,

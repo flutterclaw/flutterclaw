@@ -120,22 +120,54 @@ final class ChatOrigins {
         threadId: session.threadId,
       ),
       kind: ChatKind.values.asNameMap()[session.chatType] ?? ChatKind.group,
-      sender: SenderRef(
-        id: sender,
-        name: session.contactName,
-        aliases: _aliasesOf(session.source, sender),
+      sender: _senderOf(session.source, sender, session.contactName),
+    );
+  }
+
+  SenderRef _senderOf(String channel, String id, String? name) =>
+      SenderRef(id: id, name: name, aliases: _aliasesOf(channel, id));
+
+  /// Where the one whom [prompt] is for can answer it: the chat of the turn that
+  /// asks, or the one that work beside it reports to. Null when the work did not
+  /// come from a chat.
+  ChatOrigin? asking(OpenPrompt prompt) {
+    final origin = prompt.origin;
+    if (origin == null) return null;
+    final PromptOrigin(:asker, :reportsTo, :helpersTask) = origin;
+    if (helpersTask == null) {
+      final running = _runtime.sessions
+          .snapshot(prompt.sessionId, messageLimit: 0)
+          .pending
+          .where((admission) => admission.status == AdmissionStatus.started)
+          .firstOrNull;
+      final own = running == null ? null : of(running);
+      if (own != null) return own;
+    }
+    if (reportsTo == null || !_isChannel(reportsTo.channel)) return null;
+    final prefix = '${reportsTo.channel}:';
+    // Work of the owner in the app can report to a chat as well. That is asked
+    // in the app.
+    if (!asker.id.startsWith(prefix)) return null;
+    return ChatOrigin(
+      target: reportsTo,
+      kind: asker.surface == Surface.directMessage
+          ? ChatKind.direct
+          : ChatKind.group,
+      sender: _senderOf(
+        reportsTo.channel,
+        asker.id.substring(prefix.length),
+        asker.label,
       ),
     );
   }
 
-  /// The origin of the turn that runs in a session.
-  ChatOrigin? ofRunning(String sessionId) {
-    final running = _runtime.sessions
-        .snapshot(sessionId, messageLimit: 0)
-        .pending
-        .where((admission) => admission.status == AdmissionStatus.started)
-        .firstOrNull;
-    return running == null ? null : of(running);
+  /// What [prompt] is about, when the chat that is asked talks about something
+  /// else: the task of a helper, or the chat that `/bg` began. Null for the
+  /// conversation of the chat itself.
+  String? taskBeside(OpenPrompt prompt) {
+    if (prompt.origin?.helpersTask case final task?) return task;
+    final session = _runtime.sessions.find(prompt.sessionId);
+    return session == null || isChat(session) ? null : session.title ?? '';
   }
 }
 

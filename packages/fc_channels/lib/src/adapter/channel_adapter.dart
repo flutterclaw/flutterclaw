@@ -88,6 +88,7 @@ final class ChannelTraits {
     this.canStartWithCode = false,
     this.threadsAreTalks = false,
     this.answersInThreads = false,
+    this.canQuote = true,
   });
 
   final PreviewSupport directPreview;
@@ -127,6 +128,9 @@ final class ChannelTraits {
   /// Whether what is addressed to the agent in a channel is answered in a thread
   /// below it: an answer there cannot quote, and nobody would see whom it is for.
   final bool answersInThreads;
+
+  /// Whether people can answer one message, and the channel says which.
+  final bool canQuote;
 }
 
 /// Something the owner fills in to connect a channel.

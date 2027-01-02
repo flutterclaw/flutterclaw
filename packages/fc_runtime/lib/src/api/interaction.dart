@@ -1,5 +1,7 @@
 import 'package:meta/meta.dart';
 
+import 'principal.dart';
+import 'prompt.dart';
 import 'tool.dart';
 
 enum ApprovalChoice {
@@ -16,6 +18,22 @@ enum ApprovalChoice {
   }
 }
 
+/// For whom the agent does what it has to ask about.
+@immutable
+final class PromptOrigin {
+  const PromptOrigin({required this.asker, this.reportsTo, this.helpersTask});
+
+  /// Whom the agent works for; for a helper, the one its conversation works for.
+  final Principal asker;
+
+  /// Where the answer to the work goes. Null when nothing is sent anywhere.
+  final DeliveryTarget? reportsTo;
+
+  /// What a helper does, as its chat is called. Null when no helper asks. The
+  /// model wrote it, so it says which work is meant and nothing else.
+  final String? helpersTask;
+}
+
 /// Something the agent waits for. Every client attached to the session sees it
 /// and the first answer wins.
 @immutable
@@ -27,6 +45,7 @@ sealed class OpenPrompt {
     required this.generation,
     required this.createdAt,
     this.deadline,
+    this.origin,
   });
 
   final String id;
@@ -38,6 +57,7 @@ sealed class OpenPrompt {
   /// When the runtime stops waiting: an approval is then denied, a question
   /// left unanswered.
   final DateTime? deadline;
+  final PromptOrigin? origin;
 }
 
 /// The agent wants to do something the user must allow.
@@ -54,6 +74,7 @@ final class ApprovalPrompt extends OpenPrompt {
     required this.risk,
     required this.choices,
     super.deadline,
+    super.origin,
     this.toolCallId,
     this.scopeLabel,
     this.facts = const ActionFacts(),
@@ -133,6 +154,7 @@ final class ClarifyPrompt extends OpenPrompt {
     required super.createdAt,
     required this.questions,
     super.deadline,
+    super.origin,
   });
 
   final List<ClarifyQuestion> questions;

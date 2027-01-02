@@ -5,13 +5,22 @@ import '../adapter/channel_adapter.dart';
 import '../adapter/channel_event.dart';
 import 'chat_origin.dart';
 import 'question_texts.dart';
+import 'text.dart';
 
 /// A prompt of the agent that is being asked in a chat.
 final class AskedPrompt {
-  AskedPrompt(this.prompt, this.origin);
+  AskedPrompt(this.prompt, this.origin, {this.task});
 
   final OpenPrompt prompt;
   final ChatOrigin origin;
+
+  /// What is being worked on beside the conversation of this chat. Null when that
+  /// conversation asks itself.
+  final String? task;
+
+  /// Whether what is written in the chat belongs to another conversation, unless
+  /// it names this question.
+  bool get isBeside => task != null;
 
   /// By question id.
   final Map<String, String> answers = {};
@@ -62,11 +71,31 @@ final class AskedPrompt {
         askedAt.difference(event.at) > const Duration(seconds: 1);
   }
 
-  String textFor(Phrases say, {required bool hasButtons}) => switch (prompt) {
+  /// Which task [text] is about, where the chat does not show it.
+  String named(Phrases say, String text) {
+    // It can come from a model, so nothing in it may pass for formatting.
+    final name = label((task ?? '').replaceAll('`', "'"), 60);
+    return name.isEmpty
+        ? text
+        : '${say('For this task: `{task}`', {'task': name})}\n\n$text';
+  }
+
+  String textFor(
+    Phrases say, {
+    required bool hasButtons,
+    required bool canQuote,
+  }) => named(say, _textFor(say, hasButtons: hasButtons, canQuote: canQuote));
+
+  String _textFor(
+    Phrases say, {
+    required bool hasButtons,
+    required bool canQuote,
+  }) => switch (prompt) {
     final ApprovalPrompt prompt => approvalText(
       prompt,
       say,
       hasButtons: hasButtons,
+      reply: _replyWith(canQuote: canQuote),
     ),
     ClarifyPrompt(:final questions) => questionText(
       questions[index],
@@ -74,8 +103,15 @@ final class AskedPrompt {
       number: index + 1,
       total: questions.length,
       hasButtons: hasButtons,
+      reply: _replyWith(canQuote: canQuote),
     ),
   };
+
+  ReplyBy _replyWith({required bool canQuote}) => !isBeside
+      ? ReplyBy.nextMessage
+      : canQuote
+      ? ReplyBy.quote
+      : ReplyBy.neither;
 
   /// Buttons for what is [shown], which learns what they stand for. None when
   /// it cannot be answered with one tap.
