@@ -88,6 +88,9 @@ matches OpenClaw's. Chats of the app and of Hermes clients have no key.
 - **Unread** is a session with an answer that nobody has looked at. One that goes to the
   messenger it was asked in is read there and does not count, unless it could not be
   delivered: that marks the session until the answer arrives or somebody opens it.
+- **Archived** is a session that is out of the list until the owner writes in it from the app, a client
+  or their own direct chat, or somebody else does in a direct chat. The prompt brings it back as it is
+  stored. Messages in a group, routines, other agents and prompts nobody wrote do not.
 
 Two numbers protect clients from acting on old information. `revision` grows with
 every change, and a mutation names the one it was based on. `generation` grows

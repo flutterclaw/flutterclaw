@@ -114,6 +114,8 @@ otherwise.
 - **Models that train on chats.** As in Hermes, `selection_warnings` of a provider has the question for each of them, which a
   client asks for a new chat. `session.mutate` answers `confirmation_required` with a `confirm` to send back, and
   `profiles.configure` and `/api/model/set` answer `confirm_required` until `confirm_expensive_model` comes along.
+- **An archived chat** comes back to the list when the owner writes in it, or somebody in a direct chat, with an ordinary
+  `sessions.changed`. Hermes leaves one archived that was archived by hand; on a phone it would hide who writes.
 - **After a restart** no client can get the events it missed. A client that names a chat in
   `client.hello` whose events are gone is told `snapshot_required`, and gets `session.reclaimed`
   with the reason `lru_evict` as well. Desktop opens its chat again only after the second

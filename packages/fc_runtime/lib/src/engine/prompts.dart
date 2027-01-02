@@ -115,12 +115,13 @@ final class LocalPrompts implements PromptService, TurnHost {
                   : PromptPriority.normal
             : PromptPriority.urgent,
       );
+      if (admission.wasDuplicate || prompt.isHidden) return admission;
       // Somebody who writes again wants the conversation to go on.
-      if (!admission.wasDuplicate &&
-          !prompt.isHidden &&
-          store.sessions.frame(session.id).queueHeld) {
-        store.sessions.update(session.id, {'queue_held': 0});
-      }
+      final changes = {
+        if (store.sessions.frame(session.id).queueHeld) 'queue_held': 0,
+        if (session.isArchived && _isOfOneChat(by)) 'archived': 0,
+      };
+      if (changes.isNotEmpty) store.sessions.update(session.id, changes);
       return admission;
     });
     if (admission.wasDuplicate) return admission;
@@ -137,6 +138,16 @@ final class LocalPrompts implements PromptService, TurnHost {
     _scheduler.poke();
     return admission;
   }
+
+  /// Whether what [by] writes belongs in the list of chats again after that was
+  /// archived. Not in a group: a busy one would come back every time.
+  static bool _isOfOneChat(Principal by) => switch (by.surface) {
+    Surface.app || Surface.client || Surface.directMessage => true,
+    Surface.group ||
+    Surface.peer ||
+    Surface.scheduled ||
+    Surface.subagent => false,
+  };
 
   /// Whether an agent that operates the screen could be the one who writes. It
   /// has the accounts of the owner there and not those of others.

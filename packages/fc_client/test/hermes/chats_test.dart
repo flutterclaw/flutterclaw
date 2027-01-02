@@ -355,6 +355,25 @@ void main() {
     expect(ids(archive), ['new']);
   });
 
+  test(
+    'a chat comes back when the server takes it out of the archive',
+    () async {
+      final rig = Rig(server: server());
+      rig.server.sessions['new']!['archived'] = true;
+      await rig.connect();
+      final (feed, _) = await open(rig);
+      final (archive, _) = await open(rig, const ChatFilter(archived: true));
+      expect(ids(feed), ['pin', 'old']);
+      expect(ids(archive), ['new']);
+
+      rig.server.sessions['new']!['archived'] = false;
+      rig.server.sessionsChanged(ids: ['new']);
+      await until(() => ids(archive).isEmpty);
+
+      expect(ids(feed), ['pin', 'new', 'old']);
+    },
+  );
+
   test('delete removes the chat everywhere', () async {
     final rig = Rig(server: server());
     await rig.connect();
