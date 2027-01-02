@@ -18,6 +18,7 @@ import 'agent/todo_list_tool.dart';
 import 'agent/vision_tool.dart';
 import 'discovery/discovery_tools.dart';
 import 'email/email_tool.dart';
+import 'files/make_document_tool.dart';
 import 'files/patch_tool.dart';
 import 'files/read_file_tool.dart';
 import 'files/search_files_tool.dart';
@@ -54,6 +55,7 @@ List<Tool> builtInTools(
     ReadFileTool(kernel, states, shaper),
     WriteFileTool(kernel, states),
     PatchTool(kernel, states),
+    MakeDocumentTool(),
     SearchFilesTool(shaper),
     WebSearchTool(kernel, http),
     WebExtractTool(kernel, http, shaper, home),

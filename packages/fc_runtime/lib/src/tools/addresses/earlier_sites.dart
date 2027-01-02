@@ -146,5 +146,5 @@ final class EarlierSites {
           before.any((id) => _given.isGiven(id, url)));
 
   static const Set<String> _strangers = {untrustedOpening, secondHandOpening};
-  static const Set<String> _writers = {'write_file', 'patch'};
+  static const Set<String> _writers = {'write_file', 'patch', 'make_document'};
 }

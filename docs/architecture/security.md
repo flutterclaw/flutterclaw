@@ -91,7 +91,8 @@ their direct chat, see [The owner in a group](#the-owner-in-a-group).
   "Always" and before the mode "never ask". Where nobody can be asked, such as in a routine,
   it means no: the tool is not offered and cannot be allowed there. What is not understood
   counts as `deny`. A key is the name of a tool, the full name of a toolset, or a pattern for
-  names of tools and for `mcp-*`.
+  names of tools and for `mcp-*`. What forbids `write_file`, or asks about it, holds for `make_document` too until
+  that has a rule of its own.
 - `allow` for `terminal` lets dangerous commands run as well, also in routines, where nobody
   sees them. Only what never runs stays out, and what reading text of strangers asks about
   again. `terminal(command=git *)` is narrower: each program of the line has to match. A
@@ -769,7 +770,7 @@ ledger does not know counts as text of others. Whoever may not write to the agen
 **What earlier runs told** is in the next run (`EarlierRuns`), as data. When one of them or a helper of it had read text of
 others, their words can be in it, so that sending, and changing what stays, are judged as after such text. For addresses that counts
 only on the sites these runs have named (`EarlierSites`), with every name below and beside theirs: in what they told, or in what they
-wrote after such text with `write_file` or `patch`. A page can have told one run what the next one should open, with a place for
+wrote after such text with `write_file`, `patch` or `make_document`. A page can have told one run what the next one should open, with a place for
 something the agent knows. There a routine opens what it was given in this run or an earlier one, and what stands in a file of the
 agent that nothing in this run can have written.
 

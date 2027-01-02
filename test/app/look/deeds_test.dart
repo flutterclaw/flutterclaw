@@ -15,6 +15,7 @@ void main() {
           ('exec', {'command': 'ls'}, Deed.runCommand),
           ('read_file', {'path': 'a.md'}, Deed.readFile),
           ('read', {'path': 'a.md'}, Deed.readFile),
+          ('make_document', {'path': 'a.docx'}, Deed.writeFile),
           ('web_extract', {'urls': <Object?>[]}, Deed.readPage),
           ('web_fetch', {'url': 'https://example.com'}, Deed.readPage),
           ('cronjob', {'action': 'list'}, Deed.readRoutines),

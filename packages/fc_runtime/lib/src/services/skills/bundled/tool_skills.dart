@@ -23,6 +23,7 @@ are relative to it. Photos, downloads and other apps' files are outside.
 | Change part of a file | `patch` |
 | Create a file or replace all of it | `write_file` |
 | Add a line to a log or a table | `write_file` with `append` |
+| Make a Word or Excel file | `make_document`, always a new one |
 
 ## Rules
 
@@ -33,7 +34,7 @@ are relative to it. Photos, downloads and other apps' files are outside.
 3. Before you replace or reorganize more than one file, say which ones and wait
    for a yes.
 4. Use plain formats people can open anywhere: Markdown for text, CSV for
-   tables. File names in lowercase with hyphens, dates as `2026-03-09`.
+   tables, Word or Excel when the user wants to send or print it. File names in lowercase with hyphens, dates as `2026-03-09`.
 5. `AGENTS.md` holds standing instructions of the user. Change it only when
    asked to.
 

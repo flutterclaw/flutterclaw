@@ -31,11 +31,11 @@ void main() {
 
   test('plain text gets no name of an office file or a PDF', () async {
     for (final (path, way) in [
-      ('letter.docx', '.rtf'),
-      ('old/Letter.DOC', '.md'),
+      ('letter.docx', 'make_document'),
+      ('old/Letter.DOC', 'make_document'),
       ('costs.xlsx', '.csv'),
       ('talk.pptx', '.md'),
-      ('report.pdf', '.md'),
+      ('report.pdf', 'make_document'),
       ('letter.rtf', r'{\rtf1'),
     ]) {
       for (final append in [false, true]) {

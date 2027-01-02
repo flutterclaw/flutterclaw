@@ -571,7 +571,7 @@ directly, and `tool_describe` loads them and lists them under `in_your_list`.
 
 | Toolset | Tools |
 |---|---|
-| `files` | `read_file`, `write_file`, `patch`, `search_files` |
+| `files` | `read_file`, `write_file`, `patch`, `search_files`, `make_document` |
 | `web` | `web_search`, `web_extract`, `http_request`, `web_download` |
 | `memory` | `memory`, `session_search` |
 | `skills` | `skill_view`, `skills_list`, `skill_manage`, `skill_hub` |
@@ -751,6 +751,12 @@ turn is complete and the user still looks at the chat (`PhoneAgents.wanted`).
 `call_voice` lists the voices of the account that holds [voice calls](#voice-calls) and
 writes `voice_call.voice`, which counts from the next call on. `session_search` with
 `status` tells the model, the tokens and the cost of a conversation.
+
+**Office files.** `make_document` makes a `.docx` from Markdown or an `.xlsx` from rows, in plain Dart
+(`tools/files/making/`) and in an isolate that ends with the turn. It never replaces a file: a name that is taken gets a
+number. A formula comes only from the field for formulas and is read completely (`checkedFormula`): it may use functions that
+only calculate, and cells of the same file. Everything else that begins with `=` is text, and a link in a document opens only
+a web page, an email or a call. It makes no PDF and says so.
 
 **Files from the web.** `web_download` saves a file into the workspace, under
 `downloads/` when no path is given: at most 50 MB, 10 MB over mobile data, and it

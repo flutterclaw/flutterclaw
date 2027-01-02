@@ -19,13 +19,14 @@ const Set<String> _slides = {'.ppt', '.pptx', '.pptm', '.ppsx', '.odp'};
 String? whyNotAsText(String path, String text) {
   final ending = p.posix.extension(path).toLowerCase();
   final way = switch (ending) {
-    '.pdf' when !text.startsWith('%PDF-') => 'Write the text as .md',
+    '.pdf' when !text.startsWith('%PDF-') =>
+      'Make a .docx with make_document, or write the text as .md',
     '.rtf' when !text.startsWith(r'{\rtf') =>
       r'Write RTF code, which begins with {\rtf1, or the text as .md',
     _ when _letters.contains(ending) =>
-      'Write the text as .md, or as .rtf with RTF code, which Word opens',
+      'Make a .docx with make_document, or write the text as .md',
     _ when _tables.contains(ending) =>
-      'Write the table as .csv, which Excel opens',
+      'Make an .xlsx with make_document, or write the table as .csv',
     _ when _slides.contains(ending) => 'Write the text as .md',
     _ => null,
   };
@@ -51,5 +52,5 @@ String? whyNotEditable(String path, Uint8List bytes) {
       ? null
       : '$path is $what. It cannot be changed or replaced with text, so '
             'nothing was written. Leave it as it is and write a new file under '
-            'another name.';
+            'another name: a .docx or .xlsx with make_document.';
 }

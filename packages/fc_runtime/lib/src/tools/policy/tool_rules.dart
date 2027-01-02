@@ -29,6 +29,10 @@ final class ToolRules {
 
   final List<_Rule> _rules;
 
+  /// Tools that do what an older one does as well. Whoever forbade that one, or
+  /// wants to be asked about it, meant this too.
+  static const Map<String, String> _does = {'make_document': 'write_file'};
+
   static final RegExp _shape = RegExp(
     r'^\s*([^\s()]+)\s*(?:\((.*)\))?\s*$',
     dotAll: true,
@@ -97,8 +101,21 @@ final class ToolRules {
     ArgumentNames names,
   ) {
     RuleEffect? strictest;
+    // A rule of its own is newer than what was said about the other tool.
+    final hasOwn = rules.any(
+      (rule) =>
+          rule.condition == null &&
+          rule.tool.isLiteral &&
+          rule.tool.matches(tool.name),
+    );
+    final older = hasOwn ? null : _does[tool.name];
     for (final rule in rules) {
-      if (!rule.covers(tool)) continue;
+      if (!rule.covers(tool) &&
+          (older == null ||
+              rule.effect == RuleEffect.allow ||
+              !rule.tool.matches(older))) {
+        continue;
+      }
       if (rule.condition case final condition?) {
         if (arguments == null) continue;
         final written = _itemsOf(arguments[condition.argument]);

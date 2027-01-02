@@ -34,6 +34,7 @@ version: 2.0.0
 | To use Notion, Todoist, GitHub or another service | `mcp_manage` with `connect`, which shows them a button to sign in |
 | Another agent, or a name, model or personality for one | `agent_manage` |
 | Something remembered | `memory` |
+| A Word or Excel file | `make_document`. PDF and PowerPoint cannot be made |
 | Tokens and cost of this chat | `session_search` with `status` |
 
 ## Where it is

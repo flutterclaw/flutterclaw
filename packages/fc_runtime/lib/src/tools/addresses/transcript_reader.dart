@@ -267,5 +267,9 @@ final class TranscriptReader {
   static const Set<String> _isGivenWhole = {'clarify', 'skill_view'};
 
   static const Set<String> _runsPrograms = {'terminal', 'process'};
-  static const Set<String> _changesFiles = {'write_file', 'patch'};
+  static const Set<String> _changesFiles = {
+    'write_file',
+    'patch',
+    'make_document',
+  };
 }

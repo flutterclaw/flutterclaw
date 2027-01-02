@@ -199,7 +199,10 @@ Deed? _deedOf(String tool, Map<String, Object?> arguments) {
   final onlyReads = isOneOf(reads);
   return switch (tool) {
     'read_file' || 'read' || 'view' => Deed.readFile,
-    'write_file' || 'write' || 'create_file' => Deed.writeFile,
+    'write_file' ||
+    'write' ||
+    'create_file' ||
+    'make_document' => Deed.writeFile,
     'patch' || 'edit' || 'apply_patch' || 'edit_file' => Deed.changeFile,
     'search_files' || 'grep' || 'find' || 'glob' || 'ls' => Deed.findFiles,
     'terminal' || 'exec' || 'bash' || 'shell' => Deed.runCommand,
