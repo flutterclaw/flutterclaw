@@ -65,6 +65,9 @@ final class GeminiEncoder {
     };
   }
 
+  bool get _isGemma4 =>
+      call.modelId.startsWith('gemma-4') || call.modelId.startsWith('gemma4');
+
   JsonMap? _thinking() {
     if (call.leaveReasoningAlone || call.model.efforts.isEmpty) return null;
     final wanted = call.effort;
@@ -85,6 +88,15 @@ final class GeminiEncoder {
           // Minus one lets the model decide.
           _ => -1,
         },
+      };
+    }
+    if (_isGemma4) {
+      // It has two levels. The lower one is no thinking at all, and every other
+      // word is an error.
+      final isHigh = wanted.index >= ReasoningEffort.high.index;
+      return {
+        'includeThoughts': isHigh,
+        'thinkingLevel': isHigh ? 'high' : 'minimal',
       };
     }
     final levels = call.model.efforts.where((e) => e != ReasoningEffort.none);
