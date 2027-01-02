@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 
 import '../adapter/channel_event.dart';
+import '../adapter/thread_history.dart';
 import 'discord_directory.dart';
 import 'discord_files.dart';
 
@@ -94,6 +95,29 @@ final class DiscordEvents {
       files: files,
       quoted: quoted,
       isForUs: guildId == null || isMentioned || (quoted?.isOurs ?? false),
+    );
+  }
+
+  /// A message that was fetched and is not an event, also one of the bot. Null
+  /// when it says nothing.
+  Future<EarlierMessage?> earlier(
+    JsonMap json, {
+    required String botId,
+    required CancelToken cancel,
+  }) async {
+    final id = json.str('id');
+    if (id == null || json.object('author')?.str('id') != botId) {
+      final received = await message(json, botId: botId, cancel: cancel);
+      return received == null ? null : EarlierMessage.from(received);
+    }
+    return EarlierMessage(
+      id: id,
+      text: _plain(
+        json.str('content') ?? '',
+        json.objects('mentions'),
+        botId,
+        null,
+      ),
     );
   }
 

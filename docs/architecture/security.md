@@ -752,6 +752,10 @@ sender had read text of others, was in a group or in the chat with somebody else
 it was, it is marked as such text. An address in it was written by
 an agent and counts as given by nobody: the routine may have put into it what it knows.
 
+**What stands in a thread** of Discord or Slack comes with the first message there (`ThreadReader`). In a group all of it is text of
+others. In a direct chat only the person writes, so what they wrote counts like their message, and a message of the agent that the
+ledger does not know counts as text of others. Whoever may not write to the agent is left out.
+
 **What earlier runs told** is in the next run (`EarlierRuns`), as data. When one of them or a helper of it had read text of
 others, their words can be in it, so that sending, and changing what stays, are judged as after such text. For addresses that counts
 only on the sites these runs have named (`EarlierSites`), with every name below and beside theirs: in what they told, or in what they

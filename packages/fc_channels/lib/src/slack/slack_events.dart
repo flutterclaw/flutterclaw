@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
 import '../adapter/channel_event.dart';
+import '../adapter/thread_history.dart';
 import 'slack_files.dart';
 import 'slack_names.dart';
 import 'slack_text.dart';
@@ -50,9 +51,8 @@ final class SlackEvents {
     if (!_conversational.contains(subtype)) return null;
     final userId = event.str('user');
     final botId = event.str('bot_id');
-    final isOwn = userId == me.userId || (botId != null && botId == me.botId);
     // Its own messages come back as events.
-    if (isOwn) return null;
+    if (_isOwn(event, me)) return null;
     final senderId = userId ?? botId;
     if (senderId == null) return null;
 
@@ -106,6 +106,34 @@ final class SlackEvents {
           mentionsUser(raw, me.userId) ||
           event.str('parent_user_id') == me.userId,
     );
+  }
+
+  /// A message that was fetched and is not an event, also one of the bot. Null
+  /// when it says nothing.
+  Future<EarlierMessage?> earlier(
+    JsonMap json, {
+    required SlackIdentity me,
+    required CancelToken cancel,
+  }) async {
+    final ts = json.str('ts');
+    if (ts == null || !_isOwn(json, me)) {
+      final received = await message(json, me: me, cancel: cancel);
+      return received == null ? null : EarlierMessage.from(received);
+    }
+    return EarlierMessage(
+      id: ts,
+      text: slackToText(
+        json.str('text') ?? '',
+        botUserId: me.userId,
+        name: _names.nameOf,
+      ),
+    );
+  }
+
+  static bool _isOwn(JsonMap event, SlackIdentity me) {
+    final botId = event.str('bot_id');
+    return event.str('user') == me.userId ||
+        (botId != null && botId == me.botId);
   }
 
   /// A slash command. [commands] are those of the agent.

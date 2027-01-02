@@ -7,6 +7,7 @@ import 'package:logging/logging.dart';
 import '../adapter/channel_adapter.dart';
 import '../adapter/channel_event.dart';
 import '../adapter/channel_linking.dart';
+import 'access_policy.dart';
 import 'channel_config.dart';
 import 'channel_environment.dart';
 import 'channel_link_run.dart';
@@ -28,6 +29,7 @@ import 'setup_check.dart';
 import 'stop_notice.dart';
 import 'stranger_brake.dart';
 import 'supervisor.dart';
+import 'thread_context.dart';
 
 final Logger _log = Logger('fc.channels');
 
@@ -108,6 +110,11 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
       origins: _env.origins,
       watch: _env.watch,
       overheard: _overheard,
+      threads: ThreadReader(
+        _env.runtime,
+        _env.outlets,
+        mayWrite: (chat, sender) => mayWriteIn(chat, sender, config.rules),
+      ),
       onAccepted: (target, messageId) {
         if (config.rules.showsProgress) {
           unawaited(_env.outlets.markSeen(target, messageId));

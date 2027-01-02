@@ -5,6 +5,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 
 import '../adapter/channel_adapter.dart';
 import '../adapter/channel_event.dart';
+import '../adapter/thread_history.dart';
 
 /// A kind of channel whose service is the test.
 ///
@@ -96,6 +97,10 @@ final class FakeChannel implements ChannelKind {
 
   /// Runs while a sync is in progress, instead of delivering [waiting].
   Future<void> Function(ChannelLink link, CancelToken cancel)? onSync;
+
+  /// What stands above in a thread, and how often that was asked.
+  Future<List<EarlierMessage>> Function(MessageReceived message)? onEarlier;
+  int threadsRead = 0;
 
   /// Events a sync delivers.
   final List<ChannelEvent> waiting = [];
@@ -267,7 +272,8 @@ final class _FakeAdapter
         ChannelReactions,
         ChannelChanges,
         ChecksConnection,
-        KnowsChats {
+        KnowsChats,
+        ReadsThreads {
   _FakeAdapter(this._channel) : _life = _channel._life;
 
   final FakeChannel _channel;
@@ -283,6 +289,17 @@ final class _FakeAdapter
 
   @override
   Future<void> checkConnection() async => _channel.checks++;
+
+  @override
+  Future<List<EarlierMessage>> earlierThan(
+    MessageReceived message, {
+    required CancelToken cancel,
+  }) async {
+    _channel.threadsRead++;
+    return cancel.race(
+      _channel.onEarlier?.call(message) ?? Future.value(const []),
+    );
+  }
 
   @override
   Future<bool> isPrivate(String chatId, {required CancelToken cancel}) =>

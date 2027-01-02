@@ -42,6 +42,15 @@ Standing standingOf(ChatRef chat, SenderRef? sender, ChannelRules rules) {
   };
 }
 
+/// Whether the agent would listen to [sender] in [chat].
+bool mayWriteIn(ChatRef chat, SenderRef sender, ChannelRules rules) =>
+    switch (standingOf(chat, sender, rules)) {
+      Standing.letIn => true,
+      // In a group that the owner has not added.
+      Standing.asked => rules.mayWrite(sender),
+      Standing.ignored => false,
+    };
+
 /// Messages that waited longer than this for the phone are not answered: the
 /// conversation has moved on.
 const Duration oldestDirectMessage = Duration(hours: 24);

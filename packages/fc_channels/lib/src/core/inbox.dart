@@ -425,10 +425,12 @@ final class Inbox {
             missingFiles: fetched.missing,
             quotedFiles: quoted.notes,
             isWrittenToOwner: rules.isOwnersAccount && !rules.isOwner(sender),
+            cancel: downloads,
           );
         } on CancelledException {
           connection.throwIfCancelled();
-          // The sender wrote /stop while the files were on their way.
+          // The sender wrote /stop while the files or the thread were on their
+          // way.
           left.forEach(_desk.markHandled);
         } on RuntimeRefusal catch (refusal) {
           if (_isPassing(refusal.reason)) rethrow;

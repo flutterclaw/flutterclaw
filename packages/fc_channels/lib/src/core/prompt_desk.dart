@@ -1,3 +1,4 @@
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart' show MediaPart;
 import 'package:fc_runtime/fc_runtime.dart';
 
@@ -7,6 +8,7 @@ import 'event_memory.dart';
 import 'overheard.dart';
 import 'prompt_facts.dart';
 import 'quoted_files.dart';
+import 'thread_context.dart';
 import 'turn_watch.dart';
 
 /// The message that [messages], which become one prompt, answer.
@@ -23,6 +25,7 @@ final class PromptDesk {
     required this._origins,
     required this._watch,
     required this.overheard,
+    required this._threads,
     required this._onAccepted,
   });
 
@@ -33,6 +36,7 @@ final class PromptDesk {
   final ChatOrigins _origins;
   final TurnWatch _watch;
   final Overheard overheard;
+  final ThreadReader _threads;
 
   /// Hears of each message whose prompt is on disk.
   final void Function(DeliveryTarget target, String messageId) _onAccepted;
@@ -82,6 +86,8 @@ final class PromptDesk {
   /// can come back as a prompt of its own. The id names all of them: when the
   /// process ends in between and only some are repeated, the prompt made of
   /// those is a different one, and the rest does not pass for handled.
+  ///
+  /// [cancel] gives up before anything is noted, while a thread is read.
   Future<void> submit(
     List<MessageReceived> messages, {
     required AgentProfile agent,
@@ -92,6 +98,7 @@ final class PromptDesk {
     List<String> missingFiles = const [],
     QuotedFileNotes quotedFiles = const QuotedFileNotes(),
     bool isWrittenToOwner = false,
+    CancelToken? cancel,
   }) async {
     final last = messages.last;
     final isGroup = last.chat.kind == ChatKind.group;
@@ -99,6 +106,13 @@ final class PromptDesk {
     final forwarded = [for (final message in messages) ...message.forwarded];
     final heard = isGroup ? overheard.of(last.chat) : const <MessageReceived>[];
     await _watch.during(() async {
+      final thread = _isFirst(messages, agent)
+          ? await _threads.above(
+              messages.first,
+              channel: channel,
+              cancel: cancel ?? CancelToken.never,
+            )
+          : null;
       final session = await sessionFor(last, agent: agent, by: by);
       final ref = PromptRef(
         sessionId: session.id,
@@ -139,7 +153,13 @@ final class PromptDesk {
             quoted: quotedIn(messages),
             quotedFiles: quotedFiles,
             forwarded: forwarded,
-            overheard: [for (final message in heard) quoteOf(message)],
+            thread: thread,
+            overheard: [
+              for (final message in heard)
+                if (!(thread?.contains(message.messageId ?? message.id) ??
+                    false))
+                  quoteOf(message),
+            ],
             missingFiles: missingFiles,
             isWrittenToOwner: isWrittenToOwner,
           ),
@@ -152,6 +172,19 @@ final class PromptDesk {
     });
     overheard.forget(last.chat, heard);
     if (last.messageId case final id?) _onAccepted(target, id);
+  }
+
+  /// Whether the conversation with [agent] begins with [messages]. It can be
+  /// there without them when the process ended before they were on disk.
+  bool _isFirst(List<MessageReceived> messages, AgentProfile agent) {
+    final session = _runtime.sessions.findByKey(
+      sessionKeyOf(agent.id, channel, messages.first.chat),
+    );
+    return session == null ||
+        session.messageCount == 0 &&
+            messages.any(
+              (it) => _memory.promptOf(it.id)?.sessionId == session.id,
+            );
   }
 
   /// Whether the prompt that [event] belongs to exists, or the event was

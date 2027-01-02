@@ -43,6 +43,20 @@ final class Outlets {
     }
   }
 
+  /// Asks [channel] about something that has arrived. It does not wait for what
+  /// is being sent, and works before the connection stands.
+  Future<T> read<T>(
+    String channel,
+    Future<T> Function(ChannelAdapter adapter, CancelToken cancel) body, {
+    required CancelToken cancel,
+  }) async {
+    final supervisor = _supervisorOf(channel);
+    if (supervisor == null) {
+      throw const ChannelProblem.passing('There is no such channel');
+    }
+    return supervisor.request(body, cancel: cancel, isAboutMessage: true);
+  }
+
   /// Runs [body] when it is the turn of this request. Throws a [ChannelProblem]
   /// when the channel is not connected then, and a [CancelledException] when
   /// [cancel] fired meanwhile. Nothing was sent in both cases.

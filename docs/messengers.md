@@ -165,6 +165,9 @@ you turn **Only when mentioned** off for this group.
 Tap the group on the page of the messenger to change that: turn it off and on, let it answer every message, choose
 another agent for this group, or let only some people write.
 
+On Discord and Slack a thread is a conversation of its own. When your agent begins to talk in one, it reads once what stands there
+already: the first message and the latest ones, up to 30. Messages of people who may not write to it are left out.
+
 ## Write in a chat yourself
 
 Open the chat in the app and write. The line above the message field says who gets the answer:

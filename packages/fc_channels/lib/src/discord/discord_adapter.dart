@@ -2,13 +2,16 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
 import '../adapter/channel_adapter.dart';
+import '../adapter/channel_event.dart';
 import '../adapter/service_client.dart';
+import '../adapter/thread_history.dart';
 import 'discord_api.dart';
 import 'discord_changes.dart';
 import 'discord_connection.dart';
 import 'discord_directory.dart';
 import 'discord_events.dart';
 import 'discord_files.dart';
+import 'discord_history.dart';
 import 'discord_identify_budget.dart';
 import 'discord_live.dart';
 import 'discord_nonces.dart';
@@ -24,7 +27,8 @@ final class DiscordAdapter
         ChannelReactions,
         ChannelChanges,
         ChecksConnection,
-        KnowsChats {
+        KnowsChats,
+        ReadsThreads {
   factory DiscordAdapter(
     ChannelSetup setup, {
     required String apiUrl,
@@ -76,6 +80,12 @@ final class DiscordAdapter
   final DiscordSender _sender;
   final DiscordLive _live;
   final DiscordChanges _changes;
+
+  late final DiscordHistory _history = DiscordHistory(
+    _context.api,
+    _context.directory,
+    _context.events,
+  );
 
   /// Discord allows one identify every five seconds.
   final Duration _identifySpacing;
@@ -190,6 +200,18 @@ final class DiscordAdapter
       );
     }
     return (url: url, limit: reply.json.object('session_start_limit'));
+  }
+
+  @override
+  Future<List<EarlierMessage>> earlierThan(
+    MessageReceived message, {
+    required CancelToken cancel,
+  }) async {
+    final botId = _session.account?.id;
+    if (botId == null) {
+      throw const ChannelProblem.passing('Discord did not say who the bot is');
+    }
+    return _history.earlierThan(message, botId: botId, cancel: cancel);
   }
 
   @override

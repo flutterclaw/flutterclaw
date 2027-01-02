@@ -3,6 +3,7 @@ import 'package:fc_runtime/fc_runtime.dart' show wrapUntrusted;
 import '../adapter/channel_event.dart';
 import 'quoted_files.dart';
 import 'text.dart';
+import 'thread_context.dart';
 
 /// A message of a group that did not address the agent.
 typedef OverheardMessage = ({String author, String text});
@@ -27,6 +28,7 @@ String promptFacts({
   QuotedMessage? quoted,
   QuotedFileNotes quotedFiles = const QuotedFileNotes(),
   List<ForwardedMessage> forwarded = const [],
+  ThreadContext? thread,
   List<OverheardMessage> overheard = const [],
   List<String> missingFiles = const [],
   bool isWrittenToOwner = false,
@@ -68,14 +70,17 @@ String promptFacts({
           'Files that came with it and were not downloaded:',
           for (final file in missingFiles) '  ${oneLine(file)}',
         ].join('\n');
+  final inThread = threadFacts(thread, isDirect: chat.kind == ChatKind.direct);
   final bySender = [
     'Sender: ${_nameOf(sender)}',
     if (chat.title?.trim() case final title? when title.isNotEmpty)
       '${isGroup ? 'Group' : 'Chat'}: ${_line(title)}',
+    ?inThread.bySender,
     if (forwarded.isEmpty) ?missing,
     if (isQuoteTrusted) ?quote,
   ];
   final byOthers = [
+    ?inThread.byOthers,
     if (!isQuoteTrusted) ?quote,
     for (final ForwardedMessage(:text, :authorName) in forwarded)
       [
@@ -102,6 +107,9 @@ String promptFacts({
     if (isWrittenToOwner)
       'It came to the own account of your owner, so whoever wrote it may expect '
           'them. You answer as their assistant, never as if you were them.',
+    if (thread?.isUnreadable ?? false)
+      'This is a thread, and what was written in it before could not be read. '
+          'Ask when you need it.',
     if (!isByOthers) ...bySender,
     // Last, so that nothing in it can pass for a line of ours.
     if (untrusted.isNotEmpty)

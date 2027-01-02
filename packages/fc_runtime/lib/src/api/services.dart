@@ -512,6 +512,14 @@ abstract interface class DeliveryService {
   /// have several accounts; [among] are the ids of the one that is meant.
   DeliveryTarget? ownersChat(String channel, {Set<String>? among});
 
+  /// Whether the message that [channel] knows as [externalId] in the chat that
+  /// [chatIds] stand for was sent from here. It is known for some weeks.
+  bool hasSent(
+    String externalId, {
+    required String channel,
+    required Set<String> chatIds,
+  });
+
   /// Messages that were not sent yet or need a decision, oldest first.
   List<Delivery> get open;
 

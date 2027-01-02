@@ -192,6 +192,13 @@ final class LocalDeliveries implements DeliveryLedger {
   };
 
   @override
+  bool hasSent(
+    String externalId, {
+    required String channel,
+    required Set<String> chatIds,
+  }) => _kernel.store.deliveries.sentAs(externalId, channel, chatIds) != null;
+
+  @override
   Future<void> retry(String id) async {
     final delivery = _kernel.store.deliveries.find(id);
     switch (delivery?.status) {

@@ -83,7 +83,8 @@ outside of the chat.
 ## People who write to your agents
 
 If you connect a messenger, others can write to your agent once you let them in. Their messages are stored on your phone and go to
-the model like your own. Tell them.
+the model like your own. Tell them. When an agent is asked something in a thread of Discord or Slack, what the people who may write
+to it have written there before goes to the model as well, once.
 
 ## Your email
 

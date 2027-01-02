@@ -2,11 +2,14 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
 import '../adapter/channel_adapter.dart';
+import '../adapter/channel_event.dart';
 import '../adapter/service_client.dart';
+import '../adapter/thread_history.dart';
 import 'slack_api.dart';
 import 'slack_changes.dart';
 import 'slack_events.dart';
 import 'slack_files.dart';
+import 'slack_history.dart';
 import 'slack_live.dart';
 import 'slack_names.dart';
 import 'slack_replies.dart';
@@ -20,7 +23,8 @@ final class SlackAdapter
         ChannelAdapter,
         ChannelReactions,
         ChannelChanges,
-        ChecksConnection {
+        ChecksConnection,
+        ReadsThreads {
   factory SlackAdapter(ChannelSetup setup, {required String apiUrl}) {
     final api = SlackApi(setup, baseUrl: apiUrl);
     final replies = SlackReplies(setup.clock);
@@ -48,6 +52,10 @@ final class SlackAdapter
   final SlackSender _sender;
   final SlackLive _live;
   final SlackChanges _changes;
+  late final SlackHistory _history = SlackHistory(
+    _context.api,
+    _context.events,
+  );
   SlackIdentity? _identity;
   SlackSocket? _socket;
 
@@ -101,6 +109,16 @@ final class SlackAdapter
   @override
   Future<void> sync(ChannelLink link, CancelToken cancel) =>
       throw UnsupportedError('Slack cannot be read without a connection');
+
+  @override
+  Future<List<EarlierMessage>> earlierThan(
+    MessageReceived message, {
+    required CancelToken cancel,
+  }) async => _history.earlierThan(
+    message,
+    me: _identity ??= await _whoAmI(cancel),
+    cancel: cancel,
+  );
 
   @override
   Future<SendOutcome> send(

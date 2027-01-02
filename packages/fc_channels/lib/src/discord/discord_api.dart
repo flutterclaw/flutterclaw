@@ -69,6 +69,7 @@ final class DiscordApi {
   Future<ServiceReply> call(
     String method,
     List<String> segments, {
+    Map<String, String>? query,
     Object? json,
     Map<String, String>? form,
     List<ServiceFile>? files,
@@ -84,7 +85,7 @@ final class DiscordApi {
       if (wait > Duration.zero) await cancel.delay(wait);
       final reply = await _setup.http.send(
         method,
-        url(segments),
+        url(segments, query),
         headers: {
           'user-agent':
               'DiscordBot (https://github.com/flutterclaw/flutterclaw, 2.0)',
