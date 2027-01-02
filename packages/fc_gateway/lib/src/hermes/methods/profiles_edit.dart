@@ -27,6 +27,7 @@ void addProfileEditMethods(MethodTable table) {
         'confirm_expensive_model': Param.any,
         'disabled_skills': Param.list,
         'enabled_toolsets': Param.list,
+        'offered_toolsets': Param.list,
         'enabled_mcp_servers': Param.list,
       },
       needsAdmin: true,
@@ -63,6 +64,7 @@ Future<JsonMap> _configure(HermesCall call) async {
   var agent = namedProfile(call);
   final skills = call.optTexts('disabled_skills');
   final toolsets = call.optTexts('enabled_toolsets');
+  final offered = call.optTexts('offered_toolsets');
   final servers = call.optTexts('enabled_mcp_servers');
   final applied = <String, Object?>{};
   if (call.optObject('ui_meta') case final JsonMap changes) {
@@ -102,9 +104,15 @@ Future<JsonMap> _configure(HermesCall call) async {
     agent = await runtime.agents.save(
       agent.copyWith(
         disabledToolsets: {
-          // What this phone does not know keeps its state.
-          ...agent.disabledToolsets.difference(known),
-          ...known.difference(toolsets.toSet()),
+          // What this phone does not know, and what came after the list was
+          // shown, keeps its state.
+          ...agent.disabledToolsets.difference({
+            ...offered?.toSet().intersection(known) ?? known,
+            ...toolsets,
+          }),
+          ...known
+              .intersection(offered?.toSet() ?? known)
+              .difference(toolsets.toSet()),
         },
       ),
     );

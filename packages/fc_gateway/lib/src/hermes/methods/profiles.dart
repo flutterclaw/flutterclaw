@@ -148,6 +148,7 @@ Future<JsonMap> _describe(HermesCall call, AgentProfile agent) async {
         },
     ],
     'toolsets_pinned': agent.disabledToolsets.isNotEmpty,
+    'takes_offered_toolsets': true,
     'mcp_servers': [
       for (final server in runtime.mcp.servers)
         {

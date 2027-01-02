@@ -26,7 +26,11 @@ void addCommandListMethods(MethodTable table) {
       family: MethodFamily.shared,
       optional: {
         'word': Param.text,
+        // A chat has the workspace of its agent, whatever folder the client
+        // names, also one that has not been begun.
         'cwd': Param.text,
+        'cwd_explicit': Param.flag,
+        'draft': Param.flag,
         'session_id': Param.text,
       },
       handler: _completePath,

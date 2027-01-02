@@ -54,6 +54,13 @@ void main() {
         item['text'],
     ];
     expect(await complete('no'), ['notes.txt']);
+    final draft = await catalog.call('complete.path', {
+      'word': 'no',
+      'draft': true,
+      'cwd': '/workspace',
+      'cwd_explicit': true,
+    });
+    expect(draft.objects('items').single['text'], 'notes.txt');
     expect(await complete('@folder:ph'), ['@folder:photos/']);
     expect(await complete('/workspace/no'), ['/workspace/notes.txt']);
     for (final word in ['../', '/etc/', '~/../', 'a/../../', r'a\b']) {
@@ -111,6 +118,27 @@ void main() {
       final work = runtime().agents.find('work')!;
       expect(work.description, 'For work');
       expect(work.disabledToolsets, isNotEmpty);
+      // A list that was shown says nothing about what was not on it.
+      final shown = await catalog.call('profiles.describe', {'name': 'work'});
+      expect(shown['takes_offered_toolsets'], isTrue);
+      final sets = work.disabledToolsets.toList();
+      await catalog.call('profiles.configure', {
+        'name': 'work',
+        'enabled_toolsets': [sets[0]],
+        'offered_toolsets': sets.take(2).toList(),
+      });
+      expect(runtime().agents.find('work')!.disabledToolsets, {
+        ...sets.skip(1),
+      });
+      await catalog.call('profiles.configure', {
+        'name': 'work',
+        'enabled_toolsets': <String>[],
+        'offered_toolsets': [sets[1]],
+      });
+      expect(
+        runtime().agents.find('work')!.disabledToolsets,
+        isNot(contains(sets[0])),
+      );
       final stale = await catalog.call('profiles.configure', {
         'name': 'work',
         'ui_meta': {'color': 'blue'},
