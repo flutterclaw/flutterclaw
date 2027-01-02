@@ -37,6 +37,9 @@ final class InboxEntry {
 final class InboxStore {
   InboxStore(this._db);
 
+  /// A copy of a picture comes soon after it, also among many others that waited.
+  static const _mostWithFile = 1000;
+
   final WhatsAppDb _db;
 
   /// Call it in the transaction that decrypts the message. False when the message
@@ -52,6 +55,19 @@ final class InboxStore {
         ],
       ) >
       0;
+
+  /// Remembers that the message [id] is handed over with a file. Call it in the
+  /// transaction that adds it.
+  void noteFile(String id) => _db
+    ..run('INSERT OR IGNORE INTO with_file(id) VALUES (?)', [id])
+    ..run(
+      'DELETE FROM with_file '
+      'WHERE seq <= (SELECT max(seq) FROM with_file) - $_mostWithFile',
+    );
+
+  /// Whether the message [id] came here with a file, lately.
+  bool hadFile(String id) =>
+      _db.selectOne('SELECT 1 FROM with_file WHERE id = ?', [id]) != null;
 
   /// Everything that waits, in the order of its arrival. After a crash this is
   /// handed over first. [read] makes something of each.

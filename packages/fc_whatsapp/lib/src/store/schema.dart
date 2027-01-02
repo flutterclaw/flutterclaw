@@ -101,6 +101,12 @@ const List<String> whatsAppMigrations = [
   ) STRICT, WITHOUT ROWID;
   CREATE INDEX sent_by_time ON sent(at);
   ''',
+  '''
+  CREATE TABLE with_file(
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    id TEXT NOT NULL UNIQUE
+  ) STRICT;
+  ''',
 ];
 
 /// Everything that belongs to one link, for forgetting it.
@@ -117,5 +123,6 @@ const List<String> whatsAppTables = [
   'trust_tokens',
   'groups',
   'inbox',
+  'with_file',
   'sent',
 ];

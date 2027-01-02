@@ -79,6 +79,12 @@ anything is decrypted. Somebody else who claims to be another device of the owne
 too, and so is what the owner writes to a kind of chat that has no address here: it must not be
 taken for a note to themselves.
 
+A photo in HD comes twice: the usual picture, and later a copy that names it. The copy is confirmed and dropped when a message
+with a file and that id was handed over. The last 1,000 of these ids are kept (`with_file`), written in the transaction that stores the
+message. Without the first picture the copy is the message. The same goes for videos, other formats and previews. What is only a
+part of another message, such as the picture of a poll option or the cover of an event, is never a message. The pictures of an
+album are.
+
 The channel drops what another agent of this app writes into the chat with oneself: the old and
 the new phone of somebody, both linked to their number, would answer each other for ever. The
 random bytes that each message has (`messageSecret`) carry a mark for this, only in that chat.

@@ -13,11 +13,14 @@ import 'opened_message.dart';
 import 'recent_messages.dart';
 
 /// Whether [message] is something that a person said, and not a reaction, a vote,
-/// a change of an older message or a word between devices.
+/// a change of an older message, a part of one or a word between devices.
 bool isForPeople(Message message) {
-  final isEdit = message.wrappers.contains(MessageWrapper.edited);
+  final wrappers = message.wrappers;
+  final isPart =
+      wrappers.contains(MessageWrapper.edited) ||
+      wrappers.contains(MessageWrapper.pollOptionImage);
   final content = message.content;
-  if (isEdit || content.protocol != null || content.reaction != null) {
+  if (isPart || content.protocol != null || content.reaction != null) {
     return false;
   }
   return content.media != null || wordsOf(content).isNotEmpty;

@@ -5,6 +5,7 @@ import 'package:logging/logging.dart';
 import '../api/client.dart';
 import '../people/wa_line.dart';
 import '../proto/message.dart';
+import '../proto/message_association.dart';
 import '../proto/message_control.dart';
 import '../signal/signal_failure.dart';
 import '../wire/address.dart';
@@ -13,6 +14,7 @@ import 'ask_again.dart';
 import 'envelope.dart';
 import 'hand_over.dart';
 import 'message_reader.dart';
+import 'message_words.dart';
 import 'opened_message.dart';
 import 'owner_name.dart';
 import 'receipts.dart';
@@ -164,14 +166,19 @@ final class Incoming {
     // the agent.
     if (envelope.isElsewhere) return const _Silent();
     final sent = message.deviceSent;
-    if (sent == null) return _keep(envelope, envelope.chat, message);
+    final association = message.association;
+    if (sent == null) {
+      return _keep(envelope, envelope.chat, message, association);
+    }
     // Only another device of the account may say what the owner wrote to whom.
     final own = _ownPart(envelope, message);
     if (own == null) return const _Malformed();
     final chat = envelope.chat.isGroup
         ? envelope.chat
         : _chatOf(sent, envelope);
-    return chat == null ? const _Silent() : _keep(envelope, chat, own);
+    return chat == null
+        ? const _Silent()
+        : _keep(envelope, chat, own, association ?? own.association);
   }
 
   /// Null for a form of address that is not known here.
@@ -191,17 +198,32 @@ final class Incoming {
     }
   }
 
-  _Result _keep(Envelope envelope, WaAddress chat, Message message) {
+  _Result _keep(
+    Envelope envelope,
+    WaAddress chat,
+    Message message,
+    MessageAssociation? association,
+  ) {
     final isPlace = chat.isPerson || chat.isGroup;
-    if (!isPlace || !isForPeople(message)) {
+    final isPart = association?.isPart ?? false;
+    if (!isPlace || isPart || !isForPeople(message)) {
       final protocol = message.content.protocol;
       return _Silent(
         hasHistory:
             envelope.isOurs && protocol?.kind == ProtocolKind.historySync,
       );
     }
+    final inbox = _line.db.inbox;
+    // Without the first one, this is all that there is of the picture.
+    if (association != null &&
+        association.isCopy &&
+        inbox.hadFile(association.parentId ?? '')) {
+      return const _Silent();
+    }
     final opened = OpenedMessage.from(envelope, chat, message);
-    return _Opened(opened, isNew: _line.db.inbox.add(opened.toEntry()));
+    final isNew = inbox.add(opened.toEntry());
+    if (isNew && fileIn(message) != null) inbox.noteFile(opened.id);
+    return _Opened(opened, isNew: isNew);
   }
 }
 

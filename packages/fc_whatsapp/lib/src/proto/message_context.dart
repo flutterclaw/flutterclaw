@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:meta/meta.dart';
 
+import 'message_association.dart';
 import 'proto_reader.dart';
 import 'proto_writer.dart';
 
@@ -162,6 +163,7 @@ final class MessageContextInfo {
     this.secret,
     this.padding,
     this.reportingTokenVersion,
+    this.association,
   });
 
   factory MessageContextInfo.read(ProtoReader reader) {
@@ -170,6 +172,7 @@ final class MessageContextInfo {
     Uint8List? secret;
     Uint8List? padding;
     int? reportingTokenVersion;
+    MessageAssociation? association;
     while (reader.moveNext()) {
       switch (reader.field) {
         case 1:
@@ -182,6 +185,8 @@ final class MessageContextInfo {
           padding = reader.bytes();
         case 8:
           reportingTokenVersion = reader.integer();
+        case 10:
+          association = MessageAssociation.read(reader.message());
       }
     }
     return MessageContextInfo(
@@ -190,6 +195,7 @@ final class MessageContextInfo {
       secret: secret,
       padding: padding,
       reportingTokenVersion: reportingTokenVersion,
+      association: association,
     );
   }
 
@@ -200,6 +206,7 @@ final class MessageContextInfo {
   final Uint8List? secret;
   final Uint8List? padding;
   final int? reportingTokenVersion;
+  final MessageAssociation? association;
 
   Uint8List toBytes() =>
       (ProtoWriter()
@@ -207,7 +214,8 @@ final class MessageContextInfo {
             ..integer(2, devicesVersion)
             ..bytes(3, secret)
             ..bytes(4, padding)
-            ..integer(8, reportingTokenVersion))
+            ..integer(8, reportingTokenVersion)
+            ..bytes(10, association?.toBytes()))
           .toBytes();
 }
 

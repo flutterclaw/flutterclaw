@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:meta/meta.dart';
 
+import 'message_association.dart';
 import 'message_context.dart';
 import 'message_control.dart';
 import 'message_media.dart';
@@ -234,6 +235,10 @@ final class Message {
   List<MessageWrapper> get wrappers => [
     if (wrapper case final wrapper?) ...[wrapper, ...?wrapped?.wrappers],
   ];
+
+  /// How the message belongs to another one. It can stand on any layer.
+  MessageAssociation? get association =>
+      contextInfo?.association ?? wrapped?.association;
 
   /// What surrounds the part that this message has.
   ContextInfo? get context =>
