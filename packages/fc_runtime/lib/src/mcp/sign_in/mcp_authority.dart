@@ -59,6 +59,19 @@ final class McpAuthority {
 
   /// Whether the browser comes back with the issuer (RFC 9207).
   final bool namesIssuer;
+
+  /// What services call themselves in the browser, where that is known to differ
+  /// from their issuer. Each one is listed by itself, because the comparison is
+  /// what keeps the answers of two services apart.
+  static const Map<String, String> _otherNames = {
+    'https://auth.monday.com/mcp': 'https://auth.monday.com',
+  };
+
+  /// Whether [name] is this issuer, as the browser names it. It is null when the
+  /// browser names none.
+  bool isCalled(String? name) => name == null
+      ? !namesIssuer
+      : _withoutEnd(name) == _withoutEnd(issuer) || name == _otherNames[issuer];
 }
 
 /// Finds the [McpAuthority] of a server, as the MCP specification says: the
@@ -285,7 +298,7 @@ final class McpDiscovery {
     final url? when url.host.isNotEmpty => originOfServer(url),
     _ => null,
   };
-
-  static String _withoutEnd(String text) =>
-      text.endsWith('/') ? text.substring(0, text.length - 1) : text;
 }
+
+String _withoutEnd(String text) =>
+    text.endsWith('/') ? text.substring(0, text.length - 1) : text;

@@ -178,10 +178,7 @@ final class McpSignIns {
     final said = answer.queryParameters;
     // Another service may have sent the browser here with a code of its own
     // (RFC 9207).
-    final issuer = said['iss'];
-    if (issuer == null
-        ? authority.namesIssuer
-        : _bare(issuer) != _bare(authority.issuer)) {
+    if (!authority.isCalled(said['iss'])) {
       throw SignInProblem.refused.refusal(
         'The answer came from another service.',
       );
@@ -208,9 +205,6 @@ final class McpSignIns {
       scope: scope,
     );
   }
-
-  static String _bare(String issuer) =>
-      issuer.endsWith('/') ? issuer.substring(0, issuer.length - 1) : issuer;
 
   _Pending _of(String id) =>
       _pending[id] ??

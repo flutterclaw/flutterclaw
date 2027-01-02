@@ -831,6 +831,8 @@ agent sees:
 - The app introduces itself to the service as it says in its metadata (RFC 9728, 8414 and 7591), and asks for a code with
   PKCE (`S256`) and a `state`. The browser comes back to a server on the loopback address of the phone that exists for this
   sign-in only, for at most 10 minutes. An answer with another `state` or from another issuer is refused.
+  One service, monday.com, is known to answer with the origin of its issuer instead of the whole, and only for its exact issuer
+  that is accepted.
 - Where the app was registered by hand, its id is part of the app and no secret, and there is none: everybody could read it in the app.
   A service that wants one gets a code which the user types in on its page (RFC 8628). The app shows it only to the person who
   has just asked to connect that service, and the page opens over https.
