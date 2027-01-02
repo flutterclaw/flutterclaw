@@ -33,7 +33,7 @@ void main() {
     expect(
       (await here.call('slash.exec', {
         'session_id': id,
-        'command': '/yolo',
+        'command': '/yolo on',
       })).toString(),
       contains('Only the owner'),
     );

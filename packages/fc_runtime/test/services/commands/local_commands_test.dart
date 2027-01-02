@@ -254,13 +254,28 @@ void main() {
     await f.config.patch({
       'approvals': {'mode': 'smart'},
     });
-    await reply('/yolo');
+    await reply('/yolo on');
     expect(f.agents.defaultAgent.approvalMode, ApprovalMode.off);
-    await reply('/yolo');
+    await reply('/yolo off');
     expect(f.agents.defaultAgent.approvalMode, ApprovalMode.smart);
     await reply('/approvals manual');
     expect(f.agents.defaultAgent.approvalMode, ApprovalMode.manual);
     await error('/approvals never');
+  });
+
+  test('/yolo says how far it reaches before it does anything', () async {
+    final before = await reply('/yolo');
+    expect(before, contains('asks you before risky actions'));
+    expect(before, contains('/yolo on'));
+    expect(before, contains('chats, messengers and routines'));
+    expect(f.agents.defaultAgent.approvalMode, ApprovalMode.manual);
+
+    for (final line in ['/yolo on', '/yolo', '/approvals', '/approvals off']) {
+      final answer = await reply(line);
+      expect(answer, contains('all its chats, messengers and routines'));
+      expect(answer, contains('/yolo off'), reason: line);
+      expect(f.agents.defaultAgent.approvalMode, ApprovalMode.off);
+    }
   });
 
   test('/unsafe of version 1 needs a clear word', () async {

@@ -285,15 +285,23 @@ Future<CommandOutcome> _yolo(CommandCall call) {
   final normal = call.kernel.setting('approvals.mode', 'manual') == 'smart'
       ? ApprovalMode.smart
       : ApprovalMode.manual;
-  final isOn = call.agent.approvalMode == ApprovalMode.off;
   final wanted = switch (call.arguments.trim().toLowerCase()) {
     'on' => true,
     'off' => false,
-    // By itself, this one of version 1 allowed a single call, as a card does now.
-    '' when call.name != 'unsafe' => !isOn,
     _ => null,
   };
-  // Nothing else may turn the questions off.
+  final isOn = call.agent.approvalMode == ApprovalMode.off;
+  // Nothing else may turn the questions off: that reaches further than the chat
+  // it is written in, so somebody has to read it first.
+  if (wanted == null && !isOn) {
+    final now = _approvalReply(call, call.agent).text;
+    final how = call.say(
+      '/yolo on turns these questions off in all chats, messengers and routines '
+      'of {name}.',
+      {'name': call.agent.name},
+    );
+    return Future.value(CommandReply('$now\n$how'));
+  }
   if (wanted == null || wanted == isOn) {
     return Future.value(_approvalReply(call, call.agent));
   }
@@ -320,10 +328,13 @@ CommandReply _approvalReply(CommandCall call, AgentProfile agent) {
       'the rest (smart).',
       name,
     ),
-    ApprovalMode.off => call.say(
-      '{name} does not ask before risky actions (off).',
-      name,
-    ),
+    ApprovalMode.off => [
+      call.say('{name} does not ask before risky actions (off).', name),
+      call.say(
+        'This holds in all its chats, messengers and routines, until you write '
+        '/yolo off or change it in the app under “When it asks”.',
+      ),
+    ].join(' '),
   });
 }
 

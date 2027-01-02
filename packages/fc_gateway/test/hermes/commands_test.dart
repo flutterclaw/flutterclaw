@@ -79,7 +79,7 @@ void main() {
     final guest = await lab.connect(caller: lab.guest(canApprove: false));
     await guest.call('session.resume', {'session_id': id});
     final answer = await guest
-        .call('slash.exec', {'session_id': id, 'command': '/yolo'})
+        .call('slash.exec', {'session_id': id, 'command': '/yolo on'})
         .then<Object?>((answer) => answer, onError: (Object error) => error);
     expect(
       lab.phone.runtime.agents.defaultAgent.approvalMode.name,
