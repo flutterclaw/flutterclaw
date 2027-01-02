@@ -50,6 +50,7 @@ String? sentBefore(
       )
       .where(
         (delivery) =>
+            !delivery.message.isByApp &&
             delivery.message.target.threadId == chat.threadId &&
             delivery.sessionId != session.id &&
             !others.contains(delivery.sessionId),

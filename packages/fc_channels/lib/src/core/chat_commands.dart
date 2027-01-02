@@ -65,7 +65,7 @@ final class ChatCommands {
     if (_isOwn(name, by)) {
       final reply = await _runOwn(name, message, agent: agent, by: by);
       if (reply != null) {
-        await _desk.reply(message, reply);
+        await _desk.tell(message, reply);
         return true;
       }
     }
@@ -92,7 +92,7 @@ final class ChatCommands {
           attachments: outcome.attachments,
         );
       case CommandSession(:final sessionId, :final text):
-        await _desk.reply(
+        await _desk.tell(
           message,
           _isSessionOfChat(session, sessionId)
               ? text

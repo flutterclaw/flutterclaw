@@ -306,6 +306,7 @@ final class StoreCodec {
     'silent': message.isSilent ? true : null,
     'change': message.change?.toJson(),
     'approved': message.isApproved ? true : null,
+    'by_app': message.isByApp ? true : null,
   });
 
   OutgoingMessage outgoingFromJson(JsonMap json) => OutgoingMessage(
@@ -318,6 +319,7 @@ final class StoreCodec {
       null => null,
     },
     isApproved: json.flag('approved'),
+    isByApp: json.flag('by_app'),
   );
 
   SessionRecord sessionFromRow(Row row) {

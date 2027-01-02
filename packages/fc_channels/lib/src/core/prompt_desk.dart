@@ -170,17 +170,27 @@ final class PromptDesk {
   /// Notes an event that does not become a prompt.
   void markHandled(ChannelEvent event) => _memory.add(event.id);
 
-  /// Says something in the chat of [message] that is not an answer of the agent.
+  /// Says in the chat of [message] what a command has to say about the
+  /// conversation [sessionId].
   Future<void> reply(
     MessageReceived message,
     String text, {
-    String? sessionId,
+    required String sessionId,
     List<MediaPart> files = const [],
   }) async {
     if (text.trim().isEmpty && files.isEmpty) return;
     await _runtime.deliveries.enqueue(
       OutgoingMessage(target: targetFor(message), text: text, media: files),
       sessionId: sessionId,
+    );
+  }
+
+  /// Says something in the chat of [message] as the app itself, of which no
+  /// conversation has to know.
+  Future<void> tell(MessageReceived message, String text) async {
+    if (text.trim().isEmpty) return;
+    await _runtime.deliveries.enqueue(
+      OutgoingMessage(target: targetFor(message), text: text, isByApp: true),
     );
   }
 }

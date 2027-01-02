@@ -316,6 +316,7 @@ final class SenderDesk {
                 'I can answer in this group now. Mention me when you need me.',
               )
             : _runtime.say('You can write to me now.'),
+        isByApp: true,
       ),
     );
     return stranger.ids;

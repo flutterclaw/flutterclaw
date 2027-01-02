@@ -192,7 +192,7 @@ final class Inbox {
     _lastActivityAt = _clock.now();
     _desk.markHandled(message);
     _onOwner(message);
-    await _desk.reply(message, _strangers.welcome);
+    await _desk.tell(message, _strangers.welcome);
   }
 
   /// Goes on with the conversation the owner had in [chat] before anybody knew
@@ -351,7 +351,7 @@ final class Inbox {
       _desk.markHandled(message);
       _inOrder(message.chat, 'A command failed', () async {
         if (!await _commands.run(message, agent: agent, by: by)) {
-          await _desk.reply(
+          await _desk.tell(
             message,
             _runtime.say('This command does not exist any more.'),
           );
@@ -437,7 +437,7 @@ final class Inbox {
   /// Trying again would fail again, and hold up everything behind [messages].
   Future<void> _giveUp(List<MessageReceived> messages) async {
     messages.forEach(_desk.markHandled);
-    await _desk.reply(
+    await _desk.tell(
       messages.last,
       _runtime.say('I cannot read this message.'),
     );

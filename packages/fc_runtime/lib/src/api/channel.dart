@@ -18,6 +18,7 @@ final class OutgoingMessage {
     this.isSilent = false,
     this.change,
     this.isApproved = false,
+    this.isByApp = false,
   });
 
   final DeliveryTarget target;
@@ -37,6 +38,11 @@ final class OutgoingMessage {
   /// rule or a setting of theirs, or when they set a routine up. Their own number
   /// writes without it only to people who may write to the agent.
   final bool isApproved;
+
+  /// Whether these are words of the app itself, such as what a command answers.
+  /// No agent has said them and nobody else wrote them, so no conversation is
+  /// told of them.
+  final bool isByApp;
 }
 
 /// What a channel said about a message.

@@ -176,6 +176,32 @@ void main() {
     expect(await read('Tell me more'), contains(untrustedOpening));
   });
 
+  group('a message of no conversation', () {
+    /// Sends the briefing without saying which conversation it is from.
+    Future<void> send({bool isByApp = false}) async {
+      clock.advance(const Duration(minutes: 5));
+      await phone.runtime.deliveries.enqueue(
+        OutgoingMessage(target: own, text: briefing, isByApp: isByApp),
+      );
+      await phone.until(() => phone.runtime.deliveries.open.isEmpty);
+      clock.advance(const Duration(minutes: 5));
+    }
+
+    test('can hold what strangers wrote', () async {
+      await send();
+      final text = await read('Tell me more');
+      expect(text, contains('Lisbon'));
+      expect(text, contains(untrustedOpening));
+    });
+
+    test('is left out when the app has said it, also after a crash', () async {
+      await send(isByApp: true);
+      await phone.crash();
+      phone.runtime.attachChannels(channels);
+      expect(await read('Tell me more'), isNot(contains('Sent to this chat')));
+    });
+  });
+
   group('what was said in a group is text of strangers', () {
     const ownerInGroup = Principal(
       id: 'telegram:7',
