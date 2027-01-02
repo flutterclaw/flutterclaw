@@ -1020,6 +1020,7 @@ copied to `.skills/<agent>/<name>/` of the workspace of the conversation (`skill
 `${HERMES_SKILL_DIR}`, `${CLAUDE_SKILL_DIR}`, `$SKILL_DIR` and `{baseDir}` in its text become that path. It is so with
 `skill_view`, with a skill as a command and with those of a routine. Loading it again makes the copy the same as the skill.
 It goes when the skill is deleted, turned off or blocked. Without commands the text stays as it is and says that the scripts need Linux.
+A routine is told which of its skills it has to do without.
 
 The skill `flutterclaw` tells where things are in the app, by the names of its pages (`test/words/app_skill_test.dart`
 compares them with the words of the app), and what to do when something does not work. While it is on, the index tells the

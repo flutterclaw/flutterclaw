@@ -7,6 +7,7 @@ import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
 
 import '../support/fixture.dart';
+import '../support/zip.dart';
 
 const DeliveryTarget _chat = DeliveryTarget(channel: 'telegram', chatId: '7');
 
@@ -95,6 +96,20 @@ void main() {
       expect(reload(job).nextRunAt, DateTime.utc(2027, 1, 4, 11));
       // The reply goes to the chat, so there is nothing to notify about.
       expect(f.host.notifier.visible, isEmpty);
+    });
+
+    test('says which of its skills it has to do without', () async {
+      for (final name in ['tea', 'milk']) {
+        await f.skills.write('default', name, skillText(name));
+      }
+      await f.skills.setEnabled('default', 'tea', enabled: false);
+      f.cron.start();
+      await create(hourly, skills: ['tea', 'milk']);
+      await pass(const Duration(hours: 1));
+      expect(
+        f.prompts.submitted.single.context,
+        contains('deleted, turned off or blocked: tea. Mention it'),
+      );
     });
 
     test('has its next time on disk before it starts', () async {

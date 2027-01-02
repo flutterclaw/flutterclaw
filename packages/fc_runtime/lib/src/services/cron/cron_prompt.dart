@@ -72,7 +72,8 @@ String cronContext({
       'It normally starts when something happens. This time somebody started it '
           'by hand, so there may be nothing new.',
     if (missingSkills.isNotEmpty)
-      'These skills of the job do not exist any more: '
+      'You do not have these skills of the job, which were deleted, turned '
+          'off or blocked: '
           '${missingSkills.join(', ')}. Mention it in one line.',
     if (others.isNotEmpty)
       'Some tools have other names than in the task: '

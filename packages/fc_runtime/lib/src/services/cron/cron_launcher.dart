@@ -131,8 +131,9 @@ final class CronLauncher {
     String text, {
     required bool goesOn,
   }) async {
-    final known = {
-      for (final skill in _kernel.skills.installed(job.agentId)) skill.name,
+    final usable = {
+      for (final skill in _kernel.skills.installed(job.agentId))
+        if (skill.isEnabled) skill.name,
     };
     final events = _kernel.store.cronEvents.ofRun(run.id);
     final timeZone = switch (job.schedule) {
@@ -177,7 +178,7 @@ final class CronLauncher {
                 isManual: run.isManual,
                 missingSkills: [
                   for (final name in job.skills)
-                    if (!known.contains(name)) name,
+                    if (!usable.contains(name)) name,
                 ],
                 timeZone: timeZone,
               ),
