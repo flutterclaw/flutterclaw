@@ -1389,11 +1389,11 @@ send(el, 'pointermove', true);
 send(el, 'mousemove', true);
 return {};
 }
-const around = { nav: 1, footer: 1, aside: 1, button: 1, select: 1, input: 1, textarea: 1, dialog: 1, iframe: 1, svg: 1, canvas: 1, video: 1, audio: 1, form: 1, label: 1 };
+const around = { nav: 1, footer: 1, aside: 1, button: 1, select: 2, input: 2, textarea: 2, dialog: 1, iframe: 2, svg: 2, canvas: 2, video: 2, audio: 2, form: 1, label: 1 };
 function article() {
 const root = args.ref ? byRef(args.ref) : mainPart();
 if (args.ref && !root) return { stale: true };
-const out = { text: '', list: '', isWhole: root === document.body };
+const out = { text: '', list: '', lastLink: '', isFlat: false, isWhole: root === document.body };
 if (root) read(root, out, true);
 return {
 text: out.text.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim(),
@@ -1417,11 +1417,52 @@ length = size;
 }
 return best && length > 200 && length > all * 0.15 ? best : document.body;
 }
+function addressOf(el) {
+if (el.localName !== 'a' || !el.hasAttribute('href')) return '';
+const address = '' + el.href;
+if (!/^https?:/.test(address) || address.length > 300) return '';
+try {
+new URL(address);
+} catch (_) {
+return '';
+}
+const mark = address.indexOf('#');
+if (mark >= 0 && !/^#[!/]/.test(address.slice(mark)) &&
+address.slice(0, mark) === ('' + el.ownerDocument.URL).split('#')[0]) return '';
+return address.replace(/\(/g, '%28').replace(/\)/g, '%29');
+}
+function link(at, out, start) {
+const all = out.text.slice(start);
+const words = all.trim();
+const address = words && addressOf(at);
+if (!address || address === out.lastLink) return false;
+out.lastLink = address;
+if (words === address) return false;
+const end = start + all.replace(/\s+$/, '').length;
+const isOneLine = words.indexOf('\n') < 0 && !/^(#+|-) /.test(words);
+out.text = isOneLine
+? out.text.slice(0, end - words.length) + '[' + words + '](' + address + ')' + out.text.slice(end)
+: out.text.slice(0, end) + ' <' + address + '>' + out.text.slice(end);
+return true;
+}
+function cellText(cell, out) {
+const words = squeeze(cell.innerText || '');
+if (!words || !cell.querySelector('a[href]')) return words;
+const inside = { text: '', list: '', lastLink: out.lastLink, isFlat: true, isWhole: false };
+eachChild(cell, (child) => read(child, inside, false));
+out.lastLink = inside.lastLink;
+return squeeze(inside.text);
+}
+function space(out) {
+if (out.text && !/\s$/.test(out.text)) out.text += ' ';
+}
 function block(out) {
-if (out.text && out.text.slice(-2) !== '\n\n') out.text += out.text.slice(-1) === '\n' ? '\n' : '\n\n';
+if (out.isFlat) space(out);
+else if (out.text && out.text.slice(-2) !== '\n\n') out.text += out.text.slice(-1) === '\n' ? '\n' : '\n\n';
 }
 function newLine(out) {
-if (out.text && out.text.slice(-1) !== '\n') out.text += '\n';
+if (out.isFlat) space(out);
+else if (out.text && out.text.slice(-1) !== '\n') out.text += '\n';
 }
 function read(at, out, isTop) {
 if (at.nodeType === 3) {
@@ -1432,7 +1473,7 @@ return;
 }
 if (at.nodeType !== 1) return;
 const tag = at.localName;
-if (silent[tag] || !isTop && around[tag] === 1 && !(tag === 'form' && out.isWhole)) return;
+if (silent[tag] || !isTop && around[tag] >= (out.isFlat ? 2 : 1) && !(tag === 'form' && out.isWhole)) return;
 if (tag === 'br') {
 newLine(out);
 return;
@@ -1441,9 +1482,15 @@ if (at.getAttribute('aria-hidden') === 'true') return;
 const style = styleOf(at);
 if (style.display === 'none' || style.visibility !== 'visible') return;
 const role = attribute(at, 'role');
-if (!isTop && (role === 'navigation' || role === 'button' || role === 'dialog' || role === 'complementary' || role === 'contentinfo')) return;
+if (!isTop && !out.isFlat && (role === 'navigation' || role === 'button' || role === 'dialog' || role === 'complementary' || role === 'contentinfo')) return;
+const start = out.text.length;
 const inside = () => eachChild(at, (child) => read(child, out, false));
-if (/^h[1-6]$/.test(tag)) {
+if (out.isFlat && tag !== 'img') {
+const isApart = !/^(inline|contents)/.test(style.display);
+if (isApart) space(out);
+inside();
+if (isApart) space(out);
+} else if (/^h[1-6]$/.test(tag)) {
 block(out);
 out.text += '######'.slice(0, +tag.charAt(1)) + ' ';
 inside();
@@ -1460,11 +1507,20 @@ newLine(out);
 block(out);
 out.text += '```\n' + at.innerText.replace(/\n+$/, '') + '\n```';
 block(out);
+if (!at.querySelector('code')) {
+const links = at.querySelectorAll('a[href]');
+for (let i = 0; i < links.length; i++) {
+const before = out.text.length;
+out.text += squeeze(links[i].innerText || '');
+if (link(links[i], out, before)) newLine(out); else out.text = out.text.slice(0, before);
+}
+block(out);
+}
 } else if (tag === 'tr') {
 newLine(out);
 let isFirst = true;
 for (let cell = at.firstElementChild; cell; cell = cell.nextElementSibling) {
-out.text += (isFirst ? '' : ' | ') + squeeze(cell.innerText || '');
+out.text += (isFirst ? '' : ' | ') + cellText(cell, out);
 isFirst = false;
 }
 newLine(out);
@@ -1481,6 +1537,7 @@ if (isBlock) newLine(out);
 inside();
 if (isBlock) newLine(out);
 }
+if (tag === 'a') link(at, out, start);
 }
 function beside() {
 const el = byRef(args.ref);

@@ -669,6 +669,10 @@ are left out, unless they hold the title, the article or more than half of the t
 result only says so when it is most of the page. The address of a link around a whole card stands at the heading of the card,
 each address stands once, and without what only counts visitors. A letter (`readLetter`) keeps all of its text and addresses.
 
+`browser_snapshot` with the view `text` writes Markdown with addresses too (`8_article.js`), also in the cells of tables. The outline
+has none, because it comes back with every step. Of several links in a row to the same page only the first has its address, and one around
+several blocks has it behind them. Left out are those that stay on the page, those above 300 characters and the links in code.
+
 The page of a video on YouTube has no text. `web_extract` takes title, channel, date, length, description and chapters from the
 data for its scripts (`fetchVideo`), and when YouTube refuses that page or asks for consent, title and channel from its official
 address for other sites, `/oembed`. The result always says that the words of the video were not read, so that no model sums it up

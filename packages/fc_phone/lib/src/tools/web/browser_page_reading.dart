@@ -107,10 +107,19 @@ extension PageReading on BrowserPage {
     return [
       _head(answer),
       '',
-      PageOutline(withoutCardNumbers(answer.str('text') ?? ''))
+      PageOutline(_withSafeLinks(withoutCardNumbers(answer.str('text') ?? '')))
           .part(offset: offset, more: more),
     ].join('\n');
   }
+
+  static final RegExp _writtenLink = RegExp(
+    r'(?<=\]\()https?:[^\s)]+(?=\))|(?<=<)https?:[^\s>]+(?=>)',
+  );
+
+  /// [text] with its addresses freed of keys. The words of a page stay as they
+  /// are, because much that is written there only looks like one.
+  static String _withSafeLinks(String text) =>
+      text.replaceAllMapped(_writtenLink, (match) => redactSecrets(match[0]!));
 
   /// The code of the page, broken into lines at its tags.
   Future<String> html({String? ref, int offset = 0}) async {

@@ -15,8 +15,9 @@ final class BrowserSnapshotTool extends BrowserTool {
   ToolDescriptor get _descriptor => BrowserTool._describe(
     'browser_snapshot',
     'The open page again: its outline with references, its main text for '
-        'reading, a picture of the visible part, its code, or the list of '
-        'what it has loaded.',
+        'reading with the addresses of links, a picture of the visible part, '
+        'its code, or the list of what it has loaded. Never make up an '
+        'address: view text has them.',
     schema({
       'view': choice(_views, 'Default outline'),
       'ref': string('Only this part, with lists in full. Not for requests'),
