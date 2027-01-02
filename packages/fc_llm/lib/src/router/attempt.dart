@@ -119,14 +119,24 @@ final class AttemptRunner {
     CancelToken connection,
   ) {
     final provider = call.provider;
-    final limit =
-        _seams.silenceLimit ??
-        silenceLimit(call.modelId, tokens: (request.body?.length ?? 0) ~/ 4);
-    final isOwn = provider.isLocal && _seams.silenceLimit == null;
+    final set = _seams.silenceLimit;
+    // About four bytes of a request are a token.
+    final tokens = (request.body?.length ?? 0) ~/ 4;
+    final limit = set ?? silenceLimit(call.modelId, tokens: tokens);
+    final isOwn = provider.isLocal && set == null;
     return SilenceWatch(
       name: provider.name,
       limit: limit,
-      first: isOwn && limit < ownServerLimit ? ownServerLimit : limit,
+      first: switch (set) {
+        final set? => set,
+        _ when isOwn => limit < ownServerLimit ? ownServerLimit : limit,
+        _ => firstEventLimit(
+          provider,
+          limit,
+          tokens: tokens,
+          effort: call.effort,
+        ),
+      },
       checkAfter: ownServerCheck,
       check: isOwn ? () => _look(call, connection) : null,
     );

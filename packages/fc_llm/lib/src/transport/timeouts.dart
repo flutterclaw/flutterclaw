@@ -1,3 +1,6 @@
+import '../model/request.dart';
+import '../provider/provider.dart';
+
 /// Models that stay silent for long while they think, by the seconds of
 /// silence that still are normal. Values from Hermes.
 const Map<int, List<String>> _patience = {
@@ -71,6 +74,32 @@ Duration silenceLimit(String modelId, {int tokens = 0}) {
     },
   );
   return usual > least ? usual : least;
+}
+
+/// How long the first event of an answer may take, when that is less than
+/// [silence]. The Responses API reports at once that it has begun, so that a
+/// connection which does not is dead, and a new one helps at once. Everybody
+/// else sends the first event only with the answer.
+Duration firstEventLimit(
+  ProviderConfig provider,
+  Duration silence, {
+  required int tokens,
+  ReasoningEffort? effort,
+}) {
+  if (provider.wire != WireFormat.openAiResponses ||
+      provider.isLocal ||
+      provider.isCustom) {
+    return silence;
+  }
+  final limit = Duration(
+    seconds: switch (effort) {
+      ReasoningEffort.high ||
+      ReasoningEffort.xhigh ||
+      ReasoningEffort.max => 300,
+      _ => tokens > 100000 ? 180 : 120,
+    },
+  );
+  return limit < silence ? limit : silence;
 }
 
 Duration _usualLimit(String modelId) {

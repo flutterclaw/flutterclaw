@@ -146,17 +146,19 @@ One state machine runs every turn, for every surface:
 A model that does not answer, is overloaded or gone, whose key is refused or whose credit is used up is
 replaced by the next one of `modelsFor`. A refusal of the content is an answer and changes nothing.
 
-Each model gets three quick attempts. When nobody is left to take over, a turn waits (`RetryPolicy`): as long as the provider
-says, up to ten minutes, and otherwise five more times after 15, 30, 60, 60 and 60 seconds. That is for limits, an overloaded
-or broken provider and one that says nothing. It is the same with the app open or not, and the chat shows when it goes
-on. What a turn can do without, such as a title or the summary by a model, does not wait. With several accounts only the last model is
-waited for.
+Each model gets three quick attempts, or two when it says nothing and another one could answer. When nobody is left to take over,
+a turn waits (`RetryPolicy`): as long as the provider says, up to ten minutes, and otherwise five more times after 15, 30, 60, 60
+and 60 seconds. That is for limits, an overloaded or broken provider and one that says nothing. It is the same with the app open
+or not, and the chat shows when it goes on. What a turn can do without, such as a title or the summary by a model, does not wait.
+With several accounts only the last model is waited for.
 
-A server may be silent for three minutes, and for up to ten when its model is known to think for long (`silenceLimit`). What counts is
-the next event of the answer. Other bytes, such as the comments of OpenRouter while a request waits for its turn, only say that the server is
-there: while they arrive the limit is four times as long, once for each request (`SilenceWatch`). A computer of one's own
-(`ProviderConfig.isLocal`: at home, or in a VPN such as Tailscale) first loads the model and reads the chat, so it has 15 minutes until the first event.
-After three minutes without a byte it gets one small `GET`, and when it cannot be reached any more, the request ends. After the 15 minutes the same
+A server may be silent for three minutes, and for up to ten when its model is known to think for long (`silenceLimit`). The
+Responses API of a company reports at once that it has begun, so its first event has only two minutes, three for a very long
+request and five with high effort (`firstEventLimit`). What counts is the next event of the answer. Other bytes, such as the
+comments of OpenRouter while a request waits for its turn, only say that the server is there: while they arrive the limit is four
+times as long, once for each request (`SilenceWatch`). A computer of one's own (`ProviderConfig.isLocal`: at home, or in a VPN
+such as Tailscale) first loads the model and reads the chat, so it has 15 minutes until the first event. After three minutes
+without a byte it gets one small `GET`, and when it cannot be reached any more, the request ends. After the 15 minutes the same
 server is not asked again.
 
 A key of OpenAI can be restricted. When it lacks only the Responses API (`Missing scopes: api.responses.write`), the same

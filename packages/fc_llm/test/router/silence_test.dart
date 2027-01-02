@@ -21,7 +21,10 @@ final class _SlowServer {
     required this.answer,
     bool isOwn = false,
     String model = 'model-a',
+    WireFormat wire = WireFormat.openAiChat,
     this.look,
+    this.standIn,
+    this.effort,
   }) : _model = ModelRef('one', model) {
     harness = time.zone(
       () => Harness(
@@ -33,7 +36,10 @@ final class _SlowServer {
             id: 'one',
             isCustom: isOwn,
             isLocal: isOwn,
+            wire: wire,
           ),
+          if (standIn != null)
+            providerAt(Uri.parse('https://two.test/v1'), id: 'two'),
         ],
         silenceLimit: null,
         clock: time.clock,
@@ -42,6 +48,7 @@ final class _SlowServer {
             looks.add(time.clock.elapsed());
             return look!();
           }
+          if (request.url.host == 'two.test') return _stream(standIn!);
           asked.add(time.clock.elapsed());
           return answer();
         }),
@@ -53,6 +60,10 @@ final class _SlowServer {
   final VirtualTime time = VirtualTime();
   final Future<http.StreamedResponse> Function() answer;
   final Future<http.StreamedResponse> Function()? look;
+
+  /// What the model of another account says.
+  final Stream<String>? standIn;
+  final ReasoningEffort? effort;
   final ModelRef _model;
   late final Harness harness;
 
@@ -68,10 +79,18 @@ final class _SlowServer {
 
   Future<void> run({CancelToken? cancel}) async {
     time.zone(() {
-      harness.run(ask([_model], cancel: cancel)).then((result) {
-        outcome = result;
-        _ended = time.clock.elapsed();
-      });
+      harness
+          .run(
+            ask(
+              [_model, if (standIn != null) const ModelRef('two', 'model-b')],
+              cancel: cancel,
+              effort: effort,
+            ),
+          )
+          .then((result) {
+            outcome = result;
+            _ended = time.clock.elapsed();
+          });
     });
     await time.pass(const Duration(hours: 3));
   }
@@ -244,5 +263,81 @@ void main() {
       expect(server.ended, _minute * 5);
       expect(server.asked, hasLength(1));
     });
+  });
+
+  group('a service that always tells at once that it has begun', () {
+    Future<http.StreamedResponse> silent() =>
+        _stream(Stream.fromFuture(Completer<String>().future));
+
+    test('is left soon when it does not', () async {
+      final server = _SlowServer(
+        model: 'gpt-6.2-sol',
+        wire: WireFormat.openAiResponses,
+        answer: silent,
+        standIn: Stream.value(chatAnswer('From the other account.')),
+      );
+      await server.run();
+      expect(server.outcome!.text, 'From the other account.');
+      // One more try, because the next connection nearly always works.
+      expect(server.asked, hasLength(2));
+      expect(server.ended, lessThan(_minute * 5));
+    });
+
+    test('has more time when it is to think hard', () async {
+      final server = _SlowServer(
+        model: 'gpt-6.2-sol',
+        wire: WireFormat.openAiResponses,
+        answer: silent,
+        effort: ReasoningEffort.high,
+      );
+      await server.run();
+      expect(server.asked[1], greaterThanOrEqualTo(_minute * 5));
+      expect(server.asked[1], lessThan(_minute * 6));
+    });
+
+    test('may think for long once it has begun', () async {
+      final events = [
+        for (final event in responsesEvents) sse([event]),
+      ];
+      final server = _SlowServer(
+        model: 'gpt-6.2-sol',
+        wire: WireFormat.openAiResponses,
+        answer: () => _stream(() async* {
+          yield events.first;
+          await Future<void>.delayed(_second * 590);
+          yield events.skip(1).join();
+        }()),
+      );
+      await server.run();
+      expect(server.outcome!.errors, isEmpty);
+      expect(server.asked, hasLength(1));
+    });
+
+    test('may be a server of one\'s own, which is not hurried', () async {
+      final server = _SlowServer(
+        model: 'gpt-oss',
+        isOwn: true,
+        wire: WireFormat.openAiResponses,
+        look: silent,
+        answer: () async {
+          await Future<void>.delayed(_minute * 10);
+          return _stream(Stream.value(sse(responsesEvents)));
+        },
+      );
+      await server.run();
+      expect(server.outcome!.errors, isEmpty);
+      expect(server.asked, hasLength(1));
+    });
+  });
+
+  test('a server that is silent for long is asked twice when somebody else '
+      'can answer', () async {
+    final server = _SlowServer(
+      answer: () => Completer<http.StreamedResponse>().future,
+      standIn: Stream.value(chatAnswer('From the other account.')),
+    );
+    await server.run();
+    expect(server.outcome!.text, 'From the other account.');
+    expect(server.asked, hasLength(2));
   });
 }

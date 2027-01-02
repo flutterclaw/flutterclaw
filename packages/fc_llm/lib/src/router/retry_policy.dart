@@ -154,7 +154,11 @@ final class RetryPolicy {
     Recovery repeat() {
       final failures = ++progress.transientFailures;
       final stated = error.retryAfter;
-      if (failures < maxAttempts) {
+      // Each silence costs minutes, which somebody else needs for the answer.
+      final quick = error.failure == LlmFailure.timeout && hasOtherModel
+          ? maxAttempts - 1
+          : maxAttempts;
+      if (failures < quick) {
         final wait = stated ?? backoff.delayFor(failures);
         return wait > (isPatient ? maxPatience : limit)
             ? const NextModel()
