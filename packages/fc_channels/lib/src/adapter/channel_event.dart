@@ -285,6 +285,56 @@ final class MessageReceived extends ChannelEvent {
   );
 }
 
+/// The sender changed the words of a message that they had sent.
+final class MessageEdited extends ChannelEvent {
+  const MessageEdited({
+    required super.id,
+    required super.chat,
+    required super.sender,
+    required super.at,
+    required this.originalId,
+    required this.text,
+    this.messageId,
+    this.isForUs = true,
+  });
+
+  /// [MessageReceived.id] of the message. The event has an id of its own, and
+  /// the next change another one.
+  final String originalId;
+
+  /// See [MessageReceived.messageId], which stays the same.
+  final String? messageId;
+
+  /// What it says now, like [MessageReceived.text].
+  final String text;
+
+  /// Whether it addresses the bot as it is now.
+  final bool isForUs;
+
+  @override
+  MessageEdited inChat(ChatRef chat) => MessageEdited(
+    id: id,
+    chat: chat,
+    sender: sender,
+    at: at,
+    originalId: originalId,
+    text: text,
+    messageId: messageId,
+    isForUs: isForUs,
+  );
+
+  /// The new words as a message of their own.
+  MessageReceived get asMessage => MessageReceived(
+    id: id,
+    chat: chat,
+    sender: sender,
+    at: at,
+    messageId: messageId,
+    text: text,
+    isForUs: isForUs,
+  );
+}
+
 /// The user tapped a button of an earlier question.
 final class ButtonPressed extends ChannelEvent {
   const ButtonPressed({

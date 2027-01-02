@@ -86,6 +86,8 @@ final class TelegramUpdates {
   ChannelEvent? _event(JsonMap update) {
     final message = update.object('message');
     if (message != null) return _message(update, message);
+    final edited = update.object('edited_message');
+    if (edited != null) return _edit(update, edited);
     final callback = update.object('callback_query');
     if (callback != null) return _callback(callback);
     final stopped = update.object('stopped_message_generation');
@@ -93,7 +95,27 @@ final class TelegramUpdates {
     return null;
   }
 
-  ChannelEvent? _message(JsonMap update, JsonMap message) {
+  /// Telegram sends the whole message again, also when only a link in it got a
+  /// preview. A live location comes with every step that somebody takes.
+  ChannelEvent? _edit(JsonMap update, JsonMap message) {
+    if (message.object('location') != null) return null;
+    final now = _message(update, message);
+    if (now == null || now.messageId == null || now.forwarded.isNotEmpty) {
+      return null;
+    }
+    return MessageEdited(
+      id: '${now.id}:u${update.integer('update_id')}',
+      chat: now.chat,
+      sender: now.sender,
+      at: _date(message.integer('edit_date')),
+      originalId: now.id,
+      messageId: now.messageId,
+      text: now.text,
+      isForUs: now.isForUs,
+    );
+  }
+
+  MessageReceived? _message(JsonMap update, JsonMap message) {
     final chat = message.object('chat');
     final chatId = chat?.integer('id');
     if (chat == null || chatId == null) return null;

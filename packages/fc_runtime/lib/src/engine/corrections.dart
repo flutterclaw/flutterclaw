@@ -62,7 +62,7 @@ MessageDraft noteRow(TurnNote note, {required String turnId}) => MessageDraft(
   role: 'user',
   at: note.at,
   text: note.text,
-  apiText: steerEnvelope(note.text),
+  apiText: steerEnvelope([?note.about, note.text].join('\n')),
   displayKind: DisplayKind.steer,
   turnId: turnId,
   submissionId: note.submissionId,

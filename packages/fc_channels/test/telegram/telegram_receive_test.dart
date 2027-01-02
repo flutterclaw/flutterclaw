@@ -196,6 +196,7 @@ void main() {
       final sent = jsonDecode(utf8.decode(server.of('getUpdates').first.body));
       expect((sent as Map<String, Object?>)['allowed_updates'], [
         'message',
+        'edited_message',
         'callback_query',
         'stopped_message_generation',
       ]);

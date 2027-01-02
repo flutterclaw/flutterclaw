@@ -310,7 +310,14 @@ abstract interface class PromptService {
   /// this completes with true. With false nothing happened, and it is for
   /// [submit]: no such turn runs, it asks for something, or other messages of
   /// this person wait.
-  Future<bool> correct(PromptSubmission prompt, {required Principal by});
+  ///
+  /// The model reads [about] before the text, such as what the text replaces. A
+  /// prompt has that in its context, which a note has no room for.
+  Future<bool> correct(
+    PromptSubmission prompt, {
+    required Principal by,
+    String? about,
+  });
 
   /// Drops the answer being written, but keeps finished tool results, and goes
   /// on with [text].

@@ -18,6 +18,7 @@ import 'event_memory.dart';
 import 'inbox.dart';
 import 'known_account.dart';
 import 'known_people.dart';
+import 'last_words.dart';
 import 'old_chats.dart';
 import 'open_adapter.dart';
 import 'overheard.dart';
@@ -46,6 +47,7 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
         onChanged: _env.onChanged,
       ),
       _memory = EventMemory(_env.runtime.storage, kind.id),
+      _lastWords = LastWords(_env.runtime.storage, kind.id, _env.clock),
       _memo = ChannelMemo(_env.runtime.storage, kind.id);
 
   final ChannelKind kind;
@@ -53,6 +55,7 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
   final ChannelConfig config;
   final SenderDesk strangers;
   final EventMemory _memory;
+  final LastWords _lastWords;
   final ChannelMemo _memo;
   late final ChannelNames _names = ChannelNames(
     _env.runtime.storage,
@@ -123,6 +126,7 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
         }
       },
     ),
+    lastWords: _lastWords,
     strangers: strangers,
     ownerLink: _ownerLink,
     // Whose name is only kept now that the settings name them.
@@ -448,6 +452,7 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
     if (_account.isOther(account)) {
       _memo.clear();
       _memory.clear();
+      _lastWords.clear();
       strangers.clear();
       _ownerLink.clear();
       _brake.clear();

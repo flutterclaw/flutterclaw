@@ -418,5 +418,52 @@ void main() {
       expect(stop.chat.id, '7');
       expect(stop.sender.id, '7');
     });
+
+    test('a changed message names the one that it replaces', () async {
+      JsonMap changed(int update, JsonMap message) => {
+        'update_id': update,
+        'edited_message': {
+          ...message.object('message')!,
+          'edit_date': 1790000000,
+        },
+      };
+      server
+        ..push(changed(21, message(20, text: 'At 9')))
+        ..push(
+          changed(
+            22,
+            message(
+              20,
+              chat: groupChat(-100500),
+              text: '@claw_bot at 9',
+              extra: {
+                'entities': [entity('mention', 0, 9)],
+              },
+            ),
+          ),
+        )
+        ..push(changed(23, message(20, chat: groupChat(-100500), text: 'No')))
+        // Each step of somebody who shares where they are.
+        ..push(
+          changed(
+            24,
+            message(
+              20,
+              extra: {
+                'location': {'latitude': 1, 'longitude': 2, 'live_period': 60},
+              },
+            ),
+          ),
+        );
+      await adapterFor(server).sync(link, CancelToken());
+      final [alone, toUs, toOthers] = link.events.cast<MessageEdited>();
+      expect(alone.id, '7:20:u21');
+      expect(alone.originalId, '7:20');
+      expect(alone.messageId, '20');
+      expect(alone.text, 'At 9');
+      expect(alone.at, dateTimeFromEpochSeconds(1790000000));
+      expect((toUs.text, toUs.isForUs), ('at 9', true));
+      expect(toOthers.isForUs, isFalse);
+    });
   });
 }

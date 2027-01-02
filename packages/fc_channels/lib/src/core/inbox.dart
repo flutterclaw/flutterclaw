@@ -12,6 +12,7 @@ import 'chat_commands.dart';
 import 'chat_origin.dart';
 import 'file_intake.dart';
 import 'keyed_mutex.dart';
+import 'last_words.dart';
 import 'old_chats.dart';
 import 'outlets.dart';
 import 'owner_link.dart';
@@ -27,6 +28,10 @@ import 'work_guard.dart';
 
 final Logger _log = Logger('fc.channels.inbox');
 
+/// How long after it was written a message can still be corrected once the agent
+/// has answered it. Each correction costs an answer.
+const Duration _correctable = Duration(minutes: 15);
+
 /// Decides what becomes of everything that arrives on one channel.
 ///
 /// Within a chat everything happens in the order of arrival. [receive]
@@ -36,6 +41,7 @@ final class Inbox {
   Inbox(
     this._runtime, {
     required this._desk,
+    required this._lastWords,
     required this._strangers,
     required this._ownerLink,
     required this._onOwner,
@@ -55,6 +61,7 @@ final class Inbox {
 
   final ClawRuntime _runtime;
   final PromptDesk _desk;
+  final LastWords _lastWords;
   final SenderDesk _strangers;
   final OwnerLink _ownerLink;
 
@@ -282,6 +289,8 @@ final class Inbox {
       return;
     }
     final by = principalOf(_channel, event.sender, event.chat.kind, rules);
+    // Until it turns out to be for the agent, and no command and no answer.
+    if (event is MessageReceived) _lastWords.forget(event);
     switch (event) {
       case StopRequested():
         _desk.markHandled(event);
@@ -302,6 +311,8 @@ final class Inbox {
           () => _commands.drop(event.chat, agent: agent),
           stopsDownloads: true,
         );
+      case MessageEdited():
+        await _correct(event, agent: agent, by: by, rules: rules);
       case MessageReceived() when _isTooMuch(event, rules):
         _desk.markHandled(event);
       case MessageReceived() when ChatCommands.isCommand(event):
@@ -324,18 +335,10 @@ final class Inbox {
           );
         }
         if (_isAnswer(event) && await _answer(event)) return;
-        if (_isPlain(event) &&
-            isPlainStop(event.text, language: _runtime.say.language) &&
-            _commands.isWorkingFor(event, agent: agent, by: by)) {
+        if (_meansStop(event, agent: agent, by: by)) {
           return _command(event.saying('/stop'), agent: agent, by: by);
         }
-        if (_questions.approvals.reminder(event, channel: _channel, by: by)
-            case final text?) {
-          _inBackground(
-            'The owner was not reminded',
-            () => _desk.tell(event, text),
-          );
-        }
+        _remind(event, by);
         if (_questions.isWaitingFor(event, channel: _channel)) {
           _inBackground(
             'A question stays open',
@@ -345,6 +348,64 @@ final class Inbox {
         _tellRoutines(event);
         await _collect(event);
     }
+  }
+
+  void _remind(MessageReceived message, Principal by) {
+    final text = _questions.approvals.reminder(
+      message,
+      channel: _channel,
+      by: by,
+    );
+    if (text == null) return;
+    _inBackground(
+      'The owner was not reminded',
+      () => _desk.tell(message, text),
+    );
+  }
+
+  bool _meansStop(
+    MessageReceived message, {
+    required AgentProfile agent,
+    required Principal by,
+  }) =>
+      _isPlain(message) &&
+      isPlainStop(message.text, language: _runtime.say.language) &&
+      _commands.isWorkingFor(message, agent: agent, by: by);
+
+  /// Takes up the new words of a message. That is done for the last one that its
+  /// sender wrote to the agent, and never counts as the answer to a question:
+  /// what was asked may have come after the message.
+  Future<void> _correct(
+    MessageEdited edit, {
+    required AgentProfile agent,
+    required Principal by,
+    required ChannelRules rules,
+  }) async {
+    final message = edit.asMessage;
+    final said = _lastWords.changedBy(edit);
+    if (said == null ||
+        _isTooMuch(message, rules) ||
+        edit.at.difference(said.at) > _correctable &&
+            !_commands.isWorkingFor(message, agent: agent, by: by)) {
+      return _desk.markHandled(edit);
+    }
+    final command = ChatCommands.isCommand(message)
+        ? message
+        : _meansStop(message, agent: agent, by: by)
+        ? message.saying('/stop')
+        : null;
+    if (command != null) {
+      // Another change of it must not run it again.
+      _lastWords.forget(message);
+      return _command(command, agent: agent, by: by);
+    }
+    if (_batcher.correct(edit) case final stored?) {
+      _lastWords.correct(edit);
+      await stored;
+      return _desk.markHandled(edit);
+    }
+    _remind(message, by);
+    await _guard.during(() => _admit([message], corrects: (edit, said)));
   }
 
   /// A routine may wait for [message]. It hears only of people who may write
@@ -440,23 +501,45 @@ final class Inbox {
 
   Future<void> _collect(MessageReceived message) async {
     if (message.shownText.isEmpty && message.files.isEmpty) return;
+    // Behind its caption, the rest of an album has nothing to correct.
+    if (!ChatCommands.isCommand(message) &&
+        (message.text.trim().isNotEmpty || !_batcher.isContinuedBy(message))) {
+      _lastWords.note(message);
+    }
     await _guard.during(() => _batcher.add(message));
   }
 
-  /// Turns [messages] into one prompt.
-  Future<void> _admit(List<MessageReceived> messages) {
+  /// Turns [messages] into one prompt. With [corrects] they are only what an edit
+  /// says, and it has what was said before.
+  Future<void> _admit(
+    List<MessageReceived> messages, {
+    (MessageEdited, Said)? corrects,
+  }) {
     // Now, because they may write more before this is on disk.
     final placed = _talks.begin(messages, _rules());
-    return _chats.run(keyOf(placed.last.chat), () => _submit(placed));
+    return _chats.run(
+      keyOf(placed.last.chat),
+      () => _submit(placed, corrects: corrects),
+    );
   }
 
-  Future<void> _submit(List<MessageReceived> messages) async {
+  Future<void> _submit(
+    List<MessageReceived> messages, {
+    (MessageEdited, Said)? corrects,
+  }) async {
     final connection = _connection;
     final left = [
       for (final message in messages)
         if (!_desk.isHandled(message)) message,
     ];
     if (left.isEmpty) return;
+    final edit = corrects?.$1;
+    // Another edit with the same words may have been first.
+    if (edit != null && _lastWords.isSaid(edit)) return _desk.markHandled(edit);
+    // Its sender may have gone on writing since then.
+    final before = edit == null
+        ? null
+        : _lastWords.changedBy(edit) ?? corrects?.$2;
     final MessageReceived(:chat, :sender) = left.last;
     final key = keyOf(chat);
     final rules = _rules();
@@ -492,7 +575,9 @@ final class Inbox {
         isWrittenToOwner: rules.isOwnersAccount && !rules.isOwner(sender),
         cancel: downloads,
         mayCorrect: left.every(_isPlain),
+        corrected: before?.text,
       );
+      if (edit != null) _lastWords.correct(edit);
     } on CancelledException {
       connection.throwIfCancelled();
       // The sender wrote /stop while the files or the thread were on their

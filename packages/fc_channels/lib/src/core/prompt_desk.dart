@@ -84,6 +84,8 @@ final class PromptDesk {
   /// this person here. See [PromptService.correct]. Not if they are late: a note
   /// cannot say so.
   ///
+  /// [corrected] is what a message said that the only one of [messages] replaces.
+  ///
   /// The messages are noted as parts of the prompt before that, so none of them
   /// can come back as a prompt of its own. The id names all of them: when the
   /// process ends in between and only some are repeated, the prompt made of
@@ -102,6 +104,7 @@ final class PromptDesk {
     bool isWrittenToOwner = false,
     CancelToken? cancel,
     bool mayCorrect = false,
+    String? corrected,
   }) async {
     final now = _clock.now();
     final last = messages.last;
@@ -176,6 +179,7 @@ final class PromptDesk {
           missingFiles: missingFiles,
           isWrittenToOwner: isWrittenToOwner,
           isFollowUp: messages.every((message) => message.isFollowUp),
+          corrected: corrected,
         ),
         externalId: last.messageId ?? last.id,
         authorName: isGroup ? shortLabel(last.sender) : null,
@@ -183,7 +187,11 @@ final class PromptDesk {
       );
       if (mayCorrect &&
           !messages.any((message) => isLate(message, now)) &&
-          await _runtime.prompts.correct(prompt, by: by)) {
+          await _runtime.prompts.correct(
+            prompt,
+            by: by,
+            about: corrected == null ? null : correctionOf(corrected),
+          )) {
         // A note leaves no prompt behind by which it could be found for ever.
         messages.forEach(markHandled);
       } else {

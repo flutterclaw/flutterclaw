@@ -93,7 +93,11 @@ Access _inGroup(
   GroupRules? group,
   String? agentName,
 ) {
-  final isForUs = event is! MessageReceived || event.isForUs;
+  final (isForUs, text) = switch (event) {
+    MessageReceived(:final isForUs, :final text) ||
+    MessageEdited(:final isForUs, :final text) => (isForUs, text),
+    _ => (true, ''),
+  };
   if (group == null) {
     if (rules.isOwnersAccount || !isForUs) return Access.drop;
     // Whoever may write to the agent may do so here, with what a group gets.
@@ -105,7 +109,6 @@ Access _inGroup(
     return Access.drop;
   }
   if (isForUs || !group.needsMention) return Access.run;
-  return agentName != null && callsByName(event.text, agentName)
-      ? Access.run
-      : Access.contextOnly;
+  if (agentName != null && callsByName(text, agentName)) return Access.run;
+  return event is MessageReceived ? Access.contextOnly : Access.drop;
 }

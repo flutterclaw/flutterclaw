@@ -375,7 +375,11 @@ final class LocalPrompts implements PromptService, TurnHost {
   }) async => _note(sessionId, text, by: by, generation: generation);
 
   @override
-  Future<bool> correct(PromptSubmission prompt, {required Principal by}) async {
+  Future<bool> correct(
+    PromptSubmission prompt, {
+    required Principal by,
+    String? about,
+  }) async {
     final store = _kernel.store;
     final sessionId = store.sessions.resolve(prompt.sessionId);
     final turn = _scheduler.turnOf(sessionId);
@@ -393,6 +397,7 @@ final class LocalPrompts implements PromptService, TurnHost {
           at: _kernel.now,
           submissionId: prompt.submissionId,
           prompt: prompt,
+          about: about,
         ),
       ),
     );

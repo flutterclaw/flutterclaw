@@ -399,7 +399,9 @@ a computer, offer neither.
   person waits, because the order would turn around. Nothing is broken off, so there is no pause at the start of a turn
   as in Hermes, where the message would drop the answer. The note is on disk with the whole prompt it was made of. It
   becomes that prompt, ahead of the queue, when the turn ends without reading it: with its answer, a failure, a stop, the
-  end of the app, or as `unknown` after a crash. `/queue` waits on purpose.
+  end of the app, or as `unknown` after a crash. `/queue` waits on purpose. A message that its sender edits (Telegram)
+  takes the same way, or becomes a new prompt once the turn is over, and the model is told what it said before. That counts for
+  the last message somebody wrote to the agent (`last_words.dart`), never for a command or an answer to a question.
 - **Redirect** drops the answer being written and continues with the note.
 
 ### Goals

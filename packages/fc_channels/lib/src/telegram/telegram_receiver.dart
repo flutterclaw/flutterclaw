@@ -14,6 +14,7 @@ final _log = Logger('fc.channels.telegram');
 
 const _updateTypes = [
   'message',
+  'edited_message',
   'callback_query',
   'stopped_message_generation',
 ];

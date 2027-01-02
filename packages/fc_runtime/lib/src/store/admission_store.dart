@@ -41,6 +41,7 @@ final class TurnNote {
     required this.at,
     this.submissionId,
     this.prompt,
+    this.about,
   });
 
   /// See [SteerReceipt.submissionId]. Null for notes nobody waits to see.
@@ -52,6 +53,9 @@ final class TurnNote {
   /// What the note becomes when the turn ends without reading it. Null for one
   /// that was nothing but a note, whose answer goes where that of the turn goes.
   final PromptSubmission? prompt;
+
+  /// What the model reads before the text, which people do not see.
+  final String? about;
 }
 
 /// A tool call that began.
@@ -456,6 +460,7 @@ WHERE status = 'queued' AND admission_id = ?''',
                 ),
                 null => null,
               },
+              about: json.str('about'),
             ),
     ];
   }
@@ -476,6 +481,7 @@ WHERE status = 'queued' AND admission_id = ?''',
               'by': principalToJson(note.by),
               'at': note.at.epochSeconds,
               'submission_id': ?note.submissionId,
+              'about': ?note.about,
               if (note.prompt case final prompt?) ...{
                 'session_id': prompt.sessionId,
                 'prompt': _codec.submissionToJson(prompt),

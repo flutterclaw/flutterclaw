@@ -55,6 +55,21 @@ final class Batcher {
     return batch.done.future;
   }
 
+  /// Gives the message that [edit] is about its new words, if it still waits.
+  /// Completes like [add] does for it. Null when it is not here.
+  Future<void>? correct(MessageEdited edit) {
+    final batch = _open[keyOf(edit.chat)];
+    if (batch == null || batch.messages.first.sender.id != edit.sender.id) {
+      return null;
+    }
+    final index = batch.messages.indexWhere(
+      (message) => message.id == edit.originalId,
+    );
+    if (index < 0) return null;
+    batch.messages[index] = batch.messages[index].saying(edit.text);
+    return batch.done.future;
+  }
+
   /// Whether [message] follows another one of the same person that still waits.
   bool isContinuedBy(MessageReceived message) =>
       _open[keyOf(message.chat)]?.messages.last.sender.id == message.sender.id;

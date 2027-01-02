@@ -37,7 +37,8 @@ bool isLate(MessageReceived message, DateTime now) =>
 /// [isWrittenToOwner] says that somebody else wrote to the account that the owner
 /// uses themselves. [isFollowUp] says that nothing in it shows whom it is meant
 /// for. [quotedFiles] has the files of each message that is answered, by its id.
-/// [timeZone] is where the owner is.
+/// [corrected] is what the message said before its sender changed it. [timeZone]
+/// is where the owner is.
 String promptFacts({
   required String channelName,
   required List<MessageReceived> messages,
@@ -50,6 +51,7 @@ String promptFacts({
   List<String> missingFiles = const [],
   bool isWrittenToOwner = false,
   bool isFollowUp = false,
+  String? corrected,
 }) {
   final MessageReceived(:chat, :sender) = messages.last;
   final isGroup = chat.kind == ChatKind.group;
@@ -67,6 +69,7 @@ String promptFacts({
     if (chat.title?.trim() case final title? when title.isNotEmpty)
       '${isGroup ? 'Group' : 'Chat'}: ${_line(title)}',
     ?inThread.bySender,
+    if (corrected != null) correctionOf(corrected),
     if (forwarded.isEmpty) ?missing,
     for (final (:isTrusted, :text) in quotes)
       if (isTrusted) text,
@@ -114,6 +117,18 @@ String promptFacts({
       wrapUntrusted(untrusted.join('\n'), source: channelName),
   ].join('\n');
 }
+
+/// Says that a message only changes one that is known, which said [before].
+String correctionOf(String before) => [
+  'They changed the words of a message that they had sent to you before. What '
+      'follows is the whole message as it is now. It takes the place of the old '
+      'one and is no second request, so put right what you did because of the '
+      'old words. Before, it ',
+  if (before.trim().isEmpty)
+    'had no text.'
+  else
+    'said:\n${_indent(shorten(before.trim(), _quoteLength))}',
+].join();
 
 /// What the [messages] answer. Each answer is named with its question: two of
 /// them can say "Yes", and to different ones.

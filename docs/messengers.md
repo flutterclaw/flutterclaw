@@ -207,6 +207,11 @@ Photos, files, voice notes, forwarded messages and replies to a certain message 
 you write after them, or while it waits for your permission. It answers all of that together. Write `/queue` and your
 text when something should wait on purpose. In a group everything waits, and `/stop` is the way to stop it.
 
+In Telegram you can also change a message instead of writing another one: your agent takes up the new words and knows the old ones.
+This works for the last message you wrote to it, for 15 minutes, or longer while it still works for you. In a group the
+message has to address it. A changed message never counts as your answer to a question, and a command never runs again. In
+other messengers, write what should be different.
+
 Your message gets an 👀 as soon as the agent has taken it on. What the agent writes before it uses a tool stays in the
 chat, without a sound, so that a long task can be followed. **Show what it is doing** on the page of the messenger turns
 both off. On WhatsApp other people get the 👀 only with **Show what it has read**.
