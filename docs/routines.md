@@ -121,7 +121,7 @@ reached its limit: then it goes on by itself.
 | When an email comes | Tell me about this email only if it is important: from a person I know, about money, or with a date I must not miss. One line for each. Otherwise reply with exactly [SILENT]. |
 | When a web page changes | Tell me in one or two sentences what changed on this page. For a price, say the old one and the new one. |
 
-The answer `[SILENT]` sends nothing. Use it for checks that should speak up only when there is something to say.
+The answer `[SILENT]` sends nothing, also when the agent adds a short remark to it. The remark stands in the history of the routine. Use it for checks that should speak up only when there is something to say.
 
 Cron expressions have five parts: minute, hour, day, month and weekday. `30 7 * * 1-5` is weekdays at 07:30.
 

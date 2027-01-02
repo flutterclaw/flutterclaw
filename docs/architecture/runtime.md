@@ -935,7 +935,7 @@ request names its conversation in `x-opencode-session`, which OpenCode demands. 
 ## Routines
 
 A job runs in a session of its own and its last answer is what gets delivered; an
-answer of `[SILENT]` delivers nothing. The next run is stored *before* the
+answer of `[SILENT]` [delivers nothing](#nothing-to-say). The next run is stored *before* the
 current one starts, so a crash can lose a run but never repeats one. Runs missed
 while the phone was off or almost empty become a single one. When five regular runs in
 a row fail, the job is paused and the user is told. See [what happens after a failure](#after-a-failure).
@@ -959,6 +959,23 @@ also while the app is on the screen, unless the chat of that run is: a routine e
 for, and that `notify` is not to be called for the result. Version 1 told its agent to end every scheduled task with a call of
 `send_notification`, and there would be two notifications for each run. So that name is not among the new ones then. Where the result
 goes to a messenger it is, because version 1 sent both there too.
+
+### Nothing to say
+
+`[SILENT]` is the sign of an agent that has nothing to say, and `engine/silence.dart` is the only place that reads it. Models dress
+it up, so what counts depends on what is lost when too much is taken for silence:
+
+| Where | What is silent |
+|---|---|
+| A chat in which the sign was not offered | The sign alone, letter for letter |
+| Groups and strangers | The sign alone, also in code, bold or small letters, with a full stop, or as `NO_REPLY`. One in the last line is cut off and the rest is delivered |
+| News of background work in a chat | The same, and an answer that opens with the sign and adds a few words |
+| Runs of routines | Also an answer with the sign alone on its first or last line, and one that is nothing but the sign with one wrong letter or without its end |
+
+When 300 characters or more follow the sign, they are a report and are delivered without it. `[CRON_FAILURE]` at the beginning wins.
+What a routine held back stays readable in its chat and its history, and the next run does not take it for told. While an answer
+streams, a beginning or a last line that can still become the sign waits, because text that was shown is never taken back. Files
+that the agent attached in a chat are sent even when it says nothing.
 
 ### The heartbeat
 

@@ -3,6 +3,7 @@ import 'package:meta/meta.dart';
 
 import '../../api/cron.dart';
 import '../../api/session.dart';
+import '../../engine/silence.dart';
 import '../../kernel/kernel.dart';
 import '../../tools/pipeline/arguments.dart';
 import '../../tools/pipeline/untrusted.dart';
@@ -38,7 +39,8 @@ final class EarlierRuns {
         if (run.sessionId case final id?)
           for (final call in kernel.store.transcript.doneCalls(id, _telling))
             _wordsOf(call),
-        ?run.summary,
+        // What a silent run held back was not told.
+        if (run.status != CronResult.silent) ?_saidIn(run.summary),
       ].where((part) => part.isNotEmpty).join('\n');
       if (text.isEmpty) continue;
       told.add((
@@ -131,10 +133,9 @@ final class EarlierRuns {
     MessageRecord? answer;
     void end() {
       if (answer case final last?) {
-        final said = last.text.trim();
         final text = [
           ...calls,
-          if (!said.startsWith('[SILENT]')) said,
+          ?_saidIn(last.text),
         ].where((part) => part.isNotEmpty).join('\n');
         if (text.isNotEmpty) told.add((at: last.at, text: text));
       }
@@ -152,6 +153,14 @@ final class EarlierRuns {
     }
     end();
     return told.reversed.toList();
+  }
+
+  /// What of [answer] the user was told. Null when it was silence, which older
+  /// versions of the app did not always notice.
+  static String? _saidIn(String? answer) {
+    if (answer == null) return null;
+    final heard = readSilence(answer, SilenceRule.unattended);
+    return heard.isSilent ? null : heard.text.trim();
   }
 
   static String _wordsOf(ToolCallPart call) {

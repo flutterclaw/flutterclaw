@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fc_client/fc_client.dart';
+import 'package:fc_runtime/fc_runtime.dart' show SilenceRule, readSilence;
 
 /// What the chat of a run tells about it.
 final class RunReport {
@@ -40,9 +41,6 @@ final class RunReport {
       ],
   ];
 
-  /// What an agent answers when there is nothing to tell. Nobody gets it.
-  static const String silence = '[SILENT]';
-
   /// The last thing the agent said.
   final AgentReply? answer;
 
@@ -66,7 +64,11 @@ final class RunReport {
   /// False when the chat could not be read.
   final bool isRead;
 
-  bool get isSilent => answer?.text.trim() == silence;
+  /// Whether the agent had nothing to tell. Nobody got this answer.
+  bool get isSilent => isSilence(answer?.text ?? '');
+
+  static bool isSilence(String answer) =>
+      readSilence(answer, SilenceRule.unattended).isSilent;
 
   /// Whether the agent itself said that it did not get the task done.
   bool get saidItFailed => saysItFailed(answer?.text ?? '');

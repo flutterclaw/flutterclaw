@@ -15,6 +15,7 @@ import 'history.dart';
 import 'model_call.dart';
 import 'parts.dart';
 import 'refused_files.dart';
+import 'silence.dart';
 import 'texts.dart';
 import 'thinking/asked_effort.dart';
 import 'turn.dart';
@@ -128,8 +129,9 @@ final class ModelStep {
           await ModelCall(
             kernel,
             turn.feed,
-            shown: turn.shown,
+            before: turn.shown,
             wasCut: turn.wasCut,
+            silence: turn.silence,
             onModelChanged: (change) =>
                 turn.switchModel(change.from, change.to, change.error.failure),
             generate: turn.exchange?.generate,
@@ -309,7 +311,9 @@ final class ModelStep {
       return const StepAgain();
     }
     if (result.text.trim().isEmpty) return _empty(result);
-    if (result.text.trim() == silentReply) {
+    final heard = readSilence(_turn.shown + result.text, _turn.silence);
+    if (heard.isSilent) {
+      if (heard.text.isNotEmpty) return _final(result);
       if (_saidBeforeAsked(_turnRows) case final said?) {
         _rows.bookOnly(result);
         return StepFinal(text: said.text, storedRowId: said.id);

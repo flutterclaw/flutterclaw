@@ -43,6 +43,7 @@ export 'src/api/tool.dart';
 export 'src/api/voice_call.dart';
 export 'src/attachments/attachment_place.dart' show attachmentPlace;
 export 'src/engine/compaction_plan.dart' show summaryPoint;
+export 'src/engine/silence.dart' show SilenceRule, readSilence;
 export 'src/kernel/zones.dart' show findZone, wallClock;
 export 'src/local_runtime.dart' show LocalRuntime;
 export 'src/mcp/connectors.dart';

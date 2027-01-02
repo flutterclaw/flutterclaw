@@ -10,6 +10,7 @@ import '../kernel/refuse.dart';
 import '../store/subagent_store.dart';
 import 'compaction_plan.dart' show cutBefore;
 import 'parts.dart';
+import 'silence.dart';
 import 'subagent_end.dart';
 import 'texts.dart';
 
@@ -254,6 +255,8 @@ final class SubagentTasks {
               !DisplayKind.notForModel.contains(message.displayKind),
         )
         .lastOrNull;
-    return last == null || last.text.trim() == silentReply ? '' : last.text;
+    if (last == null) return '';
+    final heard = readSilence(last.text, SilenceRule.chat);
+    return heard.isSilent ? '' : heard.text;
   }
 }

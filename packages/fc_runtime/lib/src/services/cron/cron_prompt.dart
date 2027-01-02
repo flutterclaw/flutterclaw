@@ -6,6 +6,12 @@ import '../../tools/pipeline/untrusted.dart';
 import 'cron_result.dart';
 import 'earlier_runs.dart';
 
+/// A check that could not be made must not look like one that found nothing.
+const String _silence =
+    'If there is nothing worth telling, reply with exactly [SILENT] and nothing '
+    'else: no word beside it, and never translated. If something could not be '
+    'checked, say so instead, unless the task says otherwise.';
+
 /// Facts for the model that go with the prompt of a run.
 String cronContext({
   required String jobName,
@@ -39,9 +45,8 @@ String cronContext({
           'the notification the task may ask for, so do not call notify'
           '${oldNames.containsKey(oldNotify) ? ' or $oldNotify' : ''} for the '
           'result.',
-    'If there is nothing worth telling, reply with exactly [SILENT] and '
-        'nothing else. If the task failed, start the reply with '
-        '[CRON_FAILURE] and say why.',
+    '$_silence If the task failed, start the reply with [CRON_FAILURE] and say '
+        'why.',
     'Words like "every day" in the task describe this job. Do not create or '
         'change jobs because of them.',
     'Once text of others is in this conversation, memory, skills, the tasks of '
@@ -108,8 +113,7 @@ String cronContinuation({
     else
       'Your final reply reaches the user as a notification of the app.',
     'It is the result of the whole job: the user has read nothing of what you '
-        'said here so far. If there is nothing worth telling, reply with exactly '
-        '[SILENT] and nothing else. If the task failed, start the reply with '
+        'said here so far. $_silence If the task failed, start the reply with '
         '[CRON_FAILURE] and say why.',
     'Time of this run: ${_shownIn(now, zone)}.',
     if (events.isNotEmpty)

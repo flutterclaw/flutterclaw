@@ -14,6 +14,7 @@ final class CronResult {
   const CronResult(
     this.status, {
     this.text = '',
+    this.heldBack = '',
     this.error,
     this.canRetry = false,
     this.isConnection = false,
@@ -130,6 +131,10 @@ final class CronResult {
   /// `ok`, `silent`, `error`, `interrupted` or `missed`.
   final String status;
   final String text;
+
+  /// What a silent run has said beside the sign for it. Nobody is sent it; the
+  /// history of the routine shows it.
+  final String heldBack;
   final String? error;
   final bool canRetry;
 

@@ -137,7 +137,7 @@ class ResultSection extends StatelessWidget {
 
   static String? _spoken(String? summary) {
     final text = summary?.trim() ?? '';
-    return text.isEmpty || text == RunReport.silence ? null : text;
+    return text.isEmpty || RunReport.isSilence(text) ? null : text;
   }
 }
 

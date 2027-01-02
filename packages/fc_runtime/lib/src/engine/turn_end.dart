@@ -1,3 +1,4 @@
+import 'package:fc_core/fc_core.dart' show EpochSeconds;
 import 'package:fc_llm/fc_llm.dart';
 import 'package:logging/logging.dart';
 
@@ -14,6 +15,7 @@ import '../store/stored_replay.dart';
 import 'model_step.dart';
 import 'parts.dart';
 import 'safe_pictures.dart';
+import 'silence.dart';
 import 'texts.dart';
 import 'turn.dart';
 
@@ -143,13 +145,21 @@ final class TurnEnd {
       ..partialText = step.text
       ..partialReasoning = step.reasoning;
     final isRepeated = step.storedRowId != null;
-    final whole = isRepeated ? step.text : turn.shown + step.text;
-    final isSilent = whole.trim() == silentReply;
+    final said = isRepeated ? step.text : turn.shown + step.text;
+    final heard = readSilence(said, turn.silence);
+    final isSilent = heard.isSilent;
+    final whole = isSilent ? said : heard.text;
     final answer = step.answer;
     final reasoning = turn.shownReasoning + step.reasoning;
     final ownMedia =
         answer?.message.parts.whereType<MediaPart>().toList() ?? const [];
-    final media = [...ownMedia, ...turn.deliverables];
+    final isUnattended = turn.silence == SilenceRule.unattended;
+    final media = [
+      if (!isSilent) ...ownMedia,
+      // The model was told that they go with its answer, whatever that is. A
+      // routine that is silent sends nothing at all.
+      if (!isSilent || !isUnattended) ...turn.deliverables,
+    ];
     final model = answer?.model ?? turn.lastModel;
     final standIn = isSilent ? null : turn.standInFor(model);
     final shownWith = {
@@ -174,7 +184,10 @@ final class TurnEnd {
               finish: answer?.finish.name,
               model: answer?.model,
               usage: answer?.usage,
-              displayKind: isSilent ? DisplayKind.hidden : null,
+              // What a routine has held back can be read in its chat.
+              displayKind: isSilent && (!isUnattended || heard.text.isEmpty)
+                  ? DisplayKind.hidden
+                  : null,
               displayData: shownWith,
               turnId: turn.turnId,
             ),
@@ -182,10 +195,16 @@ final class TurnEnd {
       if (step.storedRowId != null && shownWith.isNotEmpty) {
         _kernel.store.messages.addDisplayData(replyId, shownWith);
       }
+      if (isSilent && isUnattended) {
+        // Its chat can be read, and nobody has to.
+        _kernel.store.sessions.update(turn.sessionId, {
+          'last_read_at': _kernel.now.epochSeconds,
+        });
+      }
       if (answer != null) turn.book(answer);
       _returnNotes();
       _settle(AdmissionOutcome.completed);
-      if (!isSilent) _deliver(_isForAnswer(whole) ? whole : '', media);
+      _deliver(!isSilent && _isForAnswer(whole) ? whole : '', media);
       // Which model it was and why is nobody's business but the owner's.
       if (standIn != null &&
           standIn.isNews &&
@@ -200,7 +219,7 @@ final class TurnEnd {
       TurnStatus.complete,
       text: isSilent ? '' : whole,
       reasoning: reasoning,
-      media: isSilent ? const [] : media,
+      media: media,
       replyMessageId: replyId,
       isSilent: isSilent,
       repeatsSegment: isRepeated,

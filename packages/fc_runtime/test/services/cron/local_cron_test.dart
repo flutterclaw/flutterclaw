@@ -80,6 +80,8 @@ void main() {
       expect(prompt.text, 'Say what is new');
       expect(prompt.deliver?.chatId, '7');
       expect(prompt.context, contains('[SILENT]'));
+      expect(prompt.context, contains('never translated'));
+      expect(prompt.context, contains('could not be checked, say so'));
       expect(prompt.context, contains('gone'));
       expect(prompt.context, endsWith(']'));
       expect(last(job).status, 'running');

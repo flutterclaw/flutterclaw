@@ -67,7 +67,10 @@ CronJob planWaiting(Kernel kernel, CronJob job) {
     doneIn: isDoneInPart && !hasOtherTask ? sessionId : null,
     say: kernel.say,
   );
-  final summary = shorten(result.text.trim(), 500);
+  final summary = shorten(
+    (result.status == CronResult.silent ? result.heldBack : result.text).trim(),
+    500,
+  );
   // An answer that goes to a chat is read there.
   final isForApp = result.status == CronResult.ok && job.deliver == null;
   final news = CronNews.of(kernel, job, run, result, settled);

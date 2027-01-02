@@ -16,6 +16,8 @@ import 'call/call_exchange.dart';
 import 'feed.dart';
 import 'lease_keeper.dart';
 import 'safe_pictures.dart';
+import 'silence.dart';
+import 'surface_note.dart';
 import 'system_prompt.dart';
 import 'texts.dart';
 
@@ -177,6 +179,14 @@ final class Turn {
 
   /// What the words of the message made of it, for this answer only.
   ReasoningEffort? askedEffort;
+
+  /// How an answer without anything to say is known here.
+  late final SilenceRule silence = silenceRuleOf(
+    session,
+    by,
+    isGroup: isGroupChat(session),
+    isHidden: prompt.isHidden,
+  );
 
   /// A person answers after minutes, a program after seconds.
   CachePacing get pacing => switch (by.surface) {

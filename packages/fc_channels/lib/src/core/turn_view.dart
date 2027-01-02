@@ -196,12 +196,7 @@ final class TurnView {
   static const int _firstDraft = 4;
 
   static bool _isWorthShowing(ShownText now) =>
-      now.text.trim().isNotEmpty &&
-      now.text != now.shown &&
-      !_silence.startsWith(now.text.trim());
-
-  /// What an agent writes that has nothing to say. The runtime does not send it.
-  static const String _silence = '[SILENT]';
+      now.text.trim().isNotEmpty && now.text != now.shown;
 
   void _pauseBetween() {
     _rest = Timer(_traits.previewInterval, () {

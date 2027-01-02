@@ -6,6 +6,7 @@ import '../store/stored_replay.dart';
 import 'model_call.dart';
 import 'model_step.dart';
 import 'parts.dart';
+import 'silence.dart';
 import 'texts.dart';
 import 'turn.dart';
 
@@ -22,7 +23,7 @@ final class AnswerRows {
 
   /// Text of the call for people. The word for "nothing to say" is not for them.
   static String visibleTextOf(CallResult result) =>
-      result.text == silentReply ? '' : result.text;
+      readSilence(result.text, SilenceRule.exact).isSilent ? '' : result.text;
 
   /// The same as the model wrote it.
   static String _cameFrom(CallResult result) =>

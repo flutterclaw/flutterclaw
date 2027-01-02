@@ -41,9 +41,6 @@ final class Presenter {
   /// What was said before a round of tools and is not sent yet, by session.
   final Map<String, ({TurnView view, ShownText shown})> _held = {};
 
-  /// What an agent writes that has nothing to say.
-  static const String _silence = '[SILENT]';
-
   void on(RuntimeEvent event) {
     switch (event) {
       case TurnStarted(:final admissionId, isHidden: false):
@@ -75,8 +72,7 @@ final class Presenter {
     _release(event.sessionId);
     final shown = view.keep(event);
     if (shown == null) return;
-    final text = event.text.trim();
-    if (text.isEmpty || text == _silence) {
+    if (event.text.trim().isEmpty) {
       view.drop(shown);
       return;
     }

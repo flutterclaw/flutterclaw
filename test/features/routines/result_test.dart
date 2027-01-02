@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutterclaw/features/routines/result/run_report.dart';
 
 import '../../support/app_harness.dart';
 import 'helpers.dart';
@@ -124,7 +123,15 @@ void main() {
   });
 
   testWidgets('silence is said in words', (tester) async {
-    await page(tester, const [AgentReply(id: '1', text: RunReport.silence)]);
+    await page(tester, const [AgentReply(id: '1', text: '[SILENT]')]);
+    expect(find.text('It had nothing to tell you.'), findsOneWidget);
+    expect(find.textContaining('SILENT'), findsNothing);
+  });
+
+  testWidgets('silence with a remark is silence', (tester) async {
+    await page(tester, const [
+      AgentReply(id: '1', text: 'Nothing has changed.\n\n[SILENT]'),
+    ]);
     expect(find.text('It had nothing to tell you.'), findsOneWidget);
     expect(find.textContaining('SILENT'), findsNothing);
   });

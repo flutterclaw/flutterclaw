@@ -7,6 +7,7 @@ import 'package:logging/logging.dart';
 import '../kernel/kernel.dart';
 import 'answer_seam.dart';
 import 'feed.dart';
+import 'silence.dart';
 import 'texts.dart';
 
 final Logger _log = Logger('fc.engine.model');
@@ -47,34 +48,40 @@ final class ModelCall {
   ModelCall(
     this._kernel,
     this._feed, {
-    String shown = '',
+    this.before = '',
     bool wasCut = false,
+    this.silence = SilenceRule.exact,
     this.onModelChanged,
     Stream<LlmEvent> Function(LlmRequest request)? generate,
-  }) : _isContinuation = shown.isNotEmpty,
-       _seam = wasCut && shown.isNotEmpty ? AnswerSeam(shown) : null,
+  }) : _seam = wasCut && before.isNotEmpty ? AnswerSeam(before) : null,
+       _gate = SilenceGate(silence, before: before),
        _generate = generate ?? _kernel.llm.generate;
 
   final Kernel _kernel;
   final TurnFeed _feed;
   final Stream<LlmEvent> Function(LlmRequest request) _generate;
 
-  /// Whether this call goes on with a text that was shown already.
-  final bool _isContinuation;
+  /// The text that was shown already and that this call goes on with.
+  final String before;
 
-  /// Set when the connection broke in the middle of that text.
+  /// How an answer without anything to say is known.
+  final SilenceRule silence;
+
+  /// Set when the connection broke in the middle of [before].
   final AnswerSeam? _seam;
+  final SilenceGate _gate;
 
   /// Told before the other model says anything.
   final void Function(LlmModelChanged change)? onModelChanged;
 
   final StringBuffer _text = StringBuffer();
+
+  /// Everything the model wrote.
   final StringBuffer _came = StringBuffer();
   final StringBuffer _reasoning = StringBuffer();
 
-  /// The beginning of an answer that may turn out to be [silentReply], which
-  /// nobody should see flash up.
-  String _held = '';
+  /// What is left of [_came] behind the seam, also what [_gate] holds back.
+  final StringBuffer _joined = StringBuffer();
 
   /// Every event can make a listener stop the call. Nothing may be shown after
   /// that, because the result does not contain it.
@@ -104,11 +111,8 @@ final class ModelCall {
     removeListener = request.cancel.onCancel(
       // What is still held back only repeats the text so far.
       (_) => finish(
-        () => CallCut(
-          '$_text',
-          '$_reasoning',
-          came: _text.isEmpty ? '' : '$_came',
-        ),
+        () =>
+            CallCut('$_text', '$_reasoning', came: _text.isEmpty ? '' : _wrote),
       ),
     );
     try {
@@ -188,17 +192,12 @@ final class ModelCall {
   void _say(String delta) {
     if (_isOver) return;
     _came.write(delta);
-    if (_seam case final seam?) {
-      _write(seam.add(delta));
-    } else if (_text.isEmpty && !_isContinuation) {
-      _held += delta;
-      final start = _held.trimLeft();
-      if (silentReply.startsWith(start.trimRight())) return;
-      _write(_held);
-      _held = '';
-    } else {
-      _write(delta);
-    }
+    _join(_seam?.add(delta) ?? delta);
+  }
+
+  void _join(String text) {
+    _joined.write(text);
+    _write(_gate.add(text));
   }
 
   void _write(String text) {
@@ -215,21 +214,38 @@ final class ModelCall {
 
   CallDone _done(LlmCompleted event) {
     _feed.clearWaiting();
-    final whole = event.message.text;
-    if (_held.trim() == silentReply || whole.trim() == silentReply) {
-      return CallDone(silentReply, _readReasoning(event), event);
-    }
-    if (_held.isNotEmpty) _write(_held);
-    // Text that was shown is never taken back, so it counts more than the
-    // summary of the provider. Text that was not streamed is shown now.
+    // What was streamed counts more than the summary of the provider. Text that
+    // was not streamed is shown now, once it is clear that it is no silence.
+    final summary = event.message.text;
     final came = '$_came';
-    if (whole.length > came.length && whole.startsWith(came)) {
-      final rest = whole.substring(came.length);
+    if (summary.startsWith(came)) {
+      final rest = summary.substring(came.length);
       _came.write(rest);
-      _write(_seam?.add(rest) ?? rest);
+      _joined.write(_seam?.add(rest) ?? rest);
     }
-    _write(_seam?.end() ?? '');
-    return CallDone('$_text', _readReasoning(event), event, came: '$_came');
+    _joined.write(_seam?.end() ?? '');
+    final said = '$_joined';
+    final heard = readSilence('$before$said', silence);
+    if (heard.isSilent) {
+      // Beside the sign there may be words, which the history keeps.
+      final isBare = before.isEmpty && heard.text.isEmpty;
+      return CallDone(
+        isBare ? silentReply : said,
+        _readReasoning(event),
+        event,
+      );
+    }
+    final text = switch (heard.text) {
+      final whole when whole.startsWith(before) => whole.substring(
+        before.length,
+      ),
+      // Nothing but the sign came after what was shown.
+      final whole when before.startsWith(whole) => '',
+      _ => said,
+    };
+    final shown = '$_text';
+    if (text.startsWith(shown)) _write(text.substring(shown.length));
+    return CallDone('$_text', _readReasoning(event), event, came: _wrote);
   }
 
   String _readReasoning(LlmCompleted event) {
@@ -240,9 +256,10 @@ final class ModelCall {
   }
 
   CallFailed _failed(Object error, StackTrace stack) {
-    _write(_seam?.end() ?? '');
+    _join(_seam?.end() ?? '');
+    _write(_gate.cut());
     if (error is LlmException) {
-      return CallFailed('$_text', '$_reasoning', error, came: '$_came');
+      return CallFailed('$_text', '$_reasoning', error, came: _wrote);
     }
     _log.severe('The model client failed unexpectedly', error, stack);
     return CallFailed(
@@ -252,7 +269,10 @@ final class ModelCall {
         LlmFailure.unknown,
         'The connection to the model failed (${error.runtimeType}).',
       ),
-      came: '$_came',
+      came: _wrote,
     );
   }
+
+  /// See [CallResult.came].
+  String? get _wrote => _seam == null ? null : '$_came';
 }

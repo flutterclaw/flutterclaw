@@ -10,7 +10,7 @@ import 'compaction_plan.dart' show cutBefore;
 import 'lease_keeper.dart';
 import 'parts.dart';
 import 'side_call.dart';
-import 'texts.dart';
+import 'silence.dart';
 
 final Logger _log = Logger('fc.engine.titles');
 
@@ -185,7 +185,8 @@ String? readTitle(String answer) {
       .replaceAll(RegExp(r'^[\s"“”«»*#]+|[\s"“”«»*.]+$'), '');
   // A long answer is a reply to the message, not a name for it.
   if (title.isEmpty || title.length > 100) return null;
-  if (title == silentReply || _examples.contains(title.toLowerCase())) {
+  if (readSilence(title, SilenceRule.chat).isSilent ||
+      _examples.contains(title.toLowerCase())) {
     return null;
   }
   return title.length <= 80 ? title : '${cutBefore(title, 79)}…';

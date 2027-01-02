@@ -4,6 +4,7 @@ import '../../api/event.dart';
 import '../../api/principal.dart';
 import '../../api/prompt.dart';
 import '../../api/session.dart';
+import '../../engine/silence.dart';
 import '../../engine/subagent_tasks.dart';
 import '../../kernel/kernel.dart';
 import 'cron_result.dart';
@@ -48,6 +49,8 @@ final class CronRunWatch {
               submissionId.startsWith(SubagentTasks.reportPrefix):
         final result = event.status == TurnStatus.interrupted
             ? CronResult.cutShort(_kernel, sessionId, event.turnId)
+            : event.isSilent
+            ? _silent(event)
             : CronResult.ofTurn(event, _kernel.say);
         _isWaiting = result.isSuccess && _kernel.subagents.isAwaited(sessionId);
         if (!_isWaiting) _complete(result);
@@ -145,9 +148,21 @@ final class CronRunWatch {
     final reply = messages
         .where((message) => message.role == 'assistant')
         .lastOrNull;
-    final text = reply?.text ?? '';
-    return const {'', '[SILENT]'}.contains(text.trim())
-        ? const CronResult(CronResult.silent)
-        : CronResult.ofAnswer(text);
+    return _heard(reply?.text ?? '');
+  }
+
+  CronResult _silent(TurnCompleted event) {
+    final reply = switch (event.replyMessageId) {
+      final id? => _kernel.store.messages.find(sessionId, id),
+      null => null,
+    };
+    return _heard(reply?.text ?? '');
+  }
+
+  static CronResult _heard(String answer) {
+    final heard = readSilence(answer, SilenceRule.unattended);
+    return heard.isSilent || heard.text.trim().isEmpty
+        ? CronResult(CronResult.silent, heldBack: heard.text)
+        : CronResult.ofAnswer(heard.text);
   }
 }
