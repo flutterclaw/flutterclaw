@@ -42,24 +42,37 @@ Future<void> connectService(
 Future<void> signInAt(BuildContext context, McpServer service) =>
     _show(context, service, startsNow: true);
 
+/// Connects [service], a new one next to another account at the same address.
+Future<void> connectAnother(BuildContext context, McpServer service) =>
+    _show(context, service, isAnother: true);
+
 Future<void> _show(
   BuildContext context,
   McpServer service, {
   bool startsNow = false,
+  bool isAnother = false,
 }) => showFcSheet<void>(
   context,
   title: '',
   initial: 0.7,
-  builder: (_) => _Connect(service: service, startsNow: startsNow),
+  builder: (_) =>
+      _Connect(service: service, startsNow: startsNow, isAnother: isAnother),
 );
 
 class _Connect extends ConsumerStatefulWidget {
-  const _Connect({required this.service, required this.startsNow});
+  const _Connect({
+    required this.service,
+    required this.startsNow,
+    required this.isAnother,
+  });
 
   final McpServer service;
 
   /// The user has asked for the browser already.
   final bool startsNow;
+
+  /// The browser may still know the first account, and would connect it twice.
+  final bool isAnother;
 
   @override
   ConsumerState<_Connect> createState() => _ConnectState();
@@ -231,6 +244,15 @@ class _ConnectState extends ConsumerState<_Connect> with Acting {
             child: Semantics(
               liveRegion: true,
               child: FcBanner(tone: FcTone.danger, text: problem),
+            ),
+          ),
+          const SizedBox(height: FcSpace.x4),
+        ],
+        if (widget.isAnother) ...[
+          Inset(
+            child: FcBanner(
+              tone: FcTone.neutral,
+              text: words.connectorAnotherBrowser,
             ),
           ),
           const SizedBox(height: FcSpace.x4),

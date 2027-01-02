@@ -245,7 +245,8 @@ descriptions are the ones the agent reads.
 
 Open **Connect**, **Connectors** and choose a service, such as Notion, Todoist, Canva or GitHub. You sign in on its page,
 and your agents can use it from then on. You can also just ask an agent: “Connect my Notion.” It shows you a card, and the page of the
-service opens after you agree. Email, and the calendar and contacts of the phone, need no connector.
+service opens after you agree. For a second account at the same service, such as the one from work, open the connected service and
+choose **Add another account**. Email, and the calendar and contacts of the phone, need no connector.
 
 For any other service choose **Something else** at the end of the list, and enter the address of its MCP server, with a
 key if it wants one. Outside your own network, use `https`: without it, others could read the key and what your agents

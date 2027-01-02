@@ -219,6 +219,111 @@ void main() {
     expect(find.text(words.connectorDone('GitHub')), findsOneWidget);
   });
 
+  group('another account', () {
+    Future<TestApp> named(
+      WidgetTester tester,
+      List<McpServer> services,
+      String name,
+    ) async {
+      final app = TestApp();
+      app.thisPhone.services.all.value = services;
+      await app.pump(tester, at: _one(services.first.name), look: tall);
+      await _tap(tester, find.text(words.connectorAnother));
+      await tester.enterText(find.byType(EditableText).last, name);
+      await _tap(tester, find.text(words.appAdd));
+      await tester.pumpAndSettle();
+      return app;
+    }
+
+    McpServer notion([String? account]) => McpServer(
+      name: account == null ? 'notion' : 'notion-${account.toLowerCase()}',
+      title: account == null ? 'Notion' : 'Notion ($account)',
+      url: Connector.find('notion')!.url,
+      signIn: McpSignIn.active,
+      state: McpConnectionState.ready,
+    );
+
+    testWidgets('is a service of its own', (tester) async {
+      final app = await named(tester, [notion()], ' Work ');
+      expect(find.text(words.connectorTitle('Notion (Work)')), findsOneWidget);
+      expect(find.text(words.connectorAnotherBrowser), findsOneWidget);
+      await tester.shoot('services/another account');
+      await _tap(tester, find.text(words.connectorSignIn));
+      app.thisPhone.services
+        ..showPage()
+        ..endSignIn();
+      await tester.pumpAndSettle();
+      expect(find.text(words.connectorDone('Notion (Work)')), findsOneWidget);
+      expect(
+        [
+          for (final service in app.thisPhone.services.all.value)
+            (service.name, service.title, service.url),
+        ],
+        [
+          ('notion', 'Notion', notion().url),
+          ('notion-work', 'Notion (Work)', notion().url),
+        ],
+      );
+    });
+
+    testWidgets('can be told from all others', (tester) async {
+      final app = await named(
+        tester,
+        // From the page of the second one.
+        [notion('Work'), notion()],
+        'Work',
+      );
+      expect(
+        find.text(words.connectorTitle('Notion (Work 2)')),
+        findsOneWidget,
+      );
+      await _tap(tester, find.text(words.connectorSignIn));
+      expect(app.thisPhone.calls, contains('sign in at notion-work-2'));
+    });
+
+    testWidgets('has a name in any writing, and a short one', (tester) async {
+      final app = await named(tester, [notion()], '仕事' * 30);
+      await _tap(tester, find.text(words.connectorSignIn));
+      expect(app.thisPhone.calls, contains('sign in at notion-2'));
+      app.thisPhone.services
+        ..showPage()
+        ..endSignIn();
+      await tester.pumpAndSettle();
+      final title = app.thisPhone.services.all.value.last.title!;
+      expect(title, startsWith('Notion (仕事'));
+      // The runtime keeps no more.
+      expect(title.length, lessThanOrEqualTo(60));
+      expect(title, endsWith(')'));
+    });
+
+    testWidgets('can have a key instead', (tester) async {
+      final github = Connector.find('github')!;
+      final app = await named(tester, [
+        github.server.copyWith(
+          hasCredential: true,
+          state: McpConnectionState.ready,
+        ),
+      ], 'Work');
+      expect(find.text(words.connectorAnotherBrowser), findsOneWidget);
+      await tester.enterText(find.byType(EditableText).last, 'secret-2');
+      await _wait(tester);
+      await _tap(tester, find.text(words.servicesConnect));
+      await tester.pumpAndSettle();
+      expect(app.thisPhone.calls, contains('save github-work'));
+    });
+
+    testWidgets('is not offered where nobody signs in', (tester) async {
+      final app = TestApp();
+      app.thisPhone.services.all.value = [
+        Connector.find('trivago')!.server
+            .copyWith(state: McpConnectionState.ready),
+      ];
+      await app.pump(tester, at: _one('trivago'), look: tall);
+      expect(find.text(words.servicesEdit), findsOneWidget);
+      expect(find.text(words.connectorAnother), findsNothing);
+    });
+  });
+
   testWidgets('one that is open to anybody needs nothing', (tester) async {
     final app = TestApp()..fillWithSamples();
     await app.pump(tester, at: _list, look: tall);

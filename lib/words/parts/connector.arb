@@ -151,6 +151,22 @@
   "@connectorSignedIn": {
     "description": "How this phone uses a service: with the account of the user"
   },
+  "connectorAnother": "Add another account",
+  "@connectorAnother": {
+    "description": "Button on the page of a connected service, such as Notion: also connects a second account there, for example the one from work. Title of the question for its name as well"
+  },
+  "connectorAnotherText": "Give it a short name. You and your agents tell the accounts apart by it.",
+  "@connectorAnotherText": {
+    "description": "Below connectorAnother, in the question for the name of a second account"
+  },
+  "connectorAnotherHint": "Work",
+  "@connectorAnotherHint": {
+    "description": "Example of a name for a second account: the one from work"
+  },
+  "connectorAnotherBrowser": "Your browser may still be signed in with the first account. Change to the other one there.",
+  "@connectorAnotherBrowser": {
+    "description": "Before a second account of a service is connected, which happens in the browser"
+  },
   "connectorEnded": "Your sign-in at {service} has ended",
   "@connectorEnded": {
     "description": "Title of a card about a service that stopped working",

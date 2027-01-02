@@ -16,6 +16,7 @@ import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
+import 'another_account.dart';
 import 'connect_sheet.dart';
 import 'program_needs.dart';
 import 'program_settings.dart';
@@ -23,6 +24,7 @@ import 'service_actions.dart';
 import 'service_form.dart';
 import 'service_names.dart';
 import 'service_problem.dart';
+import 'service_tools.dart';
 import 'service_words.dart';
 
 /// One service: how it is doing, who may use it and what it offers.
@@ -291,6 +293,14 @@ class _ServiceState extends ConsumerState<_Service> with Acting, NameInBar {
                       : null,
                   onTap: () => unawaited(_enterKey()),
                 ),
+              if (hasAccount(service))
+                FcButtonRow(
+                  label: words.connectorAnother,
+                  icon: FcIcon.add,
+                  onPressed: () => unawaited(
+                    addAccount(context, ref, serviceNow(_services, service)),
+                  ),
+                ),
               FcButtonRow(
                 label: words.servicesEdit,
                 icon: FcIcon.edit,
@@ -336,7 +346,7 @@ class _ServiceState extends ConsumerState<_Service> with Acting, NameInBar {
             about: (service.name, service.toolCount),
             load: () => _services.toolsOf(service.name),
             builder: (context, tools, _) =>
-                _Tools(service: service, tools: tools),
+                ServiceTools(service: service, tools: tools),
           ),
         SliverToBoxAdapter(
           child: FcSection(
@@ -362,35 +372,6 @@ class _ServiceState extends ConsumerState<_Service> with Acting, NameInBar {
     final everybody = next.containsAll(all);
     unawaited(
       _draft.want(service.copyWith(agentIds: () => everybody ? null : next)),
-    );
-  }
-}
-
-/// What the service offers, in its own words.
-class _Tools extends StatelessWidget {
-  const _Tools({required this.service, required this.tools});
-
-  final McpServer service;
-  final List<ToolDescriptor> tools;
-
-  @override
-  Widget build(BuildContext context) {
-    final words = context.words;
-    if (tools.isEmpty) return const SliverToBoxAdapter();
-    return FcSliverSection(
-      header: words.servicesTools,
-      footer: words.servicesToolsText,
-      itemCount: tools.length,
-      itemBuilder: (context, index) {
-        final descriptor = tools[index];
-        return FcRow(
-          title: serviceToolTitle(descriptor.name, service.name),
-          subtitle: descriptor.description.isEmpty
-              ? null
-              : words.revealed(descriptor.description),
-          maxSubtitleLines: 3,
-        );
-      },
     );
   }
 }

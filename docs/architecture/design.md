@@ -137,7 +137,8 @@ something is missing here.
   browser, which closes by itself when the user has signed in, and the sheet says that it is connected and offers a
   first question to an agent. Where the service wants a code (GitHub), the sheet shows it
   first, and its button copies it and opens the page. A service with a key leads to the page that makes it, and one without an account is
-  connected at once. What to do when the browser does not come back is behind *Nothing happens?*. When an agent
+  connected at once. The page of a service with an account has *Add another account*: it asks for a short name, and the same
+  sheet says that the browser may still be signed in with the first one. What to do when the browser does not come back is behind *Nothing happens?*. When an agent
   connects a service and the user has agreed on the card, the same sheet opens over the chat
   (`asked_sign_in.dart`) and closes when the agent goes on.
 - **Server** (`ThisPhoneSpot`), also opened from the settings and from *This phone* among the
