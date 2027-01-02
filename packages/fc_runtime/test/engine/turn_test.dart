@@ -387,6 +387,26 @@ void main() {
       expect(engine.llm.requests, hasLength(5));
     });
 
+    test('is not asked for more of a loop', () async {
+      final loop = 'I am checking the calendar again to be sure. ' * 700;
+      final engine = TestEngine(
+        llm: FakeLlm(replies: [FakeLlm.cut(loop, isLoop: true)]),
+      );
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'What is on today?');
+      expect(engine.llm.requests, hasLength(1));
+      expect(end.status, TurnStatus.error);
+      expect(
+        modelTrouble(end.failure!, const Phrases()),
+        contains('repeat itself'),
+      );
+      // What was shown stays, and the model gets one round of it back.
+      expect(end.text, loop);
+      await engine.ask(session.id, 'Hello?');
+      expect(engine.lastMessages, hasLength(3));
+      expect(engine.lastMessages[1], 'assistant: ${loop.substring(0, 45)}');
+    });
+
     test('is not asked for more in a window that stays full', () async {
       final engine = TestEngine(
         llm: FakeLlm(fallback: FakeLlm.cut('The train', fillsWindow: true)),

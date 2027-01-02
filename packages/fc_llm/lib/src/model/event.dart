@@ -84,6 +84,7 @@ final class LlmCompleted extends LlmEvent {
     this.reasoning = '',
     this.fillsWindow = false,
     this.cutCalls = const [],
+    this.isLoop = false,
   });
 
   /// The complete assistant message, tool calls and [ReplayState] included.
@@ -103,4 +104,8 @@ final class LlmCompleted extends LlmEvent {
   /// Names of the tools whose call the output limit cut in half. Such a call
   /// is not in [message], because it can neither run nor stay in the history.
   final List<String> cutCalls;
+
+  /// Whether the model only repeated itself, so that the answer was stopped.
+  /// Asking for the rest would bring more of the same.
+  final bool isLoop;
 }

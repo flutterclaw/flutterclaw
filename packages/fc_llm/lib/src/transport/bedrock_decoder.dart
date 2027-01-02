@@ -75,7 +75,7 @@ final class BedrockDecoder implements StreamDecoder {
     }
     if (delta.object('toolUse') case final JsonMap tool) {
       if (_blocks[index] case final ToolSlot slot) {
-        slot.arguments.write(tool.str('input') ?? '');
+        slot.write(tool.str('input') ?? '');
       }
       return;
     }
@@ -113,6 +113,9 @@ final class BedrockDecoder implements StreamDecoder {
     cacheWrite: usage.integer('cacheWriteInputTokens') ?? 0,
     calls: 1,
   );
+
+  @override
+  bool get isLoop => _draft.isLoop;
 
   @override
   LlmCompleted complete() => _draft.complete(_finish ?? LlmFinish.stop, _usage);

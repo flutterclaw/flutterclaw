@@ -85,7 +85,7 @@ final class AnthropicDecoder implements StreamDecoder {
       case (final TextSlot slot, 'text_delta'):
         _draft.text(delta.str('text') ?? '', to: slot);
       case (final ToolSlot slot, 'input_json_delta'):
-        slot.arguments.write(delta.str('partial_json') ?? '');
+        slot.write(delta.str('partial_json') ?? '');
       case (StateSlot(:final json), 'thinking_delta'):
         final text = delta.str('thinking') ?? '';
         json['thinking'] = '${json.str('thinking') ?? ''}$text';
@@ -100,6 +100,9 @@ final class AnthropicDecoder implements StreamDecoder {
   void _addUsage(JsonMap? usage) {
     if (usage != null) _usage = {..._usage, ...withoutNulls(usage)};
   }
+
+  @override
+  bool get isLoop => _draft.isLoop;
 
   @override
   LlmCompleted complete() => _draft.complete(

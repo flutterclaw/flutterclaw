@@ -132,5 +132,8 @@ final class GeminiDecoder implements StreamDecoder {
   }
 
   @override
+  bool get isLoop => _draft.isLoop;
+
+  @override
   LlmCompleted complete() => _draft.complete(_finish ?? LlmFinish.stop, _usage);
 }

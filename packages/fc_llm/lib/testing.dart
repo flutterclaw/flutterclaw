@@ -121,6 +121,7 @@ final class FakeLlm with ScriptedLive implements LlmBackend {
     List<ToolCallPart> calls = const [],
     String reasoning = '',
     bool fillsWindow = false,
+    bool isLoop = false,
   }) => (request) async* {
     yield LlmStarted(request.models.first);
     if (reasoning.isNotEmpty) yield ReasoningDelta(reasoning);
@@ -146,6 +147,7 @@ final class FakeLlm with ScriptedLive implements LlmBackend {
       reasoning: reasoning,
       fillsWindow: fillsWindow,
       cutCalls: halves,
+      isLoop: isLoop,
     );
   };
 

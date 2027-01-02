@@ -12,11 +12,13 @@ final RegExp _heading = RegExp(r'^ {0,3}#{1,6}[ \t]+(\S.*)$');
 final RegExp _boldLine = RegExp(r'^ {0,3}\*\*([^*]+?):?\*\*:?[ \t]*$');
 final RegExp _fence = RegExp(r'^ {0,3}(```|~~~)');
 
-/// The summary in [answer], or null when it is a refusal or a chat reply.
+/// The summary in [answer], or null when it is a refusal, a chat reply or only
+/// repeats itself.
 ///
 /// Small models write their headings in other ways than they were asked to. They
 /// become second level headings, which the next summary goes by.
 String? readSummary(LlmCompleted answer) {
+  if (answer.isLoop) return null;
   final text = answer.message.text.trim();
   final summary = _asAsked.hasMatch(text)
       ? text

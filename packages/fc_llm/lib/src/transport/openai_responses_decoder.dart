@@ -60,7 +60,7 @@ final class OpenAiResponsesDecoder implements StreamDecoder {
         _draft.reasoning(json.str('delta') ?? '');
       case 'response.function_call_arguments.delta':
         if (_items[index] case final ToolSlot slot) {
-          slot.arguments.write(json.str('delta') ?? '');
+          slot.write(json.str('delta') ?? '');
         }
       case 'response.output_item.done':
         _finishItem(index, json.object('item') ?? const {});
@@ -189,6 +189,9 @@ final class OpenAiResponsesDecoder implements StreamDecoder {
       calls: 1,
     );
   }
+
+  @override
+  bool get isLoop => _draft.isLoop;
 
   @override
   LlmCompleted complete() => _draft.complete(_finish ?? LlmFinish.stop, _usage);

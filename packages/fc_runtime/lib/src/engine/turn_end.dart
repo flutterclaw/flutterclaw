@@ -66,6 +66,7 @@ MessageDraft failureNote(
 );
 
 /// Makes a partial answer visible. Returns its row, or null when there was none.
+/// People keep all that was shown; of a loop the model gets one round back.
 int? storePartial(
   Kernel kernel, {
   required String sessionId,
@@ -77,6 +78,7 @@ int? storePartial(
   required String fragmentText,
   required String finish,
   ModelRef? model,
+  bool isLoop = false,
 }) {
   final messages = kernel.store.messages;
   final text = shown + partial;
@@ -99,7 +101,11 @@ int? storePartial(
         role: 'assistant',
         at: kernel.now,
         text: text,
-        apiText: shown.isEmpty ? null : partial,
+        apiText: isLoop || isRunaway(partial)
+            ? textBeforeLoop(partial)
+            : shown.isEmpty
+            ? null
+            : partial,
         reasoning: reasoning.isEmpty ? null : reasoning,
         finish: finish,
         model: model,
@@ -361,6 +367,7 @@ final class TurnEnd {
     fragmentText: _turn.fragmentText,
     finish: finish,
     model: _turn.lastModel,
+    isLoop: _turn.isPartialLoop,
   );
 
   void _settle(AdmissionOutcome outcome) => _kernel.store.admissions.settle(

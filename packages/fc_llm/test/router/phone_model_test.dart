@@ -252,6 +252,21 @@ void main() {
     expect(phone.requests.single.turns.single.text, 'Hello');
   });
 
+  test('it is stopped when it only repeats itself', () async {
+    const sentence = 'I look at the calendar again, and then I will answer. ';
+    final phone = FakePhoneModel()
+      ..answers = [
+        List.filled(4000, const PhoneModelText(sentence)),
+        [PhoneModelText(sentence * 40), const PhoneModelEnd(isCut: true)],
+      ];
+    final harness = _harness(phone);
+    final endless = await harness.run(ask([_model]));
+    expect(endless.completed.isLoop, isTrue);
+    expect(endless.text.length, lessThan(20000));
+    final cut = await harness.run(ask([_model]));
+    expect(cut.completed.isLoop, isTrue);
+  });
+
   test('its calls are handed over, and it reads the results', () async {
     final phone = FakePhoneModel()
       ..answers = const [

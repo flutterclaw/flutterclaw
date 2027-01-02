@@ -135,6 +135,9 @@ final class Turn {
   String partialText = '';
   String partialReasoning = '';
 
+  /// Whether the model only repeated itself in [partialText].
+  bool isPartialLoop = false;
+
   /// Set while a model call can be given up in favor of a note.
   CancelToken? interruptibleCall;
   bool isRedirected = false;

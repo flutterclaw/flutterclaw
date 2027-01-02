@@ -97,6 +97,8 @@ final class OpenAiChatDecoder implements StreamDecoder {
         return LlmFinish.toolCalls;
       case 'length' || 'max_tokens' || 'model_length':
         return LlmFinish.length;
+      case _ when loopReasons.contains(word):
+        return _draft.stopLoop();
       case fullWindowReason:
         return _draft.fillWindow();
       case 'content_filter' || 'sensitive':
@@ -198,7 +200,7 @@ final class OpenAiChatDecoder implements StreamDecoder {
     }
     switch (function['arguments']) {
       case final String text:
-        slot.arguments.write(text);
+        slot.write(text);
       // Ollama sends the finished object.
       case final Object value:
         slot.arguments.write(jsonEncode(value));
@@ -248,6 +250,9 @@ final class OpenAiChatDecoder implements StreamDecoder {
       calls: 1,
     );
   }
+
+  @override
+  bool get isLoop => _draft.isLoop;
 
   @override
   LlmCompleted complete() {

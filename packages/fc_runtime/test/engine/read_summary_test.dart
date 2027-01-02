@@ -3,12 +3,17 @@ import 'package:fc_runtime/src/engine/read_summary.dart';
 import 'support/engine.dart';
 import 'support/long_chats.dart';
 
-String? _read(String text, {LlmFinish finish = LlmFinish.stop}) => readSummary(
+String? _read(
+  String text, {
+  LlmFinish finish = LlmFinish.stop,
+  bool isLoop = false,
+}) => readSummary(
   LlmCompleted(
     message: LlmMessage.assistant(text),
     finish: finish,
     usage: const LlmUsage(),
     model: const ModelRef('test', 'model'),
+    isLoop: isLoop,
   ),
 );
 
@@ -49,6 +54,12 @@ void main() {
     ]) {
       expect(_read(reply), isNull, reason: reply);
     }
+  });
+
+  test('an answer that only repeats itself is none, whatever its headings', () {
+    final loop = '## Goal\nA trip.\n' * 40;
+    expect(_read(loop, finish: LlmFinish.length), isNotNull);
+    expect(_read(loop, finish: LlmFinish.length, isLoop: true), isNull);
   });
 
   test('an answer that was cut off needs most of its parts', () {

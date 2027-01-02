@@ -36,6 +36,10 @@ abstract interface class StreamDecoder {
   /// usage after the end of the answer.
   bool get isFinal;
 
+  /// Whether the model only repeats itself. The answer then ends here, although
+  /// it is not complete.
+  bool get isLoop;
+
   /// The finished answer. Called once, after the last event.
   LlmCompleted complete();
 }

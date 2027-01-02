@@ -8,6 +8,7 @@ import '../model/event.dart';
 import '../model/request.dart';
 import '../model/usage.dart';
 import 'finish_reasons.dart';
+import 'repetition.dart';
 import 'route_call.dart';
 
 /// A piece of the answer in the order the provider sent it.
@@ -25,7 +26,18 @@ final class ToolSlot extends DraftSlot {
   String id = '';
   String name = '';
   final StringBuffer arguments = StringBuffer();
+  final BlankWatch _blanks = BlankWatch();
   bool announced = false;
+
+  /// Adds a piece of the arguments as it arrives.
+  void write(String delta) {
+    arguments.write(delta);
+    if (!_blanks.add(delta)) return;
+    throw const LlmException(
+      LlmFailure.incompleteResponse,
+      'The provider sent blanks without end in place of a tool call.',
+    );
+  }
 }
 
 /// Provider state that is not content: a thinking block, a reasoning item.
@@ -47,6 +59,9 @@ final class AssistantDraft {
   final void Function(LlmEvent) _emit;
   final List<DraftSlot> slots = [];
   final StringBuffer _reasoning = StringBuffer();
+  final LoopWatch _textWatch = LoopWatch();
+  final LoopWatch _reasoningWatch = LoopWatch();
+  bool _isLoop = false;
   bool _started = false;
   bool _fillsWindow = false;
   int _toolCount = 0;
@@ -55,8 +70,17 @@ final class AssistantDraft {
 
   bool get isEmpty => slots.isEmpty;
 
-  bool get hasText =>
-      slots.any((slot) => slot is TextSlot && '${slot.buffer}'.trim() != '');
+  bool get hasText => _text.trim().isNotEmpty;
+
+  /// Whether the model only repeats itself, so that nothing it still sends is
+  /// worth waiting and paying for.
+  bool get isLoop => _isLoop;
+
+  /// The server found a loop itself and ended the answer.
+  LlmFinish stopLoop() {
+    _isLoop = true;
+    return LlmFinish.length;
+  }
 
   /// The answer ends because the window is full, which cuts it like any other
   /// limit. With nothing to show for it, only a shorter conversation helps.
@@ -95,6 +119,7 @@ final class AssistantDraft {
     start();
     (to ?? openText).buffer.write(delta);
     _emit(TextDelta(delta));
+    if (!_isLoop && _textWatch.add(delta)) _isLoop = true;
   }
 
   void reasoning(String delta) {
@@ -102,6 +127,7 @@ final class AssistantDraft {
     start();
     _reasoning.write(delta);
     _emit(ReasoningDelta(delta));
+    if (!_isLoop && _reasoningWatch.add(delta)) _isLoop = true;
   }
 
   /// Separates two reasoning summaries.
@@ -126,12 +152,22 @@ final class AssistantDraft {
     bool lostCall = false,
   }) {
     start();
+    // Providers count at the end, which an answer that was left never reaches.
+    // What came is paid for all the same.
+    if (_isLoop && finish == LlmFinish.stop) usage = _atLeastShown(usage);
+    if (finish != LlmFinish.contentFilter &&
+        !slots.any((slot) => slot is ToolSlot) &&
+        endsInLoop(_text, isCut: finish == LlmFinish.length)) {
+      _isLoop = true;
+    }
+    if (_isLoop) finish = LlmFinish.length;
     final cutCalls = <String>[];
     if (finish == LlmFinish.length) {
       // The limit cut a call in half: it can neither run nor stay in history.
+      // Of a model that is stuck, no call runs.
       slots.removeWhere((slot) {
         if (slot is! ToolSlot ||
-            tryDecodeJsonObject('${slot.arguments}') != null) {
+            !_isLoop && tryDecodeJsonObject('${slot.arguments}') != null) {
           return false;
         }
         if (slot.name.isNotEmpty) cutCalls.add(slot.name);
@@ -188,7 +224,27 @@ final class AssistantDraft {
       reasoning: '$_reasoning',
       fillsWindow: _fillsWindow,
       cutCalls: List.unmodifiable(cutCalls),
+      isLoop: _isLoop,
     );
+  }
+
+  String get _text => [
+    for (final slot in slots)
+      if (slot is TextSlot) '${slot.buffer}',
+  ].join();
+
+  LlmUsage _atLeastShown(LlmUsage usage) {
+    final shown = (_text.length + _reasoning.length) ~/ 4;
+    return shown <= usage.output
+        ? usage
+        : LlmUsage(
+            input: usage.input,
+            output: shown,
+            cacheRead: usage.cacheRead,
+            cacheWrite: usage.cacheWrite,
+            reasoning: usage.reasoning,
+            calls: usage.calls,
+          );
   }
 }
 

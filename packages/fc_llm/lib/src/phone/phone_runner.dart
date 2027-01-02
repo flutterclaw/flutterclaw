@@ -8,6 +8,7 @@ import '../model/content.dart';
 import '../model/error.dart';
 import '../model/event.dart';
 import '../model/usage.dart';
+import '../transport/repetition.dart';
 import '../transport/route_call.dart';
 import 'phone_model.dart';
 
@@ -31,6 +32,7 @@ final class PhoneRunner {
     final limit = silenceLimit ?? _silence;
     final events = StreamIterator(_phone.answer(phoneRequestOf(call)));
     final text = StringBuffer();
+    final watch = LoopWatch();
     var hasStarted = false;
     try {
       while (await cancel.race(events.moveNext().timeout(limit))) {
@@ -42,6 +44,15 @@ final class PhoneRunner {
             if (piece.isEmpty) continue;
             text.write(piece);
             emit(TextDelta(piece));
+            // It would go on until the battery is empty.
+            if (watch.add(piece)) {
+              return _completed(
+                PhoneModelEnd(outputTokens: text.length ~/ 4, isCut: true),
+                '$text',
+                call,
+                emit,
+              );
+            }
           case PhoneModelEnd():
             return _completed(event, '$text', call, emit);
         }
@@ -80,6 +91,7 @@ final class PhoneRunner {
             argumentsJson: call.argumentsJson,
           ),
       ]),
+      isLoop: end.calls.isEmpty && endsInLoop(text, isCut: end.isCut),
       finish: end.isCut
           ? LlmFinish.length
           : end.calls.isEmpty

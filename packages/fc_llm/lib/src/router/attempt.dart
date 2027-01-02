@@ -189,7 +189,8 @@ final class AttemptRunner {
     StreamIterator<WireEvent> events,
     SilenceWatch watch,
   ) async {
-    while (!decoder.isFinal) {
+    // Of a loop that the server has ended, only the count is still missing.
+    while (!decoder.isFinal && (decoder.isComplete || !decoder.isLoop)) {
       final next = events.moveNext();
       try {
         final hasNext = decoder.isComplete
@@ -205,7 +206,7 @@ final class AttemptRunner {
         break;
       }
     }
-    if (!decoder.isComplete) {
+    if (!decoder.isComplete && !decoder.isLoop) {
       throw const LlmException(
         LlmFailure.incompleteResponse,
         'The connection ended in the middle of the answer.',

@@ -36,6 +36,27 @@ void _expectClean(TestEngine engine, String sessionId) {
 
 void main() {
   group('Stop', () {
+    test('in the middle of a loop gives the model one round back', () async {
+      final loop = 'I am checking the calendar again to be sure. ' * 100;
+      final engine = TestEngine(
+        llm: FakeLlm(replies: [FakeLlm.hang(partial: loop)]),
+      );
+      final session = await engine.newSession();
+      final asked = await engine.submit(session.id, 'What is on today?');
+      await engine.until(
+        () => engine.sessions.snapshot(session.id).live?.text == loop,
+      );
+      await engine.prompts.interrupt(session.id);
+      final end = await engine.turnEnd(asked.id);
+      await engine.settled();
+      expect(end.text, loop);
+      await engine.ask(session.id, 'Hello?');
+      expect(
+        engine.lastMessages[1],
+        'assistant: I am checking the calendar again to be sure. ',
+      );
+    });
+
     test('while text arrives keeps the text', () async {
       final engine = TestEngine(
         llm: FakeLlm(replies: [FakeLlm.hang(partial: 'The answer is')]),

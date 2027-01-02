@@ -15,6 +15,10 @@ const String cutCallCode = 'cut_call';
 /// output limit and never came to an answer.
 const String onlyThoughtCode = 'only_thought';
 
+/// [LlmException.code] of a turn that ended because the model only repeated
+/// itself.
+const String loopCode = 'loop';
+
 /// [LlmException.code] of a turn that ended because nothing more could be stored.
 const String noSpaceCode = 'no_space';
 
@@ -231,6 +235,10 @@ String _troubleOf(
   LlmFailure.incompleteResponse when code == onlyThoughtCode => say(
     'The model used up its whole answer with thinking. Choose less thinking, '
     'or another model.',
+  ),
+  LlmFailure.incompleteResponse when code == loopCode => say(
+    'The model began to repeat itself, so its answer was cut off. Ask again, '
+    'or choose another model.',
   ),
   LlmFailure.incompleteResponse => say('The model did not finish its answer.'),
   LlmFailure.unknown when code == noSpaceCode => say(

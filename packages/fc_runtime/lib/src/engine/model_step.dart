@@ -239,6 +239,7 @@ final class ModelStep {
     if (answer.finish == LlmFinish.contentFilter) {
       return _refused(result);
     }
+    if (answer.isLoop && result.text.trim().isNotEmpty) return _stuck(result);
     if (_isLastCall) return _lastAnswer(result);
     if (answer.finish == LlmFinish.length) {
       final cut = [for (final call in calls) call.name, ...answer.cutCalls];
@@ -297,17 +298,43 @@ final class ModelStep {
   );
 
   /// The provider stopped the answer because of its content.
-  Never _refused(CallDone result) {
+  Never _refused(CallDone result) => _endWith(
+    result,
+    LlmFailure.contentPolicy,
+    'The provider stopped the answer because of its content rules.',
+  );
+
+  /// The model only repeats itself. Asked to go on, it would repeat itself
+  /// further, and another model cannot take back what was shown.
+  Never _stuck(CallDone result) {
+    _turn.isPartialLoop = true;
+    _endWith(
+      result,
+      LlmFailure.incompleteResponse,
+      'The model began to repeat itself, so its answer was cut off.',
+      code: loopCode,
+    );
+  }
+
+  /// Ends the turn with a failure and keeps what was shown of the answer.
+  Never _endWith(
+    CallDone result,
+    LlmFailure failure,
+    String message, {
+    String? code,
+  }) {
     final turn = _turn;
-    turn.kernel.store.transaction(() => turn.book(result.answer));
-    turn.announceUsage(result.answer, isStored: false);
+    final answer = result.answer;
+    turn.kernel.store.transaction(() => turn.book(answer));
+    turn.announceUsage(answer, isStored: false);
     _keepPartial(result);
     throw TurnFailure(
       LlmException(
-        LlmFailure.contentPolicy,
-        'The provider stopped the answer because of its content rules.',
-        provider: result.answer.model.provider,
-        model: result.answer.model.model,
+        failure,
+        message,
+        code: code,
+        provider: answer.model.provider,
+        model: answer.model.model,
       ),
     );
   }

@@ -5,6 +5,9 @@ final Logger _log = Logger('fc.llm.answer');
 /// What servers say when the answer and the conversation fill the window.
 const String fullWindowReason = 'model_context_window_exceeded';
 
+/// What servers say that look for loops themselves (vLLM, tabbyAPI, Kimi).
+const Set<String> loopReasons = {'repetition', 'repeat'};
+
 const Set<String> _brokenOff = {
   'error',
   'error_finish',
