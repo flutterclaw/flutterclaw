@@ -478,7 +478,12 @@ notification with the same title leads to the card.
 ### Questions
 
 One tap answers a single choice. Several questions share a card and are sent together.
-*Other* opens a field, and writing in the composer answers as well.
+*Other* opens a field, and writing in the composer answers a single question as well. A message
+that cannot be the answer takes the place of the card, because the agent would hear nothing before its time is over:
+one with a file, or words for a card with several questions or without room for words. The questions are skipped and
+the whole message is sent after that. What was chosen on a card with several questions goes along with the words, which
+then answer the first one that is left. Requests for permission and for a secret wait for an answer of their own, and
+`/btw` and `/background` leave every card alone. Without a connection the message waits and the card stays.
 
 ### On the side
 

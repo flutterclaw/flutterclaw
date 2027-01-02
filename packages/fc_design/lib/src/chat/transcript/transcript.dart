@@ -75,7 +75,7 @@ class FcTranscript extends StatefulWidget {
   /// What a message wants to remember while it is scrolled away, like an open
   /// fold. Null outside of a transcript.
   static Map<Object, Object>? memoryOf(BuildContext context) =>
-      context.getInheritedWidgetOfExactType<_TranscriptScope>()?.state._memory;
+      context.getInheritedWidgetOfExactType<_TranscriptScope>()?.state.memory;
 
   @override
   State<FcTranscript> createState() => _FcTranscriptState();
@@ -87,7 +87,8 @@ class _FcTranscriptState extends State<FcTranscript>
   static const double _afterLast = FcSpace.x4;
 
   late final _scroll = TranscriptScroll(_onSettled);
-  final _memory = <Object, Object>{};
+  @override
+  final memory = <Object, Object>{};
 
   /// Where each message is in the list.
   var _index = const <String, int>{};

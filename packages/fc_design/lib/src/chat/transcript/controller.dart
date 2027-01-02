@@ -26,6 +26,7 @@ abstract interface class TranscriptActions {
   bool get atEnd;
   int get unseen;
   FcReadingPlace? get place;
+  Map<Object, Object> get memory;
   void toEnd({required bool animate});
   void show(FcReadingPlace place);
 }
@@ -50,6 +51,9 @@ final class FcTranscriptController extends ChangeNotifier {
 
   /// What is being read, or null at the end.
   FcReadingPlace? get place => _actions?.place;
+
+  /// See `FcTranscript.memoryOf`.
+  Map<Object, Object> get memory => _actions?.memory ?? const {};
 
   /// Goes to the end and stays there. Call this when the user sends something.
   void toEnd({bool animate = true}) => _actions?.toEnd(animate: animate);

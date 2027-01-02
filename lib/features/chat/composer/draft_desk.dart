@@ -49,7 +49,11 @@ final class DraftDesk {
 
   /// What the user had begun before they went on to change [editing].
   ChatMessage? _aside;
+
+  /// Has left the composer, and is not with the chat yet.
+  ChatMessage? _leaving;
   bool _isTouched = false;
+  bool _isClosed = false;
   bool _isSending = false;
   bool _isPutting = false;
   late ({String text, List<String> ids}) _seen;
@@ -130,12 +134,25 @@ final class DraftDesk {
     _save();
   }
 
+  /// Keeps [message] as the draft until [letGo], in case the app ends before it is
+  /// sent.
+  void hold(ChatMessage message) {
+    if (_isClosed) return;
+    _touch();
+    _leaving = message;
+    _save();
+  }
+
+  /// To be called just before what was held is sent.
+  void letGo() => _leaving = null;
+
   /// Somebody else has added words to the draft that is in the composer: a talk
   /// that ended in the middle of a sentence, or an answer in a notification.
   void _goOn() {
     final now = controller.text.text;
     final next = _handle.draft.value.text;
     if (_isSending || _saving != null || editing.value != null) return;
+    if (_leaving != null) return;
     if (next.length <= now.length || !next.startsWith(now)) return;
     _put(ChatMessage(text: next, files: files));
   }
@@ -178,9 +195,10 @@ final class DraftDesk {
   void _save() {
     _saving?.cancel();
     _saving = null;
-    _handle.saveDraft(
-      editing.value == null ? message : _aside ?? const ChatMessage(),
-    );
+    final begun = editing.value == null
+        ? message
+        : _aside ?? const ChatMessage();
+    _handle.saveDraft(_leaving?.followedBy(begun) ?? begun);
   }
 
   /// Saves at once what is not saved yet. For when the user goes somewhere else.
@@ -189,6 +207,13 @@ final class DraftDesk {
   }
 
   void close() {
+    _isClosed = true;
+    // It is sent without the composer now, and must not be there twice when the
+    // user comes back.
+    if (_leaving != null) {
+      _leaving = null;
+      _save();
+    }
     flush();
     unawaited(_drafts.cancel());
     controller

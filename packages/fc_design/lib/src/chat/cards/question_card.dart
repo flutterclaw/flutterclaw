@@ -79,6 +79,21 @@ class FcQuestionCard extends StatefulWidget {
   /// scrolled away, and a screen reader hears once that it waits.
   final Object? id;
 
+  /// What is chosen on the card [id] of a [transcript] and was not sent yet, by
+  /// the id of the question.
+  static Map<String, FcAnswer> chosenIn(
+    FcTranscriptController transcript,
+    Object id,
+  ) => switch (transcript.memory[_key(id)]) {
+    final Map<String, _Draft> drafts => {
+      for (final MapEntry(key: question, value: draft) in drafts.entries)
+        if (!draft.answer.isEmpty) question: draft.answer,
+    },
+    _ => const {},
+  };
+
+  static Object _key(Object? id) => ('answers', id);
+
   @override
   State<FcQuestionCard> createState() => _FcQuestionCardState();
 }
@@ -102,7 +117,7 @@ class _FcQuestionCardState extends State<FcQuestionCard> {
   void initState() {
     super.initState();
     final memory = widget.id == null ? null : FcTranscript.memoryOf(context);
-    final key = ('answers', widget.id);
+    final key = FcQuestionCard._key(widget.id);
     final known = memory?[key];
     _drafts = known is Map<String, _Draft> ? known : {};
     memory?[key] = _drafts;

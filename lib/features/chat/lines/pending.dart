@@ -37,6 +37,13 @@ final class Pending {
           break;
       }
     }
+    final questions = [
+      for (final ask in open.values)
+        if (ask is QuestionAsk &&
+            // What is written there may be seen by others.
+            !ask.questions.any((question) => question.isSecret))
+          ask,
+    ];
     return Pending._(
       queued: queued,
       isHeld: queued.any(
@@ -47,12 +54,12 @@ final class Pending {
       ),
       helpers: helpers,
       madeRoutine: madeRoutine,
-      question: switch (open.values.toList()) {
-        [final QuestionAsk ask]
-            when ask.questions.length == 1 &&
-                ask.questions.single.allowsOther &&
-                // What is written there may be seen by others.
-                !ask.questions.single.isSecret =>
+      questions: questions,
+      question: switch (questions) {
+        [final ask]
+            when open.length == 1 &&
+                ask.questions.length == 1 &&
+                ask.questions.single.allowsOther =>
           ask,
         _ => null,
       },
@@ -64,6 +71,7 @@ final class Pending {
     required this.isHeld,
     required this.helpers,
     required this.madeRoutine,
+    required this.questions,
     required this.question,
   });
 
@@ -80,6 +88,10 @@ final class Pending {
   /// come to this phone.
   final bool madeRoutine;
 
+  /// What the agent wants to know. It hears nothing else before these are
+  /// answered or skipped. Without those for a secret.
+  final List<QuestionAsk> questions;
+
   /// The only thing that is asked, if an answer in words is good enough.
   final QuestionAsk? question;
 
@@ -89,6 +101,7 @@ final class Pending {
       other.isHeld == isHeld &&
       other.madeRoutine == madeRoutine &&
       other.question == question &&
+      listEquals(other.questions, questions) &&
       listEquals(other.queued, queued) &&
       listEquals(other.helpers, helpers);
 

@@ -4,7 +4,9 @@ library;
 
 import 'package:fc_client/src/api/asks.dart';
 import 'package:fc_client/src/api/chat_handle.dart';
+import 'package:fc_client/src/api/files.dart';
 import 'package:fc_client/src/api/timeline.dart';
+import 'package:fc_client/src/testing/fake_file.dart';
 import 'package:fc_runtime/fc_runtime.dart' show ToolRisk;
 import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
@@ -113,6 +115,46 @@ void main() {
         await turnEnds();
         expect(told.states, ['open', 'skipped']);
       });
+    });
+  }
+
+  // What a chat does with a message that is no answer: a queue would hold it
+  // until the question is over.
+  for (final (kind, files) in [
+    ('words', const <ChatFile>[]),
+    (
+      'a file',
+      const [
+        FakeFile(
+          id: 'p',
+          name: 'wall.txt',
+          mimeType: 'text/plain',
+          bytes: [104],
+        ),
+      ],
+    ),
+  ]) {
+    test('a question is skipped for $kind', () async {
+      await open();
+      final ask = await question();
+      rig.model.says('I see.');
+      expect(await chat.answer(ask, null), AskOutcome.accepted);
+      chat.send(ChatMessage(text: 'Like the sky', files: files));
+      await until(
+        () => rig.model.requests.any(
+          (request) => request.messages.any(
+            (message) => message.text.contains('Like the sky'),
+          ),
+        ),
+      );
+      await turnEnds();
+      expect(told.states, ['open', 'skipped']);
+      expect(
+        chat.timeline.value.items.whereType<UserMessage>().map(
+          (said) => said.text,
+        ),
+        ['Paint it', 'Like the sky'],
+      );
     });
   }
 

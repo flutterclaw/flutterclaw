@@ -23,6 +23,7 @@ import 'dictating.dart';
 import 'fullness.dart';
 import 'offering_notices.dart';
 import 'own_commands.dart';
+import 'replies.dart';
 import 'strips.dart';
 
 /// Where the user writes to the agent, with everything above it that belongs to
@@ -51,6 +52,7 @@ class ChatComposerState extends ConsumerState<ChatComposer>
         OfferingNotices<ChatComposer>,
         OwnCommands<ChatComposer> {
   late final _commands = CommandBook(widget.acts.handle.commands);
+  late final _replies = Replies(widget.acts);
 
   @override
   ChatActs get acts => widget.acts;
@@ -178,34 +180,13 @@ class ChatComposerState extends ConsumerState<ChatComposer>
     await _acts.run(line);
   }
 
-  void _answerOrSend(ChatMessage message, FcSendMode mode) {
-    final question = Pending.of(
-      _acts.handle.timeline.value,
-      _asksHere(_acts.machine.asks.value),
-    ).question;
-    if (question != null && message.files.isEmpty) {
-      unawaited(_answer(question, message));
-    } else {
-      _acts.send(
-        message,
-        mode: mode == FcSendMode.queue && _acts.can(Ability.queue)
-            ? SendMode.afterThis
-            : SendMode.now,
-      );
-    }
-  }
-
-  Future<void> _answer(QuestionAsk ask, ChatMessage message) async {
-    AskOutcome? outcome;
-    final isDone = await attempt(context, () async {
-      outcome = await _acts.handle.answer(ask, {
-        ask.questions.single.id: [message.text.trim()],
-      });
-    });
-    if (!isDone) return _acts.giveBack(message);
-    // The agent does not wait for it any more, but should hear it all the same.
-    if (outcome == AskOutcome.tooLate) _acts.send(message);
-  }
+  void _answerOrSend(ChatMessage message, FcSendMode mode) => _replies.send(
+    message,
+    mode: mode == FcSendMode.queue && _acts.can(Ability.queue)
+        ? SendMode.afterThis
+        : SendMode.now,
+    asks: _asksHere(_acts.machine.asks.value),
+  );
 
   // Files.
 

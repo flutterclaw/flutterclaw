@@ -344,7 +344,7 @@ class _AskCardState extends ConsumerState<AskCard> {
       ),
     };
     return FcQuestionCard(
-      id: '${machine.id}/${ask.id}',
+      id: ask.cardId,
       title: ask.questions.length == 1
           ? null
           : words.askQuestions(agent, ask.questions.length),
@@ -377,11 +377,7 @@ class _AskCardState extends ConsumerState<AskCard> {
         FcDecision.allow,
         () => machine.answer(ask, {
           for (final MapEntry(key: id, value: answer) in answers.entries)
-            id: [
-              ...answer.options,
-              if (answer.text case final text? when text.trim().isNotEmpty)
-                text,
-            ],
+            id: answer.said,
         }),
       ),
       onSkip: () => _answer(FcDecision.deny, () => machine.answer(ask, null)),

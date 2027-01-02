@@ -1,3 +1,5 @@
+import 'package:fc_client/fc_client.dart' show QuestionAsk;
+import 'package:fc_design/fc_design.dart' show FcAnswer;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Provider;
@@ -29,6 +31,19 @@ final class AnswerGuard {
     _at = now;
     return true;
   }
+}
+
+/// The name of the card that shows a question.
+extension CardOfQuestion on QuestionAsk {
+  String get cardId => '${chat.machineId}/$id';
+}
+
+/// What a machine gets of an answer: the choices, and what the user has written.
+extension SaidInAnswer on FcAnswer {
+  List<String> get said => [
+    ...options,
+    if (text case final text? when text.trim().isNotEmpty) text,
+  ];
 }
 
 final answerGuardProvider = Provider((_) => AnswerGuard());
