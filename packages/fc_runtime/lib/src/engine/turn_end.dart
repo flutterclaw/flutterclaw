@@ -68,6 +68,7 @@ int? storePartial(
   required int? fragmentId,
   required String fragmentText,
   required String finish,
+  required bool isNews,
   ModelRef? model,
   bool isLoop = false,
 }) {
@@ -80,6 +81,7 @@ int? storePartial(
       text: shown,
       apiText: fragmentText,
       finish: finish,
+      isNews: isNews,
     );
     return fragmentId;
   }
@@ -103,6 +105,7 @@ int? storePartial(
         turnId: turnId,
       ),
     ),
+    isNews: isNews,
   );
 }
 
@@ -341,6 +344,7 @@ final class TurnEnd {
     fragmentId: _turn.fragmentId,
     fragmentText: _turn.fragmentText,
     finish: finish,
+    isNews: _turn.isNews,
     model: _turn.lastModel,
     isLoop: _turn.isPartialLoop,
   );

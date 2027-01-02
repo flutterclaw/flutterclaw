@@ -9,6 +9,7 @@ import '../store/message_store.dart';
 import '../store/state_store.dart';
 import 'corrections.dart';
 import 'goals.dart';
+import 'parts.dart';
 import 'texts.dart';
 import 'titles.dart';
 import 'turn_end.dart';
@@ -217,6 +218,10 @@ final class Recovery {
       _reportLostCalls(admission);
       final rows = store.messages.ofTurn(admission.sessionId, turnId);
       final trace = TurnTrace(rows);
+      final isNews = !isAnsweredInMessenger(
+        store.admissions.promptOf(admission.id),
+        by: store.admissions.principalOf(admission.id),
+      );
       final partialId = storePartial(
         _kernel,
         sessionId: admission.sessionId,
@@ -227,6 +232,7 @@ final class Recovery {
         fragmentId: trace.fragmentId,
         fragmentText: trace.fragmentText,
         finish: 'interrupted',
+        isNews: isNews,
       );
       final hasWords =
           isExplained ||
@@ -269,6 +275,7 @@ final class Recovery {
             text: 'The app was closed before the answer was complete.',
             turnId: turnId,
           ),
+          isNews: isNews,
         );
         Titles(_kernel).nameByOpening(admission.sessionId);
       }

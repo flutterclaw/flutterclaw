@@ -16,6 +16,7 @@ import 'call/call_exchange.dart';
 import 'corrections.dart';
 import 'feed.dart';
 import 'lease_keeper.dart';
+import 'parts.dart';
 import 'safe_pictures.dart';
 import 'silence.dart';
 import 'surface_note.dart';
@@ -255,9 +256,13 @@ final class Turn {
   /// Builds the system prompt again before the next call.
   void thaw() => _frozen = null;
 
+  /// Whether what the agent says here is something new in the app.
+  bool get isNews => !isAnsweredInMessenger(prompt, by: by);
+
   int append(MessageDraft draft) => kernel.store.messages.append(
     sessionId,
     withSafePictures(kernel, sessionId, draft),
+    isNews: isNews,
   );
 
   /// Stores a reminder for the model that people do not see.

@@ -258,6 +258,36 @@ SELECT id FROM earlier ORDER BY depth''',
     return require(id);
   }
 
+  /// What `marked_unread` holds when an answer did not reach its messenger. 1 is
+  /// a mark that somebody has set.
+  static const int _notDelivered = 2;
+
+  /// Marks a session as unread because an answer did not reach its messenger.
+  /// False when it was marked already.
+  bool markNotDelivered(String id) =>
+      _db.run(
+        'UPDATE sessions SET marked_unread = $_notDelivered, '
+        'runtime_revision = runtime_revision + 1 '
+        'WHERE id = ? AND marked_unread = 0',
+        [id],
+      ) >
+      0;
+
+  /// Takes the mark of [markNotDelivered] away, unless another answer has
+  /// failed since somebody read the chat. A mark that somebody has set stays.
+  /// False when there was none.
+  bool clearNotDelivered(String id) =>
+      _db.run(
+        'UPDATE sessions SET marked_unread = 0, '
+        'runtime_revision = runtime_revision + 1 '
+        'WHERE id = ? AND marked_unread = $_notDelivered AND NOT EXISTS ('
+        'SELECT 1 FROM deliveries d WHERE d.session_id = sessions.id '
+        "AND d.status IN ('failed', 'unknown') "
+        'AND d.updated_at > COALESCE(sessions.last_read_at, 0))',
+        [id],
+      ) >
+      0;
+
   /// Changes the working directory of file tools.
   SessionRecord setWorkspace(String id, String path) =>
       update(id, {'cwd': _codec.encodePath(path)});

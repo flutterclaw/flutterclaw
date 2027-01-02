@@ -1056,6 +1056,42 @@ void main() {
       expect(store.cron.runs('b'), hasLength(1));
     });
 
+    test('chats of messengers that were read there become read', () {
+      final old = sqlite3.open('${home.path}/state.db');
+      for (final statement in migrations.take(8).expand((step) => step)) {
+        old.execute(statement);
+      }
+      void add(String id, String source, {double? read, int marked = 0}) =>
+          old.execute(
+            'INSERT INTO sessions (id, source, profile_name, created_by, '
+            'create_request_id, create_digest, started_at, last_activity_at, '
+            'last_reply_at, last_read_at, marked_unread) '
+            "VALUES (?1, ?2, 'default', 'owner', ?1, '', 1, 9, 9, ?3, ?4)",
+            [id, source, read, marked],
+          );
+      add('never', 'telegram');
+      add('before', 'whatsapp', read: 5);
+      add('by hand', 'telegram', read: 5, marked: 1);
+      add('later', 'signal', read: 12);
+      add('app', SessionSource.app, read: 5);
+      old
+        ..execute('PRAGMA user_version = 8')
+        ..close();
+
+      final sessions = StateStore.open(home.path);
+      addTearDown(sessions.close);
+      SessionRecord of(String id) => sessions.sessions.find(id)!;
+      expect(
+        [
+          for (final id in ['never', 'before', 'by hand', 'later', 'app'])
+            of(id).isUnread,
+        ],
+        [false, false, true, false, true],
+      );
+      expect(of('later').lastReadAt!.epochSeconds, 12);
+      expect(of('by hand').lastReadAt!.epochSeconds, 5);
+    });
+
     test('a database of before reminders in chats gets a place for them', () {
       final old = sqlite3.open('${home.path}/state.db');
       for (final statement in migrations.take(6).expand((step) => step)) {

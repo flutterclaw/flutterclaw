@@ -117,7 +117,12 @@ final class Goals {
   Future<void> stop(String sessionId) async {
     final isGone = _kernel.store.sessions.find(sessionId) == null;
     if (isGone || !await pause(sessionId)) return;
-    _append(sessionId, describePause(GoalPause.user, _kernel.say));
+    // Whoever stopped it knows.
+    _append(
+      sessionId,
+      describePause(GoalPause.user, _kernel.say),
+      isNews: false,
+    );
   }
 
   /// What the agent reads to go on with [goal], after [opening].
@@ -344,7 +349,14 @@ final class Goals {
     PromptSubmission prompt, {
     required String admissionId,
   }) {
-    _append(prompt.sessionId, text);
+    _append(
+      prompt.sessionId,
+      text,
+      isNews: !isAnsweredInMessenger(
+        prompt,
+        by: _kernel.store.admissions.principalOf(admissionId),
+      ),
+    );
     if (prompt.deliver case final target?) {
       _kernel.deliveries.enqueueNow(
         OutgoingMessage(
@@ -359,16 +371,18 @@ final class Goals {
   }
 
   /// It counts as a turn of its own, or it would stand where the answer belongs.
-  void _append(String sessionId, String text) => _kernel.store.messages.append(
-    sessionId,
-    MessageDraft(
-      role: 'assistant',
-      at: _kernel.now,
-      text: text,
-      displayKind: DisplayKind.aside,
-      turnId: _kernel.randomId(),
-    ),
-  );
+  void _append(String sessionId, String text, {required bool isNews}) =>
+      _kernel.store.messages.append(
+        sessionId,
+        MessageDraft(
+          role: 'assistant',
+          at: _kernel.now,
+          text: text,
+          displayKind: DisplayKind.aside,
+          turnId: _kernel.randomId(),
+        ),
+        isNews: isNews,
+      );
 
   String _digest(String sessionId) => digestOf(
     jsonEncode([

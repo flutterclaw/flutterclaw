@@ -161,8 +161,13 @@ final class MessageStore {
   _lastHistory;
 
   /// Stores a message and brings the counters of its session up to date.
-  /// Returns the row id.
-  int append(String sessionId, MessageDraft draft) => _db.transaction(() {
+  /// Without [isNews] an answer leaves the chat as read as it was: whoever it is
+  /// for reads it somewhere else. Returns the row id.
+  int append(
+    String sessionId,
+    MessageDraft draft, {
+    bool isNews = true,
+  }) => _db.transaction(() {
     final id = _insert(sessionId, draft);
     final isVisible = draft.displayKind != 'hidden' && draft.role != 'system';
     final isChat = draft.role == 'user' || draft.role == 'assistant';
@@ -183,7 +188,10 @@ WHERE id = ?''',
         if (isVisible && isChat) 1 else 0,
         draft.toolCalls.length,
         draft.at.epochSeconds,
-        if (isVisible && draft.role == 'assistant' && draft.text.isNotEmpty)
+        if (isNews &&
+            isVisible &&
+            draft.role == 'assistant' &&
+            draft.text.isNotEmpty)
           1
         else
           0,
@@ -604,16 +612,26 @@ ORDER BY $_order''',
     required String text,
     required String apiText,
     String? finish,
+    bool isNews = true,
   }) => _db.transaction(() {
     _db.run(
       'UPDATE messages SET content = ?, api_content = ?, display_kind = NULL, '
       'finish_reason = COALESCE(?, finish_reason) WHERE id = ?',
       [text, apiText, finish, id],
     );
-    final row = _db.selectOne('SELECT session_id FROM messages WHERE id = ?', [
-      id,
-    ]);
-    if (row != null) _recount(row.str('session_id'));
+    final row = _db.selectOne(
+      'SELECT session_id, timestamp FROM messages WHERE id = ?',
+      [id],
+    );
+    if (row == null) return;
+    final sessionId = row.str('session_id');
+    _recount(sessionId);
+    if (!isNews) return;
+    _db.run(
+      'UPDATE sessions SET last_reply_at = MAX(COALESCE(last_reply_at, 0), ?) '
+      'WHERE id = ?',
+      [row.realOrNull('timestamp'), sessionId],
+    );
   });
 
   /// Notes at the answer of a turn what became of sending it to a messenger, or
@@ -695,7 +713,9 @@ ORDER BY $_order''',
   void forgetReplay(int id) =>
       _db.run('UPDATE messages SET replay = NULL WHERE id = ?', [id]);
 
-  /// Computes the counters and the preview of a session from its messages.
+  /// Computes the counters and the preview of a session from its messages. An
+  /// answer that was no news when it was stored is none now, so the time of the
+  /// last one that was can only go back.
   void _recount(String sessionId) {
     final last = _db.selectOne(
       'SELECT * FROM messages WHERE session_id = ? '
@@ -730,11 +750,11 @@ UPDATE sessions SET
     SELECT coalesce(sum(json_array_length(m.tool_calls)), 0) FROM messages m
     WHERE m.session_id = sessions.id AND (m.active = 1 OR m.compacted = 1)
   ),
-  last_reply_at = (
+  last_reply_at = MIN(last_reply_at, (
     SELECT max(m.timestamp) FROM messages m WHERE m.session_id = sessions.id
       AND m.role = 'assistant' AND (m.active = 1 OR m.compacted = 1)
       AND COALESCE(m.display_kind, '') <> 'hidden'
-  )
+  ))
 WHERE id = ?''',
       [preview, sessionId],
     );

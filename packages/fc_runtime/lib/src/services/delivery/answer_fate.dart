@@ -2,10 +2,12 @@ import 'package:fc_core/fc_core.dart';
 
 import '../../api/channel.dart';
 import '../../api/event.dart';
+import '../../engine/parts.dart';
 import '../../kernel/kernel.dart';
 
 /// Says at an answer, in the conversation itself, when the messenger it is for
 /// does not have it. Whoever reads the chat would take it for sent otherwise.
+/// One that does not get there any more makes the chat unread, until it did.
 ///
 /// Nothing is written about the answers that go out at once.
 final class AnswerFate {
@@ -25,11 +27,35 @@ final class AnswerFate {
   void failed(Delivery delivery, DeliveryStatus status, String reason) {
     _waiting.remove(delivery.id);
     _note(delivery, status.name, reason);
+    if (_isOfMessenger(delivery)) {
+      _mark(delivery, _kernel.store.sessions.markNotDelivered);
+    }
   }
 
   void arrived(Delivery delivery) {
     _waiting.remove(delivery.id);
     _note(delivery, null);
+    _mark(delivery, _kernel.store.sessions.clearNotDelivered);
+  }
+
+  void _mark(Delivery delivery, bool Function(String sessionId) change) {
+    final sessionId = delivery.sessionId;
+    if (sessionId != null && change(sessionId)) {
+      _kernel.turns.announce(sessionId);
+    }
+  }
+
+  /// Whether nobody has to look for the answer in the app. Those of the app
+  /// itself are unread there in any case, and routines count their own results.
+  bool _isOfMessenger(Delivery delivery) {
+    final admissions = _kernel.store.admissions;
+    final id = delivery.admissionId;
+    return id != null &&
+        admissions.find(id) != null &&
+        isAnsweredInMessenger(
+          admissions.promptOf(id),
+          by: admissions.principalOf(id),
+        );
   }
 
   void _note(Delivery delivery, String? status, [String? reason]) {

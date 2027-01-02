@@ -1,6 +1,7 @@
 import 'package:meta/meta.dart';
 
 import '../api/principal.dart';
+import '../api/prompt.dart';
 import '../api/runtime.dart';
 import '../api/session.dart';
 import '../kernel/kernel.dart';
@@ -66,6 +67,12 @@ abstract final class PromptPriority {
   /// A waiting prompt the user picked. One picked later goes before it.
   static const int picked = 30;
 }
+
+/// Whether the answer to [prompt] goes to the messenger it came from. There it
+/// is read, so it is nothing new in the app.
+bool isAnsweredInMessenger(PromptSubmission prompt, {required Principal by}) =>
+    (by.surface == Surface.directMessage || by.surface == Surface.group) &&
+    prompt.deliver != null;
 
 /// The turns, as the other parts of the engine see them. Implemented by the
 /// scheduler, which is the kernel's prompt service.
