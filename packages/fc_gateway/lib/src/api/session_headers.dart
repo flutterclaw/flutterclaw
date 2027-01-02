@@ -23,7 +23,8 @@ final class SessionHeaders {
   /// The conversation the client names, if it does.
   final String? id;
 
-  /// The long-term scope the client names. It is only said back.
+  /// The long-term scope the client names. It is said back, and keeps the
+  /// conversations apart that have no name.
   final String? key;
 
   Map<String, String> reply(String sessionId) => {

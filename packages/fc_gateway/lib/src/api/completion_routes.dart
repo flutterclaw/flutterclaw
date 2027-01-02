@@ -48,9 +48,18 @@ final class CompletionRoutes {
   void register(ApiRoutes routes) =>
       routes.post('/v1/chat/completions', _complete);
 
-  /// The id of the conversation of a client that names none.
-  static String derivedSessionId(String system, String firstUserMessage) {
-    final digest = sha256.convert(utf8.encode('$system\n$firstUserMessage'));
+  /// The id of the conversation of a client that names none. A program that
+  /// serves several people tells them apart by [key], so that two who begin with
+  /// the same words do not share one.
+  static String derivedSessionId(
+    String system,
+    String firstUserMessage, {
+    String? key,
+  }) {
+    final scope = key == null ? '' : 'key\x00$key\x00';
+    final digest = sha256.convert(
+      utf8.encode('$scope$system\n$firstUserMessage'),
+    );
     return 'api-${digest.toString().substring(0, 16)}';
   }
 
@@ -64,7 +73,8 @@ final class CompletionRoutes {
     _desk.requireReady();
     final claim = _idempotency.claim(call.by, 'chat', key, body);
     final sessionId =
-        headers.id ?? derivedSessionId(request.system, request.first);
+        headers.id ??
+        derivedSessionId(request.system, request.first, key: headers.key);
     final ApiTurn turn;
     try {
       if (!claim.isReplay) _desk.requireRoom();

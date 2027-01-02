@@ -98,6 +98,27 @@ void main() {
     expect(sessions.list(const SessionQuery()).total, 2);
   });
 
+  test('two people who begin the same way have two sessions', () async {
+    final names = {
+      for (final key in ['ana', 'ben', null])
+        (await complete(
+          asks('hello'),
+          headers: {'x-hermes-session-key': ?key},
+        )).headers['x-hermes-session-id'],
+    };
+    expect(names, hasLength(3));
+    final again = await complete(
+      asks('and?', const [
+        {'role': 'user', 'content': 'hello'},
+        {'role': 'assistant', 'content': 'ok'},
+      ]),
+      headers: {'x-hermes-session-key': 'ana'},
+    );
+    expect(again.headers['x-hermes-session-id'], names.first);
+    final sessions = api.phone.runtime.sessions;
+    expect(sessions.list(const SessionQuery()).total, 3);
+  });
+
   test('a new session starts with what was said elsewhere', () async {
     api.phone.model.says('yes');
     final reply = await complete(
