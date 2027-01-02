@@ -285,6 +285,10 @@ message is in the chat at once and Stop works meanwhile. The result is stored wi
 the message and never changes, which keeps prompt caches valid. A turn that ended
 before that is done leaves it to the next one.
 
+Before that, a file from a messenger is downloaded. When the connection breaks, `FileIntake` starts again after 2 and after 5
+seconds, for a minute in all, because the chat waits. What the service refuses is asked for once, and the model hears why a
+file is missing.
+
 | Kind | What the model gets |
 |---|---|
 | Text, source code, tables, mail, calendar and contact files | The text, up to 15 % of the context window or 25,000 tokens for all files together, and where to read on |

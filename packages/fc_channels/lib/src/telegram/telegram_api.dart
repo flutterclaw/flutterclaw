@@ -140,7 +140,6 @@ final class TelegramApi {
   Stream<List<int>> download(String path, {required CancelToken cancel}) =>
       _http.download(
         _url(['file', 'bot$_token', ...path.split('/')]),
-        maxBytes: 20 << 20,
         cancel: cancel,
       );
 

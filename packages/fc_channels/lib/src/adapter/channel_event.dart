@@ -73,6 +73,7 @@ final class IncomingFile {
     required this.open,
     this.bytes,
     this.isVoiceNote = false,
+    this.limit,
   });
 
   final String name;
@@ -84,13 +85,35 @@ final class IncomingFile {
   /// Whether the sender spoke it. What is said then counts as their message.
   final bool isVoiceNote;
 
+  /// The most that the service hands out, when that is less than a message can
+  /// carry.
+  final FileTooLarge? limit;
+
   /// The same as a file that somebody else made.
-  IncomingFile asForwarded() =>
-      IncomingFile(name: name, mimeType: mimeType, open: open, bytes: bytes);
+  IncomingFile asForwarded() => IncomingFile(
+    name: name,
+    mimeType: mimeType,
+    open: open,
+    bytes: bytes,
+    limit: limit,
+  );
 
   /// Downloads the content. Called only once the sender was accepted, because
-  /// it costs the owner's data.
+  /// it costs the owner's data. Every call starts from the beginning.
   final Stream<List<int>> Function(CancelToken cancel) open;
+}
+
+/// A file is above a limit of [bytes].
+final class FileTooLarge implements Exception {
+  const FileTooLarge(this.bytes, this.reason);
+
+  final int bytes;
+
+  /// For the model, which passes it on.
+  final String reason;
+
+  @override
+  String toString() => 'FileTooLarge: $reason';
 }
 
 /// The message somebody replies to.

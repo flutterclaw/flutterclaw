@@ -27,7 +27,11 @@ final class ServiceReply {
 
 /// No answer came.
 final class ServiceUnreachable implements Exception {
-  const ServiceUnreachable(this.reason, {required this.mayHaveArrived});
+  const ServiceUnreachable(
+    this.reason, {
+    required this.mayHaveArrived,
+    this.isLasting = false,
+  });
 
   /// Without addresses, which can contain a token.
   final String reason;
@@ -35,6 +39,9 @@ final class ServiceUnreachable implements Exception {
   /// False when the request certainly never left. True means that the service may
   /// have acted on it.
   final bool mayHaveArrived;
+
+  /// Whether the same request would fail again a moment later.
+  final bool isLasting;
 
   @override
   String toString() => 'ServiceUnreachable: $reason';
@@ -140,6 +147,7 @@ final class ServiceClient {
       throw ServiceUnreachable(
         'The file could not be downloaded (${response.statusCode})',
         mayHaveArrived: true,
+        isLasting: response.statusCode < 500,
       );
     }
     var received = 0;
@@ -151,6 +159,7 @@ final class ServiceClient {
           throw const ServiceUnreachable(
             'The file is too large',
             mayHaveArrived: true,
+            isLasting: true,
           );
         }
         yield chunks.current;
@@ -195,6 +204,7 @@ final class ServiceClient {
       throw const ServiceUnreachable(
         'This address cannot be used',
         mayHaveArrived: false,
+        isLasting: true,
       );
     }
     try {
@@ -215,6 +225,7 @@ final class ServiceClient {
       throw const ServiceUnreachable(
         'The token holds characters that cannot be sent',
         mayHaveArrived: false,
+        isLasting: true,
       );
     }
     try {

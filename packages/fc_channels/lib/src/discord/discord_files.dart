@@ -83,7 +83,8 @@ final class DiscordFiles {
         messageId,
       ], cancel: cancel);
     } on DiscordRateLimited catch (error) {
-      throw ServiceUnreachable('$error', mayHaveArrived: true);
+      // Longer than a file is waited for.
+      throw ServiceUnreachable('$error', mayHaveArrived: true, isLasting: true);
     }
     final message = reply.json;
     final all = [
@@ -98,9 +99,10 @@ final class DiscordFiles {
         return fresh;
       }
     }
-    throw const ServiceUnreachable(
-      'Discord no longer has the file',
+    throw ServiceUnreachable(
+      'Discord did not give the file (${reply.status})',
       mayHaveArrived: true,
+      isLasting: reply.status < 500,
     );
   }
 }

@@ -191,7 +191,11 @@ void main() {
               name: 'c.txt',
               mimeType: 'text/plain',
               open: (_) => Stream.error(
-                const ServiceUnreachable('gone', mayHaveArrived: true),
+                const ServiceUnreachable(
+                  'gone',
+                  mayHaveArrived: true,
+                  isLasting: true,
+                ),
               ),
             ),
           ],

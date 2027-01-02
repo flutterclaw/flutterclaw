@@ -72,7 +72,8 @@ Future<HttpClientResponse> _fetch(
     } on Exception catch (error) {
       cancel.throwIfCancelled();
       if (error is WaFileGone) rethrow;
-      problem = error;
+      // Whether one of them may still give it is what counts in the end.
+      if (problem == null || error is! _Refused) problem = error;
       return null;
     }
   }
@@ -84,8 +85,11 @@ Future<HttpClientResponse> _fetch(
       if (await from(host) case final response?) return response;
     }
   }
-  final error = problem;
-  throw error is Exception ? error : const WaFileGone(isDamaged: true);
+  throw switch (problem) {
+    _Refused() => const WaFileGone(),
+    final Exception error => error,
+    _ => const WaFileGone(isDamaged: true),
+  };
 }
 
 /// Throws a [WaFileGone] when the file is not there any more, and an
@@ -116,8 +120,14 @@ Future<HttpClientResponse> _get(
       throw const WaFileGone();
     case final code:
       _log.info('A file was not given: $code');
+      if (code >= 400 && code < 500) throw const _Refused();
       throw HttpException('No file: $code');
   }
+}
+
+/// A server will not give the file, also later. Another one may.
+final class _Refused implements Exception {
+  const _Refused();
 }
 
 /// The content of [file] from its encrypted [bytes]. See [downloadMedia] for when

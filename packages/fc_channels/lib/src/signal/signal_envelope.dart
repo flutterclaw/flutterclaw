@@ -268,6 +268,7 @@ final class SignalEnvelopes {
       const ServiceUnreachable(
         'Signal does not give the files of older messages',
         mayHaveArrived: true,
+        isLasting: true,
       ),
     ),
   );

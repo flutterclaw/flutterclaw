@@ -2,6 +2,12 @@ import 'package:fc_core/fc_core.dart';
 
 import '../adapter/channel_event.dart';
 
+/// A bot can send more than it can read.
+const FileTooLarge telegramFileLimit = FileTooLarge(
+  20 << 20,
+  'larger than the 20 MB that Telegram gives to agents',
+);
+
 /// Opens the file with a `file_id`.
 typedef TelegramFileOpener = Stream<List<int>> Function(
   String fileId,
@@ -40,6 +46,7 @@ TelegramContent? readContent(
       mimeType: source.text('mime_type') ?? mimeType,
       bytes: source.integer('file_size'),
       isVoiceNote: isVoiceNote,
+      limit: telegramFileLimit,
       open: (cancel) => open(id, cancel),
     );
   }

@@ -65,7 +65,7 @@ final class Inbox {
   final String? Function() _ownId;
   final Clock _clock;
 
-  late final FileIntake _files = FileIntake(_runtime);
+  late final FileIntake _files = FileIntake(_runtime, _clock);
   late final QuotedFiles _quotedFiles = QuotedFiles(
     _runtime,
     _files,

@@ -357,15 +357,25 @@ final class TelegramUpdates {
       params: {'file_id': fileId},
       cancel: cancel,
     );
-    final path = reply is TelegramOk ? reply.object.str('file_path') : null;
-    if (path == null) {
-      final why = reply is TelegramError ? ': ${reply.description}' : '';
-      throw ServiceUnreachable(
-        'Telegram did not give the file$why',
-        mayHaveArrived: true,
-      );
+    switch (reply) {
+      case TelegramOk(:final object):
+        final path = object.str('file_path');
+        if (path == null) {
+          throw const ServiceUnreachable(
+            'Telegram did not say where the file is',
+            mayHaveArrived: true,
+            isLasting: true,
+          );
+        }
+        yield* _api.download(path, cancel: cancel);
+      case final TelegramError error:
+        if (error.saysAny(const ['file is too big'])) throw telegramFileLimit;
+        throw ServiceUnreachable(
+          'Telegram did not give the file: ${error.description}',
+          mayHaveArrived: true,
+          isLasting: error.status < 500,
+        );
     }
-    yield* _api.download(path, cancel: cancel);
   }
 
   DateTime _date(int? seconds) => seconds == null || seconds == 0

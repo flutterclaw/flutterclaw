@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -146,6 +147,20 @@ void main() {
       expect(await fetch(file), contentOf(50));
       expect(world.server.files.lookups, 1);
     });
+
+    test(
+      'is gone when every server refuses it, but not when one is busy',
+      () async {
+        final media = world.server.files.add(MediaKind.image, contentOf(50));
+        final file = await receive(media);
+        world.server.files.refusals.addAll([403, 403, 403]);
+        await expectLater(fetch(file), isGone);
+        world.server.files.refusals
+          ..clear()
+          ..addAll([503, 403, 403]);
+        await expectLater(fetch(file), throwsA(isA<IOException>()));
+      },
+    );
 
     test('is never fetched from anywhere else', () async {
       const net = MediaNet();

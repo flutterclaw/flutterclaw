@@ -98,6 +98,44 @@ void main() {
     );
   });
 
+  test('a file that Telegram gives to no bot is named as such', () async {
+    final hub = await attach();
+    await hub.configure(
+      'telegram',
+      settings: {
+        'allow_from': ['7'],
+      },
+      secrets: {'token': token},
+    );
+    await until(() => server.of('getUpdates').isNotEmpty);
+    JsonMap document(int updateId, {int? size}) {
+      final update = now(updateId, '');
+      update.object('message')!
+        ..remove('text')
+        ..['document'] = {
+          'file_id': 'big',
+          'file_name': 'contract.pdf',
+          'file_size': ?size,
+        };
+      return update;
+    }
+
+    String heard() => phone.model.requests.last.messages.last.text;
+    const reason = 'larger than the 20 MB that Telegram gives to agents';
+
+    server.push(document(1, size: 22 << 20));
+    await phone.until(() => server.of('sendMessage').length == 1);
+    expect(heard(), contains(reason));
+    expect(server.of('getFile'), isEmpty);
+
+    server
+      ..answer('getFile', Answer.error(400, 'Bad Request: file is too big'))
+      ..push(document(2));
+    await phone.until(() => server.of('sendMessage').length == 2);
+    expect(heard(), contains(reason));
+    expect(server.of('getFile'), hasLength(1));
+  });
+
   test('a link of the phone shows who the owner is, in private only', () async {
     final hub = await attach();
     await hub.configure('telegram', secrets: {'token': token});

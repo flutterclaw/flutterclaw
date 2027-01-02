@@ -45,6 +45,7 @@ final class SlackFiles {
       throw const ServiceUnreachable(
         'Slack gave no usable address for the file',
         mayHaveArrived: true,
+        isLasting: true,
       );
     }
     var isFirst = true;
@@ -58,6 +59,7 @@ final class SlackFiles {
         throw const ServiceUnreachable(
           'Slack did not hand out the file; the app needs the files:read scope',
           mayHaveArrived: true,
+          isLasting: true,
         );
       }
       isFirst = false;
@@ -77,7 +79,11 @@ final class SlackFiles {
           file?.str('url_private') ??
           '';
     } on SlackError catch (error) {
-      throw ServiceUnreachable(error.message, mayHaveArrived: true);
+      throw ServiceUnreachable(
+        error.message,
+        mayHaveArrived: true,
+        isLasting: !error.mayHaveArrived,
+      );
     }
   }
 
