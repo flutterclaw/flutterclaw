@@ -18,13 +18,19 @@ void main() {
     },
   };
 
-  Future<Bench> open({bool threadsAreTalks = true, JsonMap settings = rules}) =>
-      Bench.open(
-        channel: FakeChannel(
-          traits: ChannelTraits(threadsAreTalks: threadsAreTalks),
-        ),
-        rules: settings,
-      );
+  Future<Bench> open({
+    bool threadsAreTalks = true,
+    bool answersInThreads = false,
+    JsonMap settings = rules,
+  }) => Bench.open(
+    channel: FakeChannel(
+      traits: ChannelTraits(
+        threadsAreTalks: threadsAreTalks,
+        answersInThreads: answersInThreads,
+      ),
+    ),
+    rules: settings,
+  );
 
   Future<void> ask(Bench bench, {String group = 'g'}) async {
     await bench.channel.receive('Which hotel?', group: group, thread: 't');
@@ -141,5 +147,82 @@ void main() {
     await bench.sent(2);
     expect(bench.phone.model.requests, hasLength(2));
     expect(bench.view.pendingPairings, 0);
+  });
+
+  group('where answers go into a thread', () {
+    Future<Bench> ask({JsonMap settings = rules}) async {
+      final bench = await open(answersInThreads: true, settings: settings);
+      await bench.channel.receive(
+        'Sol costs 80',
+        from: 'ben',
+        group: 'g',
+        messageId: 'm1',
+        isForUs: false,
+      );
+      await bench.channel.receive('Which hotel?', group: 'g', messageId: 'm2');
+      await bench.sent(1);
+      return bench;
+    }
+
+    test('it begins below the question and knows the channel', () async {
+      final bench = await ask();
+      final target = bench.channel.sent.single.target;
+      expect((target.threadId, target.replyTo), ('m2', 'm2'));
+      expect(asked(bench), contains('Name of ben: Sol costs 80'));
+      await write(bench, 'And how much is it?', thread: 'm2');
+      await bench.sent(2);
+      expect(bench.channel.sent.last.target.threadId, 'm2');
+      expect(bench.phone.model.requests.last.messages.length, greaterThan(2));
+      await bench.channel.receive('Which bus?', group: 'g', messageId: 'm3');
+      await bench.sent(3);
+      expect(bench.channel.sent.last.target.threadId, 'm3');
+      expect(asked(bench), contains('Name of ben: Sol costs 80'));
+    });
+
+    test('the parts of a long text stay together', () async {
+      final bench = await open(answersInThreads: true);
+      await Future.wait([
+        bench.channel.receive('Which', group: 'g', messageId: 'm1'),
+        bench.channel.receive(
+          'hotel?',
+          group: 'g',
+          messageId: 'm2',
+          isForUs: false,
+        ),
+      ]);
+      await bench.sent(1);
+      expect(bench.channel.sent.single.target.threadId, 'm2');
+      expect(asked(bench), contains('Which\nhotel?'));
+    });
+
+    test(
+      'a channel that is answered without a mention stays one talk',
+      () async {
+        final bench = await ask(
+          settings: const {
+            'groups': {
+              'g': {'enabled': true, 'require_mention': false},
+            },
+          },
+        );
+        await bench.sent(2);
+        expect(
+          {for (final it in bench.channel.sent) it.target.threadId},
+          {null},
+        );
+      },
+    );
+
+    test('stop in the channel ends what runs there for that person', () async {
+      final bench = await open(answersInThreads: true);
+      bench.phone.model.hangs();
+      await bench.channel.receive('Which hotel?', group: 'g', messageId: 'm1');
+      await bench.until(() => bench.phone.model.requests.isNotEmpty);
+      await bench.channel.receive('/stop', from: 'ben', group: 'g');
+      await bench.until(() => bench.texts.contains('Nothing is running.'));
+      await bench.channel.receive('/stop', group: 'g');
+      await bench.until(() => bench.texts.contains('Stopped.'));
+      await bench.until(() => bench.phone.runtime.sessions.active.isEmpty);
+    });
   });
 }

@@ -76,7 +76,12 @@ final class Inbox {
     _files,
     channel: _channel,
   );
-  late final ChatCommands _commands = ChatCommands(_runtime, _desk, _questions);
+  late final ChatCommands _commands = ChatCommands(
+    _runtime,
+    _desk,
+    _questions,
+    _talks,
+  );
   late final UnreadableNotice _unreadable = UnreadableNotice(
     _runtime,
     _desk,
@@ -439,10 +444,9 @@ final class Inbox {
 
   /// Turns [messages] into one prompt.
   Future<void> _admit(List<MessageReceived> messages) {
-    final MessageReceived(:chat, :sender) = messages.last;
     // Now, because they may write more before this is on disk.
-    _talks.begin(chat, sender);
-    return _chats.run(keyOf(chat), () => _submit(messages));
+    final placed = _talks.begin(messages, _rules());
+    return _chats.run(keyOf(placed.last.chat), () => _submit(placed));
   }
 
   Future<void> _submit(List<MessageReceived> messages) async {

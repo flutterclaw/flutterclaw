@@ -59,8 +59,41 @@ final class ThreadTalks {
         : event;
   }
 
-  /// The agent is about to answer [sender] in [chat].
-  void begin(ChatRef chat, SenderRef sender) {
+  /// The agent is about to answer [messages], which one person wrote in one chat.
+  /// The result has the place of the answer, which can be a thread below them.
+  List<MessageReceived> begin(
+    List<MessageReceived> messages,
+    ChannelRules rules,
+  ) {
+    final MessageReceived(:chat, :sender, :messageId) = messages.last;
+    // A command of Slack is no message, so nothing can hang on it.
+    if (!_traits.answersInThreads ||
+        chat.kind != ChatKind.group ||
+        chat.threadId != null ||
+        messageId == null ||
+        !needsMention(chat, rules)) {
+      _note(chat, sender);
+      return messages;
+    }
+    final thread = ChatRef(
+      id: chat.id,
+      kind: chat.kind,
+      threadId: messageId,
+      title: chat.title,
+    );
+    _note(thread, sender);
+    return [for (final message in messages) message.inChat(thread)];
+  }
+
+  /// Whether the agent answered [sender] last in that thread of [chat], to which
+  /// a command in [chat] cannot be addressed.
+  bool isBelow(ChatRef chat, String? thread, SenderRef sender) =>
+      _traits.answersInThreads &&
+      chat.threadId == null &&
+      thread != null &&
+      _people[(chat.id, thread)] == sender.id;
+
+  void _note(ChatRef chat, SenderRef sender) {
     if (!_traits.threadsAreTalks ||
         chat.kind != ChatKind.group ||
         chat.threadId == null) {

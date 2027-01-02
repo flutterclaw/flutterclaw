@@ -48,6 +48,7 @@ MessageDraft userMessage(
           session: session,
           by: by,
           quoted: prompt.context,
+          messageId: prompt.externalId,
           room: isForSmall ? 1500 : 4000,
         ),
       if (prompt.context?.trim() case final context? when context.isNotEmpty)

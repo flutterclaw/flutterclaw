@@ -63,7 +63,7 @@ final class SeenPlace {
 ///
 /// Use one for each connection.
 final class SeenPlaces {
-  SeenPlaces(this._link, this._standingOf) {
+  SeenPlaces(this._link, this._standingOf, {this._answersInThreads = false}) {
     final json = tryDecodeJsonObject(_link.recall(_key) ?? '');
     for (final place in json?.objects('places') ?? const <JsonMap>[]) {
       if (SeenPlace._of(place) case final it?) {
@@ -81,6 +81,10 @@ final class SeenPlaces {
 
   final ChannelLink _link;
   final Standing Function(ChatRef chat, SenderRef? sender) _standingOf;
+
+  /// Whether the agent answers in a thread below what is addressed to it. Then
+  /// people go on there, where nothing was written yet.
+  final bool _answersInThreads;
 
   /// The one that was used last is at the end.
   final Map<(String, String?), SeenPlace> _places = {};
@@ -123,7 +127,24 @@ final class SeenPlaces {
           isDirect: chat.kind != ChatKind.group,
           last: last ?? newest,
         );
-      if (_places.length > _most) _places.remove(_places.keys.first);
+      if (_answersInThreads &&
+          message.isForUs &&
+          chat.kind == ChatKind.group &&
+          chat.threadId == null) {
+        _places.putIfAbsent(
+          (chat.id, id),
+          () => SeenPlace(
+            chat: chat.id,
+            thread: id,
+            server: server,
+            isDirect: false,
+            last: id,
+          ),
+        );
+      }
+      while (_places.length > _most) {
+        _places.remove(_places.keys.first);
+      }
       _link.remember(
         _key,
         jsonEncode({

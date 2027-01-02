@@ -87,6 +87,7 @@ final class ChannelTraits {
     this.listsGroups = false,
     this.canStartWithCode = false,
     this.threadsAreTalks = false,
+    this.answersInThreads = false,
   });
 
   final PreviewSupport directPreview;
@@ -122,6 +123,10 @@ final class ChannelTraits {
   /// there with whom it answered last, without being mentioned again. A topic of
   /// Telegram is a whole room instead.
   final bool threadsAreTalks;
+
+  /// Whether what is addressed to the agent in a channel is answered in a thread
+  /// below it: an answer there cannot quote, and nobody would see whom it is for.
+  final bool answersInThreads;
 }
 
 /// Something the owner fills in to connect a channel.

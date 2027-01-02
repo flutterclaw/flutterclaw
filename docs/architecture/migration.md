@@ -121,7 +121,7 @@ message, `OldChats` in `fc_channels` lets it go on at its new place (`SessionSer
 |---|---|---|
 | Telegram | A group was one chat, with topics or without | *General* is the group itself, so the conversation goes on there. That is also so when a group gets its topics later. The other topics begin anew: nobody wrote down what was said in which |
 | Discord | A private chat, a channel of a server and a thread looked the same | A private chat has the same place. A channel or a thread goes on as a group, a thread inside its channel |
-| Slack | A channel was one chat | It has the same place. Answers never went into a thread, and one begins anew |
+| Slack | A channel was one chat | It has the same place, and goes on where the agent answers without a mention. Answers never went into a thread, and one begins anew, also below each mention in a channel |
 | Signal | People had their number, where it was known | They have the id that Signal gives them. A message names both |
 
 If there is a conversation at the new place already, as on a phone that had 2.0.0 in between, the one that was used last goes on, and

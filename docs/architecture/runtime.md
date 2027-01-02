@@ -1096,7 +1096,8 @@ next message of a person there brings along what has arrived in the chat since t
 conversation of this chat (`sentBefore`), for the model only: at most three days old, 4,000 characters together (1,500 for a small
 model), the latest first. It is stored with the message, so it is there once and the prompt before it stays the same. The owner's chat also
 names the routine. A thread is a conversation of its own, so its first message brings the message of the agent that the thread hangs
-on as well, as long as the ledger has it (30 days). What else stands in the thread the adapter reads, if it is a `ReadsThreads`
+on as well, as long as the ledger has it (30 days). On Slack what is addressed to the agent in a channel opens a thread below it
+(`answersInThreads`), if the group needs a mention: its first message brings what came and was overheard in the channel, and nothing has to be read. What else stands in the thread the adapter reads, if it is a `ReadsThreads`
 (Discord and Slack): once, before the first prompt there, for at most 4 seconds, and only if the sender was let in. What the sender had from strangers stays text of strangers, see [security.md](security.md).
 Words of the app itself, such as what a command answers, are marked with `OutgoingMessage.isByApp` and left out: no agent has said them.
 

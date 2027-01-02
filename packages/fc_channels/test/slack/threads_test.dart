@@ -97,4 +97,16 @@ void main() {
     await phone.until(() => slack.api('chat.postMessage').length == 2);
     expect(slack.api('chat.postMessage').last.form['thread_ts'], root);
   });
+
+  test('a mention in a channel is answered in a thread below it', () async {
+    final (phone, slack, socket) = await phoneWithSlack();
+    final question = ts(1);
+    slack.deliver(
+      socket,
+      slackEvent(ts: question, user: 'U8', text: '<@UBOT> how many days?'),
+    );
+    await phone.until(() => slack.api('chat.postMessage').isNotEmpty);
+    expect(slack.api('chat.postMessage').single.form['thread_ts'], question);
+    expect(slack.api('conversations.replies'), isEmpty);
+  });
 }

@@ -81,6 +81,14 @@ void main() {
     expect((await known(most: 3)).map((it) => it.$1), ['7', '24', '23']);
   });
 
+  test('the thread below a question is read from there on', () async {
+    SeenPlaces slack() =>
+        SeenPlaces(link, (_, _) => Standing.letIn, answersInThreads: true);
+    await slack().hand(message('5', kind: ChatKind.group));
+    await slack().hand(message('6', kind: ChatKind.group, isForUs: false));
+    expect(await known(), [('a', '6'), ('a', '5')]);
+  });
+
   test('chats of people who are ignored leave no trace', () async {
     await places(Standing.ignored).hand(message('1'));
     await places(Standing.asked).hand(message('2', isForUs: false));

@@ -57,7 +57,11 @@ final class SlackSocket {
   final SlackContext _context;
   final ChannelLink _link;
   final SlackIdentity _me;
-  late final SeenPlaces _places = SeenPlaces(_link, _context.setup.standingOf);
+  late final SeenPlaces _places = SeenPlaces(
+    _link,
+    _context.setup.standingOf,
+    answersInThreads: true,
+  );
 
   final Completer<void> _end = Completer();
   final List<_Connection> _connections = [];

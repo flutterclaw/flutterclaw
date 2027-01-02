@@ -5,16 +5,18 @@ import '../adapter/channel_event.dart';
 import 'chat_origin.dart';
 import 'prompt_desk.dart';
 import 'questions.dart';
+import 'thread_talks.dart';
 
 final Logger _log = Logger('fc.channels.commands');
 
 /// Runs the lines of a chat that start with a slash.
 final class ChatCommands {
-  const ChatCommands(this._runtime, this._desk, this._questions);
+  const ChatCommands(this._runtime, this._desk, this._questions, this._talks);
 
   final ClawRuntime _runtime;
   final PromptDesk _desk;
   final Questions _questions;
+  final ThreadTalks _talks;
 
   static final RegExp _line = RegExp(
     r'^/([\p{L}\d][\p{L}\d_.:-]*)(?:@\w+)?(?:\s|$)',
@@ -126,9 +128,12 @@ final class ChatCommands {
     switch (name) {
       // In a direct chat the runtime answers, and says what waits.
       case 'stop' when by.surface == Surface.group:
-        final isStopped = await stop(message.chat, agent: agent);
-        final hadHelpers = await _stopHelpers(message.chat, agent: agent);
-        return isStopped || hadHelpers
+        var isStopped = false;
+        for (final chat in [message.chat, ..._below(message, agent: agent)]) {
+          isStopped |= await stop(chat, agent: agent);
+          isStopped |= await _stopHelpers(chat, agent: agent);
+        }
+        return isStopped
             ? _runtime.say('Stopped.')
             : _runtime.say('Nothing is running.');
       case 'start':
@@ -171,6 +176,24 @@ final class ChatCommands {
   static int? _numberIn(Set<String> words) => int.tryParse(
     words.where(RegExp(r'^\d{1,2}$').hasMatch).firstOrNull ?? '',
   );
+
+  /// The threads below the chat of [message] in which the agent works for its
+  /// sender.
+  List<ChatRef> _below(
+    MessageReceived message, {
+    required AgentProfile agent,
+  }) => [
+    for (final session in _runtime.sessions.active)
+      if (session.agentId == agent.id &&
+          session.source == _desk.channel &&
+          session.chatId == message.chat.id &&
+          _talks.isBelow(message.chat, session.threadId, message.sender))
+        ChatRef(
+          id: message.chat.id,
+          kind: message.chat.kind,
+          threadId: session.threadId,
+        ),
+  ];
 
   /// Ends all work for [chat], also on what waits: the owner has answered there.
   Future<void> drop(ChatRef chat, {required AgentProfile agent}) async {

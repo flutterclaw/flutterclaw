@@ -113,7 +113,11 @@ final class SlackAdapter
     if (_socket != null) return;
     final me = _identity ??= await _whoAmI(cancel);
     link.connected(ChannelAccount(id: me.userId, name: me.name));
-    final places = SeenPlaces(link, _context.setup.standingOf);
+    final places = SeenPlaces(
+      link,
+      _context.setup.standingOf,
+      answersInThreads: true,
+    );
     final events = await _context.history.missed(
       places,
       me: me,

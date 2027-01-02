@@ -94,6 +94,7 @@ void main() {
     SessionRecord? session,
     Principal by = owner,
     String? context,
+    String? messageId,
   }) async {
     phone.model.says('Well.');
     final id = (session ?? chat).id;
@@ -104,6 +105,7 @@ void main() {
           submissionId: 'p${requests++}',
           text: text,
           context: context,
+          externalId: messageId,
           deliver: DeliveryTarget(
             channel: 'telegram',
             chatId: session?.chatId ?? '7',
@@ -310,6 +312,27 @@ void main() {
         isNot(contains('Lisbon')),
       );
     });
+
+    test(
+      'that begins with the message of a person knows the channel',
+      () async {
+        await tell(briefing);
+        final thread = await chatWith('7', thread: 'q1');
+        expect(
+          await read('The second one?', session: thread, messageId: 'q1'),
+          contains(briefing),
+        );
+        expect(
+          await read('And the first?', session: thread, messageId: 'q2'),
+          isNot(contains('Lisbon')),
+        );
+        final other = await chatWith('7', thread: 'q0');
+        expect(
+          await read('Hm?', session: other, messageId: 'q3'),
+          isNot(contains('Lisbon')),
+        );
+      },
+    );
 
     test('marks what it had from strangers', () async {
       await tell(briefing, hasRead: true);

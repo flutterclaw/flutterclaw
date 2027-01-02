@@ -108,9 +108,19 @@ final class PromptDesk {
     final isGroup = last.chat.kind == ChatKind.group;
     final target = targetFor(last);
     final forwarded = [for (final message in messages) ...message.forwarded];
-    final heard = isGroup ? overheard.of(last.chat) : const <MessageReceived>[];
+    // A thread that begins with the message knows what was said in the channel,
+    // and so does the next one.
+    final opensThread =
+        last.messageId != null && last.chat.threadId == last.messageId;
+    final heard = !isGroup
+        ? const <MessageReceived>[]
+        : overheard.of(
+            opensThread
+                ? ChatRef(id: last.chat.id, kind: last.chat.kind)
+                : last.chat,
+          );
     await _watch.during(() async {
-      final thread = _isFirst(messages, agent)
+      final thread = !opensThread && _isFirst(messages, agent)
           ? await _threads.above(
               messages.first,
               channel: channel,
@@ -177,7 +187,7 @@ final class PromptDesk {
         await _runtime.prompts.submit(prompt, by: by);
       }
     });
-    overheard.forget(last.chat, heard);
+    if (!opensThread) overheard.forget(last.chat, heard);
     if (last.messageId case final id?) _onAccepted(target, id);
   }
 

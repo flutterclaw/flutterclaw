@@ -22,7 +22,8 @@ const String factsOpening = '[Facts for this message, added by the app';
 /// What came into the chat of [session] since its last message and is not of this
 /// conversation: what a routine has told, or the agent from somewhere else. For
 /// the first message of a thread also the message of the agent that the thread
-/// hangs on, however old it is. Null without any.
+/// hangs on, however old it is, or when it hangs on the message with [messageId]
+/// itself, what came into the channel around it. Null without any.
 ///
 /// The person has read it and answers it, "tell me more about the second one",
 /// and the conversation has no trace of it. It is a part of their message, so it
@@ -32,6 +33,7 @@ String? sentBefore(
   required SessionRecord session,
   required Principal by,
   required String? quoted,
+  required String? messageId,
   required int room,
 }) {
   final chat = chatOf(session);
@@ -54,6 +56,7 @@ String? sentBefore(
     ),
     _ => null,
   };
+  final opensThread = chat.threadId != null && chat.threadId == messageId;
   final sent = store.deliveries
       .arrivedIn(
         chat.channel,
@@ -64,7 +67,8 @@ String? sentBefore(
         (delivery) =>
             !delivery.message.isByApp &&
             delivery.id != root?.id &&
-            delivery.message.target.threadId == chat.threadId &&
+            (delivery.message.target.threadId == chat.threadId ||
+                opensThread && delivery.message.target.threadId == null) &&
             delivery.sessionId != session.id &&
             !others.contains(delivery.sessionId),
       )

@@ -172,6 +172,9 @@ already: the first message and the latest ones, up to 30. Messages of people who
 Whoever it answered last in a thread goes on without mentioning it, until they mention or answer somebody else. Everybody else
 mentions it once. When such a message was not meant for it, your agent can stay silent.
 
+In a channel of Slack your agent answers in a thread below your message, and each question there is a conversation of its own. It knows
+what was said in the channel just before. With **Only when mentioned** off, it answers in the channel itself, and the channel is one conversation.
+
 ## Write in a chat yourself
 
 Open the chat in the app and write. The line above the message field says who gets the answer:
