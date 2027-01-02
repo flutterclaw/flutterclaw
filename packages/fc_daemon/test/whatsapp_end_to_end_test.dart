@@ -21,7 +21,7 @@ void main() {
 
   setUp(() async {
     home = Directory.systemTemp.createTempSync('fc_whatsapp_');
-    server = await FakeWhatsAppServer.start();
+    server = await FakeWhatsAppServer.start(at: DateTime.now());
     eva = server.addAccount('12025550101', name: 'Eva');
     benjamin = server.addAccount('12025550102', name: 'Benjamin');
     model = ScriptedModel();

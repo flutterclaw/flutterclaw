@@ -59,7 +59,7 @@ class OpenModelsTest {
         worker = StandardTestDispatcher(testScheduler),
     ) { Loaded(it.path) }
 
-    private fun model(path: String) = OpenModel(path, "cache", 4096, false, 20, 0.8, 0.7)
+    private fun model(path: String) = OpenModel(path, "cache", false, 4096, false, 20, 0.8, 0.7)
 
     private fun question(turns: List<BuiltInTurn> = emptyList()) = BuiltInRequest("a", "Be kind.", turns, emptyList())
 
@@ -134,10 +134,10 @@ class OpenModelsTest {
         val talk = OpenTalk.of(
             question(
                 listOf(
-                    BuiltInTurn(BuiltInRole.USER, "Tea?", emptyList()),
-                    BuiltInTurn(BuiltInRole.ASSISTANT, "", listOf(call, call)),
-                    BuiltInTurn(BuiltInRole.TOOL, "done", emptyList(), "1", "notify"),
-                    BuiltInTurn(BuiltInRole.TOOL, "too", emptyList(), "1", "notify"),
+                    BuiltInTurn(BuiltInRole.USER, "Tea?", emptyList(), images = emptyList()),
+                    BuiltInTurn(BuiltInRole.ASSISTANT, "", listOf(call, call), images = emptyList()),
+                    BuiltInTurn(BuiltInRole.TOOL, "done", emptyList(), "1", "notify", emptyList()),
+                    BuiltInTurn(BuiltInRole.TOOL, "too", emptyList(), "1", "notify", emptyList()),
                 ),
             ),
         )

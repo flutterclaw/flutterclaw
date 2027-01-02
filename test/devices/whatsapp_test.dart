@@ -21,7 +21,7 @@ void main() {
 /// Runs where the agents live, in an isolate of their own. The server ends with
 /// it.
 Future<LinkedWhatsApp> _linkedToAFake(WhatsAppPlace place) async {
-  final server = await FakeWhatsAppServer.start();
+  final server = await FakeWhatsAppServer.start(at: DateTime.now());
   return LinkedWhatsApp.open(
     place.database,
     key: place.key,

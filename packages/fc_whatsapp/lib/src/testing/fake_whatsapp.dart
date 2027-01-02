@@ -32,20 +32,25 @@ import 'fake_post.dart';
 /// It speaks the real protocol with a root key of its own. It has no timers, and
 /// start it outside of a zone with false time.
 final class FakeWhatsAppServer {
-  FakeWhatsAppServer._(this._http) {
+  FakeWhatsAppServer._(this._http, this._startedAt) {
     _http.listen(_accept);
   }
 
-  static Future<FakeWhatsAppServer> start() async => FakeWhatsAppServer._(
-    await HttpServer.bind(InternetAddress.loopbackIPv4, 0),
-  );
+  /// Messages are written from [at] on. Whoever reads them with a real clock has
+  /// to give it, because an agent leaves old messages alone.
+  static Future<FakeWhatsAppServer> start({DateTime? at}) async =>
+      FakeWhatsAppServer._(
+        await HttpServer.bind(InternetAddress.loopbackIPv4, 0),
+        at ?? DateTime.utc(2027, 1, 1, 0, 6, 40),
+      );
 
   final HttpServer _http;
+  final DateTime _startedAt;
   final CurveKeyPair _root = CurveKeyPair.generate();
   final CurveKeyPair _key = CurveKeyPair.generate();
   late final FakeKeys _keys = FakeKeys(this);
   late final FakeLinking _linking = FakeLinking(this);
-  late final FakePost _post = FakePost(this);
+  late final FakePost _post = FakePost(this, _startedAt);
   late final FakePeople _people = FakePeople(this);
 
   /// The files that people sent.

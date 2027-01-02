@@ -23,7 +23,7 @@ class NanoRequestTest : PhoneTest() {
     private val plain = NanoSkills(contextWindow = 4000, hasSystemPrompt = false, hasTools = false)
 
     private fun turn(role: BuiltInRole, text: String, calls: List<BuiltInCall> = emptyList()) =
-        BuiltInTurn(role, text, calls)
+        BuiltInTurn(role, text, calls, images = emptyList())
 
     private val question = BuiltInRequest(
         id = "a",
@@ -32,7 +32,7 @@ class NanoRequestTest : PhoneTest() {
             turn(BuiltInRole.USER, "Hello"),
             turn(BuiltInRole.USER, "Tea in five minutes"),
             turn(BuiltInRole.ASSISTANT, "", listOf(BuiltInCall("c", "notify", """{"title":"Tea","in_minutes":5}"""))),
-            BuiltInTurn(BuiltInRole.TOOL, "done", emptyList(), "c", "notify"),
+            BuiltInTurn(BuiltInRole.TOOL, "done", emptyList(), "c", "notify", emptyList()),
         ),
         tools = listOf(
             BuiltInTool(

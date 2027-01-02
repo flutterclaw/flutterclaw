@@ -7,11 +7,12 @@ import 'fake_whatsapp.dart';
 /// Brings stanzas from device to device, and keeps them until they are
 /// acknowledged.
 final class FakePost {
-  FakePost(this._server);
+  FakePost(this._server, DateTime startedAt)
+    : _seconds = startedAt.millisecondsSinceEpoch ~/ 1000;
 
   final FakeWhatsAppServer _server;
   int _ids = 0;
-  int _seconds = 1798762000;
+  int _seconds;
 
   String _now() => '${++_seconds}';
 

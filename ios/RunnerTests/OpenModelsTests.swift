@@ -37,8 +37,8 @@ final class OpenModelsTests: XCTestCase {
 
   private func model(_ path: String = "a") -> OpenModel {
     OpenModel(
-      path: path, cacheDirectory: "c", contextWindow: 4096, looksAhead: false, topK: 20, topP: 0.8,
-      temperature: 0.7)
+      path: path, cacheDirectory: "c", seesImages: false, contextWindow: 4096, looksAhead: false,
+      topK: 20, topP: 0.8, temperature: 0.7)
   }
 
   private func question(
@@ -52,10 +52,10 @@ final class OpenModelsTests: XCTestCase {
     let request = question(
       system: "Be \"kind\".",
       turns: [
-        BuiltInTurn(role: .user, text: "Tea?", calls: []),
-        BuiltInTurn(role: .assistant, text: "", calls: [call, call]),
-        BuiltInTurn(role: .tool, text: "done", calls: [], callId: "1", toolName: "notify"),
-        BuiltInTurn(role: .tool, text: "too", calls: [], callId: "1", toolName: "notify"),
+        BuiltInTurn(role: .user, text: "Tea?", calls: [], images: []),
+        BuiltInTurn(role: .assistant, text: "", calls: [call, call], images: []),
+        BuiltInTurn(role: .tool, text: "done", calls: [], callId: "1", toolName: "notify", images: []),
+        BuiltInTurn(role: .tool, text: "too", calls: [], callId: "1", toolName: "notify", images: []),
       ],
       tools: [
         BuiltInTool(

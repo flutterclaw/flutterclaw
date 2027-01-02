@@ -121,9 +121,9 @@ final class BuiltInTests: XCTestCase {
       let call = BuiltInCall(id: "c", name: "notify", argumentsJson: #"{"title":"Tea"}"#)
       let said = AppleTranscript(
         question([
-          BuiltInTurn(role: .user, text: "Remind me", calls: []),
-          BuiltInTurn(role: .assistant, text: "", calls: [call]),
-          BuiltInTurn(role: .tool, text: "done", calls: [], callId: "c", toolName: "notify"),
+          BuiltInTurn(role: .user, text: "Remind me", calls: [], images: []),
+          BuiltInTurn(role: .assistant, text: "", calls: [call], images: []),
+          BuiltInTurn(role: .tool, text: "done", calls: [], callId: "c", toolName: "notify", images: []),
         ]), tools: [])
       XCTAssertEqual(said.prompt, AppleTranscript.goOn)
       XCTAssertEqual(said.entries.count, 4)
@@ -133,7 +133,7 @@ final class BuiltInTests: XCTestCase {
       XCTAssertEqual(output.id, calls.first?.id)
 
       let asked = AppleTranscript(
-        question([BuiltInTurn(role: .user, text: "Hello", calls: [])]), tools: [])
+        question([BuiltInTurn(role: .user, text: "Hello", calls: [], images: [])]), tools: [])
       XCTAssertEqual(asked.prompt, "Hello")
       XCTAssertEqual(asked.entries.count, 1)
     }
