@@ -11,6 +11,10 @@ const String stepLimitCode = 'step_limit';
 /// was longer than it can write at once.
 const String cutCallCode = 'cut_call';
 
+/// [LlmException.code] of a turn that ended because the model thought until its
+/// output limit and never came to an answer.
+const String onlyThoughtCode = 'only_thought';
+
 /// [LlmException.code] of a turn that ended because nothing more could be stored.
 const String noSpaceCode = 'no_space';
 
@@ -223,6 +227,10 @@ String _troubleOf(
   LlmFailure.incompleteResponse when code == cutCallCode => say(
     'The last step was not done: it was longer than this model can write at '
     'once. Ask for it in smaller parts, or choose another model.',
+  ),
+  LlmFailure.incompleteResponse when code == onlyThoughtCode => say(
+    'The model used up its whole answer with thinking. Choose less thinking, '
+    'or another model.',
   ),
   LlmFailure.incompleteResponse => say('The model did not finish its answer.'),
   LlmFailure.unknown when code == noSpaceCode => say(

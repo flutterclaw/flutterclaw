@@ -5,64 +5,21 @@ import 'package:logging/logging.dart';
 import '../api/event.dart';
 import '../api/model_trouble.dart';
 import '../api/principal.dart';
-import '../api/session.dart';
-import '../store/message_store.dart';
 import '../tools/pipeline/json_repair.dart';
 import 'announced_action.dart';
 import 'answer_rows.dart';
 import 'compactor.dart';
+import 'empty_answers.dart';
 import 'history.dart';
 import 'model_call.dart';
-import 'parts.dart';
 import 'refused_files.dart';
 import 'silence.dart';
+import 'step.dart';
 import 'texts.dart';
 import 'thinking/asked_effort.dart';
 import 'turn.dart';
 
 final Logger _log = Logger('fc.engine.model');
-
-/// What the turn does after a model call.
-sealed class Step {
-  const Step();
-}
-
-/// Call the model again; the history says why.
-final class StepAgain extends Step {
-  const StepAgain();
-}
-
-/// The answer is stored and asks for tools.
-final class StepTools extends Step {
-  const StepTools(this.calls);
-
-  final List<ToolCallPart> calls;
-}
-
-/// The model is done.
-final class StepFinal extends Step {
-  const StepFinal({
-    required this.text,
-    String? came,
-    this.reasoning = '',
-    this.answer,
-    this.storedRowId,
-  }) : came = came ?? text;
-
-  /// Text of this call. What was shown before it is in [Turn.shown].
-  final String text;
-
-  /// What the model wrote, see [CallResult.came].
-  final String came;
-  final String reasoning;
-
-  /// Null when the answer is stored already.
-  final LlmCompleted? answer;
-
-  /// Set when an earlier segment turned out to be the reply. [text] is then the
-  /// whole of it.
-  final int? storedRowId;
-}
 
 /// Calls the model and decides what its answer, or its failure, means.
 final class ModelStep {
@@ -76,26 +33,16 @@ final class ModelStep {
   final Compactor _compactor;
   late final AnswerRows _rows = AnswerRows(_turn);
   late final RefusedFiles _files = RefusedFiles(_turn);
+  late final EmptyAnswers _empty = EmptyAnswers(_turn, _rows, _compactor);
 
   int _continuations = 0;
   int _cutCallAnswers = 0;
   int _unreadableAnswers = 0;
-  int _thinkingNudges = 0;
-  int _emptyAnswers = 0;
   int _announcements = 0;
-  bool _isNudgedAfterTools = false;
   bool _isNudgedForCall = false;
   bool _hasOmittedMedia = false;
   bool _hasDroppedReplay = false;
   bool _isLastCall = false;
-
-  /// Tools an agent uses after it has said what it had to say.
-  static const Set<String> chores = {
-    'memory',
-    'todo_list',
-    'skill_manage',
-    'session_search',
-  };
 
   Future<Step> run() async {
     final turn = _turn;
@@ -147,7 +94,9 @@ final class ModelStep {
               ),
               cancel: token,
               sessionId: turn.sessionId,
-              effort: turn.askedEffort ?? turn.chosenEffort,
+              effort: _empty.takeLessThinking()
+                  ? ReasoningEffort.none
+                  : turn.askedEffort ?? turn.chosenEffort,
               temperature: turn.agent.temperature,
               maxOutputTokens: turn.agent.maxOutputTokens,
               pacing: turn.pacing,
@@ -215,7 +164,7 @@ final class ModelStep {
       case LlmFailure.imageRefused
           when _omitRefusedPictures() || _files.leaveOut():
       case LlmFailure.contextOverflow || LlmFailure.payloadTooLarge
-          when await _makeRoom():
+          when await _compactor.makeRoom(_turn):
       case LlmFailure.contextOverflow || LlmFailure.payloadTooLarge
           when _files.dropTooLarge():
       // Before the state of the provider, which would be lost for nothing.
@@ -236,10 +185,6 @@ final class ModelStep {
         throw TurnFailure(result.error);
     }
   }
-
-  Future<bool> _makeRoom() async =>
-      _compactor.mayTryAgain(_turn) &&
-      await _compactor.shrink(_turn, isForced: true);
 
   static bool _isTransient(LlmFailure failure) => switch (failure) {
     LlmFailure.network ||
@@ -311,11 +256,11 @@ final class ModelStep {
       _rows.closeAndAsk(result, Nudge.missingToolCall);
       return const StepAgain();
     }
-    if (result.text.trim().isEmpty) return _empty(result);
+    if (result.text.trim().isEmpty) return _empty.handle(result);
     final heard = readSilence(_turn.shown + result.text, _turn.silence);
     if (heard.isSilent) {
       if (heard.text.isNotEmpty) return _final(result);
-      if (_saidBeforeAsked(_turnRows) case final said?) {
+      if (_empty.saidBeforeAsked case final said?) {
         _rows.bookOnly(result);
         return StepFinal(text: said.text, storedRowId: said.id);
       }
@@ -343,9 +288,6 @@ final class ModelStep {
     Surface.peer => Nudge.announcedActionUnseen,
     _ => Nudge.announcedAction,
   };
-
-  List<HistoryRow> get _turnRows =>
-      _turn.kernel.store.messages.ofTurn(_turn.sessionId, _turn.turnId);
 
   StepFinal _final(CallDone result) => StepFinal(
     text: result.text,
@@ -399,7 +341,7 @@ final class ModelStep {
     if (result.answer.fillsWindow) {
       // The rest would be cut again at once. Without room, this is the answer.
       try {
-        if (!await _makeRoom()) return _atOutputLimit(result);
+        if (!await _compactor.makeRoom(_turn)) return _atOutputLimit(result);
       } on Object {
         _keepPartial(result);
         rethrow;
@@ -434,27 +376,11 @@ final class ModelStep {
     _cutCallAnswers++;
     _rows.closeAndAsk(result, Nudge.cutToolCall(names));
     if (isGivenUp) {
-      _handOver();
+      handOver(_turn);
     } else if (result.answer.fillsWindow) {
-      await _makeRoom();
+      await _compactor.makeRoom(_turn);
     }
     return const StepAgain();
-  }
-
-  /// Goes on with the next model the user chose, and never comes back to this
-  /// one: it answers, though with nothing of use, and would do so for ever.
-  void _handOver() {
-    final turn = _turn;
-    final useless = turn.models.first;
-    turn
-      ..switchModel(useless, turn.models[1], LlmFailure.incompleteResponse)
-      ..models.remove(useless);
-    turn.feed.status(
-      'fallback',
-      turn.kernel.say('Continuing with {model}', {
-        'model': turn.models.first.model,
-      }),
-    );
   }
 
   static bool _isReadable(ToolCallPart call) =>
@@ -499,92 +425,8 @@ final class ModelStep {
     _continuations = 0;
     _cutCallAnswers = 0;
     _unreadableAnswers = 0;
-    _thinkingNudges = 0;
-    _emptyAnswers = 0;
-    _isNudgedAfterTools = false;
+    _empty.reset();
     _isNudgedForCall = false;
     return StepTools(calls);
-  }
-
-  Future<Step> _empty(CallDone result) async {
-    final turn = _turn;
-    if (turn.shown.trim().isNotEmpty) return _final(result);
-    final rows = _turnRows;
-    final afterTools = rows.lastOrNull?.message.role == 'tool';
-    if (turn.prompt.isHidden && !rows.any((r) => r.message.role == 'tool')) {
-      // Nobody asked anything, and the agent has nothing to add.
-      return StepFinal(
-        text: silentReply,
-        reasoning: result.reasoning,
-        answer: result.answer,
-      );
-    }
-    _rows.bookOnly(result);
-    if (_saidBeforeChores(rows) case final said? when afterTools) {
-      return StepFinal(text: said.text, storedRowId: said.id);
-    }
-    if (_saidBeforeAsked(rows) case final said?) {
-      return StepFinal(text: said.text, storedRowId: said.id);
-    }
-    if (afterTools && !_isNudgedAfterTools) {
-      _isNudgedAfterTools = true;
-      turn.appendNudge(Nudge.emptyAfterTools);
-      return const StepAgain();
-    }
-    if (result.reasoning.trim().isNotEmpty && _thinkingNudges < 2) {
-      _thinkingNudges++;
-      turn.appendNudge(Nudge.thinkingOnly);
-      return const StepAgain();
-    }
-    final pauses = turn.kernel.turns.timings.emptyAnswerRetries;
-    if (_emptyAnswers < pauses.length) {
-      turn.feed.status(
-        'retrying',
-        _turn.kernel.say('The model gave no answer. Trying again.'),
-      );
-      await turn.cancel.delay(pauses[_emptyAnswers++]);
-      return const StepAgain();
-    }
-    if (turn.models.length > 1) {
-      _handOver();
-      return const StepAgain();
-    }
-    throw TurnFailure(
-      LlmException(
-        LlmFailure.incompleteResponse,
-        'The model answered nothing, several times.',
-        provider: result.answer.model.provider,
-        model: result.answer.model.model,
-      ),
-    );
-  }
-
-  /// The text that was taken for an announcement. When the model has nothing to
-  /// do and nothing to add, or has nothing to tell now, it was the reply after all.
-  static MessageRecord? _saidBeforeAsked(List<HistoryRow> rows) {
-    if (rows.length < 2) return null;
-    final said = rows[rows.length - 2].message;
-    return const {
-              Nudge.announcedAction,
-              Nudge.announcedActionUnseen,
-            }.contains(rows.last.message.text) &&
-            said.role == 'assistant' &&
-            said.text.trim().isNotEmpty
-        ? said
-        : null;
-  }
-
-  /// The text after which a turn that ends with [rows] did nothing but
-  /// housekeeping. When the model has nothing to add to it, it was the reply.
-  static MessageRecord? _saidBeforeChores(List<HistoryRow> rows) {
-    for (final HistoryRow(:message) in rows.reversed) {
-      if (message.role == 'tool') continue;
-      final calls = message.toolCalls;
-      final isChore =
-          calls.isNotEmpty && calls.every((c) => chores.contains(c.name));
-      if (!isChore) return null;
-      if (message.text.trim().isNotEmpty) return message;
-    }
-    return null;
   }
 }

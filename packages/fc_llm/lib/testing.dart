@@ -119,9 +119,11 @@ final class FakeLlm with ScriptedLive implements LlmBackend {
   static ScriptedReply cut(
     String text, {
     List<ToolCallPart> calls = const [],
+    String reasoning = '',
     bool fillsWindow = false,
   }) => (request) async* {
     yield LlmStarted(request.models.first);
+    if (reasoning.isNotEmpty) yield ReasoningDelta(reasoning);
     if (text.isNotEmpty) yield TextDelta(text);
     final whole = <ToolCallPart>[];
     final halves = <String>[];
@@ -141,6 +143,7 @@ final class FakeLlm with ScriptedLive implements LlmBackend {
       finish: LlmFinish.length,
       usage: const LlmUsage(input: 10, output: 5, calls: 1),
       model: request.models.first,
+      reasoning: reasoning,
       fillsWindow: fillsWindow,
       cutCalls: halves,
     );

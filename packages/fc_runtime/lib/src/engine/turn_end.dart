@@ -15,10 +15,10 @@ import '../store/stored_replay.dart';
 import 'corrections.dart';
 import 'goal.dart';
 import 'goals.dart';
-import 'model_step.dart';
 import 'parts.dart';
 import 'safe_pictures.dart';
 import 'silence.dart';
+import 'step.dart';
 import 'texts.dart';
 import 'turn.dart';
 

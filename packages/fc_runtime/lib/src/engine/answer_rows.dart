@@ -3,8 +3,8 @@ import 'package:fc_llm/fc_llm.dart';
 import '../api/tool.dart';
 import '../store/message_store.dart';
 import '../store/stored_replay.dart';
+import 'empty_answers.dart';
 import 'model_call.dart';
-import 'model_step.dart';
 import 'parts.dart';
 import 'silence.dart';
 import 'texts.dart';
@@ -247,7 +247,7 @@ final class AnswerRows {
         text,
         isBeforeChores:
             calls.isNotEmpty &&
-            calls.every((call) => ModelStep.chores.contains(call.name)),
+            calls.every((call) => EmptyAnswers.chores.contains(call.name)),
       );
     }
     _turn.announceUsage(result.answer, isStored: true);

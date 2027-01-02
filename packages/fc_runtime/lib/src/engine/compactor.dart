@@ -50,6 +50,10 @@ final class Compactor {
   /// that stays too long whatever is done would be summarized for ever.
   bool mayTryAgain(Turn turn) => turn.compactions < _maxInVain;
 
+  /// Shortens a conversation that no longer fits. False when it cannot.
+  Future<bool> makeRoom(Turn turn) async =>
+      mayTryAgain(turn) && await shrink(turn, isForced: true);
+
   /// Looks whether the last summary made room, after a model call that went
   /// well. Then the turn may be as long as it likes: only what does not help is
   /// counted.

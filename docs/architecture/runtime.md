@@ -140,6 +140,7 @@ One state machine runs every turn, for every surface:
 | The provider says that it broke the answer off (`finish_reasons.dart` of `fc_llm`) | The same as a broken connection: nothing shown yet means another attempt or another model, shown text is continued, and no call of it runs |
 | The answer only says what comes next ("Let me now read the events.") | Say that nothing happened and ask to go on or to finish, at most twice a turn. `announced_action.dart` is narrow: the last sentence has to say that it happens now and not that it does not, and nothing may ask or wait for the user. Where only the last answer arrives (routines, helpers, other agents), it is asked to repeat what was worth telling |
 | Empty answer | Nudge once after tools, twice after thinking only, then retry and fall back |
+| The output limit went into thinking | Ask once more without thinking, or with the least the model can do, for this one request. Where the window is full, make room instead. The second time the next model is asked, and without one the turn fails and says why |
 | The context window is full | Shorten old results, then summarize, as often as it takes. Three summaries in a row that make no room end the turn |
 | The same call again with the same result | Warn at two, refuse at five |
 | A tool fails eight times in a row and nobody can be asked | It is refused for the rest of the turn, except commands and pages (`toolsThatMayFail`): their failures are part of the work |

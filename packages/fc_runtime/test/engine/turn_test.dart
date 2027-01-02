@@ -533,6 +533,80 @@ void main() {
       );
     });
 
+    test('at the limit is asked for once more without thinking', () async {
+      final tool = FakeTool('read');
+      final engine = TestEngine(
+        tools: [tool],
+        llm: FakeLlm(
+          replies: [
+            FakeLlm.cut('', reasoning: 'Hmm.'),
+            FakeLlm.callTool('read', {}),
+            FakeLlm.cut('', reasoning: 'Hmm.'),
+            FakeLlm.say('The second one.'),
+          ],
+        ),
+      );
+      engine.agents.agents.first = engine.agents.agents.first.copyWith(
+        effort: ReasoningEffort.high,
+      );
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'Which offer is the best?');
+      expect(end.status, TurnStatus.complete);
+      expect(end.text, 'The second one.');
+      expect(engine.llm.requests.map((request) => request.effort), const [
+        ReasoningEffort.high,
+        ReasoningEffort.none,
+        ReasoningEffort.high,
+        ReasoningEffort.none,
+      ]);
+    });
+
+    test('at the limit ends the turn the second time', () async {
+      final engine = TestEngine(
+        llm: FakeLlm(fallback: FakeLlm.cut('', reasoning: 'Hmm.')),
+      );
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'Which offer is the best?');
+      expect(end.status, TurnStatus.error);
+      expect(
+        modelTrouble(end.failure!, const Phrases()),
+        contains('with thinking'),
+      );
+      expect(engine.llm.requests, hasLength(2));
+    });
+
+    test('at the limit twice goes to the next model', () async {
+      const other = ModelRef('other', 'model');
+      final engine = TestEngine(
+        llm: FakeLlm(
+          fallback: (request) => request.models.first == other
+              ? FakeLlm.say('The second one.')(request)
+              : FakeLlm.cut('', reasoning: 'Hmm.')(request),
+        ),
+      );
+      engine.models.defaultFallbacks = const [other];
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'Which offer is the best?');
+      expect(end.text, 'The second one.');
+      expect(engine.llm.requests, hasLength(3));
+      expect(engine.llm.requests.last.effort, isNot(ReasoningEffort.none));
+    });
+
+    test('at the limit does not end a text that was cut', () async {
+      final engine = TestEngine(
+        llm: FakeLlm(
+          replies: [
+            FakeLlm.cut('The second '),
+            FakeLlm.cut('', reasoning: 'Hmm.'),
+            FakeLlm.say('one.'),
+          ],
+        ),
+      );
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'Which offer is the best?');
+      expect(end.text, 'The second one.');
+    });
+
     test('goes to a fallback only when the user chose one', () async {
       final engine = TestEngine(
         llm: FakeLlm(

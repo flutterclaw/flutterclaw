@@ -7,6 +7,7 @@ import '../kernel/refuse.dart';
 import 'compactor.dart';
 import 'model_step.dart';
 import 'stand_in.dart';
+import 'step.dart';
 import 'tool_round.dart';
 import 'turn.dart';
 import 'turn_end.dart';
