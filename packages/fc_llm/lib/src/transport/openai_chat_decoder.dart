@@ -8,6 +8,7 @@ import '../model/usage.dart';
 import '../provider/profile.dart';
 import 'assistant_draft.dart';
 import 'call_tags.dart';
+import 'finish_reasons.dart';
 import 'openai_chat.dart';
 import 'route_call.dart';
 import 'sse_events.dart';
@@ -76,23 +77,34 @@ final class OpenAiChatDecoder implements StreamDecoder {
     if (reason != null) _finish = _readFinish(reason, choice);
   }
 
-  LlmFinish _readFinish(String reason, JsonMap choice) => switch (reason) {
-    'stop' || 'eos' || 'end_turn' => _finish ?? LlmFinish.stop,
-    'tool_calls' || 'function_call' => LlmFinish.toolCalls,
-    'length' || 'max_tokens' || 'model_length' => LlmFinish.length,
-    'content_filter' => LlmFinish.contentFilter,
-    'error' => throw streamError(
-      ProviderError.fromJson(
-        choice.object('error') ??
-            const {
-              'message': 'The provider failed while writing the answer.',
-              'type': 'server_error',
-            },
-      ),
-      _call,
-    ),
-    _ => LlmFinish.stop,
-  };
+  /// Some servers write the words of other formats, or capitals.
+  LlmFinish _readFinish(String reason, JsonMap choice) {
+    final word = reason.toLowerCase();
+    if (isBrokenOff(word)) {
+      throw streamError(
+        ProviderError.fromJson(
+          choice.object('error') ??
+              const {'message': brokenOffMessage, 'type': 'server_error'},
+        ),
+        _call,
+      );
+    }
+    switch (word) {
+      case 'stop' || 'end' || 'eos' || 'end_turn':
+        return _finish ?? LlmFinish.stop;
+      case 'tool_calls' || 'tool_use' || 'function_call':
+        return LlmFinish.toolCalls;
+      case 'length' || 'max_tokens' || 'model_length':
+        return LlmFinish.length;
+      case fullWindowReason:
+        return _draft.fillWindow();
+      case 'content_filter' || 'sensitive':
+        return LlmFinish.contentFilter;
+      default:
+        reportUnknownReason(word);
+        return LlmFinish.stop;
+    }
+  }
 
   void _readDelta(JsonMap delta) {
     _readReasoning(delta);

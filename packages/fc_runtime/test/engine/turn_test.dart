@@ -7,16 +7,6 @@ ScriptedReply _badCall({String name = 'read'}) => FakeLlm.callTools([
   ToolCallPart(id: 'bad', name: name, argumentsJson: '{"path": '),
 ]);
 
-ScriptedReply _cutText(String text) => (request) async* {
-  yield TextDelta(text);
-  yield LlmCompleted(
-    message: LlmMessage.assistant(text),
-    finish: LlmFinish.length,
-    usage: const LlmUsage(input: 1, output: 1, calls: 1),
-    model: request.models.first,
-  );
-};
-
 ScriptedReply _thinkOnly() => FakeLlm.say('', reasoning: 'Hmm.');
 
 void main() {
@@ -352,7 +342,11 @@ void main() {
     test('is continued without a seam', () async {
       final engine = TestEngine(
         llm: FakeLlm(
-          replies: [_cutText('One '), _cutText('two '), FakeLlm.say('three.')],
+          replies: [
+            FakeLlm.cut('One '),
+            FakeLlm.cut('two '),
+            FakeLlm.say('three.'),
+          ],
         ),
       );
       final session = await engine.newSession();
@@ -384,13 +378,25 @@ void main() {
     });
 
     test('stops after four continuations', () async {
-      final engine = TestEngine(llm: FakeLlm(fallback: _cutText('x')));
+      final engine = TestEngine(llm: FakeLlm(fallback: FakeLlm.cut('x')));
       final session = await engine.newSession();
       final end = await engine.ask(session.id, 'Go');
       expect(end.status, TurnStatus.complete);
       expect(end.text, 'xxxxx');
       expect(end.limit, TurnLimit.output);
       expect(engine.llm.requests, hasLength(5));
+    });
+
+    test('is not asked for more in a window that stays full', () async {
+      final engine = TestEngine(
+        llm: FakeLlm(fallback: FakeLlm.cut('The train', fillsWindow: true)),
+      );
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'When?');
+      // There is nothing to summarize, so what came is all there is.
+      expect(end.status, TurnStatus.complete);
+      expect(end.text, 'The train');
+      expect(engine.llm.requests, hasLength(1));
     });
 
     test('never runs a call that was cut off', () async {

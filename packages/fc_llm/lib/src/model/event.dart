@@ -82,6 +82,7 @@ final class LlmCompleted extends LlmEvent {
     required this.usage,
     required this.model,
     this.reasoning = '',
+    this.fillsWindow = false,
   });
 
   /// The complete assistant message, tool calls and [ReplayState] included.
@@ -93,4 +94,8 @@ final class LlmCompleted extends LlmEvent {
 
   /// All readable reasoning, for display.
   final String reasoning;
+
+  /// Whether the answer was cut because the context window is full. Asking for
+  /// the rest makes sense only after the conversation was shortened.
+  final bool fillsWindow;
 }

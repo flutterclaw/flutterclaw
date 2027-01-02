@@ -491,4 +491,30 @@ void main() {
       await one.clientGone.future.timeout(const Duration(seconds: 2));
     });
   });
+
+  test('a call of an answer that the provider broke off is asked for '
+      'again', () async {
+    one.replies.add(
+      Reply.sse(
+        sse([
+          chatChunk({
+            'tool_calls': [
+              {
+                'index': 0,
+                'id': 'a',
+                'function': {'name': 'read_file', 'arguments': '{"path":"x"}'},
+              },
+            ],
+          }),
+          chatChunk({}, finish: 'insufficient_system_resource'),
+        ], done: true),
+      ),
+    );
+    final outcome = await harness().run(
+      ask(const [_first], tools: const [readFile]),
+    );
+    expect(outcome.completed.message.toolCalls, isEmpty);
+    expect(outcome.text, 'Hi');
+    expect(one.seen, hasLength(2));
+  });
 }

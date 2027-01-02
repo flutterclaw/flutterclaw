@@ -219,6 +219,68 @@ void main() {
       expect(outcome.completed.message.toolCalls, isEmpty);
     });
 
+    for (final reason in [
+      'error',
+      'error_finish',
+      'network_error',
+      'network-error',
+      'insufficient_system_resource',
+      'aborted',
+      'abort',
+      'ABORTED',
+    ]) {
+      test('an answer that ends with "$reason" is a failure', () async {
+        final outcome = await chat([
+          chatChunk({
+            'content': 'The train leaves at',
+            'tool_calls': [
+              {
+                'index': 0,
+                'id': 'a',
+                'function': {'name': 'read_file', 'arguments': '{"path":"x"}'},
+              },
+            ],
+          }),
+          chatChunk({}, finish: reason),
+        ]);
+        // Without an answer no call of it can run, not even a whole one.
+        expect(outcome.events.whereType<LlmCompleted>(), isEmpty);
+        expect(outcome.error.failure, LlmFailure.serverError);
+      });
+    }
+
+    for (final (reason, finish) in [
+      ('STOP', LlmFinish.stop),
+      ('end', LlmFinish.stop),
+      ('a_word_of_tomorrow', LlmFinish.stop),
+      ('MAX_TOKENS', LlmFinish.length),
+      ('Length', LlmFinish.length),
+      ('model_context_window_exceeded', LlmFinish.length),
+      ('sensitive', LlmFinish.contentFilter),
+    ]) {
+      test('"$reason" means ${finish.name}', () async {
+        final outcome = await chat([
+          chatChunk({'content': 'The train leaves at'}),
+          chatChunk({}, finish: reason),
+        ]);
+        expect(outcome.errors, isEmpty);
+        expect(outcome.completed.finish, finish);
+        expect(outcome.completed.message.text, 'The train leaves at');
+        expect(
+          outcome.completed.fillsWindow,
+          reason == 'model_context_window_exceeded',
+        );
+      });
+    }
+
+    test('a window without room for an answer is an overflow', () async {
+      final outcome = await chat([
+        chatChunk({'content': '<think>Well.</think>\n\n'}),
+        chatChunk({}, finish: 'model_context_window_exceeded'),
+      ]);
+      expect(outcome.error.failure, LlmFailure.contextOverflow);
+    });
+
     test('leading think tags become reasoning', () async {
       final outcome = await chat([
         for (final piece in [

@@ -212,8 +212,7 @@ final class ModelStep {
       case LlmFailure.imageRefused
           when _omitRefusedPictures() || _files.leaveOut():
       case LlmFailure.contextOverflow || LlmFailure.payloadTooLarge
-          when _compactor.mayTryAgain(turn) &&
-              await _compactor.shrink(turn, isForced: true):
+          when await _makeRoom():
       case LlmFailure.contextOverflow || LlmFailure.payloadTooLarge
           when _files.dropTooLarge():
       // Before the state of the provider, which would be lost for nothing.
@@ -233,6 +232,10 @@ final class ModelStep {
         throw TurnFailure(result.error);
     }
   }
+
+  Future<bool> _makeRoom() async =>
+      _compactor.mayTryAgain(_turn) &&
+      await _compactor.shrink(_turn, isForced: true);
 
   static bool _isTransient(LlmFailure failure) => switch (failure) {
     LlmFailure.network ||
@@ -384,14 +387,25 @@ final class ModelStep {
     );
   }
 
-  Step _cutText(CallDone result) {
-    if (_continuations >= _maxContinuations) {
-      _turn.limit = TurnLimit.output;
-      return _final(result);
+  Future<Step> _cutText(CallDone result) async {
+    if (_continuations >= _maxContinuations) return _atOutputLimit(result);
+    if (result.answer.fillsWindow) {
+      // The rest would be cut again at once. Without room, this is the answer.
+      try {
+        if (!await _makeRoom()) return _atOutputLimit(result);
+      } on Object {
+        _keepPartial(result);
+        rethrow;
+      }
     }
     _continuations++;
     _rows.addPiece(result, Nudge.outputLimit);
     return const StepAgain();
+  }
+
+  Step _atOutputLimit(CallDone result) {
+    _turn.limit = TurnLimit.output;
+    return _final(result);
   }
 
   /// A call that was cut off never runs, not even when its arguments happen to

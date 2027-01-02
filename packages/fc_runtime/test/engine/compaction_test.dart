@@ -312,6 +312,55 @@ void main() {
     expect(_summaries(engine), 1);
   });
 
+  test('an answer that fills the window goes on after the conversation was '
+      'shortened', () async {
+    var answers = 0;
+    final engine = TestEngine(
+      tools: [FakeTool('read')],
+      llm: FakeLlm(
+        fallback: _split(
+          chat: (request) => answers++ == 0
+              ? FakeLlm.cut('The train leaves', fillsWindow: true)(request)
+              : FakeLlm.say(' at nine.')(request),
+        ),
+      ),
+    );
+    final session = await engine.newSession();
+    _fill(engine, session.id, 40);
+    final end = await engine.ask(session.id, 'And now?');
+    expect(end.text, 'The train leaves at nine.');
+    expect(answers, 2);
+    expect(_summaries(engine), 1);
+    final request = engine.llm.requests.last;
+    expectValid(request.messages);
+    final messages = messagesOf(request);
+    expect(messages.first, contains('Lisbon in May.'));
+    expect(messages.sublist(messages.length - 2), [
+      'assistant: The train leaves',
+      'user: ${Nudge.outputLimit}',
+    ]);
+  });
+
+  test('Stop keeps an answer that filled the window', () async {
+    final engine = TestEngine(
+      tools: [FakeTool('read')],
+      llm: FakeLlm(
+        fallback: _split(
+          summary: FakeLlm.hang(),
+          chat: FakeLlm.cut('The train leaves', fillsWindow: true),
+        ),
+      ),
+    );
+    final session = await engine.newSession();
+    _fill(engine, session.id, 40);
+    final admission = await engine.submit(session.id, 'And now?');
+    await engine.until(() => _summaries(engine) == 1);
+    await engine.prompts.interrupt(session.id);
+    final end = await engine.turnEnd(admission.id);
+    expect(end.status, TurnStatus.interrupted);
+    expect(end.text, 'The train leaves');
+  });
+
   test('a provider that always refuses ends the turn', () async {
     final engine = TestEngine(
       tools: [FakeTool('read')],

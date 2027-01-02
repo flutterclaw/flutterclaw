@@ -6,6 +6,7 @@ import '../model/event.dart';
 import '../model/usage.dart';
 import 'anthropic.dart';
 import 'assistant_draft.dart';
+import 'finish_reasons.dart';
 import 'route_call.dart';
 import 'sse_events.dart';
 import 'tool_names.dart';
@@ -118,27 +119,28 @@ final class AnthropicDecoder implements StreamDecoder {
 
 /// Translates a stop reason of Claude, on any platform. Throws an
 /// [LlmException] if [draft] is not an answer.
-LlmFinish claudeFinish(String reason, AssistantDraft draft) => switch (reason) {
-  'tool_use' => LlmFinish.toolCalls,
-  'max_tokens' => LlmFinish.length,
-  // A full window cuts the answer like any other limit. With nothing to show
-  // for it, only a shorter conversation helps.
-  'model_context_window_exceeded' when draft.hasText => LlmFinish.length,
-  'refusal' ||
-  'guardrail_intervened' ||
-  'content_filtered' => LlmFinish.contentFilter,
-  'model_context_window_exceeded' => throw const LlmException(
-    LlmFailure.contextOverflow,
-    'The conversation no longer fits into the context window of the model.',
-    code: 'model_context_window_exceeded',
-  ),
-  // Nothing in such an answer may be used, but asking again can succeed.
-  'schema_enforcement_failed' ||
-  'malformed_model_output' ||
-  'malformed_tool_use' => throw LlmException(
-    LlmFailure.serverError,
-    'The model wrote a tool call that does not match its definition.',
-    code: reason,
-  ),
-  _ => LlmFinish.stop,
-};
+LlmFinish claudeFinish(String reason, AssistantDraft draft) =>
+    switch (reason.toLowerCase()) {
+      'tool_use' => LlmFinish.toolCalls,
+      'max_tokens' => LlmFinish.length,
+      fullWindowReason => draft.fillWindow(),
+      'refusal' ||
+      'guardrail_intervened' ||
+      'content_filtered' ||
+      // Not of Claude, but of others that speak its format.
+      'sensitive' => LlmFinish.contentFilter,
+      // Nothing in such an answer may be used, but asking again can succeed.
+      'schema_enforcement_failed' ||
+      'malformed_model_output' ||
+      'malformed_tool_use' => throw LlmException(
+        LlmFailure.serverError,
+        'The model wrote a tool call that does not match its definition.',
+        code: reason,
+      ),
+      final word when isBrokenOff(word) => throw LlmException(
+        LlmFailure.serverError,
+        brokenOffMessage,
+        code: reason,
+      ),
+      _ => LlmFinish.stop,
+    };

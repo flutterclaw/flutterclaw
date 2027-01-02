@@ -3,9 +3,11 @@ import 'dart:convert';
 import 'package:fc_core/fc_core.dart';
 
 import '../model/content.dart';
+import '../model/error.dart';
 import '../model/event.dart';
 import '../model/request.dart';
 import '../model/usage.dart';
+import 'finish_reasons.dart';
 import 'route_call.dart';
 
 /// A piece of the answer in the order the provider sent it.
@@ -46,6 +48,7 @@ final class AssistantDraft {
   final List<DraftSlot> slots = [];
   final StringBuffer _reasoning = StringBuffer();
   bool _started = false;
+  bool _fillsWindow = false;
   int _toolCount = 0;
 
   ModelRef get _model => _call.model.ref;
@@ -53,7 +56,21 @@ final class AssistantDraft {
   bool get isEmpty => slots.isEmpty;
 
   bool get hasText =>
-      slots.any((slot) => slot is TextSlot && slot.buffer.isNotEmpty);
+      slots.any((slot) => slot is TextSlot && '${slot.buffer}'.trim() != '');
+
+  /// The answer ends because the window is full, which cuts it like any other
+  /// limit. With nothing to show for it, only a shorter conversation helps.
+  LlmFinish fillWindow() {
+    if (!hasText) {
+      throw const LlmException(
+        LlmFailure.contextOverflow,
+        'The conversation no longer fits into the context window of the model.',
+        code: fullWindowReason,
+      );
+    }
+    _fillsWindow = true;
+    return LlmFinish.length;
+  }
 
   /// Reports the start of the answer; later calls do nothing.
   void start([String? responseId]) {
@@ -165,6 +182,7 @@ final class AssistantDraft {
       usage: usage,
       model: _model,
       reasoning: '$_reasoning',
+      fillsWindow: _fillsWindow,
     );
   }
 }

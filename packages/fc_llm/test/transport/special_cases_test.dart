@@ -104,7 +104,23 @@ void main() {
       );
       expect(outcome.errors, isEmpty);
       expect(outcome.completed.finish, LlmFinish.length);
+      expect(outcome.completed.fillsWindow, isTrue);
       expect(outcome.completed.message.text, answerText);
+    });
+
+    test('other servers of this wire say that they broke off', () async {
+      for (final reason in ['network_error', 'insufficient_system_resource']) {
+        final outcome = await events(WireFormat.anthropicMessages, [
+          anthropicEvents.first,
+          ...anthropicEvents.sublist(7, 11),
+          {
+            'type': 'message_delta',
+            'delta': {'stop_reason': reason},
+          },
+          const {'type': 'message_stop'},
+        ]);
+        expect(outcome.error.failure, LlmFailure.serverError, reason: reason);
+      }
     });
 
     test('a window without room for an answer is an overflow', () async {

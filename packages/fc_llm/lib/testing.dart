@@ -114,6 +114,20 @@ final class FakeLlm with ScriptedLive implements LlmBackend {
     );
   };
 
+  /// An answer that ends at the output limit, or because the window is full.
+  static ScriptedReply cut(String text, {bool fillsWindow = false}) =>
+      (request) async* {
+        yield LlmStarted(request.models.first);
+        if (text.isNotEmpty) yield TextDelta(text);
+        yield LlmCompleted(
+          message: LlmMessage.assistant(text),
+          finish: LlmFinish.length,
+          usage: const LlmUsage(input: 10, output: 5, calls: 1),
+          model: request.models.first,
+          fillsWindow: fillsWindow,
+        );
+      };
+
   /// Calls one tool with [arguments].
   static ScriptedReply callTool(
     String name,
