@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:fc_core/fc_core.dart';
 import 'package:path/path.dart' as p;
 
+import '../../services/skills/skill_copies.dart';
 import '../killable_work.dart';
 import '../text_window.dart';
 import 'gitignore.dart';
@@ -134,6 +135,12 @@ final class _Search {
 
   /// Never searched, ignored by Git or not.
   static const Set<String> _alwaysSkipped = {'.git', '.trash', '.DS_Store'};
+
+  /// The copies of skills, which only hide what belongs to the user.
+  late final String _skills = p.posix.join(
+    _request.root,
+    SkillCopies.folderName,
+  );
 
   final SearchRequest _request;
   final Stopwatch _watch = Stopwatch()..start();
@@ -381,6 +388,7 @@ final class _Search {
       }
       final isDirectory = entry is Directory;
       if (_alwaysSkipped.contains(p.posix.basename(entry.path)) ||
+          entry.path == _skills ||
           _isIgnored(entry.path, rules, isDirectory: isDirectory)) {
         continue;
       }

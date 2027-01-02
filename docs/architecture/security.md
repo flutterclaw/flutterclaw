@@ -1123,6 +1123,12 @@ two are emptied when the app has started again, because nothing that used them r
 The system itself is there once for all: what one agent installs or changes in `/usr` and
 `/etc`, the others have as well.
 
+The scripts of a skill run from a copy in the workspace, because PRoot cannot mount a folder that can only be read, and
+no command may change the skill itself. Whatever can run there can change the copy, so every time the skill is
+loaded all of it is compared with the skill, and it is made new if one file differs or is one too many. What changes it
+between that and the command is not noticed. Commands that run a script are asked about like any other, and a script was checked
+only when its skill was installed.
+
 This keeps agents apart that mean no harm, and it is no wall between them. All of them run as
 the same user in one system. An agent that replaces a program in `/usr/bin` reaches the next
 one that runs it, and each sees the processes of the others. Whoever lets strangers command an

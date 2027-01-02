@@ -301,7 +301,7 @@ final class ToolFixture {
         callId: id,
         principal: options.by,
         say: kernel.say,
-        workspace: workspace,
+        workspace: options.workspace ?? workspace,
         cancel: options.cancel ?? CancelToken.never,
         onProgress: options.onProgress,
       ),
@@ -320,6 +320,7 @@ final class CallOptions {
     this.by = Principal.owner,
     this.sessionId,
     this.turnId = 'turn',
+    this.workspace,
     this.cancel,
     this.onProgress,
     this.onStart,
@@ -328,6 +329,9 @@ final class CallOptions {
   final Principal by;
   final String? sessionId;
   final String turnId;
+
+  /// Null is the workspace of the agent.
+  final String? workspace;
   final CancelToken? cancel;
   final void Function(ToolProgress progress)? onProgress;
   final void Function()? onStart;

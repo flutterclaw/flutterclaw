@@ -8,6 +8,7 @@ import '../api/agent.dart';
 import '../api/principal.dart';
 import '../api/session.dart';
 import '../kernel/kernel.dart';
+import '../services/skills/skill_fit.dart';
 import '../tools/policy/surface_resolver.dart';
 import '../tools/terminal/linux_setup.dart';
 import 'language_name.dart';
@@ -272,7 +273,15 @@ String _context(
   _placeOf(session, audience, standing),
   kernel.promptSources.contextOf(agent, maxChars: _maxContextChars).trim(),
   for (final name in skills)
-    if (kernel.promptSources.skillText(agent, name) case final text?)
+    if (kernel.promptSources.skillText(
+          agent,
+          name,
+          workspace:
+              canRunCommands(kernel, agent.id, by: audience, offered: toolNames)
+              ? session.workspace ?? agent.workspace
+              : null,
+        )
+        case final text?)
       'The user preloaded the skill "$name". Follow it.\n\n${text.trim()}',
   kernel.promptSources.skillsOf(agent, toolNames: toolNames).trim(),
   memory.trim(),

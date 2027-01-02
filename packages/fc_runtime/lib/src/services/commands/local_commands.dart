@@ -9,6 +9,7 @@ import '../../api/runtime.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
 import '../shared/text.dart';
+import '../skills/skill_fit.dart';
 import 'answering_agent.dart';
 import 'conversation_commands.dart';
 import 'device_commands.dart';
@@ -239,7 +240,18 @@ final class LocalCommands implements CommandService {
         }),
       );
     }
-    final text = _kernel.promptSources.skillText(call.agent, skill.name);
+    final session = call.session;
+    final canRun = canRunCommands(
+      _kernel,
+      call.agent.id,
+      by: call.by,
+      offered: _kernel.store.sessions.frame(session.id).toolNames,
+    );
+    final text = _kernel.promptSources.skillText(
+      call.agent,
+      skill.name,
+      workspace: canRun ? session.workspace ?? call.agent.workspace : null,
+    );
     if (text == null) return const CommandUnknown();
     return CommandPrompt(
       [

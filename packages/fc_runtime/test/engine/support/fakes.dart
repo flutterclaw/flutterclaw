@@ -109,7 +109,11 @@ final class FakeSources implements PromptSources {
   }) => const [];
 
   @override
-  String? skillText(AgentProfile agent, String name) => skillTexts[name];
+  String? skillText(
+    AgentProfile agent,
+    String name, {
+    required String? workspace,
+  }) => skillTexts[name];
 }
 
 /// Keeps deliveries in the store and never sends them.

@@ -1,6 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 
 import '../../api/catalog.dart';
+import '../../api/principal.dart';
 import '../../kernel/kernel.dart';
 import 'skill_library.dart';
 
@@ -23,6 +24,26 @@ ToolReach toolsWithin(Kernel kernel, String agentId, {Set<String>? offered}) {
     toolsets: {for (final tool in usable) tool.toolset},
   );
 }
+
+/// Whether [agentId] can run commands when it works for [by]. [offered] are the
+/// tools of its conversation, as for [toolsWithin].
+bool canRunCommands(
+  Kernel kernel,
+  String agentId, {
+  required Principal by,
+  Iterable<String>? offered,
+}) =>
+    (offered == null ||
+        offered.contains(_linux) ||
+        offered.contains('tool_search')) &&
+    kernel.tools
+        .toolsOf(agentId, by: by)
+        .any(
+          (view) =>
+              view.descriptor.name == _linux &&
+              view.isEnabled &&
+              view.isAvailable,
+        );
 
 /// What [skill] needs and does not find here, or null when it can work.
 SkillNeed? needOf(Kernel kernel, StoredSkill skill, ToolReach reach) {

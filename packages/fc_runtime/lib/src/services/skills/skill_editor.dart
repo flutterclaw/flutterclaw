@@ -1,6 +1,7 @@
 import '../../api/catalog.dart';
 import '../../api/runtime.dart';
 import 'skill_scan.dart';
+import 'skill_text.dart';
 
 /// Who changes a skill. The agent must leave pinned skills alone.
 enum SkillAuthor { user, agent }
@@ -25,6 +26,10 @@ abstract interface class SkillEditor implements SkillService {
   /// Text of `SKILL.md`, or of the supporting file [file]. Counts as a use of
   /// the skill, unlike `SkillService.read`.
   String view(String agentId, String name, {String? file});
+
+  /// The whole `SKILL.md` for an agent that is going to follow it, with its
+  /// files as [loadSkill] prepares them. Counts as a use as well.
+  LoadedSkill load(String agentId, String name, {required String? workspace});
 
   /// Creates a skill or replaces its `SKILL.md`. [category] is the directory a
   /// new one goes to.

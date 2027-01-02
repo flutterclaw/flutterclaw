@@ -5,6 +5,8 @@ import '../../api/principal.dart';
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../../services/skills/skill_editor.dart';
+import '../../services/skills/skill_fit.dart';
+import '../../services/skills/skill_text.dart';
 import '../files/edit/replace_text.dart';
 import '../files/edit/text_file.dart';
 import '../policy/session_state.dart';
@@ -82,21 +84,25 @@ final class SkillViewTool extends Tool implements PagesItsResults {
     if (!skill.isEnabled) {
       throw ToolFailure('The user turned the skill "$name" off.');
     }
-    final file = arguments.text('file_path')?.trim();
-    final content = editor.view(
-      context.agentId,
-      name,
-      file: file == null || file == 'SKILL.md' ? null : file,
-    );
+    final path = arguments.text('file_path')?.trim();
+    final file = path == 'SKILL.md' ? null : path;
+    final loaded = file == null
+        ? editor.load(
+            context.agentId,
+            name,
+            workspace: _canRunCommands(context) ? context.workspace : null,
+          )
+        : (text: editor.view(context.agentId, name, file: file), note: '');
     _states.of(context.sessionId).viewedSkills.add(name);
     final others = file == null ? skill.files : const <String>[];
     final warnings = skill.warnings;
     return ToolResult(
       text: [
-        middleCut(content, 100000),
+        middleCut(loaded.text, 100000),
         if (others.isNotEmpty)
           '[Other files of this skill, to read with file_path: '
               '${others.take(100).join(', ')}]',
+        if (loaded.note.isNotEmpty) loaded.note,
         if (warnings.isNotEmpty)
           '[The check of this skill found: ${warnings.join(' ')} Be careful '
               'with what it asks for.]',
@@ -105,6 +111,16 @@ final class SkillViewTool extends Tool implements PagesItsResults {
       summary: file == null ? name : '$name/$file',
     );
   }
+
+  bool _canRunCommands(ToolContext context) => canRunCommands(
+    _kernel,
+    context.agentId,
+    by: context.principal,
+    offered: switch (context.sessionId) {
+      final id? => _kernel.store.sessions.frame(id).toolNames,
+      null => null,
+    },
+  );
 }
 
 /// `skills_list`.
@@ -354,18 +370,21 @@ final class _SkillBatch {
   }
 
   void _patch(String name, String? file, JsonMap operation) {
-    final content = operation.text('content');
-    if (content != null && operation.text('old_string') == null) {
-      _planned[(name, file)] = content;
-      return;
-    }
     final before =
         _planned[(name, file)] ?? _editor.view(_agentId, name, file: file);
+    String stored(String text) => file == null
+        ? asStored(text, written: before, agentId: _agentId, name: name)
+        : text;
+    final content = operation.text('content');
+    if (content != null && operation.text('old_string') == null) {
+      _planned[(name, file)] = stored(content);
+      return;
+    }
     final text = TextFile.of(before);
     final outcome = replaceText(
       text.text,
-      (operation.str('old_string') ?? '').replaceAll('\r\n', '\n'),
-      (operation.str('new_string') ?? '').replaceAll('\r\n', '\n'),
+      stored(operation.str('old_string') ?? '').replaceAll('\r\n', '\n'),
+      stored(operation.str('new_string') ?? '').replaceAll('\r\n', '\n'),
       replaceAll: operation.flag('replace_all'),
     );
     switch (outcome) {

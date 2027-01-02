@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/src/services/prompt/standard_identity.dart';
+import 'package:fc_runtime/src/services/skills/skill_editor.dart';
 import 'package:test/test.dart';
 
 import '../support/fixture.dart';
@@ -245,9 +246,35 @@ void main() {
 
     test('are rendered in full on demand, which counts as a use', () async {
       await f.skills.write('default', 'tea', skillText('tea'));
-      expect(f.sources.skillText(agent(), 'tea'), contains('Do it.'));
+      String? text(String name) =>
+          f.sources.skillText(agent(), name, workspace: null);
+      expect(text('tea'), contains('Do it.'));
       expect(f.skills.find('default', 'tea')!.useCount, 1);
-      expect(f.sources.skillText(agent(), 'nope'), isNull);
+      expect(text('nope'), isNull);
+    });
+
+    test('never name the private folder of the app', () async {
+      await f.skills.write(
+        'default',
+        'tea',
+        '${skillText('tea')}Run python3 \${HERMES_SKILL_DIR}/scripts/brew.py\n',
+      );
+      await f.skills.saveFile(
+        'default',
+        'tea',
+        'scripts/brew.py',
+        'print()',
+        by: SkillAuthor.user,
+      );
+      final without = f.sources.skillText(agent(), 'tea', workspace: null)!;
+      expect(without, isNot(contains(f.home)));
+      expect(without, contains('need the terminal'));
+      final work = '${f.home}/work';
+      final text = f.sources.skillText(agent(), 'tea', workspace: work)!;
+      const copy = '.skills/default/tea/scripts/brew.py';
+      expect(text, isNot(contains(f.home)));
+      expect(text, contains('Run python3 /workspace/$copy'));
+      expect(File('$work/$copy').readAsStringSync(), 'print()');
     });
   });
 }

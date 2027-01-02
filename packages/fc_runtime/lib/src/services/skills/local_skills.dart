@@ -17,6 +17,7 @@ import '../shared/trash.dart';
 import 'bundled/bundled_skills.dart';
 import 'revoked_skills.dart';
 import 'skill_adapter.dart';
+import 'skill_copies.dart';
 import 'skill_document.dart';
 import 'skill_downloads.dart';
 import 'skill_editor.dart';
@@ -26,6 +27,7 @@ import 'skill_library.dart';
 import 'skill_package.dart';
 import 'skill_scan.dart';
 import 'skill_state.dart';
+import 'skill_text.dart';
 
 /// Skills as directories below `skills/` of each agent, plus the bundled ones.
 final class LocalSkills implements SkillEditor {
@@ -120,6 +122,18 @@ final class LocalSkills implements SkillEditor {
     SkillStateFile(p.join(agent.home, 'skills'))
         .countUse(name, at: _kernel.now);
     return text;
+  }
+
+  @override
+  LoadedSkill load(String agentId, String name, {required String? workspace}) {
+    final text = view(agentId, name);
+    final agent = requireAgent(_kernel, agentId);
+    return loadSkill(
+      _require(agent, name),
+      text,
+      agentId: agent.id,
+      workspace: workspace,
+    );
   }
 
   @override
@@ -303,7 +317,7 @@ final class LocalSkills implements SkillEditor {
     _require(agent, name);
     SkillStateFile(p.join(agent.home, 'skills'))
         .update(name, (record) => record.copyWith(isPinned: pinned));
-    _changed(agent, name);
+    _kernel.changed(Catalog.skills, agentId: agent.id);
   }
 
   @override
@@ -328,6 +342,9 @@ final class LocalSkills implements SkillEditor {
       SkillStateFile.keepWith(directory, skill.record);
       Trash(p.join(root, '.trash')).add(Directory(directory), now: _kernel.now);
       SkillStateFile(root).update(name, (_) => null);
+    }
+    for (final copies in _copiesOf(agent)) {
+      copies.remove(name);
     }
     _kernel.changed(Catalog.skills, agentId: agent.id);
   }
@@ -366,7 +383,7 @@ final class LocalSkills implements SkillEditor {
       description: document.description,
       sourceUrl: download.sourceUrl,
       files: files.length,
-      hasScripts: files.keys.any((file) => file.startsWith('scripts/')),
+      hasScripts: files.keys.any(isScript),
       findings: [...download.warnings, ...scanSkill(files)],
       hash: download.package.hash,
     );
@@ -489,9 +506,17 @@ final class LocalSkills implements SkillEditor {
   }
 
   /// Deletes skills for good that were deleted 30 days ago, and leftovers of
-  /// downloads that a crash interrupted. Called by the housekeeping.
+  /// downloads that a crash interrupted. Copies go as well that no skill is
+  /// left for, or one that is off or blocked now. Called by the housekeeping.
   void purgeTrash() {
     for (final agent in _kernel.agents.all) {
+      final usable = {
+        for (final skill in installed(agent.id))
+          if (skill.isEnabled) skill.name,
+      };
+      for (final copies in _copiesOf(agent)) {
+        copies.keepOnly(usable.contains);
+      }
       final root = Directory(p.join(agent.home, 'skills'));
       Trash(p.join(root.path, '.trash')).purge(now: _kernel.now);
       if (!root.existsSync()) continue;
@@ -506,8 +531,22 @@ final class LocalSkills implements SkillEditor {
     }
   }
 
+  /// The copies of its skills in every workspace [agent] has worked in.
+  Iterable<SkillCopies> _copiesOf(AgentProfile agent) => {
+    agent.workspace,
+    ..._kernel.store.sessions.workspacesOf(agent.id),
+  }.map((workspace) => SkillCopies(workspace, agent.id));
+
   SkillInfo _changed(AgentProfile agent, String name) {
+    final info = find(agent.id, name)!;
+    for (final copies in _copiesOf(agent)) {
+      if (info.isEnabled && info.path.isNotEmpty) {
+        copies.renew(_require(agent, name));
+      } else {
+        copies.remove(name);
+      }
+    }
     _kernel.changed(Catalog.skills, agentId: agent.id);
-    return find(agent.id, name)!;
+    return info;
   }
 }

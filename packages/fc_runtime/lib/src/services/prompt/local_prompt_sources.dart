@@ -251,7 +251,11 @@ ${lines.join('\n')}
       'settings: just do it.';
 
   @override
-  String? skillText(AgentProfile agent, String name) {
+  String? skillText(
+    AgentProfile agent,
+    String name, {
+    required String? workspace,
+  }) {
     final root = p.join(agent.home, 'skills');
     final skill = _library
         .all(root)
@@ -262,7 +266,7 @@ ${lines.join('\n')}
       return null;
     }
     SkillStateFile(root).countUse(name, at: _kernel.now);
-    return skillForPrompt(skill);
+    return skillForPrompt(skill, agentId: agent.id, workspace: workspace);
   }
 
   static String _document(AgentProfile agent, AgentDocument document) =>

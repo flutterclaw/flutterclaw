@@ -27,6 +27,7 @@ contracts themselves are documented in `packages/fc_runtime/lib/src/api`.
       memory/                 older notes, such as those of version 1 for each day
       attachments/            copies of files that came with messages
       .trash/                 deleted files, and what files said before an agent changed them
+      .skills/<agent>/<name>/ copies of skills, where commands find their scripts; safe to delete
 ```
 
 Secrets live in the Keychain or Keystore. `state.db` never stores absolute
@@ -929,6 +930,12 @@ owner in a group hear nothing, because they have no skills. What
 a skill lacks is told as `SkillInfo.need` (another system, Linux, or tools by name), so
 an app can lead there; `unavailableReason` says the same as a sentence. Why one from elsewhere could
 not be installed or looked for is a `SkillFault`, so that an app says it in its own words.
+
+Commands see only the workspace, so when a skill with other files is loaded and the agent can run commands, its files are
+copied to `.skills/<agent>/<name>/` of the workspace of the conversation (`skill_copies.dart`), and
+`${HERMES_SKILL_DIR}`, `${CLAUDE_SKILL_DIR}`, `$SKILL_DIR` and `{baseDir}` in its text become that path. It is so with
+`skill_view`, with a skill as a command and with those of a routine. Loading it again makes the copy the same as the skill.
+It goes when the skill is deleted, turned off or blocked. Without commands the text stays as it is and says that the scripts need Linux.
 
 The skill `flutterclaw` tells where things are in the app, by the names of its pages (`test/words/app_skill_test.dart`
 compares them with the words of the app), and what to do when something does not work. While it is on, the index tells the

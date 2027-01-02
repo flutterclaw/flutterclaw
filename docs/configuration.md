@@ -38,6 +38,7 @@ your screen lock, and leaves out pictures and recordings.
       memory/                 older notes, such as those of version 1 for each day
       attachments/            files that came with messages, and pictures the agent made
       .trash/                 deleted files and earlier versions of changed ones, for 30 days
+      .skills/                copies of skills, where commands find their scripts
 ```
 
 Next to this folder the app keeps its own preferences, what you lend to machines, and what it has read from them.

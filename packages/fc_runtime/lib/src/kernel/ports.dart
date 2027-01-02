@@ -286,6 +286,12 @@ abstract interface class PromptSources {
     required Set<String> toolNames,
   });
 
-  /// Full text of a skill for a prompt, or null when there is no such skill.
-  String? skillText(AgentProfile agent, String name);
+  /// Full text of a skill for a prompt, or null when there is no such skill. Its
+  /// scripts are copied to [workspace], which is null for an agent that cannot
+  /// run commands.
+  String? skillText(
+    AgentProfile agent,
+    String name, {
+    required String? workspace,
+  });
 }

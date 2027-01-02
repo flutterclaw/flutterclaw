@@ -29,6 +29,10 @@ const String _secrets = 'secrets.json';
 const Set<String> _kept = {'config.json', 'agents', 'media'};
 const String _database = 'state.db';
 
+/// In a workspace, the copies of skills for commands. The next one that needs
+/// them makes them again. See `SkillCopies` in `fc_runtime`.
+const String _skillCopies = '.skills';
+
 /// Earlier backups have it beside the database, with what was stored last.
 const String _databaseLog = 'state.db-wal';
 
@@ -90,6 +94,10 @@ Iterable<TarSource> _filesOf(String home) sync* {
     final name = p.basename(entry.path);
     // What is half written.
     if (name == trashName || name == '.incoming') return;
+    if (name == _skillCopies &&
+        p.basename(p.dirname(entry.path)) == 'workspace') {
+      return;
+    }
     if (entry is Directory) {
       for (final child in entry.listSync(followLinks: false)) {
         yield* visit(child);

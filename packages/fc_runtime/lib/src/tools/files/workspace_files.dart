@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import '../../api/tool.dart';
 import '../../services/cron/heartbeat_routine.dart';
 import '../../services/shared/trash.dart';
+import '../../services/skills/skill_copies.dart';
 import '../pipeline/spill_store.dart';
 import '../tool_failure.dart';
 import 'edit/text_file.dart';
@@ -38,6 +39,12 @@ final class WorkspaceFiles {
     final resolved = resolve(path);
     if (resolved == _paths.realRoot) {
       throw const ToolFailure('The path is the workspace itself, not a file.');
+    }
+    if (p.posix.split(relative(resolved)).first == SkillCopies.folderName) {
+      throw const ToolFailure(
+        'These are copies of skills, which are made new when the skill is '
+        'loaded. Change a skill with skill_manage, or choose another path.',
+      );
     }
     return resolved;
   }

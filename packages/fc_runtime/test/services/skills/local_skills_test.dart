@@ -743,7 +743,10 @@ Boil water.
           expect(tea.warnings.single, contains('change your passwords'));
           expect(index(), isNot(contains('- tea')));
           expect(index(), contains('- milk'));
-          expect(f.sources.skillText(f.agents.defaultAgent, 'tea'), isNull);
+          expect(
+            f.sources.skillText(f.agents.defaultAgent, 'tea', workspace: null),
+            isNull,
+          );
           await expectLater(
             f.skills.setEnabled('default', 'tea', enabled: true),
             throwsA(isA<SkillRevoked>()),

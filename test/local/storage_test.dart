@@ -24,6 +24,12 @@ Future<TestPhone> _usedPhone() async {
     'notes/añejo.txt',
     utf8.encode('hello'),
   );
+  // What commands got to run, which is there as the skill itself.
+  await phone.agents.writeFile(
+    phone.agent.id,
+    '.skills/tea/brew.py',
+    utf8.encode('print()'),
+  );
   await phone.agents.writeDocument(
     phone.agent.id,
     AgentDocument.instructions,
@@ -116,6 +122,7 @@ void main() {
       expect(listing.stdout, contains('home/agents/default/origins.json'));
       expect(listing.stdout, isNot(contains('secrets')));
       expect(listing.stdout, isNot(contains('gateway.db')));
+      expect(listing.stdout, isNot(contains('.skills')));
       final all = await Process.run('tar', [
         '-xzOf',
         path,
