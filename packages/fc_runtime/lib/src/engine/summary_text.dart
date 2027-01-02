@@ -113,12 +113,6 @@ String _textOf(HistoryRow row) => [
       '(attached: ${part.name ?? part.mimeType}, ${attachmentPlace(part)})',
 ].where((text) => text.isNotEmpty).join(' ');
 
-/// Whether [answer] is a summary, not a refusal or a chat reply.
-bool isUsableSummary(LlmCompleted answer) {
-  final headings = '\n${answer.message.text}'.split('\n## ').length - 1;
-  return answer.finish == LlmFinish.length ? headings >= 4 : headings >= 1;
-}
-
 /// The message that takes the place of the replaced ones.
 String summaryForModel(
   String summary, {

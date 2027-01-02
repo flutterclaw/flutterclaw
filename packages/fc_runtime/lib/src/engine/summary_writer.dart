@@ -8,6 +8,7 @@ import '../kernel/kernel.dart';
 import 'accounting.dart';
 import 'lease_keeper.dart';
 import 'parts.dart';
+import 'read_summary.dart';
 import 'side_call.dart';
 import 'small_window.dart';
 import 'summary_text.dart';
@@ -123,9 +124,9 @@ final class SummaryWriter {
           ),
         );
         final model = awake.contains(answer.model) ? answer.model : awake.first;
-        if (isUsableSummary(answer)) {
+        if (readSummary(answer) case final summary?) {
           _rests.remove(model);
-          return redactSecrets(answer.message.text.trim());
+          return redactSecrets(summary);
         }
         _log.warning('The summary was not usable (${answer.finish.name})');
         failed.add(model);

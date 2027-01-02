@@ -194,7 +194,8 @@ A summary that fails replaces nothing. The messages stay, the turn goes on, and 
 and then 15 minutes, for one minute when they could not be reached, and for ten when the reason does not pass by itself.
 Only when more than 92 % of the window is in use, or the provider has refused the length, a list made by rules takes the
 place of the messages, and it says so to people. Never without a connection: then no answer could come either. `/compress`
-always tries, never uses the rules, and says why nothing was summarized.
+always tries, never uses the rules, and says why nothing was summarized. What counts as a summary is any answer with a heading,
+however a small model writes it, and a longer text without one.
 
 ### The model of the phone
 
