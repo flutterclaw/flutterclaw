@@ -268,6 +268,19 @@
       }
     }
   },
+  "deedCalculateNow": "Calculating",
+  "@deedCalculateNow": {
+    "description": "Works out a sum, or adds up a column of a file"
+  },
+  "deedCalculateDone": "Calculated",
+  "deedCalculateAsk": "{agent} wants to calculate something",
+  "@deedCalculateAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
   "deedPlanNow": "Planning",
   "@deedPlanNow": {
     "description": "Works on its to-do list"

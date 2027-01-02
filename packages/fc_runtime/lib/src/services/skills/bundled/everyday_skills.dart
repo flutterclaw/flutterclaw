@@ -39,8 +39,8 @@ brief: calendar, weather in Porto, topics cycling and AI, 7:30 on weekdays."
 const String expenseLogSkill = r'''
 ---
 name: expense-log
-description: Record expenses from text or a photo of a receipt, and sum them up by month or category.
-version: 1.0.0
+description: Record expenses from text or a photo of a receipt, and sum them up by month or category, also from the CSV file of a bank.
+version: 1.1.0
 metadata:
   hermes:
     requires_toolsets: [files]
@@ -64,24 +64,36 @@ date,amount,currency,category,merchant,note
    transport, health, leisure, travel, other.
 3. Read the end of the file. If the same date, amount and merchant are there,
    ask before adding it again.
-4. Add the row with `patch` at the end. Dot as decimal separator, text with a
-   comma in double quotes.
-5. Confirm in one line: "12.40 EUR, food, Bar Pinto. March so far: 214.80 EUR."
+4. Add the row with `write_file` and `append`; it keeps the rows that are there.
+   Dot as decimal separator, text with a comma in double quotes.
+5. Get the total of the month from `calculate`, as in "Sum up", and confirm in
+   one line: "12.40 EUR, food, Bar Pinto. March so far: 214.80 EUR."
 
 Ask only when the amount is unclear. Everything else can be corrected later.
 
 ## Sum up
 
-- Read the whole period before you calculate, and add up row by row.
+Never add in your head, not even two numbers. `calculate` adds the file up, and
+`tool_search` finds it when it is not in your list:
+
+- One month by category: `path` of the file, `value` "amount", `group_by`
+  "category", `where` {"date": "2026-03"}.
+- The months of a year: `group_by` "date" and `group_length` 7.
+- A difference or a share: `expression`, such as "214.80 - 180.15".
+
+Without `calculate`, use `awk` in `terminal`. Without both, say that the total
+may be wrong.
+
 - Never add different currencies. Give one total for each.
 - Show a table by category, largest first, and the change to the month before.
+- Pass on which rows were not counted, and offer to correct them.
 ''';
 
 const String healthCheckInSkill = r'''
 ---
 name: health-check-in
 description: A one-minute check-in on sleep, energy, mood and symptoms, with trends over time.
-version: 1.0.0
+version: 1.1.0
 metadata:
   hermes:
     requires_toolsets: [files]
@@ -105,7 +117,8 @@ Energy and mood go from 1 (bad) to 5 (great).
 2. If health tools are available (`tool_search` "sleep steps"), offer the sleep
    time from there instead of asking for it.
 3. Leave empty what the user skips. Do not ask twice.
-4. Save the row. One row per day: a second check-in changes the first.
+4. Save the row with `write_file` and `append`. One row per day: a second
+   check-in changes the first, with `patch`.
 5. Answer with one human sentence, not with advice.
 
 ## Look back
@@ -113,6 +126,11 @@ Energy and mood go from 1 (bad) to 5 (great).
 When asked, or after every seventh entry: averages of the week against the week
 before, and at most one pattern that shows at least four times, worded as a
 question: "Energy was lower after nights under 6 hours. Does that sound right?"
+
+Take every average and count from `calculate`, never from your head;
+`tool_search` finds it when it is not in your list. A week is an `expression`:
+"round((7.5 + 6 + 8) / 3, 1)". A month is the file with `operation` "average",
+`value` "mood" and `where` {"date": "2026-03"}.
 
 ## Limits
 
@@ -222,7 +240,7 @@ const String tripPlannerSkill = r'''
 ---
 name: trip-planner
 description: 'Plan a trip: dates, transport, stays, a realistic day plan, packing list and documents.'
-version: 1.0.0
+version: 1.1.0
 metadata:
   hermes:
     requires_toolsets: [files, web]
@@ -260,6 +278,8 @@ budget, and one thing that must happen. Check `calendar` for conflicts.
 - One main thing per half day, and places close to each other on the same day.
 - Write travel times between them.
 - Mark what has to be booked ahead, with the link and until when.
+- Take the sums of the budget from `calculate`, which `tool_search` finds, and
+  never from your head.
 
 ## Then
 

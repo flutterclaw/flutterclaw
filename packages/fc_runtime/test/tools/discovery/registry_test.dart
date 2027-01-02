@@ -80,6 +80,7 @@ void main() {
       'send_message', 'vision_analyze', 'image_generate', 'web_download',
       'make_document',
       'agent_manage', 'mcp_manage', 'skill_hub', 'text_to_speech', 'email',
+      'calculate',
     });
     for (final view in fixture.tools.toolsOf('default')) {
       expect(view.descriptor.parameters['type'], 'object');

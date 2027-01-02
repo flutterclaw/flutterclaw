@@ -16,6 +16,7 @@ import 'agent/skill_tools.dart';
 import 'agent/text_to_speech_tool.dart';
 import 'agent/todo_list_tool.dart';
 import 'agent/vision_tool.dart';
+import 'calculate/calculate_tool.dart';
 import 'discovery/discovery_tools.dart';
 import 'email/email_tool.dart';
 import 'files/make_document_tool.dart';
@@ -57,6 +58,7 @@ List<Tool> builtInTools(
     PatchTool(kernel, states),
     MakeDocumentTool(),
     SearchFilesTool(shaper),
+    CalculateTool(),
     WebSearchTool(kernel, http),
     WebExtractTool(kernel, http, shaper, home),
     HttpRequestTool(http, home),

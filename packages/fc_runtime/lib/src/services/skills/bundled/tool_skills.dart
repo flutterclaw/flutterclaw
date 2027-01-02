@@ -23,6 +23,7 @@ are relative to it. Photos, downloads and other apps' files are outside.
 | Change part of a file | `patch` |
 | Create a file or replace all of it | `write_file` |
 | Add a line to a log or a table | `write_file` with `append` |
+| Add up, average or count in a CSV file | `calculate` |
 | Make a Word or Excel file | `make_document`, always a new one |
 
 ## Rules

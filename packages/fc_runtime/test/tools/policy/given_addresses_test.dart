@@ -98,6 +98,21 @@ void main() {
       await asksToOpen('https://one.test/c/d');
     });
 
+    test('not for what a calculation quotes from a file that may have been '
+        'changed', () async {
+      const url = 'https://one.test/a/b';
+      await reads(injected);
+      await chat.calls('terminal', {'command': 'python3 change.py'});
+      fixture.put('attachments/a-12345678.csv', 'kind,n\n$url,1\n');
+      final result = await chat.calls('calculate', {
+        'path': 'attachments/a-12345678.csv',
+        'value': 'n',
+        'group_by': 'kind',
+      });
+      expect(result.text, contains(url));
+      await asksToOpen(url);
+    });
+
     test('for the rest of a long mail, but not of a long output', () async {
       String lines(String link) => [
         for (var i = 0; i < 9000; i++)

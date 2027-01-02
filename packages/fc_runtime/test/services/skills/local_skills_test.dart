@@ -126,6 +126,20 @@ Boil water.
       }
     });
 
+    test('that count leave it to the tool, and add rows at the end', () {
+      for (final name in const [
+        'expense-log', 'health-check-in', 'trip-planner', //
+      ]) {
+        final text = bundledSkills[name]!.text;
+        expect(text, contains('`calculate`'), reason: name);
+        // It is not offered from the start.
+        expect(text, contains('`tool_search`'), reason: name);
+      }
+      final expenses = bundledSkills['expense-log']!.text;
+      expect(expenses, contains('`write_file` and `append`'));
+      expect(expenses, isNot(contains('add up row by row')));
+    });
+
     test('are there without files and can be turned off', () async {
       expect(f.skills.find('default', 'daily-brief')!.origin, 'bundled');
       expect(await f.skills.read('default', 'daily-brief'), contains('---'));

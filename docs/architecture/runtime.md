@@ -607,7 +607,7 @@ directly, and `tool_describe` loads them and lists them under `in_your_list`.
 
 | Toolset | Tools |
 |---|---|
-| `files` | `read_file`, `write_file`, `patch`, `search_files`, `make_document` |
+| `files` | `read_file`, `write_file`, `patch`, `search_files`, `calculate`, `make_document` |
 | `web` | `web_search`, `web_extract`, `http_request`, `web_download` |
 | `memory` | `memory`, `session_search` |
 | `skills` | `skill_view`, `skills_list`, `skill_manage`, `skill_hub` |
@@ -678,6 +678,12 @@ whose name says Office document or PDF, or in the place of one (`not_plain_text.
 error is cut to
 2,048 characters, except the output of a command that failed: it gets the same room as that of one that
 worked.
+
+`calculate` works out an expression, or the sum, average, count, smallest or largest number of a column in a CSV file, by
+another column and for rows whose cells are or begin with a value. Numbers are exact fractions and are rounded only when
+written. How a column writes its numbers is decided once from all of its cells; when none shows it, the result says what was
+assumed. Currencies, from a column `currency` or next to the numbers, are never added, and rows that do not count are named.
+It is found with `tool_search`, which the prompt says, because its schema would cost everybody.
 
 `search_files` reads files piece by piece in an isolate, up to 50 MB each, in every encoding `read_file` knows. It takes
 patterns as ripgrep does (`searchPattern`), and never says "no matches" about a file it did not look into: such files are

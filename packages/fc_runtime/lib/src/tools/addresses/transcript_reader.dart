@@ -251,12 +251,14 @@ final class TranscriptReader {
   static final RegExp _closing = RegExp(untrustedClosing);
 
   /// Results the agent can word as it likes: its commands print what it wants,
-  /// a picture is described the way it asks for, and other conversations and
-  /// subagents repeat what models have said.
+  /// a column can come from a file it has written, a picture is described the
+  /// way it asks for, and other conversations and subagents repeat what models
+  /// have said.
   static const Set<String> _repeatsItself = {
     'terminal',
     'process',
     'search_files',
+    'calculate',
     'session_search',
     'delegate_task',
     'vision_analyze',

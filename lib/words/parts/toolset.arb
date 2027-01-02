@@ -49,6 +49,7 @@
   "toolsetDoWriteFiles": "Write files",
   "toolsetDoChangeFiles": "Change files",
   "toolsetDoFindFiles": "Search files",
+  "toolsetDoCalculate": "Calculate",
   "toolsetDoWatchCommands": "Check running commands",
   "toolsetDoRunCode": "Run code",
   "toolsetDoSearchWeb": "Search the web",

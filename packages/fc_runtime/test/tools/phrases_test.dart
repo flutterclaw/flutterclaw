@@ -82,6 +82,7 @@ void main() {
     final here = CallOptions(sessionId: fixture.session());
     fixture
       ..put('α.txt', 'ένα\nδύο\n')
+      ..put('γ.txt', 'α\n1\n')
       ..gate.answer(ApprovalChoice.always);
     for (final (name, arguments) in <(String, JsonMap)>[
       ('read_file', {'path': 'α.txt'}),
@@ -89,6 +90,8 @@ void main() {
       ('write_file', {'path': 'β.txt', 'content': 'ένα'}),
       ('patch', {'path': 'α.txt', 'old_string': 'ένα', 'new_string': 'δέκα'}),
       ('search_files', {'pattern': 'τρία'}),
+      ('calculate', {'expression': '1 + 2'}),
+      ('calculate', {'path': 'γ.txt', 'value': 'α'}),
       (
         'todo_list',
         {

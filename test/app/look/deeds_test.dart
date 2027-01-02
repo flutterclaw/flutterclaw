@@ -156,6 +156,7 @@ const Map<Deed, (String, Map<String, Object?>)> _oneToolPerDeed = {
   Deed.changeSkill: ('skill_manage', {}),
   Deed.findSkills: ('skill_hub', {'action': 'search'}),
   Deed.installSkill: ('skill_hub', {'action': 'install'}),
+  Deed.calculate: ('calculate', {}),
   Deed.plan: ('todo_list', {}),
   Deed.askUser: ('clarify', {}),
   Deed.getHelp: ('delegate_task', {}),

@@ -33,6 +33,7 @@ enum Deed {
   changeSkill(FcIcon.skill),
   findSkills(FcIcon.skill, onlyLooks: true),
   installSkill(FcIcon.skill, saysAll: true),
+  calculate(FcIcon.table, onlyLooks: true),
   plan(FcIcon.reminders),
   askUser(FcIcon.question, onlyLooks: true),
   getHelp(FcIcon.helper),
@@ -239,6 +240,7 @@ Deed? _deedOf(String tool, Map<String, Object?> arguments) {
     'skill_view' || 'skills_list' || 'skill_library' => Deed.readSkill,
     'skill_manage' => Deed.changeSkill,
     'skill_hub' => action == 'install' ? Deed.installSkill : Deed.findSkills,
+    'calculate' => Deed.calculate,
     'todo_list' || 'todo' || 'update_plan' => Deed.plan,
     'clarify' || 'ask_user' || 'browser_ask_user' => Deed.askUser,
     'delegate_task' ||
@@ -350,6 +352,7 @@ String? _targetOf(Deed? deed, Map<String, Object?> arguments) {
     Deed.searchWeb: ['query'],
     Deed.searchChats: ['query'],
     Deed.findFiles: ['pattern', 'query', 'path'],
+    Deed.calculate: ['path', 'expression'],
     Deed.sendMessage: ['to', 'recipient', 'target', 'channel'],
     Deed.changeMessage: ['to', 'target', 'channel'],
     Deed.readMail: ['text', 'from', 'folder'],
