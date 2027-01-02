@@ -5,7 +5,6 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:fc_core/fc_core.dart';
-import 'package:http/http.dart' as http;
 import 'package:meta/meta.dart';
 
 import '../../api/catalog.dart';
@@ -13,10 +12,9 @@ import '../../api/event.dart';
 import '../../api/host.dart';
 import '../../api/refusal.dart';
 import '../../kernel/kernel.dart';
-import '../../kernel/refuse.dart';
-import '../../tools/net/address_guard.dart';
 import '../shared/text.dart';
 import 'revoked_skills.dart';
+import 'skill_http.dart';
 import 'skill_hub_account.dart';
 import 'skill_package.dart';
 import 'skill_reference.dart';
@@ -47,24 +45,19 @@ final class SkillDownload {
 
 /// Finds and downloads skills from ClawHub and GitHub.
 final class SkillDownloads {
-  SkillDownloads(this._kernel)
-    : account = SkillHubAccount(_kernel.host.secrets);
-
-  static const int _maxArchiveBytes = 25 * 1024 * 1024;
-  static const int _maxAnswerBytes = 1024 * 1024;
-  static const Duration _patience = Duration(seconds: 30);
+  SkillDownloads(this._kernel) : _http = SkillHttp(_kernel);
 
   final Kernel _kernel;
-  final SkillHubAccount account;
+  final SkillHttp _http;
   DateTime? _revokedTriedAt;
 
-  Uri get _hub =>
-      Uri.parse(_kernel.setting('skills.hub_url', 'https://clawhub.ai'));
+  SkillHubAccount get account => _http.account;
+  Uri get _hub => _http.hub;
 
   /// What the hub has for [query]; what is popular when it is empty.
   Future<List<SkillListing>> search(String query, {required int limit}) async {
     final text = query.trim();
-    final json = await _askHub(
+    final json = await _http.askHub(
       text.isEmpty ? '/api/v1/trending' : '/api/v1/search',
       {
         if (text.isEmpty) 'kind': 'skills' else 'q': text,
@@ -73,37 +66,55 @@ final class SkillDownloads {
     );
     return [
       for (final item in [...json.objects('results'), ...json.objects('items')])
-        ?_listing(item),
+        ?_listing(item, _hub),
     ].take(limit).toList();
   }
 
   /// Asks the hub whether it knows [token], and keeps it if so.
   Future<bool> signIn(String token) async {
-    final answer = await _get(
+    final answer = await _http.get(
       Uri.parse('${SkillHubAccount.origin}/api/v1/whoami'),
-      maxBytes: _maxAnswerBytes,
       accept: 'application/json',
       token: token,
     );
     if (const {401, 403}.contains(answer.status)) return false;
     if (answer.status != 200) {
-      throw _statusProblem(answer.status, _hub.host);
+      throw SkillHttp.problemOf(answer.status, _hub.host);
     }
     await account.save(token);
     return true;
   }
 
-  static SkillListing? _listing(JsonMap item) {
+  /// Null for what this app cannot install, so that it is not offered.
+  static SkillListing? _listing(JsonMap item, Uri hub) {
     final slug = item.text('slug');
-    if (slug == null) return null;
-    final owner =
+    final install = item.object('install');
+    if (slug == null ||
+        !const {null, 'clawhub', 'skills-sh'}.contains(install?.text('kind'))) {
+      return null;
+    }
+    final handle =
         item.text('ownerHandle') ??
         item.object('publisher')?.text('handle') ??
         item.object('owner')?.text('handle');
+    final SkillReference reference;
+    try {
+      reference = SkillReference.parse(
+        install?.text('reference') ??
+            (handle == null ? slug : '@$handle/$slug'),
+        hub: hub,
+      );
+    } on RuntimeRefusal {
+      return null;
+    }
+    final owner =
+        handle ??
+        switch (reference) {
+          HubSkill(:final owner) => owner,
+          SkillsShSkill(:final owner) || GitHubSkill(:final owner) => owner,
+        };
     return SkillListing(
-      reference:
-          item.object('install')?.text('reference') ??
-          (owner == null ? slug : '@$owner/$slug'),
+      reference: '$reference',
       name: shorten(oneLine(item.text('displayName') ?? slug), 80),
       description: shorten(
         oneLine(item.text('summary') ?? item.text('description') ?? ''),
@@ -126,6 +137,7 @@ final class SkillDownloads {
     try {
       return switch (parsed) {
         HubSkill() => await _fromHub(parsed),
+        SkillsShSkill() => await _fromSkillsSh(parsed),
         GitHubSkill() => await _fromGitHub(parsed),
       };
     } finally {
@@ -136,9 +148,9 @@ final class SkillDownloads {
   Future<SkillDownload> _fromHub(HubSkill skill) async {
     final base = '/api/v1/skills/${skill.slug}';
     final query = {'ownerHandle': ?skill.owner};
-    final install = await _askHub('$base/install', query);
+    final install = await _http.askHub('$base/install', query);
     if (!(install.boolean('ok') ?? true)) {
-      throw _failed(
+      throw downloadFailed(
         oneLine(install.text('message') ?? 'The hub refuses this skill.'),
       );
     }
@@ -148,28 +160,11 @@ final class SkillDownloads {
         .replace(pathSegments: [?skill.owner, skill.slug])
         .toString();
     if (install.object('github') case final github?) {
-      final [owner, repo] = switch (github.str('repo')?.split('/')) {
-        [final owner, final repo] => [owner, repo],
-        _ => throw _failed('The hub sent an answer that makes no sense.'),
-      };
-      final source = await _fromGitHub(
-        GitHubSkill(
-          owner: owner,
-          repo: repo,
-          ref: github.text('commit'),
-          path: (github.text('path') ?? '')
-              .split('/')
-              .where((part) => part.isNotEmpty && part != '.')
-              .toList(),
-        ),
-      );
-      return SkillDownload(
-        package: source.package,
+      return _fromSource(
+        github,
         reference: '$skill',
         sourceUrl: sourceUrl,
-        revision: source.revision,
         fallbackName: skill.slug,
-        repository: source.repository,
       );
     }
     final archive = install.object('archive');
@@ -186,7 +181,7 @@ final class SkillDownloads {
       ),
     };
     return SkillDownload(
-      package: SkillPackage.fromZip(await _download(url)),
+      package: SkillPackage.fromZip(await _http.download(url)),
       reference: '$skill',
       sourceUrl: sourceUrl,
       revision: version,
@@ -194,11 +189,92 @@ final class SkillDownloads {
     );
   }
 
+  /// A skill of the directory skills.sh. The hub knows where it is at GitHub and
+  /// has looked at exactly one commit of it, so that one is taken.
+  Future<SkillDownload> _fromSkillsSh(SkillsShSkill skill) async {
+    final address = [skill.owner, skill.repo, skill.slug];
+    final base = '/api/v1/skills-sh/${address.join('/')}';
+    final JsonMap known;
+    try {
+      known = await _http.askHub(base, const {});
+    } on RuntimeRefusal catch (refusal) {
+      if (refusal.reason != RefusalReason.notFound) rethrow;
+      // It is then a skill of that repository like any other, and is not said to
+      // be from the hub: what the hub has looked at is never updated from there.
+      return _fromGitHub(
+        GitHubSkill(owner: skill.owner, repo: skill.repo),
+        name: skill.slug,
+      );
+    }
+    final status = known.object('clawhubScan')?.text('status');
+    if (status != 'clean') {
+      throw downloadFailed(
+        'The hub has not found this skill to be clean'
+        '${status == null ? '' : ' (${oneLine(status)})'}.',
+      );
+    }
+    final install = await _http.askHub('$base/install', const {});
+    final github = install.object('github');
+    final commit = github?.text('commit');
+    final reviewed = known.text('githubCommit');
+    if (!(install.boolean('ok') ?? true) ||
+        github == null ||
+        commit == null ||
+        reviewed != null && reviewed != commit) {
+      throw downloadFailed(
+        oneLine(
+          install.text('message') ??
+              'The hub does not say which files of this skill it has checked.',
+        ),
+      );
+    }
+    return _fromSource(
+      github,
+      reference: '$skill',
+      sourceUrl: _hub
+          .replace(pathSegments: ['skills-sh', ...address])
+          .toString(),
+      fallbackName: skill.slug,
+    );
+  }
+
+  /// What the hub leads to at GitHub, under the name it has at the hub.
+  Future<SkillDownload> _fromSource(
+    JsonMap github, {
+    required String reference,
+    required String sourceUrl,
+    required String fallbackName,
+  }) async {
+    final [owner, repo] = switch (github.str('repo')?.split('/')) {
+      [final owner, final repo] => [owner, repo],
+      _ => throw downloadFailed('The hub sent an answer that makes no sense.'),
+    };
+    final source = await _fromGitHub(
+      GitHubSkill(
+        owner: owner,
+        repo: repo,
+        ref: github.text('commit'),
+        path: (github.text('path') ?? '')
+            .split('/')
+            .where((part) => part.isNotEmpty && part != '.')
+            .toList(),
+      ),
+    );
+    return SkillDownload(
+      package: source.package,
+      reference: reference,
+      sourceUrl: sourceUrl,
+      revision: source.revision,
+      fallbackName: fallbackName,
+      repository: source.repository,
+    );
+  }
+
   /// Asks the hub whether its own review found the skill to be harmful.
   Future<void> _checkVerdict(String base, Map<String, String> query) async {
     final JsonMap verdict;
     try {
-      verdict = await _askHub('$base/verify', query);
+      verdict = await _http.askHub('$base/verify', query);
     } on RuntimeRefusal catch (refusal) {
       // Skills without a review have no such page.
       if (refusal.reason == RefusalReason.notFound) return;
@@ -206,7 +282,7 @@ final class SkillDownloads {
     }
     if (verdict.str('decision') != 'fail') return;
     final reasons = verdict.strings('reasons').map(oneLine).join(', ');
-    throw _failed(
+    throw downloadFailed(
       'The hub classifies this skill as unsafe'
       '${reasons.isEmpty ? '' : ' ($reasons)'}.',
     );
@@ -227,11 +303,9 @@ final class SkillDownloads {
     }
     _revokedTriedAt = now;
     try {
-      final answer = await _get(
-        RevokedSkills.source,
-        maxBytes: _maxAnswerBytes,
-        accept: 'application/json',
-      ).timeout(const Duration(seconds: 10));
+      final answer = await _http
+          .get(RevokedSkills.source, accept: 'application/json')
+          .timeout(const Duration(seconds: 10));
       if (answer.status != 200) return;
       final list = tryDecodeJsonObject(
         utf8.decode(answer.bytes, allowMalformed: true),
@@ -250,20 +324,34 @@ final class SkillDownloads {
     }
   }
 
-  Future<SkillDownload> _fromGitHub(GitHubSkill skill) async {
-    final repository = '${skill.owner}/${skill.repo}';
+  /// With a [name] the folder that is called so, wherever it is.
+  Future<SkillDownload> _fromGitHub(GitHubSkill asked, {String? name}) async {
+    final repository = '${asked.owner}/${asked.repo}';
     await _renewRevoked();
     if (RevokedSkills(_kernel.home).contains(repository)) {
       throw const SkillRevoked();
     }
-    final zip = await _download(
+    final zip = await _http.download(
       Uri.https(
         'codeload.github.com',
-        '/${skill.owner}/${skill.repo}/zip/${skill.ref ?? 'HEAD'}',
+        '/$repository/zip/${asked.ref ?? 'HEAD'}',
       ),
     );
-    final path = skill.path.join('/');
-    final package = SkillPackage.fromZip(zip, path: path);
+    final package = SkillPackage.fromZip(
+      zip,
+      path: asked.path.join('/'),
+      name: name,
+    );
+    final skill = name == null
+        ? asked
+        : GitHubSkill(
+            owner: asked.owner,
+            repo: asked.repo,
+            path: [
+              for (final part in package.path.split('/'))
+                if (part.isNotEmpty) part,
+            ],
+          );
     final commit = _commitOf(zip) ?? skill.ref ?? '';
     return SkillDownload(
       package: package,
@@ -279,7 +367,7 @@ final class SkillDownloads {
       revision: commit,
       fallbackName:
           skill.path.lastOrNull ??
-          (package.directoryName.isEmpty ? skill.repo : package.directoryName),
+          (package.path.isEmpty ? skill.repo : package.path.split('/').last),
       repository: repository,
     );
   }
@@ -290,117 +378,4 @@ final class SkillDownloads {
     final comment = directory.zipFileComment.trim();
     return RegExp(r'^[0-9a-f]{40}$').hasMatch(comment) ? comment : null;
   }
-
-  Future<JsonMap> _askHub(String path, Map<String, String> query) async {
-    final answer = await _get(
-      _hub.replace(path: path, queryParameters: query.isEmpty ? null : query),
-      maxBytes: _maxAnswerBytes,
-      accept: 'application/json',
-    );
-    final json = tryDecodeJsonObject(
-      utf8.decode(answer.bytes, allowMalformed: true),
-    );
-    // A refusal of the hub is an answer with a reason, whatever its status.
-    if (json != null && (answer.status < 400 || json['ok'] == false)) {
-      return json;
-    }
-    throw _statusProblem(answer.status, _hub.host);
-  }
-
-  Future<Uint8List> _download(Uri url) async {
-    final answer = await _get(
-      url,
-      maxBytes: _maxArchiveBytes,
-      accept: 'application/zip, application/octet-stream',
-    );
-    if (answer.status == 200) return answer.bytes;
-    throw _statusProblem(answer.status, url.host);
-  }
-
-  static RuntimeRefusal _statusProblem(int status, String host) =>
-      switch (status) {
-        404 || 410 => notFound('reference', 'There is no such skill at $host.'),
-        429 => _failed('$host is busy. Try again in a few minutes.'),
-        _ => _failed('$host answered with an error ($status).'),
-      };
-
-  /// Follows redirects by hand, because every address on the way must be a
-  /// public one with a certificate, apart from the hub the user configured.
-  ///
-  /// With a [token] the hub gets that one, otherwise the one of the account. If it
-  /// does not know the latter any more, it is asked as by anybody.
-  Future<({int status, Uint8List bytes})> _get(
-    Uri start, {
-    required int maxBytes,
-    required String accept,
-    String? token,
-  }) async {
-    var isAnonymous = false;
-    var url = start;
-    for (var hop = 0; hop <= 5; hop++) {
-      final isHub = url.origin == _hub.origin;
-      if (!isHub && (!url.isScheme('https') || isLocalLiteral(url)) ||
-          refusalOfUrl(url, isTrusted: isHub) != null) {
-        throw _failed('The download leads to an address that is not allowed.');
-      }
-      try {
-        final request = http.Request('GET', url)
-          ..followRedirects = false
-          ..headers['accept'] = accept
-          ..headers['user-agent'] = 'FlutterClaw';
-        final bearer = isAnonymous
-            ? null
-            : token ?? await account.tokenFor(url);
-        if (bearer != null && url.origin == SkillHubAccount.origin) {
-          request.headers['authorization'] = 'Bearer $bearer';
-        }
-        final response = await _kernel.http.send(request).timeout(_patience);
-        if (response.statusCode == 401 && bearer != null && token == null) {
-          await response.stream.listen(null).cancel();
-          isAnonymous = true;
-          continue;
-        }
-        final location = response.headers['location'];
-        if (const {301, 302, 303, 307, 308}.contains(response.statusCode) &&
-            location != null) {
-          await response.stream.listen(null).cancel();
-          url = url.resolve(location);
-          continue;
-        }
-        return (
-          status: response.statusCode,
-          bytes: await _read(response, maxBytes),
-        );
-      } on TimeoutException {
-        throw _failed('${url.host} does not answer.');
-      } on http.ClientException {
-        throw _failed('${url.host} cannot be reached.');
-      } on IOException {
-        throw _failed('${url.host} cannot be reached.');
-      } on FormatException {
-        throw _failed('${url.host} sent an answer that makes no sense.');
-      }
-    }
-    throw _failed('${start.host} redirects too often.');
-  }
-
-  static Future<Uint8List> _read(
-    http.StreamedResponse response,
-    int maxBytes,
-  ) async {
-    final bytes = BytesBuilder(copy: false);
-    await for (final chunk in response.stream.timeout(_patience)) {
-      bytes.add(chunk);
-      if (bytes.length > maxBytes) {
-        throw _failed('The download is larger than ${maxBytes >> 20} MB.');
-      }
-    }
-    return bytes.takeBytes();
-  }
-
-  static RuntimeRefusal _failed(String detail) => RuntimeRefusal(
-    RefusalReason.invalidParams,
-    field: 'reference',
-    detail: detail,
-  );
 }

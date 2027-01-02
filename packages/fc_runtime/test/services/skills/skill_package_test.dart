@@ -27,7 +27,7 @@ void main() {
       path: 'skills/tea',
     );
     expect(package.files.keys, ['SKILL.md', 'references/kinds.md']);
-    expect(package.directoryName, 'tea');
+    expect(package.path, 'skills/tea');
     expect(package.skillText, contains('# tea'));
   });
 

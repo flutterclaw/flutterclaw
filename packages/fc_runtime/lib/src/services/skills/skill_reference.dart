@@ -10,17 +10,28 @@ sealed class SkillReference {
   /// Reads what people paste:
   ///
   /// - `@owner/slug`, `owner/slug`, `slug` and pages of [hub]: the skill hub
+  /// - `skills-sh:owner/repo/slug` and pages of skills.sh: that directory, of
+  ///   which the hub knows where the skills are
   /// - `https://github.com/owner/repo[/tree/ref/path]`,
   ///   `github:owner/repo[/path]` and `owner/repo/path`: a GitHub repository
   static SkillReference parse(String reference, {required Uri hub}) {
-    final text = reference.trim();
+    final pasted = reference.trim();
+    // Browsers leave the beginning out of what they show.
+    final text =
+        [hub.host, 'skills.sh', 'github.com'].any(
+          (host) =>
+              pasted.startsWith('$host/') || pasted.startsWith('www.$host/'),
+        )
+        ? 'https://$pasted'
+        : pasted;
     final url = Uri.tryParse(text);
     if (url != null && (url.isScheme('https') || url.isScheme('http'))) {
       final segments = [
         for (final segment in url.pathSegments)
           if (segment.isNotEmpty) segment,
       ];
-      if (url.host == 'github.com' && segments.length >= 2) {
+      final host = url.host.replaceFirst(RegExp(r'^www\.'), '');
+      if (host == 'github.com' && segments.length >= 2) {
         final isTree =
             segments.length >= 4 &&
             (segments[2] == 'tree' || segments[2] == 'blob');
@@ -34,7 +45,15 @@ sealed class SkillReference {
               : path,
         );
       }
-      if (url.host == hub.host || url.host == 'www.${hub.host}') {
+      switch ((host, segments)) {
+        case ('skills.sh', [final owner, final repo, final slug]):
+          return _skillsSh(owner, repo, slug);
+        case (final site, ['skills-sh', final owner, final repo, final slug])
+            when site == hub.host:
+          return _skillsSh(owner, repo, slug);
+        default:
+      }
+      if (host == hub.host) {
         final parts = [
           for (final segment in segments)
             if (segment != 'skills') segment,
@@ -44,10 +63,17 @@ sealed class SkillReference {
       }
       throw invalid(
         'reference',
-        'Only pages of ${hub.host} and GitHub can be installed from.',
+        'Only pages of ${hub.host}, skills.sh and GitHub can be installed '
+            'from.',
       );
     }
 
+    if (text.startsWith(SkillsShSkill.prefix)) {
+      return switch (text.substring(SkillsShSkill.prefix.length).split('/')) {
+        [final owner, final repo, final slug] => _skillsSh(owner, repo, slug),
+        _ => throw _malformed,
+      };
+    }
     final parts = text
         .replaceFirst(RegExp('^(?:github|clawhub):'), '')
         .split('/');
@@ -66,6 +92,11 @@ sealed class SkillReference {
       throw _malformed;
     }
     return HubSkill(owner: name, slug: slug);
+  }
+
+  static SkillsShSkill _skillsSh(String owner, String repo, String slug) {
+    if (![owner, repo, slug].every(_part.hasMatch)) throw _malformed;
+    return SkillsShSkill(owner: owner, repo: repo, slug: slug);
   }
 
   static GitHubSkill _gitHub(
@@ -105,6 +136,25 @@ final class HubSkill extends SkillReference {
 
   @override
   String toString() => owner == null ? slug : '@$owner/$slug';
+}
+
+/// A skill of the directory skills.sh, which the hub lists beside its own.
+final class SkillsShSkill extends SkillReference {
+  const SkillsShSkill({
+    required this.owner,
+    required this.repo,
+    required this.slug,
+  });
+
+  static const String prefix = 'skills-sh:';
+
+  /// Of the repository at GitHub.
+  final String owner;
+  final String repo;
+  final String slug;
+
+  @override
+  String toString() => '$prefix$owner/$repo/$slug';
 }
 
 final class GitHubSkill extends SkillReference {

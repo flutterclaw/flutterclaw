@@ -928,6 +928,12 @@ somebody wants, so the server of Nous Research sees the address of the phone the
 an answer the lists that are there count. Skills that ClawHub keeps itself name no
 repository, so for them the verdict of the hub counts.
 
+ClawHub also lists skills of skills.sh, which are at GitHub. The hub names the folder and the
+commit it has looked at, and that commit is installed, if its verdict is `clean`
+(`SkillDownloads._fromSkillsSh`). One the hub does not know is a skill of its repository like any
+other: it is found by the name of its folder if there is only one, and never replaces one that
+the hub has looked at. What the app could not install is not in the list.
+
 Nothing updates a skill by itself. When the user does, the new text comes from the same
 place and is searched again, but the app does not show what has changed. A skill from elsewhere cannot take the
 name of one that is installed.

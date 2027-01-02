@@ -11,14 +11,15 @@ import 'skill_document.dart';
 /// The files of a skill taken from an archive, all of them checked.
 @immutable
 final class SkillPackage {
-  const SkillPackage({required this.files, required this.directoryName});
+  const SkillPackage({required this.files, required this.path});
 
   /// Reads the skill at [path] from [zip]. [path] is relative to the only top
-  /// directory, which GitHub adds. Null takes the only skill there is.
+  /// directory, which GitHub adds. Null takes the only skill there is. With a
+  /// [name] it is the one in the folder of that name, or the only one there is.
   ///
   /// Nothing is unpacked before the names and sizes of all entries were
   /// checked, and never to disk. Throws a [SkillFormatException].
-  factory SkillPackage.fromZip(Uint8List zip, {String? path}) {
+  factory SkillPackage.fromZip(Uint8List zip, {String? path, String? name}) {
     final List<ArchiveFile> entries;
     try {
       entries = ZipDecoder().decodeBytes(zip).files;
@@ -33,10 +34,12 @@ final class SkillPackage {
       throw const SkillFormatException('The archive has too many files.');
     }
     final root = _commonRoot(entries);
-    final skillPath = _locate(entries, root, path);
+    final skillPath = _locate(entries, root, path, name);
     return SkillPackage(
       files: _extract(entries, skillPath),
-      directoryName: skillPath.isEmpty ? '' : p.posix.basename(skillPath),
+      path: skillPath.length < root.length
+          ? ''
+          : skillPath.substring(root.length),
     );
   }
 
@@ -48,8 +51,9 @@ final class SkillPackage {
   /// Contents by path relative to the skill, `SKILL.md` among them.
   final Map<String, Uint8List> files;
 
-  /// Name of the directory it was in; empty at the top of the archive.
-  final String directoryName;
+  /// The directory it was in, relative to the only top directory; empty at the
+  /// top of the archive.
+  final String path;
 
   String get skillText => utf8.decode(files[_main]!, allowMalformed: true);
 
@@ -84,6 +88,7 @@ final class SkillPackage {
     List<ArchiveFile> entries,
     String root,
     String? wanted,
+    String? name,
   ) {
     final directories = {
       for (final entry in entries)
@@ -95,10 +100,20 @@ final class SkillPackage {
       if (root.isNotEmpty) root.substring(0, root.length - 1),
       if (wanted != null && wanted.isNotEmpty) p.posix.normalize(wanted),
     ]);
-    if (directories.contains(base)) return base;
-    final below = [
+    if (name == null && directories.contains(base)) return base;
+    final called = [
       for (final directory in directories)
-        if (base.isEmpty || p.posix.isWithin(base, directory)) directory,
+        if (name != null && p.posix.basename(directory) == name) directory,
+    ];
+    final below = [
+      if (called.isNotEmpty)
+        ...called
+      else
+        for (final directory in directories)
+          if (base.isEmpty ||
+              directory == base ||
+              p.posix.isWithin(base, directory))
+            directory,
     ]..sort();
     return switch (below) {
       [] => throw const SkillFormatException(
