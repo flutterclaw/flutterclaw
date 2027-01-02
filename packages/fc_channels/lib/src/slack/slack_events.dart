@@ -3,6 +3,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 
 import '../adapter/channel_event.dart';
 import '../adapter/thread_history.dart';
+import 'slack_blocks.dart';
 import 'slack_commands.dart';
 import 'slack_files.dart';
 import 'slack_names.dart';
@@ -56,30 +57,50 @@ final class SlackEvents {
     final senderId = userId ?? botId;
     if (senderId == null) return null;
 
-    final raw = event.str('text') ?? '';
+    final written = event.text('text');
+    final own = ownBlocks(event);
+    // Apps may send only blocks.
+    final raw = written ?? textOfBlocks(own);
+    final tables = written == null ? '' : tablesIn(own);
+    final shared = [
+      for (final attachment in event.objects('attachments'))
+        if (attachment.flag('is_share')) attachment,
+    ];
+    final sharedFiles = _withoutDoubles([
+      for (final attachment in shared) ...attachment.objects('files'),
+    ]);
+    // Slack can name a file of a forwarded message among those of the sender.
+    final sharedIds = {for (final json in sharedFiles) ?json.str('id')};
+    final ownFiles = [
+      for (final json in event.objects('files'))
+        if (!sharedIds.contains(json.str('id'))) json,
+    ];
     final files = [
-      for (final json in event.objects('files')) ?_files.file(json),
+      for (final json in [...ownFiles, ...sharedFiles]) ?_files.file(json),
     ];
     // Files that cannot be downloaded are at least named.
     final unreachable = [
-      for (final json in event.objects('files'))
-        if (json.str('mode') == 'external')
-          '[file: ${json.str('name') ?? json.str('title') ?? '?'} '
-              '${json.str('url_private') ?? ''}]',
+      for (final json in ownFiles)
+        if (json.str('mode') == 'external') SlackFiles.nameOfUnreachable(json),
     ];
-    final shared = _shared(event);
     if (raw.isEmpty && files.isEmpty && unreachable.isEmpty && shared.isEmpty) {
       return null;
     }
+    final sharedTexts = [for (final it in shared) _sharedText(it)];
 
     // Together, because Slack waits three seconds for the acknowledgment.
-    final people = {?userId, ...mentionedUsers(raw).take(5)}..remove(me.userId);
+    final people = {
+      ?userId,
+      ...[raw, tables, ...sharedTexts].expand(mentionedUsers).take(5),
+    }..remove(me.userId);
     final users = Map.fromIterables(
       people,
       await Future.wait([for (final id in people) _names.lookUp(id, cancel)]),
     );
     final user = users[userId];
-    final text = slackToText(raw, botUserId: me.userId, name: _names.nameOf);
+    String plain(String text) =>
+        slackToText(text, botUserId: me.userId, name: _names.nameOf);
+    final text = plain(raw);
     final isDirect = _isDirect(channel, event.str('channel_type'));
     final threadTs = event.str('thread_ts');
     final isInThread = threadTs != null && threadTs != ts;
@@ -103,9 +124,24 @@ final class SlackEvents {
           (isInThread && text.startsWith('!')
               ? markedLine(text, commands?.call() ?? const [])
               : null) ??
-          [text, ...unreachable].where((it) => it.isNotEmpty).join('\n'),
+          [
+            text,
+            plain(tables),
+            ...unreachable,
+          ].where((it) => it.isNotEmpty).join('\n'),
       files: files,
-      forwarded: shared,
+      forwarded: [
+        for (final (index, attachment) in shared.indexed)
+          ForwardedMessage(
+            text: [
+              plain(sharedTexts[index]),
+              for (final json in attachment.objects('files'))
+                if (_files.file(json) == null)
+                  SlackFiles.nameOfUnreachable(json),
+            ].where((it) => it.isNotEmpty).join('\n'),
+            authorName: attachment.text('author_name'),
+          ),
+      ],
       isForUs:
           isDirect ||
           mentionsUser(raw, me.userId) ||
@@ -213,17 +249,27 @@ final class SlackEvents {
     );
   }
 
-  /// Messages the sender forwarded into the conversation.
-  static List<ForwardedMessage> _shared(JsonMap event) => [
-    for (final attachment in event.objects('attachments'))
-      if (attachment.flag('is_share'))
-        if (attachment.text('text') ?? attachment.text('fallback')
-            case final text?)
-          ForwardedMessage(
-            text: text,
-            authorName: attachment.str('author_name'),
-          ),
-  ];
+  /// What stands in a message that the sender forwarded. Empty when it has only
+  /// files.
+  static String _sharedText(JsonMap attachment) {
+    final blocks = sharedBlocks(attachment);
+    final text = attachment.text('text');
+    if (text != null) {
+      return [text, tablesIn(blocks)].where((it) => it.isNotEmpty).join('\n');
+    }
+    final inBlocks = textOfBlocks(blocks);
+    return inBlocks.isNotEmpty || attachment.objects('files').isNotEmpty
+        ? inBlocks
+        : attachment.text('fallback') ?? '';
+  }
+
+  static List<JsonMap> _withoutDoubles(List<JsonMap> files) {
+    final seen = <String>{};
+    return [
+      for (final json in files)
+        if (json.str('id') case final id? when seen.add(id)) json,
+    ];
+  }
 
   /// `channel_type` is missing in mentions and interactions; the ids of direct
   /// messages start with D.

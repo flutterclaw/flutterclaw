@@ -181,7 +181,7 @@ void main() {
 
   test('a shared file is read with the bot token', () async {
     slack.rest = (request) =>
-        request.path == '/files/report.pdf' ? const Answer([4, 5]) : null;
+        request.path == '/files-pri/report.pdf' ? const Answer([4, 5]) : null;
 
     final event = await receive<MessageReceived>(
       slackEvent(
@@ -194,7 +194,7 @@ void main() {
               'name': 'report.pdf',
               'mimetype': 'application/pdf',
               'size': 2,
-              'url_private_download': '${slack.http}/files/report.pdf',
+              'url_private_download': '${slack.http}/files-pri/report.pdf',
             },
             {'id': 'F2', 'mode': 'tombstone'},
           ],
@@ -209,7 +209,10 @@ void main() {
     );
     expect(await file.open(CancelToken()).expand((it) => it).toList(), [4, 5]);
     expect(
-      slack.calls('GET', '/files/report.pdf').single.headers['authorization'],
+      slack
+          .calls('GET', '/files-pri/report.pdf')
+          .single
+          .headers['authorization'],
       'Bearer $botToken',
     );
   });
@@ -236,14 +239,14 @@ void main() {
   });
 
   test('a sign-in page instead of the file is an error', () async {
-    slack.rest = (request) => request.path == '/files/a'
+    slack.rest = (request) => request.path == '/files-pri/a'
         ? const Answer('<!DOCTYPE html><html></html>')
         : null;
 
     final event = await shareFile({
       'id': 'F1',
       'mimetype': 'image/png',
-      'url_private': '${slack.http}/files/a',
+      'url_private': '${slack.http}/files-pri/a',
     });
 
     await expectLater(
@@ -257,10 +260,10 @@ void main() {
       if (request.path == '/api/files.info') {
         return Answer({
           'ok': true,
-          'file': {'url_private_download': '${slack.http}/files/b'},
+          'file': {'url_private_download': '${slack.http}/files-pri/b'},
         });
       }
-      return request.path == '/files/b' ? const Answer([1]) : null;
+      return request.path == '/files-pri/b' ? const Answer([1]) : null;
     };
 
     final event = await shareFile({

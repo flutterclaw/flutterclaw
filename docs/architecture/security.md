@@ -426,6 +426,10 @@ a direct chat (`QuotedMessage.isBySender`): that is worth as much as writing it 
 forward it. On WhatsApp a quote never says that it was forwarded, so the phone must have received the message itself lately, and Signal
 marks no message as forwarded.
 
+On Slack an app can write any address and any blocks into the attachments of a message. So the bot token goes only to the paths where
+Slack keeps files (`SlackFiles`), never to the Web API that the same hosts answer, and a table counts as words of the sender only when
+nothing in its attachment points to somebody else (`ownBlocks`).
+
 The files of a message that is answered come with the answer (`QuotedFiles`): only once its sender was accepted, after their own
 files and within the same limits. What is said in a quoted recording is never an order of the sender. A file that somebody
 posts in a group is only named until somebody answers it with a question to the agent. Who answers names the message, so what the
