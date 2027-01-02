@@ -123,7 +123,8 @@ class LineTest : PhoneTest() {
         waitForEvents(1)
         start()
         assertEquals(listOf(false, true), kinds)
-        assertEquals(0, sounds.first().released.count)
+        // By the last of its threads, which may still be on its way.
+        assertTrue(sounds.first().released.await(5, TimeUnit.SECONDS))
     }
 
     @Test
