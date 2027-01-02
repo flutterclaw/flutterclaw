@@ -2607,6 +2607,24 @@ class WordsRu extends Words {
   }
 
   @override
+  String get agentsSkillPrograms => 'Programs it uses';
+
+  @override
+  String agentsSkillProgramOneOf(String names) {
+    return 'One of these: $names';
+  }
+
+  @override
+  String agentsSkillProgramsMore(String name) {
+    return '$name runs them in Linux. If one is missing, $name can try to install it.';
+  }
+
+  @override
+  String agentsSkillProgramsNowhere(String name) {
+    return 'This phone can’t run them, so $name has to find another way.';
+  }
+
+  @override
   String get agentsSkillAdapt => 'Приспособить к этому телефону';
 
   @override
@@ -2658,6 +2676,33 @@ class WordsRu extends Words {
   @override
   String get agentsSkillRevoked =>
       'This skill comes from a place that is known for harmful skills, so it was not installed.';
+
+  @override
+  String get agentsSkillHarmful =>
+      'ClawHub found this skill to be harmful, so it was not installed.';
+
+  @override
+  String get agentsSkillWithheld =>
+      'This skill can’t be installed at the moment. Perhaps it is still being checked. Try again later.';
+
+  @override
+  String get agentsSkillMissing => 'This skill is not there any more.';
+
+  @override
+  String get agentsSkillUnusable =>
+      'This skill is damaged or was not made for apps like this one, so it was not installed.';
+
+  @override
+  String get agentsSkillTooLarge =>
+      'This skill is too large, so it was not installed.';
+
+  @override
+  String get agentsSkillOtherTaken =>
+      'There is already a skill with this name that came from somewhere else. Delete that one first.';
+
+  @override
+  String get agentsSkillNoAnswer =>
+      'The website with the skills does not answer. Try again later.';
 
   @override
   String get agentsSkillInstructions => 'Инструкции';

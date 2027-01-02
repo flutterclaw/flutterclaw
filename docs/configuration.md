@@ -132,7 +132,7 @@ reachable once it has an agent and an account, a messenger, or is open to your n
 | `channels.<id>.allow_from` |  | Ids of the people the agent answers in direct messages, besides you. |
 | `channels.<id>.owners` |  | Ids of your accounts in this messenger. Only they can give permission from a chat. |
 | `channels.<id>.groups.<chat id>.enabled` |  | Off until you turn it on. Turning it off keeps the settings. |
-| `channels.<id>.groups.<chat id>.require_mention` |  | The agent answers only messages that mention it or reply to it. On unless you turn it off. |
+| `channels.<id>.groups.<chat id>.require_mention` |  | The agent answers only messages that mention it, reply to it or go on with it in a thread. On unless you turn it off. |
 | `channels.<id>.groups.<chat id>.allow_from` |  | Ids of people in this group. Without this setting everybody in the group may write, with an empty list only you. |
 | `channels.<id>.groups.<chat id>.agent` |  | Id of the agent for this group. Without one, the agent of the messenger answers. |
 | `channels.<id>.show_progress` |  | Shows in the chat what the agent writes while it works, keeps it there, and marks your message when the agent takes it on. On unless you turn it off. |

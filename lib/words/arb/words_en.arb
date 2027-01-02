@@ -2803,6 +2803,37 @@
     },
     "description": "Why a skill can’t be used on another machine. system is an operating system such as macOS"
   },
+  "agentsSkillPrograms": "Programs it uses",
+  "@agentsSkillPrograms": {
+    "description": "Above a list of computer programs that a skill names, such as curl or ffmpeg"
+  },
+  "agentsSkillProgramOneOf": "One of these: {names}",
+  "@agentsSkillProgramOneOf": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    },
+    "description": "Under “Programs it uses”. names are two or more programs, and one of them is enough"
+  },
+  "agentsSkillProgramsMore": "{name} runs them in Linux. If one is missing, {name} can try to install it.",
+  "@agentsSkillProgramsMore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "description": "Below “Programs it uses”. The name is that of an agent"
+  },
+  "agentsSkillProgramsNowhere": "This phone can’t run them, so {name} has to find another way.",
+  "@agentsSkillProgramsNowhere": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "description": "Below “Programs it uses”, on a phone that can’t have Linux. The name is that of an agent"
+  },
   "agentsSkillAdapt": "Adapt it to this phone",
   "@agentsSkillAdapt": {
     "description": "Button and title: the agent rewrites the instructions of a skill that was made for a computer. “It” is the skill"
@@ -2883,6 +2914,31 @@
   "agentsSkillRevoked": "This skill comes from a place that is known for harmful skills, so it was not installed.",
   "@agentsSkillRevoked": {
     "description": "When an installation or an update of a skill was refused"
+  },
+  "agentsSkillHarmful": "ClawHub found this skill to be harmful, so it was not installed.",
+  "@agentsSkillHarmful": {
+    "description": "When an installation or an update of a skill was refused. ClawHub is a website with skills that others have made"
+  },
+  "agentsSkillWithheld": "This skill can’t be installed at the moment. Perhaps it is still being checked. Try again later.",
+  "@agentsSkillWithheld": {
+    "description": "The website with the skills does not give this one out"
+  },
+  "agentsSkillMissing": "This skill is not there any more.",
+  "@agentsSkillMissing": {
+    "description": "On the website where it was"
+  },
+  "agentsSkillUnusable": "This skill is damaged or was not made for apps like this one, so it was not installed.",
+  "@agentsSkillUnusable": {
+    "description": "What was downloaded is not a skill the app can read"
+  },
+  "agentsSkillTooLarge": "This skill is too large, so it was not installed.",
+  "agentsSkillOtherTaken": "There is already a skill with this name that came from somewhere else. Delete that one first.",
+  "@agentsSkillOtherTaken": {
+    "description": "When a skill was to be installed"
+  },
+  "agentsSkillNoAnswer": "The website with the skills does not answer. Try again later.",
+  "@agentsSkillNoAnswer": {
+    "description": "When looking for skills or installing one"
   },
   "agentsSkillInstructions": "Instructions",
   "@agentsSkillInstructions": {

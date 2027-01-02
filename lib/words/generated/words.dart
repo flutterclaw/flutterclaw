@@ -4180,6 +4180,30 @@ abstract class Words {
   /// **'Made for {system}'**
   String agentsSkillLacksSystem(String system);
 
+  /// Above a list of computer programs that a skill names, such as curl or ffmpeg
+  ///
+  /// In en, this message translates to:
+  /// **'Programs it uses'**
+  String get agentsSkillPrograms;
+
+  /// Under “Programs it uses”. names are two or more programs, and one of them is enough
+  ///
+  /// In en, this message translates to:
+  /// **'One of these: {names}'**
+  String agentsSkillProgramOneOf(String names);
+
+  /// Below “Programs it uses”. The name is that of an agent
+  ///
+  /// In en, this message translates to:
+  /// **'{name} runs them in Linux. If one is missing, {name} can try to install it.'**
+  String agentsSkillProgramsMore(String name);
+
+  /// Below “Programs it uses”, on a phone that can’t have Linux. The name is that of an agent
+  ///
+  /// In en, this message translates to:
+  /// **'This phone can’t run them, so {name} has to find another way.'**
+  String agentsSkillProgramsNowhere(String name);
+
   /// Button and title: the agent rewrites the instructions of a skill that was made for a computer. “It” is the skill
   ///
   /// In en, this message translates to:
@@ -4263,6 +4287,48 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'This skill comes from a place that is known for harmful skills, so it was not installed.'**
   String get agentsSkillRevoked;
+
+  /// When an installation or an update of a skill was refused. ClawHub is a website with skills that others have made
+  ///
+  /// In en, this message translates to:
+  /// **'ClawHub found this skill to be harmful, so it was not installed.'**
+  String get agentsSkillHarmful;
+
+  /// The website with the skills does not give this one out
+  ///
+  /// In en, this message translates to:
+  /// **'This skill can’t be installed at the moment. Perhaps it is still being checked. Try again later.'**
+  String get agentsSkillWithheld;
+
+  /// On the website where it was
+  ///
+  /// In en, this message translates to:
+  /// **'This skill is not there any more.'**
+  String get agentsSkillMissing;
+
+  /// What was downloaded is not a skill the app can read
+  ///
+  /// In en, this message translates to:
+  /// **'This skill is damaged or was not made for apps like this one, so it was not installed.'**
+  String get agentsSkillUnusable;
+
+  /// No description provided for @agentsSkillTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This skill is too large, so it was not installed.'**
+  String get agentsSkillTooLarge;
+
+  /// When a skill was to be installed
+  ///
+  /// In en, this message translates to:
+  /// **'There is already a skill with this name that came from somewhere else. Delete that one first.'**
+  String get agentsSkillOtherTaken;
+
+  /// When looking for skills or installing one
+  ///
+  /// In en, this message translates to:
+  /// **'The website with the skills does not answer. Try again later.'**
+  String get agentsSkillNoAnswer;
 
   /// Header above the text of a skill
   ///
