@@ -93,6 +93,7 @@ final class HermesInboxItem {
     this.preview = '',
     this.isUnread = false,
     this.isRunning = false,
+    this.isFailed = false,
   });
 
   factory HermesInboxItem.fromJson(JsonMap json) => HermesInboxItem(
@@ -103,6 +104,7 @@ final class HermesInboxItem {
     preview: json.str('preview') ?? '',
     isUnread: json.flag('unread'),
     isRunning: json.flag('running'),
+    isFailed: json.flag('failed'),
   );
 
   final String sessionId;
@@ -112,6 +114,9 @@ final class HermesInboxItem {
   final String preview;
   final bool isUnread;
   final bool isRunning;
+
+  /// Older servers do not say it.
+  final bool isFailed;
 }
 
 /// The job results that wait for the user.

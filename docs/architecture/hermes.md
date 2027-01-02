@@ -230,7 +230,7 @@ its words will be. This is how the app makes one chat of them. The code is in
   is a failure.
 - **Ours.** `waiting_reason`, `waiting_kind`, `unread_count`, `changed_by` and `changed_at` of
   a job, and `unread` of a run without a chat. `inbox.read` takes the id of such a run
-  too. Of a Hermes server the app takes what is unread, and what a run brought, from
+  too. Of a Hermes server the app takes what is unread, what a run brought and whether it failed from
   `inbox.list`: the preview of a session is only what the agent was told. Of the phone's own, a run that somebody
   archives leaves this list (`archive`), and `failed` ends when somebody writes in its chat. In the rows of
   sessions `last_turn_failed_at` is ours. A Hermes server does not list which chats

@@ -216,6 +216,28 @@ void main() {
       expect(read, ['s1', 's2']);
     });
 
+    test('can be those of a run that failed', () async {
+      final jobs = _Jobs(_daily)
+        ..runs = [
+          for (final id in ['s1', 's2'])
+            {'id': id, 'started_at': 10, 'ended_at': 20, 'title': 'Digest'},
+        ];
+      jobs.server.methods['inbox.list'] = (_) => {
+        'items': [
+          {...item('s1'), 'failed': true},
+          item('s2'),
+        ],
+        'unread_count': 2,
+        'archive': true,
+      };
+      final book = await jobs.open();
+      final runs = await book.runs(book.all.value.single);
+      expect(
+        {for (final run in runs) run.id: run.result},
+        {'s1': RoutineResult.failed, 's2': RoutineResult.ok},
+      );
+    });
+
     test('are not worth failing for', () async {
       final jobs = _Jobs(_daily);
       jobs.server.methods.remove('inbox.list');

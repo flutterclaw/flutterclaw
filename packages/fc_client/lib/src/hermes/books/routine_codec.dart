@@ -255,7 +255,8 @@ RoutineRun runOf(
   final result = isRunning
       ? RoutineResult.running
       : _resultOf(status) ??
-            (raw.text('end_reason')?.contains('error') ?? false
+            ((delivered?.isFailed ?? false) ||
+                    (raw.text('end_reason')?.contains('error') ?? false)
                 ? RoutineResult.failed
                 : RoutineResult.ok);
   final duration = endedAt == null || started == null
