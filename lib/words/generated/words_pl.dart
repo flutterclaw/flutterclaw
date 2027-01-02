@@ -11542,6 +11542,10 @@ class WordsPl extends Words {
       'Podaje stronie internetowej miejsce, które sama wybiera, zamiast położenia telefonu.';
 
   @override
+  String get routinesMayDownloads =>
+      'It saves files from the websites whose addresses are in its task, signed in as you.';
+
+  @override
   String get routinesMayPages =>
       'W Twoim imieniu wypełnia formularze i dotyka przycisków w witrynach, których adresy są w zadaniu.';
 

@@ -11396,6 +11396,10 @@ class WordsId extends Words {
       'Memberi tahu halaman web tempat yang dipilihnya sendiri, bukan lokasi ponsel.';
 
   @override
+  String get routinesMayDownloads =>
+      'It saves files from the websites whose addresses are in its task, signed in as you.';
+
+  @override
   String get routinesMayPages =>
       'Mengisi formulir dan mengetuk tombol atas nama Anda di situs web yang alamatnya ada dalam tugasnya.';
 

@@ -11114,6 +11114,10 @@ class WordsKo extends Words {
   String get routinesMayPlace => '휴대전화의 실제 위치 대신 스스로 고른 장소를 웹페이지에 알려요.';
 
   @override
+  String get routinesMayDownloads =>
+      'It saves files from the websites whose addresses are in its task, signed in as you.';
+
+  @override
   String get routinesMayPages => '작업에 주소가 적힌 웹사이트에서 내 이름으로 양식을 채우고 버튼을 탭해요.';
 
   @override

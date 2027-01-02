@@ -11490,6 +11490,10 @@ class WordsFr extends Words {
       'Elle indique à une page web un lieu qu’elle choisit, au lieu de celui du téléphone.';
 
   @override
+  String get routinesMayDownloads =>
+      'It saves files from the websites whose addresses are in its task, signed in as you.';
+
+  @override
   String get routinesMayPages =>
       'Elle remplit des formulaires et touche des boutons en votre nom, sur les sites dont l’adresse est dans sa tâche.';
 

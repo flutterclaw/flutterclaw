@@ -11398,6 +11398,10 @@ class WordsEn extends Words {
       'It tells a web page a place that it chooses, instead of where the phone is.';
 
   @override
+  String get routinesMayDownloads =>
+      'It saves files from the websites whose addresses are in its task, signed in as you.';
+
+  @override
   String get routinesMayPages =>
       'It fills in forms and taps buttons, as you, on the websites whose addresses are in its task.';
 

@@ -11542,6 +11542,10 @@ class WordsRu extends Words {
       'Сообщает веб-странице место, которое выбирает сам, а не то, где находится телефон.';
 
   @override
+  String get routinesMayDownloads =>
+      'It saves files from the websites whose addresses are in its task, signed in as you.';
+
+  @override
   String get routinesMayPages =>
       'От вашего имени заполняет формы и нажимает кнопки на сайтах, адреса которых есть в его задании.';
 

@@ -11446,6 +11446,10 @@ class WordsNl extends Words {
       'Ze geeft een webpagina een plaats door die ze zelf kiest, in plaats van waar de telefoon is.';
 
   @override
+  String get routinesMayDownloads =>
+      'It saves files from the websites whose addresses are in its task, signed in as you.';
+
+  @override
   String get routinesMayPages =>
       'Vult namens jou formulieren in en tikt op knoppen, op de websites waarvan het adres in de taak staat.';
 

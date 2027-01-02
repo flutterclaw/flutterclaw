@@ -11111,6 +11111,10 @@ class WordsJa extends Words {
   String get routinesMayPlace => 'スマートフォンの現在地の代わりに、自分で選んだ場所をウェブページに伝えます。';
 
   @override
+  String get routinesMayDownloads =>
+      'It saves files from the websites whose addresses are in its task, signed in as you.';
+
+  @override
   String get routinesMayPages =>
       'タスクにアドレスが書かれたウェブサイトで、あなたとしてフォームに入力し、ボタンをタップします。';
 

@@ -11508,6 +11508,10 @@ class WordsCs extends Words {
       'Sdělí webové stránce místo, které si sám zvolí, místo skutečné polohy telefonu.';
 
   @override
+  String get routinesMayDownloads =>
+      'It saves files from the websites whose addresses are in its task, signed in as you.';
+
+  @override
   String get routinesMayPages =>
       'Vaším jménem vyplňuje formuláře a klepe na tlačítka na webech, jejichž adresy jsou v zadání.';
 

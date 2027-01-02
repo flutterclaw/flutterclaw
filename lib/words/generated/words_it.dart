@@ -11443,6 +11443,10 @@ class WordsIt extends Words {
       'Comunica a una pagina web un luogo scelto da lei, invece di dove si trova il telefono.';
 
   @override
+  String get routinesMayDownloads =>
+      'It saves files from the websites whose addresses are in its task, signed in as you.';
+
+  @override
   String get routinesMayPages =>
       'Compila moduli e tocca pulsanti a tuo nome, sui siti web i cui indirizzi sono nel suo compito.';
 

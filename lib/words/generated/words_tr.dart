@@ -11429,6 +11429,10 @@ class WordsTr extends Words {
       'Web sayfasına telefonun bulunduğu yer yerine kendi seçtiği bir yeri bildirir.';
 
   @override
+  String get routinesMayDownloads =>
+      'It saves files from the websites whose addresses are in its task, signed in as you.';
+
+  @override
   String get routinesMayPages =>
       'Adresi görevinde yazan web sitelerinde sizin adınıza formları doldurur ve düğmelere dokunur.';
 

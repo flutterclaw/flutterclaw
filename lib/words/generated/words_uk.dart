@@ -11541,6 +11541,10 @@ class WordsUk extends Words {
       'Повідомляє вебсторінці місце, яке обирає сам, а не те, де перебуває телефон.';
 
   @override
+  String get routinesMayDownloads =>
+      'It saves files from the websites whose addresses are in its task, signed in as you.';
+
+  @override
   String get routinesMayPages =>
       'Від вашого імені заповнює форми й натискає кнопки на сайтах, адреси яких є в його завданні.';
 

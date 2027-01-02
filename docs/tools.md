@@ -86,11 +86,12 @@ descriptions are the ones the agent reads.
 | `browser_ask_user` | Shows the page to the user on the phone, who does what only they may do: sign in, type a password or a card number, solve a captcha. | runs | runs |  |
 | `browser_back` | Goes back to the page before, or forward again. | runs | runs |  |
 | `browser_click` | Follows a link, or opens and closes something on the page: menus, tabs, dialogs, cookie questions, "Show more". | runs | runs |  |
+| `browser_download` | Saves a file of the open page into the workspace, signed in as the user is in the browser: an invoice, a ticket, a statement. | asks | if allowed |  |
 | `browser_navigate` | Opens a web page in a real browser and returns its outline, in which everything usable has a reference such as [e12]. | runs | runs |  |
 | `browser_script` | Runs JavaScript in the open page after the user has agreed, now or whenever a page of the site opens in this tab. | asks | if allowed |  |
 | `browser_scroll` | Scrolls by one screen and returns what is visible then. | runs | runs |  |
 | `browser_sign_ins` | Keeps where the user is signed in under a name, and brings it back. | runs | runs |  |
-| `browser_snapshot` | The open page again: its outline with references, its main text for reading, a picture of the visible part, its code, or the list of what it has loaded. | runs | runs |  |
+| `browser_snapshot` | The open page again: its outline with references, its main text for reading with the addresses of links, a picture of the visible part, its code, or the list of what it has loaded. | runs | runs |  |
 | `browser_tabs` | The open tabs: list, switch to and close them. | runs / asks | runs / if allowed |  |
 | `browser_type` | Searches: puts text into a search or filter field and presses Enter. | runs | runs |  |
 | `browser_wait` | Waits until words or the name of a button or field are on the open page, or until they or an element are gone. | runs | runs |  |

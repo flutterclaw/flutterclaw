@@ -18280,6 +18280,12 @@ abstract class Words {
   /// **'It tells a web page a place that it chooses, instead of where the phone is.'**
   String get routinesMayPlace;
 
+  /// Below the switch “Browser”, for a tool that saves files such as invoices from websites where the user is signed in
+  ///
+  /// In en, this message translates to:
+  /// **'It saves files from the websites whose addresses are in its task, signed in as you.'**
+  String get routinesMayDownloads;
+
   /// No description provided for @routinesMayPages.
   ///
   /// In en, this message translates to:

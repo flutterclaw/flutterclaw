@@ -10945,6 +10945,10 @@ class WordsZh extends Words {
   String get routinesMayPlace => '向网页提供它自己选择的地点，而不是手机所在的位置。';
 
   @override
+  String get routinesMayDownloads =>
+      'It saves files from the websites whose addresses are in its task, signed in as you.';
+
+  @override
   String get routinesMayPages => '它会以你的身份在任务中写有地址的网站上填写表单并点按按钮。';
 
   @override

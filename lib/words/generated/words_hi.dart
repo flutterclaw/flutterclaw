@@ -11410,6 +11410,10 @@ class WordsHi extends Words {
       'यह वेब पेज को फ़ोन की जगह के बजाय अपनी चुनी हुई जगह बताता है।';
 
   @override
+  String get routinesMayDownloads =>
+      'It saves files from the websites whose addresses are in its task, signed in as you.';
+
+  @override
   String get routinesMayPages =>
       'यह आपकी ओर से उन वेबसाइटों पर फ़ॉर्म भरता और बटन टैप करता है जिनके पते इसके काम में लिखे हैं।';
 

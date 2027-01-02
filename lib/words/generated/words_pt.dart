@@ -11483,6 +11483,10 @@ class WordsPt extends Words {
       'Ela informa a uma página da web um lugar que ela mesma escolhe, em vez de onde o telefone está.';
 
   @override
+  String get routinesMayDownloads =>
+      'It saves files from the websites whose addresses are in its task, signed in as you.';
+
+  @override
   String get routinesMayPages =>
       'Preenche formulários e toca em botões em seu nome, nos sites cujos endereços estão na tarefa dela.';
 

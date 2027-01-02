@@ -11542,6 +11542,10 @@ class WordsAr extends Words {
       'يخبر صفحة الويب بمكان يختاره هو بدلًا من مكان الهاتف.';
 
   @override
+  String get routinesMayDownloads =>
+      'It saves files from the websites whose addresses are in its task, signed in as you.';
+
+  @override
   String get routinesMayPages =>
       'يملأ النماذج وينقر الأزرار باسمك على المواقع التي ترد عناوينها في مهمته.';
 

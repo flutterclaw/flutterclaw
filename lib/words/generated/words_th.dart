@@ -11292,6 +11292,10 @@ class WordsTh extends Words {
       'บอกหน้าเว็บถึงสถานที่ที่เลือกเอง แทนตำแหน่งจริงของโทรศัพท์';
 
   @override
+  String get routinesMayDownloads =>
+      'It saves files from the websites whose addresses are in its task, signed in as you.';
+
+  @override
   String get routinesMayPages =>
       'กรอกแบบฟอร์มและแตะปุ่มในนามของคุณ บนเว็บไซต์ที่มีที่อยู่ระบุไว้ในงาน';
 

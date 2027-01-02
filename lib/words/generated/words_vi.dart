@@ -11368,6 +11368,10 @@ class WordsVi extends Words {
       'Báo cho trang web một địa điểm do nó tự chọn, thay vì nơi điện thoại đang ở.';
 
   @override
+  String get routinesMayDownloads =>
+      'It saves files from the websites whose addresses are in its task, signed in as you.';
+
+  @override
   String get routinesMayPages =>
       'Thay bạn điền biểu mẫu và chạm vào nút trên những trang web có địa chỉ trong nhiệm vụ.';
 
