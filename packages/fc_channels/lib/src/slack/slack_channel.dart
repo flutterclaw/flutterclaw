@@ -30,6 +30,7 @@ final class SlackChannel implements ChannelKind {
     // chat.update allows about fifty calls a minute.
     previewInterval: Duration(milliseconds: 1500),
     hasButtons: true,
+    canSync: true,
     changes: {...MessageAct.values},
   );
 

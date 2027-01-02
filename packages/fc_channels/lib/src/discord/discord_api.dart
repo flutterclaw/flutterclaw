@@ -102,4 +102,40 @@ final class DiscordApi {
       if (blocked > maxWait || attempt >= 2) throw DiscordRateLimited(blocked);
     }
   }
+
+  /// The bot itself.
+  Future<ChannelAccount> account(CancelToken cancel) async {
+    final user = await read(['users', '@me'], cancel);
+    final id = user.str('id') ?? '';
+    return ChannelAccount(id: id, name: '@${user.str('username') ?? id}');
+  }
+
+  /// The object at [segments]. Throws a [ChannelProblem] without an answer.
+  Future<JsonMap> read(List<String> segments, CancelToken cancel) async {
+    final ServiceReply reply;
+    try {
+      reply = await call('GET', segments, cancel: cancel);
+    } on ServiceUnreachable catch (error) {
+      throw ChannelProblem.passing(
+        'Discord is unreachable: ${error.reason}',
+        fault: ChannelFault.unreachable,
+      );
+    } on DiscordRateLimited catch (error) {
+      throw ChannelProblem.passing(
+        '$error',
+        fault: ChannelFault.rateLimited,
+        retryAfter: error.retryAfter,
+      );
+    }
+    if (reply.status == 401) {
+      throw const ChannelProblem.needsOwner(
+        discordTokenProblem,
+        fault: ChannelFault.tokenRejected,
+      );
+    }
+    if (!reply.isOk) {
+      throw ChannelProblem.passing('Discord answered HTTP ${reply.status}');
+    }
+    return reply.json;
+  }
 }

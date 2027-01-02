@@ -51,11 +51,6 @@ bool mayWriteIn(ChatRef chat, SenderRef sender, ChannelRules rules) =>
       Standing.ignored => false,
     };
 
-/// Messages that waited longer than this for the phone are not answered: the
-/// conversation has moved on.
-const Duration oldestDirectMessage = Duration(hours: 24);
-const Duration oldestGroupMessage = Duration(hours: 1);
-
 /// Decides about [event]. The only place that does, for every channel, and it
 /// comes before anything that costs data or tells the sender that somebody is
 /// there.

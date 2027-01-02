@@ -1,13 +1,16 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
+import 'package:logging/logging.dart';
 
 import '../adapter/channel_adapter.dart';
 import '../adapter/channel_event.dart';
 import '../adapter/service_client.dart';
 import '../adapter/thread_history.dart';
+import '../shared/seen_places.dart';
 import 'discord_api.dart';
 import 'discord_changes.dart';
 import 'discord_connection.dart';
+import 'discord_context.dart';
 import 'discord_directory.dart';
 import 'discord_events.dart';
 import 'discord_files.dart';
@@ -19,6 +22,8 @@ import 'discord_replies.dart';
 import 'discord_sender.dart';
 import 'discord_session.dart';
 import 'discord_writes.dart';
+
+final _log = Logger('fc.channels.discord');
 
 /// The connection to one Discord bot.
 final class DiscordAdapter
@@ -44,15 +49,17 @@ final class DiscordAdapter
       DiscordNonces(setup.clock),
       setup.phrases,
     );
+    final events = DiscordEvents(
+      directory,
+      DiscordFiles(api, setup.http, setup.clock),
+    );
     return DiscordAdapter._(
       DiscordContext(
         setup: setup,
         api: api,
         directory: directory,
-        events: DiscordEvents(
-          directory,
-          DiscordFiles(api, setup.http, setup.clock),
-        ),
+        events: events,
+        history: DiscordHistory(api, directory, events),
         replies: replies,
         budget: DiscordIdentifyBudget(setup.clock),
         stepTimeout: stepTimeout,
@@ -80,12 +87,6 @@ final class DiscordAdapter
   final DiscordSender _sender;
   final DiscordLive _live;
   final DiscordChanges _changes;
-
-  late final DiscordHistory _history = DiscordHistory(
-    _context.api,
-    _context.directory,
-    _context.events,
-  );
 
   /// Discord allows one identify every five seconds.
   final Duration _identifySpacing;
@@ -207,20 +208,51 @@ final class DiscordAdapter
     MessageReceived message, {
     required CancelToken cancel,
   }) async {
-    final botId = _session.account?.id;
-    if (botId == null) {
-      throw const ChannelProblem.passing('Discord did not say who the bot is');
-    }
-    return _history.earlierThan(message, botId: botId, cancel: cancel);
+    final botId = (await _whoAmI(cancel)).id;
+    return _context.history.earlierThan(message, botId: botId, cancel: cancel);
   }
 
   @override
   Future<bool> isPrivate(String chatId, {required CancelToken cancel}) async =>
       (await _context.directory.channel(chatId, cancel))?.isPrivate ?? false;
 
+  ChannelAccount? _account;
+
+  Future<ChannelAccount> _whoAmI(CancelToken cancel) async =>
+      _session.account ?? (_account ??= await _context.api.account(cancel));
+
+  /// Requests of one visit in the background, which has little time.
+  static const _placesToVisit = 5;
+
   @override
-  Future<void> sync(ChannelLink link, CancelToken cancel) =>
-      throw UnsupportedError('Discord cannot be read without a connection');
+  Future<void> sync(ChannelLink link, CancelToken cancel) async {
+    if (_connection != null) return;
+    final me = await _whoAmI(cancel);
+    link.connected(me);
+    final places = SeenPlaces(link, _context.setup.standingOf);
+    final missed = await _context.history.missed(
+      places,
+      most: _placesToVisit,
+      now: _context.setup.clock.now(),
+      cancel: cancel,
+    );
+    final read = <(MessageReceived, String?)>[];
+    for (final json in missed) {
+      try {
+        if (await _context.events.message(json, botId: me.id, cancel: cancel)
+            case final message?) {
+          read.add((message, json.str('guild_id')));
+        }
+      } on Error catch (error, stack) {
+        // It would fail the same way with every visit.
+        _log.severe('A message could not be read', error.runtimeType, stack);
+      }
+    }
+    await Future.wait([
+      for (final (message, server) in read)
+        places.hand(message, server: server),
+    ]);
+  }
 
   @override
   Future<SendOutcome> send(

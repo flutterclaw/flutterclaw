@@ -3,7 +3,6 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart' show MessageAct;
 
 import '../adapter/channel_adapter.dart';
-import '../adapter/service_client.dart';
 import 'discord_adapter.dart';
 import 'discord_api.dart';
 
@@ -42,6 +41,7 @@ final class DiscordChannel implements ChannelKind {
     // The sign disappears after ten seconds.
     typingInterval: Duration(seconds: 8),
     hasButtons: true,
+    canSync: true,
     changes: {...MessageAct.values},
   );
 
@@ -70,8 +70,8 @@ final class DiscordChannel implements ChannelKind {
         fault: ChannelFault.incomplete,
       );
     }
-    final user = await _get(api, ['users', '@me'], cancel);
-    final application = await _get(api, ['applications', '@me'], cancel);
+    final account = await api.account(cancel);
+    final application = await api.read(['applications', '@me'], cancel);
     final flags = application.integer('flags') ?? 0;
     if (flags & _messageContentFlags == 0) {
       throw ChannelProblem.needsOwner(
@@ -80,40 +80,7 @@ final class DiscordChannel implements ChannelKind {
         details: [discordIntentPage(application.str('id'))],
       );
     }
-    final id = user.str('id') ?? '';
-    return ChannelAccount(id: id, name: '@${user.str('username') ?? id}');
-  }
-
-  static Future<JsonMap> _get(
-    DiscordApi api,
-    List<String> segments,
-    CancelToken cancel,
-  ) async {
-    final ServiceReply reply;
-    try {
-      reply = await api.call('GET', segments, cancel: cancel);
-    } on ServiceUnreachable catch (error) {
-      throw ChannelProblem.passing(
-        'Discord is unreachable: ${error.reason}',
-        fault: ChannelFault.unreachable,
-      );
-    } on DiscordRateLimited catch (error) {
-      throw ChannelProblem.passing(
-        '$error',
-        fault: ChannelFault.rateLimited,
-        retryAfter: error.retryAfter,
-      );
-    }
-    if (reply.status == 401) {
-      throw const ChannelProblem.needsOwner(
-        discordTokenProblem,
-        fault: ChannelFault.tokenRejected,
-      );
-    }
-    if (!reply.isOk) {
-      throw ChannelProblem.passing('Discord answered HTTP ${reply.status}');
-    }
-    return reply.json;
+    return account;
   }
 
   @override

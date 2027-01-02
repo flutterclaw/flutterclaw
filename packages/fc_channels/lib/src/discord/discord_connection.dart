@@ -7,39 +7,14 @@ import 'package:logging/logging.dart';
 
 import '../adapter/channel_adapter.dart';
 import '../adapter/channel_event.dart';
+import '../shared/seen_places.dart';
 import 'discord_api.dart';
 import 'discord_commands.dart';
-import 'discord_directory.dart';
-import 'discord_events.dart';
-import 'discord_identify_budget.dart';
+import 'discord_context.dart';
 import 'discord_interactions.dart';
-import 'discord_replies.dart';
 import 'discord_session.dart';
 
 final _log = Logger('fc.channels.discord');
-
-/// What outlives one connection.
-final class DiscordContext {
-  const DiscordContext({
-    required this.setup,
-    required this.api,
-    required this.directory,
-    required this.events,
-    required this.replies,
-    required this.budget,
-    required this.stepTimeout,
-  });
-
-  final ChannelSetup setup;
-  final DiscordApi api;
-  final DiscordDirectory directory;
-  final DiscordEvents events;
-  final DiscordReplies replies;
-  final DiscordIdentifyBudget budget;
-
-  /// How long Discord may take for each step until events come.
-  final Duration stepTimeout;
-}
 
 /// Where the identify history is remembered.
 const discordIdentifyKey = 'discord_identifies';
@@ -60,6 +35,9 @@ final class DiscordConnection {
   /// How long a new session must live to show that identifying works.
   static const _provenAfter = Duration(seconds: 60);
 
+  /// Requests for what came while there was no session.
+  static const _placesToRead = 10;
+
   final DiscordContext _context;
   final DiscordSession _session;
   final ChannelLink _link;
@@ -71,6 +49,7 @@ final class DiscordConnection {
   final Completer<void> _over = Completer();
   final CancelToken _scope = CancelToken();
   final Set<Future<void>> _requests = {};
+  late final SeenPlaces _places = SeenPlaces(_link, _context.setup.standingOf);
   Future<void> _queue = Future.value();
   IoMessageSocket? _socket;
   Timer? _step;
@@ -360,13 +339,40 @@ final class DiscordConnection {
       ..applicationId = data.object('application')?.str('id') ?? id
       ..id = data.str('session_id')
       ..resumeUrl = resume == null ? null : Uri.tryParse(resume);
-    _link
-      ..connected(account)
-      // Discord starts no session without the right to read.
-      ..limited(null);
+    // Discord starts no session without the right to read.
+    _link.limited(null);
+    if (_places.isEmpty) {
+      _link.connected(account);
+    } else {
+      _queue = _queue
+          .then((_) async {
+            await _catchUp();
+            if (!_end.isCompleted) _link.connected(account);
+          })
+          .catchError(_finish);
+    }
     _track(
       syncDiscordCommands(_context.api, _link, _session.applicationId!, _scope),
     );
+  }
+
+  /// A new session begins with what happens from now on, but Discord keeps what
+  /// was written before. New messages wait for it.
+  Future<void> _catchUp() async {
+    final List<JsonMap> missed;
+    try {
+      missed = await _context.history.missed(
+        _places,
+        most: _placesToRead,
+        now: _clock.now(),
+        cancel: _scope,
+      );
+    } on CancelledException {
+      return; // The connection is ending.
+    }
+    for (final message in missed) {
+      await _deliver('MESSAGE_CREATE', message, null);
+    }
   }
 
   /// Keeps a request so that [run] does not return before it ended.
@@ -424,8 +430,11 @@ final class DiscordConnection {
     }
     // Not awaited: events are handed over in order, not one at a time.
     unawaited(
-      Future.sync(() => _link.receive(received))
-          .then((_) => stored(), onError: _finish),
+      Future.sync(
+        () => type == 'MESSAGE_CREATE' && received is MessageReceived
+            ? _places.hand(received, server: data.str('guild_id'))
+            : _link.receive(received),
+      ).then((_) => stored(), onError: _finish),
     );
   }
 }

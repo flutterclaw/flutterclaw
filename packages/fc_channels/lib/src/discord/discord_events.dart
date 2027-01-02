@@ -11,6 +11,9 @@ final _log = Logger('fc.channels.discord');
 const _voiceMessageFlag = 1 << 13;
 const _forwardReference = 1;
 
+/// When the ids of Discord begin to count, in milliseconds: with 2015.
+const int discordEpoch = 1420070400000;
+
 /// Turns dispatch events into [ChannelEvent]s.
 final class DiscordEvents {
   DiscordEvents(this._directory, this._files);
@@ -331,7 +334,7 @@ final class DiscordEvents {
   static DateTime _time(String? timestamp, String id) =>
       DateTime.tryParse(timestamp ?? '')?.toUtc() ??
       DateTime.fromMillisecondsSinceEpoch(
-        ((int.tryParse(id) ?? 0) >> 22) + 1420070400000,
+        ((int.tryParse(id) ?? 0) >> 22) + discordEpoch,
         isUtc: true,
       );
 }

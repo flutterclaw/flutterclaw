@@ -42,6 +42,8 @@ Future<FakeDiscord> discordThat([
   final discord = await startDiscord();
   discord.rest = (request) => request.path.endsWith('/applications/@me')
       ? const Answer({'id': '2000', 'flags': 1 << 18})
+      : request.path.endsWith('/users/@me')
+      ? const Answer({'id': botId, 'username': 'claw'})
       : rest?.call(request);
   return discord;
 }

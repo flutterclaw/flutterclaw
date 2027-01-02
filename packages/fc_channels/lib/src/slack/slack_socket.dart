@@ -7,8 +7,10 @@ import 'package:logging/logging.dart';
 import '../adapter/channel_adapter.dart';
 import '../adapter/channel_event.dart';
 import '../adapter/service_client.dart';
+import '../shared/seen_places.dart';
 import 'slack_api.dart';
 import 'slack_events.dart';
+import 'slack_history.dart';
 import 'slack_replies.dart';
 
 final _log = Logger('fc.channels.slack');
@@ -19,12 +21,14 @@ final class SlackContext {
     required this.setup,
     required this.api,
     required this.events,
+    required this.history,
     required this.replies,
   });
 
   final ChannelSetup setup;
   final SlackApi api;
   final SlackEvents events;
+  final SlackHistory history;
   final SlackReplies replies;
 }
 
@@ -47,9 +51,13 @@ final class SlackSocket {
   /// More replacements than this in a minute are a fault, not a refresh.
   static const _maxRefreshes = 5;
 
+  /// Requests for what came while there was no connection.
+  static const _placesToRead = 10;
+
   final SlackContext _context;
   final ChannelLink _link;
   final SlackIdentity _me;
+  late final SeenPlaces _places = SeenPlaces(_link, _context.setup.standingOf);
 
   final Completer<void> _end = Completer();
   final List<_Connection> _connections = [];
@@ -98,15 +106,46 @@ final class SlackSocket {
   }
 
   Future<void> _start() async {
+    final hasCaughtUp = Completer<void>();
+    // New messages wait for those that came before the connection.
+    _queue = hasCaughtUp.future;
     try {
       _current = await _open();
+      await _catchUp();
       _link.connected(ChannelAccount(id: _me.userId, name: _me.name));
     } on CancelledException {
       // The end of the run is already decided.
     } on Object catch (error, stack) {
       _finish(error, stack);
+    } finally {
+      hasCaughtUp.complete();
     }
   }
+
+  /// Slack brings nothing again that came while there was no connection, but it
+  /// keeps it.
+  Future<void> _catchUp() async {
+    final events = await _context.history.missed(
+      _places,
+      me: _me,
+      most: _placesToRead,
+      now: _context.setup.clock.now(),
+      cancel: _scope,
+    );
+    for (final event in events) {
+      unawaited(_store(event).then((_) {}, onError: _finish));
+    }
+  }
+
+  /// Hands [event] over, once however often it comes meanwhile.
+  Future<void> _store(ChannelEvent event) => _inFlight[event.id] ??=
+      Future.sync(
+        () => event is MessageReceived
+            ? _places.hand(event)
+            : _link.receive(event),
+      ).whenComplete(() {
+        _inFlight.remove(event.id);
+      });
 
   /// A new connection that Slack has greeted.
   Future<_Connection> _open() async {
@@ -292,12 +331,7 @@ final class SlackSocket {
     // Acknowledged once stored, even if that takes longer than the three
     // seconds Slack waits: Slack then sends the event again, which shares this
     // result. Not awaited, so that events are handed over in order.
-    final received = event;
-    final stored = _inFlight[received.id] ??=
-        Future.sync(() => _link.receive(received)).whenComplete(() {
-          _inFlight.remove(received.id);
-        });
-    unawaited(stored.then((_) => acknowledge(), onError: _finish));
+    unawaited(_store(event).then((_) => acknowledge(), onError: _finish));
   }
 
   Future<ChannelEvent?> _translate(String? type, JsonMap payload) async {

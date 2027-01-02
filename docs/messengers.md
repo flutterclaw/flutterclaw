@@ -249,7 +249,7 @@ notification. Open the app and tap **Open the page**. That works for five minute
 | The code of WhatsApp ran out | Tap **Get a new code**. Each one works for a short time |
 | The bot never answers you | Accept yourself in **Inbox**, and check **Answer messages** is on |
 | An old message got no answer | Messages that waited more than 24 hours (groups: 1 hour) are skipped |
-| Messages are missing after the app was closed | Discord, Slack and Signal in `json-rpc` mode do not keep them for you |
+| Messages are missing after the app was closed | On Discord and Slack the agent looks into the chats, channels and threads where somebody wrote to it last, and nowhere else: write again in a new chat or a new thread. Taps on buttons are lost. Signal in `json-rpc` mode does not keep messages for you |
 | No request for a new person | Three can wait at a time. Answer the others first |
 | The agent cannot hear a voice note | Connect an account that writes them down, see above |
 | A large file is not read | The limit is 25 MB, and 5 MB on mobile data |

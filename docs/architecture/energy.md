@@ -192,8 +192,9 @@ puts it there.
 | iOS, held [in the background](#an-iphone-behind-other-apps) | On time |
 | iOS otherwise | When the system thinks it fits: in the night on a charger, or hours late, or not at all |
 
-When iOS wakes the app for a routine, the messengers that can (WhatsApp, Telegram, Signal) also hand over
-what waits there, for 15 seconds at most and without staying connected. So the result
+When iOS wakes the app for a routine, the messengers also hand over
+what waits there, for 15 seconds at most and without staying connected. On Discord and Slack that is one request for each of
+the five chats that matter most. So the result
 of the routine can go out to a chat. Nothing asks to be woken for messages.
 
 Without the permission Android gets two alarms, one with a window of ten minutes and one that is
@@ -375,6 +376,9 @@ keeps the app in front, day and night. Android offers the same page as *Dim the 
    are looked at. A connection that died without
    a word is noticed by the system (TCP keepalive), not by pings with a timer, except where
    the protocol has a heartbeat (Discord, WhatsApp).
+   Discord and Slack do not bring again what came while there was no connection. So with a new one (on Discord a new
+   session, not a resumed one) the phone asks once what was written since in the chats, channels and threads it knows
+   (`SeenPlaces`): at most ten requests, and for no longer than messages are answered.
    No timer advances while the phone sleeps, so whenever the system wakes it the
    channels look at the clock that counted the sleep (`Clock.elapsed`): waits that are
    over end, a heartbeat that is late is sent or the connection renewed, a request

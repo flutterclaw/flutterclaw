@@ -1,6 +1,11 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:meta/meta.dart';
 
+/// Messages that waited longer than this for the phone are not answered: the
+/// conversation has moved on.
+const Duration oldestDirectMessage = Duration(hours: 24);
+const Duration oldestGroupMessage = Duration(hours: 1);
+
 enum ChatKind {
   direct,
   group,

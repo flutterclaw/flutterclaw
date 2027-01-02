@@ -5,6 +5,7 @@ import '../adapter/channel_adapter.dart';
 import '../adapter/channel_event.dart';
 import '../adapter/service_client.dart';
 import '../adapter/thread_history.dart';
+import '../shared/seen_places.dart';
 import 'slack_api.dart';
 import 'slack_changes.dart';
 import 'slack_events.dart';
@@ -29,15 +30,17 @@ final class SlackAdapter
     final api = SlackApi(setup, baseUrl: apiUrl);
     final replies = SlackReplies(setup.clock);
     final writes = SlackWrites(api, setup.http, replies, setup.phrases);
+    final events = SlackEvents(
+      SlackFiles(api, setup.http, apiUrl: apiUrl),
+      SlackNames(api),
+      setup.clock,
+    );
     return SlackAdapter._(
       SlackContext(
         setup: setup,
         api: api,
-        events: SlackEvents(
-          SlackFiles(api, setup.http, apiUrl: apiUrl),
-          SlackNames(api),
-          setup.clock,
-        ),
+        events: events,
+        history: SlackHistory(api, events),
         replies: replies,
       ),
       SlackSender(api, setup.http, writes, setup.phrases),
@@ -52,10 +55,6 @@ final class SlackAdapter
   final SlackSender _sender;
   final SlackLive _live;
   final SlackChanges _changes;
-  late final SlackHistory _history = SlackHistory(
-    _context.api,
-    _context.events,
-  );
   SlackIdentity? _identity;
   SlackSocket? _socket;
 
@@ -106,15 +105,30 @@ final class SlackAdapter
     }
   }
 
+  /// Requests of one visit in the background, which has little time.
+  static const _placesToVisit = 5;
+
   @override
-  Future<void> sync(ChannelLink link, CancelToken cancel) =>
-      throw UnsupportedError('Slack cannot be read without a connection');
+  Future<void> sync(ChannelLink link, CancelToken cancel) async {
+    if (_socket != null) return;
+    final me = _identity ??= await _whoAmI(cancel);
+    link.connected(ChannelAccount(id: me.userId, name: me.name));
+    final places = SeenPlaces(link, _context.setup.standingOf);
+    final events = await _context.history.missed(
+      places,
+      me: me,
+      most: _placesToVisit,
+      now: _context.setup.clock.now(),
+      cancel: cancel,
+    );
+    await Future.wait([for (final event in events) places.hand(event)]);
+  }
 
   @override
   Future<List<EarlierMessage>> earlierThan(
     MessageReceived message, {
     required CancelToken cancel,
-  }) async => _history.earlierThan(
+  }) async => _context.history.earlierThan(
     message,
     me: _identity ??= await _whoAmI(cancel),
     cancel: cancel,

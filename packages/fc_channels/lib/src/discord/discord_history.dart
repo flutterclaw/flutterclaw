@@ -6,6 +6,7 @@ import '../adapter/channel_adapter.dart';
 import '../adapter/channel_event.dart';
 import '../adapter/service_client.dart';
 import '../adapter/thread_history.dart';
+import '../shared/seen_places.dart';
 import 'discord_api.dart';
 import 'discord_directory.dart';
 import 'discord_events.dart';
@@ -58,6 +59,29 @@ final class DiscordHistory {
         ),
     ];
   }
+
+  /// What was written in [places] since they were read, in its order, like the
+  /// data of a `MESSAGE_CREATE`.
+  Future<List<JsonMap>> missed(
+    SeenPlaces places, {
+    required int most,
+    required DateTime now,
+    required CancelToken cancel,
+  }) async => [
+    for (final (place, json) in await places.missed(
+      (place, cancel) => _messages(place.thread ?? place.chat, {
+        'after': newerOf(place.last, _idAt(place.earliest(now))),
+        'limit': '100',
+      }, cancel),
+      most: most,
+      cancel: cancel,
+    ))
+      {...json, 'guild_id': ?place.server},
+  ];
+
+  /// The smallest id a message of [time] can have.
+  static String _idAt(DateTime time) =>
+      '${(time.millisecondsSinceEpoch - discordEpoch) << 22}';
 
   /// Oldest first.
   Future<List<JsonMap>> _messages(

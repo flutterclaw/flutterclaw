@@ -254,6 +254,7 @@ Future<void> until(bool Function() condition, {String? reason}) async {
   }
 }
 
+/// Everybody is let in.
 ChannelSetup setupWith(Map<String, String> secrets, {Clock? clock}) {
   final http = ServiceClient();
   addTearDown(http.close);
@@ -262,6 +263,7 @@ ChannelSetup setupWith(Map<String, String> secrets, {Clock? clock}) {
     secrets: secrets,
     http: http,
     clock: clock ?? const SystemClock(),
+    standingOf: (_, _) => Standing.letIn,
   );
 }
 
