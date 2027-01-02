@@ -6225,6 +6225,20 @@ class WordsNl extends Words {
   String get connectorSignedIn => 'Ingelogd';
 
   @override
+  String get connectorAnother => 'Add another account';
+
+  @override
+  String get connectorAnotherText =>
+      'Give it a short name. You and your agents tell the accounts apart by it.';
+
+  @override
+  String get connectorAnotherHint => 'Work';
+
+  @override
+  String get connectorAnotherBrowser =>
+      'Your browser may still be signed in with the first account. Change to the other one there.';
+
+  @override
   String connectorEnded(String service) {
     return 'Je login bij $service is verlopen';
   }

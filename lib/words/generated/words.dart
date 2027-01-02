@@ -9994,6 +9994,30 @@ abstract class Words {
   /// **'Signed in'**
   String get connectorSignedIn;
 
+  /// Button on the page of a connected service, such as Notion: also connects a second account there, for example the one from work. Title of the question for its name as well
+  ///
+  /// In en, this message translates to:
+  /// **'Add another account'**
+  String get connectorAnother;
+
+  /// Below connectorAnother, in the question for the name of a second account
+  ///
+  /// In en, this message translates to:
+  /// **'Give it a short name. You and your agents tell the accounts apart by it.'**
+  String get connectorAnotherText;
+
+  /// Example of a name for a second account: the one from work
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get connectorAnotherHint;
+
+  /// Before a second account of a service is connected, which happens in the browser
+  ///
+  /// In en, this message translates to:
+  /// **'Your browser may still be signed in with the first account. Change to the other one there.'**
+  String get connectorAnotherBrowser;
+
   /// Title of a card about a service that stopped working
   ///
   /// In en, this message translates to:

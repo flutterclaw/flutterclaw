@@ -1176,6 +1176,7 @@
   "The connection is not encrypted, so others could read what the agents send.": "",
   "All your agents can then use its tools. What they send to one goes to this address.": "",
   "You sign in on the page of the service, and the agents never see your password. All of them can use the service then.": "",
+  "Your browser may still be signed in with the first account. Change to the other one there.": "",
   "Services found: {count}": "",
   "Connected: {name}": "",
   "Added, but not connected: {name}": "",
