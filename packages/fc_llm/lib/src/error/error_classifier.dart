@@ -160,7 +160,7 @@ LlmFailure? _byStatus(
     null => null,
     >= 300 && < 400 => LlmFailure.formatError,
     400 => _status400(error, text, code),
-    401 => _status401(error, text, code),
+    401 => _status401(error, text, code, type),
     402 => _status402(error, text),
     403 => _status403(error, text, code, type),
     404 => _status404(text, code),
@@ -205,8 +205,17 @@ LlmFailure? _behindAuth(ProviderError error, String text, String code) {
   };
 }
 
-LlmFailure _status401(ProviderError error, String text, String code) {
+bool _isUnpaid(String text, String type) =>
+    words.unpaidTypes.contains(type) || _has(text, words.unpaid);
+
+LlmFailure _status401(
+  ProviderError error,
+  String text,
+  String code,
+  String type,
+) {
   if (_missingScopes.hasMatch(text)) return LlmFailure.keyRestricted;
+  if (_isUnpaid(text, type)) return LlmFailure.billing;
   // A proxy that cannot reach its upstream may answer 401 without ever having
   // looked at the key.
   if (_has(text, words.connectRefused) || _connectToUpstream.hasMatch(text)) {
@@ -233,6 +242,7 @@ LlmFailure _status403(
   final region =
       _has(text, words.regionBlocked) || words.regionBlocked.contains(code);
   final wall =
+      _isUnpaid(text, type) ||
       _has(text, words.accountWalls) ||
       text.contains('resource_exhausted') ||
       text.contains('resource exhausted');

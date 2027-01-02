@@ -13,6 +13,7 @@ const _prices = {
   'anvil/anvil-pro': 6.0,
   'brook/brook-pro': 5.0,
   'brook/brook-nano': 0.2,
+  'brook/brook-contributor': 0.0,
   'cedar/cedar-mini': 0.3,
   'dune/qwen': 1.0,
   'elm/elm-mini': 0.1,
@@ -174,6 +175,19 @@ void main() {
       'auxiliary': {'model': 'brook/brook-nano'},
     });
     expect(standIns(), contains('brook/brook-pro'));
+  });
+
+  test('a model that trains on chats never takes over by itself', () async {
+    await connectAll();
+    f.kernel.store.usage.add(
+      day: '2027-01-02',
+      agentId: 'default',
+      model: const ModelRef('brook', 'brook-contributor'),
+      source: 'app',
+      usage: const LlmUsage(calls: 1),
+    );
+    expect(standIns(), contains('brook/brook-pro'));
+    expect(standIns(), isNot(contains('brook/brook-contributor')));
   });
 
   test('an empty list means never, and a list means only that', () async {

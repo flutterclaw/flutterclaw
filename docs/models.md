@@ -155,6 +155,10 @@ answer says so below its text.
 
 The model list says what each model can do, for example **Sees pictures**, **Can’t use tools** or **Free**.
 
+Some models cost little or nothing because their company keeps what you write and trains its models on it. Most have
+“contributor” in their name. The list says **Trains on your chats** below them, the app never recommends or chooses one
+by itself, and asks you before you use it. In a chat, `/model` asks as well.
+
 ## Pictures and voice notes
 
 Some accounts can do more than chat. FlutterClaw takes the first one you connected, whatever model your agent thinks

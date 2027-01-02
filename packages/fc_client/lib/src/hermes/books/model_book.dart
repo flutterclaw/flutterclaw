@@ -139,6 +139,7 @@ final class HermesModelBook implements ModelBook {
         isFeatured: provider.featuredModels.contains(model),
         isListed: provider.modelFacts == null || facts != null,
         warning: provider.warning,
+        trainsOnChats: provider.selectionWarnings.containsKey(model),
       );
     }
   }

@@ -2,6 +2,7 @@ import 'package:fc_llm/fc_llm.dart';
 
 import '../../api/agent.dart';
 import '../../kernel/kernel.dart';
+import '../../services/models/chosen_models.dart';
 import '../text_window.dart';
 import '../tool_failure.dart';
 
@@ -36,6 +37,20 @@ ModelRef requireModel(Kernel kernel, String name) {
     throw ToolFailure(
       'Write the model as provider/model. The providers that are set up are: '
       '${configured.isEmpty ? 'none' : configured.join(', ')}.',
+    );
+  }
+  return ref;
+}
+
+/// [requireModel] for a helper, about which nobody is asked. One that trains on
+/// chats has to be the user's own choice.
+ModelRef requireHelperModel(Kernel kernel, String name) {
+  final ref = requireModel(kernel, name);
+  if (kernel.models.info(ref).trainsOnChats &&
+      !chosenModels(kernel).contains(ref)) {
+    throw ToolFailure(
+      'The company behind "$ref" trains on what it reads, so only the user may '
+      'choose it. Use another model, or leave it out.',
     );
   }
   return ref;

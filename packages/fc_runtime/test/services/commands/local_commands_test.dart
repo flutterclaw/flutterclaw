@@ -197,6 +197,19 @@ void main() {
       expect(last(), const ModelRef('fake', 'group/brand-new'));
     });
 
+    test('one that trains on chats is asked about first', () async {
+      const name = '/model fake/beam-contributor --exact --global';
+      final asked = await reply(name);
+      expect(asked, contains('train its models on it'));
+      expect(asked, contains('$name --yes'));
+      expect(f.sessions.changes, isEmpty);
+      expect(f.models.defaultModel, const ModelRef('fake', 'fake-model'));
+      await reply('$name --yes');
+      const beam = ModelRef('fake', 'beam-contributor');
+      expect((f.sessions.changes.single as ChangeModel).model, beam);
+      expect(f.models.defaultModel, beam);
+    });
+
     test('--global sets the default', () async {
       await f.config.patch({
         'model': {'default': null},

@@ -109,6 +109,38 @@ void main() {
     expect(freeInsteadOf(const ModelRef('b', 'big'), all), isNull);
   });
 
+  test('a model that trains on chats stands for nothing else', () {
+    ModelInfo model(String id, double price, {bool saysSo = false}) =>
+        ModelInfo(
+          ref: ModelRef('a', id),
+          contextWindow: 200000,
+          price: ModelPrice(input: price, output: price),
+          isSaidToTrain: saysSo,
+        );
+    final big = model('glm-5.3', 2);
+    final beam = model('beam-contributor', 0);
+    final solar = model('upstage/solar-pro-4-contributor', 0.1);
+    final said = model('quiet', 0, saysSo: true);
+    final free = model('tiny', 0);
+    expect(freeInsteadOf(big.ref, [beam, said, big]), isNull);
+    expect(freeInsteadOf(big.ref, [beam, said, free, big]), free);
+    expect(paidInsteadOf(beam.ref, [beam, solar, big]), big);
+  });
+
+  test('which ids are those of models that train on chats', () {
+    for (final id in [
+      'beam-contributor',
+      'iceman-contributor-free',
+      'upstage/solar-pro-4-contributor',
+      'upstage/Solar-Pro-4-Contributor:nitro',
+    ]) {
+      expect(trainsByName(id), isTrue, reason: id);
+    }
+    for (final id in ['glm-5.3', 'contributors-choice', 'beam', 'a:free']) {
+      expect(trainsByName(id), isFalse, reason: id);
+    }
+  });
+
   test('every role is that of a recommended model, the first is the best', () {
     for (final provider in recommendedModels.keys) {
       final roles = rolesOf(provider);

@@ -1,4 +1,6 @@
+import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_llm/src/catalog/discovery_parser.dart';
+import 'package:fc_llm/src/catalog/model_table.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -39,5 +41,35 @@ void main() {
     expect(listed.single.inputs, {'text', 'image'});
     expect(listed.single.price?.output, 0.6);
     expect(listed.single.efforts, hasLength(2));
+  });
+
+  test('what it says about training is kept, also in a table', () {
+    final listed = readModelList({
+      'data': [
+        for (final (id, trains) in [('quiet', true), ('glm-5.3', false)])
+          {
+            'id': id,
+            'type': 'chat',
+            'recommended_api': 'chat-completions',
+            'go': {'training': trains},
+          },
+      ],
+    });
+    final table = ModelTable(
+      encodeTable({
+        'opencode-go': [
+          for (final model in listed)
+            model.over(
+              ModelInfo(
+                ref: ModelRef('opencode-go', model.id),
+                contextWindow: 200000,
+              ),
+            ),
+        ],
+      }),
+    );
+    final models = table.of('opencode-go');
+    expect(models['quiet']!.trainsOnChats, isTrue);
+    expect(models['glm-5.3']!.trainsOnChats, isFalse);
   });
 }

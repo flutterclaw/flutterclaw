@@ -122,4 +122,5 @@ ModelInfo withContextWindow(ModelInfo info, int window) => ModelInfo(
   inputs: info.inputs,
   price: info.price,
   isEstimate: true,
+  isSaidToTrain: info.isSaidToTrain,
 );

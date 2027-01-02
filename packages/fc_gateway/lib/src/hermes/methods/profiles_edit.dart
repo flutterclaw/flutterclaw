@@ -90,7 +90,14 @@ Future<JsonMap> _configure(HermesCall call) async {
     call.optText('model'),
     call.optText('provider'),
   );
-  if (ref != null) {
+  // The client sends the model again with the yes.
+  final question =
+      ref == null ||
+          ref == runtime.models.modelOf(agent) ||
+          wordFlag(call.params['confirm_expensive_model']) == true
+      ? null
+      : consentFor(runtime.models.info(ref), runtime.say);
+  if (ref != null && question == null) {
     agent = await runtime.agents.save(agent.copyWith(model: ref));
     applied['model'] = true;
   } else if (error != null) {
@@ -128,6 +135,10 @@ Future<JsonMap> _configure(HermesCall call) async {
   return {
     'ok': applied.entries.every((entry) => entry.value != false),
     'applied': applied,
+    if (question != null) ...{
+      'confirm_required': true,
+      'confirm_message': question,
+    },
   };
 }
 

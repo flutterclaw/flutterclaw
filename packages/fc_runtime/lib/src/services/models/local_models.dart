@@ -473,7 +473,8 @@ final class LocalModels
 
   /// The first provider somebody connects should just work. An account without
   /// credit gets a free model where there is one: any other would refuse the
-  /// very first message.
+  /// very first message. A model that trains on chats is never chosen for
+  /// anybody: without another free one, the account needs credit or a plan.
   Future<void> _chooseDefault(String providerId) async {
     var suggested = _settings.known(providerId)?.defaultModel;
     if (suggested != null && _offering.leavesOut(providerId, suggested)) {
@@ -481,7 +482,10 @@ final class LocalModels
     }
     final model = suggested != null
         ? ModelRef(providerId, suggested)
-        : (await modelsOf(providerId)).firstOrNull?.ref;
+        : (await modelsOf(providerId))
+              .where((info) => !info.trainsOnChats)
+              .firstOrNull
+              ?.ref;
     if (model == null) return;
     final free = _credit[providerId] ?? true
         ? null

@@ -582,6 +582,17 @@ void main() {
       expect(f.models.defaultModel, const ModelRef('fake', 'big:free'));
     });
 
+    test('never begins with a model that trains on chats', () async {
+      llm = FakeLlm(
+        providers: llm.providers,
+        catalog: const _Priced({'tiny-contributor': 0, 'big': 2}),
+      );
+      f = Fixture.create(llm: llm);
+      accountSays(false);
+      expect((await signIn()).hasCredit, isFalse);
+      expect(f.models.defaultModel, const ModelRef('fake', 'big'));
+    });
+
     test('that paid before, or does not say, gets the best one', () async {
       for (final hasCredit in [true, null]) {
         accountSays(hasCredit);

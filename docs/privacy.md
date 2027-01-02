@@ -42,7 +42,7 @@ uses, so tell them. With **A number for the agent** it keeps what people write w
 the request of somebody new.
 
 These companies handle your data by their own terms. Read those of the company whose model you use: it sees the most. A free model has
-a price of another kind: whoever runs it may use what you write. The free plan of Google Gemini is such a case, also for what you say in a live
+a price of another kind: whoever runs it may use what you write. Models with “contributor” in their name are made for that, and the app asks before you use one. The free plan of Google Gemini is such a case, also for what you say in a live
 call.
 
 The app also fetches the public list of models from models.dev, skills from clawhub.ai or GitHub when you look for one (with your token, if you

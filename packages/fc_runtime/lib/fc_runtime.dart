@@ -60,6 +60,7 @@ export 'src/services/cron/cron_expression.dart';
 export 'src/services/cron/schedule_text.dart' show parseScheduleText;
 export 'src/services/cron/trigger_text.dart' show describeTrigger, shownPage;
 export 'src/services/memory/memory_text.dart' show memorySize;
+export 'src/services/models/consent.dart' show consentFor;
 export 'src/services/shared/trash_notes.dart';
 export 'src/store/state_db.dart' show isSoundDatabase;
 export 'src/tools/files/workspace_path.dart';

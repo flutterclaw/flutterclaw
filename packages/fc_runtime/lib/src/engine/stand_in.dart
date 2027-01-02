@@ -87,7 +87,8 @@ Future<ModelRef?> _atHome(Turn turn, ModelRef usual) async {
 
 /// The cheapest model that can do what [usual] can, among those the user has
 /// chosen somewhere and those we recommend of the companies that read this
-/// conversation anyway. Null when none is cheaper.
+/// conversation anyway. Null when none is cheaper. One that trains on chats is
+/// no way to save, also where the user has agreed to it for something else.
 ModelRef? _cheaper(Turn turn, ModelRef usual) {
   final kernel = turn.kernel;
   final status = kernel.host.status;
@@ -128,6 +129,7 @@ ModelRef? _cheaper(Turn turn, ModelRef usual) {
     final info = kernel.models.info(ref);
     final cost = _priceOf(info);
     if (cost == null || cost >= least) continue;
+    if (info.trainsOnChats) continue;
     final canDoIt =
         (info.supportsTools || !now.supportsTools) &&
         // Its tools can hand it pictures later in the turn.

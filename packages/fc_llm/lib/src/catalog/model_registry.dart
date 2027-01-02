@@ -260,5 +260,6 @@ final class ModelRegistry implements ModelCatalog {
     fileTypes: fileTypes ?? model.fileTypes,
     price: isEstimate ?? false ? null : model.price,
     isEstimate: isEstimate ?? model.isEstimate,
+    isSaidToTrain: model.isSaidToTrain,
   );
 }

@@ -25,7 +25,9 @@ final class StandIns {
   /// written for a larger one.
   ///
   /// Nobody takes over from a model on the phone unless the user has said who.
-  /// Whoever chose it may have done so because nothing leaves the phone.
+  /// Whoever chose it may have done so because nothing leaves the phone. Nor does
+  /// a model take over that trains on chats, also where the user uses it: that
+  /// was agreed to for other chats.
   List<ModelRef> of(ModelRef model, {int tokens = 0}) {
     if (isOnPhone(model.provider)) return const [];
     final lastUsed = _lastUsed();
@@ -58,11 +60,13 @@ final class StandIns {
     final small = _kernel.setting('auxiliary.model', '');
     final found = <String, ModelRef>{};
     for (final ref in _kernel.store.usage.modelsByLastUse()) {
-      if ('$ref' == small || !_answersMessages(ref)) continue;
+      if ('$ref' == small || !_answersMessages(ref) || _trains(ref)) continue;
       found.putIfAbsent(ref.provider, () => ref);
     }
     return found;
   }
+
+  bool _trains(ModelRef ref) => _kernel.models.info(ref).trainsOnChats;
 
   /// What pictures, recordings and voice calls cost is booked as well.
   bool _answersMessages(ModelRef ref) =>
@@ -72,14 +76,21 @@ final class StandIns {
       );
 
   /// Its recommended model, or another one where that is not offered.
-  ModelRef? _usual(String providerId) => [
-    for (final name in [
-      ?_settings.known(providerId)?.defaultModel,
-      ...?recommendedModels[providerId],
-    ])
-      ModelRef(providerId, name),
-    for (final info in _kernel.llm.catalog.modelsOf(providerId)) info.ref,
-  ].where((ref) => !_offering.leavesOut(providerId, ref.model)).firstOrNull;
+  ModelRef? _usual(String providerId) =>
+      [
+            for (final name in [
+              ?_settings.known(providerId)?.defaultModel,
+              ...?recommendedModels[providerId],
+            ])
+              ModelRef(providerId, name),
+            for (final info in _kernel.llm.catalog.modelsOf(providerId))
+              info.ref,
+          ]
+          .where(
+            (ref) =>
+                !_offering.leavesOut(providerId, ref.model) && !_trains(ref),
+          )
+          .firstOrNull;
 
   static int _lacking(ModelInfo info, ModelInfo wanted) => [
     wanted.supportsTools && !info.supportsTools,

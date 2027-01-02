@@ -184,6 +184,14 @@
   "@pickModelInPlan": {
     "description": "Fact about a model, below “Price”: a plan such as that of ChatGPT pays for it"
   },
+  "pickModelTrains": "Trains on your chats",
+  "@pickModelTrains": {"description": "Warning in the row of a model: its company uses what people write to train its models"},
+  "pickModelTrainsAsk": "Let {model} train on your chats?",
+  "@pickModelTrainsAsk": {"description": "Title of the question before such a model is used. Below it stands pickModelTrainsText", "placeholders": {"model": {"type": "String"}}},
+  "pickModelTrainsText": "The company behind {model} may keep what you write here and train its models on it. That includes what your agents read for you, such as mails, messages and photos.",
+  "@pickModelTrainsText": {"description": "model is the name of a model that is cheap or free for this reason", "placeholders": {"model": {"type": "String"}}},
+  "pickModelTrainsUse": "Use it",
+  "@pickModelTrainsUse": {"description": "Button that answers pickModelTrainsAsk with yes"},
   "pickModelFree": "Free",
   "@pickModelFree": {
     "description": "A model that costs nothing. Also a filter"

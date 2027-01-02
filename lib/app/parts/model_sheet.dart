@@ -10,6 +10,7 @@ import '../services/app_services.dart';
 import '../state/live_watch.dart';
 import 'models/live_lists.dart';
 import 'models/model_browser.dart';
+import 'models/model_consent.dart';
 import 'models/recent_models.dart';
 
 export 'models/effort_row.dart' show EffortWords;
@@ -25,6 +26,8 @@ export 'models/typed_models.dart';
 ///
 /// With [asksAgain] the lists are asked for in any case: something in them may
 /// just have turned out to be wrong.
+///
+/// Before a model that trains on chats it asks, unless the [machineAsks].
 Future<void> showModelSheet(
   BuildContext context, {
   required Machine machine,
@@ -36,6 +39,7 @@ Future<void> showModelSheet(
   ValueChanged<String>? onEffort,
   VoidCallback? onUsual,
   bool asksAgain = false,
+  bool machineAsks = false,
 }) => showFcSheet(
   context,
   title: context.words.pickModel,
@@ -46,6 +50,7 @@ Future<void> showModelSheet(
     provider: provider,
     agentId: agentId,
     asksAgain: asksAgain,
+    machineAsks: machineAsks,
     onModel: onModel,
     effort: effort,
     onEffort: onEffort,
@@ -70,7 +75,8 @@ Future<void> showModelList(
     modelId: modelId ?? '',
     provider: provider,
     isList: true,
-    onModel: (model) {
+    onModel: (model) async {
+      if (!await agreesTo(context, model) || !context.mounted) return;
       onModel(model);
       _close(context);
     },
@@ -87,6 +93,7 @@ class _ModelSheet extends ConsumerStatefulWidget {
     required this.provider,
     required this.agentId,
     required this.asksAgain,
+    required this.machineAsks,
     required this.onModel,
     required this.effort,
     required this.onEffort,
@@ -98,6 +105,7 @@ class _ModelSheet extends ConsumerStatefulWidget {
   final String? provider;
   final String? agentId;
   final bool asksAgain;
+  final bool machineAsks;
   final ValueChanged<ModelOption> onModel;
   final String? effort;
   final ValueChanged<String>? onEffort;
@@ -127,7 +135,7 @@ class _ModelSheetState extends ConsumerState<_ModelSheet> {
         .ignore();
   }
 
-  void _choose(ModelMenu menu, ModelOption model) {
+  Future<void> _choose(ModelMenu menu, ModelOption model) async {
     final before = widget.modelId == null
         ? menu.usual
         : menu.find(widget.modelId, provider: widget.provider);
@@ -137,6 +145,8 @@ class _ModelSheetState extends ConsumerState<_ModelSheet> {
         model.id == before?.id &&
         model.provider == before?.provider;
     if (!isSame) {
+      final isAgreed = widget.machineAsks || await agreesTo(context, model);
+      if (!isAgreed || !mounted) return;
       _recent.add(model, before: before);
       widget.onModel(model);
     }
@@ -178,7 +188,7 @@ class _ModelSheetState extends ConsumerState<_ModelSheet> {
         null => null,
       },
       onConnect: isPhone ? _connect : null,
-      onModel: (model) => _choose(menu, model),
+      onModel: (model) => unawaited(_choose(menu, model)),
     );
   }
 }

@@ -31,6 +31,9 @@ class ModelAbout extends StatelessWidget {
     final facts = words.factsOf(model);
     final isPlan = paysByPlan(option.provider);
     final price = option.price;
+    final warning =
+        option.warning ??
+        (model.trains ? words.pickModelTrainsText(option.name) : null);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -39,9 +42,9 @@ class ModelAbout extends StatelessWidget {
             FcRow(
               leading: MakerMark(model),
               title: option.name,
-              subtitle: option.warning ?? facts?.shown,
-              subtitleTone: option.warning == null ? null : FcTone.needsYou,
-              semanticLabel: facts == null || option.warning != null
+              subtitle: warning ?? facts?.shown,
+              subtitleTone: warning == null ? null : FcTone.needsYou,
+              semanticLabel: facts == null || warning != null
                   ? null
                   : '${option.name}, ${facts.spoken}',
             ),

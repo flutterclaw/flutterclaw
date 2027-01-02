@@ -111,6 +111,10 @@ class _ConnectedPageState extends ConsumerState<ConnectedPage>
     final paysNothing = offered.any(
       (info) => info.ref == model && isFree(info),
     );
+    final lacksPlan =
+        companyOf(providerId).billing == Billing.plan &&
+        account?.hasCredit == false &&
+        !paysNothing;
     void choose() => unawaited(
       chooseModel(
         context,
@@ -204,6 +208,7 @@ class _ConnectedPageState extends ConsumerState<ConnectedPage>
                 _ when choice != null =>
                   _wantsPaid ? words.accountsNeedsCredit : ready,
                 _ when paysNothing || (account?.hasCredit ?? false) => ready,
+                _ when lacksPlan => words.accountsNeedsPlan(company),
                 _ when free != null => words.accountsNeedsCreditOrFree,
                 Billing.credit || Billing.byUse => words.accountsNeedsCredit,
                 _ => ready,
@@ -211,6 +216,23 @@ class _ConnectedPageState extends ConsumerState<ConnectedPage>
             ),
           ),
         ),
+        if ((lacksPlan, account?.billingUrl) case (true, final page?))
+          SliverToBoxAdapter(
+            child: FcSection(
+              children: [
+                FcButtonRow(
+                  icon: FcIcon.link,
+                  label: words.accountsOpenCompany(company),
+                  onPressed: () => unawaited(
+                    attempt(
+                      context,
+                      () => ref.read(outsideProvider).browse(page),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         if (widget.swapped case SwappedModels(:final gone, :final next))
           SliverToBoxAdapter(
             child: Inset(

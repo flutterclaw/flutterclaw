@@ -101,6 +101,7 @@ final class KeptModels {
               inputs: model.inputs,
               price: model.price,
               isEstimate: model.isEstimate,
+              isSaidToTrain: model.isSaidToTrain,
             ),
         ],
     };

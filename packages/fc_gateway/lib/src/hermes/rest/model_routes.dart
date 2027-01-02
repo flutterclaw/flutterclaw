@@ -76,6 +76,19 @@ Future<HttpReply> _set(RestContext rest, GatewayRequest request) async {
     throw const RestError.badRequest('provider and model required for main');
   }
   final ref = _configured(runtime, provider, model);
+  if (ref != runtime.models.modelOf(agent) &&
+      !body.json.flag('confirm_expensive_model')) {
+    if (consentFor(runtime.models.info(ref), runtime.say) case final text?) {
+      return HttpReply.json({
+        'ok': false,
+        'scope': scope,
+        'provider': ref.provider,
+        'model': ref.model,
+        'confirm_required': true,
+        'confirm_message': text,
+      });
+    }
+  }
   final effort = _effort(body.string('reasoning_effort'));
   if ((profile != null && !agent.isDefault) || agent.model != null) {
     await runtime.agents.save(

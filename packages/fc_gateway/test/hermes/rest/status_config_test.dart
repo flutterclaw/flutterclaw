@@ -225,6 +225,32 @@ void main() {
     });
   });
 
+  test('a model that trains on chats is asked about first', () async {
+    final models = rest.phone.runtime.models;
+    final before = models.defaultModel;
+    Future<Map<String, Object?>> choose({bool? isAgreed}) async {
+      final reply = await rest.send(
+        'POST',
+        '/api/model/set',
+        body: {
+          'scope': 'main',
+          'provider': 'fake',
+          'model': 'beam-contributor',
+          'confirm_expensive_model': ?isAgreed,
+        },
+      );
+      return reply.json! as Map<String, Object?>;
+    }
+
+    final asked = await choose();
+    expect(asked['ok'], isFalse);
+    expect(asked['confirm_required'], isTrue);
+    expect(asked['confirm_message'], contains('train its models'));
+    expect(models.defaultModel, before);
+    expect((await choose(isAgreed: true))['ok'], isTrue);
+    expect(models.defaultModel?.model, 'beam-contributor');
+  });
+
   test('a client sends back the address it was told, but no other', () async {
     final models = rest.phone.runtime.models;
     final provider = models.providers.firstWhere((view) => view.id == 'fake');

@@ -63,6 +63,12 @@ const List<String> billing = [
   "isn't available on the free tier",
 ];
 
+/// How OpenCode says with 401 or 403 that it knows the key but that nothing pays
+/// for the model. Anything else with these numbers is about the key.
+const List<String> unpaid = ['insufficient balance', 'subscription required'];
+
+const Set<String> unpaidTypes = {'creditserror', 'entitlementerror'};
+
 const Set<String> billingCodes = {
   // Moonshot, for an account that is suspended.
   'exceeded_current_quota_error',

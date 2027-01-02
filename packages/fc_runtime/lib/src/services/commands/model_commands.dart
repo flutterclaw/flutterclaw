@@ -4,6 +4,7 @@ import 'package:fc_llm/fc_llm.dart';
 import '../../api/agent.dart';
 import '../../api/catalog.dart';
 import '../../api/session.dart';
+import '../models/consent.dart';
 import 'slash_command.dart';
 
 /// Commands about the model and what it may do.
@@ -64,6 +65,7 @@ Future<CommandOutcome> _model(CommandCall call) async {
   final isGlobal = words.remove('--global');
   words.remove('--session');
   final isExact = words.remove('--exact');
+  final isAgreed = words.remove('--yes');
   if (words.isEmpty) return _models(call);
   if (words.length > 1) {
     return commandError(
@@ -84,6 +86,25 @@ Future<CommandOutcome> _model(CommandCall call) async {
   final available = await _available(call);
   final (ref, problem) = _find(call, words.single, available, isExact: isExact);
   if (ref == null) return commandError(problem);
+  final consent = isAgreed || ref == modelOf(call) && !isGlobal
+      ? null
+      : consentFor(call.kernel.models.info(ref), call.say);
+  if (consent != null) {
+    final command = [
+      '/model $ref',
+      if (isExact) '--exact',
+      if (isGlobal) '--global',
+      '--yes',
+    ].join(' ');
+    return CommandReply(
+      [
+        consent,
+        call.say('To use it all the same, send: {command}', {
+          'command': command,
+        }),
+      ].join('\n'),
+    );
+  }
   if (isGlobal) await call.kernel.models.setDefault(ref);
   await call.mutate(ChangeModel(ref));
   final provider = call.kernel.models.providers

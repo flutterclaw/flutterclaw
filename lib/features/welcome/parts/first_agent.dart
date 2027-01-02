@@ -78,7 +78,8 @@ Future<void> useForNewAgent(Accounts accounts, String providerId) async {
   final model = models.value.model;
   if (model?.provider == providerId) return;
   final offered = await accounts.modelsOf(providerId);
-  if (offered.firstOrNull case final best? when models.value.model == model) {
+  final best = offered.where((info) => !info.trainsOnChats).firstOrNull;
+  if (best != null && models.value.model == model) {
     final account = accounts.all.value
         .where((account) => account.id == providerId)
         .firstOrNull;

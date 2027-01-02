@@ -10,6 +10,7 @@ import 'package:fc_llm/fc_llm.dart'
         priceLevelOf,
         rolesOf;
 
+import 'model_consent.dart';
 import 'search_text.dart';
 
 /// One model of a list, with what it is sorted and found by.
@@ -41,6 +42,9 @@ final class ShelfModel {
   bool isOlder = false;
 
   bool get isFree => level == PriceLevel.free;
+
+  /// Its company trains on what people write, so it is never recommended.
+  late final bool trains = trainsOnChats(option);
 
   late final String _text = [
     option.name,
@@ -188,12 +192,15 @@ final class ModelShelf {
     return inOrder(all.where((model) => model.fits(words)));
   }
 
-  /// [models] with the recommended ones first and the older ones last.
+  /// [models] with the recommended ones first. The older ones come last, and
+  /// those that train on chats.
   static List<ShelfModel> inOrder(Iterable<ShelfModel> models) => [
     ...models.where((model) => model.role != null),
-    ...models.where((model) => model.role == null && !model.isOlder),
-    ...models.where((model) => model.role == null && model.isOlder),
+    ...models.where((model) => model.role == null && !_isLast(model)),
+    ...models.where((model) => model.role == null && _isLast(model)),
   ];
+
+  static bool _isLast(ShelfModel model) => model.isOlder || model.trains;
 
   /// The most rows of [picks].
   static const int mostPicks = 5;
@@ -234,7 +241,10 @@ final class ModelShelf {
     // A server that recommends models itself.
     if (chosen.isEmpty) {
       for (final account in sorted) {
-        account.models.where((it) => it.option.isFeatured).take(3).forEach(add);
+        account.models
+            .where((it) => it.option.isFeatured && !it.trains)
+            .take(3)
+            .forEach(add);
       }
     }
     for (final account in broken) {
@@ -248,7 +258,7 @@ final class ModelShelf {
   static ShelfModel? _free(ShelfAccount account) {
     final models = account.models;
     if (models.every((it) => it.isFree)) return null;
-    final free = models.where((it) => it.isFree);
+    final free = models.where((it) => it.isFree && !it.trains);
     final best = models.where((it) => it.role == ModelRole.best).firstOrNull;
     return free
             .where(

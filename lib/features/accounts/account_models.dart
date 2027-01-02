@@ -6,6 +6,7 @@ import 'package:fc_llm/fc_llm.dart' show phoneProviderId;
 import 'package:flutter/widgets.dart';
 
 import '../../app/parts/model_sheet.dart';
+import '../../app/parts/models/model_consent.dart';
 import '../../app/parts/models/model_rows.dart';
 import '../../app/parts/models/model_shelf.dart';
 import '../../app/services/app_services.dart';
@@ -109,7 +110,11 @@ class AccountModels extends ConsumerWidget {
             isChosen: model == used,
             // One company has one sign, which is on top of the page.
             hasMark: model.maker != null,
-            onTap: () => use(model.option),
+            onTap: () async {
+              if (await agreesTo(context, model.option) && context.mounted) {
+                use(model.option);
+              }
+            },
           ),
         if (all.length > _few)
           ModelsRow(
@@ -157,6 +162,7 @@ ModelMenu menuOf(
           final price? => (input: price.input, output: price.output),
           null => null,
         },
+        trainsOnChats: info.trainsOnChats,
       ),
   ],
 );

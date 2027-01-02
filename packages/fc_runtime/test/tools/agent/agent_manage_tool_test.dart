@@ -124,6 +124,18 @@ void main() {
     expect(phone.runtime.agents.find('gardener')!.emoji, '🌱');
   });
 
+  test('says on the card that a model trains on chats', () async {
+    await phone.runtime.agents.create(const AgentDraft(name: 'Gardener'));
+    manage({
+      'action': 'update',
+      'agent': 'gardener',
+      'model': 'fake/beam-contributor',
+    });
+    await phone.submit('Give it a cheaper model');
+    final prompt = await asked();
+    expect(prompt.action, contains('train its models on it'));
+  });
+
   test('asks before it deletes one', () async {
     await phone.runtime.agents.create(const AgentDraft(name: 'Gardener'));
     manage({'action': 'delete', 'agent': 'gardener'});

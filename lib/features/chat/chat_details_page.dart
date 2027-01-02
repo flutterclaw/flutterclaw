@@ -189,6 +189,7 @@ class _ChatDetailsPageState extends ConsumerState<ChatDetailsPage>
         modelId: details.modelId,
         provider: details.modelProvider,
         effort: effort,
+        machineAsks: asksFirst(machine),
         onModel: (model) =>
             act(() => changeModel(context, handle, model), key: 'model'),
         onEffort: info.can(Ability.chooseEffort)

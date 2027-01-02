@@ -138,6 +138,7 @@ void main() {
             },
           },
           'featured_models': ['plain'],
+          'selection_warnings': {'plain': 'It trains on your data.'},
           'capabilities': {
             'thinks': {
               'reasoning': true,
@@ -168,6 +169,7 @@ void main() {
     expect(thinks.price, (input: 2.0, output: 10.5));
     expect(thinks.contextWindow, 200000);
     expect((thinks.isFeatured, plain.isFeatured), (false, true));
+    expect((thinks.trainsOnChats, plain.trainsOnChats), (false, true));
     // The phone has facts of every model that its provider lists.
     expect((thinks.isListed, plain.isListed), (true, false));
     expect(menu.options.first.efforts, ['none', 'low', 'high']);

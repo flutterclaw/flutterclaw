@@ -667,6 +667,32 @@ void main() {
     expect(app.thisPhone.accounts.models.value.model, _paid);
   });
 
+  testWidgets('an account without a plan is told to get one', (tester) async {
+    final app = _app();
+    final all = app.thisPhone.accounts.all;
+    all.value = [
+      ...all.value,
+      accountNamed(
+        'opencode-go',
+        'OpenCode Go',
+        auth: {ProviderAuth.browser, ProviderAuth.apiKey},
+        hasCredit: false,
+      ),
+    ];
+    app.thisPhone.accounts
+      ..models.value = const DefaultModels(
+        model: ModelRef('opencode-go', 'glm-5.3'),
+      )
+      ..modelsBy['opencode-go'] = [
+        model('opencode-go', 'glm-5.3', 'GLM-5.3', input: 0.45, output: 2),
+        model('opencode-go', 'beam-contributor', 'Beam Contributor', input: 0),
+      ];
+    await app.pump(tester, at: _add('opencode-go'), look: tall);
+    await _tap(tester, find.text(words.accountsSignInWith('OpenCode Go')));
+    expect(find.text(words.accountsNeedsPlan('OpenCode Go')), findsOneWidget);
+    expect(find.text(words.accountsUseFree), findsNothing);
+  });
+
   testWidgets('the address where the browser ended finishes a sign-in', (
     tester,
   ) async {

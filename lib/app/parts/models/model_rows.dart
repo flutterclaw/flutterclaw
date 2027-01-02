@@ -56,7 +56,11 @@ class ModelRow extends StatelessWidget {
         : null;
     final problem =
         (saysWarning ? option.warning : null) ??
-        (option.isListed ? null : words.pickModelUnlisted(companyOf(option)));
+        (model.trains
+            ? words.pickModelTrains
+            : option.isListed
+            ? null
+            : words.pickModelUnlisted(companyOf(option)));
     final onAbout = this.onAbout;
     return FcCheckRow.single(
       leading: hasMark ? MakerMark(model) : null,

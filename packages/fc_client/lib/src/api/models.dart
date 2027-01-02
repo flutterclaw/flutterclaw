@@ -17,6 +17,7 @@ final class ModelOption {
     this.isFeatured = false,
     this.isListed = true,
     this.warning,
+    this.trainsOnChats = false,
   });
 
   /// As the machine wants it back.
@@ -47,6 +48,10 @@ final class ModelOption {
 
   /// Something the machine says about it, such as that the account is missing.
   final String? warning;
+
+  /// The machine says that the company behind it trains on what people write.
+  /// Nobody gets it without having agreed.
+  final bool trainsOnChats;
 }
 
 @immutable

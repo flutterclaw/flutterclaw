@@ -4,6 +4,10 @@ import 'package:flutter/widgets.dart';
 
 import '../../words/words.dart';
 
+/// Whether [machine] itself asks before a chat gets a model that one has to agree
+/// to. An OpenClaw server takes it without a word.
+bool asksFirst(Machine machine) => machine.kind != MachineKind.openClaw;
+
 /// Gives [chat] another model. Some machines ask first, for example about one
 /// that costs a lot, and the user sees that question on [page].
 ///

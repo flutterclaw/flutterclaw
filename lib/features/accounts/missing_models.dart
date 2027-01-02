@@ -20,11 +20,11 @@ Future<SwappedModels?> swapMissingModels(
   String providerId,
 ) async {
   final accounts = phone.accounts;
-  final offered = [
-    for (final model in await accounts.modelsOf(providerId)) model.ref,
-  ];
-  if (offered.isEmpty) return null;
-  final next = offered.first;
+  final models = await accounts.modelsOf(providerId);
+  final offered = {for (final info in models) info.ref};
+  // One that trains on chats needs a yes, so nobody gets it here.
+  final next = models.where((info) => !info.trainsOnChats).firstOrNull?.ref;
+  if (next == null) return null;
   final gone = <ModelRef>{};
   bool isGone(ModelRef ref) =>
       ref.provider == providerId && !offered.contains(ref);

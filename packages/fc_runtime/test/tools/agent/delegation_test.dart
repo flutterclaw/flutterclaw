@@ -66,6 +66,20 @@ void main() {
     () => phone.transcript().contains('assistant: The gardener is done.'),
   );
 
+  test('a helper gets no model that trains on chats by itself', () async {
+    helperWrites();
+    delegate({'goal': 'Plan', 'model': 'fake/beam-contributor'});
+    await phone.ask('Ask a helper');
+    expect(
+      phone.transcript(),
+      contains(contains('only the user may choose it')),
+    );
+    expect(
+      phone.model.requests.map((request) => request.models.first.model),
+      everyElement(isNot('beam-contributor')),
+    );
+  });
+
   test('another agent does the task as itself, with another model', () async {
     helperWrites();
     delegate({'goal': 'Plan', 'agent': 'Gardener', 'model': 'fake/other'});

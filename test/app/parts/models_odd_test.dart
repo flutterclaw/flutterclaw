@@ -162,6 +162,53 @@ void main() {
     expect(chosen, isNull);
   });
 
+  ModelOption option(String id, String name, double price) => ModelOption(
+    id: 'opencode-go/$id',
+    name: name,
+    provider: 'opencode-go',
+    providerName: 'OpenCode Go',
+    price: (input: price, output: price),
+  );
+  final training = ModelMenu(
+    options: [
+      option('beam-contributor', 'Beam Contributor', 0),
+      option('glm-5.3', 'GLM-5.3', 0.5),
+      option('quiet', 'Quiet', 0),
+    ],
+    defaultId: 'opencode-go/glm-5.3',
+  );
+
+  test('a model that trains on chats is not recommended', () {
+    final shelf = ModelShelf.of(training);
+    List<String> names(List<ShelfModel> models) => [
+      for (final model in models) model.option.name,
+    ];
+    expect(names(shelf.picks()), ['GLM-5.3', 'Quiet']);
+    expect(names(ModelShelf.inOrder(shelf.all)).last, 'Beam Contributor');
+  });
+
+  testWidgets('whoever picks one that trains on chats agrees first', (
+    tester,
+  ) async {
+    await open(tester, training, modelId: 'opencode-go/glm-5.3');
+    expect(find.textContaining(shownWords.pickModelTrains), findsOneWidget);
+    await tester.tap(find.text('Beam Contributor'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(shownWords.pickModelTrainsText('Beam Contributor')),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(chosen, isNull);
+    await tester.tap(find.text('Beam Contributor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(shownWords.pickModelTrainsUse));
+    await tester.pumpAndSettle();
+    expect(chosen?.name, 'Beam Contributor');
+    expect(find.text('Open'), findsOneWidget);
+  });
+
   testWidgets('an account that goes leaves nobody on an empty page', (
     tester,
   ) async {

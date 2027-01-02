@@ -24,6 +24,10 @@ final class _Prices implements ModelCatalog {
       _blind => const ModelPrice(input: 0.01, output: 0.01),
       _cheap => const ModelPrice(input: 0.1, output: 0.2),
       _home => null,
+      _ when ref.model.endsWith('-contributor') => const ModelPrice(
+        input: 0,
+        output: 0,
+      ),
       _ => const ModelPrice(input: 1, output: 2),
     },
   );
@@ -97,6 +101,15 @@ void main() {
         'model': 'cheap',
         'stands_in_for': 'battery',
       });
+    });
+
+    test('not one that trains on chats', () async {
+      engine.models.defaultFallbacks = [
+        const ModelRef('fake', 'free-contributor'),
+        _cheap,
+      ];
+      await ask();
+      expect(sent().first, _cheap);
     });
 
     test('not for somebody who waits in the app', () async {

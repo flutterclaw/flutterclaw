@@ -1,10 +1,12 @@
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart' show ModelRef;
 
 import '../../api/agent.dart';
 import '../../api/principal.dart';
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../../services/commands/answering_agent.dart';
+import '../../services/models/consent.dart';
 import '../schema.dart';
 import '../text_window.dart';
 import '../tool_failure.dart';
@@ -80,8 +82,17 @@ final class AgentManageTool extends Tool
     'delete' => ToolRisk.control,
     // Who an agent is was written by the user; only they let it be replaced.
     'update' when arguments.text('persona') != null => ToolRisk.control,
+    // Nor does what an agent reads go to training without their word.
+    'create' || 'update' when _consent(arguments) != null => ToolRisk.control,
     _ => ToolRisk.write,
   };
+
+  /// What the user has to agree to about the model, or null.
+  String? _consent(JsonMap arguments) =>
+      switch (ModelRef.tryParse(arguments.text('model')?.trim() ?? '')) {
+        final model? => consentFor(_kernel.models.info(model), _kernel.say),
+        null => null,
+      };
 
   @override
   bool writesStandingText(JsonMap arguments, ToolContext context) =>
@@ -125,6 +136,7 @@ final class AgentManageTool extends Tool
           say('About: {text}', {'text': oneLine(about, 500)}),
         if (arguments.text('model') case final model?)
           say('Model: {model}', {'model': oneLine(model, 200)}),
+        ?_consent(arguments),
         if (arguments.text('persona') case final persona?)
           say('Personality: {text}', {
             'text': movedIn(persona, maxLength: 3000, say: say),

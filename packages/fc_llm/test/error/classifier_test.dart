@@ -35,6 +35,24 @@ void main() {
       LlmFailure.auth,
     ),
     (
+      'OpenCode, no plan',
+      403,
+      _openAi('OpenCode Go subscription required.', type: 'EntitlementError'),
+      LlmFailure.billing,
+    ),
+    (
+      'OpenCode, nothing left to pay with',
+      401,
+      _openAi('Insufficient balance', type: 'CreditsError'),
+      LlmFailure.billing,
+    ),
+    (
+      'OpenCode, wrong key',
+      401,
+      _openAi('Invalid API key.', type: 'AuthError'),
+      LlmFailure.auth,
+    ),
+    (
       'Claude, wrong key',
       401,
       _claude('authentication_error', 'invalid x-api-key'),

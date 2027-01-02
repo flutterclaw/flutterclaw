@@ -40,6 +40,7 @@ final class HermesModelProvider {
     this.capabilities = const {},
     this.visionModels = const {},
     this.modelFacts,
+    this.selectionWarnings = const {},
   });
 
   factory HermesModelProvider.fromJson(JsonMap json) => HermesModelProvider(
@@ -70,6 +71,12 @@ final class HermesModelProvider {
       },
       null => null,
     },
+    selectionWarnings: {
+      for (final e
+          in (json.object('selection_warnings') ?? const <String, Object?>{})
+              .entries)
+        if (e.value case final String text) e.key: text,
+    },
   );
 
   /// The id sent as `provider`.
@@ -93,4 +100,8 @@ final class HermesModelProvider {
   /// Name, size and price of each model that the provider lists, by model id.
   /// Only the phone says it; null from others.
   final Map<String, JsonMap>? modelFacts;
+
+  /// What a person has to agree to before a model is taken, by model id: that
+  /// its company trains on what they write.
+  final Map<String, String> selectionWarnings;
 }

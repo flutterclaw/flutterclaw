@@ -237,7 +237,7 @@ final class DelegateTaskTool extends Tool implements OpensAddresses {
             final minutes? => Duration(minutes: minutes),
             null => null,
           },
-          model: model == null ? null : requireModel(_kernel, model),
+          model: model == null ? null : requireHelperModel(_kernel, model),
           context: item.str('context') ?? '',
           images: [
             for (final source in item.strings('images').take(_maxImages))

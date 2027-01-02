@@ -992,7 +992,9 @@ empty balance, so a problem with the bill stays until an answer was paid.
 The first account that is connected brings the default model. `ProviderView.hasCredit` says whether one with a price will
 answer: OpenRouter tells at `/key` whether the account has ever bought credit (`is_free_tier`) and is asked after its
 sign-in as well, and where the check asks for a word, its bill tells. For an account without credit the default is a free
-model, if it has one. Nobody knows more than that: an account that has used up what it bought counts as one with credit,
+model, if it has one. A model that trains on chats (`ModelInfo.trainsOnChats`: its provider says so, or its id has the part
+`contributor`) is never chosen or recommended by the app, never stands in, and no agent gives it to a helper, whatever it costs;
+whoever picks one agrees to `consentFor` first. Nobody knows more about credit than that: an account that has used up what it bought counts as one with credit,
 no answer within five seconds is an unknown one, and nothing of it is stored.
 
 A sign-in ends when the browser comes back to an address on the phone. If it cannot,

@@ -33,6 +33,7 @@ final class ModelInfo {
     this.inputs = const {'text'},
     this.price,
     this.isEstimate = false,
+    this.isSaidToTrain = false,
     this.fileTypes,
   });
 
@@ -57,6 +58,13 @@ final class ModelInfo {
   /// True when the model is not in the catalog and the values are guesses.
   final bool isEstimate;
 
+  /// Whether its provider says that it trains on what people write.
+  final bool isSaidToTrain;
+
+  /// Whether the company behind it may keep what people write and train on it.
+  /// Nobody gets such a model without having agreed.
+  bool get trainsOnChats => isSaidToTrain || trainsByName(ref.model);
+
   /// MIME types that reach the model, with `video/*` for all of a kind. Null when
   /// nothing is known about its provider.
   final Set<String>? fileTypes;
@@ -71,6 +79,16 @@ final class ModelInfo {
 
   bool get supportsImages => inputs.contains('image');
 }
+
+/// Whether [id] names a model that is cheap or free because its company trains
+/// on what people write. Few lists say so, but such ids do. The price tells
+/// nothing: some of these cost money all the same.
+bool trainsByName(String id) => _contributor.hasMatch(id);
+
+final RegExp _contributor = RegExp(
+  r'(?:^|[-/])contributor(?:$|[-:])',
+  caseSensitive: false,
+);
 
 /// Looks up model data. Always answers: unknown models get safe estimates.
 abstract interface class ModelCatalog {

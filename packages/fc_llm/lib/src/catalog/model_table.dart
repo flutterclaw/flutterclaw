@@ -63,7 +63,8 @@ const Map<String, String> _inputLetters = {
 };
 
 /// Flags: `t` without temperature, `x` without tools, `e` for a context window
-/// that is only an estimate.
+/// that is only an estimate, `c` for one whose provider says that it trains on
+/// chats.
 ModelInfo? _decode(String provider, String line) {
   final cells = line.split('|');
   if (cells.length < 11) return null;
@@ -84,6 +85,7 @@ ModelInfo? _decode(String provider, String line) {
     supportsTemperature: !cells[5].contains('t'),
     supportsTools: !cells[5].contains('x'),
     isEstimate: cells[5].contains('e'),
+    isSaidToTrain: cells[5].contains('c'),
     inputs: {
       'text',
       for (final letter in cells[6].split('')) ?_inputLetters[letter],
@@ -117,6 +119,7 @@ String encodeModel(ModelInfo model) {
       if (!model.supportsTemperature) 't',
       if (!model.supportsTools) 'x',
       if (model.isEstimate) 'e',
+      if (model.isSaidToTrain) 'c',
     ].join(),
     [
       for (final MapEntry(key: letter, value: input) in _inputLetters.entries)

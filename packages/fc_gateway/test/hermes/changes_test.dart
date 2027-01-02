@@ -96,6 +96,29 @@ void main() {
     expect(lab.model.requests.last.models.first.model, 'other-model');
   });
 
+  test('a model that trains on chats needs a yes', () async {
+    const beam = {'model': 'beam-contributor', 'provider': 'fake'};
+    final asked = await lab.change(client, id, 'model', beam, now);
+    expect(asked['status'], 'confirmation_required');
+    expect(asked['confirm_message'], contains('train its models'));
+    String? model() => lab.phone.runtime.sessions.find(id)!.model?.model;
+    expect(model(), isNull);
+    // Only the yes to this question counts.
+    final other = await lab.change(client, id, 'model', {
+      ...beam,
+      'confirm': 'yes',
+    }, now);
+    expect(other['confirm'], asked['confirm']);
+    expect(model(), isNull);
+    final request = lab.mutation(id, 'model', {
+      ...beam,
+      'confirm': asked['confirm'],
+    }, now);
+    final receipt = await client.call('session.mutate', request);
+    expect(model(), 'beam-contributor');
+    expect(await client.call('session.mutate', request), receipt);
+  });
+
   test('another folder', () async {
     await lab.change(client, id, 'workspace', {'cwd': '/workspace/trip'}, now);
     final info = await client.call('session.info', {'session_id': id});

@@ -69,6 +69,9 @@ Future<JsonMap> providerRow(
           : runtime.say('Set it up in FlutterClaw on the phone.'));
   final isCurrent = provider.id == current?.provider;
   final ids = [for (final info in models) info.ref.model];
+  final consents = {
+    for (final info in models) info.ref.model: ?consentFor(info, runtime.say),
+  };
   if (isCurrent && !ids.contains(current!.model)) ids.insert(0, current.model);
   return {
     'slug': provider.id,
@@ -106,6 +109,9 @@ Future<JsonMap> providerRow(
           },
         },
     },
+    // What a client asks before it takes the model for a new chat. For a chat
+    // that is there, `session.mutate` asks.
+    if (consents.isNotEmpty) 'selection_warnings': consents,
     if (provider.isCustom) 'api_url': providerAddress(provider),
     'warning': ?warning,
   };

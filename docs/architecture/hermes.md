@@ -103,6 +103,9 @@ otherwise.
   `execution_generation`, so that it can be sent again. A Desktop or web app that has not declared
   `control_refusal_generation`, and a client that takes requests and has not said who it is, do not get the number:
   older builds take it for the turn they show and then miss its start.
+- **Models that train on chats.** As in Hermes, `selection_warnings` of a provider has the question for each of them, which a
+  client asks for a new chat. `session.mutate` answers `confirmation_required` with a `confirm` to send back, and
+  `profiles.configure` and `/api/model/set` answer `confirm_required` until `confirm_expensive_model` comes along.
 - **After a restart** no client can get the events it missed. A client that names a chat in
   `client.hello` whose events are gone is told `snapshot_required`, and gets `session.reclaimed`
   with the reason `lru_evict` as well. Desktop opens its chat again only after the second

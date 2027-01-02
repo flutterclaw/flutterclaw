@@ -167,6 +167,20 @@ void main() {
         'ui_meta_expected_revisions': {'color': 0},
       });
       expect(stale['ok'], isFalse);
+      const beam = {
+        'name': 'work',
+        'model': 'beam-contributor',
+        'provider': 'fake',
+      };
+      final asked = await catalog.call('profiles.configure', beam);
+      expect(asked['confirm_required'], isTrue);
+      expect(asked['confirm_message'], contains('train its models'));
+      expect(runtime().agents.find('work')!.model, isNull);
+      await catalog.call('profiles.configure', {
+        ...beam,
+        'confirm_expensive_model': true,
+      });
+      expect(runtime().agents.find('work')!.model?.model, 'beam-contributor');
       for (final params in [
         {'name': 'work'},
         {'name': 'default'},

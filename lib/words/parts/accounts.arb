@@ -339,6 +339,8 @@
   "@accountsServerKeyKept": {"description": "In an empty field for a key that is stored already: the user leaves the field empty to keep it"},
   "accountsServerMoved": "The new address replaces the old one, and your agents use it from now on. If a model is missing there, another one takes its place.",
   "accountsNeedsCredit": "If your account has no credit yet, add some before you start.",
+  "accountsNeedsPlan": "{company} says that your account has no active plan. Get one there before you start.",
+  "@accountsNeedsPlan": {"description": "Right after an account was connected. Plan: a subscription. company is an AI provider, such as “OpenCode Go”", "placeholders": {"company": {"type": "String"}}},
   "accountsNeedsCreditOrFree": "If your account has no credit yet, add some before you start, or use the free model below.",
   "accountsChoiceFree": "Free",
   "@accountsChoiceFree": {"description": "One of two to choose from, the other is accountsChoiceBetter: a model that costs nothing"},

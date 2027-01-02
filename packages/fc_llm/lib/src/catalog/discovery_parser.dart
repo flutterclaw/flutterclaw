@@ -23,6 +23,7 @@ final class ListedModel {
     this.supportsTemperature,
     this.inputs,
     this.price,
+    this.trainsOnChats,
   });
 
   final String id;
@@ -34,6 +35,7 @@ final class ListedModel {
   final bool? supportsTemperature;
   final Set<String>? inputs;
   final ModelPrice? price;
+  final bool? trainsOnChats;
 
   /// With what the server says elsewhere. Null leaves a value as it is, except
   /// for the context window, where the other place is the better one.
@@ -51,6 +53,7 @@ final class ListedModel {
     supportsTemperature: supportsTemperature,
     inputs: inputs ?? this.inputs,
     price: price,
+    trainsOnChats: trainsOnChats,
   );
 
   /// Fills the gaps with [known]. The result is an estimate only if both the
@@ -66,6 +69,7 @@ final class ListedModel {
     inputs: inputs ?? known.inputs,
     price: price ?? known.price,
     isEstimate: known.isEstimate && contextWindow == null,
+    isSaidToTrain: trainsOnChats ?? known.isSaidToTrain,
   );
 }
 
@@ -161,6 +165,7 @@ ListedModel? _read(JsonMap entry) {
     price: isOpenCode
         ? _openCodePrice(entry.object('cost')?.object('text'))
         : _price(entry.object('pricing')),
+    trainsOnChats: entry.object('go')?.boolean('training'),
   );
 }
 
