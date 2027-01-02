@@ -4,7 +4,6 @@ import 'package:logging/logging.dart';
 
 import '../adapter/channel_adapter.dart';
 import '../adapter/service_client.dart';
-import '../shared/markdown_split.dart';
 import 'discord_api.dart';
 import 'discord_sender.dart';
 import 'discord_writes.dart';
@@ -31,7 +30,7 @@ final class DiscordLive {
     String? current,
     required CancelToken cancel,
   }) async {
-    final parts = splitMarkdown(text, discordMessageLimit);
+    final parts = discordParts(text);
     if (parts.isEmpty) return current;
     // A longer answer is split when it is sent; the preview keeps the start.
     final content = parts.first;
@@ -143,7 +142,7 @@ final class DiscordLive {
       throw const ChannelProblem.passing('Too many buttons for Discord');
     }
     final channel = target.threadId ?? target.chatId;
-    final parts = splitMarkdown(text, discordMessageLimit);
+    final parts = discordParts(text);
     final question = parts.isEmpty ? '?' : parts.removeLast();
     final rows = [
       for (var from = 0; from < buttons.length; from += _perRow)
@@ -191,7 +190,7 @@ final class DiscordLive {
     String text, {
     required CancelToken cancel,
   }) async {
-    final parts = splitMarkdown(text, discordMessageLimit);
+    final parts = discordParts(text);
     final isClosed = await _asProblem(
       () => _writes.edit(
         target.threadId ?? target.chatId,

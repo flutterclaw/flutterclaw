@@ -1,7 +1,6 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
-import '../shared/markdown_split.dart';
 import '../shared/send_trouble.dart';
 import '../shared/signs.dart';
 import 'discord_sender.dart';
@@ -31,7 +30,7 @@ final class DiscordChanges {
         case MessageAct.react:
           return await _react(channel, change, cancel);
         case MessageAct.edit:
-          final parts = splitMarkdown(message.text, discordMessageLimit);
+          final parts = discordParts(message.text);
           if (parts.length != 1) {
             return SendRefused(
               (parts.isEmpty ? SendTrouble.empty : SendTrouble.tooLongForOne)

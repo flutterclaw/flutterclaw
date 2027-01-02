@@ -298,6 +298,19 @@ void main() {
     expect(discord.posts('42'), hasLength(2), reason: 'preview and the rest');
   });
 
+  test('a table, which Discord does not draw, is text everywhere', () async {
+    const table = '| Hotel | Price |\n|---|---:|\n| Sol | 95<br>quiet |';
+    const drawn = '```\nHotel | Price\n------+---------\nSol   | 95 quiet\n```';
+    final cancel = CancelToken();
+    final id = await adapter.showPreview(target, table, cancel: cancel);
+    expect(discord.posts('42').single.json['content'], drawn);
+    await send(table);
+    expect(discord.posts('42').last.json['content'], drawn);
+    await send('$table\n\nDone', preview: id);
+    final edits = discord.calls('PATCH', '/api/channels/42/messages/$id');
+    expect(edits.last.json['content'], '$drawn\n\nDone');
+  });
+
   test('a preview that stays behind does not spoil a sent file', () async {
     discord.rest = (request) => request.method == 'DELETE'
         ? const Answer({'message': 'no'}, status: 500)

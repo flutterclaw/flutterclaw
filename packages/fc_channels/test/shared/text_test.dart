@@ -115,6 +115,18 @@ void main() {
       expect(spans(rich), ['pre:${rich.text}']);
     });
 
+    test('a line break of HTML breaks the line, but not in code', () {
+      for (final tag in ['<br>', '<br/>', '<BR />', '<br>\n']) {
+        expect(parseMarkdown('**Mon**${tag}Tue').text, 'Mon\nTue');
+      }
+      expect(parseMarkdown(r'`a<br>b` \<br>').text, 'a<br>b <br>');
+      expect(parseMarkdown('a<br>\n\n<br>\n\nb').text, 'a\n\nb');
+      expect(
+        parseMarkdown('| a | b |\n|---|---|\n| 5 €<br>a month | 2 |').text,
+        'a           | b\n------------+--\n5 € a month | 2',
+      );
+    });
+
     test('a link with parentheses and a title', () {
       final rich = parseMarkdown('[wiki](https://e.test/A_(b) "Title")');
       expect(rich.text, 'wiki');
@@ -211,6 +223,7 @@ void main() {
       '\t',
       '👨‍👩‍👧',
       '👍🏽',
+      '<br>',
       'e\u0301', 'שלום', '\u202e', '\r\n',
     ];
     final random = Random(42);
@@ -279,6 +292,7 @@ void main() {
       '~~a~~',
       'http://.',
       '<http://a',
+      'a<br>',
       '```\n',
       '**a _b_ `c`** ',
       'word ',

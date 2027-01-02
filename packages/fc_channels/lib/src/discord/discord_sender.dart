@@ -6,6 +6,7 @@ import 'package:logging/logging.dart';
 
 import '../adapter/service_client.dart';
 import '../shared/later_part.dart';
+import '../shared/markdown.dart';
 import '../shared/markdown_split.dart';
 import '../shared/send_trouble.dart';
 import 'discord_writes.dart';
@@ -13,7 +14,12 @@ import 'discord_writes.dart';
 final _log = Logger('fc.channels.discord');
 
 /// Longest content of one message.
-const discordMessageLimit = 2000;
+const _messageLimit = 2000;
+
+/// The messages that [text] becomes. Drafts, answers and corrections all go
+/// through here, so that they look the same.
+List<String> discordParts(String text) =>
+    splitMarkdown(withoutTables(text), _messageLimit);
 
 /// Turns an answer into messages: splits the text, attaches the files and
 /// reports what became of it.
@@ -40,9 +46,8 @@ final class DiscordSender {
         notes.isEmpty ? SendTrouble.empty.words(_phrases()) : notes.join('\n'),
       );
     }
-    final chunks = splitMarkdown(
+    final chunks = discordParts(
       [message.text.trimRight(), ...notes].join('\n\n').trimLeft(),
-      discordMessageLimit,
     );
     final groups = _group(files);
     // Files travel with the last text, unless that takes the place of the

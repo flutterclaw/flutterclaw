@@ -62,6 +62,11 @@ RichText parseInlineMarkdown(String source, {int depth = 0}) {
       flush();
       items.add(_Chunk(_linkText(match[1]!, match[1]!, 3)));
       i = match.end;
+    } else if (char == '<' && _break.matchAsPrefix(source, i) != null) {
+      final match = _break.matchAsPrefix(source, i)!;
+      // At either end there is nothing to keep apart.
+      if (i > 0 && match.end < source.length) literal.write('\n');
+      i = match.end;
     } else if (char == 'h' && _bareUrl.matchAsPrefix(source, i) != null) {
       // Underscores and asterisks of an address are not formatting.
       final match = _bareUrl.matchAsPrefix(source, i)!;
@@ -86,9 +91,34 @@ RichText parseInlineMarkdown(String source, {int depth = 0}) {
   return _render(items);
 }
 
+/// [source] with [by] in place of each `<br>` that is not code.
+String replaceBreaks(String source, String by) {
+  if (!source.contains(_break)) return source;
+  final out = StringBuffer();
+  var i = 0;
+  while (i < source.length) {
+    var end = i + 1;
+    if (source[i] == r'\' && end < source.length) {
+      end++;
+    } else if (source[i] == '`') {
+      final run = _runLength(source, i);
+      final close = _closingBackticks(source, i + run, run);
+      end = (close ?? i) + run;
+    } else if (_break.matchAsPrefix(source, i) case final match?) {
+      if (i > 0 && match.end < source.length) out.write(by);
+      i = match.end;
+      continue;
+    }
+    out.write(source.substring(i, end));
+    i = end;
+  }
+  return out.toString();
+}
+
 final _punctuation = RegExp(r'[!-/:-@\[-`{-~]');
 final _wordChar = RegExp(r'[\p{L}\p{N}]', unicode: true);
 final _angleLink = RegExp(r'<((?:https?://|mailto:)[^\s<>]+)>');
+final _break = RegExp(r'<br[ \t]*/?>[ \t]*\n?', caseSensitive: false);
 final _bareUrl = RegExp(r'https?://[^\s<>`\]\)]+[^\s<>`\]\)*_~|.,;:!?]');
 
 int _runLength(String source, int start) {
