@@ -44,7 +44,7 @@ beginning, or a part of it.
 | `keyboard up`, `keyboard down` | Android: waits for the keyboard, which must not cover the field, or until it is gone |
 | `type <text>` | Android: waits for the keyboard, and presses its keys, which go to whatever window has them |
 | `back` | Goes back the way of the system |
-| `drag up [name]`, `drag down [name]` | Moves the finger, beginning in the lower half, above the keyboard, or at something |
+| `drag up [name]`, `drag down [name]` | Moves the finger, beginning in the lower half, above the keyboard, or at something. In a wide window the next step goes on looking in that list |
 | `turn landscape`, `turn portrait` | Turns the device |
 | `leave`, `return`, `kill` | Goes to the home screen, comes back, ends the process |
 | `link <address>` | Opens a link from outside |

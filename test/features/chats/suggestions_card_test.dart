@@ -3,8 +3,10 @@ import 'package:fc_phone/fc_phone.dart' show PermissionState, PhoneAbility;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/notices.dart' show NoticePermission;
+import 'package:flutterclaw/features/chats/chat_row.dart';
 import 'package:flutterclaw/features/chats/suggestions_card.dart';
-import 'package:flutterclaw/local/this_phone.dart' show ChannelView;
+import 'package:flutterclaw/local/this_phone.dart'
+    show ChannelView, PhoneReady, PhoneStarting;
 
 import '../../support/app_harness.dart';
 
@@ -120,6 +122,67 @@ void main() {
     final app = fresh()..thisPhone.accounts.all.value = const [];
     await show(tester, app);
     expect(card(notices), findsNothing);
+  });
+
+  testWidgets('is there from the first frame on, and moves no chat later', (
+    tester,
+  ) async {
+    final before = fresh();
+    await show(tester, before);
+    expect(before.preferences.suggestions.value, 'messengers apps notices');
+    expect(before.preferences.suggestionsFor.value, 'Molty');
+
+    // The next start: the chats are known at once, the phone itself is not.
+    final ready = fresh().thisPhone;
+    final app = TestApp(
+      thisPhone: FakeThisPhone(state: const PhoneStarting()),
+      preferences: const {
+        'welcomed': true,
+        'news.server': true,
+        'chats.suggestions': 'messengers apps notices',
+        'chats.suggestionsFor': 'Molty',
+      },
+    )..fillWithSamples();
+    app.thisPhone
+      ..state.value = const PhoneStarting()
+      ..accounts.all.value = const []
+      ..agents.all.value = const []
+      ..channels.all.value = const [];
+    app.notices.permission.value = NoticePermission.notAsked;
+    app.phone.setPermission(PhoneAbility.screen, PermissionState.denied);
+    await show(tester, app);
+    expect(card('Get more from Molty'), findsOne);
+    final chat = find.byType(ChatRow).first;
+    final place = tester.getTopLeft(chat);
+
+    app.thisPhone
+      ..state.value = const PhoneReady()
+      ..agents.all.value = ready.agents.all.value;
+    await tester.rest();
+    expect(tester.getTopLeft(chat), place);
+    app.thisPhone.accounts.all.value = ready.accounts.all.value;
+    await tester.rest();
+    expect(tester.getTopLeft(chat), place);
+    app.thisPhone.channels.all.value = ready.channels.all.value;
+    await tester.rest();
+    expect(tester.getTopLeft(chat), place);
+    expect(card(messengers), findsOne);
+  });
+
+  testWidgets('forgets what was done while the app was closed', (tester) async {
+    final app = TestApp(
+      preferences: const {
+        'welcomed': true,
+        'news.server': true,
+        'chats.suggestions': 'messengers notices',
+        'chats.suggestionsFor': 'Molty',
+      },
+      isAndroid: false,
+    )..fillWithSamples();
+    app.notices.permission.value = NoticePermission.granted;
+    await show(tester, app);
+    expect(find.text('Get more from Molty'), findsNothing);
+    expect(app.preferences.suggestions.value, isNull);
   });
 
   testWidgets('keeps to one row where there is little room', (tester) async {

@@ -124,6 +124,12 @@ final class Preferences {
     false,
   );
 
+  /// What that card offered last, by name, and for which agent. With it the card
+  /// is there from the first frame on: one that comes while somebody reaches for
+  /// a chat would put itself under their finger.
+  late final Preference<String?> suggestions = _text('chats.suggestions');
+  late final Preference<String?> suggestionsFor = _text('chats.suggestionsFor');
+
   /// When the user was asked to let the app work in the background, in
   /// milliseconds. Null when they were not, or may be asked again.
   late final Preference<String?> askedToStayOn = _text('boot.askedToStayOn');
