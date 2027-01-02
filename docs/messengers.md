@@ -260,6 +260,9 @@ notification. Open the app and tap **Open the page**. That works for five minute
   **Connect**, **Advanced**, keeps the app open on an iPhone or iPad that stays on a charger, so that iOS leaves it alone.
 - **Both**: **Answer all the time** on the page **Connect**, and **Only while charging** under **Advanced** there, decide whether it does this.
 
+What arrives together after the phone was away is answered together. In a direct chat your agent knows when each message was written,
+so "in 20 minutes" counts from then.
+
 ## What goes wrong
 
 | What you see | What to do |

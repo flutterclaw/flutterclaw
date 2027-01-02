@@ -1,6 +1,7 @@
 import '../api/principal.dart';
 import '../api/prompt.dart';
 import '../kernel/kernel.dart';
+import '../services/shared/text.dart';
 import '../store/admission_store.dart';
 import 'subagent_report.dart';
 import 'subagent_tasks.dart';
@@ -44,12 +45,7 @@ ClaimedPrompt withWhatFollows(Kernel kernel, ClaimedPrompt claim) {
         if (prompt.text.trim().isNotEmpty) prompt.text,
     ].join('\n\n'),
     attachments: [for (final prompt in prompts) ...prompt.attachments],
-    // Mostly the same facts about who writes.
-    context: {
-      for (final prompt in prompts)
-        if (prompt.context?.trim() case final context? when context.isNotEmpty)
-          context,
-    }.join('\n\n'),
+    context: _contextOf(prompts),
     last: prompts.last,
   );
 }
@@ -90,6 +86,24 @@ ClaimedPrompt _withOtherReports(Kernel kernel, ClaimedPrompt claim) {
           last: reports.last,
         );
 }
+
+/// What the model has to know about [prompts]. Mostly it is the same: who writes.
+/// Otherwise each part is named with what belongs to it, such as the question
+/// that it answers: all the texts stand together behind this.
+String _contextOf(List<PromptSubmission> prompts) {
+  final contexts = [for (final prompt in prompts) prompt.context?.trim() ?? ''];
+  if (contexts.toSet().length == 1) return contexts.first;
+  return [
+    for (final (index, context) in contexts.indexed)
+      if (context.isNotEmpty && (index == 0 || context != contexts[index - 1]))
+        'About part ${index + 1} of ${prompts.length}, '
+            '${_beginningOf(prompts[index].text)}:\n$context',
+  ].join('\n\n');
+}
+
+String _beginningOf(String text) => text.trim().isEmpty
+    ? 'which has no text'
+    : 'which begins with "${shorten(oneLine(text), 60)}"';
 
 /// [claim], which goes on, with the [request] that is stored in its turn. The
 /// prompt itself holds only the first of the messages that were put together,

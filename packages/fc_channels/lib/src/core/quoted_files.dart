@@ -27,7 +27,13 @@ final class QuotedFileNotes {
   final List<String> missing;
 }
 
-typedef FetchedQuote = ({List<Attachment> attachments, QuotedFileNotes notes});
+/// The notes are kept by the id of the message that is answered.
+typedef FetchedQuotes = ({
+  List<Attachment> attachments,
+  Map<String, QuotedFileNotes> notes,
+});
+
+typedef _FetchedQuote = ({List<Attachment> attachments, QuotedFileNotes notes});
 
 /// Gets the files of a message that somebody replies to, because "What is
 /// this?" is a question about them.
@@ -41,21 +47,40 @@ final class QuotedFiles {
   final FileIntake _files;
   final String _channel;
 
-  /// The files of [quoted], which [messages] answer in the conversation with the
-  /// agent [agentId]. Call it only when their sender was accepted. Throws a
-  /// [CancelledException] when [cancel] fires.
-  Future<FetchedQuote> fetch(
-    QuotedMessage? quoted, {
+  /// The files of what [messages], which become one prompt, answer in the
+  /// conversation with the agent [agentId]. Call it only when their sender was
+  /// accepted. Throws a [CancelledException] when [cancel] fires.
+  Future<FetchedQuotes> fetch(
+    List<MessageReceived> messages, {
+    required String agentId,
+    required CancelToken cancel,
+  }) async {
+    final attachments = <Attachment>[];
+    final notes = <String, QuotedFileNotes>{};
+    for (final MessageReceived(:quoted) in messages) {
+      if (quoted == null ||
+          quoted.files.isEmpty ||
+          notes.containsKey(quoted.id)) {
+        continue;
+      }
+      final fetched = await _fetch(
+        quoted,
+        messages: messages,
+        agentId: agentId,
+        cancel: cancel,
+      );
+      attachments.addAll(fetched.attachments);
+      notes[quoted.id] = fetched.notes;
+    }
+    return (attachments: attachments, notes: notes);
+  }
+
+  Future<_FetchedQuote> _fetch(
+    QuotedMessage quoted, {
     required List<MessageReceived> messages,
     required String agentId,
     required CancelToken cancel,
   }) async {
-    if (quoted == null || quoted.files.isEmpty) {
-      return (
-        attachments: const <Attachment>[],
-        notes: const QuotedFileNotes(),
-      );
-    }
     final present =
         messages.any(
           (message) =>

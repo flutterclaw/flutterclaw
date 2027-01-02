@@ -11,10 +11,6 @@ import 'quoted_files.dart';
 import 'thread_context.dart';
 import 'turn_watch.dart';
 
-/// The message that [messages], which become one prompt, answer.
-QuotedMessage? quotedIn(List<MessageReceived> messages) =>
-    messages.map((message) => message.quoted).nonNulls.firstOrNull;
-
 /// Hands accepted messages to the agent.
 final class PromptDesk {
   PromptDesk(
@@ -26,6 +22,7 @@ final class PromptDesk {
     required this._watch,
     required this.overheard,
     required this._threads,
+    required this._clock,
     required this._onAccepted,
   });
 
@@ -37,6 +34,7 @@ final class PromptDesk {
   final TurnWatch _watch;
   final Overheard overheard;
   final ThreadReader _threads;
+  final Clock _clock;
 
   /// Hears of each message whose prompt is on disk.
   final void Function(DeliveryTarget target, String messageId) _onAccepted;
@@ -83,7 +81,8 @@ final class PromptDesk {
   /// When this completes, the prompt is on disk.
   ///
   /// With [mayCorrect] the agent reads them before its next step if it works for
-  /// this person here. See [PromptService.correct].
+  /// this person here. See [PromptService.correct]. Not if they are late: a note
+  /// cannot say so.
   ///
   /// The messages are noted as parts of the prompt before that, so none of them
   /// can come back as a prompt of its own. The id names all of them: when the
@@ -99,11 +98,12 @@ final class PromptDesk {
     String? displayText,
     List<Attachment> attachments = const [],
     List<String> missingFiles = const [],
-    QuotedFileNotes quotedFiles = const QuotedFileNotes(),
+    Map<String, QuotedFileNotes> quotedFiles = const {},
     bool isWrittenToOwner = false,
     CancelToken? cancel,
     bool mayCorrect = false,
   }) async {
+    final now = _clock.now();
     final last = messages.last;
     final isGroup = last.chat.kind == ChatKind.group;
     final target = targetFor(last);
@@ -162,8 +162,9 @@ final class PromptDesk {
         attachments: attachments,
         context: promptFacts(
           channelName: channelName,
-          message: last,
-          quoted: quotedIn(messages),
+          messages: messages,
+          now: now,
+          timeZone: _runtime.host.status.timeZone,
           quotedFiles: quotedFiles,
           forwarded: forwarded,
           thread: thread,
@@ -180,7 +181,9 @@ final class PromptDesk {
         authorName: isGroup ? shortLabel(last.sender) : null,
         deliver: target,
       );
-      if (mayCorrect && await _runtime.prompts.correct(prompt, by: by)) {
+      if (mayCorrect &&
+          !messages.any((message) => isLate(message, now)) &&
+          await _runtime.prompts.correct(prompt, by: by)) {
         // A note leaves no prompt behind by which it could be found for ever.
         messages.forEach(markHandled);
       } else {

@@ -116,6 +116,7 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
         _env.outlets,
         mayWrite: (chat, sender) => mayWriteIn(chat, sender, config.rules),
       ),
+      clock: _env.clock,
       onAccepted: (target, messageId) {
         if (config.rules.showsProgress) {
           unawaited(_env.outlets.markSeen(target, messageId));

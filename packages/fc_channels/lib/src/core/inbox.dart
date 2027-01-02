@@ -474,8 +474,7 @@ final class Inbox {
           : await _files.fetch(files, cancel: downloads);
       // After those of the sender, which are what they ask about first.
       final quoted = await _quotedFiles.fetch(
-        quotedIn(left),
-        messages: left,
+        left,
         agentId: agent.id,
         cancel: downloads,
       );

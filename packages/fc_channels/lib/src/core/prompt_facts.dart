@@ -1,4 +1,5 @@
-import 'package:fc_runtime/fc_runtime.dart' show wrapUntrusted;
+import 'package:fc_runtime/fc_runtime.dart'
+    show findZone, wallClock, wrapUntrusted;
 
 import '../adapter/channel_event.dart';
 import 'quoted_files.dart';
@@ -10,10 +11,23 @@ typedef OverheardMessage = ({String author, String text});
 
 const int _quoteLength = 2000;
 const int _overheardLength = 500;
+const int _beginningLength = 60;
 
-/// What the model should know about a message besides its text: where it comes
-/// from, what it answers and with which files, what was forwarded with it, what
-/// was said before and which files are missing.
+/// How long a message may have been on its way before the agent has to know. The
+/// same time apart, two messages were not written together.
+const Duration _onItsWay = Duration(minutes: 10);
+
+/// Whether [message] was written so long before [now] that "in 20 minutes" in it
+/// means something else by now. In groups nobody counts on that, and what is
+/// older than an hour is not read there.
+bool isLate(MessageReceived message, DateTime now) =>
+    message.chat.kind != ChatKind.group &&
+    now.difference(message.at) > _onItsWay;
+
+/// What the model should know about [messages], which become one prompt, besides
+/// their text: where they come from, what each of them answers and with which
+/// files, when it was written if that was not [now], what was forwarded with
+/// them, what was said before and which files are missing.
 ///
 /// What others than the sender wrote goes into the block the runtime uses for
 /// text of strangers, which makes the agent ask before it acts on it. In a group
@@ -21,12 +35,15 @@ const int _overheardLength = 500;
 /// the owner has let in is worth as much as the message itself.
 ///
 /// [isWrittenToOwner] says that somebody else wrote to the account that the owner
-/// uses themselves. [isFollowUp] says that nothing in it shows whom it is meant for.
+/// uses themselves. [isFollowUp] says that nothing in it shows whom it is meant
+/// for. [quotedFiles] has the files of each message that is answered, by its id.
+/// [timeZone] is where the owner is.
 String promptFacts({
   required String channelName,
-  required MessageReceived message,
-  QuotedMessage? quoted,
-  QuotedFileNotes quotedFiles = const QuotedFileNotes(),
+  required List<MessageReceived> messages,
+  required DateTime now,
+  String? timeZone,
+  Map<String, QuotedFileNotes> quotedFiles = const {},
   List<ForwardedMessage> forwarded = const [],
   ThreadContext? thread,
   List<OverheardMessage> overheard = const [],
@@ -34,37 +51,10 @@ String promptFacts({
   bool isWrittenToOwner = false,
   bool isFollowUp = false,
 }) {
-  final MessageReceived(:chat, :sender) = message;
+  final MessageReceived(:chat, :sender) = messages.last;
   final isGroup = chat.kind == ChatKind.group;
   final isByOthers = chat.kind != ChatKind.direct;
-  final quotedText = quoted?.text.trim() ?? '';
-  final quote = quoted == null
-      ? null
-      : [
-          if (quoted.isOurs)
-            'It answers a message of yours'
-          else if (quoted.isBySender)
-            'It answers an earlier message of the same person'
-          else
-            'It answers a message of '
-                '${_line(quoted.authorName ?? 'somebody')}',
-          if (quotedText.isEmpty)
-            '.'
-          else
-            ':\n${_indent(shorten(quotedText, _quoteLength))}',
-          for (final (what, files) in [
-            (
-              'attached to this message, after those of the sender',
-              quotedFiles.attached,
-            ),
-            ('in this conversation already', quotedFiles.present),
-            ('not here', quotedFiles.missing),
-          ])
-            if (files.isNotEmpty)
-              '\nFiles of the message it answers, which are $what:\n'
-                  '${files.map((file) => '  ${oneLine(file)}').join('\n')}',
-        ].join();
-  final isQuoteTrusted = quoted == null || quoted.isOurs || quoted.isBySender;
+  final quotes = _quotesOf(messages, quotedFiles);
   final missing = missingFiles.isEmpty
       ? null
       : [
@@ -78,11 +68,14 @@ String promptFacts({
       '${isGroup ? 'Group' : 'Chat'}: ${_line(title)}',
     ?inThread.bySender,
     if (forwarded.isEmpty) ?missing,
-    if (isQuoteTrusted) ?quote,
+    for (final (:isTrusted, :text) in quotes)
+      if (isTrusted) text,
+    ..._timesOf(messages, now: now, timeZone: timeZone),
   ];
   final byOthers = [
     ?inThread.byOthers,
-    if (!isQuoteTrusted) ?quote,
+    for (final (:isTrusted, :text) in quotes)
+      if (!isTrusted) text,
     for (final ForwardedMessage(:text, :authorName) in forwarded)
       [
         'The sender forwarded a message of ',
@@ -120,6 +113,109 @@ String promptFacts({
     if (untrusted.isNotEmpty)
       wrapUntrusted(untrusted.join('\n'), source: channelName),
   ].join('\n');
+}
+
+/// What the [messages] answer. Each answer is named with its question: two of
+/// them can say "Yes", and to different ones.
+List<({bool isTrusted, String text})> _quotesOf(
+  List<MessageReceived> messages,
+  Map<String, QuotedFileNotes> files,
+) {
+  final quotes = <({bool isTrusted, String text})>[];
+  QuotedMessage? last;
+  for (final (index, message) in messages.indexed) {
+    final quoted = message.quoted;
+    // The photos of an album all answer the same.
+    if (quoted == null || quoted.id == last?.id && quoted.text == last?.text) {
+      continue;
+    }
+    last = quoted;
+    final text = quoted.text.trim();
+    quotes.add((
+      isTrusted: quoted.isOurs || quoted.isBySender,
+      text: [
+        _named(messages, index),
+        if (quoted.isOurs)
+          ' answers a message of yours'
+        else if (quoted.isBySender)
+          ' answers an earlier message of the same person'
+        else
+          ' answers a message of ${_line(quoted.authorName ?? 'somebody')}',
+        if (text.isEmpty) '.' else ':\n${_indent(shorten(text, _quoteLength))}',
+        ?_filesOf(files[quoted.id]),
+      ].join(),
+    ));
+  }
+  return quotes;
+}
+
+String? _filesOf(QuotedFileNotes? notes) => notes == null
+    ? null
+    : [
+        for (final (what, files) in [
+          (
+            'attached to this message, after those of the sender',
+            notes.attached,
+          ),
+          ('in this conversation already', notes.present),
+          ('not here', notes.missing),
+        ])
+          if (files.isNotEmpty)
+            '\nFiles of the message it answers, which are $what:\n'
+                '${files.map((file) => '  ${oneLine(file)}').join('\n')}',
+      ].join();
+
+/// When the [messages] were written, if one of them [isLate]. What was written
+/// together is told once.
+List<String> _timesOf(
+  List<MessageReceived> messages, {
+  required DateTime now,
+  required String? timeZone,
+}) {
+  if (!messages.any((message) => isLate(message, now))) return const [];
+  final zone = timeZone == null ? null : findZone(timeZone);
+  String two(int value) => value.toString().padLeft(2, '0');
+  final times = <String>[];
+  DateTime? told;
+  for (final (index, message) in messages.indexed) {
+    if (told != null && message.at.difference(told).abs() <= _onItsWay) {
+      continue;
+    }
+    told = message.at;
+    final at = zone == null ? told.toUtc() : wallClock(told, zone);
+    times.add(
+      [
+        _named(messages, index),
+        ' was written at ${two(at.hour)}:${two(at.minute)} on ${at.year}-',
+        '${two(at.month)}-${two(at.day)} (${zone == null ? 'UTC' : timeZone})',
+        if (isLate(message, now))
+          ', ${_span(now.difference(told))} before it reached you',
+        '.',
+      ].join(),
+    );
+  }
+  return [
+    ...times,
+    'Words such as "in 20 minutes" or "today" count from then, not from now.',
+  ];
+}
+
+String _span(Duration time) => switch ((time + _halfAnHour).inHours) {
+  _ when time.inMinutes < 90 => '${time.inMinutes} minutes',
+  final hours => '$hours hours',
+};
+
+const Duration _halfAnHour = Duration(minutes: 30);
+
+/// Begins a sentence about one of [messages], so that nobody can take it for
+/// another.
+String _named(List<MessageReceived> messages, int index) {
+  if (messages.length == 1) return 'It';
+  final text = oneLine(messages[index].text);
+  return text.isEmpty
+      ? 'Message ${index + 1}, which has no text,'
+      : 'Message ${index + 1}, which begins with '
+            '"${shorten(text, _beginningLength)}",';
 }
 
 String _nameOf(SenderRef sender) => [

@@ -181,6 +181,27 @@ void main() {
     expect(opened, ['photo.jpg']);
   });
 
+  test('each of several replies brings its own picture', () async {
+    final bench = await openWithLight();
+    await Future.wait([
+      for (final name in ['rose', 'fern'])
+        bench.channel.receive(
+          'Water this $name?',
+          quoted: QuotedMessage(
+            id: 'q-$name',
+            text: 'The $name',
+            isBySender: true,
+            files: [file('$name.jpg')],
+          ),
+        ),
+    ]);
+    await bench.sent(1);
+    expect(opened, ['rose.jpg', 'fern.jpg']);
+    final [_, rose, fern] = asked(bench).split(RegExp(r'\nMessage \d, which'));
+    expect(rose, allOf(contains('The rose'), contains('"rose.jpg"')));
+    expect(fern, allOf(contains('The fern'), contains('"fern.jpg"')));
+  });
+
   test('nothing is loaded for somebody who may not write', () async {
     final bench = await openWithLight();
     await bench.channel.receive(
