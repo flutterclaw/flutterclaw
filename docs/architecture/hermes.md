@@ -239,6 +239,9 @@ its words will be. This is how the app makes one chat of them. The code is in
   `status.update` are ours: the app says in its own words what a turn waits for. An empty
   `thinking.delta` ends the wait. A Hermes server has only a sentence, where the app looks
   for "retrying in … s" and for a limit.
+- **What a Hermes server asks.** A paid job (`spend`), a folder (`access`) and changes of files (`edit`, `edit_changes`) have cards
+  of their own kind; the changes are shown as a diff that our code makes. The `title` of a question stands among the words of
+  the machine and is never the title of the card.
 - **Files.** A client sees the workspace of an agent as `/workspace` and everything else of
   the app below `/phone`, in what the socket sends and over REST in chats and routines.
   `/api/fs` and `/api/files` serve the workspace under that name.

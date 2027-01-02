@@ -123,6 +123,84 @@ void main() {
     );
   });
 
+  test('something that costs money is called that', () {
+    for (final field in ['kind', 'approval_kind']) {
+      final ask = _ask({
+        field: 'spend',
+        'tool_name': 'terminal',
+        'command': 'Start a video of 8 seconds',
+        'description': 'It costs about 2.40 USD.',
+        'choices': ['once', 'deny'],
+      });
+      expect(ask.subject, ApprovalSubject.purchase, reason: field);
+      expect(ask.action, 'Start a video of 8 seconds');
+      expect(ask.explanation, 'It costs about 2.40 USD.');
+      expect(ask.choices, [ApprovalChoice.once, ApprovalChoice.deny]);
+    }
+  });
+
+  test('a folder is a matter of files, with the risk that is known', () {
+    final ask = _ask({
+      'kind': 'access',
+      'path': '/home/ana/letters',
+      'access': 'read_write',
+      'risk': 'It can change everything in there.',
+    });
+    expect(ask.subject, ApprovalSubject.file);
+    expect(ask.action, '/home/ana/letters');
+    expect(ask.reason, 'It can change everything in there.');
+  });
+
+  test('a question that names itself is told under that name', () {
+    final ask = _ask({
+      'command': 'calendar_server',
+      'title': 'Share your address?',
+      'description': 'The server asks for it.',
+    });
+    expect(ask.explanation, 'Share your address?\nThe server asks for it.');
+  });
+
+  group('a change of files', () {
+    test('of one file is shown as a change', () {
+      final ask = _ask({
+        'command': 'Edit notes.txt',
+        'edit': {
+          'path': 'notes.txt',
+          'old_text': '1\n2\n3\n4\n5\n6\n7\n8\n',
+          'new_text': '1\n2\n3\n4\nfive\n6\n7\n8\n',
+        },
+      });
+      expect(ask.subject, ApprovalSubject.file);
+      expect(ask.path, 'notes.txt');
+      expect(
+        ask.diff,
+        '--- a/notes.txt\n+++ b/notes.txt\n@@ -2,7 +2,7 @@\n'
+        ' 2\n 3\n 4\n-5\n+five\n 6\n 7\n 8\n',
+      );
+    });
+
+    test('of several shows each, new ones and empty ones as well', () {
+      final ask = _ask({
+        'command': 'Edit a.txt, b.txt',
+        'edit': {
+          'path': 'a.txt, b.txt',
+          'old_text': null,
+          'new_text': '*** Begin Patch',
+        },
+        'edit_changes': [
+          ['a.txt', null, 'new'],
+          ['b\n+b.txt', 'old', ''],
+        ],
+      });
+      expect(ask.path, 'a.txt, b.txt');
+      expect(
+        ask.diff,
+        '--- /dev/null\n+++ b/a.txt\n@@ -0,0 +1,1 @@\n+new\n'
+        '--- a/b⏎+b.txt\n+++ b/b⏎+b.txt\n@@ -1,1 +1,1 @@\n-old\n+\n',
+      );
+    });
+  });
+
   test('an empty content is kept, a missing one is unknown', () {
     expect(_ask({'command': 'x', 'tool_content': ''}).content, '');
     expect(_ask({'command': 'x', 'tool_content': 5}).content, isNull);

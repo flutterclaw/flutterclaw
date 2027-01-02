@@ -9,6 +9,7 @@ import '../../api/ask_bounds.dart';
 import '../../api/asks.dart';
 import '../../api/chat.dart';
 import '../../api/timeline.dart';
+import 'proposed_edit.dart';
 
 /// The card for [prompt] of the chat [chat]. Its id is the prompt id.
 Ask askOf(hermes.HermesPrompt prompt, ChatRef chat) => switch (prompt) {
@@ -18,8 +19,16 @@ Ask askOf(hermes.HermesPrompt prompt, ChatRef chat) => switch (prompt) {
 
 ApprovalAsk approvalAskOf(hermes.ApprovalPrompt prompt, ChatRef chat) {
   final raw = prompt.raw;
-  final path = prompt.diffPath ?? prompt.path;
-  final explanation = prompt.description;
+  final edit = prompt.diff == null ? proposedEditOf(raw) : null;
+  final diff = prompt.diff ?? edit?.diff;
+  final path = prompt.diffPath ?? prompt.path ?? edit?.path;
+  final description = prompt.description;
+  // Some questions have a name of their own. It is the machine that says it, so
+  // it does not become the title of the card.
+  final explanation = [
+    ?raw.text('title'),
+    if (description != prompt.command && description.isNotEmpty) description,
+  ].join('\n');
   // The gateway of this app says what "always" covers in a field of its own,
   // and repeats it in `why` for the clients of Hermes.
   final covers = raw.text('covers');
@@ -28,28 +37,26 @@ ApprovalAsk approvalAskOf(hermes.ApprovalPrompt prompt, ChatRef chat) {
     chat: chat,
     askedAt: prompt.createdAt,
     expiresAt: prompt.deadline,
-    subject: _subjectOf(prompt, path),
+    subject: _subjectOf(prompt, path, isChange: diff != null),
     toolName: prompt.toolName,
     toolAction: raw.text('tool_action'),
     action: boundedText(
       prompt.command.isNotEmpty
           ? prompt.command
-          : (prompt.label ?? prompt.host ?? path ?? explanation),
+          : (prompt.label ?? prompt.host ?? path ?? description),
     ),
     content: switch (raw.str('tool_content')) {
       final content? => boundedText(content),
       null => null,
     },
-    explanation: explanation.isEmpty || explanation == prompt.command
-        ? null
-        : boundedText(explanation),
+    explanation: explanation.isEmpty ? null : boundedText(explanation),
     recipients: boundedNames(prompt.effectRecipients),
     path: boundedName(path),
-    diff: boundedChange(prompt.diff),
+    diff: boundedChange(diff),
     site: boundedName(prompt.host),
     // `local` is the machine itself, which the card need not say.
     runsOn: prompt.runsOn == 'local' ? null : boundedName(prompt.runsOn),
-    reason: covers == null ? prompt.why : null,
+    reason: covers == null ? prompt.why ?? prompt.risk : null,
     canBeUndone: _canBeUndone(prompt),
     choices: [for (final choice in prompt.choices) _choiceOf(choice)],
     alwaysCovers: covers ?? raw.text('pattern'),
@@ -181,8 +188,17 @@ const Set<String> _commandTools = {
   'terminal', 'process', 'execute_code', 'exec', 'bash', 'shell', //
 };
 
-ApprovalSubject _subjectOf(hermes.ApprovalPrompt prompt, String? path) {
+ApprovalSubject _subjectOf(
+  hermes.ApprovalPrompt prompt,
+  String? path, {
+  required bool isChange,
+}) {
   final tool = prompt.toolName ?? '';
+  // The event form calls it `approval_kind`, the request form `kind`.
+  final kind = prompt.kind ?? prompt.raw.text('approval_kind');
+  if (const {'spend', 'purchase', 'payment'}.contains(kind)) {
+    return ApprovalSubject.purchase;
+  }
   if (const {'send', 'draft'}.contains(prompt.effectAction)) {
     return ApprovalSubject.message;
   }
@@ -191,15 +207,13 @@ ApprovalSubject _subjectOf(hermes.ApprovalPrompt prompt, String? path) {
       _phoneTools.contains(tool)) {
     return ApprovalSubject.phone;
   }
-  if (prompt.diff != null || prompt.effectAction == 'delete' && path != null) {
+  if (isChange || prompt.effectAction == 'delete' && path != null) {
     return ApprovalSubject.file;
   }
-  // The event form calls it `approval_kind`, the request form `kind`.
-  return switch (prompt.kind ?? prompt.raw.text('approval_kind')) {
+  return switch (kind) {
     'network' => ApprovalSubject.webRequest,
-    'schedule' || 'config' => ApprovalSubject.settings,
-    'file' || 'write' => ApprovalSubject.file,
-    'purchase' || 'payment' => ApprovalSubject.purchase,
+    'schedule' || 'schedule_edit' || 'config' => ApprovalSubject.settings,
+    'file' || 'write' || 'access' => ApprovalSubject.file,
     null || 'command'
         when prompt.command.isNotEmpty &&
             (tool.isEmpty || _commandTools.contains(tool)) =>
