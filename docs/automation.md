@@ -50,6 +50,14 @@ When the agent makes a small picture for you, up to 1 MB, it is inside the answe
 Of a larger picture, a recording or another file the answer has only the name. The file itself stays on the phone, in
 the chat with this answer.
 
+To send a photo along, put it into the message as base64. The picture may be up to about 7 MB.
+
+```sh
+printf '{"messages":[{"role":"user","content":[{"type":"text","text":"What is this?"},
+  {"type":"image_url","image_url":{"url":"data:image/jpeg;base64,%s"}}]}]}' "$(base64 < photo.jpg | tr -d '\n')" |
+  curl "$PHONE/v1/chat/completions" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d @-
+```
+
 Programs made for OpenAI take `http://192.168.1.20:8642/v1` as the address and the key as the API key.
 
 To keep one conversation going, send the same name in the header `X-Hermes-Session-Id`, such as `orders`. With

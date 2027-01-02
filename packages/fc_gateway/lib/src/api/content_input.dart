@@ -92,27 +92,38 @@ final class ContentInput {
 
   static InlineImage _image(Object? value, String param) {
     final url = value is String ? value : asJsonMap(value)?.str('url');
-    final match = url == null
-        ? null
-        : RegExp(r'^data:(image/[a-zA-Z0-9.+-]{1,40});base64,').firstMatch(url);
-    if (url != null && match != null) {
-      try {
-        final bytes = base64.decode(url.substring(match.end).trim());
-        if (bytes.isNotEmpty) {
-          return (mimeType: match[1]!.toLowerCase(), bytes: bytes);
-        }
-      } on FormatException {
-        // Refused below.
-      }
+    final match = url == null ? null : _dataUrl.firstMatch(url);
+    if (url == null || match == null) {
+      // Fetching an address a client names would let it reach, through the
+      // phone, what it cannot reach by itself.
+      throw _refused(
+        'This phone accepts images as data:image/... URLs only',
+        'invalid_image_url',
+        param,
+      );
     }
-    // Fetching an address a client names would let it reach, through the phone,
-    // what it cannot reach by itself.
+    try {
+      // Many encoders break the lines, and some leave out the padding.
+      final data = url.substring(match.end).trim().replaceAll(_lineBreaks, '');
+      final bytes = base64.decode(base64.normalize(data));
+      if (bytes.isNotEmpty) {
+        return (mimeType: match[1]!.toLowerCase(), bytes: bytes);
+      }
+    } on FormatException {
+      // Refused below.
+    }
     throw _refused(
-      'This phone accepts images as data:image/... URLs only',
+      'The data of this image is empty or not valid base64',
       'invalid_image_url',
       param,
     );
   }
+
+  static final RegExp _dataUrl = RegExp(
+    r'^\s*data:(image/[a-z0-9.+-]{1,40})(;[a-z0-9-]+=[^;,]*)*;base64,',
+    caseSensitive: false,
+  );
+  static final RegExp _lineBreaks = RegExp(r'[\r\n]+');
 
   static ApiError _refused(String message, String code, String param) =>
       ApiError(400, message, code: code, param: param);

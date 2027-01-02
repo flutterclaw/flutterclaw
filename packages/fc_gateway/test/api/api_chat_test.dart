@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
@@ -185,6 +186,68 @@ void main() {
     expect(stored.media.single.mimeType, 'image/png');
     final shown = await api.get('/api/sessions/$id/messages');
     expect(shown.text, isNot(contains(api.phone.directory.path)));
+  });
+
+  test('an image comes in however its data is written', () async {
+    final bytes = [
+      ...[137, 80, 78, 71, 13, 10, 26, 10],
+      for (var i = 0; i < 90; i++) 255 - i % 6,
+    ];
+    final plain = base64Encode(bytes);
+    String wrapped(String end) =>
+        plain.replaceAllMapped(RegExp('.{76}'), (line) => '${line[0]}$end');
+    expect(plain, allOf(endsWith('='), contains('/')));
+    for (final url in [
+      'data:image/png;base64,${wrapped('\n')}\n',
+      'data:image/png;base64,\r\n${wrapped('\r\n')}',
+      'data:image/png;base64,${plain.replaceAll('=', '')}',
+      'data:image/png;base64,${base64UrlEncode(bytes)}',
+      'Data:image/PNG;name=a.png;Base64,$plain',
+    ]) {
+      api.phone.model.says('A picture.');
+      final reply = await api.post(path(), {
+        'message': [
+          {
+            'type': 'image_url',
+            'image_url': {'url': url},
+          },
+        ],
+      });
+      expect(reply.status, 200, reason: '$url ${reply.text}');
+      final stored = api.phone.runtime.sessions
+          .messages(id, const MessageQuery(roles: {'user'}))
+          .messages
+          .last
+          .media
+          .single;
+      expect(stored.mimeType, 'image/png');
+      expect(File(stored.blob.path).readAsBytesSync(), bytes);
+    }
+  });
+
+  test('says what is wrong with an image', () async {
+    Future<String?> refusalOf(String url) async {
+      final reply = await api.post(path(), {
+        'message': [
+          {
+            'type': 'image_url',
+            'image_url': {'url': url},
+          },
+        ],
+      });
+      expect((reply.status, reply.code), (400, 'invalid_image_url'));
+      return reply.error.str('message');
+    }
+
+    const onlyData = 'This phone accepts images as data:image/... URLs only';
+    const broken = 'The data of this image is empty or not valid base64';
+    expect(await refusalOf('https://example.com/a.png'), onlyData);
+    expect(await refusalOf('data:text/html;base64,AAAA'), onlyData);
+    // Where a form has made a space of each plus sign, it is another picture.
+    for (final data in ['', 'AAA*', 'AAAAA', 'AA AA']) {
+      expect(await refusalOf('data:image/png;base64,$data'), broken);
+    }
+    expect(api.phone.model.requests, isEmpty);
   });
 
   test('refuses requests that are wrong', () async {
