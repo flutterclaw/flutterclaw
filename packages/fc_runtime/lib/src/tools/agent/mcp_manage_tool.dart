@@ -13,6 +13,7 @@ import '../schema.dart';
 import '../text_window.dart';
 import '../tool_failure.dart';
 import '../tool_traits.dart';
+import 'in_the_app.dart';
 import 'mcp_connecting.dart';
 
 /// `mcp_manage`: the services whose tools the agents use.
@@ -46,7 +47,8 @@ final class McpManageTool extends Tool
         'Connects the apps and services of the user, such as Notion, Todoist, '
         'Canva, GitHub or a shop, so that you can use them. Use it when they '
         'want something done in a service you have no tool for, or ask to '
-        'connect one. search finds the ready ones; connect gives the user a '
+        'connect one. Not for email, calendar, contacts or messengers: the '
+        'app has those itself. search finds the ready ones; connect gives the user a '
         'button to sign in to one, or to sign in again when a tool says so; '
         'list shows what is connected, with the tools; remove forgets one. For '
         'any other MCP server, connect takes its url, and add is for one '
@@ -187,22 +189,28 @@ final class McpManageTool extends Tool
         ),
       };
 
-  ToolActionSummary _connectCard(JsonMap arguments, Phrases say) =>
-      switch (_toConnect(arguments)) {
-        final server? => _connecting.card(server, say),
-        null => ToolActionSummary(
-          action: say('Connect: {name}', {
-            'name': oneLine(arguments.text('name') ?? '', 100),
-          }),
-          explanation: '',
-          facts: const ActionFacts(operation: 'connect'),
-          obstacle: _addressIn(arguments) == null
+  /// [ours] is for a name that means what the app does itself.
+  ToolActionSummary _connectCard(
+    JsonMap arguments,
+    Phrases say, {
+    String? ours,
+  }) => switch (_toConnect(arguments)) {
+    final server? => _connecting.card(server, say),
+    null => ToolActionSummary(
+      action: say('Connect: {name}', {
+        'name': oneLine(arguments.text('name') ?? '', 100),
+      }),
+      explanation: '',
+      facts: const ActionFacts(operation: 'connect'),
+      obstacle:
+          ours ??
+          (_addressIn(arguments) == null
               ? 'There is no ready service with this name. search lists them, '
                     'and url is for any other MCP server.'
               : 'There is already another server with this name. Take another '
-                    'name.',
-        ),
-      };
+                    'name.'),
+    ),
+  };
 
   static ToolActionSummary _card(
     JsonMap arguments,
@@ -241,6 +249,18 @@ final class McpManageTool extends Tool
   ) async {
     final say = context.say;
     final url = _addressIn(arguments);
+    if (_isConnect(arguments) && url == null && _toConnect(arguments) == null) {
+      final ours = InTheApp.answersTo(
+        arguments.text('name') ?? '',
+        context,
+        _kernel,
+      );
+      return _connectCard(
+        arguments,
+        say,
+        ours: ours.isEmpty ? null : ours.join('\n'),
+      );
+    }
     if (!_isAdd(arguments) || url == null) return describe(arguments, say);
     return _card(arguments, say, [await _offerOf(url, arguments, context)]);
   }

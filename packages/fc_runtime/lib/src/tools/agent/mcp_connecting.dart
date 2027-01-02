@@ -11,6 +11,7 @@ import '../net/host_kind.dart';
 import '../net/shown_address.dart';
 import '../text_window.dart';
 import '../tool_failure.dart';
+import 'in_the_app.dart';
 
 /// The part of `mcp_manage` that finds well-known services and lets the user
 /// sign in to them.
@@ -115,11 +116,10 @@ final class McpConnecting {
 
   ToolResult search(String words, ToolContext context) {
     final wanted = [
-      for (final word in words.toLowerCase().split(
-        RegExp(r'[^\p{L}\p{N}]+', unicode: true),
-      ))
+      for (final word in wordsIn(words))
         if (word.length > 2) word,
     ];
+    final ours = InTheApp.answersTo(words, context, _kernel);
     int points(Connector connector) {
       final name = '${connector.id} ${connector.title}'.toLowerCase();
       // From the beginning of a word, so that "art" does not find a cart.
@@ -127,7 +127,11 @@ final class McpConnecting {
       var points = 0;
       for (final word in wanted) {
         if (name.contains(word)) points += 3;
-        if (about.contains(' $word')) points++;
+        // What reaches everything is no reason to go past the app.
+        if (about.contains(' $word') &&
+            (ours.isEmpty || connector.kind != ConnectorKind.everything)) {
+          points++;
+        }
       }
       return points;
     }
@@ -139,24 +143,28 @@ final class McpConnecting {
     ]..sort((a, b) => b.$2.compareTo(a.$2));
     final servers = _kernel.mcp.servers;
     return ToolResult(
-      text: found.isEmpty
-          ? 'None of the ready ones fits. If the service has an MCP server of '
-                'its own, connect takes its address as url; its documentation '
-                'names it. Zapier (zapier) reaches thousands of other apps.'
-          : canonicalJson({
-              'connectors': [
-                for (final (connector, _) in found.take(_most))
-                  {
-                    'name': connector.id,
-                    'title': connector.title,
-                    'about': connector.about,
-                    'login': connector.login.name,
-                    if (servers.where(connector.isBehind).firstOrNull
-                        case final server?)
-                      'state': server.isEnabled ? server.state.name : 'off',
-                  },
-              ],
-            }),
+      text: [
+        ...ours,
+        if (found.isEmpty && ours.isEmpty)
+          'None of the ready ones fits. If the service has an MCP server of '
+              'its own, connect takes its address as url; its documentation '
+              'names it. Zapier (zapier) reaches thousands of other apps.'
+        else if (found.isNotEmpty)
+          canonicalJson({
+            'connectors': [
+              for (final (connector, _) in found.take(_most))
+                {
+                  'name': connector.id,
+                  'title': connector.title,
+                  'about': connector.about,
+                  'login': connector.login.name,
+                  if (servers.where(connector.isBehind).firstOrNull
+                      case final server?)
+                    'state': server.isEnabled ? server.state.name : 'off',
+                },
+            ],
+          }),
+      ].join('\n'),
       summary: context.say('Services found: {count}', {'count': found.length}),
     );
   }

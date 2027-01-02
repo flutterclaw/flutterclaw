@@ -689,6 +689,8 @@ server then offers to sign in again.
 
 An agent finds connectors with `mcp_manage` (`search`) and asks for one with `connect`. After the yes of the user the app
 opens the page of the service, and the tool waits for the end, so that the agent can go on with the task in the same turn.
+Email, calendar, contacts and messengers are no services: for these, both answer with the tool of the app or the page where
+the user sets it up (`in_the_app.dart`), and no other company is named.
 
 A server that is started by a command (`npx`, `uvx`, `python`) runs in the Linux of the phone
 (`McpProcess`, `McpSandbox`), and in the headless program where that allows commands. JSON-RPC goes

@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:fc_mail/testing.dart';
+
 import '../../mcp/fake_mcp_server.dart';
 import '../../mcp/fake_sign_in.dart';
 import '../support/chat_fixture.dart';
@@ -185,6 +187,74 @@ void main() {
     expect(await search(null), hasLength(connectors.length));
     expect(await search('bank account'), isEmpty);
     expect(fixture.gate.requests, isEmpty);
+  });
+
+  group('what the app does itself', () {
+    Future<void> gets(String wanted, List<Pattern> parts) async {
+      fixture.gate.requests.clear();
+      final found = await manage({'action': 'search', 'query': wanted});
+      final refused = await manage({'action': 'connect', 'name': wanted});
+      for (final result in [found, refused]) {
+        for (final part in parts) {
+          expect(result.text, contains(part), reason: wanted);
+        }
+        expect(
+          result.text.toLowerCase(),
+          isNot(anyOf(contains('zapier'), contains('no ready service'))),
+          reason: wanted,
+        );
+      }
+      expect(refused.wasExecuted, isFalse);
+      expect(fixture.gate.requests, isEmpty);
+    }
+
+    test('needs no service', () async {
+      for (final wanted in ['gmail', 'Outlook email', 'e-mail', 'yahoo']) {
+        await gets(wanted, ['**Connect** > **Email**']);
+      }
+      for (final wanted in ['whatsapp', 'Slack', 'telegram bot']) {
+        await gets(wanted, ['**Connect** > **Messengers**']);
+      }
+      for (final wanted in ['google calendar', 'phone contacts']) {
+        await gets(wanted, ['**Connect** > **What agents can use**']);
+      }
+    });
+
+    test('is done with its tool when that is there', () async {
+      final mails = await FakeMailServer.start(tearDown: addTearDown);
+      fixture = ToolFixture.create(network: mails.network);
+      chat = Chat(fixture)..says('Connect my email');
+      await fixture.kernel.mail.connect(
+        const MailSignUp(
+          address: 'me@example.com',
+          password: 'test-password',
+          name: 'Me',
+          imap: MailServer('imap.example.com', 993, startsPlain: false),
+          smtp: MailServer('smtp.example.com', 465, startsPlain: false),
+          user: 'me@example.com',
+        ),
+      );
+      await gets('gmail', ['use the tool email']);
+      fixture.agent = fixture.agent.copyWith(disabledToolsets: {'email'});
+      await gets('gmail', ['**What it can use**']);
+    });
+
+    test('hides no service with a similar name', () async {
+      Future<String> search(String query) async =>
+          (await manage({'action': 'search', 'query': query})).text;
+      for (final (query, name) in [
+        ('mailchimp', 'mailchimp'),
+        ('cal.com', 'cal'),
+      ]) {
+        final found = tryDecodeJsonObject(await search(query));
+        expect(found?.objects('connectors').first.str('name'), name);
+      }
+      // One that fits as well stands behind the answer.
+      final text = await search('newsletter email');
+      expect(text, startsWith('Email needs no service'));
+      expect(text, contains('"mailchimp"'));
+      expect(await search('zapier slack'), contains('"zapier"'));
+    });
   });
 
   test('the ready services are sound', () {
