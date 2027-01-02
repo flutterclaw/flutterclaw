@@ -123,6 +123,18 @@ void main() {
     expect(await sent(), hasLength(1));
   });
 
+  test('what a client sends by itself goes to nobody else', () async {
+    final (client, _) = await open();
+    final refused = await client.refusalOf('prompt.submit', {
+      'session_id': id,
+      'text': 'Greet her',
+      'submission_id': 'p1',
+      'automatic': true,
+      'deliver': true,
+    });
+    expect(refused.reason, 'permission_denied');
+  });
+
   test('only a client that may approve can send to others', () async {
     final onThisPhone = Caller.of(
       lab.guest(canApprove: true).client!,

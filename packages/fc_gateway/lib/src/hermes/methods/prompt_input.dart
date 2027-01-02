@@ -35,6 +35,9 @@ const Map<String, Param> promptOptions = {
   'model_override': Param.object,
   'clarify_batch': Param.flag,
   'observe_computer': Param.flag,
+  // The client sent it by itself, as a loop does. The phone names no client in
+  // a turn and keeps no presence, so that changes only what [_outsideOf] says.
+  'automatic': Param.flag,
   // Ours: the answer also goes to the messenger that the chat belongs to.
   'deliver': Param.flag,
 };
@@ -84,13 +87,17 @@ Future<PromptSubmission> readPrompt(
 ///
 /// Something is said to another person in the name of the owner, so it takes a
 /// client that may say yes to that: the app of the owner, or one that may
-/// approve. Nobody is asked again, because the user chose it for this message.
+/// approve. Nobody is asked again, because the user chose it for this message,
+/// which nobody did when the client sent it by itself.
 DeliveryTarget? _outsideOf(HermesCall call, SessionRecord session) {
   if (!call.flag('deliver')) return null;
   final by = call.principal;
   final isOfOwner = by.surface == Surface.app || by.surface == Surface.client;
   // An agent that operates the screen could type into a program on this phone.
-  if (!isOfOwner || !by.canApprove || by.isOnThisPhone) {
+  if (!isOfOwner ||
+      !by.canApprove ||
+      by.isOnThisPhone ||
+      call.flag('automatic')) {
     throw permissionDenied(field: 'deliver');
   }
   return outsideTarget(call.runtime, session) ??

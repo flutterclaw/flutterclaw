@@ -109,6 +109,7 @@ final class HermesHub {
         'reply_surface': true,
         'hud_origin': true,
         'replay_paging': true,
+        'automatic_turns': true,
       },
     },
   });
