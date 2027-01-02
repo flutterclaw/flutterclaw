@@ -14,6 +14,7 @@ import '../tool_failure.dart';
 import '../tool_traits.dart';
 import 'form_body.dart';
 import 'web_page.dart';
+import 'web_text.dart';
 
 /// `http_request`: calls to web services.
 final class HttpRequestTool extends Tool
@@ -327,18 +328,23 @@ final class HttpRequestTool extends Tool
     } on SafeHttpException catch (error) {
       throw _failed(error, arguments, url, answeredBy: response.url);
     }
+    final text = webText(
+      bytes,
+      type: response.mimeType,
+      charset: response.charset,
+    );
     final out = StringBuffer('HTTP ${response.status}\n');
     if (response.url != url) out.writeln('url: ${response.url}');
     _writeHeaders(response, out);
     if (bytes.isEmpty) {
       out.write('\n(no body)');
-    } else if (looksBinary(bytes)) {
+    } else if (text == null) {
       out.write(
         '\n(${formatBytes(bytes.length)} of binary data, not shown. '
         'web_download saves a file.)',
       );
     } else {
-      out.write('\n${decodeText(bytes, response.charset)}');
+      out.write('\n$text');
       if (wasCut) out.write('\n\n[The body is longer than 2 MB.]');
     }
     return ToolResult(

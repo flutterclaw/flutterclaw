@@ -628,6 +628,11 @@ has the `problem` for the settings page. Words for a service the user picked go 
 `web.search_fallback` allows DuckDuckGo, and words for an own SearXNG server never do. When a site answers 401, 403, 429,
 451 or 503, `web_extract` says that the page may open in the browser, if the agent has one.
 
+`webText` decodes what a server sends: the mark at the beginning counts more than the header, and that more than what the
+page says about itself. Text that says nothing is UTF-8 when most of it can be that. Otherwise `guessCharset` looks for
+Japanese, Korean, simplified Chinese or Russian, for files of the workspace too, and stays with Windows-1252 when it is not
+sure; `read_file` says that it guessed.
+
 `readPage` makes Markdown of the main part of a page. Menus, forms and boxes with a name such as `sidebar`, `share` or `comments`
 are left out, unless they hold the title, the article or more than half of the text. What a style hides is never shown; the
 result only says so when it is most of the page. The address of a link around a whole card stands at the heading of the card,

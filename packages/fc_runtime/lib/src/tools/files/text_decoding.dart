@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:fc_mail/fc_mail.dart' show decodeNamed;
+
+import 'charset_guess.dart';
 import 'content_type.dart';
-import 'documents/rich_text.dart' show westernCharacter;
 
 /// Text read from a file, and how it was stored.
 typedef DecodedText = ({String text, String encoding});
@@ -10,9 +12,10 @@ typedef DecodedText = ({String text, String encoding});
 /// The text in [bytes], or null when they are something else, whatever their
 /// name or the sender says.
 ///
-/// UTF-8, UTF-16 with a byte order mark, and Windows-1252 for old files, which
-/// spreadsheet programs still write. With [isCut] the bytes are only the
-/// beginning of a file and can end in the middle of a character.
+/// UTF-8, UTF-16 with a byte order mark, and for old files, which spreadsheet
+/// programs still write, what [guessCharset] finds or else Windows-1252. With
+/// [isCut] the bytes are only the beginning of a file and can end in the middle of
+/// a character.
 DecodedText? decodeText(Uint8List bytes, {bool isCut = false}) {
   if (bytes.length > 1 && bytes[0] == 0xff && bytes[1] == 0xfe) {
     return (text: _utf16(bytes, Endian.little), encoding: 'UTF-16');
@@ -25,7 +28,8 @@ DecodedText? decodeText(Uint8List bytes, {bool isCut = false}) {
   try {
     return (text: utf8.decode(whole), encoding: 'UTF-8');
   } on FormatException {
-    return (text: decodeWestern(bytes), encoding: 'Windows-1252');
+    final guess = guessCharset(bytes) ?? westernCharset;
+    return (text: decodeNamed(bytes, guess)!, encoding: guess);
   }
 }
 
@@ -64,12 +68,4 @@ String _utf16(Uint8List bytes, Endian order, {int start = 2}) {
   return String.fromCharCodes([
     for (var i = start; i + 1 < bytes.length; i += 2) data.getUint16(i, order),
   ]);
-}
-
-String decodeWestern(Uint8List bytes) {
-  final out = StringBuffer();
-  for (final byte in bytes) {
-    out.write(westernCharacter(byte));
-  }
-  return out.toString();
 }

@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
-import '../text_decoding.dart';
+import 'package:fc_mail/fc_mail.dart' show decodeNamed;
+
+import '../charset_guess.dart';
 
 /// One record of an old workbook. Its [parts] are more than one when it was too
 /// long and goes on in others.
@@ -114,7 +116,7 @@ final class RecordReader {
     return text;
   }
 
-  String _western(int length) => decodeWestern(bytes(length));
+  String _western(int length) => decodeNamed(bytes(length), westernCharset)!;
 
   String _characters(int length, {required bool isWide}) {
     var wide = isWide;

@@ -8,7 +8,12 @@ import 'east_asian.dart';
 ///
 /// Mail often names the wrong one or none: without a name that is known, the
 /// bytes are UTF-8 if they can be, and otherwise what Windows wrote in the West.
-String decodeCharset(List<int> bytes, String? name) {
+String decodeCharset(List<int> bytes, String? name) =>
+    decodeNamed(bytes, name) ?? decodeUnnamed(bytes);
+
+/// The text in [bytes], or null when [name] is no character set that is known
+/// here.
+String? decodeNamed(List<int> bytes, String? name) {
   final set = (name ?? '')
       .toLowerCase()
       .replaceAll('_', '-')
@@ -55,7 +60,7 @@ String decodeCharset(List<int> bytes, String? name) {
     'iso-2022-jp-ms' ||
     'cp50220' ||
     'csiso2022jp' => decodeIso2022Jp(bytes),
-    _ => decodeUnnamed(bytes),
+    _ => null,
   };
 }
 

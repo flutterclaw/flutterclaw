@@ -8,7 +8,7 @@ import '../../api/cron.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
 import '../../store/cron_event_store.dart';
-import '../../tools/files/content_type.dart';
+import '../../tools/files/text_decoding.dart';
 import '../../tools/files/workspace_path.dart';
 import '../../tools/net/safe_http.dart';
 import '../../tools/tool_failure.dart';
@@ -147,11 +147,12 @@ final class CronLooks {
       final state = '${stat.modified.microsecondsSinceEpoch}:${stat.size}';
       if (marks?.str('state') == state) return const SameAsBefore();
       final bytes = paths.readRegularFile(resolved, maxBytes: _maxFile);
-      final isText = !looksBinary(bytes);
-      return _seen(isText ? decodeText(bytes, null) : '', {
+      final isWhole = stat.size <= bytes.length;
+      final text = decodeText(bytes, isCut: !isWhole)?.text;
+      return _seen(text ?? '', {
         'exists': true,
         'state': state,
-        if (!isText || stat.size > bytes.length)
+        if (text == null || !isWhole)
           'digest': '${stat.size}:${sha256.convert(bytes)}',
       }, modifiedAt: stat.modified.toUtc());
     } on WorkspacePathException catch (error) {

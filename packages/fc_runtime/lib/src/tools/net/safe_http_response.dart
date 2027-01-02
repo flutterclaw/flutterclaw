@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -162,28 +161,3 @@ final class SafeHttpResponse {
     caseSensitive: false,
   );
 }
-
-/// Decodes text in the encodings Dart knows. Others are read as UTF-8, with
-/// replacement characters where that fails.
-String decodeText(List<int> bytes, String? charset) => switch (charset) {
-  // Browsers read all of these as Windows-1252, and so do the pages mean it.
-  'iso-8859-1' ||
-  'latin1' ||
-  'windows-1252' ||
-  'us-ascii' ||
-  'iso-8859-15' => String.fromCharCodes(
-    bytes.map(
-      (byte) => byte < 0x80 || byte > 0x9f
-          ? byte
-          : _windows1252.codeUnitAt(byte - 0x80),
-    ),
-  ),
-  _ => utf8.decode(bytes, allowMalformed: true),
-};
-
-/// Characters 0x80 to 0x9f, where Windows-1252 differs from Latin-1.
-const String _windows1252 =
-    '\u20ac\u0081\u201a\u0192\u201e\u2026\u2020\u2021'
-    '\u02c6\u2030\u0160\u2039\u0152\u008d\u017d\u008f'
-    '\u0090\u2018\u2019\u201c\u201d\u2022\u2013\u2014'
-    '\u02dc\u2122\u0161\u203a\u0153\u009d\u017e\u0178';

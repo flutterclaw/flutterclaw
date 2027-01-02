@@ -11,6 +11,7 @@ import '../pipeline/json_limits.dart';
 import '../tool_failure.dart';
 import 'html_noise.dart';
 import 'html_text.dart';
+import 'web_text.dart';
 
 /// The [ToolFailure.problem] of a page that the site does not give to a program,
 /// or not now.
@@ -138,13 +139,13 @@ Future<FetchedPage> pageOf(
   if (isPdf(bytes)) {
     throw const ToolFailure(_isPdfWords, wasExecuted: true);
   }
-  if (looksBinary(bytes)) {
+  final source = webText(bytes, type: type, charset: response.charset);
+  if (source == null) {
     throw ToolFailure(
       'This is not text (${formatBytes(bytes.length)} of binary data).',
       wasExecuted: true,
     );
   }
-  final source = decodeText(bytes, response.charset);
   if (type.contains('html') || (type.isEmpty && source.contains('<html'))) {
     final page = await _read((html: source, base: response.url), cancel);
     return FetchedPage(

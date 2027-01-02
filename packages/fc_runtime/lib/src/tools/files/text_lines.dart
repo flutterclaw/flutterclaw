@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:fc_mail/fc_mail.dart' show decodeNamed;
+
 import 'content_type.dart';
 import 'documents/document_text.dart' show mayBeDocument;
 import 'text_decoding.dart';
@@ -25,10 +27,9 @@ final class TextLines {
     );
     _decoder = encoding == 'UTF-8'
         ? const Utf8Decoder(allowMalformed: true).startChunkedConversion(lines)
-        : _PieceDecoder(
-            lines,
-            encoding == 'UTF-16' ? utf16DecoderOf(_first!) : decodeWestern,
-          );
+        : encoding == 'UTF-16'
+        ? _PieceDecoder(lines, utf16DecoderOf(_first!))
+        : _LineDecoder(lines, encoding);
   }
 
   static const int maxFileBytes = 50 * 1024 * 1024;
@@ -118,4 +119,30 @@ final class _PieceDecoder implements Sink<List<int>> {
 
   @override
   void close() => _out.close();
+}
+
+/// Decodes whole lines, because a piece can end within a character of two bytes.
+/// No byte of these encodings that looks like a line break is anything else.
+final class _LineDecoder implements Sink<List<int>> {
+  _LineDecoder(this._out, this._charset);
+
+  final Sink<String> _out;
+  final String _charset;
+  final BytesBuilder _rest = BytesBuilder();
+
+  @override
+  void add(List<int> piece) {
+    final end = piece.lastIndexOf(0x0a) + 1;
+    _rest.add(piece.sublist(0, end));
+    if (end > 0) _flush();
+    _rest.add(piece.sublist(end));
+  }
+
+  @override
+  void close() {
+    _flush();
+    _out.close();
+  }
+
+  void _flush() => _out.add(decodeNamed(_rest.takeBytes(), _charset)!);
 }

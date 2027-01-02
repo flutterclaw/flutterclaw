@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:fc_core/fc_core.dart';
 import 'package:html/parser.dart' as html;
 
@@ -7,10 +9,10 @@ import 'search_problem.dart';
 
 const int _maxBytes = 2 * 1024 * 1024;
 
-/// The answer of a search service as text.
+/// The answer of a search service as text. All of them write UTF-8.
 Future<String> readSearchAnswer(SafeHttpResponse response) async {
   final (:bytes, wasCut: _) = await response.read(maxBytes: _maxBytes);
-  return decodeText(bytes, response.charset);
+  return utf8.decode(bytes, allowMalformed: true);
 }
 
 /// Reads a JSON answer. [service] is named when the key is refused.

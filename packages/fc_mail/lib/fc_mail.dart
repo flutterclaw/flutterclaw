@@ -13,6 +13,7 @@ export 'src/imap/mail_folder.dart' show FolderRole, MailFolder;
 export 'src/imap/mail_head.dart' show MailHead;
 export 'src/imap/mail_query.dart' show MailQuery;
 export 'src/mail_failure.dart';
+export 'src/message/charsets.dart' show decodeNamed;
 export 'src/message/mail_address.dart';
 export 'src/message/mail_draft.dart';
 export 'src/message/mail_headers.dart' show MailHeaders;

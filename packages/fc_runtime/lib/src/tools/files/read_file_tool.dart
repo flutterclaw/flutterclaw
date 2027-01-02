@@ -154,16 +154,21 @@ final class ReadFileTool extends Tool
         'be read.',
       );
     }
-    final isUtf8 = decoded.encoding == 'UTF-8';
     return _page(
       shown,
       decoded.text,
       arguments,
       context,
-      note: isUtf8
-          ? null
-          : 'This file is stored as ${decoded.encoding}, so it cannot be '
-                'edited with patch. Write a new one instead.',
+      note: switch (decoded.encoding) {
+        'UTF-8' => null,
+        'UTF-16' =>
+          'This file is stored as UTF-16, so it cannot be edited with patch. '
+              'Write a new one instead.',
+        final guess =>
+          'This file does not say how its characters are stored. It was read '
+              'as $guess, which can be wrong. It cannot be edited with patch. '
+              'Write a new one instead.',
+      },
       onShown: seen,
     );
   }

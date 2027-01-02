@@ -176,6 +176,26 @@ void main() {
       );
     });
 
+    test('reads encodings that only the page names', () async {
+      server
+        ..bytes('/sjis', [
+          ...ascii.encode(
+            '<html><head><meta http-equiv="Content-Type" '
+            'content="text/html; charset=Shift_JIS"></head><body><p>',
+          ),
+          0x93, 0xfa, 0x96, 0x7b, 0x8c, 0xea, //
+          ...ascii.encode('</p></body></html>'),
+        ], type: 'text/html')
+        ..bytes('/1251', [
+          0xcf, 0xf0, 0xe8, 0xe2, 0xe5, 0xf2, //
+        ], type: 'text/plain; charset=windows-1251');
+      expect((await extract(['${server.url('/sjis')}'])).text, contains('日本語'));
+      expect(
+        (await extract(['${server.url('/1251')}'])).text,
+        contains('Привет'),
+      );
+    });
+
     test('takes five addresses at most', () async {
       final result = await extract([
         for (var i = 0; i < 6; i++) 'https://example.com/$i',
