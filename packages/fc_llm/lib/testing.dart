@@ -321,10 +321,12 @@ final class FakeCatalog implements ModelCatalog {
       ReasoningEffort.high,
     ],
     this.fileTypes,
+    this.defaultEffort,
   });
 
   final int contextWindow;
   final List<ReasoningEffort> efforts;
+  final ReasoningEffort? defaultEffort;
   final Set<String> inputs;
   final Set<String>? fileTypes;
 
@@ -335,6 +337,7 @@ final class FakeCatalog implements ModelCatalog {
     contextWindow: contextWindow,
     maxOutput: 8192,
     efforts: efforts,
+    defaultEffort: defaultEffort,
     inputs: inputs,
     fileTypes: fileTypes,
     price: const ModelPrice(input: 1, output: 2),

@@ -28,6 +28,7 @@ final class ModelInfo {
     this.name,
     this.maxOutput,
     this.efforts = const [],
+    this.defaultEffort,
     this.supportsTools = true,
     this.supportsTemperature = true,
     this.inputs = const {'text'},
@@ -48,6 +49,9 @@ final class ModelInfo {
 
   /// Empty when the model has no adjustable reasoning.
   final List<ReasoningEffort> efforts;
+
+  /// How hard it thinks when nobody says anything. Null when that is not known.
+  final ReasoningEffort? defaultEffort;
   final bool supportsTools;
   final bool supportsTemperature;
 

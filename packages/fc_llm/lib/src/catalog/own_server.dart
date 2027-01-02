@@ -107,6 +107,7 @@ final class OwnServer {
           ? const []
           : _levels(details.object('thinking')?.list('values')) ??
                 _levelsOfOlderOllama(name),
+      defaultEffort: _level(details.object('thinking')?['default']),
       supportsTools: capabilities.isEmpty
           ? null
           : capabilities.contains('tools'),
@@ -137,6 +138,12 @@ final class OwnServer {
         if (level != ReasoningEffort.none && levels.contains(level)) level,
     ];
   }
+
+  /// The level that [option] stands for. One that is only switched on has none.
+  static ReasoningEffort? _level(Object? option) => switch (option) {
+    false || 'off' => ReasoningEffort.none,
+    _ => parseEfforts([option]).firstOrNull,
+  };
 
   /// Before Ollama told the levels of a model, it took these for all that
   /// think. gpt-oss cannot be switched off.
@@ -185,10 +192,12 @@ final class OwnServer {
     final wasTrainedForTools =
         details.strings('capabilities').contains('tool_use') ||
         (abilities?.flag('trained_for_tool_use') ?? false);
+    final reasoning = abilities?.object('reasoning');
     return model.withDetails(
       contextWindow:
           loaded ?? windowIfTrainedFor(details.integer('max_context_length')),
-      efforts: _levels(abilities?.object('reasoning')?.list('allowed_options')),
+      efforts: _levels(reasoning?.list('allowed_options')),
+      defaultEffort: _level(reasoning?['default']),
       // The others can use tools too, with a prompt of LM Studio.
       supportsTools: wasTrainedForTools ? true : null,
       inputs: {'text', if (canSee) 'image'},

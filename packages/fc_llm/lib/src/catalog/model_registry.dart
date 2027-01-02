@@ -84,9 +84,15 @@ final class ModelRegistry implements ModelCatalog {
       });
     final sorted = {for (final id in ids) id: models[id]!};
     _discovered[(provider.id, '${provider.baseUrl}')] = sorted;
-    if (provider.isCustom || provider.isLocal) {
-      _kept.write(provider, sorted.values, media: media);
-    }
+    _kept.write(
+      provider,
+      provider.isCustom || provider.isLocal
+          ? sorted.values
+          // The catalog knows the rest, and a model must not think more after
+          // a restart than before.
+          : sorted.values.where((model) => model.defaultEffort != null),
+      media: provider.isCustom || provider.isLocal ? media : const {},
+    );
     return modelsOf(provider.id);
   }
 
@@ -238,7 +244,22 @@ final class ModelRegistry implements ModelCatalog {
       contextWindow: window == null || window <= 0 ? null : window,
       inputs: rules.narrow(model.inputs),
       fileTypes: rules.types,
+      defaultEffort: model.defaultEffort ?? _ownLevel(model, config),
     );
+  }
+
+  /// How hard [model] thinks by itself, when neither the list of its provider
+  /// nor the catalog has it at hand.
+  ReasoningEffort? _ownLevel(ModelInfo model, ProviderConfig config) {
+    final id = model.ref.model;
+    if (_kept.read(config)?[id]?.defaultEffort case final told?) return told;
+    // A server at home can have been told another default, and the wires of
+    // Claude take a level only for Claude.
+    final takesLevels = switch (config.wire) {
+      WireFormat.openAiChat || WireFormat.openAiResponses => !config.isLocal,
+      _ => false,
+    };
+    return takesLevels && thinksMostByItself(id) ? ReasoningEffort.max : null;
   }
 
   ModelInfo _as(
@@ -248,12 +269,14 @@ final class ModelRegistry implements ModelCatalog {
     int? contextWindow,
     Set<String>? inputs,
     Set<String>? fileTypes,
+    ReasoningEffort? defaultEffort,
   }) => ModelInfo(
     ref: ref,
     name: model.name,
     contextWindow: contextWindow ?? model.contextWindow,
     maxOutput: model.maxOutput,
     efforts: model.efforts,
+    defaultEffort: defaultEffort ?? model.defaultEffort,
     supportsTools: model.supportsTools,
     supportsTemperature: model.supportsTemperature,
     inputs: inputs ?? model.inputs,

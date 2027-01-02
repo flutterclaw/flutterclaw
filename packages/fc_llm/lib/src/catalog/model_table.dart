@@ -64,7 +64,7 @@ const Map<String, String> _inputLetters = {
 
 /// Flags: `t` without temperature, `x` without tools, `e` for a context window
 /// that is only an estimate, `c` for one whose provider says that it trains on
-/// chats.
+/// chats. The last cell is left out for a model whose own level is not known.
 ModelInfo? _decode(String provider, String line) {
   final cells = line.split('|');
   if (cells.length < 11) return null;
@@ -77,11 +77,8 @@ ModelInfo? _decode(String provider, String line) {
     name: cells[1].isEmpty ? null : cells[1],
     contextWindow: context,
     maxOutput: int.tryParse(cells[3]),
-    efforts: [
-      for (final letter in cells[4].split(''))
-        if (_effortLetters.contains(letter))
-          ReasoningEffort.values[_effortLetters.indexOf(letter)],
-    ],
+    efforts: _effortsIn(cells[4]),
+    defaultEffort: cells.length > 11 ? _effortsIn(cells[11]).firstOrNull : null,
     supportsTemperature: !cells[5].contains('t'),
     supportsTools: !cells[5].contains('x'),
     isEstimate: cells[5].contains('e'),
@@ -100,6 +97,12 @@ ModelInfo? _decode(String provider, String line) {
           ),
   );
 }
+
+List<ReasoningEffort> _effortsIn(String cell) => [
+  for (final letter in cell.split(''))
+    if (_effortLetters.contains(letter))
+      ReasoningEffort.values[_effortLetters.indexOf(letter)],
+];
 
 /// Writes one line of a [ModelTable].
 String encodeModel(ModelInfo model) {
@@ -129,6 +132,7 @@ String encodeModel(ModelInfo model) {
     _price(price?.output),
     _price(price?.cacheRead),
     _price(price?.cacheWrite),
+    if (model.defaultEffort case final effort?) _effortLetters[effort.index],
   ].join('|');
 }
 

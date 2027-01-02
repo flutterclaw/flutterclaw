@@ -4,6 +4,7 @@ import 'package:crypto/crypto.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
+import '../encode/names.dart';
 import '../encode/session_rows.dart';
 import '../rest/views/workspace_paths.dart';
 import '../wire/method_table.dart';
@@ -58,7 +59,7 @@ Object _get(HermesCall call) {
     },
     'mtime' => _revisionTokens(call.runtime),
     'reasoning' => {
-      'value': (session?.effort ?? agent.effort)?.name ?? 'medium',
+      'value': effortWord(call.runtime, agent, session),
       'display': 'show',
     },
     'fast' => {'value': 'normal'},

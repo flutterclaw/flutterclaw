@@ -227,7 +227,7 @@
   "@agentsFallbackChange": {"placeholders": {"name": {"type": "String"}}, "description": "Label of a menu button, for screen readers. The name is that of a model"},
   "agentsEffortAuto": "Automatic",
   "@agentsEffortAuto": {"description": "How long the model thinks before it answers"},
-  "agentsEffortAutoMore": "The model decides",
+  "agentsEffortAutoMore": "What suits the model",
   "agentsEffortNoneMore": "Answers right away",
   "agentsEffortLowMore": "Fast, for simple things",
   "@agentsEffortLowMore": {"description": "How long the model thinks: a short time"},

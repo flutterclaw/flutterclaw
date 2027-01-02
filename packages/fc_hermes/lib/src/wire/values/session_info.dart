@@ -18,6 +18,7 @@ final class HermesSessionInfo {
     this.source,
     this.profile,
     this.reasoningEffort,
+    this.reasoningEffortWire,
     this.isFast,
     this.isYolo,
     this.approvalMode,
@@ -52,6 +53,7 @@ final class HermesSessionInfo {
     source: json.text('source'),
     profile: json.text('profile_name'),
     reasoningEffort: json.text('reasoning_effort'),
+    reasoningEffortWire: json.text('reasoning_effort_wire'),
     isFast: json.boolean('fast'),
     isYolo: json.boolean('yolo'),
     approvalMode: json.text('approval_mode'),
@@ -94,6 +96,10 @@ final class HermesSessionInfo {
   final String? source;
   final String? profile;
   final String? reasoningEffort;
+
+  /// The level that is really sent, when it is not the chosen one or when
+  /// nobody has chosen one.
+  final String? reasoningEffortWire;
   final bool? isFast;
 
   /// The session runs every command without asking.

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_llm/fc_llm.dart' show ReasoningEffort;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Consumer;
 import 'package:flutter_test/flutter_test.dart';
@@ -190,6 +191,77 @@ void main() {
     await tester.pumpAndSettle();
     expect(chosen, ['high', 'anthropic/claude-haiku-5-5']);
     expect(find.text('Claude Sonnet 5.6'), findsNothing);
+  });
+
+  for (final (kind, shown) in [
+    (MachineKind.phone, 'Automatic'),
+    (MachineKind.hermes, 'Medium'),
+  ]) {
+    testWidgets('a level nobody chose, ${kind.name}', (tester) async {
+      final app = TestApp(
+        machine: FakeMachine(id: 'one', kind: kind),
+      );
+      await app.pump(
+        tester,
+        home: _opener(
+          (context) => showModelSheet(
+            context,
+            machine: app.machine,
+            modelId: 'anthropic/claude-sonnet-5-6',
+            onModel: (_) {},
+            effort: '',
+            onEffort: (_) {},
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.widgetWithText(FcRow, shownWords.pickEffort),
+          matching: find.text(shown),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text(shownWords.pickEffort));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('High').last);
+      await tester.pumpAndSettle();
+      expect(find.text(shown), findsNothing);
+    });
+  }
+
+  testWidgets('a new chat shows the level that its agent gets', (tester) async {
+    final app = TestApp()..fillWithSamples();
+    await app.pump(
+      tester,
+      home: _opener(
+        (context) => showModelSheet(
+          context,
+          machine: app.machine,
+          agentId: 'otto',
+          modelId: null,
+          onModel: (_) {},
+          effort: null,
+          onEffort: (_) {},
+        ),
+      ),
+    );
+    await app.thisPhone.agents.save(
+      app.thisPhone.agents.all.value
+          .firstWhere((agent) => agent.id == 'otto')
+          .copyWith(effort: ReasoningEffort.max),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    // The model has no more than that.
+    expect(
+      find.descendant(
+        of: find.widgetWithText(FcRow, shownWords.pickEffort),
+        matching: find.text('High'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('without an account there is a way to add one', (tester) async {

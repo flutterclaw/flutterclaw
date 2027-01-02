@@ -1,3 +1,4 @@
+import '../model/model_info.dart';
 import '../model/request.dart';
 
 /// Picks the level of [supported] that is nearest to [wanted].
@@ -28,3 +29,23 @@ ReasoningEffort? nearestEffort(
   }
   return below ?? lowest;
 }
+
+/// What to ask of [model] when nobody has chosen a level: medium, or high for
+/// a model without it. Null when the model is known to think no more than that
+/// by itself, or when that is not known: a level of ours only ever makes an
+/// answer faster and cheaper.
+ReasoningEffort? gentlerEffort(ModelInfo model) {
+  final own = model.defaultEffort;
+  if (own == null) return null;
+  for (final level in const [ReasoningEffort.medium, ReasoningEffort.high]) {
+    if (level.index < own.index && model.efforts.contains(level)) return level;
+  }
+  return null;
+}
+
+/// The level that is asked of [model] for [chosen], which is null when nobody
+/// has chosen one. Null when nothing is said about it.
+ReasoningEffort? askedOf(ModelInfo model, ReasoningEffort? chosen) =>
+    chosen == null
+    ? gentlerEffort(model)
+    : nearestEffort(chosen, model.efforts);

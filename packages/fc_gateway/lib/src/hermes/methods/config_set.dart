@@ -1,5 +1,4 @@
 import 'package:fc_core/fc_core.dart';
-import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
 import '../encode/names.dart';
@@ -145,15 +144,12 @@ Future<JsonMap> _reasoning(
   }
   return {
     'key': 'reasoning',
-    'value': effort?.name ?? _agentEffort(call, session),
+    'value':
+        effort?.name ??
+        effortWord(call.runtime, call.runtime.agents.find(session.agentId)),
     'scope': scope,
   };
 }
-
-String _agentEffort(HermesCall call, SessionRecord session) =>
-    (call.runtime.agents.find(session.agentId)?.effort ??
-            ReasoningEffort.medium)
-        .name;
 
 Future<JsonMap> _saveApprovals(HermesCall call, ApprovalMode mode) async {
   call.requireAdmin();

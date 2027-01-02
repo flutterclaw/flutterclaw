@@ -68,6 +68,51 @@ void main() {
     expect(server.seen.single.uri.path, '/v1/models');
   });
 
+  test('how hard a model thinks by itself is kept over a restart', () async {
+    server.replies.add(
+      Reply.json({
+        'data': [
+          for (final (id, own, isOn) in [
+            ('a/deep', 'xhigh', true),
+            ('a/light', 'low', true),
+            ('a/silent', 'high', false),
+          ])
+            {
+              'id': id,
+              'context_length': 100000,
+              'supported_parameters': ['tools', 'reasoning'],
+              'reasoning': {
+                'mandatory': false,
+                'default_enabled': isOn,
+                'default_effort': own,
+                'supported_efforts': ['xhigh', 'high', 'medium', 'low'],
+              },
+            },
+        ],
+      }),
+    );
+    final provider = providerAt(server.url, id: 'openrouter');
+    final directory = Directory.systemTemp.createTempSync('listed_models');
+    addTearDown(() => directory.deleteSync(recursive: true));
+    Harness start() {
+      final h = Harness(providers: [provider], cacheDirectory: directory.path);
+      addTearDown(h.close);
+      return h;
+    }
+
+    await start().router.discoverModels(provider);
+    final catalog = start().router.catalog;
+    expect(
+      [
+        for (final name in const ['deep', 'light', 'silent', 'unknown'])
+          catalog.info(ModelRef('openrouter', 'a/$name')).defaultEffort,
+      ],
+      [ReasoningEffort.xhigh, ReasoningEffort.low, ReasoningEffort.none, null],
+    );
+    // The catalog stays what it was.
+    expect(catalog.modelsOf('openrouter').length, greaterThan(50));
+  });
+
   test('reads the list of Google', () async {
     server.replies.add(
       Reply.json({
@@ -211,6 +256,10 @@ void main() {
           'old': ['none', 'low', 'medium', 'high'],
           'gpt-oss:20b': ['low', 'medium', 'high'],
         },
+      );
+      expect(
+        [for (final model in models) ?model.defaultEffort],
+        [ReasoningEffort.max],
       );
     });
 

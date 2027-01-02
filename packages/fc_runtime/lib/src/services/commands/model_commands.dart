@@ -256,9 +256,18 @@ Future<CommandOutcome> _reasoning(CommandCall call) async {
   );
 }
 
-String effortLine(CommandCall call, ReasoningEffort? effort) => effort == null
-    ? call.say('Thinking: as the model does it by default')
-    : call.say('Thinking: {level}', {'level': effort.name});
+String effortLine(CommandCall call, ReasoningEffort? effort) {
+  if (effort != null) {
+    return call.say('Thinking: {level}', {'level': effort.name});
+  }
+  final model = modelOf(call);
+  final used = model == null
+      ? null
+      : gentlerEffort(call.kernel.models.info(model));
+  return used == null
+      ? call.say('Thinking: as the model does it by default')
+      : call.say('Thinking: automatic, now {level}', {'level': used.name});
+}
 
 Future<CommandOutcome> _approvals(CommandCall call) async {
   if (call.verb.isEmpty) return _approvalReply(call, call.agent);

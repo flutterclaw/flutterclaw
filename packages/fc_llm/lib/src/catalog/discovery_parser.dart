@@ -19,6 +19,7 @@ final class ListedModel {
     this.contextWindow,
     this.maxOutput,
     this.efforts,
+    this.defaultEffort,
     this.supportsTools,
     this.supportsTemperature,
     this.inputs,
@@ -31,6 +32,7 @@ final class ListedModel {
   final int? contextWindow;
   final int? maxOutput;
   final List<ReasoningEffort>? efforts;
+  final ReasoningEffort? defaultEffort;
   final bool? supportsTools;
   final bool? supportsTemperature;
   final Set<String>? inputs;
@@ -42,6 +44,7 @@ final class ListedModel {
   ListedModel withDetails({
     required int? contextWindow,
     List<ReasoningEffort>? efforts,
+    ReasoningEffort? defaultEffort,
     bool? supportsTools,
     Set<String>? inputs,
   }) => ListedModel(
@@ -50,6 +53,7 @@ final class ListedModel {
     contextWindow: contextWindow,
     maxOutput: maxOutput,
     efforts: efforts ?? this.efforts,
+    defaultEffort: defaultEffort ?? this.defaultEffort,
     supportsTools: supportsTools ?? this.supportsTools,
     supportsTemperature: supportsTemperature,
     inputs: inputs ?? this.inputs,
@@ -65,6 +69,7 @@ final class ListedModel {
     contextWindow: contextWindow ?? known.contextWindow,
     maxOutput: maxOutput ?? known.maxOutput,
     efforts: efforts ?? known.efforts,
+    defaultEffort: defaultEffort ?? known.defaultEffort,
     supportsTools: supportsTools ?? known.supportsTools,
     supportsTemperature: supportsTemperature ?? known.supportsTemperature,
     inputs: inputs ?? known.inputs,
@@ -149,6 +154,7 @@ ListedModel? _read(JsonMap entry) {
       limit?.integer('output'),
     ]),
     efforts: _efforts(entry, parameters, capabilities),
+    defaultEffort: _defaultEffort(entry.object('reasoning')),
     supportsTools: hasParameters
         ? parameters.contains('tools')
         : isOpenCode
@@ -213,6 +219,19 @@ List<ReasoningEffort>? _efforts(
     return const [];
   }
   return null;
+}
+
+/// What OpenRouter says about a model that nobody gives a level. It also names
+/// a level for models that do not think by themselves.
+ReasoningEffort? _defaultEffort(JsonMap? reasoning) {
+  final thinks =
+      reasoning?.boolean('default_enabled') ??
+      (reasoning?.boolean('mandatory') ?? false ? true : null);
+  return switch (thinks) {
+    null => null,
+    false => ReasoningEffort.none,
+    true => parseEfforts([reasoning!['default_effort']]).firstOrNull,
+  };
 }
 
 /// `image/png` and `application/pdf` as the kinds of input we know.

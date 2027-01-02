@@ -391,6 +391,7 @@ final class Generation {
       canRenew: credential != null && _core.renewer.canRenew(credential),
       hadReplay: call != null && _sentReplay(call),
       controlledReasoning: call != null && !call.leaveReasoningAlone,
+      addedLevel: call?.effort != null && _request.effort == null,
       refusedThoughts:
           call != null && !call.leaveThoughtsOut && refusesThoughts(error),
       offeredTools: call != null && call.request.tools.isNotEmpty,

@@ -306,6 +306,7 @@ void main() {
     test('are changed later', () async {
       say('Hello');
       await viewer.sees(['me: Hello', 'agent: ok']);
+      expect(chat.details.value.effort, isNull);
       await chat.setEffort('low');
       await until(() => chat.details.value.effort == 'low');
       await expectLater(

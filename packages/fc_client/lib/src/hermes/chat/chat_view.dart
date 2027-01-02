@@ -6,6 +6,7 @@ import '../../api/live.dart';
 import '../../api/timeline.dart';
 import '../chats/chat_rows.dart';
 import 'hermes_chat.dart';
+import 'own_gateway.dart';
 
 /// What the screens see of a chat. It only changes when something visible has.
 final class ChatView {
@@ -84,6 +85,12 @@ final class ChatView {
     return sync.trouble == null ? TimelineState.loading : TimelineState.failed;
   }
 
+  /// There the app says itself that nobody has chosen a level.
+  bool get _isOnThisPhone {
+    final line = _chat.around.line;
+    return line.address == null && line.connection.isOfThisApp;
+  }
+
   ChatDetails get _detailsNow {
     final HermesChat(:ref, :agent, :facts, :temporaryId) = _chat;
     // It is with the machine once the first message has left.
@@ -98,7 +105,10 @@ final class ChatView {
       modelId: model,
       modelProvider: chosen?.model == null ? facts.provider : chosen?.provider,
       modelName: model?.split('/').last,
-      effort: chosen?.effort ?? facts.effort,
+      effort:
+          chosen?.effort ??
+          facts.effort ??
+          (_isOnThisPhone ? null : facts.effortInUse),
       contextUsed: facts.contextUsed,
       contextLimit: facts.contextLimit,
       contextSummaryAt: facts.contextSummaryAt,

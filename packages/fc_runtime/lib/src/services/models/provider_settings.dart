@@ -117,6 +117,7 @@ ModelInfo withContextWindow(ModelInfo info, int window) => ModelInfo(
     final max => max,
   },
   efforts: info.efforts,
+  defaultEffort: info.defaultEffort,
   supportsTools: info.supportsTools,
   supportsTemperature: info.supportsTemperature,
   inputs: info.inputs,

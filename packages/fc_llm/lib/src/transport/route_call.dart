@@ -8,6 +8,7 @@ import '../model/model_info.dart';
 import '../model/request.dart';
 import '../provider/profile.dart';
 import '../provider/provider.dart';
+import 'effort.dart';
 
 /// One attempt at one model, with everything an encoder needs to know.
 @immutable
@@ -93,7 +94,8 @@ final class RouteCall {
   }
 
   /// The reasoning effort to ask for, or null to say nothing about it.
-  ReasoningEffort? get effort => leaveReasoningAlone ? null : request.effort;
+  ReasoningEffort? get effort =>
+      leaveReasoningAlone ? null : request.effort ?? gentlerEffort(model);
 
   /// Provider state that may be sent back with message [index], if any.
   ReplayState? replayOf(int index, String format) {

@@ -29,7 +29,12 @@ final class ChatFacts {
   String? get title => _info.title;
   String? get model => _info.model;
   String? get provider => _info.provider;
+
+  /// Null when nobody has chosen one.
   String? get effort => _info.reasoningEffort;
+
+  /// What the machine asks of the model, also when nobody has chosen it.
+  String? get effortInUse => _info.reasoningEffortWire;
   String? get source => _info.source;
 
   /// The chat somewhere else that this one is about.
@@ -51,6 +56,7 @@ final class ChatFacts {
     'model',
     'provider',
     'reasoning_effort',
+    'reasoning_effort_wire',
     'source',
     'deliver_to',
     'context_length',

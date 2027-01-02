@@ -42,6 +42,8 @@ final class ChatDetails {
   /// Of which account the model is. Null when the machine does not say it.
   final String? modelProvider;
   final String? modelName;
+
+  /// How hard the model thinks. Null or empty when nobody has chosen that.
   final String? effort;
 
   /// Tokens. Null when unknown.

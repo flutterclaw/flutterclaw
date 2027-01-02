@@ -96,6 +96,10 @@ otherwise.
   what one writes. A new chat has no session that could ask, so the app asks before it keeps the choice. If the server asks the
   same at the first message, the answer counts; if it asks more, the user reads that too. A provider with `unreachable` did not
   answer the server, and the list of models says so.
+- **How hard a model thinks.** `reasoning_effort` in `session.info` is empty when nobody has chosen a level, and else the
+  level that the model really uses, which is a lower one when it does not have the chosen one. `reasoning_effort_wire` is what
+  the model is asked for, also when nobody has chosen it. `capabilities` in `model.options` names the levels of each model. All
+  of these are fields of Hermes.
 - **Which models see pictures.** `model.options` of Hermes does not say it. Ours is `vision_models` in the row of a provider,
   from model to yes or no, without the models where that would be a guess. It is not in `capabilities`, which the schema
   of Hermes closes. The app asks when a picture is attached, and says so before it is sent.

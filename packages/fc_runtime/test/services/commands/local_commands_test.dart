@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_llm/testing.dart' show FakeCatalog, FakeLlm;
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/src/services/commands/slash_command.dart';
 import 'package:fc_runtime/src/store/message_store.dart';
@@ -233,6 +234,20 @@ void main() {
       ReasoningEffort.none,
     );
     await error('/reasoning lots');
+  });
+
+  test('/reasoning tells the level that nobody has chosen', () async {
+    f = Fixture.create(
+      llm: FakeLlm(
+        catalog: const FakeCatalog(defaultEffort: ReasoningEffort.high),
+      ),
+    );
+    await f.models.connect('fake', apiKey: 'key');
+    session = await f.sessions.create(
+      const NewSession(requestId: 's', title: 'Chat'),
+      by: Principal.owner,
+    );
+    expect(await reply('/reasoning'), 'Thinking: automatic, now medium');
   });
 
   test('/yolo goes back to what it was, never to off', () async {

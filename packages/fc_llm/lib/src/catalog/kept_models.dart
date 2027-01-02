@@ -12,7 +12,8 @@ import 'model_table.dart';
 
 final Logger _log = Logger('fc.llm.catalog');
 
-/// The models of the user's own servers as they were listed last.
+/// The models of the user's own servers as they were listed last, and of other
+/// providers those that they told a default level of thinking for.
 ///
 /// Without them, a server would be asked again after every start of the app, or
 /// its models would be described by a guess.
@@ -21,23 +22,16 @@ final class KeptModels {
   KeptModels(this._file);
 
   final File? _file;
-  late final Map<String, List<ModelInfo>> _all = _load();
+  late final Map<String, Map<String, ModelInfo>> _all = _load();
 
   /// Null when [provider] was never listed at this address.
-  Map<String, ModelInfo>? read(ProviderConfig provider) {
-    final models = _all[_keyOf(provider)];
-    return models == null
-        ? null
-        : {for (final model in models) model.ref.model: model};
-  }
+  Map<String, ModelInfo>? read(ProviderConfig provider) =>
+      _all[_keyOf(provider)];
 
   /// The models for media work that [provider] listed at this address.
   ListedMedia readMedia(ProviderConfig provider) => {
     for (final task in MediaTask.values)
-      task: [
-        for (final model in _all[_keyOf(provider, task)] ?? const <ModelInfo>[])
-          model.ref.model,
-      ],
+      task: [...?_all[_keyOf(provider, task)]?.keys],
   };
 
   void write(
@@ -62,7 +56,13 @@ final class KeptModels {
     try {
       file.parent.createSync(recursive: true);
       File('${file.path}.new')
-        ..writeAsStringSync(encodeTable(_all), flush: true)
+        ..writeAsStringSync(
+          encodeTable({
+            for (final MapEntry(:key, :value) in _all.entries)
+              key: [...value.values],
+          }),
+          flush: true,
+        )
         ..renameSync(file.path);
     } on FileSystemException catch (error) {
       _log.warning('Cannot keep a list of models: ${error.message}');
@@ -73,12 +73,12 @@ final class KeptModels {
   static String _keyOf(ProviderConfig provider, [MediaTask? task]) =>
       [provider.id, '${provider.baseUrl}', ?task?.name].join(' ');
 
-  static List<ModelInfo> _writable(Iterable<ModelInfo> models) => [
+  static Map<String, ModelInfo> _writable(Iterable<ModelInfo> models) => {
     for (final model in models)
-      if (!model.ref.model.contains(RegExp(r'[|\n\r]'))) model,
-  ];
+      if (!model.ref.model.contains(RegExp(r'[|\n\r]'))) model.ref.model: model,
+  };
 
-  Map<String, List<ModelInfo>> _load() {
+  Map<String, Map<String, ModelInfo>> _load() {
     final String text;
     try {
       text = _file?.readAsStringSync() ?? '';
@@ -88,14 +88,15 @@ final class KeptModels {
     final table = ModelTable(text);
     return {
       for (final key in table.providers)
-        key: [
+        key: {
           for (final MapEntry(key: id, value: model) in table.of(key).entries)
-            ModelInfo(
+            id: ModelInfo(
               ref: ModelRef(key.split(' ').first, id),
               name: model.name,
               contextWindow: model.contextWindow,
               maxOutput: model.maxOutput,
               efforts: model.efforts,
+              defaultEffort: model.defaultEffort,
               supportsTools: model.supportsTools,
               supportsTemperature: model.supportsTemperature,
               inputs: model.inputs,
@@ -103,7 +104,7 @@ final class KeptModels {
               isEstimate: model.isEstimate,
               isSaidToTrain: model.isSaidToTrain,
             ),
-        ],
+        },
     };
   }
 }

@@ -45,10 +45,9 @@ JsonMap sessionSettings(
   final agent = runtime.agents.find(session.agentId);
   final profile = session.agentId;
   final model = modelOfSession(runtime, session);
-  final window = model == null
-      ? null
-      : runtime.models.info(model).contextWindow;
-  final effort = (session.effort ?? agent?.effort)?.name ?? '';
+  final info = model == null ? null : runtime.models.info(model);
+  final window = info?.contextWindow;
+  final effort = effortNames(info, session.effort ?? agent?.effort);
   final tools = agent == null
       ? const <ToolView>[]
       : _enabledTools(runtime, agent);
@@ -69,8 +68,8 @@ JsonMap sessionSettings(
     'desktop_protocol': hermesProtocol,
     'cwd': folder,
     'terminal_backend': 'local',
-    'reasoning_effort': effort,
-    'reasoning_effort_wire': effort,
+    'reasoning_effort': effort.chosen,
+    'reasoning_effort_wire': effort.used,
     'service_tier': '',
     'fast': false,
     'title': session.title,

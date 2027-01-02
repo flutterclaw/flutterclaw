@@ -2,18 +2,20 @@ import 'dart:async';
 
 import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_llm/fc_llm.dart' show nearestEffort;
 import 'package:flutter/widgets.dart';
 
 import '../../words/words.dart';
 import '../navigation/app_navigator.dart';
 import '../services/app_services.dart';
 import '../state/live_watch.dart';
+import 'models/effort_row.dart';
 import 'models/live_lists.dart';
 import 'models/model_browser.dart';
 import 'models/model_consent.dart';
 import 'models/recent_models.dart';
 
-export 'models/effort_row.dart' show EffortWords;
+export 'models/effort_row.dart' show EffortWords, effortsOf;
 export 'models/typed_models.dart';
 
 /// Lets the user choose one of the models of [machine], and how hard it thinks.
@@ -153,6 +155,26 @@ class _ModelSheetState extends ConsumerState<_ModelSheet> {
     _close(context);
   }
 
+  /// The level to show. Null when nobody has chosen one.
+  String? get _effort {
+    if (widget.effort case final chosen? when chosen.isNotEmpty) return chosen;
+    // Other machines use medium then, and say so when it is another one.
+    if (widget.machine.kind != MachineKind.phone) return 'medium';
+    // A chat without a message does not know yet what its agent has.
+    final agents = ref.read(thisPhoneProvider).agents.all.value;
+    final wanted = agents
+        .where((agent) => agent.id == widget.agentId)
+        .firstOrNull
+        ?.effort;
+    if (wanted == null) return null;
+    final menu = widget.machine.models.menu.value;
+    final model = menu.find(
+      widget.modelId ?? menu.defaultId,
+      provider: widget.modelId == null ? menu.defaultProvider : widget.provider,
+    );
+    return (nearestEffort(wanted, effortsOf(model)) ?? wanted).name;
+  }
+
   void _connect() {
     _close(context);
     context.cover(const AddAccountCover());
@@ -178,7 +200,7 @@ class _ModelSheetState extends ConsumerState<_ModelSheet> {
       modelId: widget.modelId,
       provider: widget.provider,
       recentIds: _recent.ids,
-      effort: widget.effort,
+      effort: _effort,
       onEffort: widget.onEffort,
       onUsual: switch (widget.onUsual) {
         final onUsual? => () {

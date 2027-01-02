@@ -144,7 +144,8 @@ final class RetryPolicy {
 
   /// [isTurn] when somebody waits for the answer itself, and not for a title or
   /// a summary that can be done without. [spent] is how long this model has been
-  /// asked already.
+  /// asked already. [addedLevel] when the request had a level of thinking that
+  /// nobody has chosen.
   Recovery decide(
     LlmException error,
     RouteProgress progress, {
@@ -162,6 +163,7 @@ final class RetryPolicy {
     required bool canUseChat,
     required int? affordableTokens,
     bool refusedThoughts = false,
+    bool addedLevel = false,
   }) {
     final isPatient = isTurn && !hasOtherModel;
     Recovery repeat() {
@@ -270,6 +272,11 @@ final class RetryPolicy {
           when refusedThoughts && !progress.thoughtsLeft:
         progress.thoughtsLeft = true;
         return const LeaveThoughts();
+      // A level that nobody asked for must not be what ends a chat, whatever
+      // the words of the refusal are.
+      case LlmFailure.formatError when addedLevel && !progress.reasoningLeft:
+        progress.reasoningLeft = true;
+        return const LeaveReasoning();
       case LlmFailure.contextOverflow ||
           LlmFailure.payloadTooLarge ||
           LlmFailure.imageTooLarge ||

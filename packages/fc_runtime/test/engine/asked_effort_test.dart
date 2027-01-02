@@ -51,6 +51,18 @@ void main() {
     expect(sent(), ReasoningEffort.high);
   });
 
+  test('harder is harder than what the model does by itself', () async {
+    engine.models.catalog = const FakeCatalog(
+      efforts: [ReasoningEffort.low, ReasoningEffort.high, ReasoningEffort.max],
+      defaultEffort: ReasoningEffort.max,
+    );
+    await ask('Hello.');
+    // The router asks for high, which the model has in place of medium.
+    expect(sent(), isNull);
+    await ask('Think harder.');
+    expect(sent(), ReasoningEffort.max);
+  });
+
   test('“don’t think” is the one way below it', () async {
     engine.agents.agents.first = engine.agents.agents.first.copyWith(
       effort: ReasoningEffort.high,

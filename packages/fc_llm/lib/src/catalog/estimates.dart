@@ -50,3 +50,13 @@ ModelInfo estimateModel(ModelRef ref, {required bool isLocal}) {
     isEstimate: true,
   );
 }
+
+/// Whether the model [id] thinks as much as it can when nobody says anything,
+/// by its name, for the providers that do not tell. These are slow and dear
+/// without a level. Only what their makers or OpenRouter publish belongs here.
+bool thinksMostByItself(String id) => _deepThinkers.hasMatch(id.toLowerCase());
+
+final RegExp _deepThinkers = RegExp(
+  r'(?:^|[/.-])(?:glm-5[.p-][3-9](?!\d)|kimi-k3(?![a-z\d])|minimax-m4(?!\d))|'
+  r'(?:^|/)beam(?:$|[:]|-1|-contributor)',
+);

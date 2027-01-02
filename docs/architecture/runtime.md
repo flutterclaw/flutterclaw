@@ -285,6 +285,12 @@ one answers. All that is said above is true of them, except:
 
 Both are told with the answer (`AnswerNotes`).
 
+When nobody has chosen an effort, nothing is said about it, and the app calls that "Automatic". Only a model that is known to think
+more than medium by itself is asked for medium, or for high when it has no medium (`gentlerEffort`): such a model is slow and dear
+without it. Never is one asked for more than it does by itself. If the provider then refuses the request for any reason of its form,
+it is asked again without the level, so that a level nobody has chosen never ends a chat. What a model does by
+itself comes from the list of its provider (OpenRouter, Ollama, LM Studio) or, for a few models, from their name (`thinksMostByItself`).
+
 ### Files and recordings
 
 What came with a message is read once, as the first step of its turn, so that the

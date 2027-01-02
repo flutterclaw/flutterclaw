@@ -89,6 +89,22 @@ void main() {
       expect(agent().effort, ReasoningEffort.low);
     });
 
+    test(
+      'a level that the model does not have is told as it is used',
+      () async {
+        await set('reasoning', 'max', {'session_id': session.id});
+        expect(
+          catalog.phone.runtime.sessions.find(session.id)!.effort,
+          ReasoningEffort.max,
+        );
+        final answer = await catalog.call('config.get', {
+          'key': 'reasoning',
+          'session_id': session.id,
+        });
+        expect(answer['value'], 'high');
+      },
+    );
+
     test('keeps what only changes how a client looks', () async {
       await set('theme', 'dark');
       await set('display.in_app_tips', 'off');
@@ -177,9 +193,10 @@ void main() {
       final options = await catalog.call('model.options', {
         'session_id': session.id,
       });
-      final abilities = options.objects('providers').first.object(
-        'capabilities',
-      )!;
+      final abilities = options
+          .objects('providers')
+          .first
+          .object('capabilities')!;
       expect(abilities['fake-model'], {
         'fast': false,
         'reasoning': true,

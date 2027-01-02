@@ -29,6 +29,16 @@ void main() {
     for (final item in chat.timeline.value.items) item.id,
   ];
 
+  test('the level a server uses is shown when nobody chose one', () async {
+    final chat = await rig.chat();
+    expect(chat.details.value.effort, isNull);
+    server.tell('session.info', {
+      'reasoning_effort': '',
+      'reasoning_effort_wire': 'low',
+    });
+    await until(() => chat.details.value.effort == 'low');
+  });
+
   group('What is stored while nothing runs is shown', () {
     late ChatHandle chat;
     late Viewer viewer;

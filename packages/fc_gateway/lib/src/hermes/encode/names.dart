@@ -35,6 +35,42 @@ ReasoningEffort? effortNamed(String name) =>
       _ => null,
     };
 
+/// How clients are told the level [chosen] for [model], where empty stands for
+/// "nobody has chosen one" and for "nothing is said to the model". For a level
+/// that the model does not have it is the one that is used.
+({String chosen, String used}) effortNames(
+  ModelInfo? model,
+  ReasoningEffort? chosen,
+) {
+  final used = model == null ? null : askedOf(model, chosen);
+  return (
+    chosen: chosen == null ? '' : (used ?? chosen).name,
+    used: used?.name ?? '',
+  );
+}
+
+/// One word for the level of an [agent], or of its [session], for an answer
+/// that has no place for "nobody has chosen one". Then it is what the model
+/// does, or the medium of Hermes when that is not known.
+String effortWord(
+  ClawRuntime runtime,
+  AgentProfile? agent, [
+  SessionRecord? session,
+]) {
+  final model = session != null
+      ? modelOfSession(runtime, session)
+      : agent == null
+      ? null
+      : runtime.models.modelOf(agent);
+  final info = model == null ? null : runtime.models.info(model);
+  final names = effortNames(info, session?.effort ?? agent?.effort);
+  return [
+    names.chosen,
+    names.used,
+    info?.defaultEffort?.name ?? '',
+  ].firstWhere((name) => name.isNotEmpty, orElse: () => 'medium');
+}
+
 /// A model as clients name it: [provider] apart, or in front as
 /// `provider/model`. A model without a provider is looked for at the provider of
 /// [near]. Null when nothing fits.
