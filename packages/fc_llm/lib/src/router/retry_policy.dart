@@ -41,6 +41,12 @@ final class SwapLimitField extends Recovery {
   const SwapLimitField();
 }
 
+/// Send the request again without the thoughts of earlier answers, whose field
+/// this server does not know.
+final class LeaveThoughts extends Recovery {
+  const LeaveThoughts();
+}
+
 /// Send the request again without tools.
 final class LeaveTools extends Recovery {
   const LeaveTools();
@@ -80,6 +86,7 @@ final class RouteProgress {
   bool reasoningLeft = false;
   bool toolsLeft = false;
   bool limitFieldSwapped = false;
+  bool thoughtsLeft = false;
   bool answerShortened = false;
 }
 
@@ -154,6 +161,7 @@ final class RetryPolicy {
     required bool refusesLimitField,
     required bool canUseChat,
     required int? affordableTokens,
+    bool refusedThoughts = false,
   }) {
     final isPatient = isTurn && !hasOtherModel;
     Recovery repeat() {
@@ -256,6 +264,12 @@ final class RetryPolicy {
           when refusesLimitField && !progress.limitFieldSwapped:
         progress.limitFieldSwapped = true;
         return const SwapLimitField();
+      // Here and not by dropping the state: the thoughts stay good for a server
+      // that knows them.
+      case LlmFailure.formatError
+          when refusedThoughts && !progress.thoughtsLeft:
+        progress.thoughtsLeft = true;
+        return const LeaveThoughts();
       case LlmFailure.contextOverflow ||
           LlmFailure.payloadTooLarge ||
           LlmFailure.imageTooLarge ||

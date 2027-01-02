@@ -112,6 +112,15 @@ JsonMap? _decode(String text) {
   }
 }
 
+/// One validation error of FastAPI. About a field that should not be there only
+/// its place says which one it is.
+String? _complaint(JsonMap? item) {
+  final text = item?.text('msg');
+  return item?.str('type') == 'extra_forbidden'
+      ? '$text: ${item!.list('loc').join('.')}'
+      : text;
+}
+
 String _message(JsonMap json, JsonMap error) {
   for (final candidate in [
     error['message'],
@@ -128,7 +137,7 @@ String _message(JsonMap json, JsonMap error) {
         // FastAPI validation errors and lists of messages.
         final parts = [
           for (final item in items)
-            if (item is String) item else asJsonMap(item)?.text('msg'),
+            if (item is String) item else _complaint(asJsonMap(item)),
         ].nonNulls;
         return parts.isEmpty ? jsonEncode(items) : parts.join('; ');
     }

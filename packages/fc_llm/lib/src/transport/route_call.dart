@@ -21,6 +21,7 @@ final class RouteCall {
     this.replayFrom = 0,
     this.leaveReasoningAlone = false,
     this.hasOtherLimitField = false,
+    this.leaveThoughtsOut = false,
     this.clock = const SystemClock(),
   });
 
@@ -39,6 +40,9 @@ final class RouteCall {
 
   /// The route refused the field that the limit of an answer is usually sent in.
   final bool hasOtherLimitField;
+
+  /// The route refused the field for the thoughts of earlier answers.
+  final bool leaveThoughtsOut;
 
   /// Turns the points in time inside error messages into waits.
   final Clock clock;

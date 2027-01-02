@@ -19,6 +19,7 @@ final class RouteMemory {
       LinkedHashSet();
   final LinkedHashMap<(String, String), DateTime> _toolsRefused =
       LinkedHashMap();
+  final LinkedHashSet<(String, String)> _thoughtsRefused = LinkedHashSet();
   final LinkedHashSet<(String, String, String)> _overChat = LinkedHashSet();
 
   /// How long the credit of an account is taken to be as low as it was. The
@@ -119,6 +120,16 @@ final class RouteMemory {
     _otherLimitField.add((host, model));
     if (_otherLimitField.length > _limit) {
       _otherLimitField.remove(_otherLimitField.first);
+    }
+  }
+
+  bool leavesThoughtsOut(String host, String model) =>
+      _thoughtsRefused.contains((host, model));
+
+  void leaveThoughtsOut(String host, String model) {
+    _thoughtsRefused.add((host, model));
+    if (_thoughtsRefused.length > _limit) {
+      _thoughtsRefused.remove(_thoughtsRefused.first);
     }
   }
 

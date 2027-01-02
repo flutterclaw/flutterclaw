@@ -12,6 +12,7 @@ import 'media.dart';
 import 'media_rules.dart';
 import 'openai_chat.dart';
 import 'route_call.dart';
+import 'thoughts.dart';
 import 'tool_names.dart';
 
 /// Builds the body of a chat-completions request.
@@ -193,8 +194,10 @@ final class OpenAiChatEncoder {
     return {
       'role': 'assistant',
       'content': text.trim().isEmpty ? null : _simplify([_text(text)]),
-      ..._reasoningOf(
+      ...thoughtsToSend(
+        call,
         index,
+        OpenAiChatTransport.formatName,
         usesTools: calls.isNotEmpty || _request.tools.isNotEmpty,
       ),
       if (calls.isNotEmpty)
@@ -210,18 +213,6 @@ final class OpenAiChatEncoder {
             },
         ],
     };
-  }
-
-  JsonMap _reasoningOf(int index, {required bool usesTools}) {
-    if (_profile.replay == ReasoningReplay.none) return const {};
-    final state = call.replayOf(index, OpenAiChatTransport.formatName);
-    final json = state?.items.map((item) => item.object('state')).nonNulls;
-    if (json != null && json.isNotEmpty) return json.first;
-    // Once tools are involved, DeepSeek refuses every answer without the
-    // field, also those another model gave earlier in the conversation.
-    return _profile.replay == ReasoningReplay.content && usesTools
-        ? const {'reasoning_content': ' '}
-        : const {};
   }
 
   Future<JsonMap> _toolResult(ToolResultPart part, List<JsonMap> media) async {

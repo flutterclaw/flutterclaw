@@ -1,3 +1,5 @@
+import 'package:fc_runtime/src/engine/tokens.dart';
+
 import 'support/engine.dart';
 
 /// The state of a provider refers to the pieces of the answer it came with by
@@ -117,6 +119,65 @@ void main() {
       );
     });
   }
+
+  test('stays when it is a picture that the provider refuses', () async {
+    final engine = TestEngine(
+      llm: FakeLlm(
+        replies: [
+          answer([const TextPart('It is four.')], [thought, piece(0)]),
+        ],
+        fallback: (request) => messagesOf(request).join().contains('<media>')
+            ? Stream.error(
+                const LlmException(
+                  LlmFailure.formatError,
+                  'Bad image in messages[2]',
+                ),
+              )
+            : FakeLlm.say('I cannot see it.')(request),
+      ),
+    );
+    final session = await engine.newSession();
+    await engine.ask(session.id, 'Go');
+    final end = await engine.ask(session.id, 'Look', attachments: [photo]);
+    expect(end.status, TurnStatus.complete);
+    expect(engine.llm.requests, hasLength(3));
+    expect(engine.llm.requests.last.messages[1].replay, isNotNull);
+  });
+
+  test('counts for when a summary comes', () async {
+    Future<int> tokensWith(Map<String, Object?> state) async {
+      final engine = TestEngine(
+        llm: FakeLlm(
+          replies: [
+            answer(
+              [const TextPart('It is four.')],
+              [
+                {'state': state},
+                piece(0),
+              ],
+            ),
+          ],
+        ),
+      );
+      final session = await engine.newSession();
+      await engine.ask(session.id, 'Go');
+      return estimateRows(engine.store.messages.history(session.id));
+    }
+
+    final long = 'I count. ' * 400;
+    final without = await tokensWith({'type': 'thinking'});
+    for (final state in [
+      {'reasoning_content': long},
+      {'reasoning': long},
+      {
+        'reasoning_details': [
+          {'type': 'reasoning.text', 'text': long},
+        ],
+      },
+    ]) {
+      expect(await tokensWith(state), without + estimateTokens(long));
+    }
+  });
 
   test('a refusal that has nothing to do with it ends the turn', () async {
     final engine = TestEngine(

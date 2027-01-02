@@ -49,6 +49,22 @@ bool lacksResponses(LlmException error) =>
             ?.startsWith('api.responses.') ??
         false);
 
+/// Whether the server refused a request because it does not know the field with
+/// the thoughts of earlier answers, or not both of their names together.
+/// Another one insists on that field and names it as well.
+bool refusesThoughts(LlmException error) {
+  final text = error.message.toLowerCase();
+  return error.failure == LlmFailure.formatError &&
+      _thoughtsField.hasMatch(text) &&
+      _has(text, words.unknownField);
+}
+
+// Alone, the short name is also that of a setting of the request.
+final RegExp _thoughtsField = RegExp(
+  r'\breasoning_(?:content|details)\b|\bmessages\b.{0,80}\breasoning\b|'
+  r'one reasoning field per message|duplicate field.{0,4}reasoning\b',
+);
+
 /// OpenRouter: "You requested up to 65536 tokens, but can only afford 7117."
 final RegExp _affordable = RegExp(r'\bcan only afford (\d[\d,]*)');
 

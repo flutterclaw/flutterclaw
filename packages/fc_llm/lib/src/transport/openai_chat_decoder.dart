@@ -13,6 +13,7 @@ import 'openai_chat.dart';
 import 'route_call.dart';
 import 'sse_events.dart';
 import 'think_tags.dart';
+import 'thoughts.dart';
 import 'tool_names.dart';
 import 'transport.dart';
 
@@ -261,17 +262,14 @@ final class OpenAiChatDecoder implements StreamDecoder {
     );
   }
 
-  JsonMap? _replay() => switch (_call.profile.replay) {
+  /// What the provider may want back with the next request.
+  JsonMap? _replay() => switch (replayStyleOf(_call)) {
     ReasoningReplay.none => null,
-    ReasoningReplay.content when _reasoning.isNotEmpty => {
-      'reasoning_content': '$_reasoning',
-    },
     ReasoningReplay.details when _details.isNotEmpty => {
       'reasoning_details': _details,
     },
-    ReasoningReplay.details when _reasoning.isNotEmpty => {
-      'reasoning': '$_reasoning',
-    },
-    _ => null,
+    _ when _reasoning.isEmpty => null,
+    ReasoningReplay.details => {'reasoning': '$_reasoning'},
+    _ => {'reasoning_content': '$_reasoning'},
   };
 }

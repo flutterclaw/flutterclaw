@@ -63,6 +63,22 @@ const List<String> billing = [
   "isn't available on the free tier",
 ];
 
+/// A server with a strict schema, about a field that it does not know.
+const List<String> unknownField = [
+  'extra inputs are not permitted',
+  'is unsupported',
+  'no such field',
+  'unknown field',
+  'unrecognized request argument',
+  'unrecognized field',
+  'unknown parameter',
+  'unexpected field',
+  'additional propert',
+  'unknown key',
+  'duplicate field',
+  'use one reasoning field per message',
+];
+
 /// How OpenCode says with 401 or 403 that it knows the key but that nothing pays
 /// for the model. Anything else with these numbers is about the key.
 const List<String> unpaid = ['insufficient balance', 'subscription required'];

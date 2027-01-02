@@ -220,14 +220,15 @@ final class ModelStep {
           when _files.dropTooLarge():
       // Before the state of the provider, which would be lost for nothing.
       case LlmFailure.formatError when _files.leaveOutNamed(message):
+      // A refusal in words we do not know. Left in, the pictures would make
+      // every later message of the chat fail as well. They come first: without
+      // its thoughts the model would work worse for nothing.
+      case LlmFailure.formatError
+          when _aboutPictures.hasMatch(message) && _omitRefusedPictures():
       // A history that is refused once is refused for ever. The state of the
       // provider is all in it that can be left out without a loss for the user.
       case LlmFailure.replayInvalid || LlmFailure.formatError
           when _dropReplay():
-      // A refusal in words we do not know. Left in, the pictures would make
-      // every later message of the chat fail as well.
-      case LlmFailure.formatError
-          when _aboutPictures.hasMatch(message) && _omitRefusedPictures():
       case LlmFailure.formatError when _files.leaveOut(onlyNew: true):
         turn.modelCalls--;
         return const StepAgain();

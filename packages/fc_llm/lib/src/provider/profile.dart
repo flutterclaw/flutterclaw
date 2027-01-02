@@ -20,8 +20,26 @@ enum ReasoningStyle {
   deepSeek,
 }
 
-/// Which reasoning a chat-completions server wants back with the history.
-enum ReasoningReplay { none, content, details }
+/// In which fields a chat-completions server reads the thoughts of earlier
+/// answers. Without them a model has forgotten after every tool call why it made
+/// it, and some refuse to go on.
+enum ReasoningReplay {
+  /// It knows none, and may refuse one.
+  none,
+
+  /// `reasoning_content`, which nearly everybody reads.
+  content,
+
+  /// `reasoning`, as Ollama calls it.
+  reasoning,
+
+  /// Both names. What runs at home is one of many programs, and none of them
+  /// minds the other name. Servers of companies can refuse the two together.
+  anyName,
+
+  /// OpenRouter's `reasoning_details`, as they came.
+  details,
+}
 
 /// How requests of one conversation are kept on the machine that holds its
 /// prompt cache.
@@ -91,7 +109,7 @@ final class ProviderProfile {
     required this.id,
     this.hosts = const [],
     this.reasoning = ReasoningStyle.effort,
-    this.replay = ReasoningReplay.none,
+    this.replay = ReasoningReplay.content,
     this.affinity = CacheAffinity.none,
     this.keyCheck = KeyCheck.models,
     this.headers = const {},
@@ -192,6 +210,7 @@ const List<ProviderProfile> _profiles = [
   ProviderProfile(
     id: 'openai',
     hosts: ['api.openai.com'],
+    replay: ReasoningReplay.none,
     affinity: CacheAffinity.promptCacheKey,
     maxTokensField: 'max_completion_tokens',
     documents: DocumentStyle.file,
@@ -213,12 +232,16 @@ const List<ProviderProfile> _profiles = [
     id: 'deepseek',
     hosts: ['api.deepseek.com'],
     reasoning: ReasoningStyle.deepSeek,
-    replay: ReasoningReplay.content,
   ),
-  ProviderProfile(id: 'groq', hosts: ['api.groq.com']),
+  ProviderProfile(
+    id: 'groq',
+    hosts: ['api.groq.com'],
+    replay: ReasoningReplay.none,
+  ),
   ProviderProfile(
     id: 'mistral',
     hosts: ['api.mistral.ai'],
+    replay: ReasoningReplay.none,
     sendsStreamOptions: false,
     takesMediaInToolResults: true,
     shortToolIds: true,
@@ -229,6 +252,7 @@ const List<ProviderProfile> _profiles = [
   ProviderProfile(
     id: 'ollama-cloud',
     hosts: ['ollama.com'],
+    replay: ReasoningReplay.reasoning,
     keyCheck: KeyCheck.generate,
   ),
   ProviderProfile(id: 'ollama'),

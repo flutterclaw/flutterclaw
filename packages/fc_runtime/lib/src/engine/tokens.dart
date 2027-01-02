@@ -42,6 +42,10 @@ int estimateRow(HistoryRow row) {
   for (final call in message.toolCalls) {
     total += 8 + estimateTokens(call.name) + estimateTokens(call.argumentsJson);
   }
+  // They go back with every request and can be longer than the answer.
+  if (row.replay case final replay?) {
+    total += estimateTokens(thoughtsIn(replay.state));
+  }
   return total;
 }
 

@@ -128,6 +128,7 @@ One state machine runs every turn, for every surface:
 | Situation | Behavior |
 |---|---|
 | Arguments are not valid JSON | Read them as they were meant when there is only one way to (`json_repair.dart`): a real line break in a text, a comma too many, a code fence. What the model left open was cut off and never runs. Otherwise ask again once, then tell the model; the fourth such answer ends the turn |
+| A model works with tools, or is asked again | Over chat completions it gets its own thoughts back (`transport/thoughts.dart`), in the field its server reads and only from the same server and model; else it has forgotten why it made a call. Those that refuse an answer without thoughts get a space for one that has none. A server that does not know the field is asked once more without it, for as long as the app runs. The thoughts count for when a summary comes |
 | A call comes as text, because the server does not read the markup of the model | `fc_llm` leaves it out of the answer (`call_tags.dart`) and the model is asked once to make the call properly. Such a text never runs: it could be quoted from a page. In a code block it stays |
 | Unknown tool | Tell the model which tools exist, three times |
 | The model takes no tools | `fc_llm` asks it again without them, tells it that it can talk but not act, and offers them again after an hour |

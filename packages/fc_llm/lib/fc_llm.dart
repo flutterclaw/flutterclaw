@@ -28,3 +28,4 @@ export 'src/provider/known_providers.dart';
 export 'src/provider/provider.dart';
 export 'src/router/llm_router.dart';
 export 'src/transport/effort.dart';
+export 'src/transport/thoughts.dart' show thoughtsIn;

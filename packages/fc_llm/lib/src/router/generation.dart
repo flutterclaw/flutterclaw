@@ -239,6 +239,9 @@ final class Generation {
         case SwapLimitField():
           _core.memory.swapLimitField(provider.host, ref.model);
           _announceRetry(progress, Duration.zero, error);
+        case LeaveThoughts():
+          _core.memory.leaveThoughtsOut(provider.host, ref.model);
+          _announceRetry(progress, Duration.zero, error);
         case LeaveTools():
           _core.memory.leaveToolsOut(
             provider.host,
@@ -340,6 +343,7 @@ final class Generation {
         _request.effort,
       ),
       hasOtherLimitField: memory.usesOtherLimitField(provider.host, ref.model),
+      leaveThoughtsOut: memory.leavesThoughtsOut(provider.host, ref.model),
       clock: _core.clock,
     );
   }
@@ -387,6 +391,8 @@ final class Generation {
       canRenew: credential != null && _core.renewer.canRenew(credential),
       hadReplay: call != null && _sentReplay(call),
       controlledReasoning: call != null && !call.leaveReasoningAlone,
+      refusedThoughts:
+          call != null && !call.leaveThoughtsOut && refusesThoughts(error),
       offeredTools: call != null && call.request.tools.isNotEmpty,
       refusesLimitField:
           call != null &&
