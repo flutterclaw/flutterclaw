@@ -69,7 +69,16 @@ Future<CommandOutcome> _branch(CommandCall call) async {
 }
 
 Future<CommandOutcome> _goal(CommandCall call) async {
-  if (call.arguments.isEmpty) {
+  // Who knows Hermes writes these to ask for the state of a goal or to end it.
+  if (call.arguments.isEmpty ||
+      const {
+        'status',
+        'pause',
+        'resume',
+        'clear',
+        'stop',
+        'done',
+      }.contains(call.arguments.toLowerCase())) {
     return commandError(call.say('Use /goal <goal>.'));
   }
   return CommandPrompt(

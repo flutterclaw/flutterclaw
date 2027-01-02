@@ -645,6 +645,22 @@ void main() {
     await error('/help nope');
   });
 
+  test('/goal with one of its words is never a goal', () async {
+    for (final word in const [
+      '',
+      'status',
+      'Pause',
+      'resume',
+      'clear',
+      'stop',
+      'done',
+    ]) {
+      expect(await run('/goal $word'), isA<CommandReply>(), reason: word);
+    }
+    final outcome = await run('/goal Stop smoking') as CommandPrompt;
+    expect(outcome.text, startsWith('Goal: Stop smoking'));
+  });
+
   test('/goal is a prompt that shows as typed', () async {
     final outcome = await run('/goal Tidy up') as CommandPrompt;
     expect(outcome.text, startsWith('Goal: Tidy up'));
