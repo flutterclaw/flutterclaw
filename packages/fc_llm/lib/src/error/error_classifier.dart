@@ -182,7 +182,7 @@ LlmFailure? _byStatus(
     404 => _status404(text, code),
     408 => LlmFailure.timeout,
     413 => _status413(text),
-    422 => _status422(text),
+    422 => _status422(error, text, code),
     429 => _status429(error, text, code),
     503 || 529 => _overflowInServerError(text) ?? LlmFailure.overloaded,
     504 || >= 520 && <= 524 => LlmFailure.timeout,
@@ -311,7 +311,10 @@ LlmFailure _status413(String text) {
   return LlmFailure.payloadTooLarge;
 }
 
-LlmFailure _status422(String text) {
+LlmFailure _status422(ProviderError error, String text, String code) {
+  if (_rejectsReasoningControl(error, text, code)) {
+    return LlmFailure.reasoningMandatory;
+  }
   if (_has(text, sizes.tokenOverflow)) return LlmFailure.contextOverflow;
   return _image(text) ?? LlmFailure.formatError;
 }
@@ -390,8 +393,13 @@ const List<String> _reasoningRefusals = [
   'does not support',
   "doesn't support",
   'unknown parameter',
-  'unrecognized request argument',
-  'extra inputs are not permitted',
+  'unknown field',
+  'unrecognized',
+  'unexpected',
+  'not allowed',
+  'not permitted',
+  // A server that checks the level against its own list.
+  'input should be',
 ];
 
 /// Whether the request was refused because of how it controls reasoning. The
@@ -405,7 +413,7 @@ bool _rejectsReasoningControl(ProviderError error, String text, String code) {
   final field = _reasoningField.firstMatch(text);
   if (field == null) return false;
   final near = text.substring(
-    (field.start - 64).clamp(0, text.length),
+    (field.start - 128).clamp(0, text.length),
     (field.end + 96).clamp(0, text.length),
   );
   return _has(near, _reasoningRefusals);

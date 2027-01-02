@@ -112,11 +112,11 @@ JsonMap? _decode(String text) {
   }
 }
 
-/// One validation error of FastAPI. About a field that should not be there only
-/// its place says which one it is.
+/// One validation error of FastAPI. About a field that should not be there, or
+/// that has a value it may not have, only its place says which one it is.
 String? _complaint(JsonMap? item) {
   final text = item?.text('msg');
-  return item?.str('type') == 'extra_forbidden'
+  return const {'extra_forbidden', 'literal_error'}.contains(item?.str('type'))
       ? '$text: ${item!.list('loc').join('.')}'
       : text;
 }

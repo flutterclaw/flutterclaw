@@ -299,6 +299,26 @@ void main() {
       ]);
     });
 
+    test('a server that refuses a level answers without it', () async {
+      final h = Harness(
+        providers: [providerAt(one.url, id: 'den', isCustom: true)],
+      );
+      addTearDown(h.close);
+      one.replies.add(
+        _error(422, 'Extra inputs are not permitted: body.reasoning_effort'),
+      );
+      final request = ask(const [
+        ModelRef('den', 'moonshot/kimi-k3'),
+      ], effort: ReasoningEffort.low);
+      expect((await h.run(request)).text, 'Hi');
+      expect((await h.run(request)).text, 'Hi');
+      expect(one.seen.map((s) => s.json['reasoning_effort']), [
+        'low',
+        null,
+        null,
+      ]);
+    });
+
     group('a model that takes no tools', () {
       final refusal = _error(400, 'gemma3:12b does not support tools');
       List<bool> offered() => [

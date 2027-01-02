@@ -339,6 +339,18 @@ void main() {
       expect(json.containsKey('max_tokens'), isFalse);
     });
 
+    test('a model known elsewhere is asked for its level', () async {
+      const ref = ModelRef('groq', 'zai/glm-5.3');
+      final json = await body(
+        callTo(
+          'groq',
+          ref.model,
+          ask(const [ref], effort: ReasoningEffort.low),
+        ),
+      );
+      expect(json['reasoning_effort'], 'low');
+    });
+
     test('a refused reasoning control is left out', () async {
       final json = await body(
         callTo(

@@ -41,6 +41,7 @@ final class ListedModel {
   /// for the context window, where the other place is the better one.
   ListedModel withDetails({
     required int? contextWindow,
+    List<ReasoningEffort>? efforts,
     bool? supportsTools,
     Set<String>? inputs,
   }) => ListedModel(
@@ -48,7 +49,7 @@ final class ListedModel {
     name: name,
     contextWindow: contextWindow,
     maxOutput: maxOutput,
-    efforts: efforts,
+    efforts: efforts ?? this.efforts,
     supportsTools: supportsTools ?? this.supportsTools,
     supportsTemperature: supportsTemperature,
     inputs: inputs ?? this.inputs,

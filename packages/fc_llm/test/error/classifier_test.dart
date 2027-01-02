@@ -429,6 +429,66 @@ void main() {
       LlmFailure.reasoningMandatory,
     ),
     (
+      'vLLM, a level that it does not know',
+      400,
+      _openAi(
+        "[{'type': 'literal_error', 'loc': ('body', 'reasoning_effort'), "
+        "'msg': \"Input should be 'none', 'low', 'medium' or 'high'\", "
+        "'input': 'max'}]",
+      ),
+      LlmFailure.reasoningMandatory,
+    ),
+    (
+      'FastAPI, a level that it does not know',
+      422,
+      {
+        'detail': [
+          {
+            'type': 'literal_error',
+            'loc': ['body', 'reasoning_effort'],
+            'msg':
+                "Input should be 'none', 'minimal', 'low', 'medium', 'high' "
+                "or 'xhigh'",
+          },
+        ],
+      },
+      LlmFailure.reasoningMandatory,
+    ),
+    (
+      'FastAPI, no level at all',
+      422,
+      {
+        'detail': [
+          {
+            'type': 'extra_forbidden',
+            'loc': ['body', 'reasoning_effort'],
+            'msg': 'Extra inputs are not permitted',
+          },
+        ],
+      },
+      LlmFailure.reasoningMandatory,
+    ),
+    (
+      'a server in Rust, no level at all',
+      422,
+      _openAi('unknown field `reasoning_effort`, expected one of `model`'),
+      LlmFailure.reasoningMandatory,
+    ),
+    (
+      'FastAPI, a level of something else',
+      422,
+      {
+        'detail': [
+          {
+            'type': 'literal_error',
+            'loc': ['body', 'tool_choice'],
+            'msg': "Input should be 'none' or 'auto'",
+          },
+        ],
+      },
+      LlmFailure.formatError,
+    ),
+    (
       'Ollama, no tools',
       400,
       _openAi('registry.ollama.ai/library/gemma3:12b does not support tools'),

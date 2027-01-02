@@ -171,6 +171,49 @@ void main() {
     ProviderConfig provider() =>
         providerAt(server.url, id: 'ollama', isLocal: true);
 
+    test('tells how hard each model can think', () async {
+      final shown = <String, JsonMap>{
+        'plain': {
+          'capabilities': ['completion', 'tools'],
+        },
+        'new': {
+          'capabilities': ['completion', 'tools', 'thinking'],
+          'thinking': {
+            'values': [false, 'low', 'max', 'deep'],
+            'default': 'max',
+          },
+        },
+        'switch': {
+          'capabilities': ['completion', 'tools', 'thinking'],
+          'thinking': {
+            'values': [true, false],
+            'default': true,
+          },
+        },
+        'old': {
+          'capabilities': ['completion', 'tools', 'thinking'],
+        },
+        'gpt-oss:20b': {
+          'capabilities': ['completion', 'tools', 'thinking'],
+        },
+      };
+      play([...shown.keys], show: (name) => Reply.json(shown[name]!));
+      final (_, models) = await discover(provider());
+      expect(
+        {
+          for (final model in models)
+            model.ref.model: [for (final e in model.efforts) e.name],
+        },
+        {
+          'plain': <String>[],
+          'new': ['none', 'low', 'max'],
+          'switch': ['none', 'high'],
+          'old': ['none', 'low', 'medium', 'high'],
+          'gpt-oss:20b': ['low', 'medium', 'high'],
+        },
+      );
+    });
+
     test('what a model was trained for is not what is loaded', () async {
       play(
         ['gpt-oss:20b', 'tiny:1b', 'llama3.1:8b'],
@@ -255,7 +298,14 @@ void main() {
                 },
               ],
               'max_context_length': 131072,
-              'capabilities': {'vision': true, 'trained_for_tool_use': true},
+              'capabilities': {
+                'vision': true,
+                'trained_for_tool_use': true,
+                'reasoning': {
+                  'allowed_options': ['off', 'on'],
+                  'default': 'on',
+                },
+              },
             },
             {
               'type': 'llm',
@@ -269,6 +319,7 @@ void main() {
       final (_, models) = await discover(provider());
       final [loaded, other] = models;
       expect(loaded.contextWindow, 12000);
+      expect(loaded.efforts, [ReasoningEffort.none, ReasoningEffort.high]);
       expect(loaded.inputs, {'text', 'image'});
       expect(other.isEstimate, isTrue);
       expect(other.contextWindow, 32768);

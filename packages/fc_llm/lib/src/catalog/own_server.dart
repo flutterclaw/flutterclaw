@@ -2,9 +2,11 @@ import 'package:fc_core/fc_core.dart';
 
 import '../http/llm_http.dart';
 import '../model/error.dart';
+import '../model/request.dart';
 import '../transport/route_call.dart';
 import 'discovery_parser.dart';
 import 'estimates.dart';
+import 'model_table.dart';
 
 /// Asks a server in the user's own network for what its list of models leaves
 /// out: how much it really loads, and what a model can do.
@@ -99,12 +101,51 @@ final class OwnServer {
           loaded ??
           (configured == null ? null : int.tryParse(configured)) ??
           windowIfTrainedFor(trained),
+      efforts: capabilities.isEmpty
+          ? null
+          : !capabilities.contains('thinking')
+          ? const []
+          : _levels(details.object('thinking')?.list('values')) ??
+                _levelsOfOlderOllama(name),
       supportsTools: capabilities.isEmpty
           ? null
           : capabilities.contains('tools'),
       inputs: {'text', if (capabilities.contains('vision')) 'image'},
     );
   }
+
+  /// The levels among [options], where true and false, or `on` and `off`, are a
+  /// switch. Null when the server does not tell any.
+  static List<ReasoningEffort>? _levels(List<Object?>? options) {
+    if (options == null || options.isEmpty) return null;
+    final levels = {
+      ...parseEfforts(options),
+      if (options.contains(false) || options.contains('off'))
+        ReasoningEffort.none,
+    };
+    final canThink =
+        options.contains(true) ||
+        options.contains('on') ||
+        levels.any((level) => level != ReasoningEffort.none);
+    if (!canThink) return const [];
+    return [
+      if (levels.contains(ReasoningEffort.none)) ReasoningEffort.none,
+      // Any level means "on" for a switch without levels.
+      if (levels.every((level) => level == ReasoningEffort.none))
+        ReasoningEffort.high,
+      for (final level in ReasoningEffort.values)
+        if (level != ReasoningEffort.none && levels.contains(level)) level,
+    ];
+  }
+
+  /// Before Ollama told the levels of a model, it took these for all that
+  /// think. gpt-oss cannot be switched off.
+  static List<ReasoningEffort> _levelsOfOlderOllama(String name) => [
+    if (!name.contains('gpt-oss')) ReasoningEffort.none,
+    ReasoningEffort.low,
+    ReasoningEffort.medium,
+    ReasoningEffort.high,
+  ];
 
   Future<List<ListedModel>?> _asLmStudio(List<ListedModel> listed) async {
     final current = (await _get('api/v1/models'))?.objects('models');
@@ -147,6 +188,7 @@ final class OwnServer {
     return model.withDetails(
       contextWindow:
           loaded ?? windowIfTrainedFor(details.integer('max_context_length')),
+      efforts: _levels(abilities?.object('reasoning')?.list('allowed_options')),
       // The others can use tools too, with a prompt of LM Studio.
       supportsTools: wasTrainedForTools ? true : null,
       inputs: {'text', if (canSee) 'image'},

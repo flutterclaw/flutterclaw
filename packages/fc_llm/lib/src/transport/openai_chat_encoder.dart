@@ -79,8 +79,8 @@ final class OpenAiChatEncoder {
 
   JsonMap _reasoning() {
     final wanted = call.effort;
-    // Guessing on an unknown model risks a refused request.
-    if (wanted == null || call.model.isEstimate) return const {};
+    if (wanted == null) return const {};
+    // A model nobody knows has no levels, so it is asked for none.
     final effort = nearestEffort(wanted, call.model.efforts);
     if (effort == null) return const {};
     final off = effort == ReasoningEffort.none;
