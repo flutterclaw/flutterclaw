@@ -29,7 +29,8 @@ sealed class ServiceStep {
   const ServiceStep();
 }
 
-/// The page of the service is open.
+/// The page of the service is open, or the user opens it with the code of
+/// [signIn].
 final class ServiceInBrowser extends ServiceStep {
   const ServiceInBrowser(this.signIn);
 

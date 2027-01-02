@@ -135,7 +135,8 @@ something is missing here.
   those who look for Gmail or Google Calendar there, and last *Something else* for the address of any MCP
   server. A tap opens a sheet (`connect_sheet.dart`) with one button. It opens the page of the service in the
   browser, which closes by itself when the user has signed in, and the sheet says that it is connected and offers a
-  first question to an agent. A service with a key leads to the page that makes it, and one without an account is
+  first question to an agent. Where the service wants a code (GitHub), the sheet shows it
+  first, and its button copies it and opens the page. A service with a key leads to the page that makes it, and one without an account is
   connected at once. What to do when the browser does not come back is behind *Nothing happens?*. When an agent
   connects a service and the user has agreed on the card, the same sheet opens over the chat
   (`asked_sign_in.dart`) and closes when the agent goes on.

@@ -9,7 +9,9 @@ set -euo pipefail
 archive=${1:?usage: archive-ios.sh <Runner.xcarchive>}
 cd "$(dirname "$0")/../../.."
 
-flutter build ios --release --config-only --no-codesign --no-pub
+defines=()
+if [ -f connectors.local.json ]; then defines=(--dart-define-from-file=connectors.local.json); fi
+flutter build ios --release --config-only --no-codesign --no-pub ${defines[@]+"${defines[@]}"}
 # As in scripts/build-release.sh, which says why.
 BYPASS_PERMISSION_LOCATION_ALWAYS=1 xcodebuild archive -quiet -workspace ios/Runner.xcworkspace -scheme Runner \
   -configuration Release -destination generic/platform=iOS -archivePath "$archive" \

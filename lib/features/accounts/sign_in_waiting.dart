@@ -7,6 +7,7 @@ import '../../app/parts/attempt.dart';
 import '../../app/services/app_services.dart';
 import '../../words/words.dart';
 import 'browser_sign_in.dart';
+import 'code_card.dart';
 import 'pasted_address.dart';
 
 /// What stands on the page while the user is in the browser.
@@ -66,19 +67,7 @@ class SignInWaitingView extends ConsumerWidget {
               ),
               if (code != null) ...[
                 const SizedBox(height: FcSpace.x4),
-                FcCard(
-                  child: Center(
-                    child: WholeWords(
-                      code,
-                      textDirection: TextDirection.ltr,
-                      style: type.title.copyWith(
-                        fontFamily: type.code.fontFamily,
-                        fontFamilyFallback: type.code.fontFamilyFallback,
-                        color: colors.text,
-                      ),
-                    ),
-                  ),
-                ),
+                CodeCard(code),
                 const SizedBox(height: FcSpace.x3),
                 FcButton(
                   label: words.accountsCopyCode,

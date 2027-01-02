@@ -6069,6 +6069,21 @@ class WordsTh extends Words {
   }
 
   @override
+  String connectorCodeTitle(String service) {
+    return '$service ต้องการรหัส';
+  }
+
+  @override
+  String connectorCodeText(String service) {
+    return 'ปุ่มนี้จะคัดลอกรหัส วางรหัสในหน้าของ $service แล้วยืนยันที่นั่น จากนั้นกลับมาได้เลย';
+  }
+
+  @override
+  String connectorCodeOpen(String service) {
+    return 'คัดลอกรหัสแล้วเปิด $service';
+  }
+
+  @override
   String get connectorStuck => 'ไม่มีอะไรเกิดขึ้นใช่ไหม';
 
   @override
@@ -6146,6 +6161,9 @@ class WordsTh extends Words {
 
   @override
   String get connectorRaindropAbout => 'ลิงก์ที่บันทึกไว้';
+
+  @override
+  String get connectorDropboxAbout => 'ไฟล์และโฟลเดอร์';
 
   @override
   String get connectorTodoistAbout => 'รายการสิ่งที่ต้องทำ';

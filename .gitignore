@@ -67,3 +67,5 @@ GoogleService-Info.plist
 
 # The Google client ids of whoever builds, see docs/release.md.
 google.local.json
+# The ids of the app at services that want it registered, see docs/release.md.
+connectors.local.json

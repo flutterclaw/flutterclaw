@@ -590,12 +590,15 @@ sign-in is. One that never answered is not connected yet; only one that the user
 **Connectors** are servers that are known to work with this app (`mcp/connectors.dart`): a name, an address, what it is for
 and how the user connects it, by a sign-in, by a key or without either. The list is part of the app and is asked from nobody.
 A connector becomes an ordinary server under its own name as soon as it is connected, and not before. Only services are in it
-that let any app introduce itself and come back to the phone; others need a key, or are not in it.
+that let any app introduce itself and come back to the phone; others need a key, or are not in it. A service that wants the app to
+be registered by hand is in it when whoever built the app has done that (`RegisteredApp`, [release.md](../release.md)): Dropbox, which
+knows only three addresses on the phone, and GitHub, which otherwise takes a key.
 
 To sign in (`mcp/sign_in`, rules in [security.md](security.md)) is a step of its own: `startSignIn` finds who signs people in
 for the server and gives the page, and `finishSignIn` waits until the browser is back. Two that wait for the same one get the
 same answer. Nothing is stored until the service has given its token: whoever gives up, closes the app or waits for more than
-10 minutes leaves everything as it was. The token is renewed before it runs out or after a refusal. When the service does not
+10 minutes leaves everything as it was. GitHub gives a code that the user types in on its page (RFC 8628). Nothing comes back
+then, so the phone asks as often as GitHub says while somebody waits, for 15 minutes at most. The token is renewed before it runs out or after a refusal. When the service does not
 renew it any more, the server wants a login, which the tab *Connect* counts, and no call is tried in vain.
 
 An agent finds connectors with `mcp_manage` (`search`) and asks for one with `connect`. After the yes of the user the app

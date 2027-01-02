@@ -3,7 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_core/fc_core.dart';
-import 'package:fc_runtime/fc_runtime.dart' show McpService;
+import 'package:fc_daemon/fc_daemon.dart' show LocalNode;
+import 'package:fc_runtime/fc_runtime.dart' show McpService, RegisteredApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/local/node/service_sign_in_run.dart';
 import 'package:flutterclaw/local/this_phone.dart';
@@ -13,17 +14,18 @@ import 'support.dart';
 /// A service with a sign-in, on this computer. It takes everybody who comes back
 /// from its page.
 final class _Service {
-  _Service(this._server) {
+  _Service(this._server, this._wantsCode) {
     _server.listen((request) => unawaited(_answer(request)));
   }
 
-  static Future<_Service> start() async {
+  static Future<_Service> start({bool wantsCode = false}) async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => server.close(force: true));
-    return _Service(server);
+    return _Service(server, wantsCode);
   }
 
   final HttpServer _server;
+  final bool _wantsCode;
 
   String get _origin => 'http://127.0.0.1:${_server.port}';
 
@@ -49,9 +51,15 @@ final class _Service {
         'authorization_endpoint': '$_origin/authorize',
         'token_endpoint': '$_origin/token',
         'registration_endpoint': '$_origin/register',
+        if (_wantsCode) 'device_authorization_endpoint': '$_origin/device',
         'code_challenge_methods_supported': ['S256'],
       },
       '/register' => {...jsonDecode(body) as JsonMap, 'client_id': 'app-1'},
+      '/device' => {
+        'device_code': 'device-1',
+        'user_code': 'WDJB-MJHT',
+        'verification_uri': 'https://service.test/device',
+      },
       '/token' => {'access_token': 'token-1', 'token_type': 'Bearer'},
       _ => null,
     };
@@ -136,6 +144,20 @@ Future<void> _visit(Uri page) async {
   client.close(force: true);
 }
 
+/// Whoever built the app has registered it at [address]. The agent has an isolate
+/// of its own, and with it its own list.
+void Function(LocalNode node) _registerAt(String address) =>
+    (_) => connectors = [
+      Connector(
+        'notes',
+        'Notes',
+        address,
+        ConnectorKind.notes,
+        'Notes',
+        app: const RegisteredApp(id: 'by-hand', scope: 'all', usesCode: true),
+      ),
+    ];
+
 void main() {
   test('a sign-in connects a service and closes the browser', () async {
     final service = await _Service.start();
@@ -199,6 +221,23 @@ void main() {
     );
     await services.endedAt(signIn.id, _back(signIn, {'code': 'right'}));
     expect((await done.future).signIn, McpSignIn.active);
+  });
+
+  test('a page with a code is left to the user', () async {
+    final service = await _Service.start(wantsCode: true);
+    final phone = await TestPhone.start();
+    await phone.now.there(_registerAt('${service.asServer.url}'));
+    final services = phone.now.services;
+    final shown = Completer<ServiceSignIn>();
+    final run = services.signIn(service.asServer).listen((step) {
+      if (step case ServiceInBrowser(:final signIn)) shown.complete(signIn);
+    });
+    final signIn = await shown.future;
+    expect(signIn.code, 'WDJB-MJHT');
+    expect(phone.opened, isEmpty);
+    await services.openPage(signIn);
+    expect(phone.opened, [Uri.https('service.test', '/device')]);
+    await run.cancel();
   });
 
   test('two that agents ask for come one after the other', () async {

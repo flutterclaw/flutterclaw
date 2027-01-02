@@ -1,4 +1,6 @@
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_runtime/fc_runtime.dart' show connectorsWith;
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/services/connect_waiting.dart';
@@ -305,6 +307,109 @@ void main() {
     await tester.tap(find.text(words.appCancel));
     await tester.pumpAndSettle();
     expect(app.thisPhone.calls, contains('cancel ${signIn.id}'));
+  });
+
+  group('a service where the app is registered', () {
+    setUp(
+      () => connectors = connectorsWith(const {
+        'github': 'id-1',
+        'dropbox': 'key-1',
+      }),
+    );
+    tearDown(() => connectors = connectorsWith(const {}));
+
+    Future<TestApp> waiting(WidgetTester tester, [FcLook? look]) async {
+      final app = TestApp()..fillWithSamples();
+      await app.pump(
+        tester,
+        at: _list,
+        look: look ?? tall,
+        picture: look != null,
+      );
+      await _search(tester, 'github');
+      await _tap(tester, find.text('GitHub').last);
+      await _tap(tester, find.text(words.connectorSignIn));
+      app.thisPhone.services.showPage(code: 'WDJB-MJHT');
+      await _wait(tester);
+      return app;
+    }
+
+    testWidgets('shows its code before the page opens', (tester) async {
+      final app = await waiting(tester);
+      expect(find.text(words.connectorCodeTitle('GitHub')), findsOneWidget);
+      expect(find.text('WDJB-MJHT'), findsOneWidget);
+      expect(find.text(words.connectorStuck), findsNothing);
+      expect(app.thisPhone.calls, isNot(contains('open page of github')));
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = (call.arguments as Map)['text'] as String;
+          }
+          return null;
+        },
+      );
+      await _tap(tester, find.text(words.connectorCodeOpen('GitHub')));
+      expect(copied, 'WDJB-MJHT');
+      expect(app.thisPhone.calls, contains('open page of github'));
+      app.thisPhone.services.endSignIn();
+      await tester.pumpAndSettle();
+      expect(find.text(words.connectorDone('GitHub')), findsOneWidget);
+    });
+
+    testWidgets('takes a key from who cannot sign in', (tester) async {
+      final app = TestApp()..fillWithSamples();
+      await app.pump(tester, at: _list, look: tall);
+      await _search(tester, 'github');
+      await _tap(tester, find.text('GitHub'));
+      expect(find.text(words.servicesKey), findsNothing);
+      await _tap(tester, find.text(words.accountsKeyInstead));
+      expect(find.text(words.connectorKeyPage), findsOneWidget);
+      expect(find.text(words.servicesKey), findsOneWidget);
+    });
+
+    testWidgets('is offered only then', (tester) async {
+      final app = TestApp()..fillWithSamples();
+      await app.pump(tester, at: _list, look: tall);
+      await _search(tester, 'dropbox');
+      expect(find.text('Dropbox'), findsOneWidget);
+      expect(find.text(words.connectorDropboxAbout), findsOneWidget);
+      await _tap(tester, find.text('Dropbox'));
+      expect(find.text(words.connectorSignIn), findsOneWidget);
+      expect(find.text(words.accountsKeyInstead), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+
+      connectors = connectorsWith(const {});
+      final other = TestApp()..fillWithSamples();
+      await other.pump(tester, at: _list, look: tall);
+      await _search(tester, 'dropbox');
+      expect(find.text('Dropbox'), findsNothing);
+    });
+
+    testWidgets('an agent that wants it lets the user see the code', (
+      tester,
+    ) async {
+      final app = TestApp()..fillWithSamples();
+      await app.pump(tester, look: AppLooks.material);
+      app.thisPhone.services.asked.value = FakeServices.signInAt(
+        Connector.find('github')!.server,
+        code: 'WDJB-MJHT',
+      );
+      await _wait(tester);
+      expect(find.text('WDJB-MJHT'), findsOneWidget);
+      expect(app.thisPhone.calls, isNot(contains('open page of github')));
+      await _tap(tester, find.text(words.connectorCodeOpen('GitHub')));
+      expect(app.thisPhone.calls, contains('open page of github'));
+    });
+
+    for (final look in _small) {
+      testWidgets('pictures of a code ${look.name}', (tester) async {
+        await waiting(tester, look);
+        expect(tester.takeException(), isNull);
+        await tester.shoot('services/connect code ${look.name}');
+      });
+    }
   });
 
   for (final look in _small) {

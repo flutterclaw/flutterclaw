@@ -35,6 +35,19 @@ final class FakeSignIn {
   /// Answers the next request for a token with this, when it is set.
   ({int status, JsonMap json})? tokenFailure;
 
+  /// What it says about the codes people type in, in turn. The last one stays.
+  List<JsonMap> codeAnswers = [
+    {'error': 'authorization_pending'},
+  ];
+  JsonMap code = {
+    'device_code': 'device-1',
+    'user_code': 'WDJB-MJHT',
+    'verification_uri': 'https://service.test/device',
+    'expires_in': 900,
+    'interval': 5,
+  };
+  final List<Map<String, String>> codeRequests = [];
+
   final List<JsonMap> registered = [];
   final List<Map<String, String>> tokenRequests = [];
   final List<String?> tokenLogins = [];
@@ -119,6 +132,10 @@ final class FakeSignIn {
       if (!_givenBack.isCompleted) _givenBack.complete(form);
       return write({});
     }
+    if (path == '/device') {
+      codeRequests.add(form);
+      return write(code);
+    }
     if (path != '/token') {
       request.response.statusCode = 404;
       await request.response.close();
@@ -130,6 +147,22 @@ final class FakeSignIn {
     if (tokenFailure case (:final status, :final json)) {
       tokenFailure = null;
       return write(json, status);
+    }
+    if (form['grant_type'] == 'urn:ietf:params:oauth:grant-type:device_code') {
+      final answer = codeAnswers.length > 1
+          ? codeAnswers.removeAt(0)
+          : codeAnswers.single;
+      if (answer.isNotEmpty) return write(answer);
+      _count++;
+      server.token = 'token-$_count';
+      refresh = 'refresh-$_count';
+      return write(
+        _with({
+          'access_token': server.token,
+          'token_type': 'bearer',
+          'refresh_token': refresh,
+        }, tokens),
+      );
     }
     final page = _page;
     final isRight = switch (form['grant_type']) {
@@ -165,15 +198,21 @@ final class FakeSignIn {
 
   /// Does what the user and their browser do on [page]. Returns what the page
   /// of this phone answers.
-  Future<int> agree(Uri page, {Map<String, String>? answer}) async {
+  Future<int> agree(
+    Uri page, {
+    Map<String, String>? answer,
+    String app = 'app-1',
+  }) async {
     final asked = page.queryParameters;
     expect('${page.origin}${page.path}', '$origin/authorize');
     expect(asked['brand'], '1');
     expect(asked['response_type'], 'code');
     expect(asked['code_challenge_method'], 'S256');
-    expect(asked['client_id'], 'app-1');
+    expect(asked['client_id'], app);
     final redirect = asked['redirect_uri']!;
-    expect(registered.last.strings('redirect_uris'), [redirect]);
+    if (registered.isNotEmpty) {
+      expect(registered.last.strings('redirect_uris'), [redirect]);
+    }
     _page = asked;
     final client = HttpClient();
     try {

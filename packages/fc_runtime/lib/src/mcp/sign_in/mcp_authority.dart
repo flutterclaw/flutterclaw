@@ -22,6 +22,7 @@ final class McpAuthority {
     required this.token,
     required this.resource,
     this.register,
+    this.device,
     this.revoke,
     this.scope,
     this.authMethods = const [],
@@ -38,6 +39,9 @@ final class McpAuthority {
   /// Where a program introduces itself. Null when only programs that the service
   /// knows already can sign people in.
   final Uri? register;
+
+  /// Where a code is asked for that the user types in (RFC 8628).
+  final Uri? device;
   final Uri? revoke;
 
   /// What the tokens are for (RFC 8707). Null for a server that does not
@@ -116,6 +120,7 @@ final class McpDiscovery {
       authorize: authorize,
       token: token,
       register: _endpoint(metadata, 'registration_endpoint', server),
+      device: _endpoint(metadata, 'device_authorization_endpoint', server),
       revoke: _endpoint(metadata, 'revocation_endpoint', server),
       resource: resource,
       scope: staysSignedIn ? joinedScopes(scope, 'offline_access') : scope,

@@ -830,12 +830,16 @@ agent sees:
 - The app introduces itself to the service as it says in its metadata (RFC 9728, 8414 and 7591), and asks for a code with
   PKCE (`S256`) and a `state`. The browser comes back to a server on the loopback address of the phone that exists for this
   sign-in only, for at most 10 minutes. An answer with another `state` or from another issuer is refused.
+- Where the app was registered by hand, its id is part of the app and no secret, and there is none: everybody could read it in the app.
+  A service that wants one gets a code which the user types in on its page (RFC 8628). The app shows it only to the person who
+  has just asked to connect that service, and the page opens over https.
 - The addresses of a sign-in are encrypted, except at a server in the home network, and there is no sign-in at any other server
   without encryption; a key can still be entered for one. The token is asked for the address of the server
   (`resource`, RFC 8707), so that no other can use it.
 - The tokens are in the keychain under the name of the server, with the origin they belong to. They go to that origin and to
   nobody else, are in no configuration, log or error and only in a backup with a password, and are renewed by one request at a time, because many services accept the
-  token for that only once. To sign out or to remove the server gives them back where the service offers it.
+  token for that only once. To sign out or to remove the server gives them back where the service offers it. Dropbox and GitHub do not in this way: there the
+  user takes the access away in their account.
 - An agent can ask to connect a service (`mcp_manage` with `connect`). The card names the service and its address, no mode or
   rule answers it, and the page opens only after the yes. A routine can't.
 

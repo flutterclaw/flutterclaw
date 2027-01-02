@@ -1375,14 +1375,17 @@ final class FakeServices implements Services {
   }
 
   /// The page of the service is open.
-  void showPage() => signingIn!.add(ServiceInBrowser(signInAt(_signsIn!)));
+  void showPage({String? code}) =>
+      signingIn!.add(ServiceInBrowser(signInAt(_signsIn!, code: code)));
 
-  static ServiceSignIn signInAt(McpServer service) => ServiceSignIn(
-    id: 'sign-in-${service.name}',
-    server: service,
-    page: Uri.https('example.com', '/authorize'),
-    expiresAt: DateTime.utc(2026, 7, 18, 12),
-  );
+  static ServiceSignIn signInAt(McpServer service, {String? code}) =>
+      ServiceSignIn(
+        code: code,
+        id: 'sign-in-${service.name}',
+        server: service,
+        page: Uri.https('example.com', '/authorize'),
+        expiresAt: DateTime.utc(2026, 7, 18, 12),
+      );
 
   /// The user has signed in, or [trouble] has come.
   void endSignIn([

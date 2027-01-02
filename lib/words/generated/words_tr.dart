@@ -6153,6 +6153,21 @@ class WordsTr extends Words {
   }
 
   @override
+  String connectorCodeTitle(String service) {
+    return '$service bir kod istiyor';
+  }
+
+  @override
+  String connectorCodeText(String service) {
+    return 'Düğme kodu kopyalar. Kodu $service sayfasına yapıştırın ve orada onaylayın. Sonra geri dönebilirsiniz.';
+  }
+
+  @override
+  String connectorCodeOpen(String service) {
+    return 'Kodu kopyala ve $service sayfasını aç';
+  }
+
+  @override
   String get connectorStuck => 'Bir şey olmuyor mu?';
 
   @override
@@ -6231,6 +6246,9 @@ class WordsTr extends Words {
 
   @override
   String get connectorRaindropAbout => 'Kayıtlı bağlantılar';
+
+  @override
+  String get connectorDropboxAbout => 'Dosyalar ve klasörler';
 
   @override
   String get connectorTodoistAbout => 'Yapılacaklar listeleri';

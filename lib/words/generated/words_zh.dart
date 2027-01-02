@@ -5850,6 +5850,21 @@ class WordsZh extends Words {
   }
 
   @override
+  String connectorCodeTitle(String service) {
+    return '$service 需要一个代码';
+  }
+
+  @override
+  String connectorCodeText(String service) {
+    return '点按按钮即可复制。在 $service 的页面上粘贴并同意，然后就可以回来了。';
+  }
+
+  @override
+  String connectorCodeOpen(String service) {
+    return '复制代码并打开 $service';
+  }
+
+  @override
   String get connectorStuck => '没有反应？';
 
   @override
@@ -5925,6 +5940,9 @@ class WordsZh extends Words {
 
   @override
   String get connectorRaindropAbout => '收藏的链接';
+
+  @override
+  String get connectorDropboxAbout => '文件和文件夹';
 
   @override
   String get connectorTodoistAbout => '待办清单';

@@ -266,6 +266,20 @@ class _ConnectState extends ConsumerState<_Connect> with Acting {
                   : () => setState(_start),
             ),
           ),
+          // Some companies let nobody sign in to apps, but give out keys.
+          if (_connector?.keyPage != null && _run == null) ...[
+            const SizedBox(height: FcSpace.x1),
+            Inset(
+              child: FcButton(
+                label: words.accountsKeyInstead,
+                kind: FcButtonKind.plain,
+                onPressed: () => setState(() {
+                  _problem = null;
+                  _takesKey = true;
+                }),
+              ),
+            ),
+          ],
         ],
         const SizedBox(height: FcSpace.x3),
         Inset(

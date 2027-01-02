@@ -6216,6 +6216,21 @@ class WordsUk extends Words {
   }
 
   @override
+  String connectorCodeTitle(String service) {
+    return '$service просить код';
+  }
+
+  @override
+  String connectorCodeText(String service) {
+    return 'Кнопка скопіює його. Вставте його на сторінці $service і підтвердьте там. Потім можна повернутися.';
+  }
+
+  @override
+  String connectorCodeOpen(String service) {
+    return 'Скопіювати код і відкрити $service';
+  }
+
+  @override
   String get connectorStuck => 'Нічого не відбувається?';
 
   @override
@@ -6293,6 +6308,9 @@ class WordsUk extends Words {
 
   @override
   String get connectorRaindropAbout => 'Збережені посилання';
+
+  @override
+  String get connectorDropboxAbout => 'Файли й папки';
 
   @override
   String get connectorTodoistAbout => 'Списки справ';

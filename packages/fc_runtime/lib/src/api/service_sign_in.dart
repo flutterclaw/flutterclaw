@@ -12,6 +12,7 @@ final class ServiceSignIn {
     required this.server,
     required this.page,
     required this.expiresAt,
+    this.code,
   });
 
   final String id;
@@ -22,6 +23,10 @@ final class ServiceSignIn {
   /// The page of the service to show.
   final Uri page;
   final DateTime expiresAt;
+
+  /// What the user has to type in on [page], if anything. The browser does not
+  /// come back then, and the sign-in goes on by itself.
+  final String? code;
 }
 
 /// Why a sign-in at a service did not work.

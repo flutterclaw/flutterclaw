@@ -9898,6 +9898,24 @@ abstract class Words {
   /// **'{service} wants you to sign in'**
   String connectorWants(String service);
 
+  /// Title while the user signs in at a service such as GitHub by typing in a code, which stands below
+  ///
+  /// In en, this message translates to:
+  /// **'{service} wants a code'**
+  String connectorCodeTitle(String service);
+
+  /// Below “GitHub wants a code”, above the code and the button “Copy the code and open GitHub”
+  ///
+  /// In en, this message translates to:
+  /// **'The button copies it. Paste it on the page of {service} and say yes there. Then you can come back.'**
+  String connectorCodeText(String service);
+
+  /// Button: copies the code and opens the page of the service
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the code and open {service}'**
+  String connectorCodeOpen(String service);
+
   /// Small button below “Finish in your browser”: shows what to do when the browser does not come back
   ///
   /// In en, this message translates to:
@@ -10023,6 +10041,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Saved links'**
   String get connectorRaindropAbout;
+
+  /// What the service dropbox is for, in a few words below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Files and folders'**
+  String get connectorDropboxAbout;
 
   /// What the service todoist is for, in a few words below its name
   ///

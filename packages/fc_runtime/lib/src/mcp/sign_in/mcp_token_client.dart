@@ -3,11 +3,13 @@ import 'dart:convert';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart' show Pkce;
 
+import '../../api/refusal.dart';
 import '../../api/service_sign_in.dart';
 import '../../tools/net/safe_http.dart';
 import '../mcp_refusal.dart' show shownReason;
 import '../mcp_settings.dart' show originOfServer;
 import 'mcp_authority.dart';
+import 'mcp_code.dart';
 import 'mcp_grant.dart';
 
 /// The service no longer knows the sign-in, so the user has to do it again.
@@ -104,9 +106,11 @@ final class McpTokenClient {
     required String state,
     required Pkce pkce,
     String? scope,
+    Map<String, String> more = const {},
   }) => authority.authorize.replace(
     queryParameters: {
       ...authority.authorize.queryParametersAll,
+      ...more,
       'response_type': 'code',
       'client_id': app.id,
       'redirect_uri': redirect,
@@ -152,8 +156,80 @@ final class McpTokenClient {
       resource: authority.resource,
       refreshToken: answer.json.text('refresh_token'),
       expiresAt: _expiryIn(answer.json, asked),
-      scope: answer.json.text('scope') ?? scope,
+      scope: _scopeIn(answer.json) ?? scope,
     );
+  }
+
+  /// Asks for a code that the user types in on a page of the service.
+  Future<McpCode> codeFor(
+    McpAuthority authority,
+    McpAppId app,
+    CancelToken cancel, {
+    String? scope,
+  }) async {
+    final endpoint = authority.device;
+    if (endpoint == null) {
+      throw SignInProblem.notOffered.refusal(
+        'The service has no sign-in with a code.',
+      );
+    }
+    final answer = await _token(endpoint, authority.server, app, {
+      'scope': ?scope,
+    }, cancel);
+    final code = answer.isOk ? McpCode.read(answer.json) : null;
+    if (code == null) {
+      throw _refused(answer, 'The service does not accept this app.');
+    }
+    return code;
+  }
+
+  /// Asks once whether the user has typed in [code].
+  Future<McpCodeAnswer> claim(
+    McpAuthority authority,
+    McpAppId app,
+    McpCode code,
+    CancelToken cancel, {
+    String? scope,
+  }) async {
+    final asked = _clock.now();
+    final _Answer answer;
+    try {
+      answer = await _token(authority.token, authority.server, app, {
+        'grant_type': 'urn:ietf:params:oauth:grant-type:device_code',
+        'device_code': code.device,
+      }, cancel);
+    } on RuntimeRefusal catch (refusal) {
+      // The network can be gone for a moment, above all while the browser is in
+      // front. The user may have typed the code already.
+      if (SignInProblem.of(refusal) != SignInProblem.unreachable) rethrow;
+      return const McpCodeWaits();
+    }
+    if (_tokenIn(answer) case final token?) {
+      return McpCodeTaken(
+        McpGrant(
+          origin: originOfServer(authority.server),
+          token: token,
+          app: app,
+          tokenEndpoint: authority.token,
+          revokeEndpoint: authority.revoke,
+          refreshToken: answer.json.text('refresh_token'),
+          expiresAt: _expiryIn(answer.json, asked),
+          scope: _scopeIn(answer.json) ?? scope,
+        ),
+      );
+    }
+    return switch (_errorIn(answer.json)) {
+      'authorization_pending' => const McpCodeWaits(),
+      'slow_down' => const McpCodeWaits(isTooOften: true),
+      'access_denied' => throw SignInProblem.declined.refusal(
+        'The service did not confirm the sign-in.',
+      ),
+      'expired_token' => throw SignInProblem.ended.refusal(
+        'The sign-in took too long.',
+      ),
+      _ when answer.isBusy => const McpCodeWaits(isTooOften: true),
+      _ => throw _refused(answer, 'The service gave no access.'),
+    };
   }
 
   /// Gets a new token for [grant]. Throws [McpGrantEnded] when the user has to
@@ -187,7 +263,7 @@ final class McpTokenClient {
       // Many give a new one each time, and the old one ends with that.
       refreshToken: answer.json.text('refresh_token') ?? refresh,
       expiresAt: _expiryIn(answer.json, asked),
-      scope: answer.json.text('scope') ?? grant.scope,
+      scope: _scopeIn(answer.json) ?? grant.scope,
     );
   }
 
@@ -286,14 +362,17 @@ final class McpTokenClient {
         : asked.add(Duration(seconds: seconds)).toUtc();
   }
 
+  /// GitHub puts commas between them.
+  static String? _scopeIn(JsonMap json) =>
+      json.text('scope')?.replaceAll(',', ' ');
+
   static String? _errorIn(JsonMap json) => json.text('error');
 
   static Exception _refused(_Answer answer, String what) {
-    final isTheirs = answer.status >= 500 || answer.status == 429;
     final why = shownReason(
       answer.json.text('error_description') ?? _errorIn(answer.json) ?? '',
     );
-    return (isTheirs ? SignInProblem.unreachable : SignInProblem.refused)
+    return (answer.isBusy ? SignInProblem.unreachable : SignInProblem.refused)
         .refusal(
           why == null ? '$what (${answer.status})' : '$what It says: $why',
           quotesService: why != null,
@@ -308,4 +387,7 @@ final class _Answer {
   final JsonMap json;
 
   bool get isOk => status >= 200 && status < 300;
+
+  /// It has a problem of its own, or too much to do.
+  bool get isBusy => status >= 500 || status == 429;
 }

@@ -6133,6 +6133,21 @@ class WordsId extends Words {
   }
 
   @override
+  String connectorCodeTitle(String service) {
+    return '$service meminta kode';
+  }
+
+  @override
+  String connectorCodeText(String service) {
+    return 'Tombol ini menyalinnya. Tempelkan di halaman $service dan setujui di sana. Setelah itu Anda bisa kembali.';
+  }
+
+  @override
+  String connectorCodeOpen(String service) {
+    return 'Salin kode dan buka $service';
+  }
+
+  @override
   String get connectorStuck => 'Tidak terjadi apa-apa?';
 
   @override
@@ -6210,6 +6225,9 @@ class WordsId extends Words {
 
   @override
   String get connectorRaindropAbout => 'Tautan tersimpan';
+
+  @override
+  String get connectorDropboxAbout => 'File dan folder';
 
   @override
   String get connectorTodoistAbout => 'Daftar tugas';

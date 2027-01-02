@@ -85,7 +85,13 @@ void main() {
           .strings('redirect_uris')
           .single;
       try {
-        (await Socket.connect('127.0.0.1', Uri.parse(redirect).port)).destroy();
+        final socket = await Socket.connect(
+          '127.0.0.1',
+          Uri.parse(redirect).port,
+        );
+        // The phone may close its side at the same moment.
+        socket.done.ignore();
+        socket.destroy();
         return true;
       } on SocketException {
         return false;

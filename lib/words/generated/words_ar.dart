@@ -6210,6 +6210,21 @@ class WordsAr extends Words {
   }
 
   @override
+  String connectorCodeTitle(String service) {
+    return 'يطلب $service رمزًا';
+  }
+
+  @override
+  String connectorCodeText(String service) {
+    return 'ينسخه الزر. الصقه في صفحة $service ووافق هناك، ثم يمكنك العودة.';
+  }
+
+  @override
+  String connectorCodeOpen(String service) {
+    return 'انسخ الرمز وافتح $service';
+  }
+
+  @override
   String get connectorStuck => 'لا يحدث شيء؟';
 
   @override
@@ -6288,6 +6303,9 @@ class WordsAr extends Words {
 
   @override
   String get connectorRaindropAbout => 'الروابط المحفوظة';
+
+  @override
+  String get connectorDropboxAbout => 'الملفات والمجلدات';
 
   @override
   String get connectorTodoistAbout => 'قوائم المهام';

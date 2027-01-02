@@ -16,17 +16,29 @@ final class LoopbackListener {
   }
 
   /// With [state], only a request that carries it as a parameter counts.
-  /// Otherwise [path] has to be impossible to guess. Throws an [LlmException].
-  static Future<LoopbackListener> bind(String path, {String? state}) async {
-    try {
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      return LoopbackListener._(server, path, state);
-    } on IOException catch (error) {
-      throw LlmException(
-        LlmFailure.unknown,
-        'This device cannot receive the answer of a sign-in: $error',
-      );
+  /// Otherwise [path] has to be impossible to guess. Takes the first of [ports]
+  /// that is free, where 0 stands for any. Throws an [LlmException].
+  static Future<LoopbackListener> bind(
+    String path, {
+    String? state,
+    List<int> ports = const [0],
+  }) async {
+    IOException? problem;
+    for (final port in ports) {
+      try {
+        final server = await HttpServer.bind(
+          InternetAddress.loopbackIPv4,
+          port,
+        );
+        return LoopbackListener._(server, path, state);
+      } on IOException catch (error) {
+        problem = error;
+      }
     }
+    throw LlmException(
+      LlmFailure.unknown,
+      'This device cannot receive the answer of a sign-in: $problem',
+    );
   }
 
   static const String _page =

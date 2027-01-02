@@ -5956,6 +5956,21 @@ class WordsJa extends Words {
   }
 
   @override
+  String connectorCodeTitle(String service) {
+    return '$service でコードが必要です';
+  }
+
+  @override
+  String connectorCodeText(String service) {
+    return 'ボタンを押すとコピーされます。$service のページに貼り付けて、そこで許可してください。そのあと戻ってきてください。';
+  }
+
+  @override
+  String connectorCodeOpen(String service) {
+    return 'コードをコピーして $service を開く';
+  }
+
+  @override
   String get connectorStuck => '先に進まない場合';
 
   @override
@@ -6031,6 +6046,9 @@ class WordsJa extends Words {
 
   @override
   String get connectorRaindropAbout => '保存したリンク';
+
+  @override
+  String get connectorDropboxAbout => 'ファイルとフォルダ';
 
   @override
   String get connectorTodoistAbout => 'ToDoリスト';

@@ -6137,6 +6137,21 @@ class WordsHi extends Words {
   }
 
   @override
+  String connectorCodeTitle(String service) {
+    return '$service एक कोड माँगता है';
+  }
+
+  @override
+  String connectorCodeText(String service) {
+    return 'बटन इसे कॉपी करता है। इसे $service के पेज पर पेस्ट करें और वहाँ सहमति दें। फिर आप वापस आ सकते हैं।';
+  }
+
+  @override
+  String connectorCodeOpen(String service) {
+    return 'कोड कॉपी करें और $service खोलें';
+  }
+
+  @override
   String get connectorStuck => 'कुछ नहीं हो रहा?';
 
   @override
@@ -6214,6 +6229,9 @@ class WordsHi extends Words {
 
   @override
   String get connectorRaindropAbout => 'सेव किए गए लिंक';
+
+  @override
+  String get connectorDropboxAbout => 'फ़ाइलें और फ़ोल्डर';
 
   @override
   String get connectorTodoistAbout => 'टू-डू लिस्ट';

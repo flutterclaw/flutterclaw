@@ -9,6 +9,7 @@ import '../../tools/net/safe_http.dart';
 import '../mcp_protocol.dart' show McpLoginRequired;
 import '../mcp_server_check.dart';
 import '../mcp_settings.dart';
+import '../registered_app.dart';
 import 'mcp_authority.dart';
 import 'mcp_challenge.dart';
 import 'mcp_grants.dart';
@@ -18,19 +19,30 @@ import 'mcp_token_client.dart';
 /// How this app proves to servers that it may act for the user: with a key that
 /// they typed in, or with a sign-in that they did in a browser.
 final class McpLogins {
-  McpLogins(this._kernel, this._settings, this._http);
+  McpLogins(
+    this._kernel,
+    this._settings,
+    this._http, {
+    required this._appFor,
+    required this._pause,
+  });
 
   static const String _bearer = 'Bearer ';
 
   final Kernel _kernel;
   final McpSettings _settings;
   final SafeHttp _http;
+
+  /// How this app is registered at a service, if somebody had to do that.
+  final RegisteredApp? Function(McpServer server) _appFor;
+  final Future<void> Function(Duration) _pause;
   late final McpTokenClient _tokens = McpTokenClient(_http, _kernel.clock);
   late final McpGrants grants = McpGrants(_kernel, _tokens);
   late final McpSignIns _signIns = McpSignIns(
     _kernel,
     McpDiscovery(_http),
     _tokens,
+    _pause,
   );
   final StreamController<ServiceSignIn> _toShow = StreamController.broadcast();
 
@@ -102,6 +114,7 @@ final class McpLogins {
     return _signIns.start(
       server,
       isSame ? await _settings.addresses.of(before) : url,
+      app: _appFor(server),
       scope: isSame
           ? joinedScopes(await grants.scopeOf(before), _wanted[name])
           : null,

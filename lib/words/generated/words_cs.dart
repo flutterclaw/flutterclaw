@@ -6194,6 +6194,21 @@ class WordsCs extends Words {
   }
 
   @override
+  String connectorCodeTitle(String service) {
+    return '$service chce kód';
+  }
+
+  @override
+  String connectorCodeText(String service) {
+    return 'Tlačítko ho zkopíruje. Vložte ho na stránce $service a potvrďte to tam. Pak se můžete vrátit.';
+  }
+
+  @override
+  String connectorCodeOpen(String service) {
+    return 'Zkopírovat kód a otevřít $service';
+  }
+
+  @override
   String get connectorStuck => 'Nic se neděje?';
 
   @override
@@ -6272,6 +6287,9 @@ class WordsCs extends Words {
 
   @override
   String get connectorRaindropAbout => 'Uložené odkazy';
+
+  @override
+  String get connectorDropboxAbout => 'Soubory a složky';
 
   @override
   String get connectorTodoistAbout => 'Seznamy úkolů';

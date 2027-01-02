@@ -7,8 +7,10 @@ import '../../api/mcp_server.dart';
 import '../../api/service_sign_in.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
+import '../registered_app.dart';
 import 'mcp_authority.dart';
 import 'mcp_challenge.dart';
+import 'mcp_code.dart';
 import 'mcp_grant.dart';
 import 'mcp_token_client.dart';
 
@@ -18,10 +20,11 @@ typedef SignedIn = ({McpServer server, McpGrant grant});
 /// Runs the sign-ins at servers that wait for the user.
 ///
 /// As at the providers of models, the browser comes back to a listener on this
-/// phone, or the user pastes the address it ended on. Nothing is kept before
+/// phone, or the user pastes the address it ended on. Some services want a code
+/// to be typed in instead, and are asked until that happened. Nothing is kept before
 /// that: giving up leaves everything as it was.
 final class McpSignIns {
-  McpSignIns(this._kernel, this._discovery, this._tokens);
+  McpSignIns(this._kernel, this._discovery, this._tokens, this._pause);
 
   static const Duration _lifetime = Duration(minutes: 10);
   static const String _path = '/mcp/callback';
@@ -29,44 +32,94 @@ final class McpSignIns {
   final Kernel _kernel;
   final McpDiscovery _discovery;
   final McpTokenClient _tokens;
+  final Future<void> Function(Duration) _pause;
   final Map<String, _Pending> _pending = {};
   final CancelToken _life = CancelToken();
 
   /// Starts one at [server], whose whole address is [address]. [scope] is what
-  /// it must cover besides what the server asks for.
+  /// it must cover besides what the server asks for. [app] is how this app is
+  /// known there, if it cannot introduce itself.
   Future<ServiceSignIn> start(
     McpServer server,
     Uri address, {
     String? scope,
+    RegisteredApp? app,
   }) async {
     // Two pages for the same service would only confuse.
     for (final MapEntry(:key, :value) in _pending.entries.toList()) {
       if (value.server.name == server.name) cancel(key);
     }
     final authority = await _discovery.of(address, _life);
+    final wanted = joinedScopes(app?.scope ?? authority.scope, scope);
+    return app != null && app.usesCode
+        ? _startWithCode(server, authority, _known(app), wanted)
+        : _startInBrowser(server, authority, app, wanted);
+  }
+
+  static McpAppId _known(RegisteredApp app) =>
+      McpAppId(id: app.id, method: McpAppId.none);
+
+  Future<ServiceSignIn> _startWithCode(
+    McpServer server,
+    McpAuthority authority,
+    McpAppId app,
+    String? scope,
+  ) async {
+    final code = await _tokens.codeFor(authority, app, _life, scope: scope);
+    final pending = _Pending(server);
+    pending.grant = () => _claim(authority, app, code, scope, pending.stop);
+    return _add(pending, code.page, code: code.shown, lasts: code.lifetime);
+  }
+
+  /// Asks until the user has decided, or until nobody waits any more.
+  Future<McpGrant> _claim(
+    McpAuthority authority,
+    McpAppId app,
+    McpCode code,
+    String? scope,
+    CancelToken stop,
+  ) async {
+    var interval = code.interval;
+    while (true) {
+      await stop.race(_pause(interval));
+      switch (await _tokens.claim(authority, app, code, stop, scope: scope)) {
+        case McpCodeTaken(:final grant):
+          return grant;
+        case McpCodeWaits(:final isTooOften):
+          if (isTooOften) interval += const Duration(seconds: 5);
+      }
+    }
+  }
+
+  Future<ServiceSignIn> _startInBrowser(
+    McpServer server,
+    McpAuthority authority,
+    RegisteredApp? registered,
+    String? wanted,
+  ) async {
     final state = randomToken();
     final pkce = Pkce.random();
     final LoopbackListener listener;
     try {
-      listener = await LoopbackListener.bind(_path, state: state);
+      listener = await LoopbackListener.bind(
+        _path,
+        state: state,
+        ports: registered?.ports ?? const [0],
+      );
     } on LlmException catch (error) {
       throw SignInProblem.unreachable.refusal(error.message);
     }
     try {
       // The address and not the name `localhost`, as RFC 8252 wants it.
       final redirect = 'http://127.0.0.1:${listener.port}$_path';
-      final wanted = joinedScopes(authority.scope, scope);
-      final app = await _tokens.register(
-        authority,
-        redirect,
-        _life,
-        scope: wanted,
-      );
+      final app = registered == null
+          ? await _tokens.register(authority, redirect, _life, scope: wanted)
+          : _known(registered);
       final pending = _Pending(server, listener);
-      pending.exchange = (answer) => _exchange(
+      pending.grant = () async => _exchange(
         authority,
         app,
-        answer,
+        await listener.redirect,
         redirect: redirect,
         pkce: pkce,
         scope: wanted,
@@ -81,6 +134,7 @@ final class McpSignIns {
           state: state,
           pkce: pkce,
           scope: wanted,
+          more: registered?.parameters ?? const {},
         ),
       );
     } on Object {
@@ -89,15 +143,21 @@ final class McpSignIns {
     }
   }
 
-  ServiceSignIn _add(_Pending pending, Uri page) {
+  ServiceSignIn _add(
+    _Pending pending,
+    Uri page, {
+    String? code,
+    Duration lasts = _lifetime,
+  }) {
     final id = randomHex(8);
-    pending.timer = Timer(_lifetime, () => _end(id, isLate: true));
+    pending.timer = Timer(lasts, () => _end(id, isLate: true));
     _pending[id] = pending;
     return ServiceSignIn(
       id: id,
       server: pending.server,
       page: page,
-      expiresAt: _kernel.now.add(_lifetime),
+      expiresAt: _kernel.now.add(lasts),
+      code: code,
     );
   }
 
@@ -157,7 +217,9 @@ final class McpSignIns {
   void take(String id, Uri redirect) {
     final listener = _of(id).listener;
     bool has(String name) => redirect.queryParameters.containsKey(name);
-    if (!listener.isOurs(redirect) || !has('code') && !has('error')) {
+    if (listener == null ||
+        !listener.isOurs(redirect) ||
+        !has('code') && !has('error')) {
       throw invalid(
         'redirect',
         'This address does not belong to this sign-in.',
@@ -170,9 +232,7 @@ final class McpSignIns {
   Future<SignedIn> finish(String id) async {
     final pending = _of(id);
     try {
-      final stop = pending.stop;
-      final answer = await stop.race<Uri>(pending.listener.redirect);
-      final grant = await stop.race(pending.exchange(answer));
+      final grant = await pending.stop.race(pending.grant());
       return (server: pending.server, grant: grant);
     } on CancelledException {
       throw (pending.isLate ? SignInProblem.ended : SignInProblem.declined)
@@ -200,7 +260,7 @@ final class McpSignIns {
       ..isLate = isLate
       ..timer?.cancel();
     pending.stop.cancel('The sign-in has ended.');
-    unawaited(pending.listener.close());
+    unawaited(pending.listener?.close());
   }
 
   void close() {
@@ -210,11 +270,15 @@ final class McpSignIns {
 }
 
 final class _Pending {
-  _Pending(this.server, this.listener);
+  _Pending(this.server, [this.listener]);
 
   final McpServer server;
-  final LoopbackListener listener;
-  late final Future<McpGrant> Function(Uri answer) exchange;
+
+  /// Null when the browser does not come back.
+  final LoopbackListener? listener;
+
+  /// Waits for the user and gets what they have agreed to.
+  late final Future<McpGrant> Function() grant;
   final CancelToken stop = CancelToken();
   Timer? timer;
   bool isLate = false;

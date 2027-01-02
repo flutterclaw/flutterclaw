@@ -15,11 +15,11 @@
 # See docs/release.md.
 set -euo pipefail
 
-# The Google client id of whoever builds, see docs/release.md.
-google_defines=()
-if [[ -f "$(dirname "${BASH_SOURCE[0]}")/../google.local.json" ]]; then
-  google_defines=(--dart-define-from-file=google.local.json)
-fi
+# What the app is called at Google, Dropbox and GitHub, by whoever builds it. See docs/release.md.
+defines=()
+for file in google.local.json connectors.local.json; do
+  if [[ -f "$(dirname "${BASH_SOURCE[0]}")/../$file" ]]; then defines+=("--dart-define-from-file=$file"); fi
+done
 
 usage() { echo "usage: $0 [android|ios|all] [--bump] [--debug-signing] [--new-key]"; }
 fail() { echo "ERROR: $*" >&2; exit 1; }
@@ -107,13 +107,13 @@ flutter pub get --enforce-lockfile
 mkdir -p "$out"
 
 if $build_android; then
-  flutter build apk --release
+  flutter build apk --release ${defines[@]+"${defines[@]}"}
   apk="$out/flutterclaw-$name-$number$suffix.apk"
   cp build/app/outputs/flutter-apk/app-release.apk "$apk"
   # The check uses the tools of GNU.
   if [ "$(uname -s)" = Linux ]; then scripts/ci/check-apk.sh "$apk"; fi
 
-  flutter build appbundle --release
+  flutter build appbundle --release ${defines[@]+"${defines[@]}"}
   bundle="$out/flutterclaw-$name-$number$suffix.aab"
   cp build/app/outputs/bundle/release/app-release.aab "$bundle"
   for abi in arm64-v8a armeabi-v7a x86_64; do
@@ -128,7 +128,7 @@ if $build_ios; then
   # The package of geolocator reads this and leaves out its call that asks for the location
   # "always". Only our own code asks for that, when a routine waits for a place.
   BYPASS_PERMISSION_LOCATION_ALWAYS=1 flutter build ipa --release \
-    ${google_defines[@]+"${google_defines[@]}"}
+    ${defines[@]+"${defines[@]}"}
   ipa=$(find build/ios/ipa -name '*.ipa' 2> /dev/null | head -n 1) || true
   [ -n "$ipa" ] || fail "the app was built but not signed. What Xcode said is above, below" \
     "\"Encountered error while creating the IPA\"."

@@ -2,6 +2,7 @@ import 'package:meta/meta.dart';
 
 import '../api/mcp_server.dart';
 import 'mcp_settings.dart' show originOfServer;
+import 'registered_app.dart';
 
 /// How the user connects a service.
 enum ConnectorLogin {
@@ -38,6 +39,7 @@ final class Connector {
     this.about, {
     this.login = ConnectorLogin.signIn,
     this._keyPage,
+    this.app,
   });
 
   /// The name its server gets.
@@ -52,6 +54,9 @@ final class Connector {
   final String about;
   final ConnectorLogin login;
   final String? _keyPage;
+
+  /// Null for a service to which the app introduces itself.
+  final RegisteredApp? app;
 
   Uri get url => Uri.parse(_address);
 
@@ -70,6 +75,22 @@ final class Connector {
   static String _bare(String path) =>
       path.endsWith('/') ? path.substring(0, path.length - 1) : path;
 
+  /// As it is offered when the app is registered there as [appId]. Null when it
+  /// cannot be connected without that.
+  Connector? _offered(String appId) => switch (app) {
+    null => this,
+    _ when appId.isEmpty => _keyPage == null ? null : this,
+    final app => Connector(
+      id,
+      title,
+      _address,
+      kind,
+      about,
+      keyPage: _keyPage,
+      app: app.withId(appId),
+    ),
+  };
+
   static Connector? find(String id) =>
       connectors.where((connector) => connector.id == id).firstOrNull;
 
@@ -79,10 +100,30 @@ final class Connector {
 
 /// The services that the app offers by name, the most wanted of each kind first.
 ///
-/// Each was seen to introduce apps that it does not know yet and to send the
-/// browser back to the phone, or to need no account. Those that only let chosen
-/// apps in are not here, because their page would end in an error.
-const List<Connector> connectors = [
+/// Each was seen to let apps introduce themselves that it does not know yet and to
+/// send the browser back to the phone, or to need no account. One where the app
+/// has to be registered by hand is only here when whoever built it has done that,
+/// or when it takes a key as well. Otherwise its page would end in an error.
+List<Connector> get connectors => _connectors;
+
+List<Connector> _connectors = connectorsWith(const {
+  'dropbox': String.fromEnvironment('DROPBOX_APP_KEY'),
+  'github': String.fromEnvironment('GITHUB_CLIENT_ID'),
+});
+
+/// The services for an app that is registered as [appIds] says, by the ids of
+/// the connectors.
+List<Connector> connectorsWith(Map<String, String> appIds) =>
+    List.unmodifiable([
+      for (final connector in _known)
+        ?connector._offered(appIds[connector.id]?.trim() ?? ''),
+    ]);
+
+/// Lets a test have an app that is registered, or not.
+@visibleForTesting
+set connectors(List<Connector> connectors) => _connectors = connectors;
+
+const List<Connector> _known = [
   Connector(
     'notion',
     'Notion',
@@ -131,6 +172,23 @@ const List<Connector> connectors = [
     'https://api.raindrop.io/rest/v2/ai/mcp',
     ConnectorKind.notes,
     'Bookmarks and saved links',
+  ),
+  Connector(
+    'dropbox',
+    'Dropbox',
+    'https://mcp.dropbox.com/mcp',
+    ConnectorKind.notes,
+    'Files and folders in Dropbox, and links to share them',
+    app: RegisteredApp(
+      scope:
+          'account_info.read files.metadata.read files.metadata.write '
+          'files.content.read files.content.write sharing.read sharing.write '
+          'file_requests.read file_requests.write',
+      // Registered there one by one.
+      ports: [28741, 28742, 28743],
+      // Without it the sign-in ends after four hours.
+      parameters: {'token_access_type': 'offline'},
+    ),
   ),
   Connector(
     'todoist',
@@ -325,6 +383,8 @@ const List<Connector> connectors = [
     'Repositories, issues, pull requests and code on GitHub',
     login: ConnectorLogin.key,
     keyPage: 'https://github.com/settings/personal-access-tokens/new',
+    // It wants a secret of an app that the browser comes back to.
+    app: RegisteredApp(scope: 'repo read:org read:user', usesCode: true),
   ),
   Connector(
     'gitlab',

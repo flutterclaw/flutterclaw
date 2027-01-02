@@ -12,6 +12,7 @@ extension ConnectorWords on Words {
     'mem' => connectorMemAbout,
     'readwise' => connectorReadwiseAbout,
     'raindrop' => connectorRaindropAbout,
+    'dropbox' => connectorDropboxAbout,
     'todoist' => connectorTodoistAbout,
     'ticktick' => connectorTicktickAbout,
     'clickup' => connectorClickupAbout,

@@ -12,6 +12,7 @@ import '../kernel/kernel.dart';
 import '../kernel/refuse.dart';
 import '../tools/net/address_guard.dart';
 import '../tools/net/safe_http.dart';
+import 'connectors.dart';
 import 'mcp_catalog.dart';
 import 'mcp_connection.dart';
 import 'mcp_link.dart';
@@ -27,6 +28,7 @@ import 'mcp_settings.dart';
 import 'mcp_tool.dart';
 import 'mcp_tools.dart';
 import 'mcp_watch.dart';
+import 'registered_app.dart';
 import 'sign_in/mcp_grant.dart';
 import 'sign_in/mcp_logins.dart';
 
@@ -48,17 +50,37 @@ abstract interface class McpToolSource {
 /// connections are made on first use, so a server nobody uses costs nothing. The
 /// same goes for those that are programs: they start on first use.
 final class LocalMcp implements McpService, McpToolSource {
-  LocalMcp(this._kernel, {this._givenHttp});
+  /// What is given by name is for tests.
+  LocalMcp(
+    this._kernel, {
+    this._givenHttp,
+    this._appFor = _registeredFor,
+    this._pause = Future<void>.delayed,
+  });
+
+  static RegisteredApp? _registeredFor(McpServer server) =>
+      switch (Connector.of(server)?.app) {
+        final app? when app.id.isNotEmpty => app,
+        _ => null,
+      };
 
   static const Duration _patience = Duration(seconds: 6);
 
   final Kernel _kernel;
   final SafeHttp? _givenHttp;
+  final RegisteredApp? Function(McpServer server) _appFor;
+  final Future<void> Function(Duration) _pause;
   late final SafeHttp _http =
       _givenHttp ??
       SafeHttp(userAgent: 'FlutterClaw/${_kernel.identity.version}');
   late final McpSettings _settings = McpSettings(_kernel);
-  late final McpLogins _logins = McpLogins(_kernel, _settings, _http);
+  late final McpLogins _logins = McpLogins(
+    _kernel,
+    _settings,
+    _http,
+    appFor: _appFor,
+    pause: _pause,
+  );
   late final McpCatalog _catalog = McpCatalog(_kernel);
   late final McpSandbox _sandbox = McpSandbox(_kernel, _settings);
   late final McpMovedRoutines _movedRoutines = McpMovedRoutines(_kernel);

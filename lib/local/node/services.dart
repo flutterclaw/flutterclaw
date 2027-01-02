@@ -76,7 +76,8 @@ final class NodeServices implements Services {
   @override
   Stream<ServiceStep> signIn(McpServer service) => withEnd(
     _link.watch(_signIn(service)).map((step) {
-      if (step case ServiceInBrowser(:final signIn)) {
+      // A code has to be seen first, so the user opens the page for it.
+      if (step case ServiceInBrowser(:final signIn) when signIn.code == null) {
         // The app shows a way to open it as well.
         unawaited(
           openPage(signIn).catchError((Object error) {

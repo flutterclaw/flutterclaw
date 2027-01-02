@@ -6173,6 +6173,21 @@ class WordsDe extends Words {
   }
 
   @override
+  String connectorCodeTitle(String service) {
+    return '$service möchte einen Code';
+  }
+
+  @override
+  String connectorCodeText(String service) {
+    return 'Die Taste kopiert ihn. Füge ihn auf der Seite von $service ein und stimme dort zu. Danach kannst du zurückkommen.';
+  }
+
+  @override
+  String connectorCodeOpen(String service) {
+    return 'Code kopieren und $service öffnen';
+  }
+
+  @override
   String get connectorStuck => 'Passiert nichts?';
 
   @override
@@ -6251,6 +6266,9 @@ class WordsDe extends Words {
 
   @override
   String get connectorRaindropAbout => 'Gespeicherte Links';
+
+  @override
+  String get connectorDropboxAbout => 'Dateien und Ordner';
 
   @override
   String get connectorTodoistAbout => 'To-do-Listen';

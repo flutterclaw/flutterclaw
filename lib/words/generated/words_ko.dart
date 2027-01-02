@@ -5954,6 +5954,21 @@ class WordsKo extends Words {
   }
 
   @override
+  String connectorCodeTitle(String service) {
+    return '$service에서 코드를 요구해요';
+  }
+
+  @override
+  String connectorCodeText(String service) {
+    return '버튼을 누르면 코드가 복사돼요. $service 페이지에 붙여넣고 거기서 허용하세요. 그런 다음 돌아오면 돼요.';
+  }
+
+  @override
+  String connectorCodeOpen(String service) {
+    return '코드를 복사하고 $service 열기';
+  }
+
+  @override
   String get connectorStuck => '진행되지 않나요?';
 
   @override
@@ -6029,6 +6044,9 @@ class WordsKo extends Words {
 
   @override
   String get connectorRaindropAbout => '저장한 링크';
+
+  @override
+  String get connectorDropboxAbout => '파일과 폴더';
 
   @override
   String get connectorTodoistAbout => '할 일 목록';

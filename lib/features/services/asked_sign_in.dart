@@ -41,7 +41,10 @@ class _AskedSignInState extends ConsumerState<AskedSignIn> {
   }
 
   Future<void> _show(ServiceSignIn signIn) async {
-    unawaited(attempt(context, () => _services.openPage(signIn)));
+    // With a code, the user opens it once they have seen that.
+    if (signIn.code == null) {
+      unawaited(attempt(context, () => _services.openPage(signIn)));
+    }
     await showFcSheet<void>(
       context,
       title: '',

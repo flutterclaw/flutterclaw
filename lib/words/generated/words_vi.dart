@@ -6112,6 +6112,21 @@ class WordsVi extends Words {
   }
 
   @override
+  String connectorCodeTitle(String service) {
+    return '$service cần một mã';
+  }
+
+  @override
+  String connectorCodeText(String service) {
+    return 'Nút này sẽ sao chép mã. Hãy dán mã vào trang của $service và đồng ý ở đó. Sau đó bạn có thể quay lại.';
+  }
+
+  @override
+  String connectorCodeOpen(String service) {
+    return 'Sao chép mã và mở $service';
+  }
+
+  @override
   String get connectorStuck => 'Không thấy gì xảy ra?';
 
   @override
@@ -6190,6 +6205,9 @@ class WordsVi extends Words {
 
   @override
   String get connectorRaindropAbout => 'Liên kết đã lưu';
+
+  @override
+  String get connectorDropboxAbout => 'Tệp và thư mục';
 
   @override
   String get connectorTodoistAbout => 'Danh sách việc cần làm';

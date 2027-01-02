@@ -6158,6 +6158,21 @@ class WordsNl extends Words {
   }
 
   @override
+  String connectorCodeTitle(String service) {
+    return '$service vraagt om een code';
+  }
+
+  @override
+  String connectorCodeText(String service) {
+    return 'De knop kopieert de code. Plak die op de pagina van $service en ga daar akkoord. Daarna kun je terugkomen.';
+  }
+
+  @override
+  String connectorCodeOpen(String service) {
+    return 'Code kopiëren en $service openen';
+  }
+
+  @override
   String get connectorStuck => 'Gebeurt er niets?';
 
   @override
@@ -6236,6 +6251,9 @@ class WordsNl extends Words {
 
   @override
   String get connectorRaindropAbout => 'Bewaarde links';
+
+  @override
+  String get connectorDropboxAbout => 'Bestanden en mappen';
 
   @override
   String get connectorTodoistAbout => 'To-dolijsten';

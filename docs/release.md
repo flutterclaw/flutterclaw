@@ -476,3 +476,65 @@ While the consent screen is in testing, only the test users listed there get in,
 Opening it to everybody needs Google's verification, and for the scope of all mail a yearly security assessment. There is no
 client for Android yet.
 
+## Registering the app at other services
+
+Most connectors need nothing: the app introduces itself to the service when somebody signs in. A few services know only apps
+that somebody has registered there by hand, with an account of their own. The ids they give stand in `connectors.local.json` at the
+root, which is never committed:
+
+```json
+{ "DROPBOX_APP_KEY": "<app key>", "GITHUB_CLIENT_ID": "<client id>" }
+```
+
+`scripts/build-release.sh` passes it on; by hand, add `--dart-define-from-file=connectors.local.json`. Each of the two can be missing:
+without the id Dropbox is not among the connectors, and GitHub takes a key. For the workflow `stores` they are **variables** of the
+repository (**Settings → Secrets and variables → Actions → Variables**), `DROPBOX_APP_KEY` and `APP_CLIENT_ID_AT_GITHUB`, because GitHub
+allows no name that begins with `GITHUB_`. They are no secrets, as everybody finds them in the app. The **secret** that both services offer as
+well is never needed: do not make one, and never put it anywhere in the app. Another app that is built from this code needs a
+registration of its own.
+
+What the services want was looked up in January 2027.
+
+### GitHub
+
+1. [Register a new OAuth app](https://github.com/settings/applications/new), best in the organization of the project: its settings, **Developer
+   settings → OAuth apps**.
+2. *Application name* `FlutterClaw`, *Homepage URL* the page of the project, *Authorization callback URL* `http://127.0.0.1/mcp/callback`. The
+   app does not use the last one, but the form wants it.
+3. Turn on **Enable Device Flow**. Without it every sign-in is refused.
+4. Register it and copy the **Client ID**.
+
+People type a code on the page of GitHub, because GitHub wants a secret of apps that the browser comes back to. GitHub itself
+advises to turn this on only where it is needed: somebody could send another person a code and ask them to type it in. That is why the
+app says what the code is for, and never sends one.
+
+There is no review and no limit of users. An organization can forbid such apps to its members until an owner agrees; they can
+choose **Use a key instead**.
+
+### Dropbox
+
+1. [Create an app](https://www.dropbox.com/developers/apps): **Scoped access**, **Full Dropbox**, and the name `FlutterClaw`.
+2. **Permissions**: turn on `account_info.read`, `files.metadata.read`, `files.metadata.write`, `files.content.read`,
+   `files.content.write`, `sharing.read`, `sharing.write`, `file_requests.read` and `file_requests.write`, and save. The app asks for exactly
+   these, and Dropbox refuses a sign-in that wants one which is off.
+3. **Settings → Redirect URIs**: add these three, exactly as they stand here. The second and third are for a phone on which the first port is taken.
+   - `http://127.0.0.1:28741/mcp/callback`
+   - `http://127.0.0.1:28742/mcp/callback`
+   - `http://127.0.0.1:28743/mcp/callback`
+4. There too, turn on **Allow public clients**, and choose **Enable additional users**. Otherwise only you can sign in.
+5. Copy the **App key**.
+
+Up to 500 people can connect. When 50 have, Dropbox wants you to **Apply for production** within two weeks, or nobody new gets in. The form asks for
+an icon, a description and the [privacy policy](privacy.md).
+
+### Those that are not worth it, or not possible
+
+| Service | Why |
+|---|---|
+| Slack | Only an app in the Slack Marketplace works outside the workspace of whoever made it, and that wants functions inside Slack |
+| Figma | Lets in only clients that it has approved itself. There is a waiting list |
+| HubSpot | Wants a secret, which an app on a phone cannot keep, and allows few customers before a review |
+| Google Drive | An app for Android has to sign in with the services of Google Play instead of the browser. Without a review it sees only files it has made, or that the user picks |
+| Gmail | Reading mail needs a review of several weeks, and possibly a paid assessment each year. Email works with a password for apps |
+
+Until then, people reach them through Zapier.
