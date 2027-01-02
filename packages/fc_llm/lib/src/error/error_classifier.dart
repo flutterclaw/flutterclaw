@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 
 import '../http/safe_text.dart';
 import '../model/error.dart';
+import 'content_refusal.dart';
 import 'error_codes.dart';
 import 'error_patterns.dart' as words;
 import 'limit_scope.dart';
@@ -117,12 +118,7 @@ LlmFailure? _anyStatus(ProviderError error, String text, String code) {
       code.startsWith('chatpass_v2_')) {
     return LlmFailure.authPermanent;
   }
-  if (_has(text, words.contentPolicy) ||
-      code == 'content_filter' ||
-      // OpenRouter answers 403 when the moderation of a model objects.
-      error.metadata.containsKey('flagged_input')) {
-    return LlmFailure.contentPolicy;
-  }
+  if (refusesContent(error, text)) return LlmFailure.contentPolicy;
   if (_has(text, words.dataPolicy)) return LlmFailure.dataPolicy;
   if (text.contains('blocked for a previous policy violation')) {
     return LlmFailure.authPermanent;

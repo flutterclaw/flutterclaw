@@ -163,7 +163,9 @@ One state machine runs every turn, for every surface:
 ### When another model answers
 
 A model that does not answer, is overloaded or gone, whose key is refused or whose credit is used up is
-replaced by the next one of `modelsFor`. A refusal of the content is an answer and changes nothing.
+replaced by the next one of `modelsFor`. A refusal of the content is an answer, also when it comes with the
+status of a bad key or of a broken server (`content_refusal.dart`): no other model and no other account is
+asked, and no key rests for it.
 
 Each model gets three quick attempts, or two when it says nothing and another one could answer. When nobody is left to take over,
 a turn waits (`RetryPolicy`): as long as the provider says, up to ten minutes, and otherwise five more times after 15, 30, 60, 60

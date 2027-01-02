@@ -2,23 +2,6 @@
 /// error classifier, which were collected from real failures.
 library;
 
-const List<String> contentPolicy = [
-  'flagged for possible cybersecurity risk',
-  'trusted access for cyber',
-  'violates our usage policies',
-  "violates openai's usage policies",
-  'your request was flagged by',
-  'prompt was flagged by our safety',
-  'responses cannot be generated due to safety',
-  'content_filter',
-  'responsibleaipolicyviolation',
-  'new_sensitive',
-  'content exists risk',
-  'data may contain inappropriate content',
-  'data_inspection_failed',
-  'prompt injection patterns detected',
-];
-
 const List<String> dataPolicy = [
   'no endpoints available matching your guardrail',
   'no endpoints available matching your data policy',
