@@ -237,7 +237,7 @@ ${lines.join('\n')}
 
   static String _lineOf(StoredSkill skill) {
     final description = skill.document.description;
-    return scanForThreats(description).isEmpty
+    return description.isNotEmpty && scanForThreats(description).isEmpty
         ? '- ${skill.name}: ${shorten(description, _maxSkillDescription)}'
         : '- ${skill.name}';
   }

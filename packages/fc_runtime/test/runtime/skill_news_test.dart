@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/testing.dart';
@@ -292,5 +294,15 @@ void main() {
     await phone.ask('Hello', sessionId: session.id);
     await write('tea');
     expect(await note(sessionId: session.id), isEmpty);
+  });
+
+  test('says nothing of a skill only because it has no description', () async {
+    // A download needs none, and this one has only headings.
+    final folder = Directory('${phone.home}/agents/default/skills/misc/kit')
+      ..createSync(recursive: true);
+    File('${folder.path}/SKILL.md').writeAsStringSync('# Kit\n\n## Use');
+    await phone.ask('Hi');
+    expect(phone.model.requests.last.system.context, contains('- kit'));
+    expect(await note(), isEmpty);
   });
 }
