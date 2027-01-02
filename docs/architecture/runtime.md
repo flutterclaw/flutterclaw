@@ -991,8 +991,9 @@ A routine writes into a chat whose conversation has no trace of it, and so does 
 next message of a person there brings along what has arrived in the chat since their last one and is of no
 conversation of this chat (`sentBefore`), for the model only: at most three days old, 4,000 characters together (1,500 for a small
 model), the latest first. It is stored with the message, so it is there once and the prompt before it stays the same. The owner's chat also
-names the routine. What the sender had from strangers stays text of strangers, see [security.md](security.md). Words of the
-app itself, such as what a command answers, are marked with `OutgoingMessage.isByApp` and left out: no agent has said them.
+names the routine. A thread is a conversation of its own, so its first message brings the message of the agent that the thread hangs
+on as well, as long as the ledger has it (30 days). What the sender had from strangers stays text of strangers, see [security.md](security.md).
+Words of the app itself, such as what a command answers, are marked with `OutgoingMessage.isByApp` and left out: no agent has said them.
 
 ### After a failure
 

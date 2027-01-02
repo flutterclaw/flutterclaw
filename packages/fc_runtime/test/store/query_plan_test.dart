@@ -97,6 +97,7 @@ void main() {
     admissions.moveQueued('a', 'c');
     store.deliveries
       ..arrivedIn('telegram', {'1', '2'}, after: now)
+      ..sentAs('1', 'telegram', {'1', '2'})
       ..enqueue(
         const OutgoingMessage(
           target: DeliveryTarget(channel: 'telegram', chatId: '1'),

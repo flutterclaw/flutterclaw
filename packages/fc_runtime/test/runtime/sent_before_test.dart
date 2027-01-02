@@ -23,17 +23,21 @@ void main() {
   );
   const briefing = '1. Rain in Lisbon. 2. **Trains** on strike.';
 
-  Future<SessionRecord> chatWith(String id, {String type = 'direct'}) =>
-      phone.runtime.sessions.create(
-        NewSession(
-          source: 'telegram',
-          key: 'telegram:$id',
-          requestId: 'chat${requests++}',
-          chatId: id,
-          chatType: type,
-        ),
-        by: Principal.owner,
-      );
+  Future<SessionRecord> chatWith(
+    String id, {
+    String type = 'direct',
+    String? thread,
+  }) => phone.runtime.sessions.create(
+    NewSession(
+      source: 'telegram',
+      key: ['telegram', id, ?thread].join(':'),
+      requestId: 'chat${requests++}',
+      chatId: id,
+      threadId: thread,
+      chatType: type,
+    ),
+    by: Principal.owner,
+  );
 
   setUp(() async {
     clock = ManualClock();
@@ -278,6 +282,60 @@ void main() {
         by: const Principal(id: 'telegram:8', surface: Surface.directMessage),
       ),
       isNot(contains('Lisbon')),
+    );
+  });
+
+  group('a thread below a message of the agent', () {
+    // The first message goes out in two parts.
+    setUp(() {
+      var number = 0;
+      channels.onSend = (_, _) async =>
+          SendSucceeded(['m${++number}', 'm${++number}']);
+    });
+
+    test('begins with that message, however old it is', () async {
+      await tell(briefing);
+      await tell('Something else');
+      clock.advance(const Duration(days: 9));
+      // The conversation of the chat knows it, and the thread is another one.
+      await read('Good morning');
+      final thread = await chatWith('7', thread: 'm2');
+      final first = await read('The second one?', session: thread);
+      expect(first, contains(briefing));
+      expect(first, contains('the message below which this thread is'));
+      expect(first, isNot(contains('Something else')));
+      expect(first, isNot(contains(untrustedOpening)));
+      expect(
+        await read('And the first?', session: thread),
+        isNot(contains('Lisbon')),
+      );
+    });
+
+    test('marks what it had from strangers', () async {
+      await tell(briefing, hasRead: true);
+      final thread = await chatWith('7', thread: 'm2');
+      expect(
+        await read('The second one?', session: thread),
+        allOf(contains('Lisbon'), contains(untrustedOpening)),
+      );
+    });
+
+    test(
+      'hears nothing of another chat with a message of the same id',
+      () async {
+        await tell(briefing);
+        expect(
+          await read(
+            'The second one?',
+            session: await chatWith('8', thread: 'm2'),
+            by: const Principal(
+              id: 'telegram:8',
+              surface: Surface.directMessage,
+            ),
+          ),
+          isNot(contains('Lisbon')),
+        );
+      },
     );
   });
 

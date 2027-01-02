@@ -20,8 +20,9 @@ import 'texts.dart';
 const String factsOpening = '[Facts for this message, added by the app';
 
 /// What came into the chat of [session] since its last message and is not of this
-/// conversation: what a routine has told, or the agent from somewhere else. Null
-/// without any.
+/// conversation: what a routine has told, or the agent from somewhere else. For
+/// the first message of a thread also the message of the agent that the thread
+/// hangs on, however old it is. Null without any.
 ///
 /// The person has read it and answers it, "tell me more about the second one",
 /// and the conversation has no trace of it. It is a part of their message, so it
@@ -42,20 +43,33 @@ String? sentBefore(
       // A new conversation of the same chat.
       store.messages.lastBegunWith(factsOpening, others);
   final earliest = kernel.now.subtract(_oldest);
+  final ids = _idsOf(kernel, session, by, chat);
+  // Messengers name a thread after the message it hangs on. That one is in the
+  // chat, which is another conversation.
+  final root = switch (chat.threadId) {
+    final thread? when since == null => store.deliveries.sentAs(
+      thread,
+      chat.channel,
+      ids,
+    ),
+    _ => null,
+  };
   final sent = store.deliveries
       .arrivedIn(
         chat.channel,
-        _idsOf(kernel, session, by, chat),
+        ids,
         after: since == null || since.isBefore(earliest) ? earliest : since,
       )
       .where(
         (delivery) =>
             !delivery.message.isByApp &&
+            delivery.id != root?.id &&
             delivery.message.target.threadId == chat.threadId &&
             delivery.sessionId != session.id &&
             !others.contains(delivery.sessionId),
       )
       .toList();
+  if (root != null && !root.message.isByApp) sent.insert(0, root);
   if (sent.isEmpty) return null;
   final isForOwner =
       !isGroupChat(session) && originOf(kernel, by, session.id).isOwner;
@@ -70,7 +84,8 @@ String? sentBefore(
     if (text == null) continue;
     final part = [
       '${timeLine(kernel, delivery.updatedAt)}'
-          '${isForOwner ? _routineOf(kernel, delivery) : ''}:',
+          '${isForOwner ? _routineOf(kernel, delivery) : ''}'
+          '${delivery == root ? ', the message below which this thread is' : ''}:',
       if (_isIn(quoted, text))
         'the message that this one answers, as above or below'
       else

@@ -77,6 +77,21 @@ VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?)''',
       _codec.deliveryFromRow(row),
   ];
 
+  /// The message that the messenger knows as [externalId] in the chat that
+  /// [chatIds] stand for.
+  Delivery? sentAs(String externalId, String channel, Set<String> chatIds) =>
+      switch (_db.selectOne(
+        "SELECT * FROM deliveries WHERE status = 'sent' AND channel = ? "
+        'AND instr(external_ids, ?) > 0 '
+        "AND json_extract(message_json, '\$.target.chat_id') "
+        'IN (${List.filled(chatIds.length, '?').join(', ')}) '
+        "AND json_extract(message_json, '\$.change') IS NULL LIMIT 1",
+        [channel, jsonEncode(externalId), ...chatIds],
+      )) {
+        final row? => _codec.deliveryFromRow(row),
+        null => null,
+      };
+
   /// What was changed in a chat afterwards, newest first, or is going to be with
   /// [alsoWaiting].
   List<Delivery> changesIn(
