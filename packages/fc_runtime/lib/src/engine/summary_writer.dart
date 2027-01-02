@@ -128,7 +128,7 @@ final class SummaryWriter {
         final model = awake.contains(answer.model) ? answer.model : awake.first;
         if (readSummary(answer) case final summary?) {
           _rests.remove(model);
-          return redactSecrets(summary);
+          return redactForReading(summary);
         }
         if (!thinks &&
             answer.finish == LlmFinish.length &&

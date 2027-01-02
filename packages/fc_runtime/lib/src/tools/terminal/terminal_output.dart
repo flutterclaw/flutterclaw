@@ -17,6 +17,15 @@ final class TerminalText {
 const int maxOutputChars = 50000;
 const int maxOutputLines = 2000;
 
+/// Stands below an output with a hole: an agent that saves what it has read would
+/// write the hole over the secret of the user.
+const String hiddenNote =
+    '[Values shown as [redacted] were hidden. Do not write them into a file; '
+    'change the file with patch or sed.]';
+
+/// Whether [output], which [plainOutput] made, has values that were hidden.
+bool hasHidden(String output) => output.contains('[redacted]');
+
 /// Decodes output and removes what only a screen needs: colors, cursor
 /// movements, and the earlier states of progress bars.
 String plainOutput(List<int> bytes) {
@@ -37,7 +46,7 @@ String plainOutput(List<int> bytes) {
           : line.substring(at + 1),
     );
   }
-  return redactSecrets(out.toString().replaceAll(_controls, ''));
+  return redactForReading(out.toString().replaceAll(_controls, ''));
 }
 
 /// CSI and OSC sequences, and single escapes.

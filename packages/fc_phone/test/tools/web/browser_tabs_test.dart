@@ -145,21 +145,27 @@ void main() {
         test('shows the code without what is secret', () async {
           await open(
             '<form><input type=password value="hunter2"><b data-id=7>Hi</b>'
-            '</form><p>4111 1111 1111 1111</p>',
+            '</form><p>4111 1111 1111 1111</p>'
+            '<a href="/plan.pdf?token=madeup4711">Plan</a>',
           );
           final code = await kit.text('browser_snapshot', {'view': 'html'});
           expect(code, contains('<b data-id="7">Hi</b>'));
           expect(code, isNot(contains('hunter2')));
           expect(code, contains('[card number]'));
+          // A link only leads somewhere when it is whole.
+          expect(code, contains('/plan.pdf?token=madeup4711'));
         });
 
         test('lists what was loaded', () async {
           await open(
             '<link rel=stylesheet href="/a.css"><img src="/b.png">'
+            '<img src="/c.png?ticket=madeup4711">'
             "<script>fetch('/api/items')</script>",
           );
           final all = await kit.text('browser_snapshot', {'view': 'requests'});
           expect(all, contains('https://shop.test/a.css'));
+          // These belong to the sign-ins of the user.
+          expect(all, contains('c.png?ticket=[redacted]'));
           expect(all, contains('https://shop.test/b.png'));
           final some = await kit.text('browser_snapshot', {
             'view': 'requests',

@@ -101,7 +101,7 @@ String transcriptOf(List<HistoryRow> rows, {required int maxChars}) {
         _ => '[NOTE]: ${_middleOut(_textOf(row), 2000)}',
       },
   ];
-  return _middleOut(redactSecrets(records.join('\n\n')), maxChars);
+  return _middleOut(redactForReading(records.join('\n\n')), maxChars);
 }
 
 String _textOf(HistoryRow row) => [
@@ -188,7 +188,7 @@ String fallbackSummary(SummarySource source, {int maxChars = 8000}) {
     if (source.previous.isNotEmpty)
       '## Previous Summary\n${_middleOut(source.previous, 3000)}',
   ].join('\n\n');
-  return _middleOut(redactSecrets(text), maxChars);
+  return _middleOut(redactForReading(text), maxChars);
 }
 
 String _line(String text, int max) {

@@ -321,6 +321,7 @@ final class ProcessTool extends Tool
           _ => 'gone, because the sandbox was stopped',
         }}]',
         if (output.text.isEmpty) '(no new output)' else output.text,
+        if (hasHidden(output.text)) hiddenNote,
         if (end < report.size)
           '[${report.size - end} more bytes. Go on with action "log" and '
               'offset=$end.]',

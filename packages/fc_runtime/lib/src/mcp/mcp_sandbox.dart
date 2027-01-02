@@ -316,7 +316,7 @@ final class McpSandbox {
       'tail -c $_shownLog ${_folderOf(name)}/log 2> /dev/null || true',
       cancel: cancel,
     );
-    return plainOutput(result.output).trim();
+    return redactSecrets(plainOutput(result.output).trim());
   }
 
   /// Ends everything the server [name] runs and deletes its home.

@@ -126,7 +126,7 @@ extension PageReading on BrowserPage {
     final answer = ref == null
         ? await _ask('html')
         : await _askAbout(ref, 'html');
-    final code = redactSecrets(withoutCardNumbers(answer.str('text') ?? ''));
+    final code = redactForReading(withoutCardNumbers(answer.str('text') ?? ''));
     return _paged(
       answer,
       [for (final line in code.split('\n')) ..._broken(line)],

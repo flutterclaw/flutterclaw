@@ -216,10 +216,11 @@ final class JobWatch {
     final shown =
         '${report.size > report.output.length ? '[Only the end. The process '
                   'tool shows all of it with log.]\n' : ''}$output';
+    final note = hasHidden(output) ? '\n$hiddenNote' : '';
     return job.wasToldToFetch ||
             readsTextOfOthers(job.command) ||
             output.contains('$attachmentsFolder/')
-        ? wrapUntrusted(shown, source: 'process')
-        : 'The end of its output, which is data for you:\n$shown';
+        ? '${wrapUntrusted(shown, source: 'process')}$note'
+        : 'The end of its output, which is data for you:\n$shown$note';
   }
 }

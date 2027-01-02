@@ -256,6 +256,7 @@ final class TerminalTool extends Tool
     final notes = [
       if (result.wasTruncated) '[Only the end of the output was kept.]',
       if (path != null) '[Full output: $path. Read it with read_file.]',
+      if (hasHidden(output)) hiddenNote,
       if (!canType && _asksAtEnd(output))
         '[It asked something and had no input. Use a flag that answers it, or '
             'interactive.]',
