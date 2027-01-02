@@ -469,6 +469,36 @@ void main() {
       expect(alarms.set, isEmpty);
     });
 
+    test('stands still while it waits for the network', () async {
+      final engine = alarms.within(TestEngine.new);
+      engine.llm.fallback = (request) => (engine.host.status.isOnline
+          ? FakeLlm.say('Found it.')
+          : FakeLlm.fail(LlmFailure.network))(request);
+      engine.host.update(isOnline: false);
+      final session = await engine.newSession();
+      await alarms.within(
+        () => engine.subagents.spawn(const [
+          SubagentTask(goal: 'Search', timeLimit: Duration(minutes: 10)),
+        ], _context(session.id)),
+      );
+      final row = engine.store.subagents.of(session.id).single;
+      await engine.until(
+        () => engine.llm.requests.isNotEmpty && engine.host.leases.held.isEmpty,
+      );
+      await engine.settled();
+      expect(alarms.set.single.$1, const Duration(hours: 6));
+
+      engine.clock.advance(const Duration(hours: 1));
+      engine.host.update(isOnline: true);
+      await engine.until(
+        () => engine.store.subagents.find(row.id)!.status == 'completed',
+      );
+      await engine.settled();
+      expect(engine.lastMessages.last, contains('Found it.'));
+      expect(engine.lastMessages.last, isNot(contains('Its time was over')));
+      expect(alarms.set, isEmpty);
+    });
+
     test('needs no timer without a limit', () async {
       final engine = alarms.within(() => _engine(FakeLlm.hang()));
       final session = await engine.newSession();

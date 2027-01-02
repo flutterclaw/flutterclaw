@@ -28,6 +28,7 @@ final class SubagentTime {
   /// Call it whenever a turn of a subagent begins: the task may have several,
   /// also in different processes, and its time goes on in between.
   void watch(SubagentRow row) {
+    _tasks.resumeTime(row);
     final deadline = _tasks.deadlineOf(row);
     if (deadline == null) return;
     final rest = deadline.difference(_kernel.now);
@@ -56,6 +57,12 @@ final class SubagentTime {
 
   static void _logFailure(Object error, StackTrace stack) =>
       _log.severe('A subagent could not be ended in time', error, stack);
+
+  /// Stops its clock until [watch].
+  void pause(SubagentRow row) {
+    forget(row.sessionId);
+    _tasks.pauseTime(row);
+  }
 
   void forget(String sessionId) => _timers.remove(sessionId)?.cancel();
 

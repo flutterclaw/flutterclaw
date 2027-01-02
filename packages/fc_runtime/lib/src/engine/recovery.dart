@@ -48,6 +48,10 @@ final class Recovery {
   /// The same for a person who wrote in a messenger. They still wait for their
   /// answer when the phone was off for a night, and cannot ask it to go on.
   static const Duration _maxAgeInMessenger = Duration(hours: 24);
+
+  /// A turn that only waited, for the phone or for the network, would have gone
+  /// on after as long in a process that lives.
+  static const Duration _maxAgeWhenSuspended = Duration(hours: 6);
   static const int _maxResumes = 2;
 
   final Kernel _kernel;
@@ -129,10 +133,14 @@ final class Recovery {
       return;
     }
     final startedAt = orphan.startedAt;
-    final maxAge = _isFromMessenger(orphan) ? _maxAgeInMessenger : _maxAge;
+    final wasSuspended = admissions.isSuspended(orphan.id);
+    final maxAge = _isFromMessenger(orphan)
+        ? _maxAgeInMessenger
+        : wasSuspended
+        ? _maxAgeWhenSuspended
+        : _maxAge;
     final isRecent =
         startedAt != null && _kernel.now.difference(startedAt) < maxAge;
-    final wasSuspended = admissions.isSuspended(orphan.id);
     if (isRecent &&
         (wasSuspended || admissions.resumesOf(orphan.id) < _maxResumes)) {
       admissions.requeue(orphan.id, countsAsCrash: !wasSuspended);

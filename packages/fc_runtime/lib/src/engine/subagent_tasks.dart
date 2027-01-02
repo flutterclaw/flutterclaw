@@ -1,4 +1,7 @@
 import 'dart:convert';
+import 'dart:math';
+
+import 'package:fc_core/fc_core.dart';
 
 import '../api/principal.dart';
 import '../api/prompt.dart';
@@ -23,6 +26,7 @@ final class SubagentTasks {
 
   static const String _round = 'subagent_round';
   static const String _limit = 'subagent_time_limit';
+  static const String _pausedAt = 'subagent_time_paused_at';
 
   final Kernel _kernel;
 
@@ -102,6 +106,7 @@ final class SubagentTasks {
     _setOptions(session.id, {
       _round: round,
       _limit: task.timeLimit?.inSeconds,
+      _pausedAt: null,
       'max_turns': task.maxTurns,
     });
     _admit(row, task, agentId: session.agentId, round: round);
@@ -195,9 +200,35 @@ final class SubagentTasks {
   /// When its time is over. Null while it waits for its first step, and without
   /// a limit.
   DateTime? deadlineOf(SubagentRow row) {
-    final seconds = _kernel.store.sessions.frame(row.sessionId).options[_limit];
+    final options = _kernel.store.sessions.frame(row.sessionId).options;
+    final seconds = options[_limit];
     if (seconds is! int) return null;
-    return _firstOf(row)?.at.add(Duration(seconds: seconds));
+    return _firstOf(row)?.at
+        .add(Duration(seconds: seconds + _pauseIn(options)));
+  }
+
+  /// The seconds of the present pause.
+  int _pauseIn(Map<String, Object?> options) => switch (options[_pausedAt]) {
+    final int since => max(0, _kernel.now.epochSeconds.floor() - since),
+    _ => 0,
+  };
+
+  /// Stops the clock of a task, also for a process that comes later, until
+  /// [resumeTime].
+  void pauseTime(SubagentRow row) {
+    final options = _kernel.store.sessions.frame(row.sessionId).options;
+    if (options[_limit] is! int || options[_pausedAt] != null) return;
+    _setOptions(row.sessionId, {_pausedAt: _kernel.now.epochSeconds.floor()});
+  }
+
+  void resumeTime(SubagentRow row) {
+    final options = _kernel.store.sessions.frame(row.sessionId).options;
+    final seconds = options[_limit];
+    if (seconds is! int || options[_pausedAt] == null) return;
+    _setOptions(row.sessionId, {
+      _limit: seconds + _pauseIn(options),
+      _pausedAt: null,
+    });
   }
 
   /// The message with which the present task began.

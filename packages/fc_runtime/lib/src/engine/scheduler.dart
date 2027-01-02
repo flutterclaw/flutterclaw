@@ -23,37 +23,13 @@ import 'subagent_tasks.dart';
 import 'titles.dart';
 import 'turn.dart';
 import 'turn_runner.dart';
+import 'turn_slot.dart';
 import 'turn_stop.dart';
 import 'turn_trace.dart';
 import 'unattended.dart';
 import 'user_message.dart';
 
 final Logger _log = Logger('fc.engine.scheduler');
-
-/// A session that has a slot: its turn runs or is about to start.
-final class TurnSlot {
-  TurnSlot(this.sessionId, {required this.isSubagent});
-
-  final String sessionId;
-  final bool isSubagent;
-  final CancelToken cancel = CancelToken();
-  StopReason? stopReason;
-
-  /// Stop was pressed before the turn began, with prompts waiting behind it.
-  bool holdsQueue = false;
-
-  /// Null until the prompt is claimed.
-  Turn? turn;
-
-  /// Completes when the slot is free again.
-  late final Future<void> done;
-
-  void stop(StopReason reason) {
-    stopReason ??= reason;
-    turn?.stopReason ??= reason;
-    cancel.cancel(describeStop(reason));
-  }
-}
 
 /// Decides which prompts run now, and runs them.
 final class Scheduler {
@@ -98,12 +74,12 @@ final class Scheduler {
   Future<void> stop(Duration grace) async {
     _kernel.phase = RuntimePhase.draining;
     unawaited(_energy?.cancel());
-    if (_slots.isNotEmpty && grace > Duration.zero) {
+    if (_present.isNotEmpty && grace > Duration.zero) {
       final isOver = Completer<void>();
       final limit = Timer(grace, isOver.complete);
       await Future.any([
         isOver.future,
-        Future.wait([for (final slot in _slots.values) slot.done]),
+        Future.wait([for (final slot in _present) slot.done]),
       ]);
       limit.cancel();
     }
@@ -128,25 +104,54 @@ final class Scheduler {
       .setting<int>('delegation.max_concurrent_children', 2)
       .clamp(1, _limit - 1);
 
+  /// The sessions that count, which those that only wait do not.
+  Iterable<TurnSlot> get _present =>
+      _slots.values.where((slot) => !slot.isAway);
+
+  bool _hasPlace({required bool isSubagent}) =>
+      _present.length < _limit &&
+      (!isSubagent ||
+          _present.where((slot) => slot.isSubagent).length < _subagentLimit);
+
+  /// Gives the place of a turn to others while it waits for something outside of
+  /// the phone. Ask for one again with [takePlace].
+  void leavePlace(String sessionId) {
+    _slots[sessionId]?.isAway = true;
+    poke();
+  }
+
+  /// Returns when the turn may go on, before anything that has not begun.
+  Future<void> takePlace(String sessionId) async {
+    final slot = _slots[sessionId];
+    if (slot == null || !slot.isAway) return;
+    final place = slot.returning = Completer<void>();
+    poke();
+    await slot.cancel.race(place.future);
+  }
+
   /// Starts as many turns as there are free slots.
   void poke() {
     if (_kernel.phase != RuntimePhase.ready) return;
     _settleLeftovers();
-    if (_slots.length >= _limit) return;
+    for (final slot in _slots.values) {
+      final place = slot.returning;
+      if (place == null || !_hasPlace(isSubagent: slot.isSubagent)) continue;
+      slot
+        ..isAway = false
+        ..returning = null;
+      place.complete();
+    }
+    if (_present.length >= _limit) return;
     final limits = _kernel.energy.state.limits;
     for (final id in _kernel.store.admissions.runnableSessions()) {
-      if (_slots.length >= _limit) return;
+      if (_present.length >= _limit) return;
       if (_slots.containsKey(id) || _held.contains(id) || _stuck.contains(id)) {
         continue;
       }
       if (!limits.runsUnattended && isUnattended(_kernel, id)) continue;
       final isSubagent =
           _kernel.store.sessions.require(id).source == SessionSource.subagent;
-      if (isSubagent &&
-          _slots.values.where((slot) => slot.isSubagent).length >=
-              _subagentLimit) {
-        continue;
-      }
+      if (!_hasPlace(isSubagent: isSubagent)) continue;
       _open(TurnSlot(id, isSubagent: isSubagent));
     }
   }
@@ -208,16 +213,7 @@ final class Scheduler {
   }
 
   void _markSuspended(Turn turn, {required bool isSuspended}) {
-    try {
-      _kernel.store.admissions.setSuspended(
-        turn.admissionId,
-        suspended: isSuspended,
-      );
-    } on Object catch (error, stack) {
-      // The mark only decides whether the end of the process now counts as a
-      // crash. The work has to stop or go on either way.
-      _log.severe('A turn could not be marked as suspended', error, stack);
-    }
+    markSuspended(_kernel, turn.admissionId, isSuspended: isSuspended);
     isSuspended
         ? turn.feed.status(
             'suspended',

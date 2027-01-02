@@ -176,6 +176,13 @@ never has, a typing error is likelier, and the turn fails after the quick attemp
 [summary](#when-no-model-can-write-a-summary) by a model, does not wait.
 With several accounts only the last model is waited for.
 
+A phone that is offline asks nobody: a request waits two minutes for the network with the app open, ten in the background. Then
+the turn goes on waiting by itself (`network_wait.dart`), once no model at home can answer instead. It gives back its lease and its place
+among the sessions, is marked as suspended, and asks again when the system reports a network and a place is free. Nothing is
+polled, no tool runs twice, and Stop ends it. After 6 hours, or 24 for somebody in a messenger, it fails as before, and only then
+does anybody get an apology. The time limit of a helper stands still meanwhile. Calls, routines, titles and summaries do not
+wait like this, nor does a turn whose models are all at home.
+
 A server may be silent for three minutes, and for up to ten when its model is known to think for long (`silenceLimit`). The
 Responses API of a company reports at once that it has begun, so its first event has only two minutes, three for a very long
 request and five with high effort (`firstEventLimit`). What counts is the next event of the answer. Other bytes, such as the
@@ -429,8 +436,8 @@ one does in Hermes: open steps are a fact, and a judge is a paid call after each
 Each start increases the *authority epoch*. Prompts that an older epoch had
 started are looked at once:
 
-- No tool with effects was running and the turn began less than an hour ago, or
-  less than a day when a person wrote it in a messenger: it goes back to the front of the queue and continues from what is stored, at most
+- No tool with effects was running and the turn began less than an hour ago, less than
+  6 hours when it only waited for the phone or the network, or less than a day when a person wrote it in a messenger: it goes back to the front of the queue and continues from what is stored, at most
   twice.
 - A tool with effects was running: the prompt becomes `unknown`. The user sees
   what was going on and chooses to continue or to leave it.
@@ -447,7 +454,8 @@ gone as well. So a prompt that is accepted, a tool with effects that begins, a m
 way and a run of a routine are written through (`StateStore.durable`) before the next step.
 Everything else can miss its last seconds, and is done again.
 
-A system kill in the background is normal on iOS and does not count as a crash.
+A system kill in the background is normal on iOS and does not count as a crash, and neither does the end of the process while a
+turn waits for the network.
 
 A session with `NewSession.isTemporary`, such as that of a question beside a chat, does
 not go on: whoever asked is gone. The start deletes it.
@@ -803,7 +811,7 @@ Three calls in a row whose helpers fail are enough (`FailedHelpers`): the third 
 began the agent starts no more. A message, a new run or a helper that succeeds sets this back. Helpers of one call
 that fail together count once, and those that somebody stopped do not count.
 
-A task can have a time limit. When it is over, running tools end, the model gets one
+A task can have a time limit, in which waiting for the network does not count. When it is over, running tools end, the model gets one
 more call without tools to say what there is, and a minute later the turn is
 interrupted. The parent reads what was said and that the time was over. It also reads why a helper failed, that it used up its
 steps or that the user stopped it, in words of ours and never in those of a provider (`subagentEnding`). A helper that

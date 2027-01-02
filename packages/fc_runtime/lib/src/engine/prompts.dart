@@ -535,6 +535,12 @@ final class LocalPrompts implements PromptService, TurnHost {
   void endTime(String sessionId) => _scheduler.turnOf(sessionId)?.endTime();
 
   @override
+  void leavePlace(String sessionId) => _scheduler.leavePlace(sessionId);
+
+  @override
+  Future<void> takePlace(String sessionId) => _scheduler.takePlace(sessionId);
+
+  @override
   void announce(String sessionId) => _scheduler.announce(sessionId);
 
   @override

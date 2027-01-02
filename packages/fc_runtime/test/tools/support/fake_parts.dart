@@ -207,6 +207,9 @@ final class ApprovalRequest {
 }
 
 final class FakeSubagents implements SubagentRunner {
+  @override
+  void holdTime(String sessionId, {required bool isHeld}) {}
+
   /// By parent session.
   final Map<String, List<SubagentHandle>> handles = {};
   final List<SubagentTask> spawned = [];

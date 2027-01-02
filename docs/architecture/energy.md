@@ -386,7 +386,9 @@ keeps the app in front, day and night. Android offers the same page as *Dim the 
    (`ChecksConnection`). For WhatsApp this ping has 6 seconds. The look holds the phone awake
    until a dead connection is replaced, for 15 seconds at most.
 4. **Offline costs nothing.** Attempts are not spent and nothing is polled until the
-   system reports a network.
+   system reports a network. A turn keeps its lease for the first two minutes, ten in the background, and then
+   [waits without one](runtime.md#when-another-model-answers) and without a place among the sessions. Where the system has
+   stopped the app meanwhile, the work goes on as soon as the app runs again.
 5. **Streaming is batched.** The gateway sends text every 60 to 100 ms. The screen shows
    it at most eight times a second, together with the next step of the orb, and lays out
    only the last block. Fewer pictures save more than cheaper ones.

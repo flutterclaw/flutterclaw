@@ -430,6 +430,13 @@ final class LocalSubagents implements SubagentRunner {
     unawaited(_report(done));
   }
 
+  @override
+  void holdTime(String sessionId, {required bool isHeld}) {
+    final row = _kernel.store.subagents.ofSession(sessionId);
+    if (row == null) return;
+    isHeld ? _time.pause(row) : _time.watch(row);
+  }
+
   void _forget(String sessionId) {
     _working.remove(sessionId);
     _stopped.remove(sessionId);

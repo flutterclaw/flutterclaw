@@ -1,3 +1,5 @@
+import 'package:fc_core/fc_core.dart';
+
 import 'package:meta/meta.dart';
 
 import '../api/principal.dart';
@@ -23,6 +25,8 @@ final class EngineTimings {
     this.titleTotal = const Duration(seconds: 30),
     this.callSilence = const Duration(seconds: 45),
     this.callPatience = const Duration(minutes: 10),
+    this.networkPatience = const Duration(hours: 6),
+    this.networkPatienceInMessenger = const Duration(hours: 24),
   });
 
   /// Pauses before a call is repeated because the model answered nothing.
@@ -47,6 +51,11 @@ final class EngineTimings {
 
   /// How long nobody may say anything before a call ends by itself.
   final Duration callPatience;
+
+  /// How long a turn waits for the network. Somebody in a messenger cannot ask
+  /// the turn to go on and would have to write again.
+  final Duration networkPatience;
+  final Duration networkPatienceInMessenger;
 }
 
 /// Who goes first among the prompts of a session, and among sessions.
@@ -120,6 +129,14 @@ abstract interface class TurnHost implements PromptService {
   /// Lets the running turn of a session end with what it has: no tool goes on,
   /// and the model answers once more.
   void endTime(String sessionId);
+
+  /// Gives the place of a running turn among the sessions to others while it
+  /// waits for something outside of the phone.
+  void leavePlace(String sessionId);
+
+  /// Returns when a turn that left its place has one again. Throws a
+  /// [CancelledException] when it is stopped first.
+  Future<void> takePlace(String sessionId);
 
   /// Announces the queue and the state of a session.
   void announce(String sessionId);

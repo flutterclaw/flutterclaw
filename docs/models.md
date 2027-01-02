@@ -239,7 +239,8 @@ order, or **Never**. On the page **Model** of an agent you decide it for that ag
 
 The app tries a model up to three times after a passing error, then takes the next. When there is no other, it goes on
 trying for about four minutes, also through a dead spot in the middle of a task. Offline, it waits for the
-network: two minutes while you watch, ten in the background.
+network, for up to six hours, or a day when somebody wrote in a messenger, and then goes on by itself. Waiting uses hardly any battery. If the
+system has stopped the app meanwhile, the work goes on when you open it.
 
 Many companies count their limits for each model. When the free requests of one are used up for today, choose another model of
 the same account: it may still answer.

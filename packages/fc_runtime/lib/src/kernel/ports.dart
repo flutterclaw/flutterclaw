@@ -231,6 +231,10 @@ abstract interface class SubagentRunner {
 
   Future<bool> stop(String id, ToolContext context);
 
+  /// Stops the clock of the subagent that works in [sessionId], or lets it run
+  /// again: waiting for a network is no work. Does nothing for other sessions.
+  void holdTime(String sessionId, {required bool isHeld});
+
   /// Stops all that a session waits for. Nobody hears from them.
   Future<void> stopAll(String sessionId);
 

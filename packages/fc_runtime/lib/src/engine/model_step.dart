@@ -12,6 +12,7 @@ import 'compactor.dart';
 import 'empty_answers.dart';
 import 'history.dart';
 import 'model_call.dart';
+import 'network_wait.dart';
 import 'refused_files.dart';
 import 'request_repair.dart';
 import 'silence.dart';
@@ -73,6 +74,7 @@ final class ModelStep {
     await _pictures.copyNew();
     final token = turn.lease.guard(turn.cancel);
     turn.interruptibleCall = token;
+    final wasOnline = kernel.host.status.isOnline;
     final CallResult result;
     try {
       result =
@@ -115,7 +117,7 @@ final class ModelStep {
     if (result is CallDone || result.text.isNotEmpty) _files.settle();
     return switch (result) {
       CallCut() => _cut(result),
-      CallFailed() => _failed(result),
+      CallFailed() => _failed(result, wasOnline: wasOnline),
       CallDone() => _done(result),
     };
   }
@@ -142,7 +144,7 @@ final class ModelStep {
       ..partialReasoning = result.reasoning;
   }
 
-  Future<Step> _failed(CallFailed result) async {
+  Future<Step> _failed(CallFailed result, {required bool wasOnline}) async {
     final turn = _turn;
     turn.modelCalls++;
     final failure = result.error.failure;
@@ -196,6 +198,8 @@ final class ModelStep {
       case LlmFailure.formatError when _files.leaveOut(onlyNew: true):
       case LlmFailure.formatError
           when await _repair.shortenOnGuess(result.error):
+      case LlmFailure.network
+          when await waitForNetwork(turn, wasOnline: wasOnline):
         turn.modelCalls--;
         return const StepAgain();
       case LlmFailure.contextOverflow when _compactor.isEnabled:

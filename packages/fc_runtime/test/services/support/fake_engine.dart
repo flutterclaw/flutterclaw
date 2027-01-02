@@ -384,6 +384,9 @@ final class FakeToolService implements ToolService {
 
 final class FakeSubagents implements SubagentRunner {
   @override
+  void holdTime(String sessionId, {required bool isHeld}) {}
+
+  @override
   List<SubagentHandle> of(String sessionId) => const [];
 
   @override

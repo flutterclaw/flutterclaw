@@ -134,3 +134,18 @@ final class LeaseKeeper {
     }
   }
 }
+
+/// Remembers whether a running turn only waits. The mark decides whether the end
+/// of the process now counts as a crash. The work has to stop or go on either
+/// way, so this never throws.
+void markSuspended(
+  Kernel kernel,
+  String admissionId, {
+  required bool isSuspended,
+}) {
+  try {
+    kernel.store.admissions.setSuspended(admissionId, suspended: isSuspended);
+  } on Object catch (error, stack) {
+    _log.severe('A turn could not be marked as suspended', error, stack);
+  }
+}
