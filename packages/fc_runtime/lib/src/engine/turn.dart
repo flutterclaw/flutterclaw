@@ -146,10 +146,10 @@ final class Turn {
   CancelToken? interruptibleCall;
   bool isRedirected = false;
 
-  /// Whether it has to come to its answer with what it has.
   /// What ends the turn before the agent is done.
   TurnLimit? limit;
 
+  /// Whether it has to come to its answer with what it has.
   bool get isOutOfTime => _isOutOfTime;
   bool _isOutOfTime = false;
 
