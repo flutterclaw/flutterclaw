@@ -29,6 +29,14 @@ base class ShellCall {
   final ShellCall? pipedFrom;
 }
 
+/// Several commands whose output goes into one pipe, such as `(a; b) | c`.
+/// [members] are those that write into it: of `(a | b)` only `b`.
+final class ShellGroup extends ShellCall {
+  ShellGroup(this.members) : super(words: const [], redirects: const []);
+
+  final List<ShellCall> members;
+}
+
 final class ShellRedirect {
   const ShellRedirect(this.operator, this.target);
 

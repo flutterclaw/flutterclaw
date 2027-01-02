@@ -324,12 +324,15 @@ String _shellQuote(String word) =>
 
 /// What `echo`, `printf` or `cat` writes, when that is known.
 String? printedText(ShellCall call) {
+  if (call is ShellGroup) {
+    final known = [for (final member in call.members) ?printedText(member)];
+    return known.isEmpty ? null : known.join('\n');
+  }
   final words = call.words;
-  if (words.isEmpty) return null;
-  final name = words.first.split('/').last;
-  if (name == 'cat') {
-    final isPassingOn = words.skip(1).every((word) => word == '-');
-    if (!isPassingOn) return null;
+  final name = words.firstOrNull?.split('/').last;
+  // `tee` passes on what it reads, and so does a group with a redirection.
+  if (name == null || name == 'tee' || name == 'cat') {
+    if (name == 'cat' && words.skip(1).any((word) => word != '-')) return null;
     final source = call.pipedFrom;
     return call.input ?? (source == null ? null : printedText(source));
   }

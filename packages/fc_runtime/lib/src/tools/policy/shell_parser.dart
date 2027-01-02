@@ -1,3 +1,4 @@
+import 'shell_redirect_reader.dart';
 import 'shell_syntax.dart';
 import 'shell_word_reader.dart';
 
@@ -27,52 +28,65 @@ final RegExp _reserved = RegExp('[\u0000\uE000-\uE0FF]');
 
 const int _maxLength = 256 * 1024;
 
-final class _Heredoc {
-  _Heredoc(this.delimiter, {required this.isLiteral, required this.stripsTabs});
+/// More blocks inside each other than anybody writes.
+const int _maxBlocks = 64;
 
-  final String delimiter;
-  final bool isLiteral;
-  final bool stripsTabs;
-  String body = '';
-}
-
-final class _Parser extends ShellWordReader {
+final class _Parser extends ShellRedirectReader {
   _Parser(super.source, super.variables, super.depth);
-
-  final List<_Heredoc> _pendingHeredocs = [];
 
   @override
   ShellWordReader readerOf(String script, Map<String, String> variables) =>
       _Parser(script, variables, depth + 1);
 
+  /// Commands and groups whose output does not go into a pipe here.
+  List<ShellCall> _last = [];
+
   @override
   void readAll() => _script(until: null);
 
   /// Reads commands up to [until], which is consumed, or to the end.
-  void _script({required String? until}) {
+  ///
+  /// [fed] is what the commands read that get nothing of their own.
+  void _script({required String? until, _Feed? fed}) {
     var words = <String>[];
     var redirects = <ShellRedirect>[];
-    _Heredoc? heredoc;
+    Heredoc? heredoc;
     String? hereString;
     ShellCall? previous;
     var isPiped = false;
     var openCases = 0;
+    // The blocks such as `{ … }` that are open, and the group that has ended.
+    final blocks = <({_Feed? around, _Feed fed, List<ShellCall> last})>[];
+    ({ShellGroup group, _Feed fed})? ended;
+
+    _Feed feed() => isPiped ? _Feed(previous, null) : _Feed(fed?.call, fed);
 
     void finish({bool pipes = false}) {
+      final doc = heredoc;
+      final text = hereString;
+      final group = words.isEmpty ? ended : null;
+      ended = null;
+      if (group != null && (doc ?? text) != null) {
+        group.fed.text = () => doc?.body ?? text;
+      }
       if (words.isEmpty && redirects.isEmpty) {
-        isPiped = isPiped && pipes;
+        heredoc = null;
+        hereString = null;
+        previous = group?.group ?? previous;
+        isPiped = pipes && (isPiped || group != null);
+        if (group != null && !pipes) _last.add(group.group);
         return;
       }
       _rememberAssignments(words);
-      final doc = heredoc;
-      final text = hereString;
-      final call = _LateInputCall(
+      final around = isPiped ? null : fed;
+      final call = LateInputCall(
         words: words,
         redirects: redirects,
-        readInput: () => doc?.body ?? text,
-        pipedFrom: isPiped ? previous : null,
+        readInput: () => doc?.body ?? text ?? around?.read(),
+        pipedFrom: group?.group ?? (isPiped ? previous : fed?.call),
       );
       calls.add(call);
+      if (!pipes) _last.add(call);
       previous = call;
       isPiped = pipes;
       words = [];
@@ -88,7 +102,7 @@ final class _Parser extends ShellWordReader {
           throw ShellSyntaxException('a "$until" is missing');
         }
         finish();
-        _readHeredocs();
+        readHeredocs();
         return;
       }
       if (char == until && !(until == ')' && openCases > 0)) {
@@ -104,7 +118,7 @@ final class _Parser extends ShellWordReader {
         case '\n':
           position++;
           finish(pipes: isPiped && words.isEmpty && redirects.isEmpty);
-          _readHeredocs();
+          readHeredocs();
         case '#':
           while (peek() != null && peek() != '\n') {
             position++;
@@ -127,7 +141,7 @@ final class _Parser extends ShellWordReader {
         case '&' when peek(1) == '>':
           position += 2;
           if (peek() == '>') position++;
-          redirects.add(ShellRedirect('&>', _redirectTarget()));
+          redirects.add(ShellRedirect('&>', redirectTarget()));
         case '&':
           position++;
           if (peek() == '&') position++;
@@ -142,9 +156,11 @@ final class _Parser extends ShellWordReader {
           } else if (words.isEmpty ||
               words.first == 'time' ||
               _isKeyword(words.first)) {
+            final given = feed();
             position++;
             finish();
-            readCommands(')');
+            final group = ShellGroup(readCommands(')', fed: given));
+            ended = (group: group, fed: given);
           } else {
             throw const ShellSyntaxException('a "(" is out of place');
           }
@@ -157,18 +173,19 @@ final class _Parser extends ShellWordReader {
           words = [];
           redirects = [];
         case '<' || '>':
-          final operator = _redirectOperator();
+          final operator = redirectOperator();
           if (operator == '<<' || operator == '<<-') {
-            heredoc = _heredocStart(stripsTabs: operator == '<<-');
+            heredoc = heredocStart(stripsTabs: operator == '<<-');
           } else if (operator == '<<<') {
-            hereString = _redirectTarget();
+            hereString = redirectTarget();
           } else if ((operator == '<' || operator == '>') && peek() == '(') {
-            // Process substitution: a file name that stands for a command.
+            // Process substitution: a file name that stands for a command. What
+            // `tee` and its like write into it is mostly what they read.
             position++;
-            readCommands(')');
+            readCommands(')', fed: operator == '>' ? feed() : null);
             words.add('$unknownText$operator(');
           } else {
-            redirects.add(ShellRedirect(operator, _redirectTarget()));
+            redirects.add(ShellRedirect(operator, redirectTarget()));
           }
         default:
           final start = position;
@@ -187,6 +204,22 @@ final class _Parser extends ShellWordReader {
             }
             if (word == 'case') openCases++;
             if (word == 'esac' && openCases > 0) openCases--;
+            if (_opensBlock.contains(word)) {
+              final given = feed();
+              if (blocks.length == _maxBlocks) {
+                throw const ShellSyntaxException('it is nested too deeply');
+              }
+              blocks.add((around: fed, fed: given, last: _last));
+              _last = [];
+              fed = given;
+              isPiped = false;
+            } else if (_closesBlock.contains(word) && blocks.isNotEmpty) {
+              final block = blocks.removeLast();
+              fed = block.around;
+              isPiped = false;
+              ended = (group: ShellGroup(_last), fed: block.fed);
+              _last = block.last;
+            }
             if (_transparentKeywords.contains(word)) break;
           }
           if (next == '(' && _arrayHead.hasMatch(expanded.last)) {
@@ -213,17 +246,23 @@ final class _Parser extends ShellWordReader {
     'esac', '{', '}', '!', 'coproc',
   };
 
+  static const Set<String> _opensBlock = {
+    '{', 'if', 'while', 'until', 'for', 'case', 'select', //
+  };
+  static const Set<String> _closesBlock = {'}', 'fi', 'done', 'esac'};
+
   static bool _isKeyword(String word) => const {
     'for', 'case', 'select', 'function', //
   }.contains(word);
 
   @override
-  void readCommands(String until) {
+  List<ShellCall> readCommands(String until, {_Feed? fed}) {
     final nested = _Parser(source, Map.of(variables), depth + 1)
       ..position = position
-      .._script(until: until);
+      .._script(until: until, fed: fed);
     position = nested.position;
     calls.addAll(nested.calls);
+    return nested._last;
   }
 
   void _rememberAssignments(List<String> words) {
@@ -288,70 +327,6 @@ final class _Parser extends ShellWordReader {
     }
   }
 
-  String _redirectOperator() {
-    for (final operator in const [
-      '<<<', '<<-', '<<', '<&', '<>', '<', //
-      '>>', '>&', '>|', '>',
-    ]) {
-      if (source.startsWith(operator, position)) {
-        position += operator.length;
-        return operator;
-      }
-    }
-    throw const ShellSyntaxException('a redirection is not understood');
-  }
-
-  String _redirectTarget() {
-    while (peek() == ' ' || peek() == '\t') {
-      position++;
-    }
-    final char = peek();
-    if (char == null || '\n;|&()<>'.contains(char)) {
-      if (char == '&' || char == '(') return unknownText;
-      throw const ShellSyntaxException('a redirection has no target');
-    }
-    return word().join(' ');
-  }
-
-  _Heredoc _heredocStart({required bool stripsTabs}) {
-    while (peek() == ' ' || peek() == '\t') {
-      position++;
-    }
-    final start = position;
-    final delimiter = word().join(' ');
-    if (delimiter.isEmpty || delimiter.contains(unknownText)) {
-      throw const ShellSyntaxException('a here-document has no fixed end');
-    }
-    final heredoc = _Heredoc(
-      delimiter,
-      isLiteral: source
-          .substring(start, position)
-          .contains(RegExp(r'''['"\\]''')),
-      stripsTabs: stripsTabs,
-    );
-    _pendingHeredocs.add(heredoc);
-    return heredoc;
-  }
-
-  void _readHeredocs() {
-    for (final heredoc in _pendingHeredocs) {
-      final body = StringBuffer();
-      while (position < source.length) {
-        var end = source.indexOf('\n', position);
-        if (end < 0) end = source.length;
-        var line = source.substring(position, end);
-        position = end < source.length ? end + 1 : end;
-        if (heredoc.stripsTabs) line = line.replaceFirst(RegExp(r'^\t+'), '');
-        if (line == heredoc.delimiter) break;
-        body.writeln(line);
-      }
-      heredoc.body = heredoc.isLiteral
-          ? body.toString()
-          : expandQuoted(body.toString());
-    }
-    _pendingHeredocs.clear();
-  }
-
   /// Skips a `[[ … ]]` test, whose operators are not redirections.
   void _condition() {
     while (true) {
@@ -366,17 +341,18 @@ final class _Parser extends ShellWordReader {
   }
 }
 
-/// Here-documents are read after the command they belong to.
-final class _LateInputCall extends ShellCall {
-  _LateInputCall({
-    required super.words,
-    required super.redirects,
-    required this.readInput,
-    super.pipedFrom,
-  });
+/// What the commands of a group read that get nothing of their own.
+final class _Feed {
+  _Feed(this.call, this.around);
 
-  final String? Function() readInput;
+  /// The command whose output goes into the group.
+  final ShellCall? call;
 
-  @override
-  String? get input => readInput();
+  /// What the group around this one reads.
+  final _Feed? around;
+
+  /// The text after the group, such as `{ … } <<< text`.
+  String? Function()? text;
+
+  String? read() => text?.call() ?? around?.read();
 }

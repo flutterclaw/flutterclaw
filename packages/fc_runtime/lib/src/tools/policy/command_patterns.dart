@@ -176,8 +176,17 @@ Iterable<CommandFinding> _ofPipedScript(ShellCall? source) sync* {
   } else if (sources.any(_decoders.contains) ||
       (printedText(source)?.contains(_encodedCharacter) ?? false)) {
     yield CommandFinding.hiddenScript;
+  } else if (_printsComputed(source)) {
+    yield CommandFinding.computedScript;
   }
 }
+
+/// Whether [source] is `echo` or `printf` with the output of another command,
+/// or with a variable that the script does not set.
+bool _printsComputed(ShellCall source) => source is ShellGroup
+    ? source.members.any(_printsComputed)
+    : const {'echo', 'printf'}.contains(source.words.firstOrNull) &&
+          source.words.any(_isComputed);
 
 bool _isComputed(String word) => word.startsWith(unknownText);
 
@@ -280,6 +289,11 @@ String _baseName(String path) => path.split('/').last;
 /// Names of the programs in the pipeline that ends with [call].
 Iterable<String> _chain(ShellCall call) sync* {
   for (ShellCall? item = call; item != null; item = item.pipedFrom) {
+    if (item is ShellGroup) {
+      for (final member in item.members) {
+        yield* _chain(member);
+      }
+    }
     for (final word in item.words) {
       yield word.split('/').last;
     }

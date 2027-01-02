@@ -317,6 +317,9 @@ void main() {
     final watch = Stopwatch()..start();
     final deep = '${r'$(' * 5000}ls${')' * 5000}';
     expect(judgeCommand(deep), isA<CommandForbidden>());
+    final groups = '${'{ ' * 60}echo x${'; } | cat' * 60} | sh';
+    expect(judgeCommand(groups), isA<CommandFine>());
+    expect(judgeCommand('{ ' * 50000), isA<CommandForbidden>());
     expect(judgeCommand('{a,b}' * 200), isNotNull);
     expect(judgeCommand('a' * 300000), isA<CommandForbidden>());
     expect(judgeCommand('(${'\\' * 100000}'), isNotNull);
