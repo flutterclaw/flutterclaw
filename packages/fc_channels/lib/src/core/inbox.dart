@@ -20,6 +20,7 @@ import 'questions.dart';
 import 'quoted_files.dart';
 import 'sender_desk.dart';
 import 'stranger_brake.dart';
+import 'unreadable_notice.dart';
 import 'work_guard.dart';
 
 final Logger _log = Logger('fc.channels.inbox');
@@ -72,6 +73,11 @@ final class Inbox {
     channel: _channel,
   );
   late final ChatCommands _commands = ChatCommands(_runtime, _desk, _questions);
+  late final UnreadableNotice _unreadable = UnreadableNotice(
+    _runtime,
+    _desk,
+    clock: _clock,
+  );
   late final Batcher _batcher;
   final KeyedMutex<ChatKey> _chats = KeyedMutex();
   final Map<String, Future<void>> _inFlight = {};
@@ -139,6 +145,12 @@ final class Inbox {
       now: _clock.now(),
       agentName: _agentFor(event.chat, rules)?.name,
     );
+    if (event is MessageReceived && event.isUnreadable) {
+      if (access == Access.run && rules.mayWrite(event.sender)) {
+        await _unreadable.answer(event);
+      }
+      return;
+    }
     // Spent wherever it turns up. Others can have read it in a group.
     final proof = code == null ? null : _ownerLink.take(code);
     if (proof != null &&

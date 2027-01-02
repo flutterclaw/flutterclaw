@@ -197,6 +197,7 @@ final class MessageReceived extends ChannelEvent {
     this.quoted,
     this.forwarded = const [],
     this.isForUs = true,
+    this.isUnreadable = false,
   });
 
   /// To reply to it, when that differs from [id].
@@ -229,6 +230,10 @@ final class MessageReceived extends ChannelEvent {
   /// one of its messages, or a command.
   final bool isForUs;
 
+  /// Whether somebody sent something that the channel has no words and no files
+  /// for. Its sender is told so, and nothing else becomes of it.
+  final bool isUnreadable;
+
   @override
   MessageReceived inChat(ChatRef chat) => _with(chat: chat);
 
@@ -246,6 +251,7 @@ final class MessageReceived extends ChannelEvent {
     quoted: quoted,
     forwarded: forwarded,
     isForUs: isForUs,
+    isUnreadable: isUnreadable,
   );
 }
 

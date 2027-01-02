@@ -7,6 +7,7 @@ import '../adapter/service_client.dart';
 import 'telegram_api.dart';
 import 'telegram_content.dart';
 import 'telegram_requests.dart';
+import 'telegram_rich.dart';
 
 final _log = Logger('fc.channels.telegram');
 
@@ -100,8 +101,18 @@ final class TelegramUpdates {
     final sender = _sender(message);
     if (sender == null) return null;
     final content = readContent(message, open: _open);
-    if (content == null) return null;
     final ref = _chat(chat, message);
+    if (content == null) {
+      if (ref.kind != ChatKind.direct || !isUnreadable(message)) return null;
+      return MessageReceived(
+        id: 'u${update.integer('update_id')}',
+        chat: ref,
+        sender: sender,
+        at: _date(message.integer('date')),
+        messageId: message.integer('message_id')?.toString(),
+        isUnreadable: true,
+      );
+    }
     final forwarder = forwardedFrom(message.object('forward_origin'));
     final (text, mentioned) = _withoutMention(content);
     final command = forwarder == null
@@ -306,7 +317,7 @@ final class TelegramUpdates {
   }
 
   QuotedMessage? _quoted(JsonMap message) {
-    final selected = message.object('quote')?.str('text');
+    final selected = pickedWords(message.object('quote'));
     final external = message.object('external_reply');
     if (external != null) {
       // A message of another chat. Of its words only the selected ones come,

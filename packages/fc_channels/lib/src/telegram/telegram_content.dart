@@ -1,6 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 
 import '../adapter/channel_event.dart';
+import 'telegram_rich.dart';
 
 /// A bot can send more than it can read.
 const FileTooLarge telegramFileLimit = FileTooLarge(
@@ -27,12 +28,7 @@ final class TelegramContent {
   final List<IncomingFile> files;
 }
 
-/// The text and files of [message], or null when it holds neither, as service
-/// messages do.
-TelegramContent? readContent(
-  JsonMap message, {
-  required TelegramFileOpener open,
-}) {
+List<IncomingFile> _filesOf(JsonMap message, TelegramFileOpener open) {
   IncomingFile? file(
     JsonMap? source,
     String name,
@@ -60,17 +56,52 @@ TelegramContent? readContent(
   }
   // An animation also comes as a document, for old clients.
   final animation = message.object('animation');
-  final files = [
+  return [
     ?file(largest, 'photo.jpg', 'image/jpeg'),
     ?file(animation, 'animation.mp4', 'video/mp4'),
     if (animation == null)
       ?file(message.object('document'), 'file', 'application/octet-stream'),
-    ?file(message.object('voice'), 'voice.ogg', 'audio/ogg', isVoiceNote: true),
+    ?file(
+      // The second is its name inside of a rich message.
+      message.object('voice') ?? message.object('voice_note'),
+      'voice.ogg',
+      'audio/ogg',
+      isVoiceNote: true,
+    ),
     ?file(message.object('audio'), 'audio.mp3', 'audio/mpeg'),
     ?file(message.object('video'), 'video.mp4', 'video/mp4'),
     ?file(message.object('video_note'), 'video_note.mp4', 'video/mp4'),
   ];
+}
 
+/// As many as an album has. The sender decides how many a rich message names.
+const int _maxRichFiles = 10;
+
+/// The text and files of [message], or null when it holds neither, as service
+/// messages do.
+TelegramContent? readContent(
+  JsonMap message, {
+  required TelegramFileOpener open,
+}) {
+  final rich = switch (message.object('rich_message')) {
+    final blocks? => TelegramRich.read(blocks),
+    null => null,
+  };
+  final ownFiles = _filesOf(message, open);
+  final files = ownFiles.isNotEmpty || rich == null
+      ? ownFiles
+      : rich.holders
+            .expand((holder) => _filesOf(holder, open))
+            .take(_maxRichFiles)
+            .toList();
+
+  // Where the blocks are, the plain fields are missing or empty.
+  if (rich != null &&
+      rich.text.isNotEmpty &&
+      message.text('text') == null &&
+      message.text('caption') == null) {
+    return TelegramContent(rich.text, entities: rich.mentions, files: files);
+  }
   final written = message.str('text');
   final caption = message.str('caption');
   if (written != null) {
@@ -91,6 +122,19 @@ TelegramContent? readContent(
   if (described != null) return TelegramContent(described, files: files);
   return files.isEmpty ? null : TelegramContent('', files: files);
 }
+
+/// Whether somebody sent [message], though [readContent] finds nothing in it. By
+/// name, because Telegram also puts into messages what happens in a chat, and
+/// adds new kinds of that.
+bool isUnreadable(JsonMap message) => const {
+  'rich_message',
+  'story',
+  'paid_media',
+  'checklist',
+  'game',
+  'invoice',
+  'giveaway',
+}.any(message.containsKey);
 
 /// Content that is not a file, as text.
 String? _described(JsonMap message) {
@@ -127,29 +171,7 @@ String? _described(JsonMap message) {
   if (dice != null) {
     return '[Dice ${dice.str('emoji') ?? ''}: ${dice.integer('value')}]';
   }
-  final rich = message.object('rich_message');
-  if (rich != null) {
-    final text = [for (final block in rich.list('blocks')) _plain(block)]
-        .where((line) => line.isNotEmpty)
-        .join('\n');
-    return text.isEmpty ? null : text;
-  }
   return null;
-}
-
-/// The words of a block of a rich message.
-String _plain(Object? node, [int depth = 0]) {
-  if (depth > 32) return '';
-  if (node is String) return node;
-  if (node is List<Object?>) {
-    return [for (final item in node) _plain(item, depth + 1)].join();
-  }
-  final map = asJsonMap(node);
-  if (map == null) return '';
-  return [
-    for (final key in const ['summary', 'text', 'blocks', 'items', 'cells'])
-      if (map[key] != null) _plain(map[key], depth + 1),
-  ].join(' ');
 }
 
 /// Who wrote a forwarded message first, or null when it is not one.

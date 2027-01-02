@@ -255,3 +255,4 @@ notification. Open the app and tap **Open the page**. That works for five minute
 | No request for a new person | Three can wait at a time. Answer the others first |
 | The agent cannot hear a voice note | Connect an account that writes them down, see above |
 | A large file is not read | The limit is 25 MB, and 5 MB on mobile data. Telegram gives an agent at most 20 MB |
+| The agent says that it cannot read this kind of message | Telegram has kinds that an agent cannot open, such as stories. Send the text or the file itself. In a private chat it says so once a day, in a group never |
