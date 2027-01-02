@@ -83,6 +83,21 @@ void main() {
       expect(server.book.isRunning, isFalse);
     });
 
+    test('keeps what it said before its tools', () {
+      server
+        ..event('reasoning.delta', {'text': 'The door, then'})
+        ..say('I look at the door.')
+        ..tool('ls')
+        ..step(2)
+        ..say('[SILENT]')
+        ..event('turn.finishing');
+      end();
+      final said = items().whereType<Work>().single.entries;
+      expect(said.whereType<Interim>().single.text, 'I look at the door.');
+      expect(said, hasLength(2));
+      expect(items().whereType<AgentReply>().map((it) => it.text), ['Hi']);
+    });
+
     test('keeps what it did apart from what comes next', () {
       server
         ..event('reasoning.delta', {'text': 'Let me look'})

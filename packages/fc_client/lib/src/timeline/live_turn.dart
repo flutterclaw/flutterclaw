@@ -267,7 +267,7 @@ final class LiveTurn {
     final now = _clock.now();
     final failed = event.status == TurnStatus.error;
     if (event.isSilent && !failed) {
-      _writer.forgetWords();
+      _writer.forgetAnswer();
       stretch
         ..isOver = true
         ..isSilent = true;

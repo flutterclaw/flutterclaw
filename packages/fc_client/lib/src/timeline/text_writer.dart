@@ -127,16 +127,18 @@ abstract base class TextWriter {
     return true;
   }
 
-  /// Takes back what was thought and said here and is in no row.
-  void forgetWords() {
+  /// Takes back what was thought here and is in no row, and the answer that
+  /// was none. What was said on the way to it stays, as the machine keeps it.
+  void forgetAnswer() {
     final stored = {...stretch.rowSteps.values};
     for (final step in stretch.steps) {
       if (stored.contains(step.id)) continue;
       step.thought?.live?.finish('');
-      step.text?.live?.finish('');
-      step
-        ..thought = null
-        ..text = null;
+      step.thought = null;
+      final text = step.text;
+      if (text == null || text.isInterim || step.uses.isNotEmpty) continue;
+      text.live?.finish('');
+      step.text = null;
     }
     stretch.steps.removeWhere((step) => step.isEmpty);
   }
