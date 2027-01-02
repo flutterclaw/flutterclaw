@@ -50,7 +50,12 @@ final class McpSignIns {
       if (value.server.name == server.name) cancel(key);
     }
     final authority = await _discovery.of(address, _life);
-    final wanted = joinedScopes(app?.scope ?? authority.scope, scope);
+    final wanted = switch (app) {
+      null => joinedScopes(authority.scope, scope),
+      RegisteredApp(usesCode: true) => joinedScopes(app.scope, scope),
+      // The page refuses more than was chosen when the app was registered.
+      _ => app.scope,
+    };
     return app != null && app.usesCode
         ? _startWithCode(server, authority, _known(app), wanted)
         : _startInBrowser(server, authority, app, wanted);

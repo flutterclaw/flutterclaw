@@ -21,8 +21,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **Connect.** One tab for what your agents are connected with: messengers, connectors, email, what they can use of the phone,
   and one switch, **Answer all the time**. What is technical about the phone as a server is one step further, under
   **Advanced**.
-- **Connectors.** Notion, Todoist, Canva, Jira, PayPal, GitHub, Dropbox and about 40 more, by name: tap one, sign in on its page, done. There
-  is no address to find and no key to copy. Or ask an agent to connect one, and the page opens in front of
+- **Connectors.** Notion, Todoist, Canva, Jira, PayPal, GitHub and about 40 more, by name: tap one, sign in on its page, done. There
+  is no address to find and, except for GitHub, no key to copy. Or ask an agent to connect one, and the page opens in front of
   the chat. Any other MCP server can be added by its address or its command, and signing in works there as well.
 - **Tasks that get finished.** An agent summarizes a long task as often as it takes, waits when its AI provider is overloaded
   or at its limit and nobody else can take over, and goes on without a picture that a model refuses. Small mistakes of a model in a

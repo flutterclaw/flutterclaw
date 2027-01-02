@@ -17,5 +17,9 @@ for name, value in ids.items():
 if ids:
     with open("connectors.local.json", "w") as file:
         json.dump(ids, file)
+if os.environ.get("SEND") == "true":
+    for name in names:
+        if name not in ids:
+            print(f"::warning::{name} is not set, so this app is not registered there. See docs/release.md.")
 print("Registered at:", ", ".join(ids) or "no service")
 PYTHON

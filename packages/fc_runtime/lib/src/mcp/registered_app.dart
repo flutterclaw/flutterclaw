@@ -18,8 +18,9 @@ final class RegisteredApp {
   /// What the service calls this app. Empty when it is not registered there.
   final String id;
 
-  /// All that is asked for. It is fixed, because a service refuses a page that
-  /// wants more than was chosen when the app was registered.
+  /// What is asked for. At a service to which the browser goes and comes back it
+  /// is never more, because more than was chosen when the app was registered
+  /// would be refused.
   final String scope;
 
   /// The user types a code on the page of the service instead of being sent back

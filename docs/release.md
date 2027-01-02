@@ -117,6 +117,9 @@ somebody who can only push gets at them.
 | `ASC_KEY_P8`, `ASC_KEY_ID`, `ASC_ISSUER_ID` | The key of App Store Connect |
 | `PLAY_SERVICE_ACCOUNT_JSON` | The key of a service account for Google Play. It can come later |
 
+Two **variables** of the repository say what the app is called at [Dropbox and GitHub](#registering-the-app-at-other-services). Without them
+the run warns, and the app goes out without Dropbox and with a key for GitHub. When they are there, say so in `CHANGELOG.md`.
+
 **For Google Play** ([Google](https://developers.google.com/android-publisher/getting_started)): in a project of Google Cloud that no other
 developer account uses, enable the *Google Play Android Developer API*, create a service account, and a JSON key for it. Then in the Play
 Console, **Users and permissions → Invite new users**, enter the address of the account and give it for this app *View app information* and
@@ -509,7 +512,7 @@ advises to turn this on only where it is needed: somebody could send another per
 app says what the code is for, and never sends one.
 
 There is no review and no limit of users. An organization can forbid such apps to its members until an owner agrees; they can
-choose **Use a key instead**.
+choose **Use a key instead**, or enter a key later with **Edit** on the page of GitHub in the app.
 
 ### Dropbox
 

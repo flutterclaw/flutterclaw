@@ -247,8 +247,13 @@ final class McpTokenClient {
     if (token == null) {
       // Only its own word counts: what stands in between, such as a filter of
       // the network, says no as well, but not in this form.
-      if (const {400, 401}.contains(answer.status) &&
-          _errorIn(answer.json) != null) {
+      // GitHub says so with the status of an answer that is fine.
+      if ((answer.isOk || const {400, 401}.contains(answer.status)) &&
+          !const {
+            null,
+            'server_error',
+            'temporarily_unavailable',
+          }.contains(_errorIn(answer.json))) {
         throw const McpGrantEnded();
       }
       throw _refused(answer, 'The service did not renew the sign-in.');

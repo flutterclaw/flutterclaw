@@ -5,6 +5,7 @@ import '../../api/principal.dart';
 import '../../api/refusal.dart';
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
+import '../../mcp/sign_in/mcp_code.dart';
 import '../../services/shared/names.dart';
 import '../net/host_kind.dart';
 import '../net/shown_address.dart';
@@ -87,7 +88,7 @@ final class McpManageTool extends Tool
     needsForeground: true,
     waitsForUser: true,
     // As long as a sign-in may take, and then its tools are listed.
-    timeout: const Duration(minutes: 11),
+    timeout: McpCode.longest + const Duration(minutes: 1),
     surfaces: const {Surface.app, Surface.client, Surface.directMessage},
   );
 

@@ -32,12 +32,16 @@ final class McpCode {
       page: page,
       interval: Duration(seconds: (json.integer('interval') ?? 5).clamp(1, 60)),
       lifetime: Duration(
-        seconds: (json.integer('expires_in') ?? _longest).clamp(1, _longest),
+        seconds: (json.integer('expires_in') ?? longest.inSeconds).clamp(
+          1,
+          longest.inSeconds,
+        ),
       ),
     );
   }
 
-  static const int _longest = 15 * 60;
+  /// How long a sign-in with a code may take, whatever the service says.
+  static const Duration longest = Duration(minutes: 15);
 
   /// It stands large on the screen, so it must not be a text of its own.
   static final RegExp _isCode = RegExp(r'^[A-Za-z0-9-]{4,20}$');

@@ -102,6 +102,7 @@ if $bump; then
   rm "$changed"
 fi
 echo "FlutterClaw $name ($number)"
+[ -f connectors.local.json ] || echo "No connectors.local.json: no Dropbox, and a key for GitHub. See docs/release.md."
 
 flutter pub get --enforce-lockfile
 mkdir -p "$out"

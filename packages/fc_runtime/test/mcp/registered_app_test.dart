@@ -83,6 +83,18 @@ void main() {
       expect(service.tokenLogins.single, isNull);
     });
 
+    test('nothing more is asked for than was chosen there', () async {
+      final mcp = mcpFor(const RegisteredApp(id: 'by-hand', scope: 'read'));
+      final first = await mcp.startSignIn(files());
+      final done = mcp.finishSignIn(first.id);
+      service.tokens['scope'] = 'read extra';
+      await service.agree(first.page, app: 'by-hand');
+      await done;
+      final again = await mcp.startSignIn(files());
+      expect(again.page.queryParameters['scope'], 'read');
+      mcp.cancelSignIn(again.id);
+    });
+
     test('no port is free', () async {
       final (_, taken) = await ports();
       final mcp = mcpFor(
@@ -151,6 +163,32 @@ void main() {
       expect(form['grant_type'], 'refresh_token');
       expect(form['client_id'], 'by-hand');
       expect(form, isNot(contains('client_secret')));
+    });
+
+    test('the access ends when GitHub says so in its way', () async {
+      service.codeAnswers = [{}];
+      final mcp = mcpFor(app);
+      final started = await mcp.startSignIn(files());
+      await mcp.finishSignIn(started.id);
+      service
+        ..expireToken()
+        ..tokenFailure = (status: 200, json: {'error': 'server_error'});
+      // It may think better of it.
+      expect((await mcp.reconnect('files')).signIn, McpSignIn.active);
+      service.tokenFailure = (
+        status: 200,
+        json: {'error': 'bad_refresh_token'},
+      );
+      final ended = await mcp.reconnect('files');
+      expect(ended.signIn, McpSignIn.ended);
+      expect(ended.state, McpConnectionState.needsLogin);
+    });
+
+    test('an agent waits as long as a code is good', () {
+      final tool = fixture.tools
+          .toolsOf('default')
+          .firstWhere((tool) => tool.descriptor.name == 'mcp_manage');
+      expect(tool.descriptor.timeout, greaterThan(McpCode.longest));
     });
 
     test('a service that is busy is asked again, and less often', () async {
