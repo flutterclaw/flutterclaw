@@ -146,10 +146,12 @@ final class AssistantDraft {
 
   /// [lostCall] when the model wanted to call a tool and did it in a way that
   /// cannot be used. The answer then says so, although it has no call.
+  /// [isUnfinished] when the provider said that the answer itself is missing.
   LlmCompleted complete(
     LlmFinish finish,
     LlmUsage usage, {
     bool lostCall = false,
+    bool isUnfinished = false,
   }) {
     start();
     // Providers count at the end, which an answer that was left never reaches.
@@ -225,6 +227,7 @@ final class AssistantDraft {
       fillsWindow: _fillsWindow,
       cutCalls: List.unmodifiable(cutCalls),
       isLoop: _isLoop,
+      isUnfinished: isUnfinished && finish == LlmFinish.stop && !calls,
     );
   }
 

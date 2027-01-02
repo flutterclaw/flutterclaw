@@ -49,10 +49,10 @@ final class OpenAiResponsesDecoder implements StreamDecoder {
       case 'response.output_item.added':
         _slot(index, json.object('item') ?? const {});
       case 'response.output_text.delta':
-        _draft.text(json.str('delta') ?? '', to: _textSlot(index));
+        _say(json.str('delta') ?? '', _textSlot(index));
       case 'response.refusal.delta':
         _refused = true;
-        _draft.text(json.str('delta') ?? '', to: _textSlot(index));
+        _say(json.str('delta') ?? '', _textSlot(index));
       case 'response.reasoning_summary_part.added':
         if ((json.integer('summary_index') ?? 0) > 0) _draft.reasoningBreak();
       case 'response.reasoning_summary_text.delta' ||
@@ -79,6 +79,32 @@ final class OpenAiResponsesDecoder implements StreamDecoder {
         if (json.str('object') == 'response') _end(json, null);
     }
   }
+
+  /// Two messages of one answer are two paragraphs. What stands between them is
+  /// a piece of its own, because each message goes back as it came.
+  void _say(String text, TextSlot slot) {
+    if (text.isEmpty) return;
+    final isNew = slot.buffer.isEmpty;
+    if (isNew && _items.values.any((item) => _hasWords(item) && item != slot)) {
+      final between = TextSlot();
+      _draft.slots.insert(_draft.slots.indexOf(slot), between);
+      _draft.text('\n\n', to: between);
+    }
+    _draft.text(text, to: slot);
+  }
+
+  static bool _hasWords(DraftSlot? slot) =>
+      slot is TextSlot && '${slot.buffer}'.trim().isNotEmpty;
+
+  /// Whether the answer has only remarks about the work, and the model itself
+  /// marked them as such.
+  bool get _isOnlyRemarks {
+    final messages = _items.values.where(_hasWords);
+    return messages.isNotEmpty &&
+        messages.every((slot) => _remarks.contains(slot.attributes['phase']));
+  }
+
+  static const Set<String> _remarks = {'commentary', 'analysis'};
 
   TextSlot _textSlot(int index) {
     final known = _items[index];
@@ -114,7 +140,7 @@ final class OpenAiResponsesDecoder implements StreamDecoder {
         // Nothing was streamed, or the end got lost on the way.
         final shown = '${slot.buffer}';
         if (text.length > shown.length && text.startsWith(shown)) {
-          _draft.text(text.substring(shown.length), to: slot);
+          _say(text.substring(shown.length), slot);
         }
         if (item['phase'] case final Object phase) {
           slot.attributes['phase'] = phase;
@@ -194,5 +220,9 @@ final class OpenAiResponsesDecoder implements StreamDecoder {
   bool get isLoop => _draft.isLoop;
 
   @override
-  LlmCompleted complete() => _draft.complete(_finish ?? LlmFinish.stop, _usage);
+  LlmCompleted complete() => _draft.complete(
+    _finish ?? LlmFinish.stop,
+    _usage,
+    isUnfinished: _isOnlyRemarks,
+  );
 }

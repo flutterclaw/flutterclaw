@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:test/test.dart';
 
+import '../support/encoding.dart';
 import '../support/fake_server.dart';
 import '../support/fixtures.dart';
 import '../support/harness.dart';
@@ -453,6 +454,116 @@ void main() {
       ),
     ]);
     expect(outcome.completed.finish, LlmFinish.length);
+  });
+
+  group('the messages of a response', () {
+    JsonMap message(String text, {String? phase}) => {
+      'type': 'message',
+      'id': 'msg',
+      'role': 'assistant',
+      'phase': ?phase,
+      'content': [
+        {'type': 'output_text', 'text': text},
+      ],
+    };
+
+    Future<Outcome> respond(List<JsonMap> output) => play(
+      WireFormat.openAiResponses,
+      [
+        utf8.encode(
+          sse([
+            for (final (index, item) in output.indexed)
+              if (item['type'] == 'message') ...[
+                {
+                  'type': 'response.output_item.added',
+                  'output_index': index,
+                  'item': {...item, 'content': <Object>[]},
+                },
+                {
+                  'type': 'response.output_text.delta',
+                  'output_index': index,
+                  'delta': item.objects('content').single.str('text'),
+                },
+              ],
+            {
+              'type': 'response.completed',
+              'response': {'id': 'r', 'status': 'completed', 'output': output},
+            },
+          ]),
+        ),
+      ],
+    );
+
+    test('are paragraphs, and go back as they came', () async {
+      final output = [
+        message('I compare the three offers.', phase: 'commentary'),
+        message('The second one is the cheapest.', phase: 'final_answer'),
+      ];
+      final outcome = await respond(output);
+      const text =
+          'I compare the three offers.\n\nThe second one is the cheapest.';
+      expect(outcome.text, text);
+      final completed = outcome.completed;
+      expect(completed.message.text, text);
+      expect(completed.isUnfinished, isFalse);
+      final model = routes[WireFormat.openAiResponses]!;
+      final sent = await body(
+        callTo(
+          model.provider,
+          model.model,
+          ask(
+            [model],
+            messages: [
+              LlmMessage.user('Which one?'),
+              LlmMessage(
+                LlmRole.assistant,
+                completed.message.parts,
+                replay: ReplayState(
+                  format: completed.message.replay!.format,
+                  host: callTo(
+                    model.provider,
+                    model.model,
+                    ask([model]),
+                  ).provider.host,
+                  model: model.model,
+                  items: completed.message.replay!.items,
+                ),
+              ),
+              LlmMessage.user('Thanks'),
+            ],
+          ),
+        ),
+      );
+      final back = [
+        for (final item in sent.objects('input'))
+          if (item['role'] == 'assistant')
+            (item['phase'], item.objects('content').single['text']),
+      ];
+      expect(back, [
+        ('commentary', 'I compare the three offers.'),
+        ('final_answer', 'The second one is the cheapest.'),
+      ]);
+    });
+
+    test('are no answer when all of them are remarks', () async {
+      final remark = message('Two offers are here.', phase: 'commentary');
+      const call = {
+        'type': 'function_call',
+        'id': 'fc',
+        'call_id': 'a',
+        'name': 'read_file',
+        'arguments': '{}',
+      };
+      for (final (output, isUnfinished) in [
+        ([remark], true),
+        ([remark, call], false),
+        ([message('Two offers are here.')], false),
+        ([remark, message('It is done.')], false),
+      ]) {
+        final outcome = await respond(output);
+        expect(outcome.completed.isUnfinished, isUnfinished);
+      }
+    });
   });
 
   test('a failed response is an error', () async {

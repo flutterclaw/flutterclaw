@@ -85,6 +85,7 @@ final class LlmCompleted extends LlmEvent {
     this.fillsWindow = false,
     this.cutCalls = const [],
     this.isLoop = false,
+    this.isUnfinished = false,
   });
 
   /// The complete assistant message, tool calls and [ReplayState] included.
@@ -108,4 +109,8 @@ final class LlmCompleted extends LlmEvent {
   /// Whether the model only repeated itself, so that the answer was stopped.
   /// Asking for the rest would bring more of the same.
   final bool isLoop;
+
+  /// Whether the model said itself that these are only remarks about its work,
+  /// and then stopped without an answer and without a call.
+  final bool isUnfinished;
 }

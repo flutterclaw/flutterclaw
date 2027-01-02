@@ -785,6 +785,35 @@ void main() {
       ]);
     });
 
+    test('is followed by the answer when the model marked it', () async {
+      final engine = TestEngine(
+        llm: FakeLlm(
+          replies: [
+            FakeLlm.say('Two offers are here.', isUnfinished: true),
+            FakeLlm.say('The second one is the cheapest.'),
+          ],
+        ),
+      );
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'Which offer is the best?');
+      expect(end.text, 'The second one is the cheapest.');
+      expect(engine.llm.requests, hasLength(2));
+      expect(engine.lastMessages.last, 'user: ${Nudge.announcedAction}');
+    });
+
+    test('is the answer after all when a marked one comes alone', () async {
+      final engine = TestEngine(
+        llm: FakeLlm(
+          fallback: FakeLlm.say('Two offers are here.', isUnfinished: true),
+        ),
+      );
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'Which offer is the best?');
+      expect(end.status, TurnStatus.complete);
+      expect(end.text, 'Two offers are here.');
+      expect(engine.llm.requests, hasLength(3));
+    });
+
     test('is the answer after two reminders', () async {
       final engine = engineOf([]);
       final session = await engine.newSession();

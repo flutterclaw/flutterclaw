@@ -278,10 +278,12 @@ final class ModelStep {
   /// more line, so it is not made where nobody asked for anything.
   bool _onlyAnnounces(CallDone result) =>
       _announcements < _maxAnnouncements &&
-      _turn.exchange == null &&
-      !_turn.prompt.isHidden &&
-      _turn.frozen.tools.isNotEmpty &&
-      announcesAction(_turn.shown + result.text);
+      // No guess, because the model said itself that the answer is missing.
+      (result.answer.isUnfinished ||
+          _turn.exchange == null &&
+              !_turn.prompt.isHidden &&
+              _turn.frozen.tools.isNotEmpty &&
+              announcesAction(_turn.shown + result.text));
 
   String get _announcementNudge => switch (_turn.by.surface) {
     Surface.scheduled ||

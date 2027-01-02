@@ -74,6 +74,7 @@ final class FakeLlm with ScriptedLive implements LlmBackend {
     String reasoning = '',
     int chunk = 8,
     Duration pause = Duration.zero,
+    bool isUnfinished = false,
     LlmUsage usage = const LlmUsage(input: 10, output: 5, calls: 1),
   }) => (request) async* {
     yield LlmStarted(request.models.first);
@@ -89,6 +90,7 @@ final class FakeLlm with ScriptedLive implements LlmBackend {
       usage: usage,
       model: request.models.first,
       reasoning: reasoning,
+      isUnfinished: isUnfinished,
     );
   };
 
