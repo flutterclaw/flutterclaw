@@ -63,6 +63,7 @@ final class ToolDescriptor {
     this.timeout = const Duration(minutes: 2),
     this.surfaces,
     this.pathArguments = const [],
+    this.shortSpec,
   });
 
   factory ToolDescriptor.fromJson(JsonMap json) => ToolDescriptor(
@@ -121,6 +122,11 @@ final class ToolDescriptor {
 
   /// Surfaces that may use the tool. Null leaves it to the policy.
   final Set<Surface>? surfaces;
+
+  /// What a small model reads instead, where the whole would take too much of its
+  /// window. The tool has to understand calls of this form as well. Only for tools of
+  /// the runtime itself: [toJson] leaves it out.
+  final ToolSpec? shortSpec;
 
   /// Names of the arguments that hold workspace paths. Parallel calls are
   /// allowed when their paths do not overlap.

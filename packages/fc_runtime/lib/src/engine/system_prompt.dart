@@ -149,6 +149,15 @@ FrozenPrompt freezePrompt(
             memory: memory,
             facts: _factsOf(kernel, session, agent, model),
             window: window,
+            // Others have nothing to do with the memory of the owner.
+            isToldOfNoMemory:
+                !names.contains('memory') &&
+                (standing?.isOwner ?? true) &&
+                const {
+                  Surface.app,
+                  Surface.client,
+                  Surface.directMessage,
+                }.contains(audience.surface),
           )
         : SystemPrompt(
             stable: _stable(
@@ -188,7 +197,7 @@ FrozenPrompt freezePrompt(
   return FrozenPrompt(
     system: system,
     tools: [
-      for (final tool in described) isSmall ? shortSpec(tool.spec) : tool.spec,
+      for (final tool in described) isSmall ? shortSpec(tool) : tool.spec,
     ],
     toolNames: names.toSet(),
   );

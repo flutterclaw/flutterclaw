@@ -25,7 +25,6 @@ import 'chat_reminder_calls.dart';
 import 'discovery/batch_tool.dart';
 import 'host_tool.dart';
 import 'net/safe_http.dart';
-import 'pipeline/arguments.dart';
 import 'pipeline/parallel.dart';
 import 'pipeline/result_shaper.dart';
 import 'pipeline/tool_executor.dart';
@@ -559,7 +558,7 @@ final class LocalTools implements ToolService, ToolBox {
     if (tool == null) {
       return ToolResult.error('No tool "$name".', wasExecuted: false);
     }
-    final checked = checkArguments(arguments, tool.descriptor.parameters);
+    final checked = checkCall(tool, arguments);
     if (checked.arguments == null) {
       return ToolResult.error(checked.problem!, wasExecuted: false);
     }

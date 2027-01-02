@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_runtime/src/store/message_store.dart' show MessageDraft;
+import 'package:fc_runtime/src/tools/agent/memory_tool.dart';
+import 'package:fc_runtime/src/tools/call_resolver.dart';
 
 import '../support/tool_fixture.dart';
 import '../support/web_server.dart';
@@ -46,6 +48,50 @@ void main() {
           .join('\n');
       expect(text, contains('Likes coffee'));
       expect(text, isNot(contains('Madrid')));
+    });
+
+    test('takes the single change of a small model', () async {
+      final saved = await call('memory', {
+        'target': 'user',
+        'action': 'add',
+        'content': 'Allergic to nuts',
+      });
+      expect(saved.isError, isFalse, reason: saved.text);
+      final changed = await call('memory', {
+        'target': 'user',
+        'action': 'patch',
+        'old_text': 'nuts',
+        'content': 'peanuts',
+      });
+      expect(changed.isError, isFalse, reason: changed.text);
+      expect(fixture.kernel.memory.entries('default', AgentDocument.user), [
+        'Allergic to peanuts',
+      ]);
+      final wrong = await call('memory', {'target': 'user', 'content': 'x'});
+      expect(wrong.wasExecuted, isFalse);
+      expect(wrong.text, contains('Use add, patch or remove.'));
+    });
+
+    test('shows the single change of a small model on the card', () {
+      final match = resolveCall(
+        const ToolCallPart(
+          id: 'c1',
+          name: 'memory',
+          argumentsJson:
+              '{"target":"user","action":"add","content":"Allergic to nuts"}',
+        ),
+        tools: {'memory': MemoryTool(fixture.kernel)},
+        usable: () => const <ToolDescriptor>[],
+      ).match!;
+      expect(match.arguments, {
+        'target': 'user',
+        'operations': [
+          {'action': 'add', 'content': 'Allergic to nuts'},
+        ],
+      });
+      final card = match.tool.describe(match.arguments, const Phrases());
+      expect(card.action, 'Add: Allergic to nuts');
+      expect(card.facts.operation, 'add');
     });
 
     test('changes nothing when one operation cannot be done', () async {

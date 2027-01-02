@@ -25,9 +25,9 @@ const List<String> _usefulTools = [
   'notify',
   'calendar',
   'web_search',
+  'memory',
   'alarm',
   'reminders',
-  'memory',
   'web_extract',
 ];
 
@@ -60,7 +60,7 @@ List<ToolDescriptor> toolsForSmallWindow(
         tool.name == 'tool_call') {
       continue;
     }
-    final cost = estimateFrame(SystemPrompt.none, [shortSpec(tool.spec)]);
+    final cost = estimateFrame(SystemPrompt.none, [shortSpec(tool)]);
     if (cost > left) continue;
     left -= cost;
     chosen.add(tool);
@@ -68,13 +68,17 @@ List<ToolDescriptor> toolsForSmallWindow(
   return chosen;
 }
 
-/// [spec] in as few words as it can be understood with. Its arguments stay the
-/// same, so what the model sends is checked against the whole of it.
-ToolSpec shortSpec(ToolSpec spec) => ToolSpec(
-  name: spec.name,
-  description: _shortened(spec.description, 240),
-  parameters: asJsonMap(_shortSchema(spec.parameters))!,
-);
+/// What a small model reads of [tool], in as few words as it can be understood
+/// with. The arguments stay the same unless the tool has a shorter form, and what
+/// the model sends is checked against the whole of it.
+ToolSpec shortSpec(ToolDescriptor tool) {
+  final spec = tool.shortSpec ?? tool.spec;
+  return ToolSpec(
+    name: spec.name,
+    description: _shortened(spec.description, 240),
+    parameters: asJsonMap(_shortSchema(spec.parameters))!,
+  );
+}
 
 Object? _shortSchema(Object? schema) => switch (schema) {
   final Map<Object?, Object?> map => {
@@ -108,11 +112,15 @@ SystemPrompt smallPrompt({
   required String memory,
   required List<String> facts,
   required int window,
+  required bool isToldOfNoMemory,
 }) {
   // A character costs a quarter of a token.
   final share = window ~/ 4;
   return SystemPrompt(
-    stable: [_beginningOf(identity, share), _rules].join('\n\n'),
+    stable: [
+      _beginningOf(identity, share),
+      if (isToldOfNoMemory) '$_rules\n$_noMemoryRule' else _rules,
+    ].join('\n\n'),
     context: [
       place.trim(),
       _beginningOf(context, share),
@@ -154,6 +162,13 @@ const String _rules =
     '- You are a small model with few tools and see only the latest part of the '
     'conversation. When a request needs more, say so, and that the user can '
     'choose a larger model in the app.';
+
+/// A small model promises to remember without a tool for it, and then nothing is
+/// kept.
+const String _noMemoryRule =
+    '- You cannot save anything to your memory here. When the user asks you to '
+    'remember something, say so, and that they can write it down themselves in '
+    'the app, under Memory.';
 
 /// The instructions for a summary. Those for a large model are longer than what
 /// there is to summarize.

@@ -195,7 +195,10 @@ which is only there where the phone has one. Nothing is sent, so it has no key, 
   where the framework would run it by itself. Older versions of Gemini Nano take no tools.
 - **A small window.** It has about 4,000 tokens, less than our usual instructions. Below 16,000 (`small_window.dart`) a turn
   gets short instructions, at most five tools with short descriptions, shorter results and shorter summaries, and what is
-  summarized is not looked through for the memory.
+  summarized is not looked through for the memory. One of the tools is `memory`, because people expect an assistant to remember
+  what they ask it to. It has a short form (`ToolDescriptor.shortSpec`): one change without a list. Such a call is brought into the
+  form of the whole schema (`TakesShortCalls`) before the check, the rules and the card see it. Where the tool is missing, the
+  instructions tell the model to say that it cannot remember, and where the user can write it.
 - **Nobody takes over** from it unless the user has written `fallbacks`: whoever chose it may have done so because nothing leaves
   the phone. It takes over from another model only when it has tools and room for the conversation; without internet this is so for
   every model on the phone or at home. A turn that was built for a large window never goes to it.

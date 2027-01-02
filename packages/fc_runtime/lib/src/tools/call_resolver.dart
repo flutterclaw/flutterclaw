@@ -7,6 +7,7 @@ import 'discovery/batch_tool.dart';
 import 'discovery/tool_index.dart';
 import 'old_tool_names.dart';
 import 'pipeline/arguments.dart';
+import 'tool_traits.dart';
 
 typedef ResolvedCall = ({ToolMatch? match, ToolMiss? miss, String message});
 
@@ -30,8 +31,16 @@ ResolvedCall resolveCall(
   return _check(call, tool, arguments);
 }
 
+/// The [arguments] for [tool], checked against its schema.
+CheckedArguments checkCall(Tool tool, JsonMap arguments) => checkArguments(
+  tool is TakesShortCalls
+      ? (tool as TakesShortCalls).wholeCall(arguments)
+      : arguments,
+  tool.descriptor.parameters,
+);
+
 ResolvedCall _check(ToolCallPart call, Tool tool, JsonMap arguments) {
-  final checked = checkArguments(arguments, tool.descriptor.parameters);
+  final checked = checkCall(tool, arguments);
   return checked.arguments == null
       ? _invalid(tool.name, checked.problem!)
       : (

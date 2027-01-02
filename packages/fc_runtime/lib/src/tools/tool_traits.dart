@@ -118,6 +118,14 @@ abstract interface class LooksUpCalls {
   Future<ToolActionSummary> lookUp(JsonMap arguments, ToolContext context);
 }
 
+/// A tool that also takes calls in another form than its schema, such as one
+/// with fewer levels for a small model.
+abstract interface class TakesShortCalls {
+  /// [arguments] in the form of the schema. They are brought into it before
+  /// anything looks at them: the check, the rules and the card.
+  JsonMap wholeCall(JsonMap arguments);
+}
+
 /// A tool that can write text the agent reads again in later conversations and
 /// follows there: its memory, its skills, its instructions, a routine.
 abstract interface class WritesStandingText {

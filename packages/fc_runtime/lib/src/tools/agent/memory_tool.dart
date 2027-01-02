@@ -1,4 +1,5 @@
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart' show ToolSpec;
 
 import '../../api/agent.dart';
 import '../../api/principal.dart';
@@ -11,7 +12,8 @@ import '../tool_failure.dart';
 import '../tool_traits.dart';
 
 /// `memory`: keeps the notes that are part of every conversation.
-final class MemoryTool extends Tool implements OwnerOnly, WritesStandingText {
+final class MemoryTool extends Tool
+    implements OwnerOnly, WritesStandingText, TakesShortCalls {
   MemoryTool(this._kernel);
 
   final Kernel _kernel;
@@ -57,6 +59,7 @@ final class MemoryTool extends Tool implements OwnerOnly, WritesStandingText {
       },
       required: ['target', 'operations'],
     ),
+    shortSpec: _shortSpec,
     toolset: 'memory',
     risk: ToolRisk.write,
     isEager: true,
@@ -67,6 +70,46 @@ final class MemoryTool extends Tool implements OwnerOnly, WritesStandingText {
       Surface.scheduled,
     },
   );
+
+  /// One change without a list around it, which fits into the smallest window
+  /// next to the calendar and the web.
+  static final ToolSpec _shortSpec = ToolSpec(
+    name: 'memory',
+    description:
+        'Save a lasting fact for every future chat, such as when the user asks '
+        'you to remember something.',
+    parameters: schema(
+      {
+        'target': oneOf(const ['user', 'memory'], 'user: about the user.'),
+        'action': {
+          'type': 'string',
+          'enum': ['add', 'patch', 'remove'],
+        },
+        'content': text('The new text.'),
+        'old_text': text('For patch and remove: exact old text.'),
+      },
+      required: ['target', 'action'],
+    ),
+  );
+
+  @override
+  JsonMap wholeCall(JsonMap arguments) {
+    const parts = {'action', 'content', 'old_text'};
+    if (arguments['operations'] != null ||
+        !arguments.keys.any(parts.contains)) {
+      return arguments;
+    }
+    return {
+      for (final MapEntry(:key, :value) in arguments.entries)
+        if (!parts.contains(key)) key: value,
+      'operations': [
+        {
+          for (final MapEntry(:key, :value) in arguments.entries)
+            if (parts.contains(key)) key: value,
+        },
+      ],
+    };
+  }
 
   bool _isOn(String target) => _kernel.setting(
     target == 'user' ? 'memory.user_profile_enabled' : 'memory.memory_enabled',

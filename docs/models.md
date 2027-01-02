@@ -63,7 +63,7 @@ your phone does not offer one.
 It is much smaller than the models of the companies:
 
 - It makes more mistakes and remembers only the latest part of a long chat.
-- It gets at most five tools, such as reminders, the calendar and web search. On some Android phones it can use none, and
+- It gets at most five tools, such as its memory, reminders, the calendar and web search. On some Android phones it can use none, and
   your agent only talks. The page says which it is.
 - It cannot see pictures.
 - Android lets it answer only while FlutterClaw is on the screen. For routines and messengers, give the agent another model.

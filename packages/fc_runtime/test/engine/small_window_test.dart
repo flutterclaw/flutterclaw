@@ -57,6 +57,24 @@ void main() {
     );
   });
 
+  test('the owner hears when nothing can be remembered', () async {
+    const rule = 'You cannot save anything to your memory here.';
+    Future<String> rulesWith(List<FakeTool> tools, Principal by) async {
+      final engine = _phone(tools: tools);
+      final session = await engine.newSession();
+      await engine.ask(session.id, 'Remember this', by: by);
+      return engine.llm.requests.single.system.stable;
+    }
+
+    const group = Principal(id: 'telegram:8', surface: Surface.group);
+    expect(await rulesWith([], Principal.owner), contains(rule));
+    expect(await rulesWith([], group), isNot(contains(rule)));
+    expect(
+      await rulesWith([FakeTool('memory')], Principal.owner),
+      isNot(contains(rule)),
+    );
+  });
+
   test('the prompt grows with the model', () async {
     final engine = _phone();
     final session = await engine.newSession();
@@ -135,8 +153,9 @@ void main() {
 
   test('a tool is described in few words, with all its arguments', () {
     final spec = shortSpec(
-      const ToolSpec(
+      const ToolDescriptor(
         name: 'calendar',
+        toolset: 'device',
         description:
             'The calendars of this phone. events lists from start to end, or '
             'the next days. create needs title and start; update and delete '
