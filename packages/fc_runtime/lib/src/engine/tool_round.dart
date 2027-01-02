@@ -12,6 +12,7 @@ import '../store/message_store.dart';
 import 'call_line.dart';
 import 'history.dart' show omitOldScreens;
 import 'progress_watch.dart';
+import 'skill_news.dart';
 import 'system_prompt.dart';
 import 'texts.dart';
 import 'turn.dart';
@@ -243,6 +244,7 @@ final class ToolRound {
               rethrow;
             }
             isStarted = true;
+            if (_changesSkills(plan)) plan.skills = _skillNews()?.now();
           },
         ),
       );
@@ -286,7 +288,12 @@ final class ToolRound {
             ? ToolEffect.executed
             : ToolEffect.notExecuted,
         displayText: result.summary,
-        displayData: _detailsOf(result),
+        displayData: {
+          ..._detailsOf(result),
+          // The model knows what it did itself, as with the memory.
+          if (plan.skills case final before? when !result.isError)
+            ...?_skillNews()?.learned(before: before),
+        },
         turnId: turn.turnId,
       ),
     );
@@ -297,6 +304,16 @@ final class ToolRound {
     if (plan.toolName == 'memory' && !result.isError) _rememberMemory();
     return id;
   }
+
+  static bool _changesSkills(_Plan plan) =>
+      const {'skill_manage', 'skill_hub'}.contains(plan.toolName);
+
+  SkillNews? _skillNews() => SkillNews.of(
+    _turn.kernel,
+    session: _turn.session,
+    agent: _turn.agent,
+    by: _turn.by,
+  );
 
   /// Details for the UI, unless they only repeat the text or are huge.
   static JsonMap _detailsOf(ToolResult result) {
@@ -369,6 +386,9 @@ final class _Plan {
   ToolResult? result;
   bool isOver = false;
   bool wasInterrupted = false;
+
+  /// Those of the agent just before a tool that changes them.
+  SkillLines? skills;
 
   /// The tool that runs, which `tool_call` only names.
   String get toolName => match?.tool.name ?? call.name;

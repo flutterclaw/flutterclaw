@@ -103,6 +103,12 @@ final class FakeSources implements PromptSources {
       skills;
 
   @override
+  List<SkillLine> skillLinesOf(
+    AgentProfile agent, {
+    required Set<String> toolNames,
+  }) => const [];
+
+  @override
   String? skillText(AgentProfile agent, String name) => skillTexts[name];
 }
 

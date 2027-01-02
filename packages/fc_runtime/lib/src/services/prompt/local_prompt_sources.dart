@@ -178,27 +178,12 @@ final class LocalPromptSources implements PromptSources {
   String skillsOf(AgentProfile agent, {required Set<String> toolNames}) {
     // Without this tool the model could not read any of them.
     if (!toolNames.contains('skill_view')) return '';
-    final reach = toolsWithin(_kernel, agent.id, offered: toolNames);
     final byCategory = <String, List<String>>{};
     var app = '';
-    for (final skill in _library.all(p.join(agent.home, 'skills'))) {
-      if (!skill.record.isEnabled ||
-          needOf(_kernel, skill, reach) != null ||
-          !skill.document.conditions.fits(
-            tools: reach.tools,
-            toolsets: reach.toolsets,
-          )) {
-        continue;
-      }
+    for (final skill in skillLinesOf(agent, toolNames: toolNames)) {
+      if (!skill.fits) continue;
       if (skill.name == appSkillName) app = '\n$_appGuidance\n';
-      final description = skill.document.description;
-      byCategory
-          .putIfAbsent(skill.category, () => [])
-          .add(
-            scanForThreats(description).isEmpty
-                ? '- ${skill.name}: ${shorten(description, _maxSkillDescription)}'
-                : '- ${skill.name}',
-          );
+      byCategory.putIfAbsent(skill.category, () => []).add(skill.line);
     }
     if (byCategory.isEmpty) return '';
     final lines = [
@@ -222,6 +207,36 @@ $app
 <available_skills>
 ${lines.join('\n')}
 </available_skills>''';
+  }
+
+  @override
+  List<SkillLine> skillLinesOf(
+    AgentProfile agent, {
+    required Set<String> toolNames,
+  }) {
+    final reach = toolsWithin(_kernel, agent.id, offered: toolNames);
+    return [
+      for (final skill in _library.all(p.join(agent.home, 'skills')))
+        if (skill.record.isEnabled)
+          (
+            name: skill.name,
+            category: skill.category,
+            line: _lineOf(skill),
+            fits:
+                needOf(_kernel, skill, reach) == null &&
+                skill.document.conditions.fits(
+                  tools: reach.tools,
+                  toolsets: reach.toolsets,
+                ),
+          ),
+    ];
+  }
+
+  static String _lineOf(StoredSkill skill) {
+    final description = skill.document.description;
+    return scanForThreats(description).isEmpty
+        ? '- ${skill.name}: ${shorten(description, _maxSkillDescription)}'
+        : '- ${skill.name}';
   }
 
   /// Without it a model agrees to what only a setting does, or invents a menu.

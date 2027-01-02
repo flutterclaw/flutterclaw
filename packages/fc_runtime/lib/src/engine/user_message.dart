@@ -10,6 +10,7 @@ import '../store/message_store.dart';
 import '../tools/pipeline/untrusted.dart';
 import 'local_time.dart';
 import 'sent_before.dart';
+import 'skill_news.dart';
 import 'small_window.dart';
 import 'system_prompt.dart';
 import 'texts.dart';
@@ -17,8 +18,8 @@ import 'texts.dart';
 /// The row for a prompt: clean text for people and, apart from it, what the
 /// model reads, with the facts of the moment.
 ///
-/// When the memory changed since the system prompt was frozen, the new one is
-/// announced here, once. Call this in the transaction that stores the row.
+/// When the memory or the skills changed since the system prompt was frozen, that
+/// is announced here, once. Call this in the transaction that stores the row.
 MessageDraft userMessage(
   Kernel kernel, {
   required SessionRecord session,
@@ -30,6 +31,9 @@ MessageDraft userMessage(
   final hasStrangers = isGroupChat(session) || by.surface == Surface.group;
   final author = authorLabel(prompt.authorName);
   final isForSmall = _isForSmall(kernel, session, agent, prompt);
+  final skillNews = isForSmall
+      ? null
+      : SkillNews.of(kernel, session: session, agent: agent, by: by)?.note();
   return MessageDraft(
     role: 'user',
     at: kernel.now,
@@ -51,6 +55,7 @@ MessageDraft userMessage(
         // whoever wrote it, and the tools find it there.
         defangMarkers(context),
       ?_memoryNews(kernel, session, agent, by),
+      ?skillNews?.text,
       [
         if (hasStrangers && author.isNotEmpty) '[$author] ',
         if (hasStrangers)
@@ -71,6 +76,7 @@ MessageDraft userMessage(
     ],
     displayText: prompt.displayText,
     displayKind: prompt.isHidden ? DisplayKind.hidden : null,
+    displayData: skillNews?.data ?? const {},
     submissionId: prompt.submissionId,
     externalId: prompt.externalId,
     authorName: prompt.authorName,

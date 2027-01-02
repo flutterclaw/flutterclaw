@@ -404,7 +404,7 @@ language of the app, or when the person in the chat of a messenger becomes the o
 |---|---|
 | Stable, same for every session of one kind | `SOUL.md`, how to work, tool guidance, notes of the platform and its tools |
 | Context, fixed per session | Where the answers go and what can be shown there (`surface_note.dart`), `AGENTS.md`, skills index, memory, agent and date line (day precision), language of the app |
-| Per turn, in the user message | Time, battery, channel, quoted message, link previews |
+| Per turn, in the user message | Time, battery, channel, quoted message, link previews, and once what changed of the memory and the skills |
 
 The stable part depends on what never changes in a session and is the same for many. Routines and helpers, where nobody
 can stop the agent, are told to do the task and not to widen it; in a chat, a complaint is a request to fix it. Models
@@ -814,7 +814,11 @@ has it, whoever writes there. A group has two prompts, one for its owner and one
 (`Principal.isOwnerInGroup`), and a turn gets the one of the person it answers.
 
 Skills follow [agentskills.io](https://agentskills.io/specification). The prompt
-lists their names and one line each; the text is read when a task calls for it. What
+lists their names and one line each; the text is read when a task calls for it. The list stays as it was frozen. When a skill
+was added, changed, turned off or deleted since, the next message tells it once, with all that is different from the list
+(`SkillNews`). What was told stands in the display data of its row, so an undo or a summary makes it right again. What the agent
+did in the same conversation counts as told. A skill whose tools are away for now is no news. Small models and others than the
+owner in a group hear nothing, because they have no skills. What
 a skill lacks is told as `SkillInfo.need` (another system, Linux, or tools by name), so
 an app can lead there; `unavailableReason` says the same as a sentence.
 

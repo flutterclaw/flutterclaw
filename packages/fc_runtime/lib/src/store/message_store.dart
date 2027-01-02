@@ -141,6 +141,9 @@ final class MessageStore {
   /// Set in the display data of a summary of text from strangers.
   static const String untrustedKey = 'untrusted';
 
+  /// Under it stands what a row tells the model of changed skills.
+  static const String skillNewsKey = 'skill_news';
+
   /// In the display data of an answer that did not reach the messenger it was
   /// for, see [noteDelivery].
   static const String deliveryKey = 'delivery';
@@ -391,6 +394,18 @@ INSERT INTO messages (
       if (at != null && (last == null || at.isAfter(last))) last = at;
     }
     return last;
+  }
+
+  /// What the model still sees last of changed skills, as [skillNewsKey] has it.
+  JsonMap? lastSkillNews(String sessionId) {
+    final row = _db.selectOne(
+      'SELECT * FROM messages WHERE session_id = ? AND active = 1 '
+      'AND instr(display_metadata, ?) > 0 ORDER BY $_order DESC LIMIT 1',
+      [sessionId, '"$skillNewsKey":'],
+    );
+    return row == null
+        ? null
+        : _codec.messageFromRow(row).displayData.object(skillNewsKey);
   }
 
   /// The latest answer people see that is not of the turn [exceptTurn].

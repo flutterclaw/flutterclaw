@@ -251,6 +251,10 @@ abstract interface class DeliveryLedger implements DeliveryService {
   Future<Delivery?> outcomeOf(String id, {required Duration within});
 }
 
+/// One skill as the prompt names it. It does not fit while something is absent
+/// that it needs, such as a tool.
+typedef SkillLine = ({String name, String category, String line, bool fits});
+
 /// Text the system prompt is made of besides the engine's own. Implemented by
 /// the agent, memory and skill services; every call reads the current state.
 abstract interface class PromptSources {
@@ -275,6 +279,12 @@ abstract interface class PromptSources {
 
   /// Rendered index of the skills this agent can use with [toolNames].
   String skillsOf(AgentProfile agent, {required Set<String> toolNames});
+
+  /// Each skill of this agent that is turned on, with its line of that index.
+  List<SkillLine> skillLinesOf(
+    AgentProfile agent, {
+    required Set<String> toolNames,
+  });
 
   /// Full text of a skill for a prompt, or null when there is no such skill.
   String? skillText(AgentProfile agent, String name);
