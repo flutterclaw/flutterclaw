@@ -153,10 +153,14 @@ final class ImageMaker {
   }
 
   /// What each family of models takes, wherever it runs. A word that one does not
-  /// know makes most servers refuse the request.
+  /// know makes most servers refuse the request. Without a shape there is no
+  /// size either: a changed picture then keeps its own. What a photo of a phone
+  /// says about its width and height is no help, because it is often stored
+  /// lying.
   static JsonMap _habitsOf(ProviderConfig provider, ImageRequest request) {
     final name = tailOf(request.model.model);
-    String size(String tall, String wide) => switch (request.shape) {
+    String? size(String tall, String wide) => switch (request.shape) {
+      null => null,
       ImageShape.square => '1024x1024',
       ImageShape.tall => tall,
       ImageShape.wide => wide,
@@ -164,7 +168,7 @@ final class ImageMaker {
     return switch (name) {
       'dall-e-3' => {
         'n': 1,
-        'size': size('1024x1792', '1792x1024'),
+        'size': ?size('1024x1792', '1792x1024'),
         if (request.quality case final quality?)
           'quality': quality == ImageQuality.high ? 'hd' : 'standard',
         'response_format': 'b64_json',
@@ -179,12 +183,12 @@ final class ImageMaker {
       _ when name.contains('gpt-image') || profileOf(provider).id == 'openai' =>
         {
           'n': request.count,
-          'size': size('1024x1536', '1536x1024'),
+          'size': ?size('1024x1536', '1536x1024'),
           'quality': ?request.quality?.name,
         },
       _ => {
         'n': request.count,
-        'size': size('1024x1536', '1536x1024'),
+        'size': ?size('1024x1536', '1536x1024'),
         'response_format': 'b64_json',
       },
     };
@@ -209,7 +213,8 @@ final class ImageMaker {
         'n': request.count,
         'response_format': 'b64_json',
         // One picture keeps its own shape.
-        if (images.length != 1) 'aspect_ratio': _ratioOf(request.shape),
+        if (images.length != 1)
+          'aspect_ratio': _ratioOf(request.shape ?? ImageShape.wide),
         if (images.length == 1) 'image': images.single,
         if (images.length > 1) 'images': images,
       },
@@ -223,7 +228,7 @@ final class ImageMaker {
   ) => WireRequest.postJson(apiUri(provider.baseUrl, const ['images']), {
     'model': request.model.model,
     'prompt': request.prompt,
-    'aspect_ratio': _ratioOf(request.shape),
+    'aspect_ratio': ?_ratioOf(request.shape),
     'quality': ?request.quality?.name,
     if (sources.isNotEmpty)
       'input_references': [
@@ -262,12 +267,14 @@ final class ImageMaker {
       ],
       'generationConfig': {
         'responseModalities': ['IMAGE'],
-        'imageConfig': {'aspectRatio': _ratioOf(request.shape)},
+        if (_ratioOf(request.shape) case final ratio?)
+          'imageConfig': {'aspectRatio': ratio},
       },
     },
   );
 
-  static String _ratioOf(ImageShape shape) => switch (shape) {
+  static String? _ratioOf(ImageShape? shape) => switch (shape) {
+    null => null,
     ImageShape.square => '1:1',
     ImageShape.tall => '9:16',
     ImageShape.wide => '16:9',

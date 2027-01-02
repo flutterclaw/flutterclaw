@@ -107,7 +107,10 @@ final class ImageRequest {
 
   final ModelRef model;
   final String prompt;
-  final ImageShape shape;
+
+  /// Null leaves it to the model, which keeps the one of the picture it
+  /// changes.
+  final ImageShape? shape;
 
   /// Pictures to change or to be guided by, the most important first.
   final List<MediaPart> sources;

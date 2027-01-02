@@ -51,8 +51,8 @@ final class ImageGenerateTool extends Tool
         ),
         'aspect_ratio': oneOf(
           const ['landscape', 'square', 'portrait'],
-          'The shape.',
-          fallback: 'landscape',
+          'The shape. Leave it out to keep the shape of the picture you '
+          'change; a new picture is then landscape.',
         ),
         'image_url': text(
           'A picture to change: a file in the workspace or an https:// '
@@ -207,7 +207,9 @@ final class ImageGenerateTool extends Tool
       shape: switch (arguments.str('aspect_ratio')) {
         'square' => ImageShape.square,
         'portrait' => ImageShape.tall,
-        _ => ImageShape.wide,
+        'landscape' => ImageShape.wide,
+        // Another shape cuts a part of the picture off, or invents more of it.
+        _ => sources.isEmpty ? ImageShape.wide : null,
       },
       quality: ImageQuality.values.asNameMap()[arguments.str('quality')],
       sources: sources,
@@ -244,7 +246,7 @@ final class ImageGenerateTool extends Tool
     required List<MediaModel> reserve,
     required int count,
     required String prompt,
-    required ImageShape shape,
+    required ImageShape? shape,
     required ImageQuality? quality,
     required List<MediaPart> sources,
     required ToolContext context,

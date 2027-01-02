@@ -67,6 +67,28 @@ void main() {
     );
   });
 
+  test('a changed picture keeps its shape unless one is named', () async {
+    File('${phone.runtime.agents.defaultAgent.workspace}/portrait.png')
+        .writeAsBytesSync(_png);
+    phone.model
+      ..calls('image_generate', {
+        'prompt': 'Remove the man behind her',
+        'image_url': 'portrait.png',
+      })
+      ..calls('image_generate', {
+        'prompt': 'Make it a wide banner',
+        'image_url': 'portrait.png',
+        'aspect_ratio': 'landscape',
+      })
+      ..calls('image_generate', {'prompt': 'A fox'})
+      ..says('Done.');
+    await phone.ask('Remove the man');
+    expect(
+      [for (final request in phone.model.media.imageRequests) request.shape],
+      [null, ImageShape.wide, ImageShape.wide],
+    );
+  });
+
   test('the agent chooses the quality and one of the models', () async {
     MediaModel model(String name) => MediaModel(
       ref: ModelRef('fake', name),

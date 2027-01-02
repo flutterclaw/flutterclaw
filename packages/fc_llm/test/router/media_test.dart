@@ -541,6 +541,77 @@ void main() {
       });
     });
 
+    test('keeps its shape when it is changed and none is named', () async {
+      Future<String> change(
+        Harness harness,
+        String provider, {
+        String? model,
+        int pictures = 1,
+      }) async {
+        await harness.router.makeImages(
+          ImageRequest(
+            model: model == null
+                ? harness.router
+                      .mediaModels(provider, MediaTask.makeImages)
+                      .first
+                      .ref
+                : ModelRef(provider, model),
+            prompt: 'Without the man behind her',
+            shape: null,
+            sources: [for (var i = 0; i < pictures; i++) picture()],
+            cancel: CancelToken(),
+          ),
+        );
+        return server.seen.last.body;
+      }
+
+      server.fallback = (_) => listed;
+      for (final body in [
+        await change(harnessFor('openrouter'), 'openrouter'),
+        await change(harnessFor('openai'), 'openai'),
+        await change(
+          harnessFor('xai', wire: WireFormat.openAiResponses),
+          'xai',
+        ),
+        await change(harnessFor('custom'), 'custom', model: 'gpt-image-1'),
+        await change(harnessFor('custom'), 'custom', model: 'flux'),
+      ]) {
+        expect(body, contains('Without the man behind her'));
+        expect(body, isNot(anyOf(contains('aspect_ratio'), contains('size'))));
+      }
+      // It only makes squares, and xAI wants to know it for several.
+      expect(
+        await change(harnessFor('custom'), 'custom', model: 'dall-e-2'),
+        contains('1024x1024'),
+      );
+      expect(
+        await change(
+          harnessFor('xai', wire: WireFormat.openAiResponses),
+          'xai',
+          pictures: 2,
+        ),
+        contains('"aspect_ratio":"16:9"'),
+      );
+
+      server.fallback = (_) => Reply.json({
+        'candidates': [
+          {
+            'content': {
+              'parts': [
+                {
+                  'inlineData': {'mimeType': 'image/png', 'data': pixels},
+                },
+              ],
+            },
+          },
+        ],
+      });
+      expect(
+        await change(harnessFor('gemini', wire: WireFormat.gemini), 'gemini'),
+        isNot(contains('imageConfig')),
+      );
+    });
+
     test('is made by OpenRouter, one request for each', () async {
       server.fallback = (_) => listed;
       final made = await make(

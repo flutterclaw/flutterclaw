@@ -371,7 +371,8 @@ offered without one. Servers the user added come after the accounts, that of the
 first, when their list of models has one for pictures. The list is kept with that of the
 models that chat. Each such server is asked for it once after a start of the app
 (`learnServers`); one that did not answer is asked again when the network changes, at most
-every five minutes. Pictures to change go to it as `multipart/form-data`. A request that is
+every five minutes. A picture that is changed keeps its shape: unless the agent names one, the request has none, and a new picture is landscape.
+Pictures to change go to such a server as `multipart/form-data`. A request that is
 refused with 400 or 422 is sent once more without `response_format`.
 A picture that such a server answers with an address is loaded from its own origin or from a
 public one. The card names who gets the description and the pictures for it, and all of
