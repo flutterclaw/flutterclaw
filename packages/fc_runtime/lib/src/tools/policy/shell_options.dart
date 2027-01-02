@@ -78,5 +78,5 @@ final class ShellOptions {
   /// Programs accept unambiguous beginnings of long options.
   static bool _means(String given, String name) =>
       given == name ||
-      (given.length > 3 && given.startsWith('--') && name.startsWith(given));
+      (given.length > 2 && given.startsWith('--') && name.startsWith(given));
 }

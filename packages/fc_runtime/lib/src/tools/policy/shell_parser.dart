@@ -212,6 +212,11 @@ final class _Parser extends ShellRedirectReader {
             }
             if (word == 'case') openCases++;
             if (word == 'esac' && openCases > 0) openCases--;
+            if (word == 'coproc') {
+              position =
+                  _coprocessName.matchAsPrefix(source, position)?.end ??
+                  position;
+            }
             if (_opensBlock.contains(word)) {
               final given = feed();
               if (blocks.length == _maxBlocks) {
@@ -247,6 +252,11 @@ final class _Parser extends ShellRedirectReader {
 
   static final RegExp _digits = RegExp(r'^\d+$');
   static final RegExp _arrayHead = RegExp(r'^\w+\+?=$');
+
+  /// The name in `coproc name { … }`, which only a group can have.
+  static final RegExp _coprocessName = RegExp(
+    r'[ \t]+[A-Za-z_]\w*(?=[ \t]*(?:[{(]|(?:if|while|until|for|case)[ \t]))',
+  );
 
   /// Words after which another command starts.
   static const Set<String> _transparentKeywords = {

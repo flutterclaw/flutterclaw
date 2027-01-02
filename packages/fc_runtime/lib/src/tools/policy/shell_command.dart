@@ -54,7 +54,7 @@ final class ShellProgram {
   bool hasFlag(String letters, [String? long]) => flags.any((flag) {
     if (flag.startsWith('--')) {
       final name = flag.split('=').first;
-      return long != null && name.length > 3 && long.startsWith(name);
+      return long != null && name.length > 2 && long.startsWith(name);
     }
     return letters.split('').any(flag.substring(1).contains);
   });
@@ -240,9 +240,13 @@ const Map<String, String> _projectRunners = {
   'micromamba': 'np',
 };
 
-/// The file name of a program, or [unknownText] when any of it is computed.
+/// The file name of a program, or [unknownText] when any of it is computed, or
+/// is a pattern such as `/bin/r?`.
 String _baseName(String program) =>
-    program.contains(unknownText) ? unknownText : program.split('/').last;
+    program.contains(unknownText) ||
+        program.startsWith('/') && program.contains(RegExp('[*?]'))
+    ? unknownText
+    : program.split('/').last;
 
 /// The index of the first word from [index] on that is neither a flag nor the
 /// value of one.
