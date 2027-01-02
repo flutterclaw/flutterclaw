@@ -122,7 +122,7 @@ final class TriggerLooks {
   /// Whether there was nothing to compare [result] with.
   static bool _isFirst(CronWatch? before, LookResult result) =>
       switch (result) {
-        Seen() => before?.content == null,
+        Seen() => isFirstLook(before, result),
         Arrived() => before?.marks == null,
         SameAsBefore() || NotSeen() => false,
       };
@@ -154,7 +154,7 @@ final class TriggerLooks {
         _host.changed(job);
       case Seen():
         final depth = _depthOf(job, result);
-        final changes = before.content == null || depth == null
+        final changes = isFirstLook(before, result) || depth == null
             ? null
             : changesSince(before, result, filter: trigger.text);
         _store(

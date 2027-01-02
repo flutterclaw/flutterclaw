@@ -97,6 +97,11 @@ const Map<String, String> pageHeaders = {
 /// What sites answer that look for a person, or for a login.
 const Set<int> _blocking = {401, 403, 429, 451, 503};
 
+/// The version of what [pageOf] makes of a page. It rises whenever the same page
+/// gets another text, because routines compare that text with the one they saw
+/// last.
+const int pageReader = 1;
+
 /// The readable text of [response].
 Future<FetchedPage> pageOf(
   SafeHttpResponse response, {

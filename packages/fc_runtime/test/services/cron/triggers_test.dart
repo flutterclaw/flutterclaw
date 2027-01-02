@@ -9,6 +9,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/src/services/cron/cron_chain.dart';
 import 'package:fc_runtime/src/services/cron/cron_look.dart';
 import 'package:fc_runtime/src/services/cron/mail_look.dart';
+import 'package:fc_runtime/src/store/cron_event_store.dart';
 import 'package:test/test.dart';
 
 import '../support/fixture.dart';
@@ -162,6 +163,43 @@ void main() {
       expect(site.askedFor, [null, '"1"']);
       expect(f.prompts.submitted, isEmpty);
     });
+
+    test(
+      'that another version of the reader read is only remembered',
+      () async {
+        f.cron.start();
+        site.etag = '"1"';
+        final job = await create(PageChanged(site.url));
+        await firstLook(job);
+        final events = f.kernel.store.cronEvents;
+        final now = f.kernel.now;
+        void readByAnother() => events.saveWatch(
+          job.id,
+          const CronWatch().seen(
+            now,
+            marks: {'etag': '"1"'},
+            content: 'The same page in other words',
+          ),
+        );
+
+        readByAnother();
+        await look(job);
+        expect(site.askedFor, [null, null]);
+        expect(f.prompts.submitted, isEmpty);
+        expect(events.watch(job.id)?.content, 'Nothing new');
+
+        readByAnother();
+        final answer = await f.cron.triggers.lookNow(job.id);
+        expect(answer.outcome, LookOutcome.first);
+        expect(events.watch(job.id)?.content, 'Nothing new');
+
+        site
+          ..etag = '"2"'
+          ..page = '<p>Nothing new</p><p>Open on Sunday</p>';
+        await look(job);
+        expect(f.prompts.submitted.single.context, contains('Open on Sunday'));
+      },
+    );
 
     test('counts only new lines with the text it looks for', () async {
       f.cron.start();

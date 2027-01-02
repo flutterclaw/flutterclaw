@@ -1012,7 +1012,7 @@ about such a job is special: runs, limits, permissions, delivery and `[SILENT]` 
 
 | Trigger | How it is noticed |
 |---|---|
-| `PageChanged`, `FileChanged` | A look of our own code at the pace of the job, one hour if nothing else is said and never below 5 minutes, or 15 while the phone [saves energy](energy.md#what-it-costs-to-wait-for-something). A page is asked with `ETag` and `Last-Modified`; its text is compared, not its code. The first look only remembers |
+| `PageChanged`, `FileChanged` | A look of our own code at the pace of the job, one hour if nothing else is said and never below 5 minutes, or 15 while the phone [saves energy](energy.md#what-it-costs-to-wait-for-something). A page is asked with `ETag` and `Last-Modified`; its text is compared, not its code. The first look only remembers, and so does the first one after `pageReader` rose, the version of our reader of pages: an update of the app must start no run |
 | `MailCame` | A look at the inbox, at the same pace: one question for the number of the next message, and the headers of what came since. The first look only remembers. See [mail.md](mail.md#waiting-for-mail) |
 | `MessageCame` | A messenger reports a message after it is stored and its sender was let in |
 | `WebhookCame` | `POST /v1/hooks/{id}` of the API server, with the key of this job |

@@ -91,6 +91,9 @@ final class CronLooks {
     JsonMap? marks,
     CancelToken cancel,
   ) async {
+    // What another version of the reader left cannot be compared, so the page is
+    // asked for in full.
+    final known = marks?.integer('reader') == pageReader ? marks : null;
     try {
       final response = await (_http ??= _givenHttp ?? SafeHttp()).send(
         'GET',
@@ -102,8 +105,8 @@ final class CronLooks {
             : const PublicReach(),
         headers: {
           ...pageHeaders,
-          'If-None-Match': ?marks?.str('etag'),
-          'If-Modified-Since': ?marks?.str('modified'),
+          'If-None-Match': ?known?.str('etag'),
+          'If-Modified-Since': ?known?.str('modified'),
         },
       );
       if (response.status == HttpStatus.notModified) {
@@ -112,6 +115,7 @@ final class CronLooks {
       }
       final page = await pageOf(response, cancel: cancel);
       return _seen(page.text, {
+        'reader': pageReader,
         'etag': ?response.header(HttpHeaders.etagHeader),
         'modified': ?response.header(HttpHeaders.lastModifiedHeader),
       });
@@ -169,6 +173,12 @@ final class CronLooks {
     );
   }
 }
+
+/// Whether there is nothing to compare [seen] with: it is the first look, or the
+/// last one read the page with another version of our reader. Then even the same
+/// page has another text, and no routine may run for that.
+bool isFirstLook(CronWatch? before, Seen seen) =>
+    before?.content == null || before?.marks?['reader'] != seen.marks['reader'];
 
 /// What a reader should know about the difference between the last look and
 /// [seen], or null when there is none that counts.
