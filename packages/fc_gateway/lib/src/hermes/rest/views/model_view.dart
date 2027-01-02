@@ -88,7 +88,20 @@ Future<JsonMap> providerRow(
     'aliases': <String>[],
     'capabilities': {
       for (final info in models)
-        info.ref.model: {'fast': false, 'reasoning': info.efforts.isNotEmpty},
+        info.ref.model: {
+          'fast': false,
+          'reasoning': info.efforts.isNotEmpty,
+          // Without these, clients offer all levels there are.
+          if (info.efforts.isNotEmpty) ...{
+            'can_disable_reasoning': info.efforts.contains(
+              ReasoningEffort.none,
+            ),
+            'reasoning_efforts': [
+              for (final effort in info.efforts)
+                if (effort != ReasoningEffort.none) effort.name,
+            ],
+          },
+        },
     },
     // Ours: which of them see pictures. One that would be a guess is left out.
     'vision_models': {

@@ -173,6 +173,21 @@ void main() {
       expect(provider['vision_models'], {'fake-model': true});
     });
 
+    test('say how hard they can think', () async {
+      final options = await catalog.call('model.options', {
+        'session_id': session.id,
+      });
+      final abilities = options.objects('providers').first.object(
+        'capabilities',
+      )!;
+      expect(abilities['fake-model'], {
+        'fast': false,
+        'reasoning': true,
+        'can_disable_reasoning': false,
+        'reasoning_efforts': ['low', 'medium', 'high'],
+      });
+    });
+
     test('have a name and facts for people', () async {
       final options = await catalog.call('model.options', {
         'session_id': session.id,

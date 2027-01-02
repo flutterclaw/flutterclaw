@@ -294,6 +294,15 @@ void main() {
       expect(rig.model.requests.single.effort?.name, 'high');
     });
 
+    test('the levels of a model are those it has', () async {
+      await rig.machine.models.refresh(force: true);
+      expect(rig.machine.models.menu.value.options.first.efforts, [
+        'low',
+        'medium',
+        'high',
+      ]);
+    });
+
     test('are changed later', () async {
       say('Hello');
       await viewer.sees(['me: Hello', 'agent: ok']);
