@@ -165,15 +165,19 @@ void main() {
     });
 
     test('for past runs', () {
-      final runs = cronjobRuns([
-        CronRun(
-          id: 'r1',
-          jobId: 'j1',
-          scheduledFor: DateTime.utc(2027, 1, 5, 23, 30),
-          status: 'ok',
-          endedAt: DateTime.utc(2027, 1, 5, 23, 31, 4, 250),
-        ),
-      ], phoneZone: 'Europe/Madrid');
+      final runs = cronjobRuns(
+        [
+          CronRun(
+            id: 'r1',
+            jobId: 'j1',
+            scheduledFor: DateTime.utc(2027, 1, 5, 23, 30),
+            status: 'ok',
+            endedAt: DateTime.utc(2027, 1, 5, 23, 31, 4, 250),
+          ),
+        ],
+        phoneZone: 'Europe/Madrid',
+        unsentOf: (_) => null,
+      );
       final told = read(runs);
       expect(told['times_in'], 'Europe/Madrid');
       expect((told['runs']! as List).single, {

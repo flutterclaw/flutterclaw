@@ -275,4 +275,92 @@ void main() {
     await tapOn(tester, find.byTooltip('Start Tidy up'));
     expect(bookOf(app).started, ['hand']);
   });
+
+  group('a result that its messenger refused', () {
+    const answer = AgentReply(
+      id: '1',
+      text: 'The storm reaches the north coast tonight.',
+      delivery: Undelivered(
+        channel: 'telegram',
+        state: UndeliveredState.failed,
+        reason: 'chat not found',
+      ),
+    );
+
+    testWidgets('can be read, and sent again without a new run', (
+      tester,
+    ) async {
+      final app = await page(
+        tester,
+        const [answer],
+        result: RoutineResult.notSent,
+        error: 'chat not found',
+      );
+      expect(find.text('The last run failed'), findsNothing);
+      expect(buttonNamed('Run again'), findsNothing);
+      expect(find.text('Not sent to Telegram: chat not found'), findsOneWidget);
+      expect(
+        find.textContaining('The storm reaches', findRichText: true),
+        findsWidgets,
+      );
+      expect(buttonNamed('Change the routine'), findsOneWidget);
+      await tester.shoot('routines/result_not_sent');
+      await tapOn(tester, buttonNamed('Send again'));
+      expect(
+        app.thisPhone.calls,
+        contains('send the result of briefing again'),
+      );
+      expect(bookOf(app).calls, isNot(contains('run briefing')));
+      expect(
+        find.text('Sending the result of “Morning briefing” again'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('only waits while the messenger is not connected', (
+      tester,
+    ) async {
+      await page(tester, const [
+        AgentReply(
+          id: '1',
+          text: 'The storm is over.',
+          delivery: Undelivered(
+            channel: 'telegram',
+            state: UndeliveredState.waiting,
+          ),
+        ),
+      ]);
+      expect(
+        find.textContaining('Not sent yet: Telegram is not connected.'),
+        findsOneWidget,
+      );
+      expect(buttonNamed('Send again'), findsNothing);
+    });
+
+    testWidgets('needs attention, without running it again', (tester) async {
+      await showRoutines(
+        tester,
+        prepare: (app) => bookOf(app).all.value = [
+          Routine(
+            machineId: 'phone',
+            agentId: 'default',
+            id: 'briefing',
+            name: 'Morning briefing',
+            timing: const RunByCron('30 7 * * 1-5'),
+            lastRunAt: DateTime(2026, 3, 18, 7, 30),
+            lastResult: RoutineResult.notSent,
+            lastError: 'chat not found',
+          ),
+        ],
+      );
+      expect(find.text('Needs attention'), findsOneWidget);
+      expect(
+        find.text('Last result was not sent\nchat not found'),
+        findsOneWidget,
+      );
+      expect(buttonNamed('Send again'), findsOneWidget);
+      expect(buttonNamed('Run again'), findsNothing);
+      await tester.shoot('routines/attention_not_sent');
+    });
+  });
 }

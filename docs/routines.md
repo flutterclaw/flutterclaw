@@ -138,6 +138,7 @@ Cron expressions have five parts: minute, hour, day, month and weekday. `30 7 * 
 | It was not allowed to write to somebody | Name them in the task, with the number, the address or `telegram:Ana` |
 | It does not know what you mean | Write the task again with all it needs to know |
 | The last run failed | The routine says why and what helps first: open the account, add credit, or choose another model. Then run it again |
+| **Last result was not sent** | The messenger did not take it. The result is on the page of the routine: choose **Send again**, which does not run it again, or **Change the routine** to send the next ones somewhere else |
 | It is paused | It failed five times. Open the history, fix the cause, choose **Resume** |
 | **Can't notice it right now** | Open the routine: its page says why, and for a place offers to allow the location |
 | Nothing arrives | Turn on notifications, on the page of the routine, and check where the result goes |

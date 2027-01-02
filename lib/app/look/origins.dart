@@ -1,4 +1,5 @@
-import 'package:fc_client/fc_client.dart' show ChatOrigin;
+import 'package:fc_client/fc_client.dart'
+    show ChatOrigin, Undelivered, UndeliveredState;
 import 'package:fc_design/fc_design.dart' show FcIcon;
 
 import '../../words/words.dart';
@@ -38,6 +39,19 @@ extension ChatOriginLook on ChatOrigin {
 }
 
 extension OriginWords on Words {
+  /// Why an answer is not in the messenger it was for.
+  String undelivered(Undelivered delivery) {
+    final messenger = originName(delivery.channel);
+    return switch (delivery.state) {
+      UndeliveredState.waiting => chatDeliveryWaits(messenger),
+      UndeliveredState.unknown => chatMaybeDelivered(messenger),
+      UndeliveredState.failed => switch (delivery.reason) {
+        final reason? => chatNotDelivered(messenger, revealed(reason)),
+        null => chatNotDeliveredPlain(messenger),
+      },
+    };
+  }
+
   String origin(ChatOrigin origin) => switch (origin) {
     ChatOrigin.app => chatOriginApp,
     ChatOrigin.terminal => chatOriginTerminal,

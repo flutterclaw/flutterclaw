@@ -159,6 +159,17 @@ VALUES (?, ?, ?, ?, ?, 'running', ?, ?)''',
     return row == null ? null : cronRunFromRow(row);
   }
 
+  /// The latest run that uses this session: the tries after a failure can go on
+  /// in the same one.
+  CronRun? runIn(String sessionId) {
+    final row = _db.selectOne(
+      'SELECT * FROM cron_runs WHERE session_id = ? '
+      'ORDER BY started_at DESC LIMIT 1',
+      [sessionId],
+    );
+    return row == null ? null : cronRunFromRow(row);
+  }
+
   /// The job of the run that uses this session.
   String? jobOf(String sessionId) => _db
       .selectOne('SELECT job_id FROM cron_runs WHERE session_id = ?', [
@@ -225,6 +236,13 @@ VALUES (?, ?, ?, ?, ?, 'running', ?, ?)''',
         [jobId],
       ) >
       0;
+
+  /// The good run in [sessionId] has something to read in the app after all: its
+  /// answer did not reach the chat it was for.
+  void markUnread(String sessionId) => _db.run(
+    "UPDATE cron_runs SET unread = 1 WHERE session_id = ? AND status = 'ok'",
+    [sessionId],
+  );
 
   /// Marks the run that has the session [sessionId]. Returns whether that
   /// changed anything.

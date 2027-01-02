@@ -170,6 +170,19 @@ abstract interface class CronService {
   /// Newest first.
   List<CronRun> runs(String jobId, {int limit = 20});
 
+  /// What is wrong with sending the answer of [run]. Null when it arrived, when
+  /// it is on its way for the first time, and when it was for no messenger.
+  /// `Catalog.cron` is announced when this changes.
+  UnsentAnswer? unsentOf(CronRun run);
+
+  /// The same for the last run of [job].
+  UnsentAnswer? lastUnsentOf(CronJob job);
+
+  /// Sends the answer of the last run again, to the chat it was for, without
+  /// running the job again. Does nothing when it is on its way already, and is
+  /// refused with `not_found` when there is none to send.
+  Future<void> sendAgain(String jobId);
+
   /// What starts routines apart from the time.
   CronTriggers get triggers;
 

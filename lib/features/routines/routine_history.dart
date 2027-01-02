@@ -63,6 +63,11 @@ class _RunRow extends StatelessWidget {
         FcTone.danger,
         words.routinesRunFailed,
       ),
+      RoutineResult.notSent => (
+        FcIcon.failed,
+        FcTone.danger,
+        words.routinesRunNotSent,
+      ),
       RoutineResult.skipped => (
         FcIcon.info,
         FcTone.neutral,
@@ -82,7 +87,12 @@ class _RunRow extends StatelessWidget {
     final chat = run.chat;
     final error = run.error?.trim() ?? '';
     final readable = readableError(error);
-    final about = readable ?? run.summary ?? said;
+    final about = switch (run) {
+      // The chat of the run says why.
+      RoutineRun(result: RoutineResult.notSent, :final summary?) =>
+        words.routinesFacts(said, summary),
+      _ => readable ?? run.summary ?? said,
+    };
     void details() => showRunError(context, error);
     final hidesDetails = error.isNotEmpty && readable == null;
     return FcRow(
@@ -98,7 +108,7 @@ class _RunRow extends StatelessWidget {
       subtitle: run.isUnread
           ? words.routinesFacts(words.routinesRunNew, about)
           : about,
-      subtitleTone: run.result == RoutineResult.failed ? FcTone.danger : null,
+      subtitleTone: tone == FcTone.danger ? tone : null,
       maxSubtitleLines: 3,
       value: switch (run.duration) {
         final time? => words.duration(time),

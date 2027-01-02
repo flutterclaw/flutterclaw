@@ -461,7 +461,7 @@ void main() {
     expect(countsFrom({'unread_count': 0}), DateTime.utc(2026, 5, 1, 7));
   });
 
-  test('a result that did not arrive is a failure, and says why', () {
+  test('a result that did not arrive is no failed run, and says why', () {
     final routine = routineOf(
       HermesCronJob.fromJson({
         ...job(),
@@ -472,7 +472,7 @@ void main() {
       agentId: 'default',
     );
 
-    expect(routine.lastResult, RoutineResult.failed);
+    expect(routine.lastResult, RoutineResult.notSent);
     expect(routine.lastError, 'Telegram: chat not found');
   });
 

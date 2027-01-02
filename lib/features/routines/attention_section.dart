@@ -10,11 +10,13 @@ import 'groups.dart';
 import 'result/account_behind.dart';
 import 'result/advice.dart';
 import 'result/remedy_buttons.dart';
+import 'result/unsent_result.dart';
 import 'routine_row.dart';
 import 'schedule_words.dart';
 
-/// A routine whose last run failed: why, and the one thing to try. Running it
-/// again comes second when its account cannot work before the user has seen to it.
+/// A routine whose last run failed, or whose result was not sent: why, and the
+/// one thing to try. Running it again comes second when its account cannot work
+/// before the user has seen to it.
 class AttentionSection extends ConsumerStatefulWidget {
   const AttentionSection(this.entry, this.shared, {this.header, super.key});
 
@@ -64,6 +66,10 @@ class _AttentionSectionState extends ConsumerState<AttentionSection> {
     final routine = entry.routine;
     final actions = shared.actions;
     final danger = context.colors.tone(FcTone.danger);
+    final isUnsent = routine.lastResult == RoutineResult.notSent;
+    final what = isUnsent
+        ? words.routinesLastNotSent
+        : words.routinesLastFailed;
     final error = readableError(routine.lastError);
     return FcSection(
       header: header,
@@ -102,11 +108,14 @@ class _AttentionSectionState extends ConsumerState<AttentionSection> {
                           .scale(FcSpace.x5),
                       color: danger.ink,
                       // Otherwise the words beside it say so.
-                      label: error == null ? null : words.routinesLastFailed,
+                      label: error == null || isUnsent ? null : what,
                     ),
                     Expanded(
                       child: NaturalText.label(
-                        error ?? words.routinesLastFailed,
+                        // The reason alone sounds like one of the work.
+                        isUnsent && error != null
+                            ? '$what\n$error'
+                            : error ?? what,
                         maxLines: linesFor(context, 3),
                         style: context.type.callout.copyWith(color: danger.ink),
                       ),
@@ -116,7 +125,12 @@ class _AttentionSectionState extends ConsumerState<AttentionSection> {
               ),
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: remedies.isNotEmpty
+                child: isUnsent
+                    ? UnsentButtons(
+                        entry,
+                        onEdit: () => actions.editRoutine(entry),
+                      )
+                    : remedies.isNotEmpty
                     ? RemedyButtons(
                         remedies: remedies,
                         entry: entry,

@@ -52,6 +52,7 @@ Routine routineOf(
     lastError: job.lastStatus == 'delivery_failed'
         ? raw.text('last_delivery_error')
         : job.lastError,
+    isResultWaiting: raw.object('last_delivery_queued')?.isNotEmpty ?? false,
     waitingFor: _waitOf(raw.text('waiting_reason'), raw.text('waiting_kind')),
     // Scripts and watchers decide themselves whether the agent runs at all.
     canEdit:
@@ -246,24 +247,30 @@ RoutineRun runOf(
   final [label, ...reason] = (row.title ?? '').split(' · ');
   // A run with a session tells how it went apart from it, because the session
   // of a failed run ends like any other.
+  final outcome = raw.object('execution_outcome');
   final status =
-      raw.object('execution_outcome')?.text('status') ??
+      outcome?.text('status') ??
       raw.text('status') ??
       raw.text('outcome') ??
       (hasSession ? null : label.toLowerCase());
   final isRunning = endedAt == null && raw.flag('is_active');
+  final ended =
+      _resultOf(status) ??
+      ((delivered?.isFailed ?? false) ||
+              (raw.text('end_reason')?.contains('error') ?? false)
+          ? RoutineResult.failed
+          : RoutineResult.ok);
   final result = isRunning
       ? RoutineResult.running
-      : _resultOf(status) ??
-            ((delivered?.isFailed ?? false) ||
-                    (raw.text('end_reason')?.contains('error') ?? false)
-                ? RoutineResult.failed
-                : RoutineResult.ok);
+      : ended == RoutineResult.ok &&
+            outcome?.text('delivery_outcome') == 'failed'
+      ? RoutineResult.notSent
+      : ended;
   final duration = endedAt == null || started == null
       ? null
       : dateTimeFromEpochSeconds(endedAt).difference(started);
   final preview = hasSession ? delivered?.preview : row.preview;
-  final isOk = result == RoutineResult.ok;
+  final isOk = result == RoutineResult.ok || result == RoutineResult.notSent;
   return RoutineRun(
     id: row.id,
     result: result,
@@ -289,8 +296,7 @@ RoutineRun runOf(
 RoutineResult? _resultOf(String? status) => switch (status) {
   'ok' || 'success' || 'completed' => RoutineResult.ok,
   'error' || 'failed' || 'failure' || 'timeout' => RoutineResult.failed,
-  // It worked, but nobody got the result.
-  'delivery_failed' => RoutineResult.failed,
+  'delivery_failed' => RoutineResult.notSent,
   'skipped' || 'missed' => RoutineResult.skipped,
   // Nobody knows how an unknown one went, only that it did not end.
   'cancelled' || 'unknown' => RoutineResult.stopped,

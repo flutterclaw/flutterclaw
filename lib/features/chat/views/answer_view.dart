@@ -58,22 +58,6 @@ class AnswerView extends StatelessWidget {
     return parts.isEmpty ? null : parts.join(' · ');
   }
 
-  /// Behind why the answer is not in the messenger it was for.
-  static String _undelivered(Words words, Undelivered delivery) {
-    final messenger = originName(delivery.channel);
-    return switch (delivery.state) {
-      UndeliveredState.waiting => words.chatDeliveryWaits(messenger),
-      UndeliveredState.unknown => words.chatMaybeDelivered(messenger),
-      UndeliveredState.failed => switch (delivery.reason) {
-        final reason? => words.chatNotDelivered(
-          messenger,
-          words.revealed(reason),
-        ),
-        null => words.chatNotDeliveredPlain(messenger),
-      },
-    };
-  }
-
   Widget _finished(BuildContext context, {required bool isReading}) {
     final words = context.words;
     final ChatScope(:acts, :agent, :info) = ChatScope.of(context);
@@ -95,7 +79,7 @@ class AnswerView extends StatelessWidget {
         null => null,
       },
       note: switch (reply.delivery) {
-        final delivery? => [?note, _undelivered(words, delivery)].join('\n'),
+        final delivery? => [?note, words.undelivered(delivery)].join('\n'),
         null => note,
       },
       noteAction: canContinue ? words.chatContinue : null,

@@ -1185,6 +1185,12 @@ A run can be stopped (`CronService.cancel`). A job says who changed it last, and
 runs count as unread until somebody opens their session or calls `markRead`. A result
 that goes to a messenger is read there.
 
+When the messenger does not take the result, the run stays good: nothing is paused, tried again or counted as a failure. What
+became of the answer stands at the answer itself, where `AnswerFate` notes it, and `CronService.unsentOf` reads it there; whatever
+else the run has sent is no result. If it was refused, the run is unread in the app, and the routine has one notification that names
+it and takes the place of the one before, until a result arrives. `CronService.sendAgain` sends the stored answer and runs
+nothing. A result that waits for its messenger, or may have arrived, is no failure.
+
 A run that deletes its own routine with `cronjob_manage` completes it instead: `CronService.delete` stops the run, and its answer
 would be lost.
 

@@ -23,13 +23,18 @@ final class RoutineUpdate extends Update {
   RoutineUpdate(this.routine)
     : super(
         'routine ${routine.machineId}/${routine.id} '
-        '${routine.lastRunAt?.millisecondsSinceEpoch}',
+        '${routine.lastRunAt?.millisecondsSinceEpoch}'
+        // It can turn out after the user has seen the run.
+        '${routine.lastResult == RoutineResult.notSent ? ' not sent' : ''}',
         at: routine.lastRunAt,
       );
 
   final Routine routine;
 
   bool get hasFailed => routine.lastResult == RoutineResult.failed;
+
+  /// It worked, and its result did not reach its chat.
+  bool get isNotSent => routine.lastResult == RoutineResult.notSent;
 
   /// Its machine says that nobody has read it, wherever that may have been.
   bool get isUnread => routine.unreadCount > 0;
@@ -171,6 +176,7 @@ List<Update> collectUpdates({
       for (final routine in routines)
         if (isRecent(routine.lastRunAt) &&
             (routine.lastResult == RoutineResult.ok ||
+                routine.lastResult == RoutineResult.notSent ||
                 routine.lastResult == RoutineResult.failed))
           RoutineUpdate(routine),
       for (final helper in helpers)

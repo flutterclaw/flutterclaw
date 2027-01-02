@@ -21,6 +21,28 @@ String? cronStatus(String? status) => switch (status) {
   _ => 'error',
 };
 
+/// How the last run went, and whether its result arrived. That it did not is a
+/// status of its own in Hermes, because the work was good.
+JsonMap lastResultView(ClawRuntime runtime, CronJob job) {
+  final unsent = runtime.cron.lastUnsentOf(job);
+  final hasFailed = unsent?.hasFailed ?? false;
+  return {
+    'last_status': hasFailed ? 'delivery_failed' : cronStatus(job.lastStatus),
+    'last_delivery_error': hasFailed
+        ? unsent!.reason ?? runtime.say('A message was not sent')
+        : null,
+    // Hermes names the targets here.
+    'last_delivery_unverified': unsent?.status == DeliveryStatus.unknown
+        ? [deliveryName(runtime, job.deliver)]
+        : null,
+    'last_delivery_queued': unsent?.status == DeliveryStatus.pending
+        ? {
+            deliveryName(runtime, job.deliver): {'status': 'queued'},
+          }
+        : null,
+  };
+}
+
 /// A schedule in the words Hermes shows.
 String scheduleDisplay(CronSchedule schedule) => switch (schedule) {
   RunOnce(:final at) => 'once at ${_minute(at)}',
@@ -125,15 +147,16 @@ JsonMap cronJobView(ClawRuntime runtime, CronJob job) {
     'created_at': isoTime(job.createdAt),
     'next_run_at': isoTime(job.nextRunAt),
     'last_run_at': isoTime(job.lastRunAt),
-    'last_status': cronStatus(job.lastStatus),
+    ...lastResultView(runtime, job),
     'last_run_silent': job.lastStatus == null
         ? null
         : job.lastStatus == 'silent',
     'last_error': job.lastError,
-    'last_delivery_error': null,
-    'latest_execution': runs.isEmpty ? null : _execution(live ?? runs.first),
+    'latest_execution': runs.isEmpty
+        ? null
+        : _execution(runtime, live ?? runs.first),
     // Clients offer to stop this one.
-    'live_execution': live == null ? null : _execution(live),
+    'live_execution': live == null ? null : _execution(runtime, live),
     'deliver': deliveryName(runtime, job.deliver),
     'origin': null,
     'enabled_toolsets': job.toolsets,
@@ -168,10 +191,10 @@ JsonMap triggerView(ClawRuntime runtime, CronJob job) {
 }
 
 /// A run as a row of the execution ledger of Hermes.
-JsonMap _execution(CronRun run) => {
+JsonMap _execution(ClawRuntime runtime, CronRun run) => {
   'id': run.id,
   'job_id': run.jobId,
-  'status': _outcome(run.status),
+  ..._outcomeOf(runtime, run),
   'claimed_at': isoTime(run.startedAt ?? run.scheduledFor),
   'started_at': isoTime(run.startedAt),
   'finished_at': isoTime(run.endedAt),
@@ -189,7 +212,7 @@ JsonMap _runRow(ClawRuntime runtime, CronJob job, CronRun run) {
   final sessionId = run.sessionId;
   final session = sessionId == null ? null : runtime.sessions.find(sessionId);
   final profile = job.agentId;
-  final outcome = {'status': _outcome(run.status)};
+  final outcome = _outcomeOf(runtime, run);
   if (session != null) {
     return {
       ...sessionRow(runtime, session),
@@ -225,6 +248,17 @@ JsonMap _runRow(ClawRuntime runtime, CronJob job, CronRun run) {
     'execution_outcome': outcome,
   };
 }
+
+/// How [run] went and, when its result did not arrive, what became of that, in
+/// the words of `_classify_delivery_outcome` of Hermes.
+JsonMap _outcomeOf(ClawRuntime runtime, CronRun run) => {
+  'status': _outcome(run.status),
+  'delivery_outcome': ?switch (runtime.cron.unsentOf(run)?.status) {
+    DeliveryStatus.failed => 'failed',
+    DeliveryStatus.pending || DeliveryStatus.sending => 'queued',
+    DeliveryStatus.unknown || DeliveryStatus.sent || null => null,
+  },
+};
 
 /// The words of the execution ledger of Hermes.
 String _outcome(String status) => switch (status) {

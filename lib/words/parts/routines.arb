@@ -163,6 +163,19 @@
     }
   },
   "routinesLastFailed": "Last run failed",
+  "routinesLastNotSent": "Last result was not sent",
+  "@routinesLastNotSent": {
+    "description": "The routine did its work, but the messenger did not take the result"
+  },
+  "routinesSentAgain": "Sending the result of “{name}” again",
+  "@routinesSentAgain": {
+    "description": "Notice after the button “Send again” of a result that a messenger did not take",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "routinesLastSkipped": "Last run was skipped",
   "routinesEmptyTitle": "Let an agent do it for you",
   "@routinesEmptyTitle": {
@@ -329,6 +342,10 @@
   "routinesRunFailed": "Failed",
   "@routinesRunFailed": {
     "description": "A past run. Agrees with “run”"
+  },
+  "routinesRunNotSent": "Not sent",
+  "@routinesRunNotSent": {
+    "description": "A past run that ended well, but whose result did not reach the messenger"
   },
   "routinesRunSkipped": "Skipped",
   "@routinesRunSkipped": {

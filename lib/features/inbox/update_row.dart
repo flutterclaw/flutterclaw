@@ -222,7 +222,7 @@ class _RoutineResultState extends ConsumerState<_RoutineResult> {
     final isUp = machine.link.watch(context).isUp;
     if (_run == null && isUp && !_wasUp) unawaited(_load(machine));
     _wasUp = isUp;
-    final hasFailed = widget.update.hasFailed;
+    final RoutineUpdate(:hasFailed, :isNotSent) = widget.update;
     final chat = _run?.chat;
     return widget.row(
       leading: OrbOf(
@@ -236,10 +236,13 @@ class _RoutineResultState extends ConsumerState<_RoutineResult> {
                       readableError(routine.lastError),
                 ) ??
                 words.inboxRoutineFailedText
+          : isNotSent
+          ? words.routinesLastNotSent
           : plainLine(_run?.summary) ?? words.inboxRoutineOk,
-      tone: hasFailed ? FcTone.danger : null,
+      tone: hasFailed || isNotSent ? FcTone.danger : null,
       onTap: () => context.open(
-        chat == null
+        // Its page can send it again.
+        chat == null || isNotSent
             ? RoutineSpot(routine.machineId, routine.id)
             : ChatSpot(chat),
       ),

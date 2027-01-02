@@ -8,12 +8,14 @@ import '../../../app/parts/browse_link.dart';
 import '../../../app/parts/loaded.dart';
 import '../../../app/services/app_services.dart';
 import '../../../words/words.dart';
+import '../groups.dart';
 import '../may/refused_banner.dart';
 import '../may/refused_sites.dart';
 import '../may/run_banner.dart';
 import '../support.dart';
 import 'last_runs.dart';
 import 'run_report.dart';
+import 'unsent_result.dart';
 
 /// What the last run brought: the answer to read, when that was, and the way
 /// into its chat.
@@ -58,6 +60,8 @@ class ResultSection extends StatelessWidget {
             final text? => withoutFailureSign(text).trim(),
             null => null,
           };
+    final isUnsent = run.result == RoutineResult.notSent;
+    final delivery = report.isSilent ? null : report.answer?.delivery;
     final canEdit = changesRoutines(machine) && routine.canEdit;
     // The card above says why there is none.
     final hasResult = answer != null || !failed;
@@ -101,6 +105,12 @@ class ResultSection extends StatelessWidget {
           FcSection(
             header: words.routinesResult,
             children: [
+              if (isUnsent || delivery != null)
+                UnsentResult(
+                  RoutineEntry(machine, routine),
+                  delivery: delivery,
+                  onEdit: onEdit,
+                ),
               if (hasResult)
                 FcRowSurface(
                   child: _Answer(

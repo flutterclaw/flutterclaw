@@ -11,6 +11,7 @@ import 'cron_progress.dart';
 import 'cron_result.dart';
 import 'cron_trouble.dart';
 import 'earlier_runs.dart';
+import 'unsent_answers.dart';
 
 /// How long to wait for more after something happened: a file is written in
 /// several steps, and people send several messages for one thought.
@@ -74,6 +75,16 @@ CronJob planWaiting(Kernel kernel, CronJob job) {
   );
   // An answer that goes to a chat is read there.
   final isForApp = result.status == CronResult.ok && job.deliver == null;
+  // Unless that chat was quicker to refuse it than the run to end.
+  final isUnsent =
+      result.status == CronResult.ok &&
+      sessionId != null &&
+      (UnsentAnswers.read(
+            kernel,
+            sessionId,
+            since: run.startedAt ?? run.scheduledFor,
+          )?.hasFailed ??
+          false);
   final news = CronNews.of(kernel, job, run, result, settled);
   var missing = const <String>[];
   final saved = kernel.store.transaction(() {
@@ -85,7 +96,7 @@ CronJob planWaiting(Kernel kernel, CronJob job) {
         now: now,
         summary: summary.isEmpty ? null : summary,
         error: result.error,
-        isUnread: result.isFailure || result.isCutOff || isForApp,
+        isUnread: result.isFailure || result.isCutOff || isForApp || isUnsent,
         hasTold: EarlierRuns.hasTold(kernel, run, result.status),
       )
       ..setFailureStreak(job.id, settled.streak);

@@ -33,6 +33,7 @@ import 'cron_zone.dart';
 import 'earlier_runs.dart';
 import 'local_cron_triggers.dart';
 import 'schedule_times.dart';
+import 'unsent_answers.dart';
 
 final Logger _log = Logger('fc.cron');
 
@@ -73,6 +74,7 @@ final class LocalCron implements CronService, CronTriggerHost {
       _arm();
     },
   );
+  late final UnsentAnswers _unsent = UnsentAnswers(_kernel);
   late final ChatReminders _reminders = ChatReminders(_kernel, onChanged: _arm);
   final List<StreamSubscription<void>> _subscriptions = [];
   bool _isStarted = false;
@@ -260,6 +262,15 @@ final class LocalCron implements CronService, CronTriggerHost {
   }
 
   @override
+  UnsentAnswer? unsentOf(CronRun run) => _unsent.of(run);
+
+  @override
+  UnsentAnswer? lastUnsentOf(CronJob job) => _unsent.lastOf(job);
+
+  @override
+  Future<void> sendAgain(String jobId) => _unsent.sendAgain(_require(jobId));
+
+  @override
   Future<void> markRead(String id) async {
     final job = _require(id);
     for (final run in _kernel.store.cron.unreadRuns(id)) {
@@ -281,7 +292,8 @@ final class LocalCron implements CronService, CronTriggerHost {
     _kernel.host.notifier
       ..dismiss(cronNoticeId(id))
       ..dismiss(cronStateNoticeId(id))
-      ..dismiss(cronMissingNoticeId(id));
+      ..dismiss(cronMissingNoticeId(id))
+      ..dismiss(cronUnsentNoticeId(id));
   }
 
   @override

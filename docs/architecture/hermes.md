@@ -241,6 +241,10 @@ its words will be. This is how the app makes one chat of them. The code is in
 - **Runs.** `live_execution` and `latest_execution` are rows of the log of runs as in Hermes.
   A run that did not start is `missed` and one that was stopped is `cancelled`; neither
   is a failure.
+- **A result that did not arrive** is told in the words of Hermes: `last_status` is `delivery_failed` with the reason in
+  `last_delivery_error`, and `delivery_outcome` of the run is `failed`. `last_delivery_queued` and `last_delivery_unverified` stand for one
+  that waits for its messenger and one that may have arrived; `last_status` stays `ok` then. The app shows such a result as not sent and
+  offers to send it again, not to run the job again. The protocol has no method for that, so the offer is only there for the phone itself.
 - **Ours.** `waiting_reason`, `waiting_kind`, `unread_count`, `changed_by` and `changed_at` of
   a job, and `unread` of a run without a chat. `inbox.read` takes the id of such a run
   too. Of a Hermes server the app takes what is unread, what a run brought and whether it failed from

@@ -20,6 +20,9 @@ String cronStateNoticeId(String jobId) => '${cronNoticeId(jobId)}#state';
 /// That a job may not use what it needs, next to its result.
 String cronMissingNoticeId(String jobId) => '${cronNoticeId(jobId)}#missing';
 
+/// That the result of a job did not reach its chat.
+String cronUnsentNoticeId(String jobId) => '${cronNoticeId(jobId)}#unsent';
+
 /// Shows a notification about [job]; it replaces the one before.
 void showCronNotice(Kernel kernel, NoticeKind kind, CronJob job, String body) =>
     kernel.host.notifier.show(

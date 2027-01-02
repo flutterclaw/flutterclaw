@@ -16,6 +16,7 @@ String? routineFacts(Words words, When when, Routine routine, DateTime now) {
   // That it worked is what one expects: only the rest is worth a word.
   final last = switch (routine.lastResult) {
     RoutineResult.failed => words.routinesLastFailed,
+    RoutineResult.notSent => words.routinesLastNotSent,
     RoutineResult.skipped => words.routinesLastSkipped,
     RoutineResult.stopped => words.routinesLastStopped,
     RoutineResult.ok || RoutineResult.running || null => null,

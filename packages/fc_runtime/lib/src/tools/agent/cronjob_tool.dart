@@ -433,7 +433,11 @@ final class CronjobTool extends Tool
         return ToolResult(
           text: jobs.isEmpty
               ? 'There are no routines.'
-              : cronjobList(jobs, phoneZone: _phoneZone),
+              : cronjobList(
+                  jobs,
+                  phoneZone: _phoneZone,
+                  unsentOf: _kernel.cron.lastUnsentOf,
+                ),
           summary: context.say('Routines: {count}', {'count': jobs.length}),
         );
     }
@@ -447,7 +451,12 @@ final class CronjobTool extends Tool
     switch (action) {
       case 'list':
         return ToolResult(
-          text: cronjobList([job], phoneZone: _phoneZone, whole: true),
+          text: cronjobList(
+            [job],
+            phoneZone: _phoneZone,
+            unsentOf: _kernel.cron.lastUnsentOf,
+            whole: true,
+          ),
           summary: context.say('Looked at: {name}', {'name': job.name}),
         );
       case 'update':
@@ -534,6 +543,7 @@ final class CronjobTool extends Tool
         return cronjobRuns(
           _kernel.cron.runs(id, limit: 10),
           phoneZone: _phoneZone,
+          unsentOf: _kernel.cron.unsentOf,
         );
     }
     throw ToolFailure('The action "$action" is not known.');

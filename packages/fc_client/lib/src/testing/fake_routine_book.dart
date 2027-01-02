@@ -109,6 +109,7 @@ final class FakeRoutineBook implements RoutineBook {
         lastRunAt: routine.lastRunAt,
         lastResult: result ?? routine.lastResult,
         lastError: routine.lastError,
+        isResultWaiting: routine.isResultWaiting,
         waitingFor: routine.waitingFor,
         canEdit: routine.canEdit,
         revision: routine.revision,

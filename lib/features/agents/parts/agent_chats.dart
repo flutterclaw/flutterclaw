@@ -144,7 +144,9 @@ int _byUrgency(Routine a, Routine b) {
 }
 
 bool _hasFailed(Routine routine) =>
-    routine.isEnabled && routine.lastResult == RoutineResult.failed;
+    routine.isEnabled &&
+    (routine.lastResult == RoutineResult.failed ||
+        routine.lastResult == RoutineResult.notSent);
 
 class _RoutineRow extends StatelessWidget {
   const _RoutineRow(this.machineId, this.routine);
@@ -161,7 +163,10 @@ class _RoutineRow extends StatelessWidget {
       maxTitleLines: 2,
       subtitle: switch (routine) {
         Routine(isEnabled: false) => words.agentsRoutinePaused,
-        _ when hasFailed => words.agentsRoutineFailed,
+        _ when hasFailed =>
+          routine.lastResult == RoutineResult.notSent
+              ? words.routinesLastNotSent
+              : words.agentsRoutineFailed,
         Routine(:final nextRunAt?) => When.of(context).full(nextRunAt),
         _ => null,
       },

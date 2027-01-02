@@ -29,7 +29,9 @@ final class RoutineGroups {
     final finished = <RoutineEntry>[];
     for (final entry in entries) {
       final routine = entry.routine;
-      final hasFailed = routine.lastResult == RoutineResult.failed;
+      final hasFailed =
+          routine.lastResult == RoutineResult.failed ||
+          routine.lastResult == RoutineResult.notSent;
       if (routine.isDone) {
         finished.add(entry);
       } else if (routine.timing is RunByHand) {
@@ -53,7 +55,8 @@ final class RoutineGroups {
     return RoutineGroups._(attention, scheduled, byHand, paused, finished);
   }
 
-  /// The last run failed, and it is switched on or nobody has seen that yet.
+  /// The last run failed or its result was not sent, and it is switched on or
+  /// nobody has seen that yet.
   final List<RoutineEntry> attention;
 
   /// The next one first.

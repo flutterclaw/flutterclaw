@@ -169,6 +169,8 @@ RoutineRun runOf(CronRun run, Routine routine) {
         ? RoutineResult.ok
         : run.status == 'skipped'
         ? RoutineResult.skipped
+        : run.status == 'ok'
+        ? RoutineResult.notSent
         : RoutineResult.failed,
     startedAt: run.at,
     duration: run.duration,

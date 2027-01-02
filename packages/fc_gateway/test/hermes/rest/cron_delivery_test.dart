@@ -96,4 +96,84 @@ void main() {
       expect(reply.status, 400, reason: wrong);
     }
   });
+
+  group('a result that its messenger refused', () {
+    late CronJob job;
+
+    setUp(() async {
+      job = await rest.phone.runtime.cron.create(
+        const CronDraft(
+          agentId: 'default',
+          name: 'News',
+          prompt: 'Send me the news.',
+          schedule: RunEvery(Duration(days: 1)),
+          deliver: DeliveryTarget(channel: 'telegram', chatId: '7'),
+        ),
+        by: Principal.owner,
+      );
+    });
+
+    Future<void> run(SendOutcome outcome, {int times = 1}) async {
+      final Rest(:phone) = rest;
+      messenger.onSend = (_, _) async => outcome;
+      for (var day = 0; day < times; day++) {
+        final before = messenger.sent.length;
+        phone.model.says('The storm reaches the north coast tonight.');
+        await phone.runtime.cron.trigger(
+          job.id,
+          requestId: 'r$before',
+          by: Principal.owner,
+        );
+        await phone.until(
+          () =>
+              messenger.sent.length > before &&
+              !phone.runtime.cron.runs(job.id).any((it) => it.endedAt == null),
+        );
+        await phone.until(
+          () => phone.runtime.deliveries.open.every(
+            (it) =>
+                it.status == DeliveryStatus.failed ||
+                it.status == DeliveryStatus.unknown,
+          ),
+        );
+      }
+    }
+
+    test('is a status of its own, with the reason', () async {
+      await run(const SendRefused('chat not found'));
+      final now = await rest.get('/api/cron/jobs/${job.id}');
+      expect(now['last_status'], 'delivery_failed');
+      expect(now['last_error'], isNull);
+      expect(now['last_delivery_error'], 'chat not found');
+      expect(now['last_delivery_unverified'], isNull);
+      expect(now['unread_count'], 1);
+      expect(now.object('latest_execution')!['status'], 'completed');
+      expect(now.object('latest_execution')!['delivery_outcome'], 'failed');
+      final runs = await rest.get('/api/cron/jobs/${job.id}/runs');
+      expect(runs.objects('runs').single['execution_outcome'], {
+        'status': 'completed',
+        'delivery_outcome': 'failed',
+      });
+    });
+
+    test('is good again once it has arrived', () async {
+      await run(const SendRefused('chat not found'));
+      messenger.onSend = (_, _) async => const SendSucceeded(['1']);
+      await rest.phone.runtime.cron.sendAgain(job.id);
+      await rest.phone.until(() => rest.phone.runtime.deliveries.open.isEmpty);
+      final now = await rest.get('/api/cron/jobs/${job.id}');
+      expect(now['last_status'], 'ok');
+      expect(now['last_delivery_error'], isNull);
+      expect(now['unread_count'], 0);
+    });
+
+    test('is not called refused when nobody knows', () async {
+      await run(const SendUncertain('The messenger did not answer.'));
+      final now = await rest.get('/api/cron/jobs/${job.id}');
+      expect(now['last_status'], 'ok');
+      expect(now['last_delivery_error'], isNull);
+      expect(now['last_delivery_unverified'], ['telegram:7']);
+      expect(now['unread_count'], 0);
+    });
+  });
 }

@@ -5,7 +5,7 @@ import 'run_report.dart';
 /// The last runs of one routine and what the latest of them brought, fetched
 /// once for all parts of its page.
 final class LastRuns {
-  (String, DateTime?, RoutineResult?, int)? _about;
+  Object? _about;
   int _revision = 0;
   Future<List<RoutineRun>>? _runs;
   Future<LatestRun?>? _latest;
@@ -14,8 +14,13 @@ final class LastRuns {
   void forget() => _revision++;
 
   /// Another one whenever there may be something new about [routine].
-  Object about(Routine routine) =>
-      (routine.id, routine.lastRunAt, routine.lastResult, _revision);
+  Object about(Routine routine) => (
+    routine.id,
+    routine.lastRunAt,
+    routine.lastResult,
+    routine.isResultWaiting,
+    _revision,
+  );
 
   Future<List<RoutineRun>> of(Machine machine, Routine routine) {
     _renew(routine);
@@ -44,12 +49,7 @@ final class LastRuns {
   }
 
   void _renew(Routine routine) {
-    final about = (
-      routine.id,
-      routine.lastRunAt,
-      routine.lastResult,
-      _revision,
-    );
+    final about = this.about(routine);
     if (about == _about) return;
     _about = about;
     _runs = _latest = null;

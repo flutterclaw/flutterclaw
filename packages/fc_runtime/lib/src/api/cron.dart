@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:meta/meta.dart';
 
+import 'channel.dart';
 import 'cron_trigger.dart';
 import 'energy.dart';
 import 'prompt.dart';
@@ -343,4 +344,22 @@ final class CronRun {
 
   /// See `CronJob.unreadCount`.
   final bool isUnread;
+}
+
+/// That the messenger for the answer of a run does not have it, or that nobody
+/// knows. The work itself is done.
+final class UnsentAnswer {
+  const UnsentAnswer({
+    required this.channel,
+    required this.status,
+    this.reason,
+  });
+
+  final String channel;
+
+  /// `failed`, `unknown`, or `pending` while it waits for the messenger.
+  final DeliveryStatus status;
+  final String? reason;
+
+  bool get hasFailed => status == DeliveryStatus.failed;
 }

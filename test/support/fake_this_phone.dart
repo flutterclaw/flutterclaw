@@ -757,6 +757,10 @@ final class FakePhoneAgents implements PhoneAgents {
   }
 
   @override
+  Future<void> sendResultAgain(String routineId) =>
+      _calls.check('send the result of $routineId again');
+
+  @override
   Future<ApprovalRule> allowSiteInRoutine(String routineId, String site) =>
       allowInRoutine(
         routineId,

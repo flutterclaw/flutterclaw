@@ -659,6 +659,23 @@ ORDER BY $_order''',
     return id;
   }
 
+  /// What [noteDelivery] has noted at the last answer in [sessionId] after
+  /// [since] that its messenger does not have. Null when there is none.
+  JsonMap? undelivered(
+    String sessionId, {
+    required DateTime since,
+  }) => tryDecodeJsonObject(
+    _db
+        .selectOne(
+          "SELECT json_extract(display_metadata, '\$.$deliveryKey') AS fate "
+          'FROM messages WHERE session_id = ? AND timestamp >= ? '
+          "AND role = 'assistant' AND fate IS NOT NULL "
+          'ORDER BY $_order DESC LIMIT 1',
+          [sessionId, since.epochSeconds],
+        )
+        ?.strOrNull('fate'),
+  );
+
   /// Stops sending the media of a message to the model.
   void omitMedia(int id) =>
       _db.run('UPDATE messages SET api_media = 0 WHERE id = ?', [id]);

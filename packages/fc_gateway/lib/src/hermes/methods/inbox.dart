@@ -71,13 +71,20 @@ int _newestFirst(JsonMap a, JsonMap b) =>
     b.number('delivered_at')!.compareTo(a.number('delivered_at')!);
 
 /// What the routines of the agent left on the phone: their answers, unless a
-/// chat gets them, and every failure.
+/// chat has got them, and every failure.
 Iterable<(CronJob, CronRun, SessionRecord)> _results(HermesCall call) sync* {
-  final ClawRuntime(:cron, :sessions) = call.runtime;
+  final ClawRuntime(:cron, :sessions, :deliveries) = call.runtime;
+  final refused = {
+    for (final delivery in deliveries.open)
+      if (delivery.status == DeliveryStatus.failed &&
+          delivery.admissionId != null)
+        delivery.sessionId,
+  };
   for (final job in cron.jobs(agentId: call.agent.id)) {
     for (final run in cron.runs(job.id, limit: _most)) {
       final isResult = switch (run.status) {
-        'ok' || 'running' => job.deliver == null,
+        'ok' => job.deliver == null || refused.contains(run.sessionId),
+        'running' => job.deliver == null,
         'error' => true,
         _ => false,
       };

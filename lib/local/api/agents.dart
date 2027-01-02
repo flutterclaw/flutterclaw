@@ -177,6 +177,11 @@ abstract interface class PhoneAgents {
   /// something in it that only the agent knows.
   Future<ApprovalRule> allowSiteInRoutine(String routineId, String site);
   Future<void> removeRule(String ruleId);
+
+  /// Sends the last result of the routine [routineId] again to the chat that did
+  /// not take it, without running it. Throws `TroubleKind.notFound` when there is
+  /// none.
+  Future<void> sendResultAgain(String routineId);
 }
 
 /// What an agent remembers in one document.

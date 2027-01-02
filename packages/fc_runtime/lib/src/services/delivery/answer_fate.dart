@@ -30,11 +30,15 @@ final class AnswerFate {
     if (_isOfMessenger(delivery)) {
       _mark(delivery, _kernel.store.sessions.markNotDelivered);
     }
+    if (status == DeliveryStatus.failed) _keepForApp(delivery.sessionId);
   }
 
   void arrived(Delivery delivery) {
     _waiting.remove(delivery.id);
-    _note(delivery, null);
+    if (_note(delivery, null)) {
+      // The result of a routine is read there now.
+      _kernel.store.cron.markSessionRead(delivery.sessionId!);
+    }
     _mark(delivery, _kernel.store.sessions.clearNotDelivered);
   }
 
@@ -58,13 +62,24 @@ final class AnswerFate {
         );
   }
 
-  void _note(Delivery delivery, String? status, [String? reason]) {
+  /// Nobody reads the answer of a routine in the chat that refused it. The run
+  /// that is still being stored sees to this itself, see `recordCronRun`.
+  void _keepForApp(String? sessionId) {
+    final store = _kernel.store;
+    if (sessionId != null &&
+        (store.sessions.find(sessionId)?.isUnread ?? false)) {
+      store.cron.markUnread(sessionId);
+    }
+  }
+
+  /// Returns whether that changed anything.
+  bool _note(Delivery delivery, String? status, [String? reason]) {
     final Delivery(:sessionId, :admissionId) = delivery;
-    if (sessionId == null || admissionId == null) return;
+    if (sessionId == null || admissionId == null) return false;
     final store = _kernel.store;
     final admission = store.admissions.find(admissionId);
     final turnId = store.admissions.turnIdOf(admissionId);
-    if (admission == null || turnId == null) return;
+    if (admission == null || turnId == null) return false;
     final messageId = store.messages.noteDelivery(
       sessionId,
       turnId,
@@ -76,7 +91,7 @@ final class AnswerFate {
               'reason': reason,
             }),
     );
-    if (messageId == null) return;
+    if (messageId == null) return false;
     _kernel.events.emit(
       (cursor) => MessageRevised(
         cursor: cursor,
@@ -89,5 +104,9 @@ final class AnswerFate {
         messageId: messageId,
       ),
     );
+    if (store.cron.jobOf(sessionId) != null) {
+      _kernel.changed(Catalog.cron, agentId: admission.agentId);
+    }
+    return true;
   }
 }

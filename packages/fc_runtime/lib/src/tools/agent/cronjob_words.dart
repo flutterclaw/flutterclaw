@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:fc_core/fc_core.dart';
 
+import '../../api/channel.dart';
 import '../../api/cron.dart';
 import '../../api/tool.dart';
 import '../../kernel/zones.dart';
@@ -229,6 +230,7 @@ const int _shownFinished = 10;
 String cronjobList(
   List<CronJob> jobs, {
   required String? phoneZone,
+  required UnsentAnswer? Function(CronJob job) unsentOf,
   bool whole = false,
 }) {
   DateTime endOf(CronJob job) => job.lastRunAt ?? job.createdAt;
@@ -243,7 +245,12 @@ String cronjobList(
           in jobs
               .where((job) => job.state != CronJobState.completed)
               .followedBy(finished.take(_shownFinished)))
-        _cronjobView(job, phoneZone: phoneZone, whole: whole),
+        _cronjobView(
+          job,
+          phoneZone: phoneZone,
+          whole: whole,
+          unsent: unsentOf(job),
+        ),
     ],
     if (more > 0) 'not_shown': '$more older ones that are finished',
     ..._timesIn(phoneZone),
@@ -252,11 +259,13 @@ String cronjobList(
 
 /// What the model gets to know about [job], with the [whole] task or only its
 /// beginning. [isKnown] says that the model has just written the task itself.
+/// [unsent] is what became of its last answer when its chat does not have it.
 JsonMap _cronjobView(
   CronJob job, {
   required String? phoneZone,
   bool whole = false,
   bool isKnown = false,
+  UnsentAnswer? unsent,
 }) {
   final isLong = job.prompt.length > _shownPrompt;
   String? shown(DateTime? at, [String? zone]) =>
@@ -279,6 +288,7 @@ JsonMap _cronjobView(
     'last_run_at': shown(job.lastRunAt),
     'last_status': job.lastStatus,
     'last_error': job.lastError,
+    'last_delivery': _deliveryView(unsent),
     'deliver': job.deliver == null ? 'local' : addressOf(job.deliver!),
     'repeat': job.repeatLimit,
     'runs': job.runCount,
@@ -292,6 +302,20 @@ String _toldOf(CronJob job, String? phoneZone, {required bool isKnown}) =>
       ..._cronjobView(job, phoneZone: phoneZone, isKnown: isKnown),
       ..._timesIn(phoneZone),
     });
+
+/// The work was good. Said apart from it, so that nobody runs the job again only
+/// to send what is there already.
+JsonMap? _deliveryView(UnsentAnswer? unsent) => unsent == null
+    ? null
+    : withoutNulls({
+        'status': switch (unsent.status) {
+          DeliveryStatus.failed => 'failed: the user has not got this result',
+          DeliveryStatus.unknown => 'unknown: the result may have arrived',
+          _ => 'waiting',
+        },
+        'channel': unsent.channel,
+        'reason': unsent.reason == null ? null : oneLine(unsent.reason!, 200),
+      });
 
 /// What the model hears after [job] was stored. [missing] are tools that its
 /// task needs and that it may not use. [look] tells what the first look found.
@@ -325,7 +349,11 @@ ToolResult cronjobSaved(
 );
 
 /// The last [runs] of a job, as a model reads them.
-ToolResult cronjobRuns(List<CronRun> runs, {required String? phoneZone}) {
+ToolResult cronjobRuns(
+  List<CronRun> runs, {
+  required String? phoneZone,
+  required UnsentAnswer? Function(CronRun run) unsentOf,
+}) {
   final zone = zoneOrUtc(phoneZone);
   return ToolResult(
     text: canonicalJson({
@@ -340,6 +368,7 @@ ToolResult cronjobRuns(List<CronRun> runs, {required String? phoneZone}) {
                 : isoClock(run.endedAt!, zone),
             'summary': run.summary == null ? null : oneLine(run.summary!, 300),
             'error': run.error,
+            'delivery': _deliveryView(unsentOf(run)),
             'session_id': run.sessionId,
           }),
       ],

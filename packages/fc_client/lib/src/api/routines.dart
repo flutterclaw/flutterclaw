@@ -55,6 +55,10 @@ enum RoutineResult {
   ok,
   failed,
 
+  /// It worked, but its result did not reach the chat it was for. To run it
+  /// again would do the work twice.
+  notSent,
+
   /// It was due and did not start.
   skipped,
 
@@ -138,6 +142,7 @@ final class Routine {
     this.lastRunAt,
     this.lastResult,
     this.lastError,
+    this.isResultWaiting = false,
     this.waitingFor,
     this.canEdit = true,
     this.revision,
@@ -174,9 +179,14 @@ final class Routine {
   final DateTime? lastRunAt;
   final RoutineResult? lastResult;
 
-  /// Why the last run failed. A sentence for people from this phone, and what the
-  /// program said from others: lists show the `readableError` of it.
+  /// Why the last run failed, or why its result was not sent. A sentence for
+  /// people from this phone, and what the program said from others: lists show
+  /// the `readableError` of it.
   final String? lastError;
+
+  /// The last result is on its way to its chat, which is not connected, or has
+  /// not taken it at the first try.
+  final bool isResultWaiting;
 
   /// What holds it back although it is due. Null when nothing does, or when the
   /// machine does not say.

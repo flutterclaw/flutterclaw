@@ -206,8 +206,8 @@ final class LocalDeliveries implements DeliveryLedger {
         throw notFound('id', 'No such message.');
       case DeliveryStatus.failed || DeliveryStatus.unknown:
         _kernel.store.deliveries.restart(id, now: _kernel.now);
-        _notices.dismiss(id);
-        _fate.waits(delivery!);
+        _notices.dismiss(delivery!);
+        _fate.waits(delivery);
         _changed(delivery);
         flush();
       case DeliveryStatus.pending ||
@@ -226,7 +226,7 @@ final class LocalDeliveries implements DeliveryLedger {
     for (final sending in _active.values) {
       if (sending.id == id) sending.cancel.cancel('discarded');
     }
-    _notices.dismiss(id);
+    _notices.dismiss(delivery);
     _changed(delivery);
     flush();
   }
@@ -361,6 +361,7 @@ final class LocalDeliveries implements DeliveryLedger {
           externalIds: externalIds,
         );
         _fate.arrived(current);
+        _notices.arrived(current);
         _awaited.remove(current.id)?.complete(store.find(current.id));
       case SendRefused(:final reason):
         _fail(current, DeliveryStatus.failed, reason);
