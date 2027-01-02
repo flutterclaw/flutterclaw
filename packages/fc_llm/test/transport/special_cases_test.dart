@@ -226,6 +226,87 @@ void main() {
     });
   });
 
+  group('a call that the output limit cut in half is only named', () {
+    void expectCut(Outcome outcome) {
+      expect(outcome.errors, isEmpty);
+      expect(outcome.completed.finish, LlmFinish.length);
+      expect(outcome.completed.message.toolCalls, isEmpty);
+      expect(outcome.completed.cutCalls, ['read_file']);
+    }
+
+    test('chat completions', () async {
+      expectCut(
+        await events(WireFormat.openAiChat, [
+          chatChunk({
+            'tool_calls': [
+              {
+                'index': 0,
+                'id': 'a',
+                'function': {'name': 'read_file', 'arguments': '{"path": "/h'},
+              },
+            ],
+          }),
+          chatChunk({}, finish: 'length'),
+        ]),
+      );
+    });
+
+    test('Claude', () async {
+      expectCut(
+        await events(WireFormat.anthropicMessages, const [
+          {
+            'type': 'message_start',
+            'message': {'id': 'm'},
+          },
+          {
+            'type': 'content_block_start',
+            'index': 0,
+            'content_block': {
+              'type': 'tool_use',
+              'id': 'a',
+              'name': 'read_file',
+              'input': <String, Object?>{},
+            },
+          },
+          {
+            'type': 'content_block_delta',
+            'index': 0,
+            'delta': {'type': 'input_json_delta', 'partial_json': '{"path": "'},
+          },
+          {'type': 'content_block_stop', 'index': 0},
+          {
+            'type': 'message_delta',
+            'delta': {'stop_reason': 'max_tokens'},
+          },
+          {'type': 'message_stop'},
+        ]),
+      );
+    });
+
+    test('Responses', () async {
+      expectCut(
+        await events(WireFormat.openAiResponses, const [
+          {
+            'object': 'response',
+            'id': 'r',
+            'status': 'incomplete',
+            'incomplete_details': {'reason': 'max_output_tokens'},
+            'output': [
+              {
+                'type': 'function_call',
+                'id': 'fc',
+                'call_id': 'a',
+                'name': 'read_file',
+                'arguments': '{"path": "/h',
+                'status': 'incomplete',
+              },
+            ],
+          },
+        ]),
+      );
+    });
+  });
+
   group('Responses', () {
     test('a document in place of a stream can be cut or failed too', () async {
       Future<Outcome> whole(JsonMap json) =>

@@ -426,6 +426,80 @@ void main() {
       expect(tool.calls, isEmpty);
       expect(engine.lastMessages.last, 'user: ${Nudge.cutToolCall(['read'])}');
     });
+
+    const half = ToolCallPart(
+      id: 'a',
+      name: 'write_file',
+      argumentsJson: '{"path": "book.md", "content": "Chapter',
+    );
+
+    for (final said in ['', 'I write the book now.']) {
+      test('the model hears that its call was too large, after '
+          '"$said"', () async {
+        final tool = FakeTool('write_file');
+        final engine = TestEngine(
+          tools: [tool],
+          llm: FakeLlm(
+            replies: [
+              FakeLlm.cut(said, calls: const [half]),
+              FakeLlm.callTool('write_file', {'path': 'book.md'}),
+              FakeLlm.say('Written.'),
+            ],
+          ),
+        );
+        final session = await engine.newSession();
+        final end = await engine.ask(session.id, 'Write the book');
+        expect(end.status, TurnStatus.complete);
+        expect(end.text, 'Written.');
+        expect(tool.calls, hasLength(1));
+        expect(
+          messagesOf(engine.llm.requests[1]).last,
+          'user: ${Nudge.cutToolCall(['write_file'])}',
+        );
+      });
+
+      test('a call that is always too large is an honest failure, after '
+          '"$said"', () async {
+        final tool = FakeTool('write_file');
+        final engine = TestEngine(
+          tools: [tool],
+          llm: FakeLlm(fallback: FakeLlm.cut(said, calls: const [half])),
+        );
+        final session = await engine.newSession();
+        final end = await engine.ask(session.id, 'Write the book');
+        expect(end.status, TurnStatus.error);
+        expect(end.failure!.message, contains('longer than its output limit'));
+        expect(
+          modelTrouble(end.failure!, const Phrases()),
+          startsWith('The last step was not done'),
+        );
+        expect(end.text, said);
+        expect(engine.llm.requests, hasLength(5));
+        expect(tool.calls, isEmpty);
+      });
+    }
+
+    test('another model may write the call that was always cut', () async {
+      const other = ModelRef('other', 'model');
+      final tool = FakeTool('write_file');
+      final engine = TestEngine(
+        tools: [tool],
+        llm: FakeLlm(
+          fallback: (request) => request.models.first != other
+              ? FakeLlm.cut('Here it comes.', calls: const [half])(request)
+              : tool.calls.isEmpty
+              ? FakeLlm.callTool('write_file', {'path': 'book.md'})(request)
+              : FakeLlm.say('Written.')(request),
+        ),
+      );
+      engine.models.defaultFallbacks = const [other];
+      final session = await engine.newSession();
+      final end = await engine.ask(session.id, 'Write the book');
+      expect(end.status, TurnStatus.complete);
+      expect(end.text, 'Written.');
+      expect(tool.calls, hasLength(1));
+      expect(engine.llm.requests, hasLength(7));
+    });
   });
 
   group('an empty answer', () {

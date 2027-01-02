@@ -126,13 +126,17 @@ final class AssistantDraft {
     bool lostCall = false,
   }) {
     start();
+    final cutCalls = <String>[];
     if (finish == LlmFinish.length) {
       // The limit cut a call in half: it can neither run nor stay in history.
-      slots.removeWhere(
-        (slot) =>
-            slot is ToolSlot &&
-            tryDecodeJsonObject('${slot.arguments}') == null,
-      );
+      slots.removeWhere((slot) {
+        if (slot is! ToolSlot ||
+            tryDecodeJsonObject('${slot.arguments}') != null) {
+          return false;
+        }
+        if (slot.name.isNotEmpty) cutCalls.add(slot.name);
+        return true;
+      });
     }
     final parts = <ContentPart>[];
     final items = <JsonMap>[];
@@ -183,6 +187,7 @@ final class AssistantDraft {
       model: _model,
       reasoning: '$_reasoning',
       fillsWindow: _fillsWindow,
+      cutCalls: List.unmodifiable(cutCalls),
     );
   }
 }

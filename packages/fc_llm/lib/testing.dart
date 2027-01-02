@@ -115,18 +115,36 @@ final class FakeLlm with ScriptedLive implements LlmBackend {
   };
 
   /// An answer that ends at the output limit, or because the window is full.
-  static ScriptedReply cut(String text, {bool fillsWindow = false}) =>
-      (request) async* {
-        yield LlmStarted(request.models.first);
-        if (text.isNotEmpty) yield TextDelta(text);
-        yield LlmCompleted(
-          message: LlmMessage.assistant(text),
-          finish: LlmFinish.length,
-          usage: const LlmUsage(input: 10, output: 5, calls: 1),
-          model: request.models.first,
-          fillsWindow: fillsWindow,
-        );
-      };
+  /// Like a decoder, it only names the [calls] that cannot be read.
+  static ScriptedReply cut(
+    String text, {
+    List<ToolCallPart> calls = const [],
+    bool fillsWindow = false,
+  }) => (request) async* {
+    yield LlmStarted(request.models.first);
+    if (text.isNotEmpty) yield TextDelta(text);
+    final whole = <ToolCallPart>[];
+    final halves = <String>[];
+    for (final (index, call) in calls.indexed) {
+      yield ToolCallStarted(index, call.name);
+      if (tryDecodeJsonObject(call.argumentsJson) == null) {
+        halves.add(call.name);
+      } else {
+        whole.add(call);
+      }
+    }
+    yield LlmCompleted(
+      message: LlmMessage(LlmRole.assistant, [
+        if (text.isNotEmpty) TextPart(text),
+        ...whole,
+      ]),
+      finish: LlmFinish.length,
+      usage: const LlmUsage(input: 10, output: 5, calls: 1),
+      model: request.models.first,
+      fillsWindow: fillsWindow,
+      cutCalls: halves,
+    );
+  };
 
   /// Calls one tool with [arguments].
   static ScriptedReply callTool(

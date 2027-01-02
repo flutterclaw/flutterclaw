@@ -77,6 +77,7 @@ final class ModelStep {
   late final RefusedFiles _files = RefusedFiles(_turn);
 
   int _continuations = 0;
+  int _cutCallAnswers = 0;
   int _unreadableAnswers = 0;
   int _thinkingNudges = 0;
   int _emptyAnswers = 0;
@@ -292,7 +293,8 @@ final class ModelStep {
     }
     if (_isLastCall) return _lastAnswer(result);
     if (answer.finish == LlmFinish.length) {
-      if (calls.isNotEmpty) return _cutCalls(result, calls);
+      final cut = [for (final call in calls) call.name, ...answer.cutCalls];
+      if (cut.isNotEmpty) return _cutCalls(result, cut);
       if (result.came.trim().isNotEmpty) return _cutText(result);
     }
     if (calls.isNotEmpty) {
@@ -409,9 +411,10 @@ final class ModelStep {
   }
 
   /// A call that was cut off never runs, not even when its arguments happen to
-  /// be readable.
-  Step _cutCalls(CallDone result, List<ToolCallPart> calls) {
-    if (_continuations >= _maxContinuations) {
+  /// be readable. The model hears that it was too large for the output limit.
+  Future<Step> _cutCalls(CallDone result, List<String> names) async {
+    final isGivenUp = _cutCallAnswers >= _maxContinuations;
+    if (isGivenUp && _turn.models.length < 2) {
       _turn.limit = TurnLimit.output;
       _rows.bookOnly(result);
       throw const TurnFailure(
@@ -419,15 +422,34 @@ final class ModelStep {
           LlmFailure.incompleteResponse,
           'The model kept writing tool calls that are longer than its output '
           'limit.',
+          code: cutCallCode,
         ),
       );
     }
-    _continuations++;
-    _rows.closeAndAsk(
-      result,
-      Nudge.cutToolCall([for (final call in calls) call.name]),
-    );
+    _cutCallAnswers++;
+    _rows.closeAndAsk(result, Nudge.cutToolCall(names));
+    if (isGivenUp) {
+      _handOver();
+    } else if (result.answer.fillsWindow) {
+      await _makeRoom();
+    }
     return const StepAgain();
+  }
+
+  /// Goes on with the next model the user chose, and never comes back to this
+  /// one: it answers, though with nothing of use, and would do so for ever.
+  void _handOver() {
+    final turn = _turn;
+    final useless = turn.models.first;
+    turn
+      ..switchModel(useless, turn.models[1], LlmFailure.incompleteResponse)
+      ..models.remove(useless);
+    turn.feed.status(
+      'fallback',
+      turn.kernel.say('Continuing with {model}', {
+        'model': turn.models.first.model,
+      }),
+    );
   }
 
   static bool _isReadable(ToolCallPart call) =>
@@ -470,6 +492,7 @@ final class ModelStep {
   Step _runCalls(CallDone result, List<ToolCallPart> original) {
     final calls = _rows.addCalls(result, original);
     _continuations = 0;
+    _cutCallAnswers = 0;
     _unreadableAnswers = 0;
     _thinkingNudges = 0;
     _emptyAnswers = 0;
@@ -518,17 +541,7 @@ final class ModelStep {
       return const StepAgain();
     }
     if (turn.models.length > 1) {
-      final silent = turn.models.first;
-      turn
-        ..switchModel(silent, turn.models[1], LlmFailure.incompleteResponse)
-        // It answers, though with nothing, and would do so for ever.
-        ..models.remove(silent);
-      turn.feed.status(
-        'fallback',
-        _turn.kernel.say('Continuing with {model}', {
-          'model': turn.models.first.model,
-        }),
-      );
+      _handOver();
       return const StepAgain();
     }
     throw TurnFailure(

@@ -83,6 +83,7 @@ final class LlmCompleted extends LlmEvent {
     required this.model,
     this.reasoning = '',
     this.fillsWindow = false,
+    this.cutCalls = const [],
   });
 
   /// The complete assistant message, tool calls and [ReplayState] included.
@@ -98,4 +99,8 @@ final class LlmCompleted extends LlmEvent {
   /// Whether the answer was cut because the context window is full. Asking for
   /// the rest makes sense only after the conversation was shortened.
   final bool fillsWindow;
+
+  /// Names of the tools whose call the output limit cut in half. Such a call
+  /// is not in [message], because it can neither run nor stay in the history.
+  final List<String> cutCalls;
 }
