@@ -114,6 +114,9 @@ final class HermesChatHandle implements ChatHandle {
   Future<void> setModel(ModelOption model) => _settings.setModel(model);
 
   @override
+  void keepModel() => _settings.keepModel();
+
+  @override
   Future<void> setEffort(String effort) => _settings.setEffort(effort);
 
   @override

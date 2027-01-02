@@ -78,6 +78,12 @@ void main() {
     expect(consents(), isEmpty, reason: 'the usual model');
   });
 
+  test('is asked about again after a no', () async {
+    await expectLater(chat.setModel(learns), asks(learns.question!));
+    chat.keepModel();
+    await expectLater(chat.setModel(learns), asks(learns.question!));
+  });
+
   test('is not asked about twice', () async {
     serverAsks(learns.question!);
     await expectLater(chat.setModel(learns), asks(learns.question!));

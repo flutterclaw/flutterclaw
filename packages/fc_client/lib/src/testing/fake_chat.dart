@@ -260,6 +260,9 @@ final class FakeChat extends _FakeChatSheet
   }
 
   @override
+  void keepModel() => _check('keepModel');
+
+  @override
   Future<void> setEffort(String effort) async {
     _check('setEffort $effort');
     update(effort: effort);

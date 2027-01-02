@@ -1,6 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_hermes/fc_hermes.dart';
 
+import '../../api/chat_handle.dart';
 import '../../api/models.dart';
 import '../../api/timeline.dart';
 import '../../api/trouble.dart';
@@ -52,6 +53,9 @@ final class ChatSettings {
       throw ChatChoices.askFirst(question);
     }
   }
+
+  /// See [ChatHandle.keepModel].
+  void keepModel() => _asked = null;
 
   Future<void> setEffort(String effort) async {
     if (_chat.ref.isUnborn) {

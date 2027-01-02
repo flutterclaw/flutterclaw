@@ -264,7 +264,14 @@ abstract interface class ChatHandle {
     Map<String, List<String>>? answers,
   );
 
+  /// Gives the chat another model. Throws a [Trouble] with a question if the user
+  /// has to agree first. The same model once more then means yes, unless
+  /// [keepModel] came between.
   Future<void> setModel(ModelOption model);
+
+  /// The user said no to the question of [setModel], or never saw it. The next
+  /// choice of that model asks again.
+  void keepModel();
 
   Future<void> setEffort(String effort);
 

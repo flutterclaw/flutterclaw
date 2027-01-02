@@ -22,17 +22,28 @@ Future<bool> changeModel(
   } on Trouble catch (trouble) {
     final question = trouble.question;
     if (question == null) rethrow;
-    if (!page.mounted) return false;
-    final words = page.words;
-    final isAgreed = await showFcConfirm(
-      page,
-      title: words.chatModelAsk(model.name),
-      message: question.trim().isEmpty ? null : words.revealed(question),
-      confirm: words.chatModelUse,
-    );
-    if (!isAgreed) return false;
+    final isAgreed =
+        page.mounted && await _agrees(page, model, question: question);
+    if (!isAgreed) {
+      chat.keepModel();
+      return false;
+    }
     // The same once more means yes.
     await chat.setModel(model);
   }
   return true;
+}
+
+Future<bool> _agrees(
+  BuildContext page,
+  ModelOption model, {
+  required String question,
+}) {
+  final words = page.words;
+  return showFcConfirm(
+    page,
+    title: words.chatModelAsk(model.name),
+    message: question.trim().isEmpty ? null : words.revealed(question),
+    confirm: words.chatModelUse,
+  );
 }

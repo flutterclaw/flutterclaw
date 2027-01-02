@@ -136,6 +136,10 @@ base mixin _ChatActions on _ChatSessionBase implements ChatHandle {
   @override
   Future<void> setModel(ModelOption model) => _choose(model: model.id);
 
+  /// An OpenClaw server takes every model without a question.
+  @override
+  void keepModel() {}
+
   @override
   Future<void> setEffort(String effort) => _choose(effort: effort);
 

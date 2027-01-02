@@ -253,6 +253,7 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(changes(), 1);
+    expect(chat.calls.last, 'keepModel', reason: 'a no is not half a yes');
     await choose();
     await tester.tap(find.text('Use this model'));
     await tester.pumpAndSettle();
