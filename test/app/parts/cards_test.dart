@@ -367,6 +367,31 @@ void main() {
     });
   }
 
+  testWidgets('a question hears that somebody answers it', (tester) async {
+    final mac = _mac();
+    const question = QuestionAsk(
+      id: 'q',
+      chat: _chat,
+      questions: [
+        Question(
+          id: 'when',
+          text: 'When?',
+          allowsSeveral: true,
+          choices: [QuestionChoice(value: 'Monday')],
+        ),
+        Question(id: 'where', text: 'Where to?'),
+      ],
+    );
+    await TestApp(others: [mac])
+        .pump(tester, home: _page(const [AskCard(question)]));
+    expect(mac.filledIn, isEmpty);
+    await tester.tap(find.text('Monday'));
+    expect(mac.filledIn, [question]);
+    await tester.enterText(find.byType(EditableText), 'Ro');
+    expect(mac.filledIn, [question, question]);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('what nobody knows is not made up', (tester) async {
     final app = TestApp(others: [_mac()]);
     const question = QuestionAsk(

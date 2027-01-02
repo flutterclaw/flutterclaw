@@ -17,6 +17,8 @@ mixin _ChatsAndAsks {
 
   AskState? fateOf(Ask ask) => _asks.fateOf(ask);
 
+  void answering(QuestionAsk ask) => _asks.answering(ask);
+
   Future<AskOutcome> answer(
     QuestionAsk ask,
     Map<String, List<String>>? answers,

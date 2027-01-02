@@ -28,6 +28,7 @@ class FcQuestionCard extends StatefulWidget {
     required this.onAnswer,
     this.title,
     this.onSkip,
+    this.onInput,
     this.state = const FcDecision.waiting(),
     this.answers = const {},
     this.expiresAt,
@@ -51,6 +52,9 @@ class FcQuestionCard extends StatefulWidget {
 
   /// Lets the agent go on without an answer.
   final VoidCallback? onSkip;
+
+  /// Something was chosen or typed that is not sent yet.
+  final VoidCallback? onInput;
 
   final FcDecision state;
 
@@ -128,6 +132,7 @@ class _FcQuestionCardState extends State<FcQuestionCard> {
       setState(() {
         if (!draft.options.remove(option.id)) draft.options.add(option.id);
       });
+      widget.onInput?.call();
       return;
     }
     setState(() {
@@ -136,7 +141,9 @@ class _FcQuestionCardState extends State<FcQuestionCard> {
         ..options.clear()
         ..options.add(option.id);
     });
-    _isOne ? _send() : FcHaptics.selection();
+    if (_isOne) return _send();
+    FcHaptics.selection();
+    widget.onInput?.call();
   }
 
   void _toggleOther(FcQuestion question) {
@@ -146,6 +153,7 @@ class _FcQuestionCardState extends State<FcQuestionCard> {
       draft.typing = !draft.typing;
       if (draft.typing && !question.multiple) draft.options.clear();
     });
+    widget.onInput?.call();
   }
 
   void _send() {
@@ -291,7 +299,10 @@ class _FcQuestionCardState extends State<FcQuestionCard> {
                       enabled: enabled,
                       autofocus:
                           question.options.isNotEmpty && draft.text.isEmpty,
-                      onChanged: (text) => setState(() => draft.text = text),
+                      onChanged: (text) {
+                        setState(() => draft.text = text);
+                        widget.onInput?.call();
+                      },
                       onSubmitted: () {
                         if (_isOne && enabled && !draft.answer.isEmpty) _send();
                       },

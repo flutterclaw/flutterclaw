@@ -218,6 +218,63 @@ void main() {
     });
   });
 
+  group('somebody who fills in the card of a question', () {
+    late Rig rig;
+    late ManualClock clock;
+    late QuestionAsk ask;
+
+    setUp(() async {
+      final server = waiting();
+      server.prompts['s1'] = [
+        {
+          'kind': 'clarify',
+          'prompt_id': 'q1',
+          'questions': [
+            {'qid': 'where', 'question': 'Where to?'},
+          ],
+        },
+      ];
+      clock = ManualClock();
+      rig = Rig(server: server, clock: clock);
+      await rig.connect();
+      await until(() => rig.machine.asks.value.isNotEmpty);
+      ask = rig.machine.asks.value.single as QuestionAsk;
+    });
+
+    List<JsonMap> told() => rig.server.paramsOf('clarify.activity');
+
+    test('is not interrupted, which the server hears now and then', () async {
+      for (var key = 0; key < 40; key++) {
+        rig.machine.answering(ask);
+        clock.advance(const Duration(seconds: 1));
+      }
+      await settle();
+      expect(told(), hasLength(3));
+      expect(told().first, {'session_id': 's1', 'request_id': 'q1'});
+
+      clock.advance(const Duration(minutes: 5));
+      await settle();
+      expect(told(), hasLength(3), reason: 'nobody types');
+    });
+
+    test('does not notice that an older server refuses that', () async {
+      rig.server.methods['clarify.activity'] = (_) =>
+          throw const RpcError(-32601, 'Method not found');
+      rig.machine.answering(ask);
+      await settle();
+      expect(told(), hasLength(1));
+      expect(rig.machine.asks.value, [ask]);
+
+      rig.server.isAway = true;
+      await rig.server.drop();
+      await until(() => rig.server.dials > 1);
+      clock.advance(const Duration(minutes: 1));
+      rig.machine.answering(ask);
+      await settle();
+      expect(told(), hasLength(1));
+    });
+  });
+
   test('a chat that stops waiting takes its request away', () async {
     final rig = Rig(server: waiting());
     await arrived(rig);

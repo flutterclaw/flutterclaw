@@ -361,6 +361,14 @@ final class HermesPrompts {
     return remaining;
   }
 
+  /// Tells the server that somebody fills in the card of [prompt], so that it
+  /// does not go on without an answer meanwhile. Older servers do not know it.
+  Future<void> reportActivity(ClarifyPrompt prompt) => _connection.callSession(
+    'clarify.activity',
+    prompt.sessionId,
+    build: (_) => {'request_id': prompt.requestId ?? prompt.promptId},
+  );
+
   /// Approvals that wait in a session, for a client that joins late.
   Future<List<ApprovalPrompt>> pendingApprovals(String sessionId) async {
     final answer = await _connection.callSession('approval.pending', sessionId);

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fc_client/src/api/machine.dart';
 import 'package:fc_client/src/hermes/hermes_machine.dart';
 import 'package:fc_client/src/ports/managed_machine.dart';
+import 'package:fc_core/fc_core.dart';
 import 'package:test/test.dart';
 
 import 'fake_hermes.dart';
@@ -10,9 +11,11 @@ import 'fake_ports.dart';
 
 /// The machine of a phone talking to a [FakeHermes], all in memory.
 final class Rig {
-  Rig({FakeHermes? server}) : server = server ?? FakeHermes();
+  Rig({FakeHermes? server, this.clock = const SystemClock()})
+    : server = server ?? FakeHermes();
 
   final FakeHermes server;
+  final Clock clock;
   final FakeKeys keys = FakeKeys();
   final FakeMemory memory = FakeMemory();
   final FakeOutbox outbox = FakeOutbox();
@@ -38,6 +41,7 @@ final class Rig {
     context,
     dial: server.dial,
     requester: server,
+    clock: clock,
   );
 
   /// Wakes the machine and waits until everything that follows a connection

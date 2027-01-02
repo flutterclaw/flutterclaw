@@ -132,6 +132,9 @@ final class OpenClawMachine implements ManagedMachine {
   AskState? fateOf(Ask ask) => _asks.fateOf(ask);
 
   @override
+  void answering(QuestionAsk ask) {}
+
+  @override
   Future<AskOutcome> answer(
     QuestionAsk ask,
     Map<String, List<String>>? answers,

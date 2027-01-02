@@ -385,6 +385,7 @@ class _AskCardState extends ConsumerState<AskCard> {
         }),
       ),
       onSkip: () => _answer(FcDecision.deny, () => machine.answer(ask, null)),
+      onInput: () => machine.answering(ask),
     );
   }
 

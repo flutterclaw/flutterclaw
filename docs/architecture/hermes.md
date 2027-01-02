@@ -247,7 +247,8 @@ its words will be. This is how the app makes one chat of them. The code is in
   goes there, once. The others, and whoever comes later, have a line in the old chat that leads to it.
 - **What a Hermes server asks.** A paid job (`spend`), a folder (`access`) and changes of files (`edit`, `edit_changes`) have cards
   of their own kind; the changes are shown as a diff that our code makes. The `title` of a question stands among the words of
-  the machine and is never the title of the card.
+  the machine and is never the title of the card. While somebody fills in a card, the app says so with `clarify.activity`, at
+  most every 15 seconds and only when a key is pressed or something is chosen.
 - **Files.** A client sees the workspace of an agent as `/workspace` and everything else of
   the app below `/phone`, in what the socket sends and over REST in chats and routines.
   `/api/fs` and `/api/files` serve the workspace under that name.

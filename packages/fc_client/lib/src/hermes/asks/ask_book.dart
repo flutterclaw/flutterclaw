@@ -11,6 +11,7 @@ import '../../api/timeline.dart';
 import '../../asks/given_answers.dart';
 import '../line.dart';
 import '../session_leases.dart';
+import 'ask_activity.dart';
 import 'ask_fates.dart';
 import 'ask_values.dart';
 
@@ -28,7 +29,8 @@ final class AskBook {
     required this._onSessionsChanged,
     Clock clock = const SystemClock(),
   }) : given = GivenAnswers(clock),
-       _fates = AskFates(clock) {
+       _fates = AskFates(clock),
+       _activity = AskActivity(_line, clock) {
     _frames = _line.connection.frames.listen(_receive);
     _requests = _line.connection.serverRequests.listen(_receiveRequest);
     _line.connection.openServerRequests.forEach(_receiveRequest);
@@ -49,6 +51,7 @@ final class AskBook {
   final GivenAnswers given;
 
   final AskFates _fates;
+  final AskActivity _activity;
   final Map<String, _Entry> _entries = {};
 
   /// Sessions the server reports as waiting, by profile.
@@ -141,6 +144,12 @@ final class AskBook {
       }
       return AskOutcome.tooLate;
     });
+  }
+
+  void answering(QuestionAsk ask) {
+    if (_entries[ask.id]?.prompt case final hermes.ClarifyPrompt prompt) {
+      _activity.report(prompt);
+    }
   }
 
   Future<AskOutcome> answer(

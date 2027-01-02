@@ -243,6 +243,12 @@ final class FakeMachine implements Machine {
     return isOpen ? AskOutcome.accepted : AskOutcome.tooLate;
   }
 
+  /// The questions that the user was filling in, once for each key.
+  final List<QuestionAsk> filledIn = [];
+
+  @override
+  void answering(QuestionAsk ask) => filledIn.add(ask);
+
   @override
   Future<AskOutcome> answer(
     QuestionAsk ask,

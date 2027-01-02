@@ -223,6 +223,10 @@ abstract interface class Machine {
   /// is dangerous.
   Future<AskOutcome> decide(ApprovalAsk ask, ApprovalChoice choice);
 
+  /// The user fills in [ask]: call this at every key and every choice. Some
+  /// machines then wait longer for the answer.
+  void answering(QuestionAsk ask);
+
   /// Answers a [QuestionAsk] with one or more values per question. Null means
   /// that the user would rather write something else.
   Future<AskOutcome> answer(
