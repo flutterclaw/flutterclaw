@@ -203,6 +203,12 @@ void main() {
     expect(watch.elapsed, lessThan(const Duration(seconds: 30)));
   });
 
+  test('a file full of variables is done soon as well', () {
+    final watch = Stopwatch()..start();
+    found('curl ${r'$' * 2000}\n' * 500, file: 'scripts/a.sh');
+    expect(watch.elapsed, lessThan(const Duration(seconds: 10)));
+  });
+
   test('every finding has a sentence of its own', () {
     for (final threat in [
       'opens_tunnel',

@@ -239,7 +239,9 @@ final List<_Pattern> _patterns = [
     ThreatScope.basic,
     // Not past the next command, or a file full of them would take very long.
     '(?:curl|wget)\\s(?:(?!(?:curl|wget)\\s)[^\\n]){0,2048}'
-        '\\\$(?<!$_signIn)$_secretVariable',
+        // First whether it is one at all: looking back from each dollar sign
+        // takes long in a file full of them.
+        '\\\$(?=$_secretVariable)(?<!$_signIn)',
   ),
   _Pattern(
     'read_secrets',
