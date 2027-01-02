@@ -23,6 +23,7 @@ final class SessionStream {
     this._body,
     this._run, {
     required this._runtime,
+    required this._room,
     required this._clock,
     required this._sessionId,
     required this._canApprove,
@@ -40,6 +41,9 @@ final class SessionStream {
   final SseBody _body;
   final Run _run;
   final ClawRuntime _runtime;
+
+  /// For pictures, see [roomForPictures].
+  final int _room;
   final Clock _clock;
   final String _sessionId;
   final bool _canApprove;
@@ -59,7 +63,10 @@ final class SessionStream {
       'message': {'id': _messageId, 'role': 'assistant'},
     });
     turn.listen(_on);
-    turn.result.then(_end);
+    turn.result.then(
+      (result) async =>
+          _end(result, await showFiles(_runtime, result.media, room: _room)),
+    );
   }
 
   void _on(RuntimeEvent event) {
@@ -119,9 +126,9 @@ final class SessionStream {
     _text.seal();
   }
 
-  void _end(TurnResult result) {
+  /// [files] is what the answer says about its files.
+  void _end(TurnResult result, String files) {
     _seal();
-    final files = fileLines(_runtime, result.media);
     if (files.isNotEmpty) {
       _send('assistant.delta', {
         'message_id': _messageId,

@@ -160,6 +160,7 @@ final class ResponseRoutes {
           createdAt: createdAt,
           model: model,
           runtime: _runtime,
+          room: roomForPictures(call, copies: 4),
         ).follow(turn).then((end) => keep(end.$1, end.$2.text)),
       );
       unawaited(
@@ -171,22 +172,30 @@ final class ResponseRoutes {
     }
     final result = await turn.result;
     final scrub = PathScrubber(_runtime);
-    final text = result.text.isEmpty && !result.isOk
-        ? turnErrorText(result)
-        : replyText(result, scrub, files: fileLines(_runtime, result.media));
-    final response = responseBody(
+    final tools = toolItems(turnMessages(_runtime, turn.admission), scrub);
+    JsonMap envelope(String files) => responseBody(
       id: responseId,
       status: responseStatus(result),
       createdAt: createdAt,
       model: model.after(result),
       output: [
-        ...toolItems(turnMessages(_runtime, turn.admission), scrub),
-        messageItem(text),
+        ...tools,
+        messageItem(
+          result.text.isEmpty && !result.isOk
+              ? turnErrorText(result)
+              : replyText(result, scrub, files: files),
+        ),
       ],
       result: result,
     );
-    keep(response, result.text);
-    return HttpReply.json(response, headers: answerHeaders);
+    // The latest hundred are kept, and pictures would fill the phone.
+    keep(envelope(fileLines(_runtime, result.media)), result.text);
+    final files = await showFiles(
+      _runtime,
+      result.media,
+      room: roomForPictures(call),
+    );
+    return HttpReply.json(envelope(files), headers: answerHeaders);
   }
 
   /// The session a response continues: that of the previous response while

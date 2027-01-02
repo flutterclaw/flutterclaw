@@ -31,7 +31,8 @@ String? filesForProgram(Kernel kernel, ToolContext context) {
   final session = context.sessionId;
   return session != null &&
           kernel.store.sessions.find(session)?.source == SessionSource.api
-      ? 'The program that asked gets only the name with your answer. The '
-            'file itself stays in this chat on the phone.'
+      ? 'The program that asked gets small pictures with your answer. Of any '
+            'other file it gets only the name: the file stays in this chat on '
+            'the phone. Do not write where files are stored.'
       : null;
 }

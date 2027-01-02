@@ -4,6 +4,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
 import '../context.dart';
+import 'answer_files.dart';
 import 'api_call.dart';
 import 'api_error.dart';
 import 'api_routes.dart';
@@ -181,6 +182,8 @@ final class RunRoutes {
       run,
       log,
       runtime: _runtime,
+      // The log of a run keeps 1 MB of events.
+      room: roomForPictures(call, copies: 6),
       clock: _context.clock,
       canApprove: call.by.canApprove,
     ).follow(run.turn!);

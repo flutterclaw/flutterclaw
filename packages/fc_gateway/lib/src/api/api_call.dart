@@ -37,6 +37,10 @@ final class ApiCall {
   /// Another agent, which sees only what it started and never approves.
   bool get isPeer => by.surface == Surface.peer;
 
+  /// How long the body was that [body] has read.
+  int get bodyBytes => _bodyBytes;
+  int _bodyBytes = 0;
+
   String arg(String name) => args[name] ?? '';
 
   /// The body as a JSON object.
@@ -50,6 +54,7 @@ final class ApiCall {
     } on BodyTooLarge {
       throw ApiError.tooLarge;
     }
+    _bodyBytes = bytes.length;
     if (isOptional && bytes.isEmpty) return const {};
     final Object? value;
     try {

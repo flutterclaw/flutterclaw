@@ -20,6 +20,7 @@ final class CompletionStream {
     this._frames,
     this._run, {
     required this._runtime,
+    required this._room,
     required this._clock,
     required this._canApprove,
   }) : _scrub = PathScrubber(_runtime) {
@@ -35,6 +36,9 @@ final class CompletionStream {
   final CompletionFrames _frames;
   final Run _run;
   final ClawRuntime _runtime;
+
+  /// For pictures, see [roomForPictures].
+  final int _room;
   final Clock _clock;
   final bool _canApprove;
   final PathScrubber _scrub;
@@ -44,7 +48,10 @@ final class CompletionStream {
   void follow(ApiTurn turn) {
     _body.add(_frames.role());
     turn.listen(_on);
-    turn.result.then(_end);
+    turn.result.then(
+      (result) async =>
+          _end(result, await showFiles(_runtime, result.media, room: _room)),
+    );
   }
 
   void _on(RuntimeEvent event) {
@@ -95,14 +102,14 @@ final class CompletionStream {
     _text.seal();
   }
 
-  void _end(TurnResult result) {
+  /// [files] is what the answer says about its files.
+  void _end(TurnResult result, String files) {
     _seal();
     // An answer that never streamed still has to reach the client.
     if (!_text.hasText && result.text.isNotEmpty) {
       _text.add(_scrub.text(result.text), segment: 0);
     }
     _text.seal();
-    final files = fileLines(_runtime, result.media);
     if (files.isNotEmpty) {
       _body.add(_frames.content(_text.hasText ? '\n\n$files' : files));
     }

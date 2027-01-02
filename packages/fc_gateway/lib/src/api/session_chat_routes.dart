@@ -65,7 +65,11 @@ final class SessionChatRoutes {
             : replyText(
                 result,
                 scrub,
-                files: fileLines(_runtime, result.media),
+                files: await showFiles(
+                  _runtime,
+                  result.media,
+                  room: roomForPictures(call),
+                ),
               ),
       },
       'usage': usageBlock(result.usage),
@@ -81,6 +85,7 @@ final class SessionChatRoutes {
       body,
       run,
       runtime: _runtime,
+      room: roomForPictures(call, copies: 2),
       clock: _context.clock,
       sessionId: session,
       canApprove: call.by.canApprove,

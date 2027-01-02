@@ -20,6 +20,7 @@ final class ResponseStream {
     required this.createdAt,
     required this.model,
     required this._runtime,
+    required this._room,
   }) : _scrub = PathScrubber(_runtime) {
     _text = DeltaJoiner(
       _delta,
@@ -33,6 +34,9 @@ final class ResponseStream {
   final int createdAt;
   final ModelLabel model;
   final ClawRuntime _runtime;
+
+  /// For pictures, see [roomForPictures].
+  final int _room;
   final PathScrubber _scrub;
   late final DeltaJoiner _text;
   final StringBuffer _said = StringBuffer();
@@ -42,7 +46,8 @@ final class ResponseStream {
   int _items = 0;
   int _sequence = 0;
 
-  /// Follows [turn] and completes with the finished envelope.
+  /// Follows [turn] and completes with the finished envelope as it is kept,
+  /// where pictures have only their names.
   Future<(JsonMap, TurnResult)> follow(ApiTurn turn) async {
     _send('response.created', {
       'response': responseBody(
@@ -55,7 +60,8 @@ final class ResponseStream {
     });
     turn.listen(_on);
     final result = await turn.result;
-    return (_end(result), result);
+    final files = await showFiles(_runtime, result.media, room: _room);
+    return (_end(result, files), result);
   }
 
   void _on(RuntimeEvent event) {
@@ -135,12 +141,12 @@ final class ResponseStream {
     });
   }
 
-  JsonMap _end(TurnResult result) {
+  JsonMap _end(TurnResult result, String files) {
     _text.seal();
     if (_said.isEmpty && result.text.isNotEmpty) {
       _delta(_scrub.text(result.text));
     }
-    final files = fileLines(_runtime, result.media);
+    final words = '$_said';
     if (files.isNotEmpty) _delta(_said.isEmpty ? files : '\n\n$files');
     _openMessage();
     final said = '$_said';
@@ -163,23 +169,23 @@ final class ResponseStream {
         ],
       },
     });
-    final response = responseBody(
+    JsonMap envelope(String text) => responseBody(
       id: id,
       status: responseStatus(result),
       createdAt: createdAt,
       model: model.after(result),
-      output: [..._tools, messageItem(said)],
+      output: [..._tools, messageItem(text)],
       result: result,
     );
     _send(
       result.outcome == TurnOutcome.failed
           ? 'response.failed'
           : 'response.completed',
-      {'response': response},
+      {'response': envelope(said)},
     );
     _text.dispose();
     _body.close();
-    return response;
+    return envelope(withFiles(words, fileLines(_runtime, result.media)));
   }
 
   void _send(String type, JsonMap fields) => _body.add(

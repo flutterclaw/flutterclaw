@@ -138,6 +138,7 @@ final class CompletionRoutes {
         frames,
         run,
         runtime: _runtime,
+        room: roomForPictures(call),
         clock: _context.clock,
         canApprove: call.by.canApprove,
       ).follow(turn);
@@ -168,7 +169,11 @@ final class CompletionRoutes {
         text: replyText(
           result,
           PathScrubber(_runtime),
-          files: fileLines(_runtime, result.media),
+          files: await showFiles(
+            _runtime,
+            result.media,
+            room: roomForPictures(call),
+          ),
         ),
       ),
       headers: {

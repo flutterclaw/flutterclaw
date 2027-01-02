@@ -288,8 +288,11 @@ the history in the request decides, as in Hermes:
 - **Pictures.** A session that begins with a history gets the pictures of the user too, the newest 20
   of all messages together. `[picture]` stands for each of the others. The history of a stored response
   has only words.
-- **Files of an answer.** Below the text there is a line with name and size for each file that a program
-  does not get. Hermes leaves the path of the file in a stream.
+- **Files of an answer.** A PNG, JPEG, GIF or WebP up to 1 MB is inside the text as
+  `![name](data:image/...;base64,...)`, three at most. Hermes takes 5 MB, and not in streams. A program sends the answers back
+  with each request, so there is less room where a stream repeats its text, and none once a request has 5 MB. Of every other
+  file there is a line with name and size. `GET /v1/runs/{id}` and a stored response have only such lines. In
+  answers that come back, `[picture]` stands for the letters of a picture.
 
 ## Routes of our own
 

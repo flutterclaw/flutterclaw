@@ -18,6 +18,7 @@ final class RunFeed {
     this._run,
     this._log, {
     required this._runtime,
+    required this._room,
     required this._clock,
     required this._canApprove,
   }) : _scrub = PathScrubber(_runtime) {
@@ -32,6 +33,9 @@ final class RunFeed {
 
   final Run _run;
   final ClawRuntime _runtime;
+
+  /// For pictures, see [roomForPictures].
+  final int _room;
   final RunLog _log;
   final Clock _clock;
   final bool _canApprove;
@@ -42,7 +46,10 @@ final class RunFeed {
   /// Follows [turn] to its end.
   void follow(ApiTurn turn) {
     turn.listen(_on);
-    turn.result.then(_end);
+    turn.result.then(
+      (result) async =>
+          _end(result, await showFiles(_runtime, result.media, room: _room)),
+    );
   }
 
   void _on(RuntimeEvent event) {
@@ -93,7 +100,8 @@ final class RunFeed {
     }
   }
 
-  void _end(TurnResult result) {
+  /// [files] is what the answer says about its files.
+  void _end(TurnResult result, String files) {
     _text.seal();
     final flags = outcomeFlags(result);
     _flushReasoning();
@@ -101,11 +109,7 @@ final class RunFeed {
       case TurnOutcome.completed:
         _add('run.completed', {
           ...flags,
-          'output': replyText(
-            result,
-            _scrub,
-            files: fileLines(_runtime, result.media),
-          ),
+          'output': replyText(result, _scrub, files: files),
           'usage': usageBlock(result.usage),
           'runtime': runtimeBlock(result.model),
         });

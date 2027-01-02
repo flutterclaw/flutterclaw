@@ -4,7 +4,10 @@ import 'content_input.dart';
 
 /// An earlier message a client sends along.
 final class PastMessage {
-  const PastMessage(this.role, this.text, {this.images = const []});
+  /// A picture inside the text of an answer is a great many letters that say
+  /// nothing to a model, and a client sends them back with each request.
+  PastMessage(this.role, String text, {this.images = const []})
+    : text = role == 'user' ? text : text.replaceAll(_inText, picture);
 
   final String role;
   final String text;
@@ -22,12 +25,8 @@ final class PastMessage {
   );
 
   /// [text] with a line for each of [count] pictures that are missing.
-  ///
-  /// A picture inside the text of an answer is a great many letters that say
-  /// nothing to a model.
   String textWithout(int count) => [
-    if (text.trim().isNotEmpty)
-      isUser ? text : text.replaceAll(_inText, picture),
+    if (text.trim().isNotEmpty) text,
     for (var i = 0; i < count; i++) picture,
   ].join('\n');
 

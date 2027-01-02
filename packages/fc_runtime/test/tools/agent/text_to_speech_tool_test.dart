@@ -56,7 +56,7 @@ void main() {
       ..calls('text_to_speech', {'text': 'Good morning'})
       ..says('There you are.');
     await phone.ask('Say it for me', sessionId: made.id);
-    expect(resultOf(1), contains('gets only the name'));
+    expect(resultOf(1), contains('it gets only the name'));
     expect(resultOf(1), isNot(contains('gets to hear')));
   });
 

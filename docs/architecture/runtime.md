@@ -864,8 +864,8 @@ A file goes with an answer only when something made it for the user: a picture o
 agent attaches with `send_message` (`attach`), which counts as part of the answer and asks for nothing. Without a messenger this is
 all that `send_message` offers, and it goes with its toolset `messaging` when the user switches that off. The prompt of each
 place that can show a file says so (`surface_note.dart`), because an agent otherwise writes only the name of the file. A photo that a tool took
-for the model to look at stays with the model (`ToolResult.isForUser`). A program that asks over the API gets text, and the
-model hears this in that chat (`filesForProgram`).
+for the model to look at stays with the model (`ToolResult.isForUser`). A program that asks over the API gets text with small
+pictures inside, and the model hears this in that chat (`filesForProgram`).
 
 ### Earlier versions of files
 
