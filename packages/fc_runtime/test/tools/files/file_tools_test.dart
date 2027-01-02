@@ -158,6 +158,49 @@ void main() {
       }, 'not a UTF-8 text file');
     });
 
+    test('marks a table of Excel that was not UTF-8 as such', () async {
+      const mark = [0xef, 0xbb, 0xbf];
+      const table = 'Café;12,5\r\nPiña;4\r\n';
+      Future<ToolResult> replace(String name, List<int> old, String text) {
+        fixture.file(name).writeAsBytesSync(old);
+        return call('read_file', {
+          'path': name,
+        }).then((_) => call('write_file', {'path': name, 'content': text}));
+      }
+
+      final result = await replace(
+        'ventas.csv',
+        latin1.encode('Café;12,5\r\nPiña;3\r\n'),
+        table,
+      );
+      expect(result.text, contains('UTF-8 with a byte order mark now'));
+      final file = fixture.file('ventas.csv');
+      expect(file.readAsBytesSync(), [...mark, ...utf8.encode(table)]);
+
+      // It keeps the mark, and nobody has to hear of it again.
+      final again = await call('write_file', {
+        'path': 'ventas.csv',
+        'content': 'Té;1',
+      });
+      expect(again.text, isNot(contains('mark')));
+      expect(file.readAsBytesSync(), [...mark, ...utf8.encode('Té;1')]);
+
+      await replace('wide.CSV', [0xff, 0xfe, 0xe9, 0], '\ufeffé');
+      expect(fixture.file('wide.CSV').readAsBytesSync(), [
+        ...mark,
+        ...utf8.encode('é'),
+      ]);
+
+      for (final (name, old) in [
+        ('plain.csv', utf8.encode('é')),
+        ('notes.txt', latin1.encode('é')),
+      ]) {
+        await replace(name, old, 'è');
+        expect(fixture.file(name).readAsStringSync(), 'è', reason: name);
+        expect(fixture.file(name).readAsBytesSync(), hasLength(2));
+      }
+    });
+
     test('refuses content with the line numbers of read_file', () async {
       await fails('write_file', {
         'path': 'a.txt',

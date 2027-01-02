@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:fc_core/fc_core.dart';
 
@@ -18,6 +19,7 @@ import 'edit/text_file.dart';
 import 'not_plain_text.dart';
 import 'syntax_check.dart';
 import 'task_list.dart';
+import 'text_decoding.dart';
 import 'workspace_files.dart';
 
 /// `write_file`: replaces a whole file, or adds to its end.
@@ -166,7 +168,7 @@ final class WriteFileTool extends Tool
     if (_appends(arguments) && files.exists(resolved)) {
       return _append(files, resolved, content, context);
     }
-    final bytes = utf8.encode(content);
+    var bytes = utf8.encode(content);
     if (bytes.length > _maxBytes) {
       throw const ToolFailure('The content is too large for one file.');
     }
@@ -180,6 +182,7 @@ final class WriteFileTool extends Tool
     final versions = EarlierVersions(_kernel, context, files, ledger);
     String? before;
     String? kept;
+    String? stored;
     final type = files.typeOf(resolved);
     if (type == FileSystemEntityType.directory) {
       throw ToolFailure('$shown is a directory.');
@@ -200,6 +203,14 @@ final class WriteFileTool extends Tool
                     'written. ${_howToRead(ledger.nextToRead(resolved, old))}, '
                     'or use patch to change a part.',
         );
+      }
+      if (_wantsMark(resolved, old, content)) {
+        bytes = utf8.encode('\ufeff$content');
+        if (TextFile.decode(old) == null) {
+          stored =
+              'It is stored as UTF-8 with a byte order mark now, so that Excel '
+              'shows every letter.';
+        }
       }
       before = looksBinary(old) ? null : TextFile.decode(old)?.text;
       if (!isSameContent(old, bytes)) kept = versions.keep(resolved, old);
@@ -226,6 +237,7 @@ final class WriteFileTool extends Tool
       text: [
         '${type == FileSystemEntityType.notFound ? 'Created' : 'Replaced'} $shown '
             '($lines lines, ${formatBytes(bytes.length)}).',
+        ?stored,
         ?kept,
         ?problem,
       ].join('\n'),
@@ -236,6 +248,19 @@ final class WriteFileTool extends Tool
         'diff': diff.isEmpty ? null : diff,
       }),
     );
+  }
+
+  /// Whether [content], the new text of a table that was [old], needs a mark.
+  /// Excel takes a table without one for text in the encoding of its country,
+  /// and shows two wrong characters for each accent. One that was not UTF-8, or
+  /// has the mark already, comes from such a program.
+  static bool _wantsMark(String path, Uint8List old, String content) {
+    final name = path.toLowerCase();
+    if (!name.endsWith('.csv') && !name.endsWith('.tsv')) return false;
+    if (content.startsWith('\ufeff')) return false;
+    final hasMark =
+        old.length > 2 && old[0] == 0xef && old[1] == 0xbb && old[2] == 0xbf;
+    return hasMark || (decodeText(old)?.encoding ?? 'UTF-8') != 'UTF-8';
   }
 
   static String _howToRead(({int line, int column})? next) => switch (next) {
