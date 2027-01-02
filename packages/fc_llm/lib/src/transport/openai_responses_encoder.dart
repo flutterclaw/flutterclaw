@@ -45,7 +45,7 @@ final class OpenAiResponsesEncoder {
 
   Future<JsonMap> body() async {
     final isPlan = call.isChatGptPlan;
-    final limit = _request.maxOutputTokens;
+    final limit = call.answerLimit;
     return {
       'model': call.modelId,
       if (_request.system.full.isNotEmpty) 'instructions': _request.system.full,

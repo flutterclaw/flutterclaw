@@ -30,13 +30,15 @@ RouteCall callTo(
   int replayFrom = 0,
   bool leaveReasoningAlone = false,
   Credential? credential,
+  Uri? server,
 }) {
   final known = _info(id);
   final provider = ProviderConfig(
     id: id,
     name: known.name,
-    baseUrl: known.baseUrl,
+    baseUrl: server ?? known.baseUrl,
     wire: known.wire,
+    isCustom: server != null,
   );
   final harness = Harness(providers: [provider]);
   addTearDown(harness.close);

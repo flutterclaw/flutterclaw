@@ -67,7 +67,7 @@ final class OpenAiChatEncoder {
       'stream': true,
       if (_profile.sendsStreamOptions)
         'stream_options': {'include_usage': true},
-      _profile.maxTokensField: ?_request.maxOutputTokens,
+      call.limitField: ?call.answerLimit,
       if (call.model.supportsTemperature) 'temperature': ?_request.temperature,
       ..._reasoning(),
       if (_profile.affinity == CacheAffinity.promptCacheKey)

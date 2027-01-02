@@ -100,16 +100,14 @@ final class Titles {
       try {
         answer = await sideCall(
           _kernel,
-          (token) => LlmRequest(
+          (token) => sideRequest(
+            _kernel,
             models: candidates,
             system: const SystemPrompt.plain(_instructions),
-            messages: [
-              LlmMessage.user(redactSecrets(cutBefore(opening, 2000))),
-            ],
+            message: LlmMessage.user(redactSecrets(cutBefore(opening, 2000))),
             cancel: token,
-            maxOutputTokens: 512,
+            answer: 512,
             effort: ReasoningEffort.none,
-            pacing: CachePacing.oneShot,
             purpose: LlmPurpose.title,
           ),
           cancel: token,

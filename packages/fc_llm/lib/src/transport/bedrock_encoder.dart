@@ -47,7 +47,7 @@ final class BedrockEncoder {
     // Bedrock stops after 4096 tokens unless told otherwise.
     final maxTokens = _claude != null
         ? controls.maxTokens
-        : _request.maxOutputTokens ?? call.model.maxOutput;
+        : call.answerLimit ?? call.model.maxOutput;
     final temperature =
         call.model.supportsTemperature &&
             controls.thinking == null &&

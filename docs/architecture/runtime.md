@@ -188,6 +188,13 @@ answer keeps who gave it instead of whom, and why (`StandIn`). People read it on
 when another model or another reason came up. In a messenger the owner gets it as a message of its own, and
 others get nothing. Routines and helpers have the same list.
 
+Small calls beside the conversation (`sideRequest`: summaries, the memory, reviews, titles, what a tool asks a model) have a limit
+for the length of the answer. Thoughts count in it, so a model with levels is asked to think little, or not at all for a
+title and for the review of an action, and gets 8,000 or 16,000 tokens on top of the answer.
+
+On a server of the user's own the limit is sent as `max_completion_tokens` to models whose name begins with gpt-5, gpt-6, o1, o3
+or o4, and as `max_tokens` otherwise. A server that refuses the one is asked with the other, now and from then on.
+
 ### When no model can write a summary
 
 A summary that fails replaces nothing. The messages stay, the turn goes on, and the models that failed are left alone for 1, 5

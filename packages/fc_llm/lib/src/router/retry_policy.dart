@@ -36,6 +36,11 @@ final class LeaveReasoning extends Recovery {
   const LeaveReasoning();
 }
 
+/// Send the request again with the limit of the answer in the other field.
+final class SwapLimitField extends Recovery {
+  const SwapLimitField();
+}
+
 /// Send the request again without tools.
 final class LeaveTools extends Recovery {
   const LeaveTools();
@@ -74,6 +79,7 @@ final class RouteProgress {
   bool replayDropped = false;
   bool reasoningLeft = false;
   bool toolsLeft = false;
+  bool limitFieldSwapped = false;
   bool answerShortened = false;
 }
 
@@ -146,6 +152,7 @@ final class RetryPolicy {
     required bool hadReplay,
     required bool controlledReasoning,
     required bool offeredTools,
+    required bool refusesLimitField,
     required bool canUseChat,
     required int? affordableTokens,
   }) {
@@ -246,6 +253,10 @@ final class RetryPolicy {
         if (!offeredTools || progress.toolsLeft) return const GiveUp();
         progress.toolsLeft = true;
         return const LeaveTools();
+      case LlmFailure.formatError
+          when refusesLimitField && !progress.limitFieldSwapped:
+        progress.limitFieldSwapped = true;
+        return const SwapLimitField();
       case LlmFailure.contextOverflow ||
           LlmFailure.payloadTooLarge ||
           LlmFailure.imageTooLarge ||

@@ -14,6 +14,7 @@ final class RouteMemory {
 
   final LinkedHashMap<(String, String, String), int> _replayFrom =
       LinkedHashMap();
+  final LinkedHashSet<(String, String)> _otherLimitField = LinkedHashSet();
   final LinkedHashSet<(String, String, ReasoningEffort?)> _reasoning =
       LinkedHashSet();
   final LinkedHashMap<(String, String), DateTime> _toolsRefused =
@@ -107,6 +108,18 @@ final class RouteMemory {
   void leaveReasoningAlone(String host, String model, ReasoningEffort? effort) {
     _reasoning.add((host, model, effort));
     if (_reasoning.length > _limit) _reasoning.remove(_reasoning.first);
+  }
+
+  bool usesOtherLimitField(String host, String model) =>
+      _otherLimitField.contains((host, model));
+
+  /// The field that was sent last is not known there.
+  void swapLimitField(String host, String model) {
+    if (_otherLimitField.remove((host, model))) return;
+    _otherLimitField.add((host, model));
+    if (_otherLimitField.length > _limit) {
+      _otherLimitField.remove(_otherLimitField.first);
+    }
   }
 
   bool leavesToolsOut(String host, String model, DateTime now) =>

@@ -230,6 +230,9 @@ final class Generation {
             _request.effort,
           );
           _announceRetry(progress, Duration.zero, error);
+        case SwapLimitField():
+          _core.memory.swapLimitField(provider.host, ref.model);
+          _announceRetry(progress, Duration.zero, error);
         case LeaveTools():
           _core.memory.leaveToolsOut(
             provider.host,
@@ -328,6 +331,7 @@ final class Generation {
         ref.model,
         _request.effort,
       ),
+      hasOtherLimitField: memory.usesOtherLimitField(provider.host, ref.model),
       clock: _core.clock,
     );
   }
@@ -377,6 +381,11 @@ final class Generation {
       hadReplay: call != null && _sentReplay(call),
       controlledReasoning: call != null && !call.leaveReasoningAlone,
       offeredTools: call != null && call.request.tools.isNotEmpty,
+      refusesLimitField:
+          call != null &&
+          call.provider.wire == WireFormat.openAiChat &&
+          call.answerLimit != null &&
+          refusesField(error, call.limitField),
       canUseChat:
           call != null &&
           call.provider.wire == WireFormat.openAiResponses &&

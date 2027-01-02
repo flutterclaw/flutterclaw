@@ -308,9 +308,15 @@ final class FakeCatalog implements ModelCatalog {
   const FakeCatalog({
     this.contextWindow = 128000,
     this.inputs = const {'text', 'image'},
+    this.efforts = const [
+      ReasoningEffort.low,
+      ReasoningEffort.medium,
+      ReasoningEffort.high,
+    ],
   });
 
   final int contextWindow;
+  final List<ReasoningEffort> efforts;
   final Set<String> inputs;
 
   @override
@@ -319,11 +325,7 @@ final class FakeCatalog implements ModelCatalog {
     name: ref.model,
     contextWindow: contextWindow,
     maxOutput: 8192,
-    efforts: const [
-      ReasoningEffort.low,
-      ReasoningEffort.medium,
-      ReasoningEffort.high,
-    ],
+    efforts: efforts,
     inputs: inputs,
     price: const ModelPrice(input: 1, output: 2),
     isEstimate: ref.model != 'fake-model',

@@ -123,6 +123,8 @@ final class Approver {
               purpose: LlmPurpose.approvalReview,
               cancel: token,
               maxOutputTokens: 400,
+              // One word, and the user is waiting for it.
+              effort: ReasoningEffort.none,
             ),
           )
           .timeout(_reviewTime);

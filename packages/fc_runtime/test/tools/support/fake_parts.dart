@@ -43,11 +43,15 @@ final class FakeModels implements ModelService {
   @override
   ModelRef? modelOf(AgentProfile agent) => ref;
 
+  /// Levels of thinking of every model.
+  List<ReasoningEffort> efforts = const [];
+
   @override
   ModelInfo info(ModelRef ref) => ModelInfo(
     ref: ref,
     contextWindow: window,
     inputs: ref == model ? inputs : others[ref] ?? const {'text'},
+    efforts: efforts,
   );
 
   @override

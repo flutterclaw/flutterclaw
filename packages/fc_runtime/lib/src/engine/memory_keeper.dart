@@ -105,21 +105,19 @@ final class MemoryKeeper {
     final memory = _kernel.promptSources.memoryOf(agent, by).trim();
     final answer = await sideCall(
       _kernel,
-      (token) => LlmRequest(
+      (token) => sideRequest(
+        _kernel,
         models: sideModels(_kernel, models),
         system: const SystemPrompt.plain(_instructions),
-        messages: [
-          LlmMessage.user(
-            [
-              'YOUR MEMORY NOW:\n${memory.isEmpty ? '(empty)' : memory}',
-              'CONVERSATION:\n${transcriptOf(rows, maxChars: _maxChars)}',
-            ].join('\n\n'),
-          ),
-        ],
+        message: LlmMessage.user(
+          [
+            'YOUR MEMORY NOW:\n${memory.isEmpty ? '(empty)' : memory}',
+            'CONVERSATION:\n${transcriptOf(rows, maxChars: _maxChars)}',
+          ].join('\n\n'),
+        ),
         tools: [tool.spec],
         cancel: token,
-        maxOutputTokens: 2000,
-        pacing: CachePacing.oneShot,
+        answer: 2000,
         purpose: LlmPurpose.memoryReview,
       ),
       cancel: token,

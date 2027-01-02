@@ -59,6 +59,16 @@ int? affordableTokens(LlmException error) {
   return tokens - margin < least ? null : tokens - margin;
 }
 
+/// Whether [error] says that the provider does not know [field].
+bool refusesField(LlmException error, String field) =>
+    error.message.contains(field) && _unknownField.hasMatch(error.message);
+
+final RegExp _unknownField = RegExp(
+  'unsupported parameter|not supported with this model|unrecognized|'
+  'unknown (?:field|parameter|argument)|unexpected|extra inputs',
+  caseSensitive: false,
+);
+
 String _fallbackMessage(int? status) => status == null
     ? 'The provider reported an error without a description.'
     : 'The provider answered with HTTP status $status.';

@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:fc_core/fc_core.dart';
 
 import '../model/content.dart';
@@ -33,12 +31,8 @@ final class GeminiEncoder {
   LlmRequest get _request => call.request;
 
   Future<JsonMap> body() async {
-    final limit = _request.maxOutputTokens;
-    final ceiling = call.model.maxOutput;
     final config = {
-      'maxOutputTokens': ?limit == null || ceiling == null
-          ? limit
-          : min(limit, ceiling),
+      'maxOutputTokens': ?call.answerLimit,
       if (_version < 3.6) 'temperature': ?_request.temperature,
       'thinkingConfig': ?_thinking(),
     };

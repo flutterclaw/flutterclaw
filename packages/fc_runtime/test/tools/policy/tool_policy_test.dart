@@ -1,5 +1,6 @@
 import 'package:fc_runtime/src/tools/policy/surface_policy.dart';
 
+import '../../engine/support/thinking.dart';
 import '../support/tool_fixture.dart';
 
 /// Registers one tool per risk, named after it.
@@ -448,6 +449,13 @@ void main() {
       fixture.llm.replies.add(FakeLlm.say('APPROVE'));
       expect(await outcome(ToolRisk.control, options), 'run');
       expect(fixture.llm.requests.single.purpose, LlmPurpose.approvalReview);
+    });
+
+    test('leaves a model room to think before it says so', () async {
+      fixture.models.efforts = const [ReasoningEffort.low];
+      fixture.llm.replies.add(thinks(6000, FakeLlm.say('APPROVE')));
+      expect(await outcome(ToolRisk.control, options), 'run');
+      expect(fixture.llm.requests.single.effort, ReasoningEffort.none);
     });
 
     test('asks when it says anything else, fails or hides the word', () async {

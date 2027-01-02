@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:fc_core/fc_core.dart';
 import 'package:meta/meta.dart';
 
@@ -18,6 +20,7 @@ final class RouteCall {
     this.credential,
     this.replayFrom = 0,
     this.leaveReasoningAlone = false,
+    this.hasOtherLimitField = false,
     this.clock = const SystemClock(),
   });
 
@@ -34,10 +37,39 @@ final class RouteCall {
   /// The route refused a request that controlled reasoning.
   final bool leaveReasoningAlone;
 
+  /// The route refused the field that the limit of an answer is usually sent in.
+  final bool hasOtherLimitField;
+
   /// Turns the points in time inside error messages into waits.
   final Clock clock;
 
   String get modelId => model.ref.model;
+
+  /// The longest answer to ask for. More than the model can write is refused.
+  int? get answerLimit => switch ((request.maxOutputTokens, model.maxOutput)) {
+    (final wanted?, final most?) => min(wanted, most),
+    (final wanted, _) => wanted,
+  };
+
+  /// Name of the field for the limit of an answer in chat completions. Servers
+  /// of one's own pass it on to models that only know the new name.
+  String get limitField {
+    const old = 'max_tokens';
+    const now = 'max_completion_tokens';
+    final usual = profile.id == 'custom' && _newLimit.hasMatch(modelId)
+        ? now
+        : profile.maxTokensField;
+    return !hasOtherLimitField
+        ? usual
+        : usual == old
+        ? now
+        : old;
+  }
+
+  static final RegExp _newLimit = RegExp(
+    r'(?:^|/)(?:gpt-[56]|o[134])(?![a-z0-9])[^/]*$',
+    caseSensitive: false,
+  );
 
   /// The request is paid by the user's ChatGPT plan, which accepts fewer
   /// fields than an API key.

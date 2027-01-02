@@ -87,6 +87,7 @@ final class SummaryWriter {
     );
     final all = sideModels(_kernel, models);
     final failed = <ModelRef>{};
+    var thinks = mayThink(_kernel, all);
     while (true) {
       final awake = [
         for (final model
@@ -102,13 +103,14 @@ final class SummaryWriter {
       try {
         final answer = await sideCall(
           _kernel,
-          (token) => LlmRequest(
+          (token) => sideRequest(
+            _kernel,
             models: awake,
             system: request.system,
-            messages: [LlmMessage.user(request.source)],
+            message: LlmMessage.user(request.source),
             cancel: token,
-            maxOutputTokens: budget * 2,
-            pacing: CachePacing.oneShot,
+            answer: budget * 2,
+            thinks: thinks,
             purpose: LlmPurpose.compaction,
           ),
           cancel: token,
@@ -127,6 +129,13 @@ final class SummaryWriter {
         if (readSummary(answer) case final summary?) {
           _rests.remove(model);
           return redactSecrets(summary);
+        }
+        if (!thinks &&
+            answer.finish == LlmFinish.length &&
+            answer.message.text.trim().isEmpty) {
+          // Nobody knew that it thinks, and that took all the room.
+          thinks = true;
+          continue;
         }
         _log.warning('The summary was not usable (${answer.finish.name})');
         failed.add(model);

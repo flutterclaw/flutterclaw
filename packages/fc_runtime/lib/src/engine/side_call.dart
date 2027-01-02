@@ -78,3 +78,41 @@ List<ModelRef> sideModels(Kernel kernel, List<ModelRef> models) => {
   ?ModelRef.tryParse(kernel.setting<String>('auxiliary.model', '')),
   ...models,
 }.toList();
+
+/// Whether one of [models] thinks before it answers, as far as is known.
+bool mayThink(Kernel kernel, List<ModelRef> models) =>
+    models.any((model) => kernel.models.info(model).efforts.isNotEmpty);
+
+/// A request beside a conversation, such as a summary, a title or a review.
+///
+/// [answer] is the length of what is to be read. Thoughts count in the limit of
+/// a model as well, and without room for them nothing is left for the answer. So
+/// it is asked to think as little as [effort] says, and gets that room on top
+/// when it [thinks], which not every model can turn off.
+LlmRequest sideRequest(
+  Kernel kernel, {
+  required List<ModelRef> models,
+  required SystemPrompt system,
+  required LlmMessage message,
+  required LlmPurpose purpose,
+  required int answer,
+  required CancelToken cancel,
+  ReasoningEffort effort = ReasoningEffort.low,
+  List<ToolSpec> tools = const [],
+  bool? thinks,
+}) {
+  final thoughts = effort == ReasoningEffort.none ? 8000 : 16000;
+  return LlmRequest(
+    models: models,
+    system: system,
+    messages: [message],
+    tools: tools,
+    cancel: cancel,
+    effort: effort,
+    maxOutputTokens: thinks ?? mayThink(kernel, models)
+        ? answer + thoughts
+        : answer,
+    pacing: CachePacing.oneShot,
+    purpose: purpose,
+  );
+}
