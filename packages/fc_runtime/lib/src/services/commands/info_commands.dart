@@ -7,6 +7,7 @@ import '../../api/principal.dart';
 import '../../api/session.dart';
 import '../../kernel/ports.dart';
 import '../shared/text.dart';
+import 'answering_agent.dart';
 import 'context_command.dart';
 import 'device_commands.dart';
 import 'model_commands.dart';
@@ -72,6 +73,11 @@ List<SlashCommand> infoCommands(Phrases say) => [
     (call) async => CommandReply(
       call.by.canAdminister
           ? call.say('You are the owner. All commands work.')
+          : isOwnerInMessenger(call.by)
+          ? call.say(
+              'You are the owner. /help shows the commands for this chat. The '
+              'others work only in the FlutterClaw app.',
+            )
           : call.say(
               'You are not the owner. Commands that change settings do not '
               'work.',

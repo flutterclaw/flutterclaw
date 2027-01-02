@@ -453,7 +453,8 @@ A command says who sent it. Those that change settings, routines, memory or perm
 need the right to administer, which a messenger never has. Four are about the phone and
 are also the owner's in their own direct chat, where they may approve what an agent does:
 `/agent` (and `/agents` with a name, which is the same), `/doctor`, `/export` and `/sh`. They are refused there while an agent operates
-the screen, because it could type them.
+the screen, because it could type them. The owner is told that a command works only in the app, everybody else that it is the
+owner's.
 
 `/sh` runs what the owner wrote, without a card: they wrote the command themselves. It runs
 in the sandbox only, never where the agent's tools for commands are turned off, never a

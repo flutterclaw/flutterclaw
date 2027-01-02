@@ -14,12 +14,14 @@ bool mayChangePhone(
   alsoInMessenger ? _asOwnerInMessenger(by) : by,
 );
 
-/// Whoever may approve in a direct chat is the owner, and in a group the
-/// messenger says who is. Asking with the right to
-/// administer keeps the guard against an agent that operates the screen and
-/// could type the command itself.
-Principal _asOwnerInMessenger(Principal by) =>
-    by.surface == Surface.directMessage && by.canApprove || by.isOwnerInGroup
+/// Whether [by] is the owner, who writes in a messenger. Whoever may approve in
+/// a direct chat is, and in a group the messenger says who is.
+bool isOwnerInMessenger(Principal by) =>
+    by.surface == Surface.directMessage && by.canApprove || by.isOwnerInGroup;
+
+/// Asking with the right to administer keeps the guard against an agent that
+/// operates the screen and could type the command itself.
+Principal _asOwnerInMessenger(Principal by) => isOwnerInMessenger(by)
     ? Principal(
         id: by.id,
         surface: by.surface,

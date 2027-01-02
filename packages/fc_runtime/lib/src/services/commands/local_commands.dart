@@ -151,15 +151,7 @@ final class LocalCommands implements CommandService {
     final command = _find(parsed.name);
     if (command == null) return _runSkill(call, parsed.name);
     if (!_isAllowed(command.info, by)) {
-      return commandError(
-        command.info.surfaces.contains(by.surface)
-            ? call.say('Only the owner of this phone can use {command}.', {
-                'command': '/${parsed.name}',
-              })
-            : call.say('{command} does not work here.', {
-                'command': '/${parsed.name}',
-              }),
-      );
+      return commandError(_refusalOf(command.info, call));
     }
     try {
       return await command.run(call);
@@ -168,6 +160,30 @@ final class LocalCommands implements CommandService {
     } on LlmException catch (error) {
       return commandError(modelTrouble(error, call.say));
     }
+  }
+
+  /// Why [CommandCall.by] may not use a command here.
+  static String _refusalOf(CommandInfo info, CommandCall call) {
+    final values = {'command': '/${call.name}'};
+    final by = call.by;
+    if (!info.surfaces.contains(by.surface)) {
+      return call.say('{command} does not work here.', values);
+    }
+    if (!isOwnerInMessenger(by)) {
+      return call.say(
+        'Only the owner of this phone can use {command}.',
+        values,
+      );
+    }
+    // The owner has these in their chat at other times.
+    return info.isForMessengerOwner
+        ? call.say(
+            'An agent is using an app on the phone with which it could write '
+            'this for you. Until it has finished, {command} works only in the '
+            'FlutterClaw app.',
+            values,
+          )
+        : call.say('{command} works only in the FlutterClaw app.', values);
   }
 
   /// The details are in English, for developers, so they come last.

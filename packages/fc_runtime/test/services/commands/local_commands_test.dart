@@ -118,6 +118,32 @@ void main() {
       expect(f.agents.defaultAgent.approvalMode, ApprovalMode.manual);
     });
 
+    test('the owner in a messenger hears what is left to the app', () async {
+      const owner = Principal(
+        id: 'telegram:7',
+        surface: Surface.directMessage,
+        canApprove: true,
+      );
+      final words = await reply('/whoami', by: owner);
+      expect(words, startsWith('You are the owner.'));
+      expect(words, contains('only in the FlutterClaw app'));
+      for (final name in ['memory', 'cron', 'yolo', 'resume']) {
+        expect(
+          await error('/$name', by: owner),
+          '/$name works only in the FlutterClaw app.',
+        );
+      }
+      for (final line in [
+        '/model fake/fake-model --global',
+        '/skills disable daily-brief',
+      ]) {
+        expect(
+          await error(line, by: owner),
+          'This works only in the FlutterClaw app.',
+        );
+      }
+    });
+
     test('nothing works in a group', () async {
       expect(f.commands.commandsFor(_group), isEmpty);
       expect(await error('/new', by: _group), contains('does not work here'));

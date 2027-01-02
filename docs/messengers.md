@@ -177,7 +177,8 @@ have the answer, a line below it says why.
 
 ## Commands in a chat
 
-In a direct chat, `/help` lists the commands. `/new` starts a new conversation and `/stop` stops an answer. In a
+In a direct chat, `/help` lists the commands. `/new` starts a new conversation and `/stop` stops an answer. Some commands,
+such as `/memory` and `/cron`, work only in the app. `/whoami` says whether the agent takes you for the owner. In a
 group everybody has `/stop`, and you also have `/new`, `/compress`, `/help` and your skills.
 
 ## While the agent works

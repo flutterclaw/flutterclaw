@@ -19,6 +19,22 @@ void main() {
       expect(bench.phone.model.requests, isEmpty);
     });
 
+    test('tell the owner apart from everybody else', () async {
+      final bench = await Bench.open();
+      await bench.channel.receive('/whoami', from: 'me');
+      await bench.sent(1);
+      expect(bench.texts.last, startsWith('You are the owner.'));
+      await bench.channel.receive('/memory', from: 'me');
+      await bench.sent(2);
+      expect(bench.texts.last, '/memory works only in the FlutterClaw app.');
+      await bench.channel.receive('/whoami');
+      await bench.sent(3);
+      expect(bench.texts.last, startsWith('You are not the owner.'));
+      await bench.channel.receive('/memory');
+      await bench.sent(4);
+      expect(bench.texts.last, startsWith('Only the owner of this phone'));
+    });
+
     test('/export sends the owner the chat as a file', () async {
       final bench = await Bench.open();
       await bench.channel.receive('one', from: 'me');

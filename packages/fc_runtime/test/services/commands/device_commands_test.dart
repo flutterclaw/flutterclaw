@@ -53,7 +53,15 @@ void main() {
     // An agent that operates the messenger could type into it.
     for (final reach in [ScreenReach.chats, ScreenReach.programs]) {
       phone.host.tools.screenReach = reach;
-      expect((await run('/sh uname', by: _owner)).text, contains('owner'));
+      final reply = await run('/sh uname', by: _owner);
+      expect(reply.isError, isTrue);
+      expect(
+        reply.text,
+        allOf(
+          contains('it could write this for you'),
+          endsWith('/sh works only in the FlutterClaw app.'),
+        ),
+      );
     }
     expect(shell.commands, isEmpty);
     expect([

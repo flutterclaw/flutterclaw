@@ -5,6 +5,7 @@ import '../../api/catalog.dart';
 import '../../api/principal.dart';
 import '../../api/session.dart';
 import '../../kernel/kernel.dart';
+import 'answering_agent.dart';
 
 /// A command with what it does.
 final class SlashCommand {
@@ -69,7 +70,11 @@ final class CommandCall {
   /// Null when [by] may administer, else the answer to give.
   CommandReply? get refusalUnlessOwner => kernel.interactions.mayAdminister(by)
       ? null
-      : commandError(say('Only the owner of this phone can do that.'));
+      : commandError(
+          isOwnerInMessenger(by)
+              ? say('This works only in the FlutterClaw app.')
+              : say('Only the owner of this phone can do that.'),
+        );
 }
 
 CommandReply commandError(String text) => CommandReply(text, isError: true);
