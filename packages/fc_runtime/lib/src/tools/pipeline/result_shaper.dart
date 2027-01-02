@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:path/path.dart' as p;
 
 import '../../api/tool.dart';
+import '../../engine/texts.dart';
 import '../../kernel/kernel.dart';
 import '../text_window.dart';
 import '../tool_traits.dart';
@@ -69,7 +70,9 @@ final class ResultShaper {
       text = wrapUntrusted(text, source: tool.name);
     }
     if (text.isEmpty && result.media.isEmpty) text = '(no output)';
-    if (note != null) text = '$text\n\n[Note: $note]';
+    // Outside of what is quoted, because these are our words.
+    final notes = [if (result.isUnknown) ToolNote.unknown, ?note].join(' ');
+    if (notes.isNotEmpty) text = '$text\n\n[Note: $notes]';
     return ToolResult(
       text: text,
       isError: result.isError,
@@ -78,6 +81,7 @@ final class ResultShaper {
       summary: result.summary,
       data: result.data,
       wasExecuted: result.wasExecuted,
+      isUnknown: result.isUnknown,
     );
   }
 

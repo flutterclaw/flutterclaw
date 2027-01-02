@@ -28,7 +28,10 @@ enum ToolRisk {
   control,
 
   /// Spends money.
-  spend,
+  spend;
+
+  /// Whether a call changes anything, so that a second one may do harm.
+  bool get hasEffects => index >= write.index;
 }
 
 /// Groups of tools that are offered, hidden and allowed together. The names are
@@ -205,6 +208,7 @@ final class ToolResult {
     this.summary,
     this.data = const {},
     this.wasExecuted = true,
+    this.isUnknown = false,
     this.quotesOthers = false,
     this.isForUser = false,
   });
@@ -216,6 +220,7 @@ final class ToolResult {
   const ToolResult.error(
     this.text, {
     this.wasExecuted = true,
+    this.isUnknown = false,
     this.quotesOthers = false,
     this.summary,
     this.data = const {},
@@ -241,8 +246,13 @@ final class ToolResult {
   /// False when the call was refused before it could have any effect.
   final bool wasExecuted;
 
-  /// Whether [text] has words of others although the call was not carried out,
-  /// such as the reason a service gives for a refusal.
+  /// Whether a call with effects was sent or started and nobody learned how it
+  /// ended. [wasExecuted] is true then. The model is told not to take it for an
+  /// ordinary failure, and [text] counts as ours unless [quotesOthers] is set.
+  final bool isUnknown;
+
+  /// Whether [text] has words of others although the call was not carried out
+  /// or its answer never came, such as the reason a service gives for a refusal.
   final bool quotesOthers;
 }
 

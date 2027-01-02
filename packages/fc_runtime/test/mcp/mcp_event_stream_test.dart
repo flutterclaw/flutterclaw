@@ -26,6 +26,15 @@ final class _StreamServer {
   /// Why it does not run a tool.
   String? refusal;
 
+  /// The method at which it ends the stream without an answer.
+  String? endsAt;
+
+  /// Whether it wants a sign of life before it answers a tool, and refuses it.
+  bool asksBack = false;
+
+  /// What it says about its tool.
+  JsonMap hints = const {'readOnlyHint': true};
+
   /// Every request: its method, path, `Authorization` and what it carried.
   final List<(String, String, String?, JsonMap)> seen = [];
 
@@ -81,7 +90,20 @@ final class _StreamServer {
         ..headers.contentType = ContentType.json
         ..write(jsonEncode({'error': refusal}));
     } else if (request.method == 'POST' && request.uri.path == '/messages') {
-      response.statusCode = 202;
+      response.statusCode = json.containsKey('method') ? 202 : 400;
+      if (json['method'] == endsAt && endsAt != null) {
+        _stream!.destroy();
+        return response.close();
+      }
+      if (asksBack && json['method'] == 'tools/call') {
+        final ping = jsonEncode({
+          'jsonrpc': '2.0',
+          'id': 'p',
+          'method': 'ping',
+        });
+        _stream!.write('event: message\ndata: $ping\n\n');
+        return response.close();
+      }
       if (json['id'] case final Object id) _send(id, '${json['method']}');
     } else {
       response.statusCode = 405;
@@ -102,7 +124,7 @@ final class _StreamServer {
             'name': 'echo',
             'description': 'Echoes.',
             'inputSchema': {'type': 'object'},
-            'annotations': {'readOnlyHint': true},
+            'annotations': hints,
           },
         ],
       },
@@ -187,5 +209,29 @@ void main() {
     expect(result.text, contains('(429): Monthly quota exceeded'));
     expect(result.text, contains('<untrusted_tool_result'));
     expect(result.wasExecuted, isFalse);
+  });
+
+  test('only a call that was sent is unknown without its answer', () async {
+    final server = await _StreamServer.start()
+      ..hints = const {};
+    await fixture.mcp.save(McpServer(name: 'old', url: server.url));
+    Future<ToolResult> call() => fixture.call('mcp_old_echo', {}, here);
+
+    server.endsAt = 'tools/call';
+    final lost = await call();
+    expect(lost.isUnknown, isTrue, reason: lost.text);
+    expect(lost.text, contains('Nobody knows whether this call was carried'));
+
+    server.endsAt = 'initialize';
+    final unsent = await call();
+    expect(unsent.wasExecuted, isFalse, reason: unsent.text);
+    expect(unsent.text, contains('The call was not carried out.'));
+
+    // What goes wrong beside the call does not mean that it was refused.
+    server
+      ..endsAt = null
+      ..asksBack = true;
+    final beside = await call();
+    expect(beside.isUnknown, isTrue, reason: beside.text);
   });
 }

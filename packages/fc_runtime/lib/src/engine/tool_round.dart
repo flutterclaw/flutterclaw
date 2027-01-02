@@ -280,7 +280,7 @@ final class ToolRound {
         toolCallId: plan.call.id,
         toolName: plan.toolName,
         isError: result.isError,
-        effect: plan.wasInterrupted
+        effect: plan.wasInterrupted || result.isUnknown
             ? ToolEffect.unknown
             : result.wasExecuted
             ? ToolEffect.executed
@@ -346,7 +346,7 @@ final class ToolRound {
 
   static bool _hasEffects(ToolMatch match) {
     try {
-      return match.tool.riskOf(match.arguments).index >= ToolRisk.write.index;
+      return match.tool.riskOf(match.arguments).hasEffects;
     } on Object catch (error, stack) {
       _log.warning('No risk for ${match.tool.name}', error, stack);
       return true;

@@ -622,8 +622,13 @@ starts with the first use of one of its tools, and once after it was added, to l
 after five idle minutes, or at once when the phone is about to sleep, and at most three run at a
 time. It has five minutes to start, because launchers download the program first. After a crash it
 is started again with pauses of 1, 2, 4 and 8 seconds, and after five in a row it is left alone for
-an hour, or until the owner connects it again. A call that was cut off is reported as unknown and is not repeated. A
-line may have 20 MB.
+an hour, or until the owner connects it again. A line may have 20 MB.
+
+A call that was cut off is reported as unknown and is not repeated, by a program and by a server with an address: a lost
+connection, an error from 500 on, an answer that cannot be read and the end of the time limit (`ToolResult.isUnknown`, stored
+as `ToolEffect.unknown`). The model then reads in our words, outside of what is quoted, that it has to look before it calls
+again. A failure before the call left the phone, as in the handshake, says that it was not carried out. Tools that only read
+need neither. The time limit of every other tool with effects, and `http_request` with a method that writes, do the same.
 
 A service keeps its name in the configuration, which is part of the names of its tools and of
 permissions. What the owner changes on its page is `title`. A change of the address to another host, or of the command

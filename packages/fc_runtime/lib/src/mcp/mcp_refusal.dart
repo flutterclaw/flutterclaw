@@ -64,6 +64,15 @@ Future<McpTransportError> refusalOf(SafeHttpResponse response) async {
   return refusedWith(response.status, reason);
 }
 
+/// What the [error] of a connection means for a request. [wasSent] is given
+/// when it is known from elsewhere.
+McpTransportError brokenBy(SafeHttpException error, {bool? wasSent}) =>
+    McpTransportError(
+      error.message,
+      wasExecuted: wasSent ?? error.wasSent,
+      quotesServer: error.quotesOthers,
+    );
+
 /// Whether the [body] of a refusal says that the session of [era] is over, or
 /// never was, as after a restart of the server. It has done nothing then.
 ///

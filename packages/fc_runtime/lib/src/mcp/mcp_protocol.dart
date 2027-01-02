@@ -22,6 +22,10 @@ sealed class McpException implements Exception {
   /// False when the server cannot have done anything.
   final bool wasExecuted;
 
+  /// Whether the request was sent and no answer to it came that says more. What
+  /// the server did with it is not known then.
+  bool get isUnknown => false;
+
   /// Whether the server has worded a part of [message].
   bool get quotesServer => false;
 
@@ -34,10 +38,15 @@ sealed class McpException implements Exception {
         if (spelling.length >= 4) text = text.replaceAll(spelling, '***');
       }
     }
-    return text == message ? this : _saying(text);
+    return text == message ? this : _with(message: text);
   }
 
-  McpException _saying(String text);
+  /// The same for a request that the server did or did not get, whatever went
+  /// wrong afterwards or on the way to it.
+  McpException forRequest({required bool wasSent}) =>
+      _with(wasExecuted: wasSent);
+
+  McpException _with({String? message, bool? wasExecuted});
 
   @override
   String toString() => 'McpException: $message';
@@ -51,10 +60,20 @@ final class McpServerError extends McpException {
   McpServerError(this.code, String message, {this.data = const {}})
     : super('The server refused the request: $message ($code)');
 
-  McpServerError._(this.code, super.message, this.data);
+  McpServerError._(
+    this.code,
+    super.message,
+    this.data, {
+    required super.wasExecuted,
+  });
 
   @override
-  McpException _saying(String text) => McpServerError._(code, text, data);
+  McpException _with({String? message, bool? wasExecuted}) => McpServerError._(
+    code,
+    message ?? this.message,
+    data,
+    wasExecuted: wasExecuted ?? this.wasExecuted,
+  );
 
   final int code;
   final JsonMap data;
@@ -83,7 +102,7 @@ final class McpLoginRequired extends McpException {
   final bool isForMore;
 
   @override
-  McpException _saying(String text) => this;
+  McpException _with({String? message, bool? wasExecuted}) => this;
 }
 
 /// The server does not speak the protocol, or broke off.
@@ -102,10 +121,13 @@ final class McpTransportError extends McpException {
   final bool quotesServer;
 
   @override
-  McpException _saying(String text) => McpTransportError(
-    text,
+  bool get isUnknown => wasExecuted;
+
+  @override
+  McpException _with({String? message, bool? wasExecuted}) => McpTransportError(
+    message ?? this.message,
     status: status,
-    wasExecuted: wasExecuted,
+    wasExecuted: wasExecuted ?? this.wasExecuted,
     quotesServer: quotesServer,
   );
 }
@@ -116,7 +138,7 @@ final class McpSessionExpired extends McpException {
     : super('The session has expired.', wasExecuted: false);
 
   @override
-  McpException _saying(String text) => this;
+  McpException _with({String? message, bool? wasExecuted}) => this;
 }
 
 /// What was agreed on with a server.

@@ -48,6 +48,28 @@ void main() {
       expect(seen!.isCancelled, isTrue);
     });
 
+    test('with effects is unknown at its time limit', () async {
+      for (final risk in [ToolRisk.outbound, ToolRisk.read]) {
+        tool(
+          'slow_${risk.name}',
+          (_, _) => Completer<ToolResult>().future,
+          timeout: const Duration(milliseconds: 20),
+          risk: risk,
+          isUntrusted: true,
+        );
+        final result = await fixture.call('slow_${risk.name}', {}, here);
+        final isUnknown = risk == ToolRisk.outbound;
+        expect(result.wasExecuted, isTrue);
+        expect(result.isUnknown, isUnknown);
+        expect(
+          result.text,
+          isUnknown
+              ? allOf(contains('Nobody knows'), isNot(contains('<untrusted')))
+              : isNot(contains('Nobody knows')),
+        );
+      }
+    });
+
     test('ends at once when the turn is stopped', () async {
       final cancel = CancelToken();
       tool('slow', (_, _) => Completer<ToolResult>().future);

@@ -45,5 +45,6 @@ final class BatchTool extends Tool {
     media: <MediaPart>[for (final result in results) ...result.media],
     summary: say('Tools: {count}', {'count': results.length}),
     wasExecuted: results.any((result) => result.wasExecuted),
+    isUnknown: results.any((result) => result.isUnknown),
   );
 }

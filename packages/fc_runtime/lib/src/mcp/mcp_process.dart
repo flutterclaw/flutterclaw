@@ -158,6 +158,7 @@ final class McpProcess implements McpClient {
       _answered = 0;
       unawaited(started.ended.then((code) => _ended(started, code)));
       _era = await _handshake(started);
+      started.hasAnswered = true;
       _looksForNew = false;
       return started;
     } on McpException catch (error) {
@@ -222,7 +223,7 @@ final class McpProcess implements McpClient {
       _log.info('A server that is a program ended with code $code');
     }
     for (final question in cutOff) {
-      question.fail(_sandbox.problemOf(_server, code));
+      question.fail(_sandbox.problemOf(_server, run, code));
     }
   }
 

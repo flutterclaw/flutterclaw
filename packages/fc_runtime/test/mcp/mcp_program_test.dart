@@ -131,8 +131,26 @@ void main() {
     final result = await call();
     expect(result.isError, isTrue);
     expect(result.wasExecuted, isTrue);
+    expect(result.text, contains('Nobody knows whether this call was carried'));
+    expect(result.text, isNot(contains('<untrusted')));
     expect(shell.runs.single.of('tools/call'), hasLength(1));
     expect(shell.runs, hasLength(1));
+  });
+
+  test('a program that is gone did nothing, one that ran may have', () async {
+    await add();
+    shell.onMessage = (run, message) =>
+        message['method'] == 'tools/call' ? run.end(127) : null;
+    final cutOff = await call();
+    expect(cutOff.text, contains('ended with code 127'));
+    expect(cutOff.isUnknown, isTrue);
+    shell.onMessage = (run, _) => run.end(127);
+    final result = call();
+    await time.elapse(const Duration(seconds: 20));
+    final missing = await result;
+    expect(missing.text, contains('was not found'));
+    expect(missing.text, contains('The call was not carried out.'));
+    expect(missing.wasExecuted, isFalse);
   });
 
   test('after crashes it waits longer each time, then gives up', () async {

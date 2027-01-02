@@ -321,4 +321,28 @@ void main() {
     final delivery = engine.store.deliveries.due(engine.kernel.now).single;
     expect(delivery.message.media, hasLength(1));
   });
+
+  test('a call whose answer was lost is stored as unknown', () async {
+    final engine = TestEngine(
+      tools: [
+        FakeTool(
+          'order',
+          handler: (_, _) async =>
+              const ToolResult.error('No answer.', isUnknown: true),
+        ),
+      ],
+      llm: FakeLlm(
+        replies: [
+          FakeLlm.callTool('order', {}, id: 'a'),
+          FakeLlm.say('I do not know whether it worked.'),
+        ],
+      ),
+    );
+    final session = await engine.newSession();
+    await engine.ask(session.id, 'Order it');
+    final transcript = engine.store.transcript;
+    // It counts as begun, but nobody says that it was done.
+    expect(transcript.begunCalls(session.id).single.name, 'order');
+    expect(transcript.wasExecuted(session.id, 'a', 0), isFalse);
+  });
 }

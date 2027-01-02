@@ -8,12 +8,23 @@ import 'package:fc_core/fc_core.dart';
 /// A request that was refused or failed, with a sentence that is safe to hand
 /// to the model.
 final class SafeHttpException implements Exception {
-  const SafeHttpException(this.message, {this.wasSent = true});
+  const SafeHttpException(
+    this.message, {
+    this.wasSent = true,
+    this.wasAnswered = false,
+    this.quotesOthers = false,
+  });
 
   final String message;
 
   /// False when nothing left the phone.
   final bool wasSent;
+
+  /// Whether an answer came, of which [message] says why it does not help.
+  final bool wasAnswered;
+
+  /// Whether [message] names an address that a server has chosen.
+  final bool quotesOthers;
 
   @override
   String toString() => 'SafeHttpException: $message';

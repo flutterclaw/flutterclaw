@@ -203,6 +203,26 @@ void main() {
       expect(fixture.gate.requests.single.tool.name, 'two');
     });
 
+    test('is unknown when one of them is', () async {
+      fixture.tools
+        ..register(FakeTool('one'))
+        ..register(
+          FakeTool(
+            'two',
+            handler: (_, _) async =>
+                const ToolResult.error('No answer.', isUnknown: true),
+          ),
+        );
+      final result = await fixture.call('tool_call', {
+        'calls': [
+          {'name': 'one', 'arguments': <String, Object?>{}},
+          {'name': 'two', 'arguments': <String, Object?>{}},
+        ],
+      }, here);
+      expect(result.isUnknown, isTrue);
+      expect('Nobody knows'.allMatches(result.text), hasLength(1));
+    });
+
     test('does not get around the policy', () async {
       fixture.tools.register(FakeTool('erase', risk: ToolRisk.control));
       final result = await fixture.call('tool_call', {

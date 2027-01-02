@@ -297,6 +297,62 @@ void main() {
       );
     });
 
+    group('without an answer', () {
+      Future<ToolResult> send(String path, {String method = 'POST'}) =>
+          fixture.call('http_request', {
+            'url': '${server.url(path)}',
+            'method': method,
+            if (method == 'POST') 'body': 'a=1',
+          }, here);
+
+      setUp(() {
+        server.routes['/drop'] = (request, _) async {
+          final socket = await request.response.detachSocket(
+            writeHeaders: false,
+          );
+          socket.destroy();
+        };
+        server.routes['/cut'] = (request, _) async {
+          final socket = await request.response.detachSocket(
+            writeHeaders: false,
+          );
+          socket.write('HTTP/1.1 200 OK\r\ncontent-length: 90\r\n\r\nhalf');
+          await socket.flush();
+          socket.destroy();
+        };
+      });
+
+      test('is unknown when it may have changed something', () async {
+        for (final path in ['/drop', '/cut']) {
+          final result = await send(path);
+          expect(result.wasExecuted, isTrue);
+          expect(result.isUnknown, isTrue, reason: result.text);
+          expect(result.text, contains('Nobody knows whether this call was'));
+          expect(result.text, isNot(contains('<untrusted')));
+          final read = await send(path, method: 'GET');
+          expect(read.isError, isTrue);
+          expect(read.isUnknown, isFalse, reason: read.text);
+          expect(read.text, isNot(contains('Nobody knows')));
+        }
+      });
+
+      test('quotes an address that the server has chosen', () async {
+        server.redirect('/on', '/drop', status: 307);
+        final result = await send('/on');
+        final [quoted, ours] = result.text.split('</untrusted_tool_result>');
+        expect(quoted, contains('/drop'));
+        expect(ours, contains('Nobody knows'));
+      });
+
+      test('is not what a server gives that sends it elsewhere', () async {
+        server.redirect('/away', 'http://other.test/x', status: 307);
+        final result = await send('/away');
+        expect(result.text, contains('Send it there directly'));
+        expect(result.text, contains('<untrusted'));
+        expect(result.isUnknown, isFalse);
+      });
+    });
+
     test('reads without asking, and reports errors of the server', () async {
       server.text('/no', 'nope', status: 500);
       final result = await fixture.call('http_request', {

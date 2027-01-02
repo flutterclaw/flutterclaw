@@ -64,7 +64,34 @@ final class McpEventStream {
     required CancelToken cancel,
     required Duration timeout,
     void Function(JsonMap progress)? onProgress,
-  }) => _within(cancel, timeout, (deadline) async {
+  }) async {
+    var isAsked = false;
+    try {
+      return await _within(
+        cancel,
+        timeout,
+        (deadline) => _exchange(
+          method,
+          params,
+          deadline,
+          onAsk: () => isAsked = true,
+          onProgress: onProgress,
+        ),
+      );
+    } on McpException catch (error) {
+      if (isAsked) rethrow;
+      // Whatever the handshake did, the request never left the phone.
+      throw error.forRequest(wasSent: false);
+    }
+  }
+
+  Future<JsonMap> _exchange(
+    String method,
+    JsonMap params,
+    CancelToken deadline, {
+    required void Function() onAsk,
+    required void Function(JsonMap progress)? onProgress,
+  }) async {
     final stream = await _open(deadline);
     try {
       final hello = await _ask(stream, 1, 'initialize', {
@@ -72,12 +99,13 @@ final class McpEventStream {
         'capabilities': const <String, Object?>{},
         'clientInfo': _clientInfo,
       }, deadline);
-      final about = _resultOf(hello, wasExecuted: false);
+      final about = _resultOf(hello);
       hasResources = offersResources(about.object('capabilities'));
       await _post(stream, {
         'jsonrpc': '2.0',
         'method': 'notifications/initialized',
       }, deadline);
+      onAsk();
       final answer = await _ask(
         stream,
         2,
@@ -93,7 +121,7 @@ final class McpEventStream {
     } finally {
       await stream.events.cancel();
     }
-  });
+  }
 
   Future<T> _within<T>(
     CancelToken cancel,
@@ -105,7 +133,7 @@ final class McpEventStream {
     try {
       return await exchange(deadline);
     } on SafeHttpException catch (error) {
-      throw McpTransportError(error.message);
+      throw brokenBy(error);
     } on CancelledException {
       cancel.throwIfCancelled();
       throw McpTransportError(
@@ -193,6 +221,22 @@ final class McpEventStream {
     response.discard();
   }
 
+  /// Sends what the server wants to know while it works on a request. A failure
+  /// of that says nothing about the request, which it has.
+  Future<void> _reply(
+    ({Uri endpoint, StreamIterator<SseEvent> events}) stream,
+    JsonMap message,
+    CancelToken cancel,
+  ) async {
+    try {
+      await _post(stream, message, cancel);
+    } on SafeHttpException catch (error) {
+      throw brokenBy(error, wasSent: true);
+    } on McpException catch (error) {
+      throw error.forRequest(wasSent: true);
+    }
+  }
+
   /// Sends a request and reads the stream up to its answer.
   Future<JsonMap> _ask(
     ({Uri endpoint, StreamIterator<SseEvent> events}) stream,
@@ -216,7 +260,7 @@ final class McpEventStream {
           if (message['id'] == id) return message;
         } else if (message['id'] case final asked?) {
           if (answered++ >= _maxAnswers) continue;
-          await _post(stream, answerToServer(asked, name), cancel);
+          await _reply(stream, answerToServer(asked, name), cancel);
         } else if (name == 'notifications/tools/list_changed') {
           _onToolsChanged();
         } else if (name == 'notifications/progress') {
@@ -229,7 +273,7 @@ final class McpEventStream {
     );
   }
 
-  static JsonMap _resultOf(JsonMap message, {bool wasExecuted = true}) {
+  static JsonMap _resultOf(JsonMap message) {
     if (message.object('error') case final error?) {
       throw McpServerError(
         error.integer('code') ?? 0,
@@ -239,10 +283,7 @@ final class McpEventStream {
     }
     final result = message.object('result');
     if (result != null) return result;
-    throw McpTransportError(
-      'The server sent an invalid answer.',
-      wasExecuted: wasExecuted,
-    );
+    throw const McpTransportError('The server sent an invalid answer.');
   }
 }
 

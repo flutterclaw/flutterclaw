@@ -131,7 +131,13 @@ final class McpConnection implements McpClient {
     required void Function(JsonMap progress)? onProgress,
   }) async {
     for (var attempt = 0; ; attempt++) {
-      final era = await open(cancel);
+      final McpEra era;
+      try {
+        era = await open(cancel);
+      } on McpException catch (error) {
+        // Whatever the handshake did, the request never left the phone.
+        throw error.forRequest(wasSent: false);
+      }
       try {
         if (era is StreamEra) {
           return await _stream.request(
@@ -361,7 +367,7 @@ final class McpConnection implements McpClient {
         ),
       );
     } on SafeHttpException catch (error) {
-      throw McpTransportError(error.message, wasExecuted: error.wasSent);
+      throw brokenBy(error);
     }
   }
 
@@ -409,7 +415,8 @@ final class McpConnection implements McpClient {
       );
       return resultOfAnswer(message, status: response.status);
     } on SafeHttpException catch (error) {
-      throw McpTransportError(error.message);
+      // From reading the answer, or from asking for the rest of it.
+      throw brokenBy(error, wasSent: true);
     } on CancelledException {
       if (era is HandshakeEra) _tellCancelled(id, era);
       cancel.throwIfCancelled();
@@ -525,7 +532,7 @@ final class McpConnection implements McpClient {
           }
         }
       } on SafeHttpException catch (error) {
-        if (lastEventId == null) throw McpTransportError(error.message);
+        if (lastEventId == null) throw brokenBy(error, wasSent: true);
       }
       // A server may close the stream while it still works. With an event id it
       // can be asked for the rest, and the request must not be sent again.

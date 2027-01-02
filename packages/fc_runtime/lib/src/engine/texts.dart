@@ -155,6 +155,14 @@ abstract final class ToolNote {
       '[Tool execution interrupted — $toolName was already running, so its '
       'effects are unknown. Check what it changed before repeating it. $why]';
 
+  /// For a result with `isUnknown`, whose text says what went wrong.
+  static const String unknown =
+      'Nobody knows whether this call was carried out: it was started, but its '
+      'answer did not come or could not be read. It was not sent again. Look '
+      'with a tool that only reads whether it worked before you make this call '
+      'again. If you cannot look, ask the user, or tell them that you do not '
+      'know.';
+
   /// A call whose turn ended with the process.
   static String lost(String toolName) => interrupted(toolName, appClosed);
 

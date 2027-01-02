@@ -15,7 +15,8 @@ enum ToolEffect {
   executed('executed'),
   notExecuted('not_executed'),
 
-  /// The call was running when the turn or the process ended.
+  /// The call was running when the turn or the process ended, or nobody heard
+  /// how it went.
   unknown('unknown');
 
   const ToolEffect(this.column);

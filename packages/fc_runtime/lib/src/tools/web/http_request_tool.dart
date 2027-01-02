@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:fc_core/fc_core.dart';
 
@@ -317,12 +318,15 @@ final class HttpRequestTool extends Tool
         ),
       );
     } on SafeHttpException catch (error) {
-      throw ToolFailure(
-        HomeHosts.reasonOf(error, url),
-        wasExecuted: error.wasSent,
-      );
+      throw _failed(error, arguments, url);
     }
-    final (:bytes, :wasCut) = await response.read(maxBytes: _maxBytes);
+    final Uint8List bytes;
+    final bool wasCut;
+    try {
+      (:bytes, :wasCut) = await response.read(maxBytes: _maxBytes);
+    } on SafeHttpException catch (error) {
+      throw _failed(error, arguments, url, answeredBy: response.url);
+    }
     final out = StringBuffer('HTTP ${response.status}\n');
     if (response.url != url) out.writeln('url: ${response.url}');
     _writeHeaders(response, out);
@@ -349,6 +353,21 @@ final class HttpRequestTool extends Tool
       data: {'status': response.status},
     );
   }
+
+  /// A request that may have changed something on the server must not look like
+  /// one that can simply be made again.
+  ToolFailure _failed(
+    SafeHttpException error,
+    JsonMap arguments,
+    Uri url, {
+    Uri? answeredBy,
+  }) => ToolFailure(
+    HomeHosts.reasonOf(error, url),
+    wasExecuted: error.wasSent,
+    isUnknown:
+        error.wasSent && !error.wasAnswered && riskOf(arguments).hasEffects,
+    quotesOthers: error.quotesOthers || answeredBy != null && answeredBy != url,
+  );
 
   static FormFile _attached(String path, String field, ToolContext context) {
     final files = WorkspaceFiles(context);

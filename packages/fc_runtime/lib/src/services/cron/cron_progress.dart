@@ -1,7 +1,6 @@
 import '../../api/cron.dart';
 import '../../api/principal.dart';
 import '../../api/session.dart';
-import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import 'cron_trouble.dart';
 
@@ -16,7 +15,7 @@ bool hasDoneSomething(Kernel kernel, CronJob job, String sessionId) {
         : kernel.toolBox.match(call, agent: agent, by: Principal.system).match;
     // Nobody knows any more what a tool did that is gone.
     if (match == null) return true;
-    if (match.tool.riskOf(match.arguments).index >= ToolRisk.write.index) {
+    if (match.tool.riskOf(match.arguments).hasEffects) {
       return true;
     }
   }

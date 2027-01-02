@@ -150,7 +150,9 @@ final class SafeHttp {
           lifetime: lifetime,
         );
       } on SafeHttpException catch (error) {
-        throw hop == 0 ? error : SafeHttpException(error.message);
+        throw hop == 0
+            ? error
+            : SafeHttpException(error.message, quotesOthers: true);
       }
       final location = response.headers.value(HttpHeaders.locationHeader);
       if (!followRedirects ||
@@ -172,13 +174,19 @@ final class SafeHttp {
       // cheaper than reading it.
       unawaited(response.listen(null).cancel());
       if (hop == maxRedirects) {
-        throw SafeHttpException('${_shown(url)} redirects too often.');
+        throw SafeHttpException(
+          '${_shown(url)} redirects too often.',
+          wasAnswered: true,
+        );
       }
       final Uri next;
       try {
         next = current.resolve(location);
       } on FormatException {
-        throw SafeHttpException('${_shown(url)} redirects to a broken URL.');
+        throw SafeHttpException(
+          '${_shown(url)} redirects to a broken URL.',
+          wasAnswered: true,
+        );
       }
       if (keepsToSite && WebAddress.siteOf(next) != WebAddress.siteOf(url)) {
         // Without the address: what somebody else has put together from ours
@@ -187,6 +195,8 @@ final class SafeHttp {
           '${_shown(url)} sends the request on to ${next.host}, another site. '
           'It was not followed there, because the address was allowed for one '
           'site only.',
+          wasAnswered: true,
+          quotesOthers: true,
         );
       }
       final staysHome = _originOf(next) == _originOf(current);
@@ -198,6 +208,8 @@ final class SafeHttp {
           throw SafeHttpException(
             '${_shown(url)} wants the data to be sent to ${next.host} instead. '
             'Send it there directly if that is intended.',
+            wasAnswered: true,
+            quotesOthers: true,
           );
         }
       } else if (currentMethod != 'GET' && currentMethod != 'HEAD') {

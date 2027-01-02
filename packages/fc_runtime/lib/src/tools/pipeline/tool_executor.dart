@@ -177,6 +177,7 @@ final class ToolExecutor {
     final isUntrusted =
         result.quotesOthers ||
         result.wasExecuted &&
+            !result.isUnknown &&
             (tool.hasUntrustedOutputFor(arguments) ||
                 (tool is HasVariableTrust &&
                     (tool as HasVariableTrust).returnsUntrustedText(
@@ -236,6 +237,7 @@ final class ToolExecutor {
             summary: result.summary,
             data: result.data,
             wasExecuted: result.wasExecuted,
+            isUnknown: result.isUnknown,
             quotesOthers: result.quotesOthers,
           );
   }
@@ -280,11 +282,13 @@ final class ToolExecutor {
       return ToolResult.error(
         '${tool.name} did not finish within $text and was stopped. It may have '
         'done part of its work.',
+        isUnknown: tool.riskOf(arguments).hasEffects,
       );
     } on ToolFailure catch (failure) {
       return ToolResult.error(
         failure.message,
         wasExecuted: failure.wasExecuted,
+        isUnknown: failure.isUnknown,
         quotesOthers: failure.quotesOthers,
         data: {'problem': ?failure.problem},
       );

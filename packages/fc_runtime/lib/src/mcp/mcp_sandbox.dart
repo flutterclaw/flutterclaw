@@ -270,13 +270,25 @@ final class McpSandbox {
     'UV_NO_PROGRESS': '1',
   };
 
-  /// What the owner reads about the end of a program.
-  McpTransportError problemOf(McpServer server, int code) {
+  /// What the owner reads about the end of [run] with [code].
+  McpTransportError problemOf(McpServer server, McpRun run, int code) {
     // It may have been removed since it was found.
     if (code == 127) _found.clear();
+    // One that has answered was started, so these codes are its own then.
+    final why = run.hasAnswered
+        ? null
+        : switch (code) {
+            127 => 'was not found',
+            126 => 'could not be started',
+            _ => null,
+          };
+    if (why != null) {
+      return McpTransportError(
+        'The program "${server.program!.command}" $why.',
+        wasExecuted: false,
+      );
+    }
     return McpTransportError(switch (code) {
-      127 => 'The program "${server.program!.command}" was not found.',
-      126 => 'The program "${server.program!.command}" could not be started.',
       McpRun.lost => 'The Linux of the phone could not run the program.',
       > 128 => 'The program was ended before it answered.',
       _ => 'The program ended with code $code before it answered.',
@@ -354,6 +366,9 @@ final class McpRun {
   /// Completes with the exit code, and never with an error.
   late final Future<int> ended;
   bool isOver = false;
+
+  /// Whether it has taken part in a handshake.
+  bool hasAnswered = false;
 
   /// Whether we wanted it to end.
   bool wasStopped = false;

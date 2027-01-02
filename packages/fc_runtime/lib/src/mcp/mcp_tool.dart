@@ -203,9 +203,15 @@ final class McpTool extends Tool
             : (progress) => context.onProgress!(_progressOf(progress)),
       );
     } on McpException catch (error) {
+      final message = neutralizeMarkers(error.message);
+      final hasEffects = descriptor.risk.hasEffects;
       throw ToolFailure(
-        neutralizeMarkers(error.message),
+        hasEffects && !error.wasExecuted
+            ? 'The call was not carried out. $message'
+            : message,
         wasExecuted: error.wasExecuted,
+        // What only reads may simply be called again.
+        isUnknown: hasEffects && error.isUnknown,
         quotesOthers: error.quotesServer,
       );
     }
