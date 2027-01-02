@@ -227,6 +227,28 @@ void main() {
     expect(find.text('Error: no token'), findsOneWidget);
   });
 
+  testWidgets('a sign-in that is not renewed can be replaced', (tester) async {
+    final app = _app();
+    McpServer mail(McpConnectionState state) => McpServer(
+      name: 'mail',
+      url: Uri.parse('https://mail.example.com/mcp'),
+      signIn: McpSignIn.active,
+      state: state,
+      error: 'The sign-in could not be renewed.',
+    );
+    final all = app.thisPhone.services.all
+      ..value = [mail(McpConnectionState.ready)];
+    await app.pump(tester, at: _one('mail'), look: tall);
+    expect(find.text(words.connectorSignedIn), findsOneWidget);
+    expect(find.text(words.connectorSignInAgain), findsNothing);
+    all.value = [mail(McpConnectionState.failed)];
+    await tester.pumpAndSettle();
+    expect(find.text(words.connectorSignedIn), findsOneWidget);
+    await tester.shoot('services/not renewed');
+    await _tap(tester, find.text(words.connectorSignInAgain));
+    expect(app.thisPhone.calls, contains(startsWith('sign in')));
+  });
+
   testWidgets('a key that belongs in the address is asked for there', (
     tester,
   ) async {

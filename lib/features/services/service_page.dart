@@ -202,6 +202,10 @@ class _ServiceState extends ConsumerState<_Service> with Acting, NameInBar {
     final program = service.program;
     final isReady =
         service.isEnabled && service.state == McpConnectionState.ready;
+    final cannotUseSignIn =
+        service.isEnabled &&
+        service.signIn == McpSignIn.active &&
+        service.state == McpConnectionState.failed;
     return FcPage(
       title: inBar(title),
       grouped: true,
@@ -260,9 +264,12 @@ class _ServiceState extends ConsumerState<_Service> with Acting, NameInBar {
                     onPressed: () => unawaited(_signOut()),
                   ),
                 ),
-              if (service.wantsMore)
+              // A service may have ended it without saying so clearly.
+              if (service.wantsMore || cannotUseSignIn)
                 FcButtonRow(
-                  label: words.connectorMoreAccess,
+                  label: cannotUseSignIn
+                      ? words.connectorSignInAgain
+                      : words.connectorMoreAccess,
                   icon: FcIcon.key,
                   onPressed: () => unawaited(
                     signInAt(context, serviceNow(_services, service)),

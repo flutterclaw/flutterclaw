@@ -245,17 +245,7 @@ final class McpTokenClient {
     }, cancel);
     final token = _tokenIn(answer);
     if (token == null) {
-      // Only its own word counts: what stands in between, such as a filter of
-      // the network, says no as well, but not in this form.
-      // GitHub says so with the status of an answer that is fine.
-      if ((answer.isOk || const {400, 401}.contains(answer.status)) &&
-          !const {
-            null,
-            'server_error',
-            'temporarily_unavailable',
-          }.contains(_errorIn(answer.json))) {
-        throw const McpGrantEnded();
-      }
+      if (_endsGrant(answer)) throw const McpGrantEnded();
       throw _refused(answer, 'The service did not renew the sign-in.');
     }
     return McpGrant(
@@ -271,6 +261,25 @@ final class McpTokenClient {
       scope: _scopeIn(answer.json) ?? grant.scope,
     );
   }
+
+  /// Whether [answer] to a renewal says that the grant is worth nothing now.
+  ///
+  /// Only the word of the service counts: what stands in between, such as a
+  /// filter of the network, says no as well, but not in this form.
+  static bool _endsGrant(_Answer answer) => switch ((
+    answer.status,
+    _errorIn(answer.json),
+  )) {
+    (_, null || 'server_error' || 'temporarily_unavailable') => false,
+    // These say what the matter is, and Atlassian says them with 403. The
+    // other statuses mean that it may work later.
+    (final status, 'invalid_grant' || 'invalid_client' || 'unauthorized_client')
+        when status >= 400 && status < 500 =>
+      !const {408, 425, 429}.contains(status),
+    // GitHub says so with the status of an answer that is fine.
+    (400 || 401, _) => true,
+    _ => answer.isOk,
+  };
 
   /// Gives [grant] back. Whether that works changes nothing on this phone.
   Future<void> revoke(McpGrant grant, Uri server, CancelToken cancel) async {

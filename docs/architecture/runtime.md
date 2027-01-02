@@ -625,8 +625,10 @@ To sign in (`mcp/sign_in`, rules in [security.md](security.md)) is a step of its
 for the server and gives the page, and `finishSignIn` waits until the browser is back. Two that wait for the same one get the
 same answer. Nothing is stored until the service has given its token: whoever gives up, closes the app or waits for more than
 10 minutes leaves everything as it was. GitHub gives a code that the user types in on its page (RFC 8628). Nothing comes back
-then, so the phone asks as often as GitHub says while somebody waits, for 15 minutes at most. The token is renewed before it runs out or after a refusal. When the service does not
-renew it any more, the server wants a login, which the tab *Connect* counts, and no call is tried in vain.
+then, so the phone asks as often as GitHub says while somebody waits, for 15 minutes at most. The token is renewed before it runs out or after a refusal. When the service says that it does not
+renew it any more, with any status that is not about a busy service, the server wants a login, which the tab *Connect* counts, and
+no call is tried in vain. A refusal without a word of the service may come from the network and ends nothing; the page of the
+server then offers to sign in again.
 
 An agent finds connectors with `mcp_manage` (`search`) and asks for one with `connect`. After the yes of the user the app
 opens the page of the service, and the tool waits for the end, so that the agent can go on with the task in the same turn.

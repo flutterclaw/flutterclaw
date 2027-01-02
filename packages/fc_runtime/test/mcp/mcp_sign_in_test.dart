@@ -302,6 +302,58 @@ void main() {
       expect((await signIn()).state, McpConnectionState.ready);
     });
 
+    test('that the service calls worthless needs the user', () async {
+      for (final word in [
+        'invalid_grant',
+        'invalid_client',
+        'unauthorized_client',
+      ]) {
+        await signIn();
+        fixture.clock.advance(const Duration(minutes: 61));
+        service
+          ..expireToken()
+          // Atlassian says it with this status.
+          ..tokenFailure = (status: 403, json: {'error': word});
+        final result = await fixture.call('mcp_notes_echo', {'a': word}, here);
+        expect(result.text, contains('mcp_manage'), reason: word);
+        final known = fixture.mcp.servers.single;
+        expect(known.signIn, McpSignIn.ended, reason: word);
+        expect(known.state, McpConnectionState.needsLogin, reason: word);
+        final before = service.tokenRequests.length;
+        await fixture.call('mcp_notes_echo', {'a': 1}, here);
+        expect(service.tokenRequests, hasLength(before));
+      }
+    });
+
+    test('is kept when something in between says no', () async {
+      await signIn();
+      fixture.clock.advance(const Duration(minutes: 61));
+      service.expireToken();
+      for (final failure in <({int status, JsonMap json})>[
+        // What is not JSON arrives as nothing.
+        (status: 403, json: {}),
+        (status: 403, json: {'error': 'blocked'}),
+        (status: 404, json: {}),
+        (status: 400, json: {'message': 'no'}),
+        for (final status in [408, 425, 429, 503])
+          (status: status, json: {'error': 'invalid_grant'}),
+      ]) {
+        service.tokenFailure = failure;
+        final result = await fixture.call('mcp_notes_echo', {
+          'a': '$failure',
+        }, here);
+        expect(result.isError, isTrue, reason: '$failure');
+        expect(service.tokenFailure, isNull, reason: '$failure');
+        expect(
+          fixture.mcp.servers.single.signIn,
+          McpSignIn.active,
+          reason: '$failure',
+        );
+      }
+      final result = await fixture.call('mcp_notes_echo', {'a': 1}, here);
+      expect(result.isError, isFalse, reason: result.text);
+    });
+
     test('is not given up because of an outage', () async {
       await signIn();
       fixture.clock.advance(const Duration(minutes: 61));
