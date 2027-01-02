@@ -265,6 +265,7 @@ final class Inbox {
           OutgoingMessage(
             target: target,
             text: reply,
+            onlyFor: message.answeredOnlyFor,
             // Whoever wants to be asked about new people wants them to know.
             isApproved: true,
           ),

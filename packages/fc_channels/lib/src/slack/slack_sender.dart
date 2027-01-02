@@ -51,7 +51,16 @@ final class SlackSender {
     );
     final ids = <String>[];
     Future<List<String>> deliver(String text) async => [
-      if (ids.isEmpty &&
+      if (message.onlyFor case final person? when files.isEmpty)
+        await _writes.whisper(
+          channel,
+          person,
+          text,
+          threadTs: target.threadId,
+          replyTo: target.replyTo,
+          cancel: cancel,
+        )
+      else if (ids.isEmpty &&
           preview != null &&
           await _writes.update(
             channel,

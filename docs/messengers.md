@@ -194,6 +194,8 @@ group everybody has `/stop`, and you also have `/new`, `/compress`, `/help` and 
 Slack knows only `/claw`, so write the command behind it: `/claw new`, `/claw doctor`, `/claw sh ls`. Anything else is a question to your
 agent, such as `/claw stop smoking tips`. If it takes a sentence for a command or the other way round, put a slash before the word:
 `/claw /title My trip to Rome`. In a thread Slack takes no slash, so begin with an exclamation mark there, as in `!stop` or `!new`.
+In a channel, Slack shows what you write behind `/claw` to nobody else. What the app answers to a command only you see. What your agent
+answers to a question everybody sees, without the question: mention it instead, and ask for private things in your direct chat.
 
 ## While the agent works
 

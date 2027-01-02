@@ -93,6 +93,48 @@ final class SlackWrites {
     }
   }
 
+  /// Shows [markdown] only to [person], who used the command [replyTo] in
+  /// [channel]: through its address, and as a message of the bot when that does
+  /// not work any more. Nobody can find, change or delete it later.
+  Future<String> whisper(
+    String channel,
+    String person,
+    String markdown, {
+    String? threadTs,
+    String? replyTo,
+    required CancelToken cancel,
+  }) async {
+    if (replyTo != null) {
+      if (_replies.take(channel, replyTo) case final url?) {
+        try {
+          await _respond(url, markdown, null, cancel);
+          return 'response';
+        } on SlackWriteFailed catch (failure) {
+          // Otherwise it may have arrived, or can go there later.
+          if (failure.outcome is! SendRefused) rethrow;
+        }
+      }
+    }
+    final reply = await run(
+      () => _api.call(
+        'chat.postEphemeral',
+        arguments: {
+          'channel': channel,
+          'user': person,
+          'thread_ts': threadTs,
+          'text': markdown,
+          'blocks': [
+            {'type': 'markdown', 'text': markdown},
+          ],
+        },
+        cancel: cancel,
+      ),
+      mayDuplicate: true,
+      cancel: cancel,
+    );
+    return reply.json.str('message_ts') ?? 'response';
+  }
+
   /// Replaces the content of a message. False when that is not possible, as with
   /// a message that is gone or whose time for changes is over.
   Future<bool> update(

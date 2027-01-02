@@ -19,6 +19,7 @@ final class OutgoingMessage {
     this.change,
     this.isApproved = false,
     this.isByApp = false,
+    this.onlyFor,
   });
 
   final DeliveryTarget target;
@@ -43,6 +44,10 @@ final class OutgoingMessage {
   /// No agent has said them and nobody else wrote them, so no conversation is
   /// told of them.
   final bool isByApp;
+
+  /// The id of the one person in a group who is to see it, where the messenger
+  /// can do that. Such a message has no files and does not last.
+  final String? onlyFor;
 }
 
 /// What a channel said about a message.

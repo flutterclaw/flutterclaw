@@ -200,6 +200,7 @@ final class MessageReceived extends ChannelEvent {
     this.isUnreadable = false,
     this.isForOthers = false,
     this.isFollowUp = false,
+    this.isUnseen = false,
   });
 
   /// To reply to it, when that differs from [id].
@@ -244,6 +245,14 @@ final class MessageReceived extends ChannelEvent {
   /// with a talk.
   final bool isFollowUp;
 
+  /// Whether the messenger shows it to nobody else in a group, like a command of
+  /// Slack.
+  final bool isUnseen;
+
+  /// Who alone is to see what the app itself answers. Null for everybody.
+  String? get answeredOnlyFor =>
+      isUnseen && chat.kind == ChatKind.group ? sender.id : null;
+
   @override
   MessageReceived inChat(ChatRef chat) => _with(chat: chat);
 
@@ -272,6 +281,7 @@ final class MessageReceived extends ChannelEvent {
     isUnreadable: isUnreadable,
     isForOthers: isForOthers,
     isFollowUp: isFollowUp ?? this.isFollowUp,
+    isUnseen: isUnseen,
   );
 }
 

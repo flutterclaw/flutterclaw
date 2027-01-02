@@ -233,7 +233,12 @@ final class PromptDesk {
   }) async {
     if (text.trim().isEmpty && files.isEmpty) return;
     await _runtime.deliveries.enqueue(
-      OutgoingMessage(target: targetFor(message), text: text, media: files),
+      OutgoingMessage(
+        target: targetFor(message),
+        text: text,
+        media: files,
+        onlyFor: files.isEmpty ? message.answeredOnlyFor : null,
+      ),
       sessionId: sessionId,
     );
   }
@@ -243,7 +248,12 @@ final class PromptDesk {
   Future<void> tell(MessageReceived message, String text) async {
     if (text.trim().isEmpty) return;
     await _runtime.deliveries.enqueue(
-      OutgoingMessage(target: targetFor(message), text: text, isByApp: true),
+      OutgoingMessage(
+        target: targetFor(message),
+        text: text,
+        isByApp: true,
+        onlyFor: message.answeredOnlyFor,
+      ),
     );
   }
 }

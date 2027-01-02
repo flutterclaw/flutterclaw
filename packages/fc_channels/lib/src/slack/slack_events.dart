@@ -171,6 +171,7 @@ final class SlackEvents {
       text: name == slackCommand
           ? lineOf(input, commands)
           : '$name $input'.trimRight(),
+      isUnseen: true,
     );
   }
 

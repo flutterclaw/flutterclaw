@@ -1,3 +1,4 @@
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
 
@@ -66,16 +67,45 @@ void main() {
     expect((await answerTo('/help me plan a trip')).$2, isFalse);
   });
 
-  test(
-    'a command of the owner is refused to others, without a model',
-    () async {
-      final (text, isOfModel) = await answerTo(
-        'doctor',
-        channel: 'C1',
-        by: 'U8',
+  group('in a channel', () {
+    List<JsonMap> answers() => [
+      for (final it in slack.calls('POST', '/respond')) it.json,
+    ];
+
+    test('only whoever used a command sees what the app answers', () async {
+      claw('doctor', channel: 'C1', by: 'U8');
+      await phone.until(() => answers().isNotEmpty);
+      expect(answers().single['text'], contains('/doctor'));
+      expect(answers().single, isNot(contains('response_type')));
+      expect(phone.model.requests, isEmpty);
+      expect(slack.api('chat.postMessage'), isEmpty);
+    });
+
+    test('also when the address of the command is over', () async {
+      slack.rest = (request) => request.path == '/respond'
+          ? const Answer({'ok': false, 'error': 'used_url'}, status: 404)
+          : null;
+      claw('help', channel: 'C1');
+      await phone.until(() => slack.api('chat.postEphemeral').isNotEmpty);
+      final form = slack.api('chat.postEphemeral').single.form;
+      expect((form['channel'], form['user']), ('C1', 'U7'));
+      expect(form['text'], contains('/stop'));
+      expect(slack.api('chat.postMessage'), isEmpty);
+    });
+
+    test('everybody sees an answer of the agent, which knows nothing of '
+        'what one person saw', () async {
+      claw('help', channel: 'C1');
+      await phone.until(() => answers().isNotEmpty);
+      final (text, isOfModel) = await answerTo('which hotel?', channel: 'C1');
+      expect((text, isOfModel), ('From the model', true));
+      slack.deliver(
+        socket,
+        slackEvent(ts: ts(1), user: 'U7', text: '<@UBOT> and now?'),
       );
-      expect(text, contains('/doctor'));
-      expect(isOfModel, isFalse);
-    },
-  );
+      await phone.until(() => slack.api('chat.postMessage').length == 2);
+      expect(asked(phone), contains('From the model'));
+      expect(asked(phone), isNot(contains('/stop')));
+    });
+  });
 }

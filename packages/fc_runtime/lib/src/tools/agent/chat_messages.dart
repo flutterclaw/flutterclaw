@@ -135,6 +135,7 @@ final class ChatMessages {
     final changes = _changesIn(chat);
     for (final delivery in _kernel.store.deliveries.sentTo(chat)) {
       if (delivery.message.target.threadId == chat.threadId &&
+          delivery.message.onlyFor == null &&
           delivery.externalIds.isNotEmpty &&
           _isSentBy(delivery, agentId)) {
         if (_asItStands(delivery, changes) case final message?) yield message;

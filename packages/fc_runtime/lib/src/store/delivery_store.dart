@@ -71,6 +71,8 @@ VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?)''',
       "AND channel = ? AND json_extract(message_json, '\$.target.chat_id') "
       'IN (${List.filled(chatIds.length, '?').join(', ')}) '
       "AND json_extract(message_json, '\$.change') IS NULL "
+      // What only one person has seen is no news of the chat.
+      "AND json_extract(message_json, '\$.only_for') IS NULL "
       'ORDER BY updated_at DESC, rowid DESC LIMIT ?',
       [after.epochSeconds, channel, ...chatIds, limit],
     ))
