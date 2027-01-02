@@ -1,48 +1,8 @@
-import 'package:fc_channels/fc_channels.dart';
-import 'package:fc_llm/fc_llm.dart';
-import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
 
 import '../discord/support.dart';
 import 'fake_slack.dart';
-
-/// A phone on the fake Slack. U7 is the owner, and C1 is an added channel.
-Future<(TestRuntime, FakeSlack, FakeSocket)> phoneWithSlack() async {
-  final slack = await startSlack();
-  final phone = await TestRuntime.open(tearDown: addTearDown);
-  final http = ServiceClient();
-  final hub = LocalChannelHub(
-    phone.runtime,
-    kinds: [slack.channel],
-    http: http,
-    partsWindow: const Duration(milliseconds: 5),
-  );
-  addTearDown(http.close);
-  addTearDown(hub.close);
-  phone.runtime.attachChannels(hub);
-  await hub.start();
-  await hub.configure(
-    'slack',
-    settings: {
-      'owners': ['U7'],
-      'groups': {
-        'C1': {'enabled': true},
-      },
-    },
-    secrets: {'bot_token': botToken, 'app_token': appToken},
-  );
-  await phone.until(() => hub.canSend('slack'));
-  return (phone, slack, await slack.socket());
-}
-
-/// A time of Slack from just now: older messages are not answered.
-String ts(int number) =>
-    '${DateTime.now().millisecondsSinceEpoch ~/ 1000}.${'$number'.padLeft(6, '0')}';
-
-String asked(TestRuntime phone) => phone.model.requests.last.messages.last.parts
-    .whereType<TextPart>()
-    .map((part) => part.text)
-    .join('\n');
+import 'phone.dart';
 
 void main() {
   test('what stands above in a thread is read when it begins', () async {
@@ -117,5 +77,24 @@ void main() {
     expect(facts, contains('Name U9: Sol costs 80, ask @Name U8'));
     expect(facts, contains('[file: sol.pdf]'));
     expect('and now?'.allMatches(facts), hasLength(1));
+  });
+
+  test('a talk in a thread goes on without a mention', () async {
+    final (phone, slack, socket) = await phoneWithSlack();
+    final root = ts(1);
+    void write(int number, String text, {String by = 'U7'}) => slack.deliver(
+      socket,
+      slackEvent(
+        ts: ts(number),
+        user: by,
+        text: text,
+        more: {'thread_ts': root, 'parent_user_id': 'U8'},
+      ),
+    );
+    write(2, '<@UBOT> summarize this');
+    await phone.until(() => slack.api('chat.postMessage').length == 1);
+    write(3, 'And who has not answered yet?');
+    await phone.until(() => slack.api('chat.postMessage').length == 2);
+    expect(slack.api('chat.postMessage').last.form['thread_ts'], root);
   });
 }

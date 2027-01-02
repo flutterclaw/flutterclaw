@@ -21,7 +21,7 @@ const int _overheardLength = 500;
 /// the owner has let in is worth as much as the message itself.
 ///
 /// [isWrittenToOwner] says that somebody else wrote to the account that the owner
-/// uses themselves.
+/// uses themselves. [isFollowUp] says that nothing in it shows whom it is meant for.
 String promptFacts({
   required String channelName,
   required MessageReceived message,
@@ -32,6 +32,7 @@ String promptFacts({
   List<OverheardMessage> overheard = const [],
   List<String> missingFiles = const [],
   bool isWrittenToOwner = false,
+  bool isFollowUp = false,
 }) {
   final MessageReceived(:chat, :sender) = message;
   final isGroup = chat.kind == ChatKind.group;
@@ -107,6 +108,10 @@ String promptFacts({
     if (isWrittenToOwner)
       'It came to the own account of your owner, so whoever wrote it may expect '
           'them. You answer as their assistant, never as if you were them.',
+    if (isFollowUp)
+      'It does not mention you, but the last answer of yours in this thread was '
+          'to this person. If it is meant for somebody else or needs no answer, '
+          'reply with exactly [SILENT], and nothing is sent.',
     if (thread?.isUnreadable ?? false)
       'This is a thread, and what was written in it before could not be read. '
           'Ask when you need it.',

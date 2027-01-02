@@ -164,6 +164,7 @@ final class PromptDesk {
           ],
           missingFiles: missingFiles,
           isWrittenToOwner: isWrittenToOwner,
+          isFollowUp: messages.every((message) => message.isFollowUp),
         ),
         externalId: last.messageId ?? last.id,
         authorName: isGroup ? shortLabel(last.sender) : null,

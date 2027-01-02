@@ -86,6 +86,7 @@ final class ChannelTraits {
     this.changes = const {},
     this.listsGroups = false,
     this.canStartWithCode = false,
+    this.threadsAreTalks = false,
   });
 
   final PreviewSupport directPreview;
@@ -116,6 +117,11 @@ final class ChannelTraits {
   /// Whether a link to the chat can hold a code, which the messenger sends as
   /// `/start <code>` when somebody begins to write there with that link.
   final bool canStartWithCode;
+
+  /// Whether a thread is a short talk about one thing. Then the agent goes on
+  /// there with whom it answered last, without being mentioned again. A topic of
+  /// Telegram is a whole room instead.
+  final bool threadsAreTalks;
 }
 
 /// Something the owner fills in to connect a channel.

@@ -198,6 +198,8 @@ final class MessageReceived extends ChannelEvent {
     this.forwarded = const [],
     this.isForUs = true,
     this.isUnreadable = false,
+    this.isForOthers = false,
+    this.isFollowUp = false,
   });
 
   /// To reply to it, when that differs from [id].
@@ -234,13 +236,29 @@ final class MessageReceived extends ChannelEvent {
   /// for. Its sender is told so, and nothing else becomes of it.
   final bool isUnreadable;
 
+  /// Whether it names or answers other people, and not the bot. Only messengers
+  /// where the agent goes on talking in a thread say so.
+  final bool isForOthers;
+
+  /// Whether only the core takes it as addressed to the bot, because it goes on
+  /// with a talk.
+  final bool isFollowUp;
+
   @override
   MessageReceived inChat(ChatRef chat) => _with(chat: chat);
+
+  /// The same as a part of the talk that the agent has with the sender.
+  MessageReceived asFollowUp() => _with(isForUs: true, isFollowUp: true);
 
   /// The same with other words of the sender.
   MessageReceived saying(String text) => _with(text: text);
 
-  MessageReceived _with({ChatRef? chat, String? text}) => MessageReceived(
+  MessageReceived _with({
+    ChatRef? chat,
+    String? text,
+    bool? isForUs,
+    bool? isFollowUp,
+  }) => MessageReceived(
     id: id,
     chat: chat ?? this.chat,
     sender: sender,
@@ -250,8 +268,10 @@ final class MessageReceived extends ChannelEvent {
     files: files,
     quoted: quoted,
     forwarded: forwarded,
-    isForUs: isForUs,
+    isForUs: isForUs ?? this.isForUs,
     isUnreadable: isUnreadable,
+    isForOthers: isForOthers,
+    isFollowUp: isFollowUp ?? this.isFollowUp,
   );
 }
 

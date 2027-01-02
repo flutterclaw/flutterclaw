@@ -77,6 +77,7 @@ final class DiscordEvents {
     }
 
     final text = _plain(content, mentions, botId, botRole);
+    final isForUs = guildId == null || isMentioned || (quoted?.isOurs ?? false);
     return MessageReceived(
       id: id,
       messageId: id,
@@ -97,7 +98,13 @@ final class DiscordEvents {
       ],
       files: files,
       quoted: quoted,
-      isForUs: guildId == null || isMentioned || (quoted?.isOurs ?? false),
+      isForUs: isForUs,
+      isForOthers:
+          !isForUs &&
+          (mentions.isNotEmpty ||
+              data.strings('mention_roles').isNotEmpty ||
+              data.flag('mention_everyone') ||
+              quoted != null && !_isReplyToSelf(data)),
     );
   }
 
@@ -258,6 +265,10 @@ final class DiscordEvents {
           isVoiceNote: (message.integer('flags') ?? 0) & _voiceMessageFlag != 0,
         ),
   ];
+
+  static bool _isReplyToSelf(JsonMap message) =>
+      message.object('referenced_message')?.object('author')?.str('id') ==
+      message.object('author')?.str('id');
 
   /// The message that is answered by [authorId], which is null for a webhook.
   QuotedMessage? _quoted(

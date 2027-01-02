@@ -91,4 +91,40 @@ void main() {
       );
     });
   });
+
+  test('a talk in a thread goes on until somebody else is meant', () async {
+    final discord = await discordThat(
+      (request) => request.method == 'GET' && request.path.endsWith('/T1')
+          ? const Answer({'type': 11, 'name': 'Trip', 'parent_id': 'C1'})
+          : null,
+    );
+    final phone = await TestRuntime.open(tearDown: addTearDown);
+    await connect(phone, discord);
+    final socket = await discord.socket();
+    var number = 1;
+    void write(String text, {String? answers}) => discord.dispatch(
+      socket,
+      'MESSAGE_CREATE',
+      ++number,
+      written(
+        text,
+        id: '50$number',
+        channel: 'T1',
+        guild: 'G1',
+        referenced: answers == null
+            ? null
+            : discordMessage(id: '90', authorId: answers, content: 'Luna'),
+      ),
+    );
+    write('<@1000> which hotel?');
+    await phone.until(() => discord.posts('T1').length == 1);
+    write('And how much is it?');
+    await phone.until(() => discord.posts('T1').length == 2);
+    write('Is that yours?', answers: '8');
+    write('Nice');
+    write('<@1000> and now?');
+    await phone.until(() => discord.posts('T1').length == 3);
+    expect(phone.model.requests, hasLength(3));
+    expect(asked(phone), contains('Nice'));
+  });
 }

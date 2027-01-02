@@ -1289,7 +1289,7 @@ own:
 | `dm_policy` | `ask` | `ask` about new senders, `allowlist`, `open` for everybody, or `off`. See [security.md](security.md#channels) for what a stranger gets with `open` |
 | `allow_from` | nobody | Ids of senders who may write |
 | `owners` | nobody | Ids of senders that are the user; only they approve from a chat |
-| `groups.<chat id>` | people who may write are answered when they mention the agent, the owner is asked about others | `enabled`, `require_mention` (true), `allow_from` (everybody), `agent` |
+| `groups.<chat id>` | people who may write are answered when they mention the agent or go on with it in a thread, the owner is asked about others | `enabled`, `require_mention` (true), `allow_from` (everybody), `agent` |
 | `show_progress` | on | Show in the chat what the agent writes while it works. What it says before it uses a tool stays as a message without sound. A message it takes on is marked with eyes, where the messenger has reactions |
 | `voice_replies` | on | A voice note is also answered with a voice message, spoken by the voice of the phone. Answers over 3000 characters, or with sound of their own, are only written |
 

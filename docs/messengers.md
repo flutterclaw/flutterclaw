@@ -169,6 +169,8 @@ another agent for this group, or let only some people write.
 
 On Discord and Slack a thread is a conversation of its own. When your agent begins to talk in one, it reads once what stands there
 already: the first message and the latest ones, up to 30. Messages of people who may not write to it are left out.
+Whoever it answered last in a thread goes on without mentioning it, until they mention or answer somebody else. Everybody else
+mentions it once. When such a message was not meant for it, your agent can stay silent.
 
 ## Write in a chat yourself
 

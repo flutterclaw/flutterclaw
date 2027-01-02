@@ -21,6 +21,7 @@ import 'questions.dart';
 import 'quoted_files.dart';
 import 'sender_desk.dart';
 import 'stranger_brake.dart';
+import 'thread_talks.dart';
 import 'unreadable_notice.dart';
 import 'work_guard.dart';
 
@@ -40,6 +41,7 @@ final class Inbox {
     required this._onOwner,
     required this._brake,
     required this._oldChats,
+    required this._talks,
     required this._questions,
     required this._outlets,
     required this._guard,
@@ -60,6 +62,7 @@ final class Inbox {
   final void Function(MessageReceived message) _onOwner;
   final StrangerBrake _brake;
   final OldChats _oldChats;
+  final ThreadTalks _talks;
   final Questions _questions;
   final Outlets _outlets;
   final WorkGuard _guard;
@@ -134,11 +137,12 @@ final class Inbox {
     final code = OwnerLink.codeIn(arrived);
     // From here on nobody sees it, good or not: neither a model nor the card
     // about a stranger.
-    final event = code == null
+    final said = code == null
         ? arrived
         : (arrived as MessageReceived).saying('/start');
-    await _oldChats.settle(event);
+    await _oldChats.settle(said);
     final rules = _rules();
+    final event = _talks.understand(said, rules);
     final access = decideAccess(
       event,
       rules,
@@ -434,73 +438,79 @@ final class Inbox {
   }
 
   /// Turns [messages] into one prompt.
-  Future<void> _admit(List<MessageReceived> messages) =>
-      _chats.run(keyOf(messages.first.chat), () async {
-        final connection = _connection;
-        final left = [
-          for (final message in messages)
-            if (!_desk.isHandled(message)) message,
-        ];
-        if (left.isEmpty) return;
-        final MessageReceived(:chat, :sender) = left.last;
-        final key = keyOf(chat);
-        final rules = _rules();
-        final agent = _agentFor(chat, rules);
-        if (agent == null) return;
-        final files = [
+  Future<void> _admit(List<MessageReceived> messages) {
+    final MessageReceived(:chat, :sender) = messages.last;
+    // Now, because they may write more before this is on disk.
+    _talks.begin(chat, sender);
+    return _chats.run(keyOf(chat), () => _submit(messages));
+  }
+
+  Future<void> _submit(List<MessageReceived> messages) async {
+    final connection = _connection;
+    final left = [
+      for (final message in messages)
+        if (!_desk.isHandled(message)) message,
+    ];
+    if (left.isEmpty) return;
+    final MessageReceived(:chat, :sender) = left.last;
+    final key = keyOf(chat);
+    final rules = _rules();
+    final agent = _agentFor(chat, rules);
+    if (agent == null) return;
+    final files = [
+      for (final message in left)
+        for (final file in message.files)
+          message.forwarded.isEmpty ? file : file.asForwarded(),
+    ];
+    final downloads = _downloads[key] = connection.child();
+    try {
+      final fetched = files.isEmpty
+          ? (attachments: const <Attachment>[], missing: const <String>[])
+          : await _files.fetch(files, cancel: downloads);
+      // After those of the sender, which are what they ask about first.
+      final quoted = await _quotedFiles.fetch(
+        quotedIn(left),
+        messages: left,
+        agentId: agent.id,
+        cancel: downloads,
+      );
+      await _desk.submit(
+        left,
+        agent: agent,
+        by: principalOf(_channel, sender, chat.kind, rules),
+        text: [
           for (final message in left)
-            for (final file in message.files)
-              message.forwarded.isEmpty ? file : file.asForwarded(),
-        ];
-        final downloads = _downloads[key] = connection.child();
-        try {
-          final fetched = files.isEmpty
-              ? (attachments: const <Attachment>[], missing: const <String>[])
-              : await _files.fetch(files, cancel: downloads);
-          // After those of the sender, which are what they ask about first.
-          final quoted = await _quotedFiles.fetch(
-            quotedIn(left),
-            messages: left,
-            agentId: agent.id,
-            cancel: downloads,
-          );
-          await _desk.submit(
-            left,
-            agent: agent,
-            by: principalOf(_channel, sender, chat.kind, rules),
-            text: [
-              for (final message in left)
-                if (message.text.trim().isNotEmpty) message.text,
-            ].join('\n'),
-            attachments: [...fetched.attachments, ...quoted.attachments],
-            missingFiles: fetched.missing,
-            quotedFiles: quoted.notes,
-            isWrittenToOwner: rules.isOwnersAccount && !rules.isOwner(sender),
-            cancel: downloads,
-            mayCorrect: left.every(_isPlain),
-          );
-        } on CancelledException {
-          connection.throwIfCancelled();
-          // The sender wrote /stop while the files or the thread were on their
-          // way.
-          left.forEach(_desk.markHandled);
-        } on RuntimeRefusal catch (refusal) {
-          if (_isPassing(refusal.reason)) rethrow;
-          if (refusal.reason == RefusalReason.admissionConflict) {
-            // The service repeats an old message, and other people have said
-            // something else before it by now.
-            return left.forEach(_desk.markHandled);
-          }
-          _log.severe('A message was refused: ${refusal.reason.token}');
-          await _giveUp(left);
-        } on Error catch (error, stack) {
-          _log.severe('A message was given up', error.runtimeType, stack);
-          await _giveUp(left);
-        } finally {
-          downloads.dispose();
-          if (identical(_downloads[key], downloads)) _downloads.remove(key);
-        }
-      });
+            if (message.text.trim().isNotEmpty) message.text,
+        ].join('\n'),
+        attachments: [...fetched.attachments, ...quoted.attachments],
+        missingFiles: fetched.missing,
+        quotedFiles: quoted.notes,
+        isWrittenToOwner: rules.isOwnersAccount && !rules.isOwner(sender),
+        cancel: downloads,
+        mayCorrect: left.every(_isPlain),
+      );
+    } on CancelledException {
+      connection.throwIfCancelled();
+      // The sender wrote /stop while the files or the thread were on their
+      // way.
+      left.forEach(_desk.markHandled);
+    } on RuntimeRefusal catch (refusal) {
+      if (_isPassing(refusal.reason)) rethrow;
+      if (refusal.reason == RefusalReason.admissionConflict) {
+        // The service repeats an old message, and other people have said
+        // something else before it by now.
+        return left.forEach(_desk.markHandled);
+      }
+      _log.severe('A message was refused: ${refusal.reason.token}');
+      await _giveUp(left);
+    } on Error catch (error, stack) {
+      _log.severe('A message was given up', error.runtimeType, stack);
+      await _giveUp(left);
+    } finally {
+      downloads.dispose();
+      if (identical(_downloads[key], downloads)) _downloads.remove(key);
+    }
+  }
 
   /// Trying again would fail again, and hold up everything behind [messages].
   Future<void> _giveUp(List<MessageReceived> messages) async {

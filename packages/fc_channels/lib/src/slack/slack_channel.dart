@@ -32,6 +32,7 @@ final class SlackChannel implements ChannelKind {
     hasButtons: true,
     canSync: true,
     changes: {...MessageAct.values},
+    threadsAreTalks: true,
   );
 
   @override

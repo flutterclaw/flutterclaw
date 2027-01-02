@@ -673,8 +673,9 @@ JsonMap configSchemaIn(Phrases say) => {
                   'type': 'boolean',
                   'title': say('Only when mentioned'),
                   'description': say(
-                    'The agent answers only messages that mention it or reply '
-                    'to it. On unless you turn it off.',
+                    'The agent answers only messages that mention it, reply '
+                    'to it or go on with it in a thread. On unless you turn '
+                    'it off.',
                   ),
                 },
                 'allow_from': {

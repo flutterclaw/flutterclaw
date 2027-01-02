@@ -30,6 +30,7 @@ import 'stop_notice.dart';
 import 'stranger_brake.dart';
 import 'supervisor.dart';
 import 'thread_context.dart';
+import 'thread_talks.dart';
 
 final Logger _log = Logger('fc.channels');
 
@@ -67,6 +68,7 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
     onChanged: _env.onChanged,
   );
   final Overheard _overheard = Overheard();
+  late final ThreadTalks _talks = ThreadTalks(_memo, kind.traits);
   late final StrangerBrake _brake = StrangerBrake(
     _env.runtime,
     kind,
@@ -127,6 +129,7 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
     onOwner: _learn,
     brake: _brake,
     oldChats: _oldChats,
+    talks: _talks,
     questions: _env.questions,
     outlets: _env.outlets,
     guard: _env.guard,
@@ -449,6 +452,7 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
       _ownerLink.clear();
       _brake.clear();
       _oldChats.clear();
+      _talks.clear();
       _names.clear();
       _people.clear();
     }

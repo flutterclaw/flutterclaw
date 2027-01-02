@@ -51,6 +51,10 @@ bool mayWriteIn(ChatRef chat, SenderRef sender, ChannelRules rules) =>
       Standing.ignored => false,
     };
 
+/// Whether the agent answers in the group [chat] only what is addressed to it.
+bool needsMention(ChatRef chat, ChannelRules rules) =>
+    rules.groups[chat.id]?.needsMention ?? true;
+
 /// Decides about [event]. The only place that does, for every channel, and it
 /// comes before anything that costs data or tells the sender that somebody is
 /// there.

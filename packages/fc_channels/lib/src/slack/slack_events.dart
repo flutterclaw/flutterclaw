@@ -105,6 +105,8 @@ final class SlackEvents {
           isDirect ||
           mentionsUser(raw, me.userId) ||
           event.str('parent_user_id') == me.userId,
+      isForOthers:
+          !isDirect && !mentionsUser(raw, me.userId) && namesOthers(raw),
     );
   }
 

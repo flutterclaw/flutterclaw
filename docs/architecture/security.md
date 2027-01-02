@@ -350,7 +350,9 @@ reaches the model until the owner accepts them. In a group that is not in the
 settings only the people who may write are answered, and only when they address the bot;
 if somebody else does, the owner is asked about the group. A group that is turned on is
 read, and by default answered only when the bot is addressed: with a mention, a reply, a command or, in a group that was
-added, the name of the agent (`callsByName`), because with the owner's own number a mention means the owner. What an agent can do for others in a group is the
+added, the name of the agent (`callsByName`), because with the owner's own number a mention means the owner. In a thread of Discord or Slack (`threadsAreTalks`) the person
+it answered last is heard without a mention (`ThreadTalks`): only if they are let in, only that one person because each such
+message costs a turn, and until they name or answer somebody else. The agent is told that it may stay silent. What an agent can do for others in a group is the
 same little in both cases. The check is in one place, used by every channel, and an unknown
 setting counts as closed.
 

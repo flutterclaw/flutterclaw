@@ -47,6 +47,10 @@ Iterable<String> mentionedUsers(String text) =>
 
 final _mention = RegExp(r'<@([A-Z0-9]+)[>|]');
 
+/// Whether [text] calls on people or groups.
+bool namesOthers(String text) =>
+    mentionedUsers(text).isNotEmpty || _broadcast.hasMatch(text);
+
 final _broadcast = RegExp('<!(?=channel|here|everyone|subteam)');
 
 /// Outgoing text that cannot notify a whole channel or user group. A zero
