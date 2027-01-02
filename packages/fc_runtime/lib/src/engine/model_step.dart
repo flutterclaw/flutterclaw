@@ -177,7 +177,9 @@ final class ModelStep {
       case LlmFailure.imageTooLarge
           when _freshStart(await _pictures.copyOriginals(isAboutOne: true)) ||
               _freshStart(await _pictures.copySmaller()) ||
-              _freshStart(_pictures.leaveOut(isAboutOne: true)):
+              _freshStart(_pictures.leaveOut(isAboutOne: true)) ||
+              // Providers say the same of a recording or a video.
+              _files.leaveOut():
       case LlmFailure.imageCorrupt when _repair.omitMedia():
       case LlmFailure.imageRefused
           when _repair.omitPictures() || _files.leaveOut():

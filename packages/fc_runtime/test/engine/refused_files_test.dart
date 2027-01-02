@@ -66,6 +66,7 @@ void main() {
       'prompt is too long: 223404 tokens > 200000 maximum',
     ),
     ('that is too large', LlmFailure.payloadTooLarge, 'Request too large'),
+    ('as a medium', LlmFailure.imageTooLarge, 'media too large'),
     (
       'as one of the things it does not take',
       LlmFailure.imageRefused,
