@@ -132,10 +132,13 @@ final class SearchStore {
       : words.conditionFor('title');
 
   /// Titles that match [text], best first. With [anyWord] those with some of its
-  /// words count.
+  /// words count, and with [archived] only chats that are, or are not.
   List<SessionRecord> titles(
     String text, {
     String? agentId,
+    Set<String>? sources,
+    Set<String> excludeSources = const {},
+    bool? archived,
     bool anyWord = false,
     int limit = 20,
   }) {
@@ -148,20 +151,39 @@ final class SearchStore {
     final (rank, ranked) = isIndexed
         ? ('bm25(sessions_fts)', const <String>[])
         : words.countIn('s.title');
+    final filters = <(String, Iterable<Object?>)>[
+      (named, values),
+      ('s.hidden = 0 AND s.next_session_id IS NULL', const []),
+      ..._inSessions(agentId, sources, excludeSources, archived),
+    ];
     return [
       for (final row in _db.select(
         '''
 SELECT s.* FROM sessions s
 ${isIndexed ? 'JOIN sessions_fts ON s.row = sessions_fts.rowid' : ''}
-WHERE $named AND s.hidden = 0 AND s.next_session_id IS NULL
-  AND (? IS NULL OR s.profile_name = ?)
+WHERE ${[for (final (rule, _) in filters) rule].join(' AND ')}
 ORDER BY $rank ${isIndexed ? 'ASC' : 'DESC'}, s.last_activity_at DESC
 LIMIT ?''',
-        [...values, agentId, agentId, ...ranked, limit],
+        [for (final (_, values) in filters) ...values, ...ranked, limit],
       ))
         _codec.sessionFromRow(row),
     ];
   }
+
+  /// Which sessions count. In the query, as what is left out of its answer has
+  /// used up the limit.
+  static List<(String, Iterable<Object?>)> _inSessions(
+    String? agentId,
+    Set<String>? sources,
+    Set<String> excludeSources,
+    bool? archived,
+  ) => [
+    if (agentId != null) ('s.profile_name = ?', [agentId]),
+    if (sources != null) ('s.source IN (${_marks(sources.length)})', sources),
+    if (excludeSources.isNotEmpty)
+      ('s.source NOT IN (${_marks(excludeSources.length)})', excludeSources),
+    if (archived != null) ('s.archived = ${archived ? 1 : 0}', const []),
+  ];
 
   /// Full-text search over what was said, best match first and at most one hit
   /// per session unless [sessionId] narrows it to one; [exceptSessionId] is left
@@ -175,6 +197,7 @@ LIMIT ?''',
     String? exceptSessionId,
     Set<String>? sources,
     Set<String> excludeSources = const {},
+    bool? archived,
     Set<String>? roles,
     DateTime? after,
     DateTime? before,
@@ -204,12 +227,9 @@ LIMIT ?''',
       else
         ('(m.active = 1 OR m.compacted = 1)', const []),
       ('s.hidden = 0', const []),
-      if (agentId != null) ('s.profile_name = ?', [agentId]),
+      ..._inSessions(agentId, sources, excludeSources, archived),
       if (sessionId != null) ('m.session_id = ?', [sessionId]),
       if (exceptSessionId != null) ('m.session_id <> ?', [exceptSessionId]),
-      if (sources != null) ('s.source IN (${_marks(sources.length)})', sources),
-      if (excludeSources.isNotEmpty)
-        ('s.source NOT IN (${_marks(excludeSources.length)})', excludeSources),
       if (roles != null) ('m.role IN (${_marks(roles.length)})', roles),
       if (after != null) ('m.timestamp >= ?', [after.epochSeconds]),
       if (before != null) ('m.timestamp < ?', [before.epochSeconds]),

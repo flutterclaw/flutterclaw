@@ -233,10 +233,14 @@ final class FakeHermes implements HttpRequester {
         return _list(call.query);
       case ('GET', '/api/sessions/search'):
         final words = call.query['q']!.toLowerCase();
+        final only = call.query['sources']?.split(',');
+        final without = call.query['exclude_sources']?.split(',') ?? const [];
         return HttpReply.json({
           'results': [
             for (final row in sessions.values)
               if (row['profile'] == call.query['profile'] &&
+                  (only?.contains(row['source']) ?? true) &&
+                  !without.contains(row['source']) &&
                   '${row['title']} ${row['preview']}'.toLowerCase().contains(
                     words,
                   ))

@@ -47,7 +47,9 @@ final class ChatSource {
   });
 
   static const int pageSize = 40;
-  static const int _searchSize = 50;
+
+  /// The most that servers give.
+  static const int _searchSize = 100;
 
   final HermesLine _line;
   final String _machineId;
@@ -90,8 +92,8 @@ final class ChatSource {
     );
   }
 
-  /// Narrows the list on the server, so that a page is not used up by chats
-  /// that would be left out here.
+  /// Narrows a list or a search on the server, so that its answer is not used up
+  /// by chats that would be left out here.
   Map<String, Object?> _sourceQuery(ChatFilter filter) {
     final wanted = [
       for (final origin in ChatOrigin.values)
@@ -162,7 +164,14 @@ final class ChatSource {
   ) async {
     final answer = await _line.read(
       '/api/sessions/search',
-      query: {'q': filter.query, 'profile': profile, 'limit': _searchSize},
+      query: {
+        'q': filter.query,
+        'profile': profile,
+        'limit': _searchSize,
+        // Only the phone knows it here.
+        'archived': filter.archived ? 'only' : 'exclude',
+        ..._sourceQuery(filter),
+      },
     );
     return [
       for (final row in answer.objects('results'))

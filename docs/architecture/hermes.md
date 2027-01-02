@@ -91,6 +91,9 @@ otherwise.
 - **How an answer came to be.** `answered` in `message.complete`, and the same in the `display_metadata` of its row, when it was
   not as usual: `model` (the name of the model), `stands_in_for` (`battery`, `offline`) when another model than the usual one
   answered, and `effort` when the words of the message asked for more or less thought. All of this is ours.
+- **A search in the archive, or outside it.** `GET /api/sessions/search` takes `archived` (`exclude`, `only`, `include`) as the
+  lists do. In the search it is ours, and without it both are found, as Hermes does. The app asks for each on its own, so that
+  archived chats take no places from the others, and sorts out itself what a server without it sends.
 - **The face of an agent.** Hermes knows no emoji for a profile. Ours is a note in the open part of the row, `ui_meta.emoji`.
 - **Models that need a yes.** `selection_warnings` in the row of a provider has the question for each model that learns from
   what one writes. A new chat has no session that could ask, so the app asks before it keeps the choice. If the server asks the

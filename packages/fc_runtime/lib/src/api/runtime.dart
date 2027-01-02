@@ -202,11 +202,14 @@ abstract interface class SessionService {
 
   MessageRecord? message(String sessionId, int messageId);
 
-  /// Full-text search over titles and messages.
+  /// Full-text search over titles and messages, in chats that are [archived] or
+  /// not, or both without it.
   List<SearchHit> search(
     String text, {
     String? agentId,
     Set<String>? sources,
+    Set<String> excludeSources = const {},
+    bool? archived,
     int limit = 20,
     int offset = 0,
   });

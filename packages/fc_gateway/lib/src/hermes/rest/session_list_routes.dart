@@ -29,19 +29,24 @@ String? _agentFilter(RestContext rest, String? profile) =>
     ? null
     : rest.agentOfProfile(profile).id;
 
+/// Whether only archived chats are wanted, or only the others; null for both.
+bool? _archived(GatewayRequest request, String fallback) =>
+    switch (request.queryText('archived') ?? fallback) {
+      'only' => true,
+      'exclude' => false,
+      'include' => null,
+      _ => throw const RestError.badRequest(
+        'archived must be one of: exclude, only, include',
+      ),
+    };
+
 /// The filters that the session lists share.
 SessionQuery _query(
   GatewayRequest request, {
   required String? agentId,
   int most = 100,
 }) {
-  final archived = request.queryText('archived') ?? 'exclude';
   final order = request.queryText('order') ?? 'created';
-  if (!const {'exclude', 'only', 'include'}.contains(archived)) {
-    throw const RestError.badRequest(
-      'archived must be one of: exclude, only, include',
-    );
-  }
   if (!const {'created', 'recent'}.contains(order)) {
     throw const RestError.badRequest('order must be one of: created, recent');
   }
@@ -53,11 +58,7 @@ SessionQuery _query(
     agentId: agentId,
     sources: sources.isEmpty ? null : sources,
     excludeSources: request.queryCsv('exclude_sources').toSet(),
-    archived: switch (archived) {
-      'only' => true,
-      'include' => null,
-      _ => false,
-    },
+    archived: _archived(request, 'exclude'),
     minMessages: request.queryInt('min_messages', 0, min: 0),
     order: order == 'recent'
         ? SessionOrder.recentActivity
@@ -92,19 +93,17 @@ HttpReply _search(RestContext rest, GatewayRequest request) {
     ?request.queryText('source'),
     ...request.queryCsv('sources'),
   };
-  final excluded = request.queryCsv('exclude_sources').toSet();
   final hits = rest.runtime.sessions.search(
     text,
     agentId: agent.id,
     sources: sources.isEmpty ? null : sources,
+    excludeSources: request.queryCsv('exclude_sources').toSet(),
+    // Hermes has no such filter here and answers with both.
+    archived: _archived(request, 'include'),
     limit: limit,
   );
   return HttpReply.json({
-    'results': [
-      for (final hit in hits)
-        if (!excluded.contains(hit.session.source))
-          searchRow(rest.runtime, hit),
-    ],
+    'results': [for (final hit in hits) searchRow(rest.runtime, hit)],
   });
 }
 

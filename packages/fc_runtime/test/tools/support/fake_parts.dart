@@ -93,6 +93,8 @@ final class StoreSessions implements SessionService {
     String text, {
     String? agentId,
     Set<String>? sources,
+    Set<String> excludeSources = const {},
+    bool? archived,
     int limit = 20,
     int offset = 0,
   }) {
@@ -102,6 +104,8 @@ final class StoreSessions implements SessionService {
         text,
         agentId: agentId,
         sources: sources,
+        excludeSources: excludeSources,
+        archived: archived,
         limit: limit,
         offset: offset,
       ))

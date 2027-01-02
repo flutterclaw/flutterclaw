@@ -193,6 +193,8 @@ final class LocalSessions implements SessionService {
     String text, {
     String? agentId,
     Set<String>? sources,
+    Set<String> excludeSources = const {},
+    bool? archived,
     int limit = 20,
     int offset = 0,
   }) {
@@ -202,10 +204,12 @@ final class LocalSessions implements SessionService {
       for (final session in _kernel.store.search.titles(
         text,
         agentId: agentId,
+        sources: sources,
+        excludeSources: excludeSources,
+        archived: archived,
         limit: wanted,
       ))
-        if (sources == null || sources.contains(session.source))
-          SearchHit(session: session, snippet: session.title ?? ''),
+        SearchHit(session: session, snippet: session.title ?? ''),
     ];
     final known = {for (final hit in titles) hit.session.id};
     return [
@@ -214,6 +218,8 @@ final class LocalSessions implements SessionService {
         text,
         agentId: agentId,
         sources: sources,
+        excludeSources: excludeSources,
+        archived: archived,
         limit: wanted + titles.length,
       ))
         if (!known.contains(hit.session.id)) hit,

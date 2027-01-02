@@ -220,6 +220,51 @@ void main() {
     expect(entries.single['preview'], 'How do I make tea?');
   });
 
+  test('what a search leaves out takes no place in it', () async {
+    final sessions = rest.phone.runtime.sessions;
+    Future<String> chat(String title, String text, {String? source}) async {
+      final chat = await rest.phone.newSession(
+        title: title,
+        source: source ?? SessionSource.app,
+      );
+      rest.phone.model.says(text);
+      await rest.phone.ask('Go on', sessionId: chat.id);
+      return chat.id;
+    }
+
+    final mine = await chat('Trip', 'The hotel is in Madrid, near the park.');
+    final old = await chat('Madrid', 'Madrid');
+    await chat('Madrid', 'Madrid', source: SessionSource.cron);
+    await sessions.mutate(
+      SessionMutation(
+        sessionId: old,
+        requestId: 'archive',
+        change: const ChangeListing(isArchived: true),
+      ),
+      by: Principal.owner,
+    );
+    Future<List<Object?>> found(Map<String, String> query) async {
+      final answer = await rest.get(
+        '/api/sessions/search',
+        query: {'q': 'madrid', 'limit': '1', ...query},
+      );
+      return [
+        for (final row in (answer['results']! as List<Object?>).cast<JsonMap>())
+          row['session_id'],
+      ];
+    }
+
+    expect(await found({'exclude_sources': 'cron', 'archived': 'exclude'}), [
+      mine,
+    ]);
+    expect(await found({'exclude_sources': 'cron'}), [old]);
+    expect(await found({'exclude_sources': 'cron', 'archived': 'only'}), [old]);
+    expect(await found({'sources': SessionSource.app, 'limit': '9'}), [
+      old,
+      mine,
+    ]);
+  });
+
   test('search and the slices of the sidebar find it', () async {
     final found = await rest.get('/api/sessions/search', query: {'q': 'water'});
     expect(found['results'], hasLength(1));
