@@ -226,11 +226,17 @@ final class SubagentTasks {
   }
 
   /// Why [row] ended as it did, or null when it did its work. [isNews] tells
-  /// whether this is the report to whoever gave it the task.
-  String? endingOf(SubagentRow row, {required bool isNews}) => subagentEnding(
+  /// whether this is the report to whoever gave it the task, and [isLast] that
+  /// they must not try again.
+  String? endingOf(
+    SubagentRow row, {
+    required bool isNews,
+    bool isLast = false,
+  }) => subagentEnding(
     row.status,
     _saidIn(row),
     isNews: isNews,
+    isLast: isLast,
     wasOutOfTime: switch (deadlineOf(row)) {
       final deadline? => !_kernel.now.isBefore(deadline),
       null => false,

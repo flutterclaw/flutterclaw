@@ -12,12 +12,14 @@ import '../api/session.dart';
 import '../kernel/kernel.dart';
 import '../kernel/refuse.dart';
 import 'compactor.dart';
+import 'failed_helpers.dart';
 import 'feed.dart';
 import 'joined_prompts.dart';
 import 'lease_keeper.dart';
 import 'notices.dart';
 import 'parts.dart';
 import 'resumption.dart';
+import 'subagent_tasks.dart';
 import 'titles.dart';
 import 'turn.dart';
 import 'turn_end.dart';
@@ -248,6 +250,9 @@ final class Scheduler {
         null => withWhatFollows(_kernel, claimed),
         TurnTrace(:final request) => asItBegan(claimed, request),
       };
+      if (trace == null && !SubagentTasks.isReport(claim.prompt.submissionId)) {
+        FailedHelpers(_kernel).forget(slot.sessionId);
+      }
       final session = store.sessions.require(slot.sessionId);
       // Another agent has other rights and other memories.
       final agent = requireAgent(_kernel, session.agentId);

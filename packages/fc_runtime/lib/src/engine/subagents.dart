@@ -12,7 +12,9 @@ import '../kernel/ports.dart';
 import '../kernel/refuse.dart';
 import '../store/subagent_store.dart';
 import '../tools/policy/surface_resolver.dart';
+import 'failed_helpers.dart';
 import 'parts.dart';
+import 'subagent_end.dart';
 import 'subagent_reports.dart';
 import 'subagent_tasks.dart';
 import 'subagent_time.dart';
@@ -109,6 +111,13 @@ final class LocalSubagents implements SubagentRunner {
         detail: 'This subagent cannot start others: it is too deep down.',
       );
     }
+    if (_isWokenByReport(parentId) &&
+        FailedHelpers(_kernel).areTooMany(parentId)) {
+      throw const RuntimeRefusal(
+        RefusalReason.permissionDenied,
+        detail: tooManyFailures,
+      );
+    }
     final parent = _kernel.store.sessions.require(parentId);
     final deliver = _deliverOf(parentId);
     final rows = _kernel.store.transaction(
@@ -145,6 +154,11 @@ final class LocalSubagents implements SubagentRunner {
     _kernel.turns.poke();
     return [for (final row in rows) _handleOf(row)];
   }
+
+  /// Whether the running turn answers a result, and not what somebody wrote.
+  bool _isWokenByReport(String sessionId) => _reports
+      .unreadIn(sessionId)
+      .any((report) => report.status == AdmissionStatus.started);
 
   DeliveryTarget? _deliverOf(String sessionId) {
     for (final admission in _kernel.store.admissions.open(sessionId)) {

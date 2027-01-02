@@ -64,13 +64,13 @@ ClaimedPrompt _withOtherReports(Kernel kernel, ClaimedPrompt claim) {
   for (final next in admissions.open(claim.admission.sessionId)) {
     if (next.status != AdmissionStatus.queued ||
         next.principalId != claim.by.id ||
-        !SubagentTasks.isReport(next.submissionId) ||
         // It had begun before the process ended, and goes on by itself.
         admissions.turnIdOf(next.id) != null) {
       continue;
     }
     final prompt = admissions.promptOf(next.id);
-    if (!_goesTo(prompt.deliver, claim.prompt.deliver) ||
+    if (!_isReport(prompt) ||
+        !_goesTo(prompt.deliver, claim.prompt.deliver) ||
         admissions.principalOf(next.id).canApprove != claim.by.canApprove) {
       continue;
     }
@@ -149,7 +149,7 @@ bool _goesTo(DeliveryTarget? one, DeliveryTarget? other) =>
     one?.threadId == other?.threadId;
 
 bool _isReport(PromptSubmission prompt) =>
-    SubagentTasks.isReport(prompt.submissionId);
+    prompt.isHidden && SubagentTasks.isReport(prompt.submissionId);
 
 bool _isSpoken(PromptSubmission prompt) =>
     prompt.attachments.any((file) => file.isVoiceNote);

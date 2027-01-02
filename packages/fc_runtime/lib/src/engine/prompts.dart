@@ -11,6 +11,7 @@ import '../kernel/kernel.dart';
 import '../kernel/refuse.dart';
 import '../store/admission_store.dart';
 import '../tools/pipeline/untrusted.dart';
+import 'failed_helpers.dart';
 import 'first_conversation.dart';
 import 'interactions.dart';
 import 'parts.dart';
@@ -446,6 +447,7 @@ final class LocalPrompts implements PromptService, TurnHost {
       turn.admissionId,
       TurnNote(text: text, by: by, at: _kernel.now, submissionId: submissionId),
     );
+    FailedHelpers(_kernel).forget(sessionId);
     return true;
   }
 

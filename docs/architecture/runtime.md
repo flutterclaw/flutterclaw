@@ -672,6 +672,10 @@ A turn that begins with a result takes the others with it that wait for the same
 that one may have (`withWhatFollows`). Each result says how many helpers still work, so that the agent can keep back what
 makes sense only as a whole.
 
+Three calls in a row whose helpers fail are enough (`FailedHelpers`): the third result says so, and in a turn that a result
+began the agent starts no more. A message, a new run or a helper that succeeds sets this back. Helpers of one call
+that fail together count once, and those that somebody stopped do not count.
+
 A task can have a time limit. When it is over, running tools end, the model gets one
 more call without tools to say what there is, and a minute later the turn is
 interrupted. The parent reads what was said and that the time was over. It also reads why a helper failed, that it used up its

@@ -6,6 +6,7 @@ import '../api/runtime.dart';
 import '../kernel/kernel.dart';
 import '../store/message_store.dart';
 import '../store/subagent_store.dart';
+import 'failed_helpers.dart';
 import 'parts.dart';
 import 'subagent_report.dart';
 import 'subagent_tasks.dart';
@@ -30,7 +31,9 @@ final class SubagentReports {
   /// Hands the result to the parent session. The submission id makes a second
   /// attempt harmless. False when it could not be stored.
   Future<bool> handOver(SubagentRow row) async {
+    final failures = FailedHelpers(_kernel);
     try {
+      failures.note(row);
       await _kernel.prompts.submit(
         PromptSubmission(
           sessionId: row.parentSessionId,
@@ -38,7 +41,11 @@ final class SubagentReports {
           text: reportOf(
             row,
             deadline: _tasks.deadlineOf(row),
-            ending: _tasks.endingOf(row, isNews: true),
+            ending: _tasks.endingOf(
+              row,
+              isNews: true,
+              isLast: failures.areTooMany(row.parentSessionId),
+            ),
             now: _kernel.now,
             atWork: _kernel.store.subagents
                 .of(row.parentSessionId)
