@@ -416,6 +416,19 @@ void main() {
       LlmFailure.replayInvalid,
     ),
     (
+      'OpenRouter, sealed reasoning at another endpoint',
+      404,
+      {
+        'error': {
+          'message':
+              'Your request contains encrypted reasoning or compaction content that was produced under a different model. Encrypted payloads can only be replayed to the endpoint that created them. Send this conversation to the original model, or start a new conversation without the encrypted items.',
+          'code': 404,
+          'metadata': {'pinned_endpoint_slug': 'openai/a|azure'},
+        },
+      },
+      LlmFailure.replayInvalid,
+    ),
+    (
       'effort not supported',
       400,
       {

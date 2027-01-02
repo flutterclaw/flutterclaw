@@ -320,6 +320,8 @@ const List<String> replayInvalid = [
   'thinking_signature_invalid',
   'could not decrypt the provided encrypted_content',
   'encrypted content could not be decrypted',
+  'encrypted payloads can only be replayed',
+  'contains encrypted reasoning',
   'was not issued to this caller',
   'conflicting authenticated continuation identities',
   'thought signature is not valid',
