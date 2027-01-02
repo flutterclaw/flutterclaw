@@ -8,7 +8,8 @@ import 'shell_parser.dart';
 /// What `ssh` or `mosh` is worth a question for, besides sending data: the other computer
 /// does something that would be asked about here, or would never run here. There
 /// it is the business of the user, and they are asked.
-CommandFinding? findingOverSsh(ShellProgram program) {
+CommandFinding? findingOverSsh(ShellProgram program, int hops) {
+  CommandFinding? inScript(String text) => _inScript(text, hops + 1);
   // Its options, the computer, and more options after that.
   final before = _sshOptions(program.arguments);
   if (before.operands.isEmpty) return null;
@@ -16,11 +17,11 @@ CommandFinding? findingOverSsh(ShellProgram program) {
   if (before.has(_onlyConnects) || after.has(_onlyConnects)) return null;
   final command = after.operands.join(' ');
   final given = _given(program.call);
-  if (command.isEmpty) return given == null ? null : _inScript(given);
+  if (command.isEmpty) return given == null ? null : inScript(given);
   // `ssh host sh` runs what it reads.
-  final finding = _inScript(command);
+  final finding = inScript(command);
   return finding ??
-      (given != null && _endsInShell(command) ? _inScript(given) : null);
+      (given != null && _endsInShell(command) ? inScript(given) : null);
 }
 
 ShellOptions _sshOptions(Iterable<String> arguments) => ShellOptions.read(
@@ -49,7 +50,11 @@ bool _endsInShell(String command) {
 String _script(String text) =>
     text.replaceAll(homeText, r'$HOME').replaceAll(unknownText, r'$UNKNOWN');
 
-CommandFinding? _inScript(String text) {
+/// More computers behind each other than anybody goes through.
+const int _maxHops = 8;
+
+CommandFinding? _inScript(String text, int hops) {
+  if (hops > _maxHops) return CommandFinding.remoteChange;
   if (text.trimLeft().startsWith(unknownText)) {
     return CommandFinding.computedScript;
   }
@@ -67,6 +72,7 @@ CommandFinding? _inScript(String text) {
         script,
         programs,
         directory: homeText,
+        hops: hops,
       ).any(_changesSomething.contains);
   return changes ? CommandFinding.remoteChange : null;
 }

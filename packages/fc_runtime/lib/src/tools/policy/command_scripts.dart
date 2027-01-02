@@ -73,23 +73,28 @@ bool isComputed(String word) => word.startsWith(unknownText);
 bool _isCommandOutput(String word) => word.startsWith('$unknownText<(');
 
 /// Names of the programs in the pipeline that ends with [call].
-Iterable<String> _chain(ShellCall call) sync* {
-  for (ShellCall? item = call; item != null; item = item.pipedFrom) {
-    if (item is ShellGroup) {
-      for (final member in item.members) {
-        yield* _chain(member);
-      }
-    }
+Set<String> _chain(ShellCall call) {
+  final names = <String>{};
+  // All members of a group read from the same pipe.
+  final seen = Set<ShellCall>.identity();
+  final open = [call];
+  while (open.isNotEmpty) {
+    final item = open.removeLast();
+    if (!seen.add(item)) continue;
     for (final word in item.words) {
-      yield word.split('/').last;
+      names.add(word.split('/').last);
     }
+    if (item is ShellGroup) open.addAll(item.members);
+    if (item.pipedFrom case final source?) open.add(source);
   }
+  return names;
 }
 
 /// Whether the script stores a download in a file and then runs that file.
 bool downloadThenRun(List<ShellProgram> programs) {
   final files = <String>{};
   var isAfterDownload = false;
+  final downloads = programs.any((it) => _downloaders.contains(it.name));
   for (final program in programs) {
     final isDownloader = _downloaders.contains(program.name);
     // `$(curl …)` as a command of its own.
@@ -107,10 +112,10 @@ bool downloadThenRun(List<ShellProgram> programs) {
     }
     if (isDownloader) continue;
     if (files.contains(program.name) || _runsOneOf(files, program)) return true;
-    if (const {'source', '.', 'eval'}.contains(program.name) &&
+    if (downloads &&
+        const {'source', '.', 'eval'}.contains(program.name) &&
         (program.arguments.any(isComputed) ||
-            isComputed(program.call.input ?? '')) &&
-        programs.any((other) => _downloaders.contains(other.name))) {
+            isComputed(program.call.input ?? ''))) {
       return true;
     }
   }

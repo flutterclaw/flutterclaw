@@ -49,14 +49,13 @@ Iterable<String> scriptsIn(ShellProgram program) sync* {
     case 'find' || 'fd':
       for (var i = 0; i < arguments.length; i++) {
         if (!_execFlags.contains(arguments[i])) continue;
-        final end = arguments.indexWhere(
+        final found = arguments.indexWhere(
           (word) => word == ';' || word == '+',
           i,
         );
-        yield arguments
-            .sublist(i + 1, end < 0 ? arguments.length : end)
-            .map(shellQuote)
-            .join(' ');
+        final end = found < 0 ? arguments.length : found;
+        yield arguments.sublist(i + 1, end).map(shellQuote).join(' ');
+        i = end;
       }
   }
 }
@@ -167,10 +166,23 @@ String shellQuote(String word) =>
     : "'${word.replaceAll("'", r"'\''")}'";
 
 /// What `echo`, `printf` or `cat` writes, when that is known.
-String? printedText(ShellCall call) {
+///
+/// All members of a group read from the same pipe, so each text is put together
+/// only once.
+String? printedText(ShellCall call) =>
+    (_printed[call] ??= (text: _printedBy(call))).text;
+
+final Expando<({String? text})> _printed = Expando();
+
+String? _printedBy(ShellCall call) {
   if (call is ShellGroup) {
     final known = [for (final member in call.members) ?printedText(member)];
-    return known.isEmpty ? null : known.join('\n');
+    if (known.isEmpty) return null;
+    final text = known.join('\n');
+    if (text.length > maxScriptLength) {
+      throw const ShellSyntaxException('the command is too long');
+    }
+    return text;
   }
   final words = call.words;
   final name = words.firstOrNull?.split('/').last;

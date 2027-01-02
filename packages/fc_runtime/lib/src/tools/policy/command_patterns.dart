@@ -12,11 +12,13 @@ import 'shell_parser.dart';
 /// from the network, hides what it does, or sends data away.
 ///
 /// The classes are those of Hermes, without the ones for other systems than
-/// the Linux sandbox. [directory] is where the command starts.
+/// the Linux sandbox. [directory] is where the command starts, and [hops] how
+/// many computers it has gone through.
 Iterable<CommandFinding> riskyFindings(
   String command,
   List<ShellProgram> programs, {
   required String? directory,
+  int hops = 0,
 }) sync* {
   if (_invisible.hasMatch(command)) {
     yield CommandFinding.invisibleText;
@@ -42,7 +44,7 @@ Iterable<CommandFinding> riskyFindings(
       programs.any((program) => scriptsIn(program).isNotEmpty);
   var place = directory;
   for (final program in programs) {
-    yield* _ofProgram(program);
+    yield* _ofProgram(program, hops);
     if (program.name == 'rm' || program.name == 'unlink') {
       yield* _ofDeletion(
         program,
@@ -94,7 +96,7 @@ Iterable<CommandFinding> _ofDeletion(
 /// `.env`, which belongs to a project and not to the system.
 bool _isSettingsFile(String path) => path.split('/').last.startsWith('.env');
 
-Iterable<CommandFinding> _ofProgram(ShellProgram program) sync* {
+Iterable<CommandFinding> _ofProgram(ShellProgram program, int hops) sync* {
   final ShellProgram(:name, :arguments, :operands, :call) = program;
   if (program.isElevated && program.hasFlag('SAs', '--stdin')) {
     yield CommandFinding.sudo;
@@ -147,7 +149,7 @@ Iterable<CommandFinding> _ofProgram(ShellProgram program) sync* {
           ? CommandFinding.reverseShell
           : CommandFinding.upload;
     case 'ssh' || 'mosh':
-      if (findingOverSsh(program) case final finding?) yield finding;
+      if (findingOverSsh(program, hops) case final finding?) yield finding;
       yield CommandFinding.upload;
     case 'sftp' || 'ftp' || 'lftp':
       if (deletesOverFtp(program)) yield CommandFinding.remoteChange;

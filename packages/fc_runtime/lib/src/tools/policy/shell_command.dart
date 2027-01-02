@@ -67,31 +67,47 @@ const Set<String> shellNames = {
 /// Every program [script] runs, including those in nested scripts such as
 /// `sh -c '…'`, `eval`, `find -exec` and here-documents for a shell.
 List<ShellProgram> programsOf(String script) {
-  final programs = <ShellProgram>[];
-  _collect(script, programs, 0);
-  return programs;
+  final collector = _Collector().._collect(script, 0);
+  return collector._programs;
 }
 
-/// More scripts inside each other than anybody writes.
-const int _maxDepth = 8;
-const _tooDeep = ShellSyntaxException('it is nested too deeply');
+final class _Collector {
+  /// More scripts inside each other than anybody writes.
+  static const int _maxDepth = 8;
+  static const _tooDeep = ShellSyntaxException('it is nested too deeply');
 
-void _collect(String script, List<ShellProgram> programs, int depth) {
-  if (depth > _maxDepth) throw _tooDeep;
-  for (final call in parseShell(script)) {
-    for (final program in _unwrap(call)) {
-      programs.add(program);
-      for (final inner in scriptsIn(program)) {
-        _collect(_parsable(inner), programs, depth + 1);
-      }
-      for (final text in likelyScriptsIn(program)) {
-        if (depth == _maxDepth) throw _tooDeep;
-        try {
-          _collect(_parsable(text), programs, depth + 1);
-        } on ShellSyntaxException {
-          // It was no command.
+  /// Many shells can be given the same long text.
+  static const int _maxText = 3 * maxScriptLength;
+
+  final List<ShellProgram> _programs = [];
+  int _text = 0;
+
+  void _collect(String script, int depth) {
+    if (depth > _maxDepth) throw _tooDeep;
+    _text += script.length;
+    _checkText();
+    for (final call in parseShell(script)) {
+      for (final program in _unwrap(call)) {
+        _programs.add(program);
+        for (final inner in scriptsIn(program)) {
+          _collect(_parsable(inner), depth + 1);
+        }
+        for (final text in likelyScriptsIn(program)) {
+          if (depth == _maxDepth) throw _tooDeep;
+          _checkText();
+          try {
+            _collect(_parsable(text), depth + 1);
+          } on ShellSyntaxException {
+            // It was no command.
+          }
         }
       }
+    }
+  }
+
+  void _checkText() {
+    if (_text > _maxText) {
+      throw const ShellSyntaxException('the command is too long');
     }
   }
 }

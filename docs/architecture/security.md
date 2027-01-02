@@ -1164,6 +1164,9 @@ a variable that the command gives several values: nobody knows which one it has 
 another computer with `ssh` or `sftp`, and `rsync --delete` to one, has a question of its own, and an "Always" for commands here never
 covers it. Nothing is forbidden there: it is the computer of the user.
 
+Reading has an end as well: a command that grows too much through its variables, groups and nested scripts is refused like one
+that cannot be read, and the agent is told to write it in a simpler way or to put the script in a file.
+
 It is a reader and no wall. It does not see
 
 - what a script in a file does, also one that is piped to `ssh` from a file, and whether a downloaded archive, repository or package

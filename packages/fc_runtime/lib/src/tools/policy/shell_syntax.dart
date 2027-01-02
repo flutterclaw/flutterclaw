@@ -8,6 +8,9 @@ final class ShellSyntaxException implements Exception {
   String toString() => 'ShellSyntaxException: $message';
 }
 
+/// More than anybody writes into one command.
+const int maxScriptLength = 256 * 1024;
+
 /// One simple command as the shell would run it, quotes removed.
 base class ShellCall {
   ShellCall({

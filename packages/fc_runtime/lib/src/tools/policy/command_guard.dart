@@ -47,17 +47,19 @@ CommandVerdict judgeCommand(
   String command, {
   String directory = ShellExecutor.workspacePath,
 }) {
-  final List<ShellProgram> programs;
-  final NearbyHosts nearby;
   try {
-    programs = programsOf(command);
-    nearby = nearbyHostsIn(programs);
+    return _judged(command, directory);
   } on ShellSyntaxException catch (error) {
     return CommandForbidden(
       'it cannot be checked because ${error.message}. Write it in a simpler '
       'way, or put the script in a file',
     );
   }
+}
+
+CommandVerdict _judged(String command, String directory) {
+  final programs = programsOf(command);
+  final nearby = nearbyHostsIn(programs);
   final forbidden = _forbidden(command, programs, directory);
   if (forbidden != null) return CommandForbidden(forbidden);
 

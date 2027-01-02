@@ -12,7 +12,7 @@ export 'shell_syntax.dart';
 /// closely enough that quoting tricks do not hide a program name or a path, and
 /// it throws a [ShellSyntaxException] where it would have to guess.
 List<ShellCall> parseShell(String script) {
-  if (script.length > _maxLength) {
+  if (script.length > maxScriptLength) {
     throw const ShellSyntaxException('the command is too long');
   }
   if (script.contains(_reserved)) {
@@ -27,8 +27,6 @@ List<ShellCall> parseShell(String script) {
 
 /// NUL, and the private characters this parser uses for its own purposes.
 final RegExp _reserved = RegExp('[\u0000\uE000-\uE0FF]');
-
-const int _maxLength = 256 * 1024;
 
 /// More blocks inside each other than anybody writes.
 const int _maxBlocks = 64;
