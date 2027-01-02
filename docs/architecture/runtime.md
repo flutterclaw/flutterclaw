@@ -860,7 +860,9 @@ rules before the call: this is how `pdf` reads a PDF at an address. The one exce
 browser knows the sign-in of the user. It gets the file itself (`PageFiles`) and saves it with `saveDownload`, by the same rules.
 
 A file goes with an answer only when something made it for the user: a picture or speech that was generated, or a file that the
-agent attaches with `send_message` (`attach`), which counts as part of the answer and asks for nothing. A photo that a tool took
+agent attaches with `send_message` (`attach`), which counts as part of the answer and asks for nothing. Without a messenger this is
+all that `send_message` offers, and it goes with its toolset `messaging` when the user switches that off. The prompt of each
+place that can show a file says so (`surface_note.dart`), because an agent otherwise writes only the name of the file. A photo that a tool took
 for the model to look at stays with the model (`ToolResult.isForUser`).
 
 ### Earlier versions of files

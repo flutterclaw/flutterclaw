@@ -123,7 +123,7 @@ List<ToolsetView> toolsetsOf(
             when tool.isAvailable && isSwitchedOff(ability))
           ability,
     };
-    final broken = allowed.where((tool) => !tool.isAvailable).toList();
+    final broken = allowed.where((tool) => !tool.isComplete).toList();
     result.add(
       ToolsetView(
         id: set.id,

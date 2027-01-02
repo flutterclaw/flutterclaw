@@ -77,9 +77,11 @@ String surfaceNote(
         'follow-up. Execute the task fully and autonomously, making '
         'reasonable decisions where needed. Your final response is '
         "automatically delivered to the routine's destination — put the "
-        'primary content directly in your response. If there is nothing '
-        'worth telling, respond with exactly $silentReply and nothing '
-        'else.',
+        'primary content directly in your response. '
+        // Small models have too few tools to attach one.
+        "${isShort ? '' : '$_fileNote '}"
+        'If there is nothing worth telling, respond with exactly '
+        '$silentReply and nothing else.',
   SessionSource.subagent =>
     'You are a subagent: another agent handed you one task and waits for '
         'the result. There is no user present — you cannot ask questions. '
@@ -134,7 +136,15 @@ String surfaceNote(
 const String _chatFormat = '''
 # What this chat shows
 The user reads on a small screen: lead with the answer and keep paragraphs short. Markdown is drawn in full. Use it where it helps the reader, not in a short reply: **bold**, lists, headings, quotes, links, tables with few columns, code blocks with their language, and formulas as \$…\$ or, on a line of their own, \$\$…\$\$.
-Pictures from the web appear in your answer with ![title](https://address-of-the-picture). When the user wants to see something, or a photo says more than words, find real ones with a tool and show them like this, only with addresses that a tool returned. A picture you make yourself is not a photo of the real thing.''';
+Pictures from the web appear in your answer with ![title](https://address-of-the-picture). When the user wants to see something, or a photo says more than words, find real ones with a tool and show them like this, only with addresses that a tool returned. A picture you make yourself is not a photo of the real thing.
+$_fileNote Attached, it is a card that they can open, save and pass on. The tool share, if there is one, is only for sending something on to somebody else.''';
+
+/// Without it an agent says "here is your file", and there is none.
+const String _fileNote =
+    'A file, such as a document you wrote or a photo you took, reaches the '
+    'person only when you attach it with send_message (action attach), which '
+    'tool_search finds if it is not in your list. Writing its name or path '
+    'sends nothing.';
 
 /// The channels turn Markdown into what their messenger has. Tables become text
 /// in columns, which wraps on a phone.
@@ -160,8 +170,5 @@ String _messengerFormat(String source) {
   return 'Write standard Markdown; it arrives as $can. Prefer short '
       'paragraphs, bullets or labeled lines; no tables and no formulas. A '
       'picture in the text arrives only as its address.\n'
-      'A file, such as a photo you took, reaches the person only when you '
-      'attach it with send_message (action attach), which tool_search finds '
-      'if it is not in your list. Writing its name or path '
-      'sends nothing.';
+      '$_fileNote';
 }

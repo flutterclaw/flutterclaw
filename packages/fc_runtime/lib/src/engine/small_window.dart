@@ -146,7 +146,8 @@ String _beginningOf(String text, int max) {
 /// What the answers look like in the app itself.
 const String smallChatNote =
     'The user reads on a small screen: lead with the answer and keep it short. '
-    'Simple Markdown is shown.';
+    'Simple Markdown is shown. You cannot give them a file here: write what it '
+    'would say into your answer.';
 
 const String _rules =
     '# Rules\n'

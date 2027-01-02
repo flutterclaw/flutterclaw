@@ -1,6 +1,3 @@
-import 'dart:math';
-import 'dart:typed_data';
-
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 
@@ -10,14 +7,13 @@ import '../../api/principal.dart';
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../../services/delivery/owners_chat.dart';
-import '../../services/media/mime_sniffer.dart';
-import '../files/workspace_files.dart';
 import '../schema.dart';
 import '../text_window.dart';
 import '../tool_failure.dart';
 import '../tool_traits.dart';
 import 'chat_messages.dart';
 import 'message_changes.dart';
+import 'message_files.dart';
 import 'message_targets.dart';
 
 /// `send_message`: writes to people through the messaging channels, and changes
@@ -27,13 +23,12 @@ final class SendMessageTool extends Tool
         OwnerOnly,
         ExplainsAbsence,
         NamesTargets,
+        WorksInPart,
+        TakesShortCalls,
         HasRiskByPlace,
         NamesRecipients,
         HasVariableTrust {
   SendMessageTool(this._kernel);
-
-  static const int _maxFiles = 10;
-  static const int _maxFileBytes = 50 * 1024 * 1024;
 
   /// How long the agent waits to hear what became of a message. That somebody
   /// is not there is known within a moment.
@@ -44,6 +39,7 @@ final class SendMessageTool extends Tool
 
   final Kernel _kernel;
   late final MessageChanges _changes = MessageChanges(_kernel);
+  late final MessageFiles _files = MessageFiles(_kernel);
 
   ({String messengers, ToolDescriptor descriptor})? _described;
 
@@ -56,7 +52,11 @@ final class SendMessageTool extends Tool
     if (known != null && known.messengers == messengers) {
       return known.descriptor;
     }
-    final example = inUse.firstOrNull?.id ?? 'telegram';
+    if (inUse.isEmpty) {
+      _described = (messengers: messengers, descriptor: _onlyAttaches);
+      return _onlyAttaches;
+    }
+    final example = inUse.first.id;
     final withNumbers = [
       for (final channel in inUse)
         if (_withNumbers.contains(channel.id)) channel,
@@ -64,8 +64,8 @@ final class SendMessageTool extends Tool
     final descriptor = ToolDescriptor(
       name: 'send_message',
       description:
-          'Send a message to somebody on a connected messenger'
-          '${messengers.isEmpty ? '' : ' ($messengers)'}. Do not use it to '
+          'Send a message to somebody on a connected messenger '
+          '($messengers). Do not use it to '
           'answer in the current conversation. To give the person you are '
           'talking with a file, such as a photo you took or a document, use '
           "'attach' with 'files': they go with your answer, also while the app "
@@ -94,21 +94,46 @@ final class SendMessageTool extends Tool
         'files': list(
           text(),
           'Files of the workspace to attach.',
-          max: _maxFiles,
+          max: MessageFiles.most,
         ),
       }),
       toolset: 'messaging',
       risk: ToolRisk.outbound,
-      surfaces: const {
-        Surface.app,
-        Surface.client,
-        Surface.directMessage,
-        Surface.scheduled,
-      },
+      surfaces: _surfaces,
     );
     _described = (messengers: messengers, descriptor: descriptor);
     return descriptor;
   }
+
+  static const Set<Surface> _surfaces = {
+    Surface.app,
+    Surface.client,
+    Surface.directMessage,
+    Surface.scheduled,
+  };
+
+  /// What is left without a messenger: a file goes with the answer, wherever
+  /// that is read. The action is no choice of one, so that a call of another is
+  /// told what is missing and not that there is no such action.
+  static final ToolDescriptor _onlyAttaches = ToolDescriptor(
+    name: 'send_message',
+    description:
+        'Give the person you are talking with a file, such as a document you '
+        "wrote or a photo you took: with 'attach' and 'files' they go with your "
+        'answer, also while the app is closed. No messenger is connected, so it '
+        'cannot write to anybody else.',
+    parameters: schema({
+      'action': text("Always 'attach'."),
+      'files': list(
+        text(),
+        'Files of the workspace to attach.',
+        max: MessageFiles.most,
+      ),
+    }),
+    toolset: 'messaging',
+    risk: ToolRisk.outbound,
+    surfaces: _surfaces,
+  );
 
   static String _numberHelp(List<ChannelView> messengers) =>
       'You can also write to somebody new on '
@@ -123,12 +148,23 @@ final class SendMessageTool extends Tool
       if (channel.isConfigured && channel.isEnabled) channel,
   ];
 
+  /// Files for nobody else can only be for the one who reads the answer.
   @override
-  bool isAvailable(Principal principal) => absenceReason == null;
+  JsonMap wholeCall(JsonMap arguments) =>
+      arguments.text('action') == null &&
+          arguments.text('target') == null &&
+          arguments.text('message') == null &&
+          arguments.strings('files').isNotEmpty
+      ? {...arguments, 'action': 'attach'}
+      : arguments;
 
   @override
   String? get absenceReason =>
       _inUse.isEmpty ? 'No messaging channel is set up.' : null;
+
+  @override
+  String? missingFor(JsonMap arguments) =>
+      arguments.str('action') == 'attach' ? null : absenceReason;
 
   @override
   ToolRisk riskOf(JsonMap arguments) => switch (arguments.str('action')) {
@@ -273,7 +309,7 @@ final class SendMessageTool extends Tool
       };
     }
     if (arguments.str('action') == 'attach') {
-      return _attachToAnswer(arguments.strings('files'), context);
+      return _files.withAnswer(arguments.strings('files'), context);
     }
     final target = arguments.text('target');
     if (target == null) throw const ToolFailure('A target is missing.');
@@ -282,14 +318,14 @@ final class SendMessageTool extends Tool
     if (message.isEmpty && files.isEmpty) {
       throw const ToolFailure('The message is empty.');
     }
-    if (files.length > _maxFiles) {
+    if (files.length > MessageFiles.most) {
       throw const ToolFailure('At most 10 files at a time.');
     }
     // Without the agent, exactly as in [describe]: what the user approved and
     // what is sent must be the same.
     final chat = resolveTarget(_kernel, target);
     final media = <MediaPart>[
-      for (final path in files) await _attach(path, context),
+      for (final path in files) await _files.attach(path, context),
     ];
     context.cancel.throwIfCancelled();
     final delivery = await _kernel.deliveries.enqueue(
@@ -334,26 +370,6 @@ final class SendMessageTool extends Tool
     );
   }
 
-  Future<ToolResult> _attachToAnswer(
-    List<String> files,
-    ToolContext context,
-  ) async {
-    if (files.isEmpty) throw const ToolFailure('Name the files to attach.');
-    if (files.length > _maxFiles) {
-      throw const ToolFailure('At most 10 files at a time.');
-    }
-    final media = <MediaPart>[
-      for (final path in files) await _attach(path, context),
-    ];
-    return ToolResult(
-      text:
-          'The files go to the person with your answer. Do not send them '
-          'again, and do not write where they are stored.',
-      media: media,
-      isForUser: true,
-    );
-  }
-
   ToolResult _list(ToolContext context) {
     final channels = _kernel.channels?.channels ?? const <ChannelView>[];
     final chats = knownChats(_kernel).take(50);
@@ -392,30 +408,6 @@ final class SendMessageTool extends Tool
               '${oneLine(message.text, 200)}',
       ].join('\n'),
       summary: context.say('Looked at the chats'),
-    );
-  }
-
-  Future<MediaPart> _attach(String path, ToolContext context) async {
-    final files = WorkspaceFiles(context);
-    final resolved = files.resolve(path);
-    if (!files.exists(resolved)) throw ToolFailure('$path does not exist.');
-    final bytes = files.read(resolved, maxBytes: _maxFileBytes);
-    final name = files.relative(resolved).split('/').last;
-    final attachment = await _kernel.media.import(
-      Stream.value(bytes),
-      name: name,
-      // By its first bytes and its name: a messenger plays what it knows for a
-      // sound or a video, and shows everything else as a file.
-      mimeType: sniffMimeType(
-        Uint8List.sublistView(bytes, 0, min(bytes.length, 512)),
-        declared: '',
-        name: name,
-      ),
-    );
-    return MediaPart(
-      mimeType: attachment.mimeType,
-      blob: attachment.blob,
-      name: name,
     );
   }
 }

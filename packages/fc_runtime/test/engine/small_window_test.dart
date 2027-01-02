@@ -57,6 +57,20 @@ void main() {
     );
   });
 
+  test('a small model is not sent to a tool that it does not have', () async {
+    final engine = _phone();
+    for (final source in [SessionSource.app, SessionSource.cron]) {
+      final session = await engine.newSession(source: source);
+      await engine.ask(session.id, 'Make me a table as a file');
+      final context = engine.llm.requests.last.system.context;
+      expect(context, isNot(contains('send_message')), reason: source);
+    }
+    expect(
+      engine.llm.requests.first.system.context,
+      contains('You cannot give them a file here'),
+    );
+  });
+
   test('the owner hears when nothing can be remembered', () async {
     const rule = 'You cannot save anything to your memory here.';
     Future<String> rulesWith(List<FakeTool> tools, Principal by) async {

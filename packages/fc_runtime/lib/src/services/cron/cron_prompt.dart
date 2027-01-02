@@ -39,7 +39,8 @@ String cronContext({
         'not ask questions: decide and say what you assumed.',
     if (isDelivered)
       'Your final reply is sent to the user as a message. Do not use '
-          'send_message for it.'
+          'send_message for the text of it; attach files you made with its '
+          'action attach.'
     else
       'Your final reply reaches the user as a notification of the app. That is '
           'the notification the task may ask for, so do not call notify'

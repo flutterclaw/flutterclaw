@@ -20,6 +20,7 @@ ToolView _tool(
   ToolRisk risk, {
   bool isEnabled = true,
   bool works = true,
+  String? lacks,
 }) => ToolView(
   descriptor: ToolDescriptor(
     name: name,
@@ -30,6 +31,7 @@ ToolView _tool(
   ),
   isEnabled: isEnabled,
   isAvailable: works,
+  unavailableReason: lacks,
 );
 
 final _tools = AgentTools(
@@ -873,7 +875,13 @@ void main() {
       tools: AgentTools(
         sets: const [],
         tools: [
-          _tool('send_message', 'messaging', ToolRisk.outbound, works: false),
+          // It still hands files to the user.
+          _tool(
+            'send_message',
+            'messaging',
+            ToolRisk.outbound,
+            lacks: 'No messaging channel is set up.',
+          ),
           _tool(
             'mcp_notion_search',
             'mcp-notion',

@@ -992,7 +992,7 @@ void main() {
       expect(descriptor().description, isNot(contains('(')));
     });
 
-    test('is not offered without a channel', () async {
+    test('writes to nobody without a channel, and asks nobody', () async {
       fixture.kernel.channels = null;
       final result = await call('send_message', {
         'target': 'telegram:1',
@@ -1000,6 +1000,11 @@ void main() {
       });
       expect(result.wasExecuted, isFalse);
       expect(result.text, contains('No messaging channel'));
+      for (final action in ['list', 'react', 'edit', 'delete']) {
+        final other = await call('send_message', {'action': action});
+        expect(other.text, contains('No messaging channel'), reason: action);
+      }
+      expect(fixture.gate.requests, isEmpty);
     });
 
     test(

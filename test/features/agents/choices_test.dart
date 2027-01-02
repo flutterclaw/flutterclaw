@@ -344,6 +344,31 @@ void main() {
       expect(app.opened, const AskingSpot('phone', 'default'));
     });
 
+    testWidgets('messages say that a messenger is missing, although files go', (
+      tester,
+    ) async {
+      app.thisPhone.agents.toolsOfAll = const AgentTools(
+        sets: [Toolset('messaging', '')],
+        tools: [
+          ToolView(
+            descriptor: ToolDescriptor(
+              name: 'send_message',
+              description: '',
+              parameters: {},
+              toolset: 'messaging',
+              risk: ToolRisk.outbound,
+            ),
+            isEnabled: true,
+            isAvailable: true,
+            unavailableReason: 'No messaging channel is set up.',
+          ),
+        ],
+      );
+      await app.pump(tester, at: page);
+      expect(find.byType(FcSwitch), findsOneWidget);
+      expect(find.textContaining('messenger'), findsWidgets);
+    });
+
     testWidgets('what was only switched off is not called forbidden', (
       tester,
     ) async {

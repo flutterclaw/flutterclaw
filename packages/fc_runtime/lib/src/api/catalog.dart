@@ -265,7 +265,12 @@ final class ToolView {
 
   /// Whether it can work on this phone right now.
   final bool isAvailable;
+
+  /// What is missing for it, or, when it is available, for a part of it.
   final String? unavailableReason;
+
+  /// Whether nothing is missing for anything it does.
+  bool get isComplete => isAvailable && unavailableReason == null;
 
   /// What the rules for all agents say about every call of it. Null when no rule
   /// is about it.

@@ -225,9 +225,16 @@ abstract interface class NeedsSetUp {
   bool get needsSetUp;
 }
 
-/// A tool that can say why it is not available.
+/// A tool that can say why it is not available, or not all of it.
 abstract interface class ExplainsAbsence {
   String? get absenceReason;
+}
+
+/// A tool of which a part works while something is missing for the rest.
+abstract interface class WorksInPart {
+  /// What is missing for this call, or null when it can run. Said before anybody
+  /// is asked for permission.
+  String? missingFor(JsonMap arguments);
 }
 
 extension ToolFacts on Tool {

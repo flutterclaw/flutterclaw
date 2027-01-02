@@ -73,7 +73,7 @@ final class MayTool {
           destroys:
               tool.descriptor.risk == ToolRisk.control &&
               !_known.containsKey(tool.descriptor.name),
-          lack: tool.isAvailable ? null : _lackOf(tool.descriptor.name),
+          lack: tool.isComplete ? null : _lackOf(tool.descriptor.name),
           rule: tool.rule,
         ),
   ];

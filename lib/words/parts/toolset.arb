@@ -25,7 +25,7 @@
   "@toolsetServices": {"description": "Services such as notes or a home server, whose tools the agent can use"},
   "toolsetServicesMore": "Connect services that bring more tools, and remove them",
   "toolsetMessaging": "Messages",
-  "toolsetMessagingMore": "Write to you and others in your messengers",
+  "toolsetMessagingMore": "Give you files, and write to you and others in your messengers",
   "toolsetEmail": "Email",
   "toolsetEmailMore": "Read, sort and send your email",
   "toolsetMedia": "Pictures",

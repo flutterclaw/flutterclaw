@@ -42,6 +42,9 @@ const _otherCalls = {
 
 Future<void> main(List<String> arguments) async {
   final runtime = await TestRuntime.open();
+  // Without a messenger the tool for messages offers only a part of itself. The
+  // name of this one is part of its description.
+  runtime.runtime.attachChannels(FakeChannels(id: 'such as Telegram'));
   final Map<String, String> tables;
   try {
     tables = {

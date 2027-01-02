@@ -80,6 +80,11 @@ final class ToolExecutor {
         '${reason == null ? '' : ' $reason'}',
       );
     }
+    if (tool case final WorksInPart partly) {
+      if (partly.missingFor(arguments) case final missing?) {
+        return _refused('${tool.name} cannot do this right now. $missing');
+      }
+    }
     final needsApp = tool.needsForegroundFor(arguments);
     final mayWait =
         needsApp &&
