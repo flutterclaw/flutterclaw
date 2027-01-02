@@ -8,12 +8,12 @@ import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../../mcp/mcp_moved_routines.dart';
 import '../../services/cron/cron_notices.dart' show tellSwitchedByRun;
-import '../../services/cron/schedule_text.dart';
 import '../../services/cron/trigger_text.dart';
 import '../policy/surface_resolver.dart' show everyToolset, originOf;
 import '../text_window.dart';
 import '../tool_failure.dart';
 import '../tool_traits.dart';
+import 'cronjob_schedule.dart';
 import 'cronjob_words.dart';
 import 'message_targets.dart';
 import 'routine_apps.dart';
@@ -344,8 +344,13 @@ final class CronjobTool extends Tool
           action,
           oneLine(job?.name ?? arguments.text('name') ?? id ?? '', 300),
         ),
-        if (arguments.text('schedule') case final schedule?)
-          say('When: {time}', {'time': oneLine(schedule, 200)}),
+        if (shownTimes(
+              arguments,
+              now: _kernel.now,
+              present: action == 'update' ? job?.schedule : null,
+            )
+            case final times?)
+          say('When: {time}', {'time': oneLine(times, 200)}),
         if (_triggerIn(arguments) case final trigger?)
           say('When: {time}', {
             'time': oneLine(
@@ -461,6 +466,12 @@ final class CronjobTool extends Tool
           'Changed',
           context.say('Changed: {name}', {'name': job.name}),
           isKnown: arguments.text('prompt') != null,
+          zoneNote: keptZone(
+            arguments,
+            before: job.schedule,
+            after: saved.schedule,
+            phoneZone: _kernel.host.status.timeZone,
+          ),
           missing: _names.missingFor(saved, context.sessionId, context.say),
         );
       case 'pause':
@@ -560,17 +571,10 @@ final class CronjobTool extends Tool
   }
 
   CronJob _changed(CronJob job, JsonMap arguments, ToolContext context) {
-    final schedule = _schedule(arguments);
-    final timeZone = arguments.text('timezone');
-    final current = job.schedule;
     return job.copyWith(
       name: arguments.text('name'),
       prompt: arguments.text('prompt'),
-      schedule:
-          schedule ??
-          (timeZone != null && current is RunOnCron
-              ? RunOnCron(current.expression, timeZone: timeZone)
-              : null),
+      schedule: _schedule(arguments, job.schedule),
       deliver: arguments.containsKey('deliver')
           ? _target(arguments, context)
           : job.deliver,
@@ -595,25 +599,22 @@ final class CronjobTool extends Tool
     );
   }
 
-  /// Null when the call says nothing about it.
-  CronSchedule? _schedule(JsonMap arguments) {
-    final text = arguments.text('schedule');
+  /// Null when the call leaves that of the routine, [present], as it is.
+  CronSchedule? _schedule(JsonMap arguments, [CronSchedule? present]) {
     if (arguments['when'] != null) {
-      if (text != null) {
+      if (arguments.text('schedule') != null) {
         throw const ToolFailure('Give either schedule or when, not both.');
       }
       final trigger = _triggerIn(arguments);
       if (trigger == null) throw const ToolFailure(whenProblem);
       return RunWhen(trigger);
     }
-    return text == null
-        ? null
-        : parseScheduleText(
-            text,
-            now: _kernel.now,
-            timeZone: arguments.text('timezone'),
-            phoneZone: _kernel.host.status.timeZone,
-          );
+    return timesIn(
+      arguments,
+      now: _kernel.now,
+      present: present,
+      phoneZone: _kernel.host.status.timeZone,
+    );
   }
 
   DeliveryTarget? _target(JsonMap arguments, ToolContext context) {

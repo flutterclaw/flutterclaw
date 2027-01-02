@@ -233,6 +233,19 @@ void main() {
     expect(runtime().cron.jobs(), isEmpty);
   });
 
+  test('a routine is listed with its time zone', () async {
+    await runtime().cron.create(
+      const CronDraft(
+        agentId: 'default',
+        prompt: 'How did it open?',
+        schedule: RunOnCron('35 9 * * 1-5', timeZone: 'America/New_York'),
+      ),
+      by: Principal.owner,
+    );
+    final jobs = (await catalog.call('cron.manage'))['jobs']! as List<Object?>;
+    expect((jobs.single! as JsonMap)['timezone'], 'America/New_York');
+  });
+
   test('skills are listed, inspected and reloaded', () async {
     final session = await catalog.phone.newSession();
     final list = await catalog.call('skills.manage');

@@ -217,6 +217,8 @@ its words will be. This is how the app makes one chat of them. The code is in
   client may send to make one, with `home` for a page in the home network that the owner agreed to, and `job_name` next to
   `job_id` for one that waits for another job) and `trigger_state` (`looked_at`, `changed_at`, `problem`, `has_key`) are ours. A client
   that sends back the `schedule` it was shown changes nothing. The app offers such routines only on the phone.
+- **Time zone.** `timezone` of a job is the zone its cron expression is read in, and null follows the phone. As in Hermes a
+  change that does not have the field keeps the zone, and null or an empty text takes it away.
 - **Runs.** `live_execution` and `latest_execution` are rows of the log of runs as in Hermes.
   A run that did not start is `missed` and one that was stopped is `cancelled`; neither
   is a failure.

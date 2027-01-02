@@ -58,6 +58,51 @@ void main() {
       expect((await rest.send('GET', '/api/cron/jobs/$id')).status, 404);
     });
 
+    test('keep their time zone until somebody changes it', () async {
+      final job = await make({
+        'schedule': '35 9 * * 1-5',
+        'timezone': 'America/New_York',
+      });
+      expect(job['timezone'], 'America/New_York');
+      Future<(Object?, Object?)> change(JsonMap updates) async {
+        final changed = await rest.ok(
+          'PUT',
+          '/api/cron/jobs/${job['id']}',
+          body: {'updates': updates},
+        );
+        return (changed['schedule_display'], changed['timezone']);
+      }
+
+      // Hermes Desktop does not know the field.
+      expect(await change({'schedule': '5 10 * * 1-5'}), (
+        '5 10 * * 1-5',
+        'America/New_York',
+      ));
+      expect(await change({'timezone': 'Asia/Tokyo'}), (
+        '5 10 * * 1-5',
+        'Asia/Tokyo',
+      ));
+      expect(
+        await change({'schedule': '5 10 * * 1-5', 'timezone': 'Asia/Seoul'}),
+        ('5 10 * * 1-5', 'Asia/Seoul'),
+      );
+      expect(await change({'schedule': '0 8 * * *', 'timezone': null}), (
+        '0 8 * * *',
+        null,
+      ));
+      await change({'timezone': 'Asia/Tokyo'});
+      expect(await change({'timezone': ''}), ('0 8 * * *', null));
+      final refused = await rest.send(
+        'PUT',
+        '/api/cron/jobs/${job['id']}',
+        body: {
+          'updates': {'timezone': 'Nowhere/Town'},
+        },
+      );
+      expect(refused.status, 400);
+      expect(await change({'name': 'Tea'}), ('0 8 * * *', null));
+    });
+
     test('are created paused when asked', () async {
       expect((await make({'paused': true}))['state'], 'paused');
     });

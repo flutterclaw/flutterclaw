@@ -41,8 +41,8 @@ final JsonMap cronjobParameters = schema(
     'name': text('A short name.'),
     'repeat': integer('Number of runs after which the job ends.', min: 1),
     'timezone': text(
-      "Such as 'Europe/Madrid'; that of the phone if left "
-      'out.',
+      "Such as 'Europe/Madrid'. If left out, that of the phone; update keeps "
+      "the one the job has, and '' takes it away.",
     ),
     'deliver': text(
       "Where the answer goes: 'telegram:12345' or another chat, or 'local' "
@@ -198,10 +198,12 @@ ToolResult cronjobSaved(
   String verb,
   String summary, {
   bool isKnown = false,
+  String? zoneNote,
   List<String> missing = const [],
 }) => ToolResult(
   text: [
     '$verb: ${canonicalJson(cronjobView(job, isKnown: isKnown))}',
+    ?zoneNote,
     if (job.schedule case RunWhen(trigger: WebhookCame()))
       'The address and the key for it are on the page of the routine in '
           'the app. Only the user can see them.',

@@ -80,7 +80,15 @@ final class CronInput {
     _ => throw _refused(key, '$key must be text.'),
   };
 
-  CronSchedule? get schedule {
+  CronSchedule? get schedule => _scheduleIn(_zone);
+
+  /// Null both when absent and for that of the phone.
+  String? get _zone => switch (text('timezone')?.trim()) {
+    null || '' => null,
+    final zone => zone,
+  };
+
+  CronSchedule? _scheduleIn(String? zone) {
     if (values['trigger'] case final Object given) {
       final json = asJsonMap(given);
       final trigger = json == null ? null : CronTrigger.tryParse(json);
@@ -92,11 +100,10 @@ final class CronInput {
     if (written == null) return null;
     // What clients store on servers that know no job without a time.
     if (written == _byHand) return const RunByHand();
-    final zone = text('timezone')?.trim();
     return parseScheduleText(
       written,
       now: now,
-      timeZone: zone == null || zone.isEmpty ? null : zone,
+      timeZone: zone,
       phoneZone: runtime.host.status.timeZone,
     );
   }
@@ -217,11 +224,28 @@ final class CronInput {
     );
   }
 
+  /// The new schedule of [job], or null when it stays as it is. The zone is a
+  /// field of its own in Hermes: clients that do not know it send only a new
+  /// time, which is one in the zone the job has.
+  CronSchedule? _newSchedule(CronJob job, String shown) {
+    final present = job.schedule;
+    final zone = values.containsKey('timezone')
+        ? _zone
+        : present is RunOnCron
+        ? present.timeZone
+        : null;
+    final written = text('schedule')?.trim();
+    if (has('trigger') || written != null && written != shown) {
+      return _scheduleIn(zone);
+    }
+    return present is RunOnCron
+        ? RunOnCron(present.expression, timeZone: zone)
+        : null;
+  }
+
   /// [job] with the fields that are present changed. A schedule sent back in
   /// the words it was shown in stays as it is.
   CronJob change(CronJob job, {required String shownSchedule}) {
-    final isSameSchedule =
-        !has('trigger') && text('schedule')?.trim() == shownSchedule;
     final enabled = switch (values['enabled']) {
       null => null,
       final bool value => value,
@@ -230,7 +254,7 @@ final class CronInput {
     return job.copyWith(
       name: text('name'),
       prompt: text('prompt'),
-      schedule: isSameSchedule ? null : schedule,
+      schedule: _newSchedule(job, shownSchedule),
       state: switch (enabled) {
         null => null,
         true => CronJobState.active,

@@ -1055,6 +1055,9 @@ about such a job is special: runs, limits, permissions, delivery and `[SILENT]` 
 `cronjob_manage` shows the first 300 characters of a task, and all of it for `list` with a `job_id`. A longer one is replaced only by a
 call that gives the `prompt_id` shown there, so an agent cannot lose what it has not read.
 
+A routine in the time zone of another city stays there when its time is changed without a zone, and the answer of the tool says so,
+because the user may have meant their own clock. The card shows the zone.
+
 The tool has one parameter for all of them, `when`, next to `schedule`. Its action `look` looks at once at
 the page or the file of a job and says whether something is new, without running the job.
 

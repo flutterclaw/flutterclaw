@@ -37,6 +37,10 @@ String scheduleDisplay(CronSchedule schedule) => switch (schedule) {
 String _minute(DateTime at) =>
     at.toUtc().toIso8601String().substring(0, 16).replaceFirst('T', ' ');
 
+/// The zone a job is pinned to. Null follows the phone.
+String? cronZone(CronSchedule schedule) =>
+    schedule is RunOnCron ? schedule.timeZone : null;
+
 JsonMap _schedule(CronSchedule schedule) => {
   ...switch (schedule) {
     RunOnce(:final at) => {'kind': 'once', 'run_at': isoTime(at)},
@@ -102,6 +106,7 @@ JsonMap cronJobView(ClawRuntime runtime, CronJob job) {
     'context_from': null,
     'schedule': _schedule(job.schedule),
     'schedule_display': scheduleDisplay(job.schedule),
+    'timezone': cronZone(job.schedule),
     // Ours: what the job waits for, and what is known about it.
     ...triggerView(runtime, job),
     'repeat': {'times': job.repeatLimit, 'completed': job.runCount},

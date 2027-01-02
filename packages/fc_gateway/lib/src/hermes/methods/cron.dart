@@ -168,6 +168,7 @@ JsonMap _row(ClawRuntime runtime, CronJob job) {
     'pinned': job.model != null,
     'base_url': null,
     'schedule': scheduleDisplay(job.schedule),
+    'timezone': cronZone(job.schedule),
     ...triggerView(runtime, job),
     'repeat': _times(job),
     'deliver': deliveryName(runtime, job.deliver),
