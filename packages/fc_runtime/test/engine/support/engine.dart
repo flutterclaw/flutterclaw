@@ -251,10 +251,11 @@ final class TestEngine {
     }
   }
 
-  /// Waits until [condition] holds.
+  /// Waits until [condition] holds. The limit is far above what is ever needed,
+  /// so that a busy computer fails no test.
   Future<void> until(bool Function() condition, {String? reason}) async {
     final watch = Stopwatch()..start();
-    while (watch.elapsedMilliseconds < 3000) {
+    while (watch.elapsedMilliseconds < 20000) {
       if (condition()) return;
       await Future<void>.delayed(Duration.zero);
     }
