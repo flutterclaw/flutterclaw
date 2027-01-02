@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Lets other apps share with one of the agents. The category is the one that the shortcuts of
-  agents carry, see Shortcuts.kt in fc_native.
+  agents carry, see Shortcuts.kt in fc_native. The types are those of "Share" in the manifest.
 -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <share-target android:targetClass="ai.flutterclaw.flutterclaw.MainActivity">
-        <data android:mimeType="text/plain" />
+        <data android:mimeType="text/*" />
         <data android:mimeType="image/*" />
         <data android:mimeType="application/*" />
         <data android:mimeType="audio/*" />

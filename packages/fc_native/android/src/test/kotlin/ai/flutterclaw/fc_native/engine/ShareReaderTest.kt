@@ -88,6 +88,20 @@ class ShareReaderTest : PhoneTest() {
     }
 
     @Test
+    fun `tables, contacts and dates without a name get their ending`() {
+        fun nameOf(type: String): String {
+            val uri = offer("content://bank/${type.hashCode()}", ByteArrayInputStream(ByteArray(3)))
+            return reader.copyAll(listOf(uri), type).single().name
+        }
+        assertEquals("file.csv", nameOf("text/csv"))
+        assertEquals("file.csv", nameOf("text/comma-separated-values"))
+        assertEquals("file.vcf", nameOf("text/x-vcard"))
+        assertEquals("file.vcf", nameOf("text/vcard"))
+        assertEquals("file.ics", nameOf("text/calendar"))
+        assertEquals("file.md", nameOf("text/markdown"))
+    }
+
+    @Test
     fun `a long name keeps its ending and fits in a file system`() {
         fun nameOf(shared: String): String {
             val uri = offer("content://gallery/5", ByteArrayInputStream(ByteArray(3)))

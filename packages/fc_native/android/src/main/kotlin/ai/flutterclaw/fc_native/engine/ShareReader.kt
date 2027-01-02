@@ -128,7 +128,7 @@ internal class ShareReader(
         val clean = name.orEmpty().map { if (it.isISOControl() || it in "/\\:*?\"<>|") '_' else it }
             .joinToString("").trim('.', ' ')
         if (clean.isNotEmpty()) return shortened(clean)
-        val extension = MimeTypeMap.getSingleton().getExtensionFromMimeType(type)
+        val extension = MimeTypeMap.getSingleton().getExtensionFromMimeType(type) ?: ENDINGS[type]
         return if (extension == null) "file" else "file.$extension"
     }
 
@@ -145,6 +145,16 @@ internal class ShareReader(
     private companion object {
         const val TAG = "ShareReader"
         const val MOST_FILES = 20
+
+        /** What apps share as text and not every version of Android has an ending for. */
+        val ENDINGS = mapOf(
+            "text/csv" to "csv",
+            "text/comma-separated-values" to "csv",
+            "text/vcard" to "vcf",
+            "text/x-vcard" to "vcf",
+            "text/calendar" to "ics",
+            "text/markdown" to "md",
+        )
 
         /** One file. */
         const val MOST_BYTES = 200L * 1024 * 1024

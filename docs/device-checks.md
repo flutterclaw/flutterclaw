@@ -165,6 +165,7 @@ These are about Linux on an iPhone, with the oldest one there is and with a new 
     activities" switched on in the developer options. Each gives its answer. Open the camera from the composer, end the app with
     `adb shell am kill ai.flutterclaw.flutterclaw`, and confirm the picture. The app starts again with it in the composer.
 48. With the app in Recents, share a text and then a photo to it. Recents shows one window, and both arrive in the composer.
+    Share a table (CSV), a contact and a date of the calendar: FlutterClaw is among the apps each time, and its agents are too.
 49. While agents cannot use other apps yet, ask one for something in another app: the page **Use other apps** opens, and its button leads to
     the settings of the phone. Turn it on there. Then let an agent do something in two other apps. One card names both. Set the phone to switch the
     screen off after 15 seconds: it stays on until the agent is done. Touch the screen: the bar says
