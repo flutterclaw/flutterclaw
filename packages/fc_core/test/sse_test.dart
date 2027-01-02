@@ -28,6 +28,21 @@ void main() {
     }
   });
 
+  test('tells how long to wait, which is no event', () async {
+    final waits = <Duration>[];
+    final events = decodeSse(
+      Stream.value(
+        utf8.encode(
+          'retry: 10000\n\nid: 1\nretry: 250\ndata: one\n\n'
+          'retry: soon\n\nretry: -5\n\nretry\n\n',
+        ),
+      ),
+      onRetry: waits.add,
+    );
+    expect(await events.toList(), [(id: '1', event: null, data: 'one')]);
+    expect(waits, const [Duration(seconds: 10), Duration(milliseconds: 250)]);
+  });
+
   test('encodes what it decodes', () async {
     final text =
         encodeSse('{"a":1}', event: 'x', id: '3') + encodeSse('[DONE]');

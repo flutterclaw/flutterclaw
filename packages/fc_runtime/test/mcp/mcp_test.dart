@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:fc_runtime/src/mcp/mcp.dart';
 import 'package:fc_runtime/src/mcp/mcp_connection.dart';
+import 'package:fc_runtime/src/mcp/mcp_protocol.dart';
 import 'package:fc_runtime/src/mcp/mcp_tool.dart';
 
 import '../tools/support/tool_fixture.dart';
@@ -427,7 +428,7 @@ void main() {
         credentials: () async => const {},
         appVersion: '2.0.0',
         onToolsChanged: () {},
-        resumeDelay: Duration.zero,
+        pause: (_, _) async {},
       );
       final result = await connection.request(
         'tools/list',
@@ -438,6 +439,132 @@ void main() {
       expect(result['query'], 'token=secret-0001');
       expect(server.of('tools/list'), hasLength(1));
       await connection.close();
+    });
+
+    /// Calls a tool of a server that closes the stream [closings] times before
+    /// it answers. Those of its requests for the rest that are [broken] get a
+    /// broken connection, or the status there.
+    Future<(JsonMap, List<int>, FakeMcpServer)> resumed({
+      int closings = 0,
+      Map<int, int?> broken = const {},
+      int retry = 10,
+      Future<void> Function(Duration, CancelToken)? pause,
+      bool canRenew = true,
+      Duration timeout = const Duration(seconds: 30),
+    }) async {
+      final server = await FakeMcpServer.start('2025-11-25');
+      Object? id;
+      var asked = 0;
+      var closed = 0;
+      server.intercept = (request, json) async {
+        final response = request.response;
+        if (json['method'] == 'tools/call') {
+          id = json['id'];
+        } else if (request.method != 'GET') {
+          return false;
+        } else if (broken.containsKey(++asked)) {
+          if (broken[asked] case final status?) {
+            response.statusCode = status;
+            await response.close();
+          } else {
+            (await response.detachSocket(writeHeaders: false)).destroy();
+          }
+          return true;
+        }
+        response.headers.set('content-type', 'text/event-stream');
+        final answer = {
+          'jsonrpc': '2.0',
+          'id': id,
+          'result': {'after': request.headers.value('last-event-id')},
+        };
+        response.write(
+          closed++ < closings
+              ? 'id: e-$closed\nretry: $retry\ndata: \n\n'
+              : 'data: ${jsonEncode(answer)}\n\n',
+        );
+        await response.close();
+        return true;
+      };
+      final pauses = <int>[];
+      final connection = McpConnection(
+        url: server.url,
+        http: testHttp(),
+        credentials: () async => canRenew || closed == 0
+            ? const {}
+            : throw const McpTransportError('No network.', wasExecuted: false),
+        appVersion: '2.0.0',
+        onToolsChanged: () {},
+        pause: pause ?? (length, _) async => pauses.add(length.inMilliseconds),
+      );
+      addTearDown(connection.close);
+      await connection.open(CancelToken.never);
+      final result = await connection.request(
+        'tools/call',
+        const {'name': 'echo'},
+        cancel: CancelToken.never,
+        timeout: timeout,
+      );
+      return (result, pauses, server);
+    }
+
+    test('are resumed as long as the server works', () async {
+      final (result, pauses, server) = await resumed(closings: 9, retry: 10000);
+      expect(result['after'], 'e-9');
+      expect(pauses, List.filled(9, 10000));
+      expect(server.of('tools/call'), hasLength(1));
+    });
+
+    test('wait neither too short nor too long', () async {
+      final (_, short, _) = await resumed(closings: 1, retry: 0);
+      expect(short, [1000]);
+      final (_, long, _) = await resumed(closings: 1, retry: 86400000);
+      expect(long, [60000]);
+    });
+
+    test('are resumed after a moment without a network', () async {
+      final (result, pauses, server) = await resumed(
+        closings: 2,
+        broken: {1: null, 2: 503, 4: null, 5: null, 6: 429, 7: null},
+      );
+      expect(result['after'], 'e-2');
+      // The server could be reached in between, so it begins anew.
+      expect(pauses, [1000, 2000, 4000, 1000, 2000, 4000, 8000, 16000]);
+      expect(server.of('tools/call'), hasLength(1));
+    });
+
+    test('are given up when they cannot be resumed', () async {
+      Future<void> fails(Map<int, int?> broken, {bool canRenew = true}) =>
+          expectLater(
+            resumed(closings: 1, broken: broken, canRenew: canRenew),
+            throwsA(
+              isA<McpTransportError>().having(
+                (e) => e.isUnknown,
+                'unknown',
+                true,
+              ),
+            ),
+          );
+      await fails({for (var i = 1; i <= 5; i++) i: null});
+      await fails({1: 404});
+      // The server has the call, whatever happens to the sign-in.
+      await fails(const {}, canRenew: false);
+    });
+
+    test('end with the time limit', () async {
+      await expectLater(
+        resumed(
+          closings: 1,
+          pause: (_, cancel) => cancel.whenCancelled,
+          timeout: const Duration(milliseconds: 200),
+        ),
+        throwsA(
+          isA<McpTransportError>().having(
+            (e) => e.message,
+            'message',
+            contains('did not answer within'),
+          ),
+        ),
+      );
     });
 
     test('carry progress and requests of the server', () async {

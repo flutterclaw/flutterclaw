@@ -30,12 +30,16 @@ final class McpConnection implements McpClient {
     required this._onToolsChanged,
     this._address,
     this._renew,
-    this.resumeDelay = const Duration(seconds: 1),
+    this._pause = _waited,
     Reach? reach,
   }) : _reach = reach ?? ConfiguredReach(url);
 
   static const int _maxBytes = 20 * 1024 * 1024;
-  static const int _maxResumes = 5;
+
+  /// How often in a row asking for the rest of a stream may fail.
+  static const int _maxFailures = 5;
+  static const Duration _shortestPause = Duration(seconds: 1);
+  static const Duration _longestPause = Duration(minutes: 1);
   static const Duration quickTimeout = McpClient.quickTimeout;
   final Uri url;
   final SafeHttp _http;
@@ -53,8 +57,8 @@ final class McpConnection implements McpClient {
   final String _appVersion;
   final void Function() _onToolsChanged;
 
-  /// Pause before a broken stream is resumed.
-  final Duration resumeDelay;
+  /// Waits before the rest of a stream is asked for.
+  final Future<void> Function(Duration pause, CancelToken cancel) _pause;
   final Mutex _opening = Mutex();
 
   McpEra? _era;
@@ -512,7 +516,8 @@ final class McpConnection implements McpClient {
   }) async {
     var response = first;
     String? lastEventId;
-    for (var resumes = 0; ; resumes++) {
+    var pause = _shortestPause;
+    while (true) {
       try {
         var size = 0;
         final body = response.body.map((chunk) {
@@ -522,7 +527,8 @@ final class McpConnection implements McpClient {
           }
           return chunk;
         });
-        await for (final event in decodeSse(body)) {
+        final events = decodeSse(body, onRetry: (wanted) => pause = wanted);
+        await for (final event in events) {
           lastEventId = event.id ?? lastEventId;
           for (final message in mcpMessagesIn(event.data)) {
             if (message['id'] == id && !message.containsKey('method')) {
@@ -536,35 +542,66 @@ final class McpConnection implements McpClient {
       }
       // A server may close the stream while it still works. With an event id it
       // can be asked for the rest, and the request must not be sent again.
-      if (lastEventId == null ||
-          era is! HandshakeEra ||
-          resumes >= _maxResumes) {
+      if (lastEventId == null || era is! HandshakeEra) {
         throw McpTransportError(
           'The server ended the connection without an answer.',
           status: first.status,
         );
       }
-      await cancel.delay(resumeDelay);
-      response = await _http.send(
-        'GET',
-        await _whole(),
-        cancel: cancel,
-        headers: {
-          ..._headersOf(era),
-          'Accept': 'text/event-stream',
-          'Last-Event-ID': lastEventId,
-        },
-        credentials: await _credentials(),
-        reach: _reach,
-      );
-      if (!response.isOk || response.mimeType != 'text/event-stream') {
-        response.discard();
-        throw const McpTransportError(
-          'The server ended the connection without an answer.',
-        );
-      }
+      // As often as the server closes it. The time limit of the request ends
+      // that.
+      response = await _rest(era, lastEventId, pause: pause, cancel: cancel);
     }
   }
+
+  /// Opens the stream again after [lastEventId]. The phone may just be between
+  /// two networks, so a failure is not the end.
+  Future<SafeHttpResponse> _rest(
+    HandshakeEra era,
+    String lastEventId, {
+    required Duration pause,
+    required CancelToken cancel,
+  }) async {
+    var wait = pause < _shortestPause ? _shortestPause : pause;
+    for (var failures = 1; ; failures++) {
+      await _pause(wait < _longestPause ? wait : _longestPause, cancel);
+      wait *= 2;
+      final isLast = failures >= _maxFailures;
+      try {
+        final credentials = await _credentials();
+        final response = await _http.send(
+          'GET',
+          await _whole(),
+          cancel: cancel,
+          headers: {
+            ..._headersOf(era),
+            'Accept': 'text/event-stream',
+            'Last-Event-ID': lastEventId,
+          },
+          credentials: credentials,
+          reach: _reach,
+        );
+        final status = response.status;
+        if (response.isOk && response.mimeType == 'text/event-stream') {
+          return response;
+        }
+        response.discard();
+        if (isLast || status != 429 && status < 500) break;
+      } on SafeHttpException {
+        if (isLast) rethrow;
+      } on McpException catch (error) {
+        // A sign-in that is renewed now needs the network too. The server has
+        // the request all the same.
+        if (isLast) throw error.forRequest(wasSent: true);
+      }
+    }
+    throw const McpTransportError(
+      'The server ended the connection without an answer.',
+    );
+  }
+
+  static Future<void> _waited(Duration pause, CancelToken cancel) =>
+      cancel.delay(pause);
 
   /// What the server sends besides the answer.
   void _handle(

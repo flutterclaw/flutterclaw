@@ -9,7 +9,13 @@ typedef SseEvent = ({String? id, String? event, String data});
 /// Bytes are decoded as UTF-8 across chunk boundaries, CR, LF and CRLF line
 /// ends are accepted, comments are skipped, and a last event without a final
 /// blank line is still delivered, because several providers omit it.
-Stream<SseEvent> decodeSse(Stream<List<int>> body) async* {
+///
+/// [onRetry] hears how long the server wants a client to wait before it
+/// connects again. That may come without an event.
+Stream<SseEvent> decodeSse(
+  Stream<List<int>> body, {
+  void Function(Duration wait)? onRetry,
+}) async* {
   String? id;
   String? event;
   final data = StringBuffer();
@@ -38,6 +44,11 @@ Stream<SseEvent> decodeSse(Stream<List<int>> body) async* {
         event = value;
       case 'id':
         id = value;
+      case 'retry':
+        // Whatever is no number, or a senseless one, is to be ignored.
+        if (RegExp(r'^[0-9]{1,12}$').hasMatch(value)) {
+          onRetry?.call(Duration(milliseconds: int.parse(value)));
+        }
     }
   }
   if (hasData) yield (id: id, event: event, data: data.toString());

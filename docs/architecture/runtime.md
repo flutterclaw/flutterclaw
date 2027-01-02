@@ -646,6 +646,10 @@ event stream (the HTTP with SSE transport of 2024-11-05). That stream is opened 
 request and closed after it, so nothing stays open either way. The address the stream names
 for messages must be on the same server, or the token would leave it.
 
+A server may close the stream while it works on a call. If it has named an event, the rest is asked for, after the pause it
+names (`retry`, between 1 and 60 seconds) and as often as it closes the stream, until the time limit of the call. Five failures
+in a row end it. The call itself is never sent again.
+
 The first question to a server is `server/discover` of the version without sessions. Whatever an older
 server answers to it, also a 500 or something that is no JSON-RPC, leads to the handshake with `initialize`, in which
 2024-11-05 is fine too. Only an outage (429, 502 and above, no answer) ends the attempt. A session that the server no
