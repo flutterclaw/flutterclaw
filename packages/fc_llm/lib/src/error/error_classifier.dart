@@ -28,7 +28,7 @@ LlmException describeProviderError(
   final code = error.code.isEmpty ? error.type : error.code;
   return LlmException(
     failure,
-    text.isEmpty ? _fallbackMessage(error.status) : text,
+    text.isEmpty ? LlmException.withoutReason(error.status) : text,
     status: error.status,
     code: code.isEmpty ? null : safeText(code, secrets: secrets, limit: 80),
     retryAfter: retryAfterOf(error, now),
@@ -91,10 +91,6 @@ final RegExp _unknownField = RegExp(
   'unknown (?:field|parameter|argument)|unexpected|extra inputs',
   caseSensitive: false,
 );
-
-String _fallbackMessage(int? status) => status == null
-    ? 'The provider reported an error without a description.'
-    : 'The provider answered with HTTP status $status.';
 
 /// Decides why a provider refused a request.
 ///
@@ -432,6 +428,14 @@ bool _rejectsOutputLimit(ProviderError error, String text) {
       }.contains(param);
 }
 
+/// OpenAI counts the messages too. The same code is about the tools or about one
+/// message when it names something else.
+bool _hasTooManyMessages(ProviderError error, String text, String code) =>
+    code == 'array_above_max_length' &&
+    (const {'messages', 'input'}.contains(error.error.str('param')) ||
+        text.contains("'messages'") ||
+        text.contains("'input'"));
+
 LlmFailure _status400(ProviderError error, String text, String code) {
   if (_image(text) case final LlmFailure image) return image;
   if (_has(text, words.modelEntitlement) ||
@@ -456,7 +460,8 @@ LlmFailure _status400(ProviderError error, String text, String code) {
         ? LlmFailure.auth
         : LlmFailure.serverError;
   }
-  if (sizes.contextOverflowCodes.contains(code)) {
+  if (sizes.contextOverflowCodes.contains(code) ||
+      _hasTooManyMessages(error, text, code)) {
     return LlmFailure.contextOverflow;
   }
   if (_rejectsOutputLimit(error, text) ||

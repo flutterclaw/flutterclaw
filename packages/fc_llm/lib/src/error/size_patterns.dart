@@ -83,12 +83,18 @@ const List<String> contextOverflow = [
   'exceeds the limit',
   'context window',
   'prompt is too long',
+  'prompt too long',
   'prompt exceeds max length',
   'max_tokens',
   'maximum number of tokens',
   'max_model_len',
   'prompt length',
   'input is too long',
+  'input too long',
+  'exceeds the context limit',
+  'model context limit',
+  // LM Studio.
+  'truncate prompt with n_keep',
   'maximum model length',
   'truncating input',
   'slot context',
@@ -107,8 +113,8 @@ const List<String> contextOverflow = [
   'must be less than max_seq_len',
 ];
 
-/// The request asks for a longer answer than the model can write. A shorter
-/// conversation would not change that.
+/// The request asks for a longer answer than the model can write, or says the
+/// length in a wrong way. A shorter conversation would not change that.
 const List<String> outputLimit = [
   'maximum allowed number of output tokens',
   'maximum output tokens',
@@ -118,6 +124,10 @@ const List<String> outputLimit = [
   'max_completion_tokens is too large',
   'max_tokens is limited to',
   'max_completion_tokens is limited to',
+  "invalid 'max_tokens'",
+  "invalid 'max_completion_tokens'",
+  "invalid type for 'max_tokens'",
+  "invalid type for 'max_completion_tokens'",
 ];
 
 /// Limits per minute that are smaller than this one request. Waiting does not

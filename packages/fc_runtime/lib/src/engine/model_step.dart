@@ -35,7 +35,7 @@ final class ModelStep {
   final Compactor _compactor;
   late final AnswerRows _rows = AnswerRows(_turn);
   late final RefusedFiles _files = RefusedFiles(_turn);
-  late final RequestRepair _repair = RequestRepair(_turn, _files);
+  late final RequestRepair _repair = RequestRepair(_turn, _files, _compactor);
   late final EmptyAnswers _empty = EmptyAnswers(_turn, _rows, _compactor);
   late final TurnPictures _pictures = TurnPictures(_turn);
 
@@ -192,8 +192,12 @@ final class ModelStep {
       case LlmFailure.replayInvalid || LlmFailure.formatError
           when _repair.dropReplay():
       case LlmFailure.formatError when _files.leaveOut(onlyNew: true):
+      case LlmFailure.formatError
+          when await _repair.shortenOnGuess(result.error):
         turn.modelCalls--;
         return const StepAgain();
+      case LlmFailure.contextOverflow when _compactor.isEnabled:
+        throw TurnFailure(result.error.copyWith(code: noRoomCode));
       default:
         throw TurnFailure(result.error);
     }

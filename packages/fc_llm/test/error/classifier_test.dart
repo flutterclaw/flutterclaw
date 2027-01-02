@@ -420,8 +420,7 @@ void main() {
       404,
       {
         'error': {
-          'message':
-              'Your request contains encrypted reasoning or compaction content that was produced under a different model. Encrypted payloads can only be replayed to the endpoint that created them. Send this conversation to the original model, or start a new conversation without the encrypted items.',
+          'message': 'Your request contains encrypted reasoning or compaction content that was produced under a different model. Encrypted payloads can only be replayed to the endpoint that created them. Send this conversation to the original model, or start a new conversation without the encrypted items.',
           'code': 404,
           'metadata': {'pinned_endpoint_slug': 'openai/a|azure'},
         },
@@ -634,6 +633,70 @@ void main() {
       LlmFailure.formatError,
     ),
     ('418', 418, 'teapot', LlmFailure.formatError),
+    // Too long, in the words of others.
+    (
+      'OpenCode Go, too long',
+      400,
+      _openAi('Input too long: model context limit 1048576 tokens exceeded'),
+      LlmFailure.contextOverflow,
+    ),
+    (
+      'LM Studio, too long',
+      400,
+      {'error': 'Cannot truncate prompt with n_keep (15028) >= n_ctx (7424)'},
+      LlmFailure.contextOverflow,
+    ),
+    (
+      'Z.AI, too long',
+      400,
+      _openAi('Prompt too long', code: '1261'),
+      LlmFailure.contextOverflow,
+    ),
+    (
+      'BytePlus Ark, too long',
+      400,
+      _openAi(
+        'Input exceeds the context limit (262144 tokens)',
+        code: 'InvalidParameter',
+      ),
+      LlmFailure.contextOverflow,
+    ),
+    for (final (param, failure) in [
+      ('input', LlmFailure.contextOverflow),
+      ('messages', LlmFailure.contextOverflow),
+      ('tools', LlmFailure.formatError),
+      ('input[3].content', LlmFailure.formatError),
+    ])
+      (
+        'OpenAI, too many in $param',
+        400,
+        {
+          'error': {
+            'message':
+                "Invalid '$param': array too long. Expected an array with maximum length 128, but got an array with length 131 instead.",
+            'code': 'array_above_max_length',
+            'param': param,
+          },
+        },
+        failure,
+      ),
+    (
+      'the length of an answer as text',
+      400,
+      _openAi(
+        "Invalid type for 'max_tokens': expected an integer, but got a string instead.",
+      ),
+      LlmFailure.formatError,
+    ),
+    (
+      'an answer shorter than allowed',
+      400,
+      _openAi(
+        "Invalid 'max_tokens': integer below minimum value. Expected a value >= 16, but got 1 instead.",
+        code: 'integer_below_min_value',
+      ),
+      LlmFailure.formatError,
+    ),
   ];
   for (final (name, status, body, expected) in table) {
     test(name, () {

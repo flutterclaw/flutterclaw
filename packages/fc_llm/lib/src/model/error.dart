@@ -92,11 +92,21 @@ final class LlmException implements Exception {
   /// it instead of silently starting over.
   final String partialText;
 
+  /// The [message] when the provider said nothing.
+  static String withoutReason(int? status) => status == null
+      ? 'The provider reported an error without a description.'
+      : 'The provider answered with HTTP status $status.';
+
+  /// Whether the provider said why. "Error" and "Bad Request" are no reasons.
+  bool get hasReason =>
+      message.trim().length >= 30 && message != withoutReason(status);
+
   bool get isCancelled => failure == LlmFailure.cancelled;
 
   LlmException copyWith({
     String? provider,
     String? model,
+    String? code,
     Duration? retryAfter,
     DateTime? limitEndsAt,
     String? partialText,
@@ -106,7 +116,7 @@ final class LlmException implements Exception {
     provider: provider ?? this.provider,
     model: model ?? this.model,
     status: status,
-    code: code,
+    code: code ?? this.code,
     retryAfter: retryAfter ?? this.retryAfter,
     limitEndsAt: limitEndsAt ?? this.limitEndsAt,
     limitScope: limitScope,

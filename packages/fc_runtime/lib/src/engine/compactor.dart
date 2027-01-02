@@ -40,7 +40,8 @@ final class Compactor {
   late final MemoryKeeper _memory = MemoryKeeper(_kernel);
   late final SummaryWriter _writer = SummaryWriter(_kernel);
 
-  bool get _isEnabled => _kernel.setting<bool>('compression.enabled', true);
+  /// Whether the user wants older messages to be summarized.
+  bool get isEnabled => _kernel.setting<bool>('compression.enabled', true);
 
   /// Also with summaries turned off, for one that the user asks for.
   int _triggerOf(int window) => compactionTrigger(
@@ -55,6 +56,14 @@ final class Compactor {
   /// Shortens a conversation that no longer fits. False when it cannot.
   Future<bool> makeRoom(Turn turn) async =>
       mayTryAgain(turn) && await shrink(turn, isForced: true);
+
+  /// The same for a long conversation that a provider refused without saying why.
+  /// That it was too long is a guess, so nothing is given up for it that only a
+  /// summary by a model would keep.
+  Future<bool> makeRoomOnGuess(Turn turn) async =>
+      _isLong(turn) &&
+      mayTryAgain(turn) &&
+      await shrink(turn, isForced: true, isGuess: true);
 
   /// Looks whether the last summary made room, after a model call that went
   /// well. Then the turn may be as long as it likes: only what does not help is
@@ -80,9 +89,24 @@ final class Compactor {
     if (estimated < trigger * 0.7) turn.compactions = 0;
   }
 
+  /// Whether the conversation is so long that this can be why a provider refused
+  /// it without saying so. A limit can also be one of the number of messages.
+  bool _isLong(Turn turn) {
+    final rows = _kernel.store.messages.history(turn.sessionId);
+    final window = _kernel.models.info(turn.models.first).contextWindow;
+    final frozen = turn.frozen;
+    final used = contextTokensOf(
+      rows,
+      system: frozen.system,
+      tools: frozen.tools,
+      isCountStale: turn.isCountStale,
+    );
+    return rows.length >= 80 || used >= min(80000, window * 0.4);
+  }
+
   /// Makes room before a model call when the window is getting full.
   Future<void> beforeCall(Turn turn) async {
-    if (!_isEnabled || turn.models.isEmpty) return;
+    if (!isEnabled || turn.models.isEmpty) return;
     if (!mayTryAgain(turn)) return;
     final window = _kernel.models.info(turn.models.first).contextWindow;
     // Asked for first, because it may be stored now. After that, the history is
@@ -104,11 +128,17 @@ final class Compactor {
   ///
   /// When no model can write the summary, the messages stay as they are for as
   /// long as they fit. Only then rules make one.
-  Future<bool> shrink(Turn turn, {required bool isForced, int? used}) async {
-    if (!_isEnabled) return false;
+  Future<bool> shrink(
+    Turn turn, {
+    required bool isForced,
+    bool isGuess = false,
+    int? used,
+  }) async {
+    if (!isEnabled) return false;
     final window = _kernel.models.info(turn.models.first).contextWindow;
     final trigger = _triggerOf(window);
     bool mayUseRules(LlmException reason, int saved) =>
+        !isGuess &&
         !SummaryWriter.isOutOfReach(reason) &&
         (isForced || (used ?? 0) - saved >= window * _fullShare);
     final resting = _writer.restingFor(turn.models, hasAnswered: isForced);

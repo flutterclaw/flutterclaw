@@ -421,6 +421,71 @@ void main() {
     expect(end.status, TurnStatus.error);
     expect(end.failure!.failure, LlmFailure.contextOverflow);
     expect(_summaries(engine), lessThan(4));
+    expect(
+      modelTrouble(end.failure!, const Phrases()),
+      contains('larger context window'),
+    );
+  });
+
+  for (final (what, messages, error, summaries) in [
+    ('a long chat', 40, LlmException.withoutReason(400), 1),
+    ('a short chat', 3, LlmException.withoutReason(400), 0),
+    (
+      'a long chat',
+      40,
+      "Invalid schema for function 'read': type is missing.",
+      0,
+    ),
+  ]) {
+    test('$what that is refused with "$error" is summarized $summaries '
+        'times', () async {
+      final engine = TestEngine(
+        llm: FakeLlm(
+          fallback: _split(
+            chat: (request) =>
+                messagesOf(request).any((text) => text.contains('question 0 '))
+                ? Stream.error(
+                    LlmException(LlmFailure.formatError, error, status: 400),
+                  )
+                : FakeLlm.say('Fits.')(request),
+          ),
+        ),
+      );
+      final session = await engine.newSession();
+      _fill(engine, session.id, messages);
+      final end = await engine.ask(session.id, 'And now?');
+      expect(_summaries(engine), summaries);
+      expect(
+        end.status,
+        summaries == 0 ? TurnStatus.error : TurnStatus.complete,
+      );
+    });
+  }
+
+  test('a server that refuses everything without a reason costs the chat '
+      'nothing', () async {
+    final engine = TestEngine(
+      llm: FakeLlm(
+        fallback: (_) => Stream.error(
+          LlmException(
+            LlmFailure.formatError,
+            LlmException.withoutReason(400),
+            status: 400,
+          ),
+        ),
+      ),
+    );
+    final session = await engine.newSession();
+    _fill(engine, session.id, 40);
+    final before = engine.store.messages.history(session.id).length;
+    final end = await engine.ask(session.id, 'And now?');
+    expect(end.failure!.failure, LlmFailure.formatError);
+    final rows = engine.store.messages.history(session.id);
+    expect(rows.length, greaterThan(before));
+    expect(
+      rows.where((row) => row.message.displayKind == DisplayKind.compaction),
+      isEmpty,
+    );
   });
 
   group('a long task is summarized as often as it takes', () {

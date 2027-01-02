@@ -19,6 +19,10 @@ const String onlyThoughtCode = 'only_thought';
 /// itself.
 const String loopCode = 'loop';
 
+/// [LlmException.code] of a turn that was still too long for the model after all
+/// that could be shortened was short.
+const String noRoomCode = 'no_room';
+
 /// [LlmException.code] of a turn that ended because nothing more could be stored.
 const String noSpaceCode = 'no_space';
 
@@ -180,6 +184,10 @@ String _troubleOf(
   LlmFailure.timeout => say('The AI provider took too long.'),
   LlmFailure.network ||
   LlmFailure.tls => say('The AI provider cannot be reached.'),
+  LlmFailure.contextOverflow when code == noRoomCode => say(
+    'This is too long for the model, even without the older messages. Send '
+    'less at once, or choose a model with a larger context window.',
+  ),
   LlmFailure.contextOverflow => say(
     'This chat has become too long. Summarize the older messages, or '
     'continue in a new chat.',
