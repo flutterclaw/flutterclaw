@@ -450,17 +450,41 @@ final class LocalSkills implements SkillEditor {
           name,
         );
     if (current?.directory == null) _checkPlace(root, directory);
+    final findings = [
+      ...download.warnings,
+      ...scanSkill(download.package.files),
+    ];
     final incoming = p.join(root, '.incoming-${randomHex(4)}');
     try {
       for (final MapEntry(key: file, value: bytes)
           in download.package.files.entries) {
         writeFileAtomically(p.join(incoming, file), bytes);
       }
+      Directory(p.dirname(directory)).createSync(recursive: true);
+      // Before the files are there: without its record a skill is on, whatever
+      // was found in it.
+      SkillStateFile(root).update(
+        name,
+        (record) => SkillRecord(
+          origin: 'hub',
+          isEnabled: findings.isEmpty && record.isEnabled,
+          isPinned: record.isPinned,
+          uses: record.uses,
+          lastUsedAt: record.lastUsedAt,
+          sourceUrl: download.sourceUrl,
+          reference: download.reference,
+          repository: download.repository,
+          revision: download.revision,
+          hash: download.package.hash,
+          findings: findings,
+        ),
+      );
       if (Directory(directory).existsSync()) {
+        // So that the old version, taken back, is still known to be from there.
+        if (current != null) SkillStateFile.keepWith(directory, current.record);
         Trash(p.join(root, '.trash'))
             .add(Directory(directory), now: _kernel.now);
       }
-      Directory(p.dirname(directory)).createSync(recursive: true);
       Directory(incoming).renameSync(directory);
     } on FileSystemException catch (error) {
       if (isOutOfSpace(error)) throw storageRefusal(error, noSpaceLeft);
@@ -473,26 +497,6 @@ final class LocalSkills implements SkillEditor {
       if (left.existsSync()) left.deleteSync(recursive: true);
     }
     _library.forget(directory);
-    final findings = [
-      ...download.warnings,
-      ...scanSkill(download.package.files),
-    ];
-    SkillStateFile(root).update(
-      name,
-      (record) => SkillRecord(
-        origin: 'hub',
-        isEnabled: findings.isEmpty && record.isEnabled,
-        isPinned: record.isPinned,
-        uses: record.uses,
-        lastUsedAt: record.lastUsedAt,
-        sourceUrl: download.sourceUrl,
-        reference: download.reference,
-        repository: download.repository,
-        revision: download.revision,
-        hash: download.package.hash,
-        findings: findings,
-      ),
-    );
     return _changed(agent, name);
   }
 
