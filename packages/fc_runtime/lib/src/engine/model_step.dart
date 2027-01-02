@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:logging/logging.dart';
 
+import '../api/event.dart';
 import '../api/model_trouble.dart';
 import '../api/principal.dart';
 import '../api/session.dart';
@@ -361,6 +362,9 @@ final class ModelStep {
 
   /// After the limit of calls was reached, only text counts.
   Step _lastAnswer(CallDone result) {
+    // This call is counted already.
+    final isLimit = !_turn.isOutOfTime && _turn.modelCalls > _turn.maxCalls;
+    if (isLimit) _turn.limit = TurnLimit.steps;
     if (result.text.trim().isNotEmpty || _turn.shown.trim().isNotEmpty) {
       return _final(result);
     }
@@ -370,8 +374,7 @@ final class ModelStep {
         LlmFailure.incompleteResponse,
         _turn.isOutOfTime
             ? 'The time for this turn was over before the agent gave an answer.'
-            // This call is counted already.
-            : _turn.modelCalls > _turn.maxCalls
+            : isLimit
             ? 'The agent used all ${_turn.maxCalls} steps of this turn without '
                   'giving an answer.'
             : 'The agent only repeated itself and stopped without giving an '
@@ -382,7 +385,10 @@ final class ModelStep {
   }
 
   Step _cutText(CallDone result) {
-    if (_continuations >= _maxContinuations) return _final(result);
+    if (_continuations >= _maxContinuations) {
+      _turn.limit = TurnLimit.output;
+      return _final(result);
+    }
     _continuations++;
     _rows.addPiece(result, Nudge.outputLimit);
     return const StepAgain();
@@ -392,6 +398,7 @@ final class ModelStep {
   /// be readable.
   Step _cutCalls(CallDone result, List<ToolCallPart> calls) {
     if (_continuations >= _maxContinuations) {
+      _turn.limit = TurnLimit.output;
       _rows.bookOnly(result);
       throw const TurnFailure(
         LlmException(

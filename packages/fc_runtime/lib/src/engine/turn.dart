@@ -137,6 +137,9 @@ final class Turn {
   bool isRedirected = false;
 
   /// Whether it has to come to its answer with what it has.
+  /// What ends the turn before the agent is done.
+  TurnLimit? limit;
+
   bool get isOutOfTime => _isOutOfTime;
   bool _isOutOfTime = false;
 
@@ -353,6 +356,7 @@ final class Turn {
     isSilent: isSilent,
     repeatsSegment: repeatsSegment,
     standIn: standIn,
+    limit: limit,
   );
 
   /// Everybody waits for the end of the turn, so nothing may prevent it.

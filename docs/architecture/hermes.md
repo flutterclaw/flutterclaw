@@ -8,8 +8,8 @@ Hermes.
 2. **The phone is a client and a device.** The app connects to a Hermes server,
    shows its chats, answers its approvals, and lends it the phone.
 
-The reference is Hermes Agent `main` as of December 2026 (1.0.6, commit
-`d7af4140`). The contract is `hermes-gateway-v1`: JSON-RPC 2.0 over a WebSocket at
+The reference is Hermes Agent `main` as of January 2027 (1.0.6, commit
+`3b947893`). The contract is `hermes-gateway-v1`: JSON-RPC 2.0 over a WebSocket at
 `/api/ws`, with a REST surface on the same origin. Hermes publishes it as an
 OpenRPC document, against which our messages are validated in tests.
 
@@ -65,7 +65,8 @@ otherwise.
   one turn. Ours say it: `turn_id` of a message, and of the answer to `session.resume` while a
   turn runs; `is_error` of the result of a tool that failed; `row_kind: compaction` of a
   summary; `user_row_id` in `message.start`. `approval.settled` and `clarify.settled` say how
-  it ended: `reason`, in the words of `request.cancel`, `choice` and `answered_by`. Clients that do
+  it ended: `choice` and `answered_by` are ours, and `reason` is always there, where Hermes names only why a
+  question closed without an answer. Clients that do
   not know these fields ignore them, and [the app can do without](#rows-and-events). A turn that was
   stopped before it said anything leaves a hidden message with `finish_reason: interrupted`, as
   Hermes stores it behind a tool.
@@ -124,6 +125,13 @@ otherwise.
   earlier, and also while the task waits for the user there, which only a phone lets it do.
 - **Commands that a client cannot run** have `slash_exec: false` in `commands.catalog`. The app does not offer them, except
   those it does by itself. The phone says so only of `/btw`.
+- **Prompts that nobody typed.** A client marks what it sends by itself with `automatic`, and `gateway.ready` says with
+  `automatic_turns` that the phone takes it. It is a prompt like any other, because the phone names no client in a turn and
+  notes no presence. Only `deliver` is refused with it: nobody chose to write to somebody else.
+- **The line of a wait.** `wait_notice` in the answer to `session.resume` and `session.create` is the last `thinking.delta`
+  of the turn that runs, as long as nothing has happened since. It is for those who come in the middle of a wait.
+- **Why a turn ended early.** `stop_reason` of `message.complete` is `max_tokens` when the model ran into its output limit
+  again and again, and `max_turn_requests` when the agent used all its steps. `silent` says that it chose not to answer.
 - **`hud_origin`** of a prompt is taken and has no effect: the small window of Desktop that it speaks of can only see the screen of
   a computer.
 - **Checkpoints** (`rollback.*`) are not served. They are states of a whole folder; the phone keeps only the earlier version of
@@ -215,7 +223,8 @@ its words will be. This is how the app makes one chat of them. The code is in
 - **Ours.** `waiting_reason`, `waiting_kind`, `unread_count`, `changed_by` and `changed_at` of
   a job, and `unread` of a run without a chat. `inbox.read` takes the id of such a run
   too. Of a Hermes server the app takes what is unread, and what a run brought, from
-  `inbox.list`: the preview of a session is only what the agent was told. In the rows of
+  `inbox.list`: the preview of a session is only what the agent was told. Of the phone's own, a run that somebody
+  archives leaves this list (`archive`), and `failed` ends when somebody writes in its chat. In the rows of
   sessions `last_turn_failed_at` is ours. A Hermes server does not list which chats
   failed; the app knows it of those it followed at that moment.
 - **Waiting.** `waits_for` (`provider`, `limit`, `network`, `phone`) and `retry_at` in a

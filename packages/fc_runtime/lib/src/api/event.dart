@@ -477,6 +477,7 @@ final class TurnCompleted extends TurnEvent {
     this.isSilent = false,
     this.repeatsSegment = false,
     this.standIn,
+    this.limit,
   });
 
   final String submissionId;
@@ -519,6 +520,18 @@ final class TurnCompleted extends TurnEvent {
 
   /// Set when another model answered than the one that was chosen.
   final StandIn? standIn;
+
+  /// Set when the turn had to end before the agent was done.
+  final TurnLimit? limit;
+}
+
+/// What can end a turn before the agent is done.
+enum TurnLimit {
+  /// The model wrote as much as it can, again and again.
+  output,
+
+  /// The agent used all its steps.
+  steps,
 }
 
 /// A subagent started, reported something or finished.

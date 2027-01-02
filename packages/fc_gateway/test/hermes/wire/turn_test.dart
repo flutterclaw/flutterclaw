@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_llm/testing.dart';
@@ -378,6 +380,38 @@ void main() {
     expect(payloads.first['waits_for'], 'limit');
     expect(payloads.first['retry_at'], isA<double>());
     expect(payloads.last, {'text': ''}, reason: 'the wait is over');
+  });
+
+  test('a client that comes during a wait hears of it', () async {
+    await open();
+    final goesOn = Completer<void>();
+    lab.model.otherwise = (request) async* {
+      yield const LlmRetrying(
+        attempt: 2,
+        wait: Duration(minutes: 5),
+        error: LlmException(LlmFailure.rateLimit, 'Too many requests'),
+      );
+      await goesOn.future;
+      yield* FakeLlm.hang(partial: 'Here')(request);
+    };
+    Future<Object?> noticeFor(Talk talk) async {
+      final answer = await talk.call('session.resume', {'session_id': id});
+      expect(answer, contains('wait_notice'));
+      return answer['wait_notice'];
+    }
+
+    expect(await noticeFor(client), isNull);
+    await client.submit(id, 'hi');
+    final line = await client.event(
+      'thinking.delta',
+      where: (event) => event.payload['text'] != '',
+    );
+    await client.hangUp();
+    final again = await lab.connect();
+    expect(await noticeFor(again), line.payload['text']);
+    goesOn.complete();
+    await again.event('message.delta');
+    expect(await noticeFor(again), isNull);
   });
 
   test('the offset of joined text counts UTF-16 units', () async {

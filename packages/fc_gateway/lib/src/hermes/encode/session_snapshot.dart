@@ -54,6 +54,11 @@ JsonMap sessionSnapshot(
           },
     'running': session.isRunning,
     'turn_started_at': epochOrNull(session.turnStartedAt),
+    // Nobody repeats the line of a wait, which can last for hours.
+    'wait_notice': switch (snapshot.live?.waitNotice) {
+      null || '' => null,
+      final notice => notice,
+    },
     // Ours: the turn that runs, as the rows name it.
     'turn_id': ?snapshot.live?.turnId,
     'authority_epoch': runtime.identity.authorityEpoch,

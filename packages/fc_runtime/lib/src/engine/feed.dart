@@ -26,6 +26,7 @@ final class TurnFeed {
   final Map<String, LiveTool> _tools = {};
   String _status = '';
   String _statusKind = '';
+  String _waitNotice = '';
   bool _isOpen = false;
 
   LiveTurn? get live => !_isOpen
@@ -39,20 +40,40 @@ final class TurnFeed {
           text: _text.toString(),
           reasoning: _reasoning.toString(),
           status: _status,
+          waitNotice: _waitNotice,
           tools: List.unmodifiable(_tools.values),
         );
 
   void _emit(TurnEvent Function(int cursor, _Frame frame) build) =>
       _kernel.events.emit(
-        (cursor) => build(cursor, (
-          at: _kernel.now,
-          agentId: _claim.admission.agentId,
-          sessionId: _claim.admission.sessionId,
-          turnId: _claim.turnId,
-          admissionId: _claim.admission.id,
-          generation: _claim.admission.generation!,
-        )),
+        (cursor) => _noted(
+          build(cursor, (
+            at: _kernel.now,
+            agentId: _claim.admission.agentId,
+            sessionId: _claim.admission.sessionId,
+            turnId: _claim.turnId,
+            admissionId: _claim.admission.id,
+            generation: _claim.admission.generation!,
+          )),
+        ),
       );
+
+  TurnEvent _noted(TurnEvent event) {
+    switch (event) {
+      case TurnStatusChanged(:final text):
+        _waitNotice = text;
+      case TextStreamed() ||
+          ReasoningStreamed() ||
+          SegmentSealed() ||
+          ToolCallDrafted() ||
+          ToolStarted() ||
+          ToolCompleted():
+        _waitNotice = '';
+      default:
+        break;
+    }
+    return event;
+  }
 
   void started({required int? userMessageId, int modelCalls = 0}) =>
       _emit((cursor, f) {
@@ -338,6 +359,7 @@ final class TurnFeed {
     bool isSilent = false,
     bool repeatsSegment = false,
     StandIn? standIn,
+    TurnLimit? limit,
   }) => _emit((cursor, f) {
     _isOpen = false;
     return TurnCompleted(
@@ -365,6 +387,7 @@ final class TurnFeed {
       isSilent: isSilent,
       repeatsSegment: repeatsSegment,
       standIn: standIn,
+      limit: limit,
     );
   });
 }

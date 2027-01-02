@@ -167,6 +167,13 @@ JsonMap completePayload(
       TurnStatus.error => 'failed',
     },
     'status': turn.status.name,
+    // Nothing was said: clients make no sound and drop the thought they showed.
+    if (turn.isSilent) 'silent': true,
+    'stop_reason': ?switch (turn.limit) {
+      TurnLimit.output => 'max_tokens',
+      TurnLimit.steps => 'max_turn_requests',
+      null => null,
+    },
     // Ours: the answer did not come to be as usual.
     'answered': ?turn.notes?.toJson(),
     if (failure != null) ...{

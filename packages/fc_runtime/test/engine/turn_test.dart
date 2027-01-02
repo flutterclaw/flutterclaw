@@ -389,6 +389,7 @@ void main() {
       final end = await engine.ask(session.id, 'Go');
       expect(end.status, TurnStatus.complete);
       expect(end.text, 'xxxxx');
+      expect(end.limit, TurnLimit.output);
       expect(engine.llm.requests, hasLength(5));
     });
 
@@ -415,6 +416,7 @@ void main() {
       final session = await engine.newSession();
       final end = await engine.ask(session.id, 'Go');
       expect(end.text, 'Shorter now.');
+      expect(end.limit, isNull);
       expect(tool.calls, isEmpty);
       expect(engine.lastMessages.last, 'user: ${Nudge.cutToolCall(['read'])}');
     });
@@ -699,6 +701,7 @@ void main() {
     final session = await engine.newSession(maxTurns: 3);
     final end = await engine.ask(session.id, 'Go');
     expect(end.text, 'That is how far I got.');
+    expect(end.limit, TurnLimit.steps);
     expect(tool.calls, hasLength(3));
     expect(engine.llm.requests, hasLength(4));
     expect(engine.lastMessages.last, 'user: ${Nudge.callLimit}');

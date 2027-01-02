@@ -287,6 +287,7 @@ final class LiveTurn {
     required this.reasoning,
     required this.status,
     required this.tools,
+    this.waitNotice = '',
   });
 
   final String turnId;
@@ -301,6 +302,10 @@ final class LiveTurn {
 
   /// Replaceable status line, such as "Compacting the conversation".
   final String status;
+
+  /// [status] for as long as nothing has happened since. Unlike the note that
+  /// another model answers, which stays, it ends with the first word.
+  final String waitNotice;
   final List<LiveTool> tools;
 }
 

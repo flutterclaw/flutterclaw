@@ -135,9 +135,9 @@ JsonMap clarifyRequestParams(
   if (locked.isNotEmpty) 'answers': locked,
 };
 
-/// The payload of `approval.settled` and `clarify.settled`. Hermes only says that
-/// it is over. How it ended is ours: [reason] as in `request.cancel`, the
-/// [choice] and the client that made it.
+/// The payload of `approval.settled` and `clarify.settled`. Hermes gives the
+/// [reason], as in `request.cancel`, only when nobody answered. The [choice] and
+/// the client that made it are ours.
 JsonMap settledRow(
   String promptId,
   int generation, {

@@ -19,7 +19,8 @@ final class HermesSchemas {
   );
 
   /// What is ours: see `docs/architecture/hermes.md`. Newer versions of the
-  /// document have `effect` and `file_diff`. The clients of Hermes read what
+  /// document have `effect` and `file_diff`, and Hermes itself sends the
+  /// `reason` of a question that closed without an answer. The clients of Hermes read what
   /// they know and ignore the rest.
   static final RegExp _added = RegExp(
     r'^extra (?:'

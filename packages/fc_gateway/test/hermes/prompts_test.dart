@@ -255,6 +255,39 @@ void main() {
     });
   });
 
+  group('message.complete', () {
+    test('says which limit ended the turn', () async {
+      lab.phone.runtime.tools.register(FakeTool('look'));
+      final short = await client.create({'max_turns': 1});
+      lab.model
+        ..calls('look')
+        ..says('That is how far I got.');
+      final end = await client.ask(short, 'Go');
+      expect(end.payload['status'], 'complete');
+      expect(end.payload['stop_reason'], 'max_turn_requests');
+      lab.model.says('Done.');
+      final usual = await client.ask(id, 'Go');
+      expect(usual.payload, isNot(contains('stop_reason')));
+      expect(usual.payload, isNot(contains('silent')));
+    });
+
+    test('is silent when the agent has nothing to say', () async {
+      lab.model.says('[SILENT]');
+      final end = await client.ask(id, 'x', more: {'display_kind': 'hidden'});
+      expect(end.payload['text'], '');
+      expect(end.payload['silent'], isTrue);
+    });
+  });
+
+  test('a prompt that nobody typed is a prompt', () async {
+    final ready = client.events.first;
+    expect(ready.type, 'gateway.ready');
+    expect(ready.payload['automatic_turns'], isTrue);
+    lab.model.says('On it.');
+    final end = await client.ask(id, 'Go on', more: {'automatic': true});
+    expect(end.payload['text'], 'On it.');
+  });
+
   group('session.interrupt', () {
     test('names the turn that runs, except to apps that misread it', () async {
       lab.model
