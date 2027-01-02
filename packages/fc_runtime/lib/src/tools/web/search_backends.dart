@@ -8,6 +8,8 @@ import '../tool_failure.dart';
 import 'image_search.dart';
 import 'search_answers.dart';
 import 'search_problem.dart';
+import 'search_regions.dart';
+import 'web_region.dart';
 
 export 'image_search.dart' show ImageHit;
 
@@ -41,12 +43,13 @@ abstract interface class SearchBackend {
 }
 
 final class BraveSearch implements SearchBackend {
-  BraveSearch(this._key, {Uri? endpoint})
+  BraveSearch(this._key, {this._region = WebRegion.unknown, Uri? endpoint})
     : _endpoint =
           endpoint ??
           Uri.parse('https://api.search.brave.com/res/v1/web/search');
 
   final String _key;
+  final WebRegion _region;
   final Uri _endpoint;
 
   @override
@@ -62,6 +65,7 @@ final class BraveSearch implements SearchBackend {
     _endpoint,
     _key,
     query,
+    region: _region,
     limit: limit,
     http: http,
     cancel: cancel,
@@ -77,7 +81,11 @@ final class BraveSearch implements SearchBackend {
     final response = await http.send(
       'GET',
       _endpoint.replace(
-        queryParameters: {'q': query, 'count': '${limit.clamp(1, 20)}'},
+        queryParameters: {
+          'q': query,
+          'count': '${limit.clamp(1, 20)}',
+          ..._region.brave,
+        },
       ),
       cancel: cancel,
       headers: const {'Accept': 'application/json'},
@@ -96,10 +104,11 @@ final class BraveSearch implements SearchBackend {
 }
 
 final class TavilySearch implements SearchBackend {
-  TavilySearch(this._key, {Uri? endpoint})
+  TavilySearch(this._key, {this._region = WebRegion.unknown, Uri? endpoint})
     : _endpoint = endpoint ?? Uri.parse('https://api.tavily.com/search');
 
   final String _key;
+  final WebRegion _region;
   final Uri _endpoint;
 
   @override
@@ -111,7 +120,14 @@ final class TavilySearch implements SearchBackend {
     required int limit,
     required SafeHttp http,
     required CancelToken cancel,
-  }) => tavilyImages(_endpoint, _key, query, http: http, cancel: cancel);
+  }) => tavilyImages(
+    _endpoint,
+    _key,
+    query,
+    region: _region,
+    http: http,
+    cancel: cancel,
+  );
 
   @override
   Future<List<WebHit>> search(
@@ -127,7 +143,11 @@ final class TavilySearch implements SearchBackend {
       headers: const {'Content-Type': 'application/json'},
       credentials: {'Authorization': 'Bearer $_key'},
       body: utf8.encode(
-        jsonEncode({'query': query, 'max_results': limit.clamp(1, 20)}),
+        jsonEncode({
+          'query': query,
+          'max_results': limit.clamp(1, 20),
+          'country': ?_region.tavily,
+        }),
       ),
     );
     final json = await readSearchJson(response, name);
@@ -144,9 +164,10 @@ final class TavilySearch implements SearchBackend {
 
 /// A SearXNG server of the user, which may be in the local network.
 final class SearxngSearch implements SearchBackend {
-  const SearxngSearch(this._server);
+  const SearxngSearch(this._server, {this._region = WebRegion.unknown});
 
   final Uri _server;
+  final WebRegion _region;
 
   @override
   String get name => 'SearXNG';
@@ -177,7 +198,7 @@ final class SearxngSearch implements SearchBackend {
       'GET',
       _server.replace(
         path: path,
-        queryParameters: {...query, 'format': 'json'},
+        queryParameters: {...query, 'format': 'json', 'language': ?_region.tag},
       ),
       cancel: cancel,
       headers: const {'Accept': 'application/json'},
@@ -218,10 +239,14 @@ final class SearxngSearch implements SearchBackend {
 /// The page of DuckDuckGo for browsers without scripts. Needs no account, but
 /// blocks addresses that ask too often.
 final class DuckDuckGoSearch implements SearchBackend {
-  DuckDuckGoSearch({Uri? endpoint, Uri? pictures})
-    : _endpoint = endpoint ?? Uri.parse('https://html.duckduckgo.com/html/'),
-      _pictures = pictures ?? Uri.parse('https://duckduckgo.com/');
+  DuckDuckGoSearch({
+    this._region = WebRegion.unknown,
+    Uri? endpoint,
+    Uri? pictures,
+  }) : _endpoint = endpoint ?? Uri.parse('https://html.duckduckgo.com/html/'),
+       _pictures = pictures ?? Uri.parse('https://duckduckgo.com/');
 
+  final WebRegion _region;
   final Uri _endpoint;
   final Uri _pictures;
 
@@ -234,7 +259,13 @@ final class DuckDuckGoSearch implements SearchBackend {
     required int limit,
     required SafeHttp http,
     required CancelToken cancel,
-  }) => duckDuckGoImages(_pictures, query, http: http, cancel: cancel);
+  }) => duckDuckGoImages(
+    _pictures,
+    query,
+    region: _region,
+    http: http,
+    cancel: cancel,
+  );
 
   @override
   Future<List<WebHit>> search(
@@ -247,15 +278,18 @@ final class DuckDuckGoSearch implements SearchBackend {
       'POST',
       _endpoint,
       cancel: cancel,
-      headers: const {
+      headers: {
         // The plain name of the app: DuckDuckGo asks for a person when the
         // client of Dart says it is a Mozilla browser, as other requests do.
         'User-Agent': 'FlutterClaw',
         'Content-Type': 'application/x-www-form-urlencoded',
         'Accept': 'text/html',
-        'Accept-Language': 'en-US,en;q=0.8',
+        'Accept-Language': _region.acceptLanguage,
       },
-      body: utf8.encode('q=${Uri.encodeQueryComponent(query)}'),
+      // Without a region it goes by the address of the connection.
+      body: utf8.encode(
+        Uri(queryParameters: {'q': query, 'kl': ?_region.duckDuckGo}).query,
+      ),
     );
     final text = await readSearchAnswer(response);
     final document = html.parse(text);

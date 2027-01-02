@@ -13,6 +13,7 @@ import '../../tools/files/workspace_path.dart';
 import '../../tools/net/safe_http.dart';
 import '../../tools/tool_failure.dart';
 import '../../tools/web/web_page.dart';
+import '../../tools/web/web_region.dart';
 import 'mail_look.dart';
 import 'text_changes.dart';
 
@@ -93,9 +94,18 @@ final class CronLooks {
     JsonMap? marks,
     CancelToken cancel,
   ) async {
-    // What another version of the reader left cannot be compared, so the page is
-    // asked for in full.
-    final known = marks?.integer('reader') == pageReader ? marks : null;
+    // Right after the start of the app the phone may not have said its language
+    // yet. Then the last one counts, because another one is a new beginning.
+    final locale = _kernel.host.status.locale;
+    final language = locale == null
+        ? marks?.str('language') ?? WebRegion.unknown.acceptLanguage
+        : WebRegion.of(locale).acceptLanguage;
+    // What another version of the reader left, or what was asked for in another
+    // language, cannot be compared, so the page is asked for in full.
+    final isComparable =
+        marks?.integer('reader') == pageReader &&
+        marks?.str('language') == language;
+    final known = isComparable ? marks : null;
     try {
       final response = await (_http ??= _givenHttp ?? SafeHttp()).send(
         'GET',
@@ -106,7 +116,7 @@ final class CronLooks {
             ? ConfiguredReach(trigger.url)
             : const PublicReach(),
         headers: {
-          ...pageHeaders,
+          ...pageHeaders(language),
           'If-None-Match': ?known?.str('etag'),
           'If-Modified-Since': ?known?.str('modified'),
         },
@@ -127,6 +137,7 @@ final class CronLooks {
       }
       return _seen(page.text, {
         'reader': pageReader,
+        'language': language,
         'etag': ?response.header(HttpHeaders.etagHeader),
         'modified': ?response.header(HttpHeaders.lastModifiedHeader),
       });
@@ -187,10 +198,13 @@ final class CronLooks {
 }
 
 /// Whether there is nothing to compare [seen] with: it is the first look, or the
-/// last one read the page with another version of our reader. Then even the same
-/// page has another text, and no routine may run for that.
+/// last one read the page with another version of our reader or asked for another
+/// language. Then even the same page has another text, and no routine may run for
+/// that.
 bool isFirstLook(CronWatch? before, Seen seen) =>
-    before?.content == null || before?.marks?['reader'] != seen.marks['reader'];
+    before?.content == null ||
+    before?.marks?['reader'] != seen.marks['reader'] ||
+    before?.marks?['language'] != seen.marks['language'];
 
 /// What a reader should know about the difference between the last look and
 /// [seen], or null when there is none that counts.

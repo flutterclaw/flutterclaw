@@ -622,6 +622,10 @@ A search for pages at DuckDuckGo needs no account. It names the app as `FlutterC
 other web requests, which begin with `Mozilla/5.0`: DuckDuckGo asks for a person when the client of Dart
 says it is a Mozilla browser.
 
+Searches and pages are asked for in the language and the country of the system, `DeviceStatus.locale` (`WebRegion`), not in
+the language of the app. Each service gets only names of its own list (`SearchRegions`); a tag without a country, such as
+`es-419`, names none, and DuckDuckGo then goes by the address of the connection.
+
 `SearchServices` says who answers a search. With `auto` these are Brave and Tavily as far as they are set up, and DuckDuckGo
 after them: when one refuses its key, is at its limit or does not answer, the next one is asked, and the result says so and
 has the `problem` for the settings page. Words for a service the user picked go to nobody else, unless
@@ -1179,7 +1183,7 @@ about such a job is special: runs, limits, permissions, delivery and `[SILENT]` 
 
 | Trigger | How it is noticed |
 |---|---|
-| `PageChanged`, `FileChanged` | A look of our own code at the pace of the job, one hour if nothing else is said and never below 5 minutes, or 15 while the phone [saves energy](energy.md#what-it-costs-to-wait-for-something). A page is asked with `ETag` and `Last-Modified`; its text is compared, not its code. The first look only remembers, and so does the first one after `pageReader` rose, the version of our reader of pages: an update of the app must start no run |
+| `PageChanged`, `FileChanged` | A look of our own code at the pace of the job, one hour if nothing else is said and never below 5 minutes, or 15 while the phone [saves energy](energy.md#what-it-costs-to-wait-for-something). A page is asked with `ETag` and `Last-Modified`; its text is compared, not its code. The first look only remembers, and so does the first one after `pageReader` rose, the version of our reader of pages, or after the phone got another language: neither may start a run |
 | `MailCame` | A look at the inbox, at the same pace: one question for the number of the next message, and the headers of what came since. The first look only remembers. See [mail.md](mail.md#waiting-for-mail) |
 | `MessageCame` | A messenger reports a message after it is stored and its sender was let in |
 | `WebhookCame` | `POST /v1/hooks/{id}` of the API server, with the key of this job |

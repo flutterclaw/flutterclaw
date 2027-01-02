@@ -2,6 +2,7 @@ import '../../kernel/kernel.dart';
 import '../tool_failure.dart';
 import 'search_backends.dart';
 import 'search_problem.dart';
+import 'web_region.dart';
 
 /// Names under which the keys of search services are kept in the keychain.
 abstract final class WebSecrets {
@@ -91,26 +92,29 @@ final class SearchServices {
         problem: problem.name,
       );
 
+  WebRegion get _region => WebRegion.of(_kernel.host.status.locale);
+
   SearchBackend get _duckDuckGo => DuckDuckGoSearch(
+    region: _region,
     endpoint: _at?.duckDuckGo,
     pictures: _at?.duckDuckGoPictures,
   );
 
   SearchBackend? get _searxng => switch (_server) {
     null => null,
-    final server => SearxngSearch(server),
+    final server => SearxngSearch(server, region: _region),
   };
 
   Future<SearchBackend?> _brave() async =>
       switch (await _key(WebSecrets.brave)) {
         null => null,
-        final key => BraveSearch(key, endpoint: _at?.brave),
+        final key => BraveSearch(key, region: _region, endpoint: _at?.brave),
       };
 
   Future<SearchBackend?> _tavily() async =>
       switch (await _key(WebSecrets.tavily)) {
         null => null,
-        final key => TavilySearch(key, endpoint: _at?.tavily),
+        final key => TavilySearch(key, region: _region, endpoint: _at?.tavily),
       };
 
   Future<String?> _key(String name) async {

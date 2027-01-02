@@ -11,6 +11,7 @@ import '../tool_failure.dart';
 import '../tool_traits.dart';
 import 'browser_hint.dart';
 import 'web_page.dart';
+import 'web_region.dart';
 
 /// `web_extract`: the readable text of web pages.
 final class WebExtractTool extends Tool
@@ -158,6 +159,7 @@ final class WebExtractTool extends Tool
         cancel: context.cancel,
         keepsToSite: context.keepsToSite,
         reach: _home.reachOf(address),
+        region: WebRegion.of(_kernel.host.status.locale),
       );
       final heading = [
         'URL: ${page.url}',

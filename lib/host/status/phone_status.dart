@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:fc_native/fc_native.dart'
     show NativeInfo, NativeStatus, NativeThermal;
 import 'package:fc_runtime/fc_runtime.dart'
-    show DeviceStatus, PlaceAccess, ThermalLevel;
+    show DeviceStatus, PlaceAccess, ThermalLevel, regionOf;
 
 /// What the agent knows about the state of the phone. The system reports
 /// changes; nothing is asked for again and again.
@@ -43,17 +43,6 @@ final class PhoneStatus {
   /// Either what the phone is set to or where its store account is from.
   bool _isInMainlandChina(String? locale) =>
       _storeCountry == 'CHN' || regionOf(locale) == 'CN';
-
-  /// The region of a BCP 47 [tag], such as `CN` of `zh-Hans-CN`. Null when it
-  /// names none.
-  static String? regionOf(String? tag) {
-    for (final part in (tag ?? '').split(RegExp('[-_]')).skip(1)) {
-      // What follows a single letter is an extension, not the region.
-      if (part.length == 1) return null;
-      if (part.length == 2) return part.toUpperCase();
-    }
-    return null;
-  }
 
   /// Tells everybody to look again. What else can be read without waiting, such
   /// as whether commands can run, travels to the agent together with the

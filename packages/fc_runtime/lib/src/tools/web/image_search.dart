@@ -6,6 +6,8 @@ import '../net/safe_http.dart';
 import '../tool_failure.dart';
 import 'search_answers.dart';
 import 'search_problem.dart';
+import 'search_regions.dart';
+import 'web_region.dart';
 
 /// A picture a search found.
 final class ImageHit {
@@ -32,6 +34,7 @@ Future<List<ImageHit>> braveImages(
   Uri webEndpoint,
   String key,
   String query, {
+  required WebRegion region,
   required int limit,
   required SafeHttp http,
   required CancelToken cancel,
@@ -40,7 +43,9 @@ Future<List<ImageHit>> braveImages(
     'GET',
     webEndpoint
         .resolve('../images/search')
-        .replace(queryParameters: {'q': query, 'count': '$limit'}),
+        .replace(
+          queryParameters: {'q': query, 'count': '$limit', ...region.brave},
+        ),
     cancel: cancel,
     headers: const {'Accept': 'application/json'},
     credentials: {'X-Subscription-Token': key},
@@ -62,6 +67,7 @@ Future<List<ImageHit>> tavilyImages(
   Uri endpoint,
   String key,
   String query, {
+  required WebRegion region,
   required SafeHttp http,
   required CancelToken cancel,
 }) async {
@@ -77,6 +83,7 @@ Future<List<ImageHit>> tavilyImages(
         'max_results': 1,
         'include_images': true,
         'include_image_descriptions': true,
+        'country': ?region.tavily,
       }),
     ),
   );
@@ -114,6 +121,7 @@ Future<List<ImageHit>> searxngImages(
 Future<List<ImageHit>> duckDuckGoImages(
   Uri endpoint,
   String query, {
+  required WebRegion region,
   required SafeHttp http,
   required CancelToken cancel,
 }) async {
@@ -141,7 +149,8 @@ Future<List<ImageHit>> duckDuckGoImages(
     endpoint.replace(
       path: '${endpoint.path}i.js',
       queryParameters: {
-        'l': 'us-en',
+        // Its name for all regions.
+        'l': region.duckDuckGo ?? 'wt-wt',
         'o': 'json',
         'q': query,
         'vqd': number,

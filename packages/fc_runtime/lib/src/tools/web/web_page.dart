@@ -11,6 +11,7 @@ import '../pipeline/json_limits.dart';
 import '../tool_failure.dart';
 import 'html_noise.dart';
 import 'html_text.dart';
+import 'web_region.dart';
 import 'web_text.dart';
 
 /// The [ToolFailure.problem] of a page that the site does not give to a program,
@@ -78,6 +79,7 @@ Future<FetchedPage> fetchPage(
   int maxBytes = 5 * 1024 * 1024,
   bool keepsToSite = false,
   Reach reach = const PublicReach(),
+  WebRegion region = WebRegion.unknown,
 }) async {
   final response = await http.send(
     'GET',
@@ -85,15 +87,16 @@ Future<FetchedPage> fetchPage(
     cancel: cancel,
     keepsToSite: keepsToSite,
     reach: reach,
-    headers: pageHeaders,
+    headers: pageHeaders(region.acceptLanguage),
   );
   return pageOf(response, cancel: cancel, maxBytes: maxBytes);
 }
 
-/// What a request for a page asks for.
-const Map<String, String> pageHeaders = {
+/// What a request for a page asks for. Many sites have one address for all their
+/// languages.
+Map<String, String> pageHeaders(String acceptLanguage) => {
   'Accept': 'text/markdown, text/html;q=0.9, text/plain;q=0.8, */*;q=0.5',
-  'Accept-Language': 'en-US,en;q=0.8',
+  'Accept-Language': acceptLanguage,
 };
 
 /// What sites answer that look for a person, or for a login.

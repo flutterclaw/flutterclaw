@@ -34,6 +34,7 @@ final class _Site {
   int status = 200;
   int answers = 0;
   final List<String?> askedFor = [];
+  final List<String?> languages = [];
 
   Uri get url => Uri.parse('http://news.test:${_server.port}/list');
 
@@ -41,6 +42,7 @@ final class _Site {
     await for (final request in _server) {
       final asked = request.headers.value('if-none-match');
       askedFor.add(asked);
+      languages.add(request.headers.value('accept-language'));
       final response = request.response;
       if (etag != null && asked == etag) {
         response.statusCode = HttpStatus.notModified;
@@ -151,6 +153,32 @@ void main() {
       expect(statuses(job), ['ok']);
       expect(reload(job).nextRunAt, DateTime.utc(2027, 1, 4, 12));
       expect(f.host.leases.held, isEmpty);
+    });
+
+    test('in another language is only remembered', () async {
+      f.cron.start();
+      site.etag = '"1"';
+      f.host.status = const DeviceStatus(locale: 'es-ES');
+      final job = await create(PageChanged(site.url));
+      await firstLook(job);
+      // After a start of the app nobody knows the language for a moment.
+      f.host.status = const DeviceStatus();
+      await look(job);
+      expect(site.askedFor, [null, '"1"']);
+      expect(site.languages.toSet(), {'es-ES,es;q=0.9,en;q=0.5'});
+
+      f.host.status = const DeviceStatus(locale: 'de-DE');
+      site.page = '<p>Nichts Neues</p>';
+      await look(job);
+      expect(site.askedFor.last, isNull);
+      expect(site.languages.last, startsWith('de-DE'));
+      expect(f.prompts.submitted, isEmpty);
+
+      site
+        ..etag = '"2"'
+        ..page = '<p>Nichts Neues</p><p>Sonntag offen</p>';
+      await look(job);
+      expect(f.prompts.submitted.single.context, contains('Sonntag offen'));
     });
 
     test('without words is not watched in silence', () async {

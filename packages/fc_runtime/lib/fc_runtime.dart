@@ -81,4 +81,5 @@ export 'src/tools/pipeline/untrusted.dart' show wrapUntrusted;
 export 'src/tools/policy/tool_rules.dart' show ToolRules;
 export 'src/tools/text_window.dart' show movedIn;
 export 'src/tools/web/search_problem.dart';
+export 'src/tools/web/web_region.dart' show regionOf;
 export 'src/tools/web/web_search_tool.dart' show WebSecrets;
