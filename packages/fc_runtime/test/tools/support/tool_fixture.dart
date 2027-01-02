@@ -70,6 +70,7 @@ Future<List<InternetAddress>> resolveTestHost(String host) async =>
       _ when host.endsWith('.test') || host == 'mcp.local' => [
         InternetAddress('127.0.0.1'),
       ],
+      'www.youtube.com' || 'youtu.be' => [InternetAddress('127.0.0.1')],
       'rebind.example' => [
         InternetAddress('127.0.0.1'),
         InternetAddress('127.0.0.2'),

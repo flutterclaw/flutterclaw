@@ -10,6 +10,7 @@ import '../text_window.dart';
 import '../tool_failure.dart';
 import '../tool_traits.dart';
 import 'browser_hint.dart';
+import 'video_page.dart';
 import 'web_page.dart';
 import 'web_region.dart';
 
@@ -40,7 +41,8 @@ final class WebExtractTool extends Tool
         'address, read it at once, unless it is plain that they want something '
         'else with it. Of a long page you get the beginning and '
         'the end, and a path to read the rest with read_file. Cannot read PDF '
-        'files (pdf does), or pages that need a login or scripts. A device at '
+        'files (pdf does), or pages that need a login or scripts. Of a video on '
+        'YouTube you get what is written about it, not its words. A device at '
         'home works once the user has allowed it in the settings.',
     parameters: schema(
       {
@@ -153,6 +155,10 @@ final class WebExtractTool extends Tool
   ) async {
     try {
       final address = parseWebUrl(url);
+      if (videoPageOf(address, keepsToSite: context.keepsToSite)
+          case final video?) {
+        return await _video(video, index, limit, context);
+      }
       final page = await fetchPage(
         _http,
         address,
@@ -161,10 +167,7 @@ final class WebExtractTool extends Tool
         reach: _home.reachOf(address),
         region: WebRegion.of(_kernel.host.status.locale),
       );
-      final heading = [
-        'URL: ${page.url}',
-        if (page.title.isNotEmpty) 'Title: ${oneLine(page.title, 300)}',
-      ].join('\n');
+      final heading = _heading(page);
       final sizes = page.sizes;
       final hasFew = sizes != null && page.text.length < _fewChars;
       final hidesMuch =
@@ -208,6 +211,38 @@ final class WebExtractTool extends Tool
         wasExecuted: error.wasSent,
       );
     }
+  }
+
+  static String _heading(FetchedPage page) => [
+    'URL: ${page.url}',
+    if (page.title.isNotEmpty) 'Title: ${oneLine(page.title, 300)}',
+  ].join('\n');
+
+  Future<ToolResult> _video(
+    Uri address,
+    int index,
+    int limit,
+    ToolContext context,
+  ) async {
+    final page = await fetchVideo(
+      _http,
+      address,
+      cancel: context.cancel,
+      keepsToSite: context.keepsToSite,
+      region: WebRegion.of(_kernel.host.status.locale),
+    );
+    return ToolResult(
+      text: [
+        _heading(page),
+        // Before the text, which is long and comes from a stranger. Without it
+        // models sum up a video from its title.
+        '[The words of this video were not read, only what YouTube writes about '
+            'it. Tell the user so, and do not guess what is said in the video.'
+            '${hasBrowser(_kernel, context) ? ' To look for a transcript, open it with $browserTool.' : ''}]',
+        _shortened(page, index, limit, context),
+      ].join('\n\n'),
+      summary: oneLine(page.title, 80),
+    );
   }
 
   String _shortened(
