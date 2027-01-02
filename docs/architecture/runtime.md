@@ -627,7 +627,8 @@ A result longer than 100,000 characters, or 15 % of the context window, is saved
 to `spill/` and replaced by a preview that says how to read the rest. Answers of services are often
 one line for everything, so a line over 2,000 characters goes on in the next one there. In a file of the workspace
 `read_file` shows the beginning of such a line and goes on with `column`; `FileLedger` knows the file once all
-parts were read, so that `write_file` may replace it. An error is cut to
+parts were read, so that `write_file` may replace it. Neither `write_file` nor `patch` puts text into a file whose name
+says Office document or PDF, or in the place of one (`not_plain_text.dart`): no program would open it. An error is cut to
 2,048 characters, except the output of a command that failed: it gets the same room as that of one that
 worked.
 

@@ -11,6 +11,7 @@ import 'edit/diff.dart';
 import 'edit/replace_text.dart';
 import 'edit/text_file.dart';
 import 'edit/v4a.dart';
+import 'not_plain_text.dart';
 import 'syntax_check.dart';
 import 'task_list.dart';
 import 'workspace_files.dart';
@@ -52,10 +53,22 @@ final class PatchTransaction {
     if (_planned.containsKey(resolved)) return _planned[resolved];
     final bytes = _load(resolved);
     if (bytes == null) return null;
+    final shown = _files.relative(resolved);
     return TextFile.decode(bytes) ??
         (throw ToolFailure(
-          '${_files.relative(resolved)} is not a UTF-8 text file.',
+          whyNotEditable(shown, bytes) ?? '$shown is not a UTF-8 text file.',
         ));
+  }
+
+  /// Refuses plans that end with text under the name of another kind of file.
+  void _checkNames() {
+    for (final MapEntry(key: resolved, value: file) in _planned.entries) {
+      if (file == null) continue;
+      if (whyNotAsText(_files.relative(resolved), file.text)
+          case final reason?) {
+        throw ToolFailure(reason);
+      }
+    }
   }
 
   Uint8List? _load(String resolved) => _original.putIfAbsent(
@@ -97,6 +110,7 @@ final class PatchTransaction {
       case Replaced(:final edits, :final notes):
         _planned[resolved] = file.apply(edits);
         _notes.addAll(notes);
+        _checkNames();
       case AlreadyReplaced():
         _notes.add('$shown already has the new text, so nothing was changed.');
       case NotReplaced(:final reason):
@@ -140,6 +154,7 @@ final class PatchTransaction {
           if (moveTo != null) _move(resolved, shown, moveTo);
       }
     }
+    _checkNames();
   }
 
   void _move(String resolved, String shown, String destination) {

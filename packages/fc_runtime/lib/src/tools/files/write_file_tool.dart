@@ -15,6 +15,7 @@ import 'earlier_versions.dart';
 import 'edit/diff.dart';
 import 'edit/replace_text.dart';
 import 'edit/text_file.dart';
+import 'not_plain_text.dart';
 import 'syntax_check.dart';
 import 'task_list.dart';
 import 'workspace_files.dart';
@@ -93,6 +94,13 @@ final class WriteFileTool extends Tool
     try {
       final resolved = files.resolveForWriting(arguments.str('path') ?? '');
       path = files.relative(resolved);
+      if (whyNotAsText(path, content) case final obstacle?) {
+        return ToolActionSummary(
+          action: own.action,
+          explanation: own.explanation,
+          obstacle: obstacle,
+        );
+      }
       if (files.exists(resolved)) {
         final before = files.readText(resolved);
         diff = unifiedDiff(
@@ -152,6 +160,9 @@ final class WriteFileTool extends Tool
     final resolved = files.resolveForWriting(arguments.requireStr('path'));
     final content = arguments.requireStr('content');
     final shown = files.relative(resolved);
+    if (whyNotAsText(shown, content) case final reason?) {
+      throw ToolFailure(reason);
+    }
     if (_appends(arguments) && files.exists(resolved)) {
       return _append(files, resolved, content, context);
     }
@@ -176,6 +187,11 @@ final class WriteFileTool extends Tool
     if (type != FileSystemEntityType.notFound) {
       final old = files.read(resolved);
       if (old.isNotEmpty && !ledger.knows(resolved, old)) {
+        // Nobody can read these completely, so asking for it would go on for
+        // ever.
+        if (whyNotEditable(shown, old) case final reason?) {
+          throw ToolFailure(reason);
+        }
         throw ToolFailure(
           ledger.knewOtherVersion(resolved, old)
               ? '$shown changed since you read it, so nothing was written. '
@@ -250,7 +266,9 @@ final class WriteFileTool extends Tool
     final old = files.read(resolved);
     final before =
         TextFile.decode(old) ??
-        (throw ToolFailure('$shown is not a UTF-8 text file.'));
+        (throw ToolFailure(
+          whyNotEditable(shown, old) ?? '$shown is not a UTF-8 text file.',
+        ));
     final after = _added(before, content);
     final bytes = after.encode();
     if (bytes.length > _maxBytes) {

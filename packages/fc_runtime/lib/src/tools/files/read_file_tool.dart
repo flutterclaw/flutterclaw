@@ -116,6 +116,17 @@ final class ReadFileTool extends Tool
     if (isPdf(bytes)) {
       throw ToolFailure('$shown is a PDF file. Open it with the tool `pdf`.');
     }
+    void seen(int first, int last, int count, List<SeenPart> parts) => _states
+        .of(context.sessionId)
+        .files
+        .sawLines(
+          resolved,
+          bytes,
+          first: first,
+          last: last,
+          lineCount: count,
+          parts: parts,
+        );
     final document = mayBeDocument(bytes)
         ? await _documentAt(resolved, shown, context)
         : null;
@@ -127,6 +138,11 @@ final class ReadFileTool extends Tool
         context,
         note: document.isCut
             ? 'The document has more text than can be read here.'
+            : null,
+        // RTF is text all the same, so one that was read can be written anew.
+        onShown:
+            documentKindOf(bytes) == DocumentKind.richText && !document.isCut
+            ? seen
             : null,
       );
     }
@@ -147,17 +163,7 @@ final class ReadFileTool extends Tool
           ? null
           : 'This file is stored as ${decoded.encoding}, so it cannot be '
                 'edited with patch. Write a new one instead.',
-      onShown: (first, last, count, parts) => _states
-          .of(context.sessionId)
-          .files
-          .sawLines(
-            resolved,
-            bytes,
-            first: first,
-            last: last,
-            lineCount: count,
-            parts: parts,
-          ),
+      onShown: seen,
     );
   }
 
