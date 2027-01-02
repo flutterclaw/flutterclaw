@@ -648,6 +648,7 @@ made.name = name;
 made.ref = refOf(el);
 made.state = stateOf(el, role);
 push(into.kids, made);
+if (how.isWhole === el && el.localName === 'select') buildChoices(el, made, how);
 if (holds || role === 'listbox' && el.localName !== 'select') buildKids(el, made, below, how);
 }
 function hintOf(el) {
@@ -701,13 +702,32 @@ let text = squeeze(chosenOf(el));
 text = text ? ': ' + quoted(cut(text, 120)) : '';
 if (el.localName !== 'select') return text;
 const count = el.options.length;
-if (count > 12) return text + ' (' + count + ' options)';
+if (count > 12) return text + ' (' + count + ' options, all with browser_snapshot ref ' + refOf(el) + ')';
 let names = '';
 for (let i = 0; i < count; i++) {
 const name = squeeze(el.options[i].label || el.options[i].text);
 if (name) names += (names ? ', ' : '') + quoted(cut(name, 60));
 }
 return text + ' (options ' + names + ')';
+}
+function buildChoices(list, into, how) {
+for (let child = list.firstElementChild; child; child = child.nextElementSibling) {
+if (child.localName === 'optgroup') {
+const group = node('group', squeeze(child.label));
+buildChoices(child, group, how);
+if (group.kids.length) push(into.kids, group);
+} else if (child.localName === 'option') {
+const name = squeeze(child.label || child.text);
+if (!name) continue;
+if (how.left-- <= 0) {
+how.isCut = true;
+return;
+}
+const choice = node('option', name);
+choice.state = (child.selected ? ' [selected]' : '') + (child.matches(':disabled') ? ' [disabled]' : '');
+push(into.kids, choice);
+}
+}
 }
 function progressOf(el) {
 const text = attribute(el, 'aria-valuetext');
@@ -1031,6 +1051,12 @@ el.dispatchEvent(new win.InputEvent('input', {
 bubbles: true, composed: true, inputType: 'insertText', data: text,
 }));
 }
+function wrote(el, type) {
+const win = el.ownerDocument.defaultView;
+el.dispatchEvent(new win.KeyboardEvent(type, {
+key: 'Unidentified', keyCode: 229, which: 229, bubbles: true, cancelable: true, composed: true,
+}));
+}
 function setValue(el, text) {
 const win = el.ownerDocument.defaultView;
 const type = el.localName === 'textarea' ? win.HTMLTextAreaElement : win.HTMLInputElement;
@@ -1054,12 +1080,15 @@ return { problem: 'It takes at most ' + el.maxLength + ' characters.' };
 }
 el.focus({ preventScroll: true });
 const before = el.value;
+wrote(el, 'keydown');
 setValue(el, text);
 if (text && !el.value) {
 setValue(el, before);
+wrote(el, 'keyup');
 return { problem: formatOf(el) };
 }
 typed(el, text);
+wrote(el, 'keyup');
 changed(el);
 return { value: el.isConnected ? cut(squeeze(el.value), 200) : cut(squeeze(text), 200) };
 }
@@ -1084,32 +1113,6 @@ date: '2027-03-31', time: '14:30', month: '2027-03', week: '2027-W13',
 };
 const example = formats[el.type];
 return 'It does not take this text.' + (example ? ' Write it like ' + example + '.' : '');
-}
-function choose(el, text) {
-const wanted = squeeze(text).toLowerCase();
-let found = null;
-let near = '';
-let count = 0;
-for (let i = 0; i < el.options.length; i++) {
-const option = el.options[i];
-const name = squeeze(option.label || option.text);
-if (name.toLowerCase() === wanted || option.value === text) {
-if (option.disabled) return { problem: 'The option ' + quoted(name) + ' is not available.' };
-found = option;
-break;
-}
-if (name.toLowerCase().indexOf(wanted) >= 0 && count < 20) {
-near += (near ? ', ' : '') + quoted(cut(name, 60));
-count++;
-}
-}
-if (!found) return { problem: 'It has no option ' + quoted(cut(text, 60)) + '.' + (near ? ' There are ' + near + '.' : '') };
-el.focus({ preventScroll: true });
-if (!el.multiple) el.selectedIndex = found.index;
-else found.selected = !found.selected;
-typed(el, text);
-changed(el);
-return { value: cut(squeeze(found.label || found.text), 200) };
 }
 async function veil() {
 unveil();
@@ -1204,6 +1207,66 @@ function canScroll(el) {
 if (el.scrollHeight <= el.clientHeight + 4) return false;
 const overflow = styleOf(el).overflowY;
 return overflow === 'auto' || overflow === 'scroll' || overflow === 'overlay';
+}
+function choose(el, text) {
+const wanted = squeeze(text).toLowerCase();
+let found = null;
+for (let i = 0; i < el.options.length; i++) {
+const option = el.options[i];
+const name = squeeze(option.label || option.text);
+if (name.toLowerCase() === wanted || option.value === text) {
+if (option.disabled) return { problem: 'The option ' + quoted(name) + ' is not available.' };
+found = option;
+break;
+}
+}
+if (!found) return { problem: 'It has no option ' + quoted(cut(text, 60)) + '.' + othersThan(wanted, el) };
+el.focus({ preventScroll: true });
+if (!el.multiple) el.selectedIndex = found.index;
+else found.selected = !found.selected;
+typed(el, text);
+changed(el);
+return { value: cut(squeeze(found.label || found.text), 200) };
+}
+function othersThan(wanted, el) {
+const most = 20;
+const words = wordsOf(wanted);
+let best = 0;
+let count = 0;
+let names = '';
+let all = 0;
+for (let i = 0; i < el.options.length; i++) {
+const name = squeeze(el.options[i].label || el.options[i].text);
+if (!name) continue;
+all++;
+const like = likeness(name.toLowerCase(), wanted, words);
+if (like < best) continue;
+if (like > best) {
+best = like;
+count = 0;
+names = '';
+}
+if (count++ < most) names += (names ? ', ' : '') + quoted(cut(name, 60));
+}
+if (!all) return '';
+const rest = all > Math.min(count, most) ? ' All ' + all + ' are in browser_snapshot with ref ' + refOf(el) + '.' : '';
+return rest + ' There are ' + names + '.';
+}
+function likeness(name, wanted, words) {
+if (!/^\d+$/.test(wanted) && name.indexOf(wanted) >= 0) return 1000;
+const own = wordsOf(name);
+let shared = 0;
+for (let i = 0; i < words.length; i++) {
+let at = 0;
+while (at < own.length && own[at] !== words[i]) at++;
+if (at < own.length) shared++;
+}
+return shared;
+}
+function wordsOf(text) {
+const words = text.match(/\d+|\p{L}[\p{L}\p{M}]*/gu) || [];
+for (let i = 0; i < words.length; i++) words[i] = words[i].replace(/^0+(?=\d)/, '');
+return words;
 }
 const keyCodes = {
 Enter: 13, Tab: 9, Escape: 27, Backspace: 8, Delete: 46, ' ': 32, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39,

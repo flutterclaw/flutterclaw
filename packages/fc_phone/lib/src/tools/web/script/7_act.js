@@ -144,6 +144,15 @@ function typed(el, text) {
   }));
 }
 
+// What the keyboard of a phone says when it writes: a key, but not which one.
+// Older sites look for suggestions when they hear one.
+function wrote(el, type) {
+  const win = el.ownerDocument.defaultView;
+  el.dispatchEvent(new win.KeyboardEvent(type, {
+    key: 'Unidentified', keyCode: 229, which: 229, bubbles: true, cancelable: true, composed: true,
+  }));
+}
+
 // Puts the text there the way the browser does, past what frameworks put over
 // the property of a single element.
 function setValue(el, text) {
@@ -170,12 +179,15 @@ function fill() {
     }
     el.focus({ preventScroll: true });
     const before = el.value;
+    wrote(el, 'keydown');
     setValue(el, text);
     if (text && !el.value) {
       setValue(el, before);
+      wrote(el, 'keyup');
       return { problem: formatOf(el) };
     }
     typed(el, text);
+    wrote(el, 'keyup');
     changed(el);
     return { value: el.isConnected ? cut(squeeze(el.value), 200) : cut(squeeze(text), 200) };
   }
@@ -201,33 +213,6 @@ function formatOf(el) {
   };
   const example = formats[el.type];
   return 'It does not take this text.' + (example ? ' Write it like ' + example + '.' : '');
-}
-
-function choose(el, text) {
-  const wanted = squeeze(text).toLowerCase();
-  let found = null;
-  let near = '';
-  let count = 0;
-  for (let i = 0; i < el.options.length; i++) {
-    const option = el.options[i];
-    const name = squeeze(option.label || option.text);
-    if (name.toLowerCase() === wanted || option.value === text) {
-      if (option.disabled) return { problem: 'The option ' + quoted(name) + ' is not available.' };
-      found = option;
-      break;
-    }
-    if (name.toLowerCase().indexOf(wanted) >= 0 && count < 20) {
-      near += (near ? ', ' : '') + quoted(cut(name, 60));
-      count++;
-    }
-  }
-  if (!found) return { problem: 'It has no option ' + quoted(cut(text, 60)) + '.' + (near ? ' There are ' + near + '.' : '') };
-  el.focus({ preventScroll: true });
-  if (!el.multiple) el.selectedIndex = found.index;
-  else found.selected = !found.selected;
-  typed(el, text);
-  changed(el);
-  return { value: cut(squeeze(found.label || found.text), 200) };
 }
 
 // Puts dots over secret fields while a picture is taken. What another site shows

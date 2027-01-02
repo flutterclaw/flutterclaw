@@ -234,6 +234,7 @@ function buildControl(el, role, into, below, how) {
   made.ref = refOf(el);
   made.state = stateOf(el, role);
   push(into.kids, made);
+  if (how.isWhole === el && el.localName === 'select') buildChoices(el, made, how);
   if (holds || role === 'listbox' && el.localName !== 'select') buildKids(el, made, below, how);
 }
 
@@ -292,13 +293,34 @@ function choicesOf(el) {
   text = text ? ': ' + quoted(cut(text, 120)) : '';
   if (el.localName !== 'select') return text;
   const count = el.options.length;
-  if (count > 12) return text + ' (' + count + ' options)';
+  if (count > 12) return text + ' (' + count + ' options, all with browser_snapshot ref ' + refOf(el) + ')';
   let names = '';
   for (let i = 0; i < count; i++) {
     const name = squeeze(el.options[i].label || el.options[i].text);
     if (name) names += (names ? ', ' : '') + quoted(cut(name, 60));
   }
   return text + ' (options ' + names + ')';
+}
+
+// Everything a list offers, one line for each.
+function buildChoices(list, into, how) {
+  for (let child = list.firstElementChild; child; child = child.nextElementSibling) {
+    if (child.localName === 'optgroup') {
+      const group = node('group', squeeze(child.label));
+      buildChoices(child, group, how);
+      if (group.kids.length) push(into.kids, group);
+    } else if (child.localName === 'option') {
+      const name = squeeze(child.label || child.text);
+      if (!name) continue;
+      if (how.left-- <= 0) {
+        how.isCut = true;
+        return;
+      }
+      const choice = node('option', name);
+      choice.state = (child.selected ? ' [selected]' : '') + (child.matches(':disabled') ? ' [disabled]' : '');
+      push(into.kids, choice);
+    }
+  }
 }
 
 function progressOf(el) {
