@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
+import 'package:fc_runtime/testing.dart' show FakeTool;
 import 'package:test/test.dart';
 
 import '../support/hermes_lab.dart';
@@ -66,6 +67,38 @@ void main() {
     await pumpEventQueue();
     expect(chats().map((chat) => chat.id), [id]);
     expect(lab.phone.transcript(id), hasLength(2));
+  });
+
+  test('a question beside the chat is told what it cannot see', () async {
+    Future<String> asked() async {
+      int answers() =>
+          client.types.where((type) => type == 'btw.complete').length;
+      final before = answers();
+      lab.model.says('At ten.');
+      await client.call('prompt.btw', {
+        'session_id': id,
+        'text': 'When does the museum open?',
+      });
+      await lab.phone.until(() => answers() > before);
+      return lab.model.requests.last.messages.last.text;
+    }
+
+    expect(await asked(), contains('If the conversation does not say it'));
+    lab.phone.runtime.tools.register(
+      FakeTool(
+        'opening_hours',
+        handler: (_, _) async =>
+            const ToolResult(text: 'The museum opens at ten.'),
+      ),
+    );
+    lab.model
+      ..calls('opening_hours')
+      ..says('${'word ' * 1200}the end');
+    await client.restOf(await client.submit(id, 'Look it up'));
+    final question = await asked();
+    expect(question, contains('The museum opens at ten.'));
+    expect(question, contains('the end'));
+    expect(question, contains('You see only a part of the conversation.'));
   });
 
   test('a question beside the chat ends with the app', () async {

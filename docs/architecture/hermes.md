@@ -136,7 +136,10 @@ otherwise.
   choice, so `here [N]` and `--keep N` are refused with `unsupported_control`.
 - **Beside the conversation.** `/btw` and `/background` have methods of their own, `prompt.btw` and
   `prompt.background`, because a server refuses them in `slash.exec`. The answer is an event (`btw.complete`,
-  `background.complete`) that is no part of the chat and that nobody can ask for again. The app shows it on a card between
+  `background.complete`) that is no part of the chat and that nobody can ask for again. `/btw` is asked with the end of the
+  conversation, 24,000 characters at most, and with a part of what the tools returned, marked as text of others; when something
+  is left out, the model is told so and does not claim that it was never said. The same goes for `/btw`
+  in a messenger, which is there in direct chats only. The app shows it on a card between
   the messages for as long as it runs, and says that it is lost when the server can no longer repeat its events. A failed
   one begins with `error:`. With a file it goes the way of a message to be uploaded, and is then handed over with these
   methods as well; it is never handed over a second time. The `task_id` of a task in the background is the id of the chat it

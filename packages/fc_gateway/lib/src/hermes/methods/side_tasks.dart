@@ -67,7 +67,7 @@ Future<JsonMap> _background(HermesCall call) async {
 /// leaves no trace, and the agent has no tools for it, so it changes nothing.
 Future<JsonMap> _aside(HermesCall call) async {
   final (session, text, files) = await _asked(call);
-  final said = _saidIn(call.runtime, session.id);
+  final aside = sideContext(call.runtime.sessions, session.id);
   return _start(
     call,
     NewSession(
@@ -85,7 +85,7 @@ Future<JsonMap> _aside(HermesCall call) async {
       sessionId: id,
       submissionId: submissionId,
       text: text,
-      context: '$_asideRules\n\n<conversation>\n$said\n</conversation>',
+      context: '$_asideRules\n\n$aside',
       attachments: files,
     ),
     (task, answer) => _report(call, session.id, 'btw.complete', {
@@ -99,9 +99,8 @@ Future<JsonMap> _aside(HermesCall call) async {
 
 const String _asideRules =
     'The user asks a quick question beside a conversation with you that goes '
-    'on. What was said in it so far is below. Answer only the question, '
-    'briefly, and do not go on with the work of the conversation. You have no '
-    'tools for this. If the conversation does not say it, tell the user so.';
+    'on. The end of it is below. Answer only the question, briefly, and do not '
+    'go on with the work of the conversation. You have no tools for this.';
 
 /// The conversation, and what is asked beside it with which files.
 Future<(SessionRecord, String, List<Attachment>)> _asked(
@@ -195,29 +194,4 @@ Future<void> _forget(ClawRuntime runtime, String id, Principal by) async {
   } on RuntimeRefusal {
     // Hidden as it is, it does no harm.
   }
-}
-
-const int _maxSaid = 24000;
-const int _maxMessage = 4000;
-
-/// The end of the conversation as plain text.
-String _saidIn(ClawRuntime runtime, String sessionId) {
-  final lines = <String>[];
-  var room = _maxSaid;
-  final messages = runtime.sessions
-      .messages(sessionId, const MessageQuery(limit: 60))
-      .messages;
-  for (final message in messages.reversed) {
-    final text = message.text.trim();
-    if (text.isEmpty || !const {'user', 'assistant'}.contains(message.role)) {
-      continue;
-    }
-    final line =
-        '${message.role}: '
-        '${text.length > _maxMessage ? text.substring(0, _maxMessage) : text}';
-    room -= line.length;
-    if (room < 0) break;
-    lines.add(line);
-  }
-  return lines.isEmpty ? '(nothing yet)' : lines.reversed.join('\n\n');
 }

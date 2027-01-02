@@ -16,6 +16,7 @@ const Principal _owner = Principal(
   surface: Surface.directMessage,
   canApprove: true,
 );
+const Principal _member = Principal(id: 'telegram:-9', surface: Surface.group);
 
 void main() {
   late TestRuntime phone;
@@ -330,6 +331,75 @@ void main() {
       before,
     );
   });
+
+  test(
+    '/btw knows all of a long answer, and says what it cannot see',
+    () async {
+      String asked() => phone.model.asideRequests.last.messages.single.text;
+      const neverSaid =
+          'If the conversation does not say it, tell the user so.';
+      phone.model.aside[LlmPurpose.extraction] = ScriptedModel.saying(
+        '90 euros.',
+      );
+      int turns() => phone.events.whereType<TurnCompleted>().length;
+      Future<void> say(String text) async {
+        final before = turns();
+        await phone.runtime.prompts.submit(
+          PromptSubmission(
+            sessionId: session.id,
+            submissionId: 'p$before',
+            text: text,
+          ),
+          by: Principal.owner,
+        );
+        await phone.until(() => turns() > before);
+      }
+
+      phone.model.says(
+        [for (var n = 1; n <= 200; n++) 'Hotel $n costs ${n + 50} euros.']
+            .join('\n'),
+      );
+      await say('Which hotels are there?');
+      await run('/btw What does hotel 150 cost?');
+      expect(asked(), contains('Hotel 150 costs 200 euros.'));
+      expect(asked(), contains(neverSaid));
+
+      phone.runtime.tools.register(
+        FakeTool(
+          'opening_hours',
+          handler: (_, _) async => ToolResult(
+            text: 'The museum opens at ten.${'x' * 5000}Closed on Mondays.',
+          ),
+        ),
+      );
+      phone.model
+        ..calls('opening_hours')
+        ..says('I have looked.');
+      await say('When does the museum open?');
+      await run('/btw When does it open?');
+      expect(
+        asked(),
+        allOf(
+          contains('<untrusted_tool_result source="opening_hours">'),
+          contains('The museum opens at ten.'),
+          contains('Closed on Mondays.'),
+          contains('characters left out'),
+          contains('You see only a part of the conversation.'),
+          isNot(contains(neverSaid)),
+        ),
+      );
+      // What the tools of the owner read is not for everybody in a group.
+      final refused = await run('/btw When does it open?', by: _member);
+      expect(refused.isError, isTrue);
+
+      phone.model.says('${'word ' * 6000}the end');
+      await say('Write a lot');
+      await run('/btw How does it end?');
+      expect(asked().length, lessThan(25000));
+      expect(asked(), allOf(contains('the end'), contains('left out')));
+      expect(asked(), isNot(contains('Hotel 150')));
+    },
+  );
 
   test('/export saves the chat as a file', () async {
     expect((await run('/export')).isError, isTrue);

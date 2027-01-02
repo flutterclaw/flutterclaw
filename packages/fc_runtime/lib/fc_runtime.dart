@@ -55,6 +55,7 @@ export 'src/mcp/mcp_server_check.dart' show isHeader;
 export 'src/mcp/mcp_settings.dart' show isVariableName;
 export 'src/mcp/registered_app.dart';
 export 'src/migration/migration_api.dart';
+export 'src/services/commands/side_context.dart' show sideContext;
 export 'src/services/config/config_schema.dart'
     show configSchema, configSchemaIn;
 export 'src/services/config/schema_check.dart' show SchemaIssue, checkSchema;
