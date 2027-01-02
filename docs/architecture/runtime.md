@@ -1177,6 +1177,8 @@ call that gives the `prompt_id` shown there, so an agent cannot lose what it has
 
 There can be 100 routines that are on or paused (`LocalCron.maxJobs`). One that is finished does not count until it is turned on
 again. It stays until somebody deletes it; `list` of the tool has only the ten that ended last and says how many more there are.
+`repeat` is the number of runs after which a routine ends, and 0 takes that away. One that had reached it stays finished until
+`resume`.
 
 A routine in the time zone of another city stays there when its time is changed without a zone, and the answer of the tool says so,
 because the user may have meant their own clock. The card shows the zone. Every time the tool gives is one of the clock of the

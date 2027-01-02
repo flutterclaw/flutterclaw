@@ -364,6 +364,8 @@ final class CronjobTool extends Tool
               500,
             ),
           }),
+        if (const {'create', 'update'}.contains(action))
+          ?shownRepeat(arguments, say, present: job?.repeatLimit),
         if (_homePageOf(arguments) case final url?)
           say('May open this address in your network again and again: {url}', {
             'url': oneLine('$url', 500),
@@ -465,12 +467,15 @@ final class CronjobTool extends Tool
           context.say('Changed: {name}', {'name': job.name}),
           phoneZone: _phoneZone,
           isKnown: arguments.text('prompt') != null,
-          zoneNote: keptZone(
-            arguments,
-            before: job.schedule,
-            after: saved.schedule,
-            phoneZone: _phoneZone,
-          ),
+          notes: [
+            ?keptZone(
+              arguments,
+              before: job.schedule,
+              after: saved.schedule,
+              phoneZone: _phoneZone,
+            ),
+            ?staysOver(arguments, job),
+          ],
           missing: _names.missingFor(saved, context.sessionId, context.say),
         );
       case 'pause':
@@ -559,7 +564,7 @@ final class CronjobTool extends Tool
         deliver: _target(arguments, context),
         toolsets: _toolsetsIn(arguments, null, context),
         skills: arguments.strings('skills'),
-        repeatLimit: arguments.integer('repeat'),
+        repeatLimit: repeatIn(arguments),
         originSessionId: context.sessionId,
       ),
       by: _agentOf(context),
@@ -583,7 +588,7 @@ final class CronjobTool extends Tool
       deliver: arguments.containsKey('deliver')
           ? _target(arguments, context)
           : job.deliver,
-      repeatLimit: arguments.integer('repeat') ?? job.repeatLimit,
+      repeatLimit: repeatIn(arguments, present: job.repeatLimit),
       skills: arguments['skills'] == null ? null : arguments.strings('skills'),
       toolsets: _toolsetsIn(arguments, job, context),
     );

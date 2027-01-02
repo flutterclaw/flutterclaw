@@ -40,7 +40,10 @@ final JsonMap cronjobParameters = schema(
       'the job_id shows next to it.',
     ),
     'name': text('A short name.'),
-    'repeat': integer('Number of runs after which the job ends.', min: 1),
+    'repeat': integer(
+      'Number of runs after which the job ends; 0 for no end.',
+      min: 0,
+    ),
     'timezone': text(
       "Such as 'Europe/Madrid'. If left out, that of the phone; update keeps "
       "the one the job has, and '' takes it away.",
@@ -128,6 +131,39 @@ const String whenProblem =
     'Cannot read when. page needs url, file needs path, after needs job_id; '
     'arrive, leave and both need latitude and longitude; mail, webhook, message '
     'and charger need nothing more.';
+
+/// After how many runs the routine of a call ends, or null for never. Without a
+/// number that stays what it is, [present].
+int? repeatIn(JsonMap arguments, {int? present}) =>
+    switch (arguments.integer('repeat')) {
+      null => present,
+      final runs when runs > 0 => runs,
+      _ => null,
+    };
+
+/// The same for the card, if the call says anything about it. [present] is that
+/// of the routine it changes.
+String? shownRepeat(JsonMap arguments, Phrases say, {int? present}) =>
+    arguments.integer('repeat') == null
+    ? null
+    : switch (repeatIn(arguments)) {
+        final runs? => say('Number of runs: {count}', {'count': runs}),
+        null when present != null => say('Runs until you stop it'),
+        null => null,
+      };
+
+/// Tells an agent that changed the number of runs of [before], which had ended
+/// because of it, that this alone does not start it.
+String? staysOver(JsonMap arguments, CronJob before) =>
+    switch (before.repeatLimit) {
+      final limit?
+          when before.state == CronJobState.completed &&
+              before.runCount >= limit &&
+              arguments.integer('repeat') != null =>
+        'The routine had reached its number of runs and is still finished. '
+            'Call resume with job_id "${before.id}" to start it again.',
+      _ => null,
+    };
 
 /// What a call does to the routine [name], for its card.
 String cronjobDeed(Phrases say, String action, String name) => switch (action) {
@@ -265,12 +301,12 @@ ToolResult cronjobSaved(
   String summary, {
   required String? phoneZone,
   bool isKnown = false,
-  String? zoneNote,
+  List<String> notes = const [],
   List<String> missing = const [],
 }) => ToolResult(
   text: [
     '$verb: ${_toldOf(job, phoneZone, isKnown: isKnown)}',
-    ?zoneNote,
+    ...notes,
     if (job.schedule case RunWhen(trigger: WebhookCame()))
       'The address and the key for it are on the page of the routine in '
           'the app. Only the user can see them.',
