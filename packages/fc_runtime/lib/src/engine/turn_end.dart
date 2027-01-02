@@ -21,18 +21,9 @@ import 'silence.dart';
 import 'step.dart';
 import 'texts.dart';
 import 'turn.dart';
+import 'turn_stop.dart';
 
 final Logger _log = Logger('fc.engine.turn');
-
-/// Why a turn stopped, for the results of the tools that were cut short.
-String describeStop(StopReason reason) => switch (reason) {
-  StopReason.user => 'The user stopped it.',
-  StopReason.newMessage => 'The user sent a new message.',
-  StopReason.shutdown => 'The app was closed.',
-  StopReason.thermal => 'The phone was too hot.',
-  StopReason.sessionDeleted => 'The conversation was deleted.',
-  StopReason.timeLimit => timeIsOver,
-};
 
 /// The row that tells the user why a turn has no answer, with what the app needs
 /// for its "Continue" action. The model never reads it.
@@ -111,30 +102,6 @@ int? storePartial(
         model: model,
         turnId: turnId,
       ),
-    ),
-  );
-}
-
-/// Says in the conversation that a turn was stopped while a tool worked or
-/// before it said anything. The model does not see this row, and clients that do
-/// not know it show nothing. Without it the turn would look like one that still
-/// runs. Returns its number, or null when the turn has ended with words.
-int? markStopped(
-  Kernel kernel, {
-  required String sessionId,
-  required String turnId,
-}) {
-  final messages = kernel.store.messages;
-  final last = messages.ofTurn(sessionId, turnId).lastOrNull?.message;
-  if (last?.role == 'assistant' && last!.toolCalls.isEmpty) return null;
-  return messages.append(
-    sessionId,
-    MessageDraft(
-      role: 'assistant',
-      at: kernel.now,
-      finish: 'interrupted',
-      displayKind: DisplayKind.hidden,
-      turnId: turnId,
     ),
   );
 }
@@ -246,6 +213,7 @@ final class TurnEnd {
     final reason = turn.stopReason ?? StopReason.shutdown;
     final replyId = _tryStore(() {
       var id = _storePartial('interrupted');
+      var hasWords = id != null;
       final isExplained =
           reason == StopReason.shutdown || reason == StopReason.thermal;
       if (id == null && !isExplained) {
@@ -254,11 +222,18 @@ final class TurnEnd {
           sessionId: turn.sessionId,
           turnId: turn.turnId,
         );
+        hasWords = id == null;
       }
       if (reason != StopReason.sessionDeleted) {
         returnCorrections(_kernel, turn.claim.admission);
       }
-      turn.storeNotes();
+      final notes = turn.storeNotes();
+      // What was written before the stop shows by itself that it was cut off.
+      // A new message sent in place of the request may well correct it.
+      final isOpen = !hasWords || notes.isNotEmpty;
+      if (isOpen && reason == StopReason.user) {
+        closeRequest(_kernel, sessionId: turn.sessionId, turnId: turn.turnId);
+      }
       if (isExplained) {
         turn.append(
           failureNote(

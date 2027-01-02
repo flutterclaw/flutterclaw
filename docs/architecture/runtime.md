@@ -357,7 +357,9 @@ a computer, offer neither.
 
 ### Stop, send next, steer, redirect
 
-- **Stop** ends the turn and holds the queue. Text already shown is kept.
+- **Stop** ends the turn and holds the queue. Text already shown is kept. Where no words of the answer show that it was
+  cut off, a hidden line on the side of the user (`Nudge.stopped`) tells the model that the request is over; otherwise it would do it
+  together with the next one. Summaries keep this line.
   A tool that had started is reported as "interrupted, effects unknown". Its helpers end with it. The command `/stop` also
   ends those of earlier turns. Before it does, it drops the results that nobody has read yet, because the queue may go on
   meanwhile (`PromptService.stopHelpers`). `/new` does the same for the old chat; any other stop leaves them alone.
@@ -365,7 +367,8 @@ a computer, offer neither.
 - **Taking back.** `/undo`, `/retry` and an edited message end the helpers of the turns that go, and drop their results in the
   same transaction (`SubagentReports.takeBack`). Helpers of turns that stay go on.
 - **Send next** puts one waiting prompt before all others, stops the turn that runs and lets a held queue go on.
-  The latest pick goes first. Only the rest of a turn that was cut off stays before it.
+  The latest pick goes first. Only the rest of a turn that was cut off stays before it. The model is not told that the
+  stopped request is over, because the new message may correct it.
 - **Steer** adds a note after the current tool, in the envelope Hermes uses. It acts with the rights of the turn, so nobody
   in a group adds one to the turn of somebody else, and a client that may not approve adds none to a turn of the owner.
 - **Steer from a messenger** (`PromptService.correct`, `corrections.dart`) is how a correction arrives in time. It is plain

@@ -53,6 +53,13 @@ bool isMachinery(HistoryRow row) =>
     row.message.displayKind == DisplayKind.hidden &&
     row.message.submissionId == null;
 
+/// Whether a row says that the request before it was stopped. Who reads that
+/// request has to read this as well.
+bool tellsOfStop(HistoryRow row) =>
+    row.message.role == 'user' &&
+    isMachinery(row) &&
+    row.message.text.startsWith(Nudge.stoppedOpening);
+
 /// Decides where to cut, or returns null when there is nothing worth replacing.
 ///
 /// A call is never separated from its results, nor a piece of an answer from the
@@ -86,7 +93,9 @@ CompactionPlan? planCompaction(
   }
   cut = _behindNotices(rows, cut);
   while (cut > 0 &&
-      (rows[cut].message.role == 'tool' || isMachinery(rows[cut - 1]))) {
+      (rows[cut].message.role == 'tool' ||
+          tellsOfStop(rows[cut]) ||
+          isMachinery(rows[cut - 1]) && !tellsOfStop(rows[cut - 1]))) {
     cut--;
   }
   final request = openRequestId == null

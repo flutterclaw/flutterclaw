@@ -1,7 +1,7 @@
 import 'package:fc_llm/fc_llm.dart';
 
 import '../../store/message_store.dart';
-import '../compaction_plan.dart' show cutBefore;
+import '../compaction_plan.dart' show cutBefore, tellsOfStop;
 import '../first_conversation.dart';
 import '../texts.dart';
 
@@ -35,6 +35,7 @@ List<LlmMessage> callHistory(List<HistoryRow> rows) {
     final isSaid =
         message.displayKind == null ||
         message.displayKind == DisplayKind.steer ||
+        tellsOfStop(row) ||
         isOpening;
     final isUser = message.role == 'user';
     if (!isSummary && (!isSaid || !isUser && message.role != 'assistant')) {

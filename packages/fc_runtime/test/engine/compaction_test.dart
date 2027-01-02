@@ -1,3 +1,4 @@
+import 'package:fc_runtime/src/engine/compaction_plan.dart';
 import 'package:fc_runtime/src/engine/texts.dart';
 import 'package:fc_runtime/src/store/message_store.dart';
 import 'package:fc_runtime/src/tools/policy/session_state.dart';
@@ -116,6 +117,52 @@ void main() {
     expect([
       for (final e in engine.events.whereType<TurnStatusChanged>()) e.kind,
     ], contains('compacting'));
+  });
+
+  test('a request that was stopped goes into the summary together with '
+      'that', () async {
+    final engine = _small(
+      llm: FakeLlm(replies: [FakeLlm.hang()], fallback: _split()),
+    );
+    final session = await engine.newSession();
+    await engine.submit(session.id, 'Send it to Ana');
+    await engine.until(() => engine.llm.requests.isNotEmpty);
+    await engine.prompts.interrupt(session.id);
+    _fill(engine, session.id, 40);
+    await engine.ask(session.id, 'And now?');
+    final request = messagesOf(
+      engine.llm.requests.singleWhere(
+        (request) => request.purpose == LlmPurpose.compaction,
+      ),
+    ).join();
+    expect(request, contains('Send it to Ana'));
+    expect(request, contains(Nudge.stopped));
+  });
+
+  test('a cut never stands between the line about a stop and its '
+      'request', () async {
+    final engine = _small(llm: FakeLlm(fallback: FakeLlm.hang()));
+    final session = await engine.newSession();
+    for (var i = 0; i < 12; i++) {
+      final calls = engine.llm.requests.length;
+      await engine.submit(session.id, 'Request $i ${'q' * 3000 * (i % 3)}');
+      await engine.until(() => engine.llm.requests.length > calls);
+      await engine.prompts.interrupt(session.id);
+    }
+    final rows = engine.store.messages.history(session.id);
+    final cuts = <int>{};
+    for (var trigger = 100; trigger < 12000; trigger += 100) {
+      final plan = planCompaction(
+        rows,
+        window: 32000,
+        trigger: trigger,
+        minReplaced: 0,
+      );
+      if (plan == null) continue;
+      cuts.add(plan.replaced.length);
+      expect(tellsOfStop(plan.kept.first), isFalse);
+    }
+    expect(cuts.length, greaterThan(3));
   });
 
   for (final isLast in [false, true]) {

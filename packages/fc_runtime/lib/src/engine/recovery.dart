@@ -12,6 +12,7 @@ import 'goals.dart';
 import 'texts.dart';
 import 'titles.dart';
 import 'turn_end.dart';
+import 'turn_stop.dart';
 import 'turn_trace.dart';
 
 final Logger _log = Logger('fc.engine.recovery');
@@ -227,13 +228,36 @@ final class Recovery {
         fragmentText: trace.fragmentText,
         finish: 'interrupted',
       );
-      if (partialId == null && !isExplained) {
-        markStopped(_kernel, sessionId: admission.sessionId, turnId: turnId);
-      }
-      for (final note in store.admissions.takeNotes(admission.id)) {
+      final hasWords =
+          isExplained ||
+          partialId != null ||
+          markStopped(
+                _kernel,
+                sessionId: admission.sessionId,
+                turnId: turnId,
+              ) ==
+              null;
+      final notes = store.admissions.takeNotes(admission.id);
+      for (final note in notes) {
         store.messages.append(
           admission.sessionId,
           noteRow(note, turnId: turnId),
+        );
+      }
+      if (!isExplained && (!hasWords || notes.isNotEmpty)) {
+        final isRightAbove =
+            trace.isRequestInSight &&
+            !trace.wasOvertaken(
+              store.messages.history(admission.sessionId),
+              turnId,
+            );
+        closeRequest(
+          _kernel,
+          sessionId: admission.sessionId,
+          turnId: turnId,
+          earlier: isRightAbove
+              ? null
+              : store.admissions.promptOf(admission.id).text,
         );
       }
       if (isExplained) {

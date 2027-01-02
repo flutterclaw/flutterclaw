@@ -21,7 +21,10 @@ final class Resumption {
 
   /// Puts the turn where it stood. Belongs in the transaction that claims it.
   void prepare({required String request}) {
-    final wasOvertaken = _wasOvertaken();
+    final wasOvertaken = _trace.wasOvertaken(
+      _turn.kernel.store.messages.history(_turn.sessionId),
+      _turn.turnId,
+    );
     if (wasOvertaken) {
       // The model was told since that these calls are lost, and the user may
       // have changed their mind. So it decides again whether to make them.
@@ -66,21 +69,5 @@ final class Resumption {
         messageId: messageId,
       );
     }
-  }
-
-  /// Whether another turn had its say since this one had its own. Every turn
-  /// begins with a message in the role of the user, and so does one that goes
-  /// on after it was overtaken.
-  bool _wasOvertaken() {
-    final latest = _trace.latestUserRowId ?? 0;
-    return _turn.kernel.store.messages
-        .history(_turn.sessionId)
-        .any(
-          (row) =>
-              row.message.id > latest &&
-              row.message.role == 'user' &&
-              row.turnId != null &&
-              row.turnId != _turn.turnId,
-        );
   }
 }

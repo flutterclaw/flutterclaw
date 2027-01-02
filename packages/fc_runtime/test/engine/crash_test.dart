@@ -255,6 +255,21 @@ void main() {
       expect(second.llm.requests, isEmpty);
       await second.ask(sessionId, 'What happened?');
       expectValid(second.llm.requests.last.messages);
+      expect(
+        second.lastMessages.reversed.skip(1).first,
+        'user: ${Nudge.stopped}',
+      );
+    });
+
+    test('is named to the model when others came after it', () async {
+      await second.ask(sessionId, 'Something else');
+      await second.prompts.resolveUnknown(admission.id, retry: false);
+      await second.ask(sessionId, 'What happened?');
+      expectValid(second.llm.requests.last.messages);
+      expect(
+        second.lastMessages.reversed.skip(1).first,
+        'user: ${Nudge.stoppedEarlier('Go')}',
+      );
     });
   });
 

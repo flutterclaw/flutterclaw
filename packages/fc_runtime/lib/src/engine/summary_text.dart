@@ -24,7 +24,7 @@ final class SummarySource {
       ].join('\n\n'),
       rows = [
         for (final row in replaced)
-          if (!isMachinery(row) &&
+          if ((!isMachinery(row) || tellsOfStop(row)) &&
               row.message.displayKind != DisplayKind.compaction &&
               !DisplayKind.notForModel.contains(row.message.displayKind))
             row,

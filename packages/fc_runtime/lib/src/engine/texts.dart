@@ -135,6 +135,21 @@ abstract final class Nudge {
       'you have done, what blocks you, and what they could do or decide so '
       'that you can go on.';
 
+  /// How each of the next two begins.
+  static const String stoppedOpening = '[System: The user stopped ';
+
+  /// Behind a request that the user stopped. What they write next can still be
+  /// about it.
+  static const String stopped = '${stoppedOpening}the request above $_isOver';
+
+  /// The same when others came after it.
+  static String stoppedEarlier(String request) =>
+      '${stoppedOpening}an earlier request of theirs, "$request", $_isOver';
+
+  static const String _isOver =
+      'before it was done. It is over: do not do what is left of it, unless '
+      'they ask for it again or their next messages refer to it.]';
+
   /// For a turn that goes on although others came after it.
   static String returnTo(String request) =>
       '[System: The user wants you to go on with an earlier request of theirs '

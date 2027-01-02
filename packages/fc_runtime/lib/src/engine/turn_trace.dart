@@ -83,6 +83,20 @@ final class TurnTrace {
       (row.message.submissionId != null ||
           row.message.displayKind == DisplayKind.compaction);
 
+  /// Whether another turn had its say in [history] since turn [turnId], which
+  /// this trace is of, had its own. Every turn begins with a message in the role
+  /// of the user, and so does one that goes on after it was overtaken.
+  bool wasOvertaken(List<HistoryRow> history, String turnId) {
+    final latest = latestUserRowId ?? 0;
+    return history.any(
+      (row) =>
+          row.message.id > latest &&
+          row.message.role == 'user' &&
+          row.turnId != null &&
+          row.turnId != turnId,
+    );
+  }
+
   static bool _isSegment(HistoryRow row) =>
       row.message.role == 'assistant' &&
       (row.message.text.isNotEmpty || row.message.reasoning != null) &&

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fc_runtime/src/engine/call/call_prompt.dart';
 import 'package:fc_runtime/src/engine/parts.dart';
 import 'package:fc_runtime/src/engine/texts.dart';
 
@@ -33,6 +34,12 @@ void _expectClean(TestEngine engine, String sessionId) {
   expect(engine.sessions.snapshot(sessionId).live, isNull);
   expect(engine.interactions.open(), isEmpty);
 }
+
+/// What the last request holds, without the facts before a message.
+List<String> _sent(TestEngine engine) => [
+  for (final message in engine.lastMessages)
+    message.replaceFirst(RegExp(r'\[Facts for.*?\n\]\n\n', dotAll: true), ''),
+];
 
 void main() {
   group('Stop', () {
@@ -161,7 +168,7 @@ void main() {
       expect(ends.map((row) => row.displayKind), everyElement('hidden'));
       expect(ends.map((row) => row.turnId), [
         for (final row in rows)
-          if (row.role == 'user') row.turnId,
+          if (row.role == 'user' && row.displayKind == null) row.turnId,
       ]);
       expect(engine.events.whereType<TurnCompleted>().map((end) => end.text), [
         '',
@@ -170,6 +177,122 @@ void main() {
       expect(engine.sessions.find(session.id)!.preview, 'Two');
       await engine.ask(session.id, 'And now?');
       expectValid(engine.llm.requests.last.messages);
+    });
+
+    test('before any words tells the model that the request is over', () async {
+      final engine = TestEngine(
+        llm: FakeLlm(
+          replies: [FakeLlm.hang(), FakeLlm.hang(), FakeLlm.say('Sunny.')],
+        ),
+      );
+      final session = await engine.newSession();
+      for (final text in ['Send it to Ana', 'Send it to Ben']) {
+        final calls = engine.llm.requests.length;
+        await engine.submit(session.id, text);
+        await engine.until(() => engine.llm.requests.length > calls);
+        await engine.prompts.interrupt(session.id);
+      }
+      await engine.ask(session.id, 'How is the weather?');
+      expect(_sent(engine), [
+        'user: Send it to Ana',
+        'user: ${Nudge.stopped}',
+        'user: Send it to Ben',
+        'user: ${Nudge.stopped}',
+        'user: How is the weather?',
+      ]);
+      expect(engine.transcript(session.id), [
+        'user: Send it to Ana',
+        'user: Send it to Ben',
+        'user: How is the weather?',
+        'assistant: Sunny.',
+      ]);
+      // A call that begins now has no other way to know it.
+      expect(
+        [
+          for (final message in callHistory(
+            engine.store.messages.history(session.id),
+          ))
+            message.text,
+        ].take(2),
+        ['Send it to Ana', Nudge.stopped],
+      );
+    });
+
+    test('after a finished tool tells it too, because the rest was still to '
+        'come', () async {
+      final engine = TestEngine(
+        tools: [FakeTool('send')],
+        llm: FakeLlm(
+          replies: [
+            FakeLlm.callTool('send', {}),
+            FakeLlm.hang(),
+            FakeLlm.say('Sunny.'),
+          ],
+        ),
+      );
+      final session = await engine.newSession();
+      await engine.submit(session.id, 'Send it and delete the draft');
+      await engine.until(() => engine.llm.requests.length == 2);
+      await engine.prompts.interrupt(session.id);
+      await engine.ask(session.id, 'How is the weather?');
+      expectValid(engine.llm.requests.last.messages);
+      expect(_sent(engine).skip(2), [
+        startsWith('tool: '),
+        'user: ${Nudge.stopped}',
+        'user: How is the weather?',
+      ]);
+    });
+
+    for (final partial in ['', 'I am on it']) {
+      test('with a note that nobody has read closes the note as well, '
+          'after "$partial"', () async {
+        final engine = TestEngine(
+          llm: FakeLlm(
+            replies: [
+              FakeLlm.hang(partial: partial),
+              FakeLlm.say('Sunny.'),
+            ],
+          ),
+        );
+        final session = await engine.newSession();
+        await engine.submit(session.id, 'Send it to Ana');
+        await engine.until(
+          () => partial.isEmpty
+              ? engine.llm.requests.isNotEmpty
+              : engine.count<TextStreamed>() == 1,
+        );
+        await engine.prompts.steer(
+          session.id,
+          'and delete the draft',
+          by: Principal.owner,
+        );
+        await engine.prompts.interrupt(session.id);
+        await engine.ask(session.id, 'How is the weather?');
+        expect(_sent(engine).reversed.take(3), [
+          'user: How is the weather?',
+          'user: ${Nudge.stopped}',
+          'user: ${steerEnvelope('and delete the draft')}',
+        ]);
+      });
+    }
+
+    test('by a message sent in its place leaves the request open', () async {
+      final engine = TestEngine(
+        llm: FakeLlm(replies: [FakeLlm.hang(), FakeLlm.say('Done.')]),
+      );
+      final session = await engine.newSession();
+      final first = await engine.submit(session.id, 'Training is at 18:00');
+      await engine.until(() => engine.llm.requests.isNotEmpty);
+      final second = await engine.submit(
+        session.id,
+        'I mean 19:00',
+        interruptAdmissionId: first.id,
+      );
+      await engine.turnEnd(second.id);
+      expect(_sent(engine), [
+        'user: Training is at 18:00',
+        'user: I mean 19:00',
+      ]);
     });
 
     test('does not wait for a tool that ignores it, and never uses its late '
