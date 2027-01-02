@@ -104,8 +104,14 @@ final class ClarifyTool extends Tool {
     if (questions.length > _maxQuestions) {
       throw const ToolFailure('At most 5 questions at a time.');
     }
-    final answers = await _kernel.gate.askQuestions(context, questions);
-    final outcome = answers == null
+    final reply = await _kernel.gate.askQuestions(context, questions);
+    final isTimeOver = reply?.isTimeOver ?? true;
+    final given = reply?.answers ?? const <String, String>{};
+    final answers = {
+      for (final MapEntry(:key, :value) in given.entries)
+        if (value.trim().isNotEmpty) key: value,
+    };
+    final outcome = isTimeOver
         ? timedOut
         : answers.isEmpty
         ? cancelled
@@ -117,24 +123,27 @@ final class ClarifyTool extends Tool {
           for (final question in questions)
             {
               'question': question.text,
-              'status': answers == null
-                  ? 'unanswered'
-                  : answers.containsKey(question.id)
+              'status': answers.containsKey(question.id)
                   ? 'answered'
+                  : isTimeOver && !given.containsKey(question.id)
+                  ? 'unanswered'
                   : 'skipped',
-              'user_response': _response(question, answers?[question.id]),
+              'user_response': _response(question, answers[question.id]),
             },
         ],
-        if (answers == null)
+        if (isTimeOver)
           'note':
-              'Nobody answered. Go on with a sensible choice that is easy to '
+              '${answers.isEmpty ? 'Nobody answered.' : 'Nobody answered the '
+                        'others in time. Keep to the answers there are.'} '
+              'Go on with a sensible choice that is easy to '
               'change, and say which one, or stop and say what you need.',
-        if (answers != null && answers.isEmpty)
+        if (outcome == cancelled)
           'note': 'The user will write something else. End your turn.',
       }),
       summary: switch (outcome) {
         'submitted' => context.say('Answered'),
         'cancelled' => context.say('Skipped'),
+        _ when answers.isNotEmpty => context.say('Answered in part'),
         _ => context.say('No answer'),
       },
     );

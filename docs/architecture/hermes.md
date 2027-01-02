@@ -86,6 +86,8 @@ otherwise.
   null when that is turned off. It is ours. Without it the app measures how full a chat is by `context_length`.
 - **Several questions at once.** `clarify.lock` stores one answer of a request. It can be given anew until
   the last question has one: people go back to an earlier question. `remaining` lists what is still open.
+  What was locked counts when the time runs out. Each answer starts the time again, and so does `clarify.activity`, with which
+  a client says that somebody is filling in the card.
   A `clarify` request also has the `prompt_id` of what it asks, which is ours: its own `id` is new for each process, and the
   phone makes a notice about the same question. As events, each question has a `prompt_id` that begins with that one.
 - **How an answer came to be.** `answered` in `message.complete`, and the same in the `display_metadata` of its row, when it was

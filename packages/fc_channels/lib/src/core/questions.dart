@@ -345,24 +345,29 @@ final class Questions {
   /// False when it had no effect. Timers stand still while the phone sleeps, so
   /// a question can look open although its time is over.
   Future<bool> _answer(AskedPrompt asked, String answer) async {
-    final questions = (asked.prompt as ClarifyPrompt).questions;
-    asked.answers[asked.question!.id] = answer;
+    final ClarifyPrompt(:id, :sessionId, :questions) =
+        asked.prompt as ClarifyPrompt;
+    final question = asked.question!.id;
+    asked.answers[question] = answer;
     asked.isAnsweredHere = true;
-    if (asked.index + 1 == questions.length) {
-      final status = await _runtime.interactions.answer(
-        asked.prompt.id,
-        asked.answers,
-        by: _principalOf(asked.origin),
-      );
-      return status == AnswerStatus.resolved;
+    final interactions = _runtime.interactions;
+    final keeping = interactions.keepAnswers(id, {
+      question: answer,
+    }, by: _principalOf(asked.origin));
+    // The next question is asked before anything is waited for: what the user
+    // writes now belongs to it.
+    final isOpen = interactions
+        .open(sessionId: sessionId)
+        .any((prompt) => prompt.id == id);
+    if (isOpen && asked.index + 1 < questions.length) {
+      final shown = asked.shown;
+      asked
+        ..index += 1
+        ..isAnsweredHere = false;
+      if (shown != null) _over.add(asked.origin.target, shown, answer);
+      unawaited(_ask(asked));
     }
-    final shown = asked.shown;
-    asked
-      ..index += 1
-      ..isAnsweredHere = false;
-    if (shown != null) _over.add(asked.origin.target, shown, answer);
-    unawaited(_ask(asked));
-    return true;
+    return await keeping == AnswerStatus.resolved;
   }
 
   void _settled(PromptSettled event) {
@@ -374,6 +379,9 @@ final class Questions {
       ClarifyPrompt() => switch (event.by) {
         PromptSettledBy.answer =>
           asked.answers[asked.question!.id] ?? _runtime.say('Answered.'),
+        PromptSettledBy.timeout when event.isPartlyAnswered => _runtime.say(
+          'Time is up. The answers given so far count.',
+        ),
         PromptSettledBy.timeout => _runtime.say('Nobody answered in time.'),
         PromptSettledBy.stop ||
         PromptSettledBy.policy => _runtime.say('Not needed any more.'),

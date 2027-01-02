@@ -149,6 +149,43 @@ void main() {
       );
     });
 
+    test('keeps the answers that came before the time was over', () async {
+      final clock = ShiftedClock();
+      final bench = await openWithLight(hasButtons: false, clock: clock);
+      bench.phone.model
+        ..calls(
+          'clarify',
+          _ask([
+            {'question': 'Where do you want to go?'},
+            {'question': 'When?'},
+            {'question': 'With how many people?'},
+          ]),
+        )
+        ..says('Two, I think.')
+        ..says('Three, then.');
+      await bench.channel.receive('Plan a trip');
+      await bench.sent(1);
+      await bench.channel.receive('Lisbon');
+      await bench.sent(2);
+      await bench.channel.receive('In May');
+      await bench.sent(3);
+      clock.offset = const Duration(hours: 1);
+      await bench.channel.receive('Three', at: clock.now());
+      await bench.until(() => bench.texts.contains('Three, then.'));
+      final result = await bench.phone.next<ToolCompleted>();
+      expect(
+        result.result.text,
+        allOf(contains('"Lisbon"'), contains('"In May"')),
+      );
+      expect(
+        bench.texts,
+        contains(
+          'The question is closed.\n'
+          'Time is up. The answers given so far count.',
+        ),
+      );
+    });
+
     test('keeps each answer readable when an old button is tapped', () async {
       final bench = await openWithLight();
       bench.phone.model.calls(

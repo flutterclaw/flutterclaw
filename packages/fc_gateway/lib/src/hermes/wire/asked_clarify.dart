@@ -9,7 +9,8 @@ import 'viewer.dart';
 final class AskedClarify {
   AskedClarify(this.prompt, {required this.isRequest});
 
-  final ClarifyPrompt prompt;
+  /// As the runtime has it now: its time begins anew with each answer.
+  ClarifyPrompt prompt;
 
   /// Whether it went out as a request of the server.
   final bool isRequest;

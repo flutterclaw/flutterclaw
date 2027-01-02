@@ -349,8 +349,20 @@ abstract interface class InteractionService {
   });
 
   /// Answers a [ClarifyPrompt], by question id. An empty map means that the
-  /// user would rather write something else.
+  /// user would rather write something else. A question is skipped when its
+  /// answer is blank, or missing here and in what [keepAnswers] got.
   Future<AnswerStatus> answer(
+    String promptId,
+    Map<String, String> answers, {
+    required Principal by,
+  });
+
+  /// Keeps [answers] to some of the questions of a [ClarifyPrompt]: they count
+  /// also when nobody answers the others in time. They can be given anew until
+  /// every question has one, which ends the wait. Each call starts the time of
+  /// the prompt again, up to half an hour in all; one without answers says that
+  /// somebody is busy with it.
+  Future<AnswerStatus> keepAnswers(
     String promptId,
     Map<String, String> answers, {
     required Principal by,

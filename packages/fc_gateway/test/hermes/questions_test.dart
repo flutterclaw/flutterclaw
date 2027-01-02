@@ -1,5 +1,6 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
+import 'package:fc_runtime/testing.dart' show ShiftedClock;
 import 'package:test/test.dart';
 
 import '../support/hermes_lab.dart';
@@ -8,9 +9,11 @@ void main() {
   late Lab lab;
   late Talk client;
   late String id;
+  late ShiftedClock clock;
 
   setUp(() async {
-    lab = await Lab.open();
+    clock = ShiftedClock();
+    lab = await Lab.open(clock: clock);
     client = await lab.connect();
     id = await client.create();
   });
@@ -279,6 +282,60 @@ void main() {
       expect(result, isNot(contains('the left one')));
       expect(await lock(first, 'the left one'), {'status': 'expired'});
       await desktop.endOf(receipt);
+    });
+
+    test('what was locked counts when the time is over', () async {
+      final (desktop, receipt, request) = await askTogether();
+      final [first, _] = idsOf(request);
+      Future<JsonMap> isBusy(String request) => desktop.call(
+        'clarify.activity',
+        {'session_id': id, 'request_id': request},
+      );
+      final requestId = request.str('id')!;
+      // Somebody who fills in the card gets more time, and so does an answer.
+      clock.offset = const Duration(minutes: 4);
+      expect(await isBusy(requestId), {'status': 'ok'});
+      clock.offset = const Duration(minutes: 8);
+      expect(
+        await desktop.call('clarify.lock', {
+          'request_id': requestId,
+          'question_id': first,
+          'answer': 'the left one',
+        }),
+        containsPair('status', 'ok'),
+      );
+      final prompt = lab.phone.runtime.interactions.open(sessionId: id).single;
+      expect(
+        prompt.deadline!.difference(prompt.createdAt).inSeconds,
+        closeTo(13 * 60, 20),
+      );
+      expect(await isBusy('srq-000000000000'), {'status': 'expired'});
+      clock.offset = const Duration(minutes: 14);
+      expect(await isBusy(requestId), {'status': 'expired'});
+      final gone = await desktop.event('request.cancel');
+      expect(gone.payload['reason'], 'timeout');
+      final result =
+          '${(await desktop.event('tool.complete')).payload['result']}';
+      expect(result, contains('the left one'));
+      expect(result, contains('unanswered'));
+      await desktop.endOf(receipt);
+    });
+
+    test('a question with a call gets more time as well', () async {
+      final (receipt, asked) = await askQuestion();
+      Future<JsonMap> isBusy() => client.call('clarify.activity', {
+        'session_id': id,
+        'request_id': asked.payload['prompt_id'],
+      });
+      clock.offset = const Duration(minutes: 4);
+      expect(await isBusy(), {'status': 'ok'});
+      clock.offset = const Duration(minutes: 8);
+      expect(
+        await client.call('clarify.respond', answer(asked, {'answer': 'red'})),
+        containsPair('status', 'resolved'),
+      );
+      expect(await isBusy(), {'status': 'expired'});
+      await client.endOf(receipt);
     });
 
     test('a client that cannot show them leaves them to the others', () async {

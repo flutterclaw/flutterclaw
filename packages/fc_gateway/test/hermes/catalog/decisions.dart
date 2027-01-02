@@ -66,6 +66,7 @@ const Set<String> decidedWithSessions = {
   'approval.pending',
   'approval.received',
   'approval.respond',
+  'clarify.activity',
   'clarify.lock',
   'clarify.respond',
   'client.activity',
@@ -120,9 +121,6 @@ const Set<String> decidedWithSessions = {
 /// Answered with "method not found", by the reason.
 const Map<String, List<String>> absent = {
   'Of a session or a prompt, and not offered': [
-    // A client that fills in a card ignores the refusal: the question then
-    // keeps the time it had.
-    'clarify.activity',
     'image.attach',
     'image.detach',
     'media.attach',

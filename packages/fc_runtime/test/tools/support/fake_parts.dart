@@ -153,6 +153,7 @@ final class FakeGate implements PromptGate {
     PromptSettledBy.answer,
   );
   Map<String, String>? answers = {};
+  bool isTimeOver = false;
 
   /// Replaces [decision] when set.
   Future<ApprovalDecision> Function()? onAsk;
@@ -176,12 +177,13 @@ final class FakeGate implements PromptGate {
   }
 
   @override
-  Future<Map<String, String>?> askQuestions(
+  Future<QuestionReply?> askQuestions(
     ToolContext context,
     List<ClarifyQuestion> questions,
   ) async {
     this.questions.add(questions);
-    return answers;
+    final given = answers;
+    return given == null ? null : (answers: given, isTimeOver: isTimeOver);
   }
 
   /// How many tools operate the screen now.

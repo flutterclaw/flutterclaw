@@ -104,6 +104,11 @@ final class ApprovalDecision {
   bool get isAllowed => choice != ApprovalChoice.deny;
 }
 
+/// What the user said to some questions, by question id, and whether the time was
+/// over before all had an answer. A question that is missing was skipped, or has
+/// no answer when the time was over; then a skipped one is blank.
+typedef QuestionReply = ({Map<String, String> answers, bool isTimeOver});
+
 /// Asks the user on behalf of a tool. Implemented by the turn engine, which owns
 /// the open prompts.
 abstract interface class PromptGate {
@@ -119,9 +124,9 @@ abstract interface class PromptGate {
     bool goesOnInApp = false,
   });
 
-  /// Opens a question and waits. Null when it was not answered in time or
-  /// nobody can answer.
-  Future<Map<String, String>?> askQuestions(
+  /// Opens a question and waits. Null when nobody can answer, or nobody did in
+  /// time.
+  Future<QuestionReply?> askQuestions(
     ToolContext context,
     List<ClarifyQuestion> questions,
   );

@@ -482,6 +482,30 @@ void main() {
       expect(fixture.gate.questions.single.single.text, 'When?');
     });
 
+    test('keeps the answers that came before the time was over', () async {
+      fixture.gate
+        ..answers = {'q1': 'a'}
+        ..isTimeOver = true;
+      final result = await ask();
+      expect(result['outcome'], 'timed_out');
+      expect(result['note'], startsWith('Nobody answered the others in time.'));
+      expect(
+        [
+          for (final response in result.objects('responses'))
+            (response['status'], response['user_response']),
+        ],
+        [('answered', 'a'), ('unanswered', null)],
+      );
+      // A skipped question is not one that nobody has seen.
+      fixture.gate.answers = {'q1': ''};
+      final skipped = await ask();
+      expect(skipped['note'], startsWith('Nobody answered. '));
+      expect(
+        skipped.objects('responses').map((response) => response['status']),
+        ['skipped', 'unanswered'],
+      );
+    });
+
     test('tells no answer from a refusal to answer', () async {
       fixture.gate.answers = null;
       expect((await ask())['outcome'], 'timed_out');

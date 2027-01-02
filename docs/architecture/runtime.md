@@ -898,6 +898,11 @@ asks for helpers after the turn and for a chat of `/bg`: in the chat the work ca
 Such a question names its task, and only a button, `/approve`, `/deny` or a reply that quotes it answers it. Everything else
 written there belongs to the conversation of that chat. Work from the app is asked only in the app.
 
+Several questions of `clarify` are answered one by one, and the runtime keeps each answer when it comes (`keepAnswers`).
+It can be given anew until the last question has one. Every answer, and a client that says that somebody is filling in
+the card, starts the five minutes again, up to half an hour in all: the turn keeps the phone awake meanwhile. When the time
+is over, the answers so far count, and the agent reads which questions have none. An approval never gets more time.
+
 A tool of the phone looks up what the arguments name: the request to delete an
 event shows the title and time the calendar has for that id, not those the agent
 wrote. It has three seconds for that and never asks for a permission. When it

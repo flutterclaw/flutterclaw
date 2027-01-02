@@ -270,6 +270,7 @@ void main() {
     late TestEngine engine;
     Map<String, String>? given;
     var isAnswered = false;
+    var isTimeOver = false;
 
     setUp(() {
       given = null;
@@ -280,7 +281,12 @@ void main() {
             'clarify',
             toolset: 'planning',
             handler: (_, context) async {
-              given = await engine.kernel.gate.askQuestions(context, questions);
+              final reply = await engine.kernel.gate.askQuestions(
+                context,
+                questions,
+              );
+              given = reply?.answers;
+              isTimeOver = reply?.isTimeOver ?? true;
               isAnswered = true;
               return ToolResult(text: '$given');
             },
@@ -333,6 +339,100 @@ void main() {
       await open();
       await engine.until(() => isAnswered);
       expect(given, isNull);
+    });
+
+    test('keeps what was answered before the time was over', () async {
+      engine.config.values['approvals.timeout'] = 0.05;
+      final prompt = await open();
+      final settled = engine.kernel.events.stream
+          .where((event) => event is PromptSettled)
+          .cast<PromptSettled>()
+          .first;
+      await engine.interactions.keepAnswers(prompt.id, {
+        'color': 'red',
+      }, by: Principal.owner);
+      await engine.until(() => isAnswered);
+      expect(given, {'color': 'red'});
+      expect(isTimeOver, true);
+      final end = await settled;
+      expect(end.by, PromptSettledBy.timeout);
+      expect(end.isPartlyAnswered, isTrue);
+    });
+
+    test('ends with the last answer, and takes a new one until then', () async {
+      final prompt = await open(by: _ana);
+      Future<AnswerStatus> keep(Map<String, String> answers, {Principal? by}) =>
+          engine.interactions.keepAnswers(prompt.id, answers, by: by ?? _ana);
+      await expectLater(
+        keep({'color': 'blue'}, by: _group),
+        _refused(RefusalReason.permissionDenied),
+      );
+      await keep({'color': 'red'});
+      await keep({'color': 'green'});
+      expect(engine.interactions.open(), hasLength(1));
+      await keep({'size': ''});
+      await engine.until(() => isAnswered);
+      // The one that was skipped is not an answer.
+      expect(given, {'color': 'green'});
+      expect(isTimeOver, false);
+      expect(await keep({'color': 'red'}), AnswerStatus.alreadyResolved);
+    });
+
+    test('has all of its time again after an answer, within limits', () async {
+      final prompt = await open();
+      final start = engine.clock.now();
+      Future<AnswerStatus> isBusy() =>
+          engine.interactions.keepAnswers(prompt.id, {}, by: Principal.owner);
+      Duration end() =>
+          engine.interactions.open().single.deadline!.difference(start);
+
+      engine.clock.advance(const Duration(minutes: 4));
+      await engine.interactions.keepAnswers(prompt.id, {
+        'color': 'red',
+      }, by: Principal.owner);
+      expect(end(), const Duration(minutes: 9));
+      expect(engine.interactions.open().single.origin, prompt.origin);
+      for (var minute = 8; minute < 30; minute += 4) {
+        engine.clock.advance(const Duration(minutes: 4));
+        expect(await isBusy(), AnswerStatus.resolved);
+      }
+      expect(end(), const Duration(minutes: 30));
+      // The phone slept, so no timer has noticed.
+      engine.clock.advance(const Duration(minutes: 3));
+      expect(
+        await engine.interactions.answer(prompt.id, {
+          'size': 'L',
+        }, by: Principal.owner),
+        AnswerStatus.alreadyResolved,
+      );
+      await engine.until(() => isAnswered);
+      expect(given, {'color': 'red'});
+      expect(isTimeOver, true);
+    });
+
+    test('starts its timer again after an answer', () {
+      final timers = <Timer>[];
+      return runZoned(
+        () async {
+          final prompt = await open();
+          engine.clock.advance(const Duration(minutes: 3));
+          await engine.interactions.keepAnswers(prompt.id, {
+            'color': 'red',
+          }, by: Principal.owner);
+          expect(timers.map((timer) => timer.isActive), [false, true]);
+          await engine.interactions.keepAnswers(prompt.id, {
+            'size': 'L',
+          }, by: Principal.owner);
+          expect(timers.map((timer) => timer.isActive), [false, false]);
+        },
+        zoneSpecification: ZoneSpecification(
+          createTimer: (_, parent, zone, duration, callback) {
+            final timer = parent.createTimer(zone, duration, callback);
+            if (duration == const Duration(minutes: 5)) timers.add(timer);
+            return timer;
+          },
+        ),
+      );
     });
   });
 

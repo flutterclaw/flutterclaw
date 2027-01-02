@@ -211,7 +211,7 @@ final class QuestionDesk {
       _open.putIfAbsent(
         prompt.id,
         () => AskedClarify(prompt, isRequest: viewer.takesRequests),
-      );
+      )..prompt = prompt;
 
   /// `approval.respond`.
   Future<JsonMap> approve(
@@ -279,17 +279,45 @@ final class QuestionDesk {
     required bool Function(String sessionId) mayAnswer,
   }) async {
     final clarify = _request(requestId, mayAnswer);
-    if (clarify == null) return const {'status': 'expired'};
+    if (clarify == null) return _expired;
     final question = clarify.prompt.questions
         .where((question) => question.id == questionId)
         .firstOrNull;
     if (question == null) throw invalidParams(field: 'question_id');
-    await _take(clarify, question, answer, by: by);
+    final status = await _take(clarify, question, answer, by: by);
+    if (status == AnswerStatus.alreadyResolved) return _expired;
     return {
       'status': 'ok',
       'remaining': [for (final question in clarify.unanswered) question.id],
     };
   }
+
+  /// `clarify.activity`: somebody is filling in the card of a question, so its
+  /// time begins anew. [requestId] is that of the request, or the prompt id of a
+  /// question that was asked as an event.
+  Future<JsonMap> renew(
+    String sessionId,
+    String requestId, {
+    required Principal by,
+  }) async {
+    final clarify = _open.values
+        .where((clarify) => clarify.prompt.sessionId == sessionId)
+        .where(
+          (clarify) =>
+              clarify.isRequest && clarify.requestId == requestId ||
+              clarify.questionOf(requestId) != null,
+        )
+        .firstOrNull;
+    if (clarify == null) return _expired;
+    final status = await _runtime.interactions.keepAnswers(
+      clarify.prompt.id,
+      const {},
+      by: by,
+    );
+    return status == AnswerStatus.resolved ? const {'status': 'ok'} : _expired;
+  }
+
+  static const JsonMap _expired = {'status': 'expired'};
 
   /// A response of a client to a request of the server. Returns false when
   /// nothing waits for it.
@@ -352,19 +380,27 @@ final class QuestionDesk {
     required Principal by,
   }) async {
     clarify.answers[question.id] = answer;
-    if (clarify.current == null) return await _finish(clarify, by: by);
-    if (clarify.shown == question) {
-      _publishSettled(clarify, question, reason: 'resolved', by: by.label);
-      _publishQuestion(clarify);
+    final ClarifyPrompt(:id, :sessionId) = clarify.prompt;
+    final status = await _runtime.interactions.keepAnswers(id, {
+      question.id: answer,
+    }, by: by);
+    final open = _runtime.interactions
+        .open(sessionId: sessionId)
+        .where((prompt) => prompt.id == id)
+        .firstOrNull;
+    // Otherwise every question has its answer, also from elsewhere.
+    if (open is ClarifyPrompt && clarify.current != null) {
+      clarify.prompt = open;
+      if (clarify.shown == question) {
+        _publishSettled(clarify, question, reason: 'resolved', by: by.label);
+        _publishQuestion(clarify);
+      }
     }
-    return AnswerStatus.resolved;
+    return status;
   }
 
   Future<AnswerStatus> _finish(AskedClarify clarify, {required Principal by}) =>
-      _runtime.interactions.answer(clarify.prompt.id, {
-        for (final MapEntry(:key, :value) in clarify.answers.entries)
-          if (value.trim().isNotEmpty) key: value,
-      }, by: by);
+      _runtime.interactions.answer(clarify.prompt.id, clarify.answers, by: by);
 
   static JsonMap _answered(AnswerStatus status, String promptId) => {
     'status': switch (status) {

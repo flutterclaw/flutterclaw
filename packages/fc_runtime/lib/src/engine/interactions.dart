@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:fc_core/fc_core.dart';
-import 'package:logging/logging.dart';
 
 import '../api/event.dart';
 import '../api/host.dart';
@@ -14,12 +13,11 @@ import '../api/tool.dart';
 import '../kernel/kernel.dart';
 import '../kernel/ports.dart';
 import '../kernel/refuse.dart';
-import 'notices.dart';
 import 'parts.dart';
+import 'prompt_notices.dart';
 import 'prompt_places.dart';
 import 'tied_hands.dart';
-
-final Logger _log = Logger('fc.engine.interactions');
+import 'waiting_prompt.dart';
 
 /// Keeps the approvals and questions the agent waits for.
 ///
@@ -30,6 +28,8 @@ final class LocalInteractions implements InteractionService, PromptGate {
 
   late final TiedHands _hands = TiedHands(() => _kernel.host.tools);
 
+  late final PromptNotices _notices = PromptNotices(_kernel);
+
   static const int _rememberedAnswers = 500;
 
   final Kernel _kernel;
@@ -37,7 +37,7 @@ final class LocalInteractions implements InteractionService, PromptGate {
 
   /// In the order in which they were opened. Changes when the event about it is
   /// delivered, so that snapshots and events agree.
-  final LinkedHashMap<String, _Waiting> _open = LinkedHashMap();
+  final LinkedHashMap<String, WaitingPrompt> _open = LinkedHashMap();
 
   /// Ids of prompts that are over, oldest first.
   final LinkedHashSet<String> _settled = LinkedHashSet();
@@ -130,7 +130,7 @@ final class LocalInteractions implements InteractionService, PromptGate {
   }
 
   @override
-  Future<Map<String, String>?> askQuestions(
+  Future<QuestionReply?> askQuestions(
     ToolContext context,
     List<ClarifyQuestion> questions,
   ) async {
@@ -149,7 +149,14 @@ final class LocalInteractions implements InteractionService, PromptGate {
         questions: List.unmodifiable(questions),
       ),
     );
-    return outcome.answers;
+    return switch (outcome.by) {
+      PromptSettledBy.answer => (answers: outcome.answers, isTimeOver: false),
+      PromptSettledBy.timeout when outcome.answers.isNotEmpty => (
+        answers: outcome.answers,
+        isTimeOver: true,
+      ),
+      _ => null,
+    };
   }
 
   Duration get _patience => Duration(
@@ -178,7 +185,7 @@ final class LocalInteractions implements InteractionService, PromptGate {
       by.rulesOf == Surface.directMessage || by.isOnThisPhone,
   };
 
-  Future<_Outcome> _ask(
+  Future<PromptOutcome> _ask(
     ToolContext context,
     OpenPrompt Function({required bool isAtRest}) prompt,
   ) async {
@@ -190,19 +197,16 @@ final class LocalInteractions implements InteractionService, PromptGate {
     }
   }
 
-  Future<_Outcome> _wait(ToolContext context, OpenPrompt prompt) {
+  Future<PromptOutcome> _wait(ToolContext context, OpenPrompt prompt) {
     if (context.cancel.isCancelled) {
-      return Future.value(const _Outcome(PromptSettledBy.stop));
+      return Future.value(const PromptOutcome(PromptSettledBy.stop));
     }
-    final waiting = _Waiting(prompt);
+    final waiting = WaitingPrompt(prompt, asker: prompt.origin!.asker);
     // Before anybody hears of the prompt: a listener may answer at once.
     waiting
-      ..deadline = Timer(
-        _patience,
-        () => _settle(waiting, const _Outcome(PromptSettledBy.timeout)),
-      )
+      ..startTimer(_patience, () => _giveUp(waiting))
       ..removeCancel = context.cancel.onCancel(
-        (_) => _settle(waiting, const _Outcome(PromptSettledBy.stop)),
+        (_) => _settle(waiting, const PromptOutcome(PromptSettledBy.stop)),
       );
     _kernel.events.emit((cursor) {
       _open[prompt.id] = waiting;
@@ -215,61 +219,38 @@ final class LocalInteractions implements InteractionService, PromptGate {
         prompt: prompt,
       );
     });
-    _notice(waiting);
+    _notices.show(waiting);
     return waiting.outcome.future;
   }
 
   void _onStatus(DeviceStatus status) {
-    if (!status.isForeground) _open.values.forEach(_notice);
+    if (!status.isForeground) _open.values.forEach(_notices.show);
   }
 
-  /// Shows a notification, unless the user is looking at the app and asked there
-  /// themselves.
-  void _notice(_Waiting waiting) {
-    final isWatched =
-        _kernel.host.status.isForeground &&
-        (waiting.asker.surface == Surface.app ||
-            waiting.asker.surface == Surface.client);
-    if (isWatched || waiting.hasNotice || waiting.isOver) return;
-    final prompt = waiting.prompt;
-    final notice = HostNotice(
-      kind: switch (prompt) {
-        ApprovalPrompt() => NoticeKind.approval,
-        ClarifyPrompt() => NoticeKind.question,
-      },
-      id: _noticeId(prompt),
-      agentId: prompt.agentId,
-      sessionId: prompt.sessionId.isEmpty ? null : prompt.sessionId,
-      promptId: prompt.id,
-      title: _kernel.agents.find(prompt.agentId)?.name ?? '',
-      body: noticeText(switch (prompt) {
-        ApprovalPrompt(:final action) => action,
-        ClarifyPrompt(:final questions) => questions.first.text,
-      }),
-    );
-    try {
-      _kernel.host.notifier.show(notice);
-      waiting.hasNotice = true;
-    } on Object catch (error, trace) {
-      // The question stands without it: every client shows it, and a tool that
-      // failed for this would leave a card behind that nobody waits for.
-      _log.warning('The notice of a question was not shown', error, trace);
-    }
-  }
-
-  static String _noticeId(OpenPrompt prompt) => 'prompt:${prompt.id}';
+  /// Nobody answered in time, or not everything.
+  void _giveUp(WaitingPrompt waiting) => _settle(
+    waiting,
+    PromptOutcome(
+      PromptSettledBy.timeout,
+      answers: Map.unmodifiable(waiting.given),
+    ),
+  );
 
   /// Ends a wait. Only the first call for a prompt has an effect.
-  void _settle(_Waiting waiting, _Outcome outcome, {Principal? answeredBy}) {
+  void _settle(
+    WaitingPrompt waiting,
+    PromptOutcome outcome, {
+    Principal? answeredBy,
+  }) {
     if (waiting.isOver) return;
     waiting
       ..isOver = true
-      ..deadline?.cancel()
+      ..stopTimer()
       ..removeCancel?.call();
     final prompt = waiting.prompt;
     _settled.add(prompt.id);
     if (_settled.length > _rememberedAnswers) _settled.remove(_settled.first);
-    if (waiting.hasNotice) _kernel.host.notifier.dismiss(_noticeId(prompt));
+    _notices.dismiss(waiting);
     _kernel.events.emit((cursor) {
       _open.remove(prompt.id);
       if (_open.isEmpty) {
@@ -287,6 +268,9 @@ final class LocalInteractions implements InteractionService, PromptGate {
             ? outcome.choice ?? ApprovalChoice.deny
             : null,
         answeredBy: answeredBy?.label,
+        isPartlyAnswered:
+            outcome.by == PromptSettledBy.timeout &&
+            outcome.answers.values.any(_isAnswer),
       );
     });
     // The clients close their dialogs before the tool goes on.
@@ -294,7 +278,7 @@ final class LocalInteractions implements InteractionService, PromptGate {
   }
 
   /// The prompt [id] if it still waits, or null if it is over.
-  _Waiting? _find(String id) {
+  WaitingPrompt? _find(String id) {
     final waiting = _open[id];
     if (waiting == null) {
       if (_settled.contains(id)) return null;
@@ -306,7 +290,7 @@ final class LocalInteractions implements InteractionService, PromptGate {
     }
     // Timers stand still while the phone sleeps, the deadline does not.
     if (!waiting.isOver && !_kernel.now.isBefore(waiting.prompt.deadline!)) {
-      _settle(waiting, const _Outcome(PromptSettledBy.timeout));
+      _giveUp(waiting);
     }
     return waiting.isOver ? null : waiting;
   }
@@ -367,7 +351,7 @@ final class LocalInteractions implements InteractionService, PromptGate {
     }
     _settle(
       waiting,
-      _Outcome(PromptSettledBy.answer, choice: choice),
+      PromptOutcome(PromptSettledBy.answer, choice: choice),
       answeredBy: by,
     );
     return AnswerStatus.resolved;
@@ -379,8 +363,42 @@ final class LocalInteractions implements InteractionService, PromptGate {
     Map<String, String> answers, {
     required Principal by,
   }) async {
-    final waiting = _find(promptId);
+    final waiting = _question(promptId, answers, by);
     if (waiting == null) return AnswerStatus.alreadyResolved;
+    _finish(
+      waiting,
+      answers.isEmpty ? answers : {...waiting.given, ...answers},
+      by: by,
+    );
+    return AnswerStatus.resolved;
+  }
+
+  @override
+  Future<AnswerStatus> keepAnswers(
+    String promptId,
+    Map<String, String> answers, {
+    required Principal by,
+  }) async {
+    final waiting = _question(promptId, answers, by);
+    if (waiting == null) return AnswerStatus.alreadyResolved;
+    waiting.given.addAll(answers);
+    final questions = (waiting.prompt as ClarifyPrompt).questions;
+    if (questions.every((one) => waiting.given.containsKey(one.id))) {
+      _finish(waiting, waiting.given, by: by);
+    } else {
+      waiting.renew(_kernel.now, _patience);
+    }
+    return AnswerStatus.resolved;
+  }
+
+  /// The question [id] if it still waits and [by] may give these [answers].
+  WaitingPrompt? _question(
+    String id,
+    Map<String, String> answers,
+    Principal by,
+  ) {
+    final waiting = _find(id);
+    if (waiting == null) return null;
     final prompt = waiting.prompt;
     if (prompt is! ClarifyPrompt) {
       throw invalid('prompt_id', 'This prompt is an approval.');
@@ -399,40 +417,34 @@ final class LocalInteractions implements InteractionService, PromptGate {
     if (!ids.containsAll(answers.keys)) {
       throw invalid('answers', 'An answer belongs to no question.');
     }
-    _settle(
-      waiting,
-      _Outcome(PromptSettledBy.answer, answers: Map.unmodifiable(answers)),
-      answeredBy: by,
-    );
-    return AnswerStatus.resolved;
+    return waiting;
   }
+
+  void _finish(
+    WaitingPrompt waiting,
+    Map<String, String> answers, {
+    required Principal by,
+  }) => _settle(
+    waiting,
+    PromptOutcome(
+      PromptSettledBy.answer,
+      answers: Map.unmodifiable({
+        for (final MapEntry(:key, :value) in answers.entries)
+          if (_isAnswer(value)) key: value,
+      }),
+    ),
+    answeredBy: by,
+  );
+
+  /// Whether the user said something, and did not skip the question.
+  static bool _isAnswer(String answer) => answer.trim().isNotEmpty;
 
   /// Ends every wait, for the end of the runtime.
   void close() {
     for (final waiting in [..._open.values]) {
-      _settle(waiting, const _Outcome(PromptSettledBy.stop));
+      _settle(waiting, const PromptOutcome(PromptSettledBy.stop));
     }
     unawaited(_status?.cancel());
     _status = null;
   }
-}
-
-final class _Outcome {
-  const _Outcome(this.by, {this.choice, this.answers});
-
-  final PromptSettledBy by;
-  final ApprovalChoice? choice;
-  final Map<String, String>? answers;
-}
-
-final class _Waiting {
-  _Waiting(this.prompt);
-
-  final OpenPrompt prompt;
-  Principal get asker => prompt.origin!.asker;
-  final Completer<_Outcome> outcome = Completer();
-  Timer? deadline;
-  void Function()? removeCancel;
-  bool isOver = false;
-  bool hasNotice = false;
 }

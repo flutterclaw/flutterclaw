@@ -85,6 +85,17 @@ void addInteractionMethods(
         by: call.principal,
         mayAnswer: call.client.isAttached,
       ),
+    )
+    ..add(
+      'clarify.activity',
+      required: {'session_id': Param.text, 'request_id': Param.text},
+      isOrdered: false,
+      isAnsweredFirst: true,
+      handler: (call) => questions().renew(
+        call.attachedSession().id,
+        call.text('request_id'),
+        by: call.principal,
+      ),
     );
 }
 

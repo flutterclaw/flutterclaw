@@ -158,6 +158,17 @@ final class ClarifyPrompt extends OpenPrompt {
   });
 
   final List<ClarifyQuestion> questions;
+
+  ClarifyPrompt withDeadline(DateTime deadline) => ClarifyPrompt(
+    id: id,
+    sessionId: sessionId,
+    agentId: agentId,
+    generation: generation,
+    createdAt: createdAt,
+    questions: questions,
+    deadline: deadline,
+    origin: origin,
+  );
 }
 
 enum PromptSettledBy { answer, timeout, stop, policy }

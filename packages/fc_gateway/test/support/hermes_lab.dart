@@ -15,9 +15,16 @@ import 'hermes_schemas.dart';
 final class Lab {
   Lab._(this.phone);
 
-  static Future<Lab> open({JsonMap config = const {}}) async {
+  static Future<Lab> open({
+    JsonMap config = const {},
+    Clock clock = const SystemClock(),
+  }) async {
     final lab = Lab._(
-      await TestRuntime.open(tearDown: addTearDown, config: config),
+      await TestRuntime.open(
+        tearDown: addTearDown,
+        config: config,
+        clock: clock,
+      ),
     );
     lab._start();
     return lab;

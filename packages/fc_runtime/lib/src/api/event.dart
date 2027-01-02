@@ -407,6 +407,7 @@ final class PromptSettled extends RuntimeEvent {
     required this.by,
     this.choice,
     this.answeredBy,
+    this.isPartlyAnswered = false,
   });
 
   final OpenPrompt prompt;
@@ -415,6 +416,10 @@ final class PromptSettled extends RuntimeEvent {
 
   /// Label of the client that answered.
   final String? answeredBy;
+
+  /// Whether the time was over when only some of the questions had an answer.
+  /// These count.
+  final bool isPartlyAnswered;
 }
 
 enum TurnStatus { complete, interrupted, error }
