@@ -545,6 +545,11 @@ has the `problem` for the settings page. Words for a service the user picked go 
 `web.search_fallback` allows DuckDuckGo, and words for an own SearXNG server never do. When a site answers 401, 403, 429,
 451 or 503, `web_extract` says that the page may open in the browser, if the agent has one.
 
+`readPage` makes Markdown of the main part of a page. Menus, forms and boxes with a name such as `sidebar`, `share` or `comments`
+are left out, unless they hold the title, the article or more than half of the text. What a style hides is never shown; the
+result only says so when it is most of the page. The address of a link around a whole card stands at the heading of the card,
+each address stands once, and without what only counts visitors. A letter (`readLetter`) keeps all of its text and addresses.
+
 `send_message` also reacts to a message (`react`), corrects one (`edit`) and deletes one (`delete`). The
 model names a message by an id of ours: `m` and a number for what came in, ten characters of the
 delivery for what the agent sent. It hears them from the action `list` with a chat as target and from the

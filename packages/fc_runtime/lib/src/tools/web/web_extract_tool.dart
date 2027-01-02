@@ -23,6 +23,9 @@ final class WebExtractTool extends Tool
   /// Less than this is what a page says while its scripts have not run.
   static const int _fewChars = 200;
 
+  /// Less than this is hidden in many pages, such as menus that open.
+  static const int _muchHidden = 1000;
+
   final Kernel _kernel;
   final SafeHttp _http;
   final ResultShaper _shaper;
@@ -160,19 +163,32 @@ final class WebExtractTool extends Tool
         'URL: ${page.url}',
         if (page.title.isNotEmpty) 'Title: ${oneLine(page.title, 300)}',
       ].join('\n');
-      final hasFew = page.isHtml && page.text.length < _fewChars;
-      final canBrowse = hasFew && hasBrowser(_kernel, context);
+      final sizes = page.sizes;
+      final hasFew = sizes != null && page.text.length < _fewChars;
+      final hidesMuch =
+          sizes != null &&
+          sizes.hidden > _muchHidden &&
+          sizes.hidden > sizes.shown;
+      final canBrowse = (hasFew || hidesMuch) && hasBrowser(_kernel, context);
       if (page.text.isEmpty) {
+        final needsScripts =
+            hidesMuch || sizes == null || sizes.shown < _fewChars;
         return ToolResult.error(
-          '$heading\n\nThe page has no readable text. It probably needs '
-          'scripts.${canBrowse ? ' Open it with $browserTool, which runs them.' : ''}',
+          '$heading\n\n${needsScripts ? 'The page has no readable text. It '
+                    'probably needs scripts.' : 'The page shows only menus, '
+                    'forms or buttons, and no other text.'}'
+          '${canBrowse ? ' Open it with $browserTool, which ${needsScripts ? 'runs' : 'can use'} them.' : ''}',
         );
       }
       return ToolResult(
         text: [
           heading,
           _shortened(page, index, limit, context),
-          if (canBrowse)
+          if (hidesMuch)
+            '[More text of this page is hidden than shown, perhaps until its '
+                'scripts run.'
+                '${canBrowse ? ' Open it with $browserTool to see what it shows then.' : ''}]'
+          else if (canBrowse)
             '[This is little text. If the page needs scripts to show the rest, '
                 'open it with $browserTool.]',
         ].join('\n\n'),

@@ -9,6 +9,7 @@ import '../killable_work.dart';
 import '../net/safe_http.dart';
 import '../pipeline/json_limits.dart';
 import '../tool_failure.dart';
+import 'html_noise.dart';
 import 'html_text.dart';
 
 /// The [ToolFailure.problem] of a page that the site does not give to a program,
@@ -22,7 +23,7 @@ final class FetchedPage {
     required this.title,
     required this.text,
     this.wasCut = false,
-    this.isHtml = false,
+    this.sizes,
   });
 
   /// After redirects.
@@ -33,8 +34,8 @@ final class FetchedPage {
   /// The page was larger than the download limit.
   final bool wasCut;
 
-  /// Scripts may show more than what is in [text].
-  final bool isHtml;
+  /// Only of HTML, where scripts may show more than what is in [text].
+  final PageSizes? sizes;
 }
 
 /// Reads an address written by the model. A missing scheme means HTTPS.
@@ -97,9 +98,9 @@ const Map<String, String> pageHeaders = {
 /// What sites answer that look for a person, or for a login.
 const Set<int> _blocking = {401, 403, 429, 451, 503};
 
-/// The version of what [pageOf] makes of a page. It rises whenever the same page
-/// gets another text, because routines compare that text with the one they saw
-/// last.
+/// The version of what [pageOf] makes of a page. It rises with a release in which
+/// the same page gets another text, because routines compare that text with the
+/// one they saw last.
 const int pageReader = 1;
 
 /// The readable text of [response].
@@ -151,7 +152,7 @@ Future<FetchedPage> pageOf(
       title: page.title,
       text: page.markdown,
       wasCut: wasCut,
-      isHtml: true,
+      sizes: page.sizes,
     );
   }
   return FetchedPage(

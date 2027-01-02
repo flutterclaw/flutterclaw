@@ -131,6 +131,22 @@ void main() {
       );
     });
 
+    test('with very many empty links is read quickly', () {
+      final links = [
+        for (var i = 0; i < 8000; i++)
+          '<a href="/$i" aria-label="Open $i"></a>',
+      ].join();
+      final heading = '<h2>${'word ' * 20000}</h2>';
+      takesNoTime(() {
+        expect(
+          markdown('<div>$links$heading</div>'),
+          contains('[Open 7999](https://example.com/7999)'),
+        );
+        markdown('<div>$links${'<h2>a</h2>' * 8000}</div>');
+        markdown('${'<div class=related>' * 190}$links');
+      });
+    });
+
     test('with one very wide row stays small', () {
       final wide = '<tr>${'<td>a' * 3000}</tr>';
       final text = markdown('<table>$wide${'<tr><td>b</td></tr>' * 3000}');

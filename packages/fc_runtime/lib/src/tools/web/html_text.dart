@@ -2,13 +2,20 @@ import 'package:html/dom.dart';
 import 'package:html/parser.dart' as html;
 
 import '../text_window.dart';
+import 'html_links.dart';
+import 'html_noise.dart';
 
 /// The readable part of a web page.
 final class PageText {
-  const PageText({required this.title, required this.markdown});
+  const PageText({
+    required this.title,
+    required this.markdown,
+    this.sizes = (shown: 0, hidden: 0),
+  });
 
   final String title;
   final String markdown;
+  final PageSizes sizes;
 }
 
 /// A page and the address it came from.
@@ -31,7 +38,7 @@ PageText readLetter(PageSource source) => _readHtml(source, isLetter: true);
 /// is nothing.
 Element? visibleLetter(String source) {
   final body = html.parse(_withoutPiledFormatting(source)).body;
-  if (body != null) _removeNoise(body, isLetter: true);
+  if (body != null) removeNoise(body, isLetter: true);
   return body;
 }
 
@@ -48,16 +55,19 @@ PageText _readHtml(PageSource source, {required bool isLetter}) {
   final resolved = declared == null
       ? base
       : (Uri.tryParse(declared) == null ? base : base.resolve(declared));
+  PageLinks linksOf(Element element) => isLetter
+      ? PageLinks.ofLetter(resolved)
+      : PageLinks.ofPage(element, resolved);
   final body = document.body;
-  if (body == null) return PageText(title: _flat(title), markdown: '');
-  _removeNoise(body, isLetter: isLetter);
+  if (body == null) return PageText(title: flat(title), markdown: '');
+  final sizes = removeNoise(body, isLetter: isLetter);
   final main = isLetter ? body : _mainOf(body);
-  var markdown = _Writer(resolved).write(main);
+  var markdown = _Writer(linksOf(main)).write(main);
   if (markdown.length < 200 && main != body) {
     // The guess was wrong. Rather too much than nothing.
-    markdown = _Writer(resolved).write(body);
+    markdown = _Writer(linksOf(body)).write(body);
   }
-  return PageText(title: _flat(title), markdown: markdown);
+  return PageText(title: flat(title), markdown: markdown, sizes: sizes);
 }
 
 /// Formatting that is not closed goes on in every following paragraph, so a
@@ -95,68 +105,12 @@ final RegExp _formattingTag = RegExp(
   caseSensitive: false,
 );
 
-const Set<String> _noise = {
-  'script', 'style', 'noscript', 'template', 'svg', 'canvas', 'iframe', //
-  'object', 'embed', 'form', 'button', 'input', 'select', 'textarea', 'nav',
-  'footer', 'aside', 'dialog', 'link', 'meta', 'audio', 'video',
-};
-
-final RegExp _hiddenStyle = RegExp(
-  r'display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0(?![.\d]*[1-9])'
-  r'|opacity\s*:\s*0(?![.\d]*[1-9])',
-  caseSensitive: false,
-);
-final RegExp _noiseName = RegExp(
-  r'(?:^|[\s_-])(?:cookie|consent|newsletter|breadcrumb|sidebar|share|social|'
-  r'advert|promo|related|comments?)(?:$|[\s_-])',
-  caseSensitive: false,
-);
-
-/// Elements deeper than this are dropped. Real pages stay far below, and the
-/// functions here call themselves for every level.
-const int _maxDepth = 200;
-
 /// Lists and quotes repeat their indentation on every line and at every level,
 /// so what they hold needs a limit.
 const int _maxBlockLength = 2000000;
 
 /// Tables with more columns are not filled up to the same width.
 const int _maxFilledColumns = 50;
-
-/// What belongs to a page and not to a letter.
-const Set<String> _pageParts = {'nav', 'footer', 'aside', 'form', 'button'};
-
-void _removeNoise(Element root, {required bool isLetter}) {
-  final doomed = <Element>[];
-  final open = [(root, 0)];
-  while (open.isNotEmpty) {
-    final (element, depth) = open.removeLast();
-    for (final child in element.children) {
-      final attributes = child.attributes;
-      final names = '${attributes['class'] ?? ''} ${attributes['id'] ?? ''}';
-      final isNoise =
-          depth > _maxDepth ||
-          (_noise.contains(child.localName) &&
-              !(isLetter && _pageParts.contains(child.localName))) ||
-          attributes.containsKey('hidden') ||
-          attributes['aria-hidden'] == 'true' ||
-          _hiddenStyle.hasMatch(attributes['style'] ?? '') ||
-          (!isLetter &&
-              _noiseName.hasMatch(names) &&
-              child.localName != 'article' &&
-              child.localName != 'main' &&
-              child.localName != 'body');
-      if (isNoise) {
-        doomed.add(child);
-      } else {
-        open.add((child, depth + 1));
-      }
-    }
-  }
-  for (final element in doomed) {
-    element.remove();
-  }
-}
 
 /// The element that holds the article: marked as such, or the one whose own
 /// paragraphs have the most text that is not in links.
@@ -202,12 +156,10 @@ Element _mainOf(Element body) {
   return winner.text.trim().length * 3 < total ? body : winner;
 }
 
-String _flat(String text) => text.replaceAll(RegExp(r'\s+'), ' ').trim();
-
 final class _Writer {
-  _Writer(this._base);
+  _Writer(this._links);
 
-  final Uri _base;
+  final PageLinks _links;
 
   String write(Element element) => _block(element, 0)
       .replaceAll(RegExp(r'(?<![ \t])[ \t]+\n'), '\n')
@@ -217,7 +169,7 @@ final class _Writer {
   /// Children as blocks separated by blank lines; text between them forms
   /// paragraphs.
   String _block(Element element, int depth) {
-    if (depth > _maxDepth) return '';
+    if (depth > maxPageDepth) return '';
     final out = StringBuffer();
     final line = StringBuffer();
     void endLine() {
@@ -253,7 +205,7 @@ final class _Writer {
   String _blockElement(Element element, int depth) {
     switch (element.localName) {
       case 'h1' || 'h2' || 'h3' || 'h4' || 'h5' || 'h6':
-        final text = _flat(_inlineChildren(element, depth));
+        final text = flat(_inlineChildren(element, depth));
         final level = int.parse(element.localName!.substring(1));
         return text.isEmpty ? '' : '${'#' * level} $text';
       case 'hr':
@@ -274,6 +226,8 @@ final class _Writer {
         return _list(element, depth);
       case 'table':
         return _table(element, depth);
+      case 'a':
+        return withAddress(_block(element, depth), _links.addressOf(element));
       default:
         return _block(element, depth);
     }
@@ -313,7 +267,7 @@ final class _Writer {
           [
             for (final cell in row.children)
               if (cell.localName == 'td' || cell.localName == 'th')
-                _flat(_inlineChildren(cell, depth + 1)).replaceAll('|', r'\|'),
+                flat(_inlineChildren(cell, depth + 1)).replaceAll('|', r'\|'),
           ],
     ].where((row) => row.any((cell) => cell.isNotEmpty)).toList();
     if (rows.isEmpty) return '';
@@ -344,29 +298,31 @@ final class _Writer {
       [for (final node in element.nodes) _inline(node, depth + 1)].join();
 
   String _inline(Node node, int depth) {
-    if (depth > _maxDepth) return '';
+    if (depth > maxPageDepth) return '';
     if (node is Text) return node.data.replaceAll(RegExp(r'\s+'), ' ');
     if (node is! Element) return '';
     switch (node.localName) {
       case 'br':
         return '\n';
       case 'img':
-        final alt = _flat(node.attributes['alt'] ?? '');
+        final alt = flat(node.attributes['alt'] ?? '');
         return alt.isEmpty ? '' : '[IMAGE: $alt]';
       case 'code' || 'kbd' || 'samp':
-        final code = _flat(node.text);
+        final code = flat(node.text);
         return code.isEmpty ? '' : '`$code`';
       case 'strong' || 'b':
         return _marked(_inlineChildren(node, depth), '**');
       case 'em' || 'i':
         return _marked(_inlineChildren(node, depth), '*');
       case 'a':
-        final text = _flat(_inlineChildren(node, depth));
-        final url = _link(node.attributes['href']);
+        final text = flat(_inlineChildren(node, depth));
+        final url = _links.addressOf(node);
         if (text.isEmpty) return '';
         return url == null || url == text ? text : '[$text]($url)';
       default:
-        return _inlineChildren(node, depth);
+        final text = _inlineChildren(node, depth);
+        // What stands below each other is not one word.
+        return _blocks.contains(node.localName) ? ' $text ' : text;
     }
   }
 
@@ -376,17 +332,5 @@ final class _Writer {
     final before = text.startsWith(RegExp(r'\s')) ? ' ' : '';
     final after = text.endsWith(' ') ? ' ' : '';
     return '$before$mark$inner$mark$after';
-  }
-
-  /// The absolute address of a link, or null when it leads nowhere useful.
-  String? _link(String? href) {
-    final text = href?.trim() ?? '';
-    if (text.isEmpty || text.startsWith('#')) return null;
-    final relative = Uri.tryParse(text);
-    if (relative == null) return null;
-    final url = _base.resolveUri(relative);
-    return url.isScheme('http') || url.isScheme('https')
-        ? url.toString().replaceAll(')', '%29')
-        : null;
   }
 }
