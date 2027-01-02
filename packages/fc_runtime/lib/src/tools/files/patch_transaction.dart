@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:fc_core/fc_core.dart' show Phrases;
+import 'package:path/path.dart' as p;
 
 import '../../api/tool.dart';
 import '../policy/session_state.dart';
@@ -66,14 +67,25 @@ final class PatchTransaction {
   }
 
   /// Refuses plans that end with text under the name of another kind of file.
+  /// Not for one that is only put elsewhere: banks name tables of text `.xls`,
+  /// and Excel opens them.
   void _checkNames() {
     for (final MapEntry(key: resolved, value: file) in _planned.entries) {
-      if (file == null) continue;
+      if (file == null || _isOnlyMoved(resolved, file)) continue;
       if (whyNotAsText(_files.relative(resolved), file.text)
           case final reason?) {
         throw ToolFailure(reason);
       }
     }
+  }
+
+  bool _isOnlyMoved(String resolved, TextFile file) {
+    final before = _original[resolved];
+    final from = _cameFrom[resolved];
+    return before != null &&
+        from != null &&
+        p.posix.extension(from) == p.posix.extension(resolved) &&
+        isSameContent(before, file.encode());
   }
 
   Uint8List? _load(String resolved) => _original.putIfAbsent(

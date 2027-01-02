@@ -129,6 +129,18 @@ void main() {
     expect(fixture.file('old/letter.docx').readAsBytesSync(), _letter);
   });
 
+  test('a table of text with the name of a workbook can be moved', () async {
+    // So some banks hand out their statements.
+    fixture.put('statement.xls', 'Date\tAmount\n2026-03-09\t12.50\n');
+    final result = await call('patch', {
+      'patch':
+          '*** Begin Patch\n*** Move File: statement.xls -> bank/march.xls\n'
+          '*** End Patch',
+    });
+    expect(result.isError, isFalse, reason: result.text);
+    expect(fixture.file('bank/march.xls').existsSync(), isTrue);
+  });
+
   test('a picture is not said to be unread', () async {
     fixture.file('photo').writeAsBytesSync([
       ...base64.decode('iVBORw0KGgo='),
