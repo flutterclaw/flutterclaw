@@ -13,6 +13,7 @@ import 'history.dart';
 import 'lease_keeper.dart';
 import 'local_time.dart';
 import 'memory_keeper.dart';
+import 'refused_turns.dart';
 import 'small_window.dart';
 import 'summary_commit.dart';
 import 'summary_text.dart';
@@ -138,13 +139,14 @@ final class Compactor {
       turn.feed.clearWaiting();
       return saved > 0;
     }
+    final replaced = _replacedBy(plan);
     final memory = _memory.start(
       turn.session,
-      replaced: _worthKeeping(plan, turn.models.first),
+      replaced: _worthKeeping(replaced, turn.models.first),
       models: turn.models,
       cancel: turn.cancel,
     );
-    final source = SummarySource(plan.replaced, today: today(_kernel));
+    final source = SummarySource(replaced, today: today(_kernel));
     String summary;
     var isCrude = false;
     try {
@@ -193,10 +195,13 @@ final class Compactor {
 
   /// What is looked through for the memory. The question alone is too long for a
   /// small model.
-  List<HistoryRow> _worthKeeping(CompactionPlan plan, ModelRef? model) =>
+  List<HistoryRow> _worthKeeping(List<HistoryRow> replaced, ModelRef? model) =>
       model != null && isSmallModel(_kernel.models.info(model))
       ? const []
-      : plan.replaced;
+      : replaced;
+
+  static List<HistoryRow> _replacedBy(CompactionPlan plan) =>
+      withoutRefused(plan.replaced, history: [...plan.replaced, ...plan.kept]);
 
   /// Shows it the way the memory tool is shown when the model of the
   /// conversation uses it.
@@ -296,9 +301,10 @@ final class Compactor {
       return receipt;
     }
     await lease.take(cancel);
+    final replaced = _replacedBy(plan);
     final memory = _memory.start(
       session,
-      replaced: _worthKeeping(plan, models.firstOrNull),
+      replaced: _worthKeeping(replaced, models.firstOrNull),
       models: models,
       cancel: cancel,
     );
@@ -307,7 +313,7 @@ final class Compactor {
       summary = await _writer.write(
         sessionId: session.id,
         source: SummarySource(
-          plan.replaced,
+          replaced,
           today: today(_kernel),
           focus: change.focus,
         ),

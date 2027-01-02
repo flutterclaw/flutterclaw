@@ -94,9 +94,10 @@ final class AnswerRows {
     if (answer != null) turn.announceUsage(answer, isStored: false);
   }
 
-  /// Keeps the start of an answer that the user turned away from, for people
-  /// only, and hands over their note.
-  void redirect(CallCut result) {
+  /// Keeps the start of an answer that does not go on, for people only, because
+  /// the user turned away from it or the provider stopped it. Hands over what
+  /// the user wrote meanwhile.
+  void setAside(CallResult result) {
     final turn = _turn;
     final text = turn.shown + result.text;
     final hasText = text.trim().isNotEmpty;

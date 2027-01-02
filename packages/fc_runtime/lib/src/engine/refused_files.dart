@@ -5,6 +5,7 @@ import '../attachments/attachment_place.dart';
 import '../attachments/file_notes.dart';
 import '../store/message_store.dart';
 import 'history.dart';
+import 'refused_turns.dart';
 import 'turn.dart';
 
 final Logger _log = Logger('fc.engine');
@@ -94,7 +95,7 @@ final class RefusedFiles {
   List<({HistoryRow row, int index, bool isNew})> _sent(Set<String>? kinds) {
     final kernel = _turn.kernel;
     final model = kernel.models.info(_turn.models.first);
-    final rows = kernel.store.messages.history(_turn.sessionId);
+    final rows = withoutLeftOut(kernel.store.messages.history(_turn.sessionId));
     final lastAnswer = lastAnswerIn(rows);
     return [
       for (final (at, row) in rows.indexed.toList().reversed)

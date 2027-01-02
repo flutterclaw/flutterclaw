@@ -6,6 +6,7 @@ import '../attachments/file_notes.dart';
 import '../attachments/picture_copies.dart';
 import '../store/message_store.dart';
 import 'history.dart';
+import 'refused_turns.dart';
 import 'turn.dart';
 
 final Logger _log = Logger('fc.engine');
@@ -137,8 +138,9 @@ final class TurnPictures {
   /// The pictures of the next request, oldest first.
   List<_Sent> get _sent {
     final model = _model;
+    final history = _turn.kernel.store.messages.history(_turn.sessionId);
     return [
-      for (final row in _turn.kernel.store.messages.history(_turn.sessionId))
+      for (final row in withoutLeftOut(history))
         if (row.sendsMedia)
           for (final (index, file) in row.message.media.indexed)
             if (file.isImage && isSentTo(model, file))

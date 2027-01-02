@@ -155,6 +155,15 @@ abstract final class Nudge {
       '[System: The user wants you to go on with an earlier request of theirs '
       'that was cut off when the app was closed: "$request". Look at what had '
       'been done for it before you do anything a second time.]';
+
+  /// In place of a request that the provider refused because of its content.
+  /// [tools] were used for it.
+  static String refusedRequest(List<String> tools) =>
+      '[System: An earlier request was refused by the content rules of the AI '
+      'provider and is left out here.'
+      '${tools.isEmpty ? '' : ' These tools had been used for it, and what '
+                'they did stays done: ${tools.join(', ')}.'} '
+      'Do not come back to it on your own.]';
 }
 
 /// Results of calls that did not run, or not to the end.

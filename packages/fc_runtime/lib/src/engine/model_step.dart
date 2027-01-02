@@ -13,6 +13,7 @@ import 'empty_answers.dart';
 import 'history.dart';
 import 'model_call.dart';
 import 'refused_files.dart';
+import 'request_repair.dart';
 import 'silence.dart';
 import 'step.dart';
 import 'texts.dart';
@@ -34,6 +35,7 @@ final class ModelStep {
   final Compactor _compactor;
   late final AnswerRows _rows = AnswerRows(_turn);
   late final RefusedFiles _files = RefusedFiles(_turn);
+  late final RequestRepair _repair = RequestRepair(_turn, _files);
   late final EmptyAnswers _empty = EmptyAnswers(_turn, _rows, _compactor);
   late final TurnPictures _pictures = TurnPictures(_turn);
 
@@ -42,8 +44,6 @@ final class ModelStep {
   int _unreadableAnswers = 0;
   int _announcements = 0;
   bool _isNudgedForCall = false;
-  bool _hasOmittedMedia = false;
-  bool _hasDroppedReplay = false;
   bool _isLastCall = false;
 
   Future<Step> run() async {
@@ -125,7 +125,7 @@ final class ModelStep {
     }
     if (_turn.isRedirected) {
       _turn.isRedirected = false;
-      _rows.redirect(result);
+      _rows.setAside(result);
     } else if (result.text.isNotEmpty) {
       // The system put us to sleep. That is nobody's fault, so it does not
       // count towards the continuations.
@@ -144,6 +144,9 @@ final class ModelStep {
     final turn = _turn;
     turn.modelCalls++;
     final failure = result.error.failure;
+    if (failure == LlmFailure.contentPolicy && _repair.leaveOutRefused()) {
+      return _againWithoutRefused(result);
+    }
     if (result.came.isNotEmpty) {
       if (_isTransient(failure) && _continuations < _maxContinuations) {
         _continuations++;
@@ -171,9 +174,9 @@ final class ModelStep {
           when _freshStart(await _pictures.copyOriginals(isAboutOne: true)) ||
               _freshStart(await _pictures.copySmaller()) ||
               _freshStart(_pictures.leaveOut(isAboutOne: true)):
-      case LlmFailure.imageCorrupt when _omitMedia():
+      case LlmFailure.imageCorrupt when _repair.omitMedia():
       case LlmFailure.imageRefused
-          when _omitRefusedPictures() || _files.leaveOut():
+          when _repair.omitPictures() || _files.leaveOut():
       case LlmFailure.contextOverflow || LlmFailure.payloadTooLarge
           when await _compactor.makeRoom(_turn):
       case LlmFailure.contextOverflow || LlmFailure.payloadTooLarge
@@ -183,12 +186,11 @@ final class ModelStep {
       // A refusal in words we do not know. Left in, the pictures would make
       // every later message of the chat fail as well. They come first: without
       // its thoughts the model would work worse for nothing.
-      case LlmFailure.formatError
-          when _aboutPictures.hasMatch(message) && _omitRefusedPictures():
+      case LlmFailure.formatError when _repair.omitPicturesNamedIn(message):
       // A history that is refused once is refused for ever. The state of the
       // provider is all in it that can be left out without a loss for the user.
       case LlmFailure.replayInvalid || LlmFailure.formatError
-          when _dropReplay():
+          when _repair.dropReplay():
       case LlmFailure.formatError when _files.leaveOut(onlyNew: true):
         turn.modelCalls--;
         return const StepAgain();
@@ -209,42 +211,11 @@ final class ModelStep {
     _ => false,
   };
 
-  bool _omitMedia() {
-    if (_hasOmittedMedia) return false;
-    _hasOmittedMedia = true;
-    return omitMedia(_turn.kernel.store, _turn.sessionId);
-  }
-
   /// Files that were left out on trial come back when the request [hasChanged]
   /// in another way.
   bool _freshStart(bool hasChanged) {
     if (hasChanged) _files.bringBack();
     return hasChanged;
-  }
-
-  static final RegExp _aboutPictures = RegExp(
-    r'\b(?:images?|image_url|pictures?|vision|multimodal|media)\b',
-    caseSensitive: false,
-  );
-
-  bool _omitRefusedPictures() {
-    final hadAny = omitRefusedPictures(_turn.kernel.store, _turn.sessionId);
-    if (hadAny) {
-      _log.info('The model refused pictures, so they are left out');
-      _files.bringBack();
-    }
-    return hadAny;
-  }
-
-  bool _dropReplay() {
-    if (_hasDroppedReplay) return false;
-    _hasDroppedReplay = true;
-    final hadAny = dropReplay(_turn.kernel.store, _turn.sessionId);
-    if (hadAny) {
-      _log.warning('The state of earlier answers was refused');
-      _files.bringBack();
-    }
-    return hadAny;
   }
 
   Future<Step> _done(CallDone result) async {
@@ -318,11 +289,18 @@ final class ModelStep {
   );
 
   /// The provider stopped the answer because of its content.
-  Never _refused(CallDone result) => _endWith(
-    result,
-    LlmFailure.contentPolicy,
-    'The provider stopped the answer because of its content rules.',
-  );
+  Step _refused(CallDone result) {
+    if (_repair.leaveOutRefused()) {
+      _turn.kernel.store.transaction(() => _turn.book(result.answer));
+      _turn.announceUsage(result.answer, isStored: false);
+      return _againWithoutRefused(result);
+    }
+    _endWith(
+      result,
+      LlmFailure.contentPolicy,
+      'The provider stopped the answer because of its content rules.',
+    );
+  }
 
   /// The model only repeats itself. Asked to go on, it would repeat itself
   /// further, and another model cannot take back what was shown.
@@ -357,6 +335,13 @@ final class ModelStep {
         model: answer.model.model,
       ),
     );
+  }
+
+  /// The provider may have minded an earlier request and not this one. What it
+  /// had said so far is for people only.
+  Step _againWithoutRefused(CallResult result) {
+    if (result.text.isNotEmpty) _rows.setAside(result);
+    return const StepAgain();
   }
 
   /// After the limit of calls was reached, only text counts.

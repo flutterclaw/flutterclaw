@@ -3,6 +3,7 @@ import 'package:fc_llm/fc_llm.dart';
 import '../attachments/file_notes.dart';
 import '../store/message_store.dart';
 import '../store/state_store.dart';
+import 'refused_turns.dart';
 import 'texts.dart';
 
 /// Turns stored rows into the messages of a request.
@@ -17,13 +18,14 @@ import 'texts.dart';
 ///
 /// [files] replaces those of the messages with these ids for this request only.
 List<LlmMessage> buildMessages(
-  List<HistoryRow> rows,
+  List<HistoryRow> history,
   ModelInfo model, {
   Map<int, List<MediaPart>> files = const {},
 }) {
   List<MediaPart> filesOf(HistoryRow? row) => row == null || !row.sendsMedia
       ? const []
       : files[row.message.id] ?? row.message.media;
+  final rows = withoutLeftOut(history);
   final results = _ToolResults(rows);
   final messages = <LlmMessage>[];
   for (final (index, row) in rows.indexed) {
@@ -163,7 +165,7 @@ bool _isSent(MediaPart part) => isSentAsMedia(part) && part.refusal == null;
 
 /// Replaces the pictures and files the model would get by a line about them.
 /// Returns whether there were any.
-bool omitMedia(StateStore store, String sessionId) {
+bool omitAllMedia(StateStore store, String sessionId) {
   final rows = [
     for (final row in store.messages.history(sessionId))
       if (row.sendsMedia && row.message.media.any(_isSent)) row.message.id,
@@ -218,7 +220,7 @@ bool omitOldScreens(StateStore store, String sessionId, String toolName) {
 
 /// Forgets the provider's own data about earlier answers, for a provider that
 /// does not accept it any more. Returns whether there was any.
-bool dropReplay(StateStore store, String sessionId) {
+bool forgetReplayOf(StateStore store, String sessionId) {
   final rows = [
     for (final row in store.messages.history(sessionId))
       if (row.replay != null) row.message.id,
