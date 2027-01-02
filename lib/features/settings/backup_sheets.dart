@@ -37,7 +37,11 @@ Future<void> showBackupSheet(
           context.words.percent(done),
         ),
       ),
-      TransferDone(:final path) => _BackupReady(path: path, outside: outside),
+      TransferDone(:final path, :final hasDamagedChats) => _BackupReady(
+        path: path,
+        hasDamagedChats: hasDamagedChats,
+        outside: outside,
+      ),
     },
   ),
 );
@@ -111,9 +115,14 @@ class _BackupFormState extends State<_BackupForm> {
 }
 
 class _BackupReady extends StatefulWidget {
-  const _BackupReady({required this.path, required this.outside});
+  const _BackupReady({
+    required this.path,
+    required this.hasDamagedChats,
+    required this.outside,
+  });
 
   final String? path;
+  final bool hasDamagedChats;
   final Outside outside;
 
   @override
@@ -128,11 +137,18 @@ class _BackupReadyState extends State<_BackupReady> with Acting {
     final words = context.words;
     return TransferBody(
       children: [
-        FcEmpty(
-          icon: FcIcon.done,
-          title: words.settingsStorageBackupReady,
-          text: words.settingsStorageBackupKeep,
-        ),
+        if (widget.hasDamagedChats)
+          FcEmpty(
+            icon: FcIcon.warning,
+            title: words.settingsStorageBackupDamaged,
+            text: words.settingsStorageBackupDamagedText,
+          )
+        else
+          FcEmpty(
+            icon: FcIcon.done,
+            title: words.settingsStorageBackupReady,
+            text: words.settingsStorageBackupKeep,
+          ),
         if (widget.path != null) ...[
           Builder(
             builder: (button) => FcButton(

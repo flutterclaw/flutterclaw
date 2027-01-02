@@ -614,6 +614,14 @@
   },
   "settingsStorageBackupReady": "Your backup is ready",
   "settingsStorageBackupKeep": "Keep it somewhere safe, away from this phone.",
+  "settingsStorageBackupDamaged": "Backup without your chats",
+  "@settingsStorageBackupDamaged": {
+    "description": "Title, in place of “Your backup is ready”: the backup was made, but the chats on this phone are damaged"
+  },
+  "settingsStorageBackupDamagedText": "The file with your chats and routines is damaged, so a restored phone begins without them. Your agents, memory and files are complete. The damaged file is in the backup too, also with chats that you deleted: somebody who knows databases may get chats out of it. Don’t erase this phone before you have what you need.",
+  "@settingsStorageBackupDamagedText": {
+    "description": "Shown after a backup was made while the chats on this phone are damaged"
+  },
   "settingsStorageShare": "Share",
   "settingsStorageSave": "Save to a file",
   "settingsStorageSaved": "Backup saved",

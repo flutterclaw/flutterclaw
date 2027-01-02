@@ -191,6 +191,8 @@ class _StoragePageState extends ConsumerState<StoragePage> with Acting {
         subtitle: switch (state) {
           TransferIdle() => null,
           TransferRunning(done: final part) => running(words.percent(part)),
+          TransferDone(hasDamagedChats: true) =>
+            words.settingsStorageBackupDamaged,
           TransferDone() => done,
           TransferFailed(:final trouble) => words.trouble(trouble),
         },

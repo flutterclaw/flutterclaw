@@ -8,6 +8,7 @@ import 'package:fc_runtime/src/store/message_store.dart';
 import 'package:fc_runtime/src/store/schema.dart';
 import 'package:fc_runtime/src/store/state_store.dart';
 import 'package:fc_runtime/src/store/stored_replay.dart';
+import 'package:fc_runtime/testing.dart' show damagePageOf;
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 
@@ -36,6 +37,23 @@ void main() {
       expect(text, contains('stars'));
       expect(text, isNot(contains('secret-0001')));
     }
+  });
+
+  test('a damaged database is copied with its damage', () async {
+    final home = Directory.systemTemp.createTempSync('fc_damage_');
+    addTearDown(() => home.deleteSync(recursive: true));
+    StateStore.open(home.path).close();
+    // Where the copy says that it is one.
+    damagePageOf('state_meta', '${home.path}/state.db');
+    final file = StateStore.open(home.path);
+    final copy = '${home.path}/copy.db';
+    await file.copyTo(copy).drain<void>();
+    file.close();
+    expect(isSoundDatabase(copy), isFalse);
+
+    final aside = replaceDamagedCopy(copy);
+    expect(isSoundDatabase(aside), isFalse);
+    expect(isSoundDatabase(copy), isTrue);
   });
 
   SessionRecord newSession(

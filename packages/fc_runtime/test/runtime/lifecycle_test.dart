@@ -6,7 +6,6 @@ import 'package:fc_runtime/src/local_runtime.dart' show kernelOf;
 import 'package:fc_runtime/testing.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 
 Matcher refusedWith(RefusalReason reason) => throwsA(
@@ -37,23 +36,6 @@ String? _targetOf(Link link) {
   } on FileSystemException {
     return null; // The handle that listed the directory.
   }
-}
-
-/// Overwrites the first page of a table or an index, as failing flash memory
-/// may do.
-void damagePageOf(String name, String path) {
-  final db = sqlite3.open(path);
-  final page =
-      db.select('SELECT rootpage FROM sqlite_master WHERE name = ?', [
-            name,
-          ]).single['rootpage']!
-          as int;
-  final size = db.select('PRAGMA page_size').single.columnAt(0) as int;
-  db.close();
-  File(path).openSync(mode: FileMode.append)
-    ..setPositionSync((page - 1) * size)
-    ..writeFromSync(List.filled(size, 0xAA))
-    ..closeSync();
 }
 
 void main() {

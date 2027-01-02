@@ -304,7 +304,8 @@ final class StateDb {
   /// Copies the database to the new file [path] while it stays in use. What is
   /// written meanwhile gets into the copy, and the copy says that it is one,
   /// with [copyMark]. Cancelling the stream or closing the
-  /// database ends it; the file is then worthless.
+  /// database ends it; the file is then worthless. Damage is copied without an
+  /// error: [isSoundDatabase] finds it.
   Stream<double> copyTo(String path) async* {
     final target = sqlite3.open(path);
     try {
@@ -316,6 +317,9 @@ final class StateDb {
       );
       // One file is easier to handle than one with a log.
       target.execute('PRAGMA journal_mode = DELETE');
+    } on SqliteException catch (error) {
+      // Every page is there. What can still be read of it is worth keeping.
+      if (!isDamage(error)) rethrow;
     } finally {
       target.close();
     }

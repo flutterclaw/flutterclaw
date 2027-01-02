@@ -63,6 +63,7 @@ export 'src/services/cron/trigger_text.dart' show describeTrigger, shownPage;
 export 'src/services/memory/memory_text.dart' show memorySize;
 export 'src/services/models/consent.dart' show consentFor;
 export 'src/services/shared/trash_notes.dart';
+export 'src/store/copied_database.dart';
 export 'src/store/state_db.dart' show isSoundDatabase;
 export 'src/tools/files/workspace_path.dart';
 export 'src/tools/net/address_guard.dart';

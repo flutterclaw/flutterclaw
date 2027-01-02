@@ -6,6 +6,7 @@ import 'package:fc_daemon/fc_daemon.dart' show LocalNode;
 // The limit of the database is nobody's business but that of a test.
 // ignore: implementation_imports
 import 'package:fc_runtime/src/local_runtime.dart' show kernelOf;
+import 'package:fc_runtime/testing.dart' show damagePageOf;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/local/node/old_key.dart' show oldKeyName;
 import 'package:flutterclaw/local/node/storage/tar.dart';
@@ -237,6 +238,32 @@ void main() {
       ]);
       expect(results.map((step) => step.done), [1, 1]);
       expect(File(results.last.path!).existsSync(), isTrue);
+    });
+
+    test('of damaged chats says so, and brings back the rest', () async {
+      final test = await _usedPhone();
+      await test.close();
+      // No start reads it, so nobody has met the damage yet.
+      damagePageOf('messages_turn', '${test.files.home}/state.db');
+      await test.open();
+      expect(await _chats(test), 1);
+      for (final password in [null, 'ortlich']) {
+        final last = await test.now.storage.backUp(password: password).last;
+        expect(last.hasDamagedChats, isTrue);
+        expect(_beside(test, 'snapshot').existsSync(), isFalse);
+
+        final other = await TestPhone.start();
+        await other.now.storage
+            .bringBack(last.path!, password: password)
+            .drain<void>();
+        expect(other.now.agents.all.value, hasLength(2));
+        expect(await _chats(other), 0);
+        final aside = other.now.storage.data.value.damagedCopy!;
+        final old = latin1.decode(File(aside.path).readAsBytesSync());
+        expect(old, contains('Remember the milk'));
+      }
+      // The chats are where they were.
+      expect(await _chats(test), 1);
     });
 
     test('that is none is refused', () async {

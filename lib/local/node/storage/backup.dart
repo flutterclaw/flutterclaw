@@ -4,7 +4,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:fc_core/fc_core.dart';
-import 'package:fc_runtime/fc_runtime.dart' show isSoundDatabase;
+import 'package:fc_runtime/fc_runtime.dart'
+    show isSoundDatabase, replaceDamagedCopy;
 import 'package:path/path.dart' as p;
 
 import '../../api/storage.dart';
@@ -36,7 +37,17 @@ const String _skillCopies = '.skills';
 /// Earlier backups have it beside the database, with what was stored last.
 const String _databaseLog = 'state.db-wal';
 
+/// A database that was damaged when the backup was made, as the runtime calls
+/// one that it has set aside.
+final RegExp _damagedDatabase = RegExp(r'^state\.db\.damaged-\d{1,15}$');
+
+/// The part of the progress that is over when the packing begins.
+const double _prepared = 0.1;
+
 /// Writes the backup. [PhoneFiles.snapshot] has a complete copy of the database.
+/// A damaged one could not be restored. Then the backup has an empty one in its
+/// place, which is what the runtime starts with after such damage, and the
+/// damaged one beside it.
 ///
 /// The file gets its name when it is complete.
 Future<void> Function(void Function(StorageProgress progress) tell)
@@ -48,12 +59,20 @@ writingBackup({
   String? password,
   Map<String, String>? secrets,
 }) => (tell) async {
+  tell(const StorageProgress(0));
+  final database = p.join(files.snapshot, _database);
+  final damaged = isSoundDatabase(database)
+      ? null
+      : replaceDamagedCopy(database);
+  tell(const StorageProgress(_prepared));
   final sources = [
-    TarSource.file('home/$_database', p.join(files.snapshot, _database)),
+    TarSource.file('home/$_database', database),
     ..._filesOf(files.home),
+    // Last, so that no file of its chats is newer where it is unpacked.
+    if (damaged != null) TarSource.file('home/${p.basename(damaged)}', damaged),
   ];
   final total = sources.fold(0, (sum, source) => sum + _sizeOf(source));
-  final progress = _Progress(total, tell);
+  final progress = _Progress(total, tell, from: _prepared);
   final archive = writeTar([
     TarSource.bytes(
       _about,
@@ -78,7 +97,7 @@ writingBackup({
     await out.close();
   }
   partial.renameSync(target);
-  tell(StorageProgress(1, path: target));
+  tell(StorageProgress(1, path: target, hasDamagedChats: damaged != null));
 };
 
 Uint8List _json(Object value) => utf8.encode(jsonEncode(value));
@@ -115,10 +134,13 @@ Iterable<TarSource> _filesOf(String home) sync* {
 
 /// Tells of every hundredth. The last one is for a file that is complete.
 final class _Progress {
-  _Progress(this._total, this._tell);
+  _Progress(this._total, this._tell, {this._from = 0});
 
   final int _total;
   final void Function(StorageProgress progress) _tell;
+
+  /// What was done before the first byte.
+  final double _from;
   int _bytes = 0;
   int _hundredths = -1;
 
@@ -127,7 +149,7 @@ final class _Progress {
     final now = _total == 0 ? 0 : (_bytes * 100 ~/ _total).clamp(0, 99);
     if (now <= _hundredths) return;
     _hundredths = now;
-    _tell(StorageProgress(now / 100));
+    _tell(StorageProgress(_from + now / 100 * (1 - _from)));
   }
 }
 
@@ -276,7 +298,10 @@ String? _placeOf(String name) {
   }
   final top = parts[1];
   final isOurs = parts.length == 2
-      ? top == _database || top == _databaseLog || top == 'config.json'
+      ? top == _database ||
+            top == _databaseLog ||
+            top == 'config.json' ||
+            _damagedDatabase.hasMatch(top)
       : _kept.contains(top) && top != 'config.json';
   return isOurs ? p.joinAll(parts.skip(1)) : null;
 }

@@ -24,10 +24,13 @@ final class TransferRunning extends TransferState {
 }
 
 final class TransferDone extends TransferState {
-  const TransferDone(this.path);
+  const TransferDone(this.path, {this.hasDamagedChats = false});
 
   /// Of the file that was written, if one was.
   final String? path;
+
+  /// The backup has everything but chats and routines that can be used.
+  final bool hasDamagedChats;
 }
 
 final class TransferFailed extends TransferState {
@@ -96,12 +99,14 @@ final class TransferRun extends ValueNotifier<TransferState> {
     if (isRunning) return;
     _set(const TransferRunning(0));
     String? path;
+    var hasDamagedChats = false;
     try {
       await for (final step in begin()) {
         path = step.path ?? path;
+        hasDamagedChats |= step.hasDamagedChats;
         _set(TransferRunning(step.done));
       }
-      _set(TransferDone(path));
+      _set(TransferDone(path, hasDamagedChats: hasDamagedChats));
     } on Exception catch (error, trace) {
       _set(TransferFailed(troubleOf(error, trace)));
     }

@@ -448,8 +448,10 @@ when the phone has no space left to store anything.
 `data.copyTo` writes a copy of `state.db` while the agent works, through the backup
 interface of SQLite. The copy is one file that has everything stored until it was
 finished. Put into an empty data directory as `state.db`, it is what the next start opens. The
-copy may carry damage that nobody has met yet, so whoever brings one back asks
-`isSoundDatabase` first, which reads all of it.
+copy may carry damage that nobody has met yet, so whoever makes a backup of it or brings one back
+asks `isSoundDatabase` first, which reads all of it. The app still makes a backup of a damaged one, because agents,
+memory and files are sound: `replaceDamagedCopy` puts an empty database into it and the damaged one beside that, as
+`state.db.damaged-<time>`. The user is told that the chats are missing, and the phone that restores it shows the file.
 
 What was under way in a copy has gone on where the copy was made, so the first start with
 one does none of it again. Turns end and offer "Continue", messages that waited in a chat

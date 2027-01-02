@@ -883,6 +883,17 @@ void main() {
       await _tap(tester, 'Share');
       expect(app.outside.calls, ['share flutterclaw.backup']);
     });
+
+    testWidgets('of damaged chats says what is missing', (tester) async {
+      final app = await _open(tester, const StorageSpot());
+      app.thisPhone.storage.hasDamagedChats = true;
+      await _tap(tester, 'Back up');
+      await _tap(tester, 'Create backup');
+      expect(find.text('Your backup is ready'), findsNothing);
+      expect(find.textContaining('begins without them'), findsOneWidget);
+      await _tap(tester, 'Share');
+      expect(app.outside.calls, ['share flutterclaw.backup']);
+    });
   });
 
   testWidgets('a question opens its answer and the way to it', (tester) async {

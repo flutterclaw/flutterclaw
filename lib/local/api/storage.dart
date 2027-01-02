@@ -138,11 +138,15 @@ final class TrashItem {
 }
 
 final class StorageProgress {
-  const StorageProgress(this.done, {this.path});
+  const StorageProgress(this.done, {this.path, this.hasDamagedChats = false});
 
   /// From 0 to 1.
   final double done;
 
   /// The file, once it is complete.
   final String? path;
+
+  /// The chats and routines of this phone are damaged. The backup begins with
+  /// none and has the damaged file beside them, like a phone that set it aside.
+  final bool hasDamagedChats;
 }

@@ -2075,8 +2075,15 @@ final class FakeStorage implements Storage {
   Stream<StorageProgress> backUp({String? password}) async* {
     await _calls.check('back up ${password == null ? 'open' : 'locked'}');
     yield const StorageProgress(0.4);
-    yield const StorageProgress(1, path: '/tmp/flutterclaw.backup');
+    yield StorageProgress(
+      1,
+      path: '/tmp/flutterclaw.backup',
+      hasDamagedChats: hasDamagedChats,
+    );
   }
+
+  /// Whether a backup finds that the chats are damaged.
+  bool hasDamagedChats = false;
 
   /// Whether the chosen backup is encrypted.
   bool isBackupLocked = false;
