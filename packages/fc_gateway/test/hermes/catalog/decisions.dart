@@ -120,6 +120,9 @@ const Set<String> decidedWithSessions = {
 /// Answered with "method not found", by the reason.
 const Map<String, List<String>> absent = {
   'Of a session or a prompt, and not offered': [
+    // A client that fills in a card ignores the refusal: the question then
+    // keeps the time it had.
+    'clarify.activity',
     'image.attach',
     'image.detach',
     'media.attach',
@@ -142,6 +145,8 @@ const Map<String, List<String>> absent = {
     'free_tier.challenge_result',
     'free_tier.claim_nudge',
     'free_tier.provision',
+    'hermes_mail.control',
+    'hermes_mail.status',
     'subscription.change',
     'subscription.preview',
     'subscription.resume',
@@ -152,6 +157,7 @@ const Map<String, List<String>> absent = {
   ],
   'Hosted connectors': [
     'connection.respond',
+    'connection.sign_in',
     'connectors.accounts',
     'connectors.accounts.remove',
     'connectors.accounts.rename',
@@ -197,6 +203,7 @@ const Map<String, List<String>> absent = {
     'groups.send',
     'groups.state',
     'groups.stop',
+    'groups.workspace.set',
   ],
   'A screen, a browser or a shell of a computer': [
     'browser.manage',
